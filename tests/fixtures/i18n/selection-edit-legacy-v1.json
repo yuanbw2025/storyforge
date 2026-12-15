@@ -1,0 +1,308 @@
+{
+  "provenance": "Synthetic same-device legacy checkpoint; unmodified f5076315f durable implementation; Chinese adapter output unchanged",
+  "scope": {
+    "projectId": 1,
+    "worldId": 1,
+    "workId": 1
+  },
+  "worldGroupId": 1,
+  "chapterId": 1,
+  "source": "<p>The bell rang. Mara held the brass key. She stayed by the door.</p>",
+  "text": "Mara held the brass key.",
+  "output": "Mara kept the cold brass key firmly in her hand.",
+  "expected": "<p>The bell rang. Mara kept the cold brass key firmly in her hand. She stayed by the door.</p>",
+  "runId": 1,
+  "candidate": {
+    "version": 1,
+    "kind": "selection-edit-candidate",
+    "portable": false,
+    "mode": "edit",
+    "projectId": 1,
+    "workId": 1,
+    "worldGroupId": 1,
+    "chapterId": 1,
+    "action": "rewrite",
+    "from": 16,
+    "to": 39,
+    "selectedText": "Mara held the brass key.",
+    "selectedTextHash": "f35523d52653605b9a49eab47e6d799340003c37225f7bd99b7091bb74787cbb",
+    "sourceTextHash": "b849d7b1583217872f129ff76b1e3385a88861faade2fc394952623d59371c71",
+    "sourceContentHash": "08c8cd15b7743c6bf6b5ed96f46db2c7461bf3e1f93a704cc54665cf5dc3f2e1",
+    "contextManifestHash": "17177a05a04929ff5da1a3df34a64fa8d93a8c9ea74d448a38a22a1ce6c8c2db",
+    "contextInputHash": "cfd528716609636c0677a659aa0ad7507d00eabdd37d00ec1151d2f0b6485919",
+    "promptModuleKey": "chapter.rewrite",
+    "promptTemplateHash": "2ef2eb7054d3bfc63bef85d4cdfa6919bb3dadb2e32e8909d8a8296d8e98d830",
+    "promptHash": "b51ea3aea23dadb2bf00324caea15873d2114b4abe7529497b71cecce2df4bc4",
+    "outputText": "Mara kept the cold brass key firmly in her hand.",
+    "outputHash": "53a23aa508989128548dc875a785fd0530a36d2defaac15e49b6659c53df840c",
+    "expectedContentHtml": "<p>The bell rang. Mara kept the cold brass key firmly in her hand. She stayed by the door.</p>",
+    "expectedContentHash": "83d141cf077560cbf881c96c1cc8749543da708cc67a6ebdadbfbd70028cac89",
+    "expectedTextHash": "e1904945998fa15f7c4ee2af4d1416702f1cb6cbde0436f5db524eb98cd650f9",
+    "expectedWordCount": 70,
+    "candidateHash": "512bfc9486ebcb57929673386d911c69f4c6a3ee9d91205f90e3f0e144e1e0ac"
+  },
+  "tables": {
+    "projects": [
+      {
+        "workspaceUid": "WS-89ecd410-79cc-4ed2-9d0f-6334f5a5c8f7",
+        "workspacePurpose": "independent-work",
+        "name": "LEGACY_SYNTHETIC_WORK",
+        "enableMultiWorld": false,
+        "activeWorldId": 1,
+        "activeWorkId": 1,
+        "createdAt": 1795812941158,
+        "updatedAt": 1795812941158,
+        "id": 1
+      }
+    ],
+    "worlds": [
+      {
+        "projectId": 1,
+        "identityKind": "workspace-scope",
+        "code": "S-ZGNPLY-Y8YX94",
+        "name": "LEGACY_SYNTHETIC_WORK",
+        "description": "",
+        "currentVersion": 0,
+        "createdAt": 1795812941158,
+        "updatedAt": 1795812941158,
+        "id": 1
+      }
+    ],
+    "works": [
+      {
+        "projectId": 1,
+        "worldId": 1,
+        "code": "WORK-1f069640-e0f6-4d78-af47-849e242b76e7",
+        "kind": "novel",
+        "novelProfile": "long",
+        "title": "LEGACY_SYNTHETIC_WORK",
+        "description": "",
+        "genres": [
+          "fantasy"
+        ],
+        "status": "drafting",
+        "targetWordCount": 100000,
+        "currentWordCount": 0,
+        "includeCultivationProgressInAI": false,
+        "activeCharacterDrivenPlanId": null,
+        "activeNarrativeModuleId": null,
+        "postAdoptionPolicy": "suggest",
+        "postAdoptionTaskTypes": [
+          "organization",
+          "memory",
+          "retrieval",
+          "consistency"
+        ],
+        "postAdoptionBudget": {
+          "maxModelCalls": 2,
+          "maxInputTokens": 48000,
+          "maxOutputTokens": 16000,
+          "maxCostUsd": 0.25,
+          "allowUnknownCost": false
+        },
+        "createdAt": 1795812941158,
+        "updatedAt": 1795812941158,
+        "id": 1
+      }
+    ],
+    "outlineNodes": [
+      {
+        "projectId": 1,
+        "workId": 1,
+        "worldGroupId": 1,
+        "parentId": null,
+        "type": "chapter",
+        "title": "SYNTHETIC_CHAPTER",
+        "summary": "",
+        "order": 0,
+        "createdAt": 1,
+        "updatedAt": 1,
+        "id": 1,
+        "ragDocumentId": "res:v1:outline-node:95a85512-966a-4936-b943-4a3fb0c3199e"
+      }
+    ],
+    "chapters": [
+      {
+        "projectId": 1,
+        "workId": 1,
+        "outlineNodeId": 1,
+        "title": "SYNTHETIC_CHAPTER",
+        "content": "<p>The bell rang. Mara held the brass key. She stayed by the door.</p>",
+        "wordCount": 16,
+        "status": "draft",
+        "order": 0,
+        "notes": "",
+        "createdAt": 1,
+        "updatedAt": 1,
+        "id": 1,
+        "ragDocumentId": "res:v1:chapter:a1e5fc1b-3539-4de7-9591-66d97b15126c"
+      }
+    ],
+    "agentRuns": [
+      {
+        "projectId": 1,
+        "workId": 1,
+        "productRuntimeSessionId": null,
+        "productBuildId": null,
+        "worldGroupId": 1,
+        "conversationId": null,
+        "parentRunId": null,
+        "parentRelation": null,
+        "parentReceiptHash": null,
+        "parentArtifactHash": null,
+        "status": "awaiting_confirmation",
+        "contractVersion": 1,
+        "contractJson": "{\"acceptance\":[{\"id\":\"selection-edit.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"selection-edit.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"selection-edit.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":8000,\"maxModelCalls\":1,\"maxOutputTokens\":8000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"prose-selection-edit-v1\",\"skillId\":\"prose.selection-edit\",\"skillVersion\":1,\"stepId\":\"prose:selection-edit\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"对当前章节冻结选区执行 rewrite，等待作者确认后精确替换\",\"permissions\":{\"contextSourceKeys\":[\"manualText\"],\"writeTargets\":[{\"fields\":[\"content\",\"wordCount\"],\"mode\":\"author-confirmed\",\"table\":\"chapters\"}]},\"scope\":{\"chapterIds\":[1],\"projectId\":1,\"worldGroupId\":1},\"verificationPlan\":[{\"criterionIds\":[\"selection-edit.candidate\",\"selection-edit.author\",\"selection-edit.post-state\"],\"id\":\"selection-edit.terminal\",\"kind\":\"terminal\",\"verifier\":\"prose-selection-edit-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "generation": 1,
+        "lastSequence": 9,
+        "projectionJson": "{\"errors\":[],\"generation\":1,\"lastCheckpointHash\":\"117892fbffe9068acc242e9a5981fe991ec7cd6e8c1155c6b6b9d87bca8a8593\",\"lastSequence\":9,\"state\":\"awaiting_confirmation\",\"steps\":{\"prose:selection-edit\":{\"attempt\":1,\"candidateHash\":\"512bfc9486ebcb57929673386d911c69f4c6a3ee9d91205f90e3f0e144e1e0ac\",\"status\":\"awaiting_confirmation\",\"stepId\":\"prose:selection-edit\"}},\"version\":1}",
+        "projectionHash": "954c962bb90e0219b93cef138688e17912a6afb86eb311e38cae20b7dcf1d031",
+        "terminalReceiptHash": null,
+        "createdAt": 1795812941168,
+        "updatedAt": 1795812941185,
+        "id": 1
+      }
+    ],
+    "agentRunEvents": [
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 1,
+        "generation": 1,
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "type": "run.created",
+        "payloadJson": "{\"objectiveHash\":\"8bd4016f3e7c0e88e15989ed61433e5223b275ab8950f25be075408f953616c7\"}",
+        "createdAt": 1795812941168,
+        "id": 1
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 2,
+        "generation": 1,
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "type": "contract.accepted",
+        "payloadJson": "{\"contractJson\":\"{\\\"acceptance\\\":[{\\\"id\\\":\\\"selection-edit.candidate\\\",\\\"kind\\\":\\\"output-present\\\",\\\"required\\\":true},{\\\"id\\\":\\\"selection-edit.author\\\",\\\"kind\\\":\\\"author-confirmed\\\",\\\"required\\\":true},{\\\"id\\\":\\\"selection-edit.post-state\\\",\\\"kind\\\":\\\"post-state-matches\\\",\\\"required\\\":true}],\\\"budget\\\":{\\\"maxAttemptsPerStep\\\":1,\\\"maxInputTokens\\\":8000,\\\"maxModelCalls\\\":1,\\\"maxOutputTokens\\\":8000,\\\"maxProtocolErrors\\\":0,\\\"maxToolCalls\\\":0},\\\"executionBindings\\\":[{\\\"promptVersion\\\":\\\"prose-selection-edit-v1\\\",\\\"skillId\\\":\\\"prose.selection-edit\\\",\\\"skillVersion\\\":1,\\\"stepId\\\":\\\"prose:selection-edit\\\",\\\"toolSchemaHash\\\":\\\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\\\",\\\"toolSchemaVersion\\\":\\\"agent-read-tools-v24-task-policy-read-budget-v1\\\",\\\"version\\\":1}],\\\"failurePolicy\\\":{\\\"onProtocolError\\\":\\\"fail\\\",\\\"onStaleInput\\\":\\\"pause-for-author\\\",\\\"onVerificationFailure\\\":\\\"fail\\\"},\\\"objective\\\":\\\"对当前章节冻结选区执行 rewrite，等待作者确认后精确替换\\\",\\\"permissions\\\":{\\\"contextSourceKeys\\\":[\\\"manualText\\\"],\\\"writeTargets\\\":[{\\\"fields\\\":[\\\"content\\\",\\\"wordCount\\\"],\\\"mode\\\":\\\"author-confirmed\\\",\\\"table\\\":\\\"chapters\\\"}]},\\\"scope\\\":{\\\"chapterIds\\\":[1],\\\"projectId\\\":1,\\\"worldGroupId\\\":1},\\\"verificationPlan\\\":[{\\\"criterionIds\\\":[\\\"selection-edit.candidate\\\",\\\"selection-edit.author\\\",\\\"selection-edit.post-state\\\"],\\\"id\\\":\\\"selection-edit.terminal\\\",\\\"kind\\\":\\\"terminal\\\",\\\"verifier\\\":\\\"prose-selection-edit-terminal-v1\\\"}],\\\"version\\\":1,\\\"workflowKind\\\":\\\"plan-execute\\\"}\"}",
+        "createdAt": 1795812941168,
+        "id": 2
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 3,
+        "generation": 1,
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "type": "step.scheduled",
+        "payloadJson": "{\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795812941173,
+        "id": 3
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 4,
+        "generation": 1,
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "type": "step.started",
+        "payloadJson": "{\"attempt\":1,\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795812941174,
+        "id": 4
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 5,
+        "generation": 1,
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "type": "context.assembled",
+        "payloadJson": "{\"attempt\":1,\"manifestHash\":\"17177a05a04929ff5da1a3df34a64fa8d93a8c9ea74d448a38a22a1ce6c8c2db\",\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795812941177,
+        "id": 5
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 6,
+        "generation": 1,
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "type": "model.requested",
+        "payloadJson": "{\"attempt\":1,\"bindingHash\":\"8396a11481b1b16acc25d5f5ee421fc3a086ab1b4eb90553a0234795714eda93\",\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795812941179,
+        "id": 6
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 7,
+        "generation": 1,
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "type": "model.responded",
+        "payloadJson": "{\"attempt\":1,\"outputHash\":\"0d8bd82b478018fad16fb5d8a78b7b3f1f819bc9dde20a57771668519b73bf6d\",\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795812941180,
+        "id": 7
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 8,
+        "generation": 1,
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "type": "checkpoint.created",
+        "payloadJson": "{\"checkpointHash\":\"117892fbffe9068acc242e9a5981fe991ec7cd6e8c1155c6b6b9d87bca8a8593\",\"throughSequence\":7}",
+        "createdAt": 1795812941184,
+        "id": 8
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 9,
+        "generation": 1,
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "type": "candidate.persisted",
+        "payloadJson": "{\"attempt\":1,\"candidateHash\":\"512bfc9486ebcb57929673386d911c69f4c6a3ee9d91205f90e3f0e144e1e0ac\",\"requiresConfirmation\":true,\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795812941185,
+        "id": 9
+      }
+    ],
+    "agentRunCheckpoints": [
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "throughSequence": 7,
+        "generation": 1,
+        "contractHash": "c61c328c9b2ce606c7f6c9910ce6eb5254f67443e55dcff2e2d3e6c506cbb125",
+        "checkpointHash": "117892fbffe9068acc242e9a5981fe991ec7cd6e8c1155c6b6b9d87bca8a8593",
+        "projectionJson": "{\"errors\":[],\"generation\":1,\"lastSequence\":7,\"state\":\"running\",\"steps\":{\"prose:selection-edit\":{\"attempt\":1,\"status\":\"running\",\"stepId\":\"prose:selection-edit\"}},\"version\":1}",
+        "projectionHash": "154928a474c55beb7b22fab5596e7502400f73c9cec8ecf91a448984c292432e",
+        "resumePayloadJson": "{\"action\":\"rewrite\",\"candidateHash\":\"512bfc9486ebcb57929673386d911c69f4c6a3ee9d91205f90e3f0e144e1e0ac\",\"chapterId\":1,\"contextInputHash\":\"cfd528716609636c0677a659aa0ad7507d00eabdd37d00ec1151d2f0b6485919\",\"contextManifestHash\":\"17177a05a04929ff5da1a3df34a64fa8d93a8c9ea74d448a38a22a1ce6c8c2db\",\"expectedContentHash\":\"83d141cf077560cbf881c96c1cc8749543da708cc67a6ebdadbfbd70028cac89\",\"expectedContentHtml\":\"<p>The bell rang. Mara kept the cold brass key firmly in her hand. She stayed by the door.</p>\",\"expectedTextHash\":\"e1904945998fa15f7c4ee2af4d1416702f1cb6cbde0436f5db524eb98cd650f9\",\"expectedWordCount\":70,\"from\":16,\"kind\":\"selection-edit-candidate\",\"mode\":\"edit\",\"outputHash\":\"53a23aa508989128548dc875a785fd0530a36d2defaac15e49b6659c53df840c\",\"outputText\":\"Mara kept the cold brass key firmly in her hand.\",\"portable\":false,\"projectId\":1,\"promptHash\":\"b51ea3aea23dadb2bf00324caea15873d2114b4abe7529497b71cecce2df4bc4\",\"promptModuleKey\":\"chapter.rewrite\",\"promptTemplateHash\":\"2ef2eb7054d3bfc63bef85d4cdfa6919bb3dadb2e32e8909d8a8296d8e98d830\",\"selectedText\":\"Mara held the brass key.\",\"selectedTextHash\":\"f35523d52653605b9a49eab47e6d799340003c37225f7bd99b7091bb74787cbb\",\"sourceContentHash\":\"08c8cd15b7743c6bf6b5ed96f46db2c7461bf3e1f93a704cc54665cf5dc3f2e1\",\"sourceTextHash\":\"b849d7b1583217872f129ff76b1e3385a88861faade2fc394952623d59371c71\",\"to\":39,\"version\":1,\"workId\":1,\"worldGroupId\":1}",
+        "resumePayloadHash": "7d487ac19f41920f23041a08b50ddf4285ee273a384cb5bb21804fc129cd44a0",
+        "createdAt": 1795812941184,
+        "id": 1
+      }
+    ],
+    "worldGroups": [
+      {
+        "projectId": 1,
+        "worldId": 1,
+        "name": "SYNTHETIC_WORLD",
+        "order": 0,
+        "createdAt": 1,
+        "updatedAt": 1,
+        "id": 1,
+        "ragDocumentId": "res:v1:world-group:8cefb6d2-9968-48a2-8018-83aff4547cef"
+      }
+    ]
+  },
+  "durableSourceSHA256": "6a2f2bc32056bc5342a678af1f77f0a8c23ac23ac26fad9826a4c69f1bd003d6"
+}

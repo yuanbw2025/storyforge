@@ -1,3 +1,17 @@
+import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as SfFixedText } from "../../i18n/project-copy-value"
+import { useProjectMessageState as useSfFixedMessageState, preserveProjectUiMessage as preserveSfFixedMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfNestedFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfNestedFeedback, projectUiMessageParameter as sfNestedErrorParameter } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
+import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useRef, useEffect, useCallback, useMemo, useContext } from 'react'
 import { Plus, Trash2, ArrowRightLeft, ArrowRight, Users, GitFork, List, Sparkles, Check, X, AlertCircle } from 'lucide-react'
 import { useCharacterRelationStore } from '../../stores/character-relation'
@@ -26,16 +40,16 @@ import {
 } from '../shared/initial-record-target'
 
 const RELATION_TYPES: { value: RelationType; label: string }[] = [
-  { value: 'family', label: '👨‍👩‍👧 亲属' },
-  { value: 'lover', label: '❤️ 恋人' },
-  { value: 'friend', label: '🤝 朋友' },
-  { value: 'rival', label: '⚔️ 对手' },
-  { value: 'enemy', label: '💀 敌人' },
-  { value: 'master', label: '🎓 师父' },
-  { value: 'student', label: '📖 弟子' },
-  { value: 'ally', label: '🤜 盟友' },
-  { value: 'subordinate', label: '📋 上下级' },
-  { value: 'other', label: '🔗 其他' },
+  { value: 'family', get label() { return getSfFixedCopy().text("/source_4db88f7fb092b11d23bbe5e6") } },
+  { value: 'lover', get label() { return getSfFixedCopy().text("/source_251d81f6e21a5df241207bc4") } },
+  { value: 'friend', get label() { return getSfFixedCopy().text("/source_5f9b2d7d0c0c859c2d4222a2") } },
+  { value: 'rival', get label() { return getSfFixedCopy().text("/source_2663cbc1dab11ddda2910d90") } },
+  { value: 'enemy', get label() { return getSfFixedCopy().text("/source_9b90b302e560cb73e91cd4fb") } },
+  { value: 'master', get label() { return getSfFixedCopy().text("/source_fc4498cd11b6730460340c6e") } },
+  { value: 'student', get label() { return getSfFixedCopy().text("/source_5e911d9e05d7c15c08ce998b") } },
+  { value: 'ally', get label() { return getSfFixedCopy().text("/source_372ed0b0112932b6860003b1") } },
+  { value: 'subordinate', get label() { return getSfFixedCopy().text("/source_7e377d29d6685695a72afb1d") } },
+  { value: 'other', get label() { return getSfFixedCopy().text("/source_17036818b128107e79a65be3") } },
 ]
 
 interface Props {
@@ -45,12 +59,14 @@ interface Props {
 }
 
 function RelationTextField({ relation, field, scope }: { relation: CharacterRelation; field: 'description' | 'label'; scope?: WorkspaceScope }) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
   const admitted = useContext(AuthorRecordSaveScopeV1) !== null
   const localSave = useAuthorRecordSavesV1('characterRelations', relation)
   const update = useCharacterRelationStore(state => state.updateRelation)
-  return <AcknowledgedTextField label={field === 'description' ? '关系描述' : '关系标签'} input={field === 'label'} rows={3}
+  return <AcknowledgedTextField label={field === 'description' ? getSfFixedCopy().text("/source_d581ab2b574796d5b25e52c8") : getSfFixedCopy().text("/source_14b6a7f9c93a46fc07974cf1")} input={field === 'label'} rows={3}
     markdownRead={field === 'description' && admitted} value={relation[field]} localSave={field === 'description' ? localSave(field) : undefined}
-    placeholder={field === 'description' ? '描述这段关系的背景、变化、冲突等...' : '关系标签，如：父子、宿敌、暗恋对象'}
+    placeholder={field === 'description' ? sfProjectCopy3.text("/source_2adb4ce625817469248f4273") : sfProjectCopy3.text("/source_fc31384aba0692844abd5596")}
     className={field === 'description' ? 'w-full bg-bg-base border border-border rounded-lg px-3 py-2 text-sm text-text-primary resize-none focus:outline-none focus:border-accent' : 'w-full bg-bg-base border border-border rounded px-2 py-1 text-sm text-text-primary'}
     onCommit={(value, expected, confirmation) => confirmation && scope
       ? update(relation.id!, { [field]: value }, { scope, expected: { [field]: expected, fromCharacterId: relation.fromCharacterId, toCharacterId: relation.toCharacterId }, confirmation })
@@ -67,6 +83,12 @@ export default function CharacterRelationPanel(props: Props) {
 }
 
 function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId }: Props) {
+  const sfProjectCopy4 = useSfProjectCopy3()
+
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+
   const confirmed = useContext(AuthorRecordSaveScopeV1) !== null
   const { relations: liveRelations, loadedScope, addRelation, updateRelation, deleteRelation } = useCharacterRelationStore()
   const { characters: liveCharacters, loadedScope: characterScope } = useCharacterStore()
@@ -76,9 +98,9 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
   const relations = retainedRelations.current, characters = retainedCharacters.current
   const workspaceScope = useMemo<WorkspaceScope | undefined>(() => project.id != null && project.activeWorldId != null && project.activeWorkId != null
     ? { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId } : undefined, [project.id, project.activeWorldId, project.activeWorkId])
-  const [operationError, setOperationError] = useState('')
+  const [operationError, setOperationError] = useSfFixedMessageState('')
   const runAfterInputs = (action: () => void | Promise<unknown>) => {
-    void flushPendingEditsV1().then(action).then(() => setOperationError('')).catch(cause => setOperationError(cause instanceof Error ? cause.message : '关系输入未保存，请重试。'))
+    void flushPendingEditsV1().then(action).then(() => setOperationError('')).catch(cause => setOperationError(preserveSfFixedMessage(cause, cause instanceof Error ? cause.message : new SfFixedText("/source_20a39c74bbbbbe31d69daaaa", "关系输入未保存，请重试。"))))
   }
   const toast = useToast()
   const projectId = project.id!
@@ -91,7 +113,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
   // ── AI 提取相关状态 ──
   const aiConfig = useAIConfigStore(state => state.config)
   const [extracting, setExtracting] = useState(false)
-  const [extractError, setExtractError] = useState('')
+  const [extractError, setExtractError] = useSfFixedMessageState('')
   const [extractRunId, setExtractRunId] = useState<number | null>(null)
   const [extractedRelations, setExtractedRelations] = useState<MatchedRelation[]>([])
   const [selectedExtracted, setSelectedExtracted] = useState<Set<number>>(new Set())
@@ -134,9 +156,9 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
           relation.isDuplicate ? [] : [index]
         ))))
       })
-      .catch(error => { if (active) setExtractError(error instanceof Error ? error.message : '候选恢复失败') })
+      .catch(error => { if (active) setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_6795d3843661e5193c5b798a", "候选恢复失败"))) })
     return () => { active = false }
-  }, [projectId, worldGroupId])
+  }, [projectId, worldGroupId, setExtractError])
 
   const handleAIExtract = useCallback(async () => {
     setShowExtractPanel(true)
@@ -157,11 +179,11 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
         relation.isDuplicate ? [] : [index]
       ))))
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '角色关系提取失败')
+      setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_7bb1320696caf436116a1d35", "角色关系提取失败")))
     } finally {
       setExtracting(false)
     }
-  }, [aiConfig, projectId, worldGroupId])
+  }, [aiConfig, projectId, worldGroupId, setExtractError])
 
   const handleAcceptExtracted = async () => {
     if (extractRunId == null) return
@@ -174,9 +196,9 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
         useCharacterStore.getState().loadAll(projectId),
         useCharacterRelationStore.getState().loadAll(scope),
       ])
-      toast.success(`已导入 ${result.written} 条关系并完成终验；回执 ${result.receiptHash.slice(0, 12)}。`)
+      toast.success({render:renderSfFeedback(((sfFeedbackP0,sfFeedbackP1)=>new SfFeedbackText("/source_ff7af608a28516a288dd55ab",`已导入 ${sfFeedbackP0} 条关系并完成终验；回执 ${sfFeedbackP1}。`,{p0:sfFeedbackP0,p1:sfFeedbackP1}))(`${(result.written)}`,`${(result.receiptHash.slice(0, 12))}`))})
     } catch (err) {
-      toast.error(`导入关系失败：${err instanceof Error ? err.message : '未知错误'}`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP0)=>new SfNestedFeedbackText("/source_e83a322bce613ddadc008130",`导入关系失败：${sfNestedP0}`,{p0:sfNestedP0}))((err instanceof Error ? ((sfNestedCause)=>sfNestedErrorParameter(sfNestedCause,`${(sfNestedCause.message)}`))(err) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20",`未知错误`))))})
       return
     }
     setShowExtractPanel(false)
@@ -189,7 +211,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       try {
         await rejectCharacterRelationshipCandidateV1({ scope: await resolveScopeLike(projectId), runId: extractRunId })
       } catch (error) {
-        setExtractError(error instanceof Error ? error.message : '放弃候选失败')
+        setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_79fb42175234aa6e215e7708", "放弃候选失败")))
         return
       }
     }
@@ -207,15 +229,15 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       fromCharacterId: projectCharacters[0]?.id ?? 0,
       toCharacterId: projectCharacters[1]?.id ?? 0,
       relationType: 'friend' as RelationType,
-      label: '新关系',
+      get label() { return getSfFixedCopy().text("/source_fb4d3813bfdc8c1c984f19c8") },
       description: '',
       isBidirectional: true,
     }
     try {
       await addRelation(relation, workspaceScope)
-      toast.success('关系已保存。')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_d836b16c8641658316122b24",'关系已保存。'))})
     } catch (err) {
-      toast.error(`保存关系失败：${err instanceof Error ? err.message : '未知错误'}`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP02)=>new SfNestedFeedbackText("/source_9c4f09ba6639c19759380809",`保存关系失败：${sfNestedP02}`,{p0:sfNestedP02}))((err instanceof Error ? ((sfNestedCause2)=>sfNestedErrorParameter(sfNestedCause2,`${(sfNestedCause2.message)}`))(err) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20",`未知错误`))))})
     }
   }
 
@@ -235,9 +257,9 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       window.setTimeout(() => {
         if (request === metadataRequest.current) setSavedId(current => current === id ? null : current)
       }, 1600)
-      if (options.notify) toast.success('关系已保存。')
+      if (options.notify) toast.success({render:renderSfFeedback(new SfFeedbackText("/source_d836b16c8641658316122b24",'关系已保存。'))})
     } catch (err) {
-      toast.error(`保存关系失败：${err instanceof Error ? err.message : '未知错误'}`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP03)=>new SfNestedFeedbackText("/source_9c4f09ba6639c19759380809",`保存关系失败：${sfNestedP03}`,{p0:sfNestedP03}))((err instanceof Error ? ((sfNestedCause3)=>sfNestedErrorParameter(sfNestedCause3,`${(sfNestedCause3.message)}`))(err) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20",`未知错误`))))})
     } finally {
       if (request === metadataRequest.current) setSavingId(null)
     }
@@ -246,14 +268,14 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
   const handleDeleteRelation = async (id: number) => {
     try {
       await deleteRelation(id)
-      toast.success('关系已删除。')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_0bf0cd802b69861f87388b81",'关系已删除。'))})
     } catch (err) {
-      toast.error(`删除关系失败：${err instanceof Error ? err.message : '未知错误'}`)
+      toast.error({render:renderSfNestedFeedback(((sfNestedP04)=>new SfNestedFeedbackText("/source_5fedf9bc1c0eacfbb5aa968c",`删除关系失败：${sfNestedP04}`,{p0:sfNestedP04}))((err instanceof Error ? ((sfNestedCause4)=>sfNestedErrorParameter(sfNestedCause4,`${(sfNestedCause4.message)}`))(err) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20",`未知错误`))))})
     }
   }
 
   const getCharacterName = (id: number) => {
-    return projectCharacters.find((c) => c.id === id)?.name || `角色#${id}`
+    return projectCharacters.find((c) => c.id === id)?.name || getSfHelperCopy().text("/source_5d4e2974e0f6a3abf7248bd9",{p0:(`${(id)}`)})
   }
 
   return (
@@ -263,8 +285,8 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <Users className="w-6 h-6 text-accent" />
-          <h1 className="text-2xl font-bold text-text-primary">角色关系</h1>
-          <span className="text-sm text-text-muted">({relationCount} 条关系)</span>
+          <h1 className="text-2xl font-bold text-text-primary"><SfProjectMessage4 id="/source_d2e234f6b5c35621e789a2da" /></h1>
+          <span className="text-sm text-text-muted"><SfProjectMessage id="/source_62522fd3704b65501b3a836e" params={{p0: (relationCount)}} /></span>
         </div>
         <div className="flex items-center gap-2">
           {/* 视图切换 */}
@@ -274,36 +296,29 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
               className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
                 view === 'graph' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
-            >
-              <GitFork className="w-3.5 h-3.5" /> 关系图
-            </button>
+            ><SfProjectMessage id="/source_c452c1a654853065726566c4" params={{p0: (<GitFork className="w-3.5 h-3.5" />)}} /></button>
             <button
               onClick={() => runAfterInputs(() => setView('list'))}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
                 view === 'list' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
-            >
-              <List className="w-3.5 h-3.5" /> 列表
-            </button>
+            ><SfProjectMessage id="/source_c5aa99edfac338adac49adae" params={{p0: (<List className="w-3.5 h-3.5" />)}} /></button>
           </div>
           <button
             onClick={() => runAfterInputs(handleAIExtract)}
             disabled={projectCharacters.length < 2 || extracting || extractRunId != null}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-accent/10 text-accent rounded-lg text-sm hover:bg-accent/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            title="AI 从大纲和章节中自动提取角色关系"
+            title={sfProjectCopy.text("/source_4810f83ff910eadf0adb6fc8")}
           >
             <Sparkles className="w-4 h-4" />
-            {extracting ? 'AI 提取中...' : 'AI 提取'}
+            {extracting ? <SfProjectMessage2 id="/source_942a2be018d30b8cf5eb5e25" /> : <SfProjectMessage2 id="/source_5b150c6ca5a5c5e49f06585a" />}
           </button>
           <button
             onClick={() => runAfterInputs(handleAdd)}
             disabled={projectCharacters.length < 2}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white rounded-lg text-sm hover:bg-accent/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            title={projectCharacters.length < 2 ? '需要至少 2 个当前项目角色才能创建关系' : '添加关系'}
-          >
-            <Plus className="w-4 h-4" />
-            添加关系
-          </button>
+            title={projectCharacters.length < 2 ? sfProjectCopy4.text("/source_ea5864d48fdb6f00f2a45650") : sfProjectCopy4.text("/source_c5ab59b3c2d9087a30920bd3")}
+          ><SfProjectMessage id="/source_9e1f97091d6f60fc188e07fb" params={{p0: (<Plus className="w-4 h-4" />)}} /></button>
         </div>
       </div>
 
@@ -311,10 +326,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       {showExtractPanel && (
         <div className="bg-bg-surface border border-accent/30 rounded-xl p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-accent" />
-              AI 关系提取
-            </h3>
+            <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2"><SfProjectMessage id="/source_4e147c84c72d24f27b696e4b" params={{p0: (<Sparkles className="w-4 h-4 text-accent" />)}} /></h3>
             <button
               onClick={() => { void handleRejectExtracted() }}
               className="text-text-muted hover:text-text-primary"
@@ -324,10 +336,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
           </div>
 
           {extracting && (
-            <div className="flex items-center gap-2 text-sm text-text-muted">
-              <span className="animate-spin">⏳</span>
-              正在分析大纲和章节内容，提取角色关系...
-            </div>
+            <div className="flex items-center gap-2 text-sm text-text-muted"><SfProjectMessage id="/source_dcf275cf0fdafa81225f796e" params={{p0: (<span className="animate-spin">⏳</span>)}} /></div>
           )}
 
           {extractError && (
@@ -339,12 +348,8 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
 
           {extractedRelations.length > 0 && (
             <>
-              <div className="text-xs text-text-muted">
-                共发现 {extractedRelations.length} 条关系，
-                {extractedRelations.filter(r => r.isDuplicate).length > 0 &&
-                  `其中 ${extractedRelations.filter(r => r.isDuplicate).length} 条与已有关系重复。`}
-                勾选要导入的关系：
-              </div>
+              <div className="text-xs text-text-muted"><SfProjectMessage id="/source_953df98b66a143d186039639" params={{p0: (extractedRelations.length), p1: (extractedRelations.filter(r => r.isDuplicate).length > 0 &&
+                  getSfHelperCopy2().text("/source_0e79e484b273bd974fa3751b",{p0:(`${(extractedRelations.filter(r => r.isDuplicate).length)}`)}))}} /></div>
               <div className="max-h-[300px] overflow-y-auto space-y-2">
                 {extractedRelations.map((rel, i) => {
                   const fromName = projectCharacters.find(c => c.id === rel.fromCharacterId)?.name || rel.char1
@@ -383,7 +388,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
                           <span className="px-1.5 py-0.5 bg-accent/10 text-accent rounded text-xs">{typeLabel}</span>
                           {rel.label && <span className="text-xs text-text-muted">「{rel.label}」</span>}
                           {rel.isDuplicate && (
-                            <span className="px-1.5 py-0.5 bg-amber-500/10 text-amber-400 rounded text-xs">已存在</span>
+                            <span className="px-1.5 py-0.5 bg-amber-500/10 text-amber-400 rounded text-xs"><SfProjectMessage id="/source_e8b1268c1e3610f2f3734a50" /></span>
                           )}
                         </div>
                         {rel.description && (
@@ -399,24 +404,19 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
                   onClick={() => { void handleRejectExtracted() }}
                   className="px-3 py-1.5 text-sm text-text-muted hover:text-text-primary transition-colors"
                 >
-                  取消
-                </button>
+                  <SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
                 <button
                   onClick={() => runAfterInputs(handleAcceptExtracted)}
                   disabled={selectedExtracted.size === 0}
                   className="flex items-center gap-1.5 px-4 py-1.5 bg-accent text-white rounded-lg text-sm hover:bg-accent/90 disabled:opacity-40 transition-colors"
-                >
-                  <Check className="w-3.5 h-3.5" />
-                  导入选中 ({selectedExtracted.size})
-                </button>
+                ><SfProjectMessage id="/source_6017516d79ae51d296f12311" params={{p0: (<Check className="w-3.5 h-3.5" />), p1: (selectedExtracted.size)}} /></button>
               </div>
             </>
           )}
 
           {!extracting && !extractError && extractedRelations.length === 0 && extractRunId != null && (
             <div className="text-sm text-text-muted py-2">
-              未能从文本中提取到有效的角色关系。请确保已填写大纲摘要或章节正文。
-            </div>
+              <SfProjectMessage id="/source_edd8a2ead5d418c4f65c4175" /></div>
           )}
         </div>
       )}
@@ -429,16 +429,15 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       {/* 提示 */}
       {projectCharacters.length < 2 && (
         <div className="bg-accent/10 border border-accent/20 rounded-lg p-4 text-sm text-text-secondary">
-          💡 请先在「角色」模块中创建至少 2 个角色，才能建立角色关系。
-        </div>
+          <SfProjectMessage id="/source_3ebaae8a89c9e234ec44b20c" /></div>
       )}
 
       {/* 列表视图 */}
       {view === 'list' && validProjectRelations.length === 0 && projectCharacters.length >= 2 && (
         <div className="text-center py-16 text-text-muted">
           <Users className="w-12 h-12 mx-auto mb-3 opacity-40" />
-          <p>还没有角色关系</p>
-          <p className="text-sm mt-1">点击「添加关系」开始定义角色间的关系</p>
+          <p><SfProjectMessage id="/source_ab697502b23664c02bef1a79" /></p>
+          <p className="text-sm mt-1"><SfProjectMessage id="/source_b807a010d0ded942d55d3535" /></p>
         </div>
       )}
 
@@ -476,7 +475,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
                     handleUpdateRelation(rel.id!, { isBidirectional: !rel.isBidirectional }, { notify: true })
                   }
                   className="text-accent hover:text-accent/80 transition-colors"
-                  title={rel.isBidirectional ? '双向关系（点击改为单向）' : '单向关系（点击改为双向）'}
+                  title={rel.isBidirectional ? sfProjectCopy4.text("/source_9514a6d3dcdda2b95c25e41e") : sfProjectCopy4.text("/source_0059a8b6b8396fe0f8e0bd80")}
                 >
                   {rel.isBidirectional ? (
                     <ArrowRightLeft className="w-5 h-5" />
@@ -520,14 +519,14 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
                   onClick={() => runAfterInputs(() => setEditingId(isEditing ? null : rel.id!))}
                   className="text-xs text-text-muted hover:text-text-primary transition-colors"
                 >
-                  {isEditing ? '收起' : '编辑'}
+                  {isEditing ? <SfProjectMessage3 id="/source_7f524904aed1e1dcd37a819a" /> : <SfProjectMessage3 id="/source_03cbeaaf73287ecd5b475030" />}
                 </button>
-                {savingId === rel.id && <span className="text-xs text-text-muted">保存中...</span>}
-                {savingId !== rel.id && savedId === rel.id && <span className="text-xs text-accent">已自动保存</span>}
+                {savingId === rel.id && <span className="text-xs text-text-muted"><SfProjectMessage4 id="/source_67106ccba464c458192cdb46" /></span>}
+                {savingId !== rel.id && savedId === rel.id && <span className="text-xs text-accent"><SfProjectMessage id="/source_e5932f66440940a47f8b08dc" /></span>}
                 <button
                   onClick={() => runAfterInputs(() => handleDeleteRelation(rel.id!))}
                   className="text-text-muted hover:text-red-400 transition-colors"
-                  title="删除关系"
+                  title={sfProjectCopy2.text("/source_97340a4187d78c858ad1edff")}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -544,14 +543,14 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
                 {isEditing ? (
                   <RelationTextField relation={rel} field="label" scope={workspaceScope} />
                 ) : (
-                  <span className="text-accent font-medium">{rel.label || '未命名关系'}</span>
+                  <span className="text-accent font-medium">{rel.label || <SfProjectMessage2 id="/source_dafa11d18cab1dab12a741ed" />}</span>
                 )}
               </div>
 
               {/* 展开的编辑区域 */}
               {isEditing && (
                 <div className="mt-3 pt-3 border-t border-border">
-                  <label className="block text-xs text-text-muted mb-1">关系描述</label>
+                  <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_3f379e38f98b9c6865c4c38c" /></label>
                   <RelationTextField relation={rel} field="description" scope={workspaceScope} />
                 </div>
               )}

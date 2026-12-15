@@ -1,3 +1,6 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { shortNovelTranslatorV1 } from '../../i18n/short-novel'
+import type { LangCode } from '../../i18n/catalog'
 /** Internal root allocation; authoring and verified installation are its only callers. */
 import { writeOriginalNovelChaptersV1 } from '../../stores/original-novel-import'
 import { db } from '../db/schema'
@@ -21,10 +24,10 @@ function projectRoot(input: CreateWorkspaceInput, options: CreateWorkspaceOption
   ])
   const unknownKeys = Object.keys(input).filter(key => !allowedInputKeys.has(key))
   if (unknownKeys.length) {
-    throw new Error(`创建工作区包含非当前字段：${unknownKeys.join('、')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_659c5297eb68f456b7c716de", `创建工作区包含非当前字段：${sfErrorP0}`, {p0: sfErrorP0}))(`${(unknownKeys.join('、'))}`)
   }
   if (!Array.isArray(input.genres) || input.genres.some(genre => typeof genre !== 'string')) {
-    throw new Error('创建工作区 genres 必须是字符串数组')
+    throw new SfProjectCopyError("/source_4cdc5972ebbf20bb66cbff83", '创建工作区 genres 必须是字符串数组')
   }
   const purpose = options.purpose ?? input.workspacePurpose ?? 'independent-work'
   return {
@@ -47,13 +50,14 @@ async function createShortNovelSkeleton(
   initialChapterSummary: string | undefined,
   initialChapterContent: string | undefined,
   now: number,
+  locale: LangCode,
 ): Promise<void> {
   const structure = deriveShortNovelStructure(targetWordCount, preferredChapterCount)
   const volume: OutlineNode = stampNewRecord(scope, 'outlineNodes', {
     projectId: scope.projectId,
     parentId: null,
     type: 'volume',
-    title: '短篇正文',
+    title: shortNovelTranslatorV1(locale)('service_createSkeletonIfMissing_06fb8a'),
     summary: '',
     order: 0,
     createdAt: now,
@@ -62,7 +66,7 @@ async function createShortNovelSkeleton(
   const volumeId = await db.outlineNodes.add(volume) as number
 
   for (let index = 0; index < structure.chapterCount; index += 1) {
-    const title = `第${index + 1}章`
+    const title = shortNovelTranslatorV1(locale)('service_createSkeletonIfMissing_54de93', { p0: index + 1 })
     const outline: OutlineNode = stampNewRecord(scope, 'outlineNodes', {
       projectId: scope.projectId,
       parentId: volumeId,
@@ -102,13 +106,13 @@ export async function allocateWorkspace(
 ): Promise<CreatedWorkspace> {
   const initialChapterSummary = options.initialChapterSummary?.trim()
   const initialChapterContent = options.initialChapterContent?.trim()
-  if ((initialChapterSummary || initialChapterContent) && (options.kind !== 'novel' || options.novelProfile !== 'short')) throw new Error('首章创意种子或导入正文只适用于短篇小说工作区')
+  if ((initialChapterSummary || initialChapterContent) && (options.kind !== 'novel' || options.novelProfile !== 'short')) throw new SfProjectCopyError("/source_7ec9796ace7f3c03b149e8f7", '首章创意种子或导入正文只适用于短篇小说工作区')
 
 
   const importedNovelText = options.importedNovelText
-  if (importedNovelText != null && (options.kind !== 'novel' || options.novelProfile !== 'long' || !importedNovelText.trim())) throw new Error('导入原作需为非空长篇文本')
+  if (importedNovelText != null && (options.kind !== 'novel' || options.novelProfile !== 'long' || !importedNovelText.trim())) throw new SfProjectCopyError("/source_c53538147c5f3e1f99856638", '导入原作需为非空长篇文本')
   if (options.importedNovelFilename != null && (!importedNovelText || !options.importedNovelFilename.trim()
-    || options.importedNovelFilename.length > 512)) throw new Error('原作来源文件名无效')
+    || options.importedNovelFilename.length > 512)) throw new SfProjectCopyError("/source_f6a20998b7034c8b659486a6", '原作来源文件名无效')
   const now = Date.now()
   const preparedProject = projectRoot(input, options, now)
   const genres = input.genres.length ? [...input.genres] : ['other']
@@ -159,11 +163,11 @@ export async function allocateWorkspace(
     const workId = await db.works.add(work) as number
     const scope = { projectId, worldId, workId }
     if (work.kind === 'novel' && work.novelProfile === 'short') {
-      await createShortNovelSkeleton(scope, work.targetWordCount, options.preferredChapterCount, initialChapterSummary, initialChapterContent, now)
+      await createShortNovelSkeleton(scope, work.targetWordCount, options.preferredChapterCount, initialChapterSummary, initialChapterContent, now, options.locale ?? 'zh-CN')
       await db.shortNovelProductions.add(buildShortNovelProductionRecordV1(scope, now))
     }
     if (importedNovelText) {
-      await writeOriginalNovelChaptersV1({ scope, text: importedNovelText, filename: options.importedNovelFilename, now })
+      await writeOriginalNovelChaptersV1({ scope, text: importedNovelText, filename: options.importedNovelFilename, now, locale:options.locale })
     }
     const createdWorld = { ...world, id: worldId }
     const createdWork = { ...work, id: workId }

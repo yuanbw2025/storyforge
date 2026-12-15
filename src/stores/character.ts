@@ -1,3 +1,5 @@
+import { CharacterUiGuardErrorV1 } from '../i18n/character-ui'
+import type { AuthorSaveFailure } from '../i18n/author-save'
 import { create } from 'zustand'
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
@@ -35,6 +37,7 @@ interface CharacterStore {
   loading: boolean
   loadedScope: WorkspaceScope | null
   loadError: string | null
+  loadFailure: AuthorSaveFailure | null
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
 
@@ -51,14 +54,14 @@ let loadSequence = 0, confirmedWriteRevision = 0
 export function assertCharacterAuthorFieldsV1(data: Partial<Character>) {
   for (const [key, value] of Object.entries(data)) {
     const spec = authorFields.get(key)
-    if (!spec) throw new Error('角色更新包含非作者字段。')
-    if (key === 'name' && (typeof value !== 'string' || !value.trim())) throw new Error('角色姓名格式异常，不能为空。')
+    if (!spec) throw new CharacterUiGuardErrorV1('errorNonAuthorField')
+    if (key === 'name' && (typeof value !== 'string' || !value.trim())) throw new CharacterUiGuardErrorV1('errorInvalidName')
     if (value == null) {
-      if (!['homeWorldGroupId', 'raceEntryId', 'cultivationSystemId', 'powerSystemId', 'cultivationStageId', 'importantLocationId', 'firstAppearChapterId', 'exitChapterId', 'statusEvidenceChapterId', 'statusEvidenceStoryArcId'].includes(key)) throw new Error(`角色 ${key} 格式异常。`)
+      if (!['homeWorldGroupId', 'raceEntryId', 'cultivationSystemId', 'powerSystemId', 'cultivationStageId', 'importantLocationId', 'firstAppearChapterId', 'exitChapterId', 'statusEvidenceChapterId', 'statusEvidenceStoryArcId'].includes(key)) throw new CharacterUiGuardErrorV1('errorInvalidField', { field: key })
     } else if ((['string', 'longtext', 'json'].includes(spec.type) && typeof value !== 'string')
       || (spec.type === 'enum' && !spec.enums?.includes(value as string))
       || (spec.type === 'boolean' && typeof value !== 'boolean')
-      || (spec.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value)))) throw new Error(`角色 ${key} 格式异常。`)
+      || (spec.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value)))) throw new CharacterUiGuardErrorV1('errorInvalidField', { field: key })
     spec.validate?.(value)
   }
 }
@@ -68,10 +71,11 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
   loading: false,
   loadedScope: null,
   loadError: null,
+  loadFailure: null,
 
   loadAll: async (scopeInput: WorkspaceScopeLike) => {
     const request = ++loadSequence
-    set({ loading: true, loadError: null })
+    set({ loading: true, loadError: null, loadFailure: null })
     try {
       const scope = await resolveReadScopeLike(scopeInput)
       if (request !== loadSequence) return
@@ -83,10 +87,10 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
         if (request !== loadSequence) return
         if (observed === confirmedWriteRevision) break
       }
-      if (observed !== confirmedWriteRevision) throw new Error('读取期间角色持续变化，请重新读取。')
+      if (observed !== confirmedWriteRevision) throw new CharacterUiGuardErrorV1('errorReadChanged')
       if (request === loadSequence) set({ characters, loading: false, loadedScope: scope })
     } catch (cause) {
-      if (request === loadSequence) set({ loading: false, loadError: cause instanceof Error ? cause.message : '角色读取失败。' })
+      if (request === loadSequence) set({ loading: false, loadError: cause instanceof Error && cause.message ? cause.message : new CharacterUiGuardErrorV1('errorLoad').message, loadFailure: { cause } })
     }
   },
 
@@ -105,7 +109,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
       await authority.assertCurrent()
       const inserted = await db.characters.add(newChar) as number
       const saved = await db.characters.get(inserted)
-      if (!saved) throw Error('原生角色记录未能回读。')
+      if (!saved) throw new CharacterUiGuardErrorV1('errorNativeCreateReadback')
       await Dexie.Promise.resolve(authority.record({ ...saved, id: inserted }))
       return inserted
     }) : await db.characters.add(newChar) as number
@@ -117,7 +121,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     data = structuredClone(data)
     const confirmation = options?.confirmation ? structuredClone(options.confirmation) : undefined
     const authority = options?.authority
-    if (confirmation && Dexie.currentTransaction) return Promise.reject(new Error('文字保存确认需要独立提交。'))
+    if (confirmation && Dexie.currentTransaction) return Promise.reject(new CharacterUiGuardErrorV1('errorIndependentCommit'))
     let proof: ReturnType<typeof recordTextSaveRequestV1> | undefined
     try { proof = confirmation ? recordTextSaveRequestV1('characters', id, data, options?.scope, confirmation) : undefined }
     catch (error) { return Promise.reject(error) }
@@ -127,7 +131,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     const loaded = get().loadedScope
     const selected = authority?.scope ?? (options?.scope ? { ...options.scope } : (cached?.projectId === loaded?.projectId ? loaded ?? undefined : undefined))
     const scopePromise = selected ? Promise.resolve(selected) : db.characters.get(id).then(row => {
-      if (!row) throw new Error('角色已删除，输入尚未保存。')
+      if (!row) throw new CharacterUiGuardErrorV1('errorDeleted')
       return resolveScopeLike(row.projectId)
     })
     void scopePromise.catch(() => undefined)
@@ -147,16 +151,16 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
           const table = transaction.table<Character, number>('characters')
           const update = db.characters.update.bind(table)
           const current = await table.get(id)
-          if (!current || !await assertRecordInScope(scope, 'characters', current, { owner: 'world' })) throw new Error('角色已删除或不属于原来的 World；输入尚未保存。')
-          if (expected && Object.keys(data).some(key => JSON.stringify(current[key as keyof Character]) !== JSON.stringify(expected[key as keyof Character]))) throw new Error('角色已被其他页面修改，输入已保留，请核对后保存。')
+          if (!current || !await assertRecordInScope(scope, 'characters', current, { owner: 'world' })) throw new CharacterUiGuardErrorV1('errorOriginalWorld')
+          if (expected && Object.keys(data).some(key => JSON.stringify(current[key as keyof Character]) !== JSON.stringify(expected[key as keyof Character]))) throw new CharacterUiGuardErrorV1('errorConcurrent')
           if (checks) await checks.before(current, transaction)
           const patch = normalizeCharacterAxes(data as Record<string, unknown>, current as unknown as Record<string, unknown>) as Partial<Character>
           const updatedAt = Math.max(now(), (Number.isFinite(current.updatedAt) ? current.updatedAt : 0) + 1)
-          if (await update(id, { ...patch, updatedAt }) !== 1) throw new Error('角色已删除，输入尚未保存。')
+          if (await update(id, { ...patch, updatedAt }) !== 1) throw new CharacterUiGuardErrorV1('errorDeleted')
           await refreshSettingAssertionSourceStatus({ projectId: current.projectId, table: 'characters', recordId: id, changedFields: Object.keys(patch) }, transaction)
           if (authority) {
             const actual = await table.get(id)
-            if (!actual) throw Error('原生角色变更未能回读。')
+            if (!actual) throw new CharacterUiGuardErrorV1('errorNativeUpdateReadback')
             await Dexie.Promise.resolve(authority.record({ ...actual, id }))
           }
           if (checks) {

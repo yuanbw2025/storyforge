@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import {createContextTextScorerV1} from './lexical-query'
 import { hashCanonicalValue } from '../agent/run/hash'
 import {
@@ -136,9 +138,9 @@ export interface ContextSelectorResultV1 {
   selectorHash: string
 }
 
-export class ContextSelectorError extends Error {
-  constructor(readonly code: string, message: string) {
-    super(`[context-selector:${code}] ${message}`)
+export class ContextSelectorError extends SfNativeDiagnosticError {
+  constructor(readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[context-selector:${code}] `)
     this.name = 'ContextSelectorError'
   }
 }
@@ -255,17 +257,17 @@ const PRIORITY_RANK = { 'must-read': 3, pinned: 2, normal: 1 } as const
 const FOCUSED_DEPTH_ORDER: readonly Exclude<ContextResourceDepthV1, 'original'>[] = ['focused', 'full', 'summary', 'index']
 const DISCOVERY_DEPTH_ORDER: readonly Exclude<ContextResourceDepthV1, 'original'>[] = ['summary', 'index', 'focused', 'full']
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new ContextSelectorError(code, message)
 }
 
-function sortedKeys(values: readonly string[] | undefined, label: string): string[] {
+function sortedKeys(values: readonly string[] | undefined, label: string | SfProjectCopyFragment): string[] {
   const result = [...new Set((values ?? []).map(value => value.trim()))].filter(Boolean).sort()
   // These identities come from the frozen, permission-filtered catalog. Their
   // count is not key syntax: long works can require one written boundary per
   // chapter. Keep every identity; discovery, scope and read evidence below
   // still decide whether each required resource can actually be delivered.
-  if (result.some(value => /\s/.test(value))) fail('invalid-key', `${label} 含非法 resource key`)
+  if (result.some(value => /\s/.test(value))) fail('invalid-key', ((sfDetailP0)=>new SfProjectCopyText("/source_09efcdef626bbf7d1128c3a6",`${sfDetailP0} 含非法 resource key`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return result
 }
 
@@ -346,7 +348,7 @@ function selectDepth(
   for (const depth of focused ? FOCUSED_DEPTH_ORDER : DISCOVERY_DEPTH_ORDER) {
     if (policy.allowedDepths.includes(depth) && descriptor.availableDepths.includes(depth)) return depth
   }
-  fail('no-readable-depth', `${descriptor.resourceKey} 没有 Policy 允许的非原文读取深度`)
+  fail('no-readable-depth', ((sfDetailP02)=>new SfProjectCopyText("/source_215062fdc500625e7f0352ea",`${sfDetailP02} 没有 Policy 允许的非原文读取深度`,{p0:sfDetailP02}))(sfCopyParameter(descriptor.resourceKey)))
 }
 
 function estimatedTokens(descriptor: ContextResourceDescriptorV1, depth: ContextResourceDepthV1, mandatoryWhole = false): number {
@@ -419,12 +421,12 @@ function normalizedTitle(value: string): string {
 function assertSelectorPolicy(policy: ContextSelectorPolicyV1, taskKind: AgentContextTaskKind): void {
   if (!AGENT_CONTEXT_TASK_KINDS.includes(taskKind) || policy.taskKind !== taskKind
     || policy.version !== CONTEXT_SELECTOR_VERSION_V1 || !policy.selectorPolicyId.trim()) {
-    fail('invalid-selector-policy', `task kind ${taskKind} 没有合法 selector policy`)
+    fail('invalid-selector-policy', ((sfDetailP03)=>new SfProjectCopyText("/source_3c22eacf303e17af0117009b",`task kind ${sfDetailP03} 没有合法 selector policy`,{p0:sfDetailP03}))(sfCopyParameter(taskKind)))
   }
   const share = CONTEXT_SELECTOR_CATEGORIES_V1.reduce((sum, item) => sum + policy.categoryShares[item], 0)
-  if (Math.abs(share - 1) > 0.000_001) fail('invalid-selector-policy', `${policy.selectorPolicyId} category shares 总和必须为 1`)
+  if (Math.abs(share - 1) > 0.000_001) fail('invalid-selector-policy', ((sfDetailP04)=>new SfProjectCopyText("/source_f3c080941977feb4e54cb4b7",`${sfDetailP04} category shares 总和必须为 1`,{p0:sfDetailP04}))(sfCopyParameter(policy.selectorPolicyId)))
   if (!Number.isSafeInteger(policy.maxAutomaticResources) || policy.maxAutomaticResources < 1) {
-    fail('invalid-selector-policy', `${policy.selectorPolicyId} maxAutomaticResources 非法`)
+    fail('invalid-selector-policy', ((sfDetailP05)=>new SfProjectCopyText("/source_363ce17fe8d44d1c2325f8c9",`${sfDetailP05} maxAutomaticResources 非法`,{p0:sfDetailP05}))(sfCopyParameter(policy.selectorPolicyId)))
   }
 }
 
@@ -436,10 +438,10 @@ export function getContextSelectorPolicyV1(taskKind: AgentContextTaskKind): Cont
 
 export async function selectContextResourcesV1(input: ContextSelectorInputV1): Promise<ContextSelectorResultV1> {
   if (!Number.isSafeInteger(input.budgetTokens) || input.budgetTokens < 1) {
-    fail('invalid-budget', 'selector 计数必须为正整数')
+    fail('invalid-budget', new SfProjectCopyText("/source_cabd172c5ba6c80346ea9896",'selector 计数必须为正整数'))
   }
   if (input.accessPolicy.selectorPolicyId !== getContextSelectorPolicyV1(input.taskKind).selectorPolicyId) {
-    fail('selector-policy-mismatch', 'ContextAccessPolicy.selectorPolicyId 与 task kind 冻结策略不一致')
+    fail('selector-policy-mismatch', new SfProjectCopyText("/source_d8f12ac6b8a609f5037d7225",'ContextAccessPolicy.selectorPolicyId 与 task kind 冻结策略不一致'))
   }
   const selectorPolicy = getContextSelectorPolicyV1(input.taskKind)
   const proseTask = input.taskKind === 'agent-prose' && [
@@ -455,10 +457,10 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
   const mandatoryFullKeys = sortedKeys(input.mandatoryFullResourceKeys, 'mandatoryFullResourceKeys')
   const mandatoryOriginalKeys = sortedKeys(input.mandatoryOriginalResourceKeys, 'mandatoryOriginalResourceKeys')
   if (mandatoryFullKeys.some(key => !mandatoryKeys.includes(key))) {
-    fail('full-not-mandatory', 'mandatoryFullResourceKeys 必须同时属于 mandatoryResourceKeys')
+    fail('full-not-mandatory', new SfProjectCopyText("/source_f4f4e10ff30757a12c3997de",'mandatoryFullResourceKeys 必须同时属于 mandatoryResourceKeys'))
   }
   if (mandatoryOriginalKeys.some(key => !mandatoryKeys.includes(key))) {
-    fail('original-not-mandatory', 'mandatoryOriginalResourceKeys 必须同时属于 mandatoryResourceKeys')
+    fail('original-not-mandatory', new SfProjectCopyText("/source_14ab2e9297c633a227d2dc16",'mandatoryOriginalResourceKeys 必须同时属于 mandatoryResourceKeys'))
   }
   const mandatoryOriginalSet = new Set(mandatoryOriginalKeys)
   const mandatoryFullSet = new Set(mandatoryFullKeys)
@@ -475,7 +477,7 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
   const seenKeys = new Set<string>()
 
   for (const descriptor of input.descriptors) {
-    if (seenKeys.has(descriptor.resourceKey)) fail('duplicate-resource', `目录重复 ${descriptor.resourceKey}`)
+    if (seenKeys.has(descriptor.resourceKey)) fail('duplicate-resource', ((sfDetailP06)=>new SfProjectCopyText("/source_e042c376693fc4bf940b070a",`目录重复 ${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(descriptor.resourceKey)))
     seenKeys.add(descriptor.resourceKey)
     if (scopeConflict(descriptor, input.scope)) {
       forbidden.push({
@@ -612,13 +614,13 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
         ? 'full'
       : depthFor(entry.descriptor, focused)
     if (depth === 'full' && !entry.descriptor.availableDepths.includes('full')) {
-      fail('full-forbidden', `${entry.descriptor.resourceKey} 不支持完整资源读取`)
+      fail('full-forbidden', ((sfDetailP07)=>new SfProjectCopyText("/source_f4bb111d1904f70e704f411e",`${sfDetailP07} 不支持完整资源读取`,{p0:sfDetailP07}))(sfCopyParameter(entry.descriptor.resourceKey)))
     }
     if (depth === 'original' && (
       !input.accessPolicy.allowOriginalRead
       || !input.accessPolicy.allowedDepths.includes('original')
       || !entry.descriptor.availableDepths.includes('original')
-    )) fail('original-forbidden', `${entry.descriptor.resourceKey} 不允许原文定点读取`)
+    )) fail('original-forbidden', ((sfDetailP08)=>new SfProjectCopyText("/source_add4b3216752e012ad459576",`${sfDetailP08} 不允许原文定点读取`,{p0:sfDetailP08}))(sfCopyParameter(entry.descriptor.resourceKey)))
     return {
       resourceKey: entry.descriptor.resourceKey,
       sourceKey: entry.descriptor.sourceKey,

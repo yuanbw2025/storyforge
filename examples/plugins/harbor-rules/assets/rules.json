@@ -2,7 +2,7 @@
   "schema": "storyforge.rule-pack",
   "version": 1,
   "ruleSystemId": "storyforge.harbor-rules.harbor",
-  "ruleSystemVersion": "1.0.0",
+  "ruleSystemVersion": "1.0.2",
   "title": "雾港轻量规则",
   "description": "面向调查、冒险和人物抉择的完整 2d6 规则：10+ 成功、7–9 部分成功并承担代价、6- 失败前进。所有数值由确定性规则引擎裁决，叙事不能改写骰点。",
   "license": {

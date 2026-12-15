@@ -1,0 +1,38 @@
+{
+  "zh-CN": {
+    "name": "简体中文",
+    "htmlLang": "zh-CN",
+    "speechLocale": "zh-CN",
+    "ready": true
+  },
+  "en": {
+    "name": "English",
+    "htmlLang": "en",
+    "speechLocale": "en-US",
+    "ready": true
+  },
+  "fr": {
+    "name": "Français",
+    "htmlLang": "fr",
+    "speechLocale": "fr-FR",
+    "ready": true
+  },
+  "de": {
+    "name": "Deutsch",
+    "htmlLang": "de",
+    "speechLocale": "de-DE",
+    "ready": true
+  },
+  "it": {
+    "name": "Italiano",
+    "htmlLang": "it",
+    "speechLocale": "it-IT",
+    "ready": true
+  },
+  "es": {
+    "name": "Español",
+    "htmlLang": "es",
+    "speechLocale": "es-ES",
+    "ready": true
+  }
+}

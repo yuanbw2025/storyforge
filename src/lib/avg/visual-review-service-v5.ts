@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { WorkspaceScope } from '../types'
 import { readProductProductionDetailsV1 } from '../product-production/service'
 import { verifyAcceptedProductBuildArtifactV1 } from '../product-production/artifact-store'
@@ -13,7 +14,7 @@ export async function stageAvgVisualReviewV2(input:{scope:WorkspaceScope;product
   rawVersion:number;rawContentHash:string;report:AvgReviewIssuesV2;declaration:string}, commit?: AvgAuthorStageCommitAuthorityV1){
   const report=parseAvgAuthorVisualReviewV2(input.report)
   const details=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),build=details.build,brief=details.executionBrief
-  if(!build?.id||brief?.avgVisualPlanning?.version!==5||report.targetKey!==input.requirementKey)throw new Error('[avg-review] 新参考评审不属于准确 V5 批次或图片')
+  if(!build?.id||brief?.avgVisualPlanning?.version!==5||report.targetKey!==input.requirementKey)throw new SfProjectCopyError("/source_ba2ac61d8bbf1f82974e6bca", '[avg-review] 新参考评审不属于准确 V5 批次或图片')
   await verifyAcceptedProductBuildArtifactV1({scope:input.scope,buildId:build.id,artifactKey:avgRawMediaArtifactKeyV1(input.requirementKey),
     version:input.rawVersion,contentHash:input.rawContentHash})
   return stageAvgAuthorArtifactV1({scope:input.scope,buildId:build.id,expectedBuildRevision:build.stateRevision,controlEpoch:build.controlEpoch,
@@ -26,7 +27,7 @@ export async function stageAvgVisualReviewV2(input:{scope:WorkspaceScope;product
 export async function stageAvgMediaChoiceV5(input:{scope:WorkspaceScope;productionId:number;requirementKey:string;
   rawVersion:number;rawContentHash:string;declaration:string}, commit?: AvgAuthorStageCommitAuthorityV1){
   const details=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),build=details.build,brief=details.executionBrief
-  if(!build?.id||brief?.avgVisualPlanning?.version!==5)throw new Error('[avg-media] 新版选图要求准确已开始 V5 批次')
+  if(!build?.id||brief?.avgVisualPlanning?.version!==5)throw new SfProjectCopyError("/source_52649d46f84602b68fe5f399", '[avg-media] 新版选图要求准确已开始 V5 批次')
   const row=await verifyAcceptedProductBuildArtifactV1({scope:input.scope,buildId:build.id,artifactKey:avgRawMediaArtifactKeyV1(input.requirementKey),
     version:input.rawVersion,contentHash:input.rawContentHash})
   const raw=await assertAvgConsumedRawImageV5({scope:input.scope,brief,row}),r=raw.requirement

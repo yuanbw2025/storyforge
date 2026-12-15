@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Verify retained original bytes before atomic bookkeeping. No transport, inference, adoption or epoch advance. */
 import { db } from '../db/schema'
 import type { WorkspaceScope, ProductProductionCommandV1, ProductProductionRecordV1, ProductBuildRecordV1,
@@ -22,7 +24,7 @@ export interface PreparedOriginalResponseBookingV1 {
   booking: Record<string, unknown> & { blocked: boolean }
   alreadyBooked: boolean
 }
-function fail(message: string): never { throw Error(`[original-response-booking] ${message}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_b0d109a513b85459b7678ba7", `[original-response-booking] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 const equal = (a: unknown, b: unknown) => a != null && b != null
   && canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)
 
@@ -34,13 +36,13 @@ export async function prepareProductProductionOriginalResponseBookingV1(input: {
   if (!build?.id || build.status !== 'recovery-required' || production.status !== 'producing'
     || production.stateRevision !== command.expectedStateRevision || production.controlEpoch !== command.controlEpoch
     || build.buildNumber !== command.buildNumber || build.controlEpoch !== command.controlEpoch
-    || build.planHash !== command.planHash) fail('当前作品、Build、版本或恢复阶段已变化')
+    || build.planHash !== command.planHash) fail(new SfProjectCopyText("/source_ee997daf7ac6ef61895d64bd",'当前作品、Build、版本或恢复阶段已变化'))
   const row = details.briefHistory.find(item => item.revision === build.briefRevision)
-  if (!row || row.briefHash !== build.briefHash) fail('原授权 Brief 版本不一致')
+  if (!row || row.briefHash !== build.briefHash) fail(new SfProjectCopyText("/source_d18ee5bb2c1d3dd9a16090bf",'原授权 Brief 版本不一致'))
   const brief = parseProductProductionBriefV3(row.briefJson)
-  if (!brief.ttrpgOpen || brief.intent.productType !== 'ttrpg' || await hashProductProductionValueV2(brief) !== build.briefHash) fail('原跑团授权内容不一致')
+  if (!brief.ttrpgOpen || brief.intent.productType !== 'ttrpg' || await hashProductProductionValueV2(brief) !== build.briefHash) fail(new SfProjectCopyText("/source_80a879aa86c35b600a75d98a",'原跑团授权内容不一致'))
   const plan = parseProductProductionPlanV3(build.planJson, brief, build.briefHash)
-  if (await hashProductProductionValueV2(plan) !== build.planHash) fail('原冻结 Plan 不一致')
+  if (await hashProductProductionValueV2(plan) !== build.planHash) fail(new SfProjectCopyText("/source_270467a18f493c62d43c10df",'原冻结 Plan 不一致'))
   const proof = await readProductProductionCapturedResponseForAuthorV1({ scope: input.scope, productionId: input.productionId,
     buildId: build.id, runId: command.originalRunId, taskKey: command.taskKey, attempt: command.originalAttempt,
     captureRunId: command.captureRunId, captureReceiptHash: command.captureReceiptHash })
@@ -51,16 +53,16 @@ export async function prepareProductProductionOriginalResponseBookingV1(input: {
   const terminal = [...original.events].reverse().find(event => event.type === 'run.failed' || event.type === 'run.cancelled')
   const observedDurationMs = started && terminal && terminal.createdAt >= started.createdAt
     ? terminal.createdAt - started.createdAt : null
-  if (command.disposition === 'use-native-token-usage' && observedDurationMs === null) fail('原任务观测时长无法核对，请明确按原预留上限暂记')
+  if (command.disposition === 'use-native-token-usage' && observedDurationMs === null) fail(new SfProjectCopyText("/source_e9109711ac0ff6b93f964296",'原任务观测时长无法核对，请明确按原预留上限暂记'))
   assertProductProductionBudgetLedgerV1(build.budgetLedgerJson)
   const currentLedger = JSON.parse(build.budgetLedgerJson)
   const attempt = currentLedger.attempts.find((item: { runId: number; attempt: number; controlEpoch: number; taskKey: string }) =>
     item.runId === command.originalRunId && item.attempt === command.originalAttempt
       && item.controlEpoch === command.controlEpoch && item.taskKey === command.taskKey)
-  if (!attempt) fail('原付费尝试缺少准确账本归属')
+  if (!attempt) fail(new SfProjectCopyText("/source_bbde42daaa0bc3146deb2bee",'原付费尝试缺少准确账本归属'))
   const productArtifacts = (await db.productBuildArtifacts.where('buildId').equals(build.id).toArray())
     .filter(artifact => artifact.producerRunId === command.originalRunId)
-  if (!attempt.usageKnown && productArtifacts.length) fail('原任务已有产品工件，不能把未核对的产物存储记为零')
+  if (!attempt.usageKnown && productArtifacts.length) fail(new SfProjectCopyText("/source_bdebe77bd7e271430b6472c1",'原任务已有产品工件，不能把未核对的产物存储记为零'))
   const settled = bookProductProductionOriginalUsageLedgerV1({ budgetLedgerJson: build.budgetLedgerJson,
     taskKey: command.taskKey, runId: command.originalRunId, attempt: command.originalAttempt, controlEpoch: command.controlEpoch,
     disposition: command.disposition, nativeUsage: proof.usage ?? null, observedDurationMs: observedDurationMs ?? 0 })
@@ -71,7 +73,7 @@ export async function prepareProductProductionOriginalResponseBookingV1(input: {
     || prior.version !== 1 || prior.portable !== false || prior.captureRunId !== command.captureRunId
     || prior.captureReceiptHash !== command.captureReceiptHash || prior.rawResponseHash !== proof.rawResponseHash
     || prior.effectiveDisposition !== settled.effectiveDisposition || !equal(prior.usage, settled.usage))) {
-    fail('当前失败任务已经关联另一项保留证明；不能覆盖')
+    fail(new SfProjectCopyText("/source_990f5b1ee443495de9d64fa3",'当前失败任务已经关联另一项保留证明；不能覆盖'))
   }
   const booking = {
     schema: 'storyforge.product-production-original-response-booking', version: 1, portable: false,
@@ -98,7 +100,7 @@ export async function prepareProductProductionOriginalResponseBookingV1(input: {
   for (const { kind, hash } of artifactKeys.values()) {
     const artifact = await db.agentRunArtifacts.where('[projectId+artifactKind+contentHash]')
       .equals([input.scope.projectId, kind, hash]).first()
-    if (!artifact || artifact.retentionState !== 'available' || artifact.content == null) fail('原回答或来源证据不可用')
+    if (!artifact || artifact.retentionState !== 'available' || artifact.content == null) fail(new SfProjectCopyText("/source_95c6ce757791b5215fddaa78",'原回答或来源证据不可用'))
     artifacts.push(artifact)
   }
   return { production, build: build as ProductBuildRecordV1 & { id: number },
@@ -109,10 +111,10 @@ export async function prepareProductProductionOriginalResponseBookingV1(input: {
 /** Rechecked inside the existing all-owner command transaction; no network/WebCrypto here. */
 export async function assertProductProductionOriginalBookingCurrentV1(prepared: PreparedOriginalResponseBookingV1,
   production: ProductProductionRecordV1, build: ProductBuildRecordV1) {
-  if (!equal(prepared.production, production) || !equal(prepared.build, build)) fail('核对期间作品或账本已变化')
+  if (!equal(prepared.production, production) || !equal(prepared.build, build)) fail(new SfProjectCopyText("/source_dd67258b1844950dc2c83f76",'核对期间作品或账本已变化'))
   const productArtifacts = (await db.productBuildArtifacts.where('buildId').equals(prepared.build.id).toArray())
     .filter(artifact => artifact.producerRunId === prepared.booking.originalRunId)
-  if (!equal(productArtifacts, prepared.productArtifacts)) fail('核对期间原任务的产品工件已变化')
-  for (const before of prepared.runs) if (!equal(await db.agentRuns.get(before.id!), before)) fail('核对期间原 Run 或保留证明已变化')
-  for (const before of prepared.artifacts) if (!equal(await db.agentRunArtifacts.get(before.id!), before)) fail('核对期间原文或来源证据已变化')
+  if (!equal(productArtifacts, prepared.productArtifacts)) fail(new SfProjectCopyText("/source_bef2f6ad7b748ad3985405f1",'核对期间原任务的产品工件已变化'))
+  for (const before of prepared.runs) if (!equal(await db.agentRuns.get(before.id!), before)) fail(new SfProjectCopyText("/source_608c1f0f80d5dc453d3ff4c3",'核对期间原 Run 或保留证明已变化'))
+  for (const before of prepared.artifacts) if (!equal(await db.agentRunArtifacts.get(before.id!), before)) fail(new SfProjectCopyText("/source_faa394398c45732ba1f57607",'核对期间原文或来源证据已变化'))
 }

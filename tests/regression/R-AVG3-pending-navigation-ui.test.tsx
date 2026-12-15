@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { createAvgDraftV1, readAvgDraftV1, selectAvgWorldV1 } from '../../src/lib/avg/draft-service'
 import { listProductProductionWorkspaceV1 } from '../../src/lib/product-production/service'
+import { listLocalWorldReferenceChoicesV1 } from '../../src/lib/world-engine/reference-cache'
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import AvgPage from '../../src/pages/AvgPage'
 
@@ -23,6 +24,10 @@ vi.mock('../../src/lib/avg/draft-service', async importOriginal => {
 vi.mock('../../src/lib/product-production/service', async importOriginal => {
   const actual = await importOriginal<typeof import('../../src/lib/product-production/service')>()
   return { ...actual, listProductProductionWorkspaceV1: vi.fn(actual.listProductProductionWorkspaceV1) }
+})
+vi.mock('../../src/lib/world-engine/reference-cache', async importOriginal => {
+  const actual = await importOriginal<typeof import('../../src/lib/world-engine/reference-cache')>()
+  return { ...actual, listLocalWorldReferenceChoicesV1: vi.fn(actual.listLocalWorldReferenceChoicesV1) }
 })
 vi.mock('../../src/hooks/useAutoBackup', () => ({ useAutoBackup: () => undefined }))
 vi.mock('../../src/hooks/useGistAutoBackup', () => ({ useGistAutoBackup: () => undefined }))
@@ -68,6 +73,7 @@ beforeEach(async () => {
   await db.open()
   vi.mocked(selectAvgWorldV1).mockClear()
   vi.mocked(listProductProductionWorkspaceV1).mockClear()
+  vi.mocked(listLocalWorldReferenceChoicesV1).mockClear()
   pending.selection = new Promise<void>((resolve, reject) => {
     finishSelection = resolve
     rejectSelection = reject
@@ -83,6 +89,7 @@ afterEach(async () => {
     await Promise.allSettled(vi.mocked(selectAvgWorldV1).mock.results.map(result => result.value))
     root.unmount()
     await Promise.allSettled(vi.mocked(listProductProductionWorkspaceV1).mock.results.map(result => result.value))
+    await Promise.allSettled(vi.mocked(listLocalWorldReferenceChoicesV1).mock.results.map(result => result.value))
   })
   host.remove()
   pending.selection = null

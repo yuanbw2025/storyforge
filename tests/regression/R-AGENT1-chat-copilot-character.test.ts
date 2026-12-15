@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   CharacterCopilotStaleError,
@@ -241,6 +242,15 @@ describe('AGENT-1 27.1-d · ChatCopilot 角色生成闭环', () => {
     const result = await adoptGenerationNodeOutput(node, candidate({ name: '沈灯' }))
     expect(result.adopted).toBe(false)
     expect(result.gate?.issues.map(issue => issue.code)).toContain('character-duplicate-name')
+    await prepareProjectCopyLocale('en')
+    const english = createCharacterCopilotNode({ ...input, instructionLocale: 'en' }, {
+      readCurrent: async () => snapshot, saveCharacter,
+    })
+    const rejected = await adoptGenerationNodeOutput(english, candidate({ name: '沈灯' }))
+    expect(rejected.adopted).toBe(false)
+    expect(rejected.gate?.issues[0]).toMatchObject({
+      code: 'character-duplicate-name', message: 'A visible character named “沈灯” already exists in the current world.',
+    })
     expect(saveCharacter).not.toHaveBeenCalled()
     expect(await db.characters.count()).toBe(1)
   })

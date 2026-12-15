@@ -1,3 +1,7 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -86,6 +90,7 @@ export interface TextOpenWorldQuestSkeletonsModelExecutionV1 {
 }
 
 export type TextOpenWorldQuestSkeletonsModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -130,83 +135,83 @@ interface QuestSkeletonsDraftV1 {
   }>
 }
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-quest-skeletons] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_18a4663ed40bf89b73556617", `[text-open-world-quest-skeletons] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || expected.some((key, index) => key !== actual[index])) {
-    fail(`${label}字段不精确:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_6fd80426339873303a06df72",`${sfDetailP02}字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function text(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
 
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
   if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-    fail(`${label}必须是${minimum}到${maximum}之间的整数`)
+    fail(((sfDetailP05,sfDetailP12,sfDetailP2)=>new SfProjectCopyText("/source_517e7535b4cf8b9f18b8d611",`${sfDetailP05}必须是${sfDetailP12}到${sfDetailP2}之间的整数`,{p0:sfDetailP05,p1:sfDetailP12,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)))
   }
   return Number(value)
 }
 
-function timestamp(value: unknown, label: string): number {
+function timestamp(value: unknown, label: string | SfProjectCopyFragment): number {
   return integer(value, label, 0, Number.MAX_SAFE_INTEGER)
 }
 
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
-  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(`${label}不在允许闭集`)
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T {
+  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(((sfDetailP06)=>new SfProjectCopyText("/source_dccb469b768192b0eb854f95",`${sfDetailP06}不在允许闭集`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value as T
 }
 
-function boolean(value: unknown, label: string): boolean {
-  if (typeof value !== 'boolean') fail(`${label}必须是布尔值`)
+function boolean(value: unknown, label: string | SfProjectCopyFragment): boolean {
+  if (typeof value !== 'boolean') fail(((sfDetailP07)=>new SfProjectCopyText("/source_3c61a001dba9cabe38ac3c05",`${sfDetailP07}必须是布尔值`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return value
 }
 
-function nullableInteger(value: unknown, label: string, minimum: number, maximum: number): number | null {
+function nullableInteger(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number | null {
   return value === null ? null : integer(value, label, minimum, maximum)
 }
 
-function stringArray(value: unknown, label: string, maximum: number, allowEmpty = false): string[] {
+function stringArray(value: unknown, label: string | SfProjectCopyFragment, maximum: number, allowEmpty = false): string[] {
   if (!Array.isArray(value) || value.length > maximum || (!allowEmpty && value.length === 0)) {
-    fail(`${label}必须是有界数组`)
+    fail(((sfDetailP08)=>new SfProjectCopyText("/source_a7b64c3ef768d5465e87b3da",`${sfDetailP08}必须是有界数组`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   }
-  const result = value.map((item, index) => text(item, `${label}[${index}]`, 500))
-  if (new Set(result).size !== result.length) fail(`${label}不得重复`)
+  const result = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 500))
+  if (new Set(result).size !== result.length) fail(((sfDetailP09)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP09}不得重复`,{p0:sfDetailP09}))(sfCopyParameter(label)))
   return result
 }
 
 function parseArtifact<T>(row: ProductBuildArtifactRecordV1, key: string): T {
-  if (row.artifactKey !== key || row.kind !== key) fail(`Artifact身份错误:${key}`)
+  if (row.artifactKey !== key || row.kind !== key) fail(((sfDetailP010)=>new SfProjectCopyText("/source_5e8ef2e4a10523dc4e014d32",`Artifact身份错误:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(key)))
   try { return JSON.parse(row.payloadJson) as T }
-  catch { return fail(`Artifact JSON损坏:${key}`) }
+  catch { return fail(((sfDetailP011)=>new SfProjectCopyText("/source_e00cbb72251a1e215b2ff871",`Artifact JSON损坏:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(key))) }
 }
 
 function uniqueAcceptedArtifact(rows: ProductBuildArtifactRecordV1[], key: string): ProductBuildArtifactRecordV1 {
   const matched = rows.filter(row => row.artifactKey === key
     && (row.status === 'accepted' || row.status === 'carried-forward'))
-  if (matched.length !== 1) fail(`需要唯一已验收Artifact:${key}`)
+  if (matched.length !== 1) fail(((sfDetailP012)=>new SfProjectCopyText("/source_be48d5009907a9769ab3c7c9",`需要唯一已验收Artifact:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(key)))
   return matched[0]!
 }
 
-async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string): Promise<void> {
+async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string | SfProjectCopyFragment): Promise<void> {
   const hash = value[hashKey]
-  if (!isSha256Hash(hash)) fail(`${label} Hash字段无效`)
+  if (!isSha256Hash(hash)) fail(((sfDetailP013)=>new SfProjectCopyText("/source_c933927cb7ea114e38c0c600",`${sfDetailP013} Hash字段无效`,{p0:sfDetailP013}))(sfCopyParameter(label)))
   const body = { ...value }
   delete body[hashKey]
-  if (await hashProductProductionValueV2(body) !== hash) fail(`${label} Hash不匹配`)
+  if (await hashProductProductionValueV2(body) !== hash) fail(((sfDetailP014)=>new SfProjectCopyText("/source_c50946ff4b2b5f961eb74149",`${sfDetailP014} Hash不匹配`,{p0:sfDetailP014}))(sfCopyParameter(label)))
 }
 
 function buildQuestSources(input: {
@@ -224,7 +229,7 @@ function buildQuestSources(input: {
   }))
   input.significantThreads.stages.forEach((stage, index) => {
     const thread = input.significantThreads.threads.find(candidate => candidate.key === stage.threadKey)
-      ?? fail(`重要故事Stage缺少Thread:${stage.key}`)
+      ?? fail(((sfDetailP015)=>new SfProjectCopyText("/source_bf1863510b66dc901234b617",`重要故事Stage缺少Thread:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(stage.key)))
     sources.push({
       kind: 'significant-stage', sourceKey: stage.key, sourceOrder: index + 1,
       title: stage.title, premise: stage.summary, regionKeys: stage.regionKeys,
@@ -264,26 +269,26 @@ async function validateUpstream(
 ): Promise<void> {
   const { gameBrief, experienceContract, gameplayRuleset, mainlineThread, significantThreads, regionNarrativePacks } = context
   if (gameBrief.schema !== 'storyforge.text-open-world-game-brief' || gameBrief.version !== 1
-    || gameBrief.productInstanceKey !== context.productInstanceKey) fail('GameBrief身份无效')
+    || gameBrief.productInstanceKey !== context.productInstanceKey) fail(new SfProjectCopyText("/source_4de8ecfe9d05996750dd553f",'GameBrief身份无效'))
   await assertOwnHash(gameBrief as unknown as Record<string, unknown>, 'gameBriefHash', 'GameBrief')
   if (experienceContract.schema !== 'storyforge.text-open-world-experience-contract' || experienceContract.version !== 1
     || experienceContract.productInstanceKey !== context.productInstanceKey
     || experienceContract.gameBriefHash !== gameBrief.gameBriefHash
     || experienceContract.narrative.mainline !== 'strict-sequential-protected'
-    || experienceContract.narrative.importantStorylines !== 'persistent-safe-wait') fail('ExperienceContract身份或任务保护边界无效')
+    || experienceContract.narrative.importantStorylines !== 'persistent-safe-wait') fail(new SfProjectCopyText("/source_b8c05144415261d517d21040",'ExperienceContract身份或任务保护边界无效'))
   await assertOwnHash(experienceContract as unknown as Record<string, unknown>, 'experienceContractHash', 'ExperienceContract')
   await validateTextOpenWorldGameplayRulesetSkeletonV1({ artifact: gameplayRuleset })
   if (gameplayRuleset.productInstanceKey !== context.productInstanceKey
-    || gameplayRuleset.gameBriefHash !== gameBrief.gameBriefHash) fail('GameplayRuleset上游无效')
+    || gameplayRuleset.gameBriefHash !== gameBrief.gameBriefHash) fail(new SfProjectCopyText("/source_75752fbe9bdad713e6d649ca",'GameplayRuleset上游无效'))
   if (mainlineThread.schema !== 'storyforge.text-open-world-mainline-thread' || mainlineThread.version !== 1
     || mainlineThread.productInstanceKey !== context.productInstanceKey
     || mainlineThread.gameBriefHash !== gameBrief.gameBriefHash
-    || mainlineThread.governance.allStagesReachable !== true) fail('MainlineThread身份或可达性无效')
+    || mainlineThread.governance.allStagesReachable !== true) fail(new SfProjectCopyText("/source_a67484a949b3b8a8baaab70e",'MainlineThread身份或可达性无效'))
   await assertOwnHash(mainlineThread as unknown as Record<string, unknown>, 'mainlineThreadHash', 'MainlineThread')
   if (significantThreads.schema !== 'storyforge.text-open-world-significant-threads' || significantThreads.version !== 1
     || significantThreads.productInstanceKey !== context.productInstanceKey
     || significantThreads.mainlineThreadHash !== mainlineThread.mainlineThreadHash
-    || significantThreads.governance.mainlineCompatibility !== 'cannot-block-or-rewrite') fail('SignificantThreads身份或主线兼容无效')
+    || significantThreads.governance.mainlineCompatibility !== 'cannot-block-or-rewrite') fail(new SfProjectCopyText("/source_187fb8424caa3cebac0666d6",'SignificantThreads身份或主线兼容无效'))
   await assertOwnHash(significantThreads as unknown as Record<string, unknown>, 'significantThreadsHash', 'SignificantThreads')
   if (regionNarrativePacks.schema !== 'storyforge.text-open-world-region-narrative-packs' || regionNarrativePacks.version !== 1
     || regionNarrativePacks.productInstanceKey !== context.productInstanceKey
@@ -291,12 +296,12 @@ async function validateUpstream(
     || regionNarrativePacks.significantThreadsHash !== significantThreads.significantThreadsHash
     || regionNarrativePacks.coverage.ordinaryQuestSeedCount !== gameBrief.scale.ordinaryQuestRange.minimum
     || regionNarrativePacks.coverage.taskTemplateSeedCount !== gameBrief.scale.taskTemplateRange.minimum) {
-    fail('RegionNarrativePacks身份、上游或任务保底供给无效')
+    fail(new SfProjectCopyText("/source_35371b27610b35a3a0b9dc7a",'RegionNarrativePacks身份、上游或任务保底供给无效'))
   }
   await assertOwnHash(regionNarrativePacks as unknown as Record<string, unknown>, 'regionNarrativePacksHash', 'RegionNarrativePacks')
   const expectedSources = buildQuestSources({ mainlineThread, significantThreads, regionNarrativePacks })
   if (canonicalProductProductionJsonV2(context.questSources) !== canonicalProductProductionJsonV2(expectedSources)) {
-    fail('questSources不是上游故事与地区种子的确定性投影')
+    fail(new SfProjectCopyText("/source_9ec091cf4edd31ac5a188b14",'questSources不是上游故事与地区种子的确定性投影'))
   }
 }
 
@@ -312,11 +317,11 @@ async function loadQuestSkeletonsInput(input: {
   ])
   if (!production || production.productType !== 'text-open-world'
     || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) {
-    fail('Production不存在、跨Work或不是文字开放世界')
+    fail(new SfProjectCopyText("/source_ea955ea0db95736e66540224",'Production不存在、跨Work或不是文字开放世界'))
   }
   if (!build || build.productionId !== production.id
     || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) {
-    fail('Build不属于当前Production/Work')
+    fail(new SfProjectCopyText("/source_403d7d07be76a6a31efc5de6",'Build不属于当前Production/Work'))
   }
   const keys = [
     'text-open-world.game-brief', 'text-open-world.experience-contract',
@@ -341,7 +346,7 @@ async function loadQuestSkeletonsInput(input: {
   } as const
   for (const key of keys) {
     if (await hashProductProductionValueV2(payloads[nameByKey[key]]) !== rowsByKey[key].contentHash) {
-      fail(`QuestSkeleton上游Artifact行Hash不匹配:${key}`)
+      fail(((sfDetailP016)=>new SfProjectCopyText("/source_2da134555ac21328f443f95d",`QuestSkeleton上游Artifact行Hash不匹配:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(key)))
     }
   }
   const body: Omit<TextOpenWorldQuestSkeletonsInputContextV1, 'contextSelectionHash'> = {
@@ -366,7 +371,7 @@ export async function readTextOpenWorldQuestSkeletonsInputContextV1(
   input: AssembleContextInput,
 ): Promise<string> {
   if (!input.scope || !Number.isSafeInteger(input.productProductionId)
-    || !Number.isSafeInteger(input.productBuildId)) fail('Context读取缺少scope/production/build selector')
+    || !Number.isSafeInteger(input.productBuildId)) fail(new SfProjectCopyText("/source_c0b49ecc6b1fbd8757c9ccf2",'Context读取缺少scope/production/build selector'))
   return canonicalProductProductionJsonV2(await loadQuestSkeletonsInput({
     scope: input.scope,
     productionId: input.productProductionId!,
@@ -377,13 +382,13 @@ export async function readTextOpenWorldQuestSkeletonsInputContextV1(
 async function parseContext(value: string): Promise<TextOpenWorldQuestSkeletonsInputContextV1> {
   let context: TextOpenWorldQuestSkeletonsInputContextV1
   try { context = JSON.parse(value) as TextOpenWorldQuestSkeletonsInputContextV1 }
-  catch { return fail('Context JSON损坏') }
+  catch { return fail(new SfProjectCopyText("/source_a4a7993371d492fa2bcb3cbe",'Context JSON损坏')) }
   if (context.schema !== 'storyforge.text-open-world-quest-skeletons-input' || context.version !== 1
-    || context.productInstanceKey !== context.gameBrief.productInstanceKey) fail('Context身份无效')
+    || context.productInstanceKey !== context.gameBrief.productInstanceKey) fail(new SfProjectCopyText("/source_7ae0abd42dc46a8c697bbe5d",'Context身份无效'))
   const { contextSelectionHash, ...body } = context
   await validateUpstream(body)
   if (!isSha256Hash(contextSelectionHash)
-    || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
+    || await hashProductProductionValueV2(body) !== contextSelectionHash) fail(new SfProjectCopyText("/source_efc339741d1d8f6fbff06ee7",'Context选择Hash不匹配'))
 
   return context
 }
@@ -396,18 +401,18 @@ function requirementSignature(requirement: RequirementDraftV1): string {
   })
 }
 
-function parseRequirement(value: unknown, label: string): RequirementDraftV1 {
+function parseRequirement(value: unknown, label: string | SfProjectCopyFragment): RequirementDraftV1 {
   const requirement = record(value, label)
   exactKeys(requirement, [
     'kind', 'title', 'description', 'requestedTraits', 'minimumCount', 'criticality',
   ], label)
   return {
-    kind: enumValue(requirement.kind, REQUIREMENT_KINDS, `${label}.kind`),
-    title: text(requirement.title, `${label}.title`, 200),
-    description: text(requirement.description, `${label}.description`),
-    requestedTraits: stringArray(requirement.requestedTraits, `${label}.requestedTraits`, 12, true),
-    minimumCount: integer(requirement.minimumCount, `${label}.minimumCount`, 1, 20),
-    criticality: enumValue(requirement.criticality, CRITICALITIES, `${label}.criticality`),
+    kind: enumValue(requirement.kind, REQUIREMENT_KINDS, sfCopyPath(["",".kind"],[sfCopyParameter(label)])),
+    title: text(requirement.title, sfCopyPath(["",".title"],[sfCopyParameter(label)]), 200),
+    description: text(requirement.description, sfCopyPath(["",".description"],[sfCopyParameter(label)])),
+    requestedTraits: stringArray(requirement.requestedTraits, sfCopyPath(["",".requestedTraits"],[sfCopyParameter(label)]), 12, true),
+    minimumCount: integer(requirement.minimumCount, sfCopyPath(["",".minimumCount"],[sfCopyParameter(label)]), 1, 20),
+    criticality: enumValue(requirement.criticality, CRITICALITIES, sfCopyPath(["",".criticality"],[sfCopyParameter(label)])),
   }
 }
 
@@ -415,10 +420,10 @@ function parseDraft(value: unknown, context: TextOpenWorldQuestSkeletonsInputCon
   const root = record(value, 'draft')
   exactKeys(root, ['schema', 'version', 'quests'], 'draft')
   if (root.schema !== 'storyforge.text-open-world-quest-skeletons-draft' || root.version !== 1) {
-    fail('draft schema/version无效')
+    fail(new SfProjectCopyText("/source_2e1053776524519cfa76c83f",'draft schema/version无效'))
   }
   if (!Array.isArray(root.quests) || root.quests.length !== context.questSources.length) {
-    fail(`quests必须与${context.questSources.length}个上游来源一一对应`)
+    fail(((sfDetailP017)=>new SfProjectCopyText("/source_022413dcaedf16c9dcd5ded6",`quests必须与${sfDetailP017}个上游来源一一对应`,{p0:sfDetailP017}))(sfCopyParameter(context.questSources.length)))
   }
   const semanticRequirements = new Map<string, string>()
   const quests = root.quests.map((item, questIndex) => {
@@ -434,11 +439,11 @@ function parseDraft(value: unknown, context: TextOpenWorldQuestSkeletonsInputCon
     const timePolicy = enumValue(quest.timePolicy, ['waits', 'timed'] as const, `quests[${questIndex}].timePolicy`)
     const expirationMinutes = nullableInteger(quest.expirationMinutes, `quests[${questIndex}].expirationMinutes`, 60, 10_080)
     if ((source.type === 'mainline' || source.type === 'significant') && (timePolicy !== 'waits' || expirationMinutes !== null)) {
-      fail(`受保护任务必须无限等待:${source.sourceKey}`)
+      fail(((sfDetailP018)=>new SfProjectCopyText("/source_2af2ccb8ab06e60de9468cc2",`受保护任务必须无限等待:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(source.sourceKey)))
     }
-    if ((timePolicy === 'timed') !== (expirationMinutes !== null)) fail(`任务timePolicy与expirationMinutes不一致:${source.sourceKey}`)
+    if ((timePolicy === 'timed') !== (expirationMinutes !== null)) fail(((sfDetailP019)=>new SfProjectCopyText("/source_de983a074bad00a6c11f3983",`任务timePolicy与expirationMinutes不一致:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(source.sourceKey)))
     if (!Array.isArray(quest.stages) || quest.stages.length < 1 || quest.stages.length > 4) {
-      fail(`quests[${questIndex}].stages必须有1到4项`)
+      fail(((sfDetailP020)=>new SfProjectCopyText("/source_329893a3f34f18f6df13ebc3",`quests[${sfDetailP020}].stages必须有1到4项`,{p0:sfDetailP020}))(sfCopyParameter(questIndex)))
     }
     let hasProtectedRequirement = false
     let hasImportantRequirement = false
@@ -446,7 +451,7 @@ function parseDraft(value: unknown, context: TextOpenWorldQuestSkeletonsInputCon
       const stage = record(stageItem, `quests[${questIndex}].stages[${stageIndex}]`)
       exactKeys(stage, ['title', 'purpose', 'completionIntent', 'objectives'], `quests[${questIndex}].stages[${stageIndex}]`)
       if (!Array.isArray(stage.objectives) || stage.objectives.length < 1 || stage.objectives.length > 5) {
-        fail(`quests[${questIndex}].stages[${stageIndex}].objectives必须有1到5项`)
+        fail(((sfDetailP021,sfDetailP13)=>new SfProjectCopyText("/source_8a685f56e3fb4b0c65307308",`quests[${sfDetailP021}].stages[${sfDetailP13}].objectives必须有1到5项`,{p0:sfDetailP021,p1:sfDetailP13}))(sfCopyParameter(questIndex),sfCopyParameter(stageIndex)))
       }
       const objectives = stage.objectives.map((objectiveItem, objectiveIndex) => {
         const objective = record(objectiveItem, `objectives[${objectiveIndex}]`)
@@ -454,14 +459,14 @@ function parseDraft(value: unknown, context: TextOpenWorldQuestSkeletonsInputCon
           'title', 'playerIntent', 'successDescription', 'optional', 'requirements',
         ], `objectives[${objectiveIndex}]`)
         if (!Array.isArray(objective.requirements) || objective.requirements.length < 1 || objective.requirements.length > 8) {
-          fail(`objectives[${objectiveIndex}].requirements必须有1到8项`)
+          fail(((sfDetailP022)=>new SfProjectCopyText("/source_e246ff28caffaf5000886e21",`objectives[${sfDetailP022}].requirements必须有1到8项`,{p0:sfDetailP022}))(sfCopyParameter(objectiveIndex)))
         }
         const requirements = objective.requirements.map((entry, requirementIndex) => (
           parseRequirement(entry, `objectives[${objectiveIndex}].requirements[${requirementIndex}]`)
         ))
         const requirementSignatures = requirements.map(requirementSignature)
         if (new Set(requirementSignatures).size !== requirementSignatures.length) {
-          fail(`同一Objective不得重复声明完全相同的内容需求:${source.sourceKey}`)
+          fail(((sfDetailP023)=>new SfProjectCopyText("/source_5c1a645a324accfc3ce5aeb7",`同一Objective不得重复声明完全相同的内容需求:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(source.sourceKey)))
         }
         for (const requirement of requirements) {
           if (requirement.criticality === 'protected') hasProtectedRequirement = true
@@ -469,13 +474,13 @@ function parseDraft(value: unknown, context: TextOpenWorldQuestSkeletonsInputCon
           const semanticKey = `${requirement.kind}\u0000${requirement.title.toLocaleLowerCase('zh-CN')}`
           const signature = requirementSignature(requirement)
           const prior = semanticRequirements.get(semanticKey)
-          if (prior && prior !== signature) fail(`同名内容需求定义冲突:${requirement.kind}/${requirement.title}`)
+          if (prior && prior !== signature) fail(((sfDetailP024,sfDetailP14)=>new SfProjectCopyText("/source_47d56b5054789d95a4e65389",`同名内容需求定义冲突:${sfDetailP024}/${sfDetailP14}`,{p0:sfDetailP024,p1:sfDetailP14}))(sfCopyParameter(requirement.kind),sfCopyParameter(requirement.title)))
           semanticRequirements.set(semanticKey, signature)
         }
         const playerIntent = enumValue(objective.playerIntent, OBJECTIVE_INTENTS, `objectives[${objectiveIndex}].playerIntent`)
         const kinds = new Set(requirements.map(requirement => requirement.kind))
         if (playerIntent === 'combat' && !kinds.has('enemy') && !kinds.has('encounter')) {
-          fail(`战斗Objective必须提出enemy或encounter需求:${source.sourceKey}`)
+          fail(((sfDetailP025)=>new SfProjectCopyText("/source_a85ea00d44330f78ae68a615",`战斗Objective必须提出enemy或encounter需求:${sfDetailP025}`,{p0:sfDetailP025}))(sfCopyParameter(source.sourceKey)))
         }
         return {
           title: text(objective.title, `objectives[${objectiveIndex}].title`, 200),
@@ -485,7 +490,7 @@ function parseDraft(value: unknown, context: TextOpenWorldQuestSkeletonsInputCon
           requirements,
         }
       })
-      if (objectives.every(objective => objective.optional)) fail(`每个Quest Stage至少有一个必做Objective:${source.sourceKey}`)
+      if (objectives.every(objective => objective.optional)) fail(((sfDetailP026)=>new SfProjectCopyText("/source_5d7ddfef4e5a96c5dede7051",`每个Quest Stage至少有一个必做Objective:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(source.sourceKey)))
       return {
         title: text(stage.title, `stages[${stageIndex}].title`, 200),
         purpose: text(stage.purpose, `stages[${stageIndex}].purpose`),
@@ -493,8 +498,8 @@ function parseDraft(value: unknown, context: TextOpenWorldQuestSkeletonsInputCon
         objectives,
       }
     })
-    if (source.type === 'mainline' && !hasProtectedRequirement) fail(`主线任务必须提出至少一项protected内容需求:${source.sourceKey}`)
-    if (source.type === 'significant' && !hasImportantRequirement) fail(`重要故事任务必须提出至少一项important内容需求:${source.sourceKey}`)
+    if (source.type === 'mainline' && !hasProtectedRequirement) fail(((sfDetailP027)=>new SfProjectCopyText("/source_111d04914c935bc5cfb9b79f",`主线任务必须提出至少一项protected内容需求:${sfDetailP027}`,{p0:sfDetailP027}))(sfCopyParameter(source.sourceKey)))
+    if (source.type === 'significant' && !hasImportantRequirement) fail(((sfDetailP028)=>new SfProjectCopyText("/source_77b88bc6583d545218a40e64",`重要故事任务必须提出至少一项important内容需求:${sfDetailP028}`,{p0:sfDetailP028}))(sfCopyParameter(source.sourceKey)))
     return {
       sourceKind,
       sourceNumber,
@@ -508,10 +513,10 @@ function parseDraft(value: unknown, context: TextOpenWorldQuestSkeletonsInputCon
     }
   })
   const sourceSignatures = quests.map(quest => `${quest.sourceKind}:${quest.sourceNumber}`)
-  if (new Set(sourceSignatures).size !== context.questSources.length) fail('每个Quest Source必须且只能生成一个骨架')
+  if (new Set(sourceSignatures).size !== context.questSources.length) fail(new SfProjectCopyText("/source_48514bc17e7e1251020650dc",'每个Quest Source必须且只能生成一个骨架'))
   for (const source of context.questSources) {
     const kindOrder = context.questSources.filter(candidate => candidate.kind === source.kind).findIndex(candidate => candidate.sourceKey === source.sourceKey) + 1
-    if (!sourceSignatures.includes(`${source.kind}:${kindOrder}`)) fail(`Quest Source未覆盖:${source.sourceKey}`)
+    if (!sourceSignatures.includes(`${source.kind}:${kindOrder}`)) fail(((sfDetailP029)=>new SfProjectCopyText("/source_70ed16ebdb9bf66f0a07f228",`Quest Source未覆盖:${sfDetailP029}`,{p0:sfDetailP029}))(sfCopyParameter(source.sourceKey)))
   }
   return { quests }
 }
@@ -877,8 +882,8 @@ function draftFromArtifacts(
             successDescription: objective.successDescription,
             optional: objective.optional,
             requirements: objective.requirementKeys.map(key => {
-              const requirement = manifestByKey.get(key) ?? fail(`Objective引用未知Requirement:${key}`)
-              if (requirement.sourceReservationKey !== null) fail(`Objective不得直接引用地区预留需求:${key}`)
+              const requirement = manifestByKey.get(key) ?? fail(((sfDetailP030)=>new SfProjectCopyText("/source_dc72e62ffbf7fa85be1a0890",`Objective引用未知Requirement:${sfDetailP030}`,{p0:sfDetailP030}))(sfCopyParameter(key)))
+              if (requirement.sourceReservationKey !== null) fail(((sfDetailP031)=>new SfProjectCopyText("/source_9114db8dfcfc349aad73e178",`Objective不得直接引用地区预留需求:${sfDetailP031}`,{p0:sfDetailP031}))(sfCopyParameter(key)))
               return {
                 kind: requirement.kind,
                 title: requirement.title,
@@ -905,17 +910,17 @@ export async function validateTextOpenWorldQuestSkeletonArtifactsV1(input: {
     || input.artifacts.contentRequirementManifest.schema !== 'storyforge.text-open-world-content-requirement-manifest'
     || input.artifacts.contentRequirementManifest.version !== 1
     || !isSha256Hash(input.artifacts.contentRequirementManifest.contentRequirementManifestHash)) {
-    fail('QuestSkeleton/ContentRequirement Artifact身份或Hash字段无效')
+    fail(new SfProjectCopyText("/source_e0cf2b2f5b18050a40eb8390",'QuestSkeleton/ContentRequirement Artifact身份或Hash字段无效'))
   }
   if (input.artifacts.questSkeletons.createdAt !== input.artifacts.contentRequirementManifest.createdAt) {
-    fail('QuestSkeleton与ContentRequirement必须来自同一次执行')
+    fail(new SfProjectCopyText("/source_3a240b779e7a1423bb697a96",'QuestSkeleton与ContentRequirement必须来自同一次执行'))
   }
   timestamp(input.artifacts.questSkeletons.createdAt, 'createdAt')
   const context = await parseContext(canonicalProductProductionJsonV2(input.context))
   const draft = parseDraft(draftFromArtifacts(input.artifacts, context), context)
   const rebuilt = await createArtifacts({ context, draft, createdAt: input.artifacts.questSkeletons.createdAt })
   if (canonicalProductProductionJsonV2(rebuilt) !== canonicalProductProductionJsonV2(input.artifacts)) {
-    fail('任务来源覆盖、生命周期、需求清单、稳定键或未绑定运行槽被篡改')
+    fail(new SfProjectCopyText("/source_09f7f6d7c7aed210c0b1e58b",'任务来源覆盖、生命周期、需求清单、稳定键或未绑定运行槽被篡改'))
   }
   return structuredClone(input.artifacts)
 }
@@ -949,16 +954,16 @@ export async function rebuildTextOpenWorldQuestSkeletonsFromAuthorEditableDraftV
   return validateTextOpenWorldQuestSkeletonArtifactsV1({ artifacts, context })
 }
 
-function systemPrompt(context: TextOpenWorldQuestSkeletonsInputContextV1): string {
+function systemPrompt(context: TextOpenWorldQuestSkeletonsInputContextV1, locale?: LangCode): string {
   return [
-    '你是StoryForge文字开放世界Quest Architect。你把每个主线Stage、重要故事Stage、普通任务种子和地区任务模板各编译成一个任务骨架，只描述故事动机、玩家体验、阶段目的、Objective意图与所需内容，不生成正式Quest/Action/Condition/Effect/NPC/敌人/物品/奖励键。',
-    `questSources共有${context.questSources.length}项。必须按sourceKind分别使用一基sourceNumber并且每项精确覆盖一次；不能合并、遗漏或新增任务来源。mainline-stage/significant-stage固定无限等待、不可放弃或永久失败；ordinary-seed可放弃并重接，template-seed由地区导演实例化；后两类可选择waits或timed，timed必须给60到10080分钟。`,
-    '每个任务写1到4个Stage，每Stage写1到5个Objective且至少一个必做。Objective的playerIntent只能是dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact；combat必须提出enemy或encounter需求。',
-    '每个Objective必须提出1到8项内容需求。kind只能是actor/faction/enemy/encounter/item/equipment/material/skill/recipe/vendor/reward/action/location-interaction；用title、description、requestedTraits、minimumCount描述能力，不得写目录键或数值Effect。同kind同title若重复，定义必须完全一致，代码会合并消费者。若kind=item且物品必须在运行时作为可消耗道具使用，requestedTraits必须包含保留标记runtime-consumable；普通杂物不得使用该标记。',
-    '每个mainline-stage任务至少有一项protected需求，每个significant-stage至少有一项important或protected需求，确保关键角色、线索、战斗或访问路径能由后序目录明确保护。ordinary/template通常使用ordinary需求。',
-    '任务的标题、前提、故事动机和玩家体验必须与对应source一致，并将自然语言“目标”拆成玩家能完成的Objective，不要写成剧情摘要。抵达地点绝不是唯一启动条件；正式生命周期、奖励、条件、Action和目录绑定由代码与后序QuestFinalize完成。',
-    '只输出一个JSON对象，字段必须精确为：',
-    '{"schema":"storyforge.text-open-world-quest-skeletons-draft","version":1,"quests":[{"sourceKind":"mainline-stage","sourceNumber":1,"title":"...","premise":"...","storyMotivation":"...","intendedPlayerExperience":"...","timePolicy":"waits","expirationMinutes":null,"stages":[{"title":"...","purpose":"...","completionIntent":"...","objectives":[{"title":"...","playerIntent":"investigate","successDescription":"...","optional":false,"requirements":[{"kind":"actor","title":"...","description":"...","requestedTraits":["关键线索可重新获取"],"minimumCount":1,"criticality":"protected"}]}]}]}]}',
+    sfProductionInstructionText(locale, "/source_d6fe5fda3bbb7f7220136a19", '你是StoryForge文字开放世界Quest Architect。你把每个主线Stage、重要故事Stage、普通任务种子和地区任务模板各编译成一个任务骨架，只描述故事动机、玩家体验、阶段目的、Objective意图与所需内容，不生成正式Quest/Action/Condition/Effect/NPC/敌人/物品/奖励键。'),
+    ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_567695a1591e0df1a877da94", `questSources共有${sfInstructionP0}项。必须按sourceKind分别使用一基sourceNumber并且每项精确覆盖一次；不能合并、遗漏或新增任务来源。mainline-stage/significant-stage固定无限等待、不可放弃或永久失败；ordinary-seed可放弃并重接，template-seed由地区导演实例化；后两类可选择waits或timed，timed必须给60到10080分钟。`, {p0:sfInstructionP0}))(`${(context.questSources.length)}`),
+    sfProductionInstructionText(locale, "/source_ec1b3ddcb0ee57f70d020506", '每个任务写1到4个Stage，每Stage写1到5个Objective且至少一个必做。Objective的playerIntent只能是dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact；combat必须提出enemy或encounter需求。'),
+    sfProductionInstructionText(locale, "/source_3e24313cdca779c9a0038181", '每个Objective必须提出1到8项内容需求。kind只能是actor/faction/enemy/encounter/item/equipment/material/skill/recipe/vendor/reward/action/location-interaction；用title、description、requestedTraits、minimumCount描述能力，不得写目录键或数值Effect。同kind同title若重复，定义必须完全一致，代码会合并消费者。若kind=item且物品必须在运行时作为可消耗道具使用，requestedTraits必须包含保留标记runtime-consumable；普通杂物不得使用该标记。'),
+    sfProductionInstructionText(locale, "/source_56f70c448b5c6e7589fa1e75", '每个mainline-stage任务至少有一项protected需求，每个significant-stage至少有一项important或protected需求，确保关键角色、线索、战斗或访问路径能由后序目录明确保护。ordinary/template通常使用ordinary需求。'),
+    sfProductionInstructionText(locale, "/source_bdf80f7af30a747fd73fb41b", '任务的标题、前提、故事动机和玩家体验必须与对应source一致，并将自然语言“目标”拆成玩家能完成的Objective，不要写成剧情摘要。抵达地点绝不是唯一启动条件；正式生命周期、奖励、条件、Action和目录绑定由代码与后序QuestFinalize完成。'),
+    sfProductionInstructionText(locale, "/source_25cf72b879fcb484b2b03bc0", '只输出一个JSON对象，字段必须精确为：'),
+    sfProductionInstructionText(locale, "/source_032fce7f9f6f36f767f0435a", '{"schema":"storyforge.text-open-world-quest-skeletons-draft","version":1,"quests":[{"sourceKind":"mainline-stage","sourceNumber":1,"title":"...","premise":"...","storyMotivation":"...","intendedPlayerExperience":"...","timePolicy":"waits","expirationMinutes":null,"stages":[{"title":"...","purpose":"...","completionIntent":"...","objectives":[{"title":"...","playerIntent":"investigate","successDescription":"...","optional":false,"requirements":[{"kind":"actor","title":"...","description":"...","requestedTraits":["关键线索可重新获取"],"minimumCount":1,"criticality":"protected"}]}]}]}]}'),
   ].join('\n')
 }
 
@@ -973,7 +978,7 @@ async function defaultModelRunner(
     category: input.category,
     messages: [
       { role: 'system', content: input.system },
-      { role: 'user', content: `以下是已登记并验签的任务骨架生产输入：\n<quest-skeletons-input>\n${input.contextText}\n</quest-skeletons-input>` },
+      { role: 'user', content: ((sfInstructionP02) => sfProductionInstructionText(input.instructionLocale, "/source_03fb51448a4afa78d377d905", `以下是已登记并验签的任务骨架生产输入：\n<quest-skeletons-input>\n${sfInstructionP02}\n</quest-skeletons-input>`, {p0:sfInstructionP02}))(`${(input.contextText)}`) },
     ],
     maximumOutputTokens: input.maximumOutputTokens,
     signal: input.signal,
@@ -995,18 +1000,19 @@ export function createTextOpenWorldQuestSkeletonsExecutorV1(options: {
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
     if (execution.task.taskKey !== 'p8.quest-skeletons' || execution.task.skillId !== SKILL_ID
-      || execution.task.executionMode !== 'model') fail('executor只接受P8 QuestSkeleton任务')
+      || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_35afe0ea8fe6b1552cf4bfdf",'executor只接受P8 QuestSkeleton任务'))
     if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2([
       'text-open-world.quest-skeletons', 'text-open-world.content-requirement-manifest',
-    ])) fail('P8 QuestSkeleton输出Artifact集合不精确')
-    if (execution.task.capabilityRequirementKeys.length !== 1) fail('QuestSkeleton需要唯一文本capability binding')
+    ])) fail(new SfProjectCopyText("/source_28c108f5a56d1379e2364841",'P8 QuestSkeleton输出Artifact集合不精确'))
+    if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_f10cef7fce1485e87f07554c",'QuestSkeleton需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
-    if (!binding) fail('QuestSkeleton缺少文本capability binding')
+    if (!binding) fail(new SfProjectCopyText("/source_6b03f1c148db65e2f8d91381",'QuestSkeleton缺少文本capability binding'))
     const context = await parseContext(execution.contextText)
-    const prompt = systemPrompt(context)
+    const prompt = systemPrompt(context, execution.instructionLocale)
     const startedAt = performance.now()
     const response = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId,
       requirementKey,
       expectedCapabilityHash: binding.bindingHash,
@@ -1016,7 +1022,7 @@ export function createTextOpenWorldQuestSkeletonsExecutorV1(options: {
       maximumOutputTokens: Math.max(1, Math.min(32_000, execution.task.budgetReservation.outputTokens)),
       signal: execution.signal,
     })
-    if (response.bindingReceipt.capabilityHash !== binding.bindingHash) fail('执行时文本capability与Plan binding不一致')
+    if (response.bindingReceipt.capabilityHash !== binding.bindingHash) fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     const draft = parseDraft(parseProductionModelJsonObjectV1(response.output, 'text-open-world-quest-skeletons'), context)
     const artifacts = await validateTextOpenWorldQuestSkeletonArtifactsV1({
       artifacts: await createArtifacts({ context, draft, createdAt: timestamp(now(), 'createdAt') }),

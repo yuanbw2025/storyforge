@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { canonicalStringify, hashCanonicalValue } from '../../agent/run/hash'
 import { sha256Text } from '../../ai/chapter-memory/text-normalization'
 import type { ContextManifestV3 } from '../../types/agent-run'
@@ -79,33 +80,33 @@ export async function readRacesGatewayTranscriptArchiveV1(
     || !/^[a-f0-9]{64}$/.test(archive.transcriptHash)
     || !Number.isSafeInteger(archive.uncompressedBytes) || archive.uncompressedBytes < 1
     || !Number.isSafeInteger(archive.compressedBytes) || archive.compressedBytes < 1) {
-    throw new Error('RACE-6 transcript archive 合同无效')
+    throw new SfProjectCopyError("/source_fba1ff81a80354fcbcee19d8", 'RACE-6 transcript archive 合同无效')
   }
   const compressed = base64ToBytes(archive.body)
-  if (compressed.byteLength !== archive.compressedBytes) throw new Error('RACE-6 transcript 压缩长度不一致')
+  if (compressed.byteLength !== archive.compressedBytes) throw new SfProjectCopyError("/source_3e53ef03b55631d6c9d70dc9", 'RACE-6 transcript 压缩长度不一致')
   const raw = await gunzip(compressed)
   if (new TextEncoder().encode(raw).byteLength !== archive.uncompressedBytes) {
-    throw new Error('RACE-6 transcript 原文长度不一致')
+    throw new SfProjectCopyError("/source_61b37971d6f5a35946085f43", 'RACE-6 transcript 原文长度不一致')
   }
   const value = JSON.parse(raw) as RacesGatewayTranscriptV1 | RacesGatewayFailureTranscriptV2
   if (value.version !== archive.version || !value.artifactBodies
     || await hashCanonicalValue(value) !== archive.transcriptHash) {
-    throw new Error('RACE-6 transcript archive 验签失败')
+    throw new SfProjectCopyError("/source_72b6e7f13020d85ec34768e0", 'RACE-6 transcript archive 验签失败')
   }
   if (value.version === 1) {
-    if (!value.manifest) throw new Error('RACE-6 candidate transcript 缺少 manifest')
+    if (!value.manifest) throw new SfProjectCopyError("/source_3d633cce9b8d0db44c952a14", 'RACE-6 candidate transcript 缺少 manifest')
     return value
   }
   if (!Number.isSafeInteger(value.runId) || value.runId < 1
     || !value.stepId.trim() || !Number.isSafeInteger(value.attempt) || value.attempt < 1
-    || !Array.isArray(value.artifactRefs)) throw new Error('RACE-6 failure transcript 合同无效')
+    || !Array.isArray(value.artifactRefs)) throw new SfProjectCopyError("/source_11a73ca0ae701a17db1c9cac", 'RACE-6 failure transcript 合同无效')
   for (const ref of value.artifactRefs) {
     const body = value.artifactBodies[`${ref.artifactKind}:${ref.contentHash}`]
     if (ref.version !== 1 || !/^[a-f0-9]{64}$/.test(ref.contentHash)
       || typeof body !== 'string'
       || new TextEncoder().encode(body).byteLength !== ref.byteLength
       || await sha256Text(body) !== ref.contentHash) {
-      throw new Error('RACE-6 failure transcript artifact 损坏')
+      throw new SfProjectCopyError("/source_d9f05aa871741d8c917e4c50", 'RACE-6 failure transcript artifact 损坏')
     }
   }
   return value

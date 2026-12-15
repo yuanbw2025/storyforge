@@ -1,0 +1,150 @@
+{
+  "schema": "StoryForge.i18n.remaining-product-copy-integration.v1",
+  "date": "2026-12-13",
+  "baseCommit": "c7058902942818912efdbea07023bca6bc20ed86",
+  "scope": "Remaining fixed UI labels, feedback and project-provided defaults. Only original create/prefill operations use translated defaults; author values and canonical identifiers are untouched.",
+  "sourceFiles": 15,
+  "fixedPositions": 91,
+  "sourceWitness": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+  "resources": {
+    "keys": 86,
+    "cells": 516,
+    "foreignControlChecks": 430,
+    "reviewedDownloadFilenames": [
+      {
+        "key": "/source_1101a0aa1807d0d0a5883412",
+        "file": "src/pages/AiTownPage.tsx",
+        "role": "download-filename",
+        "extension": "json"
+      },
+      {
+        "key": "/source_2dfcc300f7b457321c0f800d",
+        "file": "src/components/ttrpg/TtrpgOpenAuthoringEditor.tsx",
+        "role": "download-filename",
+        "extension": "json"
+      }
+    ],
+    "issues": 0,
+    "masterRows": 78131,
+    "masterCells": 468786,
+    "masterSha256": "c2dac24915c496b69dac43e03a893e0fd56f7c3d9363b719f218876596fff4fa",
+    "unchangedExistingMasterRows": 78131,
+    "unchangedExistingMasterCells": 468786,
+    "appAddedKeys": 3,
+    "appAddedCells": 18,
+    "changedExistingRuntimeCells": 0,
+    "removedRuntimeCells": 0,
+    "playerChangedFiles": 0
+  },
+  "contextualVocabulary": {
+    "navigationCharacter": "Characters from the existing core navigation row; the role label is retained for role-specific callers.",
+    "scene": "Existing singular Scene row for the player view and fallback label.",
+    "audioAmbience": "Existing ambient-sound row for both the visual label and its accessible volume label."
+  },
+  "ephemeralFeedback": "Three existing temporary feedback states retain tagged messages and stable setters; the preflight reason retains a lazy display. No stored Work, input tracking or language detection is added.",
+  "nativeProjectionReuse": {
+    "manifest": "docs/roadmap/internationalization-native-navigation-manifest.json",
+    "runtime": "src/i18n/message-contract.mjs",
+    "unchangedRuntime": true,
+    "unchangedOrigins": 374,
+    "unchangedSourceKeys": 279,
+    "onlyWitnessFieldsRenewed": [
+      ".generatorHash",
+      ".dependencies.13.sha256",
+      ".dependencies.20.sha256",
+      ".dependencies.22.sha256",
+      ".consumers.4.sha256",
+      ".consumers.13.sha256",
+      ".consumers.15.sha256"
+    ],
+    "reviewedConsumers": [
+      {
+        "path": "src/pages/AiTownPage.tsx",
+        "before": "d56c72c289357d62ac21a9369f51b0e16e13bdfaf174e64f8f61bf8911e55d5f",
+        "after": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839"
+      },
+      {
+        "path": "src/pages/AvgPage.tsx",
+        "before": "2642403c0a0e8fda60d6c25223e11cc014221477bab2839f9c90f175ffec46ed",
+        "after": "2fad7a8b2eacc863059d973470013e582789c373909763ef91e466c4f4bafd45"
+      },
+      {
+        "path": "src/pages/WorkspacePage.tsx",
+        "before": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e",
+        "after": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684"
+      }
+    ]
+  },
+  "artifactCaptionConsumer": [
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+      "before": "4adca27e67d9da53f0ed5ffe7133d06c32efa3dd4762f8767900dcb23320d42e",
+      "after": "cfe0a56fa5c9600d2fb50ce356002b94393cf7fd27d8739468c12f8fe6b584cb"
+    }
+  ],
+  "machineReview": {
+    "records": 20,
+    "occurrences": 21,
+    "evidence": {
+      "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+      "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+    },
+    "renewedPriorLiteralReviews": [
+      {
+        "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+        "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
+        "before": "0cdc3a2946ff1125484d627faae48dd606f2ff2f34ed9678563156fb5a64d95f",
+        "after": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39"
+      },
+      {
+        "file": "src/pages/AiTownPage.tsx",
+        "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
+        "before": "d56c72c289357d62ac21a9369f51b0e16e13bdfaf174e64f8f61bf8911e55d5f",
+        "after": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839"
+      }
+    ]
+  },
+  "checks": {
+    "productTypeRoots": 15,
+    "finalChangedProductAndTestRoots": 4,
+    "newTypeDiagnostics": 0,
+    "sourceTestAndToolLintWarnings": 0,
+    "uiCases": 3,
+    "canonicalSourceContracts": 22,
+    "firstCheckFindings": "Two stable setter dependencies were added after lint. An initial UI run overlapped resource regeneration, so it was rerun after outputs became stable; the outline test was corrected to select the actual confirm button. Filename checks use the existing reviewed download-filename role to preserve .json, slots and every other control while allowing translated stems. The incremental source gate also caught two duplicate legacy review IDs; those exact existing reviews were renewed instead of duplicated, and the gate then passed.",
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "changedSourceGate": "npm run check:i18n-source -- HEAD --worktree: passed"
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62997,
+    "coveredSourceRows": 52301,
+    "unresolvedSourceRows": 10696,
+    "retainedUnusedTranslationRows": 792,
+    "sourceOccurrences": 81391,
+    "boundOccurrences": 66350,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 13756,
+    "missingTranslations": 0,
+    "localeRulesPending": 824,
+    "mediaPending": 23,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "scopeErrors": 0,
+  "evidenceDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261213-remaining-product-copy-v1",
+  "wholeProjectAccepted": false,
+  "cleanup": {
+    "removedRebuildableOneOffScripts": [
+      "plan.mjs",
+      "apply.mjs",
+      "renew-native.mjs",
+      "review-machine.mjs"
+    ],
+    "logicalBytes": 10275,
+    "allocatedBytes": 16384,
+    "retainedEvidence": "Source plan, pure converter, implementation, witnesses, check helpers, and diagnostic logs are retained. The active Vite service, its cache and shared dependencies are left in use."
+  }
+}

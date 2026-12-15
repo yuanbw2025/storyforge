@@ -1,6 +1,9 @@
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { expect, test, type Page } from '@playwright/test'
 import { createLongform } from './helpers/product-entry'
+
+test.use({ locale: 'zh-CN' })
+
 if (process.env.STORYFORGE_B03_LIVE === '1') test.use({ trace: 'off', screenshot: 'off', video: 'off' })
 
 async function readRows(page: Page, table: string) {

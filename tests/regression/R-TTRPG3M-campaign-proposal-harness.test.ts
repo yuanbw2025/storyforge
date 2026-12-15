@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { loadProductProductionConsultationSourceV2 } from '../../src/lib/product-production/world-source'
@@ -59,12 +60,13 @@ function validOutput(requiredSourceRef: string) {
 
 describe('TTRPG-3M · durable campaign proposal Harness', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
-  afterEach(() => db.close())
+  afterEach(() => { setLang('zh-CN'); db.close() })
 
   it('只读冻结 WorldRelease，协议失败仅修复一次，产出三种有来源候选与终端运行证据', async () => {
     const owned = await workspace()
     const catalog = await loadProductProductionConsultationSourceV2({ scope: owned.scope, worldReleaseId: owned.release.id! })
     const requiredSourceRef = `world-reference:${catalog.worldReference.referenceHash}`
+    await changeLanguage('en')
     let calls = 0
     const generated = await generateTtrpgCampaignProposalCandidateV2({
       scope: owned.scope, worldReleaseId: owned.release.id!,
@@ -73,8 +75,17 @@ describe('TTRPG-3M · durable campaign proposal Harness', () => {
         title: '潮门失踪案', background: '暴潮前的雾港已经封锁。',
         coreConflict: '公开信号还是先救居民', opening: '守灯人收到失踪船队信号。', structure: 'node-based',
       },
-      runAI: async () => {
+      runAI: async messages => {
         calls += 1
+        expect(messages[0].content).toContain('You design TTRPG campaign proposals')
+        expect(messages[0].content).not.toMatch(/\p{Script=Han}|\/source_/u)
+        expect(messages[1].content).toContain('[Author goal] 做一场以失踪信号为核心、调查多于战斗的短团。')
+        expect(messages[1].content).toContain('潮门失踪案')
+        if (calls === 1) setLang('zh-CN')
+        else {
+          expect(messages[messages.length - 1].content).toContain('The previous output failed validation')
+          expect(messages[messages.length - 1].content).not.toMatch(/\p{Script=Han}|\/source_/u)
+        }
         return calls === 1 ? JSON.stringify({ proposals: [] }) : validOutput(requiredSourceRef)
       },
     })

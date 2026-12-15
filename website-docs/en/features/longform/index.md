@@ -3,103 +3,104 @@ productId: independent.longform
 status: released
 lastVerified: 2026-12-05
 ---
-# Step-by-step longform
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="step-by-step-longform" class="project-doc-anchor" aria-hidden="true"></span><span id="step-by-step-long-fiction" class="project-doc-anchor" aria-hidden="true"></span>Step-by-Step Long Fiction {#分步骤长篇}
 
-For individual panels see the [post-chapter tools walkthrough](/en/guides/longform-tools): state, item history, timeline, cultivation, research and retrieval. [Assistant and voice](/en/guides/assistant) covers discussion, execution, recognition and reading.
+For details on each support panel, see [Post-chapter tools, step by step](/en/guides/longform-tools): status sheets, item transaction logs, story timelines, cultivation progress, scene research, and reference searches. [Writing assistant and voice](/en/guides/assistant) covers discussion, execution, speech recognition, and read-aloud separately.
 
-Want a continuous whole-book draft? Follow the [companion one-click walkthrough](/en/guides/assistant#one-click-book): configure length → start → pause/resume → preview → adopt whole book. It shares the same work and editable prose with staged writing.
+To generate a complete book draft in one go, follow the steps in the [One-Click Long Fiction Tutorial](/en/guides/assistant#one-click-book): set the length → confirm start → pause and resume → preview → adopt the full book. It shares the current work and editable body text with step-by-step creation.
 
-## Finish a first chapter before expanding the novel
+## <span id="finish-a-first-chapter-before-expanding-the-novel" class="project-doc-anchor" aria-hidden="true"></span><span id="finish-the-first-chapter-before-expanding-the-work-as-a-whole" class="project-doc-anchor" aria-hidden="true"></span>Finish the first chapter before expanding the work as a whole {#先完成第一章-再扩展整部作品}
 
-1. In the longform library choose New longform, enter a title and Create and enter workbench. Fill synopsis/genre/target length and wait for local saving; a world-engine world is not a prerequisite.
+1. Open the Long Fiction Library, click “New Long Fiction”, enter the book title, then click “Create and Open Workspace”. In Basic Information, add a synopsis, genre, and target length, then wait for the changes to save locally. You don’t need to create a world in the World Engine first.
 
-2. Prepare inspiration, world/characters, story core and creative rules as needed. For existing text distinguish original chapter import, setting extraction and reference analysis instead of treating them as one import.
+2. Prepare inspiration, the world and its characters, the story core, and writing rules as needed. If you already have source text, use the import guide to choose “Import as chapters without changes,” “Extract setting details,” or “Analyze as reference” first. Don’t treat these three options as the same kind of import.
 
-3. In Outline/chapter outline define the volume/chapter task, adopt it and move to Scene outline. Check goals/place/conflict/turn/end. Keep undecided plans as candidates, not confirmed facts.
+3. Go to “Outline and Chapter Outlines” and first define the narrative role of the current volume or chapter. Confirm its adoption, then go to “Detailed Scene Outlines” and check the character goals, locations, conflicts, turning points, and endings. Leave any undecided plans as candidates for now, and don’t treat reference material as confirmed fact.
 
-4. In Prose select this chapter, save instructions, generate and inspect the complete opening/end, then explicitly adopt. Inspect actual saved prose and wait before changing chapters.
+4. In “Main Text,” select this chapter, save the current round’s requirements, generate and inspect the complete proposed opening and closing, then explicitly write them in. First verify the save prompt and the actual main text; wait for the current input to save before switching chapters.
 
-5. Process post-chapter organization, memory and character/fact candidates. Save before reviewing quotations/revision scope and adopt only approved changes. Old reports may expire after edits.
+5. Handle post-chapter cleanup, memory, and related character and fact candidates. To run a review, save the chapter text first, then go through the references and the scope of edits item by item. Adopt only changes the author approves. After editing, earlier reports may be out of date.
 
-6. Export the chapter for reading and separately keep a full backup. Verify reopening before the next chapter. Multiworld, style, references, character-driven planning, nodes and local memory are optional tools, not mandatory setup for a first chapter.
+6. Export this chapter for reading and save a separate backup of the entire project. Make sure you can load it again before moving on to the next chapter. Multiple worlds, writing style, references, character-driven writing, nodes, and local memory are tools to use as needed. You don’t have to set them all up before writing the first chapter.
 
 
-For novels, web fiction, and ongoing serials. The current engineering path is implemented; literary quality, cost, and long-term results still require author review.
+Suitable for long-form novels, web fiction, and ongoing serials. The core technical workflow is complete in the current version; the AI’s literary quality, costs, and long-term results still need to be reviewed by the author.
 
-Entry: “Longform → Library → New longform” (长篇 → 作品库 → 新建长篇). Longform owns its work data and prose. A separate world engine is not a prerequisite.
+To get started, go to “Long fiction → Works library → New long fiction”. Long fiction has its own work details and manuscript text; a standalone world engine is not a prerequisite.
 
-## From an idea to a first draft
+## <span id="from-an-idea-to-a-first-draft" class="project-doc-anchor" aria-hidden="true"></span><span id="from-idea-to-first-draft" class="project-doc-anchor" aria-hidden="true"></span>From idea to first draft {#从想法到第一轮成稿}
 
-1. Set the name and creative goal in Work overview (作品概况).
-2. Collect ideas and references in Inspiration and references (灵感与参考); use [document import](/en/guides/import) for an existing novel.
-3. Define the core conflict, main plot, and creative rules in Story design (故事设计).
-4. Create key characters and motivations in Characters and relationships (人物与关系); add worlds and locations as the plot requires.
-5. Plan volumes and chapters in Outline and chapter plans (大纲与章纲), then break the chapter into writable actions in Scene beats (场景细纲).
-6. Write, generate, or revise in Prose (正文); review candidates and decide whether to adopt them.
-7. Review facts, character states, foreshadowing, and storyline changes introduced by the chapter before continuing.
-8. Keep prose exports and full backups in Versions and export (版本与导出).
+1. In “Work overview”, specify the title and your writing goal.
+2. In “Inspiration and references”, organize your ideas and reference material. For an existing novel, use [Document import](/en/guides/import).
+3. In “Story design”, define the central conflict, main plot, and creative rules.
+4. In “Characters and relationships”, establish the key characters and their motivations. Flesh out the world and locations as the plot requires.
+5. In “Outline and chapter outlines”, arrange volumes and chapters. In “Detailed scene outline”, break this chapter into actions you can write.
+6. In “Manuscript”, write, generate, or revise the text. Review the candidate and decide whether to accept it.
+7. Organize the facts, character states, foreshadowing, and storyline changes introduced by this chapter before moving to the next.
+8. In “Versions and export”, keep the manuscript and a full backup.
 
-## Workbench areas
+## <span id="workbench-areas" class="project-doc-anchor" aria-hidden="true"></span><span id="what-each-area-of-the-workbench-does" class="project-doc-anchor" aria-hidden="true"></span>What each area of the workbench does {#工作台各区域做什么}
 
 | Area | What it stores | When to use it |
 | --- | --- | --- |
-| Inspiration and references | Ideas, source works, reference analysis | Before planning or when more evidence is needed |
-| Worlds and settings | Rules, environment, society, history | When the story needs a stable background |
-| Story design | Story core and creative rules | Before outlining or when the main plot changes |
-| Characters and relationships | Profiles and relationships | When establishing or changing characters |
-| Outlines and scene beats | Whole-book structure and chapter tasks | Before prose or when changing future direction |
-| Prose and revision impact | Manuscript and change impact | Daily writing and revision |
-| Foreshadowing, facts, states, inventory, timeline | Established events and continuity | After chapters and before continuation |
-| Style learning and Prompts | Writing preferences and task requirements | Adjusting generation style |
-| Versions and export | History, prose, and backups | Milestones and before changing devices |
+| Inspiration and references | Inspiration, original works, and reference analysis | Before brainstorming or when you need more supporting material |
+| World and setting | Rules, environments, societies, and history | When the story needs a consistent setting |
+| Story design | The core of the story and writing rules | Before outlining or when the main plot changes |
+| Characters and relationships | Character profiles and relationships | When defining characters or when they change |
+| Book, chapter, and detailed scene outlines | The structure of the entire book and what each chapter needs to accomplish | Before drafting or when changing the direction of what comes next |
+| Manuscript and revision impact | The manuscript itself and the impact of changes | During day-to-day writing and revision |
+| Foreshadowing, facts, states, items, and timeline | What has already happened and its continuity | When checking after a chapter or before continuing to write |
+| Style learning and prompts | Writing preferences and task requirements | When adjusting the style of generated text |
+| Versions and exports | Past versions, the manuscript, and backups | When finalizing a phase or before switching devices |
 
-Use these areas as needed. A short realistic scene does not require a power system; a single-world story does not need multi-world mode.
+Use these sections as needed. You don’t need to define a power system before writing a short, realistic scene, or enable multiple worlds if the plot doesn’t involve them.
 
-## Choose what to write now
+## <span id="choose-what-to-write-now" class="project-doc-anchor" aria-hidden="true"></span>Choose what to write now {#挑选当前要写的部分}
 
-Start from a minimal confirmed idea, or work only on a selected volume, chapter, prose passage, or character field. Tell the companion your scope—for example, “only add the character's motivation” or “write chapter three first; do not change the world.” Review the plan before confirming. Completing every setting first is not required.
+You can start with a single confirmed idea, however small, or write only a specific volume, chapter, passage or character field. Tell the writing assistant what to cover, for example, “Only fill in the character’s motivation” or “Write chapter three first, without changing the world.” Review the execution plan, then confirm it. You don’t need to flesh out all the setting details first.
 
-Candidates can be read, edited, discussed further, or explicitly declined. Declining optional work should not force you to complete it. If optional post-adoption organization fails, adopted prose remains saved and the follow-up can be recovered separately where offered. Library word counts reflect saved prose; generated drafts are not saved word counts.
+You can read and edit candidates, continue discussing them, or explicitly reject them. Declining an optional task shouldn’t force you to complete it. If optional post-chapter cleanup fails, the accepted manuscript text remains available, and you can follow the prompts to recover the cleanup separately. The character count in the work library is based on saved manuscript text; drafts still being generated don’t count as saved text.
 
-## Free discussion and draft writing
+## <span id="free-discussion-and-draft-writing" class="project-doc-anchor" aria-hidden="true"></span><span id="open-discussion-and-exploratory-drafting" class="project-doc-anchor" aria-hidden="true"></span>Open discussion and exploratory drafting {#自由讨论与试写}
 
-Choose Free discussion / Draft writing (自由讨论 / 试写) under Luniang's conversation mode. Explore settings, draft a random scene, or compare versions without completing every form or creating a chapter first. Optionally select world settings, characters, or story core for the current turn; unselected material is not represented as fully read.
+In the Forge Maiden’s “Interaction mode,” you can choose “Open discussion” or “Trial writing.” Start by talking through the setting, writing a scene at random, or comparing different versions. You don’t need to fill in all the details or create a chapter first. You can select worldbuilding material, characters, or the story’s core as references for this round. Material you don’t select won’t be treated as if it had been read in full.
 
-Replies stay in this work's conversation and do not automatically change the work. Choose Extract as setting candidates (提取为设定候选) beside a reply, select a category, then AI split entries from content (AI 从内容拆分词条). Check the source and candidates before confirming Write selected (写入所选). Pending candidates can be recovered in the same work and category; refreshing does not repeat the model call. Switch back to Discussion and planning (讨论与规划) to review and start a creative task plan.
+Replies remain available in the conversation for this work and do not automatically change the work. Click “Extract as setting candidates” next to a reply, select a category, then click “Split content into entries with AI”. Review the original source text and the candidates. Only after you confirm “Write selected entries” are the selected items saved as formal entries. Existing candidates can be restored in the same work and category; refreshing does not resend the model request. To carry out a creative task, switch back to “Discussion and planning” and check the plan before starting.
 
-Setting lookup (设定查询) in the prose editor keeps search and reading; writing conversations open Luniang. Old unscoped setting-question history appears only after you choose to inspect it. Export the original first if needed, then confirm whether it belongs to the current work. Claiming copies the messages and retains the original; it does not write settings or prose.
+“Setting Lookup” in the prose editor still lets you search and read. All writing chats now open in Luniang. Question-and-answer history from older versions that is not linked to a work is shown only when you click to view it. You can export the original file before confirming whether the history belongs to the current work. Claiming it copies the records, keeps the original history intact, and does not write anything directly into the prose or the setting.
 
-## Luniang (炉娘) and voice
+## <span id="luniang-炉娘-and-voice" class="project-doc-anchor" aria-hidden="true"></span><span id="forge-girl-and-voice" class="project-doc-anchor" aria-hidden="true"></span>Forge Girl and voice {#炉娘与语音}
 
-The writing companion is now named Luniang (炉娘). Open Assistant and voice settings (助手与语音设置) to adjust visibility, portrait, and voice modes.
+The assistant in the writing panel is now called “Luniang.” Open “Assistant and voice settings” to adjust its display, appearance, and voice mode.
 
-- Recognized speech enters an editable input box. Review it before sending; speech does not automatically execute plans or adopt candidates.
-- Choose browser recognition or configure a transcription service. Service recordings are limited to 60 seconds and are not stored in the work. Browser recognition may process audio online through the browser vendor.
-- Read visible replies or the beginning of prose aloud, up to 2,000 characters per manual request. Automatic reading is off by default; when enabled, it reads up to 400 characters from new replies. Stop at any time; starting speech input also stops playback.
-- External transcription or speech services receive the relevant audio or text and may charge fees. Browser support varies; do not assume everything runs offline.
+- Speech recognition results first appear in an editable input field. Review them before sending. No plans are executed or candidates adopted automatically.
+- You can use the browser’s speech recognition or configure a recognition service yourself. With a configured service, each recording is limited to 60 seconds, and the audio isn’t saved to the work. Browser-based recognition may be processed online by the browser vendor.
+- You can read visible replies or the beginning of the main text aloud, up to 2,000 characters at a time when started manually. Automatic read-aloud is off by default. When enabled, it reads up to the first 400 characters of each new reply. You can stop it at any time, and playback also stops when you start speaking.
+- External recognition or speech synthesis services receive the relevant audio or text and may charge fees. Browser support varies, so don’t assume the entire process works offline.
 
-## How AI connects to earlier content
+## <span id="how-ai-connects-to-earlier-content" class="project-doc-anchor" aria-hidden="true"></span><span id="why-ai-can-pick-up-where-the-story-left-off" class="project-doc-anchor" aria-hidden="true"></span>Why AI can pick up where the story left off {#ai-为什么能衔接前文}
 
-Tasks read relevant confirmed settings, characters, chapter plans, prose evidence, and memory, recording the sources actually used. Summaries locate information; original prose verifies it. Retrieval does not mean the model sees the whole book every time.
+For each task, generation reads relevant confirmed setting details, characters, chapter outlines, evidence from the manuscript, and memories, and records the sources it actually uses. Summaries help locate material, and the original text is used for verification. Retrieval doesn’t mean the model sees the entire book every time.
 
-After prose edits, old candidates and reviews may become invalid. Check the current generation's evidence before handling stale results, so old output does not overwrite a new manuscript.
+After the author edits the main text, earlier candidates and reviews may no longer be valid. Check what the current output was generated from before handling outdated content, so that old results don’t overwrite the new manuscript.
 
-Details: [Settings and characters](/en/features/longform/planning) · [Outlines and prose](/en/features/longform/writing) · [Continuity and revision](/en/features/longform/continuity).
+See also: [Setting and Characters](/en/features/longform/planning) · [Outline and Manuscript](/en/features/longform/writing) · [Continuity and Revision](/en/features/longform/continuity).
 
-## Advanced longform tools
+## <span id="advanced-longform-tools" class="project-doc-anchor" aria-hidden="true"></span><span id="advanced-use-of-long-fiction-tools" class="project-doc-anchor" aria-hidden="true"></span>Advanced use of long fiction tools {#深入使用长篇工具}
 
-- [Style learning and calibration](/en/features/longform/style-learning): corpus, profile, injection switch, and revision feedback.
-- [References and work analysis](/en/features/longform/references): import, research, active analysis versions, and writing references.
-- [Character-driven plotting](/en/features/longform/character-driven): arc plans, outline adoption, and active references.
-- [Foreshadowing, facts, and knowledge](/en/features/longform/facts-foreshadowing): plans, evidence, character knowledge, and state changes.
-- [Multiple worlds, locations, and maps](/en/features/longform/worlds-maps): world scopes, spatial relations, and map candidates.
+- [Style learning and interactive calibration](/en/features/longform/style-learning): how the text corpus, style profile, injection toggle, and revision feedback work together.
+- [Project references and work analysis](/en/features/longform/references): distinguish between importing, research, the current analysis version, and references used in writing.
+- [Character-driven plot](/en/features/longform/character-driven): manage character arc proposals and distinguish between adopting them into the outline and using them as current references.
+- [Foreshadowing, facts, and knowledge](/en/features/longform/facts-foreshadowing): distinguish between plans, evidence, what characters know, and changes in state.
+- [Multiple worlds, locations, and maps](/en/features/longform/worlds-maps): clarify world scope, spatial relationships, and map candidates.
 
-## Backup and derivation
+## <span id="backup-and-derivation" class="project-doc-anchor" aria-hidden="true"></span><span id="backups-and-derivatives" class="project-doc-anchor" aria-hidden="true"></span>Backups and derivatives {#备份与派生}
 
-Prose exports are for reading, submission, and external editing. Complete JSON is for project backup; neither replaces the other. The [local memory workspace](/en/features/memory-workspace) stores supported content as disk files, with synchronization explicitly checked and confirmed by the author.
+Export the manuscript for reading, submissions, or editing elsewhere. Use the full JSON export to back up the project. Neither export can replace the other. The [local memory workspace](/en/features/memory-workspace) can save supported content as files on disk, but the author still needs to review and confirm synchronization.
 
-Longform can explicitly [derive a world](/en/features/world-engine). The original work remains independent; later changes do not synchronize automatically in either direction.
+You can explicitly [derive a world](/en/features/world-engine) from a long fiction work. After derivation, the original work remains stored separately, and later edits to either are not synced automatically.
 
-## Current limitations
+## <span id="current-limitations" class="project-doc-anchor" aria-hidden="true"></span>Current limitations {#当前限制}
 
-Engineering-scale validation does not mean “one-click million-word masterpieces.” Metaphor, unregistered foreshadowing, subtle psychology, and literary judgment still need the author. For free composition, read the [node-authoring preview boundaries](/en/features/nodes).
+Engineering-scale validation does not mean “generating a polished million-character work in one click.” Metaphors, unrecorded foreshadowing, subtle character psychology, and literary judgment still require the author’s involvement. For freeform composition, see [the limits of the node authoring preview](/en/features/nodes).

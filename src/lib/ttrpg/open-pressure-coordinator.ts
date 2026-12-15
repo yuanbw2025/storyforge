@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgOpenOperationResumeV1 } from './runtime-commands'
 import { ttrpgOpenTurnCycleMatchesV1 } from './open-turn-settlement'
 import { currentTtrpgOpenPressureEffectReviewV1, ttrpgOpenPressureEffectReviewCurrentV1 } from './open-pressure-effect'
@@ -12,7 +13,7 @@ export async function resumeTtrpgOpenPressureV1(input: TtrpgOpenOperationResumeV
   for (let attempt = 0; attempt < 20001; attempt++) {
     const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
     const operation = runtime?.openRun?.operations.find(o => o.operationKey === input.operationKey)
-    if (!runtime || !operation || operation.planHash !== input.frozenPlanHash) throw new Error('[ttrpg-pressure] 压力操作或冻结计划不存在')
+    if (!runtime || !operation || operation.planHash !== input.frozenPlanHash) throw new SfProjectCopyError("/source_261d6837510964ef30311b3b", '[ttrpg-pressure] 压力操作或冻结计划不存在')
     const next = nextTtrpgOpenOperationStepV1(operation)
     if (operation.status !== 'executing' || next?.kind !== 'pressure') return { status: operation.status, nextStepKey: next?.stepKey ?? null }
     const receipt = runtime.openRun!.ruleReceipts.find(r => r.operationKey === operation.operationKey)!
@@ -43,5 +44,5 @@ export async function resumeTtrpgOpenPressureV1(input: TtrpgOpenOperationResumeV
     if (key === `${next.stepKey}.receipt`) await completeTtrpgOpenOperationStepV1({ ...command, stepKey: next.stepKey })
     else await advanceTtrpgOpenPressureV1(command)
   }
-  throw new Error('[ttrpg-pressure] 压力恢复超过冻结内容的有界上限')
+  throw new SfProjectCopyError("/source_eb2ba0cc841bfd0764a7dd51", '[ttrpg-pressure] 压力恢复超过冻结内容的有界上限')
 }

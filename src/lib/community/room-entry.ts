@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import type { OnlineRoomJoinHandoffV1 } from '../online/http-transport'
 import { verifyProductRuntimeSource } from '../product-production/preview-source'
@@ -10,7 +11,7 @@ export async function readCommunityTtrpgRelease(scopeInput: WorkspaceScope, rele
   const scope = await resolveScope({ scope: scopeInput })
   const releases = await readOwnedRows<ProductRelease>(scope, 'productReleases', { owner: 'work' })
   const release = releases.find(row => row.productType === 'ttrpg' && row.contentHash === releaseHash)
-  if (!release?.id) throw new Error('这部作品中没有该跑团发行版本，请先领取或导入，再进入在线房间。')
+  if (!release?.id) throw new ProjectCopyError('/source_317ee782a290578c6d953862', '这部作品中没有该跑团发行版本，请先领取或导入，再进入在线房间。')
   return release
 }
 

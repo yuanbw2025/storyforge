@@ -1,0 +1,573 @@
+{
+  "schema": "storyforge.i18n.native-bridge-copy.v1",
+  "date": "2026-12-12",
+  "baseCommit": "26d1dff3229fe4cf572c5dbd94077792830c192d",
+  "scope": {
+    "products": "shared native desktop/mobile clients and Linux launcher",
+    "lifecycle": "product-development",
+    "entry": "Existing captured native language reader -> privileged bridge rejection messages; existing master-table projection -> OS launcher Name and Comment fields.",
+    "fixed": "Three diagnostics-call failures, one updater-call failure and two Android locale rejection messages read the current native locale. Launcher labels project both defaults and six explicit language variants.",
+    "owner": "Existing profile/preference files, author workspace, bridge permissions, update/download/install policy, network and stored diagnostic owners remain. No new table/schema, user language policy, Work language setting, author-content translation or model request.",
+    "machine": "IPC channel names, signatures, origin/main-frame checks, provider and transport controls, version/checksum/size policies, installer invocation, Linux Exec/Icon/StartupWMClass and original raw diagnostic channels are unchanged."
+  },
+  "newlyLocalizedCalls": 6,
+  "newNativeResourceKeys": [
+    "/source_3baed207bc6882f39a7fd89b",
+    "/source_513a27ef7935345da9476315",
+    "/source_7679de29c98a1ea9bc68e71b",
+    "/source_a1e406bc7e86b1522aa1d11e",
+    "/source_cd38d6afe03562618cc53b0b",
+    "/source_ead668629ee3c9cc6f0302af"
+  ],
+  "launcher": {
+    "projectedDisplayFields": 14,
+    "sourceKeys": {
+      "sourceNameKey": "/source_3baed207bc6882f39a7fd89b",
+      "commentKey": "/source_cd38d6afe03562618cc53b0b"
+    },
+    "machineLinesByteEquivalent": true
+  },
+  "masterSha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+  "masterChangedCells": 0,
+  "appPlayerChangedCells": 0,
+  "native": {
+    "keysPerHost": 87,
+    "cellsPerHost": 522,
+    "physicalCellsBothAssets": 1044,
+    "addedPhysicalCells": 72,
+    "modifiedExistingCells": 0,
+    "removedCells": 0,
+    "readinessUnchanged": true
+  },
+  "origins": [
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+      "start": 2027,
+      "end": 2061,
+      "line": 47,
+      "key": "/source_7679de29c98a1ea9bc68e71b",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+      "start": 2512,
+      "end": 2546,
+      "line": 54,
+      "key": "/source_ead668629ee3c9cc6f0302af",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "start": 2816,
+      "end": 2850,
+      "line": 68,
+      "key": "/source_f0f261dc52f676e433dc0411",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "start": 3027,
+      "end": 3061,
+      "line": 70,
+      "key": "/source_6e5a95024e9dd02fe8b2d058",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "start": 3188,
+      "end": 3222,
+      "line": 71,
+      "key": "/source_a84f14d1d6129a4d0e442b7b",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "start": 3633,
+      "end": 3667,
+      "line": 77,
+      "key": "/source_f0f261dc52f676e433dc0411",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "start": 3940,
+      "end": 3974,
+      "line": 81,
+      "key": "/source_f0f261dc52f676e433dc0411",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "start": 4485,
+      "end": 4519,
+      "line": 87,
+      "key": "/source_cc8f1703e934f31d3e428809",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "start": 8562,
+      "end": 8596,
+      "line": 155,
+      "key": "/source_3c2d108b8367747dd42fcb83",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "start": 11717,
+      "end": 11751,
+      "line": 205,
+      "key": "/source_8507e80e5a9ee6f1bfeaf688",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 1958,
+      "end": 1998,
+      "line": 24,
+      "key": "/source_ebfc78458abdd80c8a5270ad",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 2139,
+      "end": 2179,
+      "line": 28,
+      "key": "/source_7accaea7b235b6faf1ee7ebc",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 4260,
+      "end": 4300,
+      "line": 69,
+      "key": "/source_3a33ad034a3209ba7d15456f",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 4363,
+      "end": 4403,
+      "line": 70,
+      "key": "/source_b05678f5d64a4c74d004d92b",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 4584,
+      "end": 4624,
+      "line": 72,
+      "key": "/source_9fbe32cde0fdd56c5d034251",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 4997,
+      "end": 5037,
+      "line": 77,
+      "key": "/source_9fbe32cde0fdd56c5d034251",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 5166,
+      "end": 5206,
+      "line": 80,
+      "key": "/source_91b3fc73f715398c6ac2bf5e",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 5558,
+      "end": 5598,
+      "line": 83,
+      "key": "/source_91b3fc73f715398c6ac2bf5e",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 7202,
+      "end": 7242,
+      "line": 112,
+      "key": "/source_f129587763012ea59c1a4658",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 7657,
+      "end": 7697,
+      "line": 117,
+      "key": "/source_fda7fb734ce4fd76417653c3",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 7817,
+      "end": 7857,
+      "line": 119,
+      "key": "/source_fda7fb734ce4fd76417653c3",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 8241,
+      "end": 8281,
+      "line": 125,
+      "key": "/source_3a33ad034a3209ba7d15456f",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 8346,
+      "end": 8386,
+      "line": 126,
+      "key": "/source_b05678f5d64a4c74d004d92b",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 8795,
+      "end": 8835,
+      "line": 133,
+      "key": "/source_ebe1f0398ff91700285c4281",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 9831,
+      "end": 9871,
+      "line": 149,
+      "key": "/source_533d840e4f882fbbf700b770",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 10250,
+      "end": 10290,
+      "line": 156,
+      "key": "/source_19480da25023907ce5e7f6a6",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 10512,
+      "end": 10552,
+      "line": 161,
+      "key": "/source_fb2b542a1714194a4c232fba",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 10605,
+      "end": 10645,
+      "line": 162,
+      "key": "/source_9fbe32cde0fdd56c5d034251",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 10708,
+      "end": 10748,
+      "line": 163,
+      "key": "/source_b05678f5d64a4c74d004d92b",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "start": 11808,
+      "end": 11848,
+      "line": 184,
+      "key": "/source_13fa0831aeb6f87b554ced69",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/main.mjs",
+      "start": 3232,
+      "end": 3272,
+      "line": 53,
+      "key": "/source_a1e406bc7e86b1522aa1d11e",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/main.mjs",
+      "start": 3581,
+      "end": 3621,
+      "line": 57,
+      "key": "/source_a1e406bc7e86b1522aa1d11e",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/main.mjs",
+      "start": 3932,
+      "end": 3972,
+      "line": 61,
+      "key": "/source_a1e406bc7e86b1522aa1d11e",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/desktop/updater.mjs",
+      "start": 1870,
+      "end": 1910,
+      "line": 25,
+      "key": "/source_513a27ef7935345da9476315",
+      "kind": "native-project-copy"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 38,
+      "end": 48,
+      "line": 3,
+      "key": "/source_3baed207bc6882f39a7fd89b",
+      "kind": "native-desktop-projection",
+      "locale": "en"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 61,
+      "end": 65,
+      "line": 4,
+      "key": "/source_3baed207bc6882f39a7fd89b",
+      "kind": "native-desktop-projection",
+      "locale": "zh-CN"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 75,
+      "end": 85,
+      "line": 5,
+      "key": "/source_3baed207bc6882f39a7fd89b",
+      "kind": "native-desktop-projection",
+      "locale": "en"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 95,
+      "end": 105,
+      "line": 6,
+      "key": "/source_3baed207bc6882f39a7fd89b",
+      "kind": "native-desktop-projection",
+      "locale": "fr"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 115,
+      "end": 125,
+      "line": 7,
+      "key": "/source_3baed207bc6882f39a7fd89b",
+      "kind": "native-desktop-projection",
+      "locale": "de"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 135,
+      "end": 145,
+      "line": 8,
+      "key": "/source_3baed207bc6882f39a7fd89b",
+      "kind": "native-desktop-projection",
+      "locale": "it"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 155,
+      "end": 165,
+      "line": 9,
+      "key": "/source_3baed207bc6882f39a7fd89b",
+      "kind": "native-desktop-projection",
+      "locale": "es"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 174,
+      "end": 194,
+      "line": 10,
+      "key": "/source_cd38d6afe03562618cc53b0b",
+      "kind": "native-desktop-projection",
+      "locale": "en"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 210,
+      "end": 218,
+      "line": 11,
+      "key": "/source_cd38d6afe03562618cc53b0b",
+      "kind": "native-desktop-projection",
+      "locale": "zh-CN"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 231,
+      "end": 251,
+      "line": 12,
+      "key": "/source_cd38d6afe03562618cc53b0b",
+      "kind": "native-desktop-projection",
+      "locale": "en"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 264,
+      "end": 302,
+      "line": 13,
+      "key": "/source_cd38d6afe03562618cc53b0b",
+      "kind": "native-desktop-projection",
+      "locale": "fr"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 315,
+      "end": 339,
+      "line": 14,
+      "key": "/source_cd38d6afe03562618cc53b0b",
+      "kind": "native-desktop-projection",
+      "locale": "de"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 352,
+      "end": 394,
+      "line": 15,
+      "key": "/source_cd38d6afe03562618cc53b0b",
+      "kind": "native-desktop-projection",
+      "locale": "it"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "start": 407,
+      "end": 447,
+      "line": 16,
+      "key": "/source_cd38d6afe03562618cc53b0b",
+      "kind": "native-desktop-projection",
+      "locale": "es"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "file": "scripts/desktop/main.mjs",
+      "beforeHash": "106a74af04986f1d9f81a876b7e4dd2b2eeda0c6aaf3d3480ec455fb1fa5f05b",
+      "afterHash": "c440be580acc434c47c778cf905998d73a0ae0908b3de54b9a62a1d47568bff9"
+    },
+    {
+      "file": "scripts/desktop/updater.mjs",
+      "beforeHash": "c4706ac14de19a6923ad09d0892203fe921148e0ea1e5a3e5fa50ebb5b902d91",
+      "afterHash": "3fbfcd5b3133527169a7c2945d24157fc74b9eb9a4baa7787cdc2c04c8645b7a"
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "beforeHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "afterHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+      "beforeHash": "371fc4c2d375f6d4b77f5bf40441ac1d167a1eaba5c6f9fe9c801a0904a9afa8",
+      "afterHash": "2f4d45ff1187fefdab9766ede4683a5fb37987f3be1153b537c4f2422bd470b2"
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "beforeHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "afterHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc"
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "beforeHash": "f6daf4e88c9d5536a883da858223716859453bc5c3cbc5181ab188e0d60223b2",
+      "afterHash": "d58aa9afd26017636c9060549176d07fdb2308574364f2165d1d17ee777f2c28"
+    }
+  ],
+  "inverse": "Replacing only the six declared native text calls with the original literals exactly restores all three changed runtime source files to HEAD. Launcher projection preserves every non-Name/Comment line. Existing20 Electron and8 Android HTTP reads are unchanged source bytes; only their actual source bindings are newly recognized.",
+  "sourceIndex": {
+    "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+    "files": 26574,
+    "projectFilesWithOccurrences": 2689,
+    "occurrences": 79179,
+    "bound": 45072,
+    "pendingRoles": 24133,
+    "delta": [
+      {
+        "file": "scripts/desktop/main.mjs",
+        "beforeHash": "106a74af04986f1d9f81a876b7e4dd2b2eeda0c6aaf3d3480ec455fb1fa5f05b",
+        "afterHash": "c440be580acc434c47c778cf905998d73a0ae0908b3de54b9a62a1d47568bff9",
+        "beforeOccurrences": 6,
+        "afterOccurrences": 6,
+        "beforePending": 6,
+        "afterPending": 3,
+        "newlyBound": 3
+      },
+      {
+        "file": "scripts/desktop/updater.mjs",
+        "beforeHash": "c4706ac14de19a6923ad09d0892203fe921148e0ea1e5a3e5fa50ebb5b902d91",
+        "afterHash": "3fbfcd5b3133527169a7c2945d24157fc74b9eb9a4baa7787cdc2c04c8645b7a",
+        "beforeOccurrences": 6,
+        "afterOccurrences": 6,
+        "beforePending": 6,
+        "afterPending": 5,
+        "newlyBound": 1
+      },
+      {
+        "file": "scripts/desktop/http-transport.mjs",
+        "beforeHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+        "afterHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+        "beforeOccurrences": 8,
+        "afterOccurrences": 28,
+        "beforePending": 8,
+        "afterPending": 8,
+        "newlyBound": 20
+      },
+      {
+        "file": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+        "beforeHash": "371fc4c2d375f6d4b77f5bf40441ac1d167a1eaba5c6f9fe9c801a0904a9afa8",
+        "afterHash": "2f4d45ff1187fefdab9766ede4683a5fb37987f3be1153b537c4f2422bd470b2",
+        "beforeOccurrences": 2,
+        "afterOccurrences": 2,
+        "beforePending": 2,
+        "afterPending": 0,
+        "newlyBound": 2
+      },
+      {
+        "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+        "beforeHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+        "afterHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+        "beforeOccurrences": 0,
+        "afterOccurrences": 8,
+        "beforePending": 0,
+        "afterPending": 0,
+        "newlyBound": 8
+      },
+      {
+        "file": "scripts/distribution/arch/storyforge.desktop",
+        "beforeHash": "f6daf4e88c9d5536a883da858223716859453bc5c3cbc5181ab188e0d60223b2",
+        "afterHash": "d58aa9afd26017636c9060549176d07fdb2308574364f2165d1d17ee777f2c28",
+        "beforeOccurrences": 2,
+        "afterOccurrences": 14,
+        "beforePending": 2,
+        "afterPending": 0,
+        "newlyBound": 14
+      }
+    ],
+    "scope": "Exact six-file refresh. Six old natural-language errors become native reads; two old desktop source roles become14 verified actual labels. Existing20 Electron and8 Java HTTP reads are now recognized by exact imported/lexical reader contracts.40 additional known positions are recorded; no old source reference or unrelated file is removed."
+  },
+  "maintenance": {
+    "command": "npm run check:i18n:native",
+    "check": "Exact native assets-only stale/missing detection; not whole-project acceptance. Added to normal i18n and affected-source checks.",
+    "write": "node scripts/i18n/translation-table.mjs --write-native",
+    "readerProof": "Source collector resolves actual native imports/factory/default symbols with JavaScript support and rejects shadowed or unrelated readers. Java reader recognition is limited to reviewed plugin paths and the actual direct/wrapper signatures. Desktop cells are checked against the exact selected master column; stale values reject."
+  },
+  "checks": {
+    "distinctNodeTests": 63,
+    "nativeProjectionLanguageUpdater": 21,
+    "sourceCollectionAndBinding": 41,
+    "affectedRoute": 1,
+    "pureSixLocaleResourceReads": 522,
+    "sourceTranslationControls": 30,
+    "nativeAssetsCheck": true,
+    "toolingLintWarnings": 0,
+    "appTypes": "Not rerun: no application TypeScript, dependency, database or schema changes.",
+    "nativePlatformAcceptance": "No Android build, installer launch, Electron foreground session or Linux desktop acceptance is claimed.",
+    "corrections": "Source tests initially required the old removed Android literal and did not mark checksum-verified desktop text spans as covered. Updated the source expectation to actual native read identities and covered only validated desktop spans; reran those two failed cases. Default-reader proof was refined for the real one-parameter HTTP reader and lexical shadowing; actual source collection proves all28 unchanged HTTP reads. Native behavior tests passed on the first run.",
+    "realModelCalls": 0,
+    "externalRequests": 0,
+    "foregroundWindows": 0
+  },
+  "remaining": [
+    "Other native source roles include internal protocol/channel identifiers, bootstrap/parser diagnostics and test/tool originals; they are still explicit pending roles, not silently exempted.",
+    "Other project fixed/default/full-instruction readers, source roles, standalone players,42 media items,874 language-rule markers and whole-project acceptance remain unfinished.",
+    "Final62556 source-row gate and foreign ready:false remain. No push, merge, deployment or release."
+  ]
+}

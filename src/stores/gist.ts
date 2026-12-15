@@ -6,6 +6,8 @@
  * 用户显式选择记住本机时才落 localStorage。
  */
 import { create } from 'zustand'
+import { getLang } from '../i18n'
+import { ProjectCopyError } from '../i18n/project-copy-value'
 import {
   exportToGist, importFromGist, prepareGistUpload, validateGitHubPAT, listStoryforgeGists, listGistRevisions,
   type GistBackupMeta, type GistRevisionMeta, type GistUploadEvidence,
@@ -117,6 +119,7 @@ interface GistState {
   autoBackup: boolean
   busy: boolean
   error: string | null
+  errorCause?: Error
 
   /** 连接 GitHub:验证 PAT 并保存 */
   connect: (pat: string, rememberPat?: boolean, authority?: { signal: AbortSignal; assertCurrent: () => void }) => Promise<boolean>
@@ -134,6 +137,14 @@ interface GistState {
   projBackup: (projectId: number) => ProjBackup | null
 }
 
+function gistFailure(error: Error) {
+  return { error: error.message, errorCause: error }
+}
+
+function connectionFailure(cause: unknown) {
+  return gistFailure(cause instanceof Error ? cause : new ProjectCopyError('/source_89c4766afc85125fd76d094d', '连接失败'))
+}
+
 const initialAuth = readSavedAuth()
 
 export const useGistStore = create<GistState>((set, get) => ({
@@ -145,7 +156,7 @@ export const useGistStore = create<GistState>((set, get) => ({
   error: null,
 
   connect: async (pat, rememberPat = false, authority) => {
-    set({ busy: true, error: null })
+    set({ busy: true, error: null, errorCause: undefined })
     try {
       const login = await validateGitHubPAT(pat.trim(), authority?.signal)
       authority?.assertCurrent()
@@ -153,7 +164,7 @@ export const useGistStore = create<GistState>((set, get) => ({
       set({ pat: pat.trim(), username: login, rememberPat, busy: false })
       return true
     } catch (e) {
-      set({ busy: false, error: e instanceof Error ? e.message : '连接失败' })
+      set({ busy: false, ...connectionFailure(e) })
       return false
     }
   },
@@ -161,7 +172,7 @@ export const useGistStore = create<GistState>((set, get) => ({
   disconnect: () => {
     clearAuth()
     localStorage.removeItem(AUTO_KEY)
-    set({ pat: null, username: null, rememberPat: false, autoBackup: false })
+    set({ pat: null, username: null, rememberPat: false, autoBackup: false, error: null, errorCause: undefined })
   },
 
   setAutoBackup: (on) => {
@@ -170,42 +181,43 @@ export const useGistStore = create<GistState>((set, get) => ({
   },
 
   backupProject: async (projectId, mode) => {
-    set({ busy: true, error: null })
+    set({ busy: true, error: null, errorCause: undefined })
     try {
+      const locale = getLang()
       return await withWorkspaceGistBackupLock(projectId, async () => {
         if (mode === 'automatic' && !readGistConnectionPreferences().autoBackup) return null
         const { pat } = get()
-        if (!pat) throw new Error('未连接 GitHub')
+        if (!pat) throw new ProjectCopyError('/source_38678f3729484b1be66ba6be', '未连接 GitHub')
         const data = await exportProjectJSON(projectId)
         const pending = readPendingGistUpload(projectId)
-        if (pending?.workspaceUid === data.project.workspaceUid) throw new Error('上次云备份还待核对。可在 StoryForge MCP 查询原操作。')
+        if (pending?.workspaceUid === data.project.workspaceUid) throw new ProjectCopyError('/source_e54f22af4be281732740a751', '上次云备份还待核对。可在 StoryForge MCP 查询原操作。')
         const existing = readProj(projectId)
         const backup = prepareGistUpload(data, existing?.filename)
         if (mode === 'automatic' && !readGistConnectionPreferences().autoBackup) return null
-        if (get().pat !== pat) throw new Error('GitHub 连接已改变，未上传云备份。')
-        const res = await exportToGist(backup, { pat, gistId: existing?.gistId })
+        if (get().pat !== pat) throw new ProjectCopyError('/source_f60a6575cc14f852bb8127e8', 'GitHub 连接已改变，未上传云备份。')
+        const res = await exportToGist(backup, { pat, gistId: existing?.gistId }, locale)
         writeProj(projectId, { gistId: res.gistId, lastBackupAt: Date.now(), filename: backup.filename,
           ...(existing?.gistId === res.gistId ? { verifiedUpload: existing.verifiedUpload } : {}),
         })
         return { url: res.url }
       })
     } catch (e) {
-      set({ error: e instanceof Error ? e.message : '备份失败' })
+      set({ ...gistFailure(e instanceof Error ? e : new ProjectCopyError('/source_f3b41489260df9ae13ce1bcd', '备份失败')) })
       return null
     } finally { set({ busy: false }) }
   },
 
   restoreFromGist: async (gistId, sha) => {
     const { pat } = get()
-    if (!pat) { set({ error: '未连接 GitHub' }); return null }
-    set({ busy: true, error: null })
+    if (!pat) { set(gistFailure(new ProjectCopyError('/source_38678f3729484b1be66ba6be', '未连接 GitHub'))); return null }
+    set({ busy: true, error: null, errorCause: undefined })
     try {
       const data = await importFromGist(gistId, pat, sha)
       const newId = await importProjectJSON(data as any)
       set({ busy: false })
       return newId
     } catch (e) {
-      set({ busy: false, error: e instanceof Error ? e.message : '恢复失败' })
+      set({ busy: false, ...gistFailure(e instanceof Error ? e : new ProjectCopyError('/source_89281a45e04f34079e6e7727', '恢复失败')) })
       return null
     }
   },
@@ -213,14 +225,24 @@ export const useGistStore = create<GistState>((set, get) => ({
   listBackups: async () => {
     const { pat } = get()
     if (!pat) return []
-    return listStoryforgeGists(pat)
+    set({ error: null, errorCause: undefined })
+    try { return await listStoryforgeGists(pat) }
+    catch (cause) {
+      set(connectionFailure(cause))
+      throw cause
+    }
   },
 
   listRevisions: async (projectId) => {
     const { pat } = get()
     const proj = readProj(projectId)
     if (!pat || !proj?.gistId) return []
-    return listGistRevisions(proj.gistId, pat)
+    set({ error: null, errorCause: undefined })
+    try { return await listGistRevisions(proj.gistId, pat) }
+    catch (cause) {
+      set(connectionFailure(cause))
+      throw cause
+    }
   },
 
   projBackup: (projectId) => readProj(projectId),

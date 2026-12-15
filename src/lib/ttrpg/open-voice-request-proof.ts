@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenFrozenSourceHashV1 } from './open-release-continuation-proof'
 /** Immutable domain event proof, including branch cutpoints. Never a Run or
  * transport authorization; portable events retain their original namespace. */
@@ -25,10 +26,10 @@ export async function verifyTtrpgOpenVoiceRequestsV1(input: { runtime: TtrpgRunt
     const check = async (sequence: number, type: string, commandId: string, payload: unknown) => {
       if (ref.sessionKey === runtime.sessionKey) {
         const event = input.events.find(e => e.sequence === sequence)
-        if (!event || event.type !== type || event.commandId !== commandId || stable(JSON.parse(event.payloadJson)) !== stable(payload)) p.fail('配音缺少原准确正式事件')
+        if (!event || event.type !== type || event.commandId !== commandId || stable(JSON.parse(event.payloadJson)) !== stable(payload)) p.fail(new SfForwardedCopy("/source_9e7cf793f29c9700c5fdcf8d",'配音缺少原准确正式事件'))
       } else {
         const event = ancestor?.events[sequence - 1]
-        if (!ancestor || ancestor.runtimeSourceHash !== row.script.runtimeSourceHash || event?.type !== type || event.payloadHash !== await hash(payload)) p.fail('配音缺少原祖先事件字节')
+        if (!ancestor || ancestor.runtimeSourceHash !== row.script.runtimeSourceHash || event?.type !== type || event.payloadHash !== await hash(payload)) p.fail(new SfForwardedCopy("/source_fef53bcbc6a5d21fc9172e4b",'配音缺少原祖先事件字节'))
       }
     }
     await check(ref.sequence, 'ttrpg.audio.voice.reserved', await ttrpgOpenScopedKeyV1(ref.sessionKey, 'voice-request', [viewerKey, row.submissionKey]), ttrpgOpenVoiceReservationPayloadV1(row))
@@ -41,5 +42,5 @@ export async function verifyTtrpgOpenVoiceRequestHashesV1(row: TtrpgOpenVoiceReq
   if (row.script.runtimeSourceHash !== runtimeSourceHash || row.scriptHash !== await hashCanonicalValue(row.script)
       || row.textHash !== await sha256Text(row.script.text) || row.part.textHash !== await sha256Text(row.script.text.slice(row.part.textOffset, row.part.textOffset + row.part.textLength))
       || row.inputArtifactHash !== await sha256Text(canonicalStringify(ttrpgOpenVoiceRequestInputV1(row)))
-      || row.requestKey !== await ttrpgOpenScopedKeyV1(ref.sessionKey, 'voice-request-id', [viewerKey, row.submissionKey])) p.fail('配音原文、片段、请求身份或输入工件不一致')
+      || row.requestKey !== await ttrpgOpenScopedKeyV1(ref.sessionKey, 'voice-request-id', [viewerKey, row.submissionKey])) p.fail(new SfForwardedCopy("/source_2ba5a24129eaa074098fc945",'配音原文、片段、请求身份或输入工件不一致'))
 }

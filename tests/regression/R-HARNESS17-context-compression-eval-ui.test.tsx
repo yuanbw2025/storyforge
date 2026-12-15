@@ -1,3 +1,5 @@
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -26,11 +28,12 @@ import {
 } from '../../src/lib/evals/long-consistency'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
 const mounted: Array<{ host: HTMLDivElement; root: ReturnType<typeof createRoot> }> = []
 const ORIGINAL_AI_CONFIG = structuredClone(useAIConfigStore.getState().config)
 const ORIGINAL_CLIPBOARD = navigator.clipboard
+const ORIGINAL_LOCATION = location.href
 
 async function flushAsyncEffects(delayMs = 1_000): Promise<void> {
   await act(async () => {
@@ -126,6 +129,8 @@ afterEach(async () => {
   clearH4SubtypeAdjudicationBrowserCheckpointV1('held-out')
   useAIConfigStore.setState({ config: structuredClone(ORIGINAL_AI_CONFIG) })
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: ORIGINAL_CLIPBOARD })
+  await changeLanguage('zh-CN')
+  history.replaceState(null, '', ORIGINAL_LOCATION)
 })
 
 describe('R-HARNESS17 · 压缩评测面板', () => {
@@ -263,6 +268,9 @@ describe('R-HARNESS17 · 压缩评测面板', () => {
   })
 
   it('surfaces the last H4 provider failure instead of leaving only an aggregate gate failure', async () => {
+    history.replaceState(null, '', '/?i18nPreview=1')
+    await changeLanguage('en')
+    const copy = getProjectCopy()
     const checkpoint = await runH4LongConsistencyVerifierV1({
       runId: 'h4-ui-provider-failure',
       split: 'development',
@@ -283,12 +291,13 @@ describe('R-HARNESS17 · 压缩评测面板', () => {
 
     const failure = host.querySelector('[data-testid="h4-development-failure"]')
     const section = host.querySelector('[data-testid="h4-development-section"]')
-    expect(section?.textContent).toContain('生成 fixture/h4-synthetic-corpus')
-    expect(section?.textContent).toContain('验证 doubao/doubao-1-5-pro-32k-250115')
-    expect(section?.textContent).toContain(`checkpoint ${checkpoint.checkpointHash}`)
-    expect(section?.textContent).toContain('累计延迟 0.0s')
+    expect(section?.textContent).toContain('fixture/h4-synthetic-corpus')
+    expect(section?.textContent).toContain('doubao/doubao-1-5-pro-32k-250115')
+    expect(section?.textContent).toContain(checkpoint.checkpointHash)
+    expect(section?.textContent).toContain(copy.text('/source_f30712638aae9869762a2190', { p0: '0.0' }))
     expect(failure?.textContent).toContain('verifier_error · provider request rejected')
-    expect(failure?.textContent).toContain('未取得 provider 用量')
+    expect(failure?.textContent).toMatch(/usage/i)
+    expect(section?.textContent).not.toMatch(/\p{Script=Han}/u)
   })
 
   it('copies an integrity-checked H4 checkpoint when browser downloads are unavailable', async () => {
@@ -330,6 +339,9 @@ describe('R-HARNESS17 · 压缩评测面板', () => {
   })
 
   it('shows an integrity-checked self-contained H85 JSON fallback without exposing case output by default', async () => {
+    history.replaceState(null, '', '/?i18nPreview=1')
+    await changeLanguage('en')
+    const copy = getProjectCopy()
     const fixture = H4_LONG_CONSISTENCY_FIXTURES_V1[0]
     const base = await runH4LongConsistencyVerifierV1({
       runId: 'h85-ui-base',
@@ -383,11 +395,10 @@ describe('R-HARNESS17 · 压缩评测面板', () => {
     const host = await mountHarness()
     await flushAsyncEffects()
     const section = host.querySelector('[data-testid="h85-development-section"]')
-    expect(section?.textContent).toContain('已完成 · 1/1')
+    expect(section?.textContent).toContain(`${copy.text('/source_33d8af75535e9295398dd96d')} · 1/1`)
     expect(section?.textContent).not.toContain('H85-CASE-OUTPUT-HIDDEN-BY-DEFAULT')
-    const showButton = section?.querySelector<HTMLButtonElement>(
-      '[aria-label="显示 H85 两阶段判类 Development JSON"]',
-    )
+    const showLabel = `${copy.text('/source_4e1449e7d5e505938ac1d0b7')} ${copy.text('/source_088bdc642cdfc20976fee0c3')} JSON`
+    const showButton = [...section!.querySelectorAll<HTMLButtonElement>('button')].find(button => button.getAttribute('aria-label') === showLabel)
     expect(showButton).not.toBeNull()
     await act(async () => {
       clickButton(showButton)

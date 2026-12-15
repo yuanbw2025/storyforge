@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import Dexie, { type Table, type Transaction } from 'dexie';
 import { db } from "../db/schema";
@@ -39,10 +40,10 @@ export async function saveAvgEditorV1(
 ) {
   scope = structuredClone(scope);
   if (pkg.productType !== "avg" || !/^[a-f0-9]{64}$/.test(previewHash))
-    throw new Error("AVG 编辑来源无效");
+    throw new SfProjectCopyError("/source_868c6ca057ff86ce28669c03", "AVG 编辑来源无效");
   const editorJson = JSON.stringify(pkg);
   if (editorJson.length > 2_000_000)
-    throw new Error("编辑草稿过大，请拆分制作规模");
+    throw new SfProjectCopyError("/source_702d6d95cdc04c271c8462f6", "编辑草稿过大，请拆分制作规模");
   const ensure = authority && await prepareAvgProductionDraftV1(scope, authority.productionId);
   return db.transaction(
     "rw",
@@ -52,9 +53,9 @@ export async function saveAvgEditorV1(
       const row = ensure ? await ensure(transaction) : await readAvgDraftV1(scope, transaction);
       if (authority && row.productionId !== authority.productionId) throw new Error('编辑草稿所属制作已变化');
       if (row.editorJson && JSON.parse(row.editorJson).schema === 'storyforge.avg.author-workspace')
-        throw new Error('请使用原生系统与效果工作区编辑，避免覆盖作者草稿');
+        throw new SfProjectCopyError("/source_c5885460da56395235a5722b", '请使用原生系统与效果工作区编辑，避免覆盖作者草稿');
       if (row.revision !== revision)
-        throw new Error("编辑草稿已在其他页面修改，请刷新后继续");
+        throw new SfProjectCopyError("/source_58d49faceb4cde42efb7b055", "编辑草稿已在其他页面修改，请刷新后继续");
       const next = {
         ...row,
         editorJson,
@@ -81,8 +82,8 @@ export async function saveAvgAuthorWorkspaceV1(scope: WorkspaceScope, revision: 
   const editorJson = canonicalProductProductionJsonV2(draft);
   return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, ...(authority?.tables ?? [])), async transaction => {
     const row = await readAvgDraftV1(scope, transaction);
-    if (row.revision !== revision) throw new Error('编辑草稿已在其他页面修改，请刷新后继续');
-    if (row.editorJson && JSON.parse(row.editorJson).schema !== 'storyforge.avg.author-workspace') throw new Error('已有旧版编辑草稿，请先导出保留后再显式转换');
+    if (row.revision !== revision) throw new SfProjectCopyError("/source_58d49faceb4cde42efb7b055", '编辑草稿已在其他页面修改，请刷新后继续');
+    if (row.editorJson && JSON.parse(row.editorJson).schema !== 'storyforge.avg.author-workspace') throw new SfProjectCopyError("/source_772aa94b3de2490099fc6890", '已有旧版编辑草稿，请先导出保留后再显式转换');
     const next = { ...row, editorJson, editorPreviewHash: draft.basePreviewHash ?? '', revision: revision + 1, updatedAt: Date.now() };
     assertCurrentProductEntryV1('upper.avg');
     if (authority) await Dexie.waitFor(authority.verify(transaction));
@@ -114,7 +115,7 @@ interface AvgMediaImportAuthorityV1 {
 export function importAvgMediaV1(input: AvgMediaImportInputV1) { return importAvgMedia(input, false); }
 export function importAvgMediaForAssemblyV1(input: AvgMediaImportInputV1, authority?: AvgMediaImportAuthorityV1) { return importAvgMedia(input, true, authority); }
 async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean, authority?: AvgMediaImportAuthorityV1) {
-  if (!input.data.byteLength || input.data.byteLength > 32*1024*1024) throw new Error("单个素材需为 1 字节～32 MB");
+  if (!input.data.byteLength || input.data.byteLength > 32*1024*1024) throw new SfProjectCopyError("/source_33f06721ccf20ef81f228511", "单个素材需为 1 字节～32 MB");
   input = { ...input, scope: { ...input.scope }, data: input.data.slice(0) };
   const scope = await resolveScope({ scope: input.scope });
   const work = await db.works.get(scope.workId);
@@ -122,9 +123,9 @@ async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean, aut
     !work ||
     !(await assertRecordInScope(scope, "works", work, { owner: "work" }))
   )
-    throw new Error("作品不存在");
+    throw new SfProjectCopyError("/source_f33e8626ec87f694779b0ac9", "作品不存在");
   if (!input.license.trim() || !input.name.trim())
-    throw new Error("请填写素材名称与授权说明");
+    throw new SfProjectCopyError("/source_e412597b1e94bb8494b91f2b", "请填写素材名称与授权说明");
   if (
     ![
       "image/png",
@@ -136,16 +137,16 @@ async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean, aut
       "audio/mp4",
     ].includes(input.mimeType)
   )
-    throw new Error("请上传 PNG/JPEG/WebP 或 MP3/WAV/OGG/M4A");
+    throw new SfProjectCopyError("/source_9c1ac6a22e64fa5ed546a39c", "请上传 PNG/JPEG/WebP 或 MP3/WAV/OGG/M4A");
   if (!input.data.byteLength || input.data.byteLength > 32 * 1024 * 1024)
-    throw new Error("单个素材需为 1 字节～32 MB");
-  if (!PRODUCT_MEDIA_KINDS.includes(input.kind)) throw new Error('素材类型无效');
+    throw new SfProjectCopyError("/source_33f06721ccf20ef81f228511", "单个素材需为 1 字节～32 MB");
+  if (!PRODUCT_MEDIA_KINDS.includes(input.kind)) throw new SfProjectCopyError("/source_870861c233c52cd3c096213e", '素材类型无效');
   if (decode) assertAvgMediaBytesV1(input.data, input.mimeType);
   const isAudio = ["bgm", "ambience", "sfx", "voice"].includes(input.kind);
   if (isAudio !== input.mimeType.startsWith("audio/"))
-    throw new Error("素材类型与文件不符");
+    throw new SfProjectCopyError("/source_58e9f780f2c79d6f2fb9c7dc", "素材类型与文件不符");
   if (input.kind.startsWith("character-") && !input.characterTag.trim())
-    throw new Error("角色素材必须绑定角色标识");
+    throw new SfProjectCopyError("/source_f9099b763ab82c738632904a", "角色素材必须绑定角色标识");
   const contentHash = await sha256MediaData(input.data);
   if (authority && authority.expectedContentHash !== contentHash) throw new Error('所选 AVG 作者文件的原始字节已变化');
   const asset: FrozenRuntimeMediaAssetV2 = {
@@ -174,10 +175,13 @@ async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean, aut
         environment: { browserName: 'browser', browserVersion: navigator.userAgent, platform: navigator.platform,
           viewport: { width: window.innerWidth, height: window.innerHeight } } });
       const probe = result.assets[0];
-      if (!probe || probe.status !== 'decoded') throw new Error('素材实际解码失败：' + (probe?.failureCode ?? 'unknown'));
+      if (!probe || probe.status !== 'decoded') {
+        const failure = probe?.failureCode ?? 'unknown';
+        throw new SfProjectCopyError('/source_57788c2422792e517cc8cb34', `素材实际解码失败：${failure}`, {p0: failure});
+      }
       asset.width = probe.decodedWidth; asset.height = probe.decodedHeight; asset.durationMs = probe.decodedDurationMs;
-      if (isAudio && (!Number.isFinite(asset.durationMs) || asset.durationMs! <= 0 || asset.durationMs! > 600_000)) throw new Error('音频时长需为 0～600 秒');
-      if (!isAudio && (!Number.isSafeInteger(asset.width) || !Number.isSafeInteger(asset.height) || asset.width! < 1 || asset.height! < 1)) throw new Error('图片实际尺寸无效');
+      if (isAudio && (!Number.isFinite(asset.durationMs) || asset.durationMs! <= 0 || asset.durationMs! > 600_000)) throw new SfProjectCopyError("/source_55748b7231120988242ee597", '音频时长需为 0～600 秒');
+      if (!isAudio && (!Number.isSafeInteger(asset.width) || !Number.isSafeInteger(asset.height) || asset.width! < 1 || asset.height! < 1)) throw new SfProjectCopyError("/source_7f8b3dc1ae441fe82ba2d411", '图片实际尺寸无效');
     } finally { URL.revokeObjectURL(url); }
   }
   // Decode before storage; an invalid file never creates an unreferenced blob.
@@ -189,7 +193,7 @@ async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean, aut
     await resolveScope({scope},transaction);
     const current = await db.mediaBlobObjects.get(blob.id!);
     if(!current || current.storageState!=='ready' || !await assertRecordInScope(scope,'mediaBlobObjects',current,{owner:'work'})
-      ||current.contentHash!==contentHash||current.byteSize!==asset.byteSize||current.mimeType!==asset.mimeType) throw new Error('素材存储在导入期间已变化，请重新导入');
+      ||current.contentHash!==contentHash||current.byteSize!==asset.byteSize||current.mimeType!==asset.mimeType) throw new SfProjectCopyError("/source_3d5c608ae1d432aa0d5755d1", '素材存储在导入期间已变化，请重新导入');
     assertCurrentProductEntryV1('upper.avg');
     const imports = transaction.table<AvgDraftMediaV1, number>(db.avgDraftMedia.name);
     if (authority) {
@@ -225,7 +229,7 @@ export async function readAvgDraftMediaAssetByKeyV1(scopeInput: WorkspaceScope, 
 export async function readAvgDraftMediaV1(scope:WorkspaceScope,asset:FrozenRuntimeMediaAssetV2){
  const rows=await db.avgDraftMedia.where('workId').equals(scope.workId).toArray()
  const row=rows.find(row=>{const saved=JSON.parse(row.assetJson) as FrozenRuntimeMediaAssetV2;return saved.assetKey===asset.assetKey&&saved.blobContentHash===asset.blobContentHash})
- if(!row||!await assertRecordInScope(scope,'avgDraftMedia',row,{owner:'work'}))throw new Error('素材引用不属于当前 AVG')
+ if(!row||!await assertRecordInScope(scope,'avgDraftMedia',row,{owner:'work'}))throw new SfProjectCopyError("/source_f42e6da073de5843d9b6a0ff", '素材引用不属于当前 AVG')
  const {readMediaBlobObjectData}=await import('../product-production/media-blob-store')
  return readMediaBlobObjectData({scope,blobObjectId:row.blobObjectId,expected:{contentHash:asset.blobContentHash,byteSize:asset.byteSize,mimeType:asset.mimeType}})
 }
@@ -237,17 +241,17 @@ export async function readAvgDraftReferenceImageV1(scopeInput:WorkspaceScope,ref
   if(reference.generatedSource){
     const image=await readAvgGeneratedReferenceImageV1({scope,source:reference.generatedSource}),asset=image.asset
     if(asset.assetKey!==reference.assetKey||asset.version!==reference.assetVersion||asset.contentHash!==reference.contentHash
-      ||asset.mimeType!==reference.mimeType||asset.byteSize!==reference.byteSize||asset.license!==reference.license)throw new Error('[avg-media] 生成参考的字节、版本或授权元数据不一致')
+      ||asset.mimeType!==reference.mimeType||asset.byteSize!==reference.byteSize||asset.license!==reference.license)throw new SfProjectCopyError("/source_2061a6e91001c8ec0eaea7ba", '[avg-media] 生成参考的字节、版本或授权元数据不一致')
     return {asset,data:image.data}
   }
   const rows=await db.avgDraftMedia.where('workId').equals(scope.workId).toArray()
   const matches=rows.filter(row=>{const asset=JSON.parse(row.assetJson) as FrozenRuntimeMediaAssetV2
     return asset.assetKey===reference.assetKey&&asset.version===reference.assetVersion&&asset.contentHash===reference.contentHash})
-  if(matches.length!==1||!await assertRecordInScope(scope,'avgDraftMedia',matches[0]!,{owner:'work'}))throw new Error('[avg-media] 参考不存在、重复或跨作品')
+  if(matches.length!==1||!await assertRecordInScope(scope,'avgDraftMedia',matches[0]!,{owner:'work'}))throw new SfProjectCopyError("/source_d57a68d730d63fcc90cd9331", '[avg-media] 参考不存在、重复或跨作品')
   const asset=parseAvgExecutableStageV1({version:1,cues:[],assets:[JSON.parse(matches[0]!.assetJson)]}).assets[0]!
-  if(asset.mimeType!==reference.mimeType||asset.byteSize!==reference.byteSize||asset.license!==reference.license)throw new Error('[avg-media] 参考元数据或授权已 stale')
+  if(asset.mimeType!==reference.mimeType||asset.byteSize!==reference.byteSize||asset.license!==reference.license)throw new SfProjectCopyError("/source_1124cfbe2b99ecf0be7bc838", '[avg-media] 参考元数据或授权已 stale')
   const blob=await db.mediaBlobObjects.get(matches[0]!.blobObjectId)
-  if(!blob||!await assertRecordInScope(scope,'mediaBlobObjects',blob,{owner:'work'})||blob.contentHash!==asset.contentHash||blob.byteSize!==asset.byteSize||blob.mimeType!==asset.mimeType)throw new Error('[avg-media] 参考缺少同作品准确字节')
+  if(!blob||!await assertRecordInScope(scope,'mediaBlobObjects',blob,{owner:'work'})||blob.contentHash!==asset.contentHash||blob.byteSize!==asset.byteSize||blob.mimeType!==asset.mimeType)throw new SfProjectCopyError("/source_4bf595e6cdfef8a13c247d2f", '[avg-media] 参考缺少同作品准确字节')
   const read=()=>readVerifiedMediaBlobObjectData(blob)
   const data=Dexie.currentTransaction?await Dexie.waitFor(Dexie.ignoreTransaction(read),20_000):await read()
   return {asset,data}
@@ -258,7 +262,7 @@ export async function createAvgDraftReferenceAdapterV1(input: { scope: Workspace
   inspectReference?: (reference: AvgMediaReferenceV1, bytes: ArrayBuffer) => Promise<void> }) {
   const scope = await resolveScope({ scope: input.scope });
   const work = await db.works.get(scope.workId);
-  if (!work || work.kind !== 'avg' || !await assertRecordInScope(scope, 'works', work, { owner: 'work' })) throw new Error('[avg-media] 参考必须属于当前 AVG 作品');
+  if (!work || work.kind !== 'avg' || !await assertRecordInScope(scope, 'works', work, { owner: 'work' })) throw new SfProjectCopyError("/source_7be49566da173c18f3ba3099", '[avg-media] 参考必须属于当前 AVG 作品');
   return createAvgReferenceImageAdapterV1({ frozen: input.frozen, readReference: async (reference: AvgMediaReferenceV1) => {
     await resolveScope({ scope });
     const bytes = await readAvgDraftReferenceBytesV1(scope,reference);
@@ -282,7 +286,7 @@ export async function readAvgDraftReferenceBytesV2(scope:WorkspaceScope,referenc
 export async function createAvgDraftReferenceAdapterV2(input:{scope:WorkspaceScope;frozen:AvgImageRequestV2;
   inspectReference?:(reference:AvgMediaReferenceV2,bytes:ArrayBuffer)=>Promise<void>}){
   const scope=await resolveScope({scope:input.scope}),work=await db.works.get(scope.workId)
-  if(!work||work.kind!=='avg'||!await assertRecordInScope(scope,'works',work,{owner:'work'}))throw new Error('[avg-reference] 参考必须属于当前AVG作品')
+  if(!work||work.kind!=='avg'||!await assertRecordInScope(scope,'works',work,{owner:'work'}))throw new SfProjectCopyError("/source_eead89108d30d26ca4a1c514", '[avg-reference] 参考必须属于当前AVG作品')
   const frozen=await assertAvgImageRequestV2(input.frozen)
   return createAvgReferenceImageAdapterV2({frozen,readReference:async reference=>{
     await resolveScope({scope})
@@ -295,11 +299,11 @@ export async function createAvgDraftReferenceAdapterV2(input:{scope:WorkspaceSco
 /** Bounded, Work-owned import history; lets refresh recover unassembled uploads. */
 export async function listAvgDraftMediaV1(scopeInput: WorkspaceScope, beforeId?: number) {
   const scope = await resolveScope({scope:scopeInput});
-  if (beforeId !== undefined && (!Number.isSafeInteger(beforeId) || beforeId < 1)) throw new Error('素材分页位置无效');
+  if (beforeId !== undefined && (!Number.isSafeInteger(beforeId) || beforeId < 1)) throw new SfProjectCopyError("/source_735c120e94ba17b6c2fc0d9f", '素材分页位置无效');
   const rows = await db.avgDraftMedia.where('workId').equals(scope.workId).reverse()
     .filter(row => beforeId === undefined || row.id! < beforeId).limit(33).toArray();
   const page = rows.slice(0,32);
-  for (const row of page) if (!await assertRecordInScope(scope,'avgDraftMedia',row,{owner:'work'})) throw new Error('素材历史跨作品');
+  for (const row of page) if (!await assertRecordInScope(scope,'avgDraftMedia',row,{owner:'work'})) throw new SfProjectCopyError("/source_828db6e5c4c6fedafa6bf6ca", '素材历史跨作品');
   return { items:page.map(row=>({asset:parseAvgExecutableStageV1({version:1,cues:[],assets:[JSON.parse(row.assetJson)]}).assets[0]!,createdAt:row.createdAt})),
     nextCursor:rows.length > 32 ? page[page.length-1]!.id! : null };
 }

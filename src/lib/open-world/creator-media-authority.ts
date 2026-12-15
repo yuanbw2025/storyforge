@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type {
   ProductBuildArtifactRecordV1,
@@ -31,8 +33,8 @@ import { textOpenWorldProductionTaskDescendantsV1 } from './production-contract'
 
 const MAXIMUM_MEDIA_COMMANDS = 128
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-media-authority] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_f9e6bd11bd4d46c0c250e368", `[text-open-world-creator-media-authority] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function same(left: unknown, right: unknown): boolean {
@@ -68,20 +70,20 @@ async function validatePlan(input: {
     || media.staleTaskKeys.length + media.reuseTaskKeys.length !== sourcePlan.tasks.length
     || !same(media.staleTaskKeys, expectedStale)
     || !same(media.reuseTaskKeys, expectedReuse)) {
-    fail('媒资Build stale/reuse分区不符合冻结DAG')
+    fail(new SfProjectCopyText("/source_eb29709303b7ee82583eaa5d",'媒资Build stale/reuse分区不符合冻结DAG'))
   }
   const active = input.sourceArtifacts.filter(row => row.controlEpoch === sourceBuild.controlEpoch
     && (row.status === 'accepted' || row.status === 'carried-forward'))
   const activeByKey = new Map(active.map(row => [row.artifactKey, row]))
   const expectedKeys = sourcePlan.tasks.flatMap(task => task.outputArtifactKeys)
   if (active.length !== expectedKeys.length || expectedKeys.some(key => !activeByKey.has(key))) {
-    fail('媒资Build来源Artifact集合不完整')
+    fail(new SfProjectCopyText("/source_3fb987353ab6174e1f867fd5",'媒资Build来源Artifact集合不完整'))
   }
   const initialTasks = []
   for (let index = 0; index < sourcePlan.tasks.length; index += 1) {
     const sourceTask = sourcePlan.tasks[index]!
     const targetTask = targetPlan.tasks[index]
-    if (!targetTask || sourceTask.taskKey !== targetTask.taskKey) fail('媒资Build改变了任务顺序或身份')
+    if (!targetTask || sourceTask.taskKey !== targetTask.taskKey) fail(new SfProjectCopyText("/source_390dbc85dd3ea65579846c10",'媒资Build改变了任务顺序或身份'))
     const expected = normalizedTask(sourceTask)
     if (sourceTask.taskKey === 'media.visual') {
       expected.budgetReservation = {
@@ -90,10 +92,10 @@ async function validatePlan(input: {
       }
     }
     if (!same(normalizedTask(targetTask), expected)) {
-      fail(`媒资Build改写了未授权任务合同:${sourceTask.taskKey}`)
+      fail(((sfDetailP0)=>new SfProjectCopyText("/source_c9a1259dc58acfa9a26fcdec",`媒资Build改写了未授权任务合同:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(sourceTask.taskKey)))
     }
     if (media.staleTaskKeys.includes(sourceTask.taskKey)) {
-      if (targetTask.reuse !== null) fail(`stale任务不能携带reuse:${sourceTask.taskKey}`)
+      if (targetTask.reuse !== null) fail(((sfDetailP02)=>new SfProjectCopyText("/source_acc162234c04f2c1a9e63153",`stale任务不能携带reuse:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(sourceTask.taskKey)))
       initialTasks.push(expected)
       continue
     }
@@ -120,22 +122,22 @@ async function validatePlan(input: {
   const initialPlan = parseProductProductionPlanV3({ ...sourcePlan,
     buildNumber: targetBuild.buildNumber, controlEpoch: sourceBuild.controlEpoch, tasks: initialTasks })
   if (await hashProductProductionValueV2(initialPlan) !== authorization.targetProductionPlanHash) {
-    fail('media原始Plan不能由封存来源与授权重建')
+    fail(new SfProjectCopyText("/source_c2c2b66433bb049a2e7cd885",'media原始Plan不能由封存来源与授权重建'))
   }
   if (targetPlan.controlEpoch < initialPlan.controlEpoch || targetPlan.controlEpoch > targetBuild.controlEpoch) {
-    fail('media Plan恢复轮次越界')
+    fail(new SfProjectCopyText("/source_a896d2d073c7ad63bb1fc970",'media Plan恢复轮次越界'))
   }
   const expectedPlan = targetPlan.controlEpoch === initialPlan.controlEpoch ? initialPlan : {
     ...initialPlan, controlEpoch: targetPlan.controlEpoch,
     tasks: initialPlan.tasks.map(task => ({ ...task, reuse: null })),
   }
   if (!same(expectedPlan, targetPlan)) {
-    fail('media Plan不是原始授权或精确恢复Plan')
+    fail(new SfProjectCopyText("/source_010615f74c307053146d44a2",'media Plan不是原始授权或精确恢复Plan'))
   }
   if (!same(media.estimatedRerunBudget, textOpenWorldCreatorMediaRerunBudgetV1(
     initialPlan, stale, media.mode, media.imports.reduce((sum, item) => sum + item.byteSize, 0),
   ))) {
-    fail('media预算不符合签署的导入清单与下游任务')
+    fail(new SfProjectCopyText("/source_f98100b698c2246a57740e36",'media预算不符合签署的导入清单与下游任务'))
   }
   return initialPlan
 }
@@ -165,7 +167,7 @@ export async function readTextOpenWorldCreatorMediaExecutionAuthorityV1(input: {
   const targetValue = await db.productBuilds.get(input.buildId)
   if (!targetValue?.id || targetValue.parentBuildNumber == null
     || !await assertRecordInScope(scope, 'productBuilds', targetValue, { owner: 'work' })) {
-    fail('目标不是当前Work内的Creator media Build')
+    fail(new SfProjectCopyText("/source_d47ba478937612b066a42124",'目标不是当前Work内的Creator media Build'))
   }
   const targetBuild = targetValue as ProductBuildRecordV1 & { id: number }
   const sourceBuildNumber = targetBuild.parentBuildNumber as number
@@ -194,9 +196,9 @@ export async function readTextOpenWorldCreatorMediaExecutionAuthorityV1(input: {
     || targetBuild.buildNumber !== sourceValue.buildNumber + 1
     || targetBuild.briefHash !== briefValue.briefHash
     || targetBuild.briefRevision !== briefValue.revision) {
-    fail('media Production/Build/Creator Brief关系不闭合')
+    fail(new SfProjectCopyText("/source_b9f4524c5cef7da2cd0626c2",'media Production/Build/Creator Brief关系不闭合'))
   }
-  if (commandRows.length > MAXIMUM_MEDIA_COMMANDS) fail('media命令历史超过安全上限')
+  if (commandRows.length > MAXIMUM_MEDIA_COMMANDS) fail(new SfProjectCopyText("/source_42acd8a7d0a93dcd426960a9",'media命令历史超过安全上限'))
   const production = productionValue as ProductProductionRecordV1 & { id: number }
   const sourceBuild = sourceValue as ProductBuildRecordV1 & { id: number }
   const briefRow = briefValue as ProductProductionBriefRecordV1 & { id: number }
@@ -227,7 +229,7 @@ export async function readTextOpenWorldCreatorMediaExecutionAuthorityV1(input: {
     }
   }
   if (matches.length !== 1) {
-    fail(`media Build缺少唯一成功授权命令回执:${commandDiagnostics.join('|') || 'none'}`)
+    fail(((sfDetailP03)=>new SfProjectCopyText("/source_d8f1bb248ac9ee59442d3cf2",`media Build缺少唯一成功授权命令回执:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(commandDiagnostics.join('|') || 'none')))
   }
   const { command, authorization } = matches[0]!
   const media = authorization.plan
@@ -244,7 +246,7 @@ export async function readTextOpenWorldCreatorMediaExecutionAuthorityV1(input: {
     || targetBuild.authorizedAt !== authorization.authorizedAt
     || !['preview-ready', 'release-ready', 'released'].includes(sourceBuild.status)
     || !isSha256Hash(sourceBuild.rootTerminalReceiptHash)) {
-    fail('media授权与sealed base Build不闭合')
+    fail(new SfProjectCopyText("/source_c3561f03882506cf346db84d",'media授权与sealed base Build不闭合'))
   }
   const { readTextOpenWorldCreatorDerivedBuildAuthorityV1 } = await import('./creator-derived-authority')
   const sourceAuthority = await readTextOpenWorldCreatorDerivedBuildAuthorityV1({ scope, buildId: sourceBuild.id })
@@ -256,7 +258,7 @@ export async function readTextOpenWorldCreatorMediaExecutionAuthorityV1(input: {
   )
   if (canonicalProductProductionJsonV2(targetProductionPlan) !== targetBuild.planJson
     || await hashProductProductionValueV2(targetProductionPlan) !== targetBuild.planHash) {
-    fail('media target Plan Hash不闭合')
+    fail(new SfProjectCopyText("/source_e27c204631b1e27e245b09ca",'media target Plan Hash不闭合'))
   }
   const authorizedProductionPlan = await validatePlan({
     authorization,
@@ -274,11 +276,11 @@ export async function readTextOpenWorldCreatorMediaExecutionAuthorityV1(input: {
     const candidates = await db.productBuildArtifacts.where('[buildId+status]')
       .equals([targetBuild.id, 'candidate']).filter(row => row.controlEpoch === sourceBuild.controlEpoch).toArray()
     const task = targetProductionPlan.tasks.find(item => item.taskKey === 'media.visual')
-      ?? fail('media target Plan缺少media.visual')
+      ?? fail(new SfProjectCopyText("/source_936cb1e3cb519bcddd799284",'media target Plan缺少media.visual'))
     if (candidates.length !== task.outputArtifactKeys.length
       || new Set(candidates.map(row => row.artifactKey)).size !== candidates.length
       || task.outputArtifactKeys.some(key => !candidates.some(row => row.artifactKey === key))) {
-      fail('导入media Build缺少完整暂存sibling group')
+      fail(new SfProjectCopyText("/source_49598d519c4a744a6b90f371",'导入media Build缺少完整暂存sibling group'))
     }
   }
   return {
@@ -310,13 +312,13 @@ export async function resolveTextOpenWorldCreatorImportedMediaTaskResultV1(input
   const { authority } = input
   if (authority.authorization.plan.mode !== 'author-import' || input.taskKey !== 'media.visual') return null
   const task = authority.targetProductionPlan.tasks.find(item => item.taskKey === input.taskKey)
-    ?? fail('导入media任务不属于target Plan')
+    ?? fail(new SfProjectCopyText("/source_541c379bbb9b30479972d0c1",'导入media任务不属于target Plan'))
   const candidates = await db.productBuildArtifacts.where('[buildId+status]')
     .equals([authority.targetBuild.id, 'candidate'])
     .filter(row => row.controlEpoch === authority.sourceBuild.controlEpoch).toArray()
   if (candidates.length !== task.outputArtifactKeys.length
     || new Set(candidates.map(row => row.artifactKey)).size !== candidates.length) {
-    fail('导入media缺少唯一完整原始候选')
+    fail(new SfProjectCopyText("/source_54d3260b5c8bd847e3163209",'导入media缺少唯一完整原始候选'))
   }
   const byKey = new Map(candidates.map(row => [row.artifactKey, row]))
   const artifacts = []
@@ -327,7 +329,7 @@ export async function resolveTextOpenWorldCreatorImportedMediaTaskResultV1(input
     if (!row || !descriptor || row.contentHash !== descriptor.contentHash
       || row.blobObjectId == null || row.mimeType !== descriptor.mimeType
       || row.byteSize !== descriptor.byteSize) {
-      fail(`导入media候选已变化:${artifactKey}`)
+      fail(((sfDetailP04)=>new SfProjectCopyText("/source_fc4f5f63c6cd0f48c494ce8a",`导入media候选已变化:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(artifactKey)))
     }
     const data = await readMediaBlobObjectData({
       scope: {
@@ -345,7 +347,7 @@ export async function resolveTextOpenWorldCreatorImportedMediaTaskResultV1(input
     const dimensions = detectProductImageDimensionsV1(data)
     if (detectProductMediaMimeTypeV1(data) !== descriptor.mimeType || !dimensions
       || dimensions.width !== descriptor.width || dimensions.height !== descriptor.height) {
-      fail(`导入media Blob物理内容已变化:${artifactKey}`)
+      fail(((sfDetailP05)=>new SfProjectCopyText("/source_0a8de8aa9267568044e2b02c",`导入media Blob物理内容已变化:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(artifactKey)))
     }
     storageBytes += descriptor.byteSize
     artifacts.push({
@@ -424,7 +426,7 @@ export async function readTextOpenWorldCreatorMediaTaskBudgetV1(input: {
   if (authority?.authorization.plan.mode !== 'author-import') return input.task.budgetReservation
   const authorizedTask = authority.targetProductionPlan.tasks.find(task => task.taskKey === input.task.taskKey)
   if (!authorizedTask || !same(normalizedTask(authorizedTask), normalizedTask(input.task))) {
-    fail('导入media预算任务不属于已签署Plan')
+    fail(new SfProjectCopyText("/source_f8f412dc55e6df122e23b55b",'导入media预算任务不属于已签署Plan'))
   }
   return {
     ...input.task.budgetReservation,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgProtocolBody } from './protocol-validation'
 import { parseAvgAudioProcessingRecipeV1, parseAvgAudioProcessingReceiptV1, assertAvgAudioProcessingReceiptV1,
   type AvgAudioProcessingRecipeV1, type AvgAudioProcessingReceiptV1 } from './audio-processing-contract'
@@ -18,5 +19,5 @@ export function assertAvgAudioProcessingReceipt(recipeInput: AvgAudioProcessingR
   const recipe = parseAvgAudioProcessingRecipe(recipeInput), receipt = parseAvgAudioProcessingReceipt(value)
   if (recipe.version === 2 && receipt.version === 2) return assertAvgAudioProcessingReceiptV2(recipe, receipt)
   if (recipe.version === 1 && receipt.version === 1) return assertAvgAudioProcessingReceiptV1(recipe, receipt)
-  throw new Error('[avg-audio-process] 配方与回执必须属于同一明确版本')
+  throw new SfProjectCopyError("/source_ee2db2e2639484599700797a", '[avg-audio-process] 配方与回执必须属于同一明确版本')
 }

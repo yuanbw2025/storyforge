@@ -1,3 +1,7 @@
+import { getLang, type LangCode } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ChatMessage } from '../types'
 import type { ChatResult } from '../ai/client'
 import type { AssembleContextResult } from '../registry/types'
@@ -116,33 +120,33 @@ function reviewSegments(assembled: AssembleContextResult): ReviewSegmentV1[] {
   })
 }
 
-function formatReviewContext(segments: readonly ReviewSegmentV1[]): string {
+function formatReviewContext(segments: readonly ReviewSegmentV1[], copy: ReturnType<typeof getProjectCopy>): string {
   return segments.length
     ? segments.map(segment => `<source key="${segment.key}">\n${segment.content}\n</source>`).join('\n\n')
-    : '（没有可用的已登记证据来源）'
+    : copy.text('/source_df5535fd5c1f78c71baaa6bd')
 }
 
 function parseJsonObject(raw: string): Record<string, unknown> {
   const start = raw.indexOf('{')
   const end = raw.lastIndexOf('}')
-  if (start < 0 || end <= start) throw new Error('语义评审没有返回 JSON 对象。')
+  if (start < 0 || end <= start) throw new SfProjectCopyError("/source_36e36fce1332ca547adc9c7a", '语义评审没有返回 JSON 对象。')
   const parsed = JSON.parse(raw.slice(start, end + 1)) as unknown
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('语义评审 JSON 根节点必须是对象。')
+    throw new SfProjectCopyError("/source_f19ed388b95ed67022d4d241", '语义评审 JSON 根节点必须是对象。')
   }
   return parsed as Record<string, unknown>
 }
 
-function exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(record)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label} 字段必须严格为 ${keys.join('、')}。`)
+    throw ((sfErrorP012, sfErrorP13) => new SfProjectCopyError("/source_c8042c56b02ecc9d64f2e99f", `${sfErrorP012} 字段必须严格为 ${sfErrorP13}。`, {p0: sfErrorP012, p1: sfErrorP13}))(sfCopyParameter(label), `${(keys.join('、'))}`)
   }
 }
 
-function nonEmptyString(value: unknown, label: string, _max: number): string {
+function nonEmptyString(value: unknown, label: string | SfProjectCopyFragment, _max: number): string {
   if (typeof value !== 'string' || !value.trim()) {
-    throw new Error(`${label} 必须是非空文本。`)
+    throw ((sfErrorP011) => new SfProjectCopyError("/source_18c52aaa62390ffa6533a620", `${sfErrorP011} 必须是非空文本。`, {p0: sfErrorP011}))(sfCopyParameter(label))
   }
   return value.trim()
 }
@@ -166,36 +170,36 @@ function parseIssues(input: {
   candidateText: string
   segments: readonly ReviewSegmentV1[]
 }): ProseSemanticReviewIssueV1[] {
-  if (!Array.isArray(input.value)) throw new Error('语义评审 issues 必须是数组。')
+  if (!Array.isArray(input.value)) throw new SfProjectCopyError("/source_25d6282ff51a822253126d6d", '语义评审 issues 必须是数组。')
   const segmentByKey = new Map(input.segments.map(segment => [segment.key, segment.content]))
   const issues = input.value.map((raw, index): ProseSemanticReviewIssueV1 => {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-      throw new Error(`语义评审 issues[${index}] 必须是对象。`)
+      throw ((sfErrorP010) => new SfProjectCopyError("/source_9b630f16d53eb6bd3cf2e232", `语义评审 issues[${sfErrorP010}] 必须是对象。`, {p0: sfErrorP010}))(`${(index)}`)
     }
     const record = raw as Record<string, unknown>
     exactKeys(
       record,
       ['code', 'severity', 'candidateQuote', 'evidence', 'reason', 'revisionInstruction', 'autoRevisable'],
-      `语义评审 issues[${index}]`,
+      ((sfDetailP0)=>new SfProjectCopyText("/source_bc8597d97dc33a4a1c39f676",`语义评审 issues[${sfDetailP0}]`,{p0:sfDetailP0}))(sfCopyParameter(index)),
     )
     const code = nonEmptyString(record.code, `issues[${index}].code`, 80)
     if (!PROSE_SEMANTIC_ISSUE_CODES_V1.includes(code as ProseSemanticIssueCodeV1)) {
-      throw new Error(`语义评审 issues[${index}] 使用了未知 issue code。`)
+      throw ((sfErrorP09) => new SfProjectCopyError("/source_aa799a44bc6d50c81d247845", `语义评审 issues[${sfErrorP09}] 使用了未知 issue code。`, {p0: sfErrorP09}))(`${(index)}`)
     }
     const severity = nonEmptyString(record.severity, `issues[${index}].severity`, 20)
     if (!['blocking', 'warning', 'uncertain'].includes(severity)) {
-      throw new Error(`语义评审 issues[${index}] severity 无效。`)
+      throw ((sfErrorP08) => new SfProjectCopyError("/source_60ad94384032c8a48946381b", `语义评审 issues[${sfErrorP08}] severity 无效。`, {p0: sfErrorP08}))(`${(index)}`)
     }
     const candidateQuote = nonEmptyString(record.candidateQuote, `issues[${index}].candidateQuote`, 600)
     if (!input.candidateText.includes(candidateQuote)) {
-      throw new Error(`语义评审 issues[${index}] candidateQuote 不是候选逐字引文。`)
+      throw ((sfErrorP07) => new SfProjectCopyError("/source_cdae8fb55185daaf81c09a66", `语义评审 issues[${sfErrorP07}] candidateQuote 不是候选逐字引文。`, {p0: sfErrorP07}))(`${(index)}`)
     }
     if (!Array.isArray(record.evidence)) {
-      throw new Error(`语义评审 issues[${index}].evidence 必须是数组。`)
+      throw ((sfErrorP06) => new SfProjectCopyError("/source_5b566d7e1702378b4cacb2c5", `语义评审 issues[${sfErrorP06}].evidence 必须是数组。`, {p0: sfErrorP06}))(`${(index)}`)
     }
     const evidence = record.evidence.map((entry, evidenceIndex): ProseSemanticReviewEvidenceV1 => {
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-        throw new Error(`issues[${index}].evidence[${evidenceIndex}] 必须是对象。`)
+        throw ((sfErrorP05, sfErrorP12) => new SfProjectCopyError("/source_a43cc758a8c7061f992f2dcc", `issues[${sfErrorP05}].evidence[${sfErrorP12}] 必须是对象。`, {p0: sfErrorP05, p1: sfErrorP12}))(`${(index)}`, `${(evidenceIndex)}`)
       }
       const evidenceRecord = entry as Record<string, unknown>
       exactKeys(evidenceRecord, ['sourceKey', 'quote'], `issues[${index}].evidence[${evidenceIndex}]`)
@@ -203,7 +207,7 @@ function parseIssues(input: {
       const quote = nonEmptyString(evidenceRecord.quote, 'evidence.quote', 600)
       const sourceContent = segmentByKey.get(sourceKey)
       if (!sourceContent || !sourceContent.includes(quote)) {
-        throw new Error(`issues[${index}].evidence[${evidenceIndex}] 不是声明来源的逐字引文。`)
+        throw ((sfErrorP04, sfErrorP1) => new SfProjectCopyError("/source_d15923b43dab8908f43e5d53", `issues[${sfErrorP04}].evidence[${sfErrorP1}] 不是声明来源的逐字引文。`, {p0: sfErrorP04, p1: sfErrorP1}))(`${(index)}`, `${(evidenceIndex)}`)
       }
       return { sourceKey, quote }
     })
@@ -212,13 +216,13 @@ function parseIssues(input: {
       ? undefined
       : nonEmptyString(record.revisionInstruction, `issues[${index}].revisionInstruction`, 800)
     if (typeof record.autoRevisable !== 'boolean') {
-      throw new Error(`issues[${index}].autoRevisable 必须是布尔值。`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_963a2e40761a4cd3280ab9bc", `issues[${sfErrorP03}].autoRevisable 必须是布尔值。`, {p0: sfErrorP03}))(`${(index)}`)
     }
     if (severity === 'blocking' && evidence.length === 0) {
-      throw new Error(`issues[${index}] blocking 问题缺少登记来源证据。`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_bfd5c9d2345cfc22b046c769", `issues[${sfErrorP02}] blocking 问题缺少登记来源证据。`, {p0: sfErrorP02}))(`${(index)}`)
     }
     if (record.autoRevisable && (severity !== 'blocking' || !revisionInstruction)) {
-      throw new Error(`issues[${index}] 只有带定向指令的 blocking 问题可以自动修订。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_110336dbb9a31f8eb0702235", `issues[${sfErrorP0}] 只有带定向指令的 blocking 问题可以自动修订。`, {p0: sfErrorP0}))(`${(index)}`)
     }
     return {
       code: code as ProseSemanticIssueCodeV1,
@@ -231,42 +235,36 @@ function parseIssues(input: {
     }
   })
   const unique = new Set(issues.map(issue => `${issue.code}\u0000${issue.candidateQuote}`))
-  if (unique.size !== issues.length) throw new Error('语义评审包含重复问题。')
+  if (unique.size !== issues.length) throw new SfProjectCopyError("/source_dbca8e81af1dd688ff3497a6", '语义评审包含重复问题。')
   return issues
 }
 
 export function buildProseSemanticReviewPromptV1(input: {
+  locale?: LangCode
   chapterTitle: string
   candidateText: string
   assembled: AssembleContextResult
 }): ChatMessage[] {
+  const copy = getProjectCopy(input.locale)
   return [
     {
       role: 'system',
-      content: `你是 StoryForge 正文候选的证据型语义评审 Skill。只判断需要语义理解的质量问题；格式、信息边界、作用域、物品数量等硬规则由代码负责，你不得覆盖硬判。
-
-输出严格 JSON：
-{"issues":[{"code":"${PROSE_SEMANTIC_ISSUE_CODES_V1.join('|')}","severity":"blocking|warning|uncertain","candidateQuote":"候选逐字引文","evidence":[{"sourceKey":"已提供的 source key","quote":"该来源逐字引文"}],"reason":"问题与影响","revisionInstruction":"仅 blocking 且可定向修复时填写，否则空字符串","autoRevisable":true}]}
-
-规则：
-1. candidateQuote 必须逐字来自候选；每条 evidence.quote 必须逐字来自所标 sourceKey；
-2. blocking 只用于有直接登记证据的明确矛盾，并且必须至少一条 evidence；证据不足用 warning 或 uncertain；
-3. 只有能在不改动作者设定、章纲目标和事实前提下局部修复的问题才可 autoRevisable=true；
-4. 不评判个人文风偏好，不要求把留白解释完整，不把有意伏笔当漏洞；
-5. 没有问题返回 {"issues":[]}；不得输出总分、思维过程或修改后的正文。`,
+      content: copy.text('/source_791279a753810203e30fdc4b', { p0: PROSE_SEMANTIC_ISSUE_CODES_V1.join('|') }),
     },
     {
       role: 'user',
-      content: `【章节】${input.chapterTitle}\n\n【待审候选】\n${input.candidateText}\n\n【登记证据来源】\n${formatReviewContext(reviewSegments(input.assembled))}\n\n请输出 JSON：`,
+      content: copy.text('/source_07264fdef9237352f2cd09ea', { p0: input.chapterTitle, p1: input.candidateText, p2: formatReviewContext(reviewSegments(input.assembled), copy) }),
     },
   ]
 }
 
 export function buildProseSemanticRevisionPromptV1(input: {
+  locale?: LangCode
   generationMessages: readonly ChatMessage[]
   candidateText: string
   review: ProseSemanticReviewArtifactV1
 }): ChatMessage[] {
+  const copy = getProjectCopy(input.locale)
   const issues = input.review.issues.filter(issue => issue.severity === 'blocking' && issue.autoRevisable)
   return [
     ...input.generationMessages.map(message => ({ ...message })),
@@ -274,11 +272,11 @@ export function buildProseSemanticRevisionPromptV1(input: {
     {
       role: 'user',
       content: [
-        '【语义评审定向打回】上一版没有写入项目。只修复下列有逐字证据的问题；不得改动未列出的情节、事实、信息边界和输出格式，也不要解释。',
+        copy.text('/source_4a26941fa03cf8eed078023a'),
         ...issues.map(issue => [
           `- ${issue.code}: ${issue.reason}`,
-          `  候选引文：“${issue.candidateQuote}”`,
-          `  修订要求：${issue.revisionInstruction}`,
+          copy.text('/source_530af61c8492fc7a483d24e2', { p0: issue.candidateQuote }),
+          ...(issue.revisionInstruction ? [copy.text('/source_45ca769ae76473589142ab88', { p0: issue.revisionInstruction })] : []),
         ].join('\n')),
       ].join('\n'),
     },
@@ -295,7 +293,7 @@ async function createReviewArtifact(input: {
   now: number
 }): Promise<ProseSemanticReviewArtifactV1> {
   const parsed = parseJsonObject(input.raw)
-  exactKeys(parsed, ['issues'], '语义评审根对象')
+  exactKeys(parsed, ['issues'], new SfProjectCopyText("/source_54ae8674f29238f909a0bbc9",'语义评审根对象'))
   const issues = parseIssues({
     value: parsed.issues,
     candidateText: input.candidateText,
@@ -408,17 +406,20 @@ export async function runProseSemanticReviewCycleV1(input: {
   onRevisionArtifact?: (artifact: ProseSemanticRevisionArtifactV1) => Promise<void>
   now?: () => number
 }): Promise<ProseSemanticReviewCycleResultV1> {
+  const locale = getLang()
+  const copy = getProjectCopy(locale)
   const now = input.now ?? Date.now
   const reviewOnce = async (candidateText: string, round: 1 | 2) => {
     const phase = round === 1 ? 'review' as const : 'rereview' as const
     const messages = buildProseSemanticReviewPromptV1({
+      locale,
       chapterTitle: input.chapterTitle,
       candidateText,
       assembled: input.assembled,
     })
     const raw = await callBudgeted({
       budget: input.budget,
-      label: round === 1 ? '正文语义评审' : '正文修订复核',
+      label: round === 1 ? copy.text('/source_a448e5861a7e9104bb3033d6') : copy.text('/source_f78e5a6575b8576742628a5e'),
       messages,
       maxOutputTokens: 3_000,
       call: input.review,
@@ -484,13 +485,14 @@ export async function runProseSemanticReviewCycleV1(input: {
   }
 
   const revisionMessages = buildProseSemanticRevisionPromptV1({
+    locale,
     generationMessages: input.generationMessages,
     candidateText: input.originalText,
     review: initialReview,
   })
   const revisedText = await callBudgeted({
     budget: input.budget,
-    label: '正文语义定向修订',
+    label: copy.text('/source_95f20b3b8c6c8c148f77bec6'),
     messages: revisionMessages,
     maxOutputTokens: 16_000,
     call: input.revise,
@@ -518,7 +520,7 @@ export async function runProseSemanticReviewCycleV1(input: {
       reservedOutputTokens: 16_000,
     }) ?? Promise.resolve(),
   })
-  if (!revisedText.trim()) throw new Error('语义修订没有返回正文。')
+  if (!revisedText.trim()) throw new SfProjectCopyError("/source_936372f294058dc90de8d5aa", '语义修订没有返回正文。')
   const deterministicIssues = await input.validateRevision(revisedText)
   const revisionBody: Omit<ProseSemanticRevisionArtifactV1, 'artifactHash'> = {
     version: 1,

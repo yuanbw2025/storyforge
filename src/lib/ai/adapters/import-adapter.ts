@@ -1,3 +1,5 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { AIConfig, ChatMessage } from '../../types'
 import JSON5 from 'json5'
 import { usePromptStore } from '../../../stores/prompt'
@@ -24,9 +26,10 @@ const KEY_MAP: Record<ImportParseType,
 export function buildImportParsePrompt(
   type: ImportParseType,
   rawDocument: string,
+  locale: LangCode = getLang(),
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive(KEY_MAP[type])
-  const { messages } = renderPrompt(tpl, { rawDocument })
+  const tpl = usePromptStore.getState().getActive(KEY_MAP[type], locale)
+  const { messages } = renderPrompt(tpl, { rawDocument }, { locale })
   return messages
 }
 
@@ -61,7 +64,7 @@ export function extractJSON(aiOutput: string): unknown {
   }
 
   // 4. 全部失败
-  throw new Error('AI 输出里没有找到 JSON 代码块（既没有 ```json 包裹，也没有 { / [ 起点）')
+  throw new SfProjectCopyError("/source_4e27f0d22b80a98730d36dfd", 'AI 输出里没有找到 JSON 代码块（既没有 ```json 包裹，也没有 { / [ 起点）')
 }
 
 /** 尝试解析 JSON，失败时给出更友好的中文提示 */
@@ -87,10 +90,11 @@ function tryParseWithRepair(jsonStr: string, mightBeTruncated = false): unknown 
           return obj
         } catch { /* 继续抛原始错误 */ }
       }
-      throw new Error(
-        `AI 输出的 JSON 被截断（${(err as Error).message}）。` +
+      const diagnostic = (err as Error).message
+      throw new SfProjectCopyError('/source_6a6e2ab2eebf716cfb740a03',
+        `AI 输出的 JSON 被截断（${diagnostic}）。` +
         `请核对模型服务返回的截断或格式错误。` +
-        `原文未在本地缩短；确认服务能力或选择其他连接后由作者重新开始。`,
+        `原文未在本地缩短；确认服务能力或选择其他连接后由作者重新开始。`, {p0: diagnostic},
       )
     }
     throw err

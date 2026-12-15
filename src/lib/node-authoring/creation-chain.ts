@@ -1,3 +1,6 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { withNewOfficialGraphDefaultsV1 } from '../../i18n/node-defaults'
 import { nanoid } from 'nanoid'
 import { AUTHORING_NODE_BY_ID, defaultConfigForTemplate } from './catalog'
 import type {
@@ -37,7 +40,7 @@ function node(
   config: Record<string, unknown> = {},
 ): AuthoringNodeInstance {
   const template = AUTHORING_NODE_BY_ID.get(templateId)
-  if (!template) throw new Error(`完整创作链缺少节点模板：${templateId}`)
+  if (!template) throw ((sfErrorP0) => new SfProjectCopyError("/source_f9e70ee1fa4aa62442436266", `完整创作链缺少节点模板：${sfErrorP0}`, {p0: sfErrorP0}))(`${(templateId)}`)
   return {
     id: AUTHORING_CREATION_CHAIN_NODE_IDS[key],
     templateId,
@@ -74,7 +77,7 @@ function connectContext(source: AuthoringNodeInstance, target: AuthoringNodeInst
 /**
  * 官方的世界到正文起始图。图只保存节点编排和控制参数，Canon 仍由现有领域执行器和 adopt() 管理。
  */
-export function buildAuthoringCreationChainGraph(): {
+export function buildAuthoringCreationChainGraph(options: { locale?: LangCode } = {}): {
   graph: AuthoringNodeGraph
   nodeIds: typeof AUTHORING_CREATION_CHAIN_NODE_IDS
 } {
@@ -140,7 +143,7 @@ export function buildAuthoringCreationChainGraph(): {
     ...[character, volume, chapter, detail, prose].map(target => edge(maxTokens, target, 'max-tokens')),
   ]
 
-  return {
+  const result: { graph: AuthoringNodeGraph; nodeIds: typeof AUTHORING_CREATION_CHAIN_NODE_IDS } = {
     graph: {
       version: 2,
       nodes,
@@ -154,4 +157,5 @@ export function buildAuthoringCreationChainGraph(): {
     },
     nodeIds: AUTHORING_CREATION_CHAIN_NODE_IDS,
   }
+  return options.locale === undefined ? result : { ...result, graph: withNewOfficialGraphDefaultsV1(result.graph, options.locale) }
 }

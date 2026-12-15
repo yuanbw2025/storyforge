@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy2, captureProjectCopyParameter as sfForwardedParameter } from "../../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { isCurrentWorldCode } from '../../workspace/identity'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { resolveWorldAuthoringOwnershipV1 } from '../../workspace/ownership'
@@ -65,7 +68,7 @@ function parseBoundary(value: unknown, path: string): ContextManifestBoundaryV1 
   if (record.outlineNodeId !== undefined) {
     boundary.outlineNodeId = readInteger(record.outlineNodeId, `${path}.outlineNodeId`, { min: 1 })
   }
-  if (Object.keys(boundary).length === 0) failSchema('invalid_boundary', path, '边界对象不得为空')
+  if (Object.keys(boundary).length === 0) failSchema('invalid_boundary', path, new SfForwardedCopy("/source_dc495c454d74d5240dd28991",'边界对象不得为空'))
   return boundary
 }
 
@@ -99,7 +102,7 @@ function parseCompression(
     'coveredAnchorCount',
   ], path)
   if (record.version !== 1 || record.promptVersion !== 'agent-context-compression-v1') {
-    failSchema('unsupported_version', path, '仅支持 agent-context-compression-v1')
+    failSchema('unsupported_version', path, new SfForwardedCopy("/source_7d7db45aa1f4c07ef490f513",'仅支持 agent-context-compression-v1'))
   }
   const outcome = readEnum(record.outcome, ['verified', 'fallback'], `${path}.outcome`)
   const fallback = readEnum(
@@ -116,14 +119,14 @@ function parseCompression(
   const requiredAnchorCount = readInteger(record.requiredAnchorCount, `${path}.requiredAnchorCount`, { min: 1 })
   const coveredAnchorCount = readInteger(record.coveredAnchorCount, `${path}.coveredAnchorCount`, { min: 0 })
   if (coveredAnchorCount > requiredAnchorCount) {
-    failSchema('invalid_compression_coverage', `${path}.coveredAnchorCount`, '不得超过 requiredAnchorCount')
+    failSchema('invalid_compression_coverage', `${path}.coveredAnchorCount`, new SfForwardedCopy("/source_6d28ddac4a50d37aa9d4e335",'不得超过 requiredAnchorCount'))
   }
   if (outcome === 'verified' && (
     fallback !== 'none' || !artifactHash || failureCode || coveredAnchorCount !== requiredAnchorCount
-  )) failSchema('invalid_compression', path, 'verified 压缩必须完整覆盖锚点且不得声明回退')
+  )) failSchema('invalid_compression', path, new SfForwardedCopy("/source_5a034f87b982a8a66e4f738a",'verified 压缩必须完整覆盖锚点且不得声明回退'))
   if (outcome === 'fallback' && (
     fallback === 'none' || artifactHash || !failureCode
-  )) failSchema('invalid_compression', path, 'fallback 压缩必须声明回退类型和失败码')
+  )) failSchema('invalid_compression', path, new SfForwardedCopy("/source_63c68a8d7df924881b676494",'fallback 压缩必须声明回退类型和失败码'))
   return {
     version: 1,
     promptVersion: 'agent-context-compression-v1',
@@ -158,7 +161,7 @@ function parseSource(value: unknown, path: string): ContextManifestSourceV1 {
     path,
   )
   const key = readString(record.key, `${path}.key`, { max: 120 })
-  if (!CONTEXT_SOURCE_BY_KEY.has(key)) failSchema('unknown_context_source', `${path}.key`, `未登记的上下文源 ${key}`)
+  if (!CONTEXT_SOURCE_BY_KEY.has(key)) failSchema('unknown_context_source', `${path}.key`, ((sfForwardedP0) => new SfForwardedCopy2("/source_7047457ea7982d476ed8a37e",`未登记的上下文源 ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(key)))
   const status = readEnum(record.status, SOURCE_STATUSES, `${path}.status`)
   const contentHash = record.contentHash === undefined ? undefined : readHash(record.contentHash, `${path}.contentHash`)
   const tokens = readInteger(record.tokens, `${path}.tokens`, { min: 0 })
@@ -172,40 +175,40 @@ function parseSource(value: unknown, path: string): ContextManifestSourceV1 {
     ? undefined
     : parseCompression(record.compression, `${path}.compression`)
   if (status === 'included' && !contentHash) {
-    failSchema('missing_content_hash', `${path}.contentHash`, 'included 来源必须绑定实际输入内容哈希')
+    failSchema('missing_content_hash', `${path}.contentHash`, new SfForwardedCopy("/source_507e57bc99ddfb163cd1bc8f",'included 来源必须绑定实际输入内容哈希'))
   }
   if (status !== 'included' && contentHash) {
-    failSchema('invalid_content_hash', `${path}.contentHash`, `${status} 来源没有实际模型输入，不得声明内容哈希`)
+    failSchema('invalid_content_hash', `${path}.contentHash`, ((sfForwardedP02) => new SfForwardedCopy2("/source_ad933a1f47adfca5031b0a86",`${sfForwardedP02} 来源没有实际模型输入，不得声明内容哈希`,{p0:sfForwardedP02}))(sfForwardedParameter(status)))
   }
   if (status !== 'included' && tokens !== 0) {
-    failSchema('invalid_tokens', `${path}.tokens`, `${status} 来源 token 必须为 0`)
+    failSchema('invalid_tokens', `${path}.tokens`, ((sfForwardedP03) => new SfForwardedCopy2("/source_b15a3834bd42b9449f45a8bf",`${sfForwardedP03} 来源 token 必须为 0`,{p0:sfForwardedP03}))(sfForwardedParameter(status)))
   }
   if (status !== 'included' && delivery) {
-    failSchema('invalid_delivery', `${path}.delivery`, `${status} 来源没有实际模型输入，不得声明 delivery`)
+    failSchema('invalid_delivery', `${path}.delivery`, ((sfForwardedP04) => new SfForwardedCopy2("/source_6e60c552254324e2fa34b38a",`${sfForwardedP04} 来源没有实际模型输入，不得声明 delivery`,{p0:sfForwardedP04}))(sfForwardedParameter(status)))
   }
   if (originalTokens !== undefined && originalTokens < tokens) {
-    failSchema('invalid_original_tokens', `${path}.originalTokens`, '不得小于实际输入 token')
+    failSchema('invalid_original_tokens', `${path}.originalTokens`, new SfForwardedCopy("/source_67e435205d773ab6847f23ad",'不得小于实际输入 token'))
   }
   if (delivery === 'full' && originalTokens !== undefined && originalTokens !== tokens) {
-    failSchema('invalid_delivery', `${path}.delivery`, 'full 来源的原始 token 必须等于实际输入 token')
+    failSchema('invalid_delivery', `${path}.delivery`, new SfForwardedCopy("/source_dacee064c6d6fc70976e7690",'full 来源的原始 token 必须等于实际输入 token'))
   }
   if (delivery === 'truncated' && (originalTokens === undefined || originalTokens <= tokens)) {
-    failSchema('invalid_delivery', `${path}.delivery`, 'truncated 来源必须证明原始 token 大于实际输入 token')
+    failSchema('invalid_delivery', `${path}.delivery`, new SfForwardedCopy("/source_e5dd5a254e80258469a1d04e",'truncated 来源必须证明原始 token 大于实际输入 token'))
   }
   if (delivery === 'compressed' && (
     originalTokens === undefined
     || originalTokens <= tokens
     || compression?.outcome !== 'verified'
-  )) failSchema('invalid_delivery', `${path}.delivery`, 'compressed 来源必须绑定已验证压缩证据')
+  )) failSchema('invalid_delivery', `${path}.delivery`, new SfForwardedCopy("/source_4b14524277683b47b73cb669",'compressed 来源必须绑定已验证压缩证据'))
   if (compression?.outcome === 'verified' && status === 'included' && delivery !== 'compressed') {
-    failSchema('invalid_compression', `${path}.compression`, '已验证压缩的实际 delivery 必须为 compressed')
+    failSchema('invalid_compression', `${path}.compression`, new SfForwardedCopy("/source_2c37d1dd1b38cbea19e0e302",'已验证压缩的实际 delivery 必须为 compressed'))
   }
   if (
     compression?.outcome === 'fallback'
     && status === 'included'
     && ((compression.fallback === 'full-source' && delivery !== 'full')
       || (compression.fallback === 'deterministic-truncation' && delivery !== 'truncated'))
-  ) failSchema('invalid_compression', `${path}.compression`, '压缩回退与实际 delivery 不一致')
+  ) failSchema('invalid_compression', `${path}.compression`, new SfForwardedCopy("/source_043ec5e9538809eaac5275bc",'压缩回退与实际 delivery 不一致'))
   return {
     key,
     status,
@@ -235,7 +238,7 @@ export function parseContextManifestV1(value: unknown): ContextManifestV1 {
     'manifestHash',
   ] as const
   assertExactKeys(record, keys, keys, 'manifest')
-  if (record.version !== 1) failSchema('unsupported_version', 'manifest.version', '仅支持版本 1')
+  if (record.version !== 1) failSchema('unsupported_version', 'manifest.version', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   const scope = readRecord(record.scope, 'manifest.scope')
   assertExactKeys(scope, ['projectId', 'worldGroupId'], ['projectId', 'worldGroupId'], 'manifest.scope')
   const worldGroupId = scope.worldGroupId === null
@@ -243,12 +246,12 @@ export function parseContextManifestV1(value: unknown): ContextManifestV1 {
     : readInteger(scope.worldGroupId, 'manifest.scope.worldGroupId', { min: 1 })
   const sources = readArray(record.sources, 'manifest.sources')
     .map((source, index) => parseSource(source, `manifest.sources[${index}]`))
-  if (sources.length === 0) failSchema('invalid_sources', 'manifest.sources', '不得为空')
+  if (sources.length === 0) failSchema('invalid_sources', 'manifest.sources', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(sources.map(source => source.key), 'manifest.sources')
   const totalInputTokens = readInteger(record.totalInputTokens, 'manifest.totalInputTokens', { min: 0 })
   const sourceTokenTotal = sources.reduce((sum, source) => sum + source.tokens, 0)
   if (sourceTokenTotal !== totalInputTokens) {
-    failSchema('token_mismatch', 'manifest.totalInputTokens', `来源合计为 ${sourceTokenTotal}`)
+    failSchema('token_mismatch', 'manifest.totalInputTokens', ((sfForwardedP05) => new SfForwardedCopy2("/source_b618863159871b89bfbecdce",`来源合计为 ${sfForwardedP05}`,{p0:sfForwardedP05}))(sfForwardedParameter(sourceTokenTotal)))
   }
   return {
     version: 1,
@@ -287,7 +290,7 @@ export async function createContextManifestFromAssemblyV1(input: {
 }): Promise<ContextManifestV1> {
   assertUnique([...input.declaredSourceKeys], 'manifest.declaredSourceKeys')
   if (input.declaredSourceKeys.length === 0) {
-    failSchema('invalid_sources', 'manifest.declaredSourceKeys', '不得为空')
+    failSchema('invalid_sources', 'manifest.declaredSourceKeys', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   }
   const sources: ContextManifestSourceV1[] = []
   const sourceEvidence = new Map(
@@ -295,12 +298,12 @@ export async function createContextManifestFromAssemblyV1(input: {
   )
   for (const key of input.declaredSourceKeys) {
     if (!CONTEXT_SOURCE_BY_KEY.has(key)) {
-      failSchema('unknown_context_source', 'manifest.declaredSourceKeys', `未登记的上下文源 ${key}`)
+      failSchema('unknown_context_source', 'manifest.declaredSourceKeys', ((sfForwardedP06) => new SfForwardedCopy2("/source_7047457ea7982d476ed8a37e",`未登记的上下文源 ${sfForwardedP06}`,{p0:sfForwardedP06}))(sfForwardedParameter(key)))
     }
     const includedIndex = input.assembled.included.indexOf(key)
     if (includedIndex >= 0) {
       const segment = input.assembled.segments[includedIndex]
-      if (!segment) failSchema('assembly_mismatch', 'manifest.assembled', `来源 ${key} 缺少对应 segment`)
+      if (!segment) failSchema('assembly_mismatch', 'manifest.assembled', ((sfForwardedP07) => new SfForwardedCopy2("/source_2afb027da3fe6f7e5c4f36b5",`来源 ${sfForwardedP07} 缺少对应 segment`,{p0:sfForwardedP07}))(sfForwardedParameter(key)))
       sources.push({
         key,
         status: 'included',
@@ -342,7 +345,7 @@ export async function createContextManifestFromAssemblyV1(input: {
     ...input.assembled.omitted,
   ].filter(key => !input.declaredSourceKeys.includes(key))
   if (undeclared.length > 0) {
-    failSchema('scope_mismatch', 'manifest.assembled', `装配结果包含未授权来源 ${[...new Set(undeclared)].join('、')}`)
+    failSchema('scope_mismatch', 'manifest.assembled', ((sfForwardedP08) => new SfForwardedCopy2("/source_64adc46afc5197cd4815db63",`装配结果包含未授权来源 ${sfForwardedP08}`,{p0:sfForwardedP08}))(sfForwardedParameter([...new Set(undeclared)].join('、'))))
   }
   return createContextManifestV1({
     version: 1,
@@ -377,10 +380,10 @@ export async function createContextManifestV2FromV1(input: {
   scope: AgentRunOwnerScopeV1
 }): Promise<ContextManifestV2> {
   if (!await verifyContextManifestIntegrityV1(input.manifest)) {
-    throw new Error('ContextManifestV1 完整性校验失败，不能升级 V2。')
+    throw new SfProjectCopyError("/source_b7a5aa40ee3b2ab9490ee021", 'ContextManifestV1 完整性校验失败，不能升级 V2。')
   }
   if (input.manifest.scope.projectId !== input.scope.projectId) {
-    throw new Error('ContextManifestV1 与 WorkspaceScope 项目不一致。')
+    throw new SfProjectCopyError("/source_20284eb6f349dd65bfa4e888", 'ContextManifestV1 与 WorkspaceScope 项目不一致。')
   }
   if (!isWorkAgentRunScopeV1(input.scope)) await resolveWorldAuthoringOwnershipV1(input.scope)
   const [project, world, work, bindings] = await Promise.all([
@@ -392,7 +395,7 @@ export async function createContextManifestV2FromV1(input: {
   if (!project || !isWorkspaceUid(project.workspaceUid)
     || !world || world.projectId !== input.scope.projectId
     || (isWorkAgentRunScopeV1(input.scope) && (!work || work.worldId !== world.id || !isWorkCode(work.code)))) {
-    throw new Error('ContextManifestV2 缺少稳定 Workspace/World/Work 身份。')
+    throw new SfProjectCopyError("/source_438ed864660b16919fd9eaba", 'ContextManifestV2 缺少稳定 Workspace/World/Work 身份。')
   }
   const recovery = bindings.find(binding => binding.documentKind === 'recovery-capsule')
   const sources: ContextManifestSourceV2[] = input.manifest.sources.map(source => {
@@ -514,7 +517,7 @@ function parseRetrievalDecisionV3(value: unknown, path: string): RetrievalDecisi
   assertExactKeys(record, keys, keys, path)
   const sourceRefs = readArray(record.sourceRefs, `${path}.sourceRefs`)
     .map((ref, index) => parseSourceRefV3(ref, `${path}.sourceRefs[${index}]`))
-  if (!sourceRefs.length) failSchema('invalid_source_refs', `${path}.sourceRefs`, '不得为空')
+  if (!sourceRefs.length) failSchema('invalid_source_refs', `${path}.sourceRefs`, new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   return {
     resourceKey: readString(record.resourceKey, `${path}.resourceKey`, { max: 500 }),
     sourceKey: readString(record.sourceKey, `${path}.sourceKey`, { max: 120 }),
@@ -565,7 +568,7 @@ function parseRetrievalTraceV3(value: unknown, path: string): RetrievalTraceV1 {
     'omitted', 'queries', 'totalTokens', 'fallbackUsed', 'traceHash',
   ] as const
   assertExactKeys(record, keys, keys, path)
-  if (record.version !== 1) failSchema('unsupported_version', `${path}.version`, '仅支持 RetrievalTraceV1')
+  if (record.version !== 1) failSchema('unsupported_version', `${path}.version`, new SfForwardedCopy("/source_687aa62484dd1adbe92a673a",'仅支持 RetrievalTraceV1'))
   const decisions = (field: 'mandatory' | 'autoSelected' | 'agentReads') => readArray(record[field], `${path}.${field}`)
     .map((item, index) => parseRetrievalDecisionV3(item, `${path}.${field}[${index}]`))
   const mandatory = decisions('mandatory')
@@ -573,7 +576,7 @@ function parseRetrievalTraceV3(value: unknown, path: string): RetrievalTraceV1 {
   const agentReads = decisions('agentReads')
   const totalTokens = readInteger(record.totalTokens, `${path}.totalTokens`, { min: 0 })
   if ([...mandatory, ...autoSelected, ...agentReads].reduce((sum, item) => sum + item.tokenCount, 0) !== totalTokens) {
-    failSchema('token_mismatch', `${path}.totalTokens`, '与 retrieval decisions 不一致')
+    failSchema('token_mismatch', `${path}.totalTokens`, new SfForwardedCopy("/source_5160b3a01e0b49b6a8f3dcf9",'与 retrieval decisions 不一致'))
   }
   return {
     version: 1,
@@ -616,7 +619,7 @@ function parseSufficiencyV3(value: unknown, path: string): ContextSufficiencyRep
   const keys = ['version', 'obligations', 'assumptions', 'additionalRead', 'reportHash'] as const
   assertExactKeys(record, keys, keys, path)
   if (record.version !== 'context-sufficiency-v1') {
-    failSchema('unsupported_version', `${path}.version`, '仅支持 ContextSufficiencyReportV1')
+    failSchema('unsupported_version', `${path}.version`, new SfForwardedCopy("/source_e600980c41bdb72bb327ea14",'仅支持 ContextSufficiencyReportV1'))
   }
   const assumptions = readArray(record.assumptions, `${path}.assumptions`)
     .map((item, index) => readString(item, `${path}.assumptions[${index}]`, { max: 500 }))
@@ -638,7 +641,7 @@ function parseArtifactRefV3(value: unknown, path: string): ContextManifestArtifa
   ], ['role', 'artifactKind', 'contentHash', 'byteLength'], path)
   const role = readEnum(record.role, ARTIFACT_ROLES_V3, `${path}.role`)
   const artifactKind = readEnum(record.artifactKind, ARTIFACT_ROLES_V3, `${path}.artifactKind`)
-  if (role !== artifactKind) failSchema('artifact_role_mismatch', path, 'artifact role 必须与 exact artifact kind 一致')
+  if (role !== artifactKind) failSchema('artifact_role_mismatch', path, new SfForwardedCopy("/source_02e0ab60b7f4c77c39c89137",'artifact role 必须与 exact artifact kind 一致'))
   const sourceKey = record.sourceKey === undefined ? undefined : readString(record.sourceKey, `${path}.sourceKey`, { max: 120 })
   const resourceKey = record.resourceKey === undefined ? undefined : readString(record.resourceKey, `${path}.resourceKey`, { max: 500 })
   const sourceContentHash = record.sourceContentHash === undefined
@@ -650,21 +653,21 @@ function parseArtifactRefV3(value: unknown, path: string): ContextManifestArtifa
   const toolName = record.toolName === undefined ? undefined : readString(record.toolName, `${path}.toolName`, { max: 160 })
   const callIndex = record.callIndex === undefined ? undefined : readInteger(record.callIndex, `${path}.callIndex`, { min: 0 })
   if (role === 'tool-result' && (toolName === undefined || callIndex === undefined)) {
-    failSchema('artifact_role_metadata', path, 'tool-result 必须声明 toolName/callIndex')
+    failSchema('artifact_role_metadata', path, new SfForwardedCopy("/source_d5691e6a0ea661bdeee604b2",'tool-result 必须声明 toolName/callIndex'))
   }
   if (role !== 'tool-result' && (toolName !== undefined || callIndex !== undefined)) {
-    failSchema('artifact_role_metadata', path, `${role} 不得声明 toolName/callIndex`)
+    failSchema('artifact_role_metadata', path, ((sfForwardedP09) => new SfForwardedCopy2("/source_b7263df8029f640637b323f0",`${sfForwardedP09} 不得声明 toolName/callIndex`,{p0:sfForwardedP09}))(sfForwardedParameter(role)))
   }
   if (role === 'source-snapshot' && ((sourceKey === undefined && resourceKey === undefined)
     || sourceContentHash === undefined || sourceRefsHash === undefined)) {
-    failSchema('artifact_role_metadata', path, 'source-snapshot 必须声明 sourceKey/resourceKey、sourceContentHash 与 sourceRefsHash')
+    failSchema('artifact_role_metadata', path, new SfForwardedCopy("/source_c77acad876d9ecd54abfb7fd",'source-snapshot 必须声明 sourceKey/resourceKey、sourceContentHash 与 sourceRefsHash'))
   }
   if (role === 'tool-result' && (sourceContentHash !== undefined || sourceRefsHash !== undefined)) {
-    failSchema('artifact_role_metadata', path, 'tool-result 不得声明 sourceContentHash/sourceRefsHash')
+    failSchema('artifact_role_metadata', path, new SfForwardedCopy("/source_89df01e8998beb366002f678",'tool-result 不得声明 sourceContentHash/sourceRefsHash'))
   }
   if (role !== 'source-snapshot' && role !== 'tool-result'
     && (sourceKey !== undefined || resourceKey !== undefined || sourceContentHash !== undefined || sourceRefsHash !== undefined)) {
-    failSchema('artifact_role_metadata', path, `${role} 不得声明 sourceKey/resourceKey/sourceContentHash/sourceRefsHash`)
+    failSchema('artifact_role_metadata', path, ((sfForwardedP010) => new SfForwardedCopy2("/source_d0a07b9a42d960cf31e791f2",`${sfForwardedP010} 不得声明 sourceKey/resourceKey/sourceContentHash/sourceRefsHash`,{p0:sfForwardedP010}))(sfForwardedParameter(role)))
   }
   return {
     role,
@@ -737,18 +740,18 @@ function assertFinalSufficiencyV3(report: ContextSufficiencyReportV1): void {
   if (report.version !== 'context-sufficiency-v1' || !HASH.test(report.reportHash)
     || !Array.isArray(report.obligations) || !Array.isArray(report.assumptions)
     || report.additionalRead === 'needed') {
-    failSchema('invalid_sufficiency', 'manifest.gateway.sufficiency', 'final Manifest 需要已停止且可验签的充分性报告')
+    failSchema('invalid_sufficiency', 'manifest.gateway.sufficiency', new SfForwardedCopy("/source_ecb216c6263b2fb0a5334228",'final Manifest 需要已停止且可验签的充分性报告'))
   }
   if (report.obligations.some(obligation => (
     obligation.required && (obligation.status === 'missing' || obligation.status === 'conflicted')
-  ))) failSchema('insufficient_context', 'manifest.gateway.sufficiency', '硬证据义务未满足，不能形成 final Manifest')
+  ))) failSchema('insufficient_context', 'manifest.gateway.sufficiency', new SfForwardedCopy("/source_e0447dcf919619bd4cc3a784",'硬证据义务未满足，不能形成 final Manifest'))
   assertUnique(report.obligations.map(item => item.id), 'manifest.gateway.sufficiency.obligations')
   for (const obligation of report.obligations) {
     if (obligation.status === 'satisfied' && obligation.evidenceResourceKeys.length === 0) {
-      failSchema('invalid_sufficiency', 'manifest.gateway.sufficiency', `${obligation.id} satisfied 却没有证据资源`)
+      failSchema('invalid_sufficiency', 'manifest.gateway.sufficiency', ((sfForwardedP011) => new SfForwardedCopy2("/source_81c2f6901bae373975e51e44",`${sfForwardedP011} satisfied 却没有证据资源`,{p0:sfForwardedP011}))(sfForwardedParameter(obligation.id)))
     }
     if (obligation.status === 'not-applicable' && obligation.evidenceResourceKeys.length !== 0) {
-      failSchema('invalid_sufficiency', 'manifest.gateway.sufficiency', `${obligation.id} not-applicable 不得引用资源`)
+      failSchema('invalid_sufficiency', 'manifest.gateway.sufficiency', ((sfForwardedP012) => new SfForwardedCopy2("/source_9b1ace2eff5d2ffa13d0d310",`${sfForwardedP012} not-applicable 不得引用资源`,{p0:sfForwardedP012}))(sfForwardedParameter(obligation.id)))
     }
   }
 }
@@ -761,15 +764,15 @@ function assertRetrievalTraceEvidenceV3(trace: RetrievalTraceV1): void {
       || !HASH.test(decision.contentHash)
       || !Number.isSafeInteger(decision.policyRevision) || decision.policyRevision! < 0
       || !HASH.test(decision.policyHash ?? '')) {
-      failSchema('invalid_retrieval_decision', 'manifest.gateway.retrievalTrace', `${decision.resourceKey || '<unknown>'} 缺少资源内容/策略证据`)
+      failSchema('invalid_retrieval_decision', 'manifest.gateway.retrievalTrace', ((sfForwardedP013) => new SfForwardedCopy2("/source_b74507b9001dc332ffe77f75",`${sfForwardedP013} 缺少资源内容/策略证据`,{p0:sfForwardedP013}))(sfForwardedParameter(decision.resourceKey || '<unknown>')))
     }
     const identity = `${decision.resourceKey}\u0000${decision.depth}`
-    if (identities.has(identity)) failSchema('duplicate_retrieval_decision', 'manifest.gateway.retrievalTrace', `${identity} 重复`)
+    if (identities.has(identity)) failSchema('duplicate_retrieval_decision', 'manifest.gateway.retrievalTrace', ((sfForwardedP014) => new SfForwardedCopy2("/source_6330cb016560dcb01d1206bb",`${sfForwardedP014} 重复`,{p0:sfForwardedP014}))(sfForwardedParameter(identity)))
     identities.add(identity)
   }
   const selectedKeys = new Set(decisions.map(item => item.resourceKey))
   if (trace.omitted.some(item => selectedKeys.has(item.resourceKey))) {
-    failSchema('retrieval_overlap', 'manifest.gateway.retrievalTrace', '同一资源不得同时 selected 和 omitted')
+    failSchema('retrieval_overlap', 'manifest.gateway.retrievalTrace', new SfForwardedCopy("/source_b887eab805f371c5d2362bcd",'同一资源不得同时 selected 和 omitted'))
   }
 }
 
@@ -781,7 +784,7 @@ function assertGatewayEvidenceLinksV3(
     .map(item => item.resourceKey))
   for (const obligation of report.obligations.filter(item => item.status === 'satisfied')) {
     if (obligation.evidenceResourceKeys.some(key => !delivered.has(key))) {
-      failSchema('sufficiency_trace_mismatch', 'manifest.gateway.sufficiency', `${obligation.id} 引用了 Trace 未交付的资源`)
+      failSchema('sufficiency_trace_mismatch', 'manifest.gateway.sufficiency', ((sfForwardedP015) => new SfForwardedCopy2("/source_a5baa677f1d6cd267dda25ba",`${sfForwardedP015} 引用了 Trace 未交付的资源`,{p0:sfForwardedP015}))(sfForwardedParameter(obligation.id)))
     }
   }
 }
@@ -796,13 +799,13 @@ function assertArtifactRolesV3(input: {
 }): void {
   const count = (role: ContextManifestArtifactRefV3['role']) => input.artifacts.filter(item => item.role === role)
   for (const role of ['selector-result', 'context-packet', 'rendered-request', 'raw-response'] as const) {
-    if (count(role).length !== 1) failSchema('artifact_role_count', 'manifest.artifacts', `${role} 必须且只能有一份`)
+    if (count(role).length !== 1) failSchema('artifact_role_count', 'manifest.artifacts', ((sfForwardedP016) => new SfForwardedCopy2("/source_7327a05103641460ca77351f",`${sfForwardedP016} 必须且只能有一份`,{p0:sfForwardedP016}))(sfForwardedParameter(role)))
   }
   if (count('selector-result')[0].contentHash !== input.selectorArtifactHash
     || count('context-packet')[0].contentHash !== input.packetArtifactHash
     || count('rendered-request')[0].contentHash !== input.requestArtifactHash
     || count('raw-response')[0].contentHash !== input.responseArtifactHash) {
-    failSchema('artifact_link_mismatch', 'manifest.artifacts', 'packet/request/response artifact link 不一致')
+    failSchema('artifact_link_mismatch', 'manifest.artifacts', new SfForwardedCopy("/source_d3c594d11c4bdb64a42e03f9",'packet/request/response artifact link 不一致'))
   }
   const identities = input.artifacts.map(item => [
     item.role, item.contentHash, item.sourceKey ?? '', item.resourceKey ?? '', item.sourceContentHash ?? '', item.sourceRefsHash ?? '', item.toolName ?? '', item.callIndex ?? -1,
@@ -810,7 +813,7 @@ function assertArtifactRolesV3(input: {
   assertUnique(identities, 'manifest.artifacts')
   for (const source of input.sources.filter(item => item.delivery === 'compressed' || item.delivery === 'truncated')) {
     if (!count('source-snapshot').some(ref => ref.sourceKey === source.key && ref.sourceContentHash === source.compression?.sourceHash)) {
-      failSchema('missing_source_snapshot', 'manifest.artifacts', `${source.key} 压缩/截断前原文没有 exact snapshot`)
+      failSchema('missing_source_snapshot', 'manifest.artifacts', ((sfForwardedP017) => new SfForwardedCopy2("/source_aceccfa8946aab7e0dd08b4a",`${sfForwardedP017} 压缩/截断前原文没有 exact snapshot`,{p0:sfForwardedP017}))(sfForwardedParameter(source.key)))
     }
   }
 }
@@ -836,7 +839,7 @@ export async function createContextManifestV3(input: {
   checkpointHash?: string | null
 }): Promise<ContextManifestV3> {
   if (!await verifyContextManifestIntegrityV2(input.manifest)) {
-    failSchema('invalid_v2_manifest', 'manifest.v2ManifestHash', 'ContextManifestV2 完整性校验失败')
+    failSchema('invalid_v2_manifest', 'manifest.v2ManifestHash', new SfForwardedCopy("/source_37436a45c663e1467cf3c08e",'ContextManifestV2 完整性校验失败'))
   }
   for (const [field, hash] of Object.entries({
     scopeFingerprint: input.scopeFingerprint,
@@ -851,27 +854,27 @@ export async function createContextManifestV3(input: {
     packetArtifactHash: input.packetArtifactHash,
     checkpointHash: input.checkpointHash ?? undefined,
   })) {
-    if (hash !== undefined && !HASH.test(hash)) failSchema('invalid_hash', `manifest.${field}`, '必须是 SHA-256 hash')
+    if (hash !== undefined && !HASH.test(hash)) failSchema('invalid_hash', `manifest.${field}`, new SfForwardedCopy("/source_14fada17372c5f5d39edf4c7",'必须是 SHA-256 hash'))
   }
   if (!input.selectorPolicyId.trim() || !input.catalogVersion.trim()) {
-    failSchema('invalid_gateway_binding', 'manifest.gateway', 'selectorPolicyId/catalogVersion 不得为空')
+    failSchema('invalid_gateway_binding', 'manifest.gateway', new SfForwardedCopy("/source_3e5e35e28ad7c5f18dbdc463",'selectorPolicyId/catalogVersion 不得为空'))
   }
   const sufficiency = parseSufficiencyV3(input.sufficiency, 'manifest.gateway.sufficiency')
   const retrievalTrace = parseRetrievalTraceV3(input.retrievalTrace, 'manifest.gateway.retrievalTrace')
   if (retrievalTrace.selectorPolicyId !== input.selectorPolicyId) {
-    failSchema('selector_trace_mismatch', 'manifest.gateway.retrievalTrace', 'trace selectorPolicyId 与 Manifest 不一致')
+    failSchema('selector_trace_mismatch', 'manifest.gateway.retrievalTrace', new SfForwardedCopy("/source_0d5a5203646bf5381fc10497",'trace selectorPolicyId 与 Manifest 不一致'))
   }
   if (retrievalTrace.catalogVersion !== input.catalogVersion) {
-    failSchema('catalog_trace_mismatch', 'manifest.gateway.retrievalTrace', 'trace catalogVersion 与 Manifest 不一致')
+    failSchema('catalog_trace_mismatch', 'manifest.gateway.retrievalTrace', new SfForwardedCopy("/source_cd8a147c4d047591ffc6a663",'trace catalogVersion 与 Manifest 不一致'))
   }
   assertFinalSufficiencyV3(sufficiency)
   const { reportHash, ...sufficiencyBody } = sufficiency
   if (await hashCanonicalValue(sufficiencyBody) !== reportHash) {
-    failSchema('sufficiency_hash_mismatch', 'manifest.gateway.sufficiency.reportHash', '充分性报告 hash 不匹配')
+    failSchema('sufficiency_hash_mismatch', 'manifest.gateway.sufficiency.reportHash', new SfForwardedCopy("/source_c45f45560f88a284d334d64f",'充分性报告 hash 不匹配'))
   }
   const { traceHash, ...traceBody } = retrievalTrace
   if (await hashCanonicalValue(traceBody) !== traceHash) {
-    failSchema('trace_hash_mismatch', 'manifest.gateway.retrievalTrace.traceHash', 'Retrieval Trace hash 不匹配')
+    failSchema('trace_hash_mismatch', 'manifest.gateway.retrievalTrace.traceHash', new SfForwardedCopy("/source_780c5670a77fc84fdd4909f4",'Retrieval Trace hash 不匹配'))
   }
   assertRetrievalTraceEvidenceV3(retrievalTrace)
   assertGatewayEvidenceLinksV3(sufficiency, retrievalTrace)
@@ -885,7 +888,7 @@ export async function createContextManifestV3(input: {
     responseArtifactHash: artifacts.find(item => item.role === 'raw-response')?.contentHash ?? '',
   })
   if (!Number.isSafeInteger(input.workingContextGeneration) || input.workingContextGeneration < 1) {
-    failSchema('invalid_generation', 'manifest.workingContext.generation', 'working context generation 非法')
+    failSchema('invalid_generation', 'manifest.workingContext.generation', new SfForwardedCopy("/source_6113f35d87b925051a9d2255",'working context generation 非法'))
   }
   const rawResponseArtifactHash = artifacts.find(item => item.role === 'raw-response')!.contentHash
   const body: ContextManifestBodyV3 = {
@@ -933,12 +936,12 @@ export function parseContextManifestV3(value: unknown): ContextManifestV3 {
     'version', 'runId', 'stepId', 'attempt', 'scope', 'inputBudget', 'totalInputTokens', 'sources',
     'v1ManifestHash', 'v2ManifestHash', 'gateway', 'artifacts', 'prompt', 'candidate', 'workingContext', 'manifestHash',
   ], 'manifest')
-  if (record.version !== 3) failSchema('unsupported_version', 'manifest.version', '仅支持 ContextManifestV3')
+  if (record.version !== 3) failSchema('unsupported_version', 'manifest.version', new SfForwardedCopy("/source_32367ab5302e44a8a77a42a2",'仅支持 ContextManifestV3'))
   const scope = readRecord(record.scope, 'manifest.scope')
   assertExactKeys(scope, ['projectId', 'worldGroupId', 'workspaceUid', 'worldCode', 'workCode', 'owner'], [
     'projectId', 'worldGroupId', 'workspaceUid', 'worldCode',
   ], 'manifest.scope')
-  if (scope.owner !== undefined && (scope.owner !== 'world' || scope.workCode !== undefined)) failSchema('invalid_scope_identity', 'manifest.scope', 'World/Work 身份混用')
+  if (scope.owner !== undefined && (scope.owner !== 'world' || scope.workCode !== undefined)) failSchema('invalid_scope_identity', 'manifest.scope', new SfForwardedCopy("/source_c0897eb0291b4d826459a775",'World/Work 身份混用'))
   const gateway = readRecord(record.gateway, 'manifest.gateway')
   assertExactKeys(gateway, [
     'scopeFingerprint', 'gatewayVersionHash', 'policyHash', 'selectorPolicyId', 'selectorHash',
@@ -956,7 +959,7 @@ export function parseContextManifestV3(value: unknown): ContextManifestV3 {
     'generation', 'packetArtifactHash', 'checkpointHash',
   ], 'manifest.workingContext')
   const sources = readArray(record.sources, 'manifest.sources').map((source, index) => parseSourceV2(source, `manifest.sources[${index}]`))
-  if (!sources.length) failSchema('invalid_sources', 'manifest.sources', '不得为空')
+  if (!sources.length) failSchema('invalid_sources', 'manifest.sources', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(sources.map(source => source.key), 'manifest.sources')
   const artifacts = sortArtifactRefsV3(readArray(record.artifacts, 'manifest.artifacts')
     .map((artifact, index) => parseArtifactRefV3(artifact, `manifest.artifacts[${index}]`)))
@@ -1007,16 +1010,16 @@ export function parseContextManifestV3(value: unknown): ContextManifestV3 {
     manifestHash: readHash(record.manifestHash, 'manifest.manifestHash'),
   }
   if (!isWorkspaceUid(parsed.scope.workspaceUid) || !(parsed.scope.owner === 'world' ? parsed.scope.workCode === undefined && isCurrentWorldCode('world-draft', parsed.scope.worldCode) : isWorkCode(parsed.scope.workCode))) {
-    failSchema('invalid_scope_identity', 'manifest.scope', 'Workspace/Work 稳定身份非法')
+    failSchema('invalid_scope_identity', 'manifest.scope', new SfForwardedCopy("/source_a590bed130783b9464eb5a2b",'Workspace/Work 稳定身份非法'))
   }
   if (parsed.sources.reduce((sum, source) => sum + source.tokens, 0) !== parsed.totalInputTokens) {
-    failSchema('token_mismatch', 'manifest.totalInputTokens', 'V3 source token 合计不匹配')
+    failSchema('token_mismatch', 'manifest.totalInputTokens', new SfForwardedCopy("/source_78fceff4d6d5f4bd60ea4995",'V3 source token 合计不匹配'))
   }
   if (parsed.prompt.promptHash !== parsed.prompt.renderedRequestArtifactHash) {
-    failSchema('prompt_artifact_mismatch', 'manifest.prompt', 'promptHash 必须精确指向 rendered-request artifact')
+    failSchema('prompt_artifact_mismatch', 'manifest.prompt', new SfForwardedCopy("/source_668762109acbddd285f5c032",'promptHash 必须精确指向 rendered-request artifact'))
   }
   if (parsed.gateway.retrievalTrace.selectorPolicyId !== parsed.gateway.selectorPolicyId) {
-    failSchema('selector_trace_mismatch', 'manifest.gateway.retrievalTrace', 'selectorPolicyId 不一致')
+    failSchema('selector_trace_mismatch', 'manifest.gateway.retrievalTrace', new SfForwardedCopy("/source_33077b509bc767dbc8888516",'selectorPolicyId 不一致'))
   }
   assertFinalSufficiencyV3(parsed.gateway.sufficiency)
   assertRetrievalTraceEvidenceV3(parsed.gateway.retrievalTrace)

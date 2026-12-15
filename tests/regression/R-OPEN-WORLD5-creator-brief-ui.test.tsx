@@ -8,6 +8,7 @@ import type {
   WorkspaceScope,
 } from '../../src/lib/types'
 import type { TextOpenWorldCreatorBriefSessionV1 } from '../../src/lib/open-world/creator-brief'
+import { createDefaultTextOpenWorldCreatorBriefDraftV1 } from '../../src/lib/open-world/creator-brief'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 
 const creatorBriefMocks = vi.hoisted(() => ({
@@ -55,6 +56,7 @@ vi.mock('../../src/components/text-game/TextOpenWorldCreatorStudio', async () =>
 import TextOpenWorldCreatorBriefStudio from '../../src/components/text-game/TextOpenWorldCreatorBriefStudio'
 import TextOpenWorldCreatorWorkflow from '../../src/components/text-game/TextOpenWorldCreatorWorkflow'
 import { useAIConfigStore } from '../../src/stores/ai-config'
+import { changeLanguage, prepareLocale, setLang } from '../../src/i18n'
 
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
@@ -370,6 +372,40 @@ describe('TOW-G5-02 · Creator Brief UI', () => {
     host.remove()
   })
 
+  it('reads the current language for new and explicitly reset briefs without changing an in-progress author draft on language switch', async () => {
+    const previousUrl = window.location.href
+    vi.stubEnv('DEV', true)
+    window.history.replaceState(null, '', '/?i18nPreview=1')
+    await prepareLocale('zh-CN')
+    await changeLanguage('en')
+    const selection = sourceSelection()
+    creatorBriefMocks.start.mockImplementation(async ({locale}) => consultationSession({draft: createDefaultTextOpenWorldCreatorBriefDraftV1(selection, locale)}))
+    try {
+      await act(async () => root.render(createElement(TextOpenWorldCreatorBriefStudio, {selection, onBack: vi.fn()})))
+      await waitFor(() => expect(host.querySelector('#tow-player-role')).not.toBeNull())
+      expect(creatorBriefMocks.start).toHaveBeenCalledWith({selection, sessionKey: 'primary', locale: 'en'})
+      const role = host.querySelector<HTMLTextAreaElement>('#tow-player-role')!
+      const initialRole = role.value
+      expect(/\p{Script=Han}/u.test(initialRole)).toBe(false)
+      const authorText = '作者原文 / français / Deutsch / {keep}'
+      await setControlValue(host.querySelector<HTMLTextAreaElement>('#tow-core-goal')!, authorText)
+      await act(async () => { await changeLanguage('fr') })
+      expect(creatorBriefMocks.start).toHaveBeenCalledTimes(1)
+      expect(role.value).toBe(initialRole)
+      expect(host.querySelector<HTMLTextAreaElement>('#tow-core-goal')!.value).toBe(authorText)
+      const reset = host.querySelector<SVGElement>('svg.lucide-rotate-ccw')!.closest('button')!
+      await act(async () => reset.click())
+      expect(role.value).toBe(createDefaultTextOpenWorldCreatorBriefDraftV1(selection, 'fr').playerRole)
+      expect(role.value).not.toBe(initialRole)
+      expect(creatorBriefMocks.save).not.toHaveBeenCalled()
+      expect(creatorBriefMocks.consult).not.toHaveBeenCalled()
+    } finally {
+      await act(async () => setLang('zh-CN'))
+      window.history.replaceState(null, '', previousUrl)
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('096 要求作者选定封存角色，并在切回原创时清除角色引用', async () => {
     const roleKey = 'world-release:character:river-lantern-keeper'
     creatorBriefMocks.roleChoices.mockResolvedValue([{ resourceKey: roleKey, label: '守灯人' }])
@@ -433,6 +469,7 @@ describe('TOW-G5-02 · Creator Brief UI', () => {
     expect(creatorBriefMocks.start).toHaveBeenCalledWith({
       selection: sourceSelection(),
       sessionKey: 'primary',
+      locale: 'zh-CN',
     })
     expect(host.textContent).toContain('河灯长夜 · 封存世界 v1')
     expect(host.textContent).toContain('未配置 Key，可纯人工确认')

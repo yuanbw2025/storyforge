@@ -1,3 +1,6 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
+import { avgCompiledImageInstructionsV1 } from '../../src/lib/avg/media-instructions'
 import { describe,expect,it } from 'vitest'
 import { avgVersionedPlanningFixture } from '../helpers/avg-versioned-planning-fixture'
 import { compileAvgVisualPlanningProposalV1,freezeAvgVisualPlanningScopeV1 } from '../../src/lib/avg/media-source'
@@ -67,6 +70,48 @@ describe('AVG explicit V2 professional requirements and character family',()=>{
     const next=await prepareAvgRawImageRequestFromBatchV2({...request,batch:p.batch})
     await expect(assertAvgImageRequestV1(next as never)).rejects.toThrow();await expect(assertAvgImageRequestV2(first as never)).rejects.toThrow()
   })
+  it('renders verified planning fields and reference limits in the selected language without rewriting evidence', async () => {
+    const s=await fixture()
+    const original='余晖 {p0} / blue\n媒介：original'
+    s.visualBible.style.medium=original
+    const scope=await freezeAvgVisualPlanningScopeV1(s.legacy,s.source)
+    const compiled=await compileAvgVisualPlanningProposalV1({...s,scope})
+    const {value:variants,plan}=await family()
+    const before=structuredClone({compiled,variants})
+    const options={capability:await capability(),qualityProfile:'internal' as const,
+      idempotencyKey:'localized.request',adapterId:'agnes.image-2.5-flash.v1' as const}
+    const image=compiled.batch.requirements[0]
+    const variant=variants.requirements[0]
+    const frozen=new Set<string>()
+    for(const locale of SUPPORTED_LOCALES){
+      const prepared=await prepareAvgRawImageRequestFromBatchV1({...options,batch:compiled.batch,
+        requirementKey:image.requirementKey,...avgCompiledImageInstructionsV1(locale,s.visualBible,s.mediaBriefs)})
+      const copy=projectCopyTranslator(locale)
+      expect(prepared.request.instructionLocale).toBe(locale)
+      expect(prepared.request.prompt.split('\n').slice(0,2).join('\n')).toBe(copy.text('/source_8272ccffd1e635e36bf8a1ef',{p0:original}))
+      expect(prepared.request.prompt).toContain(copy.text('/source_34d30db42c201e629a843c98',{p0:image.invariants[0]}))
+      expect(prepared.references).toEqual(image.references)
+      expect(prepared.request.negativePrompt).toContain(image.negativePrompt)
+      frozen.add(prepared.inputHash)
+      const fromFamily=await prepareAvgRawImageRequestFromBatchV2({...options,batch:variants,requirementKey:variant.requirementKey,instructions:{locale}})
+      const change=plan.variants[0].changeDescription
+      expect(fromFamily.request.prompt).toContain(copy.text('/source_683f3ca01781a94980f2fe09',{p0:plan.stylePrompt,p1:change}))
+      expect(fromFamily.references[0].allowedChange).toEqual(copy.text('/source_d54d23a17b5cd03ded62e845',{
+        p0:plan.baseline.allowedChange,p1:plan.allowedChange,p2:change}))
+      expect(fromFamily.references[0].contentPolicy).toEqual(plan.baseline.contentPolicy)
+      expect(fromFamily.references[0].contentHash).toBe(plan.baseline.contentHash)
+      if(locale==='en') {
+        expect(prepared.request.prompt).toContain('Medium: '+original)
+        await expect(assertAvgImageRequestV2({...fromFamily,request:{...fromFamily.request,instructionLocale:'it'}})).rejects.toThrow()
+      }
+    }
+    expect(frozen.size).toBe(6)
+    expect({compiled,variants}).toEqual(before)
+    const tampered=structuredClone(s.visualBible)
+    tampered.style.medium='different'
+    await expect(prepareAvgRawImageRequestFromBatchV1({...options,batch:compiled.batch,requirementKey:image.requirementKey,
+      ...avgCompiledImageInstructionsV1('en',tampered,s.mediaBriefs)})).rejects.toThrow()
+  }, 15_000)
   it('freezes each actual target family in request2 and includes policy and target revisions in both request hashes',async()=>{
     const s=await fixture(),p=await compileAvgVisualPlanningProposalV2(s),cap=await capability()
     for(const r of p.batch.requirements){

@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   OnlineRoomCommandKindV1,
   OnlineRoomCommandReceiptV1,
@@ -50,11 +53,11 @@ interface PendingCommandV1 {
 }
 
 /** A definitive rejection is visible to the caller and is no longer retryable in the outbox. */
-export class OnlineRoomCommandRejectedErrorV1 extends Error {
+export class OnlineRoomCommandRejectedErrorV1 extends SfNativeDiagnosticError {
   constructor(
     public readonly requestId: string,
     public readonly code: "domain_rejected" | "forbidden" | "stale_cursor",
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
     public readonly cause: unknown,
   ) {
     super(message);
@@ -139,9 +142,7 @@ export class OnlineRoomClientV1 {
         throw new OnlineRoomCommandRejectedErrorV1(requestId, "stale_cursor", "房间已推进，请复核当前游标再提交。", null);
       }
       if (this.pending.some((item) => item.command.requestId === requestId)) {
-        throw new Error(
-          `[online-client:request_conflict] requestId 已在本地 outbox 中`,
-        );
+        throw new SfProjectCopyError("/source_a6447148e4241ddf13d15a72", `[online-client:request_conflict] requestId 已在本地 outbox 中`);
       }
       this.pending.push({
         state: "queued",
@@ -203,9 +204,7 @@ export class OnlineRoomClientV1 {
       this.acceptRecoveredMember(recovered.member);
       this.consumeEvents(recovered.events);
       if (recovered.cursor !== this.cursor) {
-        throw new Error(
-          "[online-client:cursor_mismatch] 重连响应 cursor 与事件流不一致",
-        );
+        throw new SfProjectCopyError("/source_f0462c9c4ac904ca7666eacc", "[online-client:cursor_mismatch] 重连响应 cursor 与事件流不一致");
       }
       this.projection = structuredClone(recovered.projection);
       this.connection = "online";
@@ -253,9 +252,7 @@ export class OnlineRoomClientV1 {
         this.acceptRecoveredMember(refreshed.member);
         this.consumeEvents(refreshed.events);
         if (refreshed.cursor !== this.cursor) {
-          throw new Error(
-            "[online-client:cursor_mismatch] 命令后投影 cursor 与事件流不一致",
-          );
+          throw new SfProjectCopyError("/source_9b8d83db474e6db4ff7ebc31", "[online-client:cursor_mismatch] 命令后投影 cursor 与事件流不一致");
         }
         this.projection = structuredClone(refreshed.projection);
         this.lastErrorCode = null;
@@ -271,7 +268,7 @@ export class OnlineRoomClientV1 {
           throw new OnlineRoomCommandRejectedErrorV1(
             pending.command.requestId,
             code,
-            error instanceof Error ? error.message : `房间拒绝了此命令：${code}`,
+            error instanceof Error ? error.message : ((sfForwardedP0) => new SfForwardedCopy("/source_d67cf18d9e58baa517e06565",`房间拒绝了此命令：${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(code)),
             error,
           );
         }
@@ -301,9 +298,7 @@ export class OnlineRoomClientV1 {
     )) {
       if (event.sequence <= this.cursor) continue;
       if (event.sequence !== this.cursor + 1) {
-        throw new Error(
-          `[online-client:event_gap] 事件从 #${this.cursor} 跳到 #${event.sequence}`,
-        );
+        throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_9d82d640f0de54dd4db91cee", `[online-client:event_gap] 事件从 #${sfErrorP0} 跳到 #${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(this.cursor)}`, `${(event.sequence)}`);
       }
       this.events.push(structuredClone(event));
       this.cursor = event.sequence;
@@ -312,9 +307,7 @@ export class OnlineRoomClientV1 {
 
   private acceptRecoveredMember(member: OnlineRoomMemberV1): void {
     if (member.memberId !== this.identity.memberId) {
-      throw new Error(
-        "[online-client:identity_mismatch] 重连返回了其他成员身份",
-      );
+      throw new SfProjectCopyError("/source_f6c11d2bbee1579cc53d8104", "[online-client:identity_mismatch] 重连返回了其他成员身份");
     }
     if (this.member && (this.member.role !== member.role || this.member.actorKey !== member.actorKey)) {
       for (const event of this.events) event.privatePayload = null;

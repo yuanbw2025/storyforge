@@ -1,0 +1,4194 @@
+{
+  "schema": "storyforge.i18n.open-world-production-instructions.v1",
+  "baseCommit": "915a0e18c",
+  "date": "2026-12-11",
+  "scope": {
+    "lifecycle": "product-development",
+    "product": "text-open-world",
+    "stage": "S3 production instruction presentation",
+    "owners": "Existing Work/World/production/artifact/media ownership and authorization remain unchanged",
+    "entry": "Creator plan preview -> authorized Start executionBrief -> scheduler -> domain executor -> model protocol",
+    "frozenLanguage": "One application setting is captured with the reviewed start plan; ongoing/recovered tasks read its immutable instructionLocale. Omitted legacy language retains the original frames.",
+    "authorContent": "No language detection, input restrictions, Work language settings, field replacement, renaming, translation, or new edit tracking."
+  },
+  "fixedBindings": 291,
+  "resourceKeys": 276,
+  "producerSources": 21,
+  "applicationAndTypeSources": 30,
+  "origins": [
+    {
+      "file": "src/lib/open-world/crafting-economy-catalog-production.ts",
+      "beforeHash": "7f3d0d0d2bcd735148d89836186a5824b4f6215a2bc7e463fa4cc7dc4f96cf3a",
+      "afterHash": "b6b3d97fb04ee6570fb122c04b8d1640916405ebb5e72405bd3c8ca1129180d6",
+      "origins": [
+        {
+          "start": 46383,
+          "end": 46511,
+          "line": 626,
+          "key": "/source_fd62619269feef5784ff3da9",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 46517,
+          "end": 46638,
+          "line": 627,
+          "key": "/source_9a90cd6bae0e5527df43e4c6",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 46528,
+              "end": 46556,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 46569,
+              "end": 46597,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 46717,
+          "end": 46960,
+          "line": 629,
+          "key": "/source_8ff8fbf7fda348c6145b1d66",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 46969,
+          "end": 47124,
+          "line": 630,
+          "key": "/source_6b7e268c6c201d0b6a0fc80f",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 47130,
+          "end": 47145,
+          "line": 631,
+          "key": "/source_0012c3f653d9164410da96cd",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 48001,
+          "end": 48097,
+          "line": 641,
+          "key": "/source_61dfedf147cda5722ae176d4",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 48051,
+              "end": 48068,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/encounter-catalog-production.ts",
+      "beforeHash": "e85b1424e6b693cb75c5a8951d8d8095192c0ad9cf0c54cab420ed0680002687",
+      "afterHash": "97560f9bf7dd9cab1e04d8c27950892abb52716fbc9c0135fb721e894cb8b3d9",
+      "origins": [
+        {
+          "start": 39270,
+          "end": 39396,
+          "line": 525,
+          "key": "/source_9542195641fa83091d306c9c",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39402,
+          "end": 39579,
+          "line": 526,
+          "key": "/source_9a23c9733d36f0ea25cbb0b2",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 39423,
+              "end": 39454,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 39621,
+          "end": 39732,
+          "line": 528,
+          "key": "/source_df124913ece777d7e40cc27d",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 40147,
+          "end": 40518,
+          "line": 535,
+          "key": "/source_13f0182386c83e6a1ffe036b",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 40212,
+              "end": 40276,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 40280,
+              "end": 40344,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 40524,
+          "end": 40616,
+          "line": 536,
+          "key": "/source_17b98b3787c9710cad6e3d8f",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 40622,
+          "end": 40637,
+          "line": 537,
+          "key": "/source_0012c3f653d9164410da96cd",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 41539,
+          "end": 41638,
+          "line": 547,
+          "key": "/source_fa66d7e0f5b6163c3f08a597",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 41591,
+              "end": 41608,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/experience-design.ts",
+      "beforeHash": "e831b3cdd10f287440eb497231830764c01c38490f03f02bbb4360b6b5163a71",
+      "afterHash": "966114bc8452728cb8c90dd50f2725b7b62aa2228915c83af8c6e484a2f8a511",
+      "origins": [
+        {
+          "start": 39194,
+          "end": 39262,
+          "line": 806,
+          "key": "/source_dfadf564e23fb3ed5f0f33d0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39268,
+          "end": 39307,
+          "line": 807,
+          "key": "/source_a20032eef8a486b7104eac84",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39313,
+          "end": 39374,
+          "line": 808,
+          "key": "/source_617fc69514c3b176032bcbdb",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39380,
+          "end": 39446,
+          "line": 809,
+          "key": "/source_c43c1663130e14b11ac95055",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39501,
+          "end": 39637,
+          "line": 811,
+          "key": "/source_e71a037152425733115f3fcb",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39643,
+          "end": 39665,
+          "line": 812,
+          "key": "/source_25cf72b879fcb484b2b03bc0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39671,
+          "end": 40083,
+          "line": 813,
+          "key": "/source_29758d1e702c65aa8d6101ac",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 40601,
+          "end": 40684,
+          "line": 828,
+          "key": "/source_2587120dde9c07f6ffe2ebb7",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 40644,
+              "end": 40661,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/gameplay-ruleset.ts",
+      "beforeHash": "2d77736ee266b47dc7faa56f8a158dce3229897353e860da11cb53a8602c2575",
+      "afterHash": "f9f74cb27e6f5ecbc0081569f38ff952d43fc012a030c06be14cf325bce97a2e",
+      "origins": [
+        {
+          "start": 35039,
+          "end": 35110,
+          "line": 689,
+          "key": "/source_31362d7bbac095abca3026da",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35116,
+          "end": 35147,
+          "line": 690,
+          "key": "/source_808bb8dbab0be3a94bac0bdc",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35153,
+          "end": 35241,
+          "line": 691,
+          "key": "/source_afa412d604a5ac4b52cd9cfc",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35247,
+          "end": 35316,
+          "line": 692,
+          "key": "/source_651cd729914b755946617b3d",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35322,
+          "end": 35403,
+          "line": 693,
+          "key": "/source_f35ae2cddfb4803d07b995bb",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35542,
+          "end": 35564,
+          "line": 695,
+          "key": "/source_25cf72b879fcb484b2b03bc0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 36536,
+          "end": 36630,
+          "line": 711,
+          "key": "/source_b30ce0722dd9453deef0df0a",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 36584,
+              "end": 36601,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/item-reward-catalog-production.ts",
+      "beforeHash": "ee3f4dc08afad8ec96fc10c84a85e6f287df46c9f64c8b2db4a358881ca69e28",
+      "afterHash": "7b11a0a9cb2101114bc6da5bc2d050d42fb1fe75d87b41662afd75d7e9ee216f",
+      "origins": [
+        {
+          "start": 56335,
+          "end": 56408,
+          "line": 755,
+          "key": "/source_5c602644ba7b667c0c397b51",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 56414,
+          "end": 56581,
+          "line": 756,
+          "key": "/source_e89ac33f5e6133bc5796053c",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 56423,
+              "end": 56449,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 56459,
+              "end": 56479,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 56636,
+          "end": 56706,
+          "line": 757,
+          "key": "/source_5b6389025c639ddfdc7b47f2",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 56767,
+          "end": 56955,
+          "line": 758,
+          "key": "/source_436826ecb3a725c50cec970a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 56963,
+          "end": 57128,
+          "line": 759,
+          "key": "/source_0232eae84c2062a506ac3c97",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 57134,
+          "end": 57374,
+          "line": 760,
+          "key": "/source_f4ef1e75ee5e1692c43ba5d7",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 57380,
+          "end": 57472,
+          "line": 761,
+          "key": "/source_39e746177113f6ce9234b3f6",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 57517,
+          "end": 57725,
+          "line": 762,
+          "key": "/source_daec05ddb81f873385af72b1",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 57738,
+          "end": 57816,
+          "line": 763,
+          "key": "/source_0e3971d127d80bec755650a0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 58209,
+          "end": 58325,
+          "line": 767,
+          "key": "/source_e97d5c0ec7f393b6b67e435d",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 58331,
+          "end": 58511,
+          "line": 768,
+          "key": "/source_f14dd1da789d387d3fd9c69b",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 58346,
+              "end": 58372,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 58517,
+          "end": 58694,
+          "line": 769,
+          "key": "/source_d4fb8a12ece3a0f2d24c7223",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 58534,
+              "end": 58554,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 58700,
+          "end": 58787,
+          "line": 770,
+          "key": "/source_c103ba42262f512bd172eb86",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 58793,
+          "end": 58808,
+          "line": 771,
+          "key": "/source_0012c3f653d9164410da96cd",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 59175,
+          "end": 59271,
+          "line": 777,
+          "key": "/source_7e8b3758def921f29af43dbd",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "modelInput",
+          "paramLocations": [
+            {
+              "start": 59228,
+              "end": 59239,
+              "kind": "Identifier"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/mainline-production.ts",
+      "beforeHash": "d8ccf1a3f8d2be89795ac7f4f068b2555a320e5a6896fced386102a2ee100f15",
+      "afterHash": "19140464af527b5aaac32d20f7d6c258acd4bbd005bd25a8ab1bff46f163e320",
+      "origins": [
+        {
+          "start": 38681,
+          "end": 38831,
+          "line": 698,
+          "key": "/source_e89beb9f043fb9d415c9147a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 38837,
+          "end": 38912,
+          "line": 699,
+          "key": "/source_0fb88af99468ad30c176e141",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 38918,
+          "end": 39187,
+          "line": 700,
+          "key": "/source_95337d4a9cf67bde4fbcb615",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 38931,
+              "end": 38981,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 38985,
+              "end": 39035,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 39047,
+              "end": 39102,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 39106,
+              "end": 39161,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 39193,
+          "end": 39304,
+          "line": 701,
+          "key": "/source_c44d943c2ebdd972ff00a103",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39310,
+          "end": 39447,
+          "line": 702,
+          "key": "/source_e226ba3802bf482099dc9393",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39453,
+          "end": 39589,
+          "line": 703,
+          "key": "/source_98479cfa597f8f17713ee75a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39595,
+          "end": 39738,
+          "line": 704,
+          "key": "/source_28a1e7e04a27957900fad360",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 39614,
+              "end": 39644,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 39744,
+          "end": 39845,
+          "line": 705,
+          "key": "/source_4e69013e7c74463c2ad2f3fc",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39851,
+          "end": 39948,
+          "line": 706,
+          "key": "/source_86427fa73f668a8a328dfc25",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 39872,
+              "end": 39907,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 39954,
+          "end": 39976,
+          "line": 707,
+          "key": "/source_25cf72b879fcb484b2b03bc0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39982,
+          "end": 40047,
+          "line": 708,
+          "key": "/source_fe2e888de434e7890354dadf",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 41037,
+          "end": 41115,
+          "line": 722,
+          "key": "/source_cb85dfe45499c8557d0f3c08",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 41077,
+              "end": 41094,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/map-interaction-catalog-production.ts",
+      "beforeHash": "038f500b08bc1239b0583c0216cb1aabfdd0982032a6e19bb4c105eb2ce4bbf3",
+      "afterHash": "d21a24aa7e685c3138b30200745ccfb2a960731998f69d12b921b6dfcf875fd9",
+      "origins": [
+        {
+          "start": 32038,
+          "end": 32161,
+          "line": 454,
+          "key": "/source_4f939f34208f181eb0ee1b3e",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 32167,
+          "end": 32308,
+          "line": 455,
+          "key": "/source_299451a220ff0daaed4bc0a4",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 32183,
+              "end": 32216,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 32314,
+          "end": 32427,
+          "line": 456,
+          "key": "/source_4e98d33ccd8df347b9f146e1",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 32433,
+          "end": 32448,
+          "line": 457,
+          "key": "/source_0012c3f653d9164410da96cd",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 33156,
+          "end": 33250,
+          "line": 467,
+          "key": "/source_8469552b963db0c0d080c388",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 33205,
+              "end": 33222,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/npc-runtime-catalog-production.ts",
+      "beforeHash": "f5834c4e9fe0af4f28dcd8ba079b01a1bb038c21a997b86b6927e871082b0dd2",
+      "afterHash": "16853bc57f1e03a812865a0e5e96dc98d4eacfaa70463c933fe625a48bfe5b6b",
+      "origins": [
+        {
+          "start": 54456,
+          "end": 54573,
+          "line": 724,
+          "key": "/source_2df4e255e3850f841c87ee6a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 54579,
+          "end": 54723,
+          "line": 725,
+          "key": "/source_bcb5537321d33f4fde6eabf6",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 54591,
+              "end": 54620,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 54632,
+              "end": 54659,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 54729,
+          "end": 54854,
+          "line": 726,
+          "key": "/source_9ff915caa3845b050bc967a1",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 54860,
+          "end": 54980,
+          "line": 727,
+          "key": "/source_e5778b22d24d4c461dc4b91d",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 55025,
+          "end": 55379,
+          "line": 729,
+          "key": "/source_88094ce087149eababec050a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 55388,
+          "end": 55701,
+          "line": 730,
+          "key": "/source_712c126317379df61b6d8708",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 55707,
+          "end": 55722,
+          "line": 731,
+          "key": "/source_0012c3f653d9164410da96cd",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 56691,
+          "end": 56778,
+          "line": 741,
+          "key": "/source_66c831ef06fcf8cefc2d89a3",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 56737,
+              "end": 56754,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/player-build.ts",
+      "beforeHash": "04a65efb7a739523af424284f414c3ce529f8ec3704a8ca7207cb228a15a4015",
+      "afterHash": "3e4b27b4dea89c770c8c1447caf087724832613f5881a3fe8806fc384d7841e4",
+      "origins": [
+        {
+          "start": 26335,
+          "end": 26410,
+          "line": 555,
+          "key": "/source_8dc32889babb8b101e1226fc",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 26416,
+          "end": 26464,
+          "line": 556,
+          "key": "/source_9d8e2caab978a2b33748f775",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 26470,
+          "end": 26540,
+          "line": 557,
+          "key": "/source_88efa37bd5616caed81c05a7",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 26546,
+          "end": 26673,
+          "line": 558,
+          "key": "/source_98edd47d9410341a3cf18d4e",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 26679,
+          "end": 26746,
+          "line": 559,
+          "key": "/source_9e446b1ebef1e3794fc60b06",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 26752,
+          "end": 26824,
+          "line": 560,
+          "key": "/source_c69f8ae82a3253d1162ee98b",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 26830,
+          "end": 26942,
+          "line": 561,
+          "key": "/source_a163c0fbc9de41e6c03ad859",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 26836,
+              "end": 26872,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 26896,
+              "end": 26939,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 26948,
+          "end": 26970,
+          "line": 562,
+          "key": "/source_25cf72b879fcb484b2b03bc0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 26976,
+          "end": 27078,
+          "line": 563,
+          "key": "/source_42187a460048998406e02006",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 28209,
+          "end": 28295,
+          "line": 579,
+          "key": "/source_7a6ca029dd08ee41759cfa7d",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 28253,
+              "end": 28270,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/presentation-profile.ts",
+      "beforeHash": "e61c22fe976986c5d9d26f5789881c7767e78269aae2320e3af96a79c866b387",
+      "afterHash": "216871bd69558b1f1962fd3e772fb6c879a3c915ca2f3e5f8f224c7eb540f749",
+      "origins": [
+        {
+          "start": 18039,
+          "end": 18077,
+          "line": 286,
+          "key": "/source_d676b2ad955f8b1c7bc077b2",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 18085,
+          "end": 18127,
+          "line": 287,
+          "key": "/source_27d01908c967b370ab903f64",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 18135,
+          "end": 18167,
+          "line": 288,
+          "key": "/source_02fcdb5425831e1e262d0ba6",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 18205,
+          "end": 18284,
+          "line": 291,
+          "key": "/source_d4a77e6481aab54dbbc59a02",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 18209,
+              "end": 18236,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 18292,
+          "end": 18434,
+          "line": 292,
+          "key": "/source_13dd33f6f873b321b8796dcb",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 18304,
+              "end": 18432,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 18442,
+          "end": 18511,
+          "line": 293,
+          "key": "/source_3bb4c4bc7812aeede6067292",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 18519,
+          "end": 18591,
+          "line": 294,
+          "key": "/source_eb4baef02655182b878a6667",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 18599,
+          "end": 18832,
+          "line": 295,
+          "key": "/source_94e2bc9c2aaca919067181b7",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 18840,
+          "end": 18936,
+          "line": 296,
+          "key": "/source_3fef0be1786588061dc62a60",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 18848,
+              "end": 18880,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 18887,
+              "end": 18933,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 19448,
+          "end": 19515,
+          "line": 306,
+          "key": "/source_fb45efeb6f89da4bb604c39b",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultRunner",
+          "paramLocations": [
+            {
+              "start": 19473,
+              "end": 19490,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/progression-catalogs-production.ts",
+      "beforeHash": "e14edcc1af9679bea22d6539c6d6bf6f102c145657fddc768bb3e8e2d7ea7860",
+      "afterHash": "98136f4508df335ba230600247097680581e19487acf238d2f9cadbe490431d4",
+      "origins": [
+        {
+          "start": 37239,
+          "end": 37375,
+          "line": 622,
+          "key": "/source_66523a9d1dfc7da0ef374706",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 37381,
+          "end": 37582,
+          "line": 623,
+          "key": "/source_0864500fb3adb0c395da802e",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 37398,
+              "end": 37425,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 37588,
+          "end": 37953,
+          "line": 624,
+          "key": "/source_2620139a2d08d62fd79e9972",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 37959,
+          "end": 38103,
+          "line": 625,
+          "key": "/source_3a7217d0f6b7bd0244e69f68",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 38109,
+          "end": 38219,
+          "line": 626,
+          "key": "/source_6482b10c07236a26b652968e",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 38225,
+          "end": 38240,
+          "line": 627,
+          "key": "/source_0012c3f653d9164410da96cd",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 39207,
+          "end": 39307,
+          "line": 639,
+          "key": "/source_6cfe8963548bbda6bc135af4",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 39258,
+              "end": 39275,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/quality-review-production.ts",
+      "beforeHash": "778bcba5cfcc25193673b868ff6a6887ad7b4d71534531dab4f22ffac43c7d17",
+      "afterHash": "228e1a0e91c8e045bba32db5af9c627395bff493429551b133a651682f744ab9",
+      "origins": [
+        {
+          "start": 49599,
+          "end": 49672,
+          "line": 656,
+          "key": "/source_b8593a960b8861d59678699b",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 49621,
+              "end": 49657,
+              "kind": "ConditionalExpression"
+            }
+          ]
+        },
+        {
+          "start": 49642,
+          "end": 49648,
+          "line": 656,
+          "key": "/source_c14d818b59a4f6920e084bb8",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 49651,
+          "end": 49657,
+          "line": 656,
+          "key": "/source_dc79dbc04d71a226409b0a83",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 49680,
+          "end": 49729,
+          "line": 657,
+          "key": "/source_35307f6b32c9415a091ee013",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 49737,
+          "end": 49805,
+          "line": 658,
+          "key": "/source_49d02891742a4c02e4fb4d39",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 49813,
+          "end": 49894,
+          "line": 659,
+          "key": "/source_91cad3a34455bc31f05bfbc3",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 49902,
+          "end": 49950,
+          "line": 660,
+          "key": "/source_770efc74c36c24a4c8ac3784",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 50040,
+          "end": 50180,
+          "line": 663,
+          "key": "/source_19d715591840aac95be372b9",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 50195,
+          "end": 50281,
+          "line": 664,
+          "key": "/source_5348be846c7a94e986aaf20d",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 50214,
+              "end": 50242,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 50289,
+          "end": 50386,
+          "line": 665,
+          "key": "/source_81dacc263d121d619cbe813c",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 50394,
+          "end": 50544,
+          "line": 666,
+          "key": "/source_8914161093b384caeccfe5c2",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 50438,
+              "end": 50442,
+              "kind": "Identifier"
+            }
+          ]
+        },
+        {
+          "start": 51044,
+          "end": 51115,
+          "line": 676,
+          "key": "/source_2a3d14c7be26e30dd230a85b",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultRunner",
+          "paramLocations": [
+            {
+              "start": 51071,
+              "end": 51088,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/quest-finalize-production.ts",
+      "beforeHash": "832e711a2e6090f6d33822b9453dd81d78f2c3f47015a3b5dee232df844c062c",
+      "afterHash": "abd794e99755f3911e73422547ac9be9539c2177756ff7480bb6f290e69b0912",
+      "origins": [
+        {
+          "start": 222879,
+          "end": 223115,
+          "line": 3287,
+          "key": "/source_fd11b0c5eb700765fdf2e682",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 223121,
+          "end": 223291,
+          "line": 3288,
+          "key": "/source_0f90e0fa4e3db0d00a78eb8d",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 223297,
+          "end": 223527,
+          "line": 3289,
+          "key": "/source_742448d53fe4e1f6a75bc5df",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 223533,
+          "end": 223822,
+          "line": 3290,
+          "key": "/source_cce066bb1e222461de3c9798",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 223828,
+          "end": 224128,
+          "line": 3291,
+          "key": "/source_29ef3fd908bde65cd16a5f56",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 224134,
+          "end": 224297,
+          "line": 3292,
+          "key": "/source_27956a6042bc4d893d37b8ad",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 224358,
+          "end": 224537,
+          "line": 3295,
+          "key": "/source_86ed1553bae86d6ffe549643",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 224555,
+          "end": 224599,
+          "line": 3297,
+          "key": "/source_404925e31dfbc689b801d205",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 224607,
+          "end": 224679,
+          "line": 3298,
+          "key": "/source_2ed595d87e1378d8c3ba00b1",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 224693,
+          "end": 224744,
+          "line": 3300,
+          "key": "/source_b50f92422502df03b95325c8",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 224817,
+          "end": 224867,
+          "line": 3302,
+          "key": "/source_63fd4ccd35b303693547d277",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 224875,
+          "end": 224939,
+          "line": 3303,
+          "key": "/source_06ac6b578505e43ce37750b6",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 225020,
+          "end": 225077,
+          "line": 3306,
+          "key": "/source_967c2653b27e9288ba33888a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 225085,
+          "end": 225150,
+          "line": 3307,
+          "key": "/source_d0f02a232897a04d928d8dbe",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 225158,
+          "end": 225274,
+          "line": 3308,
+          "key": "/source_a3ffbd5ff410347b74618596",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 225282,
+          "end": 225339,
+          "line": 3309,
+          "key": "/source_786fef33c65156edb8b7025d",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 225390,
+          "end": 225432,
+          "line": 3313,
+          "key": "/source_676f3ef184f28cf5bb3b955d",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 225438,
+          "end": 225646,
+          "line": 3314,
+          "key": "/source_a2315e72f781759dd2a81622",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 225448,
+              "end": 225484,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 225532,
+              "end": 225570,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 225652,
+          "end": 225863,
+          "line": 3315,
+          "key": "/source_37e1a67e1eaf654967c9293b",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 225661,
+              "end": 225705,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 225745,
+              "end": 225763,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 225869,
+          "end": 226090,
+          "line": 3316,
+          "key": "/source_2ceffec370a3143e7624922c",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 225882,
+              "end": 225961,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 226096,
+          "end": 226470,
+          "line": 3317,
+          "key": "/source_040f32c5aa038b2f3cd33356",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 226112,
+              "end": 226192,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 226228,
+              "end": 226381,
+              "kind": "ConditionalExpression"
+            }
+          ]
+        },
+        {
+          "start": 226587,
+          "end": 226872,
+          "line": 3320,
+          "key": "/source_6f74f30e95ee2378398021ad",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 226621,
+              "end": 226665,
+              "kind": "BinaryExpression"
+            }
+          ]
+        },
+        {
+          "start": 226883,
+          "end": 227069,
+          "line": 3321,
+          "key": "/source_b5c80fd72db422808f5c6249",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 226906,
+              "end": 226950,
+              "kind": "BinaryExpression"
+            }
+          ]
+        },
+        {
+          "start": 227121,
+          "end": 227268,
+          "line": 3323,
+          "key": "/source_6c7572dc9e54b9135cbb4cda",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 227279,
+          "end": 227348,
+          "line": 3324,
+          "key": "/source_ad5f68c0b3cbdb0a7735ee70",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 227429,
+          "end": 227724,
+          "line": 3327,
+          "key": "/source_b51dce8e3b8bdbf6f4cd879c",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 227460,
+              "end": 227505,
+              "kind": "BinaryExpression"
+            }
+          ]
+        },
+        {
+          "start": 227776,
+          "end": 228086,
+          "line": 3329,
+          "key": "/source_5e17ab8e3b9157cc604cdd8c",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 228097,
+          "end": 228263,
+          "line": 3330,
+          "key": "/source_c8297f33855bca1f79114917",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 228312,
+          "end": 228516,
+          "line": 3331,
+          "key": "/source_e040d1fc0461b1a11906e3a6",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 228832,
+          "end": 229159,
+          "line": 3335,
+          "key": "/source_0f25f788353a6be736938188",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 228835,
+              "end": 228884,
+              "kind": "ConditionalExpression"
+            }
+          ]
+        },
+        {
+          "start": 229164,
+          "end": 229448,
+          "line": 3335,
+          "key": "/source_09af7b76816b9376e8878892",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 229458,
+          "end": 229901,
+          "line": 3336,
+          "key": "/source_7244dab6ddd3065472477bd9",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 229953,
+          "end": 230413,
+          "line": 3338,
+          "key": "/source_489abf7a35e07eebf6c9cf9e",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 230424,
+          "end": 230620,
+          "line": 3339,
+          "key": "/source_0f97a9f6a4e900ff5a913be5",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 230672,
+          "end": 230895,
+          "line": 3341,
+          "key": "/source_fdfb77e4148c0e874979df7f",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 230906,
+          "end": 231012,
+          "line": 3342,
+          "key": "/source_4fda61213ae1124ecc88db9b",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 231061,
+          "end": 231280,
+          "line": 3343,
+          "key": "/source_378779917962ca8425b4d5b5",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 231643,
+          "end": 232067,
+          "line": 3347,
+          "key": "/source_13f3408df1aebf23985890cf",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 231646,
+              "end": 231695,
+              "kind": "ConditionalExpression"
+            }
+          ]
+        },
+        {
+          "start": 232072,
+          "end": 232435,
+          "line": 3347,
+          "key": "/source_88355c08b660bee317f334f7",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 232486,
+          "end": 232776,
+          "line": 3348,
+          "key": "/source_a17454c3c714d3ddbb5d6266",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 232781,
+          "end": 233176,
+          "line": 3348,
+          "key": "/source_d386c9f18b824c8a55a0c98c",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 233293,
+          "end": 233627,
+          "line": 3351,
+          "key": "/source_b165cde1113ab59c31f3bad4",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 233640,
+          "end": 233808,
+          "line": 3352,
+          "key": "/source_398782e872e0ee3fd3873eee",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 233890,
+          "end": 234450,
+          "line": 3356,
+          "key": "/source_397038dced6f869d10afe719",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 233900,
+              "end": 233943,
+              "kind": "ConditionalExpression"
+            }
+          ]
+        },
+        {
+          "start": 234458,
+          "end": 234915,
+          "line": 3357,
+          "key": "/source_6242d25ce23be2e59b2651df",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 235008,
+          "end": 235125,
+          "line": 3360,
+          "key": "/source_06fe8e8ed312ac070de6e484",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 235194,
+          "end": 235625,
+          "line": 3363,
+          "key": "/source_53846b329caaae07cea89324",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 235873,
+          "end": 236071,
+          "line": 3366,
+          "key": "/source_d021d514e974ee88d96d5d99",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 236084,
+          "end": 236144,
+          "line": 3367,
+          "key": "/source_58bd221dd0776f1d84f15346",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 236150,
+          "end": 236950,
+          "line": 3368,
+          "key": "/source_052e09965ffb6dca2ba17ff5",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 236226,
+              "end": 236417,
+              "kind": "ConditionalExpression"
+            },
+            {
+              "start": 236507,
+              "end": 236633,
+              "kind": "ConditionalExpression"
+            },
+            {
+              "start": 236636,
+              "end": 236732,
+              "kind": "ConditionalExpression"
+            },
+            {
+              "start": 236735,
+              "end": 236794,
+              "kind": "ConditionalExpression"
+            },
+            {
+              "start": 236797,
+              "end": 236861,
+              "kind": "ConditionalExpression"
+            },
+            {
+              "start": 236864,
+              "end": 236947,
+              "kind": "ConditionalExpression"
+            }
+          ]
+        },
+        {
+          "start": 237056,
+          "end": 237144,
+          "line": 3374,
+          "key": "/source_dbac3e4954e6ef69c4dc3c55",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "modelInput",
+          "paramLocations": [
+            {
+              "start": 237106,
+              "end": 237117,
+              "kind": "Identifier"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/quest-skeletons-production.ts",
+      "beforeHash": "1e5752a14c2395ed8eafd6e7f0ee48b074b583a9defaf969b9a06427930aa247",
+      "afterHash": "6d0950781080d043700bdc00fee35e9f22f042f85a22e3b841fe1b94f11a34e6",
+      "origins": [
+        {
+          "start": 53593,
+          "end": 53759,
+          "line": 956,
+          "key": "/source_d6fe5fda3bbb7f7220136a19",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 53765,
+          "end": 53998,
+          "line": 957,
+          "key": "/source_567695a1591e0df1a877da94",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 53782,
+              "end": 53809,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 54004,
+          "end": 54181,
+          "line": 958,
+          "key": "/source_ec1b3ddcb0ee57f70d020506",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 54187,
+          "end": 54513,
+          "line": 959,
+          "key": "/source_3e24313cdca779c9a0038181",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 54519,
+          "end": 54662,
+          "line": 960,
+          "key": "/source_56f70c448b5c6e7589fa1e75",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 54668,
+          "end": 54799,
+          "line": 961,
+          "key": "/source_bdf80f7af30a747fd73fb41b",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 54805,
+          "end": 54827,
+          "line": 962,
+          "key": "/source_25cf72b879fcb484b2b03bc0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 54833,
+          "end": 55416,
+          "line": 963,
+          "key": "/source_032fce7f9f6f36f767f0435a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 55942,
+          "end": 56036,
+          "line": 978,
+          "key": "/source_03fb51448a4afa78d377d905",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 55991,
+              "end": 56008,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/region-narrative-packs-production.ts",
+      "beforeHash": "519f9d658acb5cded32f1e8b644a1b1fda04b95e6568ec126304c8ba0d0bfc65",
+      "afterHash": "0393a91ea18eed9a794519ea2b3e90fe822a015d4339ba9257d191a28d5071bc",
+      "origins": [
+        {
+          "start": 70872,
+          "end": 71009,
+          "line": 1228,
+          "key": "/source_50c7b2d4a8a298c7dda31d7d",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 71015,
+          "end": 71296,
+          "line": 1229,
+          "key": "/source_063ae29f85790844db738ea1",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 71024,
+              "end": 71061,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 71100,
+              "end": 71150,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 71163,
+              "end": 71212,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 71225,
+              "end": 71273,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 71302,
+          "end": 71488,
+          "line": 1230,
+          "key": "/source_e142dcced612f7af68fdec9a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 71494,
+          "end": 71779,
+          "line": 1231,
+          "key": "/source_139f38f79dbbced607ea4064",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 71520,
+              "end": 71551,
+              "kind": "CallExpression"
+            },
+            {
+              "start": 71579,
+              "end": 71608,
+              "kind": "CallExpression"
+            },
+            {
+              "start": 71636,
+              "end": 71663,
+              "kind": "CallExpression"
+            },
+            {
+              "start": 71681,
+              "end": 71716,
+              "kind": "CallExpression"
+            },
+            {
+              "start": 71738,
+              "end": 71767,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 71785,
+          "end": 71903,
+          "line": 1232,
+          "key": "/source_38f4bcfc4ea15f90b6433c42",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 71909,
+          "end": 72105,
+          "line": 1233,
+          "key": "/source_c905c7b68bdd602cd612407b",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 72111,
+          "end": 72257,
+          "line": 1234,
+          "key": "/source_87afedc1f91b69b969b04b23",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 72325,
+          "end": 72514,
+          "line": 1236,
+          "key": "/source_2657f2d7676e01788be65f54",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 72522,
+          "end": 72687,
+          "line": 1237,
+          "key": "/source_45348a93e79c6bbd72a498a2",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 72695,
+          "end": 72869,
+          "line": 1238,
+          "key": "/source_b1425c477518ff985aa94023",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 72877,
+          "end": 73126,
+          "line": 1239,
+          "key": "/source_11c831b612845e3d37395085",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 73145,
+          "end": 73228,
+          "line": 1241,
+          "key": "/source_a95803c7763871ace41818f6",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 73234,
+          "end": 73256,
+          "line": 1242,
+          "key": "/source_25cf72b879fcb484b2b03bc0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 73318,
+          "end": 75085,
+          "line": 1244,
+          "key": "/source_3d608cd0dcd817f638094a1d",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 75094,
+          "end": 76702,
+          "line": 1245,
+          "key": "/source_27c99a081935db901533f92b",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 77240,
+          "end": 77348,
+          "line": 1260,
+          "key": "/source_2411db734b41ad28ab360012",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 77296,
+              "end": 77313,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/region-skeleton.ts",
+      "beforeHash": "0f21b20bceb372ae395ba7458ed1c5524d6e23c787679f144e044787b1749b2c",
+      "afterHash": "94e2ee5e0f04e022d65fbea6922cd946810aa91fccf62d043bb414f1a9b3eb2c",
+      "origins": [
+        {
+          "start": 52328,
+          "end": 52430,
+          "line": 982,
+          "key": "/source_2f641c90f2462210c51e21c6",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 52436,
+          "end": 52570,
+          "line": 983,
+          "key": "/source_6eb6dfd8ca8b128dabece1b6",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 52576,
+          "end": 52782,
+          "line": 984,
+          "key": "/source_130c2bf2ffb955510af00b3e",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 52585,
+              "end": 52620,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 52636,
+              "end": 52686,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 52690,
+              "end": 52740,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 52788,
+          "end": 52920,
+          "line": 985,
+          "key": "/source_d50dac6d5f075006e53efed1",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 52803,
+              "end": 52833,
+              "kind": "CallExpression"
+            },
+            {
+              "start": 52849,
+              "end": 52883,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 52926,
+          "end": 53052,
+          "line": 986,
+          "key": "/source_a5b5330a22ed164c121e6576",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 53058,
+          "end": 53197,
+          "line": 987,
+          "key": "/source_34460b53f362fdab61cf1e4f",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 53203,
+          "end": 53337,
+          "line": 988,
+          "key": "/source_95de2a4f13c627a7ef8aaae1",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 53343,
+          "end": 53468,
+          "line": 989,
+          "key": "/source_8fa84fba9282ade9cc9bb8ff",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 53474,
+          "end": 53613,
+          "line": 990,
+          "key": "/source_f5b19b012f17f236b56507fd",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 53619,
+          "end": 53641,
+          "line": 991,
+          "key": "/source_25cf72b879fcb484b2b03bc0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 54993,
+          "end": 55085,
+          "line": 1007,
+          "key": "/source_95fe3b0e49c89ca2261b3463",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 55040,
+              "end": 55057,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/scene-scripts-production.ts",
+      "beforeHash": "31c8429c618bf1b569482d0bf2ac39e6fefa57d0df58c122051ec0d5c01fe33b",
+      "afterHash": "9a1c4e6828e48a7cc2f80f96d6418548501143305ee674dc1b2db02f210e6ff7",
+      "origins": [
+        {
+          "start": 151994,
+          "end": 152095,
+          "line": 2321,
+          "key": "/source_6bbc5f3e3b39dd5e9681e1c6",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 152108,
+          "end": 152227,
+          "line": 2322,
+          "key": "/source_67fa697bbc0d4cabeb7b7165",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 152284,
+          "end": 152480,
+          "line": 2325,
+          "key": "/source_0e7cc4f0db15c8d849ac033e",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 152495,
+          "end": 152720,
+          "line": 2326,
+          "key": "/source_6fe176cf5a85172457ff43f0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 152761,
+          "end": 153025,
+          "line": 2328,
+          "key": "/source_421f2cc9270509b9feb56e75",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 152778,
+              "end": 152796,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 152895,
+              "end": 152982,
+              "kind": "ConditionalExpression"
+            }
+          ]
+        },
+        {
+          "start": 152936,
+          "end": 152973,
+          "line": 2328,
+          "key": "/source_5135bf8453b65d273262ff12",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 153040,
+          "end": 153209,
+          "line": 2329,
+          "key": "/source_1d88357dbcbbd43075bead0e",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 153069,
+              "end": 153087,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 153130,
+              "end": 153206,
+              "kind": "ConditionalExpression"
+            }
+          ]
+        },
+        {
+          "start": 153171,
+          "end": 153197,
+          "line": 2329,
+          "key": "/source_3b1301761357dd62fb6eedba",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 153262,
+          "end": 153294,
+          "line": 2331,
+          "key": "/source_d5bc538bbe41ba311e4d6264",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 153484,
+          "end": 153488,
+          "line": 2336,
+          "key": "/source_ec979d0ea0239265c896b373",
+          "kind": "string",
+          "purpose": "project-fixed-metadata",
+          "scope": "prompts"
+        },
+        {
+          "start": 153503,
+          "end": 153507,
+          "line": 2336,
+          "key": "/source_cd1e549bb8042cacdad7696d",
+          "kind": "string",
+          "purpose": "project-fixed-metadata",
+          "scope": "prompts"
+        },
+        {
+          "start": 153552,
+          "end": 153556,
+          "line": 2337,
+          "key": "/source_053461ce86d265729d98285c",
+          "kind": "string",
+          "purpose": "project-fixed-metadata",
+          "scope": "prompts"
+        },
+        {
+          "start": 153702,
+          "end": 153718,
+          "line": 2339,
+          "key": "/source_185952b4592f1494aef1248e",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 153707,
+              "end": 153716,
+              "kind": "BinaryExpression"
+            }
+          ]
+        },
+        {
+          "start": 153817,
+          "end": 153821,
+          "line": 2341,
+          "key": "/source_6aa29838a09c48fe99237bf2",
+          "kind": "string",
+          "purpose": "project-fixed-metadata",
+          "scope": "prompts"
+        },
+        {
+          "start": 153832,
+          "end": 153836,
+          "line": 2341,
+          "key": "/source_5ad8a6ce49fc5e3ca14713c8",
+          "kind": "string",
+          "purpose": "project-fixed-metadata",
+          "scope": "prompts"
+        },
+        {
+          "start": 153844,
+          "end": 153848,
+          "line": 2341,
+          "key": "/source_b09958f8d9bd99ee9baafffb",
+          "kind": "string",
+          "purpose": "project-fixed-metadata",
+          "scope": "prompts"
+        },
+        {
+          "start": 154188,
+          "end": 154232,
+          "line": 2351,
+          "key": "/source_a1a74b9de70f70ffec069565",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 154240,
+          "end": 154313,
+          "line": 2352,
+          "key": "/source_89e329bc5eba297165562b4f",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 154321,
+          "end": 154421,
+          "line": 2353,
+          "key": "/source_48df82194a37861ee36cbf65",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 154429,
+          "end": 154499,
+          "line": 2354,
+          "key": "/source_d02c244cef04810721bb47a6",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 154507,
+          "end": 154597,
+          "line": 2355,
+          "key": "/source_975f20464577ba5a710de2af",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 154605,
+          "end": 154683,
+          "line": 2356,
+          "key": "/source_1f1e28937e688e69d67c6c5c",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 154727,
+          "end": 154942,
+          "line": 2359,
+          "key": "/source_11937f4c36574db82beac4e9",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 154737,
+              "end": 154764,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 154950,
+          "end": 155122,
+          "line": 2360,
+          "key": "/source_8a1e0374162dfcb1f9df3efe",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 154970,
+              "end": 155006,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 155130,
+          "end": 155357,
+          "line": 2361,
+          "key": "/source_9952e4153e9ac0a5bf5dbe2a",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 155150,
+              "end": 155187,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 155365,
+          "end": 155518,
+          "line": 2362,
+          "key": "/source_54813bcd3a9d757084b269a7",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 155381,
+              "end": 155426,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 155526,
+          "end": 155688,
+          "line": 2363,
+          "key": "/source_c18f003c807524292898e17f",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 155552,
+              "end": 155601,
+              "kind": "BinaryExpression"
+            }
+          ]
+        },
+        {
+          "start": 155696,
+          "end": 155858,
+          "line": 2364,
+          "key": "/source_29bbce7ff7f5d65fc0763b04",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 155724,
+              "end": 155775,
+              "kind": "BinaryExpression"
+            }
+          ]
+        },
+        {
+          "start": 155866,
+          "end": 155901,
+          "line": 2365,
+          "key": "/source_681523ac62d19becdb4a6495",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 155909,
+          "end": 156135,
+          "line": 2366,
+          "key": "/source_47df77c140d786a2de846b0e",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 156209,
+          "end": 156253,
+          "line": 2371,
+          "key": "/source_a1a74b9de70f70ffec069565",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 156259,
+          "end": 156333,
+          "line": 2372,
+          "key": "/source_9e3fd3b536bbb613e75ae726",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 156339,
+          "end": 156403,
+          "line": 2373,
+          "key": "/source_8bdfafe986beeb702a73ed15",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 156409,
+          "end": 156502,
+          "line": 2374,
+          "key": "/source_80894effb513fc06d036de27",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 156540,
+          "end": 156755,
+          "line": 2377,
+          "key": "/source_11937f4c36574db82beac4e9",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 156550,
+              "end": 156577,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 156761,
+          "end": 156873,
+          "line": 2378,
+          "key": "/source_2661bdca5fac676f7919800d",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 156781,
+              "end": 156817,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 156879,
+          "end": 156991,
+          "line": 2379,
+          "key": "/source_462efec0ce9d748142a64239",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 156899,
+              "end": 156936,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 156997,
+          "end": 157159,
+          "line": 2380,
+          "key": "/source_8cbd2e7743e694e9dea7fef9",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 157013,
+              "end": 157058,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 157165,
+          "end": 157195,
+          "line": 2381,
+          "key": "/source_b403806bcc583d343676ecea",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 157201,
+          "end": 157363,
+          "line": 2382,
+          "key": "/source_8985a5604962f1c52b1f7a60",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 157880,
+          "end": 157965,
+          "line": 2392,
+          "key": "/source_95a997ee68bc9b2568ba0373",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultRunner",
+          "paramLocations": [
+            {
+              "start": 157922,
+              "end": 157939,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 153533,
+          "end": 153537,
+          "line": 2337,
+          "key": "/source_b10ea2d00c320b52682d49c5",
+          "kind": "string",
+          "purpose": "prompt-example",
+          "scope": "prompts"
+        }
+      ],
+      "handoffs": 2
+    },
+    {
+      "file": "src/lib/open-world/significant-threads-production.ts",
+      "beforeHash": "2980c3c69e310440e4576c264315ff3c795df6be8d4524d802c8a39cba1b8e15",
+      "afterHash": "15c1f0a6f4c1ff6dc337c11c8ccc5c0f2f2eda6062de148481fd7d8ca78af2a9",
+      "origins": [
+        {
+          "start": 49984,
+          "end": 50128,
+          "line": 883,
+          "key": "/source_b6fe210ec5c86388ef5fb63f",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 50134,
+          "end": 50303,
+          "line": 884,
+          "key": "/source_fcee8325f69699e3b057fa53",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 50143,
+              "end": 50192,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 50309,
+          "end": 50421,
+          "line": 885,
+          "key": "/source_5bcf23daa3431b1915876923",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 50427,
+          "end": 50571,
+          "line": 886,
+          "key": "/source_897abe9299f3f9a4659a30bd",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 50577,
+          "end": 50782,
+          "line": 887,
+          "key": "/source_df06dd1b387ba1540ccbb5eb",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 50592,
+              "end": 50625,
+              "kind": "CallExpression"
+            },
+            {
+              "start": 50639,
+              "end": 50677,
+              "kind": "CallExpression"
+            },
+            {
+              "start": 50691,
+              "end": 50729,
+              "kind": "CallExpression"
+            },
+            {
+              "start": 50749,
+              "end": 50779,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 50788,
+          "end": 50920,
+          "line": 888,
+          "key": "/source_2f7bbca8925355dfb2799f94",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 50926,
+          "end": 51102,
+          "line": 889,
+          "key": "/source_5bd0d707b728fdd012dc8a7a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 51108,
+          "end": 51233,
+          "line": 890,
+          "key": "/source_ada7525537ea71039d33614b",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 51239,
+          "end": 51347,
+          "line": 891,
+          "key": "/source_306b74f222caadf6825ed9a9",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 51353,
+          "end": 51375,
+          "line": 892,
+          "key": "/source_25cf72b879fcb484b2b03bc0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 52832,
+          "end": 52934,
+          "line": 908,
+          "key": "/source_e2de0405d7b1a4f54d0ae92c",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 52885,
+              "end": 52902,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/source-curation.ts",
+      "beforeHash": "405864b8b91f1bac055fc408cfd4ff6f427e08372262667f29b80368cc7fe99c",
+      "afterHash": "28e94ed7b360ae8dd786994584488b58c973171e32c5a428d6dcc52f10f46131",
+      "origins": [
+        {
+          "start": 35278,
+          "end": 35312,
+          "line": 708,
+          "key": "/source_fb20dc53d915d613fb23936a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35318,
+          "end": 35361,
+          "line": 709,
+          "key": "/source_0ddbe32867f795a83fea1def",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 35325,
+              "end": 35339,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 35367,
+          "end": 35405,
+          "line": 710,
+          "key": "/source_e4d844233ff3e2010a1353dc",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35411,
+          "end": 35494,
+          "line": 711,
+          "key": "/source_2f32033f7f18c68bf15f22d8",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35500,
+          "end": 35565,
+          "line": 712,
+          "key": "/source_233a0c8dd3bf1b5dfd0afe0d",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35571,
+          "end": 35652,
+          "line": 713,
+          "key": "/source_a806e3a6126ae383b2582f29",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35658,
+          "end": 35725,
+          "line": 714,
+          "key": "/source_377d171172c8acbd2f1399d2",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35731,
+          "end": 35787,
+          "line": 715,
+          "key": "/source_464303603b1be9a4c44dad1a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35793,
+          "end": 35864,
+          "line": 716,
+          "key": "/source_e92c15f094f4097a40923939",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35870,
+          "end": 35953,
+          "line": 717,
+          "key": "/source_00bbc01c406b244a65c9c2d8",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 35959,
+          "end": 36012,
+          "line": 718,
+          "key": "/source_9fb7039bda02ad079db45d2e",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 35974,
+              "end": 36001,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 36018,
+          "end": 36105,
+          "line": 719,
+          "key": "/source_0c8385a38e6b60769cdfc5da",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 36047,
+              "end": 36076,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 36111,
+          "end": 36218,
+          "line": 720,
+          "key": "/source_da5b09e291d75c5766f30c50",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 36224,
+          "end": 36309,
+          "line": 721,
+          "key": "/source_def245d539b015a0b35568e4",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 36239,
+              "end": 36270,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 36315,
+          "end": 36382,
+          "line": 722,
+          "key": "/source_d3462def295feecbc49ff10a",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 36388,
+          "end": 36449,
+          "line": 723,
+          "key": "/source_6195f49277de698fc11956ad",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 36455,
+          "end": 36477,
+          "line": 724,
+          "key": "/source_25cf72b879fcb484b2b03bc0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 36483,
+          "end": 36893,
+          "line": 725,
+          "key": "/source_d03ae4c567aa8f77e799ee24",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 36899,
+          "end": 36971,
+          "line": 726,
+          "key": "/source_a9136ecebe80db9aa82a9cc1",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 36915,
+              "end": 36968,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 37006,
+          "end": 37144,
+          "line": 728,
+          "key": "/source_a75b76eafc0692375df5f7a5",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 40507,
+          "end": 40591,
+          "line": 789,
+          "key": "/source_17a14caf3a10ed178e4e19a6",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 40550,
+              "end": 40567,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/story-architecture.ts",
+      "beforeHash": "40a189b9ade951e53377fb8bf029d291b606e89bd98d491793df2ece2fb3ba3d",
+      "afterHash": "c37a11d29a089da291aeb3b0d7704d57bf143912ab8e0bd73a3421018433b964",
+      "origins": [
+        {
+          "start": 48387,
+          "end": 48468,
+          "line": 908,
+          "key": "/source_a5e7ec24a71b41a768d730c3",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 48474,
+          "end": 48604,
+          "line": 909,
+          "key": "/source_166f39c8e91895ca0bfa4ea0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 48610,
+          "end": 48721,
+          "line": 910,
+          "key": "/source_624e4221884af0e605ecf40c",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 48616,
+              "end": 48652,
+              "kind": "PropertyAccessExpression"
+            },
+            {
+              "start": 48664,
+              "end": 48699,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 48727,
+          "end": 48815,
+          "line": 911,
+          "key": "/source_c95687b4bbde20dca1d253fc",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 48821,
+          "end": 48936,
+          "line": 912,
+          "key": "/source_3b1d2203765d0895ed533ce4",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 48942,
+          "end": 49070,
+          "line": 913,
+          "key": "/source_4a829f0cad2183f12424f5c3",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 49076,
+          "end": 49272,
+          "line": 914,
+          "key": "/source_684e6ed52e31a8427088e6b5",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt",
+          "paramLocations": [
+            {
+              "start": 49105,
+              "end": 49127,
+              "kind": "CallExpression"
+            },
+            {
+              "start": 49149,
+              "end": 49178,
+              "kind": "CallExpression"
+            },
+            {
+              "start": 49216,
+              "end": 49250,
+              "kind": "CallExpression"
+            }
+          ]
+        },
+        {
+          "start": 49278,
+          "end": 49369,
+          "line": 915,
+          "key": "/source_28f0c8c31ff3b6d9aef55706",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 49375,
+          "end": 49486,
+          "line": 916,
+          "key": "/source_bbdffe43e6efb46dd5b430f5",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 49492,
+          "end": 49518,
+          "line": 917,
+          "key": "/source_c38de385d08f689a77cb62ea",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "systemPrompt"
+        },
+        {
+          "start": 51072,
+          "end": 51170,
+          "line": 933,
+          "key": "/source_2f20a3921d0f79103691b5de",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultModelRunner",
+          "paramLocations": [
+            {
+              "start": 51122,
+              "end": 51139,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    },
+    {
+      "file": "src/lib/open-world/system-finalize-production.ts",
+      "beforeHash": "de5a382964cf67333856a756ba3eb01b00adb03c4d2e8895fb9cd1ae522cce6b",
+      "afterHash": "1c9d37706e48e318f22f4abb4d2899225663110c0d82fabda49e4f09930fb23e",
+      "origins": [
+        {
+          "start": 59771,
+          "end": 59809,
+          "line": 865,
+          "key": "/source_31d656d38dcc29dba976f0e0",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 59817,
+          "end": 59871,
+          "line": 866,
+          "key": "/source_68004bec3106c57e122ec087",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 59879,
+          "end": 59950,
+          "line": 867,
+          "key": "/source_cc35149835a2d86471800e38",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 59988,
+          "end": 60086,
+          "line": 870,
+          "key": "/source_5ec910ce259b86b5ff12cdd5",
+          "kind": "template",
+          "purpose": "project-fixed-text",
+          "scope": "prompts",
+          "paramLocations": [
+            {
+              "start": 60012,
+              "end": 60043,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        },
+        {
+          "start": 60094,
+          "end": 60226,
+          "line": 871,
+          "key": "/source_2f4a16e871a3abfa4f9d8c0e",
+          "kind": "string",
+          "purpose": "project-fixed-text",
+          "scope": "prompts"
+        },
+        {
+          "start": 60728,
+          "end": 60801,
+          "line": 881,
+          "key": "/source_82b4dfb966c4f4f3e28b1564",
+          "kind": "template",
+          "purpose": "project-fixed-metadata",
+          "scope": "defaultRunner",
+          "paramLocations": [
+            {
+              "start": 60756,
+              "end": 60773,
+              "kind": "PropertyAccessExpression"
+            }
+          ]
+        }
+      ],
+      "handoffs": 1
+    }
+  ],
+  "additionalOrigins": [
+    {
+      "file": "src/lib/open-world/creator-production-start.ts",
+      "keys": [
+        "/source_b0aa9320f3d76e6c2d590a6f",
+        "/source_26e63c4e96d3db44dea6d556",
+        "/source_e70db49163e3f174bb27ccda"
+      ],
+      "role": "Existing new execution Brief instruction defaults only; confirmed author Brief unchanged"
+    },
+    {
+      "file": "src/lib/open-world/scene-scripts-production.ts",
+      "keys": [
+        "/source_952a8c5927990ddf1ed95232"
+      ],
+      "role": "Existing fragment input token estimate text follows the same captured language"
+    },
+    {
+      "file": "src/lib/open-world/production-model-protocol.ts",
+      "keys": [
+        "/source_06188ecd9c1e39def0dcec9a",
+        "/source_a9fcf407faed6e94c723598e"
+      ],
+      "role": "Actual shared atomic-context and untrusted-repair transport instructions"
+    }
+  ],
+  "master": {
+    "path": "i18n/translations.json",
+    "beforeHash": "f32414c29075590a263a3c6989046a5c7e7dc4a88c3abd090ea34da8d06164c5",
+    "afterHash": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+    "rows": 77687,
+    "cells": 466122,
+    "missing": 0,
+    "editedCells": [
+      {
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "locale": "zh-CN"
+      },
+      {
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "locale": "fr"
+      },
+      {
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "locale": "de"
+      },
+      {
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "locale": "it"
+      },
+      {
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "locale": "es"
+      },
+      {
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "locale": "zh-CN"
+      },
+      {
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "locale": "fr"
+      },
+      {
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "locale": "de"
+      },
+      {
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "locale": "it"
+      },
+      {
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "locale": "es"
+      }
+    ]
+  },
+  "runtime": {
+    "appKeys": 54615,
+    "playerKeys": 30238,
+    "cells": 509118,
+    "existingEdits": 20,
+    "addedCells": 6,
+    "edits": [
+      {
+        "file": "src/i18n/project-copy-player/de/0.json",
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy-player/de/6.json",
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy-player/de/b.json",
+        "key": "/source_b10ea2d00c320b52682d49c5",
+        "added": true
+      },
+      {
+        "file": "src/i18n/project-copy-player/en/b.json",
+        "key": "/source_b10ea2d00c320b52682d49c5",
+        "added": true
+      },
+      {
+        "file": "src/i18n/project-copy-player/es/0.json",
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy-player/es/6.json",
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy-player/es/b.json",
+        "key": "/source_b10ea2d00c320b52682d49c5",
+        "added": true
+      },
+      {
+        "file": "src/i18n/project-copy-player/fr/0.json",
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy-player/fr/6.json",
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy-player/fr/b.json",
+        "key": "/source_b10ea2d00c320b52682d49c5",
+        "added": true
+      },
+      {
+        "file": "src/i18n/project-copy-player/it/0.json",
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy-player/it/6.json",
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy-player/it/b.json",
+        "key": "/source_b10ea2d00c320b52682d49c5",
+        "added": true
+      },
+      {
+        "file": "src/i18n/project-copy-player/zh-CN/0.json",
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy-player/zh-CN/6.json",
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy-player/zh-CN/b.json",
+        "key": "/source_b10ea2d00c320b52682d49c5",
+        "added": true
+      },
+      {
+        "file": "src/i18n/project-copy/de/0.json",
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy/de/6.json",
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy/es/0.json",
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy/es/6.json",
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy/fr/0.json",
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy/fr/6.json",
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy/it/0.json",
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy/it/6.json",
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy/zh-CN/0.json",
+        "key": "/source_0e7cc4f0db15c8d849ac033e",
+        "added": false
+      },
+      {
+        "file": "src/i18n/project-copy/zh-CN/6.json",
+        "key": "/source_6fe176cf5a85172457ff43f0",
+        "added": false
+      }
+    ]
+  },
+  "sourceDelta": {
+    "scope": "30 changed application and type sources; full census remains the declared earlier snapshot",
+    "files": [
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorProductionStart.tsx",
+        "sha256": "344062f1902b42a6881ba6618729fecef9e9ca02e9580c90fe34b59ed092610c",
+        "bound": 44,
+        "pendingRoles": 0,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/crafting-economy-catalog-production.ts",
+        "sha256": "b6b3d97fb04ee6570fb122c04b8d1640916405ebb5e72405bd3c8ca1129180d6",
+        "bound": 58,
+        "pendingRoles": 12,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/creator-production-start.ts",
+        "sha256": "a6d38912b6148f4358f2771a6d886702e594960b5ed3aae28676eb7e06278dc8",
+        "bound": 3,
+        "pendingRoles": 55,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/encounter-catalog-production.ts",
+        "sha256": "97560f9bf7dd9cab1e04d8c27950892abb52716fbc9c0135fb721e894cb8b3d9",
+        "bound": 59,
+        "pendingRoles": 5,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/experience-design.ts",
+        "sha256": "966114bc8452728cb8c90dd50f2725b7b62aa2228915c83af8c6e484a2f8a511",
+        "bound": 89,
+        "pendingRoles": 2,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/gameplay-ruleset.ts",
+        "sha256": "f9f74cb27e6f5ecbc0081569f38ff952d43fc012a030c06be14cf325bce97a2e",
+        "bound": 55,
+        "pendingRoles": 2,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/item-reward-catalog-production.ts",
+        "sha256": "7b11a0a9cb2101114bc6da5bc2d050d42fb1fe75d87b41662afd75d7e9ee216f",
+        "bound": 78,
+        "pendingRoles": 14,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/mainline-production.ts",
+        "sha256": "19140464af527b5aaac32d20f7d6c258acd4bbd005bd25a8ab1bff46f163e320",
+        "bound": 65,
+        "pendingRoles": 2,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/map-interaction-catalog-production.ts",
+        "sha256": "d21a24aa7e685c3138b30200745ccfb2a960731998f69d12b921b6dfcf875fd9",
+        "bound": 42,
+        "pendingRoles": 3,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/npc-runtime-catalog-production.ts",
+        "sha256": "16853bc57f1e03a812865a0e5e96dc98d4eacfaa70463c933fe625a48bfe5b6b",
+        "bound": 78,
+        "pendingRoles": 15,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/player-build.ts",
+        "sha256": "3e4b27b4dea89c770c8c1447caf087724832613f5881a3fe8806fc384d7841e4",
+        "bound": 41,
+        "pendingRoles": 3,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/presentation-profile.ts",
+        "sha256": "216871bd69558b1f1962fd3e772fb6c879a3c915ca2f3e5f8f224c7eb540f749",
+        "bound": 39,
+        "pendingRoles": 20,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/production-executor.ts",
+        "sha256": "0b3ff87a08ad92c3ab4e303c6ccbaa8f0805b62138de9f01853832afa4b9c0cd",
+        "bound": 16,
+        "pendingRoles": 5,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/production-model-protocol.ts",
+        "sha256": "4c2468dc7fdf5f7a417d11546c1aac79e53b5dc100134047acb1b495941628f1",
+        "bound": 19,
+        "pendingRoles": 7,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/progression-catalogs-production.ts",
+        "sha256": "98136f4508df335ba230600247097680581e19487acf238d2f9cadbe490431d4",
+        "bound": 60,
+        "pendingRoles": 7,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/quality-review-production.ts",
+        "sha256": "228e1a0e91c8e045bba32db5af9c627395bff493429551b133a651682f744ab9",
+        "bound": 55,
+        "pendingRoles": 16,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/quest-finalize-production.ts",
+        "sha256": "abd794e99755f3911e73422547ac9be9539c2177756ff7480bb6f290e69b0912",
+        "bound": 253,
+        "pendingRoles": 85,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/quest-skeletons-production.ts",
+        "sha256": "6d0950781080d043700bdc00fee35e9f22f042f85a22e3b841fe1b94f11a34e6",
+        "bound": 64,
+        "pendingRoles": 5,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/region-narrative-packs-production.ts",
+        "sha256": "0393a91ea18eed9a794519ea2b3e90fe822a015d4339ba9257d191a28d5071bc",
+        "bound": 96,
+        "pendingRoles": 2,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/region-skeleton.ts",
+        "sha256": "94e2ee5e0f04e022d65fbea6922cd946810aa91fccf62d043bb414f1a9b3eb2c",
+        "bound": 75,
+        "pendingRoles": 2,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/scene-scripts-production.ts",
+        "sha256": "9a1c4e6828e48a7cc2f80f96d6418548501143305ee674dc1b2db02f210e6ff7",
+        "bound": 226,
+        "pendingRoles": 120,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/significant-threads-production.ts",
+        "sha256": "15c1f0a6f4c1ff6dc337c11c8ccc5c0f2f2eda6062de148481fd7d8ca78af2a9",
+        "bound": 70,
+        "pendingRoles": 2,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/source-curation.ts",
+        "sha256": "28e94ed7b360ae8dd786994584488b58c973171e32c5a428d6dcc52f10f46131",
+        "bound": 103,
+        "pendingRoles": 13,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/story-architecture.ts",
+        "sha256": "c37a11d29a089da291aeb3b0d7704d57bf143912ab8e0bd73a3421018433b964",
+        "bound": 74,
+        "pendingRoles": 2,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/open-world/system-finalize-production.ts",
+        "sha256": "1c9d37706e48e318f22f4abb4d2899225663110c0d82fabda49e4f09930fb23e",
+        "bound": 83,
+        "pendingRoles": 24,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/product-production/commands.ts",
+        "sha256": "de32887f303b0867edcee64c55c22df96892d36bed7f4116d0c308485c5631f9",
+        "bound": 232,
+        "pendingRoles": 3,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/product-production/contracts.ts",
+        "sha256": "f3a29515d7d2ae1debb7aed9ef685951f8b0d4d2d05f790708c7e8deeec38372",
+        "bound": 105,
+        "pendingRoles": 0,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/product-production/scheduler.ts",
+        "sha256": "679012cdca35c332181417235f4669e5a6b4508ec6bc52f29f1390a166e375fd",
+        "bound": 189,
+        "pendingRoles": 36,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/product-production/service.ts",
+        "sha256": "552d05fb31170c1e6d92d3e0c7f50fb94a0a2f6d2368453e9812a83c370e8399",
+        "bound": 91,
+        "pendingRoles": 46,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      {
+        "path": "src/lib/types/product-production.ts",
+        "sha256": "86b4cf624852b4ea0b385a3d930d752081669afab6470eac3fbd6b123609842f",
+        "bound": 0,
+        "pendingRoles": 0,
+        "parseErrors": 0,
+        "uncollected": 0
+      }
+    ],
+    "missing": [],
+    "newBindings": 291
+  },
+  "businessEquivalence": {
+    "scope": "21 complete producer sources, removing only declared fixed-copy reads and optional locale metadata",
+    "results": [
+      {
+        "file": "src/lib/open-world/crafting-economy-catalog-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/encounter-catalog-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/experience-design.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/gameplay-ruleset.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/item-reward-catalog-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/mainline-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/map-interaction-catalog-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/npc-runtime-catalog-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/player-build.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/presentation-profile.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/progression-catalogs-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/quality-review-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/quest-finalize-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/quest-skeletons-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/region-narrative-packs-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/region-skeleton.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/scene-scripts-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/significant-threads-production.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/source-curation.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/story-architecture.ts",
+        "valid": true
+      },
+      {
+        "file": "src/lib/open-world/system-finalize-production.ts",
+        "valid": true
+      }
+    ]
+  },
+  "resourceControls": {
+    "initialReads": 1656,
+    "initialInvalidPairs": 8,
+    "correction": "Two English-original schema/version control groups retained literally in the other five columns; ten exact cells changed, originals/keys/order unchanged.",
+    "correctedCells": 10,
+    "invalidAfterCorrection": 0,
+    "reviewRequired": 0
+  },
+  "checks": {
+    "distinctVitest": 23,
+    "wireAndStartUi": 17,
+    "englishStartLegacyAndRejections": 4,
+    "actualLegacyDispatcherAndRepair": 2,
+    "nodeAffectedRoute": 1,
+    "pureSixLocaleResourceReads": 1656,
+    "correctedCellsRechecked": 10,
+    "normalizedBusinessSources": 21,
+    "appAndAffectedTestTypeErrors": 0,
+    "lintWarnings": 0,
+    "realModelCalls": 0,
+    "externalRequests": 0,
+    "foregroundWindows": 0
+  },
+  "tests": [
+    {
+      "file": "tests/regression/R-I18N-open-world-production-wire.test.ts",
+      "scope": "Actual shared provider wrapper with one English request, exact mixed-language author JSON/repair data, stable permissions/budget/signal, zero external provider requests"
+    },
+    {
+      "file": "tests/regression/R-OPEN-WORLD5-creator-production-start-ui.test.tsx",
+      "scope": "16 cases including one English plan preview -> German UI -> unchanged English start plan and unchanged original author note"
+    },
+    {
+      "file": "tests/regression/R-OPEN-WORLD5-creator-production-start.test.ts",
+      "scope": "Four selected cases: actual English authorized Start/P0 scheduler, omitted-locale P0 compatibility, source/config/plan CAS failure, empty rights rejection; six language enum roundtrips, omitted field, eight invalid values and an unknown language field are checked inside the English case"
+    },
+    {
+      "file": "tests/regression/R-OPEN-WORLD3-experience-design.test.ts",
+      "scope": "Two existing actual dispatcher/validated P2 and durable author repair paths; same original contexts and candidate rules"
+    }
+  ],
+  "failuresAndCorrections": [
+    {
+      "evidence": "types-initial.json",
+      "finding": "One budget-only Context reader referenced execution outside its scope; corrected to its existing input.locale."
+    },
+    {
+      "evidence": "start-tests.log and start-diagnostic.log",
+      "finding": "A localized dispatcher patch initially landed in the similarly shaped P0 factory; it was moved to the actual product dispatcher. English and omitted-locale failures were rerun and passed; the two already-passed rejection cases were reused."
+    },
+    {
+      "evidence": "resources.json and corrected-cell-check.json",
+      "finding": "Eight foreign cell control checks failed for schema/version. Ten translated cells were corrected and rechecked; earlier successful resource checks were reused."
+    }
+  ],
+  "evidenceDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261211-open-world-instructions-v1",
+  "evidence": {
+    "types.json": {
+      "sha256": "7caecc8394c5b09f371b323d1547e5fcdbf7f917b77df8b0c984bea7da2d6243"
+    },
+    "wire-ui-tests.log": {
+      "sha256": "1a1cf85b0956eba2980650286623f9047da0e8e93dc1de2c9ac5ed1072375a98"
+    },
+    "start-tests.log": {
+      "sha256": "e156ec143e5aca9f6daff84f11267e694aa1c99689a8fd1856b7261de697b71c"
+    },
+    "start-diagnostic.log": {
+      "sha256": "2f31663f098987908c3767ff3e92b8c0de17da2c1ef57c2354ae224f8cdef4ea"
+    },
+    "start-accepted.log": {
+      "sha256": "86b9b3413d45dd3b8af707aa1d39555ff73fbd9fd018bda7c1e79053bb4aeea7"
+    },
+    "formal-protocol-tests.log": {
+      "sha256": "6c15d89f50f708b8c187d8008536fa35f0d48d245287d3669d097d793725f3d8"
+    },
+    "route.log": {
+      "sha256": "dca0099a6686595445256fcfe78a0fadd1abd92f5c0ce5b0581e2fb676eb4abe"
+    },
+    "lint-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tooling-lint.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "canonical-check.log": {
+      "sha256": "fda0a87face801b94815eb0a31650ec8f013213b45600e98ef6653177a291c16"
+    },
+    "projection-final.log": {
+      "sha256": "76224477325a749de291bb0d36a4bfee1e0b517014e349991993d318c33f9d1c"
+    },
+    "novel-projection.log": {
+      "sha256": "1cd4d183e922dd3fae45fc3fa908a5f2d940c296429f318de375bec205e29843"
+    },
+    "builtin-projection.log": {
+      "sha256": "ff5a63b1041c8f75e1167915200a99b074ac3e919a396df0e128c0f97fdada1e"
+    }
+  },
+  "limitations": [
+    "The full discovery census remains the declared 17d296e02 working-copy snapshot; this receipt adds a 30-source delta only.",
+    "Other deterministic compiler defaults, complete context/prompt surfaces, source-role reviews, client/player/media/language-rule coverage and final project acceptance remain unfinished.",
+    "The final 62,556 source-row gate and ready:false remain unchanged. No push, merge, deployment or release."
+  ],
+  "cleanup": {
+    "ownedDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261211-open-world-instructions-v1",
+    "ownership": "Created in this goal turn; no open files reported by lsof; Git source, unique failure/accepted logs, typed evidence and the reusable business verifier retained. Duplicate summaries now live in the committed receipt.",
+    "removed": [
+      {
+        "name": "plan.json",
+        "bytes": 229332,
+        "allocatedBytesBefore": 229376
+      },
+      {
+        "name": "business-equivalence.json",
+        "bytes": 2176,
+        "allocatedBytesBefore": 4096
+      },
+      {
+        "name": "source-delta.json",
+        "bytes": 7717,
+        "allocatedBytesBefore": 8192
+      },
+      {
+        "name": "resource-diff.json",
+        "bytes": 5220,
+        "allocatedBytesBefore": 8192
+      },
+      {
+        "name": "plan.mjs",
+        "bytes": 2933,
+        "allocatedBytesBefore": 4096
+      },
+      {
+        "name": "apply.mjs",
+        "bytes": 6805,
+        "allocatedBytesBefore": 8192
+      },
+      {
+        "name": "record.mjs",
+        "bytes": 10983,
+        "allocatedBytesBefore": 12288
+      },
+      {
+        "name": "source-delta.mjs",
+        "bytes": 2293,
+        "allocatedBytesBefore": 4096
+      },
+      {
+        "name": "resource-diff.mjs",
+        "bytes": 3221,
+        "allocatedBytesBefore": 4096
+      }
+    ],
+    "logicalBytesRemoved": 270680,
+    "allocatedBytesBefore": 282624
+  },
+  "derivedPromptManifests": {
+    "paths": [
+      "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+      "docs/roadmap/internationalization-novel-prompt-manifest.json"
+    ],
+    "change": "Only the master table SHA was refreshed; template sources, resource values and reviewed consumer facts are unchanged."
+  }
+}

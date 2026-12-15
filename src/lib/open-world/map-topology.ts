@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TextOpenWorldParsedModulesV1 } from '../types'
 import { parseTextOpenWorldModulesV1 } from './modules'
 
@@ -50,7 +52,7 @@ export interface TextOpenWorldRoutePlanV1 {
   steps: TextOpenWorldRouteStepV1[]
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-map] ${message}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_91f5afb3b6bbabe0cfacb82d", `[text-open-world-map] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 
 function stableUnique(values: readonly string[]): string[] {
   return [...new Set(values)].sort((left, right) => left.localeCompare(right))
@@ -63,7 +65,7 @@ function destinationFor(edge: EdgeDefinition, fromLocationKey: string): string |
 }
 
 function bindingsForLocation(modules: TextOpenWorldParsedModulesV1, locationKey: string): TextOpenWorldLocationContentBindingsV1 {
-  const location = modules.world.locations.find(item => item.key === locationKey) ?? fail(`地点不存在:${locationKey}`)
+  const location = modules.world.locations.find(item => item.key === locationKey) ?? fail(((sfDetailP0)=>new SfProjectCopyText("/source_2ed99ab2b3b0c6c0e4113f41",`地点不存在:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(locationKey)))
   return {
     locationKey,
     // These are content candidates only. Arrival never executes a Scene or Quest.
@@ -127,10 +129,10 @@ export function projectTextOpenWorldMapConnectionsV1(input: {
   openEdgeKeys: readonly string[]
 }): TextOpenWorldMapConnectionV1[] {
   const modules = parseTextOpenWorldModulesV1(input.runtimePackage)
-  if (!modules.world.locations.some(location => location.key === input.currentLocationKey)) fail(`当前位置不存在:${input.currentLocationKey}`)
+  if (!modules.world.locations.some(location => location.key === input.currentLocationKey)) fail(((sfDetailP02)=>new SfProjectCopyText("/source_9a0e9b03fc5311371647c06a",`当前位置不存在:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(input.currentLocationKey)))
   const knownEdgeKeys = new Set(modules.world.edges.map(edge => edge.key))
-  if (new Set(input.openEdgeKeys).size !== input.openEdgeKeys.length) fail('openEdgeKeys不能重复')
-  input.openEdgeKeys.forEach(edgeKey => { if (!knownEdgeKeys.has(edgeKey)) fail(`openEdgeKeys包含未知道路:${edgeKey}`) })
+  if (new Set(input.openEdgeKeys).size !== input.openEdgeKeys.length) fail(new SfProjectCopyText("/source_5bd5fd6ff5bed65ecf71f166",'openEdgeKeys不能重复'))
+  input.openEdgeKeys.forEach(edgeKey => { if (!knownEdgeKeys.has(edgeKey)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_efd8d34ad6c9ddd7e1ff9c61",`openEdgeKeys包含未知道路:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(edgeKey))) })
   const openEdgeKeys = new Set(input.openEdgeKeys)
   return connectionsForLocation(modules, input.currentLocationKey, openEdgeKeys)
 }
@@ -157,12 +159,12 @@ export function planTextOpenWorldRouteFromModulesV1(input: {
 }): TextOpenWorldRoutePlanV1 | null {
   const { modules } = input
   const locationByKey = new Map(modules.world.locations.map(location => [location.key, location]))
-  if (!locationByKey.has(input.fromLocationKey)) fail(`出发地点不存在:${input.fromLocationKey}`)
-  if (!locationByKey.has(input.destinationLocationKey)) fail(`目标地点不存在:${input.destinationLocationKey}`)
+  if (!locationByKey.has(input.fromLocationKey)) fail(((sfDetailP04)=>new SfProjectCopyText("/source_64a2d41367232e5a059d062c",`出发地点不存在:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(input.fromLocationKey)))
+  if (!locationByKey.has(input.destinationLocationKey)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_28574dfcd12a8302d31608fc",`目标地点不存在:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(input.destinationLocationKey)))
   const allEdgeKeys = new Set(modules.world.edges.map(edge => edge.key))
   const allowedEdgeKeys = input.openEdgeKeys == null ? allEdgeKeys : new Set(input.openEdgeKeys)
-  if (input.openEdgeKeys && allowedEdgeKeys.size !== input.openEdgeKeys.length) fail('openEdgeKeys不能重复')
-  allowedEdgeKeys.forEach(edgeKey => { if (!allEdgeKeys.has(edgeKey)) fail(`openEdgeKeys包含未知道路:${edgeKey}`) })
+  if (input.openEdgeKeys && allowedEdgeKeys.size !== input.openEdgeKeys.length) fail(new SfProjectCopyText("/source_5bd5fd6ff5bed65ecf71f166",'openEdgeKeys不能重复'))
+  allowedEdgeKeys.forEach(edgeKey => { if (!allEdgeKeys.has(edgeKey)) fail(((sfDetailP06)=>new SfProjectCopyText("/source_efd8d34ad6c9ddd7e1ff9c61",`openEdgeKeys包含未知道路:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(edgeKey))) })
   if (input.fromLocationKey === input.destinationLocationKey) {
     return {
       fromLocationKey: input.fromLocationKey,

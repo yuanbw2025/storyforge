@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldDerivedPlayerStatBreakdownV1,
   TextOpenWorldDerivedPlayerStatKeyV1,
@@ -18,20 +20,20 @@ type Attributes = { power: number; vitality: number; agility: number }
 type Component = TextOpenWorldDerivedPlayerStatBreakdownV1['components'][number]
 type Equipment = TextOpenWorldParsedModulesV1['items']['items'][number]
 
-function fail(message: string): never { throw new Error(`[text-open-world-player-stats] ${message}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_fcb67227f62c46469dd13bd7", `[text-open-world-player-stats] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 
-function finite(value: unknown, label: string, minimum: number, maximum: number): number {
+function finite(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
-    fail(`${label}必须是${minimum}到${maximum}之间的有限数值`)
+    fail(((sfDetailP0,sfDetailP1,sfDetailP2)=>new SfProjectCopyText("/source_7faa3a5cfcbbf269d94f4388",`${sfDetailP0}必须是${sfDetailP1}到${sfDetailP2}之间的有限数值`,{p0:sfDetailP0,p1:sfDetailP1,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)))
   }
   return value
 }
 
-function exactKeys(value: object, expected: readonly string[], label: string) {
+function exactKeys(value: object, expected: readonly string[], label: string | SfProjectCopyFragment) {
   const actual = Object.keys(value).sort()
   const canonical = [...expected].sort()
   if (actual.length !== canonical.length || actual.some((key, index) => key !== canonical[index])) {
-    fail(`${label}字段不符合合同:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP12)=>new SfProjectCopyText("/source_8525acdc7fe0ddd6ec4dbae5",`${sfDetailP02}字段不符合合同:${sfDetailP12}`,{p0:sfDetailP02,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
@@ -47,10 +49,10 @@ function equippedItems(
   exactKeys(slots, ['weapon', 'armor', 'accessory'], 'equippedItemKeyBySlot')
   const result: Equipment[] = []
   for (const [slot, itemKey] of Object.entries(slots)) {
-    if (!['weapon', 'armor', 'accessory'].includes(slot)) fail(`未知装备位:${slot}`)
+    if (!['weapon', 'armor', 'accessory'].includes(slot)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_0ad6fc374f29c1e84b9c1e4c",`未知装备位:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(slot)))
     if (itemKey == null) continue
     const item = modules.items.items.find(candidate => candidate.key === itemKey)
-    if (!item || item.kind !== 'equipment' || item.equipmentSlotKey !== slot) fail(`装备引用无效:${slot}:${itemKey}`)
+    if (!item || item.kind !== 'equipment' || item.equipmentSlotKey !== slot) fail(((sfDetailP04,sfDetailP13)=>new SfProjectCopyText("/source_2c06e59b3c88b9aab709b274",`装备引用无效:${sfDetailP04}:${sfDetailP13}`,{p0:sfDetailP04,p1:sfDetailP13}))(sfCopyParameter(slot),sfCopyParameter(itemKey)))
     result.push(item)
   }
   return result
@@ -82,8 +84,8 @@ export function deriveTextOpenWorldEquipmentSkillPowerFromModulesV1(input: {
   for (const item of equippedItems(input.modules, input.equippedItemKeyBySlot)) {
     const modifier = item.statModifiers.skillPower
     if (modifier == null) continue
-    total += finite(modifier, `${item.key}.skillPower`, -MAX_DERIVED_STAT, MAX_DERIVED_STAT)
-    if (!Number.isFinite(total) || Math.abs(total) > MAX_DERIVED_STAT) fail('skillPower计算溢出')
+    total += finite(modifier, sfCopyPath(["",".skillPower"],[sfCopyParameter(item.key)]), -MAX_DERIVED_STAT, MAX_DERIVED_STAT)
+    if (!Number.isFinite(total) || Math.abs(total) > MAX_DERIVED_STAT) fail(new SfProjectCopyText("/source_7fbb5db8f5abc8585341f621",'skillPower计算溢出'))
   }
   return rounded(total)
 }
@@ -96,7 +98,7 @@ function breakdown(input: {
   maximum: number
 }): TextOpenWorldDerivedPlayerStatBreakdownV1 {
   const rawValue = rounded(input.components.reduce((sum, component) => sum + component.value, 0))
-  if (!Number.isFinite(rawValue) || Math.abs(rawValue) > MAX_DERIVED_STAT) fail(`${input.semanticKey}计算溢出`)
+  if (!Number.isFinite(rawValue) || Math.abs(rawValue) > MAX_DERIVED_STAT) fail(((sfDetailP05)=>new SfProjectCopyText("/source_4dae03cd882f65c0c9296b9f",`${sfDetailP05}计算溢出`,{p0:sfDetailP05}))(sfCopyParameter(input.semanticKey)))
   const value = rounded(Math.min(input.maximum, Math.max(input.minimum, rawValue)))
   return { ...input, components: structuredClone(input.components), rawValue, value }
 }
@@ -110,7 +112,7 @@ export function deriveTextOpenWorldPlayerStatsFromModulesV1(input: {
 }): TextOpenWorldDerivedPlayerStatsV1 {
   const { modules } = input
   const level = finite(input.level, 'level', 1, modules.progression.rules.maximumLevel)
-  if (!Number.isInteger(level)) fail('level必须是整数')
+  if (!Number.isInteger(level)) fail(new SfProjectCopyText("/source_e6598d635afa4697e57323c5",'level必须是整数'))
   exactKeys(input.attributes, ['power', 'vitality', 'agility'], 'attributes')
   const power = finite(input.attributes.power, 'attributes.power', 0, 10_000)
   const vitality = finite(input.attributes.vitality, 'attributes.vitality', 0, 10_000)

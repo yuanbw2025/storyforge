@@ -1,0 +1,301 @@
+{
+  "schema": "storyforge.i18n.production-diagnostics-and-language-freedom.v1",
+  "baseCommit": "4ee87754f3ac9d70e6fba9270c2c2c9157d42fbe",
+  "sourceState": "working-copy-content-hashes",
+  "diagnostics": {
+    "newReaders": 207,
+    "selectedKeys": 196,
+    "sixLocaleReads": 1176,
+    "sourceTranslationComparisons": 980,
+    "issues": [],
+    "helpers": [
+      "fail.message",
+      "record.label",
+      "exactKeys.label",
+      "text.label",
+      "key.label",
+      "modelReferenceKey.label",
+      "canonicalModelKeys.label",
+      "integer.label",
+      "enumValue.label",
+      "textArray.label",
+      "jsonValue.label",
+      "visualReviewCategory.label",
+      "visualReviewScore.label",
+      "parseVisualReviewIssuesV1.label"
+    ],
+    "sourceSelfComparisons": 196
+  },
+  "master": {
+    "rows": 77577,
+    "nullCells": 0,
+    "changedCells": 8,
+    "changedRows": 3,
+    "unchangedCells": 465454,
+    "changes": [
+      {
+        "catalog": "domain:product-production",
+        "key": "/executor527",
+        "locale": "zh-CN",
+        "previous": "successConsequence 和 failureForwardConsequence 是玩家会直接读到的自然语言叙事，必须各写一句完整简体中文，说清玩家当下看到的结果及新局面。这两个字段严禁填写 flag.quest.main=true、flag_quest_main_true、item.obtained、relationship.neilo.trust 等机器状态、key、赋值式、布尔值或英文标识符。机器状态只能放入 persistentEffectKeys，且必须使用合法稳定 key。错误示例：successConsequence=\"flag.quest.main.teacher.hint.received=true\"；正确示例：successConsequence=\"守钟人交出导师留下的线索，新的追查目标因此开放。\"。",
+        "current": "successConsequence 和 failureForwardConsequence 是玩家会直接读到的自然语言叙事，必须各写一句完整的自然语言叙事，说清玩家当下看到的结果及新局面。这两个字段严禁填写 flag.quest.main=true、flag_quest_main_true、item.obtained、relationship.neilo.trust 等机器状态、key、赋值式、布尔值或机读标识符。机器状态只能放入 persistentEffectKeys，且必须使用合法稳定 key。错误示例：successConsequence=\"flag.quest.main.teacher.hint.received=true\"；正确示例：successConsequence=\"守钟人交出导师留下的线索，新的追查目标因此开放。\"。"
+      },
+      {
+        "catalog": "domain:product-production",
+        "key": "/executor313",
+        "locale": "zh-CN",
+        "previous": "提交前最后强制执行两项逐字段检查：第一，scenes.length 必须精确等于 {p0}，不能为 0、不能漏掉冻结清单中的任何 sceneKey；第二，只扫描 moduleTitle、scene.title/summary、beats[].text、choices[].text/description/unavailableReason、ending.title/summary/beats[].text，凡出现三个或更多连续拉丁字母（例如 sealed、selectively、descended）都必须改写成自然简体中文后再提交。机器 key、schema、kind 与字段名不参与这项语言扫描。",
+        "current": "提交前检查：scenes.length 必须精确等于 {p0}，不能为 0，不能漏掉冻结清单中的任何 sceneKey。"
+      },
+      {
+        "catalog": "domain:product-production",
+        "key": "/executor313",
+        "locale": "en",
+        "previous": "Before submitting, perform both field-level checks. First, scenes.length equals exactly {p0}, never 0; no frozen sceneKey is missing. Second, inspect only moduleTitle, scene.title/summary, beats[].text, choices[].text/description/unavailableReason and ending.title/summary/beats[].text for accidental unlocalized language fragments and correct them while preserving narrative meaning. Machine keys, schema, kind and field names are outside this prose check.",
+        "current": "Before submitting, check that scenes.length is exactly {p0}, never 0, and that no sceneKey from the frozen list is missing."
+      },
+      {
+        "catalog": "domain:product-production",
+        "key": "/executor313",
+        "locale": "fr",
+        "previous": "Avant de soumettre, effectuez les deux contrôles. D’abord scenes.length vaut exactement {p0}, jamais 0 ; aucun sceneKey figé ne manque. Ensuite vérifiez seulement moduleTitle, scene.title/summary, beats[].text, choices[].text/description/unavailableReason et ending.title/summary/beats[].text pour corriger les fragments accidentellement non traduits sans changer le sens. Clés machine, schema, kind et noms de champs sont hors de ce contrôle textuel.",
+        "current": "Avant de soumettre, vérifiez que scenes.length vaut exactement {p0}, jamais 0, et qu’aucun sceneKey de la liste figée ne manque."
+      },
+      {
+        "catalog": "domain:product-production",
+        "key": "/executor313",
+        "locale": "de",
+        "previous": "Führe vor Abgabe beide Feldprüfungen durch. Erstens scenes.length ist exakt {p0}, nie 0; kein eingefrorener sceneKey fehlt. Zweitens prüfe nur moduleTitle, scene.title/summary, beats[].text, choices[].text/description/unavailableReason und ending.title/summary/beats[].text auf versehentlich unlokalisierte Sprachfragmente und korrigiere sie bedeutungstreu. Maschinenschlüssel, schema, kind und Feldnamen sind von dieser Prosaprüfung ausgenommen.",
+        "current": "Prüfe vor der Abgabe, dass scenes.length genau {p0} und niemals 0 ist und kein sceneKey aus der eingefrorenen Liste fehlt."
+      },
+      {
+        "catalog": "domain:product-production",
+        "key": "/executor313",
+        "locale": "it",
+        "previous": "Prima di inviare esegui entrambi i controlli. Primo: scenes.length è esattamente {p0}, mai 0; nessun sceneKey congelato manca. Secondo: esamina solo moduleTitle, scene.title/summary, beats[].text, choices[].text/description/unavailableReason ed ending.title/summary/beats[].text per correggere frammenti accidentalmente non localizzati mantenendo il significato. Chiavi macchina, schema, kind e nomi di campi non fanno parte di questo controllo della prosa.",
+        "current": "Prima di inviare, verifica che scenes.length sia esattamente {p0}, mai 0, e che non manchi alcun sceneKey dell’elenco congelato."
+      },
+      {
+        "catalog": "domain:product-production",
+        "key": "/executor313",
+        "locale": "es",
+        "previous": "Antes de enviar realiza ambos controles. Primero scenes.length es exactamente {p0}, nunca 0; no falta ningún sceneKey congelado. Segundo revisa solo moduleTitle, scene.title/summary, beats[].text, choices[].text/description/unavailableReason y ending.title/summary/beats[].text para corregir fragmentos accidentalmente sin localizar conservando el significado. Claves de máquina, schema, kind y nombres de campos quedan fuera de este control de prosa.",
+        "current": "Antes de enviar, comprueba que scenes.length sea exactamente {p0}, nunca 0, y que no falte ningún sceneKey de la lista congelada."
+      },
+      {
+        "catalog": "domain:product-production",
+        "key": "/executor335",
+        "locale": "zh-CN",
+        "previous": "speakerKey 仅用于纠正对白归属，可写合法角色稳定 key 或 null；其余 value 必须是简体中文字符串。",
+        "current": "speakerKey 仅用于纠正对白归属，可写合法角色稳定 key 或 null；其余 value 必须是文本字符串。"
+      }
+    ]
+  },
+  "sourceFiles": [
+    {
+      "path": "scripts/i18n/bind-project-error-details.mjs",
+      "sha256": "76b4a32933147be84e1bead1f4020912ffa4ce4a26d676aa9bf264ea79364a18"
+    },
+    {
+      "path": "scripts/i18n/bind-project-error-details.test.mjs",
+      "sha256": "7d33001fa5a537f7cf4d3704c02db9555242c48ecd602b2806dcad1059a44889"
+    },
+    {
+      "path": "src/lib/adventure/language-quality.ts",
+      "sha256": "fa11bb2290452fc7be9beb2280376f9179686a3a97c3f9a13140f85a38325c27"
+    },
+    {
+      "path": "src/lib/product-production/context.ts",
+      "sha256": "6dba2953f681546d0555ddbebe2e63f22b407ffd19793af9c1fa5493371964e9"
+    },
+    {
+      "path": "src/lib/product-production/production-executor.ts",
+      "sha256": "ff94cc65ff1ddad905a64aff08c58eb75b19323472efe4d5cc6795035a00cf57"
+    }
+  ],
+  "invariants": {
+    "userContentTranslation": false,
+    "userInputLanguageDetection": false,
+    "userWorkMigration": false,
+    "forcedProseLanguage": false,
+    "historicalEvidenceRewritten": false,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0
+  },
+  "verification": {
+    "appTypesPassed": true,
+    "newAndUpdatedI18nTestTypesPassed": true,
+    "existingLargeRegressionFileTypes": {
+      "baseline": 52,
+      "current": 52,
+      "new": 0,
+      "status": "existing-type-errors-preserved;not-a-type-pass"
+    },
+    "sourceAndChangedTestLintZeroWarnings": true,
+    "helperNodeContractsDistinctPassed": 7,
+    "i18nCasesDistinctPassed": 9,
+    "selectedProductionRegressionCasesDistinctPassed": 6,
+    "productionMockLanguageCases": {
+      "sceneCalls": 1,
+      "ambientCalls": 1,
+      "foreignTextPreserved": true,
+      "noLanguageOnlyRetry": true
+    },
+    "sourceGatePaths": 101,
+    "sourceGateUnreviewedAdditions": 0,
+    "sourceIndexWithDocumentsPassed": true,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "allScopeComplete": false
+  },
+  "runtime": {
+    "productProductionMessages": 1710,
+    "productProductionCompleteLocales": 6,
+    "masterAndCatalogValuesEqual": true,
+    "messageContractsPassed": true,
+    "sourceHash": "a5b1f9eed3d831ad9850ba3a63ac23b9c48e4e75401328c859c763f69c0b5b06",
+    "catalogHashMetadata": {
+      "sourceHash": "a5b1f9eed3d831ad9850ba3a63ac23b9c48e4e75401328c859c763f69c0b5b06",
+      "translationSourceHashes": {
+        "en": "a5b1f9eed3d831ad9850ba3a63ac23b9c48e4e75401328c859c763f69c0b5b06",
+        "fr": "a5b1f9eed3d831ad9850ba3a63ac23b9c48e4e75401328c859c763f69c0b5b06",
+        "de": "a5b1f9eed3d831ad9850ba3a63ac23b9c48e4e75401328c859c763f69c0b5b06",
+        "it": "a5b1f9eed3d831ad9850ba3a63ac23b9c48e4e75401328c859c763f69c0b5b06",
+        "es": "a5b1f9eed3d831ad9850ba3a63ac23b9c48e4e75401328c859c763f69c0b5b06"
+      }
+    },
+    "hosts": [
+      {
+        "host": "project-copy",
+        "retainedCells": 326466,
+        "unchangedRetainedValues": true,
+        "removedKeys": [
+          "/source_05e5dc7f6e7e461f05aebae9",
+          "/source_090f1784734de8b9057c4594",
+          "/source_184474f1895917cceb7b167b",
+          "/source_6f49955860ee00583833e0e7",
+          "/source_94fc5141550b61b87f89516e",
+          "/source_c5a67723a9876498efbfcffd",
+          "/source_ce8305bb7114c3d8bbedefff",
+          "/source_e66cbdb117846f79be83d49a"
+        ],
+        "masterHistoricalRowsKept": true,
+        "changed": []
+      },
+      {
+        "host": "project-copy-player",
+        "retainedCells": 181176,
+        "unchangedRetainedValues": true,
+        "removedKeys": [
+          "/source_05e5dc7f6e7e461f05aebae9",
+          "/source_090f1784734de8b9057c4594",
+          "/source_184474f1895917cceb7b167b",
+          "/source_6f49955860ee00583833e0e7",
+          "/source_94fc5141550b61b87f89516e",
+          "/source_c5a67723a9876498efbfcffd",
+          "/source_ce8305bb7114c3d8bbedefff",
+          "/source_e66cbdb117846f79be83d49a"
+        ],
+        "masterHistoricalRowsKept": true,
+        "changed": []
+      }
+    ]
+  },
+  "sourceReconciliation": {
+    "files": 26359,
+    "chineseFiles": 14639,
+    "projectFilesWithOccurrences": 2674,
+    "occurrences": 78429,
+    "newTableRows": 62007,
+    "reusedOccurrences": 44045,
+    "parseErrorFiles": 0,
+    "bindingReviewOccurrences": 35098,
+    "boundTableLookupOccurrences": 37984,
+    "boundDocumentProjectionOccurrences": 5347,
+    "sourceRowsNotInMaster": 0,
+    "sourceRowsMissingTranslationCells": 0,
+    "englishSourceOccurrences": 6085,
+    "retainedCodeTokens": 70474,
+    "localeRuleReviewTokens": 875,
+    "uncollectedHanLines": 0,
+    "uncollectedHanSpans": 0,
+    "archiveMembers": 5014,
+    "offlineOcrImages": 158,
+    "offlineOcrImagesWithHan": 61,
+    "classifiedMediaFiles": 188,
+    "mediaRequiringLocalizedResources": 42,
+    "unclassifiedMediaFiles": 0,
+    "reusedSourceReviewFiles": 161,
+    "mediaOrArchiveReviewFiles": 202
+  },
+  "languageFreedom": {
+    "automaticForeignWordReplacementsRemoved": true,
+    "latinWordGateAndLanguageOnlyRetryRemoved": true,
+    "newPromptsNoLongerInjectRetiredExecutor445": true,
+    "sceneCountAndSpeakerAndOtherStructuralRulesPreserved": true,
+    "historicalFailureRecordsRetainedForBoundedPatchRecovery": true,
+    "compatibilityExportsReturnOriginalPayloadAndNoIssues": true,
+    "existingDeterministicLanguageHygieneEvidenceFalse": true,
+    "masterHistoricalRowsRetained": true
+  },
+  "evidenceLogs": [
+    {
+      "name": "changed-source-gate.log",
+      "sha256": "431fe6842c6d84d6d2bcb366af549778ccd56288a9bcfb4f62062229f661b30d"
+    },
+    {
+      "name": "diagnostic-language-tests.log",
+      "sha256": "7db2bb7f4fa5ec4f5e54d4d513520642e973cc59bc6aa8ce8bf6dae678bd3c13"
+    },
+    {
+      "name": "executor-legacy-assertion.log",
+      "sha256": "aa935daac635d7a8d00b7d4d8a36597e5b82f66ea376f1a3ced7cefcd26ec833"
+    },
+    {
+      "name": "existing-test-type-comparison.json",
+      "sha256": "24bdfe0e6bf1005db300f9e0361ef4822c1cedef2dbea3748c582351531c002a"
+    },
+    {
+      "name": "helper-contracts.log",
+      "sha256": "7d928e8a82da40b8bd8ba4723de7bd56e9b3a376fa522e7e4f6edb17effb16e3"
+    },
+    {
+      "name": "legacy-test-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint-v2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "new-tests-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "production-language-freedom-v3.log",
+      "sha256": "6f1804373433322b3f4e5efe2d2debbfaff8e807fe17172c502e4979afbb40c0"
+    },
+    {
+      "name": "production-regressions.log",
+      "sha256": "88278d44bc3578ccf3ca73808a1d8411f8c59672c84448232bd1ecf2f93c818c"
+    },
+    {
+      "name": "projection-preservation.json",
+      "sha256": "5e99161b1be52f0c148fe76b855540d32f795e8887d5926c3fa2138c7793865b"
+    },
+    {
+      "name": "runtime-projection.log",
+      "sha256": "7af93210fa4c4c157170e981a4ad11f12744f33ca5563282bbc39c17f297a524"
+    },
+    {
+      "name": "source-reconciliation.log",
+      "sha256": "2e422ccc6bb0df12978bbca64a089d4d30f6ccbb14db9f2c25167b598d4f0e38"
+    },
+    {
+      "name": "types-v3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

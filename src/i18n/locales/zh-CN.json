@@ -1,0 +1,183 @@
+{
+  "common": {
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "confirm": "确定",
+    "edit": "编辑",
+    "add": "新增",
+    "close": "关闭",
+    "loading": "加载中…",
+    "generating": "AI 生成中…",
+    "generate": "AI 生成",
+    "export": "导出",
+    "import": "导入",
+    "search": "搜索",
+    "retry": "重试",
+    "copy": "复制",
+    "copied": "已复制",
+    "deleteConfirm": "此操作不可恢复，确定删除吗？",
+    "panelLoading": "面板加载中…",
+    "back": "返回",
+    "next": "下一步",
+    "showDetails": "查看详情",
+    "hideDetails": "收起详情",
+    "unavailable": "内容暂不可用，请重试。",
+    "itemCount": {
+      "$plural": {
+        "other": "{count} 项"
+      }
+    },
+    "wordCount": {
+      "$plural": {
+        "other": "{count} 词"
+      }
+    },
+    "characterCount": {
+      "$plural": {
+        "other": "{count} 字符"
+      }
+    },
+    "labeledDescription": "{label}：{description}",
+    "factReference": "{p0} · {p1}：{p2}"
+  },
+  "nav": {
+    "info": "著作信息",
+    "worldview": "世界观",
+    "characters": "角色",
+    "outline": "大纲",
+    "chapters": "章节",
+    "settings": "设置",
+    "home": "首页",
+    "worldEngine": "世界引擎",
+    "longform": "长篇",
+    "shortform": "短篇",
+    "screenplay": "剧本",
+    "comic": "漫画",
+    "motionDrama": "漫剧素材",
+    "ttrpg": "跑团",
+    "characterChat": "角色聊天",
+    "aiTown": "AI 小镇",
+    "textAdventure": "文字冒险",
+    "avg": "AVG",
+    "openWorld": "文字开放世界",
+    "community": "社区",
+    "workshop": "创意工坊",
+    "nodes": "节点创作",
+    "productNavigation": "产品导航",
+    "pageMenu": "页面目录",
+    "pageNavigation": "{title}导航",
+    "returnHome": "返回首页",
+    "closePageMenu": "关闭页面目录",
+    "brandTagline": "故事熔炉"
+  },
+  "language": {
+    "heading": "语言",
+    "description": "界面、内置说明和新任务使用所选语言。",
+    "select": "应用语言",
+    "preview": "语言预览",
+    "previewNotice": "这是开发预览，尚未覆盖全部界面和生成指令。",
+    "changing": "正在切换语言…",
+    "changeFailed": "无法切换语言，当前选择已保留。"
+  },
+  "startup": {
+    "title": "StoryForge 无法启动",
+    "blocked": "应用启动未完成。请查看诊断信息后重试。",
+    "diagnostics": "原始诊断信息",
+    "reload": "重新加载"
+  },
+  "settings": {
+    "other": "其他",
+    "examples": "示例作品库",
+    "examplesDescription": "阅读内置作品与前期制作包，或创建独立的体验副本与游戏存档",
+    "browseExamples": "浏览作品示例",
+    "returnOpenWorld": "返回开放世界制作"
+  },
+  "terms": {
+    "workspace": "工作区",
+    "work": "作品",
+    "world": "世界",
+    "candidate": "候选",
+    "adopt": "采纳",
+    "seal": "封存",
+    "release": "发布版本",
+    "source": "来源",
+    "memory": "记忆"
+  },
+  "promptLibrary": {
+    "identityConflict": "内置模板身份无法安全确认，原始数据已保留。请重新载入后检查模板。",
+    "concurrentChange": "模板被其他编辑修改；未覆盖，请重新载入。",
+    "upgradeHistory": "{name}（升级前历史）",
+    "authorVersion": "{name}（保留的作者版本）",
+    "loading": "正在载入提示词库…",
+    "initializationFailed": "提示词库未能载入，原有模板已保留。请重试后再开始生成。",
+    "translationUnavailable": "此内置模板尚未提供完整的当前语言版本（{id}）。未发送生成请求；原始模板已保留。",
+    "translationUnavailableName": "语言版本未就绪 · {id}",
+    "translationLoadFailed": "无法载入或验证当前语言的内置模板。请重试；原始模板已保留。",
+    "copyName": "{name} (副本)",
+    "frozenLocaleInvalid": "此节点保存的提示词语言无效。原始版本已保留，请重新选择模板后再运行。",
+    "deleted": "模板已删除，未保存的编辑仍保留；请另存为新模板。",
+    "moduleChangedSave": "模板所属模块已在其他位置改变，未保存的编辑仍保留；请重新选择模板后核对。",
+    "moduleChangedActivate": "模板所属模块已在其他位置改变，激活未执行；请先核对当前模块。",
+    "notFound": "template {id} not found",
+    "missingModule": "[prompt-store] no template found for moduleKey: {module}",
+    "parameterLabelsInvalid": "参数「{key}」的选项名称不完整或不匹配。请修复后再生成。"
+  },
+  "promptBinding": {
+    "selectKnown": "从下方统一项目上下文中选取与“{label}”相关的已确认资料。",
+    "upstreamTitle": "【工作流上游节点输出】",
+    "authorInputTitle": "【作者补充或修正】",
+    "projectContextIntro": "以下资料由 StoryForge 当前项目统一装配。每项只出现一次；模板变量中的文字只负责标明应关注的语义。",
+    "supplementTitle": "【本次补充】",
+    "sourceNodeTitle": "【来自节点：{label}】",
+    "routedNodeTitle": "【来自节点：{label} → {variable}】",
+    "requiredVariables": "请填写必填字段：{fields}",
+    "requiredScopes": "使用此模板前，请先选择：{scopes}。",
+    "nodeMissing": "提示词还需填写或绑定：{fields}",
+    "invalidTemplate": "请选择有效的提示词模板；该节点未保存可恢复的模板版本。",
+    "scopes": {
+      "project": "项目",
+      "work": "作品",
+      "world": "世界",
+      "outline": "大纲",
+      "chapter": "章节"
+    }
+  },
+  "promptExamples": {
+    "heading": "【参考示例】",
+    "positiveIntro": "请参考以下风格（这些是作者认可的输出）：",
+    "positiveTitle": "[好示例 {number}]",
+    "negativeIntro": "请避免以下风格（这些是作者认为不好的输出）：",
+    "negativeTitle": "[反例 {number}]"
+  },
+  "promptPreview": {
+    "fieldOriginal": "（此处为当前字段原文样例）",
+    "bindingExample": "（示例：{label}）"
+  },
+  "dialog": {
+    "confirm": "确认",
+    "acknowledge": "知道了"
+  },
+  "workflowLibrary": {
+    "loading": "正在初始化工作流库…",
+    "identityConflict": "工作流库中有无法唯一识别的内置记录。原始内容已保留，请检查重复身份后重试。",
+    "initializationFailed": "工作流库初始化未完成，原始内容已保留。请重试。",
+    "translationUnavailable": "内置工作流 {id} 暂无当前语言版本，操作已停止。",
+    "translationUnavailableName": "工作流译文未就绪（{id}）",
+    "translationLoadFailed": "工作流语言资源加载或校验失败，请重试。",
+    "notFound": "workflow {id} not found"
+  },
+  "selectionEdit": {
+    "polishInstruction": "优化文笔，使表达更准确、生动，同时保持事实与原意不变",
+    "previewPolishInstruction": "优化文笔，使表达更生动",
+    "objectiveEdit": "对当前章节冻结选区执行{action}，等待作者确认后精确替换",
+    "objectiveCheck": "检查当前章节冻结选区并生成只读报告",
+    "actions": {
+      "polish": "润色",
+      "expand": "扩写",
+      "condense": "缩写",
+      "rewrite": "改写",
+      "check": "查漏"
+    }
+  }
+}

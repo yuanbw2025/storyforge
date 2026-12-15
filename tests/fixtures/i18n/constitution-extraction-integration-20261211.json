@@ -1,0 +1,943 @@
+{
+  "schema": "storyforge.i18n.constitution-extraction-integration.v1",
+  "baseCommit": "ea13cff7707cb2a9c33d9f551d4460b74feccb11",
+  "sourceFiles": [
+    {
+      "path": "src/lib/fact-ledger/setting-assertions.ts",
+      "previousHash": "e74b72679f3d5e405d0e679465fdae4d2655297af7f2e4e46d4bd0ba6cd47922",
+      "sha256": "6b3858c174d97c44d11bc66679481ec57b8dc0bd66c1994a1153c5da7dd5b631",
+      "readers": 15,
+      "unchangedNonTargetFunctionDeclarations": true,
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/run/constitution-extraction-durable.ts",
+      "previousHash": "0268b76fa760246449a639f8ae4e2435d8a583f2cae259d8de26d8ad854e46ee",
+      "sha256": "7aaaaf95ddc3a42ffbe394748f64dcbdeec7d4f0af239ebf3fc9bdcd68296420",
+      "readers": 1,
+      "unchangedNonTargetFunctionDeclarations": true,
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/i18n/constitution-source-labels.ts",
+      "previousHash": null,
+      "sha256": "e02c928296939e95140921d56105a67bdcfaf2e1c5ab7be840f9d790596db855",
+      "readers": 23,
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/i18n/registered-context.ts",
+      "previousHash": "3db25605dc98a88bb149a253bd57fd4c09c7ab87f8eab09b90d3051ab81901de",
+      "sha256": "3826b6662534e185fd431cd6ec4a40c80a6669642537ff651642cb9217f93baa",
+      "readers": 1,
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "previousHash": "9c8fa84340f560f4526fbe3f949c574a5ffbadfafd03d3b8e9c7ee3887d2c950",
+      "sha256": "02e6803c06ee1f5d3f7a367dc693327166e392ae172ac2a3bd4c52b74a61b0ed",
+      "readers": 0,
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "newReaders": 40,
+  "keys": 39,
+  "bindings": [
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 9478,
+      "end": 9552,
+      "line": 233,
+      "key": "/source_81abc248b5603dda24f19d72",
+      "keyStart": 9509,
+      "keyEnd": 9543,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9545,
+      "legacyEnd": 9551
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 10234,
+      "end": 10316,
+      "line": 253,
+      "key": "/source_24dcb4bd81d5e29ae7608898",
+      "keyStart": 10265,
+      "keyEnd": 10299,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10301,
+      "legacyEnd": 10315
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 10353,
+      "end": 10473,
+      "line": 254,
+      "key": "/source_40bfaaabe34ae548e65b7b64",
+      "keyStart": 10384,
+      "keyEnd": 10418,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10420,
+      "legacyEnd": 10448
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 10545,
+      "end": 10665,
+      "line": 255,
+      "key": "/source_874c69720cd375355788b029",
+      "keyStart": 10576,
+      "keyEnd": 10610,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10612,
+      "legacyEnd": 10640
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 10757,
+      "end": 10830,
+      "line": 255,
+      "key": "/source_2a8699b2e007a15725fa5e64",
+      "keyStart": 10788,
+      "keyEnd": 10822,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10824,
+      "legacyEnd": 10829
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 10871,
+      "end": 10991,
+      "line": 256,
+      "key": "/source_34e8a4e5eb6b49d4bf7933a2",
+      "keyStart": 10902,
+      "keyEnd": 10936,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10938,
+      "legacyEnd": 10966
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 11072,
+      "end": 11145,
+      "line": 256,
+      "key": "/source_2a8699b2e007a15725fa5e64",
+      "keyStart": 11103,
+      "keyEnd": 11137,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11139,
+      "legacyEnd": 11144
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 11186,
+      "end": 11306,
+      "line": 257,
+      "key": "/source_39314cc9dbe80ea414505053",
+      "keyStart": 11217,
+      "keyEnd": 11251,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11253,
+      "legacyEnd": 11281
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 11399,
+      "end": 11479,
+      "line": 257,
+      "key": "/source_a8c81d98140e8561ae2c9faa",
+      "keyStart": 11430,
+      "keyEnd": 11464,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11466,
+      "legacyEnd": 11478
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 18048,
+      "end": 18178,
+      "line": 395,
+      "key": "/source_8f9bd9f7e323f4636aee30c2",
+      "keyStart": 18079,
+      "keyEnd": 18113,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18115,
+      "legacyEnd": 18177
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 18253,
+      "end": 18331,
+      "line": 400,
+      "key": "/source_578615e58115bafb03da4232",
+      "keyStart": 18284,
+      "keyEnd": 18318,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18320,
+      "legacyEnd": 18330
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 18341,
+      "end": 18447,
+      "line": 401,
+      "key": "/source_7cf6a402175d6c98663a1e8c",
+      "keyStart": 18372,
+      "keyEnd": 18406,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18408,
+      "legacyEnd": 18446
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 18457,
+      "end": 18596,
+      "line": 402,
+      "key": "/source_94f05ca8868a216099a135a8",
+      "keyStart": 18488,
+      "keyEnd": 18522,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18524,
+      "legacyEnd": 18595
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 18606,
+      "end": 18730,
+      "line": 403,
+      "key": "/source_f2ea717fe60c493ac8b186ee",
+      "keyStart": 18637,
+      "keyEnd": 18671,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18673,
+      "legacyEnd": 18729
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "start": 18740,
+      "end": 18860,
+      "line": 404,
+      "key": "/source_5901df181eeabe811cfff273",
+      "keyStart": 18771,
+      "keyEnd": 18805,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18807,
+      "legacyEnd": 18859
+    },
+    {
+      "file": "src/lib/agent/run/constitution-extraction-durable.ts",
+      "start": 7931,
+      "end": 8027,
+      "line": 214,
+      "key": "/source_6075858e1e4f26f6af57fdef",
+      "keyStart": 7962,
+      "keyEnd": 7996,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7998,
+      "legacyEnd": 8026
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 528,
+      "end": 573,
+      "line": 9,
+      "key": "/source_9a4cf893935802e75d4e96c3",
+      "keyStart": 538,
+      "keyEnd": 572,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 604,
+      "end": 649,
+      "line": 10,
+      "key": "/source_c3ad043725064e47ed8a95ee",
+      "keyStart": 614,
+      "keyEnd": 648,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 673,
+      "end": 718,
+      "line": 11,
+      "key": "/source_8eecc89015d00ec9c0b5522c",
+      "keyStart": 683,
+      "keyEnd": 717,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 740,
+      "end": 785,
+      "line": 12,
+      "key": "/source_6c5a9a9693bb2245e6043e08",
+      "keyStart": 750,
+      "keyEnd": 784,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 809,
+      "end": 854,
+      "line": 13,
+      "key": "/source_7a7207bc4944699e5efe2e56",
+      "keyStart": 819,
+      "keyEnd": 853,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 880,
+      "end": 925,
+      "line": 14,
+      "key": "/source_50a425376c717e4f66acc4cb",
+      "keyStart": 890,
+      "keyEnd": 924,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 950,
+      "end": 995,
+      "line": 15,
+      "key": "/source_b5661e44d5b369e3323434fd",
+      "keyStart": 960,
+      "keyEnd": 994,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1020,
+      "end": 1065,
+      "line": 16,
+      "key": "/source_2b41a6917c707a9ab2f20609",
+      "keyStart": 1030,
+      "keyEnd": 1064,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1103,
+      "end": 1148,
+      "line": 18,
+      "key": "/source_c10c4cc8fb71a911005248a6",
+      "keyStart": 1113,
+      "keyEnd": 1147,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1179,
+      "end": 1224,
+      "line": 19,
+      "key": "/source_449dac9d9570ab010c6e201c",
+      "keyStart": 1189,
+      "keyEnd": 1223,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1240,
+      "end": 1285,
+      "line": 20,
+      "key": "/source_eca75d54e4ad332a98994a05",
+      "keyStart": 1250,
+      "keyEnd": 1284,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1300,
+      "end": 1345,
+      "line": 21,
+      "key": "/source_e708bb676e3f13aa0735c391",
+      "keyStart": 1310,
+      "keyEnd": 1344,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1389,
+      "end": 1434,
+      "line": 23,
+      "key": "/source_2c58a73584c7eb49922eb96b",
+      "keyStart": 1399,
+      "keyEnd": 1433,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1465,
+      "end": 1510,
+      "line": 24,
+      "key": "/source_4ca81e352ee4d417a352b828",
+      "keyStart": 1475,
+      "keyEnd": 1509,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1526,
+      "end": 1571,
+      "line": 25,
+      "key": "/source_bbaca7e8a7e8c1db3321e3ce",
+      "keyStart": 1536,
+      "keyEnd": 1570,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1607,
+      "end": 1652,
+      "line": 27,
+      "key": "/source_d6a46897afa83acc4a2219e3",
+      "keyStart": 1617,
+      "keyEnd": 1651,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1679,
+      "end": 1724,
+      "line": 28,
+      "key": "/source_f863968b6dcf07e9649d2979",
+      "keyStart": 1689,
+      "keyEnd": 1723,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1741,
+      "end": 1786,
+      "line": 29,
+      "key": "/source_1de956e1ca3a088d97fd50e2",
+      "keyStart": 1751,
+      "keyEnd": 1785,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1804,
+      "end": 1849,
+      "line": 30,
+      "key": "/source_dbb9b99f5810be2b42fd0a9c",
+      "keyStart": 1814,
+      "keyEnd": 1848,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1885,
+      "end": 1930,
+      "line": 32,
+      "key": "/source_ac2626c0ed7826cca048d8b9",
+      "keyStart": 1895,
+      "keyEnd": 1929,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 1960,
+      "end": 2005,
+      "line": 33,
+      "key": "/source_88a888ed185fb87041203c2f",
+      "keyStart": 1970,
+      "keyEnd": 2004,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 2028,
+      "end": 2073,
+      "line": 34,
+      "key": "/source_3f379e38f98b9c6865c4c38c",
+      "keyStart": 2038,
+      "keyEnd": 2072,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/constitution-source-labels.ts",
+      "start": 2091,
+      "end": 2136,
+      "line": 35,
+      "key": "/source_51126a9c196e1ced015f3f9f",
+      "keyStart": 2101,
+      "keyEnd": 2135,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/registered-context.ts",
+      "start": 4742,
+      "end": 4812,
+      "line": 75,
+      "key": "/source_f38d1aaecc3609076a201ca0",
+      "keyStart": 4777,
+      "keyEnd": 4811,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    }
+  ],
+  "sixLocaleReads": 234,
+  "translationControls": 195,
+  "sourcePreservation": {
+    "normalizedControlASTs": [
+      "listSettingAssertionSubjects",
+      "formatSettingAssertionScanContext",
+      "buildSettingAssertionExtractMessagesFromRegisteredContextV1"
+    ],
+    "allOldReaderBindingsRetained": true,
+    "otherFunctionDeclarationsRetained": true,
+    "sharedRegistryOnlyForwardsLocale": true,
+    "otherRegisteredLabelsUnchanged": true,
+    "originalCandidateSchemaAndSourceBytesAndAuthorNamesRetained": true
+  },
+  "metadataLabels": [
+    {
+      "id": "worldviews.label",
+      "text": "世界观",
+      "key": "/source_9a4cf893935802e75d4e96c3",
+      "reference": [
+        "domain:canon-context",
+        "/table_worldviews"
+      ]
+    },
+    {
+      "id": "worldviews.worldOrigin",
+      "text": "世界来源",
+      "key": "/source_c3ad043725064e47ed8a95ee",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_worldOrigin"
+      ]
+    },
+    {
+      "id": "worldviews.powerHierarchy",
+      "text": "力量体系",
+      "key": "/source_8eecc89015d00ec9c0b5522c",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_powerHierarchy"
+      ]
+    },
+    {
+      "id": "worldviews.divineDesign",
+      "text": "神明设定",
+      "key": "/source_6c5a9a9693bb2245e6043e08",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_divineDesign"
+      ]
+    },
+    {
+      "id": "worldviews.worldStructure",
+      "text": "世界结构",
+      "key": "/source_7a7207bc4944699e5efe2e56",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_worldStructure"
+      ]
+    },
+    {
+      "id": "worldviews.politicsOverview",
+      "text": "政治制度",
+      "key": "/source_50a425376c717e4f66acc4cb",
+      "reference": [
+        "domain:world-field-generation",
+        "/field_politicsOverview"
+      ]
+    },
+    {
+      "id": "worldviews.economyOverview",
+      "text": "经济制度",
+      "key": "/source_b5661e44d5b369e3323434fd",
+      "reference": [
+        "domain:codex-ui",
+        "/category_humEconomy"
+      ]
+    },
+    {
+      "id": "worldviews.cultureOverview",
+      "text": "文化制度",
+      "key": "/source_2b41a6917c707a9ab2f20609",
+      "reference": [
+        "domain:world-field-generation",
+        "/field_cultureOverview"
+      ]
+    },
+    {
+      "id": "powerSystems.label",
+      "text": "力量体系",
+      "key": "/source_c10c4cc8fb71a911005248a6",
+      "reference": [
+        "domain:canon-context",
+        "/table_powerSystems"
+      ]
+    },
+    {
+      "id": "powerSystems.description",
+      "text": "体系描述",
+      "key": "/source_449dac9d9570ab010c6e201c",
+      "reference": [
+        "domain:project-source",
+        "/source_449dac9d9570ab010c6e201c"
+      ]
+    },
+    {
+      "id": "powerSystems.levels",
+      "text": "力量等级",
+      "key": "/source_eca75d54e4ad332a98994a05",
+      "reference": [
+        "domain:project-source",
+        "/source_eca75d54e4ad332a98994a05"
+      ]
+    },
+    {
+      "id": "powerSystems.rules",
+      "text": "体系规则",
+      "key": "/source_e708bb676e3f13aa0735c391",
+      "reference": [
+        "domain:project-source",
+        "/source_e708bb676e3f13aa0735c391"
+      ]
+    },
+    {
+      "id": "cultivationSystems.label",
+      "text": "修炼体系",
+      "key": "/source_2c58a73584c7eb49922eb96b",
+      "reference": [
+        "domain:canon-context",
+        "/table_cultivationSystems"
+      ]
+    },
+    {
+      "id": "cultivationSystems.description",
+      "text": "流派描述",
+      "key": "/source_4ca81e352ee4d417a352b828",
+      "reference": [
+        "domain:project-source",
+        "/source_4ca81e352ee4d417a352b828"
+      ]
+    },
+    {
+      "id": "cultivationSystems.stages",
+      "text": "境界图谱",
+      "key": "/source_bbaca7e8a7e8c1db3321e3ce",
+      "reference": [
+        "domain:project-source",
+        "/source_bbaca7e8a7e8c1db3321e3ce"
+      ]
+    },
+    {
+      "id": "storyCores.label",
+      "text": "故事核心",
+      "key": "/source_d6a46897afa83acc4a2219e3",
+      "reference": [
+        "domain:canon-context",
+        "/table_storyCores"
+      ]
+    },
+    {
+      "id": "storyCores.logline",
+      "text": "一句话故事",
+      "key": "/source_f863968b6dcf07e9649d2979",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyCores_logline"
+      ]
+    },
+    {
+      "id": "storyCores.concept",
+      "text": "故事概念",
+      "key": "/source_1de956e1ca3a088d97fd50e2",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyCores_concept"
+      ]
+    },
+    {
+      "id": "storyCores.mainPlot",
+      "text": "故事主线",
+      "key": "/source_dbb9b99f5810be2b42fd0a9c",
+      "reference": [
+        "domain:workflow-ui",
+        "/field_mainPlot"
+      ]
+    },
+    {
+      "id": "characters.label",
+      "text": "角色档案",
+      "key": "/source_ac2626c0ed7826cca048d8b9",
+      "reference": [
+        "domain:master-ui",
+        "/referenceCharacters"
+      ]
+    },
+    {
+      "id": "characters.background",
+      "text": "背景故事",
+      "key": "/source_88a888ed185fb87041203c2f",
+      "reference": [
+        "domain:character-authoring",
+        "/dim_background"
+      ]
+    },
+    {
+      "id": "characters.relationships",
+      "text": "关系描述",
+      "key": "/source_3f379e38f98b9c6865c4c38c",
+      "reference": [
+        "domain:project-source",
+        "/source_3f379e38f98b9c6865c4c38c"
+      ]
+    },
+    {
+      "id": "characters.identity",
+      "text": "身份",
+      "key": "/source_51126a9c196e1ced015f3f9f",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_identity"
+      ]
+    }
+  ],
+  "masterRows": 77684,
+  "masterChangedCells": 5,
+  "retainedMasterCells": 466099,
+  "translationCorrection": {
+    "before": [
+      "domain:project-source",
+      "/source_4ca81e352ee4d417a352b828",
+      "流派描述",
+      "Genre description",
+      "Description du genre",
+      "Genrebeschreibung",
+      "Descrizione del genere",
+      "Descripción del género"
+    ],
+    "after": [
+      "domain:project-source",
+      "/source_4ca81e352ee4d417a352b828",
+      "流派描述",
+      "School description",
+      "Description de l’école",
+      "Beschreibung der Schule",
+      "Descrizione della scuola",
+      "Descripción de la escuela"
+    ],
+    "source": "src/lib/registry/canon-assertion-source-registry.ts:cultivationSystems.description",
+    "boundary": "Cultivation-school description,not novel genre;only one original source occurrence in the prior full index."
+  },
+  "resourceDelta": {
+    "masterHash": "2a5adb306197f297d56891f530079b1326ab9e684e788e933ca92e6555ffd8d4",
+    "hosts": [
+      {
+        "host": "app",
+        "sourceKeys": 54492,
+        "retainedCells": 326917,
+        "changedRetainedCells": 5,
+        "removedAvailabilityCells": 0,
+        "removedAvailabilityKeys": [],
+        "addedAvailabilityKeys": [
+          "/source_2b41a6917c707a9ab2f20609",
+          "/source_449dac9d9570ab010c6e201c",
+          "/source_50a425376c717e4f66acc4cb",
+          "/source_ac2626c0ed7826cca048d8b9",
+          "/source_dbb9b99f5810be2b42fd0a9c"
+        ],
+        "newCells": 30
+      },
+      {
+        "host": "player",
+        "sourceKeys": 30219,
+        "retainedCells": 181213,
+        "changedRetainedCells": 5,
+        "removedAvailabilityCells": 0,
+        "removedAvailabilityKeys": [],
+        "addedAvailabilityKeys": [
+          "/source_1de956e1ca3a088d97fd50e2",
+          "/source_2a8699b2e007a15725fa5e64",
+          "/source_2b41a6917c707a9ab2f20609",
+          "/source_2c58a73584c7eb49922eb96b",
+          "/source_3f379e38f98b9c6865c4c38c",
+          "/source_449dac9d9570ab010c6e201c",
+          "/source_50a425376c717e4f66acc4cb",
+          "/source_51126a9c196e1ced015f3f9f",
+          "/source_8eecc89015d00ec9c0b5522c",
+          "/source_9a4cf893935802e75d4e96c3",
+          "/source_ac2626c0ed7826cca048d8b9",
+          "/source_c10c4cc8fb71a911005248a6",
+          "/source_c3ad043725064e47ed8a95ee",
+          "/source_d6a46897afa83acc4a2219e3",
+          "/source_dbb9b99f5810be2b42fd0a9c",
+          "/source_f863968b6dcf07e9649d2979"
+        ],
+        "newCells": 96
+      }
+    ]
+  },
+  "novelProofRevalidation": {
+    "novelAssets": 118,
+    "unchangedOrigins": 1258,
+    "onlyChangedEvidencePath": "i18n/translations.json",
+    "manifestBefore": "ac700dd9291f2b985f76fee04755e43fc7163ce6ef5369423ab4ac87e6bf9a1a",
+    "manifestAfter": "e7cd9fc4bab12dde153ba502b882500a6795520f3f7b8260eaed072ee10dc4df",
+    "wholeSourceIndexNotRefreshed": true
+  },
+  "remaining": [
+    "Full style-learning request/strict headings and historical learning-run evidence remain.",
+    "Other full instruction and diagnostic producers,historical character evidence/recovery,client/player/media and locale-sensitive rules remain.",
+    "Full source snapshot remains2856a8b29;prior43and these40direct readers are separately proved,not a full-project percentage."
+  ],
+  "wholeProjectComplete": false,
+  "test": {
+    "path": "tests/regression/R-I18N-constitution-extraction.test.ts",
+    "sha256": "f957b684ec7313eb0a882fb1f9aee9ae1ffdb794336c49a20e4de2f4e289ae2d",
+    "strictCacheContentMatch": true
+  },
+  "verification": {
+    "distinctVitestCasesPassed": 29,
+    "newEnglishAndResourceCases": 2,
+    "existingDurableCases": 23,
+    "existingConstitutionCases": 4,
+    "routingCasesPassed": 1,
+    "englishRequestSurvivesFrenchUISwitch": true,
+    "sourceAndDefaultLabelsUseCapturedLocale": true,
+    "savedLocaleUsedForRefreshCASAndTerminalReverification": true,
+    "originalSourceAndAuthorNamesAndValuesRetained": true,
+    "candidateSchemaAndDoubleConfirmationRetained": true,
+    "knownStaleSourcesStillRevokeReceipt": true,
+    "realModelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "incrementalSourceGate": "i18n changed-source: 115 paths inspected, 0 unreviewed additions; existing-source and full-product acceptance remain separate."
+  },
+  "languageBinding": {
+    "location": "Existing AgentRunStepExecutionBindingV1.instructionLocale;foreign runs only.",
+    "legacy": "Absence retains original Chinese input/template hashes;candidate schema and saved author payloads unchanged.",
+    "deliveryGuard": "Existing included-key/segment alignment selects constitutionScanSources;translated display labels no longer identify an input.",
+    "transactions": "Native resources prepared before generation/freshness reads;pure source-label reads add no resource await inside adoption transaction."
+  },
+  "corrections": [
+    "Private binder rejected ambiguous parenthesized none before mutations;explicitly chose the existing registered-context gatewayNone resource.",
+    "New fixture queried a non-indexed workId directly;changed it to the existing governed readOwnedRows helper and reran only that failed case.",
+    "One existing export/import case exceeded the5second timer during parallel compilation. Reused27passes and reran only the2failed cases sequentially after compilation with the original timeout;both passed."
+  ],
+  "runtimeAvailability": {
+    "appSourceKeys": 54492,
+    "playerSourceKeys": 30219,
+    "retainedHostCells": 508130,
+    "changedHostCells": 10,
+    "newHostCells": 126,
+    "masterRows": 77684,
+    "retainedMasterCells": 466099,
+    "changedMasterCells": 5
+  },
+  "logHashes": {
+    "app-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "node-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests.log": "a006305f091ef92c7c39d7667a9ea7d888ded93e555b57d1b1484648b5fdd3e0",
+    "failed-cases-final.log": "9ac5c246ae389a6cf043a9d8b64778ab4c9e05b3343aa4994bd5215d9d8e0608",
+    "routing.log": "42587353cda91cbb246a4ed100ee72c239fb48868c848df5ab21988f42210de3",
+    "resources.log": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5",
+    "native-prompt-check.log": "1cd4d183e922dd3fae45fc3fa908a5f2d940c296429f318de375bec205e29843",
+    "documents.log": "767bc7a35359b4ec11074aa5526abea1d074f220494754fdf84ebaa03bf512fc",
+    "audit.log": "ad3e49ad8e5443264619fc3e8b82307f470e5462820efafe04c9dadb827d825b",
+    "projection.log": "01db9c0d079479d0c5a26569d4a3429468c8f9d62f4c91f5db429449ea94c8e9"
+  },
+  "delivery": {
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  }
+}

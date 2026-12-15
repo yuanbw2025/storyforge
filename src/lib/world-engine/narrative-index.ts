@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { FactPredicateSpec } from '../types/temporal-fact'
 import type { NarrativeDomainProjectionV1 } from './narrative-domain-projection'
 import type { NarrativeIndexV1, NarrativeIndexEdgeKindV1 } from '../types/narrative-index'
@@ -74,14 +75,14 @@ export function narrativeLexicalTermsV1(text: string): Array<{ term: string; sta
 
 function verifyCoverage(projection: NarrativeDomainProjectionV1): void {
   const coverage = projection.coverage
-  if (projection.version !== 1 || coverage.version !== 1) narrativeFail('index-version', '叙事索引输入版本不受支持')
+  if (projection.version !== 1 || coverage.version !== 1) narrativeFail('index-version', new SfForwardedCopy("/source_ebe146b172d622bf7d44713b",'叙事索引输入版本不受支持'))
   const eligible = stringSet(coverage.eligibleSelected), projected = stringSet(coverage.projectedSourceKeys)
   const unsupported = stringSet(coverage.explicitlyUnsupportedSourceKeys)
   if (eligible.length !== coverage.eligibleSelected.length || projected.length !== coverage.projectedSourceKeys.length
     || unsupported.length !== coverage.explicitlyUnsupportedSourceKeys.length || projected.some(key => unsupported.includes(key))
     || canonicalNarrativeJsonV1(eligible) !== canonicalNarrativeJsonV1(stringSet([...projected, ...unsupported]))
     || canonicalNarrativeJsonV1(projected) !== canonicalNarrativeJsonV1(stringSet(projection.bundle.records.map(record => record.provenance.sourceResourceKey)))
-    || coverage.projectedAtoms !== projection.bundle.records.length) narrativeFail('index-coverage', '索引输入的来源覆盖分区不完整')
+    || coverage.projectedAtoms !== projection.bundle.records.length) narrativeFail('index-coverage', new SfForwardedCopy("/source_224eb0af30a95f9adcba78ed",'索引输入的来源覆盖分区不完整'))
 }
 
 function atomText(record: NarrativeRecordV1): string {
@@ -128,7 +129,7 @@ export async function compileNarrativeIndexV1(input: {
 }
 export async function compileNarrativeIndexIncrementalV1(input: Parameters<typeof compileNarrativeIndexV1>[0], baseIndex: NarrativeIndexV1) {
   const prior = compiledShards.get(baseIndex)
-  if (!prior) narrativeFail('index-incremental-base', '增量基线须先按冻结配方验证，不能信任外部缓存')
+  if (!prior) narrativeFail('index-incremental-base', new SfForwardedCopy("/source_bfcf033ec6e4484a74b5b4a5",'增量基线须先按冻结配方验证，不能信任外部缓存'))
   return compileWithShards(input, prior)
 }
 
@@ -152,7 +153,7 @@ async function compileWithShards(input: {
   const receipt: NarrativeIndexReuseReceiptV1 = { version: 1, baseIndexHash: prior?.indexHash ?? null, rebuiltSources: [], reusedSources: [],
     rebuiltAtomPostings: [], reusedAtomPostings: [], normalization: 'full-verification', assembly: 'global-deterministic' }
   const positions = new Map(records.map((record, index) => [record.semanticId, index]))
-  const at = (ref: Pick<SemanticRefV1, 'semanticId'>) => positions.get(ref.semanticId) ?? narrativeFail('index-reference', '索引引用未在同一输入包解析')
+  const at = (ref: Pick<SemanticRefV1, 'semanticId'>) => positions.get(ref.semanticId) ?? narrativeFail('index-reference', new SfForwardedCopy("/source_45e53e49e87bb7fb31b6d151",'索引引用未在同一输入包解析'))
   const dependencyProofs = new Map<string, string[]>()
   const supportingEvidence = new Set(bundle.evidence.filter(span => span.supportRole === 'supports').map(span => span.evidenceId))
   const dependencyKey = (from: string, to: string, role: string) => canonicalNarrativeJsonV1([from, to, role])
@@ -163,7 +164,7 @@ async function compileWithShards(input: {
     if (dependencyProofs.has(key) || !record.dependencies.some(item => item.semanticId === proof.toSemanticId && item.role === proof.role)
       || !proof.evidenceIds.length || proof.evidenceIds.some(id => !record.evidenceIds.includes(id)
         || !supportingEvidence.has(id))) {
-      narrativeFail('index-dependency-evidence', '依赖边缺少同一原子中的有效支持证据')
+      narrativeFail('index-dependency-evidence', new SfForwardedCopy("/source_9ebd8e7e602ab1f2fd7abd14",'依赖边缺少同一原子中的有效支持证据'))
     }
     dependencyProofs.set(key, stringSet(proof.evidenceIds))
   }
@@ -210,7 +211,7 @@ async function compileWithShards(input: {
       const target = at(dependency)
       required.add(target)
       const support = dependencyProofs.get(dependencyKey(record.semanticId, dependency.semanticId, dependency.role)) ?? []
-      if (!support.length && dependency.role !== 'requires') narrativeFail('index-dependency-evidence', '声明依赖不能在索引中丢失支持证据')
+      if (!support.length && dependency.role !== 'requires') narrativeFail('index-dependency-evidence', new SfForwardedCopy("/source_ed2bc3a7ea081170deea3eb2",'声明依赖不能在索引中丢失支持证据'))
       const inbound = ['supports', 'contradicts', 'causes'].includes(dependency.role)
       edge(inbound ? target : index, inbound ? index : target, dependency.role, support, null, support.length ? 'declared' : 'structural')
     }
@@ -323,7 +324,7 @@ async function compileWithShards(input: {
     if (previous?.signature === signature) {
       const shard = copy(previous)
       shard.chunks.forEach(chunk => { chunk.recordIndexes = numberSet(chunk.recordIndexes.map(index =>
-        positions.get(prior!.recordKeys[index]) ?? narrativeFail('index-incremental-reference', '复用分片的引用已丢失'))) })
+        positions.get(prior!.recordKeys[index]) ?? narrativeFail('index-incremental-reference', new SfForwardedCopy("/source_83331df0352a758b32aacbae",'复用分片的引用已丢失')))) })
       next!.sources.set(shardKey, copy(shard)); mergeShard(shard); receipt.reusedSources.push(shardKey)
       continue
     }
@@ -335,7 +336,7 @@ async function compileWithShards(input: {
       while (start < boundaries[b + 1]) {
         let end = Math.min(start + 1024, boundaries[b + 1])
         while (end < bytes.length && (bytes[end] & 0xc0) === 0x80) end--
-        if (end <= start) narrativeFail('index-span', '索引分块不能拆开 UTF-8 字符')
+        if (end <= start) narrativeFail('index-span', new SfForwardedCopy("/source_17e640887642462e84cf6970",'索引分块不能拆开 UTF-8 字符'))
         const covering = spans.filter(span => span.start <= start && span.end >= end)
         const proofConsumers = numberSet(covering.flatMap(span => [...(evidenceConsumers.get(span.evidenceId) ?? [])]))
         const recordIndexes = numberSet([...proofConsumers, ...provenanceConsumers])
@@ -465,12 +466,12 @@ function compiledListParts<T>(item: IndexParts<T>): IndexParts<T[]> {
   }
 }
 function* compiledStringParts(value: string): Iterable<string> {
-  if (typeof value !== 'string') narrativeFail('json', '索引字符串字段无效')
+  if (typeof value !== 'string') narrativeFail('json', new SfForwardedCopy("/source_b22248e7830ec601c85a4d15",'索引字符串字段无效'))
   assertUnicodeV1(value)
   yield JSON.stringify(value)
 }
 function indexNumber(value: number): string {
-  if (!Number.isSafeInteger(value) || value < 0 || Object.is(value, -0)) narrativeFail('json', '索引数字必须为安全非负整数')
+  if (!Number.isSafeInteger(value) || value < 0 || Object.is(value, -0)) narrativeFail('json', new SfForwardedCopy("/source_1c679727ff7e7d0aca35e6bd",'索引数字必须为安全非负整数'))
   return String(value)
 }
 function* compiledNumberParts(value: number): Iterable<string> { yield indexNumber(value) }
@@ -534,31 +535,31 @@ function compiledIndexParts(body: Omit<NarrativeIndexV1, 'indexHash'>, policyKey
  * postings and evidence all fail comparison instead of being silently fixed. */
 export async function verifyNarrativeIndexV1(value: unknown, input: Parameters<typeof compileNarrativeIndexV1>[0]): Promise<NarrativeIndexV1> {
   const expected = await compileNarrativeIndexV1(input)
-  if (!equalNarrativeJsonV1(value, expected)) narrativeFail('index-integrity', '索引与冻结输入或登记编译规则不一致')
+  if (!equalNarrativeJsonV1(value, expected)) narrativeFail('index-integrity', new SfForwardedCopy("/source_5f2486538c4ecdd66a03517d",'索引与冻结输入或登记编译规则不一致'))
   return expected
 }
 
 export function resolveNarrativeIndexClosureV1(index: NarrativeIndexV1, selectedIndexes: readonly number[], maxNodes: number): number[] {
-  if (!Number.isSafeInteger(maxNodes) || maxNodes <= 0) narrativeFail('index-budget', '依赖闭包预算必须是正整数')
+  if (!Number.isSafeInteger(maxNodes) || maxNodes <= 0) narrativeFail('index-budget', new SfForwardedCopy("/source_78b6bf9d2616ed6bce3a9ab5",'依赖闭包预算必须是正整数'))
   const selected = numberSet(selectedIndexes)
-  if (selected.some(item => !Number.isSafeInteger(item) || item < 0 || item >= index.indexes.recordKeys.length)) narrativeFail('index-reference', '依赖闭包起点不存在')
+  if (selected.some(item => !Number.isSafeInteger(item) || item < 0 || item >= index.indexes.recordKeys.length)) narrativeFail('index-reference', new SfForwardedCopy("/source_c7c934a026a3e379addd4191",'依赖闭包起点不存在'))
   const required = new Map(index.indexes.dependencies.map(item => [item.recordIndex, item.requiredIndexes]))
   if (required.size !== index.indexes.recordKeys.length || index.indexes.dependencies.length !== required.size
     || [...required.entries()].some(([key, values]) => !Number.isSafeInteger(key) || key < 0 || key >= required.size
       || values.some(value => !Number.isSafeInteger(value) || value < 0 || value >= required.size))) {
-    narrativeFail('index-reference', '依赖闭包表不完整或含有越界引用')
+    narrativeFail('index-reference', new SfForwardedCopy("/source_3e03a001c0475a78fb49f4ef",'依赖闭包表不完整或含有越界引用'))
   }
-  if (selected.length > maxNodes) narrativeFail('index-budget', '依赖闭包起点超过预算')
+  if (selected.length > maxNodes) narrativeFail('index-budget', new SfForwardedCopy("/source_b4584969b69adbe0f5a95deb",'依赖闭包起点超过预算'))
   const seen = new Set<number>(), pending = [...selected]
   const queued = new Set(selected)
   for (let cursor = 0; cursor < pending.length; cursor++) {
     const current = pending[cursor]
     if (seen.has(current)) continue
     seen.add(current)
-    if (seen.size > maxNodes) narrativeFail('index-budget', '依赖闭包超过预算，不能静默丢弃必需来源')
+    if (seen.size > maxNodes) narrativeFail('index-budget', new SfForwardedCopy("/source_efbdade52c5a684d628ee3f7",'依赖闭包超过预算，不能静默丢弃必需来源'))
     for (const target of required.get(current) ?? []) if (!queued.has(target)) {
       queued.add(target)
-      if (queued.size > maxNodes) narrativeFail('index-budget', '依赖闭包超过预算，不能静默丢弃必需来源')
+      if (queued.size > maxNodes) narrativeFail('index-budget', new SfForwardedCopy("/source_efbdade52c5a684d628ee3f7",'依赖闭包超过预算，不能静默丢弃必需来源'))
       pending.push(target)
     }
   }

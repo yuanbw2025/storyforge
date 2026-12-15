@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { copiedAuthoringNodeTitleV1, newAuthoringGroupTextV1 } from '../../i18n/node-defaults'
 import { nanoid } from 'nanoid'
 import type { AuthoringEdge, AuthoringNodeGraph, AuthoringNodeInstance } from './contracts'
 
@@ -105,14 +107,16 @@ export function alignAuthoringNodes(
 export function groupAuthoringNodes(
   graph: AuthoringNodeGraph,
   nodeIds: ReadonlySet<string>,
-  title = '节点分组',
+  title?: string,
+  options: { locale?: LangCode } = {},
 ): AuthoringNodeGraph {
   if (!nodeIds.size) return graph
   const id = `group-${nanoid(10)}`
   return {
     ...graph,
     nodes: graph.nodes.map(node => nodeIds.has(node.id) ? { ...node, groupId: id } : node),
-    groups: [...(graph.groups ?? []), { id, title }],
+    groups: [...(graph.groups ?? []), { id, ...(title === undefined && options.locale !== undefined
+      ? newAuthoringGroupTextV1(options.locale) : { title: title ?? '节点分组' }) }],
   }
 }
 
@@ -124,6 +128,7 @@ export function copyAuthoringSubgraph(
   graph: AuthoringNodeGraph,
   nodeIds: ReadonlySet<string>,
   offset = { x: 48, y: 48 },
+  options: { locale?: LangCode } = {},
 ): { graph: AuthoringNodeGraph; copiedNodeIds: string[] } {
   const selected = graph.nodes.filter(node => nodeIds.has(node.id))
   if (!selected.length) return { graph, copiedNodeIds: [] }
@@ -132,6 +137,7 @@ export function copyAuthoringSubgraph(
     ...structuredClone(node),
     id: idMap.get(node.id)!,
     title: `${node.title} 副本`,
+    ...(options.locale === undefined ? {} : copiedAuthoringNodeTitleV1(node, options.locale)),
     x: node.x + offset.x,
     y: node.y + offset.y,
     groupId: undefined,

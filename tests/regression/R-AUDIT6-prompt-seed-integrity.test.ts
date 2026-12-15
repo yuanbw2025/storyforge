@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 
 function seedDigest(): string {
-  return createHash('sha256').update(JSON.stringify(SYSTEM_PROMPT_SEEDS.filter(seed => !['history.timeline', 'history.overview', 'history.calendar', 'history.keyword-suggestions', 'history.keyword-content', 'history.keyword-refine', 'history.overview-calendar', 'history.event-refine'].includes(seed.moduleKey)))).digest('hex')
+  return createHash('sha256').update(JSON.stringify(SYSTEM_PROMPT_SEEDS.filter(seed => !['history.timeline', 'history.overview', 'history.calendar', 'history.keyword-suggestions', 'history.keyword-content', 'history.keyword-refine', 'history.overview-calendar', 'history.event-refine'].includes(seed.moduleKey)).map(({ assetId: _assetId, ...content }) => content))).digest('hex')
 }
 
 describe('AUDIT-6 · 提示词领域拆分完整性', () => {

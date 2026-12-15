@@ -1,3 +1,4 @@
+import { ShortNovelMessageErrorV1 } from '../../i18n/short-novel'
 import {
   SHORT_NOVEL_MAX_WORDS,
   SHORT_NOVEL_MIN_WORDS,
@@ -11,14 +12,14 @@ import type {
 } from '../types'
 
 function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`[short-novel] ${label} 必须是对象`)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ShortNovelMessageErrorV1('contract_record_7ea8d9', { p0: label })
   return value as Record<string, unknown>
 }
 
 function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
   const actual = Object.keys(value)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`[short-novel] ${label} 字段不在允许闭集`)
+    throw new ShortNovelMessageErrorV1('contract_exact_78046b', { p0: label })
   }
 }
 
@@ -26,7 +27,7 @@ function exact(value: Record<string, unknown>, keys: readonly string[], label: s
  * length follows the task material. Identity labels (title, stableKey) keep
  * their short-label bounds because they are structural, not content. */
 function text(value: unknown, label: string, _max?: number): string {
-  if (typeof value !== 'string' || !value.trim()) throw new Error(`[short-novel] ${label} 必须是非空文本`)
+  if (typeof value !== 'string' || !value.trim()) throw new ShortNovelMessageErrorV1('contract_text_d51326', { p0: label })
   return value.trim()
 }
 
@@ -34,7 +35,7 @@ function text(value: unknown, label: string, _max?: number): string {
  * the manuscript and review findings. */
 function strings(value: unknown, label: string): string[] {
   if (!Array.isArray(value) || value.some(item => typeof item !== 'string' || !item.trim())) {
-    throw new Error(`[short-novel] ${label} 必须是非空文本数组`)
+    throw new ShortNovelMessageErrorV1('contract_strings_cc5e64', { p0: label })
   }
   return value.map(item => item.trim())
 }
@@ -48,13 +49,13 @@ const DRAFT_KEYS = ['version', 'chapterKey', 'title', 'content'] as const
 
 export function parseShortNovelBriefV1(value: unknown): ShortNovelBriefV1 {
   const row = record(value, 'Brief'); exact(row, BRIEF_KEYS, 'Brief')
-  if (row.version !== 1) throw new Error('[short-novel] Brief.version 必须为 1')
+  if (row.version !== 1) throw new ShortNovelMessageErrorV1('contract_parseShortNovelBriefV1_b61d24')
   const pointOfView = row.pointOfView
   const tense = row.tense
-  if (!['first-person', 'third-limited', 'third-omniscient'].includes(String(pointOfView))) throw new Error('[short-novel] Brief.pointOfView 无效')
-  if (!['past', 'present'].includes(String(tense))) throw new Error('[short-novel] Brief.tense 无效')
-  if (!Number.isInteger(row.targetWordCount) || Number(row.targetWordCount) < SHORT_NOVEL_MIN_WORDS || Number(row.targetWordCount) > SHORT_NOVEL_MAX_WORDS) throw new Error('[short-novel] Brief 目标字数必须为 5,000～25,000')
-  if (!Number.isInteger(row.chapterCount) || Number(row.chapterCount) < 3 || Number(row.chapterCount) > 8) throw new Error('[short-novel] Brief 章节数必须为 3～8')
+  if (!['first-person', 'third-limited', 'third-omniscient'].includes(String(pointOfView))) throw new ShortNovelMessageErrorV1('contract_parseShortNovelBriefV1_735f57')
+  if (!['past', 'present'].includes(String(tense))) throw new ShortNovelMessageErrorV1('contract_parseShortNovelBriefV1_6d919f')
+  if (!Number.isInteger(row.targetWordCount) || Number(row.targetWordCount) < SHORT_NOVEL_MIN_WORDS || Number(row.targetWordCount) > SHORT_NOVEL_MAX_WORDS) throw new ShortNovelMessageErrorV1('contract_parseShortNovelBriefV1_b1fc6b')
+  if (!Number.isInteger(row.chapterCount) || Number(row.chapterCount) < 3 || Number(row.chapterCount) > 8) throw new ShortNovelMessageErrorV1('contract_parseShortNovelBriefV1_26911b')
   return {
     version: 1,
     premise: text(row.premise, 'Brief.premise'),
@@ -73,7 +74,7 @@ export function parseShortNovelBriefV1(value: unknown): ShortNovelBriefV1 {
 
 export function parseShortNovelStoryDesignV1(value: unknown): ShortNovelStoryDesignV1 {
   const row = record(value, 'StoryDesign'); exact(row, DESIGN_KEYS, 'StoryDesign')
-  if (row.version !== 1) throw new Error('[short-novel] StoryDesign.version 必须为 1')
+  if (row.version !== 1) throw new ShortNovelMessageErrorV1('contract_parseShortNovelStoryDesignV1_5b34f0')
   return {
     version: 1,
     protagonist: text(row.protagonist, 'StoryDesign.protagonist'),
@@ -93,11 +94,11 @@ export function isShortNovelChapterBudgetV1(value: unknown): value is number {
 }
 
 export function parseShortNovelChapterPlanV1(value: unknown): ShortNovelChapterPlanV1[] {
-  if (!Array.isArray(value) || value.length < 3 || value.length > 8) throw new Error('[short-novel] 章节计划必须包含 3～8 章')
+  if (!Array.isArray(value) || value.length < 3 || value.length > 8) throw new ShortNovelMessageErrorV1('contract_parseShortNovelChapterPlanV1_508ff8')
   const result = value.map((item, index) => {
     const row = record(item, `ChapterPlan[${index}]`); exact(row, PLAN_KEYS, `ChapterPlan[${index}]`)
-    if (row.stableKey !== `chapter-${index + 1}` || row.order !== index) throw new Error('[short-novel] 章节计划 stableKey/order 必须连续且可移植')
-    if (!isShortNovelChapterBudgetV1(row.targetWordCount)) throw new Error(`[short-novel] 第 ${index + 1} 章的字数预算须为正整数。`)
+    if (row.stableKey !== `chapter-${index + 1}` || row.order !== index) throw new ShortNovelMessageErrorV1('contract_parseShortNovelChapterPlanV1_3dc2f8')
+    if (!isShortNovelChapterBudgetV1(row.targetWordCount)) throw new ShortNovelMessageErrorV1('contract_parseShortNovelChapterPlanV1_3e2dc5', { p0: String(index + 1) })
     return {
       stableKey: row.stableKey,
       order: index,
@@ -111,22 +112,22 @@ export function parseShortNovelChapterPlanV1(value: unknown): ShortNovelChapterP
       targetWordCount: Number(row.targetWordCount),
     }
   })
-  if (!Number.isSafeInteger(result.reduce((sum, card) => sum + card.targetWordCount, 0))) throw new Error('[short-novel] 章节字数预算合计超出数字精度。')
+  if (!Number.isSafeInteger(result.reduce((sum, card) => sum + card.targetWordCount, 0))) throw new ShortNovelMessageErrorV1('contractPlanBudgetPrecision')
   return result
 }
 
 export function parseShortNovelReviewV1(value: unknown): ShortNovelReviewV1 {
   const row = record(value, 'Review'); exact(row, REVIEW_KEYS, 'Review')
-  if (row.version !== 1 || !Array.isArray(row.issues)) throw new Error('[short-novel] Review 结构无效')
+  if (row.version !== 1 || !Array.isArray(row.issues)) throw new ShortNovelMessageErrorV1('contract_parseShortNovelReviewV1_48f86e')
   const seen = new Set<string>()
   const issues = row.issues.map((item, index) => {
     const issue = record(item, `Review.issues[${index}]`); exact(issue, ISSUE_KEYS, `Review.issues[${index}]`)
     const stableKey = text(issue.stableKey, `Review.issues[${index}].stableKey`, 160)
-    if (seen.has(stableKey)) throw new Error('[short-novel] Review issue stableKey 重复')
+    if (seen.has(stableKey)) throw new ShortNovelMessageErrorV1('contract_parseShortNovelReviewV1_e80c90')
     seen.add(stableKey)
-    if (!['critical', 'major', 'minor'].includes(String(issue.severity))) throw new Error('[short-novel] Review issue severity 无效')
-    if (!['causality', 'character', 'continuity', 'pacing', 'point-of-view', 'promise-payoff', 'prose'].includes(String(issue.category))) throw new Error('[short-novel] Review issue category 无效')
-    if (issue.status !== 'open') throw new Error('[short-novel] AI 新审校问题只能以 open 状态进入候选')
+    if (!['critical', 'major', 'minor'].includes(String(issue.severity))) throw new ShortNovelMessageErrorV1('contract_parseShortNovelReviewV1_0ec7b4')
+    if (!['causality', 'character', 'continuity', 'pacing', 'point-of-view', 'promise-payoff', 'prose'].includes(String(issue.category))) throw new ShortNovelMessageErrorV1('contract_parseShortNovelReviewV1_676860')
+    if (issue.status !== 'open') throw new ShortNovelMessageErrorV1('contract_parseShortNovelReviewV1_528e7d')
     return {
       stableKey,
       severity: issue.severity as ShortNovelReviewV1['issues'][number]['severity'],
@@ -143,7 +144,7 @@ export function parseShortNovelReviewV1(value: unknown): ShortNovelReviewV1 {
 
 export function parseShortNovelChapterDraftV1(value: unknown): ShortNovelChapterDraftV1 {
   const row = record(value, 'ChapterDraft'); exact(row, DRAFT_KEYS, 'ChapterDraft')
-  if (row.version !== 1 || !/^chapter-[1-8]$/.test(String(row.chapterKey))) throw new Error('[short-novel] ChapterDraft identity 无效')
+  if (row.version !== 1 || !/^chapter-[1-8]$/.test(String(row.chapterKey))) throw new ShortNovelMessageErrorV1('contract_parseShortNovelChapterDraftV1_9afd0c')
   return { version: 1, chapterKey: String(row.chapterKey), title: text(row.title, 'ChapterDraft.title', 160), content: text(row.content, 'ChapterDraft.content') }
 }
 

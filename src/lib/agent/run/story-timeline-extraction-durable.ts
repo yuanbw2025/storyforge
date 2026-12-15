@@ -1,3 +1,9 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
+import { projectCopyTranslator } from '../../../i18n/project-copy'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { db } from '../../db/schema'
@@ -70,6 +76,7 @@ interface StoryTimelineExtractionPlanV1 {
   portable: false
   projectId: number
   workId: number
+  instructionLocale?: LangCode
   promptTemplateHash: string
   originalTimeline: StableTimelineRowV1[]
   originalTimelineHash: string
@@ -158,6 +165,7 @@ export type StoryTimelineExtractionAdoptionBoundaryV1 =
   | 'verification.accepted'
 
 interface PreparedStoryTimelineSourcesV1 {
+  locale: LangCode
   promptTemplateHash: string
   originalTimeline: StableTimelineRowV1[]
   originalTimelineHash: string
@@ -175,9 +183,9 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP010) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP010}字段不在允许闭集。`, {p0: sfErrorP010}))(sfCopyParameter(label))
   }
 }
 
@@ -270,7 +278,8 @@ async function hashAssembly(assembled: Awaited<ReturnType<typeof assembleContext
   })
 }
 
-async function prepareSources(scope: WorkspaceScope): Promise<PreparedStoryTimelineSourcesV1> {
+async function prepareSources(scope: WorkspaceScope, locale: LangCode): Promise<PreparedStoryTimelineSourcesV1> {
+  await prepareBuiltinPromptLocale(locale)
   const [chapterRows, timelineRows] = await Promise.all([
     readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
     readOwnedRows<any>(scope, 'storyTimelineEvents', { owner: 'work' }),
@@ -279,7 +288,7 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedStoryTimel
   for (const chapter of [...chapterRows].sort((left, right) => left.order - right.order)) {
     if (chapter.id == null) continue
     const assembled = await assembleContext({
-      projectId: scope.projectId, scope, chapterId: chapter.id,
+      projectId: scope.projectId, scope, locale, chapterId: chapter.id,
       sourceKeys: ['chapterContent'], inputBudgetMaxTokens: 100_000,
     })
     if (!assembled.included.includes('chapterContent') || assembled.text.trim().length <= 50) continue
@@ -287,9 +296,9 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedStoryTimel
     if (chunks.length) chapters.push({ chapter: chapter as Chapter & { id: number }, assembled, chunks })
   }
   const callCount = chapters.reduce((sum, entry) => sum + entry.chunks.length, 0)
-  if (!callCount) throw new ExtractionEvidenceStaleError('还没有可提取的已写正文。')
+  if (!callCount) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_ef985897bb3a6e3844e39d13', '还没有可提取的已写正文。'))
   if (callCount > MAX_MODEL_CALLS) {
-    throw new ExtractionEvidenceStaleError(`当前正文需要 ${callCount} 个年表提取分块，超过单次上限 ${MAX_MODEL_CALLS}。`)
+    throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_b99951d8246e530574e563db', `当前正文需要 ${callCount} 个年表提取分块，超过单次上限 ${MAX_MODEL_CALLS}。`, { p0: callCount, p1: MAX_MODEL_CALLS }))
   }
   const originalTimeline = stableTimeline(timelineRows)
   const targetChapterIds = chapters.map(entry => entry.chapter.id)
@@ -301,7 +310,8 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedStoryTimel
     chunkHashes: await Promise.all(entry.chunks.map(chunk => hashCanonicalValue(chunk))),
   }))))
   return {
-    promptTemplateHash: await hashCanonicalValue(readStoryTimelinePromptTemplateSnapshotV1()),
+    locale,
+    promptTemplateHash: await hashCanonicalValue(readStoryTimelinePromptTemplateSnapshotV1(locale)),
     originalTimeline,
     originalTimelineHash: await hashCanonicalValue(originalTimeline),
     chapterSourceHash,
@@ -324,7 +334,7 @@ async function unfinishedTimelineRunIds(scope: WorkspaceScope) {
 }
 
 export async function readStoryTimelineExtractionSourceV1(scope: WorkspaceScope) {
-  const source = await prepareSources(scope)
+  const source = await prepareSources(scope, getLang())
   return { sourceHash: await storyTimelineSourceHash(source), callCount: source.callCount,
     chapters: source.chapters.map(({ chapter }) => ({ id: chapter.id, title: chapter.title })), unfinishedRunIds: await unfinishedTimelineRunIds(scope) }
 }
@@ -367,6 +377,7 @@ async function createPlan(input: {
     portable: false as const,
     projectId: input.scope.projectId,
     workId: input.scope.workId,
+    instructionLocale: input.prepared.locale,
     promptTemplateHash: input.prepared.promptTemplateHash,
     originalTimeline: input.prepared.originalTimeline,
     originalTimelineHash: input.prepared.originalTimelineHash,
@@ -377,11 +388,11 @@ async function createPlan(input: {
   return { snapshot, plan: { ...body, planHash: await hashCanonicalValue(body) } }
 }
 
-function contract(scope: WorkspaceScope, maxModelCalls: number) {
+function contract(scope: WorkspaceScope, maxModelCalls: number, locale: LangCode) {
   const skill = getAgentSkillV1('prose.story-timeline-extraction', 'prose')
   return {
     version: 1 as const,
-    objective: '从当前 Work 的已写正文提取可确认的故事进程年表',
+    objective: projectCopyTranslator(locale).text('/source_7f80b1112e53438e9534b17c'),
     workflowKind: 'long-running-resumable' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: {
@@ -416,14 +427,14 @@ function contract(scope: WorkspaceScope, maxModelCalls: number) {
 }
 
 function parseStableTimeline(value: unknown): StableTimelineRowV1[] {
-  if (!Array.isArray(value)) throw new Error('故事年表基线无效。')
+  if (!Array.isArray(value)) throw new SfProjectCopyError("/source_7bc233056fcee1eea66ded96", '故事年表基线无效。')
   const rows = value.map((item, index) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`故事年表基线 ${index + 1} 无效。`)
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw ((sfErrorP09) => new SfProjectCopyError("/source_22e284dd6666ebc34c9779f8", `故事年表基线 ${sfErrorP09} 无效。`, {p0: sfErrorP09}))(`${(index + 1)}`)
     const row = item as Record<string, unknown>
     assertExactKeys(row, [
       'id', 'title', 'storyTime', 'importance', 'description',
       'chapterId', 'chapterTitle', 'order', 'createdAt',
-    ], '故事年表基线 ')
+    ], new SfProjectCopyText("/source_ea99e2d6d2346298162ba206",'故事年表基线 '))
     if (
       !Number.isInteger(row.id) || (row.id as number) <= 0
       || typeof row.title !== 'string' || !row.title.trim()
@@ -433,21 +444,22 @@ function parseStableTimeline(value: unknown): StableTimelineRowV1[] {
       || (row.chapterId !== null && !Number.isInteger(row.chapterId))
       || typeof row.chapterTitle !== 'string'
       || !Number.isInteger(row.order) || !Number.isFinite(row.createdAt)
-    ) throw new Error(`故事年表基线 ${index + 1} 不完整。`)
+    ) throw ((sfErrorP08) => new SfProjectCopyError("/source_911d125db1631f0605f833f7", `故事年表基线 ${sfErrorP08} 不完整。`, {p0: sfErrorP08}))(`${(index + 1)}`)
     return row as unknown as StableTimelineRowV1
   })
-  if (new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('故事年表基线 ID 重复。')
+  if (new Set(rows.map(row => row.id)).size !== rows.length) throw new SfProjectCopyError("/source_2c6019c27239a6922bce993a", '故事年表基线 ID 重复。')
   return rows
 }
 
 async function parsePlan(value: unknown): Promise<StoryTimelineExtractionPlanV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('故事年表提取计划无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_f1e2ee7e8e79686325677ba3", '故事年表提取计划无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'workId', 'promptTemplateHash',
     'originalTimeline', 'originalTimelineHash', 'chapterSourceHash',
     'targetChapterIds', 'chunks', 'planHash',
-  ], '故事年表提取计划 ')
+  ], new SfProjectCopyText("/source_7609468b727bc380f75f7dc3",'故事年表提取计划 '))
   if (
     row.version !== 1 || row.kind !== 'story-timeline-extraction-plan' || row.portable !== false
     || !Number.isInteger(row.projectId) || row.projectId <= 0
@@ -456,20 +468,20 @@ async function parsePlan(value: unknown): Promise<StoryTimelineExtractionPlanV1>
     || !isHash(row.chapterSourceHash) || !isHash(row.planHash)
     || !Array.isArray(row.targetChapterIds) || !Array.isArray(row.chunks)
     || row.targetChapterIds.length < 1 || row.chunks.length < 1 || row.chunks.length > MAX_MODEL_CALLS
-  ) throw new Error('故事年表提取计划不完整。')
+  ) throw new SfProjectCopyError("/source_fb9156a1a9945e41232dd62d", '故事年表提取计划不完整。')
   const originalTimeline = parseStableTimeline(row.originalTimeline)
   const targetChapterIds = row.targetChapterIds.map((id: unknown) => {
-    if (!Number.isInteger(id) || (id as number) <= 0) throw new Error('故事年表目标章节无效。')
+    if (!Number.isInteger(id) || (id as number) <= 0) throw new SfProjectCopyError("/source_e3608827cb6ad3b2f995f4d4", '故事年表目标章节无效。')
     return id as number
   })
-  if (new Set(targetChapterIds).size !== targetChapterIds.length) throw new Error('故事年表目标章节重复。')
+  if (new Set(targetChapterIds).size !== targetChapterIds.length) throw new SfProjectCopyError("/source_1e208a6508c414b582fa0125", '故事年表目标章节重复。')
   const chunks = row.chunks.map((item: unknown, index: number) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`故事年表分块 ${index + 1} 无效。`)
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw ((sfErrorP07) => new SfProjectCopyError("/source_f64a7ab028c642fb16424ae0", `故事年表分块 ${sfErrorP07} 无效。`, {p0: sfErrorP07}))(`${(index + 1)}`)
     const chunk = item as Record<string, unknown>
     assertExactKeys(chunk, [
       'callIndex', 'chapterId', 'chapterTitle', 'chapterOrder',
       'chunkIndex', 'chunkCount', 'chunkHash', 'contextManifestHash',
-    ], '故事年表分块 ')
+    ], new SfProjectCopyText("/source_97e2bfccdf3aafec738a190f",'故事年表分块 '))
     if (
       chunk.callIndex !== index
       || !Number.isInteger(chunk.chapterId) || (chunk.chapterId as number) <= 0
@@ -478,7 +490,7 @@ async function parsePlan(value: unknown): Promise<StoryTimelineExtractionPlanV1>
       || !Number.isInteger(chunk.chunkCount) || (chunk.chunkCount as number) < 1
       || (chunk.chunkIndex as number) >= (chunk.chunkCount as number)
       || !isHash(chunk.chunkHash) || !isHash(chunk.contextManifestHash)
-    ) throw new Error(`故事年表分块 ${index + 1} 不完整。`)
+    ) throw ((sfErrorP06) => new SfProjectCopyError("/source_1119af0dc5181c2cc5e2fc33", `故事年表分块 ${sfErrorP06} 不完整。`, {p0: sfErrorP06}))(`${(index + 1)}`)
     return chunk as unknown as StoryTimelineExtractionChunkV1
   })
   for (let cursor = 0; cursor < chunks.length;) {
@@ -491,27 +503,27 @@ async function parsePlan(value: unknown): Promise<StoryTimelineExtractionPlanV1>
         || chunk.chapterOrder !== first.chapterOrder || chunk.contextManifestHash !== first.contextManifestHash
         || chunk.chunkCount !== first.chunkCount || chunk.chunkIndex !== index
       ))
-    ) throw new Error('故事年表章节分块序列无效。')
+    ) throw new SfProjectCopyError("/source_f92bae2b2723b7f0ae1b5fd0", '故事年表章节分块序列无效。')
     cursor += first.chunkCount
   }
   if (!sameValue([...new Set(chunks.map(chunk => chunk.chapterId))], targetChapterIds)) {
-    throw new Error('故事年表目标章节与分块不一致。')
+    throw new SfProjectCopyError("/source_e7b330a4f5581c5c5562fee1", '故事年表目标章节与分块不一致。')
   }
-  if (await hashCanonicalValue(originalTimeline) !== row.originalTimelineHash) throw new Error('故事年表基线 hash 不匹配。')
+  if (await hashCanonicalValue(originalTimeline) !== row.originalTimelineHash) throw new SfProjectCopyError("/source_60c34f36f8563c3315a6e6ad", '故事年表基线 hash 不匹配。')
   const { planHash, ...body } = row
-  if (await hashCanonicalValue(body) !== planHash) throw new Error('故事年表提取计划 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== planHash) throw new SfProjectCopyError("/source_19e47ae7104680afe6ae8bda", '故事年表提取计划 hash 不匹配。')
   return { ...row, originalTimeline, targetChapterIds, chunks } as StoryTimelineExtractionPlanV1
 }
 
 function parseCandidateItems(value: unknown, plan: StoryTimelineExtractionPlanV1): StoryTimelineExtractionCandidateItemV1[] {
-  if (!Array.isArray(value)) throw new Error('故事年表候选集合无效。')
+  if (!Array.isArray(value)) throw new SfProjectCopyError("/source_a016b9468ba5abfd38ca6572", '故事年表候选集合无效。')
   const targetChapterIds = new Set(plan.targetChapterIds)
   return value.map((item, index) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`故事年表候选 ${index + 1} 无效。`)
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw ((sfErrorP05) => new SfProjectCopyError("/source_e0f6d73a191caa8b30b56d4c", `故事年表候选 ${sfErrorP05} 无效。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     const row = item as Record<string, unknown>
     assertExactKeys(row, [
       'title', 'storyTime', 'importance', 'description', 'chapterId', 'chapterTitle',
-    ], '故事年表候选 ')
+    ], new SfProjectCopyText("/source_3339b63a967498b0751aef98",'故事年表候选 '))
     const parsed = parseStoryEvents(JSON.stringify([{
       title: row.title,
       storyTime: row.storyTime,
@@ -519,66 +531,66 @@ function parseCandidateItems(value: unknown, plan: StoryTimelineExtractionPlanV1
       description: row.description,
     }]))[0]
     if (!Number.isInteger(row.chapterId) || !targetChapterIds.has(row.chapterId as number) || typeof row.chapterTitle !== 'string') {
-      throw new Error(`故事年表候选 ${index + 1} 章节绑定无效。`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_d061fcd27f6ea2391ec1fc96", `故事年表候选 ${sfErrorP04} 章节绑定无效。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     }
     const planned = plan.chunks.find(chunk => chunk.chapterId === row.chapterId)
-    if (!planned || planned.chapterTitle !== row.chapterTitle) throw new Error(`故事年表候选 ${index + 1} 章节标题不匹配。`)
+    if (!planned || planned.chapterTitle !== row.chapterTitle) throw ((sfErrorP03) => new SfProjectCopyError("/source_653f7e120cd1d4b31b06bad4", `故事年表候选 ${sfErrorP03} 章节标题不匹配。`, {p0: sfErrorP03}))(`${(index + 1)}`)
     return { ...parsed, chapterId: row.chapterId as number, chapterTitle: row.chapterTitle }
   })
 }
 
 function parseCallEvidence(value: unknown, index: number): StoryTimelineExtractionCallEvidenceV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('故事年表调用证据无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_aa608e36afd217987026d582", '故事年表调用证据无效。')
   const row = value as Record<string, unknown>
-  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], '故事年表调用证据 ')
+  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], new SfProjectCopyText("/source_226b2e8635065aa16c476e4a",'故事年表调用证据 '))
   if (row.callIndex !== index || !isHash(row.promptInputHash) || !isHash(row.outputHash) || !isHash(row.discoveredHash)) {
-    throw new Error('故事年表调用证据不完整。')
+    throw new SfProjectCopyError("/source_c969a2a14d7aecab34f52e03", '故事年表调用证据不完整。')
   }
   return row as unknown as StoryTimelineExtractionCallEvidenceV1
 }
 
 async function parseProgress(value: unknown): Promise<StoryTimelineExtractionProgressV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('故事年表提取进度无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_5014943fd7cb9bbbad3b4772", '故事年表提取进度无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], '故事年表提取进度 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], new SfProjectCopyText("/source_1ef83122e38ec0f6565b0492",'故事年表提取进度 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'story-timeline-extraction-progress' || row.portable !== false
     || !Number.isInteger(row.nextCallIndex) || row.nextCallIndex < 0 || row.nextCallIndex > plan.chunks.length
     || !Array.isArray(row.calls) || row.calls.length !== row.nextCallIndex || !isHash(row.progressHash)
-  ) throw new Error('故事年表提取进度不完整。')
+  ) throw new SfProjectCopyError("/source_13ee7c6618e5eadfc93cf257", '故事年表提取进度不完整。')
   const found = parseCandidateItems(row.found, plan)
   if (new Set(found.map(candidateKey)).size !== found.length || found.length > MAX_CANDIDATES) {
-    throw new Error('故事年表提取候选重复或超限。')
+    throw new SfProjectCopyError("/source_1784880c610053321b5a575a", '故事年表提取候选重复或超限。')
   }
   const calls = row.calls.map(parseCallEvidence)
   const { progressHash, ...body } = row
-  if (await hashCanonicalValue(body) !== progressHash) throw new Error('故事年表提取进度 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== progressHash) throw new SfProjectCopyError("/source_b1416f6bfe19e6fd64e184af", '故事年表提取进度 hash 不匹配。')
   return { ...row, plan, found, calls } as StoryTimelineExtractionProgressV1
 }
 
 async function parseCandidate(value: unknown): Promise<StoryTimelineExtractionCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('故事年表候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_019303143f6992a2c41d3933", '故事年表候选检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'events', 'candidateHash'], '故事年表候选 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'events', 'candidateHash'], new SfProjectCopyText("/source_3339b63a967498b0751aef98",'故事年表候选 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'story-timeline-extraction-candidate' || row.portable !== false
     || !Array.isArray(row.calls) || row.calls.length !== plan.chunks.length || !isHash(row.candidateHash)
-  ) throw new Error('故事年表候选检查点不完整。')
+  ) throw new SfProjectCopyError("/source_cf5d56660f7a3f9da9e2887e", '故事年表候选检查点不完整。')
   const calls = row.calls.map(parseCallEvidence)
   const events = parseCandidateItems(row.events, plan)
   if (new Set(events.map(candidateKey)).size !== events.length || events.length > MAX_CANDIDATES) {
-    throw new Error('故事年表候选重复或超限。')
+    throw new SfProjectCopyError("/source_a9886b05855d88be5cef2b8e", '故事年表候选重复或超限。')
   }
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('故事年表候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_deea60c1cc4c50a5b3237e0a", '故事年表候选 hash 不匹配。')
   return { ...row, plan, calls, events } as StoryTimelineExtractionCandidateV1
 }
 
 async function candidateFromProgress(progress: StoryTimelineExtractionProgressV1): Promise<StoryTimelineExtractionCandidateV1> {
   if (progress.nextCallIndex !== progress.plan.chunks.length || progress.calls.length !== progress.plan.chunks.length) {
-    throw new Error('故事年表提取尚未完成，不能重建候选。')
+    throw new SfProjectCopyError("/source_63909a7cf6672d50280aada9", '故事年表提取尚未完成，不能重建候选。')
   }
   const body = {
     version: 1 as const,
@@ -597,11 +609,11 @@ function parseFormalRow(
   order: number,
   candidate: StoryTimelineExtractionCandidateV1,
 ): StoryTimelineFormalRowV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('故事年表正式行无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_0c98d919e9cc0b0ff013ad15", '故事年表正式行无效。')
   const row = value as Record<string, unknown>
   assertExactKeys(row, [
     'title', 'storyTime', 'importance', 'description', 'chapterId', 'chapterTitle', 'order',
-  ], '故事年表正式行 ')
+  ], new SfProjectCopyText("/source_3d0a84a9c500dd55400962c5",'故事年表正式行 '))
   const parsed = parseStoryEvents(JSON.stringify([{
     title: row.title,
     storyTime: row.storyTime,
@@ -610,7 +622,7 @@ function parseFormalRow(
   }]))[0]
   const planned = candidate.plan.chunks.find(chunk => chunk.chapterId === chapterId)
   if (row.chapterId !== chapterId || row.order !== order || !planned || row.chapterTitle !== planned.chapterTitle) {
-    throw new Error('故事年表正式行章节或顺序无效。')
+    throw new SfProjectCopyError("/source_b2e47ef49c92a3e44a3649aa", '故事年表正式行章节或顺序无效。')
   }
   return { ...parsed, chapterId, chapterTitle: row.chapterTitle as string, order }
 }
@@ -636,32 +648,32 @@ async function buildFormalChapters(
 }
 
 async function parseAdoptionProgress(value: unknown): Promise<StoryTimelineExtractionAdoptionProgressV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('故事年表采纳进度无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_e4578dc0a8a6286a2a4cf7c2", '故事年表采纳进度无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, [
     'version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalChapters',
     'nextChapterIndex', 'appliedChapterHashes', 'intentHash', 'progressHash',
-  ], '故事年表采纳进度 ')
+  ], new SfProjectCopyText("/source_f338d99e7a2ace3e4999a080",'故事年表采纳进度 '))
   const candidate = await parseCandidate(row.candidate)
   if (
     row.version !== 1 || row.kind !== 'story-timeline-extraction-adoption-progress' || row.portable !== false
     || !Array.isArray(row.selectedIndexes) || !Array.isArray(row.formalChapters)
     || !Number.isInteger(row.nextChapterIndex) || row.nextChapterIndex < 0
     || !Array.isArray(row.appliedChapterHashes) || !isHash(row.intentHash) || !isHash(row.progressHash)
-  ) throw new Error('故事年表采纳进度不完整。')
+  ) throw new SfProjectCopyError("/source_617d897f63378d032b71ac59", '故事年表采纳进度不完整。')
   const selectedIndexes = row.selectedIndexes.map((index: unknown, position: number) => {
     if (
       !Number.isInteger(index) || (index as number) < 0 || (index as number) >= candidate.events.length
       || (position > 0 && Number(row.selectedIndexes[position - 1]) >= (index as number))
-    ) throw new Error('故事年表采纳选择无效。')
+    ) throw new SfProjectCopyError("/source_cd96de77e7c30eec30d36c12", '故事年表采纳选择无效。')
     return index as number
   })
   const formalChapters = row.formalChapters.map((item: unknown, chapterIndex: number) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('故事年表正式章节无效。')
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new SfProjectCopyError("/source_3909305ab1e420717b001bdb", '故事年表正式章节无效。')
     const chapter = item as Record<string, any>
-    assertExactKeys(chapter, ['chapterId', 'rows', 'rowsHash'], '故事年表正式章节 ')
+    assertExactKeys(chapter, ['chapterId', 'rows', 'rowsHash'], new SfProjectCopyText("/source_4f26b10cf347bed9d04993a8",'故事年表正式章节 '))
     if (chapter.chapterId !== candidate.plan.targetChapterIds[chapterIndex] || !Array.isArray(chapter.rows) || !isHash(chapter.rowsHash)) {
-      throw new Error('故事年表正式章节不完整。')
+      throw new SfProjectCopyError("/source_b5c5371b48d14a88077a4a2f", '故事年表正式章节不完整。')
     }
     const rows = chapter.rows.map((formal: unknown, order: number) => parseFormalRow(formal, chapter.chapterId, order, candidate))
     return { chapterId: chapter.chapterId, rows, rowsHash: chapter.rowsHash } as StoryTimelineFormalChapterV1
@@ -671,16 +683,16 @@ async function parseAdoptionProgress(value: unknown): Promise<StoryTimelineExtra
     || row.nextChapterIndex > formalChapters.length
     || row.appliedChapterHashes.length !== row.nextChapterIndex
     || row.appliedChapterHashes.some((hash: unknown, index: number) => hash !== formalChapters[index].rowsHash)
-  ) throw new Error('故事年表采纳章节进度无效。')
+  ) throw new SfProjectCopyError("/source_53124305fb11997ba1e8e532", '故事年表采纳章节进度无效。')
   for (const chapter of formalChapters) {
-    if (await hashCanonicalValue(chapter.rows) !== chapter.rowsHash) throw new Error('故事年表正式章节 hash 不匹配。')
+    if (await hashCanonicalValue(chapter.rows) !== chapter.rowsHash) throw new SfProjectCopyError("/source_798f66927feffd551b2285d3", '故事年表正式章节 hash 不匹配。')
   }
   const expectedFormal = await buildFormalChapters(candidate, selectedIndexes)
-  if (!sameValue(expectedFormal, formalChapters)) throw new Error('故事年表正式章节与冻结选择不匹配。')
+  if (!sameValue(expectedFormal, formalChapters)) throw new SfProjectCopyError("/source_84844a1bd2ade11be05f1e42", '故事年表正式章节与冻结选择不匹配。')
   const intentBody = { candidate, selectedIndexes, formalChapters }
-  if (await hashCanonicalValue(intentBody) !== row.intentHash) throw new Error('故事年表采纳意图 hash 不匹配。')
+  if (await hashCanonicalValue(intentBody) !== row.intentHash) throw new SfProjectCopyError("/source_33cf81a4f8237dbff90bdd55", '故事年表采纳意图 hash 不匹配。')
   const { progressHash, ...body } = row
-  if (await hashCanonicalValue(body) !== progressHash) throw new Error('故事年表采纳进度 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== progressHash) throw new SfProjectCopyError("/source_03817c02b82898e160b061b3", '故事年表采纳进度 hash 不匹配。')
   return { ...row, candidate, selectedIndexes, formalChapters } as StoryTimelineExtractionAdoptionProgressV1
 }
 
@@ -690,14 +702,14 @@ async function parseTimelineCheckpoint(checkpoint: VerifiedAgentRunCheckpointV1)
   adoption: StoryTimelineExtractionAdoptionProgressV1 | null
 }> {
   const value = checkpoint.resumePayload
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('故事年表提取检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_5f88699609b5aaa2cb0f8dc0", '故事年表提取检查点无效。')
   const kind = (value as Record<string, unknown>).kind
   if (kind === 'story-timeline-extraction-progress') {
     const progress = await parseProgress(value)
     const candidateHash = checkpoint.snapshot.projection.steps[STORY_TIMELINE_EXTRACTION_STEP_ID_V1]?.candidateHash
     if (progress.nextCallIndex === progress.plan.chunks.length && candidateHash) {
       const candidate = await candidateFromProgress(progress)
-      if (candidate.candidateHash !== candidateHash) throw new Error('故事年表候选事件与完整进度不匹配。')
+      if (candidate.candidateHash !== candidateHash) throw new SfProjectCopyError("/source_d4fa69fbefcbe6d5ca949b6b", '故事年表候选事件与完整进度不匹配。')
       return { progress: null, candidate, adoption: null }
     }
     return { progress, candidate: null, adoption: null }
@@ -709,12 +721,12 @@ async function parseTimelineCheckpoint(checkpoint: VerifiedAgentRunCheckpointV1)
     const adoption = await parseAdoptionProgress(value)
     return { progress: null, candidate: adoption.candidate, adoption }
   }
-  throw new Error('故事年表提取检查点类型无效。')
+  throw new SfProjectCopyError("/source_77d410ba5c66d1f7547e1426", '故事年表提取检查点类型无效。')
 }
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('故事年表提取运行缺少可验证检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_b34bf57561c0d2d0bcf7ee22", '故事年表提取运行缺少可验证检查点。')
   return parseTimelineCheckpoint(checkpoint)
 }
 
@@ -742,9 +754,9 @@ async function verifyCurrentPlan(
   plan: StoryTimelineExtractionPlanV1,
   options: { requireTimelineBaseline: boolean } = { requireTimelineBaseline: true },
 ): Promise<PreparedStoryTimelineSourcesV1> {
-  if (plan.projectId !== scope.projectId || plan.workId !== scope.workId) throw new ExtractionEvidenceStaleError('故事年表提取计划与当前 Work 不匹配。')
-  const current = await prepareSources(scope).catch(error => {
-    if (error instanceof ExtractionEvidenceStaleError) throw new ExtractionEvidenceStaleError('正文、故事年表基线或提示词模板已变化，请重新提取。')
+  if (plan.projectId !== scope.projectId || plan.workId !== scope.workId) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_dae5b4d587dbc4d53a3181a6', '故事年表提取计划与当前 Work 不匹配。'))
+  const current = await prepareSources(scope, plan.instructionLocale ?? 'zh-CN').catch(error => {
+    if (error instanceof ExtractionEvidenceStaleError) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_8c1effb98846331b5866a552', '正文、故事年表基线或提示词模板已变化，请重新提取。'))
     throw error
   })
   if (
@@ -753,7 +765,7 @@ async function verifyCurrentPlan(
     || current.callCount !== plan.chunks.length
     || !sameValue(current.targetChapterIds, plan.targetChapterIds)
     || (options.requireTimelineBaseline && current.originalTimelineHash !== plan.originalTimelineHash)
-  ) throw new ExtractionEvidenceStaleError('正文、故事年表基线或提示词模板已变化，请重新提取。')
+  ) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_8c1effb98846331b5866a552', '正文、故事年表基线或提示词模板已变化，请重新提取。'))
   return current
 }
 
@@ -787,10 +799,10 @@ async function continueExtraction(input: {
     const chunkText = chunkTexts[callIndex]
     if (!chunkText || await hashCanonicalValue(chunkText) !== chunk.chunkHash) {
       await pauseUnsafeRun(input.scope, snapshot, 'story-timeline-extraction-chunk-rebind-mismatch')
-      throw new Error('故事年表提取分块无法重绑，Run 已暂停。')
+      throw new SfProjectCopyError("/source_743b970bc27698492bb4c848", '故事年表提取分块无法重绑，Run 已暂停。')
     }
     const previousForChapter = chapterFound.get(chunk.chapterId) ?? []
-    const messages = buildStoryTimelinePrompt(chunk.chapterTitle, chunkText)
+    const messages = buildStoryTimelinePrompt(chunk.chapterTitle, chunkText, input.prepared.locale)
     const promptInputHash = await hashCanonicalValue({
       promptTemplateHash: progress.plan.promptTemplateHash,
       chunkHash: chunk.chunkHash,
@@ -854,7 +866,7 @@ async function continueExtraction(input: {
       await append(input.scope, snapshot, 'run.failed', {
         code: 'story-timeline-extraction-candidate-limit', retryable: false,
       })
-      throw new Error(`故事年表候选超过上限 ${MAX_CANDIDATES}。`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_4bc8c3667a65ea89c39e0d7e", `故事年表候选超过上限 ${sfErrorP02}。`, {p0: sfErrorP02}))(`${(MAX_CANDIDATES)}`)
     }
     const callEvidence: StoryTimelineExtractionCallEvidenceV1 = {
       callIndex, promptInputHash, outputHash, discoveredHash: await hashCanonicalValue(parsed),
@@ -901,13 +913,13 @@ export async function generateStoryTimelineExtractionCandidateV1(input: {
   authority?: StoryTimelineDispatchAuthority
   onDurableBoundary?: (boundary: StoryTimelineExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: StoryTimelineExtractionCandidateV1 }> {
-  const prepared = await prepareSources(input.scope)
+  const prepared = await prepareSources(input.scope, getLang())
   if (input.authority && await storyTimelineSourceHash(prepared) !== input.authority.sourceHash)
     throw new ExtractionEvidenceStaleError('故事年表提取审批后来源已变化。')
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: null,
-    contract: contract(input.scope, prepared.callCount),
+    contract: contract(input.scope, prepared.callCount, prepared.locale),
   })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: STORY_TIMELINE_EXTRACTION_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: STORY_TIMELINE_EXTRACTION_STEP_ID_V1, attempt: 1 })
@@ -949,7 +961,7 @@ export async function readRecoverableStoryTimelineExtractionV1(input: {
     if (snapshot.projection.steps[STORY_TIMELINE_EXTRACTION_STEP_ID_V1]?.status === 'stale') continue
     try {
       const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, row.id)
-      if (!checkpoint) throw new Error('缺少故事年表提取检查点。')
+      if (!checkpoint) throw new SfProjectCopyError("/source_0731c69a9620634752254e02", '缺少故事年表提取检查点。')
       const progress = await parseProgress(checkpoint.resumePayload)
       const safeTail = checkpoint.snapshot.projection.lastSequence === checkpoint.checkpoint.throughSequence + 1
       return {
@@ -980,12 +992,12 @@ export async function resumeStoryTimelineExtractionCandidateV1(input: {
   onDurableBoundary?: (boundary: StoryTimelineExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: StoryTimelineExtractionCandidateV1 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
-  if (!checkpoint) throw new Error('故事年表提取运行缺少可恢复检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_aaa1241999f09d7948349e77", '故事年表提取运行缺少可恢复检查点。')
   const progress = await parseProgress(checkpoint.resumePayload)
   if (
     checkpoint.snapshot.projection.state !== 'running'
     || checkpoint.snapshot.projection.lastSequence !== checkpoint.checkpoint.throughSequence + 1
-  ) throw new Error('故事年表提取停在模型结果不可判定窗口，不会自动重试。')
+  ) throw new SfProjectCopyError("/source_962255877c61f08f7c1a2e6a", '故事年表提取停在模型结果不可判定窗口，不会自动重试。')
   if (input.authority && checkpoint.snapshot.projection.lastSequence !== input.authority.lastSequence)
     throw new ExtractionEvidenceStaleError('故事年表提取的原检查点已推进。')
   let prepared: PreparedStoryTimelineSourcesV1
@@ -1107,7 +1119,7 @@ async function stopStaleAdoption(
     stepId: STORY_TIMELINE_EXTRACTION_STEP_ID_V1, candidateHash: candidate.candidateHash,
     reason: 'timeline-extraction-adoption-evidence-stale',
   })
-  throw new Error(`${error.message}已保留 ${retained}/${progress.formalChapters.length} 章当前采纳结果与作者改动；剩余采纳已停止，请刷新查看结果后重新提取。`)
+  throw ((sfErrorP0, sfErrorP1, sfErrorP2) => new SfProjectCopyError("/source_9c702db433e4752478b54503", `${sfErrorP0}已保留 ${sfErrorP1}/${sfErrorP2} 章当前采纳结果与作者改动；剩余采纳已停止，请刷新查看结果后重新提取。`, {p0: sfErrorP0, p1: sfErrorP1, p2: sfErrorP2}))(`${(error.message)}`, `${(retained)}`, `${(progress.formalChapters.length)}`)
 }
 
 export async function adoptStoryTimelineExtractionCandidateV1(input: {
@@ -1120,7 +1132,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate
-  if (!candidate) throw new Error('故事年表候选不在可采纳状态。')
+  if (!candidate) throw new SfProjectCopyError("/source_f347adc12829a384881beb92", '故事年表候选不在可采纳状态。')
   if (input.authority) {
     assertTimelineRun(snapshot)
     if (input.authority.candidateHash !== candidate.candidateHash || input.authority.lastSequence !== snapshot.projection.lastSequence)
@@ -1129,12 +1141,12 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
   }
   const indexes = [...new Set(input.selectedIndexes)].sort((left, right) => left - right)
   if (indexes.some(index => !Number.isInteger(index) || index < 0 || index >= candidate.events.length)) {
-    throw new Error('故事年表候选选择无效。')
+    throw new SfProjectCopyError("/source_8d24f29e11a74a88f21de098", '故事年表候选选择无效。')
   }
   let adoption = state.adoption
-  if (adoption && !sameValue(adoption.selectedIndexes, indexes)) throw new Error('故事年表采纳选择与冻结意图不一致。')
+  if (adoption && !sameValue(adoption.selectedIndexes, indexes)) throw new SfProjectCopyError("/source_6f03b38d0635550d0fbaff99", '故事年表采纳选择与冻结意图不一致。')
   const step = snapshot.projection.steps[STORY_TIMELINE_EXTRACTION_STEP_ID_V1]
-  if (step?.status === 'stale') throw new Error('故事年表旧候选已失效，请刷新后重新提取。')
+  if (step?.status === 'stale') throw new SfProjectCopyError("/source_3fdfe8ee826d815f1014d456", '故事年表旧候选已失效，请刷新后重新提取。')
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && adoption) {
     let upstreamFresh = true
     try { await verifyCurrentPlan(input.scope, candidate.plan, { requireTimelineBaseline: false }) } catch (error) {
@@ -1152,7 +1164,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'story-timeline-extraction-terminal-evidence-stale',
       })
-      throw new Error('故事年表提取完成回执已过期。')
+      throw new SfProjectCopyError("/source_3024215140a817ca28d59f2c", '故事年表提取完成回执已过期。')
     }
     return { snapshot, receiptHash: snapshot.projection.terminalReceiptHash, written: indexes.length }
   }
@@ -1198,7 +1210,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
     })
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (step?.confirmation !== 'adopt' || !adoption) {
-    throw new Error('故事年表候选不在可恢复采纳状态。')
+    throw new SfProjectCopyError("/source_7d40b338fdfca18f1dbcb768", '故事年表候选不在可恢复采纳状态。')
   }
   const tables = scopeTransactionTables(...adoptionTransactionTablesV1('storyTimelineEvents'), db.chapters)
   const verifySources = async () => {
@@ -1213,7 +1225,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
       await withExtractionSourceTransactionV1(tables, verifySources, async () => {
         const inspected = await inspectAdoptionState({ scope: input.scope, progress })
         if (!inspected.fresh) {
-          throw new ExtractionEvidenceStaleError(`故事年表正式状态与冻结进度不一致：${inspected.reason ?? 'unknown'}。`)
+          throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_9380ae9d723dfcafc71bfa81', `故事年表正式状态与冻结进度不一致：${inspected.reason ?? 'unknown'}。`, { p0: inspected.reason ?? 'unknown' }))
         }
         if (!inspected.nextAlreadyApplied) {
           const result = await replaceAdoptedCollection({
@@ -1223,11 +1235,11 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
             scope: { chapterId: formal.chapterId },
             data: formal.rows.map(row => ({ ...row })),
           })
-          if (result.written.length !== formal.rows.length) throw new Error('故事年表章节替换未完整写入。')
+          if (result.written.length !== formal.rows.length) throw new SfProjectCopyError("/source_a7b56b26bd5099558c2f28ce", '故事年表章节替换未完整写入。')
         }
         const current = stableTimeline(await readOwnedRows<any>(input.scope, 'storyTimelineEvents', { owner: 'work' }))
         if (!sameValue(formalRowsFromStable(current, formal.chapterId), formal.rows)) {
-          throw new ExtractionEvidenceStaleError('故事年表章节替换后与冻结意图不一致。')
+          throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_4d9ca8d3ec68e8e0c78b4c66', '故事年表章节替换后与冻结意图不一致。'))
         }
         if (input.authority) await input.authority.assertCommitAuthority()
       })
@@ -1255,7 +1267,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
   try {
     terminal = await withExtractionSourceTransactionV1(tables, verifySources, async () => {
       const formal = await allFormalState({ scope: input.scope, progress: finalProgress })
-      if (!formal.fresh) throw new ExtractionEvidenceStaleError('故事年表正式状态在终验前已变化。')
+      if (!formal.fresh) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_f43b6725e7271b62ff0de82c', '故事年表正式状态在终验前已变化。'))
       return formal
     })
   } catch (error) {
@@ -1265,7 +1277,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
   const adoptionHash = await hashCanonicalValue({ intentHash: adoption.intentHash, formalState: terminal.rows })
   if (committedHash && committedHash !== adoptionHash) {
     return stopStaleAdoption(input.scope, snapshot, candidate, finalProgress,
-      new ExtractionEvidenceStaleError('故事年表正式记录与已提交的采纳证据不同。'))
+      new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_fb7364bafc4f68b3192554f5', '故事年表正式记录与已提交的采纳证据不同。')))
   }
   if (!committedHash) {
     snapshot = await append(input.scope, snapshot, 'adoption.committed', {
@@ -1310,7 +1322,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
       scope: input.scope, snapshot, tables, verifySources, receiptHash: receipt.receiptHash,
       verifyPostState: async () => {
         const formal = await allFormalState({ scope: input.scope, progress: finalProgress })
-        if (!formal.fresh || !sameValue(formal.rows, terminal.rows)) throw new ExtractionEvidenceStaleError('故事年表正式状态在签发回执前已变化。')
+        if (!formal.fresh || !sameValue(formal.rows, terminal.rows)) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_bd2803cb81ebd9eb8eba4fba', '故事年表正式状态在签发回执前已变化。'))
         if (input.authority) await input.authority.assertCommitAuthority()
       },
     })
@@ -1335,12 +1347,12 @@ export async function abandonStoryTimelineExtractionV1(input: {
   }
   if (['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)) return snapshot
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
-  if (!checkpoint && snapshot.projection.state !== 'paused' && !input.authority) throw new Error('故事年表提取运行缺少可验证检查点。')
+  if (!checkpoint && snapshot.projection.state !== 'paused' && !input.authority) throw new SfProjectCopyError("/source_b34bf57561c0d2d0bcf7ee22", '故事年表提取运行缺少可验证检查点。')
   const state = checkpoint ? await parseTimelineCheckpoint(checkpoint) : undefined
   if (input.authority?.candidateHash !== undefined && state?.candidate?.candidateHash !== input.authority.candidateHash)
     throw new ExtractionEvidenceStaleError('故事年表候选已变化。')
   if (snapshot.projection.steps[STORY_TIMELINE_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
-    throw new Error('故事年表替换已经开始；请继续完成冻结采纳，不能留下半完成状态。')
+    throw new SfProjectCopyError("/source_634d8fa4dded2a1883c2659e", '故事年表替换已经开始；请继续完成冻结采纳，不能留下半完成状态。')
   }
   if (snapshot.projection.state === 'awaiting_confirmation' && state?.candidate) {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {

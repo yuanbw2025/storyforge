@@ -1,0 +1,202 @@
+{
+  "schema": "storyforge.i18n.progress-settings-copy.v1",
+  "date": "2026-12-13",
+  "baseCommit": "29c60efa2d4db66f7f4d21a1eddcf7f10ba1b85e",
+  "scope": "45 fixed project display positions in five existing components. All sole-master cells unchanged; no language detection, input rewrite or saved Work changes.",
+  "sources": [
+    {
+      "file": "src/components/system/import/ImportProgressPanel.tsx",
+      "fixedOccurrences": 7,
+      "keys": [
+        "/source_2778733cbc11c07980569dd0",
+        "/source_9929f7123380e981c7df0c0f",
+        "/source_7aba66372b1d9ad0ba993b3a",
+        "/source_d9b3167a7081d7c80b7609f1",
+        "/source_4b1ba16e046eab5f5b83c003",
+        "/source_46d5ffa407c26a5806e207c5",
+        "/source_d3c6bbc2eda42b1939b92cb0"
+      ],
+      "skipped": [
+        {
+          "line": 73,
+          "purpose": "executable-css-class",
+          "literalHash": "8bd9724b7be5e0808a5d44f674d136a27abdad3a947fefbf17ba535f783c3501"
+        },
+        {
+          "line": 79,
+          "purpose": "executable-css-class",
+          "literalHash": "097148e2b01be11bc2ac47e4220c3b7ffff91956f2b1a21c98d10682a3c1292d"
+        },
+        {
+          "line": 86,
+          "purpose": "executable-css-class",
+          "literalHash": "fe4198988fa55d9993fa1585a085b042aa457d08d99563cc5328a6daca66ac5a"
+        },
+        {
+          "line": 90,
+          "purpose": "executable-css-class",
+          "literalHash": "3fc560fa0b885de5ff0cea08b63b903d8aebbc6458efddefcdd132575462de75"
+        },
+        {
+          "line": 95,
+          "purpose": "executable-css-class",
+          "literalHash": "48e9c87633a6d14b0d832a1c19242722cbca00d6f34078922d7f358da2b9171b"
+        }
+      ],
+      "sha256": "86ab3533a5e34231c2987272be6fb6ebe887bc42ebde78116a3231c09ebf64e5"
+    },
+    {
+      "file": "src/components/avg/VisualPlanningPanel.tsx",
+      "fixedOccurrences": 9,
+      "keys": [
+        "/source_538f7bfa05cf8a405aa6c7bb",
+        "/source_6c5970f847786b5d0a2de16f",
+        "/source_2a5bb66e955c09f30b0f097a",
+        "/source_b82fd0598ed5b56fd4a6eb75",
+        "/source_bb7c68135f2b1457c92163d4",
+        "/source_aee885bba0fdef094d209acc",
+        "/source_0793d1ce6de5423dc3a9d62b",
+        "/source_67edd363fc7a5a7ad5273946",
+        "/source_2539d5b08d4ae97aeb237f9d"
+      ],
+      "skipped": [],
+      "sha256": "33597ba098b23f62e8ddd5edfffee6400aa6576fdf199da5c45fa85e8e8f710c"
+    },
+    {
+      "file": "src/components/settings/CodexConnectionCard.tsx",
+      "fixedOccurrences": 8,
+      "keys": [
+        "/source_54364c9bbbc33b94e1081f90",
+        "/source_615e902bcce5422b29444eae",
+        "/source_969ef41f7e5bf3a8b5c80c2c",
+        "/source_07f50d7f3254b209c25788c1",
+        "/source_c7128709d9686c105f912a7a",
+        "/source_a8f011b3298b73c89666da3b",
+        "/source_1f09917d209d3af7bbcd9e65",
+        "/source_fb7e71452c047b3d9cce8a6e"
+      ],
+      "skipped": [
+        {
+          "line": 50,
+          "purpose": "executable-css-class",
+          "literalHash": "1a743becb4288c9b5cbf1947a67d4c27e9aad2473b5ea9f9c4e95fc2c0f407ac"
+        }
+      ],
+      "sha256": "7d5cb56f2df250602926c7ee578db497cf94d56bb297d3840d57d73f6dfddaa1"
+    },
+    {
+      "file": "src/components/settings/ProjectStorageWorkspacePanel.tsx",
+      "fixedOccurrences": 9,
+      "keys": [
+        "/source_5b44e09b76325ceb755d7e6d",
+        "/source_d11663d482899e86ba9d2b21",
+        "/source_23473de8cf8d3aaff7e82199",
+        "/source_19beefd9c9ec129bb9c01e8f",
+        "/source_eb35be330fe5f69830019c79",
+        "/source_2ff67ed67d9e914d061e822e",
+        "/source_afbb11dee94977a0d2516c69",
+        "/source_cf6bcad89c10547b732d3fcc"
+      ],
+      "skipped": [],
+      "sha256": "b58a72434a1c7708f6b74490c32624b70ed5a2483c9c95a041f0c9615f055878"
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorReleaseStudio.tsx",
+      "fixedOccurrences": 12,
+      "keys": [
+        "/source_bdef2fb796f2e8cc7663f120",
+        "/source_ff6669b3fb6af9eca394e11e",
+        "/source_7fb1f292d2e6dc8b34d29381",
+        "/source_6c426f2ed29e4e512392f9f9",
+        "/source_efdb5a3cd4d5216023e8bd86",
+        "/source_6b40cbbacd45e26c925d6a5d",
+        "/source_d974680b31462950a3996013",
+        "/source_6e5a2e287b3833407427ca96",
+        "/source_20cbc96f1af3a217474b8a30",
+        "/source_93faa28505470d527f9ad494",
+        "/source_9d777fa46b1f24f9d930bd04",
+        "/source_980fda45d8ef30186d314726"
+      ],
+      "skipped": [],
+      "sha256": "2de5a0694c68bfb8fde38cce85a23574c3ca662ef730aba12984c406abef8388"
+    }
+  ],
+  "resources": {
+    "keys": 44,
+    "cells": 264,
+    "foreignControlChecks": 220,
+    "issues": 0,
+    "masterRows": 78128,
+    "masterCells": 468768,
+    "masterSha256": "bef7a5fe1d9600a4eced12fdf7bd8aaeb4f989f9aba574e9e8f71ab324052beb",
+    "unchangedExistingMasterRows": 78128,
+    "unchangedExistingMasterCells": 468768,
+    "appAddedKeys": 1,
+    "appAddedCells": 6,
+    "playerAddedKeys": 0,
+    "changedExistingRuntimeCells": 0,
+    "removedRuntimeCells": 0,
+    "playerChangedFiles": 0
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62994,
+    "coveredSourceRows": 51906,
+    "unresolvedSourceRows": 11088,
+    "retainedUnusedTranslationRows": 787,
+    "sourceOccurrences": 81378,
+    "boundOccurrences": 65802,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 14291,
+    "missingTranslations": 0,
+    "localeRulesPending": 824,
+    "mediaPending": 23,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "checks": {
+    "focusedUiCases": 2,
+    "englishSharedActions": 2,
+    "otherLanguages": "Display only; same notice, release label and DOM identities. No repeated binding/preparation/publication.",
+    "productTypeRoots": 5,
+    "productDiagnostics": 0,
+    "testRoots": 2,
+    "lint": "Five changed product components and two changed tests: zero warnings; final storage-message capture checked separately.",
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "testAndFinalStorageTypeEvidence": {
+      "files": [
+        "tests/regression/R-MEMORY-STORAGE1-project-storage-settings.test.tsx",
+        "tests/regression/R-OPEN-WORLD5-creator-release-ui.test.tsx",
+        "src/components/settings/ProjectStorageWorkspacePanel.tsx"
+      ],
+      "baselineIsolated": true,
+      "before": [
+        {
+          "file": "tests/regression/R-MEMORY-STORAGE1-project-storage-settings.test.tsx",
+          "line": 7,
+          "code": 7017,
+          "message": "Element implicitly has an 'any' type because type 'typeof globalThis' has no index signature."
+        },
+        {
+          "file": "tests/regression/R-OPEN-WORLD5-creator-release-ui.test.tsx",
+          "line": 18,
+          "code": 7017,
+          "message": "Element implicitly has an 'any' type because type 'typeof globalThis' has no index signature."
+        }
+      ],
+      "after": [],
+      "newDiagnostics": []
+    }
+  },
+  "evidenceDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261213-progress-copy-v1",
+  "compatibility": "Temporary storage notices retain their native identities. Dynamic names/errors are evaluated once at the original operation, and legacy text coercion stays exact. Import attempts/colors/status machine values, Codex dispatch flags and permissions, AVG fields and release publication behavior stay unchanged. Publication evidence uses static positions to preserve DOM identity during language switches.",
+  "remainingScope": "14,291 source roles, 11,088 collected rows, 824 locale rules, 23 media items and full acceptance remain pending. Six retained CSS tokens in this batch are executable styles pending source classification.",
+  "wholeProjectAccepted": false,
+  "cleanup": {
+    "removedTaskOwnedScriptBytes": 5247,
+    "removedTaskOwnedScriptAllocatedBytes": 8192,
+    "liveViteServerAndSharedDependenciesPreserved": true
+  }
+}

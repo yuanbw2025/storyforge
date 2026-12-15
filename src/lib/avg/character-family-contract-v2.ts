@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { composeAvgCharacterFamilyRequirementsWithReferences,parseAvgCharacterFamilyBatchWithProposal,
   parseAvgCharacterFamilyPlanWithBaseline,parseAvgCharacterFamilyProposalWithPlan,
   type AvgCharacterFamilyPlanV1,type AvgCharacterFamilyBatchV1 } from './character-family-contract'
@@ -22,7 +25,7 @@ export interface AvgCharacterFamilyBatchV2 {
 export function parseAvgCharacterFamilyPlanV2(value:unknown):AvgCharacterFamilyPlanV2 {
   return parseAvgCharacterFamilyPlanWithBaseline(value,2,value=>{
     const baseline=parseAvgMediaReferencesV2([value])[0]!
-    if(baseline.purpose!=='identity')throw new Error('[avg-family] 人物家族基准必须明确用于身份参考')
+    if(baseline.purpose!=='identity')throw new SfProjectCopyError("/source_7e4c275d0822591c4ed1ba7b", '[avg-family] 人物家族基准必须明确用于身份参考')
     return baseline
   })
 }
@@ -38,8 +41,10 @@ export async function hashAvgCharacterFamilyProposalV2(value:Omit<AvgCharacterFa
 
 /** Same deterministic actor targets; no image, Run, adoption or provider grant.
  * Per-reference limits and family/variant instructions all survive composition. */
-export function composeAvgCharacterFamilyRequirementsV2(value:AvgCharacterFamilyPlanV2):AvgVisualProductionRequirementV2[]{
+export function composeAvgCharacterFamilyRequirementsV2(value:AvgCharacterFamilyPlanV2, locale?:LangCode):AvgVisualProductionRequirementV2[]{
   const plan=parseAvgCharacterFamilyPlanV2(value)
   return composeAvgCharacterFamilyRequirementsWithReferences(plan,v=>parseAvgMediaReferencesV2([{...plan.baseline,
-    allowedChange:`${plan.baseline.allowedChange}\n本家族允许：${plan.allowedChange}\n本变体允许：${v.changeDescription}`}]))
+    allowedChange:formatProjectCopyText(locale, '/source_d54d23a17b5cd03ded62e845',
+      `${plan.baseline.allowedChange}\n本家族允许：${plan.allowedChange}\n本变体允许：${v.changeDescription}`,
+      {p0:plan.baseline.allowedChange,p1:plan.allowedChange,p2:v.changeDescription})}]), locale)
 }

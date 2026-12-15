@@ -1,3 +1,7 @@
+import type { LangCode } from '../../i18n/catalog'
+import { presentGenreMetadataV1 } from '../../i18n/preset-copy.generated'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+
 /**
  * 题材元数据 — Phase E1
  *
@@ -440,33 +444,35 @@ export function resolveGenreMetadataId(genreId: string): string {
 /**
  * 根据题材 ID 获取元数据
  */
-export function getGenreMetadata(genreId: string): GenreMetadata | undefined {
+export function getGenreMetadata(genreId: string, locale?: LangCode): GenreMetadata | undefined {
   const metadataId = resolveGenreMetadataId(genreId)
-  return GENRE_METADATA.find(g => g.id === metadataId)
+  const original = GENRE_METADATA.find(g => g.id === metadataId)
+  return original && locale !== undefined ? presentGenreMetadataV1(locale, original) : original
 }
 
 /**
  * 构建题材约束上下文（注入 AI prompt）
  */
-export function buildGenreConstraintContext(genreIds: readonly string[]): string {
+export function buildGenreConstraintContext(genreIds: readonly string[], locale?: LangCode): string {
   const ids = genreIds
     .map(id => id.trim())
     .filter(Boolean)
   const metas = new Map<string, GenreMetadata>()
   for (const id of ids) {
-    const meta = getGenreMetadata(id)
+    const meta = getGenreMetadata(id, locale)
     if (meta) metas.set(meta.id, meta)
   }
   if (metas.size === 0) return ''
 
   return Array.from(metas.values()).map(meta => {
-    const parts: string[] = [`【题材约束：${meta.label}】`]
+    const parts: string[] = [formatProjectCopyText(locale, '/source_e457e90080304dfafdc71dc6', `【题材约束：${meta.label}】`, { p0: meta.label })]
 
     if (meta.antiPatterns.length > 0) {
-      parts.push(`反模式（请避免）：${meta.antiPatterns.join('；')}`)
+      const antiPatterns = meta.antiPatterns.join(locale !== undefined && locale !== 'zh-CN' ? '; ' : '；')
+      parts.push(formatProjectCopyText(locale, '/source_e8a417438dcc29dc0087e8df', `反模式（请避免）：${antiPatterns}`, { p0: antiPatterns }))
     }
     if (meta.pacingStrategy) {
-      parts.push(`节奏策略：${meta.pacingStrategy}`)
+      parts.push(formatProjectCopyText(locale, '/source_e704ea713af271f5bf6977e5', `节奏策略：${meta.pacingStrategy}`, { p0: meta.pacingStrategy }))
     }
 
     return parts.join('\n')

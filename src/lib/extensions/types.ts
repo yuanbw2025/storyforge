@@ -185,6 +185,12 @@ export interface ExtensionContext {
   readonly scope: Readonly<ExtensionScope>
   readonly manifest: Readonly<ExtensionManifest>
   readonly signal: AbortSignal
+  /** Read-only application language; subscriptions stop with this activation. */
+  readonly i18n: {
+    getLocale(): 'zh-CN' | 'en' | 'fr' | 'de' | 'it' | 'es'
+    subscribe(listener: () => void): () => void
+    text(key: `/source_${string}`, params?: Readonly<Record<string, string | number>>): string
+  }
   ui: { registerView(id: string, component: ComponentType): void }
   services: { provide(id: string, methods: Record<string, (input: Json) => Json | Promise<Json>>): void; call(id: string, method: string, input: Json): Promise<Json> }
   data: {

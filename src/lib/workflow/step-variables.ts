@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import type { WorkflowUpstreamInput } from './graph'
 import {
   formatWorkflowUpstreamContext,
@@ -17,6 +18,7 @@ import {
  * - 非 worldContext 端口按 targetVariable 写入对应模板变量。
  */
 export function assembleWorkflowStepVars(params: {
+  locale?: LangCode
   step: { label?: string; userHint?: string; inputMapping?: Record<string, string> }
   projectName?: string
   genres?: string
@@ -43,7 +45,7 @@ export function assembleWorkflowStepVars(params: {
   const mergedUserHint = [step.userHint?.trim(), userInput?.trim()].filter(Boolean).join('\n')
   if (mergedUserHint) ctx.userHint = mergedUserHint
 
-  const graphValues = groupWorkflowInputsByVariable(upstreamInputs)
+  const graphValues = groupWorkflowInputsByVariable(upstreamInputs, params.locale)
   for (const [variable, value] of Object.entries(graphValues)) {
     if (variable !== 'worldContext') ctx[variable] = value
   }
@@ -51,7 +53,7 @@ export function assembleWorkflowStepVars(params: {
   if (worldRulesContext) ctx.worldRulesContext = worldRulesContext
 
   // 通用前序上下文槽位：已存设定 + 显式图入边。
-  const upstreamContext = formatWorkflowUpstreamContext(upstreamInputs)
+  const upstreamContext = formatWorkflowUpstreamContext(upstreamInputs, params.locale)
   const prior = [assembledContext, upstreamContext].filter(Boolean).join('\n\n')
   if (prior) ctx.worldContext = prior
 

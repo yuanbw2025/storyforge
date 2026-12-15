@@ -1,3 +1,8 @@
+import { useTranslation } from '../../i18n'
+import { characterUiTranslator } from '../../i18n/character-ui'
+import { stateFieldsFailureText } from '../../i18n/state-card'
+import type { AuthorSaveFailure } from '../../i18n/author-save'
+import MasterFailure from '../agent/MasterFailure'
 /**
  * 角色动态状态面板 — Phase 23.1
  *
@@ -9,7 +14,7 @@ import { liveQuery } from 'dexie'
 import { MapPin, Zap, Package, History, Swords } from 'lucide-react'
 import { db } from '../../lib/db/schema'
 import { assertRecordInScope, readOwnedRows, resolveReadScopeLike } from '../../lib/workspace/scope'
-import { inspectStateFields } from '../../lib/types/state-card'
+import { parseFields } from '../../lib/types/state-card'
 import type { Chapter, StateCard, WorkspaceScope } from '../../lib/types'
 
 interface Props {
@@ -29,9 +34,10 @@ function getFieldIcon(key: string) {
 }
 
 export default function CharacterStatusPanel({ scope, characterId, characterName }: Props) {
+  const { lang } = useTranslation(), t = characterUiTranslator(lang)
   const { projectId, worldId, workId } = scope
   const key = `${projectId}:${worldId}:${workId}:${characterId}:${characterName}`
-  const [readback, setReadback] = useState<{ key: string; card: StateCard | null; chapter: Chapter | null; error?: string } | null>(null)
+  const [readback, setReadback] = useState<{ key: string; card: StateCard | null; chapter: Chapter | null; failure?: AuthorSaveFailure } | null>(null)
   useEffect(() => {
     const subscription = liveQuery(async () => {
       const frozenScope = await resolveReadScopeLike({ projectId, worldId, workId })
@@ -43,26 +49,26 @@ export default function CharacterStatusPanel({ scope, characterId, characterName
         .find(card => card.category === 'character' && card.entityName === characterName) ?? null
       const chapter = card?.lastChapterId ? await db.chapters.get(card.lastChapterId) : null
       return { key, card, chapter: chapter && await assertRecordInScope(frozenScope, 'chapters', chapter, { owner: 'work' }) ? chapter : null }
-    }).subscribe({ next: setReadback, error: () => setReadback({ key, card: null, chapter: null, error: '当前作品的角色状态读取失败，请重新打开后重试。' }) })
+    }).subscribe({ next: setReadback, error: cause => setReadback({ key, card: null, chapter: null, failure: { cause } }) })
     return () => subscription.unsubscribe()
   }, [projectId, worldId, workId, characterId, characterName, key])
 
   const stateCard = readback?.key === key ? readback.card : null
   const sourceChapter = readback?.key === key ? readback.chapter : null
-  if (readback?.key === key && readback.error) return <p role="alert" className="text-xs text-error">{readback.error}</p>
+  if (readback?.key === key && readback.failure) return <MasterFailure className="text-xs text-error" cause={readback.failure.cause} message={t('errorStateRead')} />
   if (!stateCard) return null
 
-  const result = inspectStateFields(stateCard.fields)
-  if (!result.ok) return <p role="alert" className="mt-2 text-xs text-error">
-    {result.error} 请到“状态与物品”修复，原始记录已保留。
-  </p>
-  const fields = result.fields
+  let fields: ReturnType<typeof parseFields>
+  try { fields = parseFields(stateCard.fields) }
+  catch (cause) {
+    return <MasterFailure className="mt-2 text-xs text-error" cause={cause} message={stateFieldsFailureText(lang, cause) ?? t('errorStateFields')}><p>{t('stateRepair')}</p></MasterFailure>
+  }
   if (fields.length === 0) return null
 
   return (
     <div className="mt-2 p-2 bg-bg-elevated/50 rounded-lg border border-border/50">
       <p className="text-[10px] text-text-muted font-medium mb-1.5 uppercase tracking-wide">
-        当前状态
+        {t('currentState')}
       </p>
       <div className="space-y-1">
         {fields.map((f, i) => {
@@ -78,7 +84,7 @@ export default function CharacterStatusPanel({ scope, characterId, characterName
       </div>
       {sourceChapter?.projectId === projectId && sourceChapter.id === stateCard.lastChapterId && (
         <p className="mt-1 text-[10px] text-text-muted">
-          最后更新于《{sourceChapter.title}》
+          {t('lastUpdated', { title: sourceChapter.title })}
         </p>
       )}
     </div>

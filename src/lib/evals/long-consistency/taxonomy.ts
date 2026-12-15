@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 export const LONG_CONSISTENCY_TAXONOMY_VERSION_V1 = 'constory-bench-19-v1'
 
 export const LONG_CONSISTENCY_CATEGORIES_V1 = [
@@ -207,6 +208,6 @@ export function getLongConsistencyTaxonomyEntryV1(
   subtype: LongConsistencySubtypeV1,
 ): LongConsistencyTaxonomyEntryV1 {
   const entry = TAXONOMY_BY_SUBTYPE.get(subtype)
-  if (!entry) throw new Error(`Unknown long-consistency subtype: ${subtype}`)
+  if (!entry) throw ((sfErrorP0) => new SfProjectCopyError("/source_ea508d4da54c411ddfdb79cf", `Unknown long-consistency subtype: ${sfErrorP0}`, {p0: sfErrorP0}))(`${(subtype)}`)
   return entry
 }

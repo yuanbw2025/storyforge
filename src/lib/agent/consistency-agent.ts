@@ -1,3 +1,6 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { prepareProseGenerationLocale, translateProseGeneration } from '../../i18n/prose-generation'
 import { db } from '../db/schema'
 import { assembleContext } from '../registry/assemble-context'
 import { normalizeChapterText, hashChapterText, sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -254,7 +257,7 @@ export async function runBackgroundConsistencyAgent(input: {
   const scope = await resolveReadScopeLike(input.projectId)
   const chapter = await db.chapters.get(input.chapterId)
   if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('一致性审计章节不存在或不属于当前作品。')
+    throw new SfProjectCopyError("/source_4e5b4f3098c7a23ac9d278e0", '一致性审计章节不存在或不属于当前作品。')
   }
   const chapterText = normalizeChapterText(input.chapterContent)
   const sourceTextHash = await hashChapterText(chapterText)
@@ -280,6 +283,7 @@ export async function runBackgroundConsistencyAgent(input: {
  * 作者明确触发的单调用审计。模型只提取封闭引用；认知、存亡和物品判决继续由代码完成。
  */
 export async function runConsistencyAgent(input: {
+  locale?: LangCode
   projectId: number
   scope: WorkspaceScope
   chapterId: number
@@ -295,10 +299,12 @@ export async function runConsistencyAgent(input: {
   call: (messages: ChatMessage[]) => Promise<ConsistencyAgentModelResponseV1>
   trace?: ConsistencyAgentExecutionTraceV1
 }): Promise<ConsistencyAgentCandidate> {
+  const locale = input.locale ?? 'zh-CN'
+  await prepareProseGenerationLocale(locale)
   const scope = input.scope
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || scope.projectId !== input.projectId || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('一致性审计章节不存在或不属于当前作品。')
+    throw new SfProjectCopyError("/source_4e5b4f3098c7a23ac9d278e0", '一致性审计章节不存在或不属于当前作品。')
   }
   const [project, outlineNodes] = await Promise.all([
     db.projects.get(scope.projectId),
@@ -308,13 +314,14 @@ export async function runConsistencyAgent(input: {
     .find(entry => entry.outlineNode.id === chapter.outlineNodeId)
   if (!target || (project?.enableMultiWorld ? target.worldGroupId : null) !== input.worldGroupId
     || (input.outlineNodeId != null && input.outlineNodeId !== target.outlineNode.id)) {
-    throw new Error('一致性审计来源不属于当前章节的作品与世界组。')
+    throw new SfProjectCopyError("/source_181734d5572963fd9cbc8948", '一致性审计来源不属于当前章节的作品与世界组。')
   }
   const chapterText = normalizeChapterText(input.chapterContent)
   const sourceTextHash = await hashChapterText(chapterText)
   const captured: ConsistencyAuditSourceReadV1[] = []
   const [evidence, cognition, lifecycle, deterministicFindings] = await Promise.all([
     assembleContext({
+      locale,
       projectId: input.projectId,
       scope,
       chapterId: input.chapterId,
@@ -349,7 +356,7 @@ export async function runConsistencyAgent(input: {
       || delivered?.content !== capture.content || await sha256Text(capture.content) !== source.sourceHash) continue
     const startInRequest = evidence.segments.slice(0, index).reduce(
       (offset, segment) => offset + segment.content.length + 2,
-      consistencyAuditEvidenceOffsetV1(input.chapterTitle),
+      consistencyAuditEvidenceOffsetV1(input.chapterTitle, locale),
     )
     segments.push({ key: capture.key, start: startInRequest, end: startInRequest + capture.content.length, versionHash: source.sourceHash })
     for (const { id, start, end } of capture.rows) {
@@ -364,13 +371,14 @@ export async function runConsistencyAgent(input: {
   }
   const citationIndexHash = await hashCanonicalValue(citationIndex)
   const messages = buildConsistencyAuditPrompt({
+    locale,
     mode: input.mode,
     chapterTitle: input.chapterTitle,
     chapterContent: chapterText,
     evidenceContext: evidence.text,
     citationSources: sources,
-    cognitionCatalog: formatCognitionCatalog(cognition.catalog),
-    lifecycleCatalog: formatLifecycleCatalog(lifecycle.catalog),
+    cognitionCatalog: formatCognitionCatalog(cognition.catalog, { heading: translateProseGeneration(locale, 'consistencyCognitionHeading') }),
+    lifecycleCatalog: formatLifecycleCatalog(lifecycle.catalog, { heading: translateProseGeneration(locale, 'consistencyLifecycleHeading') }),
   })
   // The shared client checks the complete request against the selected service;
   // the historical Fast/Deep forecast is not an additional text ceiling.
@@ -393,7 +401,7 @@ export async function runConsistencyAgent(input: {
   }
   await input.trace?.modelResponded?.({ raw, ...(typeof received === 'string' ? {} : { completion: received.completion, finishReason: received.finishReason }) })
   if (typeof received !== 'string' && received.completion !== 'complete') {
-    throw new Error('一致性响应未完整结束，未生成报告或自动重发。')
+    throw new SfProjectCopyError("/source_a34030127bce88560ecfd567", '一致性响应未完整结束，未生成报告或自动重发。')
   }
   const parsed = parseConsistencyAuditResult({
     raw,
@@ -403,7 +411,7 @@ export async function runConsistencyAgent(input: {
     sources,
   })
   if (!parsed) {
-    throw new Error('一致性 Agent 返回的 JSON 无法解析或引文、证据无效；没有保存不完整报告。')
+    throw new SfProjectCopyError("/source_09a48b5aa9ab6e0b6ce5ea7a", '一致性 Agent 返回的 JSON 无法解析或引文、证据无效；没有保存不完整报告。')
   }
   const cognitionFindings = checkCognitionBoundary(
     chapterText,
@@ -481,7 +489,7 @@ export async function persistConsistencyAgentCandidate(
   const scope = await resolveScopeLike(candidate.projectId)
   const chapter = await db.chapters.get(candidate.chapterId)
   if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('一致性 Agent 候选的章节不存在或不属于当前作品。')
+    throw new SfProjectCopyError("/source_401811915770987c66d98dbf", '一致性 Agent 候选的章节不存在或不属于当前作品。')
   }
   const events = await readOwnedRows<AgentEvent>(scope, 'agentEvents', { owner: 'work' })
   const existing = events

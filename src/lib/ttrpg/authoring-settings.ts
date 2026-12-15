@@ -1,3 +1,6 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1, TtrpgProductionSeatV2 } from "../types";
 import type { TtrpgProductionBriefDraftInputV2 } from "./production-brief";
 import type { TtrpgAuthoringSettings, TtrpgAuthoringSettingsV1 } from "./authoring-contract";
@@ -8,7 +11,7 @@ export function assertTtrpgScriptedAuthoringSettings(
   settings: TtrpgAuthoringSettings,
 ): asserts settings is TtrpgAuthoringSettingsV1 | Extract<TtrpgAuthoringSettingsV2, { runFormat: "scripted" }> {
   if (settings.runFormat === "open")
-    throw new Error("P2a 尚未开放 open 生产，不能编译为 scripted Brief V2");
+    throw new SfProjectCopyError("/source_01f648a9b16b6aee79257e24", "P2a 尚未开放 open 生产，不能编译为 scripted Brief V2");
 }
 export type SeatDraft = Omit<TtrpgProductionSeatV2, "sourceCharacterResourceKey"> & {
   sourceCharacterResourceKey: string | null;
@@ -78,7 +81,10 @@ export interface TtrpgProductionWizardValueV2 {
   confirmAll: boolean;
 }
 
-export function createDefaultTtrpgProductionWizardValueV2(): TtrpgProductionWizardValueV2 {
+// Stored rule sentinel consumed by the production compiler; never localize this identity.
+export const TTRPG_DEFAULT_STARTING_TIER = "规则默认";
+
+export function createDefaultTtrpgProductionWizardValueV2(locale?: LangCode): TtrpgProductionWizardValueV2 {
   return {
     creationMode: "quick",
     instruction: "",
@@ -98,7 +104,7 @@ export function createDefaultTtrpgProductionWizardValueV2(): TtrpgProductionWiza
     seats: [
       {
         seatKey: "player.1",
-        label: "玩家 1",
+        label: formatProjectCopyText(locale, "/source_6ac8f31732c6cf8754b59447", "玩家 1"),
         controller: "human",
         role: "player",
         characterMode: "world-template",
@@ -109,7 +115,7 @@ export function createDefaultTtrpgProductionWizardValueV2(): TtrpgProductionWiza
       },
       {
         seatKey: "player.2",
-        label: "玩家 2",
+        label: formatProjectCopyText(locale, "/source_f10afab6bbe790460d007704", "玩家 2"),
         controller: "ai",
         role: "player",
         characterMode: "ai-generated",
@@ -123,7 +129,7 @@ export function createDefaultTtrpgProductionWizardValueV2(): TtrpgProductionWiza
     allowAiGeneration: true,
     requireGmApproval: true,
     progressionMode: "rule-native",
-    startingLevelOrTier: "规则默认",
+    startingLevelOrTier: TTRPG_DEFAULT_STARTING_TIER,
     structure: "node-based",
     targetSceneCount: 6,
     targetQuestCount: 2,
@@ -137,12 +143,12 @@ export function createDefaultTtrpgProductionWizardValueV2(): TtrpgProductionWiza
     hiddenDice: "gm-only",
     interPlayerWhispers: true,
     revealAuditTrail: true,
-    linesText: "不生成未授权的露骨或仇恨内容",
+    linesText: formatProjectCopyText(locale, "/source_d8ae422a340be4114bedc39e", "不生成未授权的露骨或仇恨内容"),
     veilsText: "",
     sessionZeroRequired: true,
-    pauseSignal: "暂停",
+    pauseSignal: formatProjectCopyText(locale, "/source_c777cab1a27d10d39a4b2d26", "暂停"),
     openDoor: true,
-    visualStyle: "延续冻结世界的视觉语言，保持角色、场景与物品一致。",
+    visualStyle: formatProjectCopyText(locale, "/source_adc4cbe6ab92a7eb367e593a", "延续冻结世界的视觉语言，保持角色、场景与物品一致。"),
     sceneImages: true,
     characterPortraits: true,
     characterExpressions: true,
@@ -172,7 +178,7 @@ export function toTtrpgProductionBriefDraftInputV2(input: {
   sourceOptions: ProductProductionSourceOptionsV1 | null;
   sourceSelection: ProductProductionSourceSelectionV1 | null;
   openingSituation: string;
-}): TtrpgProductionBriefDraftInputV2 {
+}, locale?: LangCode): TtrpgProductionBriefDraftInputV2 {
   const value = input.value;
   const selectedWorldCharacters =
     input.sourceSelection?.characterResourceKeys ?? [];
@@ -202,7 +208,7 @@ export function toTtrpgProductionBriefDraftInputV2(input: {
     return {
       ...seat,
       seatKey: `player.${index + 1}`,
-      label: seat.label.trim() || `玩家 ${index + 1}`,
+      label: seat.label.trim() || formatProjectCopyText(locale, "/source_56bf69b86135e7c9b8b057e2", `玩家 ${index + 1}`, { p0: index + 1 }),
       characterMode,
       sourceCharacterResourceKey:
         characterMode === "world-template" ? sourceCharacterResourceKey : null,
@@ -223,19 +229,19 @@ export function toTtrpgProductionBriefDraftInputV2(input: {
         value.ruleOrigin === "builtin-rank-lite" ? "rank-d20" : "core-2d6"
       }.sides`,
       value: value.initiativeDiceSides,
-      reason: "作者在跑团创建向导中调整核心骰面数。",
+      reason: formatProjectCopyText(locale, "/source_55852ec140d532179ad5e0b6", "作者在跑团创建向导中调整核心骰面数。"),
     });
   if (value.actionsPerTurn != null)
     patches.push({
       path: "turnStructure.actionsPerTurn",
       value: value.actionsPerTurn,
-      reason: "作者设定每回合行动数。",
+      reason: formatProjectCopyText(locale, "/source_f5e0566922229c95b80a95e9", "作者设定每回合行动数。"),
     });
   if (value.reactionsPerRound != null)
     patches.push({
       path: "turnStructure.reactionsPerRound",
       value: value.reactionsPerRound,
-      reason: "作者设定每轮反应数。",
+      reason: formatProjectCopyText(locale, "/source_a747355a6caca68fbf649e60", "作者设定每轮反应数。"),
     });
   if (
     value.ruleOrigin === "builtin-d20-fantasy" &&
@@ -244,7 +250,7 @@ export function toTtrpgProductionBriefDraftInputV2(input: {
     patches.push({
       path: "actions.death-recovery.costAmount",
       value: value.deathRecoveryHeroicDiceCost,
-      reason: "作者把濒死恢复改为消耗英雄骰资源后进行体质检定。",
+      reason: formatProjectCopyText(locale, "/source_f2cb01ef2baf1f20d905d7ef", "作者把濒死恢复改为消耗英雄骰资源后进行体质检定。"),
     });
   for (const custom of value.customHouseRulePatches) {
     const path = custom.path.trim();
@@ -262,11 +268,11 @@ export function toTtrpgProductionBriefDraftInputV2(input: {
     creationMode: value.creationMode,
     naturalLanguageInstruction:
       value.instruction.trim() ||
-      `依据冻结世界制作并主持一场跑团：${input.openingSituation}`,
+      formatProjectCopyText(locale, "/source_d7e03be57b8782e2e0714476", `依据冻结世界制作并主持一场跑团：${input.openingSituation}`, { p0: input.openingSituation }),
     campaign: {
       background:
         value.background.trim() ||
-        "从冻结世界的历史、角色关系和地点约束中生成战役背景。",
+        formatProjectCopyText(locale, "/source_80c8f72fb7c3419a855bec51", "从冻结世界的历史、角色关系和地点约束中生成战役背景。"),
       coreConflict: value.coreConflict.trim() || input.openingSituation,
       difficulty: value.difficulty,
       targetSessions: value.targetSessions,
@@ -277,7 +283,7 @@ export function toTtrpgProductionBriefDraftInputV2(input: {
       savedRulePackId:
         value.ruleOrigin === "saved-rule-pack" ? value.savedRulePackId : null,
       houseRulePatches: patches,
-      overlayTitle: "创建向导村规",
+      overlayTitle: formatProjectCopyText(locale, "/source_2454ff692d12bef62911f509", "创建向导村规"),
     },
     gmMode: value.gmMode,
     playerCount: seats.length,

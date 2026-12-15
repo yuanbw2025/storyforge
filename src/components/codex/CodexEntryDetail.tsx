@@ -1,4 +1,9 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from '../../i18n'
+import { codexUiTranslator } from '../../i18n/codex-ui'
+import { codexFieldPresentation } from '../../i18n/codex-fields'
+import MasterFailure from '../agent/MasterFailure'
 import { ChevronRight, Star } from 'lucide-react'
 import { CInput } from '../shared/CompositionInput'
 import { InlineTextarea } from '../shared/InlineEdit'
@@ -43,6 +48,7 @@ export default function CodexEntryDetail({
   onChange: save,
   localSave,
 }: Props) {
+  const { lang } = useTranslation(), t = codexUiTranslator(lang)
   const { draft: entry, change: onChange, saving, error, flush, composition, localSaveStatus } = useCodexEntryDraft(canonicalEntry, save, localSave)
   const sourceIdentity = `${canonicalEntry.projectId}:${canonicalEntry.id}:${canonicalEntry.ragDocumentId}`
   const [sourceDrafts, setSourceDrafts] = useState<{ identity: string; values: Record<string, string> }>({ identity: sourceIdentity, values: {} })
@@ -62,12 +68,13 @@ export default function CodexEntryDetail({
     }
   }, [entry.tags])
 
-  const issue = codexCategoryFormatIssueV1(category) || codexEntryFormatIssueV1(entry)
+  const issue = codexCategoryFormatIssueV1(category, lang) || codexEntryFormatIssueV1(entry, lang)
   if (issue) {
     let original: string
-    try { original = JSON.stringify({ entry, fieldSchema: category.fieldSchema }, null, 2) } catch { original = '无法显示完整记录；请使用备份保留原数据。' }
-    return <div role="alert" className="p-4 text-sm text-amber-400">词条格式异常：{issue}。原始数据已保留，编辑暂时关闭，请从有效备份恢复。
-      <details><summary>查看原始词条</summary><pre className="whitespace-pre-wrap text-xs">{original}</pre></details>
+    try { original = JSON.stringify({ entry, fieldSchema: category.fieldSchema }, null, 2) } catch { original = t('entryOriginalUnavailable') }
+    return <div className="p-4 text-sm text-amber-400">
+      <MasterFailure cause={issue} message={t('entryFormatInvalid')} />
+      <details><summary>{t('entryOriginal')}</summary><pre data-i18n-original-diagnostic="codex-entry" className="whitespace-pre-wrap text-xs">{original}</pre></details>
     </div>
   }
 
@@ -112,37 +119,37 @@ export default function CodexEntryDetail({
         }, 0)
       }}>
       {localSave ? <p role="status" data-codex-local-save-status={saveStatus} className="min-h-5 text-xs text-text-muted"
-        title="已保存到本机表示原记录已通过数据库确认；同一浏览器、同一站点重开可保留。云同步与外部备份需分别完成。">
-        {saveStatus === 'saved' ? '已保存到本机' : saveStatus === 'saving' ? '正在保存词条…' : saveStatus === 'failed' ? '保存失败' : saveStatus === 'dirty' ? '未保存' : '未确认'}
-      </p> : saving && <p role="status" className="text-xs text-text-muted">正在保存词条…</p>}
-      {error && <div role="alert" className="text-xs text-red-400">{error}；输入已保留。
-        <button type="button" onClick={() => { void flushPendingEditsV1().catch(() => undefined) }} className="ml-2 underline">重试保存词条</button>
-      </div>}
+        title={t('localSaveHelp')}>
+        {t(saveStatus === 'saved' ? 'localSaved' : saveStatus === 'saving' ? 'entrySaving' : saveStatus === 'failed' ? 'saveFailed' : saveStatus === 'dirty' ? 'unsaved' : 'unconfirmed')}
+      </p> : saving && <p role="status" className="text-xs text-text-muted">{t('entrySaving')}</p>}
+      {error && <MasterFailure cause={error} message={t('entrySaveFailed')} className="text-xs text-red-400">
+        <button type="button" onClick={() => { void flushPendingEditsV1().catch(() => undefined) }} className="ml-2 underline">{t('entrySaveRetry')}</button>
+      </MasterFailure>}
       <div className="flex items-center gap-2">
         <CInput
           value={entry.icon || ''}
           onChange={event => onChange({ icon: event.target.value })}
-          placeholder="图标"
+          placeholder={t('icon')}
           className="w-14 text-center px-2 py-2 rounded-lg bg-bg-elevated border border-border text-sm"
         />
         <div className="flex-1">
           <CInput
             value={entry.name}
             onChange={event => onChange({ name: event.target.value })}
-            placeholder="名称"
+            placeholder={t('name')}
             className={`w-full px-3 py-2 rounded-lg bg-bg-elevated border text-sm font-medium ${nameDuplicate ? 'border-amber-400/60' : 'border-border'}`}
           />
-          {nameDuplicate && <p className="mt-1 text-[11px] text-amber-400">⚠ 本分类下已有同名词条，注意是否重复</p>}
+          {nameDuplicate && <p className="mt-1 text-[11px] text-amber-400">{t('duplicateName')}</p>}
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-text-muted w-12">重要度</span>
+        <span className="text-xs text-text-muted w-12">{t('importance')}</span>
         <div className="flex items-center gap-0.5">
           {[1, 2, 3, 4, 5].map(value => (
             <button
               key={value}
               type="button"
-              title={`${value} 星`}
+              title={t('stars', { count: value })}
               onClick={() => onChange({ importance: entry.importance === value ? 0 : value })}
               className="p-0.5 hover:scale-110 transition-transform"
             >
@@ -150,27 +157,27 @@ export default function CodexEntryDetail({
             </button>
           ))}
         </div>
-        {(entry.importance ?? 0) > 0 && <span className="text-[11px] text-amber-400/80">{entry.importance} 星</span>}
+        {(entry.importance ?? 0) > 0 && <span className="text-[11px] text-amber-400/80">{typeof entry.importance === 'number' && Number.isFinite(entry.importance) ? t('stars', { count: entry.importance }) : t('invalidImportance')}</span>}
       </div>
       <CInput
         value={entry.summary}
         onChange={event => onChange({ summary: event.target.value })}
-        placeholder="一句话简介"
+        placeholder={t('summary')}
         className="w-full px-3 py-2 rounded-lg bg-bg-elevated border border-border text-sm"
       />
       <CInput
-        value={tags.join('、')}
+        value={tags.join(lang === 'zh-CN' ? '、' : ', ')}
         onChange={event => onChange({
           tags: JSON.stringify(event.target.value.split(/[、,，]/).map(tag => tag.trim()).filter(Boolean)),
         })}
-        placeholder="标签（用顿号或逗号分隔）"
+        placeholder={t('tagsPlaceholder')}
         className="w-full px-3 py-2 rounded-lg bg-bg-elevated border border-border text-sm"
       />
       <div data-codex-source-field="description"><InlineTextarea markdownRead
         key={`description:${canonicalEntry.id}`}
         value={entry.description}
         onChange={value => { onChange({ description: value }); return flush() }}
-        placeholder="详细描述"
+        placeholder={t('description')}
         minRows={3}
         className="w-full px-3 py-2 rounded-lg bg-bg-elevated border border-border text-sm resize-y"
       /></div>
@@ -182,10 +189,11 @@ export default function CodexEntryDetail({
         <CodexImportantLocationLink entry={entry} onChange={saveLinkedPatch} />
       )}
 
-      {schema.length > 0 && <div className="border-t border-border pt-3 text-xs text-text-muted">专属属性</div>}
+      {schema.length > 0 && <div className="border-t border-border pt-3 text-xs text-text-muted">{t('customProperties')}</div>}
       {schema.map(definition => (
         <CodexFieldRow
           key={definition.key}
+          category={category}
           definition={definition}
           value={fields[definition.key] || ''}
           refIds={refs[definition.key] || []}
@@ -209,6 +217,7 @@ function CodexImportantLocationLink({
   entry: CodexEntry
   onChange: (patch: Partial<CodexEntry>) => void | Promise<void>
 }) {
+  const { lang } = useTranslation(), t = codexUiTranslator(lang)
   const locations = useLocationStore(state => state.locations)
   const loadAll = useLocationStore(state => state.loadAll)
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
@@ -229,24 +238,24 @@ function CodexImportantLocationLink({
 
   return (
     <label className="block border-t border-border pt-3">
-      <span className="block text-xs text-text-muted mb-1">结构化重要地点</span>
+      <span className="block text-xs text-text-muted mb-1">{t('majorLocation')}</span>
       <select
-        aria-label="城池重要地点"
+        aria-label={t('cityLocationAria')}
         value={entry.importantLocationId ?? ''}
         onChange={event => { void saveLocation(event.target.value) }}
         className="w-full px-3 py-1.5 rounded-lg bg-bg-elevated border border-border text-sm"
       >
-        <option value="">未关联</option>
+        <option value="">{t('unlinked')}</option>
         {projectLocations.map(location => (
           <option key={location.id} value={location.id}>{location.name}</option>
         ))}
       </select>
       <span className="block mt-1 text-[11px] text-text-muted">
-        地点树负责空间层级；这里保留城池的人文属性。删除地点只会断开关联，不会删除词条。
+        {t('locationHelp')}
       </span>
       {saveState !== 'idle' && (
         <span role="status" className={`block mt-1 text-[11px] ${saveState === 'failed' ? 'text-red-400' : 'text-text-muted'}`}>
-          {saveState === 'saving' ? '地点关联保存中…' : saveState === 'saved' ? '地点关联已保存' : '地点关联保存失败'}
+          {t(saveState === 'saving' ? 'locationSaving' : saveState === 'saved' ? 'locationSaved' : 'locationFailed')}
         </span>
       )}
     </label>
@@ -260,6 +269,7 @@ function CodexCultivationLink({
   entry: CodexEntry
   onChange: (patch: Partial<CodexEntry>) => void | Promise<void>
 }) {
+  const { lang } = useTranslation(), t = codexUiTranslator(lang)
   const worldIdValue: unknown = Reflect.get(entry, 'worldId')
   const worldId = typeof worldIdValue === 'number' ? worldIdValue : undefined
   const systems = useCultivationStore(state => state.systems)
@@ -267,23 +277,23 @@ function CodexCultivationLink({
   const loadAll = useCultivationStore(state => state.loadAll)
   const [retry, setRetry] = useState(0)
   const identity = `${entry.projectId}:${worldId}`
-  const [read, setRead] = useState<{ identity: string; ready: boolean; error: string | null } | null>(null)
+  const [read, setRead] = useState<{ identity: string; ready: boolean; changed?: boolean; error: Error | null } | null>(null)
   useEffect(() => {
     let active = true
     setRead({ identity, ready: false, error: null })
     void loadAll(entry.projectId).then(() => {
       const state = useCultivationStore.getState()
       if (state.loadError) throw new Error(state.loadError)
-      if (state.loadedScope?.projectId !== entry.projectId || (worldId != null && state.loadedScope.worldId !== worldId)) throw new Error('修炼来源已切换，请重新读取。')
-      if (active) setRead({ identity, ready: true, error: null })
+      const changed = state.loadedScope?.projectId !== entry.projectId || (worldId != null && state.loadedScope.worldId !== worldId)
+      if (active) setRead({ identity, ready: !changed, changed, error: null })
     }).catch(error => {
-      if (active) setRead({ identity, ready: false, error: error instanceof Error ? error.message : String(error) })
+      if (active) setRead({ identity, ready: false, error: error instanceof Error ? error : new Error(String(error)) })
     })
     return () => { active = false }
   }, [entry.projectId, worldId, identity, loadAll, retry])
   const ready = read?.identity === identity && read.ready && systemsScope?.projectId === entry.projectId
     && (worldId == null || systemsScope.worldId === worldId)
-  const readError = read?.error || (read?.ready && !ready ? '修炼来源已切换，请重新读取。' : null)
+  const changed = read?.changed || (read?.ready && !ready)
   const visible = (ready ? systems : []).filter(system => system.projectId === entry.projectId
     && (worldId == null || Reflect.get(system, 'worldId') === worldId)
     && (system.worldGroupId ?? null) === (entry.worldGroupId ?? null))
@@ -292,12 +302,16 @@ function CodexCultivationLink({
   return (
     <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
       {!ready && <div className="col-span-2 text-xs text-text-muted">
-        {readError ? <><p role="alert">修炼关联读取失败：{readError}；原关联未更改。</p><button type="button" onClick={() => setRetry(value => value + 1)}>重新读取</button></> : <p role="status">正在读取修炼关联…</p>}
+        {changed || read?.error ? <>
+          <MasterFailure cause={read?.error} message={changed
+            ? getProjectCopy(lang).text('/source_e63bb62ad1246acb698d69d0') : t('cultivationReadFailed')} />
+          <button type="button" onClick={() => setRetry(value => value + 1)}>{t('reload')}</button>
+        </> : <p role="status">{t('cultivationReading')}</p>}
       </div>}
       <label>
-        <span className="block text-xs text-text-muted mb-1">结构化修炼体系</span>
+        <span className="block text-xs text-text-muted mb-1">{t('cultivationSystem')}</span>
         <select
-          aria-label="异兽修炼体系"
+          aria-label={t('beastSystemAria')}
           disabled={!ready}
           value={entry.cultivationSystemId ?? ''}
           onChange={event => ready && onChange({
@@ -306,20 +320,20 @@ function CodexCultivationLink({
           })}
           className="w-full px-3 py-1.5 rounded-lg bg-bg-elevated border border-border text-sm"
         >
-          <option value="">未关联</option>
+          <option value="">{t('unlinked')}</option>
           {visible.map(system => <option key={system.id} value={system.id}>{system.name}</option>)}
         </select>
       </label>
       <label>
-        <span className="block text-xs text-text-muted mb-1">当前境界</span>
+        <span className="block text-xs text-text-muted mb-1">{t('cultivationStage')}</span>
         <select
-          aria-label="异兽当前境界"
+          aria-label={t('beastStageAria')}
           disabled={!selected}
           value={entry.cultivationStageId ?? ''}
           onChange={event => ready && onChange({ cultivationStageId: event.target.value || null })}
           className="w-full px-3 py-1.5 rounded-lg bg-bg-elevated border border-border text-sm disabled:opacity-40"
         >
-          <option value="">未指定</option>
+          <option value="">{t('unspecified')}</option>
           {stages.map(stage => <option key={stage.id} value={stage.id}>{stage.name}</option>)}
         </select>
       </label>
@@ -328,6 +342,7 @@ function CodexCultivationLink({
 }
 
 function CodexFieldRow({
+  category,
   definition,
   value,
   refIds,
@@ -339,6 +354,7 @@ function CodexFieldRow({
   onCommit,
   onRef,
 }: {
+  category: CodexCategory
   definition: CodexFieldDef
   value: string
   refIds: number[]
@@ -350,24 +366,26 @@ function CodexFieldRow({
   onCommit: () => Promise<void>
   onRef: (ids: number[]) => void
 }) {
+  const { lang } = useTranslation(), t = codexUiTranslator(lang)
+  const display = codexFieldPresentation(lang, category, definition)
   return (
-    <div className="grid grid-cols-[5rem_1fr] gap-2 items-start" data-codex-source-field={definition.type === 'longtext' ? `field:${definition.key}` : undefined}>
-      <label className="text-xs text-text-muted pt-2 text-right">{definition.label}</label>
+    <div className="grid grid-cols-[minmax(5rem,30%)_minmax(0,1fr)] gap-2 items-start" data-codex-source-field={definition.type === 'longtext' ? `field:${definition.key}` : undefined}>
+      <label className="text-xs text-text-muted pt-2 text-right break-words">{display.label}</label>
       <div className="min-w-0">
         {definition.type === 'longtext' && (
           <InlineTextarea markdownRead key={`${currentEntryId}:${definition.key}`} value={value}
-            onChange={text => { onValue(text); return onCommit() }} placeholder={definition.placeholder} minRows={2}
+            onChange={text => { onValue(text); return onCommit() }} placeholder={display.placeholder} minRows={2}
             className="w-full px-3 py-1.5 rounded-lg bg-bg-elevated border border-border text-sm resize-y" />
         )}
         {definition.type === 'select' && (
-          <select value={value} onChange={event => onValue(event.target.value)} aria-label={definition.label}
+          <select value={value} onChange={event => onValue(event.target.value)} aria-label={display.label}
             className="w-full px-3 py-1.5 rounded-lg bg-bg-elevated border border-border text-sm">
-            <option value="">（未选择）</option>
-            {(definition.options || []).map(option => <option key={option} value={option}>{option}</option>)}
+            <option value="">{t('unselected')}</option>
+            {(definition.options || []).map(option => <option key={option} value={option}>{display.optionLabel(option)}</option>)}
           </select>
         )}
         {definition.type === 'number' && (
-          <CInput value={value} onChange={event => onValue(event.target.value)} placeholder={definition.placeholder}
+          <CInput value={value} onChange={event => onValue(event.target.value)} placeholder={display.placeholder}
             className="w-full px-3 py-1.5 rounded-lg bg-bg-elevated border border-border text-sm" />
         )}
         {definition.type === 'ref' && (
@@ -383,7 +401,7 @@ function CodexFieldRow({
           />
         )}
         {definition.type === 'text' && (
-          <CInput value={value} onChange={event => onValue(event.target.value)} placeholder={definition.placeholder}
+          <CInput value={value} onChange={event => onValue(event.target.value)} placeholder={display.placeholder}
             className="w-full px-3 py-1.5 rounded-lg bg-bg-elevated border border-border text-sm" />
         )}
       </div>
@@ -410,6 +428,7 @@ function CodexRefSelector({
   worldGroupId: number | null
   onChange: (ids: number[]) => void
 }) {
+  const { lang } = useTranslation(), t = codexUiTranslator(lang)
   const [open, setOpen] = useState(false)
   const candidates = useMemo(() => {
     const hintCategoryIds = refCategory
@@ -442,11 +461,11 @@ function CodexRefSelector({
               <span key={entry.id} className="px-1.5 py-0.5 rounded bg-accent/10 text-accent text-xs">{entry.icon} {entry.name}</span>
             ))}
           </span>
-        ) : <span className="text-text-muted">点击关联词条…</span>}
+        ) : <span className="text-text-muted">{t('linkEntry')}</span>}
       </button>
       {open && (
         <div className="border-t border-border max-h-48 overflow-y-auto p-1">
-          {candidates.length === 0 && <p className="text-xs text-text-muted px-2 py-2">暂无可关联的词条</p>}
+          {candidates.length === 0 && <p className="text-xs text-text-muted px-2 py-2">{t('linkEmpty')}</p>}
           {candidates.map(entry => (
             <label key={entry.id} className="flex items-center gap-2 px-2 py-1 rounded hover:bg-bg-hover cursor-pointer text-sm">
               <input type="checkbox" checked={value.includes(entry.id!)} onChange={() => toggle(entry.id!)} />

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { parseLegacyIdArray } from '../utils/legacy-id-array'
 import { db } from '../db/schema'
@@ -70,11 +71,11 @@ async function resolveAnalysisWorkScope(projectId: number, transaction?: Transac
 async function requireReference(referenceId: number, transaction?: Transaction): Promise<{ ref: Reference; scope: WorkspaceScope }> {
   const references = transaction?.table<Reference, number>(db.references.name) ?? db.references
   const existingRecord = await references.get(referenceId)
-  if (!existingRecord?.id) throw new Error('参考资料不存在')
+  if (!existingRecord?.id) throw new SfProjectCopyError("/source_b6cd119836489bb448f92405", '参考资料不存在')
   const scope = await resolveAnalysisWorkScope(existingRecord.projectId, transaction)
   const ref = await references.get(referenceId)
   if (!ref?.id || !await assertRecordInScope(scope, 'references', ref, { owner: 'work' })) {
-    throw new Error('参考资料不存在或不属于当前作品')
+    throw new SfProjectCopyError("/source_1dd74abdaf44d209faa1ae1a", '参考资料不存在或不属于当前作品')
   }
   return { ref, scope }
 }
@@ -87,15 +88,15 @@ async function requireRun(runId: number, transaction?: Transaction): Promise<{
   const runs = transaction?.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name) ?? db.referenceAnalysisRuns
   const references = transaction?.table<Reference, number>(db.references.name) ?? db.references
   const existingRecord = await runs.get(runId)
-  if (!existingRecord?.id) throw new Error('分析版本不存在')
+  if (!existingRecord?.id) throw new SfProjectCopyError("/source_32e4c08ec59fd29347145a46", '分析版本不存在')
   const scope = await resolveAnalysisWorkScope(existingRecord.projectId, transaction)
   const run = await runs.get(runId)
   if (!run?.id || !await assertRecordInScope(scope, 'referenceAnalysisRuns', run, { owner: 'work' })) {
-    throw new Error('分析版本不存在或不属于当前作品')
+    throw new SfProjectCopyError("/source_749203be831a19bc47da4cc1", '分析版本不存在或不属于当前作品')
   }
   const ref = await references.get(run.referenceId)
   if (!ref?.id || !await assertRecordInScope(scope, 'references', ref, { owner: 'work' })) {
-    throw new Error('分析版本引用的参考资料不存在或越过当前作品')
+    throw new SfProjectCopyError("/source_881f8f2bdaaefd4bd6311b70", '分析版本引用的参考资料不存在或越过当前作品')
   }
   return { run, ref, scope }
 }
@@ -124,15 +125,15 @@ export async function createReferenceAnalysisRun(
   } } : {}) }
   input.signal?.throwIfAborted()
   const { ref, scope } = await requireReference(input.referenceId)
-  if (!input.sourceFilename.trim()) throw new Error('来源文件名不能为空')
-  if (!input.fileHash.trim()) throw new Error('来源文件哈希不能为空')
-  if (input.totalChars <= 0 || input.expectedChunks <= 0) throw new Error('来源文本或分块计划为空')
+  if (!input.sourceFilename.trim()) throw new SfProjectCopyError("/source_d6604b0e5b1f6fa691c8702f", '来源文件名不能为空')
+  if (!input.fileHash.trim()) throw new SfProjectCopyError("/source_63a1d8d9d46334e046e34af5", '来源文件哈希不能为空')
+  if (input.totalChars <= 0 || input.expectedChunks <= 0) throw new SfProjectCopyError("/source_73522a39090f1cdc82af568e", '来源文本或分块计划为空')
   if (input.sourceReader && (input.sourceText != null || input.sourceChunks != null
-    || input.sourceReader.chunks.length !== input.expectedChunks)) throw new Error('逐块来源必须匹配原分析计划。')
+    || input.sourceReader.chunks.length !== input.expectedChunks)) throw new SfProjectCopyError("/source_c75e4c2a8c7ac27561f1b3af", '逐块来源必须匹配原分析计划。')
   const encoded = input.sourceReader ? await encodeReferenceSourceReaderV1(input.sourceReader, input.signal) : undefined
   if (input.sourceAdmission && (!encoded || !input.rightsConfirmed)) throw new Error('原文保存凭据需要作者确认的分块来源。')
   if (encoded?.chunks.some(chunk => chunk.index >= input.expectedChunks || chunk.endChar > input.totalChars))
-    throw new Error('逐块来源超出原分析计划。')
+    throw new SfProjectCopyError("/source_1cdbab83f634444cac35ace2", '逐块来源超出原分析计划。')
   input.signal?.throwIfAborted()
 
   const now = Date.now()
@@ -170,12 +171,12 @@ export async function createReferenceAnalysisRun(
         const current = await transaction.table<Reference, number>(db.references.name).get(input.referenceId)
         if (project?.activeWorldId !== scope.worldId || project?.activeWorkId !== scope.workId || !current
           || !await assertRecordInScope(scope, 'references', current, { owner: 'work' }))
-          throw new Error('来源读取期间已切换作品，未创建分析版本。')
+          throw new SfProjectCopyError("/source_a4b438ee980fd81703e1dd52", '来源读取期间已切换作品，未创建分析版本。')
       }
       const admission = input.sourceAdmission
       await admission?.assertCurrent(transaction)
       if (firstStart && await db.referenceAnalysisRuns.where('referenceId').equals(ref.id!).count() !== 0)
-        throw new Error('原参考已有分析版本，请在项目参考查看。')
+        throw new SfProjectCopyError('/source_3b700e6e5dfcac63df4f9878', '原参考已有分析版本，请在项目参考查看。')
       const runs = firstStart ? transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name) : db.referenceAnalysisRuns
       if (!firstStart) {
         const existing = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
@@ -382,19 +383,19 @@ export function readReferenceChunkAuthorityV1(scope: WorkspaceScope, runId: numb
 async function readReferenceChunkAuthorityInScopeV1(scope: WorkspaceScope, runId: number, chunkIndex: number, transaction?: Transaction) {
   const { run, ref, scope: actual } = await requireRun(runId, transaction)
   if (scope.projectId !== actual.projectId || scope.worldId !== actual.worldId || scope.workId !== actual.workId)
-    throw new Error('参考分析不属于当前作品。')
+    throw new SfProjectCopyError("/source_8e77bcd9fb63e4dde11e8960", '参考分析不属于当前作品。')
   const source = await (transaction?.table<LocalReferenceSource, number>(db.referenceAnalysisSources.name) ?? localSourceTable()).get(runId)
   if (!source || source.fileHash !== run.fileHash
     || !await assertRecordInScope(actual, 'referenceAnalysisSources', source, { owner: 'work' }))
-    throw new Error('参考分析原文已变化、丢失或切换作品。')
+    throw new SfProjectCopyError("/source_15adc62850776923322e3744", '参考分析原文已变化、丢失或切换作品。')
   const chunk = await readReferenceSourceChunkV1(source, chunkIndex, false)
-  if (!chunk) throw new Error('参考分析原文分块已丢失。')
+  if (!chunk) throw new SfProjectCopyError("/source_4bf8ba6e50a8694cb03533eb", '参考分析原文分块已丢失。')
   const confirmed = source.referencePrivateExecutionV1 === 'rights-confirmed' && run.rightsConfirmed
   const importedAnalysisOnly = (source.referencePrivateExecutionV1 === 'import-analysis-only' ||
     source.referencePrivateExecutionV1 === 'reused-project-analysis-only') &&
     await hasConfirmedImportChunk(actual, ref, run, chunk, source.referencePrivateExecutionV1 === 'reused-project-analysis-only', transaction)
   if (!confirmed && !importedAnalysisOnly)
-    throw new Error('旧版本没有可核实的请求授权，不能续发。请核对后新建分析版本。')
+    throw new SfProjectCopyError("/source_33e02d45b1b4c9cf157119dd", '旧版本没有可核实的请求授权，不能续发。请核对后新建分析版本。')
   const latest = [...(source.durableChunkRunsV1 ?? [])].reverse().find(row => row.chunkIndex === chunkIndex)
   return { run, ref, scope: actual, source, chunk, latest }
 }
@@ -410,17 +411,17 @@ export async function writeReferenceChunkRunLinkV1(
     if (current.chunk.text !== chunk.text || current.chunk.startChar !== chunk.startChar ||
       current.chunk.endChar !== chunk.endChar || current.run.status !== 'analyzing' ||
       latest?.claimKey !== expected?.claimKey || latest?.agentRunId !== expected?.agentRunId || next.chunkIndex !== chunk.index)
-      throw new Error('参考分析来源或请求状态已变化，未重复发送。')
+      throw new SfProjectCopyError("/source_30aff36baa528e0f5d6fa9ba", '参考分析来源或请求状态已变化，未重复发送。')
     const links = [...(current.source.durableChunkRunsV1 ?? [])]
     if (next.agentRunId === null) {
-      if (next.ordinal !== (latest?.ordinal ?? 0) + 1) throw new Error('参考分析尝试顺序不符。')
+      if (next.ordinal !== (latest?.ordinal ?? 0) + 1) throw new SfProjectCopyError("/source_4821d1eb26eaecb410ff4890", '参考分析尝试顺序不符。')
       links.push(next)
     } else {
       if (!latest || latest.agentRunId !== null || latest.claimKey !== next.claimKey || latest.ordinal !== next.ordinal)
-        throw new Error('参考分析 Harness 与原请求凭据不匹配。')
+        throw new SfProjectCopyError("/source_f541483fe57061ef398b210c", '参考分析 Harness 与原请求凭据不匹配。')
       links[links.findIndex(row => row.claimKey === latest.claimKey)] = next
     }
-    if (await sources.update.bind(transaction.table<LocalReferenceSource, number>(sources.name))(runId, { durableChunkRunsV1: links }) !== 1) throw new Error('参考分析原文已删除。')
+    if (await sources.update.bind(transaction.table<LocalReferenceSource, number>(sources.name))(runId, { durableChunkRunsV1: links }) !== 1) throw new SfProjectCopyError("/source_b782a5b1474eabcb209b99a8", '参考分析原文已删除。')
   })
 }
 
@@ -439,7 +440,7 @@ export async function patchReferenceAnalysisRun(
     data: changes as Record<string, unknown>,
   }, transaction && { transaction, bindReferenceAnalysisTransaction: true })
   if (!result.written.length) {
-    throw new Error(`分析版本写回被拒绝：${result.skipped[0]?.reason ?? result.typeErrors[0]?.field ?? 'unknown'}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_fc7739e181f4e1f7b2eafe0d", `分析版本写回被拒绝：${sfErrorP0}`, {p0: sfErrorP0}))(`${(result.skipped[0]?.reason ?? result.typeErrors[0]?.field ?? 'unknown')}`)
   }
 }
 
@@ -502,7 +503,7 @@ async function activateReferenceInTransaction(runId: number, transaction: Transa
   await guard?.assertCurrent(transaction)
   const { run: target, ref, scope } = await requireRun(runId, transaction)
   if (!['ready', 'active', 'superseded'].includes(target.status)) {
-    throw new Error('只有已完成版本可以激活')
+    throw new SfProjectCopyError("/source_e1d653cebdf21c78cdabd586", '只有已完成版本可以激活')
   }
   const now = Math.max(Date.now(), target.updatedAt + 1, ref.updatedAt + 1)
   const runTable = transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name)
@@ -584,7 +585,7 @@ export async function inspectReferenceRemovalV1(scope: WorkspaceScope, reference
 async function removeReferenceRecords(scope: WorkspaceScope, referenceId: number, review?: ReferenceRemovalReviewV1, analysisRunId?: number) {
   return db.transaction('rw', scopeTransactionTables(...referenceRemovalTransactionTablesV1(), ...review?.tables ?? []), async transaction => {
     const impact = await Dexie.waitFor(inspectReferenceRemovalV1(scope, referenceId, transaction, analysisRunId))
-    if (analysisRunId != null && impact.versions[0].status === 'active') throw new Error('不能删除当前激活版本，请先激活另一版本')
+    if (analysisRunId != null && impact.versions[0].status === 'active') throw new SfProjectCopyError('/source_45a37d5ee4d2ce7e475ef12f', '不能删除当前激活版本，请先激活另一版本')
     if (review?.assertBeforeRemoval) await Dexie.waitFor(review.assertBeforeRemoval(transaction))
     const rules = transaction.table<CreativeRules, number>(db.creativeRules.name)
     for (const rule of impact.affectedRules) await rules.update(rule.id, {
@@ -626,7 +627,7 @@ async function patchReferenceActiveProjection(referenceId: number, changes: Part
     mode: 'replace',
     data: changes as Record<string, unknown>,
   }, transaction && { transaction, bindReferenceAnalysisTransaction: true })
-  if (!result.written.length) throw new Error('参考资料激活投影写回失败')
+  if (!result.written.length) throw new SfProjectCopyError("/source_5cdfdc23038482b4f332ca15", '参考资料激活投影写回失败')
 }
 
 export interface ReferenceAnalysisDiff {

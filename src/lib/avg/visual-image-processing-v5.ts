@@ -1,3 +1,6 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import type { ProductBuildArtifactRecordV1,ProductProductionBriefV3,WorkspaceScope } from '../types'
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
@@ -45,7 +48,7 @@ export async function inspectAvgVisualProcessedImageV5(input:{scope:WorkspaceSco
 export async function executeAvgVisualImageProcessingTaskV5(input:ProductProductionTaskExecutionInputV1,brief:ProductProductionBriefV3):Promise<ProductProductionTaskExecutionResultV1>{
   const started=Date.now(),usage=()=>({modelCalls:0,inputTokens:0,outputTokens:0,mediaCalls:0,costUsd:0,durationMs:Date.now()-started,storageBytes:0})
   try{
-    if(input.signal.aborted||input.capabilityBindings.length||input.attempt!==1||input.authorDraftJson)throw new Error('[avg-process] 单次零调用加工领取已失效')
+    if(input.signal.aborted||input.capabilityBindings.length||input.attempt!==1||input.authorDraftJson)throw new SfProjectCopyError("/source_b5b65ed60ed986367b0a8fba", '[avg-process] 单次零调用加工领取已失效')
     const claim=await readAvgVisualPlanningExecutionSourcesV5(input,brief)
     const compiled=await readAvgCompiledImageDefinitionV5({scope:input.scope,buildId:input.buildId,expectedBuildRevision:claim.build.stateRevision,
       controlEpoch:input.controlEpoch,expectedBrief:brief})
@@ -53,7 +56,7 @@ export async function executeAvgVisualImageProcessingTaskV5(input:ProductProduct
     const same=(a:unknown,b:unknown)=>canonicalProductProductionJsonV2(a)===canonicalProductProductionJsonV2(b)
     const supplied=input.inputArtifacts.filter(r=>r.artifactKey===`avg.media.raw.${entry?.requirementKey}`)
     if(!entry||!task||!same(task,input.task)||task.kind!=='avg-media-image-process'||task.contextProfile!=='avg-visual-planning-v5'
-      ||claim.packet.operation!=='process-compiled-image'||!same(claim.packet.processing,entry)||supplied.length!==1)throw new Error('[avg-process] 加工不属于准确冻结的新版本任务与登记输入')
+      ||claim.packet.operation!=='process-compiled-image'||!same(claim.packet.processing,entry)||supplied.length!==1)throw new SfProjectCopyError("/source_d6793f8b6439cf62311bdd6c", '[avg-process] 加工不属于准确冻结的新版本任务与登记输入')
     const readRaw=async()=>{
       const row=await verifyAcceptedProductBuildArtifactV1({scope:input.scope,buildId:input.buildId,...ref(supplied[0])})
       return {row,...await inspectAvgCompiledRawImageV5(compiled,row,input.scope)}
@@ -62,7 +65,7 @@ export async function executeAvgVisualImageProcessingTaskV5(input:ProductProduct
     return await executeAvgBoundedImageProcessingV1({request:input,started,raw,entry,task,requirement:raw.requirement,
       recheck:async()=>{await readRaw();await readAvgVisualPlanningExecutionSourcesV5(input,brief)},
       quality:receiptHash=>avgVisualProcessingQuality(2,binding(compiled),raw.row,receiptHash,sourceContextHash)})
-  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:'[avg-process] 本地加工失败',usage())}
+  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?(projectCopyErrorMessage(error) ?? error.message):new SfForwardedCopy("/source_1663aa7fc79350e9195bf646",'[avg-process] 本地加工失败'),usage())}
 }
 
 /** Original completed V5/raw2 producer plus local processor1 physical proof.

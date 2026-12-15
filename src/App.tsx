@@ -4,6 +4,7 @@ import { Routes, Route, Navigate, useSearchParams } from 'react-router'
 import { retiredHomeDestination } from './components/navigation/retired-routes'
 import ProductExtensionEntry from './components/extensions/ProductExtensionEntry'
 import ResumeTracker from './components/home/ResumeTracker'
+import { useTranslation } from './i18n'
 
 const AutoBackupStatusNotice = lazy(() => import('./components/system/AutoBackupStatusNotice'))
 const WorkshopPage = lazy(() => import('./pages/WorkshopPage'))
@@ -31,7 +32,8 @@ const TtrpgSessionPage = lazy(() => import('./pages/TtrpgSessionPage'))
 const SettingsRoutePage = lazy(() => import('./pages/SettingsRoutePage'))
 
 function RouteFallback() {
-  return <div className="min-h-screen bg-bg-base flex items-center justify-center text-sm text-text-muted">加载中…</div>
+  const { t } = useTranslation()
+  return <div className="min-h-screen bg-bg-base flex items-center justify-center text-sm text-text-muted" role="status">{t('common.loading')}</div>
 }
 
 function HomeRoute() {

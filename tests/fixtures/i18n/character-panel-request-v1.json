@@ -1,0 +1,129 @@
+{
+  "sourceCommit": "dafa7afc2a6fb167826680e9dfdd81d06ecfe565",
+  "sourcePath": "src/components/character/CharacterPanel.tsx",
+  "cases": [
+    {
+      "mode": "empty",
+      "characters": [],
+      "args": [
+        "生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。\n作者要求与本轮维度：当前阵容：主要 0、次要 0、NPC 0、路人 0\n请尽量完整设计以下全部维度（有内容才写，没有的留空，不要编造硬凑）：一句话简介、身份/职业/势力、年龄·性别·种族、外貌、常驻地点、性格、价值观/信念、优点/长处、缺点/性格弱点、恐惧/软肋、动机/欲望、目标(短/长期)、核心矛盾/内心冲突、背景故事、关键经历/转折、能力/金手指、实力定位/境界、语言风格/口头禅、习惯/小动作/癖好、标志性物品/符号、角色弧光/成长线、在故事中的作用、结局走向\n已有角色：无",
+        {
+          "agentId": "character",
+          "skillId": "character.create",
+          "instruction": "生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。\n作者要求与本轮维度：当前阵容：主要 0、次要 0、NPC 0、路人 0\n请尽量完整设计以下全部维度（有内容才写，没有的留空，不要编造硬凑）：一句话简介、身份/职业/势力、年龄·性别·种族、外貌、常驻地点、性格、价值观/信念、优点/长处、缺点/性格弱点、恐惧/软肋、动机/欲望、目标(短/长期)、核心矛盾/内心冲突、背景故事、关键经历/转折、能力/金手指、实力定位/境界、语言风格/口头禅、习惯/小动作/癖好、标志性物品/符号、角色弧光/成长线、在故事中的作用、结局走向\n已有角色：无",
+          "promptExecution": {
+            "version": 1,
+            "moduleKey": "character.generate"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "roster",
+      "characters": [
+        {
+          "id": 1,
+          "projectId": 1,
+          "name": "Original main",
+          "roleWeight": "main",
+          "moralAxis": "good",
+          "orderAxis": "lawful",
+          "shortDescription": "Original description"
+        },
+        {
+          "id": 2,
+          "projectId": 1,
+          "name": "Original secondary",
+          "roleWeight": "secondary",
+          "moralAxis": "neutral",
+          "orderAxis": "neutral",
+          "shortDescription": "Original description"
+        },
+        {
+          "id": 3,
+          "projectId": 1,
+          "name": "Original npc",
+          "roleWeight": "npc",
+          "moralAxis": "good",
+          "orderAxis": "lawful",
+          "shortDescription": "Original description"
+        },
+        {
+          "id": 4,
+          "projectId": 1,
+          "name": "Original extra",
+          "roleWeight": "extra",
+          "moralAxis": "neutral",
+          "orderAxis": "neutral",
+          "shortDescription": "Original description"
+        }
+      ],
+      "args": [
+        "生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。\n作者要求与本轮维度：Original author text é 😀Second line\n当前阵容：主要 1、次要 1、NPC 1、路人 1\n请尽量完整设计以下全部维度（有内容才写，没有的留空，不要编造硬凑）：一句话简介、身份/职业/势力、年龄·性别·种族、外貌、常驻地点、性格、价值观/信念、优点/长处、缺点/性格弱点、恐惧/软肋、动机/欲望、目标(短/长期)、核心矛盾/内心冲突、背景故事、关键经历/转折、能力/金手指、实力定位/境界、语言风格/口头禅、习惯/小动作/癖好、标志性物品/符号、角色弧光/成长线、在故事中的作用、结局走向\n已有角色：Original main（主要 · 守序善良）、Original secondary（次要 · 中立中立）、Original npc（NPC · 守序善良）、Original extra（路人 · 中立中立）",
+        {
+          "agentId": "character",
+          "skillId": "character.create",
+          "instruction": "生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。\n作者要求与本轮维度：Original author text é 😀Second line\n当前阵容：主要 1、次要 1、NPC 1、路人 1\n请尽量完整设计以下全部维度（有内容才写，没有的留空，不要编造硬凑）：一句话简介、身份/职业/势力、年龄·性别·种族、外貌、常驻地点、性格、价值观/信念、优点/长处、缺点/性格弱点、恐惧/软肋、动机/欲望、目标(短/长期)、核心矛盾/内心冲突、背景故事、关键经历/转折、能力/金手指、实力定位/境界、语言风格/口头禅、习惯/小动作/癖好、标志性物品/符号、角色弧光/成长线、在故事中的作用、结局走向\n已有角色：Original main（主要 · 守序善良）、Original secondary（次要 · 中立中立）、Original npc（NPC · 守序善良）、Original extra（路人 · 中立中立）",
+          "promptExecution": {
+            "version": 1,
+            "moduleKey": "character.generate"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "partial",
+      "characters": [
+        {
+          "id": 1,
+          "projectId": 1,
+          "name": "Original main",
+          "roleWeight": "main",
+          "moralAxis": "good",
+          "orderAxis": "lawful",
+          "shortDescription": "Original description"
+        },
+        {
+          "id": 2,
+          "projectId": 1,
+          "name": "Original secondary",
+          "roleWeight": "secondary",
+          "moralAxis": "neutral",
+          "orderAxis": "neutral",
+          "shortDescription": "Original description"
+        },
+        {
+          "id": 3,
+          "projectId": 1,
+          "name": "Original npc",
+          "roleWeight": "npc",
+          "moralAxis": "good",
+          "orderAxis": "lawful",
+          "shortDescription": "Original description"
+        },
+        {
+          "id": 4,
+          "projectId": 1,
+          "name": "Original extra",
+          "roleWeight": "extra",
+          "moralAxis": "neutral",
+          "orderAxis": "neutral",
+          "shortDescription": "Original description"
+        }
+      ],
+      "args": [
+        "生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。\n作者要求与本轮维度：Original author text é 😀Second line\n当前阵容：主要 1、次要 1、NPC 1、路人 1\n本次只需设计以下维度，其余维度一律留空：性格、目标(短/长期)\n已有角色：Original main（主要 · 守序善良）、Original secondary（次要 · 中立中立）、Original npc（NPC · 守序善良）、Original extra（路人 · 中立中立）",
+        {
+          "agentId": "character",
+          "skillId": "character.create",
+          "instruction": "生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。\n作者要求与本轮维度：Original author text é 😀Second line\n当前阵容：主要 1、次要 1、NPC 1、路人 1\n本次只需设计以下维度，其余维度一律留空：性格、目标(短/长期)\n已有角色：Original main（主要 · 守序善良）、Original secondary（次要 · 中立中立）、Original npc（NPC · 守序善良）、Original extra（路人 · 中立中立）",
+          "promptExecution": {
+            "version": 1,
+            "moduleKey": "character.generate"
+          }
+        }
+      ]
+    }
+  ],
+  "sourceSha256": "58fadaa76713edc9e323e39662e6c97a61431a16505d1e3b10b127b7b4d9ba4e"
+}

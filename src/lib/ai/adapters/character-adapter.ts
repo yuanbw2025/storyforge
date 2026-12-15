@@ -2,8 +2,12 @@ import type { ChatMessage } from '../../types'
 import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../prompt-engine'
 import { composeFieldGenerationHint, type FieldGenerationMode } from '../field-generation-context'
+import { getLang, type LangCode } from '../../../i18n'
+import { translatePromptUi } from '../../../i18n/prompt-library'
+import { masterGenerationTranslator } from '../../../i18n/master-generation'
 
 export interface RunOptions {
+  locale?: LangCode
   parameterValues?: Record<string, unknown>
   overrides?: { systemPrompt?: string; userPromptTemplate?: string }
 }
@@ -17,14 +21,16 @@ export function buildCharacterPrompt(
   userHint?: string,
   options?: RunOptions,
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('character.generate')
+  const locale = options?.locale ?? getLang()
+  const empty = () => options?.locale ? masterGenerationTranslator(locale)('emptyContext') : translatePromptUi(locale, 'none')
+  const tpl = usePromptStore.getState().getActive('character.generate', locale)
   const { messages } = renderPrompt(tpl, {
     projectName,
     genres: genre,
-    worldContext: worldContext || '（暂无）',
-    existingCharacters: existingCharacters || '（暂无）',
+    worldContext: worldContext || empty(),
+    existingCharacters: existingCharacters || empty(),
     userHint,
-  }, options)
+  }, { ...options, locale })
   return messages
 }
 
@@ -38,15 +44,16 @@ export function buildCharacterDimensionPrompt(
   currentValue?: string,
   mode: FieldGenerationMode = 'expand',
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('character.dimension')
-  const effectiveInfo = composeFieldGenerationHint(undefined, currentValue || existingInfo, mode)
+  const locale = options?.locale ?? getLang()
+  const tpl = usePromptStore.getState().getActive('character.dimension', locale)
+  const effectiveInfo = composeFieldGenerationHint(undefined, currentValue || existingInfo, mode, locale)
   const { messages } = renderPrompt(tpl, {
     characterName,
     dimension,
     characterInfo: effectiveInfo || existingInfo,
     currentValue: currentValue || existingInfo || '',
     generationMode: mode,
-    worldContext: worldContext || '（暂无）',
-  }, options)
+    worldContext: worldContext || translatePromptUi(locale, 'none'),
+  }, { ...options, locale })
   return messages
 }

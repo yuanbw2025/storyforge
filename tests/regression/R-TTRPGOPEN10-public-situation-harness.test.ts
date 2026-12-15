@@ -1,3 +1,5 @@
+import { changeLanguage, setLang } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { seedModelAllocationFixtureV1 } from '../helpers/model-capacity-fixture'
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -38,8 +40,9 @@ async function setup(modelIdentity = { provider: 'test-adapter', model: 'injecte
   return { f, read, prepared, kernel, output: JSON.stringify(publicSituationOutputV1(kernel)) }
 }
 describe('R-TTRPGOPEN10 original public request transport and recoverable candidate', { timeout: 60000 }, () => {
-  beforeEach(async () => { await db.delete(); await db.open() }); afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close() })
+  beforeEach(async () => { await db.delete(); await db.open() }); afterEach(() => { setLang('zh-CN'); vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close() })
   it('uses the actual formal entry and chat client, proving the complete HTTP message body has no private prompt layer', async () => {
+    await changeLanguage('en')
     const { read, prepared, output } = await setup({ provider: 'custom', model: 'public-wire-engineering-model' })
     const aiConfig = { provider: 'custom' as const, model: 'public-wire-engineering-model',
       apiKey: '', baseUrl: 'https://public-wire.example.invalid/v1', maxTokens: 9999, temperature: 0.2 }
@@ -49,6 +52,10 @@ describe('R-TTRPGOPEN10 original public request transport and recoverable candid
       expect(String(url)).toBe('https://public-wire.example.invalid/v1/chat/completions')
       const body = JSON.parse(String(init?.body))
       expect(body.messages).toEqual(prepared.messages); expect(body).not.toHaveProperty('max_tokens'); expect(body.stream).toBe(false)
+      const sent = prepared.messages.map(m => m.content).join('\n')
+      expect(sent).toContain(projectCopyTranslator('en').text('/source_25589dc9b4f2d42d8dd5f979'))
+      expect(sent).not.toMatch(/S1: 至少两个障碍|共同局势的来源与权威边界/)
+      expect(sent).toContain('根据共同资料拟定一次新局势 e\u0301。')
       expect(JSON.stringify(body)).not.toContain('PRIVATE-HARNESS-'); expect(body).not.toHaveProperty('tools')
       return new Response(JSON.stringify({ choices: [{ message: { content: output } }], usage: { prompt_tokens: 200, completion_tokens: 1000, total_tokens: 1200 } }),
         { status: 200, headers: { 'Content-Type': 'application/json' } })

@@ -1,3 +1,7 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { useProjectMessageState } from '../../i18n/project-message-state'
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   recoverLatestTextOpenWorldCreatorBriefSessionV1,
@@ -63,6 +67,8 @@ function selectionIdentity(selection: TextOpenWorldCreatorSourceSelectionV1): st
 }
 
 export function TextOpenWorldCreatorWorkflow(props: TextOpenWorldCreatorWorkflowProps) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const worldProjectId = props.worldScope?.projectId ?? null
   const worldId = props.worldScope?.worldId ?? null
   const worldWorkId = props.worldScope?.workId ?? null
@@ -99,7 +105,7 @@ export function TextOpenWorldCreatorWorkflow(props: TextOpenWorldCreatorWorkflow
     preflight: TextOpenWorldCreatorProductionPreflightV1
     confirmation: TextOpenWorldCreatorProductionPreflightConfirmationV1
   } | null>(null)
-  const [recoveryNotice, setRecoveryNotice] = useState('')
+  const [recoveryNotice, setRecoveryNotice] = useProjectMessageState('')
   const generation = useRef(0)
 
   useEffect(() => {
@@ -130,11 +136,11 @@ export function TextOpenWorldCreatorWorkflow(props: TextOpenWorldCreatorWorkflow
       setView('source')
     }).catch(() => {
       if (generation.current !== current) return
-      setRecoveryNotice('未能恢复上次会谈，请重新核验来源；已有数据不会因此被覆盖。')
+      setRecoveryNotice(new ProjectCopyText('/source_05e377f54473848cff2d1fff', '未能恢复上次会谈，请重新核验来源；已有数据不会因此被覆盖。'))
       setView('source')
     })
     return () => { generation.current += 1 }
-  }, [explicitHandoff, novelScope, props.initialResumeTarget, props.initialSourceKind, props.initialView, worldScope])
+  }, [explicitHandoff, novelScope, props.initialResumeTarget, props.initialSourceKind, props.initialView, setRecoveryNotice, worldScope])
 
   const continueToBrief = (next: TextOpenWorldCreatorSourceSelectionV1) => {
     generation.current += 1
@@ -150,15 +156,14 @@ export function TextOpenWorldCreatorWorkflow(props: TextOpenWorldCreatorWorkflow
     setSession(null)
     setReadinessResult(null)
     setSelection(null)
-    setRecoveryNotice('已保留会谈草稿；重新选择来源后会建立对应的独立会谈。')
+    setRecoveryNotice(new ProjectCopyText('/source_2432496ae4635ff461e0b695', '已保留会谈草稿；重新选择来源后会建立对应的独立会谈。'))
     setView('source')
   }
 
   if (view === 'recovering') {
     return <main className="mx-auto w-full max-w-6xl p-5" data-testid="text-open-world-creator-workflow-recovering">
       <section className="rounded-xl border border-border bg-bg-elevated p-6 text-sm text-text-muted" role="status">
-        正在恢复最近一次文字开放世界创作者会谈…
-      </section>
+        <SfProjectMessage id="/source_823a8ba0c3956f93fe5aec9c" /></section>
     </main>
   }
 
@@ -213,8 +218,8 @@ export function TextOpenWorldCreatorWorkflow(props: TextOpenWorldCreatorWorkflow
 
   if (view === 'production' && session?.production.id) {
     return <>
-      {session.sourceBinding.kind === 'novel' && <nav className="mx-auto max-w-6xl px-5 pt-4" aria-label="历史小说制作来源">
-        <button type="button" onClick={returnToSource} className="rounded border border-border px-3 py-2 text-xs">重新选择封存世界或派生独立世界草稿</button>
+      {session.sourceBinding.kind === 'novel' && <nav className="mx-auto max-w-6xl px-5 pt-4" aria-label={sfProjectCopy.text("/source_d5c72363518539fce9d29241")}>
+        <button type="button" onClick={returnToSource} className="rounded border border-border px-3 py-2 text-xs"><SfProjectMessage id="/source_06d3dba3b84884ef2fa82e64" /></button>
       </nav>}
       <ProductProductionStudio
       scope={session.scope}
@@ -233,7 +238,7 @@ export function TextOpenWorldCreatorWorkflow(props: TextOpenWorldCreatorWorkflow
           sourceBinding: session.sourceBinding,
         })
         if (!recovered || recovered.production.id !== productionId || recovered.production.status !== 'stopped') {
-          throw new Error('当前制作状态已变化，请刷新后重试。')
+          throw new SfProjectCopyError("/source_3d990b1bb1ce88060fccf08b", '当前制作状态已变化，请刷新后重试。')
         }
         setSession(recovered)
         setReadinessResult(null)

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Per-read identity selection from the canonical owner. No cache, inferred grants or model execution. */
 import type { loadTtrpgOpenMemoryReadStateV1 } from './open-memory-read-state'
 import { ttrpgOpenIdentitySourceBeforeV1 } from './open-identity-knowledge'
@@ -17,7 +18,7 @@ export async function selectTtrpgOpenKnownIdentitiesV1(loaded: Awaited<ReturnTyp
     const origin = ttrpgOpenKnowledgeDiscoveryOriginV1(runtime, knowledge)
     let fieldsHash = fields.get(knowledge.evidenceRef)
     if (!fieldsHash) { fieldsHash = await hashTtrpgOpenEvidenceFieldsV1(evidence, knowledge.evidenceRef); fields.set(knowledge.evidenceRef, fieldsHash) }
-    if (origin.contentHash !== contentHash || stable(origin.frozenContent) !== stable(content) || fieldsHash !== knowledge.publicFieldsHash) throw new Error('[ttrpg-identities] 原观察没有同一冻结内容与准确字段')
+    if (origin.contentHash !== contentHash || stable(origin.frozenContent) !== stable(content) || fieldsHash !== knowledge.publicFieldsHash) throw new SfProjectCopyError("/source_c6333a0e8363491044506e46", '[ttrpg-identities] 原观察没有同一冻结内容与准确字段')
     for (const identity of knowledge.identityGrant!.identities) {
       const previous = chosen.get(identity.entityRef)
       if (!previous || rank[knowledge.reliability] > rank[previous.knowledge.reliability] || rank[knowledge.reliability] === rank[previous.knowledge.reliability]

@@ -87,8 +87,13 @@ describe('AUDIT-6 / HEALTH-4 · 词条受控视图', () => {
 
     const labelInput = host.querySelector<HTMLInputElement>('input[placeholder="字段名(如:品级)"]')!
     await act(async () => setControlValue(labelInput, '器物品级'))
-    const optionInput = host.querySelector<HTMLInputElement>('input[placeholder^="选项,用 / 分隔"]')!
-    await act(async () => setControlValue(optionInput, '凡品 / 灵品 / 神品'))
+    const optionInput = host.querySelector<HTMLInputElement>('input[aria-label="器物品级：选项 1"]')!
+    await act(async () => setControlValue(optionInput, '凡品'))
+    const addOption = () => Array.from(host.querySelectorAll('button')).find(button => button.textContent === '添加选项')!
+    await act(async () => addOption().click())
+    await act(async () => setControlValue(host.querySelector<HTMLInputElement>('input[aria-label="器物品级：选项 2"]')!, '灵品'))
+    await act(async () => addOption().click())
+    await act(async () => setControlValue(host.querySelector<HTMLInputElement>('input[aria-label="器物品级：选项 3"]')!, '神品'))
     const add = Array.from(host.querySelectorAll('button')).find(button => button.textContent?.includes('添加字段'))!
     await act(async () => add.click())
     expect(host.querySelectorAll('input[placeholder="字段名(如:品级)"]')).toHaveLength(2)

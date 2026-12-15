@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { contentRevisionTableSpecsV1 } from '../../authoring/content-revision'
 import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
@@ -47,7 +48,7 @@ async function addRow(target: LongformDraftTarget, table: 'outlineNodes' | 'chap
   }))
   const id = result.written[0]?.id
   if (id == null || result.skipped.length || result.typeErrors.length || result.fkErrors.length || result.unknown.length) {
-    throw new Error('初稿的卷章或正文未完整保存，已回滚本次采纳。')
+    throw new SfProjectCopyError("/source_9ebf92b60f4e434c4a719c48", '初稿的卷章或正文未完整保存，已回滚本次采纳。')
   }
   return id
 }
@@ -61,14 +62,14 @@ export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: n
     const fingerprint = authority && await longformDraftOperationFingerprintV1(authority.operationId)
     const review = snapshot.projection.steps[REVIEW_STEP]
     if (!local || !review?.candidateHash || review.candidateHash !== visibleCandidateHash) {
-      throw new Error('请重新打开本轮初稿并核对后采纳。')
+      throw new SfProjectCopyError("/source_d7f09dab3c901157d8df9c4f", '请重新打开本轮初稿并核对后采纳。')
     }
     if (authority && authority.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('初稿状态已变化，请重新核对。')
     if (snapshot.projection.state === 'completed') return
-    if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('初稿当前无法采纳。')
+    if (snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_3fcbbd69684ad8ed3d08b565", '初稿当前无法采纳。')
     const content = await readLongformDraftContentV1(snapshot, authorization)
     const candidateHash = await hashLongformDraftCandidateV1(content, authorization.chapterCount)
-    if (candidateHash !== visibleCandidateHash) throw new Error('候选内容已变化，请重新核对。')
+    if (candidateHash !== visibleCandidateHash) throw new SfProjectCopyError("/source_2efa53c263b4c4fa1f9a6ec3", '候选内容已变化，请重新核对。')
     const drafts = content.chapters.map(chapter => {
       const html = plainTextToHtml(chapter.text)
       return { title: chapter.title, summary: chapter.summary, content: html, wordCount: countWords(htmlToPlainText(html)) }
@@ -80,7 +81,7 @@ export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: n
       ...contentRevisionTableSpecsV1().map(spec => spec.table),
     ), async transaction => {
       let current = await readVerifiedAgentRunInTransactionV1(scope, runId)
-      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new Error('初稿状态已变化，请重新核对。')
+      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError("/source_206ef4f16488b81583bca137", '初稿状态已变化，请重新核对。')
       await assertLongformDraftFreshV1(target, authorization)
       if (authority) await authority.assertCommitAuthority(transaction)
       const nodes = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
@@ -95,7 +96,7 @@ export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: n
       const volume = await db.outlineNodes.get(parentId)
       if (volume?.title !== authorization.volumeTitle || volume.type !== 'volume'
         || volume.order !== volumeOrder || volume.workId !== scope.workId
-        || (volume.worldGroupId ?? null) !== target.worldGroupId) throw new Error('初稿卷的正式写入未通过回读。')
+        || (volume.worldGroupId ?? null) !== target.worldGroupId) throw new SfProjectCopyError("/source_ec5d573ebb943b67bd19824e", '初稿卷的正式写入未通过回读。')
 
       const saved = []
       for (let index = 0; index < drafts.length; index++) {
@@ -113,7 +114,7 @@ export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: n
           || chapter?.outlineNodeId !== outlineNodeId || chapter.title !== draft.title || chapter.content !== draft.content
           || chapter.wordCount !== draft.wordCount || chapter.order !== chapterOrder + index
           || chapter.status !== 'draft' || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-          throw new Error('初稿章节的正式写入未通过回读。')
+          throw new SfProjectCopyError("/source_4cbfcb3a450f434495902c86", '初稿章节的正式写入未通过回读。')
         }
         saved.push({ outline, chapter })
       }
@@ -150,12 +151,12 @@ export async function endLongformDraftV1(target: LongformDraftTarget, runId: num
     const fingerprint = authority && await longformDraftOperationFingerprintV1(authority.operationId)
     const saved = snapshot.projection.lastCheckpointHash && authority ? await readLongformDraftStateV1(target, runId) : undefined
     if (!isLongformDraft(snapshot, target) || snapshot.projection.lastCheckpointHash && !(saved ?? await readLongformDraftStateV1(target, runId)).local) {
-      throw new Error('该历史初稿没有本机执行授权。')
+      throw new SfProjectCopyError("/source_fe42e0964e0b6a278c5f3b24", '该历史初稿没有本机执行授权。')
     }
     return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(saved ? [db.agentRunCheckpoints] : [])), async transaction => {
       let current = await readVerifiedAgentRunInTransactionV1(target.scope, runId)
       if (current.projection.lastSequence !== (authority?.expectedLastSequence ?? snapshot.projection.lastSequence)) {
-        throw new Error('初稿状态已变化，请刷新。')
+        throw new SfProjectCopyError("/source_705f8a4d14e97852224692a3", '初稿状态已变化，请刷新。')
       }
       if (current.projection.state === 'cancelled') return
       if (authority) await authority.assertCommitAuthority(transaction)

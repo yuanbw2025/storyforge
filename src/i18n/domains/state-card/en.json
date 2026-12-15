@@ -1,0 +1,14 @@
+{
+  "errorJSONText": "State fields must be JSON text.",
+  "errorJSONInvalid": "State fields are not valid JSON. Correct them before saving.",
+  "errorArray": "State fields must be a list of fields.",
+  "errorItem": "State field item {index} must contain a field name and a text value.",
+  "errorFieldTypes": "The field name and value of state field item {index} must be text.",
+  "errorCardNamed": "State card “{name}”: {detail} Repair it in “State and items”. The original record has been retained.",
+  "errorCardUnnamed": "Unnamed state card: {detail} Repair it in “State and items”. The original record has been retained.",
+  "categoryCharacter": "Character",
+  "categoryLocation": "Location",
+  "categoryItem": "Item",
+  "categoryFaction": "Faction",
+  "categoryEvent": "Event"
+}

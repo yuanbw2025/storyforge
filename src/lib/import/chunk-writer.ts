@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 把一块解析结果即时写入 DB（worldview / characters / outline 三表）。
  *
@@ -89,7 +90,7 @@ function* applyChunkInSequence(
   const transaction = Dexie.currentTransaction
   const checkTransaction = () => {
     if (confirmedWrites && (!transaction || !transaction.active || Dexie.currentTransaction !== transaction))
-      throw new Error('导入候选必须在原确认事务中采纳。')
+      throw new SfProjectCopyError("/source_e5dfd422549403936bde31b6", '导入候选必须在原确认事务中采纳。')
   }
   checkTransaction()
   const scope = yield* inDexieScope(resolveScopeLike(scopeInput))
@@ -102,8 +103,8 @@ function* applyChunkInSequence(
     if (confirmedWrites) {
       if (!adopted.written.length || adopted.unknown.length || adopted.typeErrors.length ||
         adopted.fkErrors.length || adopted.skipped.length) {
-        throw new Error(`导入候选未完整写入 ${input.target}：${adopted.skipped[0]?.reason ??
-          [...adopted.unknown, ...adopted.typeErrors.map(item => item.field), ...adopted.fkErrors.map(item => item.field)].join('、')}`)
+        throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_eb1c706077e9a88400757583", `导入候选未完整写入 ${sfErrorP02}：${sfErrorP1}`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(input.target)}`, `${(adopted.skipped[0]?.reason ??
+          [...adopted.unknown, ...adopted.typeErrors.map(item => item.field), ...adopted.fkErrors.map(item => item.field)].join('、'))}`)
       }
       confirmedWrites.push({ target: input.target, rows: adopted.written })
     }
@@ -196,7 +197,7 @@ function* applyChunkInSequence(
           recordId: existing.id, mode: 'replace', data: additions })
         Object.assign(existing, additions)
       } else {
-        if (!isCompleteCharacterAxes(c)) throw new Error(`[import] 角色「${name}」缺少当前三轴分类`)
+        if (!isCompleteCharacterAxes(c)) throw ((sfErrorP0) => new SfProjectCopyError("/source_53bf0fc7944d57b345990980", `[import] 角色「${sfErrorP0}」缺少当前三轴分类`, {p0: sfErrorP0}))(`${(name)}`)
         const data = { name, roleWeight: c.roleWeight, moralAxis: c.moralAxis, orderAxis: c.orderAxis,
           homeWorldGroupId: targetWorldGroupId, ...incoming }
         const adopted = yield* adoptScoped({ projectId, worldGroupId: targetWorldGroupId,

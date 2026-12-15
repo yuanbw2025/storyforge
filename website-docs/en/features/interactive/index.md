@@ -1,25 +1,26 @@
-# Interactive products: produce, then play
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="interactive-products-produce-then-play" class="project-doc-anchor" aria-hidden="true"></span><span id="interactive-products-create-first-then-play" class="project-doc-anchor" aria-hidden="true"></span>Interactive products: Create first, then play {#互动产品-先制作-再游玩}
 
-These products own their production workflows, assets, and saves, and all remain previews. They reference sealed world versions. Starting text open world from a novel also requires explicit derivation into a world draft, inspection and sealing.
+These products have their own production workflows, assets, and saves. All are currently in preview. They reference a specific sealed version of the world. When starting a text-based open world from a novel, the author must likewise explicitly derive a world draft, review it, and seal it first.
 
-| Product | Experience | Main current limitation |
+| Product | Best suited for | Main current limitations |
 | --- | --- | --- |
-| [TTRPG](/en/features/interactive/ttrpg) | AI hosting, investigation, rules, and sessions | Public online multiplayer is not deployed |
-| [Character chat](/en/features/interactive/character-chat) | Conversations with defined characters, relationships, and memory | Single-character illustrated technical preview; multi-turn stability and cross-image consistency remain unverified |
-| [AI town](/en/features/interactive/ai-town) | Residents' lives and relationships after an ending | Long-term model behavior, assets, and performance need testing |
-| [AVG](/en/features/interactive/avg) | Branching narrative, backgrounds, sprites, and audio presentation | Literary and audiovisual quality require per-work acceptance |
-| [Text adventure](/en/features/interactive/text-adventure) | Actions, resources, quests, and endings | Professional production is connected; real-model and human acceptance remain |
-| [Text open world](/en/features/interactive/open-world) | Regional exploration and evolving quests | Production and player UI are connected; real-provider calibration and human acceptance remain |
+| [Tabletop role-playing](/en/features/interactive/ttrpg) | AI game mastering, investigation, rules adjudication, and group sessions | Public online multiplayer has not been deployed yet |
+| [Character chat](/en/features/interactive/character-chat) | Chat with a specific character and save relationships and memories | Text and images for a single character are in technical preview. Stability over multiple turns and character consistency across images still need to be verified |
+| [AI town](/en/features/interactive/ai-town) | Observe residents’ lives and relationships after the ending | Models for long-running use, assets, and performance still need to be tested in practice |
+| [AVG](/en/features/interactive/avg) | Branching plots, backgrounds, character sprites, and audio presentation | General literary and audiovisual quality still needs to be validated for each work |
+| [Text adventure](/en/features/interactive/text-adventure) | Actions, resources, quests, and endings | Professional production is integrated; validation with real models and human players is still pending |
+| [Text open world](/en/features/interactive/open-world) | Exploring regions and taking on evolving quests | The creation and player interfaces are integrated; calibration with real models and validation with human players are still pending |
 
-## Shared flow
+## <span id="shared-flow" class="project-doc-anchor" aria-hidden="true"></span><span id="common-workflow" class="project-doc-anchor" aria-hidden="true"></span>Common workflow {#共同流程}
 
-1. **Seal a world:** prepare a referenceable world version.
-2. **Product direction:** save goals, rules, and scope inside the product. Some products allow a draft without a world source.
-3. **Product execution:** before formal production, select and check required world versions and explicitly confirm starting. Inspect outputs, then publish a definite product version.
-4. **Play:** start an independent save from the published version.
+1. **World snapshot**: Prepare a version of the world that can be referenced.
+2. **Product direction**: Save the goals, rules, and scope in the specific product. Some products let you save a draft without a source world first.
+3. **Product execution**: Before starting formal production, select and check the required world versions and explicitly confirm the start. Review the outputs, then publish them as a finalized product version.
+4. **Play**: Start a separate save from the published version.
 
-Saving a direction draft does not mean formal production requirements are satisfied. Play state and character memories do not automatically write back to the shared world.
+Saving a draft for a specific direction does not mean the requirements for formal production have been met. Gameplay content and character memories are not automatically written back to the shared world.
 
-To try a prepared result first, see [Built-in works and examples](/en/guides/examples).
+If you’d like to explore finished works first, see [Built-in works and examples](/en/guides/examples).
 
-When starting text open world from a novel, follow its [production guide](/en/features/interactive/open-world): explicitly derive an independent world draft, review and seal it before product orientation. The original work owner remains unchanged.
+When a text-based open world starts from a novel, the author explicitly derives a separate world draft by following its dedicated [production guide](/en/features/interactive/open-world). After the draft is checked and sealed, it moves on to product orientation. The original work remains the owning record.

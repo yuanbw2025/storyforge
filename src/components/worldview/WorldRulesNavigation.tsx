@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { CInput } from '../shared/CompositionInput'
+import { useTranslation } from '../../i18n'
+import { worldRulesUiTranslator } from '../../i18n/world-rules-ui'
+import { useState, useRef } from 'react'
 import { Check, Plus, Trash2, X } from 'lucide-react'
 import { isEntryEmpty } from '../../lib/types/world-rules'
 import type { WorldRuleEntry } from '../../lib/types/world-rules'
@@ -38,11 +41,14 @@ export default function WorldRulesNavigation({
   onAddL2,
   onDeleteCustomNode,
 }: Props) {
+  const { lang } = useTranslation(), t = worldRulesUiTranslator(lang)
+  const composingRef = useRef(false), [composing, setComposing] = useState(false)
   const [addingL1, setAddingL1] = useState(false)
   const [addingL2, setAddingL2] = useState(false)
   const [newNodeLabel, setNewNodeLabel] = useState('')
 
   const submit = async (level: 'l1' | 'l2') => {
+    if (composingRef.current) return
     const label = newNodeLabel.trim()
     if (!label) return
     if (level === 'l1') await onAddL1(label)
@@ -60,11 +66,14 @@ export default function WorldRulesNavigation({
 
   const addRow = (level: 'l1' | 'l2', placeholder: string) => (
     <div className="px-2 py-1.5 flex gap-1">
-      <input
+      <CInput
+        onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }}
+        onCompositionEndCapture={() => { composingRef.current = false; setComposing(false) }}
         autoFocus
         value={newNodeLabel}
         onChange={event => setNewNodeLabel(event.target.value)}
         onKeyDown={event => {
+          if (composingRef.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
           if (event.key === 'Enter') void submit(level)
           if (event.key === 'Escape') cancel(level)
         }}
@@ -72,16 +81,18 @@ export default function WorldRulesNavigation({
         className="flex-1 text-xs px-2 py-1 rounded border border-border bg-bg-base text-text-primary"
       />
       <button
+        disabled={composing}
         onClick={() => { void submit(level) }}
         className="text-green-500 hover:text-green-400"
-        aria-label={`确认添加${level === 'l1' ? '大类' : '子类'}`}
+        aria-label={t(level === 'l1' ? 'confirmAddCategory' : 'confirmAddSubcategory')}
       >
         <Check className="w-3.5 h-3.5" />
       </button>
       <button
+        disabled={composing}
         onClick={() => cancel(level)}
         className="text-text-muted hover:text-text-primary"
-        aria-label={`取消添加${level === 'l1' ? '大类' : '子类'}`}
+        aria-label={t(level === 'l1' ? 'cancelAddCategory' : 'cancelAddSubcategory')}
       >
         <X className="w-3.5 h-3.5" />
       </button>
@@ -91,9 +102,7 @@ export default function WorldRulesNavigation({
   return (
     <>
       <div className="lf-world-rule-nav w-48 shrink-0 bg-bg-elevated border-r border-border overflow-y-auto">
-        <div className="p-2 text-[10px] font-semibold text-text-muted uppercase tracking-wider px-3 pt-3">
-          大类
-        </div>
+        <div className="p-2 text-[10px] font-semibold text-text-muted uppercase tracking-wider px-3 pt-3">{t('categories')}</div>
         {l1Nodes.map(node => {
           const count = countL1Filled(node.id)
           const active = node.id === selectedL1
@@ -115,18 +124,17 @@ export default function WorldRulesNavigation({
             </button>
           )
         })}
-        {addingL1 ? addRow('l1', '新大类名称') : (
+        {addingL1 ? addRow('l1', t('newCategoryPlaceholder')) : (
           <button
             onClick={() => { setAddingL1(true); setNewNodeLabel('') }}
             className="w-full text-left px-3 py-2 text-xs text-text-muted hover:text-accent flex items-center gap-1.5 transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" /> 添加大类
-          </button>
+            <Plus className="w-3.5 h-3.5" />{t('addCategory')}</button>
         )}
       </div>
 
       <div className="lf-world-rule-nav w-52 shrink-0 border-r border-border overflow-y-auto">
-        <div className="p-2 text-[10px] font-semibold text-text-muted uppercase tracking-wider px-3 pt-3">子类</div>
+        <div className="p-2 text-[10px] font-semibold text-text-muted uppercase tracking-wider px-3 pt-3">{t('subcategories')}</div>
         <button
           onClick={() => onSelectNode(selectedL1)}
           className={`w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors ${
@@ -136,7 +144,7 @@ export default function WorldRulesNavigation({
           }`}
         >
           <span className="text-base">📋</span>
-          <span className="flex-1 truncate">总览</span>
+          <span className="flex-1 truncate">{t('overview')}</span>
           {!isEntryEmpty(entries[selectedL1]) && <span className="w-1.5 h-1.5 rounded-full bg-accent" />}
         </button>
         {l2Nodes.map(node => (
@@ -157,20 +165,19 @@ export default function WorldRulesNavigation({
               <button
                 onClick={() => onDeleteCustomNode(node.id, node.label)}
                 className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-300 transition-opacity"
-                aria-label={`删除子类${node.label}`}
+                aria-label={t('deleteSubcategory', { label: node.label })}
               >
                 <Trash2 className="w-3 h-3" />
               </button>
             )}
           </div>
         ))}
-        {addingL2 ? addRow('l2', '新子类名称') : (
+        {addingL2 ? addRow('l2', t('newSubcategoryPlaceholder')) : (
           <button
             onClick={() => { setAddingL2(true); setNewNodeLabel('') }}
             className="w-full text-left px-3 py-2 text-xs text-text-muted hover:text-accent flex items-center gap-1.5 transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" /> 添加子类
-          </button>
+            <Plus className="w-3.5 h-3.5" />{t('addSubcategory')}</button>
         )}
       </div>
     </>

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldConditionDefinitionV1,
   TextOpenWorldConditionEvaluationContextV1,
@@ -19,43 +21,43 @@ const MAX_DEPTH = 12
 const MAX_NODES = 256
 const MAX_GROUP_CHILDREN = 64
 
-function fail(message: string): never { throw new Error(`[text-open-world-condition] ${message}`) }
-function row(value: unknown, label: string): Row {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_56f8954ed58dc096d8109214", `[text-open-world-condition] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function row(value: unknown, label: string | SfProjectCopyFragment): Row {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Row
 }
-function exact(value: Row, fields: readonly string[], label: string) {
+function exact(value: Row, fields: readonly string[], label: string | SfProjectCopyFragment) {
   const expected = [...fields].sort()
   const actual = Object.keys(value).sort()
-  if (expected.length !== actual.length || expected.some((field, index) => field !== actual[index])) fail(`${label}字段不符合合同:${actual.join(',')}`)
+  if (expected.length !== actual.length || expected.some((field, index) => field !== actual[index])) fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_8525acdc7fe0ddd6ec4dbae5",`${sfDetailP02}字段不符合合同:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
 }
-function key(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !KEY.test(value)) fail(`${label}不是稳定key`)
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !KEY.test(value)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_a6405a75094a2422bc24016c",`${sfDetailP03}不是稳定key`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value
 }
-function text(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !value.trim() || value.length > 1000) fail(`${label}无效`)
+function text(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !value.trim() || value.length > 1000) fail(((sfDetailP04)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP04}无效`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return value.trim()
 }
-function bool(value: unknown, label: string): boolean { if (typeof value !== 'boolean') fail(`${label}必须是boolean`); return value }
-function numberValue(value: unknown, label: string): number {
-  if (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000_000) fail(`${label}必须是有限数值`)
+function bool(value: unknown, label: string | SfProjectCopyFragment): boolean { if (typeof value !== 'boolean') fail(((sfDetailP05)=>new SfProjectCopyText("/source_e09ce235f12089088468493c",`${sfDetailP05}必须是boolean`,{p0:sfDetailP05}))(sfCopyParameter(label))); return value }
+function numberValue(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000_000) fail(((sfDetailP06)=>new SfProjectCopyText("/source_6689fe82d3b1de58344cef8c",`${sfDetailP06}必须是有限数值`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value
 }
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
-  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(`${label}无效`)
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T {
+  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(((sfDetailP07)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP07}无效`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return value as T
 }
-function ref(value: unknown, set: ReadonlySet<string>, label: string): string {
+function ref(value: unknown, set: ReadonlySet<string>, label: string | SfProjectCopyFragment): string {
   const parsed = key(value, label)
-  if (!set.has(parsed)) fail(`${label}引用不存在:${parsed}`)
+  if (!set.has(parsed)) fail(((sfDetailP08,sfDetailP12)=>new SfProjectCopyText("/source_01b546dd498f192dbbbd2e91",`${sfDetailP08}引用不存在:${sfDetailP12}`,{p0:sfDetailP08,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(parsed)))
   return parsed
 }
-function scalar(value: unknown, label: string): string | number | boolean | null {
+function scalar(value: unknown, label: string | SfProjectCopyFragment): string | number | boolean | null {
   if (value === null || typeof value === 'boolean') return value
   if (typeof value === 'number') return numberValue(value, label)
   if (typeof value === 'string' && value.length <= 1000) return value.normalize('NFC')
-  fail(`${label}必须是JSON标量`)
+  fail(((sfDetailP09)=>new SfProjectCopyText("/source_20867ed5dcbb55cea6b35a8d",`${sfDetailP09}必须是JSON标量`,{p0:sfDetailP09}))(sfCopyParameter(label)))
 }
 
 function references(modules: TextOpenWorldParsedModulesV1) {
@@ -77,166 +79,166 @@ function references(modules: TextOpenWorldParsedModulesV1) {
   }
 }
 
-function parseExpression(value: unknown, refs: ReferenceCatalog, depth: number, budget: { nodes: number }, label: string): TextOpenWorldConditionExpressionV1 {
-  if (depth > MAX_DEPTH) fail(`${label}超过最大深度${MAX_DEPTH}`)
+function parseExpression(value: unknown, refs: ReferenceCatalog, depth: number, budget: { nodes: number }, label: string | SfProjectCopyFragment): TextOpenWorldConditionExpressionV1 {
+  if (depth > MAX_DEPTH) fail(((sfDetailP010,sfDetailP13)=>new SfProjectCopyText("/source_2c3006e2afe3723dfb11637b",`${sfDetailP010}超过最大深度${sfDetailP13}`,{p0:sfDetailP010,p1:sfDetailP13}))(sfCopyParameter(label),sfCopyParameter(MAX_DEPTH)))
   budget.nodes += 1
-  if (budget.nodes > MAX_NODES) fail(`${label}超过最大节点数${MAX_NODES}`)
+  if (budget.nodes > MAX_NODES) fail(((sfDetailP011,sfDetailP14)=>new SfProjectCopyText("/source_029f6ed0391273034c54c4cc",`${sfDetailP011}超过最大节点数${sfDetailP14}`,{p0:sfDetailP011,p1:sfDetailP14}))(sfCopyParameter(label),sfCopyParameter(MAX_NODES)))
   const parsed = row(value, label)
-  const op = typeof parsed.op === 'string' ? parsed.op : fail(`${label}.op无效`)
+  const op = typeof parsed.op === 'string' ? parsed.op : fail(((sfDetailP012)=>new SfProjectCopyText("/source_479de95f438fc6c01822c025",`${sfDetailP012}.op无效`,{p0:sfDetailP012}))(sfCopyParameter(label)))
   if (op === 'all' || op === 'any') {
     exact(parsed, ['op', 'conditions'], label)
-    if (!Array.isArray(parsed.conditions) || parsed.conditions.length < 1 || parsed.conditions.length > MAX_GROUP_CHILDREN) fail(`${label}.conditions必须包含1到${MAX_GROUP_CHILDREN}项`)
-    return { op, conditions: parsed.conditions.map((item, index) => parseExpression(item, refs, depth + 1, budget, `${label}.conditions[${index}]`)) }
+    if (!Array.isArray(parsed.conditions) || parsed.conditions.length < 1 || parsed.conditions.length > MAX_GROUP_CHILDREN) fail(((sfDetailP013,sfDetailP15)=>new SfProjectCopyText("/source_fd01ef13a9a20ab4897ec2cb",`${sfDetailP013}.conditions必须包含1到${sfDetailP15}项`,{p0:sfDetailP013,p1:sfDetailP15}))(sfCopyParameter(label),sfCopyParameter(MAX_GROUP_CHILDREN)))
+    return { op, conditions: parsed.conditions.map((item, index) => parseExpression(item, refs, depth + 1, budget, sfCopyPath(["",".conditions[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))) }
   }
   if (op === 'not') {
     exact(parsed, ['op', 'condition'], label)
-    return { op, condition: parseExpression(parsed.condition, refs, depth + 1, budget, `${label}.condition`) }
+    return { op, condition: parseExpression(parsed.condition, refs, depth + 1, budget, sfCopyPath(["",".condition"],[sfCopyParameter(label)])) }
   }
   if (op === 'player-skill') {
-    if (!refs.actionEvidence) fail('旧Action模块不能声明已学技能证据')
+    if (!refs.actionEvidence) fail(new SfProjectCopyText("/source_f3b5974eb6ce88c2e19a1dd2",'旧Action模块不能声明已学技能证据'))
     exact(parsed, ['op', 'skillKey', 'known'], label)
-    return { op, skillKey: ref(parsed.skillKey, refs.skills, `${label}.skillKey`), known: bool(parsed.known, `${label}.known`) }
+    return { op, skillKey: ref(parsed.skillKey, refs.skills, sfCopyPath(["",".skillKey"],[sfCopyParameter(label)])), known: bool(parsed.known, sfCopyPath(["",".known"],[sfCopyParameter(label)])) }
   }
   if (op === 'player-number') {
     exact(parsed, ['op', 'field', 'comparator', 'value'], label)
-    return { op, field: enumValue(parsed.field, ['level', 'experience', 'health', 'maximum-health', 'morality', 'power', 'vitality', 'agility'], `${label}.field`), comparator: enumValue(parsed.comparator, COMPARATORS, `${label}.comparator`), value: numberValue(parsed.value, `${label}.value`) }
+    return { op, field: enumValue(parsed.field, ['level', 'experience', 'health', 'maximum-health', 'morality', 'power', 'vitality', 'agility'], sfCopyPath(["",".field"],[sfCopyParameter(label)])), comparator: enumValue(parsed.comparator, COMPARATORS, sfCopyPath(["",".comparator"],[sfCopyParameter(label)])), value: numberValue(parsed.value, sfCopyPath(["",".value"],[sfCopyParameter(label)])) }
   }
   if (op === 'player-status') {
     exact(parsed, ['op', 'statusKey', 'present'], label)
-    return { op, statusKey: ref(parsed.statusKey, refs.statuses, `${label}.statusKey`), present: bool(parsed.present, `${label}.present`) }
+    return { op, statusKey: ref(parsed.statusKey, refs.statuses, sfCopyPath(["",".statusKey"],[sfCopyParameter(label)])), present: bool(parsed.present, sfCopyPath(["",".present"],[sfCopyParameter(label)])) }
   }
   if (op === 'player-resource-below-maximum') {
     exact(parsed, ['op', 'resource'], label)
-    return { op, resource: enumValue(parsed.resource, ['health', 'skill-resource'], `${label}.resource`) }
+    return { op, resource: enumValue(parsed.resource, ['health', 'skill-resource'], sfCopyPath(["",".resource"],[sfCopyParameter(label)])) }
   }
   if (op === 'inventory-quantity') {
     exact(parsed, ['op', 'itemKey', 'comparator', 'value'], label)
-    return { op, itemKey: ref(parsed.itemKey, refs.items, `${label}.itemKey`), comparator: enumValue(parsed.comparator, COMPARATORS, `${label}.comparator`), value: numberValue(parsed.value, `${label}.value`) }
+    return { op, itemKey: ref(parsed.itemKey, refs.items, sfCopyPath(["",".itemKey"],[sfCopyParameter(label)])), comparator: enumValue(parsed.comparator, COMPARATORS, sfCopyPath(["",".comparator"],[sfCopyParameter(label)])), value: numberValue(parsed.value, sfCopyPath(["",".value"],[sfCopyParameter(label)])) }
   }
   if (op === 'inventory-currency') {
     exact(parsed, ['op', 'comparator', 'value'], label)
-    return { op, comparator: enumValue(parsed.comparator, COMPARATORS, `${label}.comparator`), value: numberValue(parsed.value, `${label}.value`) }
+    return { op, comparator: enumValue(parsed.comparator, COMPARATORS, sfCopyPath(["",".comparator"],[sfCopyParameter(label)])), value: numberValue(parsed.value, sfCopyPath(["",".value"],[sfCopyParameter(label)])) }
   }
   if (op === 'inventory-equipped') {
     exact(parsed, ['op', 'itemKey', 'equipped'], label)
-    return { op, itemKey: ref(parsed.itemKey, refs.items, `${label}.itemKey`), equipped: bool(parsed.equipped, `${label}.equipped`) }
+    return { op, itemKey: ref(parsed.itemKey, refs.items, sfCopyPath(["",".itemKey"],[sfCopyParameter(label)])), equipped: bool(parsed.equipped, sfCopyPath(["",".equipped"],[sfCopyParameter(label)])) }
   }
   if (op === 'inventory-recipe-known') {
     exact(parsed, ['op', 'recipeKey', 'known'], label)
-    return { op, recipeKey: ref(parsed.recipeKey, refs.recipes, `${label}.recipeKey`), known: bool(parsed.known, `${label}.known`) }
+    return { op, recipeKey: ref(parsed.recipeKey, refs.recipes, sfCopyPath(["",".recipeKey"],[sfCopyParameter(label)])), known: bool(parsed.known, sfCopyPath(["",".known"],[sfCopyParameter(label)])) }
   }
   if (op === 'quest-status') {
     exact(parsed, ['op', 'questKey', 'statuses'], label)
-    if (!Array.isArray(parsed.statuses) || parsed.statuses.length < 1 || parsed.statuses.length > QUEST_STATUSES.length) fail(`${label}.statuses无效`)
-    const statuses = parsed.statuses.map((item, index) => enumValue(item, QUEST_STATUSES, `${label}.statuses[${index}]`))
-    if (new Set(statuses).size !== statuses.length) fail(`${label}.statuses不能重复`)
-    const questKey = ref(parsed.questKey, refs.quests, `${label}.questKey`)
-    if (refs.questTypeByKey.get(questKey) === 'template') fail(`${label}不能以模板定义代替运行时任务实例`)
+    if (!Array.isArray(parsed.statuses) || parsed.statuses.length < 1 || parsed.statuses.length > QUEST_STATUSES.length) fail(((sfDetailP014)=>new SfProjectCopyText("/source_e2dc2b056ba58e141715e647",`${sfDetailP014}.statuses无效`,{p0:sfDetailP014}))(sfCopyParameter(label)))
+    const statuses = parsed.statuses.map((item, index) => enumValue(item, QUEST_STATUSES, sfCopyPath(["",".statuses[","]"],[sfCopyParameter(label),sfCopyParameter(index)])))
+    if (new Set(statuses).size !== statuses.length) fail(((sfDetailP015)=>new SfProjectCopyText("/source_40c1dd9e7b3ff15b41215bde",`${sfDetailP015}.statuses不能重复`,{p0:sfDetailP015}))(sfCopyParameter(label)))
+    const questKey = ref(parsed.questKey, refs.quests, sfCopyPath(["",".questKey"],[sfCopyParameter(label)]))
+    if (refs.questTypeByKey.get(questKey) === 'template') fail(((sfDetailP016)=>new SfProjectCopyText("/source_f4b9ee5e9cc02ca4c78ab516",`${sfDetailP016}不能以模板定义代替运行时任务实例`,{p0:sfDetailP016}))(sfCopyParameter(label)))
     return { op, questKey, statuses }
   }
   if (op === 'quest-stage') {
     exact(parsed, ['op', 'questKey', 'stageKey'], label)
-    const questKey = ref(parsed.questKey, refs.quests, `${label}.questKey`)
-    const stageKey = ref(parsed.stageKey, refs.questStages, `${label}.stageKey`)
-    if (refs.questStageOwner.get(stageKey) !== questKey) fail(`${label}.stageKey不属于questKey`)
-    if (refs.questTypeByKey.get(questKey) === 'template') fail(`${label}不能以模板定义代替运行时任务实例`)
+    const questKey = ref(parsed.questKey, refs.quests, sfCopyPath(["",".questKey"],[sfCopyParameter(label)]))
+    const stageKey = ref(parsed.stageKey, refs.questStages, sfCopyPath(["",".stageKey"],[sfCopyParameter(label)]))
+    if (refs.questStageOwner.get(stageKey) !== questKey) fail(((sfDetailP017)=>new SfProjectCopyText("/source_6ee81173b1fd56745f2d45b4",`${sfDetailP017}.stageKey不属于questKey`,{p0:sfDetailP017}))(sfCopyParameter(label)))
+    if (refs.questTypeByKey.get(questKey) === 'template') fail(((sfDetailP018)=>new SfProjectCopyText("/source_f4b9ee5e9cc02ca4c78ab516",`${sfDetailP018}不能以模板定义代替运行时任务实例`,{p0:sfDetailP018}))(sfCopyParameter(label)))
     return { op, questKey, stageKey }
   }
   if (op === 'quest-objective') {
     exact(parsed, ['op', 'objectiveKey', 'status'], label)
-    const objectiveKey = ref(parsed.objectiveKey, refs.objectives, `${label}.objectiveKey`)
-    if (refs.questTypeByKey.get(refs.objectiveQuestOwner.get(objectiveKey)!) === 'template') fail(`${label}不能以模板定义代替运行时任务实例`)
-    return { op, objectiveKey, status: enumValue(parsed.status, ['inactive', 'active', 'completed', 'failed'], `${label}.status`) }
+    const objectiveKey = ref(parsed.objectiveKey, refs.objectives, sfCopyPath(["",".objectiveKey"],[sfCopyParameter(label)]))
+    if (refs.questTypeByKey.get(refs.objectiveQuestOwner.get(objectiveKey)!) === 'template') fail(((sfDetailP019)=>new SfProjectCopyText("/source_f4b9ee5e9cc02ca4c78ab516",`${sfDetailP019}不能以模板定义代替运行时任务实例`,{p0:sfDetailP019}))(sfCopyParameter(label)))
+    return { op, objectiveKey, status: enumValue(parsed.status, ['inactive', 'active', 'completed', 'failed'], sfCopyPath(["",".status"],[sfCopyParameter(label)])) }
   }
   if (op === 'quest-result-tag') {
     exact(parsed, ['op', 'tag', 'present'], label)
-    return { op, tag: key(parsed.tag, `${label}.tag`), present: bool(parsed.present, `${label}.present`) }
+    return { op, tag: key(parsed.tag, sfCopyPath(["",".tag"],[sfCopyParameter(label)])), present: bool(parsed.present, sfCopyPath(["",".present"],[sfCopyParameter(label)])) }
   }
   if (op === 'map-location') {
     exact(parsed, ['op', 'locationKey'], label)
-    return { op, locationKey: ref(parsed.locationKey, refs.locations, `${label}.locationKey`) }
+    return { op, locationKey: ref(parsed.locationKey, refs.locations, sfCopyPath(["",".locationKey"],[sfCopyParameter(label)])) }
   }
   if (op === 'map-location-knowledge') {
     exact(parsed, ['op', 'locationKey', 'minimum'], label)
-    return { op, locationKey: ref(parsed.locationKey, refs.locations, `${label}.locationKey`), minimum: enumValue(parsed.minimum, ['unknown', 'heard', 'visited', 'familiar'], `${label}.minimum`) }
+    return { op, locationKey: ref(parsed.locationKey, refs.locations, sfCopyPath(["",".locationKey"],[sfCopyParameter(label)])), minimum: enumValue(parsed.minimum, ['unknown', 'heard', 'visited', 'familiar'], sfCopyPath(["",".minimum"],[sfCopyParameter(label)])) }
   }
   if (op === 'map-region-knowledge') {
     exact(parsed, ['op', 'regionKey', 'minimum'], label)
-    return { op, regionKey: ref(parsed.regionKey, refs.regions, `${label}.regionKey`), minimum: enumValue(parsed.minimum, ['unknown', 'heard', 'visited', 'familiar'], `${label}.minimum`) }
+    return { op, regionKey: ref(parsed.regionKey, refs.regions, sfCopyPath(["",".regionKey"],[sfCopyParameter(label)])), minimum: enumValue(parsed.minimum, ['unknown', 'heard', 'visited', 'familiar'], sfCopyPath(["",".minimum"],[sfCopyParameter(label)])) }
   }
   if (op === 'map-fast-travel') {
     exact(parsed, ['op', 'fastTravelPointKey', 'unlocked'], label)
-    return { op, fastTravelPointKey: ref(parsed.fastTravelPointKey, refs.travelPoints, `${label}.fastTravelPointKey`), unlocked: bool(parsed.unlocked, `${label}.unlocked`) }
+    return { op, fastTravelPointKey: ref(parsed.fastTravelPointKey, refs.travelPoints, sfCopyPath(["",".fastTravelPointKey"],[sfCopyParameter(label)])), unlocked: bool(parsed.unlocked, sfCopyPath(["",".unlocked"],[sfCopyParameter(label)])) }
   }
   if (op === 'map-edge') {
     exact(parsed, ['op', 'edgeKey', 'open'], label)
-    return { op, edgeKey: ref(parsed.edgeKey, refs.edges, `${label}.edgeKey`), open: bool(parsed.open, `${label}.open`) }
+    return { op, edgeKey: ref(parsed.edgeKey, refs.edges, sfCopyPath(["",".edgeKey"],[sfCopyParameter(label)])), open: bool(parsed.open, sfCopyPath(["",".open"],[sfCopyParameter(label)])) }
   }
   if (op === 'time-number') {
     exact(parsed, ['op', 'field', 'comparator', 'value'], label)
-    return { op, field: enumValue(parsed.field, ['world-minute', 'day'], `${label}.field`), comparator: enumValue(parsed.comparator, COMPARATORS, `${label}.comparator`), value: numberValue(parsed.value, `${label}.value`) }
+    return { op, field: enumValue(parsed.field, ['world-minute', 'day'], sfCopyPath(["",".field"],[sfCopyParameter(label)])), comparator: enumValue(parsed.comparator, COMPARATORS, sfCopyPath(["",".comparator"],[sfCopyParameter(label)])), value: numberValue(parsed.value, sfCopyPath(["",".value"],[sfCopyParameter(label)])) }
   }
   if (op === 'time-period') {
     exact(parsed, ['op', 'timePeriodKey'], label)
-    return { op, timePeriodKey: ref(parsed.timePeriodKey, refs.timePeriods, `${label}.timePeriodKey`) }
+    return { op, timePeriodKey: ref(parsed.timePeriodKey, refs.timePeriods, sfCopyPath(["",".timePeriodKey"],[sfCopyParameter(label)])) }
   }
   if (op === 'time-weather') {
     exact(parsed, ['op', 'weatherKey'], label)
-    return { op, weatherKey: ref(parsed.weatherKey, refs.weather, `${label}.weatherKey`) }
+    return { op, weatherKey: ref(parsed.weatherKey, refs.weather, sfCopyPath(["",".weatherKey"],[sfCopyParameter(label)])) }
   }
   if (op === 'time-deadline') {
     exact(parsed, ['op', 'deadlineKey', 'relation'], label)
-    return { op, deadlineKey: key(parsed.deadlineKey, `${label}.deadlineKey`), relation: enumValue(parsed.relation, ['before', 'at-or-before', 'after', 'at-or-after'], `${label}.relation`) }
+    return { op, deadlineKey: key(parsed.deadlineKey, sfCopyPath(["",".deadlineKey"],[sfCopyParameter(label)])), relation: enumValue(parsed.relation, ['before', 'at-or-before', 'after', 'at-or-after'], sfCopyPath(["",".relation"],[sfCopyParameter(label)])) }
   }
   if (op === 'relation-faction-affinity') {
     exact(parsed, ['op', 'factionKey', 'comparator', 'value'], label)
-    return { op, factionKey: ref(parsed.factionKey, refs.factions, `${label}.factionKey`), comparator: enumValue(parsed.comparator, COMPARATORS, `${label}.comparator`), value: numberValue(parsed.value, `${label}.value`) }
+    return { op, factionKey: ref(parsed.factionKey, refs.factions, sfCopyPath(["",".factionKey"],[sfCopyParameter(label)])), comparator: enumValue(parsed.comparator, COMPARATORS, sfCopyPath(["",".comparator"],[sfCopyParameter(label)])), value: numberValue(parsed.value, sfCopyPath(["",".value"],[sfCopyParameter(label)])) }
   }
   if (op === 'relation-attitude') {
     exact(parsed, ['op', 'actorKey', 'attitude'], label)
-    return { op, actorKey: ref(parsed.actorKey, refs.actors, `${label}.actorKey`), attitude: enumValue(parsed.attitude, ['bad', 'neutral', 'good'], `${label}.attitude`) }
+    return { op, actorKey: ref(parsed.actorKey, refs.actors, sfCopyPath(["",".actorKey"],[sfCopyParameter(label)])), attitude: enumValue(parsed.attitude, ['bad', 'neutral', 'good'], sfCopyPath(["",".attitude"],[sfCopyParameter(label)])) }
   }
   if (op === 'relation-story-modifier') {
     exact(parsed, ['op', 'actorKey', 'comparator', 'value'], label)
-    return { op, actorKey: ref(parsed.actorKey, refs.actors, `${label}.actorKey`), comparator: enumValue(parsed.comparator, COMPARATORS, `${label}.comparator`), value: numberValue(parsed.value, `${label}.value`) }
+    return { op, actorKey: ref(parsed.actorKey, refs.actors, sfCopyPath(["",".actorKey"],[sfCopyParameter(label)])), comparator: enumValue(parsed.comparator, COMPARATORS, sfCopyPath(["",".comparator"],[sfCopyParameter(label)])), value: numberValue(parsed.value, sfCopyPath(["",".value"],[sfCopyParameter(label)])) }
   }
   if (op === 'actor-boolean') {
     exact(parsed, ['op', 'actorKey', 'field', 'value'], label)
-    return { op, actorKey: ref(parsed.actorKey, refs.actors, `${label}.actorKey`), field: enumValue(parsed.field, ['present', 'alive', 'protected'], `${label}.field`), value: bool(parsed.value, `${label}.value`) }
+    return { op, actorKey: ref(parsed.actorKey, refs.actors, sfCopyPath(["",".actorKey"],[sfCopyParameter(label)])), field: enumValue(parsed.field, ['present', 'alive', 'protected'], sfCopyPath(["",".field"],[sfCopyParameter(label)])), value: bool(parsed.value, sfCopyPath(["",".value"],[sfCopyParameter(label)])) }
   }
   if (op === 'actor-schedule') {
     exact(parsed, ['op', 'actorKey', 'state'], label)
-    return { op, actorKey: ref(parsed.actorKey, refs.actors, `${label}.actorKey`), state: text(parsed.state, `${label}.state`) }
+    return { op, actorKey: ref(parsed.actorKey, refs.actors, sfCopyPath(["",".actorKey"],[sfCopyParameter(label)])), state: text(parsed.state, sfCopyPath(["",".state"],[sfCopyParameter(label)])) }
   }
   if (op === 'world-flag') {
     exact(parsed, ['op', 'flagKey', 'value'], label)
-    return { op, flagKey: key(parsed.flagKey, `${label}.flagKey`), value: scalar(parsed.value, `${label}.value`) }
+    return { op, flagKey: key(parsed.flagKey, sfCopyPath(["",".flagKey"],[sfCopyParameter(label)])), value: scalar(parsed.value, sfCopyPath(["",".value"],[sfCopyParameter(label)])) }
   }
   if (op === 'world-region-pressure') {
     exact(parsed, ['op', 'regionKey', 'comparator', 'value'], label)
-    return { op, regionKey: ref(parsed.regionKey, refs.regions, `${label}.regionKey`), comparator: enumValue(parsed.comparator, COMPARATORS, `${label}.comparator`), value: numberValue(parsed.value, `${label}.value`) }
+    return { op, regionKey: ref(parsed.regionKey, refs.regions, sfCopyPath(["",".regionKey"],[sfCopyParameter(label)])), comparator: enumValue(parsed.comparator, COMPARATORS, sfCopyPath(["",".comparator"],[sfCopyParameter(label)])), value: numberValue(parsed.value, sfCopyPath(["",".value"],[sfCopyParameter(label)])) }
   }
   if (op === 'world-faction-state') {
     exact(parsed, ['op', 'factionKey', 'state'], label)
-    return { op, factionKey: ref(parsed.factionKey, refs.factions, `${label}.factionKey`), state: text(parsed.state, `${label}.state`) }
+    return { op, factionKey: ref(parsed.factionKey, refs.factions, sfCopyPath(["",".factionKey"],[sfCopyParameter(label)])), state: text(parsed.state, sfCopyPath(["",".state"],[sfCopyParameter(label)])) }
   }
   if (op === 'world-ending-eligible') {
     exact(parsed, ['op', 'endingKey', 'eligible'], label)
-    return { op, endingKey: ref(parsed.endingKey, refs.endings, `${label}.endingKey`), eligible: bool(parsed.eligible, `${label}.eligible`) }
+    return { op, endingKey: ref(parsed.endingKey, refs.endings, sfCopyPath(["",".endingKey"],[sfCopyParameter(label)])), eligible: bool(parsed.eligible, sfCopyPath(["",".eligible"],[sfCopyParameter(label)])) }
   }
   if (op === 'knowledge-visibility') {
     exact(parsed, ['op', 'knowledgeKey', 'minimum'], label)
-    return { op, knowledgeKey: ref(parsed.knowledgeKey, refs.knowledge, `${label}.knowledgeKey`), minimum: enumValue(parsed.minimum, ['hidden', 'rumor', 'known'], `${label}.minimum`) }
+    return { op, knowledgeKey: ref(parsed.knowledgeKey, refs.knowledge, sfCopyPath(["",".knowledgeKey"],[sfCopyParameter(label)])), minimum: enumValue(parsed.minimum, ['hidden', 'rumor', 'known'], sfCopyPath(["",".minimum"],[sfCopyParameter(label)])) }
   }
   if (op === 'knowledge-rumor-read') {
     exact(parsed, ['op', 'rumorKey', 'read'], label)
-    return { op, rumorKey: ref(parsed.rumorKey, refs.rumors, `${label}.rumorKey`), read: bool(parsed.read, `${label}.read`) }
+    return { op, rumorKey: ref(parsed.rumorKey, refs.rumors, sfCopyPath(["",".rumorKey"],[sfCopyParameter(label)])), read: bool(parsed.read, sfCopyPath(["",".read"],[sfCopyParameter(label)])) }
   }
   if (op === 'knowledge-achievement') {
     exact(parsed, ['op', 'achievementKey', 'earned'], label)
-    return { op, achievementKey: ref(parsed.achievementKey, refs.achievements, `${label}.achievementKey`), earned: bool(parsed.earned, `${label}.earned`) }
+    return { op, achievementKey: ref(parsed.achievementKey, refs.achievements, sfCopyPath(["",".achievementKey"],[sfCopyParameter(label)])), earned: bool(parsed.earned, sfCopyPath(["",".earned"],[sfCopyParameter(label)])) }
   }
-  fail(`${label}.op不在白名单:${op}`)
+  fail(((sfDetailP020,sfDetailP16)=>new SfProjectCopyText("/source_9f6a7dadb375ce9c29b2672e",`${sfDetailP020}.op不在白名单:${sfDetailP16}`,{p0:sfDetailP020,p1:sfDetailP16}))(sfCopyParameter(label),sfCopyParameter(op)))
 }
 
 function compare(actual: number, comparator: TextOpenWorldNumberComparatorV1, expected: number): boolean {
@@ -338,7 +340,7 @@ export function createTextOpenWorldConditionCatalogV1(value: TextOpenWorldRuntim
   const evaluateOne = (conditionKey: string, context: TextOpenWorldConditionEvaluationContextV1): TextOpenWorldConditionEvaluationV1 => {
     const parsedKey = key(conditionKey, 'conditionKey')
     const definition = byKey.get(parsedKey)
-    if (!definition) fail(`Condition不存在:${parsedKey}`)
+    if (!definition) fail(((sfDetailP021)=>new SfProjectCopyText("/source_76496719e4a51d1912df1782",`Condition不存在:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(parsedKey)))
     const satisfied = evaluate(definition.expression, context)
     return { conditionKey: parsedKey, satisfied, publicReason: satisfied ? null : definition.failureMessage }
   }

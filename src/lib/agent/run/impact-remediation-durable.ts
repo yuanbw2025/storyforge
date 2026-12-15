@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import type { AgentRunRecord, WorkspaceScope } from '../../types'
@@ -96,11 +97,11 @@ function isHash(value: unknown): value is string {
 }
 
 async function parseCheckpoint(value: unknown): Promise<ImpactRemediationBaselineV1 | ImpactRemediationOutputV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('影响重建检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_4740b32ac0de2b54ca719ed9", '影响重建检查点无效。')
   const row = value as Record<string, any>
-  if (row.version !== 1 || row.portable !== false) throw new Error('影响重建检查点版本无效。')
+  if (row.version !== 1 || row.portable !== false) throw new SfProjectCopyError("/source_db1dce142dfdad9f61530914", '影响重建检查点版本无效。')
   if (row.kind === 'impact-remediation-baseline') {
-    if (!row.plan || !isHash(row.contextManifestHash) || (row.sourcesHash !== undefined && !isHash(row.sourcesHash))) throw new Error('影响重建基线不完整。')
+    if (!row.plan || !isHash(row.contextManifestHash) || (row.sourcesHash !== undefined && !isHash(row.sourcesHash))) throw new SfProjectCopyError("/source_2db62eaea28dacaa20892187", '影响重建基线不完整。')
     return row as ImpactRemediationBaselineV1
   }
   if (
@@ -111,9 +112,9 @@ async function parseCheckpoint(value: unknown): Promise<ImpactRemediationBaselin
     || !row.retrieval
     || !row.summaries
     || !isHash(row.outputHash)
-  ) throw new Error('影响重建输出不完整。')
+  ) throw new SfProjectCopyError("/source_f81ee0271788badb7d46aaee", '影响重建输出不完整。')
   const { outputHash, ...body } = row
-  if (await hashCanonicalValue(body) !== outputHash) throw new Error('影响重建输出 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== outputHash) throw new SfProjectCopyError("/source_3696fd0c011aea439e1fdeab", '影响重建输出 hash 不匹配。')
   return row as ImpactRemediationOutputV1
 }
 
@@ -130,7 +131,7 @@ function assertCheckpointMatchesPlan(
     persistedPlanHash !== plan.planHash
     || persistedGraphHash !== plan.graphHash
     || persistedSourceTextHash !== plan.source.sourceTextHash
-  ) throw new Error('影响重建检查点与当前冻结计划不一致。')
+  ) throw new SfProjectCopyError("/source_04767bfdc11d0ff13c471f37", '影响重建检查点与当前冻结计划不一致。')
 }
 
 function assertExistingContract(
@@ -139,7 +140,7 @@ function assertExistingContract(
   parent?: ImpactRemediationParentV1,
 ): void {
   if (snapshot.contract.objective !== `按影响处理计划 ${plan.planHash} 重建章节派生检索与摘要缓存`) {
-    throw new Error('影响重建 Run 契约与当前计划不一致。')
+    throw new SfProjectCopyError("/source_a20a0829d5bcfca45b3ec35d", '影响重建 Run 契约与当前计划不一致。')
   }
   if (parent) {
     const actual = snapshot.contract.lineage?.parent
@@ -149,7 +150,7 @@ function assertExistingContract(
       || actual.receiptHash !== parent.receiptHash
       || actual.relation !== parent.relation
       || actual.artifactHash !== parent.artifactHash
-    ) throw new Error('影响重建 Run 父证据与当前重规划不一致。')
+    ) throw new SfProjectCopyError("/source_fdf788aa897f3cfe29c9ea16", '影响重建 Run 父证据与当前重规划不一致。')
   }
 }
 
@@ -244,7 +245,7 @@ async function assertCurrentPlan(
   if (current.planHash !== plan.planHash
     || current.graphHash !== plan.graphHash
     || current.source.sourceTextHash !== plan.source.sourceTextHash) {
-    throw new Error('影响处理计划已过期，正文、影响图或计划 hash 已变化。')
+    throw new SfProjectCopyError("/source_9bc6a4f8f638931c832a1f3a", '影响处理计划已过期，正文、影响图或计划 hash 已变化。')
   }
   return { graphHash: graph.graphHash, sourceTextHash: graph.source.sourceTextHash }
 }
@@ -327,16 +328,16 @@ export async function executeImpactRemediationV1(input: {
   reused: boolean
 }> {
   const deterministic = input.plan.items.filter(item => item.mode === 'deterministic')
-  if (!deterministic.length) throw new Error('当前影响计划没有可确定性重建的项目。')
+  if (!deterministic.length) throw new SfProjectCopyError("/source_2950b927d2f3b7566fe9abe9", '当前影响计划没有可确定性重建的项目。')
   if (input.plan.source.table !== 'chapters' || input.plan.source.recordId == null) {
-    throw new Error('影响处理计划来源章节无效。')
+    throw new SfProjectCopyError("/source_e9cd545151cfac987d756f34", '影响处理计划来源章节无效。')
   }
   const chapter = await db.chapters.get(input.plan.source.recordId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('影响处理计划来源章节不存在或越界。')
+    throw new SfProjectCopyError("/source_7ab28e543609c9d2041e094a", '影响处理计划来源章节不存在或越界。')
   }
   if (await hashChapterText(chapter.content ?? '') !== input.plan.source.sourceTextHash) {
-    throw new Error('影响处理计划已过期，来源正文 hash 已变化。')
+    throw new SfProjectCopyError("/source_bfb411381877c5fa50cf557a", '影响处理计划已过期，来源正文 hash 已变化。')
   }
   let existing = input.resumeRunId !== undefined
     ? await readAgentRunV1(input.scope, input.resumeRunId)
@@ -370,7 +371,7 @@ export async function executeImpactRemediationV1(input: {
         reused: true,
       }
     }
-    if (input.parent) throw new Error('影响重建子 Run 已完成，但缺少可验证的输出检查点。')
+    if (input.parent) throw new SfProjectCopyError("/source_3357d77870bf839b62307e03", '影响重建子 Run 已完成，但缺少可验证的输出检查点。')
     existing = null
   }
   // A partial run may have been interrupted after rebuilding derived caches but
@@ -430,7 +431,7 @@ export async function executeImpactRemediationV1(input: {
   }
   const contextEvent = snapshot.events.find(event => event.type === 'context.assembled' && event.payload.stepId === IMPACT_REMEDIATION_STEP_ID_V1)
   if (contextEvent?.type === 'context.assembled' && contextEvent.payload.manifestHash !== manifest.manifestHash) {
-    throw new Error('影响重建恢复时 Context Manifest 已变化。')
+    throw new SfProjectCopyError("/source_6230c8dd0333a374f61d930c", '影响重建恢复时 Context Manifest 已变化。')
   }
   if (!contextEvent) {
     snapshot = await append(input.scope, snapshot, 'context.assembled', {
@@ -490,7 +491,7 @@ export async function executeImpactRemediationV1(input: {
       await notifyBoundary(input.onDurableBoundary, 'derived.rebuilt', snapshot)
       const latestChapter = await db.chapters.get(input.plan.source.recordId)
       if (await hashChapterText(latestChapter?.content ?? '') !== current.sourceTextHash) {
-        throw new Error('影响处理执行期间正文发生变化，结果不签发终态回执。')
+        throw new SfProjectCopyError("/source_88634aed1f71593f0c30e9c6", '影响处理执行期间正文发生变化，结果不签发终态回执。')
       }
       const body = {
         version: 1 as const,

@@ -1,4 +1,8 @@
-import {claimComicImageRequestV1} from './image-request-guard'
+import { comicChoiceTextV1 } from '../../i18n/comic-choice-labels'
+import type { LangCode } from '../../i18n/catalog'
+import { comicImageTextV1 } from '../../i18n/comic-image'
+import { ComicMessageErrorV1, comicDiagnosticLabelV1 } from '../../i18n/comic-diagnostics'
+import {claimComicImageRequestV1, readComicImageSubmissionV1} from './image-request-guard'
 import { nanoid } from 'nanoid'
 import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -31,8 +35,8 @@ import { assertMediaRightsV1 } from '../media/rights'
 
 async function requireComicRoot(scope: WorkspaceScope, requireEditable = false) {
   const root = await db.adaptationProjects.where('workId').equals(scope.workId).first()
-  if (!root?.id || root.medium !== 'comic' || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new Error('[media] 当前 Work 不是有效漫画改编')
-  if (requireEditable && root.status === 'complete') throw new Error('[media] 漫画已正式完稿；请先重新打开审校')
+  if (!root?.id || root.medium !== 'comic' || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new ComicMessageErrorV1('msg_9ff7ec5bec')
+  if (requireEditable && root.status === 'complete') throw new ComicMessageErrorV1('msg_7ece4fe9b9')
   return root
 }
 
@@ -47,24 +51,27 @@ function promptList(label: string, values: string[]): string {
   return values.length ? `${label}: ${values.join(', ')}` : ''
 }
 
-function subjectStudyPlan(kind: ComicVisualSubject['kind']): string {
-  if (kind === 'character') return 'Show the exact same character in front, three-quarter, profile, and full-body turnaround views, plus two controlled expression or identifying-detail studies.'
-  if (kind === 'location') return 'Show the exact same location in an establishing view, reverse view, key approach, functional interior angle, and material or landmark detail. Preserve one coherent floor plan, scale, entrances, and landmarks across every view.'
-  if (kind === 'prop') return 'Show the exact same prop in front, side, rear, and three-quarter orthographic views, plus one in-use scale view and one construction or mechanism detail.'
-  return 'Show one coherent visual language applied to the same neutral narrative motif at wide, medium, and close-up scale, plus line, value, texture, and palette studies. Preserve one consistent finish rather than unrelated samples.'
+function subjectStudyPlan(kind: ComicVisualSubject['kind'], locale: LangCode): string {
+  if (kind === 'character') return comicImageTextV1(locale, 'msg_8e694cc89d')
+  if (kind === 'location') return comicImageTextV1(locale, 'msg_1f253c0e42')
+  if (kind === 'prop') return comicImageTextV1(locale, 'msg_4dbaaf784d')
+  return comicImageTextV1(locale, 'msg_c08afdf4a0')
 }
 
 function subjectCandidateSize(kind: ComicVisualSubject['kind']): { width: 1024 | 1536; height: 1024 | 1536 } {
   return kind === 'character' ? { width: 1024, height: 1536 } : { width: 1536, height: 1024 }
 }
 
-export function compileComicPanelImagePromptV2(input: {
+function buildComicPanelImagePromptV2(input: {
+  locale?: LangCode
   root: AdaptationProject
   pagePanels: ComicPanel[]
   panel: ComicPanel
   subjects: ComicVisualSubject[]
 }): string {
-  if (!input.root.visualBible) throw new Error('[media] 缺少已确认视觉圣经')
+  const locale = input.locale ?? 'en'
+  const enumLabel = (value:string) => locale === 'en' ? value : comicChoiceTextV1(locale,value)
+  if (!input.root.visualBible) throw new ComicMessageErrorV1('msg_78a022e887')
   const sorted = [...input.pagePanels].sort((left, right) => left.order - right.order)
   const index = sorted.findIndex(row => row.stableKey === input.panel.stableKey)
   const previous = index > 0 ? sorted[index - 1] : null
@@ -80,90 +87,105 @@ export function compileComicPanelImagePromptV2(input: {
     const continuity = input.panel.continuityRefs?.find(row => row.subjectKey === key)
     if (!subject) return ''
     return [
-      `- ${subject.kind.toUpperCase()} ${subject.label} [${subject.stableKey}]`,
-      `  identity: ${subject.design.description}`,
-      subject.design.silhouette ? `  silhouette: ${subject.design.silhouette}` : '',
-      subject.design.facialFeatures ? `  face: ${subject.design.facialFeatures}` : '',
-      subject.design.hairAndCostume ? `  canonical hair/costume: ${subject.design.hairAndCostume}` : '',
-      promptList('  distinguishing marks', subject.design.distinguishingMarks),
-      promptList('  materials', subject.design.materials),
-      promptList('  never change', subject.design.prohibitedChanges),
-      state ? `  this panel state: costume=${state.costume || 'canonical'}; condition=${state.condition || 'unchanged'}; props=${state.props.join(', ') || 'none'}; position=${state.position || 'as composed'}` : '',
-      continuity?.note ? `  continuity lock: ${continuity.note}` : '',
+      `- ${enumLabel(subject.kind).toUpperCase()} ${subject.label} [${subject.stableKey}]`,
+      comicImageTextV1(locale, 'msg_e59394b6d7', { p0: subject.design.description }),
+      subject.design.silhouette ? comicImageTextV1(locale, 'msg_d6ad3a99be', { p0: subject.design.silhouette }) : '',
+      subject.design.facialFeatures ? comicImageTextV1(locale, 'msg_2b5b4f6edb', { p0: subject.design.facialFeatures }) : '',
+      subject.design.hairAndCostume ? comicImageTextV1(locale, 'msg_7d052a02cf', { p0: subject.design.hairAndCostume }) : '',
+      promptList('  ' + comicImageTextV1(locale, 'msg_e8520013e4'), subject.design.distinguishingMarks),
+      promptList('  ' + comicImageTextV1(locale, 'msg_afba1a0ce1'), subject.design.materials),
+      promptList('  ' + comicImageTextV1(locale, 'msg_3b35bd8ed3'), subject.design.prohibitedChanges),
+      state ? comicImageTextV1(locale, 'msg_902104b4df', { p0: state.costume || comicImageTextV1(locale, 'msg_0deeb8fa1d'), p1: state.condition || comicImageTextV1(locale, 'msg_aaa8d3c8d7'), p2: state.props.join(', ') || comicImageTextV1(locale, 'msg_140bedbf9c'), p3: state.position || comicImageTextV1(locale, 'msg_615f52e3cc') }) : '',
+      continuity?.note ? comicImageTextV1(locale, 'msg_2b474d5014', { p0: continuity.note }) : '',
     ].filter(Boolean).join('\n')
   }).filter(Boolean)
-  const protectedAreas = (input.panel.protectedAreas ?? []).map((frame, protectedIndex) => `- area ${protectedIndex + 1}: x=${frame.x.toFixed(3)}, y=${frame.y.toFixed(3)}, width=${frame.width.toFixed(3)}, height=${frame.height.toFixed(3)}`)
+  const protectedAreas = (input.panel.protectedAreas ?? []).map((frame, protectedIndex) => comicImageTextV1(locale, 'msg_07aebbae68', { p0: protectedIndex + 1, p1: frame.x.toFixed(3), p2: frame.y.toFixed(3), p3: frame.width.toFixed(3), p4: frame.height.toFixed(3) }))
   const prompt = [
-    'PRODUCTION TASK: FINISHED SEQUENTIAL ART COMIC PANEL',
-    'Create one polished, publication-ready comic panel, not a concept sheet, storyboard collage, poster, cover, or multi-panel page.',
+    comicImageTextV1(locale, 'msg_054dc42203'),
+    comicImageTextV1(locale, 'msg_238618d3a4'),
     '',
-    'FROZEN STORY MOMENT',
-    `Narrative function: ${input.panel.narrativeFunction || 'story progression'}`,
-    `Depict exactly one frozen instant: ${input.panel.moment || input.panel.action}`,
-    `Visible action: ${input.panel.action}`,
+    comicImageTextV1(locale, 'msg_da676a0798'),
+    comicImageTextV1(locale, 'msg_f144a6385a', { p0: input.panel.narrativeFunction || comicImageTextV1(locale, 'msg_4e1bb559f7') }),
+    comicImageTextV1(locale, 'msg_3f5a51c716', { p0: input.panel.moment || input.panel.action }),
+    comicImageTextV1(locale, 'msg_afb987a391', { p0: input.panel.action }),
     '',
-    'CAMERA AND COMPOSITION',
-    `Shot: ${input.panel.shot.size}; angle: ${input.panel.shot.angle}; camera energy: ${input.panel.shot.movement}`,
-    `Composition contract: ${input.panel.shot.composition || 'clear focal hierarchy with readable silhouettes'}`,
-    `Panel aspect ratio: ${(input.panel.frame.width / input.panel.frame.height).toFixed(3)}:1; compose for this exact crop, with foreground, midground, and background separation where appropriate.`,
-    `Reading direction: ${input.root.targetSpec.readingDirection.toUpperCase()}. Lead the eye toward the next panel without adding arrows or interface graphics.`,
-    `Target finish: ${input.root.targetSpec.colorMode}; ${input.root.targetSpec.artStyleBrief}.`,
+    comicImageTextV1(locale, 'msg_3ff5629a1e'),
+    comicImageTextV1(locale, 'msg_4974a90196', { p0: enumLabel(input.panel.shot.size), p1: enumLabel(input.panel.shot.angle), p2: enumLabel(input.panel.shot.movement) }),
+    comicImageTextV1(locale, 'msg_6bf4452058', { p0: input.panel.shot.composition || comicImageTextV1(locale, 'msg_f7f131a42b') }),
+    comicImageTextV1(locale, 'msg_11fb422905', { p0: (input.panel.frame.width / input.panel.frame.height).toFixed(3) }),
+    comicImageTextV1(locale, 'msg_1b306e077d', { p0: input.root.targetSpec.readingDirection.toUpperCase() }),
+    comicImageTextV1(locale, 'msg_1572296fe5', { p0: enumLabel(input.root.targetSpec.colorMode), p1: input.root.targetSpec.artStyleBrief }),
     '',
-    'PANEL SEQUENCE CONTEXT — continuity only, do not combine moments',
-    `Previous panel: ${previous ? previous.moment || previous.action : 'page opening'}`,
-    `Next panel: ${next ? next.moment || next.action : 'page ending'}`,
+    comicImageTextV1(locale, 'msg_0247ee19ee'),
+    comicImageTextV1(locale, 'msg_aa1c02477a', { p0: previous ? previous.moment || previous.action : comicImageTextV1(locale, 'msg_9f44dc3611') }),
+    comicImageTextV1(locale, 'msg_c35de63204', { p0: next ? next.moment || next.action : comicImageTextV1(locale, 'msg_99d95de940') }),
     '',
-    'LOCKED SUBJECT IDENTITIES',
-    subjectBlocks.join('\n') || '- No registered subject; follow the frozen story moment.',
+    comicImageTextV1(locale, 'msg_a41d160a6c'),
+    subjectBlocks.join('\n') || comicImageTextV1(locale, 'msg_9635b2787a'),
     '',
-    'LETTERING SAFE AREAS',
-    protectedAreas.join('\n') || '- No reserved lettering area.',
-    protectedAreas.length ? 'Keep these normalized regions calm and low-detail for local lettering, but do not draw empty balloons or boxes.' : '',
+    comicImageTextV1(locale, 'msg_35d12ebd19'),
+    protectedAreas.join('\n') || comicImageTextV1(locale, 'msg_a8c52be963'),
+    protectedAreas.length ? comicImageTextV1(locale, 'msg_74fa11ffc1') : '',
     '',
-    'STYLE BIBLE',
-    `Art direction: ${input.root.visualBible.artDirection}`,
-    `Linework: ${input.root.visualBible.linework}`,
-    promptList('Palette', input.root.visualBible.palette),
-    `Lighting: ${input.root.visualBible.lighting}`,
-    `Period and materials: ${input.root.visualBible.periodAndMaterials}`,
-    promptList('Camera language', input.root.visualBible.cameraLanguage),
-    promptList('Forbidden depictions', input.root.visualBible.prohibitedDepictions),
-    input.panel.visualPrompt ? `Panel-specific direction: ${input.panel.visualPrompt}` : '',
+    comicImageTextV1(locale, 'msg_95f5868eba'),
+    comicImageTextV1(locale, 'msg_910c322843', { p0: input.root.visualBible.artDirection }),
+    comicImageTextV1(locale, 'msg_2a98956ca5', { p0: input.root.visualBible.linework }),
+    promptList(comicImageTextV1(locale, 'msg_85794effd6'), input.root.visualBible.palette),
+    comicImageTextV1(locale, 'msg_77bbdc19e7', { p0: input.root.visualBible.lighting }),
+    comicImageTextV1(locale, 'msg_a2027bd047', { p0: input.root.visualBible.periodAndMaterials }),
+    promptList(comicImageTextV1(locale, 'msg_de147267c8'), input.root.visualBible.cameraLanguage),
+    promptList(comicImageTextV1(locale, 'msg_189be513d9'), input.root.visualBible.prohibitedDepictions),
+    input.panel.visualPrompt ? comicImageTextV1(locale, 'msg_44d9d80145', { p0: input.panel.visualPrompt }) : '',
     '',
-    'OUTPUT RULES',
-    'Professional finished sequential art, decisive values, readable silhouette at thumbnail size, controlled detail, coherent anatomy, natural acting, stable faces and costumes, cinematic depth, clean crop.',
-    'Include only story-required subjects. Do not duplicate named characters or props. Keep important faces, hands, and story clues clear of crop edges and lettering-safe regions.',
-    'No text, no letters, no speech balloons, no captions, no sound-effect typography, no watermark, no signature, no logo, no UI, no panel border, no contact sheet, no split screen, no collage.',
-    input.panel.negativePrompt ? `Additional negative constraints: ${input.panel.negativePrompt}` : '',
+    comicImageTextV1(locale, 'msg_3371b7a843'),
+    comicImageTextV1(locale, 'msg_e791b3eb14'),
+    comicImageTextV1(locale, 'msg_43bd17f7e9'),
+    comicImageTextV1(locale, 'msg_0d7667c086'),
+    input.panel.negativePrompt ? comicImageTextV1(locale, 'msg_ab5251f9b2', { p0: input.panel.negativePrompt }) : '',
   ].filter(line => line !== '').join('\n')
-  if (prompt.length > 16_000) throw new Error('[media] 编译后的漫画格 Prompt 超过 provider 上限')
   return prompt
 }
 
-export function compileComicSubjectReferencePromptV2(root: AdaptationProject, subject: ComicVisualSubject): string {
-  if (!root.visualBible) throw new Error('[media] 缺少已确认视觉圣经')
+function assertComicPromptLengthV1(prompt: string, kind: 'panel' | 'subject'): void {
+  if (prompt.length > 16_000) throw new ComicMessageErrorV1(kind === 'panel' ? 'msg_63c4a35507' : 'msg_f5c79c3ead')
+}
+
+export function compileComicPanelImagePromptV2(input: Parameters<typeof buildComicPanelImagePromptV2>[0]): string {
+  const prompt = buildComicPanelImagePromptV2(input)
+  assertComicPromptLengthV1(prompt, 'panel')
+  return prompt
+}
+
+function buildComicSubjectReferencePromptV2(root: AdaptationProject, subject: ComicVisualSubject, locale: LangCode = 'en'): string {
+  const enumLabel = (value:string) => locale === 'en' ? value : comicChoiceTextV1(locale,value)
+  if (!root.visualBible) throw new ComicMessageErrorV1('msg_78a022e887')
   const prompt = [
-    'PRODUCTION TASK: PROFESSIONAL COMIC VISUAL DEVELOPMENT SHEET',
-    `Create one clean reference sheet for the exact same ${subject.kind}: ${subject.label}.`,
-    subjectStudyPlan(subject.kind),
-    'This is a reusable production reference, not a dramatic story scene, cover, poster, or unrelated image collection.',
-    `Identity: ${subject.design.description}`,
-    subject.design.silhouette ? `Silhouette: ${subject.design.silhouette}` : '',
-    subject.design.facialFeatures ? `Facial features: ${subject.design.facialFeatures}` : '',
-    subject.design.hairAndCostume ? `${subject.kind === 'character' ? 'Canonical hair and costume' : 'Canonical construction and appearance'}: ${subject.design.hairAndCostume}` : '',
-    promptList('Subject palette', subject.design.palette),
-    promptList('Materials', subject.design.materials),
-    promptList('Distinguishing marks', subject.design.distinguishingMarks),
-    promptList('Never change', subject.design.prohibitedChanges),
-    `Art direction: ${root.visualBible.artDirection}`,
-    `Target finish: ${root.targetSpec.colorMode}; ${root.targetSpec.artStyleBrief}.`,
-    `Linework: ${root.visualBible.linework}`,
-    `Lighting: neutral studio lighting that preserves ${root.visualBible.lighting} as a style cue without changing identity.`,
-    `Period and materials: ${root.visualBible.periodAndMaterials}`,
-    'Plain unobtrusive background, consistent scale and design logic in every view, generous spacing between studies, no cropped studies.',
-    'No text, no labels, no letters, no watermark, no signature, no logo, no UI, no speech balloons, no unrelated subjects, no unrequested design variants.',
+    comicImageTextV1(locale, 'msg_caafd15b35'),
+    comicImageTextV1(locale, 'msg_c02979131a', { p0: enumLabel(subject.kind), p1: subject.label }),
+    subjectStudyPlan(subject.kind, locale),
+    comicImageTextV1(locale, 'msg_081b08a133'),
+    comicImageTextV1(locale, 'msg_7bdf85248a', { p0: subject.design.description }),
+    subject.design.silhouette ? comicImageTextV1(locale, 'msg_e40d5ab333', { p0: subject.design.silhouette }) : '',
+    subject.design.facialFeatures ? comicImageTextV1(locale, 'msg_8d94972a78', { p0: subject.design.facialFeatures }) : '',
+    subject.design.hairAndCostume ? `${subject.kind === 'character' ? comicImageTextV1(locale, 'msg_59645c5c3d') : comicImageTextV1(locale, 'msg_1e4666fb3e')}: ${subject.design.hairAndCostume}` : '',
+    promptList(comicImageTextV1(locale, 'msg_ec5680a515'), subject.design.palette),
+    promptList(comicImageTextV1(locale, 'msg_fd10a146e9'), subject.design.materials),
+    promptList(comicImageTextV1(locale, 'msg_42947d4aec'), subject.design.distinguishingMarks),
+    promptList(comicImageTextV1(locale, 'msg_95b0ee5975'), subject.design.prohibitedChanges),
+    comicImageTextV1(locale, 'msg_910c322843', { p0: root.visualBible.artDirection }),
+    comicImageTextV1(locale, 'msg_1572296fe5', { p0: enumLabel(root.targetSpec.colorMode), p1: root.targetSpec.artStyleBrief }),
+    comicImageTextV1(locale, 'msg_2a98956ca5', { p0: root.visualBible.linework }),
+    comicImageTextV1(locale, 'msg_1fd819af87', { p0: root.visualBible.lighting }),
+    comicImageTextV1(locale, 'msg_a2027bd047', { p0: root.visualBible.periodAndMaterials }),
+    comicImageTextV1(locale, 'msg_3e84f047d6'),
+    comicImageTextV1(locale, 'msg_2060fdbb67'),
   ].filter(Boolean).join('\n')
-  if (prompt.length > 16_000) throw new Error('[media] 编译后的视觉设定 Prompt 超过 provider 上限')
+  return prompt
+}
+
+export function compileComicSubjectReferencePromptV2(root: AdaptationProject, subject: ComicVisualSubject, locale: LangCode = 'en'): string {
+  const prompt = buildComicSubjectReferencePromptV2(root, subject, locale)
+  assertComicPromptLengthV1(prompt, 'subject')
   return prompt
 }
 
@@ -183,8 +205,8 @@ export async function commitUploadedComicAssetV1(input: {
   recordAsset?: (asset: ComicMediaAsset & { id: number }, contentHash: string) => Promise<void>
 }): Promise<ComicMediaAsset> {
   assertMediaRightsV1(input.rights)
-  if (input.rights.source !== 'author-upload') throw new Error('[media] 上传图片 rights.source 必须是 author-upload')
-  if ((input.panelId == null) === (input.subjectId == null)) throw new Error('[media] 上传图片必须且只能绑定一个格或视觉条目')
+  if (input.rights.source !== 'author-upload') throw new ComicMessageErrorV1('msg_bb1746199c')
+  if ((input.panelId == null) === (input.subjectId == null)) throw new ComicMessageErrorV1('msg_c962677b6a')
   const scope = await resolveScope({ scope: input.scope })
   const root = await requireComicRoot(scope, true)
   const image = await prepareMediaBlobV1(input.data)
@@ -194,10 +216,10 @@ export async function commitUploadedComicAssetV1(input: {
     const panel = input.panelId == null ? null : await db.comicPanels.get(input.panelId)
     const subject = input.subjectId == null ? null : await db.comicVisualSubjects.get(input.subjectId)
     if (panel && (panel.projectId !== scope.projectId || panel.workId !== scope.workId || panel.status === 'locked'
-      || (await db.comicPages.get(panel.pageId))?.adaptationProjectId !== root.id)) throw new Error('[media] 格越界或已锁定')
-    if (subject && (subject.workId !== scope.workId || subject.adaptationProjectId !== root.id || subject.status === 'locked')) throw new Error('[media] 视觉条目越界或已锁定')
+      || (await db.comicPages.get(panel.pageId))?.adaptationProjectId !== root.id)) throw new ComicMessageErrorV1('msg_95e7e8e320')
+    if (subject && (subject.workId !== scope.workId || subject.adaptationProjectId !== root.id || subject.status === 'locked')) throw new ComicMessageErrorV1('msg_91629f8f85')
     const target = panel ?? subject
-    if (!target) throw new Error('[media] 媒体 owner 不存在')
+    if (!target) throw new ComicMessageErrorV1('msg_0e3774301b')
     if (input.expectedRevision !== undefined && target.revision !== input.expectedRevision) throw new Error('[media] 媒体绑定目标的修订已经变化')
     const blob = await putPreparedMediaBlobV1(scope, image)
     const now = Date.now()
@@ -218,6 +240,7 @@ export async function commitUploadedComicAssetV1(input: {
 }
 
 interface ComicImageGenerationInputV1 {
+  locale?: LangCode
   scope: WorkspaceScope
   aiConfig: AIConfig
   imageModel?: string
@@ -241,36 +264,37 @@ type ComicImageGenerationResultV1 = {
 }
 
 async function prepareComicPanelImage(input: ComicPanelImageInputV1) {
+  const locale = input.locale
   assertMediaRightsV1(input.rights)
-  if (input.rights.source !== 'provider-generated') throw new Error('[media] 生成图片 rights.source 必须是 provider-generated')
+  if (input.rights.source !== 'provider-generated') throw new ComicMessageErrorV1('msg_0da8a716b0')
   const scope = await resolveScope({ scope: input.scope })
   const [root, panel] = await Promise.all([requireComicRoot(scope, true), db.comicPanels.get(input.panelId)])
-  if (!panel || panel.workId !== scope.workId || panel.revision !== input.expectedPanelRevision) throw new Error('[media] 格不存在、越界或已变化')
-  if (panel.status === 'locked') throw new Error('[media] 锁定格不能生成新候选')
-  if ((await inspectAdaptationFreshness(root.id!)).status !== 'unchanged') throw new Error('[media] 来源 stale 时不能生成新图片')
-  if (root.visualBibleSourceManifestVersion !== root.activeSourceManifestVersion || !root.visualBible) throw new Error('[media] 当前来源版本的视觉圣经尚未确认')
+  if (!panel || panel.workId !== scope.workId || panel.revision !== input.expectedPanelRevision) throw new ComicMessageErrorV1('msg_45adae70f6')
+  if (panel.status === 'locked') throw new ComicMessageErrorV1('msg_87394e0e1c')
+  if ((await inspectAdaptationFreshness(root.id!)).status !== 'unchanged') throw new ComicMessageErrorV1('msg_114c2007c5')
+  if (root.visualBibleSourceManifestVersion !== root.activeSourceManifestVersion || !root.visualBible) throw new ComicMessageErrorV1('msg_593f71caee')
   const page = await db.comicPages.get(panel.pageId)
-  if (!page || page.adaptationProjectId !== root.id) throw new Error('[media] 格的父页不存在')
+  if (!page || page.adaptationProjectId !== root.id) throw new ComicMessageErrorV1('msg_d3a2081ed5')
   const subjects = await db.comicVisualSubjects.where('adaptationProjectId').equals(root.id!).toArray()
   const subjectByKey = new Map(subjects.map(subject => [subject.stableKey, subject]))
   const panelSubjectKeys = [...new Set([...(panel.subjectStates ?? []), ...(panel.continuityRefs ?? [])].map(ref => ref.subjectKey))]
   const continuitySubjects = panelSubjectKeys.map(key => subjectByKey.get(key)).filter(Boolean) as ComicVisualSubject[]
-  if (continuitySubjects.some(subject => subject.status !== 'reviewed' && subject.status !== 'locked')) throw new Error('[media] 连续性视觉条目尚未审定')
+  if (continuitySubjects.some(subject => subject.status !== 'reviewed' && subject.status !== 'locked')) throw new ComicMessageErrorV1('msg_72fbc884fe')
   const requestedReferenceAssetKeys = continuitySubjects.flatMap(subject => subject.selectedMediaAssetKey ? [subject.selectedMediaAssetKey] : [])
   const binding = imageBindingFromAIConfigV1(input.aiConfig, input.imageModel)
   const capabilityWarnings: string[] = []
-  if (root.targetSpec.imageCapabilityRequirement.commercialUseRequired && input.rights.commercialUse !== 'allowed') throw new Error('[media] 目标规格要求可商用权利声明')
+  if (root.targetSpec.imageCapabilityRequirement.commercialUseRequired && input.rights.commercialUse !== 'allowed') throw new ComicMessageErrorV1('msg_efe7251cda')
   if (root.targetSpec.imageCapabilityRequirement.referenceImage && !OPENAI_COMPATIBLE_IMAGE_CAPABILITY_V1.referenceImage) capabilityWarnings.push('目标规格要求参考图，但当前 provider 未声明参考图能力')
   if (root.targetSpec.imageCapabilityRequirement.deterministicSeed && !OPENAI_COMPATIBLE_IMAGE_CAPABILITY_V1.deterministicSeed) capabilityWarnings.push('目标规格要求确定性 seed，但当前 provider 未声明 seed 能力')
   if (requestedReferenceAssetKeys.length && !OPENAI_COMPATIBLE_IMAGE_CAPABILITY_V1.referenceImage) capabilityWarnings.push('当前 provider 不支持参考图，角色/场景一致性能力有限')
-  if (capabilityWarnings.length && !input.allowLimitedConsistency) throw new Error(`[media] ${capabilityWarnings.join('；')}；请显式确认后继续`)
+  if (capabilityWarnings.length && !input.allowLimitedConsistency) throw new ComicMessageErrorV1('msg_4610740750', { p0: language => capabilityWarnings.map(comicDiagnosticLabelV1).map(format => format(language)).join(language === 'zh-CN' ? '；' : '; ') })
   // This transport currently sends text only. Never record requested references as transmitted evidence.
   const transmittedReferenceAssetKeys = OPENAI_COMPATIBLE_IMAGE_CAPABILITY_V1.referenceImage ? requestedReferenceAssetKeys : []
   const visualBibleHash = await hashCanonicalValue(root.visualBible)
   const pagePanels = await db.comicPanels.where('pageId').equals(page.id!).sortBy('order')
-  const prompt = compileComicPanelImagePromptV2({ root, pagePanels, panel, subjects })
+  const prompt = buildComicPanelImagePromptV2({ root, pagePanels, panel, subjects, locale })
   const promptHash = await hashCanonicalValue({ prompt })
-  const requestHash = await hashCanonicalValue({
+  const requestIdentity = {
     version: 2, workId: scope.workId, panelStableKey: panel.stableKey, panelRevision: panel.revision,
     sourceManifestVersion: root.activeSourceManifestVersion, visualBibleHash, requestedReferenceAssetKeys, transmittedReferenceAssetKeys,
     provider: binding.provider, model: binding.model, count: input.count, promptHash,
@@ -279,33 +303,41 @@ async function prepareComicPanelImage(input: ComicPanelImageInputV1) {
       attribution: input.rights.attribution, declaration: input.rights.declaration,
       commercialUse: input.rights.commercialUse, redistribution: input.rights.redistribution,
     } } : {}),
-  })
+  }
+  const requestHash = await hashCanonicalValue(requestIdentity)
+  const logicalPromptHash = locale === undefined || locale === 'en' ? promptHash : await hashCanonicalValue({ prompt: buildComicPanelImagePromptV2({ root, pagePanels, panel, subjects }) })
+  const logicalRequestHash = logicalPromptHash === promptHash ? requestHash : await hashCanonicalValue({ ...requestIdentity, promptHash: logicalPromptHash })
   const width = Math.max(256, Math.min(1536, Math.round(root.targetSpec.pageSize.width * panel.frame.width)))
   const height = Math.max(256, Math.min(1536, Math.round(root.targetSpec.pageSize.height * panel.frame.height)))
   const providerSize = resolveOpenAICompatibleImageSizeV1(width, height)
 
-  return { scope, root, panel, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, requestedReferenceAssetKeys, prompt, promptHash, requestHash }
+  return { scope, root, panel, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, requestedReferenceAssetKeys, prompt, promptHash, requestHash, requestIdentity, logicalRequestHash }
 }
 
 export async function generateComicPanelCandidatesV1(input: ComicPanelImageInputV1): Promise<ComicImageGenerationResultV1> {
-  const { scope, root, panel, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, prompt, promptHash, requestHash } = await prepareComicPanelImage(input)
+  const { scope, root, panel, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, prompt, promptHash, requestHash, requestIdentity, logicalRequestHash } = await prepareComicPanelImage(input)
   if (input.expectedRequestHash !== undefined && input.expectedRequestHash !== requestHash) throw new Error('[media] 作者确认的图片请求已经变化')
-  const existing = await db.comicMediaAssets.where('requestHash').equals(requestHash).toArray()
+  const reuseRequestHash = (await readComicImageSubmissionV1(scope, logicalRequestHash)) ?? requestHash
+  const existing = await db.comicMediaAssets.where('requestHash').equals(reuseRequestHash).toArray()
   if (existing.length) {
     const available = existing.filter(asset => asset.disposition === 'available').sort((left, right) => left.candidateIndex - right.candidateIndex)
-    if (available.length !== input.count || available.some(asset => asset.panelId !== panel.id || asset.workId !== scope.workId)) throw new Error('[media] 同 requestHash 候选集不完整或越界')
-    return { assets: available, requestHash, reused: true, capabilityWarnings }
+    if (existing.length !== input.count || available.length !== input.count || new Set(available.map(asset => asset.candidateIndex)).size !== input.count || available.some((asset, index) => asset.candidateIndex !== index || asset.panelId !== panel.id || asset.subjectKey !== null || asset.role !== 'panel-render' || asset.workId !== scope.workId || asset.projectId !== scope.projectId || asset.adaptationProjectId !== root.id || asset.origin !== 'generated')) throw new ComicMessageErrorV1('msg_e7ac83564a')
+    available.forEach(assertComicMediaAssetV1)
+    if (available.some(asset => asset.promptHash !== available[0].promptHash || asset.providerReceipt?.provider !== binding.provider || asset.providerReceipt.model !== binding.model)
+      || await hashCanonicalValue({ ...requestIdentity, promptHash: available[0].promptHash }) !== reuseRequestHash) throw new ComicMessageErrorV1('msg_e7ac83564a')
+    return { assets: available, requestHash: reuseRequestHash, reused: true, capabilityWarnings }
   }
+  assertComicPromptLengthV1(prompt, 'panel')
   await input.assertMayDispatch?.()
-  await claimComicImageRequestV1(scope, requestHash, input.assertCommitAuthority)
+  await claimComicImageRequestV1(scope, logicalRequestHash, requestHash, input.locale, input.assertCommitAuthority)
   input.signal?.throwIfAborted()
   const response = await requestOpenAICompatibleImagesV1({ binding, prompt, count: input.count, ...providerSize, signal: input.signal })
   const prepared = await Promise.all(response.images.map(prepareMediaBlobV1))
-  if (prepared.some(image => image.width < root.targetSpec.imageCapabilityRequirement.minimumWidth || image.height < root.targetSpec.imageCapabilityRequirement.minimumHeight)) throw new Error('[media] provider 图片低于目标规格最小尺寸，候选不落库')
+  if (prepared.some(image => image.width < root.targetSpec.imageCapabilityRequirement.minimumWidth || image.height < root.targetSpec.imageCapabilityRequirement.minimumHeight)) throw new ComicMessageErrorV1('msg_26644d4e47')
   const receipt = await createMediaProviderReceiptV1({ binding, requestId: response.requestId })
   const assets = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.mediaBlobObjects, db.comicPanels, db.adaptationProjects), async () => {
     const [currentRoot, currentPanel] = await Promise.all([db.adaptationProjects.get(root.id!), db.comicPanels.get(panel.id!)])
-    if (!currentRoot || currentRoot.revision !== root.revision || currentRoot.activeSourceManifestHash !== root.activeSourceManifestHash || !currentPanel || currentPanel.revision !== panel.revision) throw new Error('[media] 图片返回后目标格或改编根已变化，候选不落库')
+    if (!currentRoot || currentRoot.revision !== root.revision || currentRoot.activeSourceManifestHash !== root.activeSourceManifestHash || !currentPanel || currentPanel.revision !== panel.revision) throw new ComicMessageErrorV1('msg_74b5bc4478')
     const concurrent = await db.comicMediaAssets.where('requestHash').equals(requestHash).toArray()
     if (concurrent.length) return concurrent.sort((left, right) => left.candidateIndex - right.candidateIndex)
     const now = Date.now(); const rows: ComicMediaAsset[] = []
@@ -329,26 +361,27 @@ export async function generateComicPanelCandidatesV1(input: ComicPanelImageInput
 }
 
 async function prepareComicSubjectImage(input: ComicSubjectImageInputV1) {
+  const locale = input.locale
   assertMediaRightsV1(input.rights)
-  if (input.rights.source !== 'provider-generated') throw new Error('[media] 生成图片 rights.source 必须是 provider-generated')
+  if (input.rights.source !== 'provider-generated') throw new ComicMessageErrorV1('msg_0da8a716b0')
   const scope = await resolveScope({ scope: input.scope })
   const [root, subject] = await Promise.all([requireComicRoot(scope, true), db.comicVisualSubjects.get(input.subjectId)])
-  if (!subject || subject.workId !== scope.workId || subject.adaptationProjectId !== root.id || subject.revision !== input.expectedSubjectRevision) throw new Error('[media] 视觉条目不存在、越界或已变化')
-  if (!['reviewed', 'locked'].includes(subject.status)) throw new Error('[media] 视觉条目须先审定，再生成设定图候选')
-  if ((await inspectAdaptationFreshness(root.id!)).status !== 'unchanged') throw new Error('[media] 来源 stale 时不能生成新图片')
-  if (root.visualBibleSourceManifestVersion !== root.activeSourceManifestVersion || !root.visualBible) throw new Error('[media] 当前来源版本的视觉圣经尚未确认')
+  if (!subject || subject.workId !== scope.workId || subject.adaptationProjectId !== root.id || subject.revision !== input.expectedSubjectRevision) throw new ComicMessageErrorV1('msg_dcc23ed38f')
+  if (!['reviewed', 'locked'].includes(subject.status)) throw new ComicMessageErrorV1('msg_32d56dd1a3')
+  if ((await inspectAdaptationFreshness(root.id!)).status !== 'unchanged') throw new ComicMessageErrorV1('msg_114c2007c5')
+  if (root.visualBibleSourceManifestVersion !== root.activeSourceManifestVersion || !root.visualBible) throw new ComicMessageErrorV1('msg_593f71caee')
   const binding = imageBindingFromAIConfigV1(input.aiConfig, input.imageModel)
   const capabilityWarnings: string[] = []
-  if (root.targetSpec.imageCapabilityRequirement.commercialUseRequired && input.rights.commercialUse !== 'allowed') throw new Error('[media] 目标规格要求可商用权利声明')
+  if (root.targetSpec.imageCapabilityRequirement.commercialUseRequired && input.rights.commercialUse !== 'allowed') throw new ComicMessageErrorV1('msg_efe7251cda')
   if (root.targetSpec.imageCapabilityRequirement.referenceImage && !OPENAI_COMPATIBLE_IMAGE_CAPABILITY_V1.referenceImage) capabilityWarnings.push('目标规格要求参考图，但当前 provider 未声明参考图能力')
   if (root.targetSpec.imageCapabilityRequirement.deterministicSeed && !OPENAI_COMPATIBLE_IMAGE_CAPABILITY_V1.deterministicSeed) capabilityWarnings.push('目标规格要求确定性 seed，但当前 provider 未声明 seed 能力')
   const requestedReferenceAssetKeys = subject.selectedMediaAssetKey ? [subject.selectedMediaAssetKey] : []
   if (requestedReferenceAssetKeys.length && !OPENAI_COMPATIBLE_IMAGE_CAPABILITY_V1.referenceImage) capabilityWarnings.push('当前 provider 不支持参考图，新候选无法直接继承已选设定图')
-  if (capabilityWarnings.length && !input.allowLimitedConsistency) throw new Error(`[media] ${capabilityWarnings.join('；')}；请显式确认后继续`)
+  if (capabilityWarnings.length && !input.allowLimitedConsistency) throw new ComicMessageErrorV1('msg_4610740750', { p0: language => capabilityWarnings.map(comicDiagnosticLabelV1).map(format => format(language)).join(language === 'zh-CN' ? '；' : '; ') })
   const transmittedReferenceAssetKeys = OPENAI_COMPATIBLE_IMAGE_CAPABILITY_V1.referenceImage ? requestedReferenceAssetKeys : []
-  const prompt = compileComicSubjectReferencePromptV2(root, subject)
+  const prompt = buildComicSubjectReferencePromptV2(root, subject, locale)
   const promptHash = await hashCanonicalValue({ prompt })
-  const requestHash = await hashCanonicalValue({
+  const requestIdentity = {
     version: 2, workId: scope.workId, subjectStableKey: subject.stableKey, subjectRevision: subject.revision,
     sourceManifestVersion: root.activeSourceManifestVersion, visualBibleHash: await hashCanonicalValue(root.visualBible), requestedReferenceAssetKeys, transmittedReferenceAssetKeys,
     provider: binding.provider, model: binding.model, count: input.count, promptHash,
@@ -357,31 +390,39 @@ async function prepareComicSubjectImage(input: ComicSubjectImageInputV1) {
       attribution: input.rights.attribution, declaration: input.rights.declaration,
       commercialUse: input.rights.commercialUse, redistribution: input.rights.redistribution,
     } } : {}),
-  })
+  }
+  const requestHash = await hashCanonicalValue(requestIdentity)
+  const logicalPromptHash = locale === undefined || locale === 'en' ? promptHash : await hashCanonicalValue({ prompt: buildComicSubjectReferencePromptV2(root, subject) })
+  const logicalRequestHash = logicalPromptHash === promptHash ? requestHash : await hashCanonicalValue({ ...requestIdentity, promptHash: logicalPromptHash })
   const providerSize = subjectCandidateSize(subject.kind)
 
-  return { scope, root, subject, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, requestedReferenceAssetKeys, prompt, promptHash, requestHash }
+  return { scope, root, subject, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, requestedReferenceAssetKeys, prompt, promptHash, requestHash, requestIdentity, logicalRequestHash }
 }
 
 export async function generateComicSubjectCandidatesV1(input: ComicSubjectImageInputV1): Promise<ComicImageGenerationResultV1> {
-  const { scope, root, subject, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, prompt, promptHash, requestHash } = await prepareComicSubjectImage(input)
+  const { scope, root, subject, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, prompt, promptHash, requestHash, requestIdentity, logicalRequestHash } = await prepareComicSubjectImage(input)
   if (input.expectedRequestHash !== undefined && input.expectedRequestHash !== requestHash) throw new Error('[media] 作者确认的图片请求已经变化')
-  const existing = await db.comicMediaAssets.where('requestHash').equals(requestHash).toArray()
+  const reuseRequestHash = (await readComicImageSubmissionV1(scope, logicalRequestHash)) ?? requestHash
+  const existing = await db.comicMediaAssets.where('requestHash').equals(reuseRequestHash).toArray()
   if (existing.length) {
     const available = existing.filter(asset => asset.disposition === 'available').sort((left, right) => left.candidateIndex - right.candidateIndex)
-    if (available.length !== input.count || available.some(asset => asset.subjectKey !== subject.stableKey || asset.workId !== scope.workId)) throw new Error('[media] 同 requestHash 设定图候选集不完整或越界')
-    return { assets: available, requestHash, reused: true, capabilityWarnings }
+    if (existing.length !== input.count || available.length !== input.count || new Set(available.map(asset => asset.candidateIndex)).size !== input.count || available.some((asset, index) => asset.candidateIndex !== index || asset.subjectKey !== subject.stableKey || asset.panelId !== null || asset.role !== roleForSubject(subject) || asset.workId !== scope.workId || asset.projectId !== scope.projectId || asset.adaptationProjectId !== root.id || asset.origin !== 'generated')) throw new ComicMessageErrorV1('msg_aa0b3ad43a')
+    available.forEach(assertComicMediaAssetV1)
+    if (available.some(asset => asset.promptHash !== available[0].promptHash || asset.providerReceipt?.provider !== binding.provider || asset.providerReceipt.model !== binding.model)
+      || await hashCanonicalValue({ ...requestIdentity, promptHash: available[0].promptHash }) !== reuseRequestHash) throw new ComicMessageErrorV1('msg_aa0b3ad43a')
+    return { assets: available, requestHash: reuseRequestHash, reused: true, capabilityWarnings }
   }
+  assertComicPromptLengthV1(prompt, 'subject')
   await input.assertMayDispatch?.()
-  await claimComicImageRequestV1(scope, requestHash, input.assertCommitAuthority)
+  await claimComicImageRequestV1(scope, logicalRequestHash, requestHash, input.locale, input.assertCommitAuthority)
   input.signal?.throwIfAborted()
   const response = await requestOpenAICompatibleImagesV1({ binding, prompt, count: input.count, ...providerSize, signal: input.signal })
   const prepared = await Promise.all(response.images.map(prepareMediaBlobV1))
-  if (prepared.some(image => image.width < root.targetSpec.imageCapabilityRequirement.minimumWidth || image.height < root.targetSpec.imageCapabilityRequirement.minimumHeight)) throw new Error('[media] provider 设定图低于目标规格最小尺寸，候选不落库')
+  if (prepared.some(image => image.width < root.targetSpec.imageCapabilityRequirement.minimumWidth || image.height < root.targetSpec.imageCapabilityRequirement.minimumHeight)) throw new ComicMessageErrorV1('msg_8a9e4402d2')
   const receipt = await createMediaProviderReceiptV1({ binding, requestId: response.requestId })
   const assets = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.mediaBlobObjects, db.comicVisualSubjects, db.adaptationProjects), async () => {
     const [currentRoot, currentSubject] = await Promise.all([db.adaptationProjects.get(root.id!), db.comicVisualSubjects.get(subject.id!)])
-    if (!currentRoot || currentRoot.revision !== root.revision || currentRoot.activeSourceManifestHash !== root.activeSourceManifestHash || !currentSubject || currentSubject.revision !== subject.revision) throw new Error('[media] 图片返回后视觉条目或改编根已变化，候选不落库')
+    if (!currentRoot || currentRoot.revision !== root.revision || currentRoot.activeSourceManifestHash !== root.activeSourceManifestHash || !currentSubject || currentSubject.revision !== subject.revision) throw new ComicMessageErrorV1('msg_3bd785175a')
     const concurrent = await db.comicMediaAssets.where('requestHash').equals(requestHash).toArray()
     if (concurrent.length) return concurrent.sort((left, right) => left.candidateIndex - right.candidateIndex)
     const now = Date.now(); const rows: ComicMediaAsset[] = []
@@ -413,13 +454,13 @@ export async function previewComicImageGenerationV1(input: ComicPanelImageInputV
 
 export async function selectComicMediaAssetV1(input: { scope: WorkspaceScope; assetKey: string; panelId?: number; subjectId?: number; expectedRevision: number; expectedContentHash?: string
   recordSelection?: (item: ComicPanel | ComicVisualSubject, asset: ComicMediaAsset) => Promise<void> }): Promise<ComicPanel | ComicVisualSubject> {
-  if ((input.panelId == null) === (input.subjectId == null)) throw new Error('[media] 选择图片必须且只能指定格或视觉条目')
+  if ((input.panelId == null) === (input.subjectId == null)) throw new ComicMessageErrorV1('msg_4c20d1770c')
   const scope = await resolveScope({ scope: input.scope })
   return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicMediaAssets, db.comicPages, db.comicPanels, db.comicVisualSubjects,
     ...(input.recordSelection ? [db.snapshots] : []), ...(input.expectedContentHash ? [db.mediaBlobObjects] : [])), async () => {
     const root = await requireComicRoot(scope, true)
     const asset = await db.comicMediaAssets.where('[workId+stableKey]').equals([scope.workId, input.assetKey]).first()
-    if (!asset || asset.disposition !== 'available' || asset.adaptationProjectId !== root.id) throw new Error('[media] 候选不存在、已拒绝或越界')
+    if (!asset || asset.disposition !== 'available' || asset.adaptationProjectId !== root.id) throw new ComicMessageErrorV1('msg_a964bc36ec')
     if (input.expectedContentHash) {
       const blob = await db.mediaBlobObjects.get(asset.blobObjectId)
       if (!blob || blob.disposition !== 'available' || blob.storageState !== 'ready' || blob.contentHash !== input.expectedContentHash) {
@@ -428,7 +469,7 @@ export async function selectComicMediaAssetV1(input: { scope: WorkspaceScope; as
     }
     if (input.panelId != null) {
       const panel = await db.comicPanels.get(input.panelId)
-      if (!panel || panel.workId !== scope.workId || panel.status === 'locked' || panel.revision !== input.expectedRevision || asset.role !== 'panel-render' || asset.panelId !== panel.id || (await db.comicPages.get(panel.pageId))?.adaptationProjectId !== root.id) throw new Error('[media] 候选不属于当前格、格已变化或已锁定')
+      if (!panel || panel.workId !== scope.workId || panel.status === 'locked' || panel.revision !== input.expectedRevision || asset.role !== 'panel-render' || asset.panelId !== panel.id || (await db.comicPages.get(panel.pageId))?.adaptationProjectId !== root.id) throw new ComicMessageErrorV1('msg_f8014fbad9')
       const nextRevision = panel.revision + 1
       const next = { ...panel, selectedMediaAssetKey: asset.stableKey, narrativeReviewRevision: panel.narrativeReviewRevision === panel.revision ? nextRevision : panel.narrativeReviewRevision, visualReviewRevision: null, visualReviewBasis: null, visualReviewedAt: null, revision: nextRevision, updatedAt: Date.now() }
       await db.comicPanels.put(next)
@@ -436,7 +477,7 @@ export async function selectComicMediaAssetV1(input: { scope: WorkspaceScope; as
       return next
     }
     const subject = await db.comicVisualSubjects.get(input.subjectId!)
-    if (!subject || subject.workId !== scope.workId || subject.status === 'locked' || subject.revision !== input.expectedRevision || asset.subjectKey !== subject.stableKey || asset.role !== roleForSubject(subject)) throw new Error('[media] 候选不属于当前视觉条目、条目已变化或已锁定')
+    if (!subject || subject.workId !== scope.workId || subject.status === 'locked' || subject.revision !== input.expectedRevision || asset.subjectKey !== subject.stableKey || asset.role !== roleForSubject(subject)) throw new ComicMessageErrorV1('msg_dc82035705')
     const next = { ...subject, selectedMediaAssetKey: asset.stableKey, revision: subject.revision + 1, updatedAt: Date.now() }
     await db.comicVisualSubjects.put(next)
     await input.recordSelection?.(next, asset)
@@ -451,11 +492,11 @@ export async function removeComicMediaAssetV1(input: { scope: WorkspaceScope; as
   const tables = scopeTransactionTables(...comicMediaRemovalTransactionTablesV1(), ...commit?.commitTables ?? [])
   const blobObjectId = await db.transaction('rw', tables, async transaction => {
     const current = await requireComicRoot(scope, true)
-    if (current.id !== root.id) throw new Error('[media] 改编根已变化，请刷新')
+    if (current.id !== root.id) throw new ComicMessageErrorV1('msg_f0d68ae4eb')
     await commit?.assertBeforeChange?.(transaction)
     const [blob] = await removeComicMediaRowsInTransactionV1({ scope, adaptationProjectId: root.id!,
       assetKeys: [command.assetKey], clearReferences: command.clearReferences })
-    if (blob == null) throw new Error('[media] 图片缺少可清理的 Blob 身份')
+    if (blob == null) throw new ComicMessageErrorV1('msg_33ecc37eed')
     await commit?.assertCommitAuthority?.(transaction)
     return blob
   })
@@ -472,8 +513,8 @@ export async function removeComicMediaAssetV1(input: { scope: WorkspaceScope; as
 export async function readComicAssetDataUrlV1(input: { scope: WorkspaceScope; assetKey: string }): Promise<{ asset: ComicMediaAsset; dataUrl: string }> {
   const scope = await resolveScope({ scope: input.scope })
   const asset = await db.comicMediaAssets.where('[workId+stableKey]').equals([scope.workId, input.assetKey]).first()
-  if (!asset || asset.disposition !== 'available') throw new Error('[media] asset 不存在、已拒绝或越界')
+  if (!asset || asset.disposition !== 'available') throw new ComicMessageErrorV1('msg_f3473fc6eb')
   const blob = await readVerifiedMediaBlobV1({ scope, blobObjectId: asset.blobObjectId })
-  if (blob.width !== asset.quality.width || blob.height !== asset.quality.height || blob.mimeType !== asset.quality.mimeType) throw new Error('[media] asset 与 Blob 质量元数据不一致')
+  if (blob.width !== asset.quality.width || blob.height !== asset.quality.height || blob.mimeType !== asset.quality.mimeType) throw new ComicMessageErrorV1('msg_ca5267482b')
   return { asset, dataUrl: await mediaBlobDataUrlV1({ scope, blobObjectId: blob.id }) }
 }

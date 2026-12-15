@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Serialize the already-governed snapshot without one project-sized string.
  * Table rows remain ordinary JSON; neither schema nor record selection changes.
  */
@@ -42,7 +43,7 @@ export async function readProjectJSONFile(file: Blob, onBytes?: (bytes: Uint8Arr
   let depth = 0
   let quoted = false
   let escaped = false
-  const fail = (): never => { throw new Error('备份文件不是完整、合法的 JSON 对象。') }
+  const fail = (): never => { throw new SfProjectCopyError("/source_ad77a216f897e83b9683ba37", '备份文件不是完整、合法的 JSON 对象。') }
   const append = (text: string) => {
     // Retain every fragment. JSON/UTF-8 integrity is validated below; actual
     // engine/storage failure stays visible and cannot truncate a valid record.

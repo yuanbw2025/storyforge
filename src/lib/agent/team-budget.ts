@@ -1,3 +1,7 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { captureStructuredOutputRepairV1, structuredOutputRepairIssueTextV1 } from '../../i18n/structured-output-repair-source'
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
 import type { ChatMessage } from '../types'
 
@@ -32,8 +36,8 @@ const POLICIES: Record<AgentTeamBudgetProfile, AgentTeamBudgetPolicy> = {
   expanded: { profile: 'expanded', maxTokens: 240_000, maxCalls: 7, maxCanonRetries: 1 },
 }
 
-export class AgentTeamBudgetExceededError extends Error {
-  constructor(message: string) {
+export class AgentTeamBudgetExceededError extends SfNativeDiagnosticError {
+  constructor(message: string | SfNativeDiagnosticFragment) {
     super(message)
     this.name = 'AgentTeamBudgetExceededError'
   }
@@ -60,6 +64,23 @@ function outputText(value: unknown): string {
   }
 }
 
+type BudgetIssue = { code?: string; path?: string; message: string }
+
+class BudgetIssueList extends SfNativeDiagnosticFragment {
+  private readonly items: BudgetIssue[]
+  constructor(issues: readonly BudgetIssue[], private readonly root: 'object' | 'array') {
+    super(issues.map(issue => issue.message).join('；'))
+    this.items = issues.map(({code, path, message}) => ({code, path, message}))
+  }
+  formatNative(locale: LangCode): string {
+    if (locale === 'zh-CN') return this.original
+    const instructions = captureStructuredOutputRepairV1(locale)
+    return this.items.map(issue => issue.code
+      ? structuredOutputRepairIssueTextV1(instructions, { ...issue, code: issue.code }, this.root)
+      : issue.message).join(' · ')
+  }
+}
+
 export class AgentTeamBudgetTracker {
   readonly policy: AgentTeamBudgetPolicy
   private usedTokens = 0
@@ -83,7 +104,7 @@ export class AgentTeamBudgetTracker {
         && restored.canonRetries >= 0
         && restored.canonRetries <= this.policy.maxCanonRetries
       if (!matchesPolicy || !validUsage) {
-        throw new AgentTeamBudgetExceededError('持久化的 Agent 团队预算证据无效或与当前策略不一致。')
+        throw new AgentTeamBudgetExceededError(new SfForwardedCopy("/source_497d2b4e20e1de4a2d3d0c96",'持久化的 Agent 团队预算证据无效或与当前策略不一致。'))
       }
       this.usedTokens = restored.usedTokens
       this.calls = restored.calls
@@ -128,17 +149,17 @@ export class AgentTeamBudgetTracker {
 
   private consumeReservation(reservation: AgentTeamCallReservation): void {
     if (this.outstandingReservations.get(reservation.reservationId) !== reservation) {
-      throw new AgentTeamBudgetExceededError(`模型调用“${reservation.label}”的预算预留不存在或已经结算。`)
+      throw new AgentTeamBudgetExceededError(((sfForwardedP0) => new SfForwardedCopy("/source_3198e29930e838d0c3ab0a5e",`模型调用“${sfForwardedP0}”的预算预留不存在或已经结算。`,{p0:sfForwardedP0}))(sfForwardedParameter(reservation.label)))
     }
     this.outstandingReservations.delete(reservation.reservationId)
   }
 
-  claimCanonRetry(issues: readonly { message: string }[]): void {
+  claimCanonRetry(issues: readonly BudgetIssue[], root: 'object' | 'array' = 'object'): void {
     if (this.canonRetries >= this.policy.maxCanonRetries) {
-      throw new AgentTeamBudgetExceededError(
-        `确定性 Canon 校验仍未通过，且本轮 ${this.policy.maxCanonRetries} 次受控打回机会已经用完：`
-        + issues.map(issue => issue.message).join('；'),
-      )
+      const count = this.policy.maxCanonRetries
+      const details = new BudgetIssueList(issues, root)
+      throw new AgentTeamBudgetExceededError(new SfForwardedCopy('/source_b6aac319edfab10e4e0be7b6',
+        `确定性 Canon 校验仍未通过，且本轮 ${count} 次受控打回机会已经用完：${details}`, {p0: count, p1: details}))
     }
     this.canonRetries += 1
   }

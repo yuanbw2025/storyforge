@@ -1,0 +1,211 @@
+{
+  "schema": "storyforge.i18n.ttrpg-default-copy.v1",
+  "date": "2026-12-12",
+  "baseCommit": "d4dd27b8862dab68495539b825c9bd9117af79a0",
+  "scope": {
+    "product": "TTRPG S2 setup and World Engine release UI; product development",
+    "owners": "Existing TTRPG Work/draft, frozen WorldRelease and author-owned media; no owner/schema/migration change",
+    "entry": "TTRPG defaults and settings, new/reset UI, shared production studio, existing scripted brief preparation and public tutorials",
+    "ai": "No new AI source, write field or model call; native fixed instructions flow into the existing governed S2 Brief",
+    "authorData": "Keep all provided and saved strings in any language. No language detection, edit tracking or locale-driven draft rewrite.",
+    "machineSentinel": "Preserve the rules-default discriminant, store no translated replacement, translate only its known display placeholder."
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "6982da1b378e04a304a9da64c3cb047cc0310c2d6801bca812e93980ffe2aca2",
+    "rows": 78121,
+    "cells": 468726,
+    "missing": 0,
+    "changedForeignCells": 25,
+    "otherCellsPreserved": 468701
+  },
+  "nativeResources": {
+    "keys": 43,
+    "cells": 258,
+    "foreignControlChecks": 215,
+    "missing": 0,
+    "fixedForeignHan": 0,
+    "appKeys": 54887,
+    "playerKeys": 30210,
+    "hostCells": 510582,
+    "downloadFilenameSourceRoles": [
+      "/source_0a1b656ed982f59a6ddb8e6d",
+      "/source_9b76ab38dc311125ed781383"
+    ]
+  },
+  "actionCorrections": [
+    {
+      "key": "/source_a34f324abf1c9b7d7f1a422a",
+      "source": "{p0}冻结修订",
+      "before": [
+        "{p0}Frozen revision",
+        "{p0}Révision figée",
+        "{p0}Eingefrorene Revision",
+        "{p0}Revisione congelata",
+        "{p0}Revisión congelada"
+      ],
+      "after": [
+        "{p0} Freeze revision",
+        "{p0} Figer la révision",
+        "{p0} Revision einfrieren",
+        "{p0} Congela la revisione",
+        "{p0} Congelar revisión"
+      ]
+    },
+    {
+      "key": "/source_5183e8322fec2efb67f156bd",
+      "source": "{p0}发布版本",
+      "before": [
+        "{p0} Release version",
+        "{p0} Version de publication",
+        "{p0} Veröffentlichungsversion",
+        "{p0} Versione di pubblicazione",
+        "{p0} Versión de publicación"
+      ],
+      "after": [
+        "{p0} Publish version",
+        "{p0} Publier la version",
+        "{p0} Version veröffentlichen",
+        "{p0} Pubblica la versione",
+        "{p0} Publicar versión"
+      ]
+    },
+    {
+      "key": "/source_70b5725e75c1cbe5778dbdae",
+      "source": "{p0}交给文字冒险",
+      "before": [
+        "Send {p0} to Text Adventure",
+        "Transférer {p0} vers l’aventure textuelle",
+        "{p0} an das Textabenteuer übergeben",
+        "Trasferisci {p0} all’avventura testuale",
+        "Enviar {p0} a la aventura de texto"
+      ],
+      "after": [
+        "{p0} Hand off to Text Adventure",
+        "{p0} Transférer vers l’aventure textuelle",
+        "{p0} An das Textabenteuer übergeben",
+        "{p0} Trasferisci all’avventura testuale",
+        "{p0} Transferir a la aventura de texto"
+      ]
+    },
+    {
+      "key": "/source_40aa24f2d23e0218880f2aa6",
+      "source": "{p0}交给文字开放世界",
+      "before": [
+        "{p0} handed off to the text-based open world",
+        "{p0} transmis au monde ouvert textuel",
+        "{p0} an die textbasierte offene Welt übergeben",
+        "{p0} trasferito al mondo aperto testuale",
+        "{p0} transferido al mundo abierto de texto"
+      ],
+      "after": [
+        "{p0} Hand off to Text Open World",
+        "{p0} Transférer vers le monde ouvert textuel",
+        "{p0} An die textbasierte offene Welt übergeben",
+        "{p0} Trasferisci al mondo aperto testuale",
+        "{p0} Transferir al mundo abierto de texto"
+      ]
+    },
+    {
+      "key": "/source_a916de1edc5a3b1ca1bcfc20",
+      "source": "{p0}交给跑团",
+      "before": [
+        "Hand {p0} over to the tabletop group",
+        "Remettre {p0} au groupe de jeu de rôle",
+        "{p0} an die Rollenspielrunde übergeben",
+        "Consegna {p0} al gruppo di gioco di ruolo",
+        "Entrega {p0} al grupo de rol"
+      ],
+      "after": [
+        "{p0} Hand off to Tabletop RPG",
+        "{p0} Transférer vers le jeu de rôle sur table",
+        "{p0} An das Tischrollenspiel übergeben",
+        "{p0} Trasferisci al gioco di ruolo da tavolo",
+        "{p0} Transferir al juego de rol de mesa"
+      ]
+    }
+  ],
+  "checks": {
+    "uniqueAffectedFunctionalCases": 41,
+    "englishPersistedBrief": "Existing nine-step case runs in English; native instruction, background and player-role fallback persisted; author Chinese conflict/opening retained; stale/save behavior and zero Builds preserved",
+    "resourceDefaultAndDisplayCases": 3,
+    "existingUnaffectedPassesReused": true,
+    "routingNodeCases": 191,
+    "publicMediaNodeCases": 3,
+    "developerKitNodeCases": 8,
+    "sourceTypes": {
+      "files": 9,
+      "diagnostics": 0
+    },
+    "lintWarnings": 0,
+    "publicDocumentProjection": "136 sources, 680 mirrors and 6 UI catalogs; derived text/structure unchanged except 45 new tutorial-media references",
+    "media": {
+      "newFamilies": 7,
+      "newImages": 35,
+      "canonicalOriginals": 21,
+      "allNativeEditions": 85,
+      "authorDataUnchanged": true
+    },
+    "modelsCalled": 0,
+    "foregroundWindows": 0,
+    "changedSourceUnreviewedAdditions": 0,
+    "fullRepositoryRescan": false,
+    "fullDocsBuildRepeated": false
+  },
+  "correctedChecks": {
+    "resourceLoadTimeouts": "Two cold native-resource preparation cases exceeded the old 5-second limit; only those cases have a finite 20-second allowance.",
+    "testSchemaAssertions": "Replaced test-only assumptions with the actual persisted intent.playerRole and campaign.background schema; initial failures retained outside Git.",
+    "capture": "Initial isolated page was gated by the account flow; used the existing development-only account test switch. Account telemetry attempts remained blocked locally. Resumed the same created draft and selection after all interruptions."
+  },
+  "sourceCoverage": {
+    "scope": "Historical census plus exact changed-source and media refresh; not whole-repository rescan",
+    "summary": {
+      "collectedSourceRows": 62987,
+      "coveredSourceRows": 51261,
+      "unresolvedSourceRows": 11726,
+      "retainedUnusedTranslationRows": 782,
+      "sourceOccurrences": 81303,
+      "boundOccurrences": 64363,
+      "retainedOriginalOccurrences": 1285,
+      "unresolvedOccurrences": 15655,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 23,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "cleanup": {
+    "freedBytes": 18784963,
+    "removedDuplicateFiles": 36,
+    "preserved": "Tracked native PNGs and proof files; initial/selected/final isolated storage snapshots, before-action render evidence, attempt logs and source scripts",
+    "server4195Stopped": true,
+    "otherServer4193Untouched": true
+  },
+  "evidence": [
+    {
+      "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+      "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+    },
+    {
+      "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+      "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+    },
+    {
+      "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+      "sha256": "affff69f89697cac9e9dfd9c200c5acb284437ffd536d5c9050a7d88ac865546"
+    },
+    {
+      "path": "tests/regression/R-TTRPG5-authoring.test.ts",
+      "sha256": "adde6b334eb72ae324c65355dab61a4abd6970c14ea9ee5850727958ae1c2df3"
+    },
+    {
+      "path": "docs/roadmap/internationalization-public-media-manifest.json",
+      "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+    }
+  ],
+  "wholeProjectAccepted": false,
+  "integratedMain": false
+}

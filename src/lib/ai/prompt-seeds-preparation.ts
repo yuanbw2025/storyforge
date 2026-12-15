@@ -22,7 +22,7 @@ summary交代本轮整理或判断；authorMaterial明确作者已给且应保�
 /** Explicit library metadata is shared with the static manual inventory. */
 export const INSPIRATION_PREPARATION_PROMPT_SEEDS: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: "inspiration.prepare.organize", promptType: 'generate',
+    scope: 'system', assetId: 'SF-PREP-inspiration.prepare.organize', moduleKey: "inspiration.prepare.organize", promptType: 'generate',
     name: "内置-灵感准备-轻量整理",
     description: "为当前作品生成可编辑确认的轻量整理准备稿。",
     systemPrompt: preparationSystemPrompt("organize"),
@@ -30,7 +30,7 @@ export const INSPIRATION_PREPARATION_PROMPT_SEEDS: PromptSeed[] = [
     variables: ['inspiration', 'userHint'], isActive: true,
   },
   {
-    scope: 'system', moduleKey: "inspiration.prepare.compare", promptType: 'generate',
+    scope: 'system', assetId: 'SF-PREP-inspiration.prepare.compare', moduleKey: "inspiration.prepare.compare", promptType: 'generate',
     name: "内置-灵感准备-方向比较",
     description: "为当前作品生成可编辑确认的方向比较准备稿。",
     systemPrompt: preparationSystemPrompt("compare"),
@@ -38,7 +38,7 @@ export const INSPIRATION_PREPARATION_PROMPT_SEEDS: PromptSeed[] = [
     variables: ['inspiration', 'userHint'], isActive: true,
   },
   {
-    scope: 'system', moduleKey: "inspiration.prepare.deepen", promptType: 'generate',
+    scope: 'system', assetId: 'SF-PREP-inspiration.prepare.deepen', moduleKey: "inspiration.prepare.deepen", promptType: 'generate',
     name: "内置-灵感准备-局部深化",
     description: "为当前作品生成可编辑确认的局部深化准备稿。",
     systemPrompt: preparationSystemPrompt("deepen"),
@@ -46,7 +46,7 @@ export const INSPIRATION_PREPARATION_PROMPT_SEEDS: PromptSeed[] = [
     variables: ['inspiration', 'userHint'], isActive: true,
   },
   {
-    scope: 'system', moduleKey: "inspiration.prepare.position-open", promptType: 'generate',
+    scope: 'system', assetId: 'SF-PREP-inspiration.prepare.position-open', moduleKey: "inspiration.prepare.position-open", promptType: 'generate',
     name: "内置-灵感准备-创作定位·方向未定",
     description: "为当前作品生成可编辑确认的创作定位·方向未定准备稿。",
     systemPrompt: preparationSystemPrompt("position-open"),
@@ -54,7 +54,7 @@ export const INSPIRATION_PREPARATION_PROMPT_SEEDS: PromptSeed[] = [
     variables: ['inspiration', 'userHint'], isActive: true,
   },
   {
-    scope: 'system', moduleKey: "inspiration.prepare.position-defined", promptType: 'generate',
+    scope: 'system', assetId: 'SF-PREP-inspiration.prepare.position-defined', moduleKey: "inspiration.prepare.position-defined", promptType: 'generate',
     name: "内置-灵感准备-创作定位·方向明确",
     description: "为当前作品生成可编辑确认的创作定位·方向明确准备稿。",
     systemPrompt: preparationSystemPrompt("position-defined"),

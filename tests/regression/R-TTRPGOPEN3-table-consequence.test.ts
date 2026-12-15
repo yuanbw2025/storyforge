@@ -1,3 +1,5 @@
+import { tableDisplay } from '../../src/i18n/ttrpg-table-view'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { beforeEach, afterEach, describe, it, expect } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
@@ -28,9 +30,11 @@ describe('R-TTRPGOPEN3 actual host consequence desk and explicit stage closure',
     unknownState.ttrpg!.product.inventory = applyTtrpgItemCommandV2({ state: unknownState.ttrpg!.product.inventory, definitions: Object.fromEntries(rules.items.map(i => [i.key, ttrpgItemDefinitionFromRuleV1(i)])), command: { commandId: 'preview.grant', kind: 'grant', instanceId: 'preview.unknown', definitionRef: rules.items[0].key, ownerRef: 'hero', locationRef: null, quantity: 1, eventId: 'event.1' } }).state
     const owned = unknownState.ttrpg!.product.inventory.items['preview.unknown'];owned.identification = 'unknown'
     const itemEffect = { effectKey: 'private.item.preview', family: 'item' as const, operation: 'item.remove' as const, targetRef: 'hero', itemDefinitionRef: owned.definitionRef, itemInstanceRef: owned.itemInstanceId, destinationRef: null, amount: 1 }
-    const effectInput = { state: unknownState, rules: f.f.runtimePackage.ttrpg!.rulePack.content, actorKey: 'hero', effect: itemEffect, bindings: {}, name: (ref: string | null) => ref === 'hero' ? 'hero' : null }
+    const effectInput = { state: unknownState, rules, actorKey: 'hero', effect: itemEffect, bindings: {}, name: (ref: string | null) => ref === 'hero' ? 'hero' : null }
     const itemName = effectInput.rules.items.find(i => i.key === owned.definitionRef)!.name
-    expect(describeTtrpgOpenHumanEffectV1(effectInput).text).not.toContain(itemName)
+    const unseen = describeTtrpgOpenHumanEffectV1(effectInput)
+    const hidden = describeTtrpgOpenHumanEffectV1({...effectInput, name: () => null})
+    expect(unseen.text).not.toContain(itemName)
     expect(describeTtrpgOpenHumanEffectV1({ ...effectInput, host: true }).text).toContain(itemName)
     expect(JSON.stringify(view)).not.toMatch(/HOST-PRIVATE-REASON|mechanicalStateJson/)
     saveTtrpgOpenPreviewEnabledV1(true)
@@ -50,6 +54,20 @@ describe('R-TTRPGOPEN3 actual host consequence desk and explicit stage closure',
     const request = { bindings: { actor: 'hero' }, alternativeKey: 'large' }
     const draft = (await previewMcpTtrpgEffect(owner, { ...hostRequest, request })).review.effect!.draft!
     expect(draft.lines.join('')).toContain('消耗 2');expect(draft.reviewable).toBe(true)
+    const original = JSON.stringify(draft)
+    for (const locale of ['zh-CN','en','fr','de','it','es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const copy = projectCopyTranslator(locale)
+      const visible = tableDisplay(unseen, locale)
+      expect(visible.text).toContain(copy.text('/source_dd84140d1119c35cfa60a170'))
+      expect(visible.text).not.toContain(itemName)
+      expect(tableDisplay(hidden, locale)).toEqual({ text: copy.text('/source_28d1faa6dc5747b2bb46c847'), reviewable: false })
+      const result = tableDisplay(draft.lines, locale).join(' ')
+      expect(result).toContain(copy.text('/source_10a8a392177db84f56bd1660'))
+      expect(result).toContain('2')
+      expect(result).not.toContain('HOST-PRIVATE-REASON')
+      expect(JSON.stringify(draft)).toBe(original)
+    }
     expect(await readProductRuntimeState(base.sessionId)).toEqual(before)
     const propose = { ...hostRequest, request, requestKey: 'propose-one-native-effect', reviewKey: draft.reviewKey, riskHash: draft.riskHash }
     await expect(previewMcpTtrpgEffect(owner, { ...propose, riskHash: 'f'.repeat(64) })).rejects.toThrow()

@@ -1,58 +1,59 @@
-# Current capabilities and maturity
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="current-capabilities-and-maturity" class="project-doc-anchor" aria-hidden="true"></span><span id="current-product-capabilities-and-maturity" class="project-doc-anchor" aria-hidden="true"></span>Current Product Capabilities and Maturity {#当前产品能力与成熟度}
 
-## Choose an entry using current status
+## <span id="choose-an-entry-using-current-status" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-choose-a-starting-point-now" class="project-doc-anchor" aria-hidden="true"></span>How to choose a starting point now {#当前怎么选入口}
 
-Checked December 2, 2026 at main `b3676f7b`, against the [product catalog](https://github.com/yuanbw2025/storyforge/blob/b3676f7bcbf882d390f6813717a0c715484be677/src/lib/product/product-catalog.ts). Use the product table and [task tutorials](/en/guides/tutorials).
+Verification baseline: 2026-12-02, main branch `b3676f7b`; status was checked against the [current product catalog](https://github.com/yuanbw2025/storyforge/blob/b3676f7bcbf882d390f6813717a0c715484be677/src/lib/product/product-catalog.ts). Start with the product table below, then follow the [task-based tutorials](/en/guides/tutorials) for the steps.
 
-Longform, short fiction, screenplay, comic, motion drama and world engine are cataloged as released; nodes and interactive products are previews, and the market experiment is hidden by default. Distinguish readable old AVG media, manual assembly and currently available production controls. An existing panel does not enable image/voice/sound experiments. Account login/community submission are also separate from experimental commercial marketplaces.
+The catalog lists Long fiction, Short fiction, Screenplay, Comics, Motion comics, and the World Engine as released. Node-based and interactive products are in preview, and marketplace experiments are hidden by default. In AVG, assess separately whether historical media records are readable, whether manual assembly is available, and which production buttons are currently enabled. Seeing a panel does not mean the image, voice-over, or sound production experiments are enabled. Community account sign-in and submissions are also separate from experimental plugins and the commercial marketplace.
 
 
-## Examples are not general-purpose capability
+## <span id="examples-are-not-general-purpose-capability" class="project-doc-anchor" aria-hidden="true"></span><span id="consider-examples-and-general-capabilities-separately" class="project-doc-anchor" aria-hidden="true"></span>Consider examples and general capabilities separately {#示例与通用能力分开看}
 
-[Fog Harbor: The Lost-Tide Bells (雾港：失潮钟声)](/en/guides/examples) is a prepared, no-API work with text-adventure and AVG modes. Being fully playable does not mean all general-purpose game-production capabilities are complete.
+[Fog Harbor: The Bells of the Lost Tide](/en/guides/examples) is a ready-to-play work that requires no API and features text adventure and AVG gameplay. It can be played from start to finish, but that doesn’t mean all general-purpose game creation features are complete.
 
-| Product | Status | Current result and boundary |
+| Product | Status | Current results and limitations |
 | --- | --- | --- |
-| [Step-by-step longform](/en/features/longform/) | Released | Settings through prose, post-chapter review, memory, and revision impact; literary quality needs author judgment |
-| [Short fiction](/en/features/shortform) | Released | Intent through review, targeted rewriting, frozen versions, and export |
-| [Novel to screenplay](/en/features/screenplay) | Released | Frozen sources, professional adaptation, dual review, and screenplay-format export |
-| [Novel to comic](/en/features/comic) | Released | Script, panels, lettering, visuals, and versions; image capabilities depend on the service |
-| [Motion-comic materials](/en/features/motion-drama) | Released | Episodes, storyboards, assets, and per-shot tool packages; no video generation or finished film |
-| [World engine](/en/features/world-engine) | Released | Independent semantic editing, derivation, sealed versions, and neutral reading |
-| [Node authoring](/en/features/nodes) | Preview | Reuses longform capabilities; full cross-mode interoperability remains under validation |
-| [TTRPG](/en/features/interactive/ttrpg) | Preview | Production, open trial, AI hosting, rules, saves, and narration; public online multiplayer is not deployed |
-| [Character chat](/en/features/interactive/character-chat) | Preview | Single-character illustrated technical preview, relationship memory, experience packages, and branches; stable multi-turn/cross-image consistency await acceptance |
-| [AI town](/en/features/interactive/ai-town) | Preview | Resident life, schedules, relationships, and replay; long-term model and asset quality need validation |
-| [Text adventure](/en/features/interactive/text-adventure) | Preview / in development | Professional production, asset review, publishing, and runtime are connected; real-model and human acceptance remain |
-| [AVG](/en/features/interactive/avg) | Preview | Manual assembly, presentation, playtest and recovery; image/voice/sound production is experiment-gated and quality needs per-work acceptance |
-| [Text open world](/en/features/interactive/open-world) | Preview / in development | Dedicated production, player UI, runtime AI, and Salt Ridge showcase are connected; real-provider calibration and human acceptance of both endings remain |
-| Community marketplace | Experimental | Market hidden by default; separate from login/community submission; not evidence of cloud sync or commercial services |
+| [Step-by-step long fiction](/en/features/longform/) | Released | From setup to manuscript, with post-chapter organization, memory, and revision impact; literary quality still requires the author’s judgment |
+| [Short fiction](/en/features/shortform) | Released | From creative intent to editorial review, with targeted rewriting, version freezing, and export |
+| [Novel to screenplay](/en/features/screenplay) | Released | Source freezing, professional adaptation, dual review, and export in screenplay format |
+| [Novel to comics](/en/features/comic) | Released | Scripts, page and panel layouts, lettering, visuals, and versions; image capabilities depend on the service in use |
+| [Motion comic assets](/en/features/motion-drama) | Released | Episodes, storyboards, production assets, and shot-by-shot toolkits; does not include video generation or finished videos |
+| [World engine](/en/features/world-engine) | Released | Standalone semantic editing, derivation, version archiving, and neutral read access |
+| [Node-based writing](/en/features/nodes) | Preview | Reuses long fiction capabilities; full cross-mode interoperability is still being verified |
+| [Tabletop role-playing](/en/features/interactive/ttrpg) | Preview | Creation, open playtesting, AI game mastering, rules, saves, and narration; public online multiplayer is not deployed |
+| [Character chat](/en/features/interactive/character-chat) | Preview | Technical preview of text and images with one character, relationship memory, experience packs, and branches; stable multi-turn conversations and character consistency across images are pending validation |
+| [AI town](/en/features/interactive/ai-town) | Preview | Resident life, schedules, relationships, and replay; long-term model performance and asset quality are pending verification |
+| [Text adventure](/en/features/interactive/text-adventure) | Preview / In development | Professional production, asset review, publishing, and runtime are connected end to end; real models and the experience with human players still need validation |
+| [AVG](/en/features/interactive/avg) | Preview | Manual assembly, staging, playtesting, and resuming; image, voice-over, and sound production are available via experimental toggles, and professional quality must be validated for each work |
+| [Text-based open world](/en/features/interactive/open-world) | Preview / In development | Dedicated authoring, the player interface, runtime AI, and the Salt Ridge demo are integrated; calibration with real models and human playtesting of both endings still need to be completed |
+| Community marketplace | Experimental | The marketplace is hidden by default and is separate from account sign-in and community submissions. Its existence does not imply cloud sync or commercial services |
 
-## Shared boundaries
+## <span id="shared-boundaries" class="project-doc-anchor" aria-hidden="true"></span><span id="boundaries-common-to-all-products" class="project-doc-anchor" aria-hidden="true"></span>Boundaries common to all products {#所有产品共同的边界}
 
-- Core creative data is primarily local; back up before changing environments.
-- AI uses your model service and may incur charges; authors review and confirm candidates.
-- World/work references have explicit versions; later changes do not automatically synchronize everywhere.
-- There is no promise that AI never forgets, works never contradict themselves, or commercial-ready results are automatic.
+- Core creative data is kept primarily on your device. Back it up before switching environments.
+- AI uses your own model service, which may incur charges. The author reviews and confirms candidates.
+- References between worlds and works are explicitly versioned. Later changes are not automatically synchronized everywhere.
+- There is currently no guarantee that AI will never forget, that works will be free of contradictions, or that a finished commercial-grade work will be produced automatically.
 
-Earlier review evidence: [Product catalog](https://github.com/yuanbw2025/storyforge/blob/c101170c/src/lib/product/product-catalog.ts) · [Capability baseline](https://github.com/yuanbw2025/storyforge/blob/c101170c/docs/roadmap/CAPABILITY-BASELINE.md).
+References for early checks: [Product catalog](https://github.com/yuanbw2025/storyforge/blob/c101170c/src/lib/product/product-catalog.ts) · [Capability baseline](https://github.com/yuanbw2025/storyforge/blob/c101170c/docs/roadmap/CAPABILITY-BASELINE.md).
 
-All local branches were also inspected. [Pending development](/en/updates/development-status) separates unmerged work, local-only changes, and historical changes whose equivalence still needs review; these are not counted as delivered mainline capabilities above.
+All local branches were also checked in this round. For work that has not been merged, exists only locally or still needs its historical equivalence checked, see the [development records pending merge](/en/updates/development-status). It is not counted among the main-branch capabilities above.
 
-## November 27 follow-up: covers, complete materials and source editing
+## <span id="november-27-follow-up-covers-complete-materials-and-source-editing" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-update-cover-complete-materials-and-reading-and-editing" class="project-doc-anchor" aria-hidden="true"></span>November 27 update: Cover, complete materials, and reading and editing {#_11月27日追加-封面、完整资料与阅读编辑}
 
-Longform work cards now generate one AI cover, preview it for explicit adoption, and recover returned images or saved responses. See [work covers](/en/features/longform/planning) for current image connections and charges. Old quotas in shared long-content, node and review paths are removed; check automatic output, unknown service capacity and historical tasks in [model configuration](/en/getting-started/model-config). Setting/reference/Codex long fields expand safe Markdown reading and source editing. Project-reference import adds within-work duplicate hints, and My feedback updates offline status promptly. #695 removes old API output settings and remaining review caps; #696 candidate reading waits for actual draft persistence (#681/#685/#688/#689/#691/#692/#693/#694/#695/#696).
+Long fiction project cards can now generate a single AI cover, let you preview and explicitly adopt it, and recover it from a returned image or a saved original response. See [Project covers](/en/features/longform/planning) for current image connections and cost limits. The old quotas for shared long-form content, nodes, and editorial review have been removed. Continue to check [Model configuration](/en/getting-started/model-config) for automatic output, unknown service capacity, and past tasks. Long fields for setting notes, references, and encyclopedia entries now offer broader support for safe Markdown viewing and source editing. Project reference imports now flag duplicates within the work, and “My Feedback” promptly updates its offline status. #695 removes the old API output settings and the remaining review caps. In #696, candidate viewing waits until the draft is actually saved (#681/#685/#688/#689/#691/#692/#693/#694/#695/#696).
 
-This check reaches `27d3dffc`; catalog statuses remain released/preview/experimental as before. Cover recovery engineering evidence, real online generation, visual quality, complete 037 and long-running quality require separate acceptance. Remaining local development is in [development records](/en/updates/development-status).
-
-
-## November 13: current capability review
-
-Explicitly enabled local experimental community/commercial entries retain their original admission settings. Switching accounts/services reads the current relationship before acting; late favorite states cannot submit for another account. Retried long/Chinese forms reuse their original submission ID. Repurchases after refunds use the current valid entitlement while retaining refund history. These remain default-hidden experimental capabilities with no catalog maturity promotion. Sources: [#313](https://github.com/yuanbw2025/storyforge/pull/313), [#338](https://github.com/yuanbw2025/storyforge/pull/338).
-
-This review reaches `c101170c`. Product maturity has not been promoted merely because many repairs merged. Corresponding guides now cover saving, adoption and recovery across longform/nodes, references, world sources, backups, comics/motion drama, interactive products and model configuration. Model content quality, long-running behavior and per-work human review remain separate checks. Entries follow the product catalog's current channel/experimental settings; manual navigation does not bypass source, author-confirmation or budget requirements.
+This review covered changes through `27d3dffc`. No released, preview, or experimental status in the product catalog was promoted. Evidence of cover project recovery, actual online image generation, art quality, the full 037, and long-run quality are each subject to separate acceptance checks. See the [Development log](/en/updates/development-status) for the remaining local development work.
 
 
-> Historical review: November 13, 2026 · then-main baseline: c101170c. Tagged releases, current main, and live deployments may differ; see [version compatibility](/en/updates/compatibility).
+## <span id="november-13-current-capability-review" class="project-doc-anchor" aria-hidden="true"></span><span id="november-13-review-of-current-capabilities" class="project-doc-anchor" aria-hidden="true"></span>November 13: Review of current capabilities {#_11月13日-当前能力核对}
 
-“Released” follows the product catalog: the declared main workflow is available. It does not announce a new semantic version or guarantee model quality. “Preview” has usable implementation but still needs complete-experience validation. “Experimental” is not an everyday-use commitment.
+Experimental community and commerce entry points explicitly enabled locally remain subject to the existing access switches. After an account or service switch, the current relationship is read first; a late favorite status cannot submit a change on behalf of the new account. Retries of long Chinese forms reuse the original submission ID. For a repurchase after a refund, the currently valid entitlement is read and the refund history is retained. These experimental features are hidden by default; their status in the product catalog has not been upgraded. Based on [#313](https://github.com/yuanbw2025/storyforge/pull/313) and [#338](https://github.com/yuanbw2025/storyforge/pull/338).
+
+This review went through `c101170c`: the batch of fixes did not raise the maturity levels in the product catalog. The corresponding guides now reflect saving, adoption, and recovery for long fiction and nodes, reference imports, world sources, backups, comics and motion comics, interactive products, and model configuration. The quality of model-generated content, performance over long runs, and manual acceptance checks for each work are still reviewed separately. Access through entry points follows the product catalog’s current channels and experiment toggles; navigating there manually cannot bypass source, author confirmation, or budget requirements.
+
+
+> Date of the older verification records below: 2026-11-13 · Baseline for main at the time: c101170c. The official release, current main, and live deployment may differ; see the [version notes](/en/updates/compatibility).
+
+“Released” follows the status in the current product catalog. It means the product’s stated main workflow is accessible, not that there’s a new semantic version number or any guarantee of model quality. “Preview” means a working implementation is available, but the full experience still needs verification. “Experimental” makes no promise of suitability for everyday use.

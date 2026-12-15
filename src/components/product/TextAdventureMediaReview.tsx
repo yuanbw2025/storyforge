@@ -1,3 +1,6 @@
+import { productProductionText, productProductionVisualLabel, type ProductProductionKey } from '../../i18n/product-production'
+import { useProductProductionText } from './ProductProductionNotice'
+import type { LangCode } from '../../i18n/catalog'
 import { useEffect, useState } from 'react'
 import {
   readTextAdventureMediaAssetBytesV1,
@@ -41,6 +44,7 @@ export function visualReviewRepairTargets(artifact: ProductProductionReviewArtif
 }
 
 export function TextAdventureMediaThumbnail(props: { scope: WorkspaceScope; asset: TextAdventureMediaAssetV1 }) {
+  const { productText } = useProductProductionText()
   const identity = `${props.scope.projectId}:${props.scope.worldId}:${props.scope.workId}:`
     + `${props.asset.assetKey}:${props.asset.blobObjectId}:${props.asset.contentHash}`
   const [loaded, setLoaded] = useState<{ identity: string; url: string } | null>(null)
@@ -72,16 +76,16 @@ export function TextAdventureMediaThumbnail(props: { scope: WorkspaceScope; asse
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [expanded])
   const url = loaded?.identity === identity ? loaded.url : ''
-  if (failedIdentity === identity) return <div className="flex min-h-40 items-center justify-center bg-error/5 text-[10px] text-error">图片校验失败</div>
-  if (!url) return <div className="flex min-h-40 items-center justify-center bg-bg-surface text-[10px] text-text-muted">正在校验图片…</div>
+  if (failedIdentity === identity) return <div className="flex min-h-40 items-center justify-center bg-error/5 text-[10px] text-error">{productText('panels0')}</div>
+  if (!url) return <div className="flex min-h-40 items-center justify-center bg-bg-surface text-[10px] text-text-muted">{productText('panels1')}</div>
   const altText = String(props.asset.metadata.altText ?? '')
   return <>
     <div className="relative flex min-h-40 items-center justify-center bg-bg-surface p-2">
       <img src={url} alt={altText} className="max-h-[32rem] w-full object-contain" data-testid={`text-adventure-media-image-${props.asset.artifactKey}`} />
-      <button type="button" onClick={() => setExpanded(true)} className="absolute bottom-3 right-3 rounded border border-border bg-bg-base/90 px-2 py-1 text-[10px] text-text-primary shadow" aria-label={`放大查看 ${props.asset.artifactKey}`}>放大原图</button>
+      <button type="button" onClick={() => setExpanded(true)} className="absolute bottom-3 right-3 rounded border border-border bg-bg-base/90 px-2 py-1 text-[10px] text-text-primary shadow" aria-label={productText('panels2', { p0: props.asset.artifactKey })}>{productText('panels3')}</button>
     </div>
-    {expanded && <div role="dialog" aria-modal="true" aria-label={`${props.asset.artifactKey} 原图审查`} className="fixed inset-0 z-50 flex flex-col bg-black/90 p-4" data-testid={`text-adventure-media-lightbox-${props.asset.artifactKey}`}>
-      <div className="mb-3 flex items-center justify-between gap-3 text-xs text-white"><span>{props.asset.artifactKey} · 原比例完整图</span><div className="flex gap-2"><a href={url} target="_blank" rel="noreferrer" className="rounded border border-white/40 px-3 py-1.5">新窗口打开</a><button type="button" onClick={() => setExpanded(false)} className="rounded border border-white/40 px-3 py-1.5">关闭</button></div></div>
+    {expanded && <div role="dialog" aria-modal="true" aria-label={productText('panels4', { p0: props.asset.artifactKey })} className="fixed inset-0 z-50 flex flex-col bg-black/90 p-4" data-testid={`text-adventure-media-lightbox-${props.asset.artifactKey}`}>
+      <div className="mb-3 flex items-center justify-between gap-3 text-xs text-white"><span>{props.asset.artifactKey} {productText('panels5')}</span><div className="flex gap-2"><a href={url} target="_blank" rel="noreferrer" className="rounded border border-white/40 px-3 py-1.5">{productText('panels6')}</a><button type="button" onClick={() => setExpanded(false)} className="rounded border border-white/40 px-3 py-1.5">{productText('panels7')}</button></div></div>
       <img src={url} alt={altText} className="min-h-0 flex-1 object-contain" />
     </div>}
   </>
@@ -157,15 +161,16 @@ export function mediaVisualReviewDisplay(
   }))
 }
 
-export function mediaArtifactPurposeLabel(artifactKey: string): string {
+export function mediaArtifactPurposeLabel(artifactKey: string, locale: LangCode = 'zh-CN'): string {
+  const productText = (key: ProductProductionKey) => productProductionText(locale, key)
   return ({
-    'media.visual.001': '封面与开场背景', 'media.visual.002': '主角视觉锚点',
-    'media.visual.003': '区域地图', 'media.visual.004': '第一幕主线转折 CG',
-    'media.visual.005': '次级区域锚点', 'media.visual.006': '第一件重要物品',
-    'media.visual.007': '核心配角视觉锚点', 'media.visual.008': '第二幕主线转折 CG',
-    'media.visual.009': '辅助角色视觉锚点', 'media.visual.010': '第三幕主线转折 CG',
-    'media.visual.011': '第二件重要物品', 'media.visual.012': '结局后果 CG',
-  } as Record<string, string>)[artifactKey] ?? '插图职责'
+    'media.visual.001': productText('panels8'), 'media.visual.002': productText('panels9'),
+    'media.visual.003': productText('panels10'), 'media.visual.004': productText('panels11'),
+    'media.visual.005': productText('panels12'), 'media.visual.006': productText('panels13'),
+    'media.visual.007': productText('panels14'), 'media.visual.008': productText('panels15'),
+    'media.visual.009': productText('panels16'), 'media.visual.010': productText('panels17'),
+    'media.visual.011': productText('panels18'), 'media.visual.012': productText('panels19'),
+  } as Record<string, string>)[artifactKey] ?? productText('panels20')
 }
 
 export function TextAdventureMediaEvidence({ asset, requirement, visualReview }: {
@@ -173,23 +178,24 @@ export function TextAdventureMediaEvidence({ asset, requirement, visualReview }:
   requirement?: MediaRequirementDisplayV1
   visualReview?: MediaVisualReviewDisplayV1
 }) {
+  const { lang, productText } = useProductProductionText()
   const actualWidth = Number(asset.metadata.width ?? 0)
   const actualHeight = Number(asset.metadata.height ?? 0)
   return <div className="mt-3 grid gap-2 rounded border border-border bg-bg-surface p-3" data-testid={`text-adventure-media-contract-${asset.artifactKey}`}>
-    <p><strong>职责：</strong>{mediaArtifactPurposeLabel(asset.artifactKey)} · {requirement?.mediaKind ?? asset.mediaKind}</p>
-    <p><strong>场景 / 节拍：</strong>{requirement?.sceneTag ?? String(asset.metadata.sceneTag ?? '—')} / {requirement?.beatKey ?? '—'}</p>
-    <p><strong>请求 / 实际尺寸：</strong>{requirement ? `${requirement.width}×${requirement.height}` : '—'} / {actualWidth > 0 && actualHeight > 0 ? `${actualWidth}×${actualHeight}` : '—'}</p>
-    <p><strong>替代文本：</strong>{requirement?.altText ?? String(asset.metadata.altText ?? '—')}</p>
-    <p><strong>角色锚点：</strong>{requirement?.characterAnchorRefs.join('、') || '无'}</p>
-    <div><strong>硬约束：</strong>{requirement?.hardConstraints.length ? <ul className="mt-1 grid gap-1 text-text-muted">{requirement.hardConstraints.map(rule => <li key={rule}>· {rule}</li>)}</ul> : <span className="text-text-muted">无</span>}</div>
+    <p><strong>{productText('panels21')}</strong>{mediaArtifactPurposeLabel(asset.artifactKey, lang)} · {productProductionVisualLabel(requirement?.mediaKind ?? asset.mediaKind, lang)}</p>
+    <p><strong>{productText('panels22')}</strong>{requirement?.sceneTag ?? String(asset.metadata.sceneTag ?? '—')} / {requirement?.beatKey ?? '—'}</p>
+    <p><strong>{productText('panels23')}</strong>{requirement ? `${requirement.width}×${requirement.height}` : '—'} / {actualWidth > 0 && actualHeight > 0 ? `${actualWidth}×${actualHeight}` : '—'}</p>
+    <p><strong>{productText('panels24')}</strong>{requirement?.altText ?? String(asset.metadata.altText ?? '—')}</p>
+    <p><strong>{productText('panels25')}</strong>{requirement?.characterAnchorRefs.join(productText('listSeparator')) || productText('panels26')}</p>
+    <div><strong>{productText('panels27')}</strong>{requirement?.hardConstraints.length ? <ul className="mt-1 grid gap-1 text-text-muted">{requirement.hardConstraints.map(rule => <li key={rule}>· {rule}</li>)}</ul> : <span className="text-text-muted">{productText('panels26')}</span>}</div>
     <div className={`rounded border p-2 ${visualReview?.verdict === 'accept' ? 'border-success/30 bg-success/5' : 'border-accent/30 bg-accent/5'}`}>
-      <p><strong>Visual QA：</strong>{visualReview?.verdict ?? '等待审查'}</p>
+      <p><strong>{productText('visualQaHeading')}</strong>{visualReview ? productProductionVisualLabel(visualReview.verdict, lang) : productText('panels28')}</p>
       {visualReview?.scores && (
         <dl className="mt-1 grid grid-cols-2 gap-1 text-text-muted">
           {Object.entries(visualReview.scores).map(([key, score]) => (
             <div key={key}>
-              <dt className="inline">{key}</dt>
-              <dd className="ml-1 inline font-semibold text-text-primary">{score}/5</dd>
+              <dt className="inline">{productProductionVisualLabel(key, lang)}</dt>
+              <dd className="ml-1 inline font-semibold text-text-primary">{score.toLocaleString(lang)}/5</dd>
             </div>
           ))}
         </dl>
@@ -198,12 +204,12 @@ export function TextAdventureMediaEvidence({ asset, requirement, visualReview }:
         <ul className="mt-2 grid gap-1">
           {visualReview.issues.map((issue, index) => (
             <li key={`${issue.category}:${index}`} className={issue.severity === 'blocking' ? 'text-error' : 'text-accent'}>
-              <strong>{issue.severity} · {issue.category}：</strong>{issue.detail}
-              <span className="block pl-3 text-text-muted">建议：{issue.recommendation}</span>
+              <strong>{productProductionVisualLabel(issue.severity, lang)} · {productProductionVisualLabel(issue.category, lang)}{productText('labelSeparator')}</strong>{issue.detail}
+              <span className="block pl-3 text-text-muted">{productText('panels29')}{issue.recommendation}</span>
             </li>
           ))}
         </ul>
-      ) : visualReview && <p className="mt-1 text-success">未报告问题</p>}
+      ) : visualReview && <p className="mt-1 text-success">{productText('panels30')}</p>}
     </div>
   </div>
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgOpenOperationResumeV1 } from './runtime-commands'
 import { ttrpgOpenTurnCycleMatchesV1 } from './open-turn-settlement'
 import { currentTtrpgOpenPressureEffectReviewV1, ttrpgOpenPressureEffectReviewCurrentV1 } from './open-pressure-effect'
@@ -12,7 +13,7 @@ import { advanceTtrpgOpenSituationsV1, applyTtrpgOpenSituationEffectV1, complete
 export async function resumeTtrpgOpenSituationsV1(input: TtrpgOpenOperationResumeV1) {
   for (let attempt = 0; attempt < 10001; attempt++) {
     const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg), operation = runtime?.openRun?.operations.find(o => o.operationKey === input.operationKey)
-    if (!runtime || !operation || operation.planHash !== input.frozenPlanHash) throw new Error('[ttrpg-situation] 维护操作或冻结计划不存在')
+    if (!runtime || !operation || operation.planHash !== input.frozenPlanHash) throw new SfProjectCopyError("/source_08862c31df9d2965377e58b9", '[ttrpg-situation] 维护操作或冻结计划不存在')
     const next = nextTtrpgOpenOperationStepV1(operation)
     if (operation.status !== 'executing' || next?.kind !== 'situations') return { status: operation.status, nextStepKey: next?.stepKey ?? null }
     const receipt = runtime.openRun!.ruleReceipts.find(r => r.operationKey === operation.operationKey)!
@@ -35,5 +36,5 @@ export async function resumeTtrpgOpenSituationsV1(input: TtrpgOpenOperationResum
     if (key === `${next.stepKey}.receipt`) await completeTtrpgOpenOperationStepV1({ ...command, stepKey: next.stepKey })
     else await advanceTtrpgOpenSituationsV1(command)
   }
-  throw new Error('[ttrpg-situation] 维护恢复超过有界上限')
+  throw new SfProjectCopyError("/source_6a0026ffe67daef0b1623ce9", '[ttrpg-situation] 维护恢复超过有界上限')
 }

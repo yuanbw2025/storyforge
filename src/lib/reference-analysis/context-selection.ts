@@ -1,9 +1,11 @@
-import { REFERENCE_APPLICATION_SKILL } from './content-skill'
+import type { LangCode } from '../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 
 /** Preserve all selected reference analysis units. Request-level reading is accounted for separately. */
-export function selectReferenceMethods(units: string[]): string {
+export function selectReferenceMethods(units: string[], locale: LangCode = 'zh-CN'): string {
   if (!units.length) return ''
-  return `【引用手法：完整已选分析材料，不代表全书事实已核实】\n${REFERENCE_APPLICATION_SKILL}\n${units.join('\n\n')}\n【覆盖：使用 ${units.length}/${units.length} 条完整分析；没有按应用固定条数或长度省略。实际生成任务的选读范围另见 Context Manifest。】`
+  const copy = readPreparedProjectCopy(locale)
+  return copy.text('/source_1c1454b9c1899c8fc096d82b', { p0: copy.text('/source_5b01a9bdd846092533f5e57d'), p1: units.join('\n\n'), p2: units.length, p3: units.length })
 }
 
 /** Interleave first, last, middle to avoid always preferring the opening. */

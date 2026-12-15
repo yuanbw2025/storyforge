@@ -1,20 +1,20 @@
 import type { FieldGenerationMode } from '../../lib/ai/field-generation-context'
+import { useTranslation } from '../../i18n'
+import { masterUITranslator } from '../../i18n/master-ui'
 
 interface Props {
   value: FieldGenerationMode
   onChange: (mode: FieldGenerationMode) => void
 }
 
-const MODES: [FieldGenerationMode, string][] = [
-  ['expand', '扩写'],
-  ['rewrite', '重写'],
-  ['polish', '润色'],
-]
+const MODES: readonly FieldGenerationMode[] = ['expand', 'rewrite', 'polish']
 
 export default function AIFieldModeTabs({ value, onChange }: Props) {
+  const { lang } = useTranslation()
+  const t = masterUITranslator(lang)
   return (
-    <div role="group" aria-label="AI 文字处理方式" className="flex shrink-0 items-center rounded-lg border border-border bg-bg-base p-0.5">
-      {MODES.map(([key, text]) => (
+    <div role="group" aria-label={t('fieldModeAria')} className="flex shrink-0 items-center rounded-lg border border-border bg-bg-base p-0.5">
+      {MODES.map(key => (
         <button
           key={key}
           type="button"
@@ -24,7 +24,7 @@ export default function AIFieldModeTabs({ value, onChange }: Props) {
             value === key ? 'bg-accent font-semibold ring-1 ring-inset ring-accent-hover enabled:hover:bg-accent-hover' : 'text-text-primary enabled:hover:bg-bg-hover'
           }`}
         >
-          {text}
+          {t(`fieldMode_${key}`)}
         </button>
       ))}
     </div>

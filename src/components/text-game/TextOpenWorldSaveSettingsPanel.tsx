@@ -1,5 +1,14 @@
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
+import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   AlertTriangle,
@@ -52,9 +61,9 @@ export interface TextOpenWorldSaveSettingsPanelProps {
 }
 
 interface ConfirmationRequest {
-  title: string
-  detail: string
-  confirmLabel: string
+  title: ReactNode
+  detail: ReactNode
+  confirmLabel: ReactNode
   danger: boolean
   run(): Promise<unknown>
   onSuccess?(): void
@@ -79,43 +88,47 @@ const PURPOSE_ORDER: ReadonlyArray<TextOpenWorldPlayerCheckpointV1['purpose']> =
 ]
 
 function formatTimestamp(timestamp: number): string {
-  if (!Number.isFinite(timestamp) || timestamp < 0) return '时间未知'
-  return new Intl.DateTimeFormat('zh-CN', {
+  if (!Number.isFinite(timestamp) || timestamp < 0) return getSfHelperCopy().text("/source_664939a1fa2ef75573f985fd")
+  return new Intl.DateTimeFormat(getSfDisplayLocale(), {
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hour12: false,
   }).format(new Date(timestamp))
 }
 
 function Summary({ value }: { value: TextOpenWorldPlayerSaveSummaryV1 | null }) {
-  if (!value) return <p className="open-world-save-summary is-unavailable">摘要不可安全读取。</p>
+  if (!value) return <p className="open-world-save-summary is-unavailable"><SfProjectMessage id="/source_6653fded2ed78d4e71482bd3" /></p>
   return <dl className="open-world-save-summary">
-    {value.level != null && <div><dt>等级</dt><dd>{value.level}</dd></div>}
-    {value.regionLabel && <div><dt>地区</dt><dd>{value.regionLabel}</dd></div>}
-    {value.locationLabel && <div><dt>地点</dt><dd>{value.locationLabel}</dd></div>}
-    <div><dt>主线</dt><dd>{value.mainlineLabel}</dd></div>
-    <div><dt>时间</dt><dd>{value.worldTimeLabel}</dd></div>
+    {value.level != null && <div><dt><SfProjectMessage id="/source_337717173807004592120874" /></dt><dd>{value.level}</dd></div>}
+    {value.regionLabel && <div><dt><SfProjectMessage3 id="/source_0fa6dd0ad1b959316d864893" /></dt><dd>{value.regionLabel}</dd></div>}
+    {value.locationLabel && <div><dt><SfProjectMessage4 id="/source_55b8aaed71d132f626a13a11" /></dt><dd>{value.locationLabel}</dd></div>}
+    <div><dt><SfProjectMessage4 id="/source_55e535ba46c8d7ec9d3edd56" /></dt><dd>{value.mainlineLabel}</dd></div>
+    <div><dt><SfProjectMessage3 id="/source_7f5c7c7d5b069c562e15a488" /></dt><dd>{value.worldTimeLabel}</dd></div>
   </dl>
 }
 
 function versionStatus(version: TextOpenWorldPlayerReleaseVersionV1): string {
-  if (version.relationToPinned === 'pinned') return '当前存档固定版本'
-  if (version.relationToPinned === 'older') return '更早的可用版本'
+  if (version.relationToPinned === 'pinned') return getSfHelperCopy().text("/source_b104b9766ef74022ad540294")
+  if (version.relationToPinned === 'older') return getSfHelperCopy().text("/source_51106354ec85488759c5aa12")
   return version.canMigratePinnedSession
-    ? '直接兼容子版本 · 可预演迁移'
+    ? getSfHelperCopy().text("/source_e4edf62abe10489b9d5801b7")
     : version.declaredCompatibleWithPinnedRelease
-      ? '存在兼容声明，但不能从当前版本直接迁移'
-    : '未声明与当前存档兼容'
+      ? getSfHelperCopy().text("/source_1cb0e22be547438cd40db4c2")
+    : getSfHelperCopy().text("/source_6f7a4847307f2a66a60b9cdc")
 }
 
 export default function TextOpenWorldSaveSettingsPanel(
   props: TextOpenWorldSaveSettingsPanelProps,
 ) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+
   const [tab, setTab] = useState<SaveSettingsTab>(props.formalSaveAvailable ? 'saves' : 'versions')
   const [saveName, setSaveName] = useState('')
   const [branchTitle, setBranchTitle] = useState('')
   const [confirmation, setConfirmation] = useState<ConfirmationRequest | null>(null)
   const [operationPending, setOperationPending] = useState(false)
-  const [localError, setLocalError] = useState('')
+  const [localError, setLocalError] = useSfProjectMessageState('')
   const operationRevisionRef = useRef(0)
   const panelRef = useRef<HTMLElement | null>(null)
   const confirmationRef = useRef<HTMLElement | null>(null)
@@ -134,7 +147,7 @@ export default function TextOpenWorldSaveSettingsPanel(
     confirmationReturnFocusRef.current = null
     setOperationPending(false)
     setLocalError('')
-  }, [props.formalSaveAvailable, props.sessionKey])
+  }, [props.formalSaveAvailable, props.sessionKey, setLocalError])
 
   useEffect(() => {
     if (!confirmationOpen || typeof document === 'undefined') return
@@ -183,7 +196,7 @@ export default function TextOpenWorldSaveSettingsPanel(
     }
     catch {
       if (operationRevisionRef.current === revision) {
-        setLocalError('操作未能完成，请确认当前状态后重试。')
+        setLocalError(new SfProjectCopyText("/source_452b92c12cff7f33beecbdd0", '操作未能完成，请确认当前状态后重试。'))
       }
     }
     finally {
@@ -237,10 +250,10 @@ export default function TextOpenWorldSaveSettingsPanel(
   }
 
   const tabs: ReadonlyArray<{ key: SaveSettingsTab; label: string; count?: number; disabled?: boolean }> = [
-    { key: 'saves', label: '存档', count: props.formalSaveAvailable ? currentBranch?.checkpoints.length ?? 0 : undefined, disabled: !props.formalSaveAvailable },
-    { key: 'branches', label: '分支', count: props.formalSaveAvailable ? props.saves.totalBranches : undefined, disabled: !props.formalSaveAvailable },
-    { key: 'versions', label: '版本' },
-    { key: 'settings', label: '设置' },
+    { key: 'saves', label: sfProjectCopy.text("/source_c73a6774d91ca0f610a2d634"), count: props.formalSaveAvailable ? currentBranch?.checkpoints.length ?? 0 : undefined, disabled: !props.formalSaveAvailable },
+    { key: 'branches', label: sfProjectCopy.text("/source_a251448a845f061b697a95ef"), count: props.formalSaveAvailable ? props.saves.totalBranches : undefined, disabled: !props.formalSaveAvailable },
+    { key: 'versions', label: sfProjectCopy.text("/source_5ca4f3850ccc331aaf8a257d") },
+    { key: 'settings', label: sfProjectCopy.text("/source_b2eff15c5c4bb3cfe731be39") },
   ]
 
   return <section
@@ -251,15 +264,15 @@ export default function TextOpenWorldSaveSettingsPanel(
     aria-labelledby="text-open-world-save-settings-heading"
   >
     <header className="open-world-save-settings-heading">
-      <span><Save aria-hidden="true" /><strong id="text-open-world-save-settings-heading">存档、分支与设置</strong></span>
+      <span><Save aria-hidden="true" /><strong id="text-open-world-save-settings-heading"><SfProjectMessage id="/source_939d2b6b04fea4ed0e9ff296" /></strong></span>
       <button
         type="button"
         disabled={disabled}
         onClick={() => void execute(props.onRefresh)}
-      >{disabled ? <Loader2 className="is-spinning" aria-hidden="true" /> : <RefreshCcw aria-hidden="true" />}刷新</button>
+      ><SfProjectMessage id="/source_6e57afd2070814d2db6d10ce" params={{p0: (disabled ? <Loader2 className="is-spinning" aria-hidden="true" /> : <RefreshCcw aria-hidden="true" />)}} /></button>
     </header>
 
-    <nav className="open-world-save-settings-tabs" aria-label="存档与设置分类">
+    <nav className="open-world-save-settings-tabs" aria-label={sfProjectCopy.text("/source_e0baa6dd52af707255a1c37e")}>
       {tabs.map(item => <button
         key={item.key}
         type="button"
@@ -301,7 +314,7 @@ export default function TextOpenWorldSaveSettingsPanel(
           <p id="text-open-world-save-confirmation-detail">{confirmation.detail}</p>
           <span>
             <button type="button" disabled={disabled} onClick={() => void confirmRequestedOperation()}>{confirmation.confirmLabel}</button>
-            <button ref={confirmationCancelRef} type="button" disabled={disabled} onClick={closeConfirmation}>取消</button>
+            <button ref={confirmationCancelRef} type="button" disabled={disabled} onClick={closeConfirmation}><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
           </span>
         </div>
       </section>
@@ -315,7 +328,7 @@ export default function TextOpenWorldSaveSettingsPanel(
               <small>{currentEntry?.group.versionLabel} · {currentEntry?.group.sourceKind}</small>
               <strong>{currentBranch.title}</strong>
             </div>
-            <span>{currentBranch.manualSlots.used}/{currentBranch.manualSlots.limit} 个手动档</span>
+            <span><SfProjectMessage id="/source_b55293cd0e8d259ae7d4bab0" params={{p0: (currentBranch.manualSlots.used), p1: (currentBranch.manualSlots.limit)}} /></span>
           </header>
           <Summary value={currentBranch.summary} />
           <form onSubmit={event => {
@@ -324,7 +337,7 @@ export default function TextOpenWorldSaveSettingsPanel(
             if (!name || disabled || currentBranch.manualSlots.remaining < 1) return
             void execute(() => props.onCreateManualSave(name), () => setSaveName(''))
           }}>
-            <label htmlFor="text-open-world-manual-save-name">为当前进度命名</label>
+            <label htmlFor="text-open-world-manual-save-name"><SfProjectMessage id="/source_24a0bf489b9c95931aaca574" /></label>
             <div>
               <input
                 id="text-open-world-manual-save-name"
@@ -332,12 +345,12 @@ export default function TextOpenWorldSaveSettingsPanel(
                 maxLength={200}
                 disabled={disabled || currentBranch.manualSlots.remaining < 1}
                 onChange={event => setSaveName(event.currentTarget.value)}
-                placeholder={currentBranch.manualSlots.remaining > 0 ? '例如：进入盐渠前' : '20 个手动档已用满'}
+                placeholder={currentBranch.manualSlots.remaining > 0 ? sfProjectCopy2.text("/source_5031f72ccd91d92e7c48883a") : sfProjectCopy2.text("/source_9e6bd04b42fed49a3ede01a6")}
               />
               <button
                 type="submit"
                 disabled={disabled || !saveName.trim() || currentBranch.manualSlots.remaining < 1}
-              ><Save aria-hidden="true" />保存当前进度</button>
+              ><SfProjectMessage id="/source_6bdfa7b2ddb5a9bf7e37813c" params={{p0: (<Save aria-hidden="true" />)}} /></button>
             </div>
           </form>
         </section>
@@ -355,7 +368,7 @@ export default function TextOpenWorldSaveSettingsPanel(
                     <small>{formatTimestamp(checkpoint.createdAt)} · {checkpoint.healthLabel}</small>
                   </div>
                   {checkpoint.health === 'available'
-                    ? <CheckCircle2 aria-label="可读取" />
+                    ? <CheckCircle2 aria-label={sfProjectCopy.text("/source_424b8d2a462ad4441aff8e0c")} />
                     : <AlertTriangle aria-label={checkpoint.healthLabel} />}
                 </header>
                 <Summary value={checkpoint.summary} />
@@ -363,76 +376,75 @@ export default function TextOpenWorldSaveSettingsPanel(
                   <button
                     type="button"
                     disabled={disabled || checkpoint.health !== 'available' || checkpoint.terminal === true}
-                    title={checkpoint.terminal ? '结局后存档只能读取，请选择更早的存档。' : undefined}
+                    title={checkpoint.terminal ? sfProjectCopy2.text("/source_1539c944848465ae1aefadce") : undefined}
                     onClick={() => requestConfirmation({
-                      title: `从“${checkpoint.name}”继续？`,
-                      detail: '当前时间线和之后发生的事件都会保留；系统会从这个存档点建立一条新的时间线分支。',
-                      confirmLabel: '建立分支并继续',
+                      title: <SfProjectMessage id="/source_33541524f01da171cf62ba47" params={{ p0: checkpoint.name }} />,
+                      detail: <SfProjectMessage id="/source_72871bac65d20bbe85af74af" />,
+                      confirmLabel: <SfProjectMessage id="/source_11dbd67d39e2dca9cb890c68" />,
                       danger: false,
                       run: () => props.onForkCheckpoint(
                         checkpoint.actionIdentity.checkpointId!,
                         `${currentBranch.title} · ${checkpoint.name}`,
                       ),
                     })}
-                  ><GitBranch aria-hidden="true" />从此处继续</button>
+                  ><SfProjectMessage id="/source_f14bda695ab426aa286db748" params={{p0: (<GitBranch aria-hidden="true" />)}} /></button>
                   {checkpoint.repairable && <button
                     type="button"
                     disabled={disabled}
                     onClick={() => void execute(() => props.onRepairCheckpoint(checkpoint.actionIdentity.checkpointId!))}
-                  ><ShieldCheck aria-hidden="true" />从规范事件修复</button>}
+                  ><SfProjectMessage id="/source_95872884cdd0da7e9d8324a4" params={{p0: (<ShieldCheck aria-hidden="true" />)}} /></button>}
                   {checkpoint.purpose === 'manual' && <button
                     type="button"
                     disabled={disabled}
                     onClick={() => requestConfirmation({
-                      title: `删除“${checkpoint.name}”？`,
-                      detail: '只删除这个检查点，不会删除所属时间线或正式发布；删除后会释放一个手动档位。',
-                      confirmLabel: '确认删除检查点',
+                      title: <SfProjectMessage id="/source_16f62060635a3885ab8de334" params={{ p0: checkpoint.name }} />,
+                      detail: <SfProjectMessage id="/source_f90232ef2c8d5cad3314bb60" />,
+                      confirmLabel: <SfProjectMessage id="/source_a1292824e0ed3caa930794b1" />,
                       danger: true,
                       run: () => props.onDeleteCheckpoint(checkpoint.actionIdentity.checkpointId!),
                     })}
-                  ><Trash2 aria-hidden="true" />删除</button>}
+                  ><SfProjectMessage id="/source_e4d9a178fa963eefbc2368f5" params={{p0: (<Trash2 aria-hidden="true" />)}} /></button>}
                 </footer>
               </article>)}
             </div>
           </section>
         })}
         {!currentBranch.checkpoints.length && <p className="open-world-save-settings-empty">
-          还没有检查点。旅行完成后会生成轮转自动档；战斗开始前会保留战前重试点。
-        </p>}
-      </> : <p className="open-world-save-settings-empty">当前时间线尚未进入可读取的存档目录。</p>}
+          <SfProjectMessage id="/source_836603dab521b3efa173e051" /></p>}
+      </> : <p className="open-world-save-settings-empty"><SfProjectMessage id="/source_566784c4657670eda58e5aaa" /></p>}
     </div>}
 
     {props.formalSaveAvailable && tab === 'branches' && <div className="open-world-save-settings-content" data-testid="text-open-world-branch-list">
       {currentBranch && <section className="open-world-branch-create">
-        <div><strong>从当前进度建立分支</strong><p>{currentBranch.terminal
-          ? '这条时间线已经抵达结局；请从结局前的存档建立分支。'
-          : '原时间线保持不变；新分支仍固定使用同一个 Release。'}</p></div>
+        <div><strong><SfProjectMessage id="/source_503d4f77d33e5ace24896248" /></strong><p>{currentBranch.terminal
+          ? <SfProjectMessage2 id="/source_c92452899b2960c1b50accf1" />
+          : <SfProjectMessage2 id="/source_e8f852d07a14807c9061484d" />}</p></div>
         <form onSubmit={event => {
           event.preventDefault()
           const title = branchTitle.trim()
           if (!title || disabled || currentBranch.terminal) return
           requestConfirmation({
-            title: `建立“${title}”？`,
-            detail: '系统会先冻结当前进度，再建立新的子时间线；原时间线与其事件不会被覆盖。',
-            confirmLabel: '建立新分支',
+            title: <SfProjectMessage id="/source_e549e6732c66fa12d8b0a30c" params={{ p0: title }} />,
+            detail: <SfProjectMessage id="/source_1a1b3934cf23384b3b421da6" />,
+            confirmLabel: <SfProjectMessage id="/source_cfcf689d4ceed1bb13d5ce27" />,
             danger: false,
             run: () => props.onForkCurrent(title),
             onSuccess: () => setBranchTitle(''),
           })
         }}>
           <input
-            aria-label="新时间线名称"
+            aria-label={sfProjectCopy.text("/source_dae39f1c7f225fc0d632a02e")}
             value={branchTitle}
             maxLength={200}
             disabled={disabled || currentBranch.terminal}
             onChange={event => setBranchTitle(event.currentTarget.value)}
-            placeholder="新时间线名称"
+            placeholder={sfProjectCopy.text("/source_dae39f1c7f225fc0d632a02e")}
           />
-          <button type="submit" disabled={disabled || currentBranch.terminal || !branchTitle.trim()}><GitBranch aria-hidden="true" />建立</button>
+          <button type="submit" disabled={disabled || currentBranch.terminal || !branchTitle.trim()}><SfProjectMessage id="/source_ad5ef3d76d4c3ee5c2ccf605" params={{p0: (<GitBranch aria-hidden="true" />)}} /></button>
         </form>
       </section>}
       {props.saves.groups.map(group => <section className="open-world-branch-group" key={group.uiId}>
-        <header><div><strong>{group.title}</strong><small>{group.versionLabel} · {group.sourceKind}</small></div><span>{group.branchCount} 条时间线</span></header>
+        <header><div><strong>{group.title}</strong><small>{group.versionLabel} · {group.sourceKind}</small></div><span><SfProjectMessage id="/source_c08711743b93c2b7c61dcd9c" params={{p0: (group.branchCount)}} /></span></header>
         <div>
           {group.branches.map(branch => <BranchCard
             key={branch.uiId}
@@ -441,16 +453,16 @@ export default function TextOpenWorldSaveSettingsPanel(
             onSelect={() => void execute(() => props.onSelectBranch(branch.actionIdentity.sessionId))}
             onRepair={() => void execute(() => props.onRepairRuntimeHead(branch.actionIdentity.sessionId))}
             onDelete={() => requestConfirmation({
-              title: `删除时间线“${branch.title}”？`,
-              detail: `这会删除该时间线自己的事件和检查点，但不会删除共享 Release、父时间线或其它分支。${branch.isCurrent ? '删除当前时间线后会返回游戏库。' : ''}如有子分支，它们会保留并成为独立时间线。此操作不可撤销。`,
-              confirmLabel: '确认删除时间线',
+              title: <SfProjectMessage id="/source_7f25fb9b9f2c67a2d8969b96" params={{ p0: branch.title }} />,
+              detail: <SfProjectMessage id="/source_d59f034b91c3cd7172ef25c5" params={{ p0: branch.isCurrent ? <SfProjectMessage id="/source_937601c23321114a57fbebf4" /> : '' }} />,
+              confirmLabel: <SfProjectMessage id="/source_7951d2f274bb111986659e28" />,
               danger: true,
               run: () => props.onDeleteBranch(branch.actionIdentity.sessionId),
             })}
           />)}
         </div>
       </section>)}
-      {!props.saves.groups.length && <p className="open-world-save-settings-empty">没有可显示的正式时间线。</p>}
+      {!props.saves.groups.length && <p className="open-world-save-settings-empty"><SfProjectMessage id="/source_e20fa923d1e4f2de646030de" /></p>}
     </div>}
 
     {tab === 'versions' && <div className="open-world-save-settings-content" data-testid="text-open-world-version-list">
@@ -484,20 +496,18 @@ function BranchCard(props: {
     <header>
       <div>
         <strong>{branch.title}</strong>
-        <small>{branch.relationshipLabel}{branch.parentTitle ? ` · 父分支：${branch.parentTitle}` : ''}</small>
+        <small>{branch.relationshipLabel}{branch.parentTitle ? <SfProjectMessage2 id="/source_e0e5738b08e31631be9e4c3b" params={{p0: (`${(branch.parentTitle)}`)}} /> : ''}</small>
       </div>
-      <span>{branch.isCurrent ? '当前时间线' : branch.statusLabel}</span>
+      <span>{branch.isCurrent ? <SfProjectMessage2 id="/source_2e5430f38c9a932de8f4d343" /> : branch.statusLabel}</span>
     </header>
     <Summary value={branch.summary} />
-    <p className="open-world-branch-health">{branch.runtimeHealthLabel} · {branch.manualSlots.used}/{branch.manualSlots.limit} 个手动档</p>
+    <p className="open-world-branch-health"><SfProjectMessage id="/source_e0e39edecb9f9aedbfbc9a5a" params={{p0: (branch.runtimeHealthLabel), p1: (branch.manualSlots.used), p2: (branch.manualSlots.limit)}} /></p>
     <footer>
       <button type="button" disabled={props.disabled || branch.isCurrent || branch.runtimeHealth === 'damaged'} onClick={props.onSelect}>
-        <History aria-hidden="true" />{branch.isCurrent ? '正在游玩' : '继续此时间线'}
+        <History aria-hidden="true" />{branch.isCurrent ? <SfProjectMessage2 id="/source_8a42dc3971ea07e460a37502" /> : <SfProjectMessage2 id="/source_e751ff8ae665647085f45251" />}
       </button>
-      {branch.runtimeRepairable && <button type="button" disabled={props.disabled} onClick={props.onRepair}>
-        <ShieldCheck aria-hidden="true" />修复运行缓存
-      </button>}
-      <button type="button" disabled={props.disabled} onClick={props.onDelete}><Trash2 aria-hidden="true" />删除时间线</button>
+      {branch.runtimeRepairable && <button type="button" disabled={props.disabled} onClick={props.onRepair}><SfProjectMessage id="/source_b4515ce4c38e288d3975c7d1" params={{p0: (<ShieldCheck aria-hidden="true" />)}} /></button>}
+      <button type="button" disabled={props.disabled} onClick={props.onDelete}><SfProjectMessage id="/source_731eacdea67eff3423fe43fe" params={{p0: (<Trash2 aria-hidden="true" />)}} /></button>
     </footer>
   </article>
 }
@@ -508,33 +518,35 @@ function VersionPanel(props: {
   onPreview?: (targetProductReleaseId: number) => Promise<TextOpenWorldSaveMigrationPreviewV1>
   onMigrate?: (targetProductReleaseId: number, expectedPreviewHash: string) => Promise<unknown>
 }) {
+  useSfFormatLocale()
+
   const [preview, setPreview] = useState<TextOpenWorldSaveMigrationPreviewV1 | null>(null)
   const [acknowledged, setAcknowledged] = useState(false)
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const projection = props.projection
-  if (!projection) return <p className="open-world-save-settings-empty">版本信息正在核验。</p>
+  if (!projection) return <p className="open-world-save-settings-empty"><SfProjectMessage id="/source_04349c23455ce47cd8d33dbd" /></p>
   if (projection.availability === 'build-preview-excluded') return <section className="open-world-version-notice">
     <Settings2 aria-hidden="true" />
-    <div><strong>当前是制作预览</strong><p>制作预览不属于正式版本目录；发布后创建的正式存档才会固定到 Release。</p></div>
+    <div><strong><SfProjectMessage id="/source_8e6c5e5234ccd4db0ffd9b6a" /></strong><p><SfProjectMessage id="/source_a8953714407a4c03ee16f4fa" /></p></div>
   </section>
   if (projection.availability !== 'ready' || !projection.pinnedRelease) return <section className="open-world-version-notice is-danger">
     <AlertTriangle aria-hidden="true" />
-    <div><strong>当前固定版本无法核验</strong><p>{projection.diagnostics[0]?.message ?? '请保留原存档并返回游戏库诊断。'}</p></div>
+    <div><strong><SfProjectMessage id="/source_fa0d5f4996fa66322ce3cf56" /></strong><p>{projection.diagnostics[0]?.message ?? <SfProjectMessage2 id="/source_b5b36fea574eef0e37f81f3e" />}</p></div>
   </section>
   return <>
     <section className="open-world-version-pinned">
       <ShieldCheck aria-hidden="true" />
       <div>
-        <small>当前存档固定版本</small>
-        <strong>{projection.pinnedRelease.label} · v{projection.pinnedRelease.version}</strong>
-        <p>旧存档会继续使用自己的不可变 Release，不会被静默升级。</p>
+        <small><SfProjectMessage id="/source_b104b9766ef74022ad540294" /></small>
+        <strong><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (projection.pinnedRelease.label), p1: (projection.pinnedRelease.version)}} /></strong>
+        <p><SfProjectMessage id="/source_e95413e0bfb3f9adac9b5dfe" /></p>
       </div>
     </section>
     <section className="open-world-version-catalog">
-      <header><strong>同作品正式版本</strong><span>{projection.releases.length}</span></header>
+      <header><strong><SfProjectMessage id="/source_8c09afbfb929be054708a365" /></strong><span>{projection.releases.length}</span></header>
       <div>{projection.releases.map((version, index) => <article key={`${version.version}:${version.createdAt}:${index}`}>
-        <div><strong>{version.label} · v{version.version}</strong><small>{formatTimestamp(version.createdAt)}</small></div>
+        <div><strong><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (version.label), p1: (version.version)}} /></strong><small>{formatTimestamp(version.createdAt)}</small></div>
         <span data-version-relation={version.relationToPinned}>{versionStatus(version)}</span>
         {version.canMigratePinnedSession && props.onPreview && <button
           type="button"
@@ -546,34 +558,31 @@ function VersionPanel(props: {
             setAcknowledged(false)
             void props.onPreview!(version.actionIdentity.productReleaseId)
               .then(setPreview)
-              .catch(() => setError('迁移预演未能通过；原存档没有变化，请刷新版本后重试。'))
+              .catch(() => setError(new SfProjectCopyText("/source_d875621c124e711067d98474", '迁移预演未能通过；原存档没有变化，请刷新版本后重试。')))
               .finally(() => setPending(false))
           }}
-        >{pending ? <Loader2 className="is-spinning" aria-hidden="true" /> : <GitBranch aria-hidden="true" />}预演迁移</button>}
+        ><SfProjectMessage id="/source_ad78a19c7d8b2054c37c518f" params={{p0: (pending ? <Loader2 className="is-spinning" aria-hidden="true" /> : <GitBranch aria-hidden="true" />)}} /></button>}
       </article>)}</div>
     </section>
     {error && <p className="open-world-save-settings-error" role="alert">{error}</p>}
     {preview && <section className="open-world-version-migration-preview" data-testid="text-open-world-version-migration-preview">
       <header>
-        <div><small>迁移预演已通过</small><strong>v{preview.source.releaseVersion} → v{preview.target.releaseVersion}</strong></div>
+        <div><small><SfProjectMessage id="/source_bc0945a1157d62a3193339c0" /></small><strong><SfProjectMessage id="/source_68a045766d683175e65e65a6" params={{p0: (preview.source.releaseVersion), p1: (preview.target.releaseVersion)}} /></strong></div>
         <ShieldCheck aria-hidden="true" />
       </header>
       <dl>
-        <div><dt>玩家等级</dt><dd>{preview.summary.playerLevel}</dd></div>
-        <div><dt>当前位置</dt><dd>{preview.summary.locationLabel}</dd></div>
-        <div><dt>进行中任务</dt><dd>{preview.summary.activeQuestCount}</dd></div>
-        <div><dt>世界分钟</dt><dd>{preview.summary.worldMinute}</dd></div>
+        <div><dt><SfProjectMessage id="/source_bf6705c67a812fbcd0f807ce" /></dt><dd>{preview.summary.playerLevel}</dd></div>
+        <div><dt><SfProjectMessage id="/source_6be6c8248ec61181e81c6aaf" /></dt><dd>{preview.summary.locationLabel}</dd></div>
+        <div><dt><SfProjectMessage id="/source_c1e2f28f4b7aa5d71b58aa6d" /></dt><dd>{preview.summary.activeQuestCount}</dd></div>
+        <div><dt><SfProjectMessage id="/source_e13198544af83597c4a2a02e" /></dt><dd>{preview.summary.worldMinute}</dd></div>
       </dl>
       {preview.warnings.map(warning => <p key={warning}>{warning}</p>)}
-      <label>
-        <input
+      <label><SfProjectMessage id="/source_055f77d912f29be67415e7d6" params={{p0: (<input
           type="checkbox"
           checked={acknowledged}
           disabled={props.disabled || pending}
           onChange={event => setAcknowledged(event.currentTarget.checked)}
-        />
-        我确认创建新版本子时间线，并保留当前旧版本时间线作为可回退原分支。
-      </label>
+        />)}} /></label>
       <button
         type="button"
         disabled={props.disabled || pending || !acknowledged || !props.onMigrate}
@@ -585,19 +594,17 @@ function VersionPanel(props: {
             preview.actionIdentity.targetProductReleaseId,
             preview.previewHash,
           ).catch(() => {
-            setError('迁移提交失败或预演已过期；原存档保持不变，请重新预演。')
+            setError(new SfProjectCopyText("/source_c8fb46d04e784e605d19e406", '迁移提交失败或预演已过期；原存档保持不变，请重新预演。'))
             setPreview(null)
             setAcknowledged(false)
           }).finally(() => setPending(false))
         }}
-      >{pending ? <Loader2 className="is-spinning" aria-hidden="true" /> : <GitBranch aria-hidden="true" />}创建迁移分支并切换</button>
+      ><SfProjectMessage id="/source_52d8c88e67cd66ea9dc28231" params={{p0: (pending ? <Loader2 className="is-spinning" aria-hidden="true" /> : <GitBranch aria-hidden="true" />)}} /></button>
     </section>}
     {!!projection.diagnostics.length && <section className="open-world-version-diagnostics">
-      <strong>被排除的损坏版本</strong>
+      <strong><SfProjectMessage id="/source_a68fa9b62f2e060c9c87d337" /></strong>
       {projection.diagnostics.map((diagnostic, index) => <p key={`${diagnostic.code}:${index}`}>{diagnostic.message}</p>)}
     </section>}
-    <p className="open-world-version-migration-boundary">
-      <AlertTriangle aria-hidden="true" />只有直接子版本通过兼容声明和当前存档的状态级预演后才能迁移；其他版本继续固定旧档，或另开新旅程。
-    </p>
+    <p className="open-world-version-migration-boundary"><SfProjectMessage id="/source_f93bf3e47954c732564023c6" params={{p0: (<AlertTriangle aria-hidden="true" />)}} /></p>
   </>
 }

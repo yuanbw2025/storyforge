@@ -1,0 +1,601 @@
+{
+  "producerCommit": "1fdd9b48e",
+  "producerPath": "src/lib/agent/run/codex-extraction-durable.ts",
+  "producerSHA256": "f3ebe49b72dea0467e5b73991861e42fac717c67f177b4f2d4bbd3940f196e43",
+  "scope": {
+    "projectId": 1,
+    "worldId": 1,
+    "workId": 1
+  },
+  "categoryId": 1,
+  "runId": 1,
+  "candidate": {
+    "version": 1,
+    "kind": "codex-extraction-candidate",
+    "portable": false,
+    "plan": {
+      "version": 1,
+      "kind": "codex-extraction-plan",
+      "portable": false,
+      "runId": 1,
+      "projectId": 1,
+      "worldId": 1,
+      "workId": 1,
+      "request": {
+        "categoryId": 1,
+        "worldGroupId": null,
+        "sourceText": "",
+        "supplementTags": true,
+        "operation": "enrich",
+        "authorRequest": "Propose a new material."
+      },
+      "promptTemplateHash": "87e3501b54349b3f280acf4a3e64a03ba6ddc4a089638fd4a0ed18ee5df6d557",
+      "baselineContextManifestHash": "dee0eb71994a434319481566319619046b3c61c413e992e07f5f41c662170259",
+      "baselineContextHash": "646acf2e7e827e1e40f87109400863c002c8c9fe855243c12bc6630efc5c5d16",
+      "sourceContextManifestHash": "ec596dad7f317fcb2fed5680e2333fd537b277ca6d1e578acf6a9eedc9c34201",
+      "sourceContextHash": "e2d76d9f69f56921803026da1814723bd3146b82430bc1fb4060fa3c902840c7",
+      "sourceTextHash": "3ff5ec04737dd1c42e3133d4b7dd82b8a3daa33996492ea9dabe5b046da22c2c",
+      "gatewaySelectorHash": "3c44c25b8d669bd9237ad5f5282f7c86061542d626914990414d3c2e7cbccbfc",
+      "gatewayTraceHash": "88a5fa5bafd8cdb1b7f2613203f0ea638a4c599919d4d7c7d25454dcaebcb2a9",
+      "gatewayPacket": {
+        "version": "context-packet-v1",
+        "scopeFingerprint": "f38bd6e6d584ca7b5a194889d0c9fb370b0468d7b83ff16005ab116109f6463e",
+        "gatewayVersionHash": "03e8d9158d8b35efb1d5010c82e2ead3c89ff9f325957f96198a65dae59dcd09",
+        "policyHash": "b4ebc6a5ec04953ca5da9ab1103110e172a8121da507e2c1741a3d3944239c99",
+        "sufficiencyReportHash": "ed1c8fa2f0b208f24514ccf36ee03ea5a9549e8f1334245cb3b4f8068857acdf",
+        "retrievalTraceHash": "88a5fa5bafd8cdb1b7f2613203f0ea638a4c599919d4d7c7d25454dcaebcb2a9",
+        "content": "【codex-entry｜词条分类 · 矿物灵材｜full】\n【词条分类 / 矿物灵材】\nbuiltInKey：mineral\ndomain：natural\nfieldSchema：[{\"key\":\"appearance\",\"label\":\"外观\",\"type\":\"longtext\",\"placeholder\":\"形状 / 颜色 / 质感\"},{\"key\":\"rank\",\"label\":\"品级品阶\",\"type\":\"select\",\"options\":[\"凡品\",\"下品\",\"中品\",\"上品\",\"极品\",\"神品\"]},{\"key\":\"effect\",\"label\":\"功效作用\",\"type\":\"longtext\"},{\"key\":\"origin\",\"label\":\"产地分布\",\"type\":\"text\"},{\"key\":\"rarity\",\"label\":\"稀有度\",\"type\":\"select\",\"options\":[\"常见\",\"稀少\",\"罕见\",\"珍稀\",\"绝世\"]},{\"key\":\"craftInto\",\"label\":\"可炼器物\",\"type\":\"ref\",\"refCategory\":\"artifact\",\"refMulti\":true}]\nicon：⛏️\nname：矿物灵材\norder：0\n\n【codex-entry｜矿物灵材 · builtInKey｜summary】\nmineral\n\n【codex-entry｜矿物灵材 · domain｜summary】\nnatural\n\n【codex-entry｜矿物灵材 · fieldSchema｜summary】\n[{\"key\":\"appearance\",\"label\":\"外观\",\"type\":\"longtext\",\"placeholder\":\"形状 / 颜色 / 质感\"},{\"key\":\"rank\",\"label\":\"品级品阶\",\"type\":\"select\",\"options\":[\"凡品\",\"下品\",\"中品\",\"上品\",\"极品\",\"神品\"]},{\"key\":\"effect\",\"label\":\"功效作用\",\"type\":\"longtext\"},{\"key\":\"origin\",\"la…\n\n【codex-entry｜矿物灵材 · icon｜summary】\n⛏️\n\n【codex-entry｜矿物灵材 · name｜summary】\n矿物灵材\n\n【codex-entry｜矿物灵材 · order｜summary】\n0",
+        "sourceRefs": [
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "builtInKey",
+            "revision": 1,
+            "contentHash": "df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f",
+            "anchor": {
+              "start": 0,
+              "end": 7,
+              "quoteHash": "df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "builtInKey",
+            "revision": 1,
+            "contentHash": "df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f",
+            "anchor": {
+              "start": 0,
+              "end": 7,
+              "quoteHash": "df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "domain",
+            "revision": 1,
+            "contentHash": "12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0",
+            "anchor": {
+              "start": 0,
+              "end": 7,
+              "quoteHash": "12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "domain",
+            "revision": 1,
+            "contentHash": "12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0",
+            "anchor": {
+              "start": 0,
+              "end": 7,
+              "quoteHash": "12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "fieldSchema",
+            "revision": 1,
+            "contentHash": "8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6",
+            "anchor": {
+              "start": 0,
+              "end": 439,
+              "quoteHash": "8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "fieldSchema",
+            "revision": 1,
+            "contentHash": "8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6",
+            "anchor": {
+              "start": 0,
+              "end": 439,
+              "quoteHash": "8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "icon",
+            "revision": 1,
+            "contentHash": "0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2",
+            "anchor": {
+              "start": 0,
+              "end": 2,
+              "quoteHash": "0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "icon",
+            "revision": 1,
+            "contentHash": "0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2",
+            "anchor": {
+              "start": 0,
+              "end": 2,
+              "quoteHash": "0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "name",
+            "revision": 1,
+            "contentHash": "870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd",
+            "anchor": {
+              "start": 0,
+              "end": 4,
+              "quoteHash": "870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "name",
+            "revision": 1,
+            "contentHash": "870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd",
+            "anchor": {
+              "start": 0,
+              "end": 4,
+              "quoteHash": "870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "order",
+            "revision": 1,
+            "contentHash": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+            "anchor": {
+              "start": 0,
+              "end": 1,
+              "quoteHash": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+            }
+          },
+          {
+            "table": "codexCategories",
+            "recordId": 1,
+            "field": "order",
+            "revision": 1,
+            "contentHash": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+            "anchor": {
+              "start": 0,
+              "end": 1,
+              "quoteHash": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+            }
+          }
+        ],
+        "contentHash": "86d6b5a79c339774723531704c77408ce61ae82b1417740fd08129b2c8bd13c2",
+        "tokenCount": 419,
+        "packetHash": "95b00c7b2632f7bb55430ced2f0dd009c2311499661ac3188e374f5ad5c95565"
+      },
+      "baseline": {
+        "category": {
+          "id": 1,
+          "ragDocumentId": "res:v1:codex-category:971b70bb-d7d4-4bed-ae3d-4f6cdbc10d53",
+          "name": "矿物灵材",
+          "icon": "⛏️",
+          "domain": "natural",
+          "builtInKey": "mineral",
+          "fieldSchema": "[{\"key\":\"appearance\",\"label\":\"外观\",\"type\":\"longtext\",\"placeholder\":\"形状 / 颜色 / 质感\"},{\"key\":\"rank\",\"label\":\"品级品阶\",\"type\":\"select\",\"options\":[\"凡品\",\"下品\",\"中品\",\"上品\",\"极品\",\"神品\"]},{\"key\":\"effect\",\"label\":\"功效作用\",\"type\":\"longtext\"},{\"key\":\"origin\",\"label\":\"产地分布\",\"type\":\"text\"},{\"key\":\"rarity\",\"label\":\"稀有度\",\"type\":\"select\",\"options\":[\"常见\",\"稀少\",\"罕见\",\"珍稀\",\"绝世\"]},{\"key\":\"craftInto\",\"label\":\"可炼器物\",\"type\":\"ref\",\"refCategory\":\"artifact\",\"refMulti\":true}]",
+          "fields": [
+            {
+              "key": "appearance",
+              "label": "外观",
+              "type": "longtext",
+              "placeholder": "形状 / 颜色 / 质感"
+            },
+            {
+              "key": "rank",
+              "label": "品级品阶",
+              "type": "select",
+              "options": [
+                "凡品",
+                "下品",
+                "中品",
+                "上品",
+                "极品",
+                "神品"
+              ]
+            },
+            {
+              "key": "effect",
+              "label": "功效作用",
+              "type": "longtext"
+            },
+            {
+              "key": "origin",
+              "label": "产地分布",
+              "type": "text"
+            },
+            {
+              "key": "rarity",
+              "label": "稀有度",
+              "type": "select",
+              "options": [
+                "常见",
+                "稀少",
+                "罕见",
+                "珍稀",
+                "绝世"
+              ]
+            },
+            {
+              "key": "craftInto",
+              "label": "可炼器物",
+              "type": "ref",
+              "refCategory": "artifact",
+              "refMulti": true
+            }
+          ],
+          "updatedAt": 1
+        },
+        "entries": []
+      },
+      "baselineHash": "1b8e7e5f56acfa400e182a345c2aaa147c6a75d9bfb2c347fcd47afe513c1555",
+      "chunks": [
+        {
+          "callIndex": 0,
+          "chunkIndex": 0,
+          "chunkCount": 1,
+          "chunkHash": "02fcb2f4c3e61b67a597f6cfaf02818f5cf88e51f8922a6b228110e743a74de9"
+        }
+      ],
+      "planHash": "9169e03e6ce427d3d81e28986a644a00fb89ba8aecd5f320de2338bfa1963e2a"
+    },
+    "calls": [
+      {
+        "callIndex": 0,
+        "promptInputHash": "653c72a69568f7b5c0c596460a29823d6398400295d77f1728a291ff57f69e0b",
+        "outputHash": "2f89bc9642bbb7521b836b19d496cec0f9efde1c1eec50cf9ee5378dfd9e1549",
+        "discoveredHash": "406d0da10127ae84335a705c241a0bbe44c975542a91b96c4494388401a725da"
+      }
+    ],
+    "entries": [
+      {
+        "name": "Old crystal",
+        "icon": "",
+        "summary": "Legacy candidate",
+        "description": "A source-independent AI suggestion.",
+        "fields": {
+          "rank": "凡品"
+        },
+        "tags": [
+          "mineral",
+          "crafting"
+        ],
+        "importance": 2,
+        "evidenceQuotes": [],
+        "provenance": "ai-created-suggestion"
+      }
+    ],
+    "candidateHash": "ced29f7334283cba6abb8c779473d8698a71dd49f9f32f902717d2a71ef30c66"
+  },
+  "tables": {
+    "projects": [
+      {
+        "workspaceUid": "WS-356582b2-4cf1-4989-990c-199b147686b3",
+        "workspacePurpose": "independent-work",
+        "name": "Legacy Codex capture",
+        "enableMultiWorld": false,
+        "activeWorldId": 1,
+        "activeWorkId": 1,
+        "createdAt": 1795983351311,
+        "updatedAt": 1795983351311,
+        "id": 1
+      }
+    ],
+    "worlds": [
+      {
+        "projectId": 1,
+        "identityKind": "workspace-scope",
+        "code": "S-2A46XB-SLYZ5Z",
+        "name": "Legacy Codex capture",
+        "description": "",
+        "currentVersion": 0,
+        "createdAt": 1795983351311,
+        "updatedAt": 1795983351311,
+        "id": 1
+      }
+    ],
+    "works": [
+      {
+        "projectId": 1,
+        "worldId": 1,
+        "code": "WORK-bfab9852-00f9-4d15-a988-58357dffdab5",
+        "kind": "novel",
+        "novelProfile": "long",
+        "title": "Legacy Codex capture",
+        "description": "",
+        "genres": [
+          "fantasy"
+        ],
+        "status": "drafting",
+        "targetWordCount": 100000,
+        "currentWordCount": 0,
+        "includeCultivationProgressInAI": false,
+        "activeCharacterDrivenPlanId": null,
+        "activeNarrativeModuleId": null,
+        "postAdoptionPolicy": "suggest",
+        "postAdoptionTaskTypes": [
+          "organization",
+          "memory",
+          "retrieval",
+          "consistency"
+        ],
+        "postAdoptionBudget": {
+          "maxModelCalls": 2,
+          "maxInputTokens": 48000,
+          "maxOutputTokens": 16000,
+          "maxCostUsd": 0.25,
+          "allowUnknownCost": false
+        },
+        "createdAt": 1795983351311,
+        "updatedAt": 1795983351311,
+        "id": 1
+      }
+    ],
+    "codexCategories": [
+      {
+        "projectId": 1,
+        "domain": "natural",
+        "parentId": null,
+        "name": "矿物灵材",
+        "icon": "⛏️",
+        "builtInKey": "mineral",
+        "fieldSchema": "[{\"key\":\"appearance\",\"label\":\"外观\",\"type\":\"longtext\",\"placeholder\":\"形状 / 颜色 / 质感\"},{\"key\":\"rank\",\"label\":\"品级品阶\",\"type\":\"select\",\"options\":[\"凡品\",\"下品\",\"中品\",\"上品\",\"极品\",\"神品\"]},{\"key\":\"effect\",\"label\":\"功效作用\",\"type\":\"longtext\"},{\"key\":\"origin\",\"label\":\"产地分布\",\"type\":\"text\"},{\"key\":\"rarity\",\"label\":\"稀有度\",\"type\":\"select\",\"options\":[\"常见\",\"稀少\",\"罕见\",\"珍稀\",\"绝世\"]},{\"key\":\"craftInto\",\"label\":\"可炼器物\",\"type\":\"ref\",\"refCategory\":\"artifact\",\"refMulti\":true}]",
+        "order": 0,
+        "createdAt": 1,
+        "updatedAt": 1,
+        "ragDocumentId": "res:v1:codex-category:971b70bb-d7d4-4bed-ae3d-4f6cdbc10d53",
+        "worldId": 1,
+        "id": 1
+      }
+    ],
+    "agentRuns": [
+      {
+        "projectId": 1,
+        "workId": 1,
+        "productRuntimeSessionId": null,
+        "productBuildId": null,
+        "worldGroupId": null,
+        "conversationId": null,
+        "parentRunId": null,
+        "parentRelation": null,
+        "parentReceiptHash": null,
+        "parentArtifactHash": null,
+        "status": "awaiting_confirmation",
+        "contractVersion": 1,
+        "contractJson": "{\"acceptance\":[{\"id\":\"codex.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"codex.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"codex.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":8000,\"maxModelCalls\":1,\"maxOutputTokens\":4000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"codex-enrich-v3\",\"skillId\":\"world-origin.codex-enrich\",\"skillVersion\":1,\"stepId\":\"world-origin:codex-extract\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"根据已登记世界 Canon 为分类 #1 生成可确认的 AI 新建词条建议\",\"permissions\":{\"contextSourceKeys\":[\"ragSelection\"],\"writeTargets\":[{\"fields\":[\"categoryId\",\"name\",\"icon\",\"summary\",\"description\",\"fields\",\"refs\",\"tags\",\"importance\",\"origin\",\"sourceEvidenceQuotes\",\"sourceContentHash\",\"producerRunId\",\"producerCandidateHash\",\"order\",\"worldGroupId\"],\"mode\":\"author-confirmed\",\"table\":\"codexEntries\"}]},\"scope\":{\"projectId\":1,\"worldGroupId\":null},\"verificationPlan\":[{\"criterionIds\":[\"codex.candidate\",\"codex.author\",\"codex.post-state\"],\"id\":\"codex.terminal\",\"kind\":\"terminal\",\"verifier\":\"codex-extraction-terminal-v1\"}],\"version\":1,\"workflowKind\":\"long-running-resumable\"}",
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "generation": 1,
+        "lastSequence": 12,
+        "projectionJson": "{\"errors\":[],\"generation\":1,\"lastCheckpointHash\":\"89cb34d7879ecabb1a85a870b211fbca6bd85dca2f96c00d85d1a8b47ade4a34\",\"lastSequence\":12,\"state\":\"awaiting_confirmation\",\"steps\":{\"world-origin:codex-extract\":{\"attempt\":1,\"candidateHash\":\"ced29f7334283cba6abb8c779473d8698a71dd49f9f32f902717d2a71ef30c66\",\"status\":\"awaiting_confirmation\",\"stepId\":\"world-origin:codex-extract\"}},\"version\":1}",
+        "projectionHash": "b5c865e05c4accb58707d49a9ced721621c5b6abf88763050e45ba6f428fd9a2",
+        "terminalReceiptHash": null,
+        "createdAt": 1795983351352,
+        "updatedAt": 1795983351399,
+        "id": 1
+      }
+    ],
+    "agentRunEvents": [
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 1,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "run.created",
+        "payloadJson": "{\"objectiveHash\":\"c3df780b5e1371365408da20a52fb0bd713016fe5be331ca07f6f9e8f3655b64\"}",
+        "createdAt": 1795983351352,
+        "id": 1
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 2,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "contract.accepted",
+        "payloadJson": "{\"contractJson\":\"{\\\"acceptance\\\":[{\\\"id\\\":\\\"codex.candidate\\\",\\\"kind\\\":\\\"output-present\\\",\\\"required\\\":true},{\\\"id\\\":\\\"codex.author\\\",\\\"kind\\\":\\\"author-confirmed\\\",\\\"required\\\":true},{\\\"id\\\":\\\"codex.post-state\\\",\\\"kind\\\":\\\"post-state-matches\\\",\\\"required\\\":true}],\\\"budget\\\":{\\\"maxAttemptsPerStep\\\":1,\\\"maxInputTokens\\\":8000,\\\"maxModelCalls\\\":1,\\\"maxOutputTokens\\\":4000,\\\"maxProtocolErrors\\\":0,\\\"maxToolCalls\\\":0},\\\"executionBindings\\\":[{\\\"promptVersion\\\":\\\"codex-enrich-v3\\\",\\\"skillId\\\":\\\"world-origin.codex-enrich\\\",\\\"skillVersion\\\":1,\\\"stepId\\\":\\\"world-origin:codex-extract\\\",\\\"toolSchemaHash\\\":\\\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\\\",\\\"toolSchemaVersion\\\":\\\"agent-read-tools-v24-task-policy-read-budget-v1\\\",\\\"version\\\":1}],\\\"failurePolicy\\\":{\\\"onProtocolError\\\":\\\"fail\\\",\\\"onStaleInput\\\":\\\"pause-for-author\\\",\\\"onVerificationFailure\\\":\\\"fail\\\"},\\\"objective\\\":\\\"根据已登记世界 Canon 为分类 #1 生成可确认的 AI 新建词条建议\\\",\\\"permissions\\\":{\\\"contextSourceKeys\\\":[\\\"ragSelection\\\"],\\\"writeTargets\\\":[{\\\"fields\\\":[\\\"categoryId\\\",\\\"name\\\",\\\"icon\\\",\\\"summary\\\",\\\"description\\\",\\\"fields\\\",\\\"refs\\\",\\\"tags\\\",\\\"importance\\\",\\\"origin\\\",\\\"sourceEvidenceQuotes\\\",\\\"sourceContentHash\\\",\\\"producerRunId\\\",\\\"producerCandidateHash\\\",\\\"order\\\",\\\"worldGroupId\\\"],\\\"mode\\\":\\\"author-confirmed\\\",\\\"table\\\":\\\"codexEntries\\\"}]},\\\"scope\\\":{\\\"projectId\\\":1,\\\"worldGroupId\\\":null},\\\"verificationPlan\\\":[{\\\"criterionIds\\\":[\\\"codex.candidate\\\",\\\"codex.author\\\",\\\"codex.post-state\\\"],\\\"id\\\":\\\"codex.terminal\\\",\\\"kind\\\":\\\"terminal\\\",\\\"verifier\\\":\\\"codex-extraction-terminal-v1\\\"}],\\\"version\\\":1,\\\"workflowKind\\\":\\\"long-running-resumable\\\"}\"}",
+        "createdAt": 1795983351352,
+        "id": 2
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 3,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "step.scheduled",
+        "payloadJson": "{\"stepId\":\"world-origin:codex-extract\"}",
+        "createdAt": 1795983351360,
+        "id": 3
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 4,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "step.started",
+        "payloadJson": "{\"attempt\":1,\"stepId\":\"world-origin:codex-extract\"}",
+        "createdAt": 1795983351362,
+        "id": 4
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 5,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "context.assembled",
+        "payloadJson": "{\"attempt\":1,\"manifestHash\":\"dee0eb71994a434319481566319619046b3c61c413e992e07f5f41c662170259\",\"stepId\":\"world-origin:codex-extract\"}",
+        "createdAt": 1795983351364,
+        "id": 5
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 6,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "context.assembled",
+        "payloadJson": "{\"attempt\":1,\"manifestHash\":\"ec596dad7f317fcb2fed5680e2333fd537b277ca6d1e578acf6a9eedc9c34201\",\"stepId\":\"world-origin:codex-extract\"}",
+        "createdAt": 1795983351366,
+        "id": 6
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 7,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "checkpoint.created",
+        "payloadJson": "{\"checkpointHash\":\"d5731d3d801cfe95aea8569bb2886496714dd8dd288e4f37d1049980e7aa1a32\",\"throughSequence\":6}",
+        "createdAt": 1795983351373,
+        "id": 7
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 8,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "model.requested",
+        "payloadJson": "{\"attempt\":1,\"bindingHash\":\"517dfff216ef85eaab4cd59b9ccb4d582d8683bf96543ad9a1c1fc1aa5468bbc\",\"stepId\":\"world-origin:codex-extract\"}",
+        "createdAt": 1795983351380,
+        "id": 8
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 9,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "model.responded",
+        "payloadJson": "{\"attempt\":1,\"outputHash\":\"2f89bc9642bbb7521b836b19d496cec0f9efde1c1eec50cf9ee5378dfd9e1549\",\"stepId\":\"world-origin:codex-extract\"}",
+        "createdAt": 1795983351381,
+        "id": 9
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 10,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "checkpoint.created",
+        "payloadJson": "{\"checkpointHash\":\"044fe8bfc9f3199b8002ea528647415a7ef2d63319c1b9ec737fd84c119cb754\",\"throughSequence\":9}",
+        "createdAt": 1795983351383,
+        "id": 10
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 11,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "candidate.persisted",
+        "payloadJson": "{\"attempt\":1,\"candidateHash\":\"ced29f7334283cba6abb8c779473d8698a71dd49f9f32f902717d2a71ef30c66\",\"requiresConfirmation\":true,\"stepId\":\"world-origin:codex-extract\"}",
+        "createdAt": 1795983351398,
+        "id": 11
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "sequence": 12,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "type": "checkpoint.created",
+        "payloadJson": "{\"checkpointHash\":\"89cb34d7879ecabb1a85a870b211fbca6bd85dca2f96c00d85d1a8b47ade4a34\",\"throughSequence\":11}",
+        "createdAt": 1795983351399,
+        "id": 12
+      }
+    ],
+    "agentRunCheckpoints": [
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "throughSequence": 6,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "checkpointHash": "d5731d3d801cfe95aea8569bb2886496714dd8dd288e4f37d1049980e7aa1a32",
+        "projectionJson": "{\"errors\":[],\"generation\":1,\"lastSequence\":6,\"state\":\"running\",\"steps\":{\"world-origin:codex-extract\":{\"attempt\":1,\"status\":\"running\",\"stepId\":\"world-origin:codex-extract\"}},\"version\":1}",
+        "projectionHash": "5643b3318d7017b63f331db42f3949b71b4fc3f864ec331e9e51f12419945081",
+        "resumePayloadJson": "{\"calls\":[],\"found\":[],\"kind\":\"codex-extraction-progress\",\"nextCallIndex\":0,\"plan\":{\"baseline\":{\"category\":{\"builtInKey\":\"mineral\",\"domain\":\"natural\",\"fieldSchema\":\"[{\\\"key\\\":\\\"appearance\\\",\\\"label\\\":\\\"外观\\\",\\\"type\\\":\\\"longtext\\\",\\\"placeholder\\\":\\\"形状 / 颜色 / 质感\\\"},{\\\"key\\\":\\\"rank\\\",\\\"label\\\":\\\"品级品阶\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"凡品\\\",\\\"下品\\\",\\\"中品\\\",\\\"上品\\\",\\\"极品\\\",\\\"神品\\\"]},{\\\"key\\\":\\\"effect\\\",\\\"label\\\":\\\"功效作用\\\",\\\"type\\\":\\\"longtext\\\"},{\\\"key\\\":\\\"origin\\\",\\\"label\\\":\\\"产地分布\\\",\\\"type\\\":\\\"text\\\"},{\\\"key\\\":\\\"rarity\\\",\\\"label\\\":\\\"稀有度\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"常见\\\",\\\"稀少\\\",\\\"罕见\\\",\\\"珍稀\\\",\\\"绝世\\\"]},{\\\"key\\\":\\\"craftInto\\\",\\\"label\\\":\\\"可炼器物\\\",\\\"type\\\":\\\"ref\\\",\\\"refCategory\\\":\\\"artifact\\\",\\\"refMulti\\\":true}]\",\"fields\":[{\"key\":\"appearance\",\"label\":\"外观\",\"placeholder\":\"形状 / 颜色 / 质感\",\"type\":\"longtext\"},{\"key\":\"rank\",\"label\":\"品级品阶\",\"options\":[\"凡品\",\"下品\",\"中品\",\"上品\",\"极品\",\"神品\"],\"type\":\"select\"},{\"key\":\"effect\",\"label\":\"功效作用\",\"type\":\"longtext\"},{\"key\":\"origin\",\"label\":\"产地分布\",\"type\":\"text\"},{\"key\":\"rarity\",\"label\":\"稀有度\",\"options\":[\"常见\",\"稀少\",\"罕见\",\"珍稀\",\"绝世\"],\"type\":\"select\"},{\"key\":\"craftInto\",\"label\":\"可炼器物\",\"refCategory\":\"artifact\",\"refMulti\":true,\"type\":\"ref\"}],\"icon\":\"⛏️\",\"id\":1,\"name\":\"矿物灵材\",\"ragDocumentId\":\"res:v1:codex-category:971b70bb-d7d4-4bed-ae3d-4f6cdbc10d53\",\"updatedAt\":1},\"entries\":[]},\"baselineContextHash\":\"646acf2e7e827e1e40f87109400863c002c8c9fe855243c12bc6630efc5c5d16\",\"baselineContextManifestHash\":\"dee0eb71994a434319481566319619046b3c61c413e992e07f5f41c662170259\",\"baselineHash\":\"1b8e7e5f56acfa400e182a345c2aaa147c6a75d9bfb2c347fcd47afe513c1555\",\"chunks\":[{\"callIndex\":0,\"chunkCount\":1,\"chunkHash\":\"02fcb2f4c3e61b67a597f6cfaf02818f5cf88e51f8922a6b228110e743a74de9\",\"chunkIndex\":0}],\"gatewayPacket\":{\"content\":\"【codex-entry｜词条分类 · 矿物灵材｜full】\\n【词条分类 / 矿物灵材】\\nbuiltInKey：mineral\\ndomain：natural\\nfieldSchema：[{\\\"key\\\":\\\"appearance\\\",\\\"label\\\":\\\"外观\\\",\\\"type\\\":\\\"longtext\\\",\\\"placeholder\\\":\\\"形状 / 颜色 / 质感\\\"},{\\\"key\\\":\\\"rank\\\",\\\"label\\\":\\\"品级品阶\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"凡品\\\",\\\"下品\\\",\\\"中品\\\",\\\"上品\\\",\\\"极品\\\",\\\"神品\\\"]},{\\\"key\\\":\\\"effect\\\",\\\"label\\\":\\\"功效作用\\\",\\\"type\\\":\\\"longtext\\\"},{\\\"key\\\":\\\"origin\\\",\\\"label\\\":\\\"产地分布\\\",\\\"type\\\":\\\"text\\\"},{\\\"key\\\":\\\"rarity\\\",\\\"label\\\":\\\"稀有度\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"常见\\\",\\\"稀少\\\",\\\"罕见\\\",\\\"珍稀\\\",\\\"绝世\\\"]},{\\\"key\\\":\\\"craftInto\\\",\\\"label\\\":\\\"可炼器物\\\",\\\"type\\\":\\\"ref\\\",\\\"refCategory\\\":\\\"artifact\\\",\\\"refMulti\\\":true}]\\nicon：⛏️\\nname：矿物灵材\\norder：0\\n\\n【codex-entry｜矿物灵材 · builtInKey｜summary】\\nmineral\\n\\n【codex-entry｜矿物灵材 · domain｜summary】\\nnatural\\n\\n【codex-entry｜矿物灵材 · fieldSchema｜summary】\\n[{\\\"key\\\":\\\"appearance\\\",\\\"label\\\":\\\"外观\\\",\\\"type\\\":\\\"longtext\\\",\\\"placeholder\\\":\\\"形状 / 颜色 / 质感\\\"},{\\\"key\\\":\\\"rank\\\",\\\"label\\\":\\\"品级品阶\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"凡品\\\",\\\"下品\\\",\\\"中品\\\",\\\"上品\\\",\\\"极品\\\",\\\"神品\\\"]},{\\\"key\\\":\\\"effect\\\",\\\"label\\\":\\\"功效作用\\\",\\\"type\\\":\\\"longtext\\\"},{\\\"key\\\":\\\"origin\\\",\\\"la…\\n\\n【codex-entry｜矿物灵材 · icon｜summary】\\n⛏️\\n\\n【codex-entry｜矿物灵材 · name｜summary】\\n矿物灵材\\n\\n【codex-entry｜矿物灵材 · order｜summary】\\n0\",\"contentHash\":\"86d6b5a79c339774723531704c77408ce61ae82b1417740fd08129b2c8bd13c2\",\"gatewayVersionHash\":\"03e8d9158d8b35efb1d5010c82e2ead3c89ff9f325957f96198a65dae59dcd09\",\"packetHash\":\"95b00c7b2632f7bb55430ced2f0dd009c2311499661ac3188e374f5ad5c95565\",\"policyHash\":\"b4ebc6a5ec04953ca5da9ab1103110e172a8121da507e2c1741a3d3944239c99\",\"retrievalTraceHash\":\"88a5fa5bafd8cdb1b7f2613203f0ea638a4c599919d4d7c7d25454dcaebcb2a9\",\"scopeFingerprint\":\"f38bd6e6d584ca7b5a194889d0c9fb370b0468d7b83ff16005ab116109f6463e\",\"sourceRefs\":[{\"anchor\":{\"end\":7,\"quoteHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"start\":0},\"contentHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"field\":\"builtInKey\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":7,\"quoteHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"start\":0},\"contentHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"field\":\"builtInKey\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":7,\"quoteHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"start\":0},\"contentHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"field\":\"domain\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":7,\"quoteHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"start\":0},\"contentHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"field\":\"domain\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":439,\"quoteHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"start\":0},\"contentHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"field\":\"fieldSchema\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":439,\"quoteHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"start\":0},\"contentHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"field\":\"fieldSchema\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":2,\"quoteHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"start\":0},\"contentHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"field\":\"icon\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":2,\"quoteHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"start\":0},\"contentHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"field\":\"icon\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":4,\"quoteHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"start\":0},\"contentHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"field\":\"name\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":4,\"quoteHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"start\":0},\"contentHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"field\":\"name\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":1,\"quoteHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"start\":0},\"contentHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"field\":\"order\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":1,\"quoteHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"start\":0},\"contentHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"field\":\"order\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"}],\"sufficiencyReportHash\":\"ed1c8fa2f0b208f24514ccf36ee03ea5a9549e8f1334245cb3b4f8068857acdf\",\"tokenCount\":419,\"version\":\"context-packet-v1\"},\"gatewaySelectorHash\":\"3c44c25b8d669bd9237ad5f5282f7c86061542d626914990414d3c2e7cbccbfc\",\"gatewayTraceHash\":\"88a5fa5bafd8cdb1b7f2613203f0ea638a4c599919d4d7c7d25454dcaebcb2a9\",\"kind\":\"codex-extraction-plan\",\"planHash\":\"9169e03e6ce427d3d81e28986a644a00fb89ba8aecd5f320de2338bfa1963e2a\",\"portable\":false,\"projectId\":1,\"promptTemplateHash\":\"87e3501b54349b3f280acf4a3e64a03ba6ddc4a089638fd4a0ed18ee5df6d557\",\"request\":{\"authorRequest\":\"Propose a new material.\",\"categoryId\":1,\"operation\":\"enrich\",\"sourceText\":\"\",\"supplementTags\":true,\"worldGroupId\":null},\"runId\":1,\"sourceContextHash\":\"e2d76d9f69f56921803026da1814723bd3146b82430bc1fb4060fa3c902840c7\",\"sourceContextManifestHash\":\"ec596dad7f317fcb2fed5680e2333fd537b277ca6d1e578acf6a9eedc9c34201\",\"sourceTextHash\":\"3ff5ec04737dd1c42e3133d4b7dd82b8a3daa33996492ea9dabe5b046da22c2c\",\"version\":1,\"workId\":1,\"worldId\":1},\"portable\":false,\"progressHash\":\"193cb03ca6c7b56773ba6aa7d240033c13cb493dd905899da1b40e157a142b1e\",\"version\":1}",
+        "resumePayloadHash": "42d708b2cf671f804009f2e8f9e6da535e7b2695bc51774dd38ff4ca7fb5f0d4",
+        "createdAt": 1795983351373,
+        "id": 1
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "throughSequence": 9,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "checkpointHash": "044fe8bfc9f3199b8002ea528647415a7ef2d63319c1b9ec737fd84c119cb754",
+        "projectionJson": "{\"errors\":[],\"generation\":1,\"lastCheckpointHash\":\"d5731d3d801cfe95aea8569bb2886496714dd8dd288e4f37d1049980e7aa1a32\",\"lastSequence\":9,\"state\":\"running\",\"steps\":{\"world-origin:codex-extract\":{\"attempt\":1,\"status\":\"running\",\"stepId\":\"world-origin:codex-extract\"}},\"version\":1}",
+        "projectionHash": "e69f98b4bf9aaa757be52bc84fb7b1a1855f883eb54fcb27e25066f571bdeaf4",
+        "resumePayloadJson": "{\"calls\":[{\"callIndex\":0,\"discoveredHash\":\"406d0da10127ae84335a705c241a0bbe44c975542a91b96c4494388401a725da\",\"outputHash\":\"2f89bc9642bbb7521b836b19d496cec0f9efde1c1eec50cf9ee5378dfd9e1549\",\"promptInputHash\":\"653c72a69568f7b5c0c596460a29823d6398400295d77f1728a291ff57f69e0b\"}],\"found\":[{\"description\":\"A source-independent AI suggestion.\",\"evidenceQuotes\":[],\"fields\":{\"rank\":\"凡品\"},\"icon\":\"\",\"importance\":2,\"name\":\"Old crystal\",\"provenance\":\"ai-created-suggestion\",\"summary\":\"Legacy candidate\",\"tags\":[\"mineral\",\"crafting\"]}],\"kind\":\"codex-extraction-progress\",\"nextCallIndex\":1,\"plan\":{\"baseline\":{\"category\":{\"builtInKey\":\"mineral\",\"domain\":\"natural\",\"fieldSchema\":\"[{\\\"key\\\":\\\"appearance\\\",\\\"label\\\":\\\"外观\\\",\\\"type\\\":\\\"longtext\\\",\\\"placeholder\\\":\\\"形状 / 颜色 / 质感\\\"},{\\\"key\\\":\\\"rank\\\",\\\"label\\\":\\\"品级品阶\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"凡品\\\",\\\"下品\\\",\\\"中品\\\",\\\"上品\\\",\\\"极品\\\",\\\"神品\\\"]},{\\\"key\\\":\\\"effect\\\",\\\"label\\\":\\\"功效作用\\\",\\\"type\\\":\\\"longtext\\\"},{\\\"key\\\":\\\"origin\\\",\\\"label\\\":\\\"产地分布\\\",\\\"type\\\":\\\"text\\\"},{\\\"key\\\":\\\"rarity\\\",\\\"label\\\":\\\"稀有度\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"常见\\\",\\\"稀少\\\",\\\"罕见\\\",\\\"珍稀\\\",\\\"绝世\\\"]},{\\\"key\\\":\\\"craftInto\\\",\\\"label\\\":\\\"可炼器物\\\",\\\"type\\\":\\\"ref\\\",\\\"refCategory\\\":\\\"artifact\\\",\\\"refMulti\\\":true}]\",\"fields\":[{\"key\":\"appearance\",\"label\":\"外观\",\"placeholder\":\"形状 / 颜色 / 质感\",\"type\":\"longtext\"},{\"key\":\"rank\",\"label\":\"品级品阶\",\"options\":[\"凡品\",\"下品\",\"中品\",\"上品\",\"极品\",\"神品\"],\"type\":\"select\"},{\"key\":\"effect\",\"label\":\"功效作用\",\"type\":\"longtext\"},{\"key\":\"origin\",\"label\":\"产地分布\",\"type\":\"text\"},{\"key\":\"rarity\",\"label\":\"稀有度\",\"options\":[\"常见\",\"稀少\",\"罕见\",\"珍稀\",\"绝世\"],\"type\":\"select\"},{\"key\":\"craftInto\",\"label\":\"可炼器物\",\"refCategory\":\"artifact\",\"refMulti\":true,\"type\":\"ref\"}],\"icon\":\"⛏️\",\"id\":1,\"name\":\"矿物灵材\",\"ragDocumentId\":\"res:v1:codex-category:971b70bb-d7d4-4bed-ae3d-4f6cdbc10d53\",\"updatedAt\":1},\"entries\":[]},\"baselineContextHash\":\"646acf2e7e827e1e40f87109400863c002c8c9fe855243c12bc6630efc5c5d16\",\"baselineContextManifestHash\":\"dee0eb71994a434319481566319619046b3c61c413e992e07f5f41c662170259\",\"baselineHash\":\"1b8e7e5f56acfa400e182a345c2aaa147c6a75d9bfb2c347fcd47afe513c1555\",\"chunks\":[{\"callIndex\":0,\"chunkCount\":1,\"chunkHash\":\"02fcb2f4c3e61b67a597f6cfaf02818f5cf88e51f8922a6b228110e743a74de9\",\"chunkIndex\":0}],\"gatewayPacket\":{\"content\":\"【codex-entry｜词条分类 · 矿物灵材｜full】\\n【词条分类 / 矿物灵材】\\nbuiltInKey：mineral\\ndomain：natural\\nfieldSchema：[{\\\"key\\\":\\\"appearance\\\",\\\"label\\\":\\\"外观\\\",\\\"type\\\":\\\"longtext\\\",\\\"placeholder\\\":\\\"形状 / 颜色 / 质感\\\"},{\\\"key\\\":\\\"rank\\\",\\\"label\\\":\\\"品级品阶\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"凡品\\\",\\\"下品\\\",\\\"中品\\\",\\\"上品\\\",\\\"极品\\\",\\\"神品\\\"]},{\\\"key\\\":\\\"effect\\\",\\\"label\\\":\\\"功效作用\\\",\\\"type\\\":\\\"longtext\\\"},{\\\"key\\\":\\\"origin\\\",\\\"label\\\":\\\"产地分布\\\",\\\"type\\\":\\\"text\\\"},{\\\"key\\\":\\\"rarity\\\",\\\"label\\\":\\\"稀有度\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"常见\\\",\\\"稀少\\\",\\\"罕见\\\",\\\"珍稀\\\",\\\"绝世\\\"]},{\\\"key\\\":\\\"craftInto\\\",\\\"label\\\":\\\"可炼器物\\\",\\\"type\\\":\\\"ref\\\",\\\"refCategory\\\":\\\"artifact\\\",\\\"refMulti\\\":true}]\\nicon：⛏️\\nname：矿物灵材\\norder：0\\n\\n【codex-entry｜矿物灵材 · builtInKey｜summary】\\nmineral\\n\\n【codex-entry｜矿物灵材 · domain｜summary】\\nnatural\\n\\n【codex-entry｜矿物灵材 · fieldSchema｜summary】\\n[{\\\"key\\\":\\\"appearance\\\",\\\"label\\\":\\\"外观\\\",\\\"type\\\":\\\"longtext\\\",\\\"placeholder\\\":\\\"形状 / 颜色 / 质感\\\"},{\\\"key\\\":\\\"rank\\\",\\\"label\\\":\\\"品级品阶\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"凡品\\\",\\\"下品\\\",\\\"中品\\\",\\\"上品\\\",\\\"极品\\\",\\\"神品\\\"]},{\\\"key\\\":\\\"effect\\\",\\\"label\\\":\\\"功效作用\\\",\\\"type\\\":\\\"longtext\\\"},{\\\"key\\\":\\\"origin\\\",\\\"la…\\n\\n【codex-entry｜矿物灵材 · icon｜summary】\\n⛏️\\n\\n【codex-entry｜矿物灵材 · name｜summary】\\n矿物灵材\\n\\n【codex-entry｜矿物灵材 · order｜summary】\\n0\",\"contentHash\":\"86d6b5a79c339774723531704c77408ce61ae82b1417740fd08129b2c8bd13c2\",\"gatewayVersionHash\":\"03e8d9158d8b35efb1d5010c82e2ead3c89ff9f325957f96198a65dae59dcd09\",\"packetHash\":\"95b00c7b2632f7bb55430ced2f0dd009c2311499661ac3188e374f5ad5c95565\",\"policyHash\":\"b4ebc6a5ec04953ca5da9ab1103110e172a8121da507e2c1741a3d3944239c99\",\"retrievalTraceHash\":\"88a5fa5bafd8cdb1b7f2613203f0ea638a4c599919d4d7c7d25454dcaebcb2a9\",\"scopeFingerprint\":\"f38bd6e6d584ca7b5a194889d0c9fb370b0468d7b83ff16005ab116109f6463e\",\"sourceRefs\":[{\"anchor\":{\"end\":7,\"quoteHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"start\":0},\"contentHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"field\":\"builtInKey\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":7,\"quoteHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"start\":0},\"contentHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"field\":\"builtInKey\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":7,\"quoteHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"start\":0},\"contentHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"field\":\"domain\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":7,\"quoteHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"start\":0},\"contentHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"field\":\"domain\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":439,\"quoteHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"start\":0},\"contentHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"field\":\"fieldSchema\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":439,\"quoteHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"start\":0},\"contentHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"field\":\"fieldSchema\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":2,\"quoteHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"start\":0},\"contentHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"field\":\"icon\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":2,\"quoteHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"start\":0},\"contentHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"field\":\"icon\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":4,\"quoteHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"start\":0},\"contentHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"field\":\"name\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":4,\"quoteHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"start\":0},\"contentHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"field\":\"name\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":1,\"quoteHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"start\":0},\"contentHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"field\":\"order\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":1,\"quoteHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"start\":0},\"contentHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"field\":\"order\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"}],\"sufficiencyReportHash\":\"ed1c8fa2f0b208f24514ccf36ee03ea5a9549e8f1334245cb3b4f8068857acdf\",\"tokenCount\":419,\"version\":\"context-packet-v1\"},\"gatewaySelectorHash\":\"3c44c25b8d669bd9237ad5f5282f7c86061542d626914990414d3c2e7cbccbfc\",\"gatewayTraceHash\":\"88a5fa5bafd8cdb1b7f2613203f0ea638a4c599919d4d7c7d25454dcaebcb2a9\",\"kind\":\"codex-extraction-plan\",\"planHash\":\"9169e03e6ce427d3d81e28986a644a00fb89ba8aecd5f320de2338bfa1963e2a\",\"portable\":false,\"projectId\":1,\"promptTemplateHash\":\"87e3501b54349b3f280acf4a3e64a03ba6ddc4a089638fd4a0ed18ee5df6d557\",\"request\":{\"authorRequest\":\"Propose a new material.\",\"categoryId\":1,\"operation\":\"enrich\",\"sourceText\":\"\",\"supplementTags\":true,\"worldGroupId\":null},\"runId\":1,\"sourceContextHash\":\"e2d76d9f69f56921803026da1814723bd3146b82430bc1fb4060fa3c902840c7\",\"sourceContextManifestHash\":\"ec596dad7f317fcb2fed5680e2333fd537b277ca6d1e578acf6a9eedc9c34201\",\"sourceTextHash\":\"3ff5ec04737dd1c42e3133d4b7dd82b8a3daa33996492ea9dabe5b046da22c2c\",\"version\":1,\"workId\":1,\"worldId\":1},\"portable\":false,\"progressHash\":\"9e528bc0b80eb33f3fce89100b8d32f842415396cd806b9fdcb3d82e6d8375ad\",\"version\":1}",
+        "resumePayloadHash": "b257a9d4ab59dbeee4c3d1a89bf40bb877cb5e9555c03ab6e905c4f27ef05d79",
+        "createdAt": 1795983351383,
+        "id": 2
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "runId": 1,
+        "throughSequence": 11,
+        "generation": 1,
+        "contractHash": "a4642b2cb183f0d6425b590f06e182dc1f8ba398d823b7f3876da3ef34df59c6",
+        "checkpointHash": "89cb34d7879ecabb1a85a870b211fbca6bd85dca2f96c00d85d1a8b47ade4a34",
+        "projectionJson": "{\"errors\":[],\"generation\":1,\"lastCheckpointHash\":\"044fe8bfc9f3199b8002ea528647415a7ef2d63319c1b9ec737fd84c119cb754\",\"lastSequence\":11,\"state\":\"awaiting_confirmation\",\"steps\":{\"world-origin:codex-extract\":{\"attempt\":1,\"candidateHash\":\"ced29f7334283cba6abb8c779473d8698a71dd49f9f32f902717d2a71ef30c66\",\"status\":\"awaiting_confirmation\",\"stepId\":\"world-origin:codex-extract\"}},\"version\":1}",
+        "projectionHash": "420bc09ac8de9f5a71612ed9f4ae7c57907df80bd99d97285d46efcbf898bcef",
+        "resumePayloadJson": "{\"calls\":[{\"callIndex\":0,\"discoveredHash\":\"406d0da10127ae84335a705c241a0bbe44c975542a91b96c4494388401a725da\",\"outputHash\":\"2f89bc9642bbb7521b836b19d496cec0f9efde1c1eec50cf9ee5378dfd9e1549\",\"promptInputHash\":\"653c72a69568f7b5c0c596460a29823d6398400295d77f1728a291ff57f69e0b\"}],\"candidateHash\":\"ced29f7334283cba6abb8c779473d8698a71dd49f9f32f902717d2a71ef30c66\",\"entries\":[{\"description\":\"A source-independent AI suggestion.\",\"evidenceQuotes\":[],\"fields\":{\"rank\":\"凡品\"},\"icon\":\"\",\"importance\":2,\"name\":\"Old crystal\",\"provenance\":\"ai-created-suggestion\",\"summary\":\"Legacy candidate\",\"tags\":[\"mineral\",\"crafting\"]}],\"kind\":\"codex-extraction-candidate\",\"plan\":{\"baseline\":{\"category\":{\"builtInKey\":\"mineral\",\"domain\":\"natural\",\"fieldSchema\":\"[{\\\"key\\\":\\\"appearance\\\",\\\"label\\\":\\\"外观\\\",\\\"type\\\":\\\"longtext\\\",\\\"placeholder\\\":\\\"形状 / 颜色 / 质感\\\"},{\\\"key\\\":\\\"rank\\\",\\\"label\\\":\\\"品级品阶\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"凡品\\\",\\\"下品\\\",\\\"中品\\\",\\\"上品\\\",\\\"极品\\\",\\\"神品\\\"]},{\\\"key\\\":\\\"effect\\\",\\\"label\\\":\\\"功效作用\\\",\\\"type\\\":\\\"longtext\\\"},{\\\"key\\\":\\\"origin\\\",\\\"label\\\":\\\"产地分布\\\",\\\"type\\\":\\\"text\\\"},{\\\"key\\\":\\\"rarity\\\",\\\"label\\\":\\\"稀有度\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"常见\\\",\\\"稀少\\\",\\\"罕见\\\",\\\"珍稀\\\",\\\"绝世\\\"]},{\\\"key\\\":\\\"craftInto\\\",\\\"label\\\":\\\"可炼器物\\\",\\\"type\\\":\\\"ref\\\",\\\"refCategory\\\":\\\"artifact\\\",\\\"refMulti\\\":true}]\",\"fields\":[{\"key\":\"appearance\",\"label\":\"外观\",\"placeholder\":\"形状 / 颜色 / 质感\",\"type\":\"longtext\"},{\"key\":\"rank\",\"label\":\"品级品阶\",\"options\":[\"凡品\",\"下品\",\"中品\",\"上品\",\"极品\",\"神品\"],\"type\":\"select\"},{\"key\":\"effect\",\"label\":\"功效作用\",\"type\":\"longtext\"},{\"key\":\"origin\",\"label\":\"产地分布\",\"type\":\"text\"},{\"key\":\"rarity\",\"label\":\"稀有度\",\"options\":[\"常见\",\"稀少\",\"罕见\",\"珍稀\",\"绝世\"],\"type\":\"select\"},{\"key\":\"craftInto\",\"label\":\"可炼器物\",\"refCategory\":\"artifact\",\"refMulti\":true,\"type\":\"ref\"}],\"icon\":\"⛏️\",\"id\":1,\"name\":\"矿物灵材\",\"ragDocumentId\":\"res:v1:codex-category:971b70bb-d7d4-4bed-ae3d-4f6cdbc10d53\",\"updatedAt\":1},\"entries\":[]},\"baselineContextHash\":\"646acf2e7e827e1e40f87109400863c002c8c9fe855243c12bc6630efc5c5d16\",\"baselineContextManifestHash\":\"dee0eb71994a434319481566319619046b3c61c413e992e07f5f41c662170259\",\"baselineHash\":\"1b8e7e5f56acfa400e182a345c2aaa147c6a75d9bfb2c347fcd47afe513c1555\",\"chunks\":[{\"callIndex\":0,\"chunkCount\":1,\"chunkHash\":\"02fcb2f4c3e61b67a597f6cfaf02818f5cf88e51f8922a6b228110e743a74de9\",\"chunkIndex\":0}],\"gatewayPacket\":{\"content\":\"【codex-entry｜词条分类 · 矿物灵材｜full】\\n【词条分类 / 矿物灵材】\\nbuiltInKey：mineral\\ndomain：natural\\nfieldSchema：[{\\\"key\\\":\\\"appearance\\\",\\\"label\\\":\\\"外观\\\",\\\"type\\\":\\\"longtext\\\",\\\"placeholder\\\":\\\"形状 / 颜色 / 质感\\\"},{\\\"key\\\":\\\"rank\\\",\\\"label\\\":\\\"品级品阶\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"凡品\\\",\\\"下品\\\",\\\"中品\\\",\\\"上品\\\",\\\"极品\\\",\\\"神品\\\"]},{\\\"key\\\":\\\"effect\\\",\\\"label\\\":\\\"功效作用\\\",\\\"type\\\":\\\"longtext\\\"},{\\\"key\\\":\\\"origin\\\",\\\"label\\\":\\\"产地分布\\\",\\\"type\\\":\\\"text\\\"},{\\\"key\\\":\\\"rarity\\\",\\\"label\\\":\\\"稀有度\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"常见\\\",\\\"稀少\\\",\\\"罕见\\\",\\\"珍稀\\\",\\\"绝世\\\"]},{\\\"key\\\":\\\"craftInto\\\",\\\"label\\\":\\\"可炼器物\\\",\\\"type\\\":\\\"ref\\\",\\\"refCategory\\\":\\\"artifact\\\",\\\"refMulti\\\":true}]\\nicon：⛏️\\nname：矿物灵材\\norder：0\\n\\n【codex-entry｜矿物灵材 · builtInKey｜summary】\\nmineral\\n\\n【codex-entry｜矿物灵材 · domain｜summary】\\nnatural\\n\\n【codex-entry｜矿物灵材 · fieldSchema｜summary】\\n[{\\\"key\\\":\\\"appearance\\\",\\\"label\\\":\\\"外观\\\",\\\"type\\\":\\\"longtext\\\",\\\"placeholder\\\":\\\"形状 / 颜色 / 质感\\\"},{\\\"key\\\":\\\"rank\\\",\\\"label\\\":\\\"品级品阶\\\",\\\"type\\\":\\\"select\\\",\\\"options\\\":[\\\"凡品\\\",\\\"下品\\\",\\\"中品\\\",\\\"上品\\\",\\\"极品\\\",\\\"神品\\\"]},{\\\"key\\\":\\\"effect\\\",\\\"label\\\":\\\"功效作用\\\",\\\"type\\\":\\\"longtext\\\"},{\\\"key\\\":\\\"origin\\\",\\\"la…\\n\\n【codex-entry｜矿物灵材 · icon｜summary】\\n⛏️\\n\\n【codex-entry｜矿物灵材 · name｜summary】\\n矿物灵材\\n\\n【codex-entry｜矿物灵材 · order｜summary】\\n0\",\"contentHash\":\"86d6b5a79c339774723531704c77408ce61ae82b1417740fd08129b2c8bd13c2\",\"gatewayVersionHash\":\"03e8d9158d8b35efb1d5010c82e2ead3c89ff9f325957f96198a65dae59dcd09\",\"packetHash\":\"95b00c7b2632f7bb55430ced2f0dd009c2311499661ac3188e374f5ad5c95565\",\"policyHash\":\"b4ebc6a5ec04953ca5da9ab1103110e172a8121da507e2c1741a3d3944239c99\",\"retrievalTraceHash\":\"88a5fa5bafd8cdb1b7f2613203f0ea638a4c599919d4d7c7d25454dcaebcb2a9\",\"scopeFingerprint\":\"f38bd6e6d584ca7b5a194889d0c9fb370b0468d7b83ff16005ab116109f6463e\",\"sourceRefs\":[{\"anchor\":{\"end\":7,\"quoteHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"start\":0},\"contentHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"field\":\"builtInKey\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":7,\"quoteHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"start\":0},\"contentHash\":\"df5878eedaa9a3b2e67e6a442acf4418b26b55adba9c156b70ff0883ed8a2d0f\",\"field\":\"builtInKey\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":7,\"quoteHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"start\":0},\"contentHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"field\":\"domain\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":7,\"quoteHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"start\":0},\"contentHash\":\"12765295db4f1e7911ddb4f051191091a0432570270e1fca2076e718e61ddae0\",\"field\":\"domain\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":439,\"quoteHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"start\":0},\"contentHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"field\":\"fieldSchema\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":439,\"quoteHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"start\":0},\"contentHash\":\"8e7e8fee8e17cdb74e528ff306fd3778c6a5e55d9061a870c98203796adb38d6\",\"field\":\"fieldSchema\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":2,\"quoteHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"start\":0},\"contentHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"field\":\"icon\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":2,\"quoteHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"start\":0},\"contentHash\":\"0222a0be69111027051df2bb3dffbf53db66f87c9977e788e6a42531a9749aa2\",\"field\":\"icon\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":4,\"quoteHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"start\":0},\"contentHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"field\":\"name\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":4,\"quoteHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"start\":0},\"contentHash\":\"870039d05833815f910de9f6a855ef1e2a8302bc2a8063edc17db5a68d2eabdd\",\"field\":\"name\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":1,\"quoteHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"start\":0},\"contentHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"field\":\"order\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"},{\"anchor\":{\"end\":1,\"quoteHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"start\":0},\"contentHash\":\"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\",\"field\":\"order\",\"recordId\":1,\"revision\":1,\"table\":\"codexCategories\"}],\"sufficiencyReportHash\":\"ed1c8fa2f0b208f24514ccf36ee03ea5a9549e8f1334245cb3b4f8068857acdf\",\"tokenCount\":419,\"version\":\"context-packet-v1\"},\"gatewaySelectorHash\":\"3c44c25b8d669bd9237ad5f5282f7c86061542d626914990414d3c2e7cbccbfc\",\"gatewayTraceHash\":\"88a5fa5bafd8cdb1b7f2613203f0ea638a4c599919d4d7c7d25454dcaebcb2a9\",\"kind\":\"codex-extraction-plan\",\"planHash\":\"9169e03e6ce427d3d81e28986a644a00fb89ba8aecd5f320de2338bfa1963e2a\",\"portable\":false,\"projectId\":1,\"promptTemplateHash\":\"87e3501b54349b3f280acf4a3e64a03ba6ddc4a089638fd4a0ed18ee5df6d557\",\"request\":{\"authorRequest\":\"Propose a new material.\",\"categoryId\":1,\"operation\":\"enrich\",\"sourceText\":\"\",\"supplementTags\":true,\"worldGroupId\":null},\"runId\":1,\"sourceContextHash\":\"e2d76d9f69f56921803026da1814723bd3146b82430bc1fb4060fa3c902840c7\",\"sourceContextManifestHash\":\"ec596dad7f317fcb2fed5680e2333fd537b277ca6d1e578acf6a9eedc9c34201\",\"sourceTextHash\":\"3ff5ec04737dd1c42e3133d4b7dd82b8a3daa33996492ea9dabe5b046da22c2c\",\"version\":1,\"workId\":1,\"worldId\":1},\"portable\":false,\"version\":1}",
+        "resumePayloadHash": "6ed5f7ad34ee56ab2444d2a26820feb69880b8bce954ca68e0b72bf8ffbeb6d3",
+        "createdAt": 1795983351399,
+        "id": 3
+      }
+    ]
+  }
+}

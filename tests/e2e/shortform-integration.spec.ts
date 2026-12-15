@@ -1,6 +1,8 @@
 import { registerBrowserFixtureAIConfigV1, gotoWithBrowserFixtureAIConfigV1, reloadWithBrowserFixtureAIConfigV1 } from './helpers/browser-ai-config'
 import { expect, test } from '@playwright/test'
 
+test.use({ locale: 'zh-CN' })
+
 test('shortform drafts and edited AI candidates survive navigation and refresh before explicit adoption',async({page})=>{
   await page.addInitScript(()=>{
     localStorage.setItem('storyforge_guide_completed','e2e')

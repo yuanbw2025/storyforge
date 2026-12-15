@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { countWords } from '../utils/html'
 import { buildBestChapterByOutlineMap } from '../chapters/selectors'
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
@@ -21,6 +23,7 @@ export interface ChapterMatchPreview {
   chapterId: number
   outlineNodeId: number
   title: string
+  generatedTitle?: ProjectCopyText
   count: number
   occurrences: FindReplaceOccurrence[]
 }
@@ -29,7 +32,12 @@ export interface ChapterSearchTarget {
   id: number
   outlineNodeId: number
   title: string
+  generatedTitle?: ProjectCopyText
   content: string
+}
+
+export function chapterMatchTitle(match: ChapterMatchPreview, locale: LangCode): string {
+  return match.generatedTitle?.formatNative(locale) ?? match.title
 }
 
 interface TextMatch {
@@ -62,10 +70,13 @@ export function buildChapterSearchTargets(
       if (outlineNodeId == null) return null
       const chapter = chapterByOutline.get(outlineNodeId)
       if (!chapter?.id) return null
+      const title = entry.outlineNode.title || chapter.title
+      const generatedTitle = !title ? new ProjectCopyText('/source_82477e02e0532c17874bdc2f', `章节#${chapter.id}`, { p0: chapter.id }) : undefined
       return {
         id: chapter.id,
         outlineNodeId,
-        title: entry.outlineNode.title || chapter.title || `章节#${chapter.id}`,
+        title: generatedTitle?.original ?? title,
+        ...(generatedTitle ? { generatedTitle } : {}),
         content: chapter.content || '',
       }
     })
@@ -96,7 +107,7 @@ function findMatchesInText(text: string, options: FindReplaceOptions, budget: Ma
   // matchAll advances empty Unicode matches by a complete code point rather
   // than leaving lastIndex inside a surrogate pair and revisiting its start.
   for (const match of text.matchAll(regex)) {
-    if (--budget.remaining < 0) throw new Error(`单章查找超过 ${MAX_SEARCH_MATCHES} 次匹配，请缩小范围或修改查找条件。`)
+    if (--budget.remaining < 0) throw ((sfErrorP0) => new SfProjectCopyError("/source_d24ff211c431d21bfff3ed56", `单章查找超过 ${sfErrorP0} 次匹配，请缩小范围或修改查找条件。`, {p0: sfErrorP0}))(`${(MAX_SEARCH_MATCHES)}`)
     if (match[0] === '') continue
     const start = match.index
     const end = start + match[0].length
@@ -200,6 +211,7 @@ export function findChapterMatches(
     chapterId: target.id,
     outlineNodeId: target.outlineNodeId,
     title: target.title,
+    ...(target.generatedTitle ? { generatedTitle: target.generatedTitle } : {}),
     count: occurrences.length,
     occurrences,
   }

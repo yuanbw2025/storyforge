@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalStringify } from '../agent/run/hash'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { assertExactRunArtifactBodySafeV1 } from '../memory/evidence-policy'
@@ -30,7 +32,7 @@ export function stringifyAvgExactJsonV1(value: unknown): string {
 function assertKind(value: unknown, kind: AvgVoiceStoredKindV1) {
   if (!['assembly-voice', 'raw-voice'].includes(kind) || !value || typeof value !== 'object' || Array.isArray(value)
     || (value as Record<string, unknown>).schema !== `storyforge.avg.${kind}`
-    || (value as Record<string, unknown>).version !== 1) throw new Error('[avg-voice] 精确存储只接受当前登记的配音包络')
+    || (value as Record<string, unknown>).version !== 1) throw new SfProjectCopyError("/source_7b309b63689a99b8b0014aaa", '[avg-voice] 精确存储只接受当前登记的配音包络')
 }
 
 /** Portable data only, no local IDs/credentials or write authority. An ASCII
@@ -41,7 +43,7 @@ function assertKind(value: unknown, kind: AvgVoiceStoredKindV1) {
 export async function encodeAvgVoiceExactStorageV1(kind: AvgVoiceStoredKindV1, value: unknown): Promise<AvgVoiceExactStorageV1> {
   assertKind(value, kind)
   const payloadJson = stringifyAvgExactJsonV1(value)
-  if (payloadJson.length > AVG_VOICE_EXACT_STORAGE_LIMIT_V1) throw new Error('[avg-voice] 完整配音合同超过精确存储上限；请明确拆批，不能截断保存')
+  if (payloadJson.length > AVG_VOICE_EXACT_STORAGE_LIMIT_V1) throw new SfProjectCopyError("/source_31e06eda1e6751ecc465374c", '[avg-voice] 完整配音合同超过精确存储上限；请明确拆批，不能截断保存')
   return { schema: 'storyforge.avg.exact-voice-storage', version: 1, kind,
     encoding: 'ascii-json-v1', payloadJson, contentHash: await sha256Text(payloadJson) }
 }
@@ -50,22 +52,22 @@ export async function encodeAvgVoiceExactStorageV1(kind: AvgVoiceStoredKindV1, v
  * authorization, execution or adoption. Never reconstruct identity from NFC.
  */
 export function parseAvgVoiceExactStorageV1(value: unknown, kind: AvgVoiceStoredKindV1) {
-  const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'kind', 'encoding', 'payloadJson', 'contentHash'], 'exact voice storage')
-  if (row.schema !== 'storyforge.avg.exact-voice-storage' || row.version !== 1 || row.kind !== kind) throw new Error('[avg-voice] 配音精确存储版本或用途无效')
+  const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'kind', 'encoding', 'payloadJson', 'contentHash'], new SfForwardedCopy("/source_5387b550706e0cb8bfb02d5a",'exact voice storage'))
+  if (row.schema !== 'storyforge.avg.exact-voice-storage' || row.version !== 1 || row.kind !== kind) throw new SfProjectCopyError("/source_9d07b51354bc0be410c25c0f", '[avg-voice] 配音精确存储版本或用途无效')
   const packet: AvgVoiceExactStorageV1 = { schema: row.schema, version: 1, kind,
-    encoding: avgEnum(row.encoding, ['ascii-json-v1'], 'voice storage encoding'),
-    payloadJson: avgText(row.payloadJson, 'voice storage payload', AVG_VOICE_EXACT_STORAGE_LIMIT_V1),
-    contentHash: avgHash(row.contentHash, 'voice storage hash') }
-  if (/[^\u0020-\u007e]/.test(packet.payloadJson)) throw new Error('[avg-voice] 配音存储须为保留原字符的 ASCII JSON')
+    encoding: avgEnum(row.encoding, ['ascii-json-v1'], new SfForwardedCopy("/source_41268331ed25f024326deaaa",'voice storage encoding')),
+    payloadJson: avgText(row.payloadJson, new SfForwardedCopy("/source_36c2ab8dce2ea442e880958b",'voice storage payload'), AVG_VOICE_EXACT_STORAGE_LIMIT_V1),
+    contentHash: avgHash(row.contentHash, new SfForwardedCopy("/source_be90f5ffeb3409dd9ed71030",'voice storage hash')) }
+  if (/[^\u0020-\u007e]/.test(packet.payloadJson)) throw new SfProjectCopyError("/source_2dc5585238c8c7bc4cec9a6f", '[avg-voice] 配音存储须为保留原字符的 ASCII JSON')
   let payload: unknown
-  try { payload = JSON.parse(packet.payloadJson) } catch { throw new Error('[avg-voice] 配音精确存储不是合法 JSON') }
+  try { payload = JSON.parse(packet.payloadJson) } catch { throw new SfProjectCopyError("/source_1b745e680fe6c5fb4cbacbf4", '[avg-voice] 配音精确存储不是合法 JSON') }
   assertKind(payload, kind)
-  if (stringifyAvgExactJsonV1(payload) !== packet.payloadJson) throw new Error('[avg-voice] 配音精确存储不是准确的确定性序列化')
+  if (stringifyAvgExactJsonV1(payload) !== packet.payloadJson) throw new SfProjectCopyError("/source_179800a62a90b5010bd2c32a", '[avg-voice] 配音精确存储不是准确的确定性序列化')
   return { packet, payload }
 }
 
 export async function decodeAvgVoiceExactStorageV1(value: unknown, kind: AvgVoiceStoredKindV1) {
   const parsed = parseAvgVoiceExactStorageV1(value, kind)
-  if (await sha256Text(parsed.packet.payloadJson) !== parsed.packet.contentHash) throw new Error('[avg-voice] 配音精确存储 hash 不一致')
+  if (await sha256Text(parsed.packet.payloadJson) !== parsed.packet.contentHash) throw new SfProjectCopyError("/source_9a929dbbcb8562ef56403957", '[avg-voice] 配音精确存储 hash 不一致')
   return parsed
 }

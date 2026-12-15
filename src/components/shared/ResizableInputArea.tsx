@@ -4,6 +4,8 @@ import {
   type InputAreaBoundsV1, type InputAreaDesiredBoxV1, type InputAreaLayoutOptionsV1,
 } from '../../lib/input-area-layout'
 import { parseCssPixels } from './textarea-scroll'
+import { useTranslation } from '../../i18n'
+import { displayInputArea } from '../../i18n/input-area'
 
 export interface AreaControlV1 {
   ref: RefObject<HTMLTextAreaElement | null>
@@ -34,6 +36,7 @@ const sameBox = (a: InputAreaDesiredBoxV1 | null, b: InputAreaDesiredBoxV1 | nul
 /** Explicitly opted-in display-only shell. Callers retain the same textarea,
  * content events, refs and owner. No global CSS or narrative storage. */
 export default function ResizableInputArea({ options, children, autoHeight, onExternalLeave }: Props) {
+  const { lang } = useTranslation(), t = (key: Parameters<typeof displayInputArea>[1]) => displayInputArea(lang, key)
   const frame = useRef<HTMLDivElement>(null), textarea = useRef<HTMLTextAreaElement>(null)
   const [initialPreference] = useState(() => readInputAreaBoxV1(options.preferenceKey))
   const [desired, setDesired] = useState<InputAreaDesiredBoxV1 | null>(initialPreference.box)
@@ -213,8 +216,8 @@ export default function ResizableInputArea({ options, children, autoHeight, onEx
     <div style={{ width: actual && bounds.width > 0 ? actual.width : '100%', maxWidth: '100%', minWidth: 0 }}>
       {children(control)}
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', maxWidth: '100%', minWidth: 0, visibility: bounds.width > 0 ? undefined : 'hidden' }}>
-        <button type="button" style={buttonStyle} disabled={composing || !desired} onMouseDown={event => event.preventDefault()} onClick={reset}>恢复自适应</button>
-        <button type="button" aria-label="调整输入区大小" aria-expanded={showNudges} title="拖动角柄调整宽高；也可用方向键或点击打开尺寸按钮"
+        <button type="button" style={buttonStyle} disabled={composing || !desired} onMouseDown={event => event.preventDefault()} onClick={reset}>{t('resetAuto')}</button>
+        <button type="button" aria-label={t('resizeLabel')} aria-expanded={showNudges} title={t('resizeHelp')}
           style={{ ...buttonStyle, minHeight: 28, touchAction: 'none', cursor: dragging ? 'nwse-resize' : 'pointer' }} disabled={composing}
           onPointerDown={beginDrag} onMouseDown={event => event.preventDefault()}
           onClick={() => { if (suppressClick.current) suppressClick.current = false; else if (!dragging) setShowNudges(value => !value) }}
@@ -224,11 +227,11 @@ export default function ResizableInputArea({ options, children, autoHeight, onEx
             if (event.key === 'ArrowRight') { event.preventDefault(); nudge(step, 0) }
             if (event.key === 'ArrowUp') { event.preventDefault(); nudge(0, -step) }
             if (event.key === 'ArrowDown') { event.preventDefault(); nudge(0, step) }
-          }} onKeyUp={event => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) flushPersist() }}>调整 ↘</button>
+          }} onKeyUp={event => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) flushPersist() }}>{t('resizeButton')}</button>
       </div>
       {showNudges && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, maxWidth: '100%', minWidth: 0 }}>
-        {([['窄一点', -32, 0], ['宽一点', 32, 0], ['矮一点', 0, -32], ['高一点', 0, 32]] as const).map(([label, width, height]) =>
-          <button key={label} type="button" style={buttonStyle} disabled={composing} onMouseDown={event => event.preventDefault()} onClick={() => nudge(width, height)}>{label}</button>)}
+        {([['narrower', -32, 0], ['wider', 32, 0], ['shorter', 0, -32], ['taller', 0, 32]] as const).map(([key, width, height]) =>
+          <button key={key} type="button" style={buttonStyle} disabled={composing} onMouseDown={event => event.preventDefault()} onClick={() => nudge(width, height)}>{t(key)}</button>)}
       </div>}
     </div>
   </div>

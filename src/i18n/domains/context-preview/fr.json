@@ -1,0 +1,43 @@
+{
+  "sectionTitle": "Aperçu du contexte du chapitre",
+  "purpose": "Usage du contexte",
+  "purposeLabel": "Usage de l’aperçu du contexte",
+  "operationGenerate": "Générer le texte",
+  "operationContinue": "Poursuivre le texte",
+  "operationReview": "Contexte de base de l’évaluation",
+  "refresh": "Actualiser l’aperçu",
+  "snapshotHelp": "Instantané de lecture des données enregistrées. L’exécution formelle vérifie l’enregistrement et fige à nouveau le contexte.",
+  "reviewHelp": "Cet aperçu présente les données de base de l’évaluation. Les consignes supplémentaires, le type de révision et les données spécialisées sont définis au lancement de l’évaluation.",
+  "failed": "Échec de l’aperçu du contexte : {detail}",
+  "loading": "Lecture du contexte du chapitre actuel…",
+  "packetSummary": {
+    "$plural": {
+      "one": "{operation} · {count} fiche d’état lue",
+      "other": "{operation} · {count} fiches d’état lues"
+    }
+  },
+  "dossierHelp": "Le dossier de cohérence est obligatoire et inclut les états valides jusqu’à la limite temporelle de ce chapitre. La sélection des fiches à suivre pour l’organisation ne contrôle pas ces lectures.",
+  "sources": "Voir les données et leurs sources",
+  "operationCode": "Opération : {operation}",
+  "packetHashLabel": "Hachage du paquet :",
+  "stateSourceIds": "ID des sources des fiches d’état : {ids}",
+  "listSeparator": ", ",
+  "none": "Aucun",
+  "focusHeading": "Fiches suivies pour l’organisation de ce chapitre ({matched}/{total})",
+  "collapseFocus": "Réduire les fiches suivies",
+  "expandFocus": "Afficher les fiches suivies pour l’organisation",
+  "focusHelp": "Utilisées uniquement pour l’organisation manuelle de ce chapitre et après adoption. La correspondance automatique et le recours à toutes les fiches en l’absence de correspondance suivent les règles existantes ; vous pouvez ajouter des fiches manuellement.",
+  "cardAria": "Fiche suivie pour l’organisation : {name}",
+  "ruleMatched": "Correspondance par règle",
+  "manualExtra": "Ajout manuel",
+  "loadFailed": "La lecture a échoué. Actualisez l’aperçu.",
+  "errorSelectChapter": "Sélectionnez d’abord un chapitre de l’œuvre actuelle.",
+  "errorWorkMismatch": "Le chapitre actuel n’appartient pas à l’œuvre sélectionnée. Sélectionnez à nouveau le chapitre.",
+  "errorWorkChanged": "L’œuvre a changé. Actualisez l’aperçu du chapitre actuel.",
+  "reviewRequest": "Afficher un aperçu du contexte de rédaction contrôlé du chapitre actuel",
+  "stateWarning": "{detail} Vous pouvez toujours modifier et enregistrer le texte manuellement.",
+  "repairState": "Corriger les champs d’état",
+  "errorSaveBeforeLeave": "Le texte n’a pas été enregistré. Enregistrez-le avant de changer de vue.",
+  "errorSaveAndLeaveFailed": "Le texte n’a pas été enregistré avant le changement de vue. Le texte actuel est conservé.",
+  "candidateUnfinished": "Le traitement du candidat de texte est incomplet : {detail}"
+}

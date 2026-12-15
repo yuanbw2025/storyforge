@@ -1,3 +1,8 @@
+import type { LangCode } from '../i18n/catalog'
+import { LocalizedDomainError } from '../i18n/domain-error'
+import { getProjectCopy } from '../i18n/project-copy-browser'
+import { getLang } from '../i18n'
+import { outlineRulesUiTranslator, OutlineRulesUiErrorV1 } from '../i18n/outline-rules-ui-source'
 import { create } from 'zustand'
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
@@ -80,11 +85,30 @@ async function resolveOwnedPlan(id: number, frozenScope?: WorkspaceScope): Promi
   return { plan, scope }
 }
 
+const planWriteMessages = {
+  unavailable: (locale: LangCode) => getProjectCopy(locale).text('/source_c8382e9ec45012194a7eb98e'),
+  renameWrite: (locale: LangCode) => getProjectCopy(locale).text('/source_c5eb16f8a002093b2e222123'),
+  renameReadback: (locale: LangCode) => getProjectCopy(locale).text('/source_a67a3c6800bced1f1f1d2bff'),
+  scopeMismatch: (locale: LangCode) => getProjectCopy(locale).text('/source_9a8aa3ab7e487253442f484a'),
+  activationReadback: (locale: LangCode) => getProjectCopy(locale).text('/source_4a932cc09d059b4ad12be641'),
+  childCleanup: (locale: LangCode) => getProjectCopy(locale).text('/source_e3138e2ebbcfa81b67c6b3ab'),
+  activePlanCleanup: (locale: LangCode) => getProjectCopy(locale).text('/source_ea929c8718645beeeb2909fb'),
+  deleteReadback: (locale: LangCode) => getProjectCopy(locale).text('/source_2a5f02a148ce65b63f28ad5b'),
+}
+
+// Keep the failure identifiable when a pending operation spans a language change.
+class PlanWriteError extends LocalizedDomainError {
+  constructor(readonly reason: keyof typeof planWriteMessages) {
+    super(planWriteMessages[reason](getLang()))
+  }
+  formatNative(locale: LangCode) { return planWriteMessages[this.reason](locale) }
+}
+
 type PlanTable = typeof db.characterDrivenPlans
 
 async function requireNativePlan(scope: WorkspaceScope, table: PlanTable, id: number) {
   const plan = await table.get(id)
-  if (!plan || !await assertRecordInScope(scope, 'characterDrivenPlans', plan, { owner: 'work' })) throw Error('原方案不存在或不属于当前作品。')
+  if (!plan || !await assertRecordInScope(scope, 'characterDrivenPlans', plan, { owner: 'work' })) throw new PlanWriteError('unavailable')
   return { ...plan, id }
 }
 
@@ -119,7 +143,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
       if (request !== loadSequence) return
       if (observed === inputWriteRevision) break
     }
-    if (observed !== inputWriteRevision) throw new Error('读取期间方案持续变化，请重新读取。')
+    if (observed !== inputWriteRevision) throw new OutlineRulesUiErrorV1('errorPlanReadChanged')
     if (request !== loadSequence) return
     plans.sort((left, right) => right.updatedAt - left.updatedAt)
     const current = get().currentPlanId
@@ -142,13 +166,14 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
   selectPlan: id => set({ currentPlanId: id }),
 
   createPlan: async (projectId, name, authority) => {
+    const locale = getLang()
     const scope = await resolveScope({ projectId, scope: authority?.scope })
     const plan = await commitPlanEdit(scope, authority, async table => {
       const timestamp = now()
       const plans = await table.where('projectId').equals(scope.projectId).toArray()
       const owned = await Promise.all(plans.map(row => assertRecordInScope(scope, 'characterDrivenPlans', row, { owner: 'work' })))
       const id = await table.add(stampNewRecord(scope, 'characterDrivenPlans', {
-        projectId, name: name?.trim() || `角色驱动方案 ${owned.filter(Boolean).length + 1}`,
+        projectId, name: name?.trim() || outlineRulesUiTranslator(locale)('defaultPlan', { number: String(owned.filter(Boolean).length + 1) }),
         arcs: '[]', userHint: '', generatedVolumes: '[]', status: 'draft', version: 1, parentPlanId: null,
         createdAt: timestamp, updatedAt: timestamp,
       } as CharacterDrivenPlan, { owner: 'work' })) as number
@@ -160,7 +185,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
 
   copyAsNewVersion: async (id, authority) => {
     const resolved = await resolveOwnedPlan(id, authority?.scope)
-    if (!resolved?.plan.id) throw new Error('来源方案不存在或不属于当前作品')
+    if (!resolved?.plan.id) throw new OutlineRulesUiErrorV1('errorPlanSource')
     const { scope } = resolved
     const clone = await commitPlanEdit(scope, authority, async table => {
       const source = await requireNativePlan(scope, table, id)
@@ -183,15 +208,15 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
     if (!trimmed) return
     const resolved = await resolveOwnedPlan(id, authority?.scope)
     if (!resolved) {
-      if (authority) throw Error('原方案不存在或不属于当前作品。')
+      if (authority) throw new PlanWriteError('unavailable')
       return
     }
     const { scope } = resolved
     const actual = await commitPlanEdit(scope, authority, async table => {
       await requireNativePlan(scope, table, id)
-      if (await table.update(id, { name: trimmed, updatedAt: now() }) !== 1) throw Error('无法保存原角色驱动方案名称。')
+      if (await table.update(id, { name: trimmed, updatedAt: now() }) !== 1) throw new PlanWriteError('renameWrite')
       const saved = await requireNativePlan(scope, table, id)
-      if (saved.name !== trimmed) throw Error('原角色驱动方案名称未能回读。')
+      if (saved.name !== trimmed) throw new PlanWriteError('renameReadback')
       return { recordId: id, value: saved }
     })
     if (!authority || sameWork(get().loadedScope, scope)) set({ plans: get().plans.map(plan => plan.id === id ? actual : plan) })
@@ -201,15 +226,15 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
     authority?: CharacterDrivenPlanWriteAuthorityV1) => {
     const input = structuredClone(payload), proof = confirmation ? structuredClone(confirmation) : undefined
     const selected = proof ? resolveScopeLike(proof.scope) : resolveOwnedPlan(id).then(resolved => {
-      if (!resolved) throw new Error('方案不存在或不属于当前作品')
+      if (!resolved) throw new OutlineRulesUiErrorV1('errorPlanOwner')
       return resolved.scope
     })
     void selected.catch(() => undefined)
     return coordinatePendingEditV1({ key: `character-driven-inputs:${id}`, persist: async () => {
       const scope = await selected
-      if (authority && (!proof || !sameWork(authority.scope, scope))) throw Error('角色驱动方案的作者核对与作品归属不一致。')
+      if (authority && (!proof || !sameWork(authority.scope, scope))) throw new PlanWriteError('scopeMismatch')
       const parsed = parseCharacterDrivenPlanArcs(input.arcs)
-      if (typeof input.userHint !== 'string') throw new Error('方案作者要求必须是原文。')
+      if (typeof input.userHint !== 'string') throw new OutlineRulesUiErrorV1('errorAuthorText')
       const tables = scopeTransactionTables(db.characterDrivenPlans, db.characters, ...(authority ? [db.snapshots] : []))
       const saved = await db.transaction('rw', tables, transaction => Dexie.waitFor((async () => {
         await resolveScope({ scope }, transaction)
@@ -224,7 +249,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
           characterId: arc.characterId != null && validCharacterIds.has(arc.characterId) ? arc.characterId : null }))
         const patch: Partial<CharacterDrivenPlan> = { arcs: stringifyCharacterDrivenPlanArcs(normalizedArcs), userHint: input.userHint,
           status: 'draft', updatedAt: Math.max(now(), current.updatedAt + 1) }
-        if (await db.characterDrivenPlans.update.bind(table)(id, patch) !== 1) throw new Error('方案输入写入0行，草稿已保留。')
+        if (await db.characterDrivenPlans.update.bind(table)(id, patch) !== 1) throw new OutlineRulesUiErrorV1('errorPlanWriteNone')
         const actual = await requireNativePlan(scope, table, id)
         assertCharacterDrivenInputWrittenV1(actual, current, normalizedArcs, input.userHint)
         if (authority) await authority.record(id, transaction)
@@ -234,11 +259,11 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
       let actual: CharacterDrivenPlan
       try {
         const read = await db.characterDrivenPlans.get(id)
-        if (!read || !await assertRecordInScope(scope, 'characterDrivenPlans', read, { owner: 'work' })) throw new Error('方案提交后归属异常。')
+        if (!read || !await assertRecordInScope(scope, 'characterDrivenPlans', read, { owner: 'work' })) throw new OutlineRulesUiErrorV1('errorPlanReadbackOwner')
         assertCharacterDrivenInputWrittenV1(read, saved, parseCharacterDrivenPlanArcs(saved.arcs), input.userHint)
         actual = read
       } catch (cause) {
-        throw Object.assign(new Error('方案输入已提交，但尚未确认回读；输入已保留，请显式重试。'), { cause, committedCharacterDrivenInputsV1: saved })
+        throw Object.assign(new OutlineRulesUiErrorV1('errorPlanReadback', cause), { cause, committedCharacterDrivenInputsV1: saved })
       }
       if ((sameWork(get().loadedScope, scope) || !get().loadedScope && get().plans.some(plan => plan.id === id && Reflect.get(plan, 'workId') === scope.workId))
         && revision === inputWriteRevision) set({ plans: get().plans.map(plan => plan.id === id ? actual : plan) })
@@ -247,9 +272,9 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
   }) as SavePlanInputs,
 
   saveGenerated: async (id, volumes) => {
-    if (!await resolveOwnedPlan(id)) throw new Error('方案不存在或不属于当前作品')
+    if (!await resolveOwnedPlan(id)) throw new OutlineRulesUiErrorV1('errorPlanOwner')
     const parsed = parseCharacterDrivenPlotVolumes(volumes)
-    if (parsed.length === 0) throw new Error('生成结果没有可保存的有效卷')
+    if (parsed.length === 0) throw new OutlineRulesUiErrorV1('errorPlanNoVolumes')
     const patch: Partial<CharacterDrivenPlan> = {
       generatedVolumes: stringifyCharacterDrivenPlotVolumes(parsed),
       status: 'generated',
@@ -272,7 +297,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
       if (id != null) await requireNativePlan(scope, table, id)
       const works = transaction.table<Work, number>('works')
       if (await works.update(scope.workId, { activeCharacterDrivenPlanId: id, updatedAt: now() }) !== 1
-        || (await works.get(scope.workId))?.activeCharacterDrivenPlanId !== id) throw Error('当前作品的角色驱动方案未能核对。')
+        || (await works.get(scope.workId))?.activeCharacterDrivenPlanId !== id) throw new PlanWriteError('activationReadback')
       return { recordId: id, value: undefined }
     })
     if (!authority || sameWork(get().loadedScope, scope)) set({ activePlanId: id })
@@ -281,7 +306,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
   deletePlan: async (id, authority) => {
     const resolved = await resolveOwnedPlan(id, authority?.scope)
     if (!resolved?.plan.id) {
-      if (authority) throw Error('原方案不存在或不属于当前作品。')
+      if (authority) throw new PlanWriteError('unavailable')
       return
     }
     const { scope } = resolved
@@ -293,15 +318,15 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
       const children = candidates.filter((row, index) => row.id != null && owned[index])
       if (children.length) {
         if (await table.bulkUpdate(children.map(row => ({ key: row.id!, changes: { parentPlanId: null, updatedAt } }))) !== children.length) {
-          throw Error('未能解除原角色驱动方案的子版本引用。')
+          throw new PlanWriteError('childCleanup')
         }
       }
       const works = transaction.table<Work, number>('works')
       if ((await works.get(scope.workId))?.activeCharacterDrivenPlanId === id) {
-        if (await works.update(scope.workId, { activeCharacterDrivenPlanId: null, updatedAt }) !== 1) throw Error('未能解除作品的活动方案。')
+        if (await works.update(scope.workId, { activeCharacterDrivenPlanId: null, updatedAt }) !== 1) throw new PlanWriteError('activePlanCleanup')
       }
       await table.delete(id)
-      if (await table.get(id)) throw Error('原角色驱动方案仍存在。')
+      if (await table.get(id)) throw new PlanWriteError('deleteReadback')
       return { recordId: id, value: undefined }
     })
     if (authority && !sameWork(get().loadedScope, scope)) return

@@ -1,3 +1,7 @@
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, ProjectCopyFragment, projectCopyErrorMessage } from "../../i18n/project-copy-value"
+import { attachCreatorTitleCopy, creatorEntityTitle, creatorDiagnosticRecord, attachCreatorEvidenceError, creatorEvidenceError, creatorAuthorityDiagnostic } from '../../i18n/creator-artifact-messages'
+import type { LangCode } from '../../i18n/catalog'
+import { creatorArtifactLabel } from '../../i18n/creator-artifact-captions.generated'
 import Dexie from 'dexie'
 import { readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { agentRunUtf8ByteLengthV1 } from '../agent/run/checkpoint-contract'
@@ -500,7 +504,7 @@ interface EntityCollectionSpecV1 {
   kind: TextOpenWorldGovernedEntityKindV1
   rank: number
   staticKey?: string
-  title?: string
+  title?: string | ProjectCopyFragment
   references?: EntityReferenceSpecV1[]
 }
 
@@ -565,10 +569,10 @@ const ref = (
 
 const ENTITY_COLLECTIONS: Record<string, EntityCollectionSpecV1[]> = {
   'text-open-world.protagonist-asset': [
-    { path: [], kind: 'character', rank: 30, staticKey: 'text-open-world.protagonist-asset.root', title: '玩家主角' },
+    { path: [], kind: 'character', rank: 30, staticKey: 'text-open-world.protagonist-asset.root', title: new SfProjectCopyText("/source_3c3633d7ce85fb6b147e217e", '玩家主角') },
   ],
   'text-open-world.story-arc': [
-    { path: [], kind: 'story', rank: 10, staticKey: 'text-open-world.story-arc.root', title: '核心故事弧' },
+    { path: [], kind: 'story', rank: 10, staticKey: 'text-open-world.story-arc.root', title: new SfProjectCopyText("/source_e72c6cbacaf91a64da1b6e6c", '核心故事弧') },
     { path: ['macroBeats'], kind: 'story-beat', rank: 10, references: [
       ref('承诺设置', 'promise', ['text-open-world.narrative-promises'], 'promiseSetupKeys'),
       ref('承诺回调', 'promise', ['text-open-world.narrative-promises'], 'promiseCallbackKeys'),
@@ -949,7 +953,7 @@ function displayFields(
   return result
 }
 
-function titleOf(value: Record<string, unknown>, fallback: string): string {
+function titleOf(value: Record<string, unknown>, fallback: string | ProjectCopyFragment): string | ProjectCopyFragment {
   for (const key of ['title', 'displayName', 'name', 'label', 'roleTitle']) {
     if (typeof value[key] === 'string' && value[key].trim()) return value[key].trim().slice(0, 500)
   }
@@ -981,12 +985,12 @@ function expectedArtifactSchema(kind: string): string {
 
 function assertProjectionPathExists(value: unknown, path: readonly string[], label: string): void {
   if (path.length === 0) {
-    if (!record(value)) throw new Error(`${label} 必须是对象`)
+    if (!record(value)) throw ((sfErrorP013) => new SfProjectCopyError("/source_7cf1621755353d73468f17f0", `${sfErrorP013} 必须是对象`, {p0: sfErrorP013}))(`${(label)}`)
     return
   }
   const [head, ...tail] = path
   if (head === '*') {
-    if (!Array.isArray(value)) throw new Error(`${label} 的父级必须是数组`)
+    if (!Array.isArray(value)) throw ((sfErrorP012) => new SfProjectCopyError("/source_152b0a21ed2ff6cbdef65e45", `${sfErrorP012} 的父级必须是数组`, {p0: sfErrorP012}))(`${(label)}`)
     for (const [index, item] of value.entries()) {
       assertProjectionPathExists(item, tail, `${label}[${index}]`)
     }
@@ -994,11 +998,11 @@ function assertProjectionPathExists(value: unknown, path: readonly string[], lab
   }
   const row = record(value)
   if (!row || !Object.prototype.hasOwnProperty.call(row, head)) {
-    throw new Error(`${label} 缺少必需字段 ${head}`)
+    throw ((sfErrorP011, sfErrorP12) => new SfProjectCopyError("/source_bb949e70b23f7604db7d9dc3", `${sfErrorP011} 缺少必需字段 ${sfErrorP12}`, {p0: sfErrorP011, p1: sfErrorP12}))(`${(label)}`, `${(head)}`)
   }
   if (tail.length === 0) {
     if (!Array.isArray(row[head]) && !record(row[head])) {
-      throw new Error(`${label}.${head} 必须是对象或对象数组`)
+      throw ((sfErrorP010, sfErrorP1) => new SfProjectCopyError("/source_9d8df405371a3638d918eec7", `${sfErrorP010}.${sfErrorP1} 必须是对象或对象数组`, {p0: sfErrorP010, p1: sfErrorP1}))(`${(label)}`, `${(head)}`)
     }
     return
   }
@@ -1011,7 +1015,7 @@ async function validateArtifactPayloadContract(
   payloadJson: string,
 ): Promise<void> {
   if (!(kind in ARTIFACT_OWN_HASH_FIELDS)) {
-    throw new Error(`Artifact kind 未登记读取合同:${kind}`)
+    throw ((sfErrorP09) => new SfProjectCopyError("/source_1ea29683d39648a855235b72", `Artifact kind 未登记读取合同:${sfErrorP09}`, {p0: sfErrorP09}))(`${(kind)}`)
   }
   if (kind === 'text-open-world.source-pin') {
     await validateTextOpenWorldSourcePinV1(payload)
@@ -1023,7 +1027,7 @@ async function validateArtifactPayloadContract(
   }
   if (kind === 'text-open-world.runtime-package') {
     const parsed = parseProductRuntimePackageV1(payload)
-    if (parsed.productType !== 'text-open-world') throw new Error('RuntimePackage 产品类型错误')
+    if (parsed.productType !== 'text-open-world') throw new SfProjectCopyError("/source_2ae168de669c4350ed7706ee", 'RuntimePackage 产品类型错误')
     return
   }
   if (kind === 'text-open-world.quality-report') {
@@ -1032,24 +1036,24 @@ async function validateArtifactPayloadContract(
   }
   if (kind === 'image' || kind === 'audio') {
     if (typeof payload.assetKey !== 'string' || !STABLE_KEY.test(payload.assetKey)
-      || !record(payload.request)) throw new Error('媒资 payload 缺少稳定 assetKey 或 request')
+      || !record(payload.request)) throw new SfProjectCopyError("/source_d9674f5ad2d574231aa2a3ea", '媒资 payload 缺少稳定 assetKey 或 request')
     return
   }
   if (payload.productType !== 'text-open-world') {
-    throw new Error('文字开放世界 Artifact 缺少正确 productType')
+    throw new SfProjectCopyError("/source_c2875190fc19680fff9b05e8", '文字开放世界 Artifact 缺少正确 productType')
   }
   if (typeof payload.productInstanceKey !== 'string' || !STABLE_KEY.test(payload.productInstanceKey)
     || !Number.isSafeInteger(payload.createdAt) || Number(payload.createdAt) < 0) {
-    throw new Error('文字开放世界 Artifact 缺少稳定产品实例或 createdAt')
+    throw new SfProjectCopyError("/source_120402644ff1156dc1af083a", '文字开放世界 Artifact 缺少稳定产品实例或 createdAt')
   }
   const ownHashField = ARTIFACT_OWN_HASH_FIELDS[kind]
   if (!ownHashField || !isSha256Hash(payload[ownHashField])) {
-    throw new Error(`Artifact 缺少合法 ${ownHashField ?? 'domain hash'}`)
+    throw ((sfErrorP08) => new SfProjectCopyError("/source_44660cc601e4a8e45970e526", `Artifact 缺少合法 ${sfErrorP08}`, {p0: sfErrorP08}))(`${(ownHashField ?? 'domain hash')}`)
   }
   const body = { ...payload }
   delete body[ownHashField]
   if (await hashProductProductionValueV2(body) !== payload[ownHashField]) {
-    throw new Error(`Artifact ${ownHashField} 与领域内容不一致`)
+    throw ((sfErrorP07) => new SfProjectCopyError("/source_dcb358c97f5ab487834cc320", `Artifact ${sfErrorP07} 与领域内容不一致`, {p0: sfErrorP07}))(`${(ownHashField)}`)
   }
   for (const spec of ENTITY_COLLECTIONS[kind] ?? []) {
     assertProjectionPathExists(payload, spec.path, `${kind}.projection`)
@@ -1157,10 +1161,10 @@ async function runEvidence(
 function artifactIssue(
   view: TextOpenWorldGovernedArtifactV1,
   code: string,
-  message: string,
+  message: string | ProjectCopyFragment,
   health: TextOpenWorldGovernedArtifactHealthV1 = 'corrupt',
 ): void {
-  view.diagnostics.push({ code, message })
+  view.diagnostics.push(creatorDiagnosticRecord(code, message))
   if (view.health === 'verified' || view.health === 'pending') view.health = health
   if (health !== 'verified') {
     view.productionValidation = 'not-applicable'
@@ -1288,9 +1292,9 @@ function exactRunBoundaryForArtifact(input: {
   expectedPlanHash?: string
   requireCompletedRoot?: boolean
   expectedRootTerminalReceiptHash?: string | null
-}): string | null {
+}): string | ProjectCopyFragment | null {
   const { row, build, evidence } = input
-  if (!evidence || evidence.error) return evidence?.error ?? '生产 Run 不存在'
+  if (!evidence || evidence.error) return (evidence ? creatorEvidenceError(evidence) : null) ?? new SfProjectCopyText("/source_8d4b2e3250b0d05fe889f792", '生产 Run 不存在')
   const taskKey = input.expectedTaskKey ?? evidence.boundary?.taskKey ?? null
   if (!taskKey || evidence.projectId !== row.projectId || evidence.workId !== row.workId
     || evidence.productBuildId !== build.id || evidence.state !== 'completed'
@@ -1301,13 +1305,13 @@ function exactRunBoundaryForArtifact(input: {
     || evidence.boundary.controlEpoch !== row.controlEpoch
     || (input.expectedPlanHash !== undefined && evidence.boundary.planHash !== input.expectedPlanHash)
     || evidence.boundary.taskKey !== taskKey) {
-    return '生产 Run/Receipt/Build/epoch/task 谱系不一致'
+    return new SfProjectCopyText("/source_436dc20daa31890c8f03b36a", '生产 Run/Receipt/Build/epoch/task 谱系不一致')
   }
   if (Object.prototype.hasOwnProperty.call(input, 'expectedRootRunId')
     && (input.expectedRootRunId == null || evidence.parentRunId !== input.expectedRootRunId)) {
     return input.expectedRootRunId == null
-      ? 'Build ledger 缺少必需 rootRunId'
-      : '生产 Run 不属于当前 Build root'
+      ? new SfProjectCopyText("/source_fcad4d4955101c8363fae1ce", 'Build ledger 缺少必需 rootRunId')
+      : new SfProjectCopyText("/source_25f3c1da66f238cd17c29ece", '生产 Run 不属于当前 Build root')
   }
   const root = input.runEvidenceById.get(evidence.parentRunId)
   if (!root || root.error || root.projectId !== row.projectId || root.workId !== row.workId
@@ -1316,13 +1320,13 @@ function exactRunBoundaryForArtifact(input: {
     || root.boundary.buildNumber !== build.buildNumber
     || root.boundary.controlEpoch !== row.controlEpoch
     || root.boundary.planHash !== evidence.boundary.planHash) {
-    return '生产 Run 的 root 父运行无法闭合'
+    return new SfProjectCopyText("/source_6cd2ac41d9fc84a346ffe00a", '生产 Run 的 root 父运行无法闭合')
   }
   if (input.requireCompletedRoot
     && (!isSha256Hash(input.expectedRootTerminalReceiptHash)
       || root.state !== 'completed'
       || root.terminalReceiptHash !== input.expectedRootTerminalReceiptHash)) {
-    return '已完成 Build 的 root Run 与终端 receipt 无法闭合'
+    return new SfProjectCopyText("/source_7e31e41f95a31605a1bab979", '已完成 Build 的 root Run 与终端 receipt 无法闭合')
   }
   return null
 }
@@ -1345,7 +1349,7 @@ function parentRunWitness(
 }
 
 interface AcceptedCandidateProofV1 {
-  error: string | null
+  error: string | ProjectCopyFragment | null
   artifactsByKey: ReadonlyMap<string, ProductProductionTaskArtifactV1>
 }
 
@@ -1355,17 +1359,17 @@ async function createAcceptedCandidateProof(
   const candidate = evidence.candidate
   const artifactsByKey = new Map<string, ProductProductionTaskArtifactV1>()
   if (!candidate) return {
-    error: 'accepted Artifact 缺少可验证 task-candidate checkpoint', artifactsByKey,
+    error: new SfProjectCopyText("/source_24e6540d325695df32857013", 'accepted Artifact 缺少可验证 task-candidate checkpoint'), artifactsByKey,
   }
   if (candidate.taskKey !== evidence.boundary?.taskKey
     || evidence.taskStep?.currentAttempt !== candidate.attempt) {
-    return { error: 'candidate checkpoint 与 Run 身份不一致', artifactsByKey }
+    return { error: new SfProjectCopyText("/source_aa620a3ba6fadd4083af8050", 'candidate checkpoint 与 Run 身份不一致'), artifactsByKey }
   }
   const candidateHash = await hashProductProductionTaskCandidateV1(candidate.result)
   if (candidateHash !== candidate.candidateHash
     || evidence.taskStep?.candidateHash !== candidate.candidateHash
     || evidence.taskStep.outputHash !== candidate.candidateHash) {
-    return { error: 'candidateHash、checkpoint 与 Run step 输出不一致', artifactsByKey }
+    return { error: new SfProjectCopyText("/source_d45007fe7f768da7abb7d5a5", 'candidateHash、checkpoint 与 Run step 输出不一致'), artifactsByKey }
   }
   const receiptHash = await hashProductProductionTaskReceiptV1({
     taskKey: candidate.taskKey,
@@ -1377,11 +1381,11 @@ async function createAcceptedCandidateProof(
     controlEpoch: candidate.controlEpoch,
   })
   if (receiptHash !== evidence.terminalReceiptHash) {
-    return { error: 'task terminal receipt 无法由 checkpoint 重算', artifactsByKey }
+    return { error: new SfProjectCopyText("/source_a6b4938d84e636b01fbcfe7f", 'task terminal receipt 无法由 checkpoint 重算'), artifactsByKey }
   }
   for (const artifact of candidate.result.artifacts) {
     if (artifactsByKey.has(artifact.artifactKey)) {
-      return { error: `task-candidate 存在重复 Artifact:${artifact.artifactKey}`, artifactsByKey }
+      return { error: ((sfDiagnosticP0) => new SfProjectCopyText("/source_86fc03d984a78219e12b4473", `task-candidate 存在重复 Artifact:${sfDiagnosticP0}`, {p0:sfDiagnosticP0}))(sfCopyParameter(artifact.artifactKey)), artifactsByKey }
     }
     artifactsByKey.set(artifact.artifactKey, artifact)
   }
@@ -1403,18 +1407,18 @@ async function verifyAcceptedRowsAgainstProof(input: {
   rows: ProductBuildArtifactRecordV1[]
   evidence: TextOpenWorldArtifactRunEvidenceV1
   proof: AcceptedCandidateProofV1
-}): Promise<string | null> {
+}): Promise<string | ProjectCopyFragment | null> {
   const { rows, evidence, proof } = input
   if (proof.error) return proof.error
   const candidate = evidence.candidate!
   for (const row of rows) {
     if (candidate.controlEpoch !== row.controlEpoch || candidate.inputHash !== row.inputHash
       || evidence.terminalReceiptHash !== row.producerReceiptHash) {
-      return 'candidate checkpoint、receipt 与 Artifact 身份不一致'
+      return new SfProjectCopyText("/source_b0801300f7722415ae9a4d1d", 'candidate checkpoint、receipt 与 Artifact 身份不一致')
     }
     const artifact = proof.artifactsByKey.get(row.artifactKey)
     if (!artifact || !await candidateArtifactMatchesRow(artifact, row, evidence.importedScopeRebound)) {
-      return 'Artifact payload/metadata/quality/rights/blob 与 checkpoint 候选不一致'
+      return new SfProjectCopyText("/source_78082a9ff4d21134863c03cb", 'Artifact payload/metadata/quality/rights/blob 与 checkpoint 候选不一致')
     }
   }
   return null
@@ -1442,7 +1446,7 @@ async function verifyBuildRootSealFromEvidenceV1(input: {
       || run.boundary.buildNumber !== build.buildNumber || run.boundary.controlEpoch !== epoch
       || run.boundary.taskKey !== taskKey
       || epoch === build.controlEpoch && run.boundary.planHash !== build.planHash) {
-      throw new Error('封存预算 Run 的当前 owner/任务/轮次证据不闭合')
+      throw new SfProjectCopyError("/source_cd75ee10e3d7f65a4dac984e", '封存预算 Run 的当前 owner/任务/轮次证据不闭合')
     }
     return run
   }
@@ -1454,16 +1458,16 @@ async function verifyBuildRootSealFromEvidenceV1(input: {
       if (ref.taskKey === '$root') {
         if (run.runId !== rootRunId || run.parentRunId !== null || run.parentRelation !== null
           || run.state !== 'completed' || run.terminalReceiptHash !== build.rootTerminalReceiptHash) {
-          throw new Error('封存预算 root 尚未完成当前作用域复验')
+          throw new SfProjectCopyError("/source_a9970353ec16ea6d06d2f66d", '封存预算 root 尚未完成当前作用域复验')
         }
       } else {
         if (run.parentRunId == null || run.parentRelation !== `task:${ref.taskKey}`) {
-          throw new Error('封存预算 task 缺少父 root')
+          throw new SfProjectCopyError("/source_3ead830eaecbe0a2e3f55d63", '封存预算 task 缺少父 root')
         }
         const parent = assertOwner(run.parentRunId, ref.controlEpoch, '$root')
         if (parent.parentRunId !== null || parent.parentRelation !== null
           || ref.controlEpoch === build.controlEpoch && parent.runId !== rootRunId) {
-          throw new Error('封存预算 task 的父 root 不闭合')
+          throw new SfProjectCopyError("/source_cda4d30ffb303b8329dd7cd2", '封存预算 task 的父 root 不闭合')
         }
       }
     },
@@ -1477,7 +1481,7 @@ async function completedBuildRootIssue(input: {
   plan: ProductProductionPlanV3
   activeRows: ProductBuildArtifactRecordV1[]
   runEvidenceById: ReadonlyMap<number, TextOpenWorldArtifactRunEvidenceV1>
-}): Promise<string | null> {
+}): Promise<string | ProjectCopyFragment | null> {
   const { production, buildEvidence, plan, activeRows } = input
   const build = buildEvidence.build
   if (!COMPLETED_ROOT_BUILD_STATUSES.has(build.status)) return null
@@ -1497,7 +1501,7 @@ async function completedBuildRootIssue(input: {
       || manifest.runtimePackageHash !== build.packageHash
       || quality.buildNumber !== build.buildNumber
       || quality.packageHash !== build.packageHash) {
-      return '已完成 Build 的 manifest/quality/hash 指针不闭合'
+      return new SfProjectCopyText("/source_9728486fde86ffa497d0dcc9", '已完成 Build 的 manifest/quality/hash 指针不闭合')
     }
     const orderedRows = [...activeRows]
       .sort((left, right) => left.artifactKey.localeCompare(right.artifactKey) || left.version - right.version)
@@ -1509,14 +1513,14 @@ async function completedBuildRootIssue(input: {
     }))
     if (canonicalProductProductionJsonV2(receipts)
       !== canonicalProductProductionJsonV2(manifest.artifactReceipts)) {
-      return '已完成 Build 的当前 Artifact 集合与 manifest receipt 集合不一致'
+      return new SfProjectCopyText("/source_20399a2ce073ef0e19a5345d", '已完成 Build 的当前 Artifact 集合与 manifest receipt 集合不一致')
     }
     const packageRows = orderedRows.filter(row => row.kind === 'text-open-world.runtime-package')
     const qualityRows = orderedRows.filter(row => row.kind === 'text-open-world.quality-report')
     if (packageRows.length !== 1 || qualityRows.length !== 1
       || packageRows[0].contentHash !== build.packageHash
       || qualityRows[0].contentHash !== build.qualityReportHash) {
-      return '已完成 Build 的 package/quality Artifact 指针不唯一或不一致'
+      return new SfProjectCopyText("/source_aaee32bb32e1588fd57e58ff", '已完成 Build 的 package/quality Artifact 指针不唯一或不一致')
     }
     const rootReceiptVerification = await verifyBuildRootSealFromEvidenceV1({
       build,
@@ -1535,12 +1539,12 @@ async function completedBuildRootIssue(input: {
       || !rootReceiptVerification.valid
       || rootReceiptVerification.version !== 2
       || root.terminalReceiptHash !== build.rootTerminalReceiptHash) {
-      return '已完成 Build 的 root Run/terminal receipt 不是当前 v2 完整封存证明'
+      return new SfProjectCopyText("/source_a78dc337bf513e14a97c9ec6", '已完成 Build 的 root Run/terminal receipt 不是当前 v2 完整封存证明')
     }
     const taskReceipts = plan.tasks.map(task => {
       const ledger = buildEvidence.taskLedger[task.taskKey]
       if (!ledger || ledger.status !== 'settled' || !isSha256Hash(ledger.terminalReceiptHash)) {
-        throw new Error(`root join 缺少 settled task receipt:${task.taskKey}`)
+        throw ((sfErrorP06) => new SfProjectCopyError("/source_a23a2c6ab3c7b25ec250968e", `root join 缺少 settled task receipt:${sfErrorP06}`, {p0: sfErrorP06}))(`${(task.taskKey)}`)
       }
       return { taskKey: task.taskKey, receiptHash: ledger.terminalReceiptHash }
     })
@@ -1549,11 +1553,11 @@ async function completedBuildRootIssue(input: {
       taskReceipts,
     })
     if (root.taskStep?.currentAttempt !== 1 || root.taskStep.outputHash !== expectedOutputHash) {
-      return '已完成 Build 的 root $join outputHash 无法由 manifest 与 task receipts 重算'
+      return new SfProjectCopyText("/source_78e61f85712dd43ff95f389b", '已完成 Build 的 root $join outputHash 无法由 manifest 与 task receipts 重算')
     }
     return null
   } catch (cause) {
-    return `已完成 Build 的根证明损坏：${cause instanceof Error ? cause.message : String(cause)}`
+    return ((sfDiagnosticP0) => new SfProjectCopyText("/source_17ea3294f17a400669180c5f", `已完成 Build 的根证明损坏：${sfDiagnosticP0}`, {p0:sfDiagnosticP0}))(sfCopyParameter(projectCopyErrorMessage(cause) ?? (cause instanceof Error ? cause.message : String(cause))))
   }
 }
 
@@ -1577,7 +1581,7 @@ async function verifySealedParentBuildEvidenceV1(input: SealedParentBuildProofIn
     || plan.productType !== production.productType
     || plan.buildNumber !== build.buildNumber || plan.briefHash !== build.briefHash
     || plan.controlEpoch !== build.controlEpoch) {
-    throw new Error('carriedFrom 父 Build 的 Plan/封存状态不闭合')
+    throw new SfProjectCopyError("/source_996159380ce98ec05417513d", 'carriedFrom 父 Build 的 Plan/封存状态不闭合')
   }
   const manifest = parseProductBuildManifestV1(build.manifestJson)
   const quality = parseProductBuildQualityReportV1(build.qualityReportJson)
@@ -1590,7 +1594,7 @@ async function verifySealedParentBuildEvidenceV1(input: SealedParentBuildProofIn
     || manifest.briefHash !== build.briefHash || manifest.planHash !== build.planHash
     || manifest.controlEpoch !== build.controlEpoch || manifest.runtimePackageHash !== build.packageHash
     || quality.buildNumber !== build.buildNumber || quality.packageHash !== build.packageHash) {
-    throw new Error('carriedFrom 父 Build 的 Manifest/Quality 不闭合')
+    throw new SfProjectCopyError("/source_44187988a0eac1b76d49247f", 'carriedFrom 父 Build 的 Manifest/Quality 不闭合')
   }
   const orderedRows = [...input.activeRows]
     .sort((left, right) => left.artifactKey.localeCompare(right.artifactKey) || left.version - right.version)
@@ -1603,7 +1607,7 @@ async function verifySealedParentBuildEvidenceV1(input: SealedParentBuildProofIn
       || row.projectId !== production.projectId || row.worldId !== production.worldId
       || row.workId !== production.workId || row.controlEpoch !== build.controlEpoch
       || !ACTIVE_ARTIFACT_STATUSES.has(row.status))) {
-    throw new Error('carriedFrom 父 Build 的完整 active Artifact 集合与 Plan 不一致')
+    throw new SfProjectCopyError("/source_f9cfe64f13cda0963d629dde", 'carriedFrom 父 Build 的完整 active Artifact 集合与 Plan 不一致')
   }
   const manifestReceipts = orderedRows.map(row => ({
     artifactKey: row.artifactKey,
@@ -1613,7 +1617,7 @@ async function verifySealedParentBuildEvidenceV1(input: SealedParentBuildProofIn
   }))
   if (canonicalProductProductionJsonV2(manifestReceipts)
     !== canonicalProductProductionJsonV2(manifest.artifactReceipts)) {
-    throw new Error('carriedFrom 父 Build 的完整 active Artifact 集合与 Manifest 不一致')
+    throw new SfProjectCopyError("/source_967634f785355961af0f89b8", 'carriedFrom 父 Build 的完整 active Artifact 集合与 Manifest 不一致')
   }
   const rootReceiptVerification = await verifyBuildRootSealFromEvidenceV1({
     build,
@@ -1621,7 +1625,7 @@ async function verifySealedParentBuildEvidenceV1(input: SealedParentBuildProofIn
     runEvidenceById: input.runEvidenceById,
   })
   if (!rootReceiptVerification.valid || rootReceiptVerification.version !== 2) {
-    throw new Error('carriedFrom 父 Build 不是 v2 完整 Artifact 封存证明')
+    throw new SfProjectCopyError("/source_f449ed8f2dca664d9a08dda7", 'carriedFrom 父 Build 不是 v2 完整 Artifact 封存证明')
   }
   for (const row of orderedRows) {
     if (row.blobObjectId == null) continue
@@ -1630,7 +1634,7 @@ async function verifySealedParentBuildEvidenceV1(input: SealedParentBuildProofIn
       || blob.worldId !== production.worldId || blob.workId !== production.workId
       || blob.contentHash !== row.contentHash || blob.mimeType !== row.mimeType
       || blob.byteSize !== row.byteSize || blob.storageState !== 'ready') {
-      throw new Error('carriedFrom 父 Build 的媒资物理数据无法验证')
+      throw new SfProjectCopyError("/source_556f8806a64c6f4d3af8d50e", 'carriedFrom 父 Build 的媒资物理数据无法验证')
     }
   }
   const portableTaskLedger = parseProductProductionPortableTaskLedgerV1({
@@ -1674,7 +1678,7 @@ async function sealedParentProofHashFromEvidenceV1(input: SealedParentBuildProof
     || manifestMember.version !== artifact.version
     || manifestMember.contentHash !== artifact.contentHash
     || manifestMember.producerReceiptHash !== artifact.producerReceiptHash) {
-    throw new Error('carriedFrom 父 Artifact 的 owner/ledger/manifest member 不闭合')
+    throw new SfProjectCopyError("/source_fb9afe1719e693a1ff1e448a", 'carriedFrom 父 Artifact 的 owner/ledger/manifest member 不闭合')
   }
   return hashProductProductionSealedParentArtifactProofV1({
     productionKey: production.productionKey,
@@ -1700,20 +1704,20 @@ async function verifyCarriedLineage(input: {
   acceptedProofByRunId: Map<number, Promise<AcceptedCandidateProofV1>>
   parentBuildProofById: Map<number, Promise<SealedParentBuildProofV1>>
   blobEvidenceById?: ReadonlyMap<number, TextOpenWorldArtifactBlobEvidenceV1>
-  budgetParentProof?: (targetBuildId: number, artifactKey: string) => Promise<string | null>
-}): Promise<string | null> {
+  budgetParentProof?: (targetBuildId: number, artifactKey: string) => Promise<string | ProjectCopyFragment | null>
+}): Promise<string | ProjectCopyFragment | null> {
   let current = input.row
   const visited = new Set<string>()
   for (let depth = 0; depth <= MAX_LINEAGE_DEPTH; depth += 1) {
     const currentBuild = input.buildEvidenceById.get(current.buildId)?.build
-    if (!currentBuild) return 'carried lineage 的 Build 不存在'
+    if (!currentBuild) return new SfProjectCopyText("/source_075d037e6738ddac7d0cb82b", 'carried lineage 的 Build 不存在')
     const locator = `${current.buildId}:${current.id ?? -1}`
-    if (visited.has(locator)) return 'carried lineage 存在循环'
+    if (visited.has(locator)) return new SfProjectCopyText("/source_71a253b07bf9dd66d46a1efd", 'carried lineage 存在循环')
     visited.add(locator)
     if (current.carriedFrom == null) {
-      if (current.parentArtifactHash != null) return 'accepted lineage 叶不应声明 parentArtifactHash'
+      if (current.parentArtifactHash != null) return new SfProjectCopyText("/source_e37788ea7f02d33714c4d412", 'accepted lineage 叶不应声明 parentArtifactHash')
       if (current.producerRunId == null || current.producerReceiptHash == null) {
-        return 'accepted lineage 叶缺少 producer proof'
+        return new SfProjectCopyText("/source_9dcd034672c9cecebac696b0", 'accepted lineage 叶缺少 producer proof')
       }
       const evidence = input.runEvidenceById.get(current.producerRunId)
       const boundaryIssue = exactRunBoundaryForArtifact({
@@ -1730,10 +1734,10 @@ async function verifyCarriedLineage(input: {
       || current.carriedFrom.contentHash !== current.contentHash
       || current.carriedFrom.artifactKey !== current.artifactKey
       || !isSha256Hash(current.carriedFrom.proofHash)) {
-      return 'carriedFrom、parentArtifactHash 与内容 Hash 不闭合'
+      return new SfProjectCopyText("/source_b18caae2edb8df563e35f2ea", 'carriedFrom、parentArtifactHash 与内容 Hash 不闭合')
     }
     if (current.producerRunId == null || !isSha256Hash(current.producerReceiptHash)) {
-      return 'carried lineage 中存在尚未重新签发的祖先'
+      return new SfProjectCopyText("/source_c39662a1a874b8b59c0a36cd", 'carried lineage 中存在尚未重新签发的祖先')
     }
     const carriedEvidence = input.runEvidenceById.get(current.producerRunId)
     const carriedBoundaryIssue = exactRunBoundaryForArtifact({
@@ -1742,33 +1746,33 @@ async function verifyCarriedLineage(input: {
     })
     if (carriedBoundaryIssue) return carriedBoundaryIssue
     const parentBuilds = input.buildsByNumber.get(current.carriedFrom.buildNumber) ?? []
-    if (parentBuilds.length !== 1) return 'carriedFrom Build 缺失或不唯一'
+    if (parentBuilds.length !== 1) return new SfProjectCopyText("/source_5615ccec2c5ec331ab5d2d10", 'carriedFrom Build 缺失或不唯一')
     const parentBuild = parentBuilds[0].build
     const sameBuild = parentBuild.id === currentBuild.id
     if (sameBuild) {
-      if (current.carriedFrom.version >= current.version) return '同 Build carry 版本没有严格递减'
+      if (current.carriedFrom.version >= current.version) return new SfProjectCopyText("/source_af64641a536e176fb6dcf2fa", '同 Build carry 版本没有严格递减')
     } else if (current.carriedFrom.buildNumber >= currentBuild.buildNumber
       || currentBuild.parentBuildNumber !== parentBuild.buildNumber) {
-      return '跨 Build carry 不是直接父 Build'
+      return new SfProjectCopyText("/source_6e5529b992c40a40a3522b8d", '跨 Build carry 不是直接父 Build')
     }
     const parents = (input.artifactRowsByLocator.get(
       `${parentBuild.id}\u0000${current.carriedFrom.artifactKey}\u0000${current.carriedFrom.version}`,
     ) ?? []).filter(row => row.contentHash === current.carriedFrom!.contentHash)
-    if (parents.length !== 1) return 'carriedFrom 精确父 Artifact 缺失或不唯一'
+    if (parents.length !== 1) return new SfProjectCopyText("/source_aa0af29ba30f4cf88c058e27", 'carriedFrom 精确父 Artifact 缺失或不唯一')
     const parent = parents[0]
     if (!isExactArtifactScope({
       projectId: current.projectId, worldId: current.worldId, workId: current.workId,
     }, parent) || !copiedArtifactContentMatches(current, parent)) {
-      return 'carried Artifact 与精确父行的作用域或治理内容不一致'
+      return new SfProjectCopyText("/source_74e28692742ef6f0e4e8e68c", 'carried Artifact 与精确父行的作用域或治理内容不一致')
     }
     if (sameBuild) {
-      if (parent.producerRunId == null) return 'carriedFrom 父 Artifact 缺少 producer Run'
+      if (parent.producerRunId == null) return new SfProjectCopyText("/source_c7c3503e69759b94c61faf02", 'carriedFrom 父 Artifact 缺少 producer Run')
       const parentProducerEvidence = input.runEvidenceById.get(parent.producerRunId)
       const parentBoundaryIssue = exactRunBoundaryForArtifact({
         row: parent, build: parentBuild, evidence: parentProducerEvidence,
         runEvidenceById: input.runEvidenceById,
       })
-      if (parentBoundaryIssue) return `carriedFrom 父证明无法闭合：${parentBoundaryIssue}`
+      if (parentBoundaryIssue) return ((sfDiagnosticP0) => new SfProjectCopyText("/source_faad6179608c1dcf1a29fbb2", `carriedFrom 父证明无法闭合：${sfDiagnosticP0}`, {p0:sfDiagnosticP0}))(sfCopyParameter(parentBoundaryIssue))
       const producerWitness = parentRunWitness(parentProducerEvidence)
       const rootWitness = parentRunWitness(parentProducerEvidence?.parentRunId == null
         ? undefined : input.runEvidenceById.get(parentProducerEvidence.parentRunId))
@@ -1778,21 +1782,21 @@ async function verifyCarriedLineage(input: {
           producer: producerWitness,
           root: rootWitness,
         }) !== current.carriedFrom.proofHash) {
-        return 'carriedFrom 同 Build 冻结父证明 Hash 不一致'
+        return new SfProjectCopyText("/source_088e55a9d6ca6af7f2c07ca0", 'carriedFrom 同 Build 冻结父证明 Hash 不一致')
       }
       if (parent.controlEpoch >= current.controlEpoch || parent.status !== 'invalid') {
-        return '同 Build carry 父行 epoch/status 不合法'
+        return new SfProjectCopyText("/source_7974361ad64696faba415517", '同 Build carry 父行 epoch/status 不合法')
       }
     } else {
       if (parent.controlEpoch !== parentBuild.controlEpoch
         || !ACTIVE_ARTIFACT_STATUSES.has(parent.status)) {
-        return '跨 Build carry 父行不是父 Build 当前有效内容'
+        return new SfProjectCopyText("/source_af78567a55d76f0dacc78348", '跨 Build carry 父行不是父 Build 当前有效内容')
       }
       const parentBuildEvidence = parentBuilds.find(item => item.build.id === parentBuild.id)
       if (parentBuild.status === 'recovery-required') {
         const expected = await input.budgetParentProof?.(currentBuild.id, parent.artifactKey)
         return expected && expected === current.carriedFrom.proofHash
-          ? null : 'carriedFrom 预算续建父前缀缺少当前正式证明'
+          ? null : new SfProjectCopyText("/source_ef2ad1286c6b1da012612ad8", 'carriedFrom 预算续建父前缀缺少当前正式证明')
       }
       if (!parentBuildEvidence
         || await sealedParentProofHashFromEvidenceV1({
@@ -1804,7 +1808,7 @@ async function verifyCarriedLineage(input: {
           blobEvidenceById: input.blobEvidenceById,
           parentBuildProofById: input.parentBuildProofById,
         }) !== current.carriedFrom.proofHash) {
-        return 'carriedFrom 跨 Build 封存父证明 Hash 不一致'
+        return new SfProjectCopyText("/source_59431336d25a0d6939f6c155", 'carriedFrom 跨 Build 封存父证明 Hash 不一致')
       }
       // The portable sealed proof is the authority boundary for a terminal
       // parent Build. Imported Agent Runs are deliberately staled/rebound, so
@@ -1814,10 +1818,11 @@ async function verifyCarriedLineage(input: {
     }
     current = parent
   }
-  return `carried lineage 超过 ${MAX_LINEAGE_DEPTH} 层安全上限`
+  return ((sfDiagnosticP0) => new SfProjectCopyText("/source_e20185ac85346115c16c7343", `carried lineage 超过 ${sfDiagnosticP0} 层安全上限`, {p0:sfDiagnosticP0}))(sfCopyParameter(MAX_LINEAGE_DEPTH))
 }
 
 interface MutableEntityV1 extends TextOpenWorldGovernedEntityV1 {
+  titleCopy?: ProjectCopyFragment
   rank: number
   raw: Record<string, unknown>
   referenceSpecs: EntityReferenceSpecV1[]
@@ -1835,25 +1840,27 @@ function projectEntitiesFromArtifact(
     for (const [index, candidate] of rows.entries()) {
       const row = record(candidate)
       if (!row) {
-        artifactIssue(artifact, 'projection.collection-shape', `${spec.path.join('.') || 'root'} 不是对象集合`)
+        artifactIssue(artifact, 'projection.collection-shape', ((sfDiagnosticP0) => new SfProjectCopyText("/source_7377c31a8e5eaa94b0d560f3", `${sfDiagnosticP0} 不是对象集合`, {p0:sfDiagnosticP0}))(sfCopyParameter(spec.path.join('.') || 'root')))
         continue
       }
       const key = spec.staticKey ?? (typeof row.key === 'string' ? row.key.trim() : '')
       if (!STABLE_KEY.test(key)) {
-        artifactIssue(artifact, 'projection.entity-key', `${spec.kind} 缺少合法稳定 key（索引 ${index}）`)
+        artifactIssue(artifact, 'projection.entity-key', ((sfDiagnosticP0,sfDiagnosticP1) => new SfProjectCopyText("/source_026ed893cafe4b8e243fb9f0", `${sfDiagnosticP0} 缺少合法稳定 key（索引 ${sfDiagnosticP1}）`, {p0:sfDiagnosticP0,p1:sfDiagnosticP1}))(sfCopyParameter(spec.kind),sfCopyParameter(index)))
         continue
       }
       const identity = `${spec.kind}:${key}`
       const sourceEvidence = collectSourceEvidence(row)
       budget.entityCount += 1
       if (budget.entityCount > MAX_PROJECTED_ENTITIES) {
-        throw new Error(`[text-open-world-artifact-governance] 投影实体数超过 ${MAX_PROJECTED_ENTITIES} 安全上限`)
+        throw ((sfErrorP05) => new SfProjectCopyError("/source_b3719148d02ae40aff39b077", `[text-open-world-artifact-governance] 投影实体数超过 ${sfErrorP05} 安全上限`, {p0: sfErrorP05}))(`${(MAX_PROJECTED_ENTITIES)}`)
       }
+      const title = titleOf(row, spec.title ?? key)
       result.push({
         identity,
         kind: spec.kind,
         key,
-        title: titleOf(row, spec.title ?? key),
+        title: String(title),
+        titleCopy: title instanceof ProjectCopyFragment ? title : undefined,
         summary: summaryOf(row),
         status: 'verified',
         artifactKey: artifact.artifactKey,
@@ -1995,7 +2002,7 @@ export interface TextOpenWorldArtifactGovernanceProjectionInputV1 {
 async function projectTextOpenWorldArtifactGovernanceTrustedV1(
   input: TextOpenWorldArtifactGovernanceProjectionInputV1,
   productionAuthority: TextOpenWorldProductionPlanAuthorityV1,
-  budgetParentProof?: (targetBuildId: number, artifactKey: string) => Promise<string | null>,
+  budgetParentProof?: (targetBuildId: number, artifactKey: string) => Promise<string | ProjectCopyFragment | null>,
   mediaTaskBudget?: ProductTaskBudgetReservationV1,
 ): Promise<TextOpenWorldArtifactGovernanceProjectionV1> {
   const { scope, production, build, plan } = input
@@ -2010,13 +2017,13 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     || plan.briefHash !== build.briefHash
     || plan.controlEpoch !== build.controlEpoch
     || build.planHash !== await hashProductProductionValueV2(plan)) {
-    throw new Error('[text-open-world-artifact-governance] 当前 Production/Build/Plan 身份不闭合')
+    throw new SfProjectCopyError("/source_d59d3f93f019ab9fae33c7b9", '[text-open-world-artifact-governance] 当前 Production/Build/Plan 身份不闭合')
   }
   if (input.artifactRows.length > MAX_CURRENT_ACTIVE_ARTIFACT_ROWS
     || input.lineageArtifactRows.length > MAX_LINEAGE_ARTIFACT_ROWS
     || input.artifactRows.some(row => !isExactArtifactScope(scope, row) || row.buildId !== build.id)
     || input.lineageArtifactRows.some(row => !isExactArtifactScope(scope, row))) {
-    throw new Error('[text-open-world-artifact-governance] Artifact 输入数量或作用域不闭合')
+    throw new SfProjectCopyError("/source_92c217c745a58a217d29e24b", '[text-open-world-artifact-governance] Artifact 输入数量或作用域不闭合')
   }
   const originAuthorized = (productionAuthority.origin === 'creator-start-v1'
     || productionAuthority.origin === 'creator-repair-v1'
@@ -2026,7 +2033,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
   const ownerByArtifact = new Map<string, ProductProductionPlanV3['tasks'][number]>()
   for (const task of plan.tasks) for (const artifactKey of task.outputArtifactKeys) {
     if (ownerByArtifact.has(artifactKey)) {
-      throw new Error(`[text-open-world-artifact-governance] Plan Artifact owner 重复:${artifactKey}`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_a4d1ffdc227525847545b733", `[text-open-world-artifact-governance] Plan Artifact owner 重复:${sfErrorP04}`, {p0: sfErrorP04}))(`${(artifactKey)}`)
     }
     ownerByArtifact.set(artifactKey, task)
   }
@@ -2085,49 +2092,49 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     views.push(view)
     if (!currentEpoch || !active) continue
     if ((currentActiveByKey.get(row.artifactKey)?.length ?? 0) !== 1) {
-      artifactIssue(view, 'artifact.active-duplicate', '当前 epoch 存在多个 active 版本，均不能作为权威内容')
+      artifactIssue(view, 'artifact.active-duplicate', new SfProjectCopyText("/source_e6c78099c9347280840b2d7e", '当前 epoch 存在多个 active 版本，均不能作为权威内容'))
       continue
     }
     if (!isExactArtifactScope(scope, row) || row.buildId !== build.id) {
-      artifactIssue(view, 'artifact.scope', 'Artifact 不属于当前 Work/Product/Build 精确作用域')
+      artifactIssue(view, 'artifact.scope', new SfProjectCopyText("/source_7be990e551f5129a0bc6d844", 'Artifact 不属于当前 Work/Product/Build 精确作用域'))
       continue
     }
     if (!owner || !owner.outputArtifactKeys.includes(row.artifactKey)) {
-      artifactIssue(view, 'artifact.plan-owner', 'Artifact 没有当前冻结 Plan 的唯一 owner task')
+      artifactIssue(view, 'artifact.plan-owner', new SfProjectCopyText("/source_917c46fcac0e1fe00bae3abf", 'Artifact 没有当前冻结 Plan 的唯一 owner task'))
       continue
     }
     if (row.id == null || row.id < 1 || !Number.isInteger(row.version) || row.version < 1
       || !STABLE_KEY.test(row.artifactKey) || !isSha256Hash(row.inputHash)
       || !isSha256Hash(row.contentHash)) {
-      artifactIssue(view, 'artifact.identity', 'Artifact ID、版本或 Hash 无效')
+      artifactIssue(view, 'artifact.identity', new SfProjectCopyText("/source_b0c25d8b31ffee648c05282d", 'Artifact ID、版本或 Hash 无效'))
       continue
     }
     if (row.producerRunId == null || row.producerReceiptHash == null
       || !isSha256Hash(row.producerReceiptHash)) {
       artifactIssue(view, 'artifact.producer-pending', row.status === 'carried-forward'
-        ? '复用 Artifact 尚未由当前 epoch 的 task Run 重新签发'
-        : 'accepted Artifact 缺少生产 Run 或 receipt', row.status === 'carried-forward' ? 'pending' : 'corrupt')
+        ? new SfProjectCopyText("/source_41bada72e972e82b477243a5", '复用 Artifact 尚未由当前 epoch 的 task Run 重新签发')
+        : new SfProjectCopyText("/source_e078dbb39f0575bd40c84c66", 'accepted Artifact 缺少生产 Run 或 receipt'), row.status === 'carried-forward' ? 'pending' : 'corrupt')
       continue
     }
     if (row.status === 'accepted' && (row.carriedFrom != null || row.parentArtifactHash != null)) {
       artifactIssue(view, 'artifact.lineage-shape',
-        'accepted Artifact 不得伪装为 carried lineage 节点')
+        new SfProjectCopyText("/source_883cc53a0ac01a2d9bc9fd66", 'accepted Artifact 不得伪装为 carried lineage 节点'))
       continue
     }
     if (row.status === 'carried-forward'
       && (row.carriedFrom == null || !isSha256Hash(row.parentArtifactHash))) {
       artifactIssue(view, 'artifact.lineage-shape',
-        'carried-forward Artifact 缺少精确父定位或 parentArtifactHash')
+        new SfProjectCopyText("/source_62c537f1a9d74132f276ff72", 'carried-forward Artifact 缺少精确父定位或 parentArtifactHash'))
       continue
     }
     let expectedKind: string
     try { expectedKind = textOpenWorldProductionArtifactKindForKeyV1(row.artifactKey) }
     catch {
-      artifactIssue(view, 'artifact.kind-mapping', 'Artifact key 没有文字开放世界 kind 映射')
+      artifactIssue(view, 'artifact.kind-mapping', new SfProjectCopyText("/source_41ab21c77b8905ef5670a108", 'Artifact key 没有文字开放世界 kind 映射'))
       continue
     }
     if (expectedKind !== row.kind) {
-      artifactIssue(view, 'artifact.kind', `Artifact kind 应为 ${expectedKind}`)
+      artifactIssue(view, 'artifact.kind', ((sfDiagnosticP0) => new SfProjectCopyText("/source_151a9f424177470c9cd0e225", `Artifact kind 应为 ${sfDiagnosticP0}`, {p0:sfDiagnosticP0}))(sfCopyParameter(expectedKind)))
       continue
     }
     let payload: unknown
@@ -2150,7 +2157,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     } catch {
       // Parser diagnostics may quote invalid JSON. SourcePinUnit payloads can
       // contain private source text, so only expose a fixed public message.
-      artifactIssue(view, 'artifact.json', 'Artifact payload 或治理元数据不是合法且可规范化的 JSON')
+      artifactIssue(view, 'artifact.json', new SfProjectCopyText("/source_d5c82563c4431027ff3fa341", 'Artifact payload 或治理元数据不是合法且可规范化的 JSON'))
       continue
     }
     const payloadRecord = record(payload)
@@ -2159,7 +2166,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
       || metadataCanonical !== row.metadataJson
       || qualityCanonical !== row.qualityJson
       || rightsCanonical !== row.rightsJson) {
-      artifactIssue(view, 'artifact.canonical-json', 'Artifact 或治理元数据不是规范对象 JSON')
+      artifactIssue(view, 'artifact.canonical-json', new SfProjectCopyText("/source_454fd5d7a292ddcb22b44ea7", 'Artifact 或治理元数据不是规范对象 JSON'))
       continue
     }
     view.schema = typeof payloadRecord.schema === 'string' ? payloadRecord.schema : null
@@ -2167,22 +2174,22 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     const supportedVersion = payloadRecord.version === 1
       || (row.kind === 'text-open-world.integration-report' && payloadRecord.version === 2)
     if (payloadRecord.schema !== expectedSchema || !supportedVersion) {
-      artifactIssue(view, 'artifact.schema', `Artifact payload 的 ${expectedSchema} 版本不受支持`)
+      artifactIssue(view, 'artifact.schema', ((sfDiagnosticP0) => new SfProjectCopyText("/source_64d0965ca964f7b9bc0346c9", `Artifact payload 的 ${sfDiagnosticP0} 版本不受支持`, {p0:sfDiagnosticP0}))(sfCopyParameter(expectedSchema)))
       continue
     }
     if (typeof payloadRecord.productInstanceKey === 'string'
       && payloadRecord.productInstanceKey !== production.productionKey) {
-      artifactIssue(view, 'artifact.product-instance', 'Artifact productInstanceKey 与当前 Production 不一致')
+      artifactIssue(view, 'artifact.product-instance', new SfProjectCopyText("/source_67d3826fda74de38458fdce7", 'Artifact productInstanceKey 与当前 Production 不一致'))
       continue
     }
     if (row.blobObjectId == null) {
       if (row.mimeType != null || row.mediaKind != null || row.byteSize !== new TextEncoder().encode(row.payloadJson).byteLength) {
-        artifactIssue(view, 'artifact.storage', '非媒资 Artifact 的 byteSize、mimeType 或 mediaKind 不一致')
+        artifactIssue(view, 'artifact.storage', new SfProjectCopyText("/source_aa8a9299a1c53d29014f001b", '非媒资 Artifact 的 byteSize、mimeType 或 mediaKind 不一致'))
         continue
       }
       if (row.kind !== 'text-open-world.source-pin'
         && await hashProductProductionValueV2(payload) !== row.contentHash) {
-        artifactIssue(view, 'artifact.content-hash', 'Artifact payload 与 contentHash 不一致')
+        artifactIssue(view, 'artifact.content-hash', new SfProjectCopyText("/source_af43f275d73be7b3e8777daf", 'Artifact payload 与 contentHash 不一致'))
         continue
       }
     } else {
@@ -2192,18 +2199,18 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
         || blob.mimeType !== row.mimeType || blob.byteSize !== row.byteSize
         || blob.storageState !== 'ready'
         || !['image', 'audio'].includes(row.kind) || row.mediaKind == null) {
-        artifactIssue(view, 'artifact.media-blob', '媒资 Artifact 的 Blob、作用域或存储状态不一致')
+        artifactIssue(view, 'artifact.media-blob', new SfProjectCopyText("/source_e96a85166c9c8ac357a42d04", '媒资 Artifact 的 Blob、作用域或存储状态不一致'))
         continue
       }
       if (!blob.physicalBytesVerified) {
-        artifactIssue(view, 'artifact.media-blob-bytes', '媒资 Artifact 的物理数据缺失、大小错误或 Hash 不一致')
+        artifactIssue(view, 'artifact.media-blob-bytes', new SfProjectCopyText("/source_51ffa50be91566bcd4fc00e9", '媒资 Artifact 的物理数据缺失、大小错误或 Hash 不一致'))
         continue
       }
     }
     try {
       await validateArtifactPayloadContract(row.kind, payloadRecord, row.payloadJson)
     } catch (cause) {
-      artifactIssue(view, 'artifact.domain-contract', cause instanceof Error ? cause.message : String(cause))
+      artifactIssue(view, 'artifact.domain-contract', projectCopyErrorMessage(cause) ?? (cause instanceof Error ? cause.message : String(cause)))
       continue
     }
     const evidence = input.runEvidenceById.get(row.producerRunId)
@@ -2211,7 +2218,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     const sourceEvidence = collectSourceEvidence(payloadRecord)
     if (sourceEvidence.overflow) {
       artifactIssue(view, 'artifact.source-evidence-overflow',
-        'Artifact 来源证据扫描超过安全上限，不能在未完整验证时进入受治理内容')
+        new SfProjectCopyText("/source_1b73b8d6b8f8fc8cf20862fb", 'Artifact 来源证据扫描超过安全上限，不能在未完整验证时进入受治理内容'))
       continue
     }
     parsedPayloads.set(row.id, payloadRecord)
@@ -2225,7 +2232,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
   if (!currentBuildEvidence || currentBuildEvidence.build.productionId !== production.id
     || currentBuildEvidence.plan?.controlEpoch !== build.controlEpoch
     || currentBuildEvidence.plan?.briefHash !== build.briefHash) {
-    throw new Error('[text-open-world-artifact-governance] Build evidence 缺失或与当前 Plan 不一致')
+    throw new SfProjectCopyError("/source_59c88b163b826fa2b4d7a94f", '[text-open-world-artifact-governance] Build evidence 缺失或与当前 Plan 不一致')
   }
   const buildsByNumber = new Map<number, TextOpenWorldArtifactBuildEvidenceV1[]>()
   for (const evidence of input.buildEvidenceById.values()) {
@@ -2260,7 +2267,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
   const markTaskGroup = (
     rows: ProductBuildArtifactRecordV1[],
     code: string,
-    message: string,
+    message: string | ProjectCopyFragment,
     health: TextOpenWorldGovernedArtifactHealthV1 = 'corrupt',
   ) => {
     for (const row of rows) {
@@ -2271,7 +2278,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
   const markViewGroup = (
     group: TextOpenWorldGovernedArtifactV1[],
     code: string,
-    message: string,
+    message: string | ProjectCopyFragment,
     health: TextOpenWorldGovernedArtifactHealthV1 = 'corrupt',
   ) => group.forEach(view => artifactIssue(view, code, message, health))
   let missingRowId = -1
@@ -2304,12 +2311,12 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     const expectedKeys = [...task.outputArtifactKeys].sort()
     if (keys.length !== expectedKeys.length || keys.some((key, index) => key !== expectedKeys[index])) {
       markViewGroup(groupViews, 'artifact.atomic-group-incomplete',
-        '同一 task 的当前 epoch 输出不完整或重复，整组不进入受治理内容',
+        new SfProjectCopyText("/source_a56bab05a525a842de3d04e7", '同一 task 的当前 epoch 输出不完整或重复，整组不进入受治理内容'),
         COMPLETED_ROOT_BUILD_STATUSES.has(build.status) || completedProducer ? 'corrupt' : 'pending')
       continue
     }
     if (rowViews.some(view => view.health !== 'verified')) {
-      markTaskGroup(rows, 'artifact.atomic-group-invalid', '同一 task 至少一个 sibling 无法验证，整组均不进入受治理内容')
+      markTaskGroup(rows, 'artifact.atomic-group-invalid', new SfProjectCopyText("/source_a4df721a525c09e9811c275d", '同一 task 至少一个 sibling 无法验证，整组均不进入受治理内容'))
       continue
     }
     const runIds = new Set(rows.map(row => row.producerRunId))
@@ -2317,7 +2324,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     const inputHashes = new Set(rows.map(row => row.inputHash))
     const statuses = new Set(rows.map(row => row.status))
     if (runIds.size !== 1 || receiptHashes.size !== 1 || inputHashes.size !== 1 || statuses.size !== 1) {
-      markTaskGroup(rows, 'artifact.atomic-group-provenance', '同一 task sibling 的状态、Run、receipt 或 inputHash 不一致')
+      markTaskGroup(rows, 'artifact.atomic-group-provenance', new SfProjectCopyText("/source_f123c3375caad786e9d13e55", '同一 task sibling 的状态、Run、receipt 或 inputHash 不一致'))
       continue
     }
     const runId = rows[0].producerRunId!
@@ -2338,7 +2345,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     if (!ledger || ledger.status !== 'settled' || ledger.runId !== runId
       || ledger.idempotencyKey !== rows[0].inputHash
       || ledger.terminalReceiptHash !== rows[0].producerReceiptHash) {
-      markTaskGroup(rows, 'artifact.ledger-provenance', 'Build task ledger 与 Artifact 生产证明不一致')
+      markTaskGroup(rows, 'artifact.ledger-provenance', new SfProjectCopyText("/source_4bbbb831676db642a98659f9", 'Build task ledger 与 Artifact 生产证明不一致'))
       continue
     }
     if (rows[0].status === 'accepted') {
@@ -2350,13 +2357,13 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
         || task.acceptanceGateIds.some(gate => !candidate.result.passedGateIds.includes(gate))
         || !candidateUsageWithinTaskBudget(candidate.result.usage,
           task.taskKey === 'media.visual' && mediaTaskBudget ? mediaTaskBudget : task.budgetReservation)) {
-        markTaskGroup(rows, 'artifact.candidate-group', 'task-candidate checkpoint 未精确覆盖 Plan 输出与验收门')
+        markTaskGroup(rows, 'artifact.candidate-group', new SfProjectCopyText("/source_922336666b8469c1e4904d22", 'task-candidate checkpoint 未精确覆盖 Plan 输出与验收门'))
         continue
       }
       const proof = await acceptedCandidateProofForRun(acceptedProofByRunId, evidence!)
       const candidateIssue = await verifyAcceptedRowsAgainstProof({ rows, evidence: evidence!, proof })
       if (candidateIssue || ledger.candidateHash !== candidate.candidateHash) {
-        markTaskGroup(rows, 'artifact.candidate-proof', candidateIssue ?? 'Build ledger candidateHash 不一致')
+        markTaskGroup(rows, 'artifact.candidate-proof', candidateIssue ?? new SfProjectCopyText("/source_6f2d0c0934a579807917a90e", 'Build ledger candidateHash 不一致'))
       }
       continue
     }
@@ -2366,7 +2373,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
       receiptHash: currentBuildEvidence.taskLedger[taskKey]?.terminalReceiptHash ?? '',
     }))
     if (dependencies.some(item => !isSha256Hash(item.receiptHash))) {
-      markTaskGroup(rows, 'artifact.carried-dependencies', '复用 task 的依赖 receipt 不完整')
+      markTaskGroup(rows, 'artifact.carried-dependencies', new SfProjectCopyText("/source_8e9be2f1bbf3593500ff03b5", '复用 task 的依赖 receipt 不完整'))
       continue
     }
     const receiptHash = await hashProductProductionCarriedReceiptV1({
@@ -2379,10 +2386,10 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     })
     if (candidateHash !== ledger.candidateHash || evidence!.taskStep?.outputHash !== candidateHash
       || receiptHash !== rows[0].producerReceiptHash || receiptHash !== evidence!.terminalReceiptHash) {
-      markTaskGroup(rows, 'artifact.carried-receipt', '复用 task 的 candidate/step/receipt 无法按共享算法重算')
+      markTaskGroup(rows, 'artifact.carried-receipt', new SfProjectCopyText("/source_e8171d3b2a5da6a5f5a904be", '复用 task 的 candidate/step/receipt 无法按共享算法重算'))
       continue
     }
-    let lineageIssue: string | null = null
+    let lineageIssue: string | ProjectCopyFragment | null = null
     for (const row of rows) {
       lineageIssue = await verifyCarriedLineage({
         production, row, buildsByNumber,
@@ -2400,7 +2407,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     if (lineageIssue) markTaskGroup(rows, 'artifact.carried-lineage', lineageIssue)
     } catch (cause) {
       markTaskGroup(rows, 'artifact.proof-error',
-        `task 证明无法安全验证：${cause instanceof Error ? cause.message : String(cause)}`)
+        ((sfDiagnosticP0) => new SfProjectCopyText("/source_1e1032e1ab63c6d20387436b", `task 证明无法安全验证：${sfDiagnosticP0}`, {p0:sfDiagnosticP0}))(sfCopyParameter(projectCopyErrorMessage(cause) ?? (cause instanceof Error ? cause.message : String(cause)))))
     }
   }
 
@@ -2422,13 +2429,13 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     && view.kind === 'text-open-world.source-pin-unit')
   if (currentPinViews.length === 0 && currentUnitViews.length > 0) {
     for (const unit of currentUnitViews) {
-      artifactIssue(unit, 'source-pin.closure-pending', 'SourcePin 闭合索引尚未验收，来源单元暂不计入当前有效内容', 'pending')
+      artifactIssue(unit, 'source-pin.closure-pending', new SfProjectCopyText("/source_22781f528f88a7ecfbd98e28", 'SourcePin 闭合索引尚未验收，来源单元暂不计入当前有效内容'), 'pending')
     }
   } else if (currentPinViews.length === 1) {
     const pinView = currentPinViews[0]
     const pin = parsedPayloads.get(pinView.rowId)
     try {
-      if (!pin || pin.pinHash !== pinView.contentHash) throw new Error('SourcePin 行 Hash 与 pinHash 不一致')
+      if (!pin || pin.pinHash !== pinView.contentHash) throw new SfProjectCopyError("/source_573405b3fafe9ed3db0ef44c", 'SourcePin 行 Hash 与 pinHash 不一致')
       await validateTextOpenWorldSourcePinBundleV1({
         pin: pin as never,
         units: currentUnitViews.map(unit => ({
@@ -2437,10 +2444,10 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
         })),
       })
     } catch (cause) {
-      const detail = cause instanceof Error ? cause.message : String(cause)
-      artifactIssue(pinView, 'source-pin.closure', `SourcePin 闭包损坏：${detail}`)
+      const detail = projectCopyErrorMessage(cause) ?? (cause instanceof Error ? cause.message : String(cause))
+      artifactIssue(pinView, 'source-pin.closure', ((sfDiagnosticP0) => new SfProjectCopyText("/source_a0056d826107d2fa5e5d5be7", `SourcePin 闭包损坏：${sfDiagnosticP0}`, {p0:sfDiagnosticP0}))(sfCopyParameter(detail)))
       for (const unit of currentUnitViews) {
-        artifactIssue(unit, 'source-pin.closure', 'SourcePinUnit 不能闭合到当前 SourcePin')
+        artifactIssue(unit, 'source-pin.closure', new SfProjectCopyText("/source_9c04910014085b60ec8f41d0", 'SourcePinUnit 不能闭合到当前 SourcePin'))
       }
     }
   }
@@ -2455,7 +2462,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
         if (targetArtifactKey === view.kind || !(field in payload)) continue
         const declaredHash = payload[field]
         if (!isSha256Hash(declaredHash)) {
-          artifactIssue(view, 'artifact.upstream-hash', `${field} 不是合法 Hash`)
+          artifactIssue(view, 'artifact.upstream-hash', ((sfDiagnosticP0) => new SfProjectCopyText("/source_26078478726a73cff9c5c626", `${sfDiagnosticP0} 不是合法 Hash`, {p0:sfDiagnosticP0}))(sfCopyParameter(field)))
           dependencyChanged = true
           break
         }
@@ -2465,8 +2472,8 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
         const target = targets.length === 1 && targets[0].health === 'verified' ? targets[0] : null
         if (!target) {
           artifactIssue(view, targets.length === 0 ? 'artifact.upstream-pending' : 'artifact.upstream-invalid',
-            targets.length === 0 ? `${targetArtifactKey} 尚未生产，${field} 暂不能闭合`
-              : `${targetArtifactKey} 当前不可验证，${field} 暂不能闭合`,
+            targets.length === 0 ? ((sfDiagnosticP0,sfDiagnosticP1) => new SfProjectCopyText("/source_441914236cff3f36dc066852", `${sfDiagnosticP0} 尚未生产，${sfDiagnosticP1} 暂不能闭合`, {p0:sfDiagnosticP0,p1:sfDiagnosticP1}))(sfCopyParameter(targetArtifactKey),sfCopyParameter(field))
+              : ((sfDiagnosticP0,sfDiagnosticP1) => new SfProjectCopyText("/source_c26f00ac071164413305af3c", `${sfDiagnosticP0} 当前不可验证，${sfDiagnosticP1} 暂不能闭合`, {p0:sfDiagnosticP0,p1:sfDiagnosticP1}))(sfCopyParameter(targetArtifactKey),sfCopyParameter(field)),
             targets.length === 0 ? 'pending' : 'dangling')
           dependencyChanged = true
           break
@@ -2477,7 +2484,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
           ? targetPayload[targetOwnHashField]
           : target.contentHash
         if (targetHash !== declaredHash) {
-          artifactIssue(view, 'artifact.upstream-mismatch', `${field} 与当前 ${targetArtifactKey} 不一致`, 'dangling')
+          artifactIssue(view, 'artifact.upstream-mismatch', ((sfDiagnosticP0,sfDiagnosticP1) => new SfProjectCopyText("/source_0478b64a37be461368652f68", `${sfDiagnosticP0} 与当前 ${sfDiagnosticP1} 不一致`, {p0:sfDiagnosticP0,p1:sfDiagnosticP1}))(sfCopyParameter(field),sfCopyParameter(targetArtifactKey)), 'dangling')
           dependencyChanged = true
           break
         }
@@ -2501,12 +2508,12 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     if (!requestedClaims.length) continue
     if (ledgerViews.length !== 1) {
       artifactIssue(view, 'source-claim.ledger-pending',
-        '内容引用了来源 claim，但当前 SourceLedger 尚不可验证', 'pending')
+        new SfProjectCopyText("/source_6230933240636b623f278705", '内容引用了来源 claim，但当前 SourceLedger 尚不可验证'), 'pending')
       continue
     }
     const missing = requestedClaims.filter(item => !claimKeys.has(item.key))
     if (missing.length) artifactIssue(view, 'source-claim.dangling',
-      `有 ${missing.length} 个来源 claim 无法在当前 SourceLedger 解析`, 'dangling')
+      ((sfDiagnosticP0) => new SfProjectCopyText("/source_1f7defaf602f39753cbc6051", `有 ${sfDiagnosticP0} 个来源 claim 无法在当前 SourceLedger 解析`, {p0:sfDiagnosticP0}))(sfCopyParameter(missing.length)), 'dangling')
   }
 
   for (const task of plan.tasks) {
@@ -2522,14 +2529,13 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     if (!originAuthorized || !authority?.valid || !authority.validatorId || !exactHealthyGroup) {
       if (!originAuthorized || !authority?.valid) {
         for (const view of taskViews.filter(item => item.health === 'verified')) {
-          view.diagnostics.push({
-            code: 'artifact.production-validation-unavailable',
-            message: authority?.diagnostic
-              ?? productionAuthority.diagnostic
+          view.diagnostics.push(creatorDiagnosticRecord(
+            'artifact.production-validation-unavailable', creatorAuthorityDiagnostic(authority)
+              ?? creatorAuthorityDiagnostic(productionAuthority)
               ?? (productionAuthority.origin === 'structural-only'
-                ? 'Plan 只有拓扑相似性，缺少 Creator 冻结启动来源证明'
-                : 'Artifact 的 owner task 不属于产品内置生产合同'),
-          })
+                ? new SfProjectCopyText("/source_fb7b55122a5f16670848ad26", 'Plan 只有拓扑相似性，缺少 Creator 冻结启动来源证明')
+                : new SfProjectCopyText("/source_b635aff20f0b930ee6a8a576", 'Artifact 的 owner task 不属于产品内置生产合同')),
+          ))
         }
       }
       continue
@@ -2564,7 +2570,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     } catch {
       projectionBudget.entityCount = before
       artifactIssue(artifact, 'projection.entity-budget',
-        'Artifact 实体投影超过治理读取的安全上限')
+        new SfProjectCopyText("/source_0c693f0c40c0c5ae87c734a1", 'Artifact 实体投影超过治理读取的安全上限'))
     }
   }
   const viewByArtifactVersion = new Map(views.map(view => [
@@ -2588,7 +2594,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
       if (duplicates.length < 2) continue
       const view = viewByArtifactVersion.get(`${artifactKey}\u0000${duplicates[0].artifactVersion}`)
       if (view) artifactIssue(view, 'projection.entity-duplicate',
-        `同一 Artifact 重复定义实体 ${identity}`)
+        ((sfDiagnosticP0) => new SfProjectCopyText("/source_4ecdeda40bd4e1212c938571", `同一 Artifact 重复定义实体 ${sfDiagnosticP0}`, {p0:sfDiagnosticP0}))(sfCopyParameter(identity)))
     }
     const uniqueRows = [...byArtifact.values()]
       .filter(definitions => definitions.length === 1)
@@ -2606,8 +2612,8 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
             `${candidate.artifactKey}\u0000${candidate.artifactVersion}`,
           )
           if (view) artifactIssue(view, mirror ? 'projection.mirror-conflict' : 'projection.authority-conflict',
-            mirror ? `镜像 Artifact 对实体 ${identity} 的权威字段不一致`
-              : `多个 Artifact 以相同 authority 定义实体 ${identity}`)
+            mirror ? ((sfDiagnosticP0) => new SfProjectCopyText("/source_d2f714c8b7ebae799b51cb3f", `镜像 Artifact 对实体 ${sfDiagnosticP0} 的权威字段不一致`, {p0:sfDiagnosticP0}))(sfCopyParameter(identity))
+              : ((sfDiagnosticP0) => new SfProjectCopyText("/source_2fe6c9607f8cef00855949c6", `多个 Artifact 以相同 authority 定义实体 ${sfDiagnosticP0}`, {p0:sfDiagnosticP0}))(sfCopyParameter(identity)))
         }
       }
     }
@@ -2668,7 +2674,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     if (!sourceArtifact || sourceArtifact.health !== 'verified') continue
     if (referenceBudgetExhausted) {
       artifactIssue(sourceArtifact, 'projection.reference-budget',
-        '全局实体引用扫描已达到安全上限，该 Artifact 未进入内容投影')
+        new SfProjectCopyText("/source_ba4612205708d18a46367d91", '全局实体引用扫描已达到安全上限，该 Artifact 未进入内容投影'))
       continue
     }
     const refs = new Map<string, TextOpenWorldGovernedEntityReferenceV1>()
@@ -2678,7 +2684,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
         if (scannedReferenceEdges > MAX_REFERENCE_EDGES_SCANNED) {
           referenceBudgetExhausted = true
           artifactIssue(sourceArtifact, 'projection.reference-budget',
-            'Artifact 实体引用边超过 1,000,000 条全局安全上限')
+            new SfProjectCopyText("/source_51dd67830a35a9388248efe5", 'Artifact 实体引用边超过 1,000,000 条全局安全上限'))
           continue entityLoop
         }
         const targetIdentity = `${spec.targetKind}:${targetKey}`
@@ -2718,7 +2724,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     if (entity.status === 'dangling') {
       const artifact = viewByArtifactVersion.get(`${entity.artifactKey}\u0000${entity.artifactVersion}`)
       if (artifact) artifactIssue(artifact, 'artifact.dangling-reference',
-        '内容含有已应存在但无法解析的稳定 ID 引用', 'dangling')
+        new SfProjectCopyText("/source_24adf24bb4cdc0e8b416f393", '内容含有已应存在但无法解析的稳定 ID 引用'), 'dangling')
     }
   }
   const entityIdentitiesBySourceArtifact = new Map<string, string[]>()
@@ -2764,7 +2770,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
       }
       sourceEntity.status = 'dangling'
       artifactIssue(sourceArtifact, 'artifact.dangling-reference-cascade',
-        `内容引用的 ${invalidTargetIdentity} 已失去生产验证权威`, 'dangling')
+        ((sfDiagnosticP0) => new SfProjectCopyText("/source_79e94f95c8b08ec490638ea3", `内容引用的 ${sfDiagnosticP0} 已失去生产验证权威`, {p0:sfDiagnosticP0}))(sfCopyParameter(invalidTargetIdentity)), 'dangling')
       const sourceLocator = `${sourceEntity.artifactKey}\u0000${sourceEntity.artifactVersion}`
       for (const siblingIdentity of entityIdentitiesBySourceArtifact.get(sourceLocator) ?? []) {
         if (propagatedInvalidEntities.has(siblingIdentity)) continue
@@ -2793,7 +2799,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     ) ?? []).sort()
   }
   const entities: TextOpenWorldGovernedEntityV1[] = publishableEntities
-    .map(({ rank: _rank, raw: _raw, referenceSpecs: _referenceSpecs, ...entity }) => entity)
+    .map(({ rank: _rank, raw: _raw, referenceSpecs: _referenceSpecs, titleCopy, ...entity }) => attachCreatorTitleCopy(entity, titleCopy))
     .sort((left, right) => left.kind.localeCompare(right.kind)
       || left.title.localeCompare(right.title) || left.key.localeCompare(right.key))
   views.sort(artifactSort)
@@ -2833,7 +2839,7 @@ async function projectTextOpenWorldArtifactGovernanceTrustedV1(
     entities,
   })
   if (agentRunUtf8ByteLengthV1(safeSnapshotJson) > MAX_PUBLIC_DTO_UTF8_BYTES) {
-    throw new Error('[text-open-world-artifact-governance] 公开治理 DTO 超过 64 MiB 安全上限')
+    throw new SfProjectCopyError("/source_f5b586078c467ce6dbcf7d30", '[text-open-world-artifact-governance] 公开治理 DTO 超过 64 MiB 安全上限')
   }
   const snapshotDigest = await crypto.subtle.digest('SHA-256', GOVERNANCE_TEXT_ENCODER.encode(safeSnapshotJson))
   const snapshotHash = Array.from(new Uint8Array(snapshotDigest), byte => byte.toString(16).padStart(2, '0')).join('')
@@ -2869,6 +2875,7 @@ export async function projectTextOpenWorldArtifactGovernanceV1(
  */
 export function pageTextOpenWorldArtifactGovernanceV1(input: {
   projection: TextOpenWorldArtifactGovernanceProjectionV1
+  locale?: LangCode
   expectedSnapshotHash?: string
   mode: TextOpenWorldArtifactBrowserModeV1
   query?: string
@@ -2880,7 +2887,7 @@ export function pageTextOpenWorldArtifactGovernanceV1(input: {
 }): TextOpenWorldArtifactBrowserPageV1 {
   if (input.expectedSnapshotHash != null
     && input.expectedSnapshotHash !== input.projection.snapshotHash) {
-    throw new Error('[text-open-world-artifact-governance] 浏览游标属于旧快照')
+    throw new SfProjectCopyError("/source_99b4250a004e7be38e044a76", '[text-open-world-artifact-governance] 浏览游标属于旧快照')
   }
   const query = input.query?.trim().toLocaleLowerCase() ?? ''
   const pageSize = Math.max(1, Math.min(50, Math.floor(input.pageSize ?? 30)))
@@ -2892,7 +2899,7 @@ export function pageTextOpenWorldArtifactGovernanceV1(input: {
       (!input.kind || input.kind === 'all' || item.kind === input.kind)
       && ((input.entityStatus ?? 'verified') === 'all'
         || item.status === (input.entityStatus ?? 'verified'))
-      && (!query || [item.identity, item.key, item.title, item.summary]
+      && (!query || [item.identity, item.key, item.title, input.locale ? creatorEntityTitle(input.locale, item) : item.title, item.summary]
         .some(value => value.toLocaleLowerCase().includes(query)))
     ))
   } else {
@@ -2905,7 +2912,7 @@ export function pageTextOpenWorldArtifactGovernanceV1(input: {
       return diagnostic
         && (!input.kind || input.kind === 'all' || item.group === input.kind || item.kind === input.kind)
         && (!input.health || input.health === 'all' || item.health === input.health)
-        && (!query || [item.artifactKey, item.kind, item.label, item.ownerTaskKey ?? '']
+        && (!query || [item.artifactKey, item.kind, item.label, input.locale ? creatorArtifactLabel(input.locale, item.kind, item.label) : item.label, item.ownerTaskKey ?? '']
           .some(value => value.toLocaleLowerCase().includes(query)))
     })
   }
@@ -3002,7 +3009,7 @@ async function loadLatestCheckpointHeadersV1(
   maximumAggregateBytes: number,
 ): Promise<{ byRunId: Map<number, LatestCheckpointHeaderV1>; totalBytes: number }> {
   if (!Number.isSafeInteger(maximumAggregateBytes) || maximumAggregateBytes < 0) {
-    throw new Error('[text-open-world-artifact-governance] checkpoint 聚合读取预算无效')
+    throw new SfProjectCopyError("/source_4b95376844b0aebf20aec102", '[text-open-world-artifact-governance] checkpoint 聚合读取预算无效')
   }
   const byRunId = new Map<number, LatestCheckpointHeaderV1>()
   let totalBytes = 0
@@ -3020,7 +3027,7 @@ async function loadLatestCheckpointHeadersV1(
     )
     totalBytes += header.projectionJsonBytes + header.resumePayloadBytes
     if (totalBytes > maximumAggregateBytes) {
-      throw new Error('[text-open-world-artifact-governance] checkpoint 正文超过聚合读取预算')
+      throw new SfProjectCopyError("/source_aa2685bbb969cbb6afeb2e42", '[text-open-world-artifact-governance] checkpoint 正文超过聚合读取预算')
     }
     byRunId.set(row.runId, header)
   }
@@ -3123,7 +3130,7 @@ async function preflightGovernanceRunBytesV1(
   eventStreams: Map<number, TextOpenWorldArtifactRunEventStreamFingerprintV1>
 }> {
   if (!Number.isSafeInteger(maximumAggregateBytes) || maximumAggregateBytes < 0) {
-    throw new Error('[text-open-world-artifact-governance] Run 事件聚合读取预算无效')
+    throw new SfProjectCopyError("/source_e1d0ecfa22be02bdd1339bae", '[text-open-world-artifact-governance] Run 事件聚合读取预算无效')
   }
   let aggregateBytes = 0
   const eventStreams = new Map<number, TextOpenWorldArtifactRunEventStreamFingerprintV1>()
@@ -3146,7 +3153,7 @@ async function preflightGovernanceRunBytesV1(
         + agentRunUtf8ByteLengthV1(run.projectionJson)
     }
     if (runBytes > MAX_SINGLE_RUN_EVENT_BYTES) {
-      throw new Error(`[text-open-world-artifact-governance] Run ${runId} 事件证明超过单 Run 安全上限`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_dd90fe8db0c2f02c3af48836", `[text-open-world-artifact-governance] Run ${sfErrorP03} 事件证明超过单 Run 安全上限`, {p0: sfErrorP03}))(`${(runId)}`)
     }
     for (;;) {
       const page: AgentRunEventRecord[] = await (lastSequence == null
@@ -3167,14 +3174,14 @@ async function preflightGovernanceRunBytesV1(
       for (const event of page) {
         if (event.runId !== runId || !Number.isSafeInteger(event.sequence)
           || (lastSequence != null && event.sequence <= lastSequence)) {
-          throw new Error(`[text-open-world-artifact-governance] Run ${runId} 事件索引顺序损坏`)
+          throw ((sfErrorP02) => new SfProjectCopyError("/source_2dfd44a88b5779f1d0dcaa97", `[text-open-world-artifact-governance] Run ${sfErrorP02} 事件索引顺序损坏`, {p0: sfErrorP02}))(`${(runId)}`)
         }
         eventCount += 1
         const bytes = agentRunUtf8ByteLengthV1(event.payloadJson)
         payloadBytes += bytes
         runBytes += bytes
         if (eventCount > MAX_SINGLE_RUN_EVENT_COUNT || runBytes > MAX_SINGLE_RUN_EVENT_BYTES) {
-          throw new Error(`[text-open-world-artifact-governance] Run ${runId} 事件证明超过单 Run 安全上限`)
+          throw ((sfErrorP0) => new SfProjectCopyError("/source_dd90fe8db0c2f02c3af48836", `[text-open-world-artifact-governance] Run ${sfErrorP0} 事件证明超过单 Run 安全上限`, {p0: sfErrorP0}))(`${(runId)}`)
         }
         firstSequence ??= event.sequence
         lastSequence = event.sequence
@@ -3224,7 +3231,7 @@ async function preflightGovernanceRunBytesV1(
     })
     aggregateBytes += runBytes
     if (aggregateBytes > maximumAggregateBytes) {
-      throw new Error('[text-open-world-artifact-governance] Run 事件证明超过聚合读取预算')
+      throw new SfProjectCopyError("/source_f3a6d31d58aedbb9d163b1d7", '[text-open-world-artifact-governance] Run 事件证明超过聚合读取预算')
     }
   }
   return { totalBytes: aggregateBytes, eventStreams }
@@ -3242,7 +3249,7 @@ async function loadRunEvidence(
 }> {
   const uniqueRunIds = [...new Set(runIds)].sort((left, right) => left - right)
   if (uniqueRunIds.length > MAX_GOVERNANCE_RUNS) {
-    throw new Error('[text-open-world-artifact-governance] 治理谱系 Run 数超过安全上限')
+    throw new SfProjectCopyError("/source_537aa2a10443b892256e6356", '[text-open-world-artifact-governance] 治理谱系 Run 数超过安全上限')
   }
   const runEventRead = await preflightGovernanceRunBytesV1(uniqueRunIds, maximumRunEventBytes)
   const headers = await loadLatestCheckpointHeadersV1(uniqueRunIds, maximumCheckpointBytes)
@@ -3258,7 +3265,7 @@ async function loadRunEvidence(
         })
         if (verifiedCheckpoint) {
           if (!await checkpointHeaderMatches(verifiedCheckpoint.checkpoint, expectedHeader)) {
-            throw new Error('读取期间 checkpoint 已变化')
+            throw new SfProjectCopyError("/source_edeaef7b2711ea71386a8790", '读取期间 checkpoint 已变化')
           }
           result.set(runId, await runEvidence(
             verifiedCheckpoint.snapshot,
@@ -3267,13 +3274,13 @@ async function loadRunEvidence(
             expectedHeader ?? null,
           ))
         } else {
-          if (expectedHeader) throw new Error('读取期间 checkpoint 已删除')
+          if (expectedHeader) throw new SfProjectCopyError("/source_d95ff5dae2e2c20761af5217", '读取期间 checkpoint 已删除')
           result.set(runId, await runEvidence(await readAgentRunV1(scope, runId), eventStream))
         }
       } catch (cause) {
         const raw = await db.agentRuns.get(runId) as (AgentRunRecord & { id: number }) | undefined
         const fingerprint = await fingerprintFromRawRun(runId, raw, expectedHeader ?? null, eventStream)
-        result.set(runId, {
+        result.set(runId, attachCreatorEvidenceError({
           runId,
           state: 'unreadable',
           projectId: raw?.projectId ?? scope.projectId,
@@ -3309,7 +3316,7 @@ async function loadRunEvidence(
             eventStream: fingerprint.eventStream,
           },
           error: cause instanceof Error ? cause.message : String(cause),
-        })
+        }, cause))
       }
     }))
   }
@@ -3345,7 +3352,7 @@ async function verifyGovernanceBlobRowsV1(input: {
     if (!row) continue
     if (row.projectId !== input.scope.projectId || row.worldId !== input.scope.worldId
       || row.workId !== input.scope.workId) {
-      throw new Error('[text-open-world-artifact-governance] 媒资作用域完整性错误')
+      throw new SfProjectCopyError("/source_2156bf17802a8cb976b0bb18", '[text-open-world-artifact-governance] 媒资作用域完整性错误')
     }
     let physicalBytesVerified = false
     try {
@@ -3429,7 +3436,7 @@ async function readGovernanceArtifactClosureV1(input: {
   const retain = (row: ProductBuildArtifactRecordV1, current: boolean) => {
     if (!isExactArtifactScope(input.scope, row)
       || (current && row.buildId !== input.build.id)) {
-      throw new Error('[text-open-world-artifact-governance] Artifact 作用域完整性错误')
+      throw new SfProjectCopyError("/source_dea4cae41d8766cf2b35db19", '[text-open-world-artifact-governance] Artifact 作用域完整性错误')
     }
     const retainedKey = row.id == null
       ? `${row.buildId}:${row.artifactKey}:${row.version}:${row.createdAt}:${row.updatedAt}`
@@ -3438,22 +3445,22 @@ async function readGovernanceArtifactClosureV1(input: {
     retainedRows.add(retainedKey)
     const locator = `${row.buildId}:${row.artifactKey}:${row.version}`
     if (lineageArtifacts.length >= MAX_LINEAGE_ARTIFACT_ROWS) {
-      throw new Error('[text-open-world-artifact-governance] carried lineage 行数超过浏览安全上限')
+      throw new SfProjectCopyError("/source_794359caf87cd468fdb61d02", '[text-open-world-artifact-governance] carried lineage 行数超过浏览安全上限')
     }
     const bytes = artifactGovernanceJsonBytes(row)
     lineageJsonBytes += bytes
     if (lineageJsonBytes > MAX_LINEAGE_GOVERNANCE_JSON_BYTES) {
-      throw new Error('[text-open-world-artifact-governance] carried lineage 治理 JSON 超过 512 MiB 安全上限')
+      throw new SfProjectCopyError("/source_1d3a9865b5a86e7495ca05d6", '[text-open-world-artifact-governance] carried lineage 治理 JSON 超过 512 MiB 安全上限')
     }
     if (current) {
       currentJsonBytes += bytes
       if (row.controlEpoch === input.build.controlEpoch
         && ACTIVE_ARTIFACT_STATUSES.has(row.status)) currentActiveCount += 1
       if (currentActiveCount > MAX_CURRENT_ACTIVE_ARTIFACT_ROWS) {
-        throw new Error('[text-open-world-artifact-governance] 当前 Build active Artifact 数超过安全上限')
+        throw new SfProjectCopyError("/source_9d5e26f93a5a2de3b0de8878", '[text-open-world-artifact-governance] 当前 Build active Artifact 数超过安全上限')
       }
       if (currentJsonBytes > MAX_CURRENT_GOVERNANCE_JSON_BYTES) {
-        throw new Error('[text-open-world-artifact-governance] 当前 Build 治理 JSON 超过 256 MiB 安全上限')
+        throw new SfProjectCopyError("/source_2b546dfcbc71da95ff918f06", '[text-open-world-artifact-governance] 当前 Build 治理 JSON 超过 256 MiB 安全上限')
       }
     }
     if (!artifactsByLocator.has(locator)) artifactsByLocator.set(locator, row)
@@ -3466,7 +3473,7 @@ async function readGovernanceArtifactClosureV1(input: {
     .limit(MAX_CURRENT_BUILD_ARTIFACT_ROWS + 1)
     .toArray()
   if (currentRows.length > MAX_CURRENT_BUILD_ARTIFACT_ROWS) {
-    throw new Error('[text-open-world-artifact-governance] 当前 Build Artifact 历史数超过安全上限')
+    throw new SfProjectCopyError("/source_ac781aa7082526c95fb4f922", '[text-open-world-artifact-governance] 当前 Build Artifact 历史数超过安全上限')
   }
   for (const row of currentRows) {
     currentArtifacts.push(row)
@@ -3488,7 +3495,7 @@ async function readGovernanceArtifactClosureV1(input: {
       .limit(MAX_CURRENT_BUILD_ARTIFACT_ROWS + 1)
       .toArray()
     if (rows.length > MAX_CURRENT_BUILD_ARTIFACT_ROWS) {
-      throw new Error('[text-open-world-artifact-governance] carriedFrom 父 Build Artifact 数超过安全上限')
+      throw new SfProjectCopyError("/source_cccb45f8b438cb203448e213", '[text-open-world-artifact-governance] carriedFrom 父 Build Artifact 数超过安全上限')
     }
     for (const row of rows) {
       if (row.controlEpoch === parentBuild.controlEpoch
@@ -3506,7 +3513,7 @@ async function readGovernanceArtifactClosureV1(input: {
   for (let cursor = 0; cursor < pending.length; cursor += 1) {
     const { ref, depth } = pending[cursor]
     if (depth > MAX_LINEAGE_DEPTH) {
-      throw new Error('[text-open-world-artifact-governance] carried lineage 深度超过 64 层安全上限')
+      throw new SfProjectCopyError("/source_e26e3683c6ebafaddb76a584", '[text-open-world-artifact-governance] carried lineage 深度超过 64 层安全上限')
     }
     const refKey = `${ref.buildNumber}:${ref.artifactKey}:${ref.version}:${ref.contentHash}`
     if (visited.has(refKey)) continue
@@ -3521,7 +3528,7 @@ async function readGovernanceArtifactClosureV1(input: {
         || found.projectId !== input.scope.projectId || found.worldId !== input.scope.worldId
         || found.workId !== input.scope.workId) continue
       if (buildsByNumber.size >= MAX_LINEAGE_BUILD_ROWS) {
-        throw new Error('[text-open-world-artifact-governance] carried lineage Build 数超过浏览安全上限')
+        throw new SfProjectCopyError("/source_84c917f47574ff4303010bc8", '[text-open-world-artifact-governance] carried lineage Build 数超过浏览安全上限')
       }
       parentBuild = found as ProductBuildRecordV1 & { id: number }
       buildsByNumber.set(found.buildNumber, parentBuild)
@@ -3536,7 +3543,7 @@ async function readGovernanceArtifactClosureV1(input: {
         .first()
       if (!parent) continue
       if (!isExactArtifactScope(input.scope, parent) || parent.buildId !== parentBuild.id) {
-        throw new Error('[text-open-world-artifact-governance] carriedFrom 父 Artifact 作用域完整性错误')
+        throw new SfProjectCopyError("/source_317637b2a601112336ab82d0", '[text-open-world-artifact-governance] carriedFrom 父 Artifact 作用域完整性错误')
       }
       retain(parent, false)
     }
@@ -3579,14 +3586,14 @@ async function loadGovernanceRunEvidenceV1(input: {
   const currentRootRunId = input.buildEvidence.find(row => row.build.id === input.currentBuild.id)?.rootRunId
   if (currentRootRunId != null) currentRuns.add(currentRootRunId)
   if (currentRuns.size > MAX_CURRENT_GOVERNANCE_RUNS) {
-    throw new Error('[text-open-world-artifact-governance] 当前 Build Run 数超过安全上限')
+    throw new SfProjectCopyError("/source_3709bae0a2e36f02fa9b77c1", '[text-open-world-artifact-governance] 当前 Build Run 数超过安全上限')
   }
   const firstRead = await loadRunEvidence(input.scope, [...requested])
   const first = firstRead.evidence
   const parentRunIds = [...first.values()]
     .flatMap(row => row.parentRunId == null || first.has(row.parentRunId) ? [] : [row.parentRunId])
   if (first.size + new Set(parentRunIds).size > MAX_GOVERNANCE_RUNS) {
-    throw new Error('[text-open-world-artifact-governance] 治理谱系 Run 数超过安全上限')
+    throw new SfProjectCopyError("/source_537aa2a10443b892256e6356", '[text-open-world-artifact-governance] 治理谱系 Run 数超过安全上限')
  }
   const parentsRead = await loadRunEvidence(
     input.scope,
@@ -3605,7 +3612,7 @@ async function loadGovernanceRunFingerprintsV1(input: {
 }): Promise<GovernanceRunFingerprintV1[]> {
   const runIds = [...new Set(input.runIds)].sort((left, right) => left - right)
   if (runIds.length > MAX_GOVERNANCE_RUNS) {
-    throw new Error('[text-open-world-artifact-governance] 治理谱系 Run 数超过安全上限')
+    throw new SfProjectCopyError("/source_537aa2a10443b892256e6356", '[text-open-world-artifact-governance] 治理谱系 Run 数超过安全上限')
   }
   const eventRead = await preflightGovernanceRunBytesV1(
     runIds,
@@ -3673,10 +3680,10 @@ export async function readTextOpenWorldArtifactGovernanceV1(input: {
   if (!production || production.id == null
     || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })
     || production.productType !== 'text-open-world') {
-    throw new Error('[text-open-world-artifact-governance] Production 不存在、跨 Work 或产品类型错误')
+    throw new SfProjectCopyError("/source_6e071c50bf41a2a837b76b8f", '[text-open-world-artifact-governance] Production 不存在、跨 Work 或产品类型错误')
   }
   if (production.currentBuildNumber == null) {
-    throw new Error('[text-open-world-artifact-governance] 当前 Production 尚无 Build')
+    throw new SfProjectCopyError("/source_95d2081769656ff029fc47d1", '[text-open-world-artifact-governance] 当前 Production 尚无 Build')
   }
   const build = await db.productBuilds
     .where('[productionId+buildNumber]')
@@ -3685,7 +3692,7 @@ export async function readTextOpenWorldArtifactGovernanceV1(input: {
   if (!build || build.id == null
     || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })
     || build.productionId !== production.id) {
-    throw new Error('[text-open-world-artifact-governance] 当前 Build 不存在或作用域不闭合')
+    throw new SfProjectCopyError("/source_d65dec2dfdb27a2738a9099d", '[text-open-world-artifact-governance] 当前 Build 不存在或作用域不闭合')
   }
   const plan = parseProductProductionPlanV3(build.planJson, undefined, build.briefHash)
   const productionAuthority = await readTextOpenWorldProductionPlanAuthorityV1({
@@ -3754,13 +3761,13 @@ export async function readTextOpenWorldArtifactGovernanceV1(input: {
     || currentProduction.productType !== 'text-open-world'
     || currentProduction.currentBuildNumber !== production.currentBuildNumber
     || !await assertRecordInScope(scope, 'productProductions', currentProduction, { owner: 'work' })) {
-    throw new Error('[text-open-world-artifact-governance] 读取期间 Production 已变化')
+    throw new SfProjectCopyError("/source_02e0288f772d6e1f45a48c36", '[text-open-world-artifact-governance] 读取期间 Production 已变化')
   }
   const currentBuild = await db.productBuilds.get(build.id)
   if (!currentBuild || currentBuild.id == null || currentBuild.productionId !== production.id
     || currentBuild.buildNumber !== production.currentBuildNumber
     || !await assertRecordInScope(scope, 'productBuilds', currentBuild, { owner: 'work' })) {
-    throw new Error('[text-open-world-artifact-governance] 读取期间当前 Build 已变化')
+    throw new SfProjectCopyError("/source_94f08d1464aee33886ab2213", '[text-open-world-artifact-governance] 读取期间当前 Build 已变化')
   }
   const tailClosure = await readGovernanceArtifactClosureV1({
     scope,
@@ -3792,7 +3799,7 @@ export async function readTextOpenWorldArtifactGovernanceV1(input: {
     authorityEvidenceHash: tailProductionAuthority.evidenceHash,
   })
   if (tailReadSetHash !== initialReadSetHash) {
-    throw new Error('[text-open-world-artifact-governance] 读取期间治理快照已变化，请刷新')
+    throw new SfProjectCopyError("/source_0058c7362f40d507fcd29e3a", '[text-open-world-artifact-governance] 读取期间治理快照已变化，请刷新')
   }
   for (const pending of budgetProofs.values()) {
     const { assertProductBuildTerminalReadSetUnchangedV1 } = await import('../product-production/artifact-store')

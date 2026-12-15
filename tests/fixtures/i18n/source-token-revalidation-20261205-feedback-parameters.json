@@ -1,0 +1,41 @@
+{
+  "schema": "storyforge.i18n.source-token-revalidation.v1",
+  "baseCommit": "87706d328d62ce5d3fd80c254a2377f8224a5baf",
+  "records": [
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "previousSourceHash": "eeac4b87befaa5f4ace6f210ea8b38173285824c4ece3f2287b5df70cf260eef",
+      "sourceHash": "0a9479b964cb3cc437b44ea85223530f4b0aafbe39bd4d76f34f7e604a51f62e",
+      "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "template",
+          "context": "navigate",
+          "argument": 0,
+          "params": [
+            "seatApprovalDraft.owner.projectId",
+            "seatApprovalDraft.owner.workId"
+          ],
+          "syntax": "`/ttrpg/seats?project=${seatApprovalDraft.owner.projectId}&work=${seatApprovalDraft.owner.workId}`"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "previousSourceHash": "eeac4b87befaa5f4ace6f210ea8b38173285824c4ece3f2287b5df70cf260eef",
+      "sourceHash": "0a9479b964cb3cc437b44ea85223530f4b0aafbe39bd4d76f34f7e604a51f62e",
+      "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
+      "count": 1,
+      "exactExpressionsAndRoles": [
+        {
+          "kind": "string",
+          "context": "navigate",
+          "argument": 0,
+          "params": [],
+          "syntax": "'/ttrpg/vision?format=open'"
+        }
+      ]
+    }
+  ]
+}

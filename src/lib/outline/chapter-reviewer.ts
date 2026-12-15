@@ -1,4 +1,11 @@
 import type { AIRequestConfigResolution, ChatResult } from '../ai/client'
+import { getLang, type LangCode } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
+import { translateWorldGeneration } from '../../i18n/world-generation'
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { OutlineReviewTarget } from './review-adoption'
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -59,8 +66,8 @@ export interface RewriteResult {
   summary: string
 }
 
-export class ChapterReviewError extends Error {
-  constructor(message: string, readonly rawOutput: string | undefined, readonly cause: unknown) {
+export class ChapterReviewError extends SfNativeDiagnosticError {
+  constructor(message: string | SfNativeDiagnosticFragment, readonly rawOutput: string | undefined, readonly cause: unknown) {
     super(message)
     this.name = 'ChapterReviewError'
   }
@@ -68,74 +75,38 @@ export class ChapterReviewError extends Error {
 
 // ========== 诊断阶段 ==========
 
-const DIAGNOSE_PROMPT = (chapters: ReviewChapter[], worldContext?: string, userQuestion?: string): string => `
-你是一位专业的小说编辑。请仔细阅读以下章节大纲，结合设定背景，诊断潜在问题。
-
-${worldContext ? `【设定背景（用于检查设定一致性）】\n${worldContext}\n\n` : ''}
-
-【章节大纲】
-${chapters.map(ch => `第${ch.index + 1}章：${ch.title}\n${ch.summary}`).join('\n\n')}
-
-${userQuestion ? `\n【用户特别关注】${userQuestion}\n` : ''}
-
-【诊断维度】
-1. 跨章节逻辑：角色动机、物品、能力、时间线是否前后一致
-2. 设定符合性：是否违反设定背景中的规则/设定
-3. 角色合理性：决策、行动是否符合性格和处境
-4. 情节连贯：伏笔与回收、因果关系是否清晰
-5. 叙事节奏：爽点分布、高潮铺垫是否合理
-
-【输出格式】严格 JSON：
-
-\`\`\`json
-{
-  "summary": "总体诊断（30-80字）",
-  "issues": [
-    {
-      "id": "issue-1",
-      "issueType": "logic",
-      "severity": "high",
-      "description": "问题描述（30-80字，说清楚哪里矛盾/不合理）",
-      "affectedChapters": [0, 1],
-      "suggestion": "修改方向（说清楚应该改成什么样，不要写具体改写内容）"
-    }
-  ]
+function chapterForReview(copy: ReturnType<typeof getProjectCopy>, chapter: ReviewChapter) {
+  return copy.text('/source_482ffba5f4ded07da842c7d0', { p0: chapter.index + 1, p1: chapter.title, p2: chapter.summary })
 }
-\`\`\`
 
-【字段说明】
-- issueType: logic/consistency/plot/character/timeline/other
-- severity: low(轻微)/medium(中等)/high(严重)
-- affectedChapters: 涉及矛盾的章节 index（从 0 开始，第 1 章的 index 为 0）
-- suggestion: 只说修改方向，例如"将倚天剑改为破云剑"，不要生成完整章节摘要
-
-【严格规则】
-1. 不要生成 rewrite 字段！改写由后续步骤完成
-2. 如果能通过解释解决，说明原因即可，不要列为问题
-3. 按严重程度排序
-4. 无问题则 issues 返回空数组
-`
+const DIAGNOSE_PROMPT = (copy: ReturnType<typeof getProjectCopy>, chapters: ReviewChapter[], worldContext?: string, userQuestion?: string): string => copy.text('/source_7d1bc1428ceafb455891a55d', {
+  p0: worldContext ? copy.text('/source_9b09ff2390e2ad760b54d425', { p0: worldContext }) : '',
+  p1: chapters.map(chapter => chapterForReview(copy, chapter)).join('\n\n'),
+  p2: userQuestion ? copy.text('/source_5d41db3b78e7b44b1b39e9d8', { p0: userQuestion }) : '',
+})
 
 export async function reviewChapterOutlines(
   chapters: ReviewChapter[],
   userQuestion?: string,
   context?: string,
   dispatch?: ReviewDispatch,
+  locale: LangCode = getLang(),
 ): Promise<ChapterReviewResult> {
+  const copy = getProjectCopy(locale)
   const config = useAIConfigStore.getState().config
 
   const processedChapters = chapters.length > 40
-    ? compressChapters(chapters)
+    ? compressChapters(copy, chapters)
     : chapters
 
   const messages = [
     {
       role: 'system' as const,
-      content: '你是一位经验丰富的小说编辑，擅长诊断章节大纲的逻辑漏洞和设定冲突。',
+      content: copy.text('/source_0538abb89fca29319ade3c1b'),
     },
     {
       role: 'user' as const,
-      content: DIAGNOSE_PROMPT(processedChapters, context, userQuestion),
+      content: DIAGNOSE_PROMPT(copy, processedChapters, context, userQuestion),
     },
   ]
 
@@ -146,68 +117,29 @@ export async function reviewChapterOutlines(
       ...(dispatch && { projectId: dispatch.projectId, transportRetryPolicy: 'none' as const }),
     }, dispatch?.signal, dispatch?.result, undefined, dispatch?.resolution)
 
-    return parseDiagnoseResult(rawOutput, chapters)
+    return parseDiagnoseResult(rawOutput, chapters, locale)
   } catch (error) {
-    throw new ChapterReviewError(`诊断失败：${error instanceof Error ? error.message : '未知错误'}`, rawOutput, error)
+    throw new ChapterReviewError(((sfForwardedP0) => new SfForwardedCopy("/source_2f69173946a4efdc8f1b86ed",`诊断失败：${sfForwardedP0}`,{p0:sfForwardedP0}))(projectCopyErrorMessage(error) ?? sfForwardedParameter(error instanceof Error ? error.message : copy.text('/source_13a46616e16fe5e684349b20'))), rawOutput, error)
   }
 }
 
 // ========== 改写阶段 ==========
 
 const REWRITE_PROMPT = (
+  copy: ReturnType<typeof getProjectCopy>,
   targetChapter: ReviewChapter,
   surroundingChapters: ReviewChapter[],
   issue: ChapterReviewIssue,
   worldContext?: string,
-): string => `
-你是一位精准的小说编辑。请针对以下问题，对目标章节的摘要进行最小化修改。
-
-${worldContext ? `【设定背景】\n${worldContext}\n\n` : ''}
-
-【问题详情】
-- 问题类型：${issue.issueType}（${issue.severity}）
-- 问题描述：${issue.description}
-- 修改方向：${issue.suggestion}
-
-【目标章节（需要修改）】
-第${targetChapter.index + 1}章：${targetChapter.title}
-原摘要：${targetChapter.summary}
-
-【上下文章节】
-${surroundingChapters.map(ch =>
-  ch.index === targetChapter.index
-    ? `（目标章节，见上方）`
-    : `第${ch.index + 1}章：${ch.title}\n${ch.summary}`
-).filter(Boolean).join('\n\n')}
-
-【输出格式】严格 JSON：
-
-\`\`\`json
-{
-  "originalSummary": "原摘要（原文照抄）",
-  "revisedSummary": "修改后的完整摘要（保留所有未修改的内容）",
-  "changes": [
-    {
-      "id": "change-1",
-      "chapterIndex": ${targetChapter.index},
-      "chapterTitle": "${targetChapter.title}",
-      "chapterName": "第${targetChapter.index + 1}章",
-      "before": "原摘要中需要修改的那段话",
-      "after": "修改后的那段话",
-      "reason": "为什么这样改"
-    }
-  ],
-  "summary": "修改说明（一句话）"
-}
-\`\`\`
-
-【严格规则】
-1. 只修改必要的部分，保留其他所有内容
-2. 本次只改目标章节；其他章节需单独生成候选。chapterIndex 必须是目标章节的 index
-3. before/after 要能直接定位到原文中的具体片段
-4. revisedSummary 是修改后的完整章节摘要，必须包含所有未修改的内容
-5. 如果该问题不应该修改（用户可能忽略），返回空的 changes
-`
+): string => copy.text('/source_84920723862480a73a9fbb66', {
+  p0: worldContext ? copy.text('/source_dddd8484fe17209ca8de2393', { p0: worldContext }) : '',
+  p1: issue.issueType, p2: issue.severity, p3: issue.description, p4: issue.suggestion,
+  p5: targetChapter.index + 1, p6: targetChapter.title, p7: targetChapter.summary,
+  p8: surroundingChapters.map(chapter => chapter.index === targetChapter.index
+    ? copy.text('/source_d2cc4d69da20a9e1178c7df6')
+    : chapterForReview(copy, chapter)).join('\n\n'),
+  p9: targetChapter.index, p10: targetChapter.title, p11: targetChapter.index + 1,
+})
 
 export async function rewriteChapterOutline(
   allChapters: ReviewChapter[],
@@ -215,14 +147,16 @@ export async function rewriteChapterOutline(
   context?: string,
   customSuggestion?: string,
   dispatch?: ReviewDispatch,
+  locale: LangCode = getLang(),
 ): Promise<RewriteResult> {
+  const copy = getProjectCopy(locale)
   const config = useAIConfigStore.getState().config
 
   // 找到第一个需要修改的目标章节
   const targetIndex = issue.affectedChapters[0]
   const sourceChapter = allChapters.find(ch => ch.index === targetIndex)
 
-  if (!sourceChapter) throw new Error('未找到目标章节，请重新诊断。')
+  if (!sourceChapter) throw new SfProjectCopyError("/source_8d2b86ee3beec4b83aad0b03", '未找到目标章节，请重新诊断。')
   const targetChapter = Object.freeze({ ...sourceChapter })
 
   // 获取上下文（前后各2章）
@@ -238,11 +172,11 @@ export async function rewriteChapterOutline(
   const messages = [
     {
       role: 'system' as const,
-      content: '你是一位专业的小说编辑，擅长对章节摘要进行精准的最小化修改。',
+      content: copy.text('/source_3231f15b8a14f93c3ecdf244'),
     },
     {
       role: 'user' as const,
-      content: REWRITE_PROMPT(targetChapter, surroundingChapters, effectiveIssue, context),
+      content: REWRITE_PROMPT(copy, targetChapter, surroundingChapters, effectiveIssue, context),
     },
   ]
 
@@ -253,33 +187,34 @@ export async function rewriteChapterOutline(
       ...(dispatch && { projectId: dispatch.projectId, transportRetryPolicy: 'none' as const }),
     }, dispatch?.signal, dispatch?.result, undefined, dispatch?.resolution)
 
-    return parseRewriteResult(rawOutput, targetChapter)
+    return parseRewriteResult(rawOutput, targetChapter, locale)
   } catch (error) {
-    throw new ChapterReviewError(`改写失败：${error instanceof Error ? error.message : '未知错误'}`, rawOutput, error)
+    throw new ChapterReviewError(((sfForwardedP02) => new SfForwardedCopy("/source_af8d68ea4c35916f49ba65ac",`改写失败：${sfForwardedP02}`,{p0:sfForwardedP02}))(projectCopyErrorMessage(error) ?? sfForwardedParameter(error instanceof Error ? error.message : copy.text('/source_13a46616e16fe5e684349b20'))), rawOutput, error)
   }
 }
 
 // ========== 工具函数 ==========
 
-function compressChapters(chapters: ReviewChapter[]): ReviewChapter[] {
+function compressChapters(copy: ReturnType<typeof getProjectCopy>, chapters: ReviewChapter[]): ReviewChapter[] {
   const result: ReviewChapter[] = []
   for (let i = 0; i < chapters.length; i += 3) {
     const group = chapters.slice(i, i + 3)
     const combinedSummary = group
-      .map(c => `第${c.index + 1}章(${c.title})：${c.summary}`)
+      .map(c => copy.text('/source_8067e9015560468366f46c87', { p0: c.index + 1, p1: c.title, p2: c.summary }))
       .join(' | ')
     result.push({
       index: i,
-      title: `第${i + 1}-${Math.min(i + 3, chapters.length)}章（合并）`,
+      title: copy.text('/source_1a50cb4aee7619692cd88831', { p0: i + 1, p1: Math.min(i + 3, chapters.length) }),
       summary: combinedSummary,
     })
   }
   return result
 }
 
-function parseReportObject(raw: string): Record<string, unknown> {
-  const parsed: unknown = JSON.parse(wholeJSONContainerTextV1(raw, '审校报告'))
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('审校报告必须是 JSON 对象。')
+function parseReportObject(raw: string, locale: LangCode): Record<string, unknown> {
+  const parsed: unknown = JSON.parse(wholeJSONContainerTextV1(raw, getProjectCopy(locale).text('/source_689967d8fe0cec269edf6cf3'),
+    (key, label) => translateWorldGeneration(locale, key, { label })))
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SfProjectCopyError("/source_846152cf5bf66172df8817eb", '审校报告必须是 JSON 对象。')
   return parsed as Record<string, unknown>
 }
 
@@ -287,9 +222,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-function parseDiagnoseResult(rawOutput: string, chapters: ReviewChapter[]): ChapterReviewResult {
-  const parsed = parseReportObject(rawOutput)
-  if (typeof parsed.summary !== 'string' || !parsed.summary.trim() || !Array.isArray(parsed.issues)) throw new Error('诊断报告缺少 summary 或 issues。')
+function parseDiagnoseResult(rawOutput: string, chapters: ReviewChapter[], locale: LangCode): ChapterReviewResult {
+  const parsed = parseReportObject(rawOutput, locale)
+  if (typeof parsed.summary !== 'string' || !parsed.summary.trim() || !Array.isArray(parsed.issues)) throw new SfProjectCopyError("/source_771353658018696e8af5e245", '诊断报告缺少 summary 或 issues。')
   const ids = new Set<string>()
   const indices = new Set(chapters.map(chapter => chapter.index))
   const issues = parsed.issues.map((issue: unknown): ChapterReviewIssue => {
@@ -299,22 +234,23 @@ function parseDiagnoseResult(rawOutput: string, chapters: ReviewChapter[]): Chap
       || typeof issue.description !== 'string' || !issue.description.trim()
       || typeof issue.suggestion !== 'string' || !issue.suggestion.trim()
       || !Array.isArray(issue.affectedChapters) || !issue.affectedChapters.length
-      || issue.affectedChapters.some(index => !Number.isInteger(index) || !indices.has(index))) throw new Error('诊断问题字段或章节定位无效。')
+      || issue.affectedChapters.some(index => !Number.isInteger(index) || !indices.has(index))) throw new SfProjectCopyError("/source_318592cc604d9d09fb019063", '诊断问题字段或章节定位无效。')
     ids.add(issue.id)
     return { id: issue.id, issueType: issue.issueType as ChapterIssueType, severity: issue.severity as IssueSeverity, description: issue.description, suggestion: issue.suggestion, affectedChapters: issue.affectedChapters }
   })
   return { issues, summary: parsed.summary, rawOutput }
 }
 
-function parseRewriteResult(rawOutput: string, baseline: Readonly<ReviewChapter>): RewriteResult {
-  const parsed = parseReportObject(rawOutput)
+function parseRewriteResult(rawOutput: string, baseline: Readonly<ReviewChapter>, locale: LangCode): RewriteResult {
+  const copy = getProjectCopy(locale)
+  const parsed = parseReportObject(rawOutput, locale)
   if (typeof parsed.originalSummary !== 'string' || typeof parsed.revisedSummary !== 'string'
-    || typeof parsed.summary !== 'string' || !Array.isArray(parsed.changes)) throw new Error('改写报告字段不完整。')
+    || typeof parsed.summary !== 'string' || !Array.isArray(parsed.changes)) throw new SfProjectCopyError("/source_72fe91679749a2aab6270e03", '改写报告字段不完整。')
   const changes = parsed.changes.map((change: unknown): ChangeItem => {
     if (!isRecord(change) || typeof change.id !== 'string' || !change.id.trim()
       || change.chapterIndex !== baseline.index || typeof change.before !== 'string' || !change.before.length
-      || typeof change.after !== 'string' || typeof change.reason !== 'string') throw new Error('改写补丁字段或目标章节无效。')
-    return { id: change.id, chapterIndex: baseline.index, chapterTitle: baseline.title, chapterName: `第${baseline.index + 1}章`, before: change.before, after: change.after, reason: change.reason }
+      || typeof change.after !== 'string' || typeof change.reason !== 'string') throw new SfProjectCopyError("/source_e61b2a7a2ad7a18aa78fe03b", '改写补丁字段或目标章节无效。')
+    return { id: change.id, chapterIndex: baseline.index, chapterTitle: baseline.title, chapterName: copy.text('/source_8cc27bd2d9692135470e00b2', { p0: baseline.index + 1 }), before: change.before, after: change.after, reason: change.reason }
   })
   const result = { baseline, rawOutput, originalSummary: parsed.originalSummary, revisedSummary: parsed.revisedSummary, changes, summary: parsed.summary }
   applySelectedChapterReviewChanges(result, new Set(changes.map(change => change.id)))
@@ -324,17 +260,17 @@ function parseRewriteResult(rawOutput: string, baseline: Readonly<ReviewChapter>
 /** Preview and adoption use the exact same ranges against the frozen system input. */
 export function applySelectedChapterReviewChanges(rewrite: RewriteResult, selectedIds: ReadonlySet<string>): string {
   const original = rewrite.baseline.summary
-  if (rewrite.originalSummary !== original || (rewrite.target && rewrite.target.sourceSummary !== original)) throw new Error('模型原摘要与系统冻结原稿不一致，请重新生成候选。')
+  if (rewrite.originalSummary !== original || (rewrite.target && rewrite.target.sourceSummary !== original)) throw new SfProjectCopyError("/source_05f48b490535fda28da9b28d", '模型原摘要与系统冻结原稿不一致，请重新生成候选。')
   const ids = new Set<string>()
   const ranges = rewrite.changes.map(change => {
-    if (ids.has(change.id) || change.chapterIndex !== rewrite.baseline.index) throw new Error('改写补丁身份或目标章节不一致。')
+    if (ids.has(change.id) || change.chapterIndex !== rewrite.baseline.index) throw new SfProjectCopyError("/source_5c276e4d47e1ab5e933eb8e1", '改写补丁身份或目标章节不一致。')
     ids.add(change.id)
     const start = original.indexOf(change.before)
-    if (!change.before.length || start < 0 || original.indexOf(change.before, start + 1) >= 0) throw new Error('改写 before 必须逐字唯一定位到系统原稿。')
+    if (!change.before.length || start < 0 || original.indexOf(change.before, start + 1) >= 0) throw new SfProjectCopyError("/source_b3269667139d470217381d3c", '改写 before 必须逐字唯一定位到系统原稿。')
     return { change, start, end: start + change.before.length }
   }).sort((a, b) => a.start - b.start)
-  if ([...selectedIds].some(id => !ids.has(id))) throw new Error('所选修改不属于当前候选。')
-  if (ranges.some((range, index) => index > 0 && range.start < ranges[index - 1].end)) throw new Error('改写补丁范围重叠，请重新生成候选。')
+  if ([...selectedIds].some(id => !ids.has(id))) throw new SfProjectCopyError("/source_1acfe7b1aa1131ac7b981943", '所选修改不属于当前候选。')
+  if (ranges.some((range, index) => index > 0 && range.start < ranges[index - 1].end)) throw new SfProjectCopyError("/source_881a4530479b710d4f33f1a7", '改写补丁范围重叠，请重新生成候选。')
   let text = original
   for (const { change, start, end } of ranges.reverse()) {
     if (selectedIds.has(change.id)) text = text.slice(0, start) + change.after + text.slice(end)
@@ -342,13 +278,14 @@ export function applySelectedChapterReviewChanges(rewrite: RewriteResult, select
   return text
 }
 
-export function toReviewChapters(nodes: OutlineNode[]): ReviewChapter[] {
+export function toReviewChapters(nodes: OutlineNode[], locale: LangCode = getLang()): ReviewChapter[] {
+  const copy = getProjectCopy(locale)
   return nodes
     .filter(n => n.type === 'chapter')
     .sort((a, b) => a.order - b.order)
     .map((n, idx) => ({
       index: idx,
-      title: n.title || `第${idx + 1}章`,
+      title: n.title || copy.text('/source_8cc27bd2d9692135470e00b2', { p0: idx + 1 }),
       summary: n.summary ?? '',
     }))
 }

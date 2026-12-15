@@ -1,3 +1,5 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useMemo, useRef } from 'react'
 import { useLocationTreeSize } from '../../hooks/useLocationTreeSize'
 import { stratify, tree, type HierarchyPointNode } from 'd3-hierarchy'
@@ -23,6 +25,9 @@ interface Props {
 }
 
 export default function LocationTreeMap({ locations }: Props) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const svgRef = useRef<SVGSVGElement>(null)
   const { containerRef, svgSize } = useLocationTreeSize()
 
@@ -59,16 +64,14 @@ export default function LocationTreeMap({ locations }: Props) {
   if (locations.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-40 text-text-muted text-sm">
-        暂无地点数据，请在下方添加地点
-      </div>
+        <SfProjectMessage id="/source_b9e9fa0abaf7ab803071f1c3" /></div>
     )
   }
 
   if (!treeLayout) {
     return (
       <div className="flex flex-col items-center justify-center h-40 text-text-muted text-sm">
-        地点层级结构有误，请检查父级关系
-      </div>
+        <SfProjectMessage id="/source_38d90279304abfbf05ecf20d" /></div>
     )
   }
 
@@ -127,9 +130,9 @@ export default function LocationTreeMap({ locations }: Props) {
           <div key={key} className="flex items-center gap-1 text-xs text-text-muted">
             <span>{emoji}</span>
             <span style={{ color: NODE_COLORS[key] }}>
-              {{ continent:'大陆', country:'国家', city:'城市', sect:'门派',
-                 secret:'秘境', ruin:'遗迹', battlefield:'战场', nature:'自然',
-                 building:'建筑', other:'其他' }[key]}
+              {{ continent:sfDisplayCopy.text("/source_3010a09a9c634b7733edb4e4"), country:sfDisplayCopy.text("/source_0cc659a9f57c24934d08e517"), city:sfDisplayCopy.text("/source_ed84a1665f79b6ca43e821a4"), sect:sfDisplayCopy.text("/source_76c1261afecb0cc8dd2c938b"),
+                 secret:sfDisplayCopy.text("/source_61cc0e09dfda1a19d382dab0"), ruin:sfDisplayCopy.text("/source_2b12c4022b2dc316bdfa025d"), battlefield:sfDisplayCopy.text("/source_0d99042570b3f3ac41fe685d"), nature:sfDisplayCopy.text("/source_4f12408398369b19b2617b36"),
+                 building:sfDisplayCopy.text("/source_1b2299f1f97fa6200160a53b"), other:sfDisplayCopy.text('/source_a49c2b845353beef18d2328c') }[key]}
             </span>
           </div>
         ))}

@@ -10,6 +10,7 @@ import {
   createContextManifestV2FromV1,
 } from '../../src/lib/agent/run/context-manifest'
 import { sha256Text } from '../../src/lib/ai/chapter-memory/text-normalization'
+import { estimateTokens } from '../../src/lib/ai/context-budget'
 import {
   assertContextGatewayCandidateAdoptableV1,
   executeContextGatewayV1,
@@ -371,12 +372,32 @@ describe('CTXG-7 · Gateway fast/complex execution', () => {
     expect(exact.retrievalTrace.mandatory[0]?.contentHash).toBe(target.contentHash)
     expect((await executeContextGatewayV1({ ...input, budgetTokens: 1000 })).contextPacket.content).toBe(exact.contextPacket.content)
     const read = CANON_RESOURCE_PROVIDER_V1.read.bind(CANON_RESOURCE_PROVIDER_V1)
-    vi.spyOn(CANON_RESOURCE_PROVIDER_V1, 'read').mockImplementation(async args => {
+    const provider = vi.spyOn(CANON_RESOURCE_PROVIDER_V1, 'read')
+    // A self-consistent prefix is still incomplete for a mandatory full read.
+    provider.mockImplementationOnce(async args => {
       const full = await read(args)
       const content = full.content.slice(0, 100)
-      return { ...full, content, contentHash: await sha256Text(content), tokenCount: 1 }
+      return { ...full, content, contentHash: await sha256Text(content), tokenCount: estimateTokens(content) }
     })
-    await expect(executeContextGatewayV1({ ...input, budgetTokens: 12_000 })).rejects.toThrow('mandatory-full-incomplete')
+    await expect(executeContextGatewayV1({ ...input, budgetTokens: 12_000 })).rejects.toMatchObject({
+      code: 'mandatory-full-incomplete',
+    })
+    // Invalid metadata must fail the integrity check independently of completeness.
+    provider.mockImplementationOnce(async args => {
+      const full = await read(args)
+      return { ...full, tokenCount: full.tokenCount + 1 }
+    })
+    await expect(executeContextGatewayV1({ ...input, budgetTokens: 12_000 })).rejects.toMatchObject({
+      code: 'deterministic-read-integrity',
+    })
+    provider.mockImplementationOnce(async args => {
+      const full = await read(args)
+      const content = full.content.replace(tail, 'X'.repeat(tail.length))
+      return { ...full, content, tokenCount: estimateTokens(content) }
+    })
+    await expect(executeContextGatewayV1({ ...input, budgetTokens: 12_000 })).rejects.toMatchObject({
+      code: 'deterministic-read-integrity',
+    })
   })
 
   it('feeds the exact CTXG-7 output into V3 and blocks adoption after Canon becomes stale', async () => {

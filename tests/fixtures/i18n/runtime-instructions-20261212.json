@@ -1,0 +1,1210 @@
+{
+  "schema": "storyforge.i18n.runtime-instructions.v1",
+  "baseCommit": "65942d45068da94e000596c80b82e27e7fe52c2b",
+  "scope": "Remaining eight runtime producer instruction policies; consolidated chat expression stays on its existing native reader. Only fixed policy parts moved, original author context and schema argument remain outside lookup.",
+  "currentSkills": {
+    "character.interaction-reply": "character-interaction-reply-v1",
+    "character.chat-narrative-action": "chat-narrative-action-v72",
+    "character.chat-action-revision": "chat-action-revision-v25",
+    "character.chat-narrative-action-review": "chat-narrative-action-review-v42",
+    "character.chat-narrative-options": "chat-narrative-options-v42",
+    "character.chat-narrative-options-review": "chat-narrative-options-review-v30",
+    "character.chat-situation-construction": "chat-situation-construction-v21",
+    "character.chat-situation-review": "chat-situation-review-v19",
+    "character.ai-town-reply": "ai-town-character-reply-v1",
+    "prose.interaction-scene-director": "character-interaction-scene-director-v1",
+    "character.interaction-memory-curator": "character-interaction-memory-curator-v1"
+  },
+  "versions": {
+    "character.interaction-reply": [
+      "character-interaction-reply-v1"
+    ],
+    "character.chat-action-revision": [
+      "chat-action-revision-v1",
+      "chat-action-revision-v2",
+      "chat-action-revision-v3",
+      "chat-action-revision-v4",
+      "chat-action-revision-v5",
+      "chat-action-revision-v6",
+      "chat-action-revision-v7",
+      "chat-action-revision-v8",
+      "chat-action-revision-v9",
+      "chat-action-revision-v10",
+      "chat-action-revision-v11",
+      "chat-action-revision-v12",
+      "chat-action-revision-v13",
+      "chat-action-revision-v14",
+      "chat-action-revision-v15",
+      "chat-action-revision-v16",
+      "chat-action-revision-v17",
+      "chat-action-revision-v18",
+      "chat-action-revision-v19",
+      "chat-action-revision-v20",
+      "chat-action-revision-v21",
+      "chat-action-revision-v22",
+      "chat-action-revision-v23",
+      "chat-action-revision-v24",
+      "chat-action-revision-v25"
+    ],
+    "character.chat-narrative-options": [
+      "chat-narrative-options-v1",
+      "chat-narrative-options-v2",
+      "chat-narrative-options-v3",
+      "chat-narrative-options-v4",
+      "chat-narrative-options-v5",
+      "chat-narrative-options-v6",
+      "chat-narrative-options-v7",
+      "chat-narrative-options-v8",
+      "chat-narrative-options-v9",
+      "chat-narrative-options-v10",
+      "chat-narrative-options-v11",
+      "chat-narrative-options-v12",
+      "chat-narrative-options-v13",
+      "chat-narrative-options-v14",
+      "chat-narrative-options-v15",
+      "chat-narrative-options-v16",
+      "chat-narrative-options-v17",
+      "chat-narrative-options-v18",
+      "chat-narrative-options-v19",
+      "chat-narrative-options-v20",
+      "chat-narrative-options-v21",
+      "chat-narrative-options-v22",
+      "chat-narrative-options-v23",
+      "chat-narrative-options-v24",
+      "chat-narrative-options-v25",
+      "chat-narrative-options-v26",
+      "chat-narrative-options-v27",
+      "chat-narrative-options-v28",
+      "chat-narrative-options-v29",
+      "chat-narrative-options-v30",
+      "chat-narrative-options-v31",
+      "chat-narrative-options-v32",
+      "chat-narrative-options-v33",
+      "chat-narrative-options-v34",
+      "chat-narrative-options-v35",
+      "chat-narrative-options-v36",
+      "chat-narrative-options-v37",
+      "chat-narrative-options-v38",
+      "chat-narrative-options-v39",
+      "chat-narrative-options-v40",
+      "chat-narrative-options-v41",
+      "chat-narrative-options-v42"
+    ],
+    "character.chat-situation-construction": [
+      "chat-situation-construction-v1",
+      "chat-situation-construction-v2",
+      "chat-situation-construction-v3",
+      "chat-situation-construction-v4",
+      "chat-situation-construction-v5",
+      "chat-situation-construction-v6",
+      "chat-situation-construction-v7",
+      "chat-situation-construction-v8",
+      "chat-situation-construction-v9",
+      "chat-situation-construction-v10",
+      "chat-situation-construction-v11",
+      "chat-situation-construction-v12",
+      "chat-situation-construction-v13",
+      "chat-situation-construction-v14",
+      "chat-situation-construction-v15",
+      "chat-situation-construction-v16",
+      "chat-situation-construction-v17",
+      "chat-situation-construction-v18",
+      "chat-situation-construction-v19",
+      "chat-situation-construction-v20",
+      "chat-situation-construction-v21"
+    ],
+    "character.ai-town-reply": [
+      "ai-town-character-reply-v1"
+    ],
+    "prose.interaction-scene-director": [
+      "character-interaction-scene-director-v1"
+    ],
+    "character.interaction-memory-curator": [
+      "character-interaction-memory-curator-v1"
+    ],
+    "character.chat-narrative-action": [
+      "chat-narrative-action-v1",
+      "chat-narrative-action-v2",
+      "chat-narrative-action-v3",
+      "chat-narrative-action-v4",
+      "chat-narrative-action-v5",
+      "chat-narrative-action-v6",
+      "chat-narrative-action-v7",
+      "chat-narrative-action-v8",
+      "chat-narrative-action-v9",
+      "chat-narrative-action-v10",
+      "chat-narrative-action-v11",
+      "chat-narrative-action-v12",
+      "chat-narrative-action-v13",
+      "chat-narrative-action-v14",
+      "chat-narrative-action-v15",
+      "chat-narrative-action-v16",
+      "chat-narrative-action-v17",
+      "chat-narrative-action-v18",
+      "chat-narrative-action-v19",
+      "chat-narrative-action-v20",
+      "chat-narrative-action-v21",
+      "chat-narrative-action-v22",
+      "chat-narrative-action-v23",
+      "chat-narrative-action-v24",
+      "chat-narrative-action-v25",
+      "chat-narrative-action-v26",
+      "chat-narrative-action-v27",
+      "chat-narrative-action-v28",
+      "chat-narrative-action-v29",
+      "chat-narrative-action-v30",
+      "chat-narrative-action-v31",
+      "chat-narrative-action-v32",
+      "chat-narrative-action-v33",
+      "chat-narrative-action-v34",
+      "chat-narrative-action-v35",
+      "chat-narrative-action-v36",
+      "chat-narrative-action-v37",
+      "chat-narrative-action-v38",
+      "chat-narrative-action-v39",
+      "chat-narrative-action-v40",
+      "chat-narrative-action-v41",
+      "chat-narrative-action-v42",
+      "chat-narrative-action-v43",
+      "chat-narrative-action-v44",
+      "chat-narrative-action-v45",
+      "chat-narrative-action-v46",
+      "chat-narrative-action-v47",
+      "chat-narrative-action-v48",
+      "chat-narrative-action-v49",
+      "chat-narrative-action-v50",
+      "chat-narrative-action-v51",
+      "chat-narrative-action-v52",
+      "chat-narrative-action-v53",
+      "chat-narrative-action-v54",
+      "chat-narrative-action-v55",
+      "chat-narrative-action-v56",
+      "chat-narrative-action-v57",
+      "chat-narrative-action-v58",
+      "chat-narrative-action-v59",
+      "chat-narrative-action-v60",
+      "chat-narrative-action-v61",
+      "chat-narrative-action-v62",
+      "chat-narrative-action-v63",
+      "chat-narrative-action-v64",
+      "chat-narrative-action-v65",
+      "chat-narrative-action-v66",
+      "chat-narrative-action-v67"
+    ]
+  },
+  "finitePolicyFeatureVectors": 480,
+  "policyProjectionCases": 76320,
+  "paragraphs": 363,
+  "resources": {
+    "keys": 366,
+    "paragraphs": 363,
+    "cells": 2196,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "missing": 0,
+    "differences": 0,
+    "foreignFixedHan": 0,
+    "oldRowsPreserved": 78066,
+    "oldMasterCellsPreserved": 468396,
+    "masterRows": 78081,
+    "masterCells": 468486,
+    "masterSha256": "6a3218c986a99c1add5786345eef7df99d4bf3f99f7c1fba1ffaeebb3b34428e",
+    "changedRuntimeFiles": 144,
+    "retainedRuntimeCells": 382710,
+    "newRuntimeCells": 180
+  },
+  "appKeys": 54813,
+  "playerKeys": 30208,
+  "hostCells": 510126,
+  "translation": {
+    "newRows": 15,
+    "newForeignCells": 75,
+    "reusedAndReviewedCells": 50,
+    "configuredApiCalls": 3,
+    "apiReceivedCells": 25,
+    "automaticRetries": 0,
+    "rawResponsesPreserved": true,
+    "review": "Restored exact protocol identities and pendingSituation.direction; corrected evidence mapping to the questionSequence-selected questions entry and its targets, exact excerpts and native grammar. One unchanged shorthand schema was reviewed separately from its translated prose, preserving the original global guard.",
+    "derivation": {
+      "newRows": 15,
+      "derivedRows": 9,
+      "derivedForeignCells": 45,
+      "remainingCells": 30,
+      "sourceRowsReused": [
+        "/source_4cbc457c89162eef9fa6b23b",
+        "/source_cacc439709c0b4b5dd62998d",
+        "/source_3abcaf75a10945cb40cbe327",
+        "/source_89eaa2c5834fe6db41a5729c",
+        "/source_cdc204c9aecb8bc30b235078",
+        "/source_20acc9aa96cf86f4445ee76f",
+        "/source_738962af0fd31a82f6e53c33",
+        "/source_da1ea5a994a3fd9b773ac07e",
+        "/source_9c3debe6e5e64211f3e6429d"
+      ],
+      "checks": [
+        {
+          "key": "/source_58c2fe40975451ff0e6d1059",
+          "locale": "en",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_58c2fe40975451ff0e6d1059",
+          "locale": "fr",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_58c2fe40975451ff0e6d1059",
+          "locale": "de",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_58c2fe40975451ff0e6d1059",
+          "locale": "it",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_58c2fe40975451ff0e6d1059",
+          "locale": "es",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_a815e3fe201d37dd38b16bd5",
+          "locale": "en",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_a815e3fe201d37dd38b16bd5",
+          "locale": "fr",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_a815e3fe201d37dd38b16bd5",
+          "locale": "de",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_a815e3fe201d37dd38b16bd5",
+          "locale": "it",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_a815e3fe201d37dd38b16bd5",
+          "locale": "es",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_2efb800391c3dbf59bed7c06",
+          "locale": "en",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_2efb800391c3dbf59bed7c06",
+          "locale": "fr",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_2efb800391c3dbf59bed7c06",
+          "locale": "de",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_2efb800391c3dbf59bed7c06",
+          "locale": "it",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_2efb800391c3dbf59bed7c06",
+          "locale": "es",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_85cb9f6212ad8cc477dd7b2d",
+          "locale": "en",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_85cb9f6212ad8cc477dd7b2d",
+          "locale": "fr",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_85cb9f6212ad8cc477dd7b2d",
+          "locale": "de",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_85cb9f6212ad8cc477dd7b2d",
+          "locale": "it",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_85cb9f6212ad8cc477dd7b2d",
+          "locale": "es",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_9080fdae4de8a546cddc25c7",
+          "locale": "en",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_9080fdae4de8a546cddc25c7",
+          "locale": "fr",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_9080fdae4de8a546cddc25c7",
+          "locale": "de",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_9080fdae4de8a546cddc25c7",
+          "locale": "it",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_9080fdae4de8a546cddc25c7",
+          "locale": "es",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_eb6f64aafedddbd5cd7ea812",
+          "locale": "en",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_eb6f64aafedddbd5cd7ea812",
+          "locale": "fr",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_eb6f64aafedddbd5cd7ea812",
+          "locale": "de",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_eb6f64aafedddbd5cd7ea812",
+          "locale": "it",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_eb6f64aafedddbd5cd7ea812",
+          "locale": "es",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_0ab4a51249610a4095706844",
+          "locale": "en",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_0ab4a51249610a4095706844",
+          "locale": "fr",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_0ab4a51249610a4095706844",
+          "locale": "de",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_0ab4a51249610a4095706844",
+          "locale": "it",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_0ab4a51249610a4095706844",
+          "locale": "es",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_75747a9dcc71fea42d96c469",
+          "locale": "en",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_75747a9dcc71fea42d96c469",
+          "locale": "fr",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_75747a9dcc71fea42d96c469",
+          "locale": "de",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_75747a9dcc71fea42d96c469",
+          "locale": "it",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_75747a9dcc71fea42d96c469",
+          "locale": "es",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_34a60748bfceda09c22d3bec",
+          "locale": "en",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_34a60748bfceda09c22d3bec",
+          "locale": "fr",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_34a60748bfceda09c22d3bec",
+          "locale": "de",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_34a60748bfceda09c22d3bec",
+          "locale": "it",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        },
+        {
+          "key": "/source_34a60748bfceda09c22d3bec",
+          "locale": "es",
+          "valid": true,
+          "errors": [],
+          "reviewRequired": false,
+          "reviews": []
+        }
+      ]
+    },
+    "apiReview": {
+      "cells": 25,
+      "serialCalls": 3,
+      "retries": 0,
+      "rawResponsesPreserved": true,
+      "review": "Restored exact player-followup/open/blocked and pendingSituation.direction identities; clarified the questionSequence -> questions entry -> targets evidence dependency, exact excerpts and native grammar. Global control guards unchanged.",
+      "edits": [
+        {
+          "key": "/source_1c14df4c533ee2b4d153a4e1",
+          "locale": "en",
+          "originalSha256": "9a7566ddfaf8fd6a61ff39ae1320d53ef7c54910d362b1a31c72d18f603e82ff",
+          "reviewedSha256": "3643b658bee54c625d39854d9324e332918aabd440659e3dafb25efa5b8e93b2",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_1c14df4c533ee2b4d153a4e1",
+          "locale": "fr",
+          "originalSha256": "6298bd85e642fb80a977d76493fbe3c0d428a3c26fe3c87e70ed86ca08422251",
+          "reviewedSha256": "2c62d68aa7a54f90b630aead5edb05f8efc735a9d41b4ec145030b146d69a2e2",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_1c14df4c533ee2b4d153a4e1",
+          "locale": "de",
+          "originalSha256": "a6d2202c9f91f5cf833497057ddbf1ec49df471a94a1b2241c425182ef547cfa",
+          "reviewedSha256": "03f9622374547b67fee7d03298e1d22fdf16c87e0657bf6d924e3bf3249d12a1",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_1c14df4c533ee2b4d153a4e1",
+          "locale": "it",
+          "originalSha256": "cdaa9569724b3d967aeaf463823c54884255026bba107d62f5d934cf8491209b",
+          "reviewedSha256": "3dc1f5d14affdeaca735039fee2237b2efe91de774dc5dc32182fd65a3e9d4b6",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_1c14df4c533ee2b4d153a4e1",
+          "locale": "es",
+          "originalSha256": "b55b5d168bb985cce159b559753cd2d0b88a6253c0087b5eeac4924c1ffc53f7",
+          "reviewedSha256": "cec7b4208dd253ac636058f7924789618891fdeaf1fc4bb9540a395c55a51d6a",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_2a5b4129ef538aa886f1a222",
+          "locale": "en",
+          "originalSha256": "2a9f559dcf710e50b8134ecab622da70a26ab3f260216f32b5589c4193e28e0a",
+          "reviewedSha256": "7145e8ba34cd84ddff95573b07f3e902215e51b1c838a8a850e2dfc09787234a",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_2a5b4129ef538aa886f1a222",
+          "locale": "fr",
+          "originalSha256": "ce14d770680f251a21b3fb8f6e6e398e99067c033461d92b6e97a000b953b3d8",
+          "reviewedSha256": "c5b06e5fc28e710f25c6bbd154aea38eeabc7e0ab8a4216b6c962a56371ef343",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_2a5b4129ef538aa886f1a222",
+          "locale": "de",
+          "originalSha256": "c160d141ef53207bc45fc816e208d534d72e3e15332809dd743917b03ecc4a5e",
+          "reviewedSha256": "9496a1165f99f787d92ccbda52df06f0856cb001f9b4a9af04e96f2d88556a34",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_2a5b4129ef538aa886f1a222",
+          "locale": "it",
+          "originalSha256": "0737e1a631ee1b5f70c853c89111d166085ce0d54eb4a027b6029c85e225e606",
+          "reviewedSha256": "aa8ead4b0c3e7f0fe6a89f0a6b6e7874e68d89cb0d3fb98f42c5ec6fabfae7e9",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_2a5b4129ef538aa886f1a222",
+          "locale": "es",
+          "originalSha256": "69d1beb204edc3b26258286db9d0068917ee04b81e04eaaed403e93b9ca37364",
+          "reviewedSha256": "e5d50026ff94b2c40b0b4009f7b82bb3cdd62acfa23ea265726c230753609c88",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_48bf3aff54fa24d38c703405",
+          "locale": "en",
+          "originalSha256": "667345a215fff850cdfee3cc2ff69f65f6f91759125fc7582bac095e22f5b91b",
+          "reviewedSha256": "667345a215fff850cdfee3cc2ff69f65f6f91759125fc7582bac095e22f5b91b",
+          "changed": false,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_48bf3aff54fa24d38c703405",
+          "locale": "fr",
+          "originalSha256": "f404e20eb711a350e80862daccaa9372ab31ed095f8ef1908426ff9f2072faa7",
+          "reviewedSha256": "0efe7a657949e7f070a78da07379a16072d4a98e4dda99447d43baacbbee684a",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_48bf3aff54fa24d38c703405",
+          "locale": "de",
+          "originalSha256": "41eff27c3c8670312546f61d821ba3a970e9898c76b1e6c5668d4056596b9fb1",
+          "reviewedSha256": "ad68857f873d403b397c0b5cba552ac54471aacf7c93cb033d55968309f0a4e3",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_48bf3aff54fa24d38c703405",
+          "locale": "it",
+          "originalSha256": "1bd3b9b6deb832ff02a8df4fec942687e782ee2a82b060f1346a17fb7fb9257f",
+          "reviewedSha256": "3d64842162ea5ed8b9ccb8e3c8203e2d2ff3b358edaf06115a245a4b7b21e2b5",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_48bf3aff54fa24d38c703405",
+          "locale": "es",
+          "originalSha256": "497557fdebea15cecfb24794fac76ac71d66641e0fdfec062bc84889e0d6ba51",
+          "reviewedSha256": "497557fdebea15cecfb24794fac76ac71d66641e0fdfec062bc84889e0d6ba51",
+          "changed": false,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_d7970f0401d7907d0725964f",
+          "locale": "en",
+          "originalSha256": "85a94ac7dc1f7a458b0f959331bfd05b70ebd8860fb60241e5cc78a1cb85b503",
+          "reviewedSha256": "85a94ac7dc1f7a458b0f959331bfd05b70ebd8860fb60241e5cc78a1cb85b503",
+          "changed": false,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_d7970f0401d7907d0725964f",
+          "locale": "fr",
+          "originalSha256": "58d471c402779e259ea57ff3e2c847f59b1dc5bb0628727020e023b36762d725",
+          "reviewedSha256": "8f2a7ea85ff435989bb9f6eb702b09a9c6ba0b078c5d5c0cc2e8c94c22ec606a",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_d7970f0401d7907d0725964f",
+          "locale": "de",
+          "originalSha256": "1afc7ac42568dc9cf78e0119f64d2d35ae17709b7d4164f49b2c0a3a17ed60be",
+          "reviewedSha256": "d2e2c02bbd70c0f20995b2a6cf1233c6020b02d21d33e0f3477009d03af8c360",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_d7970f0401d7907d0725964f",
+          "locale": "it",
+          "originalSha256": "5bdeefa77bf540d24dada29e75a06501c4d80e31fab95c9b3eeed633cb56fe74",
+          "reviewedSha256": "7806c364fe5a294ff3684644c88d64a32e1be517ac4e4e4cd0d9f9fa847ba5e0",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_d7970f0401d7907d0725964f",
+          "locale": "es",
+          "originalSha256": "6306e8a0dce8b5397e632fec7ca605ef22ef35df2cca391887e81209d0c232ee",
+          "reviewedSha256": "b8016d6697556da21d37970ed8bc932512fd41eb9d986d9daccc109078853fa1",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_e16923fd3cde6a89911fd2cb",
+          "locale": "en",
+          "originalSha256": "262b80cf78d536367e86f7ffa18b8c53e6939224b23bdc0db88b790d448c1c43",
+          "reviewedSha256": "262b80cf78d536367e86f7ffa18b8c53e6939224b23bdc0db88b790d448c1c43",
+          "changed": false,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_e16923fd3cde6a89911fd2cb",
+          "locale": "fr",
+          "originalSha256": "23393f09d394658031e8b7c0be809415ba157bcf36da14c2352ddbac166877c8",
+          "reviewedSha256": "ec4595f1800d7dc804d376e4351a1bdce188c7fafa5d8f7a0089627561eeddca",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_e16923fd3cde6a89911fd2cb",
+          "locale": "de",
+          "originalSha256": "6a4852cfd0dca1d7851d080f548d2e150a01c8ff61cd907020a51905cd69a665",
+          "reviewedSha256": "17e6373dce8f42fe06d325b52f3448e3b2803521b2a443f56cf6901c63e533a6",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_e16923fd3cde6a89911fd2cb",
+          "locale": "it",
+          "originalSha256": "b90f1d8dd8bda0defc8bee73dcbfb84cbb050976acb0b36628d6930e8b8a11c6",
+          "reviewedSha256": "37207270b11d99186014671b2f50364dd0feee0b50cc6caf89d4eb28de0757a2",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "key": "/source_e16923fd3cde6a89911fd2cb",
+          "locale": "es",
+          "originalSha256": "11dc70740de67efabca71ca6497a6fc982d0f6a109a1b2ab50141243e2f8c045",
+          "reviewedSha256": "153a5d69c1b48f20d6de4f2ae894743e95e706809fcd57b80771a60eda4aa57f",
+          "changed": true,
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        }
+      ]
+    },
+    "schemaReview": {
+      "key": "/source_0a7a87d37861c57f83d1147e",
+      "review": "Exact unchanged shorthand field schema; only prose after the schema translated. Original global unparsed-JSON guard retained; this reviewed native instruction is not treated as arbitrary JSON.",
+      "checks": [
+        {
+          "locale": "en",
+          "machinePrefixSha256": "317dcb341028e9ff94b5700905baf29be191af817b6b641365e8a35109b3d5f3",
+          "prose": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "locale": "fr",
+          "machinePrefixSha256": "317dcb341028e9ff94b5700905baf29be191af817b6b641365e8a35109b3d5f3",
+          "prose": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "locale": "de",
+          "machinePrefixSha256": "317dcb341028e9ff94b5700905baf29be191af817b6b641365e8a35109b3d5f3",
+          "prose": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "locale": "it",
+          "machinePrefixSha256": "317dcb341028e9ff94b5700905baf29be191af817b6b641365e8a35109b3d5f3",
+          "prose": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        },
+        {
+          "locale": "es",
+          "machinePrefixSha256": "317dcb341028e9ff94b5700905baf29be191af817b6b641365e8a35109b3d5f3",
+          "prose": {
+            "valid": true,
+            "errors": [],
+            "reviewRequired": false,
+            "reviews": []
+          }
+        }
+      ]
+    }
+  },
+  "sourceCoverage": {
+    "scope": "Four exact source files plus unchanged native content proofs repinned for the append-only master change; no whole-repository rescan",
+    "summary": {
+      "collectedSourceRows": 62947,
+      "coveredSourceRows": 50467,
+      "unresolvedSourceRows": 12480,
+      "retainedUnusedTranslationRows": 746,
+      "sourceOccurrences": 81231,
+      "boundOccurrences": 63378,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16588,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "movedSource": {
+    "baseCommit": "65942d450",
+    "file": "src/lib/character-interaction/runtime-instructions.ts",
+    "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+    "moved": [
+      {
+        "literalHash": "cc99d7c150f3bbf582e858bf8bd040644bedf2022263440cfb2195b1f9c6469a",
+        "count": 1,
+        "sourceHash": "2c7773ead3443a8368d5427c8fdffe0bb4a9e4758da232f5d369d9828dd82513",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "00472f0802acf3e0d421397ded46122004eac61c8e6c4a3c7ca5c492091ccc42",
+        "count": 1,
+        "sourceHash": "94e70bc0a6e1d538a9a07997eea42a11183aa8dcfc1a829fdb008ea4fa5be3c4",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "1f8eda807d744ca4a67bf6fc74928d1a329007cd34aad73b9b35b935006fd9a4",
+        "count": 1,
+        "sourceHash": "1ef51fc5660c8599e7d1ed1a7c3987a0268565ad86b98548c7c3160a70b8b0bc",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "61883d1b00da1c10c5200a8d5f16d97d6cb0b8e2f13e6560a94629cd5d232111",
+        "count": 1,
+        "sourceHash": "447b3078b63c29a0034ca3b626561ae4a7dd894b6757d426c0eeff26fb898f72",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "d36226e99b019c1ed99fa2380e90a956eaf89f88ea66c7a5f9cf85dee8ddbf74",
+        "count": 1,
+        "sourceHash": "1df95df9ab9054898f7b799fdca4aa95ff28f3e6ea0025f8caa5f6ffdc772d58",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "a6dc74aa7247eeb59deb066818c614d80d111268dd9c70689b1c63c6271f1fb3",
+        "count": 1,
+        "sourceHash": "769c268b58823f489698eed7ccf05bd60c168debc33158e9a658078ac09a7e34",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "f4afb4c2ba588849977fe1b82822d49c19e6253e3f5cc374297594db293344dd",
+        "count": 1,
+        "sourceHash": "1b08b63b0e34880c8c95b340d8d1954d237d3f97f5855d1f2f5d9b9515e65af1",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "43ca0f00a4773d45da7e1d3df5c4c398997bcba297be8ae17b2349944bde2bb3",
+        "count": 1,
+        "sourceHash": "45f30c3d2f067a5631a99885b4919d281b24859934f5c4364af7a70bbb50dfb9",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "d9cda45c91c6ff29ea881091b746a363e4afbac2cd0d86d5fe1b4eddf9c1b9d1",
+        "count": 1,
+        "sourceHash": "3a4b8168d13138b3865b2f00e14d083270598be3182a1544444df39a33f163a5",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "dfed801e8e9638fee596e5b429864369d2dce23329b3e0fb197c663796a13f3a",
+        "count": 1,
+        "sourceHash": "d107da6307729f73174dfb0f62dca20ae7f5a0c8b280cdca93e0d7c14f41aad8",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "8261ade9ed0809809627111ce6732c0a0a92022753ab4045d60826c011e23b47",
+        "count": 1,
+        "sourceHash": "3b27e2c50cf10a565897df9cf71f8aa90d720772c532eca1156deaa5d34639ca",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "583f82a8d1210fd265688f80182d59b3b4227f418b4a6119790a9aa852895ae0",
+        "count": 1,
+        "sourceHash": "df201989848544fdc90d0fe9c3333f366ed71dd0e6e6a5a9515e3f6295ad3df8",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "2702670d7246710021639e4e766de21a21941f69e4a97a9b439504b367e7daba",
+        "count": 1,
+        "sourceHash": "646a0d23febca8fecdcb7701a5790538bf021afaf3faddc14b6ee2a919f873ca",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "6184163cb57fdef4a402c2f831c5cec1e1eb1140ee801592d2bd87dc5a013ca3",
+        "count": 1,
+        "sourceHash": "4e0a8c3adfacf58d77d9abe7b8cb2d72664b0bfff88d54e51f983f2a9f02a623",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "a28a5a8e4c417fc7be99c5193d4681e98081d30d4fa32de1be1bef0e2eff5d18",
+        "count": 1,
+        "sourceHash": "1fa9b27fdc2dbd7fbda5737eea1b2c5d7ff9e087af02b68dd71e222e87e772e2",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "6799339e9ed730a84d73b40eba2d67ef7b0dc6535b9f9ae36aeb9cbac16521c1",
+        "count": 1,
+        "sourceHash": "881de65f9901c64b612ea8567cc21c2af7cd26b39ca5cd71bcd42b2e86726a8a",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "76a8ba8a331be95012bb830828fed92551b5f990bcaca923a2b4f42d8ace4fbd",
+        "count": 1,
+        "sourceHash": "2b8c4bc00d12069630b9790783cb6ab865d6c0fe02bba24b58be9adb2930542b",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "8916f4f1b2a151ff2fd07015394ccab5b631efbbdc2fdffee31a321f5e4b387c",
+        "count": 1,
+        "sourceHash": "ad395f2ff61a1a92cac040231fa527761f449c80ade65cae3cc4de596714d290",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "6961bf5701ecd7813f9ea868bb93badc80d3833376cc91c512d8608a74cb4337",
+        "count": 1,
+        "sourceHash": "5baa1174b1257fcd9fbab8e2be4513eaa1b4045a64b68d4a44ea653caca387d3",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "521ff39670f8f49210629d66f4d238378f4664abf123aa654d27ae18f9b0ea5a",
+        "count": 1,
+        "sourceHash": "10c23f05c7d50aca6d1eb499e7973fde9de9542cd9f730410ecdba11d13c56d4",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "c6e1a29c4e3197ea3f8bf4aab83ed69375b2fc72aeebd5427514971a5ceee8f9",
+        "count": 1,
+        "sourceHash": "132b233fc4a5c926dcc37a36c8acbeaa46a889d52da79f445907b030f9b6a335",
+        "from": "src/lib/character-interaction/harness.ts"
+      },
+      {
+        "literalHash": "17556ce7f3902b2707b972bb02238eb8466b6b5f33ca9d4c06180853a2743e3a",
+        "count": 1,
+        "sourceHash": "45d2578c3126d0b496a6548a94345511a55564bc0dce94d33a7482a7fbd9b0f1",
+        "from": "src/lib/character-interaction/harness.ts"
+      }
+    ]
+  },
+  "preservedNativeProofs": {
+    "masterBefore": "854d8a3be0f2231f76d74b4b2ff6b24d6e92f0a2af55e477aa861446f98172af",
+    "masterAfter": "6a3218c986a99c1add5786345eef7df99d4bf3f99f7c1fba1ffaeebb3b34428e",
+    "manifests": {
+      "docs/roadmap/internationalization-novel-prompt-manifest.json": {
+        "oldHash": "ee589ed304fd97c8e546342343630fa9781ddf4c8d53e936d255e5ca921aa5a3",
+        "newHash": "5109d19cc19a38ff6995730e21988e9b85b9dd350e384cc21e70ae0ad24acc01"
+      },
+      "docs/roadmap/internationalization-builtin-prompt-manifest.json": {
+        "oldHash": "6c5bd75241cc7b5fafc5ac7c9c9945a833dbe3f30a5837eef51d8823d398115e",
+        "newHash": "25fb0c091808c67d4822f7e8834ee7fbba3e1643330dfa91f8176edfc19f8040"
+      },
+      "docs/roadmap/internationalization-world-rule-source-manifest.json": {
+        "oldHash": "1dcabfe29506155c7bd554efcbd1364103e83e36341748dece62516e92a43ecd",
+        "newHash": "7f19fc372b2c9c7b3adb6eff9175a04d4ddd218853306a0b4ea313cac75c9b2a"
+      }
+    }
+  },
+  "validation": {
+    "englishRuntimeCases": 2,
+    "originalFrozenInquiryCases": 2,
+    "result": "English current producer policies and original author parameters checked; actual English situation generation/review retains original player seed/draft and does not mutate runtime. Original producer/reviewer frozen request bytes pass. Existing consolidated English/adoption tests reused.",
+    "originalPolicyByteComparison": {
+      "baseCommit": "65942d450",
+      "cases": 98739,
+      "allPolicyPartsByteIdentical": true,
+      "wirePlaceholder": "Only existing schema result supplied as the same wire argument; exact Chinese schema/example code retained in Harness",
+      "authorAudiencePreserved": true,
+      "sha256": "75d1e35e0a7a904003cdcf08fafd15c1dd76b3ceda2c96423761e1cd535fcf1d",
+      "modelCalls": 0
+    },
+    "types": "Full app and target test, zero diagnostics after correcting target-test ES2020 indexing and using the minimal read-only visibility input type.",
+    "lint": "Changed source/test and separate tooling config, zero warnings.",
+    "differenceRoutingCases": 181,
+    "sourceGate": "Zero unreviewed additions; original moved policy literals have exact source/consumer evidence. Incremental source reviews are not whole-project acceptance.",
+    "realProductionModels": 0,
+    "foregroundBrowserCalls": 0
+  },
+  "remaining": [
+    "memory independent review and AI-town director outside this eight-skill producer entry",
+    "fixed context/raw policy source ownership closure and remaining product surfaces",
+    "locale-sensitive parsing/matching rules and project media",
+    "whole-project switching and platform acceptance"
+  ],
+  "maintenance": "One six-column master only. Both native factories and current registry versions are projected from it. Changed source or master invokes native projection; actual producer/reader changes select shared English regression once. No per-language business replay.",
+  "foreignLocalesReady": false,
+  "wholeProjectAccepted": false
+}

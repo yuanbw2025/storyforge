@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type {
   ProductBuildArtifactRecordV1,
@@ -31,8 +33,8 @@ import type {
 
 const MAXIMUM_REPAIR_COMMANDS = 128
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-repair-authority] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_2b1f636bd893aad086beab79", `[text-open-world-creator-repair-authority] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function sameJson(left: unknown, right: unknown): boolean {
@@ -74,7 +76,7 @@ async function validateRepairPlanV1(input: {
     controlEpoch: sourcePlan.controlEpoch,
   })
   if (!sameJson(normalizedTarget, stripReuse(sourcePlan))) {
-    fail('repair Plan 改动了冻结 DAG、预算、能力或验收门')
+    fail(new SfProjectCopyText("/source_851347ea195b83289af9fd58",'repair Plan 改动了冻结 DAG、预算、能力或验收门'))
   }
   const contracts = sourcePlan.tasks.map(task => ({ taskKey: task.taskKey, dependsOn: task.dependsOn }))
   const { textOpenWorldProductionTaskDescendantsV1 } = await import('./production-contract')
@@ -85,7 +87,7 @@ async function validateRepairPlanV1(input: {
   const expectedReuseKeys = sourcePlan.tasks.filter(task => !expectedStale.has(task.taskKey)).map(task => task.taskKey)
   if (!sameJson(expectedStaleKeys, impact.staleTaskKeys)
     || !sameJson(expectedReuseKeys, impact.reuseTaskKeys)) {
-    fail('repair authorization 的 stale/reuse 闭包不能由冻结 DAG 重建')
+    fail(new SfProjectCopyText("/source_65a0b8b1e0481fa0a66c9354",'repair authorization 的 stale/reuse 闭包不能由冻结 DAG 重建'))
   }
   const handoffByTask = new Map(impact.handoffs.map(handoff => [handoff.ownerTaskKey, handoff]))
   const sourceByKey = new Map(activeArtifacts(sourceBuild, input.sourceArtifacts)
@@ -96,20 +98,20 @@ async function validateRepairPlanV1(input: {
     const handoff = handoffByTask.get(task.taskKey)
     if (handoff && (!sameJson(handoff.artifacts.map(row => row.artifactKey), task.outputArtifactKeys)
       || task.reuse !== null)) {
-      fail(`repair target 没有精确覆盖完整 sibling group:${task.taskKey}`)
+      fail(((sfDetailP0)=>new SfProjectCopyText("/source_b6871526a8f76cb8406d6108",`repair target 没有精确覆盖完整 sibling group:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(task.taskKey)))
     }
     if (handoff && handoff.artifacts.some(delta => {
       const source = sourceByKey.get(delta.artifactKey)
       return !source || source.contentHash !== delta.baseContentHash
     })) {
-      fail(`repair target 的 base sibling 已偏离授权来源:${task.taskKey}`)
+      fail(((sfDetailP02)=>new SfProjectCopyText("/source_643944336f3ce8cac146c732",`repair target 的 base sibling 已偏离授权来源:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(task.taskKey)))
     }
     if (expectedStale.has(task.taskKey)) {
       initialTasks.push(task)
       continue
     }
     const sources = task.outputArtifactKeys.map(key => sourceByKey.get(key))
-    if (sources.some(row => row == null)) fail(`reuse task 来源 sibling 不完整:${task.taskKey}`)
+    if (sources.some(row => row == null)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_7175afbcc59471c65df65bf0",`reuse task 来源 sibling 不完整:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(task.taskKey)))
     const rows = sources as ProductBuildArtifactRecordV1[]
     const representative = rows[0]
     const expectedReuseKey = await hashProductProductionValueV2({
@@ -133,19 +135,19 @@ async function validateRepairPlanV1(input: {
   const initialPlan = parseProductProductionPlanV3({ ...sourcePlan,
     buildNumber: targetBuild.buildNumber, controlEpoch: sourceBuild.controlEpoch, tasks: initialTasks })
   if (await hashProductProductionValueV2(initialPlan) !== authorization.targetPlanHash) {
-    fail('repair 原始 Plan 不能由封存来源与授权重建')
+    fail(new SfProjectCopyText("/source_ff68f264deaddec52e905c79",'repair 原始 Plan 不能由封存来源与授权重建'))
   }
   // A recovery command advances Build first; only the scheduler may atomically
   // rebind its Plan and verified child outputs. Never revive parent reuse.
   if (targetPlan.controlEpoch < initialPlan.controlEpoch || targetPlan.controlEpoch > targetBuild.controlEpoch) {
-    fail('repair Plan 恢复轮次越界')
+    fail(new SfProjectCopyText("/source_7b829c616d59e409e7b67cb0",'repair Plan 恢复轮次越界'))
   }
   const expectedPlan = targetPlan.controlEpoch === initialPlan.controlEpoch ? initialPlan : {
     ...initialPlan, controlEpoch: targetPlan.controlEpoch,
     tasks: initialPlan.tasks.map(task => ({ ...task, reuse: null })),
   }
   if (!sameJson(expectedPlan, targetPlan)) {
-    fail('repair Plan 不是原始授权或精确恢复 Plan')
+    fail(new SfProjectCopyText("/source_9fe2ac8afe1e5269b5728352",'repair Plan 不是原始授权或精确恢复 Plan'))
   }
   return initialPlan
 }
@@ -180,7 +182,7 @@ export async function readTextOpenWorldCreatorRepairExecutionAuthorityV1(input: 
   const targetValue = await db.productBuilds.get(input.buildId)
   if (!targetValue?.id
     || !await assertRecordInScope(scope, 'productBuilds', targetValue, { owner: 'work' })
-    || targetValue.parentBuildNumber == null) fail('目标不是当前 Work 内的 repair Build')
+    || targetValue.parentBuildNumber == null) fail(new SfProjectCopyText("/source_aa531ee36a1d5aa879cf3372",'目标不是当前 Work 内的 repair Build'))
   const targetBuild = targetValue as ProductBuildRecordV1 & { id: number }
   const sourceBuildNumber = targetBuild.parentBuildNumber as number
   const sourceValue = await db.productBuilds.where('[productionId+buildNumber]')
@@ -210,9 +212,9 @@ export async function readTextOpenWorldCreatorRepairExecutionAuthorityV1(input: 
     || targetBuild.briefRevision !== briefValue.revision
     || targetBuild.parentBuildNumber !== sourceValue.buildNumber
     || targetBuild.buildNumber !== sourceValue.buildNumber + 1) {
-    fail('repair Production/Build/Creator Brief 关系不闭合')
+    fail(new SfProjectCopyText("/source_5fd093aa34f2cbd13c44ab18",'repair Production/Build/Creator Brief 关系不闭合'))
   }
-  if (commandRows.length > MAXIMUM_REPAIR_COMMANDS) fail('repair command 历史超过安全上限')
+  if (commandRows.length > MAXIMUM_REPAIR_COMMANDS) fail(new SfProjectCopyText("/source_16b14c19105ded539b7e233b",'repair command 历史超过安全上限'))
   const production = productionValue as ProductProductionRecordV1 & { id: number }
   const sourceBuild = sourceValue as ProductBuildRecordV1 & { id: number }
   const briefRow = briefValue as ProductProductionBriefRecordV1 & { id: number }
@@ -237,7 +239,7 @@ export async function readTextOpenWorldCreatorRepairExecutionAuthorityV1(input: 
       // A malformed historical receipt is not authority for this Build.
     }
   }
-  if (matches.length !== 1) fail('repair Build 缺少唯一成功授权命令回执')
+  if (matches.length !== 1) fail(new SfProjectCopyText("/source_c3aaa27a5b3fc7742a028ac9",'repair Build 缺少唯一成功授权命令回执'))
   const { command, authorization } = matches[0]
   const impact = authorization.impactPlan
   if (command.expectedStateRevision !== authorization.expectedStateRevision
@@ -253,7 +255,7 @@ export async function readTextOpenWorldCreatorRepairExecutionAuthorityV1(input: 
     || targetBuild.authorizedAt !== authorization.authorizedAt
     || !['preview-ready', 'release-ready', 'released'].includes(sourceBuild.status)
     || !isSha256Hash(sourceBuild.rootTerminalReceiptHash)) {
-    fail('repair authorization 与 sealed base Build 不闭合')
+    fail(new SfProjectCopyText("/source_9e9f1f56ca9a9a5bad283758",'repair authorization 与 sealed base Build 不闭合'))
   }
   const priorDerived = sourceBuild.parentBuildNumber == null
     ? null
@@ -277,7 +279,7 @@ export async function readTextOpenWorldCreatorRepairExecutionAuthorityV1(input: 
   )
   if (canonicalProductProductionJsonV2(targetProductionPlan) !== targetBuild.planJson
     || await hashProductProductionValueV2(targetProductionPlan) !== targetBuild.planHash) {
-    fail('repair target Plan Hash 不闭合')
+    fail(new SfProjectCopyText("/source_f29d441a50c445c139810c68",'repair target Plan Hash 不闭合'))
   }
   const authorizedProductionPlan = await validateRepairPlanV1({
     authorization,
@@ -328,10 +330,10 @@ export async function resolveTextOpenWorldCreatorRepairTaskResultV1(input: {
     .find(row => row.ownerTaskKey === input.taskKey)
   if (!handoff) return null
   const task = authority.targetProductionPlan.tasks.find(row => row.taskKey === input.taskKey)
-    ?? fail(`repair target task 不属于 target Plan:${input.taskKey}`)
+    ?? fail(((sfDetailP04)=>new SfProjectCopyText("/source_b9178073e4d77f0eae3f74dc",`repair target task 不属于 target Plan:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(input.taskKey)))
   if (task.reuse !== null
     || !sameJson(task.outputArtifactKeys, handoff.artifacts.map(row => row.artifactKey))) {
-    fail(`repair target task/sibling 授权不闭合:${input.taskKey}`)
+    fail(((sfDetailP05)=>new SfProjectCopyText("/source_3914bc187c483e8f8fc9aae1",`repair target task/sibling 授权不闭合:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(input.taskKey)))
   }
   const sourceRows = activeArtifacts(
     authority.sourceBuild,
@@ -344,7 +346,7 @@ export async function resolveTextOpenWorldCreatorRepairTaskResultV1(input: {
       const source = sourceByKey.get(key)
       return !current || !source || current.contentHash !== source.contentHash
     })) {
-    fail(`repair target 输入已偏离确认候选的 base Build:${input.taskKey}`)
+    fail(((sfDetailP06)=>new SfProjectCopyText("/source_4818c68f9dc264e60ba22ff9",`repair target 输入已偏离确认候选的 base Build:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(input.taskKey)))
   }
   const allTargetRows = await db.productBuildArtifacts
     .where('buildId').equals(authority.targetBuild.id).toArray()
@@ -352,7 +354,7 @@ export async function resolveTextOpenWorldCreatorRepairTaskResultV1(input: {
     && row.status === 'candidate' && task.outputArtifactKeys.includes(row.artifactKey))
   if (candidates.length !== task.outputArtifactKeys.length
     || new Set(candidates.map(row => row.artifactKey)).size !== candidates.length) {
-    fail(`repair target 缺少唯一完整 staged candidate sibling:${input.taskKey}`)
+    fail(((sfDetailP07)=>new SfProjectCopyText("/source_9605fd6b02f73b2e74ea6966",`repair target 缺少唯一完整 staged candidate sibling:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(input.taskKey)))
   }
   const artifacts: ProductProductionTaskExecutionResultV1['artifacts'] = []
   let storageBytes = 0
@@ -369,7 +371,7 @@ export async function resolveTextOpenWorldCreatorRepairTaskResultV1(input: {
       quality = JSON.parse(row.qualityJson)
       rights = JSON.parse(row.rightsJson)
     } catch {
-      fail(`repair staged candidate JSON 损坏:${artifactKey}`)
+      fail(((sfDetailP08)=>new SfProjectCopyText("/source_f502b69255c0fd0a6be05918",`repair staged candidate JSON 损坏:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(artifactKey)))
     }
     const payloadBytes = new TextEncoder().encode(row.payloadJson).byteLength
     if (row.inputHash !== handoff.impactHandoffHash
@@ -381,7 +383,7 @@ export async function resolveTextOpenWorldCreatorRepairTaskResultV1(input: {
       || row.blobObjectId !== null || row.mediaKind !== null || row.mimeType !== null
       || row.byteSize !== payloadBytes
       || await hashProductProductionValueV2(payload) !== row.contentHash) {
-      fail(`repair staged candidate 证据不闭合:${artifactKey}`)
+      fail(((sfDetailP09)=>new SfProjectCopyText("/source_71ac0e5ba47dcf72a06952dd",`repair staged candidate 证据不闭合:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(artifactKey)))
     }
     storageBytes += row.byteSize
     artifacts.push({

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { ProductMediaAsset, ProductMediaBlob, ProductMediaKind, ProductRuntimeSession, WorkspaceScope, ExactRunArtifactIdentityV1 } from '../types'
@@ -19,7 +20,7 @@ const MEDIA_EVIDENCE_TAILS = new Map<string,Promise<void>>()
 function withMediaEvidenceLock<T>(key: string,operation: () => Promise<T>): Promise<T> {
   const run = async (): Promise<T> => {
     if (typeof navigator !== 'undefined' && navigator.locks?.request) return await navigator.locks.request(key,{ ifAvailable: true },lock => {
-      if (!lock) throw new Error('[product-runtime-media] 另一页面正在导入同一原媒资，请在原操作完成后明确继续')
+      if (!lock) throw new SfProjectCopyError("/source_fc18fd725db366f8141c6977", '[product-runtime-media] 另一页面正在导入同一原媒资，请在原操作完成后明确继续')
       return operation()
     })
     return operation()
@@ -30,26 +31,26 @@ function withMediaEvidenceLock<T>(key: string,operation: () => Promise<T>): Prom
 }
 const mediaRoots = () => {
   const roots = REGISTRY_BY_NAME.get('productMediaAssets')?.exactArtifactRoots
-  if (!roots?.length) throw new Error('[product-runtime-media] 媒资逐字证据生命周期尚未登记')
+  if (!roots?.length) throw new SfProjectCopyError("/source_21b53128cf2c6bf5fd61d01a", '[product-runtime-media] 媒资逐字证据生命周期尚未登记')
   return roots
 }
 function mediaEvidence(refs: readonly ExactRunArtifactIdentityV1[] | undefined) {
   if (refs === undefined) return undefined
-  if (!Array.isArray(refs) || refs.length < 1 || refs.length > 64) throw new Error('[product-runtime-media] 媒资逐字证据须有界且非空')
+  if (!Array.isArray(refs) || refs.length < 1 || refs.length > 64) throw new SfProjectCopyError("/source_6312acb572f0cca0a0a65fe9", '[product-runtime-media] 媒资逐字证据须有界且非空')
   if (refs.some(ref => !ref || typeof ref !== 'object' || Array.isArray(ref)
-    || Object.keys(ref).sort().join(',') !== 'artifactKind,contentHash')) throw new Error('[product-runtime-media] 媒资逐字证据字段不精确')
+    || Object.keys(ref).sort().join(',') !== 'artifactKind,contentHash')) throw new SfProjectCopyError("/source_9cc232fdf21827192558b800", '[product-runtime-media] 媒资逐字证据字段不精确')
   const normalized = extractExactArtifactOwnerRootsV1({ exactArtifactRefsJson: stable(refs) },mediaRoots())
-  if (!normalized.length) throw new Error('[product-runtime-media] 媒资逐字证据注册路径未覆盖原引用')
+  if (!normalized.length) throw new SfProjectCopyError("/source_df2b81afc759c589d206e7ea", '[product-runtime-media] 媒资逐字证据注册路径未覆盖原引用')
   return { refs: normalized,json: stable(normalized) }
 }
 async function assertEvidenceAvailable(projectId: number, evidence: ReturnType<typeof mediaEvidence>,reader: ExactArtifactReader | undefined) {
   if (!evidence) return
-  if (!reader) throw new Error('[product-runtime-media] 原逐字证据读取器尚未准备')
+  if (!reader) throw new SfProjectCopyError("/source_696730917622f55fed16eb9b", '[product-runtime-media] 原逐字证据读取器尚未准备')
   for (const ref of evidence.refs) await reader({ projectId,...ref })
 }
 function assertDuplicateEvidence(asset: ProductMediaAsset, evidence: NonNullable<ReturnType<typeof mediaEvidence>>) {
   const refs = extractExactArtifactOwnerRootsV1(asset as unknown as Record<string,unknown>,mediaRoots())
-  if (stable(refs) !== evidence.json) throw new Error('[product-runtime-media] 相同媒资版本的原逐字证据不同，不能覆盖或补造')
+  if (stable(refs) !== evidence.json) throw new SfProjectCopyError("/source_ec48ebb5640e663b2e245eae", '[product-runtime-media] 相同媒资版本的原逐字证据不同，不能覆盖或补造')
 }
 
 interface RuntimeMediaCloneInputV1 {
@@ -71,7 +72,7 @@ async function readRuntimeMediaCloneRowsV1(input: RuntimeMediaCloneInputV1) {
     || !current || !binding || stable(current) !== stable(input.asset) || !sameMediaBindingV1(binding, input.binding)
     || !object || object.storageState !== 'ready' || object.projectId !== source.projectId || object.worldId !== source.worldId || object.workId !== source.workId
     || object.contentHash !== input.asset.contentHash || object.byteSize !== input.asset.byteSize || object.mimeType !== input.asset.mimeType
-    || object.backend === 'indexeddb' && object.data === null || object.backend === 'opfs' && !object.opfsPath) throw new Error('[product-runtime-media] 分支媒资 owner、原版本或物理绑定已变化')
+    || object.backend === 'indexeddb' && object.data === null || object.backend === 'opfs' && !object.opfsPath) throw new SfProjectCopyError("/source_6d7f7bd59978e27050d48ceb", '[product-runtime-media] 分支媒资 owner、原版本或物理绑定已变化')
   return { source, target, asset: current, binding, object }
 }
 
@@ -113,11 +114,11 @@ function sameCloneInputV1(left: RuntimeMediaCloneInputV1, right: RuntimeMediaClo
 export async function prepareTextOpenWorldRuntimeMediaCloneV1(
   input: RuntimeMediaCloneInputV1,
 ): Promise<PreparedTextOpenWorldRuntimeMediaCloneV1> {
-  if (Dexie.currentTransaction) throw new Error('[product-runtime-media] 请在分支事务外先核验文字开放世界的真实冻结来源')
+  if (Dexie.currentTransaction) throw new SfProjectCopyError("/source_cf96686db1524146f8613c8f", '[product-runtime-media] 请在分支事务外先核验文字开放世界的真实冻结来源')
   const assetObject = input.asset, bindingObject = input.binding
   const captured = structuredClone(input)
   const rows = await readRuntimeMediaCloneRowsV1(captured)
-  if (rows.target.kind !== 'text-open-world') throw new Error('[product-runtime-media] 此来源准备仅适用于文字开放世界媒资克隆')
+  if (rows.target.kind !== 'text-open-world') throw new SfProjectCopyError("/source_441eff94e3984ab6736e8b58", '[product-runtime-media] 此来源准备仅适用于文字开放世界媒资克隆')
   const runtime = await import('./runtime-core')
   const frozen = await runtime.verifyFormalRuntimeSourceV1(rows.target, ['text-open-world'])
   assertTextOpenWorldRuntimeNewWorkV1(frozen.runtimePackage, '克隆新的运行媒资绑定')
@@ -139,7 +140,7 @@ export async function prepareTextOpenWorldRuntimeMediaCloneV1(
 export async function cloneProductRuntimeMediaBindingV1(input: RuntimeMediaCloneInputV1 & {
   preparedSource?: PreparedTextOpenWorldRuntimeMediaCloneV1
 }): Promise<void> {
-  if (!Dexie.currentTransaction) throw new Error('[product-runtime-media] 分支媒资复制必须处于原分支事务中')
+  if (!Dexie.currentTransaction) throw new SfProjectCopyError("/source_990b17a13d0960b68069ed86", '[product-runtime-media] 分支媒资复制必须处于原分支事务中')
   const assetObject = input.asset, bindingObject = input.binding
   // Capture scalar request fields and the original opaque proof identities.
   // ArrayBuffer data is compared with the native row below; formal writes use
@@ -157,7 +158,7 @@ export async function cloneProductRuntimeMediaBindingV1(input: RuntimeMediaClone
       && stable(omitAssetTimes(row)) === stable({ ...omitAssetTimes(asset), productRuntimeSessionId: target.id })
       && stable(omitBindingTimes(saved[0])) === stable({ ...omitBindingTimes(binding), mediaAssetId: row.id })
       && sameMediaBytesV1(saved[0].data, binding.data)) return
-    throw new Error('[product-runtime-media] 子分支已有不同的相同媒资版本，不能覆盖')
+    throw new SfProjectCopyError("/source_f80e9f56b437ff8c87722165", '[product-runtime-media] 子分支已有不同的相同媒资版本，不能覆盖')
   }
   if (target.kind === 'text-open-world') {
     const proof = input.preparedSource && preparedOpenWorldMediaClonesV1.get(input.preparedSource)
@@ -179,7 +180,7 @@ export async function cloneProductRuntimeMediaBindingV1(input: RuntimeMediaClone
 function assetKey(value: string): string {
   const normalized = value.trim()
   if (!normalized || normalized.length > 200 || !STABLE_ASSET_KEY.test(normalized)) {
-    throw new Error('[product-runtime-media] assetKey 无效')
+    throw new SfProjectCopyError("/source_19afefe2f69e4a705b4e1c7e", '[product-runtime-media] assetKey 无效')
   }
   return normalized
 }
@@ -254,10 +255,10 @@ async function readExactRuntimeMediaDuplicateV1(input: {
     || !binding || binding.projectId !== scope.projectId || binding.worldId !== scope.worldId || binding.workId !== scope.workId
     || !object || object.projectId !== scope.projectId || object.worldId !== scope.worldId || object.workId !== scope.workId
     || object.contentHash !== asset.contentHash || object.byteSize !== asset.byteSize || object.mimeType !== asset.mimeType) {
-    throw new Error('[product-runtime-media] 原媒资、原绑定或物理对象的 owner/metadata 不闭合')
+    throw new SfProjectCopyError("/source_5c5382f119e3431cb3e4dba6", '[product-runtime-media] 原媒资、原绑定或物理对象的 owner/metadata 不闭合')
   }
   const originalBytes = await readVerifiedMediaBlobObjectData(object)
-  if (!sameMediaBytesV1(data, originalBytes)) throw new Error('[product-runtime-media] 原媒资物理字节不匹配')
+  if (!sameMediaBytesV1(data, originalBytes)) throw new SfProjectCopyError("/source_03b3f0122293075fdf1b3545", '[product-runtime-media] 原媒资物理字节不匹配')
   return db.transaction('r', scopeTransactionTables(db.productRuntimeSessions, db.productMediaAssets,
     db.productMediaBlobs, db.mediaBlobObjects, ...(evidence ? [db.agentRunArtifacts] : [])), async () => {
     await resolveScope({ scope })
@@ -272,7 +273,7 @@ async function readExactRuntimeMediaDuplicateV1(input: {
       || currentBindings.length !== 1 || !sameMediaBindingV1(currentBindings[0], binding)
       || !currentObject || stable(currentObject) !== stable(object) || !sameMediaBytesV1(currentObject.data, object.data)
       || (input.forceLatest && asset.version !== runtimeMediaVersionState(currentVersions, asset.contentHash, true).latest)) {
-      throw new Error('[product-runtime-media] 原媒资或拥有者在只读复用期间已变化')
+      throw new SfProjectCopyError("/source_bb31d39a10d7f78d3711ef02", '[product-runtime-media] 原媒资或拥有者在只读复用期间已变化')
     }
     if (evidence) assertDuplicateEvidence(current, evidence)
     await assertEvidenceAvailable(scope.projectId, evidence, readExact)
@@ -286,11 +287,11 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
   const session = await db.productRuntimeSessions.get(input.productRuntimeSessionId)
   if (!session || session.workId !== scope.workId || session.worldId !== scope.worldId
     || session.projectId !== scope.projectId || session.status === 'archived') {
-    throw new Error('[product-runtime-media] 运行实例不存在、已归档或不属于当前 Work')
+    throw new SfProjectCopyError("/source_93ecc03bfdfd1ddc2c859bb7", '[product-runtime-media] 运行实例不存在、已归档或不属于当前 Work')
   }
   const stableKey = assetKey(input.assetKey)
   if (!PRODUCT_MEDIA_KINDS.includes(input.kind) || !input.name.trim() || input.blob.size > 100 * 1024 * 1024) {
-    throw new Error('[product-runtime-media] 媒资输入无效或超过 100MB')
+    throw new SfProjectCopyError("/source_d422fc13ac15afd68d49936b", '[product-runtime-media] 媒资输入无效或超过 100MB')
   }
   // Load optional evidence code before any binding transaction. Never await
   // a module fetch inside IndexedDB, or pull Harness into legacy media paths.
@@ -300,7 +301,7 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
   const data = isSvg
     ? (() => {
         const sanitized = sanitizeSvg(new TextDecoder().decode(rawData))
-        if (!sanitized) throw new Error('[product-runtime-media] SVG 媒资无法安全解析')
+        if (!sanitized) throw new SfProjectCopyError("/source_cb9add02b5f6385089c0adca", '[product-runtime-media] SVG 媒资无法安全解析')
         return new TextEncoder().encode(sanitized).buffer
       })()
     : rawData
@@ -323,7 +324,7 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
   const sourceTables = frozen ? [db.productReleases, db.productBuilds, db.productProductions, db.productProductionBriefs] : []
   const assertCurrentSource = async (): Promise<void> => {
     const current = await db.productRuntimeSessions.get(session.id!)
-    if (!current || stable(current) !== stable(session)) throw new Error('[product-runtime-media] 运行实例在媒资写入前发生变化')
+    if (!current || stable(current) !== stable(session)) throw new SfProjectCopyError("/source_da3d6582529e7ef495b60a5b", '[product-runtime-media] 运行实例在媒资写入前发生变化')
     if (frozen && runtimeAuthority) {
       await runtimeAuthority.assertFormalRuntimeSourceUnchangedV1({ previewSession: session, session: current, frozen })
     }
@@ -336,7 +337,7 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
     if (!object || object.projectId !== scope.projectId || object.worldId !== scope.worldId || object.workId !== scope.workId
       || object.storageState !== 'ready' || object.contentHash !== contentHash || object.mimeType !== mimeType
       || object.byteSize !== data.byteLength || (object.backend === 'indexeddb' ? !sameMediaBytesV1(object.data, data) : !object.opfsPath)) {
-      throw new Error('[product-runtime-media] 内容寻址对象在绑定前丢失、变更或不属于当前 Work')
+      throw new SfProjectCopyError("/source_e51d87bfac3dc75dc7d86f01", '[product-runtime-media] 内容寻址对象在绑定前丢失、变更或不属于当前 Work')
     }
     return object
   }
@@ -346,14 +347,14 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
     if (!currentSession || currentSession.workId !== scope.workId || currentSession.worldId !== scope.worldId
       || currentSession.projectId !== scope.projectId || currentSession.status === 'archived'
       || currentSession.kind !== session.kind) {
-      throw new Error('[product-runtime-media] 运行实例在媒资绑定前失效')
+      throw new SfProjectCopyError("/source_548d4fee19954585153a4a12", '[product-runtime-media] 运行实例在媒资绑定前失效')
     }
     if (frozen) await assertCurrentSource()
     else if (input.assertCommitAuthority) await input.assertCommitAuthority(currentSession)
     if (expectedDuplicate) {
       const current = await db.productMediaAssets.get(expectedDuplicate.id!)
       if (!current || stable(current) !== stable(expectedDuplicate)) {
-        throw new Error('[product-runtime-media] 原媒资或拥有者在复用期间已变化')
+        throw new SfProjectCopyError("/source_8dbd3929d86820c0e884f805", '[product-runtime-media] 原媒资或拥有者在复用期间已变化')
       }
     }
     const currentAssets = await db.productMediaAssets.where('productRuntimeSessionId').equals(currentSession.id!)
@@ -362,11 +363,11 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
     if (reusable) {
       if (reusable.projectId !== scope.projectId || reusable.worldId !== scope.worldId || reusable.workId !== scope.workId
         || reusable.productType !== currentSession.kind || reusable.productReleaseId !== null) {
-        throw new Error('[product-runtime-media] 并发媒资的原拥有者不一致')
+        throw new SfProjectCopyError("/source_65eaa155f62a4e4bf0751770", '[product-runtime-media] 并发媒资的原拥有者不一致')
       }
       const binding = await db.productMediaBlobs.where('mediaAssetId').equals(reusable.id!).first()
       if (!binding || binding.projectId !== scope.projectId || binding.worldId !== scope.worldId || binding.workId !== scope.workId
-        || reusable.byteSize !== data.byteLength) throw new Error('[product-runtime-media] 原运行媒资的绑定不完整')
+        || reusable.byteSize !== data.byteLength) throw new SfProjectCopyError("/source_d3b458b6b8d8f7f9268dc9cc", '[product-runtime-media] 原运行媒资的绑定不完整')
       await readyObject(binding.blobObjectId, reusable.mimeType.trim().toLowerCase())
       if (evidence) assertDuplicateEvidence(reusable, evidence)
     }

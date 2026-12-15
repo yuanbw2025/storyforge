@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Display-only exact diff. No persistence, adoption, model, DOM or wall clock.
  * Budgets bound work/allocations, not AI tokens. Coarse ranges still consume
  * every original code unit. Alignment is presentation, never semantic proof. */
@@ -66,11 +67,11 @@ export interface DiffResultV2 {
 class WorkLimit extends Error { constructor(readonly reason: string) { super(reason) } }
 function record(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object' && !Array.isArray(value) }
 export function validateDiffBudgetV2(value: unknown): DiffBudgetV2 {
-  if (!record(value) || Object.keys(value).length !== Object.keys(HARD).length) throw new Error('Invalid diff budget')
+  if (!record(value) || Object.keys(value).length !== Object.keys(HARD).length) throw new SfProjectCopyError("/source_5e24173969e193e202bf9abf", 'Invalid diff budget')
   for (const key of Object.keys(HARD) as Array<keyof DiffBudgetV2>) {
     const n = value[key]
     const minimum = key === 'maxOps' ? 2 : key === 'maxRows' || key === 'maxGapTokens' ? 1 : 0
-    if (!Number.isSafeInteger(n) || Number(n) < minimum || Number(n) > HARD[key]) throw new Error(`Invalid diff budget: ${key}`)
+    if (!Number.isSafeInteger(n) || Number(n) < minimum || Number(n) > HARD[key]) throw ((sfErrorP0) => new SfProjectCopyError("/source_99a6d01d7a62f871daced7ef", `Invalid diff budget: ${sfErrorP0}`, {p0: sfErrorP0}))(`${(key)}`)
   }
   return { ...value } as unknown as DiffBudgetV2
 }
@@ -119,16 +120,16 @@ function myers(a: Atom[], b: Atom[], spend: (kind: 'scan' | 'diff' | 'trace', n?
             else edits.push({ kind: 'remove', a: a[--x] })
           }
         }
-        if (x || y) throw new Error('Diff traceback did not reach origin')
+        if (x || y) throw new SfProjectCopyError("/source_ff51695f99875bb01d223e7f", 'Diff traceback did not reach origin')
         return edits.reverse()
       }
     }
     previous = next
   }
-  throw new Error('Diff path unavailable')
+  throw new SfProjectCopyError("/source_78db70a01829648c4b5f2f1f", 'Diff path unavailable')
 }
 export function diffWorldviewTextExactV2(input: DiffInputV2): DiffResultV2 {
-  if (!input || typeof input.left !== 'string' || typeof input.right !== 'string') throw new Error('Diff sources must be raw strings')
+  if (!input || typeof input.left !== 'string' || typeof input.right !== 'string') throw new SfProjectCopyError("/source_788fd961f2a6367b9321b691", 'Diff sources must be raw strings')
   const { left, right } = input
   const budget = validateDiffBudgetV2(input.budget ?? DIFF_BUDGET_V2)
   const work = { scan: 0, anchor: 0, diff: 0, trace: 0 }
@@ -179,11 +180,11 @@ export function diffWorldviewTextExactV2(input: DiffInputV2): DiffResultV2 {
             spend('scan', raw.length); const boundaries = [0]; let at = 0
             for (const item of segmenter.segment(raw)) {
               spend('scan', item.segment.length + 1)
-              if (item.index !== at || !item.segment.length || item.segment !== raw.slice(at, at + item.segment.length)) throw new Error('Untrusted segmentation')
+              if (item.index !== at || !item.segment.length || item.segment !== raw.slice(at, at + item.segment.length)) throw new SfProjectCopyError("/source_9d200a1633990576b165c652", 'Untrusted segmentation')
               at += item.segment.length; boundaries.push(at)
-              if (!isSafeDiffBoundaryV2(raw, at)) throw new Error('Unsafe segmentation')
+              if (!isSafeDiffBoundaryV2(raw, at)) throw new SfProjectCopyError("/source_7d9924fda5f0abab609d3a69", 'Unsafe segmentation')
             }
-            if (at !== raw.length || !validBreaks(raw, boundaries)) throw new Error('Incomplete segmentation')
+            if (at !== raw.length || !validBreaks(raw, boundaries)) throw new SfProjectCopyError("/source_605ccc63c32eedd385c6d497", 'Incomplete segmentation')
             return boundaries
           }
           const actual: DiffBoundaryProfileV2 = { kind: 'intl-grapheme', locale: segmenter.resolvedOptions().locale, left: breaks(left), right: breaks(right) }
@@ -356,53 +357,53 @@ export function diffWorldviewTextExactV2(input: DiffInputV2): DiffResultV2 {
 /** Structural proof of exact ranges/coverage only, not a claim of optimality,
  * historical movement, profile authentication, semantic quality or adoption. */
 export function assertWorldviewDiffExactV2(left: string, right: string, result: DiffResultV2): void {
-  if (result.version !== WORLDVIEW_TEXT_DIFF_VERSION_V2 || result.leftLength !== left.length || result.rightLength !== right.length) throw new Error('Diff source binding mismatch')
+  if (result.version !== WORLDVIEW_TEXT_DIFF_VERSION_V2 || result.leftLength !== left.length || result.rightLength !== right.length) throw new SfProjectCopyError("/source_81913acc7c62eddfa8303b18", 'Diff source binding mismatch')
   const budget = validateDiffBudgetV2(result.budget)
-  if (result.ops.length > budget.maxOps || result.rows.length > budget.maxRows) throw new Error('Diff output limit')
+  if (result.ops.length > budget.maxOps || result.rows.length > budget.maxRows) throw new SfProjectCopyError("/source_ec13bd41d3f159f359a4c4e2", 'Diff output limit')
   const limits = { scan: budget.maxScanUnits, anchor: budget.maxAnchorUnits, diff: budget.maxDiffSteps, trace: budget.maxTraceCells }
-  for (const k of Object.keys(limits) as Array<keyof typeof limits>) if (!Number.isSafeInteger(result.work[k]) || result.work[k] < 0 || result.work[k] > limits[k]) throw new Error('Diff work limit')
-  if (typeof result.annotationsComplete !== 'boolean' || !Array.isArray(result.coarseReasons) || result.coarseReasons.some(r => typeof r !== 'string')) throw new Error('Diff metadata invalid')
-  if (result.profile && (result.profile.kind !== 'intl-grapheme' || typeof result.profile.locale !== 'string' || !validBreaks(left, result.profile.left) || !validBreaks(right, result.profile.right))) throw new Error('Diff profile bounds invalid')
+  for (const k of Object.keys(limits) as Array<keyof typeof limits>) if (!Number.isSafeInteger(result.work[k]) || result.work[k] < 0 || result.work[k] > limits[k]) throw new SfProjectCopyError("/source_a9f80ae10285a850b2169694", 'Diff work limit')
+  if (typeof result.annotationsComplete !== 'boolean' || !Array.isArray(result.coarseReasons) || result.coarseReasons.some(r => typeof r !== 'string')) throw new SfProjectCopyError("/source_006f18facf15769a0fd0ddcb", 'Diff metadata invalid')
+  if (result.profile && (result.profile.kind !== 'intl-grapheme' || typeof result.profile.locale !== 'string' || !validBreaks(left, result.profile.left) || !validBreaks(right, result.profile.right))) throw new SfProjectCopyError("/source_75664ed3b5a6eb34a1acd417", 'Diff profile bounds invalid')
   const breaks = result.profile ? { left: new Set(result.profile.left), right: new Set(result.profile.right) } : null
   const sources = { left, right }, cursor = { left: 0, right: 0 }
   const range = (raw: string, r: DiffRangeV2) => Array.isArray(r) && r.length === 2 && r[0] <= r[1] && isSafeDiffBoundaryV2(raw, r[0]) && isSafeDiffBoundaryV2(raw, r[1])
   for (let i = 0; i < result.ops.length; i++) {
     const op = result.ops[i]
-    if (op.id !== `op-${i}` || !['equal', 'remove', 'add'].includes(op.kind)) throw new Error('Diff op invalid')
+    if (op.id !== `op-${i}` || !['equal', 'remove', 'add'].includes(op.kind)) throw new SfProjectCopyError("/source_d2ecf1f11edc240bf3625731", 'Diff op invalid')
     for (const side of ['left', 'right'] as const) {
-      if (!range(sources[side], op[side]) || op[side][0] !== cursor[side]) throw new Error('Diff partition has a gap/overlap')
-      if (breaks && (!breaks[side].has(op[side][0]) || !breaks[side].has(op[side][1]))) throw new Error('Diff splits grapheme')
+      if (!range(sources[side], op[side]) || op[side][0] !== cursor[side]) throw new SfProjectCopyError("/source_39f74567e44eb1ba8c681285", 'Diff partition has a gap/overlap')
+      if (breaks && (!breaks[side].has(op[side][0]) || !breaks[side].has(op[side][1]))) throw new SfProjectCopyError("/source_2fa8d7702ed099b774eef142", 'Diff splits grapheme')
       cursor[side] = op[side][1]
     }
     const ll = op.left[1] - op.left[0], rl = op.right[1] - op.right[0]
     if (op.kind === 'equal' ? !ll || !rl || left.slice(...op.left) !== right.slice(...op.right)
-      : op.kind === 'remove' ? !ll || !!rl : !rl || !!ll) throw new Error('Diff op text/type mismatch')
+      : op.kind === 'remove' ? !ll || !!rl : !rl || !!ll) throw new SfProjectCopyError("/source_b06862cf8eb47adbecd998dc", 'Diff op text/type mismatch')
   }
-  if (cursor.left !== left.length || cursor.right !== right.length) throw new Error('Diff partition incomplete')
+  if (cursor.left !== left.length || cursor.right !== right.length) throw new SfProjectCopyError("/source_50b467936261cde6184631c0", 'Diff partition incomplete')
   const consumed = { left: result.ops.map(op => op.left[0]), right: result.ops.map(op => op.right[0]) }, rowCursor = { left: 0, right: 0 }
   result.rows.forEach((row, i) => {
-    if (row.id !== `row-${i}` || !['unchanged', 'modified', 'removed', 'added'].includes(row.kind) || !['grapheme', 'line', 'whole'].includes(row.precision)) throw new Error('Diff row invalid')
+    if (row.id !== `row-${i}` || !['unchanged', 'modified', 'removed', 'added'].includes(row.kind) || !['grapheme', 'line', 'whole'].includes(row.precision)) throw new SfProjectCopyError("/source_025ae50e09bd3eeb8f8e43b6", 'Diff row invalid')
     for (const side of ['left', 'right'] as const) {
-      if (!range(sources[side], row[side]) || row[side][0] !== rowCursor[side] || breaks && (!breaks[side].has(row[side][0]) || !breaks[side].has(row[side][1]))) throw new Error('Diff rows cross/gap')
+      if (!range(sources[side], row[side]) || row[side][0] !== rowCursor[side] || breaks && (!breaks[side].has(row[side][0]) || !breaks[side].has(row[side][1]))) throw new SfProjectCopyError("/source_f22c8f261d6f1c00d7bffa8d", 'Diff rows cross/gap')
       let at = row[side][0], lastOp = -1
       for (const ref of row[side === 'left' ? 'leftRefs' : 'rightRefs']) {
         const op = result.ops[ref.op]
         if (!Number.isSafeInteger(ref.op) || !op || ref.op < lastOp || !range(sources[side], ref.range) || ref.range[0] !== at
           || breaks && (!breaks[side].has(ref.range[0]) || !breaks[side].has(ref.range[1]))
-          || ref.range[0] !== consumed[side][ref.op] || ref.range[1] > op[side][1] || ref.range[1] <= ref.range[0]) throw new Error('Diff row reference duplicates/crosses text')
+          || ref.range[0] !== consumed[side][ref.op] || ref.range[1] > op[side][1] || ref.range[1] <= ref.range[0]) throw new SfProjectCopyError("/source_8ce893259fc0e9c106be1b37", 'Diff row reference duplicates/crosses text')
         at = ref.range[1]; consumed[side][ref.op] = at; lastOp = ref.op
       }
-      if (at !== row[side][1]) throw new Error('Diff row reference incomplete')
+      if (at !== row[side][1]) throw new SfProjectCopyError("/source_be6e8506ad69361cad6bcd88", 'Diff row reference incomplete')
       rowCursor[side] = at
     }
     const ll = row.left[1] - row.left[0], rl = row.right[1] - row.right[0]
-    if (!ll && !rl || row.kind === 'added' && (ll !== 0 || rl === 0) || row.kind === 'removed' && (rl !== 0 || ll === 0) || ['modified', 'unchanged'].includes(row.kind) && (!ll || !rl)) throw new Error('Diff row kind mismatch')
-    if (row.precision === 'grapheme' && !result.profile) throw new Error('Diff row lacks segmentation')
+    if (!ll && !rl || row.kind === 'added' && (ll !== 0 || rl === 0) || row.kind === 'removed' && (rl !== 0 || ll === 0) || ['modified', 'unchanged'].includes(row.kind) && (!ll || !rl)) throw new SfProjectCopyError("/source_b9df97a600a8affc9f5ace1f", 'Diff row kind mismatch')
+    if (row.precision === 'grapheme' && !result.profile) throw new SfProjectCopyError("/source_2502e2e245c3641082c0ad4e", 'Diff row lacks segmentation')
     if (row.kind === 'unchanged' && (left.slice(...row.left) !== right.slice(...row.right)
-      || [...row.leftRefs, ...row.rightRefs].some(ref => result.ops[ref.op].kind !== 'equal'))) throw new Error('Unchanged row is not exact')
+      || [...row.leftRefs, ...row.rightRefs].some(ref => result.ops[ref.op].kind !== 'equal'))) throw new SfProjectCopyError("/source_93c6637acc9b58f2980a252d", 'Unchanged row is not exact')
   })
-  for (const side of ['left', 'right'] as const) if (rowCursor[side] !== sources[side].length || consumed[side].some((at, i) => at !== result.ops[i][side][1])) throw new Error('Diff row coverage incomplete')
-  if (result.positionLinks.length > budget.maxOps || !result.annotationsComplete && result.positionLinks.length) throw new Error('Invalid annotation output')
+  for (const side of ['left', 'right'] as const) if (rowCursor[side] !== sources[side].length || consumed[side].some((at, i) => at !== result.ops[i][side][1])) throw new SfProjectCopyError("/source_50d7f4a6ff7bf988b9185647", 'Diff row coverage incomplete')
+  if (result.positionLinks.length > budget.maxOps || !result.annotationsComplete && result.positionLinks.length) throw new SfProjectCopyError("/source_c2a28ce44145963362e5af8c", 'Invalid annotation output')
   if (result.positionLinks.length) {
     const lineOccurrences = (raw: string) => {
       const counts = new Map<string, { count: number; range: DiffRangeV2 }>(); let start = 0
@@ -418,11 +419,11 @@ export function assertWorldviewDiffExactV2(left: string, right: string, result: 
       return result.ops[lo]?.kind === kind && result.ops[lo][side][0] <= r[0] && result.ops[lo][side][1] >= r[1]
     }
     for (const link of result.positionLinks) {
-      if (link.kind !== 'unique-exact-text' || !range(left, link.left) || !range(right, link.right)) throw new Error('Invalid position annotation')
+      if (link.kind !== 'unique-exact-text' || !range(left, link.left) || !range(right, link.right)) throw new SfProjectCopyError("/source_e7a09f6f879cf9bc3fd47111", 'Invalid position annotation')
       const text = left.slice(...link.left), a = counts.left.get(text), b = counts.right.get(text)
       if (text.length < 2 || !/[^\r\n\t ]/.test(text) || text !== right.slice(...link.right) || a?.count !== 1 || b?.count !== 1
         || a.range[0] !== link.left[0] || a.range[1] !== link.left[1] || b.range[0] !== link.right[0] || b.range[1] !== link.right[1] || used.has(text)
-        || !contains('left', link.left, 'remove') || !contains('right', link.right, 'add')) throw new Error('Position annotation is not a unique exact removed/added line')
+        || !contains('left', link.left, 'remove') || !contains('right', link.right, 'add')) throw new SfProjectCopyError("/source_03877694c59d888161cab538", 'Position annotation is not a unique exact removed/added line')
       used.add(text)
     }
   }

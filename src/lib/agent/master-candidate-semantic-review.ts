@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from './finite-budget'
 import { estimateTokens } from '../ai/context-budget'
 import { chat, resolveRequestConfig } from '../ai/client'
@@ -6,6 +8,9 @@ import type { AssembleContextResult } from '../registry/types'
 import type { AIConfig, ChatMessage } from '../types'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { useAIConfigStore } from '../../stores/ai-config'
+import { getLang, type LangCode } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { getAgentSkillLabelV1 } from './skill-registry'
 import { resolveAgentContextPolicy, type AgentContextProfile } from './context-policy'
 import {
   assertAgentSkillExecutionBindingV1,
@@ -92,10 +97,10 @@ export class MasterCandidateSemanticReviewBlockedError extends Error {
   readonly artifact: MasterCandidateSemanticReviewArtifactV1
 
   constructor(artifact: MasterCandidateSemanticReviewArtifactV1) {
-    super(`候选语义终验硬门未通过：${artifact.findings
-      .filter(finding => finding.severity === 'blocking')
-      .map(finding => finding.message)
-      .join('；')}`)
+    const locale = getLang()
+    const reasons = artifact.findings.filter(finding => finding.severity === 'blocking')
+      .map(finding => finding.message).join(locale === 'zh-CN' ? '；' : '; ')
+    super(getProjectCopy(locale).text('/source_9be8a42c6fb06ffcf63701f7', { p0: reasons }))
     this.name = 'MasterCandidateSemanticReviewBlockedError'
     this.artifact = artifact
   }
@@ -108,30 +113,30 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function assertExactKeys(
   value: Record<string, unknown>,
   keys: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    throw new Error(`${label} 字段不符合严格协议。`)
+    throw ((sfErrorP015) => new SfProjectCopyError("/source_7e31c948c4d5856a9a26c06e", `${sfErrorP015} 字段不符合严格协议。`, {p0: sfErrorP015}))(sfCopyParameter(label))
   }
 }
 
-function nonEmptyString(value: unknown, label: string, _max: number): string {
+function nonEmptyString(value: unknown, label: string | SfProjectCopyFragment, _max: number): string {
   if (typeof value !== 'string' || !value.trim()) {
-    throw new Error(`${label} 必须是非空字符串。`)
+    throw ((sfErrorP014) => new SfProjectCopyError("/source_d309958a4ee1bba89eced05a", `${sfErrorP014} 必须是非空字符串。`, {p0: sfErrorP014}))(sfCopyParameter(label))
   }
   return value.trim()
 }
 
-function hashString(value: unknown, label: string): string {
+function hashString(value: unknown, label: string | SfProjectCopyFragment): string {
   const result = nonEmptyString(value, label, 64)
-  if (!/^[a-f0-9]{64}$/.test(result)) throw new Error(`${label} 不是有效 SHA-256。`)
+  if (!/^[a-f0-9]{64}$/.test(result)) throw ((sfErrorP013) => new SfProjectCopyError("/source_5fcdb4e0e8d025e572863992", `${sfErrorP013} 不是有效 SHA-256。`, {p0: sfErrorP013}))(sfCopyParameter(label))
   return result
 }
 
-function positiveInteger(value: unknown, label: string): number {
-  if (!Number.isInteger(value) || Number(value) < 1) throw new Error(`${label} 必须是正整数。`)
+function positiveInteger(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (!Number.isInteger(value) || Number(value) < 1) throw ((sfErrorP012) => new SfProjectCopyError("/source_14ae2f3347e1f2f223c1c489", `${sfErrorP012} 必须是正整数。`, {p0: sfErrorP012}))(sfCopyParameter(label))
   return Number(value)
 }
 
@@ -140,7 +145,7 @@ function reviewSkillId(domain: MasterCandidateReviewDomainV1) {
 }
 
 export function masterCandidateReviewStepIdV1(taskId: string, attempt: number): string {
-  return `master:${taskId}:semantic-review:${positiveInteger(attempt, 'review attempt')}`
+  return `master:${taskId}:semantic-review:${positiveInteger(attempt, new SfProjectCopyText("/source_064294913c93b8af57a1503b",'review attempt'))}`
 }
 
 function issueCodesFor(domain: MasterCandidateReviewDomainV1): readonly string[] {
@@ -156,22 +161,22 @@ function reviewSegments(assembled: AssembleContextResult): Array<{ key: string; 
   })
 }
 
-function formatReviewContext(assembled: AssembleContextResult): string {
+function formatReviewContext(assembled: AssembleContextResult, copy: ReturnType<typeof getProjectCopy>): string {
   const segments = reviewSegments(assembled)
   return segments.length
     ? segments.map(segment => `【${segment.key}】\n${segment.content}`).join('\n\n')
-    : '本次没有实际交付给 reviewer 的登记来源。'
+    : copy.text('/source_7311f00846e9d97d6962d5da')
 }
 
-function domainRubric(domain: MasterCandidateReviewDomainV1): string {
+function domainRubric(domain: MasterCandidateReviewDomainV1, copy: ReturnType<typeof getProjectCopy>): string {
   return domain === 'world-origin'
     ? [
-        '核对世界基座候选是否与已登记世界观、故事核心、力量体系、角色、故事线、词条和项目概况发生可逐字举证的冲突。',
-        '没有登记来源证据时，空泛、因果不足或偏离作者意图只能记为 warning/uncertain，不能 blocking。',
+        copy.text('/source_a9a92900a0069ad2ff915d98'),
+        copy.text('/source_b458198f8d8731643732711d'),
       ].join('\n')
     : [
-        '核对候选是否忠实保留已选灵感、是否与最近确认版本冲突、是否制造可逐字举证的重复实体风险。',
-        '没有登记来源证据时，缺项或创意强弱只能记为 warning/uncertain，不能 blocking。',
+        copy.text('/source_0fee003ea750ee916379117e'),
+        copy.text('/source_460d961da5b8a2f2a3565728'),
       ].join('\n')
 }
 
@@ -180,28 +185,30 @@ export function buildMasterCandidateSemanticReviewPromptV1(input: {
   authorRequest: string
   candidateText: string
   assembled: AssembleContextResult
+  locale?: LangCode
 }): ChatMessage[] {
+  const copy = getProjectCopy(input.locale)
   const issueCodes = issueCodesFor(input.domain).join('|')
   return [
     {
       role: 'system',
       content: [
-        '你是 StoryForge 候选终验 reviewer。你不续写、不润色、不补设定，只做证据型语义核对。',
-        domainRubric(input.domain),
-        'blocking 必须同时给出候选逐字引文、登记来源 key 和该来源逐字引文；任一引文无法逐字找到都不得 blocking。',
-        '确定性格式校验已经由代码完成，不要重复声称 JSON/长度问题。',
-        '只返回一个 JSON 对象，禁止 Markdown、解释或额外字段：',
-        '{"verdict":"pass|block","findings":[{"code":"问题码","severity":"blocking|warning|uncertain","message":"简述","candidateQuote":"候选逐字引文","sourceKey":"登记来源key或null","sourceQuote":"来源逐字引文或null"}]}',
-        `允许的问题码：${issueCodes}。`,
-        'verdict=block 当且仅当至少存在一条 blocking；否则 verdict=pass。',
+        copy.text('/source_6f9d4cadaebf1a69e7af74a8'),
+        domainRubric(input.domain, copy),
+        copy.text('/source_b7289b08a6109bd019f69206'),
+        copy.text('/source_0e245b1e647d26bdd1d7b01e'),
+        copy.text('/source_86811104293cd0a934d13fc3'),
+        copy.text('/source_01f082feabd1aa727e87f8f3'),
+        copy.text('/source_9292b643a70aad3dd8f1830c', { p0: issueCodes }),
+        copy.text('/source_fec04a76f024b9948484e0d4'),
       ].join('\n'),
     },
     {
       role: 'user',
       content: [
-        `【作者本轮要求】\n${input.authorRequest.trim()}`,
-        `【待终验候选】\n${input.candidateText}`,
-        `【独立装配的登记来源】\n${formatReviewContext(input.assembled)}`,
+        copy.text('/source_2ced46db98b7290b08e43960', { p0: input.authorRequest.trim() }),
+        copy.text('/source_c191c5c8329edeb30a0aac2b', { p0: input.candidateText }),
+        copy.text('/source_bf637f48a8f4b2113b889387', { p0: formatReviewContext(input.assembled, copy) }),
       ].join('\n\n'),
     },
   ]
@@ -211,9 +218,9 @@ function parseJsonObject(raw: string): Record<string, unknown> {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(raw)?.[1] ?? raw
   const start = fenced.indexOf('{')
   const end = fenced.lastIndexOf('}')
-  if (start < 0 || end <= start) throw new Error('候选语义终验没有返回 JSON 对象。')
+  if (start < 0 || end <= start) throw new SfProjectCopyError("/source_0d9c9bea1df83deea052849a", '候选语义终验没有返回 JSON 对象。')
   const parsed = JSON.parse(fenced.slice(start, end + 1)) as unknown
-  if (!isRecord(parsed)) throw new Error('候选语义终验返回值不是对象。')
+  if (!isRecord(parsed)) throw new SfProjectCopyError("/source_04c3e5bda2cc66b959219a46", '候选语义终验返回值不是对象。')
   return parsed
 }
 
@@ -224,28 +231,28 @@ function parseFindings(input: {
   assembled: AssembleContextResult
 }): MasterCandidateSemanticReviewFindingV1[] {
   if (!Array.isArray(input.value)) {
-    throw new Error('候选语义终验 findings 必须是数组。')
+    throw new SfProjectCopyError("/source_bf8231224e86d1819bf60468", '候选语义终验 findings 必须是数组。')
   }
   const allowedCodes = new Set(issueCodesFor(input.domain))
   const sourceByKey = new Map(reviewSegments(input.assembled).map(segment => [segment.key, segment.content]))
   const seen = new Set<string>()
   return input.value.map((item, index) => {
-    if (!isRecord(item)) throw new Error(`候选语义终验 findings[${index}] 不是对象。`)
+    if (!isRecord(item)) throw ((sfErrorP011) => new SfProjectCopyError("/source_dd167a4cf39706e5532fd622", `候选语义终验 findings[${sfErrorP011}] 不是对象。`, {p0: sfErrorP011}))(`${(index)}`)
     assertExactKeys(
       item,
       ['code', 'severity', 'message', 'candidateQuote', 'sourceKey', 'sourceQuote'],
-      `候选语义终验 findings[${index}]`,
+      ((sfDetailP0)=>new SfProjectCopyText("/source_45a6aa7efe5c955c309d5b81",`候选语义终验 findings[${sfDetailP0}]`,{p0:sfDetailP0}))(sfCopyParameter(index)),
     )
     const code = nonEmptyString(item.code, `findings[${index}].code`, 80)
-    if (!allowedCodes.has(code)) throw new Error(`候选语义终验使用了未登记问题码 ${code}。`)
+    if (!allowedCodes.has(code)) throw ((sfErrorP010) => new SfProjectCopyError("/source_de7f573335465be852f2d585", `候选语义终验使用了未登记问题码 ${sfErrorP010}。`, {p0: sfErrorP010}))(`${(code)}`)
     if (!['blocking', 'warning', 'uncertain'].includes(String(item.severity))) {
-      throw new Error(`候选语义终验 findings[${index}].severity 无效。`)
+      throw ((sfErrorP09) => new SfProjectCopyError("/source_4ad5502bcbe4955727b95553", `候选语义终验 findings[${sfErrorP09}].severity 无效。`, {p0: sfErrorP09}))(`${(index)}`)
     }
     const severity = item.severity as MasterCandidateSemanticReviewSeverityV1
     const message = nonEmptyString(item.message, `findings[${index}].message`, 500)
     const candidateQuote = nonEmptyString(item.candidateQuote, `findings[${index}].candidateQuote`, 600)
     if (!input.candidateText.includes(candidateQuote)) {
-      throw new Error(`候选语义终验 findings[${index}] 的候选引文无法逐字定位。`)
+      throw ((sfErrorP08) => new SfProjectCopyError("/source_c01837f431822b7537be4afa", `候选语义终验 findings[${sfErrorP08}] 的候选引文无法逐字定位。`, {p0: sfErrorP08}))(`${(index)}`)
     }
     const sourceKey = item.sourceKey === null
       ? null
@@ -254,16 +261,16 @@ function parseFindings(input: {
       ? null
       : nonEmptyString(item.sourceQuote, `findings[${index}].sourceQuote`, 600)
     if ((sourceKey === null) !== (sourceQuote === null)) {
-      throw new Error(`候选语义终验 findings[${index}] 的来源 key 与引文必须同时存在或同时为空。`)
+      throw ((sfErrorP07) => new SfProjectCopyError("/source_085ea84562ed45d216f3e1f7", `候选语义终验 findings[${sfErrorP07}] 的来源 key 与引文必须同时存在或同时为空。`, {p0: sfErrorP07}))(`${(index)}`)
     }
     if (sourceKey !== null && !sourceByKey.get(sourceKey)?.includes(sourceQuote!)) {
-      throw new Error(`候选语义终验 findings[${index}] 的来源引文无法在 ${sourceKey} 逐字定位。`)
+      throw ((sfErrorP06, sfErrorP1) => new SfProjectCopyError("/source_3aa0d97b136357b3328dd098", `候选语义终验 findings[${sfErrorP06}] 的来源引文无法在 ${sfErrorP1} 逐字定位。`, {p0: sfErrorP06, p1: sfErrorP1}))(`${(index)}`, `${(sourceKey)}`)
     }
     if (severity === 'blocking' && (sourceKey === null || sourceQuote === null)) {
-      throw new Error(`候选语义终验 findings[${index}] 的 blocking 缺少登记来源逐字证据。`)
+      throw ((sfErrorP05) => new SfProjectCopyError("/source_3659cee660b4789f01a8c7c0", `候选语义终验 findings[${sfErrorP05}] 的 blocking 缺少登记来源逐字证据。`, {p0: sfErrorP05}))(`${(index)}`)
     }
     const fingerprint = [code, severity, candidateQuote, sourceKey ?? '', sourceQuote ?? ''].join('\n')
-    if (seen.has(fingerprint)) throw new Error(`候选语义终验 findings[${index}] 重复。`)
+    if (seen.has(fingerprint)) throw ((sfErrorP04) => new SfProjectCopyError("/source_6f623a3047992852857e91f2", `候选语义终验 findings[${sfErrorP04}] 重复。`, {p0: sfErrorP04}))(`${(index)}`)
     seen.add(fingerprint)
     return { code, severity, message, candidateQuote, sourceKey, sourceQuote }
   })
@@ -280,20 +287,20 @@ function parseReviewerIdentity(
   value: unknown,
   domain: MasterCandidateReviewDomainV1,
 ): MasterCandidateSemanticReviewerIdentityV1 {
-  if (!isRecord(value)) throw new Error('候选语义 reviewer 身份无效。')
+  if (!isRecord(value)) throw new SfProjectCopyError("/source_5a3588a046eea65afa6f548d", '候选语义 reviewer 身份无效。')
   assertExactKeys(
     value,
     ['provider', 'model', 'promptVersion', 'executionBinding', 'correlatedJudge'],
-    '候选语义 reviewer',
+    new SfProjectCopyText("/source_18e57f476080132cf2901b08",'候选语义 reviewer'),
   )
-  if (value.correlatedJudge !== false) throw new Error('候选语义终验不得使用相关 judge。')
+  if (value.correlatedJudge !== false) throw new SfProjectCopyError("/source_212a84f9160a52fbd62c7c9d", '候选语义终验不得使用相关 judge。')
   const skill = getAgentSkillV1(reviewSkillId(domain), domain)
   assertAgentSkillExecutionBindingV1(value.executionBinding as any, skill, '候选语义 reviewer execution binding')
-  const promptVersion = nonEmptyString(value.promptVersion, '候选语义 reviewer.promptVersion', 120)
-  if (promptVersion !== skill.promptVersion) throw new Error('候选语义 reviewer Prompt 版本已变化。')
+  const promptVersion = nonEmptyString(value.promptVersion, new SfProjectCopyText("/source_6c96e7b9b909e1b6b2c200f5",'候选语义 reviewer.promptVersion'), 120)
+  if (promptVersion !== skill.promptVersion) throw new SfProjectCopyError("/source_92aa32d56bb192302802497d", '候选语义 reviewer Prompt 版本已变化。')
   return {
-    provider: nonEmptyString(value.provider, '候选语义 reviewer.provider', 100),
-    model: nonEmptyString(value.model, '候选语义 reviewer.model', 200),
+    provider: nonEmptyString(value.provider, new SfProjectCopyText("/source_ba5134b7ddf36b124b06a62a",'候选语义 reviewer.provider'), 100),
+    model: nonEmptyString(value.model, new SfProjectCopyText("/source_d6a7e64e2702fe9ad7d2138c",'候选语义 reviewer.model'), 200),
     promptVersion,
     executionBinding: value.executionBinding as MasterCandidateSemanticReviewerIdentityV1['executionBinding'],
     correlatedJudge: false,
@@ -303,7 +310,7 @@ function parseReviewerIdentity(
 export function parseMasterCandidateSemanticReviewArtifactV1(
   value: unknown,
 ): MasterCandidateSemanticReviewArtifactV1 {
-  if (!isRecord(value)) throw new Error('候选语义终验 artifact 无效。')
+  if (!isRecord(value)) throw new SfProjectCopyError("/source_affe3913b49f1149822ff4f5", '候选语义终验 artifact 无效。')
   assertExactKeys(value, [
     'version',
     'type',
@@ -322,27 +329,27 @@ export function parseMasterCandidateSemanticReviewArtifactV1(
     'findings',
     'createdAt',
     'artifactHash',
-  ], '候选语义终验 artifact')
+  ], new SfProjectCopyText("/source_73a87da52b496bf4f02765fc",'候选语义终验 artifact'))
   if (value.version !== 1 || value.type !== MASTER_CANDIDATE_SEMANTIC_REVIEW_TYPE_V1) {
-    throw new Error('候选语义终验 artifact 版本或类型无效。')
+    throw new SfProjectCopyError("/source_36d5abb9cee8d8c1be064833", '候选语义终验 artifact 版本或类型无效。')
   }
   if (!MASTER_CANDIDATE_REVIEW_DOMAINS_V1.includes(value.domain as MasterCandidateReviewDomainV1)) {
-    throw new Error('候选语义终验 artifact 领域无效。')
+    throw new SfProjectCopyError("/source_6f05e7655421fcfc611af40f", '候选语义终验 artifact 领域无效。')
   }
   const domain = value.domain as MasterCandidateReviewDomainV1
-  if (!['pass', 'block'].includes(String(value.verdict))) throw new Error('候选语义终验 verdict 无效。')
-  if (!Array.isArray(value.findings)) throw new Error('候选语义终验 findings 无效。')
+  if (!['pass', 'block'].includes(String(value.verdict))) throw new SfProjectCopyError("/source_434b8e4ea0a7ad5d01610a93", '候选语义终验 verdict 无效。')
+  if (!Array.isArray(value.findings)) throw new SfProjectCopyError("/source_1151f3cdb58e7343ab9c7c5f", '候选语义终验 findings 无效。')
   const findings = value.findings.map((finding, index) => {
-    if (!isRecord(finding)) throw new Error(`候选语义终验 artifact.findings[${index}] 无效。`)
+    if (!isRecord(finding)) throw ((sfErrorP03) => new SfProjectCopyError("/source_215dfb3b6782c20d063f43ce", `候选语义终验 artifact.findings[${sfErrorP03}] 无效。`, {p0: sfErrorP03}))(`${(index)}`)
     assertExactKeys(
       finding,
       ['code', 'severity', 'message', 'candidateQuote', 'sourceKey', 'sourceQuote'],
-      `候选语义终验 artifact.findings[${index}]`,
+      ((sfDetailP02)=>new SfProjectCopyText("/source_fa0cc1160f44dfaf77f17552",`候选语义终验 artifact.findings[${sfDetailP02}]`,{p0:sfDetailP02}))(sfCopyParameter(index)),
     )
     const code = nonEmptyString(finding.code, `artifact.findings[${index}].code`, 80)
-    if (!issueCodesFor(domain).includes(code)) throw new Error(`候选语义终验 artifact 问题码无效：${code}`)
+    if (!issueCodesFor(domain).includes(code)) throw ((sfErrorP02) => new SfProjectCopyError("/source_d71f7fcda6faa48e9f3c2e8e", `候选语义终验 artifact 问题码无效：${sfErrorP02}`, {p0: sfErrorP02}))(`${(code)}`)
     if (!['blocking', 'warning', 'uncertain'].includes(String(finding.severity))) {
-      throw new Error(`候选语义终验 artifact.findings[${index}].severity 无效。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_cc2b2eea04221036c592e6fe", `候选语义终验 artifact.findings[${sfErrorP0}].severity 无效。`, {p0: sfErrorP0}))(`${(index)}`)
     }
     return {
       code,
@@ -358,37 +365,37 @@ export function parseMasterCandidateSemanticReviewArtifactV1(
     }
   })
   const blocking = findings.some(finding => finding.severity === 'blocking')
-  if ((value.verdict === 'block') !== blocking) throw new Error('候选语义终验 verdict 与 blocking findings 不一致。')
-  const attempt = positiveInteger(value.attempt, '候选语义终验 attempt')
-  const taskId = nonEmptyString(value.taskId, '候选语义终验 taskId', 80)
-  const reviewStepId = nonEmptyString(value.reviewStepId, '候选语义终验 reviewStepId', 180)
+  if ((value.verdict === 'block') !== blocking) throw new SfProjectCopyError("/source_7f3615212d1e0cde6c3eb232", '候选语义终验 verdict 与 blocking findings 不一致。')
+  const attempt = positiveInteger(value.attempt, new SfProjectCopyText("/source_83a4ccdc612af74df8e79dde",'候选语义终验 attempt'))
+  const taskId = nonEmptyString(value.taskId, new SfProjectCopyText("/source_53327df65c195b3302ebb608",'候选语义终验 taskId'), 80)
+  const reviewStepId = nonEmptyString(value.reviewStepId, new SfProjectCopyText("/source_3267f92fb81c326a6a99e8e7",'候选语义终验 reviewStepId'), 180)
   if (reviewStepId !== masterCandidateReviewStepIdV1(taskId, attempt)) {
-    throw new Error('候选语义终验 reviewStepId 与任务/attempt 不一致。')
+    throw new SfProjectCopyError("/source_3235c3ee96706a21d2cb5b1b", '候选语义终验 reviewStepId 与任务/attempt 不一致。')
   }
   return {
     version: 1,
     type: MASTER_CANDIDATE_SEMANTIC_REVIEW_TYPE_V1,
     taskId,
     domain,
-    runGeneration: positiveInteger(value.runGeneration, '候选语义终验 runGeneration'),
-    candidateStepId: nonEmptyString(value.candidateStepId, '候选语义终验 candidateStepId', 160),
+    runGeneration: positiveInteger(value.runGeneration, new SfProjectCopyText("/source_381960f94d03396b061c81d9",'候选语义终验 runGeneration')),
+    candidateStepId: nonEmptyString(value.candidateStepId, new SfProjectCopyText("/source_46148347e05bfbf207b17ecd",'候选语义终验 candidateStepId'), 160),
     reviewStepId,
     attempt,
-    candidateTextHash: hashString(value.candidateTextHash, '候选语义终验 candidateTextHash'),
+    candidateTextHash: hashString(value.candidateTextHash, new SfProjectCopyText("/source_2f01804d989fc08c99667eef",'候选语义终验 candidateTextHash')),
     generationContextManifestHash: hashString(
       value.generationContextManifestHash,
-      '候选语义终验 generationContextManifestHash',
+      new SfProjectCopyText("/source_cd5a87768298e19f8b2c6197",'候选语义终验 generationContextManifestHash'),
     ),
     reviewContextManifestHash: hashString(
       value.reviewContextManifestHash,
-      '候选语义终验 reviewContextManifestHash',
+      new SfProjectCopyText("/source_e8c94df833066c2737721de6",'候选语义终验 reviewContextManifestHash'),
     ),
-    reviewResponseHash: hashString(value.reviewResponseHash, '候选语义终验 reviewResponseHash'),
+    reviewResponseHash: hashString(value.reviewResponseHash, new SfProjectCopyText("/source_b73714fb0c4f565a7addea83",'候选语义终验 reviewResponseHash')),
     reviewer: parseReviewerIdentity(value.reviewer, domain),
     verdict: value.verdict as 'pass' | 'block',
     findings,
-    createdAt: positiveInteger(value.createdAt, '候选语义终验 createdAt'),
-    artifactHash: hashString(value.artifactHash, '候选语义终验 artifactHash'),
+    createdAt: positiveInteger(value.createdAt, new SfProjectCopyText("/source_f469e951640c0251e2dfa861",'候选语义终验 createdAt')),
+    artifactHash: hashString(value.artifactHash, new SfProjectCopyText("/source_e5f330edc848f3ee0bfe769c",'候选语义终验 artifactHash')),
   }
 }
 
@@ -427,8 +434,8 @@ export async function createMasterCandidateSemanticReviewArtifactV1(input: {
   createdAt: number
 }): Promise<MasterCandidateSemanticReviewArtifactV1> {
   const parsed = parseJsonObject(input.raw)
-  assertExactKeys(parsed, ['verdict', 'findings'], '候选语义终验响应')
-  if (!['pass', 'block'].includes(String(parsed.verdict))) throw new Error('候选语义终验 verdict 无效。')
+  assertExactKeys(parsed, ['verdict', 'findings'], new SfProjectCopyText("/source_b4b35aa4d4652030e1b07fe3",'候选语义终验响应'))
+  if (!['pass', 'block'].includes(String(parsed.verdict))) throw new SfProjectCopyError("/source_434b8e4ea0a7ad5d01610a93", '候选语义终验 verdict 无效。')
   const findings = parseFindings({
     value: parsed.findings,
     domain: input.domain,
@@ -437,7 +444,7 @@ export async function createMasterCandidateSemanticReviewArtifactV1(input: {
   })
   const blocking = findings.some(finding => finding.severity === 'blocking')
   if ((parsed.verdict === 'block') !== blocking) {
-    throw new Error('候选语义终验 verdict 与 blocking findings 不一致。')
+    throw new SfProjectCopyError("/source_7f3615212d1e0cde6c3eb232", '候选语义终验 verdict 与 blocking findings 不一致。')
   }
   const body: Omit<MasterCandidateSemanticReviewArtifactV1, 'artifactHash'> = {
     version: 1,
@@ -501,14 +508,16 @@ export async function runMasterCandidateSemanticReviewV1(input: {
   if (
     input.generator.provider === input.reviewerConfig.provider
     && input.generator.model === input.reviewerConfig.model
-  ) throw new Error('候选语义终验必须使用与生成器不同的 provider/model。')
+  ) throw new SfProjectCopyError("/source_9cf905dd8cc65de8f4dfc8c9", '候选语义终验必须使用与生成器不同的 provider/model。')
   const skill = getAgentSkillV1(reviewSkillId(input.domain), input.domain)
   const sourceKeys = resolveAgentSkillContextSourceKeysV1(skill)
   const profile = input.contextProfile
     ?? useAIConfigStore.getState().agentContextProfiles[skill.contextTaskKind]
   const policy = resolveAgentContextPolicy(skill.contextTaskKind, profile)
-  if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史固定任务不使用作品语义复核。')
+  if (!isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError("/source_4a5609b38879c29f8486a778", 'World 历史固定任务不使用作品语义复核。')
+  const locale = getLang()
   const assembled = await assembleContext({
+    locale,
     projectId: input.scope.projectId,
     scope: input.scope,
     worldGroupId: input.worldGroupId,
@@ -532,13 +541,14 @@ export async function runMasterCandidateSemanticReviewV1(input: {
     readerVersion: `${skill.promptVersion}-context-v1`,
   })
   const messages = buildMasterCandidateSemanticReviewPromptV1({
+    locale,
     domain: input.domain,
     authorRequest: input.authorRequest,
     candidateText: input.candidateText,
     assembled,
   })
   const reservation = input.budget.reserveCall({
-    label: `${skill.label} · ${input.taskId}`,
+    label: `${getAgentSkillLabelV1(skill, locale)} · ${input.taskId}`,
     messages,
     maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
   })

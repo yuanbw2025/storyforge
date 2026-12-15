@@ -1,0 +1,2108 @@
+{
+  "schema": "storyforge-i18n-source-index.v1",
+  "head": "c39d9268846347823a5275b6c2af55e4db07e052",
+  "sourceState": "working-copy-content-hashes",
+  "inventoryBaseHead": "c39d9268846347823a5275b6c2af55e4db07e052",
+  "phase": "binding-unbound-source-table",
+  "table": "i18n/translations.json",
+  "pendingCatalog": "domain:project-source",
+  "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
+  "summary": {
+    "files": 26703,
+    "chineseFiles": 14727,
+    "projectFilesWithOccurrences": 2666,
+    "occurrences": 79915,
+    "newTableRows": 61042,
+    "reusedOccurrences": 58711,
+    "parseErrorFiles": 0,
+    "bindingReviewOccurrences": 12715,
+    "boundTableLookupOccurrences": 53026,
+    "boundDocumentProjectionOccurrences": 5641,
+    "boundNativePromptProjectionOccurrences": 2156,
+    "boundCanonicalPresentationOccurrences": 5092,
+    "retainedHistoricalOriginalOccurrences": 1263,
+    "sourceRowsNotInMaster": 0,
+    "sourceRowsMissingTranslationCells": 0,
+    "englishSourceOccurrences": 2966,
+    "retainedCodeTokens": 98690,
+    "localeRuleReviewTokens": 817,
+    "uncollectedHanLines": 0,
+    "uncollectedHanSpans": 0,
+    "archiveMembers": 5041,
+    "offlineOcrImages": 132,
+    "offlineOcrImagesWithHan": 61,
+    "classifiedMediaFiles": 248,
+    "mediaRequiringLocalizedResources": 23,
+    "unclassifiedMediaFiles": 0,
+    "reusedSourceReviewFiles": 180,
+    "mediaOrArchiveReviewFiles": 275
+  },
+  "projectionProofs": {
+    "documents": {
+      "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
+      "manifestHash": "cf275240180de4bc7fa998d019c745c2f45dcd72c5604ef0eb7e92d857a4eb15",
+      "generatorHash": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1",
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "canonicalFiles": 131,
+      "canonicalBindings": 5417,
+      "historicalOriginalFiles": 5,
+      "retainedHistoricalOccurrences": 1263,
+      "sourcePages": 136,
+      "translatedPages": 680,
+      "validation": {
+        "script": "scripts/i18n/project-documents.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "host": "documentation",
+        "applicationAccepted": false,
+        "clientsAccepted": false,
+        "playersAccepted": false,
+        "wholeProjectAccepted": false
+      }
+    },
+    "publicReadmes": {
+      "manifest": "docs/roadmap/internationalization-readme-manifest.json",
+      "manifestHash": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e",
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "canonicalFiles": 1,
+      "canonicalBindings": 224,
+      "verifiedOrigins": 224,
+      "translatedPages": 5,
+      "validation": {
+        "script": "scripts/i18n/project-readmes.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "exactOrigins": true,
+        "wholeProjectAccepted": false
+      }
+    },
+    "novelPrompts": {
+      "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
+      "manifestHash": "7000e23b93ce9a6f54123dc69aee8a535ef1ea5e7c8c3d0ea9cd0e7cc3dcc393",
+      "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "canonicalFiles": 2,
+      "canonicalBindings": 1258,
+      "assets": 118,
+      "validation": {
+        "script": "scripts/i18n/project-novel-prompt-projection.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "compiledNovelPromptDefinitions": true,
+        "unrelatedSourcesAccepted": false,
+        "wholeProjectAccepted": false
+      }
+    },
+    "builtinPrompts": {
+      "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+      "manifestHash": "99a2ccbd1b0a3e1295fcc744cfa2869bff2649a71c05b471f8ccd0ac0bfe5cc7",
+      "generatorHash": "b1284c40f3e02a431ccc4b6bde521584be957ce7e812cb54a9d068383279badc",
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "canonicalFiles": 6,
+      "canonicalBindings": 960,
+      "supersededDefinitions": 20,
+      "metadataCaptions": 42,
+      "assets": 133,
+      "verifiedTemplates": 251,
+      "validation": {
+        "script": "scripts/i18n/project-builtin-prompt-projection.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "exactBuiltinPromptDefinitions": true,
+        "unrelatedSourcesAccepted": false,
+        "wholeProjectAccepted": false
+      }
+    },
+    "canonicalPresentations": {
+      "providerModels": {
+        "manifest": "docs/roadmap/internationalization-provider-model-copy-manifest.json",
+        "manifestHash": "c30b868c7f305736ea1707dcaf6546e5931253fb0c77b8a7b43286c9f1098c15",
+        "runtime": {
+          "path": "src/i18n/provider-model-copy.ts",
+          "sha256": "a11b2e97886c5c3ceaebf7fc3076b54b7fc313a8d170562450598d1939029426"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 100,
+        "canonicalFiles": 1,
+        "canonicalBindings": 100,
+        "validation": {
+          "script": "scripts/i18n/project-provider-model-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/components/settings/AIConfigPanel.tsx",
+            "sha256": "65e2a1e7675133bdfc22a5a6773408fadbd1c876e0a8c05cccd5eca7a64cdc8f"
+          },
+          {
+            "path": "src/components/settings/RacesGatewayEvalPanel.tsx",
+            "sha256": "13d8277099a04c796f5581876f03485406bd44b787270b51698d07c572de3341"
+          }
+        ]
+      },
+      "chatInstructions": {
+        "manifest": "docs/roadmap/internationalization-chat-action-instructions.json",
+        "manifestHash": "ef971ec04519df8dfdb0cc337f9217fc4bbc5d28c8b64b72b4aa76840efcbe75",
+        "runtime": {
+          "path": "src/i18n/chat-action-instructions.generated.ts",
+          "sha256": "05e7409bfa75458fe3549786810b45bd98cfe23396545f95fe6200defaeaee05"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 330,
+        "canonicalFiles": 36,
+        "canonicalBindings": 330,
+        "validation": {
+          "script": "scripts/i18n/project-chat-action-instructions.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/chat-instruction-copy.ts",
+            "sha256": "39e8479591cb137eb0baa214227f306ff1eade7fa8da78f5ac79fd0783cb86ba"
+          },
+          {
+            "path": "src/i18n/chat-action-instructions.ts",
+            "sha256": "017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510"
+          },
+          {
+            "path": "src/i18n/runtime-instructions.ts",
+            "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+          },
+          {
+            "path": "src/i18n/chat-review-instructions.ts",
+            "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+          },
+          {
+            "path": "src/lib/character-interaction/harness.ts",
+            "sha256": "157ee09b2a2b2e5d8fc5f2b202da7bcc42f4edb3be22aa2fe801ebd75c459738"
+          },
+          {
+            "path": "src/lib/character-interaction/action-choice-contract.ts",
+            "sha256": "2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6"
+          },
+          {
+            "path": "src/lib/character-interaction/situation-harness.ts",
+            "sha256": "74615e502004efbecfb661c65f6b8323ea6132381af6679dd113139f8ac69104"
+          },
+          {
+            "path": "src/lib/character-interaction/action-choice-harness.ts",
+            "sha256": "912c200a152a098d8990d260593c144839858f04676aa605403832f8a069e3ca"
+          },
+          {
+            "path": "src/lib/character-interaction/action-choice-message-evidence.ts",
+            "sha256": "8b9bb9b8c4cf100388a498b897d20afce2d086a38db73c10d6f14beefa4002f9"
+          }
+        ]
+      },
+      "codexMetadata": {
+        "manifest": "docs/roadmap/internationalization-shared-captions-codex-manifest.json",
+        "manifestHash": "74fea4f67a39a64f7ab8268fa4f7341485e5748fa76d3eed005ad5a0e0c4b720",
+        "runtime": {
+          "path": "src/i18n/codex-fields.ts",
+          "sha256": "af953f697424ee30ecf7191545d6373b46863188e94d0fdcbba3d763dde1c5dc"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 218,
+        "canonicalFiles": 1,
+        "canonicalBindings": 218,
+        "validation": {
+          "script": "scripts/i18n/project-shared-captions.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/stores/codex.ts",
+            "sha256": "29aa5af75c6f1d61b33b03f5a7d04eec2c6fc6d29435cb5be1abf3eaac9ca0fe",
+            "role": "canonical seed identity and source schema; no translated writes"
+          },
+          {
+            "path": "src/i18n/codex-fields.ts",
+            "sha256": "af953f697424ee30ecf7191545d6373b46863188e94d0fdcbba3d763dde1c5dc",
+            "role": "native field, placeholder and option captions; author properties preserved"
+          },
+          {
+            "path": "src/i18n/codex-ui.ts",
+            "sha256": "37903eb4b9bedbe72928f851149c418de52e68b14e45b4b9047355d850c652f5",
+            "role": "native built-in category/domain names; author names preserved"
+          },
+          {
+            "path": "src/i18n/work-info.ts",
+            "sha256": "e5876c8e55d095a9d70b5830fd5f6239f0da3a3bd47b28b7985d97b5f26b0198",
+            "role": "native status and genre/group captions; stable source values"
+          },
+          {
+            "path": "src/lib/codex/extraction.ts",
+            "sha256": "faf6a771ad96084498a2006e5ff57b07832ad21869571e40e2e8788e8cf561c2",
+            "role": "native presentation separated from canonical extraction values"
+          },
+          {
+            "path": "src/lib/context-gateway/canon-provider.ts",
+            "sha256": "47f6f2ac27892ee3997b32d5ec178d01c85ac9662571dfeb1ee061cf2b0cad40",
+            "role": "native read-only presentation and unchanged canonical source identity"
+          },
+          {
+            "path": "src/i18n/work-intent.ts",
+            "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
+            "role": "native genre presentation and original author context"
+          },
+          {
+            "path": "src/components/codex/CodexCategoryFieldsEditor.tsx",
+            "sha256": "7ec5c09a99b6857641085e071096c013a3d6f21cf1f19b48cddb8d85267f6e25",
+            "role": "current-language format diagnostics and native field labels; original schema retained"
+          },
+          {
+            "path": "src/components/codex/CodexEntryDetail.tsx",
+            "sha256": "ab0d115a4de750cb6ef3b59f3a9423f7e9686f7938d7371a4ff97693849bd82e",
+            "role": "current-language format diagnostics and native field labels; original entry retained"
+          },
+          {
+            "path": "src/lib/types/index.ts",
+            "sha256": "c30a958d78648a6c14c225d5eee443182c1f232a0f4b44c5c3ca5ce7efac3446",
+            "role": "canonical metadata/type reexports; concrete value readers are independently reviewed"
+          }
+        ]
+      },
+      "workLabels": {
+        "manifest": "docs/roadmap/internationalization-shared-captions-work-manifest.json",
+        "manifestHash": "67bfe0a2b754f0f845f2f69d5eb672094ea461897b125ae7a18d6e04b1fc009c",
+        "runtime": {
+          "path": "src/i18n/work-info.ts",
+          "sha256": "e5876c8e55d095a9d70b5830fd5f6239f0da3a3bd47b28b7985d97b5f26b0198"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 92,
+        "canonicalFiles": 1,
+        "canonicalBindings": 92,
+        "validation": {
+          "script": "scripts/i18n/project-shared-captions.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/stores/codex.ts",
+            "sha256": "29aa5af75c6f1d61b33b03f5a7d04eec2c6fc6d29435cb5be1abf3eaac9ca0fe",
+            "role": "canonical seed identity and source schema; no translated writes"
+          },
+          {
+            "path": "src/i18n/codex-fields.ts",
+            "sha256": "af953f697424ee30ecf7191545d6373b46863188e94d0fdcbba3d763dde1c5dc",
+            "role": "native field, placeholder and option captions; author properties preserved"
+          },
+          {
+            "path": "src/i18n/codex-ui.ts",
+            "sha256": "37903eb4b9bedbe72928f851149c418de52e68b14e45b4b9047355d850c652f5",
+            "role": "native built-in category/domain names; author names preserved"
+          },
+          {
+            "path": "src/i18n/work-info.ts",
+            "sha256": "e5876c8e55d095a9d70b5830fd5f6239f0da3a3bd47b28b7985d97b5f26b0198",
+            "role": "native status and genre/group captions; stable source values"
+          },
+          {
+            "path": "src/lib/codex/extraction.ts",
+            "sha256": "faf6a771ad96084498a2006e5ff57b07832ad21869571e40e2e8788e8cf561c2",
+            "role": "native presentation separated from canonical extraction values"
+          },
+          {
+            "path": "src/lib/context-gateway/canon-provider.ts",
+            "sha256": "47f6f2ac27892ee3997b32d5ec178d01c85ac9662571dfeb1ee061cf2b0cad40",
+            "role": "native read-only presentation and unchanged canonical source identity"
+          },
+          {
+            "path": "src/i18n/work-intent.ts",
+            "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
+            "role": "native genre presentation and original author context"
+          },
+          {
+            "path": "src/components/codex/CodexCategoryFieldsEditor.tsx",
+            "sha256": "7ec5c09a99b6857641085e071096c013a3d6f21cf1f19b48cddb8d85267f6e25",
+            "role": "current-language format diagnostics and native field labels; original schema retained"
+          },
+          {
+            "path": "src/components/codex/CodexEntryDetail.tsx",
+            "sha256": "ab0d115a4de750cb6ef3b59f3a9423f7e9686f7938d7371a4ff97693849bd82e",
+            "role": "current-language format diagnostics and native field labels; original entry retained"
+          },
+          {
+            "path": "src/lib/types/index.ts",
+            "sha256": "c30a958d78648a6c14c225d5eee443182c1f232a0f4b44c5c3ca5ce7efac3446",
+            "role": "canonical metadata/type reexports; concrete value readers are independently reviewed"
+          }
+        ]
+      },
+      "genrePresets": {
+        "manifest": "docs/roadmap/internationalization-preset-copy-manifest.json",
+        "manifestHash": "f9059ad654699c7a3d64262b48c2363b00ff2e446d7c2737d819b8aaac3b1938",
+        "runtime": {
+          "path": "src/i18n/preset-copy.generated.ts",
+          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 315,
+        "canonicalFiles": 1,
+        "canonicalBindings": 315,
+        "validation": {
+          "script": "scripts/i18n/project-preset-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/lib/ai/genre-metadata.ts",
+            "sha256": "b4b984aecf1a62c831d1fe1511dc5546384322c5e99f537d401229e43e529da0"
+          },
+          {
+            "path": "src/i18n/work-intent.ts",
+            "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9"
+          }
+        ]
+      },
+      "stylePresets": {
+        "manifest": "docs/roadmap/internationalization-preset-copy-manifest.json",
+        "manifestHash": "f9059ad654699c7a3d64262b48c2363b00ff2e446d7c2737d819b8aaac3b1938",
+        "runtime": {
+          "path": "src/i18n/preset-copy.generated.ts",
+          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 169,
+        "canonicalFiles": 1,
+        "canonicalBindings": 169,
+        "validation": {
+          "script": "scripts/i18n/project-preset-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/lib/ai/writing-styles.ts",
+            "sha256": "ef6ad976cbe78f1f02f6a07d9a96ae3814876e2f69b477045d10d7d78709d83e"
+          },
+          {
+            "path": "src/i18n/work-intent.ts",
+            "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9"
+          }
+        ]
+      },
+      "nodeCatalog": {
+        "manifest": "docs/roadmap/internationalization-node-catalog-copy-manifest.json",
+        "manifestHash": "c879686b770c88b074f27b6c3eabf18899abf1e41b38d61616f997e13f4d7d8a",
+        "runtime": {
+          "path": "src/i18n/node-catalog.ts",
+          "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 292,
+        "canonicalFiles": 1,
+        "canonicalBindings": 292,
+        "validation": {
+          "script": "scripts/i18n/project-node-catalog-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/node-execution.ts",
+            "sha256": "b43ddcdf04fcb1495a45e17a8a48834d123ac778baf5fbbc2a6bed2cafa66684"
+          },
+          {
+            "path": "src/i18n/node-catalog.ts",
+            "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24"
+          },
+          {
+            "path": "src/components/node-authoring/NodeAuthoringWorkspace.tsx",
+            "sha256": "feb6e89b565547dacd11ab21523746038f3ebe42a41670da79c205b23386af4e"
+          },
+          {
+            "path": "src/lib/node-authoring/executor.ts",
+            "sha256": "42de282156c1b413b8f993460a4dd71471e24eed1cda125899289dca7995fde3"
+          },
+          {
+            "path": "src/lib/node-authoring/domain-execution.ts",
+            "sha256": "7f61d7a9e544a0e1015f00f30df623d035188edb0e8388a6399029105f4bb099"
+          },
+          {
+            "path": "src/lib/node-authoring/field-producer.ts",
+            "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e"
+          }
+        ]
+      },
+      "skillCopy": {
+        "manifest": "docs/roadmap/internationalization-skill-copy-manifest.json",
+        "manifestHash": "5d9a2b94f15f3b72248f4a71a39a35fc88bc1b9f14911593741d1cac6e81159c",
+        "runtime": {
+          "path": "src/i18n/registered-skill-copy.generated.ts",
+          "sha256": "975571b7ec0281f0d46497820d6e8f904e85a2e48849cc9b3a0cb6f3252dc7c3"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 534,
+        "canonicalFiles": 1,
+        "canonicalBindings": 534,
+        "validation": {
+          "script": "scripts/i18n/project-skill-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/lib/agent/skill-registry.ts",
+            "sha256": "998a1e699d2b22683f531ca27a4782e31e902df7933cc1455580d13dfd24480b"
+          },
+          {
+            "path": "src/lib/agent/master-candidate-semantic-review.ts",
+            "sha256": "ed3ab814f085d68e5490ca634173cb5505d8a2451875ff783ee05e7db35b4462"
+          }
+        ]
+      },
+      "playerIssues": {
+        "manifest": "docs/roadmap/internationalization-player-error-manifest.json",
+        "manifestHash": "4594e0fe8a3561b63b768361dfdc3acf39a3000b5391b658487f69ea95422f8e",
+        "runtime": {
+          "path": "src/i18n/open-world-player-errors.generated.ts",
+          "sha256": "20eede2aec194c0699d733c2b831534804e94f42ca3519d02d05a865ec7a983c"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 29,
+        "canonicalFiles": 1,
+        "canonicalBindings": 29,
+        "validation": {
+          "script": "scripts/i18n/project-player-error-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
+            "sha256": "aa59619f9510720790ccb17948fb6fa63cb97b733172650ab1f36d64e9e4b26e"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",
+            "sha256": "8eac02b5d93ec56124425ee74d5101ad81396df1be19fdd1c6e909bf33efa895"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
+            "sha256": "c32adfe951ef4e7b26f4e877031cb3d64e864d37781329c96cadef5f91bbefd3"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
+            "sha256": "dc3171d9f0f1369ac62d57d398667b04b20cd7e24ab731f6db0d83c89b1e4989"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+            "sha256": "3596b0ab2b334b218bc897b878953f6fb52d6ae4361c91f2fe858ec8bc519d47"
+          }
+        ]
+      },
+      "runtimeAIFailures": {
+        "manifest": "docs/roadmap/internationalization-player-error-manifest.json",
+        "manifestHash": "4594e0fe8a3561b63b768361dfdc3acf39a3000b5391b658487f69ea95422f8e",
+        "runtime": {
+          "path": "src/i18n/open-world-player-errors.generated.ts",
+          "sha256": "20eede2aec194c0699d733c2b831534804e94f42ca3519d02d05a865ec7a983c"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 30,
+        "canonicalFiles": 1,
+        "canonicalBindings": 30,
+        "validation": {
+          "script": "scripts/i18n/project-player-error-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
+            "sha256": "aa59619f9510720790ccb17948fb6fa63cb97b733172650ab1f36d64e9e4b26e"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",
+            "sha256": "8eac02b5d93ec56124425ee74d5101ad81396df1be19fdd1c6e909bf33efa895"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
+            "sha256": "c32adfe951ef4e7b26f4e877031cb3d64e864d37781329c96cadef5f91bbefd3"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
+            "sha256": "dc3171d9f0f1369ac62d57d398667b04b20cd7e24ab731f6db0d83c89b1e4989"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+            "sha256": "3596b0ab2b334b218bc897b878953f6fb52d6ae4361c91f2fe858ec8bc519d47"
+          }
+        ]
+      },
+      "worldRules": {
+        "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
+        "manifestHash": "4a98954ce9455fe32e1dea7f0c29e2535594ef46f83b9ef30d6e4d6ce89eb061",
+        "runtime": {
+          "path": "src/i18n/world-rules-ui.ts",
+          "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 344,
+        "canonicalFiles": 1,
+        "canonicalBindings": 344,
+        "validation": {
+          "script": "scripts/i18n/project-world-rule-sources.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/world-rules-ui.ts",
+            "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
+          },
+          {
+            "path": "src/lib/ai/world-rules-context-text.ts",
+            "sha256": "aa225c3e266ee8a03f60fca8b2b5b3f7ee03416c03ab0fee24f4358121fd13e2"
+          },
+          {
+            "path": "src/components/worldview/WorldRulesPanel.tsx",
+            "sha256": "6dec65378fde9f57f5cc38703754beaeb87e18e6415cce2e17e200aa644a6cb5"
+          },
+          {
+            "path": "src/lib/ai/world-rules-manifest.ts",
+            "sha256": "56f7dfaabf39b75ab74b065e4f070a2b8ee4eb98af4d56afa55cf87f74ef3567"
+          },
+          {
+            "path": "src/lib/registry/context-sources.ts",
+            "sha256": "7bcdb3d9247944b511681afd9e6228df7d33c223b4e5aaf0b133bac64661e805"
+          }
+        ]
+      },
+      "preview": {
+        "manifest": "docs/roadmap/internationalization-preview-catalog-manifest.json",
+        "manifestHash": "7a8c9cd35d78552129d237e4bd906d2d359ca97bfe5eaec64bc50fb98b722b45",
+        "runtime": {
+          "path": "ui-preview/src/catalog.generated.ts",
+          "sha256": "a7950367c4b06316d2bdfe410e9d2617f9276edf09dd9ac92fa1d51a25bc2664",
+          "readers": 718
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 715,
+        "canonicalFiles": 1,
+        "canonicalBindings": 715,
+        "validation": {
+          "script": "scripts/i18n/project-preview-catalog.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "ui-preview/src/catalog-localized.ts",
+            "sha256": "b6ff3f56807b35929fdfee619c045b9303b832602ba048917cb2e4dfbee9176d"
+          },
+          {
+            "path": "ui-preview/src/PreviewApp.tsx",
+            "sha256": "e35730f22da8bca28fdf5996418fee252f5c6bc853f5b7c06fbb934a5130f591"
+          },
+          {
+            "path": "ui-preview/src/main.tsx",
+            "sha256": "68c5f9200f7df6a61b768295a0d9e573f41e005adab04d7895a5ba8ea4920c22"
+          },
+          {
+            "path": "ui-preview/src/modal.tsx",
+            "sha256": "c2d77a9a495159ee2bf8162b5dc2246db31e698ba5a51c90835f84e46d97ee70"
+          },
+          {
+            "path": "ui-preview/src/views.tsx",
+            "sha256": "49f381473717d8010c5a404686c522a23785e7add0feb2daac9435c6a3345fd8"
+          },
+          {
+            "path": "ui-preview/src/players.tsx",
+            "sha256": "55c239a202a58a0cf852d901e0890443f4d2e519ebc028644d89a85895fff858"
+          },
+          {
+            "path": "ui-preview/src/workspaces.tsx",
+            "sha256": "911e362c7c295e486bd5122bacb44dd918fde733e884ea727994106f82b50ed5"
+          }
+        ]
+      },
+      "sourceLabels": {
+        "manifest": "docs/roadmap/internationalization-source-label-manifest.json",
+        "manifestHash": "2a7a7ef10045fd361f47766dd398dfc30d7ba170f2b6b719e6b1640a5c3df08e",
+        "runtime": {
+          "path": "src/i18n/registered-source-labels.generated.ts",
+          "sha256": "5a28f9d59931ae8d278323814a05532d6f57491c49107a97bf5347e5a4706be1"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 182,
+        "canonicalFiles": 1,
+        "canonicalBindings": 182,
+        "validation": {
+          "script": "scripts/i18n/registered-source-labels.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/registered-context.ts",
+            "sha256": "bec9a01d8681ab2c304638b2d60f2a29bb7e952712263345dcdb025d22258d2b"
+          },
+          {
+            "path": "src/lib/registry/assemble-context.ts",
+            "sha256": "4b7a0d184453750c3a1506595e78bfe42cb45f730edff6f923570ea0bdc532a3"
+          },
+          {
+            "path": "src/lib/agent/context-gateway-input.ts",
+            "sha256": "9403860309de5a15b13e5f75e3e33dc52577c212d3d91a4974c5747aeabb9647"
+          },
+          {
+            "path": "src/lib/agent/run/history-agent-durable.ts",
+            "sha256": "956cd39988bae1fdd8c1b14e138c9609f6bcd7b0bac23fe24438d3eedd551577"
+          }
+        ]
+      },
+      "artifactCaptions": {
+        "manifest": "docs/roadmap/internationalization-artifact-captions-manifest.json",
+        "manifestHash": "53b6cc4073589aa634813e8e5d7175a2633dae88b277e0a539e048beccf98baa",
+        "runtime": {
+          "path": "src/i18n/creator-artifact-captions.generated.ts",
+          "sha256": "10424c81890b559253dbaaeda31be565c3bc728c14d68ec6e3e17c106366191d"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 152,
+        "canonicalFiles": 1,
+        "canonicalBindings": 152,
+        "validation": {
+          "script": "scripts/i18n/project-artifact-captions.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+            "sha256": "cfe0a56fa5c9600d2fb50ce356002b94393cf7fd27d8739468c12f8fe6b584cb"
+          },
+          {
+            "path": "src/lib/open-world/creator-artifact-governance.ts",
+            "sha256": "4104da307083fcc80f9b7be1a5123df4037cb5b7b03f5995f579d421b33d8ae2"
+          }
+        ]
+      },
+      "referencePlugins": {
+        "manifest": "docs/roadmap/internationalization-reference-plugin-manifest.json",
+        "manifestHash": "123f66b76299e877c26f427d86d189a9d9775a29d3ffe8adedea375324e2d74a",
+        "runtime": {
+          "path": "src/lib/extensions/reference-copy.ts"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 318,
+        "canonicalFiles": 40,
+        "canonicalBindings": 318,
+        "validation": {
+          "script": "scripts/i18n/project-reference-plugins.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/lib/extensions/reference-copy.ts",
+            "sha256": "13459d48fd4d665e15fc54389f50648b2e9c3c744247b6c48e54ee9878d32b34"
+          },
+          {
+            "path": "src/lib/extensions/ai-run.ts",
+            "sha256": "9f4726ea7baa794d2cdbe5fb36214a6325576c838ec18a721e4b973e8a3dff6b"
+          },
+          {
+            "path": "src/lib/extensions/ai-registry.ts",
+            "sha256": "8ff394fa88984abc17f59a14302acf462f7c86bba1c13f718e5e337cf9a937d8"
+          },
+          {
+            "path": "src/lib/extensions/flows.ts",
+            "sha256": "39e783ceabe515911a2113152843cf65440386b6ddf78ae3b69f38eefbf3d7e4"
+          },
+          {
+            "path": "src/lib/extensions/runtime.ts",
+            "sha256": "0ab8505054350b2dc428e7ea99f0adc28e80947f08a2e4cc29c139f1d8f3d863"
+          },
+          {
+            "path": "src/lib/extensions/store.ts",
+            "sha256": "fa2f5bf628785ab8ea2be031e3cc180a37df55479c85904076d3d1029355a139"
+          },
+          {
+            "path": "src/lib/extensions/publication.ts",
+            "sha256": "9c25fcf99ddbf74c248986067a8e07ca1f26eddac1d7d1d20bd87f54bd90b958"
+          },
+          {
+            "path": "src/pages/WorkshopPage.tsx",
+            "sha256": "f1ad7fa097fec513f6ad2039a034c2a0996a65ac8c2577ec33af12d166c14b69"
+          },
+          {
+            "path": "src/components/extensions/ExtensionSurface.tsx",
+            "sha256": "eddb91fcac1d38206cc917215b2f5f4d4f8f40d815333597178df8b0a8166edb"
+          },
+          {
+            "path": "src/components/extensions/PluginAITasks.tsx",
+            "sha256": "f4839e3b4b7d333f423eda6bf41a85b4f0485c82f62ed003fd95bb8eb51ec65f"
+          },
+          {
+            "path": "src/components/extensions/PluginTools.tsx",
+            "sha256": "435d56d5ba3cfab6ff5fa9a9e0d0831154c8784d82dc217bfa1fb0b4bd234d8e"
+          },
+          {
+            "path": "src/components/extensions/PluginPublicationReview.tsx",
+            "sha256": "3fa4fbd9a6dfd587049884a4f3c0861026531e9834720e002b350f511e60512c"
+          }
+        ]
+      },
+      "developerKit": {
+        "manifest": "public/workshop/developer-kit.json",
+        "manifestHash": "0d08114e9496c592a4428b5783a45e8dd8637302d5998f04df7f23bcd654024f",
+        "runtime": {
+          "path": "tools/plugin-sdk/build-developer-kit.mjs"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 656,
+        "retainedOrigins": 2,
+        "canonicalFiles": 54,
+        "canonicalBindings": 656,
+        "retainedBindings": 2,
+        "validation": {
+          "script": "tools/plugin-sdk/build-developer-kit.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "projectionHash": "86a4066c207ebf9f812caf56b8aebc553066a6b101f90a7460453dc1d3edb1f8",
+        "documentManifest": {
+          "path": "website-docs/.vitepress/i18n-source-manifest.json",
+          "sha256": "cf275240180de4bc7fa998d019c745c2f45dcd72c5604ef0eb7e92d857a4eb15"
+        },
+        "editionManifests": [
+          {
+            "locale": "zh-CN",
+            "path": "public/workshop/zh-CN/developer-kit.json",
+            "sha256": "5442abd327b4a077d9f89a3847281c836b7f456b97c952be53ea3987a42b2fd6"
+          },
+          {
+            "locale": "en",
+            "path": "public/workshop/en/developer-kit.json",
+            "sha256": "7ed205c9e528525c9483adda3823552b3ce37a2f7cb37d55e8f75a2966d1aaa4"
+          },
+          {
+            "locale": "fr",
+            "path": "public/workshop/fr/developer-kit.json",
+            "sha256": "b215e15d81e3ef8d3f0660147ac35a711acfc71fa896a1dc5c75ab0153952c7d"
+          },
+          {
+            "locale": "de",
+            "path": "public/workshop/de/developer-kit.json",
+            "sha256": "774c13edb13a43cd9191c1018ababe8822a07f50d1d64c999109e1ab15745a53"
+          },
+          {
+            "locale": "it",
+            "path": "public/workshop/it/developer-kit.json",
+            "sha256": "608aad24082672bc2c65b27c79096c2fb4a5efcfb6edc1a5d2aafbe6e02bfb24"
+          },
+          {
+            "locale": "es",
+            "path": "public/workshop/es/developer-kit.json",
+            "sha256": "e3b9eb2b66d292ab941c858f4a0226d49d2db5c39b178fd21bab2a7e43e01869"
+          }
+        ],
+        "reviewedConsumers": [
+          {
+            "path": "scripts/i18n/project-documents.mjs",
+            "sha256": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1"
+          },
+          {
+            "path": "website-docs/.vitepress/project-doc-markdown.mjs",
+            "sha256": "2c40bde391a4cc018852b6f8905ecf213a2a51fb0785f2cafe91ec8d5f275b89"
+          },
+          {
+            "path": "tools/plugin-sdk/kit-localization.mjs",
+            "sha256": "4d0be938e58e83b17a9d28d57c90fc990b0164b7ba41ca78fa55737c00cd3409"
+          }
+        ]
+      },
+      "registryCaptions": {
+        "manifest": "docs/roadmap/internationalization-registry-field-captions-manifest.json",
+        "manifestHash": "127f78944738c3b9d22d23744d06fbc95a154e9c30a4d66ca5e69498ec3697d3",
+        "runtime": {
+          "path": "src/i18n/registered-field-captions.ts",
+          "sha256": "e203bb8538e546a5a8cadb36bc8b2c6911aaa5ce5f9c6046aa4c1317996182e6"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 184,
+        "canonicalFiles": 1,
+        "canonicalBindings": 184,
+        "validation": {
+          "script": "scripts/i18n/project-registry-field-captions.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/registered-field-captions.ts",
+            "sha256": "e203bb8538e546a5a8cadb36bc8b2c6911aaa5ce5f9c6046aa4c1317996182e6"
+          },
+          {
+            "path": "src/components/editor/RegisteredTextReplacePanel.tsx",
+            "sha256": "c52b1c5938958ce4de1377296ad493816b5f67c212039385a4144be7950126db"
+          },
+          {
+            "path": "src/lib/editor/registered-text-replacement.ts",
+            "sha256": "79f5044586a058ecca96a7b788ef99e1c54a769d2bd8a29be5dfdea7dd30cb84"
+          },
+          {
+            "path": "src/components/world-engine/WorldResourceBrowser.tsx",
+            "sha256": "8b78d748dae2a3675763dbbb061abb83cb26bf035dc77cdef050bb4f861454c5"
+          },
+          {
+            "path": "src/components/agent/LongformDraftPanel.tsx",
+            "sha256": "b55813477862ab132e99515dacf3b94cb1abbbedee110fbb25617e1c96acf63d"
+          },
+          {
+            "path": "src/lib/home/search.ts",
+            "sha256": "a22832f3bc98b324148d452b3e419bff1dd276d558597d48a9210ae7f6f8ea13"
+          }
+        ]
+      },
+      "nativeNavigation": {
+        "manifest": "docs/roadmap/internationalization-native-navigation-manifest.json",
+        "manifestHash": "ff8b1cda17574e77a71e5eccb7295920517a31366f2dff8fe55797c879f7a7fe",
+        "runtime": {
+          "path": "src/i18n/message-contract.mjs",
+          "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 374,
+        "canonicalFiles": 9,
+        "canonicalBindings": 374,
+        "validation": {
+          "script": "scripts/i18n/project-native-navigation.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/components/world-engine/world-engine-presentation.ts",
+            "sha256": "27b1eeb40e900a94510f4d2818045b0a48a0ce49001f69637c1f25cda8919634"
+          },
+          {
+            "path": "src/pages/WorldEnginePage.tsx",
+            "sha256": "dc21104dc2c1fbce276d1e3bd1e0d34f52e7b5957d193cadcfccb08766129427"
+          },
+          {
+            "path": "src/i18n/longform-navigation.ts",
+            "sha256": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b"
+          },
+          {
+            "path": "src/components/longform/LongformLayout.tsx",
+            "sha256": "0e1d42d2257c4f8b6ac566fd54db6e6cf372f81970a436b842db0631fa9098f6"
+          },
+          {
+            "path": "src/pages/WorkspacePage.tsx",
+            "sha256": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684"
+          },
+          {
+            "path": "src/pages/LongformLibraryPage.tsx",
+            "sha256": "a9356bb29e39c9af4062992064016d4d2f42e5e181d37df83d2eabe6a7b6591a"
+          },
+          {
+            "path": "src/components/comic/navigation.ts",
+            "sha256": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe"
+          },
+          {
+            "path": "src/i18n/comic-ui.ts",
+            "sha256": "501855e59103d5bf8682bf0ff8f7316670de7e63ad2f73d8f057ce63b94b7c6c"
+          },
+          {
+            "path": "src/pages/ComicPage.tsx",
+            "sha256": "7445fb0d1ccf9488831b5e09ee4aaa23f4da01c2751571b98741c4115b4c425f"
+          },
+          {
+            "path": "src/components/motion-drama/navigation.ts",
+            "sha256": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9"
+          },
+          {
+            "path": "src/i18n/motion-ui.ts",
+            "sha256": "36b90b0af2758ad1b98c2dfa2e360f10e47a3b403c6386e7e833fd37f82f6e00"
+          },
+          {
+            "path": "src/pages/MotionMaterialsPage.tsx",
+            "sha256": "f0f314f4220bde256f9a31bea64b1b76f4a4f1153d4688bcba5fbdb3e9789b64"
+          },
+          {
+            "path": "src/i18n/upper-product-navigation.ts",
+            "sha256": "199101da4aa9c7a544a25497fb5f05126fe20480a1558089447a840b372582cf"
+          },
+          {
+            "path": "src/pages/AvgPage.tsx",
+            "sha256": "2fad7a8b2eacc863059d973470013e582789c373909763ef91e466c4f4bafd45"
+          },
+          {
+            "path": "src/pages/TtrpgPage.tsx",
+            "sha256": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53"
+          },
+          {
+            "path": "src/pages/AiTownPage.tsx",
+            "sha256": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839"
+          },
+          {
+            "path": "src/i18n/module-content-type.ts",
+            "sha256": "d03a1edb37b0df8222fbab80712e54e9db11cb631fbf2f89c75d9a29cc9346e0"
+          },
+          {
+            "path": "src/components/layout/ContentTypeBadge.tsx",
+            "sha256": "29c2cd4bea717fadab9d2559f5852fcfb484e1e99c30f98add7478c972d1f9e8"
+          },
+          {
+            "path": "src/i18n/short-novel.ts",
+            "sha256": "fc74352fb05ed5a90fe79241521b7c83063535bbcefc1d0689a975c3945324ae"
+          },
+          {
+            "path": "src/components/short-novel/ShortNovelFields.tsx",
+            "sha256": "a236c927441e539ae2fedd2ebe2e05ae3023ff5fa01b45c2d291cfabda71ddfc"
+          },
+          {
+            "path": "src/i18n/project-copy-browser.ts",
+            "sha256": "9fa1faccae1e3c880591f4f6b8cc0e54a42d0b788cc88fb9a4f2d9e13f91988d"
+          },
+          {
+            "path": "src/i18n/core.ts",
+            "sha256": "9c33bc659819a52c6244716a54ec3a328cbea654feccb39979b49fab7a9fc45f"
+          },
+          {
+            "path": "src/i18n/project-copy-core.mjs",
+            "sha256": "f24b68cfa1b9270bd3b6a5c1fd5ec0abe5d519c4148e5f52b6d6ca208c9b827e"
+          },
+          {
+            "path": "src/i18n/index.ts",
+            "sha256": "f4cf2dd469868d22382cc3b037b00a6704f96603184ffe955dbdb4063217a774"
+          },
+          {
+            "path": "src/i18n/project-copy-host.ts",
+            "sha256": "ee7fc6ee6a97ede8ff2df78783fa4c791e118bed35adb6dad1531fd03e85a131"
+          },
+          {
+            "path": "src/i18n/message-contract.mjs",
+            "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
+          }
+        ]
+      },
+      "factPredicates": {
+        "manifest": "docs/roadmap/internationalization-fact-predicate-copy-manifest.json",
+        "manifestHash": "6f50b3d6a205cd1c04de576e5335cb81467c62294248fd52392c75ed01ca1e65",
+        "runtime": {
+          "path": "src/i18n/fact-predicate-copy.ts",
+          "sha256": "234b200122a31813cc5a0781b416fcc64a3dd217fa9e0820796224724172316a"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 16,
+        "canonicalFiles": 1,
+        "canonicalBindings": 16,
+        "validation": {
+          "script": "scripts/i18n/project-fact-predicate-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/fact-predicate-copy.ts",
+            "sha256": "234b200122a31813cc5a0781b416fcc64a3dd217fa9e0820796224724172316a"
+          },
+          {
+            "path": "src/lib/ai/adapters/fact-extract-adapter.ts",
+            "sha256": "55bbe722c1c6e74dd1969b1a015730ce25ca063fcc1f50fd6d3f89c14eb7959a"
+          },
+          {
+            "path": "src/lib/fact-ledger/human-readable-io.ts",
+            "sha256": "b3b2998d638c7ee5a47e7e8da9b831e77983fa2868d3bd7e9c6762a29027c61a"
+          },
+          {
+            "path": "src/components/facts/FactLibraryPanel.tsx",
+            "sha256": "3b19cafaf20fea952f8b37c895c207a7cf731edc9ed347ea20c7f9d3c9c4ba9e"
+          },
+          {
+            "path": "src/components/facts/WorldConstitutionPanel.tsx",
+            "sha256": "8a782597e3bb9555cde9a2fae5dff31bcea40839e76d6452a7e6f046cc125873"
+          }
+        ]
+      }
+    },
+    "localeRules": [
+      {
+        "manifest": "tests/fixtures/i18n/outline-rule-review-20261213.json",
+        "manifestHash": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+      }
+    ]
+  },
+  "areas": [
+    "ai-context-governance",
+    "application",
+    "assets-examples-packages",
+    "engineering-documents",
+    "github-and-distribution",
+    "language-resources",
+    "native-clients",
+    "public-knowledge-base",
+    "root-and-other",
+    "tests-and-fixtures",
+    "tooling-services",
+    "website-and-preview"
+  ],
+  "offsetUnits": "start/end and parameter locations are zero-based UTF-16 [start,end); lines and columns are one-based; asset records declare their own rectangle units",
+  "boundaries": [
+    "Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.",
+    "Collected candidates require syntax/ownership binding review before integration; missing translations stay null.",
+    "Uncollected Han lines and binary/media/archive items are outstanding, not translated or accepted."
+  ],
+  "latestIntegrationRefresh": {
+    "proof": "tests/fixtures/i18n/public-readmes-20261212.json",
+    "scope": "One unchanged canonical README and five generated language editions; exact source positions and machine-command examples only. The original full-inventory header is retained.",
+    "changedSourceFiles": [
+      "README.md",
+      "README.en.md",
+      "README.fr.md",
+      "README.de.md",
+      "README.it.md",
+      "README.es.md"
+    ]
+  },
+  "coverageSnapshot": {
+    "schema": "storyforge.i18n.live-source-snapshot.v1",
+    "collectorHash": "95ce843f71c467fb851c4386b0d566dd2593277e7a0aa30530a146b35d9a2db6",
+    "masterHash": "614635c6bbb570fa9bcb2d758cca9ce9020b3b3b63f5f1c2210ef44c1424d5a8",
+    "physicalInputs": 21602,
+    "sourceCoverage": {
+      "collectedSourceRows": 62902,
+      "coveredSourceRows": 45279,
+      "unresolvedSourceRows": 17623,
+      "retainedUnusedTranslationRows": 634,
+      "sourceOccurrences": 79856,
+      "boundOccurrences": 55655,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 22936,
+      "missingTranslations": 0,
+      "localeRulesPending": 874,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "historicalSnapshot": true,
+    "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
+  },
+  "previousIncrementalRefresh": {
+    "baseCommit": "c7058902942818912efdbea07023bca6bc20ed86",
+    "files": [
+      {
+        "path": "docs/guides/I18N.md",
+        "before": {
+          "sha256": "98aa21e6f2f1927328fbfa7e03fd380f706b80fa123ed98a4b396d7fc0b8cf81",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "98aa21e6f2f1927328fbfa7e03fd380f706b80fa123ed98a4b396d7fc0b8cf81",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
+        "before": {
+          "sha256": "766b4afa9906f23e37b9af128d025613bc6dde4855e1c4cc1860a2845914ae59",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "766b4afa9906f23e37b9af128d025613bc6dde4855e1c4cc1860a2845914ae59",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "docs/roadmap/internationalization-native-navigation-manifest.json",
+        "before": {
+          "sha256": "ff8b1cda17574e77a71e5eccb7295920517a31366f2dff8fe55797c879f7a7fe",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "ff8b1cda17574e77a71e5eccb7295920517a31366f2dff8fe55797c879f7a7fe",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "docs/roadmap/internationalization-work-matrix.json",
+        "before": {
+          "sha256": "cde7a2e3ecda0848d806468d9f21e7fb194f3d2c7e03791f090e392ac16e3653",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "cde7a2e3ecda0848d806468d9f21e7fb194f3d2c7e03791f090e392ac16e3653",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/project-canonical-source-bindings.mjs",
+        "before": {
+          "sha256": "083fbeb28d4f102978d39266814f486722948787c383a568936e78d1427597d3",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "083fbeb28d4f102978d39266814f486722948787c383a568936e78d1427597d3",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/project-native-navigation.mjs",
+        "before": {
+          "sha256": "4e94cd054965921419ed72d2faaa93059d0444035aa5d38b7c15a67e8a4ac06c",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "4e94cd054965921419ed72d2faaa93059d0444035aa5d38b7c15a67e8a4ac06c",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/source-reviews.json",
+        "before": {
+          "sha256": "b7dd68343a398e1a86a386c10c34fadc1c59374c86750d971e335fdcd8a9ca86",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "b5d6a4c4946199492b737fa3e33b0ec460c9baab90ffe832d1e4b73edc7dbb7d",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/components/avg/RegionCompositeImageEditor.tsx",
+        "before": {
+          "sha256": "e003d5ebdefc9bbf26a196d4e0beb72dcfaa2f9436b6104f7fbb40e8ffa9fcac",
+          "occurrences": 6,
+          "pending": 0,
+          "bound": 6
+        },
+        "after": {
+          "sha256": "e003d5ebdefc9bbf26a196d4e0beb72dcfaa2f9436b6104f7fbb40e8ffa9fcac",
+          "occurrences": 6,
+          "pending": 0,
+          "bound": 6
+        }
+      },
+      {
+        "path": "src/components/avg/RegionCompositeRecipeEditor.tsx",
+        "before": {
+          "sha256": "d7148dcddabe9cda20aeddb4ad6f6d0cc062b8db3ef7e7f25027e03122745bb9",
+          "occurrences": 33,
+          "pending": 0,
+          "bound": 33
+        },
+        "after": {
+          "sha256": "d7148dcddabe9cda20aeddb4ad6f6d0cc062b8db3ef7e7f25027e03122745bb9",
+          "occurrences": 33,
+          "pending": 0,
+          "bound": 33
+        }
+      },
+      {
+        "path": "src/components/outline/OutlineGenerationResultPanel.tsx",
+        "before": {
+          "sha256": "7e05e4880173990407ad9b461a3f82092db90c7a64966a81c45ff07840df215c",
+          "occurrences": 7,
+          "pending": 0,
+          "bound": 7
+        },
+        "after": {
+          "sha256": "7e05e4880173990407ad9b461a3f82092db90c7a64966a81c45ff07840df215c",
+          "occurrences": 7,
+          "pending": 0,
+          "bound": 7
+        }
+      },
+      {
+        "path": "src/components/system/import/ImportConfirmModal.tsx",
+        "before": {
+          "sha256": "6428b28fccd46c8f8c10ae8b1fb113dd9aa958b584e467693719f077b63f2adb",
+          "occurrences": 78,
+          "pending": 1,
+          "bound": 77
+        },
+        "after": {
+          "sha256": "6428b28fccd46c8f8c10ae8b1fb113dd9aa958b584e467693719f077b63f2adb",
+          "occurrences": 78,
+          "pending": 1,
+          "bound": 77
+        }
+      },
+      {
+        "path": "src/components/text-game/AvgGamePlayer.tsx",
+        "before": {
+          "sha256": "023d96f9fc7035261da066749c146d5814d1c9de0d1650cac3d600353eda590d",
+          "occurrences": 139,
+          "pending": 1,
+          "bound": 138
+        },
+        "after": {
+          "sha256": "023d96f9fc7035261da066749c146d5814d1c9de0d1650cac3d600353eda590d",
+          "occurrences": 139,
+          "pending": 1,
+          "bound": 138
+        }
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+        "before": {
+          "sha256": "cfe0a56fa5c9600d2fb50ce356002b94393cf7fd27d8739468c12f8fe6b584cb",
+          "occurrences": 93,
+          "pending": 0,
+          "bound": 93
+        },
+        "after": {
+          "sha256": "cfe0a56fa5c9600d2fb50ce356002b94393cf7fd27d8739468c12f8fe6b584cb",
+          "occurrences": 93,
+          "pending": 0,
+          "bound": 93
+        }
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldGameShell.tsx",
+        "before": {
+          "sha256": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+          "occurrences": 27,
+          "pending": 0,
+          "bound": 27
+        },
+        "after": {
+          "sha256": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+          "occurrences": 27,
+          "pending": 0,
+          "bound": 27
+        }
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOnlineRoomPanel.tsx",
+        "before": {
+          "sha256": "61008425cc6d734a018fa29fa2b71b8c9ef8be8cfb45dcc6dc1c77ad9e96d110",
+          "occurrences": 221,
+          "pending": 0,
+          "bound": 221
+        },
+        "after": {
+          "sha256": "61008425cc6d734a018fa29fa2b71b8c9ef8be8cfb45dcc6dc1c77ad9e96d110",
+          "occurrences": 221,
+          "pending": 0,
+          "bound": 221
+        }
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenAuthoringEditor.tsx",
+        "before": {
+          "sha256": "c530c2c16d9e96eee81ac087bb4c26048db013e218b677bb4d5f6308b35d3555",
+          "occurrences": 57,
+          "pending": 0,
+          "bound": 57
+        },
+        "after": {
+          "sha256": "c530c2c16d9e96eee81ac087bb4c26048db013e218b677bb4d5f6308b35d3555",
+          "occurrences": 57,
+          "pending": 0,
+          "bound": 57
+        }
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenHostTable.tsx",
+        "before": {
+          "sha256": "f3e01c04af46abc48ca949030bad05487ac2def862c03ee2042fd68bd7e24dfa",
+          "occurrences": 83,
+          "pending": 0,
+          "bound": 83
+        },
+        "after": {
+          "sha256": "f3e01c04af46abc48ca949030bad05487ac2def862c03ee2042fd68bd7e24dfa",
+          "occurrences": 83,
+          "pending": 0,
+          "bound": 83
+        }
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+        "before": {
+          "sha256": "39cdb7caa934e01ab9b150d801ca367f821cba1457e3b0b93f0084f1a9f46349",
+          "occurrences": 243,
+          "pending": 0,
+          "bound": 243
+        },
+        "after": {
+          "sha256": "39cdb7caa934e01ab9b150d801ca367f821cba1457e3b0b93f0084f1a9f46349",
+          "occurrences": 243,
+          "pending": 0,
+          "bound": 243
+        }
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgPlayTable.tsx",
+        "before": {
+          "sha256": "99835baa21fef270078d73ca9ffae25fda04effcd448739efdd89f07d3c15050",
+          "occurrences": 126,
+          "pending": 0,
+          "bound": 126
+        },
+        "after": {
+          "sha256": "99835baa21fef270078d73ca9ffae25fda04effcd448739efdd89f07d3c15050",
+          "occurrences": 126,
+          "pending": 0,
+          "bound": 126
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/catalog.json",
+        "before": {
+          "sha256": "60369deb16aa1bdabb03f248352365e1d021ab9f5a4ae456862f39981d2c4baf",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "60369deb16aa1bdabb03f248352365e1d021ab9f5a4ae456862f39981d2c4baf",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/de/1.json",
+        "before": {
+          "sha256": "dcc907af18082bcabac8c804618d8b1be920fbcfbac9bee90b686d7e15b21067",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "dcc907af18082bcabac8c804618d8b1be920fbcfbac9bee90b686d7e15b21067",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/de/7.json",
+        "before": {
+          "sha256": "83f4d8aeaba35b96f039237a87eec6f5346b17738ae1d1e7ffef2cb5d416a2b7",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "83f4d8aeaba35b96f039237a87eec6f5346b17738ae1d1e7ffef2cb5d416a2b7",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/de/9.json",
+        "before": {
+          "sha256": "9fdf45d6de0287f7a6738a0da492ed4d524d315218fe6fcfdbd122f042634b56",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "9fdf45d6de0287f7a6738a0da492ed4d524d315218fe6fcfdbd122f042634b56",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/en/1.json",
+        "before": {
+          "sha256": "606365dc35623c6a2b92016ff9fae15bd45e924a0b3bc119bdb254ebea47b420",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "606365dc35623c6a2b92016ff9fae15bd45e924a0b3bc119bdb254ebea47b420",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/en/7.json",
+        "before": {
+          "sha256": "35e4fe838374f6af3d667b13fa5aced5ae624002b9997488057fca5e6c42769e",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "35e4fe838374f6af3d667b13fa5aced5ae624002b9997488057fca5e6c42769e",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/en/9.json",
+        "before": {
+          "sha256": "2b3e8b6ac72736d09bc98f53d50c461ba9eb67c0ddb6d2b1e4ca521e43a9b319",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "2b3e8b6ac72736d09bc98f53d50c461ba9eb67c0ddb6d2b1e4ca521e43a9b319",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/es/1.json",
+        "before": {
+          "sha256": "7afdf925b32ed63fe23dd47e4cc683cd08178abfeabab8a39ccbaeba68878c92",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "7afdf925b32ed63fe23dd47e4cc683cd08178abfeabab8a39ccbaeba68878c92",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/es/7.json",
+        "before": {
+          "sha256": "6669df3fc1fa0240b7b09707a722f916b6679eafb4d28a746ac463ed46cd37d4",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "6669df3fc1fa0240b7b09707a722f916b6679eafb4d28a746ac463ed46cd37d4",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/es/9.json",
+        "before": {
+          "sha256": "ed90edc337c9b8a35003770f053efa05be4c38a1b4c1ce5e08d2bce63b475fae",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "ed90edc337c9b8a35003770f053efa05be4c38a1b4c1ce5e08d2bce63b475fae",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/fr/1.json",
+        "before": {
+          "sha256": "34de51b61bb64e2d25dc39ea96f4e6015e401464300365d7fddd3e68f9085ebe",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "34de51b61bb64e2d25dc39ea96f4e6015e401464300365d7fddd3e68f9085ebe",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/fr/7.json",
+        "before": {
+          "sha256": "0e46117e1fd99d993e59bd17d6cd7b332ffe7ac9212159098149bf5ed15542b1",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "0e46117e1fd99d993e59bd17d6cd7b332ffe7ac9212159098149bf5ed15542b1",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/fr/9.json",
+        "before": {
+          "sha256": "1153d79e6f38c0988b8bcdcfaf5319c3134494aad28acaf299d9e9cfc2a136a0",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "1153d79e6f38c0988b8bcdcfaf5319c3134494aad28acaf299d9e9cfc2a136a0",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/it/1.json",
+        "before": {
+          "sha256": "964ae077eb0fca7f65440a3ca591cd8b0e71602b621c93c463c86782c786ad19",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "964ae077eb0fca7f65440a3ca591cd8b0e71602b621c93c463c86782c786ad19",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/it/7.json",
+        "before": {
+          "sha256": "3a0a98810a95f616aded4a2218ee7f6f70911029891fd4e50bff35f481397cab",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "3a0a98810a95f616aded4a2218ee7f6f70911029891fd4e50bff35f481397cab",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/it/9.json",
+        "before": {
+          "sha256": "eef6fe857b315c4d8b766c77afb9c78a8feb1b7ca1207bcd924b998bd506db24",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "eef6fe857b315c4d8b766c77afb9c78a8feb1b7ca1207bcd924b998bd506db24",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/zh-CN/1.json",
+        "before": {
+          "sha256": "f173cab089e7a44de97e6949477dd4adde102ce8f6fd1fa50fee1c6dc918b820",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "f173cab089e7a44de97e6949477dd4adde102ce8f6fd1fa50fee1c6dc918b820",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/zh-CN/7.json",
+        "before": {
+          "sha256": "879cf6a3bc9a9ca59eaa18ef34844850ef85a50146002965f341a9f400b07657",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "879cf6a3bc9a9ca59eaa18ef34844850ef85a50146002965f341a9f400b07657",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/project-copy/zh-CN/9.json",
+        "before": {
+          "sha256": "bf905f1444fdc7b758995ab036b50edd7ea5934a9d390393fc664e8fcc542f9c",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "bf905f1444fdc7b758995ab036b50edd7ea5934a9d390393fc664e8fcc542f9c",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/pages/AiTownPage.tsx",
+        "before": {
+          "sha256": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839",
+          "occurrences": 118,
+          "pending": 4,
+          "bound": 114
+        },
+        "after": {
+          "sha256": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839",
+          "occurrences": 118,
+          "pending": 4,
+          "bound": 114
+        }
+      },
+      {
+        "path": "src/pages/AvgPage.tsx",
+        "before": {
+          "sha256": "2fad7a8b2eacc863059d973470013e582789c373909763ef91e466c4f4bafd45",
+          "occurrences": 97,
+          "pending": 0,
+          "bound": 97
+        },
+        "after": {
+          "sha256": "2fad7a8b2eacc863059d973470013e582789c373909763ef91e466c4f4bafd45",
+          "occurrences": 97,
+          "pending": 0,
+          "bound": 97
+        }
+      },
+      {
+        "path": "src/pages/WorkspacePage.tsx",
+        "before": {
+          "sha256": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+          "occurrences": 64,
+          "pending": 0,
+          "bound": 64
+        },
+        "after": {
+          "sha256": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+          "occurrences": 64,
+          "pending": 0,
+          "bound": 64
+        }
+      },
+      {
+        "path": "tests/fixtures/i18n/remaining-product-copy-integration-20261213.json",
+        "before": {
+          "sha256": "5b45d27f42083b2e6f1e711168271986555076b99de3c4b220723133777a9898",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "35e2fb25b068afd5d0c1599198b420e01af23c837d1cffec40f11a3dc847de89",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+        "before": {
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "tests/regression/R-I18N-remaining-product-copy.test.tsx",
+        "before": {
+          "sha256": "8642db5f4bc40260e934bdc71b1e7029d84519a9ff7f0a54ea278cd1f9e775ab",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "8642db5f4bc40260e934bdc71b1e7029d84519a9ff7f0a54ea278cd1f9e775ab",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      }
+    ],
+    "wholeProjectRescanned": false
+  },
+  "latestIncrementalRefresh": {
+    "baseCommit": "fd85af062c187e88bc83f68b4641d3d2b9c5723b",
+    "files": [
+      {
+        "path": "src/stores/ai-config.ts",
+        "before": {
+          "sha256": "b1b0fc3727a06625316f9db87689ac1ddc1b2877ca2cd0be29c6d2bb9a5e2215",
+          "occurrences": 45,
+          "pending": 41,
+          "bound": 4
+        },
+        "after": {
+          "sha256": "3e3d380edb9294a255e551671659a40fb30568c3795e67839215c647815ac4b4",
+          "occurrences": 46,
+          "pending": 1,
+          "bound": 45
+        }
+      }
+    ],
+    "wholeProjectRescanned": false
+  },
+  "latestProofReuse": {
+    "reason": "91 remaining fixed product UI positions use the same six-column master. Temporary feedback retains native identity; author values and original actions are preserved. Unchanged native witnesses are hashed and reused.",
+    "checkedWitnesses": 550,
+    "uniquePaths": 336,
+    "wholeProjectAccepted": false
+  },
+  "scopeRefresh": {
+    "baseCommit": "12642136b9ca8edf9a7131488277709116fef963",
+    "excludedWorks": 207,
+    "readerSources": [
+      "src/components/comic/ComicShowcase.tsx",
+      "src/components/examples/ExampleLibrary.tsx",
+      "src/components/examples/SourceExamples.tsx",
+      "src/components/examples/originals.json",
+      "src/components/motion-drama/MotionDramaShowcase.tsx",
+      "src/components/screenplay/ScreenplayShowcase.tsx",
+      "src/components/short-novel/ShortNovelShowcase.tsx",
+      "src/pages/HomePage.tsx"
+    ],
+    "removedMasterRows": 1341,
+    "wholeProjectRescanned": false,
+    "wholeProjectAccepted": false
+  }
+}

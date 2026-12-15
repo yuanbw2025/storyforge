@@ -1,3 +1,6 @@
+import { serviceMessageFields } from '../../i18n/service-message'
+import { ProjectCopyText as ServiceText } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import {
   CommunityAuthorityErrorV1,
   CommunityPlatformAuthorityV1,
@@ -41,7 +44,7 @@ export interface CommunityGatewayAuditV1 {
 
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new CommunityAuthorityErrorV1('protocol', '请求体必须是对象')
+    throw new CommunityAuthorityErrorV1('protocol', new SfForwardedCopy("/source_7e50a9c4f7dcfd7172779c08",'请求体必须是对象'))
   }
   return value as Record<string, unknown>
 }
@@ -49,7 +52,7 @@ function record(value: unknown): Record<string, unknown> {
 function fields(value: Record<string, unknown>, required: string[], optional: string[] = []): void {
   const allowed = new Set([...required, ...optional])
   if (required.some(key => !(key in value)) || Object.keys(value).some(key => !allowed.has(key))) {
-    throw new CommunityAuthorityErrorV1('protocol', '请求字段不符合协议')
+    throw new CommunityAuthorityErrorV1('protocol', new SfForwardedCopy("/source_2a6b3f72fe133c734877d49d",'请求字段不符合协议'))
   }
 }
 
@@ -86,9 +89,9 @@ function statusFor(code: string): number {
 
 async function authenticate(identity: CommunityIdentityV1, request: CommunityGatewayRequestV1): Promise<CommunityPrincipalV1> {
   const token = bearer(request.headers)
-  if (!token) throw new CommunityAuthorityErrorV1('unauthorized', '缺少有效 Bearer 凭据')
+  if (!token) throw new CommunityAuthorityErrorV1('unauthorized', new SfForwardedCopy("/source_cfa8741f12a4d03dba9ff6e2",'缺少有效 Bearer 凭据'))
   const principal = await identity.authenticate(token)
-  if (!principal) throw new CommunityAuthorityErrorV1('unauthorized', '身份凭据无效或已过期')
+  if (!principal) throw new CommunityAuthorityErrorV1('unauthorized', new SfForwardedCopy("/source_1803c5788372551c25a64994",'身份凭据无效或已过期'))
   return principal
 }
 
@@ -110,18 +113,18 @@ export function createCommunityGatewayV1(input: {
     let userId: string | null = null
     let requestId: string | null = null
     let code = 'ok'
-    let result = response(500, { code: 'internal_error', message: '社区服务未产生响应' })
+    let result = response(500, { code: 'internal_error', ...serviceMessageFields(new ServiceText('/source_014bbf25d76d071cf7cf8ddd', '社区服务未产生响应')) })
     try {
       if (request.method.toUpperCase() !== 'POST') {
         code = 'method_not_allowed'
-        result = response(405, { code, message: '只支持 POST' })
+        result = response(405, { code, ...serviceMessageFields(new ServiceText('/source_52c8035b6ed725350876beca', '只支持 POST')) })
       } else if (!/^application\/json(?:\s*;|$)/i.test(request.contentType)) {
         code = 'unsupported_media_type'
-        result = response(415, { code, message: '请求必须使用 application/json' })
+        result = response(415, { code, ...serviceMessageFields(new ServiceText('/source_75b5744332c6932a6c62cef5', '请求必须使用 application/json')) })
       } else {
         const encoded = JSON.stringify(request.body)
         if (encoded === undefined || encoded.length > 64_000) {
-          throw new CommunityAuthorityErrorV1('payload_too_large', '请求体超过 64KB')
+          throw new CommunityAuthorityErrorV1('payload_too_large', new SfForwardedCopy("/source_6d32bce95a8dc27e8155e792",'请求体超过 64KB'))
         }
         const body = record(request.body)
         requestId = communityRequestIdForAuditV1(body.requestId)
@@ -130,7 +133,7 @@ export function createCommunityGatewayV1(input: {
           if ((body.locale != null && typeof body.locale !== 'string')
             || (body.releaseHash != null && typeof body.releaseHash !== 'string')
             || (body.includeFull != null && typeof body.includeFull !== 'boolean')) {
-            throw new CommunityAuthorityErrorV1('protocol', '招募发现筛选字段无效')
+            throw new CommunityAuthorityErrorV1('protocol', new SfForwardedCopy("/source_9bf3fccc6a8622aae109f187",'招募发现筛选字段无效'))
           }
           result = response(200, input.authority.discoverLfg({
             locale: typeof body.locale === 'string' ? body.locale : undefined,
@@ -240,7 +243,7 @@ export function createCommunityGatewayV1(input: {
             }))
           } else if (request.path === '/v1/community/lfg/room-handoffs/bind') {
             fields(body, ['requestId', 'postId', 'roomId', 'releaseHash', 'expiresAt', 'bindings'])
-            if (!input.roomHandoff) throw new CommunityAuthorityErrorV1('service_unavailable', '当前部署未配置房间交接服务')
+            if (!input.roomHandoff) throw new CommunityAuthorityErrorV1('service_unavailable', new SfForwardedCopy("/source_b2227054e2a0dd232a85064e",'当前部署未配置房间交接服务'))
             result = response(200, await input.roomHandoff.bindAcceptedSeats({
               principal, hostAccessToken: bearer(request.headers)!, requestId: body.requestId as string,
               postId: body.postId as string, roomId: body.roomId as string,
@@ -249,7 +252,7 @@ export function createCommunityGatewayV1(input: {
             }))
           } else if (request.path === '/v1/community/lfg/room-handoffs/claim') {
             fields(body, ['applicationId'])
-            if (!input.roomHandoff) throw new CommunityAuthorityErrorV1('service_unavailable', '当前部署未配置房间交接服务')
+            if (!input.roomHandoff) throw new CommunityAuthorityErrorV1('service_unavailable', new SfForwardedCopy("/source_b2227054e2a0dd232a85064e",'当前部署未配置房间交接服务'))
             result = response(200, await input.roomHandoff.claimForApplicant({
               principal, applicationId: body.applicationId as string,
             }))
@@ -312,7 +315,7 @@ export function createCommunityGatewayV1(input: {
             } satisfies Parameters<CommunityPlatformAuthorityV1['resolveAppeal']>[0]))
           } else {
             code = 'endpoint_not_found'
-            result = response(404, { code, message: '社区端点不存在' })
+            result = response(404, { code, ...serviceMessageFields(new ServiceText('/source_ed5011f4daa3c9eea93af0a6', '社区端点不存在')) })
           }
         }
       }
@@ -321,11 +324,11 @@ export function createCommunityGatewayV1(input: {
         code = error.code
         result = response(statusFor(error.code), {
           code: error.code,
-          message: error.message.replace(/^\[community-authority:[^\]]+\]\s*/, ''),
+          ...serviceMessageFields(error.diagnostic, error.message.replace(/^\[community-authority:[^\]]+\]\s*/, '')),
         })
       } else {
         code = 'internal_error'
-        result = response(500, { code, message: '社区服务发生内部错误' })
+        result = response(500, { code, ...serviceMessageFields(new ServiceText('/source_75c66937193247398ad6f9f0', '社区服务发生内部错误')) })
       }
     }
     await input.audit?.({

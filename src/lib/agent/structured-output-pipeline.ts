@@ -1,5 +1,10 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { LocalizedDomainError } from '../../i18n/domain-error'
+import { sharedErrorCopy } from '../../i18n/shared-error-copy'
 import type { ChatMessage } from '../types'
 import { jsonrepair } from 'jsonrepair'
+import type { LangCode } from '../../i18n/catalog'
+import { captureStructuredOutputRepairV1, structuredOutputRepairTextV1, structuredOutputRepairIssueTextV1, type StructuredOutputRepairSnapshotV1, type StructuredRepairIssueV1 } from '../../i18n/structured-output-repair-source'
 
 export type StructuredOutputStatusV1 =
   | 'ready'
@@ -75,14 +80,14 @@ function assertStructuredOutputContractV2(contract: StructuredOutputContractV2):
     || contract.version !== 2 || contract.sizePolicy !== 'task-content-unbounded'
     || typeof contract.schemaId !== 'string' || !contract.schemaId.trim()
     || typeof contract.target !== 'string' || !contract.target.trim()
-    || !['object', 'array'].includes(contract.root)) throw new Error('结构化输出V2合同无效。')
+    || !['object', 'array'].includes(contract.root)) throw new SfProjectCopyError("/source_e0f68b2271e56d2d1dba5145", '结构化输出V2合同无效。')
   for (const list of [contract.allowedRootFields, contract.requiredRootFields]) {
     if (list !== undefined && (!Array.isArray(list) || list.some(item => typeof item !== 'string' || !item)
-      || new Set(list).size !== list.length)) throw new Error('结构化输出V2字段闭集无效。')
+      || new Set(list).size !== list.length)) throw new SfProjectCopyError("/source_be2bd4105aa1294733dc84ff", '结构化输出V2字段闭集无效。')
   }
-  if (contract.allowedRootFields && contract.requiredRootFields?.some(key => !contract.allowedRootFields!.includes(key))) throw new Error('结构化输出V2必需字段超出闭集。')
+  if (contract.allowedRootFields && contract.requiredRootFields?.some(key => !contract.allowedRootFields!.includes(key))) throw new SfProjectCopyError("/source_413940d3d463d26085f07557", '结构化输出V2必需字段超出闭集。')
   for (const message of [contract.unknownRootFieldMessage, contract.missingRootFieldMessage]) {
-    if (message !== undefined && typeof message !== 'string') throw new Error('结构化输出V2错误说明无效。')
+    if (message !== undefined && typeof message !== 'string') throw new SfProjectCopyError("/source_f925b4cd85f34f1ba7e13762", '结构化输出V2错误说明无效。')
   }
 }
 
@@ -127,7 +132,7 @@ export interface StructuredOutputRunEvidenceV1 {
   }
 }
 
-export class StructuredOutputRepairFailedErrorV1 extends Error {
+export class StructuredOutputRepairFailedErrorV1 extends LocalizedDomainError {
   readonly runEvidence: StructuredOutputRunEvidenceV1
 
   constructor(runEvidence: StructuredOutputRunEvidenceV1) {
@@ -135,6 +140,7 @@ export class StructuredOutputRepairFailedErrorV1 extends Error {
     this.name = 'StructuredOutputRepairFailedErrorV1'
     this.runEvidence = runEvidence
   }
+  formatNative(locale: LangCode): string { return sharedErrorCopy(locale, '/source_35b2348063a3993ad1fc37d1') }
 }
 
 /**
@@ -197,13 +203,19 @@ function contractShape(contract: StructuredOutputContract): StructuredOutputCont
   }
 }
 
-export class StructuredOutputPipelineErrorV1 extends Error {
+export class StructuredOutputPipelineErrorV1 extends LocalizedDomainError {
   readonly evidence: StructuredOutputAttemptEvidenceV1
 
   constructor(evidenceValue: StructuredOutputAttemptEvidenceV1) {
     super(evidenceValue.issues.map(item => item.message).join('；') || '结构化输出无效。')
     this.name = 'StructuredOutputPipelineErrorV1'
     this.evidence = evidenceValue
+  }
+  formatNative(locale: LangCode): string {
+    if (locale === 'zh-CN') return this.message
+    const snapshot = captureStructuredOutputRepairV1(locale)
+    return this.evidence.issues.map(issue => structuredOutputRepairIssueTextV1(snapshot, issue, this.evidence.contractShape.root)).join('; ')
+      || sharedErrorCopy(locale, '/source_914d54b044b36ee8cfa80a04')
   }
 
   get retryable(): boolean {
@@ -717,7 +729,7 @@ export function evaluateStructuredOutputV1<T>(input: {
   contract: StructuredOutputContractV1
   parse: (value: unknown) => T
 }): StructuredOutputEvaluationV1<T> {
-  if (input.contract.version !== 1) throw new Error('旧结构化输出入口不能借用V2合同。')
+  if (input.contract.version !== 1) throw new SfProjectCopyError("/source_93ce1207ba2d4bc25b9bed2e", '旧结构化输出入口不能借用V2合同。')
   return evaluateStructuredOutput(input)
 }
 
@@ -752,9 +764,19 @@ export function readStructuredOutputEvidenceV1(value: unknown): StructuredOutput
     : null
 }
 
+/** A domain may wrap a parsed result in its candidate DTO. Carry the same
+ * transient evidence to that wrapper without changing either portable value. */
+export function carryStructuredOutputEvidenceV1<T extends object>(source: unknown, candidate: T): T {
+  const value = readStructuredOutputEvidenceV1(source)
+  if (value) evidenceByOutput.set(candidate, value)
+  return candidate
+}
+
 export function buildStructuredOutputRepairMessagesV1(input: {
   evidence: StructuredOutputAttemptEvidenceV1
   extraIssues?: Array<{ code: string; message: string; path?: string }>
+  language?: LangCode | StructuredOutputRepairSnapshotV1
+  issueMessage?: (issue: StructuredRepairIssueV1) => string | undefined
 }): ChatMessage[] {
   const issues = [
     ...input.evidence.issues.map(item => ({ code: item.code, path: item.path, message: item.message })),
@@ -765,6 +787,18 @@ export function buildStructuredOutputRepairMessagesV1(input: {
     })),
   ]
   const shape = input.evidence.contractShape
+  if (input.language !== undefined) {
+    const snapshot = typeof input.language === 'string' ? captureStructuredOutputRepairV1(input.language) : input.language
+    const t = (key: keyof typeof snapshot.messages, params?: Parameters<typeof structuredOutputRepairTextV1>[2]) => structuredOutputRepairTextV1(snapshot, key, params)
+    return [{ role: 'system', content: [t('systemRole'), t('systemPreserve'), t('schema', { schema: input.evidence.schemaId, target: input.evidence.target }),
+      t('root', { root: shape.root }),
+      ...(shape.root === 'object' && shape.allowedRootFields ? [t('allowedFields', { fields: shape.allowedRootFields.join(t('fieldSeparator')) })] : []),
+      ...(shape.root === 'object' && shape.requiredRootFields.length ? [t('requiredFields', { fields: shape.requiredRootFields.join(t('fieldSeparator')) })] : []),
+      t('jsonOnly'),
+    ].join('\n') }, { role: 'user', content: [t('issuesHeading'), JSON.stringify(issues.map(item => ({ ...item,
+      message: snapshot.locale === 'zh-CN' ? item.message : input.issueMessage?.(item) ?? structuredOutputRepairIssueTextV1(snapshot, item, shape.root),
+    }))), t('previousHeading'), input.evidence.originalText].join('\n') }]
+  }
   const shapeRules = [
     `JSON 根类型必须是 ${shape.root === 'object' ? 'object' : 'array'}。`,
     ...(shape.root === 'object' && shape.allowedRootFields
@@ -816,24 +850,24 @@ export function classifyStructuredGateIssueV1(input: {
 }
 
 export function parseStructuredOutputRunEvidenceV1(value: unknown): StructuredOutputRunEvidenceV1 {
-  if (!isRecord(value) || value.version !== 1) throw new Error('结构化输出运行证据版本无效。')
-  if (typeof value.schemaId !== 'string' || !value.schemaId.trim()) throw new Error('结构化输出运行证据缺少 schemaId。')
-  if (typeof value.target !== 'string' || !value.target.trim()) throw new Error('结构化输出运行证据缺少 target。')
+  if (!isRecord(value) || value.version !== 1) throw new SfProjectCopyError("/source_bfe7f047e99c4f606d103bd2", '结构化输出运行证据版本无效。')
+  if (typeof value.schemaId !== 'string' || !value.schemaId.trim()) throw new SfProjectCopyError("/source_a8fad73237c77954e514d098", '结构化输出运行证据缺少 schemaId。')
+  if (typeof value.target !== 'string' || !value.target.trim()) throw new SfProjectCopyError("/source_241ce7c7eee072744989a766", '结构化输出运行证据缺少 target。')
   if (!['ready', 'usable-with-warnings', 'manual-repair', 'blocked'].includes(value.status as string)) {
-    throw new Error('结构化输出运行证据 status 无效。')
+    throw new SfProjectCopyError("/source_199f9bf60663e3848b913f91", '结构化输出运行证据 status 无效。')
   }
   if (!Array.isArray(value.attempts) || value.attempts.length < 1 || value.attempts.length > 2) {
-    throw new Error('结构化输出运行证据 attempts 必须为 1-2 项。')
+    throw new SfProjectCopyError("/source_9ebfde508442e7ae9dd79f87", '结构化输出运行证据 attempts 必须为 1-2 项。')
   }
   const attempts = value.attempts.map((attemptValue, index) => {
     if (!isRecord(attemptValue) || !isRecord(attemptValue.evidence)) {
-      throw new Error(`结构化输出运行证据 attempts[${index}] 无效。`)
+      throw ((sfErrorP07) => new SfProjectCopyError("/source_533c3f29aac9568e74fa88c9", `结构化输出运行证据 attempts[${sfErrorP07}] 无效。`, {p0: sfErrorP07}))(`${(index)}`)
     }
     const attempt = attemptValue.evidence
     const callIndex = attemptValue.callIndex
     const purpose = attemptValue.purpose
     if (callIndex !== index + 1 || (purpose !== 'generate' && purpose !== 'repair')) {
-      throw new Error(`结构化输出运行证据 attempts[${index}] 身份无效。`)
+      throw ((sfErrorP06) => new SfProjectCopyError("/source_9c9e819a6c1c3b2b21dd4209", `结构化输出运行证据 attempts[${sfErrorP06}] 身份无效。`, {p0: sfErrorP06}))(`${(index)}`)
     }
     if (
       attempt.version !== 1
@@ -844,7 +878,7 @@ export function parseStructuredOutputRunEvidenceV1(value: unknown): StructuredOu
       || typeof attempt.normalizedText !== 'string'
       || !Array.isArray(attempt.normalizationSteps)
       || !Array.isArray(attempt.issues)
-    ) throw new Error(`结构化输出运行证据 attempts[${index}].evidence 无效。`)
+    ) throw ((sfErrorP05) => new SfProjectCopyError("/source_0d32abeb7b6b2acb38a07bdc", `结构化输出运行证据 attempts[${sfErrorP05}].evidence 无效。`, {p0: sfErrorP05}))(`${(index)}`)
     const shape = attempt.contractShape
     const allowedRootFields = isRecord(shape) ? shape.allowedRootFields : undefined
     const requiredRootFields = isRecord(shape) ? shape.requiredRootFields : undefined
@@ -860,11 +894,11 @@ export function parseStructuredOutputRunEvidenceV1(value: unknown): StructuredOu
       || (Array.isArray(allowedRootFields) && requiredRootFields.some(field => (
         !allowedRootFields.includes(field)
       )))
-    ) throw new Error(`结构化输出运行证据 attempts[${index}].contractShape 无效。`)
+    ) throw ((sfErrorP04) => new SfProjectCopyError("/source_84e1d41516664ee8e7af133a", `结构化输出运行证据 attempts[${sfErrorP04}].contractShape 无效。`, {p0: sfErrorP04}))(`${(index)}`)
     if (attempt.normalizationSteps.some(step => (
       !STRUCTURED_OUTPUT_NORMALIZATION_STEPS_V1.includes(step as StructuredOutputNormalizationStepV1)
     ))) {
-      throw new Error(`结构化输出运行证据 attempts[${index}] 包含未知 normalize 步骤。`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_758af2d1ec0881ebb5d27b43", `结构化输出运行证据 attempts[${sfErrorP03}] 包含未知 normalize 步骤。`, {p0: sfErrorP03}))(`${(index)}`)
     }
     const allowedCategories: StructuredOutputIssueCategoryV1[] = [
       'parse', 'schema', 'target', 'permission', 'scope', 'stale', 'length',
@@ -888,11 +922,11 @@ export function parseStructuredOutputRunEvidenceV1(value: unknown): StructuredOu
           rawIssue.path,
           rawIssue.message,
         ].join('\n'))
-      ) throw new Error(`结构化输出运行证据 attempts[${index}].issues[${issueIndex}] 无效。`)
+      ) throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_5c39f0ec5a08007a03261a5f", `结构化输出运行证据 attempts[${sfErrorP02}].issues[${sfErrorP1}] 无效。`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(index)}`, `${(issueIndex)}`)
     }
     const successful = attempt.status === 'ready' || attempt.status === 'usable-with-warnings'
     if (successful !== (attempt.issues.length === 0)) {
-      throw new Error(`结构化输出运行证据 attempts[${index}] status 与 issues 矛盾。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_6268fbaa978c69e8b21800c8", `结构化输出运行证据 attempts[${sfErrorP0}] status 与 issues 矛盾。`, {p0: sfErrorP0}))(`${(index)}`)
     }
     return {
       callIndex: callIndex as 1 | 2,
@@ -901,10 +935,10 @@ export function parseStructuredOutputRunEvidenceV1(value: unknown): StructuredOu
     }
   })
   if (attempts[0].purpose !== 'generate' || (attempts[1] && attempts[1].purpose !== 'repair')) {
-    throw new Error('结构化输出运行证据调用顺序无效。')
+    throw new SfProjectCopyError("/source_baac1cc0969fd2a02a1edf20", '结构化输出运行证据调用顺序无效。')
   }
   if (value.status !== attempts[attempts.length - 1].evidence.status) {
-    throw new Error('结构化输出运行证据最终 status 与末次尝试不一致。')
+    throw new SfProjectCopyError("/source_b89753d3a28f1398c3423bb6", '结构化输出运行证据最终 status 与末次尝试不一致。')
   }
   if (value.repair !== null) {
     if (
@@ -913,16 +947,16 @@ export function parseStructuredOutputRunEvidenceV1(value: unknown): StructuredOu
       || typeof value.repair.sourceFingerprint !== 'string'
       || !['repaired', 'failed'].includes(value.repair.result as string)
       || attempts.length !== 2
-    ) throw new Error('结构化输出运行证据 repair 无效。')
+    ) throw new SfProjectCopyError("/source_e4c0790342031a2b29afd038", '结构化输出运行证据 repair 无效。')
     const expectedFingerprint = attempts[0].evidence.issues[0]?.fingerprint
       ?? (attempts[0].evidence.normalizationSteps.join(':') || 'structured-output')
     const finalSucceeded = attempts[1].evidence.issues.length === 0
     if (
       value.repair.sourceFingerprint !== expectedFingerprint
       || (value.repair.result === 'repaired') !== finalSucceeded
-    ) throw new Error('结构化输出运行证据 repair 结果与尝试证据不一致。')
+    ) throw new SfProjectCopyError("/source_24a3453f3a7b1428da6fd492", '结构化输出运行证据 repair 结果与尝试证据不一致。')
   } else if (attempts.length !== 1) {
-    throw new Error('结构化输出运行证据缺少 repair 身份。')
+    throw new SfProjectCopyError("/source_63a51b0841695334f984b6ed", '结构化输出运行证据缺少 repair 身份。')
   }
   return {
     version: 1,

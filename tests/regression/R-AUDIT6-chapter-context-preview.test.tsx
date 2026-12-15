@@ -57,7 +57,9 @@ describe('AUDIT-6 · 章节上下文预览', () => {
     await act(async () => button(host, '刷新预览').click())
     expect(props.onRefresh).toHaveBeenCalledOnce()
     const failed = await mount({ error: '必读资料被关闭' })
-    expect(failed.host.querySelector('[role="alert"]')?.textContent).toContain('必读资料被关闭')
+    expect(failed.host.querySelector('[role="alert"]')?.textContent).toContain('读取失败，请刷新预览。')
+    expect(failed.host.querySelector('[data-i18n-origin="original-diagnostic"]')?.textContent).toBe('必读资料被关闭')
+    expect(failed.host.querySelector('details')?.open).toBe(false)
     expect(failed.host.querySelector('[data-testid="context-preview-packet"]')).toBeNull()
   })
 

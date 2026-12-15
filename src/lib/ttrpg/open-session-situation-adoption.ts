@@ -1,3 +1,5 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Domain adoption and terminal repair remain separate; neither path sends a model request. */
 import { db } from '../db/schema'
 import type { ProductRuntimeSession, ProductRuntimeState } from '../types'
@@ -15,10 +17,10 @@ import { finalizeTtrpgOpenRuntimeAdoptionV1 } from './open-runtime-adoption'
 import { freezeTtrpgOpenRunOriginForExportV1, parseTtrpgOpenRunOriginV1 } from './open-run-portability'
 
 export type TtrpgOpenSituationAdoptionInputV1 = TtrpgOpenCandidateReadV1 & { candidateHash: string; templateHash: string; disclosure: 'player-and-discovery-text-reviewed' }
-export class TtrpgOpenSituationReceiptPendingError extends Error {
+export class TtrpgOpenSituationReceiptPendingError extends LocalizedFailure {
   readonly code = 'situation-committed-receipt-pending'
   constructor(readonly sessionId: number, readonly eventSequence: number, readonly runId: number) {
-    super('局势定义已采用，原运行终验回执尚待补齐；无需再次生成或采用。')
+    super(new FailureMessage('/source_801adae02570a60045f9784d', '局势定义已采用，原运行终验回执尚待补齐；无需再次生成或采用。'))
   }
 }
 /** Called only inside the existing formal command preflight and its shared evidence CAS. */
@@ -36,14 +38,14 @@ export async function prepareTtrpgOpenSituationAdoptionV1(input: TtrpgOpenSituat
     || !seat || seat.role !== 'gm' || seat.controller === 'ai' || seat.assignmentState !== 'claimed' || seat.seatKey !== epoch.triggeredBySeatKey
     || candidate.admissionStateHash !== current.context.admissionStateHash || candidate.visibilityHash !== current.context.visibilityHash
     || candidate.runtimeSourceHash !== context.session.runtimeSourceHash || stable(current.loaded.state) !== stable(context.state)) {
-    throw new Error('局势采用需要当前真人 GM 对精确正文的明确披露；来源、权限或原窗口已变化时请重新拟定。')
+    throw new SfProjectCopyError("/source_073bf0fc61bde4f29e5d201b", '局势采用需要当前真人 GM 对精确正文的明确披露；来源、权限或原窗口已变化时请重新拟定。')
   }
   const raw = proof.evidence.artifacts.find(r => r.artifactKind === 'raw-response' && r.contentHash === candidate.rawResponseHash)
-  if (!raw?.content) throw new Error('局势采用缺少原始回答')
+  if (!raw?.content) throw new SfProjectCopyError("/source_62268e1521b018f173c85393", '局势采用缺少原始回答')
   const review = await reviewTtrpgOpenGeneratedSituationProposalV1({ value: JSON.parse(raw.content), basis: current.basis })
-  if (!review.evaluation.accepted || stable(review) !== stable(candidate.review)) throw new Error('局势采用未通过当前完整确定性预检')
+  if (!review.evaluation.accepted || stable(review) !== stable(candidate.review)) throw new SfProjectCopyError("/source_f306d5800ce792344883481b", '局势采用未通过当前完整确定性预检')
   const runOriginJson = await freezeTtrpgOpenRunOriginForExportV1(input.runId, { contractHash: proof.run.run.contractHash, lastSequence: proof.run.run.lastSequence })
-  if (!runOriginJson) throw new Error('局势采用缺少可搬运的原始 Run 证据')
+  if (!runOriginJson) throw new SfProjectCopyError("/source_43cd8747d61e51466f4d955b", '局势采用缺少可搬运的原始 Run 证据')
   const origin = await parseTtrpgOpenRunOriginV1(runOriginJson)
   const artifactRefs = parseTtrpgOpenSituationArtifactRefsV1(origin.events.flatMap(e => e.type === 'evidence.artifact.recorded'
     ? [{ artifactKind: e.payload.artifactKind, contentHash: e.payload.contentHash }] : []))
@@ -70,11 +72,11 @@ export async function reconcileTtrpgOpenSituationRunV1(input: TtrpgOpenCandidate
   const receipt = runtime?.openRun?.situationReceipts?.find(r => r.model.requestKey === input.requestKey && r.model.candidateHash === input.candidateHash)
   if (!session || !receipt || receipt.sourceRef.sessionKey !== runtime!.sessionKey || receipt.disclosure.viewerKey !== input.viewerKey
     || stable(receipt.template) !== stable(candidate.review!.proposal.template) || receipt.model.rawResponseHash !== candidate.rawResponseHash
-    || receipt.model.referencesHash !== await hash(candidate.references) || receipt.model.proposalHash !== candidate.review!.proposalHash) throw new Error('局势终验缺少同候选实际已提交的采用回执')
+    || receipt.model.referencesHash !== await hash(candidate.references) || receipt.model.proposalHash !== candidate.review!.proposalHash) throw new SfProjectCopyError("/source_85ec15d9a59d6bd153893427", '局势终验缺少同候选实际已提交的采用回执')
   await verifyTtrpgOpenSessionSituationHashesV1([receipt])
   const event = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, receipt.sourceRef.sequence]).first()
   if (!event || typeof event.commandId !== 'string' || typeof event.baseSequence !== 'number' || event.type !== 'ttrpg.open.situation.accepted'
-    || stable(parseTtrpgOpenSessionSituationReceiptV1(JSON.parse(event.payloadJson).receipt)) !== stable(receipt)) throw new Error('局势终验没有实际原始采用事件')
+    || stable(parseTtrpgOpenSessionSituationReceiptV1(JSON.parse(event.payloadJson).receipt)) !== stable(receipt)) throw new SfProjectCopyError("/source_94fd9fdcc99ae2286d103d61", '局势终验没有实际原始采用事件')
   const events = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
   const state = replayProductRuntimeEvents(parseProductRuntimeState(session.initialStateJson), events.filter(e => e.sequence <= event.sequence))
   const postStateHash = await hashProductRuntimeStateV1(state), adoptionHash = await hash({ receipt, commandId: event.commandId, postStateHash })

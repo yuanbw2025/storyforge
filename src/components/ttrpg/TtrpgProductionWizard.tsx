@@ -1,7 +1,14 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from "react";
 import type { ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1, TtrpgRulePackRecordV1, WorkspaceScope } from "../../lib/types";
 import { listValidatedTtrpgRulePacksV1, listValidatedTtrpgRulePacksV2 } from "../../lib/ttrpg/rule-pack-library";
 import TtrpgOpenRuleImport from './TtrpgOpenRuleImport';
+import { TTRPG_DEFAULT_STARTING_TIER } from "../../lib/ttrpg/authoring-settings"
 import type { TtrpgProductionWizardValueV2, SeatDraft } from "../../lib/ttrpg/authoring-settings";
 export { createDefaultTtrpgProductionWizardValueV2, toTtrpgProductionBriefDraftInputV2 } from "../../lib/ttrpg/authoring-settings";
 export type { TtrpgProductionWizardValueV2 } from "../../lib/ttrpg/authoring-settings";
@@ -32,6 +39,19 @@ export default function TtrpgProductionWizard(props: {
   sourceSelection: ProductProductionSourceSelectionV1 | null;
   sourceLabel?: string;
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
+  const sfProjectCopy4 = useSfProjectCopy4()
+
+  const sfProjectCopy3 = useSfProjectCopy3()
+
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+const sfStepLabels = [sfProjectCopy.text("/source_9ed2ebfd4b78fcd904ea9cd7"),sfProjectCopy.text("/source_5fbef4cd008dd454fe0218da"),sfProjectCopy.text("/source_c2c7692fccaf13c613b1ce39"),sfProjectCopy.text("/source_270940128935cd16b0dd917d"),sfProjectCopy.text("/source_f3bc96bee78375436c3fad8d"),sfProjectCopy.text("/source_50e0b4e250504ddfac129db4"),sfProjectCopy.text("/source_986d08191229fba9eb7852bc"),sfProjectCopy.text("/source_2cb1fa20139491058a2bbbbf"),sfProjectCopy.text("/source_55c9249176f1feaf7978b0b4")] as const
+
+
   const [localStep, setLocalStep] = useState(0);
   const step = props.activeStep ?? localStep;
   const setStep = (value: number | ((prior: number) => number)) => { const next = typeof value === "function" ? value(step) : value; setLocalStep(next); props.onStepChange?.(next); };
@@ -117,23 +137,22 @@ export default function TtrpgProductionWizard(props: {
       <div hidden={props.activeStep !== undefined} className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <small className="font-mono text-[9px] text-accent">
-            跑团制作配置 · 9 步
-          </small>
+            <SfProjectMessage id="/source_37ec984c2a78ac112b77b70b" /></small>
           <h3 className="mt-1 text-sm font-semibold">
-            {step + 1}. {STEPS[step]}
+            {step + 1}. {sfStepLabels[step]}
           </h3>
         </div>
         <span className="text-[10px] text-text-muted">
           {step + 1}/9 · {Math.round(((step + 1) / 9) * 100)}%
         </span>
       </div>
-      <div hidden={props.activeStep !== undefined} className="mt-3 grid grid-cols-9 gap-1" aria-label="跑团创建进度">
+      <div hidden={props.activeStep !== undefined} className="mt-3 grid grid-cols-9 gap-1" aria-label={sfProjectCopy.text("/source_d1d34095afbe62dd5d90cb56")}>
         {STEPS.map((label, index) => (
           <button
             type="button"
             key={label}
-            title={label}
-            aria-label={`步骤 ${index + 1} ${label}`}
+            title={sfStepLabels[index]}
+            aria-label={sfProjectCopy2.text("/source_c6811cd8c7f09eacd212e9ff", {p0: (`${(index + 1)}`), p1: (`${(sfStepLabels[index])}`)})}
             onClick={() => setStep(index)}
             className={`h-1.5 rounded ${index <= step ? "bg-accent" : "bg-border"}`}
           />
@@ -142,9 +161,7 @@ export default function TtrpgProductionWizard(props: {
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         {step === 0 && (
           <>
-            <label className={labelClass}>
-              创建模式
-              <select
+            <label className={labelClass}><SfProjectMessage id="/source_8c10e48353a1bf9913fbc37a" params={{p0: (<select
                 className={inputClass}
                 value={value.creationMode}
                 onChange={(event) =>
@@ -154,53 +171,37 @@ export default function TtrpgProductionWizard(props: {
                   })
                 }
               >
-                <option value="quick">快速创建 · AI 补齐</option>
-                <option value="advanced">高级创建 · 完整控制</option>
-              </select>
-            </label>
-            <label className={`${labelClass} md:col-span-2`}>
-              给 AI 的跑团制作指令
-              <textarea
+                <option value="quick"><SfProjectMessage id="/source_db70db46a14fc99b00375da6" /></option>
+                <option value="advanced"><SfProjectMessage id="/source_b55c2070bcb758fdb1bf5d0c" /></option>
+              </select>)}} /></label>
+            <label className={`${labelClass} md:col-span-2`}><SfProjectMessage id="/source_0ac73327bdd841f1d9791275" params={{p0: (<textarea
                 rows={5}
                 className={inputClass}
                 value={value.instruction}
                 onChange={(event) => patch({ instruction: event.target.value })}
-                placeholder="例如：用这个世界制作一场 4 人悬疑调查团；AI 担任 KP，强调角色秘密、失败推进和多结局。"
-              />
-            </label>
-            <p className="text-[10px] leading-5 text-text-muted md:col-span-2">
-              {props.sourceLabel ?? "冻结 WorldRelease"}
-              是世界事实来源；本指令决定如何把它设计成战役，不会让规则数值反写世界
-              Canon。
-            </p>
+                placeholder={sfProjectCopy.text("/source_4ef06bea3f57c302bb61c60c")}
+              />)}} /></label>
+            <p className="text-[10px] leading-5 text-text-muted md:col-span-2"><SfProjectMessage id="/source_da1293523e5ff7ce5b34ee6e" params={{p0: (props.sourceLabel ?? getSfHelperCopy().text("/source_ff6669b3fb6af9eca394e11e"))}} /></p>
           </>
         )}
         {step === 1 && (
           <>
-            <label className={`${labelClass} md:col-span-2`}>
-              战役背景
-              <textarea
+            <label className={`${labelClass} md:col-span-2`}><SfProjectMessage id="/source_6459b5be1aee3ce21d232928" params={{p0: (<textarea
                 rows={4}
                 className={inputClass}
                 value={value.background}
                 onChange={(event) => patch({ background: event.target.value })}
-                placeholder="留空则由 AI 依据冻结世界生成"
-              />
-            </label>
-            <label className={`${labelClass} md:col-span-2`}>
-              核心冲突
-              <textarea
+                placeholder={sfProjectCopy.text("/source_3ef051f4214e38fccd61cc80")}
+              />)}} /></label>
+            <label className={`${labelClass} md:col-span-2`}><SfProjectMessage id="/source_9f7f9a16c98da929a9b7ab11" params={{p0: (<textarea
                 rows={3}
                 className={inputClass}
                 value={value.coreConflict}
                 onChange={(event) =>
                   patch({ coreConflict: event.target.value })
                 }
-              />
-            </label>
-            <label className={labelClass}>
-              难度
-              <select
+              />)}} /></label>
+            <label className={labelClass}><SfProjectMessage id="/source_d0905d77e645fd00bd62f778" params={{p0: (<select
                 className={inputClass}
                 value={value.difficulty}
                 onChange={(event) =>
@@ -209,14 +210,12 @@ export default function TtrpgProductionWizard(props: {
                   })
                 }
               >
-                <option value="introductory">入门</option>
-                <option value="standard">标准</option>
-                <option value="challenging">挑战</option>
-              </select>
-            </label>
+                <option value="introductory"><SfProjectMessage id="/source_9f4d8636b82415c3761332a6" /></option>
+                <option value="standard"><SfProjectMessage3 id="/source_e2799fad4e1b3555e8fb0d90" /></option>
+                <option value="challenging"><SfProjectMessage id="/source_4eed57b5a12b5dc42bf4b315" /></option>
+              </select>)}} /></label>
             <label className={labelClass}>
-              场次数 / 每场分钟
-              <div className="grid grid-cols-2 gap-2">
+              <SfProjectMessage id="/source_ccba0d960e47fb2c3f6b1b1a" /><div className="grid grid-cols-2 gap-2">
                 <input
                   type="number"
                   min={1}
@@ -243,9 +242,7 @@ export default function TtrpgProductionWizard(props: {
         )}
         {step === 2 && (
           <>
-            <label className={`${labelClass} md:col-span-2`}>
-              基础规则
-              <select
+            <label className={`${labelClass} md:col-span-2`}><SfProjectMessage id="/source_6b5f8a63db8bb432720b3b62" params={{p0: (<select
                 className={inputClass}
                 value={value.ruleOrigin}
                 onChange={(event) =>
@@ -261,33 +258,25 @@ export default function TtrpgProductionWizard(props: {
                         ? "C"
                         : event.target.value === "builtin-d20-fantasy"
                           ? "1"
-                          : "规则默认",
+                          : TTRPG_DEFAULT_STARTING_TIER,
                     deathRecoveryHeroicDiceCost: null,
                   })
                 }
               >
-                {open && value.ruleOrigin !== 'saved-rule-pack' && <option value={value.ruleOrigin} disabled>已保存的旧格式选择，请改选开放规则包</option>}
+                {open && value.ruleOrigin !== 'saved-rule-pack' && <option value={value.ruleOrigin} disabled><SfProjectMessage id="/source_ef8f8b2b53cb5cca9426da45" /></option>}
                 {!open && <><option value="builtin-storyforge">
-                  StoryForge 2d6 叙事规则
-                </option>
+                  <SfProjectMessage id="/source_9f3e97243e89201de04e9925" /></option>
                 <option value="builtin-rank-lite">
-                  Rank Lite · D/C/B/A + d20
-                </option>
+                  <SfProjectMessage id="/source_460208eb58d9da7e50ab183f" /></option>
                 <option value="builtin-d20-fantasy">
-                  5E 兼容奇幻 · d20 / 优劣势 / 1～20 级
-                </option>
+                  <SfProjectMessage id="/source_f39563eb49648f7001e0d679" /></option>
                 <option value="builtin-d100-investigation">
-                  StoryForge 调查 · d100 百分检定
-                </option></>}
+                  <SfProjectMessage id="/source_0087a5fc6a6cf8b56dd059ff" /></option></>}
                 <option value="saved-rule-pack">
-                  已验证自定义 / 兼容规则包
-                </option>
-              </select>
-            </label>
+                  <SfProjectMessage id="/source_d090d90a69a3e5c731198668" /></option>
+              </select>)}} /></label>
             {value.ruleOrigin === "saved-rule-pack" && (
-              <label className={`${labelClass} md:col-span-2`}>
-                规则包
-                <select
+              <label className={`${labelClass} md:col-span-2`}><SfProjectMessage id="/source_b596256f87e907ce078cbc24" params={{p0: (<select
                   className={inputClass}
                   value={value.savedRulePackId ?? ""}
                   onChange={(event) =>
@@ -296,36 +285,33 @@ export default function TtrpgProductionWizard(props: {
                     })
                   }
                 >
-                  <option value="">请选择 validated RulePack</option>
-                  {value.savedRulePackId != null && !rulePacks.some(pack => pack.id === value.savedRulePackId) && <option value={value.savedRulePackId} disabled>已保存规则暂不可用，请核对作品与规则格式</option>}
+                  <option value=""><SfProjectMessage id="/source_6d0265b5d20a06e2c6f9ce33" /></option>
+                  {value.savedRulePackId != null && !rulePacks.some(pack => pack.id === value.savedRulePackId) && <option value={value.savedRulePackId} disabled><SfProjectMessage id="/source_e3d5825955da6c6246803c98" /></option>}
                   {rulePacks.map((pack) => (
                     <option key={pack.id} value={pack.id}>
                       {pack.title} · {pack.ruleSystemId}@
                       {pack.ruleSystemVersion}
                     </option>
                   ))}
-                </select>
-              </label>
+                </select>)}} /></label>
             )}
-            {rulePackList.key === ruleScopeKey && rulePackList.error && <p role="alert">无法读取本作品的规则：{rulePackList.error}</p>}
+            {rulePackList.key === ruleScopeKey && rulePackList.error && <p role="alert"><SfProjectMessage id="/source_02595c305a39ee7e3d5cf3c6" params={{p0: (rulePackList.error)}} /></p>}
             {props.runFormat === 'open' && props.scope && <TtrpgOpenRuleImport
               key={`${props.scope.projectId}:${props.scope.worldId}:${props.scope.workId}`} scope={props.scope}
               onSaved={record => {
                 setRulePackList(prior => ({ key: ruleScopeKey, rows: [...(prior.key === ruleScopeKey ? prior.rows : []).filter(row => row.id !== record.id),record], error: '' }));
                 patch({ ruleOrigin: 'saved-rule-pack',savedRulePackId: record.id! });
               }} />}
-            {open && <p>开放模式使用本作品已保存的开放规则。请先保存作品，再预览内置规则或导入规则文件，核对后确认使用。</p>}
+            {open && <p><SfProjectMessage id="/source_51b28938f2f4e0f44bfcc925" /></p>}
             {!open && (value.ruleOrigin === "builtin-storyforge" ||
               value.ruleOrigin === "builtin-rank-lite") && (
-              <label className={labelClass}>
-                核心骰面数（2～100）
-                <input
+              <label className={labelClass}><SfProjectMessage id="/source_0484c62f1af54819eca275fb" params={{p0: (<input
                   type="number"
                   min={2}
                   max={100}
                   className={inputClass}
                   value={value.initiativeDiceSides ?? ""}
-                  placeholder="沿用规则"
+                  placeholder={sfProjectCopy.text("/source_38c3633bd66440cfb925a66a")}
                   onChange={(event) =>
                     patch({
                       initiativeDiceSides: event.target.value
@@ -333,26 +319,23 @@ export default function TtrpgProductionWizard(props: {
                         : null,
                     })
                   }
-                />
-              </label>
+                />)}} /></label>
             )}
             {(value.ruleOrigin === "builtin-d20-fantasy" ||
               value.ruleOrigin === "builtin-d100-investigation") && (
               <p className="rounded border border-border bg-bg-base p-2 text-[10px] leading-5 text-text-muted">
-                该深规则包的核心骰型已冻结；可通过行动数、反应数和规则允许的难度字段制定村规。
-              </p>
+                <SfProjectMessage id="/source_768dd9ece803f28b8792d336" /></p>
             )}
             <label className={labelClass}>
-              村规：行动 / 反应
-              <div className="grid grid-cols-2 gap-2">
+              <SfProjectMessage id="/source_d0513c89cf1a182e0c309fe0" /><div className="grid grid-cols-2 gap-2">
                 <input
-                  aria-label="每回合行动数"
+                  aria-label={sfProjectCopy.text("/source_d3686cc436bc4d3cc8740cad")}
                   type="number"
                   min={1}
                   max={20}
                   className={inputClass}
                   value={value.actionsPerTurn ?? ""}
-                  placeholder="默认"
+                  placeholder={sfProjectCopy4.text("/source_64d37a39595b69e6994fe575")}
                   onChange={(event) =>
                     patch({
                       actionsPerTurn: event.target.value
@@ -362,13 +345,13 @@ export default function TtrpgProductionWizard(props: {
                   }
                 />
                 <input
-                  aria-label="每轮反应数"
+                  aria-label={sfProjectCopy.text("/source_8e64fc51a4cef4495c5fcbf9")}
                   type="number"
                   min={0}
                   max={20}
                   className={inputClass}
                   value={value.reactionsPerRound ?? ""}
-                  placeholder="默认"
+                  placeholder={sfProjectCopy4.text("/source_64d37a39595b69e6994fe575")}
                   onChange={(event) =>
                     patch({
                       reactionsPerRound: event.target.value
@@ -380,16 +363,14 @@ export default function TtrpgProductionWizard(props: {
               </div>
             </label>
             {value.ruleOrigin === "builtin-d20-fantasy" && (
-              <label className={labelClass}>
-                濒死恢复英雄骰消耗
-                <input
-                  aria-label="濒死恢复英雄骰消耗"
+              <label className={labelClass}><SfProjectMessage id="/source_8f616421b3c8d573ee73698b" params={{p0: (<input
+                  aria-label={sfProjectCopy.text("/source_27650702483edcf7ce48df9b")}
                   type="number"
                   min={0}
                   max={100}
                   className={inputClass}
                   value={value.deathRecoveryHeroicDiceCost ?? ""}
-                  placeholder="基础规则：0"
+                  placeholder={sfProjectCopy.text("/source_019174258c2eebd676f71838")}
                   onChange={(event) =>
                     patch({
                       deathRecoveryHeroicDiceCost: event.target.value
@@ -397,19 +378,15 @@ export default function TtrpgProductionWizard(props: {
                         : null,
                     })
                   }
-                />
-                <span>
-                  仅生命为 0 时可执行；填 1 即成为一次英雄骰资源检定，资源不足会在掷骰前拒绝。
-                </span>
-              </label>
+                />), p1: (<span>
+                  <SfProjectMessage id="/source_ad4f80aa8f7e77d8a3777a3c" /></span>)}} /></label>
             )}
             <section className="space-y-2 rounded border border-border bg-bg-base p-3 md:col-span-2">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <strong className="text-[10px] text-text-primary">高级村规白名单</strong>
+                  <strong className="text-[10px] text-text-primary"><SfProjectMessage id="/source_6b4e23a37d5c84c3c5692c45" /></strong>
                   <p className="mt-1 text-[9px] leading-4 text-text-muted">
-                    可覆盖 diceModels、checks、actions、conditions、turnStructure 或 advancement 的受支持标量路径；保存 Brief 时会验证路径、类型、d100 上限和规则 fixtures。
-                  </p>
+                    <SfProjectMessage id="/source_31fb3fe667e55722da5cced4" /></p>
                 </div>
                 <button
                   type="button"
@@ -423,8 +400,7 @@ export default function TtrpgProductionWizard(props: {
                     })
                   }
                 >
-                  添加村规补丁
-                </button>
+                  <SfProjectMessage id="/source_a815d2819b336b0b884f5950" /></button>
               </div>
               {value.customHouseRulePatches.map((custom, index) => (
                 <div
@@ -432,10 +408,10 @@ export default function TtrpgProductionWizard(props: {
                   className="grid gap-2 md:grid-cols-[2fr_1fr_3fr_auto]"
                 >
                   <input
-                    aria-label={`村规 ${index + 1} 路径`}
+                    aria-label={sfProjectCopy2.text("/source_e45887d391bec0df1e556a49", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={custom.path}
-                    placeholder="如 checks.ability.defaultDifficulty"
+                    placeholder={sfProjectCopy.text("/source_b556d8fef4e1ea88825ad9c2")}
                     onChange={(event) =>
                       patch({
                         customHouseRulePatches: value.customHouseRulePatches.map(
@@ -448,10 +424,10 @@ export default function TtrpgProductionWizard(props: {
                     }
                   />
                   <input
-                    aria-label={`村规 ${index + 1} 值`}
+                    aria-label={sfProjectCopy2.text("/source_cf229be5d80c2a5d34a31122", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={custom.value}
-                    placeholder="新值"
+                    placeholder={sfProjectCopy.text("/source_f1f1b44c5224c4418430a474")}
                     onChange={(event) =>
                       patch({
                         customHouseRulePatches: value.customHouseRulePatches.map(
@@ -464,10 +440,10 @@ export default function TtrpgProductionWizard(props: {
                     }
                   />
                   <input
-                    aria-label={`村规 ${index + 1} 理由`}
+                    aria-label={sfProjectCopy2.text("/source_7448a7dc90da0b41a77abe75", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={custom.reason}
-                    placeholder="为什么要改，以及桌上如何解释"
+                    placeholder={sfProjectCopy.text("/source_5a318be9fe0413e48a6bf4b6")}
                     onChange={(event) =>
                       patch({
                         customHouseRulePatches: value.customHouseRulePatches.map(
@@ -481,7 +457,7 @@ export default function TtrpgProductionWizard(props: {
                   />
                   <button
                     type="button"
-                    aria-label={`移除村规 ${index + 1}`}
+                    aria-label={sfProjectCopy2.text("/source_5fa79170fa1833ab90353d24", {p0: (`${(index + 1)}`)})}
                     className="rounded border border-error/30 px-2 text-[10px] text-error"
                     onClick={() =>
                       patch({
@@ -491,33 +467,27 @@ export default function TtrpgProductionWizard(props: {
                       })
                     }
                   >
-                    移除
-                  </button>
+                    <SfProjectMessage4 id="/source_d583eeb759c572581375e284" /></button>
                 </div>
               ))}
             </section>
             <p className="text-[10px] leading-5 text-text-muted md:col-span-2">
-              村规只覆盖白名单字段，绑定基础规则 hash，并在保存前重跑规则
-              fixtures；任何 d101 或更高骰会被拒绝。
-            </p>
+              <SfProjectMessage id="/source_6b2f00b4ad001621bc24fe30" /></p>
           </>
         )}
         {step === 3 && (
           <>
-            <label className={labelClass}>
-              KP / GM 模式
-              <select
+            <label className={labelClass}><SfProjectMessage id="/source_f43e24fc21ac80aa90f5234b" params={{p0: (<select
                 className={inputClass}
                 value={value.gmMode}
                 onChange={(event) =>
                   patch({ gmMode: event.target.value as typeof value.gmMode })
                 }
               >
-                <option value="ai">AI KP</option>
-                <option value="human">真人 KP</option>
-                <option value="hybrid">真人 + AI 助理 KP</option>
-              </select>
-            </label>
+                <option value="ai"><SfProjectMessage id="/source_9443708d6ca49c1c16b96d42" /></option>
+                <option value="human"><SfProjectMessage id="/source_d0053569c26848658961622d" /></option>
+                <option value="hybrid"><SfProjectMessage id="/source_f39d8cdaf0fe9c191e961975" /></option>
+              </select>)}} /></label>
             <div className="md:col-span-2 space-y-2">
               {value.seats.map((seat, index) => (
                 <article
@@ -525,7 +495,7 @@ export default function TtrpgProductionWizard(props: {
                   className="grid gap-2 rounded border border-border bg-bg-base p-3 md:grid-cols-4"
                 >
                   <input
-                    aria-label={`席位 ${index + 1} 名称`}
+                    aria-label={sfProjectCopy2.text("/source_eab20016454cac01d0a6ed1f", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={seat.label}
                     onChange={(event) =>
@@ -533,7 +503,7 @@ export default function TtrpgProductionWizard(props: {
                     }
                   />
                   <select
-                    aria-label={`席位 ${index + 1} 控制者`}
+                    aria-label={sfProjectCopy2.text("/source_7c1e2c9d224b91a988ee6de0", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={seat.controller}
                     onChange={(event) =>
@@ -543,12 +513,12 @@ export default function TtrpgProductionWizard(props: {
                       })
                     }
                   >
-                    <option value="human">真人玩家</option>
-                    <option value="ai">AI 玩家</option>
-                    <option value="open">待加入</option>
+                    <option value="human"><SfProjectMessage id="/source_3c0e873ef0c2bfbac9dfc22b" /></option>
+                    <option value="ai"><SfProjectMessage id="/source_6bec69ed6aa2d922c3ecbd29" /></option>
+                    <option value="open"><SfProjectMessage id="/source_f36eab64ff821fcf61450fbe" /></option>
                   </select>
                   <select
-                    aria-label={`席位 ${index + 1} 车卡方式`}
+                    aria-label={sfProjectCopy2.text("/source_7afea295d28c23903fef8544", {p0: (`${(index + 1)}`)})}
                     className={inputClass}
                     value={seat.characterMode}
                     onChange={(event) =>
@@ -561,14 +531,14 @@ export default function TtrpgProductionWizard(props: {
                       })
                     }
                   >
-                    <option value="world-template">世界角色模板</option>
-                    <option value="quick-card">D/C/B/A 快速卡</option>
-                    <option value="manual">手动车卡</option>
-                    <option value="ai-generated">AI 生成车卡</option>
+                    <option value="world-template"><SfProjectMessage id="/source_06c2aa34f790139c037dc9c7" /></option>
+                    <option value="quick-card"><SfProjectMessage id="/source_d7adfc168e8c70bcd310c568" /></option>
+                    <option value="manual"><SfProjectMessage id="/source_edeef081079b37090288a468" /></option>
+                    <option value="ai-generated"><SfProjectMessage id="/source_7b24a1a13926687b32fd798f" /></option>
                   </select>
                   {seat.characterMode === "world-template" ? (
                     <select
-                      aria-label={`席位 ${index + 1} 世界角色`}
+                      aria-label={sfProjectCopy2.text("/source_bc33f023066f3fac848f2115", {p0: (`${(index + 1)}`)})}
                       className={inputClass}
                       value={seat.sourceCharacterResourceKey ?? ""}
                       onChange={(event) =>
@@ -577,7 +547,7 @@ export default function TtrpgProductionWizard(props: {
                         })
                       }
                     >
-                      <option value="">自动匹配</option>
+                      <option value=""><SfProjectMessage id="/source_0d385a4f6ad1e72e14f8a8f2" /></option>
                       {selectedCharacters.map((character) => (
                         <option
                           key={character.resourceKey}
@@ -589,7 +559,7 @@ export default function TtrpgProductionWizard(props: {
                     </select>
                   ) : seat.characterMode === "quick-card" ? (
                     <select
-                      aria-label={`席位 ${index + 1} 阶位`}
+                      aria-label={sfProjectCopy2.text("/source_0706966c7f1bc15a0ac40b58", {p0: (`${(index + 1)}`)})}
                       className={inputClass}
                       value={seat.rankTier ?? "C"}
                       onChange={(event) =>
@@ -598,28 +568,28 @@ export default function TtrpgProductionWizard(props: {
                         })
                       }
                     >
-                      <option>D</option>
-                      <option>C</option>
-                      <option>B</option>
-                      <option>A</option>
+                      <option value={"D"}><SfProjectMessage id="/source_3f39d5c348e5b79d06e842c1" /></option>
+                      <option value={"C"}><SfProjectMessage id="/source_6b23c0d5f35d1b11f9b683f0" /></option>
+                      <option value={"B"}><SfProjectMessage id="/source_df7e70e5021544f4834bbee6" /></option>
+                      <option value={"A"}><SfProjectMessage id="/source_559aead08264d5795d390971" /></option>
                     </select>
                   ) : (
                     <input
-                      aria-label={`席位 ${index + 1} 角色名`}
+                      aria-label={sfProjectCopy2.text("/source_fce3d3c279a8a0ddc994541e", {p0: (`${(index + 1)}`)})}
                       className={inputClass}
                       value={seat.characterName}
-                      placeholder="可留空由 AI 命名"
+                      placeholder={sfProjectCopy.text("/source_8781da86a917bbc9c35356af")}
                       onChange={(event) =>
                         patchSeat(index, { characterName: event.target.value })
                       }
                     />
                   )}
                   <textarea
-                    aria-label={`席位 ${index + 1} 私人目标`}
+                    aria-label={sfProjectCopy2.text("/source_5f024fc8703a3f3108b64af9", {p0: (`${(index + 1)}`)})}
                     className={`${inputClass} md:col-span-3`}
                     rows={2}
                     value={seat.privateGoal}
-                    placeholder="仅该玩家与 KP 可见的目标（可选）"
+                    placeholder={sfProjectCopy.text("/source_f5cec62756281354acc13db6")}
                     onChange={(event) =>
                       patchSeat(index, { privateGoal: event.target.value })
                     }
@@ -636,8 +606,7 @@ export default function TtrpgProductionWizard(props: {
                         })
                       }
                     >
-                      移除席位
-                    </button>
+                      <SfProjectMessage id="/source_0b77e8b23e33475fd5026913" /></button>
                   )}
                 </article>
               ))}
@@ -652,7 +621,7 @@ export default function TtrpgProductionWizard(props: {
                     ...value.seats,
                     {
                       seatKey: `player.${value.seats.length + 1}`,
-                      label: `玩家 ${value.seats.length + 1}`,
+                      label: sfProjectCopy.text("/source_56bf69b86135e7c9b8b057e2", { p0: value.seats.length + 1 }),
                       controller: "open",
                       role: "player",
                       characterMode: "ai-generated",
@@ -665,20 +634,17 @@ export default function TtrpgProductionWizard(props: {
                 })
               }
             >
-              添加席位（最多 12）
-            </button>
+              <SfProjectMessage id="/source_452f407bc18d00f6cfb2aa4e" /></button>
           </>
         )}
         {step === 4 && (
           <>
             <div className="space-y-3 md:col-span-2">
-              {boolean("允许玩家自定义完整角色卡", "allowCustomSheets")}
-              {boolean("允许 AI 按规则生成角色卡", "allowAiGeneration")}
-              {boolean("开团前必须由 KP 审核角色卡", "requireGmApproval")}
+              {boolean(sfDisplayCopy.text("/source_ab0351e94ddad2edd7aafe0d"), "allowCustomSheets")}
+              {boolean(sfDisplayCopy.text("/source_0dcec05b6264b63cdc91a98d"), "allowAiGeneration")}
+              {boolean(sfDisplayCopy.text("/source_416d39e5103ac3abe78af758"), "requireGmApproval")}
             </div>
-            <label className={labelClass}>
-              成长方式
-              <select
+            <label className={labelClass}><SfProjectMessage id="/source_6c4bfdea97761a715926a632" params={{p0: (<select
                 className={inputClass}
                 value={value.progressionMode}
                 onChange={(event) =>
@@ -688,31 +654,25 @@ export default function TtrpgProductionWizard(props: {
                   })
                 }
               >
-                <option value="rule-native">规则原生成长 / 等级</option>
-                <option value="rank-lite">D/C/B/A 阶位</option>
-                <option value="none">不成长</option>
-              </select>
-            </label>
-            <label className={labelClass}>
-              初始等级 / 阶位
-              <input
+                <option value="rule-native"><SfProjectMessage id="/source_7bd7caa68e0f74aa1333ffba" /></option>
+                <option value="rank-lite"><SfProjectMessage id="/source_c0b079bb94479213bf0ccc3f" /></option>
+                <option value="none"><SfProjectMessage id="/source_fe1eac34acf1854e24a86a74" /></option>
+              </select>)}} /></label>
+            <label className={labelClass}><SfProjectMessage id="/source_9979f52bee8454bb80254293" params={{p0: (<input
                 className={inputClass}
-                value={value.startingLevelOrTier}
+                value={value.startingLevelOrTier === TTRPG_DEFAULT_STARTING_TIER ? "" : value.startingLevelOrTier}
+                placeholder={getSfHelperCopy().text("/source_396363381c7092757ccf783e")}
                 onChange={(event) =>
                   patch({ startingLevelOrTier: event.target.value })
                 }
-              />
-            </label>
+              />)}} /></label>
             <p className="text-[10px] leading-5 text-text-muted md:col-span-2">
-              正式车卡会覆盖身份、性别、年龄、外观、动机、属性、技能、资源、物品、行动、次数与冷却；世界资料只提供叙事依据，数值映射单独审查。
-            </p>
+              <SfProjectMessage id="/source_1d29cc58480a4edd5cfeadb6" /></p>
           </>
         )}
         {step === 5 && (
           <>
-            <label className={labelClass}>
-              结构
-              <select
+            <label className={labelClass}><SfProjectMessage id="/source_3574f217bb68111e51e0e4d4" params={{p0: (<select
                 className={inputClass}
                 value={value.structure}
                 onChange={(event) =>
@@ -721,17 +681,15 @@ export default function TtrpgProductionWizard(props: {
                   })
                 }
               >
-                <option value="linear">线性</option>
-                <option value="branching">分支</option>
-                <option value="node-based">节点图</option>
-                <option value="sandbox">沙盒</option>
-              </select>
-            </label>
+                <option value="linear"><SfProjectMessage id="/source_078e4caeda5cffbce2377b57" /></option>
+                <option value="branching"><SfProjectMessage id="/source_a251448a845f061b697a95ef" /></option>
+                <option value="node-based"><SfProjectMessage id="/source_76bb381c402dda47b4aea98a" /></option>
+                <option value="sandbox"><SfProjectMessage id="/source_2a8ce2b15d652a0eee895a46" /></option>
+              </select>)}} /></label>
             <label className={labelClass}>
-              场景 / 任务 / 结局
-              <div className="grid grid-cols-3 gap-2">
+              <SfProjectMessage id="/source_e6eb5c531b73e78386237e8e" /><div className="grid grid-cols-3 gap-2">
                 <input
-                  aria-label="目标场景数"
+                  aria-label={sfProjectCopy.text("/source_b00f5aca63034370a09cf842")}
                   type="number"
                   min={props.runFormat === 'open' ? 0 : 1}
                   max={1000}
@@ -742,7 +700,7 @@ export default function TtrpgProductionWizard(props: {
                   }
                 />
                 <input
-                  aria-label="目标任务数"
+                  aria-label={sfProjectCopy.text("/source_372b50ef64564f7edeafeda5")}
                   type="number"
                   min={1}
                   max={100}
@@ -753,7 +711,7 @@ export default function TtrpgProductionWizard(props: {
                   }
                 />
                 <input
-                  aria-label="目标结局数"
+                  aria-label={sfProjectCopy3.text("/source_5187222ab6a64b3b45b6ae5e")}
                   type="number"
                   min={props.runFormat === 'open' ? 0 : 1}
                   max={100}
@@ -765,9 +723,7 @@ export default function TtrpgProductionWizard(props: {
                 />
               </div>
             </label>
-            <label className={labelClass}>
-              关键线索冗余路径
-              <input
+            <label className={labelClass}><SfProjectMessage id="/source_e481cb7e7b8d2ec6e1ed8f9f" params={{p0: (<input
                 type="number"
                 min={1}
                 max={10}
@@ -776,26 +732,23 @@ export default function TtrpgProductionWizard(props: {
                 onChange={(event) =>
                   patch({ clueRedundancy: Number(event.target.value) })
                 }
-              />
-            </label>
+              />)}} /></label>
             <div className="space-y-2">
-              {boolean("失败也推进剧情并产生明确代价", "failForward")}
-              {boolean("允许脱离主线自由探索", "freeRoam")}
+              {boolean(sfDisplayCopy.text("/source_c7c7999f62093e44774249d1"), "failForward")}
+              {boolean(sfDisplayCopy.text("/source_bfe926d2daf8ece998441e55"), "freeRoam")}
             </div>
           </>
         )}
         {step === 6 && (
           <>
             <div className="space-y-2">
-              {boolean("角色私人频道", "characterPrivateChannels")}
-              {boolean("KP 秘密与准备信息", "gmSecrets")}
-              {boolean("隐藏 NPC 内部状态", "hiddenNpcState")}
-              {boolean("玩家之间可私聊", "interPlayerWhispers")}
-              {boolean("所有揭示保留审计轨迹", "revealAuditTrail")}
+              {boolean(sfDisplayCopy.text("/source_ec9d06daaf2bdf956a81b356"), "characterPrivateChannels")}
+              {boolean(sfDisplayCopy.text("/source_20d303cfa1a49d543d62f598"), "gmSecrets")}
+              {boolean(sfDisplayCopy.text("/source_307d79a448e26039f6fe2ade"), "hiddenNpcState")}
+              {boolean(sfDisplayCopy.text("/source_af1309a609691b35c01e49a8"), "interPlayerWhispers")}
+              {boolean(sfDisplayCopy.text("/source_bf7d6cde896224808899c5b6"), "revealAuditTrail")}
             </div>
-            <label className={labelClass}>
-              暗骰策略
-              <select
+            <label className={labelClass}><SfProjectMessage id="/source_9887a2bdd50b9afabf1e12c4" params={{p0: (<select
                 className={inputClass}
                 value={value.hiddenDice}
                 onChange={(event) =>
@@ -804,68 +757,53 @@ export default function TtrpgProductionWizard(props: {
                   })
                 }
               >
-                <option value="never">不允许暗骰</option>
-                <option value="gm-only">仅 KP 可暗骰</option>
-                <option value="allowed">按桌规允许</option>
-              </select>
-            </label>
-            <label className={labelClass}>
-              Lines · 禁止出现
-              <textarea
+                <option value="never"><SfProjectMessage id="/source_abb742ef19ca64de35a00daf" /></option>
+                <option value="gm-only"><SfProjectMessage id="/source_77faaadfeb462279f9c71d51" /></option>
+                <option value="allowed"><SfProjectMessage id="/source_073517d67a7b54996f0ca029" /></option>
+              </select>)}} /></label>
+            <label className={labelClass}><SfProjectMessage id="/source_43dda975d6b1181e4a89ae03" params={{p0: (<textarea
                 rows={4}
                 className={inputClass}
                 value={value.linesText}
                 onChange={(event) => patch({ linesText: event.target.value })}
-                placeholder="每行一项"
-              />
-            </label>
-            <label className={labelClass}>
-              Veils · 淡出处理
-              <textarea
+                placeholder={sfProjectCopy3.text("/source_c1cf8a29541a84c6660bff31")}
+              />)}} /></label>
+            <label className={labelClass}><SfProjectMessage id="/source_581c4b3c74c46f06642269d9" params={{p0: (<textarea
                 rows={4}
                 className={inputClass}
                 value={value.veilsText}
                 onChange={(event) => patch({ veilsText: event.target.value })}
-                placeholder="每行一项"
-              />
-            </label>
+                placeholder={sfProjectCopy3.text("/source_c1cf8a29541a84c6660bff31")}
+              />)}} /></label>
             <div className="space-y-2">
-              {boolean("必须进行 Session Zero", "sessionZeroRequired")}
-              {boolean("开放离桌，无需解释", "openDoor")}
+              {boolean(sfDisplayCopy.text("/source_cc170f417628b7b34d49d69d"), "sessionZeroRequired")}
+              {boolean(sfDisplayCopy.text("/source_931217914f88b48a001df04a"), "openDoor")}
             </div>
-            <label className={labelClass}>
-              暂停信号
-              <input
+            <label className={labelClass}><SfProjectMessage id="/source_fc58914dc631903fd220447e" params={{p0: (<input
                 className={inputClass}
                 value={value.pauseSignal}
                 onChange={(event) => patch({ pauseSignal: event.target.value })}
-              />
-            </label>
+              />)}} /></label>
           </>
         )}
         {step === 7 && (
           <>
-            <label className={`${labelClass} md:col-span-2`}>
-              统一视觉风格
-              <textarea
+            <label className={`${labelClass} md:col-span-2`}><SfProjectMessage id="/source_1af062285ba6fd73dcf561f8" params={{p0: (<textarea
                 rows={3}
                 className={inputClass}
                 value={value.visualStyle}
                 onChange={(event) => patch({ visualStyle: event.target.value })}
-              />
-            </label>
+              />)}} /></label>
             <div className="grid gap-2 sm:grid-cols-2 md:col-span-2 lg:grid-cols-4">
-              {boolean("场景图", "sceneImages")}
-              {boolean("角色立绘", "characterPortraits")}
-              {boolean("立绘表情", "characterExpressions")}
-              {boolean("物品图标", "itemIcons")}
-              {boolean("可揭示讲义", "handouts")}
-              {boolean("地图", "maps")}
-              {boolean("棋子 / Token", "tokens")}
+              {boolean(sfDisplayCopy.text("/source_bd7533862b4c778efd964816"), "sceneImages")}
+              {boolean(sfDisplayCopy.text("/source_82d38587d720c0a1bb0e8823"), "characterPortraits")}
+              {boolean(sfDisplayCopy.text("/source_ed971cc9aee0e7ea2e158903"), "characterExpressions")}
+              {boolean(sfDisplayCopy.text("/source_e531643f63d70a737a3d2393"), "itemIcons")}
+              {boolean(sfDisplayCopy.text("/source_23d9b5e1d0e911beb5cbeb59"), "handouts")}
+              {boolean(sfDisplayCopy.text("/source_41ab2e0ecbec6674679cf06c"), "maps")}
+              {boolean(sfDisplayCopy.text("/source_f3554959441ac944b1e1e8a1"), "tokens")}
             </div>
-            <label className={labelClass}>
-              生成时机
-              <select
+            <label className={labelClass}><SfProjectMessage id="/source_4057673fc22e0f40c049b7ad" params={{p0: (<select
                 className={inputClass}
                 value={value.generationTiming}
                 onChange={(event) =>
@@ -875,14 +813,11 @@ export default function TtrpgProductionWizard(props: {
                   })
                 }
               >
-                <option value="prebuild">开团前全部生成</option>
-                <option value="background-during-play">游玩中后台生成</option>
-                <option value="hybrid">核心预生成 + 后台补充</option>
-              </select>
-            </label>
-            <label className={labelClass}>
-              最大生成素材数
-              <input
+                <option value="prebuild"><SfProjectMessage id="/source_56ba6acccc23a4112d3b8906" /></option>
+                <option value="background-during-play"><SfProjectMessage id="/source_548155a03385d52a2a87553f" /></option>
+                <option value="hybrid"><SfProjectMessage id="/source_c2019ddbca04cc97c9b1ff34" /></option>
+              </select>)}} /></label>
+            <label className={labelClass}><SfProjectMessage id="/source_f554ebba0ada7268fb16447f" params={{p0: (<input
                 type="number"
                 min={mediaCount ? 1 : 0}
                 max={10000}
@@ -891,34 +826,24 @@ export default function TtrpgProductionWizard(props: {
                 onChange={(event) =>
                   patch({ maximumGeneratedAssets: Number(event.target.value) })
                 }
-              />
-            </label>
+              />)}} /></label>
             <p className="text-[10px] leading-5 text-text-muted md:col-span-2">
-              每类素材必须有文字
-              fallback；后台生成失败不会阻断规则结算或丢失行动。
-            </p>
+              <SfProjectMessage id="/source_ada2933d85c11cf2976ac21c" /></p>
           </>
         )}
         {step === 8 && (
           <>
             <div className="grid gap-2 text-[10px] text-text-muted md:col-span-2 sm:grid-cols-2">
-              <span>
-                规则：{value.ruleOrigin}{" "}
-                {value.actionsPerTurn != null ||
+              <span><SfProjectMessage id="/source_3c20bbef371ad9eb6b74dde1" params={{p0: (value.ruleOrigin), p1: (" "), p2: (value.actionsPerTurn != null ||
                 value.reactionsPerRound != null ||
                 value.initiativeDiceSides != null
-                  ? "· 含村规"
-                  : "· 原版"}
-              </span>
+                  ? getSfHelperCopy().text("/source_7baa850faaf6fd0d17f62e38")
+                  : getSfHelperCopy().text("/source_d66709832bf1050b407bd796"))}} /></span>
+              <span><SfProjectMessage id="/source_039f3e111b70646123bbe0e3" params={{p0: (value.gmMode), p1: (value.seats.length)}} /></span>
               <span>
-                桌型：{value.gmMode} KP · {value.seats.length} 席
+                {props.runFormat === 'open' ? <SfProjectMessage2 id="/source_73e492769c0a31006fa1d1f5" /> : <><SfProjectMessage id="/source_8b8fd2259e0db14612f02bc3" params={{p0: (value.structure), p1: (value.targetSceneCount), p2: (value.targetEndingCount)}} /></>}
               </span>
-              <span>
-                {props.runFormat === 'open' ? '开放局势与阶段续团' : <>剧情：{value.structure} · {value.targetSceneCount} 场景 · {value.targetEndingCount} 结局</>}
-              </span>
-              <span>
-                媒资：{mediaCount} 类 · 上限 {value.maximumGeneratedAssets}
-              </span>
+              <span><SfProjectMessage id="/source_bb6ce784f09afb31b830dc13" params={{p0: (mediaCount), p1: (value.maximumGeneratedAssets)}} /></span>
             </div>
             <label className="flex items-start gap-2 rounded border border-border bg-bg-base p-3 text-[10px] leading-5 text-text-muted md:col-span-2">
               <input
@@ -929,19 +854,12 @@ export default function TtrpgProductionWizard(props: {
                 }
                 className="mt-1"
               />
-              <span>
-                <strong className="block text-xs text-text-primary">
-                  确认世界边界、数值映射、规则授权、AI 参与和媒资权利
-                </strong>
-                我理解世界 Canon
-                与游戏状态分离；确认规则数值映射可审查，所选规则许可允许本用途，真人玩家会知晓
-                AI 身份，生成或导入素材具有相应使用权。
-              </span>
+              <span><SfProjectMessage id="/source_56a6a77ef0aa84c1a1126590" params={{p0: (<strong className="block text-xs text-text-primary">
+                  <SfProjectMessage id="/source_2cde89b3af9a6611a2a3c55b" /></strong>)}} /></span>
             </label>
             {!value.confirmAll && (
               <p className="text-[10px] text-error md:col-span-2">
-                未确认时 Brief 会保持 consulting，不能授权创建 Build。
-              </p>
+                <SfProjectMessage id="/source_7c11f8162de9643ce2ce2cd0" /></p>
             )}
           </>
         )}
@@ -953,8 +871,7 @@ export default function TtrpgProductionWizard(props: {
           onClick={() => setStep((current) => Math.max(0, current - 1))}
           className="rounded border border-border px-3 py-2 text-[10px] disabled:opacity-30"
         >
-          上一步
-        </button>
+          <SfProjectMessage id="/source_da336fdc0dbd1818ebecfb5c" /></button>
         <button
           type="button"
           disabled={step === STEPS.length - 1}
@@ -963,8 +880,7 @@ export default function TtrpgProductionWizard(props: {
           }
           className="rounded border border-accent/40 bg-accent/10 px-3 py-2 text-[10px] text-accent disabled:opacity-30"
         >
-          下一步
-        </button>
+          <SfProjectMessage3 id="/source_8969e51d210daddb09ee31b6" /></button>
       </div>
     </section>
   );

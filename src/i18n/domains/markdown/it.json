@@ -1,0 +1,20 @@
+{
+  "imageAlt": "[Immagine: {alt}]",
+  "imageNoDescription": "Senza descrizione",
+  "taskDone": "Completato",
+  "taskNotDone": "Non completato",
+  "copySuccess": "Sorgente copiato",
+  "copyFailure": "Copia non riuscita. Visualizza il sorgente e selezionalo per copiarlo.",
+  "returnRead": "Torna alla lettura",
+  "viewSource": "Visualizza sorgente",
+  "copySource": "Copia sorgente",
+  "editSource": "Modifica sorgente",
+  "candidate": "proposta",
+  "workDescription": "sinossi dell’opera",
+  "errorComposing": "La composizione del testo è ancora in corso. Completala prima di salvare: {label}.",
+  "syncFailed": "Impossibile sincronizzare la bozza ({label}). Riprova.",
+  "syncing": "Sincronizzazione della bozza ({label})…",
+  "unsaved": "Non salvato: {detail} Il testo inserito è stato conservato.",
+  "retrySync": "Riprova la sincronizzazione ({label})",
+  "saveThenRead": "Salva e leggi"
+}

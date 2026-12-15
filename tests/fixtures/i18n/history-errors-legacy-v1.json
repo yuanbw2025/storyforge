@@ -1,0 +1,380 @@
+{
+  "source": "1f97a78b9202af8f6e5d094af45d863ae2c63c87",
+  "errors": [
+    {
+      "id": "scope-array",
+      "message": "历史作者作用域包含无效字段",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "origin-null",
+      "message": "历史作者入口包含无效字段",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "origin-version",
+      "message": "历史作者入口无效",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "scope-unknown-field",
+      "message": "历史作者作用域包含无效字段",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "scope-missing-id",
+      "message": "历史作者作用域缺少有效身份",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "scope-unsafe-id",
+      "message": "历史作者作用域缺少有效身份",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "selection-null",
+      "message": "历史作者分区包含无效字段",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "selection-all-target",
+      "message": "历史作者分区无效；一览不能作为可写默认分区",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "selection-zero-target",
+      "message": "历史作者分区无效；一览不能作为可写默认分区",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "patch-unknown-field",
+      "message": "历史作者文字修改包含无效字段",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "patch-empty",
+      "message": "历史修改须明确选择总述或纪年文字字段",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "patch-nontext",
+      "message": "历史修改须明确选择总述或纪年文字字段",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "record-prototype",
+      "message": "历史作者External 作者 label包含无效字段",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "record-symbol",
+      "message": "历史作者External 作者 label包含无效字段",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "record-accessor",
+      "message": "历史作者External 作者 label包含无效字段",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "year-fraction",
+      "message": "请填写整数年份，或留空保留相对时间。",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    },
+    {
+      "id": "year-unsafe",
+      "message": "请填写整数年份，或留空保留相对时间。",
+      "name": "Error",
+      "keys": [],
+      "ownNames": [
+        "message"
+      ],
+      "json": "{}"
+    }
+  ],
+  "guardSources": [
+    {
+      "file": "src/lib/types/history.ts",
+      "line": 44,
+      "message": "历史作者入口无效"
+    },
+    {
+      "file": "src/lib/types/history.ts",
+      "line": 48,
+      "message": "历史作者作用域缺少有效身份"
+    },
+    {
+      "file": "src/lib/types/history.ts",
+      "line": 61,
+      "message": "历史作者分区无效；一览不能作为可写默认分区"
+    },
+    {
+      "file": "src/lib/types/history.ts",
+      "line": 69,
+      "message": "历史修改须明确选择总述或纪年文字字段"
+    },
+    {
+      "file": "src/lib/history/year.ts",
+      "line": 11,
+      "message": "请填写整数年份，或留空保留相对时间。"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 57,
+      "message": "历史本机保存确认需要独立提交。"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 61,
+      "message": "历史保存记录或作用域凭据无效。"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 77,
+      "message": "历史事件的身份与归属不可通过编辑更改"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 151,
+      "message": "历史分区不属于指定 World。"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 183,
+      "message": "历史事件工作区与目标不一致。"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 204,
+      "message": "历史事件已不存在，输入已保留"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 209,
+      "message": "历史事件不属于打开编辑时的世界，输入已保留"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 215,
+      "message": "历史事件保存未完成，输入已保留"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 260,
+      "message": "历史关键词工作区与目标不一致。"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 284,
+      "message": "历史关键词已不存在，输入已保留"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 286,
+      "message": "历史关键词不属于打开编辑时的世界，输入已保留"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 291,
+      "message": "历史关键词的身份与归属不可通过编辑更改"
+    },
+    {
+      "file": "src/stores/historical.ts",
+      "line": 296,
+      "message": "历史关键词保存未完成，输入已保留"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 101,
+      "message": "历史保存的原事务已回滚"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 113,
+      "message": "历史保存或读取的原事务已失效或缺少作用域表"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 116,
+      "message": "历史保存或读取的原事务已变化"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 142,
+      "message": "历史作者接口只允许历史单例启用"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 198,
+      "message": "历史分区不属于指定 World"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 202,
+      "message": "该历史分区有多条单例记录，请先核对原始数据"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 211,
+      "message": "历史读取缺少原事务"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 263,
+      "message": "历史一览为只读，不能保存"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 270,
+      "message": "历史保存字段或作用域凭据无效。"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 274,
+      "message": "历史保存缺少原写事务或完整作用域表"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 275,
+      "message": "历史本机保存确认需要独立提交，不能确认未提交的外层事务。"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 297,
+      "message": "历史保存目标已不存在"
+    },
+    {
+      "file": "src/stores/_factories.ts",
+      "line": 314,
+      "message": "历史保存缺少原事务"
+    }
+  ],
+  "recordLabels": [
+    "读取",
+    "保存",
+    "作用域",
+    "入口",
+    "分区",
+    "文字修改",
+    "关键词草稿集",
+    "关键词草稿",
+    "关键词内容目标",
+    "关键词内容请求",
+    "关键词内容候选",
+    "单条关键词候选",
+    "本次字段候选",
+    "关键词内容快照",
+    "草稿基线",
+    "内容采纳",
+    "关键词推荐请求",
+    "关键词建议",
+    "单项关键词建议",
+    "关键词建议快照",
+    "原草稿基线",
+    "建议转入草稿",
+    "事件作用域",
+    "事件快照",
+    "事件基线",
+    "事件采纳",
+    "事件生成请求",
+    "事件候选",
+    "单项事件",
+    "正式关键词完善请求",
+    "正式关键词快照",
+    "正式关键词候选",
+    "所选字段候选",
+    "正式关键词采纳",
+    "采纳",
+    "作品候选采纳",
+    "采纳基线",
+    "分析采纳",
+    "分析字段 CAS",
+    "分析结果",
+    "生成请求",
+    "候选快照",
+    "文字基线",
+    "文字候选",
+    "联合历史候选",
+    "联合字段"
+  ]
+}

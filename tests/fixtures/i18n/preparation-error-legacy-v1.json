@@ -1,0 +1,77 @@
+{
+  "sourceCommit": "4a2447d15b19a6a014fc7507eac572c9cd006217",
+  "cases": [
+    {
+      "name": "prose-new-policy",
+      "message": "正文新请求策略不能替换旧审稿或范围修订任务。"
+    },
+    {
+      "name": "prose-required",
+      "message": "prose.generate 尚未进入 required Context Gateway。"
+    },
+    {
+      "name": "prose-chapter",
+      "message": "正文目标章节缺失、越界或没有稳定资源身份。"
+    },
+    {
+      "name": "prose-outline",
+      "message": "正文目标章纲缺失、越界或没有稳定资源身份。"
+    },
+    {
+      "name": "prose-confirm-outline",
+      "message": "正文生成前必须先确认目标章纲。"
+    },
+    {
+      "name": "prose-detail",
+      "message": "请先填写或生成目标章细纲，再生成正文。"
+    },
+    {
+      "name": "prose-sequence",
+      "message": "正文目标章纲不在当前作品规范章序中。"
+    },
+    {
+      "name": "prose-perspective",
+      "message": "视角角色缺失、越界或没有稳定资源身份。"
+    },
+    {
+      "name": "prose-blueprint",
+      "message": "当前激活叙事蓝图缺少稳定资源身份。"
+    },
+    {
+      "name": "detail-required",
+      "message": "outline.details 尚未进入 required Context Gateway。"
+    },
+    {
+      "name": "detail-target",
+      "message": "细纲目标章缺少稳定资源身份。"
+    },
+    {
+      "name": "detail-blueprint",
+      "message": "当前激活叙事蓝图缺少稳定资源身份。"
+    },
+    {
+      "name": "future-outline-target",
+      "message": "大纲定点生成目标不存在或越出当前世界作用域。"
+    },
+    {
+      "name": "future-detail-target",
+      "message": "细纲目标章节不存在或越出当前世界作用域。"
+    },
+    {
+      "name": "future-outline-title",
+      "message": "大纲目标位于已写正文保护区（作者 {title} 😀），只能规划未写未来，已阻止生成或采纳。"
+    },
+    {
+      "name": "future-detail-title",
+      "message": "细纲目标位于已写正文保护区（作者 {title} 😀），请进入独立改稿流程。"
+    },
+    {
+      "name": "future-outline-fallback",
+      "message": "大纲目标位于已写正文保护区（章节 #3），只能规划未写未来，已阻止生成或采纳。"
+    },
+    {
+      "name": "future-detail-fallback",
+      "message": "细纲目标位于已写正文保护区（章节 #3），请进入独立改稿流程。"
+    }
+  ]
+}

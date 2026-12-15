@@ -1,0 +1,186 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "add": "Add",
+    "close": "Close",
+    "loading": "Loading…",
+    "generating": "Generating…",
+    "generate": "Generate",
+    "export": "Export",
+    "import": "Import",
+    "search": "Search",
+    "retry": "Retry",
+    "copy": "Copy",
+    "copied": "Copied",
+    "deleteConfirm": "This action cannot be undone. Delete anyway?",
+    "panelLoading": "Loading panel…",
+    "back": "Back",
+    "next": "Next",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "unavailable": "This content is temporarily unavailable. Please try again.",
+    "itemCount": {
+      "$plural": {
+        "one": "{count} item",
+        "other": "{count} items"
+      }
+    },
+    "wordCount": {
+      "$plural": {
+        "one": "{count} word",
+        "other": "{count} words"
+      }
+    },
+    "characterCount": {
+      "$plural": {
+        "one": "{count} character",
+        "other": "{count} characters"
+      }
+    },
+    "labeledDescription": "{label}: {description}",
+    "factReference": "{p0} · {p1}: {p2}"
+  },
+  "nav": {
+    "info": "Work details",
+    "worldview": "Worldbuilding",
+    "characters": "Characters",
+    "outline": "Outline",
+    "chapters": "Chapters",
+    "settings": "Settings",
+    "home": "Home",
+    "worldEngine": "World Engine",
+    "longform": "Long fiction",
+    "shortform": "Short fiction",
+    "screenplay": "Screenplay",
+    "comic": "Comics",
+    "motionDrama": "Motion comic assets",
+    "ttrpg": "Tabletop RPG",
+    "characterChat": "Character chat",
+    "aiTown": "AI town",
+    "textAdventure": "Text adventure",
+    "avg": "Visual novel",
+    "openWorld": "Text open world",
+    "community": "Community",
+    "workshop": "Workshop",
+    "nodes": "Node authoring",
+    "productNavigation": "Product navigation",
+    "pageMenu": "Page menu",
+    "pageNavigation": "{title} navigation",
+    "returnHome": "Return home",
+    "closePageMenu": "Close page menu",
+    "brandTagline": "The story forge"
+  },
+  "language": {
+    "heading": "Language",
+    "description": "The interface, built-in instructions and new tasks use the selected language.",
+    "select": "Application language",
+    "preview": "Language preview",
+    "previewNotice": "This development preview does not yet cover every screen or generation instruction.",
+    "changing": "Changing language…",
+    "changeFailed": "The language could not be changed. Your current selection has been kept."
+  },
+  "startup": {
+    "title": "StoryForge could not start",
+    "blocked": "The application did not finish starting. Review the diagnostic information and try again.",
+    "diagnostics": "Original diagnostic information",
+    "reload": "Reload"
+  },
+  "settings": {
+    "other": "Other",
+    "examples": "Example library",
+    "examplesDescription": "Read built-in works and preproduction packages, or create a separate trial copy and game save.",
+    "browseExamples": "Browse examples",
+    "returnOpenWorld": "Return to open-world creation"
+  },
+  "terms": {
+    "workspace": "Workspace",
+    "work": "Work",
+    "world": "World",
+    "candidate": "Candidate",
+    "adopt": "Adopt",
+    "seal": "Seal",
+    "release": "Release",
+    "source": "Source",
+    "memory": "Memory"
+  },
+  "promptLibrary": {
+    "identityConflict": "A built-in template could not be identified safely. The original data has been kept. Reload and review the templates.",
+    "concurrentChange": "The template was changed by another editor. Nothing was overwritten. Please reload.",
+    "upgradeHistory": "{name} (before upgrade)",
+    "authorVersion": "{name} (preserved author version)",
+    "loading": "Loading the prompt library…",
+    "initializationFailed": "The prompt library could not be loaded. Existing templates have been kept. Retry before starting generation.",
+    "translationUnavailable": "A complete version of this built-in template is not available in the selected language ({id}). No generation request was sent; the original template is preserved.",
+    "translationUnavailableName": "Language version unavailable · {id}",
+    "translationLoadFailed": "The built-in templates for this language could not be loaded or verified. Please retry; the originals are preserved.",
+    "copyName": "{name} (copy)",
+    "frozenLocaleInvalid": "This node has an invalid saved prompt language. The original version is preserved; select the template again before running.",
+    "deleted": "The template was deleted. Unsaved edits remain; save them as a new template.",
+    "moduleChangedSave": "The template’s module changed elsewhere. Unsaved edits remain; reselect the template and review it.",
+    "moduleChangedActivate": "The template’s module changed elsewhere. Activation was not performed; check the current module first.",
+    "notFound": "Template {id} was not found.",
+    "missingModule": "No template was found for module: {module}.",
+    "parameterLabelsInvalid": "Option labels for parameter “{key}” are incomplete or do not match its values. Fix them before generating."
+  },
+  "promptBinding": {
+    "selectKnown": "Select confirmed information relevant to “{label}” from the shared project context below.",
+    "upstreamTitle": "[Output from upstream workflow nodes]",
+    "authorInputTitle": "[Author additions or corrections]",
+    "projectContextIntro": "StoryForge assembled the following material from the current project. Each item appears once; template variable text only indicates which information to focus on.",
+    "supplementTitle": "[Additional instructions for this task]",
+    "sourceNodeTitle": "[From node: {label}]",
+    "routedNodeTitle": "[From node: {label} → {variable}]",
+    "requiredVariables": "Please fill in the required fields: {fields}",
+    "requiredScopes": "Before using this template, select: {scopes}.",
+    "nodeMissing": "This prompt still needs input or bindings: {fields}",
+    "invalidTemplate": "Select a valid prompt template. This node has no saved template version that can be restored.",
+    "scopes": {
+      "project": "workspace",
+      "work": "work",
+      "world": "world",
+      "outline": "outline",
+      "chapter": "chapter"
+    }
+  },
+  "promptExamples": {
+    "heading": "[Reference examples]",
+    "positiveIntro": "Use the following style as a reference (these outputs were approved by the author):",
+    "positiveTitle": "[Positive example {number}]",
+    "negativeIntro": "Avoid the following style (the author considers these outputs unsuitable):",
+    "negativeTitle": "[Negative example {number}]"
+  },
+  "promptPreview": {
+    "fieldOriginal": "(Sample original text for the current field)",
+    "bindingExample": "(Example: {label})"
+  },
+  "dialog": {
+    "confirm": "Confirm",
+    "acknowledge": "Got it"
+  },
+  "workflowLibrary": {
+    "loading": "Initializing the workflow library…",
+    "identityConflict": "Built-in workflow identities cannot be resolved uniquely. Originals are preserved. Review duplicate identities and retry.",
+    "initializationFailed": "Workflow initialization did not finish. Originals are preserved. Retry.",
+    "translationUnavailable": "Built-in workflow {id} is unavailable in this language. The action was stopped.",
+    "translationUnavailableName": "Workflow translation unavailable ({id})",
+    "translationLoadFailed": "Workflow language resources could not be loaded or verified. Retry.",
+    "notFound": "Workflow {id} was not found."
+  },
+  "selectionEdit": {
+    "polishInstruction": "Improve the prose to make the expression more precise and vivid, while preserving the facts and original meaning.",
+    "previewPolishInstruction": "Improve the prose to make the expression more vivid.",
+    "objectiveEdit": "Apply {action} to the frozen selection in the current chapter; replace that exact range after the author confirms.",
+    "objectiveCheck": "Check the frozen selection in the current chapter and produce a read-only report.",
+    "actions": {
+      "polish": "Polish",
+      "expand": "Expand",
+      "condense": "Condense",
+      "rewrite": "Rewrite",
+      "check": "Check"
+    }
+  }
+}

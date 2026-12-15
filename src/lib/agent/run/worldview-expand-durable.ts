@@ -1,3 +1,11 @@
+import { getLang } from '../../../i18n'
+import type { LangCode } from '../../../i18n/catalog'
+import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
+import { prepareRegisteredContextLocale } from '../../../i18n/registered-context'
+import { translateWorldGeneration as t, WorldGenerationError, type WorldGenerationErrorKey } from '../../../i18n/world-generation'
+import { readWorldInstructionLocaleV1 } from './world-instruction-language'
+import { parseAgentRunContractV1 } from './contract'
+import { formatWorldExpandManual } from '../../ai/world-generation-request-text'
 import type { Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { resolveRequestConfig, type ChatResult } from '../../ai/client'
@@ -14,7 +22,6 @@ import { recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import { adopt } from '../../registry/adopt'
 import { assembleContext } from '../../registry/assemble-context'
 import type { AIConfig, ChatMessage, WorkspaceScope, WorldGroup, Worldview } from '../../types'
-import { WORLD_GROUP_TYPE_LABELS } from '../../types/world-group'
 import {
   assertRecordInScope,
   readOwnedRows,
@@ -116,10 +123,10 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], errorKey: WorldGenerationErrorKey, locale: LangCode): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw new WorldGenerationError(locale, errorKey)
   }
 }
 
@@ -187,28 +194,23 @@ function expectedNonTargetWorldviewFields(snapshot: WorldviewSnapshotV1): Record
 async function readTarget(
   scope: WorkspaceScope,
   worldGroupId: number,
+  locale: LangCode,
 ): Promise<{ group: WorldGroup & { id: number }; worldview: Worldview | null }> {
   const group = await db.worldGroups.get(worldGroupId)
   if (!group?.id || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
-    throw new Error('目标世界组不存在或不属于当前 World。')
+    throw new WorldGenerationError(locale, 'errorExpandTargetMissing')
   }
   const rows = await readOwnedRows<Worldview>(scope, 'worldviews', { owner: 'world' })
   const worldview = rows.find(row => row.worldGroupId === worldGroupId) ?? null
   return { group: group as WorldGroup & { id: number }, worldview }
 }
 
-function manualDraft(group: WorldGroup & { id: number }): string {
-  return [
-    '【目标世界草稿】',
-    `世界组：#${group.id}`,
-    `名称：${group.name}`,
-    `类型：${WORLD_GROUP_TYPE_LABELS[group.type]}`,
-    `描述：${group.description?.trim() || group.name}`,
-  ].join('\n')
+function manualDraft(group: WorldGroup & { id: number }, locale: LangCode): string {
+  return formatWorldExpandManual(group, locale)
 }
 
-/** B34：装配预算跟随实际生成路由的已证实容量并预留输出。
- * 仅未知容量使用旧缺省；已证实的小窗口也不能被缺省放大。 */
+/** B34: derive the assembly budget from evidenced route capacity and reserve output.
+ * Only unknown capacity uses the legacy default; never enlarge a known small window. */
 export const WORLDVIEW_EXPAND_DEFAULT_INPUT_TOKENS_V1 = 32_000
 
 export async function worldviewExpandInputBudgetV1(input: {
@@ -225,12 +227,12 @@ export async function worldviewExpandInputBudgetV1(input: {
     const value = evidencedInputBudgetV1({ config: prepared, outputReservation: input.outputReservation })
     if (value != null && prepared.modelCapacity?.confidence !== 'fallback') return value
   } catch {
-    // 容量未证实（离线/未知模型）时退回缺省下限。
+    // Offline or unknown model capacity keeps the original default.
   }
   return WORLDVIEW_EXPAND_DEFAULT_INPUT_TOKENS_V1
 }
 
-/** 恢复/stale 重核使用冻结合同的预算，保证与生成时冻结值一致。 */
+/** Recovery and stale checks reuse the budget frozen at generation. */
 export function frozenWorldviewExpandInputBudgetV1(snapshot: AgentRunSnapshotV1): number {
   const value = (snapshot as unknown as { contract?: { budget?: { maxInputTokens?: unknown } } }).contract?.budget?.maxInputTokens
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
@@ -240,20 +242,22 @@ export function frozenWorldviewExpandInputBudgetV1(snapshot: AgentRunSnapshotV1)
 async function assembleWorldviewExpandContext(
   scope: WorkspaceScope,
   group: WorldGroup & { id: number },
+  locale: LangCode,
   sourceKeys: readonly string[] = WORLDVIEW_EXPAND_CONTEXT_SOURCE_KEYS_V1,
   inputBudgetTokens: number = WORLDVIEW_EXPAND_DEFAULT_INPUT_TOKENS_V1,
 ) {
   const assembled = await assembleContext({
     projectId: scope.projectId,
+    locale,
     scope,
     worldGroupId: group.id,
     sourceKeys: [...sourceKeys],
-    manualSourceText: manualDraft(group),
+    manualSourceText: manualDraft(group, locale),
     inputBudgetTokens,
   })
   const requiredFullSources = ['manualText', 'worldview', 'worldRules']
   if (requiredFullSources.some(key => assembled.trimmed.includes(key) || assembled.sourceEvidence?.some(source => source.key === key && source.delivery === 'truncated'))) {
-    throw new Error('当前世界草稿、世界观或真实与幻想规则未完整进入上下文预算；请缩小材料后重试，未发起模型生成。')
+    throw new WorldGenerationError(locale, 'errorExpandIncompleteContext')
   }
   return assembled
 }
@@ -262,20 +266,20 @@ async function assemblyHash(assembled: Awaited<ReturnType<typeof assembleWorldvi
   return hashCanonicalValue({ text: assembled.text, sourceEvidence: assembled.sourceEvidence })
 }
 
-async function promptEvidence(contextText: string) {
-  const messages = buildWorldExpandPromptFromRegisteredContextV1(contextText)
+async function promptEvidence(contextText: string, locale: LangCode) {
+  const messages = buildWorldExpandPromptFromRegisteredContextV1(contextText, locale)
   return {
     messages,
-    promptTemplateHash: await hashCanonicalValue(readWorldExpandPromptTemplateSnapshotV1()),
+    promptTemplateHash: await hashCanonicalValue(readWorldExpandPromptTemplateSnapshotV1(locale)),
     promptHash: await hashCanonicalValue(messages),
   }
 }
 
-function contract(scope: WorkspaceScope, group: WorldGroup & { id: number }, inputBudgetTokens: number) {
+function contract(scope: WorkspaceScope, group: WorldGroup & { id: number }, inputBudgetTokens: number, locale: LangCode) {
   const skill = getAgentSkillV1('world-origin.worldview-expand', 'world-origin')
   return {
     version: 1 as const,
-    objective: `为世界组 #${group.id} “${group.name}”生成可确认六字段世界观扩写`,
+    objective: t(locale, 'expandRunObjective', { id: String(group.id), name: String(group.name) }),
     workflowKind: 'plan-execute' as const,
     scope: { projectId: scope.projectId, worldGroupId: group.id },
     permissions: {
@@ -286,7 +290,7 @@ function contract(scope: WorkspaceScope, group: WorldGroup & { id: number }, inp
         mode: 'author-confirmed' as const,
       })),
     },
-    executionBindings: [{ stepId: WORLDVIEW_EXPAND_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill) }],
+    executionBindings: [{ stepId: WORLDVIEW_EXPAND_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill), ...(locale === 'zh-CN' ? {} : { instructionLocale: locale }) }],
     budget: {
       maxModelCalls: 1,
       maxToolCalls: 0,
@@ -317,15 +321,16 @@ function contract(scope: WorkspaceScope, group: WorldGroup & { id: number }, inp
 function contractTargetsWorldGroup(contractJson: unknown, worldGroupId: number): boolean {
   if (typeof contractJson !== 'string') return false
   try {
-    const objective = (JSON.parse(contractJson) as Record<string, unknown>).objective
-    return typeof objective === 'string' && objective.startsWith(`为世界组 #${worldGroupId} `)
+    const parsed = parseAgentRunContractV1(JSON.parse(contractJson)), bindings = parsed.executionBindings
+    return parsed.scope.worldGroupId === worldGroupId && bindings?.length === 1
+      && bindings[0].stepId === WORLDVIEW_EXPAND_STEP_ID_V1 && bindings[0].skillId === 'world-origin.worldview-expand'
   } catch {
     return false
   }
 }
 
-async function parseCandidate(value: unknown): Promise<WorldviewExpandCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('世界扩写候选检查点无效。')
+async function parseCandidate(value: unknown, locale: LangCode): Promise<WorldviewExpandCandidateV1> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new WorldGenerationError(locale, 'errorExpandCheckpointInvalid')
   const row = value as Record<string, any>
   const keys = [
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'worldGroupId',
@@ -335,7 +340,7 @@ async function parseCandidate(value: unknown): Promise<WorldviewExpandCandidateV
     'externalContextInputHash', 'promptTemplateHash', 'promptHash', 'modelOutputHash',
     'values', 'valuesHash', 'candidateHash',
   ] as const
-  assertExactKeys(row, keys, '世界扩写候选')
+  assertExactKeys(row, keys, 'errorExpandCandidateFields', locale)
   if (
     row.version !== 1
     || row.kind !== 'worldview-expand-candidate'
@@ -348,19 +353,19 @@ async function parseCandidate(value: unknown): Promise<WorldviewExpandCandidateV
       row.promptTemplateHash, row.promptHash, row.modelOutputHash, row.valuesHash,
       row.candidateHash,
     ].every(isHash)
-  ) throw new Error('世界扩写候选检查点不完整。')
-  const values = parseWorldExpandOutputStrictV1(JSON.stringify(row.values))
-  if (canonicalStringify(values) !== canonicalStringify(row.values)) throw new Error('世界扩写候选字段未规范化。')
-  if (await hashCanonicalValue(values) !== row.valuesHash) throw new Error('世界扩写候选值 hash 不匹配。')
-  if (await hashCanonicalValue(row.worldGroupSnapshot) !== row.worldGroupHash) throw new Error('世界扩写目标世界组 hash 不匹配。')
-  if (await hashCanonicalValue(row.worldviewBaseline) !== row.worldviewBaselineHash) throw new Error('世界扩写正式 baseline hash 不匹配。')
-  if (await hashCanonicalValue(row.worldviewNonTargetFields) !== row.worldviewNonTargetHash) throw new Error('世界扩写非目标字段 hash 不匹配。')
+  ) throw new WorldGenerationError(locale, 'errorExpandCheckpointIncomplete')
+  const values = parseWorldExpandOutputStrictV1(JSON.stringify(row.values), locale)
+  if (canonicalStringify(values) !== canonicalStringify(row.values)) throw new WorldGenerationError(locale, 'errorExpandNotNormalized')
+  if (await hashCanonicalValue(values) !== row.valuesHash) throw new WorldGenerationError(locale, 'errorExpandValuesHash')
+  if (await hashCanonicalValue(row.worldGroupSnapshot) !== row.worldGroupHash) throw new WorldGenerationError(locale, 'errorExpandGroupHash')
+  if (await hashCanonicalValue(row.worldviewBaseline) !== row.worldviewBaselineHash) throw new WorldGenerationError(locale, 'errorExpandBaselineHash')
+  if (await hashCanonicalValue(row.worldviewNonTargetFields) !== row.worldviewNonTargetHash) throw new WorldGenerationError(locale, 'errorExpandNonTargetHash')
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('世界扩写候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new WorldGenerationError(locale, 'errorExpandCandidateHash')
   return row as WorldviewExpandCandidateV1
 }
 
-async function parseState(value: unknown): Promise<{
+async function parseState(value: unknown, locale: LangCode): Promise<{
   candidate: WorldviewExpandCandidateV1
   intent: WorldviewExpandAdoptionIntentV1 | null
 }> {
@@ -368,22 +373,22 @@ async function parseState(value: unknown): Promise<{
     && (value as Record<string, unknown>).kind === 'worldview-expand-adoption-intent') {
     const row = value as Record<string, any>
     assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash',
-      ...(row.operationFingerprint !== undefined ? ['operationFingerprint'] : [])], '世界扩写采纳意图')
+      ...(row.operationFingerprint !== undefined ? ['operationFingerprint'] : [])], 'errorExpandIntentFields', locale)
     if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)
-      || row.operationFingerprint !== undefined && !isHash(row.operationFingerprint)) throw new Error('世界扩写采纳意图无效。')
-    const candidate = await parseCandidate(row.candidate)
+      || row.operationFingerprint !== undefined && !isHash(row.operationFingerprint)) throw new WorldGenerationError(locale, 'errorExpandIntentInvalid')
+    const candidate = await parseCandidate(row.candidate, locale)
     const body = { version: 1 as const, kind: 'worldview-expand-adoption-intent' as const, portable: false as const, candidate,
       ...(row.operationFingerprint !== undefined && { operationFingerprint: row.operationFingerprint }) }
-    if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('世界扩写采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== row.intentHash) throw new WorldGenerationError(locale, 'errorExpandIntentHash')
     return { candidate, intent: row as WorldviewExpandAdoptionIntentV1 }
   }
-  return { candidate: await parseCandidate(value), intent: null }
+  return { candidate: await parseCandidate(value, locale), intent: null }
 }
 
-async function latestState(scope: WorkspaceScope, runId: number) {
+async function latestState(scope: WorkspaceScope, runId: number, locale: LangCode) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('世界扩写运行缺少可验证检查点。')
-  return parseState(checkpoint.resumePayload)
+  if (!checkpoint) throw new WorldGenerationError(locale, 'errorExpandCheckpointMissing')
+  return parseState(checkpoint.resumePayload, locale)
 }
 
 function assertCandidateTarget(
@@ -392,6 +397,7 @@ function assertCandidateTarget(
   snapshot: AgentRunSnapshotV1,
   candidate: WorldviewExpandCandidateV1,
 ): void {
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
   if (
     candidate.projectId !== scope.projectId
     || candidate.worldId !== scope.worldId
@@ -399,20 +405,22 @@ function assertCandidateTarget(
     || candidate.worldGroupId !== worldGroupId
     || snapshot.run.projectId !== scope.projectId
     || snapshot.run.worldGroupId !== worldGroupId
-  ) throw new Error('世界扩写候选与当前 World、Work 或世界组不匹配。')
+  ) throw new WorldGenerationError(locale, 'errorExpandCandidateTarget')
 }
 
 async function currentEvidence(
   scope: WorkspaceScope,
   candidate: WorldviewExpandCandidateV1,
+  locale: LangCode,
   inputBudgetTokens: number = WORLDVIEW_EXPAND_DEFAULT_INPUT_TOKENS_V1,
 ) {
-  const { group, worldview } = await readTarget(scope, candidate.worldGroupId)
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareRegisteredContextLocale(locale)])
+  const { group, worldview } = await readTarget(scope, candidate.worldGroupId, locale)
   const groupSnapshot = worldGroupSnapshot(group)
   const viewSnapshot = worldviewSnapshot(worldview)
-  const full = await assembleWorldviewExpandContext(scope, group, WORLDVIEW_EXPAND_CONTEXT_SOURCE_KEYS_V1, inputBudgetTokens)
-  const external = await assembleWorldviewExpandContext(scope, group, ['manualText', 'worldGroups', 'storyCore'], inputBudgetTokens)
-  const prompt = await promptEvidence(full.text)
+  const full = await assembleWorldviewExpandContext(scope, group, locale, WORLDVIEW_EXPAND_CONTEXT_SOURCE_KEYS_V1, inputBudgetTokens)
+  const external = await assembleWorldviewExpandContext(scope, group, locale, ['manualText', 'worldGroups', 'storyCore'], inputBudgetTokens)
+  const prompt = await promptEvidence(full.text, locale)
   const nonTargetFresh = await hashCanonicalValue(nonTargetWorldviewFields(viewSnapshot)) === candidate.worldviewNonTargetHash
   const recordIdentityFresh = candidate.worldviewRecordId == null
     ? worldview == null
@@ -447,7 +455,8 @@ async function assertFreshBeforeWrite(
   snapshot: AgentRunSnapshotV1,
   candidate: WorldviewExpandCandidateV1,
 ): Promise<AgentRunSnapshotV1> {
-  const evidence = await currentEvidence(scope, candidate, frozenWorldviewExpandInputBudgetV1(snapshot))
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
+  const evidence = await currentEvidence(scope, candidate, locale, frozenWorldviewExpandInputBudgetV1(snapshot))
   if (
     evidence.groupFresh
     && evidence.baselineFresh
@@ -467,40 +476,46 @@ async function assertFreshBeforeWrite(
     candidateHash: candidate.candidateHash,
     reason,
   })
-  throw Object.assign(new Error('世界组草稿、正式世界观、Context 或 Prompt 已变化，请重新生成。'), { snapshot: next })
+  throw Object.assign(new WorldGenerationError(locale, 'errorExpandStale'), { snapshot: next })
 }
 
-export async function readWorldviewExpandSourceV1(scope: WorkspaceScope, worldGroupId: number) {
-  const { group, worldview } = await readTarget(scope, worldGroupId)
-  const context = await assembleWorldviewExpandContext(scope, group, WORLDVIEW_EXPAND_CONTEXT_SOURCE_KEYS_V1)
+export async function readWorldviewExpandSourceV1(scope: WorkspaceScope, worldGroupId: number, locale: LangCode) {
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareRegisteredContextLocale(locale)])
+  const { group, worldview } = await readTarget(scope, worldGroupId, locale)
+  const context = await assembleWorldviewExpandContext(scope, group, locale, WORLDVIEW_EXPAND_CONTEXT_SOURCE_KEYS_V1)
   return { title: group.name, worldGroupId, revision: await hashCanonicalValue({
     group: worldGroupSnapshot(group), worldview: worldviewSnapshot(worldview), context: await assemblyHash(context),
-    template: readWorldExpandPromptTemplateSnapshotV1(),
+    template: readWorldExpandPromptTemplateSnapshotV1(locale),
   }) }
 }
 
 export async function readWorldviewExpandRunV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
   if (snapshot.run.worldGroupId == null || !contractTargetsWorldGroup(snapshot.run.contractJson, snapshot.run.worldGroupId)
     || !snapshot.contract.executionBindings?.some(binding => binding.stepId === WORLDVIEW_EXPAND_STEP_ID_V1 && binding.skillId === 'world-origin.worldview-expand')
     || !snapshot.contract.verificationPlan.some(plan => plan.verifier === WORLDVIEW_EXPAND_VERIFIER_SET_V1)) {
-    throw new Error('世界创作任务类型或范围不匹配。')
+    throw new WorldGenerationError(locale, 'errorRunTypeOrScope')
   }
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  const state = checkpoint ? await parseState(checkpoint.resumePayload) : null
+  const state = checkpoint ? await parseState(checkpoint.resumePayload, locale) : null
   if (state) assertCandidateTarget(scope, snapshot.run.worldGroupId!, snapshot, state.candidate)
   return { snapshot, candidate: state?.candidate ?? null, intent: state?.intent ?? null }
 }
 
 export async function generateWorldviewExpandCandidateV1(input: WorldGroupModelControlV1 & {
   scope: WorkspaceScope
+  locale?: LangCode
   worldGroupId: number
   aiConfig?: AIConfig
   runAI?: RunAI
   onDurableBoundary?: (boundary: WorldviewExpandBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldviewExpandCandidateV1 }> {
-  if (!input.runAI && !input.aiConfig) throw new Error('世界扩写生成缺少 AI 配置。')
-  const { group, worldview } = await readTarget(input.scope, input.worldGroupId)
+  const locale = input.locale ?? getLang()
+  input = { ...input, scope: { ...input.scope }, locale }
+  if (!input.runAI && !input.aiConfig) throw new WorldGenerationError(locale, 'errorExpandMissingConfig')
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareRegisteredContextLocale(locale)])
+  const { group, worldview } = await readTarget(input.scope, input.worldGroupId, locale)
   const inputBudgetTokens = await worldviewExpandInputBudgetV1({
     aiConfig: input.aiConfig,
     projectId: input.scope.projectId,
@@ -509,14 +524,14 @@ export async function generateWorldviewExpandCandidateV1(input: WorldGroupModelC
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
-    contract: contract(input.scope, group, inputBudgetTokens),
+    contract: contract(input.scope, group, inputBudgetTokens, locale),
   })
   await input.onRunPrepared?.(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: WORLDVIEW_EXPAND_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: WORLDVIEW_EXPAND_STEP_ID_V1, attempt: 1 })
 
-  const assembled = await assembleWorldviewExpandContext(input.scope, group, WORLDVIEW_EXPAND_CONTEXT_SOURCE_KEYS_V1, inputBudgetTokens)
-  const external = await assembleWorldviewExpandContext(input.scope, group, ['manualText', 'worldGroups', 'storyCore'], inputBudgetTokens)
+  const assembled = await assembleWorldviewExpandContext(input.scope, group, locale, WORLDVIEW_EXPAND_CONTEXT_SOURCE_KEYS_V1, inputBudgetTokens)
+  const external = await assembleWorldviewExpandContext(input.scope, group, locale, ['manualText', 'worldGroups', 'storyCore'], inputBudgetTokens)
   const manifest = await createContextManifestFromAssemblyV1({
     runId: snapshot.run.id,
     stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
@@ -532,7 +547,7 @@ export async function generateWorldviewExpandCandidateV1(input: WorldGroupModelC
     attempt: 1,
     manifestHash: manifest.manifestHash,
   })
-  const prompt = await promptEvidence(assembled.text)
+  const prompt = await promptEvidence(assembled.text, locale)
   snapshot = await append(input.scope, snapshot, 'model.requested', {
     stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
     attempt: 1,
@@ -572,7 +587,7 @@ export async function generateWorldviewExpandCandidateV1(input: WorldGroupModelC
 
   let values: ExpandedWorldview
   try {
-    values = parseWorldExpandOutputStrictV1(raw)
+    values = parseWorldExpandOutputStrictV1(raw, locale)
   } catch (error) {
     snapshot = await append(input.scope, snapshot, 'step.failed', {
       stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
@@ -632,9 +647,10 @@ async function repairCandidateEventIfNeeded(
   candidate: WorldviewExpandCandidateV1,
   assertCommitAuthority?: WorldGroupDecisionAuthorityV1['assertCommitAuthority'],
 ): Promise<AgentRunSnapshotV1> {
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
   const step = snapshot.projection.steps[WORLDVIEW_EXPAND_STEP_ID_V1]
   if (step?.candidateHash) return snapshot
-  if (step?.status !== 'running') throw new Error('世界扩写候选事件无法安全重建。')
+  if (step?.status !== 'running') throw new WorldGenerationError(locale, 'errorExpandRepairEvent')
   return append(scope, snapshot, 'candidate.persisted', {
     stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
     attempt: 1,
@@ -659,7 +675,8 @@ export async function readPendingWorldviewExpandCandidateV1(input: {
     if (!row.id) continue
     try {
       let snapshot = await readAgentRunV1(input.scope, row.id)
-      const { candidate, intent } = await latestState(input.scope, row.id)
+      const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
+      const { candidate, intent } = await latestState(input.scope, row.id, locale)
       assertCandidateTarget(input.scope, input.worldGroupId, snapshot, candidate)
       snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
       if (snapshot.projection.state === 'awaiting_confirmation' && !intent) return { snapshot, candidate }
@@ -690,10 +707,12 @@ export async function readRecoverableWorldviewExpandRunV1(input: {
   for (const row of rows) {
     if (!row.id) continue
     const snapshot = await readAgentRunV1(input.scope, row.id)
+    const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
     try {
       const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, row.id)
       if (checkpoint) {
-        const state = await parseState(checkpoint.resumePayload)
+        const state = await parseState(checkpoint.resumePayload, locale)
+        assertCandidateTarget(input.scope, input.worldGroupId, snapshot, state.candidate)
         if (state.candidate.worldGroupId === input.worldGroupId) {
           return {
             snapshot,
@@ -719,7 +738,7 @@ export async function recoverWorldviewExpandCandidateV1(input: {
   const run = await readWorldviewExpandRunV1(input.scope, input.runId)
   await assertWorldGroupDecisionV1(run.snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, input.authority)
   if (!run.candidate || run.intent || run.snapshot.projection.steps[WORLDVIEW_EXPAND_STEP_ID_V1]?.candidateHash) {
-    throw new Error('没有可恢复为待审的世界候选。')
+    throw new WorldGenerationError(readWorldInstructionLocaleV1(run.snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand'), 'errorReviewRecoveryUnavailable')
   }
   return repairCandidateEventIfNeeded(input.scope, run.snapshot, run.candidate, input.authority.assertCommitAuthority)
 }
@@ -727,6 +746,7 @@ export async function recoverWorldviewExpandCandidateV1(input: {
 async function writeFormalValues(
   scope: WorkspaceScope,
   candidate: WorldviewExpandCandidateV1,
+  locale: LangCode,
   snapshot: AgentRunSnapshotV1,
   assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ): Promise<void> {
@@ -738,15 +758,15 @@ async function writeFormalValues(
       await assertWorldGroupRunWritingV1(transaction, snapshot)
       const group = await db.worldGroups.get(candidate.worldGroupId)
       if (!group?.id || canonicalStringify(worldGroupSnapshot(group as WorldGroup & { id: number })) !== canonicalStringify(candidate.worldGroupSnapshot)) {
-        throw new Error('世界扩写 CAS 失败：目标世界组已变化。')
+        throw new WorldGenerationError(locale, 'errorExpandCASGroup')
       }
       const rows = await readOwnedRows<Worldview>(scope, 'worldviews', { owner: 'world' })
       const worldview = rows.find(row => row.worldGroupId === candidate.worldGroupId) ?? null
       if ((worldview?.id ?? null) !== candidate.worldviewRecordId) {
-        throw new Error('世界扩写 CAS 失败：目标世界观记录身份已变化。')
+        throw new WorldGenerationError(locale, 'errorExpandCASRecord')
       }
       if (canonicalStringify(worldviewSnapshot(worldview)) !== canonicalStringify(candidate.worldviewBaseline)) {
-        throw new Error('世界扩写 CAS 失败：正式世界观已变化。')
+        throw new WorldGenerationError(locale, 'errorExpandCASView')
       }
       const result = await adopt({
         projectId: scope.projectId,
@@ -764,7 +784,7 @@ async function writeFormalValues(
         || result.fkErrors.length
         || result.skipped.length
         || !WORLDVIEW_EXPAND_FIELDS_V1.every(field => written.fields.includes(field))
-      ) throw new Error(result.skipped[0]?.reason ?? '世界扩写候选没有完整通过字段注册表校验。')
+      ) throw new WorldGenerationError(locale, 'errorExpandAdoptionRejected', undefined, { originalDiagnostic: result.skipped[0]?.reason, useOriginalChineseMessage: true })
       if (assertCommitAuthority) await assertCommitAuthority(transaction)
     },
   )
@@ -779,12 +799,13 @@ export async function adoptWorldviewExpandCandidateV1(input: {
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldviewExpandCandidateV1; receiptHash: string }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   await assertWorldGroupDecisionV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, input.authority)
-  const state = await latestState(input.scope, input.runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
+  const state = await latestState(input.scope, input.runId, locale)
   const candidate = state.candidate
   let intent = state.intent
   assertCandidateTarget(input.scope, input.worldGroupId, snapshot, candidate)
 
-  let evidence = await currentEvidence(input.scope, candidate, frozenWorldviewExpandInputBudgetV1(snapshot))
+  let evidence = await currentEvidence(input.scope, candidate, locale, frozenWorldviewExpandInputBudgetV1(snapshot))
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
     if (!evidence.expectedMatches || !evidence.groupFresh || !evidence.externalFresh || !evidence.templateFresh) {
       snapshot = await staleAgentRunVerificationV1({
@@ -797,7 +818,7 @@ export async function adoptWorldviewExpandCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'worldview-expand-terminal-evidence-stale',
       }, input.authority?.assertCommitAuthority)
-      throw new Error('世界扩写完成回执已过期；正式字段或外部来源已变化。')
+      throw new WorldGenerationError(locale, 'errorExpandReceiptStale')
     }
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   }
@@ -831,20 +852,20 @@ export async function adoptWorldviewExpandCandidateV1(input: {
     }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (snapshot.projection.steps[WORLDVIEW_EXPAND_STEP_ID_V1]?.confirmation !== 'adopt' || !intent) {
-    throw new Error('世界扩写候选不在可恢复采纳状态。')
+    throw new WorldGenerationError(locale, 'errorExpandResumeInvalid')
   }
 
   let adoptionHash = snapshot.projection.steps[WORLDVIEW_EXPAND_STEP_ID_V1]?.adoptionHash
   if (!adoptionHash) {
-    evidence = await currentEvidence(input.scope, candidate, frozenWorldviewExpandInputBudgetV1(snapshot))
+    evidence = await currentEvidence(input.scope, candidate, locale, frozenWorldviewExpandInputBudgetV1(snapshot))
     if (!evidence.expectedMatches) {
       snapshot = await assertFreshBeforeWrite(input.scope, snapshot, candidate)
-      await writeFormalValues(input.scope, candidate, snapshot, input.authority?.assertCommitAuthority)
-      evidence = await currentEvidence(input.scope, candidate, frozenWorldviewExpandInputBudgetV1(snapshot))
+      await writeFormalValues(input.scope, candidate, locale, snapshot, input.authority?.assertCommitAuthority)
+      evidence = await currentEvidence(input.scope, candidate, locale, frozenWorldviewExpandInputBudgetV1(snapshot))
     }
     if (!evidence.expectedMatches) {
       await pauseUnsafeRun(input.scope, snapshot, 'worldview-expand-formal-state-diverged')
-      throw new Error('正式世界观与冻结扩写意图不一致。')
+      throw new WorldGenerationError(locale, 'errorExpandDiverged')
     }
     await input.onDurableBoundary?.('formal.written', snapshot)
     adoptionHash = await hashCanonicalValue({
@@ -860,10 +881,10 @@ export async function adoptWorldviewExpandCandidateV1(input: {
     await input.onDurableBoundary?.('adoption.committed', snapshot)
   }
 
-  evidence = await currentEvidence(input.scope, candidate, frozenWorldviewExpandInputBudgetV1(snapshot))
+  evidence = await currentEvidence(input.scope, candidate, locale, frozenWorldviewExpandInputBudgetV1(snapshot))
   if (!evidence.expectedMatches || !evidence.groupFresh || !evidence.externalFresh || !evidence.templateFresh) {
     await pauseUnsafeRun(input.scope, snapshot, 'worldview-expand-terminal-evidence-stale')
-    throw new Error('正式写入后六字段、非目标字段或外部来源变化，本次回执不会通过终验。')
+    throw new WorldGenerationError(locale, 'errorExpandPostState')
   }
   if (snapshot.projection.steps[WORLDVIEW_EXPAND_STEP_ID_V1]?.status === 'running') {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
@@ -915,9 +936,10 @@ export async function rejectWorldviewExpandCandidateV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   await assertWorldGroupDecisionV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, input.authority)
-  const { candidate } = await latestState(input.scope, input.runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
+  const { candidate } = await latestState(input.scope, input.runId, locale)
   assertCandidateTarget(input.scope, input.worldGroupId, snapshot, candidate)
-  if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('世界扩写候选不在等待确认状态。')
+  if (snapshot.projection.state !== 'awaiting_confirmation') throw new WorldGenerationError(locale, 'errorExpandNotAwaiting')
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
     candidateHash: candidate.candidateHash,
@@ -933,9 +955,10 @@ export async function abandonWorldviewExpandRunV1(input: {
   authority?: WorldGroupDecisionAuthorityV1
 }): Promise<AgentRunSnapshotV1> {
   const { snapshot } = await readWorldviewExpandRunV1(input.scope, input.runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
   await assertWorldGroupDecisionV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, input.authority)
   if (!['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
-    throw new Error('世界扩写运行不在可放弃状态。')
+    throw new WorldGenerationError(locale, 'errorExpandNotAbandonable')
   }
   return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-worldview-expand',
     operationFingerprint: input.authority?.operationFingerprint }, input.authority?.assertCommitAuthority)

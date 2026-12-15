@@ -1,3 +1,8 @@
+import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import { useTranslation, getLang } from '../../i18n'
+import { shortNovelTranslatorV1, shortNovelFailureTextV1, ShortNovelMessageErrorV1, shortNovelNoticeTextV1, shortNovelEnumLabelV1 } from '../../i18n/short-novel'
+import type { LangCode } from '../../i18n/catalog'
 import { countWords, htmlToPlainText } from '../../lib/utils/html'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, BookOpenText, Check, ChevronRight, Download, FileJson, FileText, Lock, RefreshCw, Sparkles, X } from 'lucide-react'
@@ -38,7 +43,7 @@ import {
   returnShortNovelPlanToEditingV1,
   rejectShortNovelCandidateV1,
 } from '../../lib/agent/run/short-novel-durable'
-import { isAIConfigReady, getAIConfigRequiredMessage } from '../../lib/ai/config-readiness'
+import { isAIConfigReady } from '../../lib/ai/config-readiness'
 import { useAIConfigStore } from '../../stores/ai-config'
 import ShortNovelFields from './ShortNovelFields'
 import { parseShortNovelWorkbenchDraftV1, readShortAuthorDraft, saveShortAuthorDraft, shortNovelAuthorDraftKeyV1,
@@ -58,12 +63,12 @@ interface Props { project: Project; scope: WorkspaceScope; activeStage?: Stage; 
 export type Stage = ShortNovelWorkbenchStageV1
 
 const STAGES: Array<{ id: Stage; label: string; note: string }> = [
-  { id: 'brief', label: '创作意图', note: '核心变化与承诺' },
-  { id: 'design', label: '故事设计', note: '压力、转折与余韵' },
-  { id: 'plan', label: '章节卡', note: '目标、冲突与字数' },
-  { id: 'draft', label: '正文', note: '逐章生成与编辑' },
-  { id: 'review', label: '全篇审校', note: '证据化问题与修订' },
-  { id: 'release', label: '发布', note: '冻结版本与导出' },
+  { id: 'brief', get label() { return getSfPanelCopy().text("/source_57e500d6b6ec7d52c5e70cee") }, get note() { return getSfPanelCopy().text("/source_7c23b55c49a97ba0e161f6e3") } },
+  { id: 'design', get label() { return getSfPanelCopy().text("/source_a4b297949d88da35cc5df7a5") }, get note() { return getSfPanelCopy().text("/source_890fe6e5a9c5f692173b2d6d") } },
+  { id: 'plan', get label() { return getSfPanelCopy().text("/source_2f5d8988a80f67e54204b14b") }, get note() { return getSfPanelCopy().text("/source_d72640522fabec8cb5174193") } },
+  { id: 'draft', get label() { return getSfPanelCopy().text("/source_7e2474c0a253d41e8bafb560") }, get note() { return getSfPanelCopy().text("/source_f96ab61f40ab6957da8f8615") } },
+  { id: 'review', get label() { return getSfPanelCopy().text("/source_4920b795793added40d785eb") }, get note() { return getSfPanelCopy().text("/source_bb4e822cdf13071ce0a386ae") } },
+  { id: 'release', get label() { return getSfPanelCopy().text("/source_f4f9c6b1712aaf65cefa10ca") }, get note() { return getSfPanelCopy().text("/source_86498ee9ed5c9a347479482e") } },
 ]
 
 const PHASE_STAGE: Record<ShortNovelProductionV1['phase'], Stage> = {
@@ -76,19 +81,26 @@ function download(filename: string, content: string, mimeType: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function safeName(value: string): string { return value.replace(/[\\/:*?"<>|]/g, '_').trim() || '短篇小说' }
+function safeName(value: string, locale: LangCode): string { return value.replace(/[\\/:*?"<>|]/g, '_').trim() || shortNovelTranslatorV1(locale)('shortStory') }
 
 function PlanBudgetNotice({ budget, manual = false }: { budget: ReturnType<typeof shortNovelPlanBudgetV1>; manual?: boolean }) {
+  const { lang } = useTranslation(), t = shortNovelTranslatorV1(lang)
   const { total, target, minimum, maximum, withinRecommendation } = budget
   const difference = total - target
+  const lengths = { p0: String(total), p1: String(target) }
+  const summary = difference === 0 ? t('planBudget', lengths)
+    : t(difference < 0 ? 'planBudgetBelow' : 'planBudgetAbove', { ...lengths, p2: String(Math.abs(difference)) })
   return <div className={`short-candidate-check ${withinRecommendation ? 'ready' : 'warning'}`} aria-live="polite">
     {withinRecommendation ? <Check /> : <AlertTriangle />}
-    <span>章节预算合计 {total} 字，目标 {target} 字{difference !== 0 && `，${difference < 0 ? '少' : '多'} ${Math.abs(difference)} 字`}。
-      {!withinRecommendation && `建议合计 ${minimum}～${maximum} 字。可直接${manual ? '确认' : '采纳'}，也可调整各章预算。作品目标不变。`}</span>
+    <span>{summary}{!withinRecommendation && <> {t(manual ? 'planBudgetConfirmHelp' : 'planBudgetAdoptHelp', {
+      p0: String(minimum), p1: String(maximum),
+    })}</>}</span>
   </div>
 }
 
 export default function ShortNovelStudio({ project, scope, activeStage, onStageChange, structured = false, initialOutlineNodeId }: Props) {
+  const { lang } = useTranslation(), t = shortNovelTranslatorV1(lang)
+  const stages = STAGES
   const [production, setProduction] = useState<(ShortNovelProductionV1 & { id: number }) | null>(null)
   const [snapshot, setSnapshot] = useState<ShortNovelManuscriptSnapshotV1 | null>(null)
   const [completion, setCompletion] = useState<ShortNovelCompletionReportV1 | null>(null)
@@ -107,7 +119,8 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const [busy, setBusy] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [invalidReply, setInvalidReply] = useState<{ scopeKey: string; text: string } | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<unknown>('')
+  const errorText = shortNovelFailureTextV1(lang, error)
   const editRevision = useRef(0)
   const draftRead = useRef<{ identity: string } | null>(null)
   useEffect(() => () => { draftRead.current = null }, [])
@@ -118,7 +131,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const aiConfig = useAIConfigStore(state => state.config)
 
   const reload = useCallback(async (followPhase = false) => {
-    const root = await ensureShortNovelProductionV1(scope)
+    const root = await ensureShortNovelProductionV1(scope, getLang())
     const [manuscript, report, releaseRows] = await Promise.all([buildShortNovelManuscriptSnapshotV1(scope), inspectShortNovelCompletionV1(scope), listShortNovelReleasesV1(scope)])
     setTasks(await listShortNovelTasksV1(scope))
     setProduction(root); setSnapshot(manuscript); setCompletion(report); setReleases(releaseRows)
@@ -135,7 +148,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
       const draftKey = shortNovelCandidateDraftKeyV1(pending.candidate)
       const saved = await readShortAuthorDraft(scope, draftKey)
       if (!cancelled) setCandidate({ runId: pending.snapshot.run.id, kind: pending.candidate.artifactKind, draftKey, text: saved ?? JSON.stringify(pending.candidate.payload, null, 2) })
-    }).catch(cause => setError(cause instanceof Error ? cause.message : '短篇工作台初始化失败'))
+    }).catch(cause => setError(cause))
     return () => { cancelled = true; activeGeneration.current?.abort() }
   }, [reload, scope, activeStage])
 
@@ -153,8 +166,8 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     draftRead.current = request
     const initialEdit = editRevision.current
     setInstruction('')
-    setEditorText(shortNovelInitialWorkbenchTextV1(stage, production, snapshot))
-    void readShortAuthorDraft(scope, draftKey).then(saved => {
+    setEditorText(shortNovelInitialWorkbenchTextV1(stage, production, snapshot, getLang()))
+    void readShortAuthorDraft(scope, draftKey, false, getLang()).then(saved => {
       if (draftRead.current === request && initialEdit === editRevision.current && saved) {
         const draft = parseShortNovelWorkbenchDraftV1(saved)
         setEditorText(draft.text)
@@ -162,7 +175,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
       }
     }).catch(cause => { if (draftRead.current === request) setError(String(cause)) })
   }, [candidate, production, snapshot, stage, draftKey, scope, loadedOwner])
-  const persistDraft = (key:string, text:string) => queueCandidateDraftV1({key:draftPrefix+key,draft:text,debounceMs:400,persist:value=>saveShortAuthorDraft(scope,key,value),onError:cause=>setError(cause.message)})
+  const persistDraft = (key:string, text:string) => queueCandidateDraftV1({key:draftPrefix+key,draft:text,debounceMs:400,persist:value=>saveShortAuthorDraft(scope,key,value,getLang()),onError:cause=>setError(cause)})
   const editText = (text:string) => { editRevision.current++; setEditorText(text); persistDraft(draftKey, JSON.stringify({text,instruction})) }
   const editInstruction = (value:string) => { editRevision.current++; setInstruction(value); persistDraft(draftKey, JSON.stringify({text:editorText,instruction:value})) }
   const editCandidate = (text:string) => { if(candidate) { setCandidate({...candidate,text}); persistDraft(candidate.draftKey,text) } }
@@ -170,12 +183,13 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const act = async (operation: () => Promise<unknown>, followPhase = true) => {
     if (busy) return
     setBusy(true); setError('')
-    try { await flushPendingEditsV1(); await operation(); await reload(followPhase) } catch (cause) { setError(cause instanceof Error ? cause.message : '操作失败') } finally { setBusy(false) }
+    try { await flushPendingEditsV1(); await operation(); await reload(followPhase) } catch (cause) { setError(cause) } finally { setBusy(false) }
   }
 
   const generate = async (kind: ShortNovelArtifactKindV1, options: { chapterKey?: string; issueKey?: string } = {}) => {
     if (busy || candidate) return
-    if (!isAIConfigReady(aiConfig)) { setError(getAIConfigRequiredMessage(aiConfig)); return }
+    if (!isAIConfigReady(aiConfig)) { setError(new ShortNovelMessageErrorV1(aiConfig.provider === 'codex' ? 'configCodex' : ['ollama', 'custom'].includes(aiConfig.provider) ? 'configService' : 'configKey')); return }
+    const locale = getLang()
     const controller = new AbortController()
     let timedOut = false
     const timeoutId = window.setTimeout(() => { timedOut = true; controller.abort() }, 90_000)
@@ -183,15 +197,15 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     setBusy(true); setGenerating(true); setError(''); setInvalidReply(null)
     try {
       await flushPendingEditsV1()
-      const generated = await generateShortNovelCandidateV1({ scope, artifactKind: kind, chapterKey: options.chapterKey,
-        issueKey: options.issueKey, authorInstruction: shortNovelGenerationInstructionV1(kind, instruction, editorText),
+      const generated = await generateShortNovelCandidateV1({ scope, locale, artifactKind: kind, chapterKey: options.chapterKey,
+        issueKey: options.issueKey, authorInstruction: shortNovelGenerationInstructionV1(kind, instruction, editorText, locale),
         aiConfig, signal: controller.signal, onInvalidResponse: text => {
           if (activeGeneration.current === controller && !controller.signal.aborted) setInvalidReply({ scopeKey: draftPrefix, text })
         } })
       setCandidate({ runId: generated.snapshot.run.id, kind, draftKey: shortNovelCandidateDraftKeyV1(generated.candidate), text: JSON.stringify(generated.candidate.payload, null, 2) })
     } catch (cause) {
-      if (controller.signal.aborted) setError(timedOut ? '本次生成超过 90 秒，已安全停止；没有内容写入正式作品。' : '本次生成已取消；没有内容写入正式作品。')
-      else setError(cause instanceof Error ? cause.message : 'AI 候选生成失败')
+      if (controller.signal.aborted) setError(new ShortNovelMessageErrorV1(timedOut ? 'generationTimeout' : 'generationCancelled'))
+      else setError(cause)
     } finally {
       window.clearTimeout(timeoutId)
       if (activeGeneration.current === controller) activeGeneration.current = null
@@ -212,9 +226,9 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
       const plan = lastSequence === undefined
         ? await readShortNovelCandidateByRunV1(scope, runId)
         : await returnShortNovelPlanToEditingV1(scope, runId, lastSequence)
-      if (!plan || plan.candidate.artifactKind !== 'scene-plan') throw new Error('章节卡任务已变化，请重新查看。')
+      if (!plan || plan.candidate.artifactKind !== 'scene-plan') throw new ShortNovelMessageErrorV1('planTaskChanged')
       const key = shortNovelCandidateDraftKeyV1(plan.candidate)
-      const saved = await readShortAuthorDraft(scope, key, true)
+      const saved = await readShortAuthorDraft(scope, key, true, lang)
       const initial = 'authorPayload' in plan ? plan.authorPayload : plan.candidate.payload
       setCandidate({ runId, kind: 'scene-plan', draftKey: key, text: saved ?? JSON.stringify(initial, null, 2) })
     }, false)
@@ -226,9 +240,9 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   }
 
   const selectStage = (nextStage: Stage) => {
-    void flushPendingEditsV1().then(() => setStage(nextStage)).catch(cause=>setError(String(cause)))
+    void flushPendingEditsV1().then(() => setStage(nextStage)).catch(cause=>setError(cause))
     if (nextStage !== 'review' && nextStage !== 'release') return
-    void reload(false).catch(cause => setError(cause instanceof Error ? cause.message : '短篇状态刷新失败'))
+    void reload(false).catch(cause => setError(cause))
   }
 
   const saveManual = () => {
@@ -245,7 +259,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const exportRelease = (release: CreationReleaseV1, format: 'md' | 'txt' | 'json') => {
     void act(async () => {
       const manifest = await readShortNovelReleaseManifestV1(scope, release.id!)
-      const base = `${safeName(manifest.work.title)}-v${release.version}`
+      const base = `${safeName(manifest.work.title, lang)}-v${release.version}`
       if (format === 'md') download(`${base}.md`, renderShortNovelReleaseMarkdownV1(manifest), 'text/markdown')
       else if (format === 'txt') download(`${base}.txt`, renderShortNovelReleaseTextV1(manifest), 'text/plain')
       else download(`${base}.json`, renderShortNovelReleaseJsonV1(manifest), 'application/json')
@@ -254,8 +268,8 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
 
   const editingCompleted = production?.phase === 'complete' && stage !== 'release'
   const reviewStale = !!production?.latestReview && production.reviewedManuscriptHash !== snapshot?.manuscriptHash
-  const currentIndex = STAGES.findIndex(item => item.id === stage)
-  const availableStageIndex = production ? STAGES.findIndex(item => item.id === PHASE_STAGE[production.phase]) : 0
+  const currentIndex = stages.findIndex(item => item.id === stage)
+  const availableStageIndex = production ? stages.findIndex(item => item.id === PHASE_STAGE[production.phase]) : 0
   const wordCount = snapshot?.chapters.reduce((sum, chapter) => sum + chapter.wordCount, 0) ?? 0
   const percentage = snapshot ? Math.min(100, Math.round(wordCount / snapshot.work.targetWordCount * 100)) : 0
   // A different plan's successful write would stale the blocked legacy intent.
@@ -286,82 +300,86 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
       const offTarget = minimum != null && maximum != null && (characters < minimum || characters > maximum)
       return { valid: true, chapter: { characters, offTarget, target: Number.isFinite(target) ? target : null, minimum, maximum, projectedTotal } }
     } catch (cause) {
-      const planMessage = candidate.kind === 'scene-plan' && cause instanceof Error && cause.message.startsWith('[short-novel] ')
-        ? cause.message.slice('[short-novel] '.length) : undefined
+      const planMessage = candidate.kind === 'scene-plan' && cause instanceof ShortNovelMessageErrorV1
+        ? shortNovelFailureTextV1(lang, cause).replace(/^\[short-novel\] /, '') : undefined
       return { valid: false, chapter: null, planMessage }
     }
-  }, [candidate, snapshot, wordCount])
+  }, [candidate, snapshot, wordCount, lang])
   const selectedOutlineNodeId = outlineChapters.find(chapter => `chapter-${chapter.ordinal}` === selectedChapterKey)?.outlineNode.id
 
-  if (!production || !snapshot || !completion || !loadedOwner) return <div className="short-studio-loading">{error || '正在打开短篇工作台…'}</div>
+  if (!production || !snapshot || !completion || !loadedOwner) return <div className="short-studio-loading">{errorText || t('openingStudio')}</div>
 
   return <div className="short-studio" data-testid="short-novel-studio">
     <header className="short-studio-top">
-      <div>{!structured&&<><span>SHORT FICTION STUDIO</span><h2>{snapshot.work.title}</h2></>}<p>{structured ? `${snapshot.chapters.length} 章` : `独立短篇生产 · 5,000～25,000 字 · ${snapshot.chapters.length} 章`}</p></div>
-      <div className="short-progress"><strong>{wordCount.toLocaleString()} / {snapshot.work.targetWordCount.toLocaleString()} 字</strong><div><i style={{ width: `${percentage}%` }} /></div><small>目标进度 {percentage}%</small></div>
+      <div>{!structured&&<><span>{t('studioEyebrow')}</span><h2>{snapshot.work.title}</h2></>}<p>{structured ? t('chapterCountText', { p0: snapshot.chapters.length }) : t('studioScopeText', { p0: snapshot.chapters.length })}</p></div>
+      <div className="short-progress"><strong>{wordCount.toLocaleString(lang)} / {snapshot.work.targetWordCount.toLocaleString(lang)} {t('unitCharacters')}</strong><div><i style={{ width: `${percentage}%` }} /></div><small>{t('targetProgress')}{percentage}%</small></div>
     </header>
     <div className="short-studio-layout">
-      <aside className="short-stage-nav">{STAGES.map((item, index) => <button key={item.id} className={stage === item.id ? 'active' : ''} onClick={() => selectStage(item.id)}><span>{index < availableStageIndex || production.phase === 'complete' ? <Check /> : index === currentIndex ? <ChevronRight /> : index + 1}</span><div><strong>{item.label}</strong><small>{item.note}</small></div></button>)}</aside>
+      <aside className="short-stage-nav">{stages.map((item, index) => <button key={item.id} className={stage === item.id ? 'active' : ''} onClick={() => selectStage(item.id)}><span>{index < availableStageIndex || production.phase === 'complete' ? <Check /> : index === currentIndex ? <ChevronRight /> : index + 1}</span><div><strong>{item.label}</strong><small>{item.note}</small></div></button>)}</aside>
       <main className="short-stage-main">
-        {production.phase==='complete' && stage!=='release' && <section className="short-stage-heading"><p>当前草稿已完成。继续修改会重新打开草稿，已发布版本保持不变。</p><button onClick={()=>void act(()=>reopenShortNovelProductionV1({scope,expectedRevision:production.revision}),false)}>继续修改草稿</button></section>}
-        <section className={`short-stage-heading ${structured ? 'short-stage-tools' : ''}`}>{!structured&&<div><span>STEP {currentIndex + 1}</span><h3>{STAGES[currentIndex].label}</h3><p>{STAGES[currentIndex].note}</p></div>}{stage !== 'release' && (structured ? <details className="short-instruction"><summary>本步附加要求{instruction ? ' · 已填写' : '（可选）'}</summary><label>本步附加要求<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder="可选：语气、人物、禁区或本次修订要求" /></label></details> : <label>本步附加要求<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder="可选：语气、人物、禁区或本次修订要求" /></label>)}{generating && <button className="short-cancel-generation" onClick={() => activeGeneration.current?.abort()}><X />取消本次生成</button>}</section>
+        {production.phase==='complete' && stage!=='release' && <section className="short-stage-heading"><p>{t('completedDraftNotice')}</p><button onClick={()=>void act(()=>reopenShortNovelProductionV1({scope,expectedRevision:production.revision}),false)}>{t('continueEditingDraft')}</button></section>}
+        <section className={`short-stage-heading ${structured ? 'short-stage-tools' : ''}`}>{!structured&&<div><span>{t('stepNumber', { p0: currentIndex + 1 })}</span><h3>{stages[currentIndex].label}</h3><p>{stages[currentIndex].note}</p></div>}{stage !== 'release' && (structured ? <details className="short-instruction"><summary>{t('additionalRequirements')}{instruction ? t('requirementsFilled') : t('optional')}</summary><label>{t('additionalRequirements')}<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder={t('requirementsPlaceholder')} /></label></details> : <label>{t('additionalRequirements')}<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder={t('requirementsPlaceholder')} /></label>)}{generating && <button className="short-cancel-generation" onClick={() => activeGeneration.current?.abort()}><X />{t('cancelGeneration')}</button>}</section>
 
-        {candidate && <section className="short-candidate"><header><div><Sparkles /><strong>AI 创作候选</strong></div><span>尚未写入正式作品</span></header>{structured ? <ShortNovelFields kind={candidate.kind} text={candidate.text} onChange={editCandidate}/> : <textarea value={candidate.text} onChange={event => editCandidate(event.target.value)} spellCheck={false} />}
+        {candidate && <section className="short-candidate"><header><div><Sparkles /><strong>{t('creativeCandidate')}</strong></div><span>{t('notYetAdopted')}</span></header>{structured ? <ShortNovelFields kind={candidate.kind} text={candidate.text} onChange={editCandidate}/> : <textarea value={candidate.text} onChange={event => editCandidate(event.target.value)} spellCheck={false} />}
           {candidateInspection?.planBudget
             ? <PlanBudgetNotice budget={candidateInspection.planBudget} />
             : candidateInspection && <div className={`short-candidate-check ${candidateInspection.valid && !candidateInspection.chapter?.offTarget ? 'ready' : 'warning'}`} aria-live="polite">
               {!candidateInspection.valid
-                ? <><AlertTriangle /><span>{candidateInspection.planMessage ?? '候选内容尚未完整，修正后才能采纳。'}</span></>
+                ? <><AlertTriangle /><span>{candidateInspection.planMessage ?? t('candidateIncomplete')}</span></>
                 : candidateInspection.chapter ? <>
                   {candidateInspection.chapter.offTarget ? <AlertTriangle /> : <Check />}
-                  <span>本章 {candidateInspection.chapter.characters.toLocaleString()} 字{candidateInspection.chapter.target
-                    ? ` · 章节预算 ${candidateInspection.chapter.target.toLocaleString()}（建议 ${candidateInspection.chapter.minimum?.toLocaleString()}～${candidateInspection.chapter.maximum?.toLocaleString()}）` : ''}
-                    { ` · 采纳后全篇约 ${candidateInspection.chapter.projectedTotal.toLocaleString()} / ${snapshot.work.targetWordCount.toLocaleString()} 字` }
-                    {candidateInspection.chapter.offTarget && '。可先采纳，之后在正文中继续编辑。'}</span>
-                </> : <><Check /><span>请检查候选内容，确认后才会写入正式作品。</span></>}
+                  <span>{t('chapterLabel')} {candidateInspection.chapter.characters.toLocaleString(lang)} {t('unitCharacters')}
+                    {candidateInspection.chapter.target && t('chapterBudgetText', {
+                      p0: candidateInspection.chapter.target.toLocaleString(lang),
+                      p1: candidateInspection.chapter.minimum?.toLocaleString(lang) ?? '',
+                      p2: candidateInspection.chapter.maximum?.toLocaleString(lang) ?? '',
+                    })}
+                    {' '}{t('projectedTotalLabel')} {candidateInspection.chapter.projectedTotal.toLocaleString(lang)} / {snapshot.work.targetWordCount.toLocaleString(lang)} {t('unitCharacters')}
+                    {candidateInspection.chapter.offTarget && <> · {t('chapterOffTargetHelp')}</>}</span>
+                </> : <><Check /><span>{t('reviewBeforeAdopt')}</span></>}
             </div>}
-        {blockedPlan && <p role="alert">请先在下方将任务 #{blockedPlan.id} 退回查看或结束，再确认章节卡，以免旧计划失效。</p>}
-        <footer><button onClick={rejectCandidate} disabled={busy || editingCompleted}><X />放弃候选</button><button className="primary" onClick={acceptCandidate} disabled={busy || !!blockedPlan || candidateInspection?.valid === false}><Check />作者确认并采纳</button></footer></section>}
+        {blockedPlan && <p role="alert">{t('blockedPlan', { p0: String(blockedPlan.id) })}</p>}
+        <footer><button onClick={rejectCandidate} disabled={busy || editingCompleted}><X />{t('discardCandidate')}</button><button className="primary" onClick={acceptCandidate} disabled={busy || !!blockedPlan || candidateInspection?.valid === false}><Check />{t('confirmAdopt')}</button></footer></section>}
 
-        {!candidate && (stage === 'brief' || stage === 'design' || stage === 'plan') && <section className="short-json-editor"><header><div><FileJson /><strong>{stage === 'brief' ? '创作意图' : stage === 'design' ? '故事设计' : '章节卡计划'}</strong></div><button onClick={() => void generate(stage === 'brief' ? 'brief' : stage === 'design' ? 'story-design' : 'scene-plan')} disabled={busy || editingCompleted}><Sparkles />AI 生成候选</button></header>{!structured&&<p>填写这一阶段的内容，或先生成候选。确认后才会成为后续创作依据。</p>}{structured ? <ShortNovelFields kind={stage === 'brief' ? 'brief' : stage === 'design' ? 'story-design' : stage === 'plan' ? 'scene-plan' : 'continuity-review'} text={editorText} onChange={editText}/> : <textarea value={editorText} onChange={event => editText(event.target.value)} spellCheck={false} />}
+        {!candidate && (stage === 'brief' || stage === 'design' || stage === 'plan') && <section className="short-json-editor"><header><div><FileJson /><strong>{stage === 'brief' ? t('intent') : stage === 'design' ? t('storyDesign') : t('chapterCardPlan')}</strong></div><button onClick={() => void generate(stage === 'brief' ? 'brief' : stage === 'design' ? 'story-design' : 'scene-plan')} disabled={busy || editingCompleted}><Sparkles />{t('generateCandidate')}</button></header>{!structured&&<p>{t('stageHelp')}</p>}{structured ? <ShortNovelFields kind={stage === 'brief' ? 'brief' : stage === 'design' ? 'story-design' : stage === 'plan' ? 'scene-plan' : 'continuity-review'} text={editorText} onChange={editText}/> : <textarea value={editorText} onChange={event => editText(event.target.value)} spellCheck={false} />}
           {manualBudget && <PlanBudgetNotice budget={manualBudget} manual />}
-          <footer><button className="primary" onClick={saveManual} disabled={busy || editingCompleted}><Check />校验并确认本步</button></footer></section>}
+          <footer><button className="primary" onClick={saveManual} disabled={busy || editingCompleted}><Check />{t('validateConfirmStep')}</button></footer></section>}
 
-        {!structured && stage === 'plan' && <section className="short-embedded"><header><BookOpenText /><div><strong>可视大纲</strong><small>确认章节卡后仍可在这里精修标题与摘要；改动会使旧审校失效。</small></div></header><Suspense fallback={<div>加载大纲…</div>}><OutlinePanel project={project} /></Suspense></section>}
+        {!structured && stage === 'plan' && <section className="short-embedded"><header><BookOpenText /><div><strong>{t('visualOutline')}</strong><small>{t('outlineChangeNotice')}</small></div></header><Suspense fallback={<div>{t('loadingOutline')}</div>}><OutlinePanel project={project} /></Suspense></section>}
 
-        {stage === 'draft' && <><section className="short-chapter-run"><header><div><Sparkles /><strong>逐章生成</strong></div><span>每章候选单独确认，不整书覆盖</span></header><div className={structured ? "short-chapter-picker" : undefined}>{structured ? <label>章节<select aria-label="生成候选的章节" value={selectedChapterKey} onChange={event=>setSelectedChapterKey(event.target.value)}>{snapshot.chapters.map(chapter=><option key={chapter.stableKey} value={chapter.stableKey}>{chapter.title} · {chapter.wordCount.toLocaleString()} 字</option>)}</select></label> : snapshot.chapters.map(chapter => <button key={chapter.stableKey} className={selectedChapterKey === chapter.stableKey ? 'active' : ''} onClick={() => setSelectedChapterKey(chapter.stableKey)}><strong>{chapter.title}</strong><small>{chapter.wordCount.toLocaleString()} 字</small></button>)}</div><footer><button className="primary" onClick={() => void generate('chapter-draft', { chapterKey: selectedChapterKey })} disabled={busy || !!candidate || production.phase==='complete'}><Sparkles />生成所选章节候选</button></footer></section><section className="short-embedded"><header><BookOpenText /><div><strong>正文编辑器</strong><small>作者可以直接写作或继续使用现有可靠正文工具。</small></div></header><Suspense fallback={<div>加载正文…</div>}>{production.phase==='complete'?<article className="short-frozen-prose">{snapshot.chapters.filter(chapter=>chapter.stableKey===selectedChapterKey).map(chapter=><div key={chapter.stableKey}><h4>{chapter.title}</h4><p style={{whiteSpace:'pre-wrap'}}>{htmlToPlainText(chapter.contentHtml)}</p></div>)}</article>:<ChaptersListPanel project={project} initialNodeId={selectedOutlineNodeId} />}</Suspense></section></>}
+        {stage === 'draft' && <><section className="short-chapter-run"><header><div><Sparkles /><strong>{t('chapterGeneration')}</strong></div><span>{t('individualChapterConfirmation')}</span></header><div className={structured ? "short-chapter-picker" : undefined}>{structured ? <label>{t('chapter')}<select aria-label={t('chapterSelectionAria')} value={selectedChapterKey} onChange={event=>setSelectedChapterKey(event.target.value)}>{snapshot.chapters.map((chapter)=><option key={chapter.stableKey} value={chapter.stableKey}>{chapter.title} · {chapter.wordCount.toLocaleString(lang)} {t('unitCharacters')}</option>)}</select></label> : snapshot.chapters.map((chapter) => <button key={chapter.stableKey} className={selectedChapterKey === chapter.stableKey ? 'active' : ''} onClick={() => setSelectedChapterKey(chapter.stableKey)}><strong>{chapter.title}</strong><small>{chapter.wordCount.toLocaleString(lang)} {t('unitCharacters')}</small></button>)}</div><footer><button className="primary" onClick={() => void generate('chapter-draft', { chapterKey: selectedChapterKey })} disabled={busy || !!candidate || production.phase==='complete'}><Sparkles />{t('generateSelectedChapter')}</button></footer></section><section className="short-embedded"><header><BookOpenText /><div><strong>{t('proseEditor')}</strong><small>{t('manualEditorHelp')}</small></div></header><Suspense fallback={<div>{t('loadingProse')}</div>}>{production.phase==='complete'?<article className="short-frozen-prose">{snapshot.chapters.filter(chapter=>chapter.stableKey===selectedChapterKey).map(chapter=><div key={chapter.stableKey}><h4>{chapter.title}</h4><p style={{whiteSpace:'pre-wrap'}}>{htmlToPlainText(chapter.contentHtml)}</p></div>)}</article>:<ChaptersListPanel project={project} initialNodeId={selectedOutlineNodeId} />}</Suspense></section></>}
 
-        {stage === 'review' && <section className="short-review"><header><div><AlertTriangle /><strong>全篇连续性审校</strong></div><button onClick={() => void generate('continuity-review')} disabled={busy || !!candidate || production.phase==='complete'}><Sparkles />AI 全篇审校</button></header>{reviewStale && <p className="short-warning"><RefreshCw />正文或结构已变化，现有审校已失效，请重新审校。</p>}{!production.latestReview ? <div className="short-empty">还没有已确认的审校结果。可以运行只读 critic，或在下方手工记录复核结论。</div> : <><p>{production.latestReview.summary}</p><div className="short-issues">{production.latestReview.issues.map(issue => <article key={issue.stableKey} className={issue.severity}><header><span>{issue.severity}</span><strong>{issue.category}</strong><small>{issue.status}</small></header><blockquote>{issue.evidence}</blockquote><p>{issue.problem}</p><small>{issue.suggestion}</small>{issue.status === 'open' && <footer><button onClick={() => void act(() => resolveShortNovelReviewIssueV1({ scope, expectedRevision: production.revision, issueKey: issue.stableKey, decision: 'dismissed' }))}>忽略此问题</button><button onClick={() => void act(() => resolveShortNovelReviewIssueV1({ scope, expectedRevision: production.revision, issueKey: issue.stableKey, decision: 'resolved' }))}>标记已修复</button>{issue.chapterKeys[0] && <button className="primary" onClick={() => { setSelectedIssueKey(issue.stableKey); setSelectedChapterKey(issue.chapterKeys[0]); void generate('targeted-rewrite', { issueKey: issue.stableKey, chapterKey: issue.chapterKeys[0] }) }}><Sparkles />定向重写</button>}</footer>}</article>)}</div></>}<div className="short-json-editor compact"><header><div><FileJson /><strong>人工审校记录</strong></div></header>{structured ? <ShortNovelFields kind="continuity-review" text={editorText} onChange={editText}/> : <textarea value={editorText} onChange={event => editText(event.target.value)} spellCheck={false} />}<footer><button onClick={saveManual} disabled={busy || editingCompleted}><Check />确认人工审校</button></footer></div></section>}
+        {stage === 'review' && <section className="short-review"><header><div><AlertTriangle /><strong>{t('continuityReview')}</strong></div><button onClick={() => void generate('continuity-review')} disabled={busy || !!candidate || production.phase==='complete'}><Sparkles />{t('generateWholeReview')}</button></header>{reviewStale && <p className="short-warning"><RefreshCw />{t('reviewStale')}</p>}{!production.latestReview ? <div className="short-empty">{t('noConfirmedReview')}</div> : <><p>{production.latestReview.summary}</p><div className="short-issues">{production.latestReview.issues.map(issue => <article key={issue.stableKey} className={issue.severity}><header><span>{shortNovelEnumLabelV1(lang, issue.severity)}</span><strong>{shortNovelEnumLabelV1(lang, issue.category)}</strong><small>{shortNovelEnumLabelV1(lang, issue.status)}</small></header><blockquote>{issue.evidence}</blockquote><p>{issue.problem}</p><small>{issue.suggestion}</small>{issue.status === 'open' && <footer><button onClick={() => void act(() => resolveShortNovelReviewIssueV1({ scope, expectedRevision: production.revision, issueKey: issue.stableKey, decision: 'dismissed' }))}>{t('dismissIssue')}</button><button onClick={() => void act(() => resolveShortNovelReviewIssueV1({ scope, expectedRevision: production.revision, issueKey: issue.stableKey, decision: 'resolved' }))}>{t('markResolved')}</button>{issue.chapterKeys[0] && <button className="primary" onClick={() => { setSelectedIssueKey(issue.stableKey); setSelectedChapterKey(issue.chapterKeys[0]); void generate('targeted-rewrite', { issueKey: issue.stableKey, chapterKey: issue.chapterKeys[0] }) }}><Sparkles />{t('targetedRewrite')}</button>}</footer>}</article>)}</div></>}<div className="short-json-editor compact"><header><div><FileJson /><strong>{t('manualReviewRecord')}</strong></div></header>{structured ? <ShortNovelFields kind="continuity-review" text={editorText} onChange={editText}/> : <textarea value={editorText} onChange={event => editText(event.target.value)} spellCheck={false} />}<footer><button onClick={saveManual} disabled={busy || editingCompleted}><Check />{t('confirmManualReview')}</button></footer></div></section>}
 
-        {stage === 'release' && <section className="short-release"><header><div><Lock /><strong>不可变短篇版本</strong></div>{production.phase === 'complete' ? <button onClick={() => void act(() => reopenShortNovelProductionV1({ scope, expectedRevision: production.revision }))}><RefreshCw />重新打开草稿</button> : <button className="primary" onClick={() => void act(() => publishShortNovelReleaseV1({ scope, expectedRevision: production.revision }))} disabled={busy || !completion.ready}><Lock />确认并发布</button>}</header><div className={completion.ready ? 'short-gate ready' : 'short-gate'}><strong>{completion.ready ? '已达到发布条件' : '尚未达到发布条件'}</strong><span>{completion.wordCount.toLocaleString()} 字 · manuscript {completion.manuscriptHash.slice(0, 10)}</span>{completion.blockers.map(item => <p key={item}><X />{item}</p>)}{completion.warnings.map(item => <p key={item} className="warning"><AlertTriangle />{item}</p>)}</div><div className="short-release-list">{releases.length ? releases.map(release => <article key={release.id}><div><strong>v{release.version} · {release.label}</strong><small>{new Date(release.createdAt).toLocaleString()} · {release.contentHash.slice(0, 12)}</small></div><footer><button onClick={() => exportRelease(release, 'md')}><Download />Markdown</button><button onClick={() => exportRelease(release, 'txt')}><FileText />TXT</button><button onClick={() => exportRelease(release, 'json')}><FileJson />JSON</button></footer></article>) : <div className="short-empty">还没有发布版本。发布后导出只读取冻结 manifest，不会读取后来修改的草稿。</div>}</div></section>}
+        {stage === 'release' && <section className="short-release"><header><div><Lock /><strong>{t('immutableVersions')}</strong></div>{production.phase === 'complete' ? <button onClick={() => void act(() => reopenShortNovelProductionV1({ scope, expectedRevision: production.revision }))}><RefreshCw />{t('reopenDraft')}</button> : <button className="primary" onClick={() => void act(() => publishShortNovelReleaseV1({ scope, expectedRevision: production.revision }))} disabled={busy || !completion.ready}><Lock />{t('confirmPublish')}</button>}</header><div className={completion.ready ? 'short-gate ready' : 'short-gate'}><strong>{completion.ready ? t('readyToPublish') : t('notReadyToPublish')}</strong><span>{completion.wordCount.toLocaleString(lang)} {t('charactersManuscriptLabel')}{completion.manuscriptHash.slice(0, 10)}</span>{(completion.blockerNotices?.map(notice => shortNovelNoticeTextV1(lang, notice)) ?? completion.blockers).map(item => <p key={item}><X />{item}</p>)}{(completion.warningNotices?.map(notice => shortNovelNoticeTextV1(lang, notice)) ?? completion.warnings).map(item => <p key={item} className="warning"><AlertTriangle />{item}</p>)}</div><div className="short-release-list">{releases.length ? releases.map(release => <article key={release.id}><div><strong><SfProjectMessage id="/source_cc6d4ea1e502c5fdddb707ad" params={{p0: (release.version), p1: (release.label)}} /></strong><small>{new Date(release.createdAt).toLocaleString(lang)} · {release.contentHash.slice(0, 12)}</small></div><footer><button onClick={() => exportRelease(release, 'md')}><SfProjectMessage id="/source_71bf3db7b4fe58ebbb6a7fe0" params={{p0: (<Download />)}} /></button><button onClick={() => exportRelease(release, 'txt')}><SfProjectMessage id="/source_de0653d305325b6103f2d5fd" params={{p0: (<FileText />)}} /></button><button onClick={() => exportRelease(release, 'json')}><FileJson />JSON</button></footer></article>) : <div className="short-empty">{t('noVersions')}</div>}</div></section>}
       </main>
     </div>
-    {selectedIssueKey && <span className="sr-only">当前修订问题 {selectedIssueKey}</span>}
-    {error && <div className="short-error" role="alert">{error}</div>}
+    {selectedIssueKey && <span className="sr-only">{t('currentIssueLabel')}{selectedIssueKey}</span>}
+    {errorText && <div className="short-error" role="alert">{errorText}</div>}
     {invalidReply?.scopeKey === draftPrefix && invalidReply.text && <details className="short-json-editor">
-      <summary>查看未通过校验的原答</summary>
-      <p>可复制有效内容后手动补全。此原答未写入作品，也没有重新调用模型。</p>
-      <textarea readOnly aria-label="未通过校验的短篇原答" value={invalidReply.text} />
+      <summary>{t('invalidReplyTitle')}</summary>
+      <p>{t('invalidReplyHelp')}</p>
+      <textarea readOnly aria-label={t('invalidReplyLabel')} value={invalidReply.text} />
     </details>}
     {structured && tasks.length > 0 && <section className="short-task-list">
-      <h3>待处理创作任务</h3>
-      <p>恢复或结束已有任务不会重新调用模型；生成中离开页面会取消本次请求。</p>
+      <h3>{t('pendingTasks')}</h3>
+      <p>{t('taskRecoveryHelp')}</p>
       {tasks.map(task => <article key={task.id}>
-        <span>任务 #{task.id} · {task.invalidPlanBudget
-          ? `旧版未采纳这份 ${task.invalidPlanBudget.total} 字的计划。退回查看后可原样采纳或修改。`
-          : task.status}</span>
+        <span>{t('taskPrefix')}{task.id} · {task.invalidPlanBudget
+          ? t('invalidBudget', { p0: String(task.invalidPlanBudget.total) })
+          : shortNovelEnumLabelV1(lang, task.status)}</span>
         {task.invalidPlanBudget
-          ? <button disabled={busy || editingCompleted} onClick={() => editPlanTask(task.id, task.lastSequence)}>退回查看计划</button>
+          ? <button disabled={busy || editingCompleted} onClick={() => editPlanTask(task.id, task.lastSequence)}>{t('returnBudget')}</button>
           : task.editablePlan && candidate?.runId !== task.id
-          ? <button disabled={busy || editingCompleted} onClick={() => editPlanTask(task.id)}>查看这份章节卡</button>
+          ? <button disabled={busy || editingCompleted} onClick={() => editPlanTask(task.id)}>{t('viewCards')}</button>
           : <button disabled={busy || !task.canResumeAdoption} onClick={() => void act(async () => {
             await resumeShortNovelAdoptionV1(scope, task.id)
             setCandidate(null)
-          })}>继续采纳</button>}
+          })}>{t('resumeAdoption')}</button>}
         <button disabled={busy || editingCompleted} onClick={() => void act(async () => {
           await closeShortNovelTaskV1(scope, task.id, { expectedLastSequence: task.lastSequence })
           if (candidate?.runId === task.id) setCandidate(null)
-        }, false)}>结束此任务</button>
+        }, false)}>{t('closeTask')}</button>
       </article>)}
     </section>}
     {!structured && <ShortNovelShowcase />}

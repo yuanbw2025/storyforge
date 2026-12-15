@@ -1,3 +1,8 @@
+import { preserveProjectUiMessage, type ProjectUiMessage } from '../i18n/project-message-state'
+import { getLang } from '../i18n'
+import { prepareProjectCopyLocale } from '../i18n/project-copy'
+import { formatProjectCopyText as formatTownText } from '../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import {
@@ -40,7 +45,7 @@ import { EMPTY_PRODUCT_RUNTIME_STATE } from '../lib/types'
 export interface AiTownLibraryItemV1 {
   release: ProductRelease
   manifest: AiTownProductRuntimePackageV1 | null
-  error: string
+  error: ProjectUiMessage
 }
 
 interface AiTownPlayerStoreV1 {
@@ -56,7 +61,7 @@ interface AiTownPlayerStoreV1 {
   busy: boolean
   generatingRunId: number | null
   directorRunId: number | null
-  error: string
+  error: ProjectUiMessage
   load(scope: WorkspaceScope, worldGroupId: number | null, initialSessionId?: number | null): Promise<void>
   select(sessionId: number | null): Promise<void>
   start(productReleaseId: number): Promise<number>
@@ -85,7 +90,7 @@ async function readLibrary(scope: WorkspaceScope): Promise<AiTownLibraryItemV1[]
       if (parseAnyProductReleaseManifest(release.manifestJson).productType !== 'ai-town') continue
       result.push({ release, manifest: parseAiTownProductReleaseManifest(release.manifestJson), error: '' })
     } catch (reason) {
-      if (release.productType === 'ai-town') result.push({ release, manifest: null, error: reason instanceof Error ? reason.message : String(reason) })
+      if (release.productType === 'ai-town') result.push({ release, manifest: null, error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) })
     }
   }
   return result
@@ -153,14 +158,14 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
     set({ busy: true, error: '' })
     try { return await operation(isCurrent) }
     catch (reason) {
-      if (isCurrent()) set({ error: reason instanceof Error ? reason.message : String(reason) })
+      if (isCurrent()) set({ error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) })
       throw reason
     } finally { if (isCurrent()) set({ busy: false, generatingRunId: null, directorRunId: null }) }
   }
   const version = async () => {
     const scope = get().scope
     const sessionId = get().selectedSessionId
-    if (!scope || sessionId == null) throw new Error('[ai-town] 请先选择存档')
+    if (!scope || sessionId == null) throw new SfProjectCopyError("/source_cffb8ec40b3bf79a713adc58", '[ai-town] 请先选择存档')
     await readAiTownInstanceV1(scope, sessionId)
     return { sessionId, ...await readProductRuntimeStateVersion(sessionId) }
   }
@@ -186,7 +191,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       set({ scope, worldGroupId, loading: true, busy: false, generatingRunId: null, directorRunId: null, error: '',
         ...(changed ? { releases: [], sessions: [], selectedSessionId: null, ...emptySelection() } : {}) })
       try { await reload(initialSessionId, isCurrent) }
-      catch (reason) { if (isCurrent()) set({ error: reason instanceof Error ? reason.message : String(reason) }) }
+      catch (reason) { if (isCurrent()) set({ error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) }) }
       finally { if (isCurrent()) set({ loading: false }) }
     },
     select: async selectedSessionId => {
@@ -199,13 +204,13 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
         if (!scope || !sessions.some(session => session.id === selectedSessionId)) throw new Error('当前小镇没有这份存档。')
         const result = await details(scope, selectedSessionId)
         if (isCurrent()) set({ selectedSessionId, ...result })
-      } catch (reason) { if (isCurrent()) set({ error: reason instanceof Error ? reason.message : String(reason) }) }
+      } catch (reason) { if (isCurrent()) set({ error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) }) }
       finally { if (isCurrent()) set({ loading: false }) }
     },
     start: async productReleaseId => withBusy(async isCurrent => {
       const scope = get().scope
       const item = get().releases.find(candidate => candidate.release.id === productReleaseId)
-      if (!scope || !item?.manifest || item.error) throw new Error('[ai-town] 请选择有效发布')
+      if (!scope || !item?.manifest || item.error) throw new SfProjectCopyError("/source_b642cabaae3778421ade1bc6", '[ai-town] 请选择有效发布')
       const session = await createAiTownInstance({
         scope,
         productReleaseId,
@@ -225,13 +230,16 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       await refresh(isCurrent)
     }),
     direct: async aiConfig => withBusy(async isCurrent => {
+      const locale = getLang()
+      await prepareProjectCopyLocale(locale)
       const scope = get().scope
       const base = await version()
-      if (!scope) throw new Error('[ai-town] 工作区未就绪')
+      if (!scope) throw new SfProjectCopyError("/source_dea11e43c0ddaf3189c2e992", '[ai-town] 工作区未就绪')
       const generated = await generateAiTownDirectorCandidateV1({
+        locale,
         scope,
         productRuntimeSessionId: base.sessionId,
-        objective: '在当前地点、时段、事件冷却和居民生活线约束下，让小镇自然向前发展一步。',
+        objective: formatTownText(locale, "/source_ac0d5cdea0da3b5ed87d3267", '在当前地点、时段、事件冷却和居民生活线约束下，让小镇自然向前发展一步。'),
         aiConfig,
         onRunCreated: runId => { if (isCurrent()) set({ directorRunId: runId }) },
       })
@@ -244,11 +252,12 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       await refresh(isCurrent)
     }),
     sendMessage: async (message, targetResidentKey, aiConfig) => withBusy(async isCurrent => {
+      const instructionLocale = getLang()
       const scope = get().scope
       const town = get().runtimeState.town
       const interaction = get().runtimeState.interaction
       const base = await version()
-      if (!scope || !town || !interaction?.activeScene) throw new Error('[ai-town] 当前没有可用的交谈场景')
+      if (!scope || !town || !interaction?.activeScene) throw new SfProjectCopyError("/source_df709a7179c1f961fb44d296", '[ai-town] 当前没有可用的交谈场景')
       const target = resolveAiTownConversationTargetV1(town, interaction, targetResidentKey)
       if (!target) throw new Error('[ai-town] 只能和当前地点、当前场景中的居民交谈')
       const { participantKey } = target.participant
@@ -276,7 +285,8 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
             productRuntimeSessionId: base.sessionId,
             participantKey,
             skillId: 'character.ai-town-reply',
-            objective: `在后日谈小镇当下回应玩家消息 #${playerEvent.sequence}；保持自己的日程、知识边界和独立立场。`,
+            instructionLocale,
+            objective: formatTownText(instructionLocale, '/source_40891827c1b872fdf0a7d2cf', `在后日谈小镇当下回应玩家消息 #${playerEvent.sequence}；保持自己的日程、知识边界和独立立场。`, {p0: playerEvent.sequence}),
             replyToSequence: playerEvent.sequence,
             replyBudgetCost: 1,
             aiConfig,
@@ -334,7 +344,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
     }),
     forkCheckpoint: async checkpointId => withBusy(async isCurrent => {
       const checkpoint = get().checkpoints.find(item => item.id === checkpointId)
-      if (!checkpoint) throw new Error('[ai-town] 检查点不存在')
+      if (!checkpoint) throw new SfProjectCopyError("/source_9adf004b3837104c04195097", '[ai-town] 检查点不存在')
       const child = await branchProductRuntimeSession({ parentSessionId: checkpoint.sessionId, throughSequence: checkpoint.throughSequence, title: `${checkpoint.name} · 分支` })
       await reload(child.id!, isCurrent)
       return child.id!

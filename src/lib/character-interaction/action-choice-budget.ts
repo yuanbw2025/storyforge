@@ -1,9 +1,10 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** System-owned event metadata, never part of the model's action object. An
  * absent version preserves the historical two-call action/review allowance. */
 export function parseChatActionChoiceVersionV1(value: unknown): 1 | undefined {
   if (value === undefined || value === 1) return value
-  throw new Error('[chat-action-choice] 行动选择版本无效')
+  throw new SfProjectCopyError("/source_6533848b720171a0ed27df0a", '[chat-action-choice] 行动选择版本无效')
 }
 
 export function chatReviewedActionAllowanceV1(value: unknown): 2 | 3 {
@@ -36,7 +37,7 @@ export function chatActionChoiceVersionForContractV1(contract: {
     || actions[0].promptVersion === 'chat-narrative-action-v65' && reviews[0].promptVersion !== 'chat-narrative-action-review-v40'
     || reviews[0].skillId !== 'character.chat-narrative-action-review'
     || requireFixedBudgetValueV1(contract.budget.maxModelCalls) !== 3 || contract.budget.maxAttemptsPerStep !== 1) {
-    throw new Error('[chat-action-choice] 行动选择步骤与冻结预算合同不一致')
+    throw new SfProjectCopyError("/source_5b44da62976049d8c33fa104", '[chat-action-choice] 行动选择步骤与冻结预算合同不一致')
   }
   return 1
 }

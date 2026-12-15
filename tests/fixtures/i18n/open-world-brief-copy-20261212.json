@@ -1,0 +1,195 @@
+{
+  "schema": "storyforge.i18n-open-world-brief-copy.v1",
+  "date": "2026-12-12",
+  "baseCommit": "ac0b8caa1",
+  "scope": "Fixed new-brief defaults and start-session copy; capture setting at the UI boundary; existing sessions recover their original command and author draft",
+  "files": [
+    {
+      "path": "src/lib/open-world/creator-brief.ts",
+      "sha256": "cc63ae5e2ca65b8ca6bbd976da06cd4f0739cd5e2efceb4fe2093d9ccf9a0fab"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx",
+      "sha256": "31c3a82c85046a7d95973176be73905fe1d5acce78b78cc1858876e1b1e855d5"
+    },
+    {
+      "path": "tests/regression/R-OPEN-WORLD5-creator-brief.test.ts",
+      "sha256": "29f1c3e8c4802148ebe00df6d1c877e200ff7777cf07fcc1f19559878b482b5e"
+    },
+    {
+      "path": "tests/regression/R-OPEN-WORLD5-creator-brief-ui.test.tsx",
+      "sha256": "3cfa4a5393d7fbaf64d7a5abe672e662ee275df7cf0eac3efa7fc5452cb9cee7"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "8d4ad233fdad0f1defb8649231800303e78ce6f5f7edaab0f011aee46b1cd7ba"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.test.mjs",
+      "sha256": "26fc52f532cd205032242a85062a32130ed848772cc1eeb7e9ef5d5d4698f8d9"
+    }
+  ],
+  "bindings": {
+    "occurrences": 20,
+    "keys": [
+      "/source_0287fa876cb1f95f531780d9",
+      "/source_7dfde0a5dbee006231eb8596",
+      "/source_3d9162ba1a7b3c02feaefe9d",
+      "/source_16a71423f3e67d5bda62069f",
+      "/source_c099640c2ac261e20bb1e47d",
+      "/source_e80063c0ef7395e2fd2ad8ca",
+      "/source_c861effcd8fca642cd3798e6",
+      "/source_d9ddd104d8be3ae1e5d0cb85",
+      "/source_d401dfe645edcc13e1be6dc0",
+      "/source_d62ba01cd088974120680481",
+      "/source_08407109c789c59fb1673fb3",
+      "/source_c79e8435b942cd5f0458ba78",
+      "/source_eca9169ce2989083b102e703",
+      "/source_933bb967bd3f55db0f24deaa",
+      "/source_c62e9eb48dd2a70d02b968d7",
+      "/source_d1dad64ac7337498cd5bc247",
+      "/source_08157e5a8bc6778a72fd9d12",
+      "/source_bfd920b2de7b8c31c6b5fe5d",
+      "/source_9a7816cd16adafd2b7e10bc5"
+    ],
+    "bindings": [
+      {
+        "key": "/source_0287fa876cb1f95f531780d9",
+        "source": "{p0}开放世界"
+      },
+      {
+        "key": "/source_0287fa876cb1f95f531780d9",
+        "source": "{p0}开放世界"
+      },
+      {
+        "key": "/source_7dfde0a5dbee006231eb8596",
+        "source": "由作者设定主角，或从来源中选择适合承担核心目标的角色。"
+      },
+      {
+        "key": "/source_3d9162ba1a7b3c02feaefe9d",
+        "source": "在一个持续演化的世界里成长、旅行，并完成一条长期主线与多条故事线。"
+      },
+      {
+        "key": "/source_16a71423f3e67d5bda62069f",
+        "source": "主角身份必须能自然进入开场，并拥有推进核心目标的现实动机。"
+      },
+      {
+        "key": "/source_c099640c2ac261e20bb1e47d",
+        "source": "沿严格顺序主线成长并完成核心目标，同时允许探索地区故事与普通任务。"
+      },
+      {
+        "key": "/source_e80063c0ef7395e2fd2ad8ca",
+        "source": "主角的长期目标与持续演化的地区、人物和势力问题相互牵引。"
+      },
+      {
+        "key": "/source_c861effcd8fca642cd3798e6",
+        "source": "从主地图中的一个起始地区和明确可执行的首个任务开始。"
+      },
+      {
+        "key": "/source_d9ddd104d8be3ae1e5d0cb85",
+        "source": "长期主线成长"
+      },
+      {
+        "key": "/source_d401dfe645edcc13e1be6dc0",
+        "source": "重要角色与地区故事"
+      },
+      {
+        "key": "/source_d62ba01cd088974120680481",
+        "source": "自由探索与随机冒险"
+      },
+      {
+        "key": "/source_08407109c789c59fb1673fb3",
+        "source": "沉浸"
+      },
+      {
+        "key": "/source_c79e8435b942cd5f0458ba78",
+        "source": "冒险"
+      },
+      {
+        "key": "/source_eca9169ce2989083b102e703",
+        "source": "成长"
+      },
+      {
+        "key": "/source_933bb967bd3f55db0f24deaa",
+        "source": "允许在不违背来源事实的前提下补齐游戏化连接内容。"
+      },
+      {
+        "key": "/source_c62e9eb48dd2a70d02b968d7",
+        "source": "不得改写已确认来源事实、人物核心身份和世界硬规则。"
+      },
+      {
+        "key": "/source_d1dad64ac7337498cd5bc247",
+        "source": "由作者确认；默认避免露骨成人内容。"
+      },
+      {
+        "key": "/source_08157e5a8bc6778a72fd9d12",
+        "source": "为“{p0}”创建文字开放世界"
+      },
+      {
+        "key": "/source_bfd920b2de7b8c31c6b5fe5d",
+        "source": "{p0} · 开放世界会谈"
+      },
+      {
+        "key": "/source_9a7816cd16adafd2b7e10bc5",
+        "source": "选择来源：{p0}"
+      }
+    ]
+  },
+  "columns": {
+    "occurrences": 20,
+    "keys": 19,
+    "cells": 114,
+    "masterBefore": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "masterAfter": "eb6b8116c412b4733b8a32e9af5c88be476a08f7f4898d3099bf95d415c75939",
+    "rows": 78121,
+    "missing": 0,
+    "newRows": 1,
+    "oldMasterCellsPreserved": 468720,
+    "oldRuntimeCellsPreserved": 19536,
+    "newRuntimeCells": 6,
+    "apiCalls": 0,
+    "modelCalls": 0
+  },
+  "checks": {
+    "serviceCases": 8,
+    "uiCases": 10,
+    "routingCases": 188,
+    "selectedTypeFiles": 4,
+    "typeDiagnostics": 0,
+    "eslintErrors": 0,
+    "eslintWarnings": 0,
+    "changedSourceUnreviewed": 0,
+    "sourceCoverageErrors": 0,
+    "recoveryConflictFoundAndCorrected": true
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62987,
+    "coveredSourceRows": 50771,
+    "unresolvedSourceRows": 12216,
+    "retainedUnusedTranslationRows": 781,
+    "sourceOccurrences": 81295,
+    "boundOccurrences": 63783,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 16227,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 35,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "authorBoundary": {
+    "newDefaults": "current setting",
+    "explicitReset": "current setting",
+    "switchingAnOpenDraft": "preserves existing values",
+    "reopen": "recover original immutable command and saved draft",
+    "arbitraryAuthorLanguages": "unchanged"
+  },
+  "calls": {
+    "realModel": 0,
+    "translationApi": 0,
+    "foregroundWindows": 0
+  },
+  "remaining": "Unresolved source roles, language rules, tutorial and other media, platform and whole-project acceptance remain open",
+  "wholeProjectAccepted": false
+}

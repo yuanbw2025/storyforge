@@ -1,0 +1,20 @@
+Usa il kit di sviluppo storyforge-plugin-author che ti ho fornito per creare un plugin autonomo per StoryForge. Spiega il risultato nella mia lingua.
+
+Le mie esigenze (da completare):
+- Problema da risolvere e interfaccia che vorrei vedere:
+- Ambito: un’opera specifica, un mondo specifico oppure da decidere con il tuo aiuto
+- Cosa deve succedere quando l’utente fa clic:
+- Dati da salvare:
+- Eventuale necessità di IA, di un sito esterno o di un programma locale:
+- Risultato concreto che, per me, indica che il lavoro è concluso:
+- La mia versione di StoryForge, il sistema operativo e l’ambiente di sviluppo attuale (in caso di dubbi, verifica prima):
+
+Leggi prima SKILL.md, developer-kit.json e i riferimenti, le guide e gli esempi pertinenti nel pacchetto di documentazione, quindi verifica le versioni di destinazione di StoryForge e dell’SDK. Se il pacchetto non è disponibile, chiedimi prima di fornirlo o di individuare il repository StoryForge corrispondente. Non indovinare le interfacce a memoria.
+
+Dimmi prima quali requisiti sono già supportati dalle interfacce pubbliche e quali richiedono di modificare o aggiungere interfacce. Sviluppa il plugin in una directory separata, senza modificare direttamente il codice privato di StoryForge. Per i dettagli delle interfacce, fai riferimento ai tipi, ai validatori delle dichiarazioni e alle convenzioni tecniche della versione corrispondente.
+
+Eseguire create, check e pack. In un’opera di prova separata, verificare il funzionamento, il salvataggio, il ricaricamento, la disattivazione, la disinstallazione seguita dalla reinstallazione, nonché il backup e il ripristino. Se sono coinvolti aggiornamenti, dipendenze, IA o accesso alla rete, verificare anche i flussi corrispondenti. Conservare l’opera originale e le modifiche esistenti; non cancellare i dati del browser per risolvere i problemi. Contrassegnare esplicitamente come non eseguite le verifiche che non è possibile effettuare e tenere separati i risultati simulati da quelli ottenuti con modelli e servizi reali. (create/check/pack)
+
+Per la consegna finale, fornisci il pacchetto di installazione .sfplugin e la relativa somma di controllo SHA-256, il codice sorgente, le istruzioni d’uso, le dipendenze di versione, le informazioni su costi e requisiti di rete e l’elenco di ciò che è stato verificato e di ciò che non lo è stato. La mia autorizzazione riguarda solo lo sviluppo e la verifica in locale. Se serve una pubblicazione pubblica, prepara prima la voce di catalogo e i materiali per il rilascio, poi attendi che io indichi esplicitamente il canale di pubblicazione e autorizzi il rilascio prima di procedere.
+
+Segui il file SKILL.md di storyforge-plugin-author fornito e rispetta i tipi dell’API e il validatore dell’host. Crea un pacchetto indipendente che soddisfi i requisiti sopra indicati. Esegui le verifiche con dati di test isolati; non inventare mai API e non dichiarare superati test che non hai eseguito. Consegna il pacchetto installabile, il digest, il codice sorgente, le istruzioni e un resoconto veritiero dei risultati di accettazione. Prepara i materiali per la pubblicazione, ma non pubblicare nulla senza una mia esplicita indicazione.

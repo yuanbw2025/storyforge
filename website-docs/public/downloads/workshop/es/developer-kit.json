@@ -1,0 +1,2451 @@
+{
+  "format": 1,
+  "api": 1,
+  "sdk": "0.1.0",
+  "status": "development-preview",
+  "generator": "tools/plugin-sdk/build-developer-kit.mjs",
+  "generatorSha256": "1b7256a4ade5d4c3ad6594a1a6042f20e8c18b3e55d7a5dbccaab2062fb52878",
+  "hostContract": {
+    "src/lib/extensions/types.ts": "d6eaaa5a1284fcd3c91c121bf1b0971c0716b3c574e283af8085307f8187247f",
+    "src/lib/extensions/package.ts": "dd6e6d3f33898aa0bf03a4e688e2bac3c70d2f54037ce4f168f9af71022b1736",
+    "src/lib/extensions/runtime.ts": "bfe5d817e722507d2e1e5c47472bf7177495f26ab387c4f65da0ee10b213d3c5",
+    "src/lib/extensions/language.ts": "cc8bddce877d527ea83ebf77c5eac077d23c93a7cc82c8a1be234b47f0269a56",
+    "src/lib/extensions/reference-copy.ts": "13459d48fd4d665e15fc54389f50648b2e9c3c744247b6c48e54ee9878d32b34",
+    "src/i18n/reference-plugin-copy.json": "f992197989e171c656ff0311296154cbb31d9074d2e03352bac8e4abb6c01522",
+    "tools/plugin-sdk/cli.mjs": "a951f3d92f24d8b1ed9adfc9d1db264ca5ffcacf27863f375e3b9cc15ca56730"
+  },
+  "sources": {
+    "SKILL.md": {
+      "source": "tools/plugin-sdk/authoring/SKILL.md",
+      "sha256": "ffc37945bc1d648b8e2eaebc652cf8d39d17f3655c4e9e2670e4a5550d29b23d",
+      "sourceSha256": "b2705ee474b103c1d03e74041b04c49beda0e5b320df33bb593d8b53deaa3e7b",
+      "bindings": [
+        {
+          "start": 0,
+          "end": 295,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f1db29f061250f39e51bf477"
+            ]
+          ]
+        },
+        {
+          "start": 297,
+          "end": 323,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_9d31d86630656437a482bfa0"
+            ]
+          ]
+        },
+        {
+          "start": 325,
+          "end": 592,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_ac79c49cdd8e8d35aadfb284"
+            ]
+          ]
+        },
+        {
+          "start": 594,
+          "end": 625,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_7e727c0f226287e681c76729"
+            ]
+          ]
+        },
+        {
+          "start": 627,
+          "end": 1086,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_bac59b291871bf0588b09fcd"
+            ]
+          ]
+        },
+        {
+          "start": 1088,
+          "end": 1349,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_3e3e20c810e77b2b045e2472"
+            ]
+          ]
+        },
+        {
+          "start": 1351,
+          "end": 1630,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_e6db89c599f6a24730fca915"
+            ]
+          ]
+        },
+        {
+          "start": 1632,
+          "end": 1664,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_7c80e95d3cf6c37807b8f707"
+            ]
+          ]
+        },
+        {
+          "start": 1666,
+          "end": 1949,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_104dd3020beefed6b8fa6913"
+            ]
+          ]
+        },
+        {
+          "start": 1951,
+          "end": 2463,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_9f8149655703df4bfc4b07a6"
+            ]
+          ]
+        },
+        {
+          "start": 2465,
+          "end": 2841,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_7d3e258ed69e6912aaf8d8a7"
+            ]
+          ]
+        },
+        {
+          "start": 2843,
+          "end": 2871,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_e578844236dc61e8128628ea"
+            ]
+          ]
+        },
+        {
+          "start": 2873,
+          "end": 4318,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_887c129cce124135a7898fe4"
+            ]
+          ]
+        },
+        {
+          "start": 4320,
+          "end": 4341,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_e7e2c7a97f717061870f30e0"
+            ]
+          ]
+        },
+        {
+          "start": 4343,
+          "end": 4585,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f340da61286b840b0d3baea4"
+            ]
+          ]
+        },
+        {
+          "start": 4587,
+          "end": 5032,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_d034998568f3834ce1e2bd13"
+            ]
+          ]
+        },
+        {
+          "start": 5034,
+          "end": 5544,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_2572f55f1a7538aecd157a5c"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "START-HERE.md": {
+      "source": "tools/plugin-sdk/authoring/START-HERE.md",
+      "sha256": "9f6eab9c01c648e73fc7efd1d42293493a025d122dfcfc66c46fd1f026a213aa",
+      "sourceSha256": "291dbb849883a3737e01332d05c31e9c63d7be985753d155a560e0db3271bda8",
+      "bindings": [
+        {
+          "start": 0,
+          "end": 35,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_9109573dd198348ad19b33f5"
+            ]
+          ]
+        },
+        {
+          "start": 37,
+          "end": 103,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_e284adfc54a18ca44f51f669"
+            ]
+          ]
+        },
+        {
+          "start": 105,
+          "end": 461,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_218d1f3c972ddb97fd1d9094"
+            ]
+          ]
+        },
+        {
+          "start": 463,
+          "end": 858,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_2a319dfe867c49b2edfb82d5"
+            ]
+          ]
+        },
+        {
+          "start": 860,
+          "end": 1026,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_b05d9f2a8c4694ee48dd3d24"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "developer-prompt.txt": {
+      "source": "tools/plugin-sdk/authoring/developer-prompt.txt",
+      "sha256": "1a219ad37eb488dbe7c4476677496a23a2bab61db958a78f77aaa82a821b4fb8",
+      "sourceSha256": "43fe7398e2dbc7eda9432da7ae5ed455f451cff7f1b6e4e102bc36563a39329c",
+      "bindings": [
+        {
+          "start": 0,
+          "end": 76,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_483021eae396a436743e68e4"
+            ]
+          ]
+        },
+        {
+          "start": 78,
+          "end": 221,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_d45b8d105c8029082de1749c"
+            ]
+          ]
+        },
+        {
+          "start": 223,
+          "end": 350,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_27bd8384bb28cf76b19401e4"
+            ]
+          ]
+        },
+        {
+          "start": 352,
+          "end": 430,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_bdc9bf5ca807cc5df5da8d23"
+            ]
+          ]
+        },
+        {
+          "start": 432,
+          "end": 566,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_c107ea717e6f6eb21851b974"
+            ]
+          ]
+        },
+        {
+          "start": 568,
+          "end": 680,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8e00a86ac6b4139559062bbd"
+            ]
+          ]
+        },
+        {
+          "start": 682,
+          "end": 1083,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_beb764bbca3838ee2e3e957a"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "references/ACCEPTANCE.md": {
+      "source": "tools/plugin-sdk/authoring/ACCEPTANCE.md",
+      "sha256": "520858f0925b40b19efae76181a703f67912b3caed622cd7053a26e5013627f4",
+      "sourceSha256": "97a13ff984ce5bfc643dd722b9c53d1f27dd29b24ff140eb6de6853d15b15ae9",
+      "bindings": [
+        {
+          "start": 0,
+          "end": 26,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_4e50ca1e468ff195b31745aa"
+            ]
+          ]
+        },
+        {
+          "start": 28,
+          "end": 357,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_93cd5b8b5a1478696aa5249e"
+            ]
+          ]
+        },
+        {
+          "start": 359,
+          "end": 1762,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f33b27cb6babbabcfb4aa26a"
+            ]
+          ]
+        },
+        {
+          "start": 1764,
+          "end": 2084,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_fb2fd71665c5cd84ed891b12"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "references/PLUGIN-DEVELOPMENT.md": {
+      "source": "docs/guides/PLUGIN-DEVELOPMENT.md",
+      "sha256": "0a493ea71e747cec6a535b60668f522140aa2656149cf09c22f8ae432fa9ec55",
+      "sourceSha256": "7fe5d68d168a93ebc907941592daeaec26a473b4313aa9d59eb4e077cddd1129",
+      "bindings": [
+        {
+          "start": 0,
+          "end": 13,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_762177905f29e46f9c0ae561"
+            ]
+          ]
+        },
+        {
+          "start": 15,
+          "end": 129,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_0eae199c0bb42205f39fd6df"
+            ]
+          ]
+        },
+        {
+          "start": 131,
+          "end": 145,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_46f29196c8a2438dbd966b0c"
+            ]
+          ]
+        },
+        {
+          "start": 147,
+          "end": 262,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_26068f3aa28a32d961cccafc"
+            ]
+          ]
+        },
+        {
+          "start": 264,
+          "end": 484,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_dc3a5594deecce2090b126c4"
+            ]
+          ]
+        },
+        {
+          "start": 486,
+          "end": 501,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_462f422a503fcab137e7e2a8"
+            ]
+          ]
+        },
+        {
+          "start": 503,
+          "end": 645,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_cb7b7e69cf54c4530a76e4ab"
+            ]
+          ]
+        },
+        {
+          "start": 647,
+          "end": 793,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_7af3244e9b9d90dc4adfd303"
+            ]
+          ]
+        },
+        {
+          "start": 795,
+          "end": 864,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_4e3c72ff0d2b8fcb4fade9ed"
+            ]
+          ]
+        },
+        {
+          "start": 866,
+          "end": 877,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_faf47ec4e373454ab60a03bb"
+            ]
+          ]
+        },
+        {
+          "start": 879,
+          "end": 897,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_e31063b08cfca210c6c0ffa3"
+            ]
+          ]
+        },
+        {
+          "start": 1086,
+          "end": 1329,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8473720287124f00935ba659"
+            ]
+          ]
+        },
+        {
+          "start": 1331,
+          "end": 1336,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_7896e7f7bf67754f87788ee0"
+            ]
+          ]
+        },
+        {
+          "start": 1338,
+          "end": 1748,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_bc88bbe2d5631a5969ea9a6d"
+            ]
+          ]
+        },
+        {
+          "start": 1750,
+          "end": 1884,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_d1e44f10928b26fb7c1f807f"
+            ]
+          ]
+        },
+        {
+          "start": 1886,
+          "end": 2005,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_56c4b926b48354f2f77669d4"
+            ]
+          ]
+        },
+        {
+          "start": 2007,
+          "end": 2014,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8c09da601718b91edce552ba"
+            ]
+          ]
+        },
+        {
+          "start": 2016,
+          "end": 2157,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_b27a7bcb9b20cad9a0e21c5a"
+            ]
+          ]
+        },
+        {
+          "start": 2159,
+          "end": 3038,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_971af1842f2d4f3aa55d31c3"
+            ]
+          ]
+        },
+        {
+          "start": 3040,
+          "end": 3131,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f7c23962b3d9416c1f3a521c"
+            ]
+          ]
+        },
+        {
+          "start": 3133,
+          "end": 3145,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_ecc0b86561fc8040cb95c003"
+            ]
+          ]
+        },
+        {
+          "start": 3147,
+          "end": 4100,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_daf6976038bef42fe1c18d2b"
+            ]
+          ]
+        },
+        {
+          "start": 4102,
+          "end": 4208,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_48209fd904e12f06d03d41a5"
+            ]
+          ]
+        },
+        {
+          "start": 4210,
+          "end": 4401,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_15788afb35b10885637ce46a"
+            ]
+          ]
+        },
+        {
+          "start": 4403,
+          "end": 4414,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_81d195e31b369d4a73f2cf11"
+            ]
+          ]
+        },
+        {
+          "start": 4416,
+          "end": 4551,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_5df30f8fd2e10626f995dbd1"
+            ]
+          ]
+        },
+        {
+          "start": 4553,
+          "end": 4811,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_a08327a4dd681f2d864b1b32"
+            ]
+          ]
+        },
+        {
+          "start": 4813,
+          "end": 4977,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_43a3f90e2d6f2096bfc8f768"
+            ]
+          ]
+        },
+        {
+          "start": 4979,
+          "end": 5198,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_048ee62fbdb3cda3f4e38123"
+            ]
+          ]
+        },
+        {
+          "start": 5200,
+          "end": 5322,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8273272033b55081d71145ac"
+            ]
+          ]
+        },
+        {
+          "start": 5324,
+          "end": 5337,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_1e2d473e456bc21aedcbbbea"
+            ]
+          ]
+        },
+        {
+          "start": 5339,
+          "end": 5613,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_6c0493748b2c4d4dd93ac139"
+            ]
+          ]
+        },
+        {
+          "start": 5615,
+          "end": 5927,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_112c492177cd89bee1ba1472"
+            ]
+          ]
+        },
+        {
+          "start": 5929,
+          "end": 6082,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f4f5f77266a98f45fe3ffe09"
+            ]
+          ]
+        },
+        {
+          "start": 6084,
+          "end": 6351,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_222ec2db1a55f8a1fe50f0ca"
+            ]
+          ]
+        },
+        {
+          "start": 6353,
+          "end": 6618,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_4a314dc6adadf7b466bb7639"
+            ]
+          ]
+        },
+        {
+          "start": 6620,
+          "end": 6633,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_3e573cfa252c0b7534fc8dbf"
+            ]
+          ]
+        },
+        {
+          "start": 6635,
+          "end": 6642,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_22b83e2e1c07d33f9a2180f5"
+            ]
+          ]
+        },
+        {
+          "start": 6644,
+          "end": 6777,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_64efc3d580c9fdb75012ba79"
+            ]
+          ]
+        },
+        {
+          "start": 6779,
+          "end": 6933,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_720e5c056673755eb001892e"
+            ]
+          ]
+        },
+        {
+          "start": 6935,
+          "end": 7177,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8f94267b63c66b2aa0e014a8"
+            ]
+          ]
+        },
+        {
+          "start": 7179,
+          "end": 7381,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_4bd4e987ac22515c36246aa9"
+            ]
+          ]
+        },
+        {
+          "start": 7383,
+          "end": 7519,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_042f036551f69014f3538f4d"
+            ]
+          ]
+        },
+        {
+          "start": 7521,
+          "end": 7740,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f60a871cee014d63beb47823"
+            ]
+          ]
+        },
+        {
+          "start": 7742,
+          "end": 8013,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_7b592621b5cb7494c55ab531"
+            ]
+          ]
+        },
+        {
+          "start": 8015,
+          "end": 8026,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_da9960892f1dd52e93cc1c01"
+            ]
+          ]
+        },
+        {
+          "start": 8028,
+          "end": 8243,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_3166e269c07d593088a66930"
+            ]
+          ]
+        },
+        {
+          "start": 8297,
+          "end": 8501,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_3e24836ed85c074ad96ab66d"
+            ]
+          ]
+        },
+        {
+          "start": 8503,
+          "end": 8510,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_77e9a50184eedb93fad86359"
+            ]
+          ]
+        },
+        {
+          "start": 8512,
+          "end": 8636,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_38ff0962cb8eb6f42a9dc788"
+            ]
+          ]
+        },
+        {
+          "start": 8638,
+          "end": 8833,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_ddb0b66678ea8832041307bc"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "references/MCP-BRIDGE.md": {
+      "source": "tools/mcp-bridge/README.md",
+      "sha256": "2e8cbb0cf0a3320bf25933cd4da42d9d6d68ff091dfab743717b7c977df8c1be",
+      "sourceSha256": "b09f9c57450e19ce7d5feca537d6d6c80b0148b0e028ffccf3f1b63133b7f364",
+      "bindings": [
+        {
+          "start": 0,
+          "end": 12,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8bdd3362375c8062ad8a9df2"
+            ]
+          ]
+        },
+        {
+          "start": 14,
+          "end": 53,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_115b026c75ea2a24f0c782df"
+            ]
+          ]
+        },
+        {
+          "start": 55,
+          "end": 277,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_d4cf89a452cdbf45c00f2853"
+            ]
+          ]
+        },
+        {
+          "start": 279,
+          "end": 432,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_a5dac8de77f957cc20e7573a"
+            ]
+          ]
+        },
+        {
+          "start": 434,
+          "end": 572,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_edcadd50693da200c6b0e2a4"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "references/PLUGIN-WORKSHOP-V1.md": {
+      "source": "docs/roadmap/PLUGIN-WORKSHOP-V1.md",
+      "sha256": "ad3e09b6be4c4797147bc195adf4bfe38210cca751434407771a8c7529dcd589",
+      "sourceSha256": "2b4022560093bf99376b69c3598c39ce10a83e0b90324a84d3e22a576792d652",
+      "bindings": [
+        {
+          "start": 0,
+          "end": 13,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_66b27158748c24c03e19bd63"
+            ]
+          ]
+        },
+        {
+          "start": 15,
+          "end": 68,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_c66ce3168883f97cfbffffba"
+            ]
+          ]
+        },
+        {
+          "start": 70,
+          "end": 78,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f6467c82c8cbf9a196f04f6d"
+            ]
+          ]
+        },
+        {
+          "start": 80,
+          "end": 216,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_837d93ffe866aeb2692ec346"
+            ]
+          ]
+        },
+        {
+          "start": 218,
+          "end": 371,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_36b36f9f8ec11751c74a5eb5"
+            ]
+          ]
+        },
+        {
+          "start": 373,
+          "end": 380,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8f65495d13a66b0a60be6bbc"
+            ]
+          ]
+        },
+        {
+          "start": 382,
+          "end": 778,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_846047dae9c64f830108a047"
+            ]
+          ]
+        },
+        {
+          "start": 780,
+          "end": 790,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_cac2ae46a9f518a2bbe75396"
+            ]
+          ]
+        },
+        {
+          "start": 792,
+          "end": 1333,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_6c3a8f00decdb63361e90296"
+            ]
+          ]
+        },
+        {
+          "start": 1335,
+          "end": 1345,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_998eb30da42d92c7d5c7c43b"
+            ]
+          ]
+        },
+        {
+          "start": 1347,
+          "end": 1460,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_eae736a1ed849679846f3920"
+            ]
+          ]
+        },
+        {
+          "start": 1462,
+          "end": 1537,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_478ee132c039b1d06798e41c"
+            ]
+          ]
+        },
+        {
+          "start": 1540,
+          "end": 1555,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_4b9d5010949901d0b2d602f3"
+            ]
+          ]
+        },
+        {
+          "start": 1557,
+          "end": 1634,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_ff3230b3407a75dea5bb1385"
+            ]
+          ]
+        },
+        {
+          "start": 1636,
+          "end": 2267,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_a3b8345653d3c8e035571c29"
+            ]
+          ]
+        },
+        {
+          "start": 2269,
+          "end": 2400,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_5ac11c72920de94c8d25f7dd"
+            ]
+          ]
+        },
+        {
+          "start": 2402,
+          "end": 2569,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_4e899bda885814b0e57ce912"
+            ]
+          ]
+        },
+        {
+          "start": 2571,
+          "end": 2726,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f9224fa0cb6c2a524265e30c"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "references/index.d.ts": {
+      "source": "tools/plugin-sdk/index.d.ts",
+      "sha256": "d6eaaa5a1284fcd3c91c121bf1b0971c0716b3c574e283af8085307f8187247f",
+      "sourceSha256": "d6eaaa5a1284fcd3c91c121bf1b0971c0716b3c574e283af8085307f8187247f",
+      "bindings": [],
+      "retained": []
+    },
+    "LICENSE": {
+      "source": "LICENSE",
+      "sha256": "41d09918b94a1f0156b22a36a49a214c1773a6a85194274ec67cebe2f385f9c6",
+      "sourceSha256": "41d09918b94a1f0156b22a36a49a214c1773a6a85194274ec67cebe2f385f9c6",
+      "bindings": [],
+      "retained": []
+    },
+    "examples/calendar-service/manifest.json": {
+      "source": "examples/plugins/calendar-service/manifest.json",
+      "sha256": "f83a9f3e012d11df0ed475a6fd49d1bc0cd68ec83fcaaec1ffeb628e85f8c9db",
+      "sourceSha256": "5427d794a1420d27cabf5f805a21cfa28ef704f4b3d4bf69110ab86b51e8f587",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_ec51fd63fa40718e46012f09"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8c9ce16655f524d8efeb916b"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/calendar-service/src/index.tsx": {
+      "source": "examples/plugins/calendar-service/src/index.tsx",
+      "sha256": "b67e18d963d11d0696eaa33ff4a55503f8f12822228edeac3814c54a8eafe0ff",
+      "sourceSha256": "b67e18d963d11d0696eaa33ff4a55503f8f12822228edeac3814c54a8eafe0ff",
+      "bindings": [],
+      "retained": []
+    },
+    "examples/harbor-rules/assets/rules.json": {
+      "source": "examples/plugins/harbor-rules/assets/rules.json",
+      "sha256": "f01a02fcaca6dc06382f38098143c8b475b2054ee3545d2bc5b18055816c34b6",
+      "sourceSha256": "9c775a631840c1a179fb39da681562fa4deb8d6e381e96dc7a28da105494a5c5",
+      "bindings": [
+        {
+          "pointer": "/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_740f2cb6b7203d275b5febbf"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_132b67180020ddfe9c180a62"
+            ]
+          ]
+        },
+        {
+          "pointer": "/license/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_ade827f7e9e0c5b564a5906d"
+            ]
+          ]
+        },
+        {
+          "pointer": "/license/attribution",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_16be9451d6124192ce29aec0"
+            ]
+          ]
+        },
+        {
+          "pointer": "/attributes/0/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_5f9727eea22a2d18134581e7"
+            ]
+          ]
+        },
+        {
+          "pointer": "/attributes/0/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_67710d32d590a121c97d89d0"
+            ]
+          ]
+        },
+        {
+          "pointer": "/attributes/1/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_ac498cfc20c760683c0663f8"
+            ]
+          ]
+        },
+        {
+          "pointer": "/attributes/1/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_4e326f220111f07fd1eaf7e6"
+            ]
+          ]
+        },
+        {
+          "pointer": "/attributes/2/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_9e39f8203630f7204f9ea7e7"
+            ]
+          ]
+        },
+        {
+          "pointer": "/attributes/2/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_ff9479e775a76a427cea7d45"
+            ]
+          ]
+        },
+        {
+          "pointer": "/derivedStats/0/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_75ba7a572706c98eaf57aab1"
+            ]
+          ]
+        },
+        {
+          "pointer": "/derivedStats/0/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_3fa9e355f96351a884075649"
+            ]
+          ]
+        },
+        {
+          "pointer": "/derivedStats/1/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_26594e5a6385e10997bbd82b"
+            ]
+          ]
+        },
+        {
+          "pointer": "/derivedStats/1/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_a7dc7aa99881f437341ab363"
+            ]
+          ]
+        },
+        {
+          "pointer": "/diceModels/0/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_31436cb4b034f168fb6ba233"
+            ]
+          ]
+        },
+        {
+          "pointer": "/diceModels/1/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_da9ca39b6780040d6e8c939d"
+            ]
+          ]
+        },
+        {
+          "pointer": "/checks/0/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_9eb3f961a70512510d26856e"
+            ]
+          ]
+        },
+        {
+          "pointer": "/resources/0/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_59dde6608d1a47174c65a6f3"
+            ]
+          ]
+        },
+        {
+          "pointer": "/resources/0/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_085b20fe3071e30e85fa51bf"
+            ]
+          ]
+        },
+        {
+          "pointer": "/resources/1/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_41d42ade41e87ef578050949"
+            ]
+          ]
+        },
+        {
+          "pointer": "/resources/1/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_52f1e7d3699516479b5bae18"
+            ]
+          ]
+        },
+        {
+          "pointer": "/conditions/0/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_973ea026221e6205651a333b"
+            ]
+          ]
+        },
+        {
+          "pointer": "/conditions/0/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_cb204ac5f98d595caf31bee8"
+            ]
+          ]
+        },
+        {
+          "pointer": "/conditions/1/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_7012d74bb768ba0fbea3392a"
+            ]
+          ]
+        },
+        {
+          "pointer": "/conditions/1/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8664524f8fd2355bfa126e6f"
+            ]
+          ]
+        },
+        {
+          "pointer": "/conditions/2/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_67cbf2377909f865ee97e443"
+            ]
+          ]
+        },
+        {
+          "pointer": "/conditions/2/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_4db50e4c96593db5aa0b4a09"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/0/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_cd69d24f7b529097dc1a1d19"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/0/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_191c44ed154b1c5acabf6fd5"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/1/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_dfdcd4e5e7bb21697af2dd78"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/1/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_c0eaf653a35b14a6e1539ea9"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/2/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f5e0a3147eb5bb4aa26912bf"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/2/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_bd62e5a93e0a4020630ce4f6"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/3/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8226ca02ff365b0793dc16f8"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/3/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_32f96983ddd6ffdbc189cf58"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/4/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_25cf6ae88a4ec8886e4ef3a9"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/4/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_fabc500a3000736a0e94e9f2"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/5/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_96b6a8445aaf713c7761ddf6"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/5/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_31749906b77af8e1d10bda56"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/6/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_e08574120d3b42a0ce54472f"
+            ]
+          ]
+        },
+        {
+          "pointer": "/actions/6/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_e258d08cc4cec808dcbecb83"
+            ]
+          ]
+        },
+        {
+          "pointer": "/items/0/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_ab75e3b9c6db62f88ec894a5"
+            ]
+          ]
+        },
+        {
+          "pointer": "/items/0/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_919926a3e8cfd9d6cd79ea6c"
+            ]
+          ]
+        },
+        {
+          "pointer": "/items/1/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_c9c58623e1a73c873309323a"
+            ]
+          ]
+        },
+        {
+          "pointer": "/items/1/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_122435c2c864470c53c576cc"
+            ]
+          ]
+        },
+        {
+          "pointer": "/advancement/currencyName",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_00a2cc61b72e2e73ec7383c9"
+            ]
+          ]
+        },
+        {
+          "pointer": "/characterSheetUi/sections/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_86de52d178203799951d818b"
+            ]
+          ]
+        },
+        {
+          "pointer": "/characterSheetUi/sections/1/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_0193949ff79c32482f531446"
+            ]
+          ]
+        },
+        {
+          "pointer": "/characterSheetUi/sections/2/title",
+          "references": [
+            [
+              "prompts",
+              "/P07-B"
+            ]
+          ]
+        },
+        {
+          "pointer": "/compendium/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_c32cc81bb69bee6ee98901c8"
+            ]
+          ]
+        },
+        {
+          "pointer": "/compendium/0/body",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f7ec876ac95f6f54a28fa7c9"
+            ]
+          ]
+        },
+        {
+          "pointer": "/compendium/1/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_dea000a03396a67cd6e21aa5"
+            ]
+          ]
+        },
+        {
+          "pointer": "/compendium/1/body",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_e7f1a46d0f8ad1da406fc3c4"
+            ]
+          ]
+        },
+        {
+          "pointer": "/compendium/2/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_0976843617f6f776556e613a"
+            ]
+          ]
+        },
+        {
+          "pointer": "/compendium/2/body",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_eb082d10c344d38c404e5e4d"
+            ]
+          ]
+        },
+        {
+          "pointer": "/compendium/3/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_edc919b4fbc920659c199874"
+            ]
+          ]
+        },
+        {
+          "pointer": "/compendium/3/body",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_3aa71153cb3d0ca83117f559"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/harbor-rules/manifest.json": {
+      "source": "examples/plugins/harbor-rules/manifest.json",
+      "sha256": "7333fc76d6c39d26c29625183b04a5cca52546e32262baf0591b546671a03deb",
+      "sourceSha256": "80dd52af51971eba945957575d4c165d5ff105e1f97f29b13c4e98c75410de2d",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_480c1e9ad25c4d802782f1b5"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_3c97d955d9679d5c6ef0cb02"
+            ]
+          ]
+        },
+        {
+          "pointer": "/views/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f275315f5ed04920bf8582a6"
+            ]
+          ]
+        },
+        {
+          "pointer": "/rulePacks/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_a16672fda70fa732ce5b846c"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/harbor-rules/src/index.tsx": {
+      "source": "examples/plugins/harbor-rules/src/index.tsx",
+      "sha256": "c06513276eddcd4679538e4a0359672a3dc0a91625cb9ef1f17a8b79a0b449da",
+      "sourceSha256": "c06513276eddcd4679538e4a0359672a3dc0a91625cb9ef1f17a8b79a0b449da",
+      "bindings": [],
+      "retained": []
+    },
+    "examples/idea-cards/manifest.json": {
+      "source": "examples/plugins/idea-cards/manifest.json",
+      "sha256": "a3978b3433c54aa3bc90fdc7e92bba05521b57b6db330af8b93f70c4c5eeb03d",
+      "sourceSha256": "6035e922396f07f5d553dbe6cc4a1371c05c5720733d0f4a4641fa4b114c8eb7",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_db3c7d76457e9c3eee80a50d"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_df638a506a9ad8191fec9a4a"
+            ]
+          ]
+        },
+        {
+          "pointer": "/views/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_b7267bd083f992cc2b8afb72"
+            ]
+          ]
+        },
+        {
+          "pointer": "/schemas/idea/schema/properties/title/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_1c21b74c1f6d65c13a2bdef1"
+            ]
+          ]
+        },
+        {
+          "pointer": "/schemas/idea/schema/properties/premise/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_89c72ec9989b19f85842a27b"
+            ]
+          ]
+        },
+        {
+          "pointer": "/schemas/idea/schema/properties/turn/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8aa3ca79b2b5f907ebe98ef2"
+            ]
+          ]
+        },
+        {
+          "pointer": "/aiTasks/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_8158cfff51d17a38c5afd994"
+            ]
+          ]
+        },
+        {
+          "pointer": "/aiTasks/0/instruction",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_59f1499dfe2a76629d8309c6"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/idea-cards/src/index.tsx": {
+      "source": "examples/plugins/idea-cards/src/index.tsx",
+      "sha256": "64f9116323ce29cb72b57900fd308a8ba0b78de33f101fcfe41ee28393989707",
+      "sourceSha256": "64f9116323ce29cb72b57900fd308a8ba0b78de33f101fcfe41ee28393989707",
+      "bindings": [],
+      "retained": []
+    },
+    "examples/plot-flow/manifest.json": {
+      "source": "examples/plugins/plot-flow/manifest.json",
+      "sha256": "3d24c4e083d9e271108492838f9794ebbba1cab4306ae154b369601191c5290e",
+      "sourceSha256": "716fa4c732b6f57b6850427972231a219b90fab9af826c5593aa4c81b166e953",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_cc23ce19f5b4568d9b720e8f"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_de2193131fc4dd6b429637bd"
+            ]
+          ]
+        },
+        {
+          "pointer": "/views/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_63b1cc8c8ee92d0beca94467"
+            ]
+          ]
+        },
+        {
+          "pointer": "/flows/0/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_9303826f240f4bcb146dfc0a"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/plot-flow/src/index.tsx": {
+      "source": "examples/plugins/plot-flow/src/index.tsx",
+      "sha256": "ffa48ee0f92ee27e23c5d383a52e211fd3d6f20a4cd44c345e15c1df20a510d0",
+      "sourceSha256": "ffa48ee0f92ee27e23c5d383a52e211fd3d6f20a4cd44c345e15c1df20a510d0",
+      "bindings": [],
+      "retained": []
+    },
+    "examples/prompt-cards/manifest.json": {
+      "source": "examples/plugins/prompt-cards/manifest.json",
+      "sha256": "92973ce12e523eeb5d6506d906d6f7efb4900e9dba6027eaf4a86c77fa01d9dc",
+      "sourceSha256": "badab0ad5fb1b1ba5104dd594b84eac996fbbcb956616b3e34b55ec189eee5ae",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_f7d49940720731ed10d40113"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_c7c6f32e9edec81c84cf96ed"
+            ]
+          ]
+        },
+        {
+          "pointer": "/content/0/payload/text",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_ae2b648be5aff7cd6d51cc92"
+            ]
+          ]
+        },
+        {
+          "pointer": "/content/1/payload/text",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_40d81a89484f5fee1c314852"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/research-desk/manifest.json": {
+      "source": "examples/plugins/research-desk/manifest.json",
+      "sha256": "44f9d985e8c2d0959695f1ac237e0688b52c8c5dc8eb889cb3c155bd18fc928f",
+      "sourceSha256": "a66ec09c67ca5bbdb073d75a13124cfbfd71f5f836675113c0a3103993654267",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_2baddaa3ca2ab54d95456542"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_861b46645b020109b28ad202"
+            ]
+          ]
+        },
+        {
+          "pointer": "/views/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_2baddaa3ca2ab54d95456542"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/research-desk/src/index.tsx": {
+      "source": "examples/plugins/research-desk/src/index.tsx",
+      "sha256": "1e9e402951c8e3fa0d6941056f417727d0346028807a6bf4b5527c1fd106f7f2",
+      "sourceSha256": "1e9e402951c8e3fa0d6941056f417727d0346028807a6bf4b5527c1fd106f7f2",
+      "bindings": [],
+      "retained": [
+        {
+          "start": 709,
+          "end": 828,
+          "reason": "protocol-url-template"
+        }
+      ]
+    },
+    "examples/story-board/manifest.json": {
+      "source": "examples/plugins/story-board/manifest.json",
+      "sha256": "769de1589054acaaed1ae778b82a72c17c6b3bdc63f5f29e7b2a691b30c1b53c",
+      "sourceSha256": "dda01aec7fe476b163f8260c041a0422c9deda643edd30fed5d529a6d86960ca",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_4b037086961b33dbd9dfa142"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_e9f16f39147957f388ee83ee"
+            ]
+          ]
+        },
+        {
+          "pointer": "/views/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_4b037086961b33dbd9dfa142"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/story-board/src/index.tsx": {
+      "source": "examples/plugins/story-board/src/index.tsx",
+      "sha256": "f5dfb87cf477b2a524bb1f755173e160bd8399368d47ec59c21e2e3c08897de9",
+      "sourceSha256": "f5dfb87cf477b2a524bb1f755173e160bd8399368d47ec59c21e2e3c08897de9",
+      "bindings": [],
+      "retained": []
+    },
+    "examples/tool-desk/manifest.json": {
+      "source": "examples/plugins/tool-desk/manifest.json",
+      "sha256": "fe08e2b46a4ba72945a4a88cc536e5bddc6524d116c4219291d85c0a26f9b02b",
+      "sourceSha256": "34d2d39aa3590aee449c38d1b9c9090a8cf1b4f950b3c41a3bdd16a8d5e809e1",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_5f9de63a846c223e108301e6"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_308bd3b50288ce585cb4b334"
+            ]
+          ]
+        },
+        {
+          "pointer": "/views/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_5f9de63a846c223e108301e6"
+            ]
+          ]
+        },
+        {
+          "pointer": "/connectors/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_a29db38bcd5cbdeba4c8842e"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/tool-desk/src/index.tsx": {
+      "source": "examples/plugins/tool-desk/src/index.tsx",
+      "sha256": "aaa72a07f1fa6267bcbd8d4c90ae6f21c1331f8f31226baa047ec29ace2df436",
+      "sourceSha256": "aaa72a07f1fa6267bcbd8d4c90ae6f21c1331f8f31226baa047ec29ace2df436",
+      "bindings": [],
+      "retained": []
+    },
+    "examples/world-festivals/manifest.json": {
+      "source": "examples/plugins/world-festivals/manifest.json",
+      "sha256": "43010eae04b0fc8df4c4374fa0d55b5369e6a530d3577ef16349114eb58bc52f",
+      "sourceSha256": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_cb5fdeb2b861b6511c873d02"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_c86e942fe5f1a93765aed368"
+            ]
+          ]
+        },
+        {
+          "pointer": "/views/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_cb5fdeb2b861b6511c873d02"
+            ]
+          ]
+        },
+        {
+          "pointer": "/worldSemantics/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_c1a2a527b559c7d177a0844c"
+            ]
+          ]
+        },
+        {
+          "pointer": "/content/0/payload/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_fe4b6afae7525d0447321a70"
+            ]
+          ]
+        },
+        {
+          "pointer": "/content/0/payload/summary",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_87571fc634bd97ca84fd3e47"
+            ]
+          ]
+        },
+        {
+          "pointer": "/content/0/payload/customs",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_bce1845c2c12c2b23882efcb"
+            ]
+          ]
+        },
+        {
+          "pointer": "/content/0/payload/season",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_cad2a37506637a5ac2a0058c"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/world-festivals/src/index.tsx": {
+      "source": "examples/plugins/world-festivals/src/index.tsx",
+      "sha256": "8998080a3ab3c2d0a87c7c6e76facda965acdcd022c98abaaffa2006b0c37b7d",
+      "sourceSha256": "8998080a3ab3c2d0a87c7c6e76facda965acdcd022c98abaaffa2006b0c37b7d",
+      "bindings": [],
+      "retained": []
+    },
+    "examples/world-timeline/manifest.json": {
+      "source": "examples/plugins/world-timeline/manifest.json",
+      "sha256": "a693e8b094cfaac851494de18a08e6b657f73b3f035abda9b81efcd021360450",
+      "sourceSha256": "0421e82b246992ceab7500ab4340d61ae092451ac01c808ed0bc513423a4cee0",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_301ba0dd0cc235d2212e06da"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_477a0ba3f84310c80b3535a5"
+            ]
+          ]
+        },
+        {
+          "pointer": "/views/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_301ba0dd0cc235d2212e06da"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/world-timeline/src/index.tsx": {
+      "source": "examples/plugins/world-timeline/src/index.tsx",
+      "sha256": "800eb402532a569e56adb193cec0b92ba8fde04109134794db87b8a456c860f5",
+      "sourceSha256": "800eb402532a569e56adb193cec0b92ba8fde04109134794db87b8a456c860f5",
+      "bindings": [],
+      "retained": []
+    },
+    "examples/writer-bundle/manifest.json": {
+      "source": "examples/plugins/writer-bundle/manifest.json",
+      "sha256": "3b26bef9ee87e7ebdaf084c9faff8f8623535c1b27b61f287e7371574f0ccfea",
+      "sourceSha256": "9602734717027d01aaaa384685cfa252190a728f2b2d453687fb922ddcd267fd",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_2263c2a4fa07ed0fe51377ca"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_bf7d69051c44d7ea5130c22d"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/writing-notes/manifest.json": {
+      "source": "examples/plugins/writing-notes/manifest.json",
+      "sha256": "0a69af5f132f59785e30627500373b2e258a9e48acc1de81dec4bb2a21a7b8dc",
+      "sourceSha256": "470403d00adf4d8d6b5417d87c9061dfc3d024b46eabbf44c0a2828431512ff0",
+      "bindings": [
+        {
+          "pointer": "/name",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_429b3256014adeace3122f2a"
+            ]
+          ]
+        },
+        {
+          "pointer": "/description",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_0d9918028eab76352972d04f"
+            ]
+          ]
+        },
+        {
+          "pointer": "/views/0/title",
+          "references": [
+            [
+              "domain:project-source",
+              "/source_429b3256014adeace3122f2a"
+            ]
+          ]
+        }
+      ],
+      "retained": []
+    },
+    "examples/writing-notes/src/index.tsx": {
+      "source": "examples/plugins/writing-notes/src/index.tsx",
+      "sha256": "910016b5508a42a84449ba1b1f19e9384ddd7f49f4d517a52fbd3b7fdc7959ed",
+      "sourceSha256": "910016b5508a42a84449ba1b1f19e9384ddd7f49f4d517a52fbd3b7fdc7959ed",
+      "bindings": [],
+      "retained": []
+    },
+    "guides/ai.md": {
+      "source": "website-docs/es/workshop/ai.md",
+      "sha256": "ec8a2b1abe3a0143fd458100c439adb84c61cd03561d2994d52adfeab2de1a5c",
+      "sourceSha256": "4d0c34551f116a7e4643c5721bc212692a037547f604db57ddd449f1642e1afb",
+      "bindings": [],
+      "derivedGuide": true
+    },
+    "guides/develop.md": {
+      "source": "website-docs/es/workshop/develop.md",
+      "sha256": "c185c1545d109fb6aa3683d28ceed66ab6b3acba528aab5c9c586002c536a059",
+      "sourceSha256": "740d6ea8ce44e865e6a0b745b3afb7b1c0a117814afc7529ad7bf9f8fadcda80",
+      "bindings": [],
+      "derivedGuide": true
+    },
+    "guides/index.md": {
+      "source": "website-docs/es/workshop/index.md",
+      "sha256": "56bbc303fe9538c2a4f0468294fe1fa2d3f3ce52b8cc21c139dfdbc1f8073250",
+      "sourceSha256": "9ed833460c33008f5e5b9c473a7829401b24e444ebed8da3e46a4f418558d733",
+      "bindings": [],
+      "derivedGuide": true
+    },
+    "guides/install.md": {
+      "source": "website-docs/es/workshop/install.md",
+      "sha256": "4883ae4e732c0707004584a0a297e752c6874a8610257c49f543158c318999f7",
+      "sourceSha256": "d510469a741ba77d4d91ff8152e4570a9399de0336847b8ce81d829e1de6bea6",
+      "bindings": [],
+      "derivedGuide": true
+    },
+    "guides/publish.md": {
+      "source": "website-docs/es/workshop/publish.md",
+      "sha256": "5dd0e397f84c68088f6206b9d31a24b2c34b26b7629d06aba582a09cc96115c0",
+      "sourceSha256": "0cd3c4949bf9c82e94d5d791b87d1d4f018e8c00308eeb5118b7a3888cbc3226",
+      "bindings": [],
+      "derivedGuide": true
+    },
+    "guides/troubleshooting.md": {
+      "source": "website-docs/es/workshop/troubleshooting.md",
+      "sha256": "6313b06591a51ef7f414b58132eb782465f4363e7aae233264b9772dec7d813a",
+      "sourceSha256": "c1182155ba6588081774dd43a72395b24e07cd7c6baf8cbe776a3ff0f50ddebc",
+      "bindings": [],
+      "derivedGuide": true
+    },
+    "guides/en/ai.md": {
+      "source": "website-docs/en/workshop/ai.md",
+      "sha256": "bc7abf1cadfe02bd780c64b98906c2037dddfb801f3b50c3c9da9e3f7c9fd75b"
+    },
+    "guides/en/develop.md": {
+      "source": "website-docs/en/workshop/develop.md",
+      "sha256": "dfbe426d7b87f74ad93d7937bd922272fe05164eb3039c8f1441285ec113ebcd"
+    },
+    "guides/en/index.md": {
+      "source": "website-docs/en/workshop/index.md",
+      "sha256": "9f5f1c2b513549fb90613c8ea27f9055763d7880da56f0cad7a7afa28877cf91"
+    },
+    "guides/en/install.md": {
+      "source": "website-docs/en/workshop/install.md",
+      "sha256": "88a56ec97a2d202936139eb7367c2e0b7ef3a7f928e320d43bee2d6db442533f"
+    },
+    "guides/en/publish.md": {
+      "source": "website-docs/en/workshop/publish.md",
+      "sha256": "2b15c305256574999de2ea332ca16729328ee8ca0b80bd509c097c8d8823dea4"
+    },
+    "guides/en/troubleshooting.md": {
+      "source": "website-docs/en/workshop/troubleshooting.md",
+      "sha256": "cd77bd65e834ce7d30ac1f8bdc177282eef47615957f0b945a5b2e4e6937d872"
+    },
+    "guides/fr/ai.md": {
+      "source": "website-docs/fr/workshop/ai.md",
+      "sha256": "285da2c6293b6394fc9d62d7df1221c4336b3c958747cd64bc50f48122d87178"
+    },
+    "guides/fr/develop.md": {
+      "source": "website-docs/fr/workshop/develop.md",
+      "sha256": "52445f7c766d9a8448be1fcb846d810b15d5c5c8d2be1771821dace916e251a8"
+    },
+    "guides/fr/index.md": {
+      "source": "website-docs/fr/workshop/index.md",
+      "sha256": "b85aeeae289648971fde5f8baa3a3abb1f18745dcccd8230907c9e6e0687203e"
+    },
+    "guides/fr/install.md": {
+      "source": "website-docs/fr/workshop/install.md",
+      "sha256": "c11b91f59b1b7c1cd4e8429626cdb3944ecaf975b9d2010343a6833a1a9da131"
+    },
+    "guides/fr/publish.md": {
+      "source": "website-docs/fr/workshop/publish.md",
+      "sha256": "52e8f48c2ecb1536b5dae75860de9a3c26a766a4372c800296a0c31f7d83d1c8"
+    },
+    "guides/fr/troubleshooting.md": {
+      "source": "website-docs/fr/workshop/troubleshooting.md",
+      "sha256": "122e510fdedebcce65de3f9d895cad2c48786689f7f3aea2c93e07fe1c20c737"
+    },
+    "guides/de/ai.md": {
+      "source": "website-docs/de/workshop/ai.md",
+      "sha256": "113d5d5deb186fcc71f65bc50019f90074f2bb2e807f34a0d7116cc4e8e8e11a"
+    },
+    "guides/de/develop.md": {
+      "source": "website-docs/de/workshop/develop.md",
+      "sha256": "65857a100dceeb07ca8ed777acb84ca2d0f237f0ad6d2c0578ca83c2ef49db88"
+    },
+    "guides/de/index.md": {
+      "source": "website-docs/de/workshop/index.md",
+      "sha256": "8317b0b2e20c07580f2e7aa6ee6557775ddf88f7be0cf35e42734b08e6ae18da"
+    },
+    "guides/de/install.md": {
+      "source": "website-docs/de/workshop/install.md",
+      "sha256": "baa58530321f85a84fd61a73c4e9e30b750db90d8641563319c7bf3af880b527"
+    },
+    "guides/de/publish.md": {
+      "source": "website-docs/de/workshop/publish.md",
+      "sha256": "bdc80008f021c55ee6fbcac143db04dd2ed0a9fcbad78ccd879d377ffb6ab356"
+    },
+    "guides/de/troubleshooting.md": {
+      "source": "website-docs/de/workshop/troubleshooting.md",
+      "sha256": "23318f469af3e24607e9bcd37428042c82fbbc34817d257a8a0e277aed7766af"
+    },
+    "guides/it/ai.md": {
+      "source": "website-docs/it/workshop/ai.md",
+      "sha256": "68675d7337e6ae893cba2975455000ed06924829b62844c9edec8379149471fc"
+    },
+    "guides/it/develop.md": {
+      "source": "website-docs/it/workshop/develop.md",
+      "sha256": "656141c8d5e78c86ac3f42d365b7e87fb6455f66e8a7a76b82c60ff4384b3b1d"
+    },
+    "guides/it/index.md": {
+      "source": "website-docs/it/workshop/index.md",
+      "sha256": "6faae9654367b4a5fd130b8bf9a5105eb051dd51e2be9d1366d77b3d7512f7d8"
+    },
+    "guides/it/install.md": {
+      "source": "website-docs/it/workshop/install.md",
+      "sha256": "6a330f404e39d80244aad9cfcdfb28e9e5bf7c18cc39099527623f5942b3ebe5"
+    },
+    "guides/it/publish.md": {
+      "source": "website-docs/it/workshop/publish.md",
+      "sha256": "180031497db64ccc3ff16b6e9325e61964949832a3f36f35bdd89a8488a67e03"
+    },
+    "guides/it/troubleshooting.md": {
+      "source": "website-docs/it/workshop/troubleshooting.md",
+      "sha256": "bf9795682492f439e0e1122d52de852226a9002f61b7109dcf21c4e17b4ec8ea"
+    },
+    "guides/es/ai.md": {
+      "source": "website-docs/es/workshop/ai.md",
+      "sha256": "4d0c34551f116a7e4643c5721bc212692a037547f604db57ddd449f1642e1afb"
+    },
+    "guides/es/develop.md": {
+      "source": "website-docs/es/workshop/develop.md",
+      "sha256": "740d6ea8ce44e865e6a0b745b3afb7b1c0a117814afc7529ad7bf9f8fadcda80"
+    },
+    "guides/es/index.md": {
+      "source": "website-docs/es/workshop/index.md",
+      "sha256": "9ed833460c33008f5e5b9c473a7829401b24e444ebed8da3e46a4f418558d733"
+    },
+    "guides/es/install.md": {
+      "source": "website-docs/es/workshop/install.md",
+      "sha256": "d510469a741ba77d4d91ff8152e4570a9399de0336847b8ce81d829e1de6bea6"
+    },
+    "guides/es/publish.md": {
+      "source": "website-docs/es/workshop/publish.md",
+      "sha256": "0cd3c4949bf9c82e94d5d791b87d1d4f018e8c00308eeb5118b7a3888cbc3226"
+    },
+    "guides/es/troubleshooting.md": {
+      "source": "website-docs/es/workshop/troubleshooting.md",
+      "sha256": "c1182155ba6588081774dd43a72395b24e07cd7c6baf8cbe776a3ff0f50ddebc"
+    }
+  },
+  "locale": "es",
+  "translationProjection": {
+    "projectorSha256": "4d0be938e58e83b17a9d28d57c90fc990b0164b7ba41ca78fa55737c00cd3409",
+    "resourceHash": "335e6cb6e489d2e515093aba6e1525199f3da03592802f57811984ed2921d340"
+  }
+}

@@ -165,7 +165,7 @@ describe('047 actual consumers keep their content authority', () => {
     expect(raw.host.querySelector('[data-input-area-layout]')!.getAttribute('data-input-area-layout')).toBe('world.divine/raw')
   })
   it('does not infer StoryCore admission from skillId and keeps the exact serialized content edit', async () => {
-    const payload = { skillId: 'world-origin.story-core', storyCoreField: 'theme', label: '主题' } as ComponentProps<typeof CandidateDraftEditor>['payload']
+    const payload = { version: 1, taskId: 'story-theme-fixture', agentId: 'world-origin', skillId: 'world-origin.story-core', storyCoreField: 'theme', label: '主题', contextSources: [], baseSnapshot: {} } satisfies ComponentProps<typeof CandidateDraftEditor>['payload']
     const change = vi.fn(), value = JSON.stringify({ field: 'theme', value: '旧主题' })
     const off = await mount(<CandidateDraftEditor payload={payload} value={value} disabled={false} onChange={change} inputAreaField="story.theme" />)
     expect(off.host.querySelector('[data-input-area-layout]')).toBeNull()

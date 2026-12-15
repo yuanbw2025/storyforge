@@ -8,6 +8,7 @@ export interface ClientUpdateState {
   version?: string
   progress?: number
   error?: string
+  errorKey?: string
   supported?: boolean
   mcpUpdateReceipts?: boolean
   updateOutcome?: ClientUpdatePhase | 'changed' | 'busy'
@@ -35,6 +36,8 @@ export interface DesktopRestartRequest {
 }
 
 export interface ClientBridge {
+  getLanguage?(): Promise<{ locale?: string | null }>
+  setLanguage?(value: { locale: import('../../i18n/catalog').LangCode }): Promise<void>
   diagnosticContext?(value: { enabled: boolean; trail: import('../diagnostics/diagnostic-context').DiagnosticStep[] }): Promise<void>
   http?: import('./android-fetch').NativeHttp
   mcp?(message: import('../storyforge-mcp/channel').McpWindowMessage): Promise<unknown>
@@ -49,15 +52,19 @@ export interface ClientBridge {
   subscribe(listener: (state: ClientUpdateState) => void): (() => void) | Promise<() => void>
 }
 declare global { interface Window { storyforgeClient?: ClientBridge } }
+let androidClient: ClientBridge | undefined
 
 export async function getClientBridge(): Promise<ClientBridge | undefined> {
   if (window.storyforgeClient) return window.storyforgeClient
   if (import.meta.env.MODE !== 'android') return undefined
+  if (androidClient) return androidClient
   const { registerPlugin } = await import('@capacitor/core')
   const plugin = registerPlugin<ClientBridge & {
     addListener(event: string, listener: (state: ClientUpdateState) => void): Promise<{ remove(): Promise<void> }>
   }>('ClientUpdate')
-  return {
+  androidClient = {
+    getLanguage: () => plugin.getLanguage!(),
+    setLanguage: value => plugin.setLanguage!(value),
     getState: () => plugin.getState(), check: () => plugin.check(),
     download: () => plugin.download(), install: () => plugin.install(),
     subscribe: async listener => {
@@ -65,4 +72,5 @@ export async function getClientBridge(): Promise<ClientBridge | undefined> {
       return () => { void handle.remove() }
     },
   }
+  return androidClient
 }

@@ -1,3 +1,7 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Explicit human request → one original local Run → domain authorization. No model transport. */
 import type { WorkspaceScope } from '../types'
@@ -33,21 +37,21 @@ export interface TtrpgOpenPublicSituationAuthorizationInputV1 extends FormalTtrp
 }
 export async function createTtrpgOpenPublicSituationAuthorizationV1(input: TtrpgOpenPublicSituationAuthorizationInputV1) {
   input = { ...input, scope: { ...input.scope } }
-  if (input.includeRuntimeEntities !== undefined && typeof input.includeRuntimeEntities !== 'boolean') p.fail('请明确选择是否使用本局共同可知的已创建实例')
+  if (input.includeRuntimeEntities !== undefined && typeof input.includeRuntimeEntities !== 'boolean') p.fail(new SfForwardedCopy("/source_333b19b4e2c2a5d62091aafe",'请明确选择是否使用本局共同可知的已创建实例'))
   const policy = TTRPG_OPEN_PUBLIC_SITUATION_REQUEST_POLICY_V1
-  p.literal(input.sharingDecision, policy.sharingDecision, '明确共享本次输入')
-  const delegationDecision = p.oneOf(input.delegationDecision, policy.delegationDecisions, '本次采用选择')
-  if (typeof input.rawInput !== 'string' || !input.rawInput.trim() || input.rawInput.length > 20_000) p.fail('本次共享输入为空或过长')
-  const rawInput = input.rawInput, viewerKey = p.key(input.viewerKey, 'public requester'), authorizationCommandId = p.key(input.commandId, 'public authorization command')
-  const model = p.record(input.modelIdentity, ['provider', 'model'], 'public model identity')
-  if (typeof model.provider !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(model.provider)) p.fail('public model provider: 无效身份')
-  const modelIdentity = { provider: model.provider, model: p.text(model.model, 'public model', 200) }
-  const maximumOutputTokens = p.integer(input.maximumOutputTokens, 'public output limit', 1), maximumCostUsd = p.number(input.maximumCostUsd, 'public cost limit', 0, 1000)
+  p.literal(input.sharingDecision, policy.sharingDecision, new SfForwardedCopy2("/source_942ff4a3fbde2e4733001f81",'明确共享本次输入'))
+  const delegationDecision = p.oneOf(input.delegationDecision, policy.delegationDecisions, new SfForwardedCopy2("/source_787dc30415d83bbc00d2296a",'本次采用选择'))
+  if (typeof input.rawInput !== 'string' || !input.rawInput.trim() || input.rawInput.length > 20_000) p.fail(new SfForwardedCopy("/source_8472b231a59984ee2c8c783c",'本次共享输入为空或过长'))
+  const rawInput = input.rawInput, viewerKey = p.key(input.viewerKey, new SfForwardedCopy3("/source_ce1f4b2795e325f21eab30cc",'public requester')), authorizationCommandId = p.key(input.commandId, new SfForwardedCopy3("/source_91dd75a45246184aa36418f4",'public authorization command'))
+  const model = p.record(input.modelIdentity, ['provider', 'model'], new SfForwardedCopy2("/source_9354a403e1b4ae285b1c57ae",'public model identity'))
+  if (typeof model.provider !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(model.provider)) p.fail(new SfForwardedCopy("/source_c5d3e157453b28938cb30e20",'public model provider: 无效身份'))
+  const modelIdentity = { provider: model.provider, model: p.text(model.model, new SfForwardedCopy2("/source_b50f072b44db3d8d1ab91955",'public model'), 200) }
+  const maximumOutputTokens = p.integer(input.maximumOutputTokens, new SfForwardedCopy2("/source_54e60aee5804914d3b333f28",'public output limit'), 1), maximumCostUsd = p.number(input.maximumCostUsd, new SfForwardedCopy2("/source_75e11255cd9d7dadd01e749b",'public cost limit'), 0, 1000)
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, authorizationCommandId]).first()
   if (prior) {
     await assertInstanceBinding(input.sessionId, input.scope)
     const current = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
-    if (!current?.authorization) throw new Error('[ttrpg-public-situation] 当前本人席位未获授权')
+    if (!current?.authorization) throw new SfProjectCopyError("/source_ad993ad5d30d216602cc7c2a", '[ttrpg-public-situation] 当前本人席位未获授权')
     assertTtrpgOpenAuthorizationCurrentV1({ authorization: current.authorization,
       participants: await readTtrpgSessionParticipantsV2(input.sessionId), viewerKey })
     assertTtrpgOpenHumanHostV1(current.authorization, viewerKey)
@@ -61,14 +65,14 @@ export async function createTtrpgOpenPublicSituationAuthorizationV1(input: Ttrpg
       || current.authorization.revision !== b.authorizationRevision
       || canonicalStringify(grant.modelIdentity) !== canonicalStringify(modelIdentity) || grant.budget.maximumOutputTokens !== maximumOutputTokens
       || grant.budget.maximumCostUsd !== maximumCostUsd || !owner || owner.portableRuntimeOriginJson !== undefined || owner.contractHash !== grant.run.contractHash) {
-      throw new Error('[ttrpg-public-situation] 原命令已绑定其他请求，或导入记录不具有活授权')
+      throw new SfProjectCopyError("/source_99232985a1c0f4289a5d6743", '[ttrpg-public-situation] 原命令已绑定其他请求，或导入记录不具有活授权')
     }
     return { runId: grant.run.runId, requestKey: b.requestKey, epochKey: b.authorizationEpochKey, grant, event: prior }
   }
   const context = await loadTtrpgOpenPublicSituationContextV1({ ...input, actorKey: 'gm' }, input.includeRuntimeEntities ? 'current-common-entities' : undefined)
-  if (context.readEvidence.sequence !== input.baseSequence || context.readEvidence.stateHash !== input.baseStateHash) throw new Error('[ttrpg-public-situation] 本次请求入口已变化')
+  if (context.readEvidence.sequence !== input.baseSequence || context.readEvidence.stateHash !== input.baseStateHash) throw new SfProjectCopyError("/source_1743d4fdaf42c69f1dc7e349", '[ttrpg-public-situation] 本次请求入口已变化')
   const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
-  if (!runtime?.authorization || !runtime.openRun || runtime.openRun.coordination.activeEpochKey !== null) throw new Error('[ttrpg-public-situation] 需要独立空闲窗口')
+  if (!runtime?.authorization || !runtime.openRun || runtime.openRun.coordination.activeEpochKey !== null) throw new SfProjectCopyError("/source_7d208c7d0ff15fc1ece24e10", '[ttrpg-public-situation] 需要独立空闲窗口')
   assertTtrpgOpenSituationEpochAuthorityV1(runtime, viewerKey)
   const seat = assertTtrpgOpenAuthorizationCurrentV1({ authorization: runtime.authorization,
     participants: await readTtrpgSessionParticipantsV2(input.sessionId), viewerKey })
@@ -79,7 +83,7 @@ export async function createTtrpgOpenPublicSituationAuthorizationV1(input: Ttrpg
   // Replayed grants return above with their exact original limits unchanged.
   const maximumInputTokens = epochBudget.maximumTokens - maximumOutputTokens - 2000
   if (epochBudget.maximumCalls !== 1 || maximumInputTokens < 1
-    || maximumCostUsd > epochBudget.maximumCostUsd) throw new Error('[ttrpg-public-situation] 本次请求没有明确且足够的一次调用预算')
+    || maximumCostUsd > epochBudget.maximumCostUsd) throw new SfProjectCopyError("/source_ec997dd08ff8e26fc2f2b3da", '[ttrpg-public-situation] 本次请求没有明确且足够的一次调用预算')
   const budget = { maximumInputTokens, maximumOutputTokens, maximumCostUsd }
   const inputRevision = await ttrpgOpenPublicSituationInputRevisionV1({ sessionKey: runtime.sessionKey, viewerKey,
     authorizationHash: await hashCanonicalValue(runtime.authorization), sourceVisibilityHash: context.visibilityHash,
@@ -101,9 +105,9 @@ export async function createTtrpgOpenPublicSituationAuthorizationV1(input: Ttrpg
   const original = (await db.agentRuns.where('productRuntimeSessionId').equals(input.sessionId).toArray())
     .filter(row => readTtrpgOpenPublicSituationObjectiveV1(JSON.parse(row.contractJson).objective)?.authorizationCommandId === authorizationCommandId)
   if (original.some(row => row.portableRuntimeOriginJson !== undefined || JSON.parse(row.contractJson).objective !== objective)) {
-    throw new Error('[ttrpg-public-situation] 原准备属于导入历史或已变化输入，须用新的操作明确发起本次请求')
+    throw new SfProjectCopyError("/source_d7b741b0341365ac0e48d892", '[ttrpg-public-situation] 原准备属于导入历史或已变化输入，须用新的操作明确发起本次请求')
   }
-  if (original.length > 1) throw new Error('[ttrpg-public-situation] 原请求存在多个本地 Run，不能任意选择或重建')
+  if (original.length > 1) throw new SfProjectCopyError("/source_61703d6d7fc16bef5584342f", '[ttrpg-public-situation] 原请求存在多个本地 Run，不能任意选择或重建')
   let snapshot: AgentRunSnapshotV1 = original.length ? await readInstanceAgentRunV1(input.scope, original[0].id!) : await createAgentRunV1({
     scope: input.scope, productRuntimeSessionId: input.sessionId, worldGroupId: null,
     contract: { version: 3, executionBoundary: 'product-runtime', objective, workflowKind: 'direct-generation',
@@ -119,7 +123,7 @@ export async function createTtrpgOpenPublicSituationAuthorizationV1(input: Ttrpg
       verificationPlan: [{ id: 'public-situation.terminal', kind: 'terminal', verifier: skill.promptVersion, criterionIds: ['public-situation.protocol'] }],
       failurePolicy: { onProtocolError: 'fail', onVerificationFailure: 'fail', onStaleInput: 'pause-for-author' } } })
   try {
-    if (['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) throw new Error('[ttrpg-public-situation] 原准备已经结束，不能在同一授权下重建请求')
+    if (['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) throw new SfProjectCopyError("/source_95245dcac40988dc0d21d77f", '[ttrpg-public-situation] 原准备已经结束，不能在同一授权下重建请求')
     const append = async (type: 'step.scheduled' | 'step.started', payload: unknown) => {
       snapshot = await appendAgentRunEventV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: snapshot.run.id,
         type, payload, expectedLastSequence: snapshot.projection.lastSequence } as Parameters<typeof appendAgentRunEventV1>[0])

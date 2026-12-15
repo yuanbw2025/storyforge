@@ -1,3 +1,6 @@
+import { useTranslation } from '../../i18n'
+import { preserveProjectUiMessage, renderProjectUiMessage, type ProjectUiMessage } from '../../i18n/project-message-state'
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import {useEffect, useRef, useState} from 'react'
 import type {WorkspaceScope, ChatComposerDraftV1} from '../../lib/types'
 import {readChatComposerDraftV1, saveChatComposerDraftV1, type ChatComposerSendBindingV1} from '../../lib/character-interaction/runtime-api'
@@ -7,13 +10,15 @@ import {ChatComposerConflictError, chatComposerContentEqualV1} from '../../lib/c
 type Entry = {
   scope: WorkspaceScope; sessionId: number; text: string; saved: ChatComposerDraftV1 | null
   audienceKeys?: string[] | null
-  loading: boolean; pending: number; sending: boolean; reviewedWrite?: boolean; error: string
+  loading: boolean; pending: number; sending: boolean; reviewedWrite?: boolean; error: ProjectUiMessage
   conflict: ChatComposerDraftV1 | null | undefined; queue: Promise<void>; writeEpoch: number
 }
-const message = (cause: unknown) => cause instanceof Error ? cause.message : '草稿保存失败，请保留页面中的文字后重试。'
+const message = (cause: unknown) => preserveProjectUiMessage(cause, cause instanceof Error ? cause.message
+  : new ProjectCopyText('/source_c907191cb9d0c95e198bf4f2', '草稿保存失败，请保留页面中的文字后重试。'))
 
 /** UI cache only. Every durable write uses the session-owned CAS boundary. */
 export function useChatComposerDraft(scope: WorkspaceScope | undefined, sessionId: number | null) {
+  useTranslation()
   const entries = useRef(new Map<string, Entry>()).current
   const mounted = useRef(false)
   const [, redraw] = useState(0)
@@ -96,7 +101,7 @@ export function useChatComposerDraft(scope: WorkspaceScope | undefined, sessionI
     try {
       const current = await readChatComposerDraftV1(entry.scope, entry.sessionId)
       if ((current?.revision ?? 0) !== (entry.saved?.revision ?? 0) && !chatComposerContentEqualV1(entry, current)) {
-        entry.conflict = current; entry.error = new ChatComposerConflictError(current).message
+        entry.conflict = current; entry.error = new ChatComposerConflictError(current)
       } else {
         entry.saved = current; entry.error = ''; entry.conflict = undefined
         if (!chatComposerContentEqualV1(entry, current)) enqueue(entry)
@@ -106,24 +111,25 @@ export function useChatComposerDraft(scope: WorkspaceScope | undefined, sessionI
   }
   const prepareSend = async () => {
     const row = entry
-    if (!row || row.loading || row.sending || row.reviewedWrite) throw new Error('请等待输入草稿读取或保存完成。')
+    if (!row || row.loading || row.sending || row.reviewedWrite) throw new SfProjectCopyError("/source_46443db25b4ebcae2a299b45", '请等待输入草稿读取或保存完成。')
     row.sending = true; notify()
     try {
       await row.queue
-      if (row.error || row.conflict !== undefined) throw new Error(row.error || '请先选择要发送的草稿版本。')
-      if (!row.saved || !chatComposerContentEqualV1(row, row.saved) || !row.text.trim()) throw new Error('草稿尚未保存，不能发送。')
+      if (row.error) throw row.error instanceof Error ? row.error : new Error(renderProjectUiMessage(row.error)())
+      if (row.conflict !== undefined) throw new SfProjectCopyError('/source_6fbbb9ad888075b3f415fa2c', '请先选择要发送的草稿版本。')
+      if (!row.saved || !chatComposerContentEqualV1(row, row.saved) || !row.text.trim()) throw new SfProjectCopyError("/source_b5e37ea0712cfa811398b43c", '草稿尚未保存，不能发送。')
       const binding: ChatComposerSendBindingV1 = {scope: row.scope, sessionId: row.sessionId, text: row.text, revision: row.saved.revision,
         ...(row.saved.audienceKeys !== undefined ? {audienceKeys: row.saved.audienceKeys === null ? null : [...row.saved.audienceKeys]} : {})}
       return {binding, onCommitted: () => {
         row.saved = {...row.saved!, text: '', revision: binding.revision + 1, updatedAt: Date.now()}; row.text = ''; notify()
       }, onFailed: (cause: unknown) => {
         if (!(cause instanceof ChatComposerConflictError)) return false
-        row.writeEpoch++; row.conflict = cause.current; row.error = cause.message; notify(); return true
+        row.writeEpoch++; row.conflict = cause.current; row.error = cause; notify(); return true
       }, finish: () => {row.sending = false; notify()}}
     } catch (cause) {row.sending = false; notify(); throw cause}
   }
   return {text: entry?.text ?? '', audienceKeys: entry?.audienceKeys, loading: !entry || entry.loading, saving: !!entry?.pending, sending: !!entry?.sending,
     reviewedWrite: !!entry?.reviewedWrite, inspectReviewedDraft, saveReviewedDraft,
     saved: !!entry?.saved && !entry.error && entry.conflict === undefined && !entry.pending && chatComposerContentEqualV1(entry, entry.saved),
-    error: entry?.error ?? '', conflict: entry?.conflict, change, changeAudience, retry, resolve, prepareSend}
+    error: entry?.error ? renderProjectUiMessage(entry.error)() : '', conflict: entry?.conflict, change, changeAudience, retry, resolve, prepareSend}
 }

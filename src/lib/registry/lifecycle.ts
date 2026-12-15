@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 当前表生命周期派生 API。所有事务表集合从 PROJECT_TABLES 派生，
  * 禁止在 Store 或 service 中维护第二份手写清单。
@@ -77,7 +78,7 @@ export function transactionTablesFor(
  */
 export function transactionTablesForReferences(sourceTableName: string): Table[] {
   const source = REGISTRY_BY_NAME.get(sourceTableName)
-  if (!source) throw new Error(`未知 PROJECT_TABLES 表: ${sourceTableName}`)
+  if (!source) throw ((sfErrorP04) => new SfProjectCopyError("/source_889ceb5a788690efc005ec2e", `未知 PROJECT_TABLES 表: ${sfErrorP04}`, {p0: sfErrorP04}))(`${(sourceTableName)}`)
   const names = new Set([sourceTableName])
   for (const ref of source.refs ?? []) {
     if (ref.kind !== 'simple' && ref.kind !== 'json') continue
@@ -91,7 +92,7 @@ export function transactionTablesForReferences(sourceTableName: string): Table[]
   if (arrays.length) includeReferenceOwnerTables(names)
   return [...names].map(name => {
     const spec = REGISTRY_BY_NAME.get(name)
-    if (!spec) throw new Error(`PROJECT_TABLES 引用目标未登记: ${sourceTableName} → ${name}`)
+    if (!spec) throw ((sfErrorP03, sfErrorP12) => new SfProjectCopyError("/source_85d8117fc21b45f931a06e0a", `PROJECT_TABLES 引用目标未登记: ${sfErrorP03} → ${sfErrorP12}`, {p0: sfErrorP03, p1: sfErrorP12}))(`${(sourceTableName)}`, `${(name)}`)
     return spec.table
   })
 }
@@ -100,7 +101,7 @@ export function transactionTablesForReferences(sourceTableName: string): Table[]
  * cascade refs beyond one level (for example Instance -> Run -> Event). */
 export function transactionTablesForReferenceCascade(sourceTableName: string): Table[] {
   const source = REGISTRY_BY_NAME.get(sourceTableName)
-  if (!source) throw new Error(`未知 PROJECT_TABLES 表: ${sourceTableName}`)
+  if (!source) throw ((sfErrorP02) => new SfProjectCopyError("/source_889ceb5a788690efc005ec2e", `未知 PROJECT_TABLES 表: ${sfErrorP02}`, {p0: sfErrorP02}))(`${(sourceTableName)}`)
   const names = new Set([sourceTableName])
   const pending = [source]
   while (pending.length > 0) {
@@ -110,7 +111,7 @@ export function transactionTablesForReferenceCascade(sourceTableName: string): T
       const targetName = ref.target.match(/^([^[]+)\[/)?.[1]
       if (!targetName || names.has(targetName)) continue
       const target = REGISTRY_BY_NAME.get(targetName)
-      if (!target) throw new Error(`PROJECT_TABLES 引用目标未登记: ${current.name} → ${targetName}`)
+      if (!target) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_85d8117fc21b45f931a06e0a", `PROJECT_TABLES 引用目标未登记: ${sfErrorP0} → ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(current.name)}`, `${(targetName)}`)
       names.add(targetName)
       pending.push(target)
     }
@@ -401,7 +402,7 @@ export async function assignUnscopedRecordsToPrimaryWorld(projectId: number, pri
     const primaryWorldId = primary?.worldId
     const world = typeof primaryWorldId === 'number' ? await db.worlds.get(primaryWorldId) : undefined
     if (!primary || typeof primaryWorldId !== 'number' || primary.projectId !== projectId || primary.type !== 'primary' || world?.projectId !== projectId) {
-      throw new Error('主世界归属无效；未调整任何记录。')
+      throw new SfProjectCopyError("/source_4a58f9fedcb8d02b1c52e5fb", '主世界归属无效；未调整任何记录。')
     }
     const works = await db.works.where('projectId').equals(projectId).filter(work => work.worldId === primaryWorldId).toArray()
     const scopes = works.map(work => ({ projectId, worldId: primaryWorldId, workId: work.id! }))

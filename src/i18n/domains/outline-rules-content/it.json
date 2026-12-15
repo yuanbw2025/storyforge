@@ -1,0 +1,16 @@
+{
+  "chapterDefault": "Capitolo {ordinal}",
+  "sourceMissing": "Fonte non specificata",
+  "conflictUntitled": "Conflitto senza titolo",
+  "warningUnknownNode": "Modifica rifiutata per un nodo della scaletta sconosciuto: {id}",
+  "warningDuplicateNode": "Modifica duplicata rifiutata per il nodo della scaletta #{id}",
+  "warningProtected": "Modifica al capitolo {ordinal} rifiutata: si trova nell’area scritta protetta.",
+  "warningAnchor": "Rinomina del punto di ancoraggio «{title}» rifiutata: il titolo deve essere conservato.",
+  "option_light": "Integrazione leggera",
+  "option_balanced": "Revisione moderata",
+  "option_deep": "Ristrutturazione profonda",
+  "warningMissingOptions": "L’IA ha restituito solo {count} delle tre opzioni di revisione previste: leggera, moderata e profonda.",
+  "warningNoMemory": "Manca una memoria dei capitoli utilizzabile. Questa ripianificazione può riguardare solo la scaletta; le conclusioni sull’impatto sul testo richiedono una verifica umana.",
+  "arcSuffix": "\n\n[Avanzamento dell’arco del personaggio] {progress}",
+  "errorVolume": "Impossibile adottare il volume: {title}"
+}

@@ -1,3 +1,6 @@
+import { useTranslation } from '../../i18n'
+import { worldFieldUiTranslator } from '../../i18n/world-field-ui'
+import { worldNaturalPanelFields, worldNaturalOverviewPresentation } from '../../i18n/world-panel-presentation'
 import { inputAreaLayoutV1, worldviewInputAreaFieldV1 } from '../../lib/input-area-layout'
 import ScopedWorldAuthoringBoundary from '../world-group/ScopedWorldAuthoringBoundary'
 import { useScopedWorldviewReadback } from '../../hooks/useScopedWorldviewReadback'
@@ -22,15 +25,7 @@ interface Props { project: Project; resizableInputs?: boolean; confirmedLocalSav
 
 // ── 字段定义（统一标签，兼容幻想与历史） ─────────────────────────
 
-const FIELDS = [
-  { key: 'worldStructure',   emoji: '🌐', label: '世界结构',   desc: '世界的物理层级——星球 / 大陆 / 行政区划 / 平行空间等' },
-  { key: 'worldDimensions',  emoji: '📐', label: '疆域尺寸',   desc: '世界整体大小、核心区域的疆域范围' },
-  { key: 'continentLayout',  emoji: '🗺', label: '地貌分布',   desc: '主要大陆 / 山脉 / 平原 / 盆地的分布与地形特征' },
-  { key: 'mountainsRivers',  emoji: '⛰', label: '山川水系',   desc: '重要山脉、河流、湖泊、运河与水路' },
-  { key: 'climateByRegion',  emoji: '🌦', label: '气候环境',   desc: '不同区域的气候类型、季节特征与自然灾害' },
-] as const
-
-type FieldKey = typeof FIELDS[number]['key'] | 'naturalResources'
+type FieldKey = ReturnType<typeof worldNaturalPanelFields>[number]['key'] | 'naturalResources'
 
 const NATURAL_PANEL_KEY_BY_AGENT_FIELD: Partial<Record<WorldviewAgentField, FieldKey>> = {
   worldStructure: 'worldStructure',
@@ -63,6 +58,8 @@ export default function WorldviewNaturalPanel({ project, resizableInputs = false
 }
 
 function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, confirmedLocalSaves = false }: Props & { activeGroupId: number | null }) {
+  const { lang } = useTranslation(), t=worldFieldUiTranslator(lang)
+  const fields=worldNaturalPanelFields(lang)
   const compact = useWorldSettingsLayout()
   const { worldview, saveWorldview, loadedScope, activeWorldGroupId, loading, loadError, localSaveWitnesses } = useWorldviewStore()
   const { authorScope, reloadCurrent } = useScopedWorldviewReadback(project, activeGroupId)
@@ -123,13 +120,11 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
       {!compact && <div className="pb-4 border-b border-border/40 px-6 pt-4 shrink-0">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            🏔️ 自然环境与地理
-          </h2>
+            {t('naturalTitle')}</h2>
           {project.enableMultiWorld && <WorldGroupSwitcher />}
         </div>
         <p className="text-xs text-text-muted mt-0.5">
-          定义世界的地理、气候与自然资源。如需声明真实与幻想的规则，请前往「⚖️ 真实与幻想」面板。
-        </p>
+          {t('naturalIntro')}</p>
         <div className="mt-3 max-w-xl">
           <CodexSearchBar scope={authorScope} worldGroupId={targetWorldGroupId}
             categoryKeys={[...Object.values(NATURAL_CODEX_KEYS).flat().filter(Boolean) as string[], 'mineral', 'herb', 'beast']}
@@ -145,8 +140,8 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
       <div className={compact ? 'lf-world-columns flex-1 min-h-0' : 'flex flex-1 overflow-hidden'}>
         {/* ── 左侧边栏 ── */}
         <nav className="w-max min-w-32 max-w-44 flex-shrink-0 border-r border-border bg-bg-surface/50 overflow-y-auto">
-          {[...FIELDS.map(f => ({ key: f.key, emoji: f.emoji, label: f.label })),
-            { key: 'naturalResources' as const, emoji: '🌿', label: '自然资源' },
+          {[...fields.map(f => ({ key: f.key, emoji: f.emoji, label: f.label })),
+            { key: 'naturalResources' as const, emoji: '🌿', label: t('resourcesLabel') },
           ].map(f => {
             const isActive = activeKey === f.key
             const isFieldStreaming = streamingKeys.has(f.key)
@@ -167,8 +162,8 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
                 )}
                 {hasPendingCandidate && !isFieldStreaming && (
                   <span
-                    aria-label={`${f.label}有待确认候选`}
-                    title="有待确认候选"
+                    aria-label={t('pendingField',{label:f.label})}
+                    title={t('pendingIndicator')}
                     className="w-2 h-2 rounded-full bg-warning shrink-0"
                   />
                 )}
@@ -179,8 +174,8 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
 
         {/* ── 右侧：所有字段同时渲染，hidden 控制显示 ── */}
         <div className={compact ? 'lf-world-content overflow-y-auto' : 'flex-1 overflow-y-auto p-6'}>
-          {compact && <WorldSettingsToolbar title={activeKey === 'naturalResources' ? '🌿 自然资源'
-            : `${FIELDS.find(field => field.key === activeKey)?.emoji ?? ''} ${FIELDS.find(field => field.key === activeKey)?.label ?? ''}`}
+          {compact && <WorldSettingsToolbar title={activeKey === 'naturalResources' ? '🌿 '+t('resourcesLabel')
+            : `${fields.find(field => field.key === activeKey)?.emoji ?? ''} ${fields.find(field => field.key === activeKey)?.label ?? ''}`}
             actions={project.enableMultiWorld && <WorldGroupSwitcher />}
             search={<CodexSearchBar compact scope={authorScope} worldGroupId={targetWorldGroupId}
               categoryKeys={[...Object.values(NATURAL_CODEX_KEYS).flat().filter(Boolean) as string[], 'mineral', 'herb', 'beast']}
@@ -190,7 +185,7 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
                 if (sub) setActiveKey(sub as FieldKey)
               }} />}
           />}
-          {FIELDS.map(f => (
+          {fields.map(f => (
             <div key={f.key} className={activeKey === f.key ? '' : 'hidden'}>
               <SimpleFieldEditor
                 resizableInputs={resizableInputs}
@@ -223,8 +218,8 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
               {/* 全貌之下:本方面的专属词条(只显示对应那一类) */}
               {NATURAL_CODEX_KEYS[f.key] && (
                 <div className="mt-6">
-                  <h3 className="text-sm font-semibold text-text-primary mb-1">📚 {f.label} · 具体词条</h3>
-                  <p className="text-xs text-text-muted mb-3">在上面写完整体「全貌」后，这里把「{f.label}」逐条细化登记，可自定义字段、打重要度星级，并进入 AI 生成上下文。</p>
+                  <h3 className="text-sm font-semibold text-text-primary mb-1">{t('fieldEntriesTitle',{label:f.label})}</h3>
+                  <p className="text-xs text-text-muted mb-3">{t('fieldEntriesHelp',{label:f.label})}</p>
                   <CodexPanel
                     project={project}
                     fixedCategoryKeys={NATURAL_CODEX_KEYS[f.key]}
@@ -239,7 +234,7 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
             {/* 全貌(上):自然资源整体概述,带 AI 生成,与其它方面一致 */}
             <SimpleFieldEditor
               resizableInputs={resizableInputs}
-              field={{ key: 'naturalResourceOverview', emoji: '🌿', label: '自然资源', desc: '矿产 / 灵材 / 动植物等自然产出的总体分布、丰饶程度与特点' }}
+              field={worldNaturalOverviewPresentation(lang)}
               value={values.naturalResourceOverview ?? ''}
               markdownRead
               onChange={v => {
@@ -261,8 +256,8 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
             />
             {/* 自然资源:矿物/草药/异兽 三类词条 */}
             <div>
-              <h3 className="text-sm font-semibold text-text-primary mb-1">📚 自然物产 · 具体词条</h3>
-              <p className="text-xs text-text-muted mb-2">矿物灵材 / 灵植草药 / 灵兽异兽——逐条登记,可自定义字段、互相关联、打星,并进入 AI 生成上下文。</p>
+              <h3 className="text-sm font-semibold text-text-primary mb-1">{t('naturalEntriesTitle')}</h3>
+              <p className="text-xs text-text-muted mb-2">{t('naturalEntriesHelp')}</p>
               <CodexPanel
                 project={project}
                 fixedCategoryKeys={['mineral', 'herb', 'beast']}
@@ -278,7 +273,7 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
             </div>
             {/* 原生结构明细：保持 object 类型，不序列化成旁路字符串。 */}
             <details className="border-t border-border/60 pt-3" open={pendingWorldviewField === 'naturalResources'}>
-              <summary className="text-xs text-text-muted cursor-pointer hover:text-text-secondary">自然资源分类明细（原生结构）</summary>
+              <summary className="text-xs text-text-muted cursor-pointer hover:text-text-secondary">{t('naturalDetails')}</summary>
               <div className="mt-2">
                 <NaturalResourcesEditor
                   resizableInputs={resizableInputs}
@@ -304,7 +299,7 @@ function ScopedNaturalPanel({ project, activeGroupId, resizableInputs = false, c
                       await copilot.adoptCandidate(candidate)
                       await reloadCurrent()
                     }}
-                    buttonLabel="AI 生成分类明细"
+
                   />
                 </div>
               </div>
@@ -388,12 +383,13 @@ function NaturalResourcesEditor({ naturalResources, setNaturalResources, save, l
   save: (patch: WorldviewAuthorPatch, intent?: LocalSaveIntentV1) => Promise<void | LocalSaveAckV1>
   localSaveFor?: (key: keyof NaturalResources) => LocalSaveContractV1
 }) {
+  const { lang } = useTranslation(), t=worldFieldUiTranslator(lang)
   const compact = useWorldSettingsLayout()
   const rows: { key: keyof NaturalResources; label: string; placeholder: string }[] = [
-    { key: 'rareCreatures', label: '🦅 珍禽异兽 / 牲畜', placeholder: '例：玄龟 / 火凤 / 战马 / 耕牛 ...' },
-    { key: 'herbs',         label: '🌿 灵药 / 粮食作物', placeholder: '例：千年雪莲 / 灵参 / 稻麦 ...' },
-    { key: 'minerals',      label: '💎 矿石 / 金属',     placeholder: '例：玄铁 / 灵石 / 盐铁矿 ...' },
-    { key: 'others',        label: '✨ 其他特产',         placeholder: '例：神木 / 蜀锦 / 茶叶 ...' },
+    { key: 'rareCreatures', label: t('resourceLabel_rareCreatures'), placeholder: t('resourceExample_rareCreatures') },
+    { key: 'herbs',         label: t('resourceLabel_herbs'), placeholder: t('resourceExample_herbs') },
+    { key: 'minerals',      label: t('resourceLabel_minerals'),     placeholder: t('resourceExample_minerals') },
+    { key: 'others',        label: t('resourceLabel_others'),         placeholder: t('resourceExample_others') },
   ]
 
   const update = (key: keyof NaturalResources, v: string, intent?: LocalSaveIntentV1) => {
@@ -405,8 +401,8 @@ function NaturalResourcesEditor({ naturalResources, setNaturalResources, save, l
   return (
     <div className={compact ? 'lf-world-field space-y-3' : 'max-w-3xl space-y-4'}>
       <div>
-        <h3 className="text-lg font-semibold text-text-primary">🌿 自然资源</h3>
-        <p className="mt-1 text-sm text-text-muted">珍禽异兽 / 灵药草药 / 矿石宝石 / 其他特产</p>
+        <h3 className="text-lg font-semibold text-text-primary">🌿 {t('resourcesLabel')}</h3>
+        <p className="mt-1 text-sm text-text-muted">{t('resourcesIntro')}</p>
       </div>
       <div className="bg-bg-surface border border-border rounded-lg p-4 space-y-4">
         {rows.map(r => (

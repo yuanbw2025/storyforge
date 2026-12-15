@@ -1,3 +1,10 @@
+import { useTranslation } from '../i18n'
+import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import { ADVENTURE_PAGE, textGameAuthorSectionId, type PageMode } from '../components/text-game/author-navigation'
 import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import '../components/text-game/adventure-showcase.css'
@@ -7,6 +14,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import AdventureProductFrame from '../components/text-game/AdventureProductFrame'
 import { readAdventureWorkspace, rememberAdventureWorkspace } from '../components/text-game/adventure-navigation'
 import ErrorBoundary from '../components/shared/ErrorBoundary'
+import originals from '../components/examples/originals.json'
 import { BuiltinGameShelf } from '../components/text-game/BuiltinGameShelf'
 import { liveQuery } from 'dexie'
 import ProductFrame from '../components/navigation/ProductFrame'
@@ -22,7 +30,7 @@ import {
 import {
   currentAiGmBetaGatePassedV1,
   currentProductPlatformEnvironmentV1,
-  evaluateProductPlatformCapabilityV1,
+  productPlatformCapabilityViewV1,
 } from '../lib/product-platform/capability-status'
 import { updateWorkspace } from '../lib/workspace/works'
 import {
@@ -46,19 +54,23 @@ function scopeForProject(project: Project | undefined): WorkspaceScope | undefin
 
 /** Product-owned S2/S3 production and runtime entry for the two text-game products. */
 export default function TextGameDevelopmentPage({ openWorld = false }: { openWorld?: boolean }) {
+  const { lang } = useTranslation()
+  const sfProjectCopy = useSfProjectCopy()
+
   const routeProduct = openWorld ? 'text-open-world' as const : 'text-adventure' as const
   const base = openWorld ? 'openworld' : 'adventure'
-  const title = openWorld ? '文字开放世界' : '文字冒险'
+  const title = openWorld ? getSfHelperCopy().text("/source_78aae56382b0cb425ad90007") : getSfHelperCopy().text("/source_fdd98c4e5429081e3775c316")
   const { pageId: routePageId } = useParams<{ pageId?: string }>()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const location = useLocation()
   const pageId = routePageId ?? (openWorld ? 'runtime' : 'library')
-  const page = ADVENTURE_PAGE[pageId] ?? ADVENTURE_PAGE.library
+  const pages = adventurePages()
+  const page = pages[pageId] ?? pages.library
   const queryMode = params.get('mode') === 'production' ? 'production' : null
   const encodedHandoff = params.get('worldHandoff')
   const [projects, setProjects] = useState<Project[]>([])
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const mode: PageMode = encodedHandoff || queryMode ? 'production' : page.mode
   const [lastAdventureWorkspace, setLastAdventureWorkspace] = useState(readAdventureWorkspace)
   const [workOwners, setWorkOwners] = useState<Array<{ id?: number; projectId: number; worldId: number }>>([])
@@ -73,19 +85,19 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
   useEffect(() => {
     const subscription = liveQuery(() => db.projects.toArray()).subscribe({
       next: setProjects,
-      error: cause => setError(String(cause)),
+      error: cause => setError(preserveSfProjectMessage(cause, String(cause), "string")),
     })
     return () => subscription.unsubscribe()
-  }, [])
+  }, [setError])
 
   useEffect(() => {
     if (openWorld) return
     const subscription = liveQuery(() => db.works.toArray()).subscribe({
       next: rows => setWorkOwners(rows.map(({ id, projectId, worldId }) => ({ id, projectId, worldId }))),
-      error: cause => setError(String(cause)),
+      error: cause => setError(preserveSfProjectMessage(cause, String(cause), "string")),
     })
     return () => subscription.unsubscribe()
-  }, [openWorld])
+  }, [openWorld, setError])
 
   const returnProjectId = settingsReturn?.sourceKind === 'novel'
     ? settingsReturn.activeWorkProjectId
@@ -131,10 +143,10 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
     if (!encodedHandoff) return () => { active = false }
     void (async () => {
       const parsed = parseProductProductionHandoffV1(JSON.parse(encodedHandoff))
-      if (parsed.productType !== routeProduct) throw new Error('交接产品不匹配')
+      if (parsed.productType !== routeProduct) throw new SfProjectCopyError("/source_270cde992677f32d24e337b8", '交接产品不匹配')
       const release = await db.worldReleases.get(parsed.worldReleaseId)
       if (!release || release.contentHash !== parsed.worldContentHash) {
-        throw new Error('交接世界版本不存在或已变化')
+        throw new SfProjectCopyError("/source_f6b0a7bcffa71d1f5914f5d7", '交接世界版本不存在或已变化')
       }
       if (!active) return
       setHandoff(parsed)
@@ -143,11 +155,11 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
         next.set('project', String(release.projectId))
         navigate({ search: next.toString() }, { replace: true })
       }
-    })().catch(cause => { if (active) setError(String(cause)) })
+    })().catch(cause => { if (active) setError(preserveSfProjectMessage(cause, String(cause), "string")) })
     return () => { active = false }
-  }, [encodedHandoff, navigate, params, routeProduct])
+  }, [encodedHandoff, navigate, params, routeProduct, setError])
 
-  const productionDecision = evaluateProductPlatformCapabilityV1('product-production-v3', {
+  const productionDecision = productPlatformCapabilityViewV1(lang, 'product-production-v3', {
     environment: currentProductPlatformEnvironmentV1(),
     experimentalProject: false,
     authorOptIn: project?.productPlatformOptIns?.productProductionV3 === true,
@@ -176,18 +188,18 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
 
   const navigation = openWorld
     ? [
-        { label: '玩家', path: textOpenWorldPlayerPath({ projectId, workId, sessionId: session }), active: mode === 'play' },
-        { label: '制作', path: workspacePath('runtime', { mode: 'production' }), active: mode === 'production' },
-        { label: '通用设置', path: '/settings' },
+        { label: getSfHelperCopy().text("/source_991e63fe292063b64ae00e6a"), path: textOpenWorldPlayerPath({ projectId, workId, sessionId: session }), active: mode === 'play' },
+        { label: getSfHelperCopy().text("/source_da2dadcd3ff9c5bc455a1fb2"), path: workspacePath('runtime', { mode: 'production' }), active: mode === 'production' },
+        { label: getSfHelperCopy().text("/source_6f0841bfad97cb0b2b72b8ba"), path: '/settings' },
       ]
     : [
-        { label: '作品与试玩', path: workspacePath('library', { session: null }), active: pageId === 'library' },
-        { label: '产品定向', path: workspacePath('vision', { session: null }), active: ['vision', 'systems'].includes(pageId) },
-        { label: '自动制作', path: workspacePath('production', { session: null }), active: ['production', 'map', 'actions', 'quests'].includes(pageId) },
-        { label: '质量与素材', path: workspacePath('review', { session: null }), active: ['review', 'media-all'].includes(pageId) },
-        { label: '发布与导出', path: workspacePath('release', { session: null }), active: pageId === 'release' },
-        { label: '开始冒险', path: workspacePath('play'), active: ['play', 'playmap', 'history'].includes(pageId) },
-        { label: '通用设置', path: '/settings' },
+        { label: getSfHelperCopy().text("/source_6ab5652fbfff81843dc2bf57"), path: workspacePath('library', { session: null }), active: pageId === 'library' },
+        { label: getSfHelperCopy().text("/source_d7bd687377a48355dbbb6926"), path: workspacePath('vision', { session: null }), active: ['vision', 'systems'].includes(pageId) },
+        { label: getSfHelperCopy().text("/source_ec4f5ed75dbb4999ee011c6c"), path: workspacePath('production', { session: null }), active: ['production', 'map', 'actions', 'quests'].includes(pageId) },
+        { label: getSfHelperCopy().text("/source_e8682be72e5dfc1954110d3c"), path: workspacePath('review', { session: null }), active: ['review', 'media-all'].includes(pageId) },
+        { label: getSfHelperCopy().text("/source_644617290bd69c33dff723e5"), path: workspacePath('release', { session: null }), active: pageId === 'release' },
+        { label: getSfHelperCopy().text("/source_63659616a8117949d9b35659"), path: workspacePath('play'), active: ['play', 'playmap', 'history'].includes(pageId) },
+        { label: getSfHelperCopy().text("/source_6f0841bfad97cb0b2b72b8ba"), path: '/settings' },
       ]
 
   const chooseProject = (nextProjectId: string) => {
@@ -227,43 +239,39 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
 
   if (!openWorld && mode === 'play') return adventureFrame(<>
     {error && <p role="alert">{error}</p>}
-    {scope && project ? <ErrorBoundary key={`${scope.projectId}:${scope.worldId}:${scope.workId}`}><Suspense fallback={<p className="adventure-page-loading">正在打开故事书…</p>}>
+    {scope && project ? <ErrorBoundary key={`${scope.projectId}:${scope.worldId}:${scope.workId}`}><Suspense fallback={<p className="adventure-page-loading"><SfProjectMessage id="/source_c95cb347fde58bf8488b00d5" /></p>}>
       <AdventureGamePlayer key={scope.workId} project={project} scope={scope}
         worldGroupId={project.enableMultiWorld ? activeWorldGroupId : null} initialSessionId={session}
         onOpenSession={openPlayer}
         onOpenLibrary={() => navigate(workspacePath('library', { session: null }))} />
-    </Suspense></ErrorBoundary> : <div className="adventure-page-empty"><span className="adventure-eyebrow">STORYFORGE / INTERACTIVE FICTION</span><p>每一个选择，都是故事的起点。选择一个工作区，打开其中的文字冒险作品。</p></div>}
+    </Suspense></ErrorBoundary> : <div className="adventure-page-empty"><span className="adventure-eyebrow"><SfProjectMessage id="/source_72afef2feb779e39cb28df58" /></span><p><SfProjectMessage id="/source_33639b40bea69caa4c114379" /></p></div>}
   </>)
 
   const studio = <>
     <section className="lf-paper">
-      <h3>{title} · {openWorld ? '展示作品与创作' : '可验证预览'}</h3>
-      <p>{decision.entry.maturityNote}</p>
+      <h3>{title} · {openWorld ? <SfProjectMessage2 id="/source_22e23f069fd736734e4f3c6e" /> : <SfProjectMessage2 id="/source_66d038dffd6825538beeb08e" />}</h3>
+      <p>{openWorld ? sfProjectCopy.text("/source_6436a821524569eb9aca71c6") : sfProjectCopy.text("/source_350d9e42f9c4e5efab0720b0")}</p>
       {openWorld && <div className="home-actions">
         <button className="lf-action lf-action-primary" onClick={() => navigate('/play/salt-ridge')}>
-          先试玩《盐脊：断流之夜》
-        </button>
-        <small>无需选择工作区或配置模型；首次开始会建立独立的正式发布与存档。</small>
+          <SfProjectMessage id="/source_602a09f328b272a0b1d2e5de" params={{ p0: originals.titles.salt }} /></button>
+        <small><SfProjectMessage id="/source_c15adcccf3297e6b271bd983" /></small>
       </div>}
       {!decision.enterable
-        ? <p role="status">当前产品尚未开放创作；已保存制作记录与发行版本仍可查看和游玩。</p>
+        ? <p role="status"><SfProjectMessage id="/source_a364b857eb494b39f0eda5a7" /></p>
         : null}
-      {openWorld && <label>
-            选择创作工作区
-            <select aria-label="创作工作区" value={projectId ?? ''} onChange={event => chooseProject(event.target.value)}>
-              <option value="">请选择</option>
+      {openWorld && <label><SfProjectMessage id="/source_7fdb7a7135610e236c2d99cf" params={{p0: (<select aria-label={sfProjectCopy.text("/source_a638c1cfb79aeefb56aa27a5")} value={projectId ?? ''} onChange={event => chooseProject(event.target.value)}>
+              <option value=""><SfProjectMessage3 id="/source_fee1e44469747a3414d3adcc" /></option>
               {projects.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-            </select>
-          </label>}
+            </select>)}} /></label>}
     </section>
     {openWorld && mode === 'play' && <section className="lf-paper">
-      <h2>内置叙事游戏</h2>
-      <p>三段可以亲自走进的故事。无需配置 API，选择作品后即可开始；进度保存在当前浏览器。</p>
+      <h2><SfProjectMessage id="/source_f00ac5a59d71e167be901a22" /></h2>
+      <p><SfProjectMessage id="/source_24bff3ea873b99ca09c6814a" /></p>
       <BuiltinGameShelf />
     </section>}
     {error && <p role="alert">{error}</p>}
     {!error && (creatorSourceReady || (scope && project)) && <section className="lf-paper">
-      <Suspense fallback={<p>正在读取…</p>}>
+      <Suspense fallback={<p><SfProjectMessage id="/source_86b6d0d63062ba81715ba823" /></p>}>
         {mode === 'production'
           ? openWorld && decision.enterable
             ? <TextOpenWorldCreatorWorkflow
@@ -292,8 +300,8 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
                 onPreviewStarted={(_, id) => openPlayer(id)}
               />
             : <div>
-                <h3>自动游戏制作需要项目授权</h3>
-                <p>{productionDecision.blockers.join('；')}</p>
+                <h3><SfProjectMessage id="/source_dab4dcf4e753f30cc1264524" /></h3>
+                <p>{productionDecision.notice}</p>
                 <button
                   className="lf-action"
                   disabled={!decision.enterable}
@@ -302,10 +310,9 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
                       ...project!.productPlatformOptIns,
                       productProductionV3: true,
                     },
-                  }).catch(cause => setError(String(cause)))}
+                  }).catch(cause => setError(preserveSfProjectMessage(cause, String(cause), "string")))}
                 >
-                  为当前项目显式启用
-                </button>
+                  <SfProjectMessage id="/source_d6fc74399b4d61c576cf4e1f" /></button>
               </div>
           : <TextOpenWorldPlayer
               key={`${scope!.projectId}:${scope!.worldId}:${scope!.workId}`}
@@ -322,11 +329,32 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
       </Suspense>
     </section>}
     {decision.enterable && !error && openWorld && mode === 'production' && !creatorSourceReady && <section className="lf-paper" data-testid="text-open-world-source-empty">
-      <h3>小说或世界来源工作区归属尚未就绪</h3>
-      <p>请选择已初始化的独立小说作品，或从世界引擎交接一个冻结 WorldRelease。</p>
+      <h3><SfProjectMessage id="/source_f6c37a89055c3be419ba7f07" /></h3>
+      <p><SfProjectMessage id="/source_79b31add439ca18cab09fb37" /></p>
     </section>}
   </>
   return openWorld
     ? <ProductFrame product={base} title={title} page={page.label} navigation={navigation} className="open-world-product-page">{studio}</ProductFrame>
     : adventureFrame(<ErrorBoundary key={`${pageId}:${projectId}:${workId}`}>{studio}</ErrorBoundary>)
+}
+
+function adventurePages(): typeof ADVENTURE_PAGE {
+  const copy = getSfHelperCopy()
+  const labels: Record<string, string> = {
+    library: copy.text("/source_6ab5652fbfff81843dc2bf57"),
+    vision: copy.text("/source_d7bd687377a48355dbbb6926"),
+    systems: copy.text("/source_1fa2d34fd604e87f8c0f14da"),
+    production: copy.text("/source_ec4f5ed75dbb4999ee011c6c"),
+    map: copy.text("/source_91aaf06885b8006009139da3"),
+    actions: copy.text("/source_3abd7d43e08ff0fcde313c8a"),
+    quests: copy.text("/source_71afec48f7eb4638c402b6bd"),
+    review: copy.text("/source_2ee6b1b555b6058bff91bfdc"),
+    'media-all': copy.text("/source_510ec32a3e89dce4aeef37a1"),
+    release: copy.text("/source_644617290bd69c33dff723e5"),
+    play: copy.text("/source_63659616a8117949d9b35659"),
+    playmap: copy.text("/source_e0b21549b37a930e90df16de"),
+    history: copy.text("/source_b99bfe596bb3b285467e94b5"),
+    runtime: copy.text("/source_7cab2814af6027be3e6ad9ba"),
+  }
+  return Object.fromEntries(Object.entries(ADVENTURE_PAGE).map(([id, page]) => [id, { ...page, label: labels[id] }]))
 }

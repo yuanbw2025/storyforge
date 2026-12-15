@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { chapterPostAdoptionChainStateV1, readLatestChapterPostAdoptionRunV1 } from './run/chapter-post-adoption-durable'
 import { readWorkPostAdoptionSettingsV1 } from '../prose/post-adoption-policy'
@@ -82,6 +83,12 @@ import {
   type CreativeQualityModeV1,
 } from './creative-reliability'
 import type { AgentTeamBudgetTracker } from './team-budget'
+import type { LangCode } from '../../i18n/catalog'
+import { proseAuthoringTranslatorV1, parseProseInstructionLanguageV1, PROSE_NATIVE_MOTION_V1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
+import { restoreProseInstructionsV1, assertCurrentProseInstructionLanguageV1, proseInputGuidanceV1, type ProseInstructionResourcesV1 } from '../../i18n/prose-authoring'
+import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from './information-boundary-language'
+import { affirmativeProseAuthorActionsV1, proseAuthorControlTextV1, PROSE_NATIVE_INTENT_PATTERNS_V1 } from './prose-author-intent'
+import { assertModelDispatchGuardV1 } from '../ai/codex-transport'
 
 export const PROSE_COPILOT_SOURCE_KEYS = resolveAgentSkillContextSourceKeysV1(
   getDefaultAgentSkillV1('prose'),
@@ -91,6 +98,7 @@ export const PROSE_COPILOT_SOURCE_KEYS = resolveAgentSkillContextSourceKeysV1(
 export type ProseCopilotOperation = 'generate' | 'continue'
 
 export interface ProseCopilotSnapshot {
+  instructionLanguage?: ProseInstructionLanguageV1
   requestSettings?: AIRequestSettingsV1
   /** 新候选冻结原注册表内容向量，缺失保留旧恢复协议的兼容性。 */
   contentRevision?: WorkspaceContentRevisionVectorV1
@@ -110,6 +118,7 @@ export interface ProseCopilotSnapshot {
 }
 
 export interface ProseCopilotInput {
+  instructionResources?: ProseInstructionResourcesV1
   project: Project
   scope: WorkspaceScope
   worldGroupId: number | null
@@ -131,6 +140,7 @@ export interface ProseCopilotInput {
   parameterValues?: Record<string, unknown>
   generationOverrides?: { temperature?: number; maxTokens?: number }
   routingCategory?: string
+  beforeModelDispatch?: () => Promise<void>
   signal?: AbortSignal
 }
 
@@ -159,8 +169,9 @@ interface ProseCopilotDependencies {
   save?: (draft: string) => Promise<{ chapterId: number }>
 }
 
-export class ProseCopilotStaleError extends Error {
-  constructor(message = '目标章节或正文已在候选生成后发生变化。为保护作者手稿，请重新生成候选。') {
+export class ProseCopilotStaleError extends ProjectCopyDiagnosticError {
+  constructor(message: string | ProjectCopyText = new ProjectCopyText('/source_eeb0ac153f2c0c7cf198b44b',
+    '目标章节或正文已在候选生成后发生变化。为保护作者手稿，请重新生成候选。')) {
     super(message)
     this.name = 'ProseCopilotStaleError'
   }
@@ -173,7 +184,9 @@ async function assertProseContentRevisionFreshV1(
   if (!frozen) return
   const result = await verifyWorkspaceContentRevisionV1(frozen, input)
   if (!result.fresh) {
-    throw new ProseCopilotStaleError(`候选生成后项目内容已变化，必须重新生成。变化表：${result.changedTables.join('、') || '未知'}`)
+    const tables = result.changedTables.join('、') || new ProjectCopyText('/source_f1632d9b47563ba85c183880', '未知')
+    throw new ProseCopilotStaleError(new ProjectCopyText('/source_aa0a9ce1726a866fa5c176a3',
+      `候选生成后项目内容已变化，必须重新生成。变化表：${tables}`, {p0: tables}))
   }
 }
 
@@ -188,19 +201,21 @@ function fingerprintContent(value: string): string {
   return `${value.length}:${(first >>> 0).toString(16)}:${(second >>> 0).toString(16)}`
 }
 
-export function parseProseCandidateDraft(draft: string, minimumChars = 1): string {
+export function parseProseCandidateDraft(draft: string, locale?: LangCode, minimumChars = 1): string {
   const frame = observeDuplicatedProseFrameV1(draft)
-  if (frame) throw new Error(frame.message)
+  if (frame) throw new Error(locale === undefined ? frame.message : proseAuthoringTranslatorV1(locale)('frameDuplicate'))
   const value = draft.replace(/^```(?:markdown|text)?\s*/i, '').replace(/\s*```$/, '').trim()
-  if (value.length < minimumChars) throw new Error(`正文候选至少需要 ${minimumChars} 个字符。`)
+  if (value.length < minimumChars) throw new Error(proseAuthoringTranslatorV1(locale ?? 'zh-CN')('candidateTooShort', { count: minimumChars }))
   return value
 }
 
 function operationFor(
   request: string,
   executionMode: AgentSkillExecutionModeV1 = 'auto',
+  locale?: LangCode,
 ): ProseCopilotOperation {
   if (executionMode === 'generate' || executionMode === 'continue') return executionMode
+  if (locale !== undefined) return PROSE_NATIVE_INTENT_PATTERNS_V1.continue.test(proseAuthorControlTextV1(affirmativeProseAuthorActionsV1(request, locale))) ? 'continue' : 'generate'
   return /续写|接着写|继续写|承接.{0,6}正文/.test(affirmativeAuthorActionsV1(request)) ? 'continue' : 'generate'
 }
 
@@ -218,31 +233,34 @@ export function resolveProseChapterTargetV1(
   chapters: Chapter[],
   worldGroupId: number | null,
   operation: ProseCopilotOperation,
+  locale?: LangCode,
 ): { outline: OutlineNode; chapter: Chapter | null; ordinal: number } {
   const candidates = scopedOutlineChapters(nodes, worldGroupId)
-  if (!candidates.length) throw new Error('还没有正文的保存位置。请打开“大纲与章纲”，添加一个卷和一个章节，再回来描述想写的场景即可；世界设定、角色卡与细纲可以留白。')
+  if (!candidates.length) throw new SfProjectCopyError("/source_23d5ebbdabe13ad142dd0023", '还没有正文的保存位置。请打开“大纲与章纲”，添加一个卷和一个章节，再回来描述想写的场景即可；世界设定、角色卡与细纲可以留白。')
   const chaptersByOutline = buildBestChapterByOutlineMap(chapters)
-  const targetRequest = affirmativeAuthorActionsV1(request)
+  const targetRequest = locale === undefined ? affirmativeAuthorActionsV1(request) : affirmativeProseAuthorActionsV1(request, locale)
   const quotedTitle = targetRequest.match(/(?:写|生成)\s*(?:第[零〇一二两三四五六七八九十百千\d]+章)?\s*《([^》]+)》(?!\s*(?:的)?(?:文风|风格))/)?.[1]
     ?? targetRequest.match(/《([^》]+)》\s*(?:的)?正文/)?.[1]
+    ?? (locale === undefined ? undefined : targetRequest.match(PROSE_NATIVE_INTENT_PATTERNS_V1.quoted)?.[1])
   const namedMatches = candidates.filter(item => (
     quotedTitle
       ? item.outlineNode.title.trim() === quotedTitle.trim()
       : item.outlineNode.title.trim() && targetRequest.includes(item.outlineNode.title.trim())
   ))
-  if (quotedTitle && !namedMatches.length) throw new Error(`未找到指定章节《${quotedTitle}》，请核对标题；没有改写其他章节。`)
-  if (namedMatches.length > 1) throw new Error('多个章纲与指定标题匹配，请明确章节序号。')
+  if (quotedTitle && !namedMatches.length) throw ((sfErrorP05) => new SfProjectCopyError("/source_2fadc7c71101fb2b968ba20e", `未找到指定章节《${sfErrorP05}》，请核对标题；没有改写其他章节。`, {p0: sfErrorP05}))(`${(quotedTitle)}`)
+  if (namedMatches.length > 1) throw new SfProjectCopyError("/source_398d264b2da775e350c4d5a7", '多个章纲与指定标题匹配，请明确章节序号。')
   const named = namedMatches[0]
   const ordinalMatch = targetRequest.match(/第\s*([零〇一二两三四五六七八九十百千\d]+)\s*章/)
+    ?? (locale === undefined ? null : proseAuthorControlTextV1(targetRequest).match(PROSE_NATIVE_INTENT_PATTERNS_V1.ordinal))
   const requestedOrdinal = ordinalMatch ? parseAuthorOrdinalV1(ordinalMatch[1]) : null
   const numbered = requestedOrdinal == null
     ? undefined
     : candidates.find(item => item.ordinal === requestedOrdinal)
   if (ordinalMatch && !numbered) {
-    throw new Error(`未找到指定的第${ordinalMatch[1]}章，请选择已有章节。`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_7a719266d8df650e6d59e251", `未找到指定的第${sfErrorP04}章，请选择已有章节。`, {p0: sfErrorP04}))(`${(ordinalMatch[1])}`)
   }
   if (numbered && named && numbered.outlineNode.id !== named.outlineNode.id) {
-    throw new Error('章节序号与标题指向不同章节。请只指定准确的章节标题或序号，避免写错位置。')
+    throw new SfProjectCopyError("/source_da7c050e5cb1b24c260ebbeb", '章节序号与标题指向不同章节。请只指定准确的章节标题或序号，避免写错位置。')
   }
   const automatic = operation === 'continue'
     ? [...candidates].reverse().find(item => {
@@ -255,17 +273,17 @@ export function resolveProseChapterTargetV1(
       })
   const selected = numbered ?? named ?? automatic
   if (!selected?.outlineNode.id) {
-    throw new Error(operation === 'continue'
-      ? '没有可续写的已写章节，请明确章节或先生成正文。'
-      : '没有可安全生成的空白章节；已有正文不会被默认覆盖。')
+    throw operation === 'continue'
+      ? new SfProjectCopyError('/source_5589b758c1666eae958932fc', '没有可续写的已写章节，请明确章节或先生成正文。')
+      : new SfProjectCopyError('/source_c0888bbf529b1edfe8d40040', '没有可安全生成的空白章节；已有正文不会被默认覆盖。')
   }
   const chapter = chaptersByOutline.get(selected.outlineNode.id) ?? null
   const hasContent = Boolean(htmlToPlainText(chapter?.content ?? '').trim())
   if (operation === 'generate' && hasContent) {
-    throw new Error(`《${selected.outlineNode.title}》已有正文；请明确使用“续写”，本阶段不覆盖已有手稿。`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_ea25eaa26aa9a7446abe6d51", `《${sfErrorP03}》已有正文；请明确使用“续写”，本阶段不覆盖已有手稿。`, {p0: sfErrorP03}))(`${(selected.outlineNode.title)}`)
   }
   if (operation === 'continue' && !hasContent) {
-    throw new Error(`《${selected.outlineNode.title}》尚无正文，请先生成正文。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_0d16844db5034f50c7c28b6d", `《${sfErrorP02}》尚无正文，请先生成正文。`, {p0: sfErrorP02}))(`${(selected.outlineNode.title)}`)
   }
   return { outline: selected.outlineNode, chapter, ordinal: selected.ordinal }
 }
@@ -280,25 +298,28 @@ export async function readProseCopilotTargetV1(input: {
   worldGroupId: number | null
   authorRequest: string
   executionMode?: AgentSkillExecutionModeV1
+  locale?: LangCode
   targetChapterTitle?: string
 }) {
   if (input.project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成正文。')
+    throw new SfProjectCopyError("/source_fa0d24cdebee20aa7fcc9b7e", '多世界项目必须先选择一个世界，才能生成正文。')
   }
   const worldGroupId = input.project.enableMultiWorld ? input.worldGroupId : null
   const request = input.authorRequest.trim()
-  if (request.length < 2) throw new Error('正文要求至少需要 2 个字符。')
-  if (/重写|改写|覆盖|替换.{0,6}正文/.test(affirmativeAuthorActionsV1(request))) {
-    throw new Error('主 Agent 正文领域当前不覆盖已有手稿；请使用正文编辑器的对照改写能力。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_7302f9b37022be6c6c4c12b8", '正文要求至少需要 2 个字符。')
+  const { locale } = input
+  if (locale === undefined ? /重写|改写|覆盖|替换.{0,6}正文/.test(affirmativeAuthorActionsV1(request))
+    : PROSE_NATIVE_INTENT_PATTERNS_V1.rewrite.test(proseAuthorControlTextV1(affirmativeProseAuthorActionsV1(request, locale)))) {
+    throw new SfProjectCopyError("/source_4505cb317d8f85a81bab657a", '主 Agent 正文领域当前不覆盖已有手稿；请使用正文编辑器的对照改写能力。')
   }
   const [nodes, chapters] = await Promise.all([
     readOwnedRows<OutlineNode>(input.scope, 'outlineNodes', { owner: 'work' }),
     readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' }),
   ])
-  const operation = operationFor(request, input.executionMode)
-  const target = resolveProseChapterTargetV1(request, nodes, chapters, worldGroupId, operation)
+  const operation = operationFor(request, input.executionMode, locale)
+  const target = resolveProseChapterTargetV1(request, nodes, chapters, worldGroupId, operation, locale)
   if (input.targetChapterTitle && target.outline.title.trim() !== input.targetChapterTitle) {
-    throw new Error(`当前要求与选定章节《${input.targetChapterTitle}》不一致。`)
+    throw new SfProjectCopyError('/source_06d9dffaba67a8eb9a2c6e53', `当前要求与选定章节《${input.targetChapterTitle}》不一致。`, { p0: input.targetChapterTitle })
   }
   return { worldGroupId, request, operation, target, nodes, chapters }
 }
@@ -363,9 +384,10 @@ async function readSnapshot(
       outlineNodeId: outline.id!,
       worldGroupId,
       perspectiveCharacterId: base.perspectiveCharacterId ?? null,
+      ...(base.instructionLanguage === undefined ? {} : { analysisProtocol: (parseProseInstructionLanguageV1(base.instructionLanguage), MULTILINGUAL_PROSE_BOUNDARY_V1) }),
     })
   ).manifestHash
-  return snapshotOf(
+  const snapshot = await snapshotOf(
     outline,
     chapter ?? null,
     base.chapterOrder + 1,
@@ -373,6 +395,8 @@ async function readSnapshot(
     informationBoundaryHash,
     base.perspectiveFromChapter,
   )
+  if (base.instructionLanguage !== undefined) snapshot.instructionLanguage = parseProseInstructionLanguageV1(base.instructionLanguage)
+  return snapshot
 }
 
 function sameSnapshot(left: ProseCopilotSnapshot, right: ProseCopilotSnapshot): boolean {
@@ -384,15 +408,17 @@ function sameSnapshot(left: ProseCopilotSnapshot, right: ProseCopilotSnapshot): 
     && left.chapterHadContent === right.chapterHadContent
     && left.perspectiveCharacterId === right.perspectiveCharacterId
     && left.informationBoundaryHash === right.informationBoundaryHash
+    && JSON.stringify(left.instructionLanguage) === JSON.stringify(right.instructionLanguage)
 }
 
 function candidateIssues(
   output: string,
   informationBoundary: InformationBoundaryManifestV1,
+  locale?: LangCode,
 ): GenerationGateIssue[] {
-  const issues = validateProseInformationBoundaryV1(output, informationBoundary)
+  const issues = validateProseInformationBoundaryV1(output, informationBoundary, locale)
   try {
-    parseProseCandidateDraft(output)
+    parseProseCandidateDraft(output, locale)
     return issues
   } catch (error) {
     return [...issues, {
@@ -403,14 +429,15 @@ function candidateIssues(
 }
 
 function buildProseRequest(input: ProseCopilotInput): ChapterPromptRequestV1 {
-  const perspectiveBoundary = buildInformationBoundaryInstructionV1(input.informationBoundary)
+  const locale = input.snapshot.instructionLanguage?.locale, t = proseAuthoringTranslatorV1(locale ?? 'zh-CN')
+  const perspectiveBoundary = buildInformationBoundaryInstructionV1(input.informationBoundary, locale)
   const charactersIndex = input.assembled.included.indexOf('characters')
   const characters = charactersIndex >= 0
     ? input.assembled.segments[charactersIndex]?.content ?? ''
     : ''
   const world = input.assembled.text
   const supplemental = input.supplementalContext.trim()
-    ? `\n\n【本轮上游候选（尚未采纳，不属于 Canon）】\n${input.supplementalContext.trim()}`
+    ? t('upstreamCandidate', { text: input.supplementalContext.trim() })
     : ''
   const targetWordCount = Number(input.parameterValues?.wordCount)
   const parameterValues = input.parameterValues ? { ...input.parameterValues } : undefined
@@ -418,13 +445,14 @@ function buildProseRequest(input: ProseCopilotInput): ChapterPromptRequestV1 {
     parameterValues[input.operation === 'continue' ? 'continueLength' : 'chapterLength'] = Number.isFinite(targetWordCount) && targetWordCount > 0 ? Math.floor(targetWordCount) : ''
   }
   const wordCountHint = Number.isFinite(targetWordCount) && targetWordCount > 0
-    ? `\n\n【节点字数目标】正文候选尽量接近 ${Math.floor(targetWordCount)} 字。`
+    ? t('nodeLength', { count: Math.floor(targetWordCount) })
     : ''
   const hint = [
     input.inputGuidance,
     input.authorRequest + wordCountHint + supplemental,
-    formatNarrativeBriefForPromptV1(input.narrativeBrief),
+    formatNarrativeBriefForPromptV1(input.narrativeBrief, locale, input.instructionResources?.resources.brief),
   ].join('\n\n')
+  const nativeOptions = locale === undefined ? {} : { locale, template: input.instructionResources?.templates[input.operation === 'continue' ? 1 : 0] }
   if (input.operation === 'continue') {
     const context = characters ? `${world}\n\n${characters}` : world
     return buildContinueRequestV1(
@@ -432,7 +460,7 @@ function buildProseRequest(input: ProseCopilotInput): ChapterPromptRequestV1 {
       input.outlineNode.summary,
       perspectiveBoundary + '\n' + context,
       hint,
-      { requiredGatewayContext: input.assembled.text, parameterValues },
+      { requiredGatewayContext: input.assembled.text, parameterValues, ...nativeOptions },
     )
   }
   const worldRulesIndex = input.assembled.included.indexOf('worldRules')
@@ -444,7 +472,7 @@ function buildProseRequest(input: ProseCopilotInput): ChapterPromptRequestV1 {
     input.previousTail,
     worldRulesIndex >= 0 ? input.assembled.segments[worldRulesIndex]?.content ?? '' : '',
     perspectiveBoundary + '\n' + hint,
-    { requiredGatewayContext: input.assembled.text, parameterValues },
+    { requiredGatewayContext: input.assembled.text, parameterValues, ...nativeOptions },
   )
 }
 
@@ -500,11 +528,12 @@ export async function validateProseCopilotDraftV1(input: { scope: WorkspaceScope
     outlineNodeId: input.snapshot.outlineNodeId,
     worldGroupId: input.worldGroupId,
     perspectiveCharacterId: input.snapshot.perspectiveCharacterId ?? null,
+    ...(input.snapshot.instructionLanguage === undefined ? {} : { analysisProtocol: (parseProseInstructionLanguageV1(input.snapshot.instructionLanguage), MULTILINGUAL_PROSE_BOUNDARY_V1) }),
   })
   if (informationBoundary.manifestHash !== input.snapshot.informationBoundaryHash) {
     throw new ProseCopilotStaleError()
   }
-  const boundaryIssues = validateProseInformationBoundaryV1(candidate, informationBoundary)
+  const boundaryIssues = validateProseInformationBoundaryV1(candidate, informationBoundary, input.snapshot.instructionLanguage?.locale)
   if (boundaryIssues.length) throw new Error(boundaryIssues.map(issue => issue.message).join('；'))
   return { candidate, informationBoundaryHash: informationBoundary.manifestHash }
 }
@@ -578,7 +607,7 @@ async function adoptCandidate(input: {
       }, authority && { transaction, bindProseCandidateTransaction: true }))
       const writtenId = result.written[0]?.id
       if (writtenId == null || result.skipped.length || result.typeErrors.length || result.fkErrors.length) {
-        throw new Error('正文候选没有完整写入，事务已回滚。')
+        throw new SfProjectCopyError("/source_507cc1885720f8f46f2d8471", '正文候选没有完整写入，事务已回滚。')
       }
       const chunks = authority ? transaction.table(db.retrievalChunks.name) : db.retrievalChunks
       const summaryTable = authority ? transaction.table(db.narrativeSummaryNodes.name) : db.narrativeSummaryNodes
@@ -599,7 +628,7 @@ async function adoptCandidate(input: {
         const saved = await chapters.get(writtenId)
         if (!saved || saved.content !== content || saved.outlineNodeId !== input.outline.id
           || !await assertWorkContentRevisionRowInTransactionV1(transaction, workspaceScope, db.chapters.name, saved, { owner: 'work' })) {
-          throw new Error('未能回读原作品章纲下的正文。')
+          throw new SfProjectCopyError('/source_b9ae7b58fdfdaefbbe63c0e0', '未能回读原作品章纲下的正文。')
         }
         await Dexie.Promise.resolve(authority.record(saved, result, transaction))
       }
@@ -640,6 +669,7 @@ export async function adoptRestoredProseCandidate(input: {
 }
 
 export async function prepareProseCopilot(input: {
+  instructionLanguage?: ProseInstructionLanguageV1
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -657,15 +687,25 @@ export async function prepareProseCopilot(input: {
   generationOverrides?: { temperature?: number; maxTokens?: number }
   contextCompressionRuntime?: AgentContextCompressionRuntimeV1
   inheritedAssumptions?: readonly CreativeAssumptionV1[]
+  beforeModelDispatch?: () => Promise<void>
   signal?: AbortSignal
 }, dependencies: ProseCopilotDependencies = {}): Promise<PreparedProseCopilot> {
+  input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}),
+    ...(input.configOverride ? { configOverride: { ...input.configOverride } } : {}),
+    ...(input.parameterValues ? { parameterValues: structuredClone(input.parameterValues) } : {}),
+    ...(input.inheritedAssumptions ? { inheritedAssumptions: structuredClone(input.inheritedAssumptions) } : {}),
+    ...(input.generationOverrides ? { generationOverrides: { ...input.generationOverrides } } : {}),
+    ...(input.instructionLanguage === undefined ? {} : { instructionLanguage: parseProseInstructionLanguageV1(input.instructionLanguage) }),
+  }
+  const language = input.instructionLanguage, locale = language?.locale
+  const instructionResources = language === undefined ? undefined : await restoreProseInstructionsV1(language)
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   const skill = resolveAgentSkillV1('prose', input.skillId)
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const { worldGroupId, request, operation, target, nodes, chapters } = await readProseCopilotTargetV1({
     scope, project, worldGroupId: input.worldGroupId, authorRequest: input.authorRequest, executionMode: skill.executionMode,
-    targetChapterTitle: input.targetChapterTitle,
+    targetChapterTitle: input.targetChapterTitle, locale,
   })
   if ((await readWorkPostAdoptionSettingsV1(scope)).policy !== 'off') {
     const previousOutlines = scopedOutlineChapters(nodes, worldGroupId).filter(row => row.ordinal < target.ordinal)
@@ -673,7 +713,7 @@ export async function prepareProseCopilot(input: {
       const chapter = buildBestChapterByOutlineMap(chapters).get(previous.outlineNode.id!)
       if (!chapter?.id) continue
       const downstream = await readLatestChapterPostAdoptionRunV1({ scope, chapterId: chapter.id })
-      if (downstream && !['downstream-completed', 'downstream-skipped'].includes(chapterPostAdoptionChainStateV1(downstream))) throw new Error(`《${chapter.title}》的章后处理尚未完成，请在正文页授权、确认、跳过或修复后再生成后续章节。`)
+      if (downstream && !['downstream-completed', 'downstream-skipped'].includes(chapterPostAdoptionChainStateV1(downstream))) throw ((sfErrorP0) => new SfProjectCopyError("/source_4ad9d6761b6689b26edb6881", `《${sfErrorP0}》的章后处理尚未完成，请在正文页授权、确认、跳过或修复后再生成后续章节。`, {p0: sfErrorP0}))(`${(chapter.title)}`)
     }
   }
   const perspectiveCharacterId = input.perspectiveCharacterId === undefined
@@ -692,7 +732,7 @@ export async function prepareProseCopilot(input: {
     const visible = character
       && await assertRecordInScope(scope, 'characters', character, { owner: 'world' })
       && (Boolean(character.isCrossWorld) || (character.homeWorldGroupId ?? null) === worldGroupId)
-    if (!visible) throw new Error('正文叙事视角角色不存在或不属于当前世界。')
+    if (!visible) throw new SfProjectCopyError("/source_0213aafb0a354452ef5ad6b3", '正文叙事视角角色不存在或不属于当前世界。')
   }
   const informationBoundary = await buildChapterInformationBoundaryV1({
     scope,
@@ -700,6 +740,7 @@ export async function prepareProseCopilot(input: {
     outlineNodeId: target.outline.id!,
     worldGroupId,
     perspectiveCharacterId,
+    ...(language === undefined ? {} : { analysisProtocol: MULTILINGUAL_PROSE_BOUNDARY_V1 }),
   })
   const snapshot = await snapshotOf(
     target.outline,
@@ -710,6 +751,7 @@ export async function prepareProseCopilot(input: {
     perspectiveFromChapter,
   )
   snapshot.contentRevision = await captureWorkspaceContentRevisionV1({ scope, worldGroupId })
+  if (language !== undefined) snapshot.instructionLanguage = language
   const assembled = await prepareProseGatewayAssemblyV1({
     projectId: input.projectId,
     scope,
@@ -723,6 +765,7 @@ export async function prepareProseCopilot(input: {
     contextProfile,
     allowOutlineOnlyAgentDraft: true,
     signal: input.signal,
+    ...(locale === undefined ? {} : { locale }),
   })
   const current = await readSnapshot(scope, snapshot, worldGroupId)
   await assertProseContentRevisionFreshV1(snapshot.contentRevision, { scope, worldGroupId })
@@ -740,11 +783,14 @@ export async function prepareProseCopilot(input: {
     skill,
     assembled.contextGatewayExecution,
   )
-  const inputGuidance = buildAgentSkillInputGuidanceV1(skill, inputState)
+  const inputGuidance = locale !== undefined && instructionResources
+    ? proseInputGuidanceV1(locale, skill, inputState, () => buildAgentSkillInputGuidanceV1(skill, inputState), instructionResources)
+    : buildAgentSkillInputGuidanceV1(skill, inputState)
   const narrativeBrief = buildNarrativeBriefV1({
     authorRequest: request,
     assembled,
     inheritedAssumptions: input.inheritedAssumptions,
+    ...(locale === undefined ? {} : { locale, messages: instructionResources?.resources.brief, gateway: assembled.contextGatewayExecution }),
   })
   const nodeInput: ProseCopilotInput = {
     project,
@@ -768,6 +814,8 @@ export async function prepareProseCopilot(input: {
     generationOverrides: input.generationOverrides,
     routingCategory,
     signal: input.signal,
+    ...(instructionResources === undefined ? {} : { instructionResources }),
+    beforeModelDispatch: input.beforeModelDispatch,
   }
   const promptRequest = buildProseRequest(nodeInput)
   nodeInput.generationOverrides = proseRequestOverridesV1(promptRequest, input.generationOverrides)
@@ -777,9 +825,24 @@ export async function prepareProseCopilot(input: {
   snapshot.requestSettings = requestSettings
   let finishReason: string | null = null
   const runRaw: CreativeRawModelCallV1 = async (messages, result = {}, authorize) => {
+    if (language !== undefined || input.beforeModelDispatch !== undefined) {
+      const previous = result.beforeModelDispatch
+      result.beforeModelDispatch = async () => {
+        await previous?.(); await input.beforeModelDispatch?.()
+        if (language !== undefined) await assertCurrentProseInstructionLanguageV1(language)
+      }
+      if (dependencies.runAI) {
+        const lifecycle = result.requestLifecycle
+        result.requestLifecycle = { phase: 'pre-dispatch', responseStatus: null }
+        delete result.modelDispatchGuardCancelled
+        await assertModelDispatchGuardV1(result, input.signal)
+        if (lifecycle) result.requestLifecycle = lifecycle
+        else delete result.requestLifecycle
+      }
+    }
     const startedAt = Date.now()
     if (authorize) {
-      if (dependencies.runAI) throw new Error('授权的正文节点需要可核验的模型连接。')
+      if (dependencies.runAI) throw new SfProjectCopyError('/source_046b1cf6ebc8a8c58df78f80', '授权的正文节点需要可核验的模型连接。')
       const upstream = result.beforeModelDispatch
       result.beforeModelDispatch = async () => { await upstream?.(); await authorize(frozenResolution.config) }
     }
@@ -815,9 +878,7 @@ export async function prepareProseCopilot(input: {
     input: nodeInput,
     modelIdentity: { provider: frozenResolution.config.provider, model: frozenResolution.config.model },
     runRaw,
-    label: operation === 'continue'
-      ? `续写《${target.outline.title}》`
-      : `《${target.outline.title}》正文`,
+    label: proseAuthoringTranslatorV1(locale ?? 'zh-CN')(operation === 'continue' ? 'labelContinue' : 'labelGenerate', { title: target.outline.title }),
   }
 }
 
@@ -827,10 +888,10 @@ function parseProseCreativeOutcomeV1(
   raw: string,
   prepared: PreparedProseCopilot,
 ): CreativeParseOutcomeV1<string> {
-
+  const locale = prepared.snapshot.instructionLanguage?.locale, t = proseAuthoringTranslatorV1(locale ?? 'zh-CN')
   try {
-    const output = parseProseCandidateDraft(raw)
-    const gateIssues = candidateIssues(output, prepared.informationBoundary)
+    const output = parseProseCandidateDraft(raw, locale)
+    const gateIssues = candidateIssues(output, prepared.informationBoundary, locale)
     const issues = gateIssues.map(item => createCreativeIssueV1({
       code: item.code,
       path: '$',
@@ -840,7 +901,9 @@ function parseProseCreativeOutcomeV1(
     }))
     const length = observeProseLengthV1(output, proseLengthExpectationV1(prepared.input.authorRequest, prepared.input.parameterValues?.wordCount), prepared.lastFinishReason())
     if (length.message) issues.push(createCreativeIssueV1({
-      code: `prose-length-${length.status}`, path: '$', message: length.message,
+      code: `prose-length-${length.status}`, path: '$', message: locale === undefined ? length.message
+        : t(length.status === 'short' ? 'lengthShort' : length.status === 'long' ? 'lengthLong' : 'lengthTruncated',
+          { count: length.wordCount, min: length.expectation?.min ?? 0, max: length.expectation?.max ?? '∞' }),
       ...(length.status === 'truncated'
         ? { severity: 'error' as const, disposition: 'blocking' as const, action: 'edit' as const }
         : { severity: 'warning' as const, disposition: 'advisory' as const, action: 'none' as const }),
@@ -848,14 +911,14 @@ function parseProseCreativeOutcomeV1(
     }))
     const frame = observeSeparatedProseFrameV1(output)
     if (frame?.kind === 'separated-answer-frame') issues.push(createCreativeIssueV1({
-      code: 'prose-separated-provider-frame', path: '$', message: frame.message,
+      code: 'prose-separated-provider-frame', path: '$', message: locale === undefined ? frame.message : t('frameSeparate'),
       severity: 'warning', disposition: 'advisory', action: 'edit', deterministic: true,
     }))
-    if (!PROSE_MOTION_SIGNAL.test(output)) {
+    if (!(locale === undefined ? PROSE_MOTION_SIGNAL : PROSE_NATIVE_MOTION_V1).test(output)) {
       issues.push(createCreativeIssueV1({
         code: 'prose-narrative-motion-weak',
         path: '$',
-        message: '没有识别到明确的行动、选择或状态变化信号；正文仍可用，但建议作者检查是否真正推进了故事。',
+        message: t('motionWarning'),
         severity: 'warning',
         disposition: 'advisory',
         action: 'none',
@@ -909,21 +972,20 @@ function parseProseCreativeOutcomeV1(
 function buildProseRepairMessagesV1(
   raw: string,
   issues: readonly CreativeArtifactIssueV1[],
+  locale: LangCode = 'zh-CN',
 ): ChatMessage[] {
+  const t = proseAuthoringTranslatorV1(locale)
   return [{
     role: 'system',
     content: [
-      '你是正文局部问题修复器，只修列出的确定性问题。',
-      '保留原文中所有未被点名的情节、段落顺序、人物行为、语气和事实，不整体重写。',
-      '不得引入新人物、新设定、新因果或提前泄露角色未知信息。',
-      '返回修复后的完整正文，不要解释，不要 Markdown 围栏。',
+      t('repairRole'), t('repairPreserve'), t('repairNoNew'), t('repairReturn'),
     ].join('\n'),
   }, {
     role: 'user',
     content: [
-      '【只允许修复的问题】',
+      t('repairIssues'),
       JSON.stringify(issues.map(issue => ({ code: issue.code, path: issue.path }))),
-      '【上一次原始正文】',
+      t('repairOriginal'),
       raw,
     ].join('\n'),
   }]
@@ -943,10 +1005,10 @@ export async function runProseCreativeReliabilityV1(input: {
     assertBeforeModelCall: input.assertBeforeModelCall,
     authorizeModelDispatch: input.authorizeModelDispatch,
     parse: raw => parseProseCreativeOutcomeV1(raw, input.prepared),
-    buildRepairMessages: buildProseRepairMessagesV1,
+    buildRepairMessages: (raw, issues) => buildProseRepairMessagesV1(raw, issues, input.prepared.snapshot.instructionLanguage?.locale),
     validate: input.validate,
     budget: input.budget,
-    callLabel: '正文领域 Agent',
+    callLabel: proseAuthoringTranslatorV1(input.prepared.snapshot.instructionLanguage?.locale ?? 'zh-CN')('callLabel'),
     maxOutputTokens: proseOutputForecastTokensV1(input.prepared.input),
     qualityMode: input.qualityMode,
     modelIdentity: input.prepared.modelIdentity,
@@ -957,17 +1019,19 @@ export async function runProseCreativeReliabilityV1(input: {
 }
 
 export function revalidateProseCreativeDraftV1(input: {
+  instructionLanguage?: ProseInstructionLanguageV1
   draft: string
   informationBoundary: InformationBoundaryManifestV1
   previousArtifact: CreativeArtifactV1
 }): CreativeArtifactV1 {
+  const locale = input.instructionLanguage === undefined ? undefined : parseProseInstructionLanguageV1(input.instructionLanguage).locale
   let status: CreativeArtifactV1['status'] = 'ready'
   let validFragments: CreativeArtifactV1['validFragments'] = []
   let rejectedFragments: CreativeArtifactV1['rejectedFragments'] = []
   let issues: CreativeArtifactV1['issues'] = []
   try {
-    const output = parseProseCandidateDraft(input.draft)
-    const gateIssues = candidateIssues(output, input.informationBoundary)
+    const output = parseProseCandidateDraft(input.draft, locale)
+    const gateIssues = candidateIssues(output, input.informationBoundary, locale)
     issues = gateIssues.map(item => createCreativeIssueV1({
       code: item.code,
       path: '$',
@@ -977,14 +1041,14 @@ export function revalidateProseCreativeDraftV1(input: {
     }))
     const frame = observeSeparatedProseFrameV1(output)
     if (frame?.kind === 'separated-answer-frame') issues.push(createCreativeIssueV1({
-      code: 'prose-separated-provider-frame', path: '$', message: frame.message,
+      code: 'prose-separated-provider-frame', path: '$', message: locale === undefined ? frame.message : proseAuthoringTranslatorV1(locale)('frameSeparate'),
       severity: 'warning', disposition: 'advisory', action: 'edit', deterministic: true,
     }))
-    if (!PROSE_MOTION_SIGNAL.test(output)) {
+    if (!(locale === undefined ? PROSE_MOTION_SIGNAL : PROSE_NATIVE_MOTION_V1).test(output)) {
       issues.push(createCreativeIssueV1({
         code: 'prose-narrative-motion-weak',
         path: '$',
-        message: '没有识别到明确的行动、选择或状态变化信号；正文仍可用，但建议作者检查是否真正推进了故事。',
+        message: proseAuthoringTranslatorV1(locale ?? 'zh-CN')('motionWarning'),
         severity: 'warning',
         disposition: 'advisory',
         action: 'none',
@@ -1036,6 +1100,8 @@ export function createProseCopilotNode(
   dependencies: ProseCopilotDependencies = {},
   promptRequest: ChapterPromptRequestV1 = buildProseRequest(input),
 ): PreparedProseCopilot['node'] {
+  const language = input.snapshot.instructionLanguage === undefined ? undefined : parseProseInstructionLanguageV1(input.snapshot.instructionLanguage)
+  if (language !== undefined && input.informationBoundary.analysisProtocol !== MULTILINGUAL_PROSE_BOUNDARY_V1) throw new ProseInstructionErrorV1('errorInvalid', language.locale)
   const generationOverrides = proseRequestOverridesV1(promptRequest, input.generationOverrides)
   const readCurrent = dependencies.readCurrent
     ?? (() => readSnapshot(input.scope, input.snapshot, input.worldGroupId))
@@ -1053,22 +1119,28 @@ export function createProseCopilotNode(
     projectId: input.project.id!,
     configOverrides: generationOverrides,
     contextOverflowPolicy: 'reject',
-  }, input.signal))
+  }, input.signal, language === undefined && input.beforeModelDispatch === undefined ? undefined : { beforeModelDispatch: async () => {
+    await input.beforeModelDispatch?.()
+    if (language !== undefined) await assertCurrentProseInstructionLanguageV1(language)
+  } }))
   return {
     id: `agent.chat-copilot.prose:${input.project.id}:${input.outlineNode.id}:${input.operation}:${input.snapshot.chapterUpdatedAt ?? 'new'}`,
     kind: input.operation === 'continue' ? 'chapter.continue' : 'chapter.content',
     editableInput: true,
     assembleInput: () => promptRequest.messages.map(message => ({ ...message })),
-    run: async messages => parseProseCandidateDraft(await runAI(messages)),
+    run: async messages => {
+      if (language !== undefined) await assertCurrentProseInstructionLanguageV1(language)
+      return parseProseCandidateDraft(await runAI(messages), language?.locale)
+    },
     gate: output => {
-      const issues = candidateIssues(output, input.informationBoundary)
+      const issues = candidateIssues(output, input.informationBoundary, language?.locale)
       return { status: issues.length ? 'blocked' : 'pass', issues }
     },
     adopt: async output => {
       await assertProseContentRevisionFreshV1(input.snapshot.contentRevision, { scope: input.scope, worldGroupId: input.worldGroupId })
       const current = await readCurrent()
       if (!sameSnapshot(current, input.snapshot)) throw new ProseCopilotStaleError()
-      return save(parseProseCandidateDraft(output))
+      return save(parseProseCandidateDraft(output, language?.locale))
     },
   }
 }

@@ -1,9 +1,10 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { OPEN_FACT_PREDICATES } from './open-contract'
 import type { TtrpgPredicateV1, TtrpgOpenFrozenFactV1, TtrpgOpenSourceFieldRef } from './open-contract'
 import * as p from './open-contract-parse'
 
 export function parsePredicate(value: unknown, label: string, depth = 1): TtrpgPredicateV1 {
-  if (depth > 8) return p.fail(`${label}: 谓词深度超过8`)
+  if (depth > 8) return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_c544d44cb3141a007756a2a5",`${sfForwardedP0}: 谓词深度超过8`,{p0:sfForwardedP0}))(sfForwardedParameter(label)))
   const r = p.object(value, label)
   const op = r.op
   if (op === 'all' || op === 'any' || op === 'not') {
@@ -52,13 +53,13 @@ export function parsePredicate(value: unknown, label: string, depth = 1): TtrpgP
     case 'front-stage-at-least':
       p.exact(r, ['op', 'frontKey', 'stageKey'], label)
       return { op, frontKey: p.key(r.frontKey, label), stageKey: p.key(r.stageKey, label) }
-    default: return p.fail(`${label}: predicate-unresolvable`)
+    default: return p.fail(((sfForwardedP02) => new SfForwardedCopy("/source_5add16342d8f8c4aeb005c79",`${sfForwardedP02}: predicate-unresolvable`,{p0:sfForwardedP02}))(sfForwardedParameter(label)))
   }
 }
 export function sourceField(value: unknown, label: string): TtrpgOpenSourceFieldRef {
   const r = p.record(value, ['resourceKey', 'fieldPath', 'contentHash'], label)
   const fieldPath = p.text(r.fieldPath, label, 500)
-  if (!/^[A-Za-z][A-Za-z0-9_.[\]-]*$/.test(fieldPath)) p.fail(`${label}: 字段路径无效`)
+  if (!/^[A-Za-z][A-Za-z0-9_.[\]-]*$/.test(fieldPath)) p.fail(((sfForwardedP03) => new SfForwardedCopy("/source_bfb31c563eda3615e74a2d96",`${sfForwardedP03}: 字段路径无效`,{p0:sfForwardedP03}))(sfForwardedParameter(label)))
   return { resourceKey: p.key(r.resourceKey, label), fieldPath, contentHash: p.hash(r.contentHash, label) }
 }
 export function frozenFact(value: unknown, label: string): TtrpgOpenFrozenFactV1 {
@@ -73,7 +74,7 @@ export function frozenFact(value: unknown, label: string): TtrpgOpenFrozenFactV1
   }
   p.recipients(result.audience, result.knownByActorKeys, label)
   for (const field of result.sourceFieldRefs) p.known(field.resourceKey, result.sourceResourceRefs, `${label}.sourceFieldRefs`)
-  if (result.sourceResourceRefs.some(k => !result.sourceFieldRefs.some(f => f.resourceKey === k))) p.fail(`${label}: 缺具体字段来源`)
-  if (result.authority === 'invariant' && result.owner !== 'semantic-fact') p.fail(`${label}: 机械初值不能成为不变量`)
+  if (result.sourceResourceRefs.some(k => !result.sourceFieldRefs.some(f => f.resourceKey === k))) p.fail(((sfForwardedP04) => new SfForwardedCopy("/source_e0eb23731ba9d27539e1abaf",`${sfForwardedP04}: 缺具体字段来源`,{p0:sfForwardedP04}))(sfForwardedParameter(label)))
+  if (result.authority === 'invariant' && result.owner !== 'semantic-fact') p.fail(((sfForwardedP05) => new SfForwardedCopy("/source_bb887aab02a723b31860eea8",`${sfForwardedP05}: 机械初值不能成为不变量`,{p0:sfForwardedP05}))(sfForwardedParameter(label)))
   return result
 }

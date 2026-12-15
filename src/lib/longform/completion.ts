@@ -1,3 +1,7 @@
+import type { LangCode } from '../../i18n/catalog'
+import { getLang } from '../../i18n'
+import { projectCopyTranslator, prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import { recordLongformWorkCompletionV1 } from '../workspace/works'
@@ -18,7 +22,7 @@ export async function readLongformCompletionV1(scope: WorkspaceScope) {
     readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
     readOwnedRows<{ id?: number; status: string }>(scope, 'agentRuns', { owner: 'work' }),
   ])
-  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('作品归属已变化。')
+  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new SfProjectCopyError("/source_d11fc18d1e4b490fd333f020", '作品归属已变化。')
   const canonical = walkOutlineChaptersInCanonicalOrder(nodes)
   const chapterByOutline = buildBestChapterByOutlineMap(chapters)
   const missing = canonical.chapters.filter(row => !htmlToPlainText(chapterByOutline.get(row.outlineNode.id!)?.content ?? '').trim()).map(row => row.outlineNode.title)
@@ -48,21 +52,22 @@ export async function readLongformCompletionV1(scope: WorkspaceScope) {
     unfinishedRuns++
   }
   const words = canonical.chapters.reduce((sum, row) => sum + countWords(htmlToPlainText(chapterByOutline.get(row.outlineNode.id!)?.content ?? '')), 0)
-  const problems = [
-    ...(!canonical.chapters.length ? ['还没有正式章纲。'] : []),
-    ...missing.map(title => `《${title}》还没有正文。`),
-    ...canonical.anomalies.map(row => `大纲结构需要检查：${row.detail}`),
-    ...(unfinishedRuns ? [`还有 ${unfinishedRuns} 个创作或章后运行等待处理。`] : []),
+  const notices = [
+    ...(!canonical.chapters.length ? [new ProjectCopyText('/source_d86ce82baf758fbf21d44d9d', '还没有正式章纲。')] : []),
+    ...missing.map(title => new ProjectCopyText('/source_5fbbd306d4c33e81e59585ad', `《${title}》还没有正文。`, { p0: title })),
+    ...canonical.anomalies.map(row => new ProjectCopyText('/source_7cd533a98a1adb6fa5dab832', `大纲结构需要检查：${row.detail}`, { p0: row.detail })),
+    ...(unfinishedRuns ? [new ProjectCopyText('/source_2be44a4cd6847bf7a644fcba', `还有 ${unfinishedRuns} 个创作或章后运行等待处理。`, { p0: unfinishedRuns })] : []),
   ]
+  const problems = notices.map(notice => notice.original)
   const contentHash = await Dexie.waitFor(hashCanonicalValue({ work, nodes, chapters }))
-  return { work, chapterCount: canonical.chapters.length, words, missing, unfinishedRuns, problems, contentHash, ready: problems.length === 0 }
+  return { work, chapterCount: canonical.chapters.length, words, missing, unfinishedRuns, problems, notices, contentHash, ready: problems.length === 0 }
 }
 
-export class LongformCompletionConflict extends Error {}
+export class LongformCompletionConflict extends SfProjectCopyError {}
 
 function assertReviewedCompletion(report: Awaited<ReturnType<typeof readLongformCompletionV1>>, expectedContentHash: string) {
   if (!report.ready || report.contentHash !== expectedContentHash) {
-    throw new LongformCompletionConflict('作品或运行状态已变化，请重新检查并确认。')
+    throw new LongformCompletionConflict('/source_98e5354ff94b7fbac232fa2a', '作品或运行状态已变化，请重新检查并确认。')
   }
 }
 
@@ -83,21 +88,23 @@ export async function commitLongformCompletionV1(scope: WorkspaceScope, expected
     await recordLongformWorkCompletionV1(scope)
     if (options?.evidence) {
       const completed = await db.works.get(scope.workId)
-      if (completed?.status !== 'completed') throw Error('未能核对作品完稿记录。')
+      if (completed?.status !== 'completed') throw new SfProjectCopyError('/source_c404ada9f98c7f12dbfcbd86', '未能核对作品完稿记录。')
       await options.evidence.record(completed, transaction)
     }
   })
 }
 
 export async function downloadAndCommitLongformCompletionV1(scope: WorkspaceScope, expectedContentHash: string,
-  options?: { authorize?: CompletionAuthority; prepareEvidence?(blob: Blob, filename: string): Promise<CompletionEvidence> }) {
+  options?: { locale?: LangCode; authorize?: CompletionAuthority; prepareEvidence?(blob: Blob, filename: string): Promise<CompletionEvidence> }) {
+  const locale = options?.locale ?? getLang()
+  await prepareProjectCopyLocale(locale)
   const report = await readLongformCompletionV1(scope)
   assertReviewedCompletion(report, expectedContentHash)
   const backup = await exportProjectJSON(scope.projectId)
   const activeWork = backup.works.find(work => work._exportId === backup.ownership.workExportId)
-  if (activeWork?.code !== report.work.code) throw new LongformCompletionConflict('完稿备份的作品归属已变化。')
+  if (activeWork?.code !== report.work.code) throw new LongformCompletionConflict('/source_1f235ac283563dd649b76bd6', '完稿备份的作品归属已变化。')
   let evidence: CompletionEvidence | undefined
-  const filename = `${report.work.title}-完稿备份.json`
+  const filename = projectCopyTranslator(locale).text('/source_5c253d8972a60bf244ed4107', { p0: report.work.title })
   await downloadJSON(backup, filename, async blob => {
     evidence = await options?.prepareEvidence?.(blob, filename)
     await options?.authorize?.()

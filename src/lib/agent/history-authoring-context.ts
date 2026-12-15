@@ -1,4 +1,7 @@
+import { HistoryGuardErrorV1 } from '../history/guard-errors'
 import type { HistoryAuthorScopeV1 } from '../types/history'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareHistoryGenerationLocale, historyGenerationTranslator } from '../../i18n/history-generation'
 import type { AIConfig } from '../types'
 import type { History, HistoricalTimelineEvent, HistoricalKeyword } from '../types/history'
 import { readOwnedRows } from '../workspace/scope'
@@ -12,8 +15,12 @@ import type { AgentSkillDefinitionV1 } from './skill-registry'
  * renders formal content. The UI and individual history actions never splice DB text. */
 export async function prepareHistoryAuthoringContextV1(input: {
   scope: HistoryAuthorScopeV1; worldGroupId: number | null; skill: AgentSkillDefinitionV1; config: AIConfig
-  label: string; authorRequest: string; includeKeywords?: boolean; profile?: AgentContextProfile; signal?: AbortSignal
+  locale?: LangCode; label: string; authorRequest: string; includeKeywords?: boolean; profile?: AgentContextProfile; signal?: AbortSignal
 }) {
+  input = { ...input, scope: { ...input.scope } }
+  const locale = input.locale === undefined ? 'zh-CN' : input.locale
+  await prepareHistoryGenerationLocale(locale)
+  const t = historyGenerationTranslator(locale)
   const profile = input.profile ?? 'balanced', policy = resolveAgentContextPolicy(input.skill.contextTaskKind, profile)
   const [historyRows, eventRows, keywordRows] = await Promise.all([
     readOwnedRows<History>(input.scope, 'histories', { owner: 'world' }),
@@ -21,15 +28,15 @@ export async function prepareHistoryAuthoringContextV1(input: {
     input.includeKeywords ? readOwnedRows<HistoricalKeyword>(input.scope, 'historicalKeywords', { owner: 'world' }) : Promise.resolve([]),
   ])
   const histories = historyRows.filter(row => (row.worldGroupId ?? null) === input.worldGroupId)
-  if (histories.length > 1) throw new Error('该历史分区有多条总述记录，请先核对原始数据。')
+  if (histories.length > 1) throw new HistoryGuardErrorV1('contextOverviewNotUnique')
   const resources = await Promise.all([
     ...histories.map(row => canonRowResourceKeysV1('histories', { ...row })),
     ...eventRows.filter(row => (row.worldGroupId ?? null) === input.worldGroupId).map(row => canonRowResourceKeysV1('historicalTimelineEvents', { ...row })),
     ...keywordRows.filter(row => (row.worldGroupId ?? null) === input.worldGroupId).map(row => canonRowResourceKeysV1('historicalKeywords', { ...row })),
   ])
-  const mandatory = resources.map(item => { if (!item.record) throw new Error('历史来源缺少可验证身份，未调用模型。'); return item.record })
-  const contextGatewayExecution = await executeContextGatewayV1({ skill: input.skill, modelConfig: input.config, scope: input.scope, worldGroupId: input.worldGroupId,
-    query: `${input.label}：${input.authorRequest}。依据当前世界起源、历史、纪年、事件和作者约束创作。`,
+  const mandatory = resources.map(item => { if (!item.record) throw new HistoryGuardErrorV1('contextUnverifiableIdentity'); return item.record })
+  const contextGatewayExecution = await executeContextGatewayV1({ locale, skill: input.skill, modelConfig: input.config, scope: input.scope, worldGroupId: input.worldGroupId,
+    query: t('query', { label: input.label, request: input.authorRequest }),
     mandatoryResourceKeys: mandatory, mandatoryFullResourceKeys: mandatory, targetResourceKeys: histories.length ? [mandatory[0]] : [],
     budgetTokens: Math.min(policy.maxInputTokens, input.skill.contextGateway!.maxRetrievedTokens), additionalReadsEnabled: false, signal: input.signal })
   const assembled = assembleContextGatewayPacketV1(contextGatewayExecution, contextGatewayExecution.modelBudget?.inputBudget ?? policy.maxInputTokens)

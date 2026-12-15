@@ -10,6 +10,8 @@ import { flushCandidateDraftsV1, resetCandidateDraftCoordinatorForTestsV1 } from
 import * as conversations from '../../src/lib/agent/conversations'
 import { verifyMasterAgentRunV1 } from '../../src/lib/agent/run/master-verification'
 import { db } from '../../src/lib/db/schema'
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import { seedCurrentMasterCandidate } from '../helpers/current-master-candidate'
 import { seedSfqa118ObjectCandidate } from '../helpers/sfqa118-worldview-candidate'
 
@@ -205,6 +207,14 @@ describe('SFQA118 · visible worldview draft is the candidate decision input', (
     expect(ui.editor.value).toBe('zu he')
     expect(ui.adopt.disabled).toBe(true)
     expect(host.textContent).toContain('正在组合输入')
+    try {
+      await act(async () => { await changeLanguage('en') })
+      expect(host.textContent).toContain(getProjectCopy().text('/source_ebea03127f35bb9f0f46291e'))
+      expect(host.textContent).not.toContain('正在组合输入')
+      expect(ui.editor.value).toBe('zu he')
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+    }
     await act(async () => root.render(null))
     const closing = new Event('beforeunload', { cancelable: true })
     await act(async () => { window.dispatchEvent(closing); await Promise.resolve() })
@@ -225,6 +235,19 @@ describe('SFQA118 · visible worldview draft is the candidate decision input', (
     await act(async () => enterText(ui.editor, broken))
     expect(ui.editor.value).toBe(broken)
     expect(host.textContent).toContain('对象 JSON 无效')
+    const before = await currentSavedEvent(fixture)
+    try {
+      for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        expect(host.textContent).toContain(getProjectCopy(locale).text('/source_1f2bf0ff978689d098bdd34d', { p0: '' }))
+        expect(host.textContent).not.toContain('对象 JSON 无效')
+        expect(ui.editor.value).toBe(broken)
+        expect(ui.adopt.disabled).toBe(true)
+      }
+      expect(await currentSavedEvent(fixture)).toEqual(before)
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+    }
     expect(ui.adopt.disabled).toBe(true)
     await adoptThroughUi(ui)
     expect(await worldviewRows(fixture)).toEqual([])

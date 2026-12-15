@@ -1,3 +1,5 @@
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { masterMessageViewV1 } from '../../src/i18n/master-message-presentation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -557,7 +559,8 @@ describe.sequential('B02 C1–C6 · ordinary UI task to same-client durable cand
     const run=(await db.agentRuns.toArray())[0]
     const endable=await findEndableWorldviewRunV2({scope:f.scope,conversationId:f.conversationId})
     if(!endable)throw new Error('failed ordinary Run must have an explicit end choice')
-    const ref={scope:f.scope,conversationId:f.conversationId,worldGroupId:null,...endable}
+    await prepareProjectCopyLocale('en')
+    const ref={scope:f.scope,conversationId:f.conversationId,worldGroupId:null,...endable,locale:'en' as const}
     await expect(runMasterWithWorldviewV2(f)).rejects.toThrow('原会谈仍有未处理运行')
     await expect(endWorldviewMasterRunV2({...ref,conversationId:f.conversationId+1})).rejects.toThrow()
     await expect(endWorldviewMasterRunV2({...ref,scope:{...f.scope,workId:f.scope.workId+1}})).rejects.toThrow()
@@ -567,6 +570,9 @@ describe.sequential('B02 C1–C6 · ordinary UI task to same-client durable cand
     if(!latest)throw new Error('changed interrupted Run must remain explicitly endable')
     const preserved=await db.agentRunArtifacts.toArray()
     const ended=await endWorldviewMasterRunV2({...ref,...latest})
+    const endEvent = (await db.agentEvents.toArray()).find(row => JSON.parse(row.payload)?.type === 'worldview-field-author-ended-v2')!
+    expect(endEvent.content).toBe(projectCopyTranslator('en').text('/source_ecf9dd5dd3c49f81898a3f75'))
+    expect(masterMessageViewV1('zh-CN', endEvent).body).toBe(projectCopyTranslator('zh-CN').text('/source_ecf9dd5dd3c49f81898a3f75'))
     expect(ended.projection.state).toBe('cancelled')
     expect(await db.agentRunArtifacts.toArray()).toEqual(preserved)
     expect(await findEndableWorldviewRunV2({scope:f.scope,conversationId:f.conversationId})).toBeNull()
@@ -586,7 +592,7 @@ describe.sequential('B02 C1–C6 · ordinary UI task to same-client durable cand
       await started
       const endable=await findEndableWorldviewRunV2({scope:f.scope,conversationId:f.conversationId})
       if(!endable)throw new Error('active Run identity must be readable')
-      await expect(endWorldviewMasterRunV2({scope:f.scope,conversationId:f.conversationId,worldGroupId:null,...endable})).rejects.toThrow('另一页面')
+      await expect(endWorldviewMasterRunV2({scope:f.scope,conversationId:f.conversationId,worldGroupId:null,...endable,locale:'zh-CN'})).rejects.toThrow('另一页面')
       expect((await readAgentRunV1(f.scope,endable.runId)).projection.state).toBe('running')
     } finally {release?.()}
     await running
@@ -699,7 +705,7 @@ describe.sequential('B02 C1–C6 · ordinary UI task to same-client durable cand
     await expect(adoptMasterWithWorldviewV2({scope,worldGroupId:null,runId:run.id!,candidateEventId:candidate.id!})).rejects.toThrow('历史只读')
     await expect(verifyMasterWithWorldviewV2({scope,runId:run.id!})).rejects.toThrow('历史只读')
     const importedSnapshot=await readAgentRunV1(scope,run.id!)
-    await expect(endWorldviewMasterRunV2({scope,runId:run.id!,conversationId:run.conversationId!,worldGroupId:null,expectedLastSequence:importedSnapshot.projection.lastSequence})).rejects.toThrow('历史只读')
+    await expect(endWorldviewMasterRunV2({scope,runId:run.id!,conversationId:run.conversationId!,worldGroupId:null,locale:'zh-CN',expectedLastSequence:importedSnapshot.projection.lastSequence})).rejects.toThrow('历史只读')
     expect(await findEndableWorldviewRunV2({scope,conversationId:run.conversationId!})).toBeNull()
     await expect(updateAgentEventCandidate(candidate.id!,scope.projectId,JSON.stringify({field:'worldOrigin',value:'不能借重号改旧运行'}),scope)).rejects.toThrow('历史只读')
     const display=await projectWorldviewImportedHistoryV2(scope,events)

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** A stage recap reads the current whole-party intersection, independent of any narration operation. */
 import type { WorkspaceScope } from '../types'
 import type { ContextResourceDescriptorV1, FrozenResourceScopeV1 } from '../registry/types'
@@ -24,14 +26,14 @@ export interface TtrpgOpenBriefInputEntryV1 {
 type BriefReadInput = { scope: WorkspaceScope; sessionId: number; actorKey: string }
 export async function loadTtrpgOpenBriefContextV1(input: BriefReadInput) { return (await loadBriefReadModel(input)).context }
 async function loadBriefReadModel(input: BriefReadInput) {
-  if (input.actorKey !== 'gm') throw new Error('[ttrpg-brief] 复盘只能读取明确的全队共同视图')
+  if (input.actorKey !== 'gm') throw new SfProjectCopyError("/source_e188c0e6e5dc0d3624301506", '[ttrpg-brief] 复盘只能读取明确的全队共同视图')
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'party' } })
   const { state, stateHash, runtime, authorization, source } = loaded, run = runtime.openRun!
   const recipients = [...authorization.selectedActorKeys].sort()
   const common = await loadTtrpgOpenCommonProjectionV1(input)
   if (common.readEvidence.sequence !== state.lastSequence || common.readEvidence.stateHash !== stateHash
     || common.readEvidence.runtimeSourceHash !== source.runtimeSourceHash || canonicalStringify(common.recipientActorKeys) !== canonicalStringify(recipients)) {
-    throw new TtrpgOpenReadConflictV1('读取复盘资料期间团局或接收者已经变化')
+    throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_714c63f597812362202313bb",'读取复盘资料期间团局或接收者已经变化'))
   }
   const { initialObservations: initial, knowledge, sessionFacts: facts, pressureSignals: signals, actorsHere: actors } = common.view
   const values: Array<Omit<TtrpgOpenBriefInputEntryV1, 'sourceKey'> & { prefix: string }> = [
@@ -78,7 +80,7 @@ export function createTtrpgOpenBriefContextProviderV1() {
     kinds: ['fact', 'reference'], catalog })
 }
 async function catalog(scope: FrozenResourceScopeV1) {
-  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || scope.runtimeActorKey !== 'gm') throw new Error('[ttrpg-brief] 复盘来源需要准确的团局与共同视图')
+  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || scope.runtimeActorKey !== 'gm') throw new SfProjectCopyError("/source_68de672d4998547d661140fe", '[ttrpg-brief] 复盘来源需要准确的团局与共同视图')
   const workspace = await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId } })
   const { context, loaded } = await loadBriefReadModel({ scope: workspace, sessionId: scope.productRuntimeSessionId, actorKey: 'gm' })
   const { immutable, source, runtime, state, stateHash } = loaded
@@ -93,7 +95,7 @@ async function catalog(scope: FrozenResourceScopeV1) {
     const authority: ContextResourceDescriptorV1['authority'] = reliability === 'release-time' ? 'author-canon'
       : reliability && ['hearsay', 'belief', 'narrated'].includes(reliability) ? 'derived-summary' : 'confirmed-evidence'
     const searchText = 'entry' in item.value ? canonicalStringify(item.value.entry.value) : item.title
-    return { content, tokenCount, searchText, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${runtime.sessionKey}:gm:${item.suffix}`,
+    return { captionSlot: item.suffix, content, tokenCount, searchText, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${runtime.sessionKey}:gm:${item.suffix}`,
       sourceKey: TTRPG_OPEN_BRIEF_INPUT_SOURCE_V1, kind: item.mandatory ? 'fact' : 'reference', title: item.title, shortSummary: searchText.slice(0, 240),
       authority,
       contentRevision: state.lastSequence, contentHash, policyRevision: 1, policyHash,

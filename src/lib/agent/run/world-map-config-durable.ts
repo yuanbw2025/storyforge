@@ -1,3 +1,8 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
+import { isLangCode } from '../../../i18n/catalog'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { supportsAgnesThinkingModeV1 } from '../../ai/agnes-parameters'
@@ -59,6 +64,7 @@ export const WORLD_MAP_CONTEXT_SOURCE_KEYS_V1 = ['worldview', 'geography', 'code
 type RunAI = (messages: ChatMessage[]) => Promise<string>
 
 export interface WorldMapConfigCandidateV1 {
+  instructionLocale?: LangCode
   version: 1
   kind: 'world-map-config-candidate'
   portable: false
@@ -112,9 +118,9 @@ function isAuthorOperationId(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= 200
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(sfCopyParameter(label))
   }
 }
 
@@ -143,7 +149,8 @@ function contractTargetsWorldNode(contractJson: unknown, worldNodeId: number): b
   if (typeof contractJson !== 'string') return false
   try {
     const objective = (JSON.parse(contractJson) as Record<string, unknown>).objective
-    return typeof objective === 'string' && objective.startsWith(`为世界节点 #${worldNodeId} `)
+    // The first #<id> token precedes the author-provided name in all six templates.
+    return typeof objective === 'string' && /^[^#]*#([1-9]\d*)\s/u.exec(objective)?.[1] === String(worldNodeId)
   } catch {
     return false
   }
@@ -165,15 +172,16 @@ async function readTargetNode(
     !node?.id
     || !await assertRecordInScope(scope, 'worldNodes', node, { owner: 'world' })
     || !sameWorldGroup(node.worldGroupId, worldGroupId)
-  ) throw new Error('目标世界节点不存在或不属于当前 World/世界组。')
+  ) throw new SfProjectCopyError("/source_2f9e46187f87d49fc4230451", '目标世界节点不存在或不属于当前 World/世界组。')
   return node as WorldNode & { id: number }
 }
 
-function contract(scope: WorkspaceScope, worldGroupId: number | null, node: WorldNode & { id: number }, atlas = false, inputBudgetTokens: number = WORLD_MAP_DEFAULT_INPUT_TOKENS_V1) {
+function contract(scope: WorkspaceScope, worldGroupId: number | null, node: WorldNode & { id: number }, locale: LangCode, atlas = false, inputBudgetTokens: number = WORLD_MAP_DEFAULT_INPUT_TOKENS_V1) {
+  const copy = getProjectCopy(locale)
   const skill = getAgentSkillV1('world-origin.map-config', 'world-origin')
   return {
     version: 1 as const,
-    objective: `为世界节点 #${node.id} “${node.name}”生成可确认地图配置${atlas ? '（实验绘本草图）' : ''}`,
+    objective: copy.text('/source_953e7e9c0c2aae1de2a4e5c8', { p0: node.id, p1: node.name, p2: atlas ? copy.text('/source_6498154366a3d4d57eb4bada') : '' }).trimEnd(),
     workflowKind: 'plan-execute' as const,
     scope: { projectId: scope.projectId, worldGroupId },
     permissions: {
@@ -230,8 +238,9 @@ export function assertWorldMapContextCompleteV1(input: {
     || input.sourceEvidence?.some(source => source.key === key && source.delivery === 'truncated')
   ))
   if (incomplete.length) {
-    throw new Error(`世界地图登记来源未完整进入上下文预算：${incomplete.join('、')}；`
-      + '请缩小材料或改用更大上下文模型后重试，未发起模型生成。')
+    const sources = incomplete.join('、')
+    throw new SfProjectCopyError('/source_e9fdd9039fd62647ff08a20c', `世界地图登记来源未完整进入上下文预算：${sources}；`
+      + '请缩小材料或改用更大上下文模型后重试，未发起模型生成。', {p0: sources})
   }
 }
 
@@ -266,10 +275,12 @@ export function frozenWorldMapInputBudgetV1(snapshot: AgentRunSnapshotV1): numbe
 
 async function assembleWorldMapContext(
   scope: WorkspaceScope,
+  locale: LangCode,
   worldGroupId: number | null,
   inputBudgetTokens: number = WORLD_MAP_DEFAULT_INPUT_TOKENS_V1,
 ) {
   const assembled = await assembleContext({
+    locale,
     projectId: scope.projectId,
     scope,
     worldGroupId,
@@ -280,20 +291,20 @@ async function assembleWorldMapContext(
   return assembled
 }
 
-async function promptEvidence(contextText: string, nodeName: string, atlas = false) {
+async function promptEvidence(contextText: string, nodeName: string, locale: LangCode, atlas = false) {
   if (atlas) {
-    const messages = atlasDraftPrompt(contextText, nodeName)
-    const template = atlasDraftPrompt('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}')
+    const messages = atlasDraftPrompt(contextText, nodeName, locale)
+    const template = atlasDraftPrompt('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}', locale)
     return {
       messages,
       promptTemplateHash: await hashCanonicalValue(template),
       promptHash: await hashCanonicalValue(messages),
     }
   }
-  const messages = buildVoronoiMapPromptFromRegisteredContextV1(contextText, nodeName)
+  const messages = buildVoronoiMapPromptFromRegisteredContextV1(contextText, nodeName, locale)
   return {
     messages,
-    promptTemplateHash: await hashCanonicalValue(readVoronoiMapPromptTemplateSnapshotV1()),
+    promptTemplateHash: await hashCanonicalValue(readVoronoiMapPromptTemplateSnapshotV1(locale)),
     promptHash: await hashCanonicalValue(messages),
   }
 }
@@ -303,15 +314,16 @@ async function contextInputHash(assembled: Awaited<ReturnType<typeof assembleWor
 }
 
 async function parseCandidate(value: unknown): Promise<WorldMapConfigCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('世界地图候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_d5241b28f944d7deb2409431", '世界地图候选检查点无效。')
   const row = value as Record<string, any>
   const keys = [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'worldGroupId',
     'worldNodeId', 'worldNodeName', 'worldNodeNameHash', 'originalConfigHash',
     'contextManifestHash', 'contextInputHash', 'promptTemplateHash', 'promptHash',
     'modelOutputHash', 'mapConfig', 'mapConfigJSON', 'mapConfigHash', 'candidateHash',
   ] as const
-  assertExactKeys(row, keys, '世界地图候选')
+  assertExactKeys(row, keys, new SfProjectCopyText("/source_fb40bb05a87a74540564523e",'世界地图候选'))
   if (
     row.version !== 1
     || row.kind !== 'world-map-config-candidate'
@@ -325,17 +337,17 @@ async function parseCandidate(value: unknown): Promise<WorldMapConfigCandidateV1
       row.contextInputHash, row.promptTemplateHash, row.promptHash, row.modelOutputHash,
       row.mapConfigHash, row.candidateHash,
     ].every(isHash)
-  ) throw new Error('世界地图候选检查点不完整。')
+  ) throw new SfProjectCopyError("/source_da3cd52374d09a940a000b90", '世界地图候选检查点不完整。')
   let parsedConfig: unknown
-  try { parsedConfig = JSON.parse(row.mapConfigJSON) } catch { throw new Error('世界地图候选配置 JSON 损坏。') }
+  try { parsedConfig = JSON.parse(row.mapConfigJSON) } catch { throw new SfProjectCopyError("/source_a5c59a04cb8a63a258d32d2f", '世界地图候选配置 JSON 损坏。') }
   if (
     canonicalStringify(row.mapConfig) !== row.mapConfigJSON
     || canonicalStringify(parsedConfig) !== row.mapConfigJSON
     || await hashCanonicalValue(row.mapConfig) !== row.mapConfigHash
     || await hashCanonicalValue({ name: row.worldNodeName }) !== row.worldNodeNameHash
-  ) throw new Error('世界地图候选内部证据不一致。')
+  ) throw new SfProjectCopyError("/source_fdd833883c01df7b4b4c498c", '世界地图候选内部证据不一致。')
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('世界地图候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_e6c7e2c6c719335761cf3cfd", '世界地图候选 hash 不匹配。')
   return row as WorldMapConfigCandidateV1
 }
 
@@ -348,15 +360,15 @@ async function parseState(value: unknown): Promise<{
     const row = value as Record<string, any>
     const authorOperationId = row.authorOperationId
     const operationKey = authorOperationId === undefined ? [] : ['authorOperationId']
-    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash', ...operationKey], '世界地图采纳意图')
+    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash', ...operationKey], new SfProjectCopyText("/source_0f1bd0324dc48e123766dbf4",'世界地图采纳意图'))
     if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)
       || authorOperationId !== undefined && !isAuthorOperationId(authorOperationId)) {
-      throw new Error('世界地图采纳意图无效。')
+      throw new SfProjectCopyError("/source_56d97940ec64748c2cbfea71", '世界地图采纳意图无效。')
     }
     const candidate = await parseCandidate(row.candidate)
     const body = { version: 1 as const, kind: 'world-map-config-adoption-intent' as const, portable: false as const, candidate,
       ...(authorOperationId !== undefined && { authorOperationId }) }
-    if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('世界地图采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== row.intentHash) throw new SfProjectCopyError("/source_04d25eaba71a0e7de7e513fb", '世界地图采纳意图 hash 不匹配。')
     return { candidate, intent: row as WorldMapConfigAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -364,7 +376,7 @@ async function parseState(value: unknown): Promise<{
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('世界地图运行缺少可验证检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_25b22e21fd38bf75a66d58a8", '世界地图运行缺少可验证检查点。')
   return parseState(checkpoint.resumePayload)
 }
 
@@ -381,7 +393,7 @@ function assertCandidateTarget(
     || snapshot.run.projectId !== scope.projectId
     || !sameWorldGroup(snapshot.run.worldGroupId, worldGroupId)
     || !sameWorldGroup(candidate.worldGroupId, worldGroupId)
-  ) throw new Error('世界地图候选与当前 World、Work 或世界组不匹配。')
+  ) throw new SfProjectCopyError("/source_94f2ed11d8588d55575dc994", '世界地图候选与当前 World、Work 或世界组不匹配。')
 }
 
 async function currentEvidence(
@@ -390,8 +402,9 @@ async function currentEvidence(
   inputBudgetTokens: number = WORLD_MAP_DEFAULT_INPUT_TOKENS_V1,
 ) {
   const node = await readTargetNode(scope, candidate.worldGroupId, candidate.worldNodeId)
-  const assembled = await assembleWorldMapContext(scope, candidate.worldGroupId, inputBudgetTokens)
-  const prompt = await promptEvidence(assembled.text, node.name, !!candidate.mapConfig.atlasDraft)
+  const locale = candidate.instructionLocale ?? 'zh-CN'
+  const assembled = await assembleWorldMapContext(scope, locale, candidate.worldGroupId, inputBudgetTokens)
+  const prompt = await promptEvidence(assembled.text, node.name, locale, !!candidate.mapConfig.atlasDraft)
   const currentConfigHash = await hashAdoptFieldValueV1(node.mapConfigJSON)
   return {
     node,
@@ -429,7 +442,7 @@ async function assertFreshBeforeWrite(
     candidateHash: candidate.candidateHash,
     reason,
   })
-  throw Object.assign(new Error('世界地图来源、节点名称、Prompt 或正式配置已变化，请重新生成。'), { snapshot: next })
+  throw Object.assign(new SfProjectCopyError("/source_42447f28945bb40149b42b95", '世界地图来源、节点名称、Prompt 或正式配置已变化，请重新生成。'), { snapshot: next })
 }
 
 export async function generateWorldMapConfigCandidateV1(input: {
@@ -443,7 +456,8 @@ export async function generateWorldMapConfigCandidateV1(input: {
   authorizeModelDispatch?: (config: AIConfig) => Promise<void>
   onDurableBoundary?: (boundary: WorldMapConfigBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldMapConfigCandidateV1 }> {
-  if (!input.runAI && !input.aiConfig) throw new Error('世界地图生成缺少 AI 配置。')
+  if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_12576bce81429a1c7a9dccde", '世界地图生成缺少 AI 配置。')
+  const locale = getLang()
   if (input.authorizeModelDispatch && input.runAI) throw new Error('授权的世界地图生成需要可核验的模型连接。')
   const node = await readTargetNode(input.scope, input.worldGroupId, input.worldNodeId)
   const inputBudgetTokens = await worldMapInputBudgetV1({
@@ -454,7 +468,7 @@ export async function generateWorldMapConfigCandidateV1(input: {
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
-    contract: contract(input.scope, input.worldGroupId, node, input.atlasDraft, inputBudgetTokens),
+    contract: contract(input.scope, input.worldGroupId, node, locale, input.atlasDraft, inputBudgetTokens),
     initialize: {
       tables: [],
       async record(created, transaction) {
@@ -472,7 +486,7 @@ export async function generateWorldMapConfigCandidateV1(input: {
     },
   })
 
-  const assembled = await assembleWorldMapContext(input.scope, input.worldGroupId, inputBudgetTokens)
+  const assembled = await assembleWorldMapContext(input.scope, locale, input.worldGroupId, inputBudgetTokens)
   const manifest = await createContextManifestFromAssemblyV1({
     runId: snapshot.run.id,
     stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
@@ -488,7 +502,7 @@ export async function generateWorldMapConfigCandidateV1(input: {
     attempt: 1,
     manifestHash: manifest.manifestHash,
   })
-  const prompt = await promptEvidence(assembled.text, node.name, input.atlasDraft)
+  const prompt = await promptEvidence(assembled.text, node.name, locale, input.atlasDraft)
   snapshot = await append(input.scope, snapshot, 'model.requested', {
     stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
     attempt: 1,
@@ -539,7 +553,7 @@ export async function generateWorldMapConfigCandidateV1(input: {
   let mapConfig: MapGenConfig
   try {
     mapConfig = input.atlasDraft ? parseAtlasDraft(raw, assembled.text, { existingNamesOnly: true }) : parseVoronoiMapConfig(raw, assembled.text)
-    if (mapConfig.mapName !== node.name) throw new Error('模型返回的 mapName 与冻结目标世界节点名称不一致。')
+    if (mapConfig.mapName !== node.name) throw new SfProjectCopyError("/source_5de49b9dc361caf33663d63e", '模型返回的 mapName 与冻结目标世界节点名称不一致。')
   } catch (error) {
     snapshot = await append(input.scope, snapshot, 'step.failed', {
       stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
@@ -557,6 +571,7 @@ export async function generateWorldMapConfigCandidateV1(input: {
   const body = {
     version: 1 as const,
     kind: 'world-map-config-candidate' as const,
+    instructionLocale: locale,
     portable: false as const,
     projectId: input.scope.projectId,
     worldId: input.scope.worldId,
@@ -596,7 +611,7 @@ async function repairCandidateEventIfNeeded(
 ): Promise<AgentRunSnapshotV1> {
   const step = snapshot.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]
   if (step?.candidateHash) return snapshot
-  if (step?.status !== 'running') throw new Error('世界地图候选事件无法安全重建。')
+  if (step?.status !== 'running') throw new SfProjectCopyError("/source_3af04671196b8ff181b13910", '世界地图候选事件无法安全重建。')
   return append(scope, snapshot, 'candidate.persisted', {
     stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
     attempt: 1,
@@ -699,7 +714,7 @@ export async function adoptWorldMapConfigCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'world-map-terminal-evidence-stale',
       })
-      throw new Error('世界地图完成回执已过期；正式配置、来源、节点名或 Prompt 已变化。')
+      throw new SfProjectCopyError("/source_88252fd4b36329f7cd48bd77", '世界地图完成回执已过期；正式配置、来源、节点名或 Prompt 已变化。')
     }
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   }
@@ -734,7 +749,7 @@ export async function adoptWorldMapConfigCandidateV1(input: {
     }, input.assertCommitAuthority)
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (snapshot.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]?.confirmation !== 'adopt' || !intent) {
-    throw new Error('世界地图候选不在可恢复采纳状态。')
+    throw new SfProjectCopyError("/source_3c44b6db41c066c265e64b6c", '世界地图候选不在可恢复采纳状态。')
   }
 
   let adoptionHash = snapshot.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]?.adoptionHash
@@ -757,13 +772,13 @@ export async function adoptWorldMapConfigCandidateV1(input: {
         },
       })
       if (!result.written.some(row => row.id === candidate.worldNodeId && row.fields.includes('mapConfigJSON'))) {
-        throw new Error(result.skipped[0]?.reason ?? '世界地图候选未写入目标节点。')
+        throw new ProjectCopyDiagnosticError(result.skipped[0]?.reason ?? new SfProjectCopyText('/source_3e07d3c68d086c66c46e14bf', '世界地图候选未写入目标节点。'))
       }
       evidence = await currentEvidence(input.scope, candidate, frozenWorldMapInputBudgetV1(snapshot))
     }
     if (!evidence.expectedMatches) {
       await pauseUnsafeRun(input.scope, snapshot, 'world-map-formal-state-diverged')
-      throw new Error('正式地图配置与冻结意图不一致。')
+      throw new SfProjectCopyError("/source_090158d068bb6dfc774a8ade", '正式地图配置与冻结意图不一致。')
     }
     await input.onDurableBoundary?.('formal.written', snapshot)
     adoptionHash = await hashCanonicalValue({
@@ -782,7 +797,7 @@ export async function adoptWorldMapConfigCandidateV1(input: {
   evidence = await currentEvidence(input.scope, candidate, frozenWorldMapInputBudgetV1(snapshot))
   if (!evidence.expectedMatches || !evidence.sourceFresh || !evidence.nodeNameFresh || !evidence.promptFresh) {
     await pauseUnsafeRun(input.scope, snapshot, 'world-map-terminal-evidence-stale')
-    throw new Error('正式写入后地图配置、来源、节点名或 Prompt 变化，本次回执不会通过终验。')
+    throw new SfProjectCopyError("/source_03a209b06a4f07b31e817738", '正式写入后地图配置、来源、节点名或 Prompt 变化，本次回执不会通过终验。')
   }
   if (snapshot.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]?.status === 'running') {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
@@ -876,7 +891,7 @@ export async function rejectWorldMapConfigCandidateV1(input: {
       })
     } else if (authority || current.projection.state !== 'running'
       || step?.confirmation !== 'reject' || step.candidateHash !== candidate.candidateHash) {
-      throw new Error('世界地图候选不在等待确认状态。')
+      throw new SfProjectCopyError("/source_9aa64ead00771c1b600c78a4", '世界地图候选不在等待确认状态。')
     }
     const cancelled = await appendMapRunEventInTransaction(scope, current, 'run.cancelled', { reason: mapRejectionReason(authority?.operationId) })
     if (authority) await Dexie.waitFor(authority.assertMayCommit(transaction))
@@ -981,7 +996,7 @@ export async function abandonWorldMapConfigRunV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
-    throw new Error('世界地图运行不在可放弃状态。')
+    throw new SfProjectCopyError("/source_3dfe9044aae4465b86e16b57", '世界地图运行不在可放弃状态。')
   }
   return append(input.scope, snapshot, 'run.cancelled', { reason: mapAbandonReason() })
 }

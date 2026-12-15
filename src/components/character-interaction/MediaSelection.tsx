@@ -1,3 +1,8 @@
+import { useTranslation } from '../../i18n'
+import { projectUiFailure, projectUiMessageText, type ProjectUiMessage } from '../../i18n/project-message-state'
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
 import type {ProductBuildRecordV1, WorkspaceScope} from '../../lib/types'
 import {readCurrentChatMediaReviewV1} from '../../lib/product-production/chat-media-authority'
@@ -7,10 +12,11 @@ export default function MediaSelection({scope, build, disabled, onConfirm}: {
   scope: WorkspaceScope; build: ProductBuildRecordV1; disabled: boolean
   onConfirm: (decision: ChatMediaProductionDecisionV1) => void
 }) {
+  const { lang } = useTranslation()
   const identity = JSON.stringify({scope, id: build.id, buildNumber: build.buildNumber, controlEpoch: build.controlEpoch, planHash: build.planHash})
   const [loaded, setLoaded] = useState<{identity: string; review: Awaited<ReturnType<typeof readCurrentChatMediaReviewV1>>;
     decision: ChatMediaProductionDecisionV1; urls: Record<string, string>; ready: string[]; failed: string[]} | null>(null)
-  const [failure, setFailure] = useState<{identity: string; message: string} | null>(null)
+  const [failure, setFailure] = useState<{identity: string; message: ProjectUiMessage} | null>(null)
   const current = loaded?.identity === identity ? loaded : null
   useEffect(() => {
     let active = true
@@ -27,7 +33,7 @@ export default function MediaSelection({scope, build, disabled, onConfirm}: {
       setLoaded({identity, review, decision, urls: byAsset, ready: [], failed: []})
     })().catch(cause => {
       urls.splice(0).forEach(url => URL.revokeObjectURL(url))
-      if (active) setFailure({identity, message: cause instanceof Error ? cause.message : String(cause)})
+      if (active) setFailure({identity, message: projectUiFailure(cause)})
     })
     return () => {active = false; urls.splice(0).forEach(url => URL.revokeObjectURL(url))}
   }, [identity]) // eslint-disable-line react-hooks/exhaustive-deps -- exact Build/epoch identity; command rechecks current original bytes
@@ -37,11 +43,11 @@ export default function MediaSelection({scope, build, disabled, onConfirm}: {
   } : previous)
   const allVisible = !!current && current.ready.length === current.review.images.length && !current.failed.length
   return <section className="mt-3 rounded border border-accent/40 bg-accent/5 p-4 text-xs" data-testid="chat-media-selection">
-    <h3 className="font-semibold">确认角色和开场图片</h3>
-    <p className="mt-2 text-text-muted">请检查原图、人物外观和用途。确认后，图片才会进入本次聊天版本。若不合适，可取消本次制作，调整角色或美术偏好后重新制作。</p>
-    {failure?.identity === identity && <p role="alert" className="mt-2 text-error">图片无法确认：{failure.message}</p>}
-    {!current && failure?.identity !== identity && <p role="status">正在读取并校验当前原图…</p>}
-    {current?.review.source.interaction.chatVisualDesign && <details className="mt-3" open><summary>角色与情境的美术设计</summary>
+    <h3 className="font-semibold"><SfProjectMessage id="/source_6b058356ecbc76cdd5b4e6ed" /></h3>
+    <p className="mt-2 text-text-muted"><SfProjectMessage id="/source_9a495582c85361f799137eb1" /></p>
+    {failure?.identity === identity && <p role="alert" className="mt-2 text-error"><SfProjectMessage id="/source_27f5080c962fd6c7819652bf" params={{p0: projectUiMessageText(failure.message, lang)}} /></p>}
+    {!current && failure?.identity !== identity && <p role="status"><SfProjectMessage id="/source_1d7bfee3abe11063000f2f07" /></p>}
+    {current?.review.source.interaction.chatVisualDesign && <details className="mt-3" open><summary><SfProjectMessage id="/source_eb0068cdb9ade038adfc194a" /></summary>
       <p>{current.review.source.interaction.chatVisualDesign.style}</p>
       {current.review.source.interaction.chatVisualDesign.characters.map(character => <p key={character.characterKey}>{character.name}：{character.appearance}；{character.costume}</p>)}
       <p>{current.review.source.interaction.chatVisualDesign.scene.location} · {current.review.source.interaction.chatVisualDesign.scene.timeLabel}：{current.review.source.interaction.chatVisualDesign.scene.depiction}</p>
@@ -51,15 +57,15 @@ export default function MediaSelection({scope, build, disabled, onConfirm}: {
       const role = participant && current.review.source.interaction.profiles.find(profile => profile.participantKey === participant.participantKey)
       const scene = current.decision.bindings.scenes.find(binding => binding.backgroundAssetKey === asset.assetKey)
       return <article key={asset.assetKey} className="min-w-0 rounded border border-border bg-bg-base p-3">
-        <h4 className="font-semibold">{role ? `${role.name} · 头像与在场立绘` : `${scene?.location} · 开场背景`}</h4>
+        <h4 className="font-semibold">{role ? <SfProjectMessage2 id="/source_97bf66d2b4cb65b4aa4602c3" params={{p0: (`${(role.name)}`)}} /> : <SfProjectMessage2 id="/source_19e178a307d8b81162f21acb" params={{p0: (`${(scene?.location)}`)}} />}</h4>
         <img src={current.urls[asset.assetKey]} alt={asset.altText} className="mt-2 max-h-80 w-full object-contain"
           onLoad={() => mark(asset.assetKey, false)} onError={() => mark(asset.assetKey, true)}/>
-        {current.failed.includes(asset.assetKey) && <p role="alert">原图无法显示，请重新打开制作页检查。</p>}
-        <p className="mt-2 break-words">来源：{asset.source}</p><p className="break-words">许可：{asset.license}</p>
-        <details className="mt-2"><summary>图片信息</summary><p>{asset.width} × {asset.height} · {asset.byteSize} 字节</p><p className="break-all">{asset.contentHash}</p></details>
+        {current.failed.includes(asset.assetKey) && <p role="alert"><SfProjectMessage id="/source_58e45395e7a706b9df24f0d7" /></p>}
+        <p className="mt-2 break-words"><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (asset.source)}} /></p><p className="break-words"><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (asset.license)}} /></p>
+        <details className="mt-2"><summary><SfProjectMessage id="/source_07a105615a12fa81f87814a4" /></summary><p><SfProjectMessage id="/source_33f62b1e614d16b516de83ea" params={{p0: (asset.width), p1: (asset.height), p2: (asset.byteSize)}} /></p><p className="break-all">{asset.contentHash}</p></details>
       </article>
     })}</div>
     <button className="mt-4 rounded bg-accent px-3 py-2 text-white disabled:opacity-40" disabled={disabled || !allVisible}
-      onClick={() => {if (current && allVisible && !disabled) onConfirm(structuredClone(current.decision))}}>确认这些图片与用途并继续</button>
+      onClick={() => {if (current && allVisible && !disabled) onConfirm(structuredClone(current.decision))}}><SfProjectMessage id="/source_332737b140fc638ff9a3b841" /></button>
   </section>
 }

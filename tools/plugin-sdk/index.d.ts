@@ -142,6 +142,38 @@ export interface ExtensionOperation extends ExtensionScope {
   detail: string
   createdAt: number
 }
+
+/** A device-local MCP receipt for committed native operations, excluded from project backups. */
+export interface ExtensionScopeActionReceiptV1 extends ExtensionScope {
+  id?: number
+  operationId: string
+  actorKey: string
+  workspaceUid: string
+  effects: {
+    operationId: number
+    kind: ExtensionOperation['kind']
+    profileId: number
+    pluginId: string
+    version: string
+    digest: string
+    enabled: boolean
+    generation: number
+    revision: number
+    fromGeneration: number
+    fromDigest: string
+  }[]
+  workflow?: { flowId: number; workflowId: string; pluginId: string; version: string; packageDigest: string;
+    graphHash: string; nodes: number; edges: number; path: string }
+  aiTask?: { action: 'start' | 'edit' | 'adopt' | 'discard' | 'stop'; runId: number; sequence: number;
+    recordId?: number; postStateHash?: string; receiptHash?: string }
+  toolRun?: { runId: number; callHash: string }
+  publication?: { pluginId: string; version: string; packageDigest: string; contributionId: string; previewHash: string;
+    changed: boolean; publishedHash: string; effect:
+      { kind: 'world-semantics'; categoryId: number; entries: { id: number; name: string; sourceContentHash: string }[] }
+      | { kind: 'rule-pack'; rulePackId: number; ruleSystemId: string; ruleSystemVersion: string } }
+  committedAt: number
+  expiresAt: number
+}
 export interface HistoryEntry {
   id: number
   title: string
@@ -153,6 +185,12 @@ export interface ExtensionContext {
   readonly scope: Readonly<ExtensionScope>
   readonly manifest: Readonly<ExtensionManifest>
   readonly signal: AbortSignal
+  /** Read-only application language; subscriptions stop with this activation. */
+  readonly i18n: {
+    getLocale(): 'zh-CN' | 'en' | 'fr' | 'de' | 'it' | 'es'
+    subscribe(listener: () => void): () => void
+    text(key: `/source_${string}`, params?: Readonly<Record<string, string | number>>): string
+  }
   ui: { registerView(id: string, component: ComponentType): void }
   services: { provide(id: string, methods: Record<string, (input: Json) => Json | Promise<Json>>): void; call(id: string, method: string, input: Json): Promise<Json> }
   data: {

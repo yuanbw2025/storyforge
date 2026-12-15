@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { formatProjectCopyText } from '../../../i18n/project-copy-value'
 import { resolveAIConfigPresetV1 } from '../../../stores/ai-config'
 import type { AIConfig, AIConfigPreset } from '../../types'
 import { normalizeOpenAIBaseUrl } from '../../ai/openai-endpoint'
@@ -36,18 +38,22 @@ export function saveAtlasImageConnection(value: AtlasImageConnection) {
   localStorage.setItem(key, JSON.stringify({ presetId: value.presetId, model: value.model,
     protocol: value.protocol, capability: value.capability }))
 }
-export function atlasImageConnectionProblem(connection: AtlasImageConnection, config?: AIConfig): string {
-  if (!connection.presetId || !config) return '请选择已保存的图片连接预设；程序地图可直接使用。'
-  if (connection.capability !== 'reference-image') return ({ unknown: '尚未声明参考图重绘能力。', text: '此连接仅支持文本。',
-    vision: '能看图不代表能生成图片。', 'text-to-image': '仅文生图不能重绘当前地图。' })[connection.capability]
-    + '可另选支持参考图的图片连接；程序地图不受影响。'
-  if (!connection.model.trim()) return '请填写图片模型名称。'
-  if (!config.baseUrl.trim() || !config.apiKey.trim()) return '此预设缺少连接地址或可用凭据，请到模型设置中补齐。'
-  if (connection.protocol === 'agnes' && !['agnes-image-2.1-flash', 'agnes-image-2.5-flash'].includes(connection.model)) return 'Agnes 请使用已适配的 Image 2.1 或 2.5 Flash。'
+export function atlasImageConnectionProblem(connection: AtlasImageConnection, config?: AIConfig, locale?: LangCode): string {
+  if (!connection.presetId || !config) return formatProjectCopyText(locale, "/source_9f7e5430d3292f9f196973fa", "请选择已保存的图片连接预设；程序地图可直接使用。")
+  if (connection.capability !== 'reference-image') {
+    const capability = ({ unknown: formatProjectCopyText(locale, "/source_965dc54f3a697739b11f726e", '尚未声明参考图重绘能力。'),
+      text: formatProjectCopyText(locale, "/source_2b3e3512e0ead8104df187f6", '此连接仅支持文本。'),
+      vision: formatProjectCopyText(locale, "/source_be1b1069dc6094131473170d", '能看图不代表能生成图片。'),
+      'text-to-image': formatProjectCopyText(locale, "/source_5becfd8e46959c00da04d726", '仅文生图不能重绘当前地图。') })[connection.capability]
+    return formatProjectCopyText(locale, "/source_4c8e9a2ae41e8f7c49d9a632", `${capability}可另选支持参考图的图片连接；程序地图不受影响。`, {p0: capability})
+  }
+  if (!connection.model.trim()) return formatProjectCopyText(locale, "/source_3af0e1f9e1959b18af554e49", "请填写图片模型名称。")
+  if (!config.baseUrl.trim() || !config.apiKey.trim()) return formatProjectCopyText(locale, "/source_af0f2392beba09b8105572b0", "此预设缺少连接地址或可用凭据，请到模型设置中补齐。")
+  if (connection.protocol === 'agnes' && !['agnes-image-2.1-flash', 'agnes-image-2.5-flash'].includes(connection.model)) return formatProjectCopyText(locale, "/source_936b3f8491e5305b6db9e826", "Agnes 请使用已适配的 Image 2.1 或 2.5 Flash。")
   return ''
 }
-export function atlasImageConfig(connection: AtlasImageConnection, config: AIConfig): AIConfig {
-  const problem = atlasImageConnectionProblem(connection, config)
+export function atlasImageConfig(connection: AtlasImageConnection, config: AIConfig, locale?: LangCode): AIConfig {
+  const problem = atlasImageConnectionProblem(connection, config, locale)
   if (problem) throw Error(problem)
   // A protocol selection is explicit. Never infer another provider or send to another connection.
   return { ...config, provider: connection.protocol === 'agnes' ? 'agnes' : connection.protocol === 'gemini-interactions' ? 'gemini' : 'custom',

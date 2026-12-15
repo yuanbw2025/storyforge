@@ -1,3 +1,9 @@
+import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as SfPanelText } from "../../i18n/project-copy-value"
+import { preserveProjectUiMessage as preserveSfPanelMessage, useProjectMessageState as useSfPanelMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 故事进程年表 — Phase 25.5.2-a
  *
@@ -10,9 +16,10 @@ import { useStoryTimelineStore } from '../../stores/story-timeline'
 import { useChapterStore } from '../../stores/chapter'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../../lib/ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
 import { htmlToPlainText } from '../../lib/utils/html'
-import { STORY_IMPORTANCE_LABELS } from '../../lib/types/story-timeline'
+import { useTranslation } from '../../i18n'
+import { editorUiTextV1 } from '../../i18n/editor-ui'
 import type { Project } from '../../lib/types'
 import { resolveScopeLike } from '../../lib/workspace/scope'
 import ExtractionReviewPanel from '../shared/ExtractionReviewPanel'
@@ -45,12 +52,20 @@ const IMPORTANCE_STYLE: Record<number, string> = {
 }
 
 export default function StoryTimelinePanel({ project, onOpenChapter, initialEventId }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+  const { lang } = useTranslation()
+  const importanceLabels: Record<number, string> = {
+    1: editorUiTextV1(lang, 'storyImportanceMinor'),
+    2: editorUiTextV1(lang, 'storyImportanceImportant'),
+    3: editorUiTextV1(lang, 'storyImportanceKey'),
+  }
+
   const { events, loading, loadAll, addEvent, updateEvent, deleteEvent } = useStoryTimelineStore()
   const { chapters, loadAll: loadChapters } = useChapterStore()
   const aiConfig = useAIConfigStore(s => s.config)
 
   const [extracting, setExtracting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useSfPanelMessageState('')
   const [extractRunId, setExtractRunId] = useState<number | null>(null)
   const [candidateAction, setCandidateAction] = useState<'adopt' | 'abandon' | null>(null)
   const [recoverable, setRecoverable] = useState<{
@@ -91,10 +106,10 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
         setRecoverable(result.recoverable)
       }
     }).catch(recoveryError => {
-      if (active) setError(recoveryError instanceof Error ? recoveryError.message : '故事年表提取运行恢复失败')
+      if (active) setError(preserveSfPanelMessage(recoveryError, recoveryError instanceof Error ? recoveryError.message : new SfPanelText("/source_7ca81fb3531ab321b25a3ea6", "故事年表提取运行恢复失败")))
     })
     return () => { active = false }
-  }, [project.id])
+  }, [project.id, setError])
 
   // 按章节进程排序（章节顺序 = 故事进程），同章按 order
   const sorted = useMemo(() => {
@@ -116,10 +131,10 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
 
   const handleExtract = async () => {
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'story.timeline' }).config
-    if (!isAIConfigReady(effectiveConfig)) { setError(getAIConfigRequiredMessage(effectiveConfig)); return }
-    if (writtenChapters.length === 0) { setError('还没有已写正文的章节，先去写作再提取'); return }
+    if (!isAIConfigReady(effectiveConfig)) { setError(getAIConfigRequiredCopy(effectiveConfig)); return }
+    if (writtenChapters.length === 0) { setError(new SfPanelText("/source_1539974f3f946bf9062e89a6", "还没有已写正文的章节，先去写作再提取")); return }
     setExtracting(true)
-    setError(null)
+    setError('')
     setExtractRunId(null)
     setCandidates([])
     setSelectedCandidates(new Set())
@@ -135,7 +150,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       setSelectionFrozen(false)
       setAdoptionStarted(false)
     } catch (extractError) {
-      setError(extractError instanceof Error ? extractError.message : '故事年表提取失败')
+      setError(preserveSfPanelMessage(extractError, extractError instanceof Error ? extractError.message : new SfPanelText("/source_0b661cdfedc0201c876f2911", "故事年表提取失败")))
       try {
         const recovery = await readRecoverableStoryTimelineExtractionV1({ scope: await resolveScopeLike(project.id!) })
         setRecoverable(recovery ? {
@@ -153,9 +168,9 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
   const handleResumeExtraction = async () => {
     if (!recoverable?.safeToResume) return
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'story.timeline' }).config
-    if (!isAIConfigReady(effectiveConfig)) { setError(getAIConfigRequiredMessage(effectiveConfig)); return }
+    if (!isAIConfigReady(effectiveConfig)) { setError(getAIConfigRequiredCopy(effectiveConfig)); return }
     setExtracting(true)
-    setError(null)
+    setError('')
     try {
       const generated = await resumeStoryTimelineExtractionCandidateV1({
         scope: await resolveScopeLike(project.id!), runId: recoverable.runId, aiConfig,
@@ -167,7 +182,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       setSelectionFrozen(false)
       setAdoptionStarted(false)
     } catch (resumeError) {
-      setError(resumeError instanceof Error ? resumeError.message : '继续故事年表提取失败')
+      setError(preserveSfPanelMessage(resumeError, resumeError instanceof Error ? resumeError.message : new SfPanelText("/source_8f74dccff00bf153c795974b", "继续故事年表提取失败")))
       try {
         const recovery = await readRecoverableStoryTimelineExtractionV1({ scope: await resolveScopeLike(project.id!) })
         setRecoverable(recovery ? {
@@ -185,7 +200,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
   const handleAdoptCandidates = async () => {
     if (extractRunId == null || candidateAction) return
     setCandidateAction('adopt')
-    setError(null)
+    setError('')
     try {
       const scope = await resolveScopeLike(project.id!)
       await adoptStoryTimelineExtractionCandidateV1({
@@ -202,7 +217,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       setExtractRunId(null)
       setAdoptionStarted(false)
     } catch (adoptError) {
-      setError(adoptError instanceof Error ? adoptError.message : '故事年表采纳与终验失败')
+      setError(preserveSfPanelMessage(adoptError, adoptError instanceof Error ? adoptError.message : new SfPanelText("/source_6d12e61123968ad734510c79", "故事年表采纳与终验失败")))
     } finally {
       setCandidateAction(null)
     }
@@ -215,11 +230,11 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       setCandidates([])
       setSelectedCandidates(new Set())
       setSelectionFrozen(false)
-      setError(null)
+      setError('')
       return
     }
     setCandidateAction('abandon')
-    setError(null)
+    setError('')
     try {
       await abandonStoryTimelineExtractionV1({ scope: await resolveScopeLike(project.id!), runId })
       setCandidates([])
@@ -229,7 +244,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       setRecoverable(null)
       setAdoptionStarted(false)
     } catch (abandonError) {
-      setError(abandonError instanceof Error ? abandonError.message : '放弃故事年表提取运行失败')
+      setError(preserveSfPanelMessage(abandonError, abandonError instanceof Error ? abandonError.message : new SfPanelText("/source_17f64017b95909143361acb3", "放弃故事年表提取运行失败")))
     } finally {
       setCandidateAction(null)
     }
@@ -238,7 +253,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
   const handleManualAdd = async () => {
     await addEvent({
       projectId: project.id!,
-      title: '新事件',
+      title: getSfPanelCopy().text("/source_88d5015d1ac60b732648d324"),
       importance: 2,
       order: events.length,
     })
@@ -249,23 +264,18 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       <div className="pb-4 border-b border-border/40">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-              <CalendarClock className="w-5 h-5" /> 故事进程年表
-            </h2>
+            <h2 className="text-xl font-bold text-text-primary flex items-center gap-2"><SfProjectMessage id="/source_3a546a781b52fcc887ab5c9e" params={{p0: (<CalendarClock className="w-5 h-5" />)}} /></h2>
             <p className="text-xs text-text-muted mt-0.5">
-              AI 从已写正文中提取剧情大事，按故事进程排列。区别于「历史年表」（世界背景）和「故事线」（结构）。
-            </p>
+              <SfProjectMessage id="/source_15a93b3b4086284fed74cc19" /></p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button onClick={handleManualAdd}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-text-primary transition-colors">
-              <Plus className="w-3.5 h-3.5" /> 手动添加
-            </button>
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-text-primary transition-colors"><SfProjectMessage id="/source_14b4005bc2f12eb3485dbe0b" params={{p0: (<Plus className="w-3.5 h-3.5" />)}} /></button>
             <button onClick={handleExtract}
               disabled={extracting || candidateAction != null || extractRunId != null || recoverable != null}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-accent text-white hover:bg-accent-hover disabled:opacity-50 transition-colors">
               {extracting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-              {extracting ? '正在分析正文…' : '从正文提取年表'}
+              {extracting ? <SfProjectMessage2 id="/source_36319fedcc837308386c5222" /> : <SfProjectMessage2 id="/source_352fdf2143c320f404a2cb1f" />}
             </button>
           </div>
         </div>
@@ -279,26 +289,23 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <div>
               <div className="font-medium">
-                {recoverable.safeToResume ? '发现未完成的故事年表提取' : '上次调用的模型结果无法判定'}
+                {recoverable.safeToResume ? <SfProjectMessage2 id="/source_3ca584ab72a3282426a2c2a5" /> : <SfProjectMessage2 id="/source_ffcf1e75cf8f49e8407b7815" />}
               </div>
               <p className="mt-0.5 text-xs text-text-muted">
                 {recoverable.safeToResume
-                  ? `已完成 ${recoverable.nextCallIndex}/${recoverable.totalCalls} 个分块；继续时不会重复调用已完成分块。`
-                  : '为防止重复计费或重复候选，不会自动重试；请放弃这次运行后重新提取。'}
+                  ? <SfProjectMessage2 id="/source_15e7e63889de21763208c90c" params={{p0: (`${(recoverable.nextCallIndex)}`), p1: (`${(recoverable.totalCalls)}`)}} />
+                  : <SfProjectMessage2 id="/source_8aa8a5bb07393dbb04dfe2fe" />}
               </p>
             </div>
           </div>
           <div className="flex justify-end gap-2">
             <button onClick={handleAbandonExtraction} disabled={extracting || candidateAction != null}
               className="px-3 py-1.5 text-xs text-text-muted hover:text-text-primary disabled:opacity-40">
-              {candidateAction === 'abandon' ? '正在放弃…' : '放弃这次运行'}
+              {candidateAction === 'abandon' ? <SfProjectMessage2 id="/source_1d7303ea3ce1416c84f44541" /> : <SfProjectMessage2 id="/source_9bc414b83bc70599d1295f0e" />}
             </button>
             {recoverable.safeToResume && (
               <button onClick={handleResumeExtraction} disabled={extracting || candidateAction != null}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40">
-                {extracting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-                继续提取
-              </button>
+                className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_57156f0b544a9a2ee50f36d8" params={{p0: (extracting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />)}} /></button>
             )}
           </div>
         </div>
@@ -306,7 +313,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
 
       {(extracting || extractRunId != null || candidates.length > 0) && (
         <ExtractionReviewPanel
-          title="故事年表候选"
+          title={sfProjectCopy.text("/source_e83e492ba8ec2266173fa779")}
           items={candidates}
           selected={selectedCandidates}
           loading={extracting}
@@ -314,7 +321,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
           selectionLocked={selectionFrozen}
           closeDisabled={adoptionStarted}
           allowEmptyConfirm={extractRunId != null}
-          confirmLabel={adoptionStarted ? '继续完成冻结采纳' : `确认替换已写章节（${selectedCandidates.size} 条）`}
+          confirmLabel={adoptionStarted ? getSfPanelCopy().text("/source_d5c909f3df78e93a907b56f2") : getSfPanelCopy().text("/source_a6d7b436643f3a904a983ab2", {p0: selectedCandidates.size})}
           error={error}
           onToggle={index => {
             if (selectionFrozen) return
@@ -332,7 +339,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
               <div className="flex items-center gap-2 text-xs">
                 <span className="font-medium text-text-primary">{item.title}</span>
                 <span className={`rounded px-1.5 py-0.5 text-[10px] ${IMPORTANCE_STYLE[item.importance]}`}>
-                  {STORY_IMPORTANCE_LABELS[item.importance]}
+                  {importanceLabels[item.importance]}
                 </span>
               </div>
               <div className="text-[11px] text-text-muted">
@@ -345,12 +352,12 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       )}
 
       {loading ? (
-        <div className="text-text-muted text-sm py-8 text-center">加载中...</div>
+        <div className="text-text-muted text-sm py-8 text-center"><SfProjectMessage3 id="/source_107449d11303ee01cfa5d80b" /></div>
       ) : sorted.length === 0 ? (
         <div className="text-center py-12 text-text-muted">
           <CalendarClock className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="text-sm">还没有故事年表</p>
-          <p className="text-xs mt-1">写完一些章节后，点「从正文提取年表」让 AI 自动梳理剧情大事</p>
+          <p className="text-sm"><SfProjectMessage id="/source_b0deb2b7e910be7f1c894d3a" /></p>
+          <p className="text-xs mt-1"><SfProjectMessage id="/source_0cb229b80d552cf9090ea6e8" /></p>
         </div>
       ) : (
         <div className="relative pl-6 border-l border-border/80 space-y-3 ml-2">
@@ -369,14 +376,14 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
                 <div className="flex items-center gap-2 flex-wrap mb-0.5">
                   {e.storyTime && <span className="text-xs font-mono text-text-secondary">{e.storyTime}</span>}
                   <span className={`text-[10px] px-1.5 py-0.5 rounded ${IMPORTANCE_STYLE[e.importance]}`}>
-                    {STORY_IMPORTANCE_LABELS[e.importance]}
+                    {importanceLabels[e.importance]}
                   </span>
                   {e.chapterTitle && (
                     <button
                       onClick={() => e.chapterId != null && onOpenChapter?.(e.chapterId)}
                       disabled={e.chapterId == null || !onOpenChapter}
                       className="inline-flex items-center gap-1 text-[10px] text-accent hover:underline disabled:text-text-muted disabled:no-underline"
-                      title="跳转到关联章节"
+                      title={sfProjectCopy.text("/source_7d885b17b93d5d467079baa6")}
                     >
                       <BookOpen className="w-3 h-3" /> {e.chapterTitle}
                     </button>
@@ -387,9 +394,9 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
                       onChange={ev => updateEvent(e.id!, { importance: Number(ev.target.value) })}
                       className="bg-bg-base border border-border rounded text-[10px] px-1 py-0.5 text-text-secondary"
                     >
-                      <option value={1}>次要</option>
-                      <option value={2}>重要</option>
-                      <option value={3}>关键</option>
+                      <option value={1}>{importanceLabels[1]}</option>
+                      <option value={2}>{importanceLabels[2]}</option>
+                      <option value={3}>{importanceLabels[3]}</option>
                     </select>
                     <button onClick={() => deleteEvent(e.id!)} className="p-0.5 text-text-muted hover:text-red-400">
                       <Trash2 className="w-3 h-3" />

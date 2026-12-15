@@ -1,8 +1,11 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { preserveProjectUiMessage } from '../../i18n/project-message-state'
+import { getLang } from '../../i18n'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { createAISessionKey, useAIGenerationSessionStore } from '../../stores/ai-generation-session'
 import { buildConceptMapPrompt } from '../ai/adapters/geography-adapter'
 import { resolveRequestConfig, type StreamResult } from '../ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
+import { getAIConfigRequiredError, isAIConfigReady } from '../ai/config-readiness'
 import { assembleContext } from '../registry/assemble-context'
 import type { AIConfig, ChatMessage, Location, WorkspaceScope } from '../types'
 import { sanitizeSvg } from '../utils/sanitize-svg'
@@ -13,9 +16,10 @@ export function geographyConceptSessionKey(scope: WorkspaceScope, workspaceUid: 
 }
 
 export async function prepareGeographyConceptPrompt(scope: WorkspaceScope, worldGroupId: number | null, overview: string, locations: Location[]) {
-  const worldview = await assembleContext({ projectId: scope.projectId, scope, worldGroupId,
+  const locale = getLang()
+  const worldview = await assembleContext({ locale, projectId: scope.projectId, scope, worldGroupId,
     sourceKeys: ['worldview'], worldviewProjection: 'geography-concept-map' })
-  return { messages: buildConceptMapPrompt(overview, locations, worldview.text), sourceEvidence: worldview.sourceEvidence }
+  return { messages: buildConceptMapPrompt(overview, locations, worldview.text, locale), sourceEvidence: worldview.sourceEvidence }
 }
 
 export function geographyConceptPreviewSvg(output: string) {
@@ -25,10 +29,10 @@ export function geographyConceptPreviewSvg(output: string) {
 export async function generateGeographyConceptPreview(scope: WorkspaceScope, sessionKey: string, messages: ChatMessage[],
   authority: { operationId?: string; signal?: AbortSignal; beforeDispatch?: (config: AIConfig) => Promise<void>; beforePreview?: () => Promise<void> } = {}) {
   const store = useAIGenerationSessionStore.getState()
-  if (store.sessions[sessionKey]?.isStreaming) throw new Error('本作用域的概念地图正在生成。')
+  if (store.sessions[sessionKey]?.isStreaming) throw new ProjectCopyError('/source_20a4886d487b4888e19fe3ba', '本作用域的概念地图正在生成。')
   const config = useAIConfigStore.getState().config
   const resolution = resolveRequestConfig(config, { category: 'geography.concept-map', projectId: scope.projectId })
-  if (!isAIConfigReady(resolution.config)) throw new Error(getAIConfigRequiredMessage(resolution.config))
+  if (!isAIConfigReady(resolution.config)) throw getAIConfigRequiredError(resolution.config)
   authority.signal?.throwIfAborted()
   store.patchSession(sessionKey, { output: '', error: null, isStreaming: true, tokenUsage: null, operation: authority.operationId ?? null })
   const result: StreamResult = { beforeModelDispatch: () => authority.beforeDispatch?.(resolution.config) ?? Promise.resolve() }
@@ -45,14 +49,14 @@ export async function generateGeographyConceptPreview(scope: WorkspaceScope, ses
       }
     }
     authority.signal?.throwIfAborted()
-    if (result.completion !== 'complete') throw new Error('概念地图的模型响应未完整结束。')
+    if (result.completion !== 'complete') throw new ProjectCopyError('/source_7811f9b2c6a52c256d7a07ba', '概念地图的模型响应未完整结束。')
     const svg = geographyConceptPreviewSvg(output)
-    if (!svg) throw new Error('模型没有返回完整的 SVG 概念地图。')
+    if (!svg) throw new ProjectCopyError('/source_6a8e167ed935dd3ace434186', '模型没有返回完整的 SVG 概念地图。')
     await authority.beforePreview?.()
     store.patchSession(sessionKey, { output, isStreaming: false, tokenUsage: result.usage ?? null })
     return svg
   } catch (error) {
-    store.patchSession(sessionKey, { output: '', isStreaming: false, error: error instanceof Error ? error.message : '概念地图生成失败。' })
+    store.patchSession(sessionKey, { output: '', isStreaming: false, error: preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText('/source_547520ae3a5abf55e3e21d95', '概念地图生成失败。')) })
     throw error
   }
 }

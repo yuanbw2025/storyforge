@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
 import { parseProductProductionPlanV3 } from '../product-production/plan'
@@ -45,8 +47,8 @@ const SOURCE_LOCK_JSON_BYTES_PER_CHAR = 6
 const SOURCE_LOCK_UNIT_ENVELOPE_BYTES = 16 * 1024
 const SOURCE_LOCK_FIXED_ENVELOPE_BYTES = 256 * 1024
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-production] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_7d79898290ee1d43bd2c35d8", `[text-open-world-production] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function modelTask(input: Omit<TextOpenWorldProductionTaskContractV1,
@@ -608,7 +610,7 @@ export const TEXT_OPEN_WORLD_PRODUCTION_MODEL_CALL_BUDGET_V1 = Object.freeze({
 export function textOpenWorldProductionTaskContractsForBudgetV1(
   profile: TextOpenWorldProductionBudgetProfileV1 = 'standard-v1',
 ): TextOpenWorldProductionTaskContractV1[] {
-  if (!['standard-v1', 'bounded-repair-v1'].includes(profile)) fail('生产预算档位未登记')
+  if (!['standard-v1', 'bounded-repair-v1'].includes(profile)) fail(new SfProjectCopyText("/source_0a72225b6648a413a5af4f6a",'生产预算档位未登记'))
   return TEXT_OPEN_WORLD_PRODUCTION_TASK_CONTRACTS_V1.map(task => ({
     ...task,
     recommendedModelCalls: profile === 'bounded-repair-v1' && task.executionMode === 'model'
@@ -658,7 +660,7 @@ export function textOpenWorldProductionTaskDescendantsV1(
     TEXT_OPEN_WORLD_PRODUCTION_TASK_CONTRACTS_V1,
 ): string[] {
   if (!contracts.some(task => task.taskKey === taskKey)) {
-    fail(`stale closure 起点不存在:${taskKey}`)
+    fail(((sfDetailP0)=>new SfProjectCopyText("/source_5048e0b0577af9dc610315df",`stale closure 起点不存在:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(taskKey)))
   }
   const found = new Set<string>([taskKey])
   let changed = true
@@ -692,19 +694,19 @@ export function validateTextOpenWorldProductionTaskContractsV1(
 ): TextOpenWorldProductionTaskContractV1[] {
   const tasks = structuredClone(contracts) as TextOpenWorldProductionTaskContractV1[]
   const taskByKey = new Map(tasks.map(task => [task.taskKey, task]))
-  if (tasks.length === 0 || taskByKey.size !== tasks.length) fail('taskKey 必须存在且唯一')
+  if (tasks.length === 0 || taskByKey.size !== tasks.length) fail(new SfProjectCopyText("/source_8cc630578476b10080e26b9f",'taskKey 必须存在且唯一'))
   const outputOwners = new Map<TextOpenWorldProductionArtifactKindV1, string>()
   for (const task of tasks) {
-    if (!STABLE_KEY.test(task.taskKey) || !task.objective.trim()) fail(`${task.taskKey || 'task'} 基本字段无效`)
-    if (!TEXT_OPEN_WORLD_PRODUCTION_STAGES_V1.includes(task.stage)) fail(`${task.taskKey} stage 未登记`)
-    if (task.dependsOn.some(key => !taskByKey.has(key) || key === task.taskKey)) fail(`${task.taskKey} 依赖无效`)
+    if (!STABLE_KEY.test(task.taskKey) || !task.objective.trim()) fail(((sfDetailP02)=>new SfProjectCopyText("/source_2954d6ed087e411cfa5aedb1",`${sfDetailP02} 基本字段无效`,{p0:sfDetailP02}))(sfCopyParameter(task.taskKey || 'task')))
+    if (!TEXT_OPEN_WORLD_PRODUCTION_STAGES_V1.includes(task.stage)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_fdcb95e5528bdb2ca37b8bae",`${sfDetailP03} stage 未登记`,{p0:sfDetailP03}))(sfCopyParameter(task.taskKey)))
+    if (task.dependsOn.some(key => !taskByKey.has(key) || key === task.taskKey)) fail(((sfDetailP04)=>new SfProjectCopyText("/source_5dcae004f0b6bae8a43ce7a8",`${sfDetailP04} 依赖无效`,{p0:sfDetailP04}))(sfCopyParameter(task.taskKey)))
     if (task.executionMode === 'model') {
       if (!task.skillId || task.budgetClass !== 'model' || task.retryPolicy.maxAttempts !== 2
         || !Number.isInteger(task.recommendedModelCalls) || task.recommendedModelCalls < 1
         || !Number.isInteger(task.tokenBudgetWeight) || task.tokenBudgetWeight < 1
         || !Number.isInteger(task.durationBudgetWeight) || task.durationBudgetWeight < 1
         || task.failurePolicy !== 'pause' || task.retryPolicy.repairMode !== 'bounded-local-repair') {
-        fail(`${task.taskKey} 模型 Run 合同不完整`)
+        fail(((sfDetailP05)=>new SfProjectCopyText("/source_a69868baaada2a96ef1ba16e",`${sfDetailP05} 模型 Run 合同不完整`,{p0:sfDetailP05}))(sfCopyParameter(task.taskKey)))
       }
     } else if (task.executionMode === 'deterministic') {
       if (task.skillId !== null || task.budgetClass !== 'deterministic'
@@ -712,49 +714,49 @@ export function validateTextOpenWorldProductionTaskContractsV1(
         || task.tokenBudgetWeight !== 0
         || !Number.isInteger(task.durationBudgetWeight) || task.durationBudgetWeight < 1
         || task.retryPolicy.maxAttempts !== 1 || task.failurePolicy !== 'fail-build'
-        || task.retryPolicy.repairMode !== 'none') fail(`${task.taskKey} 确定性 Run 合同不完整`)
-    } else fail(`${task.taskKey} 首版只允许 model/deterministic`)
+        || task.retryPolicy.repairMode !== 'none') fail(((sfDetailP06)=>new SfProjectCopyText("/source_068fbb3ac7445553c0739cc2",`${sfDetailP06} 确定性 Run 合同不完整`,{p0:sfDetailP06}))(sfCopyParameter(task.taskKey)))
+    } else fail(((sfDetailP07)=>new SfProjectCopyText("/source_779b32c6c9ca8712ab56173d",`${sfDetailP07} 首版只允许 model/deterministic`,{p0:sfDetailP07}))(sfCopyParameter(task.taskKey)))
     if (task.timeoutMs < 1 || task.outputArtifactKeys.length === 0
       || !task.completion.requiresAcceptedOutputs || task.completion.requiredGateIds.length === 0
-      || task.completion.terminalEvidence !== 'task-receipt') fail(`${task.taskKey} 完成条件不完整`)
+      || task.completion.terminalEvidence !== 'task-receipt') fail(((sfDetailP08)=>new SfProjectCopyText("/source_9b940dc058d7e7b0a19000d3",`${sfDetailP08} 完成条件不完整`,{p0:sfDetailP08}))(sfCopyParameter(task.taskKey)))
     if (new Set(task.completion.requiredGateIds).size !== task.completion.requiredGateIds.length) {
-      fail(`${task.taskKey} gate 重复`)
+      fail(((sfDetailP09)=>new SfProjectCopyText("/source_3c42e1b0da74e1dff5b54344",`${sfDetailP09} gate 重复`,{p0:sfDetailP09}))(sfCopyParameter(task.taskKey)))
     }
     if (REQUIRED_STALE_WATCHES.some(watch => !task.stalePolicy.watches.includes(watch))
       || task.stalePolicy.propagation !== 'transitive-downstream'
       || task.stalePolicy.onChange !== 'pause-for-author'
       || task.stalePolicy.staleCandidatePolicy !== 'view-only-rebuild-required') {
-      fail(`${task.taskKey} stale 合同不完整`)
+      fail(((sfDetailP010)=>new SfProjectCopyText("/source_3ee51a12ec549e8954e2a4cd",`${sfDetailP010} stale 合同不完整`,{p0:sfDetailP010}))(sfCopyParameter(task.taskKey)))
     }
     if (!task.retryPolicy.nonRetryableFailures.includes('stale')
       || !task.retryPolicy.nonRetryableFailures.includes('unknown-result')) {
-      fail(`${task.taskKey} 非重试边界不完整`)
+      fail(((sfDetailP011)=>new SfProjectCopyText("/source_dfd368c26bdaae72cf1cc7b6",`${sfDetailP011} 非重试边界不完整`,{p0:sfDetailP011}))(sfCopyParameter(task.taskKey)))
     }
     for (const artifactKey of task.outputArtifactKeys) {
       if (!TEXT_OPEN_WORLD_PRODUCTION_ARTIFACT_KINDS_V1.includes(artifactKey)) {
-        fail(`${task.taskKey} 输出 Artifact Kind 未登记:${artifactKey}`)
+        fail(((sfDetailP012,sfDetailP1)=>new SfProjectCopyText("/source_4be1314e6dcd420a4de97e49",`${sfDetailP012} 输出 Artifact Kind 未登记:${sfDetailP1}`,{p0:sfDetailP012,p1:sfDetailP1}))(sfCopyParameter(task.taskKey),sfCopyParameter(artifactKey)))
       }
-      if (outputOwners.has(artifactKey)) fail(`${artifactKey} 有多个 owner`)
+      if (outputOwners.has(artifactKey)) fail(((sfDetailP013)=>new SfProjectCopyText("/source_ef76ab7e0a2a5da0d8127d8f",`${sfDetailP013} 有多个 owner`,{p0:sfDetailP013}))(sfCopyParameter(artifactKey)))
       outputOwners.set(artifactKey, task.taskKey)
     }
   }
   if (TEXT_OPEN_WORLD_PRODUCTION_STAGES_V1.some(stage => !tasks.some(task => task.stage === stage))) {
-    fail('P0-P10/V1-V3/QA 阶段未完整覆盖')
+    fail(new SfProjectCopyText("/source_294c23a0714dd13c0d007367",'P0-P10/V1-V3/QA 阶段未完整覆盖'))
   }
   const artifactKinds = new Set(TEXT_OPEN_WORLD_PRODUCTION_ARTIFACT_KINDS_V1)
   if (artifactKinds.size !== outputOwners.size
-    || [...artifactKinds].some(kind => !outputOwners.has(kind))) fail('Artifact Kind 与输出 owner 未闭合')
+    || [...artifactKinds].some(kind => !outputOwners.has(kind))) fail(new SfProjectCopyText("/source_5a7aba54360a6659046e02d3",'Artifact Kind 与输出 owner 未闭合'))
   for (const task of tasks) {
     const ancestors = ancestorsOf(task.taskKey, taskByKey)
     for (const input of task.inputArtifactKeys) {
       const owner = outputOwners.get(input)
-      if (!owner || !ancestors.has(owner)) fail(`${task.taskKey} 输入未由上游依赖提供:${input}`)
+      if (!owner || !ancestors.has(owner)) fail(((sfDetailP014,sfDetailP12)=>new SfProjectCopyText("/source_1680a566741dde90b693dc65",`${sfDetailP014} 输入未由上游依赖提供:${sfDetailP12}`,{p0:sfDetailP014,p1:sfDetailP12}))(sfCopyParameter(task.taskKey),sfCopyParameter(input)))
     }
   }
   const visiting = new Set<string>()
   const visited = new Set<string>()
   const visit = (taskKey: string) => {
-    if (visiting.has(taskKey)) fail(`生产 DAG 有环:${taskKey}`)
+    if (visiting.has(taskKey)) fail(((sfDetailP015)=>new SfProjectCopyText("/source_adcfc4379a97d4a8000d2f5a",`生产 DAG 有环:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(taskKey)))
     if (visited.has(taskKey)) return
     visiting.add(taskKey)
     for (const dependency of taskByKey.get(taskKey)!.dependsOn) visit(dependency)
@@ -763,7 +765,7 @@ export function validateTextOpenWorldProductionTaskContractsV1(
   }
   tasks.forEach(task => visit(task.taskKey))
   if (!taskByKey.has('qa.release') || ancestorsOf('qa.release', taskByKey).size !== tasks.length - 1) {
-    fail('所有任务必须进入 qa.release terminal join')
+    fail(new SfProjectCopyText("/source_466a4b1e799f14ccdcbd1ed5",'所有任务必须进入 qa.release terminal join'))
   }
   return tasks
 }
@@ -794,18 +796,18 @@ export function estimateTextOpenWorldSourceLockCheckpointBytesV1(input: {
   sourceTotalChars?: number
 }): number {
   if (!Number.isSafeInteger(input.sourceUnitCount) || input.sourceUnitCount < 1) {
-    fail('P0来源单元数必须为正整数')
+    fail(new SfProjectCopyText("/source_70514d5eaa4b700752ffb950",'P0来源单元数必须为正整数'))
   }
   const sourceTotalChars = input.sourceTotalChars
     ?? TEXT_OPEN_WORLD_PRODUCTION_SOURCE_LIMITS_V1.maximumTotalChars
   if (!Number.isSafeInteger(sourceTotalChars) || sourceTotalChars < 0) {
-    fail('P0来源字符数必须为非负安全整数')
+    fail(new SfProjectCopyText("/source_9ca034ac996e1c9abefd03b2",'P0来源字符数必须为非负安全整数'))
   }
   const required = SOURCE_LOCK_FIXED_ENVELOPE_BYTES
     + input.sourceUnitCount * SOURCE_LOCK_UNIT_ENVELOPE_BYTES
     + sourceTotalChars * SOURCE_LOCK_JSON_BYTES_PER_CHAR
   if (required > TEXT_OPEN_WORLD_PRODUCTION_SOURCE_LIMITS_V1.maximumCheckpointResumePayloadBytes) {
-    fail(`P0来源候选超过durable checkpoint上限:${required}`)
+    fail(((sfDetailP016)=>new SfProjectCopyText("/source_8c978b52972a18ccba614c13",`P0来源候选超过durable checkpoint上限:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(required)))
   }
   return required
 }
@@ -820,7 +822,7 @@ function sourceLockStorageReservationV1(input: {
   // under one invariant instead of letting storage and checkpoint limits drift.
   const required = estimateTextOpenWorldSourceLockCheckpointBytesV1(input)
   if (required > input.maximumStorageBytes) {
-    fail(`Brief storage授权不足以安全冻结P0来源，至少需要${required}字节`)
+    fail(((sfDetailP017)=>new SfProjectCopyText("/source_005862c8fdf216e36ad7a2cb",`Brief storage授权不足以安全冻结P0来源，至少需要${sfDetailP017}字节`,{p0:sfDetailP017}))(sfCopyParameter(required)))
   }
   return required
 }
@@ -832,10 +834,10 @@ function allocateStorageReservationsV1(input: {
 }): Map<string, number> {
   const p0TaskKey = 'p0.source-lock'
   if (!input.taskKeys.includes(p0TaskKey) || new Set(input.taskKeys).size !== input.taskKeys.length) {
-    fail('storage预留任务集合无效')
+    fail(new SfProjectCopyText("/source_c75894dc1939b4620d37f73b",'storage预留任务集合无效'))
   }
   const otherTaskKeys = input.taskKeys.filter(taskKey => taskKey !== p0TaskKey)
-  if (otherTaskKeys.length === 0) fail('P0之外没有可分配storage余量的任务')
+  if (otherTaskKeys.length === 0) fail(new SfProjectCopyText("/source_9596f97a3fd52c719d69754f",'P0之外没有可分配storage余量的任务'))
   const remaining = input.maximumStorageBytes - input.p0StorageBytes
   const perTask = Math.floor(remaining / otherTaskKeys.length)
   let residual = remaining - perTask * otherTaskKeys.length
@@ -854,7 +856,7 @@ function allocateModelCalls(
   const modelTasks = contracts.filter(task => task.executionMode === 'model')
   const recommendedTotal = modelTasks.reduce((sum, task) => sum + task.recommendedModelCalls, 0)
   if (maximumModelCalls < recommendedTotal) {
-    fail(`完整生产 DAG 至少需要 ${recommendedTotal} 次已授权模型调用`)
+    fail(((sfDetailP018)=>new SfProjectCopyText("/source_69cb0f933f3f950b0c51b68e",`完整生产 DAG 至少需要 ${sfDetailP018} 次已授权模型调用`,{p0:sfDetailP018}))(sfCopyParameter(recommendedTotal)))
   }
   const plannedTotal = Math.min(maximumModelCalls, recommendedTotal)
   const remaining = plannedTotal - modelTasks.length
@@ -881,7 +883,7 @@ function allocateModelCalls(
     allocations.set(item.taskKey, current + 1)
     residual -= 1
   }
-  if (residual !== 0) fail('模型调用预算无法确定性分配')
+  if (residual !== 0) fail(new SfProjectCopyText("/source_90895920335e01e1755bd629",'模型调用预算无法确定性分配'))
   return allocations
 }
 
@@ -942,17 +944,17 @@ export async function createTextOpenWorldProductionPlanV1(input: {
 }): Promise<ProductProductionPlanV3> {
   const brief = parseProductProductionBriefV3(input.brief)
   if (input.budgetProfile === 'bounded-repair-v1' && !hasTextOpenWorldBoundedRepairBudgetV1(brief.productionBudget)) {
-    fail('修复预算档位与作者冻结的完整资源上限不一致')
+    fail(new SfProjectCopyText("/source_d490cbb41a9fbd166be9b3c1",'修复预算档位与作者冻结的完整资源上限不一致'))
   }
-  if (brief.intent.productType !== 'text-open-world') fail('只能为 text-open-world Brief 创建专属 Plan')
-  if (brief.media.voiceLineCount > 0) fail('文字开放世界首版尚未实现独立voice媒资通路，请将voiceLineCount设为0')
-  if (!Number.isInteger(input.buildNumber) || input.buildNumber < 1) fail('buildNumber 无效')
-  if (!isSha256Hash(input.briefHash)) fail('briefHash 无效')
-  if (await hashProductProductionValueV2(brief) !== input.briefHash) fail('briefHash 与 Brief 内容不一致')
+  if (brief.intent.productType !== 'text-open-world') fail(new SfProjectCopyText("/source_773d01fe4e1089567276f99d",'只能为 text-open-world Brief 创建专属 Plan'))
+  if (brief.media.voiceLineCount > 0) fail(new SfProjectCopyText("/source_d05234c4b479896dcf45178d",'文字开放世界首版尚未实现独立voice媒资通路，请将voiceLineCount设为0'))
+  if (!Number.isInteger(input.buildNumber) || input.buildNumber < 1) fail(new SfProjectCopyText("/source_a5247bda8c72dba81dcbf693",'buildNumber 无效'))
+  if (!isSha256Hash(input.briefHash)) fail(new SfProjectCopyText("/source_c567eecdc051abbf39e26429",'briefHash 无效'))
+  if (await hashProductProductionValueV2(brief) !== input.briefHash) fail(new SfProjectCopyText("/source_c7a123b315649604a142ebcb",'briefHash 与 Brief 内容不一致'))
   const planBriefHash = input.authoritativeBriefHash ?? input.briefHash
-  if (!isSha256Hash(planBriefHash)) fail('authoritativeBriefHash 无效')
+  if (!isSha256Hash(planBriefHash)) fail(new SfProjectCopyText("/source_08e11cb6c13769fb92ba4c46",'authoritativeBriefHash 无效'))
   const controlEpoch = input.controlEpoch ?? 0
-  if (!Number.isInteger(controlEpoch) || controlEpoch < 0) fail('controlEpoch 无效')
+  if (!Number.isInteger(controlEpoch) || controlEpoch < 0) fail(new SfProjectCopyText("/source_8ba6b6be2b248c6f539eb1e3",'controlEpoch 无效'))
 
   // P0 freezes one immutable unit Artifact for every selected WorldRelease or
   // novel unit. Resolve and bound the exact key set before budget allocation so
@@ -965,13 +967,13 @@ export async function createTextOpenWorldProductionPlanV1(input: {
           : `text-open-world.source-pin-unit.${String(index + 1).padStart(5, '0')}`
       ))
   if (sourceUnitKeys.length === 0) {
-    fail('文字开放世界来源选择不能为空')
+    fail(new SfProjectCopyText("/source_d74a48d226c179fb7ec0fad5",'文字开放世界来源选择不能为空'))
   }
   if (new Set(sourceUnitKeys).size !== sourceUnitKeys.length
     || sourceUnitKeys.some((key, index) => key !== (index === 0
       ? 'text-open-world.source-pin-unit'
       : `text-open-world.source-pin-unit.${String(index + 1).padStart(5, '0')}`))) {
-    fail('P0来源单元 Artifact keys 不连续或不唯一')
+    fail(new SfProjectCopyText("/source_8b23fc69a4961c04a56d4fc4",'P0来源单元 Artifact keys 不连续或不唯一'))
   }
 
   const contracts = validateTextOpenWorldProductionTaskContractsV1(
@@ -982,7 +984,7 @@ export async function createTextOpenWorldProductionPlanV1(input: {
   const tokenBudgetWeightTotal = contracts
     .filter(contract => contract.executionMode === 'model')
     .reduce((sum, contract) => sum + contract.tokenBudgetWeight, 0)
-  if (tokenBudgetWeightTotal < 1) fail('模型任务 token 预算权重无效')
+  if (tokenBudgetWeightTotal < 1) fail(new SfProjectCopyText("/source_3a3cef1018b628b366401d0c",'模型任务 token 预算权重无效'))
   const capabilityKeys = (classes: Array<ProductProductionBriefV3['capabilityRequirements'][number]['mediaClass']>) => (
     brief.capabilityRequirements.filter(item => classes.includes(item.mediaClass)).map(item => item.requirementKey)
   )
@@ -1017,7 +1019,7 @@ export async function createTextOpenWorldProductionPlanV1(input: {
     maximumStorageBytes,
   })
   const storageFor = (taskKey: string) => storageByTask.get(taskKey)
-    ?? fail(`任务缺少storage预留:${taskKey}`)
+    ?? fail(((sfDetailP019)=>new SfProjectCopyText("/source_b4cd7e2c16bc246aa5b6621b",`任务缺少storage预留:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(taskKey)))
   const durationFor = (weight: number) => Math.floor(
     brief.productionBudget.maximumDurationMs * weight / durationBudgetWeightTotal,
   )
@@ -1143,7 +1145,7 @@ export function textOpenWorldProductionArtifactKindForKeyV1(
   }
   if (/^text-open-world\.media\.visual\.\d{3}$/.test(artifactKey)) return 'image'
   if (/^text-open-world\.media\.audio\.\d{3}$/.test(artifactKey)) return 'audio'
-  fail(`Artifact key 没有 kind 映射:${artifactKey}`)
+  fail(((sfDetailP020)=>new SfProjectCopyText("/source_0a6ec0af5d94841913127340",`Artifact key 没有 kind 映射:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(artifactKey)))
 }
 
 export function textOpenWorldProductionStageTaskKeysV1(

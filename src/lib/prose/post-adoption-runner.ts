@@ -1,3 +1,6 @@
+import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
+import { projectCopyTranslator, prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { buildPostAdoptionAuthorizationSnapshotV1, invalidateChapterPostAdoptionDerivativesV1, preflightPostAdoptionAutoV1,
   readWorkPostAdoptionSettingsV1, type ChapterPostAdoptionPlanV1 } from './post-adoption-policy'
 import type { Transaction } from 'dexie'
@@ -24,8 +27,14 @@ import { buildChapterPostAdoptionResumePlanV1, isChapterPostAdoptionStepRunnable
 import { nextChapterPostAdoptionAttemptV1, beginChapterPostAdoptionStepV1, createChapterPostAdoptionDurableRunV1, failChapterPostAdoptionStepV1, recordChapterPostAdoptionOutputV1, scheduleChapterPostAdoptionStepsV1, succeedChapterPostAdoptionStepV1, verifyChapterPostAdoptionRunV1, CHAPTER_POST_ADOPTION_STEP_SOURCE_KEYS_V1, CHAPTER_POST_ADOPTION_STEP_IDS_V1, type ChapterPostAdoptionStepIdV1 } from '../agent/run/chapter-post-adoption-durable'
 import { rebuildChapterChunks, ensureChunkEmbeddings, rebuildProjectNarrativeSummaries } from '../retrieval/retrieval'
 import { isEmbeddingReady } from '../ai/adapters/embedding-adapter'
+import { getLang, type LangCode } from '../../i18n'
+import { authorSaveFailureText, isKnownAuthorSaveFailure } from '../../i18n/author-save'
+import { chapterMemoryTextV1 } from '../../i18n/chapter-memory-source'
+import { captureChapterMemoryInstructionsV1 } from '../ai/chapter-memory/instructions'
+import { captureChapterOrganizationInstructionsV1, restoreChapterOrganizationInstructionsV1, ChapterOrganizationInstructionErrorV1 } from '../../i18n/chapter-organization-instructions'
 
 export interface ChapterPostAdoptionTaskV1 {
+  instructionLocale?: LangCode
   chapterId: number
   chapterTitle: string
   chapterContent: string
@@ -56,9 +65,10 @@ export async function runChapterPostAdoptionV1(input: {
   callbacks?: ChapterPostAdoptionCallbacksV1
 }): Promise<void> {
   const { project, aiConfig, task, signal, extraStateIds = [], callbacks = {} } = input
+  const requestedLocale = task.instructionLocale ?? getLang()
     const scope = input.scope ?? await resolveScopeLike(project.id!)
     const transitionChapter = await db.chapters.get(task.chapterId)
-    if (!await assertRecordInScope(scope, 'chapters', transitionChapter, { owner: 'work' })) throw new Error('章后处理目标不属于当前作品。')
+    if (!await assertRecordInScope(scope, 'chapters', transitionChapter, { owner: 'work' })) throw new SfProjectCopyError("/source_1204f5994834faac4b21f145", '章后处理目标不属于当前作品。')
     const [characters, itemEntries, foreshadows, storyArcs] = await Promise.all([
       readOwnedRows<Character>(scope, 'characters', { owner: 'world' }),
       readOwnedRows<ItemLedgerEntry>(scope, 'itemLedger', { owner: 'work' }),
@@ -84,16 +94,22 @@ export async function runChapterPostAdoptionV1(input: {
           worldGroupId: transitionOutline?.worldGroupId ?? null,
           chapterId: task.chapterId,
           parent: task.parent,
+          memoryInstructions: await captureChapterMemoryInstructionsV1(requestedLocale),
+          organizationInstructions: await captureChapterOrganizationInstructionsV1(requestedLocale),
         })
+    const memoryBinding = snapshot.contract.executionBindings?.find(binding => binding.stepId === CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory)
+    const memoryLocale = memoryBinding?.version === 1 ? memoryBinding.instructionLocale : undefined
+    const memoryPromptExecution = memoryBinding?.version === 1 ? memoryBinding.promptExecution : undefined
+    if (memoryLocale !== undefined && (!memoryPromptExecution || memoryPromptExecution.moduleKey !== 'chapter.memory')) throw new Error(chapterMemoryTextV1(getLang(), 'changed'))
     const transitionWorldGroupId = snapshot.run.worldGroupId ?? null
     if (snapshot.contract.scope.chapterIds?.length !== 1 || snapshot.contract.scope.chapterIds[0] !== task.chapterId) {
-      throw new Error('章节后处理恢复运行与当前章节不匹配。')
+      throw new SfProjectCopyError("/source_6d278342ac32b2f157008e72", '章节后处理恢复运行与当前章节不匹配。')
     }
     if (task.resumeRunId != null) {
       const resumePlan = buildChapterPostAdoptionResumePlanV1(snapshot)
       if (resumePlan.terminal) return
       if (!resumePlan.canResume) {
-        throw new Error(`章节后处理当前不可自动恢复：${resumePlan.blockedReason ?? '需要检查运行证据'}`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_29bdefe2365b43cc0b474e74", `章节后处理当前不可自动恢复：${sfErrorP02}`, {p0: sfErrorP02}))(`${(resumePlan.blockedReason ?? '需要检查运行证据')}`)
       }
     }
     callbacks.onSnapshot?.(snapshot)
@@ -102,7 +118,9 @@ export async function runChapterPostAdoptionV1(input: {
     const assembledFor = async (
       sourceKeys: readonly string[],
       requestConfig = aiConfig,
+      locale?: LangCode,
     ) => assembleContext({
+      ...(locale === undefined ? {} : { locale }),
       projectId: project.id!,
       scope,
       worldGroupId: transitionWorldGroupId,
@@ -134,7 +152,7 @@ export async function runChapterPostAdoptionV1(input: {
       const latest = await db.chapters.get(task.chapterId)
       if (signal?.aborted) throw new DOMException('已取消章后处理', 'AbortError')
       if (!latest || await hashChapterText(latest.content ?? '') !== expectedSourceTextHash) {
-        throw new Error('正文已变化，章节后处理候选已过期。')
+        throw new SfProjectCopyError("/source_a3c4b425b4a5431fdc1cf81e", '正文已变化，章节后处理候选已过期。')
       }
     }
     const updateSnapshot = (next: AgentRunSnapshotV1) => {
@@ -156,9 +174,13 @@ export async function runChapterPostAdoptionV1(input: {
     callbacks.onPhase?.('extracting')
     try {
       await ensureFresh()
+      const organizationBinding = snapshot.contract.executionBindings?.find(binding => binding.stepId === CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization)
+      const organizationInstructions = organizationBinding?.version === 1
+        ? await restoreChapterOrganizationInstructionsV1(organizationBinding) : undefined
       const organizationAssembly = await assembledFor(
         CHAPTER_POST_ADOPTION_STEP_SOURCE_KEYS_V1.organization,
         organizationRequestConfig,
+        organizationInstructions?.locale,
       )
       const organizationManifest = await manifestFor(
         CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization,
@@ -196,6 +218,7 @@ export async function runChapterPostAdoptionV1(input: {
       )).filter(Boolean).join('\n\n')
       const budget = new AgentTeamBudgetTracker(useAIConfigStore.getState().agentTeamBudgetProfile)
       const candidate = await runChapterOrganization({
+        instructions: organizationInstructions,
         projectId: project.id!,
         strictModelOutput: true,
         chapterId: task.chapterId,
@@ -260,7 +283,7 @@ export async function runChapterPostAdoptionV1(input: {
         ...failure,
       }))
       if (!signal?.aborted) {
-        callbacks.onError?.(error instanceof Error ? error.message : '七域交接候选生成失败')
+        callbacks.onError?.(error instanceof ChapterOrganizationInstructionErrorV1 ? error.formatNative(getLang()) : error instanceof Error ? error.message : '七域交接候选生成失败')
       }
       if (signal?.aborted) return
     } finally {
@@ -277,6 +300,7 @@ export async function runChapterPostAdoptionV1(input: {
       const memoryAssembly = await assembledFor(
         CHAPTER_POST_ADOPTION_STEP_SOURCE_KEYS_V1.memory,
         memoryRequestConfig,
+        memoryLocale,
       )
       updateSnapshot(await beginChapterPostAdoptionStepV1({
         scope,
@@ -296,8 +320,11 @@ export async function runChapterPostAdoptionV1(input: {
       const memoryResult = await runChapterMemoryTask({
         signal,
         projectId: project.id!,
+        instructionLocale: memoryLocale,
+        expectedPromptExecution: memoryPromptExecution,
         assertMayCommit: input.assertMayCommitMemory,
-        call: async messages => {
+        call: async (messages, beforeModelDispatch) => {
+          withModelDispatchCheckV1(memoryTransport, beforeModelDispatch)
           const stepId = CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory
           const attempt = snapshot.projection.steps[stepId].attempt
           const rendered = await recordAgentRunArtifactV1({ scope, runId: snapshot.run.id, stepId, attempt,
@@ -318,7 +345,7 @@ export async function runChapterPostAdoptionV1(input: {
       })
       const result = memoryResult.status
       if (result === 'written') callbacks.onMemoryWritten?.(task.chapterId)
-      if (result !== 'written') throw new Error(`章节记忆后处理未写入：${result}`)
+      if (result !== 'written') throw ((sfErrorP0) => new SfProjectCopyError("/source_4365ddf52c765072f01f5765", `章节记忆后处理未写入：${sfErrorP0}`, {p0: sfErrorP0}))(`${(result)}`)
       updateSnapshot(await recordChapterPostAdoptionOutputV1({
         scope,
         snapshot,
@@ -343,7 +370,8 @@ export async function runChapterPostAdoptionV1(input: {
         stepId: CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory,
         ...failure,
       }))
-      callbacks.onError?.(error instanceof Error ? error.message : '章节记忆后处理失败')
+      callbacks.onError?.(memoryLocale === undefined ? error instanceof Error ? error.message : '章节记忆后处理失败'
+        : isKnownAuthorSaveFailure(error) ? authorSaveFailureText(getLang(), error) : chapterMemoryTextV1(getLang(), 'failed'))
     } finally {
       callbacks.onPhase?.('idle')
     }
@@ -364,7 +392,7 @@ export async function runChapterPostAdoptionV1(input: {
         model: false,
       }))
       const chapter = await db.chapters.get(task.chapterId)
-      if (!chapter) throw new Error('章节在后处理期间不可见。')
+      if (!chapter) throw new SfProjectCopyError("/source_e0cbf5c88469196e38c4b1ab", '章节在后处理期间不可见。')
       const chunks = await rebuildChapterChunks({
         projectId: project.id!,
         chapter: { ...chapter, content: task.chapterContent },
@@ -493,25 +521,29 @@ export async function prepareChapterPostAdoptionV1(input: {
   project: Project; scope?: WorkspaceScope; aiConfig: AIConfig; task: ChapterPostAdoptionTaskV1
 }) {
   const { project, aiConfig, task } = input
+  const instructionLocale = task.instructionLocale ?? getLang()
   const scope = input.scope ?? await resolveScopeLike(project.id!)
   const invalidation = await invalidateChapterPostAdoptionDerivativesV1({ scope, chapterId: task.chapterId })
-  const plan = await inspectChapterPostAdoptionPlanV1({ scope, aiConfig, task })
-  const snapshot = await linkChapterPostAdoptionPlanV1({ scope, task, plan })
+  const plan = await inspectChapterPostAdoptionPlanV1({ scope, aiConfig, task: { ...task, instructionLocale } })
+  const snapshot = await linkChapterPostAdoptionPlanV1({ scope, task: { ...task, instructionLocale }, plan })
   return { settings: plan.settings, invalidation, snapshot, reason: plan.reason }
 }
 
 /** Use the exact reviewed manuscript for budget estimates, including before it is saved. */
 export async function inspectChapterPostAdoptionPlanV1(input: {
-  scope: WorkspaceScope; aiConfig: AIConfig; task: Pick<ChapterPostAdoptionTaskV1, 'chapterId' | 'chapterContent'>
+  scope: WorkspaceScope; aiConfig: AIConfig; task: Pick<ChapterPostAdoptionTaskV1, 'chapterId' | 'chapterContent' | 'instructionLocale'>
 }): Promise<ChapterPostAdoptionPlanV1> {
   const { scope, aiConfig, task } = input
+  const locale = task.instructionLocale ?? getLang()
+  await prepareProjectCopyLocale(locale)
+  const copy = projectCopyTranslator(locale)
   const settings = await readWorkPostAdoptionSettingsV1(scope)
-  if (settings.policy === 'off') return { settings, settingsHash: await hashCanonicalValue(settings), authorization: null, reason: '当前作品已关闭章后 AI 任务。' }
+  if (settings.policy === 'off') return { settings, settingsHash: await hashCanonicalValue(settings), authorization: null, reason: copy.text('/source_676be63730ff9ece375db5bf') }
   const organization = resolveRequestConfig(aiConfig, { category: 'chapter.organize', projectId: scope.projectId }).config
   const memory = resolveRequestConfig(aiConfig, { category: 'chapter.memory', projectId: scope.projectId }).config
   if ((settings.taskTypes.includes('organization') && !organization.model.trim())
     || (settings.taskTypes.includes('memory') && !memory.model.trim())) {
-    return { settings, settingsHash: await hashCanonicalValue(settings), authorization: null, reason: '章后任务缺少已配置的模型。' }
+    return { settings, settingsHash: await hashCanonicalValue(settings), authorization: null, reason: copy.text('/source_6720f37182f2e0100a60ed98') }
   }
   const authorization = await buildPostAdoptionAuthorizationSnapshotV1({
     scope, chapterId: task.chapterId, sourceTextHash: await hashChapterText(task.chapterContent), settings, reviewedContent: task.chapterContent,
@@ -526,14 +558,19 @@ export async function inspectChapterPostAdoptionPlanV1(input: {
 
 /** Reuse the native parent relation, including after an interrupted author action. */
 export async function linkChapterPostAdoptionPlanV1(input: {
-  scope: WorkspaceScope; task: Pick<ChapterPostAdoptionTaskV1, 'chapterId' | 'parent'>; plan: ChapterPostAdoptionPlanV1
+  scope: WorkspaceScope; task: Pick<ChapterPostAdoptionTaskV1, 'chapterId' | 'parent' | 'instructionLocale'>; plan: ChapterPostAdoptionPlanV1
   assertCommitAuthority?: (transaction: Transaction) => Promise<void>
 }): Promise<AgentRunSnapshotV1 | null> {
   const { scope, task, plan, assertCommitAuthority } = input
   if (plan.reason || !plan.authorization) return null
+  const locale = task.instructionLocale ?? getLang()
+  const [memoryInstructions, organizationInstructions] = await Promise.all([
+    plan.settings.taskTypes.includes('memory') ? captureChapterMemoryInstructionsV1(locale) : undefined,
+    plan.settings.taskTypes.includes('organization') ? captureChapterOrganizationInstructionsV1(locale) : undefined,
+  ])
   const chapter = await db.chapters.get(task.chapterId)
   const outline = chapter?.outlineNodeId == null ? null : await db.outlineNodes.get(chapter.outlineNodeId)
   const parentRun = task.parent ? await readAgentRunV1(scope, task.parent.runId) : null
   return createChapterPostAdoptionDurableRunV1({ scope, worldGroupId: parentRun ? parentRun.run.worldGroupId ?? null : outline?.worldGroupId ?? null,
-    chapterId: task.chapterId, parent: task.parent, authorization: plan.authorization, assertCommitAuthority })
+    chapterId: task.chapterId, parent: task.parent, authorization: plan.authorization, memoryInstructions, organizationInstructions, assertCommitAuthority })
 }

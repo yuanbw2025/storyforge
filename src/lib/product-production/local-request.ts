@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Exact local transport evidence for one already-authorized TTRPG task.
  * Reading a receipt never grants dispatch, accounting, candidate or adoption. */
 import { db } from '../db/schema'
@@ -48,7 +50,7 @@ interface ResponseEvidence {
   status: 'completed'
   usage: CodexReceipt['usage'] | null
 }
-function fail(message: string): never { throw new Error(`[production-local-request] ${message}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_3948d56669ab88830e91ee9c", `[production-local-request] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function imported(snapshot: AgentRunSnapshotV1) {
   return snapshot.events.some(event => (event.type === 'run.cancelled' && event.payload.reason === 'project-import-nonportable-checkpoint')
     || (event.type === 'verification.staled' && event.payload.reason === 'project-import-scope-rebound'))
@@ -70,7 +72,7 @@ async function owned(owner: ProductProductionLocalRequestOwnerV1, preparing: boo
     || !snapshot.events.some(event => event.type === 'model.requested'
       && event.payload.stepId === owner.taskKey && event.payload.attempt === owner.attempt)
     || !/^[a-f0-9]{64}$/.test(owner.idempotencyKey) || !/^[a-f0-9]{64}$/.test(owner.expectedCapabilityHash)) {
-    fail('本机请求不属于原作品、Build、Run 或尝试；不能发送或关联')
+    fail(new SfProjectCopyText("/source_3633267e14b763954f79e1e8",'本机请求不属于原作品、Build、Run 或尝试；不能发送或关联'))
   }
   const { assertProductProductionBudgetLedgerV1 } = await import('./scheduler')
   assertProductProductionBudgetLedgerV1(build.budgetLedgerJson)
@@ -80,12 +82,12 @@ async function owned(owner: ProductProductionLocalRequestOwnerV1, preparing: boo
     && row.attempt === owner.attempt && row.idempotencyKey === owner.idempotencyKey
   if (!((current && exact(current) && build.controlEpoch === owner.controlEpoch)
     || ledger.attempts?.some((row: { runId: number; attempt: number; idempotencyKey: string; controlEpoch: number }) =>
-      exact(row) && row.controlEpoch === owner.controlEpoch))) fail('原请求缺少准确账本归属')
+      exact(row) && row.controlEpoch === owner.controlEpoch))) fail(new SfProjectCopyText("/source_c77920a0ffd63fff4c7def89",'原请求缺少准确账本归属'))
   if (preparing && (snapshot.run.status !== 'running' || step.status !== 'running'
     || build.status !== 'building' || production.status !== 'producing'
     || build.controlEpoch !== owner.controlEpoch || production.controlEpoch !== owner.controlEpoch
     || build.planHash !== owner.planHash || !current || !exact(current) || current.status !== 'claimed')) {
-    fail('原任务已经失效，不能发送或交接')
+    fail(new SfProjectCopyText("/source_bff41c62c5610f079d722430",'原任务已经失效，不能发送或交接'))
   }
   return snapshot
 }
@@ -100,7 +102,7 @@ async function evidence<T>(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, 
     try { row = JSON.parse(text) } catch { continue }
     if (row?.schema === schema) found.push(row as T)
   }
-  if (found.length > 1) fail('原请求证据存在冲突，保留记录等待核对')
+  if (found.length > 1) fail(new SfProjectCopyText("/source_a2a488b49dde3eb23800c7be",'原请求证据存在冲突，保留记录等待核对'))
   return found[0] ?? null
 }
 async function verify(value: RequestEvidence, scope: WorkspaceScope, snapshot: AgentRunSnapshotV1) {
@@ -114,7 +116,7 @@ async function verify(value: RequestEvidence, scope: WorkspaceScope, snapshot: A
     || value.responseFormat !== 'json_object' || !Array.isArray(value.messages)
     || await sha256Text(JSON.stringify({ id: ref.requestId, model: ref.model, messages: value.messages,
       receiptRetention: CODEX_DURABLE_RECEIPT_RETENTION_V1, responseFormat: value.responseFormat })) !== ref.requestHash) {
-    fail('原请求与发送前冻结的准确正文或作品身份不一致')
+    fail(new SfProjectCopyText("/source_bbcb033c83dd4e5da73aa57b",'原请求与发送前冻结的准确正文或作品身份不一致'))
   }
 }
 
@@ -125,7 +127,7 @@ export async function prepareProductProductionLocalRequestV1(input: {
 }) {
   const snapshot = await owned(input.owner, true)
   if (await evidence(input.owner.scope, snapshot, input.owner.taskKey, input.owner.attempt, REQUEST)) {
-    fail('该尝试已保存原本机请求；请明确查询原记录，不会重新发送')
+    fail(new SfProjectCopyText("/source_cb273aea44ba851938dd77cf",'该尝试已保存原本机请求；请明确查询原记录，不会重新发送'))
   }
   const value: RequestEvidence = { schema: REQUEST, version: 1, portable: false,
     owner: structuredClone(input.owner), contractHash: snapshot.run.contractHash,
@@ -144,9 +146,9 @@ export async function completeProductProductionLocalRequestV1(input: {
 }) {
   let snapshot = await owned(input.owner, true)
   const original = await evidence<RequestEvidence>(input.owner.scope, snapshot, input.owner.taskKey, input.owner.attempt, REQUEST)
-  if (!original) fail('缺少发送前本机归属，不能补造回执交接')
+  if (!original) fail(new SfProjectCopyText("/source_e2a228d73c7d8f400d51586c",'缺少发送前本机归属，不能补造回执交接'))
   await verify(original, input.owner.scope, snapshot)
-  if (canonicalStringify(original.request) !== canonicalStringify(input.request) || !input.output.trim()) fail('回传请求或完整原文不一致')
+  if (canonicalStringify(original.request) !== canonicalStringify(input.request) || !input.output.trim()) fail(new SfProjectCopyText("/source_f8de8b0b9533a88c5b463b6f",'回传请求或完整原文不一致'))
   const raw = await recordAgentRunArtifactV1({ scope: input.owner.scope, runId: input.owner.runId,
     stepId: input.owner.taskKey, attempt: input.owner.attempt, artifactKind: 'raw-response', content: input.output,
     expectedLastSequence: snapshot.projection.lastSequence })
@@ -179,7 +181,7 @@ async function originalRequest(input: ProductProductionOriginalCaptureQueryV1) {
   const original = await evidence<RequestEvidence>(input.scope, snapshot, input.taskKey, input.attempt, REQUEST)
   if (!original) return null
   if (original.owner.productionId !== input.productionId || original.owner.buildId !== input.buildId
-    || original.owner.taskKey !== input.taskKey || original.owner.attempt !== input.attempt) fail('查询参数不属于原请求')
+    || original.owner.taskKey !== input.taskKey || original.owner.attempt !== input.attempt) fail(new SfProjectCopyText("/source_ab5f7cee6071c482df47c34a",'查询参数不属于原请求'))
   await verify(original, input.scope, snapshot)
   await owned(original.owner, false)
   return { snapshot, original }
@@ -207,15 +209,15 @@ export async function readProductProductionOriginalLocalReceiptV1(input: Product
     if (saved.version !== 1 || saved.status !== 'completed' || saved.requestHash !== original.request.requestHash
       || !snapshot.events.some(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
         && event.payload.stepId === input.taskKey && event.payload.attempt === input.attempt && event.payload.contentHash === saved.rawResponseHash)) {
-      fail('原作品响应元数据与准确原文不一致')
+      fail(new SfProjectCopyText("/source_c74885b3260239e3df0cb2e1",'原作品响应元数据与准确原文不一致'))
     }
     const text = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'raw-response', contentHash: saved.rawResponseHash })
     return { status: 'completed', requestId: original.request.requestId, model: original.request.model,
       text, usage: saved.usage, source: 'owner', candidateReady: false }
   }
   const receipt = await readBoundCodexReceiptV1(original.request)
-  if (receipt.receiptRetention !== CODEX_DURABLE_RECEIPT_RETENTION_V1) fail('原本机回执没有约定的 owner 交接保留策略')
-  if (receipt.status === 'completed' && (!receipt.dispatched || !receipt.text.trim())) fail('原完成回执不包含有效完整回答')
+  if (receipt.receiptRetention !== CODEX_DURABLE_RECEIPT_RETENTION_V1) fail(new SfProjectCopyText("/source_5757a159bb7977ea2619f81b",'原本机回执没有约定的 owner 交接保留策略'))
+  if (receipt.status === 'completed' && (!receipt.dispatched || !receipt.text.trim())) fail(new SfProjectCopyText("/source_4a44fa480ffbf06f96f3e39d",'原完成回执不包含有效完整回答'))
   return { status: receipt.status, requestId: original.request.requestId, model: original.request.model,
     text: receipt.text, usage: receipt.usage ?? null, source: 'native', candidateReady: false }
 }
@@ -223,24 +225,24 @@ export async function readProductProductionOriginalLocalReceiptV1(input: Product
 /** Read-only pre-dispatch ownership proof for an explicitly requested evidence copy. */
 export async function inspectProductProductionOriginalCaptureSourceV1(input: ProductProductionOriginalCaptureQueryV1, mode: 'current' | 'historical' = 'current') {
   const proof = await originalRequest(input)
-  if (!proof) fail('原任务没有发送前绑定；不能补造原回答交接')
+  if (!proof) fail(new SfProjectCopyText('/source_6d53e2d0dcf47e1575c0cbb7', '原任务没有发送前绑定；不能补造原回答交接'))
   const { snapshot, original } = proof
-  if (!['failed', 'cancelled'].includes(snapshot.run.status)) fail('原任务尚未结束；请由原执行者保存响应')
+  if (!['failed', 'cancelled'].includes(snapshot.run.status)) fail(new SfProjectCopyText("/source_dadcb7f94031782e8168a534",'原任务尚未结束；请由原执行者保存响应'))
   const build = await db.productBuilds.get(input.buildId)
   if (!build) fail('原 Build 已不可读')
   if (mode === 'current') {
     if (build.status !== 'recovery-required' || build.controlEpoch !== original.owner.controlEpoch
-      || build.planHash !== original.owner.planHash) fail('原 Build 已变化，只能保留历史查询，不能交接为当前待审稿')
+      || build.planHash !== original.owner.planHash) fail(new SfProjectCopyText("/source_12145369f74a2f6d2c1464ff",'原 Build 已变化，只能保留历史查询，不能交接为当前待审稿'))
     const failure = JSON.parse(build.failureJson)
     const provenance = failure.failureProvenance
     if (failure.taskKey !== input.taskKey || provenance?.runId !== input.runId || provenance.attempt !== input.attempt
       || provenance.controlEpoch !== original.owner.controlEpoch || provenance.planHash !== original.owner.planHash
-      || snapshot.projection.steps[input.taskKey]?.attempt !== input.attempt) fail('只有当前失败尝试可进入原回答交接')
+      || snapshot.projection.steps[input.taskKey]?.attempt !== input.attempt) fail(new SfProjectCopyText("/source_beb04e1a15841f3cc2933020",'只有当前失败尝试可进入原回答交接'))
   }
   const requestArtifactHash = await sha256Text(JSON.stringify(original))
   if (!snapshot.events.some(event => event.type === 'evidence.artifact.recorded'
     && event.payload.artifactKind === 'source-snapshot' && event.payload.contentHash === requestArtifactHash
-    && event.payload.stepId === input.taskKey && event.payload.attempt === input.attempt)) fail('缺少准确原请求正文')
+    && event.payload.stepId === input.taskKey && event.payload.attempt === input.attempt)) fail(new SfProjectCopyText("/source_5e217189ae3597c6a791cfb8",'缺少准确原请求正文'))
   return { original, requestArtifactHash, originalContractHash: snapshot.run.contractHash,
     originalProjectionHash: snapshot.run.projectionHash, buildNumber: build.buildNumber }
 }

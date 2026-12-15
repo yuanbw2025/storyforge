@@ -4,7 +4,7 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { BackgroundColor, Color, FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style'
 import { BlockSpacing } from './rich-editor-theme'
 
-export function richEditorExtensionsV1(placeholder = '') {
+export function richEditorExtensionsV1(placeholder: string | (() => string) = '') {
   return [StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }), TextStyle, Color, BackgroundColor, FontFamily, FontSize, BlockSpacing, Placeholder.configure({ placeholder })]
 }
 

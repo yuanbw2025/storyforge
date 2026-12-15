@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertInstanceBinding } from '../product/runtime-instances'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -26,7 +27,7 @@ export async function projectTextOpenWorldExperienceV1(input: {
   if (input.session.kind !== 'text-open-world' || events.length !== input.throughSequence || projection.lastEventSequence > input.throughSequence
     || events.some((event, index) => event.sessionId !== input.session.id
       || event.projectId !== input.session.projectId || event.sequence !== index + 1)) {
-    throw new Error('体验记录尚未与当前存档同步，请刷新后重试')
+    throw new SfProjectCopyError("/source_b3e901a36ba814443eac2a1e", '体验记录尚未与当前存档同步，请刷新后重试')
   }
   await replayTextOpenWorldEventProtocolV1(events, input.session.seed)
   const commands = new Map(events.filter(event => event.type === 'text-open-world.command.committed')
@@ -107,7 +108,7 @@ export async function projectTextOpenWorldExperienceV1(input: {
 export async function readTextOpenWorldExperienceV1(input: { scope: WorkspaceScope; sessionId: number }) {
   const session = await assertInstanceBinding(input.sessionId, input.scope)
   const state = await readProductRuntimeState(input.sessionId)
-  if (!state.textOpenWorld) throw new Error('此存档没有可核验的开放世界体验记录')
+  if (!state.textOpenWorld) throw new SfProjectCopyError("/source_28ce4efbb2f6dfe21f2917fe", '此存档没有可核验的开放世界体验记录')
   const [events, intents] = await Promise.all([
     db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence'),
     readTextOpenWorldIntentObservationsV1({ ...input, throughSequence: state.lastSequence }),
@@ -119,7 +120,7 @@ export async function readTextOpenWorldExperienceV1(input: { scope: WorkspaceSco
     assertInstanceBinding(input.sessionId, input.scope), readProductRuntimeStateVersion(input.sessionId),
   ])
   if (canonicalProductProductionJsonV2(session) !== canonicalProductProductionJsonV2(current)
-    || version.sequence !== state.lastSequence) throw new Error('读取期间存档已变化，请重新读取体验记录')
+    || version.sequence !== state.lastSequence) throw new SfProjectCopyError("/source_26c4e7fa11f3cfb4b633a06d", '读取期间存档已变化，请重新读取体验记录')
   return result
 }
 
@@ -128,7 +129,7 @@ export async function createTextOpenWorldExperienceFeedbackV1(input: TextOpenWor
   sourceTextExcluded: true
 }) {
   if (!isTextOpenWorldExperienceFeedbackConfirmedV1(input)) {
-    throw new Error('请选择问题分类，填写至少五字描述，并确认未包含原文或敏感信息')
+    throw new SfProjectCopyError("/source_c64302afeff502b8e29620e2", '请选择问题分类，填写至少五字描述，并确认未包含原文或敏感信息')
   }
   const body = { schema: 'storyforge.text-open-world-player-feedback' as const, version: 1 as const,
     summary: input.summary, category: input.category, note: input.note.trim(),

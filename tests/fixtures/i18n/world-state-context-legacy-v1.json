@@ -1,0 +1,369 @@
+{
+  "sources": {
+    "chapterOutline": "【当前章节大纲】\nThe arrival\nOriginal summary 2",
+    "storyCore": "【故事核心】\n一句话故事：Keeper investigates the failing harbour gate.\n主线：Protect the harbour without erasing the promise already made.",
+    "activeNarrativeBlueprint": "【当前选定叙事蓝图】\n类型：main\n名称：Original blueprint\n说明：Original blueprint description\n入口：entry-original\n- [entry-original] entry｜Original node 0｜后继 scene-original\n- [scene-original] scene｜Original node 1｜Original node summary｜条件 {\"visited\":\"entry-original\"}｜效果 [{\"op\":\"set\",\"path\":\"gate\",\"value\":true}]\n后续卷纲、章纲、细纲和正文必须服务该叙事蓝图；若现有材料冲突，应明确指出而不是静默改写蓝图。",
+    "characterDrivenPlan": "【当前生效的角色驱动方案】Original return arc（v1，draft）\n作者要求：Keep the original main plot\n- Keeper｜Gate keeper：Avoids investigating the old flood → Chooses to protect the harbour",
+    "characters": "【核心角色（完整信息）】\nKeeper（主要 · 中立善良）；一句话简介：Original gate keeper；外貌：A salt-covered cloak；性格：Cautious and loyal；动机/欲望：Protect the harbour；背景故事：Survived the old flood；能力/金手指：Hears signals in the tide",
+    "foreshadows": "【当前章节伏笔任务】\n- [呼应] \"Original signal\"（象征伏笔，当前状态：planted）：Original clue description；重要度：1/10。本章应侧面提及或制造读者回忆，但仍保持悬念。",
+    "storyArcs": "【全局故事线】\n⚠️ 注意：若与\"故事核心\"冲突，以\"故事核心\"为准。\n\n[主线] Original promise arc：Original arc description\n  1. Original stage：Original stage description",
+    "storylineProgress": "【作者确认的故事线当前进度】\n- Original promise arc：active / Original stage；Original arc progress；涉及：Keeper（最近：The promise）",
+    "worldview": "【世界观】\n世界来源：The harbour gate opens once at low tide.",
+    "powerSystem": "【力量体系·规则明细】\n体系名称：Original tide force\n体系描述：Original power description\n等级阶梯：Listen → {\"name\":\"Return\",\"cost\":\"Original memory cost\"}\n规则：Never borrow tomorrow’s tide.\n【修炼体系】（利用世界底层能量的具体流派；境界关系必须遵守）\n[修炼流派] Original tide school：Original school description\n- T0 Listen（特征:Original listening feature；突破:Original first cost）\n- T1 Return（分支:Original branch；前置:Listen；特征:Original returning feature；突破:Original second cost）\n- 已关联角色：Keeper@Return",
+    "cultivationProgress": "【作者确认的正文修炼进度】\n- Keeper / Original tide school：当前 Return；已确认路径 Listen → Return（最近证据：An echo）",
+    "creativeRules": "【创作规则】（务必遵守）\n写作风格：Concrete observable action\n叙事视角：第三人称限知\n基调氛围：Hope under pressure\n特殊要求：Release secrets through visible evidence\n禁止事项：No modern slang\n一致性规则：The gate opens only at low tide",
+    "worldRules": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 🕰️ 时代背景\n  📅 历法时间\n    📜 作者选定的现实参照：Original calendar anchor\n    ✨ 架空改造：Original calendar adaptation\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n【历史锚点 — 作者标记的现实参照，保持本作一致性】\n  ⚓ Original date 0：Original event 0——Original event description\n\n【本作虚构历史条目 — 时序按条目理解，不自动当成未来计划】\n  ✨ Original date 1：Original event 1——Original event description\n\n【时代关键词 — 创作中应使用这些时代元素，避免超越时代的物品/制度】\n  · 器物与科技：Original technology（Original keyword description）\n  · 制度与官职：Original institution（Original keyword description）\n  · 文化与风俗：Original culture（Original keyword description）\n  · 社会与经济：Original economy（Original keyword description）\n  · 地理与建筑：Original architecture（Original keyword description）\n\n【全局补充说明】\nOriginal global world rule\n\n【世界规则结束】",
+    "historical": "【历史总述】\nOriginal formal history\n\n【纪年体系】\nOriginal tide calendar\n\n【历史时间线】\n- Original date 0（📜史实）：Original event 0——Original event description\n- Original date 1（✨虚构）：Original event 1——Original event description\n\n【时代关键词——创作中必须使用这些时代元素，禁止超越时代的物品/制度】\n· 器物与科技：Original technology（Original keyword description）\n· 制度与官职：Original institution（Original keyword description）\n· 文化与风俗：Original culture（Original keyword description）\n· 社会与经济：Original economy（Original keyword description）\n· 地理与建筑：Original architecture（Original keyword description）",
+    "locations": "【重要地点】\n- Original harbour（Original location significance）：Original location description",
+    "canonAssertions": "【世界宪法（作者已确认，生成内容不得与之矛盾）】\n- World｜超自然力量来源：Original tide",
+    "characterKnowledge": "【角色认知边界（只能按角色本人已知内容写作）】\n- Keeper知道[gate-signal]：Original signal meaning",
+    "heldItems": "【当前已持有物品(勿再写首次获得)】\n- Keeper：Original key ×1（已有记录，最近证据:The promise）"
+  },
+  "assembled": {
+    "text": "【当前章节大纲】\nThe arrival\nOriginal summary 2\n\n【故事核心】\n一句话故事：Keeper investigates the failing harbour gate.\n主线：Protect the harbour without erasing the promise already made.\n\n【当前选定叙事蓝图】\n类型：main\n名称：Original blueprint\n说明：Original blueprint description\n入口：entry-original\n- [entry-original] entry｜Original node 0｜后继 scene-original\n- [scene-original] scene｜Original node 1｜Original node summary｜条件 {\"visited\":\"entry-original\"}｜效果 [{\"op\":\"set\",\"path\":\"gate\",\"value\":true}]\n后续卷纲、章纲、细纲和正文必须服务该叙事蓝图；若现有材料冲突，应明确指出而不是静默改写蓝图。\n\n【当前生效的角色驱动方案】Original return arc（v1，draft）\n作者要求：Keep the original main plot\n- Keeper｜Gate keeper：Avoids investigating the old flood → Chooses to protect the harbour\n\n【核心角色（完整信息）】\nKeeper（主要 · 中立善良）；一句话简介：Original gate keeper；外貌：A salt-covered cloak；性格：Cautious and loyal；动机/欲望：Protect the harbour；背景故事：Survived the old flood；能力/金手指：Hears signals in the tide\n\n【当前章节伏笔任务】\n- [呼应] \"Original signal\"（象征伏笔，当前状态：planted）：Original clue description；重要度：1/10。本章应侧面提及或制造读者回忆，但仍保持悬念。\n\n【全局故事线】\n⚠️ 注意：若与\"故事核心\"冲突，以\"故事核心\"为准。\n\n[主线] Original promise arc：Original arc description\n  1. Original stage：Original stage description\n\n【作者确认的故事线当前进度】\n- Original promise arc：active / Original stage；Original arc progress；涉及：Keeper（最近：The promise）\n\n【世界观】\n世界来源：The harbour gate opens once at low tide.\n\n【力量体系·规则明细】\n体系名称：Original tide force\n体系描述：Original power description\n等级阶梯：Listen → {\"name\":\"Return\",\"cost\":\"Original memory cost\"}\n规则：Never borrow tomorrow’s tide.\n【修炼体系】（利用世界底层能量的具体流派；境界关系必须遵守）\n[修炼流派] Original tide school：Original school description\n- T0 Listen（特征:Original listening feature；突破:Original first cost）\n- T1 Return（分支:Original branch；前置:Listen；特征:Original returning feature；突破:Original second cost）\n- 已关联角色：Keeper@Return\n\n【作者确认的正文修炼进度】\n- Keeper / Original tide school：当前 Return；已确认路径 Listen → Return（最近证据：An echo）\n\n【创作规则】（务必遵守）\n写作风格：Concrete observable action\n叙事视角：第三人称限知\n基调氛围：Hope under pressure\n特殊要求：Release secrets through visible evidence\n禁止事项：No modern slang\n一致性规则：The gate opens only at low tide\n\n【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 🕰️ 时代背景\n  📅 历法时间\n    📜 作者选定的现实参照：Original calendar anchor\n    ✨ 架空改造：Original calendar adaptation\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n【历史锚点 — 作者标记的现实参照，保持本作一致性】\n  ⚓ Original date 0：Original event 0——Original event description\n\n【本作虚构历史条目 — 时序按条目理解，不自动当成未来计划】\n  ✨ Original date 1：Original event 1——Original event description\n\n【时代关键词 — 创作中应使用这些时代元素，避免超越时代的物品/制度】\n  · 器物与科技：Original technology（Original keyword description）\n  · 制度与官职：Original institution（Original keyword description）\n  · 文化与风俗：Original culture（Original keyword description）\n  · 社会与经济：Original economy（Original keyword description）\n  · 地理与建筑：Original architecture（Original keyword description）\n\n【全局补充说明】\nOriginal global world rule\n\n【世界规则结束】\n\n【历史总述】\nOriginal formal history\n\n【纪年体系】\nOriginal tide calendar\n\n【历史时间线】\n- Original date 0（📜史实）：Original event 0——Original event description\n- Original date 1（✨虚构）：Original event 1——Original event description\n\n【时代关键词——创作中必须使用这些时代元素，禁止超越时代的物品/制度】\n· 器物与科技：Original technology（Original keyword description）\n· 制度与官职：Original institution（Original keyword description）\n· 文化与风俗：Original culture（Original keyword description）\n· 社会与经济：Original economy（Original keyword description）\n· 地理与建筑：Original architecture（Original keyword description）\n\n【重要地点】\n- Original harbour（Original location significance）：Original location description\n\n【世界宪法（作者已确认，生成内容不得与之矛盾）】\n- World｜超自然力量来源：Original tide\n\n【角色认知边界（只能按角色本人已知内容写作）】\n- Keeper知道[gate-signal]：Original signal meaning\n\n【当前已持有物品(勿再写首次获得)】\n- Keeper：Original key ×1（已有记录，最近证据:The promise）",
+    "segments": [
+      {
+        "label": "当前章节大纲",
+        "layer": "L1",
+        "content": "【当前章节大纲】\nThe arrival\nOriginal summary 2",
+        "tokens": 17,
+        "trimmable": false
+      },
+      {
+        "label": "故事核心",
+        "layer": "L1",
+        "content": "【故事核心】\n一句话故事：Keeper investigates the failing harbour gate.\n主线：Protect the harbour without erasing the promise already made.",
+        "tokens": 45,
+        "trimmable": true
+      },
+      {
+        "label": "当前选定叙事蓝图",
+        "layer": "L1",
+        "content": "【当前选定叙事蓝图】\n类型：main\n名称：Original blueprint\n说明：Original blueprint description\n入口：entry-original\n- [entry-original] entry｜Original node 0｜后继 scene-original\n- [scene-original] scene｜Original node 1｜Original node summary｜条件 {\"visited\":\"entry-original\"}｜效果 [{\"op\":\"set\",\"path\":\"gate\",\"value\":true}]\n后续卷纲、章纲、细纲和正文必须服务该叙事蓝图；若现有材料冲突，应明确指出而不是静默改写蓝图。",
+        "tokens": 163,
+        "trimmable": false
+      },
+      {
+        "label": "角色驱动方案",
+        "layer": "L1",
+        "content": "【当前生效的角色驱动方案】Original return arc（v1，draft）\n作者要求：Keep the original main plot\n- Keeper｜Gate keeper：Avoids investigating the old flood → Chooses to protect the harbour",
+        "tokens": 60,
+        "trimmable": false
+      },
+      {
+        "label": "角色档案",
+        "layer": "L2",
+        "content": "【核心角色（完整信息）】\nKeeper（主要 · 中立善良）；一句话简介：Original gate keeper；外貌：A salt-covered cloak；性格：Cautious and loyal；动机/欲望：Protect the harbour；背景故事：Survived the old flood；能力/金手指：Hears signals in the tide",
+        "tokens": 93,
+        "trimmable": true
+      },
+      {
+        "label": "伏笔状态",
+        "layer": "L2",
+        "content": "【当前章节伏笔任务】\n- [呼应] \"Original signal\"（象征伏笔，当前状态：planted）：Original clue description；重要度：1/10。本章应侧面提及或制造读者回忆，但仍保持悬念。",
+        "tokens": 79,
+        "trimmable": true
+      },
+      {
+        "label": "故事线",
+        "layer": "L2",
+        "content": "【全局故事线】\n⚠️ 注意：若与\"故事核心\"冲突，以\"故事核心\"为准。\n\n[主线] Original promise arc：Original arc description\n  1. Original stage：Original stage description",
+        "tokens": 64,
+        "trimmable": true
+      },
+      {
+        "label": "作者确认的故事线进度与交汇",
+        "layer": "L1",
+        "content": "【作者确认的故事线当前进度】\n- Original promise arc：active / Original stage；Original arc progress；涉及：Keeper（最近：The promise）",
+        "tokens": 47,
+        "trimmable": false
+      },
+      {
+        "label": "世界观",
+        "layer": "L2",
+        "content": "【世界观】\n世界来源：The harbour gate opens once at low tide.",
+        "tokens": 22,
+        "trimmable": true
+      },
+      {
+        "label": "力量规则与修炼路径",
+        "layer": "L2",
+        "content": "【力量体系·规则明细】\n体系名称：Original tide force\n体系描述：Original power description\n等级阶梯：Listen → {\"name\":\"Return\",\"cost\":\"Original memory cost\"}\n规则：Never borrow tomorrow’s tide.\n【修炼体系】（利用世界底层能量的具体流派；境界关系必须遵守）\n[修炼流派] Original tide school：Original school description\n- T0 Listen（特征:Original listening feature；突破:Original first cost）\n- T1 Return（分支:Original branch；前置:Listen；特征:Original returning feature；突破:Original second cost）\n- 已关联角色：Keeper@Return",
+        "tokens": 194,
+        "trimmable": true
+      },
+      {
+        "label": "作者确认的正文修炼进度",
+        "layer": "L1",
+        "content": "【作者确认的正文修炼进度】\n- Keeper / Original tide school：当前 Return；已确认路径 Listen → Return（最近证据：An echo）",
+        "tokens": 50,
+        "trimmable": false
+      },
+      {
+        "label": "创作规则",
+        "layer": "L1",
+        "content": "【创作规则】（务必遵守）\n写作风格：Concrete observable action\n叙事视角：第三人称限知\n基调氛围：Hope under pressure\n特殊要求：Release secrets through visible evidence\n禁止事项：No modern slang\n一致性规则：The gate opens only at low tide",
+        "tokens": 95,
+        "trimmable": true
+      },
+      {
+        "label": "真实与幻想规则",
+        "layer": "L1",
+        "content": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 🕰️ 时代背景\n  📅 历法时间\n    📜 作者选定的现实参照：Original calendar anchor\n    ✨ 架空改造：Original calendar adaptation\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n【历史锚点 — 作者标记的现实参照，保持本作一致性】\n  ⚓ Original date 0：Original event 0——Original event description\n\n【本作虚构历史条目 — 时序按条目理解，不自动当成未来计划】\n  ✨ Original date 1：Original event 1——Original event description\n\n【时代关键词 — 创作中应使用这些时代元素，避免超越时代的物品/制度】\n  · 器物与科技：Original technology（Original keyword description）\n  · 制度与官职：Original institution（Original keyword description）\n  · 文化与风俗：Original culture（Original keyword description）\n  · 社会与经济：Original economy（Original keyword description）\n  · 地理与建筑：Original architecture（Original keyword description）\n\n【全局补充说明】\nOriginal global world rule\n\n【世界规则结束】",
+        "tokens": 581,
+        "trimmable": true
+      },
+      {
+        "label": "历史时间线",
+        "layer": "L2",
+        "content": "【历史总述】\nOriginal formal history\n\n【纪年体系】\nOriginal tide calendar\n\n【历史时间线】\n- Original date 0（📜史实）：Original event 0——Original event description\n- Original date 1（✨虚构）：Original event 1——Original event description\n\n【时代关键词——创作中必须使用这些时代元素，禁止超越时代的物品/制度】\n· 器物与科技：Original technology（Original keyword description）\n· 制度与官职：Original institution（Original keyword description）\n· 文化与风俗：Original culture（Original keyword description）\n· 社会与经济：Original economy（Original keyword description）\n· 地理与建筑：Original architecture（Original keyword description）",
+        "tokens": 222,
+        "trimmable": true
+      },
+      {
+        "label": "重要地点",
+        "layer": "L2",
+        "content": "【重要地点】\n- Original harbour（Original location significance）：Original location description",
+        "tokens": 27,
+        "trimmable": true
+      },
+      {
+        "label": "世界宪法(已确认设定断言)",
+        "layer": "L1",
+        "content": "【世界宪法（作者已确认，生成内容不得与之矛盾）】\n- World｜超自然力量来源：Original tide",
+        "tokens": 46,
+        "trimmable": false
+      },
+      {
+        "label": "角色认知边界(认知账本投影)",
+        "layer": "L1",
+        "content": "【角色认知边界（只能按角色本人已知内容写作）】\n- Keeper知道[gate-signal]：Original signal meaning",
+        "tokens": 44,
+        "trimmable": false
+      },
+      {
+        "label": "当前已持有物品",
+        "layer": "L1",
+        "content": "【当前已持有物品(勿再写首次获得)】\n- Keeper：Original key ×1（已有记录，最近证据:The promise）",
+        "tokens": 44,
+        "trimmable": false
+      }
+    ],
+    "included": [
+      "chapterOutline",
+      "storyCore",
+      "activeNarrativeBlueprint",
+      "characterDrivenPlan",
+      "characters",
+      "foreshadows",
+      "storyArcs",
+      "storylineProgress",
+      "worldview",
+      "powerSystem",
+      "cultivationProgress",
+      "creativeRules",
+      "worldRules",
+      "historical",
+      "locations",
+      "canonAssertions",
+      "characterKnowledge",
+      "heldItems"
+    ],
+    "omitted": [],
+    "trimmed": [],
+    "sourceEvidence": [
+      {
+        "key": "chapterOutline",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "40346c150e054f9f352304e550e01beaac30e669f2b7ed86b0eab80718425c6b",
+        "originalCharacters": 39,
+        "inputCharacters": 39,
+        "originalTokens": 17,
+        "inputTokens": 17
+      },
+      {
+        "key": "storyCore",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "20903ae989198cdc789296eda9fb0af929d3078cd1f725f38851ed59159c2a24",
+        "originalCharacters": 123,
+        "inputCharacters": 123,
+        "originalTokens": 45,
+        "inputTokens": 45
+      },
+      {
+        "key": "activeNarrativeBlueprint",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "07d96f86cd16e2f12ff040b2ef85c1de5409d96fab55e2d2c2b46021034145bf",
+        "originalCharacters": 338,
+        "inputCharacters": 338,
+        "originalTokens": 163,
+        "inputTokens": 163
+      },
+      {
+        "key": "characterDrivenPlan",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "7f750a01102940a37f5375e962db909f83fbbeee4a47c8852387b73562e50cae",
+        "originalCharacters": 164,
+        "inputCharacters": 164,
+        "originalTokens": 60,
+        "inputTokens": 60
+      },
+      {
+        "key": "characters",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "e513655815ac8727cad12d6e09d06cb3aa976f8447fc50c64033ebe6d9803d98",
+        "originalCharacters": 190,
+        "inputCharacters": 190,
+        "originalTokens": 93,
+        "inputTokens": 93
+      },
+      {
+        "key": "foreshadows",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "9b4c679d0dca8382213d62eeb2b6f8377075ffe1d44ca599b7674dd186c85f09",
+        "originalCharacters": 112,
+        "inputCharacters": 112,
+        "originalTokens": 79,
+        "inputTokens": 79
+      },
+      {
+        "key": "storyArcs",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "6720383872e1ce64dcb081c906d6b2941eeafe2d0fbfaf8adf8f536ed6bc2e67",
+        "originalCharacters": 134,
+        "inputCharacters": 134,
+        "originalTokens": 64,
+        "inputTokens": 64
+      },
+      {
+        "key": "storylineProgress",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "41c5b8f7b836c8eb6d5f57beb3ce784a69528cfea0b1bcf7f808ad2c0857b1ac",
+        "originalCharacters": 109,
+        "inputCharacters": 109,
+        "originalTokens": 47,
+        "inputTokens": 47
+      },
+      {
+        "key": "worldview",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "d5d0037a52149da03906421b756929af64dce5b5eb388c9ed5bddcc79ae76a49",
+        "originalCharacters": 51,
+        "inputCharacters": 51,
+        "originalTokens": 22,
+        "inputTokens": 22
+      },
+      {
+        "key": "powerSystem",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "19b4413680463e8e156cf39d7ab17bd74b1cdce11813dcdb64419fb27594627b",
+        "originalCharacters": 434,
+        "inputCharacters": 434,
+        "originalTokens": 194,
+        "inputTokens": 194
+      },
+      {
+        "key": "cultivationProgress",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "a6b30a51928cc3a37107bc78ce7a324a640088a18468d4f22ad0fd1595c3da1a",
+        "originalCharacters": 91,
+        "inputCharacters": 91,
+        "originalTokens": 50,
+        "inputTokens": 50
+      },
+      {
+        "key": "creativeRules",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "2735236ff3ecea8a71d892373c4b5dcab2886f59c2c3f05f8927a9b83df46119",
+        "originalCharacters": 186,
+        "inputCharacters": 186,
+        "originalTokens": 95,
+        "inputTokens": 95
+      },
+      {
+        "key": "worldRules",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "e09b03d403fdb34e9f113558d3c8805bba1a8fda4767b528e94509da09bfe565",
+        "originalCharacters": 867,
+        "inputCharacters": 867,
+        "originalTokens": 581,
+        "inputTokens": 581
+      },
+      {
+        "key": "historical",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "9c59b68e28864ca7c8fd0ad4bef29172525208c65617d597e70ad876211532bd",
+        "originalCharacters": 531,
+        "inputCharacters": 531,
+        "originalTokens": 222,
+        "inputTokens": 222
+      },
+      {
+        "key": "locations",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "3b8b29a786a6f6334cabf42a74fab11564baf7bf57fcea97ebba92c01383cff3",
+        "originalCharacters": 87,
+        "inputCharacters": 87,
+        "originalTokens": 27,
+        "inputTokens": 27
+      },
+      {
+        "key": "canonAssertions",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "6d7e12f888f813028b1f3852f5bcf70006259c252e42489703fedf47e2b2a27b",
+        "originalCharacters": 54,
+        "inputCharacters": 54,
+        "originalTokens": 46,
+        "inputTokens": 46
+      },
+      {
+        "key": "characterKnowledge",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "329ac4e00bfffc2f73161f6f593d576e85e56f6081d97478784c2a23b2f68833",
+        "originalCharacters": 71,
+        "inputCharacters": 71,
+        "originalTokens": 44,
+        "inputTokens": 44
+      },
+      {
+        "key": "heldItems",
+        "status": "included",
+        "delivery": "full",
+        "sourceHash": "8a7ebba950766483108d207aa1014e05a38e12e114dcc711a0f49b6046006ba8",
+        "originalCharacters": 66,
+        "inputCharacters": 66,
+        "originalTokens": 44,
+        "inputTokens": 44
+      }
+    ],
+    "sourceSnapshots": [],
+    "totalInputTokens": 1893,
+    "inputBudget": 1893,
+    "overBudgetBeforeTrim": false,
+    "overBudgetAfterTrim": false
+  },
+  "direct": {
+    "power": "【力量体系·规则明细】\n体系名称：Original tide force\n体系描述：Original power description\n等级阶梯：Listen → {\"name\":\"Return\",\"cost\":\"Original memory cost\"}\n规则：Never borrow tomorrow’s tide.",
+    "cultivation": "【修炼体系】（利用世界底层能量的具体流派；境界关系必须遵守）\n[修炼流派] Original tide school：Original school description\n- T0 Listen（特征:Original listening feature；突破:Original first cost）\n- T1 Return（分支:Original branch；前置:Listen；特征:Original returning feature；突破:Original second cost）\n- 已关联角色：Keeper@Return",
+    "progress": "【作者确认的正文修炼进度】\n- Keeper / Original tide school：当前 Return；已确认路径 Listen → Return（最近证据：An echo）",
+    "historical": "【历史总述】\nOriginal formal history\n\n【纪年体系】\nOriginal tide calendar\n\n【历史时间线】\n- Original date 0（📜史实）：Original event 0——Original event description\n- Original date 1（✨虚构）：Original event 1——Original event description\n\n【时代关键词——创作中必须使用这些时代元素，禁止超越时代的物品/制度】\n· 器物与科技：Original technology（Original keyword description）\n· 制度与官职：Original institution（Original keyword description）\n· 文化与风俗：Original culture（Original keyword description）\n· 社会与经济：Original economy（Original keyword description）\n· 地理与建筑：Original architecture（Original keyword description）",
+    "locations": "【重要地点】\n- Original harbour（Original location significance）：Original location description"
+  }
+}

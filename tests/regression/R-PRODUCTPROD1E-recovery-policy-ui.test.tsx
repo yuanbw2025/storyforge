@@ -1,6 +1,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { changeLanguage, getLang, setLang } from '../../src/i18n'
 import ProductProductionStudio from '../../src/components/product/ProductProductionStudio'
 import { db } from '../../src/lib/db/schema'
 import { createTextOpenWorldProductionPlanV1 } from '../../src/lib/open-world/production-contract'
@@ -60,6 +61,8 @@ vi.mock('../../src/lib/open-world/catalog-author-repair', () => ({
 }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
+const originalLanguage = getLang()
+const originalUrl = location.href
 
 const NOW = 1_789_100_000_000
 
@@ -280,6 +283,8 @@ describe('PRODUCT-PROD-1E · recovery policy UI', () => {
   afterEach(async () => {
     await act(async () => root.unmount())
     host.remove()
+    setLang(originalLanguage)
+    history.replaceState(null, '', originalUrl)
   })
 
   afterAll(() => db.close())
@@ -426,6 +431,30 @@ describe('PRODUCT-PROD-1E · recovery policy UI', () => {
     await waitFor(() => expect(serviceMocks.retryBlocker).toHaveBeenCalledTimes(1))
     expect(JSON.parse(serviceMocks.retryBlocker.mock.calls[0]![0].authorDraftJson)).toMatchObject({
       version: 6, authorContextSelectionHash: 'a'.repeat(64) })
+    if (taskKey === 'p9.scene-scripts') {
+      history.replaceState(null, '', '/?i18nPreview=1')
+      const authorInput = textarea(host, '作者修订的完整任务 JSON')!
+      const authorDraft = authorInput.value
+      let finishEnglish!: (value: object) => void
+      readCandidates.mockImplementationOnce(() => new Promise(resolve => { finishEnglish = resolve }))
+      await act(async () => { await changeLanguage('en') })
+      await waitFor(() => expect(readCandidates).toHaveBeenLastCalledWith(expect.objectContaining({
+        locale: 'en', expectedContextSelectionHash: 'a'.repeat(64),
+      })))
+      await act(async () => { await changeLanguage('de') })
+      await waitFor(() => {
+        expect(readCandidates).toHaveBeenLastCalledWith(expect.objectContaining({ locale: 'de' }))
+        expect(host.querySelector('pre')?.textContent).toContain('正式制作')
+      })
+      await act(async () => { finishEnglish({ buildId: f.buildId, controlEpoch: f.controlEpoch,
+        contextSelectionHash: 'a'.repeat(64), section, page: 0, pageSize: 5, total: 1,
+        rows: [{ title: 'STALE_ENGLISH_RESULT' }] }) })
+      expect(host.textContent).not.toContain('STALE_ENGLISH_RESULT')
+      expect(authorInput.value).toBe(authorDraft)
+      expect(serviceMocks.retryBlocker).toHaveBeenCalledTimes(1)
+      await act(async () => { await changeLanguage('zh-CN') })
+      await waitFor(() => expect(host.querySelector('pre')?.textContent).toContain('正式制作'))
+    }
     serviceMocks.retryBlocker.mockClear()
     await setRecoveryTask(f, taskKey === 'p8f.quest-finalize' ? 'p8.catalog.items-rewards' : 'p8f.quest-finalize')
     await act(async () => ariaButton(host, '刷新当前 Production').click())

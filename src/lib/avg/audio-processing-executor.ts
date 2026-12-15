@@ -1,3 +1,6 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3 } from '../types'
 import { ProductProductionDraftRejectedErrorV1, type ProductProductionTaskExecutionInputV1,
   type ProductProductionTaskExecutionResultV1 } from '../product-production/scheduler'
@@ -15,7 +18,7 @@ export async function executeAvgAudioProcessingTaskV1(input: ProductProductionTa
     inputArtifacts: structuredClone(input.inputArtifacts), capabilityBindings: structuredClone(input.capabilityBindings) }
   const brief = structuredClone(value)
   try {
-    if (!avgAudioProcessingExecutionReadyV1()) throw new Error('[avg-audio-process] 正式加工的准入、独立试听/采用与消费闭环尚未就绪')
+    if (!avgAudioProcessingExecutionReadyV1()) throw new SfProjectCopyError("/source_5182c0fdc585527321d46f2d", '[avg-audio-process] 正式加工的准入、独立试听/采用与消费闭环尚未就绪')
     if (request.signal.aborted) throw new DOMException('Audio processing aborted', 'AbortError')
     const [{ readAvgAudioProcessingSourcesV1 }, { executeAvgBoundedAudioProcessingV1 }] = await Promise.all([
       import('./audio-processing-task-source'), import('./audio-processing-execution-kernel')])
@@ -26,12 +29,12 @@ export async function executeAvgAudioProcessingTaskV1(input: ProductProductionTa
         const current = await source()
         if (canonicalProductProductionJsonV2({ entry: current.entry, raw: current.raw, refs: current.refs })
           !== canonicalProductProductionJsonV2({ entry: frozen.entry, raw: frozen.raw, refs: frozen.refs })) {
-          throw new Error('[avg-audio-process] 加工期间准确原producer、配方或依赖发生变化')
+          throw new SfProjectCopyError("/source_7c93945ab08791507def8293", '[avg-audio-process] 加工期间准确原producer、配方或依赖发生变化')
         }
       } })
   } catch (error) {
     if (error instanceof ProductProductionDraftRejectedErrorV1) throw error
-    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : '[avg-audio-process] 加工来源无效',
+    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : new SfForwardedCopy("/source_1873b261c2a300c802236f07",'[avg-audio-process] 加工来源无效'),
       { modelCalls: 0, mediaCalls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0,
         durationMs: Date.now() - started, storageBytes: 0 })
   }

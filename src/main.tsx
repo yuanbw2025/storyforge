@@ -20,14 +20,20 @@ import { applyStoryForgeTheme, resolveStoryForgeTheme } from './lib/theme-bootst
 import { registerStoryForgeServiceWorker } from './lib/pwa/register-service-worker'
 import { installRuntimeDiagnostics, recordRuntimeDiagnosticError } from './lib/diagnostics/runtime-errors'
 import FailureFeedbackPanel from './components/shared/FailureFeedbackPanel'
+import StartupFailure from './components/system/StartupFailure'
+import { getLang, initializeLanguage } from './i18n'
+import { syncClientLanguage } from './lib/platform/client-language'
 import { canConnectStoryForgeMcp, canPairRemoteStoryForgeMcp } from './lib/storyforge-mcp/channel'
 import StoryForgeRemoteMcpHost from './components/settings/StoryForgeRemoteMcpHost'
 import './index.css'
 
 const StoryForgeMcpProvider = React.lazy(() => import('./components/settings/StoryForgeMcp'))
 
-// 从当前主题闭集恢复；未知值回到默认主题。
-applyStoryForgeTheme(resolveStoryForgeTheme(localStorage.getItem('storyforge-theme')))
+initializeLanguage()
+// Restore preferences without making restricted browser storage a startup failure.
+let savedTheme: string | null = null
+try { savedTheme = localStorage.getItem('storyforge-theme') } catch { /* Use the default theme. */ }
+applyStoryForgeTheme(resolveStoryForgeTheme(savedTheme))
 if (!IS_SHOWCASE) registerStoryForgeServiceWorker()
 if (!IS_SHOWCASE) installRuntimeDiagnostics()
 
@@ -66,6 +72,7 @@ async function bootstrap() {
     const { installAndroidFetch } = await import('./lib/platform/android-fetch')
     await installAndroidFetch()
   }
+  if (!IS_SHOWCASE) await syncClientLanguage(getLang())
   if (!IS_SHOWCASE) {
     // Optional diagnostics must not delay database startup or block an offline editor.
     void nativeTelemetryAllowed().then(allowed => {
@@ -129,15 +136,8 @@ void bootstrap().catch((error: unknown) => {
   const root = document.getElementById('root')
   if (!root) return
   ReactDOM.createRoot(root).render(
-    <main className="min-h-screen bg-bg-base p-8 text-text-primary" role="alert">
-      <div className="mx-auto max-w-2xl rounded-xl border border-error/40 bg-bg-surface p-6">
-        <h1 className="text-lg font-semibold text-error">StoryForge 无法启动</h1>
-        <p className="mt-3 text-sm leading-6">
-          当前版本只支持由当前架构创建的数据，应用已在任何 Store 初始化之前停止。
-        </p>
-        <pre className="mt-4 overflow-auto rounded bg-bg-elevated p-3 text-xs">{message}</pre>
-        {!IS_SHOWCASE && <FailureFeedbackPanel />}
-      </div>
-    </main>,
+    <StartupFailure message={message} onRetry={() => window.location.reload()}>
+      {!IS_SHOWCASE && <FailureFeedbackPanel />}
+    </StartupFailure>,
   )
 })

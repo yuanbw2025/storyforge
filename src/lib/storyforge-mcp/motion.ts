@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -161,7 +162,7 @@ export async function recoverMcpMotionStop(owner: Owner, runId: number, operatio
 
 export async function stopMcpMotionTask(owner: Owner, auth: McpAuthorization, args: Stop, operationId: string) {
   await previewMcpMotionStop(owner, args)
-  await stopWaitingMotionDramaTaskV1(owner.scope, args.runId, args, { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await stopWaitingMotionDramaTaskV1(owner.scope, args.runId, args, getLang(), { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const outcome = await recoverMcpMotionStop(owner, args.runId, operationId)
   if (!outcome) throw Error('The native decision to stop waiting could not be verified.')
   return outcome

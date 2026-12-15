@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Table, Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { parseCultivationStages, type CultivationProgress, type CultivationStage } from '../types'
@@ -6,9 +7,9 @@ import { canonicalStringify } from '../agent/run/hash'
 /** A lifecycle success must describe the actual native row, including retained
  * evidence and owner fields; a zero-row or collateral hook update is failure. */
 export async function verifyCultivationReferencePatchV1(table: Table, before: { id?: number }, patch: Record<string, unknown>, written: number): Promise<void> {
-  if (written !== 1 || before.id == null) throw new Error('修炼引用更新0行，原事务已回滚。')
+  if (written !== 1 || before.id == null) throw new SfProjectCopyError("/source_e74609e8a5c98927664c0048", '修炼引用更新0行，原事务已回滚。')
   const actual = await table.get(before.id)
-  if (!actual || canonicalStringify(actual) !== canonicalStringify({ ...before, ...patch })) throw new Error('修炼引用后态不匹配，原事务已回滚。')
+  if (!actual || canonicalStringify(actual) !== canonicalStringify({ ...before, ...patch })) throw new SfProjectCopyError("/source_a8ac9522201b3d06b901245b", '修炼引用后态不匹配，原事务已回滚。')
 }
 
 /** Capture the original native table even after a cryptographic preimage await. */
@@ -17,7 +18,7 @@ export function cultivationLifecycleTableV1<T>(table: Table<T, number>, transact
   const native = transaction.idbtrans
   if (transaction.db !== db || !transaction.active || transaction.mode !== 'readwrite' || !native
     || !transaction.storeNames.includes(table.name) || !native.objectStoreNames.contains(table.name))
-    throw new Error('修炼引用更新缺少原生写事务或登记表。')
+    throw new SfProjectCopyError("/source_c9dda172af18b65262cce792", '修炼引用更新缺少原生写事务或登记表。')
   return transaction.table<T, number>(table.name)
 }
 

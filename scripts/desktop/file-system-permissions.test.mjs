@@ -19,7 +19,8 @@ import { EventEmitter } from 'node:events'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { installFileSystemPermissions } from './file-system-permissions.mjs'
-function fixture() {
+import { nativeClientText } from './language.mjs'
+function fixture(locale = 'zh-CN') {
  /** @typedef {(requester:unknown,permission:string,callback:(value:boolean)=>void,details:Record<string,unknown>)=>void} RequestHandler */
  /** @type {RequestHandler} */
  let request=()=>{throw Error('Permission handler not installed')}
@@ -31,7 +32,7 @@ function fixture() {
  /** @type {undefined|(()=>Promise<{response:number}>)} */
  let respond
  const dialog={showMessageBox:async (/** @type {[unknown,{cancelId:number,defaultId:number}]} */ ...args)=>{prompts.push(args);if(fail)throw Error('system error');return respond?await respond():{response:answer}}}
- installFileSystemPermissions(/** @type {Parameters<typeof installFileSystemPermissions>[0]} */ (/** @type {unknown} */ ({session,window,dialog,origin:'http://localhost:17831'})))
+ installFileSystemPermissions(/** @type {Parameters<typeof installFileSystemPermissions>[0]} */ (/** @type {unknown} */ ({session,window,dialog,origin:'http://localhost:17831',text:(key,params)=>nativeClientText(locale,key,params)})))
  const details={requestingUrl:frame.url,isMainFrame:false,isDirectory:true,filePath:join(tmpdir(),'synthetic-project'),fileAccessType:'writable'}
  return {session,frame,contents,window,prompts,details,allow:()=>{answer=1},fail:()=>{fail=true},defer:/** @param {()=>Promise<{response:number}>} fn */ fn=>{respond=fn},
   request:(permission='fileSystem',/** @type {Record<string,unknown>} */ d=details,/** @type {unknown} */ c=contents)=>new Promise(resolve=>request(c,permission,resolve,d)),
@@ -74,4 +75,18 @@ test('a same-URL navigation cannot reuse an earlier OS confirmation',async()=>{
  /** @type {(value:{response:number})=>void} */
  let complete=()=>{throw Error('Prompt did not start')};f.defer(()=>new Promise(resolve=>{complete=resolve}));const result=f.request()
  f.contents.emit('did-start-navigation',{},f.frame.url,false,true);complete({response:1});assert.equal(await result,false)
+})
+
+test('English folder prompts retain author names, access modes and the original denial defaults',async()=>{
+ const f=fixture('en')
+ const folder='原稿 {folder} $&'
+ await f.request('fileSystem',{...f.details,filePath:join(tmpdir(),folder)})
+ assert.equal(f.prompts[0][1].message,`Allow StoryForge to read and write the selected folder “${folder}”?`)
+ assert.deepEqual(f.prompts[0][1].buttons,['Cancel','Allow'])
+ assert.equal(f.prompts[0][1].defaultId,0)
+ await f.request('fileSystem',{...f.details,filePath:join(tmpdir(),folder),fileAccessType:'readable'})
+ assert.equal(f.prompts[1][1].message,`Allow StoryForge to read the selected folder “${folder}”?`)
+ await f.restricted()
+ assert.equal(f.prompts[2][1].message,'This location is protected by the system and cannot be used as a project folder.')
+ assert.equal(f.prompts[2][1].defaultId,1)
 })

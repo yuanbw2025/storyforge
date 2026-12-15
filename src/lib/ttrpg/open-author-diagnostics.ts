@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Author-only read model. GM seats and installed copies do not establish production ownership. */
 import { db } from '../db/schema'
 import type { WorkspaceScope, ProductRuntimeSession } from '../types'
@@ -20,10 +21,10 @@ type Locator = { scope: WorkspaceScope; productionId: number }
 type SessionLocator = Locator & { sessionId: number }
 async function readAuthorProduction(input: Locator) {
   const scope = await resolveScope({ scope: input.scope }), production = await db.productProductions.get(input.productionId)
-  if (!production || !await assertRecordInScope(scope,'productProductions',production,{ owner: 'work' })) throw new Error('作者 Production 不存在或跨 Work')
-  if (production.productType !== 'ttrpg') throw new Error('Production 不属于跑团产品入口')
+  if (!production || !await assertRecordInScope(scope,'productProductions',production,{ owner: 'work' })) throw new SfProjectCopyError("/source_7385df29b46344a0f4d78ada", '作者 Production 不存在或跨 Work')
+  if (production.productType !== 'ttrpg') throw new SfProjectCopyError("/source_062223e51c31fa242c615586", 'Production 不属于跑团产品入口')
   const buildHistory = await db.productBuilds.where('productionId').equals(input.productionId).toArray()
-  for (const build of buildHistory) if (!await assertRecordInScope(scope,'productBuilds',build,{ owner: 'work' })) throw new Error('作者 Build 历史跨 Work')
+  for (const build of buildHistory) if (!await assertRecordInScope(scope,'productBuilds',build,{ owner: 'work' })) throw new SfProjectCopyError("/source_50095db0265f5a2e8c9e3c97", '作者 Build 历史跨 Work')
   return { production,buildHistory }
 }
 type ProductionDetails = Awaited<ReturnType<typeof readAuthorProduction>>
@@ -47,7 +48,7 @@ async function ownedSource(input: Locator, details: ProductionDetails, session: 
   }
   await assertInstanceBinding(session.id!, input.scope)
   const source = await verifyProductRuntimeSessionSourceV1({ scope: input.scope, session, ttrpgProtocol: 2 })
-  if (source.runtimeSourceHash !== session.runtimeSourceHash || source.packageHash !== build.packageHash) throw new Error('试玩来源与作者制作版本不一致')
+  if (source.runtimeSourceHash !== session.runtimeSourceHash || source.packageHash !== build.packageHash) throw new SfProjectCopyError("/source_d42acbd35eb95bbf1d12fd55", '试玩来源与作者制作版本不一致')
   const content = source.runtimePackage.ttrpg
   if (!content || content.campaign.version !== 2 || content.campaign.runFormat !== 'open') return null
   return { productionKey: details.production.productionKey, buildNumber: build.buildNumber,
@@ -71,13 +72,13 @@ export async function readTtrpgOpenAuthorDiagnosticsV1(input: SessionLocator) {
   const details = await readAuthorProduction(input)
   const session = await assertInstanceBinding(input.sessionId, input.scope)
   const source = await ownedSource(input, details, session)
-  if (!source) throw new Error('此记录没有当前作者作品的实际制作来源；导入副本不提供完整作者诊断')
+  if (!source) throw new SfProjectCopyError("/source_3ffc2abdc955eb1cf41134d0", '此记录没有当前作者作品的实际制作来源；导入副本不提供完整作者诊断')
   const before = await readProductRuntimeStateVersion(input.sessionId)
   const state = await readProductRuntimeState(input.sessionId)
   const after = await readProductRuntimeStateVersion(input.sessionId)
-  if (stable(before) !== stable(after)) throw new Error('试玩记录已变化，请重新读取诊断')
+  if (stable(before) !== stable(after)) throw new SfProjectCopyError("/source_7ef76265b84676c559c92b71", '试玩记录已变化，请重新读取诊断')
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
-  if (!runtime?.openRun) throw new Error('此试玩尚未开始开放跑团')
+  if (!runtime?.openRun) throw new SfProjectCopyError("/source_b3c0b13476ab3e89e0582ccd", '此试玩尚未开始开放跑团')
   const run = runtime.openRun
   // Explicit projection: no input text, character profiles, model messages, seed, or provider configuration.
   const evaluations = (run.gateReceipts ?? []).map(r => ({ sourceRef: r.sourceRef,
@@ -112,7 +113,7 @@ export async function readTtrpgOpenAuthorDiagnosticsV1(input: SessionLocator) {
 export type TtrpgOpenAuthorDiagnosticsV1 = Awaited<ReturnType<typeof readTtrpgOpenAuthorDiagnosticsV1>>
 async function fresh(input: SessionLocator & { expectedReceipt: string }) {
   const current = await readTtrpgOpenAuthorDiagnosticsV1(input)
-  if (current.receipt !== input.expectedReceipt) throw new Error('诊断已过期，请重新读取后再导出或加入修订')
+  if (current.receipt !== input.expectedReceipt) throw new SfProjectCopyError("/source_a0e3b38353ba1ce078acac74", '诊断已过期，请重新读取后再导出或加入修订')
   return current.report
 }
 export async function exportTtrpgOpenAuthorDiagnosticsV1(input: SessionLocator & { expectedReceipt: string }) {

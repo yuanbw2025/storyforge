@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js'
 import { canonicalStringify } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -24,7 +25,7 @@ function runLockKey(suite: EvalWorkspaceSuiteV1, runId: string): string {
 }
 function assertActiveLease(lease: EvalWorkspaceRunLeaseV1, suite: EvalWorkspaceSuiteV1, runId: string): void {
   if (!lease || activeLeases.get(runLockKey(suite, runId)) !== lease || lease.suite !== suite || lease.runId !== runId) {
-    throw new Error('评测活动持有者已失效或不属于本次运行；原数据保留。')
+    throw new SfProjectCopyError("/source_5834b35d2ccdae69c4320adb", '评测活动持有者已失效或不属于本次运行；原数据保留。')
   }
 }
 async function withRunLease<Result>(
@@ -32,13 +33,13 @@ async function withRunLease<Result>(
   operation: (lease: EvalWorkspaceRunLeaseV1) => Promise<Result>,
   busy: () => Result,
 ): Promise<Result> {
-  if (!SUITES.includes(input.suite) || !validRunId(input.runId)) throw new Error('评测运行身份无效')
+  if (!SUITES.includes(input.suite) || !validRunId(input.runId)) throw new SfProjectCopyError("/source_968fe9e02f87d8d95e509e6c", '评测运行身份无效')
   if (input.lease) {
     assertActiveLease(input.lease, input.suite, input.runId)
     return operation(input.lease)
   }
   if (typeof navigator === 'undefined' || !navigator.locks?.request) {
-    throw new Error('当前浏览器无法确认其他页面的评测占用；未创建或清理工作区，原记录保留。')
+    throw new SfProjectCopyError("/source_1becf7c71aa1705eba852791", '当前浏览器无法确认其他页面的评测占用；未创建或清理工作区，原记录保留。')
   }
   const key = runLockKey(input.suite, input.runId)
   return navigator.locks.request(key, { ifAvailable: true, mode: 'exclusive' }, async lock => {
@@ -55,7 +56,7 @@ export function withEvalWorkspaceRunLeaseV1<Result>(
   input: { suite: EvalWorkspaceSuiteV1; runId: string; lease?: EvalWorkspaceRunLeaseV1 },
   operation: (lease: EvalWorkspaceRunLeaseV1) => Promise<Result>,
 ): Promise<Result> {
-  return withRunLease(input, operation, () => { throw new Error('本次评测仍在另一页面执行；请保留原运行并等待结束。') })
+  return withRunLease(input, operation, () => { throw new SfProjectCopyError("/source_b24f42c000fea98311365419", '本次评测仍在另一页面执行；请保留原运行并等待结束。') })
 }
 
 interface OwnershipReceiptV1 extends EvalWorkspaceOwnerV1 {
@@ -91,7 +92,7 @@ async function ownershipKey(create: boolean): Promise<CryptoKey | null> {
     })
     : localStorage.getItem(keyName)
   if (raw === null) return null
-  if (!/^[0-9a-f]{64}$/.test(raw)) throw new Error('本机评测签发凭据损坏；原数据保留。')
+  if (!/^[0-9a-f]{64}$/.test(raw)) throw new SfProjectCopyError("/source_4ae663d977ac637d11251a03", '本机评测签发凭据损坏；原数据保留。')
   return crypto.subtle.importKey('raw', Uint8Array.from(hexToBytes(raw)).buffer,
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'])
 }
@@ -131,9 +132,9 @@ export async function createOwnedEvalWorkspaceV1(input: {
   assertActiveLease(input.lease, input.suite, input.runId)
   const owner: EvalWorkspaceOwnerV1 = { suite: input.suite, runId: input.runId, workspaceUid: generateWorkspaceUid() }
   const key = storageKey(owner.workspaceUid)
-  if (localStorage.getItem(key) !== null) throw new Error('评测工作区身份已有记录；原数据保留。')
+  if (localStorage.getItem(key) !== null) throw new SfProjectCopyError("/source_836914bfbc5ad126c473d5ad", '评测工作区身份已有记录；原数据保留。')
   const authority = await ownershipKey(true)
-  if (!authority) throw new Error('本机评测签发凭据不可用')
+  if (!authority) throw new SfProjectCopyError("/source_40cdb4c25fd3e254f1f4c9de", '本机评测签发凭据不可用')
   const pending: OwnershipReceiptV1 = { ...owner, version: 2, databaseName: db.name,
     projectId: null, projectCreatedAt: null, createdAt: Date.now(), ownershipSignature: '' }
   // Failure to persist means no workspace is allocated at all.
@@ -150,7 +151,7 @@ export async function createOwnedEvalWorkspaceV1(input: {
       if (created) await cleanupReceipt({ ...pending, projectId: created.scope.projectId, projectCreatedAt: created.project.createdAt }, pendingRaw)
       else if (localStorage.getItem(key) === pendingRaw) localStorage.removeItem(key)
     } catch (cleanupCause) {
-      throw Object.defineProperty(new Error('评测工作区创建失败，隔离清理未完成；原数据与分配记录保留，请人工检查。'), 'cause',
+      throw Object.defineProperty(new SfProjectCopyError("/source_004ec276ba5b275db99de328", '评测工作区创建失败，隔离清理未完成；原数据与分配记录保留，请人工检查。'), 'cause',
         { value: { creation: cause, cleanup: cleanupCause }, configurable: true, writable: true })
     }
     throw cause

@@ -1,3 +1,5 @@
+import { getLang } from '../i18n'
+import { displayBackupSafety } from '../i18n/backup-safety'
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import type { Project, CreateWorkspaceInput, WorkspaceScope, Work } from '../lib/types'
@@ -72,9 +74,9 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   deleteProject: async (id: number) => {
     // 数据红线:删项目前强制提示备份(Pre-Phase 0 安全网)
     const proceed = await requireBackupBefore({
-      operation: '删除项目',
+      operation: () => displayBackupSafety(getLang(), 'deleteProject'),
       projectId: id,
-      details: '此操作将清除该项目的全部数据(章节、世界观、角色、词条、状态卡等),不可恢复。本机地图增强缓存也会清理；需要保留时请先另行导出底图包。',
+      details: () => displayBackupSafety(getLang(), 'deleteProjectDetails'),
     })
     if (!proceed) return  // 用户取消
 

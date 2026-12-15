@@ -1,3 +1,4 @@
+import type { AuthoringNodeSystemTextV1, AuthoringSystemTextRefV1 } from './system-text-contract'
 import type { PromptModuleKey } from '../types/prompt'
 import type { CreativeArtifactV1 } from '../agent/creative-reliability'
 
@@ -180,6 +181,8 @@ export interface AuthoringNodeInstance {
   note?: string
   favorite?: boolean
   lastOpenedAt?: number
+  /** Provenance of untouched software defaults; author edits detach it. */
+  systemTextV1?: AuthoringNodeSystemTextV1
 }
 
 export interface AuthoringEdgeMapping {
@@ -211,7 +214,7 @@ export interface AuthoringNodeGraph {
   nodes: AuthoringNodeInstance[]
   edges: AuthoringEdge[]
   viewport: AuthoringViewport
-  groups?: Array<{ id: string; title: string; color?: string }>
+  groups?: Array<{ id: string; title: string; color?: string; systemTextV1?: AuthoringSystemTextRefV1 }>
 }
 
 export interface AuthoringInputEnvelope {
@@ -320,6 +323,7 @@ export type AuthoringCandidateDomain =
       operation: 'generate' | 'continue'
       outlineNodeId: number
       snapshot: import('../agent/prose-copilot').ProseCopilotSnapshot
+        instructionLanguage?: import('../../i18n/prose-authoring-source').ProseInstructionLanguageV1
     }
   | {
       /** FLOW-3D/PROGRESS-1：章节正文后的七域整理候选；正文证据和来源 hash 一并冻结。 */

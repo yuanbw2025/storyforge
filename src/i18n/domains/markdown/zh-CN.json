@@ -1,0 +1,20 @@
+{
+  "imageAlt": "［图片：{alt}］",
+  "imageNoDescription": "无描述",
+  "taskDone": "已完成",
+  "taskNotDone": "未完成",
+  "copySuccess": "源码已复制",
+  "copyFailure": "复制失败，可查看源码后选择复制",
+  "returnRead": "返回阅读",
+  "viewSource": "查看源码",
+  "copySource": "复制源码",
+  "editSource": "编辑源码",
+  "candidate": "候选",
+  "workDescription": "作品简介",
+  "errorComposing": "输入法仍在组合文字，请完成输入后再保存{label}。",
+  "syncFailed": "{label}草稿同步失败，请重试。",
+  "syncing": "正在同步{label}草稿…",
+  "unsaved": "未保存：{detail} 输入已保留。",
+  "retrySync": "重试同步{label}",
+  "saveThenRead": "保存后阅读"
+}

@@ -1,4 +1,5 @@
-import { beforeEach, afterEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, afterEach, describe, expect, it } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { db } from '../../src/lib/db/schema'
 import { readyAiKpSession } from '../helpers/ready-ttrpg-session'
 import { captureTtrpgDirectorViewV1 } from '../../src/lib/ttrpg/director-context'
@@ -10,6 +11,7 @@ import { readProductRuntimeState, readProductRuntimeStateVersion, replayProductR
 
 const empty = { revealClueKeys: [], recommendedSceneKeys: [], recommendedEndingKeys: [], pacing: 'investigate' }
 describe('R-TTRPG4 · AI KP durable director', () => {
+  beforeAll(() => prepareProjectCopyLocale('en'))
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
   it('规则路径约束的揭示与决策一次提交，恢复候选及重复采纳不重复调用或公开', async () => {
@@ -19,7 +21,11 @@ describe('R-TTRPG4 · AI KP durable director', () => {
     expect(boundary.view.options.eligibleReveals.length).toBeGreaterThan(0)
     const clueKey = boundary.view.options.eligibleReveals[0].clueKey
     let calls = 0
-    const generated = await generateTtrpgDirectorDecisionV1({ ...input, runAI: async () => { calls++; return JSON.stringify({ ...empty, revealClueKeys: [clueKey] }) } })
+    const generated = await generateTtrpgDirectorDecisionV1({ ...input, locale: 'en', runAI: async messages => {
+      expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+      expect(messages[1].content).toContain(input.objective)
+      calls++; return JSON.stringify({ ...empty, revealClueKeys: [clueKey] })
+    } })
     expect(generated.candidate.requiresHumanConfirmation).toBe(false)
     const adopted = await adoptTtrpgDirectorDecisionV1({ scope: fixture.scope, runId: generated.candidate.runId })
     const again = await adoptTtrpgDirectorDecisionV1({ scope: fixture.scope, runId: generated.candidate.runId })

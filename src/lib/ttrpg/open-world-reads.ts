@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** TTRPG-owned projection of already completed Gateway reads. This performs
  * no lookup or selection and grants no additional source permissions. */
 import type { ContextGatewayExecutionV1 } from '../context-gateway/execution'
@@ -9,7 +10,7 @@ export interface TtrpgOpenWorldReadsInputV1 {
 }
 
 export async function projectTtrpgOpenWorldReadsV1(input: TtrpgOpenWorldReadsInputV1) {
-  function fail(): never { throw new Error('[ttrpg-open-world-reads] 世界读取正文与逐资源来源锚点不一致；尚未发送请求') }
+  function fail(): never { throw new SfProjectCopyError("/source_15817692072fe111fdfcaf5a", '[ttrpg-open-world-reads] 世界读取正文与逐资源来源锚点不一致；尚未发送请求') }
   const reads = [...input.retrievalTrace.mandatory, ...input.retrievalTrace.autoSelected, ...input.retrievalTrace.agentReads]
   const byKey = new Map(reads.map(read => [read.resourceKey, read]))
   if (!reads.length || byKey.size !== reads.length || input.sourceSnapshots.length !== reads.length) fail()

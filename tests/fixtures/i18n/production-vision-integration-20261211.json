@@ -1,0 +1,234 @@
+{
+  "schema": "storyforge.i18n.production-vision-integration.v1",
+  "baseCommit": "82d5cef1d",
+  "sharedFoundationCommit": "550b62248",
+  "sourceFiles": [
+    {
+      "path": "src/lib/product-production/production-executor.ts",
+      "before": "689725a66c66186c6fa4ec4079d323b30405388847f7c80ecbd454a8ca47e7d6",
+      "sha256": "fb966bb8bcd321f583aa3a2f45619baaf00ff617d4c3d06038c30430ce1cf8b6",
+      "newReaders": 7,
+      "bindings": [
+        {
+          "start": 20977,
+          "end": 21451,
+          "line": 459,
+          "key": "/source_90a080e3d39a1c76e8c0c954",
+          "keyStart": 21004,
+          "keyEnd": 21038,
+          "parameterNames": [],
+          "kind": "project-copy-format",
+          "binding": "bound-table-lookup",
+          "legacyStart": 21040,
+          "legacyEnd": 21450
+        },
+        {
+          "start": 21708,
+          "end": 23508,
+          "line": 469,
+          "key": "/source_886d835d5897114cc9604ad4",
+          "keyStart": 21735,
+          "keyEnd": 21769,
+          "parameterNames": [
+            "p0",
+            "p1",
+            "p2",
+            "p3"
+          ],
+          "kind": "project-copy-format",
+          "binding": "bound-table-lookup",
+          "legacyStart": 21771,
+          "legacyEnd": 23448
+        },
+        {
+          "start": 488898,
+          "end": 488987,
+          "line": 9324,
+          "key": "/source_146b333cfaa63438e9ad8689",
+          "keyStart": 488924,
+          "keyEnd": 488958,
+          "parameterNames": [],
+          "kind": "project-copy-format",
+          "binding": "bound-table-lookup",
+          "legacyStart": 488959,
+          "legacyEnd": 488986
+        },
+        {
+          "start": 509814,
+          "end": 509959,
+          "line": 9665,
+          "key": "/source_72b4db2be0aa52944abb1d7d",
+          "keyStart": 509851,
+          "keyEnd": 509885,
+          "parameterNames": [
+            "p0"
+          ],
+          "kind": "project-copy-format",
+          "binding": "bound-table-lookup",
+          "legacyStart": 509886,
+          "legacyEnd": 509933
+        },
+        {
+          "start": 510027,
+          "end": 510136,
+          "line": 9666,
+          "key": "/source_f19d2f3c03f90a2b7236a64b",
+          "keyStart": 510064,
+          "keyEnd": 510098,
+          "parameterNames": [],
+          "kind": "project-copy-format",
+          "binding": "bound-table-lookup",
+          "legacyStart": 510099,
+          "legacyEnd": 510135
+        },
+        {
+          "start": 514551,
+          "end": 514657,
+          "line": 9747,
+          "key": "/source_e1e9692bfed60ac4ebcfa51f",
+          "keyStart": 514588,
+          "keyEnd": 514622,
+          "parameterNames": [],
+          "kind": "project-copy-format",
+          "binding": "bound-table-lookup",
+          "legacyStart": 514623,
+          "legacyEnd": 514656
+        },
+        {
+          "start": 514685,
+          "end": 514788,
+          "line": 9748,
+          "key": "/source_3294f70f403225b0c7d3c46b",
+          "keyStart": 514722,
+          "keyEnd": 514756,
+          "parameterNames": [],
+          "kind": "project-copy-format",
+          "binding": "bound-table-lookup",
+          "legacyStart": 514757,
+          "legacyEnd": 514787
+        }
+      ]
+    }
+  ],
+  "masterRows": 77684,
+  "masterHash": "04ea84388a90670026c5d65dc334b8cf3dc9dfc136effaaa50899d5bd58a9c44",
+  "retainedMasterCells": 466104,
+  "masterChangedCells": 0,
+  "newBindings": 7,
+  "completeInstructions": 2,
+  "fixedFeedback": 5,
+  "keys": 7,
+  "sixLocaleReads": 42,
+  "translationControls": 35,
+  "frozenRequest": {
+    "locale": "Captured from existing brief.instructionLocale before the first await;metadata and complete system use that value. Undefined historic locale retains exact original request bytes.",
+    "protocol": "Existing JSON schemas,field names,color labels,limits,authority,images,hashes and call/retry boundaries preserved.",
+    "authorContent": "Context,model-provided detail/recommendation and exact contracts/skeleton remain untouched;only missing software advice uses native fixed copy.",
+    "oldEvidence": "No saved report,response,candidate,Work,World or release is translated or rewritten."
+  },
+  "controls": {
+    "unmodifiedTopLevelFunctions": 138,
+    "conditions": 1623,
+    "conditionsIdenticalAfterCapturedLocaleRename": true,
+    "legacyFrames": {
+      "base": "82d5cef1d",
+      "legacyByteAndOrderCases": 6,
+      "colorIdentityDeclarationHash": "06775bc458aed09d566f5f3beca7aa22279d6b3e8bf83b87e12cfda3015cc82f",
+      "originalSystemExpressionsUnchanged": true
+    }
+  },
+  "protectedFiles": [
+    {
+      "path": "src/lib/db/schema.ts",
+      "sha256": "7aee99fc4e025cd078d39babe8d622a7b66f74570e5e3915c5b54c2112626d23",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/registry/field-registry.ts",
+      "sha256": "2aa2644bae1fb303d6054a96b4b602e859e21d1ed00832db206d1306cacfc77c",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/registry/project-tables.ts",
+      "sha256": "93ddda77ed91b6592b8dd01fa87e3e9e6e53da1b093748b59a299a58bde72b90",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "sha256": "5430a99d557e80b80a8e1a44ade541a4736fbd8d83ca4ac336467077a325c53b",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/product-production/contracts.ts",
+      "sha256": "315e44aa979f4303f8b3ed14608dee5ef6755aa9e00e2bbcb4a3171edab35d47",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/product-production/plan.ts",
+      "sha256": "1d78dc55137744b8e0ca7a33570a24ba4c208ab9a2ca21f48a38a34f90946d30",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/product-production/scheduler.ts",
+      "sha256": "354dc2bf16f40917eb181aa89a07389ec7565dcc2c17f748302a4468f127cb5a",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/product-production/capabilities.ts",
+      "sha256": "5eff1213ad726679b8cf041aff84ef7b5ae9de40dd9c55831b4ebd575e868ba6",
+      "unchanged": true
+    }
+  ],
+  "runtimeProjection": {
+    "hosts": [
+      {
+        "host": "app",
+        "sourceKeys": 54493,
+        "changedFiles": []
+      },
+      {
+        "host": "player",
+        "sourceKeys": 30220,
+        "changedFiles": []
+      }
+    ],
+    "retainedCells": 508278
+  },
+  "irEvidence": {
+    "retainedReceipt": "tests/acceptance/narrative-world/ir-contract-20261211-inline-labels-v1.json",
+    "sha256": "202f0e888e18ee09f05b1c4dde5c63b2b4a61335f814298862192c15c7cb2929",
+    "currentInputHashes": 21,
+    "rerunNeeded": false,
+    "reason": "All recorded inputs remain unchanged;no new IR corpus execution"
+  },
+  "verification": {
+    "distinctVitest": 4,
+    "distinctNodeContracts": 7,
+    "routeChecks": 1,
+    "fullAppStrict": true,
+    "newFormatterTestStrict": true,
+    "sourceAndToolingLint": true,
+    "incrementalSourceGate": true,
+    "actualNetworkOrModelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0
+  },
+  "corrections": [
+    "Original constant concatenation frames retained. The binding collector admits only literal/template string chains and continues rejecting dynamic/numeric/changed frames;the incremental literal gate has no new exception.",
+    "ES2020 test assertion uses split/join instead of changing the compiler target.",
+    "Only the modified missing-recommendation QA case rerun;other three passing cases retained."
+  ],
+  "remaining": [
+    "Other complete production/media instructions and deterministic defaults;remaining cross-file fixed-copy consumers,clients/player,42media and locale-sensitive rules.",
+    "Whole source snapshot remains2856a8b29;prior667+2103+742 and current7 bindings separately proved,not a whole-project completion percentage.",
+    "Full62553source-row reconciliation remains strict;foreign readiness and entire project acceptance remainfalse."
+  ],
+  "delivery": {
+    "stage": "local-branch-written",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false,
+    "wholeProjectAccepted": false
+  }
+}

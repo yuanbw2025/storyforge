@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { extractTextFromFile, textLayerReportLineV1 } from '../../../lib/doc-parser'
+import { extractTextFromFile, textLayerReportMessageV1 } from '../../../lib/doc-parser'
+import { useNullableProjectMessageState } from '../../../i18n/project-message-state'
 import type { CsvGridV1 } from '../../../lib/import/csv-grid'
 import type { DocxStructureV1 } from '../../../lib/import/docx-structure'
 import { publishTextLayerNoticeV1, publishCsvGridViewV1 } from './ImportDocOverview'
@@ -17,7 +18,7 @@ export default function useImportSessionRecovery(projectId: number, activeWorldI
   const [blobRestored, setBlobRestored] = useState(false)
   const [restoringBlob, setRestoringBlob] = useState(false)
   /** 032-L1-a：恢复出的原件没有可复制文本时，保留会话但不继续解析。 */
-  const [textLayerBlocked, setTextLayerBlocked] = useState<string | null>(null)
+  const [textLayerBlocked, setTextLayerBlocked] = useNullableProjectMessageState(null)
   /** 032-L1-c：仅 csv blob 恢复成功时出现的只读侧车快照，不进 AI/adopt/persistence。 */
   const [csvGrid, setCsvGrid] = useState<CsvGridV1 | null>(null)
   const scopeKey = `${projectId}:${activeWorldId}:${activeWorkId}`
@@ -83,7 +84,7 @@ export default function useImportSessionRecovery(projectId: number, activeWorldI
         if (cancelled) return
         if (result?.status === 'empty') {
           // 不切块、不登记块文本、不产生候选：扫描件恢复只能停在原件。
-          const notice = textLayerReportLineV1({ filename: row.filename, sizeBytes: row.blob.size, pageCount: result.pageCount, status: result.status })
+          const notice = textLayerReportMessageV1({ filename: row.filename, sizeBytes: row.blob.size, pageCount: result.pageCount, status: result.status })
           setTextLayerBlocked(notice)
           publishTextLayerNoticeV1(notice)
           setCsvGrid(null)
@@ -113,7 +114,7 @@ export default function useImportSessionRecovery(projectId: number, activeWorldI
     }
     scan()
     return () => { cancelled = true; controller.abort() }
-  }, [activeWorldId, activeWorkId, projectId, scopeKey])
+  }, [activeWorldId, activeWorkId, projectId, scopeKey, setTextLayerBlocked])
 
   return {
     unfinished,

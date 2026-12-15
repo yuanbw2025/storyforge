@@ -1,4 +1,5 @@
-/* global console, process */
+import console from 'node:console'
+import process from 'node:process'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { dirname, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,20 +9,21 @@ const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
   e.name.startsWith('.') || e.name === 'public' || e.name === 'AGENTS.md' ? [] :
     e.isDirectory() ? walk(resolve(dir, e.name)) : e.name.endsWith('.md') ? [relative(root, resolve(dir, e.name))] : [])
 const files = walk(root)
-const source = files.filter(f => !f.startsWith('en/'))
+const languages = ['en', 'fr', 'de', 'it', 'es']
+const source = files.filter(f => !/^(?:en|fr|de|it|es)\//.test(f))
 const errors = []
 const decode = s => s.replaceAll('&#123;', '{').replaceAll('&#125;', '}').replaceAll('\\_', '_')
-for (const file of source) {
-  const target = resolve(root, 'en', file)
-  if (!existsSync(target)) { errors.push('Missing English page: ' + file); continue }
+for (const locale of languages) for (const file of source) {
+  const target = resolve(root, locale, file)
+  if (!existsSync(target)) { errors.push('Missing translated page: ' + locale + '/' + file); continue }
   const zh = decode(readFileSync(resolve(root, file), 'utf8'))
-  const en = readFileSync(target, 'utf8')
-  if (!/^# .+/m.test(en) && !en.includes('<h1>')) errors.push('Missing English title: ' + file)
+  const en = decode(readFileSync(target, 'utf8'))
+  if (!/^# .+/m.test(en) && !en.includes('<h1>')) errors.push('Missing translated title: ' + locale + '/' + file)
   // Archives intentionally retain their Chinese originals through explicit English wrappers.
-  if (file.startsWith('archive/') || file === 'updates/historical-feature-updates.md') continue
+  if (file.startsWith('archive/') && file !== 'archive/index.md' || file === 'updates/historical-feature-updates.md') continue
   for (const [, href] of en.matchAll(/(?:\]\(|href=")["']?(\/[^\s)"']+)/g)) {
-    const sharedDownload = /^\/downloads\/workshop\/(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(href) && existsSync(resolve(root, 'public', href.slice(1)))
-    if (!sharedDownload && !href.startsWith('/en/') && !href.startsWith('/assets/') && !href.startsWith('/images/') && !href.startsWith('/brand/')) errors.push('Nonlocalized link: ' + file + ' ' + href)
+    const sharedDownload = /^\/downloads\/workshop\/(?:(?:zh-CN|en|fr|de|it|es)\/)?(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(href) && existsSync(resolve(root, 'public', href.slice(1)))
+    if (!sharedDownload && !href.startsWith('/' + locale + '/') && !href.startsWith('/assets/') && !href.startsWith('/images/') && !href.startsWith('/brand/')) errors.push('Nonlocalized link: ' + locale + '/' + file + ' ' + href)
   }
   if (file.startsWith('prompts/c/')) {
     for (const [, variable] of zh.matchAll(/\{\{([A-Za-z_][A-Za-z0-9_]*)\}\}/g)) {
@@ -32,6 +34,6 @@ for (const file of source) {
     }
   }
 }
-for (const file of files.filter(f => f.startsWith('en/'))) if (!source.includes(file.slice(3))) errors.push('Orphan English page: ' + file)
+for (const file of files.filter(f => /^(?:en|fr|de|it|es)\//.test(f))) if (!source.includes(file.slice(file.indexOf('/') + 1))) errors.push('Orphan translated page: ' + file)
 if (errors.length) { console.error([...new Set(errors)].join('\n')); process.exitCode = 1 }
-else console.log('Bilingual check passed: ' + source.length + ' Chinese/English page pairs; localized links and C-suite variables/identities preserved. Semantic translation review remains required.')
+else console.log('Six-language check passed: ' + source.length + ' canonical pages and five derived mirrors; localized links and C-suite variables/identities preserved. Semantic translation review remains required.')

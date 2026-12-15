@@ -7,6 +7,7 @@ import { confirmDocumentImportChunkV1 } from '../../src/lib/import/document-pars
 import { hashImportChunkTextV1, useImportSessionStore } from '../../src/stores/import-session'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import { usePromptStore } from '../../src/stores/prompt'
+import { getModelCapacityV1 } from '../../src/lib/ai/model-capacity'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 
 const completion = (content: string | null, finish = 'stop') => new Response(JSON.stringify({
@@ -40,6 +41,22 @@ beforeEach(async () => {
 afterEach(() => { clearChunkTexts(sessionId); vi.unstubAllGlobals(); db.close() })
 
 describe('Feedback #56: bounded, diagnosable import failures', () => {
+  it('does not dispatch a default prompt when library initialization failed and retains the unsent source', async () => {
+    const original = usePromptStore.getState().getActive('import.parse-chunk')
+    const { id: _id, ...duplicate } = original
+    await db.promptTemplates.add(duplicate)
+    usePromptStore.setState({ loaded: false, templates: [] })
+    await expect(usePromptStore.getState().init()).rejects.toThrow()
+    const before = await useImportSessionStore.getState().load(sessionId)
+    const fetch = vi.fn(async () => completion('{"worldview":{}}'))
+    vi.stubGlobal('fetch', fetch)
+    await runSession({ projectId, sessionId })
+    expect(fetch).not.toHaveBeenCalled()
+    const after = await useImportSessionStore.getState().load(sessionId)
+    expect(after?.chunks.map(chunk => chunk.sourceTextHash)).toEqual(before?.chunks.map(chunk => chunk.sourceTextHash))
+    expect(after?.chunks.every(chunk => !chunk.durableParse)).toBe(true)
+    expect(after?.merged).toEqual(before?.merged)
+  })
   it.each(['non-json', 'empty', 'truncated', '401', '429', 'network'])('stops %s after one request and leaves remaining chunks untouched', async problem => {
     const fetch = vi.fn().mockImplementation(async () => {
       if (problem === 'network') throw new TypeError('Failed to fetch')
@@ -71,6 +88,7 @@ describe('Feedback #56: bounded, diagnosable import failures', () => {
     // prepareDocumentParseRequestConfigV1 reserves input from service metadata but leaves output provider-managed.
     expect(body).toMatchObject({ response_format: { type: 'json_object' }, thinking: { type: 'disabled' } })
     expect(body).not.toHaveProperty('max_tokens')
+    expect(useAIConfigStore.getState().config.maxTokens).toBe(4096)
     expect(useAIConfigStore.getState().config.maxTokens).toBe(4096)
   })
 

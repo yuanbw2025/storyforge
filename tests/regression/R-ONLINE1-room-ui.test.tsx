@@ -1,3 +1,5 @@
+import { changeLanguage, getLang } from "../../src/i18n";
+import { getProjectCopy } from "../../src/i18n/project-copy-browser";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -172,6 +174,27 @@ describe("PLATFORM-1B · online room product UI", () => {
     );
     expect(host.textContent).toContain("主持人");
     expect(host.textContent).toContain("online · #0");
+    const dice = host.querySelector<HTMLInputElement>('input[aria-label="' + getProjectCopy().text('/source_740f0ad09f9aff12fb72f756') + '"]')!;
+    const original = getLang();
+    const initialPolls = vi.mocked(transport.waitForAdvance).mock.calls.length;
+    const reason = host.querySelector<HTMLInputElement>('input[aria-label="' + getProjectCopy().text('/source_bb99446b97c85ef7ae1e6af3') + '"]')!;
+    try {
+      await act(async () => setInput(dice, "自填 {invalid}"));
+      for (const locale of ["en", "fr", "de", "it", "es", "zh-CN"] as const) {
+        await act(async () => { await changeLanguage(locale); });
+        expect(reason.value).toBe(getProjectCopy(locale).text('/source_9837fc4764ad6a3ad21c0647'));
+        expect(dice.isConnected).toBe(true);
+        expect(dice.value).toBe("自填 {invalid}");
+        expect(dice.getAttribute("aria-invalid")).toBe("true");
+        expect(dice.nextElementSibling?.textContent).toBe(
+          "[ttrpg-dice] " + getProjectCopy(locale).text("/source_b2c4c6b2cd770827caee9ad1"),
+        );
+      }
+      expect(transport.waitForAdvance).toHaveBeenCalledTimes(initialPolls);
+      expect(transport.submit).not.toHaveBeenCalled();
+    } finally {
+      await act(async () => { await changeLanguage(original); });
+    }
     expect(transport.reconnect).toHaveBeenCalledWith({
       roomId: expect.stringMatching(/^room\./),
       memberId: "member.gm",
@@ -186,7 +209,7 @@ describe("PLATFORM-1B · online room product UI", () => {
     });
     expect(transport.disconnect).toHaveBeenCalledTimes(1);
     expect(host.textContent).toContain("创建房间");
-  });
+  }, 30000);
 
   it("未配置托管服务时明确降级，本地战役入口不被伪装成在线能力", async () => {
     await act(async () => {

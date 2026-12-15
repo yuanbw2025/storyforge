@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createTextOpenWorldDirectorCatalogV1 } from '../../src/lib/open-world/director'
 import { createTextOpenWorldEffectCatalogV1 } from '../../src/lib/open-world/effect-dsl'
-import { projectTextOpenWorldPlayerNotificationsV1 } from '../../src/lib/open-world/player-notifications'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { projectTextOpenWorldPlayerFeedbackV1, projectTextOpenWorldPlayerNotificationsV1 } from '../../src/lib/open-world/player-notifications'
 import {
   applyTextOpenWorldSessionEventV1,
   createInitialTextOpenWorldSessionProjectionV1,
@@ -9,6 +10,7 @@ import {
 } from '../../src/lib/open-world/session-projection'
 import type {
   ProductRuntimeEvent,
+  TextOpenWorldFeedbackReceiptV1,
   TextOpenWorldDirectorSettlementAuthorizationV1,
   TextOpenWorldRandomEvidenceV1,
   TextOpenWorldRuntimePackageV1,
@@ -106,6 +108,18 @@ describe('Text Open World vNext · canonical player notifications', () => {
       details: ['传闻没有被当成事实，只作为可调查方向保留。'], worldMinute: 480,
       randomEventStatus: 'resolved',
     }])
+    const before = JSON.stringify(fixture)
+    await prepareProjectCopyLocale('en')
+    const native = projectTextOpenWorldPlayerNotificationsV1({
+      sessionId: 41, projection: fixture.finalProjection, events: fixture.events, locale: 'en',
+    })
+    expect(native[0].headline).toBe(projectCopyTranslator('en').text('/source_e2e9009d784240c9710adb7d', { p0: '渠边传闻' }))
+    expect(native[0].headline).not.toContain('随机事件已发生')
+    expect(native[0].details).toEqual(['传闻没有被当成事实，只作为可调查方向保留。'])
+    expect({ ...native[0], headline: '' }).toEqual({ ...projectTextOpenWorldPlayerNotificationsV1({
+      sessionId: 41, projection: fixture.finalProjection, events: fixture.events,
+    })[0], headline: '' })
+    expect(JSON.stringify(fixture)).toBe(before)
   })
 
   it('Director历史、seen镜像和PRNG证据都不能单独冒充当前随机事件', () => {
@@ -171,4 +185,23 @@ describe('Text Open World vNext · canonical player notifications', () => {
       sessionId: 46, projection: fixture.finalProjection, events: fixture.events.slice(1),
     })).toThrow('事件流未覆盖投影头')
   })
+})
+
+it('localizes only the committed feedback wrapper and leaves raw receipts and unsuccessful evidence unchanged', async () => {
+  await prepareProjectCopyLocale('en')
+  const feedback: TextOpenWorldFeedbackReceiptV1 = {
+    schema: 'storyforge.text-open-world.feedback-receipt', version: 1,
+    phase: 'terminal', status: 'succeeded', sessionId: 41, commandId: 'command.notification.copy',
+    actionKey: 'action.investigate', targetKey: null, baseSequence: 0, outcomeCommitted: true,
+    commandSequence: 1, resultingSequence: 2, resultingStateHash: HASH_A, outcomeFingerprint: HASH_B,
+    gameplayStateChanged: true, changes: [], randomEvidence: [], reason: null, degradation: null,
+    presentation: { headline: '原始回执 {{raw}}', details: ['作者原字 Français 😀'], mayNarrateSuccess: true },
+    evidenceEventIds: [], evidenceEventSequences: [1, 2], receiptHash: HASH_C,
+  }
+  const original = JSON.stringify(feedback)
+  expect(projectTextOpenWorldPlayerFeedbackV1(feedback, [], 'en').headline)
+    .toBe(projectCopyTranslator('en').text('/source_bd2547ddd9f18bb749d38462'))
+  expect(JSON.stringify(feedback)).toBe(original)
+  feedback.outcomeCommitted = false
+  expect(projectTextOpenWorldPlayerFeedbackV1(feedback, [], 'en')).toBe(feedback.presentation)
 })

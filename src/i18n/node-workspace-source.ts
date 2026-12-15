@@ -1,0 +1,25 @@
+import type { LangCode } from './catalog'
+import type { MessageParams } from './types'
+import { resolveCatalogMessage } from './core'
+import zh from './domains/node-workspace/zh-CN.json'
+import en from './domains/node-workspace/en.json'
+import fr from './domains/node-workspace/fr.json'
+import de from './domains/node-workspace/de.json'
+import it from './domains/node-workspace/it.json'
+import es from './domains/node-workspace/es.json'
+
+export const NODE_WORKSPACE_MESSAGES = { 'zh-CN': zh, en, fr, de, it, es }
+export type NodeWorkspaceKey = keyof typeof zh
+export const nodeWorkspaceTranslator = (locale: LangCode) => (key: NodeWorkspaceKey, params?: MessageParams): string =>
+  resolveCatalogMessage(NODE_WORKSPACE_MESSAGES, locale, key, params)
+
+export function nodeOfficialTemplatePresentation<T extends { id: string; name: string; description: string }>(locale: LangCode, template: T): T {
+  const fields = ['name', 'description'] as const
+  const result = { ...template }
+  for (const field of fields) {
+    const key = `official_${template.id.split('-').join('__dash__')}_${field}` as NodeWorkspaceKey
+    if (!Object.prototype.hasOwnProperty.call(zh, key) || zh[key] !== template[field]) throw new Error('I18N_NODE_OFFICIAL_LABEL_CHANGED')
+    result[field] = nodeWorkspaceTranslator(locale)(key)
+  }
+  return result
+}

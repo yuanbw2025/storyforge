@@ -39,7 +39,7 @@ describe('R-TTRPGOPEN1 actual progressive actor input before one authorized send
     expect(prepared.evidence.selector.selected.every(item => item.depth === 'full' && item.resourceKey.includes(':hero:'))).toBe(true)
     const rendered = await readAgentRunArtifactExactV1({ projectId: fixture.scope.projectId,
       artifactKind: 'rendered-request', contentHash: prepared.evidence.preflight.promptHash })
-    expect(JSON.parse(rendered)).toEqual({ messages: prepared.messages, modelIdentity: input.modelIdentity,
+    expect(JSON.parse(rendered)).toEqual({ messages: prepared.messages, instructionLocale: 'zh-CN', modelIdentity: input.modelIdentity,
       contextSelection: prepared.evidence.contextSelection, inputEstimation: TTRPG_OPEN_RUNTIME_INPUT_ESTIMATION_V1 })
     expect(rendered).not.toContain('effectPlanTemplates')
     const before = await readProductRuntimeState(fixture.sessionId)

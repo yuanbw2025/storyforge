@@ -1,0 +1,42 @@
+{
+  "sectionTitle": "章节上下文预览",
+  "purpose": "上下文用途",
+  "purposeLabel": "上下文预览用途",
+  "operationGenerate": "生成正文",
+  "operationContinue": "续写正文",
+  "operationReview": "评审基础材料",
+  "refresh": "刷新预览",
+  "snapshotHelp": "已保存资料的读取快照；正式执行会完成保存检查并重新冻结上下文。",
+  "reviewHelp": "此处展示评审基础材料；评审面板的本轮补充要求、审校类型和专用资料在发起评审时确定。",
+  "failed": "上下文预览失败：{detail}",
+  "loading": "正在读取当前章节上下文…",
+  "packetSummary": {
+    "$plural": {
+      "other": "{operation} · 已读取状态卡 {count} 张"
+    }
+  },
+  "dossierHelp": "一致性档案为必读资料，按本章时间边界纳入有效状态；整理关注卡的勾选不控制此处读取。",
+  "sources": "查看本次材料与来源",
+  "operationCode": "操作：{operation}",
+  "packetHashLabel": "包哈希：",
+  "stateSourceIds": "状态卡来源 ID：{ids}",
+  "listSeparator": "、",
+  "none": "无",
+  "focusHeading": "本章整理关注卡（{matched}/{total}）",
+  "collapseFocus": "收起关注卡",
+  "expandFocus": "展开整理关注卡",
+  "focusHelp": "仅用于本章手动整理和采纳后的章后整理。自动匹配或无匹配时的全量回退沿用现有规则，可手动追加关注卡。",
+  "cardAria": "整理关注卡：{name}",
+  "ruleMatched": "规则匹配",
+  "manualExtra": "手动追加",
+  "loadFailed": "读取失败，请刷新预览。",
+  "errorSelectChapter": "请先选择当前作品的章节。",
+  "errorWorkMismatch": "当前章节与所选作品不一致，请重新选择章节。",
+  "errorWorkChanged": "作品已切换，请刷新当前章节预览。",
+  "reviewRequest": "预览当前章节受控创作上下文",
+  "stateWarning": "{detail} 正文仍可手工编辑和保存。",
+  "repairState": "修复状态字段",
+  "errorSaveBeforeLeave": "正文尚未保存，请保存后再切换。",
+  "errorSaveAndLeaveFailed": "切换前未保存，已保留当前正文。",
+  "candidateUnfinished": "正文候选处理未完成：{detail}"
+}

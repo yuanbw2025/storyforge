@@ -1,0 +1,2519 @@
+{
+  "version": 1,
+  "sourceCommit": "36dc90b04b15337b4f01b8038e660a81e1206e4d",
+  "sources": {
+    "src/pages/WorldEnginePage.tsx": "7dadf7b0ad1d384d65c065f73c755ca8a01abd28a92fd0ae0329442472c327f8",
+    "src/components/world-engine/WorldDraftSummary.tsx": "f6306d6b4ff72f627a4dffef5ec0a0f6aea2c19a52c4760f291334137092b7a7",
+    "src/components/world-engine/WorldWorkManager.tsx": "7ff2311e87a17857ea301cad98d75c362a340465b00aabab24c6dc799a35d7ad",
+    "src/components/world-engine/navigation.ts": "a3766e1a142a2ce8eb0497d289f6f687392cfc1ec30c68debe089618a83c214f",
+    "src/components/work/WorkKindBadge.tsx": "3f9039adbdb5d63e8f02c44936d455da72246a9d8df2a6f8c2581ad289809493",
+    "src/lib/world-engine/draft.ts": "e046f18e838c58f5f507274d88a608a77a0760a943f720fee9fb11064fe86d01",
+    "src/lib/workspace/works.ts": "582fb16d5820c67f038b5bd351252714ab52ea2ab1e6cd082fe2f240bee0ed32",
+    "src/lib/world-engine/domain.ts": "ac1e7af7a5496f7f56dbc5fde1357e63eb6ff3b6e3272ad8a9ecd14a6757e7b0",
+    "src/lib/types/world-group.ts": "f93fd74fc3ff6f0cec1861e4982f3d103fb7396db5fae0435a04390e3b90f5c1",
+    "src/lib/registry/field-registry.ts": "52306e21421e6ad2aec594ec3889d3e9be18f9e680a2f435accc297b922383f9",
+    "src/lib/agent/run/world-suggest-durable.ts": "3ae565bc4c00bcd98efb09c8e9dd70de2bc6ce0f8188ddf430fc22cd28a13a7c",
+    "src/lib/agent/run/worldview-expand-durable.ts": "c5556d044f1aba9ce42df24b2fc9f5ce22bdab2f44fb08f9b6bc643db6f0a93f",
+    "src/lib/ai/world-generation-request-text.ts": "da130eba8a26c9ae36ecfa75021fb135c3c43d670758a3dd0e23876461a25d1d",
+    "src/i18n/world-group-safety.ts": "95723a8eb65bd73e7ee16e32bb3b836e1cd55408cececb1c6e621393b12d25ed"
+  },
+  "sourceOwnedRows": [
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 65,
+      "kind": "StringLiteral",
+      "value": "世界名称",
+      "source": "'世界名称'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 66,
+      "kind": "StringLiteral",
+      "value": "世界简介",
+      "source": "'世界简介'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 79,
+      "kind": "JsxText",
+      "value": "世界引擎",
+      "source": "世界引擎"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 79,
+      "kind": "StringLiteral",
+      "value": "选择或创建世界",
+      "source": "'选择或创建世界'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 79,
+      "kind": "StringLiteral",
+      "value": "世界页面导航",
+      "source": "\"世界页面导航\""
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 80,
+      "kind": "JsxText",
+      "value": "世界引擎 › ",
+      "source": "世界引擎 › "
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 80,
+      "kind": "StringLiteral",
+      "value": "世界设定 › ",
+      "source": "'世界设定 › '"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 80,
+      "kind": "StringLiteral",
+      "value": "世界设定",
+      "source": "'世界设定'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 80,
+      "kind": "JsxText",
+      "value": "当前叙事：",
+      "source": "当前叙事："
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 80,
+      "kind": "JsxText",
+      "value": "世界目录",
+      "source": "世界目录"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 80,
+      "kind": "StringLiteral",
+      "value": "设定目录",
+      "source": "'设定目录'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 80,
+      "kind": "StringLiteral",
+      "value": "内容目录",
+      "source": "'内容目录'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 82,
+      "kind": "StringLiteral",
+      "value": "设定分类",
+      "source": "'设定分类'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 82,
+      "kind": "StringLiteral",
+      "value": "世界内容导航",
+      "source": "\"世界内容导航\""
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 83,
+      "kind": "JsxText",
+      "value": "设定总览",
+      "source": "设定总览"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 91,
+      "kind": "JsxText",
+      "value": "选择或创建世界",
+      "source": "选择或创建世界"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 91,
+      "kind": "JsxText",
+      "value": "浏览页面不需要世界；保存、生成与封存时需要一个明确的世界。",
+      "source": "浏览页面不需要世界；保存、生成与封存时需要一个明确的世界。"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 91,
+      "kind": "JsxText",
+      "value": "世界名称",
+      "source": "世界名称"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 91,
+      "kind": "StringLiteral",
+      "value": "新世界名称",
+      "source": "\"新世界名称\""
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 91,
+      "kind": "JsxText",
+      "value": "世界简介",
+      "source": "世界简介"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 91,
+      "kind": "StringLiteral",
+      "value": "新世界简介",
+      "source": "\"新世界简介\""
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 91,
+      "kind": "StringLiteral",
+      "value": "正在创建…",
+      "source": "'正在创建…'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 91,
+      "kind": "StringLiteral",
+      "value": "创建世界",
+      "source": "'创建世界'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 91,
+      "kind": "JsxText",
+      "value": "继续浏览",
+      "source": "继续浏览"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 92,
+      "kind": "JsxText",
+      "value": "读取世界…",
+      "source": "读取世界…"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 93,
+      "kind": "JsxText",
+      "value": "新建世界",
+      "source": "新建世界"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 93,
+      "kind": "JsxText",
+      "value": "导入世界包",
+      "source": "导入世界包"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 93,
+      "kind": "StringLiteral",
+      "value": "搜索本地世界",
+      "source": "\"搜索本地世界\""
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 93,
+      "kind": "StringLiteral",
+      "value": "搜索世界名称、简介或编号",
+      "source": "\"搜索世界名称、简介或编号\""
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 93,
+      "kind": "JsxText",
+      "value": "本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。",
+      "source": "本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 94,
+      "kind": "TemplateExpression",
+      "value": "已发布 v${r.world.currentVersion}",
+      "source": "`已发布 v${r.world.currentVersion}`"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 94,
+      "kind": "StringLiteral",
+      "value": "尚未发布",
+      "source": "'尚未发布'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 94,
+      "kind": "StringLiteral",
+      "value": "尚未填写世界简介",
+      "source": "'尚未填写世界简介'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 94,
+      "kind": "JsxText",
+      "value": "编辑世界",
+      "source": "编辑世界"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 94,
+      "kind": "JsxText",
+      "value": "版本与封存",
+      "source": "版本与封存"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 94,
+      "kind": "JsxText",
+      "value": "名称与简介",
+      "source": "名称与简介"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 94,
+      "kind": "JsxText",
+      "value": "删除世界",
+      "source": "删除世界"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 94,
+      "kind": "JsxText",
+      "value": "还没有本地世界，可新建或导入；也可以先浏览内容页。",
+      "source": "还没有本地世界，可新建或导入；也可以先浏览内容页。"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 94,
+      "kind": "JsxText",
+      "value": "没有找到匹配的本地世界，请更换搜索词。",
+      "source": "没有找到匹配的本地世界，请更换搜索词。"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 96,
+      "kind": "StringLiteral",
+      "value": "让世界逐渐成形",
+      "source": "'让世界逐渐成形'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 97,
+      "kind": "StringLiteral",
+      "value": "世界状态与出口",
+      "source": "\"世界状态与出口\""
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 98,
+      "kind": "JsxText",
+      "value": "草稿内容概览",
+      "source": "草稿内容概览"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "JsxText",
+      "value": "世界状态",
+      "source": "世界状态"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "JsxText",
+      "value": "当前世界",
+      "source": "当前世界"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "JsxText",
+      "value": "正在编辑",
+      "source": "正在编辑"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "JsxText",
+      "value": "世界草稿",
+      "source": "世界草稿"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "JsxText",
+      "value": "封存版本",
+      "source": "封存版本"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "StringLiteral",
+      "value": "尚未封存",
+      "source": "'尚未封存'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "JsxText",
+      "value": "世界信息更新",
+      "source": "世界信息更新"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "JsxText",
+      "value": "编辑草稿后，需重新封存才会更新可供引用的版本。",
+      "source": "编辑草稿后，需重新封存才会更新可供引用的版本。"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "JsxText",
+      "value": "可以先浏览设定分类；准备保存内容时，再选择或创建世界。",
+      "source": "可以先浏览设定分类；准备保存内容时，再选择或创建世界。"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "StringLiteral",
+      "value": "检查与封存",
+      "source": "'检查与封存'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 99,
+      "kind": "StringLiteral",
+      "value": "选择或创建世界",
+      "source": "'选择或创建世界'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 100,
+      "kind": "JsxText",
+      "value": "数据出口",
+      "source": "数据出口"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 100,
+      "kind": "JsxText",
+      "value": "查看封存版本的资源目录、能力范围和原文；供各产品按需引用。",
+      "source": "查看封存版本的资源目录、能力范围和原文；供各产品按需引用。"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 100,
+      "kind": "JsxText",
+      "value": "查看数据出口",
+      "source": "查看数据出口"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 102,
+      "kind": "JsxText",
+      "value": "打开世界功能…",
+      "source": "打开世界功能…"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 103,
+      "kind": "JsxText",
+      "value": "世界分享与发行准备",
+      "source": "世界分享与发行准备"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 103,
+      "kind": "JsxText",
+      "value": "先封存世界版本，再配置署名、许可和用途，通过文件交给其他作者。在线社区发布和社区数据尚未接入。",
+      "source": "先封存世界版本，再配置署名、许可和用途，通过文件交给其他作者。在线社区发布和社区数据尚未接入。"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 103,
+      "kind": "JsxText",
+      "value": "管理封存版本",
+      "source": "管理封存版本"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 103,
+      "kind": "StringLiteral",
+      "value": "指定世界不存在或不属于可编辑的世界目录。",
+      "source": "'指定世界不存在或不属于可编辑的世界目录。'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 103,
+      "kind": "StringLiteral",
+      "value": "尚未选择世界，仍可浏览所有页面。",
+      "source": "'尚未选择世界，仍可浏览所有页面。'"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 103,
+      "kind": "JsxText",
+      "value": "选择或创建世界",
+      "source": "选择或创建世界"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 105,
+      "kind": "JsxText",
+      "value": "此处管理世界内的叙事内容。世界名称与简介在“我的世界”修改。",
+      "source": "此处管理世界内的叙事内容。世界名称与简介在“我的世界”修改。"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 106,
+      "kind": "JsxText",
+      "value": "启用多世界管理",
+      "source": "启用多世界管理"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 106,
+      "kind": "JsxText",
+      "value": "将现有设定归入主世界，再添加其他世界、位面与通道。",
+      "source": "将现有设定归入主世界，再添加其他世界、位面与通道。"
+    },
+    {
+      "file": "src/pages/WorldEnginePage.tsx",
+      "line": 106,
+      "kind": "JsxText",
+      "value": "启用多世界",
+      "source": "启用多世界"
+    },
+    {
+      "file": "src/components/world-engine/WorldDraftSummary.tsx",
+      "line": 8,
+      "kind": "JsxText",
+      "value": "世界草稿内容概览",
+      "source": "世界草稿内容概览"
+    },
+    {
+      "file": "src/components/world-engine/WorldDraftSummary.tsx",
+      "line": 8,
+      "kind": "JsxText",
+      "value": "这里显示当前草稿的语义内容；产品读取的仍是你选定的封存版本。",
+      "source": "这里显示当前草稿的语义内容；产品读取的仍是你选定的封存版本。"
+    },
+    {
+      "file": "src/components/world-engine/WorldDraftSummary.tsx",
+      "line": 8,
+      "kind": "JsxText",
+      "value": " 条记录 · ",
+      "source": "条记录 · "
+    },
+    {
+      "file": "src/components/world-engine/WorldDraftSummary.tsx",
+      "line": 8,
+      "kind": "JsxText",
+      "value": " 类内容",
+      "source": "类内容"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 39,
+      "kind": "StringLiteral",
+      "value": "切换作品失败",
+      "source": "'切换作品失败'"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 54,
+      "kind": "StringLiteral",
+      "value": "创建作品失败",
+      "source": "'创建作品失败'"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 61,
+      "kind": "TemplateExpression",
+      "value": "删除作品“${work.title}”？",
+      "source": "`删除作品“${work.title}”？`"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 62,
+      "kind": "StringLiteral",
+      "value": "世界设定不会删除，但该作品的大纲、正文和状态数据将被清理。",
+      "source": "'世界设定不会删除，但该作品的大纲、正文和状态数据将被清理。'"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 63,
+      "kind": "StringLiteral",
+      "value": "删除",
+      "source": "'删除'"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 74,
+      "kind": "StringLiteral",
+      "value": "删除作品失败",
+      "source": "'删除作品失败'"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 79,
+      "kind": "StringLiteral",
+      "value": "世界作品",
+      "source": "\"世界作品\""
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 81,
+      "kind": "JsxText",
+      "value": " 世界作品",
+      "source": "世界作品"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 81,
+      "kind": "JsxText",
+      "value": "基于此世界的创作",
+      "source": "基于此世界的创作"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 82,
+      "kind": "StringLiteral",
+      "value": "取消新建",
+      "source": "'取消新建'"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 82,
+      "kind": "StringLiteral",
+      "value": "新建作品",
+      "source": "'新建作品'"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 82,
+      "kind": "StringLiteral",
+      "value": "取消新建",
+      "source": "'取消新建'"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 82,
+      "kind": "StringLiteral",
+      "value": "新建作品",
+      "source": "'新建作品'"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 86,
+      "kind": "StringLiteral",
+      "value": "作品名称",
+      "source": "\"作品名称\""
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 86,
+      "kind": "StringLiteral",
+      "value": "创建并切换",
+      "source": "\"创建并切换\""
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 86,
+      "kind": "StringLiteral",
+      "value": "创建并切换",
+      "source": "\"创建并切换\""
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 88,
+      "kind": "StringLiteral",
+      "value": "创作中",
+      "source": "'创作中'"
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 88,
+      "kind": "StringLiteral",
+      "value": "删除作品",
+      "source": "\"删除作品\""
+    },
+    {
+      "file": "src/components/world-engine/WorldWorkManager.tsx",
+      "line": 88,
+      "kind": "TemplateExpression",
+      "value": "删除作品 ${work.title}",
+      "source": "`删除作品 ${work.title}`"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 5,
+      "kind": "StringLiteral",
+      "value": "我的世界",
+      "source": "'我的世界'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 5,
+      "kind": "StringLiteral",
+      "value": "创建、选择和管理本地世界。",
+      "source": "'创建、选择和管理本地世界。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 6,
+      "kind": "StringLiteral",
+      "value": "世界设定",
+      "source": "'世界设定'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 6,
+      "kind": "StringLiteral",
+      "value": "从规则、环境与人物出发，逐步完善世界内容；准备好后再封存为可引用的版本。",
+      "source": "'从规则、环境与人物出发，逐步完善世界内容；准备好后再封存为可引用的版本。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 7,
+      "kind": "StringLiteral",
+      "value": "规则与起源",
+      "source": "'规则与起源'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 7,
+      "kind": "StringLiteral",
+      "value": "建立世界规则、起源与力量体系。",
+      "source": "'建立世界规则、起源与力量体系。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 7,
+      "kind": "StringLiteral",
+      "value": "世界规则",
+      "source": "'世界规则'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 7,
+      "kind": "StringLiteral",
+      "value": "世界起源",
+      "source": "'世界起源'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 7,
+      "kind": "StringLiteral",
+      "value": "修炼进度",
+      "source": "'修炼进度'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 8,
+      "kind": "StringLiteral",
+      "value": "自然与地理",
+      "source": "'自然与地理'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 8,
+      "kind": "StringLiteral",
+      "value": "编辑自然环境、资源、地点与地理设定。",
+      "source": "'编辑自然环境、资源、地点与地理设定。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 8,
+      "kind": "StringLiteral",
+      "value": "自然环境与资源",
+      "source": "'自然环境与资源'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 8,
+      "kind": "StringLiteral",
+      "value": "地理设定",
+      "source": "'地理设定'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 8,
+      "kind": "StringLiteral",
+      "value": "地点与实体",
+      "source": "'地点与实体'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 9,
+      "kind": "StringLiteral",
+      "value": "人文与社会",
+      "source": "'人文与社会'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 9,
+      "kind": "StringLiteral",
+      "value": "管理种族、势力、城市、政治、文化、经济与物品。",
+      "source": "'管理种族、势力、城市、政治、文化、经济与物品。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 9,
+      "kind": "StringLiteral",
+      "value": "人文环境与实体",
+      "source": "'人文环境与实体'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 9,
+      "kind": "StringLiteral",
+      "value": "物品",
+      "source": "'物品'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 9,
+      "kind": "StringLiteral",
+      "value": "状态",
+      "source": "'状态'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 10,
+      "kind": "StringLiteral",
+      "value": "人物与关系",
+      "source": "'人物与关系'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 10,
+      "kind": "StringLiteral",
+      "value": "建立人物档案与关系网络。",
+      "source": "'建立人物档案与关系网络。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 10,
+      "kind": "StringLiteral",
+      "value": "角色生成",
+      "source": "'角色生成'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 10,
+      "kind": "StringLiteral",
+      "value": "主要角色",
+      "source": "'主要角色'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 10,
+      "kind": "StringLiteral",
+      "value": "次要角色",
+      "source": "'次要角色'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 10,
+      "kind": "StringLiteral",
+      "value": "路人",
+      "source": "'路人'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 10,
+      "kind": "StringLiteral",
+      "value": "关系网络",
+      "source": "'关系网络'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 11,
+      "kind": "StringLiteral",
+      "value": "历史与事实",
+      "source": "'历史与事实'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 11,
+      "kind": "StringLiteral",
+      "value": "维护历史事件、故事年表、事实及角色认知。",
+      "source": "'维护历史事件、故事年表、事实及角色认知。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 11,
+      "kind": "StringLiteral",
+      "value": "历史年表",
+      "source": "'历史年表'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 11,
+      "kind": "StringLiteral",
+      "value": "故事年表",
+      "source": "'故事年表'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 11,
+      "kind": "StringLiteral",
+      "value": "事实与认知",
+      "source": "'事实与认知'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "故事与叙事",
+      "source": "'故事与叙事'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "可选地加入故事、主支线、伏笔、大纲、细纲和正文。",
+      "source": "'可选地加入故事、主支线、伏笔、大纲、细纲和正文。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "叙事基本信息",
+      "source": "'叙事基本信息'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "故事核心",
+      "source": "'故事核心'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "创作规则",
+      "source": "'创作规则'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "主支线与进度",
+      "source": "'主支线与进度'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "伏笔",
+      "source": "'伏笔'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "大纲与章纲",
+      "source": "'大纲与章纲'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "场景细纲",
+      "source": "'场景细纲'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "章节与正文",
+      "source": "'章节与正文'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "改稿与影响",
+      "source": "'改稿与影响'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "角色驱动",
+      "source": "'角色驱动'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "参考资料",
+      "source": "'参考资料'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "文档导入",
+      "source": "'文档导入'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "灵感反推",
+      "source": "'灵感反推'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "资料与检索",
+      "source": "'资料与检索'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "文风学习",
+      "source": "'文风学习'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "场景考证",
+      "source": "'场景考证'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "查找与替换",
+      "source": "'查找与替换'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 12,
+      "kind": "StringLiteral",
+      "value": "叙事节点",
+      "source": "'叙事节点'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 13,
+      "kind": "StringLiteral",
+      "value": "多世界与位面",
+      "source": "'多世界与位面'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 13,
+      "kind": "StringLiteral",
+      "value": "管理世界集合、位面、通道与跨世界引用。",
+      "source": "'管理世界集合、位面、通道与跨世界引用。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 13,
+      "kind": "StringLiteral",
+      "value": "世界集合与通道",
+      "source": "'世界集合与通道'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 14,
+      "kind": "StringLiteral",
+      "value": "世界地图",
+      "source": "'世界地图'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 14,
+      "kind": "StringLiteral",
+      "value": "根据世界设定生成地图候选，确认后保存；浏览图层并导出高清地图。",
+      "source": "'根据世界设定生成地图候选，确认后保存；浏览图层并导出高清地图。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 14,
+      "kind": "StringLiteral",
+      "value": "世界树与地图",
+      "source": "'世界树与地图'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 15,
+      "kind": "StringLiteral",
+      "value": "版本与封存",
+      "source": "'版本与封存'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 15,
+      "kind": "StringLiteral",
+      "value": "选择语义范围，冻结修订并发布不可变世界版本。",
+      "source": "'选择语义范围，冻结修订并发布不可变世界版本。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 16,
+      "kind": "StringLiteral",
+      "value": "数据出口",
+      "source": "'数据出口'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 16,
+      "kind": "StringLiteral",
+      "value": "浏览指定版本的能力、资源目录和原文证据。",
+      "source": "'浏览指定版本的能力、资源目录和原文证据。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 17,
+      "kind": "StringLiteral",
+      "value": "分享与导入",
+      "source": "'分享与导入'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 17,
+      "kind": "StringLiteral",
+      "value": "设置署名、许可和用途，导出或校验导入世界分享包。",
+      "source": "'设置署名、许可和用途，导出或校验导入世界分享包。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 18,
+      "kind": "StringLiteral",
+      "value": "社区与发行",
+      "source": "'社区与发行'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 18,
+      "kind": "StringLiteral",
+      "value": "准备可分享的世界版本与许可；当前通过本地文件分享。",
+      "source": "'准备可分享的世界版本与许可；当前通过本地文件分享。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 19,
+      "kind": "StringLiteral",
+      "value": "通用设置",
+      "source": "'通用设置'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 19,
+      "kind": "StringLiteral",
+      "value": "管理模型、用量和完整数据备份。",
+      "source": "'管理模型、用量和完整数据备份。'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 19,
+      "kind": "StringLiteral",
+      "value": "通用设置",
+      "source": "'通用设置'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 19,
+      "kind": "StringLiteral",
+      "value": "用量统计",
+      "source": "'用量统计'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 19,
+      "kind": "StringLiteral",
+      "value": "备份与恢复",
+      "source": "'备份与恢复'"
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "line": 19,
+      "kind": "StringLiteral",
+      "value": "提示词库",
+      "source": "'提示词库'"
+    },
+    {
+      "file": "src/components/work/WorkKindBadge.tsx",
+      "line": 6,
+      "kind": "StringLiteral",
+      "value": "剧本",
+      "source": "'剧本'"
+    },
+    {
+      "file": "src/components/work/WorkKindBadge.tsx",
+      "line": 7,
+      "kind": "StringLiteral",
+      "value": "漫画",
+      "source": "'漫画'"
+    },
+    {
+      "file": "src/components/work/WorkKindBadge.tsx",
+      "line": 8,
+      "kind": "StringLiteral",
+      "value": "漫剧素材",
+      "source": "'漫剧素材'"
+    },
+    {
+      "file": "src/components/work/WorkKindBadge.tsx",
+      "line": 9,
+      "kind": "StringLiteral",
+      "value": "小说 · 短篇",
+      "source": "'小说 · 短篇'"
+    },
+    {
+      "file": "src/components/work/WorkKindBadge.tsx",
+      "line": 9,
+      "kind": "StringLiteral",
+      "value": "小说 · 长篇",
+      "source": "'小说 · 长篇'"
+    },
+    {
+      "file": "src/lib/world-engine/draft.ts",
+      "line": 9,
+      "kind": "StringLiteral",
+      "value": "世界名称需为 1～200 字，简介不得超过 20,000 字",
+      "source": "'世界名称需为 1～200 字，简介不得超过 20,000 字'"
+    },
+    {
+      "file": "src/lib/world-engine/draft.ts",
+      "line": 13,
+      "kind": "StringLiteral",
+      "value": "请选择可编辑的世界草稿",
+      "source": "'请选择可编辑的世界草稿'"
+    },
+    {
+      "file": "src/lib/world-engine/draft.ts",
+      "line": 14,
+      "kind": "StringLiteral",
+      "value": "世界信息已变化，请重新打开后修改",
+      "source": "'世界信息已变化，请重新打开后修改'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 49,
+      "kind": "StringLiteral",
+      "value": "[works] 作品名称不能为空",
+      "source": "'[works] 作品名称不能为空'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 58,
+      "kind": "StringLiteral",
+      "value": "[works] 空白短篇不能在创建时标记为已完成",
+      "source": "'[works] 空白短篇不能在创建时标记为已完成'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 96,
+      "kind": "StringLiteral",
+      "value": "[works] World 不属于当前工作区",
+      "source": "'[works] World 不属于当前工作区'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 119,
+      "kind": "StringLiteral",
+      "value": "[works] Work 不属于当前工作区",
+      "source": "'[works] Work 不属于当前工作区'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 121,
+      "kind": "StringLiteral",
+      "value": "[works] Work 的 World 根无效",
+      "source": "'[works] Work 的 World 根无效'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 153,
+      "kind": "StringLiteral",
+      "value": "[works] Work 不属于当前工作区",
+      "source": "'[works] Work 不属于当前工作区'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 155,
+      "kind": "StringLiteral",
+      "value": "[works] 只有小说 Work 可以切换短篇/长篇 Profile",
+      "source": "'[works] 只有小说 Work 可以切换短篇/长篇 Profile'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 157,
+      "kind": "StringLiteral",
+      "value": "[works] Work 的 World 根无效",
+      "source": "'[works] Work 的 World 根无效'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 169,
+      "kind": "TemplateExpression",
+      "value": "[works] 正文已有 ${currentWordCount} 字，超过短篇上限 ${SHORT_NOVEL_MAX_WORDS} 字",
+      "source": "`[works] 正文已有 ${currentWordCount} 字，超过短篇上限 ${SHORT_NOVEL_MAX_WORDS} 字`"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 176,
+      "kind": "StringLiteral",
+      "value": "[works] 请先采纳或结束待处理短篇任务，再扩写为长篇",
+      "source": "'[works] 请先采纳或结束待处理短篇任务，再扩写为长篇'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 222,
+      "kind": "TemplateExpression",
+      "value": "[works] 工作区更新包含非工作区字段：${unknown.join('、')}",
+      "source": "`[works] 工作区更新包含非工作区字段：${unknown.join('、')}`"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 232,
+      "kind": "StringLiteral",
+      "value": "[works] 当前 World/Work 根无效",
+      "source": "'[works] 当前 World/Work 根无效'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 239,
+      "kind": "TemplateExpression",
+      "value": "[works] 作品更新包含非作品字段：${unknown.join('、')}",
+      "source": "`[works] 作品更新包含非作品字段：${unknown.join('、')}`"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 255,
+      "kind": "TemplateExpression",
+      "value": "[works] 短篇实际正文须为 ${SHORT_NOVEL_MIN_WORDS}～${SHORT_NOVEL_MAX_WORDS} 字；当前 ${actualWordCount} 字",
+      "source": "`[works] 短篇实际正文须为 ${SHORT_NOVEL_MIN_WORDS}～${SHORT_NOVEL_MAX_WORDS} 字；当前 ${actualWordCount} 字`"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 276,
+      "kind": "StringLiteral",
+      "value": "[works] 叙事模块不属于当前 scope",
+      "source": "'[works] 叙事模块不属于当前 scope'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 295,
+      "kind": "StringLiteral",
+      "value": "[works] 章后策略不能写入其他 Work",
+      "source": "'[works] 章后策略不能写入其他 Work'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 309,
+      "kind": "StringLiteral",
+      "value": "长篇完稿记录与当前作品不匹配。",
+      "source": "'长篇完稿记录与当前作品不匹配。'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 316,
+      "kind": "StringLiteral",
+      "value": "封面必须是 5 MB 以内的 PNG、JPEG 或 WebP 图片。",
+      "source": "'封面必须是 5 MB 以内的 PNG、JPEG 或 WebP 图片。'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 321,
+      "kind": "StringLiteral",
+      "value": "作品已被修改，请重新打开封面后再保存。",
+      "source": "'作品已被修改，请重新打开封面后再保存。'"
+    },
+    {
+      "file": "src/lib/workspace/works.ts",
+      "line": 330,
+      "kind": "StringLiteral",
+      "value": "请填写 1～200 字的作品名称",
+      "source": "'请填写 1～200 字的作品名称'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 59,
+      "kind": "StringLiteral",
+      "value": "世界基础",
+      "source": "'世界基础'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 59,
+      "kind": "StringLiteral",
+      "value": "自然、人文、历史、规则和力量体系。",
+      "source": "'自然、人文、历史、规则和力量体系。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 60,
+      "kind": "StringLiteral",
+      "value": "故事语义",
+      "source": "'故事语义'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 60,
+      "kind": "StringLiteral",
+      "value": "故事核心、年表、事实、伏笔与演化证据。",
+      "source": "'故事核心、年表、事实、伏笔与演化证据。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 61,
+      "kind": "StringLiteral",
+      "value": "角色",
+      "source": "'角色'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 61,
+      "kind": "StringLiteral",
+      "value": "角色身份、状态和人物设定。",
+      "source": "'角色身份、状态和人物设定。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 62,
+      "kind": "StringLiteral",
+      "value": "关系与认知",
+      "source": "'关系与认知'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 62,
+      "kind": "StringLiteral",
+      "value": "角色关系及已确认的角色认知。",
+      "source": "'角色关系及已确认的角色认知。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 63,
+      "kind": "StringLiteral",
+      "value": "实体与地点",
+      "source": "'实体与地点'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 63,
+      "kind": "StringLiteral",
+      "value": "地点、物品、组织、词条和空间节点。",
+      "source": "'地点、物品、组织、词条和空间节点。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 64,
+      "kind": "StringLiteral",
+      "value": "主线与支线",
+      "source": "'主线与支线'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 64,
+      "kind": "StringLiteral",
+      "value": "故事线、推进状态和交汇关系。",
+      "source": "'故事线、推进状态和交汇关系。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 65,
+      "kind": "StringLiteral",
+      "value": "大纲",
+      "source": "'大纲'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 65,
+      "kind": "StringLiteral",
+      "value": "卷纲、章纲和稳定叙事结构。",
+      "source": "'卷纲、章纲和稳定叙事结构。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 66,
+      "kind": "StringLiteral",
+      "value": "细纲",
+      "source": "'细纲'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 66,
+      "kind": "StringLiteral",
+      "value": "场景级细纲、人物出场与伏笔绑定。",
+      "source": "'场景级细纲、人物出场与伏笔绑定。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 67,
+      "kind": "StringLiteral",
+      "value": "正文",
+      "source": "'正文'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 67,
+      "kind": "StringLiteral",
+      "value": "作者确认的章节与正文原文。",
+      "source": "'作者确认的章节与正文原文。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 68,
+      "kind": "StringLiteral",
+      "value": "多世界关系",
+      "source": "'多世界关系'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 68,
+      "kind": "StringLiteral",
+      "value": "子世界、位面和显式通道规则。",
+      "source": "'子世界、位面和显式通道规则。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 186,
+      "kind": "StringLiteral",
+      "value": "这个世界还没有写下简介。",
+      "source": "'这个世界还没有写下简介。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 207,
+      "kind": "StringLiteral",
+      "value": "世界投影需要有效的项目 ID。",
+      "source": "'世界投影需要有效的项目 ID。'"
+    },
+    {
+      "file": "src/lib/world-engine/domain.ts",
+      "line": 239,
+      "kind": "StringLiteral",
+      "value": "该工作区没有经作者确认的世界身份。",
+      "source": "'该工作区没有经作者确认的世界身份。'"
+    }
+  ],
+  "protocols": [
+    "\n ",
+    "\n  ",
+    "\n   ",
+    "\n    ",
+    "\n     ",
+    "\n      ",
+    "\n       ",
+    "\n        ",
+    "\n          ",
+    " · ",
+    " · ${row.world.code}",
+    "${projectId}:${revision}",
+    "${projectId}:${row.work.id}",
+    "${r.world.name} ${r.world.code} ${r.world.description}",
+    "${scope.projectId}:${scope.worldId}:${scope.workId}",
+    "../components/product/WorldSharingPanel",
+    "../components/settings/SettingsPage",
+    "../components/world-engine/WorldNarrativeReleasePanel",
+    "../components/world-engine/WorldResourceBrowser",
+    "./WorkspacePage",
+    "/",
+    "/${base}?worldHandoff=${encodeURIComponent(JSON.stringify(value))}",
+    "/world/${definition.id}?module=${id}",
+    "/world/${group.id}?module=${id}",
+    "/world/${id}${pid?`?project=${pid}`:''}",
+    "/world/${worldPageForModule(module)}?${query}",
+    "/world/versions?project=${projectId}",
+    "/world/worlds",
+    "Enter",
+    "NPC",
+    "StoryForge",
+    "[aria-current=\"page\"]",
+    "adventure/runtime",
+    "agentRuns",
+    "alert",
+    "avg",
+    "avg/source",
+    "awaiting_confirmation",
+    "basics",
+    "building",
+    "button",
+    "chapters",
+    "chapters-list",
+    "character-driven-plot",
+    "characters",
+    "characters-extra",
+    "characters-main",
+    "characters-minor",
+    "characters-npc",
+    "comic",
+    "community",
+    "completed",
+    "consistency",
+    "coverImage",
+    "create",
+    "createdAt",
+    "cultivation-progress",
+    "customGenre",
+    "danger",
+    "data-management",
+    "description",
+    "detailed-outline",
+    "detailedOutlines",
+    "drafting",
+    "editor",
+    "empty",
+    "enableMultiWorld",
+    "entities",
+    "export",
+    "fact-library",
+    "foreshadow",
+    "foundation",
+    "genres",
+    "geography",
+    "global-replace",
+    "grid gap-4 sm:grid-cols-2 lg:grid-cols-3",
+    "h-3.5 w-3.5",
+    "h-4 w-4",
+    "history",
+    "import-doc",
+    "includeCultivationProgressInAI",
+    "info",
+    "inline-flex items-center rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent",
+    "inspiration",
+    "inventory",
+    "lf-action",
+    "lf-action lf-action-primary",
+    "lf-body ${hasContentNav?'lf-with-steps':''}",
+    "lf-brand",
+    "lf-content",
+    "lf-current",
+    "lf-heading",
+    "lf-library-grid",
+    "lf-main",
+    "lf-mobile-controls",
+    "lf-paper",
+    "lf-paper we-setting-overview",
+    "lf-paper we-world-outlet",
+    "lf-paper we-world-status",
+    "lf-sidebar",
+    "lf-steps we-content-sidebar",
+    "lf-top",
+    "locations",
+    "long",
+    "longform-app world-engine-app ${menu?'lf-navigation-open':''} ${contentMenu?'lf-step-menu-open':''}",
+    "manuscript",
+    "map",
+    "memory",
+    "methodologyId",
+    "mode",
+    "module",
+    "motion-drama",
+    "multi-world",
+    "multiverse",
+    "name",
+    "narrativeModules",
+    "nature",
+    "nav.brandTagline",
+    "nav.productNavigation",
+    "nav.returnHome",
+    "nearest",
+    "novel",
+    "number",
+    "object",
+    "openworld/runtime",
+    "organization",
+    "originField",
+    "outlet",
+    "outline",
+    "outlineNodes",
+    "page",
+    "partial",
+    "paused",
+    "power",
+    "power-system",
+    "productPlatformOptIns",
+    "project",
+    "project:${project.id}:work:${work.id}",
+    "prompts",
+    "rag-library",
+    "ready",
+    "references",
+    "relations",
+    "retrieval",
+    "rules",
+    "running",
+    "rw",
+    "scene-verify",
+    "screenplay",
+    "section",
+    "settings",
+    "sf-card-kicker",
+    "sf-icon-button",
+    "sf-world-work-create",
+    "sf-world-work-error",
+    "sf-world-work-heading",
+    "sf-world-work-list",
+    "sf-world-work-manager",
+    "sf-world-work-row ${work.id === activeWorkId ? 'active' : ''}",
+    "sharing",
+    "short",
+    "short:",
+    "society",
+    "state-table",
+    "status",
+    "story",
+    "story-arc",
+    "story-design",
+    "story-timeline",
+    "storyArcs",
+    "storyCores",
+    "storylines",
+    "style-learning",
+    "suggest",
+    "targetWordCount",
+    "text-open-world",
+    "text-sm text-text-secondary",
+    "title",
+    "ttrpg",
+    "ttrpg/source",
+    "usable",
+    "usage-stats",
+    "v${row.world.currentVersion}",
+    "version-history",
+    "versions",
+    "visual-workflows",
+    "we-actions",
+    "we-content-family",
+    "we-content-group",
+    "we-content-modules",
+    "we-editor we-module-${module} ${definition.id==='map'?'we-map-editor':''}",
+    "we-editor-tools",
+    "we-error",
+    "we-library-empty",
+    "we-library-tools",
+    "we-overview-context",
+    "we-overview-layout",
+    "we-setting-card",
+    "we-setting-grid",
+    "we-setting-icon",
+    "work",
+    "workId",
+    "world",
+    "world-engine",
+    "world-engine-page",
+    "world-map",
+    "world-overview",
+    "world-rules",
+    "world:${world.id}",
+    "worldId",
+    "worldbuilding",
+    "worlds",
+    "worldview-humanity",
+    "worldview-natural",
+    "worldview-origin",
+    "worldviews",
+    "writingStyleId",
+    "zh-CN"
+  ],
+  "rows": [
+    {
+      "locale": "zh-CN",
+      "mode": "worlds",
+      "text": "StoryForge故事熔炉首页世界引擎长篇短篇剧本漫画漫剧素材跑团角色聊天AI 小镇AVG文字冒险文字开放世界世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 我的世界我的世界世界目录新建世界导入世界包本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。W-QY43P-INT7 · 已发布 v2Author world 世界Author description 原文编辑世界版本与封存名称与简介删除世界",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "返回首页",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "产品导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "搜索本地世界",
+          "title": null,
+          "placeholder": "搜索世界名称、简介或编号"
+        }
+      ],
+      "values": [
+        {
+          "value": ""
+        }
+      ]
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "empty",
+      "text": "StoryForge故事熔炉首页世界引擎长篇短篇剧本漫画漫剧素材跑团角色聊天AI 小镇AVG文字冒险文字开放世界世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 我的世界我的世界世界目录新建世界导入世界包本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。还没有本地世界，可新建或导入；也可以先浏览内容页。",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "返回首页",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "产品导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "搜索本地世界",
+          "title": null,
+          "placeholder": "搜索世界名称、简介或编号"
+        }
+      ],
+      "values": [
+        {
+          "value": ""
+        }
+      ]
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "choose",
+      "text": "StoryForge故事熔炉首页世界引擎长篇短篇剧本漫画漫剧素材跑团角色聊天AI 小镇AVG文字冒险文字开放世界世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 我的世界我的世界世界目录选择或创建世界浏览页面不需要世界；保存、生成与封存时需要一个明确的世界。Author world 世界 · W-QY57R-0U2Q世界名称世界简介Retained description 原文创建世界继续浏览新建世界导入世界包本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。W-QY57R-0U2Q · 已发布 v2Author world 世界Author description 原文编辑世界版本与封存名称与简介删除世界",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "返回首页",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "产品导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "新世界名称",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "aria": "新世界简介",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "搜索本地世界",
+          "title": null,
+          "placeholder": "搜索世界名称、简介或编号"
+        }
+      ],
+      "values": [
+        {
+          "value": "Retained draft 世界"
+        },
+        {
+          "value": "Retained description 原文"
+        },
+        {
+          "value": ""
+        }
+      ]
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "search",
+      "text": "StoryForge故事熔炉首页世界引擎长篇短篇剧本漫画漫剧素材跑团角色聊天AI 小镇AVG文字冒险文字开放世界世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 我的世界我的世界世界目录新建世界导入世界包本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。没有找到匹配的本地世界，请更换搜索词。",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "返回首页",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "产品导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "搜索本地世界",
+          "title": null,
+          "placeholder": "搜索世界名称、简介或编号"
+        }
+      ],
+      "values": [
+        {
+          "value": "No match"
+        }
+      ]
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "overview",
+      "text": "StoryForge故事熔炉首页世界引擎长篇短篇剧本漫画漫剧素材跑团角色聊天AI 小镇AVG文字冒险文字开放世界世界引擎Author world 世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 世界设定 · W-QY69T-112N世界设定世界目录设定目录设定分类设定总览规则与起源自然与地理人文与社会人物与关系历史与事实故事与叙事多世界与位面世界地图Author world 世界Author description 原文规则与起源建立世界规则、起源与力量体系。自然与地理编辑自然环境、资源、地点与地理设定。人文与社会管理种族、势力、城市、政治、文化、经济与物品。人物与关系建立人物档案与关系网络。历史与事实维护历史事件、故事年表、事实及角色认知。故事与叙事可选地加入故事、主支线、伏笔、大纲、细纲和正文。多世界与位面管理世界集合、位面、通道与跨世界引用。世界地图根据世界设定生成地图候选，确认后保存；浏览图层并导出高清地图。草稿内容概览世界草稿内容概览这里显示当前草稿的语义内容；产品读取的仍是你选定的封存版本。世界基础0 条记录 · 0/8 类内容故事语义0 条记录 · 0/5 类内容角色0 条记录 · 0/2 类内容关系与认知0 条记录 · 0/2 类内容实体与地点0 条记录 · 0/6 类内容主线与支线0 条记录 · 0/3 类内容大纲0 条记录 · 0/1 类内容细纲0 条记录 · 0/1 类内容正文0 条记录 · 0/1 类内容多世界关系0 条记录 · 0/2 类内容世界状态当前世界Author world 世界正在编辑世界草稿封存版本v2世界信息更新2023/11/15编辑草稿后，需重新封存才会更新可供引用的版本。检查与封存数据出口查看封存版本的资源目录、能力范围和原文；供各产品按需引用。查看数据出口",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "返回首页",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "产品导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界内容导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "ASIDE",
+          "aria": "世界状态与出口",
+          "title": null,
+          "placeholder": null
+        }
+      ],
+      "values": []
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "invalid",
+      "text": "StoryForge故事熔炉首页世界引擎长篇短篇剧本漫画漫剧素材跑团角色聊天AI 小镇AVG文字冒险文字开放世界世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 世界设定 › 自然与地理世界设定世界目录设定目录设定分类设定总览规则与起源自然与地理自然环境与资源地理设定地点与实体人文与社会人物与关系历史与事实故事与叙事多世界与位面世界地图自然环境与资源指定世界不存在或不属于可编辑的世界目录。选择或创建世界",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "返回首页",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "产品导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界内容导航",
+          "title": null,
+          "placeholder": null
+        }
+      ],
+      "values": []
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "metadata",
+      "text": "StoryForge故事熔炉首页世界引擎长篇短篇剧本漫画漫剧素材跑团角色聊天AI 小镇AVG文字冒险文字开放世界世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 我的世界我的世界世界目录新建世界导入世界包本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。W-QY7AQ-A1EH · 已发布 v2Author world 世界Author description 原文编辑世界版本与封存名称与简介删除世界世界名称取消确认",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "返回首页",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "产品导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "搜索本地世界",
+          "title": null,
+          "placeholder": "搜索世界名称、简介或编号"
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "关闭",
+          "title": null,
+          "placeholder": null
+        }
+      ],
+      "values": [
+        {
+          "value": ""
+        },
+        {
+          "value": "Retained metadata 世界"
+        }
+      ]
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "manager",
+      "text": " 世界作品基于此世界的创作Author world 世界小说 · 长篇 · 创作中Second author work 第二部小说 · 长篇 · ongoing",
+      "labels": [
+        {
+          "tag": "SECTION",
+          "aria": "世界作品",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "新建作品",
+          "title": "新建作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Author world 世界",
+          "title": "删除作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Second author work 第二部",
+          "title": "删除作品",
+          "placeholder": null
+        }
+      ],
+      "values": []
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "manager-create",
+      "text": " 世界作品基于此世界的创作Author world 世界小说 · 长篇 · 创作中Second author work 第二部小说 · 长篇 · ongoing",
+      "labels": [
+        {
+          "tag": "SECTION",
+          "aria": "世界作品",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "取消新建",
+          "title": "取消新建",
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": null,
+          "title": null,
+          "placeholder": "作品名称"
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "创建并切换",
+          "title": "创建并切换",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Author world 世界",
+          "title": "删除作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Second author work 第二部",
+          "title": "删除作品",
+          "placeholder": null
+        }
+      ],
+      "values": [
+        {
+          "value": "Retained Work 作品"
+        }
+      ]
+    },
+    {
+      "locale": "zh-CN",
+      "mode": "manager-delete",
+      "text": " 世界作品基于此世界的创作Author world 世界小说 · 长篇 · 创作中Second author work 第二部小说 · 长篇 · ongoing删除作品“Second author work 第二部”？世界设定不会删除，但该作品的大纲、正文和状态数据将被清理。取消删除",
+      "labels": [
+        {
+          "tag": "SECTION",
+          "aria": "世界作品",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "新建作品",
+          "title": "新建作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Author world 世界",
+          "title": "删除作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Second author work 第二部",
+          "title": "删除作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "关闭",
+          "title": null,
+          "placeholder": null
+        }
+      ],
+      "values": []
+    },
+    {
+      "locale": "en",
+      "mode": "worlds",
+      "text": "StoryForgeThe story forgeHomeWorld EngineLong fictionShort fictionScreenplayComicsMotion comic assetsTabletop RPGCharacter chatAI townVisual novelText adventureText open world世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 我的世界我的世界世界目录新建世界导入世界包本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。W-QY9FX-1Z7O · 已发布 v2Author world 世界Author description 原文编辑世界版本与封存名称与简介删除世界",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "Return home",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "Product navigation",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "搜索本地世界",
+          "title": null,
+          "placeholder": "搜索世界名称、简介或编号"
+        }
+      ],
+      "values": [
+        {
+          "value": ""
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "mode": "empty",
+      "text": "StoryForgeThe story forgeHomeWorld EngineLong fictionShort fictionScreenplayComicsMotion comic assetsTabletop RPGCharacter chatAI townVisual novelText adventureText open world世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 我的世界我的世界世界目录新建世界导入世界包本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。还没有本地世界，可新建或导入；也可以先浏览内容页。",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "Return home",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "Product navigation",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "搜索本地世界",
+          "title": null,
+          "placeholder": "搜索世界名称、简介或编号"
+        }
+      ],
+      "values": [
+        {
+          "value": ""
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "mode": "choose",
+      "text": "StoryForgeThe story forgeHomeWorld EngineLong fictionShort fictionScreenplayComicsMotion comic assetsTabletop RPGCharacter chatAI townVisual novelText adventureText open world世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 我的世界我的世界世界目录选择或创建世界浏览页面不需要世界；保存、生成与封存时需要一个明确的世界。Author world 世界 · W-QYAI0-2TVF世界名称世界简介Retained description 原文创建世界继续浏览新建世界导入世界包本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。W-QYAI0-2TVF · 已发布 v2Author world 世界Author description 原文编辑世界版本与封存名称与简介删除世界",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "Return home",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "Product navigation",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "新世界名称",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "TEXTAREA",
+          "aria": "新世界简介",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "搜索本地世界",
+          "title": null,
+          "placeholder": "搜索世界名称、简介或编号"
+        }
+      ],
+      "values": [
+        {
+          "value": "Retained draft 世界"
+        },
+        {
+          "value": "Retained description 原文"
+        },
+        {
+          "value": ""
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "mode": "search",
+      "text": "StoryForgeThe story forgeHomeWorld EngineLong fictionShort fictionScreenplayComicsMotion comic assetsTabletop RPGCharacter chatAI townVisual novelText adventureText open world世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 我的世界我的世界世界目录新建世界导入世界包本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。没有找到匹配的本地世界，请更换搜索词。",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "Return home",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "Product navigation",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "搜索本地世界",
+          "title": null,
+          "placeholder": "搜索世界名称、简介或编号"
+        }
+      ],
+      "values": [
+        {
+          "value": "No match"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "mode": "overview",
+      "text": "StoryForgeThe story forgeHomeWorld EngineLong fictionShort fictionScreenplayComicsMotion comic assetsTabletop RPGCharacter chatAI townVisual novelText adventureText open world世界引擎Author world 世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 世界设定 · W-QYBMX-KF0X世界设定世界目录设定目录设定分类设定总览规则与起源自然与地理人文与社会人物与关系历史与事实故事与叙事多世界与位面世界地图Author world 世界Author description 原文规则与起源建立世界规则、起源与力量体系。自然与地理编辑自然环境、资源、地点与地理设定。人文与社会管理种族、势力、城市、政治、文化、经济与物品。人物与关系建立人物档案与关系网络。历史与事实维护历史事件、故事年表、事实及角色认知。故事与叙事可选地加入故事、主支线、伏笔、大纲、细纲和正文。多世界与位面管理世界集合、位面、通道与跨世界引用。世界地图根据世界设定生成地图候选，确认后保存；浏览图层并导出高清地图。草稿内容概览世界草稿内容概览这里显示当前草稿的语义内容；产品读取的仍是你选定的封存版本。世界基础0 条记录 · 0/8 类内容故事语义0 条记录 · 0/5 类内容角色0 条记录 · 0/2 类内容关系与认知0 条记录 · 0/2 类内容实体与地点0 条记录 · 0/6 类内容主线与支线0 条记录 · 0/3 类内容大纲0 条记录 · 0/1 类内容细纲0 条记录 · 0/1 类内容正文0 条记录 · 0/1 类内容多世界关系0 条记录 · 0/2 类内容世界状态当前世界Author world 世界正在编辑世界草稿封存版本v2世界信息更新2023/11/15编辑草稿后，需重新封存才会更新可供引用的版本。检查与封存数据出口查看封存版本的资源目录、能力范围和原文；供各产品按需引用。查看数据出口",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "Return home",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "Product navigation",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界内容导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "ASIDE",
+          "aria": "世界状态与出口",
+          "title": null,
+          "placeholder": null
+        }
+      ],
+      "values": []
+    },
+    {
+      "locale": "en",
+      "mode": "invalid",
+      "text": "StoryForgeThe story forgeHomeWorld EngineLong fictionShort fictionScreenplayComicsMotion comic assetsTabletop RPGCharacter chatAI townVisual novelText adventureText open world世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 世界设定 › 自然与地理世界设定世界目录设定目录设定分类设定总览规则与起源自然与地理自然环境与资源地理设定地点与实体人文与社会人物与关系历史与事实故事与叙事多世界与位面世界地图自然环境与资源指定世界不存在或不属于可编辑的世界目录。选择或创建世界",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "Return home",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "Product navigation",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界内容导航",
+          "title": null,
+          "placeholder": null
+        }
+      ],
+      "values": []
+    },
+    {
+      "locale": "en",
+      "mode": "metadata",
+      "text": "StoryForgeThe story forgeHomeWorld EngineLong fictionShort fictionScreenplayComicsMotion comic assetsTabletop RPGCharacter chatAI townVisual novelText adventureText open world世界引擎选择或创建世界我的世界世界设定版本与封存数据出口分享与导入社区与发行通用设置世界引擎 › 我的世界我的世界世界目录新建世界导入世界包本地世界可编辑；封存版本供其他产品引用。当前编号搜索仅查找本地已保存的世界。W-QYCQX-MW2K · 已发布 v2Author world 世界Author description 原文编辑世界版本与封存名称与简介删除世界世界名称CancelConfirm",
+      "labels": [
+        {
+          "tag": "BUTTON",
+          "aria": "Return home",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "Product navigation",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "NAV",
+          "aria": "世界页面导航",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": "搜索本地世界",
+          "title": null,
+          "placeholder": "搜索世界名称、简介或编号"
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "Close",
+          "title": null,
+          "placeholder": null
+        }
+      ],
+      "values": [
+        {
+          "value": ""
+        },
+        {
+          "value": "Retained metadata 世界"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "mode": "manager",
+      "text": " 世界作品基于此世界的创作Author world 世界小说 · 长篇 · 创作中Second author work 第二部小说 · 长篇 · ongoing",
+      "labels": [
+        {
+          "tag": "SECTION",
+          "aria": "世界作品",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "新建作品",
+          "title": "新建作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Author world 世界",
+          "title": "删除作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Second author work 第二部",
+          "title": "删除作品",
+          "placeholder": null
+        }
+      ],
+      "values": []
+    },
+    {
+      "locale": "en",
+      "mode": "manager-create",
+      "text": " 世界作品基于此世界的创作Author world 世界小说 · 长篇 · 创作中Second author work 第二部小说 · 长篇 · ongoing",
+      "labels": [
+        {
+          "tag": "SECTION",
+          "aria": "世界作品",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "取消新建",
+          "title": "取消新建",
+          "placeholder": null
+        },
+        {
+          "tag": "INPUT",
+          "aria": null,
+          "title": null,
+          "placeholder": "作品名称"
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "创建并切换",
+          "title": "创建并切换",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Author world 世界",
+          "title": "删除作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Second author work 第二部",
+          "title": "删除作品",
+          "placeholder": null
+        }
+      ],
+      "values": [
+        {
+          "value": "Retained Work 作品"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "mode": "manager-delete",
+      "text": " 世界作品基于此世界的创作Author world 世界小说 · 长篇 · 创作中Second author work 第二部小说 · 长篇 · ongoing删除作品“Second author work 第二部”？世界设定不会删除，但该作品的大纲、正文和状态数据将被清理。Cancel删除",
+      "labels": [
+        {
+          "tag": "SECTION",
+          "aria": "世界作品",
+          "title": null,
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "新建作品",
+          "title": "新建作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Author world 世界",
+          "title": "删除作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "删除作品 Second author work 第二部",
+          "title": "删除作品",
+          "placeholder": null
+        },
+        {
+          "tag": "BUTTON",
+          "aria": "Close",
+          "title": null,
+          "placeholder": null
+        }
+      ],
+      "values": []
+    }
+  ],
+  "policy": "Immutable old full shell/manager DOM labels, complete source AST and exact original service strings. Canonical navigation and domain metadata remain original; translate guarded UI projections only. Not generated from replacement."
+}

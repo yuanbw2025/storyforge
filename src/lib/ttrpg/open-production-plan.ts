@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { TTRPG_COMPATIBLE_OPENING_AUTHORED_TASKS_V1 } from './open-compatible-opening-contract'
 /** Open authoring tasks live in the existing production scheduler, with an explicit shared production budget. */
@@ -14,7 +15,7 @@ export const TTRPG_OPEN_PRODUCTION_TASK_KEYS_V1 = [
 /** Local source record IDs are locators; the frozen UID/hash and all author
  * inputs must remain identical before any open task can cross Builds. */
 export function ttrpgOpenEvolutionReuseEnvelopeV1(brief: ProductProductionBriefV3) {
-  if (!brief.ttrpgOpen) throw new Error('[ttrpg-open-plan] reuse 需要 open Brief')
+  if (!brief.ttrpgOpen) throw new SfProjectCopyError("/source_c976054aca7ed1724618efd9", '[ttrpg-open-plan] reuse 需要 open Brief')
   return {
     sourceWorldContentHash: brief.source.worldContentHash, productType: brief.intent.productType,
     scale: brief.scale, media: brief.media, qualityProfile: brief.qualityProfile,
@@ -41,7 +42,7 @@ export function buildTtrpgOpenProductionPlanV3(input: {
   profileVersion?: 2 | 3
 }): ProductProductionPlanV3 {
   const { brief } = input, budget = brief.productionBudget
-  if (!brief.ttrpgOpen || brief.ttrpg || brief.intent.productType !== 'ttrpg') throw new Error('[ttrpg-open-plan] 需要独立 open 制作契约')
+  if (!brief.ttrpgOpen || brief.ttrpg || brief.intent.productType !== 'ttrpg') throw new SfProjectCopyError("/source_b54838313a75092a89de7705", '[ttrpg-open-plan] 需要独立 open 制作契约')
   const modern = input.profileVersion !== 2 || !!brief.ttrpgOpen.compatibleOpeningRevision
   const emptyMedia = modern && brief.media.imageCount === 0 && brief.media.musicTrackCount === 0
     && brief.media.sfxCount === 0 && brief.media.voiceLineCount === 0 && brief.media.requiredMediaKinds.length === 0
@@ -56,7 +57,7 @@ export function buildTtrpgOpenProductionPlanV3(input: {
   const storageBytes = Math.floor(budget.maximumStorageBytes / (6 + mediaLaneCount))
   const maximumCostUsd = budget.maximumCostUsd === null ? null : budget.maximumCostUsd / ((emptyMedia ? 3 : 4) + mediaLaneCount)
   if (attempts < 1 || inputTokens < 1 || outputTokens < 1 || durationMs < 1 || storageBytes < 1) {
-    throw new Error('[ttrpg-open-plan] 六项制作任务缺少明确授权的模型/token/时长/存储预算')
+    throw new SfProjectCopyError("/source_5ae9048d6e471b57879542a0", '[ttrpg-open-plan] 六项制作任务缺少明确授权的模型/token/时长/存储预算')
   }
   const definitions = [
     { taskKey: 'ttrpg.open.source-facts', skillId: bindings['ttrpg.open.source-facts'].skillId, lane: 'content', dependsOn: [],

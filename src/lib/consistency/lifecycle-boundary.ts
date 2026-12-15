@@ -1,3 +1,4 @@
+import { createConsistencySystemFindingV1 } from './finding-messages'
 import { isCanonFactV1 } from '../fact-ledger/canon-eligibility'
 import type { Chapter, Character, OutlineNode } from '../types'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
@@ -154,10 +155,10 @@ export async function readLifecycleAuditSnapshot(
   return { catalog, projected }
 }
 
-export function formatLifecycleCatalog(catalog: LifecycleCatalogEntry[]): string {
+export function formatLifecycleCatalog(catalog: LifecycleCatalogEntry[], options: { heading?: string } = {}): string {
   if (!catalog.length) return ''
   return [
-    '【角色存亡审计闭集（目标章开始前）】',
+    options.heading ?? '【角色存亡审计闭集（目标章开始前）】',
     ...catalog.slice(0, 120).map(item =>
       `- characterId=${item.characterId} | ${item.characterName} | status=dead | canonFactId=${item.factId}`),
   ].join('\n')
@@ -218,19 +219,10 @@ export function checkCharacterLifecycleBoundary(
     const dedupe = `${reference.characterId}:${quote}`
     if (seen.has(dedupe)) continue
     seen.add(dedupe)
-    findings.push({
-      category: '角色存亡时序',
-      severity: 'hard',
-      quote,
-      evidence: [{
-        sourceType: 'canon',
-        sourceId: state.fact.id ?? 0,
-        quote: state.fact.sourceQuote?.trim()
-          || `${state.characterName}｜存亡状态：dead`,
-      }],
-      reason: `“${state.characterName}”在本章开始前已由 Canon 标记为死亡，正文却让其作为存活角色正常行动。`,
-      suggestion: '改为尸体、回忆、梦境或转述语境；若角色确已复活，请先提取并确认新的 aliveStatus=alive 事实。',
-    })
+    findings.push(createConsistencySystemFindingV1({
+      severity: 'hard', quote,
+      evidence: [{ sourceType: 'canon', sourceId: state.fact.id ?? 0, quote: state.fact.sourceQuote?.trim() || '' }],
+    }, { kind: 'character-dead', params: { characterName: state.characterName, evidenceFallback: !state.fact.sourceQuote?.trim() } }))
   }
   return findings
 }

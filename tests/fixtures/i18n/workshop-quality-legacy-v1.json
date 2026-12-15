@@ -1,0 +1,94 @@
+{
+  "input": {
+    "generatedDraft": "林舟再次获得青铜钥匙。魔法源自太阳。他直接说出密门密码。",
+    "raw": "{\"advisories\":[{\"quote\":\"他直接说出密门密码\",\"reason\":\"作者保留的原因\",\"suggestion\":\"作者保留的建议\"}],\"cognitionReferences\":[{\"characterId\":1,\"knowledgeKey\":\"door-code\",\"quote\":\"他直接说出密门密码\"}],\"canonClaims\":[{\"factId\":9,\"proposedValue\":\"太阳\",\"quote\":\"魔法源自太阳\"}]}",
+    "knownCharacterNames": [
+      "林舟"
+    ],
+    "heldItems": [
+      {
+        "itemName": "青铜钥匙",
+        "quantity": 1,
+        "heldByName": "林舟",
+        "characterId": 1,
+        "evidence": [
+          {
+            "id": 1,
+            "projectId": 1,
+            "chapterId": 1,
+            "chapterTitle": "作者章节",
+            "action": "gain",
+            "itemName": "青铜钥匙",
+            "quantity": 1,
+            "heldByName": "林舟",
+            "characterId": 1,
+            "note": "",
+            "createdAt": 1
+          }
+        ]
+      }
+    ],
+    "cognition": {
+      "catalog": [
+        {
+          "characterId": 1,
+          "characterName": "林舟",
+          "knowledgeKey": "door-code",
+          "statement": "密门密码"
+        }
+      ],
+      "projected": []
+    },
+    "canonFacts": [
+      {
+        "id": 9,
+        "projectId": 1,
+        "subjectName": "世界",
+        "predicate": "magicSource",
+        "factKind": "state",
+        "value": "月潮",
+        "sourceType": "setting",
+        "status": "confirmed",
+        "valueType": "string",
+        "confidence": 1,
+        "sourceFingerprint": "fp",
+        "createdAt": 1,
+        "updatedAt": 1
+      }
+    ]
+  },
+  "evaluation": {
+    "gate": {
+      "status": "blocked",
+      "issues": [
+        {
+          "code": "held-item:0",
+          "message": "“青铜钥匙”在当前章之前已处于持有状态（持有人：林舟），正文又把它写成获得/拿到/捡到，可能造成重复获得。 引文：“林舟再次获得青铜钥匙。”"
+        },
+        {
+          "code": "cognition:0",
+          "message": "“林舟”在本章开始前没有获知“door-code”，正文出现了提前知情。 引文：“他直接说出密门密码”"
+        },
+        {
+          "code": "canon:0",
+          "message": "草案采用“太阳”，与作者确认的“世界｜magicSource：月潮”冲突。引文：“魔法源自太阳”"
+        }
+      ]
+    },
+    "advisories": [
+      {
+        "category": "其它",
+        "quote": "他直接说出密门密码",
+        "reason": "作者保留的原因",
+        "suggestion": "作者保留的建议"
+      }
+    ]
+  },
+  "errors": [
+    "必须先确认“现状扫描”。",
+    "必须先确认“现状扫描”。",
+    "必须先确认“现状扫描”。",
+    "必须先确认“现状扫描”。",
+    "当前节点没有可确认的产物。"
+  ]
+}

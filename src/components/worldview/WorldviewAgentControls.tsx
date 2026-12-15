@@ -1,5 +1,11 @@
-import AuthorLengthControl from '../shared/AuthorLengthControl'
-import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveAuthorLengthIntentV1, authorLengthInstructionNoticeV1,
+import { CandidateDraftSyncErrorV1 } from '../../lib/agent/candidate-draft-coordinator'
+import AuthorLengthControl, { AuthorLengthProgress } from '../shared/AuthorLengthControl'
+import { getLang, useTranslation } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
+import { worldFieldUiTranslator, worldFieldSavedExplanationV1 } from '../../i18n/world-field-ui'
+import { masterCandidateLabelV1 } from '../../i18n/master-candidate-label'
+import MasterFailure from '../agent/MasterFailure'
+import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveAuthorLengthIntentV1, authorLengthInstructionNoticeKeyV1,
   type AuthorLengthControlValueV1 } from '../../lib/ai/author-length-intent'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { WorldviewReceivedContentV2 } from '../../lib/agent/run/master-worldview-v2'
@@ -15,7 +21,7 @@ import {
 import type { FieldGenerationMode } from '../../lib/ai/field-generation-context'
 import type { Project } from '../../lib/types'
 import HarnessEvidencePanel from '../agent/HarnessEvidencePanel'
-import WorldviewFieldCandidateReview, { isWorldviewReviewViewV1, worldviewReviewSessionKeyV1, worldviewEditorSessionKeyV1, readWorldviewEditorSessionKeyV1, type WorldviewReviewViewV1, type WorldviewEditorCompositionV1 } from './WorldviewFieldCandidateReview'
+import WorldviewFieldCandidateReview, { worldviewEditDiagnostic, isWorldviewReviewViewV1, worldviewReviewSessionKeyV1, worldviewEditorSessionKeyV1, readWorldviewEditorSessionKeyV1, type WorldviewReviewViewV1, type WorldviewEditorCompositionV1 } from './WorldviewFieldCandidateReview'
 import CandidateSaveFeedback from '../agent/CandidateSaveFeedback'
 import { db } from '../../lib/db/schema'
 import { assertRecordInScope } from '../../lib/workspace/scope'
@@ -113,7 +119,7 @@ export default function WorldviewAgentControls({
   hasOtherPendingCandidates,
   onRunningChange,
   onAdopted,
-  buttonLabel = 'AI 生成',
+  buttonLabel,
   resizableInputs = false,
 }: {
   field: WorldviewAgentField
@@ -128,6 +134,7 @@ export default function WorldviewAgentControls({
   buttonLabel?: string
   resizableInputs?: boolean
 }) {
+  const { lang } = useTranslation(), t = worldFieldUiTranslator(lang)
   const [hint, setHint] = useState('')
   const [parameterValues, setParameterValues] = useState<Record<string, unknown>>({})
   const [systemOverride, setSystemOverride] = useState<string | null>(null)
@@ -135,7 +142,7 @@ export default function WorldviewAgentControls({
   const [mode, setMode] = useState<FieldGenerationMode>('expand')
   const [length, setLength] = useState<AuthorLengthControlValueV1>(AUTOMATIC_AUTHOR_LENGTH_V1)
   const [receivedContent, setReceivedContent] = useState<WorldviewReceivedContentV2 | null>(null)
-  const [receivedError, setReceivedError] = useState<string | null>(null)
+  const [receivedError, setReceivedError] = useState<{ cause: unknown } | null>(null)
   const [readingReceived, setReadingReceived] = useState(false)
   const receivedReadOwner = useRef(0)
   const receivedRunId = copilot.receivedWorldviewRun?.field === field ? copilot.receivedWorldviewRun.runId : null
@@ -151,13 +158,21 @@ export default function WorldviewAgentControls({
       const content = await copilot.readReceivedWorldviewContent()
       if (receivedReadOwner.current === owner) setReceivedContent(content)
     } catch (error) {
-      if (receivedReadOwner.current === owner) setReceivedError(error instanceof Error ? error.message : '暂时无法核对已收到的内容。')
+      if (receivedReadOwner.current === owner) setReceivedError({cause:error})
     } finally {
       if (receivedReadOwner.current === owner) setReadingReceived(false)
     }
   }
+  const otherFieldCandidate = copilot.pendingCandidates.find(item => ['world-origin.worldview-field','world-origin.worldview-field.v2'].includes(item.payload.skillId ?? '') && item.payload.worldviewField !== field)
+  const pendingFieldLabel = otherFieldCandidate ? masterCandidateLabelV1(lang,otherFieldCandidate.payload) : otherPendingWorldviewLabel ?? ''
   const candidateEventId = candidate?.event.id
   const visibleDraft = copilot.readVisibleCandidateDraft(candidateEventId)
+  const editIssue = visibleDraft?.status === 'blocked' && visibleDraft.error
+    ? worldviewEditDiagnostic(visibleDraft.error) : undefined
+  const failure = editIssue && copilot.errorCause instanceof CandidateDraftSyncErrorV1
+    && copilot.errorCause.cause instanceof Error && copilot.errorCause.cause.message === editIssue.message
+    ? new CandidateDraftSyncErrorV1(copilot.errorCause.key, editIssue)
+    : editIssue && copilot.error === editIssue.message ? editIssue : copilot.errorCause
   const legacyReview = candidate?.payload.skillId === 'world-origin.worldview-field'
   const legacyFence = useLegacyWorldviewReviewFence({field,project,activeGroupId,copilot,candidate:legacyReview?candidate:undefined,hasDraft:!!visibleDraft})
   const candidateBlocked = legacyReview ? legacyFence.candidateBlocked : copilot.busy
@@ -168,17 +183,19 @@ export default function WorldviewAgentControls({
     setMode(next)
     setLength(current => ({ ...current, basis: next === 'expand' ? 'additional-text' : 'final-text' }))
   }
-  let lengthError = ''
+  let lengthError: { cause: unknown } | null = null
   try { resolveAuthorLengthIntentV1({control:effectiveLength,basis,instruction:hint}) }
-  catch (error) { lengthError = error instanceof Error ? error.message : '篇幅要求无效。' }
+  catch (error) { lengthError = {cause:error} }
 
   const handleGenerate = async () => {
+    const locale = getLang()
     onRunningChange(true)
     try {
       const request = formatWorldviewFieldGenerationRequestV2({
         field,
         mode,
         hint,
+        locale,
       })
       await copilot.submitTargetedRequest(request, {
         agentId: 'world-origin',
@@ -194,7 +211,7 @@ export default function WorldviewAgentControls({
           ...(systemOverride === null ? {} : { systemOverride }),
           ...(userOverride === null ? {} : { userOverride }),
         },
-      })
+      }, locale)
     } finally {
       onRunningChange(false)
     }
@@ -213,7 +230,7 @@ export default function WorldviewAgentControls({
         <input
           value={hint}
           onChange={event => setHint(event.target.value)}
-          placeholder="给 AI 的补充说明（可选）"
+          placeholder={t('hint')}
           className="min-w-0 flex-1 basis-40 px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
         />
         <button
@@ -225,7 +242,7 @@ export default function WorldviewAgentControls({
           {copilot.busy
             ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
             : <Sparkles className="w-3.5 h-3.5" />}
-          {buttonLabel}
+          {buttonLabel ?? t(field==='divineDesign'?'generateFaith':field==='naturalResources'?'generateResourceDetails':'generate')}
         </button>
       </div>
 
@@ -241,54 +258,47 @@ export default function WorldviewAgentControls({
 
       <AuthorLengthControl value={effectiveLength} onChange={setLength} disabled={copilot.busy}
         basis={basis} allowBasisChoice={mode === 'expand'} plan={copilot.activeTaskLengthPlan}
-        notice={authorLengthInstructionNoticeV1(hint,basis)} />
-      {copilot.activeLengthProgress && <p role="status" className="text-xs text-text-secondary">
-        已保存 {copilot.activeLengthProgress.rounds} 轮完整稿，当前计入 {copilot.activeLengthProgress.words} 字。
-        {copilot.activeLengthProgress.status === 'revise-length' ? '正在按原要求调整字数…' : ''}
-      </p>}
+        noticeKey={authorLengthInstructionNoticeKeyV1(hint,basis)} />
+      {copilot.activeLengthProgress && <AuthorLengthProgress rounds={copilot.activeLengthProgress.rounds}
+        count={copilot.activeLengthProgress.words} status={copilot.activeLengthProgress.status} />}
 
       {lengthError && (
-        <p className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-warning">
-          {lengthError}
-        </p>
+        <MasterFailure cause={lengthError.cause} message={t('lengthInvalid')} className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-warning" />
       )}
 
       {copilot.error && (
-        <p className="rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
-          {copilot.error}
-        </p>
+        <MasterFailure error={copilot.error} cause={failure} className="rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error" />
       )}
 
       {!copilot.busy && copilot.endableWorldviewRun && !copilot.pendingCandidates.length && <div className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs">
-        <p>未完成任务 #{copilot.endableWorldviewRun.runId} 的原答和记录会保留；结束后可明确开始新任务，未知请求不会自动重发。</p>
-        <button type="button" onClick={() => { void copilot.endInterruptedWorldviewRun() }} className="mt-1 text-accent">结束此未完成任务</button>
+        <p>{t('endUnfinishedNotice',{run:String(copilot.endableWorldviewRun.runId)})}</p>
+        <button type="button" onClick={() => { void copilot.endInterruptedWorldviewRun() }} className="mt-1 text-accent">{t('endUnfinished')}</button>
       </div>}
       {receivedRunId != null && !copilot.busy && !copilot.pendingCandidates.length && <div className="rounded border border-border bg-bg-surface px-3 py-2 text-xs">
         <button type="button" disabled={readingReceived} onClick={() => { void readReceived() }} className="text-accent">
-          {readingReceived ? '正在读取已收到的内容…' : '查看已收到的内容'}
+          {t(readingReceived ? 'readingReceived' : 'viewReceived')}
         </button>
-        <p className="mt-1 text-text-secondary">上次未完成任务 #{receivedRunId} 保存的公开内容仅供核对，不是可采纳候选。</p>
-        {receivedError && <p role="alert" className="mt-1 text-error">{receivedError}</p>}
+        <p className="mt-1 text-text-secondary">{t('receivedNotice',{run:String(receivedRunId)})}</p>
+        {receivedError && <MasterFailure cause={receivedError.cause} message={t('receivedReadFailed')} className="mt-1 text-error" />}
         {receivedContent && <div>
           {receivedContent.kind === 'prefix' || receivedContent.completion !== 'complete'
-            ? <p role="status" className="mt-1 text-warning">回答未完整完成；以下仅为已经收到并保存的内容，不会自动重发。</p>
-            : <p className="mt-1 text-text-secondary">原答未通过候选校验，原文保留如下。</p>}
+            ? <p role="status" className="mt-1 text-warning">{t('partialResponse')}</p>
+            : <p className="mt-1 text-text-secondary">{t('invalidResponse')}</p>}
           {receivedContent.text
-            ? <pre role="region" aria-label="已收到的原始内容" tabIndex={0} className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-2">{receivedContent.text}</pre>
-            : <p className="mt-1 text-text-secondary">服务未返回可显示的公开正文。</p>}
+            ? <pre role="region" aria-label={t('receivedAria')} tabIndex={0} className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-2">{receivedContent.text}</pre>
+            : <p className="mt-1 text-text-secondary">{t('noPublicContent')}</p>}
         </div>}
       </div>}
       <CopilotGenerationStatus busy={copilot.busy && !copilot.pendingCandidates.length} onStop={copilot.stop} />
 
       {hasOtherPendingCandidates && (
         <p className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-          主 Agent 还有其他待确认候选，请先在右侧副驾中处理。
-        </p>
+          {t('otherPending')}</p>
       )}
 
       {!candidate && otherPendingWorldviewLabel && (
         <p className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-          “{otherPendingWorldviewLabel}”还有待确认候选，请先处理后再生成其他字段。
+          {t('otherFieldPending',{label:pendingFieldLabel})}
         </p>
       )}
 
@@ -296,22 +306,20 @@ export default function WorldviewAgentControls({
         <section className="border border-accent/30 bg-bg-surface p-4 rounded-lg">
           <div className="mb-2 flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-text-primary">待确认 · {candidate.payload.label}</h3>
+              <h3 className="text-sm font-semibold text-text-primary">{t('pendingHeading',{label:masterCandidateLabelV1(lang,candidate.payload)})}</h3>
               {candidate.payload.worldviewFieldOperation && (
                 <p className="mt-0.5 text-[10px] text-text-muted">
-                  模式：{{
-                    create: '新建', expand: '扩写', rewrite: '重写', polish: '润色',
-                  }[candidate.payload.worldviewFieldOperation]}
+                  {t('mode',{mode:t(('mode_'+candidate.payload.worldviewFieldOperation) as 'mode_create'|'mode_expand'|'mode_rewrite'|'mode_polish')})}
                   {candidate.payload.worldviewFieldOutputBudget
-                    ? ` · 输出上限 ${candidate.payload.worldviewFieldOutputBudget.effectiveMaxTokens.toLocaleString()} tokens`
+                    ? t('outputLimit',{tokens:formatNumber(lang,candidate.payload.worldviewFieldOutputBudget.effectiveMaxTokens)})
                     : ''}
                 </p>
               )}
             </div>
             <span className="text-[11px] text-text-muted">
               {candidate.payload.contextEvidence
-                ? `参考资料约 ${candidate.payload.contextEvidence.estimatedInputTokens.toLocaleString()} tokens（非实际用量）`
-                : `${candidate.payload.contextSources.length} 个输入来源`}
+                ? t('estimatedSources',{tokens:formatNumber(lang,candidate.payload.contextEvidence.estimatedInputTokens)})
+                : t('sourceCount',{count:candidate.payload.contextSources.length})}
             </span>
           </div>
           <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope}
@@ -335,21 +343,21 @@ export default function WorldviewAgentControls({
           </CandidateSaveFeedback>
           {visibleDraft && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-              <p role={visibleDraft.error ? 'alert' : 'status'} className={visibleDraft.error ? 'text-error' : 'text-text-muted'}>
-                {visibleDraft.error ?? (visibleDraft.status === 'discarding' ? '正在读取已保存候选…' : '正在保存当前候选编辑…')}
-              </p>
+              {visibleDraft.error
+                ? <MasterFailure error={visibleDraft.error} cause={editIssue} message={editIssue ? undefined : t('candidateEditFailed')} className="text-error" />
+                : <p role="status" className="text-text-muted">{t(visibleDraft.status === 'discarding' ? 'readingSaved' : 'savingEdits')}</p>}
               <button type="button" className="text-text-secondary underline disabled:opacity-50"
                 disabled={candidateBlocked || visibleDraft.status === 'discarding'}
                 onMouseDown={event => { if (event.button === 0) event.preventDefault() }}
                 onClick={() => { if (candidateEventId != null && currentSession()) void copilot.discardVisibleCandidateDraft(candidateEventId) }}>
-                放弃未保存修改
-              </button>
+                {t('discardEdits')}</button>
             </div>
           )}
-          {candidate.payload.worldviewFieldV2 && <p role="status" className="mb-2 text-xs text-text-secondary">
-            当前计入 {candidate.payload.worldviewFieldV2.lengthObservation.measuredWords} 字；
-            {candidate.payload.worldviewFieldV2.reason}
-          </p>}
+          {candidate.payload.worldviewFieldV2 && <div className="mb-2 text-xs text-text-secondary">
+            <p role="status">{t('counted',{count:formatNumber(lang,candidate.payload.worldviewFieldV2.lengthObservation.measuredWords)})}
+              {worldFieldSavedExplanationV1(lang,candidate.payload) ?? t(({ready:'outcome_ready','needs-attention':'outcome_needsAttention','author-edited':'outcome_authorEdited'} as const)[candidate.payload.worldviewFieldV2.disposition])}</p>
+            <details><summary>{t('storedExplanation')}</summary><pre data-i18n-original-diagnostic="world-field-outcome" className="whitespace-pre-wrap break-words">{candidate.payload.worldviewFieldV2.reason}</pre></details>
+          </div>}
           <HarnessEvidencePanel
             contextEvidence={candidate.payload.contextEvidence}
             lifecycle={candidate.lifecycle}
@@ -364,8 +372,7 @@ export default function WorldviewAgentControls({
               className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary rounded disabled:opacity-50"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              拒绝
-            </button>
+              {t('reject')}</button>
             <button
               type="button"
               disabled={candidateBlocked || Boolean(visibleDraft)}
@@ -376,8 +383,7 @@ export default function WorldviewAgentControls({
               {copilot.busy
                 ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 : <Check className="h-3.5 w-3.5" />}
-              采纳
-            </button>
+              {t('adopt')}</button>
           </div>
         </section>
       )}

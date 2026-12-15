@@ -1,3 +1,5 @@
+import { getProjectCopy } from '../i18n/project-copy-browser'
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /**
  * 世界节点（世界树）store
  * 支持多世界/多位面的树形管理
@@ -92,7 +94,7 @@ export const useWorldNodeStore = create<WorldNodeStore>((set, get) => ({
     const scope = await resolveScopeLike(data.projectId)
     const worldGroupId = data.worldGroupId === undefined ? get().activeWorldGroupId : data.worldGroupId
     const result = await applyWorldNodeChange(scope, { kind: 'create', data: { ...data, worldGroupId } })
-    if (!result) throw new Error('[WorldNode] 无法创建世界节点')
+    if (!result) throw new SfProjectCopyError("/source_22c74df2b27011216adeddcc", '[WorldNode] 无法创建世界节点')
     await get().loadNodes(scope, get().activeWorldGroupId)
     return result.nodeId
   },
@@ -181,6 +183,7 @@ export const useWorldNodeStore = create<WorldNodeStore>((set, get) => ({
   },
 
   ensureRootWorld: async (scopeInput, worldGroupId: number | null = null) => {
+    const copy = getProjectCopy()
     const scope = await resolveScopeLike(scopeInput)
     // 互斥锁：防止 React StrictMode 下两次 useEffect 同时执行导致双根世界
     // key 含 worldGroupId，避免不同世界组互相阻塞
@@ -201,8 +204,8 @@ export const useWorldNodeStore = create<WorldNodeStore>((set, get) => ({
         const root = stampNewRecord(scope, 'worldNodes', {
           projectId: scope.projectId,
           parentId: null,
-          name: '主世界',
-          description: '故事发生的主要世界',
+          name: copy.text('/source_7c6b6e9124bfc132929988bf'),
+          description: copy.text('/source_fc2677dbcf1174f0856e7375'),
           sortOrder: 0,
           icon: '🌍',
           worldGroupId,

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TextAdventureQuestScriptArtifact } from '../adventure/quest-settlement'
 import {
   compileAdventureModuleV1,
@@ -70,8 +72,8 @@ export interface ProductAdapterBuildResultV1 {
   town?: NonNullable<ProductRuntimePackageV1['town']>
 }
 
-function fail(message: string): never {
-  throw new Error(`[product-production-adapter] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_de543925849d85dbd036df29", `[product-production-adapter] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function interactionModules(input: ProductAdapterBuildInputV1) {
@@ -160,7 +162,7 @@ const ADAPTERS = new Map<ProductionProductKindV1, UpperProductProductionAdapterV
     // is an author intent, not proof that the adapter is commercially ready.
     enabledCapabilities: ['narrative', 'ttrpg', 'presentation'], commercialReady: false,
     buildModules: input => {
-      if (!input.ttrpg) fail('TTRPG adapter 缺少已验证 RulePack/Campaign compiler 输出')
+      if (!input.ttrpg) fail(new SfProjectCopyText("/source_74efd93a661f314cec060270",'TTRPG adapter 缺少已验证 RulePack/Campaign compiler 输出'))
       return {
         adapterId: 'storyforge.product.ttrpg.v1',
         commercialReady: false,
@@ -178,10 +180,10 @@ export function resolveUpperProductProductionAdapterV1(
   productType: ProductionProductKindV1,
 ): UpperProductProductionAdapterV1 {
   if (productType === 'text-open-world') {
-    fail('文字开放世界已下线通用节点 adapter；必须使用专属 Creator P0-P10 / V1-V3 生产链')
+    fail(new SfProjectCopyText("/source_2de5332ba3346d7d842be446",'文字开放世界已下线通用节点 adapter；必须使用专属 Creator P0-P10 / V1-V3 生产链'))
   }
   const resolved = ADAPTERS.get(productType)
-  if (!resolved) fail(`未知产品:${productType}`)
+  if (!resolved) fail(((sfDetailP0)=>new SfProjectCopyText("/source_633be37638fb473a8719e0cd",`未知产品:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(productType)))
   return resolved
 }
 
@@ -191,7 +193,7 @@ export function buildUpperProductModulesV1(input: ProductAdapterBuildInputV1): P
   if (result.adapterId !== resolved.id
     || result.commercialReady !== (resolved.commercialReady && input.brief.qualityProfile === 'commercial-candidate')
     || result.enabledCapabilities.join(',') !== resolved.enabledCapabilities.join(',')) {
-    fail(`产品 adapter 返回合同不一致:${resolved.id}`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_447ad91a23802e3e55ad16cd",`产品 adapter 返回合同不一致:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(resolved.id)))
   }
   return structuredClone(result)
 }

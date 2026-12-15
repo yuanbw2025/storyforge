@@ -1,0 +1,338 @@
+{
+  "schema": "storyforge.i18n-action-corrected-tutorial-capture.v1",
+  "date": "2026-12-12",
+  "baseCommit": "56293c70b",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locales": [
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "names": [
+    "openworld-source",
+    "openworld-brief",
+    "openworld-scale",
+    "openworld-confirmation",
+    "openworld-model-budget"
+  ],
+  "files": [
+    {
+      "name": "openworld-source",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/openworld-source.png",
+      "sha256": "072b7e841bac892729b62d994c8a15bf71ac19a8181fd14e58ce308475f03c72",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Build and playtest"
+    },
+    {
+      "name": "openworld-source",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/openworld-source.png",
+      "sha256": "31e7a3143d7cdb72487a57711e76491b243ffb89b2867673952f48138bc9f45e",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Création et test de jeu"
+    },
+    {
+      "name": "openworld-source",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/openworld-source.png",
+      "sha256": "2e0b2dcd71f8427eca8fafd66f3064dcad8d1fdbc3491c3932979f0dfff26712",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Erstellen und probespielen"
+    },
+    {
+      "name": "openworld-source",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/openworld-source.png",
+      "sha256": "9d0e9a4778680f12aca32842f6ced780bf49f668be155e8abfab811594d93ca9",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Creazione e prova di gioco"
+    },
+    {
+      "name": "openworld-source",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/openworld-source.png",
+      "sha256": "0f659489a0c2c9901e35f794a20b3d943794212a6f81e10ae24515535db017a8",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Creación y pruebas de juego"
+    },
+    {
+      "name": "openworld-brief",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/openworld-brief.png",
+      "sha256": "66d4728acf1f531314b35965bdab184556f33af3306eda4fde3ebf9a908235cf",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Build and playtest"
+    },
+    {
+      "name": "openworld-scale",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/openworld-scale.png",
+      "sha256": "fbe217aea16eb89a5d32d9e54c32f13685b691e7510901694b56d9451f913bbe",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Build and playtest"
+    },
+    {
+      "name": "openworld-confirmation",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/openworld-confirmation.png",
+      "sha256": "d4eef32bf0df50c97ea5318919d96b4bc6ddb3b193d6648c8cdea6177757a4ad",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Build and playtest"
+    },
+    {
+      "name": "openworld-brief",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/openworld-brief.png",
+      "sha256": "24dab8f01c4b45ff197ea8617fab0c1845861a8b56c84719052215421d6574e6",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Création et test de jeu"
+    },
+    {
+      "name": "openworld-scale",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/openworld-scale.png",
+      "sha256": "43723df9c5e5c66ec5d1f47f52e9c7a599ba4f82b07a401d9eaff7e21c5994b6",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Création et test de jeu"
+    },
+    {
+      "name": "openworld-confirmation",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/openworld-confirmation.png",
+      "sha256": "ae4b683e034097dcab7ea127a066b0a2359c6a38f51b84f23edb76e6a77ac616",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Création et test de jeu"
+    },
+    {
+      "name": "openworld-brief",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/openworld-brief.png",
+      "sha256": "62db6ac6cebe99c35296ea9095146d93d05d1dfa898e3ca42e0d568ccaf352fe",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Erstellen und probespielen"
+    },
+    {
+      "name": "openworld-scale",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/openworld-scale.png",
+      "sha256": "3bbeb261b51e7f92775d80a55718425dd86a1c5e94630e4bd4d346a6d18790b7",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Erstellen und probespielen"
+    },
+    {
+      "name": "openworld-confirmation",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/openworld-confirmation.png",
+      "sha256": "1bc27c3c8de962487cc7c2e0a2b3704dc8c1c1ed79f7aaf34cc580937bb6ae7e",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Erstellen und probespielen"
+    },
+    {
+      "name": "openworld-brief",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/openworld-brief.png",
+      "sha256": "b09548a23bdd7710e83667801400232218256ae3844022d8352adc43d6c2c489",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Creazione e prova di gioco"
+    },
+    {
+      "name": "openworld-scale",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/openworld-scale.png",
+      "sha256": "5bb1d714499137de32e96d0971da22dc77ed2cdc021ba0e682ceb476a23d0876",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Creazione e prova di gioco"
+    },
+    {
+      "name": "openworld-confirmation",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/openworld-confirmation.png",
+      "sha256": "2079f8669033ab3a2e914a6d5c922e37d6ce2e7069286ae406b08caba4e462df",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Creazione e prova di gioco"
+    },
+    {
+      "name": "openworld-brief",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/openworld-brief.png",
+      "sha256": "8cca2de8e55f6f85a599cc4dfd40fca17edc9bf8ca2e0db0d5c055a86d4ead95",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Creación y pruebas de juego"
+    },
+    {
+      "name": "openworld-scale",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/openworld-scale.png",
+      "sha256": "24c8546c2c794e5ba8ecb5e95ed21c5b61383c6f949abdc5fba500f43f90e78e",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Creación y pruebas de juego"
+    },
+    {
+      "name": "openworld-confirmation",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/openworld-confirmation.png",
+      "sha256": "76edf3537a8bd04361ee1500e383a8d81fd4e732555ae20b790d38df022f3b88",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Creación y pruebas de juego"
+    },
+    {
+      "name": "openworld-model-budget",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/openworld-model-budget.png",
+      "sha256": "2904b3f45bc4c62ad040e68bb80ea7776616a5e2400a4e9b58d3a1dfbde600b8",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Build and playtest"
+    },
+    {
+      "name": "openworld-model-budget",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/openworld-model-budget.png",
+      "sha256": "0510f4e9fa34e646e1f121c7ae519db6e307f3ac2b27123076a0c0b45876ce86",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Création et test de jeu"
+    },
+    {
+      "name": "openworld-model-budget",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/openworld-model-budget.png",
+      "sha256": "0b6900272d4f329c9e0e71214c11b18a2c0426625a3c9bf8f81294b91ce1458d",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Erstellen und probespielen"
+    },
+    {
+      "name": "openworld-model-budget",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/openworld-model-budget.png",
+      "sha256": "f43613becbb1e642c382c4d3b02364503519a30c6175e0738f5c5b178dc5b6f2",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Creazione e prova di gioco"
+    },
+    {
+      "name": "openworld-model-budget",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/openworld-model-budget.png",
+      "sha256": "3e2c575b07b88599709582d13ff7571775fbd4e88db9d10f57f456ceeac25d29",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Creación y pruebas de juego"
+    }
+  ],
+  "sourceFixture": {
+    "scope": {
+      "projectId": 1,
+      "worldId": 1,
+      "workId": 1
+    },
+    "release": {
+      "id": 1,
+      "contentHash": "9bec2906daaa618cbe67c2db36e236ec305c790111d92c530107bec01de9082b"
+    }
+  },
+  "sharedAuthorDraftLanguage": "en",
+  "masterSha256": "ef2ca6fc1920ccacaee4bdf736d223501a86be6887d2f0d7af3d1e2f89819b86",
+  "sourceHashes": [
+    {
+      "path": "src/pages/TextGameDevelopmentPage.tsx",
+      "sha256": "193f746fa9732e5838b602f00561b99e513440f658dc02a84e7279b63ae836a7"
+    },
+    {
+      "path": "src/lib/open-world/creator-source.ts",
+      "sha256": "f400e3338efa994d751583c9dc59829b7e4772e0ba76ffe15b1915f345b7cff0"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorStudio.tsx",
+      "sha256": "23e69094f201f73affcaed44a0d0770a1d5c28969464302fb23c6cff79c92f55"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx",
+      "sha256": "31c3a82c85046a7d95973176be73905fe1d5acce78b78cc1858876e1b1e855d5"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorWorkflow.tsx",
+      "sha256": "07ad9fd97ab729c8030f0c55bd61c1a42ffea5f0c2954b5a8275ad065cb89ecb"
+    },
+    {
+      "path": "src/lib/open-world/creator-production-preflight.ts",
+      "sha256": "b8ef04646f76d41fe6e4886e8fcb1a445227d779089754b04fd315e78ddad633"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx",
+      "sha256": "9652eddce6fc60823817f056c09e605cecd76dd0ac1a20817c9026cd316cebcd"
+    }
+  ],
+  "checks": {
+    "actualNativeSourceMessages": 35,
+    "actualNativeActionButtons": 10,
+    "actualNativeBudgetMessages": 20,
+    "sourceDisplayDataUnchanged": true,
+    "briefDisplayDataUnchanged": true,
+    "budgetDisplayDataUnchanged": true,
+    "oneSourceFixture": true,
+    "oneEnglishBriefConfirmation": true,
+    "productionNeverAuthorized": true,
+    "realModelCalls": 0,
+    "translationApiCalls": 0,
+    "headless": true,
+    "devServerAutoOpenSuppressed": true,
+    "storageSnapshotsSaved": true,
+    "visibleFixedHan": 0,
+    "errors": [],
+    "blocked": []
+  },
+  "wholeProjectAccepted": false
+}

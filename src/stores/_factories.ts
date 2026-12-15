@@ -1,3 +1,5 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
+import { HistoryGuardErrorV1 } from '../lib/history/guard-errors'
 /**
  * Store 工厂集合
  * ------------------------------------------------------------
@@ -61,6 +63,7 @@ interface SingletonSave<T> {
 export type ProjectSingletonStore<K extends string, T extends ProjectScopedRecord> = {
   loading: boolean
   loadError: string | null
+  loadErrorCause?: Error | null
   loadedScope: WorkspaceScope | null
   /** 当前加载的世界组（null = 单世界 / 未指定，Phase 25.4） */
   activeWorldGroupId: number | null
@@ -76,6 +79,7 @@ interface HistoryAuthorSaveV1 {
 export interface HistoryAuthorSingletonStateV1 {
   loadedHistoryAuthorOrigin: HistoryAuthorOriginV1 | null
   loadedHistoryAuthorSelection: HistoryAuthorSelectionV1 | null
+  historyLoadFailureV1: { origin: HistoryAuthorOriginV1; selection: HistoryAuthorSelectionV1; cause: unknown } | null
   loadForHistoryAuthorV1: (input: { origin: HistoryAuthorOriginV1; selection: HistoryAuthorSelectionV1 }) => Promise<void>
   saveForHistoryAuthorV1: HistoryAuthorSaveV1
 }
@@ -100,7 +104,7 @@ function historyRootTransactionV1(): Transaction | undefined {
 function historyRootCompletionV1(root: Transaction): Promise<void> {
   const completion = new Dexie.Promise<void>((resolve, reject) => {
     root.on('complete', resolve)
-    root.on('abort', () => reject(root.idbtrans.error ?? new Error('历史保存的原事务已回滚')))
+    root.on('abort', () => reject(root.idbtrans.error ?? new HistoryGuardErrorV1('transactionRolledBack')))
   })
   void completion.catch(() => undefined)
   return completion
@@ -112,10 +116,10 @@ function assertHistoryTransactionV1(transaction: Transaction, native: IDBTransac
   if (transaction.db !== db || !transaction.active || !native || transaction.idbtrans !== native
     || root.db !== db || !root.active || root.idbtrans !== native || (write && transaction.mode !== 'readwrite')
     || tables.some(table => !transaction.storeNames.includes(table.name) || !native.objectStoreNames.contains(table.name))) {
-    throw new Error('历史保存或读取的原事务已失效或缺少作用域表')
+    throw new HistoryGuardErrorV1('transactionInvalid')
   }
   const current = Dexie.currentTransaction
-  if (current && (current.db !== db || current.idbtrans !== native)) throw new Error('历史保存或读取的原事务已变化')
+  if (current && (current.db !== db || current.idbtrans !== native)) throw new HistoryGuardErrorV1('transactionChanged')
 }
 
 function sameHistoryOriginV1(left: HistoryAuthorOriginV1, right: HistoryAuthorOriginV1): boolean {
@@ -141,7 +145,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
 ) {
   const { table, key, defaults } = options
   const historyAuthoring = options.historyAuthoring === true
-  if (historyAuthoring && (table !== 'histories' || key !== 'history')) throw new Error('历史作者接口只允许历史单例启用')
+  if (historyAuthoring && (table !== 'histories' || key !== 'history')) throw new HistoryGuardErrorV1('singletonOnly')
   // 必要的强转：TS 无法从字符串 key 静态推导出 `db[table]` 的元素类型，
   // 但运行时 Dexie 会保证 table 里存的是 T。调用方在 `table` 字段上受
   // `DbTableKey` 约束，不会传错表名；记录类型交给返回类型控制。
@@ -197,11 +201,11 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
             .then(groups => groups.some(row => row.id === groupId))
         return group.then(valid => {
           check()
-          if (!valid) throw new Error('历史分区不属于指定 World')
+          if (!valid) throw new HistoryGuardErrorV1('singletonGroupOutsideWorld')
           return readOwnedRowsInTransactionV1<History>(transaction, scope, 'histories', { owner: 'world' }).then(rows => {
             check()
             const matches = rows.filter(row => (row.worldGroupId ?? null) === groupId)
-            if (matches.length > 1) throw new Error('该历史分区有多条单例记录，请先核对原始数据')
+            if (matches.length > 1) throw new HistoryGuardErrorV1('singletonNotUnique')
             return { scope, record: matches[0] ?? null }
           })
         })
@@ -210,7 +214,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
     const readCommittedAuthor = (origin: HistoryAuthorOriginV1, selection: HistoryAuthorSelectionV1) =>
       db.transaction('r', authorTables(origin), () => {
         const transaction = Dexie.currentTransaction
-        if (!transaction) throw new Error('历史读取缺少原事务')
+        if (!transaction) throw new HistoryGuardErrorV1('readTransactionMissing')
         // Every helper returns the Dexie chain; no native async bridge can let
         // the original native transaction finish between owner and row reads.
         return readAuthorPartition(origin, selection, transaction).then(result => result.record)
@@ -221,7 +225,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
     const publishAuthor = (request: number, origin: HistoryAuthorOriginV1, selection: HistoryAuthorSelectionV1, record: History | null) => {
       if (!ownsAuthorView(request, origin, selection)) return
       set({
-        [key]: record, loading: false, loadError: null,
+        [key]: record, loading: false, loadError: null, historyLoadFailureV1: null,
         loadedScope: origin.kind === 'work' ? { ...origin.scope } : null,
         activeWorldGroupId: selection.kind === 'partition' ? selection.worldGroupId : null,
         loadedHistoryAuthorOrigin: copyHistoryAuthorOriginV1(origin),
@@ -230,21 +234,24 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
     }
     const failAuthorLoad = (request: number, error: unknown) => {
       if (request === loadRequest) set({ loading: false, loadedScope: null,
-        loadedHistoryAuthorOrigin: null, loadError: error instanceof Error ? error.message : String(error) } as unknown as Partial<State>)
+        loadedHistoryAuthorOrigin: null, loadError: error instanceof Error ? error.message : String(error),
+        historyLoadFailureV1: historyView?.request === request ? { origin: copyHistoryAuthorOriginV1(historyView.origin),
+          selection: copyHistoryAuthorSelectionV1(historyView.selection), cause: error } : null } as unknown as Partial<State>)
     }
     const authorActions: HistoryAuthorSingletonStateV1 = {
       loadedHistoryAuthorOrigin: null,
       loadedHistoryAuthorSelection: null,
+      historyLoadFailureV1: null,
       loadForHistoryAuthorV1: input => {
         try {
-          historyAuthorRecordV1(input, ['origin', 'selection'], '读取')
+          historyAuthorRecordV1(input, ['origin', 'selection'], { key: 'read' })
           const origin = copyHistoryAuthorOriginV1(input.origin)
           const selection = copyHistoryAuthorSelectionV1(input.selection)
           const prior = historyView
           const preserve = prior && sameHistoryOriginV1(prior.origin, origin) && sameHistorySelectionV1(prior.selection, selection)
           const request = ++loadRequest
           historyView = { request, origin, selection }
-          set({ loading: true, loadError: null, loadedScope: null, loadedHistoryAuthorOrigin: null,
+          set({ loading: true, loadError: null, historyLoadFailureV1: null, loadedScope: null, loadedHistoryAuthorOrigin: null,
             loadedHistoryAuthorSelection: copyHistoryAuthorSelectionV1(selection), ...(!preserve ? { [key]: null } : {}) } as unknown as Partial<State>)
           const root = historyRootTransactionV1()
           const completion = root ? historyRootCompletionV1(root) : null
@@ -259,22 +266,22 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
       },
       saveForHistoryAuthorV1: ((input: HistoryAuthorSaveInputV1 & { confirmation?: LocalSaveIntentV1 }) => {
         try {
-          historyAuthorRecordV1(input, ['origin', 'selection', 'patch', 'confirmation'], '保存')
+          historyAuthorRecordV1(input, ['origin', 'selection', 'patch', 'confirmation'], { key: 'save' })
           const origin = copyHistoryAuthorOriginV1(input.origin)
           const selection = copyHistoryAuthorSelectionV1(input.selection)
-          if (selection.kind !== 'partition') throw new Error('历史一览为只读，不能保存')
+          if (selection.kind !== 'partition') throw new HistoryGuardErrorV1('overviewReadOnly')
           const patch = copyHistoryTextPatchV1(input.patch)
           const confirmation = input.confirmation ? structuredClone(input.confirmation) : undefined
           const proof = confirmation ? historyTextSaveRequestV1(patch, confirmation) : undefined
           if (proof && (proof.identity.table !== 'histories' || origin.kind !== 'work'
             || proof.identity.projectId !== origin.scope.projectId || proof.identity.worldId !== origin.scope.worldId
             || proof.identity.workId !== origin.scope.workId || proof.identity.worldGroupId !== selection.worldGroupId))
-            throw new Error('历史保存字段或作用域凭据无效。')
+            throw new HistoryGuardErrorV1('singletonProofInvalid')
           const tables = authorTables(origin)
           const ambient = Dexie.currentTransaction
           if (ambient && (ambient.db !== db || ambient.mode !== 'readwrite' || !ambient.active
-            || tables.some(table => !ambient.storeNames.includes(table.name)))) throw new Error('历史保存缺少原写事务或完整作用域表')
-          if (proof && ambient) throw new Error('历史本机保存确认需要独立提交，不能确认未提交的外层事务。')
+            || tables.some(table => !ambient.storeNames.includes(table.name)))) throw new HistoryGuardErrorV1('writeTransactionIncomplete')
+          if (proof && ambient) throw new HistoryGuardErrorV1('singletonCommitIndependent')
           const native = ambient?.idbtrans
           const root = historyRootTransactionV1()
           const completion = root ? historyRootCompletionV1(root) : null
@@ -296,7 +303,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
                   const ts = now()
                   const written = current?.id != null
                     ? history.update(current.id, { ...patch, updatedAt: ts }).then(count => {
-                      check(); if (!count) throw new Error('历史保存目标已不存在'); return current.id!
+                      check(); if (!count) throw new HistoryGuardErrorV1('singletonMissing'); return current.id!
                     })
                     : history.add(stampNewRecord(scope, 'histories', {
                       ...HISTORY_TEXT_DEFAULTS_V1, ...patch, projectId: scope.projectId, worldGroupId: selection.worldGroupId,
@@ -313,7 +320,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
             if (ambient) return write(ambient)
             return db.transaction('rw', tables, () => {
               const transaction = Dexie.currentTransaction
-              if (!transaction) throw new Error('历史保存缺少原事务')
+              if (!transaction) throw new HistoryGuardErrorV1('writeTransactionMissing')
               return write(transaction)
             })
           }
@@ -350,7 +357,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
         const request = ++loadRequest
         loadingScope = null
         historyView = null
-        set({ loading: true, loadError: null, loadedScope: null, activeWorldGroupId: worldGroupId,
+        set({ loading: true, loadError: null, loadErrorCause: null, ...(historyAuthoring ? { historyLoadFailureV1: null } : {}), loadedScope: null, activeWorldGroupId: worldGroupId,
           ...(historyAuthoring ? { loadedHistoryAuthorOrigin: null, loadedHistoryAuthorSelection: null } : {}) } as Partial<State> as State)
         try {
           const scope = await resolveScopeLike(scopeInput)
@@ -364,7 +371,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
             : scopedRows.find(r => (r as { worldGroupId?: number | null }).worldGroupId === worldGroupId)
           if (request === loadRequest) set({ [key]: record ?? null, loadedScope: scope } as unknown as Partial<State> as State)
         } catch (cause) {
-          if (request === loadRequest) set({ loadError: cause instanceof Error ? cause.message : String(cause) } as Partial<State> as State)
+          if (request === loadRequest) set({ loadError: cause instanceof Error ? cause.message : String(cause), loadErrorCause: cause instanceof Error ? cause : null } as Partial<State> as State)
           throw cause
         } finally {
           if (request === loadRequest) { loadingScope = null; set({ loading: false } as Partial<State> as State) }
@@ -379,9 +386,9 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
         const rulesForm = confirmation?.kind === 'creative-rules-form-v1' ? { ...confirmation, expected: structuredClone(confirmation.expected) } : undefined
         const proof = confirmation?.kind === 'natural-field-local-save-v1' ? structuredClone(confirmation) : undefined
         const confirmed = Boolean(proof || geographyProof || rulesForm)
-        if (geographyProof && (table !== 'geographies' || typeof targetScope !== 'object')) throw new Error('地理保存凭据无效。')
-        if ((proof || rulesForm) && (table !== 'creativeRules' || typeof targetScope !== 'object')) throw new Error('本机保存字段或作用域凭据无效。')
-        if (confirmed && Dexie.currentTransaction) throw new Error('本机保存确认需要独立提交事务。')
+        if (geographyProof && (table !== 'geographies' || typeof targetScope !== 'object')) throw new SfProjectCopyError("/source_a90ab61274eb59ae9b1b9c33", '地理保存凭据无效。')
+        if ((proof || rulesForm) && (table !== 'creativeRules' || typeof targetScope !== 'object')) throw new SfProjectCopyError("/source_e9cdec0054fc07e7dc46d712", '本机保存字段或作用域凭据无效。')
+        if (confirmed && Dexie.currentTransaction) throw new SfProjectCopyError("/source_369d77103de0a67912cd8c8c", '本机保存确认需要独立提交事务。')
         const proofRequest = proof ? creativeRuleSaveRequestV1(data as Record<string, unknown>, targetScope as WorkspaceScope, proof) : undefined
         const geographyFields = geographyProof ? geographyFormRequestV1(data as Record<string, unknown>, targetScope as WorkspaceScope) : undefined
         const rulesFormFields = rulesForm ? creativeRulesFormFieldsV1(data as Record<string, unknown>, targetScope as WorkspaceScope) : undefined
@@ -393,7 +400,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
         const suppliedGroup = (data as { worldGroupId?: number | null }).worldGroupId
         const groupId = spec.worldScoped ? (suppliedGroup !== undefined ? suppliedGroup : state.activeWorldGroupId) : null
         const pendingProjectId = data.projectId ?? (memoryCurrent as { projectId?: number } | null)?.projectId
-        if (pendingProjectId == null) throw new Error('单例保存缺少工作区')
+        if (pendingProjectId == null) throw new SfProjectCopyError("/source_ccfed8b9a032ba583c7a4fe2", '单例保存缺少工作区')
         // Start scope resolution before queue admission, never after a later owner switch.
         const scopeInput = typeof targetScope === 'object' ? { ...targetScope } : targetScope ?? pendingProjectId
         const scopePromise = resolveScopeLike(scopeInput)
@@ -406,9 +413,9 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
           persist: async () => {
             const projectId = pendingProjectId
             const scope = await scopePromise
-            if (scope.projectId !== projectId) throw new Error('单例保存目标与工作区作用域不一致')
+            if (scope.projectId !== projectId) throw new SfProjectCopyError("/source_66212800af47b319e2ba6dec", '单例保存目标与工作区作用域不一致')
             if (groupId != null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' })) {
-              throw new Error('单例保存世界组不属于指定作用域')
+              throw new SfProjectCopyError("/source_90d3cada4e8dd8a437c1f3b4", '单例保存世界组不属于指定作用域')
             }
             const publish = (record: T) => {
               const current = get()
@@ -440,26 +447,26 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
                 ? (all.find(r => ((r as { worldGroupId?: number | null }).worldGroupId ?? null) === null) ?? all[0])
                 : all.find(r => ((r as { worldGroupId?: number | null }).worldGroupId ?? null) === groupId)) ?? null
               if (geographyProof) {
-                if (all.filter(row => ((row as { worldGroupId?: number | null }).worldGroupId ?? null) === groupId).length > 1) throw new Error('地理分区记录不唯一。')
+                if (all.filter(row => ((row as { worldGroupId?: number | null }).worldGroupId ?? null) === groupId).length > 1) throw new SfProjectCopyError("/source_79b8e2dee30bfcc45f8803fc", '地理分区记录不唯一。')
                 await assertGeographyFormExpectedV1(current as unknown as GeographyFormRecordV1 | null, scope, groupId, geographyProof, geographyFields!, transaction!)
-                if (!current && (data as Record<string, unknown>).overview === '' && !geographyFields!.includes('locations')) throw new Error('尚未填写：空字段未创建记录，不能确认已保存。')
+                if (!current && (data as Record<string, unknown>).overview === '' && !geographyFields!.includes('locations')) throw new SfProjectCopyError("/source_6e267076dae8ad347f239785", '尚未填写：空字段未创建记录，不能确认已保存。')
               }
               if (proof) {
-                if (all.length > 1) throw new Error('创作规则记录不唯一，已保留草稿。')
+                if (all.length > 1) throw new SfProjectCopyError("/source_662e0628233e7b7ecf9ac885", '创作规则记录不唯一，已保留草稿。')
                 await assertCreativeRuleSaveExpectedV1((current ?? undefined) as unknown as CreativeRules | undefined, scope, proof, transaction!)
-                if (!current && proofRequest!.raw === '') throw new Error('尚未填写：空字段未创建记录，不能确认已保存。')
+                if (!current && proofRequest!.raw === '') throw new SfProjectCopyError("/source_6e267076dae8ad347f239785", '尚未填写：空字段未创建记录，不能确认已保存。')
               }
               if (rulesForm) {
                 if (all.length > 1) throw new Error('创作规则记录不唯一，已保留输入。')
                 await assertCreativeRulesFormExpectedV1(scope, data as Record<string, unknown>, current as unknown as CreativeRules | null, rulesForm, transaction!)
               }
               if (data.id != null && data.id !== current?.id) {
-                throw new Error('单例保存记录不属于指定作用域')
+                throw new SfProjectCopyError("/source_31bfa231a066e0b4535472f2", '单例保存记录不属于指定作用域')
               }
               if (ownerField !== 'projectId') {
                 const supplied = (data as Record<string, unknown>)[ownerField]
                 if (supplied != null && supplied !== scope[ownerField]) {
-                  throw new Error('单例保存不能更改数据 owner')
+                  throw new SfProjectCopyError("/source_e355802b7372474530276b75", '单例保存不能更改数据 owner')
                 }
               }
 
@@ -470,7 +477,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
                   current.id,
                   { ...data, updatedAt: ts } as UpdateSpec<T>,
                 )
-                if (!written) throw new Error('单例保存目标已不存在，请重新读取')
+                if (!written) throw new SfProjectCopyError("/source_b42e6145435c74b8e72a379a", '单例保存目标已不存在，请重新读取')
                 return confirmed ? await writeTable.get(current.id) : { ...current, ...data, updatedAt: ts }
               }
 
@@ -507,21 +514,21 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
                 assertGeographyFormWrittenV1(record as unknown as GeographyFormRecordV1 | undefined, scope, groupId, geographyProof.expected, data as Record<string, unknown>, geographyFields!)
                 return record
               }
-              if (!record || creativeRuleProofValueV1(proofRequest!.field, (record as unknown as Record<string, unknown>)[proofRequest!.field]) !== proofRequest!.raw) throw new Error('事务内精确保存校验失败。')
+              if (!record || creativeRuleProofValueV1(proofRequest!.field, (record as unknown as Record<string, unknown>)[proofRequest!.field]) !== proofRequest!.raw) throw new SfProjectCopyError("/source_4c699ed1f1e7315b804d5bc2", '事务内精确保存校验失败。')
               return creativeRuleTextWitnessV1(record as unknown as CreativeRules, scope, proofRequest!.field, 'committed-write').then(() => record)
             }))) : await write()
             if (!written) return
             if (geographyProof) {
               const row = await readGeographyFormV1(scope, groupId)
               const committed = assertGeographyFormWrittenV1(row ?? undefined, scope, groupId, geographyProof.expected, data as Record<string, unknown>, geographyFields!)
-              if (committed.id !== written.id || committed.ragDocumentId !== (written as unknown as GeographyFormRecordV1).ragDocumentId) throw new Error('地理提交后记录身份已变化。')
+              if (committed.id !== written.id || committed.ragDocumentId !== (written as unknown as GeographyFormRecordV1).ragDocumentId) throw new SfProjectCopyError("/source_b812a1b7a7957bb4554d69aa", '地理提交后记录身份已变化。')
               completedForm = committed as unknown as T
               publish(completedForm)
             } else if (proof) {
               await resolveScopeLike(scope)
               const rows = await readOwnedRows<CreativeRules>(scope, 'creativeRules', { owner: 'work' }), row = rows[0]
               if (rows.length !== 1 || row.id !== written.id || row.ragDocumentId !== (written as unknown as CreativeRules).ragDocumentId
-                || creativeRuleProofValueV1(proofRequest!.field, row[proofRequest!.field]) !== proofRequest!.raw) throw new Error('提交后字段已变化，未确认保存；已保留草稿。')
+                || creativeRuleProofValueV1(proofRequest!.field, row[proofRequest!.field]) !== proofRequest!.raw) throw new SfProjectCopyError("/source_664c3baf579ad9ae2b8851e8", '提交后字段已变化，未确认保存；已保留草稿。')
               completedAck = { kind: 'natural-field-local-save-ack-v1', session: proof.session, generation: proof.generation,
                 witness: await creativeRuleTextWitnessV1(row, scope, proofRequest!.field, 'committed-write') }
               publish(row as unknown as T)

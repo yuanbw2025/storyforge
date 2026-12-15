@@ -1,3 +1,12 @@
+import { useTranslation as usePlayerViewLanguage } from "../../i18n"
+import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
 import { BookOpenCheck, Clock3, History, MapPin, Pin, ScrollText, ShieldCheck } from 'lucide-react'
 import {
@@ -20,31 +29,11 @@ import type {
 } from '../../lib/types'
 import TextOpenWorldQuestPackagingPanel from './TextOpenWorldQuestPackagingPanel'
 
-const CATEGORY_LABELS: Record<TextOpenWorldPlayerQuestLogCategoryV1, string> = {
-  main: '主线',
-  significant: '重要支线',
-  ordinary: '普通支线',
-  random: '随机任务',
-}
 
-const STATUS_LABELS: Record<TextOpenWorldPlayerQuestLogStatusV1, string> = {
-  revealed: '可接取',
-  accepted: '已接受',
-  active: '进行中',
-  suspended: '等待玩家',
-  completed: '已完成',
-  failed: '永久失败',
-  expired: '已过期',
-  abandoned: '已放弃',
-  withdrawn: '已撤回',
-}
 
-const OBJECTIVE_STATUS_LABELS = {
-  inactive: '未开始',
-  active: '进行中',
-  completed: '已完成',
-  failed: '未完成',
-} as const
+
+
+
 
 const CURRENT_STATUSES = new Set<TextOpenWorldPlayerQuestLogStatusV1>([
   'revealed', 'accepted', 'active', 'suspended',
@@ -75,42 +64,42 @@ function trackingMatches(
 }
 
 function trackingLabel(entry: TextOpenWorldPlayerQuestLogEntryV1): string {
-  if (entry.tracking === 'primary') return '主追踪'
-  if (entry.tracking === 'pinned') return 'HUD 钉选'
-  return '未追踪'
+  if (entry.tracking === 'primary') return getSfHelperCopy().text("/source_6438521fb3f9660264d7240e")
+  if (entry.tracking === 'pinned') return getSfHelperCopy().text("/source_62ad96a53835843abd015bf6")
+  return getSfHelperCopy().text("/source_223314672b200c88c53264e4")
 }
 
 function lifecycleCopy(entry: TextOpenWorldPlayerQuestLogEntryV1): string {
-  if (entry.status === 'completed') return '任务已经完成并结算，不再接受放弃操作。'
-  if (entry.status === 'failed') return '任务已经永久失败，不再接受放弃操作。'
-  if (entry.status === 'expired') return '限时任务已经过期，不再接受放弃操作。'
-  if (entry.status === 'withdrawn') return '任务已经由世界状态撤回，不再接受放弃操作。'
+  if (entry.status === 'completed') return getSfHelperCopy().text("/source_df912427d54460275fb70e45")
+  if (entry.status === 'failed') return getSfHelperCopy().text("/source_cef421e22cc3dda94a2ba185")
+  if (entry.status === 'expired') return getSfHelperCopy().text("/source_9ccea59706b923940914e443")
+  if (entry.status === 'withdrawn') return getSfHelperCopy().text("/source_3e72c4d01b2710cb3e01e927")
   if (entry.status === 'abandoned') {
-    if (entry.lifecycle.reofferWindow === 'open') return '任务已放弃，可回到原任务发布场景重新接取。'
-    if (entry.lifecycle.reofferWindow === 'expired') return '任务已放弃且超过有效期，不能重新接取。'
-    return '任务已放弃，本次任务永久结束。'
+    if (entry.lifecycle.reofferWindow === 'open') return getSfHelperCopy().text("/source_e6824cddfebf64a4c1f20f37")
+    if (entry.lifecycle.reofferWindow === 'expired') return getSfHelperCopy().text("/source_f0599ca9a306d654f94909a9")
+    return getSfHelperCopy().text("/source_d00e5eeeae05a25d3025d438")
   }
   if (entry.lifecycle.abandonment === 'protected') {
-    return '关键故事线不可放弃；主线推进到安全等待点后会等待玩家。'
+    return getSfHelperCopy().text("/source_386b75ddb762e156223d8610")
   }
   if (entry.lifecycle.abandonment === 'restartable') {
-    return '允许放弃；放弃后可回到原任务发布场景重新接取。'
+    return getSfHelperCopy().text("/source_e036eaeba48ffa740554d332")
   }
-  return '允许放弃；放弃后本次任务永久结束，不能重新接取。'
+  return getSfHelperCopy().text("/source_7cd3ab37f6d6523f06d5ff92")
 }
 
 function timeCopy(entry: TextOpenWorldPlayerQuestLogEntryV1): string {
-  if (entry.lifecycle.timePolicy === 'waits') return '不限时任务'
-  if (entry.status === 'expired') return '限时任务已经过期'
-  return entry.deadline.label ? `限时任务 · ${entry.deadline.label}` : '限时任务'
+  if (entry.lifecycle.timePolicy === 'waits') return getSfHelperCopy().text("/source_142eb9eaca7856a66bf40c06")
+  if (entry.status === 'expired') return getSfHelperCopy().text("/source_6cc5020c6adb9a4ba788d08b")
+  return entry.deadline.label ? getSfHelperCopy().text("/source_0c40b2f225d808e5c747b49a",{p0:(`${(entry.deadline.label)}`)}) : getSfHelperCopy().text("/source_0d186c2dec95aa43bbd9e000")
 }
 
 function terminalCopy(status: TextOpenWorldPlayerQuestLogStatusV1): string | null {
-  if (status === 'failed') return '任务目标已经永久失败。'
-  if (status === 'expired') return '任务期限已经结束。'
-  if (status === 'abandoned') return '玩家已经放弃本次任务。'
-  if (status === 'withdrawn') return '任务已因世界状态变化撤回。'
-  if (status === 'completed') return '任务已经完成。'
+  if (status === 'failed') return getSfNativeCaptionCopy().text("/source_cfda6add5e092477a83b2669")
+  if (status === 'expired') return getSfNativeCaptionCopy().text("/source_ea4a29b8c37ccaf806f8397c")
+  if (status === 'abandoned') return getSfNativeCaptionCopy().text("/source_a5017e1a00f4646f1d4feb47")
+  if (status === 'withdrawn') return getSfNativeCaptionCopy().text("/source_6249670f5f62b48b6ca30f3c")
+  if (status === 'completed') return getSfNativeCaptionCopy().text("/source_34596ab65dba5ff0e8745ae4")
   return null
 }
 
@@ -122,7 +111,7 @@ function deadlineMatches(entry: TextOpenWorldPlayerQuestLogEntryV1, filter: Dead
 }
 
 function sourceLabel(entry: TextOpenWorldPlayerQuestLogEntryV1): string {
-  return entry.sourceKind === 'release' ? '世界发布时固定' : '地区动态发放'
+  return entry.sourceKind === 'release' ? getSfHelperCopy().text("/source_85bda317f067044d75712233") : getSfHelperCopy().text("/source_46d7e681e39376982b2bff27")
 }
 
 export interface TextOpenWorldQuestLogPanelProps {
@@ -144,6 +133,37 @@ export interface TextOpenWorldQuestLogPanelProps {
 }
 
 export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogPanelProps) {
+  const playerViewLocale = usePlayerViewLanguage().lang
+
+ const sfDisplayCopy=useSfDisplayCopy()
+const CATEGORY_LABELS: Record<TextOpenWorldPlayerQuestLogCategoryV1, string> = {
+  main: sfDisplayCopy.text("/source_6c36146b3baf29f2bd75ec30"),
+  significant: sfDisplayCopy.text("/source_48d595aa5da8db6644e79e22"),
+  ordinary: sfDisplayCopy.text("/source_7a9f85ec36f47e5ba23c6a0e"),
+  random: sfDisplayCopy.text("/source_044b013d4fab4abf157812be"),
+}
+const STATUS_LABELS: Record<TextOpenWorldPlayerQuestLogStatusV1, string> = {
+  revealed: sfDisplayCopy.text("/source_ae47da87f93440fc473b609b"),
+  accepted: sfDisplayCopy.text("/source_019d506e3b96ed1df188c17b"),
+  active: sfDisplayCopy.text("/source_dc9591e56d502b436c29bdd2"),
+  suspended: sfDisplayCopy.text("/source_c5bb8da78675fc78188d42c5"),
+  completed: sfDisplayCopy.text("/source_07f50d7f3254b209c25788c1"),
+  failed: sfDisplayCopy.text("/source_f76879ee1935a901afbb17e2"),
+  expired: sfDisplayCopy.text("/source_2fe0e3339ac4d1bb337b06c5"),
+  abandoned: sfDisplayCopy.text("/source_b6719689189554a458cc745a"),
+  withdrawn: sfDisplayCopy.text("/source_7c50995dd29c50a32d736c8f"),
+}
+const OBJECTIVE_STATUS_LABELS = {
+  inactive: sfDisplayCopy.text("/source_f6e0d6919f8e55ded60f6a37"),
+  active: sfDisplayCopy.text("/source_dc9591e56d502b436c29bdd2"),
+  completed: sfDisplayCopy.text("/source_07f50d7f3254b209c25788c1"),
+  failed: sfDisplayCopy.text("/source_f9a2dd40318078b2ad027717"),
+} as const
+
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+
   const [category, setCategory] = useState<CategoryFilter>('all')
   const [status, setStatus] = useState<StatusFilter>('all')
   const [tracking, setTracking] = useState<TextOpenWorldPlayerQuestLogTrackingFilterV1>('all')
@@ -158,7 +178,7 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
     sessionId: props.sessionId,
     projection: props.projection,
     events: props.events,
-  })
+  }, playerViewLocale)
   const regions = useMemo(() => {
     const byKey = new Map<string, string>()
     log.entries.forEach(entry => entry.regions.forEach(item => byKey.set(item.regionKey, item.title)))
@@ -210,28 +230,25 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
     className="min-w-0 space-y-3 overflow-hidden"
     data-testid="text-open-world-quest-log"
     data-open-world-ui-key="overlay.quest-log"
-    aria-label="任务日志"
+    aria-label={sfProjectCopy.text("/source_325d4c93af0f3029c34ad146")}
   >
     <header className="rounded border border-accent/30 bg-accent/5 p-3" data-testid="text-open-world-quest-hud">
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <ScrollText className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />任务日志 · 可见任务实例
-          </div>
+          <div className="flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_1d87e5d710ce1dac10d6273b" params={{p0: (<ScrollText className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />)}} /></div>
           <p className="mt-1 text-xs text-text-muted">
-            仅显示玩家已经接触的任务、阶段、目标与地点；任务日志操作会进入正式事件链。
-          </p>
+            <SfProjectMessage id="/source_769b70933b33e2bc12087ff9" /></p>
         </div>
-        <small className="shrink-0 text-text-muted">{filtered.length}/{log.visibleTotal} 项</small>
+        <small className="shrink-0 text-text-muted"><SfProjectMessage id="/source_5e47768f36669815a95157a5" params={{p0: (filtered.length), p1: (log.visibleTotal)}} /></small>
       </div>
-      <nav className="mt-3 flex min-w-0 flex-wrap gap-2 pb-1" aria-label="任务分类">
+      <nav className="mt-3 flex min-w-0 flex-wrap gap-2 pb-1" aria-label={sfProjectCopy.text("/source_272c49ad94614c68ecdb32d1")}>
         {([
-          ['all', '全部', log.visibleTotal],
-          ['main', '主线', log.facets.categories.main],
-          ['significant', '重要支线', log.facets.categories.significant],
-          ['ordinary', '普通支线', log.facets.categories.ordinary],
-          ['random', '随机任务', log.facets.categories.random],
-          ['history', '历史', log.facets.statuses.completed + log.facets.statuses.failed
+          ['all', sfDisplayCopy.text("/source_d1be592b3d51d16781c3dee9"), log.visibleTotal],
+          ['main', sfDisplayCopy.text("/source_6c36146b3baf29f2bd75ec30"), log.facets.categories.main],
+          ['significant', sfDisplayCopy.text("/source_48d595aa5da8db6644e79e22"), log.facets.categories.significant],
+          ['ordinary', sfDisplayCopy.text("/source_7a9f85ec36f47e5ba23c6a0e"), log.facets.categories.ordinary],
+          ['random', sfDisplayCopy.text("/source_044b013d4fab4abf157812be"), log.facets.categories.random],
+          ['history', sfDisplayCopy.text("/source_ed765ef62edc158375a13c2d"), log.facets.statuses.completed + log.facets.statuses.failed
             + log.facets.statuses.expired + log.facets.statuses.abandoned + log.facets.statuses.withdrawn],
         ] as const).map(([key, label, count]) => <button
           key={key}
@@ -244,89 +261,73 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
         </button>)}
       </nav>
       {category === 'history' && <p className="mt-1 text-[10px] text-text-muted">
-        历史汇总已完成、永久失败、过期、放弃与撤回的任务；可继续用状态筛选细分。
-      </p>}
+        <SfProjectMessage id="/source_2c3b095cf120dbb448471236" /></p>}
       <div className="mt-2 grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <label className="min-w-0 text-[10px] text-text-muted">
-          状态
-          <select
-            aria-label="按任务状态筛选"
+        <label className="min-w-0 text-[10px] text-text-muted"><SfProjectMessage id="/source_27c33881747f216373f31f18" params={{p0: (<select
+            aria-label={sfProjectCopy.text("/source_87090cbe72e69c0f8e39da1f")}
             value={status}
             onChange={event => { setStatus(event.target.value as StatusFilter); setSelectedInstanceKey(null) }}
             className="mt-1 block w-full min-w-0 rounded border border-border bg-bg-base px-2 py-1 text-xs text-text"
           >
-            <option value="all">全部状态</option>
-            <option value="current">当前任务</option>
-            <option value="history">历史</option>
-            <option value="revealed">可接取</option>
-            <option value="accepted">已接受</option>
-            <option value="active">进行中</option>
-            <option value="suspended">等待玩家</option>
-            <option value="completed">已完成</option>
-            <option value="failed">永久失败</option>
-            <option value="expired">已过期</option>
-            <option value="abandoned">已放弃</option>
-            <option value="withdrawn">已撤回</option>
-          </select>
-        </label>
-        <label className="min-w-0 text-[10px] text-text-muted">
-          期限
-          <select
-            aria-label="按任务期限筛选"
+            <option value="all"><SfProjectMessage id="/source_0a379c1e7398fba103b2fa17" /></option>
+            <option value="current"><SfProjectMessage id="/source_75db758deaee45a01eb8ad03" /></option>
+            <option value="history"><SfProjectMessage4 id="/source_ed765ef62edc158375a13c2d" /></option>
+            <option value="revealed"><SfProjectMessage id="/source_ae47da87f93440fc473b609b" /></option>
+            <option value="accepted"><SfProjectMessage3 id="/source_019d506e3b96ed1df188c17b" /></option>
+            <option value="active"><SfProjectMessage id="/source_dc9591e56d502b436c29bdd2" /></option>
+            <option value="suspended"><SfProjectMessage id="/source_c5bb8da78675fc78188d42c5" /></option>
+            <option value="completed"><SfProjectMessage4 id="/source_33d8af75535e9295398dd96d" /></option>
+            <option value="failed"><SfProjectMessage id="/source_f76879ee1935a901afbb17e2" /></option>
+            <option value="expired"><SfProjectMessage id="/source_2fe0e3339ac4d1bb337b06c5" /></option>
+            <option value="abandoned"><SfProjectMessage id="/source_b6719689189554a458cc745a" /></option>
+            <option value="withdrawn"><SfProjectMessage3 id="/source_7c50995dd29c50a32d736c8f" /></option>
+          </select>)}} /></label>
+        <label className="min-w-0 text-[10px] text-text-muted"><SfProjectMessage id="/source_9aac360c017b02a362a964b1" params={{p0: (<select
+            aria-label={sfProjectCopy.text("/source_1d05552b2b8cc2929a007605")}
             value={deadline}
             onChange={event => { setDeadline(event.target.value as DeadlineFilter); setSelectedInstanceKey(null) }}
             className="mt-1 block w-full min-w-0 rounded border border-border bg-bg-base px-2 py-1 text-xs text-text"
           >
-            <option value="all">全部期限</option>
-            <option value="waits">不限时</option>
-            <option value="timed-open">限时未到期</option>
-            <option value="timed-expired">已到期</option>
-          </select>
-        </label>
-        <label className="min-w-0 text-[10px] text-text-muted">
-          角色 / 势力
-          <select
-            aria-label="按任务角色或势力筛选"
+            <option value="all"><SfProjectMessage id="/source_f3aeb016f827f644a7392726" /></option>
+            <option value="waits"><SfProjectMessage id="/source_667561eac38ae3f86d4382ec" /></option>
+            <option value="timed-open"><SfProjectMessage id="/source_26755c3c93a4f84e9c08754f" /></option>
+            <option value="timed-expired"><SfProjectMessage id="/source_b9d8853e0ce7e6ea079c61e6" /></option>
+          </select>)}} /></label>
+        <label className="min-w-0 text-[10px] text-text-muted"><SfProjectMessage id="/source_7898f0370bc3eb9ee431ebee" params={{p0: (<select
+            aria-label={sfProjectCopy.text("/source_a3c91bd4c16f1372c4f08722")}
             value={owner}
             onChange={event => { setOwner(event.target.value); setSelectedInstanceKey(null) }}
             className="mt-1 block w-full min-w-0 rounded border border-border bg-bg-base px-2 py-1 text-xs text-text"
           >
-            <option value="all">全部角色与势力</option>
+            <option value="all"><SfProjectMessage id="/source_85bb7ea20d60b84913896b34" /></option>
             {owners.map(([key, title]) => <option key={key} value={key}>{title}</option>)}
-          </select>
-        </label>
-        <label className="min-w-0 text-[10px] text-text-muted">
-          追踪
-          <select
-            aria-label="按追踪状态筛选"
+          </select>)}} /></label>
+        <label className="min-w-0 text-[10px] text-text-muted"><SfProjectMessage id="/source_2cb71f123e1e3dcbd39a0a80" params={{p0: (<select
+            aria-label={sfProjectCopy.text("/source_555319c69cdbcdb7c29f2c13")}
             value={tracking}
             onChange={event => { setTracking(event.target.value as TextOpenWorldPlayerQuestLogTrackingFilterV1); setSelectedInstanceKey(null) }}
             className="mt-1 block w-full min-w-0 rounded border border-border bg-bg-base px-2 py-1 text-xs text-text"
           >
-            <option value="all">全部追踪状态</option>
-            <option value="tracked">已追踪</option>
-            <option value="primary">主追踪</option>
-            <option value="pinned">HUD 钉选</option>
-            <option value="untracked">未追踪</option>
-          </select>
-        </label>
-        <label className="min-w-0 text-[10px] text-text-muted">
-          区域
-          <select
-            aria-label="按任务区域筛选"
+            <option value="all"><SfProjectMessage id="/source_4abef0a5b431037d66df6610" /></option>
+            <option value="tracked"><SfProjectMessage id="/source_297afb32a24522525735175f" /></option>
+            <option value="primary"><SfProjectMessage id="/source_6438521fb3f9660264d7240e" /></option>
+            <option value="pinned"><SfProjectMessage id="/source_62ad96a53835843abd015bf6" /></option>
+            <option value="untracked"><SfProjectMessage id="/source_223314672b200c88c53264e4" /></option>
+          </select>)}} /></label>
+        <label className="min-w-0 text-[10px] text-text-muted"><SfProjectMessage id="/source_3ae27fec6b868613b94ae6c2" params={{p0: (<select
+            aria-label={sfProjectCopy.text("/source_6d92f1a405f9ba735fe3ac86")}
             value={region}
             onChange={event => { setRegion(event.target.value); setSelectedInstanceKey(null) }}
             className="mt-1 block w-full min-w-0 rounded border border-border bg-bg-base px-2 py-1 text-xs text-text"
           >
-            <option value="all">全部已知区域</option>
+            <option value="all"><SfProjectMessage id="/source_f7b65848b4d23012a6ce86f8" /></option>
             {regions.map(([key, title]) => <option key={key} value={key}>{title}</option>)}
-          </select>
-        </label>
+          </select>)}} /></label>
       </div>
     </header>
 
     <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(15rem,0.9fr)_minmax(0,1.6fr)]">
-      <div className="min-w-0 space-y-2" role="list" aria-label="筛选后的任务">
+      <div className="min-w-0 space-y-2" role="list" aria-label={sfProjectCopy.text("/source_e9750cfd65527eca93f3433e")}>
         {filtered.map(entry => <div
           key={entry.instanceKey}
           role="listitem"
@@ -352,14 +353,13 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
             <span>{sourceLabel(entry)}</span>
             {entry.deadline.label && <span className={entry.deadline.expired ? 'text-danger' : 'text-warning'}>{entry.deadline.label}</span>}
           </span>
-          {entry.currentStage && <span className="mt-1 block truncate text-text-muted">当前阶段：{entry.currentStage.title}</span>}
+          {entry.currentStage && <span className="mt-1 block truncate text-text-muted"><SfProjectMessage id="/source_5240ac5d941950e9fc3cabfc" params={{p0: (entry.currentStage.title)}} /></span>}
           </button>
         </div>)}
         {!filtered.length && <div className="rounded border border-border bg-bg-surface p-4 text-xs text-text-muted">
-          <p>没有符合当前筛选条件的任务。</p>
+          <p><SfProjectMessage id="/source_8230c3056180e5d7beb2429d" /></p>
           <button type="button" onClick={resetFilters} className="mt-2 rounded border border-border px-2 py-1 text-accent">
-            清除筛选
-          </button>
+            <SfProjectMessage id="/source_657d9cbf45ec9e6a87298c93" /></button>
         </div>}
       </div>
 
@@ -374,7 +374,7 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
               <span className="rounded bg-accent/10 px-2 py-1 text-accent">{CATEGORY_LABELS[selected.category]}</span>
               <span className="rounded bg-bg-base px-2 py-1 text-text-muted">{STATUS_LABELS[selected.status]}</span>
               <span className="rounded bg-bg-base px-2 py-1 text-text-muted">{trackingLabel(selected)}</span>
-              <span className="rounded bg-bg-base px-2 py-1 text-text-muted">来源：{selected.owner.title}</span>
+              <span className="rounded bg-bg-base px-2 py-1 text-text-muted"><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (selected.owner.title)}} /></span>
               <span className="rounded bg-bg-base px-2 py-1 text-text-muted">{sourceLabel(selected)}</span>
             </span>
             <h2 className="mt-2 break-words text-base font-semibold">{selected.title}</h2>
@@ -394,16 +394,14 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
           onGenerate={props.onGenerateQuestPackaging ?? (() => undefined)}
         />}
 
-        {!!selected.knownFacts.length && <section className="mt-3 min-w-0" aria-label="关键已知事实">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <BookOpenCheck className="h-4 w-4 text-accent" aria-hidden="true" />关键已知事实
-          </h3>
+        {!!selected.knownFacts.length && <section className="mt-3 min-w-0" aria-label={sfProjectCopy.text("/source_eda266fc6872f385b6adc469")}>
+          <h3 className="flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_1bd8eafda469d32ef6c3ed78" params={{p0: (<BookOpenCheck className="h-4 w-4 text-accent" aria-hidden="true" />)}} /></h3>
           <div className="mt-2 space-y-2">
             {selected.knownFacts.map(fact => <div key={fact.knowledgeKey} className="min-w-0 rounded bg-bg-base p-2 text-xs">
               <span className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <strong className="break-words">{fact.title}</strong>
                 <small className={fact.visibility === 'rumor' ? 'text-warning' : 'text-accent'}>
-                  {fact.visibility === 'rumor' ? '传闻' : '已确认'}
+                  {fact.visibility === 'rumor' ? <SfProjectMessage3 id="/source_872aef50f8fb01cf07855264" /> : <SfProjectMessage3 id="/source_d91004e5dddcc3c956e39b25" />}
                 </small>
               </span>
               <p className="mt-1 break-words text-text-muted">{fact.content}</p>
@@ -411,22 +409,22 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
           </div>
         </section>}
 
-        <section className="mt-3 grid min-w-0 gap-2 sm:grid-cols-2" aria-label="任务规则">
+        <section className="mt-3 grid min-w-0 gap-2 sm:grid-cols-2" aria-label={sfProjectCopy.text("/source_6dae8c8c0ece1ffe0a129089")}>
           <div className="min-w-0 rounded bg-bg-base p-2 text-xs">
-            <span className="flex items-center gap-1 font-semibold"><ShieldCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />任务保护</span>
+            <span className="flex items-center gap-1 font-semibold"><SfProjectMessage id="/source_8dd41b636df1936990f4d594" params={{p0: (<ShieldCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />)}} /></span>
             <p className="mt-1 break-words text-text-muted">{lifecycleCopy(selected)}</p>
           </div>
           <div className="min-w-0 rounded bg-bg-base p-2 text-xs">
-            <span className="flex items-center gap-1 font-semibold"><Clock3 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />时间与体量</span>
-            <p className="mt-1 break-words text-text-muted">{timeCopy(selected)} · 预计 {selected.lifecycle.estimatedMinutes} 分钟</p>
+            <span className="flex items-center gap-1 font-semibold"><SfProjectMessage id="/source_4b3b7bbde75ea63254fdb345" params={{p0: (<Clock3 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />)}} /></span>
+            <p className="mt-1 break-words text-text-muted"><SfProjectMessage id="/source_37070866cca5322f4fbc6938" params={{p0: (timeCopy(selected)), p1: (selected.lifecycle.estimatedMinutes)}} /></p>
           </div>
         </section>
         {terminal && <p className="mt-3 rounded border border-border bg-bg-base p-2 text-xs" data-testid="text-open-world-quest-terminal-copy">
           {terminal}
         </p>}
 
-        <section className="mt-4 min-w-0" aria-label="任务进度">
-          <h3 className="text-sm font-semibold">任务进度</h3>
+        <section className="mt-4 min-w-0" aria-label={sfProjectCopy.text("/source_b341b84a73883bda780f79eb")}>
+          <h3 className="text-sm font-semibold"><SfProjectMessage id="/source_b341b84a73883bda780f79eb" /></h3>
           <div className="mt-2 space-y-2">
             {selected.stages.map(stage => <div
               key={stage.stageKey}
@@ -436,13 +434,13 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
               <span className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <strong className="break-words">{stage.title}</strong>
                 <small className={stage.position === 'current' ? 'text-accent' : 'text-text-muted'}>
-                  {stage.position === 'current' ? '当前阶段' : '已完成阶段'}
+                  {stage.position === 'current' ? <SfProjectMessage5 id="/source_30b7a5d7edaaa1caa9f2f990" /> : <SfProjectMessage2 id="/source_977ca397e931158d10141325" />}
                 </small>
               </span>
               <div className="mt-1 space-y-1">
                 {stage.objectives.map(objective => <div key={objective.objectiveKey} className="min-w-0 rounded px-1 py-1 text-text-muted">
                   <span className="flex min-w-0 flex-wrap justify-between gap-2">
-                    <span className="min-w-0 break-words">{objective.required ? '' : '可选 · '}{objective.title}</span>
+                    <span className="min-w-0 break-words">{objective.required ? '' : <SfProjectMessage2 id="/source_71c10bdab9442cc92f4f8b8d" />}{objective.title}</span>
                     <span className="shrink-0">{OBJECTIVE_STATUS_LABELS[objective.status]}</span>
                   </span>
                   {!!objective.locations.length && <div className="mt-1 flex min-w-0 flex-wrap gap-1">
@@ -452,24 +450,23 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
                       disabled={props.busy}
                       onClick={() => props.onFocusLocation(location.mapFocus.locationKey)}
                       className="max-w-full rounded border border-accent/40 px-2 py-1 text-[10px] text-accent disabled:opacity-40"
-                      aria-label={`在地图定位${location.title}`}
+                      aria-label={sfProjectCopy2.text("/source_596aa99b03bc94a00f4923a3", {p0: (`${(location.title)}`)})}
                     >
                       <MapPin className="mr-1 inline h-3 w-3" aria-hidden="true" />
                       <span className="break-words">{location.title}</span>
                     </button>)}
                   </div>}
                 </div>)}
-                {!stage.objectives.length && <p className="text-text-muted">本阶段没有公开目标。</p>}
+                {!stage.objectives.length && <p className="text-text-muted"><SfProjectMessage id="/source_9b79695f576b6b4f89565d9a" /></p>}
               </div>
             </div>)}
             {!selected.stages.length && <p className="rounded bg-bg-base p-2 text-xs text-text-muted">
-              接取或开始任务后显示当前阶段。
-            </p>}
+              <SfProjectMessage id="/source_8aaf6bd15cc58b1149e7e8e0" /></p>}
           </div>
         </section>
 
-        {!!selected.locations.length && <section className="mt-4 min-w-0" aria-label="已知任务地点">
-          <h3 className="text-sm font-semibold">已知地点</h3>
+        {!!selected.locations.length && <section className="mt-4 min-w-0" aria-label={sfProjectCopy.text("/source_51034018165f9e79d6c3c5e9")}>
+          <h3 className="text-sm font-semibold"><SfProjectMessage id="/source_16e79eb75ab3283ecba05cd6" /></h3>
           <div className="mt-2 flex min-w-0 flex-wrap gap-2">
             {selected.locations.map(location => <button
               key={location.locationKey}
@@ -477,19 +474,19 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
               disabled={props.busy}
               onClick={() => props.onFocusLocation(location.mapFocus.locationKey)}
               className="max-w-full rounded border border-border bg-bg-base px-2 py-1 text-left text-xs disabled:opacity-40"
-              aria-label={`在地图定位${location.title}`}
+              aria-label={sfProjectCopy2.text("/source_596aa99b03bc94a00f4923a3", {p0: (`${(location.title)}`)})}
             >
               <MapPin className="mr-1 inline h-3 w-3 text-accent" aria-hidden="true" />
               <span className="break-words">{location.regionTitle} · {location.title}</span>
-              {location.current && <small className="ml-1 text-accent">当前位置</small>}
+              {location.current && <small className="ml-1 text-accent"><SfProjectMessage id="/source_6be6c8248ec61181e81c6aaf" /></small>}
             </button>)}
           </div>
         </section>}
 
-        <section className="mt-4 min-w-0" aria-label="任务奖励">
-          <h3 className="text-sm font-semibold">任务奖励</h3>
+        <section className="mt-4 min-w-0" aria-label={sfProjectCopy.text("/source_d14cbccb136c257006efc369")}>
+          <h3 className="text-sm font-semibold"><SfProjectMessage id="/source_d14cbccb136c257006efc369" /></h3>
           <div className="mt-1 rounded bg-bg-base p-2 text-xs text-text-muted">
-            {!selected.reward.configured && <p>此任务没有配置奖励。</p>}
+            {!selected.reward.configured && <p><SfProjectMessage id="/source_2fda6c57a4726bdb52c7e4ce" /></p>}
             {selected.reward.configured && <>
               {selected.reward.title && <strong className="text-text">{selected.reward.title}</strong>}
               {!!selected.reward.preview.lines.length && <ul className="mt-1 list-inside list-disc">
@@ -497,19 +494,18 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
               </ul>}
               {(selected.reward.preview.mode === 'random-hidden'
                 || selected.reward.preview.mode === 'fixed-preview-and-random-hidden') && <p className="mt-1">
-                另有随机奖励，将在结算时揭晓。
-              </p>}
+                <SfProjectMessage id="/source_b8a1e715d5689eb7d2789c54" /></p>}
               {selected.reward.claimed
-                ? <p className="mt-1 text-text-muted">奖励已经领取。</p>
+                ? <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_ba59554fad0edd036e43a122" /></p>
                 : selected.reward.claimable
-                  ? <p className="mt-1 text-accent">奖励待领取，当前已经可以领取。</p>
-                  : <p className="mt-1">完成任务后可按上述规则结算。</p>}
+                  ? <p className="mt-1 text-accent"><SfProjectMessage id="/source_c186fe9a11186bea687571e1" /></p>
+                  : <p className="mt-1"><SfProjectMessage id="/source_892451bac1f9312a7214c52b" /></p>}
             </>}
           </div>
         </section>
 
-        {!!actions.length && <section className="mt-4 min-w-0" aria-label="任务操作">
-          <h3 className="text-sm font-semibold">可用操作</h3>
+        {!!actions.length && <section className="mt-4 min-w-0" aria-label={sfProjectCopy.text("/source_21a07234feb3b6eb867a36dc")}>
+          <h3 className="text-sm font-semibold"><SfProjectMessage id="/source_71c5f2bd9da273e8e79ad3b5" /></h3>
           <div className="mt-2 flex min-w-0 flex-wrap gap-2">
             {actions.map(action => <button
               key={action.action.key}
@@ -530,14 +526,12 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
           </div>}
         </section>}
         {selected.lifecycle.abandonment === 'protected' && <small className="mt-3 block text-text-muted">
-          关键故事线不可放弃。
-        </small>}
+          <SfProjectMessage id="/source_452ec0b183ae053e5e9fc4a1" /></small>}
 
-        <section className="mt-4 min-w-0" aria-label="任务历史">
-          <h3 className="flex items-center gap-2 text-sm font-semibold"><History className="h-4 w-4 text-accent" aria-hidden="true" />任务历史</h3>
+        <section className="mt-4 min-w-0" aria-label={sfProjectCopy.text("/source_be1df01cb458463dbb93d0d2")}>
+          <h3 className="flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_bc4d31ebc397c83aa9bf643d" params={{p0: (<History className="h-4 w-4 text-accent" aria-hidden="true" />)}} /></h3>
           {log.historyStatus === 'awaiting-events' && <p className="mt-2 rounded bg-bg-base p-2 text-xs text-warning" role="status">
-            任务状态已更新，历史事件正在同步。
-          </p>}
+            <SfProjectMessage id="/source_99573933851d5c863e9a3b76" /></p>}
           {log.historyStatus === 'ready' && <div className="mt-2 space-y-1">
             {selected.history.slice().reverse().map((entry, index) => <p
               key={`${entry.sequence}:${entry.kind}:${index}`}
@@ -546,7 +540,7 @@ export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogP
             >
               <strong className="text-text">#{entry.sequence}</strong> {entry.summary}
             </p>)}
-            {!selected.history.length && <p className="rounded bg-bg-base p-2 text-xs text-text-muted">尚无任务状态事件。</p>}
+            {!selected.history.length && <p className="rounded bg-bg-base p-2 text-xs text-text-muted"><SfProjectMessage id="/source_6ec244a99c450365dab2d8ff" /></p>}
           </div>}
         </section>
       </article>}

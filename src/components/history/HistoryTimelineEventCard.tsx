@@ -1,15 +1,18 @@
+import { useProjectCopy } from '../../i18n/project-copy-react'
 import { HistoryEventRefineButtonV1 } from './HistoryEventAuthoring'
 import { inputAreaLayoutV1 } from '../../lib/input-area-layout'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import type { Chapter, HistoricalEra, HistoricalTimelineEvent } from '../../lib/types'
-import { HISTORICAL_ERA_LABELS } from '../../lib/types/history'
-import { formatHistoricalYear, parseHistoricalYearInputV1 } from '../../lib/history/year'
+import { useTranslation } from '../../i18n'
+import { historyUITranslator, historyEraLabel, historyEraOptions, historyYearLabel } from '../../i18n/history-ui'
+import { parseHistoricalYearInputV1 } from '../../lib/history/year'
 import { CInput, CTextarea } from '../shared/CompositionInput'
 import HistoryAgentWorkspace, { type HistoryAgentViewState } from './HistoryAgentWorkspace'
 import HistoryChapterPicker from './HistoryChapterPicker'
 import { InlineInput, InlineTextarea } from '../shared/InlineEdit'
 import MarkdownReadView from '../shared/MarkdownReadView'
 
+import { AuthorSaveGuardErrorV1 } from '../../lib/authoring/save-errors'
 import type { LocalSaveAckV1, LocalSaveContractV1, LocalSaveIntentV1 } from '../../lib/authoring/local-save-evidence'
 
 interface Props {
@@ -60,8 +63,9 @@ export default function HistoryTimelineEventCard({
   onRetryConsult,
   onRetryStorm,
 }: Props) {
-  const eraLabel = HISTORICAL_ERA_LABELS[event.era as HistoricalEra] || event.era
-  const yearText = formatHistoricalYear(event.year)
+  const { lang } = useTranslation(), t = historyUITranslator(lang)
+  const copy = useProjectCopy()
+  const eraLabel = historyEraLabel(lang, event.era), yearText = historyYearLabel(lang, event.year)
 
   return (
     <div className="relative">
@@ -94,11 +98,11 @@ export default function HistoryTimelineEventCard({
                   ? 'border-blue-500/20 text-blue-400 bg-blue-500/5'
                   : 'border-purple-500/20 text-purple-400 bg-purple-500/5'
               }`}>
-                {event.isHistorical ? '⚓ 史实锚点' : '✨ 虚构/架空'}
+                {event.isHistorical ? t('historicalAnchor') : t('fictionalEvent')}
               </span>
               {event.isHistorical && (
-                <span className="text-[10px] text-amber-400/70" title="此事件为史实锚点，AI 生成时不可违反">
-                  AI 不可违反
+                <span className="text-[10px] text-amber-400/70" title={t('historicalAnchorHelp')}>
+                  {t('aiMustRespect')}
                 </span>
               )}
               {worldBadge && (
@@ -121,7 +125,7 @@ export default function HistoryTimelineEventCard({
           <div className="px-4 pb-4 border-t border-border/50 pt-4 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] text-text-muted mb-1">事件名称</label>
+                <label className="block text-[11px] text-text-muted mb-1">{t('eventNameLabel')}</label>
                 <CInput
                   value={event.title}
                   onChange={change => onChange({ title: change.target.value })}
@@ -129,24 +133,28 @@ export default function HistoryTimelineEventCard({
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-text-muted mb-1">历史时期</label>
+                <label className="block text-[11px] text-text-muted mb-1">{t('historicalPeriod')}</label>
                 <select
-                  aria-label="历史时期"
+                  aria-label={t('historicalPeriod')}
                   value={event.era}
                   onChange={change => onChange({ era: change.target.value as HistoricalEra })}
                   className="w-full px-2 py-1.5 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
                 >
-                  {Object.entries(HISTORICAL_ERA_LABELS).map(([key, label]) => (
+                  {historyEraOptions(lang).map(([key, label]) => (
                     <option key={key} value={key}>{label}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-text-muted mb-1">数字化年份（可选，排序用）</label>
-                <InlineInput label="数字化年份"
+                <label className="block text-[11px] text-text-muted mb-1">{t('numericYearOptional')}</label>
+                <InlineInput label={t('numericYear')}
                   value={event.year === null ? '' : String(event.year)}
-                  onChange={value => onChange({ year: parseHistoricalYearInputV1(value) })}
-                  placeholder="可留空；负数表示公元前"
+                  onChange={value => {
+                    let year: number | null
+                    try { year = parseHistoricalYearInputV1(value) } catch { throw new AuthorSaveGuardErrorV1('invalidHistoricalYear') }
+                    return onChange({ year })
+                  }}
+                  placeholder={t('numericYearPlaceholder')}
                   className="w-full px-2.5 py-1.5 bg-bg-base border border-border rounded-lg text-xs text-text-primary"
                 />
               </div>
@@ -154,29 +162,29 @@ export default function HistoryTimelineEventCard({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] text-text-muted mb-1">具体时间描述</label>
+                <label className="block text-[11px] text-text-muted mb-1">{t('dateDescription')}</label>
                 <CInput
                   value={event.date}
                   onChange={change => onChange({ date: change.target.value })}
-                  placeholder="如：开元十三年、公元725年"
+                  placeholder={t('dateExample')}
                   className="w-full px-2.5 py-1.5 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-text-muted mb-1">具体时间范围/区间 (可选)</label>
+                <label className="block text-[11px] text-text-muted mb-1">{t('timeRangeOptional')}</label>
                 <CInput
                   value={event.customTimeRange || ''}
                   onChange={change => onChange({ customTimeRange: change.target.value })}
-                  placeholder="如：公元712年-756年、18世纪中叶"
+                  placeholder={t('timeRangeExample')}
                   className="w-full px-2.5 py-1.5 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-text-muted mb-1">地理位置/范围 (可选)</label>
+                <label className="block text-[11px] text-text-muted mb-1">{t('locationOptional')}</label>
                 <CInput
                   value={event.location || ''}
                   onChange={change => onChange({ location: change.target.value })}
-                  placeholder="如：江南地区、君士坦丁堡、中原"
+                  placeholder={t('locationExample')}
                   className="w-full px-2.5 py-1.5 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
                 />
               </div>
@@ -184,7 +192,7 @@ export default function HistoryTimelineEventCard({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] text-text-muted mb-1">事件属性</label>
+                <label className="block text-[11px] text-text-muted mb-1">{t('eventAttributes')}</label>
                 <div className="flex gap-2 h-[30px] items-center">
                   <label className="flex items-center gap-1.5 text-xs cursor-pointer">
                     <input
@@ -193,7 +201,7 @@ export default function HistoryTimelineEventCard({
                       onChange={() => onChange({ isHistorical: true })}
                       className="accent-blue-500"
                     />
-                    <span className="text-text-secondary">真实史实</span>
+                    <span className="text-text-secondary">{t('historicalFact')}</span>
                   </label>
                   <label className="flex items-center gap-1.5 text-xs cursor-pointer">
                     <input
@@ -202,18 +210,18 @@ export default function HistoryTimelineEventCard({
                       onChange={() => onChange({ isHistorical: false })}
                       className="accent-purple-500"
                     />
-                    <span className="text-text-secondary">虚构/架空</span>
+                    <span className="text-text-secondary">{t('fictionalFact')}</span>
                   </label>
                 </div>
               </div>
               <div className="md:col-span-2">
                 <label className="block text-[11px] text-text-muted mb-1">
-                  {event.isHistorical ? '史料来源 / 考证出处' : '虚构设定备注'}
+                  {event.isHistorical ? t('historicalSource') : t('fictionalNotes')}
                 </label>
                 <CInput
                   value={event.source || ''}
                   onChange={change => onChange({ source: change.target.value })}
-                  placeholder={event.isHistorical ? '如：《旧唐书 · 舆服志》、《资治通鉴》卷二百' : '如：参考了宋代水车结构进行架空改动'}
+                  placeholder={event.isHistorical ? t('historicalSourceExample') : t('fictionalSourceExample')}
                   className="w-full px-2.5 py-1.5 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
                 />
               </div>
@@ -221,31 +229,31 @@ export default function HistoryTimelineEventCard({
 
             <div>
               <label className="block text-[11px] text-text-muted mb-1">
-                📒 条目定稿（写作时会进入小说上下文；考据 / 风暴 agent 会读取作为核验或发散对象，但<span className="text-amber-500">不会直接覆盖</span>）
+                {t('finalEntryBefore')}<span className="text-amber-500">{t('finalEntryProtected')}</span>{t('finalEntryAfter')}
               </label>
               {canEdit ? <InlineTextarea markdownRead minRows={3}
                 inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'history.timeline.description')}
                 value={event.description}
                 localSave={localSaves?.description}
                 onChange={(description, intent) => intent ? onChange({ description }, intent) : onChange({ description })}
-                placeholder="作者打磨好的最终条目内容，将作为 AI 写作的历史背景注入。例如：『公元 712 年，李隆基即位为唐玄宗，开元之治始。』"
+                placeholder={t('eventEntryExample')}
                 className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.description} label={`${event.title} · 事件描述`} sourceField={localSaves?.description?.identity} readOnly />}
+              /> : <MarkdownReadView value={event.description} label={copy.text('/source_edbb8c9f585bc593b1eb48b9', { p0: event.title })} sourceField={localSaves?.description?.identity} readOnly />}
             </div>
 
             <div>
-              <label className="block text-[11px] text-text-muted mb-1">对剧情/世界的影响 (可选)</label>
+              <label className="block text-[11px] text-text-muted mb-1">{t('plotImpactOptional')}</label>
               {canEdit ? <InlineTextarea markdownRead minRows={2}
                 inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'history.timeline.impact')}
                 value={event.impact || ''}
                 onChange={impact => onChange({ impact })}
-                placeholder="该事件如何推动主角剧情，或者对架空世界线产生什么影响..."
+                placeholder={t('plotImpactExample')}
                 className="w-full h-20 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.impact ?? ''} label={`${event.title} · 影响`} sourceScope={localSaves?.description?.identity} readOnly />}
+              /> : <MarkdownReadView value={event.impact ?? ''} label={copy.text('/source_02d743b18fffea09abcdb6cc', { p0: event.title })} sourceScope={localSaves?.description?.identity} readOnly />}
             </div>
 
             <div>
-              <label className="block text-[11px] text-text-muted mb-1">关联章节</label>
+              <label className="block text-[11px] text-text-muted mb-1">{t('linkedChapters')}</label>
               <HistoryChapterPicker
                 chapters={chapters}
                 relatedChapterIds={event.relatedChapterIds}
@@ -255,40 +263,40 @@ export default function HistoryTimelineEventCard({
 
             <div>
               <label className="block text-[11px] text-text-muted mb-1">
-                🧭 概念与创作思路（提交给 AI 之前的初步设定；得到 agent 反馈后可在此处修正）
+                {t('conceptDirectionHelp')}
               </label>
               {canEdit ? <InlineTextarea markdownRead minRows={3}
                 inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'history.timeline.conceptNote')}
                 value={event.conceptNote || ''}
                 localSave={localSaves?.conceptNote}
                 onChange={(conceptNote, intent) => intent ? onChange({ conceptNote }, intent) : onChange({ conceptNote })}
-                placeholder="描述你为这条事件想达到的效果、能接受的艺术改造或架空范围、希望保留 / 偏离的史实点。例如：『允许把火药提前到本朝；其余制度仍按真实唐制写。』"
+                placeholder={t('eventDirectionExample')}
                 className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.conceptNote ?? ''} label={`${event.title} · 概念备注`} sourceField={localSaves?.conceptNote?.identity} readOnly />}
+              /> : <MarkdownReadView value={event.conceptNote ?? ''} label={copy.text('/source_ac7469c8dcb7a60b512a1e21', { p0: event.title })} sourceField={localSaves?.conceptNote?.identity} readOnly />}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] text-text-muted mb-1">
-                  📝 给「历史考据 agent」的补充说明
+                  {t('consultInstructionsLabel')}
                 </label>
                 <CTextarea
                   inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'history.timeline.consultPrompt')}
                   value={event.consultPrompt || ''}
                   onChange={change => onChange({ consultPrompt: change.target.value })}
-                  placeholder="例：本作允许将火药提前到唐代，不必再纠结这一项；请重点检查官制称谓和时令风俗。"
+                  placeholder={t('eventConsultExample')}
                   className="w-full h-20 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
                 />
               </div>
               <div>
                 <label className="block text-[11px] text-text-muted mb-1">
-                  💡 给「头脑风暴 agent」的补充说明
+                  {t('stormInstructionsLabel')}
                 </label>
                 <CTextarea
                   inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'history.timeline.stormPrompt')}
                   value={event.stormPrompt || ''}
                   onChange={change => onChange({ stormPrompt: change.target.value })}
-                  placeholder="例：重点发散街市气味、市井人物对白、能引出主角第一次进城的可能场景。"
+                  placeholder={t('eventStormExample')}
                   className="w-full h-20 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
                 />
               </div>
@@ -303,8 +311,8 @@ export default function HistoryTimelineEventCard({
               stormAI={stormAI}
               savedConsult={event.aiConsult}
               savedStorm={event.aiBrainstorm}
-              savedStormLabel="AI 头脑风暴结果"
-              deleteLabel="删除事件"
+              savedStormLabel={t('savedBrainstormResult')}
+              deleteLabel={t('deleteEvent')}
               onConsult={onConsult}
               onStorm={onStorm}
               onDelete={onDelete}

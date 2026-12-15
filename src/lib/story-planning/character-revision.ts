@@ -8,6 +8,9 @@ import {
 } from '../workspace/scope'
 import type { Chapter, OutlineNode } from '../types'
 import type { WorkspaceScope } from '../types/world-ownership'
+import type { LangCode } from '../../i18n/catalog'
+import { outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation-source'
+import { captureOutlineRulesContentV1, outlineRulesContentTextV1, type OutlineRulesContentSnapshotV1 } from '../../i18n/outline-rules-content-source'
 
 export type CharacterRevisionChangeType =
   | 'add-character'
@@ -151,7 +154,9 @@ function strategy(value: unknown, index: number): CharacterRevisionStrategy {
   return (['light', 'balanced', 'deep'] as const)[Math.min(index, 2)]
 }
 
-function findVolumeTitle(node: OutlineNode, nodesById: Map<number, OutlineNode>): string {
+const defaultVolumeTitlesV1 = new WeakSet<CharacterRevisionChapterSnapshot>()
+
+function findVolumeTitle(node: OutlineNode, nodesById: Map<number, OutlineNode>, onDefault?: () => void): string {
   let current: OutlineNode | undefined = node
   const visited = new Set<number>()
   while (current) {
@@ -160,6 +165,7 @@ function findVolumeTitle(node: OutlineNode, nodesById: Map<number, OutlineNode>)
     visited.add(current.parentId)
     current = nodesById.get(current.parentId)
   }
+  onDefault?.()
   return '未分卷'
 }
 
@@ -175,18 +181,23 @@ export async function buildCharacterRevisionSnapshot(scopeInput: WorkspaceScopeL
   const snapshots = walk.chapters.map(item => {
     const chapter = bestChapterByOutline.get(item.outlineNode.id!)
     const body = normalizeChapterText(chapter?.content || '')
-    return {
+    let defaultVolume = false
+    const snapshot: CharacterRevisionChapterSnapshot = {
       outlineNodeId: item.outlineNode.id!,
       chapterId: chapter?.id ?? null,
       ordinal: item.ordinal,
       title: item.outlineNode.title,
       summary: item.outlineNode.summary,
-      volumeTitle: findVolumeTitle(item.outlineNode, walk.nodeById),
+      volumeTitle: findVolumeTitle(item.outlineNode, walk.nodeById, () => { defaultVolume = true }),
       worldGroupId: item.worldGroupId,
       written: body.length > 0,
       wordCount: Math.max(chapter?.wordCount ?? 0, body.length),
       outlineUpdatedAt: item.outlineNode.updatedAt,
     }
+    // Presentation provenance stays outside serialized snapshots and their
+    // recovery hashes. An authored volume named like the fallback stays raw.
+    if (defaultVolume) defaultVolumeTitlesV1.add(snapshot)
+    return snapshot
   })
   const written = snapshots.filter(chapter => chapter.written)
   const lastWritten = written.reduce<CharacterRevisionChapterSnapshot | null>(
@@ -223,7 +234,9 @@ export function effectiveProtectedThrough(
 export function formatCharacterRevisionScope(
   snapshot: CharacterRevisionSnapshot,
   input: CharacterRevisionScopeInput,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const t = outlineRulesGenerationTranslator(locale)
   const protectedThrough = effectiveProtectedThrough(snapshot, input.protectedThroughOrdinal)
   const transitionEnd = Math.min(
     snapshot.plannedChapterCount,
@@ -231,47 +244,48 @@ export function formatCharacterRevisionScope(
   )
   const anchors = new Set(input.anchorNodeIds)
   const lines = [
-    '【角色变更请求与确定性施工边界】',
-    `变更类型：${input.changeType}`,
-    `目标角色：${input.characterName || '未指定'}`,
-    `变更内容：${input.changeDescription.trim()}`,
-    `策略偏好：${input.strategy}`,
-    `硬保护区：第 1-${protectedThrough || 0} 章；禁止输出可应用 patch`,
-    `近期过渡区：第 ${protectedThrough + 1}-${transitionEnd} 章；只允许小修和自然切入`,
-    `未写规划区：第 ${transitionEnd + 1}-${snapshot.plannedChapterCount} 章；允许按所选强度重规划`,
-    `项目进度：${snapshot.writtenChapterCount} 章有正文 / ${snapshot.plannedChapterCount} 章有大纲`,
-    `章节记忆：${snapshot.hasChapterMemory ? '存在' : '缺失；只能依据正文短摘/大纲做有限分析'}`,
+    t('scopeHeader'),
+    t('scopeChangeType', { value: input.changeType }),
+    t('scopeCharacter', { value: input.characterName || t('unspecified') }),
+    t('scopeDescription', { value: input.changeDescription.trim() }),
+    t('scopeStrategy', { value: input.strategy }),
+    t('scopeProtected', { end: String(protectedThrough || 0) }),
+    t('scopeTransition', { start: String(protectedThrough + 1), end: String(transitionEnd) }),
+    t('scopeFuture', { start: String(transitionEnd + 1), end: String(snapshot.plannedChapterCount) }),
+    t('scopeProgress', { written: String(snapshot.writtenChapterCount), planned: String(snapshot.plannedChapterCount) }),
+    t('scopeMemory', { value: t(snapshot.hasChapterMemory ? 'memoryPresent' : 'memoryMissing') }),
   ]
-  if (input.extraRequirements.trim()) lines.push(`作者附加要求：${input.extraRequirements.trim()}`)
-  lines.push('【规范章序与可引用 outlineNodeId】')
+  if (input.extraRequirements.trim()) lines.push(t('scopeExtra', { value: input.extraRequirements.trim() }))
+  lines.push(t('scopeNodes'))
   for (const chapter of snapshot.chapters) {
     const region = chapter.ordinal <= protectedThrough
-      ? '已写保护区'
-      : chapter.ordinal <= transitionEnd ? '近期过渡区' : '未写规划区'
+      ? t('regionProtected')
+      : chapter.ordinal <= transitionEnd ? t('regionTransition') : t('regionFuture')
     const flags = [
       region,
-      chapter.written ? '有正文-绝不可写回' : '无正文',
-      anchors.has(chapter.outlineNodeId) ? '必保留锚点' : '',
-    ].filter(Boolean).join('｜')
+      t(chapter.written ? 'flagWritten' : 'flagUnwritten'),
+      anchors.has(chapter.outlineNodeId) ? t('flagAnchor') : '',
+    ].filter(Boolean).join(t('flagSeparator'))
     lines.push(
-      `- 第${chapter.ordinal}章 [node:${chapter.outlineNodeId}] ${chapter.volumeTitle} / ${chapter.title}（${flags}）`
-      + `${chapter.summary ? `：${chapter.summary}` : ''}`,
+      t('scopeChapter', { ordinal: String(chapter.ordinal), id: String(chapter.outlineNodeId),
+        volume: locale !== 'zh-CN' && defaultVolumeTitlesV1.has(chapter) ? t('notInVolume') : chapter.volumeTitle, title: chapter.title, flags,
+        summary: chapter.summary ? t('scopeSummary', { value: chapter.summary }) : '' }),
     )
   }
   if (snapshot.anomalies.length) {
-    lines.push(`章序异常（谨慎处理）：${snapshot.anomalies.join('；')}`)
+    lines.push(t('scopeAnomalies', { value: snapshot.anomalies.join(t('listSeparator')) }))
   }
   return lines.join('\n')
 }
 
-function parseAffected(value: unknown): CharacterRevisionAffectedChapter[] {
+function parseAffected(value: unknown, content: OutlineRulesContentSnapshotV1): CharacterRevisionAffectedChapter[] {
   return array(value).flatMap(item => {
     const row = asRecord(item)
     const ordinal = finiteInteger(row?.ordinal)
     if (!row || ordinal == null || ordinal < 1) return []
     return [{
       ordinal,
-      title: text(row.title) || `第${ordinal}章`,
+      title: text(row.title) || outlineRulesContentTextV1(content, 'chapterDefault', { ordinal: String(ordinal) }),
       severity: severity(row.severity),
       reason: text(row.reason),
       evidenceQuotes: array(row.evidenceQuotes).map(text).filter(Boolean),
@@ -296,28 +310,28 @@ function parseFacts(value: unknown): CharacterRevisionFactBoundary[] {
   })
 }
 
-function parseConflicts(value: unknown): CharacterRevisionConflict[] {
+function parseConflicts(value: unknown, content: OutlineRulesContentSnapshotV1): CharacterRevisionConflict[] {
   return array(value).flatMap(item => {
     const row = asRecord(item)
     if (!row || !text(row.reason)) return []
     return [{
       severity: severity(row.severity),
-      source: text(row.source) || '未标注来源',
-      title: text(row.title) || '未命名冲突',
+      source: text(row.source) || outlineRulesContentTextV1(content, 'sourceMissing'),
+      title: text(row.title) || outlineRulesContentTextV1(content, 'conflictUntitled'),
       reason: text(row.reason),
       evidenceQuote: text(row.evidenceQuote),
     }]
   })
 }
 
-function parseForeshadows(value: unknown, protectedThrough: number): CharacterRevisionForeshadowSuggestion[] {
+function parseForeshadows(value: unknown, protectedThrough: number, content: OutlineRulesContentSnapshotV1): CharacterRevisionForeshadowSuggestion[] {
   return array(value).flatMap(item => {
     const row = asRecord(item)
     const ordinal = finiteInteger(row?.chapterOrdinal)
     if (!row || ordinal == null || ordinal < 1 || !text(row.suggestion)) return []
     return [{
       chapterOrdinal: ordinal,
-      title: text(row.title) || `第${ordinal}章`,
+      title: text(row.title) || outlineRulesContentTextV1(content, 'chapterDefault', { ordinal: String(ordinal) }),
       suggestion: text(row.suggestion),
       writtenRegion: ordinal <= protectedThrough,
     }]
@@ -330,6 +344,7 @@ function parsePatches(
   protectedThrough: number,
   anchorIds: Set<number>,
   warnings: string[],
+  content: OutlineRulesContentSnapshotV1,
 ): CharacterRevisionPatch[] {
   const chaptersByNode = new Map(snapshot.chapters.map(chapter => [chapter.outlineNodeId, chapter]))
   const seen = new Set<number>()
@@ -338,22 +353,22 @@ function parsePatches(
     const nodeId = finiteInteger(row?.outlineNodeId)
     const chapter = nodeId == null ? null : chaptersByNode.get(nodeId)
     if (!row || nodeId == null || !chapter) {
-      warnings.push(`已拒绝未知大纲节点 patch：${nodeId ?? '?'}`)
+      warnings.push(outlineRulesContentTextV1(content, 'warningUnknownNode', { id: String(nodeId ?? '?') }))
       return []
     }
     if (seen.has(nodeId)) {
-      warnings.push(`已拒绝重复大纲节点 patch：#${nodeId}`)
+      warnings.push(outlineRulesContentTextV1(content, 'warningDuplicateNode', { id: String(nodeId) }))
       return []
     }
     if (chapter.written || chapter.ordinal <= protectedThrough) {
-      warnings.push(`已拒绝第 ${chapter.ordinal} 章 patch：属于已写保护区`)
+      warnings.push(outlineRulesContentTextV1(content, 'warningProtected', { ordinal: String(chapter.ordinal) }))
       return []
     }
     const proposedTitle = text(row.proposedTitle) || chapter.title
     const proposedSummary = text(row.proposedSummary) || chapter.summary
     const anchorProtected = anchorIds.has(nodeId)
     if (anchorProtected && proposedTitle !== chapter.title) {
-      warnings.push(`已拒绝锚点「${chapter.title}」改名：锚点标题必须保留`)
+      warnings.push(outlineRulesContentTextV1(content, 'warningAnchor', { title: chapter.title }))
       return []
     }
     if (proposedTitle === chapter.title && proposedSummary === chapter.summary) return []
@@ -380,7 +395,10 @@ export function parseCharacterRevisionOutput(
   raw: string,
   snapshot: CharacterRevisionSnapshot,
   input: CharacterRevisionScopeInput,
+  language: LangCode | OutlineRulesContentSnapshotV1 = 'zh-CN',
+  sourceKind: 'model-output' | 'saved-candidate' = 'model-output',
 ): CharacterRevisionPlan | null {
+  const content = typeof language === 'string' ? captureOutlineRulesContentV1(language) : language
   const match = raw.match(/```(?:json)?\s*\n?([\s\S]*?)```/)
   const source = match?.[1]?.trim() || raw.trim()
   let parsed: unknown
@@ -401,23 +419,25 @@ export function parseCharacterRevisionOutput(
     return [{
       id: text(row.id) || intensity,
       intensity,
-      label: text(row.label) || ({ light: '轻量融入', balanced: '中度改线', deep: '深度重构' }[intensity]),
+      label: text(row.label) || outlineRulesContentTextV1(content, `option_${intensity}`),
       summary: text(row.summary),
       risks: array(row.risks).map(text).filter(Boolean),
-      patches: parsePatches(row.patches, snapshot, protectedThrough, anchorIds, warnings),
+      patches: parsePatches(row.patches, snapshot, protectedThrough, anchorIds, warnings, content),
     }]
   }).slice(0, 3)
-  if (options.length < 3) warnings.push(`AI 只返回 ${options.length} 档方案；应返回轻量、中度、深度三档`)
-  if (!snapshot.hasChapterMemory) {
-    warnings.push('缺少可用章节记忆：本次只能做大纲级重规划，正文影响结论需人工复核')
+  if (options.length < 3) warnings.push(outlineRulesContentTextV1(content, 'warningMissingOptions', { count: String(options.length) }))
+  // A persisted plan already contains its original model/system warnings.
+  // Rereading it must not append the current build's wording in another language.
+  if (!snapshot.hasChapterMemory && sourceKind === 'model-output') {
+    warnings.push(outlineRulesContentTextV1(content, 'warningNoMemory'))
   }
   return {
     changeSummary: text(root.changeSummary),
     scopeSummary: text(root.scopeSummary),
-    affectedWrittenChapters: parseAffected(root.affectedWrittenChapters),
+    affectedWrittenChapters: parseAffected(root.affectedWrittenChapters, content),
     immutableFacts: parseFacts(root.immutableFacts),
-    conflicts: parseConflicts(root.conflicts),
-    foreshadowSuggestions: parseForeshadows(root.foreshadowSuggestions, protectedThrough),
+    conflicts: parseConflicts(root.conflicts, content),
+    foreshadowSuggestions: parseForeshadows(root.foreshadowSuggestions, protectedThrough, content),
     mainPlotSuggestion: text(root.mainPlotSuggestion),
     options,
     warnings: [...new Set(warnings)],

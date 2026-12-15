@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   verifyOnlineRoomSnapshotV1,
   type OnlineRoomPersistenceV1,
@@ -20,7 +21,7 @@ export interface TransactionalKeyValueStorageV1 extends TransactionalKeyValueTra
 
 function safeRoomId(value: string): string {
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(value)) {
-    throw new Error('[online-persistence:protocol] roomId 无效')
+    throw new SfProjectCopyError("/source_5973719809084d87938e6b45", '[online-persistence:protocol] roomId 无效')
   }
   return value
 }
@@ -57,14 +58,14 @@ export class TransactionalOnlineRoomPersistenceV1 implements OnlineRoomPersisten
     this.backupSlots = input?.backupSlots ?? 32
     this.maximumSnapshotBytes = input?.maximumSnapshotBytes ?? 8_000_000
     if (!/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$/.test(this.namespace)) {
-      throw new Error('[online-persistence:configuration] namespace 无效')
+      throw new SfProjectCopyError("/source_d0b39db2c6195d47f83cf8eb", '[online-persistence:configuration] namespace 无效')
     }
     if (!Number.isInteger(this.backupSlots) || this.backupSlots < 2 || this.backupSlots > 1_024) {
-      throw new Error('[online-persistence:configuration] backupSlots 无效')
+      throw new SfProjectCopyError("/source_7a5d13985dce1354e521d0e7", '[online-persistence:configuration] backupSlots 无效')
     }
     if (!Number.isInteger(this.maximumSnapshotBytes) || this.maximumSnapshotBytes < 64_000
       || this.maximumSnapshotBytes > 128_000_000) {
-      throw new Error('[online-persistence:configuration] maximumSnapshotBytes 无效')
+      throw new SfProjectCopyError("/source_d55817fccd5f99ec13076010", '[online-persistence:configuration] maximumSnapshotBytes 无效')
     }
   }
 
@@ -80,15 +81,15 @@ export class TransactionalOnlineRoomPersistenceV1 implements OnlineRoomPersisten
   }): Promise<boolean> {
     const roomId = safeRoomId(input.roomId)
     if (input.snapshot.roomId !== roomId) {
-      throw new Error('[online-persistence:room_mismatch] 快照 roomId 与存储分区不一致')
+      throw new SfProjectCopyError("/source_e9b7dc56b4a4fe79bc873ffe", '[online-persistence:room_mismatch] 快照 roomId 与存储分区不一致')
     }
     const expectedNextRevision = input.expectedRevision == null ? 1 : input.expectedRevision + 1
     if (input.snapshot.revision !== expectedNextRevision) {
-      throw new Error('[online-persistence:revision_invalid] 快照 revision 不是预期下一版本')
+      throw new SfProjectCopyError("/source_95a9e0b04043d1351b0d8926", '[online-persistence:revision_invalid] 快照 revision 不是预期下一版本')
     }
     const size = snapshotBytes(input.snapshot)
     if (size > this.maximumSnapshotBytes) {
-      throw new Error(`[online-persistence:snapshot_too_large] 房间快照 ${size} bytes 超过上限`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_eb886094a0e7265dd57eaf38", `[online-persistence:snapshot_too_large] 房间快照 ${sfErrorP02} bytes 超过上限`, {p0: sfErrorP02}))(`${(size)}`)
     }
     const currentKey = primaryKey(this.namespace, roomId)
     const slot = input.snapshot.revision % this.backupSlots
@@ -105,7 +106,7 @@ export class TransactionalOnlineRoomPersistenceV1 implements OnlineRoomPersisten
   /** Returns an exact historical snapshot only while its bounded ring slot remains valid. */
   async loadBackup(roomId: string, revision: number): Promise<OnlineRoomSnapshotV1 | null> {
     if (!Number.isInteger(revision) || revision < 1) {
-      throw new Error('[online-persistence:protocol] backup revision 无效')
+      throw new SfProjectCopyError("/source_64511ab972819c29903cf0dd", '[online-persistence:protocol] backup revision 无效')
     }
     const snapshot = await this.storage.get<OnlineRoomSnapshotV1>(
       backupKey(this.namespace, roomId, revision % this.backupSlots),
@@ -121,11 +122,11 @@ export class TransactionalOnlineRoomPersistenceV1 implements OnlineRoomPersisten
   }): Promise<void> {
     const roomId = safeRoomId(input.roomId)
     if (input.snapshot.roomId !== roomId) {
-      throw new Error('[online-persistence:room_mismatch] 快照 roomId 与恢复分区不一致')
+      throw new SfProjectCopyError("/source_faf82e0d0e72305d1366515c", '[online-persistence:room_mismatch] 快照 roomId 与恢复分区不一致')
     }
     const size = snapshotBytes(input.snapshot)
     if (size > this.maximumSnapshotBytes) {
-      throw new Error(`[online-persistence:snapshot_too_large] 房间快照 ${size} bytes 超过上限`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_eb886094a0e7265dd57eaf38", `[online-persistence:snapshot_too_large] 房间快照 ${sfErrorP0} bytes 超过上限`, {p0: sfErrorP0}))(`${(size)}`)
     }
     await verifyOnlineRoomSnapshotV1(input.snapshot, roomId)
     const currentKey = primaryKey(this.namespace, roomId)
@@ -136,6 +137,6 @@ export class TransactionalOnlineRoomPersistenceV1 implements OnlineRoomPersisten
       await transaction.put(backupKey(this.namespace, roomId, snapshot.revision % this.backupSlots), snapshot)
       return true
     })
-    if (!restored) throw new Error('[online-persistence:restore_target_not_empty] 房间恢复目标不是空分区')
+    if (!restored) throw new SfProjectCopyError("/source_233b17f77f7ef95c60a1ebaf", '[online-persistence:restore_target_not_empty] 房间恢复目标不是空分区')
   }
 }

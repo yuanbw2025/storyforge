@@ -1,0 +1,71 @@
+{
+  "schema": "storyforge.i18n.binding-retained-review.v1",
+  "baseCommit": "98fa75ddb",
+  "scope": "Only unchanged exact literal hash/count witnesses in transformed JSX files; no whole-file exemptions.",
+  "entries": [
+    {
+      "file": "src/pages/HomePage.tsx",
+      "beforeSha256": "c58320dfe1f199406fedb3c11bbb635bc32a73e6ca4a81ddc1e8d40e44daecf5",
+      "afterSha256": "c62856746dfe2c9e115d12f1d6da77c1d98c42e103fd97c39ebf3e98a1afb4f4",
+      "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
+      "count": 2,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "beforeSha256": "c58320dfe1f199406fedb3c11bbb635bc32a73e6ca4a81ddc1e8d40e44daecf5",
+      "afterSha256": "c62856746dfe2c9e115d12f1d6da77c1d98c42e103fd97c39ebf3e98a1afb4f4",
+      "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
+      "count": 2,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "beforeSha256": "c58320dfe1f199406fedb3c11bbb635bc32a73e6ca4a81ddc1e8d40e44daecf5",
+      "afterSha256": "c62856746dfe2c9e115d12f1d6da77c1d98c42e103fd97c39ebf3e98a1afb4f4",
+      "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "beforeSha256": "c58320dfe1f199406fedb3c11bbb635bc32a73e6ca4a81ddc1e8d40e44daecf5",
+      "afterSha256": "c62856746dfe2c9e115d12f1d6da77c1d98c42e103fd97c39ebf3e98a1afb4f4",
+      "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "beforeSha256": "c58320dfe1f199406fedb3c11bbb635bc32a73e6ca4a81ddc1e8d40e44daecf5",
+      "afterSha256": "c62856746dfe2c9e115d12f1d6da77c1d98c42e103fd97c39ebf3e98a1afb4f4",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "beforeSha256": "1c6dea8d78b200bd3163b90c087d62c0deb4c1faa0f86406935492d6fed857a8",
+      "afterSha256": "9f920f86f4f17109079126b6ea989731c5c5a05f3552350b72090f4512f4175b",
+      "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "beforeSha256": "1c6dea8d78b200bd3163b90c087d62c0deb4c1faa0f86406935492d6fed857a8",
+      "afterSha256": "9f920f86f4f17109079126b6ea989731c5c5a05f3552350b72090f4512f4175b",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 3,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "beforeSha256": "1c6dea8d78b200bd3163b90c087d62c0deb4c1faa0f86406935492d6fed857a8",
+      "afterSha256": "9f920f86f4f17109079126b6ea989731c5c5a05f3552350b72090f4512f4175b",
+      "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
+      "count": 1,
+      "category": "machine-contract"
+    }
+  ]
+}

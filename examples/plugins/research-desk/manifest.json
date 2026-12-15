@@ -2,7 +2,7 @@
   "format": 1,
   "api": 1,
   "id": "storyforge.research-desk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "资料检索台",
   "description": "通过公开百科接口查询资料；选中的链接可保存到当前作品自己的插件记录中。",
   "author": "StoryForge",

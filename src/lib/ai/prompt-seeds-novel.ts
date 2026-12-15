@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { PromptSeed } from './prompt-seed-type'
 import { NOVEL_PROMPT_SEED_BINDINGS } from './prompt-seed-bindings-novel'
 
@@ -7,7 +8,7 @@ import { NOVEL_PROMPT_SEED_BINDINGS } from './prompt-seed-bindings-novel'
  */
 const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P00-A',
     moduleKey: 'story.brief',
     promptType: 'diagnose',
     name: '小说内容-P00-A-小说立项：创作任务简报与缺口诊断',
@@ -18,7 +19,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P01-A',
     moduleKey: 'story.ideation',
     promptType: 'plan',
     name: '小说内容-P01-A-灵感阶段：混杂素材净化与原创灵感卡',
@@ -29,7 +30,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P02-A',
     moduleKey: 'story.positioning',
     promptType: 'decision',
     name: '小说内容-P02-A-定位阶段：题材、读者承诺与差异化',
@@ -40,7 +41,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P03-A',
     moduleKey: 'story.core',
     promptType: 'decision',
     name: '小说内容-P03-A-故事核心：概念筛选与前提压力测试',
@@ -51,7 +52,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P04-A',
     moduleKey: 'research.method',
     promptType: 'plan',
     name: '小说内容-P04-A-研究问题树与最小考证计划',
@@ -62,7 +63,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P04-B',
     moduleKey: 'research.method',
     promptType: 'diagnose',
     name: '小说内容-P04-B-来源冲突与事实边界裁决',
@@ -73,7 +74,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P04-C',
     moduleKey: 'research.method',
     promptType: 'plan',
     name: '小说内容-P04-C-事实转化为剧情条件',
@@ -84,7 +85,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P05-A',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'plan',
     name: '小说内容-P05-A-叙事最小世界规格',
@@ -95,7 +96,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P05-B',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'plan',
     name: '小说内容-P05-B-地理—资源—社会—冲突因果链',
@@ -106,7 +107,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P05-C',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'plan',
     name: '小说内容-P05-C-文化与日常生活纹理',
@@ -117,7 +118,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P05-D',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'diagnose',
     name: '小说内容-P05-D-世界观矛盾与漏洞审计',
@@ -128,7 +129,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P06-A',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-P06-A-核心人物压力模型',
@@ -139,7 +140,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P06-B',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-P06-B-对抗力量与反派正当性',
@@ -150,7 +151,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P06-C',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-P06-C-配角网络与关系动力',
@@ -161,7 +162,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P06-D',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-P06-D-人物弧与阶段状态',
@@ -172,7 +173,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P07-A',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-P07-A-目标—动机—冲突发动机',
@@ -183,7 +184,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P07-B',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-P07-B-升级阶梯与尝试—失败循环',
@@ -194,7 +195,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P07-C',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-P07-C-信息释放与悬念管理',
@@ -205,7 +206,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P07-D',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-P07-D-复线编织与碰撞',
@@ -216,7 +217,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P08-A',
     moduleKey: 'outline.structure',
     promptType: 'decision',
     name: '小说内容-P08-A-结构阶段：结构模型选择与全书转折',
@@ -227,7 +228,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09L-A',
     moduleKey: 'outline.long-form',
     promptType: 'plan',
     name: '小说内容-P09L-A-全书阶段与卷级架构',
@@ -238,7 +239,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09L-B',
     moduleKey: 'outline.long-form',
     promptType: 'plan',
     name: '小说内容-P09L-B-卷级承诺—兑现账本',
@@ -249,7 +250,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09L-C',
     moduleKey: 'outline.long-form',
     promptType: 'diagnose',
     name: '小说内容-P09L-C-长篇中段疲软诊断与重构',
@@ -260,7 +261,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09L-D',
     moduleKey: 'outline.long-form',
     promptType: 'plan',
     name: '小说内容-P09L-D-高潮阶梯与结局汇流',
@@ -271,7 +272,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09S-A',
     moduleKey: 'outline.short-story',
     promptType: 'plan',
     name: '小说内容-P09S-A-短篇核心变化设计',
@@ -282,7 +283,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09S-B',
     moduleKey: 'outline.short-story',
     promptType: 'revise',
     name: '小说内容-P09S-B-短篇压缩与人物合并',
@@ -293,7 +294,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09S-C',
     moduleKey: 'outline.short-story',
     promptType: 'plan',
     name: '小说内容-P09S-C-开场进入点与叙事范围',
@@ -304,7 +305,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09S-D',
     moduleKey: 'outline.short-story',
     promptType: 'plan',
     name: '小说内容-P09S-D-短篇结尾与余震',
@@ -315,7 +316,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09R-A',
     moduleKey: 'outline.serialization',
     promptType: 'plan',
     name: '小说内容-P09R-A-阶段阅读回报规划',
@@ -326,7 +327,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09R-B',
     moduleKey: 'outline.serialization',
     promptType: 'plan',
     name: '小说内容-P09R-B-章节断点设计',
@@ -337,7 +338,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09R-C',
     moduleKey: 'outline.serialization',
     promptType: 'plan',
     name: '小说内容-P09R-C-连载生产缓冲与卷级排期',
@@ -348,7 +349,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P09R-D',
     moduleKey: 'outline.serialization',
     promptType: 'diagnose',
     name: '小说内容-P09R-D-读者反馈去噪',
@@ -359,7 +360,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P10-A',
     moduleKey: 'detail.chapter-planning',
     promptType: 'plan',
     name: '小说内容-P10-A-章节任务单',
@@ -370,7 +371,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P10-B',
     moduleKey: 'detail.chapter-planning',
     promptType: 'plan',
     name: '小说内容-P10-B-场景卡与变化证明',
@@ -381,7 +382,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P10-C',
     moduleKey: 'detail.chapter-planning',
     promptType: 'decision',
     name: '小说内容-P10-C-场景—反应—决定节奏选择',
@@ -392,7 +393,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P10-D',
     moduleKey: 'detail.chapter-planning',
     promptType: 'plan',
     name: '小说内容-P10-D-章节情绪节拍',
@@ -403,7 +404,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P10-E',
     moduleKey: 'detail.chapter-planning',
     promptType: 'generate',
     name: '小说内容-P10-E-章节标题生成与筛选',
@@ -414,7 +415,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P11-A',
     moduleKey: 'chapter.drafting',
     promptType: 'generate',
     name: '小说内容-P11-A-首章草稿',
@@ -425,7 +426,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P11-B',
     moduleKey: 'chapter.drafting',
     promptType: 'generate',
     name: '小说内容-P11-B-按章场任务写正文',
@@ -436,7 +437,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P11-C',
     moduleKey: 'chapter.drafting',
     promptType: 'generate',
     name: '小说内容-P11-C-连续续写',
@@ -447,7 +448,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P11-D',
     moduleKey: 'chapter.drafting',
     promptType: 'generate',
     name: '小说内容-P11-D-对白与潜台词',
@@ -458,7 +459,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P11-E',
     moduleKey: 'chapter.drafting',
     promptType: 'generate',
     name: '小说内容-P11-E-动作与空间连续性',
@@ -469,7 +470,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P11-F',
     moduleKey: 'chapter.drafting',
     promptType: 'plan',
     name: '小说内容-P11-F-描述、内心与转场配比',
@@ -480,7 +481,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P12-A',
     moduleKey: 'chapter.continuity',
     promptType: 'extract',
     name: '小说内容-P12-A-章节记忆与结尾交接',
@@ -491,7 +492,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P12-B',
     moduleKey: 'chapter.continuity',
     promptType: 'extract',
     name: '小说内容-P12-B-人物与关系状态差分',
@@ -502,7 +503,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P12-C',
     moduleKey: 'chapter.continuity',
     promptType: 'plan',
     name: '小说内容-P12-C-时间线、地点与物品账本',
@@ -513,7 +514,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P12-D',
     moduleKey: 'chapter.continuity',
     promptType: 'plan',
     name: '小说内容-P12-D-伏笔生命周期更新',
@@ -524,7 +525,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P12-E',
     moduleKey: 'chapter.continuity',
     promptType: 'plan',
     name: '小说内容-P12-E-计划—正文对账',
@@ -535,7 +536,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P12-F',
     moduleKey: 'chapter.continuity',
     promptType: 'diagnose',
     name: '小说内容-P12-F-跨章连续性审计',
@@ -546,7 +547,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P13-A',
     moduleKey: 'review.developmental',
     promptType: 'diagnose',
     name: '小说内容-P13-A-全稿发展性诊断',
@@ -557,7 +558,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P13-B',
     moduleKey: 'review.developmental',
     promptType: 'diagnose',
     name: '小说内容-P13-B-因果链与情节漏洞审计',
@@ -568,7 +569,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P13-C',
     moduleKey: 'review.developmental',
     promptType: 'revise',
     name: '小说内容-P13-C-人物弧漂移与角色功能重构',
@@ -579,7 +580,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P13-D',
     moduleKey: 'review.developmental',
     promptType: 'revise',
     name: '小说内容-P13-D-删改移补修订路线图',
@@ -590,7 +591,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P13-E',
     moduleKey: 'review.developmental',
     promptType: 'diagnose',
     name: '小说内容-P13-E-高潮与结局兑现审计',
@@ -601,7 +602,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P14-A',
     moduleKey: 'review.line-editing',
     promptType: 'diagnose',
     name: '小说内容-P14-A-场景级诊断与定向修订',
@@ -612,7 +613,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P14-B',
     moduleKey: 'review.line-editing',
     promptType: 'revise',
     name: '小说内容-P14-B-对白去说明化与潜台词修订',
@@ -623,7 +624,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P14-C',
     moduleKey: 'review.line-editing',
     promptType: 'plan',
     name: '小说内容-P14-C-视角、叙事距离与知识边界',
@@ -634,7 +635,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P14-D',
     moduleKey: 'review.line-editing',
     promptType: 'plan',
     name: '小说内容-P14-D-节奏、句群与信息密度',
@@ -645,7 +646,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P14-E',
     moduleKey: 'review.line-editing',
     promptType: 'plan',
     name: '小说内容-P14-E-展示、概述、解释与省略平衡',
@@ -656,7 +657,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P14-F',
     moduleKey: 'review.line-editing',
     promptType: 'revise',
     name: '小说内容-P14-F-保真润色、扩写与压缩',
@@ -667,7 +668,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P15-A',
     moduleKey: 'review.reader-validation',
     promptType: 'diagnose',
     name: '小说内容-P15-A-首章盲读轨迹',
@@ -678,7 +679,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P15-B',
     moduleKey: 'review.reader-validation',
     promptType: 'plan',
     name: '小说内容-P15-B-体裁期待—兑现测试',
@@ -689,7 +690,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P15-C',
     moduleKey: 'review.reader-validation',
     promptType: 'plan',
     name: '小说内容-P15-C-多视角贝塔读者模拟',
@@ -700,7 +701,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P15-D',
     moduleKey: 'review.reader-validation',
     promptType: 'plan',
     name: '小说内容-P15-D-悬念与问题链体验',
@@ -711,7 +712,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P15-E',
     moduleKey: 'review.reader-validation',
     promptType: 'diagnose',
     name: '小说内容-P15-E-修改后 A/B 体验对比',
@@ -722,7 +723,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P16-A',
     moduleKey: 'story.packaging',
     promptType: 'decision',
     name: '小说内容-P16-A-书名发散与筛选',
@@ -733,7 +734,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P16-B',
     moduleKey: 'story.packaging',
     promptType: 'plan',
     name: '小说内容-P16-B-无剧透作品简介',
@@ -744,7 +745,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P16-C',
     moduleKey: 'story.packaging',
     promptType: 'plan',
     name: '小说内容-P16-C-完整剧情梗概',
@@ -755,7 +756,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P16-D',
     moduleKey: 'story.packaging',
     promptType: 'plan',
     name: '小说内容-P16-D-标签、关键词与内容提示',
@@ -766,7 +767,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P16-E',
     moduleKey: 'story.packaging',
     promptType: 'plan',
     name: '小说内容-P16-E-投稿说明/查询信素材',
@@ -777,7 +778,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P17-A',
     moduleKey: 'prompt.operations',
     promptType: 'meta',
     name: '小说内容-P17-A-Prompt 运行复盘与差异归因',
@@ -788,7 +789,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P17-B',
     moduleKey: 'prompt.operations',
     promptType: 'meta',
     name: '小说内容-P17-B-Prompt 版本 A/B 评测设计',
@@ -799,7 +800,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P17-C',
     moduleKey: 'prompt.operations',
     promptType: 'meta',
     name: '小说内容-P17-C-小说阶段 Prompt 生成器',
@@ -810,7 +811,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P17-D',
     moduleKey: 'prompt.operations',
     promptType: 'meta',
     name: '小说内容-P17-D-全库语义查重与合并决策',
@@ -821,7 +822,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'P17-E',
     moduleKey: 'prompt.operations',
     promptType: 'meta',
     name: '小说内容-P17-E-发布前资产验收',
@@ -832,7 +833,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-MYSTERY-A',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-MYSTERY-A-从谜底反推完整事实',
@@ -843,7 +844,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-MYSTERY-B',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-MYSTERY-B-公平线索矩阵',
@@ -854,7 +855,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-MYSTERY-C',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-MYSTERY-C-嫌疑人与红鲱鱼',
@@ -865,7 +866,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-MYSTERY-D',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-MYSTERY-D-调查节拍与揭示顺序',
@@ -876,7 +877,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-MYSTERY-E',
     moduleKey: 'outline.plot',
     promptType: 'diagnose',
     name: '小说内容-G-MYSTERY-E-推理公平性审计',
@@ -887,7 +888,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-HISTORY-A',
     moduleKey: 'research.method',
     promptType: 'plan',
     name: '小说内容-G-HISTORY-A-史实锚点与虚构空间',
@@ -898,7 +899,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-HISTORY-B',
     moduleKey: 'research.method',
     promptType: 'plan',
     name: '小说内容-G-HISTORY-B-时代生活与身份知识边界',
@@ -909,7 +910,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-HISTORY-C',
     moduleKey: 'research.method',
     promptType: 'plan',
     name: '小说内容-G-HISTORY-C-历史人物与虚构人物共场',
@@ -920,7 +921,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-HISTORY-D',
     moduleKey: 'research.method',
     promptType: 'diagnose',
     name: '小说内容-G-HISTORY-D-时代错置与现代价值投射审计',
@@ -931,7 +932,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-COMEDY-A',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-COMEDY-A-喜剧发动机',
@@ -942,7 +943,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-COMEDY-B',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-COMEDY-B-误会喜剧的公平信息',
@@ -953,7 +954,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-COMEDY-C',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-COMEDY-C-喜剧节奏与回调',
@@ -964,7 +965,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-COMEDY-D',
     moduleKey: 'outline.plot',
     promptType: 'diagnose',
     name: '小说内容-G-COMEDY-D-喜剧边界与人物尊严审计',
@@ -975,7 +976,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-FANTASY-A',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'plan',
     name: '小说内容-G-FANTASY-A-魔法/超自然规则与叙事边界',
@@ -986,7 +987,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-FANTASY-B',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'plan',
     name: '小说内容-G-FANTASY-B-神话、宗教与仪式的社会功能',
@@ -997,7 +998,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-FANTASY-C',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'plan',
     name: '小说内容-G-FANTASY-C-奇观场景与因果功能',
@@ -1008,7 +1009,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-FANTASY-D',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'diagnose',
     name: '小说内容-G-FANTASY-D-魔法漏洞与万能解法审计',
@@ -1019,7 +1020,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-HORROR-A',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-HORROR-A-恐怖来源与边界',
@@ -1030,7 +1031,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-HORROR-B',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-HORROR-B-威胁显露与升级',
@@ -1041,7 +1042,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-HORROR-C',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-HORROR-C-恐怖场景的主观感知',
@@ -1052,7 +1053,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-HORROR-D',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-HORROR-D-揭示程度与结尾余悸',
@@ -1063,7 +1064,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-PROGRESSION-A',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-PROGRESSION-A-成长系统与边界',
@@ -1074,7 +1075,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-PROGRESSION-B',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-PROGRESSION-B-资源经济与稀缺性',
@@ -1085,7 +1086,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-PROGRESSION-C',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-PROGRESSION-C-挑战阶梯与能力证明',
@@ -1096,7 +1097,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-PROGRESSION-D',
     moduleKey: 'outline.plot',
     promptType: 'plan',
     name: '小说内容-G-PROGRESSION-D-训练、突破与奖励节拍',
@@ -1107,7 +1108,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-PROGRESSION-E',
     moduleKey: 'outline.plot',
     promptType: 'diagnose',
     name: '小说内容-G-PROGRESSION-E-升级通胀与后期失控审计',
@@ -1118,7 +1119,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-ROMANCE-A',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-G-ROMANCE-A-双主角关系发动机',
@@ -1129,7 +1130,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-ROMANCE-B',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-G-ROMANCE-B-关系节拍与新平衡',
@@ -1140,7 +1141,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-ROMANCE-C',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-G-ROMANCE-C-可信阻力与冲突修复',
@@ -1151,7 +1152,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-ROMANCE-D',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-G-ROMANCE-D-亲密场景的同意、脆弱与后果',
@@ -1162,7 +1163,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-ROMANCE-E',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-G-ROMANCE-E-关系高潮与乐观结局兑现',
@@ -1173,7 +1174,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-LITERARY-A',
     moduleKey: 'story.core',
     promptType: 'plan',
     name: '小说内容-G-LITERARY-A-日常处境中的结构压力',
@@ -1184,7 +1185,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-LITERARY-B',
     moduleKey: 'story.core',
     promptType: 'plan',
     name: '小说内容-G-LITERARY-B-弱情节/内在变化结构',
@@ -1195,7 +1196,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-LITERARY-C',
     moduleKey: 'story.core',
     promptType: 'decision',
     name: '小说内容-G-LITERARY-C-细节选择与避免苦难消费',
@@ -1206,7 +1207,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-LITERARY-D',
     moduleKey: 'story.core',
     promptType: 'plan',
     name: '小说内容-G-LITERARY-D-开放结局与主题余义',
@@ -1217,7 +1218,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-SCIFI-A',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'plan',
     name: '小说内容-G-SCIFI-A-核心新设定与最小改变',
@@ -1228,7 +1229,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-SCIFI-B',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'plan',
     name: '小说内容-G-SCIFI-B-技术—制度—日常连锁推演',
@@ -1239,7 +1240,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-SCIFI-C',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'diagnose',
     name: '小说内容-G-SCIFI-C-科学可信度与不确定性审计',
@@ -1250,7 +1251,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-SCIFI-D',
     moduleKey: 'worldview.worldbuilding',
     promptType: 'plan',
     name: '小说内容-G-SCIFI-D-技术问题转化为人物冲突',
@@ -1261,7 +1262,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-ENSEMBLE-A',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-G-ENSEMBLE-A-群像中心与角色权重',
@@ -1272,7 +1273,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-ENSEMBLE-B',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-G-ENSEMBLE-B-多视角分配与切换',
@@ -1283,7 +1284,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-ENSEMBLE-C',
     moduleKey: 'character.design',
     promptType: 'plan',
     name: '小说内容-G-ENSEMBLE-C-信息拼图与视角偏差',
@@ -1294,7 +1295,7 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'G-ENSEMBLE-D',
     moduleKey: 'character.design',
     promptType: 'diagnose',
     name: '小说内容-G-ENSEMBLE-D-群像汇流与离场审计',
@@ -1306,20 +1307,12 @@ const NOVEL_CONTENT_PROMPT_SEEDS_RAW: PromptSeed[] = [
   },
 ]
 
-function assetIdFromSeedName(name: string): string | undefined {
-  const tail = name.match(/^小说内容-(.+?)-/)?.[1]
-  if (!tail) return undefined
-  const candidates = Object.keys(NOVEL_PROMPT_SEED_BINDINGS)
-    .filter(id => name.startsWith(`小说内容-${id}-`))
-    .sort((a, b) => b.length - a.length)
-  return candidates[0] ?? tail
-}
 
 /** 将实验版的输入声明转成普通模板可选元数据，不引入独立运行入口。 */
 export const NOVEL_CONTENT_PROMPT_SEEDS: PromptSeed[] = NOVEL_CONTENT_PROMPT_SEEDS_RAW.map(seed => {
-  const assetId = assetIdFromSeedName(seed.name)
+  const assetId = seed.assetId
   const binding = assetId ? NOVEL_PROMPT_SEED_BINDINGS[assetId] : undefined
-  if (!binding) throw new Error(`[prompt-seeds-novel] missing binding for ${seed.name}`)
+  if (!binding) throw ((sfErrorP0) => new SfProjectCopyError("/source_1d29440238a8e1d27b2f967e", `[prompt-seeds-novel] missing binding for ${sfErrorP0}`, {p0: sfErrorP0}))(`${(seed.name)}`)
   return {
     ...seed,
     assetId: binding.assetId,

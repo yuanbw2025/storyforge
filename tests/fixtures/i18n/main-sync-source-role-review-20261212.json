@@ -1,0 +1,100 @@
+{
+  "schema": "storyforge.i18n.main-sync-source-role-review.v1",
+  "date": "2026-12-12",
+  "scope": "Only five exact new, previously unsubmitted candidate rows. No old translation or source occurrence is deleted.",
+  "retainedMachineSources": [
+    {
+      "key": "/source_35c2176bce37d6022d2407f0",
+      "file": "website-docs/getting-started/install.md",
+      "sourceSha256": "85969255aa60975312a0e9ca8d4388ba915a99a96d06418cb44d19c9dc6af7fe",
+      "literalSha256": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
+      "source": "```bash\ngit clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git\ncd storyforge\nnpm ci\nnpm run dev\n```",
+      "count": 1,
+      "reason": "Executable clone/install commands without narrative comments; shell syntax and public source URL remain exact.",
+      "priorReview": {
+        "file": "website-docs/getting-started/install.md",
+        "contentHash": "05572c5391e17f5276952c325c0f0684b0b0a7b3857c5653beea531510a138ad",
+        "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
+        "count": 1,
+        "category": "machine-contract",
+        "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
+            "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+          }
+        ]
+      }
+    },
+    {
+      "key": "/source_aa21c5a3e342eac46370b8a0",
+      "file": "scripts/local-account/browser-smoke.mjs",
+      "sourceSha256": "2ebca383183a4c8e796eca49a7952af7d92d15785daef9b76563b91aadee7634",
+      "literalSha256": "aa21c5a3e342eac46370b8a01d02cb1b21f9ff396ff28f46bd55c677c8a7f265",
+      "source": "source/portable origins, fresh windows and restarted browser reuse login; logout cannot be undone by a stale branch",
+      "count": 1,
+      "reason": "Node test identity; not a product caption or user-facing flow."
+    },
+    {
+      "key": "/source_c18ab99d4644bdf9282a1121",
+      "file": "playwright.config.ts",
+      "sourceSha256": "d99f2943e59b505d65aee24d85022bcd791b5d12e1c19265ba4f376a5967e7da",
+      "literalSha256": "c18ab99d4644bdf9282a1121ca3848d0e0caa6c3605a34e8a0e4d9462d806213",
+      "source": "node scripts/serve-e2e-snapshot.mjs --port {p0}",
+      "count": 1,
+      "reason": "Playwright webServer command template; preserves executable, flags and dynamic port argument.",
+      "priorReview": {
+        "file": "playwright.config.ts",
+        "contentHash": "a98ad4f3719c5914e045616aa3e936eae899d073279c6e64069239b172ac1505",
+        "literalHash": "c18ab99d4644bdf9282a1121ca3848d0e0caa6c3605a34e8a0e4d9462d806213",
+        "count": 1,
+        "reason": "Executable Playwright webServer command with its unchanged dynamic port, not a displayed caption.",
+        "category": "machine-contract",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/remaining-machine-source-review-v1.json",
+            "sha256": "e60837bc53079837de01928996b0679292a803a294dcbdccb5aaf06b6111ae4c"
+          }
+        ]
+      }
+    },
+    {
+      "key": "/source_cd83470d6124bcc49e08a001",
+      "file": "scripts/deploy/publish-protected-docs.py",
+      "sourceSha256": "d6e5f462d07343a15ab2198fbb981ee4fd284230bf09f874e126190249a33557",
+      "literalSha256": "cd83470d6124bcc49e08a001ca113910ad064af0212bf86c7ffee9319c27bdd2",
+      "source": "/account/start?return=%2F",
+      "count": 1,
+      "reason": "Exact HTTP Location verification suffix; comparison bytes are a protocol contract.",
+      "priorReview": {
+        "file": "scripts/deploy/publish-protected-docs.py",
+        "contentHash": "ec27b4c169caaa0019bd4d491ea7da8f09375327628d658bdd1465ade6e07657",
+        "literalHash": "cd83470d6124bcc49e08a001ca113910ad064af0212bf86c7ffee9319c27bdd2",
+        "count": 1,
+        "category": "machine-contract",
+        "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
+            "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+          }
+        ]
+      }
+    },
+    {
+      "key": "/source_f551e3764527015e353df106",
+      "file": "scripts/local-account/README.md",
+      "sourceSha256": "6e38bc88a37a15d71f556f7acef4f06ac673219bb7a8e90cba25991c8bff435d",
+      "literalSha256": "f551e3764527015e353df106b8ae3530abb212d5308e891d554e2ef25e4e7d66",
+      "source": "```sh\nnode --test scripts/local-account/store.test.mjs scripts/local-account/bridge.test.mjs scripts/distribution/server.test.mjs\nnode --test scripts/local-account/browser-smoke.mjs\nnpx playwright test --config playwright.account.config.ts\n```",
+      "count": 1,
+      "reason": "Executable test commands without narrative comments; paths and flags stay exact."
+    }
+  ],
+  "reviewedPromptFrames": [
+    "slow/medium/fast/climax is the declared pace enum; preserve each value.",
+    "Five exact typed object/array illustrations preserve field names, types, optional markers, slots and numeric constraints.",
+    "Four exact account README paragraphs have natural slash compounds; inline paths, permissions, environment names, platform names and multiplicity remain protected."
+  ],
+  "runtimePolicyChanged": false
+}

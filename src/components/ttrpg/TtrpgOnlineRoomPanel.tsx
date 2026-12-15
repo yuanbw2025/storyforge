@@ -1,3 +1,14 @@
+import { useEditableDefault } from '../../i18n/project-copy-react'
+import { intentReasonText, intentStatusText } from '../../i18n/ttrpg-intent-receipt'
+import { useTranslation } from '../../i18n'
+import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { projectUiFailure, projectUiMessageParameter, projectUiMessageText, useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpenText,
@@ -35,7 +46,7 @@ import type { WorkspaceScope } from '../../lib/types';
 import { StoryForgeMcpOnlineRoom } from '../settings/StoryForgeMcp';
 import {
   currentProductPlatformEnvironmentV1,
-  evaluateProductPlatformCapabilityV1,
+  productPlatformCapabilityViewV1,
 } from "../../lib/product-platform/capability-status";
 import TtrpgTabletopSurface from "./TtrpgTabletopSurface";
 import { parseTtrpgDiceExpressionV2 } from "../../lib/ttrpg/dice";
@@ -60,6 +71,11 @@ export default function TtrpgOnlineRoomPanel(props: {
   workspaceScope?: WorkspaceScope;
   sessionId?: number;
 }) {
+  const { lang } = useTranslation()
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+
   const transport = useMemo(
     () =>
       props.transport === undefined
@@ -67,7 +83,7 @@ export default function TtrpgOnlineRoomPanel(props: {
         : props.transport,
     [props.transport],
   );
-  const capabilityDecision = evaluateProductPlatformCapabilityV1('online-authoritative-room', {
+  const capabilityDecision = productPlatformCapabilityViewV1(lang, 'online-authoritative-room', {
     environment: currentProductPlatformEnvironmentV1(), experimentalProject: false, authorOptIn: false,
     onlineServiceConfigured: Boolean(transport), aiGmBetaGatePassed: false,
   });
@@ -80,7 +96,7 @@ export default function TtrpgOnlineRoomPanel(props: {
   const connectionKeyRef = useRef<string | null>(null);
   const appliedHandoffRef = useRef("");
   const [roomId, setRoomId] = useState(generatedRoomId);
-  const [displayName, setDisplayName] = useState("主持人");
+  const [displayName, setDisplayName] = useEditableDefault(sfProjectCopy.text("/source_f6ed44ed7a95b06e53444ad1"));
   const [creatorAccessToken, setCreatorAccessToken] = useState("");
   const [inviteId, setInviteId] = useState("");
   const [inviteToken, setInviteToken] = useState("");
@@ -136,9 +152,7 @@ export default function TtrpgOnlineRoomPanel(props: {
   const [onlineEffectAudience, setOnlineEffectAudience] = useState<
     "party" | "gm" | "actor"
   >("party");
-  const [onlineEffectReason, setOnlineEffectReason] = useState(
-    "KP 根据本次判定与当前场景结算后果。",
-  );
+  const [onlineEffectReason, setOnlineEffectReason] = useEditableDefault(sfProjectCopy.text("/source_2fa04bda1e157ee0e4c3db99"));
   const [onlineEffectRequiresChoice, setOnlineEffectRequiresChoice] = useState(false);
   const [onlineAlternativeEffectKind, setOnlineAlternativeEffectKind] = useState<
     "clock" | "xp" | "relationship" | "resource.gain" | "resource.spend"
@@ -150,27 +164,22 @@ export default function TtrpgOnlineRoomPanel(props: {
   const [onlineSessionMemoryAudience, setOnlineSessionMemoryAudience] = useState<
     "party" | "gm-only" | `actor:${string}`
   >("party");
-  const [onlineAiPlayerObjective, setOnlineAiPlayerObjective] = useState(
-    "依据该角色当前可见信息、私人目标与合法行动，做出能推动当前场景的一步。",
-  );
-  const [onlineAiGmObjective, setOnlineAiGmObjective] = useState(
-    "严格依据最近 ActionReceipt 反馈行动、在场角色反应、场景变化与可选下一步，不得改写骰点和机械结果。",
-  );
-  const [onlineAiGmActorObjective, setOnlineAiGmActorObjective] = useState(
-    "依据当前 NPC 的目标、已知信息、现场局势和冻结规则，选择一个合理且不替真人玩家做决定的行动。",
-  );
+  const [onlineAiPlayerObjective, setOnlineAiPlayerObjective] = useEditableDefault(sfProjectCopy.text("/source_e66a7e41fd341069952c4a1c"));
+  const [onlineAiGmObjective, setOnlineAiGmObjective] = useEditableDefault(sfProjectCopy.text("/source_6a9c8cfb53bd25918b75e69d"));
+  const [onlineAiGmActorObjective, setOnlineAiGmActorObjective] = useEditableDefault(sfProjectCopy.text("/source_57af79855949240daf5b96ce"));
   const [safetyReason, setSafetyReason] =
-    useState("需要暂停并重新确认内容边界。");
+    useEditableDefault(sfProjectCopy.text("/source_9837fc4764ad6a3ad21c0647"));
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const diceValidationError = useMemo(() => {
+  const [error, setError] = useSfProjectMessageState('');
+  const diceValidation = useMemo(() => {
     try {
       parseTtrpgDiceExpressionV2(diceExpression);
       return "";
     } catch (cause) {
-      return displayError(cause);
+      return projectUiFailure(cause);
     }
   }, [diceExpression]);
+  const diceValidationError = projectUiMessageText(diceValidation, lang);
 
   useEffect(() => {
     const handoff = props.initialHandoff;
@@ -180,12 +189,12 @@ export default function TtrpgOnlineRoomPanel(props: {
     appliedHandoffRef.current = key;
     if (handoff.releaseHash !== props.releaseHash) {
       setError(
-        "该招募席位绑定了另一份 ProductRelease，请先下载并从对应发布进入。",
+        new SfProjectCopyText("/source_1c940a80b855c6ccb704098b", "该招募席位绑定了另一份 ProductRelease，请先下载并从对应发布进入。"),
       );
       return;
     }
     if (handoff.expiresAt <= Date.now()) {
-      setError("该招募席位已经过期，请联系主持人重新分配。");
+      setError(new SfProjectCopyText("/source_5790020ed6fbbf568302de04", "该招募席位已经过期，请联系主持人重新分配。"));
       return;
     }
     setRoomId(handoff.roomId);
@@ -196,7 +205,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     setInviteActorKey(handoff.actorKey);
     setClueActorKey(handoff.actorKey);
     setError("");
-  }, [props.initialHandoff, props.releaseHash]);
+  }, [props.initialHandoff, props.releaseHash, setError, setDisplayName]);
 
   useEffect(() => {
     const credentials = credentialsRef.current;
@@ -229,7 +238,8 @@ export default function TtrpgOnlineRoomPanel(props: {
           }
         } catch (cause) {
           if (stopped || controller.signal.aborted) return;
-          setError(`实时同步暂时中断：${displayError(cause)}；正在重试。`);
+          const reason = projectUiMessageParameter(cause, displayError(cause));
+          setError(new SfProjectCopyText("/source_c24d0e4e75ff0cfb215a23d7", `实时同步暂时中断：${reason}；正在重试。`, {p0: reason}));
           const code =
             cause && typeof cause === "object" && "code" in cause
               ? String(cause.code)
@@ -244,17 +254,17 @@ export default function TtrpgOnlineRoomPanel(props: {
       stopped = true;
       controller.abort();
     };
-  }, [snapshot?.connection, snapshot?.cursor, transport]);
+  }, [snapshot?.connection, snapshot?.cursor, transport, setError]);
 
   const performOperation = async <T,>(operation: () => Promise<T>) => {
-    if (performingRef.current) throw new Error('在线房间已有操作正在处理。');
+    if (performingRef.current) throw new SfProjectCopyError('/source_80aab8cbdb75a2a98f521c61', '在线房间已有操作正在处理。');
     performingRef.current = true;
     setBusy(true);
     setError("");
     try {
       return await operation();
     } catch (cause) {
-      setError(displayError(cause));
+      setError(projectUiFailure(cause));
       throw cause;
     } finally {
       performingRef.current = false;
@@ -266,7 +276,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     credentials: OnlineRoomCredentialBundleV1,
   ) => {
     if (credentials.releaseHash !== props.releaseHash) {
-      throw new Error("该邀请绑定了另一份 ProductRelease，请从对应发布进入。");
+      throw new SfProjectCopyError("/source_f7d514a891a06cde59b9d762", "该邀请绑定了另一份 ProductRelease，请从对应发布进入。");
     }
     const client = new OnlineRoomClientV1(
       {
@@ -290,7 +300,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     actorKey?: string | null,
   ) => {
     const client = clientRef.current;
-    if (!client) throw new Error("请先创建或加入在线房间。");
+    if (!client) throw new SfProjectCopyError("/source_121d9f5e7a6794342df07fb9", "请先创建或加入在线房间。");
     setSnapshot(await client.enqueue({ kind, payload, actorKey }));
   };
 
@@ -324,7 +334,7 @@ export default function TtrpgOnlineRoomPanel(props: {
   async function connectFromForm(review: OnlineRoomSetupReview, assertMaySend?: () => void, setupProof?: string) {
     const current = reviewSetup(review.mode);
     if (!transport || !capabilityDecision.enabled || !current.ready || current.revision !== review.revision || current.requestId !== review.requestId) {
-      throw new Error('在线房间资料已变化，请重新核对。');
+      throw new SfProjectCopyError('/source_ce193dbe601ac2d471ac216c', '在线房间资料已变化，请重新核对。');
     }
     assertMaySend?.();
     const credentials = review.mode === 'create' ? await transport.createRoom({
@@ -338,7 +348,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     }) : await transport.resumeAuthenticatedRoom({ roomId: review.roomId, memberAccessToken: creatorAccessToken,
       ...(setupProof ? { seatSetup: { requestId: review.requestId, proof: setupProof } } : {}) });
     if (credentials.roomId !== review.roomId || credentials.releaseHash !== review.releaseHash) {
-      throw new Error('托管服务返回了其他房间或发行版本。');
+      throw new SfProjectCopyError('/source_779fdaac5fde102529be4f9e', '托管服务返回了其他房间或发行版本。');
     }
     const resumedHandoff = review.mode === 'resume' && props.initialHandoff?.roomId === review.roomId &&
       props.initialHandoff.memberAccessToken === creatorAccessToken;
@@ -353,7 +363,7 @@ export default function TtrpgOnlineRoomPanel(props: {
 
   async function recoverRoom(assertMaySend?: () => void) {
     const client = clientRef.current;
-    if (!client) throw new Error('请先连接在线房间。');
+    if (!client) throw new SfProjectCopyError('/source_fbe0ad482aba76ad3ad2da2b', '请先连接在线房间。');
     assertMaySend?.();
     setSnapshot(await client.recover());
     return readOnlineRoom();
@@ -361,7 +371,7 @@ export default function TtrpgOnlineRoomPanel(props: {
 
   async function leaveRoom(assertMaySend?: () => void) {
     const client = clientRef.current;
-    if (!client) throw new Error('请先连接在线房间。');
+    if (!client) throw new SfProjectCopyError('/source_fbe0ad482aba76ad3ad2da2b', '请先连接在线房间。');
     assertMaySend?.();
     await client.disconnect();
     clientRef.current = null;
@@ -374,7 +384,7 @@ export default function TtrpgOnlineRoomPanel(props: {
   async function listRoomMembers(assertMaySend?: () => void) {
     const { member, roomId: activeRoomId } = readOnlineRoom();
     const credentials = credentialsRef.current;
-    if (!transport || !credentials || member?.role !== 'gm') throw new Error('只有当前主持人可以查看房间成员。');
+    if (!transport || !credentials || member?.role !== 'gm') throw new SfProjectCopyError('/source_342d6f0c69cde4694ac30137', '只有当前主持人可以查看房间成员。');
     assertMaySend?.();
     const lookup = { roomId: activeRoomId, memberId: member.memberId, authToken: credentials.authToken };
     const readLegacyRoster = async () => ({ members: await transport.listMembers(lookup), playerCharacterKeys: null });
@@ -384,7 +394,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     }) ?? readLegacyRoster());
     const latest = readOnlineRoom().member;
     if (credentialsRef.current !== credentials || latest?.memberId !== member.memberId || latest.role !== 'gm') {
-      throw new Error('房间或主持席位已变化。');
+      throw new SfProjectCopyError('/source_4aab924029d736d6885f88f2', '房间或主持席位已变化。');
     }
     setRoomMembers(roster.members);
     setRoomPlayerCharacterKeys(roster.playerCharacterKeys);
@@ -398,7 +408,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     const { member, roomId: activeRoomId } = readOnlineRoom();
     const credentials = credentialsRef.current;
     if (!transport || !credentials || member?.role !== (action.kind === 'accept-transfer' ? 'player' : 'gm')) {
-      throw new Error('当前房间席位没有此项权限。');
+      throw new SfProjectCopyError('/source_8a841e2bc0d0a583f6f5cee3', '当前房间席位没有此项权限。');
     }
     const auth = { roomId: activeRoomId, memberId: member.memberId, authToken: credentials.authToken };
     const gm = { roomId: activeRoomId, gmMemberId: member.memberId, gmAuthToken: credentials.authToken };
@@ -407,7 +417,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       const actorKey = action.actorKey ?? null;
       const characterKeys = roomPlayerCharacterKeys ?? props.selectedCharacterKeys;
       if (action.role === 'player' ? !actorKey || (!review && !characterKeys.includes(actorKey)) : actorKey !== null) {
-        throw new Error('选择该房间发行版本内的玩家角色，或签发观战邀请。');
+        throw new SfProjectCopyError('/source_533085f116f94ad38c0b5e0c', '选择该房间发行版本内的玩家角色，或签发观战邀请。');
       }
       const expiresAt = now + 30 * 60_000;
       assertMaySend?.();
@@ -442,7 +452,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       authToken: credentials.authToken, requestId });
     assertMaySend();
     if (!invitation || credentialsRef.current !== credentials || readOnlineRoom().member?.role !== 'gm') return null;
-    if (invitation.role !== action.role || invitation.actorKey !== (action.actorKey ?? null)) throw new Error('回执与原邀请范围不一致。');
+    if (invitation.role !== action.role || invitation.actorKey !== (action.actorKey ?? null)) throw new SfProjectCopyError('/source_aa40a9f4bbda5d53c0b8b133', '回执与原邀请范围不一致。');
     const { inviteToken: restoredToken, ...receipt } = invitation;
     if (restoredToken) setIssuedInvite({ inviteId: receipt.inviteId, inviteToken: restoredToken });
     else setIssuedInvite(current => current?.inviteId === receipt.inviteId ? null : current);
@@ -486,7 +496,7 @@ export default function TtrpgOnlineRoomPanel(props: {
       connect: (review, authorize, proof) => performOperation(() => connectFromForm(review, authorize, proof)),
       submit: input => performOperation(async () => {
         const client = clientRef.current;
-        if (!client) throw new Error('请先连接在线房间。');
+        if (!client) throw new SfProjectCopyError('/source_fbe0ad482aba76ad3ad2da2b', '请先连接在线房间。');
         setSnapshot(await client.enqueue(input));
         return readOnlineRoom();
       }),
@@ -522,13 +532,9 @@ export default function TtrpgOnlineRoomPanel(props: {
         className="rounded border border-border bg-bg-base p-4"
         data-testid="ttrpg-online-room-public-presentation"
       >
-        <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-          <Wifi className="h-4 w-4 text-text-muted" />
-          在线房间
-        </div>
+        <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_885f6a9a43d2b806eb135b31" params={{p0: (<Wifi className="h-4 w-4 text-text-muted" />)}} /></div>
         <p className="mt-2 text-xs leading-5 text-text-muted">
-          在线房间的个人视图和输入仅在退出投屏后显示。
-        </p>
+          <SfProjectMessage id="/source_46540ba1a97185ae3b369321" /></p>
       </section>
     );
   }
@@ -539,15 +545,8 @@ export default function TtrpgOnlineRoomPanel(props: {
         className="rounded border border-border bg-bg-base p-4"
         data-testid="ttrpg-online-room-unconfigured"
       >
-        <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-          <Wifi className="h-4 w-4 text-text-muted" />
-          在线房间
-        </div>
-        <p className="mt-2 text-xs leading-5 text-text-muted">
-          当前构建未配置托管房间服务。设置{" "}
-          <code>VITE_STORYFORGE_ONLINE_SERVICE_URL</code>{" "}
-          后，这里会启用创建、邀请、加入、重连与权威命令；本地战役仍可完整游玩。
-        </p>
+        <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_885f6a9a43d2b806eb135b31" params={{p0: (<Wifi className="h-4 w-4 text-text-muted" />)}} /></div>
+        <p className="mt-2 text-xs leading-5 text-text-muted"><SfProjectMessage id="/source_bd9cc96874a820dc3c7804c6" params={{p0: (" "), p1: (<code>VITE_STORYFORGE_ONLINE_SERVICE_URL</code>), p2: (" ")}} /></p>
       </section>
     );
   }
@@ -558,20 +557,15 @@ export default function TtrpgOnlineRoomPanel(props: {
         className="rounded border border-warning/40 bg-warning/5 p-4"
         data-testid="ttrpg-online-room-rollout-blocked"
       >
-        <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-          <Wifi className="h-4 w-4 text-warning" />
-          在线房间尚未进入当前环境
-        </div>
+        <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_0fb5df46ff836042f5171e94" params={{p0: (<Wifi className="h-4 w-4 text-warning" />)}} /></div>
         <p className="mt-2 text-xs leading-5 text-text-muted">
-          {capabilityDecision.capability.reason}
+          {sfProjectCopy.text('/source_b77eff35bbabddd2e3cc2bf6')}
         </p>
         <p className="mt-2 text-[10px] text-warning">
-          {capabilityDecision.blockers.join("；")}
+          {capabilityDecision.notice}
         </p>
         <p className="mt-2 text-[10px] text-text-muted">
-          本地战役、导出与人类 GM
-          主持不受影响；部署通过多人灾备与安全验收后再调整统一状态字典。
-        </p>
+          <SfProjectMessage id="/source_813c5dc5c202e256d508fa57" /></p>
       </section>
     );
   }
@@ -585,7 +579,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     try {
       roomProjection = parseOnlineTtrpgRoomProjectionV1(snapshot.projection);
     } catch (cause) {
-      projectionError = displayError(cause);
+      projectionError = projectUiMessageText(projectUiFailure(cause), lang);
     }
   }
   const campaignView = roomProjection?.campaign ?? null;
@@ -685,18 +679,14 @@ export default function TtrpgOnlineRoomPanel(props: {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <Wifi className="h-4 w-4 text-accent" />
-            在线房间
-          </div>
+          <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_885f6a9a43d2b806eb135b31" params={{p0: (<Wifi className="h-4 w-4 text-accent" />)}} /></div>
           <p className="mt-1 text-xs text-text-muted">
-            房间只接受服务端回执推进；身份、角色、骰点、顺序和玩家投影均由权威端验证。
-          </p>
+            <SfProjectMessage id="/source_fc1095be25a7840573df23a0" /></p>
         </div>
         <span
           className={`rounded px-2 py-1 text-[10px] ${snapshot?.connection === "online" ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}
         >
-          {snapshot?.connection ?? "未连接"}
+          {snapshot?.connection ?? <SfProjectMessage2 id="/source_3d52574ce15005618ef3b4bf" />}
           {snapshot ? ` · #${snapshot.cursor}` : ""}
         </span>
       </div>
@@ -707,8 +697,7 @@ export default function TtrpgOnlineRoomPanel(props: {
           className="mt-3 rounded border border-success/30 bg-success/10 p-2 text-xs text-success"
           data-testid="online-room-lfg-handoff"
         >
-          已载入被接受招募的在线席位。请核对显示名和房间后，点击“加入并连接”；邀请不会被自动消耗。
-        </p>
+          <SfProjectMessage id="/source_acf9de8e6fdc701cb64fead7" /></p>
       )}
 
       {!member ? (
@@ -720,20 +709,20 @@ export default function TtrpgOnlineRoomPanel(props: {
               void run(() => connectFromForm(reviewSetup('create')));
             }}
           >
-            <strong className="text-xs text-text-primary">创建房间</strong>
+            <strong className="text-xs text-text-primary"><SfProjectMessage id="/source_294e868dd0d7f21961c577dd" /></strong>
             <div className="mt-2 grid gap-2">
               <input
                 value={roomId}
                 onChange={(event) => setRoomId(event.target.value)}
-                aria-label="在线房间 ID"
-                placeholder="房间 ID"
+                aria-label={sfProjectCopy.text("/source_93cb10e627564fa9879c15c7")}
+                placeholder={sfProjectCopy.text("/source_a1bc628cf12b2366fe030b7e")}
                 className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
               />
               <input
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
-                aria-label="GM 显示名"
-                placeholder="GM 显示名"
+                aria-label={sfProjectCopy.text("/source_cb3681f71d6aa86d0c79aae2")}
+                placeholder={sfProjectCopy.text("/source_cb3681f71d6aa86d0c79aae2")}
                 className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
               />
               <input
@@ -741,14 +730,13 @@ export default function TtrpgOnlineRoomPanel(props: {
                 autoComplete="off"
                 value={creatorAccessToken}
                 onChange={(event) => setCreatorAccessToken(event.target.value)}
-                aria-label="托管服务访问凭据"
-                placeholder="托管服务访问凭据"
+                aria-label={sfProjectCopy.text("/source_0055928732d668215a437f9b")}
+                placeholder={sfProjectCopy.text("/source_0055928732d668215a437f9b")}
                 className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
               />
             </div>
             <p className="mt-2 text-[10px] text-text-muted">
-              访问凭据和房间凭据只保留在当前页面内存，不写入项目表或浏览器持久存储。
-            </p>
+              <SfProjectMessage id="/source_7dedfdf12d0ba6b5f87ff83c" /></p>
             <button
               type="submit"
               disabled={
@@ -760,8 +748,7 @@ export default function TtrpgOnlineRoomPanel(props: {
               }
               className="mt-3 rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"
             >
-              创建并连接
-            </button>
+              <SfProjectMessage id="/source_072e597ce2665b340575534a" /></button>
           </form>
           <form
             className="rounded border border-border bg-bg-surface p-3"
@@ -771,21 +758,20 @@ export default function TtrpgOnlineRoomPanel(props: {
             }}
           >
             <strong className="text-xs text-text-primary">
-              通过邀请加入 / 恢复席位
-            </strong>
+              <SfProjectMessage id="/source_fc2def098db78fe4e4474462" /></strong>
             <div className="mt-2 grid gap-2">
               <input
                 value={roomId}
                 onChange={(event) => setRoomId(event.target.value)}
-                aria-label="加入的房间 ID"
-                placeholder="房间 ID"
+                aria-label={sfProjectCopy.text("/source_eff469ef7beb428b204baa63")}
+                placeholder={sfProjectCopy.text("/source_a1bc628cf12b2366fe030b7e")}
                 className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
               />
               <input
                 value={inviteId}
                 onChange={(event) => setInviteId(event.target.value)}
-                aria-label="邀请 ID"
-                placeholder="邀请 ID"
+                aria-label={sfProjectCopy.text("/source_4f3afa17d81b8e2b7392be4c")}
+                placeholder={sfProjectCopy.text("/source_4f3afa17d81b8e2b7392be4c")}
                 className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
               />
               <input
@@ -793,8 +779,8 @@ export default function TtrpgOnlineRoomPanel(props: {
                 autoComplete="off"
                 value={inviteToken}
                 onChange={(event) => setInviteToken(event.target.value)}
-                aria-label="邀请凭据"
-                placeholder="邀请凭据"
+                aria-label={sfProjectCopy.text("/source_031f5fdace6479d021a1ada9")}
+                placeholder={sfProjectCopy.text("/source_031f5fdace6479d021a1ada9")}
                 className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
               />
               <input
@@ -802,15 +788,15 @@ export default function TtrpgOnlineRoomPanel(props: {
                 autoComplete="off"
                 value={creatorAccessToken}
                 onChange={(event) => setCreatorAccessToken(event.target.value)}
-                aria-label="加入账号访问凭据"
-                placeholder="账号访问凭据（用于跨设备恢复）"
+                aria-label={sfProjectCopy.text("/source_80b68be9c01939feb35f5369")}
+                placeholder={sfProjectCopy.text("/source_9d2380e25159b9c5e92509ca")}
                 className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
               />
               <input
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
-                aria-label="玩家显示名"
-                placeholder="显示名"
+                aria-label={sfProjectCopy.text("/source_8b6211d30d1108cbb896564e")}
+                placeholder={sfProjectCopy.text("/source_4587cc06a981e3cd5eb8b805")}
                 className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
               />
             </div>
@@ -827,16 +813,14 @@ export default function TtrpgOnlineRoomPanel(props: {
                 }
                 className="rounded border border-accent px-3 py-1.5 text-xs text-accent disabled:opacity-40"
               >
-                加入并连接
-              </button>
+                <SfProjectMessage id="/source_afc36413aa1eaa2cfab329d1" /></button>
               <button
                 type="button"
                 disabled={busy || !roomId.trim() || !creatorAccessToken.trim()}
                 onClick={() => void run(() => connectFromForm(reviewSetup('resume')))}
                 className="rounded border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-40"
               >
-                恢复账号席位
-              </button>
+                <SfProjectMessage id="/source_4563d2699d4287bc0de70d3e" /></button>
             </div>
           </form>
         </div>
@@ -859,7 +843,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                 disabled={busy}
                 onClick={() => void run(() => recoverRoom())}
                 className="rounded border border-border p-1.5"
-                aria-label="重新同步房间"
+                aria-label={sfProjectCopy.text("/source_2b5256378ac17556472cd4a3")}
               >
                 <RefreshCw className="h-3.5 w-3.5" />
               </button>
@@ -867,7 +851,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                 disabled={busy}
                 onClick={() => void run(() => leaveRoom())}
                 className="rounded border border-border p-1.5"
-                aria-label="离开在线房间"
+                aria-label={sfProjectCopy.text("/source_27d6b8beba2bd7a095381204")}
               >
                 <Unplug className="h-3.5 w-3.5" />
               </button>
@@ -878,9 +862,7 @@ export default function TtrpgOnlineRoomPanel(props: {
             <p
               role="alert"
               className="rounded border border-danger/30 bg-danger/10 p-2 text-xs text-danger"
-            >
-              权威投影被客户端拒绝：{projectionError}
-            </p>
+            ><SfProjectMessage id="/source_4a897ca6f86b5a2248884a0b" params={{p0: (projectionError)}} /></p>
           )}
 
           {campaignView && (
@@ -893,25 +875,17 @@ export default function TtrpgOnlineRoomPanel(props: {
                   <div className="flex flex-wrap items-center gap-2">
                     <Eye className="h-4 w-4 text-accent" />
                     <strong className="text-xs text-text-primary">
-                      权威场景
-                    </strong>
-                    <span className="rounded bg-bg-base px-2 py-1 text-[10px] text-text-muted">
-                      第 {campaignView.turn.round} 回合
-                    </span>
-                    <span className="text-[10px] text-text-muted">
-                      当前：
-                      {campaignView.actors.find(
+                      <SfProjectMessage id="/source_9129ace927bbc39667de9070" /></strong>
+                    <span className="rounded bg-bg-base px-2 py-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_4225ce3bac5cb5d74c414c4e" params={{p0: (campaignView.turn.round)}} /></span>
+                    <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_e4628c86d475365ff06fd093" params={{p0: (campaignView.actors.find(
                         (actor) => actor.actorKey === activeActorKey,
-                      )?.name ?? "等待主持人开场"}
-                    </span>
+                      )?.name ?? getSfHelperCopy().text("/source_332278caf3542b6f2304687e"))}} /></span>
                   </div>
                   {campaignView.turn.initiative.length > 0 && (
                     <div
                       className="mt-2 flex flex-wrap gap-1 text-[9px] text-text-muted"
                       data-testid="online-ttrpg-initiative"
-                    >
-                      先攻：
-                      {campaignView.turn.initiative.map((entry) => (
+                    ><SfProjectMessage id="/source_46f81c4afac7cf045e388082" params={{p0: (campaignView.turn.initiative.map((entry) => (
                         <span
                           key={entry.actorKey}
                           className="rounded bg-bg-base px-2 py-1"
@@ -921,8 +895,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                           )?.name ?? entry.actorKey}{" "}
                           {entry.total}
                         </span>
-                      ))}
-                    </div>
+                      )))}} /></div>
                   )}
                   <div className="mt-3 space-y-2">
                     {campaignView.scenes
@@ -942,12 +915,12 @@ export default function TtrpgOnlineRoomPanel(props: {
                               </p>
                             </div>
                             <span className="text-[10px] text-text-muted">
-                              {scene.status === "current" ? "当前" : "已历"}
+                              {scene.status === "current" ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : <SfProjectMessage2 id="/source_67c49a2fd24d6bd65a104e9b" />}
                             </span>
                           </div>
                           {scene.gmSecret && (
                             <details className="mt-2 text-[10px] text-warning">
-                              <summary>GM 私密</summary>
+                              <summary><SfProjectMessage id="/source_97084064ae64609946254c87" /></summary>
                               <p className="mt-1">{scene.gmSecret}</p>
                             </details>
                           )}
@@ -957,8 +930,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                       (scene) => scene.status === "locked",
                     ) && (
                       <p className="text-xs text-text-muted">
-                        等待 GM 打开开场场景。
-                      </p>
+                        <SfProjectMessage id="/source_acbe38a54194658987798736" /></p>
                     )}
                   </div>
                 </section>
@@ -966,8 +938,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                   <div className="flex items-center gap-2">
                     <Users className="h-4 w-4 text-accent" />
                     <strong className="text-xs text-text-primary">
-                      当前队伍与参战者
-                    </strong>
+                      <SfProjectMessage id="/source_0abece3a51f222589d557712" /></strong>
                   </div>
                   <div className="mt-2 space-y-2">
                     {campaignView.actors.map((actor) => (
@@ -980,7 +951,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                             {actor.name}
                           </strong>
                           <span className="text-[9px] text-text-muted">
-                            {actor.controlledByViewer ? "可控制" : actor.role}
+                            {actor.controlledByViewer ? <SfProjectMessage2 id="/source_2314307389cff087f9e59dad" /> : actor.role}
                           </span>
                         </div>
                         {actor.resources.length > 0 && (
@@ -1017,30 +988,23 @@ export default function TtrpgOnlineRoomPanel(props: {
                   <div className="flex items-center gap-2">
                     <Target className="h-4 w-4 text-accent" />
                     <strong className="text-xs text-text-primary">
-                      按 RulePack 行动
-                    </strong>
+                      <SfProjectMessage id="/source_5ef50e0b5cabc3c2000eb1bd" /></strong>
                   </div>
                   {campaignView.turn.budget && (
                     <div
                       className="mt-2 flex flex-wrap gap-2 text-[10px] text-text-muted"
                       data-testid="online-ttrpg-action-budget"
                     >
-                      <span className="rounded bg-bg-surface px-2 py-1">
-                        主要行动 {campaignView.turn.budget.actionsRemaining}
-                      </span>
-                      <span className="rounded bg-bg-surface px-2 py-1">
-                        反应 {campaignView.turn.budget.reactionsRemaining}
-                      </span>
-                      <span className="rounded bg-bg-surface px-2 py-1">
-                        自由行动 {campaignView.turn.budget.freeActionsRemaining}
-                      </span>
+                      <span className="rounded bg-bg-surface px-2 py-1"><SfProjectMessage id="/source_be6ef6eb799dda5f8ff3dd16" params={{p0: (campaignView.turn.budget.actionsRemaining)}} /></span>
+                      <span className="rounded bg-bg-surface px-2 py-1"><SfProjectMessage id="/source_0bfe9df31d57a8ef302a893d" params={{p0: (campaignView.turn.budget.reactionsRemaining)}} /></span>
+                      <span className="rounded bg-bg-surface px-2 py-1"><SfProjectMessage id="/source_90b566b4468307d392885baf" params={{p0: (campaignView.turn.budget.freeActionsRemaining)}} /></span>
                     </div>
                   )}
                   {campaignView.availableActions.length === 0 ? (
                     <p className="mt-2 text-xs text-text-muted">
                       {activeActorKey
-                        ? `等待 ${campaignView.actors.find((actor) => actor.actorKey === activeActorKey)?.name ?? activeActorKey} 行动或可触发反应。`
-                        : "等待 GM 打开场景。"}
+                        ? <SfProjectMessage2 id="/source_5933a4204cad68bcb292e335" params={{p0: (`${(campaignView.actors.find((actor) => actor.actorKey === activeActorKey)?.name ?? activeActorKey)}`)}} />
+                        : <SfProjectMessage2 id="/source_1c43e738aa9fc7d4a26c907c" />}
                     </p>
                   ) : (
                     <>
@@ -1049,13 +1013,11 @@ export default function TtrpgOnlineRoomPanel(props: {
                       data-testid="online-ttrpg-natural-intent"
                     >
                       <strong className="text-xs text-text-primary">
-                        用自然语言声明行动
-                      </strong>
+                        <SfProjectMessage id="/source_c2c6958003a96654bb10a26f" /></strong>
                       <p className="mt-1 text-[10px] leading-4 text-text-muted">
-                        可以先只描述想做什么，由系统返回澄清回执；也可明确选择规则行动。骰点和消耗只在合法性通过后发生。
-                      </p>
+                        <SfProjectMessage id="/source_ff455a2761349b4186a7cdfc" /></p>
                       <textarea
-                        aria-label="在线自然语言行动"
+                        aria-label={sfProjectCopy.text("/source_6467cb88e198ca4ca31e40bb")}
                         rows={3}
                         maxLength={10_000}
                         value={onlineIntentText}
@@ -1064,19 +1026,19 @@ export default function TtrpgOnlineRoomPanel(props: {
                       />
                       <div className="mt-2 grid gap-2 sm:grid-cols-3">
                         <select
-                          aria-label="在线意图规则行动"
+                          aria-label={sfProjectCopy.text("/source_7fd246161a7996e82387955d")}
                           value={onlineIntentActionKey}
                           onChange={(event) => setOnlineIntentActionKey(event.target.value)}
                           className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                         >
-                          <option value="">暂不选择，请求澄清</option>
+                          <option value=""><SfProjectMessage id="/source_3fef6ecc12eb5d1dd991d192" /></option>
                           {campaignView.availableActions.map(action => (
                             <option key={action.actionKey} value={action.actionKey}>{action.name}</option>
                           ))}
                         </select>
                         {selectedOnlineIntentAction && selectedOnlineIntentAction.target !== "self" && selectedOnlineIntentAction.target !== "scene" ? (
                           <select
-                            aria-label="在线意图目标"
+                            aria-label={sfProjectCopy.text("/source_04b341319ff3d826d58893e6")}
                             value={resolvedActionTarget}
                             onChange={(event) => setActionTargetKey(event.target.value)}
                             className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
@@ -1119,8 +1081,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                           })}
                           className="rounded bg-accent px-2 py-1 text-[10px] text-white disabled:opacity-40"
                         >
-                          提交行动声明
-                        </button>
+                          <SfProjectMessage id="/source_988a07714e8e87eb30535fbe" /></button>
                       </div>
                     </div>
                     <div className="mt-3 grid gap-2 lg:grid-cols-2">
@@ -1149,7 +1110,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                                 onChange={(event) =>
                                   setActionTargetKey(event.target.value)
                                 }
-                                aria-label={`${action.name}目标`}
+                                aria-label={sfProjectCopy2.text("/source_b9b9cf5a518b12a84d78cee2", {p0: (`${(action.name)}`)})}
                                 className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                               >
                                 {otherActors.map((actor) => (
@@ -1173,7 +1134,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                                 onChange={(event) =>
                                   setActionDifficulty(event.target.value)
                                 }
-                                aria-label={`${action.name}难度`}
+                                aria-label={sfProjectCopy2.text("/source_a8407cda0c1c27c508263534", {p0: (`${(action.name)}`)})}
                                 className="w-20 rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                               />
                             )}
@@ -1183,8 +1144,8 @@ export default function TtrpgOnlineRoomPanel(props: {
                               onChange={(event) =>
                                 setSituationalModifier(event.target.value)
                               }
-                              aria-label="情境修正"
-                              title="情境修正"
+                              aria-label={sfProjectCopy.text("/source_4c001199201768ab56503b68")}
+                              title={sfProjectCopy.text("/source_4c001199201768ab56503b68")}
                               className="w-20 rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                             />
                             <button
@@ -1224,12 +1185,9 @@ export default function TtrpgOnlineRoomPanel(props: {
                                 )
                               }
                               className="rounded bg-accent px-2 py-1 text-[10px] text-white disabled:opacity-40"
-                            >
-                              权威结算
-                              {action.costResourceName && action.costAmount > 0
+                            ><SfProjectMessage id="/source_4032c01d36d03231066553d5" params={{p0: (action.costResourceName && action.costAmount > 0
                                 ? ` · ${action.costResourceName}-${action.costAmount}`
-                                : ""}
-                            </button>
+                                : "")}} /></button>
                           </div>
                         </article>
                       ))}
@@ -1241,21 +1199,16 @@ export default function TtrpgOnlineRoomPanel(props: {
                       key={receipt.receiptKey}
                       className="mt-2 rounded border border-warning/30 bg-warning/5 p-2 text-[10px]"
                     >
-                      <strong className="text-text-primary">{receipt.terminalStatus}</strong>
-                      <p className="mt-1 text-text-muted">{receipt.reason}</p>
+                      <strong className="text-text-primary">{intentStatusText(lang, receipt.terminalStatus)}</strong>
+                      <p className="mt-1 text-text-muted">{intentReasonText(lang, receipt)}</p>
                       {receipt.suggestedActionKeys.length > 0 && (
-                        <p className="mt-1 text-text-muted">
-                          可选行动：{receipt.suggestedActionKeys.join("、")}
-                        </p>
+                        <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_961dc5cd783a3351bccdd575" params={{p0: (receipt.suggestedActionKeys.join("、"))}} /></p>
                       )}
                     </div>
                   ))}
                   {latestAction && (
                     <div className="mt-3 rounded border border-success/30 bg-success/5 p-3 text-xs">
-                      <strong className="text-text-primary">
-                        最近结果：{latestAction.actionName} ·{" "}
-                        {latestAction.outcome}
-                      </strong>
+                      <strong className="text-text-primary"><SfProjectMessage id="/source_116a5d44f3b2e0a394f36cc0" params={{p0: (latestAction.actionName), p1: (" "), p2: (latestAction.outcome)}} /></strong>
                       {latestAction.total != null && (
                         <div className="mt-1 text-text-secondary">
                           {latestAction.dice.join(" + ")}{" "}
@@ -1288,7 +1241,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                       className="mt-3 space-y-2 rounded border border-warning/40 bg-warning/5 p-3"
                       data-testid="online-ttrpg-pending-effect-choices"
                     >
-                      <strong className="text-xs text-text-primary">待确认的行动后果</strong>
+                      <strong className="text-xs text-text-primary"><SfProjectMessage id="/source_ed53f35051ee1f1ecae12d39" /></strong>
                       {campaignView.pendingEffectChoices.map(choice => {
                         const owner = campaignView.actors.find(actor => actor.actorKey === choice.ownerActorKey);
                         const canResolve = member.role === "player"
@@ -1310,13 +1263,11 @@ export default function TtrpgOnlineRoomPanel(props: {
                                     choice.ownerActorKey,
                                   ))}
                                   className="rounded border border-warning/50 px-2 py-1 text-text-primary disabled:opacity-40"
-                                >
-                                  选择：{option.detail}
-                                </button>
+                                ><SfProjectMessage id="/source_576330a170f939f4750a97eb" params={{p0: (option.detail)}} /></button>
                               ))}
                             </div>
                             {!canResolve && member.role === "gm" && (
-                              <p className="mt-1 text-text-muted">等待该真人席位确认；KP 只能代纯 AI 席位选择。</p>
+                              <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_0799803434c5730ac0eb3b8d" /></p>
                             )}
                           </article>
                         );
@@ -1328,14 +1279,11 @@ export default function TtrpgOnlineRoomPanel(props: {
                       className="mt-3 rounded border border-purple-500/30 bg-purple-500/5 p-3 text-xs"
                       data-testid="online-ttrpg-ai-player"
                     >
-                      <strong className="text-text-primary">
-                        AI 玩家回合 · {activeOnlineActor.name}
-                      </strong>
+                      <strong className="text-text-primary"><SfProjectMessage id="/source_65f8ce97518a3bcb0a6d5da7" params={{p0: (activeOnlineActor.name)}} /></strong>
                       <p className="mt-1 text-[10px] leading-4 text-text-muted">
-                        托管模型只接收该角色的玩家投影并只能提出行动意图；目标、骰点、消耗和结果仍由权威 RulePack 重新校验。
-                      </p>
+                        <SfProjectMessage id="/source_14c7e225e534c8f3b9d8295c" /></p>
                       <textarea
-                        aria-label="在线 AI 玩家目标"
+                        aria-label={sfProjectCopy.text("/source_5e70a9e4c9e9038ba7c590bb")}
                         rows={2}
                         maxLength={4_000}
                         value={onlineAiPlayerObjective}
@@ -1353,8 +1301,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                         }, null))}
                         className="mt-2 rounded bg-purple-600 px-3 py-1.5 text-[10px] text-white disabled:opacity-40"
                       >
-                        推进 AI 玩家回合
-                      </button>
+                        <SfProjectMessage id="/source_0b02e8f2f450ff9fbfb5dfc3" /></button>
                     </div>
                   )}
                   {member.role === "gm" &&
@@ -1367,18 +1314,15 @@ export default function TtrpgOnlineRoomPanel(props: {
                       >
                         <strong className="text-text-primary">
                           {campaignView.gmController === "ai"
-                            ? "AI KP 的 NPC 回合"
-                            : "混合 KP 的 NPC 回合"}
+                            ? <SfProjectMessage2 id="/source_2aa2cf654c5302d8d061389d" />
+                            : <SfProjectMessage2 id="/source_8e3f216234e7fc981a5d6d7f" />}
                           · {activeOnlineActor.name}
                         </strong>
-                        <p className="mt-1 text-[10px] leading-4 text-text-muted">
-                          托管模型只能提出当前 NPC 的合法行动意图；目标、骰点、消耗、状态与回合推进仍由在线房间的冻结 RulePack 权威结算。
-                          {campaignView.gmController === "hybrid"
-                            ? "点击提交即代表在线真人 KP 确认这次建议。"
-                            : "客户端不能用普通行动命令绕过 AI KP。"}
-                        </p>
+                        <p className="mt-1 text-[10px] leading-4 text-text-muted"><SfProjectMessage id="/source_30a10b0e65a57b9ba75afbf9" params={{p0: (campaignView.gmController === "hybrid"
+                            ? getSfHelperCopy().text("/source_f50aab3facf61429c2d2eb0f")
+                            : getSfHelperCopy().text("/source_8199cb554baf560314903b36"))}} /></p>
                         <textarea
-                          aria-label="在线 AI KP NPC 行动目标"
+                          aria-label={sfProjectCopy.text("/source_0bb4a9aa023e88c8e50ce17c")}
                           rows={2}
                           maxLength={4_000}
                           value={onlineAiGmActorObjective}
@@ -1404,8 +1348,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                           }
                           className="mt-2 rounded bg-purple-600 px-3 py-1.5 text-[10px] text-white disabled:opacity-40"
                         >
-                          推进在线 AI KP 的 NPC 回合
-                        </button>
+                          <SfProjectMessage id="/source_0048a9ba292e36b50b3434d9" /></button>
                       </div>
                     )}
                   {member.role === "player" && pendingHumanResponse && (
@@ -1413,13 +1356,12 @@ export default function TtrpgOnlineRoomPanel(props: {
                       className="mt-3 rounded border border-accent/30 bg-accent/5 p-3 text-xs"
                       data-testid="online-ttrpg-human-response"
                     >
-                      <strong className="text-text-primary">轮到本人回应</strong>
+                      <strong className="text-text-primary"><SfProjectMessage id="/source_e4c65424f15a50fffa9eae64" /></strong>
                       <p className="mt-1 leading-5 text-text-muted">
-                        这是一条非机械角色回应。若要攻击、施法、移动或消耗资源，请使用上方正式规则行动。
-                      </p>
+                        <SfProjectMessage id="/source_3b7de321983b7d2f80d0cdcd" /></p>
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
                         <select
-                          aria-label="在线真人回应类型"
+                          aria-label={sfProjectCopy.text("/source_11def7e91bb85692894a2cd1")}
                           value={humanResponseKind}
                           onChange={(event) =>
                             setHumanResponseKind(
@@ -1430,11 +1372,11 @@ export default function TtrpgOnlineRoomPanel(props: {
                           }
                           className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                         >
-                          <option value="speak">角色发言</option>
-                          <option value="act-narratively">非机械叙事动作</option>
+                          <option value="speak"><SfProjectMessage id="/source_f43cf910c5acdb3de89999f8" /></option>
+                          <option value="act-narratively"><SfProjectMessage id="/source_be7c776eca377d03dde365f9" /></option>
                         </select>
                         <select
-                          aria-label="在线真人回应受众"
+                          aria-label={sfProjectCopy.text("/source_3797b3f4de86ef3c45eea494")}
                           value={humanResponseAudience}
                           onChange={(event) =>
                             setHumanResponseAudience(
@@ -1443,12 +1385,12 @@ export default function TtrpgOnlineRoomPanel(props: {
                           }
                           className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                         >
-                          <option value="party">全桌可见</option>
-                          <option value="gm-only">仅本人和 GM</option>
+                          <option value="party"><SfProjectMessage id="/source_c738a9940a2d73e3f8cd6856" /></option>
+                          <option value="gm-only"><SfProjectMessage id="/source_7f1d4cf2105b0489f36bc572" /></option>
                         </select>
                       </div>
                       <textarea
-                        aria-label="在线真人角色回应"
+                        aria-label={sfProjectCopy.text("/source_69ef1ffcefc0befe2b4b5518")}
                         value={humanResponseText}
                         onChange={(event) => setHumanResponseText(event.target.value)}
                         rows={3}
@@ -1478,8 +1420,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                           }
                           className="rounded bg-accent px-2 py-1 text-[10px] text-white disabled:opacity-40"
                         >
-                          提交本人回应
-                        </button>
+                          <SfProjectMessage id="/source_5a0f689337ce2b2285d0ff27" /></button>
                         <button
                           disabled={busy}
                           onClick={() =>
@@ -1501,8 +1442,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                           }
                           className="rounded border border-border px-2 py-1 text-[10px] text-text-primary disabled:opacity-40"
                         >
-                          明确不回应
-                        </button>
+                          <SfProjectMessage id="/source_13fa4ab1649039e3c1fc4770" /></button>
                       </div>
                     </div>
                   )}
@@ -1522,8 +1462,8 @@ export default function TtrpgOnlineRoomPanel(props: {
                           {props.characterNames[response.actorKey] ??
                             response.actorKey}
                           {response.audience === "gm-only"
-                            ? " · 仅本人和 GM"
-                            : " · 全桌"}
+                            ? <SfProjectMessage2 id="/source_8a4c7bd7ccc75ee4418c93cb" />
+                            : <SfProjectMessage2 id="/source_96094d3c56bab343241d286f" />}
                         </strong>
                         <p className="mt-1 whitespace-pre-wrap text-text-secondary">
                           {response.text}
@@ -1541,14 +1481,12 @@ export default function TtrpgOnlineRoomPanel(props: {
                   <div className="flex items-center gap-2">
                     <Target className="h-4 w-4 text-warning" />
                     <strong className="text-xs text-text-primary">
-                      在线 GM 控制台
-                    </strong>
+                      <SfProjectMessage id="/source_d0c24872f6f5e41d379e6276" /></strong>
                   </div>
                   <div className="mt-3 grid gap-3 lg:grid-cols-3">
                     <div className="rounded border border-border bg-bg-surface p-2">
                       <strong className="text-[10px] text-text-secondary">
-                        推进场景
-                      </strong>
+                        <SfProjectMessage id="/source_5224c4a808a112380ecbd037" /></strong>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {campaignView.gmControls.openableScenes.map((scene) => (
                           <button
@@ -1573,21 +1511,19 @@ export default function TtrpgOnlineRoomPanel(props: {
                         {campaignView.gmControls.openableScenes.length ===
                           0 && (
                           <span className="text-[10px] text-text-muted">
-                            无后继场景
-                          </span>
+                            <SfProjectMessage id="/source_7ad7064f4bfefd77c299ea0b" /></span>
                         )}
                       </div>
                     </div>
                     <div className="rounded border border-border bg-bg-surface p-2">
                       <strong className="text-[10px] text-text-secondary">
-                        线索公开
-                      </strong>
+                        <SfProjectMessage id="/source_2d3e6755f7a89b328bf637a4" /></strong>
                       <select
                         value={clueActorKey}
                         onChange={(event) =>
                           setClueActorKey(event.target.value)
                         }
-                        aria-label="在线线索接收角色"
+                        aria-label={sfProjectCopy.text("/source_577420c6d89ae40d2751513f")}
                         className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                       >
                         {props.selectedCharacterKeys.map((key) => (
@@ -1631,8 +1567,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                                   }
                                   className="rounded border border-border px-1.5 py-0.5 disabled:opacity-40"
                                 >
-                                  私发
-                                </button>
+                                  <SfProjectMessage id="/source_1312879be7dbac294366ece3" /></button>
                                 <button
                                   disabled={
                                     busy ||
@@ -1655,8 +1590,8 @@ export default function TtrpgOnlineRoomPanel(props: {
                                   className="rounded border border-border px-1.5 py-0.5 disabled:opacity-40"
                                 >
                                   {clue.discoveryVisibility === "private"
-                                    ? "升级队伍公开"
-                                    : "队伍公开"}
+                                    ? <SfProjectMessage2 id="/source_ccfc314043e8728ab44006d1" />
+                                    : <SfProjectMessage2 id="/source_5f2677518d3b83c1bbf58c1e" />}
                                 </button>
                               </div>
                             )}
@@ -1666,15 +1601,14 @@ export default function TtrpgOnlineRoomPanel(props: {
                     </div>
                     <div className="rounded border border-border bg-bg-surface p-2">
                       <strong className="text-[10px] text-text-secondary">
-                        真人主持叙事 / 结局
-                      </strong>
+                        <SfProjectMessage id="/source_cf929ea8759c5a325309e125" /></strong>
                       <textarea
                         value={narrationText}
                         onChange={(event) =>
                           setNarrationText(event.target.value)
                         }
                         rows={3}
-                        aria-label="在线真人 GM 叙事"
+                        aria-label={sfProjectCopy.text("/source_1cab2bd2fbdbc406b87e718f")}
                         className="mt-2 w-full rounded border border-border bg-bg-base p-2 text-[10px] text-text-primary"
                       />
                       <button
@@ -1703,10 +1637,9 @@ export default function TtrpgOnlineRoomPanel(props: {
                         }
                         className="mt-1 rounded border border-border px-2 py-1 text-[10px] disabled:opacity-40"
                       >
-                        提交正式叙事
-                      </button>
+                        <SfProjectMessage id="/source_760e1c4923f3ac5589b19095" /></button>
                       <textarea
-                        aria-label="在线 AI GM 主持目标"
+                        aria-label={sfProjectCopy.text("/source_66da7bacf677d741bcf2958e")}
                         rows={2}
                         maxLength={4_000}
                         value={onlineAiGmObjective}
@@ -1728,8 +1661,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                         }, null))}
                         className="mt-1 rounded bg-purple-600 px-2 py-1 text-[10px] text-white disabled:opacity-40"
                       >
-                        由 AI KP 反馈最近判定
-                      </button>
+                        <SfProjectMessage id="/source_3243d5c0f4f249088ac8766e" /></button>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {campaignView.gmControls.endings.map((ending) => (
                           <button
@@ -1756,26 +1688,24 @@ export default function TtrpgOnlineRoomPanel(props: {
                       data-testid="online-ttrpg-effect-plan"
                     >
                       <strong className="text-[10px] text-text-secondary">
-                        判定后果账本
-                      </strong>
+                        <SfProjectMessage id="/source_7baf99d644f39b4bc2a4c2c0" /></strong>
                       <p className="mt-1 text-[9px] leading-4 text-text-muted">
-                        每次正式判定只能提交一份后果；奖励、惩罚、关系、资源和时钟会进入可恢复账本。
-                      </p>
+                        <SfProjectMessage id="/source_52b62c577de3e875154925cf" /></p>
                       <div className="mt-2 grid gap-1.5">
                         <select
-                          aria-label="在线后果类型"
+                          aria-label={sfProjectCopy.text("/source_5ad964ef83b854c8cb1b4425")}
                           value={onlineEffectKind}
                           onChange={(event) => setOnlineEffectKind(event.target.value as typeof onlineEffectKind)}
                           className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                         >
-                          <option value="clock">推进剧情时钟</option>
-                          <option value="xp">经验 / 成长奖励</option>
-                          <option value="relationship">关系 / 声望变化</option>
-                          <option value="resource.gain">恢复资源</option>
-                          <option value="resource.spend">损失资源</option>
+                          <option value="clock"><SfProjectMessage id="/source_8d58b2ceb684704d8e98501e" /></option>
+                          <option value="xp"><SfProjectMessage id="/source_2ca7c437c5e480c77596a696" /></option>
+                          <option value="relationship"><SfProjectMessage id="/source_b4e96a07d324b568ff4efefb" /></option>
+                          <option value="resource.gain"><SfProjectMessage id="/source_e45a070e24ec96a8082bb8da" /></option>
+                          <option value="resource.spend"><SfProjectMessage id="/source_67a7e03e87b3e3e49798a71d" /></option>
                         </select>
                         <select
-                          aria-label="在线后果目标角色"
+                          aria-label={sfProjectCopy.text("/source_1c8e6bb457db12e67929284f")}
                           value={resolvedEffectActorKey}
                           onChange={(event) => setOnlineEffectActorKey(event.target.value)}
                           className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
@@ -1786,7 +1716,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                         </select>
                         {onlineEffectKind === "clock" && (
                           <select
-                            aria-label="在线推进时钟"
+                            aria-label={sfProjectCopy.text("/source_dee059e9680aa9b697ad9a55")}
                             value={resolvedEffectClockKey}
                             onChange={(event) => setOnlineEffectClockKey(event.target.value)}
                             className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
@@ -1800,7 +1730,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                         )}
                         {(onlineEffectKind === "resource.gain" || onlineEffectKind === "resource.spend") && (
                           <select
-                            aria-label="在线后果资源"
+                            aria-label={sfProjectCopy.text("/source_21ee9f58242f149912c34d1b")}
                             value={resolvedEffectResourceKey}
                             onChange={(event) => setOnlineEffectResourceKey(event.target.value)}
                             className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
@@ -1815,56 +1745,53 @@ export default function TtrpgOnlineRoomPanel(props: {
                         <div className="grid grid-cols-2 gap-1.5">
                           <input
                             type="number"
-                            aria-label="在线后果数值"
+                            aria-label={sfProjectCopy.text("/source_56b7754a995c4dcd2677560b")}
                             value={onlineEffectAmount}
                             onChange={(event) => setOnlineEffectAmount(event.target.value)}
                             className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                           />
                           <select
-                            aria-label="在线后果可见性"
+                            aria-label={sfProjectCopy.text("/source_077481face23ff48a37942d7")}
                             value={onlineEffectAudience}
                             onChange={(event) => setOnlineEffectAudience(event.target.value as typeof onlineEffectAudience)}
                             className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                           >
-                            <option value="party">全桌可见</option>
-                            <option value="actor">仅目标与 KP</option>
-                            <option value="gm">仅 KP</option>
+                            <option value="party"><SfProjectMessage id="/source_c738a9940a2d73e3f8cd6856" /></option>
+                            <option value="actor"><SfProjectMessage id="/source_3c3b588b1e5043fc433f71bf" /></option>
+                            <option value="gm"><SfProjectMessage id="/source_8630d54991dfaab24bee9156" /></option>
                           </select>
                         </div>
                         <textarea
-                          aria-label="在线后果原因"
+                          aria-label={sfProjectCopy.text("/source_e8070f7453207679a0984e53")}
                           rows={2}
                           maxLength={4_000}
                           value={onlineEffectReason}
                           onChange={(event) => setOnlineEffectReason(event.target.value)}
                           className="rounded border border-border bg-bg-base p-2 text-[10px] text-text-primary"
                         />
-                        <label className="flex items-center gap-2 text-[10px] text-text-secondary">
-                          <input
+                        <label className="flex items-center gap-2 text-[10px] text-text-secondary"><SfProjectMessage id="/source_052014376a0fa69e2ccfbafc" params={{p0: (<input
                             type="checkbox"
-                            aria-label="在线后果需要玩家选择"
+                            aria-label={sfProjectCopy.text("/source_ffb6f0c09c11ea1d00558ad8")}
                             checked={onlineEffectRequiresChoice}
                             onChange={(event) => setOnlineEffectRequiresChoice(event.target.checked)}
-                          />
-                          不立即入账，向目标玩家提供两个互斥选项
-                        </label>
+                          />)}} /></label>
                         {onlineEffectRequiresChoice && (
                           <div className="grid grid-cols-2 gap-1.5">
                             <select
-                              aria-label="在线备选后果类型"
+                              aria-label={sfProjectCopy.text("/source_ece3b148b5b1a79a63d45cdd")}
                               value={onlineAlternativeEffectKind}
                               onChange={(event) => setOnlineAlternativeEffectKind(event.target.value as typeof onlineAlternativeEffectKind)}
                               className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                             >
-                              <option value="clock">推进剧情时钟</option>
-                              <option value="xp">经验 / 成长奖励</option>
-                              <option value="relationship">关系 / 声望变化</option>
-                              <option value="resource.gain">恢复资源</option>
-                              <option value="resource.spend">损失资源</option>
+                              <option value="clock"><SfProjectMessage id="/source_8d58b2ceb684704d8e98501e" /></option>
+                              <option value="xp"><SfProjectMessage id="/source_2ca7c437c5e480c77596a696" /></option>
+                              <option value="relationship"><SfProjectMessage id="/source_b4e96a07d324b568ff4efefb" /></option>
+                              <option value="resource.gain"><SfProjectMessage id="/source_e45a070e24ec96a8082bb8da" /></option>
+                              <option value="resource.spend"><SfProjectMessage id="/source_67a7e03e87b3e3e49798a71d" /></option>
                             </select>
                             <input
                               type="number"
-                              aria-label="在线备选后果数值"
+                              aria-label={sfProjectCopy.text("/source_9a77101340f8159afaf09464")}
                               value={onlineAlternativeEffectAmount}
                               onChange={(event) => setOnlineAlternativeEffectAmount(event.target.value)}
                               className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
@@ -1920,10 +1847,10 @@ export default function TtrpgOnlineRoomPanel(props: {
                           className="rounded bg-accent px-2 py-1 text-[10px] text-white disabled:opacity-40"
                         >
                           {latestActionHasEffect
-                            ? "本次判定已有后果或待选项"
+                            ? <SfProjectMessage2 id="/source_e1480b01868f05c8926215f3" />
                             : onlineEffectRequiresChoice
-                              ? "向玩家提交后果二选一"
-                              : "提交权威后果"}
+                              ? <SfProjectMessage2 id="/source_ef1a674a9035f86795553c26" />
+                              : <SfProjectMessage2 id="/source_278ef4077aac07104fdbfed2" />}
                         </button>
                       </div>
                       <div className="mt-2 space-y-1">
@@ -1939,15 +1866,14 @@ export default function TtrpgOnlineRoomPanel(props: {
                       data-testid="online-ttrpg-campaign-session"
                     >
                       <strong className="text-[10px] text-text-secondary">
-                        长期战役分场
-                      </strong>
+                        <SfProjectMessage id="/source_0620a46fdc8a08ae6758dbcd" /></strong>
                       {!activeOnlineCampaignSession ? (
                         <div className="mt-2 grid gap-1.5">
                           <input
-                            aria-label="在线分场标题"
+                            aria-label={sfProjectCopy.text("/source_25f3fd4ba9d00ebb3fb39fd0")}
                             value={onlineSessionTitle}
                             onChange={(event) => setOnlineSessionTitle(event.target.value)}
-                            placeholder={`第 ${campaignView.continuity.playSessions.length + 1} 场`}
+                            placeholder={sfProjectCopy2.text("/source_12516c33c9eca7ed66798073", {p0: (`${(campaignView.continuity.playSessions.length + 1)}`)})}
                             className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                           />
                           <button
@@ -1955,50 +1881,45 @@ export default function TtrpgOnlineRoomPanel(props: {
                             onClick={() => void run(async () => {
                               const ordinal = campaignView.continuity.playSessions.length + 1;
                               await enqueue("campaign.session.start", {
-                                title: onlineSessionTitle.trim() || `第 ${ordinal} 场`,
+                                title: onlineSessionTitle.trim() || getSfInitialCopy().text("/source_12516c33c9eca7ed66798073", {p0: `${(ordinal)}`}),
                               }, null);
                               setOnlineSessionTitle("");
                             })}
                             className="rounded border border-accent/40 bg-accent/5 px-2 py-1 text-[10px] text-accent disabled:opacity-40"
                           >
-                            宣布本场开始
-                          </button>
+                            <SfProjectMessage id="/source_408b28b14d968d7fc3184c41" /></button>
                         </div>
                       ) : (
                         <div className="mt-2 grid gap-1.5">
-                          <p className="text-[9px] text-text-muted">
-                            正在进行：{activeOnlineCampaignSession.title}。结束时由权威端自动生成公开、KP 和各角色隔离回顾。
-                          </p>
+                          <p className="text-[9px] text-text-muted"><SfProjectMessage id="/source_e5837e0d360beac82466ee79" params={{p0: (activeOnlineCampaignSession.title)}} /></p>
                           <textarea
-                            aria-label="在线分场公开补充"
+                            aria-label={sfProjectCopy.text("/source_c1596b3f8b0ea63485987fef")}
                             rows={2}
                             value={onlineSessionPublicNote}
                             onChange={(event) => setOnlineSessionPublicNote(event.target.value)}
-                            placeholder="可选：全桌都能看到的主持补充"
+                            placeholder={sfProjectCopy.text("/source_1cfdce34f0c98c5f6296cc99")}
                             className="rounded border border-border bg-bg-base p-2 text-[10px] text-text-primary"
                           />
                           <textarea
-                            aria-label="在线分场跨场记忆"
+                            aria-label={sfProjectCopy.text("/source_b4b1ea3b74aabd9fd727512c")}
                             rows={2}
                             value={onlineSessionMemory}
                             onChange={(event) => setOnlineSessionMemory(event.target.value)}
-                            placeholder="可选：供下一场 KP/角色引用的记忆"
+                            placeholder={sfProjectCopy.text("/source_92ef64e1a5988336e6043c9e")}
                             className="rounded border border-border bg-bg-base p-2 text-[10px] text-text-primary"
                           />
                           <select
-                            aria-label="在线分场记忆受众"
+                            aria-label={sfProjectCopy.text("/source_74d13a548a3fffc8a550bf03")}
                             value={onlineSessionMemoryAudience}
                             onChange={(event) => setOnlineSessionMemoryAudience(
                               event.target.value as "party" | "gm-only" | `actor:${string}`,
                             )}
                             className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                           >
-                            <option value="party">全队记忆</option>
-                            <option value="gm-only">仅 KP</option>
+                            <option value="party"><SfProjectMessage id="/source_8dcf9604dd0663551e9b7b2b" /></option>
+                            <option value="gm-only"><SfProjectMessage id="/source_8630d54991dfaab24bee9156" /></option>
                             {activeOnlineCampaignSession.participantKeys.map(actorKey => (
-                              <option key={actorKey} value={`actor:${actorKey}`}>
-                                仅角色：{props.characterNames[actorKey] ?? actorKey}
-                              </option>
+                              <option key={actorKey} value={`actor:${actorKey}`}><SfProjectMessage id="/source_8213e503419ee907f059e39b" params={{p0: (props.characterNames[actorKey] ?? actorKey)}} /></option>
                             ))}
                           </select>
                           <button
@@ -2015,14 +1936,13 @@ export default function TtrpgOnlineRoomPanel(props: {
                             })}
                             className="rounded border border-success/40 bg-success/5 px-2 py-1 text-[10px] text-success disabled:opacity-40"
                           >
-                            自动对账并结束本场
-                          </button>
+                            <SfProjectMessage id="/source_af6186be4d06d62c6873a04e" /></button>
                         </div>
                       )}
                       <div className="mt-2 space-y-1">
                         {campaignView.continuity.playSessions.slice(-5).map(session => (
                           <div key={session.sessionKey} className="rounded bg-bg-base p-1.5 text-[9px] text-text-muted">
-                            {session.title} · {session.status === "active" ? "进行中" : "已结束"}
+                            {session.title} · {session.status === "active" ? <SfProjectMessage2 id="/source_dc9591e56d502b436c29bdd2" /> : <SfProjectMessage2 id="/source_d79b1d0e5c61745ba89a882e" />}
                           </div>
                         ))}
                       </div>
@@ -2064,7 +1984,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                     )
                   }
                   testId="online-ttrpg-tabletop-controls"
-                  label="在线战术桌面"
+                  label={sfProjectCopy.text("/source_566e1bcf824d86e14e0d193c")}
                 />
               )}
 
@@ -2076,24 +1996,23 @@ export default function TtrpgOnlineRoomPanel(props: {
                   <div className="flex items-center gap-2">
                     <ScrollText className="h-4 w-4 text-accent" />
                     <strong className="text-xs text-text-primary">
-                      物品与装备
-                    </strong>
+                      <SfProjectMessage id="/source_bbeea35b6864f485501275d5" /></strong>
                   </div>
                   {member.role === "gm" && campaignView.gmControls && (
                     <div className="mt-2 space-y-2 rounded border border-border bg-bg-base p-2">
                       <select
-                        aria-label="在线授予规则物品"
+                        aria-label={sfProjectCopy.text("/source_fabc871c11a046e6048160ff")}
                         value={onlineGrantItemKey}
                         onChange={(event) => setOnlineGrantItemKey(event.target.value)}
                         className="w-full rounded border border-border bg-bg-surface px-2 py-1 text-[10px] text-text-primary"
                       >
-                        <option value="">选择授予物品…</option>
+                        <option value=""><SfProjectMessage id="/source_bd549cf82872550548a9778e" /></option>
                         {campaignView.gmControls.itemDefinitions.map(item => (
                           <option key={item.itemKey} value={item.itemKey}>{item.title}</option>
                         ))}
                       </select>
                       <select
-                        aria-label="在线授予物品角色"
+                        aria-label={sfProjectCopy.text("/source_bcaa2e98d611923fbf5d1e19")}
                         value={onlineGrantOwnerKey}
                         onChange={(event) => setOnlineGrantOwnerKey(event.target.value)}
                         className="w-full rounded border border-border bg-bg-surface px-2 py-1 text-[10px] text-text-primary"
@@ -2117,8 +2036,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                         })}
                         className="rounded bg-accent px-2 py-1 text-[10px] text-white disabled:opacity-40"
                       >
-                        权威授予
-                      </button>
+                        <SfProjectMessage id="/source_bb30b018f00232b242325a89" /></button>
                       <div className="flex flex-wrap gap-1">
                         {(["short-rest", "long-rest"] as const).map(restKind => (
                           <button
@@ -2129,12 +2047,12 @@ export default function TtrpgOnlineRoomPanel(props: {
                               restKind,
                               actorKeys: props.selectedCharacterKeys,
                               reason: restKind === "short-rest"
-                                ? "GM 确认队伍获得一次短休整备。"
-                                : "GM 确认队伍完成一次安全长休。",
+                                ? getSfInitialCopy().text("/source_45705e112e9baf83fd0b76a4")
+                                : getSfInitialCopy().text("/source_3ebeba231fb45fc148dbd23a"),
                             }, null))}
                             className="rounded border border-border px-2 py-1 text-[10px] text-text-primary disabled:opacity-40"
                           >
-                            {restKind === "short-rest" ? "结算短休" : "结算长休"}
+                            {restKind === "short-rest" ? <SfProjectMessage2 id="/source_1cf8ee69922944e31d9dcf9b" /> : <SfProjectMessage2 id="/source_e8702ff6400d838e80866580" />}
                           </button>
                         ))}
                       </div>
@@ -2149,18 +2067,13 @@ export default function TtrpgOnlineRoomPanel(props: {
                         <strong className="text-text-primary">
                           {item.title}
                         </strong>
-                        <p className="mt-1 text-text-muted">
-                          数量 {item.quantity}
-                          {item.charges == null
+                        <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_01a35849853710126955418c" params={{p0: (item.quantity), p1: (item.charges == null
                             ? ""
-                            : ` · 充能 ${item.charges}`}
-                          {item.durability == null
+                            : getSfHelperCopy().text("/source_1bb8fd33bc573bb8d3c7c9e7",{p0:(`${(item.charges)}`)})), p2: (item.durability == null
                             ? ""
-                            : ` · 耐久 ${item.durability}`}
-                          {item.equippedSlots.length
+                            : getSfHelperCopy().text("/source_ad8ea2d97a0759d92c92bbcc",{p0:(`${(item.durability)}`)})), p3: (item.equippedSlots.length
                             ? ` · ${item.equippedSlots.join("、")}`
-                            : ""}
-                        </p>
+                            : "")}} /></p>
                         <div className="mt-1 flex flex-wrap gap-1">
                           {item.canUse && (
                             <button
@@ -2172,7 +2085,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                                 amount: 1,
                               } }, member.role === "player" ? member.actorKey : null))}
                               className="rounded border border-border px-1.5 py-0.5 disabled:opacity-40"
-                            >使用 1 次</button>
+                            ><SfProjectMessage id="/source_305f493c60a6baac885188a8" /></button>
                           )}
                           {item.requiresAttunement && item.attunedToActorRef !== item.ownerRef && item.ownerRef && (
                             <button
@@ -2183,7 +2096,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                                 expectedOwnerRef: item.ownerRef,
                               } }, member.role === "player" ? member.actorKey : null))}
                               className="rounded border border-border px-1.5 py-0.5 disabled:opacity-40"
-                            >绑定</button>
+                            ><SfProjectMessage id="/source_3dd97f4d27669a7fd47f2e20" /></button>
                           )}
                           {item.allowedEquipSlots.length > 0 && item.equippedSlots.length === 0 && item.ownerRef && (
                             <button
@@ -2195,7 +2108,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                                 slots: item.allowedEquipSlots,
                               } }, member.role === "player" ? member.actorKey : null))}
                               className="rounded border border-border px-1.5 py-0.5 disabled:opacity-40"
-                            >装备</button>
+                            ><SfProjectMessage id="/source_144a327039fee815aaee2481" /></button>
                           )}
                           {item.equippedSlots.length > 0 && item.ownerRef && (
                             <button
@@ -2206,11 +2119,11 @@ export default function TtrpgOnlineRoomPanel(props: {
                                 expectedOwnerRef: item.ownerRef,
                               } }, member.role === "player" ? member.actorKey : null))}
                               className="rounded border border-border px-1.5 py-0.5 disabled:opacity-40"
-                            >卸下</button>
+                            ><SfProjectMessage id="/source_048e6cea31c1f6bbb7f37a48" /></button>
                           )}
                           {item.ownerRef && campaignView.actors.filter(actor => actor.role === "player" && actor.actorKey !== item.ownerRef).length > 0 && (
                             <select
-                              aria-label={`在线转移${item.title}`}
+                              aria-label={sfProjectCopy2.text("/source_43e3f5fb2daa6ca0278110ee", {p0: (`${(item.title)}`)})}
                               defaultValue=""
                               disabled={busy || campaignView.safety.status === "paused"}
                               onChange={(event) => {
@@ -2225,7 +2138,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                               }}
                               className="rounded border border-border bg-bg-surface px-1 py-0.5"
                             >
-                              <option value="">转移给…</option>
+                              <option value=""><SfProjectMessage id="/source_89aa6aece7df41db5c30b8d9" /></option>
                               {campaignView.actors.filter(actor => actor.role === "player" && actor.actorKey !== item.ownerRef).map(actor => (
                                 <option key={actor.actorKey} value={actor.actorKey}>{actor.name}</option>
                               ))}
@@ -2238,15 +2151,14 @@ export default function TtrpgOnlineRoomPanel(props: {
                                 kind: "repair", instanceId: item.itemInstanceId, amount: 1,
                               } }, null))}
                               className="rounded border border-border px-1.5 py-0.5 disabled:opacity-40"
-                            >修复 1</button>
+                            ><SfProjectMessage id="/source_661c15f75e7b1004c7085c57" /></button>
                           )}
                         </div>
                       </div>
                     ))}
                     {campaignView.inventory.length === 0 && (
                       <p className="text-[10px] text-text-muted">
-                        当前视图没有可见物品。
-                      </p>
+                        <SfProjectMessage id="/source_53e800e0a64c4b94f10de035" /></p>
                     )}
                   </div>
                 </section>
@@ -2254,8 +2166,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                   <div className="flex items-center gap-2">
                     <ScrollText className="h-4 w-4 text-accent" />
                     <strong className="text-xs text-text-primary">
-                      已知线索与任务
-                    </strong>
+                      <SfProjectMessage id="/source_8be420a7fb63fe79e111f62a" /></strong>
                   </div>
                   <div className="mt-2 space-y-1">
                     {campaignView.visibleClues.map((clue) => (
@@ -2273,8 +2184,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                     ))}
                     {campaignView.visibleClues.length === 0 && (
                       <p className="text-[10px] text-text-muted">
-                        尚无可见线索。
-                      </p>
+                        <SfProjectMessage id="/source_978b545bea93dcd73ed233a3" /></p>
                     )}
                     {campaignView.quests.map((quest) => (
                       <div
@@ -2294,8 +2204,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                   <div className="flex items-center gap-2">
                     <BookOpenText className="h-4 w-4 text-accent" />
                     <strong className="text-xs text-text-primary">
-                      已公开讲义
-                    </strong>
+                      <SfProjectMessage id="/source_f60a3f9fc7bf51fbb5d29988" /></strong>
                   </div>
                   <div className="mt-2 space-y-1">
                     {campaignView.visibleHandouts.map((handout) => (
@@ -2317,8 +2226,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                   <div className="flex items-center gap-2">
                     <BookOpenText className="h-4 w-4 text-accent" />
                     <strong className="text-xs text-text-primary">
-                      规则速查
-                    </strong>
+                      <SfProjectMessage id="/source_1c1ead382993398e9967417d" /></strong>
                   </div>
                   <div className="mt-2 max-h-48 space-y-1 overflow-auto">
                     {campaignView.ruleReference.map((entry) => (
@@ -2340,27 +2248,24 @@ export default function TtrpgOnlineRoomPanel(props: {
 
           {member.role === "gm" && (
             <div className="rounded border border-border bg-bg-surface p-3">
-              <strong className="text-xs text-text-primary">
-                <Link2 className="mr-1 inline h-3.5 w-3.5" />
-                签发限时邀请
-              </strong>
+              <strong className="text-xs text-text-primary"><SfProjectMessage id="/source_8218f6a077a9cb5041381db8" params={{p0: (<Link2 className="mr-1 inline h-3.5 w-3.5" />)}} /></strong>
               <div className="mt-2 flex flex-wrap gap-2">
                 <select
                   value={inviteRole}
                   onChange={(event) =>
                     setInviteRole(event.target.value as "player" | "spectator")
                   }
-                  aria-label="邀请席位"
+                  aria-label={sfProjectCopy.text("/source_e9458a5b75b398d25669dcc4")}
                   className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                 >
-                  <option value="player">玩家</option>
-                  <option value="spectator">观战</option>
+                  <option value="player"><SfProjectMessage id="/source_991e63fe292063b64ae00e6a" /></option>
+                  <option value="spectator"><SfProjectMessage id="/source_bea61c9e5cb386f1f3650dec" /></option>
                 </select>
                 {inviteRole === "player" && (
                   <select
                     value={selectedInviteActorKey}
                     onChange={(event) => setInviteActorKey(event.target.value)}
-                    aria-label="邀请角色"
+                    aria-label={sfProjectCopy.text("/source_ee09c4f46ecbaead337178d4")}
                     className="rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
                   >
                     {inviteCharacterKeys.map((key) => (
@@ -2378,27 +2283,17 @@ export default function TtrpgOnlineRoomPanel(props: {
                     actorKey: inviteRole === 'player' ? selectedInviteActorKey : undefined }))}
                   className="rounded border border-accent px-3 py-1.5 text-xs text-accent disabled:opacity-40"
                 >
-                  生成 30 分钟单次邀请
-                </button>
+                  <SfProjectMessage id="/source_fb23aa3c6faccf5f2ba5ee45" /></button>
               </div>
               {issuedInvite && (
                 <div className="mt-2 rounded bg-bg-base p-2">
-                  <div className="break-all font-mono text-[10px] text-text-secondary">
-                    房间 {roomId}
-                    <br />
-                    邀请 {issuedInvite.inviteId}
-                    <br />
-                    凭据 {issuedInvite.inviteToken}
-                  </div>
+                  <div className="break-all font-mono text-[10px] text-text-secondary"><SfProjectMessage id="/source_210c98a07998bf0907d8d263" params={{p0: (roomId), p1: (<br />), p2: (issuedInvite.inviteId), p3: (<br />), p4: (issuedInvite.inviteToken)}} /></div>
                   <button
                     onClick={() =>
                       void navigator.clipboard?.writeText(invitationText)
                     }
                     className="mt-2 rounded border border-border px-2 py-1 text-[10px] text-text-secondary"
-                  >
-                    <Copy className="mr-1 inline h-3 w-3" />
-                    复制三行邀请
-                  </button>
+                  ><SfProjectMessage id="/source_bce26d18845f89b64d0e79b8" params={{p0: (<Copy className="mr-1 inline h-3 w-3" />)}} /></button>
                 </div>
               )}
             </div>
@@ -2409,11 +2304,9 @@ export default function TtrpgOnlineRoomPanel(props: {
             data-testid="online-gm-transfer"
           >
             <strong className="text-xs text-text-primary">
-              双方确认的主持移交
-            </strong>
+              <SfProjectMessage id="/source_0c59bea320b153b60769db9a" /></strong>
             <p className="mt-1 text-[10px] leading-4 text-text-muted">
-              新主持人必须使用自己的房间凭据确认；确认后旧主持人接管该玩家原角色，未使用邀请立即失效，房间事件与骰子承诺保持连续。
-            </p>
+              <SfProjectMessage id="/source_d1be89d62c5b31a070be1ac8" /></p>
             {member.role === "gm" ? (
               <>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -2422,17 +2315,16 @@ export default function TtrpgOnlineRoomPanel(props: {
                     onClick={() => void run(() => listRoomMembers())}
                     className="rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
                   >
-                    刷新可移交成员
-                  </button>
+                    <SfProjectMessage id="/source_b1d3d385ca424d732d04cedc" /></button>
                   <select
                     value={transferTargetMemberId}
                     onChange={(event) =>
                       setTransferTargetMemberId(event.target.value)
                     }
-                    aria-label="新主持人成员"
+                    aria-label={sfProjectCopy.text("/source_66cfed71fe13ac2cc3f80cea")}
                     className="rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                   >
-                    <option value="">选择在线玩家</option>
+                    <option value=""><SfProjectMessage id="/source_cf24f29f4c0b6a6a5bc28577" /></option>
                     {roomMembers
                       .filter(
                         (row) =>
@@ -2451,25 +2343,17 @@ export default function TtrpgOnlineRoomPanel(props: {
                     onClick={() => void run(() => manageRoom({ kind: 'propose-transfer', targetMemberId: transferTargetMemberId }))}
                     className="rounded border border-warning/60 px-2 py-1 text-[10px] text-warning disabled:opacity-40"
                   >
-                    发起 5 分钟移交
-                  </button>
+                    <SfProjectMessage id="/source_ca23b1896c04f04f6d3eb9db" /></button>
                 </div>
                 {pendingTransfer && (
-                  <div className="mt-2 rounded bg-bg-base p-2 text-[10px] text-text-secondary">
-                    目标：{pendingTransfer.targetDisplayName ?? pendingTransfer.targetMemberId}
-                    <br />
-                    移交编号：
-                    <span className="font-mono">
+                  <div className="mt-2 rounded bg-bg-base p-2 text-[10px] text-text-secondary"><SfProjectMessage id="/source_979200ef346513fa3368dfb1" params={{p0: (pendingTransfer.targetDisplayName ?? pendingTransfer.targetMemberId), p1: (<br />), p2: (<span className="font-mono">
                       {pendingTransfer.transferId}
-                    </span>
-                    <button
+                    </span>), p3: (<button
                       disabled={busy}
                       onClick={() => void run(() => manageRoom({ kind: 'cancel-transfer', transferId: pendingTransfer.transferId }))}
                       className="ml-2 rounded border border-danger/40 px-2 py-0.5 text-danger disabled:opacity-40"
                     >
-                      取消移交
-                    </button>
-                  </div>
+                      <SfProjectMessage id="/source_147d53df94c3c665296d30ff" /></button>)}} /></div>
                 )}
               </>
             ) : (
@@ -2483,7 +2367,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                       incomingTransfer?.transferId ||
                       "";
                     if (!transferId)
-                      throw new Error("请输入当前主持人发出的移交编号。");
+                      throw new SfProjectCopyError("/source_a2e5cff61c08e44617df2670", "请输入当前主持人发出的移交编号。");
                     await manageRoom({ kind: 'accept-transfer', transferId });
                   });
                 }}
@@ -2492,19 +2376,15 @@ export default function TtrpgOnlineRoomPanel(props: {
                   <p
                     className="w-full rounded border border-warning/40 bg-warning/5 p-2 text-[10px] text-warning"
                     data-testid="incoming-gm-transfer"
-                  >
-                    当前主持人邀请你接任；有效至
-                    {new Date(incomingTransfer.expiresAt).toLocaleTimeString()}
-                    。 只有点击确认后角色与主持权才会交换。
-                  </p>
+                  ><SfProjectMessage id="/source_49fcf864a813d317e6527af0" params={{p0: (new Date(incomingTransfer.expiresAt).toLocaleTimeString(lang))}} /></p>
                 )}
                 <input
                   value={incomingGmTransferId}
                   onChange={(event) =>
                     setIncomingGmTransferId(event.target.value)
                   }
-                  aria-label="主持移交编号"
-                  placeholder="由当前主持人发送的移交编号"
+                  aria-label={sfProjectCopy.text("/source_af84c96fb4b85d73a45a113f")}
+                  placeholder={sfProjectCopy.text("/source_34827908671ff17c0668891e")}
                   className="min-w-[260px] flex-1 rounded border border-border bg-bg-base px-2 py-1 text-[10px] text-text-primary"
                 />
                 <button
@@ -2513,8 +2393,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                   }
                   className="rounded border border-accent px-2 py-1 text-[10px] text-accent disabled:opacity-40"
                 >
-                  确认接任主持
-                </button>
+                  <SfProjectMessage id="/source_c72fbf239997347ba54f5c27" /></button>
               </form>
             )}
           </div>
@@ -2530,10 +2409,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                 });
               }}
             >
-              <strong className="text-xs text-text-primary">
-                <MessageSquareText className="mr-1 inline h-3.5 w-3.5" />
-                房间文字
-              </strong>
+              <strong className="text-xs text-text-primary"><SfProjectMessage id="/source_6827bdc29358221e219352e5" params={{p0: (<MessageSquareText className="mr-1 inline h-3.5 w-3.5" />)}} /></strong>
               <div className="mt-2 max-h-28 space-y-1 overflow-auto">
                 {roomProjection?.recentChat.map((message) => (
                   <div
@@ -2553,22 +2429,21 @@ export default function TtrpgOnlineRoomPanel(props: {
                 value={chatText}
                 onChange={(event) => setChatText(event.target.value)}
                 rows={2}
-                aria-label="在线房间消息"
+                aria-label={sfProjectCopy.text("/source_7d87874b3aebd9aca1a0b952")}
                 className="mt-2 w-full rounded border border-border bg-bg-base p-2 text-xs text-text-primary"
               />
               <button
                 disabled={busy || !chatText.trim()}
                 className="mt-2 rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
               >
-                发送
-              </button>
+                <SfProjectMessage3 id="/source_23f2bda03bd53f9ef78d0060" /></button>
             </form>
             <form
               className="rounded border border-border bg-bg-surface p-3"
               onSubmit={(event) => {
                 event.preventDefault();
                 if (diceValidationError) {
-                  setError(diceValidationError);
+                  setError(diceValidation);
                   return;
                 }
                 void run(() =>
@@ -2576,17 +2451,14 @@ export default function TtrpgOnlineRoomPanel(props: {
                 );
               }}
             >
-              <strong className="text-xs text-text-primary">
-                <Dices className="mr-1 inline h-3.5 w-3.5" />
-                可验证骰子（d2～d100）
-              </strong>
+              <strong className="text-xs text-text-primary"><SfProjectMessage id="/source_73d5ff877728ec2480b3413d" params={{p0: (<Dices className="mr-1 inline h-3.5 w-3.5" />)}} /></strong>
               <input
                 value={diceExpression}
                 onChange={(event) => setDiceExpression(event.target.value)}
-                aria-label="在线骰式"
+                aria-label={sfProjectCopy.text("/source_740f0ad09f9aff12fb72f756")}
                 aria-invalid={Boolean(diceValidationError)}
                 pattern="[0-9]{1,3}[dD][0-9]{1,3}([+-][0-9]{1,5})?"
-                title="只支持 1～100 颗 d2～d100，例如 1d20+3"
+                title={sfProjectCopy.text("/source_9ef713fa613b597ba33f0d12")}
                 className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
               />
               {diceValidationError && (
@@ -2600,15 +2472,14 @@ export default function TtrpgOnlineRoomPanel(props: {
                 }
                 className="mt-2 rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
               >
-                请求权威掷骰
-              </button>
+                <SfProjectMessage id="/source_c87d3093f0a9a65e7109ffdc" /></button>
             </form>
             <div className="rounded border border-border bg-bg-surface p-3">
-              <strong className="text-xs text-text-primary">安全工具</strong>
+              <strong className="text-xs text-text-primary"><SfProjectMessage id="/source_edc919b4fbc920659c199874" /></strong>
               <input
                 value={safetyReason}
                 onChange={(event) => setSafetyReason(event.target.value)}
-                aria-label="在线暂停原因"
+                aria-label={sfProjectCopy.text("/source_bb99446b97c85ef7ae1e6af3")}
                 className="mt-2 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
               />
               <div className="mt-2 flex gap-2">
@@ -2620,25 +2491,19 @@ export default function TtrpgOnlineRoomPanel(props: {
                     )
                   }
                   className="rounded border border-warning px-2 py-1 text-[10px] text-warning disabled:opacity-40"
-                >
-                  <PauseCircle className="mr-1 inline h-3 w-3" />
-                  暂停
-                </button>
+                ><SfProjectMessage id="/source_ffe80dd3eb29e7eb3605537e" params={{p0: (<PauseCircle className="mr-1 inline h-3 w-3" />)}} /></button>
                 {member.role === "gm" && (
                   <button
                     disabled={busy}
                     onClick={() => void run(() => enqueue("safety.resume", {}))}
                     className="rounded border border-success px-2 py-1 text-[10px] text-success disabled:opacity-40"
-                  >
-                    <PlayCircle className="mr-1 inline h-3 w-3" />
-                    恢复
-                  </button>
+                  ><SfProjectMessage id="/source_2a8bd20f368f321db6224135" params={{p0: (<PlayCircle className="mr-1 inline h-3 w-3" />)}} /></button>
                 )}
               </div>
             </div>
           </div>
           <div className="rounded border border-border bg-bg-surface p-3">
-            <strong className="text-xs text-text-primary">最近权威事件</strong>
+            <strong className="text-xs text-text-primary"><SfProjectMessage id="/source_c6fbcb93041ca37d4103f0b9" /></strong>
             <div className="mt-2 max-h-48 space-y-1 overflow-auto">
               {(snapshot?.events ?? []).slice(-20).map((event) => (
                 <div

@@ -1,0 +1,449 @@
+{
+  "schema": "storyforge.i18n.player-library-and-dialog-copy.v1",
+  "date": "2026-12-11",
+  "baseCommit": "ddfd12852",
+  "product": "text-open-world player library and shared project dialogs",
+  "lifecycle": "product-development;S3 immutable-release display only",
+  "owner": "Original ProductRelease and runtime package remain unchanged; no World, Work, table, AI source/write authority, media ownership or lifecycle changes.",
+  "fixedOrigins": 15,
+  "distinctResourceKeys": 8,
+  "dialogOrigins": [
+    {
+      "file": "src/components/outline/OutlinePanel.tsx",
+      "beforeHash": "3f08f377e69f479f28759e5137263684f1eb7938646b53b1a8381f3f2a4aba23",
+      "start": 25948,
+      "end": 25952,
+      "line": 496,
+      "property": "ok.confirmText",
+      "textHash": "1ef3de06b32e521bd52421e0fcc282ff33c8d4866268bf79e26831e4382f3ce1",
+      "key": "/source_90ab1d50464dd61089765332"
+    },
+    {
+      "file": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "beforeHash": "ccf7294a9ce7ce3461ffb638c8b821e398e72165382840d40a282c5a63e389fd",
+      "start": 15566,
+      "end": 15570,
+      "line": 320,
+      "property": "confirmed.cancelText",
+      "textHash": "670ec25af8419f4855fb2bc2ab9b0f90bc90d7c2dad3344ed2dde1b7b5c21f07",
+      "key": "/source_7bc9a1cfca9100cb8ca36374"
+    },
+    {
+      "file": "src/components/settings/H86HumanReviewPanel.tsx",
+      "beforeHash": "e9fe3d885293e8b5baae21c3c6ff5b96c623dc1c249d8ee2dc49c0b6db07facb",
+      "start": 8441,
+      "end": 8445,
+      "line": 194,
+      "property": "confirmed.cancelText",
+      "textHash": "670ec25af8419f4855fb2bc2ab9b0f90bc90d7c2dad3344ed2dde1b7b5c21f07",
+      "key": "/source_7bc9a1cfca9100cb8ca36374"
+    },
+    {
+      "file": "src/components/settings/H86StoryArcEvalPanel.tsx",
+      "beforeHash": "d0e8b08045364f1c4b3885484da4efc5310549d7dc13f19d47f3f31fde85a548",
+      "start": 8146,
+      "end": 8150,
+      "line": 171,
+      "property": "confirmed.cancelText",
+      "textHash": "670ec25af8419f4855fb2bc2ab9b0f90bc90d7c2dad3344ed2dde1b7b5c21f07",
+      "key": "/source_7bc9a1cfca9100cb8ca36374"
+    },
+    {
+      "file": "src/components/settings/HarnessEvalPanel.tsx",
+      "beforeHash": "a5f6338fbf3ed0a3511b64d825c5b61d329e82314a2bd8d43cd0a5071b413303",
+      "start": 18151,
+      "end": 18155,
+      "line": 411,
+      "property": "confirmed.cancelText",
+      "textHash": "670ec25af8419f4855fb2bc2ab9b0f90bc90d7c2dad3344ed2dde1b7b5c21f07",
+      "key": "/source_7bc9a1cfca9100cb8ca36374"
+    },
+    {
+      "file": "src/components/settings/HarnessEvalPanel.tsx",
+      "beforeHash": "a5f6338fbf3ed0a3511b64d825c5b61d329e82314a2bd8d43cd0a5071b413303",
+      "start": 20264,
+      "end": 20268,
+      "line": 457,
+      "property": "confirmed.cancelText",
+      "textHash": "670ec25af8419f4855fb2bc2ab9b0f90bc90d7c2dad3344ed2dde1b7b5c21f07",
+      "key": "/source_7bc9a1cfca9100cb8ca36374"
+    },
+    {
+      "file": "src/components/settings/HarnessEvalPanel.tsx",
+      "beforeHash": "a5f6338fbf3ed0a3511b64d825c5b61d329e82314a2bd8d43cd0a5071b413303",
+      "start": 23837,
+      "end": 23841,
+      "line": 534,
+      "property": "confirmed.cancelText",
+      "textHash": "670ec25af8419f4855fb2bc2ab9b0f90bc90d7c2dad3344ed2dde1b7b5c21f07",
+      "key": "/source_7bc9a1cfca9100cb8ca36374"
+    },
+    {
+      "file": "src/components/settings/UsageStatsPage.tsx",
+      "beforeHash": "2be63b11231e1192f6a573d119107ca8585cbc30845607f52ec2300b445eafc2",
+      "start": 2872,
+      "end": 2876,
+      "line": 83,
+      "property": "ok.confirmText",
+      "textHash": "1ef3de06b32e521bd52421e0fcc282ff33c8d4866268bf79e26831e4382f3ce1",
+      "key": "/source_90ab1d50464dd61089765332"
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldLauncher.tsx",
+      "beforeHash": "b8a4688ae2dc384325bea331019adbaa4fa3bf6dbd65efd4c84456af9f6d0a77",
+      "start": 6262,
+      "end": 6266,
+      "line": 137,
+      "property": "confirmed.cancelText",
+      "textHash": "670ec25af8419f4855fb2bc2ab9b0f90bc90d7c2dad3344ed2dde1b7b5c21f07",
+      "key": "/source_7bc9a1cfca9100cb8ca36374"
+    }
+  ],
+  "libraryOrigins": [
+    {
+      "file": "src/lib/open-world/player-library.ts",
+      "beforeHash": "5b154c17cea58c3205060462ca8e8d184cba76a6b36b1c74655a3b2d28ea5bea",
+      "start": 773,
+      "end": 786,
+      "line": 29,
+      "textHash": "ef7357a4b6b31d3cc65b3af2258c7092b578f63e74cd90a3dd61573b5a1e35b8",
+      "reference": [
+        "domain:project-source",
+        "/source_ef7357a4b6b31d3cc65b3af2"
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-library.ts",
+      "beforeHash": "5b154c17cea58c3205060462ca8e8d184cba76a6b36b1c74655a3b2d28ea5bea",
+      "start": 798,
+      "end": 813,
+      "line": 30,
+      "textHash": "caa1a06b718c55ccd4094953573bb896dfbfa9fbedcc97877039550508b52805",
+      "reference": [
+        "domain:project-source",
+        "/source_caa1a06b718c55ccd4094953"
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-library.ts",
+      "beforeHash": "5b154c17cea58c3205060462ca8e8d184cba76a6b36b1c74655a3b2d28ea5bea",
+      "start": 832,
+      "end": 841,
+      "line": 31,
+      "textHash": "ad1b13372cb41692e796e91e2d208e9dc307cb716c3db58742f05c8672901cb4",
+      "reference": [
+        "domain:project-source",
+        "/source_ad1b13372cb41692e796e91e"
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-library.ts",
+      "beforeHash": "5b154c17cea58c3205060462ca8e8d184cba76a6b36b1c74655a3b2d28ea5bea",
+      "start": 3918,
+      "end": 3937,
+      "line": 102,
+      "textHash": "b4a8479d57f05999ad26ce267c425dcf1a8931757e680cff0eb1d6bda82197ab",
+      "reference": [
+        "domain:project-source",
+        "/source_b4a8479d57f05999ad26ce26"
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-library.ts",
+      "beforeHash": "5b154c17cea58c3205060462ca8e8d184cba76a6b36b1c74655a3b2d28ea5bea",
+      "start": 3976,
+      "end": 3982,
+      "line": 103,
+      "textHash": "4d9fb9f3e16c900b96f9aa8641a40be088eff9944224caae1f542bc61288d8d8",
+      "reference": [
+        "domain:project-source",
+        "/source_4d9fb9f3e16c900b96f9aa86"
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-library.ts",
+      "beforeHash": "5b154c17cea58c3205060462ca8e8d184cba76a6b36b1c74655a3b2d28ea5bea",
+      "start": 4035,
+      "end": 4048,
+      "line": 104,
+      "textHash": "0ebbc41d7b6f1e2d4df41e384b595682b2b4e04286ca9907dd966d399c33249e",
+      "reference": [
+        "domain:project-source",
+        "/source_0ebbc41d7b6f1e2d4df41e38"
+      ]
+    }
+  ],
+  "sourceDelta": {
+    "scope": "eight edited sources only; full census remains prior snapshot",
+    "files": [
+      {
+        "path": "src/lib/open-world/player-library.ts",
+        "sha256": "eef708908ec25a72682c3c95d444be0d6053fa00536e77fa6725621fe1315b67",
+        "disposition": "project-source",
+        "tableLookups": 6,
+        "remaining": 0,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/outline/OutlinePanel.tsx",
+        "sha256": "9256abb9bded7578c6f19dc577be2c076bbbb805eecbeb4bfeb0fa1f5c7fb32c",
+        "disposition": "project-source",
+        "tableLookups": 45,
+        "remaining": 10,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+        "sha256": "5a144e100be2e1ad0bdfb889e8dfdbaf2eada63b92e34121a640b776e5bc216c",
+        "disposition": "project-source",
+        "tableLookups": 69,
+        "remaining": 0,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/settings/H86HumanReviewPanel.tsx",
+        "sha256": "c7d81a2940a21c6b84209256c3c62487f0bd5602874943bf6e9d6eb819d05945",
+        "disposition": "project-source",
+        "tableLookups": 40,
+        "remaining": 1,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/settings/H86StoryArcEvalPanel.tsx",
+        "sha256": "b2b81ee94a2b6159782334ab1db3882177815c5d42e38ba763cbc1e261ac3434",
+        "disposition": "project-source",
+        "tableLookups": 39,
+        "remaining": 0,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/settings/HarnessEvalPanel.tsx",
+        "sha256": "3f6863be4a4b4ec1a97419131442e126c7362a3888b815813c4f411b492316c2",
+        "disposition": "project-source",
+        "tableLookups": 115,
+        "remaining": 10,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/settings/UsageStatsPage.tsx",
+        "sha256": "2664baf6b6c54afcaf1b462b2228b891e484a725aa89fa2e8beb16fe81904aa3",
+        "disposition": "project-source",
+        "tableLookups": 23,
+        "remaining": 10,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldLauncher.tsx",
+        "sha256": "c75a14842fa0a652023393611d18e29e2917d2f39a45fc92d5c9f3e72d5821ad",
+        "disposition": "project-source",
+        "tableLookups": 64,
+        "remaining": 0,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      }
+    ],
+    "missingRows": 0
+  },
+  "renewedUnchangedMachineReviews": [
+    {
+      "file": "src/components/outline/OutlinePanel.tsx",
+      "contentHash": "3f08f377e69f479f28759e5137263684f1eb7938646b53b1a8381f3f2a4aba23",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
+          "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+        }
+      ],
+      "afterContentHash": "9256abb9bded7578c6f19dc577be2c076bbbb805eecbeb4bfeb0fa1f5c7fb32c",
+      "uses": [
+        {
+          "line": 320,
+          "start": 16302,
+          "end": 16310,
+          "context": "preserveSfNativeFailure"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "contentHash": "ccf7294a9ce7ce3461ffb638c8b821e398e72165382840d40a282c5a63e389fd",
+      "literalHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed A/B comparison identity passed to the typed review label and stored verdict selection;all six master columns retain the same ASCII identity. The surrounding candidate heading is already localized;this exact occurrence is not prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
+          "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        }
+      ],
+      "afterContentHash": "5a144e100be2e1ad0bdfb889e8dfdbaf2eada63b92e34121a640b776e5bc216c",
+      "uses": [
+        {
+          "line": 551,
+          "start": 29703,
+          "end": 29706,
+          "context": "label"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "contentHash": "ccf7294a9ce7ce3461ffb638c8b821e398e72165382840d40a282c5a63e389fd",
+      "literalHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed A/B comparison identity passed to the typed review label and stored verdict selection;all six master columns retain the same ASCII identity. The surrounding candidate heading is already localized;this exact occurrence is not prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
+          "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        }
+      ],
+      "afterContentHash": "5a144e100be2e1ad0bdfb889e8dfdbaf2eada63b92e34121a640b776e5bc216c",
+      "uses": [
+        {
+          "line": 552,
+          "start": 29811,
+          "end": 29814,
+          "context": "label"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/H86HumanReviewPanel.tsx",
+      "contentHash": "e9fe3d885293e8b5baae21c3c6ff5b96c623dc1c249d8ee2dc49c0b6db07facb",
+      "literalHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed A/B comparison identity passed to the typed review label and stored verdict selection;all six master columns retain the same ASCII identity. The surrounding candidate heading is already localized;this exact occurrence is not prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
+          "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        }
+      ],
+      "afterContentHash": "c7d81a2940a21c6b84209256c3c62487f0bd5602874943bf6e9d6eb819d05945",
+      "uses": [
+        {
+          "line": 273,
+          "start": 12599,
+          "end": 12602,
+          "context": "label"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/H86HumanReviewPanel.tsx",
+      "contentHash": "e9fe3d885293e8b5baae21c3c6ff5b96c623dc1c249d8ee2dc49c0b6db07facb",
+      "literalHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed A/B comparison identity passed to the typed review label and stored verdict selection;all six master columns retain the same ASCII identity. The surrounding candidate heading is already localized;this exact occurrence is not prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
+          "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        }
+      ],
+      "afterContentHash": "c7d81a2940a21c6b84209256c3c62487f0bd5602874943bf6e9d6eb819d05945",
+      "uses": [
+        {
+          "line": 274,
+          "start": 12711,
+          "end": 12714,
+          "context": "label"
+        }
+      ]
+    }
+  ],
+  "resources": {
+    "masterSha256": "f32414c29075590a263a3c6989046a5c7e7dc4a88c3abd090ea34da8d06164c5",
+    "masterChangedCells": 0,
+    "appAddedKeys": 2,
+    "runtimeAddedCells": 12,
+    "existingRuntimeChangedOrRemoved": 0,
+    "playerChangedCells": 0
+  },
+  "checks": {
+    "distinctVitest": 6,
+    "pureMasterColumnResourceCases": 1,
+    "resourceReads": 48,
+    "pureSummaryCompatibilityCases": 1,
+    "actualUiLanguageSwitch": 1,
+    "existingVersionSelectionCases": 3,
+    "nodeAffectedRoute": 1,
+    "appAndAffectedTestTypeErrors": 0,
+    "lintWarnings": 0,
+    "realModelCalls": 0,
+    "externalNetworkCalls": 0,
+    "foregroundWindows": 0
+  },
+  "sources": [
+    {
+      "path": "src/lib/open-world/player-library.ts",
+      "sha256": "eef708908ec25a72682c3c95d444be0d6053fa00536e77fa6725621fe1315b67"
+    },
+    {
+      "path": "src/components/outline/OutlinePanel.tsx",
+      "sha256": "9256abb9bded7578c6f19dc577be2c076bbbb805eecbeb4bfeb0fa1f5c7fb32c"
+    },
+    {
+      "path": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "sha256": "5a144e100be2e1ad0bdfb889e8dfdbaf2eada63b92e34121a640b776e5bc216c"
+    },
+    {
+      "path": "src/components/settings/H86HumanReviewPanel.tsx",
+      "sha256": "c7d81a2940a21c6b84209256c3c62487f0bd5602874943bf6e9d6eb819d05945"
+    },
+    {
+      "path": "src/components/settings/H86StoryArcEvalPanel.tsx",
+      "sha256": "b2b81ee94a2b6159782334ab1db3882177815c5d42e38ba763cbc1e261ac3434"
+    },
+    {
+      "path": "src/components/settings/HarnessEvalPanel.tsx",
+      "sha256": "3f6863be4a4b4ec1a97419131442e126c7362a3888b815813c4f411b492316c2"
+    },
+    {
+      "path": "src/components/settings/UsageStatsPage.tsx",
+      "sha256": "2664baf6b6c54afcaf1b462b2228b891e484a725aa89fa2e8beb16fe81904aa3"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldLauncher.tsx",
+      "sha256": "c75a14842fa0a652023393611d18e29e2917d2f39a45fc92d5c9f3e72d5821ad"
+    },
+    {
+      "path": "tests/regression/R-I18N-player-library-copy.test.tsx",
+      "sha256": "59ff3906a686b9687c1c446003ebce8e7bfc9fda93ff86693546c4d5faa08811"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "6e43f8094436feee0b85d4c20be64f0fb07f1a0ecc1a7045db5e7d9cba9ee671"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.test.mjs",
+      "sha256": "77ca2f64f02769d743894f2291760392731639380f1bdf54944f6a8f10b45673"
+    }
+  ],
+  "correctedFindings": [
+    "Initial pure column check found two existing-table aliases missing from the App projection; generated exactly 12 added cells and reran only that failed resource case. The other five passed checks were reused.",
+    "Initial local delta probe used the wrong inventory status and omitted existing reviews; the accepted delta uses text-scanned and all exact revalidated machine reviews."
+  ],
+  "scopeLimits": [
+    "Only software defaults at the original missing-value branches and fixed dialog captions are translated. Authored values remain verbatim even if identical to a default.",
+    "The full census remains the declared prior working-copy snapshot. This receipt tracks the eight-file integration delta.",
+    "No new complete-product, real-model, native-platform, media, release or deployment acceptance."
+  ],
+  "wholeProjectAccepted": false
+}

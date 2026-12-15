@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export const PRODUCT_PLATFORM_ROLLOUT_STAGES_V1 = [
   'disabled',
   'developer',
@@ -109,32 +111,52 @@ export function getProductPlatformCapabilityStatusV1(
   id: ProductPlatformCapabilityIdV1,
 ): ProductPlatformCapabilityStatusV1 {
   const capability = CAPABILITY_BY_ID.get(id)
-  if (!capability) throw new Error(`[product-platform-capability] 未登记能力:${id}`)
+  if (!capability) throw ((sfErrorP0) => new SfProjectCopyError("/source_7c506df4dcab976969b00931", `[product-platform-capability] 未登记能力:${sfErrorP0}`, {p0: sfErrorP0}))(`${(id)}`)
   return structuredClone(capability)
 }
 
-export function evaluateProductPlatformCapabilityV1(
-  id: ProductPlatformCapabilityIdV1,
-  context: ProductPlatformCapabilityContextV1,
-): ProductPlatformCapabilityDecisionV1 {
+function capabilityIssues(id: ProductPlatformCapabilityIdV1, context: ProductPlatformCapabilityContextV1) {
   const capability = getProductPlatformCapabilityStatusV1(id)
-  const blockers: string[] = []
-  if (capability.rollout === 'disabled') blockers.push('能力当前禁用')
-  if (!capability.allowedEnvironments.includes(context.environment)) blockers.push(`环境 ${context.environment} 未获准`)
+  const blockers: ProjectCopyText[] = []
+  if (capability.rollout === 'disabled') blockers.push(new ProjectCopyText('/source_97e5ea127eb0db56900e4516', '能力当前禁用'))
+  if (!capability.allowedEnvironments.includes(context.environment)) blockers.push(new ProjectCopyText('/source_87a7709ace567d701941858b', `环境 ${context.environment} 未获准`, { p0: context.environment }))
   if (capability.rollout === 'developer' && !['test', 'development'].includes(context.environment)) {
-    blockers.push('仅开发环境开放')
+    blockers.push(new ProjectCopyText('/source_c077a43a31878b6a3f4d851d', '仅开发环境开放'))
   }
   if (capability.rollout === 'experimental-project' && !context.experimentalProject) {
-    blockers.push('项目未显式加入实验')
+    blockers.push(new ProjectCopyText('/source_3f8ef417a452413c1f6e737d', '项目未显式加入实验'))
   }
-  if (capability.rollout === 'author-opt-in' && !context.authorOptIn) blockers.push('作者尚未显式启用')
-  if (capability.requiresOnlineService && !context.onlineServiceConfigured) blockers.push('在线服务未配置')
+  if (capability.rollout === 'author-opt-in' && !context.authorOptIn) blockers.push(new ProjectCopyText('/source_4229f9a2725d15158c46d60e', '作者尚未显式启用'))
+  if (capability.requiresOnlineService && !context.onlineServiceConfigured) blockers.push(new ProjectCopyText('/source_6f2a470a9171430200af45dc', '在线服务未配置'))
   // Development/preview may exercise an explicitly enrolled experimental
   // project. Production is the only boundary where the sealed real-model gate
   // can promote that experiment into an end-user reachable capability.
   if (capability.requiresAiGmBetaGate && context.environment === 'production'
-    && !context.aiGmBetaGatePassed) blockers.push('AI GM 真实样本门未通过')
+    && !context.aiGmBetaGatePassed) blockers.push(new ProjectCopyText('/source_035888b976ecd621bf413917', 'AI GM 真实样本门未通过'))
   return { enabled: blockers.length === 0, capability, blockers }
+}
+
+/** Keep the existing capability API and its diagnostic strings stable. */
+export function evaluateProductPlatformCapabilityV1(
+  id: ProductPlatformCapabilityIdV1,
+  context: ProductPlatformCapabilityContextV1,
+): ProductPlatformCapabilityDecisionV1 {
+  const { enabled, capability, blockers } = capabilityIssues(id, context)
+  return { enabled, capability, blockers: blockers.map(String) }
+}
+
+export function productPlatformCapabilityViewV1(
+  locale: LangCode,
+  id: ProductPlatformCapabilityIdV1,
+  context: ProductPlatformCapabilityContextV1,
+) {
+  const { enabled, blockers } = capabilityIssues(id, context)
+  // The catalog has a separate connection form when the service is unconfigured.
+  const visible = id === 'release-catalog'
+    ? blockers.filter(item => item.key !== '/source_6f2a470a9171430200af45dc')
+    : blockers
+  const separator = locale === 'zh-CN' ? '；' : locale === 'fr' ? ' ; ' : '; '
+  return { enabled, hasNotice: visible.length > 0, notice: visible.map(item => item.formatNative(locale)).join(separator) }
 }
 
 export function currentProductPlatformEnvironmentV1(): ProductPlatformEnvironmentV1 {

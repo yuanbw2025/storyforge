@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { NarrativeDomainProjectionV1 } from '../types/narrative-projection'
 import type { NarrativeRecordV1, NarrativeEvidenceSourceV1 } from '../types/narrative-ir'
 import type { FactPredicateSpec } from '../types/temporal-fact'
@@ -48,7 +49,7 @@ async function snapshot(input: WorldImpactSnapshotV1, predicates?: readonly Fact
   const bundle = await verifyNarrativeIRBundleV1(projection.bundle, projection.sources, predicates)
   const records = new Map(bundle.records.map(record => [record.semanticId, record]))
   const locked = strings(input.lockedSemanticIds)
-  if (locked.some(key => !records.has(key))) narrativeFail('impact-lock', '锁定条目必须属于同一版本和 owner')
+  if (locked.some(key => !records.has(key))) narrativeFail('impact-lock', new SfForwardedCopy("/source_1ff13f42f82fa68b7e37e330",'锁定条目必须属于同一版本和 owner'))
   const sources = new Map<string, NarrativeEvidenceSourceV1[]>()
   const vector: WorldImpactRevisionVectorV1 = { semanticRootHash: input.semanticRootHash, revisionVectorHash: bundle.scope.revisionVectorHash,
     timeContextHash: await hash(bundle.timeContext), records: [...records.values()].sort((a, b) => compare(a.semanticId, b.semanticId))
@@ -62,7 +63,7 @@ async function snapshot(input: WorldImpactSnapshotV1, predicates?: readonly Fact
   const originals = new Map<string, Record<string, unknown>>()
   const selectedSources = new Set([...projection.coverage.eligibleSelected, ...projection.sources.map(source => source.sourceResourceKey)])
   for (const original of [...input.originals ?? []].sort((a, b) => compare(a.sourceKey, b.sourceKey))) {
-    if (originals.has(original.sourceKey) || !selectedSources.has(original.sourceKey)) narrativeFail('impact-original', '原文来源身份重复或不属于选定范围')
+    if (originals.has(original.sourceKey) || !selectedSources.has(original.sourceKey)) narrativeFail('impact-original', new SfForwardedCopy("/source_4711e77926055c7e19193b8e",'原文来源身份重复或不属于选定范围'))
     originals.set(original.sourceKey, original.fields)
     for (const field of Object.keys(original.fields).sort(compare)) vector.originalFields.push({ sourceKey: original.sourceKey,
       fieldPointer: `/${field.replace(/~/g, '~0').replace(/\//g, '~1')}`, contentHash: await hash(original.fields[field]) })
@@ -78,7 +79,7 @@ async function snapshot(input: WorldImpactSnapshotV1, predicates?: readonly Fact
     if (proofs.has(key) || !record?.dependencies.some(edge => edge.semanticId === proof.toSemanticId && edge.role === proof.role)
       || !records.has(proof.toSemanticId) || !proof.evidenceIds.length
       || proof.evidenceIds.some(id => !record.evidenceIds.includes(id) || evidence.get(id)?.supportRole !== 'supports')) {
-      narrativeFail('impact-dependency-proof', '依赖图不能接受缺失、伪造或跨原子的证据')
+      narrativeFail('impact-dependency-proof', new SfForwardedCopy("/source_85faa2ee4d03212273867a4b",'依赖图不能接受缺失、伪造或跨原子的证据'))
     }
     proofs.set(key, proof)
   }
@@ -95,7 +96,7 @@ async function snapshot(input: WorldImpactSnapshotV1, predicates?: readonly Fact
     })
     for (const dependency of record.dependencies) {
       const proof = proofs.get(json([id, dependency.semanticId, dependency.role]))
-      if (dependency.role !== 'requires' && !proof?.evidenceIds.length) narrativeFail('impact-dependency-proof', '声明依赖缺少有效支持证据')
+      if (dependency.role !== 'requires' && !proof?.evidenceIds.length) narrativeFail('impact-dependency-proof', new SfForwardedCopy("/source_4f4dd9b5a3e18a209a44ad15",'声明依赖缺少有效支持证据'))
       // A.before=[B] retains B as a closure requirement on A. That does not
       // assert that changing B invalidates A. Relative event anchors can store
       // the same requirement in the other direction. Emit their actual order
@@ -131,7 +132,7 @@ export async function buildWorldImpactPlanV1(input: { base: WorldImpactSnapshotV
   const base = await snapshot(input.base, input.predicates), next = await snapshot(input.next, input.predicates)
   const scope = { owner: base.projection.bundle.scope.owner, branchKey: base.projection.bundle.scope.branchKey }
   if (json(scope) !== json({ owner: next.projection.bundle.scope.owner, branchKey: next.projection.bundle.scope.branchKey })) {
-    narrativeFail('impact-scope', '影响比较不能跨 owner 或 branch')
+    narrativeFail('impact-scope', new SfForwardedCopy("/source_7048a175cd7da95a90801c1f",'影响比较不能跨 owner 或 branch'))
   }
   const edges = [...new Map([...base.edges, ...next.edges].map(edge => [json(edge), edge])).entries()].sort(([a], [b]) => compare(a, b)).map(([, edge]) => edge)
   const unknownCoverage = strings([...base.unknown, ...next.unknown])
@@ -258,6 +259,6 @@ export async function buildWorldImpactPlanV1(input: { base: WorldImpactSnapshotV
 
 export async function verifyWorldImpactPlanV1(value: unknown, input: Parameters<typeof buildWorldImpactPlanV1>[0]) {
   const expected = await buildWorldImpactPlanV1(input)
-  if (json(value) !== json(expected)) narrativeFail('impact-stale', '版本向量、依赖图或影响计划已变化，必须重新规划')
+  if (json(value) !== json(expected)) narrativeFail('impact-stale', new SfForwardedCopy("/source_9c8c4af5d04802bb9c818645",'版本向量、依赖图或影响计划已变化，必须重新规划'))
   return expected
 }

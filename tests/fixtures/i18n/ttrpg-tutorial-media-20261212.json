@@ -1,0 +1,610 @@
+{
+  "schema": "storyforge.i18n.ttrpg-tutorial-media.v1",
+  "date": "2026-12-12",
+  "baseCommit": "d4dd27b8862dab68495539b825c9bd9117af79a0",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "locales": [
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "names": [
+    "ttrpg-library",
+    "ttrpg-world-selection",
+    "ttrpg-vision",
+    "ttrpg-rules",
+    "ttrpg-seats",
+    "ttrpg-plan-confirmation",
+    "shared-world-release"
+  ],
+  "files": [
+    {
+      "name": "ttrpg-world-selection",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-world-selection.png",
+      "sha256": "bff3179393c610f426ba21e3fbe6d2e48e7241b4ea916a13aa2357fb8e1d563a",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "World Engine\nS1 · Seal the world\nS2 · Product direction\nS3 · Product execution"
+    },
+    {
+      "name": "ttrpg-world-selection",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-world-selection.png",
+      "sha256": "8657dfa51f9dc5e459dc5e476d20707de839f02285bcecd011fe898fe696c50d",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Moteur de mondes\nS1 · Scellement du monde\nS2 · Orientation du produit\nS3 · Exécution du produit"
+    },
+    {
+      "name": "ttrpg-world-selection",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-world-selection.png",
+      "sha256": "03c6d78baa95154d11cec149235c6e8898358b8cbfa76a9ba9567ae6a857d937",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Welten-Engine\nS1 · Welt versiegeln\nS2 · Produktausrichtung\nS3 · Produktausführung"
+    },
+    {
+      "name": "ttrpg-world-selection",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-world-selection.png",
+      "sha256": "8b695a4495df636de7b8a73c35769dc30f4de7548172fa705827958d13017fc9",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Motore dei mondi\nS1 · Sigillatura del mondo\nS2 · Orientamento del prodotto\nS3 · Esecuzione del prodotto"
+    },
+    {
+      "name": "ttrpg-world-selection",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-world-selection.png",
+      "sha256": "66b61c812a2e63e61c5862c10fca05484405b484a6c09e88a7c0ea898743bd06",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "actualNativeHeading": "Motor de mundos\nS1 · Sellado del mundo\nS2 · Orientación del producto\nS3 · Ejecución del producto"
+    },
+    {
+      "name": "ttrpg-library",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-library.png",
+      "sha256": "d8f2bd40f2f36f4b76336c708852181d14d8147b18ec4484366ad7bd51fe7dd9",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [
+        "雾港：最后一盏灯",
+        "今夜的归航，十年前的真相。",
+        "十一点，最后一盏潮灯将熄灭。与两名 AI 同伴调查海难旧案，保护各自的秘密，为今夜归航的人选择一条出路。原创合作调查，StoryForge 叙事 2d6，三种有代价的结局。",
+        "1 人 + 2 名 AI / 同机 2–3 人"
+      ],
+      "actualNativeHeading": "Library"
+    },
+    {
+      "name": "ttrpg-library",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-library.png",
+      "sha256": "139993ea9486ba003d554f160a7b368b2e061181c89d7cf38e363ecc7e1919a6",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [
+        "雾港：最后一盏灯",
+        "今夜的归航，十年前的真相。",
+        "十一点，最后一盏潮灯将熄灭。与两名 AI 同伴调查海难旧案，保护各自的秘密，为今夜归航的人选择一条出路。原创合作调查，StoryForge 叙事 2d6，三种有代价的结局。",
+        "1 人 + 2 名 AI / 同机 2–3 人"
+      ],
+      "actualNativeHeading": "Bibliothèque"
+    },
+    {
+      "name": "ttrpg-library",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-library.png",
+      "sha256": "bc30a7f52209b5918a70e355f01dfb40eaf28f09c6e215aef240a73ee9986dc6",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [
+        "雾港：最后一盏灯",
+        "今夜的归航，十年前的真相。",
+        "十一点，最后一盏潮灯将熄灭。与两名 AI 同伴调查海难旧案，保护各自的秘密，为今夜归航的人选择一条出路。原创合作调查，StoryForge 叙事 2d6，三种有代价的结局。",
+        "1 人 + 2 名 AI / 同机 2–3 人"
+      ],
+      "actualNativeHeading": "Bibliothek"
+    },
+    {
+      "name": "ttrpg-library",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-library.png",
+      "sha256": "bae10ae1089431803228d53b9af6179a6671abfc69f80b167c92592a3330e54c",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [
+        "雾港：最后一盏灯",
+        "今夜的归航，十年前的真相。",
+        "十一点，最后一盏潮灯将熄灭。与两名 AI 同伴调查海难旧案，保护各自的秘密，为今夜归航的人选择一条出路。原创合作调查，StoryForge 叙事 2d6，三种有代价的结局。",
+        "1 人 + 2 名 AI / 同机 2–3 人"
+      ],
+      "actualNativeHeading": "Raccolta"
+    },
+    {
+      "name": "ttrpg-library",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-library.png",
+      "sha256": "2e81712016b179f050c368f0f1db42727af0a8558aa09d2fdf6b6f2d148a292d",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [
+        "雾港：最后一盏灯",
+        "今夜的归航，十年前的真相。",
+        "十一点，最后一盏潮灯将熄灭。与两名 AI 同伴调查海难旧案，保护各自的秘密，为今夜归航的人选择一条出路。原创合作调查，StoryForge 叙事 2d6，三种有代价的结局。",
+        "1 人 + 2 名 AI / 同机 2–3 人"
+      ],
+      "actualNativeHeading": "Biblioteca"
+    },
+    {
+      "name": "ttrpg-vision",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-vision.png",
+      "sha256": "4efe448f5b3c0b6d5db592c7b2f402043fdcb1b57065b60aa108430a91f4337a",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Campaign vision\nS1 · Seal the world\nS2 · Product direction\nS3 · Product execution"
+    },
+    {
+      "name": "ttrpg-vision",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-vision.png",
+      "sha256": "7af13543f308c0a154779d81fead02c03a737713cfdf6365e5a32ce4524db18f",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Vision de la campagne\nS1 · Scellement du monde\nS2 · Orientation du produit\nS3 · Exécution du produit"
+    },
+    {
+      "name": "ttrpg-vision",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-vision.png",
+      "sha256": "2a320ce63ae7f8608acdc7ac2671176b62f409a52fab27ba39ee5b509b85537f",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Kampagnenvision\nS1 · Welt versiegeln\nS2 · Produktausrichtung\nS3 · Produktausführung"
+    },
+    {
+      "name": "ttrpg-vision",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-vision.png",
+      "sha256": "cca56026cc13ecc0855706d5e24d101de3081f9d3839ceba3b83cb9d7e203f42",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Visione della campagna\nS1 · Sigillatura del mondo\nS2 · Orientamento del prodotto\nS3 · Esecuzione del prodotto"
+    },
+    {
+      "name": "ttrpg-vision",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-vision.png",
+      "sha256": "1e02098c956e29bc15cd22ee64a00233ee2d98d486ab014a5f44df5fc58f168d",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Visión de la campaña\nS1 · Sellado del mundo\nS2 · Orientación del producto\nS3 · Ejecución del producto"
+    },
+    {
+      "name": "ttrpg-rules",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-rules.png",
+      "sha256": "397061eb4082567f5606a5b83f7058303ebdb97a37c64c0cde4ed73951f3e525",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Rules and house rules\nS1 · Seal the world\nS2 · Product direction\nS3 · Product execution"
+    },
+    {
+      "name": "ttrpg-rules",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-rules.png",
+      "sha256": "7ae65998b9fa6044ed25964d5253c706b61a0d7c8f3bae40e5a4c12998e83bc4",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Règles et règles maison\nS1 · Scellement du monde\nS2 · Orientation du produit\nS3 · Exécution du produit"
+    },
+    {
+      "name": "ttrpg-rules",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-rules.png",
+      "sha256": "c17b7281ff5ab6f8237f9f52ebc1c47f68b7baa03b1a186bd3d1fcb6aa9bfeb4",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Regeln und Hausregeln\nS1 · Welt versiegeln\nS2 · Produktausrichtung\nS3 · Produktausführung"
+    },
+    {
+      "name": "ttrpg-rules",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-rules.png",
+      "sha256": "ab20324ea740de80e59216e6f160fb5a28cf9c1517fdfdec58edc4a94911605c",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Regole e regole della casa\nS1 · Sigillatura del mondo\nS2 · Orientamento del prodotto\nS3 · Esecuzione del prodotto"
+    },
+    {
+      "name": "ttrpg-rules",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-rules.png",
+      "sha256": "0c680e7a6eec4e4313d70eaa532ecfe5dd8f88b71d87b7d68aa3f1a841516db9",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Reglas y reglas caseras\nS1 · Sellado del mundo\nS2 · Orientación del producto\nS3 · Ejecución del producto"
+    },
+    {
+      "name": "ttrpg-seats",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-seats.png",
+      "sha256": "bcdaca4cc6078da474819ba3ce6b05db019ffb444cce0c3c363b02111710e578",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Game mastering and seats\nS1 · Seal the world\nS2 · Product direction\nS3 · Product execution"
+    },
+    {
+      "name": "ttrpg-seats",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-seats.png",
+      "sha256": "580083824b43c0712ab657285e1ba6ead2f6f81f2a48f3bf38c932ad8d043337",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Meneur de jeu et places à la table\nS1 · Scellement du monde\nS2 · Orientation du produit\nS3 · Exécution du produit"
+    },
+    {
+      "name": "ttrpg-seats",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-seats.png",
+      "sha256": "71d550585e59272546d3f2e8a996a7de1a6f1d2b4e91ca77efd3873c4fcc7ca6",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Spielleitung und Plätze am Tisch\nS1 · Welt versiegeln\nS2 · Produktausrichtung\nS3 · Produktausführung"
+    },
+    {
+      "name": "ttrpg-seats",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-seats.png",
+      "sha256": "5aeff30f550f9caa124192b2d92efde26959821aaacfe322fb7e81fcb382a023",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Conduzione del gioco e posti al tavolo\nS1 · Sigillatura del mondo\nS2 · Orientamento del prodotto\nS3 · Esecuzione del prodotto"
+    },
+    {
+      "name": "ttrpg-seats",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-seats.png",
+      "sha256": "c5fa612e637123ebd4c32b414cfd1e385f2e75aac08410f251759c0907fc0514",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Dirección de juego y plazas en la mesa\nS1 · Sellado del mundo\nS2 · Orientación del producto\nS3 · Ejecución del producto"
+    },
+    {
+      "name": "ttrpg-plan-confirmation",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-plan-confirmation.png",
+      "sha256": "65e596af143c2efe98d0cfd5f4e00c0cce81ea633d19f63f70b31c28d75fa87a",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Confirm production plan\nS1 · Seal the world\nS2 · Product direction\nS3 · Product execution"
+    },
+    {
+      "name": "ttrpg-plan-confirmation",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-plan-confirmation.png",
+      "sha256": "404400726f7b4b60fae20f448dfbb8770fe0e34ad01a5fd70084d1a164ec8eb6",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Confirmer le plan de production\nS1 · Scellement du monde\nS2 · Orientation du produit\nS3 · Exécution du produit"
+    },
+    {
+      "name": "ttrpg-plan-confirmation",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-plan-confirmation.png",
+      "sha256": "e98a56a137ba39cf519e8fa4d2be69b5360c61590bc2a262af80e514a74ef463",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Produktionsplan bestätigen\nS1 · Welt versiegeln\nS2 · Produktausrichtung\nS3 · Produktausführung"
+    },
+    {
+      "name": "ttrpg-plan-confirmation",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-plan-confirmation.png",
+      "sha256": "4c22ed329c9166d57b26a1fd72aee01b8eef43687dc84f896da9055a30102502",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Conferma il piano di produzione\nS1 · Sigillatura del mondo\nS2 · Orientamento del prodotto\nS3 · Esecuzione del prodotto"
+    },
+    {
+      "name": "ttrpg-plan-confirmation",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-plan-confirmation.png",
+      "sha256": "d450ed9300f885960fe72ae05a34f5bc9fd183c6b920b8c0316925be22e51c08",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Confirmar plan de producción\nS1 · Sellado del mundo\nS2 · Orientación del producto\nS3 · Ejecución del producto"
+    },
+    {
+      "name": "shared-world-release",
+      "locale": "en",
+      "path": "website-docs/public/images/tutorials/en/interactive/shared-world-release.png",
+      "sha256": "f994836bbaa3f2626a2f2a5d8627e6b941cd5d0010a6170863ce533177f62e07",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Versions and freezing"
+    },
+    {
+      "name": "shared-world-release",
+      "locale": "fr",
+      "path": "website-docs/public/images/tutorials/fr/interactive/shared-world-release.png",
+      "sha256": "518f9ed7b5ba6757613df62ae7b162dcca8247f9834bfd93a0506cabc0433677",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Versions et archivage figé"
+    },
+    {
+      "name": "shared-world-release",
+      "locale": "de",
+      "path": "website-docs/public/images/tutorials/de/interactive/shared-world-release.png",
+      "sha256": "5c276ad9ec00466b58cb1b48d7f1558d0ae2b9f6d6fd3e85c2ce85ed7d16de49",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Versionen und Einfrieren"
+    },
+    {
+      "name": "shared-world-release",
+      "locale": "it",
+      "path": "website-docs/public/images/tutorials/it/interactive/shared-world-release.png",
+      "sha256": "87127bf9d1ebcfa7fd4be16cef2f24e39d2364f1783c7d9c435b7a65010328c4",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Versioni e congelamento"
+    },
+    {
+      "name": "shared-world-release",
+      "locale": "es",
+      "path": "website-docs/public/images/tutorials/es/interactive/shared-world-release.png",
+      "sha256": "940ae5a6b229f8b12607c7575199912bf97621babdefc14abdccf7bf1045241b",
+      "width": 1440,
+      "height": 1000,
+      "visibleFixedHan": 0,
+      "retainedAuthoredStrings": [],
+      "actualNativeHeading": "Versiones y congelación"
+    }
+  ],
+  "masterSha256": "6982da1b378e04a304a9da64c3cb047cc0310c2d6801bca812e93980ffe2aca2",
+  "sourceFiles": [
+    {
+      "path": "src/lib/ttrpg/authoring-settings.ts",
+      "sha256": "2daca6df2c59dbfb1f48762beebe7131576e586237719d6c206b052eedfc04ae"
+    },
+    {
+      "path": "src/lib/ttrpg/authoring-contract.ts",
+      "sha256": "da8b5704d80f8697f9e29078dc78f96bd20ec1f6372093438fbbd39f6e879cd3"
+    },
+    {
+      "path": "src/lib/ttrpg/authoring-contract-v2.ts",
+      "sha256": "0fde17de31eff41bdeb6bc80a6a18d21f91f705046f0506b3ed1397c098bbc1c"
+    },
+    {
+      "path": "src/lib/ttrpg/authoring-service.ts",
+      "sha256": "55ad511a7eb795865abda5a30d5bfa67c306aca31d48aff31a3b0736c861a5bd"
+    },
+    {
+      "path": "src/pages/TtrpgPage.tsx",
+      "sha256": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53"
+    },
+    {
+      "path": "src/components/product/ProductProductionStudio.tsx",
+      "sha256": "a6c7d79d30757373511ed6d3804da51cce25842ebaeeb08907e178327b8258dc"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "sha256": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6"
+    },
+    {
+      "path": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "sha256": "b7fe7b88270decff8753c9902e732969bb4a2a95f849ee103fcfd8a0f8c5e11e"
+    }
+  ],
+  "originalWorkMetadata": {
+    "catalog": {
+      "path": "public/games/catalog.json",
+      "sha256": "4f516e0aa66d4476f1b72b7c155b52b1ad92c9d57f0ee466faaf9885051cec0a"
+    },
+    "bundle": {
+      "path": "public/games/fog-harbor/game.json",
+      "sha256": "7f61bebf10826fb42ac8ed1f4ea8d558edc5bc690a6a4dc29e2f11af1f83f799"
+    },
+    "fields": [
+      "title",
+      "tagline",
+      "description",
+      "playerCount"
+    ],
+    "reason": "Published authored Work metadata and immutable distribution content stay original; only project UI is localized."
+  },
+  "fixture": {
+    "source": "Previously published isolated English semantic-world fixture",
+    "ttrpgWorkspaceCreations": 1,
+    "worldSelections": 1,
+    "buildsStarted": 0,
+    "modelsCalled": 0,
+    "authorDataUnchangedAcrossLocaleDisplays": true
+  },
+  "checks": {
+    "foregroundWindows": 0,
+    "browserErrors": 0,
+    "realModelRequests": 0,
+    "outboundRequests": 0,
+    "blockedAccountTelemetryAttempts": 1,
+    "developmentOnlyAccountFixture": true,
+    "reusedUnaffectedCapturesAfterActionCorrection": 30
+  },
+  "actionCorrections": [
+    {
+      "key": "/source_a34f324abf1c9b7d7f1a422a",
+      "source": "{p0}冻结修订",
+      "before": [
+        "{p0}Frozen revision",
+        "{p0}Révision figée",
+        "{p0}Eingefrorene Revision",
+        "{p0}Revisione congelata",
+        "{p0}Revisión congelada"
+      ],
+      "after": [
+        "{p0} Freeze revision",
+        "{p0} Figer la révision",
+        "{p0} Revision einfrieren",
+        "{p0} Congela la revisione",
+        "{p0} Congelar revisión"
+      ]
+    },
+    {
+      "key": "/source_5183e8322fec2efb67f156bd",
+      "source": "{p0}发布版本",
+      "before": [
+        "{p0} Release version",
+        "{p0} Version de publication",
+        "{p0} Veröffentlichungsversion",
+        "{p0} Versione di pubblicazione",
+        "{p0} Versión de publicación"
+      ],
+      "after": [
+        "{p0} Publish version",
+        "{p0} Publier la version",
+        "{p0} Version veröffentlichen",
+        "{p0} Pubblica la versione",
+        "{p0} Publicar versión"
+      ]
+    },
+    {
+      "key": "/source_70b5725e75c1cbe5778dbdae",
+      "source": "{p0}交给文字冒险",
+      "before": [
+        "Send {p0} to Text Adventure",
+        "Transférer {p0} vers l’aventure textuelle",
+        "{p0} an das Textabenteuer übergeben",
+        "Trasferisci {p0} all’avventura testuale",
+        "Enviar {p0} a la aventura de texto"
+      ],
+      "after": [
+        "{p0} Hand off to Text Adventure",
+        "{p0} Transférer vers l’aventure textuelle",
+        "{p0} An das Textabenteuer übergeben",
+        "{p0} Trasferisci all’avventura testuale",
+        "{p0} Transferir a la aventura de texto"
+      ]
+    },
+    {
+      "key": "/source_40aa24f2d23e0218880f2aa6",
+      "source": "{p0}交给文字开放世界",
+      "before": [
+        "{p0} handed off to the text-based open world",
+        "{p0} transmis au monde ouvert textuel",
+        "{p0} an die textbasierte offene Welt übergeben",
+        "{p0} trasferito al mondo aperto testuale",
+        "{p0} transferido al mundo abierto de texto"
+      ],
+      "after": [
+        "{p0} Hand off to Text Open World",
+        "{p0} Transférer vers le monde ouvert textuel",
+        "{p0} An die textbasierte offene Welt übergeben",
+        "{p0} Trasferisci al mondo aperto testuale",
+        "{p0} Transferir al mundo abierto de texto"
+      ]
+    },
+    {
+      "key": "/source_a916de1edc5a3b1ca1bcfc20",
+      "source": "{p0}交给跑团",
+      "before": [
+        "Hand {p0} over to the tabletop group",
+        "Remettre {p0} au groupe de jeu de rôle",
+        "{p0} an die Rollenspielrunde übergeben",
+        "Consegna {p0} al gruppo di gioco di ruolo",
+        "Entrega {p0} al grupo de rol"
+      ],
+      "after": [
+        "{p0} Hand off to Tabletop RPG",
+        "{p0} Transférer vers le jeu de rôle sur table",
+        "{p0} An das Tischrollenspiel übergeben",
+        "{p0} Trasferisci al gioco di ruolo da tavolo",
+        "{p0} Transferir al juego de rol de mesa"
+      ]
+    }
+  ],
+  "wholeProjectAccepted": false,
+  "equivalentReaderAdjustment": {
+    "path": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+    "renderedSourceSha256": "761ca0a841d7865cf31a66b887c9e6835b90e954b7adab1ed35b9b40059980e2",
+    "currentSourceSha256": "b7fe7b88270decff8753c9902e732969bb4a2a95f849ee103fcfd8a0f8c5e11e",
+    "keys": [
+      "/source_6d01362bf29a06e010d0f80f",
+      "/source_52825542459eee3124fa62f9",
+      "/source_6422e52b9184da0cb30593bb",
+      "/source_ecc500d19db97bd3bc52c73e",
+      "/source_a4b297949d88da35cc5df7a5",
+      "/source_d8f7e463ae20a14e663181fb",
+      "/source_11dee9ce035acb8ddbefe698",
+      "/source_5615c30503588248b8db0fda"
+    ],
+    "reason": "Replace key-address map plus dynamic lookup with the same eight static lookups in the render. Same label/tooltip values, section IDs, React keys, controls and events; reuse existing render checks."
+  }
+}

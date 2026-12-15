@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 /**
  * NS-6 · 全闭环 — 正文修改的 stale 传播 + 影响分析。
@@ -27,7 +28,7 @@ import type { Chapter, OutlineNode, WorkspaceScope } from '../types'
 async function readInvalidatedChapterEvidence(scope: WorkspaceScope, chapterId: number, transaction?: Transaction) {
   const chapter = await (transaction ? transaction.table<Chapter, number>(db.chapters.name) : db.chapters).get(chapterId)
   if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('来源章节不存在或不属于当前作品')
+    throw new SfProjectCopyError("/source_93ea5dafb9e124c377ff00b3", '来源章节不存在或不属于当前作品')
   }
   const content = normalizeChapterText(chapter.content || '')
   const owned = transaction ? await readOwnedRowsInTransactionV1<TemporalFact>(transaction, scope, 'temporalFacts', { owner: 'work' })
@@ -148,7 +149,7 @@ export async function buildEditImpactGraphV1(
   const scope = await resolveReadScopeLike(scopeInput)
   const source = await db.chapters.get(chapterId)
   if (!source || !await assertRecordInScope(scope, 'chapters', source, { owner: 'work' })) {
-    throw new Error('来源章节不存在或不属于当前作品')
+    throw new SfProjectCopyError("/source_93ea5dafb9e124c377ff00b3", '来源章节不存在或不属于当前作品')
   }
   const [facts, outlineNodes, chapters, summaries, chunks, progress, crossings, stateCards, itemLedger, timeline] = await Promise.all([
     readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' }),
@@ -307,7 +308,7 @@ export async function analyzeEditImpact(scopeInput: WorkspaceScopeLike, chapterI
   const scope = await resolveReadScopeLike(scopeInput)
   const source = await db.chapters.get(chapterId)
   if (!await assertRecordInScope(scope, 'chapters', source, { owner: 'work' })) {
-    throw new Error('来源章节不存在或不属于当前作品')
+    throw new SfProjectCopyError("/source_93ea5dafb9e124c377ff00b3", '来源章节不存在或不属于当前作品')
   }
   const [facts, outlineNodes, chapters] = await Promise.all([
     readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' })

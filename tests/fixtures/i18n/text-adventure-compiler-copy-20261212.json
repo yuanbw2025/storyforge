@@ -1,0 +1,1916 @@
+{
+  "schema": "storyforge.i18n.text-adventure-compiler-copy.v1",
+  "date": "2026-12-12",
+  "baseCommit": "d83116a84debd95c57c770da6c7c43f00b1296f5",
+  "scope": {
+    "product": "text-adventure",
+    "lifecycle": "product-development",
+    "stage": "S3 deterministic runtime compilation and registered quality read projection",
+    "entry": "Existing frozen Brief instructionLocale -> interaction/runtime compiler; captured AssembleContextInput.locale -> the same echo presentation",
+    "fixedCopy": "Program-created defaults and wrappers only: interaction instructions/relationship labels, scene/stat/journal defaults, quest and action result frames, equipment/talk/start messages, echo text and two player-description fallbacks.",
+    "owner": "Existing Work, world/source versions, media, candidates/adoption and table lifecycles unchanged. No Work language field, input language detection/restriction, automatic translation/renaming, schema or migration.",
+    "author": "Supplied scene/narrative titles, descriptions, actor names/voices/knowledge, quest/item text, limits, opening and authored echo remain raw parameters. Historical stored packages and responses are not rewritten."
+  },
+  "fixedReads": 124,
+  "keys": [
+    "/source_9a0ca8e6d3ff407317feac94",
+    "/source_777962d947752391db58c2d1",
+    "/source_7b4297845663123e01cb167a",
+    "/source_1722a35a09297a98f23dd0c6",
+    "/source_bbec318338749f792d5bb101",
+    "/source_a18c20df0ce76d0e18e696f0",
+    "/source_755f2385444dd2eb8de6b9f4",
+    "/source_d1cd931be84cce03c36980c1",
+    "/source_ede29e6ed2aee23820c68dee",
+    "/source_bec364d1a64411add3cda778",
+    "/source_efd35e1253b4948324ba739c",
+    "/source_3336061565a92210d8e70242",
+    "/source_03938e271b786d12a70493d5",
+    "/source_56cf97610faff30ee81cf11d",
+    "/source_87220dfe4ab6d71f49dfad12",
+    "/source_48a319c4a9c7dda520e1e522",
+    "/source_1964a9475baa5e50d00f5278",
+    "/source_486439db8f4515110f6b645e",
+    "/source_230fd5c2557c8298b9499229",
+    "/source_fdd5305bd0ae400e4efe5ca0",
+    "/source_af2af5e1e58ed7395e4a61b1",
+    "/source_644764ec9f79fe57c28a3b43",
+    "/source_54883948f7dbfd6113eae9c8",
+    "/source_337717173807004592120874",
+    "/source_880444df7204ee6932c55bd7",
+    "/source_a4e5489070a8626b7461c40a",
+    "/source_c667915dfdffdfa42755becc",
+    "/source_35eae42387ef63f94c0998b3",
+    "/source_7346c2f8fa23d8568669d464",
+    "/source_a7865f3f641cb1e74737b6ef",
+    "/source_4f002ddd52592af0224dadeb",
+    "/source_6a25e2975c4054d318ac4ca5",
+    "/source_63e3153610fcb9acd5a700da",
+    "/source_f262badacb76ab43faaefdb3",
+    "/source_fa96079c3b2f73415ff50926",
+    "/source_3f5dc7fad0c0607533a3d657",
+    "/source_03ecfee0d013719b0575b4e1",
+    "/source_030bcd64664935f70c2c3602",
+    "/source_cdfd0b34e4918648910bd74b",
+    "/source_978e275133d14c1c4f0dc2f1",
+    "/source_58a823852f8a9b10d8f8f2d5",
+    "/source_e08574120d3b42a0ce54472f",
+    "/source_32c8d373afe083288422a6f2",
+    "/source_d38444d26cec6a8eb1305d7a",
+    "/source_d5da1c3d4dcc257b0a4a4604",
+    "/source_fd77b74b79efd4aec3abe37d",
+    "/source_f25a8db22e689e8ef35f358d",
+    "/source_233e8f51ba937e689a309aab",
+    "/source_9d765e997887c8741e4a6931",
+    "/source_4a2c1eb133c32e408f081870",
+    "/source_616cff4ed1f094fc53ea9151",
+    "/source_7f76e9c4cb3bbb48bc87364d",
+    "/source_19df418ea621c3ad81956b85",
+    "/source_da3996f1c716141ec5670340",
+    "/source_fec8fdf1bb3a965f7b9276b5",
+    "/source_e2af1ae59c55010d17ddbb7c",
+    "/source_6a11ac5f81f74c533f8ec36e",
+    "/source_2bbe1ab7dcd82112e08316d7",
+    "/source_13f1b9ab5e34ed012d9f2f66",
+    "/source_799e1c07247cb5932f335556",
+    "/source_20b6cc9fbf0f56fb3f4f4c2e",
+    "/source_b5abd4330d9a34db48ba1bb5",
+    "/source_3c8bd304afa39f4a2c44dc7a",
+    "/source_463aecc4a5b2c86f97ffc30c",
+    "/source_827493deafcafdcb34d5f04a",
+    "/source_7874142782277fa8d31ad901",
+    "/source_b4d4f58a3584a1e780fd068e",
+    "/source_edfb03d9379bfe8794320700",
+    "/source_f4080db3325d9c09b0011111",
+    "/source_0c2d0a64057d4879e12d53a9",
+    "/source_708087cc0096ceb687ceed5a",
+    "/source_fd4836cb7e5fa078fd33fd12",
+    "/source_883f5e995ab099bf606db311",
+    "/source_f788d8ce847acfdb7d0dbe26",
+    "/source_1ba816071326bd19336175e4",
+    "/source_8a7a3afd8e7be7fd4fa14d03",
+    "/source_8fc21ebddcf3a42cd6cbdf5f",
+    "/source_cb2e13128b15feb064e57fa6",
+    "/source_4559944af081008fd9ca0efb",
+    "/source_ceb2b947b5a203a2fb74784e",
+    "/source_d88a9e219def9756a53f158f",
+    "/source_cb7170f411c00c5b9d1dbcc5",
+    "/source_f454a6750c8c949aa7fe1e9e",
+    "/source_b2630a85d3ec478a85c62760",
+    "/source_613bad0b175bfec467d58d0e",
+    "/source_dfcdbc8562e99b2416864d00",
+    "/source_21fe71c1110086edff2eed37",
+    "/source_47fe83372805bf8febce1adc",
+    "/source_039e736730f06359bc44d00f",
+    "/source_dab48f37fa077b5c618a0cca",
+    "/source_963ff6cefe0587669fe0e154",
+    "/source_175fbd9269d21ddc43cf303d",
+    "/source_f5d9bcea43055423307f090d",
+    "/source_fb359b3e3ea6988e3189ba0b",
+    "/source_beba68a3a9dbd6ef862f73bc",
+    "/source_090cf1913ca0acb5ca081c74",
+    "/source_72b5fce9f0ad4396a61e82f3",
+    "/source_415243b2f8d2a0c0cbea7f1b",
+    "/source_081f0f6d512f875dbbf03a24",
+    "/source_7d5f66801dfa233d3abc76bf",
+    "/source_3d92f0d8024c63fc4738999f",
+    "/source_219776106cbb4fb02d0c387f",
+    "/source_569ec9dbe97bdd8a55f138b2",
+    "/source_078a32742f5553cf105222cd",
+    "/source_490163a971140302497f42f9",
+    "/source_608f8c2e53b66dd26f86f342",
+    "/source_52b3cee172400d5bd82a8f71",
+    "/source_67d8f5b22e234919b44b68d2",
+    "/source_36f7677e5d221fbeceacffaa",
+    "/source_3f92a619b34e38e652058b60",
+    "/source_20b9faefa5a66ce8a1d29e82",
+    "/source_75f9f471a1a9088fd64a0e97",
+    "/source_c76702a215157437905fa70b",
+    "/source_03887f58014aa49fc11d338d",
+    "/source_ce6df1f09ffd7098a3578dda",
+    "/source_2aae67f8a4a72911059e0422",
+    "/source_3b291fdb3738d6ac391eb79e"
+  ],
+  "masterSha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+  "masterChangedCells": 0,
+  "runtimeChangedCells": 0,
+  "origins": [
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 3829,
+      "end": 3854,
+      "line": 91,
+      "scope": "textAdventureDecisionEchoPresentationV1",
+      "key": "/source_9a0ca8e6d3ff407317feac94",
+      "reference": [
+        "domain:project-source",
+        "/source_9a0ca8e6d3ff407317feac94"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 3873,
+      "end": 3909,
+      "line": 92,
+      "scope": "textAdventureDecisionEchoPresentationV1",
+      "key": "/source_777962d947752391db58c2d1",
+      "reference": [
+        "domain:project-source",
+        "/source_777962d947752391db58c2d1"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 3950,
+      "end": 4089,
+      "line": 93,
+      "scope": "textAdventureDecisionEchoPresentationV1",
+      "key": "/source_7b4297845663123e01cb167a",
+      "reference": [
+        "domain:project-source",
+        "/source_7b4297845663123e01cb167a"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 4114,
+      "end": 4171,
+      "line": 94,
+      "scope": "textAdventureDecisionEchoPresentationV1",
+      "key": "/source_1722a35a09297a98f23dd0c6",
+      "reference": [
+        "domain:project-source",
+        "/source_1722a35a09297a98f23dd0c6"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 4190,
+      "end": 4201,
+      "line": 95,
+      "scope": "textAdventureDecisionEchoPresentationV1",
+      "key": "/source_bbec318338749f792d5bb101",
+      "reference": [
+        "domain:project-source",
+        "/source_bbec318338749f792d5bb101"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 4224,
+      "end": 4245,
+      "line": 96,
+      "scope": "textAdventureDecisionEchoPresentationV1",
+      "key": "/source_a18c20df0ce76d0e18e696f0",
+      "reference": [
+        "domain:project-source",
+        "/source_a18c20df0ce76d0e18e696f0"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 6112,
+      "end": 6208,
+      "line": 133,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_755f2385444dd2eb8de6b9f4",
+      "reference": [
+        "domain:project-source",
+        "/source_755f2385444dd2eb8de6b9f4"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 6520,
+      "end": 6524,
+      "line": 139,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_d1cd931be84cce03c36980c1",
+      "reference": [
+        "domain:project-source",
+        "/source_d1cd931be84cce03c36980c1"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 6626,
+      "end": 6630,
+      "line": 140,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_ede29e6ed2aee23820c68dee",
+      "reference": [
+        "domain:project-source",
+        "/source_ede29e6ed2aee23820c68dee"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 8378,
+      "end": 8397,
+      "line": 166,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_bec364d1a64411add3cda778",
+      "reference": [
+        "domain:project-source",
+        "/source_bec364d1a64411add3cda778"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 8411,
+      "end": 8445,
+      "line": 166,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_efd35e1253b4948324ba739c",
+      "reference": [
+        "domain:project-source",
+        "/source_efd35e1253b4948324ba739c"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 8577,
+      "end": 8594,
+      "line": 168,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_3336061565a92210d8e70242",
+      "reference": [
+        "domain:project-source",
+        "/source_3336061565a92210d8e70242"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 8737,
+      "end": 8756,
+      "line": 171,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_03938e271b786d12a70493d5",
+      "reference": [
+        "domain:project-source",
+        "/source_03938e271b786d12a70493d5"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 8770,
+      "end": 8806,
+      "line": 171,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_56cf97610faff30ee81cf11d",
+      "reference": [
+        "domain:project-source",
+        "/source_56cf97610faff30ee81cf11d"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 8941,
+      "end": 8955,
+      "line": 173,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_87220dfe4ab6d71f49dfad12",
+      "reference": [
+        "domain:project-source",
+        "/source_87220dfe4ab6d71f49dfad12"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 9155,
+      "end": 9190,
+      "line": 179,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_48a319c4a9c7dda520e1e522",
+      "reference": [
+        "domain:project-source",
+        "/source_48a319c4a9c7dda520e1e522"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 9193,
+      "end": 9213,
+      "line": 179,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_1964a9475baa5e50d00f5278",
+      "reference": [
+        "domain:project-source",
+        "/source_1964a9475baa5e50d00f5278"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 9251,
+      "end": 9258,
+      "line": 180,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_486439db8f4515110f6b645e",
+      "reference": [
+        "domain:project-source",
+        "/source_486439db8f4515110f6b645e"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 9261,
+      "end": 9285,
+      "line": 180,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_230fd5c2557c8298b9499229",
+      "reference": [
+        "domain:project-source",
+        "/source_230fd5c2557c8298b9499229"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 9680,
+      "end": 9703,
+      "line": 186,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_fdd5305bd0ae400e4efe5ca0",
+      "reference": [
+        "domain:project-source",
+        "/source_fdd5305bd0ae400e4efe5ca0"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 9784,
+      "end": 9817,
+      "line": 187,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_af2af5e1e58ed7395e4a61b1",
+      "reference": [
+        "domain:project-source",
+        "/source_af2af5e1e58ed7395e4a61b1"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 9819,
+      "end": 9832,
+      "line": 187,
+      "scope": "compileTextAdventureInteractionV1",
+      "key": "/source_644764ec9f79fe57c28a3b43",
+      "reference": [
+        "domain:project-source",
+        "/source_644764ec9f79fe57c28a3b43"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 13200,
+      "end": 13237,
+      "line": 246,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_54883948f7dbfd6113eae9c8",
+      "reference": [
+        "domain:project-source",
+        "/source_54883948f7dbfd6113eae9c8"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 14532,
+      "end": 14536,
+      "line": 263,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_337717173807004592120874",
+      "reference": [
+        "domain:project-source",
+        "/source_337717173807004592120874"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 14551,
+      "end": 14563,
+      "line": 263,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_880444df7204ee6932c55bd7",
+      "reference": [
+        "domain:project-source",
+        "/source_880444df7204ee6932c55bd7"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 16260,
+      "end": 16284,
+      "line": 288,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_a4e5489070a8626b7461c40a",
+      "reference": [
+        "domain:project-source",
+        "/source_a4e5489070a8626b7461c40a"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 16299,
+      "end": 16326,
+      "line": 288,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_c667915dfdffdfa42755becc",
+      "reference": [
+        "domain:project-source",
+        "/source_c667915dfdffdfa42755becc"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 16681,
+      "end": 16709,
+      "line": 295,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_35eae42387ef63f94c0998b3",
+      "reference": [
+        "domain:project-source",
+        "/source_35eae42387ef63f94c0998b3"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 17123,
+      "end": 17151,
+      "line": 302,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_35eae42387ef63f94c0998b3",
+      "reference": [
+        "domain:project-source",
+        "/source_35eae42387ef63f94c0998b3"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 17324,
+      "end": 17331,
+      "line": 307,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_7346c2f8fa23d8568669d464",
+      "reference": [
+        "domain:project-source",
+        "/source_7346c2f8fa23d8568669d464"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 17350,
+      "end": 17410,
+      "line": 308,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_a7865f3f641cb1e74737b6ef",
+      "reference": [
+        "domain:project-source",
+        "/source_a7865f3f641cb1e74737b6ef"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 19199,
+      "end": 19220,
+      "line": 337,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_4f002ddd52592af0224dadeb",
+      "reference": [
+        "domain:project-source",
+        "/source_4f002ddd52592af0224dadeb"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 20255,
+      "end": 20278,
+      "line": 353,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_6a25e2975c4054d318ac4ca5",
+      "reference": [
+        "domain:project-source",
+        "/source_6a25e2975c4054d318ac4ca5"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 20593,
+      "end": 20618,
+      "line": 358,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_63e3153610fcb9acd5a700da",
+      "reference": [
+        "domain:project-source",
+        "/source_63e3153610fcb9acd5a700da"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 21300,
+      "end": 21304,
+      "line": 369,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_f262badacb76ab43faaefdb3",
+      "reference": [
+        "domain:project-source",
+        "/source_f262badacb76ab43faaefdb3"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 21312,
+      "end": 21316,
+      "line": 369,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_fa96079c3b2f73415ff50926",
+      "reference": [
+        "domain:project-source",
+        "/source_fa96079c3b2f73415ff50926"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 21324,
+      "end": 21328,
+      "line": 369,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_3f5dc7fad0c0607533a3d657",
+      "reference": [
+        "domain:project-source",
+        "/source_3f5dc7fad0c0607533a3d657"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 21336,
+      "end": 21340,
+      "line": 369,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_03ecfee0d013719b0575b4e1",
+      "reference": [
+        "domain:project-source",
+        "/source_03ecfee0d013719b0575b4e1"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 21348,
+      "end": 21352,
+      "line": 369,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_030bcd64664935f70c2c3602",
+      "reference": [
+        "domain:master-ui",
+        "/deliveryHeader"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 21359,
+      "end": 21363,
+      "line": 369,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_cdfd0b34e4918648910bd74b",
+      "reference": [
+        "domain:project-source",
+        "/source_cdfd0b34e4918648910bd74b"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 21378,
+      "end": 21382,
+      "line": 370,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_978e275133d14c1c4f0dc2f1",
+      "reference": [
+        "domain:project-source",
+        "/source_978e275133d14c1c4f0dc2f1"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 21393,
+      "end": 21397,
+      "line": 370,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_58a823852f8a9b10d8f8f2d5",
+      "reference": [
+        "domain:project-source",
+        "/source_58a823852f8a9b10d8f8f2d5"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 21405,
+      "end": 21409,
+      "line": 370,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_e08574120d3b42a0ce54472f",
+      "reference": [
+        "domain:project-source",
+        "/source_e08574120d3b42a0ce54472f"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 21427,
+      "end": 21431,
+      "line": 370,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_32c8d373afe083288422a6f2",
+      "reference": [
+        "domain:project-source",
+        "/source_32c8d373afe083288422a6f2"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 23690,
+      "end": 23717,
+      "line": 397,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_d38444d26cec6a8eb1305d7a",
+      "reference": [
+        "domain:project-source",
+        "/source_d38444d26cec6a8eb1305d7a"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 23814,
+      "end": 23861,
+      "line": 399,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_d5da1c3d4dcc257b0a4a4604",
+      "reference": [
+        "domain:project-source",
+        "/source_d5da1c3d4dcc257b0a4a4604"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 24489,
+      "end": 24524,
+      "line": 417,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_fd77b74b79efd4aec3abe37d",
+      "reference": [
+        "domain:project-source",
+        "/source_fd77b74b79efd4aec3abe37d"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 24799,
+      "end": 24816,
+      "line": 424,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_f25a8db22e689e8ef35f358d",
+      "reference": [
+        "domain:project-source",
+        "/source_f25a8db22e689e8ef35f358d"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 24819,
+      "end": 24827,
+      "line": 424,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_233e8f51ba937e689a309aab",
+      "reference": [
+        "domain:project-source",
+        "/source_233e8f51ba937e689a309aab"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 24892,
+      "end": 24928,
+      "line": 425,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_9d765e997887c8741e4a6931",
+      "reference": [
+        "domain:project-source",
+        "/source_9d765e997887c8741e4a6931"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 25827,
+      "end": 25848,
+      "line": 442,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_4a2c1eb133c32e408f081870",
+      "reference": [
+        "domain:project-source",
+        "/source_4a2c1eb133c32e408f081870"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 25851,
+      "end": 25887,
+      "line": 442,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_616cff4ed1f094fc53ea9151",
+      "reference": [
+        "domain:project-source",
+        "/source_616cff4ed1f094fc53ea9151"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 25940,
+      "end": 25959,
+      "line": 443,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_7f76e9c4cb3bbb48bc87364d",
+      "reference": [
+        "domain:project-source",
+        "/source_7f76e9c4cb3bbb48bc87364d"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 25962,
+      "end": 26001,
+      "line": 443,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_19df418ea621c3ad81956b85",
+      "reference": [
+        "domain:project-source",
+        "/source_19df418ea621c3ad81956b85"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 26048,
+      "end": 26070,
+      "line": 444,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_da3996f1c716141ec5670340",
+      "reference": [
+        "domain:project-source",
+        "/source_da3996f1c716141ec5670340"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 26073,
+      "end": 26110,
+      "line": 444,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_fec8fdf1bb3a965f7b9276b5",
+      "reference": [
+        "domain:project-source",
+        "/source_fec8fdf1bb3a965f7b9276b5"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 26139,
+      "end": 26167,
+      "line": 445,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_e2af1ae59c55010d17ddbb7c",
+      "reference": [
+        "domain:project-source",
+        "/source_e2af1ae59c55010d17ddbb7c"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 29972,
+      "end": 30027,
+      "line": 497,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_6a11ac5f81f74c533f8ec36e",
+      "reference": [
+        "domain:project-source",
+        "/source_6a11ac5f81f74c533f8ec36e"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 31876,
+      "end": 31902,
+      "line": 527,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_2bbe1ab7dcd82112e08316d7",
+      "reference": [
+        "domain:project-source",
+        "/source_2bbe1ab7dcd82112e08316d7"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 33346,
+      "end": 33364,
+      "line": 556,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_13f1b9ab5e34ed012d9f2f66",
+      "reference": [
+        "domain:project-source",
+        "/source_13f1b9ab5e34ed012d9f2f66"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 33401,
+      "end": 33424,
+      "line": 557,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_799e1c07247cb5932f335556",
+      "reference": [
+        "domain:project-source",
+        "/source_799e1c07247cb5932f335556"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 33889,
+      "end": 33915,
+      "line": 562,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_20b6cc9fbf0f56fb3f4f4c2e",
+      "reference": [
+        "domain:project-source",
+        "/source_20b6cc9fbf0f56fb3f4f4c2e"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 33930,
+      "end": 33953,
+      "line": 562,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_b5abd4330d9a34db48ba1bb5",
+      "reference": [
+        "domain:project-source",
+        "/source_b5abd4330d9a34db48ba1bb5"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 33978,
+      "end": 33987,
+      "line": 563,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_3c8bd304afa39f4a2c44dc7a",
+      "reference": [
+        "domain:project-source",
+        "/source_3c8bd304afa39f4a2c44dc7a"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 34578,
+      "end": 34596,
+      "line": 571,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_463aecc4a5b2c86f97ffc30c",
+      "reference": [
+        "domain:project-source",
+        "/source_463aecc4a5b2c86f97ffc30c"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 34611,
+      "end": 34638,
+      "line": 571,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_827493deafcafdcb34d5f04a",
+      "reference": [
+        "domain:project-source",
+        "/source_827493deafcafdcb34d5f04a"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 35528,
+      "end": 35549,
+      "line": 588,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_7874142782277fa8d31ad901",
+      "reference": [
+        "domain:project-source",
+        "/source_7874142782277fa8d31ad901"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 36545,
+      "end": 36570,
+      "line": 602,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_b4d4f58a3584a1e780fd068e",
+      "reference": [
+        "domain:project-source",
+        "/source_b4d4f58a3584a1e780fd068e"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 36585,
+      "end": 36607,
+      "line": 602,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_edfb03d9379bfe8794320700",
+      "reference": [
+        "domain:project-source",
+        "/source_edfb03d9379bfe8794320700"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 36662,
+      "end": 36676,
+      "line": 603,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_f4080db3325d9c09b0011111",
+      "reference": [
+        "domain:project-source",
+        "/source_f4080db3325d9c09b0011111"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 41428,
+      "end": 41447,
+      "line": 689,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_0c2d0a64057d4879e12d53a9",
+      "reference": [
+        "domain:project-source",
+        "/source_0c2d0a64057d4879e12d53a9"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 41860,
+      "end": 41882,
+      "line": 696,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_708087cc0096ceb687ceed5a",
+      "reference": [
+        "domain:project-source",
+        "/source_708087cc0096ceb687ceed5a"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 42889,
+      "end": 42908,
+      "line": 717,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_fd4836cb7e5fa078fd33fd12",
+      "reference": [
+        "domain:project-source",
+        "/source_fd4836cb7e5fa078fd33fd12"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 42998,
+      "end": 43041,
+      "line": 719,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_883f5e995ab099bf606db311",
+      "reference": [
+        "domain:project-source",
+        "/source_883f5e995ab099bf606db311"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 43505,
+      "end": 43544,
+      "line": 728,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_f788d8ce847acfdb7d0dbe26",
+      "reference": [
+        "domain:project-source",
+        "/source_f788d8ce847acfdb7d0dbe26"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 43573,
+      "end": 43604,
+      "line": 729,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_1ba816071326bd19336175e4",
+      "reference": [
+        "domain:project-source",
+        "/source_1ba816071326bd19336175e4"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 43627,
+      "end": 43651,
+      "line": 730,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_8a7a3afd8e7be7fd4fa14d03",
+      "reference": [
+        "domain:project-source",
+        "/source_8a7a3afd8e7be7fd4fa14d03"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 43670,
+      "end": 43684,
+      "line": 730,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_8fc21ebddcf3a42cd6cbdf5f",
+      "reference": [
+        "domain:project-source",
+        "/source_8fc21ebddcf3a42cd6cbdf5f"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 44985,
+      "end": 45021,
+      "line": 747,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_cb2e13128b15feb064e57fa6",
+      "reference": [
+        "domain:project-source",
+        "/source_cb2e13128b15feb064e57fa6"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 45769,
+      "end": 45792,
+      "line": 762,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_d38444d26cec6a8eb1305d7a",
+      "reference": [
+        "domain:project-source",
+        "/source_d38444d26cec6a8eb1305d7a"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 45819,
+      "end": 45851,
+      "line": 763,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_4559944af081008fd9ca0efb",
+      "reference": [
+        "domain:project-source",
+        "/source_4559944af081008fd9ca0efb"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 46397,
+      "end": 46420,
+      "line": 777,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_d38444d26cec6a8eb1305d7a",
+      "reference": [
+        "domain:project-source",
+        "/source_d38444d26cec6a8eb1305d7a"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 46447,
+      "end": 46482,
+      "line": 778,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_fd77b74b79efd4aec3abe37d",
+      "reference": [
+        "domain:project-source",
+        "/source_fd77b74b79efd4aec3abe37d"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 46773,
+      "end": 46781,
+      "line": 785,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_233e8f51ba937e689a309aab",
+      "reference": [
+        "domain:project-source",
+        "/source_233e8f51ba937e689a309aab"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 46808,
+      "end": 46843,
+      "line": 786,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_ceb2b947b5a203a2fb74784e",
+      "reference": [
+        "domain:project-source",
+        "/source_ceb2b947b5a203a2fb74784e"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 47291,
+      "end": 47325,
+      "line": 797,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_d88a9e219def9756a53f158f",
+      "reference": [
+        "domain:project-source",
+        "/source_d88a9e219def9756a53f158f"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 47358,
+      "end": 47397,
+      "line": 798,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_cb7170f411c00c5b9d1dbcc5",
+      "reference": [
+        "domain:project-source",
+        "/source_cb7170f411c00c5b9d1dbcc5"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 47424,
+      "end": 47461,
+      "line": 799,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_f454a6750c8c949aa7fe1e9e",
+      "reference": [
+        "domain:project-source",
+        "/source_f454a6750c8c949aa7fe1e9e"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 47492,
+      "end": 47516,
+      "line": 800,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_b2630a85d3ec478a85c62760",
+      "reference": [
+        "domain:project-source",
+        "/source_b2630a85d3ec478a85c62760"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 48128,
+      "end": 48132,
+      "line": 815,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_613bad0b175bfec467d58d0e",
+      "reference": [
+        "domain:comic-ui",
+        "/msg_e0ff6ac57a"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 48135,
+      "end": 48139,
+      "line": 815,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_dfcdbc8562e99b2416864d00",
+      "reference": [
+        "domain:node-catalog",
+        "/node_processor_compose_category"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 49295,
+      "end": 49320,
+      "line": 837,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_21fe71c1110086edff2eed37",
+      "reference": [
+        "domain:project-source",
+        "/source_21fe71c1110086edff2eed37"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 50019,
+      "end": 50040,
+      "line": 858,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_f25a8db22e689e8ef35f358d",
+      "reference": [
+        "domain:project-source",
+        "/source_f25a8db22e689e8ef35f358d"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 50085,
+      "end": 50109,
+      "line": 859,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_47fe83372805bf8febce1adc",
+      "reference": [
+        "domain:project-source",
+        "/source_47fe83372805bf8febce1adc"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 50431,
+      "end": 50454,
+      "line": 862,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_7f76e9c4cb3bbb48bc87364d",
+      "reference": [
+        "domain:project-source",
+        "/source_7f76e9c4cb3bbb48bc87364d"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 50481,
+      "end": 50509,
+      "line": 863,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_039e736730f06359bc44d00f",
+      "reference": [
+        "domain:project-source",
+        "/source_039e736730f06359bc44d00f"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 50524,
+      "end": 50549,
+      "line": 863,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_dab48f37fa077b5c618a0cca",
+      "reference": [
+        "domain:project-source",
+        "/source_dab48f37fa077b5c618a0cca"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 50574,
+      "end": 50598,
+      "line": 864,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_963ff6cefe0587669fe0e154",
+      "reference": [
+        "domain:project-source",
+        "/source_963ff6cefe0587669fe0e154"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 50794,
+      "end": 50804,
+      "line": 868,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_175fbd9269d21ddc43cf303d",
+      "reference": [
+        "domain:project-source",
+        "/source_175fbd9269d21ddc43cf303d"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 50823,
+      "end": 50858,
+      "line": 869,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_f5d9bcea43055423307f090d",
+      "reference": [
+        "domain:project-source",
+        "/source_f5d9bcea43055423307f090d"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 51187,
+      "end": 51202,
+      "line": 875,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_fb359b3e3ea6988e3189ba0b",
+      "reference": [
+        "domain:project-source",
+        "/source_fb359b3e3ea6988e3189ba0b"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 51227,
+      "end": 51244,
+      "line": 876,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_beba68a3a9dbd6ef862f73bc",
+      "reference": [
+        "domain:project-source",
+        "/source_beba68a3a9dbd6ef862f73bc"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 51259,
+      "end": 51273,
+      "line": 876,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_090cf1913ca0acb5ca081c74",
+      "reference": [
+        "domain:project-source",
+        "/source_090cf1913ca0acb5ca081c74"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 51296,
+      "end": 51309,
+      "line": 877,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_72b5fce9f0ad4396a61e82f3",
+      "reference": [
+        "domain:project-source",
+        "/source_72b5fce9f0ad4396a61e82f3"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 51566,
+      "end": 51589,
+      "line": 881,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_415243b2f8d2a0c0cbea7f1b",
+      "reference": [
+        "domain:project-source",
+        "/source_415243b2f8d2a0c0cbea7f1b"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 51969,
+      "end": 51994,
+      "line": 885,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_081f0f6d512f875dbbf03a24",
+      "reference": [
+        "domain:project-source",
+        "/source_081f0f6d512f875dbbf03a24"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 52021,
+      "end": 52048,
+      "line": 886,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_7d5f66801dfa233d3abc76bf",
+      "reference": [
+        "domain:project-source",
+        "/source_7d5f66801dfa233d3abc76bf"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 52063,
+      "end": 52091,
+      "line": 886,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_3d92f0d8024c63fc4738999f",
+      "reference": [
+        "domain:project-source",
+        "/source_3d92f0d8024c63fc4738999f"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 52116,
+      "end": 52133,
+      "line": 887,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_219776106cbb4fb02d0c387f",
+      "reference": [
+        "domain:project-source",
+        "/source_219776106cbb4fb02d0c387f"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 52337,
+      "end": 52360,
+      "line": 890,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_569ec9dbe97bdd8a55f138b2",
+      "reference": [
+        "domain:project-source",
+        "/source_569ec9dbe97bdd8a55f138b2"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 52381,
+      "end": 52411,
+      "line": 891,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_078a32742f5553cf105222cd",
+      "reference": [
+        "domain:project-source",
+        "/source_078a32742f5553cf105222cd"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 52749,
+      "end": 52774,
+      "line": 894,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_490163a971140302497f42f9",
+      "reference": [
+        "domain:project-source",
+        "/source_490163a971140302497f42f9"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 52801,
+      "end": 52831,
+      "line": 895,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_608f8c2e53b66dd26f86f342",
+      "reference": [
+        "domain:project-source",
+        "/source_608f8c2e53b66dd26f86f342"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 52846,
+      "end": 52874,
+      "line": 895,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_52b3cee172400d5bd82a8f71",
+      "reference": [
+        "domain:project-source",
+        "/source_52b3cee172400d5bd82a8f71"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 52899,
+      "end": 52909,
+      "line": 896,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_67d8f5b22e234919b44b68d2",
+      "reference": [
+        "domain:project-source",
+        "/source_67d8f5b22e234919b44b68d2"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 53690,
+      "end": 53729,
+      "line": 909,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_36f7677e5d221fbeceacffaa",
+      "reference": [
+        "domain:project-source",
+        "/source_36f7677e5d221fbeceacffaa"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 53748,
+      "end": 53773,
+      "line": 910,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_3f92a619b34e38e652058b60",
+      "reference": [
+        "domain:project-source",
+        "/source_3f92a619b34e38e652058b60"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 54138,
+      "end": 54159,
+      "line": 915,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_20b9faefa5a66ce8a1d29e82",
+      "reference": [
+        "domain:project-source",
+        "/source_20b9faefa5a66ce8a1d29e82"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 54180,
+      "end": 54195,
+      "line": 915,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_75f9f471a1a9088fd64a0e97",
+      "reference": [
+        "domain:project-source",
+        "/source_75f9f471a1a9088fd64a0e97"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 54214,
+      "end": 54225,
+      "line": 916,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_c76702a215157437905fa70b",
+      "reference": [
+        "domain:project-source",
+        "/source_c76702a215157437905fa70b"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 54244,
+      "end": 54257,
+      "line": 916,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_03887f58014aa49fc11d338d",
+      "reference": [
+        "domain:project-source",
+        "/source_03887f58014aa49fc11d338d"
+      ]
+    },
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "start": 56149,
+      "end": 56155,
+      "line": 950,
+      "scope": "compileTextAdventureModuleV2",
+      "key": "/source_ce6df1f09ffd7098a3578dda",
+      "reference": [
+        "domain:project-source",
+        "/source_ce6df1f09ffd7098a3578dda"
+      ]
+    }
+  ],
+  "publicFallbacks": {
+    "file": "src/lib/product-production/public-copy.ts",
+    "keys": [
+      "/source_2aae67f8a4a72911059e0422",
+      "/source_3b291fdb3738d6ac391eb79e"
+    ],
+    "beforeHash": "54b2698d1c5d81c18de07877f9704101091636c9ab687f9e07d2f82dff86457c",
+    "afterHash": "49d843f80f06b215bdd52325b9a23738ad3defa3583aab1eabec29520abe3d86"
+  },
+  "sources": [
+    {
+      "file": "src/lib/adventure/production-compiler.ts",
+      "beforeHash": "49efdcf56f5b07e37b81b53ef2c956759ac73733f7c06246cf3116593a0a3776",
+      "afterHash": "ee37088bb1887085c04381dfb01348bfc88c5ea17e397e205b501400f384ef4f"
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "beforeHash": "6dba2953f681546d0555ddbebe2e63f22b407ffd19793af9c1fa5493371964e9",
+      "afterHash": "73dfc5bf418dc225cdfd11c8cd969e159cf762fe743c368ca4fc574dd01a4887",
+      "before": "const presentation = textAdventureDecisionEchoPresentationV1({\n",
+      "after": "const presentation = textAdventureDecisionEchoPresentationV1({\n            locale: input.locale,\n"
+    }
+  ],
+  "preservation": {
+    "compilerWholeSourceEquivalentAfterDeclaredReadAndLocaleEdits": true,
+    "contextOnlyChange": "One captured locale argument in the shared echo call",
+    "publicCopyOnlyChange": "Two fixed string reads and the existing optional Brief locale in its Pick type",
+    "machine": "IDs, enums, numeric values, conditions, permissions, rule/effect arrays, quest stages, inventory and all branches/bounds retain original code.",
+    "optionalLocale": "Historical omitted locale retains original fixed bytes; existing source/formula punctuation and matching rules remain separate review items, not full multilingual acceptance."
+  },
+  "sourceIndex": {
+    "keys": [
+      "/source_9a0ca8e6d3ff407317feac94",
+      "/source_777962d947752391db58c2d1",
+      "/source_7b4297845663123e01cb167a",
+      "/source_1722a35a09297a98f23dd0c6",
+      "/source_bbec318338749f792d5bb101",
+      "/source_a18c20df0ce76d0e18e696f0",
+      "/source_755f2385444dd2eb8de6b9f4",
+      "/source_d1cd931be84cce03c36980c1",
+      "/source_ede29e6ed2aee23820c68dee",
+      "/source_bec364d1a64411add3cda778",
+      "/source_efd35e1253b4948324ba739c",
+      "/source_3336061565a92210d8e70242",
+      "/source_03938e271b786d12a70493d5",
+      "/source_56cf97610faff30ee81cf11d",
+      "/source_87220dfe4ab6d71f49dfad12",
+      "/source_48a319c4a9c7dda520e1e522",
+      "/source_1964a9475baa5e50d00f5278",
+      "/source_486439db8f4515110f6b645e",
+      "/source_230fd5c2557c8298b9499229",
+      "/source_fdd5305bd0ae400e4efe5ca0",
+      "/source_af2af5e1e58ed7395e4a61b1",
+      "/source_644764ec9f79fe57c28a3b43",
+      "/source_54883948f7dbfd6113eae9c8",
+      "/source_337717173807004592120874",
+      "/source_880444df7204ee6932c55bd7",
+      "/source_a4e5489070a8626b7461c40a",
+      "/source_c667915dfdffdfa42755becc",
+      "/source_35eae42387ef63f94c0998b3",
+      "/source_7346c2f8fa23d8568669d464",
+      "/source_a7865f3f641cb1e74737b6ef",
+      "/source_4f002ddd52592af0224dadeb",
+      "/source_6a25e2975c4054d318ac4ca5",
+      "/source_63e3153610fcb9acd5a700da",
+      "/source_f262badacb76ab43faaefdb3",
+      "/source_fa96079c3b2f73415ff50926",
+      "/source_3f5dc7fad0c0607533a3d657",
+      "/source_03ecfee0d013719b0575b4e1",
+      "/source_030bcd64664935f70c2c3602",
+      "/source_cdfd0b34e4918648910bd74b",
+      "/source_978e275133d14c1c4f0dc2f1",
+      "/source_58a823852f8a9b10d8f8f2d5",
+      "/source_e08574120d3b42a0ce54472f",
+      "/source_32c8d373afe083288422a6f2",
+      "/source_d38444d26cec6a8eb1305d7a",
+      "/source_d5da1c3d4dcc257b0a4a4604",
+      "/source_fd77b74b79efd4aec3abe37d",
+      "/source_f25a8db22e689e8ef35f358d",
+      "/source_233e8f51ba937e689a309aab",
+      "/source_9d765e997887c8741e4a6931",
+      "/source_4a2c1eb133c32e408f081870",
+      "/source_616cff4ed1f094fc53ea9151",
+      "/source_7f76e9c4cb3bbb48bc87364d",
+      "/source_19df418ea621c3ad81956b85",
+      "/source_da3996f1c716141ec5670340",
+      "/source_fec8fdf1bb3a965f7b9276b5",
+      "/source_e2af1ae59c55010d17ddbb7c",
+      "/source_6a11ac5f81f74c533f8ec36e",
+      "/source_2bbe1ab7dcd82112e08316d7",
+      "/source_13f1b9ab5e34ed012d9f2f66",
+      "/source_799e1c07247cb5932f335556",
+      "/source_20b6cc9fbf0f56fb3f4f4c2e",
+      "/source_b5abd4330d9a34db48ba1bb5",
+      "/source_3c8bd304afa39f4a2c44dc7a",
+      "/source_463aecc4a5b2c86f97ffc30c",
+      "/source_827493deafcafdcb34d5f04a",
+      "/source_7874142782277fa8d31ad901",
+      "/source_b4d4f58a3584a1e780fd068e",
+      "/source_edfb03d9379bfe8794320700",
+      "/source_f4080db3325d9c09b0011111",
+      "/source_0c2d0a64057d4879e12d53a9",
+      "/source_708087cc0096ceb687ceed5a",
+      "/source_fd4836cb7e5fa078fd33fd12",
+      "/source_883f5e995ab099bf606db311",
+      "/source_f788d8ce847acfdb7d0dbe26",
+      "/source_1ba816071326bd19336175e4",
+      "/source_8a7a3afd8e7be7fd4fa14d03",
+      "/source_8fc21ebddcf3a42cd6cbdf5f",
+      "/source_cb2e13128b15feb064e57fa6",
+      "/source_4559944af081008fd9ca0efb",
+      "/source_ceb2b947b5a203a2fb74784e",
+      "/source_d88a9e219def9756a53f158f",
+      "/source_cb7170f411c00c5b9d1dbcc5",
+      "/source_f454a6750c8c949aa7fe1e9e",
+      "/source_b2630a85d3ec478a85c62760",
+      "/source_613bad0b175bfec467d58d0e",
+      "/source_dfcdbc8562e99b2416864d00",
+      "/source_21fe71c1110086edff2eed37",
+      "/source_47fe83372805bf8febce1adc",
+      "/source_039e736730f06359bc44d00f",
+      "/source_dab48f37fa077b5c618a0cca",
+      "/source_963ff6cefe0587669fe0e154",
+      "/source_175fbd9269d21ddc43cf303d",
+      "/source_f5d9bcea43055423307f090d",
+      "/source_fb359b3e3ea6988e3189ba0b",
+      "/source_beba68a3a9dbd6ef862f73bc",
+      "/source_090cf1913ca0acb5ca081c74",
+      "/source_72b5fce9f0ad4396a61e82f3",
+      "/source_415243b2f8d2a0c0cbea7f1b",
+      "/source_081f0f6d512f875dbbf03a24",
+      "/source_7d5f66801dfa233d3abc76bf",
+      "/source_3d92f0d8024c63fc4738999f",
+      "/source_219776106cbb4fb02d0c387f",
+      "/source_569ec9dbe97bdd8a55f138b2",
+      "/source_078a32742f5553cf105222cd",
+      "/source_490163a971140302497f42f9",
+      "/source_608f8c2e53b66dd26f86f342",
+      "/source_52b3cee172400d5bd82a8f71",
+      "/source_67d8f5b22e234919b44b68d2",
+      "/source_36f7677e5d221fbeceacffaa",
+      "/source_3f92a619b34e38e652058b60",
+      "/source_20b9faefa5a66ce8a1d29e82",
+      "/source_75f9f471a1a9088fd64a0e97",
+      "/source_c76702a215157437905fa70b",
+      "/source_03887f58014aa49fc11d338d",
+      "/source_ce6df1f09ffd7098a3578dda",
+      "/source_2aae67f8a4a72911059e0422",
+      "/source_3b291fdb3738d6ac391eb79e"
+    ],
+    "resourceReads": 702,
+    "compilerTranslationControls": 610,
+    "publicTranslationControls": 10,
+    "masterSha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+    "masterChangedCells": 0,
+    "delta": [
+      {
+        "file": "src/lib/adventure/production-compiler.ts",
+        "beforeHash": "49efdcf56f5b07e37b81b53ef2c956759ac73733f7c06246cf3116593a0a3776",
+        "afterHash": "ee37088bb1887085c04381dfb01348bfc88c5ea17e397e205b501400f384ef4f",
+        "beforeOccurrences": 143,
+        "afterOccurrences": 143,
+        "beforePending": 122,
+        "afterPending": 0,
+        "newlyBound": 122
+      },
+      {
+        "file": "src/lib/product-production/context.ts",
+        "beforeHash": "6dba2953f681546d0555ddbebe2e63f22b407ffd19793af9c1fa5493371964e9",
+        "afterHash": "73dfc5bf418dc225cdfd11c8cd969e159cf762fe743c368ca4fc574dd01a4887",
+        "beforeOccurrences": 105,
+        "afterOccurrences": 105,
+        "beforePending": 66,
+        "afterPending": 66,
+        "newlyBound": 0
+      },
+      {
+        "file": "src/lib/product-production/public-copy.ts",
+        "beforeHash": "54b2698d1c5d81c18de07877f9704101091636c9ab687f9e07d2f82dff86457c",
+        "afterHash": "49d843f80f06b215bdd52325b9a23738ad3defa3583aab1eabec29520abe3d86",
+        "beforeOccurrences": 2,
+        "afterOccurrences": 2,
+        "beforePending": 2,
+        "afterPending": 0,
+        "newlyBound": 2
+      }
+    ],
+    "indexBefore": {
+      "files": 26574,
+      "chineseFiles": 14676,
+      "projectFilesWithOccurrences": 2688,
+      "occurrences": 79139,
+      "newTableRows": 61920,
+      "reusedOccurrences": 50497,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 24573,
+      "boundTableLookupOccurrences": 44592,
+      "boundDocumentProjectionOccurrences": 5347,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 1392,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5823,
+      "retainedCodeTokens": 82727,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 188,
+      "mediaRequiringLocalizedResources": 42,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 177,
+      "mediaOrArchiveReviewFiles": 215
+    },
+    "indexAfter": {
+      "files": 26574,
+      "chineseFiles": 14676,
+      "projectFilesWithOccurrences": 2688,
+      "occurrences": 79139,
+      "newTableRows": 61920,
+      "reusedOccurrences": 50618,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 24449,
+      "boundTableLookupOccurrences": 44716,
+      "boundDocumentProjectionOccurrences": 5347,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 1392,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5823,
+      "retainedCodeTokens": 82975,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 188,
+      "mediaRequiringLocalizedResources": 42,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 177,
+      "mediaOrArchiveReviewFiles": 215
+    },
+    "indexSnapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+    "indexFilesBefore": [
+      {
+        "file": "docs/roadmap/internationalization-source-index/ai-context-governance.json",
+        "sha256": "fa4e14800fefc9da0b875cb801da7c95204b8b336c49d05587b473b0f78e49c4"
+      },
+      {
+        "file": "docs/roadmap/internationalization-source-index/application.json",
+        "sha256": "e1965610f3ccf2727a1ee0fdc9e896d7d5fdb67d6a8ce86f11737e8fe605f26c"
+      },
+      {
+        "file": "docs/roadmap/internationalization-source-index/index.json",
+        "sha256": "2adcd32e15e94d25151d1d9575a0e56cd49fd48dd5e12e391841d3d9fe4b290c"
+      }
+    ],
+    "note": "Exact 3-file incremental collection only. Other snapshot entries and all pending roles retained; this is not whole-repository acceptance.",
+    "indexScope": "Three existing files only; exact current reread through the normal collector. All original references/counts and unrelated file records retained. Original full census head is not relabeled as current.",
+    "compilerPendingFixedTexts": 0,
+    "publicCopyPendingFixedTexts": 0,
+    "contextPendingFixedTexts": 66
+  },
+  "checks": {
+    "distinctVitest": 5,
+    "sharedFormalPipelineAndEnglishCompilerQualityRead": 1,
+    "echoBoundary": 1,
+    "publicCopyBoundaries": 2,
+    "interactionDisclosure": 1,
+    "nodeAffectedRoute": 1,
+    "pureSixLocaleResourceReads": 702,
+    "translationControls": 620,
+    "strictAppTypeDiagnostics": 0,
+    "extendedHistoricTestTypes": "Not rerun or claimed; this change uses the repository tsconfig.json application gate.",
+    "lintWarnings": 0,
+    "sourceUnreviewedAddedLiterals": 0,
+    "canonicalProfilesPassed": 4,
+    "appKeys": 54615,
+    "playerKeys": 30238,
+    "realModelCalls": 0,
+    "externalRequests": 0,
+    "foregroundWindows": 0,
+    "evidence": "Actual shared formal text-adventure fixture and runtime parse; one in-memory English compile and one registered English quality read from the same accepted source. Machine action/effect/identity and author input equality checked. No per-language production replay."
+  },
+  "evidence": {
+    "privateDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-text-adventure-compiler-v1",
+    "files": [
+      "bindings.json",
+      "tests.log",
+      "interaction-test.log",
+      "app-types.log",
+      "lint.log",
+      "interaction-lint.log",
+      "projection-final.log",
+      "source-delta.log",
+      "resources-and-index.json",
+      "resources-and-index-final.log",
+      "canonical.log",
+      "route.log",
+      "tooling-lint.log"
+    ],
+    "recoveredFailure": "The first incremental inventory helper incorrectly assumed all three files were in the application area. It stopped before writing; corrected to the original areas and verified exact original references/counts. No product test was repeated."
+  },
+  "remaining": [
+    "The shared context reader still has 66 existing fixed-text roles to integrate; this patch only synchronizes its echo call.",
+    "Other product defaults/full instructions and actual readers, source roles, clients/player, 42 media items, 874 language-rule markers and whole-project acceptance remain incomplete.",
+    "The final source-row gate and foreign ready:false remain. No push, merge, deployment or release."
+  ]
+}

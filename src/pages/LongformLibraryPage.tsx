@@ -1,3 +1,13 @@
+import { ProjectCopyText as SfFeedbackText } from "../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback, projectUiMessageParameter as sfFeedbackParameter } from "../i18n/project-message-state"
+import { ProjectCopyMessage as SfProjectMessage5 } from "../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
+import { projectUiFailure, useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
+import { getLang, useTranslation } from '../i18n'
+import { displayBackupSafety } from '../i18n/backup-safety'
 import { canonicalPowerModule } from '../lib/workspace/module-alias'
 import ProjectStorageFolderField from '../components/shared/ProjectStorageFolderField'
 import { bindCreatedProjectStorageWorkspace } from '../lib/storage/project-storage-workspace'
@@ -25,11 +35,18 @@ import type { WorkspaceScope } from '../lib/types'
 import '../components/longform/longform-library.css'
 
 export default function LongformLibraryPage() {
+  const { lang } = useTranslation()
+  const sfProjectCopy3 = useSfProjectCopy3()
+
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+
   const navigate = useNavigate()
   const dialog = useDialog()
   const [renameDraft, setRenameDraft] = useState<{ scope: WorkspaceScope; original: string; value: string } | null>(null)
   const [renaming, setRenaming] = useState(false)
-  const [renameError, setRenameError] = useState('')
+  const [renameError, setRenameError] = useSfProjectMessageState('')
   const renameBusyRef = useRef(false)
   const renameComposingRef = useRef(false)
   useBeforeUnload(Boolean(renameDraft && (renaming || renameDraft.value !== renameDraft.original)))
@@ -57,7 +74,7 @@ export default function LongformLibraryPage() {
   const [title, setTitle] = useState('')
   const [projectFolder, setProjectFolder] = useState<FileSystemDirectoryHandle | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   useEffect(() => {
     const sub = liveQuery(async () => {
       const projects = await db.projects.toArray()
@@ -68,9 +85,9 @@ export default function LongformLibraryPage() {
         for (const work of works) if (effectiveWorkKind(work) === 'novel' && effectiveNovelProfile(work) === 'long') result.push({ project, work: await readWorkLibraryProjectionV1(work) })
       }
       return result.sort((a, b) => b.work.updatedAt - a.work.updatedAt)
-    }).subscribe({ next: value => { setRows(value); setLoading(false) }, error: cause => { setError(String(cause)); setLoading(false) } })
+    }).subscribe({ next: value => { setRows(value); setLoading(false) }, error: cause => { setError(preserveSfProjectMessage(cause, String(cause), "string")); setLoading(false) } })
     return () => sub.unsubscribe()
-  }, [])
+  }, [setError])
   const create = async () => {
     if (!title.trim() || busy) return
     setBusy(true); setError('')
@@ -78,11 +95,11 @@ export default function LongformLibraryPage() {
       const result = await createWorkspace({ name: title.trim(), genres: [], description: '', targetWordCount: 300000, status: 'drafting' }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
       if (projectFolder) {
         try { await bindCreatedProjectStorageWorkspace(result.project.id!, projectFolder) }
-        catch (cause) { await dialog.alert({title:'作品已创建，文件夹尚未绑定',message:`${String(cause)}。可在通用设置中重新选择，作品内容已保存在浏览器。`}) }
+        catch (cause) { await dialog.alert({title:renderSfFeedback(new SfFeedbackText("/source_1ed49b2e1450f8e0bc8ba521",'作品已创建，文件夹尚未绑定')),message:renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_850038b16bdb9bf08102b7ea",`${sfFeedbackP0}。可在通用设置中重新选择，作品内容已保存在浏览器。`,{p0:sfFeedbackP0}))(((sfFeedbackCause)=>sfFeedbackParameter(sfFeedbackCause,`${(String(sfFeedbackCause))}`,"string"))(cause)))}) }
       }
       await useProjectStore.getState().loadProjects()
       navigate(destination(result.project.id!))
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally { setBusy(false) }
   }
   const rename = (project: Project, work: Work) => {
@@ -97,19 +114,19 @@ export default function LongformLibraryPage() {
     try {
       await useProjectStore.getState().updateActiveWork(snapshot.scope.projectId, { title: snapshot.value.trim() }, snapshot.scope)
       setRenameDraft(current => current === snapshot ? null : current)
-    } catch (cause) { setRenameError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { setRenameError(projectUiFailure(cause)) }
     finally { renameBusyRef.current = false; setRenaming(false) }
   }
   const open = async (project: Project, work: Work, path = destination(project.id!)) => {
     try { await switchActiveWork(project.id!, work.id!); navigate(path) }
-    catch (cause) { setError(String(cause)) }
+    catch (cause) { setError(preserveSfProjectMessage(cause, String(cause), "string")) }
   }
   const remove = async (project: Project, work: Work) => {
     try {
       if (await db.works.where('projectId').equals(project.id!).count() === 1) await useProjectStore.getState().deleteProject(project.id!)
-      else if (await requireBackupBefore({ operation: '删除长篇作品', projectId: project.id!, details: '删除这部长篇及其正文，保留同一工作区的剧本等其他作品。已有改编会失去原作读取来源。' })) { await deleteWork(work.id!); await useProjectStore.getState().loadProjects() }
+      else if (await requireBackupBefore({ operation: () => displayBackupSafety(getLang(), 'deleteLongform'), projectId: project.id!, details: () => displayBackupSafety(getLang(), 'deleteLongformDetails') })) { await deleteWork(work.id!); await useProjectStore.getState().loadProjects() }
     }
-    catch (cause) { setError(String(cause)) }
+    catch (cause) { setError(preserveSfProjectMessage(cause, String(cause), "string")) }
   }
   const visibleRows = rows.filter(({ work }) => `${work.title} ${work.description}`.toLowerCase().includes(search.toLowerCase()))
   return <LongformLayout section={section} mode={mode} module={module} onHome={() => navigate('/')}
@@ -118,54 +135,54 @@ export default function LongformLibraryPage() {
     onModule={next => browse(sectionForModule(next), next)}>
     {renameDraft && <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/55 p-4">
       <section role="dialog" aria-modal="true" aria-labelledby="longform-rename-title" className="lf-paper w-full max-w-lg p-6">
-        <h2 id="longform-rename-title">重命名长篇</h2>
+        <h2 id="longform-rename-title"><SfProjectMessage id="/source_4898fc200ed1d13af47bfd74" /></h2>
         <form onSubmit={event => { event.preventDefault(); void saveRename() }} className="mt-4 space-y-4">
-          <input aria-label="新作品名称" autoFocus maxLength={200} value={renameDraft.value} disabled={renaming}
+          <input aria-label={sfProjectCopy.text("/source_5b3486ed2f8ffb0d661dda6c")} autoFocus maxLength={200} value={renameDraft.value} disabled={renaming}
             onCompositionStart={() => { renameComposingRef.current = true }}
             onCompositionEnd={event => { const value = event.currentTarget.value; renameComposingRef.current = false; setRenameDraft(current => current ? { ...current, value } : current) }}
             onChange={event => { const value = event.target.value; setRenameDraft(current => current ? { ...current, value } : current) }}
             onKeyDown={event => { if (event.nativeEvent.isComposing || renameComposingRef.current) { if (event.key === 'Enter') event.preventDefault(); return } if (event.key === 'Escape' && !renameBusyRef.current) setRenameDraft(null) }} />
-          {renameError && <p role="alert">未保存：{renameError}。名称仍保留，可以重试。</p>}
-          {renaming && <p role="status">正在保存作品名称…</p>}
-          <div className="flex justify-end gap-2"><button type="button" className="lf-action" disabled={renaming} onClick={() => setRenameDraft(null)}>取消</button>
-            <button type="submit" className="lf-action lf-action-primary" disabled={renaming || !renameDraft.value.trim()}>保存名称</button></div>
+          {renameError && <p role="alert"><SfProjectMessage id="/source_4d229ffa19647475e3221ec7" params={{p0: (renameError)}} /></p>}
+          {renaming && <p role="status"><SfProjectMessage id="/source_8a0aa44ff05c85f1f5159fab" /></p>}
+          <div className="flex justify-end gap-2"><button type="button" className="lf-action" disabled={renaming} onClick={() => setRenameDraft(null)}><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
+            <button type="submit" className="lf-action lf-action-primary" disabled={renaming || !renameDraft.value.trim()}><SfProjectMessage3 id="/source_79b56102edc9b642df47745f" /></button></div>
         </form>
       </section>
     </div>}
-    {section !== 'library' && choosing && <section ref={chooserRef} className="lf-paper" aria-label="选择操作的作品">
-      <h3>选择或创建一部作品</h3><p role="status">这个操作需要一部作品。选择后会进入当前功能页，由你继续操作。</p>
-      {rows.length > 0 && <div className="flex flex-wrap gap-3 mb-4"><select aria-label="选择长篇作品" value={selectedProjectId} onChange={event => setSelectedProjectId(event.target.value)}><option value="">请选择作品</option>{rows.map(row => <option key={row.work.id} value={row.work.id}>{row.work.title}</option>)}</select><button className="lf-action lf-action-primary" disabled={!selectedProjectId || !rows.some(row => String(row.work.id) === selectedProjectId)} onClick={() => { const row = rows.find(item => String(item.work.id) === selectedProjectId); if (row) void open(row.project, row.work) }}>使用这部作品</button></div>}
-      <form onSubmit={event => { event.preventDefault(); void create() }} className="flex flex-wrap gap-3"><ProjectStorageFolderField value={projectFolder} onChange={setProjectFolder} disabled={busy}/><input aria-label="新长篇名称" value={title} onChange={event => setTitle(event.target.value)} placeholder="新长篇名称" maxLength={200}/><button className="lf-action lf-action-primary" disabled={busy || loading || !title.trim()}>{busy ? '创建中…' : '创建并进入当前页面'}</button><button className="lf-action" type="button" onClick={() => setChoosing(false)}>继续浏览</button></form>
+    {section !== 'library' && choosing && <section ref={chooserRef} className="lf-paper" aria-label={sfProjectCopy.text("/source_4b468c92efa4080f5ebc1148")}>
+      <h3><SfProjectMessage id="/source_7129f8f7c888a902b63fd499" /></h3><p role="status"><SfProjectMessage id="/source_0b8b426300b54c4ec3ca393f" /></p>
+      {rows.length > 0 && <div className="flex flex-wrap gap-3 mb-4"><select aria-label={sfProjectCopy.text("/source_fa9d89d84d8e3e3a5757bb13")} value={selectedProjectId} onChange={event => setSelectedProjectId(event.target.value)}><option value=""><SfProjectMessage3 id="/source_1d528a195b4dfcc3e43adbf9" /></option>{rows.map(row => <option key={row.work.id} value={row.work.id}>{row.work.title}</option>)}</select><button className="lf-action lf-action-primary" disabled={!selectedProjectId || !rows.some(row => String(row.work.id) === selectedProjectId)} onClick={() => { const row = rows.find(item => String(item.work.id) === selectedProjectId); if (row) void open(row.project, row.work) }}><SfProjectMessage id="/source_644037f3db73dbbe158333ce" /></button></div>}
+      <form onSubmit={event => { event.preventDefault(); void create() }} className="flex flex-wrap gap-3"><ProjectStorageFolderField value={projectFolder} onChange={setProjectFolder} disabled={busy}/><input aria-label={sfProjectCopy.text("/source_16d066e68d926b44e9cbf755")} value={title} onChange={event => setTitle(event.target.value)} placeholder={sfProjectCopy.text("/source_16d066e68d926b44e9cbf755")} maxLength={200}/><button className="lf-action lf-action-primary" disabled={busy || loading || !title.trim()}>{busy ? <SfProjectMessage3 id="/source_5e5ebdbbff2a1c619cde3730" /> : <SfProjectMessage3 id="/source_83ef3d49f8ed407c38b6f19a" />}</button><button className="lf-action" type="button" onClick={() => setChoosing(false)}><SfProjectMessage4 id="/source_3438e7ab3b8eb54da51baffe" /></button></form>
       {error && <p role="alert">{error}</p>}
     </section>}
     {section !== 'library' ? <LongformBrowsePage section={section} mode={mode} module={module} onModule={next => browse(section, next, mode)} onRequireWork={requireWork}/> : <div className="lf-library">
-    <section className="lf-paper lf-library-tools" aria-label="长篇作品库工具">
+    <section className="lf-paper lf-library-tools" aria-label={sfProjectCopy.text("/source_5ee0b3a3ef2326f2c0d07224")}>
       <div className="lf-library-toolbar">
-        <span className="lf-library-count">{loading ? '读取作品…' : `${rows.length} 部长篇`}</span>
-        <label className="lf-library-search"><Search size={17} aria-hidden="true"/><input aria-label="搜索长篇" value={search} onChange={event => setSearch(event.target.value)} placeholder="搜索作品名称或简介"/></label>
-        <button className="lf-action lf-action-primary" aria-expanded={creating} onClick={() => setCreating(value => !value)}><Plus size={17} aria-hidden="true"/>新建长篇</button>
+        <span className="lf-library-count">{loading ? <SfProjectMessage2 id="/source_903e49704d7c238822bdad2b" /> : <SfProjectMessage2 id="/source_181ac632f0ed6c10a9b001ad" params={{p0: (`${(rows.length)}`)}} />}</span>
+        <label className="lf-library-search"><Search size={17} aria-hidden="true"/><input aria-label={sfProjectCopy.text("/source_429193368d17347b37068d0f")} value={search} onChange={event => setSearch(event.target.value)} placeholder={sfProjectCopy3.text("/source_cd3e186701beeea1ce16cbe6")}/></label>
+        <button className="lf-action lf-action-primary" aria-expanded={creating} onClick={() => setCreating(value => !value)}><SfProjectMessage id="/source_12acf81bf581e41c2b0dc2cf" params={{p0: (<Plus size={17} aria-hidden="true"/>)}} /></button>
       </div>
       {creating && <form className="lf-library-create" onSubmit={event => { event.preventDefault(); void create() }}>
-        <h3>新建长篇</h3>
-        <input aria-label="新长篇名称" autoFocus value={title} onChange={event => setTitle(event.target.value)} placeholder="为这部作品起个名字" maxLength={200}/>
+        <h3><SfProjectMessage id="/source_6c8262a05f98ce2a3aabc82f" /></h3>
+        <input aria-label={sfProjectCopy.text("/source_16d066e68d926b44e9cbf755")} autoFocus value={title} onChange={event => setTitle(event.target.value)} placeholder={sfProjectCopy.text("/source_0496ac543169e3777066321a")} maxLength={200}/>
         <ProjectStorageFolderField value={projectFolder} onChange={setProjectFolder} disabled={busy}/>
-        <div className="lf-library-create-actions"><button type="button" className="lf-action" disabled={busy} onClick={() => setCreating(false)}>取消</button><button className="lf-action lf-action-primary" disabled={busy || !title.trim()}>{busy ? '创建中…' : '创建并进入工作台'}</button></div>
+        <div className="lf-library-create-actions"><button type="button" className="lf-action" disabled={busy} onClick={() => setCreating(false)}><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button><button className="lf-action lf-action-primary" disabled={busy || !title.trim()}>{busy ? <SfProjectMessage3 id="/source_5e5ebdbbff2a1c619cde3730" /> : <SfProjectMessage2 id="/source_62f7e52b190211ee00d391e9" />}</button></div>
       </form>}
       {error && <p role="alert">{error}</p>}
     </section>
-    {loading ? <p role="status">正在读取作品库…</p> : !rows.length ? <section className="lf-paper lf-library-empty"><BookOpen size={30} aria-hidden="true"/><div><h3>从你的第一个故事开始</h3><p>新建长篇后，就可以逐步完善世界、故事与人物，写下正文。</p></div></section> : !visibleRows.length ? <section className="lf-paper lf-library-empty" role="status"><Search size={28} aria-hidden="true"/><div><h3>没有找到匹配的长篇</h3><p>试试其他书名或简介关键词。</p><button className="lf-action" onClick={() => setSearch('')}>清除搜索</button></div></section> : <div className="lf-library-books">{visibleRows.map(({ project, work }) => <article className="lf-paper lf-library-card" key={work.id} aria-label={work.title}>
+    {loading ? <p role="status"><SfProjectMessage id="/source_7196e9e86420a27e8da56796" /></p> : !rows.length ? <section className="lf-paper lf-library-empty"><BookOpen size={30} aria-hidden="true"/><div><h3><SfProjectMessage id="/source_c7eac974408da5118cd7ba52" /></h3><p><SfProjectMessage id="/source_cb8111c74c7d4319c0841b50" /></p></div></section> : !visibleRows.length ? <section className="lf-paper lf-library-empty" role="status"><Search size={28} aria-hidden="true"/><div><h3><SfProjectMessage id="/source_53fd547431d2c745810d2841" /></h3><p><SfProjectMessage id="/source_4fe41c433759b7fa4ebb0bfc" /></p><button className="lf-action" onClick={() => setSearch('')}><SfProjectMessage id="/source_ee32f25f70508f9c7f88ddd9" /></button></div></section> : <div className="lf-library-books">{visibleRows.map(({ project, work }) => <article className="lf-paper lf-library-card" key={work.id} aria-label={work.title}>
       <WorkCoverCard work={work} onManual={() => void open(project, work, `/home/cover?work=${work.id}`)}>
-        <div className="lf-library-book-info"><h3>{work.title}</h3><p className="lf-library-description">{work.description || '尚未填写作品简介'}</p><div className="lf-library-meta"><span>{work.currentWordCount.toLocaleString()} 字</span><span>最近编辑 <time dateTime={new Date(work.updatedAt).toJSON() ?? undefined}>{new Date(work.updatedAt).toLocaleDateString('zh-CN')}</time></span></div></div>
+        <div className="lf-library-book-info"><h3>{work.title}</h3><p className="lf-library-description">{work.description || <SfProjectMessage2 id="/source_e509b1d4e5bf269c673d962a" />}</p><div className="lf-library-meta"><span><SfProjectMessage5 id="/source_7dc3fb221de0ea16dbfbc59d" params={{p0: (work.currentWordCount.toLocaleString(lang))}} /></span><span><SfProjectMessage id="/source_af97034e747b7399f71a7df6" params={{p0: (<time dateTime={new Date(work.updatedAt).toJSON() ?? undefined}>{new Date(work.updatedAt).toLocaleDateString(getLang())}</time>)}} /></span></div></div>
       </WorkCoverCard>
       <div className="lf-library-card-actions">
-        <button className="lf-action lf-action-primary" onClick={() => void open(project, work, `/workspace/${project.id}?module=info`)}>进入长篇工作台<ArrowRight size={16} aria-hidden="true"/></button>
+        <button className="lf-action lf-action-primary" onClick={() => void open(project, work, `/workspace/${project.id}?module=info`)}><SfProjectMessage id="/source_75e6dc84aabb58d9388fa187" params={{p0: (<ArrowRight size={16} aria-hidden="true"/>)}} /></button>
         <details className="lf-library-more" onKeyDown={event => { if (event.key === 'Escape') { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus() } }}>
-          <summary className="lf-action" aria-label={`更多操作：${work.title}`}>更多操作<MoreHorizontal size={17} aria-hidden="true"/></summary>
+          <summary className="lf-action" aria-label={sfProjectCopy2.text("/source_c3fa4a8c4e857a5288bdf2bb", {p0: (`${(work.title)}`)})}><SfProjectMessage id="/source_7afd030678a407d5dde37278" params={{p0: (<MoreHorizontal size={17} aria-hidden="true"/>)}} /></summary>
           <div className="lf-library-menu">
-            <button onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open'); rename(project, work) }}>重命名</button>
-            <button onClick={() => void open(project, work, `/home/cover?work=${work.id}`)}>修改封面</button>
-            <button onClick={() => void open(project, work, `/workspace/${project.id}?module=export`)}>导出与备份</button>
-            <button className="lf-library-delete" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open'); void remove(project, work) }}>删除作品</button>
+            <button onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open'); rename(project, work) }}><SfProjectMessage3 id="/source_dcaee84de60cd9aab46e165a" /></button>
+            <button onClick={() => void open(project, work, `/home/cover?work=${work.id}`)}><SfProjectMessage id="/source_2c2ed9e1321eaebb38ff9cd5" /></button>
+            <button onClick={() => void open(project, work, `/workspace/${project.id}?module=export`)}><SfProjectMessage id="/source_e5627a760b0f1da180375ba2" /></button>
+            <button className="lf-library-delete" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open'); void remove(project, work) }}><SfProjectMessage4 id="/source_e4c4579b5219926300e4783b" /></button>
           </div>
         </details>
       </div>

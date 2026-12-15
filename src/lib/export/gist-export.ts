@@ -1,5 +1,13 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyDiagnosticError, ProjectCopyText, readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProjectExportData } from './json-export'
 import { readProjectJSONFile } from './json-file'
+
+function apiError(status: number, detail?: string) {
+  if (detail != null) return new Error(detail)
+  return new SfProjectCopyError('/source_ddfd8b80076a7d18a5eb2b09', `GitHub API 错误 ${status}`, {p0: String(status)})
+}
 
 const GIST_API = 'https://api.github.com/gists'
 const BACKUP_FILENAME = /^storyforge-.*\.json$/i
@@ -34,7 +42,7 @@ function gistMatchesOwner(gist: GistDetails, options: GistReadOptions) {
 async function readGistListPage(pat: string, page: number, options: GistReadOptions) {
   const query = page === 1 ? 'per_page=100' : `per_page=100&page=${page}`
   const response = await fetch(`${GIST_API}?${query}`, { headers: githubHeaders(pat), signal: options.signal, redirect: 'error' })
-  if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
+  if (!response.ok) throw apiError(response.status)
   const gists = await response.json() as GistDetails[]
   return { gists: gists.filter(gist => gistMatchesOwner(gist, options)),
     nextPage: response.headers?.get('Link')?.includes('rel="next"') ? page + 1 : null }
@@ -43,10 +51,10 @@ async function readGistListPage(pat: string, page: number, options: GistReadOpti
 async function readGist(gistId: string, pat: string, sha?: string, options: GistReadOptions = {}): Promise<GistDetails> {
   const url = `${GIST_API}/${encodeURIComponent(gistId)}${sha ? `/${encodeURIComponent(sha)}` : ''}`
   const response = await fetch(url, { headers: githubHeaders(pat), signal: options.signal, redirect: 'error' })
-  if (!response.ok) throw new Error(`GitHub API 错误 ${response.status}`)
+  if (!response.ok) throw apiError(response.status)
   const gist = await response.json() as GistDetails
   if (gist.id !== gistId || !gistMatchesOwner(gist, options)) {
-    throw new Error('未能确认该云备份的身份或归属。')
+    throw new SfProjectCopyError('/source_e002d52c1e962c34b82ce893', '未能确认该云备份的身份或归属。')
   }
   return gist
 }
@@ -70,8 +78,10 @@ export interface GistResult {
   revision?: string
 }
 
-export class GistUploadRejected extends Error {
-  constructor(readonly status: number) { super(`GitHub 拒绝了云备份上传（${status}）。`) }
+export class GistUploadRejected extends ProjectCopyDiagnosticError {
+  constructor(readonly status: number) {
+    super(new ProjectCopyText('/source_c03b2ee9bfd43274223c087f', `GitHub 拒绝了云备份上传（${status}）。`, { p0: String(status) }))
+  }
 }
 
 export function prepareGistUpload(data: ProjectExportData, existingFilename?: string) {
@@ -93,14 +103,17 @@ const uploadDescriptionSuffix = (reference: string) => ` [storyforge-backup:${re
  */
 export async function exportToGist(
   backup: PreparedGistUpload,
-  config: GistConfig
+  config: GistConfig,
+  locale: LangCode,
 ): Promise<GistResult> {
   const evidence = config.evidence
   const files = { [backup.filename]: { content: backup.content } }
   if (evidence) files[UPLOAD_RECEIPT_FILENAME] = { content: JSON.stringify(evidence) }
 
   const body = {
-    description: `故事熔炉备份 — ${backup.name} (${new Date().toLocaleString('zh-CN')})${evidence ? uploadDescriptionSuffix(evidence.reference) : ''}`,
+    description: readPreparedProjectCopy(locale).text('/source_bd46d762099702934417e592', {
+      p0: backup.name, p1: new Date().toLocaleString(locale),
+    }) + (evidence ? uploadDescriptionSuffix(evidence.reference) : ''),
     ...(config.gistId ? {} : { public: false }),
     files,
   }
@@ -114,11 +127,11 @@ export async function exportToGist(
 
   if (!response.ok) {
     if (response.status >= 400 && response.status < 500 && response.status !== 408) throw new GistUploadRejected(response.status)
-    throw new Error(`无法确认 GitHub 云备份上传结果（${response.status}）。`)
+    throw new SfProjectCopyError('/source_25d45339a4d86e02e7a346f0', `无法确认 GitHub 云备份上传结果（${response.status}）。`, { p0: String(response.status) })
   }
 
   const gist = await response.json() as GistDetails
-  if (!gist.id || !gist.html_url || (config.gistId && gist.id !== config.gistId)) throw new Error('GitHub 未返回可核对的备份身份。')
+  if (!gist.id || !gist.html_url || (config.gistId && gist.id !== config.gistId)) throw new SfProjectCopyError('/source_51c297296ed896e428a61038', 'GitHub 未返回可核对的备份身份。')
   return { gistId: gist.id, url: gist.html_url, revision: latestGistRevision(gist) }
 }
 
@@ -200,18 +213,18 @@ export async function readGistBackupFile(gistId: string, pat: string, sha?: stri
 async function backupFileFromGist(gist: GistDetails, signal?: AbortSignal, filename?: string): Promise<File> {
   const file = Object.values(gist.files ?? {}).find(candidate => BACKUP_FILENAME.test(candidate?.filename ?? '') &&
     (!filename || candidate.filename === filename))
-  if (!file) throw new Error('该 Gist 里没有故事熔炉备份文件')
+  if (!file) throw new SfProjectCopyError("/source_8f349d76fa7939045e8d6114", '该 Gist 里没有故事熔炉备份文件')
   if (file.truncated) {
-    if (!file.raw_url) throw new Error('云备份原件不完整。')
+    if (!file.raw_url) throw new SfProjectCopyError('/source_f0cb30b12248d3563e62efcb', '云备份原件不完整。')
     const url = new URL(file.raw_url)
     if (url.origin !== 'https://gist.githubusercontent.com' || url.username || url.password || url.pathname.split('/')[2] !== gist.id) {
-      throw new Error('云备份原件地址与该 Gist 不符。')
+      throw new SfProjectCopyError('/source_e2514586ca9f863729c545c4', '云备份原件地址与该 Gist 不符。')
     }
     const raw = await fetch(url, { signal, credentials: 'omit', redirect: 'error' })
-    if (!raw.ok) throw new Error(`无法读取云备份原件（${raw.status}）。`)
+    if (!raw.ok) throw new SfProjectCopyError('/source_3364b9bb5100c81a887aa75f', `无法读取云备份原件（${raw.status}）。`, { p0: String(raw.status) })
     return new File([await raw.blob()], file.filename, { type: 'application/json' })
   }
-  if (typeof file.content !== 'string') throw new Error('云备份原件不完整。')
+  if (typeof file.content !== 'string') throw new SfProjectCopyError('/source_f0cb30b12248d3563e62efcb', '云备份原件不完整。')
   return new File([file.content], file.filename, { type: 'application/json' })
 }
 
@@ -251,8 +264,8 @@ export async function listGistRevisions(gistId: string, pat: string,
 /** 验证 PAT 是否有效（调用 /user 接口） */
 export async function validateGitHubPAT(pat: string, signal?: AbortSignal): Promise<string> {
   const response = await fetch('https://api.github.com/user', { headers: githubHeaders(pat), signal, redirect: 'error' })
-  if (!response.ok) throw new Error('PAT 无效或权限不足')
+  if (!response.ok) throw new SfProjectCopyError("/source_31e80b98623b45b5384d2c81", 'PAT 无效或权限不足')
   const account = await response.json() as { login?: string }
-  if (!account.login) throw new Error('GitHub 未返回可核对的账户。')
+  if (!account.login) throw new SfProjectCopyError('/source_43429b7ece8b785a62f8d6f4', 'GitHub 未返回可核对的账户。')
   return account.login
 }

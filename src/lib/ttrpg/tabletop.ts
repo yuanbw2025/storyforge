@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgTabletopMapV1 } from '../types'
 
 export interface TtrpgTabletopPointV1 {
@@ -14,7 +15,7 @@ export interface TtrpgTabletopDistanceV1 {
 
 function coordinate(value: number, label: string): number {
   if (!Number.isFinite(value) || value < 0 || value > 100) {
-    throw new Error(`[ttrpg-tabletop] ${label} 必须在 0..100`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_864ee38f41d6547438f6e5bf", `[ttrpg-tabletop] ${sfErrorP0} 必须在 0..100`, {p0: sfErrorP0}))(`${(label)}`)
   }
   return value
 }

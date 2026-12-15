@@ -142,7 +142,7 @@ describe('SFQA059/060 real hook and production admission', () => {
     await act(async () => { await vi.waitFor(() => expect(store.getState().loading).toBe(false)) })
     expectedSubmissions = 1
     await act(async () => { await controller.generate() })
-    expect(model.submit).toHaveBeenCalledWith(expect.stringContaining(`灵感准备任务=${mode}`), expect.objectContaining({ skillId: 'inspiration.prepare', inspirationFragmentIds: [fragment!.id] }))
+    expect(model.submit).toHaveBeenCalledWith(expect.stringContaining(`灵感准备任务=${mode}`), expect.objectContaining({ skillId: 'inspiration.prepare', inspirationFragmentIds: [fragment!.id] }), 'zh-CN')
   })
 
 })

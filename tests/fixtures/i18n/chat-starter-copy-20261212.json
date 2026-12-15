@@ -1,0 +1,64 @@
+{
+  "schema": "storyforge.i18n.chat-starter-copy.v1",
+  "date": "2026-12-12",
+  "scope": "All fixed project content of three chat starter cards, readonly previews and explicit new-work handoff",
+  "baseCommit": "d226dfaf8729725e910911c383e27e48f89d5885",
+  "masterSha256": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+  "masterUnchanged": true,
+  "originalCreateAndSaveServicesUnchanged": true,
+  "originalSchemasAndDefaultFactoryUnchanged": true,
+  "sourceFiles": [
+    {
+      "path": "src/lib/character-interaction/starter-experiences.ts",
+      "sha256": "6b2c096bc2820447beadc50e6905543bf3ac47dd733538ca7206e80d8e8084e7"
+    },
+    {
+      "path": "src/components/character-interaction/StarterExperiences.tsx",
+      "sha256": "82887acf04aba31dd365995f7a0c4ef1055fd42b158509598557c9517e217f8e"
+    }
+  ],
+  "tableRows": 78120,
+  "tableCells": 468720,
+  "missingTranslations": 0,
+  "apiCalls": 0,
+  "resources": {
+    "keys": 55,
+    "cells": 330,
+    "missing": 0,
+    "differences": 0,
+    "foreignHan": 0,
+    "tableChanges": 0
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62986,
+    "coveredSourceRows": 50750,
+    "unresolvedSourceRows": 12236,
+    "retainedUnusedTranslationRows": 777,
+    "sourceOccurrences": 81299,
+    "boundOccurrences": 63763,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 16251,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 44,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "checks": {
+    "uniqueRuntimeCases": 6,
+    "sharedEnglishNewWork": "passed; full English starter, original source review and production guards, original author-input save, retained data after French preview",
+    "readonlySwitch": "passed; complete English/French UI, no premature Work creation; current locale passed to explicit creation",
+    "existingChineseCompatibility": "passed; all three default starters, clone isolation, separate owners/cast, save, export/import and original Work preservation",
+    "doubleClickAndNavigationRecovery": "passed; one creation, repeat navigation reuses original scope",
+    "sourceAndTargetTestTypes": "passed; four final modules, zero diagnostics",
+    "sourceTestAndToolingLint": "passed; zero warnings",
+    "routingCases": 186,
+    "sourceGate": "zero unreviewed additions",
+    "appAndPlayerProjection": "passed; no changes",
+    "realApiCalls": 0,
+    "foregroundWindows": 0
+  },
+  "authorContentRewritten": false,
+  "wholeProjectAccepted": false
+}

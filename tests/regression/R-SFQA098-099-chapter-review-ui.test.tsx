@@ -1,3 +1,4 @@
+import { changeLanguage } from '../../src/i18n'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -62,6 +63,20 @@ beforeEach(async () => {
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); db.close() })
 
 describe('SFQA-098/099 · actual review dialog and governed persistence', () => {
+  it('switches severity labels on an existing report without translating its findings or rerunning review', async () => {
+    complete.mockResolvedValueOnce(report)
+    await click('开始诊断')
+    expect(host.textContent).toContain('严重')
+    try {
+      await act(async () => { await changeLanguage('en') })
+      expect(host.textContent).toContain('Critical')
+      expect(host.textContent).not.toContain('严重')
+      expect(host.textContent).toContain(issue.description)
+      expect(complete).toHaveBeenCalledOnce()
+      expect(apply).not.toHaveBeenCalled()
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
+  })
+
   it('does not turn model praise in an empty report into a product quality certification', async () => {
     const raw = '{"summary":"章纲逻辑与设定完全匹配，质量通过","issues":[]}'
     complete.mockResolvedValue(raw)
@@ -75,6 +90,14 @@ describe('SFQA-098/099 · actual review dialog and governed persistence', () => 
     complete.mockResolvedValueOnce(raw).mockResolvedValueOnce('{"summary":"本次未定位到问题","issues":[]}')
     await click('开始诊断')
     expect(host.querySelector('[role=alert]')?.textContent).toContain('诊断失败')
+    if (raw.startsWith('{')) {
+      try {
+        await act(async () => { await changeLanguage('en') })
+        const alert = host.querySelector('[role=alert]')
+        expect(alert?.querySelector('p')?.textContent).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+        expect(alert?.querySelector('pre')?.textContent).toBe(raw)
+      } finally { await act(async () => { await changeLanguage('zh-CN') }) }
+    }
     expect(host.textContent).not.toContain('诊断完成 ✓')
     expect(host.textContent).not.toContain('匹配良好')
     expect(host.querySelector('pre')?.textContent).toBe(raw || '（空响应）')
@@ -117,6 +140,14 @@ describe('SFQA-098/099 · actual review dialog and governed persistence', () => 
     await db.outlineNodes.update(node.id!, { summary: '作者的新稿，不能覆盖。' })
     await click('应用选中修改')
     await until(() => host.querySelector('[role=alert]')?.textContent?.includes('CAS') ?? false)
+    try {
+      await act(async () => { await changeLanguage('en') })
+      const message = host.querySelector('[role=alert]')?.textContent
+      expect(message).toContain('CAS')
+      expect(message).toContain('outlineNodes')
+      expect(message).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      expect(apply).toHaveBeenCalledOnce()
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
     expect((await db.outlineNodes.get(node.id!))?.summary).toBe('作者的新稿，不能覆盖。')
     expect(host.querySelectorAll('[role=checkbox]')[1]?.getAttribute('aria-checked')).toBe('false')
     expect(host.textContent).not.toContain('已应用到：')

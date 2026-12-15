@@ -1,3 +1,6 @@
+import { changeLanguage } from '../../src/i18n'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { chatActionRequestOptionsV1 } from '../../src/lib/character-interaction/action-output-contract'
 import * as artifactStore from '../../src/lib/memory/artifact-store'
 import { createContextManifestV1 } from '../../src/lib/agent/run/context-manifest'
 import { resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
@@ -131,13 +134,13 @@ it('preserves the original terminal verifier and receipt boundary for historical
   expect((await db.agentRunArtifacts.where('projectId').equals(f.scope.projectId).toArray()).some(row => row.content?.includes('storyforge.chat-action-terminal-receipt'))).toBe(false)
 })
 
-function codexBudgetInput(f: Awaited<ReturnType<typeof start>>, outputTokens: number[], missingAt = -1) {
+function codexBudgetInput(f: Awaited<ReturnType<typeof start>>, outputTokens: number[], missingAt = -1, expression: unknown = action) {
   vi.spyOn(navigator, 'locks', 'get').mockReturnValue({request: async (_name: string, _options: unknown, callback: (lock: object) => unknown) => callback({})} as unknown as LockManager)
   let index = 0
   const transport = vi.spyOn(ai, 'chat').mockImplementation(async (_messages, _config, _meta, _signal, result) => {
     const i = index++, tokens = outputTokens[i]
     if (i !== missingAt && result) result.usage = {inputTokens: 500, outputTokens: tokens, totalTokens: 500 + tokens}
-    return JSON.stringify(chatActionOutcomeFixture(_messages, chatActionChoiceFixture(_messages, [choice, action, chatActionReviewOutputFixture()][i])))
+    return JSON.stringify(chatActionOutcomeFixture(_messages, chatActionChoiceFixture(_messages, [choice, expression, chatActionReviewOutputFixture()][i])))
   })
   const {runAI: _runAI, runReviewAI: _runReviewAI, ...request} = input(f).request
   return {transport, request: {...request, aiConfig: {provider: 'codex' as const, model: 'budget-test', baseUrl: '/storyforge/local-codex/v1', apiKey: '', maxTokens: 0, temperature: 0}}}
@@ -172,6 +175,42 @@ it('stops after a missing native Codex usage receipt without pretending visible 
   expect(run.transport).toHaveBeenCalledTimes(2)
   const saved = await current(f)
   expect(saved.events.filter(e => e.type === 'evidence.artifact.recorded' && e.payload.artifactKind === 'raw-response')).toHaveLength(2)
+})
+
+it('keeps the original language of the expression schema when resuming after the choice', async () => {
+  await changeLanguage('en')
+  try {
+    const f = await start(), run = codexBudgetInput(f, [100, 100, 100], -1, {outcome: 'action', action, handoff: null})
+    await expect(generateInteractionRuntimeCandidateV1({...run.request, onActionChoiceBoundary: name => {
+      if (name === 'raw-response.saved') throw Error('switch-after-choice')
+    }})).rejects.toThrow('switch-after-choice')
+    const saved = await current(f)
+    await changeLanguage('de')
+    await resumeChatNarrativeActionV1({scope: f.scope, runId: saved.run.id, aiConfig: run.request.aiConfig})
+    expect(run.transport).toHaveBeenCalledTimes(3)
+    const expression = run.transport.mock.calls[1]
+    expect(expression[0][0].content).not.toMatch(/\p{Script=Han}/u)
+    const schema = JSON.stringify(expression[5]?.jsonSchema)
+    expect(schema).toContain(projectCopyTranslator('en').text('/source_3a4a6174956f5a95cb28e642'))
+    expect(schema).not.toMatch(/\p{Script=Han}|\/source_/u)
+    expect((await current(f)).events.filter(e => e.type === 'model.requested' && e.payload.stepId === CHAT_ACTION_CHOICE_STEP_V1)).toHaveLength(1)
+  } finally { await changeLanguage('zh-CN') }
+})
+
+it('keeps action wire fields, constraints and reference structure identical across translated descriptions', async () => {
+  const structural = (value: unknown) => JSON.stringify(value, (key, member) => key === 'description' ? '' : member)
+  for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+    await prepareProjectCopyLocale(locale)
+    for (const version of [46, 52, 58, 59, 60, 67, 71]) {
+      const id = 'chat-narrative-action-v' + version
+      const original = chatActionRequestOptionsV1(id, 'codex')?.jsonSchema
+      const current = chatActionRequestOptionsV1(id, 'agnes', false, locale)?.jsonSchema
+      expect(current).toBeDefined()
+      expect(structural(current)).toBe(structural(original))
+      if (locale === 'zh-CN') expect(current).toEqual(original)
+      else expect(JSON.stringify(current)).not.toMatch(/\p{Script=Han}|\/source_/u)
+    }
+  }
 })
 
 it('reuses retained output beyond the old quota after interruption and continues without regenerating choice', async () => {

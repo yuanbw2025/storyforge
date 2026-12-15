@@ -1,3 +1,6 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
+import { usePromptLibraryTranslation } from '../../../i18n/use-prompt-library'
+import type { PromptUiKey } from '../../../i18n/prompt-library'
 import { Plus, X, Settings2 } from 'lucide-react'
 import type { PromptParameter } from '../../../lib/types/prompt'
 
@@ -7,12 +10,12 @@ interface Props {
   readOnly?: boolean
 }
 
-const TYPE_LABELS: Record<PromptParameter['type'], string> = {
-  select:  '下拉',
-  slider:  '滑块',
-  number:  '数字',
-  text:    '文本',
-  boolean: '开关',
+const TYPE_LABELS: Record<PromptParameter['type'], PromptUiKey> = {
+  select:  'type_select',
+  slider:  'type_slider',
+  number:  'type_number',
+  text:    'type_text',
+  boolean: 'type_boolean',
 }
 
 /**
@@ -20,12 +23,13 @@ const TYPE_LABELS: Record<PromptParameter['type'], string> = {
  * 用户用模板时的"调参"是另一个组件（PromptParametersRunner，运行时面板）。
  */
 export default function PromptParametersEditor({ parameters, onChange, readOnly }: Props) {
+  const { lang, pt } = usePromptLibraryTranslation()
   const addParam = () => {
     onChange([
       ...parameters,
       {
         key: `param${parameters.length + 1}`,
-        label: '新参数',
+        label: pt('newParameterName'),
         type: 'text',
         default: '',
         optional: true,
@@ -42,69 +46,96 @@ export default function PromptParametersEditor({ parameters, onChange, readOnly 
     onChange(parameters.filter((_, i) => i !== idx))
   }
 
+  const addOption = (idx: number, parameter: PromptParameter) => {
+    const options = parameter.options ?? []
+    let index = 1
+    while (options.includes(`option${index}`)) index++
+    const value = `option${index}`
+    updateParam(idx, { options: [...options, value], optionLabels: { ...parameter.optionLabels, [value]: pt('newOption', { index: (options.length + 1).toLocaleString(lang) }) } })
+  }
+
+  const removeOption = (idx: number, parameter: PromptParameter, value: string) => {
+    const options = (parameter.options ?? []).filter(option => option !== value)
+    updateParam(idx, {
+      options, optionLabels: Object.fromEntries(options.map(option => [option, parameter.optionLabels?.[option] ?? option])),
+      ...(parameter.default === value ? { default: options[0] ?? '' } : {}),
+    })
+  }
+
   return (
     <div className="bg-bg-surface border border-border rounded-xl p-4">
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <Settings2 className="w-4 h-4 text-text-secondary" />
           <label className="text-sm font-medium text-text-primary">
-            可调参数
+            {pt('parameters')}
           </label>
-          <span className="text-xs text-text-muted">（{parameters.length}）</span>
+          <span className="text-xs text-text-muted">（{parameters.length.toLocaleString(lang)}）</span>
         </div>
         {!readOnly && (
           <button
             onClick={addParam}
             className="flex items-center gap-1 px-2 py-1 text-xs text-accent hover:bg-accent/10 rounded"
           >
-            <Plus className="w-3 h-3" /> 新增参数
+            <Plus className="w-3 h-3" /> {pt('addParameter')}
           </button>
         )}
       </div>
 
       {parameters.length === 0 ? (
         <p className="text-xs text-text-muted py-2">
-          尚无参数。声明参数后，模板里可用 <code className="px-1 bg-bg-base rounded">{'{{key}}'}</code> 引用，
-          可选参数支持 <code className="px-1 bg-bg-base rounded">{'{{#if usesKey}}...{{/if}}'}</code> 包住。
-        </p>
+           {pt('noParameters')} <code className="px-1 bg-bg-base rounded">{'{{key}}'}</code> {pt('optionalParameterHelp')} <code className="px-1 bg-bg-base rounded">{<SfProjectMessage id="/source_a0b2bf40e9a7c2d29877d2f3" />}</code>  {pt('wrapParameterHelp')} </p>
       ) : (
         <div className="space-y-2">
           {parameters.map((p, idx) => (
             <div key={idx} className="bg-bg-base border border-border rounded p-2">
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <input
+                  aria-label={pt('parameterKeyAria', { index: (idx + 1).toLocaleString(lang) })}
                   value={p.key}
                   onChange={e => updateParam(idx, { key: e.target.value })}
                   readOnly={readOnly}
-                  placeholder="key（用于 {{key}}）"
-                  className="px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary font-mono focus:outline-none focus:border-accent"
+                  placeholder={pt('keyPlaceholder', { code: '{{key}}' })}
+                  className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary font-mono focus:outline-none focus:border-accent"
                 />
                 <input
+                  aria-label={pt('parameterNameAria', { index: (idx + 1).toLocaleString(lang) })}
                   value={p.label}
                   onChange={e => updateParam(idx, { label: e.target.value })}
                   readOnly={readOnly}
-                  placeholder="UI 显示名"
-                  className="px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
+                  placeholder={pt('displayName')}
+                  className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                 />
               </div>
-              <div className="grid grid-cols-3 gap-2 mb-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
                 <select
+                  aria-label={pt('parameterTypeAria', { index: (idx + 1).toLocaleString(lang) })}
                   value={p.type}
-                  onChange={e => updateParam(idx, { type: e.target.value as PromptParameter['type'] })}
+                  onChange={e => updateParam(idx, { type: e.target.value as PromptParameter['type'], ...(e.target.value !== 'select' ? { optionLabels: undefined } : {}) })}
                   disabled={readOnly}
-                  className="px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
+                  className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                 >
                   {Object.entries(TYPE_LABELS).map(([k, v]) => (
-                    <option key={k} value={k}>{v}</option>
+                    <option key={k} value={k}>{pt(v)}</option>
                   ))}
                 </select>
-                <input
+                {p.type === 'select' ? <select
+                  aria-label={pt('parameterDefaultAria', { name: p.label })}
+                  value={String(p.default)}
+                  onChange={e => updateParam(idx, { default: e.target.value })}
+                  disabled={readOnly}
+                  className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
+                >
+                  {!p.options?.includes(String(p.default)) && <option value={String(p.default)}>{String(p.default)}</option>}
+                  {p.options?.map(option => <option key={option} value={option}>{p.optionLabels && Object.prototype.hasOwnProperty.call(p.optionLabels, option) ? p.optionLabels[option] : option}</option>)}
+                </select> : <input
+                  aria-label={pt('parameterDefaultAria', { name: p.label })}
                   value={String(p.default)}
                   onChange={e => updateParam(idx, { default: e.target.value })}
                   readOnly={readOnly}
-                  placeholder="默认值"
-                  className="px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
-                />
+                  placeholder={pt('defaultValue')}
+                  className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
+                />}
                 <label className="flex items-center gap-1.5 text-xs text-text-secondary">
                   <input
                     type="checkbox"
@@ -113,43 +144,58 @@ export default function PromptParametersEditor({ parameters, onChange, readOnly 
                     disabled={readOnly}
                     className="accent-accent"
                   />
-                  允许关闭
+                  {pt('allowDisable')}
                 </label>
               </div>
-              {p.type === 'select' && (
+              {p.type === 'select' && p.optionLabels !== undefined ? <div className="space-y-2 mb-2">
+                {(p.options ?? []).map((option, optionIndex) => <div key={option} className="flex items-center gap-2">
+                  <input
+                    aria-label={pt('optionLabel', { index: (optionIndex + 1).toLocaleString(lang) })}
+                    value={p.optionLabels?.[option] ?? ''}
+                    onChange={e => updateParam(idx, { optionLabels: { ...p.optionLabels, [option]: e.target.value } })}
+                    readOnly={readOnly}
+                    className="min-w-0 flex-1 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
+                  />
+                  {!readOnly && <button aria-label={pt('removeOption', { index: (optionIndex + 1).toLocaleString(lang) })} onClick={() => removeOption(idx, p, option)} className="p-1 text-text-muted hover:text-error"><X className="w-3.5 h-3.5" /></button>}
+                </div>)}
+                {!readOnly && <button onClick={() => addOption(idx, p)} className="text-xs text-accent">{pt('addOption')}</button>}
+              </div> : p.type === 'select' && (
                 <input
                   value={(p.options || []).join(',')}
                   onChange={e => updateParam(idx, { options: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
                   readOnly={readOnly}
-                  placeholder="选项，逗号分隔（如：严肃,轻松,幽默）"
-                  className="w-full px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary mb-2 focus:outline-none focus:border-accent"
+                  placeholder={pt('optionsPlaceholder')}
+                  className="min-w-0 w-full px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary mb-2 focus:outline-none focus:border-accent"
                 />
               )}
               {(p.type === 'slider' || p.type === 'number') && (
-                <div className="grid grid-cols-3 gap-2 mb-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
                   <input
                     type="number"
                     value={p.min ?? ''}
                     onChange={e => updateParam(idx, { min: e.target.value ? Number(e.target.value) : undefined })}
                     readOnly={readOnly}
-                    placeholder="min"
-                    className="px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
+                    aria-label={pt('min')}
+                    placeholder={pt('min')}
+                    className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                   />
                   <input
                     type="number"
                     value={p.max ?? ''}
                     onChange={e => updateParam(idx, { max: e.target.value ? Number(e.target.value) : undefined })}
                     readOnly={readOnly}
-                    placeholder="max"
-                    className="px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
+                    aria-label={pt('max')}
+                    placeholder={pt('max')}
+                    className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                   />
                   <input
                     type="number"
                     value={p.step ?? ''}
                     onChange={e => updateParam(idx, { step: e.target.value ? Number(e.target.value) : undefined })}
                     readOnly={readOnly}
-                    placeholder="step"
-                    className="px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
+                    aria-label={pt('step')}
+                    placeholder={pt('step')}
+                    className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                   />
                 </div>
               )}
@@ -158,11 +204,12 @@ export default function PromptParametersEditor({ parameters, onChange, readOnly 
                   value={p.description ?? ''}
                   onChange={e => updateParam(idx, { description: e.target.value })}
                   readOnly={readOnly}
-                  placeholder="说明（鼠标悬停显示）"
-                  className="flex-1 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-secondary focus:outline-none focus:border-accent"
+                  placeholder={pt('parameterDescription')}
+                  className="min-w-0 flex-1 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-secondary focus:outline-none focus:border-accent"
                 />
                 {!readOnly && (
                   <button
+                    aria-label={pt('remove')}
                     onClick={() => removeParam(idx)}
                     className="p-1 text-text-muted hover:text-error"
                   >

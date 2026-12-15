@@ -1,0 +1,782 @@
+{
+  "schema": "storyforge.i18n.reference-plugin-copy.v1",
+  "manifests": [
+    {
+      "id": "storyforge.plot-flow",
+      "version": "1.0.1",
+      "manifestHash": "0150e780c7b30d884e77988f6bb9c74b19434218292876195e4dc030a7c58dcc",
+      "fields": {
+        "/name": "/source_cc23ce19f5b4568d9b720e8f",
+        "/description": "/source_de2193131fc4dd6b429637bd",
+        "/views/0/title": "/source_63b1cc8c8ee92d0beca94467",
+        "/flows/0/name": "/source_9303826f240f4bcb146dfc0a"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.world-festivals",
+      "version": "1.0.0",
+      "manifestHash": "070f6d183501967daa1eaeaa74b0e0704d869c93433bc2ec1923882b27c297ba",
+      "fields": {
+        "/name": "/source_cb5fdeb2b861b6511c873d02",
+        "/description": "/source_c86e942fe5f1a93765aed368",
+        "/views/0/title": "/source_cb5fdeb2b861b6511c873d02",
+        "/worldSemantics/0/title": "/source_c1a2a527b559c7d177a0844c"
+      },
+      "defaults": {
+        "/content/0/payload/name": "/source_fe4b6afae7525d0447321a70",
+        "/content/0/payload/summary": "/source_87571fc634bd97ca84fd3e47",
+        "/content/0/payload/customs": "/source_bce1845c2c12c2b23882efcb",
+        "/content/0/payload/season": "/source_cad2a37506637a5ac2a0058c"
+      },
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.calendar",
+      "version": "1.0.0",
+      "manifestHash": "09ed5b7c1088ee376efd1b54e97f79a40ff829f769b76f029cba5185cac7eb7d",
+      "fields": {
+        "/name": "/source_ec51fd63fa40718e46012f09",
+        "/description": "/source_8c9ce16655f524d8efeb916b"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.research-desk",
+      "version": "1.0.0",
+      "manifestHash": "0f8f2ab94f5814c50c97e39980f817d20df706dd4aed5a69c2b8a744ae8b1f80",
+      "fields": {
+        "/name": "/source_2baddaa3ca2ab54d95456542",
+        "/description": "/source_861b46645b020109b28ad202",
+        "/views/0/title": "/source_2baddaa3ca2ab54d95456542"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.writing-notes",
+      "version": "1.0.1",
+      "manifestHash": "113a741ece959d28e8bf903b4f8e08a88c55c580f97109acf6f0f6974841b677",
+      "fields": {
+        "/name": "/source_429b3256014adeace3122f2a",
+        "/description": "/source_0d9918028eab76352972d04f",
+        "/views/0/title": "/source_429b3256014adeace3122f2a"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.idea-cards",
+      "version": "1.0.1",
+      "manifestHash": "1c722fcaad7b776a385f4f047b3783e5d83679cc4eb9dc3f0ccbe8bcac78b122",
+      "fields": {
+        "/name": "/source_db3c7d76457e9c3eee80a50d",
+        "/description": "/source_df638a506a9ad8191fec9a4a",
+        "/views/0/title": "/source_b7267bd083f992cc2b8afb72",
+        "/schemas/idea/schema/properties/title/description": "/source_1c21b74c1f6d65c13a2bdef1",
+        "/schemas/idea/schema/properties/premise/description": "/source_89c72ec9989b19f85842a27b",
+        "/schemas/idea/schema/properties/turn/description": "/source_8aa3ca79b2b5f907ebe98ef2",
+        "/aiTasks/0/title": "/source_8158cfff51d17a38c5afd994",
+        "/aiTasks/0/instruction": "/source_59f1499dfe2a76629d8309c6"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.world-festivals",
+      "version": "1.0.1",
+      "manifestHash": "1db61f6f74ea8db3e1187e67facc3d9b4fe7922c8c2edfd169bf9213ae4f3344",
+      "fields": {
+        "/name": "/source_cb5fdeb2b861b6511c873d02",
+        "/description": "/source_c86e942fe5f1a93765aed368",
+        "/views/0/title": "/source_cb5fdeb2b861b6511c873d02",
+        "/worldSemantics/0/title": "/source_c1a2a527b559c7d177a0844c"
+      },
+      "defaults": {
+        "/content/0/payload/name": "/source_fe4b6afae7525d0447321a70",
+        "/content/0/payload/summary": "/source_87571fc634bd97ca84fd3e47",
+        "/content/0/payload/customs": "/source_bce1845c2c12c2b23882efcb",
+        "/content/0/payload/season": "/source_cad2a37506637a5ac2a0058c"
+      },
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.tool-desk",
+      "version": "1.0.1",
+      "manifestHash": "2c3e1f64c21aa6a4e89123e8b83f6f18e7a629ad18f1421366bca2488096b25a",
+      "fields": {
+        "/name": "/source_5f9de63a846c223e108301e6",
+        "/description": "/source_308bd3b50288ce585cb4b334",
+        "/views/0/title": "/source_5f9de63a846c223e108301e6",
+        "/connectors/0/title": "/source_a29db38bcd5cbdeba4c8842e"
+      },
+      "defaults": {},
+      "connectorTitles": {
+        "04ec9da5b98b99bebb76fc0303e4360d526217b1a474f53c4268ec84a5f8c44e": "/source_a29db38bcd5cbdeba4c8842e"
+      }
+    },
+    {
+      "id": "storyforge.story-board",
+      "version": "1.0.0",
+      "manifestHash": "385caf3e4393eecba6fcd75a481d9e5ccebcec676112fb1c5142a9bb4bbd925b",
+      "fields": {
+        "/name": "/source_4b037086961b33dbd9dfa142",
+        "/description": "/source_e9f16f39147957f388ee83ee",
+        "/views/0/title": "/source_4b037086961b33dbd9dfa142"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.harbor-rules",
+      "version": "1.0.2",
+      "manifestHash": "3cc13a33b352a7be635ba26f4aa15b87e450bb28556425b76abd7e74974b1f12",
+      "fields": {
+        "/name": "/source_480c1e9ad25c4d802782f1b5",
+        "/description": "/source_3c97d955d9679d5c6ef0cb02",
+        "/views/0/title": "/source_f275315f5ed04920bf8582a6",
+        "/rulePacks/0/title": "/source_a16672fda70fa732ce5b846c"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.prompt-cards",
+      "version": "1.0.0",
+      "manifestHash": "4063f411c685f16186e59571ac0d1d03f69661099e547b5787b2638b78416b46",
+      "fields": {
+        "/name": "/source_f7d49940720731ed10d40113",
+        "/description": "/source_c7c6f32e9edec81c84cf96ed"
+      },
+      "defaults": {
+        "/content/0/payload/text": "/source_ae2b648be5aff7cd6d51cc92",
+        "/content/1/payload/text": "/source_40d81a89484f5fee1c314852"
+      },
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.research-desk",
+      "version": "1.0.1",
+      "manifestHash": "4ed8c77f5e2f3ea5726953b3f01694f25ce26eda8c49a669174b9f604de55fcc",
+      "fields": {
+        "/name": "/source_2baddaa3ca2ab54d95456542",
+        "/description": "/source_861b46645b020109b28ad202",
+        "/views/0/title": "/source_2baddaa3ca2ab54d95456542"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.world-timeline",
+      "version": "1.0.1",
+      "manifestHash": "505aacc3caf26dc9e9f246655415fa879d1a4fc61cecb4d13e6ba3a41f40b1fc",
+      "fields": {
+        "/name": "/source_301ba0dd0cc235d2212e06da",
+        "/description": "/source_477a0ba3f84310c80b3535a5",
+        "/views/0/title": "/source_301ba0dd0cc235d2212e06da"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.writing-notes",
+      "version": "1.0.0",
+      "manifestHash": "52bfc960c64093d060fc7076d50323f3e93e9a736d1850d52090e9992b836e56",
+      "fields": {
+        "/name": "/source_429b3256014adeace3122f2a",
+        "/description": "/source_0d9918028eab76352972d04f",
+        "/views/0/title": "/source_429b3256014adeace3122f2a"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.world-timeline",
+      "version": "1.0.0",
+      "manifestHash": "5613f1a579ba26c427c4036648fe3161e17ea4c8f79aeb36787865917ad8cb20",
+      "fields": {
+        "/name": "/source_301ba0dd0cc235d2212e06da",
+        "/description": "/source_477a0ba3f84310c80b3535a5",
+        "/views/0/title": "/source_301ba0dd0cc235d2212e06da"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.writer-kit",
+      "version": "1.0.0",
+      "manifestHash": "746438f380868c142cec2aaa6d86514c62a1f5c28e0d3c8a473ee76f6c72f226",
+      "fields": {
+        "/name": "/source_2263c2a4fa07ed0fe51377ca",
+        "/description": "/source_bf7d69051c44d7ea5130c22d"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.calendar",
+      "version": "1.0.1",
+      "manifestHash": "7bc581242289e4e0dc459e8a7cd711423c41868ec0c1d68244592c5e0620e617",
+      "fields": {
+        "/name": "/source_ec51fd63fa40718e46012f09",
+        "/description": "/source_8c9ce16655f524d8efeb916b"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.tool-desk",
+      "version": "1.0.0",
+      "manifestHash": "822a97911ba9c2b0c03ecaf519030b36224f1d4c824cbf9500b7288f5198149f",
+      "fields": {
+        "/name": "/source_5f9de63a846c223e108301e6",
+        "/description": "/source_308bd3b50288ce585cb4b334",
+        "/views/0/title": "/source_5f9de63a846c223e108301e6",
+        "/connectors/0/title": "/source_a29db38bcd5cbdeba4c8842e"
+      },
+      "defaults": {},
+      "connectorTitles": {
+        "04ec9da5b98b99bebb76fc0303e4360d526217b1a474f53c4268ec84a5f8c44e": "/source_a29db38bcd5cbdeba4c8842e"
+      }
+    },
+    {
+      "id": "storyforge.harbor-rules",
+      "version": "1.0.0",
+      "manifestHash": "995b4d595ffb818fd2ed80ce95c95ad5df6563b16e2654a96bf05240a7498f1f",
+      "fields": {
+        "/name": "/source_480c1e9ad25c4d802782f1b5",
+        "/description": "/source_3c97d955d9679d5c6ef0cb02",
+        "/views/0/title": "/source_f275315f5ed04920bf8582a6",
+        "/rulePacks/0/title": "/source_a16672fda70fa732ce5b846c"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.writer-kit",
+      "version": "1.0.1",
+      "manifestHash": "9c30d25849bd8305d3ac5866a6ea16a05785e6d9c0d7b9c0f93bc9570e37e222",
+      "fields": {
+        "/name": "/source_2263c2a4fa07ed0fe51377ca",
+        "/description": "/source_bf7d69051c44d7ea5130c22d"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.story-board",
+      "version": "1.0.1",
+      "manifestHash": "b3a2073ff2c4398c6af216587e2786d5b99efdc86e65e1cda5feae68d416496f",
+      "fields": {
+        "/name": "/source_4b037086961b33dbd9dfa142",
+        "/description": "/source_e9f16f39147957f388ee83ee",
+        "/views/0/title": "/source_4b037086961b33dbd9dfa142"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.world-timeline",
+      "version": "1.0.2",
+      "manifestHash": "c4e4113452a61dd899997bc3afebe4cb90ec7e75cc9e2213c0fe3a772253923b",
+      "fields": {
+        "/name": "/source_301ba0dd0cc235d2212e06da",
+        "/description": "/source_477a0ba3f84310c80b3535a5",
+        "/views/0/title": "/source_301ba0dd0cc235d2212e06da"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.harbor-rules",
+      "version": "1.0.1",
+      "manifestHash": "c90aa712c39a66d373747c4773077b02cd57a8ad35b874c36419f88c300786e1",
+      "fields": {
+        "/name": "/source_480c1e9ad25c4d802782f1b5",
+        "/description": "/source_3c97d955d9679d5c6ef0cb02",
+        "/views/0/title": "/source_f275315f5ed04920bf8582a6",
+        "/rulePacks/0/title": "/source_a16672fda70fa732ce5b846c"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.idea-cards",
+      "version": "1.0.0",
+      "manifestHash": "d2b7578a62cf5e8e796b040d7a317ac1755fb38a27d1da36c9586c1cc514754b",
+      "fields": {
+        "/name": "/source_db3c7d76457e9c3eee80a50d",
+        "/description": "/source_df638a506a9ad8191fec9a4a",
+        "/views/0/title": "/source_b7267bd083f992cc2b8afb72",
+        "/schemas/idea/schema/properties/title/description": "/source_1c21b74c1f6d65c13a2bdef1",
+        "/schemas/idea/schema/properties/premise/description": "/source_89c72ec9989b19f85842a27b",
+        "/schemas/idea/schema/properties/turn/description": "/source_8aa3ca79b2b5f907ebe98ef2",
+        "/aiTasks/0/title": "/source_8158cfff51d17a38c5afd994",
+        "/aiTasks/0/instruction": "/source_59f1499dfe2a76629d8309c6"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.plot-flow",
+      "version": "1.0.0",
+      "manifestHash": "d5740169fb6783af7c954f83c94119c4afea7aaab46d6c0106226708c402a8a1",
+      "fields": {
+        "/name": "/source_cc23ce19f5b4568d9b720e8f",
+        "/description": "/source_de2193131fc4dd6b429637bd",
+        "/views/0/title": "/source_63b1cc8c8ee92d0beca94467",
+        "/flows/0/name": "/source_9303826f240f4bcb146dfc0a"
+      },
+      "defaults": {},
+      "connectorTitles": {}
+    }
+  ],
+  "catalogEntries": [
+    {
+      "pluginId": "storyforge.world-timeline",
+      "digest": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "identityHash": "1236e768b171ad75807f3c487bf316e6a6b3880185959e680f0c79fdfe8e994a",
+      "manifestHash": "505aacc3caf26dc9e9f246655415fa879d1a4fc61cecb4d13e6ba3a41f40b1fc"
+    },
+    {
+      "pluginId": "storyforge.tool-desk",
+      "digest": "103a2aea97157c30183b5e94f6dbff3b0134b4f3026f34b9c585172789367a52",
+      "identityHash": "13e3d82c29a1a6dfb8d5b2b4cb2d9fce86381160a58b43e1835d4e07d0a094c5",
+      "manifestHash": "822a97911ba9c2b0c03ecaf519030b36224f1d4c824cbf9500b7288f5198149f"
+    },
+    {
+      "pluginId": "storyforge.research-desk",
+      "digest": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+      "identityHash": "1a2aa410f75afb7ad8f5b58fa7f2353672ce7f8372e399f8588259a2e01c3f06",
+      "manifestHash": "4ed8c77f5e2f3ea5726953b3f01694f25ce26eda8c49a669174b9f604de55fcc"
+    },
+    {
+      "pluginId": "storyforge.world-festivals",
+      "digest": "2e2348eedd50e8cc6ecd17d3d5f5e6e2bffb33af1a64aeedb2eae28419c56315",
+      "identityHash": "1c1453828f3621c5c7dbc8b51b5750afd84e76c9b6623414c85cc3983c7cfdae",
+      "manifestHash": "070f6d183501967daa1eaeaa74b0e0704d869c93433bc2ec1923882b27c297ba"
+    },
+    {
+      "pluginId": "storyforge.writer-kit",
+      "digest": "1ee08f05c40283e2a1be326280169109d21cb52fc18ad2686fd7032d3821fffa",
+      "identityHash": "26d6f991545eae0a8007866032693eb555de94a96bb3bf4820d917ad4828c590",
+      "manifestHash": "746438f380868c142cec2aaa6d86514c62a1f5c28e0d3c8a473ee76f6c72f226"
+    },
+    {
+      "pluginId": "storyforge.tool-desk",
+      "digest": "572711a8f346bdc40cd03cdc3c34782cc55999e932a9ffa1f112a2012eafe2e2",
+      "identityHash": "2a0941ab872bffe4314bd60ee9b820a4f4e3ba677f3ec3dd0c2584aa473da596",
+      "manifestHash": "2c3e1f64c21aa6a4e89123e8b83f6f18e7a629ad18f1421366bca2488096b25a"
+    },
+    {
+      "pluginId": "storyforge.plot-flow",
+      "digest": "d9551c38faf043d706bf82be4b972d4334bb0a370d6870486644c19c0864788d",
+      "identityHash": "4132d9745b8ecaf6ad441265e39aef226ebd5fbfd827568e03a42fe5d2418ca3",
+      "manifestHash": "0150e780c7b30d884e77988f6bb9c74b19434218292876195e4dc030a7c58dcc"
+    },
+    {
+      "pluginId": "storyforge.writing-notes",
+      "digest": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
+      "identityHash": "42c9e7185e46cc753549d431c846066a570b2678529185cf4c23bede78a12215",
+      "manifestHash": "113a741ece959d28e8bf903b4f8e08a88c55c580f97109acf6f0f6974841b677"
+    },
+    {
+      "pluginId": "storyforge.writer-kit",
+      "digest": "d81fb406fe0fbaf789bbc8ce1a55684d62b5a6c493b5a7b945edcff7732ee048",
+      "identityHash": "480eb8a03da8732ccc2ee8c6ed0018ab1c9391f1e9e8f40deaf57c50497e1e59",
+      "manifestHash": "9c30d25849bd8305d3ac5866a6ea16a05785e6d9c0d7b9c0f93bc9570e37e222"
+    },
+    {
+      "pluginId": "storyforge.harbor-rules",
+      "digest": "4863c0bc14f8d158902629b2f298fef61007ea889ce09e8ca12c7f9d5ebae885",
+      "identityHash": "6d240efd2d81ad92a99be1ddc807e54420b6891285bb085cf3a724a1b6016121",
+      "manifestHash": "995b4d595ffb818fd2ed80ce95c95ad5df6563b16e2654a96bf05240a7498f1f"
+    },
+    {
+      "pluginId": "storyforge.calendar",
+      "digest": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
+      "identityHash": "6d48f1ca52f465f7f8506c33b0363bcac3f3992823086fec0106285308c9655f",
+      "manifestHash": "7bc581242289e4e0dc459e8a7cd711423c41868ec0c1d68244592c5e0620e617"
+    },
+    {
+      "pluginId": "storyforge.world-timeline",
+      "digest": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
+      "identityHash": "729fe441b7dd112c522a0821f6592933505598414c21e970757d125d963433ce",
+      "manifestHash": "c4e4113452a61dd899997bc3afebe4cb90ec7e75cc9e2213c0fe3a772253923b"
+    },
+    {
+      "pluginId": "storyforge.world-festivals",
+      "digest": "9460e8f37c68935d75759b67028e2d102253f9e0d8fb61e213966186c6a210bd",
+      "identityHash": "808aa97d3e026eef2a3826b208fd21c2fe721f0971663e2cb606690f2f00350e",
+      "manifestHash": "1db61f6f74ea8db3e1187e67facc3d9b4fe7922c8c2edfd169bf9213ae4f3344"
+    },
+    {
+      "pluginId": "storyforge.prompt-cards",
+      "digest": "59b4a000d651020a9e97f0332569b793b21e5a15dfed5bdf02430994aacee8ba",
+      "identityHash": "8332f94515af573716727f6c6f878d4d30c4f0d1eb901bbe5d2a351165255e81",
+      "manifestHash": "4063f411c685f16186e59571ac0d1d03f69661099e547b5787b2638b78416b46"
+    },
+    {
+      "pluginId": "storyforge.story-board",
+      "digest": "86a4d9df6f1a27184efbe4b8ece9544ceea080e82823d9962d4ec4c4094a5800",
+      "identityHash": "8c50c9462e9c0b1fc11d3b5e835775b68b96d7def7998db2a5a3e1ebfbbfe8b6",
+      "manifestHash": "b3a2073ff2c4398c6af216587e2786d5b99efdc86e65e1cda5feae68d416496f"
+    },
+    {
+      "pluginId": "storyforge.world-timeline",
+      "digest": "d7d061c53796d737e11322646bb1003db8d9382c0418d8a1415bd168f44187cb",
+      "identityHash": "8c6048fd805fc33f09af4551a47efcf7a146d600859e75c3bd1b40e408d29b9c",
+      "manifestHash": "5613f1a579ba26c427c4036648fe3161e17ea4c8f79aeb36787865917ad8cb20"
+    },
+    {
+      "pluginId": "storyforge.calendar",
+      "digest": "b1c593204d61536f42ab15f4a6f5c21124de3847bc67914856fcf555dc74cfc5",
+      "identityHash": "9b3553967b3e4086d7174bc1b35436c4d1f261b5055d719358a0e40a9bd7bed3",
+      "manifestHash": "09ed5b7c1088ee376efd1b54e97f79a40ff829f769b76f029cba5185cac7eb7d"
+    },
+    {
+      "pluginId": "storyforge.research-desk",
+      "digest": "51f379fdccfb7bf7098f36d51b1ac4a95ecf5def90cff70a2f16ee4748638796",
+      "identityHash": "a0a2b2b37305e4cacf7840eb25aaf88bfb75ebbdc333bd76ee47e9e198099945",
+      "manifestHash": "0f8f2ab94f5814c50c97e39980f817d20df706dd4aed5a69c2b8a744ae8b1f80"
+    },
+    {
+      "pluginId": "storyforge.idea-cards",
+      "digest": "5f37499dfb1eb88d58010d057a66da98ecd7d6590bc34ed1a5e56f529d043737",
+      "identityHash": "b0290cd7fc03a2893fdfce2737d2d8f3f780f3d60d5b856cf8b25a9de3bbc343",
+      "manifestHash": "1c722fcaad7b776a385f4f047b3783e5d83679cc4eb9dc3f0ccbe8bcac78b122"
+    },
+    {
+      "pluginId": "storyforge.plot-flow",
+      "digest": "d862984aac3b1488b5e1f4d7649134715a6a98c94ba910ea41afd75475833ee7",
+      "identityHash": "c70571bd139fde8f7ab368669005461ceeed9aa858e0bfd134c7f09fa661d976",
+      "manifestHash": "d5740169fb6783af7c954f83c94119c4afea7aaab46d6c0106226708c402a8a1"
+    },
+    {
+      "pluginId": "storyforge.idea-cards",
+      "digest": "cc486fffcf8b714f4315eea9a859512d58cf6ce4d9801984810b4fe919aa953e",
+      "identityHash": "caa26eb15890ca70c06a8f3b88cfa47737663a27ff01e15f0453b39be6488cb3",
+      "manifestHash": "d2b7578a62cf5e8e796b040d7a317ac1755fb38a27d1da36c9586c1cc514754b"
+    },
+    {
+      "pluginId": "storyforge.story-board",
+      "digest": "51f438670a44df73c170b1d7dba0cde3765c974c814b0ff4501f59113a8460b4",
+      "identityHash": "e6c23bc711650e55d145d8ea3ec743a21a0ac2f1c7338c4ccd8c898b8970c900",
+      "manifestHash": "385caf3e4393eecba6fcd75a481d9e5ccebcec676112fb1c5142a9bb4bbd925b"
+    },
+    {
+      "pluginId": "storyforge.writing-notes",
+      "digest": "2d479fbf79be0fc75a6034cdc591df67b3260da1f15a3595de266b66bb12946c",
+      "identityHash": "ef636d81fbcd18ca488f0b4949bf8ca277a87fab34b252f13e3eba90301cbacd",
+      "manifestHash": "52bfc960c64093d060fc7076d50323f3e93e9a736d1850d52090e9992b836e56"
+    },
+    {
+      "pluginId": "storyforge.harbor-rules",
+      "digest": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
+      "identityHash": "fecf9f4072d1d9716fcf56da07020aefbaad1f5ea0edfc95178ff2a8db071367",
+      "manifestHash": "3cc13a33b352a7be635ba26f4aa15b87e450bb28556425b76abd7e74974b1f12"
+    }
+  ],
+  "ruleAssets": [
+    {
+      "pluginId": "storyforge.harbor-rules",
+      "digest": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
+      "asset": "assets/rules.json",
+      "sourceHash": "0ed48ab6d6ffb214a5d6e7c58b2f8510691392dd2d4b95e2d2c9237243c4e750",
+      "fields": {
+        "/title": "/source_740f2cb6b7203d275b5febbf",
+        "/description": "/source_132b67180020ddfe9c180a62",
+        "/license/name": "/source_ade827f7e9e0c5b564a5906d",
+        "/license/attribution": "/source_16be9451d6124192ce29aec0",
+        "/attributes/0/name": "/source_5f9727eea22a2d18134581e7",
+        "/attributes/0/description": "/source_67710d32d590a121c97d89d0",
+        "/attributes/1/name": "/source_ac498cfc20c760683c0663f8",
+        "/attributes/1/description": "/source_4e326f220111f07fd1eaf7e6",
+        "/attributes/2/name": "/source_9e39f8203630f7204f9ea7e7",
+        "/attributes/2/description": "/source_ff9479e775a76a427cea7d45",
+        "/derivedStats/0/name": "/source_75ba7a572706c98eaf57aab1",
+        "/derivedStats/0/description": "/source_3fa9e355f96351a884075649",
+        "/derivedStats/1/name": "/source_26594e5a6385e10997bbd82b",
+        "/derivedStats/1/description": "/source_a7dc7aa99881f437341ab363",
+        "/diceModels/0/name": "/source_31436cb4b034f168fb6ba233",
+        "/diceModels/1/name": "/source_da9ca39b6780040d6e8c939d",
+        "/checks/0/name": "/source_9eb3f961a70512510d26856e",
+        "/resources/0/name": "/source_59dde6608d1a47174c65a6f3",
+        "/resources/0/description": "/source_085b20fe3071e30e85fa51bf",
+        "/resources/1/name": "/source_41d42ade41e87ef578050949",
+        "/resources/1/description": "/source_52f1e7d3699516479b5bae18",
+        "/conditions/0/name": "/source_973ea026221e6205651a333b",
+        "/conditions/0/description": "/source_cb204ac5f98d595caf31bee8",
+        "/conditions/1/name": "/source_7012d74bb768ba0fbea3392a",
+        "/conditions/1/description": "/source_8664524f8fd2355bfa126e6f",
+        "/conditions/2/name": "/source_67cbf2377909f865ee97e443",
+        "/conditions/2/description": "/source_4db50e4c96593db5aa0b4a09",
+        "/actions/0/name": "/source_cd69d24f7b529097dc1a1d19",
+        "/actions/0/description": "/source_191c44ed154b1c5acabf6fd5",
+        "/actions/1/name": "/source_dfdcd4e5e7bb21697af2dd78",
+        "/actions/1/description": "/source_c0eaf653a35b14a6e1539ea9",
+        "/actions/2/name": "/source_f5e0a3147eb5bb4aa26912bf",
+        "/actions/2/description": "/source_bd62e5a93e0a4020630ce4f6",
+        "/actions/3/name": "/source_8226ca02ff365b0793dc16f8",
+        "/actions/3/description": "/source_32f96983ddd6ffdbc189cf58",
+        "/actions/4/name": "/source_25cf6ae88a4ec8886e4ef3a9",
+        "/actions/4/description": "/source_fabc500a3000736a0e94e9f2",
+        "/actions/5/name": "/source_96b6a8445aaf713c7761ddf6",
+        "/actions/5/description": "/source_31749906b77af8e1d10bda56",
+        "/actions/6/name": "/source_e08574120d3b42a0ce54472f",
+        "/actions/6/description": "/source_e258d08cc4cec808dcbecb83",
+        "/items/0/name": "/source_ab75e3b9c6db62f88ec894a5",
+        "/items/0/description": "/source_919926a3e8cfd9d6cd79ea6c",
+        "/items/1/name": "/source_c9c58623e1a73c873309323a",
+        "/items/1/description": "/source_122435c2c864470c53c576cc",
+        "/advancement/currencyName": "/source_00a2cc61b72e2e73ec7383c9",
+        "/characterSheetUi/sections/0/title": "/source_86de52d178203799951d818b",
+        "/characterSheetUi/sections/1/title": "/source_0193949ff79c32482f531446",
+        "/characterSheetUi/sections/2/title": "/source_daa6d02a55bc3de909f27179",
+        "/compendium/0/title": "/source_c32cc81bb69bee6ee98901c8",
+        "/compendium/0/body": "/source_f7ec876ac95f6f54a28fa7c9",
+        "/compendium/1/title": "/source_dea000a03396a67cd6e21aa5",
+        "/compendium/1/body": "/source_e7f1a46d0f8ad1da406fc3c4",
+        "/compendium/2/title": "/source_0976843617f6f776556e613a",
+        "/compendium/2/body": "/source_eb082d10c344d38c404e5e4d",
+        "/compendium/3/title": "/source_edc919b4fbc920659c199874",
+        "/compendium/3/body": "/source_3aa71153cb3d0ca83117f559"
+      }
+    },
+    {
+      "pluginId": "storyforge.harbor-rules",
+      "digest": "4863c0bc14f8d158902629b2f298fef61007ea889ce09e8ca12c7f9d5ebae885",
+      "asset": "assets/rules.json",
+      "sourceHash": "8ac60c7de49c6b0079ff40182bdc0dd8f4ed04443bea8a4aad1dfbb0f9df45dd",
+      "fields": {
+        "/title": "/source_740f2cb6b7203d275b5febbf",
+        "/description": "/source_132b67180020ddfe9c180a62",
+        "/license/name": "/source_ade827f7e9e0c5b564a5906d",
+        "/license/attribution": "/source_16be9451d6124192ce29aec0",
+        "/attributes/0/name": "/source_5f9727eea22a2d18134581e7",
+        "/attributes/0/description": "/source_67710d32d590a121c97d89d0",
+        "/attributes/1/name": "/source_ac498cfc20c760683c0663f8",
+        "/attributes/1/description": "/source_4e326f220111f07fd1eaf7e6",
+        "/attributes/2/name": "/source_9e39f8203630f7204f9ea7e7",
+        "/attributes/2/description": "/source_ff9479e775a76a427cea7d45",
+        "/derivedStats/0/name": "/source_75ba7a572706c98eaf57aab1",
+        "/derivedStats/0/description": "/source_3fa9e355f96351a884075649",
+        "/derivedStats/1/name": "/source_26594e5a6385e10997bbd82b",
+        "/derivedStats/1/description": "/source_a7dc7aa99881f437341ab363",
+        "/diceModels/0/name": "/source_31436cb4b034f168fb6ba233",
+        "/diceModels/1/name": "/source_da9ca39b6780040d6e8c939d",
+        "/checks/0/name": "/source_9eb3f961a70512510d26856e",
+        "/resources/0/name": "/source_59dde6608d1a47174c65a6f3",
+        "/resources/0/description": "/source_085b20fe3071e30e85fa51bf",
+        "/resources/1/name": "/source_41d42ade41e87ef578050949",
+        "/resources/1/description": "/source_52f1e7d3699516479b5bae18",
+        "/conditions/0/name": "/source_973ea026221e6205651a333b",
+        "/conditions/0/description": "/source_cb204ac5f98d595caf31bee8",
+        "/conditions/1/name": "/source_7012d74bb768ba0fbea3392a",
+        "/conditions/1/description": "/source_8664524f8fd2355bfa126e6f",
+        "/conditions/2/name": "/source_67cbf2377909f865ee97e443",
+        "/conditions/2/description": "/source_4db50e4c96593db5aa0b4a09",
+        "/actions/0/name": "/source_cd69d24f7b529097dc1a1d19",
+        "/actions/0/description": "/source_191c44ed154b1c5acabf6fd5",
+        "/actions/1/name": "/source_dfdcd4e5e7bb21697af2dd78",
+        "/actions/1/description": "/source_c0eaf653a35b14a6e1539ea9",
+        "/actions/2/name": "/source_f5e0a3147eb5bb4aa26912bf",
+        "/actions/2/description": "/source_bd62e5a93e0a4020630ce4f6",
+        "/actions/3/name": "/source_8226ca02ff365b0793dc16f8",
+        "/actions/3/description": "/source_32f96983ddd6ffdbc189cf58",
+        "/actions/4/name": "/source_25cf6ae88a4ec8886e4ef3a9",
+        "/actions/4/description": "/source_fabc500a3000736a0e94e9f2",
+        "/actions/5/name": "/source_96b6a8445aaf713c7761ddf6",
+        "/actions/5/description": "/source_31749906b77af8e1d10bda56",
+        "/actions/6/name": "/source_e08574120d3b42a0ce54472f",
+        "/actions/6/description": "/source_e258d08cc4cec808dcbecb83",
+        "/items/0/name": "/source_ab75e3b9c6db62f88ec894a5",
+        "/items/0/description": "/source_919926a3e8cfd9d6cd79ea6c",
+        "/items/1/name": "/source_c9c58623e1a73c873309323a",
+        "/items/1/description": "/source_122435c2c864470c53c576cc",
+        "/advancement/currencyName": "/source_00a2cc61b72e2e73ec7383c9",
+        "/characterSheetUi/sections/0/title": "/source_86de52d178203799951d818b",
+        "/characterSheetUi/sections/1/title": "/source_0193949ff79c32482f531446",
+        "/characterSheetUi/sections/2/title": "/source_daa6d02a55bc3de909f27179",
+        "/compendium/0/title": "/source_c32cc81bb69bee6ee98901c8",
+        "/compendium/0/body": "/source_f7ec876ac95f6f54a28fa7c9",
+        "/compendium/1/title": "/source_dea000a03396a67cd6e21aa5",
+        "/compendium/1/body": "/source_e7f1a46d0f8ad1da406fc3c4",
+        "/compendium/2/title": "/source_0976843617f6f776556e613a",
+        "/compendium/2/body": "/source_eb082d10c344d38c404e5e4d",
+        "/compendium/3/title": "/source_edc919b4fbc920659c199874",
+        "/compendium/3/body": "/source_3aa71153cb3d0ca83117f559"
+      }
+    }
+  ],
+  "resourceKeys": [
+    "/source_00a2cc61b72e2e73ec7383c9",
+    "/source_0193949ff79c32482f531446",
+    "/source_05fcdf60d001eb533aeb68de",
+    "/source_073533159a5342c3bd95727e",
+    "/source_085b20fe3071e30e85fa51bf",
+    "/source_0976843617f6f776556e613a",
+    "/source_0ac919787dbebfa1aa4668a6",
+    "/source_0d9918028eab76352972d04f",
+    "/source_122435c2c864470c53c576cc",
+    "/source_132b67180020ddfe9c180a62",
+    "/source_144af2f3e42f8e03129776cb",
+    "/source_16955ec88539d972fd1f821e",
+    "/source_16be9451d6124192ce29aec0",
+    "/source_191c44ed154b1c5acabf6fd5",
+    "/source_1c21b74c1f6d65c13a2bdef1",
+    "/source_20c83f321dfb2529d012093f",
+    "/source_2263c2a4fa07ed0fe51377ca",
+    "/source_23b3b5fd1011bdd8af973be5",
+    "/source_251d61387112fbf6e70b73c4",
+    "/source_257427020ccdcacfb9ab2406",
+    "/source_25cf6ae88a4ec8886e4ef3a9",
+    "/source_26594e5a6385e10997bbd82b",
+    "/source_2920c255e2d6717948589975",
+    "/source_2baddaa3ca2ab54d95456542",
+    "/source_301ba0dd0cc235d2212e06da",
+    "/source_308bd3b50288ce585cb4b334",
+    "/source_31436cb4b034f168fb6ba233",
+    "/source_31749906b77af8e1d10bda56",
+    "/source_32f96983ddd6ffdbc189cf58",
+    "/source_33b0e536c6c9bf315963084c",
+    "/source_33b1bd5657f3e08ca588b2ba",
+    "/source_35a27c066d19280c728bfcc5",
+    "/source_3787a70a8191fb476f8c1459",
+    "/source_3995d7ef3e994e2e10fb274e",
+    "/source_3a1c4c8ad2a02b3d7506081f",
+    "/source_3aa71153cb3d0ca83117f559",
+    "/source_3c97d955d9679d5c6ef0cb02",
+    "/source_3fa9e355f96351a884075649",
+    "/source_40d81a89484f5fee1c314852",
+    "/source_41d42ade41e87ef578050949",
+    "/source_420dbfbe897c49232750b389",
+    "/source_429b3256014adeace3122f2a",
+    "/source_461bc60797a4343b34a0df6f",
+    "/source_477a0ba3f84310c80b3535a5",
+    "/source_47d3ea5701de4a6ead7e8708",
+    "/source_480c1e9ad25c4d802782f1b5",
+    "/source_48100b50433be9838b2cdf7a",
+    "/source_4b037086961b33dbd9dfa142",
+    "/source_4db50e4c96593db5aa0b4a09",
+    "/source_4e326f220111f07fd1eaf7e6",
+    "/source_52a121ee787d9b83fd449195",
+    "/source_52f1e7d3699516479b5bae18",
+    "/source_54058d6cef6736e9151579bf",
+    "/source_549ae058bb32e82d11d71106",
+    "/source_56758df2a6b92a1c637e311e",
+    "/source_59dde6608d1a47174c65a6f3",
+    "/source_59f1499dfe2a76629d8309c6",
+    "/source_5c49be02d7cbfd11f073c35c",
+    "/source_5c7077475b13f933f3f154d7",
+    "/source_5f11300492d0e3695bd6cdfa",
+    "/source_5f60f2484610521f8c6cacd7",
+    "/source_5f9727eea22a2d18134581e7",
+    "/source_5f9de63a846c223e108301e6",
+    "/source_61a0fcf50645e73018b090e9",
+    "/source_62897928cb69394ab96d2e81",
+    "/source_63b1cc8c8ee92d0beca94467",
+    "/source_66b9be9744e788fa332e2006",
+    "/source_67710d32d590a121c97d89d0",
+    "/source_67cbf2377909f865ee97e443",
+    "/source_7012d74bb768ba0fbea3392a",
+    "/source_703406036a273a707d3e9291",
+    "/source_740f2cb6b7203d275b5febbf",
+    "/source_75ba7a572706c98eaf57aab1",
+    "/source_7ba8c1df82bdc7f8f48d5127",
+    "/source_7fd41f18e7507e41f0ad1b1f",
+    "/source_8158cfff51d17a38c5afd994",
+    "/source_8226ca02ff365b0793dc16f8",
+    "/source_84318c9eddef4aaa1ebb710a",
+    "/source_861b46645b020109b28ad202",
+    "/source_8664524f8fd2355bfa126e6f",
+    "/source_86de52d178203799951d818b",
+    "/source_87571fc634bd97ca84fd3e47",
+    "/source_89c72ec9989b19f85842a27b",
+    "/source_8aa3ca79b2b5f907ebe98ef2",
+    "/source_8c9ce16655f524d8efeb916b",
+    "/source_919926a3e8cfd9d6cd79ea6c",
+    "/source_91c0c39dab4b1bd5a10816a4",
+    "/source_9303826f240f4bcb146dfc0a",
+    "/source_96b6a8445aaf713c7761ddf6",
+    "/source_973ea026221e6205651a333b",
+    "/source_97b76fe1f88e8aa299e0c3c4",
+    "/source_996e0560b892f265c2024def",
+    "/source_9a6ee23aa591a9f54270c355",
+    "/source_9ba0bdc45805a386f694a163",
+    "/source_9de2b92e946328176fd26003",
+    "/source_9e39f8203630f7204f9ea7e7",
+    "/source_9eb3f961a70512510d26856e",
+    "/source_a16672fda70fa732ce5b846c",
+    "/source_a29db38bcd5cbdeba4c8842e",
+    "/source_a7dc7aa99881f437341ab363",
+    "/source_ab75e3b9c6db62f88ec894a5",
+    "/source_ac498cfc20c760683c0663f8",
+    "/source_ade827f7e9e0c5b564a5906d",
+    "/source_ae2b648be5aff7cd6d51cc92",
+    "/source_b21fe94c55f38781b55b325d",
+    "/source_b29051d6c3f8caa417352226",
+    "/source_b324f0d28dfab56449657a74",
+    "/source_b7267bd083f992cc2b8afb72",
+    "/source_b7fb17b57c93de8ae223b1d9",
+    "/source_bce1845c2c12c2b23882efcb",
+    "/source_bd62e5a93e0a4020630ce4f6",
+    "/source_bf2f3471c073e0741023882b",
+    "/source_bf7d69051c44d7ea5130c22d",
+    "/source_c0eaf653a35b14a6e1539ea9",
+    "/source_c1a2a527b559c7d177a0844c",
+    "/source_c32cc81bb69bee6ee98901c8",
+    "/source_c3353d890a844806a8ddf7ef",
+    "/source_c33a2f55ae37e0ef62ff1b83",
+    "/source_c3fa36f77c939bf662d197dc",
+    "/source_c499ec83c91d203a288b63f3",
+    "/source_c7c6f32e9edec81c84cf96ed",
+    "/source_c86e942fe5f1a93765aed368",
+    "/source_c8cdd1f08975f75fd064989c",
+    "/source_c9c58623e1a73c873309323a",
+    "/source_cad2a37506637a5ac2a0058c",
+    "/source_cb204ac5f98d595caf31bee8",
+    "/source_cb5fdeb2b861b6511c873d02",
+    "/source_cc23ce19f5b4568d9b720e8f",
+    "/source_cd69d24f7b529097dc1a1d19",
+    "/source_d106a454bd670c68c79a785a",
+    "/source_d3b185a91d02cfd75e1816df",
+    "/source_d3c06281a7afab9d27639373",
+    "/source_d618e7299cda8caa2ddfd318",
+    "/source_da9ca39b6780040d6e8c939d",
+    "/source_daa6d02a55bc3de909f27179",
+    "/source_db3c7d76457e9c3eee80a50d",
+    "/source_dbf00805f00fc4d82a98a06a",
+    "/source_dd24a8026f06e73318b5dcde",
+    "/source_de1a0e2be686dcfbaf1fe937",
+    "/source_de2193131fc4dd6b429637bd",
+    "/source_dea000a03396a67cd6e21aa5",
+    "/source_df638a506a9ad8191fec9a4a",
+    "/source_dfdcd4e5e7bb21697af2dd78",
+    "/source_e08574120d3b42a0ce54472f",
+    "/source_e258d08cc4cec808dcbecb83",
+    "/source_e376f950c3127341ce619389",
+    "/source_e45442b32f9dacb8f2e63100",
+    "/source_e7dc411e64876e32b48d448b",
+    "/source_e7f1a46d0f8ad1da406fc3c4",
+    "/source_e9f16f39147957f388ee83ee",
+    "/source_eb082d10c344d38c404e5e4d",
+    "/source_ec51fd63fa40718e46012f09",
+    "/source_edc919b4fbc920659c199874",
+    "/source_ef31175860ec475f1394a3bc",
+    "/source_f156fe1768b7a9ddda5439d9",
+    "/source_f275315f5ed04920bf8582a6",
+    "/source_f5e0a3147eb5bb4aa26912bf",
+    "/source_f6b8a6487e40fc50c9e9763c",
+    "/source_f7d49940720731ed10d40113",
+    "/source_f7ec876ac95f6f54a28fa7c9",
+    "/source_fabc500a3000736a0e94e9f2",
+    "/source_fd011374c3dfd62e75cadfc5",
+    "/source_fd5900eabf52b0b6b6c91b3f",
+    "/source_fddc6844183853d8c1b11bcb",
+    "/source_fe4b6afae7525d0447321a70",
+    "/source_ff9479e775a76a427cea7d45"
+  ]
+}

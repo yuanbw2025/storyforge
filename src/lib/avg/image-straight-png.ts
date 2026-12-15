@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgRegionCompositeRasterV1 } from './image-region-composite-contract'
 
 /** Narrow lossless codec for local composition, not a general PNG decoder.
@@ -34,7 +35,7 @@ function chunk(type: string, data: Uint8Array): Uint8Array<ArrayBuffer> {
 }
 async function transform(data: Uint8Array<ArrayBuffer>, mode: 'compress' | 'decompress', maximum: number, signal?: AbortSignal) {
   checkAbort(signal)
-  if (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function') throw new Error('[avg-png] 当前环境缺少有界原生 deflate 流')
+  if (typeof CompressionStream !== 'function' || typeof DecompressionStream !== 'function') throw new SfProjectCopyError("/source_53678238348dec179c1f34a4", '[avg-png] 当前环境缺少有界原生 deflate 流')
   let position = 0
   const source = new ReadableStream<BufferSource>({ pull(controller) {
     checkAbort(signal)
@@ -51,10 +52,10 @@ async function transform(data: Uint8Array<ArrayBuffer>, mode: 'compress' | 'deco
       checkAbort(signal)
       const result = await reader.read()
       checkAbort(signal)
-      if (timedOut) throw new Error('[avg-png] 本地 deflate 超时')
+      if (timedOut) throw new SfProjectCopyError("/source_f3d39b4fc49b22458af094d6", '[avg-png] 本地 deflate 超时')
       if (result.done) { complete = true; break }
       length += result.value.byteLength
-      if (length > maximum) throw new Error('[avg-png] 解码/编码字节超过准确上限')
+      if (length > maximum) throw new SfProjectCopyError("/source_6c0f4f073a826774bd616474", '[avg-png] 解码/编码字节超过准确上限')
       chunks.push(result.value)
     }
     return concat(chunks, length)
@@ -67,47 +68,47 @@ async function transform(data: Uint8Array<ArrayBuffer>, mode: 'compress' | 'deco
 
 interface Header { width: number; height: number; channels: 3 | 4 }
 function parseHeader(data: Uint8Array): Header {
-  if (data.length !== 13) throw new Error('[avg-png] IHDR 长度无效')
+  if (data.length !== 13) throw new SfProjectCopyError("/source_86e3dee4a619286f0c6c056f", '[avg-png] IHDR 长度无效')
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
   const width = view.getUint32(0), height = view.getUint32(4), color = data[9]
   assertAvgRegionCompositeRasterV1(width, height, width * height * 4)
   if (data[8] !== 8 || (color !== 2 && color !== 6) || data[10] !== 0 || data[11] !== 0 || data[12] !== 0) {
-    throw new Error('[avg-png] 仅支持非交错 RGB/RGBA8；不隐式转换位深或色彩')
+    throw new SfProjectCopyError("/source_74de9699c1892d7f2011a124", '[avg-png] 仅支持非交错 RGB/RGBA8；不隐式转换位深或色彩')
   }
   return { width, height, channels: color === 2 ? 3 : 4 }
 }
 function parseChunks(data: Uint8Array): { header: Header; compressed: Uint8Array<ArrayBuffer> } {
-  if (data.length < 57 || data.length > MAX_PNG_BYTES || SIGNATURE.some((value, i) => data[i] !== value)) throw new Error('[avg-png] PNG 签名或字节预算无效')
+  if (data.length < 57 || data.length > MAX_PNG_BYTES || SIGNATURE.some((value, i) => data[i] !== value)) throw new SfProjectCopyError("/source_a692f4d2d171bb636ba2d963", '[avg-png] PNG 签名或字节预算无效')
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength), idat: Uint8Array[] = []
   let offset = 8, header: Header | null = null, seenEnd = false, idatEnded = false, srgb = false, chunkCount = 0
   while (offset + 12 <= data.length) {
-    if (++chunkCount > 16384) throw new Error('[avg-png] chunk 数量超过预算')
+    if (++chunkCount > 16384) throw new SfProjectCopyError("/source_16ae10d495368d031d984404", '[avg-png] chunk 数量超过预算')
     const length = view.getUint32(offset), end = offset + length + 12
-    if (end > data.length || length > MAX_PNG_BYTES) throw new Error('[avg-png] chunk 越界')
+    if (end > data.length || length > MAX_PNG_BYTES) throw new SfProjectCopyError("/source_ce07a7a8cd00433ed1d3f14b", '[avg-png] chunk 越界')
     const typeBytes = data.subarray(offset + 4, offset + 8), type = String.fromCharCode(...typeBytes), body = data.subarray(offset + 8, end - 4)
-    if (!/^[A-Za-z]{4}$/.test(type) || (typeBytes[2] & 32) || crc32(data.subarray(offset + 4, end - 4)) !== view.getUint32(end - 4)) throw new Error('[avg-png] chunk 名称/CRC 无效')
-    if (seenEnd || (!header && type !== 'IHDR')) throw new Error('[avg-png] chunk 顺序无效')
+    if (!/^[A-Za-z]{4}$/.test(type) || (typeBytes[2] & 32) || crc32(data.subarray(offset + 4, end - 4)) !== view.getUint32(end - 4)) throw new SfProjectCopyError("/source_c147abaa892a1e8771d767f6", '[avg-png] chunk 名称/CRC 无效')
+    if (seenEnd || (!header && type !== 'IHDR')) throw new SfProjectCopyError("/source_6b49808e0708f5e7c10fe5c8", '[avg-png] chunk 顺序无效')
     if (type === 'IHDR') {
-      if (header || offset !== 8) throw new Error('[avg-png] 重复 IHDR')
+      if (header || offset !== 8) throw new SfProjectCopyError("/source_eae6784837dd336f7101806c", '[avg-png] 重复 IHDR')
       header = parseHeader(body)
     } else if (type === 'IDAT') {
-      if (idatEnded) throw new Error('[avg-png] IDAT 必须连续')
+      if (idatEnded) throw new SfProjectCopyError("/source_502e362edf546e1fd870bf8d", '[avg-png] IDAT 必须连续')
       idat.push(body)
     } else if (type === 'IEND') {
-      if (length !== 0 || !idat.length || end !== data.length) throw new Error('[avg-png] IEND/尾随数据无效')
+      if (length !== 0 || !idat.length || end !== data.length) throw new SfProjectCopyError("/source_251d3da58e7f6228af1a1165", '[avg-png] IEND/尾随数据无效')
       seenEnd = true
     } else {
       if (idat.length) idatEnded = true
       if (type === 'sRGB') {
-        if (srgb || idat.length || body.length !== 1 || body[0] > 3) throw new Error('[avg-png] sRGB 声明无效')
+        if (srgb || idat.length || body.length !== 1 || body[0] > 3) throw new SfProjectCopyError("/source_ab4fc6520c96f3472f1c5ac6", '[avg-png] sRGB 声明无效')
         srgb = true
       } else if (!(typeBytes[0] & 32) || ['tRNS', 'acTL', 'fcTL', 'fdAT', 'iCCP', 'gAMA', 'cHRM', 'cICP', 'sBIT', 'mDCV', 'cLLI', 'eXIf'].includes(type)) {
-        throw new Error('[avg-png] 不支持该关键 chunk、颜色/透明或动画语义')
+        throw new SfProjectCopyError("/source_2a1573ea6a0543d4bd1b700e", '[avg-png] 不支持该关键 chunk、颜色/透明或动画语义')
       }
     }
     offset = end
   }
-  if (!header || !seenEnd || offset !== data.length) throw new Error('[avg-png] PNG 未完整结束')
+  if (!header || !seenEnd || offset !== data.length) throw new SfProjectCopyError("/source_2d89b1c50b336f8208fddb17", '[avg-png] PNG 未完整结束')
   return { header, compressed: concat(idat) }
 }
 function paeth(a: number, b: number, c: number) {
@@ -120,7 +121,7 @@ function unfilter(filtered: Uint8Array, header: Header, signal?: AbortSignal): U
   for (let y = 0; y < header.height; y++) {
     checkAbort(signal)
     const filter = filtered[y * (stride + 1)]
-    if (filter > 4) throw new Error('[avg-png] 未登记的 PNG filter')
+    if (filter > 4) throw new SfProjectCopyError("/source_fb60a1176fa895eb76646856", '[avg-png] 未登记的 PNG filter')
     for (let x = 0; x < stride; x++) {
       const i = y * stride + x, a = x >= header.channels ? rows[i - header.channels] : 0,
         b = y ? rows[i - stride] : 0, c = y && x >= header.channels ? rows[i - stride - header.channels] : 0
@@ -137,16 +138,16 @@ function unfilter(filtered: Uint8Array, header: Header, signal?: AbortSignal): U
 }
 export async function decodeAvgStraightPngV1(data: ArrayBuffer, signal?: AbortSignal) {
   checkAbort(signal)
-  if (!(data instanceof ArrayBuffer)) throw new Error('[avg-png] 只接受独占 ArrayBuffer')
+  if (!(data instanceof ArrayBuffer)) throw new SfProjectCopyError("/source_612a9cbbcc36fc6c39e579ed", '[avg-png] 只接受独占 ArrayBuffer')
   const { header, compressed } = parseChunks(new Uint8Array(data)), expected = (header.width * header.channels + 1) * header.height
   const rows = await transform(compressed, 'decompress', expected, signal)
-  if (rows.length !== expected) throw new Error('[avg-png] 解码扫描线长度与准确画布不符')
+  if (rows.length !== expected) throw new SfProjectCopyError("/source_4e9b48fad88e0cf0c5e89dfb", '[avg-png] 解码扫描线长度与准确画布不符')
   return { width: header.width, height: header.height, rgba: unfilter(rows, header, signal), codec: AVG_STRAIGHT_PNG_CODEC_V1 }
 }
 export async function encodeAvgStraightPngV1(input: { width: number; height: number; rgba: Uint8ClampedArray; signal?: AbortSignal }): Promise<ArrayBuffer> {
   checkAbort(input.signal)
   if (!(input.rgba instanceof Uint8ClampedArray) || !(input.rgba.buffer instanceof ArrayBuffer)
-    || input.rgba.byteOffset !== 0 || input.rgba.buffer.byteLength !== input.rgba.byteLength) throw new Error('[avg-png] 只接受独占 RGBA8 ArrayBuffer')
+    || input.rgba.byteOffset !== 0 || input.rgba.buffer.byteLength !== input.rgba.byteLength) throw new SfProjectCopyError("/source_6126303e6a62279c07c7a102", '[avg-png] 只接受独占 RGBA8 ArrayBuffer')
   assertAvgRegionCompositeRasterV1(input.width, input.height, input.rgba.byteLength)
   const stride = input.width * 4, filtered = new Uint8Array((stride + 1) * input.height)
   for (let y = 0; y < input.height; y++) {
@@ -159,6 +160,6 @@ export async function encodeAvgStraightPngV1(input: { width: number; height: num
   view.setUint32(0, input.width); view.setUint32(4, input.height); ihdr[8] = 8; ihdr[9] = 6
   const result = concat([SIGNATURE, chunk('IHDR', ihdr), chunk('sRGB', new Uint8Array([0])), chunk('IDAT', compressed), chunk('IEND', new Uint8Array())])
   checkAbort(input.signal)
-  if (result.byteLength > MAX_PNG_BYTES) throw new Error('[avg-png] PNG 成品超过字节上限')
+  if (result.byteLength > MAX_PNG_BYTES) throw new SfProjectCopyError("/source_b715a931c0842f906e2cbcdf", '[avg-png] PNG 成品超过字节上限')
   return result.buffer
 }

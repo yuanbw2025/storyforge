@@ -1,0 +1,16 @@
+{
+  "chapterDefault": "Chapter {ordinal}",
+  "sourceMissing": "Source not specified",
+  "conflictUntitled": "Untitled conflict",
+  "warningUnknownNode": "Rejected patch for unknown outline node: {id}",
+  "warningDuplicateNode": "Rejected duplicate patch for outline node #{id}",
+  "warningProtected": "Rejected patch for chapter {ordinal}: it is in the protected written region.",
+  "warningAnchor": "Rejected renaming of anchor “{title}”: anchor titles must be preserved.",
+  "option_light": "Light integration",
+  "option_balanced": "Moderate revision",
+  "option_deep": "Deep restructuring",
+  "warningMissingOptions": "The AI returned only {count} of the three expected revision options: light, moderate and deep.",
+  "warningNoMemory": "Usable chapter memory is missing. This revision can address only the outline; conclusions about its impact on prose need human review.",
+  "arcSuffix": "\n\n[Character arc progression] {progress}",
+  "errorVolume": "Could not adopt volume: {title}"
+}

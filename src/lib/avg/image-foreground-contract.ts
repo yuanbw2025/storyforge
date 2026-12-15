@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { DECLARED_MAGENTA_ALPHA_MATTING_ID_V1 } from '../product-production/character-alpha-matting'
 import { avgEnum, avgProtocolBody, avgRecord, avgText } from './protocol-validation'
 import type { AvgVisualProductionRequirementV1 } from './media-production-contract'
@@ -82,9 +84,9 @@ export const AVG_RESERVED_MAGENTA_FORBIDDEN_V1 = '[storyforge.avg.foreground-pol
 
 export function parseAvgForegroundPolicyV1(value: unknown): AvgForegroundPolicyV1 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'method', 'reservedColor',
-    'subjectUsesReservedColor', 'algorithm', 'declaration'], 'foreground policy')
+    'subjectUsesReservedColor', 'algorithm', 'declaration'], new SfForwardedCopy("/source_7a494d4acaa602a092592902",'foreground policy'))
   if (r.schema !== 'storyforge.avg.foreground-policy' || r.version !== 1 || r.subjectUsesReservedColor !== false) {
-    throw new Error('[avg-foreground] 前景策略版本或主体底色声明无效')
+    throw new SfProjectCopyError("/source_9987edd27151d8034ea968f4", '[avg-foreground] 前景策略版本或主体底色声明无效')
   }
   return { schema: r.schema, version: 1,
     method: avgEnum(r.method, ['reserved-magenta'] as const, 'foreground.method'),
@@ -98,9 +100,9 @@ export function parseAvgForegroundPolicyV1(value: unknown): AvgForegroundPolicyV
  * algorithm changes. This does not amend a prior request or grant new rights. */
 export function parseAvgForegroundPolicyV2(value: unknown): AvgForegroundPolicyV2 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'method', 'reservedColor',
-    'subjectUsesReservedColor', 'algorithm', 'declaration'], 'foreground boundary policy')
+    'subjectUsesReservedColor', 'algorithm', 'declaration'], new SfForwardedCopy("/source_f7066456b685970c7e55b33f",'foreground boundary policy'))
   if (r.schema !== 'storyforge.avg.foreground-policy' || r.version !== 2 || r.subjectUsesReservedColor !== false) {
-    throw new Error('[avg-foreground] 边缘还原策略版本或主体底色声明无效')
+    throw new SfProjectCopyError("/source_baca507d957b79fda24d5e69", '[avg-foreground] 边缘还原策略版本或主体底色声明无效')
   }
   return { schema: r.schema, version: 2,
     method: avgEnum(r.method, ['reserved-magenta'] as const, 'foreground.method'),
@@ -111,9 +113,9 @@ export function parseAvgForegroundPolicyV2(value: unknown): AvgForegroundPolicyV
 }
 export function parseAvgForegroundPolicyV3(value: unknown): AvgForegroundPolicyV3 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'method', 'reservedColor',
-    'subjectUsesReservedColor', 'algorithm', 'declaration'], 'estimated foreground policy')
+    'subjectUsesReservedColor', 'algorithm', 'declaration'], new SfForwardedCopy("/source_97437a634c83caca87ac2aba",'estimated foreground policy'))
   if (r.schema !== 'storyforge.avg.foreground-policy' || r.version !== 3 || r.subjectUsesReservedColor !== false) {
-    throw new Error('[avg-foreground] 估色前景策略版本或主体用色声明无效')
+    throw new SfProjectCopyError("/source_40bcaf42f67f463358801304", '[avg-foreground] 估色前景策略版本或主体用色声明无效')
   }
   return { schema: r.schema, version: 3,
     method: avgEnum(r.method, ['estimated-magenta-family'] as const, 'foreground.method'),
@@ -124,8 +126,8 @@ export function parseAvgForegroundPolicyV3(value: unknown): AvgForegroundPolicyV
 }
 export function parseAvgForegroundPolicyV4(value: unknown): AvgForegroundPolicyV4 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'method', 'algorithm', 'model',
-    'modelRevision', 'checkpointSha256', 'promptStrategy', 'mattingMethod', 'declaration'], 'SAM 2 foreground policy')
-  if (r.schema !== 'storyforge.avg.foreground-policy' || r.version !== 4) throw new Error('[avg-foreground] SAM 2 前景策略版本无效')
+    'modelRevision', 'checkpointSha256', 'promptStrategy', 'mattingMethod', 'declaration'], new SfForwardedCopy("/source_bef543ae232a4d5c5e04421c",'SAM 2 foreground policy'))
+  if (r.schema !== 'storyforge.avg.foreground-policy' || r.version !== 4) throw new SfProjectCopyError("/source_db6d0fd2b1186360b78a7efc", '[avg-foreground] SAM 2 前景策略版本无效')
   return { schema: r.schema, version: 4,
     method: avgEnum(r.method, ['local-sam2-box-matting'] as const, 'foreground.method'),
     algorithm: avgEnum(r.algorithm, [AVG_FOREGROUND_SAM2_MATTING_ID_V4] as const, 'foreground.algorithm'),
@@ -138,8 +140,8 @@ export function parseAvgForegroundPolicyV4(value: unknown): AvgForegroundPolicyV
 }
 export function parseAvgForegroundPolicyV5(value: unknown): AvgForegroundPolicyV5 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'method', 'algorithm', 'model',
-    'modelRevision', 'checkpointSha256', 'promptStrategy', 'mattingMethod', 'qualityGate', 'declaration'], 'SAM 2 anchored foreground policy')
-  if (r.schema !== 'storyforge.avg.foreground-policy' || r.version !== 5) throw new Error('[avg-foreground] SAM 2 锚点前景策略版本无效')
+    'modelRevision', 'checkpointSha256', 'promptStrategy', 'mattingMethod', 'qualityGate', 'declaration'], new SfForwardedCopy("/source_27175989dc0aad8da4c5b084",'SAM 2 anchored foreground policy'))
+  if (r.schema !== 'storyforge.avg.foreground-policy' || r.version !== 5) throw new SfProjectCopyError("/source_e9634c52cf9c898ab95c81c7", '[avg-foreground] SAM 2 锚点前景策略版本无效')
   return { schema: r.schema, version: 5,
     method: avgEnum(r.method, ['local-sam2-box-anchor-matting'] as const, 'foreground.method'),
     algorithm: avgEnum(r.algorithm, [AVG_FOREGROUND_SAM2_MATTING_ID_V5] as const, 'foreground.algorithm'),
@@ -153,8 +155,8 @@ export function parseAvgForegroundPolicyV5(value: unknown): AvgForegroundPolicyV
 }
 export function parseAvgForegroundPolicyV6(value: unknown): AvgForegroundPolicyV6 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'method', 'algorithm', 'model',
-    'modelRevision', 'checkpointSha256', 'promptStrategy', 'mattingMethod', 'qualityGate', 'backgroundRule', 'declaration'], 'SAM 2 neutral background policy')
-  if (r.schema !== 'storyforge.avg.foreground-policy' || r.version !== 6) throw new Error('[avg-foreground] SAM 2 亮灰背景策略版本无效')
+    'modelRevision', 'checkpointSha256', 'promptStrategy', 'mattingMethod', 'qualityGate', 'backgroundRule', 'declaration'], new SfForwardedCopy("/source_334aa56d5f91815f5a2fb3e0",'SAM 2 neutral background policy'))
+  if (r.schema !== 'storyforge.avg.foreground-policy' || r.version !== 6) throw new SfProjectCopyError("/source_251f2e43ee11bee636bdbf9c", '[avg-foreground] SAM 2 亮灰背景策略版本无效')
   return { schema: r.schema, version: 6,
     method: avgEnum(r.method, ['local-sam2-neutral-background-matting'] as const, 'foreground.method'),
     algorithm: avgEnum(r.algorithm, [AVG_FOREGROUND_SAM2_MATTING_ID_V6] as const, 'foreground.algorithm'),
@@ -175,7 +177,7 @@ export function parseAvgForegroundPolicy(value: unknown): AvgForegroundPolicy {
   if (version === 4) return parseAvgForegroundPolicyV4(body)
   if (version === 5) return parseAvgForegroundPolicyV5(body)
   if (version === 6) return parseAvgForegroundPolicyV6(body)
-  throw new Error('[avg-foreground] 未登记的前景策略版本')
+  throw new SfProjectCopyError("/source_35d32d40a6c95e91f06d10d2", '[avg-foreground] 未登记的前景策略版本')
 }
 
 type Requirement = Pick<AvgVisualProductionRequirementV1, 'mediaKind' | 'consumer' | 'alpha' | 'invariants' | 'forbiddenDepictions'>
@@ -188,7 +190,7 @@ export function supportsAvgForegroundRequirementV1(requirement:Pick<Requirement,
   return requirement.alpha==='required'&&(character||icon)
 }
 function assertForegroundTarget(requirement: Requirement) {
-  if (!supportsAvgForegroundRequirementV1(requirement)) throw new Error('[avg-foreground] 该用途没有明确的透明前景合同')
+  if (!supportsAvgForegroundRequirementV1(requirement)) throw new SfProjectCopyError("/source_46b91c651d7406ecfd2cbdf1", '[avg-foreground] 该用途没有明确的透明前景合同')
 }
 export function supportsAvgSam2ForegroundRequirementV4(requirement: Pick<Requirement, 'mediaKind' | 'consumer' | 'alpha'>): boolean {
   return requirement.alpha === 'required'
@@ -198,7 +200,7 @@ export function supportsAvgSam2ForegroundRequirementV4(requirement: Pick<Require
 }
 function assertSam2ForegroundTarget(requirement: Requirement) {
   if (!supportsAvgSam2ForegroundRequirementV4(requirement)) {
-    throw new Error('[avg-foreground] SAM 2 固定人物框策略只支持要求透明的人物立绘与身份参考')
+    throw new SfProjectCopyError("/source_282775e425ef0207a4f339bd", '[avg-foreground] SAM 2 固定人物框策略只支持要求透明的人物立绘与身份参考')
   }
 }
 
@@ -221,7 +223,7 @@ export function assertAvgForegroundRequirementBindingV1(policy: AvgForegroundPol
   assertForegroundTarget(requirement)
   if (!requirement.invariants.includes(AVG_RESERVED_MAGENTA_INVARIANT_V1)
     || !requirement.forbiddenDepictions.includes(AVG_RESERVED_MAGENTA_FORBIDDEN_V1)) {
-    throw new Error('[avg-foreground] 原图需求缺少冻结的保留底色与主体排除声明')
+    throw new SfProjectCopyError("/source_0d1aa438de8cd216c6aa8394", '[avg-foreground] 原图需求缺少冻结的保留底色与主体排除声明')
   }
 }
 
@@ -242,6 +244,6 @@ export function assertAvgForegroundRequirementBinding(policy: AvgForegroundPolic
   assertForegroundTarget(requirement)
   if (!requirement.invariants.includes(AVG_RESERVED_MAGENTA_INVARIANT_V1)
     || !requirement.forbiddenDepictions.includes(AVG_RESERVED_MAGENTA_FORBIDDEN_V1)) {
-    throw new Error('[avg-foreground] 原图需求缺少冻结的保留底色与主体排除声明')
+    throw new SfProjectCopyError("/source_0d1aa438de8cd216c6aa8394", '[avg-foreground] 原图需求缺少冻结的保留底色与主体排除声明')
   }
 }

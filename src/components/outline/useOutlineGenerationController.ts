@@ -1,3 +1,11 @@
+import { useProjectMessageState, renderProjectUiMessage, preserveProjectUiMessage } from '../../i18n/project-message-state'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyText, captureProjectCopyParameter } from '../../i18n/project-copy-value'
+import { projectUiMessageParameter, type ProjectUiMessage } from '../../i18n/project-message-state'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { getLang, type LangCode } from '../../i18n'
+import { authorSaveFailureText, isKnownAuthorSaveFailure } from '../../i18n/author-save'
+import { captureOutlineRequestInstructionsV1, type OutlineRequestInstructionsV1 } from '../../lib/outline/prompt-instructions'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import type { RunOptions } from '../../lib/ai/adapters/outline-adapter'
@@ -62,11 +70,12 @@ interface Options {
     worldGroupId: number | null,
     outlineNodeId?: number | null,
     priorOutlineCandidateText?: string,
+    instructionLocale?: LangCode,
   ) => Promise<AssembleContextResult>
   openPromptPanel: () => void
   clearPreview: () => void
-  onInfo: (message: string) => void
-  onError: (message: string) => void
+  onInfo: (message: ProjectUiMessage) => void
+  onError: (message: ProjectUiMessage) => void
   onOutlineRecovered?: () => Promise<void>
   executionBoundary?: AgentExecutionBoundaryV1
 }
@@ -91,13 +100,13 @@ export function useOutlineGenerationController({
   const [pendingRequest, setPendingRequest] = useState<OutlineGenerationRequest | null>(null)
   const [preparedContext, setPreparedContext] = useState<PreparedGenerationContext | null>(null)
   const [contextLoading, setContextLoading] = useState(false)
-  const [contextError, setContextError] = useState('')
+  const [contextError, setContextError] = useProjectMessageState('')
   const [transparentMode, setTransparentModeState] = useState(false)
   const [promptReviewOpen, setPromptReviewOpen] = useState(false)
   const [activeCandidate, setActiveCandidate] = useState<OutlineGenerationCandidateV1 | null>(null)
   const [adoptionRecoveryRequired, setAdoptionRecoveryRequired] = useState(false)
   const [executing, setExecuting] = useState(false)
-  const [executionError, setExecutionError] = useState('')
+  const [executionError, setExecutionError] = useProjectMessageState('')
   const executionBusyRef = useRef(false)
   const rejectionBusyRef = useRef(false)
   const contextRequestRef = useRef(0)
@@ -121,7 +130,7 @@ export function useOutlineGenerationController({
         ? 'outline.volume'
         : activeModuleKey
 
-  const buildNode = useCallback((request: OutlineGenerationRequest) => (
+  const buildNode = useCallback((request: OutlineGenerationRequest, instructions?: OutlineRequestInstructionsV1) => (
     work ? createOutlineGenerationNode({
       request,
       project,
@@ -129,14 +138,14 @@ export function useOutlineGenerationController({
       nodes,
       volumes,
       hint,
-      runOptions,
+      runOptions: instructions ? { ...runOptions, instructions } : runOptions,
       ai,
     }) : null
   ), [ai, hint, nodes, project, runOptions, volumes, work])
 
   const preparedNodeResult = useMemo<{
     prepared: PreparedGenerationNode | null
-    error: string
+    error: ProjectUiMessage
   }>(() => {
     if (!pendingRequest || !preparedContext) return { prepared: null, error: '' }
     if (preparedContext.operation !== encodeGenerationOperation(pendingRequest)) {
@@ -145,8 +154,8 @@ export function useOutlineGenerationController({
     try {
       return {
         prepared: (() => {
-          const node = buildNode(pendingRequest)
-          if (!node) throw new Error('当前作品尚未加载。')
+          const node = buildNode(pendingRequest, preparedContext.instructions)
+          if (!node) throw new SfProjectCopyError("/source_528fcb3546d0fc0e463f771b", '当前作品尚未加载。')
           return prepareGenerationNode(node, preparedContext.assembled)
         })(),
         error: '',
@@ -154,7 +163,7 @@ export function useOutlineGenerationController({
     } catch (error) {
       return {
         prepared: null,
-        error: error instanceof Error ? error.message : '无法装配最终提示词',
+        error: error instanceof Error ? projectUiMessageParameter(error, error.message) : new ProjectCopyText("/source_230a423613d9e41a1fce02e9", '无法装配最终提示词'),
       }
     }
   }, [buildNode, pendingRequest, preparedContext])
@@ -165,15 +174,19 @@ export function useOutlineGenerationController({
     preparedSnapshot?: PreparedGenerationNode | null,
     messageOverride?: ChatMessage[],
     contentRevisionSnapshot?: WorkspaceContentRevisionVectorV1,
+    instructionSnapshot?: OutlineRequestInstructionsV1,
   ) => {
+    const instructionPreparation = instructionSnapshot ? Promise.resolve(instructionSnapshot) : captureOutlineRequestInstructionsV1(outlineGenerationModuleKey(request), getLang())
+    let instructions: OutlineRequestInstructionsV1
     if (restorationRef.current) restorationRef.current.applied = true
     try {
+      instructions = await instructionPreparation
       await flushPendingEditsV1()
     } catch (error) {
-      onError(error instanceof Error ? error.message : '作者编辑保存失败，已阻止正式生成。')
+      onError(error instanceof Error ? projectUiMessageParameter(error, error.message) : new ProjectCopyText("/source_d2f1d573692a2038533faf57", '作者编辑保存失败，已阻止正式生成。'))
       return
     }
-    const targetError = outlineGenerationTargetError(request, nodes, volumes)
+    const targetError = outlineGenerationTargetError(request, nodes, volumes, instructions)
     if (targetError) {
       ai.reset()
       onError(targetError)
@@ -187,7 +200,7 @@ export function useOutlineGenerationController({
         setAdoptionRecoveryRequired(false)
       } catch (error) {
         ai.reset()
-        onError(`旧候选无法安全标旧，已阻止新生成：${error instanceof Error ? error.message : '未知错误'}。`)
+        onError(((p0) => new ProjectCopyText("/source_6656693e6f59700a310b0fb1", `旧候选无法安全标旧，已阻止新生成：${p0}。`, {p0}))(captureProjectCopyParameter(error instanceof Error ? projectUiMessageParameter(error, error.message) : new ProjectCopyText("/source_13a46616e16fe5e684349b20", '未知错误'))))
         return
       }
     }
@@ -205,13 +218,13 @@ export function useOutlineGenerationController({
         worldGroupId: targetWorldGroupId,
       })
       const assembled = contextSnapshot
-        ?? await assembleContext(request, targetWorldGroupId, targetVolume?.id)
+        ?? await assembleContext(request, targetWorldGroupId, targetVolume?.id, undefined, instructions.locale)
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
         scope,
         worldGroupId: targetWorldGroupId,
       })
-      const node = buildNode(request)
-      if (!node) throw new Error('当前作品尚未加载。')
+      const node = buildNode(request, instructions)
+      if (!node) throw new SfProjectCopyError("/source_528fcb3546d0fc0e463f771b", '当前作品尚未加载。')
       const prepared = preparedSnapshot ?? prepareGenerationNode(node, assembled)
       generationTrace = await createOutlineGenerationTraceV1({
         projectId: project.id!,
@@ -220,6 +233,7 @@ export function useOutlineGenerationController({
         assembled,
         executionBoundary,
         contentRevision,
+        parserLocale: instructions.locale,
       })
       const result = await runGenerationNode(node, prepared, {
         messages: messageOverride,
@@ -227,7 +241,7 @@ export function useOutlineGenerationController({
         traceFailureMode: executionBoundary === 'formal' ? 'throw' : 'ignore',
       })
       if (result.gate?.status === 'blocked') {
-        if (currentOwnerRef.current === ownerKey) setExecutionError(result.gate.issues.map(issue => issue.message ?? issue.code).join('；') || '大纲结果未通过校验，原响应已保留。')
+        if (currentOwnerRef.current === ownerKey) setExecutionError(result.gate.issues.map(issue => issue.message ?? issue.code).join('；') || new ProjectCopyText("/source_0ef77d44f6b06df536a766de", '大纲结果未通过校验，原响应已保留。'))
         await generationTrace?.terminateRun({
           status: 'failed',
           code: result.gate.issues.map(issue => issue.code).join(',') || 'outline_generation_gate_blocked',
@@ -236,7 +250,7 @@ export function useOutlineGenerationController({
       if (result.gate?.status !== 'blocked' && result.output.trim()) {
         const candidate = await generationTrace.persistCandidate(result.output)
         if (executionBoundary === 'formal' && !candidate) {
-          throw new Error('正式大纲结果缺少 durable candidate，已阻止预览与采纳。')
+          throw new SfProjectCopyError("/source_55a66fe8294cdb2399bbe23f", '正式大纲结果缺少 durable candidate，已阻止预览与采纳。')
         }
         if (currentOwnerRef.current === ownerKey) {
           candidateOwnerRef.current = ownerKey
@@ -247,8 +261,8 @@ export function useOutlineGenerationController({
     } catch (error) {
       if (error instanceof OutlineGenerationSkipError) {
         ai.reset()
-        if (error.message.includes('无需继续生成')) onInfo(error.message)
-        else onError(error.message)
+        if (error.informational || error.message.includes('无需继续生成')) onInfo(preserveProjectUiMessage(error, error.message))
+        else onError(preserveProjectUiMessage(error, error.message))
         return
       }
       let terminationError: unknown
@@ -262,21 +276,23 @@ export function useOutlineGenerationController({
       }
       console.error('[Outline] 准备生成失败:', error)
       ai.reset()
-      const primary = error instanceof Error ? error.message : '未知错误'
+      const primary = error instanceof Error ? projectUiMessageParameter(error, error.message) : new ProjectCopyText("/source_13a46616e16fe5e684349b20", '未知错误')
       const suffix = terminationError
-        ? `；终止证据也未能写入：${terminationError instanceof Error ? terminationError.message : '未知错误'}`
+        ? ((p0) => new ProjectCopyText("/source_5685ac6b52afd84e1125e437", `；终止证据也未能写入：${p0}`, {p0}))(captureProjectCopyParameter(terminationError instanceof Error ? projectUiMessageParameter(terminationError, terminationError.message) : new ProjectCopyText("/source_13a46616e16fe5e684349b20", '未知错误')))
         : ''
-      if (currentOwnerRef.current === ownerKey) setExecutionError(`准备大纲生成时出错：${primary}${suffix}。`)
-      onError(`准备大纲生成时出错：${primary}${suffix}。`)
+      const message = isKnownAuthorSaveFailure(error) && !terminationError
+        ? authorSaveFailureText(getLang(), error) : ((p0, p1) => new ProjectCopyText("/source_26cc3aa102a68ea132975251", `准备大纲生成时出错：${p0}${p1}。`, {p0, p1}))(captureProjectCopyParameter(primary), captureProjectCopyParameter(suffix))
+      if (currentOwnerRef.current === ownerKey) setExecutionError(message)
+      onError(message)
     }
-  }, [activeCandidate, ai, assembleContext, buildNode, clearPreview, executionBoundary, nodes, onError, onInfo, ownerKey, project.id, volumes])
+  }, [activeCandidate, ai, assembleContext, buildNode, clearPreview, executionBoundary, nodes, onError, onInfo, ownerKey, project.id, volumes, setExecutionError])
 
   const execute = useCallback(async (...args: Parameters<typeof executeCore>) => {
     if (executionBusyRef.current) return
     executionBusyRef.current = true; setExecuting(true); setExecutionError('')
     try { await executeCore(...args) }
     finally { executionBusyRef.current = false; setExecuting(false) }
-  }, [executeCore])
+  }, [executeCore, setExecutionError])
 
   useEffect(() => {
     if (!ownerKey || project.id == null || work?.id == null || ai.isStreaming) return
@@ -300,9 +316,9 @@ export function useOutlineGenerationController({
       if (recovery.recoveredRunIds.length > 0) {
         await callbacks.onOutlineRecovered?.()
         if (cancelled || currentOwnerRef.current !== ownerKey) return
-        callbacks.onInfo(`已恢复 ${recovery.recoveredRunIds.length} 个确认后中断的大纲写入。`)
+        callbacks.onInfo(((p0) => new ProjectCopyText("/source_46d994d0c8a9e972afacf17a", `已恢复 ${p0} 个确认后中断的大纲写入。`, {p0}))(captureProjectCopyParameter(recovery.recoveredRunIds.length)))
       }
-      if (recovery.failed.length > 0) callbacks.onError(`有 ${recovery.failed.length} 个已确认的大纲写入无法自动恢复，请保留当前作品并查看诊断。`)
+      if (recovery.failed.length > 0) callbacks.onError(((p0) => new ProjectCopyText("/source_d1fc8710c65d1fa6507ee641", `有 ${p0} 个已确认的大纲写入无法自动恢复，请保留当前作品并查看诊断。`, {p0}))(captureProjectCopyParameter(recovery.failed.length)))
       request.applied = true
       if (candidate) {
         candidateOwnerRef.current = ownerKey
@@ -311,18 +327,19 @@ export function useOutlineGenerationController({
         if (restoredRequest) setActiveModuleKey(outlineGenerationModuleKey(restoredRequest))
         if (!callbacks.ai.output) {
           callbacks.ai.restore({ output: candidate.output, operation: candidate.operation })
-          callbacks.onInfo('已恢复刷新前尚未确认的大纲候选。')
+          callbacks.onInfo(new ProjectCopyText("/source_7f658412de1c9fe68cca8edb", '已恢复刷新前尚未确认的大纲候选。'))
         }
       }
     }).catch(error => {
       if (cancelled || currentOwnerRef.current !== ownerKey) return
-      const message = error instanceof Error ? error.message : '未知错误'
-      restoreCallbacksRef.current.onError(`大纲 durable 恢复失败：${message}。请勿重复采纳，保留作品以供诊断。`)
+      const message = error instanceof Error ? projectUiMessageParameter(error, error.message) : new ProjectCopyText("/source_13a46616e16fe5e684349b20", '未知错误')
+      restoreCallbacksRef.current.onError(((p0) => new ProjectCopyText("/source_807fd8167120e7e5851555d4", `大纲 durable 恢复失败：${p0}。请勿重复采纳，保留作品以供诊断。`, {p0}))(captureProjectCopyParameter(message)))
     })
     return () => { cancelled = true }
   }, [ai.isStreaming, executionBoundary, ownerKey, project.id, work?.id, work?.worldId])
 
   const prepare = useCallback(async (request: OutlineGenerationRequest) => {
+    const instructionPreparation = captureOutlineRequestInstructionsV1(outlineGenerationModuleKey(request), getLang())
     const requestId = contextRequestRef.current + 1
     contextRequestRef.current = requestId
     const operation = encodeGenerationOperation(request)
@@ -337,6 +354,7 @@ export function useOutlineGenerationController({
     clearPreview()
 
     try {
+      const instructions = await instructionPreparation
       await flushPendingEditsV1()
       const targetVolume = findGenerationTargetVolume(request, nodes, volumes)
       const targetWorldGroupId = targetVolume?.worldGroupId ?? null
@@ -349,20 +367,22 @@ export function useOutlineGenerationController({
         request,
         targetWorldGroupId,
         targetVolume?.id,
+        undefined,
+        instructions.locale,
       )
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
         scope,
         worldGroupId: targetWorldGroupId,
       })
       if (contextRequestRef.current !== requestId) return
-      setPreparedContext({ operation, assembled, contentRevision })
+      setPreparedContext({ operation, assembled, contentRevision, instructions })
     } catch (error) {
       if (contextRequestRef.current !== requestId) return
-      setContextError(error instanceof Error ? error.message : '未知错误')
+      setContextError(isKnownAuthorSaveFailure(error) ? authorSaveFailureText(getLang(), error) : error instanceof Error ? projectUiMessageParameter(error, error.message) : new ProjectCopyText("/source_13a46616e16fe5e684349b20", '未知错误'))
     } finally {
       if (contextRequestRef.current === requestId) setContextLoading(false)
     }
-  }, [assembleContext, clearPreview, nodes, openPromptPanel, project.id, volumes])
+  }, [assembleContext, clearPreview, nodes, openPromptPanel, project.id, volumes, setContextError])
 
   const cancel = useCallback(() => {
     contextRequestRef.current += 1
@@ -372,7 +392,7 @@ export function useOutlineGenerationController({
     setContextError('')
     setTransparentModeState(false)
     setPromptReviewOpen(false)
-  }, [])
+  }, [setContextError])
 
   const confirm = useCallback(async (mode?: GenerationMode, chunkedConfig?: ChunkedGenerationConfig) => {
     if (!pendingRequest || contextLoading || contextError || preparedNodeResult.error) return
@@ -396,6 +416,7 @@ export function useOutlineGenerationController({
       preparedNodeResult.prepared,
       undefined,
       preparedContext!.contentRevision,
+      preparedContext!.instructions,
     )
   }, [
     contextError,
@@ -424,6 +445,7 @@ export function useOutlineGenerationController({
       preparedNodeResult.prepared,
       messages,
       preparedContext!.contentRevision,
+      preparedContext!.instructions,
     )
   }, [
     execute,
@@ -445,8 +467,8 @@ export function useOutlineGenerationController({
 
   const adoptCandidate = useCallback(async (intent: OutlineGenerationAdoptionIntentV1) => {
     const candidate = activeCandidate
-    if (!candidate || candidateOwnerRef.current !== ownerKey || currentOwnerRef.current !== ownerKey) throw new Error('当前没有属于本作品的可采纳大纲候选')
-    if (executionBoundary !== 'formal') throw new Error(`${executionBoundary} 大纲结果不可采纳`)
+    if (!candidate || candidateOwnerRef.current !== ownerKey || currentOwnerRef.current !== ownerKey) throw new SfProjectCopyError("/source_47ccf3b101313cc9e7940c88", '当前没有属于本作品的可采纳大纲候选')
+    if (executionBoundary !== 'formal') throw ((sfErrorP0) => new SfProjectCopyError("/source_10a06fb882317fcaaa65abf6", `${sfErrorP0} 大纲结果不可采纳`, {p0: sfErrorP0}))(`${(executionBoundary)}`)
     try {
       const result = await adoptOutlineGenerationCandidateV1({ candidate, intent })
       setActiveCandidate(null)
@@ -462,39 +484,40 @@ export function useOutlineGenerationController({
     const candidate = activeCandidate
     if (!candidate) return
     if (adoptionRecoveryRequired) {
-      onError('该大纲采纳已进入恢复态，不能拒绝或覆盖；请刷新页面执行同一 Run 的幂等恢复。')
+      onError(new ProjectCopyText("/source_307029b7ab41153ff4cb3af5", '该大纲采纳已进入恢复态，不能拒绝或覆盖；请刷新页面执行同一 Run 的幂等恢复。'))
       return
     }
     try {
       await rejectOutlineGenerationCandidateV1(candidate, reason)
     } catch (error) {
-      const message = `未能保存拒绝回执：${error instanceof Error ? error.message : String(error)}。原候选已保留，可在存储恢复后重试关闭。`
+      const message = ((p0) => new ProjectCopyText("/source_7105efa8c913c45eaa553e2b", `未能保存拒绝回执：${p0}。原候选已保留，可在存储恢复后重试关闭。`, {p0}))(captureProjectCopyParameter(projectUiMessageParameter(error, error instanceof Error ? error.message : String(error))))
       setExecutionError(message); onError(message)
       return
     }
     setActiveCandidate(null)
-  }, [activeCandidate, adoptionRecoveryRequired, onError])
+  }, [activeCandidate, adoptionRecoveryRequired, onError, setExecutionError])
 
   const dismissCandidate = useCallback(async () => {
     if (rejectionBusyRef.current) return
     const candidate = activeCandidate
     if (candidate && (candidateOwnerRef.current !== ownerKey || currentOwnerRef.current !== ownerKey)) {
-      onError('该候选属于之前的作品，请返回原作品处理。'); return
+      onError(new ProjectCopyText("/source_b5f95ea94fd214b9937acce8", '该候选属于之前的作品，请返回原作品处理。')); return
     }
     if (adoptionRecoveryRequired) {
-      onError('该大纲采纳已进入恢复态，不能关闭并丢弃；请刷新页面完成恢复。'); return
+      onError(new ProjectCopyText("/source_df923625e25a0f730eaf1c14", '该大纲采纳已进入恢复态，不能关闭并丢弃；请刷新页面完成恢复。')); return
     }
     rejectionBusyRef.current = true
     try {
-      if (candidate) await rejectOutlineGenerationCandidateV1(candidate, '作者关闭了本次大纲候选，没有写入项目。')
+      if (candidate) await rejectOutlineGenerationCandidateV1(candidate, getProjectCopy().text("/source_44ae5b33c5191c04bc099f48"))
       setActiveCandidate(null); setExecutionError(''); clearPreview(); ai.reset()
     } catch (error) {
-      const message = `未能保存拒绝回执：${error instanceof Error ? error.message : String(error)}。原候选已保留，可在存储恢复后重试关闭。`
+      const message = ((p0) => new ProjectCopyText("/source_7105efa8c913c45eaa553e2b", `未能保存拒绝回执：${p0}。原候选已保留，可在存储恢复后重试关闭。`, {p0}))(captureProjectCopyParameter(projectUiMessageParameter(error, error instanceof Error ? error.message : String(error))))
       setExecutionError(message); onError(message)
     } finally { rejectionBusyRef.current = false }
-  }, [activeCandidate, adoptionRecoveryRequired, ai, clearPreview, onError, ownerKey])
+  }, [activeCandidate, adoptionRecoveryRequired, ai, clearPreview, onError, ownerKey, setExecutionError])
 
   return {
+    parserLocale: activeCandidate?.parserLocale ?? preparedContext?.instructions?.locale,
     moduleKey,
     isFinalizing: executing && !ai.isStreaming,
     executionError,
@@ -502,7 +525,7 @@ export function useOutlineGenerationController({
     preparedContext,
     preparedNode: preparedNodeResult.prepared,
     contextLoading,
-    contextError: contextError || preparedNodeResult.error,
+    contextError: contextError || (preparedNodeResult.error ? renderProjectUiMessage(preparedNodeResult.error)() : ''),
     transparentMode,
     promptReviewOpen,
     prepare,

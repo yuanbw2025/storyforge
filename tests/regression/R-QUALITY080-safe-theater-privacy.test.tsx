@@ -2,6 +2,8 @@ import { act, createElement, StrictMode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import TtrpgCampaignGuide from '../../src/components/ttrpg/TtrpgCampaignGuide'
 import { parseProductRuntimePackageV1 } from '../../src/lib/product-production/runtime-package'
 import { createTtrpgViewerProjectionV1 } from '../../src/lib/ttrpg/viewer-projection'
@@ -466,6 +468,23 @@ describe('R-QUALITY080 · safe theater uses public audience', () => {
     await vi.waitFor(() => expect(privateKnowledge()).not.toBeNull())
     await changeField(privateKnowledge(), PRIVATE_BUILDER_DRAFT)
     const before = await snapshotAllRows()
+    const draftInput = privateKnowledge()!
+    const originalUrl = location.href
+    history.replaceState(null, '', '/?i18nPreview=1')
+    try {
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        expect(draftInput.isConnected).toBe(true)
+        expect(draftInput.value).toBe(PRIVATE_BUILDER_DRAFT)
+        for (const key of ['/source_babc42f10899ba2983c282d2', '/source_be13f663bcd861c157ee2102'] as const) {
+          expect([...host.querySelectorAll('label')].some(label => [...label.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === getProjectCopy().text(key)))).toBe(true)
+        }
+      }
+      expect(await snapshotAllRows()).toEqual(before)
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+      history.replaceState(null, '', originalUrl)
+    }
     await act(async () => button('安全投屏')?.click())
     const theaterText = host.textContent ?? ''
     const theaterInputs = [...host.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input,textarea')]
@@ -585,11 +604,22 @@ describe('R-QUALITY080 · safe theater uses public audience', () => {
     expect(await snapshotAllRows()).toEqual(before)
     expect(publicValues).not.toContain(PRIVATE_SAFETY_DRAFT)
     await act(async () => button('安全投屏')?.click())
-    await act(async () => button('立即暂停')?.click())
-    await vi.waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1))
-    const paused = await readProductRuntimeState(fixture.sessionId)
-    expect(paused.ttrpg?.product?.safety.status).toBe('paused')
-    expect(paused.ttrpg?.product?.safety.reason).not.toContain(PRIVATE_SAFETY_DRAFT)
+    const originalUrl = location.href
+    history.replaceState(null, '', '/?i18nPreview=1')
+    try {
+      await act(async () => { await changeLanguage('en') })
+      const pauseLabel = getProjectCopy().text('/source_ec7cc08237471bf57b78809f', { p0: '' }).trim()
+      expect(button(pauseLabel)).toBeDefined()
+      await act(async () => button(pauseLabel)!.click())
+      await vi.waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1))
+      const paused = await readProductRuntimeState(fixture.sessionId)
+      expect(paused.ttrpg?.product?.safety.status).toBe('paused')
+      expect(paused.ttrpg?.product?.safety.reason).toBe(getProjectCopy().text('/source_91d7a326cc9fe9da1c99bfa0'))
+      expect(paused.ttrpg?.product?.safety.reason).not.toContain(PRIVATE_SAFETY_DRAFT)
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+      history.replaceState(null, '', originalUrl)
+    }
   })
 
   it('keeps personal operation failure details private in theater and preserves them and the GM draft after exit', async () => {

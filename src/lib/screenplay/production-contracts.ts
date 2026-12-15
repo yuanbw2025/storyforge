@@ -1,3 +1,4 @@
+import { ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1, screenplayDiagnosticTextV1, screenplayOwnedDiagnosticParamV1 } from '../../i18n/screenplay-diagnostics'
 import type {
   ScreenplayBeatCandidateV1,
   ScreenplayReviewCategoryV1,
@@ -13,33 +14,36 @@ const REVIEW_CATEGORIES = new Set(['grounding', 'continuity', 'dramaturgy', 'for
 const REVIEW_SEVERITIES = new Set(['critical', 'major', 'minor'])
 
 function exactObject(value: unknown, keys: readonly string[], label: string): asserts value is Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`[screenplay-production] ${label} 必须是对象`)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ScreenplayMessageErrorV1('msg_3a01c6cda7', { p0: screenplayDiagnosticLabelV1(label) })
   const actual = Object.keys(value)
   const unknown = actual.filter(key => !keys.includes(key))
   const missing = keys.filter(key => !actual.includes(key))
-  if (unknown.length || missing.length) throw new Error(`[screenplay-production] ${label} 字段不在闭集：${[...unknown, ...missing].join('、')}`)
+  if (unknown.length || missing.length) throw new ScreenplayMessageErrorV1('msg_a771342ab3', { p0: screenplayDiagnosticLabelV1(label), p1: String([...unknown, ...missing].join('、')) })
 }
 
 function text(value: unknown, label: string, max = 8_000): asserts value is string {
-  if (typeof value !== 'string' || !value.trim() || value.length > max) throw new Error(`[screenplay-production] ${label} 必须为 1～${max} 字符`)
+  if (typeof value !== 'string' || !value.trim() || value.length > max) throw new ScreenplayMessageErrorV1('msg_0f77c19588', { p0: screenplayDiagnosticLabelV1(label), p1: String(max) })
 }
 
 function key(value: unknown, label: string): asserts value is string {
-  if (typeof value !== 'string' || !KEY.test(value)) throw new Error(`[screenplay-production] ${label} stable key 非法`)
+  if (typeof value !== 'string' || !KEY.test(value)) throw new ScreenplayMessageErrorV1('msg_c9498d0f7e', { p0: screenplayDiagnosticLabelV1(label) })
 }
 
 function positive(value: unknown, label: string, max = 86_400): asserts value is number {
-  if (!Number.isInteger(value) || Number(value) <= 0 || Number(value) > max) throw new Error(`[screenplay-production] ${label} 必须为有效正整数`)
+  if (!Number.isInteger(value) || Number(value) <= 0 || Number(value) > max) throw new ScreenplayMessageErrorV1('msg_36f2c838ef', { p0: screenplayDiagnosticLabelV1(label) })
 }
 
 function nonNegative(value: unknown, label: string): asserts value is number {
-  if (!Number.isInteger(value) || Number(value) < 0) throw new Error(`[screenplay-production] ${label} 必须为非负整数`)
+  if (!Number.isInteger(value) || Number(value) < 0) throw new ScreenplayMessageErrorV1('msg_2747e3d8ac', { p0: screenplayDiagnosticLabelV1(label) })
 }
 
 function keyArray(value: unknown, label: string, allowEmpty = false): asserts value is string[] {
   if (!Array.isArray(value) || (!allowEmpty && value.length === 0) || value.length > 500
     || value.some(item => typeof item !== 'string' || !KEY.test(item)) || new Set(value).size !== value.length) {
-    throw new Error(`[screenplay-production] ${label} 必须为${allowEmpty ? '可空' : '非空'}、无重复的 stable key 数组`)
+    throw new ScreenplayMessageErrorV1('msg_0f1b199ad6', {
+      p0: screenplayDiagnosticLabelV1(label),
+      p1: locale => screenplayDiagnosticTextV1(locale, allowEmpty ? 'msg_6f0318cda6' : 'msg_50f1f5b3c9'),
+    })
   }
 }
 
@@ -52,7 +56,7 @@ export function assertScreenplayBeatCandidateV1(value: unknown): asserts value i
   exactObject(value, SCREENPLAY_BEAT_CANDIDATE_KEYS_V1, 'Beat')
   key(value.stableKey, 'Beat.stableKey'); key(value.sectionKey, 'Beat.sectionKey')
   text(value.sectionTitle, 'Beat.sectionTitle', 500)
-  if (!BEAT_SCOPES.has(String(value.scope))) throw new Error('[screenplay-production] Beat.scope 非法')
+  if (!BEAT_SCOPES.has(String(value.scope))) throw new ScreenplayMessageErrorV1('msg_7f8c02672b')
   positive(value.episodeNumber, 'Beat.episodeNumber', 1_000); nonNegative(value.order, 'Beat.order')
   text(value.objective, 'Beat.objective'); text(value.conflict, 'Beat.conflict'); text(value.turn, 'Beat.turn'); text(value.outcome, 'Beat.outcome')
   keyArray(value.causalFactKeys, 'Beat.causalFactKeys', true); keyArray(value.decisionKeys, 'Beat.decisionKeys')
@@ -81,8 +85,8 @@ export const SCREENPLAY_REVIEW_ISSUE_CANDIDATE_KEYS_V1 = [
 export function assertScreenplayReviewIssueCandidateV1(value: unknown, expectedCategory?: ScreenplayReviewCategoryV1): asserts value is ScreenplayReviewIssueCandidateV1 {
   exactObject(value, SCREENPLAY_REVIEW_ISSUE_CANDIDATE_KEYS_V1, 'ReviewIssue')
   key(value.stableKey, 'ReviewIssue.stableKey'); key(value.sceneKey, 'ReviewIssue.sceneKey')
-  if (!REVIEW_CATEGORIES.has(String(value.category)) || (expectedCategory && value.category !== expectedCategory)) throw new Error('[screenplay-production] ReviewIssue.category 非法或与审查阶段不一致')
-  if (!REVIEW_SEVERITIES.has(String(value.severity))) throw new Error('[screenplay-production] ReviewIssue.severity 非法')
+  if (!REVIEW_CATEGORIES.has(String(value.category)) || (expectedCategory && value.category !== expectedCategory)) throw new ScreenplayMessageErrorV1('msg_396c5c8a63')
+  if (!REVIEW_SEVERITIES.has(String(value.severity))) throw new ScreenplayMessageErrorV1('msg_03ec6e7967')
   if (value.blockId !== null) key(value.blockId, 'ReviewIssue.blockId')
   text(value.evidence, 'ReviewIssue.evidence'); text(value.problem, 'ReviewIssue.problem'); text(value.suggestion, 'ReviewIssue.suggestion')
   keyArray(value.sourceUnitKeys, 'ReviewIssue.sourceUnitKeys', value.category !== 'grounding')
@@ -94,14 +98,14 @@ export function assertScreenplayRewritePatchCandidateV1(value: unknown): asserts
   exactObject(value, SCREENPLAY_REWRITE_PATCH_KEYS_V1, 'RewritePatch')
   key(value.sceneKey, 'RewritePatch.sceneKey'); positive(value.expectedSceneRevision, 'RewritePatch.expectedSceneRevision', Number.MAX_SAFE_INTEGER)
   keyArray(value.issueKeys, 'RewritePatch.issueKeys'); text(value.summary, 'RewritePatch.summary', 20_000)
-  if (!Array.isArray(value.blocks)) throw new Error('[screenplay-production] RewritePatch.blocks 必须是数组')
+  if (!Array.isArray(value.blocks)) throw new ScreenplayMessageErrorV1('msg_e9231780b7')
   const report = validateScreenplayBlocksV1(value.blocks as ScreenplayRewritePatchCandidateV1['blocks'])
-  if (!report.valid) throw new Error(`[screenplay-production] RewritePatch blocks 非法：${report.issues.filter(item => item.level === 'error').map(item => item.message).join('；')}`)
+  if (!report.valid) throw new ScreenplayMessageErrorV1('msg_4e5f73f134', { p0: screenplayOwnedDiagnosticParamV1(report.issues.filter(item => item.level === 'error')) })
 }
 
 export function assertCandidateBatchV1<T>(values: unknown, validate: (value: unknown) => asserts value is T, label: string, allowEmpty = false, max = 500): asserts values is T[] {
-  if (!Array.isArray(values) || (!allowEmpty && values.length === 0) || values.length > max) throw new Error(`[screenplay-production] ${label} 批次数量非法`)
+  if (!Array.isArray(values) || (!allowEmpty && values.length === 0) || values.length > max) throw new ScreenplayMessageErrorV1('msg_abb22eab45', { p0: screenplayDiagnosticLabelV1(label) })
   values.forEach(validate)
   const keys = values.map(value => (value as { stableKey?: string }).stableKey).filter(Boolean)
-  if (keys.length && new Set(keys).size !== keys.length) throw new Error(`[screenplay-production] ${label} stableKey 重复`)
+  if (keys.length && new Set(keys).size !== keys.length) throw new ScreenplayMessageErrorV1('msg_a6358106df', { p0: screenplayDiagnosticLabelV1(label) })
 }

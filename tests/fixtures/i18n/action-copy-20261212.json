@@ -1,0 +1,123 @@
+{
+  "schema": "storyforge.i18n-action-copy-closure.v1",
+  "date": "2026-12-12",
+  "baseCommit": "56293c70b",
+  "scope": "Correct the two known action-label translations in the sole master and refresh all five tutorial image families from one coherent source/brief fixture",
+  "changes": [
+    {
+      "catalog": "domain:project-source",
+      "key": "/source_c7383f45984a466be9150982",
+      "source": "{p0}返回来源",
+      "before": [
+        "Sources returned: {p0}",
+        "Sources renvoyées : {p0}",
+        "Zurückgegebene Quellen: {p0}",
+        "Fonti restituite: {p0}",
+        "Fuentes devueltas: {p0}"
+      ],
+      "after": [
+        "{p0}Back to source selection",
+        "{p0}Retour au choix de la source",
+        "{p0}Zurück zur Quellenauswahl",
+        "{p0}Torna alla selezione della fonte",
+        "{p0}Volver a la selección de la fuente"
+      ],
+      "reason": "Navigation action; reuse the existing accurate source-selection caption in the same master."
+    },
+    {
+      "catalog": "domain:project-source",
+      "key": "/source_5787d3f00604ab3277d75ed4",
+      "source": "{p0}恢复预填",
+      "before": [
+        "{p0}: prefilled values restored",
+        "{p0} : valeurs préremplies rétablies",
+        "{p0}: vorausgefüllte Werte wiederhergestellt",
+        "{p0}: valori precompilati ripristinati",
+        "{p0}: se han restaurado los valores predefinidos"
+      ],
+      "after": [
+        "{p0}Restore defaults",
+        "{p0}Rétablir les valeurs par défaut",
+        "{p0}Standardwerte wiederherstellen",
+        "{p0}Ripristina i valori predefiniti",
+        "{p0}Restaurar valores predeterminados"
+      ],
+      "reason": "Explicit form reset action, not a completed-state notice."
+    }
+  ],
+  "resourceChecks": {
+    "changedCells": 10,
+    "rows": 78121,
+    "oldMasterCellsPreserved": 468716,
+    "loadedResourceChecks": 12,
+    "manifests": {
+      "docs/roadmap/internationalization-novel-prompt-manifest.json": {
+        "before": "ad7e27aa8ab50ac207730f6996ad180ec2c53e085e9dc52d1beb4d239321a30d",
+        "after": "1a5c12a0011f59a678ab1f257bd0305ff8e85f3f4d6fe61d9e050792e7ad694a"
+      },
+      "docs/roadmap/internationalization-builtin-prompt-manifest.json": {
+        "before": "c1b58e9ab2c538f1da84f437057a95e116996f15b69450ae240391399b3e798b",
+        "after": "9efbedae4a5bca5b254537115a8e4043249a617a8396b98a84d030c48915d3af"
+      },
+      "docs/roadmap/internationalization-world-rule-source-manifest.json": {
+        "before": "7606b03358c0ae0d7728fd57867a2a25bf10651068caed104a0d7d5013b57eb1",
+        "after": "dd9e3249a9d49316ba0e73ca8f91fc97a871efbe8e2640f1603a4ba9d08407e8"
+      }
+    },
+    "masterBefore": "eb6b8116c412b4733b8a32e9af5c88be476a08f7f4898d3099bf95d415c75939",
+    "masterAfter": "ef2ca6fc1920ccacaee4bdf736d223501a86be6887d2f0d7af3d1e2f89819b86"
+  },
+  "candidateScreening": {
+    "candidates": 71,
+    "rule": "Candidate search only; verify actual UI action callers. Do not rewrite status messages, diagnostic nouns or authored text automatically.",
+    "confirmedActionErrors": 2
+  },
+  "evidence": [
+    {
+      "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
+      "sha256": "dc28306d400acc007d52f2c1312ab0e98556b1ed437008e29e4fc80e98232a5c"
+    },
+    {
+      "path": "docs/roadmap/internationalization-public-media-manifest.json",
+      "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+    }
+  ],
+  "checks": {
+    "actualNativeSourceMessages": 35,
+    "actualNativeActionButtons": 10,
+    "actualNativeBudgetMessages": 20,
+    "sourceDisplayDataUnchanged": true,
+    "briefDisplayDataUnchanged": true,
+    "budgetDisplayDataUnchanged": true,
+    "oneSourceFixture": true,
+    "oneEnglishBriefConfirmation": true,
+    "productionNeverAuthorized": true,
+    "realModelCalls": 0,
+    "translationApiCalls": 0,
+    "headless": true,
+    "devServerAutoOpenSuppressed": true,
+    "storageSnapshotsSaved": true,
+    "visibleFixedHan": 0,
+    "errors": [],
+    "blocked": [],
+    "mediaNodeCases": 15,
+    "changedSourceUnreviewed": 0
+  },
+  "affectedNewNativeImages": 25,
+  "knownPreviousActionIssuesResolved": 2,
+  "wholeProjectAccepted": false,
+  "verificationReuse": {
+    "businessCodeUnchanged": true,
+    "publicDocumentTextAndLinksByteIdenticalToBase": true,
+    "previousSuccessfulBuildRetainedAsEvidence": true,
+    "fullSiteBuildNotRepeated": true
+  },
+  "cleanup": {
+    "temporaryDuplicatePngBytesRemoved": 11641360,
+    "duplicateConfirmedStateRemoved": true,
+    "privateWorldBriefAndFinalSnapshotsKept": true,
+    "privateSnapshotsPermissions": "0600",
+    "ownBackground4195ServiceStopped": true,
+    "existing4193ClientPreserved": true
+  }
+}

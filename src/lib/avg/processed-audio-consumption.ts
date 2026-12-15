@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
 import { assertRecordInScope } from '../workspace/scope'
@@ -22,10 +24,10 @@ export async function readAvgCurrentProcessedAudioSourceV1(input: {
   scope: WorkspaceScope; buildId: number; domain: AvgAudioProcessingDomainV1
   requirementKey: string; raw: Ref; processed: Ref
 }) {
-  const frozen = structuredClone(input), key = avgKey(frozen.requirementKey, 'processed audio requirement')
+  const frozen = structuredClone(input), key = avgKey(frozen.requirementKey, new SfForwardedCopy("/source_3c7d8e2ed561cdeb59ad07a9",'processed audio requirement'))
   if (frozen.raw.artifactKey !== `avg.${frozen.domain}.raw.${key}`
     || frozen.processed.artifactKey !== avgProcessedAudioArtifactKeyV1(frozen.domain, key)) {
-    throw new Error('[avg-audio-process] 审听来源须绑定准确原件及独立加工版本')
+    throw new SfProjectCopyError("/source_ebc0cd459f25b72e42556e66", '[avg-audio-process] 审听来源须绑定准确原件及独立加工版本')
   }
   const build = await db.productBuilds.get(frozen.buildId)
   const production = build ? await db.productProductions.get(build.productionId) : null
@@ -38,7 +40,7 @@ export async function readAvgCurrentProcessedAudioSourceV1(input: {
     || production.currentBuildNumber !== build.buildNumber || production.controlEpoch !== build.controlEpoch
     || !['building', 'integrating'].includes(build.status) || build.previewHash
     || stored.status !== 'authorized' || stored.authorizedAt !== build.authorizedAt || stored.briefHash !== build.briefHash) {
-    throw new Error('[avg-audio-process] 加工审听或选用须属于准确当前已授权制作，历史版本只准独立只读')
+    throw new SfProjectCopyError("/source_77ddbc116ef5460dd81618ce", '[avg-audio-process] 加工审听或选用须属于准确当前已授权制作，历史版本只准独立只读')
   }
   const brief = parseProductProductionBriefV3(stored.briefJson)
   assertAvgAudioProcessingBriefV1(brief)
@@ -46,23 +48,23 @@ export async function readAvgCurrentProcessedAudioSourceV1(input: {
   const plan = parseProductProductionPlanV3(build.planJson, brief, build.briefHash)
   const task = plan.tasks.find(t => t.taskKey === avgAudioProcessingTaskKeyV1(frozen.domain, key))
   if (!entry || !task || await hashProductProductionValueV2(brief) !== build.briefHash
-    || await hashProductProductionValueV2(plan) !== build.planHash) throw new Error('[avg-audio-process] 加工审听缺少准确冻结配方与生产图')
+    || await hashProductProductionValueV2(plan) !== build.planHash) throw new SfProjectCopyError("/source_5ad0a6cb85e43812998c2c84", '[avg-audio-process] 加工审听缺少准确冻结配方与生产图')
   assertAvgAudioProcessingTaskShapeV1(task, plan.tasks, 'avg')
   const original = await readAvgAudioProcessingRawSourceV1({ scope: frozen.scope, buildId: build.id, brief,
     domain: frozen.domain, raw: frozen.raw })
   const row = await verifyAcceptedProductBuildArtifactV1({ scope: frozen.scope, buildId: build.id, ...frozen.processed })
   // Quality is part of the exact sealed checkpoint candidate above. Do not
   // rebuild its historic context using mutable local IDs or new DB state.
-  const sourceContextHash = avgHash(JSON.parse(row.qualityJson).sourceContextHash, 'sealed processed context')
+  const sourceContextHash = avgHash(JSON.parse(row.qualityJson).sourceContextHash, new SfForwardedCopy("/source_1840d200598346a5a1749838",'sealed processed context'))
   const inspected = await inspectAvgProcessedAudioSourceV1({ scope: frozen.scope, entry, original, row, sourceContextHash })
   if (row.controlEpoch !== build.controlEpoch || row.producerRunId === original.row.producerRunId
     || !row.producerReceiptHash || inspected.payload.requestIdentityHash !== original.requestIdentityHash) {
-    throw new Error('[avg-audio-process] 加工审听不能借原producer或其他请求代签')
+    throw new SfProjectCopyError("/source_e4a8471865ff4a85688e8574", '[avg-audio-process] 加工审听不能借原producer或其他请求代签')
   }
   const after = await db.productBuilds.get(build.id), owner = await db.productProductions.get(build.productionId)
   const current = await verifyAcceptedProductBuildArtifactV1({ scope: frozen.scope, buildId: build.id, ...frozen.processed })
   if (!same(after, build) || !same(owner, production) || !same(current, row)) {
-    throw new Error('[avg-audio-process] 审听来源读取期间原件、加工版本或制作状态已变化')
+    throw new SfProjectCopyError("/source_61d4e912cd26ddf193ec938b", '[avg-audio-process] 审听来源读取期间原件、加工版本或制作状态已变化')
   }
   return { ...inspected, row, original, entry, build, brief, sourceContextHash }
 }

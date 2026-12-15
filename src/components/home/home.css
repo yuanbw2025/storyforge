@@ -13,4 +13,54 @@
 
 /* Home labels include icons: reserve their width and keep every label intact. */
 .home-app .lf-sidebar :is(nav,footer) button svg{flex-shrink:0}
-.home-app .lf-sidebar footer p,.home-app .home-hero h2>span{white-space:nowrap}
+.home-app .home-hero h2>span{white-space:nowrap}
+
+/* Keep the language picker in reach when the menu is taller than the screen. */
+.home-app .lf-sidebar nav {
+  min-height: 5rem;
+  overflow-y: auto;
+  grid-auto-rows: max-content;
+  scrollbar-width: thin;
+}
+.home-app .lf-sidebar footer { flex-shrink: 0; }
+.home-app .lf-sidebar :is(nav, footer) button,
+.home-app .lf-sidebar footer p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.home-language {
+  --picker-height: 42px;
+  position: relative;
+  margin-top: 12px;
+  color: var(--skin-shell-ink, #f6f1de);
+}
+.home-language > svg {
+  position: absolute;
+  top: calc(var(--picker-height) / 2);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.home-language > svg:first-child { left: 9px; }
+.home-language > svg:last-child { right: 8px; }
+.home-language select {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: var(--picker-height);
+  padding: 0 24px 0 32px;
+  border: 1px solid var(--skin-shell-border, #afc8b34d);
+  border-radius: 10px;
+  color: var(--skin-shell-ink, #f6f1de);
+  background: var(--skin-shell-card, #cbdcc619);
+  font-size: 13px;
+  cursor: pointer;
+}
+.home-language select:is(:hover, :focus-visible) { border-color: currentColor; }
+.home-language select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.home-language select:disabled { cursor: progress; }
+.home-language option { background: var(--bg-base); color: var(--text-primary); }
+.home-app .home-language p { font: inherit; color: inherit; }
+@media (max-width: 650px) {
+  .home-language { --picker-height: 44px; }
+  .home-language select { font-size: 16px; }
+}

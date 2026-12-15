@@ -1,3 +1,7 @@
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
+import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * WorldTreeSidebar — 世界树导航面板
  * 可折叠树形列表，支持展开/折叠、新建/删除
@@ -23,6 +27,10 @@ interface Props {
 }
 
 export default function WorldTreeSidebar({ projectId }: Props) {
+  const sfProjectCopy3 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+
   const {
     activeWorldId,
     setActiveWorld,
@@ -42,13 +50,13 @@ export default function WorldTreeSidebar({ projectId }: Props) {
       await createNode({
         projectId,
         parentId,
-        name: parentId ? '子位面' : '新世界',
+        name: parentId ? sfProjectCopy.text('/source_2189367afdca48f67d088904') : sfProjectCopy.text('/source_f98a0d9ceb51322b025fb376'),
         description: '',
         sortOrder: siblingCount,
         icon: parentId ? '🌀' : '🌍',
       })
     },
-    [projectId, nodes, createNode],
+    [projectId, nodes, createNode, sfProjectCopy],
   )
 
   // 折叠态：只显示图标列
@@ -58,7 +66,7 @@ export default function WorldTreeSidebar({ projectId }: Props) {
         <button
           onClick={() => setCollapsed(false)}
           className="p-1.5 rounded hover:bg-bg-hover text-text-muted hover:text-text-primary transition-colors"
-          title="展开世界树"
+          title={sfProjectCopy.text("/source_9f88fc1fedb432f707503f2d")}
         >
           <PanelLeftOpen className="w-3.5 h-3.5" />
         </button>
@@ -78,7 +86,7 @@ export default function WorldTreeSidebar({ projectId }: Props) {
         <button
           onClick={() => handleAddChild(null)}
           className="p-1 rounded hover:bg-bg-hover text-text-muted hover:text-accent mt-1"
-          title="新建世界"
+          title={sfProjectCopy3.text("/source_2b9ac544f74e64f443aad428")}
         >
           <Plus className="w-3 h-3" />
         </button>
@@ -90,19 +98,19 @@ export default function WorldTreeSidebar({ projectId }: Props) {
     <div className="w-40 shrink-0 border-r border-border bg-bg-elevated flex flex-col h-full">
       {/* 标题 */}
       <div className="flex items-center justify-between px-2 py-1.5 border-b border-border">
-        <span className="text-[10px] font-medium text-text-secondary">世界树</span>
+        <span className="text-[10px] font-medium text-text-secondary"><SfProjectMessage id="/source_04ed1145761716acd9cd63d7" /></span>
         <div className="flex items-center gap-0.5">
           <button
             onClick={() => handleAddChild(null)}
             className="p-1 rounded hover:bg-bg-hover text-text-muted hover:text-accent transition-colors"
-            title="新建根世界"
+            title={sfProjectCopy.text("/source_4a5a9f75a2474a1f1a7e470d")}
           >
             <Plus className="w-3 h-3" />
           </button>
           <button
             onClick={() => setCollapsed(true)}
             className="p-1 rounded hover:bg-bg-hover text-text-muted hover:text-text-primary transition-colors"
-            title="折叠"
+            title={sfProjectCopy.text("/source_84a07f292f1f78cc4d24cfe1")}
           >
             <PanelLeftClose className="w-3 h-3" />
           </button>
@@ -112,7 +120,7 @@ export default function WorldTreeSidebar({ projectId }: Props) {
       {/* 树列表 */}
       <div className="flex-1 overflow-y-auto py-0.5">
         {tree.length === 0 ? (
-          <div className="px-2 py-4 text-center text-text-muted text-[10px]">暂无世界</div>
+          <div className="px-2 py-4 text-center text-text-muted text-[10px]"><SfProjectMessage id="/source_6c05817321d3d27538554623" /></div>
         ) : (
           tree.map(node => (
             <TreeItem
@@ -147,6 +155,10 @@ interface TreeItemProps {
 function TreeItem({
   node, depth, activeId, onSelect, onAddChild, onDelete, onRename,
 }: TreeItemProps) {
+  const sfProjectCopy4 = useSfProjectCopy2()
+
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const dialog = useDialog()
   const [expanded, setExpanded] = useState(true)
   const [editing, setEditing] = useState(false)
@@ -213,14 +225,14 @@ function TreeItem({
           <button
             onClick={(e) => { e.stopPropagation(); setEditName(node.name); setEditing(true) }}
             className="p-0.5 rounded hover:bg-bg-base text-text-muted hover:text-text-primary"
-            title="重命名"
+            title={sfProjectCopy4.text("/source_dcaee84de60cd9aab46e165a")}
           >
             <Edit3 className="w-2.5 h-2.5" />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onAddChild(node.id!) }}
             className="p-0.5 rounded hover:bg-bg-base text-text-muted hover:text-accent"
-            title="新建子世界"
+            title={sfProjectCopy2.text("/source_e722c222b748f0d0ab4ee550")}
           >
             <Plus className="w-2.5 h-2.5" />
           </button>
@@ -228,15 +240,15 @@ function TreeItem({
             onClick={async (e) => {
               e.stopPropagation()
               const ok = await dialog.confirm({
-                title: `删除「${node.name}」及其所有子世界？`,
-                message: '此操作不可恢复。',
-                confirmText: '删除',
+                title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_430c1faa1397545b17d65ac9",`删除「${sfFeedbackP0}」及其所有子世界？`,{p0:sfFeedbackP0}))(`${(node.name)}`)),
+                message: renderSfFeedback(new SfFeedbackText("/source_278c3b3d3804e7898cbbbac8", '此操作不可恢复。')),
+                confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')),
                 tone: 'danger',
               })
               if (ok) onDelete(node.id!)
             }}
             className="p-0.5 rounded hover:bg-bg-base text-text-muted hover:text-red-400"
-            title="删除"
+            title={sfProjectCopy4.text("/source_8b419ccfd7946b7829bd38fb")}
           >
             <Trash2 className="w-2.5 h-2.5" />
           </button>

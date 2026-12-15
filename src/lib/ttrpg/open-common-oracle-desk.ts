@@ -1,3 +1,7 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { prepareModelCapacityV1 } from '../ai/model-capacity'
 import { verifyTtrpgOpenOracleJournalV1 } from './open-oracle-contract'
@@ -46,24 +50,24 @@ function projectCommonPacket(packet: Record<string, unknown>) {
   const describe = (fact: Record<string, unknown>) => {
     if (typeof fact.detail === 'string') return fact.detail
     const value = fact.canonicalValue
-    if (typeof value !== 'boolean' && typeof value !== 'number' && typeof value !== 'string') throw new Error('共同事实值无效')
-    const predicate = p.key(fact.predicateKey, 'common fact predicate'), label = Object.entries(predicates).find(([key]) => key === predicate)?.[1] ?? predicate
-    return p.key(fact.subjectRef, 'common fact subject') + ' · ' + label + '：' + scalar(value)
+    if (typeof value !== 'boolean' && typeof value !== 'number' && typeof value !== 'string') throw new SfProjectCopyError("/source_504f1e2eb00c746dcbfb112c", '共同事实值无效')
+    const predicate = p.key(fact.predicateKey, new SfForwardedCopy3("/source_15776f078a5cabafd20a011e",'common fact predicate')), label = Object.entries(predicates).find(([key]) => key === predicate)?.[1] ?? predicate
+    return p.key(fact.subjectRef, new SfForwardedCopy3("/source_0ee0b4be5d4a4f0bf0ec261b",'common fact subject')) + ' · ' + label + '：' + scalar(value)
   }
   const facts = [
-    ...p.list(packet.permittedFrozenFacts, 'common frozen facts', value => '发行版本资料：' + describe(p.object(value, 'common frozen fact')), 10000, 0),
-    ...p.list(packet.permittedSessionFacts, 'common session facts', value => '本局已确认记录：' + describe(p.object(value, 'common session fact')), 10000, 0),
+    ...p.list(packet.permittedFrozenFacts, 'common frozen facts', value => '发行版本资料：' + describe(p.object(value, new SfForwardedCopy2("/source_7b489e8ca9e80377eb02193e",'common frozen fact'))), 10000, 0),
+    ...p.list(packet.permittedSessionFacts, 'common session facts', value => '本局已确认记录：' + describe(p.object(value, new SfForwardedCopy2("/source_e8bf0d8cb097fc808907ec0c",'common session fact'))), 10000, 0),
   ]
   return { facts, entities: p.list(packet.permittedEntityRefs, 'common identities', value => {
-    const identity = p.object(value, 'common identity')
-    return { name: typeof identity.name === 'string' ? identity.name : p.key(identity.entityRef, 'common identity key'), kind: p.key(identity.kind, 'common identity kind') }
+    const identity = p.object(value, new SfForwardedCopy2("/source_967e6080a40338d0d1c24c8d",'common identity'))
+    return { name: typeof identity.name === 'string' ? identity.name : p.key(identity.entityRef, new SfForwardedCopy3("/source_6e7b4e2a3c2866a51dd97ce2",'common identity key')), kind: p.key(identity.kind, new SfForwardedCopy3("/source_f6347e2c6038c8df4c4a0d90",'common identity kind')) }
   }, 10000, 0) }
 }
 async function humanOperation<T>(operation: () => Promise<T>): Promise<T> {
   try { return await operation() } catch (error) {
-    if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1('共同事实进度已变化，请重新读取。')
-    if (error instanceof TtrpgOpenOracleReceiptPendingError) throw new Error('原共同审阅决定已保存，终验回执尚待补齐；请读取原进度。')
-    throw new Error('原共同操作尚未完成，请读取进度并核对身份、原记录、资料或模型配置。')
+    if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_eef4f4be97cae0ef51dc6ea5",'共同事实进度已变化，请重新读取。'))
+    if (error instanceof TtrpgOpenOracleReceiptPendingError) throw new SfProjectCopyError("/source_2b6990bd30ee998ca3eaf14e", '原共同审阅决定已保存，终验回执尚待补齐；请读取原进度。')
+    throw new SfProjectCopyError("/source_513850bca073db20b6b7dacb", '原共同操作尚未完成，请读取进度并核对身份、原记录、资料或模型配置。')
   }
 }
 async function envelope(sessionId: number, commandId: string) {
@@ -84,8 +88,8 @@ async function owner(input: Input) {
 }
 export async function readTtrpgOpenCommonOracleDeskV1(input: Input & { requestKey?: string }) {
   try { return await readDesk(input) } catch (error) {
-    if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1('共同事实进度在读取期间变化，请重新读取。')
-    throw new Error('当前不能读取本人的共同事实进度，请核对身份与原记录。')
+    if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_01ac884a95e75e56dbd86b33",'共同事实进度在读取期间变化，请重新读取。'))
+    throw new SfProjectCopyError("/source_a4fa3a970cb05d750cc71a21", '当前不能读取本人的共同事实进度，请核对身份与原记录。')
   }
 }
 async function readDesk(input: Input & { requestKey?: string }) {
@@ -98,7 +102,7 @@ async function readDesk(input: Input & { requestKey?: string }) {
   })
   const epoch = input.requestKey ? epochs.find(row => row.commonOracle!.requestKey === input.requestKey)
     : epochs.find(row => row.epochKey === run.coordination.activeEpochKey) ?? epochs[epochs.length - 1]
-  if (input.requestKey && !epoch) throw new Error('原共同请求不属于当前本人')
+  if (input.requestKey && !epoch) throw new SfProjectCopyError("/source_b199c055a53de13b60cfca45", '原共同请求不属于当前本人')
   const grant = epoch?.commonOracle, call = run.coordination.calls.find(row => row.requestKey === grant?.requestKey)
   const currentWindow = Boolean(epoch && epoch.status === 'active' && epoch.epochKey === run.coordination.activeEpochKey)
   const row = grant ? await db.agentRuns.get(grant.run.runId) : undefined
@@ -132,20 +136,20 @@ async function readDesk(input: Input & { requestKey?: string }) {
   if (grant && call) {
     try {
       const imported = !read ? await readTtrpgOpenImportedCallOwnerV1({ ...input, requestKey: grant.requestKey }) : null
-      if (imported && (imported.origin.sourceRunId !== grant.run.runId || imported.origin.contractHash !== grant.run.contractHash || imported.origin.contractJson !== grant.run.contractJson)) throw new Error('原共同请求的准确导入来源不一致')
+      if (imported && (imported.origin.sourceRunId !== grant.run.runId || imported.origin.contractHash !== grant.run.contractHash || imported.origin.contractJson !== grant.run.contractJson)) throw new SfProjectCopyError("/source_619446e036fefa3d2dd7ec3a", '原共同请求的准确导入来源不一致')
       const proof = read ? await verifyTtrpgOpenModelCallEvidenceV1({ ...read, call, mode: 'finish' }) : imported?.evidence
       if (proof) {
         const artifacts = [...new Map(proof.artifacts.map(row => [row.artifactKind + ':' + row.contentHash, row])).values()]
         const manifests = artifacts.flatMap(row => {
           if (row.artifactKind !== 'source-snapshot') return []
-          if (typeof row.content !== 'string') throw new Error('原完整共同工件不可用')
+          if (typeof row.content !== 'string') throw new SfProjectCopyError("/source_1227dbebdb7cf4b21d39cf8e", '原完整共同工件不可用')
           const value = JSON.parse(row.content) as Partial<TtrpgOpenInputEvidenceV1>
           return value.schema === 'storyforge.ttrpg-open-input-evidence' && value.manifest?.manifestHash === call.inputManifestHash ? [value as TtrpgOpenInputEvidenceV1] : []
         })
-        if (manifests.length !== 1) throw new Error('原共同输入证明不唯一')
+        if (manifests.length !== 1) throw new SfProjectCopyError("/source_bd9db6fb639959c3e4191cbf", '原共同输入证明不唯一')
         const snapshots = manifests[0].preflight.artifacts.filter(ref => ref.role === 'source-snapshot').map(ref => {
           const artifact = artifacts.find(row => row.artifactKind === ref.artifactKind && row.contentHash === ref.contentHash)
-          if (!artifact || typeof artifact.content !== 'string') throw new Error('缺少原完整共同资料')
+          if (!artifact || typeof artifact.content !== 'string') throw new SfProjectCopyError("/source_a6fff09c779e0ee3425b7c73", '缺少原完整共同资料')
           return { sourceKey: ref.sourceKey, content: (JSON.parse(artifact.content) as { content: unknown }).content }
         })
         const delivered = await reviewTtrpgOpenCommonOracleDeliveryV1({ basis: grant.basis, content: loaded.content, snapshots })
@@ -154,10 +158,10 @@ async function readDesk(input: Input & { requestKey?: string }) {
           const refs = imported.origin.events.flatMap(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
             && event.payload.stepId === call.stepId && event.payload.attempt === call.attempt ? [event.payload] : [])
           const hashes = [...new Set(refs.map(row => row.contentHash))]
-          if (hashes.length > 1 || hashes.length === 1 && call.responseArtifactHash !== null && call.responseArtifactHash !== hashes[0]) throw new Error('原共同回答存在冲突')
+          if (hashes.length > 1 || hashes.length === 1 && call.responseArtifactHash !== null && call.responseArtifactHash !== hashes[0]) throw new SfProjectCopyError("/source_1ea6ffd3a0267c84dda6fa48", '原共同回答存在冲突')
           if (hashes.length === 1) {
             const text = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'raw-response', contentHash: hashes[0] })
-            if (refs.some(row => row.byteLength !== new TextEncoder().encode(text).byteLength)) throw new Error('原共同回答字节不完整')
+            if (refs.some(row => row.byteLength !== new TextEncoder().encode(text).byteLength)) throw new SfProjectCopyError("/source_99db5529777401fad0a91a2f", '原共同回答字节不完整')
             historicalResponse = { text }
           }
         }
@@ -168,17 +172,17 @@ async function readDesk(input: Input & { requestKey?: string }) {
   let unavailable = '', catalog: Array<{ oracleSourceRef: TtrpgOpenSourceRefV1; question: string; audience: 'public' | 'party'; contentHash: string; snapshotHash: string | null; result: string; facts: string[];
     recipients: string[]; entities: Array<{ name: string; kind: string }> }> = []
   try {
-    if (!loaded.content.campaign.runtimePolicy.enabled) throw new Error('冻结作品尚未启用模型咨询。')
+    if (!loaded.content.campaign.runtimePolicy.enabled) throw new SfProjectCopyError("/source_66f9303b9591c9ae984d2702", '冻结作品尚未启用模型咨询。')
     assertTtrpgOpenCommonOracleEpochAuthorityV1(runtime, input.viewerKey)
     assertTtrpgOpenOracleInterpretationSlotV1(runtime, run.worldTime.worldTurn)
-    if (run.coordination.activeEpochKey) throw new Error('请先处理并结束原来的活动窗口。')
+    if (run.coordination.activeEpochKey) throw new SfProjectCopyError("/source_2babf5d5620e633da43f27ea", '请先处理并结束原来的活动窗口。')
     const source = await loadTtrpgOpenCommonOracleContextV1({ ...input, actorKey: 'gm' })
     catalog = source.directory.map(item => {
-      const packet = p.object(source.resources.find(row => row.suffix === item.suffix)!.value, 'common source packet')
+      const packet = p.object(source.resources.find(row => row.suffix === item.suffix)!.value, new SfForwardedCopy2("/source_42f04cd5a71137d6cb1c15f7",'common source packet'))
       const oracle = run.oracleReceipts!.find(row => stable(row.sourceRef) === stable(item.oracleSourceRef))!, outcome = oracle.resolution.outcome.rawResult
       const table = loaded.content.rulePack.content.oracles.find(row => row.oracleKey === oracle.resolution.outcome.oracleKey)!
       const result = typeof outcome === 'string' ? ({ yes: '是', 'yes-but': '是，但是…', 'no-but': '否，但是…', no: '否' }[outcome]) : table.entries?.find(row => row.entryKey === outcome.entryKey)?.text ?? '原结果已保存'
-      return { oracleSourceRef: item.oracleSourceRef, question: item.question, audience: p.oneOf(item.audience, ['public', 'party'], 'common audience'), contentHash: item.contentHash,
+      return { oracleSourceRef: item.oracleSourceRef, question: item.question, audience: p.oneOf(item.audience, ['public', 'party'], new SfForwardedCopy2("/source_fc53fdb69a7008e7246dadac",'common audience')), contentHash: item.contentHash,
         snapshotHash: item.snapshotHash, result, ...projectCommonPacket(packet), recipients: item.recipientActorKeys }
     })
     if (!catalog.length) unavailable = '还没有全体当前角色共同可读的原咨询。'
@@ -209,33 +213,33 @@ async function readDesk(input: Input & { requestKey?: string }) {
 
 async function original(input: Input & { requestKey: string }) {
   const page = await readTtrpgOpenCommonOracleDeskV1(input), request = page?.request
-  if (!page || !request || request.requestKey !== input.requestKey) throw new Error('请重新读取本人的准确原共同请求。')
+  if (!page || !request || request.requestKey !== input.requestKey) throw new SfProjectCopyError("/source_f52b1d71d4206c3833da8d93", '请重新读取本人的准确原共同请求。')
   const loaded = await owner(input), epoch = loaded?.runtime.openRun!.coordination.epochs.find(row => row.epochKey === request.epochKey)
-  if (!loaded || !epoch?.commonOracle) throw new Error('当前不能处理原共同请求。')
+  if (!loaded || !epoch?.commonOracle) throw new SfProjectCopyError("/source_1ccf7ee0fe05de962953205c", '当前不能处理原共同请求。')
   assertTtrpgOpenCommonOracleArchiveReaderV1(loaded.runtime, epoch, input.viewerKey)
   await loaded.assertCurrent()
   return { page, request, loaded, epoch, read: { ...input, runId: epoch.commonOracle.run.runId } }
 }
 async function requestDesk(input: Input & Transport & { expectedSequence: number; submissionKey: string; oracleSourceRef: TtrpgOpenSourceRefV1;
   contentHash: string; snapshotHash: string | null; maximumCostUsd: number; decision: 'request-this-one-common-oracle-candidate'; onAuthorized?: (requestKey: string) => void | Promise<void> }) {
-  if (input.signal?.aborted) throw new Error('本次共同请求已停止。')
+  if (input.signal?.aborted) throw new SfProjectCopyError("/source_537524b7b1009c9de1a60352", '本次共同请求已停止。')
   const page = await readTtrpgOpenCommonOracleDeskV1(input), selected = page?.catalog.find(row => stable(row.oracleSourceRef) === stable(input.oracleSourceRef))
   if (input.decision !== 'request-this-one-common-oracle-candidate' || !/^[A-Za-z0-9._-]{1,96}$/.test(input.submissionKey) || !page?.canRequest
-    || page.sequence !== input.expectedSequence || selected?.contentHash !== input.contentHash || selected.snapshotHash !== input.snapshotHash) throw new Error('请重新核对原共同咨询、资料、进度和一次明确授权。')
-  if (!input.aiConfig && !input.runAI) throw new Error('请先配置本次模型。')
+    || page.sequence !== input.expectedSequence || selected?.contentHash !== input.contentHash || selected.snapshotHash !== input.snapshotHash) throw new SfProjectCopyError("/source_043acf3e4ac9199b44041e09", '请重新核对原共同咨询、资料、进度和一次明确授权。')
+  if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_bfbc80bee9c22816c8712416", '请先配置本次模型。')
   const loaded = await owner(input)
-  if (!loaded || loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1('共同事实准备期间进度已变化。')
+  if (!loaded || loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_8a5e2fb5c1049cabeb813a23",'共同事实准备期间进度已变化。'))
   const maximumOutputTokens = Math.min(requireFixedBudgetValueV1(getAgentSkillV1('prose.ttrpg-open-common-oracle-interpret').maxOutputTokens), loaded.content.campaign.runtimePolicy.maximumOutputTokens)
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, { category: 'runtime.ttrpg-open.common-oracle-interpret', projectId: input.scope.projectId,
     configOverrides: { maxTokens: maximumOutputTokens }, contextOverflowPolicy: 'reject' }) : null
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' } : { provider: resolved!.config.provider, model: resolved!.config.model }
-  if (modelIdentity.provider === 'poe') throw new Error('当前模型不支持本次输出上限。')
+  if (modelIdentity.provider === 'poe') throw new SfProjectCopyError("/source_149eec376f47e401c05d6c9d", '当前模型不支持本次输出上限。')
   if (resolved) resolved.config = await prepareModelCapacityV1(resolved.config)
   const maximumInputTokens = Math.max(1, loaded.runtime.epochBudget.maximumTokens - maximumOutputTokens)
   const authorized = await startTtrpgOpenCommonOracleWindowV1({ ...input, sessionId: input.sessionId, commandId: 'common.oracle.desk.' + input.submissionKey,
     baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash, oracleInputHash: input.contentHash, modelIdentity, basisVersion: 2,maximumInputTokens, maximumOutputTokens })
   await input.onAuthorized?.(authorized.requestKey)
-  if (input.signal?.aborted) throw new Error('原共同窗口已保留，请读取进度并明确收尾。')
+  if (input.signal?.aborted) throw new SfProjectCopyError("/source_a27357a4bece832e6691b691", '原共同窗口已保留，请读取进度并明确收尾。')
   const read = { ...input, runId: authorized.runId, requestKey: authorized.requestKey }
   await prepareTtrpgOpenCommonOracleInputV1(read)
   await executeTtrpgOpenCommonOracleRequestV1(read)
@@ -243,7 +247,7 @@ async function requestDesk(input: Input & Transport & { expectedSequence: number
 }
 async function resumeDesk(input: Input & Transport & { requestKey: string }) {
   const f = await original(input)
-  if (!f.request.local || !f.request.canResume) throw new Error('只能明确继续本人的原本地未发送共同请求。')
+  if (!f.request.local || !f.request.canResume) throw new SfProjectCopyError("/source_037d232ab24e7d034a78e5e0", '只能明确继续本人的原本地未发送共同请求。')
   const read = { ...input, ...f.read }
   await prepareTtrpgOpenCommonOracleInputV1(read)
   const result = await executeTtrpgOpenCommonOracleRequestV1(read)
@@ -251,14 +255,14 @@ async function resumeDesk(input: Input & Transport & { requestKey: string }) {
 }
 async function reviewDesk(input: Input & { requestKey: string; candidateHash: string; interpretationDecision: 'accept' | 'reject'; interpretationReason: string | null;
   choices: TtrpgOpenOracleReviewChoiceV1[]; decision: 'reviewed-this-original-common-oracle-candidate' }) {
-  if (input.decision !== 'reviewed-this-original-common-oracle-candidate') throw new Error('请明确审阅本版本共同解释与每项事实。')
+  if (input.decision !== 'reviewed-this-original-common-oracle-candidate') throw new SfProjectCopyError("/source_12927bb4165f541af46fe11e", '请明确审阅本版本共同解释与每项事实。')
   const f = await original(input)
-  if (!f.request.local || !f.request.canReview && !f.request.committed || (f.request.candidate?.candidateHash ?? f.request.committedHash) !== input.candidateHash) throw new Error('原共同候选不可确认，请读取原状态。')
+  if (!f.request.local || !f.request.canReview && !f.request.committed || (f.request.candidate?.candidateHash ?? f.request.committedHash) !== input.candidateHash) throw new SfProjectCopyError("/source_808ae672b0e3411386807285", '原共同候选不可确认，请读取原状态。')
   return reviewTtrpgOpenCommonOracleCandidateV1({ ...input, ...f.read, ...await envelope(input.sessionId, 'common.oracle.desk.review') })
 }
 async function repairDesk(input: Input & { requestKey: string }) {
   const f = await original(input)
-  if (!f.request.local) throw new Error('历史共同请求不恢复本地执行或修复权。')
+  if (!f.request.local) throw new SfProjectCopyError("/source_0f0204bab4c1615c9984c295", '历史共同请求不恢复本地执行或修复权。')
   if (f.request.canRepairReview) { await reconcileTtrpgOpenOracleFactRunV1({ ...f.read, candidateHash: f.request.committedHash! }); return }
   if (f.request.canRepairStop) {
     if (f.request.status === 'authorized') await finishTtrpgOpenEmptyCommonOracleWindowV1({ ...input, epochKey: f.epoch.epochKey, decision: 'close-this-empty-common-oracle-window' })
@@ -266,15 +270,15 @@ async function repairDesk(input: Input & { requestKey: string }) {
     return
   }
   if (f.request.canRepairResponse) { await repairTtrpgOpenCommonOracleResponseReceiptV1(f.read); return }
-  throw new Error('原共同请求没有可补齐的回执。')
+  throw new SfProjectCopyError("/source_26416eb691a961511512a477", '原共同请求没有可补齐的回执。')
 }
 export async function finishTtrpgOpenCommonOracleDeskV1(input: Parameters<typeof finishOriginal>[0]) { await humanOperation(() => finishOriginal(input)) }
 async function finishOriginal(input: Input & { requestKey: string; decision: 'discard-this-common-oracle-request-and-close-window' }) {
-  if (input.decision !== 'discard-this-common-oracle-request-and-close-window') throw new Error('请明确放弃原共同请求并结束窗口。')
+  if (input.decision !== 'discard-this-common-oracle-request-and-close-window') throw new SfProjectCopyError("/source_cb5c981d36ad8e1b8b83e698", '请明确放弃原共同请求并结束窗口。')
   let f = await original(input)
-  if (f.request.committed) throw new Error('原共同事实已有明确决定，请核对回执后结束窗口。')
+  if (f.request.committed) throw new SfProjectCopyError("/source_780e61aac94962b41e74b65d", '原共同事实已有明确决定，请核对回执后结束窗口。')
   if (f.request.canRepairStop) return reconcileTtrpgOpenStoppedCommonOracleV1(f.read)
-  if (!f.request.canFinish) throw new Error('当前原共同请求不能按本地停止路径结束。')
+  if (!f.request.canFinish) throw new SfProjectCopyError("/source_93aba1b372798fd9a19ece36", '当前原共同请求不能按本地停止路径结束。')
   if (f.request.status === 'authorized') return finishTtrpgOpenEmptyCommonOracleWindowV1({ ...input, epochKey: f.epoch.epochKey, decision: 'close-this-empty-common-oracle-window' })
   if (f.request.status === 'dispatched' && f.request.observed) { await repairTtrpgOpenCommonOracleResponseReceiptV1(f.read); f = await original(input) }
   if (f.request.status === 'dispatched') return abandonTtrpgOpenCommonOracleWaitV1({ ...f.read, decision: 'abandon-wait-as-unknown' })
@@ -282,7 +286,7 @@ async function finishOriginal(input: Input & { requestKey: string; decision: 'di
 }
 async function closeDesk(input: Input & { requestKey: string; decision: 'close-this-reviewed-common-oracle-window' }) {
   const f = await original(input)
-  if (input.decision !== 'close-this-reviewed-common-oracle-window' || !f.request.local || !f.request.committed) throw new Error('请先处理原共同审阅与终验。')
+  if (input.decision !== 'close-this-reviewed-common-oracle-window' || !f.request.local || !f.request.committed) throw new SfProjectCopyError("/source_0e33de5ba82c5d16a47c124b", '请先处理原共同审阅与终验。')
   return closeTtrpgOpenReviewedCommonOracleWindowV1({ ...input, epochKey: f.epoch.epochKey })
 }
 async function archiveDesk(input: Input & { requestKey: string; decision: 'archive-this-unresumable-common-oracle-window' }) {

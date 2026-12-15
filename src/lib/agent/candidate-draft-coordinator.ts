@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText, projectCopyErrorMessage, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * WEH-0D · local candidate draft persistence coordinator.
  *
@@ -18,7 +19,7 @@ export function selectCandidateDraftItemsV1(text: string, acceptedKeys: Iterable
   return payload.filter(item => item && typeof item === 'object' && accepted.has(item.stableKey))
 }
 
-export class CandidateDraftSyncErrorV1 extends Error {
+export class CandidateDraftSyncErrorV1 extends ProjectCopyDiagnosticError {
   readonly key: string
   readonly cause: unknown
 
@@ -26,7 +27,7 @@ export class CandidateDraftSyncErrorV1 extends Error {
     const detail = cause instanceof Error && cause.message.trim()
       ? cause.message
       : String(cause)
-    super(`候选草稿尚未同步，已阻止后续操作：${detail}`)
+    super(new ProjectCopyText('/source_1067123edfa161f3ee91c541', `候选草稿尚未同步，已阻止后续操作：${detail}`, { p0: projectCopyErrorMessage(cause) ?? detail }))
     this.name = 'CandidateDraftSyncErrorV1'
     this.key = key
     this.cause = cause
@@ -50,7 +51,7 @@ const entries = new Map<string, CandidateDraftEntryV1>()
 
 function normalizeKey(key: string): string {
   const normalized = key.trim()
-  if (!normalized) throw new Error('Candidate draft key 不能为空')
+  if (!normalized) throw new SfProjectCopyError("/source_dfd0b3a550359de88e107a1b", 'Candidate draft key 不能为空')
   return normalized
 }
 
@@ -198,7 +199,7 @@ export function candidateDraftDiagnosticsV1(): Array<{
 
 /** Test-only reset. In-flight browser storage operations cannot be cancelled. */
 export function resetCandidateDraftCoordinatorForTestsV1(): void {
-  if (import.meta.env.PROD) throw new Error('生产环境不能重置 CandidateDraftCoordinator')
+  if (import.meta.env.PROD) throw new SfProjectCopyError("/source_dcd3ea317cddb18cfddfd4c6", '生产环境不能重置 CandidateDraftCoordinator')
   for (const entry of entries.values()) clearTimer(entry)
   entries.clear()
 }

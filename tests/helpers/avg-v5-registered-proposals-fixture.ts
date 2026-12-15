@@ -21,7 +21,7 @@ import type { ProductBuildArtifactRecordV1 } from '../../src/lib/types'
 /** All domain rows come from public author/production/Harness commands. The
  * caller opens only the closed feature fence in isolated fake-indexeddb data;
  * original model bytes travel through the real configured runner and HTTP. */
-export async function avgV5RegisteredProposalsFixture(options:{malformed?:boolean;missingGeneratedProof?:boolean;onResponse?:()=>Promise<void>;
+export async function avgV5RegisteredProposalsFixture(options:{locale?:'en';malformed?:boolean;missingGeneratedProof?:boolean;onResponse?:()=>Promise<void>;
   imageResponse?:(body:Record<string,unknown>,index:number)=>Promise<Response>;imageAdapterId?:AvgImageAdapterIdV4;imageProcessing?:AvgImageProcessingPlan;progress?:(phase:string)=>void}={}){
   options.progress?.('owner:begin')
   const {owner,author,brief}=await avgV5FormalFixture(),calls:Array<{body:any;packet:any}>=[],imageCalls:Array<Record<string,unknown>>=[]
@@ -48,6 +48,7 @@ export async function avgV5RegisteredProposalsFixture(options:{malformed?:boolea
   brief.avgVisualPlanning.imageBinding={...image.binding,endpointRouteHash:image.endpointRouteHash}
   if(options.imageProcessing)brief.avgVisualPlanning.imageProcessing=structuredClone(options.imageProcessing)
   brief.productionBudget=avgVisualPlanningBudgetV5(brief);brief.completionContract.requiredGateIds=avgVisualPlanningGateIdsV5(brief)
+  if(options.locale)brief.instructionLocale=options.locale
   const parsed=parseProductProductionBriefV3(brief)
   const saved=await executeProductProductionCommand({scope:owner.scope,productionId:owner.productionId,command:{type:'save-brief-revision',commandId:'v5.actual.save',
     expectedStateRevision:owner.details.production.stateRevision,parentRevision:owner.details.brief!.revision,brief:parsed}})

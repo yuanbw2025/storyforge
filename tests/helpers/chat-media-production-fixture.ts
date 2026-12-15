@@ -1,4 +1,5 @@
-import {DEFAULT_CHAT_VISUAL_INTENT_V2} from '../../src/lib/character-interaction/visual-intent'
+import type { LangCode } from '../../src/i18n/catalog'
+import {createDefaultChatVisualIntentV2} from '../../src/lib/character-interaction/visual-intent'
 import type {ChatVisualContextV1} from '../../src/lib/character-interaction/visual-design'
 import type {ChatExperienceInfoV1} from '../../src/lib/character-interaction/experience-info'
 import {previewChatCharacterCardV2} from '../../src/lib/character-interaction/character-card'
@@ -12,24 +13,24 @@ import {runProductProductionUntilBlockedV1} from '../../src/lib/product-producti
 import {confirmChatSituationDecisionV1, readProductProductionDetailsV1} from '../../src/lib/product-production/service'
 import {seedChatNarrativeProductionFixture, chatSituationCandidatesFixture, chatOpeningDevelopmentReviewFixture, chatOpeningPerspectiveReviewFixture} from './chat-narrative-production-fixture'
 
-export async function seedIllustratedChatBriefFixture(privateCast?: 'only', experienceInfo?: ChatExperienceInfoV1, contextual = false) {
+export async function seedIllustratedChatBriefFixture(privateCast?: 'only', experienceInfo?: ChatExperienceInfoV1, contextual = false, locale: LangCode = 'zh-CN') {
   const cardOrigin = privateCast === 'only' ? (await previewChatCharacterCardV2({bytes: new TextEncoder().encode(JSON.stringify(chatCharacterCardFixture())).buffer, fileName: 'card.json'})).origin : undefined
   const f = await seedChatNarrativeProductionFixture({privateCast, cardOrigin, experienceInfo})
   const characterKey = f.source.participants[0].characterKey
-  const settings = {...f.settings, visuals: contextual ? structuredClone(DEFAULT_CHAT_VISUAL_INTENT_V2) : {version: 1 as const,
+  const settings = {...f.settings, visuals: contextual ? createDefaultChatVisualIntentV2(locale) : {version: 1 as const,
     characters: [{characterKey, description: '银灰短发，蓝色围裙，手里没有任何物品。'}], openingBackground: '无人的木屋，明亮窗户，整洁木桌。'}}
   const confirmed = await saveChatDraftV1(f.scope, f.confirmed.revision, settings)
   const starting = await suggestProductStartingPoints({scope: f.scope, worldReleaseId: confirmed.worldReleaseId!})
-  const brief = await draftProductProductionBriefV3({scope: f.scope, worldReleaseId: confirmed.worldReleaseId!,
+  const brief = await draftProductProductionBriefV3({locale, scope: f.scope, worldReleaseId: confirmed.worldReleaseId!,
     suggestionKey: starting.suggestions[0].suggestionKey, productType: 'character-interaction', characterChat: settings,
     playerRole: settings.playerRole, openingSituation: settings.openingSituation, visualLevel: 'key-scenes', audioLevel: 'none'})
   return {...f, confirmed, settings, brief}
 }
 
 /** Synthetic text and procedural images exercise production authority, not artistic quality. */
-export async function seedChatMediaConfirmationFixture(experienceInfo?: ChatExperienceInfoV1, contextual = false,
+export async function seedChatMediaConfirmationFixture(experienceInfo?: ChatExperienceInfoV1, contextual = false, locale: LangCode = 'zh-CN',
   stopAt: 'opening' | 'media' = 'media') {
-  const f = await seedIllustratedChatBriefFixture('only', experienceInfo, contextual), {scope, brief} = f
+  const f = await seedIllustratedChatBriefFixture('only', experienceInfo, contextual, locale), {scope, brief} = f
   const created = await executeProductProductionCommand({scope, command: {type: 'create-intent', commandId: 'pictures.create',
     productionKey: 'chat.pictures-fixture', productType: 'character-interaction', worldReleaseId: f.confirmed.worldReleaseId!, userText: '图片确认工程验证'}})
   if (!created.ok) throw new Error('fixture creation failed')
@@ -43,8 +44,9 @@ export async function seedChatMediaConfirmationFixture(experienceInfo?: ChatExpe
   let injectedCalls = 0
   const textRequests: string[] = []
   const runText: ProductionTextRunnerV1 = async request => {
-    const situation = request.system.includes('初始情境编辑'), review = request.system.includes('开场的语义审查者')
-    const design = request.system.includes('美术设计师')
+    const situation = /初始情境编辑|edit initial situations for character chat/.test(request.system)
+    const review = /开场的语义审查者|review the semantics of (?:actual )?character-chat opening/.test(request.system)
+    const design = /美术设计师|art designer for a character-chat work/.test(request.system)
     if (!situation && !review && !design) throw new Error('Unexpected fixture model call')
     injectedCalls++
     textRequests.push(JSON.stringify(request))

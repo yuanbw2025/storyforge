@@ -1,0 +1,432 @@
+{
+  "sourceBase": "90272a079757a27ea33553e4597e00bd12ca3065",
+  "source": "src/components/project/InspirationPanel.tsx",
+  "sourceSHA256": "dadd0543f52f6bf94baebade924c28f7503e1875e072da07631df5af3943f37d",
+  "rows": [
+    {
+      "input": {
+        "mode": "single",
+        "inspiration": " Original inspiration 原文 \n",
+        "result": {
+          "worldview": {
+            "worldOrigin": "Author field 原文 worldOrigin",
+            "powerHierarchy": "Author field 原文 powerHierarchy",
+            "continentLayout": "Author field 原文 continentLayout",
+            "climateByRegion": "Author field 原文 climateByRegion",
+            "races": "Author field 原文 races",
+            "factionLayout": "Author field 原文 factionLayout",
+            "historyOverview": "Author field 原文 historyOverview",
+            "entryCondition": "Author field 原文 entryCondition",
+            "powerRestriction": "Author field 原文 powerRestriction"
+          },
+          "history": {
+            "overview": "Author history 原文"
+          },
+          "storyCore": {
+            "logline": "Author logline 原文",
+            "theme": "Author theme 原文",
+            "centralConflict": "Author conflict 原文",
+            "plotPattern": "",
+            "mainPlot": "Author plot 原文"
+          },
+          "characters": [
+            {
+              "name": "Author name 原文",
+              "roleWeight": "main",
+              "moralAxis": "good",
+              "orderAxis": "lawful",
+              "shortDescription": "Author description 原文",
+              "homeWorld": "Original harbor 原文",
+              "isCrossWorld": true
+            }
+          ]
+        },
+        "mwResult": null,
+        "preparationResult": null
+      },
+      "markdown": "# 当前作品 — 灵感反推结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 世界观\n- 世界来源：Author field 原文 worldOrigin\n- 力量体系：Author field 原文 powerHierarchy\n- 地貌分布：Author field 原文 continentLayout\n- 世界历史：Author history 原文\n- 势力分布：Author field 原文 factionLayout\n\n## 故事核心\n- 一句话：Author logline 原文\n- 主题：Author theme 原文\n- 核心冲突：Author conflict 原文\n- 主线：Author plot 原文\n\n## 初始角色\n- **Author name 原文**（主要 · 守序善良）：Author description 原文",
+      "filename": "当前作品-灵感反推.md"
+    },
+    {
+      "input": {
+        "mode": "single",
+        "activeWork": {
+          "title": "Author title 原文"
+        },
+        "inspiration": " Original inspiration 原文 \n",
+        "result": {
+          "worldview": {
+            "worldOrigin": "Author field 原文 worldOrigin",
+            "powerHierarchy": "Author field 原文 powerHierarchy",
+            "continentLayout": "Author field 原文 continentLayout",
+            "climateByRegion": "Author field 原文 climateByRegion",
+            "races": "Author field 原文 races",
+            "factionLayout": "Author field 原文 factionLayout",
+            "historyOverview": "Author field 原文 historyOverview",
+            "entryCondition": "Author field 原文 entryCondition",
+            "powerRestriction": "Author field 原文 powerRestriction"
+          },
+          "history": {
+            "overview": "Author history 原文"
+          },
+          "storyCore": {
+            "logline": "Author logline 原文",
+            "theme": "Author theme 原文",
+            "centralConflict": "Author conflict 原文",
+            "plotPattern": "",
+            "mainPlot": "Author plot 原文"
+          },
+          "characters": [
+            {
+              "name": "Author name 原文",
+              "roleWeight": "main",
+              "moralAxis": "good",
+              "orderAxis": "lawful",
+              "shortDescription": "Author description 原文",
+              "homeWorld": "Original harbor 原文",
+              "isCrossWorld": true
+            }
+          ]
+        },
+        "mwResult": null,
+        "preparationResult": null
+      },
+      "markdown": "# Author title 原文 — 灵感反推结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 世界观\n- 世界来源：Author field 原文 worldOrigin\n- 力量体系：Author field 原文 powerHierarchy\n- 地貌分布：Author field 原文 continentLayout\n- 世界历史：Author history 原文\n- 势力分布：Author field 原文 factionLayout\n\n## 故事核心\n- 一句话：Author logline 原文\n- 主题：Author theme 原文\n- 核心冲突：Author conflict 原文\n- 主线：Author plot 原文\n\n## 初始角色\n- **Author name 原文**（主要 · 守序善良）：Author description 原文",
+      "filename": "Author title 原文-灵感反推.md"
+    },
+    {
+      "input": {
+        "mode": "multiworld",
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": {
+          "storyCore": {
+            "logline": "Author logline 原文",
+            "theme": "Author theme 原文",
+            "centralConflict": "Author conflict 原文",
+            "plotPattern": "",
+            "mainPlot": "Author plot 原文"
+          },
+          "worlds": [
+            {
+              "name": "Harbor",
+              "type": "primary",
+              "worldOrigin": "Author field 原文 worldOrigin",
+              "powerHierarchy": "Author field 原文 powerHierarchy",
+              "continentLayout": "Author field 原文 continentLayout",
+              "climateByRegion": "Author field 原文 climateByRegion",
+              "races": "Author field 原文 races",
+              "factionLayout": "Author field 原文 factionLayout",
+              "historyOverview": "Author field 原文 historyOverview",
+              "entryCondition": "Author field 原文 entryCondition",
+              "powerRestriction": "Author field 原文 powerRestriction"
+            }
+          ],
+          "characters": [
+            {
+              "name": "Author name 原文",
+              "roleWeight": "main",
+              "moralAxis": "good",
+              "orderAxis": "lawful",
+              "shortDescription": "Author description 原文",
+              "homeWorld": "Original harbor 原文",
+              "isCrossWorld": true
+            }
+          ]
+        },
+        "preparationResult": null
+      },
+      "markdown": "# 当前作品 — 灵感反推结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 故事主线\n- 一句话：Author logline 原文\n- 主题：Author theme 原文\n- 核心冲突：Author conflict 原文\n- 主线：Author plot 原文\n\n## 世界 1：Harbor（primary）\n- 世界来源：Author field 原文 worldOrigin\n- 力量体系：Author field 原文 powerHierarchy\n- 地貌分布：Author field 原文 continentLayout\n- 世界历史：Author field 原文 historyOverview\n- 势力分布：Author field 原文 factionLayout\n- 进入条件：Author field 原文 entryCondition\n- 能力限制：Author field 原文 powerRestriction\n\n## 初始角色\n- **Author name 原文**（主要 · 守序善良 · 跨世界）：Author description 原文",
+      "filename": "当前作品-灵感反推.md"
+    },
+    {
+      "input": {
+        "mode": "multiworld",
+        "activeWork": {
+          "title": "Author title 原文"
+        },
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": {
+          "storyCore": {
+            "logline": "Author logline 原文",
+            "theme": "Author theme 原文",
+            "centralConflict": "Author conflict 原文",
+            "plotPattern": "",
+            "mainPlot": "Author plot 原文"
+          },
+          "worlds": [
+            {
+              "name": "Harbor",
+              "type": "primary",
+              "worldOrigin": "Author field 原文 worldOrigin",
+              "powerHierarchy": "Author field 原文 powerHierarchy",
+              "continentLayout": "Author field 原文 continentLayout",
+              "climateByRegion": "Author field 原文 climateByRegion",
+              "races": "Author field 原文 races",
+              "factionLayout": "Author field 原文 factionLayout",
+              "historyOverview": "Author field 原文 historyOverview",
+              "entryCondition": "Author field 原文 entryCondition",
+              "powerRestriction": "Author field 原文 powerRestriction"
+            }
+          ],
+          "characters": [
+            {
+              "name": "Author name 原文",
+              "roleWeight": "main",
+              "moralAxis": "good",
+              "orderAxis": "lawful",
+              "shortDescription": "Author description 原文",
+              "homeWorld": "Original harbor 原文",
+              "isCrossWorld": true
+            }
+          ]
+        },
+        "preparationResult": null
+      },
+      "markdown": "# Author title 原文 — 灵感反推结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 故事主线\n- 一句话：Author logline 原文\n- 主题：Author theme 原文\n- 核心冲突：Author conflict 原文\n- 主线：Author plot 原文\n\n## 世界 1：Harbor（primary）\n- 世界来源：Author field 原文 worldOrigin\n- 力量体系：Author field 原文 powerHierarchy\n- 地貌分布：Author field 原文 continentLayout\n- 世界历史：Author field 原文 historyOverview\n- 势力分布：Author field 原文 factionLayout\n- 进入条件：Author field 原文 entryCondition\n- 能力限制：Author field 原文 powerRestriction\n\n## 初始角色\n- **Author name 原文**（主要 · 守序善良 · 跨世界）：Author description 原文",
+      "filename": "Author title 原文-灵感反推.md"
+    },
+    {
+      "input": {
+        "mode": "organize",
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": null,
+        "preparationResult": {
+          "summary": "Original model 原文",
+          "authorMaterial": "Original model 原文 Material",
+          "proposals": [
+            {
+              "title": "Original model 原文 Title 1",
+              "content": "Original model 原文 Content 1"
+            }
+          ],
+          "openQuestions": []
+        }
+      },
+      "markdown": "# 当前作品 — 轻量整理结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 整理与判断\nOriginal model 原文\n## 作者原有内容\nOriginal model 原文 Material\n## Original model 原文 Title 1\nOriginal model 原文 Content 1",
+      "filename": "当前作品-轻量整理.md"
+    },
+    {
+      "input": {
+        "mode": "organize",
+        "activeWork": {
+          "title": "Author title 原文"
+        },
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": null,
+        "preparationResult": {
+          "summary": "Original model 原文",
+          "authorMaterial": "Original model 原文 Material",
+          "proposals": [
+            {
+              "title": "Original model 原文 Title 1",
+              "content": "Original model 原文 Content 1"
+            }
+          ],
+          "openQuestions": []
+        }
+      },
+      "markdown": "# Author title 原文 — 轻量整理结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 整理与判断\nOriginal model 原文\n## 作者原有内容\nOriginal model 原文 Material\n## Original model 原文 Title 1\nOriginal model 原文 Content 1",
+      "filename": "Author title 原文-轻量整理.md"
+    },
+    {
+      "input": {
+        "mode": "compare",
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": null,
+        "preparationResult": {
+          "summary": "Original model 原文",
+          "authorMaterial": "Original model 原文 Material",
+          "proposals": [
+            {
+              "title": "Original model 原文 Title 1",
+              "content": "Original model 原文 Content 1"
+            },
+            {
+              "title": "Original model 原文 Title 2",
+              "content": "Original model 原文 Content 2"
+            }
+          ],
+          "openQuestions": []
+        }
+      },
+      "markdown": "# 当前作品 — 方向比较结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 整理与判断\nOriginal model 原文\n## 作者原有内容\nOriginal model 原文 Material\n## Original model 原文 Title 1\nOriginal model 原文 Content 1\n## Original model 原文 Title 2\nOriginal model 原文 Content 2",
+      "filename": "当前作品-方向比较.md"
+    },
+    {
+      "input": {
+        "mode": "compare",
+        "activeWork": {
+          "title": "Author title 原文"
+        },
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": null,
+        "preparationResult": {
+          "summary": "Original model 原文",
+          "authorMaterial": "Original model 原文 Material",
+          "proposals": [
+            {
+              "title": "Original model 原文 Title 1",
+              "content": "Original model 原文 Content 1"
+            },
+            {
+              "title": "Original model 原文 Title 2",
+              "content": "Original model 原文 Content 2"
+            }
+          ],
+          "openQuestions": []
+        }
+      },
+      "markdown": "# Author title 原文 — 方向比较结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 整理与判断\nOriginal model 原文\n## 作者原有内容\nOriginal model 原文 Material\n## Original model 原文 Title 1\nOriginal model 原文 Content 1\n## Original model 原文 Title 2\nOriginal model 原文 Content 2",
+      "filename": "Author title 原文-方向比较.md"
+    },
+    {
+      "input": {
+        "mode": "deepen",
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": null,
+        "preparationResult": {
+          "summary": "Original model 原文",
+          "authorMaterial": "Original model 原文 Material",
+          "proposals": [
+            {
+              "title": "Original model 原文 Title 1",
+              "content": "Original model 原文 Content 1"
+            }
+          ],
+          "openQuestions": []
+        }
+      },
+      "markdown": "# 当前作品 — 局部深化结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 整理与判断\nOriginal model 原文\n## 作者原有内容\nOriginal model 原文 Material\n## Original model 原文 Title 1\nOriginal model 原文 Content 1",
+      "filename": "当前作品-局部深化.md"
+    },
+    {
+      "input": {
+        "mode": "deepen",
+        "activeWork": {
+          "title": "Author title 原文"
+        },
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": null,
+        "preparationResult": {
+          "summary": "Original model 原文",
+          "authorMaterial": "Original model 原文 Material",
+          "proposals": [
+            {
+              "title": "Original model 原文 Title 1",
+              "content": "Original model 原文 Content 1"
+            }
+          ],
+          "openQuestions": []
+        }
+      },
+      "markdown": "# Author title 原文 — 局部深化结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 整理与判断\nOriginal model 原文\n## 作者原有内容\nOriginal model 原文 Material\n## Original model 原文 Title 1\nOriginal model 原文 Content 1",
+      "filename": "Author title 原文-局部深化.md"
+    },
+    {
+      "input": {
+        "mode": "position-open",
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": null,
+        "preparationResult": {
+          "summary": "Original model 原文",
+          "authorMaterial": "Original model 原文 Material",
+          "proposals": [
+            {
+              "title": "Original model 原文 Title 1",
+              "content": "Original model 原文 Content 1"
+            },
+            {
+              "title": "Original model 原文 Title 2",
+              "content": "Original model 原文 Content 2"
+            }
+          ],
+          "openQuestions": []
+        }
+      },
+      "markdown": "# 当前作品 — 创作定位·方向未定结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 整理与判断\nOriginal model 原文\n## 作者原有内容\nOriginal model 原文 Material\n## Original model 原文 Title 1\nOriginal model 原文 Content 1\n## Original model 原文 Title 2\nOriginal model 原文 Content 2",
+      "filename": "当前作品-创作定位·方向未定.md"
+    },
+    {
+      "input": {
+        "mode": "position-open",
+        "activeWork": {
+          "title": "Author title 原文"
+        },
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": null,
+        "preparationResult": {
+          "summary": "Original model 原文",
+          "authorMaterial": "Original model 原文 Material",
+          "proposals": [
+            {
+              "title": "Original model 原文 Title 1",
+              "content": "Original model 原文 Content 1"
+            },
+            {
+              "title": "Original model 原文 Title 2",
+              "content": "Original model 原文 Content 2"
+            }
+          ],
+          "openQuestions": []
+        }
+      },
+      "markdown": "# Author title 原文 — 创作定位·方向未定结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 整理与判断\nOriginal model 原文\n## 作者原有内容\nOriginal model 原文 Material\n## Original model 原文 Title 1\nOriginal model 原文 Content 1\n## Original model 原文 Title 2\nOriginal model 原文 Content 2",
+      "filename": "Author title 原文-创作定位·方向未定.md"
+    },
+    {
+      "input": {
+        "mode": "position-defined",
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": null,
+        "preparationResult": {
+          "summary": "Original model 原文",
+          "authorMaterial": "Original model 原文 Material",
+          "proposals": [
+            {
+              "title": "Original model 原文 Title 1",
+              "content": "Original model 原文 Content 1"
+            }
+          ],
+          "openQuestions": []
+        }
+      },
+      "markdown": "# 当前作品 — 创作定位·方向明确结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 整理与判断\nOriginal model 原文\n## 作者原有内容\nOriginal model 原文 Material\n## Original model 原文 Title 1\nOriginal model 原文 Content 1",
+      "filename": "当前作品-创作定位·方向明确.md"
+    },
+    {
+      "input": {
+        "mode": "position-defined",
+        "activeWork": {
+          "title": "Author title 原文"
+        },
+        "inspiration": " Original inspiration 原文 \n",
+        "result": null,
+        "mwResult": null,
+        "preparationResult": {
+          "summary": "Original model 原文",
+          "authorMaterial": "Original model 原文 Material",
+          "proposals": [
+            {
+              "title": "Original model 原文 Title 1",
+              "content": "Original model 原文 Content 1"
+            }
+          ],
+          "openQuestions": []
+        }
+      },
+      "markdown": "# Author title 原文 — 创作定位·方向明确结果\n\n## 原始灵感\n Original inspiration 原文 \n\n\n## 整理与判断\nOriginal model 原文\n## 作者原有内容\nOriginal model 原文 Material\n## Original model 原文 Title 1\nOriginal model 原文 Content 1",
+      "filename": "Author title 原文-创作定位·方向明确.md"
+    }
+  ]
+}

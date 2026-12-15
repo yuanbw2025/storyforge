@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** One explicitly issued, memory-only audition. No autoplay or acceptance. */
 import Dexie, { liveQuery, rangesOverlap, RangeSet, type ObservabilitySet } from 'dexie'
 import { db } from '../db/schema'
@@ -25,7 +27,7 @@ async function securityFingerprint(input: TtrpgOpenVoiceJobLocatorV1) {
   const [session,participants,state,project,world,work] = await Promise.all([db.productRuntimeSessions.get(input.sessionId),
     readTtrpgSessionParticipantsV2(input.sessionId),readProductRuntimeState(input.sessionId),db.projects.get(input.scope.projectId),db.worlds.get(input.scope.worldId),db.works.get(input.scope.workId)])
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
-  if (!session || !runtime?.openRun || !runtime.authorization || !project || !world || !work) p.fail('试听拥有者或来源已不可用')
+  if (!session || !runtime?.openRun || !runtime.authorization || !project || !world || !work) p.fail(new SfForwardedCopy("/source_e24403991e7910d292818266",'试听拥有者或来源已不可用'))
   return canonicalStringify({ projectId: session.projectId,worldId: session.worldId,workId: session.workId,worldGroupId: session.worldGroupId,
     sourceHash: session.runtimeSourceHash,release: session.productReleaseId,build: session.productBuildId,initial: session.initialStateJson,
     workspaceUid: project.workspaceUid,worldCode: world.code,workCode: work.code,sessionKey: runtime.sessionKey,
@@ -34,7 +36,7 @@ async function securityFingerprint(input: TtrpgOpenVoiceJobLocatorV1) {
 export async function prepareTtrpgOpenVoiceAuditionV1(request: TtrpgOpenVoiceJobLocatorV1 & {
   candidateHash: string; decision: 'prepare-audition-for-this-original-voice-candidate'
 }): Promise<TtrpgOpenVoiceAuditionV1> {
-  const input = structuredClone(request);p.literal(input.decision,'prepare-audition-for-this-original-voice-candidate','explicit original audition')
+  const input = structuredClone(request);p.literal(input.decision,'prepare-audition-for-this-original-voice-candidate',new SfForwardedCopy2("/source_29e0c77f71dc8978d5aec727",'explicit original audition'))
   const { basis: b,candidate,data,timeline,assertCurrent } = await readTtrpgOpenVoiceAuditionBasisForKernelV1(input)
   const sourceText = b.original.request.script.text, audio = candidate.artifact.audio!
   const generatedTimeline = await verifyTtrpgOpenGeneratedVoiceTimeline({ schema: 'storyforge.ttrpg-open-generated-voice-timeline', version: timeline.sampleRate === 24000 ? 2 : 1,
@@ -44,7 +46,7 @@ export async function prepareTtrpgOpenVoiceAuditionV1(request: TtrpgOpenVoiceJob
   const runIds = [b.snapshot.run.id!,b.original.snapshot.run.id!]
   const refs = [...b.snapshot.events,...b.original.snapshot.events].flatMap(e => e.type === 'evidence.artifact.recorded' ? [e.payload] : [])
   const keys = await Promise.all(refs.map(ref => db.agentRunArtifacts.where('[projectId+artifactKind+contentHash]').equals([input.scope.projectId,ref.artifactKind,ref.contentHash]).primaryKeys()))
-  if (keys.some(ids => ids.length !== 1)) p.fail('试听原工件的完整生命周期证明缺失')
+  if (keys.some(ids => ids.length !== 1)) p.fail(new SfForwardedCopy("/source_c694cd7ece5ba1561fa05288",'试听原工件的完整生命周期证明缺失'))
   const artifactIds = [...new Set(keys.flat())]
   const checkpointIds = await db.agentRunCheckpoints.where('runId').anyOf(runIds).primaryKeys()
   const eventIds = await db.agentRunEvents.where('runId').anyOf(runIds).primaryKeys()
@@ -68,7 +70,7 @@ export async function prepareTtrpgOpenVoiceAuditionV1(request: TtrpgOpenVoiceJob
  * preview; identity/consent/safety/source/evidence changes invalidate it. */
 export function observeTtrpgOpenVoiceAuditionV1(value: TtrpgOpenVoiceAuditionV1,onRevoke: () => void) {
   const grant = issued.get(value)
-  if (!grant || grant.revoked || grant.observing || grant.blob !== value.blob || grant.body !== metadata(value)) p.fail('请以当前身份重新准备这条准确试听')
+  if (!grant || grant.revoked || grant.observing || grant.blob !== value.blob || grant.body !== metadata(value)) p.fail(new SfForwardedCopy("/source_ec0864a8e1a3384cb617bb5d",'请以当前身份重新准备这条准确试听'))
   grant.observing = true
   let active = true
   const handles: { subscription?: { unsubscribe: () => void } } = {}
@@ -88,7 +90,7 @@ export function observeTtrpgOpenVoiceAuditionV1(value: TtrpgOpenVoiceAuditionV1,
   Dexie.on.storagemutated.subscribe(mutate)
   handles.subscription = liveQuery(grant.fingerprint).subscribe({ next: key => { if (key !== grant.expected) revoke() },error: revoke })
   const ready = grant.assertCurrent().then(() => {
-    if (!active || grant.revoked || grant.body !== metadata(value) || grant.blob !== value.blob) p.fail('本次试听已失效，请重新准备')
+    if (!active || grant.revoked || grant.body !== metadata(value) || grant.blob !== value.blob) p.fail(new SfForwardedCopy("/source_438737e2f8763ac00b28765f",'本次试听已失效，请重新准备'))
   }).catch(error => { revoke();throw error })
   return { ready,dispose }
 }

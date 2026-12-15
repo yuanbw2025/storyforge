@@ -1,3 +1,6 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { readServiceMessage } from '../../src/i18n/service-message'
+import { ProjectCopyDiagnosticError } from '../../src/i18n/project-copy-value'
 import { describe, expect, it } from 'vitest'
 import {
   CommunityPlatformAuthorityV1,
@@ -52,7 +55,7 @@ describe('PLATFORM-1F · Community Web boundary and strict client', () => {
           roomId: input.roomId, releaseHash: RELEASE,
           inviteId: `invite.${input.requestId}`, inviteToken: `secret-invite.${input.requestId}`,
         }),
-      } as never,
+      },
       persistence: new InMemoryCommunityLfgRoomHandoffPersistenceV1(),
       vault: new InMemoryCommunityLfgRoomSecretVaultV1(), now: () => now,
     })
@@ -97,8 +100,22 @@ describe('PLATFORM-1F · Community Web boundary and strict client', () => {
       accessToken: PLAYER, requestId: 'lfg.apply', postId: post.postId,
       characterPreference: '调查员', note: '接受全部安全工具',
     })
-    await expect(client.applicationsForPost({ accessToken: PLAYER, postId: post.postId }))
-      .rejects.toMatchObject({ code: 'forbidden', status: 403 })
+    const denied = await client.applicationsForPost({ accessToken: PLAYER, postId: post.postId })
+      .catch((error: unknown) => error)
+    expect(denied).toMatchObject({ code: 'forbidden', status: 403 })
+    expect(denied).toBeInstanceOf(ProjectCopyDiagnosticError)
+    const original = (denied as Error).message
+    const captions = new Set<string>()
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const caption = (denied as ProjectCopyDiagnosticError).formatNative(locale)
+      if (locale === 'zh-CN') expect(caption).toBe(original)
+      else expect(caption).not.toMatch(/\p{Script=Han}|\/source_/u)
+      captions.add(caption)
+    }
+    expect(captions.size).toBe(6)
+    expect((denied as Error).message).toBe(original)
+    expect(readServiceMessage({ message: 'Author 原文', messageCopy: { version: 1, message: null } }, 'fallback')).toBe('Author 原文')
     await expect(client.applicationsForPost({ accessToken: HOST, postId: post.postId }))
       .resolves.toMatchObject([{ applicationId: application.applicationId, note: '接受全部安全工具' }])
     await client.decideApplication({

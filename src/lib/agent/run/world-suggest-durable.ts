@@ -1,3 +1,12 @@
+import { getLang } from '../../../i18n'
+import type { LangCode } from '../../../i18n/catalog'
+import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
+import { prepareRegisteredContextLocale } from '../../../i18n/registered-context'
+import { translateWorldGeneration as t, WorldGenerationError, type WorldGenerationErrorKey } from '../../../i18n/world-generation'
+import { readWorldInstructionLocaleV1 } from './world-instruction-language'
+import { parseAgentRunContractV1 } from './contract'
+import { prepareWorkIntentLocale } from '../../../i18n/work-intent'
+import { formatWorldSuggestManual } from '../../ai/world-generation-request-text'
 import type { Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import type { ChatResult } from '../../ai/client'
@@ -151,10 +160,10 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], errorKey: WorldGenerationErrorKey, locale: LangCode): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw new WorldGenerationError(locale, errorKey)
   }
 }
 
@@ -252,7 +261,7 @@ function formalItemSnapshot(row: WorldGroup): WorldSuggestFormalItemV1 {
   }
 }
 
-async function readBaseline(scope: WorkspaceScope): Promise<{
+async function readBaseline(scope: WorkspaceScope, locale: LangCode): Promise<{
   work: WorkPromptSnapshotV1
   groups: WorldGroupSnapshotV1[]
   links: WorldGroupLinkSnapshotV1[]
@@ -263,7 +272,7 @@ async function readBaseline(scope: WorkspaceScope): Promise<{
     db.works.get(scope.workId),
   ])
   if (!project?.id || !work?.id || work.projectId !== scope.projectId || work.worldId !== scope.worldId) {
-    throw new Error('世界建议目标工作区或作品不存在。')
+    throw new WorldGenerationError(locale, 'errorSuggestWorkspaceMissing')
   }
   const [groups, links, storyCores] = await Promise.all([
     readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' }),
@@ -287,27 +296,23 @@ async function readBaseline(scope: WorkspaceScope): Promise<{
   }
 }
 
-function manualRequest(work: WorkPromptSnapshotV1, authorConcept: string): string {
-  return [
-    '【作者本轮世界规划】',
-    `作品：${work.title}`,
-    `题材：${work.genres.join('、') || '未设置'}`,
-    `作品简介：${work.description || '未设置'}`,
-    `本轮概念：${authorConcept || work.description || '请根据当前作品资料建议差异化的新世界'}`,
-  ].join('\n')
+function manualRequest(work: WorkPromptSnapshotV1, authorConcept: string, locale: LangCode): string {
+  return formatWorldSuggestManual(work, authorConcept, locale)
 }
 
 async function assembleWorldSuggestContext(
   scope: WorkspaceScope,
   work: WorkPromptSnapshotV1,
   authorConcept: string,
+  locale: LangCode,
   sourceKeys: readonly string[] = WORLD_SUGGEST_CONTEXT_SOURCE_KEYS_V1,
 ) {
   return assembleContext({
     projectId: scope.projectId,
+    locale,
     scope,
     sourceKeys: [...sourceKeys],
-    manualSourceText: manualRequest(work, authorConcept),
+    manualSourceText: manualRequest(work, authorConcept, locale),
     inputBudgetTokens: 24_000,
   })
 }
@@ -316,20 +321,20 @@ async function assemblyHash(assembled: Awaited<ReturnType<typeof assembleWorldSu
   return hashCanonicalValue({ text: assembled.text, sourceEvidence: assembled.sourceEvidence })
 }
 
-async function promptEvidence(contextText: string) {
-  const messages = buildWorldSuggestPromptFromRegisteredContextV1(contextText)
+async function promptEvidence(contextText: string, locale: LangCode) {
+  const messages = buildWorldSuggestPromptFromRegisteredContextV1(contextText, locale)
   return {
     messages,
-    promptTemplateHash: await hashCanonicalValue(readWorldSuggestPromptTemplateSnapshotV1()),
+    promptTemplateHash: await hashCanonicalValue(readWorldSuggestPromptTemplateSnapshotV1(locale)),
     promptHash: await hashCanonicalValue(messages),
   }
 }
 
-function contract(scope: WorkspaceScope) {
+function contract(scope: WorkspaceScope, locale: LangCode) {
   const skill = getAgentSkillV1('world-origin.world-suggest', 'world-origin')
   return {
     version: 1 as const,
-    objective: '根据当前 Work 的作品概念与当前 World 目录生成可选择的新世界建议',
+    objective: t(locale, 'suggestRunObjective'),
     workflowKind: 'plan-execute' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: {
@@ -340,7 +345,7 @@ function contract(scope: WorkspaceScope) {
         mode: 'author-confirmed' as const,
       })),
     },
-    executionBindings: [{ stepId: WORLD_SUGGEST_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill) }],
+    executionBindings: [{ stepId: WORLD_SUGGEST_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill), ...(locale === 'zh-CN' ? {} : { instructionLocale: locale }) }],
     budget: {
       maxModelCalls: 1,
       maxToolCalls: 0,
@@ -369,28 +374,34 @@ function contract(scope: WorkspaceScope) {
 }
 
 function isWorldSuggestContract(contractJson: unknown): boolean {
-  return typeof contractJson === 'string' && contractJson.includes('world-origin.world-suggest')
+  if (typeof contractJson !== 'string') return false
+  try {
+    const parsed = parseAgentRunContractV1(JSON.parse(contractJson)), bindings = parsed.executionBindings
+    return parsed.scope.worldGroupId === null && bindings?.length === 1
+      && bindings[0].stepId === WORLD_SUGGEST_STEP_ID_V1 && bindings[0].skillId === 'world-origin.world-suggest'
+  } catch { return false }
 }
 
 function assertCandidateTarget(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, candidate: WorldSuggestCandidateV1): void {
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
   if (
     candidate.projectId !== scope.projectId
     || candidate.worldId !== scope.worldId
     || candidate.workId !== scope.workId
     || snapshot.run.projectId !== scope.projectId
     || (snapshot.run.worldGroupId ?? null) !== null
-  ) throw new Error('世界建议候选与当前 World 或 Work 不匹配。')
+  ) throw new WorldGenerationError(locale, 'errorSuggestCandidateTarget')
 }
 
-function parseFormalItems(value: unknown): WorldSuggestFormalItemV1[] {
-  if (!Array.isArray(value) || value.length < 1 || value.length > 4) throw new Error('世界建议正式选择必须包含 1-4 个世界。')
+function parseFormalItems(value: unknown, locale: LangCode): WorldSuggestFormalItemV1[] {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 4) throw new WorldGenerationError(locale, 'errorSuggestFormalCount')
   return value.map((item, index) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`世界建议正式选择第 ${index + 1} 项无效。`)
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new WorldGenerationError(locale, 'errorSuggestFormalInvalid', { index: String(index + 1) })
     const row = item as Record<string, unknown>
     assertExactKeys(row, [
       'name', 'type', 'description', 'icon', 'color', 'order', 'entryCondition', 'exitCondition',
       'powerRestriction', 'takeawayRules', 'plannedChapterCount',
-    ], '世界建议正式选择')
+    ], 'errorSuggestFormalFields', locale)
     const parsedInput = {
       name: row.name,
       type: row.type,
@@ -404,20 +415,20 @@ function parseFormalItems(value: unknown): WorldSuggestFormalItemV1[] {
     const parsed = parseWorldSuggestOutputStrictV1(JSON.stringify([parsedInput, {
       name: placeholderName,
       type: 'custom',
-      description: '仅用于复用严格字段校验。',
-      entryCondition: '由作者明确触发。',
-      powerRestriction: '遵守当前世界规则。',
+      description: t(locale, 'validationDescription'),
+      entryCondition: t(locale, 'validationEntry'),
+      powerRestriction: t(locale, 'validationPower'),
       plannedChapterCount: 1,
-    }]))[0]
+    }]), locale)[0]
     if (row.icon !== '🌐' || row.color !== null || row.exitCondition !== null || row.takeawayRules !== null || !Number.isInteger(row.order)) {
-      throw new Error('世界建议正式选择包含未冻结字段。')
+      throw new WorldGenerationError(locale, 'errorSuggestFormalUnfrozen')
     }
     return { ...parsed, icon: '🌐', color: null, order: Number(row.order), exitCondition: null, takeawayRules: null }
   })
 }
 
-async function parseCandidate(value: unknown): Promise<WorldSuggestCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('世界建议候选检查点无效。')
+async function parseCandidate(value: unknown, locale: LangCode): Promise<WorldSuggestCandidateV1> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new WorldGenerationError(locale, 'errorSuggestCheckpointInvalid')
   const row = value as Record<string, any>
   const keys = [
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'authorConcept',
@@ -426,7 +437,7 @@ async function parseCandidate(value: unknown): Promise<WorldSuggestCandidateV1> 
     'contextManifestHash', 'contextInputHash', 'storyContextInputHash', 'promptTemplateHash',
     'promptHash', 'modelOutputHash', 'worlds', 'worldsHash', 'candidateHash',
   ] as const
-  assertExactKeys(row, keys, '世界建议候选')
+  assertExactKeys(row, keys, 'errorSuggestCandidateFields', locale)
   if (
     row.version !== 1
     || row.kind !== 'world-suggest-candidate'
@@ -438,20 +449,20 @@ async function parseCandidate(value: unknown): Promise<WorldSuggestCandidateV1> 
       row.contextManifestHash, row.contextInputHash, row.storyContextInputHash, row.promptTemplateHash,
       row.promptHash, row.modelOutputHash, row.worldsHash, row.candidateHash,
     ].every(isHash)
-  ) throw new Error('世界建议候选检查点不完整。')
-  const worlds = parseWorldSuggestOutputStrictV1(JSON.stringify(row.worlds))
-  if (canonicalStringify(worlds) !== canonicalStringify(row.worlds)) throw new Error('世界建议候选未规范化。')
-  if (await hashCanonicalValue(worlds) !== row.worldsHash) throw new Error('世界建议候选值 hash 不匹配。')
-  if (await hashCanonicalValue(row.workSnapshot) !== row.workHash) throw new Error('世界建议项目快照 hash 不匹配。')
-  if (await hashCanonicalValue(row.worldGroupsBaseline) !== row.worldGroupsBaselineHash) throw new Error('世界建议世界组 baseline hash 不匹配。')
-  if (await hashCanonicalValue(row.worldGroupLinksBaseline) !== row.worldGroupLinksBaselineHash) throw new Error('世界建议关系 baseline hash 不匹配。')
-  if (await hashCanonicalValue(row.storyCoreBaseline) !== row.storyCoreBaselineHash) throw new Error('世界建议故事核心 baseline hash 不匹配。')
+  ) throw new WorldGenerationError(locale, 'errorSuggestCheckpointIncomplete')
+  const worlds = parseWorldSuggestOutputStrictV1(JSON.stringify(row.worlds), locale)
+  if (canonicalStringify(worlds) !== canonicalStringify(row.worlds)) throw new WorldGenerationError(locale, 'errorSuggestNotNormalized')
+  if (await hashCanonicalValue(worlds) !== row.worldsHash) throw new WorldGenerationError(locale, 'errorSuggestValuesHash')
+  if (await hashCanonicalValue(row.workSnapshot) !== row.workHash) throw new WorldGenerationError(locale, 'errorSuggestWorkHash')
+  if (await hashCanonicalValue(row.worldGroupsBaseline) !== row.worldGroupsBaselineHash) throw new WorldGenerationError(locale, 'errorSuggestGroupsHash')
+  if (await hashCanonicalValue(row.worldGroupLinksBaseline) !== row.worldGroupLinksBaselineHash) throw new WorldGenerationError(locale, 'errorSuggestLinksHash')
+  if (await hashCanonicalValue(row.storyCoreBaseline) !== row.storyCoreBaselineHash) throw new WorldGenerationError(locale, 'errorSuggestStoryHash')
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('世界建议候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new WorldGenerationError(locale, 'errorSuggestCandidateHash')
   return row as WorldSuggestCandidateV1
 }
 
-async function parseState(value: unknown): Promise<{
+async function parseState(value: unknown, locale: LangCode): Promise<{
   candidate: WorldSuggestCandidateV1
   intent: WorldSuggestAdoptionIntentV1 | null
 }> {
@@ -461,13 +472,13 @@ async function parseState(value: unknown): Promise<{
     assertExactKeys(row, [
       'version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems', 'formalItemsHash', 'intentHash',
       ...(row.operationFingerprint !== undefined ? ['operationFingerprint'] : []),
-    ], '世界建议采纳意图')
+    ], 'errorSuggestIntentFields', locale)
     if (
       row.version !== 1 || row.portable !== false || !isHash(row.formalItemsHash) || !isHash(row.intentHash)
       || row.operationFingerprint !== undefined && !isHash(row.operationFingerprint)
       || !Array.isArray(row.selectedIndexes) || row.selectedIndexes.some((index: unknown) => !Number.isInteger(index))
-    ) throw new Error('世界建议采纳意图无效。')
-    const candidate = await parseCandidate(row.candidate)
+    ) throw new WorldGenerationError(locale, 'errorSuggestIntentInvalid')
+    const candidate = await parseCandidate(row.candidate, locale)
     const selectedIndexes = [...row.selectedIndexes]
     if (
       selectedIndexes.length < 1
@@ -475,10 +486,10 @@ async function parseState(value: unknown): Promise<{
       || new Set(selectedIndexes).size !== selectedIndexes.length
       || selectedIndexes.some((index: number) => index < 0 || index >= candidate.worlds.length)
       || selectedIndexes.some((index: number, position: number) => position > 0 && selectedIndexes[position - 1] >= index)
-    ) throw new Error('世界建议采纳索引无效。')
-    const formalItems = parseFormalItems(row.formalItems)
+    ) throw new WorldGenerationError(locale, 'errorSuggestIndicesInvalid')
+    const formalItems = parseFormalItems(row.formalItems, locale)
     if (formalItems.length !== selectedIndexes.length || await hashCanonicalValue(formalItems) !== row.formalItemsHash) {
-      throw new Error('世界建议正式选择 hash 不匹配。')
+      throw new WorldGenerationError(locale, 'errorSuggestFormalHash')
     }
     for (let position = 0; position < selectedIndexes.length; position += 1) {
       const source = candidate.worlds[selectedIndexes[position]]
@@ -490,7 +501,7 @@ async function parseState(value: unknown): Promise<{
         entryCondition: target.entryCondition,
         powerRestriction: target.powerRestriction,
         plannedChapterCount: target.plannedChapterCount,
-      })) throw new Error('世界建议正式选择与候选不一致。')
+      })) throw new WorldGenerationError(locale, 'errorSuggestFormalMismatch')
     }
     const body = {
       version: 1 as const,
@@ -502,16 +513,16 @@ async function parseState(value: unknown): Promise<{
       formalItemsHash: row.formalItemsHash,
       ...(row.operationFingerprint !== undefined && { operationFingerprint: row.operationFingerprint }),
     }
-    if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('世界建议采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== row.intentHash) throw new WorldGenerationError(locale, 'errorSuggestIntentHash')
     return { candidate, intent: row as WorldSuggestAdoptionIntentV1 }
   }
-  return { candidate: await parseCandidate(value), intent: null }
+  return { candidate: await parseCandidate(value, locale), intent: null }
 }
 
-async function latestState(scope: WorkspaceScope, runId: number) {
+async function latestState(scope: WorkspaceScope, runId: number, locale: LangCode) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('世界建议运行缺少可验证检查点。')
-  return parseState(checkpoint.resumePayload)
+  if (!checkpoint) throw new WorldGenerationError(locale, 'errorSuggestCheckpointMissing')
+  return parseState(checkpoint.resumePayload, locale)
 }
 
 function buildFormalItems(candidate: WorldSuggestCandidateV1, selectedIndexes: readonly number[]): WorldSuggestFormalItemV1[] {
@@ -526,11 +537,12 @@ function buildFormalItems(candidate: WorldSuggestCandidateV1, selectedIndexes: r
   }))
 }
 
-async function currentEvidence(scope: WorkspaceScope, candidate: WorldSuggestCandidateV1, intent?: WorldSuggestAdoptionIntentV1 | null) {
-  const baseline = await readBaseline(scope)
-  const assembled = await assembleWorldSuggestContext(scope, baseline.work, candidate.authorConcept)
-  const storyOnly = await assembleWorldSuggestContext(scope, baseline.work, candidate.authorConcept, ['storyCore'])
-  const prompt = await promptEvidence(assembled.text)
+async function currentEvidence(scope: WorkspaceScope, candidate: WorldSuggestCandidateV1, locale: LangCode, intent?: WorldSuggestAdoptionIntentV1 | null) {
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareRegisteredContextLocale(locale), prepareWorkIntentLocale(locale)])
+  const baseline = await readBaseline(scope, locale)
+  const assembled = await assembleWorldSuggestContext(scope, baseline.work, candidate.authorConcept, locale)
+  const storyOnly = await assembleWorldSuggestContext(scope, baseline.work, candidate.authorConcept, locale, ['storyCore'])
+  const prompt = await promptEvidence(assembled.text, locale)
   const oldIds = new Set(candidate.worldGroupsBaseline.map(row => row.id))
   const oldRows = baseline.groups.filter(row => oldIds.has(row.id))
   const newRows = baseline.groups.filter(row => !oldIds.has(row.id))
@@ -566,7 +578,8 @@ async function assertFreshBeforeWrite(
   snapshot: AgentRunSnapshotV1,
   candidate: WorldSuggestCandidateV1,
 ): Promise<AgentRunSnapshotV1> {
-  const evidence = await currentEvidence(scope, candidate)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
+  const evidence = await currentEvidence(scope, candidate, locale)
   if (
     evidence.workFresh && evidence.groupsFresh && evidence.linksFresh && evidence.storyFresh
     && evidence.inputFresh && evidence.promptFresh && evidence.templateFresh
@@ -585,45 +598,51 @@ async function assertFreshBeforeWrite(
     candidateHash: candidate.candidateHash,
     reason,
   })
-  throw Object.assign(new Error('项目资料、世界目录、关系、故事核心、Context 或 Prompt 已变化，请重新生成。'), { snapshot: next })
+  throw Object.assign(new WorldGenerationError(locale, 'errorSuggestStale'), { snapshot: next })
 }
 
-export async function readWorldSuggestSourceV1(scope: WorkspaceScope) {
-  const baseline = await readBaseline(scope)
+export async function readWorldSuggestSourceV1(scope: WorkspaceScope, locale: LangCode) {
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareRegisteredContextLocale(locale), prepareWorkIntentLocale(locale)])
+  const baseline = await readBaseline(scope, locale)
   return { title: baseline.work.title, worldCount: baseline.groups.length, enabled: baseline.work.multiWorldEnabled,
-    revision: await hashCanonicalValue({ baseline, template: readWorldSuggestPromptTemplateSnapshotV1() }) }
+    revision: await hashCanonicalValue({ baseline, template: readWorldSuggestPromptTemplateSnapshotV1(locale) }) }
 }
 
 export async function readWorldSuggestRunV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
   if (snapshot.run.worldGroupId != null
     || !snapshot.contract.executionBindings?.some(binding => binding.stepId === WORLD_SUGGEST_STEP_ID_V1 && binding.skillId === 'world-origin.world-suggest')
     || !snapshot.contract.verificationPlan.some(plan => plan.verifier === WORLD_SUGGEST_VERIFIER_SET_V1)) {
-    throw new Error('世界创作任务类型或范围不匹配。')
+    throw new WorldGenerationError(locale, 'errorRunTypeOrScope')
   }
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  const state = checkpoint ? await parseState(checkpoint.resumePayload) : null
+  const state = checkpoint ? await parseState(checkpoint.resumePayload, locale) : null
   if (state) assertCandidateTarget(scope, snapshot, state.candidate)
   return { snapshot, candidate: state?.candidate ?? null, intent: state?.intent ?? null }
 }
 
 export async function generateWorldSuggestCandidateV1(input: WorldGroupModelControlV1 & {
   scope: WorkspaceScope
+  locale?: LangCode
   authorConcept: string
   aiConfig?: AIConfig
   runAI?: RunAI
   onDurableBoundary?: (boundary: WorldSuggestBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldSuggestCandidateV1 }> {
-  if (!input.runAI && !input.aiConfig) throw new Error('世界建议生成缺少 AI 配置。')
+  const locale = input.locale ?? getLang()
+  input = { ...input, scope: { ...input.scope }, locale }
+  if (!input.runAI && !input.aiConfig) throw new WorldGenerationError(locale, 'errorSuggestMissingConfig')
   const authorConcept = input.authorConcept.trim()
-  const baseline = await readBaseline(input.scope)
-  let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: null, contract: contract(input.scope) })
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareRegisteredContextLocale(locale), prepareWorkIntentLocale(locale)])
+  const baseline = await readBaseline(input.scope, locale)
+  let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: null, contract: contract(input.scope, locale) })
   await input.onRunPrepared?.(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: WORLD_SUGGEST_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: WORLD_SUGGEST_STEP_ID_V1, attempt: 1 })
 
-  const assembled = await assembleWorldSuggestContext(input.scope, baseline.work, authorConcept)
-  const storyOnly = await assembleWorldSuggestContext(input.scope, baseline.work, authorConcept, ['storyCore'])
+  const assembled = await assembleWorldSuggestContext(input.scope, baseline.work, authorConcept, locale)
+  const storyOnly = await assembleWorldSuggestContext(input.scope, baseline.work, authorConcept, locale, ['storyCore'])
   const manifest = await createContextManifestFromAssemblyV1({
     runId: snapshot.run.id,
     stepId: WORLD_SUGGEST_STEP_ID_V1,
@@ -639,7 +658,7 @@ export async function generateWorldSuggestCandidateV1(input: WorldGroupModelCont
     attempt: 1,
     manifestHash: manifest.manifestHash,
   })
-  const prompt = await promptEvidence(assembled.text)
+  const prompt = await promptEvidence(assembled.text, locale)
   snapshot = await append(input.scope, snapshot, 'model.requested', {
     stepId: WORLD_SUGGEST_STEP_ID_V1,
     attempt: 1,
@@ -679,10 +698,10 @@ export async function generateWorldSuggestCandidateV1(input: WorldGroupModelCont
 
   let worlds: SuggestedWorld[]
   try {
-    worlds = parseWorldSuggestOutputStrictV1(raw)
+    worlds = parseWorldSuggestOutputStrictV1(raw, locale)
     const existingNames = new Set(baseline.groups.map(row => row.name.trim().toLocaleLowerCase()))
     const duplicate = worlds.find(world => existingNames.has(world.name.toLocaleLowerCase()))
-    if (duplicate) throw new Error(`世界建议“${duplicate.name}”与已有世界重名。`)
+    if (duplicate) throw new WorldGenerationError(locale, 'errorSuggestExistingName', { name: duplicate.name })
   } catch (error) {
     snapshot = await append(input.scope, snapshot, 'step.failed', {
       stepId: WORLD_SUGGEST_STEP_ID_V1,
@@ -741,9 +760,10 @@ async function repairCandidateEventIfNeeded(
   candidate: WorldSuggestCandidateV1,
   assertCommitAuthority?: WorldGroupDecisionAuthorityV1['assertCommitAuthority'],
 ): Promise<AgentRunSnapshotV1> {
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
   const step = snapshot.projection.steps[WORLD_SUGGEST_STEP_ID_V1]
   if (step?.candidateHash) return snapshot
-  if (step?.status !== 'running') throw new Error('世界建议候选事件无法安全重建。')
+  if (step?.status !== 'running') throw new WorldGenerationError(locale, 'errorSuggestRepairEvent')
   return append(scope, snapshot, 'candidate.persisted', {
     stepId: WORLD_SUGGEST_STEP_ID_V1,
     attempt: 1,
@@ -766,7 +786,8 @@ export async function readPendingWorldSuggestCandidateV1(input: {
     if (!row.id) continue
     try {
       let snapshot = await readAgentRunV1(input.scope, row.id)
-      const { candidate, intent } = await latestState(input.scope, row.id)
+      const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
+      const { candidate, intent } = await latestState(input.scope, row.id, locale)
       assertCandidateTarget(input.scope, snapshot, candidate)
       snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
       if (snapshot.projection.state === 'awaiting_confirmation' && !intent) return { snapshot, candidate }
@@ -796,10 +817,11 @@ export async function readRecoverableWorldSuggestRunV1(input: {
   for (const row of rows) {
     if (!row.id) continue
     const snapshot = await readAgentRunV1(input.scope, row.id)
+    const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
     try {
       const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, row.id)
       if (checkpoint) {
-        const state = await parseState(checkpoint.resumePayload)
+        const state = await parseState(checkpoint.resumePayload, locale)
         assertCandidateTarget(input.scope, snapshot, state.candidate)
         return {
           snapshot,
@@ -825,7 +847,7 @@ export async function recoverWorldSuggestCandidateV1(input: {
   const run = await readWorldSuggestRunV1(input.scope, input.runId)
   await assertWorldGroupDecisionV1(run.snapshot, WORLD_SUGGEST_STEP_ID_V1, input.authority)
   if (!run.candidate || run.intent || run.snapshot.projection.steps[WORLD_SUGGEST_STEP_ID_V1]?.candidateHash) {
-    throw new Error('没有可恢复为待审的世界候选。')
+    throw new WorldGenerationError(readWorldInstructionLocaleV1(run.snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest'), 'errorReviewRecoveryUnavailable')
   }
   return repairCandidateEventIfNeeded(input.scope, run.snapshot, run.candidate, input.authority.assertCommitAuthority)
 }
@@ -833,6 +855,7 @@ export async function recoverWorldSuggestCandidateV1(input: {
 async function writeFormalItems(
   scope: WorkspaceScope,
   intent: WorldSuggestAdoptionIntentV1,
+  locale: LangCode,
   snapshot: AgentRunSnapshotV1,
   assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ): Promise<void> {
@@ -842,13 +865,13 @@ async function writeFormalItems(
     async transaction => {
       if (assertCommitAuthority) await assertCommitAuthority(transaction)
       await assertWorldGroupRunWritingV1(transaction, snapshot)
-      const baseline = await readBaseline(scope)
+      const baseline = await readBaseline(scope, locale)
       if (
         canonicalStringify(baseline.work) !== canonicalStringify(intent.candidate.workSnapshot)
         || canonicalStringify(baseline.groups) !== canonicalStringify(intent.candidate.worldGroupsBaseline)
         || canonicalStringify(baseline.links) !== canonicalStringify(intent.candidate.worldGroupLinksBaseline)
         || canonicalStringify(baseline.storyCores) !== canonicalStringify(intent.candidate.storyCoreBaseline)
-      ) throw new Error('世界建议 CAS 失败：项目、世界目录、关系或故事核心已变化。')
+      ) throw new WorldGenerationError(locale, 'errorSuggestCAS')
       const result = await adopt({
         projectId: scope.projectId,
         scope,
@@ -870,7 +893,7 @@ async function writeFormalItems(
         result.written.length !== intent.formalItems.length
         || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length
         || result.written.some(written => !expectedFields.every(field => written.fields.includes(field)))
-      ) throw new Error(result.skipped[0]?.reason ?? '世界建议没有完整通过字段注册表与采纳策略。')
+      ) throw new WorldGenerationError(locale, 'errorSuggestAdoptionRejected', undefined, { originalDiagnostic: result.skipped[0]?.reason, useOriginalChineseMessage: true })
       if (assertCommitAuthority) await assertCommitAuthority(transaction)
     },
   )
@@ -885,12 +908,13 @@ export async function adoptWorldSuggestCandidateV1(input: {
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldSuggestCandidateV1; receiptHash: string }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   await assertWorldGroupDecisionV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, input.authority)
-  const state = await latestState(input.scope, input.runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
+  const state = await latestState(input.scope, input.runId, locale)
   const candidate = state.candidate
   let intent = state.intent
   assertCandidateTarget(input.scope, snapshot, candidate)
 
-  let evidence = await currentEvidence(input.scope, candidate, intent)
+  let evidence = await currentEvidence(input.scope, candidate, locale, intent)
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
     if (!evidence.expectedMatches || !evidence.workFresh || !evidence.linksFresh || !evidence.storyFresh || !evidence.storyContextFresh || !evidence.templateFresh) {
       snapshot = await staleAgentRunVerificationV1({
@@ -903,7 +927,7 @@ export async function adoptWorldSuggestCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'world-suggest-terminal-evidence-stale',
       }, input.authority?.assertCommitAuthority)
-      throw new Error('世界建议完成回执已过期；正式世界组或上游资料已变化。')
+      throw new WorldGenerationError(locale, 'errorSuggestReceiptStale')
     }
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   }
@@ -917,7 +941,7 @@ export async function adoptWorldSuggestCandidateV1(input: {
         || selectedIndexes.length > candidate.worlds.length
         || new Set(selectedIndexes).size !== selectedIndexes.length
         || selectedIndexes.some(index => !Number.isInteger(index) || index < 0 || index >= candidate.worlds.length)
-      ) throw new Error('请至少选择一个有效世界建议后再确认。')
+      ) throw new WorldGenerationError(locale, 'errorSuggestSelectionRequired')
       const formalItems = buildFormalItems(candidate, selectedIndexes)
       const formalItemsHash = await hashCanonicalValue(formalItems)
       const body = {
@@ -949,20 +973,20 @@ export async function adoptWorldSuggestCandidateV1(input: {
     }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (snapshot.projection.steps[WORLD_SUGGEST_STEP_ID_V1]?.confirmation !== 'adopt' || !intent) {
-    throw new Error('世界建议候选不在可恢复采纳状态。')
+    throw new WorldGenerationError(locale, 'errorSuggestResumeInvalid')
   }
 
   let adoptionHash = snapshot.projection.steps[WORLD_SUGGEST_STEP_ID_V1]?.adoptionHash
   if (!adoptionHash) {
-    evidence = await currentEvidence(input.scope, candidate, intent)
+    evidence = await currentEvidence(input.scope, candidate, locale, intent)
     if (!evidence.expectedMatches) {
       snapshot = await assertFreshBeforeWrite(input.scope, snapshot, candidate)
-      await writeFormalItems(input.scope, intent, snapshot, input.authority?.assertCommitAuthority)
-      evidence = await currentEvidence(input.scope, candidate, intent)
+      await writeFormalItems(input.scope, intent, locale, snapshot, input.authority?.assertCommitAuthority)
+      evidence = await currentEvidence(input.scope, candidate, locale, intent)
     }
     if (!evidence.expectedMatches) {
       await pauseUnsafeRun(input.scope, snapshot, 'world-suggest-formal-state-diverged')
-      throw new Error('正式世界组与冻结采纳意图不一致。')
+      throw new WorldGenerationError(locale, 'errorSuggestDiverged')
     }
     await input.onDurableBoundary?.('formal.written', snapshot)
     adoptionHash = await hashCanonicalValue({ intentHash: intent.intentHash, formalItemsHash: intent.formalItemsHash })
@@ -974,10 +998,10 @@ export async function adoptWorldSuggestCandidateV1(input: {
     await input.onDurableBoundary?.('adoption.committed', snapshot)
   }
 
-  evidence = await currentEvidence(input.scope, candidate, intent)
+  evidence = await currentEvidence(input.scope, candidate, locale, intent)
   if (!evidence.expectedMatches || !evidence.workFresh || !evidence.linksFresh || !evidence.storyFresh || !evidence.storyContextFresh || !evidence.templateFresh) {
     await pauseUnsafeRun(input.scope, snapshot, 'world-suggest-terminal-evidence-stale')
-    throw new Error('正式写入后世界组、关系或上游资料变化，本次回执不会通过终验。')
+    throw new WorldGenerationError(locale, 'errorSuggestPostState')
   }
   if (snapshot.projection.steps[WORLD_SUGGEST_STEP_ID_V1]?.status === 'running') {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
@@ -1028,9 +1052,10 @@ export async function rejectWorldSuggestCandidateV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   await assertWorldGroupDecisionV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, input.authority)
-  const { candidate, intent } = await latestState(input.scope, input.runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
+  const { candidate, intent } = await latestState(input.scope, input.runId, locale)
   assertCandidateTarget(input.scope, snapshot, candidate)
-  if (snapshot.projection.state !== 'awaiting_confirmation' || intent) throw new Error('世界建议候选不在等待确认状态。')
+  if (snapshot.projection.state !== 'awaiting_confirmation' || intent) throw new WorldGenerationError(locale, 'errorSuggestNotAwaiting')
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: WORLD_SUGGEST_STEP_ID_V1,
     candidateHash: candidate.candidateHash,
@@ -1046,9 +1071,10 @@ export async function abandonWorldSuggestRunV1(input: {
   authority?: WorldGroupDecisionAuthorityV1
 }): Promise<AgentRunSnapshotV1> {
   const { snapshot } = await readWorldSuggestRunV1(input.scope, input.runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
   await assertWorldGroupDecisionV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, input.authority)
   if (!['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
-    throw new Error('世界建议运行不在可放弃状态。')
+    throw new WorldGenerationError(locale, 'errorSuggestNotAbandonable')
   }
   return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-world-suggest',
     operationFingerprint: input.authority?.operationFingerprint }, input.authority?.assertCommitAuthority)

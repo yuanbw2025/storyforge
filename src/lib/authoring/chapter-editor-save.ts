@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Chapter, ChapterStatus } from '../types'
 /** Ownership metadata is read-only evidence, not an editable Chapter field. */
 export type ChapterEditorRecordV1 = Chapter & { readonly workId?: number }
@@ -71,8 +72,8 @@ export function assertChapterEditorSavedV1(
   patch: Partial<Pick<Chapter, 'content' | 'wordCount' | 'status'>>,
 ): void {
   if (!actual || actual.id !== before.id || actual.projectId !== before.projectId || actual.workId !== before.workId
-    || actual.ragDocumentId !== before.ragDocumentId) throw new Error('原章节身份已变化；修改仍保留，未确认保存。')
+    || actual.ragDocumentId !== before.ragDocumentId) throw new SfProjectCopyError("/source_dd210082982b8f2907344890", '原章节身份已变化；修改仍保留，未确认保存。')
   if ('content' in patch && (actual.content ?? '') !== (patch.content ?? '')
     || 'wordCount' in patch && (actual.wordCount ?? 0) !== (patch.wordCount ?? 0)
-    || patch.status !== undefined && actual.status !== patch.status) throw new Error('正文尚未保存成功；修改已保留，请重试保存。')
+    || patch.status !== undefined && actual.status !== patch.status) throw new SfProjectCopyError("/source_b7320eacc60778e49231b78d", '正文尚未保存成功；修改已保留，请重试保存。')
 }

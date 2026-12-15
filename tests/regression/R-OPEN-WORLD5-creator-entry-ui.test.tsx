@@ -16,7 +16,7 @@ describe('OPEN-WORLD-5 · creator product entry wiring', () => {
     expect(developmentPage).toContain('worldScope={worldScope ?? null}')
     expect(developmentPage).toContain('novelScope={novelScope ?? null}')
     expect(developmentPage).toContain('initialSourceKind={initialCreatorSource}')
-    expect(developmentPage).toContain('小说或世界来源工作区归属尚未就绪')
+    expect(developmentPage).toContain('id="/source_f6c37a89055c3be419ba7f07"')
   })
 
   it('uses the dedicated creator workflow instead of the generic producer for open-world production', () => {
@@ -30,7 +30,7 @@ describe('OPEN-WORLD-5 · creator product entry wiring', () => {
     expect(developmentPage).toContain('initialResumeTarget={settingsReturn}')
     expect(developmentPage).toContain("navigate('/settings', { state: { storyforgeProductHubReturn: creatorReturn } })")
     expect(settingsRoute).toContain('state={creatorReturn ? { storyforgeProductHubReturn: creatorReturn } : null}')
-    expect(settingsPage).toContain('aria-label="返回开放世界制作"')
+    expect(settingsPage).toContain("aria-label={t('settings.returnOpenWorld')}")
     expect(settingsPage).toContain("navigate(`/openworld/runtime?${params}`")
   })
 })

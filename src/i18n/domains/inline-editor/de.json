@@ -1,0 +1,12 @@
+{
+  "invalidValue": "Dieses Feld hat ein ungültiges Format; Text wird erwartet. Die ursprünglichen Daten bleiben erhalten und wurden nicht überschrieben.",
+  "viewOriginalValue": "Ursprünglichen Feldinhalt anzeigen",
+  "unprintableValue": "Der ursprüngliche Wert kann nicht direkt angezeigt werden. Exportieren Sie eine vollständige Sicherung, bevor Sie das fehlerhafte Feld wiederherstellen.",
+  "retainedDraft": "Die ungespeicherte Eingabe bleibt auf dieser Seite erhalten:",
+  "backupBeforeRepair": "Exportieren Sie eine vollständige Sicherung, bevor Sie das fehlerhafte Feld wiederherstellen.",
+  "saving": "Wird gespeichert…",
+  "notSaved": "Nicht gespeichert: {reason} Ihre Eingabe bleibt erhalten.",
+  "retrySave": "Speichern erneut versuchen",
+  "clickToEdit": "Zum Bearbeiten klicken…",
+  "retryNamed": "{label} erneut speichern"
+}

@@ -61,12 +61,16 @@ describe('小说创作 Prompt 内容回归主模板体系', () => {
   it('MCP clones, exports and activates the native template under an exact module revision', async () => {
     const store = usePromptStore.getState()
     const builtin = SYSTEM_PROMPT_SEEDS.find(seed => seed.moduleKey === 'worldview.dimension' && seed.isActive)!
-    const defaultId = await store.saveTemplate({ ...builtin, scope: 'system', isActive: true, createdAt: 1, updatedAt: 1 })
+    // Only initialization installs registered system IDs. User saves cannot mint one.
+    await store.init()
+    const installed = store.getActive(builtin.moduleKey)
+    expect(installed).toMatchObject({ assetId: builtin.assetId, scope: 'system', isActive: true })
+    const defaultId = installed.id!
     const grant = await prepareMcpGrant('device-prompt-assets')
     const authFor = (signal: AbortSignal) => ({ ...grant, signal, expiresAt: Date.now() + 20_000 })
     const auth = authFor(new AbortController().signal)
     const list = () => listMcpPromptAssets(auth, { moduleKey: 'worldview.dimension' })
-    const exact = (await list()).templates[0]!
+    const exact = (await list()).templates.find(row => row.templateId === defaultId)!
     expect(exact).toMatchObject({ templateId: defaultId, scope: 'system', active: true })
     expect(exact).not.toHaveProperty('systemPrompt')
     const clone = await changeMcpPromptAsset(auth, { requestKey: 'fixture-prompt-copy', change: {
@@ -75,7 +79,7 @@ describe('小说创作 Prompt 内容回归主模板体系', () => {
     expect(clone).toMatchObject({ template: { parentTemplateId: defaultId, scope: 'user', active: false } })
     if (!('template' in clone)) throw new Error('缺少原生提示词副本')
     expect(await recoverMcpPromptAssetChange(auth, 'fixture-prompt-clone')).toEqual(clone)
-    const revision = (await list()).templates[0]!.expectedRevision
+    const revision = (await list()).templates.find(row => row.templateId === clone.template.templateId)!.expectedRevision
     const read = await readMcpPromptAsset(auth, { requestKey: 'fixture-prompt-read', templateId: clone.template.templateId, expectedRevision: revision })
     expect(decodePromptTemplateExchange(read.content)[0]).toMatchObject({ name: '作者副本', systemPrompt: builtin.systemPrompt })
     expect(read.content).not.toContain('lastAuthorOperationId')

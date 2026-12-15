@@ -1,4 +1,6 @@
 import { act, createElement } from 'react'
+import { changeLanguage, getLang } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
 import ChapterOrganizationModal from '../../src/components/editor/ChapterOrganizationModal'
@@ -107,6 +109,18 @@ it('损坏选择显示恢复入口，必须明确清空后才能重新勾选', a
   const ui = await mountSelectionModal(save, true)
   try {
     expect(ui.host.textContent).toContain('保存的勾选格式异常')
+    const original = getLang()
+    try {
+      for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        const notice = projectCopyTranslator(locale).text('/source_4c1d08dc85f0053f38808236')
+        expect(ui.host.querySelector('[role=alert]')?.textContent).toContain(notice)
+        expect(ui.checkbox.disabled).toBe(true)
+        expect(save).not.toHaveBeenCalled()
+      }
+    } finally {
+      await act(async () => { await changeLanguage(original) })
+    }
     expect(ui.checkbox.checked).toBe(false)
     expect(ui.checkbox.disabled).toBe(true)
     expect(save).not.toHaveBeenCalled()

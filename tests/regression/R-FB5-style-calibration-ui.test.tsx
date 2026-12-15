@@ -1,10 +1,11 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AIConfig } from '../../src/lib/types'
+import type { AIConfig, ChatMessage } from '../../src/lib/types'
+import { changeLanguage } from '../../src/i18n'
 
 const mocks = vi.hoisted(() => ({
-  chat: vi.fn(async () => '他掠过长街。'),
+  chat: vi.fn(async (_messages: ChatMessage[], _config: AIConfig, _options: unknown) => '他掠过长街。'),
 }))
 
 vi.mock('../../src/lib/ai/client', () => ({
@@ -17,7 +18,7 @@ import { ToastProvider } from '../../src/components/shared/Toast'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import { useUserStyleStore } from '../../src/stores/user-style'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const mounted: Array<{ host: HTMLDivElement; root: ReturnType<typeof createRoot> }> = []
 
@@ -48,6 +49,39 @@ afterEach(async () => {
 })
 
 describe('R-FB5 · 互动文风校准 UI', () => {
+  it('uses the language at submit for the complete calibration request and keeps author examples verbatim', async () => {
+    const original = useAIConfigStore.getState().config
+    const host = document.createElement('div')
+    const root = createRoot(host)
+    const source = 'Example 原文 {p1}'
+    const note = 'Note 中文 {p0}'
+    const profile = {
+      projectId: 9, worldId: 2, workId: 3, profile: 'Short sentences', enabled: true,
+      sourceChapterIds: '[]', sampleCount: 0, sampleWords: 0, createdAt: 1, updatedAt: 1,
+      revisionPairs: JSON.stringify([{ id: 'a', chapterTitle: 'Sample', beforeText: 'A walk',
+        afterText: 'A stroll', authorNote: note, capturedAt: 1 }]),
+      calibrationFeedback: JSON.stringify([{ id: 'b', verdict: 'closer', note: '', sourceExcerpt: '', resultExcerpt: '', createdAt: 1 }]),
+    }
+    const before = structuredClone(profile)
+    try {
+      useAIConfigStore.setState({ config: { ...original, provider: 'custom', apiKey: 'test', model: 'test' } })
+      await act(async () => root.render(<ToastProvider><StyleCalibrationPanel projectId={9} profile={profile} /></ToastProvider>))
+      await act(async () => setTextareaValue(host.querySelector('textarea')!, source))
+      await act(async () => { await changeLanguage('en') })
+      await act(async () => button(host, 'Generate calibration draft').click())
+      expect(mocks.chat).toHaveBeenCalledOnce()
+      const wire = mocks.chat.mock.calls[0][0].map(message => message.content).join('\n')
+      for (const part of [source, note, 'Before editing: A walk', 'After editing: A stroll', 'Revision comparison',
+        'Close to the author’s style', 'The author did not add a written explanation']) expect(wire).toContain(part)
+      expect(wire.split(source).join('').split(note).join('')).not.toMatch(/\p{Script=Han}|\/source_[a-f0-9]{24}/u)
+      expect(profile).toEqual(before)
+    } finally {
+      await act(async () => root.unmount())
+      useAIConfigStore.setState({ config: original })
+      await changeLanguage('zh-CN')
+    }
+  }, 15000)
+
   it('生成结果先由作者编辑，再分别记录判断与显式保存样本', async () => {
     const captureRevisionPair = vi.fn(async () => ({
       id: 'manual-1',
@@ -86,7 +120,7 @@ describe('R-FB5 · 互动文风校准 UI', () => {
           projectId: 9,
           profile: {
             id: 1,
-            projectId: 9,
+            projectId: 9, worldId: 2, workId: 3,
             profile: '偏爱短句与白描',
             enabled: true,
             sourceChapterIds: '[]',
@@ -117,7 +151,7 @@ describe('R-FB5 · 互动文风校准 UI', () => {
     expect(mocks.chat).toHaveBeenCalledOnce()
     expect(mocks.chat.mock.calls[0][2]).toMatchObject({ category: 'style.calibrate', projectId: 9 })
     const messages = mocks.chat.mock.calls[0][0] as Array<{ content: string }>
-    expect(messages.at(-1)?.content).toContain('快步走')
+    expect(messages[messages.length - 1]?.content).toContain('快步走')
 
     const result = host.querySelector<HTMLTextAreaElement>('#style-calibration-result')!
     expect(result.value).toBe('他掠过长街。')

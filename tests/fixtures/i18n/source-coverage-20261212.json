@@ -1,0 +1,234 @@
+{
+  "schema": "storyforge.i18n.live-source-coverage-integration.v1",
+  "baseCommit": "c39d9268846347823a5275b6c2af55e4db07e052",
+  "status": "source-gate-correction-only-project-not-complete",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "614635c6bbb570fa9bcb2d758cca9ce9020b3b3b63f5f1c2210ef44c1424d5a8",
+    "rows": 78036,
+    "cells": 468216,
+    "missingTranslations": 0,
+    "retainedRows": 78033,
+    "retainedCells": 468198,
+    "addedRows": 3
+  },
+  "scope": {
+    "indexedFiles": 26643,
+    "physicalInputs": 21602,
+    "archiveMembers": 5041,
+    "parseErrors": 0,
+    "uncollectedHanSpans": 0,
+    "sourceRowsNotInMaster": 0,
+    "sourceRowsMissingTranslationCells": 0,
+    "snapshotSha256": "de897494ad838e5dd800f253e8117c6c587303e31bc88db1516a2391c25fd8a4",
+    "allInputsRecheckedBeforeIndexWrite": true,
+    "offlineOcrReusedOnlyForExactImageBytes": true,
+    "automaticModelOrBrowserRuns": 0
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62902,
+    "coveredSourceRows": 45279,
+    "unresolvedSourceRows": 17623,
+    "retainedUnusedTranslationRows": 634,
+    "sourceOccurrences": 79856,
+    "boundOccurrences": 55655,
+    "retainedOriginalOccurrences": 1265,
+    "unresolvedOccurrences": 22936,
+    "missingTranslations": 0,
+    "localeRulesPending": 874,
+    "mediaPending": 44,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "largestPendingFiles": [
+    {
+      "file": "src/lib/agent/skill-registry.ts",
+      "count": 535
+    },
+    {
+      "file": "src/lib/ai/genre-metadata.ts",
+      "count": 318
+    },
+    {
+      "file": "src/lib/node-authoring/catalog.ts",
+      "count": 292
+    },
+    {
+      "file": "src/lib/registry/field-registry.ts",
+      "count": 273
+    },
+    {
+      "file": "docs/AI-FUNCTIONS-MANUAL.generated.md",
+      "count": 268
+    },
+    {
+      "file": "src/lib/types/codex.ts",
+      "count": 223
+    },
+    {
+      "file": "docs/PROJECT-MASTER-CHARTER.md",
+      "count": 198
+    },
+    {
+      "file": "src/lib/registry/project-tables.ts",
+      "count": 175
+    },
+    {
+      "file": "src/lib/ai/writing-styles.ts",
+      "count": 169
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "count": 169
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-craft.ts",
+      "count": 161
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "count": 148
+    },
+    {
+      "file": "src/lib/aphelion/definition.ts",
+      "count": 145
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "count": 127
+    },
+    {
+      "file": "src/lib/registry/adoption-schema.ts",
+      "count": 123
+    },
+    {
+      "file": "examples/world-map-atlas/world.json",
+      "count": 122
+    },
+    {
+      "file": "src/lib/world-engine/semantic-registry-v4.json",
+      "count": 119
+    },
+    {
+      "file": "src/lib/tidemark/definition.ts",
+      "count": 118
+    },
+    {
+      "file": "ui-preview/src/views.tsx",
+      "count": 116
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "count": 115
+    },
+    {
+      "file": "src/lib/adventure/runtime.ts",
+      "count": 113
+    },
+    {
+      "file": "src/lib/open-world/player-combat.ts",
+      "count": 109
+    },
+    {
+      "file": "examples/world-map-atlas/known-world.anchors.json",
+      "count": 104
+    },
+    {
+      "file": "src/lib/types/ai.ts",
+      "count": 103
+    },
+    {
+      "file": "docs/DATA-GOVERNANCE.md",
+      "count": 102
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-state.ts",
+      "count": 96
+    },
+    {
+      "file": "src/lib/types/project.ts",
+      "count": 92
+    },
+    {
+      "file": "ui-preview/src/workspaces.tsx",
+      "count": 91
+    },
+    {
+      "file": "ui-preview/src/players.tsx",
+      "count": 88
+    },
+    {
+      "file": "src/lib/tidemark-echo/compiler.ts",
+      "count": 87
+    }
+  ],
+  "inputs": [
+    {
+      "path": "scripts/i18n/source-coverage.mjs",
+      "sha256": "5418b42f1901c74b715cede746f5c612f77f5417ee8d8b57ba7357e6b3493f79"
+    },
+    {
+      "path": "scripts/i18n/source-coverage.test.mjs",
+      "sha256": "1ea8e6dd6a3457e819513c82f839c8143fc0aa86455462a71d8518991caa121e"
+    },
+    {
+      "path": "scripts/i18n/collect-source-text.mjs",
+      "sha256": "95ce843f71c467fb851c4386b0d566dd2593277e7a0aa30530a146b35d9a2db6"
+    },
+    {
+      "path": "scripts/i18n/translation-table.mjs",
+      "sha256": "11bb6b361e8644caae3042c3b53ab951e1a303b8603896cc30dfa29b4c2f12ed"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "629f3b93fae0d6a4f1169f302cc373ef099b335a1b9ceb348a3ab81436c09f12"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.test.mjs",
+      "sha256": "20968d587eab92ce63532d5739a276d83da0f77e01bf2013a4c5f2e95834523f"
+    },
+    {
+      "path": "scripts/i18n/source-reviews.json",
+      "sha256": "98dc08a511a3bb303da712e965e513ac8a00bba2a89e46f53516bdf97d6e433f"
+    }
+  ],
+  "checks": {
+    "pureCoverageAndTableTests": 20,
+    "collectorAndSourceReviewTests": 48,
+    "routingExistingPassed": 173,
+    "routingChangedAndNewPassed": 2,
+    "toolingLint": "passed",
+    "liveGate": "failed-as-required-for-real-pending-work",
+    "catalogDifferences": 0,
+    "applicationBusinessTestsRun": 0,
+    "runtimeResourceProjection": "passed-with-no-generated-difference",
+    "incrementalSourceGate": "passed-no-unreviewed-additions",
+    "diffWhitespace": "passed"
+  },
+  "boundaries": [
+    "Bound counts describe already existing runtime/projection coverage, not newly implemented product behavior in this batch.",
+    "Source rows with no active origins retain every old cell; no fake runtime lookup is introduced.",
+    "The actual remaining occurrences, registered-catalog origins, locale rules and unlocalized media independently keep the gate red.",
+    "Only exact legacy README anchor identity lines receive machine reviews; visible README text remains subject to the normal source/table proof.",
+    "No author Works, stable protocol values, model settings, persistence or generation business code changes."
+  ],
+  "wholeProjectAccepted": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false,
+  "cleanup": {
+    "removed": [
+      "live-source.json",
+      "authority-missing.json"
+    ],
+    "logicalBytes": 63121031,
+    "allocatedBytes": 64036864,
+    "retained": [
+      "live-source-final.json",
+      "coverage-report.json",
+      "all final logs and committed source index/proof"
+    ],
+    "reason": "Superseded failing snapshot and translated proposal; final accepted-scope snapshot, table, source positions and receipts retained."
+  }
+}

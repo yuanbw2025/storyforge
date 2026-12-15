@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Validate memory projections against replayed real E15 receipts, including preserved ancestors. */
 import type { ProductRuntimeEvent } from '../types'
 import { parseTtrpgNarrativeMemoryV1 } from './narrative-memory'
@@ -9,7 +10,7 @@ import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
 
 export async function assertTtrpgNarrativeMemoryBackupV1(backup: Record<string, unknown>): Promise<void> {
   const rows = backup.ttrpgNarrativeMemories, sessions = backup.productRuntimeSessions, events = backup.productRuntimeEvents
-  if (!Array.isArray(rows) || !Array.isArray(sessions) || !Array.isArray(events)) throw new Error('[ttrpg-memory-backup] 缺少实例、事件或记忆表')
+  if (!Array.isArray(rows) || !Array.isArray(sessions) || !Array.isArray(events)) throw new SfProjectCopyError("/source_66b040589dd37d2208f79b57", '[ttrpg-memory-backup] 缺少实例、事件或记忆表')
   const byId = new Map(sessions.map(row => [row._exportId, row]))
   const receipts = new Map<number, readonly TtrpgOpenMemoryReceipt[]>()
   const eventsBySession = new Map<number, typeof events>()
@@ -29,7 +30,7 @@ export async function assertTtrpgNarrativeMemoryBackupV1(backup: Record<string, 
     })
     const state = replayProductRuntimeEvents(parseProductRuntimeState(initial), replayEvents)
     const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
-    if (!runtime) throw new Error('[ttrpg-memory-backup] 记忆不属于 open 实例')
+    if (!runtime) throw new SfProjectCopyError("/source_b394581dda0e05c01a140ad7", '[ttrpg-memory-backup] 记忆不属于 open 实例')
     await verifyTtrpgOpenMemoryReceiptsV1({ runtime, runtimeSourceHash: session.runtimeSourceHash, events: replayEvents })
     receipts.set(session._exportId, runtime.openRun?.memoryReceipts ?? [])
   }
@@ -38,28 +39,28 @@ export async function assertTtrpgNarrativeMemoryBackupV1(backup: Record<string, 
     'knownBy', 'summary', 'fromEventSequence', 'toEventSequence', 'derivedFromHash', 'stale', 'updatedAt'])
   const identities = new Set<string>(), exportIds = new Set<number>()
   for (const row of rows) {
-    if (!row || typeof row !== 'object' || Object.keys(row).some(key => !allowed.has(key))) throw new Error('[ttrpg-memory-backup] 记忆字段不是准确便携合同')
+    if (!row || typeof row !== 'object' || Object.keys(row).some(key => !allowed.has(key))) throw new SfProjectCopyError("/source_9251d26b959b07b8da3cec34", '[ttrpg-memory-backup] 记忆字段不是准确便携合同')
     const owner = byId.get(row._productRuntimeSessionExportId)
     if (!Number.isSafeInteger(row._exportId) || row._exportId < 0 || exportIds.has(row._exportId) || !owner || owner.kind !== 'ttrpg'
       || owner._worldExportId !== row._worldExportId || owner._workExportId !== row._workExportId
-      || (owner._worldGroupExportId ?? null) !== (row._worldGroupExportId ?? null)) throw new Error('[ttrpg-memory-backup] 记忆 owner、作用域或身份不一致')
+      || (owner._worldGroupExportId ?? null) !== (row._worldGroupExportId ?? null)) throw new SfProjectCopyError("/source_5fe5ec3f72936d8084f18196", '[ttrpg-memory-backup] 记忆 owner、作用域或身份不一致')
     exportIds.add(row._exportId)
     const { _exportId, _worldGroupExportId, _worldExportId, _workExportId, _productRuntimeSessionExportId, _sourceSessionExportId, ...fields } = row
     parseTtrpgNarrativeMemoryV1({ ...fields, projectId: 1, worldGroupId: _worldGroupExportId == null ? null : _worldGroupExportId + 1,
       worldId: _worldExportId + 1, workId: _workExportId + 1, sessionId: _productRuntimeSessionExportId + 1,
       sourceSessionId: _sourceSessionExportId == null ? null : _sourceSessionExportId + 1 })
     const receipt = receipts.get(row._productRuntimeSessionExportId)?.find(r => r.draft.revisionKey === row.revisionKey)
-    if (!receipt || stable(fields) !== stable({ ...receipt.draft, derivedFromHash: receipt.derivedFromHash, stale: false, updatedAt: receipt.recordedAt })) throw new Error('[ttrpg-memory-backup] 记忆行不匹配实际确认回执')
+    if (!receipt || stable(fields) !== stable({ ...receipt.draft, derivedFromHash: receipt.derivedFromHash, stale: false, updatedAt: receipt.recordedAt })) throw new SfProjectCopyError("/source_1f0ea4a9effcc297b2af3b3b", '[ttrpg-memory-backup] 记忆行不匹配实际确认回执')
     if (_sourceSessionExportId != null) {
       const source = byId.get(_sourceSessionExportId)
       if (!source || source.kind !== 'ttrpg' || source._worldExportId !== owner._worldExportId || source._workExportId !== owner._workExportId
-        || source.runtimeSourceHash !== receipt.runtimeSourceHash || JSON.parse(source.initialStateJson).ttrpg?.sessionKey !== receipt.sourceRef.sessionKey) throw new Error('[ttrpg-memory-backup] 本地来源定位与稳定原实例不一致')
+        || source.runtimeSourceHash !== receipt.runtimeSourceHash || JSON.parse(source.initialStateJson).ttrpg?.sessionKey !== receipt.sourceRef.sessionKey) throw new SfProjectCopyError("/source_84458765334d7708d6d8a413", '[ttrpg-memory-backup] 本地来源定位与稳定原实例不一致')
     }
     const identity = `${row._productRuntimeSessionExportId}:${row.revisionKey}`
-    if (identities.has(identity)) throw new Error('[ttrpg-memory-backup] 记忆版本重复')
+    if (identities.has(identity)) throw new SfProjectCopyError("/source_a757eb7e5f5316e5720746e9", '[ttrpg-memory-backup] 记忆版本重复')
     identities.add(identity)
   }
   for (const [session, values] of receipts) for (const receipt of values ?? []) {
-    if (!identities.has(`${session}:${receipt.draft.revisionKey}`)) throw new Error('[ttrpg-memory-backup] 已确认记忆缺少完整表投影')
+    if (!identities.has(`${session}:${receipt.draft.revisionKey}`)) throw new SfProjectCopyError("/source_67ecef8c466ad704ba75e6a5", '[ttrpg-memory-backup] 已确认记忆缺少完整表投影')
   }
 }

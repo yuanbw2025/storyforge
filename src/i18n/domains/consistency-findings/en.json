@@ -1,0 +1,20 @@
+{
+  "categoryHeld": "Item possession continuity",
+  "categoryCognition": "Character knowledge boundary",
+  "categoryLifecycle": "Character life-status chronology",
+  "reasonHeld": "“{itemName}” was already held before this chapter (holder: {holderName}), but the prose describes obtaining, taking or finding it again. This may duplicate its acquisition.",
+  "reasonUnknown": "“{characterName}” had not learned “{knowledgeKey}” before this chapter began, but the prose gives the character that knowledge early.",
+  "reasonMistaken": "“{characterName}” still held a mistaken belief about “{statement}” at this point, but the prose has the character act or speak according to the true proposition.",
+  "reasonDead": "Canon had marked “{characterName}” as dead before this chapter began, but the prose has the character act normally as a living person.",
+  "suggestionHeld": "Describe using, checking or taking out the item, or mention its source, rather than acquiring it for the first time again.",
+  "suggestionCognition": "Add earlier evidence of learning, or revise the prose to match the character’s current knowledge.",
+  "suggestionDead": "Use the context of a corpse, memory, dream or reported account. If the character has truly returned to life, first extract and confirm a new aliveStatus=alive fact.",
+  "evidenceHeld": "{itemName} ×{quantityText}",
+  "evidenceMistaken": "{characterName} mistakenly believes: {belief}",
+  "evidenceDead": "{characterName} · life status: dead",
+  "fallbackHolder": "this character",
+  "fallbackBelief": "content not recorded",
+  "originalText": "Original report text",
+  "invalidSystemText": "The message identity or original fields of this system check could not be verified. Inspect the recorded original text.",
+  "recordedText": "Recorded original text"
+}

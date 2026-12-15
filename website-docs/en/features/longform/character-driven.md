@@ -1,62 +1,63 @@
-# Character-driven plotting
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="character-driven-plotting" class="project-doc-anchor" aria-hidden="true"></span><span id="character-driven-plot" class="project-doc-anchor" aria-hidden="true"></span>Character-driven plot {#角色驱动剧情}
 
-## Walkthrough: turn a character change into a volume-and-chapter plan
+## <span id="walkthrough-turn-a-character-change-into-a-volume-and-chapter-plan" class="project-doc-anchor" aria-hidden="true"></span><span id="step-by-step-turn-a-character-s-change-into-a-plan-for-volumes-and-chapters" class="project-doc-anchor" aria-hidden="true"></span>Step by step: Turn a character’s change into a plan for volumes and chapters {#跟着做-让一个角色的变化变成卷章方案}
 
-**Open Longform workbench → Character-driven plot.** Save at least one character under Characters and relationships first. This tool plans actions driven by a character; it does not write future events into the character card as accomplished facts.
+**Go to: Long fiction workspace → Character-driven writing → Character-driven plot.** First, save at least one character in “Characters and relationships.” This is where you plan how characters drive events, not where you write future experiences directly into their character cards.
 
-1. Choose book planning, create a plan and give it a recognizable name, such as “Lin: from concealment to responsibility.” Use “Copy as a new version” when comparing alternatives.
-2. Select an existing character with “Add character.” If you populate fields from the character card, check them. A deleted character may leave a historical snapshot; verify identity before continuing.
-3. Describe a concrete starting situation: “Knows the bridge is cracked but conceals it to keep the job.” Describe the intended final choice: “Publishes the evidence and accepts the consequences of closing the bridge.” “Cowardly → brave” alone does not explain the actions.
-4. Put scope into additional requirements: “Plan volume one only; do not reveal the witness before chapter three; preserve existing chapter one.” Wait for input to save before generating or switching plans.
-5. Expand the proposed volumes and chapters. Check motivation, choice, cost and consequence. Select only the volumes you intend to adopt and check existing outline content before applying them.
-6. Return to the outline to verify the actual saved chapters. Separately choose “Set as current reference” if later AI tasks should use this character plan. **Adopting outline content and enabling a reference are separate decisions.**
+1. Select “Book planning”, create a plan and give it a distinctive name, such as “Lin Zhou: from avoiding responsibility to taking it willingly”. When comparing plans later, use “Copy as new version” so you don’t overwrite your only copy of an idea.
+2. Use “+ Add character” to select a character from this work. You can bring in existing information from the character sheet, then check each item. A character deleted from the sheets may still appear in an old snapshot. Verify the identity first; the snapshot does not mean the character still exists.
+3. For the starting state, describe the **current situation and behavior**: “He knows the bridge is cracked but keeps quiet to protect his job.” For the target state, describe **the choice you want him to make in the end**: “He makes the evidence public and takes responsibility for the consequences of closing the bridge.” Don’t just write “timid → brave”; the model needs to know what action the change will lead to.
+4. Under “Additional requirements”, specify the scope, for example: “Plan only the first volume; don’t reveal the witness’s identity before Chapter 3; keep the existing Chapter 1.” Save before generating, then wait for the proposed volumes and chapters. Before switching plans partway through, confirm that your input was saved successfully.
+5. Expand the proposed volumes and chapters. Check each section for a trigger, a choice, a cost and a consequence. Select only the volumes you want to accept this time; don’t select all of them just because the model offered several. Check the volumes and chapters already in your outline before confirming that you want to apply the selection.
+6. Return to “Outline and chapter outlines” to check which volumes, chapter titles and content were actually added. If you want the AI to keep referring to this character plan, separately click “Set as current reference”. **Accepting volumes and chapters and enabling a reference are two separate decisions.**
 
-For an existing manuscript, use the revision path and identify facts to preserve first. On save failure, stale candidates or changed character data, inspect the original plan. Reopening the same saved input and candidates confirms persistence.
+To revise existing text, use the “Revise Draft” workflow and first indicate which facts already established in the text must be preserved. If saving fails, the candidate expires, or a character is changed, stop and review the original plan. Saving is complete only if reopening the original plan shows the same input and candidate.
 
 
-## Planning and revision
+## <span id="planning-and-revision" class="project-doc-anchor" aria-hidden="true"></span><span id="planning-a-new-book-and-revising-the-manuscript" class="project-doc-anchor" aria-hidden="true"></span>Planning a new book and revising the manuscript {#开书规划与改稿}
 
-New-work planning develops character arcs and plot plans; revision adjusts an existing work. Decide whether you are exploring a possibility or replacing established planning.
+Planning a new book helps you establish character arcs and a plot plan; the revision workflow is for adjusting an existing work. Before you start, clarify whether you’re exploring a possible direction or deciding to replace the existing plan.
 
-Character cards describe current information; arc plans describe how characters may change. Future states that have not happened must not be treated as current character facts.
+The character card shows who the character is now; the character arc plan describes how they will change. Don’t treat a future state in the plan as an established fact about the character before it comes to pass.
 
-## Manage multiple plans
+## <span id="manage-multiple-plans" class="project-doc-anchor" aria-hidden="true"></span>Manage multiple plans {#管理多个方案}
 
-Create plans, duplicate them as new versions, rename them, and browse between them. Viewing and activating are different:
+You can create plans, copy them as new versions, rename them, and switch between them. Viewing a plan is not the same as enabling it:
 
-- Set as current reference (设为当前参考) explicitly decides which plan later outline and prose AI uses.
-- Later AI is referencing this (后续 AI 正在参考) identifies the active plan.
-- Browsing candidates does not make all of them current references.
+- “Set as current reference” explicitly determines whether the AI uses this plan as a reference for future outlines and draft text.
+- “AI is using this as a reference going forward” indicates the currently active plan.
+- Browsing between candidates doesn’t automatically set them all as the current reference.
 
-To compare different character directions, duplicate a plan before editing and preserve the basis for your choice.
+To compare different directions for a character, make a copy as a new version before editing, so you keep a basis for your choice.
 
-## From character to volumes and chapters
+## <span id="from-character-to-volumes-and-chapters" class="project-doc-anchor" aria-hidden="true"></span><span id="from-characters-to-volumes-and-chapters" class="project-doc-anchor" aria-hidden="true"></span>From characters to volumes and chapters {#从角色到卷章}
 
-Add characters, check information imported from their cards, and complete arcs and extra requirements. After generation, check the causal connection between choices and events, then review volume/chapter candidates.
+Add characters, review the information brought in from their character sheets, and flesh out their character arcs and any additional requirements. After generation, check the causal links between character choices and events, then review the proposed volumes and chapters.
 
-Adopting into the outline and setting the current reference are separate actions: the former changes selected outline content; the latter controls which plan later generation references. One does not automatically perform the other.
+Accepting a proposal into the outline and setting it as the current reference are separate actions. The first changes the selected outline content; the second determines which proposal future generations use as a reference. Clicking one does not perform the other.
 
-## When an edited character candidate cannot be adopted
+## <span id="when-an-edited-character-candidate-cannot-be-adopted" class="project-doc-anchor" aria-hidden="true"></span><span id="character-candidates-cannot-be-adopted-after-editing" class="project-doc-anchor" aria-hidden="true"></span>Character candidates cannot be adopted after editing {#角色候选修改后不能采纳}
 
-For character-card supplementation or lifecycle changes, review the candidate, edit it, and explicitly adopt it. If required text is cleared, exceeds its limit, or cannot be saved, the candidate panel shows the reason and disables Adopt (采纳), preventing the last saved content from being mistaken for your latest edit.
+When completing a character sheet or adjusting its state, review the candidate first, then edit it and explicitly adopt it. If required content is cleared, exceeds the length limit, or the edits fail to save, the candidate panel shows the reason and temporarily disables “Adopt” so that the last successfully saved content isn’t mistaken for the current edit.
 
-Correct and successfully save the text, then review and adopt it, or reject the candidate. Avoid regenerating over a result you have not checked. Stale-content warnings still require reviewing current character information; this protection does not change character state automatically.
+After correcting the content and saving it successfully, review the candidate before accepting it. You can also reject the current candidate. Don’t regenerate over results you haven’t reviewed yet. If a warning says the candidate is out of date because the content has changed, still handle it based on the current character profile. This safeguard does not automatically change the character’s state.
 
-## Relationship to existing prose
+## <span id="relationship-to-existing-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="relationship-to-the-existing-prose" class="project-doc-anchor" aria-hidden="true"></span>Relationship to the existing prose {#与现有正文的关系}
 
-Existing chapters establish written facts. If a new arc conflicts with them, decide the revision scope first, then use revision and impact checks for later plans and states.
+Existing chapters are already established in writing. If a new character arc conflicts with the manuscript, determine the scope of the revisions first, then use revision and impact checks to address subsequent chapter outlines and states.
 
-This tool supports planning character-driven events; it cannot guarantee psychologically convincing changes. The author must judge whether actions arise from the character and whether turns have sufficient setup.
+This feature helps you plan character-driven events, but it does not guarantee that the psychological changes it generates will feel natural or believable. Authors still need to judge whether the actions come from the characters themselves and whether the turning points have been sufficiently prepared.
 
 Related: [Story design](/en/features/longform/planning) · [Revision and continuity](/en/features/longform/continuity).
 
-## November 29: Persist character relations and driven plans
+## <span id="november-29-persist-character-relations-and-driven-plans" class="project-doc-anchor" aria-hidden="true"></span><span id="november-29-saving-character-relationships-and-character-driven-plans" class="project-doc-anchor" aria-hidden="true"></span>November 29: Saving character relationships and character-driven plans {#_11月29日-人物关系与驱动方案保存}
 
-Main-character header name/synopsis, dimension descriptions and relations show actual local persistence. Relation edits retain complete source and original World ownership, with drafts/retry on failure. Character-driven starting state, target state and author instructions wait for the original Work draft before plan changes. Specialized completion/state/volume/chapter candidates show Saved, not adopted; they are not formal records (#740/#742/#764/#768/#773).
+The name and bio in the main character page header, trait descriptions, and character relationships show the actual result of local submission. Relationship edits retain the full original text and the original world association; if submission fails, the draft is kept for another try. Before switching plans, the starting state, target state, and author requirements of the character-driven plan wait for the draft in the original work to finish saving. Dedicated completion, state, and volume and chapter candidates show “Saved · Not yet adopted”; do not treat candidates as official records (#740/#742/#764/#768/#773).
 
 
-## November 25: character candidates and state evolution
+## <span id="november-25-character-candidates-and-state-evolution" class="project-doc-anchor" aria-hidden="true"></span>November 25: Character candidates and state evolution {#_11月25日-人物候选与状态演化}
 
-Character creation, supplementation, revision, character-driven work and state-evolution copilots use the bound connection for output instead of adding old small dispatch caps. Author-template limits still undergo Skill checks; absent limits are not recorded as author choices. Review and explicitly adopt candidates; state evolution retains scope/version checks. Based on #606/#608/#632.
+Copilots for character creation, expansion, and revision, character-driven work, and state evolution manage their output through the connections actually assigned to them, without also applying the old low dispatch limits. Limits on the author’s own templates must still be validated by the corresponding skill. If no limit is explicitly set, the record will not claim that the author set one. Character candidates still require review and explicit adoption, and state evolution does not bypass scope or version checks. Based on #606/#608/#632.
 
-Entry: Longform workbench → Character-driven (角色驱动). Derive plots from desires, contradictions, and change, then use a selected plan for outlining or later writing.
+Go to: Long fiction workspace → Character-driven plotting. Use it to develop a plot from characters’ desires, conflicts, and changes, then use the selected option in an outline or in later writing.

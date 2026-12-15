@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { ProjectCopyDiagnosticError } from '../../src/i18n/project-copy-value'
 import { db } from '../../src/lib/db/schema'
 import {
   getOrCreateAgentConversation,
@@ -247,6 +250,39 @@ describe.sequential('R-HARNESS1-master-durable-orchestrator · 主 Agent durable
     const invalid = plan()
     mutate(invalid)
     expect(() => parseMasterAgentPlanV1(invalid)).toThrow(error)
+  })
+
+  it('formats nested plan validation messages in each language without rewriting identifiers or the submitted plan', async () => {
+    const id = 'author-北-{p0}'
+    const source = plan()
+    const input = { ...source, tasks: [{ ...source.tasks[0], id, perspectiveCharacterId: -1 }] }
+    const before = JSON.stringify(input)
+    const readError = (value: unknown) => {
+      try { parseMasterAgentPlanV1(value) } catch (error) {
+        if (error instanceof ProjectCopyDiagnosticError) return error
+        throw error
+      }
+      throw new Error('Expected an invalid plan to fail validation')
+    }
+    const field = readError(input)
+    const keys = readError({ ...input, extra: true })
+    const legacy = `主 Agent 计划任务 ${id}.perspectiveCharacterId 无效`
+    expect(field.message).toBe(legacy)
+    const rendered = new Set<string>()
+    for (const locale of SUPPORTED_LOCALES) {
+      await prepareProjectCopyLocale(locale)
+      const text = field.formatNative(locale)
+      rendered.add(text)
+      expect(text).toContain(id)
+      expect(text).toContain('perspectiveCharacterId')
+      if (locale === 'en') expect(text).toBe(`Main agent plan task ${id}.perspectiveCharacterId is invalid`)
+      if (locale !== 'zh-CN') {
+        expect(text.replace(id, '') + keys.formatNative(locale)).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      }
+    }
+    expect(rendered.size).toBe(SUPPORTED_LOCALES.length)
+    expect(field.message).toBe(legacy)
+    expect(JSON.stringify(input)).toBe(before)
   })
 
   it('旧冻结计划的空白、换行和固定哈希保持兼容', async () => {

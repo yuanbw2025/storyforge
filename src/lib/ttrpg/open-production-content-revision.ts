@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Explicit same-Build author repair; no model dispatch or direct artifact writes. */
 import { db } from '../db/schema'
 import type { ProductBuildRecordV1, ProductProductionCommandV1, WorkspaceScope } from '../types'
@@ -28,21 +29,21 @@ export async function prepareTtrpgOpenContentRevisionV1(input: {
     || build.status !== 'paused' || !['building', 'recovery-required'].includes(build.resumeState ?? '')
     || build.releasedProductReleaseId != null || build.controlEpoch !== revision.expectedControlEpoch
     || build.planHash !== revision.expectedPlanHash) {
-    throw Error('[ttrpg-content-revision] 只能修订当前作品尚未发布、明确暂停的原制作轮次')
+    throw new SfProjectCopyError("/source_2c18f8619be63c12bc7e1d74", '[ttrpg-content-revision] 只能修订当前作品尚未发布、明确暂停的原制作轮次')
   }
   const plan = parseProductProductionPlanV3(build.planJson)
   const task = plan.tasks.find(task => task.taskKey === revision.artifactKey)
   if (plan.productType !== 'ttrpg' || !task
     || !resolveProductProductionTaskRecoveryPolicyV1({ productType: 'ttrpg', task }).authorDraftAllowed) {
-    throw Error('[ttrpg-content-revision] 冻结岗位不支持作者内容修订')
+    throw new SfProjectCopyError("/source_7aedc816585642d0b8e45605", '[ttrpg-content-revision] 冻结岗位不支持作者内容修订')
   }
   const brief = await db.productProductionBriefs.where('[productionId+revision]')
     .equals([production.id!, build.briefRevision]).first()
   if (!brief || brief.projectId !== scope.projectId || brief.worldId !== scope.worldId || brief.workId !== scope.workId
-    || brief.briefHash !== build.briefHash) throw Error('[ttrpg-content-revision] 原方案已变化')
+    || brief.briefHash !== build.briefHash) throw new SfProjectCopyError("/source_a18d59d519341976759cd794", '[ttrpg-content-revision] 原方案已变化')
   const parsedBrief = parseProductProductionBriefV3(brief.briefJson)
   if (!parsedBrief.ttrpgOpen || await hashProductProductionValueV2(parsedBrief) !== build.briefHash) {
-    throw Error('[ttrpg-content-revision] 原跑团方案校验失败')
+    throw new SfProjectCopyError("/source_4ae1be677b93e1a6169edf0a", '[ttrpg-content-revision] 原跑团方案校验失败')
   }
   parseProductProductionPlanV3(build.planJson, parsedBrief, build.briefHash)
   const source = await prepareTtrpgOpenContentRevisionSourceV1({ scope, build,
@@ -61,13 +62,13 @@ export async function prepareTtrpgOpenContentRevisionV1(input: {
     if (facts.length !== 1 || facts[0].projectId !== scope.projectId || facts[0].worldId !== scope.worldId
       || facts[0].workId !== scope.workId
       || await hashProductProductionValueV2(JSON.parse(facts[0].payloadJson)) !== facts[0].contentHash) {
-      throw Error('[ttrpg-content-revision] 已采用来源事实不完整或已变化')
+      throw new SfProjectCopyError("/source_9cd06bff1c96cc5df9cdd6bf", '[ttrpg-content-revision] 已采用来源事实不完整或已变化')
     }
     parseTtrpgOpenSituationLayerArtifactV1(value, parseTtrpgOpenSourceFactsArtifactV1(facts[0].payloadJson))
     const rules = (await db.productBuildArtifacts.where('buildId').equals(build.id).toArray())
       .filter(row => row.artifactKey === 'ttrpg.open.rule-system' && row.controlEpoch === plan.controlEpoch
         && (row.status === 'accepted' || row.status === 'carried-forward'))
-    if (rules.length !== 1) throw Error('[ttrpg-content-revision] 已采用规则角色不唯一')
+    if (rules.length !== 1) throw new SfProjectCopyError("/source_d26815e424d395b41990bf97", '[ttrpg-content-revision] 已采用规则角色不唯一')
     ruleSource = await prepareTtrpgOpenContentRevisionSourceV1({ scope, build,
       artifactKey: 'ttrpg.open.rule-system', version: rules[0].version, contentHash: rules[0].contentHash })
     ttrpgOpenProductionMediaContextV1({ ruleSystem: JSON.parse(ruleSource.artifact.payloadJson),
@@ -79,7 +80,7 @@ export async function prepareTtrpgOpenContentRevisionV1(input: {
   assertTtrpgOpenContentRevisionImpactV1(impact, revision.expectedImpactHash)
   const assertCurrent = async () => {
     if (canonicalProductProductionJsonV2(await db.productProductionBriefs.get(brief.id!))
-      !== canonicalProductProductionJsonV2(brief)) throw Error('[ttrpg-content-revision] 原方案读取后已变化')
+      !== canonicalProductProductionJsonV2(brief)) throw new SfProjectCopyError("/source_9ffe5eac65b82037e3183308", '[ttrpg-content-revision] 原方案读取后已变化')
     await source.assertCurrent()
     await ruleSource?.assertCurrent()
     await impact.assertCurrent()

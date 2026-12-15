@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   assertAgentSkillExecutionBindingIntegrityV2,
   projectFrozenAgentSkillDefinitionV1,
@@ -36,8 +38,8 @@ export {
   type TextOpenWorldRuntimeAIContextSelectionV1,
 } from './runtime-ai-context'
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-runtime-ai-execution] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_87e3313dbc025f7829207068", `[text-open-world-runtime-ai-execution] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function routeCategory(skillId: TextOpenWorldRuntimeAISkillIdV1): string {
@@ -111,20 +113,20 @@ export async function executeTextOpenWorldRuntimeAISkillV1(input: {
   assertBeforeModel?: (actual: AIConfig) => Promise<void>
 }): Promise<string> {
   input = { ...input, scope: structuredClone(input.scope), messages: structuredClone(input.messages), aiConfig: structuredClone(input.aiConfig) }
-  if (!Number.isSafeInteger(input.projectId) || input.projectId < 1) fail('projectId 无效')
-  if (input.projectId !== input.scope.projectId) fail('projectId 与运行 scope 不一致')
+  if (!Number.isSafeInteger(input.projectId) || input.projectId < 1) fail(new SfProjectCopyText("/source_a6833769a783ebac2e2104c6",'projectId 无效'))
+  if (input.projectId !== input.scope.projectId) fail(new SfProjectCopyText("/source_18385210956c3fbf7c9b06e0",'projectId 与运行 scope 不一致'))
   await assertTextOpenWorldSessionNewWorkV1({
     scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '运行模型调用',
   })
-  if (!Array.isArray(input.messages) || input.messages.length === 0) fail('messages 不能为空')
+  if (!Array.isArray(input.messages) || input.messages.length === 0) fail(new SfProjectCopyText("/source_0202541d0a511a82b892e882",'messages 不能为空'))
   await assertAgentSkillExecutionBindingIntegrityV2(
     input.executionBinding,
     '文字开放世界运行时 AI frozen binding',
   )
   const registered = getTextOpenWorldRuntimeAISkillContractV1(input.skillId)
-  if (input.executionBinding.skillId !== registered.skillId) fail('请求的 Skill 与冻结 binding 不匹配')
+  if (input.executionBinding.skillId !== registered.skillId) fail(new SfProjectCopyText("/source_8b1ab6d2b7e931ef1198d819",'请求的 Skill 与冻结 binding 不匹配'))
   const frozenSkill = projectFrozenAgentSkillDefinitionV1(input.executionBinding)
-  const formalEntry = input.executionBinding.formalEntry ?? fail('冻结 binding 缺少正式 AI 入口')
+  const formalEntry = input.executionBinding.formalEntry ?? fail(new SfProjectCopyText("/source_b9f163ccb70a9cd654a949e7",'冻结 binding 缺少正式 AI 入口'))
   const category = routeCategory(input.skillId)
   const request = {
     projectId: input.projectId,
@@ -180,7 +182,7 @@ export async function executeTextOpenWorldRuntimeAISkillV1(input: {
           timed.signal, result, options, resolved,
         )
       default:
-        return fail(`未登记运行时 Skill ${String(input.skillId)}`)
+        return fail(((sfDetailP0)=>new SfProjectCopyText("/source_b32cc44b736626d6e10837da",`未登记运行时 Skill ${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(String(input.skillId))))
     }
   } catch (error) {
     throw new TextOpenWorldRuntimeAIExecutionErrorV1(error, observation({

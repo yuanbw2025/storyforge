@@ -1,3 +1,7 @@
+import { useTranslation } from '../../i18n'
+import { worldGroupTranslator, worldGroupFailure, type WorldGroupIssue } from '../../i18n/world-group'
+import { worldGroupTypeText } from './world-group-presentation'
+import WorldGroupIssueMessage from './WorldGroupIssueMessage'
 /**
  * 世界切换器 — 面板顶部的世界组下拉选择器
  * 多世界模式下嵌入世界观/力量/地理/历史等面板的标题栏
@@ -5,15 +9,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useWorldGroupStore } from '../../stores/world-group'
-import { WORLD_GROUP_TYPE_LABELS } from '../../lib/types/world-group'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { registerMountedWorldGroupPicker } from '../../lib/workspace/mounted-world-group-picker'
 
 export default function WorldGroupSwitcher() {
+  const { lang } = useTranslation(), t = worldGroupTranslator(lang)
   const { groups, activeGroupId, setActiveGroup, loadedScope, loading } = useWorldGroupStore()
   const [open, setOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
-  const [switchError, setSwitchError] = useState('')
+  const [switchError, setSwitchError] = useState<WorldGroupIssue | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const pickerReady = !loading && groups.length > 1
   useEffect(() => {
@@ -40,13 +44,13 @@ export default function WorldGroupSwitcher() {
       return
     }
     setSwitching(true)
-    setSwitchError('')
+    setSwitchError(null)
     try {
       await flushPendingEditsV1()
       setActiveGroup(id)
       setOpen(false)
     } catch (error) {
-      setSwitchError(error instanceof Error ? error.message : '当前编辑未能保存，已阻止切换世界。')
+      setSwitchError(worldGroupFailure(error, 'switchFailed'))
     } finally {
       setSwitching(false)
     }
@@ -60,7 +64,7 @@ export default function WorldGroupSwitcher() {
         className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg border border-border bg-bg-base text-text-secondary hover:border-accent/50 hover:text-text-primary transition-colors"
       >
         <span>{active?.icon || '🌐'}</span>
-        <span className="max-w-[120px] truncate">{active?.name || '选择世界'}</span>
+        <span className="max-w-[120px] truncate">{active?.name || t('chooseWorld')}</span>
         <ChevronDown className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -80,7 +84,7 @@ export default function WorldGroupSwitcher() {
               <span className="text-base shrink-0">{g.icon || '🌐'}</span>
               <div className="flex-1 min-w-0">
                 <div className="truncate font-medium">{g.name}</div>
-                <div className="text-[10px] text-text-muted">{WORLD_GROUP_TYPE_LABELS[g.type]}</div>
+                <div className="text-[10px] text-text-muted">{worldGroupTypeText(lang, g.type)}</div>
               </div>
               {g.id === activeGroupId && (
                 <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
@@ -88,8 +92,8 @@ export default function WorldGroupSwitcher() {
             </button>
           ))}
           {switchError && (
-            <div className="border-t border-border px-3 py-2 text-[11px] text-red-500" role="alert">
-              {switchError}
+            <div className="border-t border-border px-3 py-2 text-[11px] text-error" role="alert">
+              <WorldGroupIssueMessage issue={switchError} />
             </div>
           )}
         </div>

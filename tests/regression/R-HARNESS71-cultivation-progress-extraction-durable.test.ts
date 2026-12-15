@@ -1,3 +1,5 @@
+import { stampNewRecord } from '../../src/lib/workspace/scope'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -64,15 +66,15 @@ async function seed(suffix = '') {
     content: '<p>林舟剑胎稳固，行走山门。</p>', wordCount: 20, status: 'draft', order: 2, notes: '',
     createdAt: now, updatedAt: now,
   } as any) as number
-  const systemId = await db.cultivationSystems.add({
-    projectId, worldId, worldGroupId, name: '剑修', description: '',
+  const systemId = await db.cultivationSystems.add(stampNewRecord(created.scope, 'cultivationSystems', {
+    projectId, worldGroupId, name: '剑修', description: '',
     stages: stringifyCultivationStages([
       { id: 'body', name: '炼体', parentStageIds: [] },
       { id: 'sword', name: '剑胎', parentStageIds: ['body'] },
       { id: 'core', name: '剑丹', parentStageIds: ['sword'] },
     ]),
     createdAt: now, updatedAt: now,
-  }) as number
+  }, { owner: 'world' })) as number
   const characterId = await db.characters.add({
     projectId, worldId, name: '林舟', roleWeight: 'main',
     moralAxis: 'good', orderAxis: 'lawful', cultivationSystemId: systemId,
@@ -131,7 +133,7 @@ async function generate(fixture: Awaited<ReturnType<typeof seed>>, options: {
 
 async function progress(fixture: Awaited<ReturnType<typeof seed>>) {
   return (await db.cultivationProgress.where('projectId').equals(fixture.projectId).toArray())
-    .filter(row => row.workId === fixture.workId)
+    .filter(row => 'workId' in row && row.workId === fixture.workId)
     .sort((left, right) => left.id! - right.id!)
 }
 
@@ -164,6 +166,22 @@ describe.sequential('R-HARNESS71 · 修炼进度 durable 提取', () => {
     expect(generated.candidate.events).toHaveLength(1)
     expect(await progress(fixture)).toEqual(before)
   })
+
+  it('uses the selected language for extraction and identifies the saved run by chapter after switching', async () => {
+    const fixture = await seed()
+    try {
+      await changeLanguage('en')
+      const generated = await generate(fixture, { inspect: prompt => {
+        expect(prompt).toMatch(/cultivation/i)
+        expect(prompt).toContain('{"events":[]}')
+        expect(prompt).not.toMatch(/目标章节正文|quote 必须是|修炼进度提取登记闭集/)
+        setLang('zh-CN')
+      } })
+      expect(generated.snapshot.contract.scope.chapterIds).toEqual([fixture.chapterId])
+      const pending = await readPendingCultivationProgressExtractionCandidateV1({ scope: fixture.scope, chapterId: fixture.chapterId })
+      expect(pending?.candidate.candidateHash).toBe(generated.candidate.candidateHash)
+    } finally { setLang('zh-CN') }
+  }, 15_000)
 
   it('刷新恢复同一候选；选择确认后原子写入并按规范章序重算后续 transition', async () => {
     const fixture = await seed()
@@ -352,7 +370,7 @@ describe.sequential('R-HARNESS71 · 修炼进度 durable 提取', () => {
     })).rejects.toThrow()
 
     const otherWorldId = await db.worlds.add({
-      projectId: fixture.projectId, code: `other-${now}`, name: '另一世界', description: '',
+      projectId: fixture.projectId, identityKind: 'world-draft', code: `other-${now}`, name: '另一世界', description: '',
       currentVersion: 1, createdAt: now, updatedAt: now,
     }) as number
     const otherWorldWorkId = await db.works.add(currentWorkFixtureRecordV1({

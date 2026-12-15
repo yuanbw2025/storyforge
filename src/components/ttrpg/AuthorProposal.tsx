@@ -1,3 +1,8 @@
+import { productionCommandError } from '../../i18n/production-command'
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -32,8 +37,8 @@ export default function AuthorProposal({
     > | null>(null),
     [design, setDesign] = useState<TtrpgCampaignDesignV2 | null>(null),
     [openBrief, setOpenBrief] = useState<ProductProductionBriefV3 | null>(null),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
+    [error, setError] = useSfProjectMessageState(''),
+    [notice, setNotice] = useSfProjectMessageState(''),
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false);
   const config = useAIConfigStore((s) => s.config);
@@ -53,18 +58,18 @@ export default function AuthorProposal({
         }
       })
       .catch((e) => {
-        if (active) setError(String(e));
+        if (active) setError(preserveSfProjectMessage(e, String(e), "string"));
       });
     return () => {
       active = false;
     };
-  }, [scope, productionId]);
+  }, [scope, productionId, setError]);
   const save = async (next: TtrpgCampaignDesignV2) => {
     assertCurrentProductEntryV1('upper.ttrpg')
     if (!details?.brief || details.build)
-      throw new Error("已进入制作的版本不可在这里改写，请从方案页生成新一版");
+      throw new SfProjectCopyError("/source_341e476c6e3e2646104b371d", "已进入制作的版本不可在这里改写，请从方案页生成新一版");
     const brief = parseProductProductionBriefV3(details.brief.briefJson);
-    if (!brief.ttrpg) throw new Error("缺少跑团方案");
+    if (!brief.ttrpg) throw new SfProjectCopyError("/source_a4404349a9f2c9799786e709", "缺少跑团方案");
     const receipt = await executeProductProductionCommand({
       scope,
       productionId,
@@ -76,18 +81,20 @@ export default function AuthorProposal({
         brief: applyTtrpgCampaignDesignToBriefV2(brief, next),
       },
     });
-    if (!receipt.ok)
-      throw new Error(String(receipt.result.message ?? "方案已变化"));
+    if (!receipt.ok) {
+      if (receipt.result.message == null) throw new SfProjectCopyError('/source_3928b470038cdc9222620553', "方案已变化")
+      throw productionCommandError(receipt)
+    }
     setDetails(
       await readProductProductionDetailsV1(scope, productionId, ["ttrpg"]),
     );
     setDesign(next);
     setDirty(false);
-    setNotice("提案已保存，开始制作仍需明确授权。");
+    setNotice(new SfProjectCopyText("/source_355006c2f220191cb133431e", "提案已保存，开始制作仍需明确授权。"));
   };
   const flushRef = useRef<() => Promise<void>>(async () => {});
   flushRef.current = async () => {
-    if (busy) throw new Error("提案正在处理，请完成后再切换");
+    if (busy) throw new SfProjectCopyError("/source_839bc2df65e2611b13965ab8", "提案正在处理，请完成后再切换");
     if (dirty && design) await save(design);
   };
   useEffect(() => registerPendingDraftFlusherV1(() => flushRef.current()), []);
@@ -105,14 +112,14 @@ export default function AuthorProposal({
     try {
       await action();
     } catch (e) {
-      setError(String(e));
+      setError(preserveSfProjectMessage(e, String(e), "string"));
     } finally {
       setBusy(false);
     }
   };
   const generate = (sections?: TtrpgCampaignProposalSectionV2[]) =>
     void run(async () => {
-      if (!details?.brief || !design) throw new Error("请先准备方案");
+      if (!details?.brief || !design) throw new SfProjectCopyError("/source_0b7620af216f44813c6281f5", "请先准备方案");
       const brief = parseProductProductionBriefV3(details.brief.briefJson);
       const t = brief.ttrpg!;
       const result = await generateTtrpgCampaignProposalCandidateV2({
@@ -139,18 +146,15 @@ export default function AuthorProposal({
   </>;
   return (
     <section className="lf-paper">
-      {!canAuthor && <p role="status">当前产品尚未开放新提案或方案确认；已有提案仍可查看。</p>}
-      <h3>讨论方案，比较不同的战役方向</h3>
+      {!canAuthor && <p role="status"><SfProjectMessage id="/source_79b2111293365390b4fa5d66" /></p>}
+      <h3><SfProjectMessage id="/source_3f33efeae8f988388195a043" /></h3>
       <p>
-        需求来自“世界与指令”和九步配置。可比较提案、混合分区、锁定满意部分，再按需请
-        AI 重做；不会调用游玩时的 KP。
-      </p>
+        <SfProjectMessage id="/source_3d9405c9951a54376493389c" /></p>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {details?.build ? (
         <p>
-          本方案已进入制作，以下内容只读。要改变方向，请修改配置并生成新的审查方案。
-        </p>
+          <SfProjectMessage id="/source_a06b2bc8edb7f114a9d60f4d" /></p>
       ) : null}
       {design ? (
         <fieldset disabled={busy || !canAuthor || Boolean(details?.build)}>
@@ -169,12 +173,11 @@ export default function AuthorProposal({
             disabled={!dirty}
             onClick={() => void run(() => save(design))}
           >
-            保存提案选择
-          </button>
-          {dirty && <p>选择尚未保存，切换跑团页签时会先保存；也可手动保存。</p>}
+            <SfProjectMessage id="/source_c2f308b56d08abe03770d922" /></button>
+          {dirty && <p><SfProjectMessage id="/source_09727ad7b28e5f357bc58e50" /></p>}
         </fieldset>
       ) : (
-        <p>先在确认页生成可审查方案，这里会显示真实提案。</p>
+        <p><SfProjectMessage id="/source_0c637c2ea4e65eeb7c4b717e" /></p>
       )}
     </section>
   );

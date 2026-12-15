@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AvgAuthorVoiceEvidenceV1 } from './voice-review-contract'
 import { avgKey, avgNumber } from './protocol-validation'
 
@@ -19,9 +21,9 @@ export type AvgNativeAuditionObservationV1 = NonNullable<AvgAuthorVoiceEvidenceV
  * The UI supplies currentTarget properties, never elapsed wall time or words.
  */
 export function createAvgNativeAuditionCaptureV1(input: { generation: string; durationMs: number }) {
-  const generation = avgKey(input.generation, 'audition generation')
-  if (!generation.startsWith('audition.')) throw new Error('[avg-voice] 审听 generation 无效')
-  const durationMs = avgNumber(input.durationMs, 'audition duration', 1, 120_000)
+  const generation = avgKey(input.generation, new SfForwardedCopy("/source_2aff00a2af2015067de614bd",'audition generation'))
+  if (!generation.startsWith('audition.')) throw new SfProjectCopyError("/source_e76e3806a9a1826e3b72c543", '[avg-voice] 审听 generation 无效')
+  const durationMs = avgNumber(input.durationMs, new SfForwardedCopy("/source_ddb90c5e6197aca3ebbad3af",'audition duration'), 1, 120_000)
   let started = false, playing = false, terminal = false, position = 0, playedMs = 0
   let muted = false, volume = 1, playbackRate = 1, seeked = false
   let outcome: AvgNativeAuditionObservationV1['outcome'] = 'interrupted'
@@ -46,7 +48,7 @@ export function createAvgNativeAuditionCaptureV1(input: { generation: string; du
         // A different duration/invalid media observation is not this clip.
         // Callers show a technical failure and cannot submit an audition.
         terminal = true; playing = false
-        throw new Error('[avg-voice] 原生审听的时长、位置或播放属性与准确音频不一致')
+        throw new SfProjectCopyError("/source_495d5a1e7b72a321806118c0", '[avg-voice] 原生审听的时长、位置或播放属性与准确音频不一致')
       }
       if (!started) {
         started = true

@@ -1,3 +1,4 @@
+import type { ProjectUiMessage } from '../../i18n/project-message-state'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useWorldGroupStore } from '../../stores/world-group'
 import { evaluateCurrentProductEntryV1, productCatalogIdForProductionV1 } from '../product/product-catalog'
@@ -19,7 +20,7 @@ type PlayerState = {
   scope: WorkspaceScope | null
   worldGroupId: number | null
   loading: boolean
-  error: string
+  error: ProjectUiMessage
   selectedSessionId: number | null
   selectedSourceSessionId?: number | null
   sessions: ProductRuntimeSession[]

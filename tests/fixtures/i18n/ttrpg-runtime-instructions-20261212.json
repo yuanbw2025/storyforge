@@ -1,0 +1,348 @@
+{
+  "schema": "storyforge.i18n.ttrpg-runtime-instructions.v1",
+  "date": "2026-12-12",
+  "baseCommit": "7c800fd12868854441ddde39a39a31900f109f73",
+  "scope": {
+    "product": "TTRPG product development; fixed instruction text for S3 runtime requests and explicit author-policy initialization",
+    "entry": "Current global language setting -> PlayTable/CampaignGuide -> bounded KP/player coordination -> existing durable decision/narration/action/private-guidance requests and repairs",
+    "owners": "Existing Work/campaign/runtime/seat/authoring ownership and frozen requests remain unchanged; no author-language setting, automatic draft translation or input-language detection",
+    "registries": "Reuse existing AssembleContextInput.locale and registered context sources, skills, candidate/adoption APIs and tables; no new read authority, writable field, table, schema, migration or retry",
+    "language": "Capture the instruction locale before asynchronous generation; reuse it through the existing repair. Author objectives and model/author content remain verbatim, with original parser normalization."
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "f6075d7b584b910638530be1e447388061b197c730b2002db66866abda346da6",
+    "rows": 78124,
+    "cells": 468744,
+    "appendedRows": 3,
+    "appendedCells": 18,
+    "all78121OldRowsPreserved": true,
+    "reason": "Remove Chinese-only presentation/hosting wording and Chinese-only character terminology from active project instructions; preserve old content-addressed rows as compatibility originals."
+  },
+  "resources": {
+    "keys": 50,
+    "cells": 300,
+    "foreignControlChecks": 250,
+    "changes": [
+      {
+        "file": "src/lib/ttrpg/gm-harness.ts",
+        "addedKeyReads": [
+          "/source_1706998ec6ef60ddb8b52072",
+          "/source_6197a475806ed60370658d78",
+          "/source_8afeecd1b7766ad8fe306c8c",
+          "/source_b4b3b1ace5008e8fb4aa2927",
+          "/source_f749a5a3379c0ae28e2890e7",
+          "/source_6f09006e6e723c0ce145ab0e",
+          "/source_f85c9a0f73740985ec311a3a",
+          "/source_f35a927e812443dd62d4bedf",
+          "/source_1ed5bbfb48a6ee1780c464b2",
+          "/source_a1600a24bfc64c2e7c4b8789",
+          "/source_5aa941e3debe77341e28b062",
+          "/source_de23a3f8d406c2d9f6c51f63",
+          "/source_2a1349223b3efa1729924f1e",
+          "/source_d580bb7e6ba1777a9cf85879",
+          "/source_a9655dfcbfdcd64af090f45d"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/gm-actor-harness.ts",
+        "addedKeyReads": [
+          "/source_8ef12916c0e86ac10d54e4c6",
+          "/source_f7e091801f6ffd87eacef323",
+          "/source_9f46b78f06a144a5ae6343f7",
+          "/source_72910b9b64f513faee5f7e33",
+          "/source_49263693c2e520e2f80ded46",
+          "/source_c85daca6bac73db82a0d36fb",
+          "/source_a1600a24bfc64c2e7c4b8789",
+          "/source_96f16835123dddd69eb8ba02",
+          "/source_a261bc5b9a45289017d28b90",
+          "/source_ee36768411f514b43b6963c3"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/player-harness.ts",
+        "addedKeyReads": [
+          "/source_38a742b1d37fc5930f0f07d6",
+          "/source_84eeaac17425a82531021266",
+          "/source_9f46b78f06a144a5ae6343f7",
+          "/source_ad56d2ac9918c593ad200374",
+          "/source_c926e63d4b93a927f12a64bd",
+          "/source_8e55884883697396f58bfea3",
+          "/source_a1600a24bfc64c2e7c4b8789",
+          "/source_d535ee754e591f6b8353e8d2",
+          "/source_7e2eaf94f66e16723b1c6747",
+          "/source_713ef8792816380f8d78c98d"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/director-harness.ts",
+        "addedKeyReads": [
+          "/source_56f6cf6a704ce5de4978c992",
+          "/source_1e8406d7c46011e7a4b2884e",
+          "/source_8b0438a321ccdf7524f321d6",
+          "/source_0bb2220fabd9b10aad28f771",
+          "/source_811ee235abe504d4397a6482",
+          "/source_69399a1e339532ec50fba7fd",
+          "/source_5c61eacd027c69468e957e2e"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/private-guidance.ts",
+        "addedKeyReads": [
+          "/source_76d15c654ff33d82c9eb7cfd"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/decision-harness.ts",
+        "addedKeyReads": [
+          "/source_4e52d57558eb3473774d6cb3",
+          "/source_ce32befb632e54fa7a7160f3"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/kp-coordinator.ts",
+        "addedKeyReads": [
+          "/source_bea5f340e41f6258b7a82cd6",
+          "/source_4f2b91d6574703acd4a5490b",
+          "/source_86f9a07e8e016d9fa6bcc307",
+          "/source_36e53594eadc50adba740124"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/player-coordinator.ts",
+        "addedKeyReads": [
+          "/source_0836e262b839269e7d93912a"
+        ]
+      },
+      {
+        "file": "src/components/ttrpg/TtrpgPlayTable.tsx",
+        "addedKeyReads": [
+          "/source_a2e845fd3cbda7824888deed"
+        ]
+      },
+      {
+        "file": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+        "addedKeyReads": [
+          "/source_57af79855949240daf5b96ce"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-authoring-edit.ts",
+        "addedKeyReads": [
+          "/source_8e806243fa88e568154c1894"
+        ]
+      },
+      {
+        "file": "src/components/ttrpg/TtrpgOpenAuthoringEditor.tsx",
+        "addedKeyReads": []
+      }
+    ],
+    "masterRows": 78124,
+    "masterChanged": true,
+    "oldRowsPreserved": true,
+    "newRows": 3,
+    "missing": 0,
+    "fixedForeignHan": 0,
+    "wholeProjectAccepted": false
+  },
+  "sourceCoverage": {
+    "scope": "Historical complete census plus exact changed-file inventory; unchanged native evidence hashed and reused",
+    "summary": {
+      "collectedSourceRows": 62990,
+      "coveredSourceRows": 51506,
+      "unresolvedSourceRows": 11484,
+      "retainedUnusedTranslationRows": 785,
+      "sourceOccurrences": 81403,
+      "boundOccurrences": 64796,
+      "retainedOriginalOccurrences": 1285,
+      "unresolvedOccurrences": 15322,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 23,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "checks": {
+    "distinctCurrentRuntimeAndPolicyCases": 7,
+    "scope": "Five targeted English generation/request/repair paths, one explicit policy/default case and one bounded English mixed-party coordinator path; remaining language columns checked as resources",
+    "routingCases": 195,
+    "types": {
+      "currentTargetFiles": 17,
+      "baselineTargetFiles": 16,
+      "sourceDiagnostics": 0,
+      "preExistingFixtureDiagnostics": 4,
+      "remainingFixtureDiagnostics": 4,
+      "newDiagnostics": 0,
+      "baselineIsolated": true
+    },
+    "lint": "zero warnings",
+    "resources": "six locale hosts, parameters and controls passed; foreign ready flags remain false",
+    "changedSource": "zero unreviewed additions; not whole-source acceptance",
+    "realModelCalls": 0,
+    "browserWindows": 0
+  },
+  "nativeManifestReuse": {
+    "renewals": [
+      {
+        "path": "docs/roadmap/internationalization-novel-prompt-manifest.json",
+        "before": "8bd59d240adaae954f06fd38a8f9281f954471355af9c59d8df714059f828664",
+        "after": "0a3441d1fdca218ff242cbc33d45fe65e667e5d7e5acc25e6c7612fdf7f606b0",
+        "onlyDependencyChanged": "i18n/translations.json",
+        "oldRowsPreserved": true
+      },
+      {
+        "path": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+        "before": "a0fc9b3b1d9d56932f422f5303264554cf796e3009f3dc1f9e6cbf1ffe8aa29e",
+        "after": "cc16958c4f7363e94df019e794085de887357a51ea80df61442e8f2caa88403d",
+        "onlyDependencyChanged": "i18n/translations.json",
+        "oldRowsPreserved": true
+      },
+      {
+        "path": "docs/roadmap/internationalization-world-rule-source-manifest.json",
+        "before": "73283482e08f02e3d2d8294e38022517afdd926e44a144460fe0e4a69949d265",
+        "after": "a40a6cbe75aa37f1aabf817a87ca946f50955a287511f9aecd3f8838800400b2",
+        "onlyDependencyChanged": "i18n/translations.json",
+        "oldRowsPreserved": true
+      }
+    ],
+    "masterHash": "f6075d7b584b910638530be1e447388061b197c730b2002db66866abda346da6",
+    "wholeProjectAccepted": false
+  },
+  "sources": [
+    {
+      "path": "src/lib/ttrpg/gm-harness.ts",
+      "sha256": "76676700a13abb12ee188c733805eb4dfd3c5df8731eaebbc591d1492fcf9e4e",
+      "addedKeyReads": [
+        "/source_1706998ec6ef60ddb8b52072",
+        "/source_6197a475806ed60370658d78",
+        "/source_8afeecd1b7766ad8fe306c8c",
+        "/source_b4b3b1ace5008e8fb4aa2927",
+        "/source_f749a5a3379c0ae28e2890e7",
+        "/source_6f09006e6e723c0ce145ab0e",
+        "/source_f85c9a0f73740985ec311a3a",
+        "/source_f35a927e812443dd62d4bedf",
+        "/source_1ed5bbfb48a6ee1780c464b2",
+        "/source_a1600a24bfc64c2e7c4b8789",
+        "/source_5aa941e3debe77341e28b062",
+        "/source_de23a3f8d406c2d9f6c51f63",
+        "/source_2a1349223b3efa1729924f1e",
+        "/source_d580bb7e6ba1777a9cf85879",
+        "/source_a9655dfcbfdcd64af090f45d"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/gm-actor-harness.ts",
+      "sha256": "685fc512f494a8eb35c5685397f4ccc81ee5deab7de852701b82ff604fb2e2eb",
+      "addedKeyReads": [
+        "/source_8ef12916c0e86ac10d54e4c6",
+        "/source_f7e091801f6ffd87eacef323",
+        "/source_9f46b78f06a144a5ae6343f7",
+        "/source_72910b9b64f513faee5f7e33",
+        "/source_49263693c2e520e2f80ded46",
+        "/source_c85daca6bac73db82a0d36fb",
+        "/source_a1600a24bfc64c2e7c4b8789",
+        "/source_96f16835123dddd69eb8ba02",
+        "/source_a261bc5b9a45289017d28b90",
+        "/source_ee36768411f514b43b6963c3"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/player-harness.ts",
+      "sha256": "dcf23b8b88b20402ede53ef2cb08b5aee19bdec70aeb4de24632365a4a81cf40",
+      "addedKeyReads": [
+        "/source_38a742b1d37fc5930f0f07d6",
+        "/source_84eeaac17425a82531021266",
+        "/source_9f46b78f06a144a5ae6343f7",
+        "/source_ad56d2ac9918c593ad200374",
+        "/source_c926e63d4b93a927f12a64bd",
+        "/source_8e55884883697396f58bfea3",
+        "/source_a1600a24bfc64c2e7c4b8789",
+        "/source_d535ee754e591f6b8353e8d2",
+        "/source_7e2eaf94f66e16723b1c6747",
+        "/source_713ef8792816380f8d78c98d"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/director-harness.ts",
+      "sha256": "9258c5c7b4e7ecc101272ef149929b6a0c5436cad023e122aa9b63da1917b51a",
+      "addedKeyReads": [
+        "/source_56f6cf6a704ce5de4978c992",
+        "/source_1e8406d7c46011e7a4b2884e",
+        "/source_8b0438a321ccdf7524f321d6",
+        "/source_0bb2220fabd9b10aad28f771",
+        "/source_811ee235abe504d4397a6482",
+        "/source_69399a1e339532ec50fba7fd",
+        "/source_5c61eacd027c69468e957e2e"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/private-guidance.ts",
+      "sha256": "5fc26da56caa7d5457cbb3ffa9cf34e5ee8d1aedf61b5c4ac05c860f72cf5d6a",
+      "addedKeyReads": [
+        "/source_76d15c654ff33d82c9eb7cfd"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/decision-harness.ts",
+      "sha256": "b345c33d9e9ab51a3de6b3350bb8f22d6c91c28e2efc3b97d231a90481ebc75d",
+      "addedKeyReads": [
+        "/source_4e52d57558eb3473774d6cb3",
+        "/source_ce32befb632e54fa7a7160f3"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/kp-coordinator.ts",
+      "sha256": "b2a5954153a59e2751b891c1898326353d223c23bcda2762f3595da26a5f0793",
+      "addedKeyReads": [
+        "/source_bea5f340e41f6258b7a82cd6",
+        "/source_4f2b91d6574703acd4a5490b",
+        "/source_86f9a07e8e016d9fa6bcc307",
+        "/source_36e53594eadc50adba740124"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/player-coordinator.ts",
+      "sha256": "0d7f657487420ae6d9ee9697ecd6612ff25b5201a32d055e9e673c64ea26f581",
+      "addedKeyReads": [
+        "/source_0836e262b839269e7d93912a"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgPlayTable.tsx",
+      "sha256": "46a951a7dbeb6f4e8a0c3ebe83a4bd5702715098246a1163d5d981e10f5c440d",
+      "addedKeyReads": [
+        "/source_a2e845fd3cbda7824888deed"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+      "sha256": "b2abbe78ce69ae150a36dd805e2bb889c4fe3709d6ffd59cbd78f89767ff3ea3",
+      "addedKeyReads": [
+        "/source_57af79855949240daf5b96ce"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-edit.ts",
+      "sha256": "1eee08a0c34cb59610a6cc97c6422016c046693296de50a962d6934fdf0ca99b",
+      "addedKeyReads": [
+        "/source_8e806243fa88e568154c1894"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenAuthoringEditor.tsx",
+      "sha256": "cdd12c557503b6db185899db1f4470819c04c39f5627df2ad34685483e81fd07",
+      "addedKeyReads": []
+    }
+  ],
+  "originalReview": "tests/fixtures/i18n/ttrpg-runtime-neutral-copy-20261212.json",
+  "notes": [
+    "Pre-write script checks caught missing escaped-JSON matching and an incorrect repair-call source spelling; no repository writes occurred before that plan validated.",
+    "The new policy fixture was corrected to the original parser null and NFC behavior; product parsing and user input handling were not changed.",
+    "Initial source-index maintenance rejected changed native manifest witnesses. Exact generator output comparisons then proved that only their table dependency hash changed; all original source/control/output entries and all old table cells remain identical."
+  ],
+  "wholeProjectAccepted": false,
+  "integratedMain": false
+}

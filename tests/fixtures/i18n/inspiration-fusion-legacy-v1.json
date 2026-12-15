@@ -1,0 +1,208 @@
+{
+  "sourceBase": "8ab4c04e635be6f05d45339aa1d60d2b632968c0",
+  "cases": [
+    {
+      "kind": "empty",
+      "input": {
+        "fragments": [
+          {
+            "id": "first",
+            "text": "Author fragment 原文 {fragment}",
+            "label": "",
+            "sourceKind": "author",
+            "createdAt": 1
+          },
+          {
+            "id": "second",
+            "text": "Original reference 原文",
+            "label": "Author label 原文",
+            "sourceKind": "reference",
+            "createdAt": 2
+          },
+          {
+            "id": "hidden",
+            "text": "MUST_NOT_READ",
+            "label": "Hidden",
+            "sourceKind": "author",
+            "createdAt": 0
+          }
+        ],
+        "selectedIds": []
+      },
+      "output": ""
+    },
+    {
+      "kind": "selected",
+      "input": {
+        "fragments": [
+          {
+            "id": "first",
+            "text": "Author fragment 原文 {fragment}",
+            "label": "",
+            "sourceKind": "author",
+            "createdAt": 1
+          },
+          {
+            "id": "second",
+            "text": "Original reference 原文",
+            "label": "Author label 原文",
+            "sourceKind": "reference",
+            "createdAt": 2
+          },
+          {
+            "id": "hidden",
+            "text": "MUST_NOT_READ",
+            "label": "Hidden",
+            "sourceKind": "author",
+            "createdAt": 0
+          }
+        ],
+        "selectedIds": [
+          "second",
+          "first"
+        ]
+      },
+      "output": "【本次参与融合的灵感碎片】\n\n[I-1｜author｜碎片 1]\nAuthor fragment 原文 {fragment}\n\n[I-2｜reference｜Author label 原文]\nOriginal reference 原文"
+    },
+    {
+      "kind": "previous",
+      "input": {
+        "fragments": [
+          {
+            "id": "first",
+            "text": "Author fragment 原文 {fragment}",
+            "label": "",
+            "sourceKind": "author",
+            "createdAt": 1
+          },
+          {
+            "id": "second",
+            "text": "Original reference 原文",
+            "label": "Author label 原文",
+            "sourceKind": "reference",
+            "createdAt": 2
+          },
+          {
+            "id": "hidden",
+            "text": "MUST_NOT_READ",
+            "label": "Hidden",
+            "sourceKind": "author",
+            "createdAt": 0
+          }
+        ],
+        "selectedIds": [
+          "second",
+          "first"
+        ],
+        "previousVersion": {
+          "id": "original-version",
+          "parentVersionId": null,
+          "mode": "compare",
+          "fragmentIds": [
+            "first"
+          ],
+          "resultJson": "{\"summary\":\"Original model 原文\",\"authorMaterial\":\"Original author 原文\",\"proposals\":[{\"title\":\"Original direction 原文\",\"content\":\"Original content 原文\"}],\"openQuestions\":[]}",
+          "createdAt": 1
+        }
+      },
+      "output": "【本次参与融合的灵感碎片】\n\n[I-1｜author｜碎片 1]\nAuthor fragment 原文 {fragment}\n\n[I-2｜reference｜Author label 原文]\nOriginal reference 原文\n\n【上一版已确认框架】\n{\"summary\":\"Original model 原文\",\"authorMaterial\":\"Original author 原文\",\"proposals\":[{\"title\":\"Original direction 原文\",\"content\":\"Original content 原文\"}],\"openQuestions\":[]}\n\n【增量融合要求】保留未被新碎片否定的有效内容；明确吸收新增内容并解决冲突。不要简单覆盖，也不要重复堆砌。输出仍须严格遵守原 JSON 结构。"
+    },
+    {
+      "kind": "preparation",
+      "input": {
+        "fragments": [
+          {
+            "id": "first",
+            "text": "Author fragment 原文 {fragment}",
+            "label": "",
+            "sourceKind": "author",
+            "createdAt": 1
+          },
+          {
+            "id": "second",
+            "text": "Original reference 原文",
+            "label": "Author label 原文",
+            "sourceKind": "reference",
+            "createdAt": 2
+          },
+          {
+            "id": "hidden",
+            "text": "MUST_NOT_READ",
+            "label": "Hidden",
+            "sourceKind": "author",
+            "createdAt": 0
+          }
+        ],
+        "selectedIds": [
+          "second",
+          "first"
+        ],
+        "previousVersion": {
+          "id": "original-version",
+          "parentVersionId": null,
+          "mode": "compare",
+          "fragmentIds": [
+            "first"
+          ],
+          "resultJson": "{\"summary\":\"Original model 原文\",\"authorMaterial\":\"Original author 原文\",\"proposals\":[{\"title\":\"Original direction 原文\",\"content\":\"Original content 原文\"}],\"openQuestions\":[]}",
+          "createdAt": 1
+        },
+        "completeInput": true
+      },
+      "output": "【本次参与融合的灵感碎片】\n\n[I-1｜author｜碎片 1]\nAuthor fragment 原文 {fragment}\n\n[I-2｜reference｜Author label 原文]\nOriginal reference 原文\n\n【上一版已确认准备材料（不等于正式世界/人物事实）】\n{\"summary\":\"Original model 原文\",\"authorMaterial\":\"Original author 原文\",\"proposals\":[{\"title\":\"Original direction 原文\",\"content\":\"Original content 原文\"}],\"openQuestions\":[]}\n\n【增量融合要求】保留未被新碎片否定的有效内容；明确吸收新增内容并解决冲突。不要简单覆盖，也不要重复堆砌。输出仍须严格遵守原 JSON 结构。"
+    },
+    {
+      "kind": "comparison",
+      "input": {
+        "fragments": [
+          {
+            "id": "first",
+            "text": "Author fragment 原文 {fragment}",
+            "label": "",
+            "sourceKind": "author",
+            "createdAt": 1
+          },
+          {
+            "id": "second",
+            "text": "Original reference 原文",
+            "label": "Author label 原文",
+            "sourceKind": "reference",
+            "createdAt": 2
+          },
+          {
+            "id": "hidden",
+            "text": "MUST_NOT_READ",
+            "label": "Hidden",
+            "sourceKind": "author",
+            "createdAt": 0
+          }
+        ],
+        "selectedIds": [
+          "second",
+          "first"
+        ],
+        "comparisonVersion": {
+          "id": "original-version",
+          "parentVersionId": null,
+          "mode": "compare",
+          "fragmentIds": [
+            "first"
+          ],
+          "resultJson": "{\"summary\":\"Original model 原文\",\"authorMaterial\":\"Original author 原文\",\"proposals\":[{\"title\":\"Original direction 原文\",\"content\":\"Original content 原文\"}],\"openQuestions\":[]}",
+          "createdAt": 1
+        }
+      },
+      "output": "【本次参与融合的灵感碎片】\n\n[I-1｜author｜碎片 1]\nAuthor fragment 原文 {fragment}\n\n[I-2｜reference｜Author label 原文]\nOriginal reference 原文\n\n【最近已确认的方向比较·版本original-version】以下仍是备选方向，只能采用作者本轮明确选择的方向，不自动全部混合：\n{\"summary\":\"Original model 原文\",\"authorMaterial\":\"Original author 原文\",\"proposals\":[{\"title\":\"Original direction 原文\",\"content\":\"Original content 原文\"}],\"openQuestions\":[]}"
+    }
+  ],
+  "multiworldContract": {
+    "oldHardRequiredExtraKey": "primaryWorldIndex",
+    "extraKeyRejected": true,
+    "diagnostic": "结构化输出包含未声明字段 primaryWorldIndex。",
+    "validRootKeys": [
+      "storyCore",
+      "worlds",
+      "characters"
+    ]
+  }
+}

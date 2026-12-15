@@ -28,7 +28,7 @@ import org.json.JSONObject;
 @CapacitorPlugin(name = "ClientUpdate")
 public class ClientUpdatePlugin extends Plugin {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private volatile String status = "idle", version, error;
+    private volatile String status = "idle", version, errorKey;
     private String downloadUrl, digest;
     private volatile int progress;
     private File downloaded;
@@ -37,11 +37,29 @@ public class ClientUpdatePlugin extends Plugin {
         state.put("platform", "android"); state.put("currentVersion", BuildConfig.VERSION_NAME);
         state.put("status", status); state.put("progress", progress);
         if (version != null) state.put("version", version);
-        if (error != null) state.put("error", error);
+        if (errorKey != null) { state.put("errorKey", errorKey); state.put("error", text(errorKey)); }
         return state;
     }
-    private void changed(String next) { status = next; error = null; notifyListeners("state", state()); }
-    private void failed(String message) { status = "error"; error = message; notifyListeners("state", state()); }
+    private String text(String key) { return ClientLanguage.text(getContext(), key); }
+    private void changed(String next) { status = next; errorKey = null; notifyListeners("state", state()); }
+    private void failed(String key) { status = "error"; errorKey = key; notifyListeners("state", state()); }
+    @PluginMethod public void getLanguage(PluginCall call) {
+        JSObject result = new JSObject();
+        String saved = ClientLanguage.getSavedLocale(getContext());
+        if (saved != null) result.put("locale", saved);
+        call.resolve(result);
+    }
+    @PluginMethod public void setLanguage(PluginCall call) {
+        if (call.getData().length() != 1) { call.reject(text("/source_7679de29c98a1ea9bc68e71b")); return; }
+        getActivity().runOnUiThread(() -> {
+            try {
+                String url = getBridge().getWebView().getUrl();
+                boolean preview = BuildConfig.DEBUG && url != null && "1".equals(Uri.parse(url).getQueryParameter("i18nPreview"));
+                ClientLanguage.setLocale(getContext(), call.getString("locale"), preview);
+                call.resolve();
+            } catch (Exception error) { call.reject(text("/source_ead668629ee3c9cc6f0302af")); }
+        });
+    }
     @PluginMethod public void getState(PluginCall call) { call.resolve(state()); }
     private HttpURLConnection connection(String url) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
@@ -50,7 +68,7 @@ public class ClientUpdatePlugin extends Plugin {
         return c;
     }
     @PluginMethod public synchronized void check(PluginCall call) {
-        if (BuildConfig.DEBUG) { failed("测试包不接收正式更新。覆盖升级验证需使用相同签名的正式构建。"); call.resolve(state()); return; }
+        if (BuildConfig.DEBUG) { failed("androidDebug"); call.resolve(state()); return; }
         if (Arrays.asList("checking", "downloading", "downloaded").contains(status)) { call.resolve(state()); return; }
         changed("checking");
         worker.execute(() -> {
@@ -77,7 +95,7 @@ public class ClientUpdatePlugin extends Plugin {
                 String hash = apk.getString("digest");
                 if (!url.equals(ReleasePolicy.assetUrl(next)) || !hash.matches("sha256:[a-f0-9]{64}")) throw new Exception();
                 version = next; downloadUrl = url; digest = hash.substring(7); changed("available");
-            } catch (Exception ignored) { failed("无法检查 GitHub 更新，请检查网络后重试。当前版本仍可使用。"); }
+            } catch (Exception ignored) { failed("androidNetwork"); }
             finally { if (c != null) c.disconnect(); }
             call.resolve(state());
         });
@@ -85,11 +103,11 @@ public class ClientUpdatePlugin extends Plugin {
     @PluginMethod public void download(PluginCall call) {
         if (!status.equals("available")) { call.resolve(state()); return; }
         getActivity().runOnUiThread(() -> new AlertDialog.Builder(getActivity())
-            .setTitle("下载 StoryForge " + version + "？")
-            .setMessage("从项目 GitHub Release 下载，完成后还需系统确认安装。")
-            .setNegativeButton("取消", (dialog, which) -> call.resolve(state()))
+            .setTitle(ClientLanguage.text(getContext(), "downloadTitle", "version", version))
+            .setMessage(text("androidDownloadDetail"))
+            .setNegativeButton(text("cancel"), (dialog, which) -> call.resolve(state()))
             .setOnCancelListener(dialog -> call.resolve(state()))
-            .setPositiveButton("下载", (dialog, which) -> {
+            .setPositiveButton(text("download"), (dialog, which) -> {
                 if (!status.equals("available")) { call.resolve(state()); return; }
                 changed("downloading"); progress = 0;
                 worker.execute(() -> downloadPackage(call));
@@ -133,7 +151,7 @@ public class ClientUpdatePlugin extends Plugin {
             if (ready.exists() && !ready.delete()) throw new Exception();
             if (!partial.renameTo(ready)) throw new Exception();
             downloaded = ready; progress = 100; changed("downloaded");
-        } catch (Exception ignored) { partial.delete(); failed("更新包下载或校验失败（网络、完整性、版本或签名）。未安装任何更新，可重新检查后重试。"); }
+        } catch (Exception ignored) { partial.delete(); failed("androidDownloadFailed"); }
         finally { if (c != null) c.disconnect(); }
         call.resolve(state());
     }
@@ -149,11 +167,11 @@ public class ClientUpdatePlugin extends Plugin {
     @PluginMethod public void install(PluginCall call) {
         if (!status.equals("downloaded") || downloaded == null) { call.resolve(state()); return; }
         getActivity().runOnUiThread(() -> new AlertDialog.Builder(getActivity())
-            .setTitle("保存完成后安装更新？")
-            .setMessage("请先保存编辑、结束生成任务，并为重要作品导出完整备份。系统确认后覆盖安装，不要卸载旧版。若系统要求允许安装，授权后返回此处再次点安装。")
-            .setNegativeButton("稍后", (dialog, which) -> call.resolve(state()))
+            .setTitle(text("installTitle"))
+            .setMessage(text("androidInstallDetail"))
+            .setNegativeButton(text("later"), (dialog, which) -> call.resolve(state()))
             .setOnCancelListener(dialog -> call.resolve(state()))
-            .setPositiveButton("继续", (dialog, which) -> {
+            .setPositiveButton(text("continue"), (dialog, which) -> {
                 try {
                     verifyPackage(downloaded);
                     if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
@@ -164,7 +182,7 @@ public class ClientUpdatePlugin extends Plugin {
                         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         getActivity().startActivity(intent);
                     }
-                } catch (Exception ignored) { failed("无法打开安装程序，请重新检查更新。未清除任何作品数据。"); }
+                } catch (Exception ignored) { failed("androidInstallFailed"); }
                 call.resolve(state());
             }).show());
     }

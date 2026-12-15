@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { countWords } from '../utils/html'
 
 export interface ProseLengthExpectationV1 {
@@ -46,7 +47,7 @@ export function proseLengthExpectationV1(authorRequest: string, parameter?: unkn
   const target = BigInt(number)
   const min = Number(target * 4n / 5n)
   const max = (target * 6n + 4n) / 5n
-  if (max > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('正文篇幅目标的提示范围超出安全整数范围。')
+  if (max > BigInt(Number.MAX_SAFE_INTEGER)) throw new SfProjectCopyError("/source_3ecfe8d3d738542557bbadc7", '正文篇幅目标的提示范围超出安全整数范围。')
   return { version: 1, source: targetMatch ? 'author' : 'parameter', min: Math.max(1, min), max: Number(max), target: number }
 }
 
@@ -75,15 +76,15 @@ export function parseProseLengthObservationV1(value: unknown): ProseLengthObserv
     || row.version !== 1 || !Number.isSafeInteger(row.wordCount) || row.wordCount < 0
     || !['unspecified', 'within', 'short', 'long', 'truncated'].includes(row.status)
     || (row.finishReason !== null && (typeof row.finishReason !== 'string' || row.finishReason.length > 100))
-    || (row.message !== null && (typeof row.message !== 'string' || row.message.length > 2000))) throw new Error('正文篇幅记录无效。')
+    || (row.message !== null && (typeof row.message !== 'string' || row.message.length > 2000))) throw new SfProjectCopyError("/source_c9516e3c49d6a2be5480bbba", '正文篇幅记录无效。')
   if (row.expectation !== null) {
     const exp = row.expectation
     if (!exact(exp, ['version', 'source', 'min', 'max', 'target']) || exp.version !== 1 || !['author', 'parameter'].includes(exp.source)
       || [exp.min, exp.max, exp.target].some(number => number !== null && (!Number.isSafeInteger(number) || number <= 0))
       || (exp.min === null && exp.max === null)
-      || (exp.min !== null && exp.max !== null && exp.min > exp.max)) throw new Error('正文篇幅要求无效。')
+      || (exp.min !== null && exp.max !== null && exp.min > exp.max)) throw new SfProjectCopyError("/source_999e48f886db98d43dc34003", '正文篇幅要求无效。')
   }
   const expected = lengthObservationForCount(row.wordCount, row.expectation, row.finishReason)
-  if (row.status !== expected.status || row.message !== expected.message) throw new Error('正文篇幅记录与计数不一致。')
+  if (row.status !== expected.status || row.message !== expected.message) throw new SfProjectCopyError("/source_194c7e7d84641ebe5a10b50c", '正文篇幅记录与计数不一致。')
   return expected
 }

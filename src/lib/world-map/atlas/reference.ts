@@ -1,10 +1,11 @@
+import { ProjectCopyError } from '../../../i18n/project-copy-value'
 import type { WorkspaceScope } from '../../types'
 import { parseAtlasReference, type AtlasGeometry } from './geometry'
 
 const MAX_REFERENCE_FILE_BYTES = 2_000_000
 
 export async function readAtlasReferenceFileV1(file: File, onBytes?: (bytes: Uint8Array) => void): Promise<AtlasGeometry> {
-  if (file.size > MAX_REFERENCE_FILE_BYTES) throw Error('参考布局文件超过 2 MB。')
+  if (file.size > MAX_REFERENCE_FILE_BYTES) throw new ProjectCopyError('/source_a4ac3be3b4d91db9009a0b21', '参考布局文件超过 2 MB。')
   const bytes = new Uint8Array(await file.arrayBuffer())
   const geometry = parseAtlasReference(JSON.parse(new TextDecoder().decode(bytes)))
   onBytes?.(bytes)

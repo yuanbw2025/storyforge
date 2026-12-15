@@ -1,0 +1,16 @@
+{
+  "315": "本次重试另有一份由确定性语言质量门生成、且 targetTaskKey 与当前任务精确相等的强制返修清单={p0}。",
+  "316": "逐项打开清单里的 JSON 字段路径，把所列拉丁词改写成保持原叙事含义的自然简体中文；不得原样保留、转义、插入空格或拆字来绕过检查。",
+  "317": "修完清单后还要重新扫描本次输出的全部玩家可见字段：除 AI、HP、MP 等最多两个字母的已允许缩写外，任何匹配 [A-Za-z]{3,} 的 ASCII 词都必须本地化；机器 key、schema、kind 和字段名不得翻译。",
+  "retiredAt": "0a4acc83b",
+  "historicalSource": {
+    "313": "提交前最后强制执行两项逐字段检查：第一，scenes.length 必须精确等于 {p0}，不能为 0、不能漏掉冻结清单中的任何 sceneKey；第二，只扫描 moduleTitle、scene.title/summary、beats[].text、choices[].text/description/unavailableReason、ending.title/summary/beats[].text，凡出现三个或更多连续拉丁字母（例如 sealed、selectively、descended）都必须改写成自然简体中文后再提交。机器 key、schema、kind 与字段名不参与这项语言扫描。",
+    "335": "speakerKey 仅用于纠正对白归属，可写合法角色稳定 key 或 null；其余 value 必须是简体中文字符串。",
+    "527": "successConsequence 和 failureForwardConsequence 是玩家会直接读到的自然语言叙事，必须各写一句完整简体中文，说清玩家当下看到的结果及新局面。这两个字段严禁填写 flag.quest.main=true、flag_quest_main_true、item.obtained、relationship.neilo.trust 等机器状态、key、赋值式、布尔值或英文标识符。机器状态只能放入 persistentEffectKeys，且必须使用合法稳定 key。错误示例：successConsequence=\"flag.quest.main.teacher.hint.received=true\"；正确示例：successConsequence=\"守钟人交出导师留下的线索，新的追查目标因此开放。\"。"
+  },
+  "languageNeutralHashes": {
+    "313": "a7f0cb44c5e16e0aa8acd5a2c939575b5fb9bb693989b91af1441eb07233fae0",
+    "335": "fb62ca4f161fb2b74ed63d8ae2718b5c26583df2df8f2625a8315b66193e9052",
+    "527": "23cd53f679b9c37b6631f1a51617a05167a467c26854e3ec7a6443844c34a26f"
+  }
+}

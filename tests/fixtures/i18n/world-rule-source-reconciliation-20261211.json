@@ -1,0 +1,214 @@
+{
+  "schema": "storyforge.i18n.world-rule-source-reconciliation.v1",
+  "baseCommit": "76bccf037",
+  "date": "2026-12-11",
+  "scope": {
+    "lifecycle": "product-development",
+    "product": "shared world foundation taxonomy and registered content context",
+    "stage": "World draft editing and authorized context reads; no product lifecycle transition",
+    "owner": "Existing World owner and custom author node labels/content remain unchanged.",
+    "purpose": "Associate exact original definition positions with existing complete native UI/context readers; type-file location alone never exempts runtime text.",
+    "identities": "Original node IDs, conflict priority values, source declaration byte hash, user profile/default values, grouping, read/write owners and all runtime sources are unchanged."
+  },
+  "manifest": {
+    "path": "docs/roadmap/internationalization-world-rule-source-manifest.json",
+    "sha256": "2bcd3dda2ddc7b83801871a2fc11c6420b050c096b3605c3f74bc26c31c28ae9",
+    "source": {
+      "path": "src/lib/types/world-rules.ts",
+      "sha256": "0466707e83f76e74215d3d117a7471b64ab7c414f3e8b6bd1d449150531d8fb9"
+    },
+    "runtime": {
+      "path": "src/i18n/world-rules-ui.ts",
+      "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
+    },
+    "entries": 344,
+    "labels": 82,
+    "hints": 259,
+    "priorities": 3,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ]
+  },
+  "reviewedConsumers": [
+    {
+      "path": "src/i18n/world-rules-ui.ts",
+      "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
+    },
+    {
+      "path": "src/lib/ai/world-rules-context-text.ts",
+      "sha256": "aa225c3e266ee8a03f60fca8b2b5b3f7ee03416c03ab0fee24f4358121fd13e2"
+    },
+    {
+      "path": "src/components/worldview/WorldRulesPanel.tsx",
+      "sha256": "6dec65378fde9f57f5cc38703754beaeb87e18e6415cce2e17e200aa644a6cb5"
+    },
+    {
+      "path": "src/lib/ai/world-rules-manifest.ts",
+      "sha256": "56f7dfaabf39b75ab74b065e4f070a2b8ee4eb98af4d56afa55cf87f74ef3567"
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "sha256": "f516782c9a1a5a4c12612d7879429cbda6724ccd0f399f9d644d395f69e84a0f"
+    }
+  ],
+  "consumerClosure": [
+    "The panel renders displayTree/native priorities; its two raw taxonomy accesses read IDs or count child IDs only.",
+    "The pure UI projects every owned node label/hint; custom nodes remain separate.",
+    "The context formatter uses native display labels while canonical labels retain grouping identities.",
+    "The DB reader forwards the registered translator; the worldRules source captures input.locale and passes that translator."
+  ],
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+    "rows": 77687,
+    "cells": 466122,
+    "missing": 0,
+    "changedCells": 0
+  },
+  "runtime": {
+    "appKeys": 54615,
+    "playerKeys": 30238,
+    "cells": 509118,
+    "changedCells": 0,
+    "nativeChangedCells": 0
+  },
+  "sourceIndex": {
+    "path": "docs/roadmap/internationalization-source-index/index.json",
+    "sha256": "2adcd32e15e94d25151d1d9575a0e56cd49fd48dd5e12e391841d3d9fe4b290c",
+    "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+    "summary": {
+      "files": 26574,
+      "chineseFiles": 14676,
+      "projectFilesWithOccurrences": 2688,
+      "occurrences": 79139,
+      "newTableRows": 61920,
+      "reusedOccurrences": 50497,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 24573,
+      "boundTableLookupOccurrences": 44592,
+      "boundDocumentProjectionOccurrences": 5347,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 1392,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5823,
+      "retainedCodeTokens": 82727,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 188,
+      "mediaRequiringLocalizedResources": 42,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 177,
+      "mediaOrArchiveReviewFiles": 215
+    },
+    "newlyReconciled": 344,
+    "changedSourceDefinitions": [
+      {
+        "file": "src/lib/types/world-rules.ts",
+        "occurrences": 344
+      }
+    ],
+    "scope": "The existing full census is retained. Only 344 exact already inventoried original definitions and current source/reader/resource proofs are reconciled; no new full scan is claimed."
+  },
+  "checks": {
+    "distinctNode": 14,
+    "sourcePlanAndCanonicalCases": 13,
+    "affectedRoute": 1,
+    "pureVitest": 10,
+    "resourceCellsVerified": 2064,
+    "changedRuntimeOrAuthorFiles": 0,
+    "masterChangedCells": 0,
+    "realModelCalls": 0,
+    "externalRequests": 0,
+    "foregroundWindows": 0
+  },
+  "tests": {
+    "sourcePlan": "All actual fixed taxonomy spans must map one-to-one to the existing master/runtime cells. Reject stale labels, added/removed hints, duplicate IDs, unknown/dynamic source structures, missing rows/translations and Chinese foreign cells.",
+    "canonical": "Exact source/runtime/position/locale checks, pinned current consumers, unrelated/already-bound roles, native idempotence, source count preservation and compact area serialization are checked.",
+    "nativeProjection": "Existing complete six-language pure taxonomy/priority projections, original golden source identity and hint edit/add/remove rejection passed. No business flow is repeated per language."
+  },
+  "formatCorrection": {
+    "finding": "The first index writer used pretty JSON, causing unrelated formatting churn; this was detected before commit.",
+    "resolution": "Restored the collector compact-per-file encoding, added a byte-format/unknown-header regression and verified that only the one canonical source record changes. A repeated reconciliation changes zero roles.",
+    "evidence": [
+      "area-format-test.log",
+      "index-delta.json",
+      "reconcile-idempotent.log"
+    ]
+  },
+  "futureRule": "Changing any canonical field or native consumer must synchronize the same master rows and pass the source proof. Normal generation/check routing includes the proof; no secondary translation catalog is introduced.",
+  "evidenceDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261211-world-rule-source-proof-v1",
+  "evidence": {
+    "node-tests.log": {
+      "sha256": "6e10ca435a01d3072f7c170f1caffd1c233320f2eb4960085fcaa77ff2f035df"
+    },
+    "area-format-test.log": {
+      "sha256": "71930320d3a229c8bad8d1c2b63f30e0bc9f8db497bd989964bcc86d6ca3b00b"
+    },
+    "presentation-tests.log": {
+      "sha256": "3df1d55ecd6686296e936054286696a1b66ecc6f9752e990b96d102665f51a5e"
+    },
+    "route-final.log": {
+      "sha256": "44a664927ce23a7e9d4312ad2fc49138bcb65912c72bfde4cc0be82d5d93dbac"
+    },
+    "lint.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "lint-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reconcile.log": {
+      "sha256": "36d09e6d1b7d691ca014069cb8f24d6d9beaf7c5d41acfcda10a5d73ba03f805"
+    },
+    "reconcile-idempotent.log": {
+      "sha256": "b2bb00740ae7ef90e3896409b8868e13754ce9182c37287d8845c96f031697b1"
+    }
+  },
+  "limits": [
+    "The final 62,556 source-row gate and ready:false remain unchanged.",
+    "Other fixed copy, complete instructions/defaults, canonical source roles, clients/player, 42 media items, 874 rule markers and final acceptance remain unfinished.",
+    "No push, merge, deployment or release."
+  ],
+  "cleanup": {
+    "ownership": "Owned batch helpers and superseded successful logs only; no open files reported by lsof. Unique final tests, format correction and reconciliation evidence are retained.",
+    "removed": [
+      {
+        "name": "record.mjs",
+        "bytes": 9982,
+        "allocatedBytesBefore": 12288
+      },
+      {
+        "name": "canonical.log",
+        "bytes": 147,
+        "allocatedBytesBefore": 4096
+      },
+      {
+        "name": "canonical-tests.log",
+        "bytes": 839,
+        "allocatedBytesBefore": 4096
+      },
+      {
+        "name": "plan-tests.log",
+        "bytes": 505,
+        "allocatedBytesBefore": 4096
+      },
+      {
+        "name": "route.log",
+        "bytes": 225,
+        "allocatedBytesBefore": 4096
+      }
+    ],
+    "logicalBytesRemoved": 11698,
+    "allocatedBytesBefore": 28672
+  }
+}

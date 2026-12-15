@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
 import { normalizeOpenAIBaseUrl } from '../openai-endpoint'
@@ -36,7 +37,7 @@ export async function embedTexts(
   signal?: AbortSignal,
 ): Promise<number[][]> {
   assertGenerationAvailable()
-  if (cfg.provider === 'codex') throw new Error('Codex 本机订阅连接不提供向量嵌入；请配置独立的 Embedding API。')
+  if (cfg.provider === 'codex') throw new SfProjectCopyError("/source_5a9aaad5d3053cbf1e5290bd", 'Codex 本机订阅连接不提供向量嵌入；请配置独立的 Embedding API。')
   if (!texts.length) return []
   const baseUrl = cfg.baseUrl.replace(/\/+$/, '')
   const controller = new AbortController()
@@ -55,12 +56,12 @@ export async function embedTexts(
     })
     if (!res.ok) {
       const body = await res.text().catch(() => '')
-      throw new Error(`embedding HTTP ${res.status}: ${body.slice(0, 200)}`)
+      throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_44d8269a2cb55ac04bb0cb0f", `embedding HTTP ${sfErrorP02}: ${sfErrorP12}`, {p0: sfErrorP02, p1: sfErrorP12}))(`${(res.status)}`, `${(body.slice(0, 200))}`)
     }
     const json: unknown = await res.json()
     const data = json && typeof json === 'object' && 'data' in json ? json.data : undefined
     if (!Array.isArray(data) || data.length !== texts.length) {
-      throw new Error(`embedding 返回条数不符：期望 ${texts.length}，实得 ${Array.isArray(data) ? data.length : 0}`)
+      throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_062ef68a1b28f86e25b26b0d", `embedding 返回条数不符：期望 ${sfErrorP0}，实得 ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(texts.length)}`, `${(Array.isArray(data) ? data.length : 0)}`)
     }
     // 整批未提供 index 时按响应顺序兼容；一旦提供，必须是完整的一一映射。
     const rows: unknown[] = data
@@ -69,17 +70,17 @@ export async function embedTexts(
     const seen = new Set<number>()
     let dimensions = 0
     for (const [position, row] of rows.entries()) {
-      if (!row || typeof row !== 'object' || !('embedding' in row)) throw new Error('embedding 响应条目无效')
+      if (!row || typeof row !== 'object' || !('embedding' in row)) throw new SfProjectCopyError("/source_eddb10d52bdb404764cd22b4", 'embedding 响应条目无效')
       const vec = row.embedding
-      if (!Array.isArray(vec) || !vec.length) throw new Error('embedding 向量为空')
+      if (!Array.isArray(vec) || !vec.length) throw new SfProjectCopyError("/source_f51dd59f9885ce7e2e990f24", 'embedding 向量为空')
       for (const value of vec) {
-        if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error('embedding 向量必须由有限数值组成')
+        if (typeof value !== 'number' || !Number.isFinite(value)) throw new SfProjectCopyError("/source_2e5c9ccdf0c0ddcec95927fd", 'embedding 向量必须由有限数值组成')
       }
-      if (dimensions && vec.length !== dimensions) throw new Error('embedding 向量维度不一致')
+      if (dimensions && vec.length !== dimensions) throw new SfProjectCopyError("/source_24e07db27e36c064650efb64", 'embedding 向量维度不一致')
       dimensions = vec.length
       const at = indexed ? ('index' in row ? row.index : undefined) : position
       if (typeof at !== 'number' || !Number.isInteger(at) || at < 0 || at >= texts.length || seen.has(at)) {
-        throw new Error('embedding index 必须为范围内、不重复且完整的整数')
+        throw new SfProjectCopyError("/source_b894b019c60f2cb45a3a2338", 'embedding index 必须为范围内、不重复且完整的整数')
       }
       seen.add(at)
       out[at] = vec

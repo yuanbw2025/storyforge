@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldActorScheduleSettlementAuthorizationV1,
@@ -8,7 +10,7 @@ import type {
 } from '../types'
 import { parseTextOpenWorldModulesV1 } from './modules'
 
-function fail(message: string): never { throw new Error(`[text-open-world-actors] ${message}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_b0694c5886c70f8e0a674ab9", `[text-open-world-actors] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 
 type ActorStateEffect = Extract<TextOpenWorldEffectDefinitionV1, { operation: 'change-actor-state' }>
 
@@ -18,25 +20,25 @@ function expectedActorState(
   effect: ActorStateEffect,
 ) {
   const definition = modules.actors.actors.find(actor => actor.key === effect.payload.actorKey)
-    ?? fail(`角色定义不存在:${effect.payload.actorKey}`)
-  const before = state.actors[effect.payload.actorKey] ?? fail(`角色运行状态不存在:${effect.payload.actorKey}`)
+    ?? fail(((sfDetailP0)=>new SfProjectCopyText("/source_762a8a82f74577f72fdeb2ed",`角色定义不存在:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(effect.payload.actorKey)))
+  const before = state.actors[effect.payload.actorKey] ?? fail(((sfDetailP02)=>new SfProjectCopyText("/source_e028dacbe3cd635384773640",`角色运行状态不存在:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(effect.payload.actorKey)))
   const { cause } = effect.payload
-  if (!before.alive && effect.payload.alive === true) fail(`首版不允许复活已死亡角色:${definition.key}`)
-  if (!before.alive && (effect.payload.present === true || effect.payload.locationKey != null)) fail(`已死亡角色不能重新出现或移动:${definition.key}`)
+  if (!before.alive && effect.payload.alive === true) fail(((sfDetailP03)=>new SfProjectCopyText("/source_b5f2756cd601c5fa1d91d84c",`首版不允许复活已死亡角色:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(definition.key)))
+  if (!before.alive && (effect.payload.present === true || effect.payload.locationKey != null)) fail(((sfDetailP04)=>new SfProjectCopyText("/source_039590219da33b0121291363",`已死亡角色不能重新出现或移动:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(definition.key)))
 
   const killing = before.alive && effect.payload.alive === false
   if (killing) {
-    if (definition.mortalityPolicy === 'protected') fail(`不能杀死受保护Actor:${definition.key}`)
-    if (definition.mortalityPolicy === 'story-only' && cause !== 'story') fail(`Actor只允许由正式剧情结果致死:${definition.key}`)
-    if (definition.mortalityPolicy === 'mortal' && !['player-attack', 'story', 'random-event', 'legacy-system'].includes(cause)) fail(`Actor死亡原因不符合mortal策略:${definition.key}`)
-    if (definition.mortalityPolicy === 'despawn-on-resolution') fail(`临时Actor只能在事件解决时退场，不能写入死亡:${definition.key}`)
+    if (definition.mortalityPolicy === 'protected') fail(((sfDetailP05)=>new SfProjectCopyText("/source_d4a15310a24387ebea1d2536",`不能杀死受保护Actor:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(definition.key)))
+    if (definition.mortalityPolicy === 'story-only' && cause !== 'story') fail(((sfDetailP06)=>new SfProjectCopyText("/source_78cdc356f82c2e616bf56b67",`Actor只允许由正式剧情结果致死:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(definition.key)))
+    if (definition.mortalityPolicy === 'mortal' && !['player-attack', 'story', 'random-event', 'legacy-system'].includes(cause)) fail(((sfDetailP07)=>new SfProjectCopyText("/source_95c4123e0b220c17437587d1",`Actor死亡原因不符合mortal策略:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(definition.key)))
+    if (definition.mortalityPolicy === 'despawn-on-resolution') fail(((sfDetailP08)=>new SfProjectCopyText("/source_498a56e358a5491b3e10d394",`临时Actor只能在事件解决时退场，不能写入死亡:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(definition.key)))
   }
 
   const hidesLivingActor = before.alive && effect.payload.alive !== false && effect.payload.present === false
   if (hidesLivingActor) {
-    if (definition.mortalityPolicy === 'protected') fail(`受保护Actor不能从运行世界退场:${definition.key}`)
-    if (definition.mortalityPolicy === 'despawn-on-resolution' && cause !== 'resolution') fail(`临时Actor只能由事件解决结果退场:${definition.key}`)
-    if (definition.mortalityPolicy !== 'despawn-on-resolution' && !['story', 'random-event', 'legacy-system'].includes(cause)) fail(`常驻Actor退场原因无效:${definition.key}`)
+    if (definition.mortalityPolicy === 'protected') fail(((sfDetailP09)=>new SfProjectCopyText("/source_a7483358076a4a3687c54cdb",`受保护Actor不能从运行世界退场:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(definition.key)))
+    if (definition.mortalityPolicy === 'despawn-on-resolution' && cause !== 'resolution') fail(((sfDetailP010)=>new SfProjectCopyText("/source_5ff0ba09b9a1cd5c165be3a5",`临时Actor只能由事件解决结果退场:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(definition.key)))
+    if (definition.mortalityPolicy !== 'despawn-on-resolution' && !['story', 'random-event', 'legacy-system'].includes(cause)) fail(((sfDetailP011)=>new SfProjectCopyText("/source_68ec812a39c0ba28537646ff",`常驻Actor退场原因无效:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(definition.key)))
   }
 
   const after = structuredClone(before)
@@ -51,11 +53,11 @@ function currentPeriod(
   modules: TextOpenWorldParsedModulesV1,
   worldMinute: number,
 ): { key: string; settlementWorldMinute: number } {
-  if (!Number.isSafeInteger(worldMinute) || worldMinute < 0) fail('worldMinute无效')
+  if (!Number.isSafeInteger(worldMinute) || worldMinute < 0) fail(new SfProjectCopyText("/source_1e16c7116b3200ba6a19c1f1",'worldMinute无效'))
   const { minutesPerDay, timePeriods } = modules['time-weather']
   const minuteInDay = worldMinute % minutesPerDay
   const period = timePeriods.find(item => minuteInDay >= item.startMinute && minuteInDay < item.endMinute)
-    ?? fail('世界时间无法映射到时间段')
+    ?? fail(new SfProjectCopyText("/source_805b258e0d98b2692e2e71c6",'世界时间无法映射到时间段'))
   return {
     key: period.key,
     settlementWorldMinute: Math.floor(worldMinute / minutesPerDay) * minutesPerDay + period.startMinute,
@@ -67,10 +69,10 @@ function expectedAuthorization(
   state: TextOpenWorldEffectStateV1,
 ): TextOpenWorldActorScheduleSettlementAuthorizationV1 {
   const period = currentPeriod(modules, state.time.worldMinute)
-  if (state.time.lastActorScheduleSettlementWorldMinute >= period.settlementWorldMinute) fail('当前角色日程时间段已经结算')
+  if (state.time.lastActorScheduleSettlementWorldMinute >= period.settlementWorldMinute) fail(new SfProjectCopyText("/source_2515b48f85165e38fd142864",'当前角色日程时间段已经结算'))
   const changes = modules.actors.schedules.flatMap(schedule => {
-    const runtime = state.actors[schedule.actorKey] ?? fail(`角色运行状态不存在:${schedule.actorKey}`)
-    const entry = schedule.entries.find(item => item.timePeriodKey === period.key) ?? fail(`角色日程缺少当前时间段:${schedule.key}:${period.key}`)
+    const runtime = state.actors[schedule.actorKey] ?? fail(((sfDetailP012)=>new SfProjectCopyText("/source_e028dacbe3cd635384773640",`角色运行状态不存在:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(schedule.actorKey)))
+    const entry = schedule.entries.find(item => item.timePeriodKey === period.key) ?? fail(((sfDetailP013,sfDetailP1)=>new SfProjectCopyText("/source_eea1f697017acbca7fde98ea",`角色日程缺少当前时间段:${sfDetailP013}:${sfDetailP1}`,{p0:sfDetailP013,p1:sfDetailP1}))(sfCopyParameter(schedule.key),sfCopyParameter(period.key)))
     if (!runtime.alive || !runtime.present || (runtime.locationKey === entry.locationKey && runtime.scheduleState === entry.activity)) return []
     return [{
       actorKey: schedule.actorKey,
@@ -169,7 +171,7 @@ export function createTextOpenWorldActorScheduleCatalogV1(
     prepare(state: TextOpenWorldEffectStateV1) { return expectedAuthorization(modules, state) },
     assertAuthorization(input: { state: TextOpenWorldEffectStateV1; authorization: TextOpenWorldActorScheduleSettlementAuthorizationV1 }) {
       const expected = expectedAuthorization(modules, input.state)
-      if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(input.authorization)) fail('角色日程结算授权与冻结日程或当前状态不一致')
+      if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(input.authorization)) fail(new SfProjectCopyText("/source_d5fb3a9b49f588140b5e0289",'角色日程结算授权与冻结日程或当前状态不一致'))
     },
   }
 }

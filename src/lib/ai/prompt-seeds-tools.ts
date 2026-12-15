@@ -4,7 +4,7 @@ import type { PromptSeed } from './prompt-seed-type'
 const TOOL_PROMPT_BASE_SEEDS: PromptSeed[] = [
   // 17. AI 导入解析-角色（Phase 10）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-import.parse-character',
     moduleKey: 'import.parse-character',
     promptType: 'parse',
     name: '内置-角色文档解析',
@@ -43,7 +43,7 @@ JSON 字段定义（每个角色对象）：
 
   // 18. AI 导入解析-世界观（Phase 10）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-import.parse-worldview',
     moduleKey: 'import.parse-worldview',
     promptType: 'parse',
     name: '内置-世界观文档解析',
@@ -83,7 +83,7 @@ worldview 字段：
 
   // 19. AI 导入解析-大纲（Phase 10）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-import.parse-outline',
     moduleKey: 'import.parse-outline',
     promptType: 'parse',
     name: '内置-大纲文档解析',
@@ -114,7 +114,7 @@ JSON 节点字段：
 
   // 19.5 AI 智能统一解析（设定文档 / 成品小说都能吃）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-import.parse-all',
     moduleKey: 'import.parse-all',
     promptType: 'parse',
     name: '内置-智能统一解析',
@@ -228,7 +228,7 @@ D) 以上的混合
 
   // 19.7 分块解析（Phase 18 — 大文档流水线）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-import.parse-chunk',
     moduleKey: 'import.parse-chunk',
     promptType: 'parse',
     name: '内置-分块解析（大文档流水线）',
@@ -322,7 +322,7 @@ D) 以上的混合
 
   // 19.8 AI 跨块角色去重合并（Phase 18）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-import.merge-characters',
     moduleKey: 'import.merge-characters',
     promptType: 'parse',
     name: '内置-角色跨块合并',
@@ -361,7 +361,7 @@ D) 以上的混合
 
   // 16. 细纲-场景生成（Phase 8）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-detail.scene',
     moduleKey: 'detail.scene',
     promptType: 'generate',
     name: '内置-细纲场景生成',
@@ -415,7 +415,7 @@ pace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords �
 
   // ── Phase 26.3：角色驱动剧情 ─────────────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-plot.character-driven',
     moduleKey: 'plot.character-driven',
     promptType: 'generate',
     name: '内置-角色驱动剧情',
@@ -495,7 +495,7 @@ pace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords �
 
   // ── STORY-1 / CF-12：角色变更影响分析 ───────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-plot.character-revision',
     moduleKey: 'plot.character-revision',
     promptType: 'analyze',
     name: '内置-角色变更影响分析',
@@ -596,7 +596,7 @@ pace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords �
 
   // ── Phase 26.4：灵感反推 ───────────────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-inspiration.reverse',
     moduleKey: 'inspiration.reverse',
     promptType: 'generate',
     name: '内置-灵感反推',
@@ -680,7 +680,7 @@ pace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords �
 
   // ── Phase 25.5.3：多世界版灵感反推 ───────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-inspiration.reverse.multiworld',
     moduleKey: 'inspiration.reverse.multiworld',
     promptType: 'generate',
     name: '内置-多世界灵感反推',
@@ -756,7 +756,7 @@ pace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords �
 
   // ── Phase 25.4：多世界 — AI 建议世界 ─────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-world-group.suggest',
     moduleKey: 'world-group.suggest',
     promptType: 'generate',
     name: '内置-AI建议世界',
@@ -803,7 +803,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
 
   // ── Phase 25.4：多世界 — AI 扩写世界 ─────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-world-group.expand',
     moduleKey: 'world-group.expand',
     promptType: 'generate',
     name: '内置-AI扩写世界',
@@ -846,7 +846,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
 
   // ── C-1/C-2：通用词条拆分 ────────────────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-codex.extract',
     moduleKey: 'codex.extract',
     promptType: 'generate',
     name: '内置-词条拆分提取',
@@ -885,7 +885,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
   },
 
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-codex.enrich',
     moduleKey: 'codex.enrich',
     promptType: 'generate',
     name: '内置-词条创意补全',
@@ -921,7 +921,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
 
   // ── C-6：重要地点提取 ───────────────────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-location.extract',
     moduleKey: 'location.extract',
     promptType: 'generate',
     name: '内置-重要地点提取',
@@ -954,7 +954,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
 
   // ── Phase 25.5.2-b：物品栏提取 ───────────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-inventory.extract',
     moduleKey: 'inventory.extract',
     promptType: 'generate',
     name: '内置-物品栏提取',
@@ -994,7 +994,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
 
   // ── Phase 25.5.2-a：故事进程年表提取 ─────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-story-timeline.extract',
     moduleKey: 'story-timeline.extract',
     promptType: 'generate',
     name: '内置-故事年表提取',
@@ -1024,7 +1024,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
 
   // ── Phase 27.2a：场景考证 ───────────────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-scene.verify',
     moduleKey: 'scene.verify',
     promptType: 'generate',
     name: '内置-场景考证',
@@ -1064,7 +1064,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
 
   // ── FB-5：自适应文风学习 ─────────────────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-style.learn',
     moduleKey: 'style.learn',
     promptType: 'analyze',
     name: '内置-文风学习',
@@ -1122,7 +1122,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
     isActive: true,
   },
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-style.calibrate',
     moduleKey: 'style.calibrate',
     promptType: 'generate',
     name: '内置-文风互动校准',
@@ -1153,7 +1153,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
 
   // ── H1.5：历史年表双 agent — 历史考据 ─────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-history.consult',
     moduleKey: 'history.consult',
     promptType: 'analyze',
     name: '内置-历史考据 agent',
@@ -1220,7 +1220,7 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
 
   // ── H1.5：历史年表双 agent — 头脑风暴 ─────────────────────────────────
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-TOOLS-history.storm',
     moduleKey: 'history.storm',
     promptType: 'analyze',
     name: '内置-头脑风暴 agent',

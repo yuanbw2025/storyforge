@@ -2,7 +2,7 @@
   "format": 1,
   "api": 1,
   "id": "storyforge.plot-flow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "冲突驱动的情节流程",
   "description": "把故事冲突与主线生成组合成一份可编辑流程，复用正式节点、候选确认和运行记录。",
   "author": "StoryForge",

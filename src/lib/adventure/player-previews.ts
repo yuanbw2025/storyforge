@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { verifyProductRuntimeSource } from '../product-production/preview-source'
 import type { AdventureProductRuntimePackageV1, WorkspaceScope } from '../types'
@@ -11,6 +12,7 @@ export interface AdventurePreviewItem {
   updatedAt: number
   manifest: AdventureProductRuntimePackageV1 | null
   error: string
+  errorCause?: unknown
 }
 
 /** Only the current frozen build is offered for a new preview. Existing saves retain their own source. */
@@ -31,11 +33,12 @@ export async function readAdventurePlayerPreviews(scope: WorkspaceScope): Promis
         scope, source: { kind: 'build', productBuildId: build.id!, expectedPreviewHash: build.previewHash },
       })
       if (verified.runtimePackage.productType !== 'text-adventure' || !verified.runtimePackage.adventure) {
-        throw new Error('当前版本不是可玩的文字冒险。')
+        throw new SfProjectCopyError("/source_29593d13013bad71ea236505", '当前版本不是可玩的文字冒险。')
       }
       item.manifest = verified.runtimePackage as AdventureProductRuntimePackageV1
     } catch (cause) {
       item.error = cause instanceof Error ? cause.message : String(cause)
+      item.errorCause = cause
     }
     return item
   }))

@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react'
 import { CTextarea } from '../shared/CompositionInput'
 import { FIELD_REGISTRY } from '../../lib/registry/field-registry'
-import { MORAL_AXIS_LABELS, ORDER_AXIS_LABELS, ROLE_WEIGHT_LABELS } from '../../lib/character/character-axes'
+import { useTranslation } from '../../i18n'
+import { masterUITranslator, masterDomainLabels } from '../../i18n/master-ui'
+import { masterCandidateFieldLabel, masterCandidateEnumLabel } from '../../i18n/master-candidate-fields'
+import { formatNumber } from '../../i18n/format'
+import MasterFailure from './MasterFailure'
 import type { MasterCandidatePayload } from '../../lib/agent/orchestrator'
 import { inputAreaLayoutV1, type InputAreaFieldV1 } from '../../lib/input-area-layout'
 import CandidateMarkdownField from './CandidateMarkdownField'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
-
-const ENUM_LABELS: Record<string, Record<string, string>> = {
-  roleWeight: ROLE_WEIGHT_LABELS,
-  moralAxis: MORAL_AXIS_LABELS,
-  orderAxis: ORDER_AXIS_LABELS,
-}
 
 /** A view of the existing candidate, never a second adoption/field mapping. */
 export default function CandidateDraftEditor({
@@ -31,11 +29,13 @@ export default function CandidateDraftEditor({
   resizableInputs?: boolean
   inputAreaField?: InputAreaFieldV1
 }) {
+  const { lang } = useTranslation(), t = masterUITranslator(lang)
+  const contentLabel = t('candidateContentAria', { label: masterDomainLabels(lang)[payload.agentId] })
   const [raw, setRaw] = useState(false)
-  const [editError, setEditError] = useState('')
+  const [editError, setEditError] = useState<{ cause: unknown } | null>(null)
   const afterSync = (action: () => void) => {
-    setEditError('')
-    void flushPendingEditsV1().then(action).catch(cause => setEditError(cause instanceof Error ? cause.message : '候选草稿尚未同步。'))
+    setEditError(null)
+    void flushPendingEditsV1().then(action).catch(cause => setEditError({ cause }))
   }
   const textField = useMemo(() => {
     if (payload.skillId !== 'world-origin.story-core') return null
@@ -94,21 +94,21 @@ export default function CandidateDraftEditor({
   }
   return (
     <div>
-      {editError && <p role="alert" className="text-xs text-error">{editError} 输入已保留。</p>}
+      {editError && <MasterFailure cause={editError.cause} className="text-xs text-error"><p>{t('inputRetained')}</p></MasterFailure>}
       {(parsed || textField) && (
         <button
           type="button"
           className="mb-2 text-xs text-accent"
           onClick={() => afterSync(() => setRaw((current) => !current))}
         >
-          {raw ? '返回内容编辑' : '查看原始结构'}
+          {raw ? t('editContent') : t('viewRaw')}
         </button>
       )}
       {textField && !raw ? (
-        onCommit ? <CandidateMarkdownField value={textField.value} label={`${payload.label} · 候选内容`} disabled={disabled} onCommit={onCommit}>
+        onCommit ? <CandidateMarkdownField value={textField.value} label={contentLabel} disabled={disabled} onCommit={onCommit}>
           <CTextarea
             inputAreaLayout={inputAreaLayoutV1(resizableInputs, inputAreaField, 'candidate')}
-            aria-label={`${payload.label}候选内容`}
+            aria-label={contentLabel}
             value={textField.value}
             disabled={disabled}
             onChange={event => onChange(JSON.stringify({ ...textField, value: event.target.value }, null, 2))}
@@ -116,24 +116,25 @@ export default function CandidateDraftEditor({
           />
         </CandidateMarkdownField> : <CTextarea
           inputAreaLayout={inputAreaLayoutV1(resizableInputs, inputAreaField, 'candidate')}
-          aria-label={`${payload.label}候选内容`}
+          aria-label={contentLabel}
           value={textField.value}
           disabled={disabled}
           onChange={event => onChange(JSON.stringify({ ...textField, value: event.target.value }, null, 2))}
           className="min-h-40 w-full resize-y rounded border border-border p-3 text-sm leading-7"
         />
       ) : parsed && !raw ? (
-        <div className="space-y-4" aria-label={`${payload.label}候选内容`}>
+        <div className="space-y-4" aria-label={contentLabel}>
           {parsed.rows.map((row, index) => (
             <fieldset key={index} className="space-y-3 rounded border border-border p-3" disabled={disabled}>
               <legend className="px-1 text-xs text-text-muted">
-                {parsed.array ? `第 ${index + 1} 项` : '角色内容'}
+                {parsed.array ? t('itemLabel', { index: formatNumber(lang, index + 1) }) : masterDomainLabels(lang)[payload.agentId]}
               </legend>
               {Object.entries(row).map(([key, text]) => {
                 const spec = FIELD_REGISTRY.find((item) => item.target === table && item.field === key)!
-                const label = spec.labels?.[0] ?? key
+                const label = masterCandidateFieldLabel(lang, table!, key)
+                const candidateLabel = t('candidateIndexed', { label, index: formatNumber(lang, index + 1) })
                 const textarea = <CTextarea
-                  aria-label={`${label} · 候选 ${index + 1}`}
+                  aria-label={candidateLabel}
                   value={text}
                   rows={key === 'title' || key === 'name' ? 1 : 3}
                   onChange={(event) => changeField(index, key, event.target.value)}
@@ -144,20 +145,20 @@ export default function CandidateDraftEditor({
                     <span>{label}</span>
                     {spec.type === 'enum' ? (
                       <select
-                        aria-label={`${label} · 候选 ${index + 1}`}
+                        aria-label={candidateLabel}
                         value={text}
                         onChange={(event) => changeField(index, key, event.target.value)}
                         className="mt-1 w-full"
                       >
                         {spec.enums?.map((option) => (
                           <option key={option} value={option}>
-                            {ENUM_LABELS[key]?.[option] ?? option}
+                            {masterCandidateEnumLabel(lang, key, option)}
                           </option>
                         ))}
                       </select>
                     ) : (
                       spec.type === 'longtext' && onCommit
-                        ? <CandidateMarkdownField value={text} label={`${label} · 候选 ${index + 1}`} disabled={disabled} onCommit={onCommit}>{textarea}</CandidateMarkdownField>
+                        ? <CandidateMarkdownField value={text} label={candidateLabel} disabled={disabled} onCommit={onCommit}>{textarea}</CandidateMarkdownField>
                         : textarea
                     )}
                   </label>
@@ -166,7 +167,7 @@ export default function CandidateDraftEditor({
                   <div key={key}>{field}</div>
                 ) : (
                   <details key={key}>
-                    <summary className="cursor-pointer text-xs text-text-muted">{label} · 留白，可选</summary>
+                    <summary className="cursor-pointer text-xs text-text-muted">{t('optionalBlank', { label })}</summary>
                     {field}
                   </details>
                 )
@@ -185,7 +186,7 @@ export default function CandidateDraftEditor({
                     )
                   )}
                 >
-                  移除此项候选
+                  {t('removeCandidateItem')}
                 </button>
               )}
             </fieldset>
@@ -193,7 +194,7 @@ export default function CandidateDraftEditor({
         </div>
       ) : (
         <CTextarea
-          aria-label={`${payload.label}候选内容`}
+          aria-label={contentLabel}
           value={value}
           inputAreaLayout={inputAreaLayoutV1(resizableInputs, inputAreaField, 'raw')}
           disabled={disabled}

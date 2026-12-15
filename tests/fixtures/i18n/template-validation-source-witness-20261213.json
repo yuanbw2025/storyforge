@@ -1,0 +1,115 @@
+{
+  "schema": "StoryForge.i18n.template-validation-source-witness.v1",
+  "baseCommit": "5db2e84a70d516cca9a947ee4c6a6c0d7d9c3dc8",
+  "scope": "Only compiler-proven native diagnostic argument templates and required imports. Independent regeneration from actual old source matches current source byte for byte. No parser, value, protocol, user field, or error contract changes.",
+  "files": [
+    {
+      "path": "src/lib/agent/run/context-manifest.ts",
+      "beforeSha256": "81e6d94752ad5b7a294d8b9adfd3b1c28831bc9833e5be12e6936f0346c72fb6",
+      "afterSha256": "60f740cf31ca2839a640b260169817a2583e8d3c204e874a25883afaca1b46b8",
+      "templateFrames": 17,
+      "keys": [
+        "/source_7047457ea7982d476ed8a37e",
+        "/source_ad933a1f47adfca5031b0a86",
+        "/source_b15a3834bd42b9449f45a8bf",
+        "/source_6e60c552254324e2fa34b38a",
+        "/source_b618863159871b89bfbecdce",
+        "/source_2afb027da3fe6f7e5c4f36b5",
+        "/source_64adc46afc5197cd4815db63",
+        "/source_b7263df8029f640637b323f0",
+        "/source_d0a07b9a42d960cf31e791f2",
+        "/source_81c2f6901bae373975e51e44",
+        "/source_9b1ace2eff5d2ffa13d0d310",
+        "/source_b74507b9001dc332ffe77f75",
+        "/source_6330cb016560dcb01d1206bb",
+        "/source_a5baa677f1d6cd267dda25ba",
+        "/source_7327a05103641460ca77351f",
+        "/source_aceccfa8946aab7e0dd08b4a"
+      ]
+    },
+    {
+      "path": "src/lib/agent/run/contract.ts",
+      "beforeSha256": "65a8d81ee7ec8a94967c1efa1384b6335785a7ef71c2fd530634bc719b0ca967",
+      "afterSha256": "d4be92305671dd7a8ba81452e1e435101c089c3cb6a858547f4778f73c6e0ffc",
+      "templateFrames": 9,
+      "keys": [
+        "/source_f530ce22ed7d102b75e8e23a",
+        "/source_4467c450a5b85d57a860dae7",
+        "/source_7bbf03033b02d3a3bb02b8c1",
+        "/source_7047457ea7982d476ed8a37e",
+        "/source_7fbca778859e52fc3f71b31a",
+        "/source_4e3e7903c2b7586d50145851",
+        "/source_140780a8d3d34e46bf47d9ca",
+        "/source_e7cc7474bf4ae5f8bad253d6"
+      ]
+    },
+    {
+      "path": "src/lib/agent/run/event-schema.ts",
+      "beforeSha256": "a6a27a7d6c2d1fc28df123b0e175ab869782caffce3a775a2e1f9f7308c07335",
+      "afterSha256": "36d52815b6154d788078ab028b7f84407ef58d24d40f5baf5295b5c5beed8eae",
+      "templateFrames": 2,
+      "keys": [
+        "/source_5fe6b5e7f3cdb34f75ed086d",
+        "/source_5844c2a475990e254a8171e4"
+      ]
+    },
+    {
+      "path": "src/lib/agent/run/schema-utils.ts",
+      "beforeSha256": "83cddc8931df1ebfa2cf2e0f5ae6ea2df22a0a3f411163aa8cd8c4218a00011f",
+      "afterSha256": "f0ee5ee0626cfd6b8443f66dc38bca110750a9c67943230b4d47dcc17256d2bc",
+      "templateFrames": 3,
+      "keys": [
+        "/source_307dd4ad3230cac62b86523d",
+        "/source_46b1950e9468b08fa9653013",
+        "/source_f7f58c0b1b93aad419974657"
+      ]
+    },
+    {
+      "path": "src/lib/registry/types.ts",
+      "beforeSha256": "c37477ea475306c9264069b12e41d9b8fc85299306333bdf8709913b46eafb03",
+      "afterSha256": "917cbbc43660b8e54f226df8dbee115f0c783c4508dede10e3dc03fa6995b8ed",
+      "templateFrames": 1,
+      "keys": [
+        "/source_0ef2bcc79d0792c09dc81b0e"
+      ]
+    },
+    {
+      "path": "src/lib/evals/long-consistency/evidence-report.ts",
+      "beforeSha256": "a22646eb9eca0bd133d782e6ea7e94bf24637a99635425b8288a11d8c8cd7717",
+      "afterSha256": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "templateFrames": 8,
+      "keys": [
+        "/source_307dd4ad3230cac62b86523d",
+        "/source_5fe6b5e7f3cdb34f75ed086d",
+        "/source_6d32d384fd6f1f405adc0175",
+        "/source_bb7b849fcfd3dcf7cd2f161f",
+        "/source_d20a3d8b0e127df2a0c11ad1",
+        "/source_40b5a365fee70c67f96d3df8"
+      ]
+    },
+    {
+      "path": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "beforeSha256": "2779d807ed2eabd2dcb6a2ad9b01b9289e48bd8afc721381f7c3949c041c3462",
+      "afterSha256": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "templateFrames": 1,
+      "keys": [
+        "/source_d41098334a561de3ce003e61"
+      ]
+    },
+    {
+      "path": "src/lib/evals/long-consistency/h4-runner.ts",
+      "beforeSha256": "78444d8875f9e5374b8f2116616ba0d4b575f54da434733e3859970e1a8f9068",
+      "afterSha256": "00911ef762ec3b8d026d6632ada627d8321809af4b1e5b472ebfbf940f067ff8",
+      "templateFrames": 1,
+      "keys": [
+        "/source_d41098334a561de3ce003e61"
+      ]
+    }
+  ],
+  "templateFrames": 42,
+  "converter": {
+    "path": "scripts/i18n/bind-project-forwarded-errors.mjs",
+    "sha256": "7b2e4b0fe628fd34ea13345d8ca00326cf0129dff75d0fb540bdd02e77598f74"
+  },
+  "wholeProjectAccepted": false
+}

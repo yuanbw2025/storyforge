@@ -1,4 +1,18 @@
-import { advanceMasterConversationCandidateV1, revalidateMasterConversationCandidateV1, settleMasterConversationPhaseV1 } from '../../lib/agent/master-conversation-candidates'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { displayMasterUI } from '../../i18n/master-ui'
+import { LocalizedDomainError } from '../../i18n/domain-error'
+import { LocalizedMessageError } from '../../i18n/message-error'
+import { translate } from '../../i18n/core'
+import { getLang } from '../../i18n'
+import { masterResultPartV1, ownedMasterMessageV1, type MasterResultPartV1 } from '../../i18n/master-message-presentation'
+import { masterBudgetMessagePartsV1 } from '../../i18n/master-budget-messages'
+import { MasterUIErrorV1 } from '../../i18n/master-ui-errors'
+import { isLangCode, type LangCode } from '../../i18n/catalog'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
+import { usePromptStore } from '../../stores/prompt'
+import { freezePromptExecutionOptionsV1 } from '../../lib/agent/prompt-execution'
+import type { PromptTemplate } from '../../lib/types/prompt'
+import { revalidateMasterConversationCandidateV1, settleMasterConversationPhaseV1 } from '../../lib/agent/master-conversation-candidates'
 import {
   bindMasterCopilotStopV1, claimMasterCopilotScope, isMasterCopilotScopeBusy, masterCopilotAuthorScopeKeyV1, MASTER_COPILOT_SYNC_EVENT, notifyMasterCopilotSync,
   readVisibleCandidateDraft, releaseMasterCopilotScope, setVisibleCandidateDraft,
@@ -9,7 +23,7 @@ import { MASTER_AUTHOR_CONVERSATION_PURPOSE, WORLD_HISTORY_MASTER_PURPOSE_V1 } f
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
 import { planMasterConversationTurnV1, prepareMasterConversationExecutionV1, readPendingMasterConversationPlanV1,
   recordMasterConversationRequestV1 } from '../../lib/agent/master-conversation-workflow'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   appendAgentEvent,
   getOrCreateAgentConversation,
@@ -27,7 +41,6 @@ import {
 import {
   findResumableMasterAgentRunV1,
   projectWorldviewImportedHistoryV2,
-  formatMasterBudgetSummaryV2,
   findEndableWorldviewRunV2,
   endWorldviewMasterRunV2,
   findWorldviewReceivedRunV2,
@@ -57,6 +70,8 @@ import {
   creativeArtifactCanAdoptV1,
 } from '../../lib/agent/creative-reliability'
 import {
+  HARNESS_LIFECYCLE_DETAIL_TEXTS_V1 as lifecycleText,
+  HARNESS_LIFECYCLE_CODE_SEPARATOR_V1,
   buildPendingHarnessLifecycleEvidenceV1,
   buildSettledHarnessLifecycleEvidenceV1,
   type HarnessLifecycleEvidenceV1,
@@ -70,9 +85,38 @@ import {
   StructuredOutputRepairFailedErrorV1,
 } from '../../lib/agent/structured-output-pipeline'
 
-function errorMessage(error: unknown): string {
+const failureLabels = {
+  save: (locale: LangCode) => getProjectCopy(locale).text('/source_e4892fe2cdf12bbf8c624130'),
+  scope: (locale: LangCode) => getProjectCopy(locale).text('/source_4be2433f9a485e65de94fbfe'),
+  context: (locale: LangCode) => getProjectCopy(locale).text('/source_6e10d01e699206b505cd2b64'),
+  budget: (locale: LangCode) => getProjectCopy(locale).text('/source_61647679a411b048536eb197'),
+  provider: (locale: LangCode) => getProjectCopy(locale).text('/source_43de42b3b4b7260e666905ca'),
+  parse: (locale: LangCode) => getProjectCopy(locale).text('/source_32c191fccda2b058b1e4440d'),
+  schema: (locale: LangCode) => getProjectCopy(locale).text('/source_06491e90eb6bbe553678701f'),
+  gate: (locale: LangCode) => getProjectCopy(locale).text('/source_08fcd9f0316e59b30d4ce198'),
+  candidate: (locale: LangCode) => getProjectCopy(locale).text('/source_ddc21923aa8f96304fe2c123'),
+  stale: (locale: LangCode) => getProjectCopy(locale).text('/source_68a320dbbe739cd4d9ccd9db'),
+  adoption: (locale: LangCode) => getProjectCopy(locale).text('/source_ea662601be98ece3e8b2da75'),
+  terminal: (locale: LangCode) => getProjectCopy(locale).text('/source_551962c53f26231ed02565b3'),
+} satisfies Record<HarnessFailureClassV1, (locale: LangCode) => string>
+
+function errorMessage(error: unknown, locale: LangCode = getLang()): string {
+  if (error instanceof LocalizedDomainError) return error.formatNative(locale)
+  if (error instanceof LocalizedMessageError) return translate(locale, error.key, error.params)
   if (error instanceof Error && error.message.trim()) return error.message
-  return '操作失败，请稍后重试。'
+  return displayMasterUI(locale, 'operationFailed')
+}
+
+interface MasterCopilotErrorStateV1 { message: string; cause?: unknown }
+type MasterCopilotErrorActionV1 = string | null | ((current: string | null) => string | null) | { message: string; cause: unknown }
+/** Message compatibility and the original cause move atomically. Keeping a
+ * cause here is transient UI state; conversation/run payloads remain unchanged. */
+function reduceMasterCopilotErrorV1(previous: MasterCopilotErrorStateV1 | null, action: MasterCopilotErrorActionV1): MasterCopilotErrorStateV1 | null {
+  if (action !== null && typeof action === 'object') return action
+  const message = typeof action === 'function' ? action(previous?.message ?? null) : action
+  if (message === null) return null
+  if (typeof action === 'function' && message === previous?.message) return previous
+  return { message }
 }
 
 function structuredOutputFailurePayload(error: unknown): unknown {
@@ -110,8 +154,10 @@ async function classifiedFailurePayload(
 ): Promise<{ message: string; payload: Record<string, unknown> }> {
   const failure = await classifyHarnessFailureV1(error, { stage })
   const structured = structuredOutputFailurePayload(error)
+  const locale = getLang()
+  const label = failureLabels[failure.failureClass](locale)
   return {
-    message: `【${failure.label}】${errorMessage(error)}`,
+    message: locale === 'zh-CN' ? `【${label}】${errorMessage(error, locale)}` : `[${label}] ${errorMessage(error, locale)}`,
     payload: {
       ...(structured && typeof structured === 'object' ? structured as Record<string, unknown> : { version: 1 }),
       harnessFailure: failure,
@@ -144,7 +190,8 @@ export function useMasterCopilot(input: {
   const [recoveryAvailable, setRecoveryAvailable] = useState(false)
   const [endableWorldviewRun,setEndableWorldviewRun] = useState<EndableWorldviewRunV2|null>(null)
   const [receivedWorldviewRun, setReceivedWorldviewRun] = useState<WorldviewReceivedRunV2 | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [errorState, setError] = useReducer(reduceMasterCopilotErrorV1, null)
+  const error = errorState?.message ?? null
   const [, refreshVisibleCandidateDraft] = useState(0)
   const abortRef = useRef<AbortController | null>(null)
   const runtimeCandidates = useRef(new Map<number, ExecutedMasterCandidate>())
@@ -195,7 +242,7 @@ export function useMasterCopilot(input: {
       if (detail?.scopeKey !== scopeKey) return
       setBusy(detail.busy)
       void reload(conversationId).catch(cause => {
-        if (activeCandidateScope.current === scopeKey) setError(errorMessage(cause))
+        if (activeCandidateScope.current === scopeKey) setError({ message: errorMessage(cause), cause })
       })
     }
     window.addEventListener(MASTER_COPILOT_SYNC_EVENT, handleSync)
@@ -265,7 +312,7 @@ export function useMasterCopilot(input: {
           conversationId: conversation.id!,
           kind: 'message',
           role: 'assistant',
-          content: '直接告诉我你想完成什么。我会理解目标、调用需要的领域 Agent，并把结果统一交给你确认。',
+          ...ownedMasterMessageV1(getLang(), [{ key: 'systemWelcome', params: {} }]),
           scope: workspaceScope,
         })
         rows = await projectWorldviewImportedHistoryV2(workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? workspaceScope : undefined,await readAgentEvents(conversation.id!, workspaceScope))
@@ -283,7 +330,7 @@ export function useMasterCopilot(input: {
     })().catch(error => {
       if (active) {
         console.error('[master-copilot] load failed', error)
-        setError(errorMessage(error))
+        setError({ message: errorMessage(error), cause: error })
         setLoading(false)
       }
     })
@@ -297,7 +344,7 @@ export function useMasterCopilot(input: {
     ? null
     : `${scopeKey}:conversation:${conversationId}:candidate:`
   const candidateDraftKey = useCallback((eventId: number) => {
-    if (conversationId == null) throw new Error('Agent 对话尚未就绪。')
+    if (conversationId == null) throw new MasterUIErrorV1('conversationNotReady')
     return `${scopeKey}:conversation:${conversationId}:candidate:${eventId}`
   }, [conversationId, scopeKey])
 
@@ -334,7 +381,7 @@ export function useMasterCopilot(input: {
           taskId: '',
           agentId: 'character',
           skillId: 'character.create',
-          label: '候选',
+          label: getProjectCopy().text('/source_81a94c80a57b05213ab735d0'),
           contextSources: [],
           baseSnapshot: {},
         })
@@ -356,7 +403,7 @@ export function useMasterCopilot(input: {
             contextEvidence: payload.contextEvidence,
             promptExecutionEvidence: payload.promptExecutionEvidence,
             ...(payload.creativeArtifact != null && !creativeArtifactCanAdoptV1(payload.creativeArtifact)
-              ? { blockedReason: '创作可靠性门禁尚未通过' }
+              ? { blockedReason: lifecycleText.stageReliabilityBlocked }
               : {}),
           }),
         }]
@@ -365,8 +412,10 @@ export function useMasterCopilot(input: {
 
   const submitRequest = useCallback(async (
     requestOverride?: string,
-    options?: { pinnedTask?: PinnedMasterAgentTaskV1; planningOnly?: boolean; freeDiscussion?: boolean; discussionSource?: 'none' | 'worldview' | 'characters' | 'story-core'; confirmedPlan?: MasterAgentPlan },
+    options?: { pinnedTask?: PinnedMasterAgentTaskV1; planningOnly?: boolean; freeDiscussion?: boolean; discussionSource?: 'none' | 'worldview' | 'characters' | 'story-core'; confirmedPlan?: MasterAgentPlan; instructionLocale?: LangCode },
   ) => {
+    options = options ? structuredClone(options) : undefined
+    const instructionLocale = options?.instructionLocale === undefined ? getLang() : options.instructionLocale
     const request = (requestOverride ?? authorRequest).trim()
     if (!request || busy || conversationId == null) return
     if (pendingCandidates.length && !options?.planningOnly) return
@@ -398,18 +447,19 @@ export function useMasterCopilot(input: {
       const teamBudget = new AgentTeamBudgetTracker('service-capacity')
       let reviewedPlan = options?.confirmedPlan
       if (!reviewedPlan) {
-        const drafted = await planMasterConversationTurnV1(target, { request, budget: teamBudget, signal: controller.signal,
+        const drafted = await planMasterConversationTurnV1(target, { request, instructionLocale, budget: teamBudget, signal: controller.signal,
           pinnedTask: options?.pinnedTask, planningOnly: options?.planningOnly, freeDiscussion: options?.freeDiscussion,
           discussionSource: options?.discussionSource, readOnlyDiscussion: options?.planningOnly && pendingCandidates.length > 0 })
         if (drafted.published) return
         reviewedPlan = drafted.plan
       }
-      if (controller.signal.aborted) throw new DOMException('会谈已停止', 'AbortError')
-      const plan = await prepareMasterConversationExecutionV1(target, reviewedPlan, { confirmed: !!options?.confirmedPlan })
+      if (controller.signal.aborted) throw new DOMException(getProjectCopy(instructionLocale).text('/source_6e2635c2cec9a202b43db317'), 'AbortError')
+      const plan = await prepareMasterConversationExecutionV1(target, reviewedPlan, { confirmed: !!options?.confirmedPlan, instructionLocale,
+        planStartMessage: getProjectCopy(instructionLocale).text('/source_34c1a6a760229148ad40bea3') })
       await reload(conversationId)
 
       if (!workspaceScope) {
-        throw new Error('当前作品尚未完成世界与作品身份初始化，主 Agent 已阻止生成。')
+        throw new MasterUIErrorV1('workspaceIdentityMissing')
       }
       const durable = await runDurableMasterAgentPlanV1({
         scope: workspaceScope,
@@ -439,22 +489,23 @@ export function useMasterCopilot(input: {
         conversationId,
         kind: 'message',
         role: 'assistant',
-          content: [
-          `本阶段已生成 ${candidates.length} 份候选。请检查、编辑并决定是否采纳。`,
-          formatMasterBudgetSummaryV2(durable.budgetEvidence),
-          ].join(' '),
+          ...ownedMasterMessageV1(instructionLocale, [
+            { key: 'systemCandidatesReady', params: { count: candidates.length } },
+            ...masterBudgetMessagePartsV1(durable.budgetEvidence),
+          ]),
           scope: workspaceScope,
       })
     } catch (error) {
       if (controller.signal.aborted) {
-        const message = planningTimedOut
-          ? '模型在 90 秒内没有完成回复，本次等待已停止，未自动重试。你的要求已保存在对话中；可以检查通用设置中的模型连接，再重新发送。'
-          : '本轮已停止。已保存的对话和候选仍保留，未自动重新调用模型。'
-        if (planningTimedOut && activeCandidateScope.current === scopeKey) setError(message)
-        await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'message', role: 'assistant', content: message, scope: workspaceScope })
+        const message = ownedMasterMessageV1(instructionLocale, [{ key: planningTimedOut ? 'systemPlanningTimeout' : 'systemStopped', params: {} }])
+        if (planningTimedOut && activeCandidateScope.current === scopeKey) {
+          const cause = new MasterUIErrorV1('systemPlanningTimeout')
+          setError({ message: cause.message, cause })
+        }
+        await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'message', role: 'assistant', ...message, scope: workspaceScope })
       } else {
         const failure = await classifiedFailurePayload(error)
-        if (activeCandidateScope.current === scopeKey) setError(failure.message)
+        if (activeCandidateScope.current === scopeKey) setError({ message: failure.message, cause: error })
         await appendAgentEvent({
           projectId: project.id!,
           conversationId,
@@ -468,7 +519,7 @@ export function useMasterCopilot(input: {
           conversationId,
           kind: 'message',
           role: 'assistant',
-          content: `本轮没有完成：${failure.message}`,
+          ...ownedMasterMessageV1(instructionLocale, [{ key: 'systemRunIncomplete', params: { diagnostic: failure.message } }]),
           scope: workspaceScope,
         })
       }
@@ -484,7 +535,7 @@ export function useMasterCopilot(input: {
           if (activeCandidateScope.current === scopeKey) setRecoveryAvailable(resumable != null)
         }
       } catch (cause) {
-        if (activeCandidateScope.current === scopeKey) setError(errorMessage(cause))
+        if (activeCandidateScope.current === scopeKey) setError({ message: errorMessage(cause), cause })
       }
       notifyMasterCopilotSync(scopeKey)
     }
@@ -504,16 +555,46 @@ export function useMasterCopilot(input: {
 
   const pendingPlan = useMemo(() => readPendingMasterConversationPlanV1(events)?.plan ?? null, [events])
   const discuss = useCallback((freeDiscussion = false, discussionSource: 'none' | 'worldview' | 'characters' | 'story-core' = 'none') => submitRequest(undefined, { planningOnly: true, freeDiscussion, discussionSource }), [submitRequest])
-  const confirmPlan = useCallback(() => pendingPlan ? submitRequest('确认开始上述计划。', { confirmedPlan: pendingPlan }) : Promise.resolve(), [pendingPlan, submitRequest])
+  const confirmPlan = useCallback(() => pendingPlan ? submitRequest(getProjectCopy().text('/source_7b05752ce0d9bbfd9fd9b148'), { confirmedPlan: pendingPlan }) : Promise.resolve(), [pendingPlan, submitRequest])
   const submit = useCallback(() => submitRequest(), [submitRequest])
 
+  /** Freeze the actual click before an outer editor/save barrier yields. The
+   * returned action stays local to this UI operation and performs no work until
+   * the original guarded callback invokes it. */
+  const prepareTargetedRequest = useCallback((
+    request: string,
+    pinnedTask: PinnedMasterAgentTaskV1,
+    instructionLocale: LangCode = getLang(),
+  ) => {
+    if (!isLangCode(instructionLocale)) throw new Error('I18N_UNSUPPORTED_LOCALE')
+    const frozenTask = structuredClone(pinnedTask)
+    const prompt = frozenTask.promptExecution, historyPrompt = prompt?.moduleKey.startsWith('history.')
+    let template: PromptTemplate | undefined, captureFailure: { cause: unknown } | undefined
+    if (historyPrompt && prompt?.selection === undefined) {
+      try { template = structuredClone(usePromptStore.getState().getActive(prompt!.moduleKey, 'zh-CN')) }
+      catch (cause) { captureFailure = { cause } }
+    }
+    return async () => {
+      let task = frozenTask
+      if (historyPrompt && prompt) {
+        if (captureFailure) throw captureFailure.cause
+        await prepareBuiltinPromptLocale(instructionLocale)
+        const options = await freezePromptExecutionOptionsV1({ request: prompt, instructionLocale,
+          ...(template ? { template: resolveBuiltinPrompt(template, instructionLocale) } : {}) })
+        task = { ...frozenTask, promptExecution: { ...prompt, selection: { template: options.template, templateHash: options.templateHash } } }
+      }
+      return submitRequest(request, { pinnedTask: task, instructionLocale })
+    }
+  }, [submitRequest])
   const submitTargetedRequest = useCallback((
     request: string,
     pinnedTask: PinnedMasterAgentTaskV1,
-  ) => submitRequest(request, { pinnedTask }), [submitRequest])
+    instructionLocale?: LangCode,
+  ) => prepareTargetedRequest(request, pinnedTask, instructionLocale)(), [prepareTargetedRequest])
 
   const resume = useCallback(async () => {
     if (busy || conversationId == null || !workspaceScope) return
+    const messageLocale = getLang()
     const runId = await findResumableMasterAgentRunV1({
       scope: workspaceScope,
       conversationId,
@@ -550,21 +631,20 @@ export function useMasterCopilot(input: {
         conversationId,
         kind: 'message',
         role: 'assistant',
-        content: `已从中断处恢复本轮执行，当前生成了 ${result.candidates.length} 份候选。请检查并确认。`,
+        ...ownedMasterMessageV1(messageLocale, [{ key: 'systemResumed', params: { count: result.candidates.length } }]),
         scope: workspaceScope,
       })
       setRecoveryAvailable(false)
     } catch (error) {
       if (!controller.signal.aborted) {
         const failure = await classifiedFailurePayload(error)
-        setError(failure.message)
+        setError({ message: failure.message, cause: error })
         await appendAgentEvent({
           projectId: project.id!,
           conversationId,
           kind: 'message',
           role: 'assistant',
-          content: `恢复本轮失败：${failure.message}`,
-          payload: failure.payload,
+          ...ownedMasterMessageV1(messageLocale, [{ key: 'systemResumeFailed', params: { diagnostic: failure.message } }], failure.payload),
           scope: workspaceScope,
         })
       }
@@ -584,7 +664,8 @@ export function useMasterCopilot(input: {
     const key = candidateDraftKey(eventId)
     const editingScope = scopeKey
     if (!visible && readVisibleCandidateDraft(key)) {
-      setError('此候选在字段面板还有未确认的编辑，请先修正或放弃该修改。')
+      const cause = new MasterUIErrorV1('candidateEditsUnconfirmed')
+      setError({ message: cause.message, cause })
       return Promise.resolve()
     }
     const revision = (candidateSaveStates.current.get(eventId)?.revision ?? 0) + 1
@@ -661,7 +742,7 @@ export function useMasterCopilot(input: {
         if (activeCandidateScope.current === editingScope) {
           candidateSaveStates.current.set(eventId, { revision, status: visible?.error ? 'blocked' : 'failed', error: syncError.message })
           refreshVisibleCandidateDraft(value => value + 1)
-          setError(syncError.message)
+          setError({ message: syncError.message, cause: syncError })
         }
       },
     })
@@ -686,7 +767,7 @@ export function useMasterCopilot(input: {
       persist: async () => {
         const rows = await readAgentEvents(conversationId, workspaceScope)
         const saved = rows.find(event => event.id === eventId && event.kind === 'candidate')
-        if (!saved) throw new Error('找不到已保存的候选，未放弃当前输入。')
+        if (!saved) throw new MasterUIErrorV1('savedCandidateMissing')
         return saved
       },
       onSynced: (_draft, result) => {
@@ -709,7 +790,7 @@ export function useMasterCopilot(input: {
         discarding.error = syncError.message
         if (activeCandidateScope.current === scopeKey) {
           candidateSaveStates.current.set(eventId, { revision, status: 'failed', error: syncError.message })
-          setError(syncError.message)
+          setError({ message: syncError.message, cause: syncError })
           refreshVisibleCandidateDraft(value => value + 1)
         }
       },
@@ -722,6 +803,7 @@ export function useMasterCopilot(input: {
     decision: 'adopted' | 'rejected',
   ) => {
     if (busy || conversationId == null || candidate.event.id == null) return
+    const messageLocale = getLang()
     const scopeOwner = claimMasterCopilotScope(scopeKey)
     if (!scopeOwner) return
     const controller = new AbortController()
@@ -736,9 +818,9 @@ export function useMasterCopilot(input: {
       await flushCandidateDraftV1(candidateDraftKey(candidate.event.id))
       const persistedEvents = await readAgentEvents(conversationId, workspaceScope)
       const visible = readVisibleCandidateDraft(draftKey)
-      if (visible) throw new CandidateDraftSyncErrorV1(draftKey, visible.error ?? '可见编辑尚未确认保存。')
+      if (visible) throw new CandidateDraftSyncErrorV1(draftKey, visible.error ?? getProjectCopy(messageLocale).text('/source_da431126b8fe89c63d3539eb'))
       const persistedEvent = persistedEvents.find(event => event.id === candidate.event.id && event.kind === 'candidate')
-      if (!persistedEvent) throw new Error('待确认候选在同步后不存在。')
+      if (!persistedEvent) throw new MasterUIErrorV1('candidateMissingAfterSync')
       const persistedCandidate: PendingMasterCandidate = {
         event: persistedEvent,
         payload: parseAgentEventPayload<MasterCandidatePayload>(persistedEvent, {
@@ -746,21 +828,22 @@ export function useMasterCopilot(input: {
           taskId: '',
           agentId: 'character',
           skillId: 'character.create',
-          label: '候选',
+          label: getProjectCopy().text('/source_81a94c80a57b05213ab735d0'),
           contextSources: [],
           baseSnapshot: {},
         }),
       }
       shouldReload = true
-      let message = '候选已拒绝，没有写入项目。'
-      let terminalMessage: string | null = null
+      const feedback: MasterResultPartV1[] = [{ key: '/source_099e87744d6043148ee68a95', params: {} }]
+      const terminal: MasterResultPartV1[] = []
+      let downstream: string[] = []
       let lifecycleEvidence: HarnessLifecycleEvidenceV1 | undefined
       const durableCandidate = persistedCandidate.event.durableRunId != null
         && persistedCandidate.payload.runId === persistedCandidate.event.durableRunId
         && typeof persistedCandidate.payload.runStepId === 'string'
         && typeof persistedCandidate.payload.candidateHash === 'string'
       if (!durableCandidate) {
-        throw new Error('该候选缺少当前 durable Harness 绑定，已退出正式候选队列。')
+        throw new MasterUIErrorV1('candidateHarnessMissing')
       }
       if (decision === 'adopted') {
         failureStage = 'adoption'
@@ -771,19 +854,38 @@ export function useMasterCopilot(input: {
           runtime: runtimeCandidates.current.get(persistedCandidate.event.id!),
           worldGroupId,
         })
-        message = adoption.message
-        try {
-          const generated = await advanceMasterConversationCandidateV1({
-            scope: workspaceScope!, worldGroupId, snapshot: adoption.snapshot, adoptedEventId: persistedCandidate.event.id!,
-            signal: controller.signal, onTask: recordTask,
-            onLengthPlan: plan => { if (activeCandidateScope.current === scopeKey) setActiveTaskLengthPlan(plan) },
-            onLengthProgress: progress => { if (activeCandidateScope.current === scopeKey) setActiveLengthProgress(progress) },
-          })
-          for (const item of generated) runtimeCandidates.current.set(item.event.id!, item.runtime!)
-          if (generated.length) message = `${message} 已基于采纳后的最新正式内容生成下一阶段候选。`
-        } catch (advanceError) {
-          message = `${message} 下一阶段尚未生成，可从当前运行继续：${errorMessage(advanceError)}`
-          setRecoveryAvailable(true)
+        feedback[0] = adoption.resultText
+          ? masterResultPartV1(adoption.resultText)
+          : { key: '/source_69a2b6206b8e5192f3a0558c', params: {} }
+        if (
+          adoption.snapshot.projection.state === 'running'
+          && Object.values(adoption.snapshot.projection.steps).some(step => step.status === 'scheduled')
+        ) {
+          try {
+            const advanced = await runDurableMasterAgentPlanV1({
+              scope: workspaceScope!,
+              worldGroupId,
+              runId: persistedCandidate.payload.runId!,
+              signal: controller.signal,
+              onTask: recordTask,
+        onLengthPlan: plan => { if (activeCandidateScope.current === scopeKey) setActiveTaskLengthPlan(plan) },
+        onLengthProgress: progress => { if (activeCandidateScope.current === scopeKey) setActiveLengthProgress(progress) },
+            })
+            const generated = advanced.candidates.filter(item => (
+              item.event.id != null
+              && item.event.id !== persistedCandidate.event.id
+              && item.runtime != null
+            ))
+            for (const item of generated) {
+              runtimeCandidates.current.set(item.event.id!, item.runtime!)
+            }
+            if (generated.length) {
+              feedback.push({ key: '/source_92b8b222b55ee936e012aac4', params: { p0: '' } })
+            }
+          } catch (advanceError) {
+            feedback.push({ key: '/source_dc8c2c59b10041b740b6144c', params: { p0: '', p1: errorMessage(advanceError, messageLocale) } })
+            setRecoveryAvailable(true)
+          }
         }
         const pendingLifecycle = buildPendingHarnessLifecycleEvidenceV1({
           runId: persistedCandidate.payload.runId,
@@ -795,7 +897,7 @@ export function useMasterCopilot(input: {
           promptExecutionEvidence: persistedCandidate.payload.promptExecutionEvidence,
         })
         failureStage = 'terminal'
-        const { verification, continued, downstream, downstreamError } = await settleMasterConversationPhaseV1({
+        const { verification, continued, downstream: pendingMessages, downstreamError } = await settleMasterConversationPhaseV1({
           scope: workspaceScope!,
           runId: persistedCandidate.payload.runId!,
           signal: controller.signal,
@@ -803,10 +905,10 @@ export function useMasterCopilot(input: {
         if (verification.accepted) {
           // Keep the business-adoption message stable for existing callers and
           // surface terminal verification as a separate auditable event.
-          terminalMessage = '本轮所有步骤均已通过终态校验。'
-          if (continued) terminalMessage += ' 后续任务已恢复为待确认计划，完成本章后处理后可继续。'
-          if (downstream.length) terminalMessage += `\n${downstream.join('\n')}`
-          if (downstreamError) terminalMessage += ` 章后流程尚未完成：${downstreamError}。正文采纳已保留，可在正文页继续。`
+          terminal.push({ key: '/source_d47acb2d3b9794928324e13f', params: {} })
+          if (continued) terminal.push({ key: '/source_2e1c724e9b21f849b58f76f8', params: {} })
+          downstream = pendingMessages
+          if (downstreamError) terminal.push({ key: '/source_5dfc329ea3e612f4f4ec6436', params: { p0: downstreamError } })
           lifecycleEvidence = buildSettledHarnessLifecycleEvidenceV1({
             pending: pendingLifecycle,
             adoptionHash: adoption.adoptionHash,
@@ -814,22 +916,24 @@ export function useMasterCopilot(input: {
             terminalReceiptHash: verification.receipt?.receiptHash
               ?? verification.snapshot.projection.terminalReceiptHash
               ?? undefined,
-            terminalDetail: '确定性终验已签发回执',
+            terminalDetail: lifecycleText.stageReceiptIssued,
           })
         } else if (verification.codes.includes('run-not-ready')) {
           lifecycleEvidence = buildSettledHarnessLifecycleEvidenceV1({
             pending: pendingLifecycle,
             adoptionHash: adoption.adoptionHash,
             terminal: 'pending',
-            terminalDetail: '等待本轮其余候选完成确认',
+            terminalDetail: lifecycleText.stageWaitingCandidates,
           })
         } else if (!verification.codes.includes('run-not-ready')) {
-          message = `${message} 终态校验未通过：${verification.codes.join('、')}。`
+          feedback.push({ key: '/source_4739c057a8e115002c91c580', params: {
+            p0: '', p1: verification.codes.join(displayMasterUI(messageLocale, 'listSeparator')),
+          } })
           lifecycleEvidence = buildSettledHarnessLifecycleEvidenceV1({
             pending: pendingLifecycle,
             adoptionHash: adoption.adoptionHash,
             terminal: 'blocked',
-            terminalDetail: `终验阻断：${verification.codes.join('、')}`,
+            terminalDetail: lifecycleText.stageBlockedCodes + verification.codes.join(HARNESS_LIFECYCLE_CODE_SEPARATOR_V1),
           })
         }
       } else {
@@ -845,19 +949,18 @@ export function useMasterCopilot(input: {
         conversationId,
         kind: 'message',
         role: 'assistant',
-        content: message,
-        ...(lifecycleEvidence ? {
-          payload: { version: 1, kind: 'harness-lifecycle', lifecycle: lifecycleEvidence },
-        } : {}),
+        ...ownedMasterMessageV1(messageLocale, feedback, lifecycleEvidence
+          ? { version: 1, kind: 'harness-lifecycle', lifecycle: lifecycleEvidence } : {}),
         scope: workspaceScope,
       })
-      if (terminalMessage) {
+      if (terminal.length) {
+        const summary = ownedMasterMessageV1(messageLocale, terminal)
         await appendAgentEvent({
           projectId: project.id!,
           conversationId,
           kind: 'message',
           role: 'assistant',
-          content: terminalMessage,
+          ...(downstream.length ? { content: [summary.content, ...downstream].join('\n') } : summary),
           scope: workspaceScope,
         })
       }
@@ -866,7 +969,7 @@ export function useMasterCopilot(input: {
       return true
     } catch (error) {
       const failure = await classifiedFailurePayload(error, failureStage)
-      setError(failure.message)
+      setError({ message: failure.message, cause: error })
       if (error instanceof CandidateDraftSyncErrorV1) return false
       shouldReload = true
       await appendAgentEvent({
@@ -874,8 +977,7 @@ export function useMasterCopilot(input: {
         conversationId,
         kind: 'message',
         role: 'assistant',
-        content: failure.message,
-        payload: failure.payload,
+        ...ownedMasterMessageV1(messageLocale, [{ key: 'systemRunIncomplete', params: { diagnostic: error instanceof MasterUIErrorV1 ? error.message : failure.message } }], failure.payload),
         scope: workspaceScope,
       })
       return false
@@ -896,7 +998,7 @@ export function useMasterCopilot(input: {
       setError(null)
       await reload(conversationId)
       return true
-    } catch (error) { setError(errorMessage(error)); return false }
+    } catch (error) { setError({ message: errorMessage(error), cause: error }); return false }
     finally { releaseMasterCopilotScope(scopeKey, owner) }
   }, [busy, loading, pendingCandidates.length, conversationId, workspaceScope, scopeKey, project.id, reload])
 
@@ -907,14 +1009,14 @@ export function useMasterCopilot(input: {
     if(!scopeOwner)return
     setBusy(true);setError(null)
     try {
-      await endWorldviewMasterRunV2({scope:workspaceScope,conversationId,worldGroupId,...expected})
+      await endWorldviewMasterRunV2({scope:workspaceScope,conversationId,worldGroupId,...expected,locale:getLang()})
       if(activeCandidateScope.current===scopeKey){setRecoveryAvailable(false);setEndableWorldviewRun(null)}
     } catch(cause) {
-      if(activeCandidateScope.current===scopeKey)setError(errorMessage(cause))
+      if(activeCandidateScope.current===scopeKey)setError({ message: errorMessage(cause), cause })
     } finally {
       releaseMasterCopilotScope(scopeKey,scopeOwner)
       if(activeCandidateScope.current===scopeKey)setBusy(false)
-      try {await reload(conversationId)} catch(cause) {if(activeCandidateScope.current===scopeKey)setError(errorMessage(cause))}
+      try {await reload(conversationId)} catch(cause) {if(activeCandidateScope.current===scopeKey)setError({ message: errorMessage(cause), cause })}
       notifyMasterCopilotSync(scopeKey)
     }
   },[busy,conversationId,workspaceScope,endableWorldviewRun,pendingCandidates.length,scopeKey,worldGroupId,reload])
@@ -943,11 +1045,13 @@ export function useMasterCopilot(input: {
     receivedWorldviewRun,
     readReceivedWorldviewContent,
     error,
+    ...(errorState && Object.prototype.hasOwnProperty.call(errorState, 'cause') ? { errorCause: errorState.cause } : {}),
     submit,
     discuss,
     pendingPlan,
     confirmPlan,
     submitRequest,
+    prepareTargetedRequest,
     submitTargetedRequest,
     resume,
     stop,

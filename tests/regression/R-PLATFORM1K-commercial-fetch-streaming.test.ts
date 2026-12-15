@@ -1,3 +1,5 @@
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { readServiceMessage } from '../../src/i18n/service-message'
 import { describe, expect, it, vi } from 'vitest'
 import { createCommercialFetchHandlerV1 } from '../../src/lib/commercial/fetch-service'
 import {
@@ -111,7 +113,14 @@ describe('PLATFORM-1K · commercial fetch streaming limits', () => {
       chunks: [new Uint8Array(600_000), new Uint8Array(600_000)],
       contentLength, onCancel: () => { cancelled = true },
     }))
-    await expect(response.json()).resolves.toMatchObject({ code: 'payload_too_large' })
+    const failure = await response.json()
+    expect(failure).toMatchObject({ code: 'payload_too_large', message: '请求体超过 1000000 bytes' })
+    const reason = readServiceMessage(failure, '')
+    if (typeof reason === 'string') throw Error('expected structured media-size failure')
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      expect(reason.formatNative(locale)).toBe(projectCopyTranslator(locale).text('/source_fcbd5afbf0ed65b57ce793d2', { p0: 1_000_000 }))
+    }
     expect(response.status).toBe(413)
     expect(cancelled).toBe(true)
     expect(deliveryGateway).not.toHaveBeenCalled()

@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** One read-only resolver. Its combined view is never a frozen Campaign/RuntimePackage. */
 import type { TtrpgCampaignContentV2, TtrpgSituationTemplateV1 } from './open-contract'
 import type { TtrpgOpenSessionSituationReceipt } from './open-session-situation-contract'
@@ -10,7 +13,7 @@ export function ttrpgOpenSituationRuntimeReferenceCatalogV1(receipts: readonly T
   const identities = new Map<string, TtrpgOpenRuntimeEntityReferenceV1>()
   for (const receipt of receipts) for (const row of receipt.runtimeEntityReferences?.references ?? []) {
     const prior = identities.get(row.entityRef)
-    if (prior && JSON.stringify(prior) !== JSON.stringify(row)) p.fail('不同局势不得重定义同一原实例身份或接收者')
+    if (prior && JSON.stringify(prior) !== JSON.stringify(row)) p.fail(new SfForwardedCopy("/source_4cfea43b199be75df382b2e8",'不同局势不得重定义同一原实例身份或接收者'))
     identities.set(row.entityRef, row)
   }
   return [...identities.values()]
@@ -32,10 +35,10 @@ export function ttrpgOpenSessionSituationDiscoveryPolicyV1(owner: TtrpgOpenSessi
 }
 export function parseTtrpgOpenSessionSituationRefsV1(value: unknown) {
   const refs = p.list(value, 'cycle accepted situation refs', (value) => {
-    const r = p.record(value, ['templateKey', 'receiptHash'], 'accepted situation ref')
-    return { templateKey: p.key(r.templateKey, 'accepted template identity'), receiptHash: p.hash(r.receiptHash, 'original accepted receipt') }
+    const r = p.record(value, ['templateKey', 'receiptHash'], new SfForwardedCopy2("/source_58fecacfb2075cf58505d5ac",'accepted situation ref'))
+    return { templateKey: p.key(r.templateKey, new SfForwardedCopy3("/source_fd051557f874565a79437c3a",'accepted template identity')), receiptHash: p.hash(r.receiptHash, new SfForwardedCopy2("/source_aafe012dea034894f23d9440",'original accepted receipt')) }
   }, 1000, 1)
-  p.unique(refs.map(r => r.templateKey), 'cycle accepted situation refs')
+  p.unique(refs.map(r => r.templateKey), new SfForwardedCopy2("/source_ad03745c5d428e6a2fa6f960",'cycle accepted situation refs'))
   return refs
 }
 /** Include actual active/queued owners and their next-definition dependencies, not the whole catalog. */
@@ -54,8 +57,8 @@ export function ttrpgOpenSituationCatalogSnapshotV1(campaign: TtrpgCampaignConte
 export function ttrpgOpenSituationCatalogV1(campaign: TtrpgCampaignContentV2, run?: { situationReceipts?: readonly TtrpgOpenSessionSituationReceipt[]; factLedger?: TtrpgOpenFactLedger } | null) {
   const sessionTemplates = (run?.situationReceipts ?? []).map(r => r.template)
   const templates = [...campaign.situationTemplates, ...sessionTemplates]
-  p.unique(templates.map(t => t.templateKey), 'frozen/session situation identity')
-  p.unique(templates.flatMap(t => t.evidence.map(e => e.clueRef)), 'frozen/session evidence identity')
+  p.unique(templates.map(t => t.templateKey), new SfForwardedCopy2("/source_948c2473a9793802e9b95b62",'frozen/session situation identity'))
+  p.unique(templates.flatMap(t => t.evidence.map(e => e.clueRef)), new SfForwardedCopy2("/source_2df25ddca9307e46e7a6eb5a",'frozen/session evidence identity'))
   const byKey = new Map(templates.map(t => [t.templateKey, t]))
   const evidence = new Map(templates.flatMap(template => template.evidence.map(item => [item.clueRef, { template, evidence: item }] as const)))
   const runtimeEntityReferences = ttrpgOpenSituationRuntimeReferenceCatalogV1(run?.situationReceipts ?? [])

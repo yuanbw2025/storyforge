@@ -1,0 +1,215 @@
+{
+  "schema": "storyforge.i18n.reference-plugin-manifests-integration.v1",
+  "date": "2026-12-11",
+  "baseCommit": "6633ec0e0",
+  "scope": {
+    "product": "project-reference-extension-metadata-and-task-instructions",
+    "lifecycle": "product-development",
+    "newUISetting": false,
+    "authorContentRewriting": false,
+    "inputLanguageDetection": false,
+    "newPermissions": false,
+    "newTables": false,
+    "registryDeclarationsChanged": false,
+    "canonicalRegistryPreserved": true,
+    "formalWriteTargetsChanged": false
+  },
+  "sourceFiles": [
+    {
+      "path": "src/lib/extensions/reference-copy.ts",
+      "sha256": "3a79b5b1e52389bff32ef36e25d152e77363894b9d515c07bbcd9b63f7f2d9bf"
+    },
+    {
+      "path": "src/lib/extensions/runtime.ts",
+      "sha256": "0ab8505054350b2dc428e7ea99f0adc28e80947f08a2e4cc29c139f1d8f3d863"
+    },
+    {
+      "path": "src/lib/extensions/ai-run.ts",
+      "sha256": "9f4726ea7baa794d2cdbe5fb36214a6325576c838ec18a721e4b973e8a3dff6b"
+    },
+    {
+      "path": "src/lib/extensions/ai-registry.ts",
+      "sha256": "8ff394fa88984abc17f59a14302acf462f7c86bba1c13f718e5e337cf9a937d8"
+    },
+    {
+      "path": "src/lib/extensions/flows.ts",
+      "sha256": "39e783ceabe515911a2113152843cf65440386b6ddf78ae3b69f38eefbf3d7e4"
+    },
+    {
+      "path": "src/pages/WorkshopPage.tsx",
+      "sha256": "f1ad7fa097fec513f6ad2039a034c2a0996a65ac8c2577ec33af12d166c14b69"
+    },
+    {
+      "path": "src/components/extensions/ExtensionSurface.tsx",
+      "sha256": "21272aa195c229d89aab44b306559d1159d28fb9d9400274ae94d184e6194b18"
+    },
+    {
+      "path": "src/components/extensions/PluginAITasks.tsx",
+      "sha256": "c26bd29b0ea40738761db52ac0cbe12f0a6f4d05af45786179a611e45f0af275"
+    },
+    {
+      "path": "src/components/extensions/PluginTools.tsx",
+      "sha256": "435d56d5ba3cfab6ff5fa9a9e0d0831154c8784d82dc217bfa1fb0b4bd234d8e"
+    },
+    {
+      "path": "scripts/i18n/project-reference-plugins.mjs",
+      "sha256": "d229d3690e04d6df4a71f344266c3ffd8730405462e13a9257fff69d7d7f3d12"
+    },
+    {
+      "path": "scripts/i18n/project-source-projection.mjs",
+      "sha256": "b462933f3b5bad33c53f0bf7d77c4713c8f196ce5f2f488edc6fef4706c4207b"
+    },
+    {
+      "path": "tools/plugin-sdk/build-developer-kit.mjs",
+      "sha256": "1b7256a4ade5d4c3ad6594a1a6042f20e8c18b3e55d7a5dbccaab2062fb52878"
+    }
+  ],
+  "projection": {
+    "manifest": "docs/roadmap/internationalization-reference-plugin-manifest.json",
+    "sha256": "d34d62cfc6481989845306078b7e8903aaa8e0d6cd1e18f5c74ee859cc506234",
+    "runtime": "src/i18n/reference-plugin-copy.json",
+    "runtimeSha256": "5ca82af5ecfc490dbe2dd5d72aa1cbaa22d93aa0ff684141428efb0495816f2f",
+    "manifests": 22,
+    "catalogEntries": 22,
+    "exactOrigins": 122,
+    "keys": 36,
+    "fullManifestHashRequired": true,
+    "modifiedOrExternalManifestsUnchanged": true,
+    "catalogURLResolutionOnlyExempted": true,
+    "connectorDigestAndExactContentRequired": true,
+    "contentPayloadsExcluded": true,
+    "rawSourceAndPackageBytesChanged": 0
+  },
+  "resources": {
+    "keys": [
+      "/source_0d9918028eab76352972d04f",
+      "/source_1c21b74c1f6d65c13a2bdef1",
+      "/source_2263c2a4fa07ed0fe51377ca",
+      "/source_2baddaa3ca2ab54d95456542",
+      "/source_301ba0dd0cc235d2212e06da",
+      "/source_308bd3b50288ce585cb4b334",
+      "/source_37b5384dfd0d8f52507dcea6",
+      "/source_3c97d955d9679d5c6ef0cb02",
+      "/source_4097017bf1a85890bf4091ea",
+      "/source_429b3256014adeace3122f2a",
+      "/source_477a0ba3f84310c80b3535a5",
+      "/source_480c1e9ad25c4d802782f1b5",
+      "/source_4b037086961b33dbd9dfa142",
+      "/source_59f1499dfe2a76629d8309c6",
+      "/source_5eddc256e479973aef4d2133",
+      "/source_5f9de63a846c223e108301e6",
+      "/source_63b1cc8c8ee92d0beca94467",
+      "/source_693fb7c28584430bcf9779f8",
+      "/source_8158cfff51d17a38c5afd994",
+      "/source_861b46645b020109b28ad202",
+      "/source_89c72ec9989b19f85842a27b",
+      "/source_8aa3ca79b2b5f907ebe98ef2",
+      "/source_8c9ce16655f524d8efeb916b",
+      "/source_9303826f240f4bcb146dfc0a",
+      "/source_a16672fda70fa732ce5b846c",
+      "/source_a29db38bcd5cbdeba4c8842e",
+      "/source_b7267bd083f992cc2b8afb72",
+      "/source_bf7d69051c44d7ea5130c22d",
+      "/source_c1a2a527b559c7d177a0844c",
+      "/source_c7c6f32e9edec81c84cf96ed",
+      "/source_c86e942fe5f1a93765aed368",
+      "/source_cb5fdeb2b861b6511c873d02",
+      "/source_cc23ce19f5b4568d9b720e8f",
+      "/source_db3c7d76457e9c3eee80a50d",
+      "/source_de2193131fc4dd6b429637bd",
+      "/source_df638a506a9ad8191fec9a4a",
+      "/source_e67e900485cc4e8b60d3eeab",
+      "/source_e9f16f39147957f388ee83ee",
+      "/source_ec51fd63fa40718e46012f09",
+      "/source_f275315f5ed04920bf8582a6",
+      "/source_f4d8c8c2c539f9d88a390777",
+      "/source_f7d49940720731ed10d40113"
+    ],
+    "hostFixedReaders": 6,
+    "sixLanguageReads": 252,
+    "translationControls": 210,
+    "masterRows": 77685,
+    "masterCells": 466110,
+    "masterSha256": "5016157e2cdcce10022c07073cb05507dcbb4a7b3107be20cf37ef1c94f1fb91",
+    "changedMasterCells": 0,
+    "appKeys": 54590,
+    "playerKeys": 30217,
+    "addedAppCells": 216,
+    "changedExistingRuntimeCells": 0,
+    "hostRuntimeCells": 508842
+  },
+  "languageContract": {
+    "entryCapture": "Current setting captured before first await.",
+    "request": "Native task,title,schema descriptions,host wrappers and registered context;schema keys/enums/raw registry and authored records unchanged.",
+    "candidate": "Optional instructionLocale is in new candidate/request metadata and candidate hash;existing absent metadata retains historical locale. Unsupported values reject.",
+    "adoption": "Reassemble in the captured candidate locale even after current UI changes;raw registry/schema remains validation/adoption authority.",
+    "display": "Catalog,installed declarations,view titles,candidate field descriptions,connector names and ephemeral install feedback use current prepared locale;views and author input are not remounted.",
+    "noForcedOutputLanguageRuleAdded": true
+  },
+  "kits": [
+    {
+      "locale": "original",
+      "metadataSha256": "c0ca722bf32d7469d373f60a9baef74289d49d9362c7183b02af8fd674787831",
+      "archiveSha256": "850133cb6019881e72b44f3d328368808962ee30370cec7cf3614de166cb1b30"
+    },
+    {
+      "locale": "zh-CN",
+      "metadataSha256": "7edc4c0e93f2eded6aa179f066ac607b35a6f6c38cab48b2eab28a37de71251e",
+      "archiveSha256": "578cca46c4b9d0625c7d35438e63aeb9db98fedafd0bd699eae2a183234e3d93"
+    },
+    {
+      "locale": "en",
+      "metadataSha256": "55e2177761048d0d16d6c89f58b66405162c9b04cf96d072392c9d01cd71fdd2",
+      "archiveSha256": "e9dee302c9b6b97bc8b79881fa2a3b6371ff13a477544f4e004e6a809784d06e"
+    },
+    {
+      "locale": "fr",
+      "metadataSha256": "84e87bc40c4c164c37cc921038c51bc93559f622fafefd1c8969d25e37bdd66c",
+      "archiveSha256": "a1398a6e993dffcbb90ae3addaa227b6db0cf5a25119420e9f95ada990615cef"
+    },
+    {
+      "locale": "de",
+      "metadataSha256": "53c3d2a826ae30cee2d2dd05579539817858fdbf1744795df55b4c109f0dc59f",
+      "archiveSha256": "79a315687847e813e0e1ce26ecc4505fd78b8af44f2c8ab2be33e465ba59350f"
+    },
+    {
+      "locale": "it",
+      "metadataSha256": "9c8866302208fcbbde30df9daacc74721b134fa1d8e6f45a08ef4b80044fb3d4",
+      "archiveSha256": "536b146f7432c39f29411ed7db9098486db2882f5d6d829cf20b534ea0b80016"
+    },
+    {
+      "locale": "es",
+      "metadataSha256": "1cb58090ca0bbd226402fb378dc04234dcda20daad1f356b536e69ade1c2644d",
+      "archiveSha256": "4b83a61aef24650fcb64ffc9b6e4c360d9c2fe71d748e9cdccb820ac866e2f05"
+    }
+  ],
+  "verification": {
+    "distinctVitest": 28,
+    "newCases": 4,
+    "existingLifecycleAndDurableAi": 24,
+    "distinctNode": 167,
+    "strictApp": true,
+    "strictNewTests": true,
+    "lint": true,
+    "sourceGate": true,
+    "englishRequestThenGermanAdoption": true,
+    "allSixManifestResourcesChecked": true,
+    "legacyChineseProjectionMatchesRaw": true,
+    "realModelCalls": 0,
+    "networkCalls": 0,
+    "foregroundWindows": 0,
+    "newAppOrPlayerBuilds": 0,
+    "reusedPassingCases": "After fixing a non-indexed selector in the new test assertion,only that failed case was rerun;the26passing cases were retained. A separate new name/connector display case passed."
+  },
+  "remaining": [
+    "Project-supplied content seeds,workshop examples,calendar formatting,rule assets and historical diagnostic presentation remain outside this metadata/instruction batch.",
+    "Other full instructions/defaults/semantic rules,historical-source reconciliation,clients/player,42media,875locale-rule markers and final full-project acceptance."
+  ],
+  "sourceIndexRefreshed": false,
+  "fullSourceRowsGateChanged": false,
+  "wholeProjectAccepted": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false,
+  "released": false
+}

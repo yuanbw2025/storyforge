@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Model-only projections. The party narrator never inherits the human host's private authority. */
 import type { ContextResourceDescriptorV1, FrozenResourceScopeV1 } from '../registry/types'
 import { resolveScope } from '../workspace/scope'
@@ -20,7 +21,7 @@ export function createTtrpgOpenMemoryContextProviderV1(consumer: TtrpgOpenMemory
 
 async function catalog(scope: FrozenResourceScopeV1, consumer: TtrpgOpenMemoryConsumerV1) {
   if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || !scope.runtimeActorKey
-    || consumer === 'actor' && scope.runtimeActorKey === 'gm' || consumer === 'party-narrator' && scope.runtimeActorKey !== 'gm') throw new Error('[ttrpg-memory] 记忆来源需要准确的活动角色与消费场景')
+    || consumer === 'actor' && scope.runtimeActorKey === 'gm' || consumer === 'party-narrator' && scope.runtimeActorKey !== 'gm') throw new SfProjectCopyError("/source_2e10a2c828ab12d8b469d9fc", '[ttrpg-memory] 记忆来源需要准确的活动角色与消费场景')
   const workspace = await resolveScope({ scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId } })
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ scope: workspace, sessionId: scope.productRuntimeSessionId,
     reader: consumer === 'actor' ? { kind: 'actor', actorKey: scope.runtimeActorKey } : { kind: 'party' } })
@@ -57,7 +58,7 @@ async function catalog(scope: FrozenResourceScopeV1, consumer: TtrpgOpenMemoryCo
     { table: 'productRuntimeSessions', recordId: scope.productRuntimeSessionId, field: 'runtimeHeadStateJson', revision: state.lastSequence, contentHash: stateHash }]
   const resources: TtrpgOpenResourceRowV1[] = await Promise.all(values.map(async item => {
     const text = canonicalStringify(item.value), contentHash = await sha256Text(text), tokenCount = estimateTokens(text)
-    return { content: text, tokenCount, ...(item.searchText ? { searchText: item.searchText } : {}), descriptor: {
+    return { captionSlot: item.suffix, content: text, tokenCount, ...(item.searchText ? { searchText: item.searchText } : {}), descriptor: {
       version: 1, resourceKey: `fact:ttrpg-open:${runtime.sessionKey}:${scope.runtimeActorKey}:${item.suffix}`, sourceKey,
       kind: item.mandatory ? 'fact' : 'reference', title: item.title, shortSummary: item.summary,
       authority: item.mandatory ? 'confirmed-evidence' : 'derived-summary', contentRevision: item.revision ?? state.lastSequence, contentHash,

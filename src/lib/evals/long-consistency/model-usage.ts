@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { assertExactKeys, failSchema, readEnum, readInteger, readNonNegativeNumber, readRecord } from '../../agent/run/schema-utils'
 import { estimateTokens } from '../../ai/context-budget'
 import { computeCostUsd, knownProviderModelPrice } from '../../ai/usage-log'
@@ -35,7 +36,7 @@ export function parseLongConsistencyModelUsageV1(value: unknown, path: string): 
     || (provenance.input === 'missing' && usage.inputTokens !== 0)
     || (provenance.output === 'missing' && usage.outputTokens !== 0)
     || (provenance.cost === 'missing' && usage.costUsd !== 0)) {
-    failSchema('binding_mismatch', at, '用量来源与保存的数值不匹配')
+    failSchema('binding_mismatch', at, new SfForwardedCopy("/source_c468ae00c79f428f7bad5b6e",'用量来源与保存的数值不匹配'))
   }
   return { ...usage, provenance }
 }

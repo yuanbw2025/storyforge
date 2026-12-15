@@ -1,0 +1,3375 @@
+{
+  "schema": "storyforge.i18n.open-fact-ui-integration.v1",
+  "baseCommit": "a6973004e0b49f874de934e743e6b492a6b72929",
+  "sourceFiles": [
+    {
+      "path": "src/components/ttrpg/TtrpgOpenCommonOraclePanel.tsx",
+      "previousHash": "75dc1851454b2494f56141175889003a6865cffb4564ec7dd24c1c9fd700ab4a",
+      "sha256": "9bde433ee6cb0f7848081c736478da27fbbf31cb67bd74404ed99e550edd6638",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx",
+      "previousHash": "e2d079a1bd973102f3b17b91aae1de5ff4c72c8f4f5418f8437815d8418dcc39",
+      "sha256": "6691fa1f789f9ddc49dcdc47bf0e01952b088f965d2861708668d87e26de9f71",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenFactPanel.tsx",
+      "previousHash": "637eb357af4863dd1e7c69d7d1e00cc8c27bc841590a006d8bf97ed0b42c8fb3",
+      "sha256": "130d9ae3c14ec5a23d18dbf1266182971dc479fcb4409803b4a368971cb8fd6c",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenProductionBudgetRevision.tsx",
+      "previousHash": "3e8ea65033a42de9d0398552fb8abb995f15f10d473ea6d868acf6e1dba7cbd9",
+      "sha256": "4a9938eb38540a3d9d3f962f420f9c5bb444cfd86e1eef516ddd92475708d1f8",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx",
+      "previousHash": "b4176b23981937ebea49082bf489ae6201b688adf947cd025f5ff1521ef5df89",
+      "sha256": "7457f1830333fa7ffee1291219f699dd6e25b6bcce246157828879fb2a060801",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx",
+      "previousHash": "74aee39adafc38ad41cb31c5613eb90edb6117b7ef7d302a020dd967f14075df",
+      "sha256": "172aeecf01f6b9ffa6b27fcb64a170cfbf1fe1582c6a58e983eb607995e4009f",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx",
+      "previousHash": "9ce75b2456d257e14f87ff4831f16162ea18f5ea1dd574dcc75ecf5136f54563",
+      "sha256": "ebffa2d064005b7ad4c021e9e3583436b46d17379e0f4b5abbe9c9cbdc233264",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenStageOpeningPanel.tsx",
+      "previousHash": "eb44118bf7093a74e67a8f07c52c23eed7c302cd31a3b983eefc6f52c1fe6d8b",
+      "sha256": "d2d521d2ab7ba53d468862a8e95805788325468b5e32cbe3a68a66318225df46",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/ttrpg/open-entity-model-desk.ts",
+      "previousHash": "6b069fdf7e8099ba519b9bf11fdcc0148899787410406730f1548012ff23b347",
+      "sha256": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/ttrpg/open-semantic-model-desk.ts",
+      "previousHash": "0c43977777564af72d4539f18e94e8f6c781a11b93dc16d7d47458a346ef89e1",
+      "sha256": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/i18n/ttrpg-fact-copy.ts",
+      "previousHash": null,
+      "sha256": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/i18n/ttrpg-fact-labels.ts",
+      "previousHash": null,
+      "sha256": "38906f2d252b5b4d119ccedcf3be7bd9591636d428cf4ac7fdf37ed32949fb53",
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "newReaders": 155,
+  "keys": 143,
+  "sixLocaleReads": 858,
+  "foreignControls": 720,
+  "coreFormatReads": 6,
+  "masterRows": 77683,
+  "priorMasterRowsAndCellsUnchanged": true,
+  "newCoreFormat": "/common/factReference",
+  "oldCoreCellsUnchanged": true,
+  "bindings": [
+    {
+      "start": 1975,
+      "end": 2029,
+      "line": 25,
+      "key": "/source_55b8aaed71d132f626a13a11",
+      "keyStart": 1994,
+      "keyEnd": 2028,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 2037,
+      "end": 2091,
+      "line": 25,
+      "key": "/source_ab42f07de8c8c114c5faf0ea",
+      "keyStart": 2056,
+      "keyEnd": 2090,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 5240,
+      "end": 5320,
+      "line": 53,
+      "key": "/source_0585538629863a753ce66532",
+      "keyStart": 5262,
+      "keyEnd": 5296,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5297,
+      "legacyEnd": 5319,
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 6713,
+      "end": 6789,
+      "line": 68,
+      "key": "/source_f58560e4c9c3dd077ba3a718",
+      "keyStart": 6735,
+      "keyEnd": 6769,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6770,
+      "legacyEnd": 6788,
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 8847,
+      "end": 8935,
+      "line": 90,
+      "key": "/source_24f2f0b6508e9c874795b7ac",
+      "keyStart": 8869,
+      "keyEnd": 8903,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8904,
+      "legacyEnd": 8934,
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 9353,
+      "end": 9450,
+      "line": 97,
+      "key": "/source_ae24e073ef9212e1ee0dfb8f",
+      "keyStart": 9375,
+      "keyEnd": 9409,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9410,
+      "legacyEnd": 9449,
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 9573,
+      "end": 9649,
+      "line": 98,
+      "key": "/source_fe4b7c733ee93791495a5b86",
+      "keyStart": 9595,
+      "keyEnd": 9629,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9630,
+      "legacyEnd": 9648,
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 12424,
+      "end": 12478,
+      "line": 114,
+      "key": "/source_55b8aaed71d132f626a13a11",
+      "keyStart": 12443,
+      "keyEnd": 12477,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 12481,
+      "end": 12535,
+      "line": 114,
+      "key": "/source_7a458d60bf6094003a78a1e8",
+      "keyStart": 12500,
+      "keyEnd": 12534,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 15622,
+      "end": 15703,
+      "line": 129,
+      "key": "/source_bb8873f1ac2ba30dceedd793",
+      "keyStart": 15644,
+      "keyEnd": 15678,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 15679,
+      "legacyEnd": 15702,
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 17341,
+      "end": 17427,
+      "line": 137,
+      "key": "/source_1cbbd84e1242f8898b8c07ab",
+      "keyStart": 17363,
+      "keyEnd": 17397,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 17398,
+      "legacyEnd": 17426,
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 17758,
+      "end": 17844,
+      "line": 139,
+      "key": "/source_40b7092f40b9727cd2d22976",
+      "keyStart": 17780,
+      "keyEnd": 17814,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 17815,
+      "legacyEnd": 17843,
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 18205,
+      "end": 18298,
+      "line": 143,
+      "key": "/source_b9cb65778df6ca46504f02ed",
+      "keyStart": 18227,
+      "keyEnd": 18261,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18262,
+      "legacyEnd": 18297,
+      "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx"
+    },
+    {
+      "start": 3914,
+      "end": 3992,
+      "line": 39,
+      "key": "/source_d3cc16fb8a4a98644cd1c31d",
+      "keyStart": 3936,
+      "keyEnd": 3970,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3971,
+      "legacyEnd": 3991,
+      "file": "src/components/ttrpg/TtrpgOpenFactPanel.tsx"
+    },
+    {
+      "start": 5116,
+      "end": 5192,
+      "line": 54,
+      "key": "/source_18b5583d1146d48115429dc1",
+      "keyStart": 5138,
+      "keyEnd": 5172,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5173,
+      "legacyEnd": 5191,
+      "file": "src/components/ttrpg/TtrpgOpenFactPanel.tsx"
+    },
+    {
+      "start": 7249,
+      "end": 7333,
+      "line": 74,
+      "key": "/source_4aedf4e51d3ab845b53e8372",
+      "keyStart": 7271,
+      "keyEnd": 7305,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7306,
+      "legacyEnd": 7332,
+      "file": "src/components/ttrpg/TtrpgOpenFactPanel.tsx"
+    },
+    {
+      "start": 8101,
+      "end": 8169,
+      "line": 83,
+      "key": "/source_105c3996fab0b371698fa2bf",
+      "keyStart": 8123,
+      "keyEnd": 8157,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8158,
+      "legacyEnd": 8168,
+      "file": "src/components/ttrpg/TtrpgOpenFactPanel.tsx"
+    },
+    {
+      "start": 9803,
+      "end": 9882,
+      "line": 91,
+      "key": "/source_6aef14c59d6d8e6aee5dc0b6",
+      "keyStart": 9825,
+      "keyEnd": 9859,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9860,
+      "legacyEnd": 9881,
+      "file": "src/components/ttrpg/TtrpgOpenFactPanel.tsx"
+    },
+    {
+      "start": 17905,
+      "end": 17986,
+      "line": 121,
+      "key": "/source_7551e2e17a065688290deaab",
+      "keyStart": 17927,
+      "keyEnd": 17961,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 17962,
+      "legacyEnd": 17985,
+      "file": "src/components/ttrpg/TtrpgOpenFactPanel.tsx"
+    },
+    {
+      "start": 20536,
+      "end": 20613,
+      "line": 132,
+      "key": "/source_f7c0897638156ac1b161ff4b",
+      "keyStart": 20558,
+      "keyEnd": 20592,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 20593,
+      "legacyEnd": 20612,
+      "file": "src/components/ttrpg/TtrpgOpenFactPanel.tsx"
+    },
+    {
+      "start": 20930,
+      "end": 21011,
+      "line": 134,
+      "key": "/source_021c451c7e584c03c1389664",
+      "keyStart": 20952,
+      "keyEnd": 20986,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 20987,
+      "legacyEnd": 21010,
+      "file": "src/components/ttrpg/TtrpgOpenFactPanel.tsx"
+    },
+    {
+      "start": 1994,
+      "end": 2048,
+      "line": 27,
+      "key": "/source_50a749a1232077b9a7c955eb",
+      "keyStart": 2013,
+      "keyEnd": 2047,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenProductionBudgetRevision.tsx"
+    },
+    {
+      "start": 2070,
+      "end": 2124,
+      "line": 27,
+      "key": "/source_4dcef0bb6ea5f85ced157c35",
+      "keyStart": 2089,
+      "keyEnd": 2123,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenProductionBudgetRevision.tsx"
+    },
+    {
+      "start": 2147,
+      "end": 2201,
+      "line": 27,
+      "key": "/source_7af535203dd5543ba757a9f4",
+      "keyStart": 2166,
+      "keyEnd": 2200,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenProductionBudgetRevision.tsx"
+    },
+    {
+      "start": 3588,
+      "end": 3667,
+      "line": 39,
+      "key": "/source_9a10c8d648859555441c4580",
+      "keyStart": 3610,
+      "keyEnd": 3644,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3645,
+      "legacyEnd": 3666,
+      "file": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx"
+    },
+    {
+      "start": 9111,
+      "end": 9188,
+      "line": 89,
+      "key": "/source_603c68c9f36bea79f2a7e0ab",
+      "keyStart": 9133,
+      "keyEnd": 9167,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9168,
+      "legacyEnd": 9187,
+      "file": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx"
+    },
+    {
+      "start": 9580,
+      "end": 9659,
+      "line": 91,
+      "key": "/source_e7fc07637c1e9421dc652d6f",
+      "keyStart": 9602,
+      "keyEnd": 9636,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9637,
+      "legacyEnd": 9658,
+      "file": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx"
+    },
+    {
+      "start": 10762,
+      "end": 10842,
+      "line": 96,
+      "key": "/source_3f098156caee7bcdcb931fc9",
+      "keyStart": 10784,
+      "keyEnd": 10818,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10819,
+      "legacyEnd": 10841,
+      "file": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx"
+    },
+    {
+      "start": 11296,
+      "end": 11378,
+      "line": 98,
+      "key": "/source_82bb488a0806359c194325fa",
+      "keyStart": 11318,
+      "keyEnd": 11352,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11353,
+      "legacyEnd": 11377,
+      "file": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx"
+    },
+    {
+      "start": 11730,
+      "end": 11803,
+      "line": 99,
+      "key": "/source_f34b82762b65c2f109580d70",
+      "keyStart": 11752,
+      "keyEnd": 11786,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11787,
+      "legacyEnd": 11802,
+      "file": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx"
+    },
+    {
+      "start": 7317,
+      "end": 7395,
+      "line": 76,
+      "key": "/source_eff35f73f6310a4830cc70fa",
+      "keyStart": 7339,
+      "keyEnd": 7373,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7374,
+      "legacyEnd": 7394,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 9190,
+      "end": 9264,
+      "line": 96,
+      "key": "/source_c0584ef61d9ed201bb178ae9",
+      "keyStart": 9212,
+      "keyEnd": 9246,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9247,
+      "legacyEnd": 9263,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 11517,
+      "end": 11600,
+      "line": 123,
+      "key": "/source_fa6b60a76dc9202f7c265a98",
+      "keyStart": 11539,
+      "keyEnd": 11573,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11574,
+      "legacyEnd": 11599,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 11601,
+      "end": 11688,
+      "line": 123,
+      "key": "/source_64addba53b32dd52afbc57e0",
+      "keyStart": 11623,
+      "keyEnd": 11657,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11658,
+      "legacyEnd": 11687,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 12054,
+      "end": 12143,
+      "line": 131,
+      "key": "/source_3d4a8423938a1d6de5afe42d",
+      "keyStart": 12076,
+      "keyEnd": 12110,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12111,
+      "legacyEnd": 12142,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 12266,
+      "end": 12343,
+      "line": 132,
+      "key": "/source_8ccaa5e0faae8444b32dd50a",
+      "keyStart": 12288,
+      "keyEnd": 12322,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12323,
+      "legacyEnd": 12342,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 13735,
+      "end": 13823,
+      "line": 146,
+      "key": "/source_861f3d248b66e6b983a48053",
+      "keyStart": 13757,
+      "keyEnd": 13791,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 13792,
+      "legacyEnd": 13822,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 13824,
+      "end": 13914,
+      "line": 146,
+      "key": "/source_b896b71aaf97d721c523dcdb",
+      "keyStart": 13846,
+      "keyEnd": 13880,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 13881,
+      "legacyEnd": 13913,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 14177,
+      "end": 14232,
+      "line": 149,
+      "key": "/source_5af2bb52def517d9e95fea53",
+      "keyStart": 14197,
+      "keyEnd": 14231,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 14233,
+      "end": 14288,
+      "line": 149,
+      "key": "/source_485a3e929d14d906df9fc9aa",
+      "keyStart": 14253,
+      "keyEnd": 14287,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 14314,
+      "end": 14369,
+      "line": 150,
+      "key": "/source_dd1d45049538119a4c045423",
+      "keyStart": 14334,
+      "keyEnd": 14368,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 14370,
+      "end": 14425,
+      "line": 150,
+      "key": "/source_28d522ddce72eaf377058aae",
+      "keyStart": 14390,
+      "keyEnd": 14424,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 14672,
+      "end": 14727,
+      "line": 152,
+      "key": "/source_9f7c6d8ede6e9a5802437d5e",
+      "keyStart": 14692,
+      "keyEnd": 14726,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 14728,
+      "end": 14783,
+      "line": 152,
+      "key": "/source_c83d2a74f6356a7cab8c91e7",
+      "keyStart": 14748,
+      "keyEnd": 14782,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 15011,
+      "end": 15066,
+      "line": 154,
+      "key": "/source_757eed78ba70bee08f6f6341",
+      "keyStart": 15031,
+      "keyEnd": 15065,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 15067,
+      "end": 15122,
+      "line": 154,
+      "key": "/source_1529066054a525dbacd436e9",
+      "keyStart": 15087,
+      "keyEnd": 15121,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 15153,
+      "end": 15208,
+      "line": 155,
+      "key": "/source_1974e52489cd32577d2b7d4e",
+      "keyStart": 15173,
+      "keyEnd": 15207,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 15209,
+      "end": 15264,
+      "line": 155,
+      "key": "/source_05c3425353d39f79e2684bc1",
+      "keyStart": 15229,
+      "keyEnd": 15263,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 15291,
+      "end": 15346,
+      "line": 155,
+      "key": "/source_1974e52489cd32577d2b7d4e",
+      "keyStart": 15311,
+      "keyEnd": 15345,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 15347,
+      "end": 15402,
+      "line": 155,
+      "key": "/source_05c3425353d39f79e2684bc1",
+      "keyStart": 15367,
+      "keyEnd": 15401,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 15537,
+      "end": 15592,
+      "line": 156,
+      "key": "/source_283d2a6c02f317942482fc6b",
+      "keyStart": 15557,
+      "keyEnd": 15591,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 15593,
+      "end": 15648,
+      "line": 156,
+      "key": "/source_22bee4be4962a20f4ed396e8",
+      "keyStart": 15613,
+      "keyEnd": 15647,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 15855,
+      "end": 15910,
+      "line": 157,
+      "key": "/source_39b108e9d2042645b842a6a3",
+      "keyStart": 15875,
+      "keyEnd": 15909,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 15911,
+      "end": 15966,
+      "line": 157,
+      "key": "/source_9eceac1cbfc171f0cf6bca7c",
+      "keyStart": 15931,
+      "keyEnd": 15965,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 17251,
+      "end": 17306,
+      "line": 164,
+      "key": "/source_3ab9eeb592823db9fb5dbcc1",
+      "keyStart": 17271,
+      "keyEnd": 17305,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 17307,
+      "end": 17362,
+      "line": 164,
+      "key": "/source_9a755ae7b14d0742213c4f2a",
+      "keyStart": 17327,
+      "keyEnd": 17361,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 17388,
+      "end": 17443,
+      "line": 164,
+      "key": "/source_4b96aa8bec151a693b3ba41c",
+      "keyStart": 17408,
+      "keyEnd": 17442,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 17444,
+      "end": 17499,
+      "line": 164,
+      "key": "/source_e1c27aa7aecbb84c70ac4fb2",
+      "keyStart": 17464,
+      "keyEnd": 17498,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 17749,
+      "end": 17804,
+      "line": 165,
+      "key": "/source_03a12ebca0446ef1e9d99ceb",
+      "keyStart": 17769,
+      "keyEnd": 17803,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 17805,
+      "end": 17860,
+      "line": 165,
+      "key": "/source_87294cbb75695c6b62df8635",
+      "keyStart": 17825,
+      "keyEnd": 17859,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 18060,
+      "end": 18115,
+      "line": 166,
+      "key": "/source_1fdc729002d89809f1542c35",
+      "keyStart": 18080,
+      "keyEnd": 18114,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 18116,
+      "end": 18171,
+      "line": 166,
+      "key": "/source_16724bff96d91e06db34641d",
+      "keyStart": 18136,
+      "keyEnd": 18170,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 18701,
+      "end": 18756,
+      "line": 170,
+      "key": "/source_b36489efd49077b000b6efae",
+      "keyStart": 18721,
+      "keyEnd": 18755,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 18757,
+      "end": 18812,
+      "line": 170,
+      "key": "/source_e5c1f68359328978d695c44b",
+      "keyStart": 18777,
+      "keyEnd": 18811,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 18885,
+      "end": 18940,
+      "line": 171,
+      "key": "/source_e54d14149ce53248b6d9b18d",
+      "keyStart": 18905,
+      "keyEnd": 18939,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 18941,
+      "end": 18996,
+      "line": 171,
+      "key": "/source_2d27109324964a6c8610d38e",
+      "keyStart": 18961,
+      "keyEnd": 18995,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 19023,
+      "end": 19078,
+      "line": 171,
+      "key": "/source_e54d14149ce53248b6d9b18d",
+      "keyStart": 19043,
+      "keyEnd": 19077,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 19079,
+      "end": 19134,
+      "line": 171,
+      "key": "/source_2d27109324964a6c8610d38e",
+      "keyStart": 19099,
+      "keyEnd": 19133,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 19680,
+      "end": 19735,
+      "line": 173,
+      "key": "/source_9ffc104091d2628f6450efd0",
+      "keyStart": 19700,
+      "keyEnd": 19734,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 19736,
+      "end": 19791,
+      "line": 173,
+      "key": "/source_7a168c7af17500a8688cf673",
+      "keyStart": 19756,
+      "keyEnd": 19790,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 21074,
+      "end": 21129,
+      "line": 180,
+      "key": "/source_8f31d4ef4467c035ca06db4b",
+      "keyStart": 21094,
+      "keyEnd": 21128,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 21130,
+      "end": 21185,
+      "line": 180,
+      "key": "/source_b30603e074d14784f26d5de9",
+      "keyStart": 21150,
+      "keyEnd": 21184,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 21406,
+      "end": 21482,
+      "line": 181,
+      "key": "/source_d8f6e2e5ca64c61173e0c16e",
+      "keyStart": 21428,
+      "keyEnd": 21462,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 21463,
+      "legacyEnd": 21481,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 21491,
+      "end": 21546,
+      "line": 181,
+      "key": "/source_93d2fdbebf4e5c489b20bd58",
+      "keyStart": 21511,
+      "keyEnd": 21545,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 21547,
+      "end": 21602,
+      "line": 181,
+      "key": "/source_8cfc40d1ce0d0717ad1be4ee",
+      "keyStart": 21567,
+      "keyEnd": 21601,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 22307,
+      "end": 22362,
+      "line": 183,
+      "key": "/source_b243be60eeaa45a69fe35ae4",
+      "keyStart": 22327,
+      "keyEnd": 22361,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 22363,
+      "end": 22418,
+      "line": 183,
+      "key": "/source_09786180f7a5833e88813d28",
+      "keyStart": 22383,
+      "keyEnd": 22417,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 22431,
+      "end": 22486,
+      "line": 183,
+      "key": "/source_47c2a43c1747c677e5f9dd03",
+      "keyStart": 22451,
+      "keyEnd": 22485,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 22487,
+      "end": 22542,
+      "line": 183,
+      "key": "/source_6c9adaff241792a745ffad19",
+      "keyStart": 22507,
+      "keyEnd": 22541,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 25331,
+      "end": 25386,
+      "line": 195,
+      "key": "/source_43e4f29b5205613b0d23a4b7",
+      "keyStart": 25351,
+      "keyEnd": 25385,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 25387,
+      "end": 25442,
+      "line": 195,
+      "key": "/source_c5ba7582b8ece6fa697fdcbe",
+      "keyStart": 25407,
+      "keyEnd": 25441,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 25636,
+      "end": 25691,
+      "line": 197,
+      "key": "/source_7ded173734d2802a9f0d4d84",
+      "keyStart": 25656,
+      "keyEnd": 25690,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 25692,
+      "end": 25747,
+      "line": 197,
+      "key": "/source_2fa58f1367a9bb527e893e4a",
+      "keyStart": 25712,
+      "keyEnd": 25746,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 25774,
+      "end": 25829,
+      "line": 197,
+      "key": "/source_7ded173734d2802a9f0d4d84",
+      "keyStart": 25794,
+      "keyEnd": 25828,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 25830,
+      "end": 25885,
+      "line": 197,
+      "key": "/source_2fa58f1367a9bb527e893e4a",
+      "keyStart": 25850,
+      "keyEnd": 25884,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 26348,
+      "end": 26403,
+      "line": 199,
+      "key": "/source_efb965d162dc0c4a15e9d695",
+      "keyStart": 26368,
+      "keyEnd": 26402,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 26404,
+      "end": 26459,
+      "line": 199,
+      "key": "/source_26575338711eb90d99bf118b",
+      "keyStart": 26424,
+      "keyEnd": 26458,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 26499,
+      "end": 26554,
+      "line": 199,
+      "key": "/source_497d12a90e869a67989bd06c",
+      "keyStart": 26519,
+      "keyEnd": 26553,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 26555,
+      "end": 26610,
+      "line": 199,
+      "key": "/source_eeae6143c80180e4c3e53457",
+      "keyStart": 26575,
+      "keyEnd": 26609,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 26694,
+      "end": 26749,
+      "line": 200,
+      "key": "/source_21b69db9b5bc8f9e7264ac56",
+      "keyStart": 26714,
+      "keyEnd": 26748,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 26750,
+      "end": 26805,
+      "line": 200,
+      "key": "/source_85fff45e4b5bf6a646dbc305",
+      "keyStart": 26770,
+      "keyEnd": 26804,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 26834,
+      "end": 26889,
+      "line": 200,
+      "key": "/source_21b69db9b5bc8f9e7264ac56",
+      "keyStart": 26854,
+      "keyEnd": 26888,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 26890,
+      "end": 26945,
+      "line": 200,
+      "key": "/source_85fff45e4b5bf6a646dbc305",
+      "keyStart": 26910,
+      "keyEnd": 26944,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 27425,
+      "end": 27480,
+      "line": 202,
+      "key": "/source_afebac3aedec72243e55cd71",
+      "keyStart": 27445,
+      "keyEnd": 27479,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 27481,
+      "end": 27536,
+      "line": 202,
+      "key": "/source_820b27ec7ff1706fd8839722",
+      "keyStart": 27501,
+      "keyEnd": 27535,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 27876,
+      "end": 27962,
+      "line": 206,
+      "key": "/source_467affca4784ad95ef4dd86c",
+      "keyStart": 27898,
+      "keyEnd": 27932,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 27933,
+      "legacyEnd": 27961,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 27971,
+      "end": 28026,
+      "line": 206,
+      "key": "/source_cdf447b00df771ae1d7c4a07",
+      "keyStart": 27991,
+      "keyEnd": 28025,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 28027,
+      "end": 28082,
+      "line": 206,
+      "key": "/source_96a1bc89f07c339c8d49eae8",
+      "keyStart": 28047,
+      "keyEnd": 28081,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 28346,
+      "end": 28417,
+      "line": 208,
+      "key": "/source_f8f5e093277bb72f77cc154a",
+      "keyStart": 28368,
+      "keyEnd": 28402,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 28403,
+      "legacyEnd": 28416,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 28426,
+      "end": 28481,
+      "line": 208,
+      "key": "/source_74631b50114e3f5f35057459",
+      "keyStart": 28446,
+      "keyEnd": 28480,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 28482,
+      "end": 28537,
+      "line": 208,
+      "key": "/source_f4c1e6994acaacb1d4fffc49",
+      "keyStart": 28502,
+      "keyEnd": 28536,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 28669,
+      "end": 28752,
+      "line": 209,
+      "key": "/source_c9fed538112f2ad5398d1c6b",
+      "keyStart": 28691,
+      "keyEnd": 28725,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 28726,
+      "legacyEnd": 28751,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 28982,
+      "end": 29063,
+      "line": 211,
+      "key": "/source_af7a3b9aad809faf7fed6ea3",
+      "keyStart": 29004,
+      "keyEnd": 29038,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 29039,
+      "legacyEnd": 29062,
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 29072,
+      "end": 29127,
+      "line": 211,
+      "key": "/source_c0356919123e1e3068e9f952",
+      "keyStart": 29092,
+      "keyEnd": 29126,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 29128,
+      "end": 29183,
+      "line": 211,
+      "key": "/source_e1449a4dc54b024c4dd43498",
+      "keyStart": 29148,
+      "keyEnd": 29182,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx"
+    },
+    {
+      "start": 10689,
+      "end": 10759,
+      "line": 116,
+      "key": "/source_2b8d3496d8910d7e0524c22c",
+      "keyStart": 10711,
+      "keyEnd": 10745,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10746,
+      "legacyEnd": 10758,
+      "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx"
+    },
+    {
+      "start": 11170,
+      "end": 11258,
+      "line": 119,
+      "key": "/source_0345cdc9b2a16f4cd0791540",
+      "keyStart": 11192,
+      "keyEnd": 11226,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11227,
+      "legacyEnd": 11257,
+      "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx"
+    },
+    {
+      "start": 11644,
+      "end": 11732,
+      "line": 121,
+      "key": "/source_07db6c18b8b9daaccafc1a3f",
+      "keyStart": 11666,
+      "keyEnd": 11700,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11701,
+      "legacyEnd": 11731,
+      "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx"
+    },
+    {
+      "start": 12370,
+      "end": 12445,
+      "line": 125,
+      "key": "/source_f96118552c49747483c7dd46",
+      "keyStart": 12392,
+      "keyEnd": 12426,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12427,
+      "legacyEnd": 12444,
+      "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx"
+    },
+    {
+      "start": 16268,
+      "end": 16341,
+      "line": 142,
+      "key": "/source_b61e43894a1f1c07784d98a1",
+      "keyStart": 16290,
+      "keyEnd": 16324,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 16325,
+      "legacyEnd": 16340,
+      "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx"
+    },
+    {
+      "start": 16663,
+      "end": 16737,
+      "line": 144,
+      "key": "/source_22eb87fccd32fc8bfb7a07db",
+      "keyStart": 16685,
+      "keyEnd": 16719,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 16720,
+      "legacyEnd": 16736,
+      "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx"
+    },
+    {
+      "start": 17226,
+      "end": 17301,
+      "line": 148,
+      "key": "/source_7d62c2b2f75598ab2709369d",
+      "keyStart": 17248,
+      "keyEnd": 17282,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 17283,
+      "legacyEnd": 17300,
+      "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx"
+    },
+    {
+      "start": 17559,
+      "end": 17641,
+      "line": 149,
+      "key": "/source_a029e923d81431c7ed356ddf",
+      "keyStart": 17581,
+      "keyEnd": 17615,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 17616,
+      "legacyEnd": 17640,
+      "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx"
+    },
+    {
+      "start": 18059,
+      "end": 18132,
+      "line": 150,
+      "key": "/source_f7e6f98b0a06f94536cf46e2",
+      "keyStart": 18081,
+      "keyEnd": 18115,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18116,
+      "legacyEnd": 18131,
+      "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx"
+    },
+    {
+      "start": 6430,
+      "end": 6506,
+      "line": 76,
+      "key": "/source_3b8d08732caf0afa669cbed6",
+      "keyStart": 6450,
+      "keyEnd": 6484,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6485,
+      "legacyEnd": 6505,
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts"
+    },
+    {
+      "start": 6561,
+      "end": 6649,
+      "line": 77,
+      "key": "/source_96c9acf815a1fdc738311e4b",
+      "keyStart": 6581,
+      "keyEnd": 6615,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6616,
+      "legacyEnd": 6648,
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts"
+    },
+    {
+      "start": 6748,
+      "end": 6833,
+      "line": 78,
+      "key": "/source_afe0907d4308e9d9a79e7e94",
+      "keyStart": 6768,
+      "keyEnd": 6802,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6803,
+      "legacyEnd": 6832,
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts"
+    },
+    {
+      "start": 6936,
+      "end": 7027,
+      "line": 81,
+      "key": "/source_074b232a70c7356295f701ce",
+      "keyStart": 6956,
+      "keyEnd": 6990,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6991,
+      "legacyEnd": 7026,
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts"
+    },
+    {
+      "start": 9809,
+      "end": 9887,
+      "line": 111,
+      "key": "/source_94b2324bfe5d7dd64c6bdad0",
+      "keyStart": 9829,
+      "keyEnd": 9863,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9864,
+      "legacyEnd": 9886,
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts"
+    },
+    {
+      "start": 12427,
+      "end": 12491,
+      "line": 136,
+      "key": "/source_3423fd54aebe768c61583c8e",
+      "keyStart": 12447,
+      "keyEnd": 12481,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12482,
+      "legacyEnd": 12490,
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts"
+    },
+    {
+      "start": 12528,
+      "end": 12611,
+      "line": 137,
+      "key": "/source_75a71dcaff3d8d0800288268",
+      "keyStart": 12548,
+      "keyEnd": 12582,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12583,
+      "legacyEnd": 12597,
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts"
+    },
+    {
+      "start": 12637,
+      "end": 12717,
+      "line": 137,
+      "key": "/source_5f9d6b426ab9b76e12e3efdf",
+      "keyStart": 12657,
+      "keyEnd": 12691,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12692,
+      "legacyEnd": 12703,
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts"
+    },
+    {
+      "start": 12720,
+      "end": 12784,
+      "line": 137,
+      "key": "/source_9984b1f37c7c44bd730aca4d",
+      "keyStart": 12740,
+      "keyEnd": 12774,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12775,
+      "legacyEnd": 12783,
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts"
+    },
+    {
+      "start": 13053,
+      "end": 13124,
+      "line": 148,
+      "key": "/source_2993c39f67dd3b5ef2a4eb8f",
+      "keyStart": 13073,
+      "keyEnd": 13107,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 13108,
+      "legacyEnd": 13123,
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts"
+    },
+    {
+      "start": 13365,
+      "end": 13452,
+      "line": 152,
+      "key": "/source_ccf64f1677a660fdc0c335b4",
+      "keyStart": 13385,
+      "keyEnd": 13419,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 13420,
+      "legacyEnd": 13451,
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts"
+    },
+    {
+      "start": 13455,
+      "end": 13541,
+      "line": 152,
+      "key": "/source_3687750c7ce9e551549c76ac",
+      "keyStart": 13475,
+      "keyEnd": 13509,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 13510,
+      "legacyEnd": 13540,
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts"
+    },
+    {
+      "start": 14642,
+      "end": 14702,
+      "line": 164,
+      "key": "/source_1561e3b8c8fd136785b0c1a3",
+      "keyStart": 14662,
+      "keyEnd": 14696,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 14697,
+      "legacyEnd": 14701,
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts"
+    },
+    {
+      "start": 14741,
+      "end": 14805,
+      "line": 164,
+      "key": "/source_3423fd54aebe768c61583c8e",
+      "keyStart": 14761,
+      "keyEnd": 14795,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 14796,
+      "legacyEnd": 14804,
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts"
+    },
+    {
+      "start": 15161,
+      "end": 15224,
+      "line": 167,
+      "key": "/source_c160eef18c565bca6adab153",
+      "keyStart": 15181,
+      "keyEnd": 15215,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 15216,
+      "legacyEnd": 15223,
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts"
+    },
+    {
+      "start": 18355,
+      "end": 18419,
+      "line": 196,
+      "key": "/source_0b45b2ef8c7cf7a0a7470f2c",
+      "keyStart": 18375,
+      "keyEnd": 18409,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18410,
+      "legacyEnd": 18418,
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts"
+    },
+    {
+      "start": 326,
+      "end": 388,
+      "line": 6,
+      "key": "/source_9ab8b5dd3c9df866756d2b86",
+      "keyStart": 346,
+      "keyEnd": 380,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 382,
+      "legacyEnd": 387,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 409,
+      "end": 472,
+      "line": 7,
+      "key": "/source_237ee2bfd4076bf61d7a0c4d",
+      "keyStart": 429,
+      "keyEnd": 463,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 465,
+      "legacyEnd": 471,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 491,
+      "end": 554,
+      "line": 8,
+      "key": "/source_568d56ef9f4da44592f26d6f",
+      "keyStart": 511,
+      "keyEnd": 545,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 547,
+      "legacyEnd": 553,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 574,
+      "end": 635,
+      "line": 9,
+      "key": "/source_7a73baf0ce9abe54e3b5011d",
+      "keyStart": 594,
+      "keyEnd": 628,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 630,
+      "legacyEnd": 634,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 761,
+      "end": 822,
+      "line": 15,
+      "key": "/source_53f92c063963188534b2e9ad",
+      "keyStart": 781,
+      "keyEnd": 815,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 817,
+      "legacyEnd": 821,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 844,
+      "end": 905,
+      "line": 16,
+      "key": "/source_e29c6b2a2801e659afab62a6",
+      "keyStart": 864,
+      "keyEnd": 898,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 900,
+      "legacyEnd": 904,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 924,
+      "end": 985,
+      "line": 17,
+      "key": "/source_e0a17c9963046f3ca48d2f61",
+      "keyStart": 944,
+      "keyEnd": 978,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 980,
+      "legacyEnd": 984,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1012,
+      "end": 1075,
+      "line": 18,
+      "key": "/source_f80eb0487a30f48277b01d7e",
+      "keyStart": 1032,
+      "keyEnd": 1066,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1068,
+      "legacyEnd": 1074,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1097,
+      "end": 1158,
+      "line": 19,
+      "key": "/source_55b8aaed71d132f626a13a11",
+      "keyStart": 1117,
+      "keyEnd": 1151,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1153,
+      "legacyEnd": 1157,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1176,
+      "end": 1237,
+      "line": 20,
+      "key": "/source_ab42f07de8c8c114c5faf0ea",
+      "keyStart": 1196,
+      "keyEnd": 1230,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1232,
+      "legacyEnd": 1236,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1373,
+      "end": 1434,
+      "line": 26,
+      "key": "/source_0939a1a555dae4a1ccf38302",
+      "keyStart": 1393,
+      "keyEnd": 1427,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1429,
+      "legacyEnd": 1433,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1460,
+      "end": 1521,
+      "line": 27,
+      "key": "/source_a850d56fa243424c07eb4727",
+      "keyStart": 1480,
+      "keyEnd": 1514,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1516,
+      "legacyEnd": 1520,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1539,
+      "end": 1600,
+      "line": 28,
+      "key": "/source_a70dafd11ed08c4d52627440",
+      "keyStart": 1559,
+      "keyEnd": 1593,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1595,
+      "legacyEnd": 1599,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1619,
+      "end": 1680,
+      "line": 29,
+      "key": "/source_aecbe4cbd4449c9ad081a8ff",
+      "keyStart": 1639,
+      "keyEnd": 1673,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1675,
+      "legacyEnd": 1679,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1707,
+      "end": 1768,
+      "line": 30,
+      "key": "/source_45e7a9a2d6f8645856be9174",
+      "keyStart": 1727,
+      "keyEnd": 1761,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1763,
+      "legacyEnd": 1767,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1794,
+      "end": 1855,
+      "line": 31,
+      "key": "/source_8db6397674dbed0068b7e8f1",
+      "keyStart": 1814,
+      "keyEnd": 1848,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1850,
+      "legacyEnd": 1854,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1873,
+      "end": 1936,
+      "line": 32,
+      "key": "/source_b9217db1d0e8ca31948e62e4",
+      "keyStart": 1893,
+      "keyEnd": 1927,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1929,
+      "legacyEnd": 1935,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 1958,
+      "end": 2020,
+      "line": 33,
+      "key": "/source_ecbef7367e02302a8929afd3",
+      "keyStart": 1978,
+      "keyEnd": 2012,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2014,
+      "legacyEnd": 2019,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 2041,
+      "end": 2102,
+      "line": 34,
+      "key": "/source_cefe31e5adf3561371ec12ed",
+      "keyStart": 2061,
+      "keyEnd": 2095,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2097,
+      "legacyEnd": 2101,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 2125,
+      "end": 2187,
+      "line": 35,
+      "key": "/source_cf100356257c3e249543b5d5",
+      "keyStart": 2145,
+      "keyEnd": 2179,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2181,
+      "legacyEnd": 2186,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 2208,
+      "end": 2269,
+      "line": 36,
+      "key": "/source_973ea026221e6205651a333b",
+      "keyStart": 2228,
+      "keyEnd": 2262,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2264,
+      "legacyEnd": 2268,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 2287,
+      "end": 2348,
+      "line": 37,
+      "key": "/source_c14c915da5fbec642a875ae9",
+      "keyStart": 2307,
+      "keyEnd": 2341,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2343,
+      "legacyEnd": 2347,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 2534,
+      "end": 2595,
+      "line": 43,
+      "key": "/source_a5642d7f87e51dedba2f9bfc",
+      "keyStart": 2554,
+      "keyEnd": 2588,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2590,
+      "legacyEnd": 2594,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 2598,
+      "end": 2660,
+      "line": 43,
+      "key": "/source_38e361538a014f538e539bb7",
+      "keyStart": 2618,
+      "keyEnd": 2652,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2654,
+      "legacyEnd": 2659,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    },
+    {
+      "start": 2949,
+      "end": 3085,
+      "line": 48,
+      "key": "/source_9313ee0f9505627e4cbf3a2f",
+      "keyStart": 2969,
+      "keyEnd": 3003,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3005,
+      "legacyEnd": 3041,
+      "file": "src/i18n/ttrpg-fact-copy.ts"
+    }
+  ],
+  "effects": [
+    {
+      "path": "src/components/ttrpg/TtrpgOpenCommonOraclePanel.tsx",
+      "useEffects": 5,
+      "effectLogicAndBusinessDependenciesUnchangedAfterMessageWrappersAndStableSetters": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx",
+      "useEffects": 5,
+      "effectLogicAndBusinessDependenciesUnchangedAfterMessageWrappersAndStableSetters": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenFactPanel.tsx",
+      "useEffects": 2,
+      "effectLogicAndBusinessDependenciesUnchangedAfterMessageWrappersAndStableSetters": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenProductionBudgetRevision.tsx",
+      "useEffects": 1,
+      "effectLogicAndBusinessDependenciesUnchangedAfterMessageWrappersAndStableSetters": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx",
+      "useEffects": 4,
+      "effectLogicAndBusinessDependenciesUnchangedAfterMessageWrappersAndStableSetters": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx",
+      "useEffects": 5,
+      "effectLogicAndBusinessDependenciesUnchangedAfterMessageWrappersAndStableSetters": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx",
+      "useEffects": 4,
+      "effectLogicAndBusinessDependenciesUnchangedAfterMessageWrappersAndStableSetters": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenStageOpeningPanel.tsx",
+      "useEffects": 1,
+      "effectLogicAndBusinessDependenciesUnchangedAfterMessageWrappersAndStableSetters": true
+    }
+  ],
+  "canonicalContractUnchanged": {
+    "path": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "sha256": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538"
+  },
+  "sourceChecks": {
+    "files": 12,
+    "newRows": 0,
+    "parseErrors": 0,
+    "uncollectedHanSpans": 0
+  },
+  "runtime": {
+    "appSourceKeys": 54422,
+    "playerSourceKeys": 30196,
+    "preservedAppCells": 326520,
+    "newAvailabilityKeys": [
+      "/source_9313ee0f9505627e4cbf3a2f",
+      "/source_ab42f07de8c8c114c5faf0ea"
+    ],
+    "playerBytesUnchanged": true
+  },
+  "servicePermissionProof": [
+    {
+      "path": "src/lib/ttrpg/open-entity-model-desk.ts",
+      "unchangedPermissionAndBudgetExpressions": 9
+    },
+    {
+      "path": "src/lib/ttrpg/open-semantic-model-desk.ts",
+      "unchangedPermissionAndBudgetExpressions": 10
+    }
+  ],
+  "dependencyProof": [
+    {
+      "path": "src/components/ttrpg/TtrpgOpenCommonOraclePanel.tsx",
+      "stableSettersAdded": []
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx",
+      "stableSettersAdded": [
+        "setError",
+        "setError",
+        "setNotice"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenFactPanel.tsx",
+      "stableSettersAdded": []
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenProductionBudgetRevision.tsx",
+      "stableSettersAdded": [
+        "setError"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx",
+      "stableSettersAdded": [
+        "setReadError"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx",
+      "stableSettersAdded": [
+        "setError",
+        "setError",
+        "setNotice"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx",
+      "stableSettersAdded": [
+        "setReadError"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenStageOpeningPanel.tsx",
+      "stableSettersAdded": [
+        "setError"
+      ]
+    }
+  ],
+  "stableSetterDependenciesAdded": 10,
+  "fullSourceSnapshotRefreshed": false,
+  "provenance": {
+    "factEnums": [
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 871,
+        "end": 876,
+        "key": "/source_9ab8b5dd3c9df866756d2b86",
+        "source": "仅主持",
+        "reference": [
+          "domain:project-source",
+          "/source_9ab8b5dd3c9df866756d2b86"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 887,
+        "end": 893,
+        "key": "/source_237ee2bfd4076bf61d7a0c4d",
+        "source": "指定角色",
+        "reference": [
+          "domain:project-source",
+          "/source_237ee2bfd4076bf61d7a0c4d"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 902,
+        "end": 908,
+        "key": "/source_568d56ef9f4da44592f26d6f",
+        "source": "本次队伍",
+        "reference": [
+          "domain:project-source",
+          "/source_568d56ef9f4da44592f26d6f"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 918,
+        "end": 922,
+        "key": "/source_7a73baf0ce9abe54e3b5011d",
+        "source": "公开",
+        "reference": [
+          "domain:project-source",
+          "/source_7a73baf0ce9abe54e3b5011d"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 726,
+        "end": 730,
+        "key": "/source_53f92c063963188534b2e9ad",
+        "source": "对象",
+        "reference": [
+          "domain:project-source",
+          "/source_53f92c063963188534b2e9ad"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 742,
+        "end": 746,
+        "key": "/source_e29c6b2a2801e659afab62a6",
+        "source": "关系",
+        "reference": [
+          "domain:canon-context",
+          "/field_characters_relationships"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 755,
+        "end": 759,
+        "key": "/source_e0a17c9963046f3ca48d2f61",
+        "source": "状态",
+        "reference": [
+          "domain:comic-ui",
+          "/msg_6320b4a872"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 776,
+        "end": 782,
+        "key": "/source_f80eb0487a30f48277b01d7e",
+        "source": "事件真相",
+        "reference": [
+          "domain:project-source",
+          "/source_f80eb0487a30f48277b01d7e"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 794,
+        "end": 798,
+        "key": "/source_55b8aaed71d132f626a13a11",
+        "source": "地点",
+        "reference": [
+          "domain:character-ui",
+          "/locationShort"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 806,
+        "end": 810,
+        "key": "/source_ab42f07de8c8c114c5faf0ea",
+        "source": "物品",
+        "reference": [
+          "domain:product-production",
+          "/production592"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 489,
+        "end": 493,
+        "key": "/source_0939a1a555dae4a1ccf38302",
+        "source": "存在",
+        "reference": [
+          "domain:outline-rules-generation",
+          "/memoryPresent"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 509,
+        "end": 513,
+        "key": "/source_a850d56fa243424c07eb4727",
+        "source": "位于",
+        "reference": [
+          "domain:project-source",
+          "/source_a850d56fa243424c07eb4727"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 521,
+        "end": 525,
+        "key": "/source_a70dafd11ed08c4d52627440",
+        "source": "拥有",
+        "reference": [
+          "domain:project-source",
+          "/source_a70dafd11ed08c4d52627440"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 534,
+        "end": 538,
+        "key": "/source_aecbe4cbd4449c9ad081a8ff",
+        "source": "了解",
+        "reference": [
+          "domain:project-source",
+          "/source_aecbe4cbd4449c9ad081a8ff"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 557,
+        "end": 561,
+        "key": "/source_45e7a9a2d6f8645856be9174",
+        "source": "结盟",
+        "reference": [
+          "domain:project-source",
+          "/source_45e7a9a2d6f8645856be9174"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 577,
+        "end": 581,
+        "key": "/source_8db6397674dbed0068b7e8f1",
+        "source": "敌对",
+        "reference": [
+          "domain:project-source",
+          "/source_8db6397674dbed0068b7e8f1"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 589,
+        "end": 595,
+        "key": "/source_b9217db1d0e8ca31948e62e4",
+        "source": "欠有债务",
+        "reference": [
+          "domain:project-source",
+          "/source_b9217db1d0e8ca31948e62e4"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 607,
+        "end": 612,
+        "key": "/source_ecbef7367e02302a8929afd3",
+        "source": "有承诺",
+        "reference": [
+          "domain:project-source",
+          "/source_ecbef7367e02302a8929afd3"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 623,
+        "end": 627,
+        "key": "/source_cefe31e5adf3561371ec12ed",
+        "source": "受损",
+        "reference": [
+          "domain:project-source",
+          "/source_cefe31e5adf3561371ec12ed"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 640,
+        "end": 645,
+        "key": "/source_cf100356257c3e249543b5d5",
+        "source": "已毁坏",
+        "reference": [
+          "domain:project-source",
+          "/source_cf100356257c3e249543b5d5"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 656,
+        "end": 660,
+        "key": "/source_973ea026221e6205651a333b",
+        "source": "受阻",
+        "reference": [
+          "domain:project-source",
+          "/source_973ea026221e6205651a333b"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 668,
+        "end": 672,
+        "key": "/source_c14c915da5fbec642a875ae9",
+        "source": "开放",
+        "reference": [
+          "domain:project-source",
+          "/source_c14c915da5fbec642a875ae9"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 1042,
+        "end": 1046,
+        "key": "/source_a5642d7f87e51dedba2f9bfc",
+        "source": "成立",
+        "reference": [
+          "domain:project-source",
+          "/source_a5642d7f87e51dedba2f9bfc"
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "sourceHash": "f45201d42c5ce0685f2be1a757ee5851676216d428d53a1ef396f36dfe8e4538",
+        "start": 1049,
+        "end": 1054,
+        "key": "/source_38e361538a014f538e539bb7",
+        "source": "不成立",
+        "reference": [
+          "domain:project-source",
+          "/source_38e361538a014f538e539bb7"
+        ]
+      }
+    ],
+    "stateUi": [
+      {
+        "file": "src/components/ttrpg/TtrpgOpenSemanticModelPanel.tsx",
+        "bindings": [
+          {
+            "key": "/source_eff35f73f6310a4830cc70fa",
+            "source": "读取原模型事实进度失败，请保留记录。",
+            "start": 6827,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_c0584ef61d9ed201bb178ae9",
+            "source": "原操作尚未完成，请读取进度。",
+            "start": 8570,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_fa6b60a76dc9202f7c265a98",
+            "source": "原回答已保存为候选；请审阅完整解释和每条事实。",
+            "start": 10839,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_64addba53b32dd52afbc57e0",
+            "source": "原解释保留，整理回答已保存为候选；请逐项决定本次事实。",
+            "start": 10866,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_3d4a8423938a1d6de5afe42d",
+            "source": "原请求已停止并结束窗口；回答和费用记录保留，没有确认事实。",
+            "start": 11261,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_8ccaa5e0faae8444b32dd50a",
+            "source": "原停止决定尚未保存，请读取后重试。",
+            "start": 11386,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_861f3d248b66e6b983a48053",
+            "source": "本版本解释与逐项决定已保存；只有明确采用的事实进入本局。",
+            "start": 12797,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_b896b71aaf97d721c523dcdb",
+            "source": "原解释保持，本次逐项决定已保存；只有明确采用的事实进入本局。",
+            "start": 12829,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_d8f6e2e5ca64c61173e0c16e",
+            "source": "原回执已核对补齐；没有重新发送。",
+            "start": 18923,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_467affca4784ad95ef4dd86c",
+            "source": "原候选已明确放弃，本次窗口已结束；原回答和费用保留。",
+            "start": 24226,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_f8f5e093277bb72f77cc154a",
+            "source": "原审阅确认已核对完成。",
+            "start": 24559,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_c9fed538112f2ad5398d1c6b",
+            "source": "尚未确认的候选可重新审阅；请重新核对全部决定。",
+            "start": 24739,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_af7a3b9aad809faf7fed6ea3",
+            "source": "本次事实窗口已结束，原记录和确认事实保留。",
+            "start": 24994,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_5af2bb52def517d9e95fea53",
+            "source": "依据原咨询，让 AI 拟定本局事实",
+            "start": 13124,
+            "kind": "display"
+          },
+          {
+            "key": "/source_485a3e929d14d906df9fc9aa",
+            "source": "整理已接受的原解释为事实",
+            "start": 13145,
+            "kind": "display"
+          },
+          {
+            "key": "/source_dd1d45049538119a4c045423",
+            "source": "仅用于本局已创建对象的身份、名称和原创建来源。原咨询结果不变；回答先成为候选，逐项审阅后才保存事实。",
+            "start": 13185,
+            "kind": "display"
+          },
+          {
+            "key": "/source_28d522ddce72eaf377058aae",
+            "source": "明确选择已接受的原解释；原解释和原弃用决定保持。本次 AI 只整理事实，仍须逐项审阅后另行确认，不会自动发起请求。",
+            "start": 13239,
+            "kind": "display"
+          },
+          {
+            "key": "/source_9f7c6d8ede6e9a5802437d5e",
+            "source": "读取原模型事实进度",
+            "start": 13545,
+            "kind": "display"
+          },
+          {
+            "key": "/source_c83d2a74f6356a7cab8c91e7",
+            "source": "读取原事实整理进度",
+            "start": 13558,
+            "kind": "display"
+          },
+          {
+            "key": "/source_757eed78ba70bee08f6f6341",
+            "source": "本次明确选择的模型资料",
+            "start": 13797,
+            "kind": "display"
+          },
+          {
+            "key": "/source_1529066054a525dbacd436e9",
+            "source": "本次明确选择的已接受解释",
+            "start": 13812,
+            "kind": "display"
+          },
+          {
+            "key": "/source_1974e52489cd32577d2b7d4e",
+            "source": "用于模型事实的原咨询",
+            "start": 13857,
+            "kind": "display"
+          },
+          {
+            "key": "/source_05c3425353d39f79e2684bc1",
+            "source": "用于事实整理的原解释",
+            "start": 13871,
+            "kind": "display"
+          },
+          {
+            "key": "/source_1974e52489cd32577d2b7d4e",
+            "source": "用于模型事实的原咨询",
+            "start": 13910,
+            "kind": "display"
+          },
+          {
+            "key": "/source_05c3425353d39f79e2684bc1",
+            "source": "用于事实整理的原解释",
+            "start": 13924,
+            "kind": "display"
+          },
+          {
+            "key": "/source_283d2a6c02f317942482fc6b",
+            "source": "明确选择已保存的咨询",
+            "start": 14071,
+            "kind": "display"
+          },
+          {
+            "key": "/source_22bee4be4962a20f4ed396e8",
+            "source": "明确选择已接受的原解释",
+            "start": 14085,
+            "kind": "display"
+          },
+          {
+            "key": "/source_39b108e9d2042645b842a6a3",
+            "source": "本次模型可读对象",
+            "start": 14305,
+            "kind": "display"
+          },
+          {
+            "key": "/source_9eceac1cbfc171f0cf6bca7c",
+            "source": "本次整理可读对象",
+            "start": 14317,
+            "kind": "display"
+          },
+          {
+            "key": "/source_3ab9eeb592823db9fb5dbcc1",
+            "source": "本次模型事实预留上限（美元）",
+            "start": 15612,
+            "kind": "display"
+          },
+          {
+            "key": "/source_9a755ae7b14d0742213c4f2a",
+            "source": "本次事实整理预留上限（美元）",
+            "start": 15630,
+            "kind": "display"
+          },
+          {
+            "key": "/source_4b96aa8bec151a693b3ba41c",
+            "source": "模型事实预留上限",
+            "start": 15672,
+            "kind": "display"
+          },
+          {
+            "key": "/source_e1c27aa7aecbb84c70ac4fb2",
+            "source": "事实整理预留上限",
+            "start": 15684,
+            "kind": "display"
+          },
+          {
+            "key": "/source_03a12ebca0446ef1e9d99ceb",
+            "source": "我同意 AI 按以上原咨询、可读对象和预留上限请求一次候选。",
+            "start": 15944,
+            "kind": "display"
+          },
+          {
+            "key": "/source_87294cbb75695c6b62df8635",
+            "source": "我同意 AI 按以上原已接受解释、原决定、可读对象和预留上限请求一次事实整理候选。",
+            "start": 15978,
+            "kind": "display"
+          },
+          {
+            "key": "/source_1fdc729002d89809f1542c35",
+            "source": "按本次选择请求事实候选",
+            "start": 16221,
+            "kind": "display"
+          },
+          {
+            "key": "/source_16724bff96d91e06db34641d",
+            "source": "按本次选择请求事实整理候选",
+            "start": 16236,
+            "kind": "display"
+          },
+          {
+            "key": "/source_b36489efd49077b000b6efae",
+            "source": "停止本次事实候选请求",
+            "start": 16701,
+            "kind": "display"
+          },
+          {
+            "key": "/source_e5c1f68359328978d695c44b",
+            "source": "停止本次事实整理请求",
+            "start": 16715,
+            "kind": "display"
+          },
+          {
+            "key": "/source_e54d14149ce53248b6d9b18d",
+            "source": "原模型事实请求",
+            "start": 16800,
+            "kind": "display"
+          },
+          {
+            "key": "/source_2d27109324964a6c8610d38e",
+            "source": "原事实整理请求",
+            "start": 16811,
+            "kind": "display"
+          },
+          {
+            "key": "/source_e54d14149ce53248b6d9b18d",
+            "source": "原模型事实请求",
+            "start": 16847,
+            "kind": "display"
+          },
+          {
+            "key": "/source_2d27109324964a6c8610d38e",
+            "source": "原事实整理请求",
+            "start": 16858,
+            "kind": "display"
+          },
+          {
+            "key": "/source_9ffc104091d2628f6450efd0",
+            "source": "原模型事实请求状态",
+            "start": 17413,
+            "kind": "display"
+          },
+          {
+            "key": "/source_7a168c7af17500a8688cf673",
+            "source": "原事实整理请求状态",
+            "start": 17426,
+            "kind": "display"
+          },
+          {
+            "key": "/source_8f31d4ef4467c035ca06db4b",
+            "source": "继续原模型事实请求",
+            "start": 18678,
+            "kind": "display"
+          },
+          {
+            "key": "/source_b30603e074d14784f26d5de9",
+            "source": "继续原事实整理请求",
+            "start": 18691,
+            "kind": "display"
+          },
+          {
+            "key": "/source_93d2fdbebf4e5c489b20bd58",
+            "source": "补齐原模型事实回执",
+            "start": 18950,
+            "kind": "display"
+          },
+          {
+            "key": "/source_8cfc40d1ce0d0717ad1be4ee",
+            "source": "补齐原事实整理回执",
+            "start": 18963,
+            "kind": "display"
+          },
+          {
+            "key": "/source_b243be60eeaa45a69fe35ae4",
+            "source": "本版本模型事实候选",
+            "start": 19679,
+            "kind": "display"
+          },
+          {
+            "key": "/source_09786180f7a5833e88813d28",
+            "source": "本版本事实整理候选",
+            "start": 19692,
+            "kind": "display"
+          },
+          {
+            "key": "/source_47c2a43c1747c677e5f9dd03",
+            "source": "原模型解释",
+            "start": 19716,
+            "kind": "display"
+          },
+          {
+            "key": "/source_6c9adaff241792a745ffad19",
+            "source": "沿用的原已接受解释",
+            "start": 19725,
+            "kind": "display"
+          },
+          {
+            "key": "/source_43e4f29b5205613b0d23a4b7",
+            "source": "本次没有事实提案；仍须明确决定是否接受原解释。",
+            "start": 22352,
+            "kind": "display"
+          },
+          {
+            "key": "/source_c5ba7582b8ece6fa697fdcbe",
+            "source": "本次没有事实提案；原已接受解释保留，仍须明确决定是否接受本次空整理。",
+            "start": 22379,
+            "kind": "display"
+          },
+          {
+            "key": "/source_7ded173734d2802a9f0d4d84",
+            "source": "原解释决定",
+            "start": 22609,
+            "kind": "display"
+          },
+          {
+            "key": "/source_2fa58f1367a9bb527e893e4a",
+            "source": "本次事实整理决定",
+            "start": 22618,
+            "kind": "display"
+          },
+          {
+            "key": "/source_7ded173734d2802a9f0d4d84",
+            "source": "原解释决定",
+            "start": 22655,
+            "kind": "display"
+          },
+          {
+            "key": "/source_2fa58f1367a9bb527e893e4a",
+            "source": "本次事实整理决定",
+            "start": 22664,
+            "kind": "display"
+          },
+          {
+            "key": "/source_efb965d162dc0c4a15e9d695",
+            "source": "接受原解释",
+            "start": 23137,
+            "kind": "display"
+          },
+          {
+            "key": "/source_26575338711eb90d99bf118b",
+            "source": "接受本次事实整理",
+            "start": 23146,
+            "kind": "display"
+          },
+          {
+            "key": "/source_497d12a90e869a67989bd06c",
+            "source": "拒绝原解释",
+            "start": 23196,
+            "kind": "display"
+          },
+          {
+            "key": "/source_eeae6143c80180e4c3e53457",
+            "source": "拒绝本次事实整理",
+            "start": 23205,
+            "kind": "display"
+          },
+          {
+            "key": "/source_21b69db9b5bc8f9e7264ac56",
+            "source": "拒绝原解释的原因",
+            "start": 23299,
+            "kind": "display"
+          },
+          {
+            "key": "/source_85fff45e4b5bf6a646dbc305",
+            "source": "拒绝本次事实整理的原因",
+            "start": 23311,
+            "kind": "display"
+          },
+          {
+            "key": "/source_21b69db9b5bc8f9e7264ac56",
+            "source": "拒绝原解释的原因",
+            "start": 23353,
+            "kind": "display"
+          },
+          {
+            "key": "/source_85fff45e4b5bf6a646dbc305",
+            "source": "拒绝本次事实整理的原因",
+            "start": 23365,
+            "kind": "display"
+          },
+          {
+            "key": "/source_afebac3aedec72243e55cd71",
+            "source": "确认本版本模型事实审阅",
+            "start": 23858,
+            "kind": "display"
+          },
+          {
+            "key": "/source_820b27ec7ff1706fd8839722",
+            "source": "确认本版本事实整理审阅",
+            "start": 23873,
+            "kind": "display"
+          },
+          {
+            "key": "/source_cdf447b00df771ae1d7c4a07",
+            "source": "放弃本次事实候选并结束窗口",
+            "start": 24263,
+            "kind": "display"
+          },
+          {
+            "key": "/source_96a1bc89f07c339c8d49eae8",
+            "source": "放弃本次事实整理并结束窗口",
+            "start": 24280,
+            "kind": "display"
+          },
+          {
+            "key": "/source_74631b50114e3f5f35057459",
+            "source": "核对并重试原候选审阅",
+            "start": 24581,
+            "kind": "display"
+          },
+          {
+            "key": "/source_f4c1e6994acaacb1d4fffc49",
+            "source": "核对并重试原整理审阅",
+            "start": 24595,
+            "kind": "display"
+          },
+          {
+            "key": "/source_c0356919123e1e3068e9f952",
+            "source": "结束本次模型事实窗口",
+            "start": 25026,
+            "kind": "display"
+          },
+          {
+            "key": "/source_e1449a4dc54b024c4dd43498",
+            "source": "结束本次事实整理窗口",
+            "start": 25040,
+            "kind": "display"
+          }
+        ]
+      },
+      {
+        "file": "src/components/ttrpg/TtrpgOpenEntityModelPanel.tsx",
+        "bindings": [
+          {
+            "key": "/source_0585538629863a753ce66532",
+            "source": "读取本次 AI 起草失败，请保留原记录。",
+            "start": 4663,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_f58560e4c9c3dd077ba3a718",
+            "source": "本次操作尚未完成，请保留原记录。",
+            "start": 6006,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_24f2f0b6508e9c874795b7ac",
+            "source": "原回答已处理，请审阅保存的候选；尚未采用计划或创建对象。",
+            "start": 8082,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_ae24e073ef9212e1ee0dfb8f",
+            "source": "本次 AI 起草已放弃，原咨询已结束；原回答及费用记录保留，没有创建对象。",
+            "start": 8530,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_fe4b7c733ee93791495a5b86",
+            "source": "原停止回执尚未保存，请读取进度。",
+            "start": 8663,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_bb8873f1ac2ba30dceedd793",
+            "source": "原请求回执已补齐；没有重新发送或创建对象。",
+            "start": 14474,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_1cbbd84e1242f8898b8c07ab",
+            "source": "本候选已保存为待确认计划；尚未创建对象，请分别确认。",
+            "start": 16095,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_40b7092f40b9727cd2d22976",
+            "source": "原候选已放弃，本次咨询已结束，原回答与费用记录保留。",
+            "start": 16454,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_b9cb65778df6ca46504f02ed",
+            "source": "本次咨询已结束，未采用的 AI 草稿已放弃，原回答与费用记录保留。",
+            "start": 16843,
+            "kind": "message-state"
+          }
+        ]
+      },
+      {
+        "file": "src/components/ttrpg/TtrpgOpenProductionBudgetRevision.tsx",
+        "bindings": [
+          {
+            "key": "/source_50a749a1232077b9a7c955eb",
+            "source": "文本调用次数上限",
+            "start": 1042,
+            "kind": "display"
+          },
+          {
+            "key": "/source_4dcef0bb6ea5f85ced157c35",
+            "source": "输入用量上限（tokens）",
+            "start": 1078,
+            "kind": "display"
+          },
+          {
+            "key": "/source_7af535203dd5543ba757a9f4",
+            "source": "输出用量上限（tokens）",
+            "start": 1123,
+            "kind": "display"
+          }
+        ]
+      },
+      {
+        "file": "src/components/ttrpg/TtrpgOpenStageOpeningPanel.tsx",
+        "bindings": []
+      },
+      {
+        "file": "src/components/ttrpg/TtrpgOpenSituationPanel.tsx",
+        "bindings": [
+          {
+            "key": "/source_2b8d3496d8910d7e0524c22c",
+            "source": "原未发送请求已取消。",
+            "start": 10261,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_0345cdc9b2a16f4cd0791540",
+            "source": "已补齐原回答回执，未再次请求模型；缺失用量只按估计记录。",
+            "start": 10684,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_07db6c18b8b9daaccafc1a3f",
+            "source": "等待已结束，原请求的结果与费用仍按未知保留，未再次发送。",
+            "start": 11100,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_f96118552c49747483c7dd46",
+            "source": "已恢复原回答，未再次请求模型。",
+            "start": 11768,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_b61e43894a1f1c07784d98a1",
+            "source": "已采用局势定义，尚未启用。",
+            "start": 15608,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_22eb87fccd32fc8bfb7a07db",
+            "source": "这份局势已放弃，原回复保留。",
+            "start": 15945,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_7d62c2b2f75598ab2709369d",
+            "source": "已补齐原采用回执，未重复采用。",
+            "start": 16450,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_a029e923d81431c7ed356ddf",
+            "source": "本次局势拟定已结束，已采用定义和原记录保留。",
+            "start": 16725,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_f7e6f98b0a06f94536cf46e2",
+            "source": "局势拟定的结束记录已补齐。",
+            "start": 17167,
+            "kind": "message-state"
+          }
+        ]
+      },
+      {
+        "file": "src/components/ttrpg/TtrpgOpenPublicSituationPanel.tsx",
+        "bindings": [
+          {
+            "key": "/source_9a10c8d648859555441c4580",
+            "source": "当前无法读取共同局势进度，请重新读取。",
+            "start": 3346,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_603c68c9f36bea79f2a7e0ab",
+            "source": "已恢复原回答回执，未再次请求模型。",
+            "start": 8785,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_e7fc07637c1e9421dc652d6f",
+            "source": "已结束等待，原结果与费用仍按未知保留。",
+            "start": 9196,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_3f098156caee7bcdcb931fc9",
+            "source": "已完成原候选采用与回执，未再次请求模型。",
+            "start": 10320,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_82bb488a0806359c194325fa",
+            "source": "本次共同请求已结束，已保存定义和原记录保留。",
+            "start": 10796,
+            "kind": "message-state"
+          },
+          {
+            "key": "/source_f34b82762b65c2f109580d70",
+            "source": "原共同请求结束记录已补齐。",
+            "start": 11172,
+            "kind": "message-state"
+          }
+        ]
+      }
+    ],
+    "deskMessages": [
+      {
+        "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+        "bindings": [
+          {
+            "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+            "start": 12707,
+            "end": 12722,
+            "key": "/source_2993c39f67dd3b5ef2a4eb8f",
+            "source": "当前不能发起模型事实咨询。"
+          },
+          {
+            "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+            "start": 12951,
+            "end": 12982,
+            "key": "/source_ccf64f1677a660fdc0c335b4",
+            "source": "原咨询没有符合本次范围的已创建对象；可先使用人工事实面板。"
+          },
+          {
+            "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+            "start": 12985,
+            "end": 13015,
+            "key": "/source_3687750c7ce9e551549c76ac",
+            "source": "没有可在当前准确范围内整理的已接受实例解释；原决定保持。"
+          },
+          {
+            "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+            "start": 14005,
+            "end": 14012,
+            "key": "/source_c160eef18c565bca6adab153",
+            "source": "原实际来源"
+          },
+          {
+            "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+            "start": 15162,
+            "end": 15170,
+            "key": "/source_0b45b2ef8c7cf7a0a7470f2c",
+            "source": "原已保存咨询"
+          }
+        ]
+      },
+      {
+        "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+        "bindings": [
+          {
+            "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+            "start": 6085,
+            "end": 6105,
+            "key": "/source_3b8d08732caf0afa669cbed6",
+            "source": "请先处理原模型请求及尚未确认的结果。"
+          },
+          {
+            "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+            "start": 6158,
+            "end": 6190,
+            "key": "/source_96c9acf815a1fdc738311e4b",
+            "source": "原模型请求被拒绝，本次窗口不再发送；请保留原记录并结束咨询。"
+          },
+          {
+            "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+            "start": 6287,
+            "end": 6316,
+            "key": "/source_afe0907d4308e9d9a79e7e94",
+            "source": "本次原咨询的模型预算已用完，请处理已有候选并结束咨询。"
+          },
+          {
+            "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+            "start": 6417,
+            "end": 6452,
+            "key": "/source_074b232a70c7356295f701ce",
+            "source": "当前不能新起草：请核对本桌 AI 授权、原咨询、暂停或待确认计划。"
+          },
+          {
+            "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+            "start": 9232,
+            "end": 9254,
+            "key": "/source_94b2324bfe5d7dd64c6bdad0",
+            "source": "原咨询目前没有可用的实体模板或创建名额。"
+          },
+          {
+            "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+            "start": 11273,
+            "end": 11287,
+            "key": "/source_75a71dcaff3d8d0800288268",
+            "source": "加入{p0}的库存"
+          },
+          {
+            "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+            "start": 11313,
+            "end": 11324,
+            "key": "/source_5f9d6b426ab9b76e12e3efdf",
+            "source": "位于{p0}"
+          },
+          {
+            "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+            "start": 11327,
+            "end": 11335,
+            "key": "/source_9984b1f37c7c44bd730aca4d",
+            "source": "建立独立地点"
+          }
+        ]
+      }
+    ],
+    "nameParameters": [
+      {
+        "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+        "key": "/source_1561e3b8c8fd136785b0c1a3",
+        "source": "主持",
+        "start": 8892,
+        "end": 8896
+      },
+      {
+        "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+        "key": "/source_3423fd54aebe768c61583c8e",
+        "source": "原已授权对象",
+        "start": 8935,
+        "end": 8943
+      },
+      {
+        "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+        "key": "/source_3423fd54aebe768c61583c8e",
+        "source": "原已授权对象",
+        "start": 11067,
+        "end": 11075
+      }
+    ]
+  },
+  "canonicalSourceReview": {
+    "path": "tests/fixtures/i18n/open-fact-ui-canonical-source-review-20261210.json",
+    "sha256": "616454e661a57f4fb29907de1bd8141067805112231a999dd05e7bb0b55db07d",
+    "records": 34,
+    "addedDiagnosticPositions": 34,
+    "currentPositions": 44,
+    "remainingRawOriginalViewsNotExempted": true
+  },
+  "verification": {
+    "uniqueCases": 6,
+    "newCases": 4,
+    "selectedExistingCases": 2,
+    "remainingExistingCasesNotRerun": 5,
+    "newEnglishUiWithGermanOrFrenchDisplayAndAllLocaleCaptionChecksPassed": true,
+    "focusedRerunsAfterActualSlotOrStableDependencyFixes": true,
+    "readCountUnchangedOnLanguageSwitch": true,
+    "authorTextCostChoicesConsentAndExactReviewRetained": true,
+    "originalBusinessDependenciesAndPermissionsUnchanged": true,
+    "stableSetterDependenciesAdded": 10,
+    "originalEnumerableFixtureJsonUnchanged": true,
+    "actualExistingEnglishBusinessNotRepeatedPerLocale": true,
+    "strictAppAndNewTestTypesPassed": true,
+    "existingLegacyTestStrictTypesNotClaimed": true,
+    "changedSourceZeroWarningLintPassed": true,
+    "resourceValidationPassed": true,
+    "networkOrModelCallsInNewCases": 0,
+    "realModelCallsInExistingCases": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false,
+    "changedSourcePaths": 41,
+    "newTestSource": {
+      "path": "tests/regression/R-I18N-open-fact-ui.test.tsx",
+      "sha256": "3af392a6bd52d845e0c420d5fb817ee1af3c5d73c6982fce16aabc9fba503f88",
+      "strictTestCacheContentMatch": true
+    },
+    "localLogHashes": {
+      "ui-test-final.log": "f714cdef69fdb5ae0f4922cfe6cecabb18bb1bd71f4bd296d16f04eb3289dadd",
+      "nested-parameter-test.log": "1195d770dea422646ca7399a9ad09a440b9a86ea671e99065b0f6c09a02de26d",
+      "stable-setter-ui-test.log": "d35a2888155b899cbd88b730a77d3a4c58861e9be1a9159229672283ef603e62",
+      "legacy-test.log": "97847b2324a30a4aa0dd6a21fbeb9cd416f5470295f963e9dd727a7ab8ab60d9",
+      "app-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "new-test-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resources.log": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5",
+      "changed-source-final.log": "17813520091ac2f20dfd45eb6c6cedd9a6e89a0bdb576f6cac5f7a6a7a2ca988"
+    }
+  },
+  "limitations": [
+    "New actual component display cases mock desk reads/repairs and never dispatch or adopt; selected old Chinese regression cases use actual fixtures and synthetic local model output. These are separate from full product/platform acceptance.",
+    "The full repository source snapshot remains unchanged; this batch adds155 direct ProjectCopy readers to the previous24+97-reader deltas, with104 Canon domain keys evidenced separately.",
+    "Manual fact desk unavailable/review rows, original rule-pack tables/tier titles, some read-model name fallbacks,other fixed state/helper captions,full prompt consumers,clients/player,42media resources,language-sensitive rules and final whole-project acceptance remain pending."
+  ],
+  "delivery": {
+    "localBranch": true,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  },
+  "missingTranslationCells": 0
+}

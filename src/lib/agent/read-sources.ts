@@ -1,4 +1,8 @@
+import { formatWorldGroupDirectory } from '../ai/world-group-context-text'
+import { registeredContextTranslator } from '../../i18n/registered-context'
 import { readLongformProgressV1 } from './longform-progress'
+import { longformNextRequestSpecV1 } from './longform-next-request'
+import { longformNextRequestTextV1 } from '../../i18n/longform-next-request'
 import { db } from '../db/schema'
 import type { AssembleContextInput } from '../registry/types'
 import type { OutlineNode } from '../types'
@@ -56,6 +60,8 @@ function matches(text: string, query: string): boolean {
 }
 
 export async function readAgentWorkStatus(input: AssembleContextInput): Promise<string> {
+  const locale = input.locale ?? 'zh-CN'
+  const t = registeredContextTranslator(locale)
   const project = await db.projects.get(input.projectId)
   if (!project || !input.scope) return ''
   const work = await db.works.get(input.scope.workId)
@@ -86,43 +92,40 @@ export async function readAgentWorkStatus(input: AssembleContextInput): Promise<
   ), 0)
 
   const progress = await readLongformProgressV1(input.scope, input.worldGroupId ?? null)
+  const stateKey = {
+    drafting: 'workStatusStateDrafting', ongoing: 'workStatusStateOngoing',
+    paused: 'workStatusStatePaused', completed: 'workStatusStateCompleted',
+  } as const
   return [
-    '【作品概况】',
-    `作品：${work.title}`,
-    `状态：${work.status}；模式：${project.enableMultiWorld ? '多世界' : '单世界'}`,
-    `字数：${totalWords}/${work.targetWordCount}`,
-    `章节：${chapters.length}（已有正文 ${writtenChapters.length}）`,
-    `世界组：${worldGroups}；世界观：${worldviews}；故事核心：${storyCores}`,
-    `角色：${characters}；大纲节点：${outlineNodes}；伏笔：${foreshadows}；参考资料：${references}`,
-    `当前世界：${progress.volumes} 卷；${progress.rows.length} 个章纲；${progress.detailed} 章场景细纲；${progress.written} 章正文。`,
-    `建议下一阶段（仅建议，须作者确认）：${progress.nextRequest}`,
-    '空白世界设定、故事核心、角色卡和细纲不是正文候选的必填项；作者可以跳写已有任意章节。新正文仍须明确章节保存位置，已有正文只能显式续写。',
-    ...progress.rows.slice(0, MAX_OUTLINE_NODES).map(row => `- 第${row.ordinal}章《${row.title}》：${row.written ? `已有正文 ${row.words} 字` : '正文空白'}；${row.hasSummary ? '已有章纲' : '章纲摘要留白'}；${row.hasDetails ? '已有细纲' : '细纲留白'}`),
-    ...(progress.rows.length > MAX_OUTLINE_NODES ? [`其余 ${progress.rows.length - MAX_OUTLINE_NODES} 章未在紧凑目录展开；不能据此判断它们不存在。`] : []),
-    '单轮候选完成不代表全书完成；全书结局与修订需作者确认。',
+    `【${t('labelWorkStatus')}】`,
+    t('workStatusTitle', { title: work.title }),
+    t('workStatusMode', { status: t(stateKey[work.status]), mode: t(project.enableMultiWorld ? 'workStatusMulti' : 'workStatusSingle') }),
+    t('workStatusWords', { total: String(totalWords), target: String(work.targetWordCount) }),
+    t('workStatusChapters', { chapters: String(chapters.length), written: String(writtenChapters.length) }),
+    t('workStatusWorldCounts', { groups: String(worldGroups), worlds: String(worldviews), stories: String(storyCores) }),
+    t('workStatusObjectCounts', { characters: String(characters), outlines: String(outlineNodes), foreshadows: String(foreshadows), references: String(references) }),
+    t('workStatusProgress', { volumes: String(progress.volumes), outlines: String(progress.rows.length), details: String(progress.detailed), written: String(progress.written) }),
+    t('workStatusNext', { request: longformNextRequestTextV1(locale, longformNextRequestSpecV1(progress.rows)) }),
+    t('workStatusPrerequisites'),
+    ...progress.rows.slice(0, MAX_OUTLINE_NODES).map(row => t('workStatusChapter', {
+      ordinal: String(row.ordinal), title: row.title,
+      written: row.written ? t('workStatusWritten', { words: String(row.words) }) : t('workStatusUnwritten'),
+      outline: t(row.hasSummary ? 'workStatusOutline' : 'workStatusNoOutline'),
+      details: t(row.hasDetails ? 'workStatusDetails' : 'workStatusNoDetails'),
+    })),
+    ...(progress.rows.length > MAX_OUTLINE_NODES ? [t('workStatusMore', { count: String(progress.rows.length - MAX_OUTLINE_NODES) })] : []),
+    t('workStatusCompletion'),
   ].join('\n')
 }
 
 export async function readAgentWorldGroups(input: AssembleContextInput): Promise<string> {
   if (!input.scope) return ''
+  const t = registeredContextTranslator(input.locale ?? 'zh-CN')
   const [groups, links] = await Promise.all([
     readOwnedRows<any>(input.scope, 'worldGroups', { owner: 'world' }).then(rows => rows.sort((a, b) => a.order - b.order)),
     readOwnedRows<any>(input.scope, 'worldGroupLinks', { owner: 'world' }),
   ])
-  if (!groups.length) return '【世界组】\n单世界项目：默认主世界（worldGroupId=null）'
-  const names = new Map(groups.flatMap(group => group.id == null ? [] : [[group.id, group.name] as const]))
-  const lines = groups.map(group => (
-    `- #${group.id ?? '?'} ${group.name}｜${group.type}${group.description ? `：${group.description.slice(0, 180)}` : ''}`
-  ))
-  if (links.length) {
-    lines.push(
-      '【世界连接】',
-      ...links.slice(0, 80).map(link => (
-        `- ${names.get(link.fromGroupId) ?? `#${link.fromGroupId}`} → ${names.get(link.toGroupId) ?? `#${link.toGroupId}`}｜${link.linkType}${link.name ? `：${link.name}` : ''}`
-      )),
-    )
-  }
-  return ['【世界组】', ...lines].join('\n')
+  return formatWorldGroupDirectory(groups, links, t)
 }
 
 export async function readAgentOutlineTree(input: AssembleContextInput): Promise<string> {

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
@@ -37,12 +38,12 @@ async function readAdoptionUncached(input: RepairRead) {
   const adopted = await read({ scope, buildId: input.sourceBuildId, controlEpoch: r.sourceControlEpoch, ...r.adoptedChoice })
   if (adopted.productionKey !== r.sourceProductionKey || adopted.authorReceiptHash !== r.adoptedChoice.authorReceiptHash
     || adopted.choice.version !== r.adoptedChoice.payloadVersion || !same(adopted.rawProof, r.retained[0].proof)) {
-    throw new Error('[avg-voice-repair] 返修不能替换原配音的采用、原件或加工来源')
+    throw new SfProjectCopyError("/source_eb16d58891c0066d874c9aa1", '[avg-voice-repair] 返修不能替换原配音的采用、原件或加工来源')
   }
   const parent = await db.productBuilds.where('[productionId+buildNumber]').equals([input.productionId, r.parentBuildNumber]).first()
   if (!parent?.id || !await assertRecordInScope(scope, 'productBuilds', parent, { owner: 'work' })
     || parent.previewHash !== r.parentPreviewHash || parent.manifestHash !== r.parentManifestHash) {
-    throw new Error('[avg-voice-repair] 局部返修的准确预览基线已变化')
+    throw new SfProjectCopyError("/source_38bbddfc5b81841bd9b1e7cb", '[avg-voice-repair] 局部返修的准确预览基线已变化')
   }
   const frozen = await readFrozenAvgStageMembershipV1({ scope, buildId: parent.id,
     expectedBuildRevision: parent.stateRevision, controlEpoch: parent.controlEpoch })
@@ -52,7 +53,7 @@ async function readAdoptionUncached(input: RepairRead) {
   const inherited = stage?.inheritedVoices?.find(e => e.source.productionKey === adopted.productionKey
     && e.source.raw.buildNumber === r.sourceBuildNumber && same(e.source.choice, { ...adopted.artifact, authorReceiptHash: adopted.authorReceiptHash }))
   if (!stage || !same(stage.stage.assets.find(a => a.assetKey === adopted.asset.assetKey), adopted.asset)
-    || !(current || inherited)) throw new Error('[avg-voice-repair] 该句不是当前已确认预览中的准确已采用配音')
+    || !(current || inherited)) throw new SfProjectCopyError("/source_dd07730fa32ed8a5439d7cc5", '[avg-voice-repair] 该句不是当前已确认预览中的准确已采用配音')
   const source = parseAvgGeneratedVoiceSource({ schema: 'storyforge.avg.generated-voice-source', version: adopted.choice.version,
     productionKey: adopted.productionKey, requirementKey: adopted.choice.requirementKey, requestIdentityHash: adopted.choice.requestIdentityHash,
     raw: adopted.rawProof, review: { ...adopted.review.artifact, authorReceiptHash: adopted.review.authorReceiptHash },

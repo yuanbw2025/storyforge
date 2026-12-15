@@ -7,7 +7,9 @@
  * 本测试锁定:这些此前漏读的内容会进 prompt,且铁律措辞在场。
  */
 import { describe, it, expect } from 'vitest'
-import { buildVoronoiMapPrompt } from '../../src/lib/ai/adapters/voronoi-map-adapter'
+import { buildVoronoiMapPrompt, buildVoronoiMapPromptFromRegisteredContextV1 } from '../../src/lib/ai/adapters/voronoi-map-adapter'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 
 describe('R-WORLDMAP 段一 · 地图生成读全已填内容', () => {
   it('城池重镇 / 自然资源 / 词条 都进 prompt,且要求尊重已填', () => {
@@ -47,5 +49,30 @@ describe('R-WORLDMAP 段一 · 地图生成读全已填内容', () => {
     const messages = buildVoronoiMapPrompt(null, '', [])
     const full = messages.map(m => m.content).join('\n\n')
     expect(full).toContain('未填写世界观描述')
+    expect(full).not.toContain('当前登记来源均为空')
+    const registered = buildVoronoiMapPromptFromRegisteredContextV1('', 'Author world', 'zh-CN')[1].content
+    expect(registered).toContain('当前登记来源均为空，请生成最小可用地图。')
+    expect(registered).not.toContain('未填写世界观描述')
+  })
+
+  it.each(SUPPORTED_LOCALES)('%s keeps map fallback instructions separate from authored and registered content', async locale => {
+    await prepareProjectCopyLocale(locale)
+    const missing = buildVoronoiMapPrompt(null, '', [], '', locale)[1].content
+    const registered = buildVoronoiMapPromptFromRegisteredContextV1('', 'Author world', locale)[1].content
+    const literal = 'Author entry 原文 {{literal}}'
+    const supplied = buildVoronoiMapPrompt(null, '', [], literal, locale)[1].content
+    const copy = projectCopyTranslator(locale)
+    const noDescription = copy.text('/source_f44a73f97b9347253d61c0ad')
+    const noRegisteredContext = copy.text('/source_3926f29ad24ab6c06335f9af')
+    expect(missing).toContain(noDescription)
+    expect(missing).not.toContain(noRegisteredContext)
+    expect(registered).toContain(noRegisteredContext)
+    expect(registered).not.toContain(noDescription)
+    expect(supplied).toContain(literal)
+    expect(supplied).not.toContain(noDescription)
+    if (locale !== 'zh-CN') {
+      expect(missing).not.toMatch(/\p{Script=Han}|in Chinese|en chinois|auf Chinesisch|in cinese|en chino/iu)
+      expect(registered).not.toMatch(/\p{Script=Han}/u)
+    }
   })
 })

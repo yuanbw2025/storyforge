@@ -1,0 +1,10 @@
+{
+  "resetAuto": "Restaurar el tamaño automático",
+  "resizeLabel": "Cambiar el tamaño del área de entrada",
+  "resizeHelp": "Arrastra el tirador de la esquina para cambiar el ancho y el alto. También puedes usar las flechas o hacer clic para abrir los botones de tamaño.",
+  "resizeButton": "Cambiar tamaño ↘",
+  "narrower": "Más estrecha",
+  "wider": "Más ancha",
+  "shorter": "Más baja",
+  "taller": "Más alta"
+}

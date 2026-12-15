@@ -1,0 +1,61 @@
+{
+  "schema": "storyforge.i18n.chat-context-reader-consumer-review.v1",
+  "baseCommit": "358233001c91faa6ba4d2de265c0a1d295db64be",
+  "entries": [
+    {
+      "path": "src/lib/character-interaction/harness.ts",
+      "beforeSourceHash": "5fb49febf86de15ae9c4877ec10a58b358b5b6ee1391f805a493317845b28107",
+      "afterSourceHash": "157ee09b2a2b2e5d8fc5f2b202da7bcc42f4edb3be22aa2fe801ebd75c459738",
+      "kind": "functions",
+      "names": [
+        "schemaInstruction",
+        "prompt"
+      ],
+      "unchangedScopeHashes": [
+        "a19a7f7cc4a858c770bf7eddc1cb7b446b57104362755e0c1e5ccc7df5671fd2",
+        "5c1a277c1b888052aae1f59ad66c47f28b232fb1298e13ac2d3dff9e2d7f67ca"
+      ],
+      "review": "Existing native policy/schema/caption readers and registered permissions remain byte-identical; changes supply and retain the instruction locale for fixed context text. English selection/expression/review plus original-input inspection passed."
+    },
+    {
+      "path": "src/lib/character-interaction/situation-harness.ts",
+      "beforeSourceHash": "4a34649b92a98c704d065ff2743c15c67b2ecb5ab502852054e729720ec61fd7",
+      "afterSourceHash": "bf056833f89f8725f1432daf2c63c4f20e625095e736f0f30da9175e1e983e34",
+      "kind": "calls",
+      "names": [
+        "chatRuntimeReviewInstructionTextV1"
+      ],
+      "unchangedScopeHashes": [
+        "ae9048b935969f85b15c7fd8e9293f47a3f1e01090ba9aa64816dd26bba91234"
+      ],
+      "review": "Existing native policy/schema/caption readers and registered permissions remain byte-identical; changes supply and retain the instruction locale for fixed context text. English selection/expression/review plus original-input inspection passed."
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-harness.ts",
+      "beforeSourceHash": "d505769a9fb7d59c247291b10335ebcaea69614e6257f174d6520c3f6b4fddc9",
+      "afterSourceHash": "912c200a152a098d8990d260593c144839858f04676aa605403832f8a069e3ca",
+      "kind": "calls",
+      "names": [
+        "buildChatActionChoiceMessagesV1"
+      ],
+      "unchangedScopeHashes": [
+        "5f5c911a1076304e543ad555298db76846185a4f0ccc4df5fb57d4cf80be0f97"
+      ],
+      "review": "Existing native policy/schema/caption readers and registered permissions remain byte-identical; changes supply and retain the instruction locale for fixed context text. English selection/expression/review plus original-input inspection passed."
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "beforeSourceHash": "53571e8ad6fdf417d7cb128e3e972e6e2507119fe0116cefc2e0c57201b81935",
+      "afterSourceHash": "7bcdb3d9247944b511681afd9e6228df7d33c223b4e5aaf0b133bac64661e805",
+      "kind": "variables",
+      "names": [
+        "CONTEXT_SOURCES"
+      ],
+      "unchangedScopeHashes": [
+        "84902ce70a2db0f6e667a94be09b463b032c60932920185d63a542ddb02548d8"
+      ],
+      "review": "Existing native policy/schema/caption readers and registered permissions remain byte-identical; changes supply and retain the instruction locale for fixed context text. English selection/expression/review plus original-input inspection passed."
+    }
+  ],
+  "wholeProjectAccepted": false
+}

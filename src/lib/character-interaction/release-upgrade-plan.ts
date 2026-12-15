@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {db} from '../db/schema'
 import {resolveScope, assertRecordInScope} from '../workspace/scope'
 import {assertProductReleaseUnchanged} from '../product/releases'
@@ -32,7 +33,7 @@ export interface ChatReleaseUpgradePlanV1 {
 async function snapshot(parentSessionId: number, targetReleaseId: number) {
   const parent = await db.productRuntimeSessions.get(parentSessionId)
   if (!parent || parent.productReleaseId == null || parent.productBuildId != null || parent.kind !== 'character-interaction') {
-    throw new Error('升级需要绑定正式角色聊天版本的存档')
+    throw new SfProjectCopyError("/source_5a9cefa3414a9422c825a0fc", '升级需要绑定正式角色聊天版本的存档')
   }
   return {
     parent,
@@ -59,7 +60,7 @@ export async function prepareChatReleaseUpgradeV1(input: {scope: WorkspaceScope;
     || !saved.source || !saved.target
     || !await assertRecordInScope(scope, 'productReleases', saved.source, {owner: 'work'})
     || !await assertRecordInScope(scope, 'productReleases', saved.target, {owner: 'work'})) {
-    throw new Error('升级的存档与两个版本必须属于当前角色聊天作品')
+    throw new SfProjectCopyError("/source_762018ff3c8cb8226888792f", '升级的存档与两个版本必须属于当前角色聊天作品')
   }
   await assertProductReleaseUnchanged(saved.source.id!)
   await assertProductReleaseUnchanged(saved.target.id!)
@@ -71,7 +72,7 @@ export async function prepareChatReleaseUpgradeV1(input: {scope: WorkspaceScope;
     || initial.narrative?.sourceHash !== compatibility.sourcePackageHash
     || state.narrative?.version !== 2 || state.narrative.contentHash !== compatibility.sourcePackageHash
     || state.narrative.sourceHash !== compatibility.sourcePackageHash
-    || !state.interaction) throw new Error('原存档与冻结版本的绑定不一致')
+    || !state.interaction) throw new SfProjectCopyError("/source_7b18bf65b019a4d61a8edf7a", '原存档与冻结版本的绑定不一致')
   const sourceStateHash = await hashProductRuntimeStateV1(state)
   const blockers: ChatReleaseUpgradePlanV1['blockers'] = []
   if (!['active', 'paused'].includes(saved.parent.status)) blockers.push('closed-save')
@@ -96,7 +97,7 @@ export async function prepareChatReleaseUpgradeV1(input: {scope: WorkspaceScope;
  * save, either release or the Harness ledger require a new explicit preview. */
 export async function assertChatReleaseUpgradeUnchangedV1(prepared: PreparedChatReleaseUpgradeV1) {
   if (JSON.stringify(await snapshot(prepared.plan.parentSessionId, prepared.plan.targetReleaseId)) !== prepared.evidence) {
-    throw new Error('存档、版本或生成任务已变化，请重新预览升级')
+    throw new SfProjectCopyError("/source_a3feb7b4888d36280b0c81de", '存档、版本或生成任务已变化，请重新预览升级')
   }
 }
 
@@ -115,7 +116,7 @@ export async function readCompletedChatReleaseUpgradeV1(scope: WorkspaceScope, r
     const body = JSON.parse(receipt.payloadJson)
     if (child.kind !== 'character-interaction' || child.parentSessionId !== request.parentSessionId
       || child.productReleaseId !== request.targetReleaseId || body.planHash !== request.expectedPlanHash
-      || receipt.sequence !== 1 || receipt.baseSequence !== 0) throw new Error('升级命令已用于另一份存档或预览')
+      || receipt.sequence !== 1 || receipt.baseSequence !== 0) throw new SfProjectCopyError("/source_979193866cc463db7744044a", '升级命令已用于另一份存档或预览')
     return child
   }
   return null

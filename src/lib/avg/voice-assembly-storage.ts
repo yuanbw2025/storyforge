@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { avgProtocolBody, avgRecord } from './protocol-validation'
 import { assertAvgVoiceAssemblyRequestsV3, parseAvgAssemblyBriefV3, type AvgAssemblyBriefV3 } from './voice-assembly-contract'
 import { decodeAvgVoiceExactStorageV1, encodeAvgVoiceExactStorageV1, parseAvgVoiceExactStorageV1, type AvgVoiceExactStorageV1 } from './voice-exact-storage'
@@ -19,10 +20,10 @@ export async function encodeAvgStoredAssemblyBriefV3(value: unknown): Promise<Av
 
 export function parseAvgStoredAssemblyBriefV3(value: unknown) {
   const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'title', 'sceneKeys', 'mediaAssetKeys',
-    'basePackageHash', 'image', 'voice'], 'stored AVG voice assembly')
+    'basePackageHash', 'image', 'voice'], new SfForwardedCopy("/source_b9bdce5d6ee510b0e39a1970",'stored AVG voice assembly'))
   const { packet, payload } = parseAvgVoiceExactStorageV1(row.voice, 'assembly-voice')
   const hasRecovery = !!payload && Object.prototype.hasOwnProperty.call(payload, 'recovery')
-  const v = avgRecord(payload, ['schema', 'version', 'batch', 'protocol', 'binding', ...(hasRecovery ? ['recovery'] : [])], 'stored assembly voice')
+  const v = avgRecord(payload, ['schema', 'version', 'batch', 'protocol', 'binding', ...(hasRecovery ? ['recovery'] : [])], new SfForwardedCopy("/source_83f2f5684125e090ec539624",'stored assembly voice'))
   const assembly = parseAvgAssemblyBriefV3({ ...row, voice: { batch: v.batch, protocol: v.protocol, binding: v.binding,
     ...(hasRecovery ? { recovery: v.recovery } : {}) } })
   return { stored: { ...assembly, voice: packet } satisfies AvgStoredAssemblyBriefV3, assembly }

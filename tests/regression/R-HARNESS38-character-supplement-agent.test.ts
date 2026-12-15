@@ -244,7 +244,7 @@ describe('R-HARNESS38 · 已有角色补全领域契约', () => {
       request: '补全角色青禾的性格与目标',
       pinnedTask,
     })
-    expect(parseMasterAgentPlanV1(plan).tasks[0].characterSupplementRequest).toEqual(supplementRequest)
+    expect(parseMasterAgentPlanV1(plan).tasks[0].characterSupplementRequest).toEqual({ ...supplementRequest, instructionLanguage: { version: 1, locale: 'zh-CN', resourceVersion: expect.stringMatching(/^[a-f0-9]{64}$/) } })
     await expect(createMasterAgentPlan({
       projectId: seeded.projectId,
       scope: seeded.scope,
@@ -286,7 +286,7 @@ describe('R-HARNESS38 · 已有角色补全领域契约', () => {
     })
     expect(first.candidates).toHaveLength(1)
     expect(first.candidates[0].payload.skillId).toBe('character.supplement')
-    expect(first.candidates[0].payload.characterSupplementRequest).toEqual(supplementRequest)
+    expect(first.candidates[0].payload.characterSupplementRequest).toEqual({ ...supplementRequest, instructionLanguage: plan.tasks[0].characterSupplementRequest!.instructionLanguage })
     expect((await db.characters.get(seeded.characterId))?.personality).toBe('')
 
     const resumed = await restoreMasterAgentCandidatesV1({

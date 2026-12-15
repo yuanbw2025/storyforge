@@ -161,8 +161,10 @@ export interface PromptParameter {
   label: string
   /** 类型：select 下拉 / slider 滑块 / number 数字 / text 文本 / boolean 开关 */
   type: 'select' | 'slider' | 'number' | 'text' | 'boolean'
-  /** select 类型的可选项（label 与 value 同） */
+  /** select 的持久化选项值；未提供 optionLabels 时沿用原值显示。 */
   options?: string[]
+  /** 选项值 → 显示/模型语义文字；随实际模板快照保存，不改已有选项值。 */
+  optionLabels?: Record<string, string>
   /** slider/number 范围 */
   min?: number
   max?: number
@@ -225,7 +227,7 @@ export interface PromptTemplate {
   lengthMode?: 'short' | 'medium' | 'long'
   /** NS-1: 连续性保护块策略。 */
   continuityMode?: 'inherit' | 'required' | 'off'
-  /** 外部内容资产的稳定编号，只用于普通模板识别，不建立独立运行入口。 */
+  /** Built-in/content asset identity, independent of translated names. On user rows this is provenance only. */
   assetId?: string
   /** 模板变量的声明式字段绑定，由当前 WorkflowRunner 统一装配。 */
   variableBindings?: PromptVariableBinding[]

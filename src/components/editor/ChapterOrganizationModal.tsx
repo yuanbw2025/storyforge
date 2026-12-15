@@ -1,18 +1,11 @@
+import { editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
+import { editorUiStateTextV1, type EditorUiStateV1 } from '../../i18n/editor-ui'
+import { editorUiTextV1, EditorUiErrorV1 } from '../../i18n/editor-ui'
+import type { LangCode } from '../../i18n/catalog'
+import { getLang, useTranslation } from '../../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  AlertTriangle,
-  Check,
-  Database,
-  Loader2,
-  RefreshCw,
-  Sparkles,
-  X,
-} from 'lucide-react'
-import type {
-  ChapterOrganizationDomain,
-  ChapterOrganizationRun,
-  ChapterOrganizationSelection,
-} from '../../lib/agent/chapter-organization'
+import { AlertTriangle, Check, Database, Loader2, RefreshCw, Sparkles, X } from 'lucide-react'
+import type { ChapterOrganizationDomain, ChapterOrganizationRun, ChapterOrganizationSelection } from '../../lib/agent/chapter-organization'
 import { readChapterOrganizationSelectionV1 } from '../../lib/agent/chapter-organization-selection'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { acknowledgePendingEditFailureV1, capturePendingEditFailureV1, registerPendingDraftFlusherV1, type PendingEditFailureTokenV1 } from '../../lib/authoring/pending-edit-coordinator'
@@ -28,22 +21,22 @@ interface Props {
   onClose: () => void
 }
 
-const DOMAIN_META: Record<ChapterOrganizationDomain, { label: string; description: string }> = {
-  state: { label: '角色状态', description: '确认后更新状态表' },
-  facts: { label: '受控事实', description: '只进入事实候选，仍需在事实库确认 Canon' },
-  inventory: { label: '物品流水', description: '确认后替换本章的物品提取记录' },
-  timeline: { label: '故事年表', description: '确认后替换本章的剧情大事' },
-  relations: { label: '角色关系', description: '只新增已登记角色之间的新关系' },
-  foreshadows: { label: '伏笔推进', description: '只允许单向推进，不覆盖后来修改' },
-  storyline: { label: '故事线演化', description: '推进、交汇与新线都需要作者确认后写入' },
-}
+const DOMAIN_META = (ownedLocale: LangCode): Record<ChapterOrganizationDomain, { label: string; description: string }> => ({
+  state: { label: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_80691a81'), description: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_fab862df') },
+  facts: { label: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_ecd67dc0'), description: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_114d2dff') },
+  inventory: { label: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_c782fbc1'), description: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_6b5aafb2') },
+  timeline: { label: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_3b2c3e4a'), description: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_7aaad359') },
+  relations: { label: editorUiTextV1(ownedLocale, 'CoordinationView_302e27a6'), description: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_ef4d39f6') },
+  foreshadows: { label: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_d25a7f19'), description: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_93111e56') },
+  storyline: { label: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_e3efd04f'), description: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_cb58ed3e') },
+})
 
-const STATUS_LABEL = {
-  pending: '待确认',
-  adopted: '已写入',
-  failed: '写入失败',
-  skipped: '已跳过',
-} as const
+const STATUS_LABEL = (ownedLocale: LangCode) => ({
+  pending: editorUiTextV1(ownedLocale, 'ChapterEditorToolbar_a8b0bd9c'),
+  adopted: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_fe406e82'),
+  failed: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_f11e4f82'),
+  skipped: editorUiTextV1(ownedLocale, 'ChapterOrganizationModal_71e95b28'),
+} as const)
 
 function selectedSet(selection: ChapterOrganizationSelection, key: keyof ChapterOrganizationSelection) {
   return new Set(selection[key] ?? [])
@@ -59,27 +52,31 @@ export default function ChapterOrganizationModal({
   onRerun,
   onClose,
 }: Props) {
+  useTranslation()
+
   const { candidate } = run
   const initial = readChapterOrganizationSelectionV1(candidate)
   const [selection, setSelection] = useState(initial.selection)
-  const [selectionError, setSelectionError] = useState(initial.error ?? '')
+  const [selectionErrorNotice, setSelectionError] = useState<EditorUiStateV1>(() => initial.cause ? editorFailureNoticeV1(initial.cause) : '')
+  const selectionError = editorUiStateTextV1(getLang(), selectionErrorNotice)
   const [savingSelection, setSavingSelection] = useState(false)
   const selectionRef = useRef(selection)
   const dirtyRef = useRef(false)
-  const errorRef = useRef<unknown>(initial.error ? new Error(initial.error) : null)
+  const errorRef = useRef<unknown>(initial.cause ?? null)
   const failureRef = useRef<PendingEditFailureTokenV1 | undefined>(undefined)
   const inFlightRef = useRef<Promise<void> | null>(null)
   useBeforeUnload(savingSelection || !!selectionError)
   useEffect(() => registerPendingDraftFlusherV1(() => {
     if (inFlightRef.current) return inFlightRef.current
     if (errorRef.current) return Promise.reject(errorRef.current)
-    if (dirtyRef.current) return Promise.reject(new Error('勾选尚未保存，请先重试或明确放弃。'))
+    if (dirtyRef.current) return Promise.reject(new EditorUiErrorV1('ChapterOrganizationModal_30756232'))
   }), [])
   useEffect(() => {
     if (dirtyRef.current || inFlightRef.current) return
     const read = readChapterOrganizationSelectionV1(candidate)
     selectionRef.current = read.selection; setSelection(read.selection)
-    errorRef.current = read.error ? new Error(read.error) : null; setSelectionError(read.error ?? '')
+    errorRef.current = read.cause ?? null
+    setSelectionError(read.cause ? editorFailureNoticeV1(read.cause) : '')
   }, [candidate])
 
   const total = useMemo(() => Object.values(selection).reduce((sum, indexes) => sum + (indexes?.length ?? 0), 0), [selection])
@@ -89,12 +86,14 @@ export default function ChapterOrganizationModal({
     if (inFlightRef.current) return inFlightRef.current
     dirtyRef.current = true; setSavingSelection(true); setSelectionError(''); errorRef.current = null
     const operation = (async () => {
+
+
       try {
         await onSelectionChange(next)
         dirtyRef.current = false; failureRef.current = undefined
       } catch (error) {
         errorRef.current = error; failureRef.current = capturePendingEditFailureV1(error)
-        setSelectionError(error instanceof Error ? error.message : '勾选保存失败，请重试。')
+        setSelectionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterOrganizationModal_fea80e1b'))
         throw error
       } finally { setSavingSelection(false) }
     })()
@@ -116,7 +115,7 @@ export default function ChapterOrganizationModal({
     try {
       if (failureRef.current) acknowledgePendingEditFailureV1({ token: failureRef.current, decision: 'abandon-command' })
       dirtyRef.current = false; onClose()
-    } catch (error) { setSelectionError(error instanceof Error ? error.message : '无法结束本次保存，请重试。') }
+    } catch (error) { setSelectionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterOrganizationModal_b89bdd47')) }
   }
 
   const renderSection = (input: {
@@ -132,19 +131,18 @@ export default function ChapterOrganizationModal({
         <div className="flex items-start justify-between gap-3 border-b border-border/60 px-4 py-3">
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-sm font-semibold text-text-primary">{input.label ?? DOMAIN_META[input.domain].label}</h4>
+              <h4 className="text-sm font-semibold text-text-primary">{input.label ?? DOMAIN_META(getLang())[input.domain].label}</h4>
               <span className="rounded-full bg-bg-elevated px-2 py-0.5 text-[10px] text-text-muted">
-                {input.items.length} 条
-              </span>
+                {input.items.length} {editorUiTextV1(getLang(), 'ChapterEditor_f004f1d8')}</span>
             </div>
-            <p className="mt-0.5 text-[11px] text-text-muted">{DOMAIN_META[input.domain].description}</p>
+            <p className="mt-0.5 text-[11px] text-text-muted">{DOMAIN_META(getLang())[input.domain].description}</p>
           </div>
           <span className={`shrink-0 rounded px-2 py-0.5 text-[10px] ${
             status === 'adopted' ? 'bg-emerald-500/10 text-emerald-400'
               : status === 'failed' ? 'bg-red-500/10 text-red-400'
                 : 'bg-amber-500/10 text-amber-300'
           }`}>
-            {STATUS_LABEL[status]}
+            {STATUS_LABEL(getLang())[status]}
           </span>
         </div>
         {candidate.domainErrors[input.domain] && (
@@ -153,7 +151,7 @@ export default function ChapterOrganizationModal({
           </p>
         )}
         {input.items.length === 0 ? (
-          <p className="px-4 py-3 text-xs text-text-muted">本章没有通过确定性证据校验的候选。</p>
+          <p className="px-4 py-3 text-xs text-text-muted">{editorUiTextV1(getLang(), 'ChapterOrganizationModal_f17cfca2')}</p>
         ) : (
           <div className="divide-y divide-border/50">
             {input.items.map((item, index) => (
@@ -169,7 +167,7 @@ export default function ChapterOrganizationModal({
                   <span className="block text-sm text-text-primary">{item.title}</span>
                   {item.detail && <span className="mt-0.5 block text-xs text-text-secondary">{item.detail}</span>}
                   <span className="mt-1 block rounded bg-bg-elevated px-2 py-1 text-[11px] text-text-muted">
-                    证据：“{item.quote}”
+                    {editorUiTextV1(getLang(), 'ChapterOrganizationModal_ba887239')}{item.quote}”
                   </span>
                 </span>
               </label>
@@ -187,13 +185,12 @@ export default function ChapterOrganizationModal({
           <div>
             <h3 className="flex items-center gap-2 text-lg font-bold text-text-primary">
               <Sparkles className="h-5 w-5 text-accent" />
-              整理本章 · {candidate.chapterTitle}
+              {editorUiTextV1(getLang(), 'ChapterOrganizationModal_a2a02a96')}{candidate.chapterTitle}
             </h3>
             <p className="mt-1 text-xs text-text-muted">
-              一次模型调用生成七类候选；未勾选内容不会写入项目。
-            </p>
+              {editorUiTextV1(getLang(), 'ChapterOrganizationModal_c8c52f20')}</p>
           </div>
-          <button onClick={onClose} disabled={busy || selectionBlocked} aria-label="关闭整理本章"
+          <button onClick={onClose} disabled={busy || selectionBlocked} aria-label={editorUiTextV1(getLang(), 'ChapterOrganizationModal_cf0ebb87')}
             className="rounded p-1 text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-40">
             <X className="h-5 w-5" />
           </button>
@@ -204,20 +201,19 @@ export default function ChapterOrganizationModal({
             <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <p className="font-medium">正文已变化，这批候选已过期。</p>
-                <p className="mt-0.5 text-xs text-amber-200/80">旧结果仍保留供核对，但不能写回。请重新整理当前正文。</p>
+                <p className="font-medium">{editorUiTextV1(getLang(), 'ChapterOrganizationModal_5cd42488')}</p>
+                <p className="mt-0.5 text-xs text-amber-200/80">{editorUiTextV1(getLang(), 'ChapterOrganizationModal_f38f811b')}</p>
               </div>
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-2 rounded-xl border border-border bg-bg-base p-3 text-xs text-text-secondary sm:grid-cols-4">
-            <span>约 {candidate.budget.usedTokens.toLocaleString()} / {candidate.budget.maxTokens.toLocaleString()} tokens</span>
-            <span>{candidate.budget.calls} / {candidate.budget.maxCalls} 次模型调用</span>
-            <span>正文指纹 {candidate.sourceTextHash.slice(0, 12)}…</span>
+            <span>{editorUiTextV1(getLang(), 'ChapterOrganizationModal_5890c084')}{candidate.budget.usedTokens.toLocaleString(getLang())} / {candidate.budget.maxTokens.toLocaleString(getLang())} {editorUiTextV1(getLang(), 'editorTokenUnit')}</span>
+            <span>{candidate.budget.calls} / {candidate.budget.maxCalls} {editorUiTextV1(getLang(), 'ChapterOrganizationModal_87417ab3')}</span>
+            <span>{editorUiTextV1(getLang(), 'ChapterOrganizationModal_a00b9b1a')}{candidate.sourceTextHash.slice(0, 12)}…</span>
             {candidate.durable && (
               <span title={candidate.durable.contextManifestHash}>
-                Run #{candidate.durable.runId} · durable
-              </span>
+                {editorUiTextV1(getLang(), 'editorRunPrefix')}{candidate.durable.runId} {editorUiTextV1(getLang(), 'editorDurableRecord')}</span>
             )}
           </div>
 
@@ -226,7 +222,7 @@ export default function ChapterOrganizationModal({
             key: 'stateDiffs',
             items: candidate.stateDiffs.map(item => ({
               title: `${item.entityName} · ${item.field}`,
-              detail: `${item.oldValue || '（空）'} → ${item.newValue}`,
+              detail: editorUiTextV1(getLang(), 'ChapterOrganizationModal_78d1994a', { p0: String(item.oldValue || editorUiTextV1(getLang(), 'ChapterOrganizationModal_fa8bc5e9')), p1: String(item.newValue) }),
               quote: item.sourceQuote,
             })),
           })}
@@ -235,7 +231,7 @@ export default function ChapterOrganizationModal({
             key: 'facts',
             items: candidate.facts.map(item => ({
               title: `${item.subjectName} · ${item.predicate}：${item.value}`,
-              detail: item.objectName ? `对象：${item.objectName}` : '',
+              detail: item.objectName ? editorUiTextV1(getLang(), 'ChapterOrganizationModal_74173447', { p0: String(item.objectName) }) : '',
               quote: item.sourceQuote,
             })),
           })}
@@ -243,7 +239,7 @@ export default function ChapterOrganizationModal({
             domain: 'inventory',
             key: 'inventoryEvents',
             items: candidate.inventoryEvents.map(item => ({
-              title: `${item.heldByName} ${item.action === 'gain' ? '获得' : '消耗'} ${item.itemName} ×${item.quantity}`,
+              title: editorUiTextV1(getLang(), 'ChapterOrganizationModal_6aa7e5f5', { p0: String(item.heldByName), p1: String(item.action === 'gain' ? editorUiTextV1(getLang(), 'ChapterOrganizationModal_614b4305') : editorUiTextV1(getLang(), 'ChapterOrganizationModal_0214e714')), p2: String(item.itemName), p3: String(item.quantity) }),
               detail: item.note,
               quote: item.sourceQuote,
             })),
@@ -252,7 +248,7 @@ export default function ChapterOrganizationModal({
             domain: 'timeline',
             key: 'storyEvents',
             items: candidate.storyEvents.map(item => ({
-              title: `${item.title} · 重要度 ${item.importance}`,
+              title: editorUiTextV1(getLang(), 'ChapterOrganizationModal_c901565f', { p0: String(item.title), p1: String(item.importance) }),
               detail: [item.storyTime, item.description].filter(Boolean).join(' · '),
               quote: item.sourceQuote,
             })),
@@ -278,19 +274,19 @@ export default function ChapterOrganizationModal({
           {renderSection({
             domain: 'storyline',
             key: 'storylineProgress',
-            label: '故事线推进',
+            label: editorUiTextV1(getLang(), 'ChapterOrganizationModal_7226993f'),
             items: (candidate.storyline?.progress ?? []).map(item => ({
-              title: `故事线 #${item.arcId} · ${item.status}`,
-              detail: [item.currentStageId ? `阶段 ${item.currentStageId}` : '', item.progressNote].filter(Boolean).join(' · '),
+              title: editorUiTextV1(getLang(), 'ChapterOrganizationModal_480ca6b5', { p0: String(item.arcId), p1: String(item.status) }),
+              detail: [item.currentStageId ? editorUiTextV1(getLang(), 'ChapterOrganizationModal_eca56636', { p0: String(item.currentStageId) }) : '', item.progressNote].filter(Boolean).join(' · '),
               quote: item.evidenceQuote,
             })),
           })}
           {renderSection({
             domain: 'storyline',
             key: 'storylineCrossings',
-            label: '故事线交汇',
+            label: editorUiTextV1(getLang(), 'ChapterOrganizationModal_828f476d'),
             items: (candidate.storyline?.crossings ?? []).map(item => ({
-              title: `故事线 #${item.arcIdA} × #${item.arcIdB}`,
+              title: editorUiTextV1(getLang(), 'ChapterOrganizationModal_688802be', { p0: String(item.arcIdA), p1: String(item.arcIdB) }),
               detail: item.note,
               quote: item.evidenceQuote,
             })),
@@ -298,9 +294,9 @@ export default function ChapterOrganizationModal({
           {renderSection({
             domain: 'storyline',
             key: 'newStoryArcs',
-            label: '新故事线候选',
+            label: editorUiTextV1(getLang(), 'ChapterOrganizationModal_4a2b9b9f'),
             items: (candidate.storyline?.newArcs ?? []).map(item => ({
-              title: `候选${item.arcType === 'main' ? '主线' : '支线'} · ${item.name}`,
+              title: editorUiTextV1(getLang(), 'ChapterOrganizationModal_82c99526', { p0: String(item.arcType === 'main' ? editorUiTextV1(getLang(), 'ChapterOrganizationModal_1818ae38') : editorUiTextV1(getLang(), 'ChapterOrganizationModal_245ef833')), p1: String(item.name) }),
               detail: item.description,
               quote: item.evidenceQuote,
             })),
@@ -308,10 +304,10 @@ export default function ChapterOrganizationModal({
 
           {selectionError && <div role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">
             <p>{selectionError}</p>
-            <p className="mt-1 text-xs">本次勾选尚未保存，确认写入已暂停。</p>
+            <p className="mt-1 text-xs">{editorUiTextV1(getLang(), 'ChapterOrganizationModal_b1beb0c1')}</p>
             <div className="mt-2 flex gap-3">
-              <button type="button" disabled={savingSelection} onClick={() => { void saveSelection(selectionRef.current).catch(() => undefined) }}>{initial.error && !dirtyRef.current ? '清空无效勾选并重新选择' : '重试保存选择'}</button>
-              <button type="button" disabled={savingSelection} onClick={discardSelection}>放弃未保存选择并关闭</button>
+              <button type="button" disabled={savingSelection} onClick={() => { void saveSelection(selectionRef.current).catch(() => undefined) }}>{initial.error && !dirtyRef.current ? editorUiTextV1(getLang(), 'ChapterOrganizationModal_928140a2') : editorUiTextV1(getLang(), 'ChapterOrganizationModal_75cc23b4')}</button>
+              <button type="button" disabled={savingSelection} onClick={discardSelection}>{editorUiTextV1(getLang(), 'ChapterOrganizationModal_f28557d9')}</button>
             </div>
           </div>}
           {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
@@ -320,18 +316,17 @@ export default function ChapterOrganizationModal({
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4">
           <div className="flex items-center gap-2 text-xs text-text-muted">
             <Database className="h-4 w-4" />
-            {savingSelection ? '正在保存选择…' : '候选与已保存的勾选可在刷新后恢复'}
+            {savingSelection ? editorUiTextV1(getLang(), 'ChapterOrganizationModal_34112797') : editorUiTextV1(getLang(), 'ChapterOrganizationModal_361167db')}
           </div>
           <div className="flex items-center gap-2">
             <button onClick={onRerun} disabled={busy || selectionBlocked}
               className="flex items-center gap-1.5 rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text-secondary hover:text-text-primary disabled:opacity-40">
-              <RefreshCw className="h-4 w-4" /> 重新整理
-            </button>
+              <RefreshCw className="h-4 w-4" /> {editorUiTextV1(getLang(), 'ChapterOrganizationModal_5f451c71')}</button>
             <button onClick={() => onApply(selection)}
               disabled={busy || selectionBlocked || !current || allResolved}
               className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-40">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              {busy ? '正在处理…' : total === 0 ? '本次不写入' : `确认写入所选（${total}）`}
+              {busy ? editorUiTextV1(getLang(), 'ChapterOrganizationModal_574ec751') : total === 0 ? editorUiTextV1(getLang(), 'ChapterOrganizationModal_4a932005') : editorUiTextV1(getLang(), 'ChapterOrganizationModal_21064d2b', { p0: String(total) })}
             </button>
           </div>
         </footer>

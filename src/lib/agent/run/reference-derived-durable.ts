@@ -1,3 +1,8 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../../i18n/project-copy'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { storeReferenceProgressV1, restoreReferenceProgressV1, type StoredReferenceProgressV1 } from '../../reference-analysis/progress-evidence'
 import { readAgentRunArtifactExactV1 } from '../../memory/artifact-store'
@@ -7,7 +12,7 @@ import { prepareModelCapacityV1 } from '../../ai/model-capacity'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1, recordCreationNativeRequestV1, handoffCreationNativeReceiptV1 } from './creation-response-evidence'
 import type { ChatResult } from '../../ai/client'
 import { chat, resolveRequestConfig, describeResolvedAIRequestSettingsV1 } from '../../ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../ai/config-readiness'
+import { getAIConfigRequiredError, isAIConfigReady } from '../../ai/config-readiness'
 import {
   formatReferenceDerivedBaselineV1,
   readReferenceDerivedBaselineV1,
@@ -46,6 +51,7 @@ export const REFERENCE_DERIVED_CONTEXT_SOURCE_KEYS_V1 = ['referenceDerivedBaseli
 type RunAI = (messages: ChatMessage[]) => Promise<string>
 
 export interface ReferenceDerivedRequestV1 {
+  instructionLocale?: LangCode
   mode: ReferenceDerivedModeV1
   runId: number
 }
@@ -133,10 +139,10 @@ interface PreparedReferenceDerivedInputV1 {
   messages: ChatMessage[]
 }
 
-function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP04}字段不在允许闭集。`, {p0: sfErrorP04}))(sfCopyParameter(label))
   }
 }
 
@@ -175,7 +181,7 @@ function parseStoredResult(
 ) {
   if (mode === 'summary') return parseReferenceDerivedResultStrictV1(mode, resultJson, baseline)
   let characters: unknown
-  try { characters = JSON.parse(resultJson) } catch { throw new Error('参考角色聚合候选 JSON 无法解析。') }
+  try { characters = JSON.parse(resultJson) } catch { throw new SfProjectCopyError("/source_dec539edf8d849a1c7f23570", '参考角色聚合候选 JSON 无法解析。') }
   return parseReferenceDerivedResultStrictV1(mode, JSON.stringify({ characters }), baseline)
 }
 
@@ -197,9 +203,9 @@ function contextInput(assembled: Awaited<ReturnType<typeof assembleContext>>) {
 
 function registeredBaselineSegment(assembled: Awaited<ReturnType<typeof assembleContext>>): string {
   const evidence = assembled.sourceEvidence?.find(item => item.key === 'referenceDerivedBaseline')
-  const segment = assembled.segments.find(item => item.label === '参考分析派生 Agent 正式输入基线')
+  const segment = assembled.segments[assembled.included.indexOf('referenceDerivedBaseline')]
   if (!segment || evidence?.status !== 'included' || evidence.delivery !== 'full') {
-    throw new Error('参考派生 Agent 正式 baseline 未无损进入 Context Gateway。')
+    throw new SfProjectCopyError("/source_a2fe1e1242c4496990024340", '参考派生 Agent 正式 baseline 未无损进入 Context Gateway。')
   }
   return segment.content
 }
@@ -209,9 +215,11 @@ async function prepareInput(
   request: ReferenceDerivedRequestV1,
   modelConfig?: AIConfig,
 ): Promise<PreparedReferenceDerivedInputV1> {
+  const locale = request.instructionLocale ?? 'zh-CN'
   const [baseline, assembled] = await Promise.all([
     readReferenceDerivedBaselineV1({ scope, runId: request.runId, mode: request.mode }),
     assembleContext({
+      locale,
       projectId: scope.projectId,
       scope,
       referenceDerivedMode: request.mode,
@@ -219,12 +227,14 @@ async function prepareInput(
       sourceKeys: [...REFERENCE_DERIVED_CONTEXT_SOURCE_KEYS_V1],
       modelConfig,
     }),
+    prepareProjectCopyLocale(locale),
   ])
-  if (registeredBaselineSegment(assembled) !== formatReferenceDerivedBaselineV1(baseline)) {
-    throw new Error('参考派生 Agent 登记 baseline 在读取期间变化；未调用模型，请重试。')
+  if (registeredBaselineSegment(assembled) !== formatReferenceDerivedBaselineV1(baseline, locale)) {
+    throw new SfProjectCopyError("/source_4a17ad1fcab5d0cdc99ac677", '参考派生 Agent 登记 baseline 在读取期间变化；未调用模型，请重试。')
   }
-  const template = readReferenceDerivedPromptTemplateV1(request.mode)
+  const template = readReferenceDerivedPromptTemplateV1(request.mode, locale)
   const messages = buildReferenceDerivedMessagesV1({
+    locale,
     mode: request.mode,
     registeredContext: assembled.text,
     summaryKeys: baseline.input.kind === 'summary' ? baseline.input.dimensions.map(d => d.dimension) : undefined,
@@ -232,7 +242,7 @@ async function prepareInput(
   })
   const modelInput = messages.map(message => message.content).join('\n')
   const missing = assembled.segments.find(segment => !modelInput.includes(segment.content))
-  if (missing) throw new Error(`参考派生 Agent 登记来源“${missing.label}”未实际进入模型 Prompt。`)
+  if (missing) throw ((sfErrorP03) => new SfProjectCopyError("/source_a5f3992a03a72d1b05d7117c", `参考派生 Agent 登记来源“${sfErrorP03}”未实际进入模型 Prompt。`, {p0: sfErrorP03}))(`${(missing.label)}`)
   return {
     baseline,
     baselineHash: await hashCanonicalValue(baseline),
@@ -241,7 +251,7 @@ async function prepareInput(
     originalReferenceOutputHash: await hashAdoptFieldValueV1(referenceOutputValue(baseline)),
     assembled,
     contextInputHash: await hashCanonicalValue(contextInput(assembled)),
-    promptTemplateHash: await hashCanonicalValue(readReferenceDerivedPromptTemplateSnapshotV1(request.mode, template)),
+    promptTemplateHash: await hashCanonicalValue(readReferenceDerivedPromptTemplateSnapshotV1(request.mode, template, locale)),
     promptHash: await hashCanonicalValue(messages),
     messages,
   }
@@ -253,7 +263,13 @@ function reviewedInputHash(input: PreparedReferenceDerivedInputV1) {
 }
 
 export async function previewReferenceDerivedInputV1(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
-  const prepared = await prepareInput(scope, request)
+  assertRequest(request)
+  const locale = request.instructionLocale ?? getLang()
+  // A preview for an unresolved run must use the same frozen inputs as resume.
+  const latest = request.instructionLocale === undefined ? await readLatestReferenceDerivedRunIdV1(scope, request) : undefined
+  const snapshot = latest && await readAgentRunV1(scope, latest)
+  const stored = snapshot && unresolvedRun(snapshot.run) ? boundRequest(snapshot.contract, request) : undefined
+  const prepared = await prepareInput(scope, stored ?? { ...request, instructionLocale: locale })
   const { baseline } = prepared
   return { inputHash: await reviewedInputHash(prepared), referenceId: baseline.reference.id, title: baseline.reference.title,
     version: baseline.run.version, field: baseline.output.field, active: baseline.run.status === 'active',
@@ -280,7 +296,27 @@ async function append(
 }
 
 function objective(request: ReferenceDerivedRequestV1) {
-  return `为参考分析版本 ${request.runId} 生成可确认的${request.mode === 'summary' ? '已读范围综合' : '角色聚合卡'}`
+  const copy = projectCopyTranslator(request.instructionLocale ?? 'zh-CN')
+  return copy.text('/source_5cc380961749b158adfc2a21', {
+    p0: request.runId, p1: request.mode === 'summary' ? copy.text('/source_6dc3f863ceff95f51ea09dab') : copy.text('/source_1e13b8f4021aafcf64cbb50a'),
+  })
+}
+
+function requestHash(request: ReferenceDerivedRequestV1) {
+  return hashCanonicalValueInTransactionV1({ version: 1, kind: 'reference-derived', request })
+}
+
+// A caller opening a saved run need not know the original UI language. Only
+// accept the exact request committed in the contract, never a guessed locale.
+function boundRequest(stored: AgentRunSnapshotV1['contract'], request: ReferenceDerivedRequestV1) {
+  if (stored.version !== 1 || stored.executionBindings?.length !== 1) return undefined
+  const binding = stored.executionBindings[0]
+  if (binding.stepId !== stepId(request.mode) || binding.skillId !== skillId(request.mode)) return undefined
+  if (stored.runtimeBindingHash === undefined && binding.instructionLocale === undefined) return request
+  if (!isLangCode(binding.instructionLocale)
+    || (request.instructionLocale !== undefined && binding.instructionLocale !== request.instructionLocale)) return undefined
+  const original = { ...request, instructionLocale: binding.instructionLocale }
+  return requestHash(original) === stored.runtimeBindingHash ? original : undefined
 }
 
 function contract(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
@@ -289,6 +325,7 @@ function contract(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
   return {
     version: 1 as const,
     objective: objective(request),
+    runtimeBindingHash: requestHash(request),
     workflowKind: 'generate-verify-revise' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: {
@@ -298,7 +335,7 @@ function contract(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
         { table: 'references', fields: [field], mode: 'author-confirmed' as const },
       ],
     },
-    executionBindings: [{ stepId: stepId(request.mode), ...createAgentSkillExecutionBindingV1(skill) }],
+    executionBindings: [{ stepId: stepId(request.mode), ...createAgentSkillExecutionBindingV1(skill), instructionLocale: request.instructionLocale }],
     budget: {
       capacityPolicy: 'service' as const,
       maxModelCalls: null,
@@ -335,7 +372,12 @@ function isReferenceDerivedRun(contractJson: unknown, mode?: ReferenceDerivedMod
 }
 
 function runMatchesRequest(row: AgentRunRecord, request: ReferenceDerivedRequestV1) {
-  return isReferenceDerivedRun(row.contractJson, request.mode) && row.contractJson.includes(JSON.stringify(objective(request)))
+  if (!isReferenceDerivedRun(row.contractJson, request.mode)) return false
+  const stored: AgentRunSnapshotV1['contract'] = JSON.parse(row.contractJson)
+  const original = boundRequest(stored, request)
+  if (!original) return false
+  // Older contracts only used the canonical Chinese objective as identity.
+  return stored.runtimeBindingHash !== undefined || stored.objective === objective({ mode: request.mode, runId: request.runId })
 }
 
 function unresolvedRun(row: AgentRunRecord) {
@@ -343,38 +385,38 @@ function unresolvedRun(row: AgentRunRecord) {
 }
 
 function assertRequest(value: unknown): asserts value is ReferenceDerivedRequestV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('参考派生 Agent 请求无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_e9f52c135a33d8ee280be0ae", '参考派生 Agent 请求无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['mode', 'runId'], '参考派生 Agent 请求 ')
+  exactKeys(row, ['mode', 'runId', ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : [])], new SfProjectCopyText("/source_f78389052c90c6e5dd1ed8bc",'参考派生 Agent 请求 '))
   if ((row.mode !== 'summary' && row.mode !== 'characters')
     || !Number.isInteger(row.runId) || (row.runId as number) <= 0) {
-    throw new Error('参考派生 Agent 请求不完整。')
+    throw new SfProjectCopyError("/source_b1a3d0a18e85f39ae12697df", '参考派生 Agent 请求不完整。')
   }
 }
 
 function assertBaseline(value: unknown): asserts value is ReferenceDerivedBaselineV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('参考派生 Agent baseline 无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_35892da23ad8242281e95f5c", '参考派生 Agent baseline 无效。')
   const row = value as Record<string, any>
-  exactKeys(row, ['version', 'mode', 'reference', 'run', 'input', 'output'], '参考派生 Agent baseline ')
+  exactKeys(row, ['version', 'mode', 'reference', 'run', 'input', 'output'], new SfProjectCopyText("/source_17863f5e95d8e911fdc89b58",'参考派生 Agent baseline '))
   if (row.version !== 1 || (row.mode !== 'summary' && row.mode !== 'characters')
     || !row.reference || !Number.isInteger(row.reference.id)
     || !row.run || !Number.isInteger(row.run.id)
     || row.run.referenceId !== row.reference.id
     || !row.input || row.input.kind !== row.mode
     || !row.output || row.output.field !== outputField(row.mode)) {
-    throw new Error('参考派生 Agent baseline 不完整。')
+    throw new SfProjectCopyError("/source_1c88db9f4c12730f24569ba9", '参考派生 Agent baseline 不完整。')
   }
 }
 
 async function parseCandidate(value: unknown): Promise<ReferenceDerivedCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('参考派生 Agent 候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_746f0ee7cfafc1b922d5fa99", '参考派生 Agent 候选检查点无效。')
   const row = value as Record<string, any>
   exactKeys(row, [
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'request', 'baseline',
     'baselineHash', 'sourceBaselineHash', 'originalRunOutputHash', 'originalReferenceOutputHash',
     'contextManifestHash', 'contextInputHash', 'promptTemplateHash', 'promptHash', 'modelOutputHash',
     'resultJson', 'resultHash', 'candidateHash', ...(row.execution === undefined ? [] : ['execution']),
-  ], '参考派生 Agent 候选 ')
+  ], new SfProjectCopyText("/source_27c07a0ed3a5fd1e3424c860",'参考派生 Agent 候选 '))
   if (row.version !== 1 || row.kind !== 'reference-derived-candidate' || row.portable !== false
     || ![row.projectId, row.worldId, row.workId].every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
     || ![
@@ -383,7 +425,7 @@ async function parseCandidate(value: unknown): Promise<ReferenceDerivedCandidate
       row.modelOutputHash, row.resultHash, row.candidateHash,
     ].every(isHash)
     || typeof row.resultJson !== 'string') {
-    throw new Error('参考派生 Agent 候选检查点不完整。')
+    throw new SfProjectCopyError("/source_b7d460917c585c8333587dff", '参考派生 Agent 候选检查点不完整。')
   }
   assertRequest(row.request)
   assertBaseline(row.baseline)
@@ -396,26 +438,28 @@ async function parseCandidate(value: unknown): Promise<ReferenceDerivedCandidate
     || await hashAdoptFieldValueV1(runOutputValue(row.baseline)) !== row.originalRunOutputHash
     || await hashAdoptFieldValueV1(referenceOutputValue(row.baseline)) !== row.originalReferenceOutputHash
     || await hashCanonicalValue({ resultJson: row.resultJson }) !== row.resultHash) {
-    throw new Error('参考派生 Agent 候选 baseline 或结果不匹配。')
+    throw new SfProjectCopyError("/source_ceb9e4bc26c4ee0df2a971bd", '参考派生 Agent 候选 baseline 或结果不匹配。')
   }
   if (row.execution !== undefined) {
     const execution = row.execution
-    if (!execution || typeof execution !== 'object' || Array.isArray(execution)) throw new Error('拆书执行证据无效。')
-    exactKeys(execution, ['version', 'kind', 'requestHashes', 'responseHashes', 'ranges', 'resultKind'], '拆书执行证据')
+    if (!execution || typeof execution !== 'object' || Array.isArray(execution)) throw new SfProjectCopyError("/source_06f45422c3ec54f84449d6ae", '拆书执行证据无效。')
+    exactKeys(execution, ['version', 'kind', 'requestHashes', 'responseHashes', 'ranges', 'resultKind'], new SfProjectCopyText("/source_fc3f5b95bc03a280a12dcb78",'拆书执行证据'))
     if (execution.version !== 1 || execution.kind !== 'reference-batch-execution'
       || !['model-response', 'derived-composition'].includes(execution.resultKind)
       || ![execution.requestHashes, execution.responseHashes].every(hashes => Array.isArray(hashes) && hashes.length && hashes.every(isHash))
-      || !Array.isArray(execution.ranges) || !execution.ranges.length) throw new Error('拆书执行证据不完整。')
+      || !Array.isArray(execution.ranges) || !execution.ranges.length) throw new SfProjectCopyError("/source_2fbb18f500e2c69fba14c812", '拆书执行证据不完整。')
     let offset = 0
     for (const range of execution.ranges) {
-      exactKeys(range, ['start', 'end'], '拆书范围')
-      if (range.start !== offset || !Number.isSafeInteger(range.end) || range.end <= offset) throw new Error('拆书执行范围不连续。')
+      exactKeys(range, ['start', 'end'], new SfProjectCopyText("/source_94f987d4cff8848e43553158",'拆书范围'))
+      if (range.start !== offset || !Number.isSafeInteger(range.end) || range.end <= offset) throw new SfProjectCopyError("/source_e5c2525fa73343c3c8882c43", '拆书执行范围不连续。')
       offset = range.end
     }
-    if (offset !== formatReferenceDerivedBaselineV1(row.baseline).length) throw new Error('拆书执行未覆盖完整登记范围。')
+    const locale = row.request.instructionLocale ?? 'zh-CN'
+    await prepareProjectCopyLocale(locale)
+    if (offset !== formatReferenceDerivedBaselineV1(row.baseline, locale).length) throw new SfProjectCopyError("/source_dd2bebbaea274d275aa6ee40", '拆书执行未覆盖完整登记范围。')
   }
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('参考派生 Agent 候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_1ab3b48b9d69b34e39627093", '参考派生 Agent 候选 hash 不匹配。')
   return row as ReferenceDerivedCandidateV1
 }
 
@@ -427,15 +471,15 @@ async function parseState(value: unknown): Promise<{
     && (value as Record<string, unknown>).kind === 'reference-derived-adoption-intent') {
     const row = value as Record<string, any>
     exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash',
-      ...(row.operationFingerprint === undefined ? [] : ['operationFingerprint'])], '参考派生 Agent 采纳意图 ')
+      ...(row.operationFingerprint === undefined ? [] : ['operationFingerprint'])], new SfProjectCopyText("/source_a03af31c4e2f37b88b0dfb91",'参考派生 Agent 采纳意图 '))
     if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)
       || (row.operationFingerprint !== undefined && !isHash(row.operationFingerprint))) {
-      throw new Error('参考派生 Agent 采纳意图不完整。')
+      throw new SfProjectCopyError("/source_ea341e6265f1be5b365f2bf5", '参考派生 Agent 采纳意图不完整。')
     }
     const candidate = await parseCandidate(row.candidate)
     const body = { version: 1 as const, kind: 'reference-derived-adoption-intent' as const, portable: false as const, candidate,
       ...(row.operationFingerprint && { operationFingerprint: row.operationFingerprint }) }
-    if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('参考派生 Agent 采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== row.intentHash) throw new SfProjectCopyError("/source_141eb84c2751ab217f744e7b", '参考派生 Agent 采纳意图 hash 不匹配。')
     return { candidate, intent: row as ReferenceDerivedAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -443,7 +487,7 @@ async function parseState(value: unknown): Promise<{
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('参考派生 Agent 运行缺少可验证检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_b4ae83ec89ff7aea7e7781b8", '参考派生 Agent 运行缺少可验证检查点。')
   return parseState(checkpoint.resumePayload)
 }
 
@@ -455,20 +499,21 @@ function assertCandidateScope(
   if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId
     || candidate.workId !== scope.workId || snapshot.run.projectId !== scope.projectId
     || snapshot.contract.executionBindings?.[0]?.stepId !== stepId(candidate.request.mode)
+    || !boundRequest(snapshot.contract, candidate.request)
     || snapshot.contract.permissions.writeTargets.length !== 2) {
-    throw new Error('参考派生 Agent 候选与当前 World/Work 或运行权限不匹配。')
+    throw new SfProjectCopyError("/source_0099a8751535a5522150cd28", '参考派生 Agent 候选与当前 World/Work 或运行权限不匹配。')
   }
   if (candidate.execution) {
     for (const [kind, hashes] of [['rendered-request', candidate.execution.requestHashes], ['raw-response', candidate.execution.responseHashes]] as const) {
       for (const hash of hashes) if (!snapshot.events.some(event => event.type === 'evidence.artifact.recorded'
-        && event.payload.artifactKind === kind && event.payload.contentHash === hash)) throw new Error('拆书执行原始证据缺失或不属于此运行。')
+        && event.payload.artifactKind === kind && event.payload.contentHash === hash)) throw new SfProjectCopyError("/source_ec80007838dd926bc7f045af", '拆书执行原始证据缺失或不属于此运行。')
     }
   }
   const field = outputField(candidate.request.mode)
   const actual = snapshot.contract.permissions.writeTargets
   if (actual[0]?.table !== 'referenceAnalysisRuns' || !sameValue(actual[0]?.fields, [field])
     || actual[1]?.table !== 'references' || !sameValue(actual[1]?.fields, [field])) {
-    throw new Error('参考派生 Agent 候选与运行写权限不匹配。')
+    throw new SfProjectCopyError("/source_4ebf7af1c7734e9aad0bd60a", '参考派生 Agent 候选与运行写权限不匹配。')
   }
 }
 
@@ -480,7 +525,7 @@ async function repairCandidateEventIfNeeded(
 ): Promise<AgentRunSnapshotV1> {
   const step = snapshot.projection.steps[stepId(candidate.request.mode)]
   if (step?.candidateHash) return snapshot
-  if (step?.status !== 'running') throw new Error('参考派生 Agent 候选事件无法安全重建。')
+  if (step?.status !== 'running') throw new SfProjectCopyError("/source_3a0730ab9905e9baed659b5b", '参考派生 Agent 候选事件无法安全重建。')
   return append(scope, snapshot, 'candidate.persisted', {
     stepId: stepId(candidate.request.mode),
     attempt: 1,
@@ -540,7 +585,7 @@ async function staleBeforeWrite(
     candidateHash: candidate.candidateHash,
     reason: 'reference-derived-source-output-or-prompt-changed',
   }, assertCommit)
-  throw Object.assign(new Error('参考分析版本、派生字段、登记上下文或 Prompt 已变化，请重新生成。'), { snapshot: next })
+  throw Object.assign(new SfProjectCopyError("/source_f9525e88ede89052908eef3f", '参考分析版本、派生字段、登记上下文或 Prompt 已变化，请重新生成。'), { snapshot: next })
 }
 
 export async function generateReferenceDerivedCandidateV1(input: {
@@ -561,7 +606,8 @@ export async function generateReferenceDerivedCandidateV1(input: {
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ReferenceDerivedCandidateV1 }> {
-  if (!input.runAI && !input.aiConfig) throw new Error('参考派生 Agent 缺少 AI 配置。')
+  const selectedLocale = getLang()
+  if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_de0a95b3da3730398fde69cb", '参考派生 Agent 缺少 AI 配置。')
   const category = input.mode === 'summary' ? 'reference.summary' : 'reference.characters'
   const requestMeta = {
     category,
@@ -571,10 +617,16 @@ export async function generateReferenceDerivedCandidateV1(input: {
   }
   const resolution = input.aiConfig ? resolveRequestConfig(input.aiConfig, requestMeta) : undefined
   const effective = resolution ? await prepareModelCapacityV1(resolution.config) : undefined
-  if (!input.runAI && !isAIConfigReady(effective!)) throw new Error(getAIConfigRequiredMessage(effective!))
-  const request: ReferenceDerivedRequestV1 = { mode: input.mode, runId: input.runId }
+  if (!input.runAI && !isAIConfigReady(effective!)) throw getAIConfigRequiredError(effective!)
+  const checkpoint = input.resumeRunId == null ? null : await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.resumeRunId)
+  const state = checkpoint?.resumePayload as { kind?: string; baselineHash?: string; promptHash?: string; promptTemplateHash?: string; request?: ReferenceDerivedRequestV1; state?: StoredReferenceProgressV1 } | null
+  const instructionLocale = input.resumeRunId == null ? selectedLocale : state?.request?.instructionLocale
+  const request: ReferenceDerivedRequestV1 = { mode: input.mode, runId: input.runId,
+    ...(instructionLocale === undefined ? {} : { instructionLocale }) }
   assertRequest(request)
+  const locale = instructionLocale ?? 'zh-CN'
   const prepared = await prepareInput(input.scope, request, effective)
+  const copy = projectCopyTranslator(locale)
   if (input.expectedInputHash !== undefined && input.expectedInputHash !== await reviewedInputHash(prepared)) {
     throw new Error('参考派生输入已在确认期间变化。')
   }
@@ -584,24 +636,27 @@ export async function generateReferenceDerivedCandidateV1(input: {
   let globalProgress: ReferenceGlobalProgressV1 | undefined
   let snapshot: AgentRunSnapshotV1
   if (input.resumeRunId != null) {
-    const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.resumeRunId)
-    const state = checkpoint?.resumePayload as { kind?: string; baselineHash?: string; promptHash?: string; promptTemplateHash?: string; request?: ReferenceDerivedRequestV1; state?: StoredReferenceProgressV1 } | null
     if (!checkpoint || (input.expectedResumeSequence !== undefined && input.expectedResumeSequence !== checkpoint.snapshot.projection.lastSequence)
       || state?.kind !== 'reference-adaptive-progress-v2' || state.baselineHash !== prepared.baselineHash || state.promptHash !== prepared.promptHash || state.promptTemplateHash !== prepared.promptTemplateHash
       || !sameValue(state.request, request) || state.state?.version !== 1
+      || !boundRequest(checkpoint.snapshot.contract, request)
+      || checkpoint.snapshot.contract.objective !== objective(request)
       || checkpoint.snapshot.events.some(event => event.sequence > checkpoint.checkpoint.throughSequence + 1 && event.type === 'model.requested')
-      || checkpoint.snapshot.projection.state !== 'running') throw new Error('此分批检查点存在未知请求、来源变化或模式不匹配，未自动重发。')
+      || checkpoint.snapshot.projection.state !== 'running') throw new SfProjectCopyError("/source_e747e8227a8c7c9593603324", '此分批检查点存在未知请求、来源变化或模式不匹配，未自动重发。')
     snapshot = checkpoint.snapshot
     const restored = await restoreReferenceProgressV1({ scope: input.scope, snapshot, state: state.state!, source: prepared.assembled.text, rootSourceHash: prepared.sourceBaselineHash })
     completed = restored.completed
     globalProgress = restored.globalProgress
   } else {
     const assertCreation = input.assertRunCreationAuthority
+    // A language change may not authorize a duplicate run for this lane.
+    const lane = { mode: request.mode, runId: request.runId }
+    if (assertCreation) await prepareProjectCopyLocale('zh-CN')
     snapshot = await createAgentRunV1({ scope: input.scope, contract: contract(input.scope, request), initialize: assertCreation && {
       tables: [], async record(created, transaction) {
         await Dexie.waitFor(assertCreation(transaction))
         const existing = await transaction.table<AgentRunRecord, number>(db.agentRuns.name).where('projectId').equals(input.scope.projectId)
-          .filter(row => row.id !== created.run.id && row.workId === input.scope.workId && unresolvedRun(row) && runMatchesRequest(row, request)).first()
+          .filter(row => row.id !== created.run.id && row.workId === input.scope.workId && unresolvedRun(row) && runMatchesRequest(row, lane)).first()
         if (existing) throw new Error('此参考版本的同类原生运行仍待处理。')
         return created
       },
@@ -623,7 +678,7 @@ export async function generateReferenceDerivedCandidateV1(input: {
     assembled: prepared.assembled,
     readerVersion: 'reference-derived-context-v1',
   }) : { manifestHash: snapshot.events.flatMap(event => event.type === 'context.assembled' ? [event.payload.manifestHash] : [])[0] }
-  if (!manifest.manifestHash) throw new Error('原分批上下文回执缺失。')
+  if (!manifest.manifestHash) throw new SfProjectCopyError("/source_d952f33e4c1c5aa78f56eee4", '原分批上下文回执缺失。')
   if (input.resumeRunId == null) snapshot = await append(input.scope, snapshot, 'context.assembled', {
     stepId: currentStepId,
     attempt: 1,
@@ -652,13 +707,13 @@ export async function generateReferenceDerivedCandidateV1(input: {
         snapshot = await recordCreationNativeRequestV1({ snapshot, request: recorded.request, binding })
       }, beforeModelDispatch: async () => {
         const live = await readReferenceDerivedBaselineV1({ scope: input.scope, runId: input.runId, mode: input.mode })
-        if (await hashCanonicalValue(live) !== prepared.baselineHash) throw new Error('拆书来源或目标版本已变化，未发送后续批次。')
+        if (await hashCanonicalValue(live) !== prepared.baselineHash) throw new SfProjectCopyError("/source_02947c5474ea6d232763b5f8", '拆书来源或目标版本已变化，未发送后续批次。')
         if (input.assertBeforeModel) {
           const current = await readAgentRunV1(input.scope, snapshot.run.id)
           if (current.projection.state !== 'running' || current.projection.lastSequence !== snapshot.projection.lastSequence) {
             throw new Error('参考派生运行已在请求发出前变化。')
           }
-          if (await hashCanonicalValue(readReferenceDerivedPromptTemplateSnapshotV1(input.mode, readReferenceDerivedPromptTemplateV1(input.mode)))
+          if (await hashCanonicalValue(readReferenceDerivedPromptTemplateSnapshotV1(input.mode, readReferenceDerivedPromptTemplateV1(input.mode, locale), locale))
             !== prepared.promptTemplateHash) throw new Error('参考派生 Prompt 已在确认后变化。')
           await input.assertBeforeModel(effective)
         }
@@ -705,10 +760,12 @@ export async function generateReferenceDerivedCandidateV1(input: {
     inputLimit: effective ? referenceServiceInputLimit(effective) : null,
     messages: selection => selection.start === 0 && selection.end === selection.sourceLength
       ? prepared.messages
-      : buildReferenceDerivedMessagesV1({ mode: input.mode,
+      : buildReferenceDerivedMessagesV1({ mode: input.mode, locale,
           summaryKeys: prepared.baseline.input.kind === 'summary' ? prepared.baseline.input.dimensions.map(d => d.dimension) : undefined,
-          registeredContext: referenceSelectionContextV1(selection) + '\n登记维度：' +
-            (prepared.baseline.input.kind === 'summary' ? prepared.baseline.input.dimensions.map(d => d.dimension).join('、') : 'characters'),
+          registeredContext: copy.text('/source_ee09026e64f2c52a91d79517', {
+            p0: referenceSelectionContextV1(selection, locale),
+            p1: prepared.baseline.input.kind === 'summary' ? prepared.baseline.input.dimensions.map(d => d.dimension).join(locale === 'zh-CN' ? '、' : ', ') : 'characters',
+          }),
         }),
     invoke,
   })
@@ -717,9 +774,9 @@ export async function generateReferenceDerivedCandidateV1(input: {
     reviewing = true
     const keys = prepared.baseline.input.kind === 'summary'
       ? prepared.baseline.input.dimensions.map(d => d.dimension) : ['characterCraft']
-    const reviewed = await reviewReferenceAcrossBatchesV1({ answers, resume: globalProgress,
+    const reviewed = await reviewReferenceAcrossBatchesV1({ answers, resume: globalProgress, locale,
       inputLimit: effective ? referenceServiceInputLimit(effective) : null, invoke,
-      messages: selection => buildReferenceCrossRangeMessagesV1(selection, keys),
+      messages: selection => buildReferenceCrossRangeMessagesV1(selection, keys, locale),
       checkpoint: async progress => {
         const stored = await storeReferenceProgressV1({ scope: input.scope, snapshot, stepId: currentStepId, completed: answers, globalProgress: progress })
         snapshot = stored.snapshot
@@ -731,20 +788,20 @@ export async function generateReferenceDerivedCandidateV1(input: {
       },
     })
     const value: unknown = JSON.parse(reviewed)
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('跨范围综合协议错误。')
-    exactKeys(value as Record<string, unknown>, keys, '跨范围综合')
-    if (!Object.values(value).every(text => typeof text === 'string' && text.trim())) throw new Error('跨范围综合缺失内容。')
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_702f8c324e0fd39bf1a5895a", '跨范围综合协议错误。')
+    exactKeys(value as Record<string, unknown>, keys, new SfProjectCopyText("/source_cdbf4d5dfa3039f71b741181",'跨范围综合'))
+    if (!Object.values(value).every(text => typeof text === 'string' && text.trim())) throw new SfProjectCopyError("/source_ddf7b826bac25c7c6d8371bf", '跨范围综合缺失内容。')
     globalReview = value as Record<string, string>
   }
   if (answers.length === 1) raw = answers[0].raw
   else if (input.mode === 'summary' && prepared.baseline.input.kind === 'summary') {
     const complete: Record<string, string> = {}
-    for (const dimension of prepared.baseline.input.dimensions) complete[dimension.dimension] = `【跨范围关系综合（原分批证据完整附后）】\n${globalReview?.[dimension.dimension] ?? ''}\n`
+    for (const dimension of prepared.baseline.input.dimensions) complete[dimension.dimension] = copy.text('/source_b511a79671be0cfc69d77238', { p0: globalReview?.[dimension.dimension] ?? '' })
     for (const answer of answers) {
       const parsed = parseReferenceDerivedResultStrictV1('summary', answer.raw, prepared.baseline)
-      if (parsed.mode !== 'summary') throw new Error('综合模式错误')
+      if (parsed.mode !== 'summary') throw new SfProjectCopyError("/source_7d248f0d79ab9220704c5b3f", '综合模式错误')
       for (const [key, value] of Object.entries(parsed.value)) {
-        complete[key] += `【完整分批综合：来源字符 ${answer.selection.start}—${answer.selection.end}；跨批解释参见关系综合；原始分批观察完整保留】\n${value}\n`
+        complete[key] += copy.text('/source_daa1e156f1a1a88ad1637e22', { p0: answer.selection.start, p1: answer.selection.end, p2: value })
       }
     }
     raw = JSON.stringify(complete)
@@ -752,16 +809,16 @@ export async function generateReferenceDerivedCandidateV1(input: {
     const cards: Array<{ name: string; role: string; summary: string; analysis: string }> = []
     for (const answer of answers) {
       const parsed = parseReferenceDerivedResultStrictV1('characters', answer.raw, prepared.baseline)
-      if (parsed.mode !== 'characters') throw new Error('人物模式错误')
+      if (parsed.mode !== 'characters') throw new SfProjectCopyError("/source_99d016b778debd1496a876ac", '人物模式错误')
       for (const card of parsed.value) cards.push({ ...card,
         name: card.name,
-        analysis: `【登记分析范围 ${answer.selection.start}—${answer.selection.end}】原始称谓：${card.name}。跨批身份须按证据确认，不据同名强行合并。\n${card.analysis}\n【全局人物关系参考；不自动确认本卡身份】\n${globalReview?.characterCraft ?? ''}`,
+        analysis: copy.text('/source_8b4a70f9b7c61a98b85c910a', { p0: answer.selection.start, p1: answer.selection.end, p2: card.name, p3: card.analysis, p4: globalReview?.characterCraft ?? '' }),
       })
     }
     const identities = new Map<string, number>()
     const identityKey = (name: string) => name.replace(/[\s·・\-—_]+/g, '').toLocaleLowerCase()
     for (const card of cards) identities.set(identityKey(card.name), (identities.get(identityKey(card.name)) ?? 0) + 1)
-    cards.forEach((card, index) => { if ((identities.get(identityKey(card.name)) ?? 0) > 1) card.name += `【身份待核实·分组${index + 1}】` })
+    cards.forEach((card, index) => { if ((identities.get(identityKey(card.name)) ?? 0) > 1) card.name += copy.text('/source_a4b68eecafe56ba4698b6f0c', { p0: index + 1 }) })
     raw = JSON.stringify({ characters: cards })
   }
   let resultJson: string
@@ -897,10 +954,14 @@ export async function readRecoverableReferenceDerivedRunV1(input: {
 
 /** Read exactly one native lane. Discovery does not repair events or change the run. */
 export async function readReferenceDerivedRunV1(scope: WorkspaceScope, runId: number, request: ReferenceDerivedRequestV1) {
+  assertRequest(request)
   const snapshot = await readAgentRunV1(scope, runId)
-  if (snapshot.contract.objective !== objective(request) || snapshot.contract.executionBindings?.[0]?.stepId !== stepId(request.mode)) {
+  const original = boundRequest(snapshot.contract, request)
+  if (original) await prepareProjectCopyLocale(original.instructionLocale ?? 'zh-CN')
+  if (!original || snapshot.contract.objective !== objective(original) || snapshot.contract.executionBindings?.[0]?.stepId !== stepId(original.mode)) {
     throw new Error('参考派生运行不属于该分析版本或模式。')
   }
+  request = original
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   const progress = checkpoint?.resumePayload as { kind?: string; request?: ReferenceDerivedRequestV1; baselineHash?: string;
     promptHash?: string; promptTemplateHash?: string } | null
@@ -926,6 +987,8 @@ export async function readReferenceDerivedRunV1(scope: WorkspaceScope, runId: nu
 }
 
 export async function readLatestReferenceDerivedRunIdV1(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
+  assertRequest(request)
+  await prepareProjectCopyLocale('zh-CN')
   const rows = (await readOwnedRows<AgentRunRecord>(scope, 'agentRuns', { owner: 'work' }))
     .filter(row => runMatchesRequest(row, request)).sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
   return (rows.find(unresolvedRun) ?? rows[0])?.id
@@ -960,7 +1023,7 @@ async function writeFieldWithCas(input: {
   })
   if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
     || result.fkErrors.length || result.skipped.length) {
-    throw new Error(result.skipped[0]?.reason ?? '字段校验未通过')
+    throw new ProjectCopyDiagnosticError(result.skipped[0]?.reason ?? new SfProjectCopyText('/source_e56d8065c8109463f550292d', '字段校验未通过'))
   }
 }
 
@@ -1002,7 +1065,7 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
         candidateHash: candidate.candidateHash,
         reason: 'reference-derived-terminal-evidence-stale',
       })
-      throw new Error('参考派生 Agent 完成回执已过期。')
+      throw new SfProjectCopyError("/source_c016b818c98f0dfbb1d484cb", '参考派生 Agent 完成回执已过期。')
     }
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   }
@@ -1026,13 +1089,13 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
     snapshot = saved.snapshot
     await input.onDurableBoundary?.('intent.checkpoint', snapshot)
   }
-  if (!intent) throw new Error('参考派生 Agent 采纳缺少冻结意图。')
+  if (!intent) throw new SfProjectCopyError("/source_fd8c7d51de46cb4e28cf1e47", '参考派生 Agent 采纳缺少冻结意图。')
   const assertFieldCommit: AssertAuthority | undefined = assertCommit && (async transaction => {
     if (!transaction) throw new Error('参考派生安全写入需要原生事务。')
     await assertCommit(transaction)
-    const { mode, runId } = candidate.request
+    const { mode, runId, instructionLocale: locale = 'zh-CN' } = candidate.request
     const baseline = await readReferenceDerivedBaselineV1({ scope: input.scope, mode, runId, transaction })
-    const prompt = readReferenceDerivedPromptTemplateSnapshotV1(mode, readReferenceDerivedPromptTemplateV1(mode))
+    const prompt = readReferenceDerivedPromptTemplateSnapshotV1(mode, readReferenceDerivedPromptTemplateV1(mode, locale), locale)
     if (hashCanonicalValueInTransactionV1(sourceBaseline(baseline)) !== candidate.sourceBaselineHash
       || hashCanonicalValueInTransactionV1(prompt) !== candidate.promptTemplateHash) throw new Error('参考派生的登记来源或 Prompt 已变化。')
   })
@@ -1055,13 +1118,13 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh) {
     await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-source-changed-after-confirmation', assertCommit)
-    throw new Error('参考派生 Agent 冻结后上游输入已变化，正式写入已停止。')
+    throw new SfProjectCopyError("/source_15a1b2d04dee671a11f8c03e", '参考派生 Agent 冻结后上游输入已变化，正式写入已停止。')
   }
   const field = outputField(candidate.request.mode)
   if (!evidence.runMatches) {
     if (!evidence.originalRunFresh) {
       await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-run-field-diverged', assertCommit)
-      throw new Error('参考分析版本派生字段已变化，正式写入已停止。')
+      throw new SfProjectCopyError("/source_04c2f5c56c7390335d79b36e", '参考分析版本派生字段已变化，正式写入已停止。')
     }
     try {
       await writeFieldWithCas({
@@ -1077,7 +1140,7 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
       evidence = await currentEvidence(input.scope, candidate)
       if (!evidence.runMatches) {
         if (!assertCommit) await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-run-write-rejected')
-        throw new Error(`参考分析版本写入失败：${error instanceof Error ? error.message : String(error)}。`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_462a0e6b9e5a73e77e156096", `参考分析版本写入失败：${sfErrorP02}。`, {p0: sfErrorP02}))(`${(error instanceof Error ? error.message : String(error))}`)
       }
     }
     await input.onDurableBoundary?.('formal.run-written', snapshot)
@@ -1085,12 +1148,12 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh) {
     await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-source-changed-before-projection', assertCommit)
-    throw new Error('参考派生 Agent 写入版本后来源状态变化，当前投影已停止。')
+    throw new SfProjectCopyError("/source_29322bf0cee29f8da2746966", '参考派生 Agent 写入版本后来源状态变化，当前投影已停止。')
   }
   if (candidate.baseline.run.status === 'active' && !evidence.projectionMatches) {
     if (!evidence.originalReferenceFresh) {
       await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-projection-field-diverged', assertCommit)
-      throw new Error('当前参考资料激活投影已变化，正式写入已停止。')
+      throw new SfProjectCopyError("/source_678d58a6ef4ef790bcb90d92", '当前参考资料激活投影已变化，正式写入已停止。')
     }
     try {
       await writeFieldWithCas({
@@ -1106,7 +1169,7 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
       evidence = await currentEvidence(input.scope, candidate)
       if (!evidence.projectionMatches) {
         if (!assertCommit) await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-projection-write-rejected')
-        throw new Error(`参考资料激活投影写入失败：${error instanceof Error ? error.message : String(error)}。`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_4e45f4b61db72e48acb83ae9", `参考资料激活投影写入失败：${sfErrorP0}。`, {p0: sfErrorP0}))(`${(error instanceof Error ? error.message : String(error))}`)
       }
     }
     await input.onDurableBoundary?.('formal.projection-written', snapshot)
@@ -1114,7 +1177,7 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.postMatches) {
     await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-formal-write-incomplete', assertCommit)
-    throw new Error('参考派生 Agent 正式写入未完整收敛。')
+    throw new SfProjectCopyError("/source_02330c0cbb21a483719454c3", '参考派生 Agent 正式写入未完整收敛。')
   }
   await input.onDurableBoundary?.('formal.written', snapshot)
   if (!hasEvent(snapshot, 'adoption.committed')) {
@@ -1150,7 +1213,7 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh || !evidence.postMatches) {
     await pauseUnsafeRun(input.scope, snapshot, 'reference-derived-terminal-evidence-stale', assertCommit)
-    throw new Error('参考派生 Agent 终验时正式状态或输入证据已变化。')
+    throw new SfProjectCopyError("/source_6d28aba5e793f03935d4734e", '参考派生 Agent 终验时正式状态或输入证据已变化。')
   }
   const postStateHash = await hashCanonicalValue({
     runId: candidate.request.runId,
@@ -1190,7 +1253,7 @@ export async function rejectReferenceDerivedCandidateV1(input: ReferenceDerivedD
   snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate, input.assertCommitAuthority)
   const rejected = snapshot.projection.steps[stepId(candidate.request.mode)]?.confirmation === 'reject'
   if ((!rejected && snapshot.projection.state !== 'awaiting_confirmation') || intent) {
-    throw new Error('参考派生 Agent 候选不在可拒绝状态。')
+    throw new SfProjectCopyError("/source_2cd9e204441c4996906cc843", '参考派生 Agent 候选不在可拒绝状态。')
   }
   if (!rejected) snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: stepId(candidate.request.mode),
@@ -1206,11 +1269,11 @@ export async function abandonReferenceDerivedRunV1(input: ReferenceDerivedDecisi
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   assertReviewedDecision(input, snapshot)
   if (!['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
-    throw new Error('参考派生 Agent 运行不在可放弃状态。')
+    throw new SfProjectCopyError("/source_92601e7ef5024dd29c1834bb", '参考派生 Agent 运行不在可放弃状态。')
   }
   const state = await latestState(input.scope, input.runId).catch(() => null)
   if (state?.intent || Object.values(snapshot.projection.steps).some(step => step.confirmation === 'adopt')) {
-    throw new Error('参考派生 Agent 采纳意图已冻结，不能取消；请继续写入与终验。')
+    throw new SfProjectCopyError("/source_9d5b3ba2f442d3ecce157faa", '参考派生 Agent 采纳意图已冻结，不能取消；请继续写入与终验。')
   }
   return append(input.scope, snapshot, 'run.cancelled', {
     reason: 'author-abandoned-reference-derived-run', operationFingerprint: input.operationFingerprint,

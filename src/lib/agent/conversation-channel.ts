@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { AgentConversation, AgentEvent, AgentEventKind, WorkspaceScope, WorldOwnerScope } from '../types'
@@ -33,12 +34,12 @@ function stampChannel<T>(scope: AgentAuthorChannelScopeV1, table: string, row: T
   return stampNewRecord(scope, table, row, { owner: 'world' })
 }
 function assertWorldChannel(scope: AgentAuthorChannelScopeV1, purpose: string, worldGroupId: number | null) {
-  if (purpose !== HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1 && purpose !== WORLD_HISTORY_MASTER_PURPOSE_V1) throw new Error('World 对话只开放历史作者入口。')
+  if (purpose !== HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1 && purpose !== WORLD_HISTORY_MASTER_PURPOSE_V1) throw new SfProjectCopyError("/source_8a01e3fba4c662e99deae8d5", 'World 对话只开放历史作者入口。')
   return resolveWorldAuthoringOwnershipV1({ projectId: scope.projectId, worldId: scope.worldId }, Dexie.currentTransaction ?? undefined).then(({ project }) => {
-    if (project.enableMultiWorld && worldGroupId == null) throw new Error('请选择具体历史分区。')
+    if (project.enableMultiWorld && worldGroupId == null) throw new SfProjectCopyError("/source_81ad238a671f52255fa8c8e6", '请选择具体历史分区。')
     if (worldGroupId == null) return
     return db.worldGroups.get(worldGroupId).then(group => assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })).then(valid => {
-      if (!valid) throw new Error('World 历史对话分区越界。')
+      if (!valid) throw new SfProjectCopyError("/source_33be3b9a896d43299c41f3d5", 'World 历史对话分区越界。')
     })
   })
 }
@@ -73,9 +74,9 @@ export async function getOrCreateAgentConversation(input: {
 }, ownerTransaction?: Transaction): Promise<AgentConversation> {
   const scope = input.scope ?? await resolveScope({ projectId: input.projectId })
   const purpose = input.purpose.trim()
-  if (!purpose) throw new Error('Agent 对话必须声明稳定 purpose。')
+  if (!purpose) throw new SfProjectCopyError("/source_11c6be2e34803d06f690cf68", 'Agent 对话必须声明稳定 purpose。')
   const getOrCreate = async (transaction: Transaction) => {
-    if (input.projectId !== scope.projectId) throw new Error('Agent 对话项目与 scope 不一致。')
+    if (input.projectId !== scope.projectId) throw new SfProjectCopyError("/source_ad443cf88adc088193cc1e4a", 'Agent 对话项目与 scope 不一致。')
     // Work adoption may own a Dexie.waitFor transaction. Preserve its original
     // await sequence; even an empty async World check can stall that caller.
     if (!isWorkAuthorChannelScopeV1(scope)) await assertWorldChannel(scope, purpose, input.worldGroupId)
@@ -150,20 +151,20 @@ export async function appendAgentEvent(input: {
     if (input.authority) await input.authority.assertCommitAuthority(transaction)
     const conversation = await conversations.get(input.conversationId)
     if (!conversation || input.projectId !== scope.projectId || !await channelMatches(scope, 'agentConversations', conversation)) {
-      throw new Error('Agent 对话不存在或不属于当前 scope。')
+      throw new SfProjectCopyError("/source_519e23df3c7b3f015feafd5a", 'Agent 对话不存在或不属于当前 scope。')
     }
     if (!isWorkAuthorChannelScopeV1(scope)) await assertWorldChannel(scope, conversation.purpose, conversation.worldGroupId ?? null)
     if (!isWorkAuthorChannelScopeV1(scope) && conversation.purpose === HISTORY_KEYWORD_DRAFT_CHANNEL_PURPOSE_V1 && (input.kind !== 'message' || input.role !== 'user' || input.durableRunId != null)) {
-      throw new Error('World 历史草稿仅保存作者消息，不接受模型候选或借用作品 Run。')
+      throw new SfProjectCopyError("/source_8bf3f38ca0ec72e695873fca", 'World 历史草稿仅保存作者消息，不接受模型候选或借用作品 Run。')
     }
     if (!isWorkAuthorChannelScopeV1(scope) && conversation.purpose === WORLD_HISTORY_MASTER_PURPOSE_V1) {
       const payloadRunId = input.payload && typeof input.payload === 'object' ? Reflect.get(input.payload, 'runId') : undefined
       const runId = input.durableRunId ?? (input.kind === 'confirmation' ? payloadRunId : undefined)
-      if ((input.kind === 'candidate' || input.kind === 'confirmation') && runId == null) throw new Error('World 历史候选及确认必须绑定原 Run。')
+      if ((input.kind === 'candidate' || input.kind === 'confirmation') && runId == null) throw new SfProjectCopyError("/source_5571fe1707cf47241f48cc0c", 'World 历史候选及确认必须绑定原 Run。')
       if (runId != null) {
         const run = Number.isSafeInteger(runId) ? await db.agentRuns.get(runId) : undefined
         if (!run || !await channelMatches(scope, 'agentRuns', run) || run.conversationId !== input.conversationId
-          || (run.worldGroupId ?? null) !== (conversation.worldGroupId ?? null)) throw new Error('World 历史消息与原 Run 身份不一致。')
+          || (run.worldGroupId ?? null) !== (conversation.worldGroupId ?? null)) throw new SfProjectCopyError("/source_e953afda9043242df471f553", 'World 历史消息与原 Run 身份不一致。')
       }
     }
     const candidates = await events

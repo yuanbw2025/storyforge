@@ -599,6 +599,12 @@ describe('SFQA-108 content and current activation', () => {
     // The clone is visible before the override write and store reload finish.
     await vi.waitFor(() => expect(document.body.textContent).toContain('已另存为「作者模板（我的微调）」'))
     await vi.waitFor(async () => expect(await db.promptTemplates.count()).toBe(2))
+    // Wait for the dialog's whole clone-and-save operation, not its intermediate row.
+    await vi.waitFor(async () => {
+      const copy = (await db.promptTemplates.toArray()).find(item => item.id !== original)
+      expect(copy?.systemPrompt).toBe('OVERRIDE')
+      expect(copy?.parameters?.find(item => item.key === 'tone')?.default).toBe('warm')
+    })
     const copy = (await db.promptTemplates.toArray()).find(item => item.id !== original)!
     expect(copy).toMatchObject({ scope: 'user', isActive: false, parentId: original, systemPrompt: 'OVERRIDE' })
     expect(copy.parameters?.find(item => item.key === 'tone')?.default).toBe('warm')

@@ -1,3 +1,5 @@
+import { changeLanguage } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -87,6 +89,14 @@ describe('032-L1-d-CHAR candidate review same-name hint', () => {
     expect(SAME_NAME_CONFLICT_RULES_V1.characterAppend.length).toBeGreaterThan(0)
     expect(host.textContent).not.toContain('候选角色「白岚」')
     expect(host.textContent).not.toContain('「苏茴」')
+    try {
+      await act(async () => { await changeLanguage('en') })
+      const status = host.querySelector('[role="status"]')!.textContent!
+      expect(status).toContain('林昭')
+      expect(status).toContain(projectCopyTranslator('en').text('/source_f2c05b386b39c8819527cd06'))
+      expect(status).toContain(projectCopyTranslator('en').text('/source_22ea92b5b7c421ab2fd9fe23'))
+      expect(status.split('林昭').join('')).not.toMatch(/\p{Script=Han}|\/source_/u)
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
   })
 
   it('shows a same-name outline title drawn from the parsed candidate result', async () => {

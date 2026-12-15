@@ -1,3 +1,7 @@
+import { isLangCode, type LangCode } from '../../i18n/catalog'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { MessageContractError } from '../../i18n/message-contract.mjs'
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseChapterOutlineOutput } from '../ai/parse-outline-output'
 import Dexie, { type Transaction } from 'dexie'
 import {
@@ -88,6 +92,8 @@ export interface OutlineGenerationCandidatePayloadV1 {
   stepId: string
   operation: string
   candidateHash: string
+  /** Captured request locale for new Markdown interpretation; absent keeps legacy bytes. */
+  parserLocale?: LangCode
   batch?: OutlineGenerationBatchRefV1
   chunked?: ChunkedOutlineCandidateRefV1
   /** Absent on candidates created before WEH-0C. */
@@ -175,26 +181,29 @@ export async function persistOutlineGenerationCandidateV1(input: {
   request: OutlineGenerationRequest
   durable: GenerationNodeDurableTraceV1
   output: string
+  parserLocale?: LangCode
   batch?: OutlineGenerationBatchRefV1
   chunked?: ChunkedOutlineCandidateRefV1
   contentRevision?: WorkspaceContentRevisionVectorV1
 }): Promise<OutlineGenerationCandidateV1 | null> {
   if (!input.output.trim()) return null
+  if (input.parserLocale !== undefined && !isLangCode(input.parserLocale)) throw new MessageContractError('I18N_UNSUPPORTED_LOCALE', String(input.parserLocale), '')
+  if (input.parserLocale) await prepareProjectCopyLocale(input.parserLocale)
   const batch = input.batch == null ? null : parseOutlineGenerationBatchRef(input.batch)
-  if (input.batch != null && !batch) throw new Error('批量章纲候选引用不符合受控结构')
+  if (input.batch != null && !batch) throw new SfProjectCopyError("/source_fec638b1b673a09df441751c", '批量章纲候选引用不符合受控结构')
   if (input.chunked) {
     const ref = input.chunked
-    if (!validChunkedRef(ref)) throw new Error('精细章纲候选来源不合法')
+    if (!validChunkedRef(ref)) throw new SfProjectCopyError("/source_f1be32b4c680bb3c2e62adf1", '精细章纲候选来源不合法')
     let prefix: ReturnType<typeof parseChapterOutlineOutput> = []
     if (ref.predecessorRunId != null) {
       const previous = await readOutlineGenerationCandidateV1(input.scope, ref.predecessorRunId)
       if (!previous?.chunked || previous.chunked.sessionId !== ref.sessionId
         || previous.chunked.blockIndex + 1 !== ref.blockIndex
         || previous.operation !== encodeGenerationOperation(input.request)
-        || previous.worldGroupId !== input.durable.projection().worldGroupId) throw new Error('精细章纲前序候选不匹配')
-      prefix = parseChapterOutlineOutput(previous.output)
+        || previous.worldGroupId !== input.durable.projection().worldGroupId) throw new SfProjectCopyError("/source_5860b8308300a51763cc6aae", '精细章纲前序候选不匹配')
+      prefix = parseChapterOutlineOutput(previous.output, previous.parserLocale)
     }
-    if (input.output !== JSON.stringify([...prefix, ...parseChapterOutlineOutput(ref.rawOutput)])) throw new Error('精细章纲合并结果与原始响应不一致')
+    if (input.output !== JSON.stringify([...prefix, ...parseChapterOutlineOutput(ref.rawOutput, input.parserLocale)])) throw new SfProjectCopyError("/source_58d964e3ea8eacd950031439", '精细章纲合并结果与原始响应不一致')
   }
   const candidateHash = await hashCanonicalValue(input.output)
   const operation = encodeGenerationOperation(input.request)
@@ -205,6 +214,7 @@ export async function persistOutlineGenerationCandidateV1(input: {
     stepId: input.durable.stepId,
     operation,
     candidateHash,
+    ...(input.parserLocale ? { parserLocale: input.parserLocale } : {}),
     ...(batch ? { batch } : {}),
     ...(input.chunked ? { chunked: input.chunked } : {}),
     ...(input.contentRevision ? { contentRevision: input.contentRevision } : {}),
@@ -224,7 +234,7 @@ export async function persistOutlineGenerationCandidateV1(input: {
         scope: input.scope,
       }),
   })
-  if (!candidateEvent.id) throw new Error('大纲候选持久化后缺少事件 ID')
+  if (!candidateEvent.id) throw new SfProjectCopyError("/source_fd93ea10d67c3dd6921ad9c3", '大纲候选持久化后缺少事件 ID')
   return {
     ...payload,
     projectId: input.scope.projectId,
@@ -298,6 +308,7 @@ function parseOutlineCandidatePayload(event: AgentEvent): OutlineGenerationCandi
     || payload.stepId !== payload.operation
     || typeof payload.candidateHash !== 'string'
     || !/^[a-f0-9]{64}$/.test(payload.candidateHash)
+    || (payload.parserLocale !== undefined && !isLangCode(payload.parserLocale))
     || (payload.chunked != null && !validChunkedRef(payload.chunked))
     || (payload.batch != null && !batch)
   ) return null
@@ -408,7 +419,7 @@ async function resolveOutlineCandidate(input: OutlineGenerationCandidateV1): Pro
   if (
     snapshot.run.conversationId !== input.conversationId
     || (snapshot.run.worldGroupId ?? null) !== input.worldGroupId
-  ) throw new Error('大纲候选与运行 scope 不匹配')
+  ) throw new SfProjectCopyError("/source_7bf357988b357267c93db2d2", '大纲候选与运行 scope 不匹配')
   const event = (await readAgentEvents(input.conversationId, scope))
     .find(row => row.id === input.candidateEventId)
   const payload = event ? parseOutlineCandidatePayload(event) : null
@@ -418,11 +429,12 @@ async function resolveOutlineCandidate(input: OutlineGenerationCandidateV1): Pro
     || payload.runId !== input.runId
     || payload.stepId !== input.stepId
     || payload.candidateHash !== input.candidateHash
+    || payload.parserLocale !== input.parserLocale
     || await Dexie.waitFor(hashCanonicalValue(event.content)) !== input.candidateHash
     || await Dexie.waitFor(hashCanonicalValue(payload.batch ?? null)) !== await Dexie.waitFor(hashCanonicalValue(input.batch ?? null))
     || await Dexie.waitFor(hashCanonicalValue(payload.contentRevision ?? null)) !== await Dexie.waitFor(hashCanonicalValue(input.contentRevision ?? null))
-  ) throw new Error('大纲候选正文或来源证据已损坏')
-  if (payload.chunked && !(await candidateForSnapshot(scope, snapshot))) throw new Error('精细章纲的原始响应或前序证据已损坏')
+  ) throw new SfProjectCopyError("/source_406708fa13b83fda930042bf", '大纲候选正文或来源证据已损坏')
+  if (payload.chunked && !(await candidateForSnapshot(scope, snapshot))) throw new SfProjectCopyError("/source_42147fde48991e1cc806b5e0", '精细章纲的原始响应或前序证据已损坏')
   return { scope, snapshot, event }
 }
 
@@ -467,6 +479,7 @@ async function candidateForSnapshot(
       || payload.candidateHash !== step.candidateHash
       || await hashCanonicalValue(event.content) !== payload.candidateHash
     ) continue
+    if (payload.parserLocale) await prepareProjectCopyLocale(payload.parserLocale)
     if (payload.chunked) {
       const ref = payload.chunked
       const rawHash = await hashCanonicalValue(ref.rawOutput)
@@ -477,9 +490,9 @@ async function candidateForSnapshot(
         if (!previous?.chunked || previous.chunked.sessionId !== ref.sessionId || previous.chunked.blockTotal !== ref.blockTotal
           || previous.chunked.blockIndex + 1 !== ref.blockIndex || previous.operation !== payload.operation
           || previous.worldGroupId !== (snapshot.run.worldGroupId ?? null)) continue
-        prefix = parseChapterOutlineOutput(previous.output)
+        prefix = parseChapterOutlineOutput(previous.output, previous.parserLocale)
       }
-      if (event.content !== JSON.stringify([...prefix, ...parseChapterOutlineOutput(ref.rawOutput)])) continue
+      if (event.content !== JSON.stringify([...prefix, ...parseChapterOutlineOutput(ref.rawOutput, payload.parserLocale)])) continue
     }
     return {
       ...payload,
@@ -610,11 +623,11 @@ async function freezeOutlineAdoption(candidate: OutlineGenerationCandidateV1, in
   },
 ) {
   const step = snapshot.projection.steps[candidate.stepId]
-  if (!step) throw new Error('大纲候选对应步骤不存在')
+  if (!step) throw new SfProjectCopyError("/source_7029485244a4d8ca65459778", '大纲候选对应步骤不存在')
   const parsedIntent = intent == null ? null : parseOutlineAdoptionIntent(intent)
-  if (intent != null && !parsedIntent) throw new Error('大纲采纳计划不符合受控结构')
+  if (intent != null && !parsedIntent) throw new SfProjectCopyError("/source_d404834e983ae042706c4d67", '大纲采纳计划不符合受控结构')
   if (parsedIntent && !adoptionIntentMatchesCandidate(candidate, parsedIntent)) {
-    throw new Error('大纲采纳计划与候选生成目标不匹配')
+    throw new SfProjectCopyError("/source_66cc3638771497a8d50a17b3", '大纲采纳计划与候选生成目标不匹配')
   }
   const intentHash = parsedIntent == null ? undefined : options?.intentHash ?? await Dexie.waitFor(hashCanonicalValue(parsedIntent))
   const adoptionStarted = snapshot.events.find(event => (
@@ -634,12 +647,12 @@ async function freezeOutlineAdoption(candidate: OutlineGenerationCandidateV1, in
     && adoptionStarted?.type === 'adoption.started'
   ) {
     if (intentHash != null && adoptionStarted.payload.intentHash !== intentHash) {
-      throw new Error('已确认候选的采纳计划与当前计划不一致')
+      throw new SfProjectCopyError("/source_9288498fc468016a6b0db780", '已确认候选的采纳计划与当前计划不一致')
     }
     if (operationFingerprint) await recordConfirmation()
     return
   }
-  if (step.status !== 'awaiting_confirmation') throw new Error('大纲候选当前不等待作者确认')
+  if (step.status !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_ac1939750ed8616a33e210b1", '大纲候选当前不等待作者确认')
 
   if (parsedIntent && intentHash) {
     const payload: OutlineGenerationAdoptionIntentPayloadV1 = { version: 1, type: OUTLINE_GENERATION_ADOPTION_INTENT_PAYLOAD_TYPE,
@@ -669,9 +682,9 @@ async function recordOutlineGenerationAdoptionV1(
   let appendProof = false
   if (candidate.batch && candidate.contentRevision && frozen?.intent.kind === 'chapters') {
     const postState = await readOutlineAdoptionPostState(candidate, resolved.scope, frozen.intent)
-    if (!Array.isArray(postState)) throw new Error('批次追加没有完整业务目标')
+    if (!Array.isArray(postState)) throw new SfProjectCopyError("/source_0dacaa3fac54d5bb7f9aea77", '批次追加没有完整业务目标')
     const targetIds = postState.map(row => {
-      if (typeof row?.id !== 'number') throw new Error('批次追加业务目标缺少实际ID')
+      if (typeof row?.id !== 'number') throw new SfProjectCopyError("/source_bd04181d764983cd5fbc1e09", '批次追加业务目标缺少实际ID')
       return row.id
     })
     evidence = await proveOutlineBatchAppendV1({ scope: resolved.scope,
@@ -722,7 +735,7 @@ export async function commitOutlineGenerationAdoptionV1(
     step = resolved.snapshot.projection.steps[candidate.stepId]
   }
   if (!step || step.status !== 'running' || step.confirmation !== 'adopt') {
-    throw new Error('大纲候选尚未进入可提交采纳状态')
+    throw new SfProjectCopyError("/source_b53e57980f61ccb0922a6a4d", '大纲候选尚未进入可提交采纳状态')
   }
   await recordOutlineGenerationAdoptionV1(candidate, adoptionEvidence)
   await options.faultInjector?.('after-adoption-event')
@@ -775,7 +788,7 @@ async function executeOutlineAdoptionIntent(
   transaction?: Transaction,
 ): Promise<unknown> {
   const request = decodeGenerationOperation(candidate.operation)
-  if (!request) throw new Error('大纲候选操作无法解析，已阻止采纳。')
+  if (!request) throw new SfProjectCopyError("/source_9ef61fe6cdee23f8d5923e31", '大纲候选操作无法解析，已阻止采纳。')
   const future = assertOutlineRequestTargetsUnwrittenFutureV1({
     scope,
     worldGroupId: candidate.worldGroupId,
@@ -793,11 +806,11 @@ async function executeOutlineAdoptionIntent(
       scope,
       transaction,
     )
-    if (!result.written) throw new Error(result.reason ?? '定点大纲采纳没有写入')
+    if (!result.written) throw new ProjectCopyDiagnosticError(result.reason ?? new ProjectCopyText('/source_3300b4043d7b39c73960e31f', '定点大纲采纳没有写入'))
     await faultInjector?.('business-write-in-progress')
     return { recovered: true, kind: intent.kind, targetIds: [intent.targetId], result }
   }
-  if (!('items' in intent)) throw new Error('不支持的大纲采纳计划')
+  if (!('items' in intent)) throw new SfProjectCopyError("/source_74111b3f14d9024207478431", '不支持的大纲采纳计划')
 
   const parentId = intent.kind === 'chapters' ? intent.destinationVolumeId : null
   const type = intent.kind === 'chapters' ? 'chapter' as const : 'volume' as const
@@ -829,7 +842,7 @@ async function executeOutlineAdoptionIntent(
       seenTitles.add(title)
       return true
     })
-  if (expected.length === 0) throw new Error('冻结的采纳计划在确认时没有可写入条目')
+  if (expected.length === 0) throw new SfProjectCopyError("/source_abaca8fb1c53b594907f8478", '冻结的采纳计划在确认时没有可写入条目')
   const rows = await (transaction
     ? readWorkContentRevisionRowsInTransactionV1<OutlineNode>(transaction, scope, 'outlineNodes', { owner: 'work' })
     : readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }))
@@ -841,7 +854,7 @@ async function executeOutlineAdoptionIntent(
     && row.summary === item.summary
   ))?.id)
   if (targetIds.some(id => id == null)) {
-    throw new Error('恢复采纳后业务表与作者确认计划仍不一致')
+    throw new SfProjectCopyError("/source_fba6d441cfb743a1a0bc7f70", '恢复采纳后业务表与作者确认计划仍不一致')
   }
   return { recovered: true, kind: intent.kind, targetIds, result }
 }
@@ -853,14 +866,14 @@ async function assertOutlineAdoptionPreWriteCas(
 ): Promise<void> {
   if (intent.kind === 'single-volume' || intent.kind === 'single-chapter') {
     if (typeof intent.baseSummary !== 'string') {
-      throw new Error('正式定点大纲采纳缺少确认时基线摘要')
+      throw new SfProjectCopyError("/source_84892d5f890d797560dac2f1", '正式定点大纲采纳缺少确认时基线摘要')
     }
     const row = await (transaction?.table<OutlineNode, number>(db.outlineNodes.name) ?? db.outlineNodes).get(intent.targetId)
     if (
       !row
       || !await assertRecordInScope(scope, 'outlineNodes', row, { owner: 'work' })
       || row.summary !== intent.baseSummary
-    ) throw new Error('大纲目标在作者确认后已变化，采纳 CAS 已阻断')
+    ) throw new SfProjectCopyError("/source_2ec1483da4ac41de32cc3638", '大纲目标在作者确认后已变化，采纳 CAS 已阻断')
     return
   }
   const parentId = intent.kind === 'chapters' ? intent.destinationVolumeId : null
@@ -871,10 +884,10 @@ async function assertOutlineAdoptionPreWriteCas(
     .filter(row => row.type === type && (row.parentId ?? null) === parentId)
     .sort((left, right) => left.order - right.order)
   const currentTitles = rows.map(row => normalizedTitle(row.title))
-  if (!('baseExistingTitles' in intent)) throw new Error('大纲列表采纳缺少确认时基线标题')
+  if (!('baseExistingTitles' in intent)) throw new SfProjectCopyError("/source_06e0e62b893ebbf6b1973f80", '大纲列表采纳缺少确认时基线标题')
   const frozenTitles = intent.baseExistingTitles.map(normalizedTitle)
   if (JSON.stringify(currentTitles) !== JSON.stringify(frozenTitles)) {
-    throw new Error('大纲列表在作者确认后已变化，采纳 CAS 已阻断')
+    throw new SfProjectCopyError("/source_63320765302f4040019341f1", '大纲列表在作者确认后已变化，采纳 CAS 已阻断')
   }
 }
 
@@ -886,17 +899,17 @@ async function assertOutlineAdoptionRecoveryState(
   if (intent.kind === 'single-volume' || intent.kind === 'single-chapter') {
     const row = await db.outlineNodes.get(intent.targetId)
     if (!row || !await assertRecordInScope(scope, 'outlineNodes', row, { owner: 'work' })) {
-      throw new Error('恢复采纳时大纲目标已不存在或越出作用域')
+      throw new SfProjectCopyError("/source_f8bd5c3b42f0b8e7c8a79dd3", '恢复采纳时大纲目标已不存在或越出作用域')
     }
     if (typeof intent.baseSummary === 'string'
       && row.summary !== intent.baseSummary
       && row.summary !== intent.summary) {
-      throw new Error('恢复采纳时目标摘要包含确认后的并发修改')
+      throw new SfProjectCopyError("/source_fb39417acc9cff1a3af01958", '恢复采纳时目标摘要包含确认后的并发修改')
     }
     return
   }
   if (!('baseExistingTitles' in intent) || !('items' in intent)) {
-    throw new Error('恢复采纳缺少冻结列表基线')
+    throw new SfProjectCopyError("/source_8b9a6d505a21ed8bd58fa0d1", '恢复采纳缺少冻结列表基线')
   }
   const parentId = intent.kind === 'chapters' ? intent.destinationVolumeId : null
   const type = intent.kind === 'chapters' ? 'chapter' : 'volume'
@@ -917,7 +930,7 @@ async function assertOutlineAdoptionRecoveryState(
       && (row.worldGroupId ?? null) === candidate.worldGroupId
     ))
     if (!matchesFrozenWrite) {
-      throw new Error('恢复采纳时列表包含确认后的并发修改')
+      throw new SfProjectCopyError("/source_d7579aa92581c9465663bbea", '恢复采纳时列表包含确认后的并发修改')
     }
   }
 }
@@ -936,15 +949,15 @@ async function assertOutlineCandidateContentFresh(candidate: OutlineGenerationCa
 export async function beginOutlineGenerationBatchAdoptionV1(entries: ReadonlyArray<{
   candidate: OutlineGenerationCandidateV1; intent: OutlineGenerationAdoptionIntentV1
 }>, authority?: OutlineGenerationAuthorityV1): Promise<void> {
-  if (!entries.length) throw new Error('批量确认没有候选')
+  if (!entries.length) throw new SfProjectCopyError("/source_ec69fc9a69262456d680bc15", '批量确认没有候选')
   const first = entries[0].candidate
-  if (!first.batch) throw new Error('批量确认缺少原始批次')
+  if (!first.batch) throw new SfProjectCopyError("/source_49cbc5b5744275d01dc05fbf", '批量确认缺少原始批次')
   const ids = new Set(entries.map(item => item.candidate.runId))
   const indices = new Set(entries.map(item => item.candidate.batch?.batchIndex))
   if (ids.size !== entries.length || indices.size !== entries.length || entries.some(item =>
     item.candidate.projectId !== first.projectId || !item.candidate.batch || item.candidate.batch.batchGroupId !== first.batch?.batchGroupId
     || item.candidate.batch.batchTotal !== first.batch?.batchTotal || item.intent.kind !== 'chapters')) {
-    throw new Error('批量确认候选混入其它批次或重复卷')
+    throw new SfProjectCopyError("/source_3363b756ec1cd5a8bbf268b8", '批量确认候选混入其它批次或重复卷')
   }
   await db.transaction('rw', scopeTransactionTables(...contentRevisionTableSpecsV1().map(spec => spec.table),
     db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents), async transaction => {
@@ -957,7 +970,7 @@ export async function beginOutlineGenerationBatchAdoptionV1(entries: ReadonlyArr
       firstScope ??= resolved.scope
       const frozen = await adoptionIntentForSnapshot(resolved.scope, resolved.snapshot, candidate)
       if (frozen) {
-        if (await Dexie.waitFor(hashCanonicalValue(frozen.intent)) !== await Dexie.waitFor(hashCanonicalValue(intent))) throw new Error('本卷已确认，必须沿原采纳计划恢复')
+        if (await Dexie.waitFor(hashCanonicalValue(frozen.intent)) !== await Dexie.waitFor(hashCanonicalValue(intent))) throw new SfProjectCopyError("/source_393dd0171ed3f8646ae15fe9", '本卷已确认，必须沿原采纳计划恢复')
         continue
       }
       await assertOutlineCandidateContentFresh(candidate, resolved.scope)
@@ -991,7 +1004,7 @@ export async function adoptOutlineGenerationCandidateV1(input: {
   const atomicAdoption = !input.candidate.batch && Boolean(input.authority || input.candidate.chunked)
   if ((input.candidate.batch || atomicAdoption) && existing?.adoptionHash && existing.status === 'succeeded') {
     const frozen = await adoptionIntentForSnapshot(resolved.scope, resolved.snapshot, input.candidate)
-    if (!frozen) throw new Error('待恢复采纳缺少原确认计划')
+    if (!frozen) throw new SfProjectCopyError("/source_9fb7ec2e0436bdb6b29f147a", '待恢复采纳缺少原确认计划')
     if (input.candidate.batch) await assertOutlineCandidateContentFresh(input.candidate, resolved.scope)
     if (await hashCanonicalValue(frozen.intent) !== await hashCanonicalValue(input.intent)) throw new Error('必须沿用原确认计划恢复大纲采纳')
     if (!input.candidate.batch && input.authority) await beginOutlineGenerationAdoptionV1(input.candidate, input.intent, input.authority)
@@ -1007,11 +1020,11 @@ export async function adoptOutlineGenerationCandidateV1(input: {
         error instanceof Error ? error.message : 'content_revision_changed',
         input.authority,
       )
-      throw new Error(`大纲候选已过期：${error instanceof Error ? error.message : String(error)}`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_ddb5e78f7bc043ea32359f67", `大纲候选已过期：${sfErrorP04}`, {p0: sfErrorP04}))(`${(error instanceof Error ? error.message : String(error))}`)
     }
   }
   const request = decodeGenerationOperation(input.candidate.operation)
-  if (!request) throw new Error('大纲候选操作无法解析，已阻止采纳。')
+  if (!request) throw new SfProjectCopyError("/source_9ef61fe6cdee23f8d5923e31", '大纲候选操作无法解析，已阻止采纳。')
   await assertOutlineRequestTargetsUnwrittenFutureV1({
     scope: resolved.scope,
     worldGroupId: input.candidate.worldGroupId,
@@ -1105,7 +1118,7 @@ export async function adoptOutlineGenerationCandidateV1(input: {
     input.intent,
     { faultInjector: input.faultInjector && !import.meta.env.PROD ? input.faultInjector : undefined },
   )
-  if (!receipt) throw new Error('正式大纲采纳没有生成终态凭证')
+  if (!receipt) throw new SfProjectCopyError("/source_feb018d3b8c9376d59c0c172", '正式大纲采纳没有生成终态凭证')
   return { evidence, ...receipt }
 }
 
@@ -1115,7 +1128,7 @@ async function readOutlineAdoptionPostState(
   intent: OutlineGenerationAdoptionIntentV1,
 ): Promise<unknown> {
   if (!adoptionIntentMatchesCandidate(candidate, intent)) {
-    throw new Error('终态验证的大纲采纳计划与候选不匹配')
+    throw new SfProjectCopyError("/source_8a9d8c938095823f0156062d", '终态验证的大纲采纳计划与候选不匹配')
   }
   if (intent.kind === 'single-volume' || intent.kind === 'single-chapter') {
     const row = await db.outlineNodes.get(intent.targetId)
@@ -1123,7 +1136,7 @@ async function readOutlineAdoptionPostState(
       !row
       || !await assertRecordInScope(scope, 'outlineNodes', row, { owner: 'work' })
       || row.summary !== intent.summary
-    ) throw new Error('大纲采纳后的目标摘要与作者确认计划不一致')
+    ) throw new SfProjectCopyError("/source_fc694dd6bc61ee54689dbcb2", '大纲采纳后的目标摘要与作者确认计划不一致')
     return {
       id: row.id,
       type: row.type,
@@ -1134,7 +1147,7 @@ async function readOutlineAdoptionPostState(
       worldGroupId: row.worldGroupId ?? null,
     }
   }
-  if (!('items' in intent)) throw new Error('终态验证遇到不支持的大纲采纳计划')
+  if (!('items' in intent)) throw new SfProjectCopyError("/source_8f1a00c01f2e0bf36c6d8ab3", '终态验证遇到不支持的大纲采纳计划')
 
   const parentId = intent.kind === 'chapters' ? intent.destinationVolumeId : null
   const type = intent.kind === 'chapters' ? 'chapter' as const : 'volume' as const
@@ -1147,7 +1160,7 @@ async function readOutlineAdoptionPostState(
       seenTitles.add(title)
       return true
     })
-  if (expected.length === 0) throw new Error('作者确认计划没有可验证的大纲写入条目')
+  if (expected.length === 0) throw new SfProjectCopyError("/source_9b57f8d34d06c4042fd486b5", '作者确认计划没有可验证的大纲写入条目')
   const rows = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
   return expected.map(({ item, order }) => {
     const row = rows.find(candidateRow => (
@@ -1158,7 +1171,7 @@ async function readOutlineAdoptionPostState(
       && candidateRow.summary === item.summary
       && (candidateRow.worldGroupId ?? null) === candidate.worldGroupId
     ))
-    if (!row) throw new Error(`大纲采纳后缺少已确认条目：${item.title}`)
+    if (!row) throw ((sfErrorP03) => new SfProjectCopyError("/source_c16fe5e8eac3860184cd912a", `大纲采纳后缺少已确认条目：${sfErrorP03}`, {p0: sfErrorP03}))(`${(item.title)}`)
     return {
       id: row.id,
       type: row.type,
@@ -1187,7 +1200,7 @@ export async function verifyOutlineGenerationAdoptionV1(
   }
   const step = snapshot.projection.steps[candidate.stepId]
   if (!step || step.status !== 'succeeded' || !step.adoptionHash) {
-    throw new Error('大纲运行尚未完成采纳，不能签发终态凭证')
+    throw new SfProjectCopyError("/source_4d02d982888fae5cd0cf51eb", '大纲运行尚未完成采纳，不能签发终态凭证')
   }
   let recordingReceipt = false
   try {
@@ -1198,7 +1211,7 @@ export async function verifyOutlineGenerationAdoptionV1(
       .filter(event => event.type === 'context.assembled')
       .map(event => event.type === 'context.assembled' ? event.payload.manifestHash : ''))]
       .filter(Boolean)
-    if (contextManifestHashes.length === 0) throw new Error('大纲运行缺少 Context Manifest 证据')
+    if (contextManifestHashes.length === 0) throw new SfProjectCopyError("/source_427216757718dc2756570e2a", '大纲运行缺少 Context Manifest 证据')
     if (snapshot.projection.state === 'running') {
       recordingReceipt = true
       snapshot = await appendAgentRunEventV1({
@@ -1212,12 +1225,12 @@ export async function verifyOutlineGenerationAdoptionV1(
       recordingReceipt = false
     }
     if (snapshot.projection.state !== 'verifying') {
-      throw new Error(`大纲运行状态 ${snapshot.projection.state} 不能签发终态凭证`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_95f5aa280b7581f9154e5fd0", `大纲运行状态 ${sfErrorP02} 不能签发终态凭证`, {p0: sfErrorP02}))(`${(snapshot.projection.state)}`)
     }
     const adoptionEventIds = (await db.agentRunEvents.where('runId').equals(candidate.runId).toArray())
       .filter(event => event.type === 'adoption.committed' && event.id != null)
       .map(event => event.id!)
-    if (adoptionEventIds.length !== 1) throw new Error('大纲运行缺少唯一采纳提交事件')
+    if (adoptionEventIds.length !== 1) throw new SfProjectCopyError("/source_0fd35229859a5b71a4b7b450", '大纲运行缺少唯一采纳提交事件')
     const receipt = await createVerificationReceiptV1({
       version: 1,
       runId: candidate.runId,
@@ -1297,10 +1310,10 @@ export async function recoverPendingOutlineGenerationAdoptionsV1(
       ))
       if (!step?.candidateHash) continue
       const candidate = await candidateForSnapshot(scope, snapshot)
-      if (!candidate) throw new Error('已确认运行缺少可校验的持久化候选')
+      if (!candidate) throw new SfProjectCopyError("/source_1319ae93c4c89974f34c5822", '已确认运行缺少可校验的持久化候选')
       if (candidate.batch && candidate.contentRevision) {
         const frozen = await adoptionIntentForSnapshot(scope, snapshot, candidate)
-        if (!frozen) throw new Error('批次恢复缺少原确认计划')
+        if (!frozen) throw new SfProjectCopyError("/source_ff569c603c11bbb0f092b46a", '批次恢复缺少原确认计划')
         // The batch controller restores the original confirmed plans and owns
         // their explicit retry. A second writer here races that controller's
         // Canon check and can invalidate an otherwise unchanged batch.
@@ -1308,7 +1321,7 @@ export async function recoverPendingOutlineGenerationAdoptionsV1(
       }
       if (step.status === 'succeeded' && step.adoptionHash) {
         const frozen = await adoptionIntentForSnapshot(scope, snapshot, candidate)
-        if (!frozen) throw new Error('已采纳运行缺少哈希匹配的采纳计划')
+        if (!frozen) throw new SfProjectCopyError("/source_2625aade715e2e36ec42bdbf", '已采纳运行缺少哈希匹配的采纳计划')
         await verifyOutlineGenerationAdoptionV1(candidate, frozen.intent)
       } else if (step.adoptionHash) {
         await appendAgentRunEventV1({
@@ -1323,11 +1336,11 @@ export async function recoverPendingOutlineGenerationAdoptionsV1(
         })
         const refreshed = await readAgentRunV1(scope, candidate.runId)
         const frozen = await adoptionIntentForSnapshot(scope, refreshed, candidate)
-        if (!frozen) throw new Error('已采纳运行缺少哈希匹配的采纳计划')
+        if (!frozen) throw new SfProjectCopyError("/source_2625aade715e2e36ec42bdbf", '已采纳运行缺少哈希匹配的采纳计划')
         await verifyOutlineGenerationAdoptionV1(candidate, frozen.intent)
       } else {
         const intent = await adoptionIntentForSnapshot(scope, snapshot, candidate)
-        if (!intent) throw new Error('已确认运行缺少哈希匹配的采纳计划')
+        if (!intent) throw new SfProjectCopyError("/source_fefdc3345a529ff99db92496", '已确认运行缺少哈希匹配的采纳计划')
         if (candidate.contentRevision) {
           const revision = await verifyWorkspaceContentRevisionV1(candidate.contentRevision, {
             scope,
@@ -1335,7 +1348,7 @@ export async function recoverPendingOutlineGenerationAdoptionsV1(
           })
           const unsafeChanges = revision.changedTables.filter(table => table !== 'outlineNodes')
           if (unsafeChanges.length) {
-            throw new Error(`恢复采纳时其它 Canon 已变化：${unsafeChanges.join('、')}`)
+            throw ((sfErrorP0) => new SfProjectCopyError("/source_98df9961bdfadfcabe589775", `恢复采纳时其它 Canon 已变化：${sfErrorP0}`, {p0: sfErrorP0}))(`${(unsafeChanges.join('、'))}`)
           }
         }
         await assertOutlineAdoptionRecoveryState(candidate, scope, intent.intent)
@@ -1379,7 +1392,7 @@ export async function rejectOutlineGenerationCandidateV1(
       const step = snapshot.projection.steps[candidate.stepId]
       if (!step || step.status === 'failed' || step.status === 'stale') return
       if (candidate.batch && step.adoptionHash && snapshot.projection.state !== 'completed') {
-        throw new Error('此卷已写入，不能撤销为拒绝。请点击“全部写入”完成原回执。')
+        throw new SfProjectCopyError("/source_51bb64824c89fc7f0f9cf34b", '此卷已写入，不能撤销为拒绝。请点击“全部写入”完成原回执。')
       }
       let decided = snapshot
       if (step.status === 'awaiting_confirmation') {
@@ -1425,7 +1438,7 @@ export async function staleOutlineGenerationCandidateV1(
   const { scope, snapshot } = await resolveOutlineCandidate(candidate)
   const step = snapshot.projection.steps[candidate.stepId]
   if (!step || step.status === 'stale' || step.status === 'failed') return
-  if (step.status !== 'awaiting_confirmation') throw new Error('只能标旧等待确认的大纲候选')
+  if (step.status !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_13a7badab69423d2443450b8", '只能标旧等待确认的大纲候选')
   await appendAgentRunEventV1({
     scope,
     runId: candidate.runId,

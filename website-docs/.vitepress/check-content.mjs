@@ -1,4 +1,5 @@
-/* global console, process */
+import console from 'node:console'
+import process from 'node:process'
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,17 +22,17 @@ for (const file of files) {
   const front = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)
   const meta = front ? parse(front[1]) : {}
   if (!meta?.productId) continue
-  const locale = relative(root, file).startsWith('en/') ? 'en' : 'root'
+  const locale = relative(root, file).match(/^(en|fr|de|it|es)\//)?.[1] ?? 'root'
   const key = locale + ':' + meta.productId
   if (docs.has(key)) errors.push('Duplicate product: ' + key)
   docs.set(key, { file, meta })
   if (!meta.lastVerified || Number.isNaN(new Date(meta.lastVerified).valueOf())) errors.push('Missing verification date: ' + file)
   const route = '/' + relative(root, file).replace(/\\/g, '/').replace(/index\.md$/, '').replace(/\.md$/, '')
-  if (!config.includes("link: '" + route.replace(/^\/en\//, '/') + "'")) errors.push('Product missing from sidebar: ' + route)
+  if (!config.includes("link: '" + route.replace(/^\/(?:en|fr|de|it|es)\//, '/') + "'")) errors.push('Product missing from sidebar: ' + route)
 }
 for (const [, id, status] of products) {
   if (status === 'experimental') continue
-  for (const locale of ['root', 'en']) {
+  for (const locale of ['root', 'en', 'fr', 'de', 'it', 'es']) {
     const doc = docs.get(locale + ':' + id)
     if (!doc) errors.push('Missing product guide: ' + locale + ':' + id)
     else if (doc.meta.status !== status) errors.push('Stale status: ' + locale + ':' + id)

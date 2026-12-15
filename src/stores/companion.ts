@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { DEFAULT_COMPANION, type CompanionPreferences, type VoiceService } from '../lib/longform-voice/contract'
+import { MasterUIErrorV1 } from '../i18n/master-ui-errors'
 
 export const COMPANION_KEY = 'storyforge-longform-companion-v1'
 const SESSION_KEY = 'storyforge-longform-voice-keys-v1'
@@ -36,6 +37,7 @@ function loadPreferences(): CompanionPreferences {
 interface Store {
   preferences: CompanionPreferences
   storageError: string
+  storageErrorCause?: unknown
   update: (patch: Partial<CompanionPreferences>) => void
 }
 export const useCompanionStore = create<Store>((set, get) => ({
@@ -50,9 +52,10 @@ export const useCompanionStore = create<Store>((set, get) => ({
         ...next, input: { ...next.input, apiKey: '' }, output: { ...next.output, apiKey: '' },
       }))
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({ input: next.input.apiKey, output: next.output.apiKey }))
-      set({ preferences: next, storageError: '' })
-    } catch {
-      set({ preferences: next, storageError: '浏览器存储空间或权限不足，本次设置仅在当前页面有效。' })
+      set({ preferences: next, storageError: '', storageErrorCause: undefined })
+    } catch (cause) {
+      const failure = new MasterUIErrorV1('companionStorage', cause)
+      set({ preferences: next, storageError: failure.message, storageErrorCause: failure })
     }
   },
 }))

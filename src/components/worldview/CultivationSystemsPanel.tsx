@@ -1,3 +1,7 @@
+import { renderProjectUiMessage as renderSfNativeFailure, preserveProjectUiMessage as preserveSfNativeFailure } from "../../i18n/project-message-state"
+import { useTranslation, getLang } from '../../i18n'
+import { powerTranslator, powerMessage, powerFailureText } from '../../i18n/power-authoring'
+import MasterFailure from '../agent/MasterFailure'
 import { PowerAuthoringButtonV1 } from './PowerAuthoringControls'
 import { inputAreaLayoutV1 } from '../../lib/input-area-layout'
 import { useEffect, useMemo, useState, useRef, useContext } from 'react'
@@ -40,6 +44,7 @@ function inspectStages(raw: string) {
   catch (cause) { return { stages: [] as CultivationStage[], error: cause instanceof Error ? cause.message : String(cause) } }
 }
 function ScopedCultivationSystemsPanel({ project, initialSystemId, resizableInputs = false, activeGroupId }: Props & { activeGroupId: number | null }) {
+  const { lang } = useTranslation(), t = powerTranslator(lang)
   const dialog = useDialog()
   const toast = useToast()
   const { systems, loadAll, addSystem, updateSystem, deleteSystem, loading, loadError, loadedScope } = useCultivationStore()
@@ -73,16 +78,16 @@ function ScopedCultivationSystemsPanel({ project, initialSystemId, resizableInpu
 
   const guarded = async (action: () => void | Promise<void>) => {
     try { await flushPendingEditsV1(); await action() }
-    catch (cause) { toast.error(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { toast.error({ render: () => powerFailureText(getLang(), cause) }) }
   }
   const handleAdd = async () => {
     if (worldGroupId === undefined) {
-      toast.error('世界数据尚未加载完成，请稍后再试。')
+      toast.error({ render: powerMessage('worldNotReady') })
       return
     }
     const name = (await dialog.prompt({
-      title: '新增修炼体系',
-      placeholder: '如：剑修、武夫、召唤师',
+      title: powerMessage('addSystemTitle'),
+      placeholder: powerMessage('systemPlaceholder'),
     }))?.trim()
     if (!name) return
     const id = await addSystem({
@@ -97,43 +102,37 @@ function ScopedCultivationSystemsPanel({ project, initialSystemId, resizableInpu
 
   const handleDelete = async (system: CultivationSystem) => {
     if (!await dialog.confirm({
-      title: `删除修炼体系「${system.name}」？`,
-      message: '角色和异兽对它的关联会被安全置空；此操作不可恢复。',
-      confirmText: '删除',
+      title: powerMessage('deleteSystemTitle', { name: system.name }),
+      message: powerMessage('deleteSystemHelp'),
+      confirmText: powerMessage('delete'),
       tone: 'danger',
     })) return
     await deleteSystem(system.id!, scope)
   }
 
   return (
-    <section aria-label="修炼体系编辑" className="mt-8 border-t border-border pt-6">
+    <section aria-label={t('systemsAria')} className="mt-8 border-t border-border pt-6">
       <div className="flex items-start justify-between gap-4 mb-4">
         <div>
           <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
-            <GitBranch className="w-5 h-5 text-accent" /> 修炼体系
-          </h2>
-          <p className="text-xs text-text-muted mt-1">
-            这里定义“如何利用力量”的流派与境界路径；上面的力量体系只描述世界底层能量。境界支持分叉与合流。
-          </p>
+            <GitBranch className="w-5 h-5 text-accent" />{t('systemsTitle')}</h2>
+          <p className="text-xs text-text-muted mt-1">{t('systemsHelp')}</p>
         </div>
         <button
           onClick={() => { void guarded(handleAdd) }}
           disabled={!ready || worldGroupId === undefined}
           className="px-3 py-1.5 text-xs rounded-md bg-accent text-white disabled:opacity-40 inline-flex items-center gap-1"
         >
-          <Plus className="w-3.5 h-3.5" /> 新增体系
-        </button>
+          <Plus className="w-3.5 h-3.5" />{t('addSystem')}</button>
       </div>
 
-      {loadError && <p role="alert" className="mb-3 text-sm text-error">{loadError}<button type="button" className="ml-3 underline" onClick={() => { void loadAll(scope).catch(() => undefined) }}>重新读取修炼体系</button></p>}
-      <fieldset disabled={!ready} inert={!ready} className="contents" aria-label="修炼体系读取保护">
+      {loadError && <div role="alert" className="mb-3 text-sm text-error"><MasterFailure cause={loadError} message={t('errorLoad')} className="text-sm text-error"/><button type="button" className="ml-3 underline" onClick={() => { void loadAll(scope).catch(() => undefined) }}>{t('reloadSystems')}</button></div>}
+      <fieldset disabled={!ready} inert={!ready} className="contents" aria-label={t('readProtection')}>
       {scoped.length === 0 ? (
-        <div className="border border-dashed border-border rounded-xl py-10 text-center text-sm text-text-muted">
-          当前世界还没有修炼体系。可创建武夫、术士、剑修等多套独立路径。
-        </div>
+        <div className="border border-dashed border-border rounded-xl py-10 text-center text-sm text-text-muted">{t('noSystems')}</div>
       ) : (
         <div className="space-y-3 min-w-0">
-          <nav aria-label="修炼路径" className="flex gap-2 overflow-x-auto pb-1">
+          <nav aria-label={t('pathsAria')} className="flex gap-2 overflow-x-auto pb-1">
             {scoped.map(system => (
               <button
                 key={system.id}
@@ -148,7 +147,7 @@ function ScopedCultivationSystemsPanel({ project, initialSystemId, resizableInpu
               >
                 <span className="block truncate">{system.name}</span>
                 <span className="text-[10px] text-text-muted">
-                  {inspectStages(system.stages).error ? '阶段数据待修复' : `${inspectStages(system.stages).stages.length} 个境界`}
+                  {inspectStages(system.stages).error ? t('repairStages') : t('stageCount', { count: inspectStages(system.stages).stages.length })}
                 </span>
               </button>
             ))}
@@ -180,6 +179,7 @@ function CultivationSystemEditor({
   onUpdate: (patch: Partial<CultivationSystem>, options?: Omit<CultivationSaveOptionsV1, 'scope'>) => Promise<void | LocalSaveAckV1>
   onDelete: () => Promise<void>
 }) {
+  const { lang } = useTranslation(), t = powerTranslator(lang)
   const toast = useToast()
   const [selectedStageId, setSelectedStageId] = useState<string | null>(null)
   const localSave = useAuthorRecordSavesV1('cultivationSystems', system)
@@ -191,14 +191,14 @@ function CultivationSystemEditor({
 
   const guarded = async (action: () => void | Promise<unknown>) => {
     try { await flushPendingEditsV1(); await action() }
-    catch (cause) { toast.error(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { toast.error(cause instanceof Error ? ((sfNativeCause)=>{const sfNativeOriginal=sfNativeCause.message;const sfNativeRetained=preserveSfNativeFailure(sfNativeCause,sfNativeOriginal);return sfNativeRetained===sfNativeOriginal?sfNativeOriginal:{render:renderSfNativeFailure(sfNativeRetained)}})(cause) : ((sfNativeString,sfNativeCause2)=>{const sfNativeOriginal2=sfNativeString(sfNativeCause2);const sfNativeRetained2=preserveSfNativeFailure(sfNativeCause2,sfNativeOriginal2,"string");return sfNativeRetained2===sfNativeOriginal2?sfNativeOriginal2:{render:renderSfNativeFailure(sfNativeRetained2)}})(String,cause)) }
   }
   const latestStages = () => useCultivationStore.getState().systems.find(row => row.id === system.id)?.stages ?? system.stages
   const patchStage = (stageId: string, patch: Partial<CultivationStage>, confirmation?: LocalSaveIntentV1) => onUpdate({}, {
     stageEdit: { stageId, patch }, confirmation, ...(confirmation ? {} : { expectedStages: system.stages }),
   })
   const addStage = async () => {
-    const expectedStages = latestStages(), next = addCultivationStageV1(expectedStages)
+    const expectedStages = latestStages(), next = addCultivationStageV1(expectedStages, undefined, lang)
     await onUpdate({ stages: next.stages }, { expectedStages }); setSelectedStageId(next.stageId)
   }
   const removeStage = async (id: string) => {
@@ -210,7 +210,7 @@ function CultivationSystemEditor({
     <div className="border border-border rounded-xl bg-bg-surface p-4 min-w-0">
       <div className="grid gap-3 md:grid-cols-[minmax(9rem,0.4fr)_minmax(0,1fr)_auto] items-start">
         <div className="min-w-0">
-          <label className="block text-[11px] text-text-muted mb-1">路径名称<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'name' }}/></label>
+          <label className="block text-[11px] text-text-muted mb-1">{t('label_pathName')}<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'name' }}/></label>
           <InlineInput
             value={system.name}
             localSave={localSave('name')} onChange={(name, confirmation) => onUpdate({ name }, { confirmation })}
@@ -218,39 +218,37 @@ function CultivationSystemEditor({
           />
         </div>
         <div className="min-w-0">
-          <label className="block text-[11px] text-text-muted mb-1">路径原理<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'description' }}/></label>
+          <label className="block text-[11px] text-text-muted mb-1">{t('label_pathPrinciple')}<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'description' }}/></label>
           <InlineTextarea markdownRead
             inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'cultivation.description')}
             value={system.description}
             localSave={localSave('description')} onChange={(description, confirmation) => onUpdate({ description }, { confirmation })}
-            placeholder="点击说明这套体系的核心原理、适用者和代价…"
+            placeholder={t('pathPlaceholder')}
           />
         </div>
-        <button onClick={() => { void guarded(onDelete) }} aria-label="删除修炼体系" className="p-1.5 text-text-muted hover:text-error">
+        <button onClick={() => { void guarded(onDelete) }} aria-label={t('deleteSystemAria')} className="p-1.5 text-text-muted hover:text-error">
           <Trash2 className="w-4 h-4" />
         </button>
       </div>
 
       <div className="flex items-center justify-between mt-4 mb-2">
-        <h3 className="text-sm font-medium text-text-secondary">境界与成长路径<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages' }}/></h3>
+        <h3 className="text-sm font-medium text-text-secondary">{t('growthPaths')}<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages' }}/></h3>
         <button onClick={() => { void guarded(addStage) }} disabled={!!graph.error} className="text-xs text-accent inline-flex items-center gap-1">
-          <Plus className="w-3.5 h-3.5" /> 添加后续境界
-        </button>
+          <Plus className="w-3.5 h-3.5" />{t('addNextStage')}</button>
       </div>
-      {graph.error && <div role="alert" className="mb-3 rounded border border-error/30 p-3 text-xs text-error">
-        阶段数据无法安全编辑，原始内容已保留。{graph.error}
-        <details><summary>查看原始阶段数据</summary><pre className="whitespace-pre-wrap break-all">{system.stages}</pre></details>
+      {graph.error && <div role="alert" className="mb-3 rounded border border-error/30 p-3 text-xs text-error"><MasterFailure cause={graph.error} message={t('graphUnsafe')} className="text-xs text-error"/>
+        <details><summary>{t('originalStages')}</summary><pre className="whitespace-pre-wrap break-all">{system.stages}</pre></details>
       </div>}
       <div className="grid gap-3 lg:grid-cols-[10rem_minmax(0,1fr)] items-start" data-power-stage-workspace>
-        <nav aria-label="境界列表" className="max-h-[32rem] overflow-y-auto space-y-1 rounded-lg border border-border bg-bg-base/50 p-2">
-          {stages.length === 0 ? <button onClick={() => { void guarded(addStage) }} disabled={!!graph.error} className="w-full py-8 text-xs text-text-muted hover:text-accent">添加第一个起始境界</button>
+        <nav aria-label={t('stagesAria')} className="max-h-[32rem] overflow-y-auto space-y-1 rounded-lg border border-border bg-bg-base/50 p-2">
+          {stages.length === 0 ? <button onClick={() => { void guarded(addStage) }} disabled={!!graph.error} className="w-full py-8 text-xs text-text-muted hover:text-accent">{t('addFirstStage')}</button>
             : stages.map(stage => <button key={stage.id}
               aria-label={stage.name}
               aria-pressed={selectedStageId === stage.id}
               onClick={() => { void guarded(() => setSelectedStageId(stage.id)) }}
               className={`w-full rounded-md border px-2 py-2 text-left ${selectedStageId === stage.id ? 'border-accent bg-accent/10' : 'border-transparent hover:bg-bg-hover'}`}>
               <span className="block truncate text-sm font-medium text-text-primary">{stage.name}</span>
-              <span className="block text-[10px] text-text-muted">层级 {tiers.get(stage.id) ?? 0}{stage.branchLabel ? ` · ${stage.branchLabel}` : ''}</span>
+              <span className="block text-[10px] text-text-muted">{t('tier', { tier: tiers.get(stage.id) ?? 0 })}{stage.branchLabel ? ` · ${stage.branchLabel}` : ''}</span>
               {stage.parentStageIds.length > 0 && <span className="block truncate text-[10px] text-text-muted">← {stage.parentStageIds.map(id => stages.find(row => row.id === id)?.name ?? id).join(' + ')}</span>}
             </button>)}
         </nav>
@@ -259,25 +257,25 @@ function CultivationSystemEditor({
         <div className="min-w-0 border border-border rounded-lg p-3 space-y-3" data-power-stage-fields>
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
-              <label className="block text-[11px] text-text-muted mb-1">境界名称<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages', stageId: selectedStage.id, stageField: 'name' }}/></label>
+              <label className="block text-[11px] text-text-muted mb-1">{t('stageName')}<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages', stageId: selectedStage.id, stageField: 'name' }}/></label>
               <InlineInput
                 value={selectedStage.name}
                 localSave={localSave('stages.name', selectedStage.id)} onChange={(name, confirmation) => patchStage(selectedStage.id, { name }, confirmation)}
                 className="text-sm font-medium text-text-primary"
               />
             </div>
-            <button onClick={() => { void guarded(() => removeStage(selectedStage.id)) }} aria-label="删除境界" className="p-1.5 text-text-muted hover:text-error">
+            <button onClick={() => { void guarded(() => removeStage(selectedStage.id)) }} aria-label={t('deleteStageAria')} className="p-1.5 text-text-muted hover:text-error">
               <Trash2 className="w-4 h-4" />
             </button>
           </div>
           <div>
-            <label className="block text-[11px] text-text-muted mb-1">分支标签<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages', stageId: selectedStage.id, stageField: 'branchLabel' }}/></label>
+            <label className="block text-[11px] text-text-muted mb-1">{t('branchLabel')}<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages', stageId: selectedStage.id, stageField: 'branchLabel' }}/></label>
             <InlineInput value={selectedStage.branchLabel || ''}
               localSave={localSave('stages.branchLabel', selectedStage.id)} onChange={(branchLabel, confirmation) => patchStage(selectedStage.id, { branchLabel }, confirmation)}
-              placeholder="如：剑修 / 体修（可空）" className="text-sm text-text-primary" />
+              placeholder={t('branchPlaceholder')} className="text-sm text-text-primary" />
           </div>
           <div>
-            <label className="block text-[11px] text-text-muted mb-1">前置境界（可多选形成合流）<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages', stageId: selectedStage.id, stageField: 'parentStageIds' }}/></label>
+            <label className="block text-[11px] text-text-muted mb-1">{t('prerequisitesHelp')}<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages', stageId: selectedStage.id, stageField: 'parentStageIds' }}/></label>
             <div className="flex flex-wrap gap-1.5">
               {stages.filter(stage => stage.id !== selectedStage.id).map(stage => (
                 <label key={stage.id} className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded border border-border">
@@ -288,36 +286,36 @@ function CultivationSystemEditor({
                   {stage.name}
                 </label>
               ))}
-              {stages.length === 1 && <span className="text-xs text-text-muted">起始境界无需前置</span>}
+              {stages.length === 1 && <span className="text-xs text-text-muted">{t('noPrerequisites')}</span>}
             </div>
           </div>
           <div className="grid gap-3 xl:grid-cols-2" data-power-stage-pair>
             <div className="min-w-0">
-              <label className="block text-[11px] text-text-muted mb-1">境界特征 / 战力边界<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages', stageId: selectedStage.id, stageField: 'features' }}/></label>
+              <label className="block text-[11px] text-text-muted mb-1">{t('featuresLabel')}<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages', stageId: selectedStage.id, stageField: 'features' }}/></label>
               <InlineTextarea markdownRead inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'power.stageFeatures')}
                 value={selectedStage.features || ''}
                 localSave={localSave('stages.features', selectedStage.id)} onChange={(features, confirmation) => patchStage(selectedStage.id, { features }, confirmation)}
-                placeholder="能做到什么、不能做到什么…" />
+                placeholder={t('featuresPlaceholder')} />
             </div>
             <div className="min-w-0">
-              <label className="block text-[11px] text-text-muted mb-1">突破到此阶的条件<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages', stageId: selectedStage.id, stageField: 'breakthrough' }}/></label>
+              <label className="block text-[11px] text-text-muted mb-1">{t('breakthroughLabel')}<PowerAuthoringButtonV1 target={{ table: 'cultivationSystems', recordId: system.id!, field: 'stages', stageId: selectedStage.id, stageField: 'breakthrough' }}/></label>
               <InlineTextarea markdownRead inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'power.breakthrough')}
                 value={selectedStage.breakthrough || ''}
                 localSave={localSave('stages.breakthrough', selectedStage.id)} onChange={(breakthrough, confirmation) => patchStage(selectedStage.id, { breakthrough }, confirmation)}
-                placeholder="资源、领悟、仪式、代价…" />
+                placeholder={t('breakthroughPlaceholder')} />
             </div>
           </div>
         </div>
-      ) : <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-xs text-text-muted">选择一个境界，编辑能力、前置与突破条件。</p>}
+      ) : <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-xs text-text-muted">{t('selectStageHelp')}</p>}
       </div>
 
       {stages.length > 0 && <details className="mt-3">
-      <summary className="cursor-pointer text-xs text-text-muted">查看境界分叉与合流图</summary>
+      <summary className="cursor-pointer text-xs text-text-muted">{t('graphTitle')}</summary>
       <div className="mt-2 overflow-x-auto border border-border rounded-lg bg-bg-base/50 p-3">
           <div className="flex items-stretch gap-5 min-w-max">
             {Array.from({ length: maxTier + 1 }, (_, tier) => (
               <div key={tier} className="w-40 space-y-2">
-                <div className="text-[10px] text-text-muted text-center">层级 {tier}</div>
+                <div className="text-[10px] text-text-muted text-center">{t('tier', { tier })}</div>
                 {stages
                   .filter(stage => (tiers.get(stage.id) ?? 0) === tier)
                   .map(stage => (

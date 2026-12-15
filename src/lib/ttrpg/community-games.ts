@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { importCommunityProductDistributionV1, verifyProductDistributionBundleV2, type ProductDistributionBundleV2 } from '../product-platform/distribution-bundle'
 import { createWorkspaceForProductDistributionV1 } from '../product-platform/workspace-install'
@@ -11,7 +12,7 @@ export interface CommunityTtrpgGameV1 {
 export function parseCommunityTtrpgCatalogV1(value: unknown): CommunityTtrpgGameV1[] {
   const row = value as { schema?: string; version?: number; games?: CommunityTtrpgGameV1[] }
   if (!row || row.schema !== 'storyforge.community-ttrpg-catalog' || row.version !== 1 || !Array.isArray(row.games) || row.games.length > 100)
-    throw new Error('社区游戏目录无效')
+    throw new SfProjectCopyError("/source_92b240dd314055d67f09aa14", '社区游戏目录无效')
   const keys = new Set<string>()
   for (const game of row.games) {
     if (!/^[a-z0-9][a-z0-9.-]{0,99}$/.test(game.key) || keys.has(game.key) || !/^[a-f0-9]{64}$/.test(game.bundleHash)
@@ -19,26 +20,26 @@ export function parseCommunityTtrpgCatalogV1(value: unknown): CommunityTtrpgGame
       || (game.coverPath !== null && (!/^games\/[a-z0-9./-]+\.(png|webp|jpg)$/.test(game.coverPath) || game.coverPath.includes('..')))
       || !Number.isSafeInteger(game.minutes) || game.minutes < 5 || game.minutes > 1000
       || [game.title, game.tagline, game.description, game.playerCount, game.version].some(value => typeof value !== 'string' || !value.trim() || value.length > 4000))
-      throw new Error('社区游戏的版本、地址或说明无效')
+      throw new SfProjectCopyError("/source_11eadf1b07a2a82115804256", '社区游戏的版本、地址或说明无效')
     keys.add(game.key)
   }
   return structuredClone(row.games)
 }
 export async function readCommunityTtrpgCatalogV1(signal?: AbortSignal) {
   const response = await fetch(`${import.meta.env.BASE_URL}games/catalog.json`, { signal })
-  if (!response.ok) throw new Error('暂时无法读取社区游戏目录')
+  if (!response.ok) throw new SfProjectCopyError("/source_42e03ba7239a614987d0dfd7", '暂时无法读取社区游戏目录')
   const raw = await response.text()
-  if (raw.length > 500_000) throw new Error('社区游戏目录超出大小限制')
+  if (raw.length > 500_000) throw new SfProjectCopyError("/source_eec0851d5b64cda39862dddf", '社区游戏目录超出大小限制')
   return parseCommunityTtrpgCatalogV1(JSON.parse(raw))
 }
 export async function readCommunityTtrpgBundleV1(game: CommunityTtrpgGameV1, signal?: AbortSignal): Promise<ProductDistributionBundleV2> {
   game = structuredClone(game)
   const response = await fetch(`${import.meta.env.BASE_URL}${game.bundlePath}`, { signal })
-  if (!response.ok) throw new Error('游戏内容暂时不可用，请稍后重试')
+  if (!response.ok) throw new SfProjectCopyError("/source_bcd63afd5e08d100d784ed21", '游戏内容暂时不可用，请稍后重试')
   const raw = await response.text()
-  if (raw.length > 64_000_000) throw new Error('社区游戏超过当前入口的 64MB 限制')
+  if (raw.length > 64_000_000) throw new SfProjectCopyError("/source_b04f4d8745aa9e317ea59183", '社区游戏超过当前入口的 64MB 限制')
   const bundle = await verifyProductDistributionBundleV2(JSON.parse(raw))
-  if (bundle.bundleHash !== game.bundleHash || bundle.productRelease.manifest.productType !== 'ttrpg') throw new Error('游戏内容与目录中的冻结版本不一致')
+  if (bundle.bundleHash !== game.bundleHash || bundle.productRelease.manifest.productType !== 'ttrpg') throw new SfProjectCopyError("/source_4de381ce0493502c8cc76288", '游戏内容与目录中的冻结版本不一致')
   return bundle
 }
 const starts = new Map<string, Promise<number>>()
@@ -49,7 +50,7 @@ export async function startCommunityTtrpgGameV1(game: CommunityTtrpgGameV1, bund
   if (starts.has(game.key)) return starts.get(game.key)!
   const start = async () => {
     const verified = await verifyProductDistributionBundleV2(bundle)
-    if (verified.bundleHash !== game.bundleHash || verified.productRelease.manifest.productType !== 'ttrpg') throw new Error('社区游戏版本不匹配')
+    if (verified.bundleHash !== game.bundleHash || verified.productRelease.manifest.productType !== 'ttrpg') throw new SfProjectCopyError("/source_f24b3fbc01f460c049da476f", '社区游戏版本不匹配')
     let release = await db.productReleases.where('contentHash').equals(verified.productRelease.contentHash)
       .filter(row => row.distributionProvenance?.source === 'community-bundle').first()
     const scope = release ? await resolveScope({ scope: { projectId: release.projectId, workId: release.workId, worldId: release.worldId } })

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgOpenOperationResumeV1 } from './runtime-commands'
 /** Full deterministic settlement. Model generation and human decisions stay explicit stops. */
 import { readProductRuntimeState, readProductRuntimeStateVersion } from '../product/runtime-core'
@@ -12,7 +13,7 @@ export async function resumeTtrpgOpenPlayV1(input: TtrpgOpenOperationResumeV1) {
   for (let attempt = 0; attempt < 64; attempt++) {
     const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
     const operation = runtime?.openRun?.operations.find(o => o.operationKey === input.operationKey)
-    if (!runtime || !operation || operation.planHash !== input.frozenPlanHash) throw new Error('[ttrpg-play] 恢复操作或冻结计划已变化')
+    if (!runtime || !operation || operation.planHash !== input.frozenPlanHash) throw new SfProjectCopyError("/source_41ada05b06b439b4022ce40d", '[ttrpg-play] 恢复操作或冻结计划已变化')
     const step = nextTtrpgOpenOperationStepV1(operation)
     if (operation.status !== 'executing') return { status: operation.status, nextStepKey: step?.stepKey ?? null, ...(operation.handoff ? { handoff: operation.handoff.decision } : {}) }
     if (runtime.product.safety.status !== 'active') return { status: 'paused', nextStepKey: step?.stepKey ?? null }
@@ -28,5 +29,5 @@ export async function resumeTtrpgOpenPlayV1(input: TtrpgOpenOperationResumeV1) {
     const after = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)!.openRun!.operations.find(o => o.operationKey === input.operationKey)!
     if (nextTtrpgOpenOperationStepV1(after)?.stepKey === step?.stepKey && after.status === operation.status) return result
   }
-  throw new Error('[ttrpg-play] 单次恢复超过有限 owner 链上限')
+  throw new SfProjectCopyError("/source_79e6264cf0e823d23c476b13", '[ttrpg-play] 单次恢复超过有限 owner 链上限')
 }

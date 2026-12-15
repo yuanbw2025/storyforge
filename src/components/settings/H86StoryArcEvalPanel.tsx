@@ -1,3 +1,13 @@
+import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ClipboardCopy, Download, FileJson, LoaderCircle, Play, RotateCcw, Upload } from 'lucide-react'
 import { isAIConfigReady } from '../../lib/ai/config-readiness'
@@ -64,6 +74,8 @@ function defaultPresetId(presets: AIConfigPreset[], pattern: RegExp, exclude?: s
 }
 
 export default function H86StoryArcEvalPanel() {
+  const sfProjectCopy = useSfProjectCopy()
+
   const currentConfig = useAIConfigStore(state => state.config)
   const presets = useAIConfigStore(state => state.presets)
   const dialog = useDialog()
@@ -71,7 +83,7 @@ export default function H86StoryArcEvalPanel() {
   const [verifierPresetId, setVerifierPresetId] = useState('')
   const [checkpoint, setCheckpoint] = useState<H86CheckpointV1 | null>(null)
   const [running, setRunning] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [copied, setCopied] = useState(false)
   const [exportDraft, setExportDraft] = useState('')
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -86,10 +98,10 @@ export default function H86StoryArcEvalPanel() {
     void loadH86CheckpointV1().then(value => {
       if (active) setCheckpoint(value)
     }).catch(cause => {
-      if (active) setError(cause instanceof Error ? cause.message : String(cause))
+      if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     })
     return () => { active = false }
-  }, [])
+  }, [setError])
 
   const generatorPreset = presets.find(item => item.id === generatorPresetId) ?? null
   const verifierPreset = presets.find(item => item.id === verifierPresetId) ?? null
@@ -108,19 +120,19 @@ export default function H86StoryArcEvalPanel() {
     setError('')
     setCopied(false)
     try {
-      if (!generatorConfig || !verifierConfig) throw new Error('请先选择 generator 与独立 verifier 预设')
+      if (!generatorConfig || !verifierConfig) throw new SfProjectCopyError("/source_53f6d2eaaa7912473efd4db1", '请先选择 generator 与独立 verifier 预设')
       if (!isAIConfigReady(generatorConfig) || !isAIConfigReady(verifierConfig)) {
-        throw new Error('所选预设缺少可用 API Key、Base URL 或模型')
+        throw new SfProjectCopyError("/source_fe4c983d8c91f0284a2c554e", '所选预设缺少可用 API Key、Base URL 或模型')
       }
       if (generatorConfig.provider === verifierConfig.provider && generatorConfig.model === verifierConfig.model) {
-        throw new Error('generator 与 verifier 必须使用不同 provider/model 身份')
+        throw new SfProjectCopyError("/source_20eab1274d715b0f925b23ab", 'generator 与 verifier 必须使用不同 provider/model 身份')
       }
       if (checkpoint && (
         checkpoint.generator.provider !== generatorConfig.provider
         || checkpoint.generator.model !== generatorConfig.model
         || checkpoint.verifier.provider !== verifierConfig.provider
         || checkpoint.verifier.model !== verifierConfig.model
-      )) throw new Error(`请切回 checkpoint 冻结身份再继续：${frozenIdentity}`)
+      )) throw ((sfErrorP0) => new SfProjectCopyError("/source_166f88613cc54ea19eb323d3", `请切回 checkpoint 冻结身份再继续：${sfErrorP0}`, {p0: sfErrorP0}))(`${(frozenIdentity)}`)
       const runId = checkpoint?.runId ?? `h86-story-arc-${crypto.randomUUID()}`
       await cleanupStrandedH86WorkspacesV1(runId)
       const next = await runH86StoryArcMainPathEvalV1({
@@ -145,7 +157,7 @@ export default function H86StoryArcEvalPanel() {
       })
       setCheckpoint(next)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setRunning(false)
     }
@@ -154,10 +166,10 @@ export default function H86StoryArcEvalPanel() {
   const reset = async () => {
     if (!checkpoint) return
     const confirmed = await dialog.confirm({
-      title: '清除 H86 checkpoint？',
-      message: '请先导出需要保留的真实调用证据。清除后不能恢复。',
-      confirmText: '清除',
-      cancelText: '保留',
+      title: renderSfFeedback(new SfFeedbackText("/source_4a88f724b39a596c89ec0bfc",'清除 H86 checkpoint？')),
+      message: renderSfFeedback(new SfFeedbackText("/source_46ef4ab054e0bbfb10466e5a",'请先导出需要保留的真实调用证据。清除后不能恢复。')),
+      confirmText: renderSfFeedback(new SfFeedbackText("/source_f3de6398b1c81c67417e9b78",'清除')),
+      cancelText: getSfDialogCopy().text('/source_7bc9a1cfca9100cb8ca36374'),
       tone: 'danger',
     })
     if (!confirmed) return
@@ -168,7 +180,7 @@ export default function H86StoryArcEvalPanel() {
       setExportDraft('')
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -185,7 +197,7 @@ export default function H86StoryArcEvalPanel() {
         setExportDraft(raw)
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -196,7 +208,7 @@ export default function H86StoryArcEvalPanel() {
       setCheckpoint(imported)
       setError('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 
@@ -208,10 +220,9 @@ export default function H86StoryArcEvalPanel() {
     <section data-testid="h86-story-arc-eval" className="border-t border-border pt-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 className="text-xs font-medium text-text-primary">H86 真实故事线主路径 A/B</h4>
+          <h4 className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_50221ed698eb125a135ba12d" /></h4>
           <p className="mt-1 text-[10px] text-text-muted">
-            6 组合成 development · 旧直连 vs outline.story-arcs durable · 同 generator / 独立 verifier
-          </p>
+            <SfProjectMessage id="/source_263ad087a4391ad082c44718" /></p>
         </div>
         <button
           type="button"
@@ -221,60 +232,54 @@ export default function H86StoryArcEvalPanel() {
           className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1.5 text-xs text-emerald-400 hover:bg-emerald-500/20 disabled:opacity-40"
         >
           {running ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-          {running ? `已尝试 ${attemptedSteps(checkpoint)}/24` : checkpoint && checkpoint.status !== 'completed' ? '继续' : '运行'}
+          {running ? <SfProjectMessage2 id="/source_6ac8ee9a7f56b341799dc39a" params={{p0: (`${(attemptedSteps(checkpoint))}`)}} /> : checkpoint && checkpoint.status !== 'completed' ? <SfProjectMessage5 id="/source_8e906f4df5a94351333b7896" /> : <SfProjectMessage3 id="/source_7e53d4a24dc50b6e1c85001f" />}
         </button>
       </div>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <label className="text-[10px] text-text-muted">
-          Generator 预设
-          <select
+        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_85cbc4731992835aeeb20833" params={{p0: (<select
             data-testid="h86-generator-preset"
             value={generatorPresetId}
             disabled={running || checkpoint != null}
             onChange={event => setGeneratorPresetId(event.target.value)}
             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
           >
-            <option value="">请选择</option>
+            <option value=""><SfProjectMessage4 id="/source_fee1e44469747a3414d3adcc" /></option>
             {presets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>)}
-          </select>
-        </label>
-        <label className="text-[10px] text-text-muted">
-          独立 Verifier 预设
-          <select
+          </select>)}} /></label>
+        <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_20cf48f3dcab0c51e958a603" params={{p0: (<select
             data-testid="h86-verifier-preset"
             value={verifierPresetId}
             disabled={running || checkpoint != null}
             onChange={event => setVerifierPresetId(event.target.value)}
             className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-1.5 text-xs text-text-primary"
           >
-            <option value="">请选择</option>
+            <option value=""><SfProjectMessage4 id="/source_fee1e44469747a3414d3adcc" /></option>
             {presets.map(item => <option key={item.id} value={item.id}>{item.name} · {item.config.model}</option>)}
-          </select>
-        </label>
+          </select>)}} /></label>
       </div>
 
       {checkpoint && (
         <div className="mt-3 rounded-md border border-border bg-bg-base p-2 text-[11px] text-text-secondary">
           <div className="flex flex-wrap gap-x-3 gap-y-1">
-            <span>状态 {checkpoint.status}</span>
-            <span>已尝试 {attemptedSteps(checkpoint)}/24</span>
-            <span>成功阶段 {successfulSteps(checkpoint)}/24</span>
+            <span><SfProjectMessage id="/source_65424fa3a7734e99be3cf822" params={{p0: (checkpoint.status)}} /></span>
+            <span><SfProjectMessage id="/source_6ac8ee9a7f56b341799dc39a" params={{p0: (attemptedSteps(checkpoint))}} /></span>
+            <span><SfProjectMessage id="/source_7c744e8c4427e164e08ed607" params={{p0: (successfulSteps(checkpoint))}} /></span>
             <span>{frozenIdentity}</span>
           </div>
           {aggregate && (
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="text-text-muted">
-                  <tr><th>方案</th><th>完成</th><th>事实</th><th>语义</th><th>p95</th><th>tokens</th><th>成本</th></tr>
+                  <tr><th><SfProjectMessage id="/source_6f949ac3522d3ba50b67045b" /></th><th><SfProjectMessage3 id="/source_9a9fe1df2ddbe9fc886114cc" /></th><th><SfProjectMessage3 id="/source_932ec54e1387791214fa40a8" /></th><th><SfProjectMessage id="/source_becb5df9dbcbfe121f736487" /></th><th><SfProjectMessage id="/source_f771f4d32eee4ed24b0532b7" /></th><th><SfProjectMessage4 id="/source_2105a3f232c9d1c6552af305" /></th><th><SfProjectMessage id="/source_639de58eb608d490b08f1e7e" /></th></tr>
                 </thead>
                 <tbody>
                   <tr className="border-t border-border/50">
-                    <td>旧直连</td>
+                    <td><SfProjectMessage id="/source_5232efda5d85f50a08958db7" /></td>
                     <td>{(aggregate.baselineDirect.completionRate * 100).toFixed(0)}%</td>
                     <td>{(aggregate.baselineDirect.requiredFactCoverage * 100).toFixed(1)}%</td>
                     <td>{(aggregate.baselineDirect.semanticScore * 100).toFixed(1)}%</td>
-                    <td>{(aggregate.baselineDirect.p95LatencyMs / 1_000).toFixed(1)}s</td>
+                    <td><SfProjectMessage id="/source_4ac6f84c7be8cfb65dc92849" params={{p0: ((aggregate.baselineDirect.p95LatencyMs / 1_000).toFixed(1))}} /></td>
                     <td>{aggregate.baselineDirect.inputTokens + aggregate.baselineDirect.outputTokens}</td>
                     <td>${aggregate.baselineDirect.costUsd.toFixed(4)}</td>
                   </tr>
@@ -283,7 +288,7 @@ export default function H86StoryArcEvalPanel() {
                     <td>{(aggregate.agentHarness.completionRate * 100).toFixed(0)}%</td>
                     <td>{(aggregate.agentHarness.requiredFactCoverage * 100).toFixed(1)}%</td>
                     <td>{(aggregate.agentHarness.semanticScore * 100).toFixed(1)}%</td>
-                    <td>{(aggregate.agentHarness.p95LatencyMs / 1_000).toFixed(1)}s</td>
+                    <td><SfProjectMessage id="/source_4ac6f84c7be8cfb65dc92849" params={{p0: ((aggregate.agentHarness.p95LatencyMs / 1_000).toFixed(1))}} /></td>
                     <td>{aggregate.agentHarness.inputTokens + aggregate.agentHarness.outputTokens}</td>
                     <td>${aggregate.agentHarness.costUsd.toFixed(4)}</td>
                   </tr>
@@ -292,27 +297,16 @@ export default function H86StoryArcEvalPanel() {
             </div>
           )}
           {gate && (
-            <p data-testid="h86-machine-gate" className={`mt-2 ${gate.passed ? 'text-success' : 'text-error'}`}>
-              机器门：{gate.passed ? 'PASS' : `FAIL · ${gate.failures.join(', ')}`}
-              {' '}· 始终还需独立人工盲评，不等于生产发布门
-            </p>
+            <p data-testid="h86-machine-gate" className={`mt-2 ${gate.passed ? 'text-success' : 'text-error'}`}><SfProjectMessage id="/source_d0cb8ef4a0ca6d99eaf9636b" params={{p0: (gate.passed ? 'PASS' : `FAIL · ${gate.failures.join(', ')}`), p1: (' ')}} /></p>
           )}
-          <p className="mt-2 break-all font-mono text-[10px] text-text-muted">
-            checkpoint {checkpoint.checkpointHash}
-          </p>
+          <p className="mt-2 break-all font-mono text-[10px] text-text-muted"><SfProjectMessage id="/source_4dd6271a76fa23ce373b6b04" params={{p0: (checkpoint.checkpointHash)}} /></p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" onClick={() => { void exportCheckpoint('download') }} className="inline-flex items-center gap-1 text-accent">
-              <Download className="h-3 w-3" />下载
-            </button>
+            <button type="button" onClick={() => { void exportCheckpoint('download') }} className="inline-flex items-center gap-1 text-accent"><SfProjectMessage id="/source_9bb0d87ee5d8d6e2cb199f1c" params={{p0: (<Download className="h-3 w-3" />)}} /></button>
             <button type="button" onClick={() => { void exportCheckpoint('copy') }} className="inline-flex items-center gap-1 text-accent">
-              <ClipboardCopy className="h-3 w-3" />{copied ? '已复制' : '复制'}
+              <ClipboardCopy className="h-3 w-3" />{copied ? <SfProjectMessage3 id="/source_b3d68863cc36e070e42401b1" /> : <SfProjectMessage3 id="/source_783560463001bd59d6919e97" />}
             </button>
-            <button type="button" onClick={() => { void exportCheckpoint('readonly') }} className="inline-flex items-center gap-1 text-accent">
-              <FileJson className="h-3 w-3" />只读 JSON
-            </button>
-            <button type="button" onClick={() => { void reset() }} className="inline-flex items-center gap-1 text-error">
-              <RotateCcw className="h-3 w-3" />清除
-            </button>
+            <button type="button" onClick={() => { void exportCheckpoint('readonly') }} className="inline-flex items-center gap-1 text-accent"><SfProjectMessage id="/source_24d1e7c0d88cf6921746f564" params={{p0: (<FileJson className="h-3 w-3" />)}} /></button>
+            <button type="button" onClick={() => { void reset() }} className="inline-flex items-center gap-1 text-error"><SfProjectMessage id="/source_866907d5073e7907fd485aa3" params={{p0: (<RotateCcw className="h-3 w-3" />)}} /></button>
           </div>
         </div>
       )}
@@ -333,13 +327,11 @@ export default function H86StoryArcEvalPanel() {
         onClick={() => fileInputRef.current?.click()}
         disabled={running}
         className="mt-2 inline-flex items-center gap-1 text-[10px] text-text-muted hover:text-accent disabled:opacity-40"
-      >
-        <Upload className="h-3 w-3" />导入 H86 checkpoint
-      </button>
+      ><SfProjectMessage id="/source_3542456364b7fa374a64ee67" params={{p0: (<Upload className="h-3 w-3" />)}} /></button>
       {exportDraft && (
         <textarea
           readOnly
-          aria-label="H86 checkpoint JSON"
+          aria-label={sfProjectCopy.text("/source_b1aba4b26aaa49df96c31d70")}
           value={exportDraft}
           className="mt-2 h-28 w-full resize-y rounded border border-border bg-bg-base p-2 font-mono text-[10px] text-text-secondary"
         />

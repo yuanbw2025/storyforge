@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { screenplayDiagnosticTextV1 } from '../../i18n/screenplay-diagnostics'
 import type { AdaptationSourceUnit } from '../types'
 
 /**
@@ -10,7 +12,7 @@ export function screenplaySourceAnalysisUnitsV1(units: AdaptationSourceUnit[]): 
   return units.filter(unit => unit.sourceKind === 'outline-node' && unit.summary.trim().length > 0)
 }
 
-export function screenplaySourceAnalysisUnitLabelV1(unit: AdaptationSourceUnit): string {
-  if (unit.sourceKind === 'chapter') return `${unit.label} · 正文 ${unit.wordCount} 字`
-  return `${unit.label} · 章纲已填写`
+export function screenplaySourceAnalysisUnitLabelV1(unit: AdaptationSourceUnit, locale: LangCode = 'zh-CN'): string {
+  if (unit.sourceKind === 'chapter') return screenplayDiagnosticTextV1(locale, 'msg_85d18f15ff', { p0: unit.label, p1: unit.wordCount })
+  return screenplayDiagnosticTextV1(locale, 'msg_302e6dde37', { p0: unit.label })
 }

@@ -1,0 +1,54 @@
+{
+  "updating": "Mise à jour de la comparaison…",
+  "wholeFallback": "{reason} ; affichage par blocs entiers. Les textes originaux complets restent consultables et copiables.",
+  "partialCoarse": "Une partie du contenu est comparée à un niveau moins détaillé.",
+  "detailUnavailable": "La comparaison détaillée est indisponible",
+  "workerUnavailable": "La comparaison en arrière-plan est indisponible",
+  "workerUnreadable": "Impossible de lire la comparaison en arrière-plan",
+  "workerTimeout": "La comparaison a pris trop de temps ; le calcul en arrière-plan a été arrêté",
+  "detailFallbackPreserved": "La comparaison détaillée est indisponible ; les textes originaux complets sont conservés.",
+  "selectionTooLarge": "La sélection est trop longue. Réduisez-la ou copiez toute la colonne.",
+  "sameSideSelection": "Sélectionnez une plage continue dans une seule colonne, ou copiez toute la colonne.",
+  "hiddenSelection": "La sélection contient du contenu replié ou masqué. Dépliez-le ou copiez toute la colonne.",
+  "selectionCopied": "Le texte original sélectionné dans cette colonne a été copié.",
+  "originalCopied": "Le texte original complet a été copié.",
+  "candidateCopied": "Le texte complet de la proposition a été copié.",
+  "copyIncomplete": "La copie n’a pas abouti. Sélectionnez et copiez du texte dans une seule colonne.",
+  "selectionChanged": "La plage affichée a changé. Refaites la sélection ou copiez toute la colonne.",
+  "unchangedContext": "Contexte inchangé",
+  "originalSide": "− Original",
+  "candidateSide": "+ Proposition",
+  "noMatchingText": "Aucun texte à la position correspondante",
+  "denseChanges": "Nombreuses modifications sur cette ligne ; comparaison par blocs",
+  "added": "＋ Ajout",
+  "removed": "− Suppression",
+  "originalChanged": "− Original modifié",
+  "candidateChanged": "＋ Proposition modifiée",
+  "whitespaceChanges": "Contient des modifications d’espaces ou de sauts de ligne",
+  "comparisonLabel": "Comparaison exacte de l’original et de la proposition",
+  "changeCount": {
+    "$plural": {
+      "one": "{count} modification",
+      "other": "{count} modifications"
+    }
+  },
+  "previousChange": "Modification précédente",
+  "nextChange": "Modification suivante",
+  "changesOnly": "Modifications uniquement",
+  "copyOriginal": "Copier l’original",
+  "copyCandidate": "Copier le texte proposé",
+  "projectionLimited": "Certains passages longs sont affichés par blocs d’origine. Le contenu complet est conservé.",
+  "originalHeading": "Original (lecture seule)",
+  "candidateHeading": "Texte proposé (comparaison en lecture seule)",
+  "expandUnchanged": {
+    "$plural": {
+      "one": "Déplier {count} ligne inchangée",
+      "other": "Déplier {count} lignes inchangées"
+    }
+  },
+  "sameTextElsewhere": "Même texte ailleurs ({side}) · {index}",
+  "originalName": "original",
+  "candidateName": "proposition",
+  "locateInCandidate": "Localiser dans la proposition",
+  "bothEmpty": "Les deux côtés sont vides."
+}

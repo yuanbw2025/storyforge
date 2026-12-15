@@ -1,0 +1,77 @@
+{
+  "sourceCommit": "3d2cf68ab",
+  "identity": {
+    "stages": [
+      {
+        "stageKey": "stage.01",
+        "objectiveKeys": [
+          "objective.01"
+        ]
+      }
+    ],
+    "objectives": [
+      {
+        "objectiveKey": "objective.01",
+        "stageKey": "stage.01",
+        "sceneKey": "scene.001",
+        "locationOrdinal": 1,
+        "nonPlayerCastKeys": [
+          "character.npc-01"
+        ],
+        "alternativeKeys": [
+          "alternative.01.1",
+          "alternative.01.2"
+        ],
+        "requiredActionKinds": []
+      }
+    ]
+  },
+  "scripts": {
+    "mainObjectiveScripts": [
+      {
+        "objectiveKey": "objective.01",
+        "sceneKey": "scene.001",
+        "alternativeKeys": [
+          "alternative.01.1",
+          "alternative.01.2"
+        ]
+      }
+    ],
+    "sideQuestScripts": [],
+    "ambientEventScripts": []
+  },
+  "endingContracts": [
+    {
+      "endingKey": "ending.001",
+      "title": "Arrival",
+      "requiredConsequences": [
+        "The signal is answered.",
+        "The harbor is safe."
+      ]
+    },
+    {
+      "endingKey": "ending.002",
+      "title": "Arrival",
+      "requiredConsequences": [
+        "The signal is answered.",
+        "The harbor is safe."
+      ]
+    }
+  ],
+  "hashes": {
+    "content.product-module": "50af4190b0e677dad628031dd6505abc925cd50cf1c63b10c0b3d95d6f7b3add",
+    "content.adventure-side-quests": "9c13092965f9eae119a72e86f4bf9ca7bd376c4b1fc9f4d15557307732b16762",
+    "content.adventure-ambient-events": "b1d83088ac31ab59a6ef7de9af518b5d790a5b6ac55765b31b8fdcf23ecda3dc",
+    "content.quest-script.main.act-1.single": "690911d63d94461882c83018e5e8dfde4b9fac67c995cc8be53b945353a67395",
+    "content.quest-script.main.act-1.multi": "1070c8fc9c8eccfb57e2783178c308bc448b4b65a17dff484a7b03f5e39ffac4",
+    "content.quest-script.supplemental": "ac58d5b89ebccb36ba7789a2a72daa3cb481b791a757a2969f7e281221e1982b",
+    "content.adventure-quality-review.structure": "575de74dc5cebd63723144fd2150a08dc712ced5c8e2428153d13b7f96275af5",
+    "content.adventure-quality-review.act-1": "feb5b7172f5dc2ae94b4dd56336531b4493cca0428b5c36997e6797e3c8583bc",
+    "content.adventure-quality-review.act-2": "ed87486c920352331022946d79ec6736772fd8d6f719b0d439343415f833199b",
+    "content.adventure-quality-review.act-3": "d5340fd1e30509d26aaa2610f6e26d7af1ff4cb5956e479ebe5d6ecd787dc686",
+    "qa.playtest-strategy": "2cbacb5bf9acc9eea0dc98c8bd7b2b389a228f88c5bde937f32ec6ef85e613c5",
+    "content.scene-script.act-1.part-1": "ed931d1abeb9ccfa3e30ebd8c9af76e6b730541fc3198ab1407d3a548ae725c6",
+    "content.scene-script.act-2.part-1": "488318afd11c22c0e68c179cb722cda2c08c0ad6c6fb7ffb755a2f878bf8ad12",
+    "content.scene-script.act-3.part-1": "f8d0a5de97bec68dce3a087659c6bef0bb59e890cf366d39c49170a7c8d86511"
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "schema": "storyforge.i18n.author-input-boundary.v1",
+  "date": "2026-12-12",
+  "baseCommit": "59a42a543",
+  "sourceFiles": [
+    {
+      "file": "src/pages/MotionMaterialsPage.tsx",
+      "beforeHash": "c14fb79f245f5cb8d0b463a7e4488b600ceb92a8f08b16312cd8619e12ea988d",
+      "afterHash": "f0f314f4220bde256f9a31bea64b1b76f4a4f1153d4688bcba5fbdb3e9789b64",
+      "bindings": [],
+      "kind": "remove-language-driven-author-field-tracking"
+    }
+  ],
+  "removed": [
+    "Language-triggered rewriting of audience/artDirection and draft spec.language",
+    "The authoredDefaults flags and previous-default-locale ref",
+    "onChange edit tracking for audience and artDirection"
+  ],
+  "retained": [
+    "The existing normal form useState and onChange handling.",
+    "Fresh form defaults read the current setting at initialization.",
+    "The existing create request captures the current setting only for the new target language field; author text parameters are unchanged. No additional Work language selector or new output-language rule.",
+    "Existing source and saved target Work content remain unchanged when settings switch."
+  ],
+  "languageEffectAudit": {
+    "scope": "All current src TypeScript/TSX files for React language/locale-dependent effect calls; this is an author-input boundary audit, not whole-project i18n acceptance.",
+    "scannedSourceModules": 3128,
+    "remainingLanguageEffects": [
+      {
+        "file": "src/hooks/useAdaptationSourceContent.ts",
+        "line": 43,
+        "deps": "[lang,read,state.selected,state.locale,state.ownerKey,ownerKey]",
+        "sha256": "028eadde8aeb4e1d57a193f09db785112f00bc7770d2683d89426dc7b42b7ba5",
+        "disposition": "Read-only hash-checked original source view; no manuscript mutation."
+      },
+      {
+        "file": "src/components/editor/ChapterEditor.tsx",
+        "line": 1378,
+        "deps": "[reviewContextTarget, lang, project.id, chapterWorldGroupId, outlineNode?.id, currentChapter?.id, aiConfig, perspectiveCharacterId]",
+        "sha256": "4b18ebb7e000e591a6664011b9355cec6be244275b37e82a77a811c9f2d77a83",
+        "disposition": "Refresh registered context presentation buffers; no editor document write."
+      },
+      {
+        "file": "src/components/editor/ChapterContextPreview.tsx",
+        "line": 40,
+        "deps": "[lang, error]",
+        "sha256": "466810d05016df5381c0ab60708f8f5c4bcf8c8fc8437dbfb7aec49bd21714ad",
+        "disposition": "Reload resources and resource-failure display."
+      },
+      {
+        "file": "src/components/editor/FloatingToolbar.tsx",
+        "line": 134,
+        "deps": "[position, lang, visible, busy, restoring, candidate, failure, recoveryFailure]",
+        "sha256": "b5f6bb8724215a73c0fbce962225787d699c35f64473e1203054a147629f381a",
+        "disposition": "Recalculate toolbar layout."
+      },
+      {
+        "file": "src/components/extensions/PluginPublicationReview.tsx",
+        "line": 14,
+        "deps": "[request, setError, ruleLocale]",
+        "sha256": "3fa4fbd9a6dfd587049884a4f3c0861026531e9834720e002b350f511e60512c",
+        "disposition": "Read-only localized publication-rule preview."
+      },
+      {
+        "file": "src/components/product/ProductProductionStudio.tsx",
+        "line": 1829,
+        "deps": "[currentRepairCandidatePage, lang, props.scope, repairCandidateProductionId]",
+        "sha256": "d5ef849fb41eeb20c74f38f155a39a25de1ee711295047ef57d29b88bfdf6b41",
+        "disposition": "Read-only repair-candidate page captions; saved candidate remains original."
+      },
+      {
+        "file": "src/components/agent/useCompanionVoice.ts",
+        "line": 28,
+        "deps": "[lang]",
+        "sha256": "c76edf3f4956544d5f949f37d5a7f08dd918d5d319a82f7f7322f5e1df3327bd",
+        "disposition": "Cancel speech or establish the existing auto-read baseline; no author-input rewrite."
+      },
+      {
+        "file": "src/components/agent/useCompanionVoice.ts",
+        "line": 32,
+        "deps": "[scope, preferences.autoRead, lang]",
+        "sha256": "c76edf3f4956544d5f949f37d5a7f08dd918d5d319a82f7f7322f5e1df3327bd",
+        "disposition": "Cancel speech or establish the existing auto-read baseline; no author-input rewrite."
+      },
+      {
+        "file": "src/components/agent/useCompanionVoice.ts",
+        "line": 33,
+        "deps": "[loading, busy, latestReply, preferences, state.phase, lang]",
+        "sha256": "c76edf3f4956544d5f949f37d5a7f08dd918d5d319a82f7f7322f5e1df3327bd",
+        "disposition": "Cancel speech or establish the existing auto-read baseline; no author-input rewrite."
+      },
+      {
+        "file": "src/components/motion-drama/MotionDramaShowcase.tsx",
+        "line": 36,
+        "deps": "[open,lang,loadAttempt]",
+        "sha256": "3bb525266a6d4d1c257df4c36cebdb7c41efc14e3296f98d4f436490a29822ef",
+        "disposition": "Load the shipped localized example edition."
+      },
+      {
+        "file": "src/components/screenplay/ScreenplayShowcase.tsx",
+        "line": 81,
+        "deps": "[lang]",
+        "sha256": "170b1ffcb848261433007ed35308e32eaea3d5e82442d7bbcd6b852a3d0616e8",
+        "disposition": "Load the shipped localized example edition."
+      },
+      {
+        "file": "src/components/examples/SourceExamples.tsx",
+        "line": 19,
+        "deps": "[lang]",
+        "sha256": "0238041b13d801fe2d28ce16709d2744cfd16c35dd97c7bb989795834ccdb3de",
+        "disposition": "Load shipped example resources."
+      },
+      {
+        "file": "src/components/short-novel/ShortNovelShowcase.tsx",
+        "line": 98,
+        "deps": "[lang]",
+        "sha256": "bcff698bc8bbbdea9ba503e97cc7698f074655ddf72e3929474b07a426a77537",
+        "disposition": "Load the shipped localized example edition."
+      },
+      {
+        "file": "src/components/retrieval/useRagLibrary.ts",
+        "line": 64,
+        "deps": "[projectId, worldGroupId, lang, includeRecent, reload]",
+        "sha256": "ef91e215c01da114d5ebdc8fcc06f5c1ed8c8102218fea3522479db6d064c098",
+        "disposition": "Refresh read-only retrieval labels and view state."
+      },
+      {
+        "file": "src/components/home/HomeTools.tsx",
+        "line": 31,
+        "deps": "[query,kind,work,lang,setError]",
+        "sha256": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
+        "disposition": "Refresh read-only search result labels."
+      },
+      {
+        "file": "src/components/settings/prompt/PromptTemplateEditor.tsx",
+        "line": 46,
+        "deps": "[template?.id, lang]",
+        "sha256": "80cc67037e143c93046174416a5810e6138b1d2f586b7401fc309490a2f314ec",
+        "disposition": "Refresh clean built-in prompt views. The existing editor dirty/save state retains unsaved prompt text; no Work field or input-language detection."
+      },
+      {
+        "file": "src/components/character-interaction/useChatVoice.ts",
+        "line": 44,
+        "deps": "[lang]",
+        "sha256": "94f0f44b50049125f75f82a228649b2bbf11181e6e33c77020020ee3e1be2e62",
+        "disposition": "Cancel active speech on a setting switch; no author-input rewrite."
+      }
+    ]
+  },
+  "checks": {
+    "passedCases": 2,
+    "updatedExistingCase": 1,
+    "unchangedCaseResultReused": 1,
+    "actualFormCreationAndOriginalSourcePreservation": true,
+    "freshFormFrenchDefaults": true,
+    "appAndTargetTypes": 0,
+    "lintWarnings": 0,
+    "routingCases": 184,
+    "apiCalls": 0,
+    "foregroundWindows": 0
+  },
+  "coverage": {
+    "scope": "Motion new-form scope correction; all resource values unchanged; pinned native proof dependencies verified; historical full inventory, no full rescan",
+    "summary": {
+      "collectedSourceRows": 62986,
+      "coveredSourceRows": 50663,
+      "unresolvedSourceRows": 12323,
+      "retainedUnusedTranslationRows": 746,
+      "sourceOccurrences": 81299,
+      "boundOccurrences": 63640,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16394,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "masterUnchanged": true,
+  "nativeProofReuse": {
+    "masterBefore": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "masterAfter": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "manifests": {
+      "docs/roadmap/internationalization-novel-prompt-manifest.json": {
+        "oldHash": "58bb6fa104081496f9ef8c53d1320d4061f4dce937a51c00d6eb7dc4778cba3b",
+        "newHash": "58bb6fa104081496f9ef8c53d1320d4061f4dce937a51c00d6eb7dc4778cba3b"
+      },
+      "docs/roadmap/internationalization-builtin-prompt-manifest.json": {
+        "oldHash": "96d44fc83b8a0ce8f25f847c2b63cfcebaa82eded9572ba277d4d3065a46f29c",
+        "newHash": "96d44fc83b8a0ce8f25f847c2b63cfcebaa82eded9572ba277d4d3065a46f29c"
+      },
+      "docs/roadmap/internationalization-world-rule-source-manifest.json": {
+        "oldHash": "0195a9fc0adae09bc6cc59eae17a9cb9e6ee9ba998bd983a0c03323be0ee496c",
+        "newHash": "0195a9fc0adae09bc6cc59eae17a9cb9e6ee9ba998bd983a0c03323be0ee496c"
+      }
+    }
+  },
+  "wholeProjectAccepted": false
+}

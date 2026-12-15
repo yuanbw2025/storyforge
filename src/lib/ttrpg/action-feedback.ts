@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RuleActionDefinitionV1,
   RulePackV1,
@@ -14,70 +16,70 @@ import type {
   TtrpgCharacterTemplateV1,
 } from "../types";
 
-function fail(message: string): never {
-  throw new Error(`[ttrpg-action-feedback] ${message}`);
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_20ed9add614c9dcb56e28080", `[ttrpg-action-feedback] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message));
 }
-function object(value: unknown, label: string): Record<string, unknown> {
+function object(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    fail(`${label}必须是对象`);
+    fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)));
   return value as Record<string, unknown>;
 }
 function exact(
   row: Record<string, unknown>,
   fields: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   if (
     Object.keys(row).length !== fields.length ||
     Object.keys(row).some((key) => !fields.includes(key))
   ) {
-    fail(`${label}字段不在允许闭集`);
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)));
   }
 }
-function text(value: unknown, label: string, maximum = 4_000): string {
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 4_000): string {
   if (
     typeof value !== "string" ||
     !value.trim() ||
     value.trim().length > maximum
   )
-    fail(`${label}无效`);
+    fail(((sfDetailP03)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP03}无效`,{p0:sfDetailP03}))(sfCopyParameter(label)));
   return value.trim().normalize("NFC");
 }
-function key(value: unknown, label: string): string {
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
   const parsed = text(value, label, 200);
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(parsed))
-    fail(`${label}不是稳定 key`);
+    fail(((sfDetailP04)=>new SfProjectCopyText("/source_9032db5229ca64e2495eeb1b",`${sfDetailP04}不是稳定 key`,{p0:sfDetailP04}))(sfCopyParameter(label)));
   return parsed;
 }
-function integer(value: unknown, label: string, minimum = 0): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum = 0): number {
   if (!Number.isSafeInteger(value) || Number(value) < minimum)
-    fail(`${label}无效`);
+    fail(((sfDetailP05)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP05}无效`,{p0:sfDetailP05}))(sfCopyParameter(label)));
   return Number(value);
 }
-function finite(value: unknown, label: string): number {
-  if (!Number.isFinite(value)) fail(`${label}无效`);
+function finite(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (!Number.isFinite(value)) fail(((sfDetailP06)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP06}无效`,{p0:sfDetailP06}))(sfCopyParameter(label)));
   return Number(value);
 }
 function enumValue<T extends string>(
   value: unknown,
   allowed: readonly T[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): T {
   if (typeof value !== "string" || !allowed.includes(value as T))
-    fail(`${label}无效`);
+    fail(((sfDetailP07)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP07}无效`,{p0:sfDetailP07}))(sfCopyParameter(label)));
   return value as T;
 }
-function keyArray(value: unknown, label: string, maximum = 256): string[] {
+function keyArray(value: unknown, label: string | SfProjectCopyFragment, maximum = 256): string[] {
   if (!Array.isArray(value) || value.length > maximum)
-    fail(`${label}必须是有界数组`);
-  const parsed = value.map((item, index) => key(item, `${label}[${index}]`));
-  if (new Set(parsed).size !== parsed.length) fail(`${label}不得重复`);
+    fail(((sfDetailP08)=>new SfProjectCopyText("/source_a7b64c3ef768d5465e87b3da",`${sfDetailP08}必须是有界数组`,{p0:sfDetailP08}))(sfCopyParameter(label)));
+  const parsed = value.map((item, index) => key(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])));
+  if (new Set(parsed).size !== parsed.length) fail(((sfDetailP09)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP09}不得重复`,{p0:sfDetailP09}))(sfCopyParameter(label)));
   return parsed;
 }
-function textArray(value: unknown, label: string, maximum = 64): string[] {
+function textArray(value: unknown, label: string | SfProjectCopyFragment, maximum = 64): string[] {
   if (!Array.isArray(value) || value.length > maximum)
-    fail(`${label}必须是有界数组`);
-  return value.map((item, index) => text(item, `${label}[${index}]`, 1_000));
+    fail(((sfDetailP010)=>new SfProjectCopyText("/source_a7b64c3ef768d5465e87b3da",`${sfDetailP010}必须是有界数组`,{p0:sfDetailP010}))(sfCopyParameter(label)));
+  return value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 1_000));
 }
 
 export function resolveTtrpgCharacterControllerV2(
@@ -171,16 +173,16 @@ export function assertTtrpgFeedbackOutcomeConsistentV2(
     ].includes(outcome) &&
     claimsFailure
   ) {
-    fail("反馈与已提交的成功结果矛盾");
+    fail(new SfProjectCopyText("/source_feb49c3b0a5b0030dc053dce","反馈与已提交的成功结果矛盾"));
   }
   if (
     (outcome === "failure" || outcome === "critical-failure") &&
     claimsSuccess
   ) {
-    fail("反馈与已提交的失败结果矛盾");
+    fail(new SfProjectCopyText("/source_3f15a26ad15955045c53e566","反馈与已提交的失败结果矛盾"));
   }
   if (outcome === "partial-success" && erasesPartialCost) {
-    fail("反馈把部分成功错误描述成无代价的完整成功，结果矛盾");
+    fail(new SfProjectCopyText("/source_c4760e95e4f8d14ea359f8cd","反馈把部分成功错误描述成无代价的完整成功，结果矛盾"));
   }
 }
 
@@ -210,15 +212,15 @@ export function createTtrpgActionReceiptV2(input: {
   } | null;
   participantControllers?: Record<string, "human" | "ai" | "hybrid" | "vacant">;
 }): TtrpgRuntimeActionReceiptV2 {
-  const runtime = input.state.ttrpg ?? fail("运行时缺少 TTRPG 状态");
-  const product = runtime.product ?? fail("运行时缺少正式 TTRPG 产品状态");
+  const runtime = input.state.ttrpg ?? fail(new SfProjectCopyText("/source_3d7c27a97741fc631def2212","运行时缺少 TTRPG 状态"));
+  const product = runtime.product ?? fail(new SfProjectCopyText("/source_99bc611a65edb16749607be6","运行时缺少正式 TTRPG 产品状态"));
   const scene =
     input.campaign.scenes.find((item) => item.sceneKey === input.sceneKey) ??
-    fail("当前场景不在 CampaignPack");
+    fail(new SfProjectCopyText("/source_930214a374bdc84de68e120b","当前场景不在 CampaignPack"));
   const actor =
     input.campaign.characterTemplates.find(
       (item) => item.characterKey === input.actorKey,
-    ) ?? fail("行动者不在 CampaignPack");
+    ) ?? fail(new SfProjectCopyText("/source_29cb6f15692e70de3f5c5069","行动者不在 CampaignPack"));
   const participantKeys = runtime.turnOrder;
   const affectedKeys = new Set([
     ...input.resourceChanges.map((change) => change.entityKey),
@@ -253,7 +255,7 @@ export function createTtrpgActionReceiptV2(input: {
       const template =
         input.campaign.characterTemplates.find(
           (item) => item.characterKey === actorKey,
-        ) ?? fail(`场景参与者不在 CampaignPack:${actorKey}`);
+        ) ?? fail(((sfDetailP011)=>new SfProjectCopyText("/source_cee7538ccf76e91fb6ad7c51",`场景参与者不在 CampaignPack:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(actorKey)));
       const relation: TtrpgRuntimeActionObserverV2["relation"] =
         actorKey === input.actorKey
           ? "actor"
@@ -593,7 +595,7 @@ export function createTtrpgActionReceiptV2(input: {
 
 function parseObserver(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): TtrpgRuntimeActionObserverV2 {
   const row = object(value, label);
   exact(
@@ -610,24 +612,24 @@ function parseObserver(
     ],
     label,
   );
-  if (row.present !== true) fail(`${label}.present 必须为 true`);
+  if (row.present !== true) fail(((sfDetailP012)=>new SfProjectCopyText("/source_bc9fc11a8e97b9a339ce7cc8",`${sfDetailP012}.present 必须为 true`,{p0:sfDetailP012}))(sfCopyParameter(label)));
   return {
-    actorKey: key(row.actorKey, `${label}.actorKey`),
-    role: enumValue(row.role, ["player", "npc"] as const, `${label}.role`),
+    actorKey: key(row.actorKey, sfCopyPath(["",".actorKey"],[sfCopyParameter(label)])),
+    role: enumValue(row.role, ["player", "npc"] as const, sfCopyPath(["",".role"],[sfCopyParameter(label)])),
     controller: enumValue(
       row.controller,
       ["human", "ai", "hybrid", "vacant", "gm"] as const,
-      `${label}.controller`,
+      sfCopyPath(["",".controller"],[sfCopyParameter(label)]),
     ),
     relation: enumValue(
       row.relation,
       ["actor", "target", "direct-effect", "scene-witness"] as const,
-      `${label}.relation`,
+      sfCopyPath(["",".relation"],[sfCopyParameter(label)]),
     ),
     relevance: enumValue(
       row.relevance,
       ["primary", "relevant", "ambient"] as const,
-      `${label}.relevance`,
+      sfCopyPath(["",".relevance"],[sfCopyParameter(label)]),
     ),
     present: true,
     responsePolicy: enumValue(
@@ -639,13 +641,13 @@ function parseObserver(
         "gm-eligible",
         "observe-only",
       ] as const,
-      `${label}.responsePolicy`,
+      sfCopyPath(["",".responsePolicy"],[sfCopyParameter(label)]),
     ),
-    reasons: textArray(row.reasons, `${label}.reasons`, 16),
+    reasons: textArray(row.reasons, sfCopyPath(["",".reasons"],[sfCopyParameter(label)]), 16),
   };
 }
 
-function parseReactionWindow(value: unknown, label: string) {
+function parseReactionWindow(value: unknown, label: string | SfProjectCopyFragment) {
   const row = object(value, label);
   exact(
     row,
@@ -660,18 +662,18 @@ function parseReactionWindow(value: unknown, label: string) {
   );
   const eligibleActorKeys = keyArray(
     row.eligibleActorKeys,
-    `${label}.eligibleActorKeys`,
+    sfCopyPath(["",".eligibleActorKeys"],[sfCopyParameter(label)]),
   );
   const humanConfirmationRequiredActorKeys = keyArray(
     row.humanConfirmationRequiredActorKeys,
-    `${label}.humanConfirmationRequiredActorKeys`,
+    sfCopyPath(["",".humanConfirmationRequiredActorKeys"],[sfCopyParameter(label)]),
   );
   if (
     humanConfirmationRequiredActorKeys.some(
       (actorKey) => !eligibleActorKeys.includes(actorKey),
     )
   ) {
-    fail(`${label}真人确认角色必须属于可响应角色`);
+    fail(((sfDetailP013)=>new SfProjectCopyText("/source_91a6d5d10ad395863162f5ea",`${sfDetailP013}真人确认角色必须属于可响应角色`,{p0:sfDetailP013}))(sfCopyParameter(label)));
   }
   return {
     layer: enumValue(
@@ -682,22 +684,22 @@ function parseReactionWindow(value: unknown, label: string) {
         "scene-consequence",
         "campaign-consequence",
       ] as const,
-      `${label}.layer`,
+      sfCopyPath(["",".layer"],[sfCopyParameter(label)]),
     ),
     status: enumValue(
       row.status,
       ["open", "advisory", "closed"] as const,
-      `${label}.status`,
+      sfCopyPath(["",".status"],[sfCopyParameter(label)]),
     ),
     eligibleActorKeys,
     humanConfirmationRequiredActorKeys,
-    reason: text(row.reason, `${label}.reason`, 2_000),
+    reason: text(row.reason, sfCopyPath(["",".reason"],[sfCopyParameter(label)]), 2_000),
   };
 }
 
 function parseReactionCandidate(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): TtrpgRuntimeReactionCandidateV2 {
   const row = object(value, label);
   exact(
@@ -726,24 +728,24 @@ function parseReactionCandidate(
       "gm-eligible",
       "observe-only",
     ] as const,
-    `${label}.responsePolicy`,
+    sfCopyPath(["",".responsePolicy"],[sfCopyParameter(label)]),
   );
   const publicReactionText =
     row.publicReactionText == null
       ? null
-      : text(row.publicReactionText, `${label}.publicReactionText`, 4_000);
+      : text(row.publicReactionText, sfCopyPath(["",".publicReactionText"],[sfCopyParameter(label)]), 4_000);
   if (responsePolicy === "prompt-human" && publicReactionText != null)
-    fail(`${label}不得代演真人角色`);
+    fail(((sfDetailP014)=>new SfProjectCopyText("/source_6e4ee8e3f9a2258e591b5e10",`${sfDetailP014}不得代演真人角色`,{p0:sfDetailP014}))(sfCopyParameter(label)));
   if (
     (responsePolicy === "ai-eligible" || responsePolicy === "gm-eligible") &&
     publicReactionText == null
   )
-    fail(`${label}自动/主持角色缺少可观察反应候选`);
+    fail(((sfDetailP015)=>new SfProjectCopyText("/source_679274e6321f23955b26a92e",`${sfDetailP015}自动/主持角色缺少可观察反应候选`,{p0:sfDetailP015}))(sfCopyParameter(label)));
   return {
-    actorKey: key(row.actorKey, `${label}.actorKey`),
+    actorKey: key(row.actorKey, sfCopyPath(["",".actorKey"],[sfCopyParameter(label)])),
     responsePolicy,
-    visibleFacts: textArray(row.visibleFacts, `${label}.visibleFacts`, 16),
-    motivation: text(row.motivation, `${label}.motivation`, 4_000),
+    visibleFacts: textArray(row.visibleFacts, sfCopyPath(["",".visibleFacts"],[sfCopyParameter(label)]), 16),
+    motivation: text(row.motivation, sfCopyPath(["",".motivation"],[sfCopyParameter(label)]), 4_000),
     reactionType: enumValue(
       row.reactionType,
       [
@@ -753,29 +755,29 @@ function parseReactionCandidate(
         "observe",
         "prompt-human",
       ] as const,
-      `${label}.reactionType`,
+      sfCopyPath(["",".reactionType"],[sfCopyParameter(label)]),
     ),
     proposedActionKey:
       row.proposedActionKey == null
         ? null
-        : key(row.proposedActionKey, `${label}.proposedActionKey`),
+        : key(row.proposedActionKey, sfCopyPath(["",".proposedActionKey"],[sfCopyParameter(label)])),
     targetKey:
-      row.targetKey == null ? null : key(row.targetKey, `${label}.targetKey`),
+      row.targetKey == null ? null : key(row.targetKey, sfCopyPath(["",".targetKey"],[sfCopyParameter(label)])),
     rulePrerequisites: textArray(
       row.rulePrerequisites,
-      `${label}.rulePrerequisites`,
+      sfCopyPath(["",".rulePrerequisites"],[sfCopyParameter(label)]),
       16,
     ),
     publicReactionText,
     visibility: enumValue(
       row.visibility,
       ["public", "player-private", "gm-only"] as const,
-      `${label}.visibility`,
+      sfCopyPath(["",".visibility"],[sfCopyParameter(label)]),
     ),
     reasonIfNoReaction:
       row.reasonIfNoReaction == null
         ? null
-        : text(row.reasonIfNoReaction, `${label}.reasonIfNoReaction`, 2_000),
+        : text(row.reasonIfNoReaction, sfCopyPath(["",".reasonIfNoReaction"],[sfCopyParameter(label)]), 2_000),
   };
 }
 
@@ -811,7 +813,7 @@ export function parseTtrpgActionReceiptV2(
       String(row.terminalStatus),
     )
   ) {
-    fail("ActionReceipt schema/version/terminalStatus 无效");
+    fail(new SfProjectCopyText("/source_634ccff69853608bc426f971","ActionReceipt schema/version/terminalStatus 无效"));
   }
   const actionSequence = integer(
     row.actionSequence,
@@ -856,12 +858,12 @@ export function parseTtrpgActionReceiptV2(
     contextRow.schema !== "storyforge.ttrpg-action-context" ||
     contextRow.version !== 2
   )
-    fail("ActionContext schema/version 无效");
+    fail(new SfProjectCopyText("/source_408abdf8d01108132315f032","ActionContext schema/version 无效"));
   if (
     !Array.isArray(contextRow.observers) ||
     !Array.isArray(contextRow.reactionWindows)
   )
-    fail("ActionContext 观察者/反应窗口无效");
+    fail(new SfProjectCopyText("/source_272795ef4d395b1a8fafef8a","ActionContext 观察者/反应窗口无效"));
   const observers = contextRow.observers.map((item, index) =>
     parseObserver(item, `ActionContext.observers[${index}]`),
   );
@@ -869,7 +871,7 @@ export function parseTtrpgActionReceiptV2(
     parseReactionWindow(item, `ActionContext.reactionWindows[${index}]`),
   );
   if (!Array.isArray(contextRow.reactionCandidates))
-    fail("ActionContext 反应候选必须是数组");
+    fail(new SfProjectCopyText("/source_47663470d740ba6aee06b0b1","ActionContext 反应候选必须是数组"));
   const reactionCandidates = contextRow.reactionCandidates.map((item, index) =>
     parseReactionCandidate(item, `ActionContext.reactionCandidates[${index}]`),
   );
@@ -877,7 +879,7 @@ export function parseTtrpgActionReceiptV2(
     reactionWindows.length !== 4 ||
     new Set(reactionWindows.map((item) => item.layer)).size !== 4
   )
-    fail("ActionContext 必须包含四层唯一反应窗口");
+    fail(new SfProjectCopyText("/source_7e4f8cb2c6869e38ee2d54c0","ActionContext 必须包含四层唯一反应窗口"));
   const actorKey = key(contextRow.actorKey, "ActionContext.actorKey");
   if (
     !observers.some(
@@ -885,7 +887,7 @@ export function parseTtrpgActionReceiptV2(
         observer.actorKey === actorKey && observer.relation === "actor",
     )
   )
-    fail("ActionContext 缺少行动者观察记录");
+    fail(new SfProjectCopyText("/source_e4860ef919dafea3125bf3e6","ActionContext 缺少行动者观察记录"));
   {
     const relevantObservers = new Map(
       observers
@@ -905,7 +907,7 @@ export function parseTtrpgActionReceiptV2(
           candidate.responsePolicy,
       )
     ) {
-      fail("ActionContext 反应候选必须恰好覆盖全部相关在场观察者且保持权限");
+      fail(new SfProjectCopyText("/source_941b33a2155f764ec24e0c7b","ActionContext 反应候选必须恰好覆盖全部相关在场观察者且保持权限"));
     }
   }
   const abilityUsesBefore =
@@ -960,7 +962,7 @@ export function parseTtrpgActionReceiptV2(
                   ),
           };
         })();
-  if (contextRow.sceneSnapshot == null) fail("ActionContext 缺少场景快照");
+  if (contextRow.sceneSnapshot == null) fail(new SfProjectCopyText("/source_735de2e256bd2d9389d64dfc","ActionContext 缺少场景快照"));
   const sceneSnapshot = (() => {
         const snapshot = object(contextRow.sceneSnapshot, "ActionContext.sceneSnapshot");
         exact(
@@ -1008,7 +1010,7 @@ export function parseTtrpgActionReceiptV2(
                 "ActionContext.checkSnapshot.skillValue",
               );
         if ((skillKey == null) !== (skillValue == null))
-          fail("ActionContext.checkSnapshot 技能字段必须成对出现");
+          fail(new SfProjectCopyText("/source_320ce0c9251c7701688da005","ActionContext.checkSnapshot 技能字段必须成对出现"));
         return {
           checkKey: key(snapshot.checkKey, "ActionContext.checkSnapshot.checkKey"),
           attributeKey: key(snapshot.attributeKey, "ActionContext.checkSnapshot.attributeKey"),
@@ -1023,7 +1025,7 @@ export function parseTtrpgActionReceiptV2(
     row.receiptKey !== `action-receipt.${actionSequence}` ||
     typeof row.failForwardAvailable !== "boolean"
   )
-    fail("ActionReceipt 身份或失败前进字段无效");
+    fail(new SfProjectCopyText("/source_c1330c32ae42e492651e3105","ActionReceipt 身份或失败前进字段无效"));
   return {
     schema: "storyforge.ttrpg-action-receipt",
     version: 2,
@@ -1196,7 +1198,7 @@ export function parseTtrpgGmSynthesisFrameV2(
     row.actionSequence !== receipt.actionSequence ||
     !Array.isArray(row.reactions)
   ) {
-    fail("GmSynthesisFrame schema/version/行动绑定无效");
+    fail(new SfProjectCopyText("/source_092814e62728ec8dfdba628b","GmSynthesisFrame schema/version/行动绑定无效"));
   }
   const allowed = new Map(
     receipt.context.observers
@@ -1220,7 +1222,7 @@ export function parseTtrpgGmSynthesisFrameV2(
     );
     const observer =
       allowed.get(actorKey) ??
-      fail(`GmSynthesisFrame 包含不在场或不相关角色:${actorKey}`);
+      fail(((sfDetailP016)=>new SfProjectCopyText("/source_c84e6a409a0ec5c7c54de640",`GmSynthesisFrame 包含不在场或不相关角色:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(actorKey)));
     const policy = enumValue(
       reaction.responsePolicy,
       [
@@ -1233,7 +1235,7 @@ export function parseTtrpgGmSynthesisFrameV2(
       `GmSynthesisFrame.reactions[${index}].responsePolicy`,
     );
     if (policy !== observer.responsePolicy)
-      fail(`GmSynthesisFrame 试图改变角色响应权限:${actorKey}`);
+      fail(((sfDetailP017)=>new SfProjectCopyText("/source_1592291d5cba31eda3118f3e",`GmSynthesisFrame 试图改变角色响应权限:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(actorKey)));
     const reactionText =
       reaction.text == null
         ? null
@@ -1243,12 +1245,12 @@ export function parseTtrpgGmSynthesisFrameV2(
             4_000,
           );
     if (policy === "prompt-human" && reactionText != null)
-      fail(`AI 不得代演真人角色:${actorKey}`);
+      fail(((sfDetailP018)=>new SfProjectCopyText("/source_f927d4477103f900ee32361f",`AI 不得代演真人角色:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(actorKey)));
     if (
       (policy === "ai-eligible" || policy === "gm-eligible") &&
       reactionText == null
     )
-      fail(`自动/主持角色缺少结构化反应:${actorKey}`);
+      fail(((sfDetailP019)=>new SfProjectCopyText("/source_ddda918c080fddfcf5f7fc91",`自动/主持角色缺少结构化反应:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(actorKey)));
     return { actorKey, responsePolicy: policy, text: reactionText };
   });
   if (
@@ -1257,7 +1259,7 @@ export function parseTtrpgGmSynthesisFrameV2(
     reactions.length !== allowed.size ||
     reactions.some((reaction) => !allowed.has(reaction.actorKey))
   ) {
-    fail("GmSynthesisFrame 必须恰好覆盖全部相关在场观察者");
+    fail(new SfProjectCopyText("/source_66d899a61d1ae686b9f7cdfb","GmSynthesisFrame 必须恰好覆盖全部相关在场观察者"));
   }
   return {
     schema: "storyforge.ttrpg-gm-synthesis-frame",

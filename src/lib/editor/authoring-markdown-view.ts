@@ -1,3 +1,7 @@
+import { getLang, subscribeLanguage } from '../../i18n'
+import { editorUiTextV1 } from '../../i18n/editor-ui'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { EditorSelection, EditorState, StateEffect, StateField, Transaction, type Range } from '@codemirror/state'
 import { defaultKeymap, historyKeymap, redo, redoDepth, undo, undoDepth } from '@codemirror/commands'
 import { syntaxTree } from '@codemirror/language'
@@ -19,19 +23,30 @@ export interface ToolbarReplacementTargetV1 { from: number; to: number; text: st
 
 interface ProtectedViewV1 { from: number; to: number; key: number; hash: string; widget: ProtectedBlockWidgetV1 }
 class ProtectedBlockWidgetV1 extends WidgetType {
+  private readonly captions = new WeakMap<HTMLElement, () => void>()
   constructor(readonly key: number, readonly hash: string, private readonly content: HTMLElement, private readonly onRichText: () => void) { super() }
   eq(other: ProtectedBlockWidgetV1) { return this.key === other.key && this.hash === other.hash }
   toDOM() {
     const wrapper = document.createElement('section')
     wrapper.className = 'sf-authoring-protected'
-    wrapper.setAttribute('aria-label', '旧格式块，使用富文本编辑')
     const body = document.createElement('div')
     for (const child of [...this.content.childNodes]) body.append(child.cloneNode(true))
     const button = document.createElement('button')
-    button.type = 'button'; button.textContent = '用富文本编辑'
+    button.type = 'button'
+    const refresh = () => {
+      const copy = getProjectCopy()
+      wrapper.setAttribute('aria-label', copy.text('/source_035c212fa6d40f5aaa1a182b'))
+      button.textContent = copy.text('/source_2f4610c36b8691e1332292a6')
+    }
+    refresh()
+    this.captions.set(wrapper, subscribeLanguage(refresh))
     button.addEventListener('click', this.onRichText)
     wrapper.append(body, button)
     return wrapper
+  }
+  destroy(dom: HTMLElement) {
+    this.captions.get(dom)?.()
+    this.captions.delete(dom)
   }
   ignoreEvent() { return true }
 }
@@ -52,6 +67,7 @@ function protectedDecorations(rows: readonly ProtectedViewV1[]): DecorationSet {
  * line decorations are viewport-derived; neither replaces a newline. */
 export class AuthoringMarkdownViewV1 {
   readonly view: EditorView
+  private readonly unsubscribeLanguage: () => void
   private listeners = new Set<() => void>()
   private widgets = new Map<number, ProtectedBlockWidgetV1>()
   private compositionEventStarted = false
@@ -204,13 +220,13 @@ export class AuthoringMarkdownViewV1 {
     adapter.attachViewExtensions([
       this.protectedField, inlinePreview, entityPlugin, keymap.of([...defaultKeymap, ...historyKeymap]),
       EditorView.lineWrapping,
-      EditorView.contentAttributes.of({ 'aria-label': '正文 Markdown', 'data-placeholder': input.placeholder ?? '开始写作…', spellcheck: 'false' }),
+      EditorView.contentAttributes.of({ spellcheck: 'false' }),
       EditorState.transactionFilter.of(transaction => {
         if (transaction.docChanged) return transaction
         const source = transaction.newDoc.toString(), rows = transaction.startState.field(this.protectedField).rows
         if (transaction.newSelection.ranges.some(range => !utf16Boundary(source, range.from) || !utf16Boundary(source, range.to)
           || rows.some(row => range.from > row.from && range.from < row.to || range.to > row.from && range.to < row.to))) {
-          report(new Error('请选择完整字符；旧格式块请使用富文本编辑。')); return []
+          report(new SfProjectCopyError("/source_97c9b663682565a96db83dfa", '请选择完整字符；旧格式块请使用富文本编辑。')); return []
         }
         return transaction
       }),
@@ -245,7 +261,7 @@ export class AuthoringMarkdownViewV1 {
           const text = event.clipboardData?.getData('text/plain') ?? ''
           if (text.length < 10000) return false
           event.preventDefault()
-          if (!input.onLargePaste) { report(new Error('大段粘贴需要先预览确认，原稿未改变；内容仍在剪贴板中。')); return true }
+          if (!input.onLargePaste) { report(new SfProjectCopyError("/source_d372d35dc35f770780df3c6c", '大段粘贴需要先预览确认，原稿未改变；内容仍在剪贴板中。')); return true }
           this.pasteAbort?.abort()
           const controller = this.pasteAbort = new AbortController()
           const draft = this.preparePaste(text, controller.signal)
@@ -364,6 +380,14 @@ export class AuthoringMarkdownViewV1 {
         try { this.refreshProtected(readProtected()) } catch (error) { report(error) }
       }
     } })
+    // Only update the UI owned by the view. Do not dispatch a document transaction during composition.
+    const refreshLabels = () => {
+      const content = this.view.contentDOM
+      content.setAttribute('aria-label', getProjectCopy().text('/source_d5deec7b78c8bd7fa8a9e4e5'))
+      content.setAttribute('data-placeholder', input.placeholder ?? editorUiTextV1(getLang(), 'ChapterEditor_f99a3186'))
+    }
+    refreshLabels()
+    this.unsubscribeLanguage = subscribeLanguage(refreshLabels)
   }
 
   private refreshProtected(rows: readonly ProtectedViewV1[]) {
@@ -371,7 +395,7 @@ export class AuthoringMarkdownViewV1 {
     if (rows.length === old.length && rows.every((row, index) => row.from === old[index].from && row.to === old[index].to && row.key === old[index].key && row.hash === old[index].hash)) return
     this.view.dispatch({ effects: refreshProtected.of(rows) })
   }
-  private assertLive() { if (this.destroyed) throw new Error('编辑视图已关闭，迟到操作未写入原稿。') }
+  private assertLive() { if (this.destroyed) throw new SfProjectCopyError("/source_0df127b2988f17025a59be31", '编辑视图已关闭，迟到操作未写入原稿。') }
   setDisplayMode(mode: 'source' | 'preview') {
     this.assertLive()
     const transaction = this.adapter.setDisplayMode(mode)
@@ -388,7 +412,7 @@ export class AuthoringMarkdownViewV1 {
   preparePaste(text: string, signal: AbortSignal): Promise<AuthoringPasteDraftV1> {
     this.assertLive()
     const selection = this.view.state.selection
-    if (selection.ranges.length !== 1) return Promise.reject(new Error('大段粘贴需要一个明确的插入范围。'))
+    if (selection.ranges.length !== 1) return Promise.reject(new SfProjectCopyError("/source_3c6a31fc7cd100669159283d", '大段粘贴需要一个明确的插入范围。'))
     return this.adapter.preparePaste({ identity: this.adapter.identity, sourceRevision: this.adapter.sourceRevision, baselineEpoch: this.adapter.baselineEpoch,
       from: selection.main.from, to: selection.main.to, text, signal })
   }
@@ -481,7 +505,7 @@ export class AuthoringMarkdownViewV1 {
   getToolbarSelectionV1(): ToolbarSelectionProjectionV1 {
     this.assertLive()
     const selection = this.view.state.selection
-    if (selection.ranges.length !== 1 || selection.main.empty) return { snapshot: null, reason: '请先选择可编辑的正文范围。' }
+    if (selection.ranges.length !== 1 || selection.main.empty) return { snapshot: null, reason: getProjectCopy().text('/source_039714ab33b02b15d2724258') }
     const mapped = this.adapter.mapSelection(selection.main.from, selection.main.to)
     if (!mapped.ok) return { snapshot: null, reason: mapped.reason }
     const { from, to, text, sourceHtml } = mapped.snapshot
@@ -501,6 +525,7 @@ export class AuthoringMarkdownViewV1 {
   }
 
   destroy() {
+    this.unsubscribeLanguage()
     this.destroyed = true; cancelAnimationFrame(this.compositionFrame); this.pasteAbort?.abort()
     this.listeners.clear(); this.widgets.clear(); this.toolbarSelections.clear(); this.view.destroy(); this.adapter.detachViewExtensions()
     this.popupEl?.remove(); this.popupEl = null

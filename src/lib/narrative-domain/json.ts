@@ -1,13 +1,15 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { createNarrativeSha256V1 } from './sha256'
+import { ProjectCopyDiagnosticError, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 
 /** Separate from immutable v3 release canonicalization. Never change the v3 comparator. */
-export class NarrativeContractErrorV1 extends Error {
-  constructor(readonly code: string, message: string) {
-    super(`[narrative-ir:${code}] ${message}`)
+export class NarrativeContractErrorV1 extends ProjectCopyDiagnosticError {
+  constructor(readonly code: string, message: string | ProjectCopyFragment) {
+    super(message, `[narrative-ir:${code}] `)
     this.name = 'NarrativeContractErrorV1'
   }
 }
-export function narrativeFail(code: string, message: string): never {
+export function narrativeFail(code: string, message: string | ProjectCopyFragment): never {
   throw new NarrativeContractErrorV1(code, message)
 }
 function isNarrativeNumber(value: unknown): value is number {
@@ -43,8 +45,8 @@ export function assertUnicodeV1(text: string): void {
     const unit = text.charCodeAt(index)
     if (unit >= 0xd800 && unit <= 0xdbff) {
       const next = text.charCodeAt(++index)
-      if (!(next >= 0xdc00 && next <= 0xdfff)) narrativeFail('unicode', '孤立 surrogate 不可编码为原文证据')
-    } else if (unit >= 0xdc00 && unit <= 0xdfff) narrativeFail('unicode', '孤立 surrogate 不可编码为原文证据')
+      if (!(next >= 0xdc00 && next <= 0xdfff)) narrativeFail('unicode', new SfForwardedCopy("/source_1cafed90b87b7fa60b36f2ee",'孤立 surrogate 不可编码为原文证据'))
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) narrativeFail('unicode', new SfForwardedCopy("/source_1cafed90b87b7fa60b36f2ee",'孤立 surrogate 不可编码为原文证据'))
   }
 }
 /** Exact raw UTF-8 length, without allocating a byte array. */
@@ -54,9 +56,9 @@ export function narrativeUtf8ByteLengthV1(text: string): number {
     const unit = text.charCodeAt(index)
     if (unit >= 0xd800 && unit <= 0xdbff) {
       const next = text.charCodeAt(++index)
-      if (!(next >= 0xdc00 && next <= 0xdfff)) narrativeFail('unicode', '孤立 surrogate 不可编码为原文证据')
+      if (!(next >= 0xdc00 && next <= 0xdfff)) narrativeFail('unicode', new SfForwardedCopy("/source_1cafed90b87b7fa60b36f2ee",'孤立 surrogate 不可编码为原文证据'))
       bytes += 4
-    } else if (unit >= 0xdc00 && unit <= 0xdfff) narrativeFail('unicode', '孤立 surrogate 不可编码为原文证据')
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) narrativeFail('unicode', new SfForwardedCopy("/source_1cafed90b87b7fa60b36f2ee",'孤立 surrogate 不可编码为原文证据'))
     else bytes += unit < 0x80 ? 1 : unit < 0x800 ? 2 : 3
   }
   return bytes
@@ -154,7 +156,7 @@ function walkNarrativeJsonV1(value: unknown, write?: (part: string) => void, omi
     if (typeof item === 'string') { if (emit) emit(stringToken(item)); else assertUnicodeV1(item); return }
     if (typeof item === 'boolean') { emit?.(String(item)); return }
     if (isNarrativeNumber(item)) { emit?.(String(item)); return }
-    if (typeof item !== 'object' || !item) narrativeFail('json', '仅允许精确 JSON 值；禁止 undefined/非有限数/不安全整数')
+    if (typeof item !== 'object' || !item) narrativeFail('json', new SfForwardedCopy("/source_0146d6c24fafaee5f33447d2",'仅允许精确 JSON 值；禁止 undefined/非有限数/不安全整数'))
     const shapeId = frozenJsonObjects.get(item), frozen = shapeId !== undefined, plain = parsedHere || frozen
     const shape = shapeId ? frozenShapesById.get(shapeId) : undefined
     let validatedKeys: string[] | undefined
@@ -167,17 +169,17 @@ function walkNarrativeJsonV1(value: unknown, write?: (part: string) => void, omi
     // Both exclude accessors, symbols, holes and cycles. Scalar validation
     // and exact canonical wire comparison still visit every encoded value.
     if (!plain) {
-      if (stack.has(item)) narrativeFail('json-cycle', 'JSON 不允许循环对象')
+      if (stack.has(item)) narrativeFail('json-cycle', new SfForwardedCopy("/source_8700663b70e36ae9822f69e7",'JSON 不允许循环对象'))
       stack.add(item)
-      if (Object.getOwnPropertySymbols(item).length) narrativeFail('json', '不允许 symbol 属性')
+      if (Object.getOwnPropertySymbols(item).length) narrativeFail('json', new SfForwardedCopy("/source_14c798acb13e45786ca27c3e",'不允许 symbol 属性'))
     }
     if (Array.isArray(item)) {
-      if (!plain && Object.keys(item).length !== item.length) narrativeFail('json', '数组必须稠密且无额外属性')
+      if (!plain && Object.keys(item).length !== item.length) narrativeFail('json', new SfForwardedCopy("/source_ad6265e0ffbf4c7f7bca6b21",'数组必须稠密且无额外属性'))
       emit?.('[')
       let numbers: number[] | undefined, numberStart = 0
       for (let index = 0; index < item.length; index++) {
         const descriptor = plain ? undefined : Object.getOwnPropertyDescriptor(item, index)
-        if (!plain && (!descriptor || !('value' in descriptor))) narrativeFail('json', '数组必须稠密且不允许 accessor')
+        if (!plain && (!descriptor || !('value' in descriptor))) narrativeFail('json', new SfForwardedCopy("/source_474fe3ee17b2cf565ca0f81e",'数组必须稠密且不允许 accessor'))
         const child = plain ? item[index] : descriptor!.value
         // Hash-only batching reduces tiny writes for long numeric postings.
         // Inspect every original descriptor before copying a scalar into a
@@ -207,7 +209,7 @@ function walkNarrativeJsonV1(value: unknown, write?: (part: string) => void, omi
       emit?.(']')
     } else {
       if (!plain && Object.getPrototypeOf(item) !== Object.prototype && Object.getPrototypeOf(item) !== null) {
-        narrativeFail('json', '仅允许普通 JSON 对象')
+        narrativeFail('json', new SfForwardedCopy("/source_80c5daf82d71ec132a9a5e60",'仅允许普通 JSON 对象'))
       }
       const keys = shape?.keys ?? Object.keys(item)
       if (!shape && emit) (keys as string[]).sort(compareUnicodeCodePointsV1)
@@ -220,7 +222,7 @@ function walkNarrativeJsonV1(value: unknown, write?: (part: string) => void, omi
         const key = keys[index]
         if (!shape) assertUnicodeV1(key)
         const descriptor = plain ? undefined : Object.getOwnPropertyDescriptor(item, key)!
-        if (!plain && !('value' in descriptor!)) narrativeFail('json', '不允许 accessor')
+        if (!plain && !('value' in descriptor!)) narrativeFail('json', new SfForwardedCopy("/source_f5c8979d429b6f604d18876d",'不允许 accessor'))
         const child = plain ? (item as Record<string, unknown>)[key] : descriptor!.value
         const output = omittedKeys?.has(key) ? undefined : emit
         if (output) { if (emitted++) output(','); output(shape ? shape.tokens[index] : keyToken(key)) }
@@ -255,7 +257,7 @@ export function canonicalNarrativeJsonV1(value: unknown): string {
  * Continue the strict walk after a mismatch: a false comparison must not hide
  * an accessor, invalid scalar, cycle or other invalid value in the remainder. */
 export function matchesCanonicalNarrativeJsonV1(value: unknown, serialized: string): boolean {
-  if (typeof serialized !== 'string') narrativeFail('json', '规范 JSON 比较需要原始字符串')
+  if (typeof serialized !== 'string') narrativeFail('json', new SfForwardedCopy("/source_d96eef0ee8fb988b08a058b3",'规范 JSON 比较需要原始字符串'))
   let offset = 0, matches = true
   walkNarrativeJsonV1(value, part => {
     if (matches && !serialized.startsWith(part, offset)) matches = false
@@ -266,7 +268,7 @@ export function matchesCanonicalNarrativeJsonV1(value: unknown, serialized: stri
 /** A disposable cache may stop encoding when its byte budget is exhausted.
  * null is a refusal, never validation of the unvisited remainder. */
 export function boundedCanonicalNarrativeJsonV1(value: unknown, maxBytes: number): string | null {
-  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) narrativeFail('json-budget', 'JSON 字节预算必须是安全非负整数')
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) narrativeFail('json-budget', new SfForwardedCopy("/source_943f920cf69f0a0ecbdc02d5",'JSON 字节预算必须是安全非负整数'))
   return encodeNarrativeJsonV1(value, maxBytes)
 }
 function encodeNarrativeJsonV1(value: unknown, maxBytes?: number, writeChunk?: (chunk: string) => void): string | null {
@@ -383,7 +385,7 @@ function incrementalNarrativeHash() {
       // encodeInto never emits a partial scalar. Keep unconsumed characters
       // for the next flush, even when a token crosses the scratch boundary.
       const encoded = encoder.encodeInto(text.slice(start, end), used ? bytes.subarray(used) : bytes)
-      if (!encoded.read) narrativeFail('encoding', 'UTF-8 分段编码未消费输入')
+      if (!encoded.read) narrativeFail('encoding', new SfForwardedCopy("/source_b36a80388463ac0168c53092",'UTF-8 分段编码未消费输入'))
       used += encoded.written; start += encoded.read
     }
   }
@@ -415,7 +417,7 @@ export async function hashNarrativeTextPartsV1(parts: Iterable<string>): Promise
   const hash = incrementalNarrativeHash()
   try {
     for (const part of parts) {
-      if (typeof part !== 'string') narrativeFail('encoding', 'UTF-8 分段输入必须是字符串')
+      if (typeof part !== 'string') narrativeFail('encoding', new SfForwardedCopy("/source_fe667e3b57a8fe06df69c551",'UTF-8 分段输入必须是字符串'))
       assertUnicodeV1(part)
       hash.updateText(part)
     }
@@ -452,12 +454,12 @@ export function inspectCanonicalNarrativeObjectV1(value: unknown, serialized: st
 export function parseCanonicalNarrativeObjectV1(serialized: string, omittedRootKeys: readonly string[]): {
   value: Record<string, unknown>; matches: boolean; projectionHash: string
 } {
-  if (typeof serialized !== 'string') narrativeFail('json', '规范 JSON 解码需要原始字符串')
+  if (typeof serialized !== 'string') narrativeFail('json', new SfForwardedCopy("/source_2bf59235258b567d1e253283",'规范 JSON 解码需要原始字符串'))
   const value: unknown = JSON.parse(serialized)
   const spans = canonicalRootSpans(serialized)
   if (spans) {
     for (const key of omittedRootKeys) {
-      if (typeof key !== 'string') narrativeFail('json-key', '摘要排除键必须是字符串')
+      if (typeof key !== 'string') narrativeFail('json-key', new SfForwardedCopy("/source_ecd02d82a13bffebe6b31cc3",'摘要排除键必须是字符串'))
       assertUnicodeV1(key)
     }
     const omitted = new Set(omittedRootKeys), hash = incrementalNarrativeHash()
@@ -581,9 +583,9 @@ function canonicalRootSpans(serialized: string): Array<{ key: string; start: num
 export function splitCanonicalNarrativeObjectV1(serialized: string, deferredKey: string, omittedRootKeys: readonly string[]): {
   value: Record<string, unknown>; deferredJson: string; projectionHash: string
 } | null {
-  if (typeof serialized !== 'string') narrativeFail('json', '规范 JSON 解码需要原始字符串')
+  if (typeof serialized !== 'string') narrativeFail('json', new SfForwardedCopy("/source_2bf59235258b567d1e253283",'规范 JSON 解码需要原始字符串'))
   for (const key of [deferredKey, ...omittedRootKeys]) {
-    if (typeof key !== 'string') narrativeFail('json-key', '分段键和摘要排除键必须是字符串')
+    if (typeof key !== 'string') narrativeFail('json-key', new SfForwardedCopy("/source_2948c6da7a7c29629f0567d6",'分段键和摘要排除键必须是字符串'))
     assertUnicodeV1(key)
   }
   const spans = canonicalRootSpans(serialized)
@@ -615,10 +617,10 @@ function inspectCanonicalObject(value: unknown, serialized: string, omittedRootK
   matches: boolean; projectionHash: string
 } {
   if (typeof serialized !== 'string' || value === null || typeof value !== 'object' || Array.isArray(value)) {
-    narrativeFail('json', '规范根对象摘要需要对象及完整原始字符串')
+    narrativeFail('json', new SfForwardedCopy("/source_c8054fbccf2711df81ec1043",'规范根对象摘要需要对象及完整原始字符串'))
   }
   for (const key of omittedRootKeys) {
-    if (typeof key !== 'string') narrativeFail('json-key', '摘要排除键必须是字符串')
+    if (typeof key !== 'string') narrativeFail('json-key', new SfForwardedCopy("/source_ecd02d82a13bffebe6b31cc3",'摘要排除键必须是字符串'))
     assertUnicodeV1(key)
   }
   const sink = canonicalNarrativeHashSink()
@@ -640,7 +642,7 @@ export const hashNarrativeValueV1 = (value: unknown): Promise<string> => hashCan
  * completed objects receive the private JSON-shape receipt. */
 export function freezeAndHashNarrativeJsonV1(value: unknown, omittedKeys?: readonly string[]): Promise<string> {
   for (const key of omittedKeys ?? []) {
-    if (typeof key !== 'string') narrativeFail('json-key', '摘要排除键必须是字符串')
+    if (typeof key !== 'string') narrativeFail('json-key', new SfForwardedCopy("/source_ecd02d82a13bffebe6b31cc3",'摘要排除键必须是字符串'))
     assertUnicodeV1(key)
   }
   // Omission changes only the digest. Every omitted child is still validated
@@ -653,7 +655,7 @@ export function freezeAndHashNarrativeJsonV1(value: unknown, omittedKeys?: reado
  * the entire input remains subject to strict JSON validation. */
 export function hashNarrativeValueWithoutKeysV1(value: unknown, omittedKeys: readonly string[]): Promise<string> {
   for (const key of omittedKeys) {
-    if (typeof key !== 'string') narrativeFail('json-key', '摘要排除键必须是字符串')
+    if (typeof key !== 'string') narrativeFail('json-key', new SfForwardedCopy("/source_ecd02d82a13bffebe6b31cc3",'摘要排除键必须是字符串'))
     assertUnicodeV1(key)
   }
   return hashCanonicalNarrativeValueV1(value, new Set(omittedKeys))
@@ -661,56 +663,56 @@ export function hashNarrativeValueWithoutKeysV1(value: unknown, omittedKeys: rea
 
 export type DecoderV1<T> = (value: unknown, path: string) => T
 export const textV1: DecoderV1<string> = (value, path) => {
-  if (typeof value !== 'string') narrativeFail('shape', `${path} 必须是 string`)
+  if (typeof value !== 'string') narrativeFail('shape', ((sfForwardedP0) => new SfForwardedCopy("/source_b3316b6605eea76528e8f2e9",`${sfForwardedP0} 必须是 string`,{p0:sfForwardedP0}))(sfForwardedParameter(path)))
   assertUnicodeV1(value)
   return value
 }
 export const keyV1: DecoderV1<string> = (value, path) => {
   const text = textV1(value, path)
-  if (!text || text.trim() !== text) narrativeFail('shape', `${path} 必须是精确非空键`)
+  if (!text || text.trim() !== text) narrativeFail('shape', ((sfForwardedP02) => new SfForwardedCopy("/source_55fe32db6d1e6e573748bb33",`${sfForwardedP02} 必须是精确非空键`,{p0:sfForwardedP02}))(sfForwardedParameter(path)))
   return text
 }
 export const hashV1: DecoderV1<string> = (value, path) => {
   const text = textV1(value, path)
-  if (!/^[a-f0-9]{64}$/.test(text)) narrativeFail('hash', `${path} 必须是 SHA-256`)
+  if (!/^[a-f0-9]{64}$/.test(text)) narrativeFail('hash', ((sfForwardedP03) => new SfForwardedCopy("/source_178b47f2205c5c0e38f0c51e",`${sfForwardedP03} 必须是 SHA-256`,{p0:sfForwardedP03}))(sfForwardedParameter(path)))
   return text
 }
 export const pointerV1: DecoderV1<string> = (value, path) => {
   const pointer = textV1(value, path)
-  if (!/^(\/(?:[^~]|~[01])*)+$/.test(pointer)) narrativeFail('json-pointer', `${path} 必须是非空规范 JSON pointer`)
+  if (!/^(\/(?:[^~]|~[01])*)+$/.test(pointer)) narrativeFail('json-pointer', ((sfForwardedP04) => new SfForwardedCopy("/source_ee8fa86befb1da7cea4847c9",`${sfForwardedP04} 必须是非空规范 JSON pointer`,{p0:sfForwardedP04}))(sfForwardedParameter(path)))
   return pointer
 }
 export const uintV1: DecoderV1<number> = (value, path) => {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || Object.is(value, -0)) {
-    narrativeFail('shape', `${path} 必须是安全非负整数`)
+    narrativeFail('shape', ((sfForwardedP05) => new SfForwardedCopy("/source_c1b25a8f56785c8e01fe611f",`${sfForwardedP05} 必须是安全非负整数`,{p0:sfForwardedP05}))(sfForwardedParameter(path)))
   }
   return value
 }
 export const integerTextV1: DecoderV1<string> = (value, path) => {
   const text = textV1(value, path)
-  if (!/^(0|-?[1-9][0-9]*)$/.test(text)) narrativeFail('tick', `${path} 必须是规范十进制整数`)
+  if (!/^(0|-?[1-9][0-9]*)$/.test(text)) narrativeFail('tick', ((sfForwardedP06) => new SfForwardedCopy("/source_fadee302ebd2388b57363639",`${sfForwardedP06} 必须是规范十进制整数`,{p0:sfForwardedP06}))(sfForwardedParameter(path)))
   return text
 }
 export const nullableV1 = <T>(decoder: DecoderV1<T>): DecoderV1<T | null> => (value, path) => value === null ? null : decoder(value, path)
 export const enumV1 = <T extends string | number>(values: readonly T[]): DecoderV1<T> => (value, path) => {
-  if (!values.includes(value as T)) narrativeFail('enum', `${path} 不支持 ${String(value)}`)
+  if (!values.includes(value as T)) narrativeFail('enum', ((sfForwardedP07,sfForwardedP1) => new SfForwardedCopy("/source_96bd2e50e8cf4a03ff6c63d4",`${sfForwardedP07} 不支持 ${sfForwardedP1}`,{p0:sfForwardedP07,p1:sfForwardedP1}))(sfForwardedParameter(path),sfForwardedParameter(String(value))))
   return value as T
 }
 export const arrayV1 = <T>(decoder: DecoderV1<T>): DecoderV1<T[]> => (value, path) => {
-  if (!Array.isArray(value)) narrativeFail('shape', `${path} 必须是数组`)
+  if (!Array.isArray(value)) narrativeFail('shape', ((sfForwardedP08) => new SfForwardedCopy("/source_7ddd06a0498c2c116eab5d92",`${sfForwardedP08} 必须是数组`,{p0:sfForwardedP08}))(sfForwardedParameter(path)))
   return value.map((item, index) => decoder(item, `${path}[${index}]`))
 }
 export const uniqueKeysV1: DecoderV1<string[]> = (value, path) => {
   const keys = arrayV1(keyV1)(value, path)
-  if (new Set(keys).size !== keys.length) narrativeFail('duplicate', `${path} 键重复`)
+  if (new Set(keys).size !== keys.length) narrativeFail('duplicate', ((sfForwardedP09) => new SfForwardedCopy("/source_58eb3dde45c30d659f635190",`${sfForwardedP09} 键重复`,{p0:sfForwardedP09}))(sfForwardedParameter(path)))
   return keys.sort(compareUnicodeCodePointsV1)
 }
 export function objectV1<T extends object>(shape: { [K in keyof T]-?: DecoderV1<T[K]> }): DecoderV1<T> {
   const expected = Object.keys(shape)
   return (value, path) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) narrativeFail('shape', `${path} 必须是对象`)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) narrativeFail('shape', ((sfForwardedP010) => new SfForwardedCopy("/source_7cf1621755353d73468f17f0",`${sfForwardedP010} 必须是对象`,{p0:sfForwardedP010}))(sfForwardedParameter(path)))
     if (Object.keys(value).length !== expected.length || expected.some(key => !Object.prototype.hasOwnProperty.call(value, key))) {
-      narrativeFail('exact-keys', `${path} 缺少字段或含额外字段`)
+      narrativeFail('exact-keys', ((sfForwardedP011) => new SfForwardedCopy("/source_5cd5441415eec5a8802e398c",`${sfForwardedP011} 缺少字段或含额外字段`,{p0:sfForwardedP011}))(sfForwardedParameter(path)))
     }
     const decoded: Record<string, unknown> = {}
     for (const key of expected) {

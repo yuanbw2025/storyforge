@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductBuildRecordV1, ProductProductionPlanTaskV3, WorkspaceScope } from '../types'
 import { assertRecordInScope } from '../workspace/scope'
@@ -10,29 +12,29 @@ export async function validateTextContentRevisionAuthorityV1(
 ): Promise<{ revision: NonNullable<ProductProductionPlanTaskV3['authorRevision']>; authorizedAt: number } | undefined> {
   const revision = task.authorRevision
   if (!revision) return undefined
-  const reject = (reason: string): never => { throw new Error(`[text-content-revision] 作者修订授权、原稿或候选已变化：${reason}`) }
+  const reject = (reason: string | SfProjectCopyFragment): never => { throw ((sfErrorP0) => new SfProjectCopyError("/source_6bf472f3478d835a2ae2adb2", `[text-content-revision] 作者修订授权、原稿或候选已变化：${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(reason)) }
   const build = expectedBuild.id == null ? null : await db.productBuilds.get(expectedBuild.id)
   if (!build || build.buildNumber !== expectedBuild.buildNumber || build.controlEpoch !== expectedBuild.controlEpoch
-    || build.planHash !== expectedBuild.planHash || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) return reject('当前 Build 已变化')
+    || build.planHash !== expectedBuild.planHash || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) return reject(new SfProjectCopyText("/source_e05240b665331a228260ec53",'当前 Build 已变化'))
   if (!isTextContentRevisionKeyV1(task.taskKey) || revision.sourceBuildNumber !== build.parentBuildNumber
-    || revision.artifactKey !== task.taskKey) reject('任务或父 Build 不匹配')
+    || revision.artifactKey !== task.taskKey) reject(new SfProjectCopyText("/source_5302d5cf8d03c5f8993d2123",'任务或父 Build 不匹配'))
   const command = await db.productProductionCommands.where('[productionId+commandId]')
     .equals([build.productionId, revision.commandId]).first()
   if (!command || command.type !== 'revise-text-content' || command.status !== 'succeeded' || command.completedAt == null
-    || !await assertRecordInScope(scope, 'productProductionCommands', command, { owner: 'work' })) return reject('命令回执不可验证')
+    || !await assertRecordInScope(scope, 'productProductionCommands', command, { owner: 'work' })) return reject(new SfProjectCopyText("/source_8aa83fe90ee9702076c3619a",'命令回执不可验证'))
   const result = JSON.parse(command.resultJson) as { buildNumber?: number; authorRevisionHashes?: Record<string, string> }
   if (result.buildNumber !== build.buildNumber
-    || result.authorRevisionHashes?.[task.taskKey] !== await hashProductProductionValueV2(revision)) reject('候选与授权 hash 不匹配')
+    || result.authorRevisionHashes?.[task.taskKey] !== await hashProductProductionValueV2(revision)) reject(new SfProjectCopyText("/source_94834c596abe2c0c76dd85f4",'候选与授权 hash 不匹配'))
   const parent = await db.productBuilds.where('[productionId+buildNumber]')
     .equals([build.productionId, revision.sourceBuildNumber]).first()
   if (!parent?.id || parent.briefHash !== build.briefHash
-    || !await assertRecordInScope(scope, 'productBuilds', parent, { owner: 'work' })) return reject('父 Build 或 Brief 不匹配')
+    || !await assertRecordInScope(scope, 'productBuilds', parent, { owner: 'work' })) return reject(new SfProjectCopyText("/source_10607445356e461763794129",'父 Build 或 Brief 不匹配'))
   const originals = (await db.productBuildArtifacts.where('buildId').equals(parent.id).toArray()).filter(row =>
     row.controlEpoch === parent.controlEpoch && row.artifactKey === task.taskKey
     && row.version === revision.expectedArtifactVersion && row.contentHash === revision.expectedArtifactHash
     && (row.status === 'accepted' || row.status === 'carried-forward'))
   if (originals.length !== 1 || !await assertRecordInScope(scope, 'productBuildArtifacts', originals[0], { owner: 'work' })
-    || await hashProductProductionValueV2(JSON.parse(originals[0].payloadJson)) !== revision.expectedArtifactHash) reject('原稿或原稿 hash 不匹配')
+    || await hashProductProductionValueV2(JSON.parse(originals[0].payloadJson)) !== revision.expectedArtifactHash) reject(new SfProjectCopyText("/source_37a2350883b1f0f012dd857b",'原稿或原稿 hash 不匹配'))
   return { revision, authorizedAt: command.completedAt! }
 }
 

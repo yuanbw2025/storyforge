@@ -1,3 +1,15 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
+import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
+import { parseStoryArcInstructionLanguageV1, StoryArcInstructionErrorV1, type StoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation-source'
+import { assertCurrentNodeContextLanguageV1 } from '../../i18n/node-context'
+import { parseNodeContextLanguageV1, NodeContextLanguageErrorV1, type NodeContextLanguageV1 } from '../../i18n/node-context-source'
+import { authoringNodeRequestV1, assertNodeSystemTextLanguageCurrentV1, type NodeSystemTextLanguageV1 } from '../../i18n/node-defaults'
+import { nodeExecutionTranslatorV1, parseNodeExecutionInstructionLanguageV1, assertNodeExecutionInstructionsCurrentV1, NodeExecutionInstructionErrorV1, type NodeExecutionInstructionLanguageV1 } from '../../i18n/node-execution'
+import { authoringTemplatePresentation } from '../../i18n/node-catalog'
+import { captureCharacterInstructionLanguageV1 } from '../../i18n/character-authoring'
+import { prepareWorldFieldGenerationLocale } from '../../i18n/world-field-generation'
+import type { LangCode } from '../../i18n/catalog'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
@@ -56,6 +68,8 @@ import {
   type ProseCopilotOperation,
 } from '../agent/prose-copilot'
 import { buildEnhancedDetailPrompt } from '../ai/adapters/detail-scene-adapter'
+import { restoreEnhancedDetailInstructionsV1, assertDetailSceneInstructionsCurrentV1 } from '../../i18n/detail-generation'
+import { detailGenerationTranslatorV1, parseDetailInstructionLanguageV1, DetailGenerationChangedErrorV1, DetailNodeErrorV1, type DetailInstructionLanguageV1 } from '../../i18n/detail-generation-source'
 import { createDetailedOutlineCreativeArtifactV1 } from '../agent/detailed-outline-copilot'
 import {
   type CreativeArtifactV1,
@@ -127,6 +141,12 @@ export interface DomainExecutionInput {
   /** Actual registered correlation; never used as an AgentRun identity. */
   nodeRunId?: number
   assertResumeSourcesCurrent?: () => Promise<void>
+  detailInstructionLanguage?: DetailInstructionLanguageV1
+  systemTextLanguage?: NodeSystemTextLanguageV1
+  instructionLanguage?: NodeExecutionInstructionLanguageV1
+  storyArcInstructionLanguage?: StoryArcInstructionLanguageV1
+  proseInstructionLanguage?: ProseInstructionLanguageV1
+  contextLanguage?: NodeContextLanguageV1
   authorizeFieldDispatch?: (config: AIConfig, variantIndex: number, target?: AuthoringModelTargetV1) => Promise<void>
   assertMayPersist?: (transaction?: Transaction) => Promise<void>
 }
@@ -148,11 +168,19 @@ function inputControl(inputs: AuthoringInputEnvelope[], semantic: string): strin
   return inputs.find(input => input.semantic === semantic)?.content.trim() ?? ''
 }
 
-function nonControlInput(inputs: AuthoringInputEnvelope[]): string {
+function nonControlInput(inputs: AuthoringInputEnvelope[], locale: LangCode = 'zh-CN'): string {
+  const t = nodeExecutionTranslatorV1(locale)
   return inputs
     .filter(input => input.state !== 'control' && input.content.trim())
-    .map(input => `【${input.targetPortId}｜${input.semantic}】\n${input.content.trim()}`)
+    .map(input => t('inputSection', { port: input.targetPortId, semantic: input.semantic, content: input.content.trim() }))
     .join('\n\n')
+}
+
+const executionLocale = (input: DomainExecutionInput) => input.instructionLanguage?.locale ?? input.storyArcInstructionLanguage?.locale ?? input.proseInstructionLanguage?.locale ?? input.contextLanguage?.locale ?? 'zh-CN'
+const executionText = (input: DomainExecutionInput) => nodeExecutionTranslatorV1(executionLocale(input))
+function executionLabel(input: DomainExecutionInput): string {
+  return input.instructionLanguage ? authoringTemplatePresentation(executionLocale(input), input.node.templateId).label
+    : AUTHORING_NODE_BY_ID.get(input.node.templateId)?.label ?? registeredSingleField(input)
 }
 
 function requestFor(node: AuthoringNodeInstance, fallback: string): string {
@@ -180,13 +208,14 @@ function creativeReliabilitySettings(input: DomainExecutionInput) {
 
 function registeredSingleField(input: DomainExecutionInput): string {
   const fields = AUTHORING_NODE_BY_ID.get(input.node.templateId)?.writes?.fields ?? []
-  if (fields.length !== 1) throw new Error(`节点 ${input.node.templateId} 缺少唯一字段写回契约。`)
+  if (fields.length !== 1) throw ((sfErrorP04) => new SfProjectCopyError("/source_17e7f6df2faa66c0b7f5076c", `节点 ${sfErrorP04} 缺少唯一字段写回契约。`, {p0: sfErrorP04}))(`${(input.node.templateId)}`)
   return fields[0]!
 }
 
 async function domainBinding(input: DomainExecutionInput) {
   const scope = await resolveDomainScope(input)
   return readAuthoringCanonBinding({
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     node: input.node,
     projectId: input.projectId,
     scope,
@@ -198,48 +227,52 @@ async function domainBinding(input: DomainExecutionInput) {
 }
 
 async function executeWorldviewField(input: DomainExecutionInput, sourceNode: AuthoringNodeInstance): Promise<DomainExecutionResult> {
+  if (input.instructionLanguage) await prepareWorldFieldGenerationLocale(input.instructionLanguage.locale)
   const count = generationCount(input.node, input.inputs)
-  if (input.nodeRunId == null) throw new Error('正式世界观节点需要真实 NodeRun；未发送模型请求。')
+  if (input.nodeRunId == null) throw new SfProjectCopyError("/source_4b11c5312c8c8650d3089b16", '正式世界观节点需要真实 NodeRun；未发送模型请求。')
   let producer: ReturnType<typeof createNodeFieldProducerV1> | undefined
   const scope = await resolveDomainScope(input)
   const targetField = registeredSingleField(input)
   if (!WORLDVIEW_AGENT_FIELDS.includes(targetField as WorldviewAgentField)) {
-    throw new Error(`世界观节点 ${input.node.templateId} 的字段 ${targetField} 未登记为可生成字段。`)
+    throw ((sfErrorP03, sfErrorP13) => new SfProjectCopyError("/source_0eb59fa05b361e55c9352533", `世界观节点 ${sfErrorP03} 的字段 ${sfErrorP13} 未登记为可生成字段。`, {p0: sfErrorP03, p1: sfErrorP13}))(`${(input.node.templateId)}`, `${(targetField)}`)
   }
   const field = targetField as WorldviewAgentField
   const prepared = await prepareWorldviewFieldCopilot({
+    ...(input.instructionLanguage ? { instructionLocale: input.instructionLanguage.locale } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
     authorRequest: formatWorldviewFieldGenerationRequestV1({
+      ...(input.instructionLanguage ? { locale: input.instructionLanguage.locale } : {}),
       field,
       mode: 'expand',
-      hint: requestFor(input.node, `生成${AUTHORING_NODE_BY_ID.get(input.node.templateId)?.label ?? targetField}。`),
+      hint: requestFor(input.node, executionText(input)('generateField', { label: executionLabel(input) })),
     }),
-    supplementalContext: nonControlInput(input.inputs),
+    supplementalContext: nonControlInput(input.inputs, executionLocale(input)),
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 28_500)),
     configOverride: input.aiConfig,
     generationOverrides: generationOverrides(input.node, input.inputs),
     signal: input.signal,
   }, { runModel: (assertCurrent, ...args) => {
-    if (!producer) throw new Error('世界观候选尚未绑定真实生产槽位。')
+    if (!producer) throw new SfProjectCopyError("/source_2a5667849d879d8991c0d6c3", '世界观候选尚未绑定真实生产槽位。')
     return producer.runModel(assertCurrent, ...args)
   } })
-  if (prepared.targetField !== field) throw new Error('世界观节点与字段 Copilot 解析出的目标不一致。')
+  if (prepared.targetField !== field) throw new SfProjectCopyError("/source_d50c3b4bf7bacc16b873ba5a", '世界观节点与字段 Copilot 解析出的目标不一致。')
   const binding = await domainBinding(input)
   const variants: string[] = []
   const creativeArtifacts: CreativeArtifactV1[] = []
   const domain: Extract<AuthoringCandidateDomain, { kind: 'worldview-field' }> = { kind: 'worldview-field', targetField: field, snapshot: prepared.snapshot }
   for (let index = 0; index < count; index += 1) {
     producer = createNodeFieldProducerV1({ scope, worldGroupId: input.worldGroupId, nodeRunId: input.nodeRunId,
+      ...(input.instructionLanguage ? { instructionLocale: input.instructionLanguage.locale } : {}),
       node: sourceNode, variantIndex: index, family: 'worldview', targetField: field,
       assembled: prepared.input.assembled, gateway: prepared.contextGatewayExecution, targetSnapshot: prepared.snapshot,
       assertResumeSourcesCurrent: input.assertResumeSourcesCurrent, authorizeFieldDispatch: input.authorizeFieldDispatch })
     try {
       const payload = await prepared.node.run(prepared.prepared.messages)
       const gate = await prepared.node.gate?.(payload)
-      if (gate?.status !== 'pass') throw new Error(gate?.issues.map(issue => issue.message).join('；') || '原字段候选硬校验未通过。')
+      if (gate?.status !== 'pass') throw new ProjectCopyDiagnosticError(gate?.issues.map(issue => issue.message).join('；') || new ProjectCopyText('/source_b935822d8e94d474c2ed0f72', '原字段候选硬校验未通过。'))
       const sealed = await producer.sealCandidate({ payload, domain, sourceBinding: binding,
         qualityMode: creativeReliabilitySettings(input).qualityMode })
       variants.push(sealed.output)
@@ -260,47 +293,50 @@ async function executeWorldviewField(input: DomainExecutionInput, sourceNode: Au
 
 async function executeStoryCoreField(input: DomainExecutionInput, sourceNode: AuthoringNodeInstance): Promise<DomainExecutionResult> {
   const count = generationCount(input.node, input.inputs)
-  if (input.nodeRunId == null) throw new Error('正式故事核心节点需要真实 NodeRun；未发送模型请求。')
+  if (input.nodeRunId == null) throw new SfProjectCopyError("/source_f4e4078c0a0bda8fb59ca413", '正式故事核心节点需要真实 NodeRun；未发送模型请求。')
   let producer: ReturnType<typeof createNodeFieldProducerV1> | undefined
   const scope = await resolveDomainScope(input)
   const targetField = registeredSingleField(input)
   if (!STORY_CORE_FIELDS.includes(targetField as StoryCoreField)) {
-    throw new Error(`故事节点 ${input.node.templateId} 的字段 ${targetField} 未登记为可生成字段。`)
+    throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_8f82920d2679dc85876c3ee9", `故事节点 ${sfErrorP02} 的字段 ${sfErrorP12} 未登记为可生成字段。`, {p0: sfErrorP02, p1: sfErrorP12}))(`${(input.node.templateId)}`, `${(targetField)}`)
   }
   const field = targetField as StoryCoreField
   const prepared = await prepareStoryCoreCopilot({
+    ...(input.instructionLanguage ? { locale: input.instructionLanguage.locale } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
     authorRequest: formatStoryCoreGenerationRequestV1({
+      ...(input.instructionLanguage ? { locale: input.instructionLanguage.locale } : {}),
       field,
       mode: 'expand',
-      hint: requestFor(input.node, `生成${AUTHORING_NODE_BY_ID.get(input.node.templateId)?.label ?? targetField}。`),
+      hint: requestFor(input.node, executionText(input)('generateField', { label: executionLabel(input) })),
     }),
-    supplementalContext: nonControlInput(input.inputs),
+    supplementalContext: nonControlInput(input.inputs, executionLocale(input)),
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 28_500)),
     configOverride: input.aiConfig,
     generationOverrides: generationOverrides(input.node, input.inputs),
     signal: input.signal,
   }, { runModel: (assertCurrent, ...args) => {
-    if (!producer) throw new Error('故事核心候选尚未绑定真实生产槽位。')
+    if (!producer) throw new SfProjectCopyError("/source_55d8cdf20e3fc1ac572e7cd0", '故事核心候选尚未绑定真实生产槽位。')
     return producer.runModel(assertCurrent, ...args)
   } })
-  if (prepared.targetField !== field) throw new Error('故事节点与字段 Copilot 解析出的目标不一致。')
+  if (prepared.targetField !== field) throw new SfProjectCopyError("/source_3f7041cdbea205462b110e29", '故事节点与字段 Copilot 解析出的目标不一致。')
   const binding = await domainBinding(input)
   const variants: string[] = []
   const creativeArtifacts: CreativeArtifactV1[] = []
   const domain: Extract<AuthoringCandidateDomain, { kind: 'story-core-field' }> = { kind: 'story-core-field', targetField: field, snapshot: prepared.snapshot }
   for (let index = 0; index < count; index += 1) {
     producer = createNodeFieldProducerV1({ scope, worldGroupId: input.worldGroupId, nodeRunId: input.nodeRunId,
+      ...(input.instructionLanguage ? { instructionLocale: input.instructionLanguage.locale } : {}),
       node: sourceNode, variantIndex: index, family: 'story-core', targetField: field,
       assembled: prepared.input.assembled, gateway: prepared.contextGatewayExecution, targetSnapshot: prepared.snapshot,
       assertResumeSourcesCurrent: input.assertResumeSourcesCurrent, authorizeFieldDispatch: input.authorizeFieldDispatch })
     try {
       const payload = await prepared.node.run(prepared.prepared.messages)
       const gate = await prepared.node.gate?.(payload)
-      if (gate?.status !== 'pass') throw new Error(gate?.issues.map(issue => issue.message).join('；') || '原字段候选硬校验未通过。')
+      if (gate?.status !== 'pass') throw new ProjectCopyDiagnosticError(gate?.issues.map(issue => issue.message).join('；') || new ProjectCopyText('/source_b935822d8e94d474c2ed0f72', '原字段候选硬校验未通过。'))
       const sealed = await producer.sealCandidate({ payload, domain, sourceBinding: binding,
         qualityMode: creativeReliabilitySettings(input).qualityMode })
       variants.push(sealed.output)
@@ -323,7 +359,7 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
   const scope = await resolveDomainScope(input)
   const targetField = registeredSingleField(input)
   const dimension = CHARACTER_DIMENSIONS.find(item => item.key === targetField)?.key
-  if (!dimension) throw new Error(`角色节点 ${input.node.templateId} 的字段 ${targetField} 未登记为角色维度。`)
+  if (!dimension) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_9bcd15c70cc259331ee9bca5", `角色节点 ${sfErrorP0} 的字段 ${sfErrorP1} 未登记为角色维度。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(input.node.templateId)}`, `${(targetField)}`)
   const characterId = await resolveAuthoringBoundRecordId({
     node: input.node,
     projectId: input.projectId,
@@ -331,15 +367,16 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
     worldGroupId: input.worldGroupId,
     target: 'characters',
   })
-  if (characterId == null) throw new Error('角色维度节点必须先绑定一个目标角色，才能复用分步骤补全流程。')
+  if (characterId == null) throw new SfProjectCopyError("/source_3c414d75194978e249bdb379", '角色维度节点必须先绑定一个目标角色，才能复用分步骤补全流程。')
   const authorize = input.authorizeFieldDispatch
   let variantIndex = 0
   const prepared = await prepareCharacterSupplementCopilotV1({
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    request: { characterId, dimensions: [dimension as CharacterDimensionKey], useEvidence: true },
-    authorRequest: requestFor(input.node, `补全角色的${AUTHORING_NODE_BY_ID.get(input.node.templateId)?.label ?? targetField}。`),
+    request: { characterId, dimensions: [dimension as CharacterDimensionKey], useEvidence: true,
+      ...(input.instructionLanguage ? { instructionLanguage: await captureCharacterInstructionLanguageV1(input.instructionLanguage.locale) } : {}) },
+    authorRequest: requestFor(input.node, executionText(input)('supplementField', { label: executionLabel(input) })),
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 28_500)),
     configOverride: input.aiConfig,
@@ -376,11 +413,12 @@ async function executeStoryArc(input: DomainExecutionInput): Promise<DomainExecu
   const scope = await resolveDomainScope(input)
   const reliability = creativeReliabilitySettings(input)
   const prepared = await prepareStoryArcCopilot({
+    ...(input.storyArcInstructionLanguage ? { mutationRequest: { operation: 'create' as const, instructionLanguage: input.storyArcInstructionLanguage } } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    authorRequest: requestFor(input.node, '根据现有世界、故事和角色规划故事线。'),
-    supplementalContext: nonControlInput(input.inputs),
+    authorRequest: requestFor(input.node, executionText(input)('arcRequest')),
+    supplementalContext: nonControlInput(input.inputs, executionLocale(input)),
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 32_000)),
     configOverride: input.aiConfig,
@@ -503,15 +541,16 @@ function targetTitle(
 
 async function executeCharacter(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const scope = await resolveDomainScope(input)
-  const supplementalContext = nonControlInput(input.inputs)
+  const supplementalContext = nonControlInput(input.inputs, executionLocale(input))
   const budget = contextBudget(input.node, input.inputs, 28_500)
   const authorize = input.authorizeFieldDispatch
   let variantIndex = 0
   const prepared = await prepareCharacterCopilot({
+    ...(input.instructionLanguage ? { locale: input.instructionLanguage.locale } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    authorRequest: requestFor(input.node, '根据当前世界资料创建一个结构完整的新角色。'),
+    authorRequest: requestFor(input.node, executionText(input)('characterRequest')),
     supplementalContext,
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(budget),
@@ -522,6 +561,7 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
     authorizeModelDispatch: authorize && (config => authorize(config, variantIndex)),
   })
   const binding = await readAuthoringCanonBinding({
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     node: input.node,
     projectId: input.projectId,
     scope,
@@ -550,18 +590,19 @@ export function characterProfileAuthoringModelRouteV1(projectId: number, node: A
     generationOverrides: generationOverrides(node, inputs) })
 }
 
-export function outlineAuthoringRequestV1(node: AuthoringNodeInstance) {
+export function outlineAuthoringRequestV1(node: AuthoringNodeInstance, locale: LangCode = 'zh-CN') {
+  const t = nodeExecutionTranslatorV1(locale)
   const mode: OutlineCopilotMode = node.templateId === 'outline.volume' ? 'volumes' : 'chapters'
   const configuredVolume = configText(node, 'volumeTitle')
   const request = requestFor(
     node,
-    mode === 'volumes' ? '根据当前世界和故事核心规划卷纲。' : '根据所属卷规划章节大纲。',
+    t(mode === 'volumes' ? 'volumeRequest' : 'chapterRequest'),
   )
   const modeHint = mode === 'volumes' && !/卷纲|卷级|分卷|全书大纲|规划.{0,6}卷/.test(request)
-    ? `${request} 请输出卷纲。`
+    ? t('volumeModeHint', { request })
     : request
   const requestWithTarget = configuredVolume && !modeHint.includes(configuredVolume)
-    ? `${modeHint} 目标卷：《${configuredVolume}》`
+    ? t('volumeTarget', { request: modeHint, title: configuredVolume })
     : modeHint
   return { executionMode: mode, authorRequest: requestWithTarget, targetVolumeTitle: configuredVolume || undefined }
 }
@@ -573,7 +614,7 @@ export function outlineAuthoringModelRouteV1(projectId: number, node: AuthoringN
 
 async function executeOutline(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const scope = await resolveDomainScope(input)
-  const request = outlineAuthoringRequestV1(input.node)
+  const request = outlineAuthoringRequestV1(input.node, executionLocale(input))
   const mode = request.executionMode
   const route = outlineAuthoringModelRouteV1(input.projectId, input.node, input.inputs)
   const parameterValues = {
@@ -582,6 +623,7 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
       : { chaptersPerVolume: Number(inputControl(input.inputs, 'control.chapter-count')) || '' }),
   }
   const prepared = await prepareOutlineCopilot({
+    ...(input.instructionLanguage ? { locale: input.instructionLanguage.locale, skillId: mode === 'volumes' ? 'outline.volumes' as const : 'outline.chapters' as const } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
@@ -596,6 +638,7 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
   })
   const reliability = creativeReliabilitySettings(input)
   const binding = await readAuthoringCanonBinding({
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     node: input.node,
     projectId: input.projectId,
     scope,
@@ -651,15 +694,23 @@ export function detailAuthoringModelRouteV1(projectId: number, node: AuthoringNo
 }
 
 async function executeDetail(input: DomainExecutionInput): Promise<DomainExecutionResult> {
+  const locale = input.detailInstructionLanguage?.locale ?? 'zh-CN'
+  const t = detailGenerationTranslatorV1(locale)
+  const nativeFailure = (error: unknown): never => {
+    if (error instanceof DetailGenerationChangedErrorV1) throw new DetailNodeErrorV1(locale, 'changed')
+    throw error
+  }
+  const instructions = input.detailInstructionLanguage ? await restoreEnhancedDetailInstructionsV1(input.detailInstructionLanguage).catch(nativeFailure) : undefined
+  const assertInstructions = instructions ? async () => { await assertDetailSceneInstructionsCurrentV1(instructions, 'enhanced').catch(nativeFailure) } : undefined
   const scope = await resolveDomainScope(input)
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new DetailNodeErrorV1(locale, 'nodeProjectMissing')
   const { outlines: allNodes, targets, configuredTitle } = await readDetailAuthoringTargetsV1(scope, input.worldGroupId, input.node)
   const title = targetTitle(input.node, input.inputs, 'chapterTitle', 'outline.chapter')
   const upstream = nonControlInput(input.inputs)
   const candidates = configuredTitle ? targets : targets.filter(node => !title || node.title === title || upstream.includes(node.title))
   if (candidates.length !== 1 || candidates[0]?.id == null) {
-    throw new Error(title ? `找不到唯一的目标章节《${title}》。` : '章节细纲节点需要填写唯一的目标章节标题。')
+    throw new DetailNodeErrorV1(locale, title ? 'nodeTargetAmbiguous' : 'nodeTargetRequired', title ? { title } : undefined)
   }
   const outline = candidates[0]!
   const outlineId = outline.id!
@@ -672,6 +723,7 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
   const resolved = resolveRequestConfig(input.aiConfig, callMeta)
   const contentRevision = input.authorizeFieldDispatch && await captureWorkspaceContentRevisionV1({ scope, worldGroupId: input.worldGroupId })
   const assembled = await assembleContext({
+    locale,
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
@@ -682,6 +734,7 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     model: resolved.config.model,
   })
   const binding = await readAuthoringCanonBinding({
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     node: input.node,
     projectId: input.projectId,
     scope,
@@ -690,8 +743,9 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
   })
   const reliability = creativeReliabilitySettings(input)
   const narrativeBrief = buildNarrativeBriefV1({
-    authorRequest: requestFor(input.node, `完善《${outline.title}》的场景、冲突、情绪变化和结尾压力。`),
+    authorRequest: requestFor(input.node, t('requestEnhanced', { title: String(outline.title) })),
     assembled,
+    ...(instructions ? { locale, messages: instructions.brief } : {}),
   })
   const baseMessages = buildEnhancedDetailPrompt(
     outline.title,
@@ -701,23 +755,28 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     segmentText(assembled, 'worldview'),
     segmentText(assembled, 'characters'),
     segmentText(assembled, 'foreshadows'),
+    undefined,
+    instructions ?? { locale },
   )
-  const messages = [{ role: 'system' as const, content: formatNarrativeBriefForPromptV1(narrativeBrief) }, ...baseMessages]
+  const messages = [{ role: 'system' as const, content: formatNarrativeBriefForPromptV1(narrativeBrief, instructions?.locale, instructions?.brief) }, ...baseMessages]
   const variants: string[] = []
   const creativeArtifacts: CreativeArtifactV1[] = []
   for (let index = 0; index < generationCount(input.node, input.inputs); index += 1) {
     if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
+    if (assertInstructions) await assertInstructions()
     const budget = new AgentTeamBudgetTracker(reliability.budgetProfile)
     const reservation = budget.reserveCall({
-      label: '细纲领域 Agent',
+      label: t('nodeCallLabel'),
       messages,
       maxOutputTokens: resolved.config.maxTokens > 0 ? resolved.config.maxTokens : 16_000,
     })
     const authorize = input.authorizeFieldDispatch
     const result: ChatResult = {
-      beforeModelDispatch: authorize ? async () => { await input.assertResumeSourcesCurrent?.(); await authorize(resolved.config, index,
-        { kind: 'detail', outlineNodeId: outlineId }) }
-        : input.assertResumeSourcesCurrent,
+      beforeModelDispatch: async () => {
+        await input.assertResumeSourcesCurrent?.()
+        await assertInstructions?.()
+        await authorize?.(resolved.config, index, { kind: 'detail', outlineNodeId: outlineId })
+      },
     }
     const startedAt = Date.now()
     let raw: string
@@ -773,12 +832,14 @@ export function proseAuthoringModelRouteV1(projectId: number, node: AuthoringNod
 
 async function executeProse(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const scope = await resolveDomainScope(input)
-  const supplementalContext = nonControlInput(input.inputs)
+  const supplementalContext = nonControlInput(input.inputs, executionLocale(input))
   const prepared = await prepareProseCopilot({
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
     ...proseAuthoringRequestV1(input.node),
+    instructionLanguage: input.proseInstructionLanguage,
+    beforeModelDispatch: input.assertResumeSourcesCurrent,
     supplementalContext,
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 64_000)),
@@ -789,6 +850,7 @@ async function executeProse(input: DomainExecutionInput): Promise<DomainExecutio
   })
   const reliability = creativeReliabilitySettings(input)
   const binding = await readAuthoringCanonBinding({
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
     node: input.node,
     projectId: input.projectId,
     scope,
@@ -846,7 +908,9 @@ async function resolveOrganizationChapter(input: DomainExecutionInput) {
   const title = targetTitle(input.node, input.inputs, 'chapterTitle', 'outline.chapter')
   const candidates = await readChapterContinuityTargetsV1(scope, input.worldGroupId, title)
   if (candidates.length !== 1) {
-    throw new Error(title ? `找不到唯一的目标章节《${title}》。` : '整理本章节点需要填写唯一的目标章节标题。')
+    throw title
+      ? new SfProjectCopyError('/source_a4155c7a4583ee1cbc16cf28', `找不到唯一的目标章节《${title}》。`, { p0: title })
+      : new SfProjectCopyError('/source_8c770598740fd9b72064e1a0', '整理本章节点需要填写唯一的目标章节标题。')
   }
   return { ...candidates[0], scope }
 }
@@ -878,12 +942,13 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
   const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, dispatch.config)
   const { assembled, chapterText, messages, sourceHash, characters, visibleRelations, foreshadows } = await readOrganizationNodeSource({
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonicalContext,
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
   })
-  if (!chapterText) throw new Error('目标章节没有可整理的正文。')
+  if (!chapterText) throw new SfProjectCopyError("/source_410e1210c54b7f56487fb080", '目标章节没有可整理的正文。')
   const tracker = new AgentTeamBudgetTracker(organizationBudgetProfile(contextBudgetValue))
   if (configText(input.node, 'request')) messages.push({ role: 'user', content: configText(input.node, 'request') })
   if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
-  const trackerReservation = tracker.reserveCall({ label: '整理本章', messages, maxOutputTokens: 8_000 })
+  const trackerReservation = tracker.reserveCall({ label: executionLabel(input), messages, maxOutputTokens: 8_000 })
   let raw: string
   try {
     raw = await dispatch.run(messages)
@@ -907,7 +972,7 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
     foreshadows,
     budget: tracker.snapshot(),
   })
-  if (!parsed) throw new Error('整理本章返回的 JSON 无法解析；没有写入任何项目数据。')
+  if (!parsed) throw new SfProjectCopyError("/source_c53c24a7895a41b936967c79", '整理本章返回的 JSON 无法解析；没有写入任何项目数据。')
   return {
     output: JSON.stringify(parsed, null, 2),
     semantic: 'continuity.report',
@@ -915,6 +980,7 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
     sourceHash,
     sourceEvidence: {
       canonicalContext,
+      ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
       included: assembled.included,
       omitted: assembled.omitted,
       trimmed: assembled.trimmed,
@@ -938,8 +1004,9 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
   const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, dispatch.config)
   const { assembled, chapterText, messages, sourceHash } = await readFactNodeSource({
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonicalContext,
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
   })
-  if (!chapterText) throw new Error('目标章节没有可抽取事实的正文。')
+  if (!chapterText) throw new SfProjectCopyError("/source_9c1de95088cc47e82bea5733", '目标章节没有可抽取事实的正文。')
   if (configText(input.node, 'request')) messages.push({ role: 'user', content: configText(input.node, 'request') })
   if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
   const raw = await dispatch.run(messages)
@@ -950,13 +1017,47 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
     semantic: 'continuity.fact',
     sourceKeys: assembled.included,
     sourceHash,
-    sourceEvidence: { canonicalContext, included: assembled.included, omitted: assembled.omitted, trimmed: assembled.trimmed, missing: [] },
+    sourceEvidence: { canonicalContext, ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}), included: assembled.included, omitted: assembled.omitted, trimmed: assembled.trimmed, missing: [] },
     domain: { kind: 'facts', chapterId: chapter.id!, sourceTextHash, candidateJson: JSON.stringify(candidates), originalResponse: raw },
   }
 }
 
 /** 领域节点专用执行器；返回 null 时由通用 FLOW-3 执行器处理。 */
 export async function executeDomainNode(input: DomainExecutionInput): Promise<DomainExecutionResult | null> {
+  if (input.contextLanguage !== undefined) {
+    const language = parseNodeContextLanguageV1(input.contextLanguage), previous = input.assertResumeSourcesCurrent
+    if ([input.instructionLanguage, input.systemTextLanguage, input.detailInstructionLanguage, input.storyArcInstructionLanguage, input.proseInstructionLanguage]
+      .some(value => value !== undefined && value.locale !== language.locale)) throw new NodeContextLanguageErrorV1('errorInvalid')
+    assertCurrentNodeContextLanguageV1(language)
+    input = { ...input, contextLanguage: language, assertResumeSourcesCurrent: async () => {
+      assertCurrentNodeContextLanguageV1(language); await previous?.(); assertCurrentNodeContextLanguageV1(language)
+    } }
+  }
+  if (input.proseInstructionLanguage !== undefined) {
+    const language = parseProseInstructionLanguageV1(input.proseInstructionLanguage)
+    if (input.node.templateId !== 'chapter.prose'
+      || [input.instructionLanguage, input.contextLanguage, input.systemTextLanguage].some(value => value !== undefined && value.locale !== language.locale)) throw new ProseInstructionErrorV1('errorInvalid')
+    await assertCurrentProseInstructionLanguageV1(language)
+    input = { ...input, proseInstructionLanguage: language }
+  }
+  if (input.storyArcInstructionLanguage !== undefined) {
+    const language = parseStoryArcInstructionLanguageV1(input.storyArcInstructionLanguage)
+    if (!['story.arc', 'continuity.storyline'].includes(input.node.templateId)
+      || input.instructionLanguage && input.instructionLanguage.locale !== language.locale) throw new StoryArcInstructionErrorV1('errorInvalid')
+    input = { ...input, storyArcInstructionLanguage: language }
+  }
+  if (input.instructionLanguage !== undefined) {
+    const language = parseNodeExecutionInstructionLanguageV1(input.instructionLanguage), previous = input.assertResumeSourcesCurrent
+    if ([input.systemTextLanguage, input.detailInstructionLanguage].some(value => value !== undefined && value.locale !== language.locale)) throw new NodeExecutionInstructionErrorV1('errorInvalid')
+    assertNodeExecutionInstructionsCurrentV1(language)
+    input = { ...input, instructionLanguage: language, node: structuredClone(input.node), inputs: structuredClone(input.inputs),
+      aiConfig: { ...input.aiConfig }, ...(input.scope ? { scope: { ...input.scope } } : {}),
+      assertResumeSourcesCurrent: async () => { assertNodeExecutionInstructionsCurrentV1(language); await previous?.() } }
+  }
+  if (input.detailInstructionLanguage !== undefined) {
+    if (input.node.templateId !== 'outline.plan') throw new DetailGenerationChangedErrorV1()
+    input = { ...input, detailInstructionLanguage: parseDetailInstructionLanguageV1(input.detailInstructionLanguage) }
+  }
   if (input.node.templateId.startsWith('world.')
     || (input.node.templateId.startsWith('story.') && input.node.templateId !== 'story.arc')) {
     // Only plain request inputs are copied. Signals and model callbacks retain
@@ -964,14 +1065,27 @@ export async function executeDomainNode(input: DomainExecutionInput): Promise<Do
     input = { ...input, node: structuredClone(input.node), inputs: structuredClone(input.inputs),
       aiConfig: { ...input.aiConfig }, ...(input.scope ? { scope: { ...input.scope } } : {}) }
   }
+  const sourceNode = input.node
+  if (input.systemTextLanguage) {
+    assertNodeSystemTextLanguageCurrentV1(input.systemTextLanguage)
+    input = { ...input, node: { ...input.node, config: { ...input.node.config,
+      ...(typeof input.node.config.request === 'string' ? { request: authoringNodeRequestV1(input.node, input.systemTextLanguage.locale) } : {}) } } }
+  }
   if (input.node.templateId === 'chapter.quality-review') return executeQualityAuthoringNodeV1(input)
   if (input.node.templateId === 'chapter.quality-revision') return executeQualityRevisionAuthoringNodeV1(input)
-  const sourceNode = input.node
   // Preserve the formal action's schema prompt; the selected author template
   // supplements its request instead of replacing the domain contract.
   const prompt = inputControl(input.inputs, 'control.prompt')
   if (prompt) {
-    input = { ...input, node: { ...input.node, config: { ...input.node.config, request: `${configText(input.node, 'request') || AUTHORING_NODE_BY_ID.get(input.node.templateId)?.description || ''}\n\n【作者选择的提示词】\n${prompt}` } } }
+    if (input.node.templateId === 'outline.plan') {
+      const t = detailGenerationTranslatorV1(input.detailInstructionLanguage?.locale ?? 'zh-CN')
+      input = { ...input, node: { ...input.node, config: { ...input.node.config, request: t('nodePromptSupplement', {
+        request: configText(input.node, 'request') || t('nodePromptDefault'), prompt,
+      }) } } }
+    } else {
+      const description = input.instructionLanguage ? authoringTemplatePresentation(executionLocale(input), input.node.templateId).description : AUTHORING_NODE_BY_ID.get(input.node.templateId)?.description ?? ''
+      input = { ...input, node: { ...input.node, config: { ...input.node.config, request: executionText(input)('authorPrompt', { request: configText(input.node, 'request') || description, prompt }) } } }
+    }
   }
   if (input.node.templateId.startsWith('world.')) return executeWorldviewField(input, sourceNode)
   if (input.node.templateId.startsWith('story.') && input.node.templateId !== 'story.arc') {
@@ -997,9 +1111,9 @@ function emptyAdoptResult(): AdoptResult {
   return { written: [], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }
 }
 
-export class DetailAuthoringStaleError extends Error {
+export class DetailAuthoringStaleError extends ProjectCopyDiagnosticError {
   constructor() {
-    super('目标章纲或细纲来源已变化，请重新运行细纲节点后再采纳。')
+    super(new ProjectCopyText('/source_7da4e80250486279a22c5ece', '目标章纲或细纲来源已变化，请重新运行细纲节点后再采纳。'))
     this.name = 'DetailAuthoringStaleError'
   }
 }
@@ -1045,7 +1159,7 @@ export async function adoptDetailAuthoringCandidateV1(input: { scope: WorkspaceS
         adoptedResult = adopted
       },
     })
-    if (!result.ok) throw new Error(result.reason ?? '细纲候选未能采纳。')
+    if (!result.ok) throw new ProjectCopyDiagnosticError(result.reason ?? new ProjectCopyText('/source_96f28dcbcbebe7fc80a26e02', '细纲候选未能采纳。'))
     if (adoptedResult) return adoptedResult
     const saved = (await read<DetailedOutline>('detailedOutlines', 'work')).filter(row => row.outlineNodeId === outlineNodeId)
       .sort((left, right) => right.updatedAt - left.updatedAt)[0]
@@ -1067,7 +1181,7 @@ export async function adoptDomainCandidate(input: {
   worldGroupId: number | null
 }): Promise<AdoptResult | null> {
   const scope = await resolveDomainScope(input)
-  if (input.domain.kind === 'quality-review') throw new Error('全文阅读报告只读，不能采纳为正文；请打开审修面板选择问题。')
+  if (input.domain.kind === 'quality-review') throw new SfProjectCopyError("/source_060ddff1231fa5f3a35158df", '全文阅读报告只读，不能采纳为正文；请打开审修面板选择问题。')
   if (input.domain.kind === 'quality-revision') {
     const result = await adoptQualityAuthoringRevisionV1({ ...input, domain: input.domain })
     return { ...emptyAdoptResult(), written: [{ id: result.chapterId, fields: ['content', 'wordCount'] }] }
@@ -1120,7 +1234,7 @@ export async function adoptDomainCandidate(input: {
     try {
       candidate = JSON.parse(input.output) as Record<string, unknown>
     } catch {
-      throw new Error('角色关系候选必须是合法 JSON；请重新运行关系节点。')
+      throw new SfProjectCopyError("/source_6cb6f378e1fe61eeccb55d24", '角色关系候选必须是合法 JSON；请重新运行关系节点。')
     }
     const { candidateHash: _candidateHash, ...body } = candidate
     const computedHash = await hashCanonicalValue(body)
@@ -1130,7 +1244,7 @@ export async function adoptDomainCandidate(input: {
       || computedHash !== input.domain.candidateHash
       || !Array.isArray(candidate.relations)
       || candidate.relations.length !== input.domain.candidateCount
-    ) throw new Error('角色关系候选已被编辑或证据不完整；请重新运行关系节点后再采纳。')
+    ) throw new SfProjectCopyError("/source_a8d095008f25644f7cb0e3d4", '角色关系候选已被编辑或证据不完整；请重新运行关系节点后再采纳。')
     const result = await adoptCharacterRelationshipCandidateV1({
       scope,
       runId: input.domain.producerRunId,
@@ -1187,7 +1301,7 @@ export async function adoptDomainCandidate(input: {
     try {
       candidate = JSON.parse(input.output) as ChapterOrganizationCandidate
     } catch {
-      throw new Error('整理本章候选必须是合法 JSON；请先修正候选后再采纳。')
+      throw new SfProjectCopyError("/source_bbae1aea697a36db5c02c80f", '整理本章候选必须是合法 JSON；请先修正候选后再采纳。')
     }
     if (
       candidate.type !== 'chapter-organization'
@@ -1195,10 +1309,10 @@ export async function adoptDomainCandidate(input: {
       || candidate.chapterId !== input.domain.chapterId
       || candidate.sourceTextHash !== input.domain.sourceTextHash
     ) {
-      throw new Error('整理本章候选的项目、章节或来源 hash 不匹配，请重新运行节点。')
+      throw new SfProjectCopyError("/source_5cfbd0a8ea06e166c2659f2e", '整理本章候选的项目、章节或来源 hash 不匹配，请重新运行节点。')
     }
     if (!await isChapterOrganizationCurrent(candidate)) {
-      throw new Error('章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
+      throw new SfProjectCopyError("/source_1c626f360e4f6a84003e1f12", '章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
     }
     const run = await persistChapterOrganizationCandidate(candidate)
     const adopted = await adoptChapterOrganizationSelection({
@@ -1219,14 +1333,14 @@ export async function adoptDomainCandidate(input: {
         chapterContent: normalizeChapterText(sourceChapter?.content ?? ''),
       })
     } catch {
-      throw new Error('事实候选必须是合法 JSON；请先修正候选后再采纳。')
+      throw new SfProjectCopyError("/source_8551d2caede9fa36ee4ca8ec", '事实候选必须是合法 JSON；请先修正候选后再采纳。')
     }
     const chapter = await db.chapters.get(input.domain.chapterId)
     if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-      throw new Error('事实候选来源章节不存在或不属于当前作品。')
+      throw new SfProjectCopyError("/source_e67e4d4577239fc41d527813", '事实候选来源章节不存在或不属于当前作品。')
     }
     if (await hashChapterText(chapter.content || '') !== input.domain.sourceTextHash) {
-      throw new Error('章节正文已变化，这批事实候选已过期；请重新运行事实节点。')
+      throw new SfProjectCopyError("/source_a9958fac74831668fc30a16a", '章节正文已变化，这批事实候选已过期；请重新运行事实节点。')
     }
     const result = await adoptFactCandidates({
       projectId: input.projectId,

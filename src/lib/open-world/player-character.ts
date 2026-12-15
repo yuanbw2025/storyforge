@@ -1,3 +1,7 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfPlayerText } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldDerivedPlayerStatKeyV1,
   TextOpenWorldSessionProjectionV1,
@@ -60,16 +64,17 @@ export interface TextOpenWorldPlayerSkillV1 {
   description: string
   tags: string[]
   learned: boolean
-  stateLabel: '已学会' | '未解锁'
-  activationLabel: '主动技能' | '被动技能'
-  kindLabel: '攻击' | '状态' | '资源' | '恢复'
-  targetLabel: '自身' | '单个敌人' | '所有敌人'
+  activation: 'active' | 'passive'
+  stateLabel: string
+  activationLabel: string
+  kindLabel: string
+  targetLabel: string
   scalingAttributeLabel: string | null
   resourceCost: number
   cooldownTurns: number
   cooldownRemainingTurns: number
   skillConditionsReady: boolean
-  availabilityLabel: '技能条件就绪' | '技能条件受限' | '已掌握的被动技能' | '尚未学会'
+  availabilityLabel: string
   unavailableReasons: string[]
   acquisition: TextOpenWorldPlayerSkillAcquisitionV1[]
 }
@@ -77,7 +82,7 @@ export interface TextOpenWorldPlayerSkillV1 {
 export interface TextOpenWorldPlayerStatusV1 {
   title: string
   description: string
-  polarityLabel: '有益' | '有害' | '中性'
+  polarityLabel: string
 }
 
 export interface TextOpenWorldPlayerCharacterProjectionV1 {
@@ -93,8 +98,8 @@ export interface TextOpenWorldPlayerCharacterProjectionV1 {
     atMaximumLevel: boolean
   }
   resources: {
-    health: { label: '生命'; current: number; maximum: number; progressRatio: number }
-    skillResource: { label: '技能资源'; current: number; maximum: number; progressRatio: number }
+    health: { label: string; current: number; maximum: number; progressRatio: number }
+    skillResource: { label: string; current: number; maximum: number; progressRatio: number }
   }
   attributes: TextOpenWorldPlayerCharacterAttributeV1[]
   derivedStats: TextOpenWorldPlayerDerivedStatV1[]
@@ -117,19 +122,23 @@ const DERIVED_STAT_SEMANTICS: TextOpenWorldDerivedPlayerStatKeyV1[] = [
   'maximumSkillResource',
 ]
 
-const DERIVED_STAT_LABELS: Record<TextOpenWorldDerivedPlayerStatKeyV1, string> = {
-  maximumHealth: '最大生命',
-  attack: '攻击',
-  defense: '防御',
-  criticalChance: '暴击率',
-  initiative: '先手',
-  maximumSkillResource: '技能资源上限',
+function DERIVED_STAT_LABELS(locale?: LangCode): Record<TextOpenWorldDerivedPlayerStatKeyV1, string> {
+  return {
+  maximumHealth: sfPlayerText(locale,"/source_e94c9ea1308e89cbf34f3816",'最大生命'),
+  attack: sfPlayerText(locale,"/source_8226ca02ff365b0793dc16f8",'攻击'),
+  defense: sfPlayerText(locale,"/source_75ba7a572706c98eaf57aab1",'防御'),
+  criticalChance: sfPlayerText(locale,"/source_d4b0baf9557a144096efeb17",'暴击率'),
+  initiative: sfPlayerText(locale,"/source_b6d56b94f7bc6a6ee044acb9",'先手'),
+  maximumSkillResource: sfPlayerText(locale,"/source_cb5bafdf1c94e6b0490a3c76",'技能资源上限'),
+}
 }
 
-const BASE_SOURCE_LABELS: Partial<Record<TextOpenWorldDerivedPlayerStatKeyV1, string>> = {
-  maximumHealth: '基础生命',
-  criticalChance: '基础暴击率',
-  maximumSkillResource: '基础技能资源',
+function BASE_SOURCE_LABELS(locale?: LangCode): Partial<Record<TextOpenWorldDerivedPlayerStatKeyV1, string>> {
+  return {
+  maximumHealth: sfPlayerText(locale,"/source_86d2e4468f2d3e160a982387",'基础生命'),
+  criticalChance: sfPlayerText(locale,"/source_7bc5d3bac8a3ec1d5dcdcfc8",'基础暴击率'),
+  maximumSkillResource: sfPlayerText(locale,"/source_e39cec1129edbde351d67454",'基础技能资源'),
+}
 }
 
 const KNOWN_QUEST_STATUSES = new Set([
@@ -144,8 +153,8 @@ const KNOWN_QUEST_STATUSES = new Set([
   'withdrawn',
 ])
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-player-character] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_399828a84dcec7894f8160ae", `[text-open-world-player-character] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function ratio(current: number, maximum: number): number {
@@ -165,7 +174,7 @@ function displayNumber(value: number, percentage: boolean): string {
  * keys, source references, formulas, Conditions or Effects.
  */
 export function projectTextOpenWorldPlayerCharacterV1(
-  value: TextOpenWorldSessionProjectionV1 | unknown,
+  value: TextOpenWorldSessionProjectionV1 | unknown, locale?: LangCode
 ): TextOpenWorldPlayerCharacterProjectionV1 {
   const projection = parseTextOpenWorldSessionProjectionV1(value)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
@@ -198,20 +207,20 @@ export function projectTextOpenWorldPlayerCharacterV1(
     const percentage = semantic === 'criticalChance'
     return {
       semantic,
-      label: DERIVED_STAT_LABELS[semantic],
+      label: DERIVED_STAT_LABELS(locale)[semantic],
       value: breakdown.value,
       displayValue: displayNumber(breakdown.value, percentage),
       sources: breakdown.components.map(component => {
         let label: string
         if (component.sourceKind === 'base') {
-          label = BASE_SOURCE_LABELS[semantic] ?? '基础值'
+          label = BASE_SOURCE_LABELS(locale)[semantic] ?? sfPlayerText(locale,"/source_a2c1f440059ccb352be3ef39",'基础值')
         } else if (component.sourceKind === 'level') {
-          label = `等级加成（Lv.${state.player.level}）`
+          label = ((sfViewP0)=>sfPlayerText(locale,"/source_cb4042c49915d71f2a45c7af",`等级加成（Lv.${sfViewP0}）`,{p0:sfViewP0}))(`${(state.player.level)}`)
         } else if (component.sourceKind === 'attribute') {
           label = attributeLabelBySemantic.get(component.sourceKey as TextOpenWorldPlayerAttributeSemanticV1)
-            ?? fail('派生数值引用未知属性')
+            ?? fail(new SfProjectCopyText("/source_b6bcd5299673526f3831f7a8",'派生数值引用未知属性'))
         } else {
-          label = equippedTitleByKey.get(component.sourceKey) ?? fail('派生数值引用未知装备')
+          label = equippedTitleByKey.get(component.sourceKey) ?? fail(new SfProjectCopyText("/source_aaa734e76a7a9baa098de1df",'派生数值引用未知装备'))
         }
         return {
           kind: component.sourceKind,
@@ -227,7 +236,7 @@ export function projectTextOpenWorldPlayerCharacterV1(
   Object.values(state.quests.instancesByKey).forEach(instance => {
     if (!KNOWN_QUEST_STATUSES.has(instance.status) || instance.offeredAtWorldMinute == null) return
     const definition = modules.quests.quests.find(quest => quest.key === instance.definitionKey)
-      ?? fail('已揭示任务实例引用未知定义')
+      ?? fail(new SfProjectCopyText("/source_4c997c5a333d41598426b79b",'已揭示任务实例引用未知定义'))
     const variantKey = definition.type === 'template' && instance.sourceKind === 'director'
       ? state.director.history.find(entry => entry.questInstanceKey === instance.instanceKey)?.variantTextKey ?? null
       : null
@@ -252,26 +261,26 @@ export function projectTextOpenWorldPlayerCharacterV1(
     const skill = skillProjection.skill
     const publicConditionReasons = skillProjection.learned && skill.activation === 'active'
       ? skillProjection.unsatisfiedConditionKeys.map(conditionKey => (
-          conditionResults[conditionKey]?.publicReason ?? '当前条件不满足。'
+          conditionResults[conditionKey]?.publicReason ?? sfPlayerText(locale,"/source_cc24419a50521ab562d6c223",'当前条件不满足。')
         ))
       : []
     const unavailableReasons = !skillProjection.learned
-      ? ['尚未学会']
+      ? [sfPlayerText(locale,"/source_c3b8ce6ec50b6cc1f810ea1f",'尚未学会')]
       : skill.activation === 'passive'
         ? []
         : [
             ...skillProjection.unavailableReasons
               .filter(reason => reason !== 'condition-unsatisfied' && reason !== 'passive' && reason !== 'not-learned')
               .map(reason => reason === 'resource-insufficient'
-                ? `技能资源不足（需要 ${skill.resourceCost}）`
-                : `冷却中（剩余 ${skillProjection.cooldownRemainingTurns} 回合）`),
+                ? ((sfViewP0)=>sfPlayerText(locale,"/source_d19afabc77c5d2eb05ec79e8",`技能资源不足（需要 ${sfViewP0}）`,{p0:sfViewP0}))(`${(skill.resourceCost)}`)
+                : ((sfViewP0)=>sfPlayerText(locale,"/source_d78a6ca0e835b9f2031a543f",`冷却中（剩余 ${sfViewP0} 回合）`,{p0:sfViewP0}))(`${(skillProjection.cooldownRemainingTurns)}`)),
             ...publicConditionReasons,
           ]
     const acquisition = skill.unlockSources.map(source => {
       if (source.kind === 'initial') {
         return {
           kind: source.kind,
-          label: '初始可掌握',
+          label: sfPlayerText(locale,"/source_b692f0b0802892ef9365650d",'初始可掌握'),
           level: null,
           questTitle: null,
           discovered: true,
@@ -280,7 +289,7 @@ export function projectTextOpenWorldPlayerCharacterV1(
       if (source.kind === 'level') {
         return {
           kind: source.kind,
-          label: `达到 ${source.level} 级可解锁`,
+          label: ((sfViewP0)=>sfPlayerText(locale,"/source_447066b3759e604ec5de0528",`达到 ${sfViewP0} 级可解锁`,{p0:sfViewP0}))(`${(source.level)}`),
           level: source.level,
           questTitle: null,
           discovered: true,
@@ -290,33 +299,34 @@ export function projectTextOpenWorldPlayerCharacterV1(
       return {
         kind: source.kind,
         label: questTitle
-          ? `可能通过任务奖励获得：${questTitle}`
-          : '尚未发现的任务奖励',
+          ? ((sfViewP0)=>sfPlayerText(locale,"/source_ed3630cef55d5e3ac25c99c2",`可能通过任务奖励获得：${sfViewP0}`,{p0:sfViewP0}))(`${(questTitle)}`)
+          : sfPlayerText(locale,"/source_2be8c418c548a63898c31afd",'尚未发现的任务奖励'),
         level: null,
         questTitle,
         discovered: questTitle != null,
       }
     })
-    const activationLabel = skill.activation === 'active' ? '主动技能' : '被动技能'
+    const activationLabel = skill.activation === 'active' ? sfPlayerText(locale,"/source_edb7b4b3a9e3905cce38cdb2",'主动技能') : sfPlayerText(locale,"/source_e353d08f0a58de174951286a",'被动技能')
     const availabilityLabel = !skillProjection.learned
-      ? '尚未学会'
+      ? sfPlayerText(locale,"/source_c3b8ce6ec50b6cc1f810ea1f",'尚未学会')
       : skill.activation === 'passive'
-        ? '已掌握的被动技能'
+        ? sfPlayerText(locale,"/source_69452a955ea64cc364d0be1f",'已掌握的被动技能')
         : skillProjection.available
-          ? '技能条件就绪'
-          : '技能条件受限'
+          ? sfPlayerText(locale,"/source_1216a94ad71c9a524d05ee52",'技能条件就绪')
+          : sfPlayerText(locale,"/source_f8cb410eb8938934afb648cb",'技能条件受限')
     return {
       title: skill.title,
       description: skill.description,
       tags: [...skill.tags],
       learned: skillProjection.learned,
-      stateLabel: skillProjection.learned ? '已学会' : '未解锁',
+      activation: skill.activation,
+      stateLabel: skillProjection.learned ? sfPlayerText(locale,"/source_8d834bbc0b7359de6c4c038c",'已学会') : sfPlayerText(locale,"/source_308d62ba2360e3484962e916",'未解锁'),
       activationLabel,
-      kindLabel: skill.kind === 'attack' ? '攻击' : skill.kind === 'status' ? '状态' : skill.kind === 'resource' ? '资源' : '恢复',
-      targetLabel: skill.target === 'self' ? '自身' : skill.target === 'single-enemy' ? '单个敌人' : '所有敌人',
+      kindLabel: skill.kind === 'attack' ? sfPlayerText(locale,"/source_8226ca02ff365b0793dc16f8",'攻击') : skill.kind === 'status' ? sfPlayerText(locale,"/source_e0a17c9963046f3ca48d2f61",'状态') : skill.kind === 'resource' ? sfPlayerText(locale,"/source_daa6d02a55bc3de909f27179",'资源') : sfPlayerText(locale,"/source_ac8d89b53fd73a34e0791098",'恢复'),
+      targetLabel: skill.target === 'self' ? sfPlayerText(locale,"/source_8e8021bc1026928c1f561983",'自身') : skill.target === 'single-enemy' ? sfPlayerText(locale,"/source_71b0ffac4fb6b90d76371df5",'单个敌人') : sfPlayerText(locale,"/source_0ee4d15be8bcd724623a4ac5",'所有敌人'),
       scalingAttributeLabel: skill.scalingAttribute == null
         ? null
-        : attributeLabelBySemantic.get(skill.scalingAttribute) ?? fail('技能引用未知成长属性'),
+        : attributeLabelBySemantic.get(skill.scalingAttribute) ?? fail(new SfProjectCopyText("/source_0d85497013730218f8fa6b68",'技能引用未知成长属性')),
       resourceCost: skill.resourceCost,
       cooldownTurns: skill.cooldownTurns,
       cooldownRemainingTurns: skillProjection.learned && skill.activation === 'active'
@@ -336,7 +346,7 @@ export function projectTextOpenWorldPlayerCharacterV1(
     .map(({ status }) => ({
       title: status.title,
       description: status.description,
-      polarityLabel: status.polarity === 'beneficial' ? '有益' : status.polarity === 'harmful' ? '有害' : '中性',
+      polarityLabel: status.polarity === 'beneficial' ? sfPlayerText(locale,"/source_fe588f9d5d491fdf0dd98e8f",'有益') : status.polarity === 'harmful' ? sfPlayerText(locale,"/source_75a6a1b72ba1f4183636b81a",'有害') : sfPlayerText(locale,"/source_574ce385b86dddcc4d2d007d",'中性'),
     })) satisfies TextOpenWorldPlayerStatusV1[]
 
   return {
@@ -362,13 +372,13 @@ export function projectTextOpenWorldPlayerCharacterV1(
     },
     resources: {
       health: {
-        label: '生命',
+        label: sfPlayerText(locale,"/source_45bc77bc1c58d0449b9b35c5",'生命'),
         current: state.player.health,
         maximum: contexts.playerStats.maximumHealth,
         progressRatio: ratio(state.player.health, contexts.playerStats.maximumHealth),
       },
       skillResource: {
-        label: '技能资源',
+        label: sfPlayerText(locale,"/source_a9a673140eec8b10119ffc8f",'技能资源'),
         current: state.player.skillResource,
         maximum: contexts.playerStats.maximumSkillResource,
         progressRatio: ratio(state.player.skillResource, contexts.playerStats.maximumSkillResource),

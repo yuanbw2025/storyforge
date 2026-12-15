@@ -1,3 +1,5 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { HistoryGuardErrorV1, historyTaggedGuardErrorV1 } from '../history/guard-errors'
 import { adoptHistoryKeywordRefineV1, type AdoptHistoryKeywordRefineInputV1 } from '../history/keyword-refine'
 import { adoptHistoryKeywordContentV1, type AdoptHistoryKeywordContentInputV1 } from '../history/keyword-content'
 import { adoptHistoryKeywordSuggestionsV1, type AdoptHistoryKeywordSuggestionsInputV1 } from '../history/keyword-suggestions'
@@ -121,7 +123,7 @@ function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefine
   if (!transaction.active) throw new Error('[adopt] 调用方原写入事务已结束。')
   if (requireAmbient && !hasBoundRecordReads(owner) && Dexie.currentTransaction !== transaction) throw new Error('[adopt] 当前执行没有绑定调用方事务。')
   if (transaction.db !== db || transaction.mode !== 'readwrite' || tables.some(table => !transaction.storeNames.includes(table.name)))
-    throw new Error('[adopt] 缺少调用方原写入事务或完整注册表闭包。')
+    throw new SfProjectCopyError("/source_9ea5ff2d94fa147e04e1c788", '[adopt] 缺少调用方原写入事务或完整注册表闭包。')
 }
 
 function registeredAdoptionTable(owner: CallerOwnedAdoptionV1 | undefined, table: Table): Table {
@@ -170,7 +172,7 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   if ('historyKeywordRefine' in input) return adoptHistoryKeywordRefineV1(input, owner)
   if (isHistoryKeywordContentAdoptionV1(input)) return adoptHistoryKeywordContentV1(input, owner)
   if (isHistoryKeywordSuggestionsAdoptionV1(input)) return adoptHistoryKeywordSuggestionsV1(input, owner)
-  if (input.target === 'agentEvents') throw new Error('[adopt] 关键词建议只可通过专用草稿确认入口，不得修改对话记录。')
+  if (input.target === 'agentEvents') throw historyTaggedGuardErrorV1('adoptSuggestionOnly', 'adopt')
   if (isHistoryEventCreationAdoptionV1(input)) return adoptHistoryEventCreationInTransactionV1(input, owner)
   if (Object.prototype.hasOwnProperty.call(input, 'historyTextBaseline')) return adoptWorkHistoryTextV1(input as AdoptInput, owner)
   if (isPowerAuthoringAdoptionV1(input)) return adoptPowerAuthoringInTransactionV1(input, owner)
@@ -270,13 +272,13 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   }
   if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundProseCandidate && !boundInspiration && !boundCreativeRules && !boundChatPlan && !boundStoryArcCreation && !chapterReconciliationWrite && !cultivationProgressBatch && !boundChapterOrganization && !boundReferenceAnalysis) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
-    throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
+    throw new SfProjectCopyError("/source_0805b10457fbc047719fec4d", '[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {
-    if (owner || input.target !== 'works' || input.recordId == null || input.mode !== 'replace' || input.narrativeCandidate || input.compareAndSet || Object.keys(input.data).length) throw new Error('[adopt] 封面只能采用已冻结的指定候选')
+    if (owner || input.target !== 'works' || input.recordId == null || input.mode !== 'replace' || input.narrativeCandidate || input.compareAndSet || Object.keys(input.data).length) throw new SfProjectCopyError("/source_05ffa1b5c66efeb2d01748cd", '[adopt] 封面只能采用已冻结的指定候选')
     const policy = await import('../work-cover/adoption')
     return policy.commitWorkCoverAdoptionV1(input)
   }
-  if (input.target === 'works' && (Array.isArray(input.data) ? input.data : [input.data]).some(payload => Object.prototype.hasOwnProperty.call(payload, 'coverImage'))) throw new Error('[adopt] 封面须经过 work-cover-v1 候选确认与 CAS')
+  if (input.target === 'works' && (Array.isArray(input.data) ? input.data : [input.data]).some(payload => Object.prototype.hasOwnProperty.call(payload, 'coverImage'))) throw new SfProjectCopyError("/source_31ba4e788b44857b497ac874", '[adopt] 封面须经过 work-cover-v1 候选确认与 CAS')
   const result = emptyResult()
   const fieldSpecs = FIELD_BY_TARGET.get(input.target) ?? []
   if (!fieldSpecs.length) {
@@ -286,11 +288,11 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
 
   if (input.preserveAuthorText && (input.recordId == null || input.mode !== 'replace' || input.compareAndSet || Array.isArray(input.data)
     || Object.keys(input.data).some(key => !fieldSpecs.find(field => field.field === key)?.textReplacement))) {
-    throw new Error('[adopt] 精确文字编辑仅限已登记字段的定点 replace')
+    throw new SfProjectCopyError("/source_ab53d8efb75cd471f82a8810", '[adopt] 精确文字编辑仅限已登记字段的定点 replace')
   }
 
   const tableSpec = REGISTRY_BY_NAME.get(input.target)
-  if (!tableSpec) throw new Error(`[adopt] target ${input.target} 不在 PROJECT_TABLES`)
+  if (!tableSpec) throw ((sfErrorP011) => new SfProjectCopyError("/source_5ecc616cf72650508ec54298", `[adopt] target ${sfErrorP011} 不在 PROJECT_TABLES`, {p0: sfErrorP011}))(`${(input.target)}`)
 
   if (input.narrativeCandidate) {
     const scope = await resolveScope(input)
@@ -311,7 +313,7 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   }
 
   if (input.target === 'chatAuthoringDrafts' && payloads.some(payload => payload && Object.prototype.hasOwnProperty.call(payload, 'settingsJson'))) {
-    if (Array.isArray(input.data) || input.recordId == null || input.mode !== 'replace' || input.compareAndSet) throw new Error('角色聊天方案须通过同事务的指定记录确认写入')
+    if (Array.isArray(input.data) || input.recordId == null || input.mode !== 'replace' || input.compareAndSet) throw new SfProjectCopyError("/source_b35e8982b583846f94ce02da", '角色聊天方案须通过同事务的指定记录确认写入')
     if (!owner && !Dexie.currentTransaction) return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts), () => adopt(input))
   }
   const scope = owner && hasBoundRecordReads(owner)
@@ -365,23 +367,23 @@ export function worldHistoryAdoptionTransactionTablesV1(): Table[] {
 }
 
 async function adoptWorldHistoryTextV1(input: AdoptWorldHistoryTextInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
-  historyAuthorRecordV1(input, ['target', 'ownerScope', 'selection', 'mode', 'data', 'expectedBaseline'], '采纳')
-  if (input.target !== 'histories' || input.mode !== 'replace') throw new Error('[adopt] World 历史只允许单例文字 replace')
+  historyAuthorRecordV1(input, ['target', 'ownerScope', 'selection', 'mode', 'data', 'expectedBaseline'], { key: 'adoption' })
+  if (input.target !== 'histories' || input.mode !== 'replace') throw historyTaggedGuardErrorV1('adoptWorldTextContract', 'adopt')
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'world', scope: input.ownerScope })
   const selection = copyHistoryAuthorSelectionV1(input.selection)
-  if (selection.kind !== 'partition') throw new Error('[adopt] 历史一览为只读')
+  if (selection.kind !== 'partition') throw historyTaggedGuardErrorV1('adoptOverviewReadOnly', 'adopt')
   return adoptHistoryTextInTransactionV1(origin, selection, copyHistoryTextPatchV1(input.data), input.expectedBaseline, owner)
 }
 
 async function adoptWorkHistoryTextV1(input: AdoptInput, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
-  historyAuthorRecordV1(input, ['target', 'projectId', 'scope', 'worldGroupId', 'mode', 'data', 'historyTextBaseline'], '作品候选采纳')
-  if (input.target !== 'histories' || input.mode !== 'replace' || !input.scope || input.scope.projectId !== input.projectId) throw new Error('[adopt] 历史候选须固定原作品单例文字')
+  historyAuthorRecordV1(input, ['target', 'projectId', 'scope', 'worldGroupId', 'mode', 'data', 'historyTextBaseline'], { key: 'workCandidateAdoption' })
+  if (input.target !== 'histories' || input.mode !== 'replace' || !input.scope || input.scope.projectId !== input.projectId) throw historyTaggedGuardErrorV1('adoptWorkTextContract', 'adopt')
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'work', scope: input.scope })
   const selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
-  if (selection.kind !== 'partition') throw new Error('[adopt] 历史一览为只读')
-  const expected = { ...historyAuthorRecordV1(input.historyTextBaseline, ['recordId', 'overview', 'eraSystem'], '采纳基线') }
+  if (selection.kind !== 'partition') throw historyTaggedGuardErrorV1('adoptOverviewReadOnly', 'adopt')
+  const expected = { ...historyAuthorRecordV1(input.historyTextBaseline, ['recordId', 'overview', 'eraSystem'], { key: 'adoptionBaseline' }) }
   if ((expected.recordId !== null && (!Number.isSafeInteger(expected.recordId) || Number(expected.recordId) < 1))
-    || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string') throw new Error('[adopt] 历史采纳基线无效')
+    || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string') throw historyTaggedGuardErrorV1('adoptTextBaseline', 'adopt')
   return adoptHistoryTextInTransactionV1(origin, selection, copyHistoryTextPatchV1(input.data), expected, owner)
 }
 
@@ -393,7 +395,7 @@ async function adoptHistoryTextInTransactionV1(origin: HistoryAuthorOriginV1, se
   const result = emptyResult()
   const patch = normalizeAndValidate(data, FIELD_BY_TARGET.get('histories') ?? [], result, { preserveEmptyStrings: true, preserveAuthorText: !!expected })
   if (!patch) return result
-  if (expected && ((expected.recordId !== null && (!Number.isSafeInteger(expected.recordId) || Number(expected.recordId) < 1)) || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string' || Object.keys(expected).some(key => !['recordId', 'overview', 'eraSystem'].includes(key)))) throw new Error('[adopt] 历史采纳基线无效')
+  if (expected && ((expected.recordId !== null && (!Number.isSafeInteger(expected.recordId) || Number(expected.recordId) < 1)) || typeof expected.overview !== 'string' || typeof expected.eraSystem !== 'string' || Object.keys(expected).some(key => !['recordId', 'overview', 'eraSystem'].includes(key)))) throw historyTaggedGuardErrorV1('adoptTextBaseline', 'adopt')
   const tables = [...worldHistoryAdoptionTransactionTablesV1(), ...(origin.kind === 'work' ? [db.works] : [])]
   assertCallerAdoptionTransaction(owner, tables)
   await runRegisteredAdoptionTransaction(owner, tables, async () => {
@@ -401,12 +403,12 @@ async function adoptHistoryTextInTransactionV1(origin: HistoryAuthorOriginV1, se
       ? resolveScope({ projectId: origin.scope.projectId, scope: origin.scope }) : (await resolveWorldAuthoringOwnershipV1(origin.scope)).scope)
     const groupId = selection.worldGroupId
     if (groupId != null && !await awaitCallerAdoptionRead(owner, async () =>
-      assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' }))) throw new Error('[adopt] 历史分区不属于指定 World')
+      assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' }))) throw historyTaggedGuardErrorV1('adoptTextPartition', 'adopt')
     const matches = (await awaitCallerAdoptionRead(owner, () => readOwnedRows<History>(scope, 'histories', { owner: 'world' })))
       .filter(row => (row.worldGroupId ?? null) === groupId)
-    if (matches.length > 1) throw new Error('[adopt] 该历史分区有多条单例记录，请先核对原始数据')
+    if (matches.length > 1) throw historyTaggedGuardErrorV1('adoptOverviewNotUnique', 'adopt')
     if (expected && ((matches[0]?.id ?? null) !== expected.recordId || (matches[0]?.overview ?? '') !== expected.overview
-      || (matches[0]?.eraSystem ?? '') !== expected.eraSystem)) throw new Error('[HistoryText] 原历史内容已变化，候选保留，请重新对照。')
+      || (matches[0]?.eraSystem ?? '') !== expected.eraSystem)) throw historyTaggedGuardErrorV1('textOriginalChanged', 'HistoryText')
     await persistRegisteredSingletonPatchV1(tableSpec, matches[0], patch, result, owner, ts =>
       stampNewRecord(scope, 'histories', { ...HISTORY_TEXT_DEFAULTS_V1, ...patch,
         projectId: scope.projectId, worldGroupId: groupId, createdAt: ts, updatedAt: ts }, { owner: 'world' }), true)
@@ -433,19 +435,19 @@ export async function clearAdoptedCollection(input: {
   const tableSpec = REGISTRY_BY_NAME.get(input.target)
   const fields = FIELD_BY_TARGET.get(input.target) ?? []
   if (!adoption || !tableSpec || !adoption.replaceScope?.length) {
-    throw new Error(`[adopt] target ${input.target} 未登记 replaceScope`)
+    throw ((sfErrorP010) => new SfProjectCopyError("/source_ded24257d83b944c97ccf6aa", `[adopt] target ${sfErrorP010} 未登记 replaceScope`, {p0: sfErrorP010}))(`${(input.target)}`)
   }
 
   const result = emptyResult()
   const normalized = normalizeAndValidate(input.scope, fields, result)
   if (!normalized || result.unknown.length || result.typeErrors.length) {
-    throw new Error(`[adopt] ${input.target} replaceScope 非法`)
+    throw ((sfErrorP09) => new SfProjectCopyError("/source_1553ee50280d52a6c284f673", `[adopt] ${sfErrorP09} replaceScope 非法`, {p0: sfErrorP09}))(`${(input.target)}`)
   }
   for (const field of adoption.replaceScope) {
-    if (normalized[field] == null) throw new Error(`[adopt] ${input.target} replaceScope 缺少 ${field}`)
+    if (normalized[field] == null) throw ((sfErrorP08, sfErrorP13) => new SfProjectCopyError("/source_372a45cb55f3e396e97f60b1", `[adopt] ${sfErrorP08} replaceScope 缺少 ${sfErrorP13}`, {p0: sfErrorP08, p1: sfErrorP13}))(`${(input.target)}`, `${(field)}`)
   }
   if (!await applyFkChecks(normalized, input.scope, adoption, result, workspaceScope, owner)) {
-    throw new Error(`[adopt] ${input.target} replaceScope FK 不属于当前项目`)
+    throw ((sfErrorP07) => new SfProjectCopyError("/source_652e0cab2c842574fecf3cc5", `[adopt] ${sfErrorP07} replaceScope FK 不属于当前项目`, {p0: sfErrorP07}))(`${(input.target)}`)
   }
 
   const rows = transaction ? await readWorkContentRevisionRowsInTransactionV1<Record<string, unknown>>(transaction, workspaceScope,
@@ -472,7 +474,7 @@ export async function replaceAdoptedCollection(input: {
   const adoption = ADOPTION_BY_TARGET.get(input.target)
   const tableSpec = REGISTRY_BY_NAME.get(input.target)
   if (!adoption || !tableSpec || !adoption.replaceScope?.length) {
-    throw new Error(`[adopt] target ${input.target} 未登记 replaceScope`)
+    throw ((sfErrorP06) => new SfProjectCopyError("/source_ded24257d83b944c97ccf6aa", `[adopt] target ${sfErrorP06} 未登记 replaceScope`, {p0: sfErrorP06}))(`${(input.target)}`)
   }
   const workspaceScope = await resolveScope({
     projectId: input.projectId,
@@ -493,9 +495,7 @@ export async function replaceAdoptedCollection(input: {
       data: input.data,
     }, transaction && { transaction, bindChapterOrganizationTransaction: true })
     if (result.written.length !== input.data.length) {
-      throw new Error(
-        `[adopt] ${input.target} 整批替换未完整写入（${result.written.length}/${input.data.length}），已回滚。`,
-      )
+      throw ((sfErrorP05, sfErrorP12, sfErrorP2) => new SfProjectCopyError("/source_071f28efcf6f1ed4896a641f", `[adopt] ${sfErrorP05} 整批替换未完整写入（${sfErrorP12}/${sfErrorP2}），已回滚。`, {p0: sfErrorP05, p1: sfErrorP12, p2: sfErrorP2}))(`${(input.target)}`, `${(result.written.length)}`, `${(input.data.length)}`)
     }
     return result
   }
@@ -514,7 +514,7 @@ export function adoptionTransactionTablesV1(
 ): Table[] {
   const adoption = ADOPTION_BY_TARGET.get(target)
   const tableSpec = REGISTRY_BY_NAME.get(target)
-  if (!tableSpec) throw new Error(`[adopt] target ${target} 未在 PROJECT_TABLES 登记`)
+  if (!tableSpec) throw ((sfErrorP04) => new SfProjectCopyError("/source_96eaad006c039a7f30ae857f", `[adopt] target ${sfErrorP04} 未在 PROJECT_TABLES 登记`, {p0: sfErrorP04}))(`${(target)}`)
   const referenceNames = new Set([
     ...(adoption?.fkChecks ?? []).filter(ref => patch === undefined || patch[ref.field] != null).map(ref => ref.target),
     ...(adoption?.arrayMemberChecks ?? []).filter(ref => {
@@ -526,7 +526,7 @@ export function adoptionTransactionTablesV1(
   const tables = new Set<Table>()
   for (const name of pending) {
     const spec = REGISTRY_BY_NAME.get(name)
-    if (!spec) throw new Error(`[adopt] 引用目标 ${name} 未在 PROJECT_TABLES 登记`)
+    if (!spec) throw ((sfErrorP03) => new SfProjectCopyError("/source_7e9369645b30ba7dd5c0d105", `[adopt] 引用目标 ${sfErrorP03} 未在 PROJECT_TABLES 登记`, {p0: sfErrorP03}))(`${(name)}`)
     if (tables.has(spec.table)) continue
     tables.add(spec.table)
     const locator = spec.domainOwner?.locator
@@ -671,6 +671,22 @@ export async function hashAdoptRecordFieldsV1(
   }))))
 }
 
+// Keep the translation identity only for the original in-memory failure.
+// Neither the serialized result nor the write conditions depend on locale.
+type SkippedFieldUpdate = AdoptResult['skipped'][number]
+const fieldUpdateMessages = new WeakMap<SkippedFieldUpdate, SfProjectCopyError>()
+
+function skippedFieldUpdate(input: AdoptInput, message: SfProjectCopyError): SkippedFieldUpdate {
+  const skipped = { reason: message.message, data: input.data }
+  fieldUpdateMessages.set(skipped, message)
+  return skipped
+}
+
+export function fieldUpdateFailure(skipped: SkippedFieldUpdate): SfProjectCopyError | undefined {
+  const message = fieldUpdateMessages.get(skipped)
+  return message?.message === skipped.reason ? message : undefined
+}
+
 async function adoptRegisteredRecordFieldsWithCas(
   input: AdoptInput,
   fieldSpecs: FieldSpec[],
@@ -716,12 +732,14 @@ async function adoptRegisteredRecordFieldsWithCas(
     if (cas.assertCommitAuthority) await cas.assertCommitAuthority()
     const target = await tableSpec.table.get(input.recordId!)
     if (!target || !await assertRecordInScope(input.scope!, input.target, target, { owner: adoption.ownerFrom })) {
-      result.skipped.push({ reason: `record ${input.recordId} 不存在或不属于当前 scope`, data: input.data })
+      result.skipped.push(skippedFieldUpdate(input, new SfProjectCopyError('/source_a201adec10fdbe6facd46675',
+        `record ${input.recordId} 不存在或不属于当前 scope`, { p0: input.recordId! })))
       return
     }
     const currentHash = await Dexie.waitFor(hashAdoptRecordFieldsV1(target, cas.fields))
     if (currentHash !== cas.expectedHash) {
-      result.skipped.push({ reason: `CAS 失败：${input.target} 的工作区字段已变化`, data: input.data })
+      result.skipped.push(skippedFieldUpdate(input, new SfProjectCopyError('/source_c12d08a6cb298b81f63b452b',
+        `CAS 失败：${input.target} 的工作区字段已变化`, { p0: input.target })))
       return
     }
     if (!await validateReferencePatch(patch, input, adoption, result)) return
@@ -742,17 +760,17 @@ async function adoptRegisteredRecordFieldsWithCas(
 
 /** Closed World analysis admission reuses the original registry/CAS writer. */
 async function adoptWorldHistoryAnalysisV1(input: AdoptWorldHistoryAnalysisInputV1, owner?: CallerOwnedAdoptionV1): Promise<AdoptResult> {
-  if (owner) throw new Error('World 考据与风暴沿用原字段 CAS 事务。')
-  historyAuthorRecordV1(input, ['projectId', 'scope', 'worldGroupId', 'target', 'recordId', 'mode', 'data', 'compareAndSet', 'worldHistoryAnalysis'], '分析采纳')
+  if (owner) throw new HistoryGuardErrorV1('adoptWorldAnalysisTransaction')
+  historyAuthorRecordV1(input, ['projectId', 'scope', 'worldGroupId', 'target', 'recordId', 'mode', 'data', 'compareAndSet', 'worldHistoryAnalysis'], { key: 'analysisAdoption' })
   const origin = copyHistoryAuthorOriginV1({ version: 1, kind: 'world', scope: input.scope })
   const selection = copyHistoryAuthorSelectionV1({ kind: 'partition', worldGroupId: input.worldGroupId })
-  const cas = historyAuthorRecordV1(input.compareAndSet, ['kind', 'field', 'expectedHash', 'assertCommitAuthority'], '分析字段 CAS')
+  const cas = historyAuthorRecordV1(input.compareAndSet, ['kind', 'field', 'expectedHash', 'assertCommitAuthority'], { key: 'analysisFieldCAS' })
   if (origin.scope.projectId !== input.projectId || selection.kind !== 'partition' || input.worldHistoryAnalysis !== true
     || !['historicalTimelineEvents', 'historicalKeywords'].includes(input.target) || input.mode !== 'replace'
     || !Number.isSafeInteger(input.recordId) || Number(input.recordId) < 1
     || (cas.assertCommitAuthority !== undefined && typeof cas.assertCommitAuthority !== 'function')
-    || cas.kind !== 'record-field-value-hash' || !['aiConsult', 'aiBrainstorm'].includes(String(cas.field))) throw new Error('World 只允许原历史记录的考据或风暴字段 CAS。')
-  historyAuthorRecordV1(input.data, [String(cas.field)], '分析结果')
+    || cas.kind !== 'record-field-value-hash' || !['aiConsult', 'aiBrainstorm'].includes(String(cas.field))) throw new HistoryGuardErrorV1('adoptWorldAnalysisFields')
+  historyAuthorRecordV1(input.data, [String(cas.field)], { key: 'analysisResult' })
   const tableSpec = REGISTRY_BY_NAME.get(input.target)!, fields = FIELD_BY_TARGET.get(input.target) ?? []
   return adoptRegisteredRecordFieldWithCas({ ...input, scope: origin.scope }, fields, tableSpec, emptyResult())
 }
@@ -801,8 +819,8 @@ async function adoptRegisteredRecordFieldWithCas(
     ...('worldHistoryAnalysis' in input ? [db.worldGroups] : []), ...historyTables, ...referenceTables], async transaction => {
     if ('worldHistoryAnalysis' in input) {
       const { project } = await resolveWorldAuthoringOwnershipV1(input.scope, Dexie.currentTransaction!)
-      if (project.enableMultiWorld && input.worldGroupId == null) throw new Error('请选择具体历史分区。')
-      if (input.worldGroupId != null && !await assertRecordInScope(input.scope, 'worldGroups', await db.worldGroups.get(input.worldGroupId), { owner: 'world' })) throw new Error('World 历史分区越界。')
+      if (project.enableMultiWorld && input.worldGroupId == null) throw new HistoryGuardErrorV1('adoptAnalysisPartitionRequired')
+      if (input.worldGroupId != null && !await assertRecordInScope(input.scope, 'worldGroups', await db.worldGroups.get(input.worldGroupId), { owner: 'world' })) throw new HistoryGuardErrorV1('adoptAnalysisPartitionForeign')
     } else await resolveScope(input)
     const table = referenceGuard ? transaction.table(tableSpec.table.name) : tableSpec.table
     const target = await table.get(input.recordId!)
@@ -998,7 +1016,7 @@ function persistRegisteredSingletonPatchV1(
   if (target?.id != null) {
     const id = target.id
     return registeredAdoptionTable(owner, tableSpec.table).update(id, { ...patch, updatedAt: now }).then(count => {
-      if (requireExistingUpdate && !count) throw new Error('[adopt] 单例目标已不存在')
+      if (requireExistingUpdate && !count) throw new SfProjectCopyError("/source_76723d26be3606198e0cd261", '[adopt] 单例目标已不存在')
       const written = { id, fields: Object.keys(patch) }
       result.written.push(written)
       return written
@@ -1020,7 +1038,7 @@ async function adoptCollection(
   owner?: CallerOwnedAdoptionV1,
 ): Promise<AdoptResult> {
   const adoption = ADOPTION_BY_TARGET.get(input.target)
-  if (!adoption) throw new Error(`[adopt] target ${input.target} 是集合写回但未在 ADOPTION_SCHEMAS 登记`)
+  if (!adoption) throw ((sfErrorP02) => new SfProjectCopyError("/source_9aadde9e1ab24fb659522676", `[adopt] target ${sfErrorP02} 是集合写回但未在 ADOPTION_SCHEMAS 登记`, {p0: sfErrorP02}))(`${(input.target)}`)
   if (adoption.recordOnly) {
     result.skipped.push({ reason: `target ${input.target} 仅允许 recordId 定点更新`, data: input.data })
     return result
@@ -1068,7 +1086,7 @@ async function adoptCollection(
           updated = { id: existing.id, fields: Object.keys(patch) }
           result.written.push(updated)
         } else {
-          throw new Error(`[adopt] 重复记录 ${input.target}.${JSON.stringify(identityValue(item, adoption))}`)
+          throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_8d3d576a49fb40b98127bdc7", `[adopt] 重复记录 ${sfErrorP0}.${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(input.target)}`, `${(JSON.stringify(identityValue(item, adoption)))}`)
         }
       } else {
         // A partial candidate must not turn creation defaults into an overwrite

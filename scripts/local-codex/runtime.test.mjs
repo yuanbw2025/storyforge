@@ -1,17 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { PassThrough, Writable } from 'node:stream'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { CodexRuntime, ISOLATION } from './runtime.mjs'
 
 /** @typedef {import('./runtime.mjs').RuntimeSpawnOptions} RuntimeSpawnOptions */
-/** @typedef {{account?: {type: string, email?: string}|null, config?: typeof ISOLATION, instructions?: unknown[]|((options: RuntimeSpawnOptions) => string[])|null, useGlobalInstructions?: boolean, model?: string, tool?: boolean, version?: string, terminal?: string, foreignTerminal?: boolean, disconnected?: boolean, codexErrorInfo?: unknown, events?: unknown[], completion?: Record<string, unknown>}} FixtureOptions */
+/** @typedef {{account?: {type: string, email?: string}|null, config?: typeof ISOLATION, instructions?: unknown[]|((options: RuntimeSpawnOptions) => string[])|null, useGlobalInstructions?: boolean, model?: string, tool?: boolean, version?: string, terminal?: string, foreignTerminal?: boolean, disconnected?: boolean, codexErrorInfo?: unknown, events?: unknown[], completion?: Record<string, unknown>, declaredInstructionSources?: Array<{path:string,sha256:string}>, beforeReply?: (message: {method?: string}, calls: unknown[]) => void}} FixtureOptions */
 /** @param {import('node:test').TestContext} t @param {FixtureOptions} [options] */
-function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, config = ISOLATION, instructions = [], useGlobalInstructions = false, model = 'test', tool = false, version = '0.162.0', terminal = 'completed', foreignTerminal = false, disconnected = false, codexErrorInfo, events = [], completion } = {}) {
+function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, config = ISOLATION, instructions = [], model = 'test', tool = false, version = '0.162.0', terminal = 'completed', foreignTerminal = false, disconnected = false, codexErrorInfo, events = [], completion, useGlobalInstructions = false, declaredInstructionSources = [], beforeReply } = {}) {
   const calls = []; const spawned = []
-  const runtime = new CodexRuntime({ useGlobalInstructions, spawnProcess: (executable, args, options) => {
+  const runtime = new CodexRuntime({ useGlobalInstructions, declaredInstructionSources, spawnProcess: (executable, args, options) => {
     spawned.push({ executable, args, options })
     const stdout = new PassThrough()
     /** @param {unknown} message */
@@ -28,6 +30,7 @@ function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, 
         },
         'turn/start': { turn: { id: 'turn' } },
       }
+      beforeReply?.(m, calls)
       emit({ id: m.id, result: replies[m.method] ?? {} }); done()
       if (m.method === 'turn/start') queueMicrotask(() => {
         emit({ method: 'turn/started', params: { threadId: 'thread', turn: { id: 'turn' } } })
@@ -81,6 +84,56 @@ test('unknown model, inherited instructions and too-old protocol fail before gen
     assert.equal(calls.some(v => v.method === 'turn/start'), false)
   }
 })
+
+function providedInstructions(t) {
+  const directory = mkdtempSync(join(tmpdir(), 'storyforge-known-instructions-')), prior = process.env.CODEX_HOME
+  process.env.CODEX_HOME = directory
+  t.after(() => {
+    if (prior === undefined) delete process.env.CODEX_HOME
+    else process.env.CODEX_HOME = prior
+    rmSync(directory, { recursive: true, force: true })
+  })
+  const path = join(directory, 'AGENTS.md'), content = 'Instruction text already provided by the authorizing user.\n'
+  writeFileSync(path, content)
+  return { path, sha256: createHash('sha256').update(content).digest('hex') }
+}
+
+test('default instruction policy still rejects an undeclared global AGENTS source', async t => {
+  const source = providedInstructions(t), { runtime, calls } = fixture(t, { instructions: [source.path] })
+  await assert.rejects(runtime.generate(input, () => {}, new AbortController().signal), error => {
+    assert.equal(error.message, 'Codex 模型或上下文隔离检查失败；已停止生成。')
+    assert.equal(error.code, 'CODEX_INSTRUCTION_SOURCES_MISMATCH')
+    return true
+  })
+  assert.equal(calls.some(call => call.method === 'turn/start'), false)
+})
+
+test('exact declared user-provided global instructions are verified and retained before dispatch', async t => {
+  const source = providedInstructions(t), declaration = [{ ...source }]
+  const { runtime, calls } = fixture(t, { instructions: [source.path], declaredInstructionSources: declaration }), updates = []
+  declaration[0].sha256 = '0'.repeat(64)
+  await runtime.generate(input, update => updates.push(update), new AbortController().signal)
+  assert.deepEqual(updates.find(update => update.instructionSources)?.instructionSources, [source])
+  assert.ok(updates.findIndex(update => update.instructionSources) < updates.findIndex(update => update.dispatched))
+  assert.equal(calls.filter(call => call.method === 'turn/start').length, 1)
+  assert.equal(calls.find(call => call.method === 'thread/start').params.allowProviderModelFallback, false)
+  assert.ok(Object.isFrozen(runtime.declaredInstructionSources[0]))
+})
+
+test('extra sources and instruction hash drift cannot dispatch even with a declaration', async t => {
+  const source = providedInstructions(t)
+  for (const instructions of [[source.path, join(source.path, 'extra')], [source.path, source.path], [{ path: source.path }], []]) {
+    const { runtime, calls } = fixture(t, { instructions, declaredInstructionSources: [source] })
+    await assert.rejects(runtime.generate(input, () => {}, new AbortController().signal), /CODEX_INSTRUCTION_SOURCES_MISMATCH/)
+    assert.equal(calls.some(call => call.method === 'turn/start'), false)
+  }
+  const { runtime, calls } = fixture(t, { instructions: [source.path], declaredInstructionSources: [source], beforeReply: (message, recorded) => {
+    if (message.method === 'account/read' && recorded.some(call => call.method === 'thread/start')) writeFileSync(source.path, 'Changed after thread preparation')
+  } })
+  await assert.rejects(runtime.generate(input, () => {}, new AbortController().signal), /CODEX_INSTRUCTION_SOURCE_DRIFT/)
+  assert.equal(calls.some(call => call.method === 'turn/start'), false)
+  for (const declaration of [[source, source], [{ ...source, path: join(source.path, 'other.md') }], [{ ...source, sha256: 'invalid' }]]) assert.throws(() => new CodexRuntime({ declaredInstructionSources: declaration }), /CODEX_DECLARED_INSTRUCTIONS_INVALID/)
+})
 test('an explicit local configuration accepts only the inherited Codex global instructions', async t => {
   /** @param {RuntimeSpawnOptions} options @param {string} [filename] */
   const globalPath = (options, filename = 'AGENTS.md') => {
@@ -104,7 +157,7 @@ test('an explicit local configuration accepts only the inherited Codex global in
   ]
   for (const options of disallowed) {
     const { runtime, calls } = fixture(t, options)
-    await assert.rejects(runtime.generate(input, () => {}, new AbortController().signal), /指令来源|全局指令/)
+    await assert.rejects(runtime.generate(input, () => {}, new AbortController().signal), /指令来源|全局指令|上下文隔离/)
     assert.equal(calls.some(call => call.method === 'turn/start'), false)
   }
 })

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "entries": {
+    "WF-QUICKSTART": {
+      "sourceHash": "948bbdd214e5ab93cde3e65c86674b6ee8b98a8b83ad5a8370ef9b6203b88f6f",
+      "stepHints": [
+        "text",
+        "text",
+        "text",
+        "text",
+        "text"
+      ],
+      "stepIds": [
+        "wf-quickstart-logline",
+        "wf-quickstart-origin",
+        "wf-quickstart-character",
+        "wf-quickstart-volume",
+        "wf-quickstart-prose"
+      ]
+    },
+    "WF-CHAPTER": {
+      "sourceHash": "d8cce8bc17532fc25662712fc32d8b82d9e6fac62798b8fea91632f42f50de20",
+      "stepHints": [
+        "text",
+        "absent",
+        "text",
+        "absent"
+      ],
+      "stepIds": [
+        "wf-chapter-scenes",
+        "wf-chapter-prose",
+        "wf-chapter-polish",
+        "wf-chapter-revise"
+      ]
+    },
+    "WF-FORESHADOW": {
+      "sourceHash": "c4f5a3d9f5d4ddc84194928a20a7730d1850b49a21e86703600378a68bc66230",
+      "stepHints": [
+        "text",
+        "text"
+      ],
+      "stepIds": [
+        "wf-foreshadow-summary",
+        "wf-foreshadow-suggestions"
+      ]
+    }
+  }
+}

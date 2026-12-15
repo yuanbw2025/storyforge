@@ -1,0 +1,14 @@
+{
+  "errorJSONText": "Statusfelder müssen als JSON-Text vorliegen.",
+  "errorJSONInvalid": "Die Statusfelder enthalten kein gültiges JSON. Korrigieren Sie sie vor dem Speichern.",
+  "errorArray": "Statusfelder müssen eine Liste von Feldern sein.",
+  "errorItem": "Statusfeldeintrag {index} muss einen Feldnamen und einen Textwert enthalten.",
+  "errorFieldTypes": "Feldname und Wert von Statusfeldeintrag {index} müssen Text sein.",
+  "errorCardNamed": "Statuskarte „{name}“: {detail} Korrigieren Sie sie unter „Status und Gegenstände“. Der Originaldatensatz bleibt erhalten.",
+  "errorCardUnnamed": "Unbenannte Statuskarte: {detail} Korrigieren Sie sie unter „Status und Gegenstände“. Der Originaldatensatz bleibt erhalten.",
+  "categoryCharacter": "Figur",
+  "categoryLocation": "Ort",
+  "categoryItem": "Gegenstand",
+  "categoryFaction": "Fraktion",
+  "categoryEvent": "Ereignis"
+}

@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * Browser-local tutorial progress and a disclosure-safe tutorial projection.
  *
@@ -234,64 +236,68 @@ Readonly<TextOpenWorldTutorialStepV1> {
   })
 }
 
-export const TEXT_OPEN_WORLD_SYSTEM_TUTORIAL_STEPS_V1:
-readonly Readonly<TextOpenWorldTutorialStepV1>[] = Object.freeze([
-  systemStep({
-    key: 'system.opening', title: '从当前场景开始',
-    body: '先阅读场景、地点与当前任务提示；教程只解释已经开放的功能。',
-    feature: 'scene', targetUiKey: 'play.scene', targetView: 'scene',
-  }),
-  systemStep({
-    key: 'system.system-actions', title: '使用系统行动',
-    body: '系统行动列出此刻能够尝试的确定性操作；点击后仍会由当前状态与规则再次校验。',
-    feature: 'system-actions', targetUiKey: 'play.system-actions', targetView: 'scene',
-  }),
-  systemStep({
-    key: 'system.fixed-choices', title: '选择固定选项',
-    body: '固定选项是当前场景预先设计的表达入口，与对应系统行动进入同一结算规则。',
-    feature: 'fixed-choices', targetUiKey: 'play.fixed-choices', targetView: 'scene',
-  }),
-  systemStep({
-    key: 'system.natural-input', title: '使用自然语言',
-    body: '自然语言会映射为当前已开放的确定性行动；无法识别时不会凭空改写世界。',
-    feature: 'natural-input', targetUiKey: 'play.natural-language', targetView: 'scene',
-  }),
-  systemStep({
-    key: 'system.quests', title: '查看任务',
-    body: '任务页显示主追踪、钉选任务、目标、时限与已知地点。',
-    feature: 'quests', targetUiKey: 'overlay.quest-log', targetView: 'quests',
-  }),
-  systemStep({
-    key: 'system.map-travel', title: '地图与旅行',
-    body: '在地图中选择已知且可达的地点；旅行结果由当前规则与状态校验。',
-    feature: 'map-travel', targetUiKey: 'overlay.map', targetView: 'map',
-  }),
-  systemStep({
-    key: 'system.combat', title: '回合战斗',
-    body: '战斗中只执行面板列出的技能、道具、继续战斗或逃跑行动。',
-    feature: 'combat', targetUiKey: 'overlay.combat', targetView: 'scene',
-  }),
-  systemStep({
-    key: 'system.inventory-equipment', title: '背包与装备',
-    body: '在背包中查看物品，并通过装备位管理武器、防具与饰品。',
-    feature: 'inventory-equipment', targetUiKey: 'overlay.inventory', targetView: 'more',
-  }),
-  systemStep({
-    key: 'system.crafting', title: '制作',
-    body: '制作页只展示已经学会且当前条件允许使用的配方。',
-    feature: 'crafting', targetUiKey: 'overlay.crafting', targetView: 'more',
-  }),
-  systemStep({
-    key: 'system.shop', title: '商店',
-    body: '商店库存、价格和可交易数量由当前地点、关系与资源共同决定。',
-    feature: 'shop', targetUiKey: 'overlay.shop', targetView: 'more',
-  }),
-  systemStep({
-    key: 'system.formal-save', title: '正式保存与分支',
-    body: '手动档、自动档和时间线分支都绑定当前正式游戏版本。',
-    feature: 'formal-save', targetUiKey: 'system.save-branches', targetView: 'more',
-  }),
-])
+/** Presentation only. Stable step keys, targets and progress are shared by all locales. */
+export function textOpenWorldSystemTutorialStepsV1(locale?: LangCode): readonly Readonly<TextOpenWorldTutorialStepV1>[] {
+  return Object.freeze([
+    systemStep({
+      key: 'system.opening', title: formatProjectCopyText(locale, '/source_3c600b1c320ee59fdfbe70a1', '从当前场景开始'),
+      body: formatProjectCopyText(locale, '/source_ecb27a1b95498419a9b5fff9', '先阅读场景、地点与当前任务提示；教程只解释已经开放的功能。'),
+      feature: 'scene', targetUiKey: 'play.scene', targetView: 'scene',
+    }),
+    systemStep({
+      key: 'system.system-actions', title: formatProjectCopyText(locale, '/source_bf3fd664600d7574ebd2bb19', '使用系统行动'),
+      body: formatProjectCopyText(locale, '/source_4f8d13d9239ea781c87842de', '系统行动列出此刻能够尝试的确定性操作；点击后仍会由当前状态与规则再次校验。'),
+      feature: 'system-actions', targetUiKey: 'play.system-actions', targetView: 'scene',
+    }),
+    systemStep({
+      key: 'system.fixed-choices', title: formatProjectCopyText(locale, '/source_a1c4d61457bca26bdc500c47', '选择固定选项'),
+      body: formatProjectCopyText(locale, '/source_df75a7730ec647607bb2f424', '固定选项是当前场景预先设计的表达入口，与对应系统行动进入同一结算规则。'),
+      feature: 'fixed-choices', targetUiKey: 'play.fixed-choices', targetView: 'scene',
+    }),
+    systemStep({
+      key: 'system.natural-input', title: formatProjectCopyText(locale, '/source_b90532ae78dc17da93e10877', '使用自然语言'),
+      body: formatProjectCopyText(locale, '/source_8701ec94d23cb00e03c381b2', '自然语言会映射为当前已开放的确定性行动；无法识别时不会凭空改写世界。'),
+      feature: 'natural-input', targetUiKey: 'play.natural-language', targetView: 'scene',
+    }),
+    systemStep({
+      key: 'system.quests', title: formatProjectCopyText(locale, '/source_36550b9c57483db02bea1d08', '查看任务'),
+      body: formatProjectCopyText(locale, '/source_15a1faeb706d22865deda718', '任务页显示主追踪、钉选任务、目标、时限与已知地点。'),
+      feature: 'quests', targetUiKey: 'overlay.quest-log', targetView: 'quests',
+    }),
+    systemStep({
+      key: 'system.map-travel', title: formatProjectCopyText(locale, '/source_6d0207fe6555dce77850420d', '地图与旅行'),
+      body: formatProjectCopyText(locale, '/source_c508d91005709e51b9e7e845', '在地图中选择已知且可达的地点；旅行结果由当前规则与状态校验。'),
+      feature: 'map-travel', targetUiKey: 'overlay.map', targetView: 'map',
+    }),
+    systemStep({
+      key: 'system.combat', title: formatProjectCopyText(locale, '/source_71ab99f36e12ec9836a3f487', '回合战斗'),
+      body: formatProjectCopyText(locale, '/source_e0992948a496020d256eb40e', '战斗中只执行面板列出的技能、道具、继续战斗或逃跑行动。'),
+      feature: 'combat', targetUiKey: 'overlay.combat', targetView: 'scene',
+    }),
+    systemStep({
+      key: 'system.inventory-equipment', title: formatProjectCopyText(locale, '/source_66bb0dd60ec37db7b51708c0', '背包与装备'),
+      body: formatProjectCopyText(locale, '/source_a9fd8c7f656e2656d17ae2d5', '在背包中查看物品，并通过装备位管理武器、防具与饰品。'),
+      feature: 'inventory-equipment', targetUiKey: 'overlay.inventory', targetView: 'more',
+    }),
+    systemStep({
+      key: 'system.crafting', title: formatProjectCopyText(locale, '/source_da2dadcd3ff9c5bc455a1fb2', '制作'),
+      body: formatProjectCopyText(locale, '/source_60ee481784ce40848fde12e7', '制作页只展示已经学会且当前条件允许使用的配方。'),
+      feature: 'crafting', targetUiKey: 'overlay.crafting', targetView: 'more',
+    }),
+    systemStep({
+      key: 'system.shop', title: formatProjectCopyText(locale, '/source_d332367a0d9dcf94fe511b8b', '商店'),
+      body: formatProjectCopyText(locale, '/source_c49c0a394c4485e20d2c3974', '商店库存、价格和可交易数量由当前地点、关系与资源共同决定。'),
+      feature: 'shop', targetUiKey: 'overlay.shop', targetView: 'more',
+    }),
+    systemStep({
+      key: 'system.formal-save', title: formatProjectCopyText(locale, '/source_a6cc01933704cb5d26ad080f', '正式保存与分支'),
+      body: formatProjectCopyText(locale, '/source_43403b4eeddf57fd0f632a4d', '手动档、自动档和时间线分支都绑定当前正式游戏版本。'),
+      feature: 'formal-save', targetUiKey: 'system.save-branches', targetView: 'more',
+    }),
+  ])
+}
+
+export const TEXT_OPEN_WORLD_SYSTEM_TUTORIAL_STEPS_V1 = textOpenWorldSystemTutorialStepsV1()
 
 interface TutorialSubscriptionV1 {
   storage: TextOpenWorldPlayerTutorialStorageV1 | null
@@ -376,7 +382,7 @@ export function parseTextOpenWorldPlayerTutorialProgressV1(
 function validateScopeSegment(value: unknown, label: string): string {
   if (typeof value !== 'string' || value.length < 1 || value.length > 256
     || value !== value.trim() || /[\u0000-\u001f\u007f]/.test(value)) {
-    throw new Error(`[text-open-world-player-tutorials] ${label}无效`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_84386e3f216a67a9cd2381f9", `[text-open-world-player-tutorials] ${sfErrorP0}无效`, {p0: sfErrorP0}))(`${(label)}`)
   }
   return encodeURIComponent(value)
 }
@@ -387,7 +393,7 @@ export function textOpenWorldPlayerTutorialStorageKeyV1(
 ): string {
   const productionKey = validateScopeSegment(scope?.productionKey, 'productionKey')
   if (scope?.runtimeChannel !== 'release' && scope?.runtimeChannel !== 'build-preview') {
-    throw new Error('[text-open-world-player-tutorials] runtimeChannel无效')
+    throw new SfProjectCopyError("/source_ba6943c85ff2965cfc484929", '[text-open-world-player-tutorials] runtimeChannel无效')
   }
   const userScope = scope.userId === undefined || scope.userId === null
     ? '0'
@@ -466,7 +472,7 @@ function nextStepState(
   destination: 'completed' | 'skipped',
 ): Readonly<TextOpenWorldPlayerTutorialProgressV1> {
   if (!isTutorialStepKey(stepKey)) {
-    throw new Error('[text-open-world-player-tutorials] stepKey无效')
+    throw new SfProjectCopyError("/source_65cfef721256458877d6a125", '[text-open-world-player-tutorials] stepKey无效')
   }
   const completed = new Set(current.completedStepKeys)
   const skipped = new Set(current.skippedStepKeys)
@@ -478,7 +484,7 @@ function nextStepState(
     completed.delete(stepKey)
   }
   if (completed.size + skipped.size > TEXT_OPEN_WORLD_PLAYER_TUTORIAL_LIMITS_V1.maximumTrackedStepKeys) {
-    throw new Error('[text-open-world-player-tutorials] 教程进度键数量超限')
+    throw new SfProjectCopyError("/source_0a9de126b6c4e63341657cdd", '[text-open-world-player-tutorials] 教程进度键数量超限')
   }
   return frozenProgress({
     completedStepKeys: [...completed],
@@ -574,7 +580,7 @@ export function createTextOpenWorldPlayerTutorialStoreV1(
   const skip = (stepKey: string) => commit(nextStepState(snapshot, stepKey, 'skipped'))
   const setSuppress = (suppressAutomatic: boolean) => {
     if (typeof suppressAutomatic !== 'boolean') {
-      throw new Error('[text-open-world-player-tutorials] suppressAutomatic无效')
+      throw new SfProjectCopyError("/source_d618b31235a10f799b4d6d57", '[text-open-world-player-tutorials] suppressAutomatic无效')
     }
     return commit(frozenProgress({
       completedStepKeys: snapshot.completedStepKeys,

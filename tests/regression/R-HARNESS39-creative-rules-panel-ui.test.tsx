@@ -1,8 +1,20 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
+import { OutlineRulesCopilotErrorV1 } from '../../src/lib/agent/outline-rules-errors'
+import { authorSaveFailureText } from '../../src/i18n/author-save'
+import { formatCreativeRulesGenerationRequestV1 } from '../../src/lib/agent/creative-rules-copilot'
+import { setLang } from '../../src/i18n'
+import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
+import { outlineRulesUiTranslator } from '../../src/i18n/outline-rules-ui'
+import { displayMarkdown } from '../../src/i18n/markdown'
 import { readFileSync } from 'node:fs'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '../../src/lib/types'
+import { OutlineRulesGuardErrorV1 } from '../../src/lib/authoring/outline-rules-errors'
+import { outlineRulesGuardFailureTextV1 } from '../../src/i18n/outline-rules-errors'
+
+prepareLanguageSwitches()
 
 const mocks = vi.hoisted(() => ({
   copilot: {
@@ -11,7 +23,8 @@ const mocks = vi.hoisted(() => ({
     busy: false,
     recoveryAvailable: false,
     error: null as string | null,
-    submitTargetedRequest: vi.fn(async () => undefined),
+    errorCause: null as unknown,
+    submitTargetedRequest: vi.fn(async (..._args: unknown[]) => undefined),
     updateCandidate: vi.fn(async () => undefined),
     flushCandidateDraft: vi.fn(async () => undefined),
     rejectCandidate: vi.fn(async () => undefined),
@@ -61,7 +74,7 @@ vi.mock('../../src/stores/world-group', () => ({
 import CreativeRulesPanel from '../../src/components/rules/CreativeRulesPanel'
 import { createSystemFictionElementsV1 } from '../../src/lib/prose/system-fiction-contract'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const project = {
   id: 1,
@@ -134,7 +147,7 @@ beforeEach(() => {
   mocks.copilot.loading = false
   mocks.copilot.busy = false
   mocks.copilot.recoveryAvailable = false
-  mocks.copilot.error = null
+  mocks.copilot.error = null; mocks.copilot.errorCause = null
   mocks.copilot.adoptCandidate.mockResolvedValue(true)
   mocks.rulesStore.creativeRules = { ...mocks.rulesStore.creativeRules, projectId: 1, workId: 12, systemFictionElements: undefined }
   mocks.rulesStore.save.mockResolvedValue(undefined)
@@ -257,7 +270,8 @@ describe('R-HARNESS39 · 创作规则面板统一进入主 Agent Harness', () =>
     mocks.rulesStore.save.mockRejectedValueOnce(new Error('模拟保存失败'))
     const save = Array.from(host.querySelectorAll('button')).find(button => button.textContent === '保存元素')!
     await act(async () => save.click())
-    expect(host.querySelector('[role="alert"]')?.textContent).toBe('模拟保存失败')
+    expect(host.querySelector('[role="alert"] p')?.textContent).toBe('保存失败，当前输入已保留')
+    expect(host.querySelector('[data-i18n-original-diagnostic]')?.textContent).toBe('模拟保存失败')
     expect(input.value).toBe('免费签到，不增加惩罚')
     await act(async () => save.click())
     expect(mocks.rulesStore.save).toHaveBeenLastCalledWith({ projectId: 1, systemFictionElements: { ...createSystemFictionElementsV1(), enabled: true, systemMechanism: '免费签到，不增加惩罚' } }, { projectId: 1, worldId: 11, workId: 12 })
@@ -269,7 +283,7 @@ describe('R-HARNESS39 · 创作规则面板统一进入主 Agent Harness', () =>
     const input = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="系统文元素 · 系统机制"]')!
     await act(async () => setValue(input, '作品A未保存草稿'))
     mocks.rulesStore.creativeRules = { ...mocks.rulesStore.creativeRules, workId: 22, writingStyle: '作品B文风' }
-    await act(async () => mounted.at(-1)!.root.render(createElement(CreativeRulesPanel, { project: { ...project, activeWorkId: 22 } })))
+    await act(async () => mounted[mounted.length - 1]!.root.render(createElement(CreativeRulesPanel, { project: { ...project, activeWorkId: 22 } })))
     const nextInput = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="系统文元素 · 系统机制"]')!
     expect(nextInput.value).toBe('')
     await act(async () => setValue(nextInput, '作品B作者要求'))
@@ -294,4 +308,119 @@ describe('R-HARNESS39 · 创作规则面板统一进入主 Agent Harness', () =>
     await act(async () => adopt.click())
     expect(mocks.copilot.adoptCandidate).toHaveBeenCalledWith(candidate)
   })
+})
+const nextLanguage=(locale:LangCode)=>SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale)+1)%SUPPORTED_LOCALES.length]
+function preview(locale:LangCode){vi.stubEnv('DEV',true);window.history.replaceState(null,'','/?i18nPreview=1');setLang(locale)}
+afterEach(()=>{setLang('zh-CN');window.history.replaceState(null,'','/');vi.unstubAllEnvs()})
+it.each(SUPPORTED_LOCALES)('%s translates all four field requests and canonical POV controls without writing on language switch',async locale=>{
+  preview(locale);const host=await renderPanel(),u=outlineRulesUiTranslator(locale)
+  const buttons=Array.from(host.querySelectorAll<HTMLButtonElement>('button')).filter(button=>button.textContent?.trim()===u('suggest'))
+  expect(buttons).toHaveLength(4)
+  for(const button of buttons)await act(async()=>button.click())
+  for(const field of ['systemFictionElements','writingStyle','atmosphere','specialRequirements'] as const){
+    expect(mocks.copilot.submitTargetedRequest).toHaveBeenCalledWith(expect.any(String),expect.objectContaining({skillId:'world-origin.creative-rules',id:'creative-rules-'+field,instruction:formatCreativeRulesGenerationRequestV1({field},locale)}),locale)
+  }
+  const reads=[mocks.rulesStore.loadAll.mock.calls.length,mocks.referenceStore.loadAll.mock.calls.length],next=nextLanguage(locale)
+  await act(async()=>setLang(next))
+  expect(host.textContent).toContain(outlineRulesUiTranslator(next)('pov_firstPerson'))
+  expect(host.textContent).toContain(outlineRulesUiTranslator(next)('pov_multiHelp'))
+  expect([mocks.rulesStore.loadAll.mock.calls.length,mocks.referenceStore.loadAll.mock.calls.length]).toEqual(reads)
+  expect(mocks.rulesStore.save).not.toHaveBeenCalled();expect(mocks.copilot.submitTargetedRequest).toHaveBeenCalledTimes(4)
+  for(const [key,value] of [['pov_firstPerson','first-person'],['pov_thirdLimited','third-limited'],['pov_thirdOmniscient','third-omniscient'],['pov_multi','multi-pov']] as const){
+    const button=Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(el=>el.querySelector('div')?.textContent===outlineRulesUiTranslator(next)(key))!
+    await act(async()=>button.click())
+    expect(mocks.rulesStore.save).toHaveBeenLastCalledWith(expect.objectContaining({narrativePOV:value}),expect.objectContaining({projectId:1,worldId:11,workId:12}))
+  }
+  expect(mocks.rulesStore.save).toHaveBeenCalledTimes(4)
+})
+it.each(SUPPORTED_LOCALES)('%s retains a system-fiction draft through IME, language switch, failed save and explicit retry',async locale=>{
+  preview(locale);const host=await renderPanel(),u=outlineRulesUiTranslator(locale)
+  const editor=Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(el=>el.placeholder===u('placeholder_protagonistIntent'))!
+  const raw='AUTHOR 原文 {field} $& é 😀'
+  const values={protagonistIntent:raw,systemMechanism:'AUTHOR mechanism 原文',rewardGrowth:'AUTHOR reward 原文',limitsCosts:'AUTHOR limits 原文',oppositionRelations:'AUTHOR relations 原文'}
+  const enable=host.querySelector<HTMLInputElement>('input[type=checkbox]')!
+  await act(async()=>enable.click())
+  for(const field of ['systemMechanism','rewardGrowth','limitsCosts','oppositionRelations'] as const){
+    const placeholder=u(('placeholder_'+field) as Parameters<typeof u>[0])
+    const input=Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(el=>el.placeholder===placeholder)!
+    await act(async()=>setValue(input,values[field]))
+  }
+  await act(async()=>setValue(editor,raw));editor.focus();editor.setSelectionRange(2,6)
+  await act(async()=>editor.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})))
+  const next=nextLanguage(locale);await act(async()=>setLang(next))
+  expect(document.activeElement).toBe(editor);expect(editor.selectionStart).toBe(2);expect(editor.value).toBe(raw)
+  expect(editor.placeholder).toBe(outlineRulesUiTranslator(next)('placeholder_protagonistIntent'))
+  const save=Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(el=>el.textContent?.trim()===outlineRulesUiTranslator(next)('saveElements'))!
+  expect(save.disabled).toBe(true);expect(mocks.rulesStore.save).not.toHaveBeenCalled()
+  await act(async()=>editor.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true})))
+  mocks.rulesStore.save.mockRejectedValueOnce(new Error('ORIGINAL_BACKEND 原文 $&'))
+  await act(async()=>save.click())
+  expect(host.textContent).toContain(outlineRulesUiTranslator(next)('errorSave'))
+  expect(host.querySelector('[data-i18n-original-diagnostic]')?.textContent).toBe('ORIGINAL_BACKEND 原文 $&')
+  expect(editor.value).toBe(raw)
+  await act(async()=>save.click())
+  expect(mocks.rulesStore.save).toHaveBeenLastCalledWith(expect.objectContaining({systemFictionElements:expect.objectContaining({version:1,enabled:true,...values})}),expect.objectContaining({projectId:1,worldId:11,workId:12}))
+  expect(mocks.rulesStore.save).toHaveBeenCalledTimes(2);expect(mocks.copilot.submitTargetedRequest).not.toHaveBeenCalled()
+})
+it.each(SUPPORTED_LOCALES)('%s re-labels a restored creative-rule candidate and blocks confirmation/rejection during IME',async locale=>{
+  preview(locale);const candidate=pendingCandidate('writingStyle');candidate.event.content=JSON.stringify({field:'writingStyle',value:'Original candidate 原文 {text} $&'})
+  mocks.copilot.pendingCandidates=[candidate]
+  const before=JSON.stringify(candidate),host=await renderPanel(),u=outlineRulesUiTranslator(locale)
+  const card=Array.from(host.querySelectorAll('section')).find(section=>section.textContent?.includes(u('candidateTitle',{label:u('writingStyle')})))!
+  const edit=Array.from(card.querySelectorAll<HTMLButtonElement>('button')).find(button=>button.textContent===displayMarkdown(locale,'editSource'))!
+  await act(async()=>edit.click())
+  const editor=host.querySelector<HTMLTextAreaElement>('textarea[aria-label="'+u('candidateContent',{label:u('writingStyle')})+'"]')!
+  editor.focus();editor.setSelectionRange(2,7)
+  await act(async()=>editor.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})))
+  const next=nextLanguage(locale);await act(async()=>setLang(next))
+  expect(document.activeElement).toBe(editor);expect(editor.selectionStart).toBe(2);expect(editor.value).toBe('Original candidate 原文 {text} $&')
+  expect(editor.getAttribute('aria-label')).toBe(outlineRulesUiTranslator(next)('candidateContent',{label:outlineRulesUiTranslator(next)('writingStyle')}))
+  for(const key of ['reject','confirmWrite'] as const){
+    const button=Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(el=>el.textContent?.trim()===outlineRulesUiTranslator(next)(key))!
+    expect(button.disabled).toBe(true);await act(async()=>button.click())
+  }
+  expect(mocks.copilot.adoptCandidate).not.toHaveBeenCalled();expect(mocks.copilot.rejectCandidate).not.toHaveBeenCalled()
+  expect(JSON.stringify(candidate)).toBe(before)
+  await act(async()=>editor.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true})))
+  const apply=Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(el=>el.textContent?.trim()===outlineRulesUiTranslator(next)('confirmWrite'))!
+  await act(async()=>apply.click());expect(mocks.copilot.adoptCandidate).toHaveBeenCalledWith(candidate)
+})
+
+it.each(SUPPORTED_LOCALES)('%s re-renders a concrete structured-save failure without retrying, losing author text or replacing focus', async locale => {
+  preview(locale); const host = await renderPanel(), u = outlineRulesUiTranslator(locale)
+  const editor = Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(node => node.placeholder === u('placeholder_protagonistIntent'))!
+  const raw = 'AUTHOR 原文 {elements} $& é 😀'
+  await act(async () => setValue(editor, raw))
+  const error = new OutlineRulesGuardErrorV1('ruleChanged')
+  mocks.rulesStore.save.mockRejectedValueOnce(error)
+  const save = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(node => node.textContent?.trim() === u('saveElements'))!
+  await act(async () => save.click())
+  expect(host.querySelector('[role="alert"] p')?.textContent).toBe(outlineRulesGuardFailureTextV1(locale, error))
+  editor.focus(); editor.setSelectionRange(2, 5)
+  const calls = mocks.rulesStore.save.mock.calls.length, next = nextLanguage(locale)
+  await act(async () => setLang(next))
+  expect(host.querySelector('[role="alert"] p')?.textContent).toBe(outlineRulesGuardFailureTextV1(next, error))
+  expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
+  expect(document.activeElement).toBe(editor); expect(editor.selectionStart).toBe(2); expect(editor.value).toBe(raw)
+  expect(mocks.rulesStore.save).toHaveBeenCalledTimes(calls)
+  await act(async () => save.click())
+  expect(mocks.rulesStore.save).toHaveBeenLastCalledWith(expect.objectContaining({ systemFictionElements: expect.objectContaining({ protagonistIntent: raw }) }), expect.objectContaining({ projectId: 1, worldId: 11, workId: 12 }))
+  expect(mocks.copilot.submitTargetedRequest).not.toHaveBeenCalled()
+})
+
+it.each(SUPPORTED_LOCALES)('%s re-renders the actual owned Copilot failure without replaying work or replacing the active editor', async locale => {
+  preview(locale)
+  const error = new OutlineRulesCopilotErrorV1('rulesStale')
+  mocks.copilot.error = error.message; mocks.copilot.errorCause = error
+  const host = await renderPanel()
+  const editor = Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(node => node.placeholder === outlineRulesUiTranslator(locale)('placeholder_protagonistIntent'))!
+  expect(host.textContent).toContain(authorSaveFailureText(locale, error))
+  editor.focus(); editor.setSelectionRange(0, 0)
+  const value = editor.value
+  const calls = [mocks.rulesStore.save.mock.calls.length, mocks.copilot.submitTargetedRequest.mock.calls.length]
+  const next = nextLanguage(locale); await act(async () => setLang(next))
+  expect(host.textContent).toContain(authorSaveFailureText(next, error))
+  expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
+  expect(document.activeElement).toBe(editor); expect(editor.value).toBe(value)
+  expect([mocks.rulesStore.save.mock.calls.length, mocks.copilot.submitTargetedRequest.mock.calls.length]).toEqual(calls)
 })

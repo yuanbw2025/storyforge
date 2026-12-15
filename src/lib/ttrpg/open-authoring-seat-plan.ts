@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit S2 identity reservation, not an actor store or runtime authority.
  * The existing companionPolicy remains the sole approval relationship. Absence
  * leaves all original Settings/Brief/opaque character identities unchanged. */
@@ -18,28 +21,28 @@ type Seat = Pick<TtrpgProductionSeatV2, 'seatKey' | 'role' | 'controller'>
 export function parseTtrpgOpenAuthoringSeatPlanV1(input: unknown): TtrpgOpenAuthoringSeatPlanV1 {
   const row = p.record(p.json(input), ['schema', 'version', 'seats'], 'authoringSeatPlan')
   const seats = p.list(row.seats, 'reserved player seats', value => {
-    const seat = p.record(value, ['seatKey', 'characterKey', 'controller'], 'reserved player seat')
-    const characterKey = p.key(seat.characterKey, 'reserved characterKey')
-    if (characterKey === 'gm') p.fail('authoringSeatPlan: gm 是主持身份，不能预留为玩家角色')
-    return { seatKey: p.key(seat.seatKey, 'reserved seatKey'), characterKey,
-      controller: p.oneOf(seat.controller, ['human', 'ai', 'open'], 'reserved controller') }
+    const seat = p.record(value, ['seatKey', 'characterKey', 'controller'], new SfForwardedCopy2("/source_f4108434642a610322c01e2e",'reserved player seat'))
+    const characterKey = p.key(seat.characterKey, new SfForwardedCopy3("/source_2930e81e879240ec8efd6bfe",'reserved characterKey'))
+    if (characterKey === 'gm') p.fail(new SfForwardedCopy("/source_1b52b508a79d0e3caa7ee3f9",'authoringSeatPlan: gm 是主持身份，不能预留为玩家角色'))
+    return { seatKey: p.key(seat.seatKey, new SfForwardedCopy3("/source_ce6a530c1de394fae020100f",'reserved seatKey')), characterKey,
+      controller: p.oneOf(seat.controller, ['human', 'ai', 'open'], new SfForwardedCopy2("/source_b5c8422be6316fcd2030abdd",'reserved controller')) }
   }, 12, 1)
-  p.unique(seats.map(seat => seat.seatKey), 'reserved seat keys')
-  p.unique(seats.map(seat => seat.characterKey), 'reserved character keys')
-  return { schema: p.literal(row.schema, 'storyforge.ttrpg-open-authoring-seat-plan', 'seat plan schema'),
-    version: p.literal(row.version, 1, 'seat plan version'), seats }
+  p.unique(seats.map(seat => seat.seatKey), new SfForwardedCopy2("/source_c0cbb2f44576b8a0f32ac6b7",'reserved seat keys'))
+  p.unique(seats.map(seat => seat.characterKey), new SfForwardedCopy2("/source_b0ebd4a388f7d846b1624219",'reserved character keys'))
+  return { schema: p.literal(row.schema, 'storyforge.ttrpg-open-authoring-seat-plan', new SfForwardedCopy2("/source_e367d573720dfd0486386078",'seat plan schema')),
+    version: p.literal(row.version, 1, new SfForwardedCopy2("/source_37103d624ed541e570c37140",'seat plan version')), seats }
 }
 
 function players(input: readonly Seat[]) {
-  if (!Array.isArray(input) || input.length < 1 || input.length > 12) p.fail('authoringSeatPlan: 席位数量无效')
+  if (!Array.isArray(input) || input.length < 1 || input.length > 12) p.fail(new SfForwardedCopy("/source_d32c625f9bb1db6e2a7a69c6",'authoringSeatPlan: 席位数量无效'))
   for (const seat of input) {
-    if (p.key(seat.seatKey, 'author seatKey') !== seat.seatKey) p.fail('authoringSeatPlan: 先明确修正原席位标识')
-    p.oneOf(seat.role, ['player', 'assistant-gm'], 'author seat role')
-    p.oneOf(seat.controller, ['human', 'ai', 'open'], 'author seat controller')
+    if (p.key(seat.seatKey, new SfForwardedCopy3("/source_019f06af0d8b21833c1887af",'author seatKey')) !== seat.seatKey) p.fail(new SfForwardedCopy("/source_8ee36925a007b12f0f21b4a2",'authoringSeatPlan: 先明确修正原席位标识'))
+    p.oneOf(seat.role, ['player', 'assistant-gm'], new SfForwardedCopy2("/source_e2707ee75945fd9274f09c39",'author seat role'))
+    p.oneOf(seat.controller, ['human', 'ai', 'open'], new SfForwardedCopy2("/source_8f7db162550d3d36e7c265a2",'author seat controller'))
   }
-  p.unique(input.map(seat => seat.seatKey), 'author seat keys')
+  p.unique(input.map(seat => seat.seatKey), new SfForwardedCopy2("/source_7616f784fa6e1ca64408f8e8",'author seat keys'))
   const result = input.filter(seat => seat.role === 'player')
-  if (!result.length) p.fail('authoringSeatPlan: 至少需要一个玩家席位')
+  if (!result.length) p.fail(new SfForwardedCopy("/source_e09b33fdc6e6c6d7179707ec",'authoringSeatPlan: 至少需要一个玩家席位'))
   return result
 }
 
@@ -62,8 +65,8 @@ export function assertTtrpgOpenAuthoringSeatPlanCurrentV1(input: {
   const plan = parseTtrpgOpenAuthoringSeatPlanV1(input.plan), current = players(input.seats)
   if (current.length !== plan.seats.length || plan.seats.some(reserved => !current.some(seat =>
     seat.seatKey === reserved.seatKey && seat.controller === reserved.controller)))
-    p.fail('authoringSeatPlan: 席位或控制者已变化，请本人重新核对角色预留和批准关系')
-  if (!input.companionPolicy) p.fail('authoringSeatPlan: 请先填写本桌队友边界')
+    p.fail(new SfForwardedCopy("/source_b3c4412546f44054032a22b8",'authoringSeatPlan: 席位或控制者已变化，请本人重新核对角色预留和批准关系'))
+  if (!input.companionPolicy) p.fail(new SfForwardedCopy("/source_2778f07bc57cdbe2f5d109ef",'authoringSeatPlan: 请先填写本桌队友边界'))
   validateTtrpgOpenApprovalBindingsV1(input.companionPolicy, plan.seats.map(seat => ({ ...seat, role: 'player' })))
   return plan
 }
@@ -79,7 +82,7 @@ export function assertTtrpgOpenAuthoringSeatPlanSystemV1(input: {
   const actual = input.characters.filter(character => character.role === 'player')
   if (actual.length !== plan.seats.length || plan.seats.some(seat => !actual.some(character =>
     character.seatKey === seat.seatKey && character.characterKey === seat.characterKey && character.controller === seat.controller)))
-    p.fail('authoringSeatPlan: 实际角色身份、席位或控制者与作者确认的预留不一致')
-  p.unique(input.characters.map(character => character.characterKey), 'actual character keys')
-  p.unique(actual.map(character => character.seatKey), 'actual player seat keys')
+    p.fail(new SfForwardedCopy("/source_d39aab8fb17844bcbd9efeb6",'authoringSeatPlan: 实际角色身份、席位或控制者与作者确认的预留不一致'))
+  p.unique(input.characters.map(character => character.characterKey), new SfForwardedCopy2("/source_b6cd368f62edfe1c97759069",'actual character keys'))
+  p.unique(actual.map(character => character.seatKey), new SfForwardedCopy2("/source_c260bb48e295993ed30e5477",'actual player seat keys'))
 }

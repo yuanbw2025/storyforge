@@ -1,3 +1,8 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import Dexie, { type Transaction } from 'dexie'
 import type { AIConfig, Chapter, ChatMessage, EmotionBeat, OutlineNode, WorkspaceScope } from '../../types'
@@ -51,6 +56,7 @@ async function emotionSourceRevision(scope: WorkspaceScope) {
 }
 
 export interface EmotionBeatCandidateV1 {
+  instructionLocale?: LangCode
   version: 1
   kind: 'emotion-beat-candidate'
   portable: false
@@ -92,20 +98,20 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP03}字段不在允许闭集。`, {p0: sfErrorP03}))(sfCopyParameter(label))
   }
 }
 
 function parseBeat(value: unknown, index: number): EmotionBeat {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`情感节拍 ${index + 1} 不是对象。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_8c84c571ba43691df201628f", `情感节拍 ${sfErrorP02} 不是对象。`, {p0: sfErrorP02}))(`${(index + 1)}`)
   }
   const row = value as Record<string, unknown>
-  assertExactKeys(row, BEAT_KEYS, `情感节拍 ${index + 1} `)
+  assertExactKeys(row, BEAT_KEYS, ((sfDetailP0)=>new SfProjectCopyText("/source_82fec3bf3b774538af4c51e2",`情感节拍 ${sfDetailP0} `,{p0:sfDetailP0}))(sfCopyParameter(index + 1)))
   if (BEAT_KEYS.some(key => typeof row[key] !== 'string' || !row[key].trim())) {
-    throw new Error(`情感节拍 ${index + 1} 字段必须是非空字符串。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_14f35650261049a7acb58590", `情感节拍 ${sfErrorP0} 字段必须是非空字符串。`, {p0: sfErrorP0}))(`${(index + 1)}`)
   }
   return Object.fromEntries(BEAT_KEYS.map(key => [key, (row[key] as string).trim()])) as unknown as EmotionBeat
 }
@@ -118,19 +124,19 @@ export function parseEmotionBeatCandidateDraftV1(output: string): Pick<EmotionBe
   try {
     parsed = JSON.parse(source)
   } catch {
-    throw new Error('情感节拍模型输出不是有效 JSON。')
+    throw new SfProjectCopyError("/source_d0233fdeb9e6c9ab51db87e2", '情感节拍模型输出不是有效 JSON。')
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('情感节拍模型输出必须是 JSON 对象。')
+    throw new SfProjectCopyError("/source_0d7d6b7595fae0d730fa2bc5", '情感节拍模型输出必须是 JSON 对象。')
   }
   const row = parsed as Record<string, unknown>
-  assertExactKeys(row, ['overallArc', 'beats'], '情感节拍候选 ')
+  assertExactKeys(row, ['overallArc', 'beats'], new SfProjectCopyText("/source_3c2d7691271f4d48ac1b2802",'情感节拍候选 '))
   if (typeof row.overallArc !== 'string' || !row.overallArc.trim() || !Array.isArray(row.beats)) {
-    throw new Error('情感节拍候选结构无效。')
+    throw new SfProjectCopyError("/source_78af57f85bff6061412c75b1", '情感节拍候选结构无效。')
   }
-  if (row.beats.length < 3 || row.beats.length > 6) throw new Error('情感节拍数量必须为 3–6 个。')
+  if (row.beats.length < 3 || row.beats.length > 6) throw new SfProjectCopyError("/source_f2ba5caf1596cfc5cfcf8399", '情感节拍数量必须为 3–6 个。')
   const beats = row.beats.map(parseBeat)
-  if (new Set(beats.map(beat => beat.label)).size !== beats.length) throw new Error('情感节拍名称不得重复。')
+  if (new Set(beats.map(beat => beat.label)).size !== beats.length) throw new SfProjectCopyError("/source_545b5ce207923d19dfa2dad4", '情感节拍名称不得重复。')
   return { overallArc: row.overallArc.trim(), beats }
 }
 
@@ -148,7 +154,7 @@ function storedCardBody(row: Record<string, any> | null) {
 export async function readEmotionBeatChapterTargetV1(scope: WorkspaceScope, chapterId: number) {
   const chapter = await db.chapters.get(chapterId)
   if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('情感节拍目标章节不存在或越界。')
+    throw new SfProjectCopyError("/source_6f4e24fcd8726222e012b681", '情感节拍目标章节不存在或越界。')
   }
   const outline = await db.outlineNodes.get(chapter.outlineNodeId)
   if (!outline || !await assertRecordInScope(scope, 'outlineNodes', outline, { owner: 'work' }))
@@ -165,7 +171,7 @@ export async function readEmotionBeatChapterTargetV1(scope: WorkspaceScope, chap
 
 async function baseline(scope: WorkspaceScope, chapterId: number, worldGroupId: number | null) {
   const target = await readEmotionBeatChapterTargetV1(scope, chapterId)
-  if (target.worldGroupId !== worldGroupId) throw new Error('情感节拍目标章纲不存在、越界或世界不匹配。')
+  if (target.worldGroupId !== worldGroupId) throw new SfProjectCopyError("/source_8a69142a0093732450e4cc05", '情感节拍目标章纲不存在、越界或世界不匹配。')
   const { chapter, outline } = target
   const cards = (await readOwnedRows<any>(scope, 'emotionBeatCards', { owner: 'work' })).filter(row => row.chapterId === chapterId)
   if (cards.length > 1) throw Error('同一章存在多张情感节拍卡，请先核对。')
@@ -203,24 +209,25 @@ async function append(
 }
 
 async function parseCandidate(value: unknown): Promise<EmotionBeatCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('情感节拍候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_461ef84f26eb030db680662a", '情感节拍候选检查点无效。')
   const row = value as Record<string, any>
   const keys = [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'chapterId', 'outlineNodeId', 'worldGroupId',
     'chapterTitle', 'contextManifestHash', 'contextInputHash', 'sourceBaselineHash',
     'baselineHash', 'overallArc', 'beats', 'candidateHash',
   ]
-  assertExactKeys(row, keys, '情感节拍候选 ')
+  assertExactKeys(row, keys, new SfProjectCopyText("/source_3c2d7691271f4d48ac1b2802",'情感节拍候选 '))
   if (
     row.version !== 1 || row.kind !== 'emotion-beat-candidate' || row.portable !== false
     || !Number.isInteger(row.projectId) || !Number.isInteger(row.chapterId) || !Number.isInteger(row.outlineNodeId)
     || (row.worldGroupId !== null && !Number.isInteger(row.worldGroupId))
     || !isHash(row.contextManifestHash) || !isHash(row.contextInputHash) || !isHash(row.sourceBaselineHash)
     || !isHash(row.baselineHash) || !isHash(row.candidateHash)
-  ) throw new Error('情感节拍候选检查点不完整。')
+  ) throw new SfProjectCopyError("/source_4b8b010cd9dddc8423130ce8", '情感节拍候选检查点不完整。')
   const parsed = parseEmotionBeatCandidateDraftV1(JSON.stringify({ overallArc: row.overallArc, beats: row.beats }))
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('情感节拍候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_2e01874becd479c174a9aa78", '情感节拍候选 hash 不匹配。')
   return { ...row, ...parsed } as EmotionBeatCandidateV1
 }
 
@@ -231,11 +238,11 @@ async function parseEmotionCheckpoint(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'emotion-beat-adoption-intent') {
     const row = value as Record<string, any>
-    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], '情感节拍采纳意图 ')
-    if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)) throw new Error('情感节拍采纳意图无效。')
+    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], new SfProjectCopyText("/source_0b7228cbe33c63220da8041d",'情感节拍采纳意图 '))
+    if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)) throw new SfProjectCopyError("/source_4677af91779d2cc50fb75b31", '情感节拍采纳意图无效。')
     const candidate = await parseCandidate(row.candidate)
     const body = { version: 1 as const, kind: 'emotion-beat-adoption-intent' as const, portable: false as const, candidate }
-    if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('情感节拍采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== row.intentHash) throw new SfProjectCopyError("/source_ceff253ad787141fe00055ff", '情感节拍采纳意图 hash 不匹配。')
     return { candidate, intent: row as EmotionBeatAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -243,7 +250,7 @@ async function parseEmotionCheckpoint(value: unknown): Promise<{
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('情感节拍候选缺少可验证检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_ef8381708cba57eda47f0524", '情感节拍候选缺少可验证检查点。')
   return parseEmotionCheckpoint(checkpoint.resumePayload)
 }
 
@@ -261,11 +268,11 @@ export async function readEmotionBeatRunV1(scope: WorkspaceScope, runId: number)
   return { snapshot, chapterId, candidate: state?.candidate, intent: state?.intent }
 }
 
-function contract(input: { scope: WorkspaceScope; worldGroupId: number | null; chapter: Chapter }) {
+function contract(input: { scope: WorkspaceScope; worldGroupId: number | null; chapter: Chapter; locale: LangCode }) {
   const skill = getAgentSkillV1('prose.emotion-beats', 'prose')
   return {
     version: 1 as const,
-    objective: `为章节 ${input.chapter.id} 生成可确认情感节拍卡`,
+    objective: getProjectCopy(input.locale).text('/source_4e37e0f8026c3ef678fbc298', { p0: input.chapter.id! }),
     workflowKind: 'generate-verify-revise' as const,
     scope: {
       projectId: input.scope.projectId, worldGroupId: input.worldGroupId,
@@ -313,10 +320,11 @@ function assertCandidateRunTarget(
     || (snapshot.run.worldGroupId ?? null) !== candidate.worldGroupId
     || target.chapterIds?.length !== 1 || target.chapterIds[0] !== candidate.chapterId
     || target.outlineNodeIds?.length !== 1 || target.outlineNodeIds[0] !== candidate.outlineNodeId
-  ) throw new Error('情感节拍候选与 Run 目标不匹配。')
+  ) throw new SfProjectCopyError("/source_27df4139dd1308de20dafa69", '情感节拍候选与 Run 目标不匹配。')
 }
 
 async function assembleEmotionBeatContext(input: {
+  locale: LangCode
   scope: WorkspaceScope
   chapterId: number
   outlineNodeId: number
@@ -328,6 +336,7 @@ async function assembleEmotionBeatContext(input: {
     scope: input.scope,
   })
   return assembleContext({
+    locale: input.locale,
     projectId: input.scope.projectId, scope: input.scope, worldGroupId: input.worldGroupId,
     chapterId: input.chapterId, outlineNodeId: input.outlineNodeId,
     sourceKeys: [...SOURCE_KEYS], inputBudgetMaxTokens: 18_000,
@@ -363,7 +372,7 @@ async function emotionSourceFingerprint(baselineHash: string, assembled: Awaited
 
 export async function readEmotionBeatSourceV1(input: { scope: WorkspaceScope; chapterId: number; worldGroupId: number | null }) {
   const current = await baseline(input.scope, input.chapterId, input.worldGroupId)
-  const assembled = await assembleEmotionBeatContext({ ...input, outlineNodeId: current.chapter.outlineNodeId })
+  const assembled = await assembleEmotionBeatContext({ ...input, locale: getLang(), outlineNodeId: current.chapter.outlineNodeId })
   if (!assembled.included.includes('chapterOutline')) throw new ExtractionEvidenceStaleError('当前章纲为空，不能生成情感节拍。')
   const messages = buildEmotionBeatPromptFromContext(assembled.text)
   return { sourceHash: await emotionSourceFingerprint(current.baselineHash, assembled, messages),
@@ -380,8 +389,8 @@ function formalCardMatches(candidate: EmotionBeatCandidateV1, card: Record<strin
 }
 
 function assertFormalCardMatches(candidate: EmotionBeatCandidateV1, card: Record<string, any> | null | undefined): asserts card is Record<string, any> & { id: number } {
-  if (!card?.id) throw new Error('情感节拍终验缺少正式卡。')
-  if (!formalCardMatches(candidate, card)) throw new Error('情感节拍正式后状态与候选不一致。')
+  if (!card?.id) throw new SfProjectCopyError("/source_0d434a3c29287fd05f33747a", '情感节拍终验缺少正式卡。')
+  if (!formalCardMatches(candidate, card)) throw new SfProjectCopyError("/source_413b5e76f8f7d83b8b0c3552", '情感节拍正式后状态与候选不一致。')
 }
 
 async function assertCandidateFreshBeforeWrite(input: {
@@ -391,6 +400,7 @@ async function assertCandidateFreshBeforeWrite(input: {
 }): Promise<AgentRunSnapshotV1> {
   const current = await baseline(input.scope, input.candidate.chapterId, input.candidate.worldGroupId)
   const currentContext = await assembleEmotionBeatContext({
+    locale: input.candidate.instructionLocale ?? 'zh-CN',
     scope: input.scope,
     chapterId: input.candidate.chapterId,
     outlineNodeId: input.candidate.outlineNodeId,
@@ -405,7 +415,7 @@ async function assertCandidateFreshBeforeWrite(input: {
     candidateHash: input.candidate.candidateHash,
     reason: 'emotion-beat-baseline-changed',
   })
-  throw Object.assign(new Error('章节或现有情感节拍卡已变化，请重新生成。'), { snapshot })
+  throw Object.assign(new SfProjectCopyError("/source_8395e697e2e4f10157a56a40", '章节或现有情感节拍卡已变化，请重新生成。'), { snapshot })
 }
 
 async function candidateSourceIsFresh(input: {
@@ -414,6 +424,7 @@ async function candidateSourceIsFresh(input: {
 }): Promise<boolean> {
   const current = await baseline(input.scope, input.candidate.chapterId, input.candidate.worldGroupId)
   const currentContext = await assembleEmotionBeatContext({
+    locale: input.candidate.instructionLocale ?? 'zh-CN',
     scope: input.scope,
     chapterId: input.candidate.chapterId,
     outlineNodeId: input.candidate.outlineNodeId,
@@ -434,7 +445,7 @@ async function assertCandidateSourceFreshAfterWrite(input: {
     candidateHash: input.candidate.candidateHash,
     reason: 'emotion-beat-source-changed-after-formal-write',
   })
-  throw Object.assign(new Error('正式写入后上游章节或上下文已变化，本次回执不会通过终验。'), { snapshot })
+  throw Object.assign(new SfProjectCopyError("/source_63b8b677ecf302c5f2726e03", '正式写入后上游章节或上下文已变化，本次回执不会通过终验。'), { snapshot })
 }
 
 export async function generateEmotionBeatCandidateV1(input: {
@@ -447,10 +458,11 @@ export async function generateEmotionBeatCandidateV1(input: {
   authority?: EmotionBeatDispatchAuthority
   onDurableRun?: (runId: number) => Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: EmotionBeatCandidateV1 }> {
+  const locale = getLang()
   const before = await baseline(input.scope, input.chapterId, input.worldGroupId)
   let snapshot = await createAgentRunV1({
     scope: input.scope, worldGroupId: input.worldGroupId,
-    contract: contract({ scope: input.scope, worldGroupId: input.worldGroupId, chapter: before.chapter }),
+    contract: contract({ locale, scope: input.scope, worldGroupId: input.worldGroupId, chapter: before.chapter }),
   })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: EMOTION_BEAT_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: EMOTION_BEAT_STEP_ID_V1, attempt: 1 })
@@ -459,10 +471,11 @@ export async function generateEmotionBeatCandidateV1(input: {
   let dispatch: ChatResult | undefined
   try {
     const assembled = await assembleEmotionBeatContext({
+      locale,
       scope: input.scope, worldGroupId: input.worldGroupId,
       chapterId: input.chapterId, outlineNodeId: before.chapter.outlineNodeId,
     })
-    if (!assembled.included.includes('chapterOutline')) throw new Error('当前章纲为空，不能生成情感节拍。')
+    if (!assembled.included.includes('chapterOutline')) throw new SfProjectCopyError("/source_9d4ed45a1e5dde8fb2fa3ddc", '当前章纲为空，不能生成情感节拍。')
     const messages = buildEmotionBeatPromptFromContext(assembled.text)
     if (authority && (!input.aiConfig || input.runAI ||
       await emotionSourceFingerprint(before.baselineHash, assembled, messages) !== authority.sourceHash))
@@ -507,6 +520,7 @@ export async function generateEmotionBeatCandidateV1(input: {
     const draft = parseEmotionBeatCandidateDraftV1(raw)
     const body = {
       version: 1 as const, kind: 'emotion-beat-candidate' as const, portable: false as const,
+      instructionLocale: locale,
       projectId: input.scope.projectId, chapterId: input.chapterId,
       outlineNodeId: before.chapter.outlineNodeId, worldGroupId: input.worldGroupId,
       chapterTitle: before.outline.title || before.chapter.title, contextManifestHash: manifest.manifestHash,
@@ -611,7 +625,7 @@ export async function adoptEmotionBeatCandidateV1(input: {
           ? 'emotion-beat-card-changed-after-verification'
           : 'emotion-beat-source-changed-after-verification',
       })
-      throw new Error('情感节拍完成回执已过期；正式卡或上游上下文在终验后发生变化。')
+      throw new SfProjectCopyError("/source_cb114759873fb8907c61e9cd", '情感节拍完成回执已过期；正式卡或上游上下文在终验后发生变化。')
     }
     return { snapshot, receiptHash: snapshot.projection.terminalReceiptHash, recordId: completedCard!.id }
   }
@@ -636,7 +650,7 @@ export async function adoptEmotionBeatCandidateV1(input: {
     })
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (step?.confirmation !== 'adopt' || !intent) {
-    throw new Error('情感节拍候选不在可恢复采纳状态。')
+    throw new SfProjectCopyError("/source_e9c6dc0121c28127edca94e7", '情感节拍候选不在可恢复采纳状态。')
   }
 
   let adoptionHash = snapshot.projection.steps[EMOTION_BEAT_STEP_ID_V1]?.adoptionHash
@@ -662,7 +676,7 @@ export async function adoptEmotionBeatCandidateV1(input: {
         // Resume its readback in the caller's Dexie zone without double waitFor.
         return (authority ? Dexie.Promise.resolve(pending) : pending).then(adopted => {
           if (adopted.unknown.length || adopted.typeErrors.length || adopted.fkErrors.length || adopted.skipped.length) {
-            throw new Error('情感节拍采纳未完整通过注册表校验。')
+            throw new SfProjectCopyError("/source_d9ce0f94c4a84afbb12d7dac", '情感节拍采纳未完整通过注册表校验。')
           }
           return readOwnedRows<any>(input.scope, 'emotionBeatCards', { owner: 'work' }).then(rows => {
             const actual = rows.find(row => row.chapterId === candidate.chapterId)
@@ -696,7 +710,7 @@ export async function adoptEmotionBeatCandidateV1(input: {
       candidateHash: candidate.candidateHash,
       reason: 'emotion-beat-card-changed-before-terminal-verification',
     })
-    throw Object.assign(new Error('情感节拍正式卡在采纳后、终验前发生变化。'), { snapshot })
+    throw Object.assign(new SfProjectCopyError("/source_004dfb09e8ef7feefc192efc", '情感节拍正式卡在采纳后、终验前发生变化。'), { snapshot })
   }
   const terminalSourceRevision = authority ? await emotionSourceRevision(input.scope) : undefined
   snapshot = await assertCandidateSourceFreshAfterWrite({ scope: input.scope, snapshot, candidate })
@@ -758,7 +772,7 @@ export async function rejectEmotionBeatCandidateV1(input: {
     input.authority.candidateHash !== candidate.candidateHash)) throw new ExtractionEvidenceStaleError('情感节拍候选确认后已变化。')
   const confirmation = snapshot.projection.steps[EMOTION_BEAT_STEP_ID_V1]?.confirmation
   if (confirmation !== 'reject') {
-    if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('情感节拍候选不在等待确认状态。')
+    if (snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_07867d4b6362e5ba65abc18e", '情感节拍候选不在等待确认状态。')
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: EMOTION_BEAT_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject',
     }, input.authority?.assertCommitAuthority)

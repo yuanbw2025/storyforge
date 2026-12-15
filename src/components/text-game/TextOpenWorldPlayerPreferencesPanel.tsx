@@ -1,3 +1,5 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useMemo, useSyncExternalStore } from 'react'
 import { Accessibility, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import {
@@ -39,15 +41,13 @@ export default function TextOpenWorldPlayerPreferencesPanel(
     aria-labelledby="text-open-world-preferences-heading"
   >
     <header>
-      <span><Accessibility aria-hidden="true" /><strong id="text-open-world-preferences-heading">阅读与声音</strong></span>
-      <button type="button" onClick={() => { preferencesStore.reset(); runtimeAIStore.reset() }}>
-        <RotateCcw aria-hidden="true" />恢复默认
-      </button>
+      <span><Accessibility aria-hidden="true" /><strong id="text-open-world-preferences-heading"><SfProjectMessage id="/source_c6f3eff5883d192aa55be8a7" /></strong></span>
+      <button type="button" onClick={() => { preferencesStore.reset(); runtimeAIStore.reset() }}><SfProjectMessage id="/source_8cd952ee130591f065b4fdf1" params={{p0: (<RotateCcw aria-hidden="true" />)}} /></button>
     </header>
 
     <div className="open-world-save-settings-fields">
       <label>
-        <span>叙事正文字号 <output>{preferences.fontSizePx}px</output></span>
+        <span><SfProjectMessage id="/source_eac5eed03faebcf7f183e4db" params={{p0: (<output><SfProjectMessage id="/source_56bc8ee71cbbde4157cba6c8" params={{p0: (preferences.fontSizePx)}} /></output>)}} /></span>
         <input
           type="range"
           min={TEXT_OPEN_WORLD_PLAYER_PREFERENCE_LIMITS_V1.fontSizePx.minimum}
@@ -58,7 +58,7 @@ export default function TextOpenWorldPlayerPreferencesPanel(
         />
       </label>
       <label>
-        <span>叙事正文行距 <output>{preferences.lineHeight.toFixed(2)}</output></span>
+        <span><SfProjectMessage id="/source_4c33be39a67b05491f16b527" params={{p0: (<output>{preferences.lineHeight.toFixed(2)}</output>)}} /></span>
         <input
           type="range"
           min={TEXT_OPEN_WORLD_PLAYER_PREFERENCE_LIMITS_V1.lineHeight.minimum}
@@ -74,7 +74,7 @@ export default function TextOpenWorldPlayerPreferencesPanel(
           checked={preferences.highContrast}
           onChange={event => preferencesStore.write({ highContrast: event.currentTarget.checked })}
         />
-        <span>高对比度</span>
+        <span><SfProjectMessage id="/source_8cf6bfa065df549ab40fbba5" /></span>
       </label>
       <label className="open-world-save-settings-toggle">
         <input
@@ -82,7 +82,7 @@ export default function TextOpenWorldPlayerPreferencesPanel(
           checked={preferences.reducedMotion}
           onChange={event => preferencesStore.write({ reducedMotion: event.currentTarget.checked })}
         />
-        <span>减少动画</span>
+        <span><SfProjectMessage id="/source_5a481a1d637b2eb54d8a165b" /></span>
       </label>
       <label className="open-world-save-settings-toggle">
         <input
@@ -91,8 +91,8 @@ export default function TextOpenWorldPlayerPreferencesPanel(
           onChange={event => preferencesStore.write({ muted: event.currentTarget.checked })}
         />
         <span>{preferences.muted
-          ? <><VolumeX aria-hidden="true" />已静音</>
-          : <><Volume2 aria-hidden="true" />声音开启</>}</span>
+          ? <><SfProjectMessage id="/source_d1e2904328bf3b45d525ba22" params={{p0: (<VolumeX aria-hidden="true" />)}} /></>
+          : <><SfProjectMessage id="/source_4804e1b6c964114bf15ccfa1" params={{p0: (<Volume2 aria-hidden="true" />)}} /></>}</span>
       </label>
       <label className="open-world-save-settings-toggle">
         <input
@@ -100,10 +100,10 @@ export default function TextOpenWorldPlayerPreferencesPanel(
           checked={runtimeAI.directionEnabled}
           onChange={event => runtimeAIStore.write({ directionEnabled: event.currentTarget.checked })}
         />
-        <span>启用 AI 叙事导演建议</span>
+        <span><SfProjectMessage id="/source_019a2dc2881da259b11b8594" /></span>
       </label>
       <label>
-        <span>音量 <output>{Math.round(preferences.volume * 100)}%</output></span>
+        <span><SfProjectMessage id="/source_9f44bbd1c7bfb6ef03fe9cbd" params={{p0: (<output>{Math.round(preferences.volume * 100)}%</output>)}} /></span>
         <input
           type="range"
           min={TEXT_OPEN_WORLD_PLAYER_PREFERENCE_LIMITS_V1.volume.minimum}
@@ -117,15 +117,15 @@ export default function TextOpenWorldPlayerPreferencesPanel(
     </div>
 
     <div className="open-world-save-settings-disclosure">
-      <p><strong>难度：</strong>标准（由当前 Release 冻结，首版不提供难度切换）</p>
-      <p><strong>运行方式：</strong>确定性规则无需模型即可完整游玩；模型凭证仍只在全局 AI 设置中管理。</p>
-      <p><strong>导演建议：</strong>{runtimeAI.directionEnabled
-        ? '已授权在代码先判定为非空、且至少有两个合法非主线候选时调用一次模型。最终选择、冷却、冲突、主线保护与所有结果仍由代码决定。'
-        : '当前关闭，不会为自动地区发牌调用模型；系统继续使用可重放的确定性Director。'}</p>
+      <p><SfProjectMessage id="/source_14820357b1a3dec099bcdbcd" params={{p0: (<strong><SfProjectMessage id="/source_225e5d20c5cfe58de4f39f0d" /></strong>)}} /></p>
+      <p><SfProjectMessage id="/source_986ba4f8df63284566af8f6d" params={{p0: (<strong><SfProjectMessage id="/source_f123ef59f57483afd074c6a9" /></strong>)}} /></p>
+      <p><strong><SfProjectMessage id="/source_7b54e3746de983c99d154074" /></strong>{runtimeAI.directionEnabled
+        ? <SfProjectMessage2 id="/source_072ce8cf35850d30e1556780" />
+        : <SfProjectMessage2 id="/source_4f5909dab94bc04b028f2c6e" />}</p>
       <p>{props.audioAvailable
-        ? '当前 Release 含音频槽；静音和音量只改变本机播放，不写入存档。'
-        : '当前播放器尚未接入音频播放；静音和音量偏好会保留给同一作品的后续版本。'}</p>
-      <small>以上偏好只保存在此浏览器，并按作品隔离；不会进入世界、存档、提示词、导出或 API 凭证。</small>
+        ? <SfProjectMessage2 id="/source_08f03a32750bfa5dc7631943" />
+        : <SfProjectMessage2 id="/source_032b0e06b6e64493bf7cc98c" />}</p>
+      <small><SfProjectMessage id="/source_52d6c9810a08643847009771" /></small>
     </div>
   </section>
 }

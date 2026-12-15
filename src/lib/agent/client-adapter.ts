@@ -1,3 +1,5 @@
+import { formatProjectCopyText as formatSfReadOnlyText } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   chat,
   estimateChatRequestOptionsTokens,
@@ -15,6 +17,7 @@ import {
 } from './run/read-only-durable'
 import {
   runReadOnlyAgent,
+  resolveReadOnlyAgentLocaleV1,
   type AgentModelAdapter,
   type AgentModelTransportV1,
   type RunReadOnlyAgentInput,
@@ -26,6 +29,10 @@ import {
   parseNativeAgentToolCalls,
 } from './protocol'
 import { hashCanonicalValue } from './run/hash'
+import { getLang, type LangCode } from '../../i18n'
+import { registeredContextTranslator } from '../../i18n/registered-context'
+import { prepareAgentToolPresentationV1, agentToolPresentationV1 } from '../../i18n/agent-tool-presentation'
+import { agentProtocolFailureTextV1 } from '../../i18n/agent-protocol-failure'
 
 export const NATIVE_READ_TOOLS_STORAGE_KEY_V1 = 'storyforge:harness:native-read-tools-v1'
 export type AgentToolTransportPreferenceV1 = 'auto' | AgentModelTransportV1
@@ -63,7 +70,7 @@ export function resolveAgentToolTransportV1(input: {
   const capability = getAIProviderCapabilityProfileV1(input.config.provider)
   if (preference === 'native-tools-v1') {
     if (capability.nativeToolCalls !== 'supported') {
-      throw new Error(`${input.config.provider} 尚无 StoryForge 原生工具调用合同证据`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_a21772547afb6373704004b9", `${sfErrorP0} 尚无 StoryForge 原生工具调用合同证据`, {p0: sfErrorP0}))(`${(input.config.provider)}`)
     }
     return 'native-tools-v1'
   }
@@ -72,16 +79,14 @@ export function resolveAgentToolTransportV1(input: {
     : 'text-json-v1'
 }
 
-function nativeToolOptions(allowedToolNames: readonly string[]): ChatRequestOptions {
+function nativeToolOptions(allowedToolNames: readonly string[], locale: LangCode): ChatRequestOptions {
   const allowed = new Set(allowedToolNames)
   return {
     toolChoice: 'auto',
     tools: AGENT_READ_TOOLS.filter(tool => allowed.has(tool.name)).map(tool => ({
       type: 'function' as const,
       function: {
-        name: tool.name,
-        description: tool.description,
-        parameters: tool.parameters,
+        ...agentToolPresentationV1(locale, tool.name),
       },
     })),
   }
@@ -105,12 +110,13 @@ function clientModel(input: {
   context: RunReadOnlyAgentInput['context']
   transport: AgentModelTransportV1
   allowedToolNames: readonly string[]
+  locale: LangCode
 }): AgentModelAdapter {
-  const options = input.transport === 'native-tools-v1' ? nativeToolOptions(input.allowedToolNames) : undefined
+  const options = input.transport === 'native-tools-v1' ? nativeToolOptions(input.allowedToolNames, input.locale) : undefined
   return {
     transport: input.transport,
     ...(options ? {
-      systemPrompt: buildNativeAgentSystemPrompt(),
+      systemPrompt: buildNativeAgentSystemPrompt(registeredContextTranslator(input.locale)),
       requestOverheadTokens: estimateChatRequestOptionsTokens(options),
     } : {}),
     complete: async (messages, signal) => {
@@ -147,7 +153,7 @@ function clientModel(input: {
         return {
           content: traceContent,
           usage: result.usage,
-          protocolError: error instanceof Error ? error.message : '原生工具响应不合法',
+          protocolError: agentProtocolFailureTextV1(input.locale, error, error instanceof Error ? error.message : formatSfReadOnlyText(input.locale, "/source_15413c4bc9867c08b369772f", '原生工具响应不合法')),
         }
       }
     },
@@ -166,13 +172,20 @@ export function runReadOnlyAgentWithClient(input: RunReadOnlyAgentWithClientInpu
   const requestMeta = readOnlyCallMeta(meta, input.context.projectId)
   const resolution = resolveRequestConfig(config, requestMeta)
   const transport = resolveAgentToolTransportV1({ config: resolution.config, preference })
-  return runReadOnlyAgent({
-    ...runnerInput,
-    model: clientModel({
-      resolution, meta: requestMeta, context: input.context, transport,
-      allowedToolNames: input.allowedToolNames,
-    }),
-  })
+  const requestedLocale = input.locale ?? input.context.locale ?? input.context.contextGatewaySession?.locale ?? getLang()
+  const captured = { ...runnerInput, context: { ...input.context }, allowedToolNames: [...input.allowedToolNames], limits: input.limits ? { ...input.limits } : undefined }
+  return (async () => {
+    const locale = resolveReadOnlyAgentLocaleV1({ ...captured, locale: requestedLocale })
+    const context = { ...captured.context, locale }
+    await prepareAgentToolPresentationV1(locale)
+    return runReadOnlyAgent({
+      ...captured, locale, context,
+      model: clientModel({
+        resolution, meta: requestMeta, context, transport, locale,
+        allowedToolNames: captured.allowedToolNames,
+      }),
+    })
+  })()
 }
 
 /** Durable transport adapter; protocol and tool execution still use the same Runner. */
@@ -184,18 +197,20 @@ export async function runDurableReadOnlyAgentWithClientV1(
   const resolution = resolveRequestConfig(config, requestMeta)
   const transport = resolveAgentToolTransportV1({ config: resolution.config, preference })
   const capabilityProfile = getAIProviderCapabilityProfileV1(resolution.config.provider)
+  const locale = resolveReadOnlyAgentLocaleV1({ ...input, locale: input.locale ?? input.context.locale ?? input.context.contextGatewaySession?.locale ?? getLang() })
+  const captured = { ...runnerInput, locale, context: { ...input.context, locale }, allowedToolNames: [...input.allowedToolNames], limits: input.limits ? { ...input.limits } : undefined }
+  await prepareAgentToolPresentationV1(locale)
+  const baseAdapterVersion = transport === 'native-tools-v1' ? 'chat-client-native-tools-v1' : 'chat-client-text-json-v1'
   return await runDurableReadOnlyAgentV1({
-    ...runnerInput,
+    ...captured,
     model: clientModel({
-      resolution, meta: requestMeta, context: input.context, transport,
-      allowedToolNames: input.allowedToolNames,
+      resolution, meta: requestMeta, context: captured.context, transport, locale,
+      allowedToolNames: captured.allowedToolNames,
     }),
     executionBinding: {
       provider: resolution.config.provider,
       model: resolution.config.model,
-      adapterVersion: transport === 'native-tools-v1'
-        ? 'chat-client-native-tools-v1'
-        : 'chat-client-text-json-v1',
+      adapterVersion: baseAdapterVersion,
       capabilityProfileHash: await hashCanonicalValue(capabilityProfile),
     },
   })

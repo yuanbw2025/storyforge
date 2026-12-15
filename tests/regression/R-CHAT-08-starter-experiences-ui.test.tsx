@@ -3,6 +3,7 @@ import {act, createElement} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import StarterExperiences from '../../src/components/character-interaction/StarterExperiences'
 import * as starters from '../../src/lib/character-interaction/starter-experiences'
+import {changeLanguage} from '../../src/i18n'
 
 let host: HTMLDivElement, root: Root
 beforeEach(() => {vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); host = document.createElement('div'); document.body.append(host); root = createRoot(host)})
@@ -37,4 +38,29 @@ it('creates only once on double clicks and retries navigation without creating a
   expect(create).toHaveBeenCalledTimes(1)
   expect(navigate).toHaveBeenCalledTimes(2)
   expect(navigate).toHaveBeenLastCalledWith(scope)
+})
+
+it('switches the complete readonly starter preview with the setting and passes the current language to explicit creation', async () => {
+  const originalUrl = location.href, scope = {projectId: 1, worldId: 2, workId: 3}
+  const create = vi.spyOn(starters, 'createChatStarterDraftV1').mockResolvedValue({scope} as never)
+  history.replaceState(null, '', '/?i18nPreview=1')
+  try {
+    await changeLanguage('en')
+    await act(async () => root.render(createElement(StarterExperiences, {disabled: false, onCreated: vi.fn()})))
+    await act(async () => (host.querySelector('input') as HTMLInputElement).click())
+    await act(async () => host.querySelector('article button')!.dispatchEvent(new MouseEvent('click', {bubbles: true})))
+    expect(host.textContent).toContain('The Light Before the Tide')
+    expect(/\p{Script=Han}/u.test(host.textContent!)).toBe(false)
+    expect(create).not.toHaveBeenCalled()
+    await act(async () => {await changeLanguage('fr')})
+    expect(host.textContent).toContain('La lumière avant la marée')
+    expect(host.textContent).not.toContain('The Light Before the Tide')
+    expect(/\p{Script=Han}/u.test(host.textContent!)).toBe(false)
+    expect(create).not.toHaveBeenCalled()
+    await act(async () => (host.querySelector('.lf-action-primary') as HTMLButtonElement).click())
+    expect(create).toHaveBeenCalledExactlyOnceWith('tidal-light', 'fr')
+  } finally {
+    await act(async () => {await changeLanguage('zh-CN')})
+    history.replaceState(null, '', originalUrl)
+  }
 })

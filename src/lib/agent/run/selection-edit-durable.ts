@@ -1,10 +1,15 @@
+import { translatePromptUi } from '../../../i18n/prompt-library'
+import { getLang, translate, type LangCode } from '../../../i18n'
+import { isLangCode, SUPPORTED_LOCALES } from '../../../i18n/catalog'
+import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
+import { SelectionEditError } from '../../../i18n/selection-edit-error'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
-import type { AIConfig, Chapter, ChatMessage, WorkspaceScope } from '../../types'
+import type { AIConfig, Chapter, ChatMessage, WorkspaceScope, PromptTemplate } from '../../types'
 import type { AIRequestConfigResolution } from '../../ai/client'
 import { executeRegisteredAIEntryV1 } from '../formal-ai-entry'
 import {
-  buildSelectionEditPromptV1,
+  renderSelectionEditPromptV1,
   isSelectionEditActionV1,
   selectionPromptModuleKeyV1,
   type SelectionEditActionV1,
@@ -71,6 +76,8 @@ export interface SelectionEditCandidateV1 {
   promptModuleKey: string
   promptTemplateHash: string
   promptHash: string
+  /** Missing on original checkpoints; those retain the original Chinese wrapper contract. */
+  promptLocale?: LangCode
   outputText: string
   outputHash: string
   expectedContentHtml: string | null
@@ -121,9 +128,9 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], failure: 'candidateFields' | 'intentFields'): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw new SelectionEditError(failure)
   }
 }
 
@@ -167,13 +174,12 @@ async function exactContentHash(content: string): Promise<string> {
 async function readChapter(scope: WorkspaceScope, chapterId: number): Promise<Chapter & { id: number }> {
   const chapter = await db.chapters.get(chapterId)
   if (!chapter?.id || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('目标章节不存在或不属于当前 Work。')
+    throw new SelectionEditError('chapterScope')
   }
   return chapter as Chapter & { id: number }
 }
 
-function promptTemplateBody(action: SelectionEditActionV1) {
-  const template = usePromptStore.getState().getActive(selectionPromptModuleKeyV1(action))
+function promptTemplateBody(template: PromptTemplate) {
   return {
     moduleKey: template.moduleKey,
     name: template.name,
@@ -185,15 +191,17 @@ function promptTemplateBody(action: SelectionEditActionV1) {
   }
 }
 
-export async function promptSelectionEditEvidenceV1(action: SelectionEditActionV1, text: string, instruction?: string): Promise<{
+export async function promptSelectionEditEvidenceV1(action: SelectionEditActionV1, text: string, instruction?: string, locale: LangCode = getLang()): Promise<{
   messages: ChatMessage[]
   promptTemplateHash: string
   promptHash: string
 }> {
-  const messages = buildSelectionEditPromptV1(action, text, instruction)
+  await prepareBuiltinPromptLocale(locale)
+  const template = structuredClone(usePromptStore.getState().getActive(selectionPromptModuleKeyV1(action), locale))
+  const messages = renderSelectionEditPromptV1(action, text, template, locale, instruction)
   return {
     messages,
-    promptTemplateHash: await hashCanonicalValue(promptTemplateBody(action)),
+    promptTemplateHash: await hashCanonicalValue(promptTemplateBody(template)),
     promptHash: await hashCanonicalValue(messages),
   }
 }
@@ -204,12 +212,14 @@ export function validateSelectionEditTargetV1(selection: SelectionSnapshotV1, ac
     || !Number.isInteger(selection.to)
     || selection.from < 1
     || selection.to <= selection.from
-  ) throw new Error('局部编辑选区位置无效。')
+  ) throw new SelectionEditError('selectionRange')
   const text = selection.text.trim()
-  if (action === 'deai-full' ? !text.length : text.length < 6 || text.length >= 5_000) throw new Error('整章改写需要非空正文，局部处理需要选择 6～4999 个字符。')
-  if (!selection.sourceHtml.trim()) throw new Error('当前章节正文为空。')
+  if (action === 'deai-full') {
+    if (!text.length) throw new SelectionEditError('sourceEmpty')
+  } else if (text.length < 6 || text.length >= 5_000) throw new SelectionEditError('selectionLength')
+  if (!selection.sourceHtml.trim()) throw new SelectionEditError('sourceEmpty')
   if (!normalizeChapterText(selection.sourceHtml).includes(normalizeChapterText(text))) {
-    throw new Error('冻结选中文字不在当前章节正文中。')
+    throw new SelectionEditError('selectionNotInSource')
   }
 }
 
@@ -218,7 +228,7 @@ function assertPlainReplacementOnly(selection: SelectionSnapshotV1, outputText: 
   const selected = normalizeChapterText(selection.text)
   const output = normalizeChapterText(outputText)
   const expected = normalizeChapterText(expectedHtml)
-  if (!selected || !output) throw new Error('局部编辑范围预演缺少可验证文本。')
+  if (!selected || !output) throw new SelectionEditError('previewTextMissing')
   let cursor = 0
   let matched = false
   while (cursor <= source.length) {
@@ -230,7 +240,7 @@ function assertPlainReplacementOnly(selection: SelectionSnapshotV1, outputText: 
     }
     cursor = index + 1
   }
-  if (!matched) throw new Error('局部编辑范围预演改变了冻结选区之外的正文。')
+  if (!matched) throw new SelectionEditError('previewOutsideSelection')
 }
 
 export function parseSelectionModelOutputV1(
@@ -239,27 +249,25 @@ export function parseSelectionModelOutputV1(
   raw: string,
 ): string {
   const output = raw.trim()
-  if (!output) throw new Error('局部处理模型输出为空。')
-  if (/^```[\s\S]*```$/.test(output)) throw new Error('局部处理模型输出不得包含 Markdown 代码围栏。')
+  if (!output) throw new SelectionEditError('outputEmpty')
+  if (/^```[\s\S]*```$/.test(output)) throw new SelectionEditError('outputFenced')
   const sourceLength = countWords(sourceText)
   const outputLength = countWords(output)
-  if (!outputLength) throw new Error('局部处理模型输出没有有效文字。')
+  if (!outputLength) throw new SelectionEditError('outputNoText')
   if (action === 'check') {
-
     return output
   }
-  if (output === sourceText.trim()) throw new Error('局部编辑结果与原文完全相同。')
-
+  if (output === sourceText.trim()) throw new SelectionEditError('outputUnchanged')
   if (action === 'condense' && (outputLength >= sourceLength || outputLength < Math.max(1, Math.floor(sourceLength * 0.2)))) {
-    throw new Error('缩写结果未满足比原文更短且保留至少 20% 内容的硬边界。')
+    throw new SelectionEditError('condenseBounds')
   }
   if (action === 'expand' && (outputLength <= sourceLength || outputLength > Math.min(20_000, Math.max(sourceLength * 5, sourceLength + 1_000)))) {
-    throw new Error('扩写结果未满足比原文更长且不超过五倍的硬边界。')
+    throw new SelectionEditError('expandBounds')
   }
   if ((action === 'polish' || action === 'rewrite' || action === 'deai' || action === 'deai-full') && (
     outputLength < Math.max(1, Math.floor(sourceLength * 0.35))
     || outputLength > Math.max(sourceLength * 3, sourceLength + 500)
-  )) throw new Error('润色或改写结果超出原文字数的保真边界。')
+  )) throw new SelectionEditError('rewriteBounds')
   return output
 }
 
@@ -268,6 +276,7 @@ function contract(input: {
   worldGroupId: number | null
   chapterId: number
   action: SelectionEditActionV1
+  locale: LangCode
   maxInputTokens: number
 }) {
   const mode = modeFor(input.action)
@@ -276,8 +285,8 @@ function contract(input: {
   return {
     version: 1 as const,
     objective: mode === 'edit'
-      ? `对当前章节冻结选区执行 ${input.action}，等待作者确认后精确替换`
-      : '检查当前章节冻结选区并生成只读报告',
+      ? translate(input.locale, 'selectionEdit.objectiveEdit', { action: input.action === 'deai' || input.action === 'deai-full' ? translatePromptUi(input.locale, 'task_deAi') : translate(input.locale, `selectionEdit.actions.${input.action}`) })
+      : translate(input.locale, 'selectionEdit.objectiveCheck'),
     workflowKind: 'plan-execute' as const,
     scope: {
       projectId: input.scope.projectId,
@@ -326,7 +335,7 @@ function contract(input: {
 }
 
 async function parseCandidate(value: unknown): Promise<SelectionEditCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('局部编辑候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SelectionEditError('candidateInvalid')
   const row = value as Record<string, any>
   const keys = [
     'version', 'kind', 'portable', 'mode', 'projectId', 'workId', 'worldGroupId', 'chapterId', 'action',
@@ -335,7 +344,9 @@ async function parseCandidate(value: unknown): Promise<SelectionEditCandidateV1>
     'outputText', 'outputHash', 'expectedContentHtml', 'expectedContentHash', 'expectedTextHash',
     'expectedWordCount', 'candidateHash',
   ] as const
-  assertExactKeys(row, row.instruction === undefined ? keys : [...keys, 'instruction'], '局部编辑候选')
+  const selectionKeys = row.instruction === undefined ? keys : [...keys, 'instruction']
+  assertExactKeys(row, Object.prototype.hasOwnProperty.call(row, 'promptLocale') ? [...selectionKeys, 'promptLocale'] : selectionKeys, 'candidateFields')
+  if (Object.prototype.hasOwnProperty.call(row, 'promptLocale') && !isLangCode(row.promptLocale)) throw new SelectionEditError('invalidLocale')
   if (
     row.version !== 1
     || row.kind !== 'selection-edit-candidate'
@@ -358,7 +369,7 @@ async function parseCandidate(value: unknown): Promise<SelectionEditCandidateV1>
       row.selectedTextHash, row.sourceTextHash, row.sourceContentHash, row.contextManifestHash,
       row.contextInputHash, row.promptTemplateHash, row.promptHash, row.outputHash, row.candidateHash,
     ].every(isHash)
-  ) throw new Error('局部编辑候选检查点不完整。')
+  ) throw new SelectionEditError('candidateIncomplete')
   if (row.mode === 'edit') {
     if (
       typeof row.expectedContentHtml !== 'string'
@@ -366,25 +377,25 @@ async function parseCandidate(value: unknown): Promise<SelectionEditCandidateV1>
       || !isHash(row.expectedTextHash)
       || !Number.isInteger(row.expectedWordCount)
       || row.expectedWordCount < 0
-    ) throw new Error('局部编辑候选缺少正式正文意图。')
+    ) throw new SelectionEditError('candidateIntentMissing')
   } else if (
     row.expectedContentHtml !== null
     || row.expectedContentHash !== null
     || row.expectedTextHash !== null
     || row.expectedWordCount !== null
-  ) throw new Error('只读查漏候选不得包含正文写入意图。')
+  ) throw new SelectionEditError('reportHasIntent')
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('局部编辑候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SelectionEditError('candidateHashMismatch')
   if (
     await sha256Text(row.selectedText) !== row.selectedTextHash
     || await hashCanonicalValue({ outputText: row.outputText }) !== row.outputHash
     || row.promptModuleKey !== selectionPromptModuleKeyV1(row.action)
-  ) throw new Error('局部编辑候选内部证据不一致。')
+  ) throw new SelectionEditError('candidateEvidenceMismatch')
   if (row.mode === 'edit' && (
     await exactContentHash(row.expectedContentHtml) !== row.expectedContentHash
     || await hashChapterText(row.expectedContentHtml) !== row.expectedTextHash
     || countWords(htmlToPlainText(row.expectedContentHtml)) !== row.expectedWordCount
-  )) throw new Error('局部编辑候选正式正文证据不一致。')
+  )) throw new SelectionEditError('candidateContentMismatch')
   return row as SelectionEditCandidateV1
 }
 
@@ -395,19 +406,19 @@ async function parseState(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'selection-edit-adoption-intent') {
     const row = value as Record<string, any>
-    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], '局部编辑采纳意图')
+    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], 'intentFields')
     if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)) {
-      throw new Error('局部编辑采纳意图检查点无效。')
+      throw new SelectionEditError('intentInvalid')
     }
     const candidate = await parseCandidate(row.candidate)
-    if (candidate.mode !== 'edit') throw new Error('只读查漏报告不能生成采纳意图。')
+    if (candidate.mode !== 'edit') throw new SelectionEditError('reportCannotAdopt')
     const body = {
       version: 1 as const,
       kind: 'selection-edit-adoption-intent' as const,
       portable: false as const,
       candidate,
     }
-    if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('局部编辑采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== row.intentHash) throw new SelectionEditError('intentHashMismatch')
     return { candidate, intent: row as SelectionEditAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -415,7 +426,7 @@ async function parseState(value: unknown): Promise<{
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('局部编辑运行缺少可验证检查点。')
+  if (!checkpoint) throw new SelectionEditError('checkpointMissing')
   return parseState(checkpoint.resumePayload)
 }
 
@@ -431,12 +442,26 @@ function assertCandidateTarget(
     || snapshot.contract.scope.chapterIds?.length !== 1
     || snapshot.contract.scope.chapterIds[0] !== candidate.chapterId
     || (snapshot.run.worldGroupId ?? null) !== candidate.worldGroupId
-  ) throw new Error('局部编辑候选与当前 Work、World 或章节不匹配。')
+  ) throw new SelectionEditError('ownerMismatch')
 }
 
 async function currentPromptIsFresh(candidate: SelectionEditCandidateV1): Promise<boolean> {
-  const evidence = await promptSelectionEditEvidenceV1(candidate.action, candidate.selectedText, candidate.instruction)
-  return evidence.promptTemplateHash === candidate.promptTemplateHash && evidence.promptHash === candidate.promptHash
+  if (candidate.promptLocale !== undefined) {
+    await prepareBuiltinPromptLocale(candidate.promptLocale)
+    const evidence = await promptSelectionEditEvidenceV1(candidate.action, candidate.selectedText, candidate.instruction, candidate.promptLocale)
+    return evidence.promptTemplateHash === candidate.promptTemplateHash && evidence.promptHash === candidate.promptHash
+  }
+  // Older records did not save the display language. Verify their exact original
+  // body and request hashes without guessing a language or changing saved bytes.
+  // This is read-only compatibility verification, never a model fallback.
+  for (const locale of SUPPORTED_LOCALES) {
+    await prepareBuiltinPromptLocale(locale)
+    const template = structuredClone(usePromptStore.getState().getActive(selectionPromptModuleKeyV1(candidate.action), locale))
+    if (await hashCanonicalValue(promptTemplateBody(template)) !== candidate.promptTemplateHash) continue
+    const messages = renderSelectionEditPromptV1(candidate.action, candidate.selectedText, template, 'zh-CN', candidate.instruction)
+    if (await hashCanonicalValue(messages) === candidate.promptHash) return true
+  }
+  return false
 }
 
 async function currentContentState(scope: WorkspaceScope, candidate: SelectionEditCandidateV1) {
@@ -468,12 +493,12 @@ async function finalizeCheck(input: {
   const id = SELECTION_CHECK_STEP_ID_V1
   if (!await currentPromptIsFresh(input.candidate)) {
     await pauseUnsafeRun(input.scope, snapshot, 'selection-check-prompt-stale', input.authority)
-    throw new Error('局部查漏 Prompt 已变化，旧报告不能签发当前回执。')
+    throw new SelectionEditError('reportPromptStale')
   }
   const state = await currentContentState(input.scope, input.candidate)
   if (!state.sourceMatches) {
     await pauseUnsafeRun(input.scope, snapshot, 'selection-check-source-stale', input.authority)
-    throw new Error('章节正文已变化，旧查漏报告不能签发当前回执。')
+    throw new SelectionEditError('reportSourceStale')
   }
   if (snapshot.projection.steps[id]?.status === 'running') {
     snapshot = await write(snapshot, 'step.succeeded', {
@@ -522,6 +547,7 @@ export async function generateSelectionEditCandidateV1(input: {
   chapterId: number
   action: SelectionEditActionV1
   selection: SelectionSnapshotV1
+  locale?: LangCode
   instruction?: string
   previewReplacement?: PreviewReplacement
   aiConfig?: AIConfig
@@ -533,25 +559,32 @@ export async function generateSelectionEditCandidateV1(input: {
   onRunPrepared?: (runId: number) => Promise<void>
   onDurableBoundary?: (boundary: SelectionEditBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: SelectionEditCandidateV1 }> {
-  if (!isSelectionEditActionV1(input.action)) throw new Error('未知的局部编辑动作。')
-  validateSelectionEditTargetV1(input.selection, input.action)
-  if (input.action !== 'check' && !input.previewReplacement) throw new Error('局部编辑缺少富文本范围预演器。')
-  const chapter = await readChapter(input.scope, input.chapterId)
-  if (chapter.content !== input.selection.sourceHtml) throw new Error('编辑器正文尚未保存或已变化，请保存后重新选择。')
-  const workId = input.scope.workId
-  if (!Number.isInteger(workId)) throw new Error('局部编辑需要明确的 Work 作用域。')
-  const id = stepId(input.action)
-  const authority = input.authority
-  const maxInputTokens = input.action === 'deai-full' ? Math.max(8_000, input.selection.text.length * 2) : 8_000
-  const write = selectionWriter(input)
+  const request = { ...input, scope: { ...input.scope }, selection: { ...input.selection } }
+  const locale = request.locale ?? getLang()
+  if (!isLangCode(locale)) throw new SelectionEditError('invalidLocale')
+  if (!isSelectionEditActionV1(request.action)) throw new SelectionEditError('unknownAction')
+  validateSelectionEditTargetV1(request.selection, request.action)
+  if (request.action !== 'check' && !request.previewReplacement) throw new SelectionEditError('previewMissing')
+  await prepareBuiltinPromptLocale(locale)
+  const chapter = await readChapter(request.scope, request.chapterId)
+  if (chapter.content !== request.selection.sourceHtml) throw new SelectionEditError('sourceUnsaved')
+  const workId = request.scope.workId
+  if (!Number.isInteger(workId)) throw new SelectionEditError('workMissing')
+  // Resolve the complete request before opening a run; missing translations cannot leave a half-started run.
+  const prompt = await promptSelectionEditEvidenceV1(request.action, request.selection.text, request.instruction, locale)
+  const id = stepId(request.action)
+  const authority = request.authority
+  const maxInputTokens = request.action === 'deai-full' ? Math.max(8_000, request.selection.text.length * 2) : 8_000
+  const write = selectionWriter(request)
   let snapshot = await createAgentRunV1({
-    scope: input.scope,
-    worldGroupId: input.worldGroupId,
+    scope: request.scope,
+    worldGroupId: request.worldGroupId,
     contract: contract({
-      scope: input.scope,
-      worldGroupId: input.worldGroupId,
-      chapterId: input.chapterId,
-      action: input.action,
+      scope: request.scope,
+      worldGroupId: request.worldGroupId,
+      chapterId: request.chapterId,
+      action: request.action,
+      locale,
       maxInputTokens,
     }),
     ...(authority && { initialize: { tables: [], async record(created, transaction) {
@@ -559,31 +592,31 @@ export async function generateSelectionEditCandidateV1(input: {
       return created
     } } }),
   })
-  await input.onRunPrepared?.(snapshot.run.id)
+  await request.onRunPrepared?.(snapshot.run.id)
   snapshot = await write(snapshot, 'step.scheduled', { stepId: id })
   snapshot = await write(snapshot, 'step.started', { stepId: id, attempt: 1 })
 
   const assembled = await assembleContext({
-    projectId: input.scope.projectId,
-    scope: input.scope,
-    worldGroupId: input.worldGroupId,
-    chapterId: input.chapterId,
+    projectId: request.scope.projectId,
+    scope: request.scope,
+    worldGroupId: request.worldGroupId,
+    chapterId: request.chapterId,
     sourceKeys: [...SOURCE_KEYS],
-    manualSourceText: input.selection.text,
+    manualSourceText: request.selection.text,
     inputBudgetMaxTokens: maxInputTokens,
   })
-  if (assembled.included.length !== 1 || assembled.included[0] !== 'manualText' || assembled.text !== input.selection.text) {
-    throw new Error('局部编辑必须且只能完整读取冻结选中文字。')
+  if (assembled.included.length !== 1 || assembled.included[0] !== 'manualText' || assembled.text !== request.selection.text) {
+    throw new SelectionEditError('contextIncomplete')
   }
   const manifest = await createContextManifestFromAssemblyV1({
     runId: snapshot.run.id,
     stepId: id,
     attempt: 1,
-    projectId: input.scope.projectId,
-    worldGroupId: input.worldGroupId,
+    projectId: request.scope.projectId,
+    worldGroupId: request.worldGroupId,
     declaredSourceKeys: [...SOURCE_KEYS],
     assembled,
-    boundary: { chapterId: input.chapterId },
+    boundary: { chapterId: request.chapterId },
     readerVersion: 'selection-edit-manual-text-v1',
   })
   snapshot = await write(snapshot, 'context.assembled', {
@@ -591,7 +624,6 @@ export async function generateSelectionEditCandidateV1(input: {
     attempt: 1,
     manifestHash: manifest.manifestHash,
   })
-  const prompt = await promptSelectionEditEvidenceV1(input.action, assembled.text, input.instruction)
   snapshot = await write(snapshot, 'model.requested', {
     stepId: id,
     attempt: 1,
@@ -599,25 +631,29 @@ export async function generateSelectionEditCandidateV1(input: {
   })
   let raw: string
   try {
-    await input.onDurableBoundary?.('model.requested', snapshot)
-    input.signal?.throwIfAborted()
+    await request.onDurableBoundary?.('model.requested', snapshot)
+    request.signal?.throwIfAborted()
     const transport = { beforeModelDispatch: async () => {
-      if ((await readChapter(input.scope, input.chapterId)).content !== input.selection.sourceHtml) throw new Error('发送前章节正文已变化。')
-      if ((await promptSelectionEditEvidenceV1(input.action, assembled.text, input.instruction)).promptHash !== prompt.promptHash) throw new Error('发送前请选择当前 Prompt。')
-      await input.beforeDispatch?.()
+      if ((await readChapter(request.scope, request.chapterId)).content !== request.selection.sourceHtml) throw new SelectionEditError('sourceChangedBeforeDispatch')
+      if ((await promptSelectionEditEvidenceV1(request.action, assembled.text, request.instruction, locale)).promptHash !== prompt.promptHash)
+        throw new SelectionEditError('promptStale')
+      await request.beforeDispatch?.()
     } }
-    const config = input.aiConfig!
-    const meta = { projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const, transportRetryPolicy: 'none' as const }
-    if (input.runAI) raw = await input.runAI(prompt.messages)
-    else if (input.action === 'check') raw = await executeRegisteredAIEntryV1('prose.selection.audit', prompt.messages, config,
-      { ...meta, category: 'chapter.toolbar' }, input.signal, transport, undefined, input.resolution)
-    else if (input.action === 'deai' || input.action === 'deai-full') raw = await executeRegisteredAIEntryV1('prose.selection.execute', prompt.messages, config,
-      { ...meta, category: 'chapter.deai' }, input.signal, transport, undefined, input.resolution)
+    const config = request.aiConfig!
+    const meta = {
+          projectId: request.scope.projectId,
+          contextOverflowPolicy: 'reject' as const,
+        transportRetryPolicy: 'none' as const }
+    if (request.runAI) raw = await request.runAI(prompt.messages)
+    else if (request.action === 'check') raw = await executeRegisteredAIEntryV1('prose.selection.audit', prompt.messages, config,
+      { ...meta, category: 'chapter.toolbar' }, request.signal, transport, undefined, request.resolution)
+    else if (request.action === 'deai' || request.action === 'deai-full') raw = await executeRegisteredAIEntryV1('prose.selection.execute', prompt.messages, config,
+      { ...meta, category: 'chapter.deai' }, request.signal, transport, undefined, request.resolution)
     else raw = await executeRegisteredAIEntryV1('prose.selection.execute', prompt.messages, config,
-      { ...meta, category: 'chapter.toolbar' }, input.signal, transport, undefined, input.resolution)
-    input.signal?.throwIfAborted()
+      { ...meta, category: 'chapter.toolbar' }, request.signal, transport, undefined, request.resolution)
+    request.signal?.throwIfAborted()
   } catch (error) {
-    if (!input.signal?.aborted) await pauseUnsafeRun(input.scope, snapshot, 'selection-edit-model-outcome-unknown', authority)
+    if (!request.signal?.aborted) await pauseUnsafeRun(request.scope, snapshot, 'selection-edit-model-outcome-unknown', authority)
     throw error
   }
   snapshot = await write(snapshot, 'model.responded', {
@@ -626,27 +662,27 @@ export async function generateSelectionEditCandidateV1(input: {
     outputHash: await hashCanonicalValue({ raw }),
   })
   try {
-    if (raw.trim()) ({ snapshot } = await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, artifactKind: 'raw-response',
+    if (raw.trim()) ({ snapshot } = await recordAgentRunArtifactV1({ scope: request.scope, runId: snapshot.run.id, artifactKind: 'raw-response',
       content: raw, stepId: id, attempt: 1, expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority: authority?.assertCommitAuthority }))
-    await input.onDurableBoundary?.('model.responded', snapshot)
+    await request.onDurableBoundary?.('model.responded', snapshot)
   } catch (error) {
-    await pauseUnsafeRun(input.scope, snapshot, 'selection-edit-model-result-uncheckpointed', authority)
+    await pauseUnsafeRun(request.scope, snapshot, 'selection-edit-model-result-uncheckpointed', authority)
     throw error
   }
 
   let outputText: string
   let expectedContentHtml: string | null = null
   try {
-    outputText = parseSelectionModelOutputV1(input.action, input.selection.text, raw)
-    if (input.action !== 'check') {
-      expectedContentHtml = await input.previewReplacement!({ selection: input.selection, outputText })
-      if (!expectedContentHtml?.trim() || expectedContentHtml === input.selection.sourceHtml) {
-        throw new Error('局部编辑范围预演没有产生有效正文变化。')
+    outputText = parseSelectionModelOutputV1(request.action, request.selection.text, raw)
+    if (request.action !== 'check') {
+      expectedContentHtml = await request.previewReplacement!({ selection: request.selection, outputText })
+      if (!expectedContentHtml?.trim() || expectedContentHtml === request.selection.sourceHtml) {
+        throw new SelectionEditError('previewUnchanged')
       }
       if (!normalizeChapterText(expectedContentHtml).includes(normalizeChapterText(outputText))) {
-        throw new Error('局部编辑范围预演未包含模型输出。')
+        throw new SelectionEditError('previewMissingOutput')
       }
-      assertPlainReplacementOnly(input.selection, outputText, expectedContentHtml)
+      assertPlainReplacementOnly(request.selection, outputText, expectedContentHtml)
     }
   } catch (error) {
     snapshot = await write(snapshot, 'step.failed', {
@@ -661,30 +697,31 @@ export async function generateSelectionEditCandidateV1(input: {
     throw error
   }
 
-  const sourceTextHash = await hashChapterText(input.selection.sourceHtml)
+  const sourceTextHash = await hashChapterText(request.selection.sourceHtml)
   const expectedTextHash = expectedContentHtml == null ? null : await hashChapterText(expectedContentHtml)
   const body = {
     version: 1 as const,
     kind: 'selection-edit-candidate' as const,
     portable: false as const,
-    mode: modeFor(input.action),
-    projectId: input.scope.projectId,
+    mode: modeFor(request.action),
+    projectId: request.scope.projectId,
     workId: workId!,
-    worldGroupId: input.worldGroupId,
-    chapterId: input.chapterId,
-    action: input.action,
-    ...(input.instruction !== undefined && { instruction: input.instruction }),
-    from: input.selection.from,
-    to: input.selection.to,
-    selectedText: input.selection.text,
-    selectedTextHash: await sha256Text(input.selection.text),
+    worldGroupId: request.worldGroupId,
+    chapterId: request.chapterId,
+    action: request.action,
+    ...(request.instruction !== undefined && { instruction: request.instruction }),
+    from: request.selection.from,
+    to: request.selection.to,
+    selectedText: request.selection.text,
+    selectedTextHash: await sha256Text(request.selection.text),
     sourceTextHash,
-    sourceContentHash: await exactContentHash(input.selection.sourceHtml),
+    sourceContentHash: await exactContentHash(request.selection.sourceHtml),
     contextManifestHash: manifest.manifestHash,
     contextInputHash: await hashCanonicalValue({ text: assembled.text, sourceEvidence: assembled.sourceEvidence }),
-    promptModuleKey: selectionPromptModuleKeyV1(input.action),
+    promptModuleKey: selectionPromptModuleKeyV1(request.action),
     promptTemplateHash: prompt.promptTemplateHash,
     promptHash: prompt.promptHash,
+    promptLocale: locale,
     outputText,
     outputHash: await hashCanonicalValue({ outputText }),
     expectedContentHtml,
@@ -694,20 +731,20 @@ export async function generateSelectionEditCandidateV1(input: {
   }
   const candidate = { ...body, candidateHash: await hashCanonicalValue(body) }
   const checkpoint = await createAgentRunCheckpointV1({
-    scope: input.scope,
+    scope: request.scope,
     runId: snapshot.run.id,
     resumePayload: candidate,
     assertCommitAuthority: authority?.assertCommitAuthority,
   })
   snapshot = checkpoint.snapshot
-  await input.onDurableBoundary?.('candidate.checkpoint', snapshot)
+  await request.onDurableBoundary?.('candidate.checkpoint', snapshot)
   snapshot = await write(snapshot, 'candidate.persisted', {
     stepId: id,
     attempt: 1,
     candidateHash: candidate.candidateHash,
     requiresConfirmation: true,
   })
-  await input.onDurableBoundary?.('candidate.persisted', snapshot)
+  await request.onDurableBoundary?.('candidate.persisted', snapshot)
   return { snapshot, candidate }
 }
 
@@ -720,7 +757,7 @@ async function repairCandidateEventIfNeeded(
   const id = stepId(candidate.action)
   const step = snapshot.projection.steps[id]
   if (step?.candidateHash) return snapshot
-  if (step?.status !== 'running') throw new Error('局部编辑候选事件无法安全重建。')
+  if (step?.status !== 'running') throw new SelectionEditError('eventUnsafe')
   return append(scope, snapshot, 'candidate.persisted', {
     stepId: id,
     attempt: 1,
@@ -735,21 +772,21 @@ export async function readSelectionEditRunV1(scope: WorkspaceScope, runId: numbe
   const expectedSkill = binding?.stepId === SELECTION_EDIT_STEP_ID_V1 ? 'prose.selection-edit'
     : binding?.stepId === SELECTION_CHECK_STEP_ID_V1 ? 'prose.selection-check' : null
   if (!expectedSkill || binding.skillId !== expectedSkill || others.length || snapshot.contract.scope.chapterIds?.length !== 1) {
-    throw new Error('指定任务不是当前章节的原生选区编辑。')
+    throw new SelectionEditError('selectionRunMismatch')
   }
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   const state = checkpoint ? await parseState(checkpoint.resumePayload) : null
   if (state) {
     assertCandidateTarget(scope, snapshot, state.candidate)
     const step = snapshot.projection.steps[binding.stepId]
-    if (step?.candidateHash && step.candidateHash !== state.candidate.candidateHash) throw new Error('候选与原生运行序号不一致。')
+    if (step?.candidateHash && step.candidateHash !== state.candidate.candidateHash) throw new SelectionEditError('candidateRunMismatch')
   }
   return { snapshot, candidate: state?.candidate ?? null, intent: state?.intent ?? null }
 }
 
 export async function restoreSelectionEditCandidateV1(scope: WorkspaceScope, runId: number, authority?: SelectionEditAuthorityV1) {
   const { snapshot, candidate } = await readSelectionEditRunV1(scope, runId)
-  if (!candidate) throw new Error('原模型结果没有可验证候选，无权重新发起。')
+  if (!candidate) throw new SelectionEditError('noVerifiedCandidate')
   return repairCandidateEventIfNeeded(scope, snapshot, candidate, authority)
 }
 
@@ -793,7 +830,7 @@ export async function acknowledgeSelectionCheckReportV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate } = await latestState(input.scope, input.runId)
   assertCandidateTarget(input.scope, snapshot, candidate)
-  if (candidate.mode !== 'check') throw new Error('正文编辑候选不能作为只读查漏报告关闭。')
+  if (candidate.mode !== 'check') throw new SelectionEditError('editCannotCloseReport')
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) {
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   }
@@ -805,7 +842,7 @@ export async function acknowledgeSelectionCheckReportV1(input: {
     })
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
   } else if (!['running', 'verifying'].includes(snapshot.projection.state)
-    || snapshot.projection.steps[SELECTION_CHECK_STEP_ID_V1]?.confirmation !== 'adopt') throw new Error('局部查漏报告不在可确认状态。')
+    || snapshot.projection.steps[SELECTION_CHECK_STEP_ID_V1]?.confirmation !== 'adopt') throw new SelectionEditError('reportNotConfirmable')
   snapshot = await finalizeCheck({ ...input, snapshot, candidate })
   return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash! }
 }
@@ -853,9 +890,7 @@ async function assertFreshBeforeWrite(
     candidateHash: candidate.candidateHash,
     reason: state.sourceMatches ? 'selection-edit-prompt-changed' : 'selection-edit-source-changed',
   }, authority)
-  throw Object.assign(new Error(state.sourceMatches
-    ? '局部编辑 Prompt 已变化，请重新生成。'
-    : '章节正文或格式已变化，请重新选择并生成。'), { snapshot: next })
+  throw Object.assign(new SelectionEditError(state.sourceMatches ? 'promptStale' : 'sourceStale'), { snapshot: next })
 }
 
 export async function adoptSelectionEditCandidateV1(input: {
@@ -877,7 +912,7 @@ export async function adoptSelectionEditCandidateV1(input: {
   assertCandidateTarget(input.scope, snapshot, candidate)
   if (candidate.mode !== 'edit' || candidate.expectedContentHtml == null || candidate.expectedContentHash == null
     || candidate.expectedTextHash == null || candidate.expectedWordCount == null) {
-    throw new Error('只读查漏报告不能采纳为正文。')
+    throw new SelectionEditError('checkCannotWrite')
   }
   const completedState = await currentContentState(input.scope, candidate)
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
@@ -894,7 +929,7 @@ export async function adoptSelectionEditCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'selection-edit-terminal-evidence-stale',
       })
-      throw new Error('局部编辑完成回执已过期；正文或 Prompt 在终验后发生变化。')
+      throw new SelectionEditError('receiptStale')
     }
     return {
       snapshot,
@@ -929,7 +964,7 @@ export async function adoptSelectionEditCandidateV1(input: {
     })
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
   } else if (snapshot.projection.steps[SELECTION_EDIT_STEP_ID_V1]?.confirmation !== 'adopt' || !intent) {
-    throw new Error('局部编辑候选不在可恢复采纳状态。')
+    throw new SelectionEditError('adoptionNotRecoverable')
   }
   if (!snapshot.events.some(event => event.type === 'adoption.started' && event.payload.stepId === SELECTION_EDIT_STEP_ID_V1
     && event.payload.candidateHash === candidate.candidateHash && event.payload.intentHash === intent.intentHash)) {
@@ -965,13 +1000,13 @@ export async function adoptSelectionEditCandidateV1(input: {
         },
       })
       if (!result.written.some(row => row.id === candidate.chapterId && row.fields.includes('content'))) {
-        throw new Error(result.skipped[0]?.reason ?? '局部编辑候选未写入章节。')
+        throw new SelectionEditError('candidateNotWritten', undefined, result.skipped[0]?.reason === undefined ? undefined : new Error(result.skipped[0].reason))
       }
       current = await currentContentState(input.scope, candidate)
     }
     if (!current.expectedMatches) {
       await pauseUnsafeRun(input.scope, snapshot, 'selection-edit-formal-state-diverged', input.authority)
-      throw new Error('局部编辑正式正文与冻结意图不一致。')
+      throw new SelectionEditError('formalIntentMismatch')
     }
     const authority = input.authority
     demotedFacts = (await propagateChapterEditStale(input.scope, candidate.chapterId, authority && {
@@ -995,12 +1030,12 @@ export async function adoptSelectionEditCandidateV1(input: {
   current = await currentContentState(input.scope, candidate)
   if (!current.expectedMatches || !await currentPromptIsFresh(candidate)) {
     await pauseUnsafeRun(input.scope, snapshot, 'selection-edit-terminal-evidence-stale', input.authority)
-    throw new Error('正式写入后正文或 Prompt 发生变化，本次回执不会通过终验。')
+    throw new SelectionEditError('postWriteStale')
   }
   if (await hashChapterText(current.chapter.content ?? '') !== candidate.expectedTextHash
     || current.chapter.wordCount !== candidate.expectedWordCount) {
     await pauseUnsafeRun(input.scope, snapshot, 'selection-edit-post-state-mismatch', input.authority)
-    throw new Error('局部编辑正文文本或字数与冻结意图不一致。')
+    throw new SelectionEditError('textMeasureMismatch')
   }
   if (snapshot.projection.steps[SELECTION_EDIT_STEP_ID_V1]?.status === 'running') {
     snapshot = await write(snapshot, 'step.succeeded', {
@@ -1054,7 +1089,7 @@ export async function rejectSelectionEditCandidateV1(input: {
   const { candidate } = await latestState(input.scope, input.runId)
   assertCandidateTarget(input.scope, snapshot, candidate)
   if (candidate.mode !== 'edit' || snapshot.projection.state !== 'awaiting_confirmation') {
-    throw new Error('局部编辑候选不在等待确认状态。')
+    throw new SelectionEditError('candidateNotAwaiting')
   }
   snapshot = await write(snapshot, 'confirmation.recorded', {
     stepId: SELECTION_EDIT_STEP_ID_V1,
@@ -1071,9 +1106,9 @@ export async function abandonSelectionEditRunV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   const { snapshot } = await readSelectionEditRunV1(input.scope, input.runId)
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
-    throw new Error('局部编辑运行不在可放弃状态。')
+    throw new SelectionEditError('cannotAbandonRun')
   }
   const step = snapshot.projection.steps[SELECTION_EDIT_STEP_ID_V1]
-  if (step?.confirmation === 'adopt') throw new Error('此候选已开始正式采纳，请先核对原写入与回执。')
+  if (step?.confirmation === 'adopt') throw new SelectionEditError('adoptionAlreadyStarted')
   return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-selection-edit', operationFingerprint: input.authority?.operationFingerprint }, input.authority)
 }

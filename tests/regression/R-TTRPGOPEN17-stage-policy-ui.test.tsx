@@ -1,6 +1,8 @@
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest'
+import { beforeAll, beforeEach, afterEach, describe, it, expect, vi } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { readPreparedProjectCopy } from '../../src/i18n/project-copy-value'
 import TtrpgOpenAuthoringEditor from '../../src/components/ttrpg/TtrpgOpenAuthoringEditor'
 import TtrpgOpenBriefReview from '../../src/components/ttrpg/TtrpgOpenBriefReview'
 import { defaultTtrpgSettingsV2 } from '../../src/lib/ttrpg/authoring-contract-v2'
@@ -9,6 +11,7 @@ import type { ProductProductionBriefV3 } from '../../src/lib/types'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 describe('R-TTRPGOPEN17 author stage policy controls and frozen review', () => {
+  beforeAll(() => prepareProjectCopyLocale('en'))
   let root: Root, host: HTMLDivElement
   beforeEach(() => { host = document.createElement('div'); document.body.append(host); root = createRoot(host) })
   afterEach(async () => { await act(async () => root.unmount()); host.remove() })
@@ -18,6 +21,17 @@ describe('R-TTRPGOPEN17 author stage policy controls and frozen review', () => {
     s.openAuthoring = initializeTtrpgOpenAuthoringPoliciesV1(s.openAuthoring)
     return s
   }
+  it('explicit policy initialization reads the selected language and preserves existing author policy text', () => {
+    const s = settings(), original = { ...s.openAuthoring, stageClosurePolicy: null }
+    const initialized = initializeTtrpgOpenAuthoringPoliciesV1(original, 'en')
+    expect(initialized.stageClosurePolicy!.triggers[0].summaryPrompt)
+      .toBe(readPreparedProjectCopy('en').text('/source_8e806243fa88e568154c1894'))
+    expect(original.stageClosurePolicy).toBeNull()
+    initialized.stageClosurePolicy!.triggers[0].summaryPrompt = '作者保留的说明 {custom} e\u0301'
+    expect(initializeTtrpgOpenAuthoringPoliciesV1(initialized, 'fr'))
+      .toEqual(initializeTtrpgOpenAuthoringPoliciesV1(initialized))
+    expect(initialized.stageClosurePolicy!.triggers[0].summaryPrompt).toBe('作者保留的说明 {custom} e\u0301')
+  })
   it('edits the explicit turn trigger without altering its separate maximum or the original draft object', async () => {
     const s = settings(), before = structuredClone(s.openAuthoring), changed = vi.fn()
     await act(async () => root.render(createElement(TtrpgOpenAuthoringEditor, { value: s.openAuthoring, onChange: changed })))

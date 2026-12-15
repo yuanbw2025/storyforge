@@ -8,6 +8,10 @@ import ChatMedia, {ChatImage, ChatMediaGallery} from '../../src/components/chara
 import * as source from '../../src/lib/product-production/preview-source'
 import {readProductRuntimeState} from '../../src/lib/character-interaction/runtime-api'
 import {seedChatMediaPlayerFixture} from '../helpers/chat-media-fixture'
+import {changeLanguage, setLang} from '../../src/i18n'
+import {projectCopyTranslator} from '../../src/i18n/project-copy'
+import {ProjectCopyError} from '../../src/i18n/project-copy-value'
+import * as visualRuntime from '../../src/lib/character-interaction/runtime-visuals'
 
 let host: HTMLDivElement, root: Root, view: ChatMediaView
 const made = vi.fn(), revoked = vi.fn()
@@ -23,7 +27,7 @@ beforeEach(async () => {
   vi.stubGlobal('URL', class extends URL {static createObjectURL = made; static revokeObjectURL = revoked})
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
 })
-afterEach(async () => {await act(async () => root.unmount()); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close()})
+afterEach(async () => {await act(async () => root.unmount()); host.remove(); setLang('zh-CN'); window.history.replaceState(null, '', '/'); vi.unstubAllEnvs(); vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close()})
 async function playable() {
   const f = await seedChatMediaPlayerFixture()
   await store.getState().load(f.scope, null)
@@ -41,6 +45,34 @@ async function settled(check: () => void) {
   }
 }
 async function loaded() {await settled(() => expect(view.background).not.toBeNull())}
+
+it('keeps fixed runtime errors native after a language switch and leaves unknown author diagnostics exact', async () => {
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  expect(await changeLanguage('en')).toBe(true)
+  const f = await seedChatMediaPlayerFixture({dynamic: true})
+  await store.getState().load(f.scope, null)
+  const id = await store.getState().start(f.releaseId)
+  const props = {scope: f.scope, session: (await db.productRuntimeSessions.get(id))!, interaction: (await readProductRuntimeState(id)).interaction!, enabled: true}
+  const key = '/source_9101b63d6ae7b292f3eab845'
+  const generate = vi.spyOn(visualRuntime, 'generateChatRuntimeVisualsV1').mockRejectedValueOnce(new ProjectCopyError(key, '画面暂不可用，可继续聊天'))
+  await render(props); await settled(() => expect(view.runtime).toBeDefined())
+  expect(generate).not.toHaveBeenCalled()
+  await act(async () => view.runtime!.update())
+  await settled(() => expect(view.runtime?.issue).toBe(projectCopyTranslator('en').text(key)))
+  await act(async () => {expect(await changeLanguage('de')).toBe(true)})
+  await settled(() => expect(view.runtime?.issue).toBe(projectCopyTranslator('de').text(key)))
+  expect(generate).toHaveBeenCalledTimes(1)
+  const author = 'Author diagnostic 原文 {keep} 😀'
+  let reads = 0
+  const cause = new Error()
+  Object.defineProperty(cause, 'message', {get() {reads++; return author}})
+  generate.mockRejectedValueOnce(cause)
+  await act(async () => view.runtime!.update())
+  await settled(() => expect(view.runtime?.issue).toBe(author))
+  await act(async () => {expect(await changeLanguage('en')).toBe(true)})
+  await settled(() => expect(view.runtime?.issue).toBe(author))
+  expect(reads).toBe(1); expect(generate).toHaveBeenCalledTimes(2)
+}, 20000)
 
 it('shows frozen avatars and only present portraits; old text-only saves clear images immediately', async () => {
   const {f, props} = await playable(), worlds = await db.worldReleases.toArray()

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { HarnessFailureClassV1 } from './run/harness-failure'
 
 export const HARNESS_FAULT_POINTS_V1 = [
@@ -50,9 +51,9 @@ export class HarnessInjectedFaultV1 extends Error {
 export function configureHarnessFaultInjectionV1(
   points: readonly HarnessFaultPointV1[],
 ): void {
-  if (!available()) throw new Error('生产环境禁止启用 Harness 故障注入')
+  if (!available()) throw new SfProjectCopyError("/source_a643e737f35f3118e0bb7e88", '生产环境禁止启用 Harness 故障注入')
   const allowed = new Set<string>(HARNESS_FAULT_POINTS_V1)
-  if (points.some(point => !allowed.has(point))) throw new Error('Harness 故障注入点无效')
+  if (points.some(point => !allowed.has(point))) throw new SfProjectCopyError("/source_005cd488024419308ef84334", 'Harness 故障注入点无效')
   enabled.clear()
   points.forEach(point => enabled.add(point))
 }
@@ -63,6 +64,6 @@ export function maybeInjectHarnessFaultV1(point: HarnessFaultPointV1): void {
 }
 
 export function resetHarnessFaultInjectionV1(): void {
-  if (!available()) throw new Error('生产环境禁止重置 Harness 故障注入')
+  if (!available()) throw new SfProjectCopyError("/source_972df563714d19622ed41fdd", '生产环境禁止重置 Harness 故障注入')
   enabled.clear()
 }

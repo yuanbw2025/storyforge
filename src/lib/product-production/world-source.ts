@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   openWorldSemanticResourceCatalogV1,
   readWorldSemanticResourceV1,
@@ -86,15 +87,15 @@ export function resolveProductProductionWorldCompilationDescriptorsV2(input: {
 }): WorldCatalogDescriptorV2[] {
   const selectedKeys = new Set(input.selection.resourceKeys)
   if (selectedKeys.size !== input.selection.resourceKeys.length) {
-    throw new Error('[product-production-world-source] selection resourceKeys 重复')
+    throw new SfProjectCopyError("/source_4ce0296c37f0fac627ce7049", '[product-production-world-source] selection resourceKeys 重复')
   }
   const descriptorByKey = new Map(input.descriptors.map(descriptor => [descriptor.resourceKey, descriptor]))
   if ([...selectedKeys].some(key => !descriptorByKey.has(key))) {
-    throw new Error('[product-production-world-source] selection 含冻结世界之外的资源')
+    throw new SfProjectCopyError("/source_719bedb97d5ae311cd451db8", '[product-production-world-source] selection 含冻结世界之外的资源')
   }
   if (input.descriptors.some(descriptor => descriptor.worldSemantic?.narrative)) {
     if (input.descriptors.some(descriptor => descriptor.worldSemantic?.narrative?.resolverVersion !== 'narrative-neutral-closure-v1')) {
-      throw new Error('[product-production-world-source] 叙事目录版本混合或不受支持')
+      throw new SfProjectCopyError("/source_d8095af22bd47b7e4b0b9aeb", '[product-production-world-source] 叙事目录版本混合或不受支持')
     }
     const characters = new Set(input.descriptors.filter(descriptor => selectedKeys.has(descriptor.resourceKey)
       && descriptor.kind === 'character').map(descriptor => descriptor.resourceKey))
@@ -105,10 +106,10 @@ export function resolveProductProductionWorldCompilationDescriptorsV2(input: {
     }
     const pending = [...required]
     while (pending.length) {
-      if (required.size > 500) throw new Error('[product-production-world-source] 叙事依赖闭包超过 500 项，必须调整选择')
+      if (required.size > 500) throw new SfProjectCopyError("/source_f0fc23a1e10fda1699000111", '[product-production-world-source] 叙事依赖闭包超过 500 项，必须调整选择')
       const descriptor = descriptorByKey.get(pending.pop()!)!
       for (const key of descriptor.worldSemantic!.narrative!.requiredResourceKeys) {
-        if (!descriptorByKey.has(key)) throw new Error('[product-production-world-source] 必需叙事依赖不可读，不能静默缩小选择')
+        if (!descriptorByKey.has(key)) throw new SfProjectCopyError("/source_32f59ee160f7d5a498854f3c", '[product-production-world-source] 必需叙事依赖不可读，不能静默缩小选择')
         if (!required.has(key)) { required.add(key); pending.push(key) }
       }
     }
@@ -309,7 +310,7 @@ async function prepareChatSourceProjection(input: {
   // remain in the catalog, without becoming extra AI viewpoints.
   const characters = (input.selection.roleBindings.characters ?? input.selection.roleBindings.participants ?? []).slice(0, 8)
   const players = input.selection.roleBindings.chatPlayer ?? []
-  if (players.length > 1 || players.some(key => characters.includes(key))) throw new Error('玩家人物必须是一个独立的冻结来源')
+  if (players.length > 1 || players.some(key => characters.includes(key))) throw new SfProjectCopyError("/source_ce22e0e4becba10ceb5f1afd", '玩家人物必须是一个独立的冻结来源')
   if (!characters.length && !input.privateCharacters.length) return undefined
   return (await import('../character-interaction/source-projection')).createChatSourceProjectionDraftV1({
     worldReferenceHash: input.worldReferenceHash, worldReleaseHash: input.worldReleaseHash,
@@ -334,17 +335,17 @@ export async function loadProductProductionWorldSourceCatalogV2(input: {
 }): Promise<ProductProductionWorldSourceCatalogV2> {
   input = structuredClone(input)
   const privateCharacters = parseChatPrivateCharactersV1(input.chatPrivateCharacters ?? [])
-  if (privateCharacters.length && input.selection.productType !== 'character-interaction') throw new Error('体验新角色仅属于角色聊天产品')
-  if (input.chatSourceReview && (input.sourcePlan || input.selection.productType !== 'character-interaction')) throw new Error('作者资料检查不能替代正式生产来源计划')
+  if (privateCharacters.length && input.selection.productType !== 'character-interaction') throw new SfProjectCopyError("/source_8596062dc6acff5dbdfd5a0e", '体验新角色仅属于角色聊天产品')
+  if (input.chatSourceReview && (input.sourcePlan || input.selection.productType !== 'character-interaction')) throw new SfProjectCopyError("/source_78af48cbf4b9314e36a2ee1c", '作者资料检查不能替代正式生产来源计划')
   const scope = await resolveScope({ scope: input.scope })
   if (input.sourcePlan && (input.sourcePlan.worldReference.version !== input.selection.version
-    || input.sourcePlan.productType !== input.selection.productType)) throw new Error('[product-production-world-source] 选择与来源计划的版本或产品不一致')
+    || input.sourcePlan.productType !== input.selection.productType)) throw new SfProjectCopyError("/source_678d5db67aadb867f016eb87", '[product-production-world-source] 选择与来源计划的版本或产品不一致')
   if (input.selection.version === 2) {
     const opened = await openProductWorldResourceCatalogV2({ localReleaseRecordId: input.worldReleaseId,
       expectedProjectId: scope.projectId, expectedWorldId: scope.worldId,
       productType: input.selection.productType, sourcePlan: input.sourcePlan, authorReview: input.chatSourceReview })
     try {
-      if (opened.description.worldReference.version !== 2 || input.selection.worldReferenceHash !== opened.description.worldReference.referenceHash) throw new Error('[product-production-world-source] selection 与叙事世界引用不一致')
+      if (opened.description.worldReference.version !== 2 || input.selection.worldReferenceHash !== opened.description.worldReference.referenceHash) throw new SfProjectCopyError("/source_5f6693407677a9388154d425", '[product-production-world-source] selection 与叙事世界引用不一致')
       const descriptors = resolveProductProductionWorldCompilationDescriptorsV2({ descriptors: opened.resources, selection: input.selection })
       const resources = await readProductWorldResourcesV2({ catalog: opened, descriptors })
       const byContextKind = (kind: string) => resources.filter(resource => resource.descriptor.kind === kind)
@@ -354,7 +355,7 @@ export async function loadProductProductionWorldSourceCatalogV2(input: {
         const endpoints = resource.descriptor.worldSemantic.narrative?.relationEndpoints
         const atom = resource.value.atom as NarrativePayloadsV1['relation']
         if (!endpoints || !atom || typeof atom.relationType !== 'string' || endpoints.some(key => !characterKeys.has(key))) {
-          throw new Error('[product-production-world-source] 关系编译缺少冻结端点或完整原子')
+          throw new SfProjectCopyError("/source_aef3c995aa0614e7cf78560b", '[product-production-world-source] 关系编译缺少冻结端点或完整原子')
         }
         return { resourceKey: resource.descriptor.resourceKey, fromCharacterResourceKey: endpoints[0], toCharacterResourceKey: endpoints[1],
           relationType: atom.relationType, label: resource.descriptor.title, description: resource.descriptor.shortSummary,
@@ -383,7 +384,7 @@ export async function loadProductProductionWorldSourceCatalogV2(input: {
     expectedWorldId: scope.worldId,
   })
   if (input.selection.worldReferenceHash !== opened.description.worldReference.referenceHash) {
-    throw new Error('[product-production-world-source] selection 与冻结 WorldReference 不一致')
+    throw new SfProjectCopyError("/source_0df7e01ac0e0f126c2bd2e2d", '[product-production-world-source] selection 与冻结 WorldReference 不一致')
   }
   const descriptors = resolveProductProductionWorldCompilationDescriptorsV2({
     descriptors: opened.resources,

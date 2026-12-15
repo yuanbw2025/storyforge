@@ -1,3 +1,10 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { ProjectCopyText as ReadinessUiText } from '../../i18n/project-copy-value'
+import { getProjectCopy as getReadinessUiCopy } from '../../i18n/project-copy-browser'
+import { useProjectMessageState as useReadinessErrorState, preserveProjectUiMessage as preserveReadinessMessage, projectUiMessageParameter as readinessErrorParameter } from '../../i18n/project-message-state'
+import { useTranslation } from '../../i18n'
 import { useState } from 'react'
 import { Check, Loader2, MessageSquareText, Save, Sparkles, Wrench } from 'lucide-react'
 import { prepareStyleCalibrationPreviewV1, runStyleCalibrationPreviewV1 } from '../../lib/style/calibration-preview'
@@ -13,6 +20,9 @@ interface Props {
 }
 
 export default function StyleCalibrationPanel({ projectId, profile }: Props) {
+  const { lang } = useTranslation()
+  const sfProjectCopy = useSfProjectCopy()
+
   const aiConfig = useAIConfigStore(state => state.config)
   const captureRevisionPair = useUserStyleStore(state => state.captureRevisionPair)
   const addCalibrationFeedback = useUserStyleStore(state => state.addCalibrationFeedback)
@@ -21,7 +31,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
   const [resultText, setResultText] = useState('')
   const [feedbackNote, setFeedbackNote] = useState('')
   const [running, setRunning] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useReadinessErrorState('')
 
   const hasChangedResult = !!sourceText.trim()
     && !!resultText.trim()
@@ -30,14 +40,14 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
   const generate = async () => {
     if (!sourceText.trim() || running) return
     setRunning(true)
-    setError(null)
+    setError('')
     try {
-      const messages = prepareStyleCalibrationPreviewV1(profile, sourceText)
+      const messages = prepareStyleCalibrationPreviewV1(profile, sourceText, lang)
       const output = await runStyleCalibrationPreviewV1({ messages, projectId, config: aiConfig })
       setResultText(output.draft)
     } catch (generateError) {
       console.error('[StyleCalibration] 生成失败:', generateError)
-      setError(generateError instanceof Error ? generateError.message : '生成失败，请重试。')
+      setError(preserveReadinessMessage(generateError, generateError instanceof Error ? generateError.message : new ReadinessUiText("/source_7f5c47a5f4483ad5a00cb7ec", '生成失败，请重试。')))
     } finally {
       setRunning(false)
     }
@@ -45,7 +55,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
 
   const recordFeedback = async (verdict: StyleCalibrationVerdict) => {
     if (!resultText.trim()) return
-    setError(null)
+    setError('')
     try {
       await addCalibrationFeedback(projectId, {
         verdict,
@@ -53,52 +63,47 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
         sourceText,
         resultText,
       })
-      toast.success(verdict === 'closer' ? '已记录：更接近你的风格' : '已记录：仍需调整')
+      toast.success(verdict === 'closer' ? {render:renderSfFeedback(new SfFeedbackText("/source_af8b7cde49b86e03fa9a8384",'已记录：更接近你的风格'))} : {render:renderSfFeedback(new SfFeedbackText("/source_55065902372e8decb1a57309",'已记录：仍需调整'))})
     } catch (feedbackError) {
-      setError(`反馈保存失败：${feedbackError instanceof Error ? feedbackError.message : String(feedbackError)}`)
+      setError(((sfReadinessP0: ReturnType<typeof readinessErrorParameter>) => new ReadinessUiText("/source_e3230b5743319da0d747c878", `反馈保存失败：${sfReadinessP0}`, { p0: sfReadinessP0 }))(readinessErrorParameter(feedbackError, feedbackError instanceof Error ? feedbackError.message : String(feedbackError))))
     }
   }
 
   const savePair = async () => {
     if (!hasChangedResult) return
-    setError(null)
+    setError('')
     try {
       const pair = await captureRevisionPair(projectId, {
-        chapterTitle: '互动校准样本',
+        chapterTitle: getReadinessUiCopy().text("/source_9903e9e34093e3ff15be6422"),
         beforeText: sourceText,
         afterText: resultText,
         authorNote: feedbackNote,
       })
       if (!pair) return
-      toast.success('已保存改前/改后样本；下次重新学习画像时会优先参考')
+      toast.success({render:renderSfFeedback(new SfFeedbackText("/source_bc3a2c1325fb33d117b807cc",'已保存改前/改后样本；下次重新学习画像时会优先参考'))})
     } catch (pairError) {
-      setError(`样本保存失败：${pairError instanceof Error ? pairError.message : String(pairError)}`)
+      setError(((sfReadinessP0: ReturnType<typeof readinessErrorParameter>) => new ReadinessUiText("/source_fea306070c497157878c1471", `样本保存失败：${sfReadinessP0}`, { p0: sfReadinessP0 }))(readinessErrorParameter(pairError, pairError instanceof Error ? pairError.message : String(pairError))))
     }
   }
 
   return (
     <div className="space-y-3 rounded-lg border border-border bg-bg-surface p-4">
       <div>
-        <h3 className="flex items-center gap-1.5 text-sm font-medium text-text-primary">
-          <Wrench className="h-4 w-4 text-accent" /> 互动校准
-        </h3>
+        <h3 className="flex items-center gap-1.5 text-sm font-medium text-text-primary"><SfProjectMessage id="/source_7a1b81b48ad2f65fe64d2f10" params={{p0: (<Wrench className="h-4 w-4 text-accent" />)}} /></h3>
         <p className="mt-1 text-[11px] leading-5 text-text-muted">
-          用一段短文测试当前画像。AI 只改写这段文字；你确认、编辑后再保存，未确认的输出不会污染文风样本。
-        </p>
+          <SfProjectMessage id="/source_006d10f3e18756d08d8e400b" /></p>
       </div>
 
-      {!profile.profile.trim() && <p className="text-xs text-text-muted">尚无已确认文风画像，本轮仅为表达试写，不代表已学到个人文风。</p>}
+      {!profile.profile.trim() && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_b4c4146311f051da0a226839" /></p>}
       <textarea
         value={sourceText}
         onChange={event => setSourceText(event.target.value)}
         rows={6}
-        placeholder="粘贴待校准的文字"
+        placeholder={sfProjectCopy.text("/source_336fc775cf9e804818fa83ee")}
         className="w-full resize-y rounded border border-border bg-bg-base px-3 py-2 text-sm leading-relaxed text-text-secondary focus:border-accent focus:outline-none"
       />
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[10px] text-text-muted">
-          {sourceText.length.toLocaleString()} 字符
-        </span>
+        <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_d1e31e7c42710ad77401407b" params={{p0: (sourceText.length.toLocaleString(lang))}} /></span>
         <button
           type="button"
           onClick={() => { void generate() }}
@@ -106,8 +111,8 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
           className="inline-flex items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {running
-            ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> 生成中…</>
-            : <><Sparkles className="h-3.5 w-3.5" /> 生成校准稿</>}
+            ? <><SfProjectMessage id="/source_e32f5b0aff8722bdf8ee50ab" params={{p0: (<Loader2 className="h-3.5 w-3.5 animate-spin" />)}} /></>
+            : <><SfProjectMessage id="/source_c21a8ef41630d785e9baa759" params={{p0: (<Sparkles className="h-3.5 w-3.5" />)}} /></>}
         </button>
       </div>
 
@@ -116,8 +121,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
       {resultText && (
         <div className="space-y-2 border-t border-border pt-3">
           <label className="text-xs font-medium text-text-secondary" htmlFor="style-calibration-result">
-            校准稿（可继续手改）
-          </label>
+            <SfProjectMessage id="/source_fa85909b07a81f01eb42e157" /></label>
           <textarea
             id="style-calibration-result"
             value={resultText}
@@ -125,13 +129,11 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
             rows={7}
             className="w-full resize-y rounded border border-accent/30 bg-accent/5 px-3 py-2 text-sm leading-relaxed text-text-secondary focus:border-accent focus:outline-none"
           />
-          <div className="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
-            <MessageSquareText className="h-3.5 w-3.5" /> 你的判断
-          </div>
+          <div className="flex items-center gap-1.5 text-xs font-medium text-text-secondary"><SfProjectMessage id="/source_0eaa0411d56ee7e8ae6c9a68" params={{p0: (<MessageSquareText className="h-3.5 w-3.5" />)}} /></div>
           <input
             value={feedbackNote}
             onChange={event => setFeedbackNote(event.target.value)}
-            placeholder="可选：具体哪里像 / 哪里还不对"
+            placeholder={sfProjectCopy.text("/source_6a5f97c788f8373e47ad2de0")}
             className="w-full rounded border border-border bg-bg-base px-2.5 py-1.5 text-xs text-text-secondary focus:border-accent focus:outline-none"
           />
           <div className="flex flex-wrap gap-2">
@@ -139,24 +141,18 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
               type="button"
               onClick={() => { void recordFeedback('closer') }}
               className="inline-flex items-center gap-1 rounded bg-success/15 px-2.5 py-1.5 text-xs font-medium text-success hover:bg-success/25"
-            >
-              <Check className="h-3.5 w-3.5" /> 接近我的风格
-            </button>
+            ><SfProjectMessage id="/source_503177063921a825e9ed47cb" params={{p0: (<Check className="h-3.5 w-3.5" />)}} /></button>
             <button
               type="button"
               onClick={() => { void recordFeedback('needs-adjustment') }}
               className="inline-flex items-center gap-1 rounded bg-warning/15 px-2.5 py-1.5 text-xs font-medium text-warning hover:bg-warning/25"
-            >
-              <Wrench className="h-3.5 w-3.5" /> 仍需调整
-            </button>
+            ><SfProjectMessage id="/source_bc95417e93266af35ac69181" params={{p0: (<Wrench className="h-3.5 w-3.5" />)}} /></button>
             <button
               type="button"
               onClick={() => { void savePair() }}
               disabled={!hasChangedResult}
               className="inline-flex items-center gap-1 rounded border border-border px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Save className="h-3.5 w-3.5" /> 保存为改稿样本
-            </button>
+            ><SfProjectMessage id="/source_03eaee853836fcfd3a73ffc3" params={{p0: (<Save className="h-3.5 w-3.5" />)}} /></button>
           </div>
         </div>
       )}

@@ -1,3 +1,6 @@
+import { getLang, type LangCode } from '../../i18n'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { formatProjectCopyText as formatCompressionText } from '../../i18n/project-copy-value'
 import JSON5 from 'json5'
 import { chat, resolveRequestConfig, type AICallMeta, type ChatRequestOptions } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -161,16 +164,17 @@ function parseCandidate(raw: string): CompressionCandidateV1 {
   }
 }
 
-function buildCompressedContent(summary: string, anchors: readonly ContextCompressionAnchorV1[]): string {
+function buildCompressedContent(summary: string, anchors: readonly ContextCompressionAnchorV1[], locale?: LangCode): string {
   return [
-    '【经校验的语义压缩导航摘要（不得覆盖 Canon 或原文锚点）】',
+    formatCompressionText(locale, "/source_52494c5c5d323dac9dd80590", '【经校验的语义压缩导航摘要（不得覆盖 Canon 或原文锚点）】'),
     summary,
-    '【必须保留的原文锚点】',
+    formatCompressionText(locale, "/source_14da5ce921ccb8924594eeed", '【必须保留的原文锚点】'),
     ...anchors.map(anchor => `[${anchor.id}/${anchor.kind}] ${anchor.quote}`),
   ].join('\n')
 }
 
 async function verifyCandidate(input: {
+  locale?: LangCode
   candidate: CompressionCandidateV1
   sourceKey: string
   sourceHash: string
@@ -192,7 +196,7 @@ async function verifyCandidate(input: {
       throw new Error('compression-evidence-not-verbatim')
     }
   }
-  const content = buildCompressedContent(input.candidate.summary, input.anchors)
+  const content = buildCompressedContent(input.candidate.summary, input.anchors, input.locale)
   if (estimateTokens(content) > input.targetTokens) throw new Error('compression-artifact-over-budget')
   const body = {
     version: 1 as const,
@@ -212,6 +216,7 @@ async function verifyCandidate(input: {
 }
 
 export function buildContextCompressionMessagesV1(input: {
+  locale?: LangCode
   sourceKey: string
   sourceLabel: string
   sourceText: string
@@ -223,18 +228,18 @@ export function buildContextCompressionMessagesV1(input: {
   const anchorJson = JSON.stringify(input.anchors)
   return [{
     role: 'system',
-    content: `你是 StoryForge 的上下文压缩执行器。你只压缩给定来源，不创作新设定，不修正原文。
+    content: ((sfCompressionP0: string) => formatCompressionText(input.locale, "/source_6b88ac67754748ef864f17d9", `你是 StoryForge 的上下文压缩执行器。你只压缩给定来源，不创作新设定，不修正原文。
 必须保留事实、禁止项、条件、时间顺序、角色认知边界和术语。逐字复制所有锚点 quote，
-并将全部锚点 id 放入 coveredAnchorIds。summary 不超过约 ${input.summaryTargetTokens} tokens。
-只输出严格 JSON：{"version":1,"summary":"...","coveredAnchorIds":["A1"],"evidenceQuotes":[{"anchorId":"A1","quote":"逐字原文"}]}。`,
+并将全部锚点 id 放入 coveredAnchorIds。summary 不超过约 ${sfCompressionP0} tokens。
+只输出严格 JSON：{"version":1,"summary":"...","coveredAnchorIds":["A1"],"evidenceQuotes":[{"anchorId":"A1","quote":"逐字原文"}]}。`, {p0: sfCompressionP0}))(`${(input.summaryTargetTokens)}`),
   }, {
     role: 'user',
     content: [
-      `【目标任务】${input.authorRequest}`,
-      `【来源】${input.sourceLabel} (${input.sourceKey})`,
-      `【必须覆盖的逐字锚点】${anchorJson}`,
-      ...(input.priorFailure ? [`【上一轮确定性检查失败】${input.priorFailure}`] : []),
-      '【待压缩原文】',
+      ((sfCompressionP0: string) => formatCompressionText(input.locale, "/source_8a18d7649847f4b5d264a78b", `【目标任务】${sfCompressionP0}`, {p0: sfCompressionP0}))(`${(input.authorRequest)}`),
+      ((sfCompressionP0: string, sfCompressionP1: string) => formatCompressionText(input.locale, "/source_c6fa226f0dfd714a89af7654", `【来源】${sfCompressionP0} (${sfCompressionP1})`, {p0: sfCompressionP0, p1: sfCompressionP1}))(`${(input.sourceLabel)}`, `${(input.sourceKey)}`),
+      ((sfCompressionP0: string) => formatCompressionText(input.locale, "/source_d39ffb170aab42214e271d7c", `【必须覆盖的逐字锚点】${sfCompressionP0}`, {p0: sfCompressionP0}))(`${(anchorJson)}`),
+      ...(input.priorFailure ? [((sfCompressionP0: string) => formatCompressionText(input.locale, "/source_97d206764ed2ab96c36223ae", `【上一轮确定性检查失败】${sfCompressionP0}`, {p0: sfCompressionP0}))(`${(input.priorFailure)}`)] : []),
+      formatCompressionText(input.locale, "/source_728ada26de1364ef8508171d", '【待压缩原文】'),
       input.sourceText,
     ].join('\n\n'),
   }]
@@ -285,6 +290,7 @@ export function compressionOutputBudgetV1(input: {
 }
 
 export function createAgentContextCompressionSessionV1(input: {
+  locale?: LangCode
   policy: AgentSkillContextCompressionPolicyV1
   config: AIConfig
   projectId: number
@@ -293,6 +299,7 @@ export function createAgentContextCompressionSessionV1(input: {
   signal?: AbortSignal
   runtime: AgentContextCompressionRuntimeV1
 }): AgentContextCompressionSessionV1 {
+  const locale = input.locale ?? getLang()
   const attempted = new Set<string>()
 
   const canCall = (): boolean => {
@@ -309,13 +316,14 @@ export function createAgentContextCompressionSessionV1(input: {
     if (attempted.has(sourceInput.source.key) || attempted.size >= input.policy.maxSourcesPerTask) return undefined
     attempted.add(sourceInput.source.key)
 
+    await prepareProjectCopyLocale(locale)
     const sourceHash = await sha256Text(sourceInput.content)
     const anchors = extractContextCompressionAnchorsV1({
       content: sourceInput.content,
       targetTokens: sourceInput.sourceBudgetTokens,
       maxAnchors: input.policy.maxAnchors,
     })
-    const anchorTokens = estimateTokens(buildCompressedContent('', anchors))
+    const anchorTokens = estimateTokens(buildCompressedContent('', anchors, locale))
     const summaryTargetTokens = Math.max(96, sourceInput.sourceBudgetTokens - anchorTokens - 32)
     // The response repeats every literal anchor inside a JSON envelope. Those
     // tokens are additional to the summary, even though the assembled context
@@ -351,6 +359,7 @@ export function createAgentContextCompressionSessionV1(input: {
 
     while (envelopeTokens < maxOutputTokens && attempts < input.policy.maxAttemptsPerSource && canCall()) {
       const messages = buildContextCompressionMessagesV1({
+        locale,
         sourceKey: sourceInput.source.key,
         sourceLabel: sourceInput.source.label,
         sourceText: sourceInput.content,
@@ -363,7 +372,7 @@ export function createAgentContextCompressionSessionV1(input: {
       let settled = false
       try {
         reservation = input.runtime.budget.reserveCall({
-          label: `${sourceInput.source.label}上下文压缩`,
+          label: ((sfCompressionP0: string) => formatCompressionText(locale, "/source_cecd5506da8ef03cc952d27a", `${sfCompressionP0}上下文压缩`, {p0: sfCompressionP0}))(`${(sourceInput.source.label)}`),
           messages,
           maxOutputTokens,
         })
@@ -381,6 +390,7 @@ export function createAgentContextCompressionSessionV1(input: {
         input.runtime.budget.settleCall(reservation, raw)
         settled = true
         const verified = await verifyCandidate({
+          locale,
           candidate: parseCandidate(raw),
           sourceKey: sourceInput.source.key,
           sourceHash,

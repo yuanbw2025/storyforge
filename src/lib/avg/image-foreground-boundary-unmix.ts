@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { DECLARED_MAGENTA_ALPHA_MATTING_ID_V1, matteDeclaredMagentaCharacterBackdropV1 } from '../product-production/character-alpha-matting'
 
 export const AVG_FOREGROUND_BOUNDARY_UNMIX_ID_V2 = 'storyforge.avg.foreground.declared-magenta-boundary-unmix.v2' as const
@@ -34,7 +35,7 @@ export function* iterateAvgForegroundBoundaryUnmixV2(input: {
   width: number; height: number; data: Uint8ClampedArray
 }): Generator<void, AvgForegroundBoundaryUnmixResultV2, unknown> {
   const { width, height, data } = input
-  if (!(data instanceof Uint8ClampedArray) || !(data.buffer instanceof ArrayBuffer)) throw new Error('[avg-foreground] 边缘还原需要独立的 RGBA 来源，不能接受共享像素内存')
+  if (!(data instanceof Uint8ClampedArray) || !(data.buffer instanceof ArrayBuffer)) throw new SfProjectCopyError("/source_05b45002acf061a961e8d7cc", '[avg-foreground] 边缘还原需要独立的 RGBA 来源，不能接受共享像素内存')
   const base = matteDeclaredMagentaCharacterBackdropV1({ width, height, data })
   const source = new Uint8ClampedArray(data), output = new Uint8ClampedArray(base.data)
   const count = width * height, stable = new Uint8Array(count), norm = new Uint32Array(count)
@@ -71,7 +72,7 @@ export function* iterateAvgForegroundBoundaryUnmixV2(input: {
   for (let pixel = 0; pixel < count; pixel += 1) {
     if (band[pixel] && norm[pixel] && !(stable[pixel] && base.data[pixel * 4 + 3] === 255)) candidates += 1
   }
-  if (candidates > MAX_BOUNDARY_PIXELS) throw new Error('[avg-foreground] 边缘候选超过明确的新算法上限，保留原件并拒绝本次加工')
+  if (candidates > MAX_BOUNDARY_PIXELS) throw new SfProjectCopyError("/source_2abc08eadeab976f77d44edc", '[avg-foreground] 边缘候选超过明确的新算法上限，保留原件并拒绝本次加工')
   let correctedPixelCount = 0, unsupportedBoundaryPixelCount = 0, maxCompositeResidual = 0
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {

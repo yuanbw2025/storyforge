@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
@@ -16,11 +18,11 @@ export async function readAvgSoundReuseRetainedArtifactV1(input: {
 }) {
   const packet = input.packet as { version?: unknown; operation?: unknown; retainedArtifact?: unknown }
   const expected = avgRecord(packet.retainedArtifact, ['artifactKey', 'version', 'contentHash', 'kind', 'mediaKind',
-    'mimeType', 'byteSize', 'payload', 'metadata', 'rights'], 'retained sound Context artifact')
+    'mimeType', 'byteSize', 'payload', 'metadata', 'rights'], new SfForwardedCopy("/source_dfa7e404009e26ab2f6cd1cb",'retained sound Context artifact'))
   const source = input.repair.source, locator = input.raw ? source.raw : source.compiled
   if (packet.version !== 2 || packet.operation !== (input.raw ? 'reuse-original-sound' : 'reuse-original-sound-requirements')
     || expected.artifactKey !== locator.artifactKey || expected.version !== locator.version || expected.contentHash !== locator.contentHash) {
-    throw new Error('[avg-sound-repair] 登记上下文原件与返修准确引用不一致')
+    throw new SfProjectCopyError("/source_92e5086955689b0b464b1827", '[avg-sound-repair] 登记上下文原件与返修准确引用不一致')
   }
   const owners = await db.productProductions.where('workId').equals(input.scope.workId)
     .filter(p => p.productType === 'avg' && p.productionKey === source.productionKey).limit(2).toArray()
@@ -29,7 +31,7 @@ export async function readAvgSoundReuseRetainedArtifactV1(input: {
   if (owners.length !== 1 || !production?.id || !build?.id || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })
     || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' }) || build.stateRevision !== input.repair.sourceBuildRevision
     || build.briefHash !== source.briefHash || build.planHash !== source.planHash || build.controlEpoch !== source.controlEpoch) {
-    throw new Error('[avg-sound-repair] 登记上下文原件在读取期间已变化或跨作品')
+    throw new SfProjectCopyError("/source_b4ec86b9e4a4c1467d1ee813", '[avg-sound-repair] 登记上下文原件在读取期间已变化或跨作品')
   }
   const row = await verifyHistoricalAvgSoundArtifactV1({ scope: input.scope, buildId: build.id,
     expectedBuildRevision: build.stateRevision, expectedBriefHash: build.briefHash, expectedPlanHash: build.planHash, sourceControlEpoch: source.controlEpoch,
@@ -40,21 +42,21 @@ export async function readAvgSoundReuseRetainedArtifactV1(input: {
   if (canonicalProductProductionJsonV2(projected) !== canonicalProductProductionJsonV2(expected)
     || (input.raw ? row.kind !== 'audio' || row.mimeType !== 'audio/wav' || row.blobObjectId === null
       : row.kind !== 'asset-manifest' || row.blobObjectId !== null)) {
-    throw new Error('[avg-sound-repair] 当前原件包络必须与实际登记来源完全一致')
+    throw new SfProjectCopyError("/source_94808fd5c35c6c58aaee8933", '[avg-sound-repair] 当前原件包络必须与实际登记来源完全一致')
   }
   let data: ArrayBuffer | null = null
   if (input.raw) {
     const blob = await db.mediaBlobObjects.get(row.blobObjectId!)
     if (!blob || !await assertRecordInScope(input.scope, 'mediaBlobObjects', blob, { owner: 'work' })
       || blob.contentHash !== row.contentHash || blob.mimeType !== row.mimeType || blob.byteSize !== row.byteSize) {
-      throw new Error('[avg-sound-repair] 原件物理字节必须属于同作品的准确WAV')
+      throw new SfProjectCopyError("/source_3040b3ee6ed52f5e63c7d8ac", '[avg-sound-repair] 原件物理字节必须属于同作品的准确WAV')
     }
     const read = () => readVerifiedMediaBlobObjectData(blob)
     data = await (Dexie.currentTransaction ? Dexie.waitFor(Dexie.ignoreTransaction(read), 20_000) : read())
   }
   if (canonicalProductProductionJsonV2(await db.productBuilds.get(build.id)) !== canonicalProductProductionJsonV2(build)
     || canonicalProductProductionJsonV2(await db.productProductions.get(production.id)) !== canonicalProductProductionJsonV2(production)) {
-    throw new Error('[avg-sound-repair] 原件在读取期间已stale')
+    throw new SfProjectCopyError("/source_cb4de71bfb13d5fbbc24c45c", '[avg-sound-repair] 原件在读取期间已stale')
   }
   return { row, data }
 }

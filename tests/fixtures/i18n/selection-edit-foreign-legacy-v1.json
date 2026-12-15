@@ -1,0 +1,315 @@
+{
+  "provenance": "Synthetic same-device pre-locale checkpoint generated from exact f5076315f durable and two adapter sources; English template body and original Chinese wrappers",
+  "scope": {
+    "projectId": 1,
+    "worldId": 1,
+    "workId": 1
+  },
+  "worldGroupId": 1,
+  "chapterId": 1,
+  "source": "<p>Rain covered the square. The bell rang behind Mira. She kept walking.</p>",
+  "text": "The bell rang behind Mira.",
+  "output": "Behind Mira, the old bronze bell rang again.",
+  "expected": "<p>Rain covered the square. Behind Mira, the old bronze bell rang again. She kept walking.</p>",
+  "runId": 1,
+  "candidate": {
+    "version": 1,
+    "kind": "selection-edit-candidate",
+    "portable": false,
+    "mode": "edit",
+    "projectId": 1,
+    "workId": 1,
+    "worldGroupId": 1,
+    "chapterId": 1,
+    "action": "polish",
+    "from": 26,
+    "to": 51,
+    "selectedText": "The bell rang behind Mira.",
+    "selectedTextHash": "7708ef8ef821e8d65611b0dd83f7121d88737c17a83852034575135c4fa2213b",
+    "sourceTextHash": "135e8d9501dacfeb29fd2b1efdc8f6515c75acff8683b7b5350d29d9e63e71f5",
+    "sourceContentHash": "f11b7f8f71407bd97bfb871675ad2a7401300bf9533456cde1f8dbc482741f35",
+    "contextManifestHash": "ac7824ec5cb671b2d06b0649343f1c7583941fa746a91607a8142db87929989d",
+    "contextInputHash": "6f6129915b443e74733ff4e22ea89ab7360cbae91198b9506b946242af7e8163",
+    "promptModuleKey": "chapter.polish",
+    "promptTemplateHash": "bb4141d784d65d6307ee0cb67d792db09c53a07af72efb9caf5e522c179e6c49",
+    "promptHash": "a16761c36e7802b4ecf87e933fb74be319639557d24da9a759cd6a6fbd26c1e9",
+    "outputText": "Behind Mira, the old bronze bell rang again.",
+    "outputHash": "49f45354e0871f26b1e080e54cc74e5fbbdd8d8c2e81778a3bd42e0d7e438fbf",
+    "expectedContentHtml": "<p>Rain covered the square. Behind Mira, the old bronze bell rang again. She kept walking.</p>",
+    "expectedContentHash": "db43a90cf16d5e5c8b447286a8196313c7311e03a1e6e5d566f2da0e5dffa53e",
+    "expectedTextHash": "0b6da78bab861366d8f0b0f9b0e8767d31267caacfc945e5117a2e1739d7f1ce",
+    "expectedWordCount": 73,
+    "candidateHash": "ced0f9c89b1e87a6c6d1af83520d55df3f8e5ce4a053d3683a913b7640fca2c5"
+  },
+  "tables": {
+    "projects": [
+      {
+        "workspaceUid": "WS-878ebded-0da1-4c41-ac86-3547fec83d10",
+        "workspacePurpose": "independent-work",
+        "name": "LEGACY_FOREIGN_WORK",
+        "enableMultiWorld": false,
+        "activeWorldId": 1,
+        "activeWorkId": 1,
+        "createdAt": 1795814823491,
+        "updatedAt": 1795814823491,
+        "id": 1
+      }
+    ],
+    "worlds": [
+      {
+        "projectId": 1,
+        "identityKind": "workspace-scope",
+        "code": "S-ZHS20Z-BT9S1P",
+        "name": "LEGACY_FOREIGN_WORK",
+        "description": "",
+        "currentVersion": 0,
+        "createdAt": 1795814823491,
+        "updatedAt": 1795814823491,
+        "id": 1
+      }
+    ],
+    "works": [
+      {
+        "projectId": 1,
+        "worldId": 1,
+        "code": "WORK-03687156-1ba6-4df0-9185-a862abdfdae7",
+        "kind": "novel",
+        "novelProfile": "long",
+        "title": "LEGACY_FOREIGN_WORK",
+        "description": "",
+        "genres": [
+          "fantasy"
+        ],
+        "status": "drafting",
+        "targetWordCount": 100000,
+        "currentWordCount": 0,
+        "includeCultivationProgressInAI": false,
+        "activeCharacterDrivenPlanId": null,
+        "activeNarrativeModuleId": null,
+        "postAdoptionPolicy": "suggest",
+        "postAdoptionTaskTypes": [
+          "organization",
+          "memory",
+          "retrieval",
+          "consistency"
+        ],
+        "postAdoptionBudget": {
+          "maxModelCalls": 2,
+          "maxInputTokens": 48000,
+          "maxOutputTokens": 16000,
+          "maxCostUsd": 0.25,
+          "allowUnknownCost": false
+        },
+        "createdAt": 1795814823491,
+        "updatedAt": 1795814823491,
+        "id": 1
+      }
+    ],
+    "outlineNodes": [
+      {
+        "projectId": 1,
+        "workId": 1,
+        "worldGroupId": 1,
+        "parentId": null,
+        "type": "chapter",
+        "title": "AUTHOR_CHAPTER",
+        "summary": "",
+        "order": 0,
+        "createdAt": 1795814823496,
+        "updatedAt": 1795814823496,
+        "id": 1,
+        "ragDocumentId": "res:v1:outline-node:ad89bc41-fd18-432b-9a80-c3f469019fc3"
+      }
+    ],
+    "chapters": [
+      {
+        "projectId": 1,
+        "outlineNodeId": 1,
+        "title": "AUTHOR_CHAPTER",
+        "content": "<p>Rain covered the square. The bell rang behind Mira. She kept walking.</p>",
+        "wordCount": 13,
+        "status": "draft",
+        "order": 0,
+        "notes": "",
+        "createdAt": 1795814823496,
+        "updatedAt": 1795814823496,
+        "id": 1,
+        "workId": 1,
+        "ragDocumentId": "res:v1:chapter:7a74238a-a679-462f-89b2-2ac1fe4470ac"
+      }
+    ],
+    "agentRuns": [
+      {
+        "projectId": 1,
+        "workId": 1,
+        "productRuntimeSessionId": null,
+        "productBuildId": null,
+        "worldGroupId": 1,
+        "conversationId": null,
+        "parentRunId": null,
+        "parentRelation": null,
+        "parentReceiptHash": null,
+        "parentArtifactHash": null,
+        "status": "awaiting_confirmation",
+        "contractVersion": 1,
+        "contractJson": "{\"acceptance\":[{\"id\":\"selection-edit.candidate\",\"kind\":\"output-present\",\"required\":true},{\"id\":\"selection-edit.author\",\"kind\":\"author-confirmed\",\"required\":true},{\"id\":\"selection-edit.post-state\",\"kind\":\"post-state-matches\",\"required\":true}],\"budget\":{\"maxAttemptsPerStep\":1,\"maxInputTokens\":8000,\"maxModelCalls\":1,\"maxOutputTokens\":8000,\"maxProtocolErrors\":0,\"maxToolCalls\":0},\"executionBindings\":[{\"promptVersion\":\"prose-selection-edit-v1\",\"skillId\":\"prose.selection-edit\",\"skillVersion\":1,\"stepId\":\"prose:selection-edit\",\"toolSchemaHash\":\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\",\"toolSchemaVersion\":\"agent-read-tools-v24-task-policy-read-budget-v1\",\"version\":1}],\"failurePolicy\":{\"onProtocolError\":\"fail\",\"onStaleInput\":\"pause-for-author\",\"onVerificationFailure\":\"fail\"},\"objective\":\"对当前章节冻结选区执行 polish，等待作者确认后精确替换\",\"permissions\":{\"contextSourceKeys\":[\"manualText\"],\"writeTargets\":[{\"fields\":[\"content\",\"wordCount\"],\"mode\":\"author-confirmed\",\"table\":\"chapters\"}]},\"scope\":{\"chapterIds\":[1],\"projectId\":1,\"worldGroupId\":1},\"verificationPlan\":[{\"criterionIds\":[\"selection-edit.candidate\",\"selection-edit.author\",\"selection-edit.post-state\"],\"id\":\"selection-edit.terminal\",\"kind\":\"terminal\",\"verifier\":\"prose-selection-edit-terminal-v1\"}],\"version\":1,\"workflowKind\":\"plan-execute\"}",
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "generation": 1,
+        "lastSequence": 9,
+        "projectionJson": "{\"errors\":[],\"generation\":1,\"lastCheckpointHash\":\"74953d103e8791abc8d8c4e51c171c5d5e3b61efbe94b00cf596ae06d57c13b6\",\"lastSequence\":9,\"state\":\"awaiting_confirmation\",\"steps\":{\"prose:selection-edit\":{\"attempt\":1,\"candidateHash\":\"ced0f9c89b1e87a6c6d1af83520d55df3f8e5ce4a053d3683a913b7640fca2c5\",\"status\":\"awaiting_confirmation\",\"stepId\":\"prose:selection-edit\"}},\"version\":1}",
+        "projectionHash": "b68590e8da805e78d69b06ba30a4c4fbd35ae12c5ffcce17d2cdd018502c0795",
+        "terminalReceiptHash": null,
+        "createdAt": 1795814823510,
+        "updatedAt": 1795814823530,
+        "id": 1
+      }
+    ],
+    "agentRunEvents": [
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 1,
+        "generation": 1,
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "type": "run.created",
+        "payloadJson": "{\"objectiveHash\":\"3f8a646aa5ff6e4136970c7f41a443593f2fdaa74a395e6e321496e52cd2d2d6\"}",
+        "createdAt": 1795814823510,
+        "id": 1
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 2,
+        "generation": 1,
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "type": "contract.accepted",
+        "payloadJson": "{\"contractJson\":\"{\\\"acceptance\\\":[{\\\"id\\\":\\\"selection-edit.candidate\\\",\\\"kind\\\":\\\"output-present\\\",\\\"required\\\":true},{\\\"id\\\":\\\"selection-edit.author\\\",\\\"kind\\\":\\\"author-confirmed\\\",\\\"required\\\":true},{\\\"id\\\":\\\"selection-edit.post-state\\\",\\\"kind\\\":\\\"post-state-matches\\\",\\\"required\\\":true}],\\\"budget\\\":{\\\"maxAttemptsPerStep\\\":1,\\\"maxInputTokens\\\":8000,\\\"maxModelCalls\\\":1,\\\"maxOutputTokens\\\":8000,\\\"maxProtocolErrors\\\":0,\\\"maxToolCalls\\\":0},\\\"executionBindings\\\":[{\\\"promptVersion\\\":\\\"prose-selection-edit-v1\\\",\\\"skillId\\\":\\\"prose.selection-edit\\\",\\\"skillVersion\\\":1,\\\"stepId\\\":\\\"prose:selection-edit\\\",\\\"toolSchemaHash\\\":\\\"d060ce66d51a5ab840694f826d12f4792c4815171e384a8fff0001524d6df5ab\\\",\\\"toolSchemaVersion\\\":\\\"agent-read-tools-v24-task-policy-read-budget-v1\\\",\\\"version\\\":1}],\\\"failurePolicy\\\":{\\\"onProtocolError\\\":\\\"fail\\\",\\\"onStaleInput\\\":\\\"pause-for-author\\\",\\\"onVerificationFailure\\\":\\\"fail\\\"},\\\"objective\\\":\\\"对当前章节冻结选区执行 polish，等待作者确认后精确替换\\\",\\\"permissions\\\":{\\\"contextSourceKeys\\\":[\\\"manualText\\\"],\\\"writeTargets\\\":[{\\\"fields\\\":[\\\"content\\\",\\\"wordCount\\\"],\\\"mode\\\":\\\"author-confirmed\\\",\\\"table\\\":\\\"chapters\\\"}]},\\\"scope\\\":{\\\"chapterIds\\\":[1],\\\"projectId\\\":1,\\\"worldGroupId\\\":1},\\\"verificationPlan\\\":[{\\\"criterionIds\\\":[\\\"selection-edit.candidate\\\",\\\"selection-edit.author\\\",\\\"selection-edit.post-state\\\"],\\\"id\\\":\\\"selection-edit.terminal\\\",\\\"kind\\\":\\\"terminal\\\",\\\"verifier\\\":\\\"prose-selection-edit-terminal-v1\\\"}],\\\"version\\\":1,\\\"workflowKind\\\":\\\"plan-execute\\\"}\"}",
+        "createdAt": 1795814823510,
+        "id": 2
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 3,
+        "generation": 1,
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "type": "step.scheduled",
+        "payloadJson": "{\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795814823515,
+        "id": 3
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 4,
+        "generation": 1,
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "type": "step.started",
+        "payloadJson": "{\"attempt\":1,\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795814823517,
+        "id": 4
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 5,
+        "generation": 1,
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "type": "context.assembled",
+        "payloadJson": "{\"attempt\":1,\"manifestHash\":\"ac7824ec5cb671b2d06b0649343f1c7583941fa746a91607a8142db87929989d\",\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795814823520,
+        "id": 5
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 6,
+        "generation": 1,
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "type": "model.requested",
+        "payloadJson": "{\"attempt\":1,\"bindingHash\":\"8396a11481b1b16acc25d5f5ee421fc3a086ab1b4eb90553a0234795714eda93\",\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795814823522,
+        "id": 6
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 7,
+        "generation": 1,
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "type": "model.responded",
+        "payloadJson": "{\"attempt\":1,\"outputHash\":\"edd49b2a34e2eba9cd17bb90fb8ecbdc2b469953e5a949d7baddf6fd96992a07\",\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795814823524,
+        "id": 7
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 8,
+        "generation": 1,
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "type": "checkpoint.created",
+        "payloadJson": "{\"checkpointHash\":\"74953d103e8791abc8d8c4e51c171c5d5e3b61efbe94b00cf596ae06d57c13b6\",\"throughSequence\":7}",
+        "createdAt": 1795814823529,
+        "id": 8
+      },
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "sequence": 9,
+        "generation": 1,
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "type": "candidate.persisted",
+        "payloadJson": "{\"attempt\":1,\"candidateHash\":\"ced0f9c89b1e87a6c6d1af83520d55df3f8e5ce4a053d3683a913b7640fca2c5\",\"requiresConfirmation\":true,\"stepId\":\"prose:selection-edit\"}",
+        "createdAt": 1795814823530,
+        "id": 9
+      }
+    ],
+    "agentRunCheckpoints": [
+      {
+        "projectId": 1,
+        "worldGroupId": 1,
+        "runId": 1,
+        "throughSequence": 7,
+        "generation": 1,
+        "contractHash": "e4b2fd586d35d9f20b5ee17877a64f61d372f3149b8358d5eac51ebb8b007211",
+        "checkpointHash": "74953d103e8791abc8d8c4e51c171c5d5e3b61efbe94b00cf596ae06d57c13b6",
+        "projectionJson": "{\"errors\":[],\"generation\":1,\"lastSequence\":7,\"state\":\"running\",\"steps\":{\"prose:selection-edit\":{\"attempt\":1,\"status\":\"running\",\"stepId\":\"prose:selection-edit\"}},\"version\":1}",
+        "projectionHash": "154928a474c55beb7b22fab5596e7502400f73c9cec8ecf91a448984c292432e",
+        "resumePayloadJson": "{\"action\":\"polish\",\"candidateHash\":\"ced0f9c89b1e87a6c6d1af83520d55df3f8e5ce4a053d3683a913b7640fca2c5\",\"chapterId\":1,\"contextInputHash\":\"6f6129915b443e74733ff4e22ea89ab7360cbae91198b9506b946242af7e8163\",\"contextManifestHash\":\"ac7824ec5cb671b2d06b0649343f1c7583941fa746a91607a8142db87929989d\",\"expectedContentHash\":\"db43a90cf16d5e5c8b447286a8196313c7311e03a1e6e5d566f2da0e5dffa53e\",\"expectedContentHtml\":\"<p>Rain covered the square. Behind Mira, the old bronze bell rang again. She kept walking.</p>\",\"expectedTextHash\":\"0b6da78bab861366d8f0b0f9b0e8767d31267caacfc945e5117a2e1739d7f1ce\",\"expectedWordCount\":73,\"from\":26,\"kind\":\"selection-edit-candidate\",\"mode\":\"edit\",\"outputHash\":\"49f45354e0871f26b1e080e54cc74e5fbbdd8d8c2e81778a3bd42e0d7e438fbf\",\"outputText\":\"Behind Mira, the old bronze bell rang again.\",\"portable\":false,\"projectId\":1,\"promptHash\":\"a16761c36e7802b4ecf87e933fb74be319639557d24da9a759cd6a6fbd26c1e9\",\"promptModuleKey\":\"chapter.polish\",\"promptTemplateHash\":\"bb4141d784d65d6307ee0cb67d792db09c53a07af72efb9caf5e522c179e6c49\",\"selectedText\":\"The bell rang behind Mira.\",\"selectedTextHash\":\"7708ef8ef821e8d65611b0dd83f7121d88737c17a83852034575135c4fa2213b\",\"sourceContentHash\":\"f11b7f8f71407bd97bfb871675ad2a7401300bf9533456cde1f8dbc482741f35\",\"sourceTextHash\":\"135e8d9501dacfeb29fd2b1efdc8f6515c75acff8683b7b5350d29d9e63e71f5\",\"to\":51,\"version\":1,\"workId\":1,\"worldGroupId\":1}",
+        "resumePayloadHash": "48253d80b9bb97a857b541e1d17c38721a2beb3699ab49be4d6c9b4e908100fe",
+        "createdAt": 1795814823529,
+        "id": 1
+      }
+    ],
+    "worldGroups": [
+      {
+        "projectId": 1,
+        "worldId": 1,
+        "name": "AUTHOR_WORLD",
+        "description": "",
+        "type": "primary",
+        "order": 0,
+        "createdAt": 1795814823496,
+        "updatedAt": 1795814823496,
+        "id": 1,
+        "ragDocumentId": "res:v1:world-group:b4b3cacf-6dd0-4145-afad-59f8623941e9"
+      }
+    ]
+  },
+  "sourceCommit": "f5076315f32ee4984bf21ce1ac26302f919bd1a3",
+  "sourceSHA256": {
+    "src/lib/agent/run/selection-edit-durable.ts": "6a2f2bc32056bc5342a678af1f77f0a8c23ac23ac26fad9826a4c69f1bd003d6",
+    "src/lib/ai/adapters/selection-edit-adapter.ts": "f9ac7761c46d17d6fcdb5d8c0f4d52a3d3f5e2291623b0275e2b3680cbf349b9",
+    "src/lib/ai/adapters/chapter-adapter.ts": "e77cc07dab786504c57f6eeb52a1ccec35f91e836ce722a2ec4912f3297c28ca"
+  }
+}

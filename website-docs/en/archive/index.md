@@ -1,13 +1,12 @@
-# Historical archive
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="historical-archive" class="project-doc-anchor" aria-hidden="true"></span>Historical archive {#历史归档}
 
-These materials preserve project history. Originals may describe retired entries, old model prices, historical completion claims, or outdated screenshots. They are not current operating or purchasing guidance and are excluded from local full-text search.
+Materials documenting the project’s evolution are kept here. The original texts may contain retired entry points, old model prices, past completion statuses, and outdated screenshots. They are not a basis for current operations or purchasing decisions and are excluded from local full-text search.
 
-The historical records below remain in their original Chinese to preserve their provenance; they are not maintained English product guides.
+- [2026-05-28 Complete Feature Guide](/en/archive/panorama-2026-05-28)
+- [Past Feature Introductions and Updates (Full Text)](/en/updates/historical-feature-updates)
+- [2026-07-06 Cost Guide](/en/archive/token-cost-2026-07-06)
+- [Archive of Bug Reports](/en/archive/legacy-bugs)
+- [Archive of Feature Suggestions](/en/archive/legacy-feature-ideas)
 
-- [May 28, 2026 panoramic feature guide](/archive/panorama-2026-05-28)
-- [Historical feature introductions and updates](/updates/historical-feature-updates)
-- [July 6, 2026 cost guide](/archive/token-cost-2026-07-06)
-- [Old bug collection](/archive/legacy-bugs)
-- [Old feature-request collection](/archive/legacy-feature-ideas)
-
-Current material: [Product guides](/en/features/) · [Usage guides](/en/guides/) · [Latest changes](/en/updates/changelog) · [Feedback](/en/feedback/).
+Current content: [Product guide](/en/features/) · [User guide](/en/guides/) · [Latest updates](/en/updates/changelog) · [Feedback center](/en/feedback/).

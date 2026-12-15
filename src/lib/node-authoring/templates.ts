@@ -1,3 +1,6 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { withNewOfficialGraphDefaultsV1 } from '../../i18n/node-defaults'
 import { nanoid } from 'nanoid'
 import { AUTHORING_NODE_BY_ID, defaultConfigForTemplate } from './catalog'
 import { buildAuthoringCreationChainGraph } from './creation-chain'
@@ -30,7 +33,7 @@ function node(
   config: Record<string, unknown> = {},
 ): AuthoringNodeInstance {
   const template = AUTHORING_NODE_BY_ID.get(templateId)
-  if (!template) throw new Error(`官方模板缺少节点：${templateId}`)
+  if (!template) throw ((sfErrorP02) => new SfProjectCopyError("/source_addb458c813c199e1b5ba848", `官方模板缺少节点：${sfErrorP02}`, {p0: sfErrorP02}))(`${(templateId)}`)
   return {
     id,
     templateId,
@@ -246,19 +249,19 @@ export const AUTHORING_OFFICIAL_TEMPLATE_BY_ID = new Map(
   AUTHORING_OFFICIAL_TEMPLATES.map(template => [template.id, template] as const),
 )
 
-export function buildOfficialAuthoringFlowForWork(templateId: string, targetWordCount?: number) {
+export function buildOfficialAuthoringFlowForWork(templateId: string, targetWordCount?: number, locale?: LangCode) {
   const template = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === templateId)
   if (!template) return undefined
   const wordCount = targetWordCount != null && targetWordCount >= 5_000 && targetWordCount <= 25_000 ? targetWordCount : undefined
-  return { name: template.name, description: template.description, graph: buildOfficialAuthoringTemplate(template.id, { targetWordCount: wordCount }) }
+  return { name: template.name, description: template.description, graph: buildOfficialAuthoringTemplate(template.id, { targetWordCount: wordCount, locale }) }
 }
 
 export function buildOfficialAuthoringTemplate(
   id: AuthoringOfficialTemplateId,
-  options: { targetWordCount?: number; preferredChapterCount?: number } = {},
+  options: { targetWordCount?: number; preferredChapterCount?: number; locale?: LangCode } = {},
 ): AuthoringNodeGraph {
   const template = AUTHORING_OFFICIAL_TEMPLATE_BY_ID.get(id)
-  if (!template) throw new Error(`未知官方节点模板：${id}`)
+  if (!template) throw ((sfErrorP0) => new SfProjectCopyError("/source_6d2d03d281f0f6fb0f0f5a2f", `未知官方节点模板：${sfErrorP0}`, {p0: sfErrorP0}))(`${(id)}`)
   let built: AuthoringNodeGraph
   if (id === 'short-novel') {
     const structure = deriveShortNovelStructure(
@@ -279,5 +282,5 @@ export function buildOfficialAuthoringTemplate(
     nodes: built.nodes,
     catalog: AUTHORING_NODE_BY_ID,
   })
-  return built
+  return options.locale === undefined ? built : withNewOfficialGraphDefaultsV1(built, options.locale)
 }

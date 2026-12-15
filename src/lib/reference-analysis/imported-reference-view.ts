@@ -1,14 +1,23 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import type { ImportedReferenceData } from '../types/reference'
 
 export const IMPORTED_REFERENCE_SECTIONS_V1 = ['worldview', 'characters', 'outline'] as const
 export type ImportedReferenceSectionV1 = typeof IMPORTED_REFERENCE_SECTIONS_V1[number]
 
-const CHARACTER_DETAILS = [
-  ['appearance', '外貌'], ['personality', '性格'], ['background', '背景'], ['motivation', '动机'],
-  ['abilities', '能力'], ['relationships', '关系'], ['arc', '弧光'],
-] as const
+function characterDetails(locale?: LangCode) {
+  return [
+    ['appearance', formatProjectCopyText(locale, '/source_b5dc5087577b341126c8c9c8', '外貌')],
+    ['personality', formatProjectCopyText(locale, '/source_60aa84bb4ccb405283e099ce', '性格')],
+    ['background', formatProjectCopyText(locale, '/source_86e680b4050db8a4c104b5cd', '背景')],
+    ['motivation', formatProjectCopyText(locale, '/source_72cc836becb7f86d33f99f7d', '动机')],
+    ['abilities', formatProjectCopyText(locale, '/source_e17b900728b82b05f55d3b41', '能力')],
+    ['relationships', formatProjectCopyText(locale, '/source_e29c6b2a2801e659afab62a6', '关系')],
+    ['arc', formatProjectCopyText(locale, '/source_dfb26d8e6a117528c2207411', '弧光')],
+  ] as const
+}
 
-type DetailField = typeof CHARACTER_DETAILS[number][0]
+type DetailField = ReturnType<typeof characterDetails>[number][0]
 interface ImportedReferenceCharacter {
   name: string
   role: string
@@ -34,9 +43,9 @@ function referenceRows(value: unknown): Record<string, unknown>[] {
     : []
 }
 
-function referenceOutlineNode(row: Record<string, unknown>): ImportedReferenceOutlineNodeV1 {
-  return { title: String(row.title || '未命名'), summary: row.summary ? String(row.summary) : '',
-    children: referenceRows(row.children).map(referenceOutlineNode) }
+function referenceOutlineNode(row: Record<string, unknown>, untitled: string): ImportedReferenceOutlineNodeV1 {
+  return { title: String(row.title || untitled), summary: row.summary ? String(row.summary) : '',
+    children: referenceRows(row.children).map(child => referenceOutlineNode(child, untitled)) }
 }
 
 function referenceWorldviewEntries(data: ImportedReferenceData | undefined): [string, string][] {
@@ -55,19 +64,21 @@ export function listImportedReferenceSectionsV1(data: ImportedReferenceData | un
 }
 
 export function projectImportedReferenceV1(data: ImportedReferenceData | undefined,
-  sections: readonly ImportedReferenceSectionV1[] = IMPORTED_REFERENCE_SECTIONS_V1): Partial<ImportedReferenceViewV1> {
+  sections: readonly ImportedReferenceSectionV1[] = IMPORTED_REFERENCE_SECTIONS_V1, locale?: LangCode): Partial<ImportedReferenceViewV1> {
+  const untitled = formatProjectCopyText(locale, '/source_86bd1698c33380e330e27064', '未命名')
   const view: Partial<ImportedReferenceViewV1> = {}
   if (sections.includes('worldview')) view.worldview = referenceWorldviewEntries(data)
   if (sections.includes('characters')) {
+    const details = characterDetails(locale)
     view.characters = referenceRows(data?.characters).map(row => ({
-      name: String(row.name || '未命名'), role: String(row.role || ''),
+      name: String(row.name || untitled), role: String(row.role || ''),
       shortDescription: row.shortDescription ? String(row.shortDescription) : '',
-      details: CHARACTER_DETAILS.flatMap(([field, label]) => {
+      details: details.flatMap(([field, label]) => {
         const value = row[field] ? String(row[field]) : ''
         return value.trim() ? [{ field, label, value }] : []
       }),
     }))
   }
-  if (sections.includes('outline')) view.outline = referenceRows(data?.outline).map(referenceOutlineNode)
+  if (sections.includes('outline')) view.outline = referenceRows(data?.outline).map(child => referenceOutlineNode(child, untitled))
   return view
 }

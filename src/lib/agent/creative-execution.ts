@@ -163,6 +163,8 @@ export async function runCreativeExecutionV1<TOutput>(input: {
   validate?: (output: TOutput) => Promise<GenerationGateIssue[]> | GenerationGateIssue[]
   budget: AgentTeamBudgetTracker
   callLabel: string
+  /** Captured native label; omission retains the historical budget diagnostic. */
+  repairCallLabel?: string
   maxOutputTokens: number
   qualityMode: CreativeQualityModeV1
   modelIdentity: { provider: string; model: string }
@@ -222,7 +224,7 @@ export async function runCreativeExecutionV1<TOutput>(input: {
     const targetIssueCodes = [...new Set(targetIssues.map(issue => issue.code))]
     const messages = input.buildRepairMessages(first.output, targetIssues)
     const reservation = input.budget.reserveCall({
-      label: `${input.callLabel}（定向修复）`,
+      label: input.repairCallLabel ?? `${input.callLabel}（定向修复）`,
       messages,
       maxOutputTokens: input.maxOutputTokens,
     })

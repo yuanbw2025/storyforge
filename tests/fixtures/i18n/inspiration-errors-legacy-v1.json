@@ -1,0 +1,151 @@
+{
+  "sourceBase": "90272a079757a27ea33553e4597e00bd12ca3065",
+  "rows": [
+    {
+      "kind": "errorFragmentTooLong",
+      "params": {
+        "limit": 2000
+      },
+      "legacyMessage": "单条灵感最多 2000 字，请拆成多个碎片",
+      "source": "src/hooks/useIncrementalInspiration.ts",
+      "line": 226,
+      "sourceSHA256": "e9a152d862b5b366c1cd22f9656bdbe04eeedbf8e6860c970c6ba1ffdf129e6d"
+    },
+    {
+      "kind": "errorLibraryFull",
+      "params": {
+        "limit": 24
+      },
+      "legacyMessage": "素材库已达到 24 条上限；请先删除未被确认版本引用的片段。新输入和已有来源均已保留",
+      "source": "src/lib/inspiration/workspace.ts",
+      "line": 127,
+      "sourceSHA256": "a4052951b7542259cea3c3e2e809cf568b632ea122d83ef6c4ac617424b2e95c"
+    },
+    {
+      "kind": "errorReferenceLimit",
+      "params": {
+        "limit": 24
+      },
+      "legacyMessage": "每个确认版本最多引用 24 个片段，请明确选择来源后重试",
+      "source": "src/lib/inspiration/workspace.ts",
+      "line": 141,
+      "sourceSHA256": "a4052951b7542259cea3c3e2e809cf568b632ea122d83ef6c4ac617424b2e95c"
+    },
+    {
+      "kind": "errorResultLimit",
+      "params": {
+        "limit": 40000
+      },
+      "legacyMessage": "融合结果超过 40000 字符，未写入版本历史",
+      "source": "src/lib/inspiration/workspace.ts",
+      "line": 145,
+      "sourceSHA256": "a4052951b7542259cea3c3e2e809cf568b632ea122d83ef6c4ac617424b2e95c"
+    },
+    {
+      "kind": "errorDuplicateWorkspace",
+      "params": {},
+      "legacyMessage": "当前作品存在多份灵感工作区，请先核验；原数据未修改",
+      "source": "src/stores/inspiration-workspace.ts",
+      "line": 45,
+      "sourceSHA256": "ab3e3ea02add12b0fc88b7dfd5f57cd868b11c73870cea5ce09784fb619cf492"
+    },
+    {
+      "kind": "errorMaterialUnreadable",
+      "params": {},
+      "legacyMessage": "灵感素材数据无法完整读取，原数据未修改",
+      "source": "src/stores/inspiration-workspace.ts",
+      "line": 53,
+      "sourceSHA256": "ab3e3ea02add12b0fc88b7dfd5f57cd868b11c73870cea5ce09784fb619cf492"
+    },
+    {
+      "kind": "errorVersionsUnreadable",
+      "params": {},
+      "legacyMessage": "灵感版本数据无法完整读取，原数据未修改",
+      "source": "src/stores/inspiration-workspace.ts",
+      "line": 53,
+      "sourceSHA256": "ab3e3ea02add12b0fc88b7dfd5f57cd868b11c73870cea5ce09784fb619cf492"
+    },
+    {
+      "kind": "errorWriteRejected",
+      "params": {
+        "reason": "ORIGINAL_REASON 原文"
+      },
+      "legacyMessage": "灵感工作区写回被拒绝：ORIGINAL_REASON 原文",
+      "source": "src/stores/inspiration-workspace.ts",
+      "line": 74,
+      "sourceSHA256": "ab3e3ea02add12b0fc88b7dfd5f57cd868b11c73870cea5ce09784fb619cf492"
+    },
+    {
+      "kind": "errorConfigIdentity",
+      "params": {},
+      "legacyMessage": "灵感模板配置缺少有效工作区身份；原数据未修改",
+      "source": "src/stores/inspiration-workspace.ts",
+      "line": 113,
+      "sourceSHA256": "ab3e3ea02add12b0fc88b7dfd5f57cd868b11c73870cea5ce09784fb619cf492"
+    },
+    {
+      "kind": "errorConfigChanged",
+      "params": {},
+      "legacyMessage": "灵感模板配置已变化，请重新读取后保存；原数据未修改",
+      "source": "src/stores/inspiration-workspace.ts",
+      "line": 128,
+      "sourceSHA256": "ab3e3ea02add12b0fc88b7dfd5f57cd868b11c73870cea5ce09784fb619cf492"
+    },
+    {
+      "kind": "errorReferencedFragment",
+      "params": {},
+      "legacyMessage": "该碎片已被确认版本引用，只能取消勾选，不能删除来源证据",
+      "source": "src/stores/inspiration-workspace.ts",
+      "line": 164,
+      "sourceSHA256": "ab3e3ea02add12b0fc88b7dfd5f57cd868b11c73870cea5ce09784fb619cf492"
+    },
+    {
+      "kind": "errorMissingFragment",
+      "params": {},
+      "legacyMessage": "确认版本的来源片段不在当前作品中；原数据未修改",
+      "source": "src/stores/inspiration-workspace.ts",
+      "line": 175,
+      "sourceSHA256": "ab3e3ea02add12b0fc88b7dfd5f57cd868b11c73870cea5ce09784fb619cf492"
+    },
+    {
+      "kind": "errorMissingParent",
+      "params": {},
+      "legacyMessage": "确认版本的父版本已不存在或不属于当前作品；原数据未修改",
+      "source": "src/stores/inspiration-workspace.ts",
+      "line": 176,
+      "sourceSHA256": "ab3e3ea02add12b0fc88b7dfd5f57cd868b11c73870cea5ce09784fb619cf492"
+    },
+    {
+      "kind": "errorSavedStructure",
+      "params": {},
+      "legacyMessage": "已保存的灵感版本结构无法读取，原数据保留，请检查或导出备份。",
+      "source": "src/hooks/useIncrementalInspiration.ts",
+      "line": 139,
+      "sourceSHA256": "e9a152d862b5b366c1cd22f9656bdbe04eeedbf8e6860c970c6ba1ffdf129e6d"
+    },
+    {
+      "kind": "errorCandidateParse",
+      "params": {},
+      "legacyMessage": "模型返回内容无法解析，请修正候选 JSON 或拒绝后重试",
+      "source": "src/hooks/useIncrementalInspiration.ts",
+      "line": 203,
+      "sourceSHA256": "e9a152d862b5b366c1cd22f9656bdbe04eeedbf8e6860c970c6ba1ffdf129e6d"
+    },
+    {
+      "kind": "errorVersionNotAdopted",
+      "params": {},
+      "legacyMessage": "候选尚未完成版本采纳，请检查主 Agent 错误后重试。",
+      "source": "src/hooks/useIncrementalInspiration.ts",
+      "line": 318,
+      "sourceSHA256": "e9a152d862b5b366c1cd22f9656bdbe04eeedbf8e6860c970c6ba1ffdf129e6d"
+    },
+    {
+      "kind": "errorSavedVersion",
+      "params": {},
+      "legacyMessage": "已保存的灵感版本无法读取，原数据保留。",
+      "source": "src/hooks/useIncrementalInspiration.ts",
+      "line": 333,
+      "sourceSHA256": "e9a152d862b5b366c1cd22f9656bdbe04eeedbf8e6860c970c6ba1ffdf129e6d"
+    }
+  ]
+}

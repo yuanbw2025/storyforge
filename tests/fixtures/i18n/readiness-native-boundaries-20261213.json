@@ -1,0 +1,30 @@
+{
+  "schema": "storyforge.i18n.readiness-boundaries.v1",
+  "baseCommit": "ac6482452e3517687a60eac4a644c19195211b56",
+  "scope": "Existing readiness checks now carry the registered native error identity; requests, schemas, candidates, permissions and all other text are unchanged.",
+  "sourceFiles": [
+    {
+      "path": "src/components/extensions/PluginAITasks.tsx",
+      "sha256": "f4839e3b4b7d333f423eda6bf41a85b4f0485c82f62ed003fd95bb8eb51ec65f"
+    }
+  ],
+  "consumerReview": {
+    "beforeSha256": "c26bd29b0ea40738761db52ac0cbe12f0a6f4d05af45786179a611e45f0af275",
+    "afterSha256": "f4839e3b4b7d333f423eda6bf41a85b4f0485c82f62ed003fd95bb8eb51ec65f",
+    "exactChange": "Only readiness helper import and throw expression; no reference manifest, source plan, model request or adoption changes."
+  },
+  "retainedLiterals": [
+    {
+      "file": "src/lib/import/document-parse-durable.ts",
+      "beforeSha256": "0eb5b4e651ecc683ddccfc5e3d2a7df37574a9f067fbc727571ec735d07653f1",
+      "afterSha256": "9e3ff362c587f2439ba8653be83c88e40e7540df3ee69bf807e8f33c97afca7a",
+      "literalHash": "0badac3c6df445ad3aea62da1350683923aba37c685978afed96a515d12921a3",
+      "count": 3,
+      "context": "markFailed argument 3",
+      "category": "machine-contract",
+      "reason": "Unchanged deterministic failure category, not user-visible language."
+    }
+  ],
+  "modelCalls": 0,
+  "wholeProjectAccepted": false
+}

@@ -1,3 +1,6 @@
+import { screenplayContextTranslatorV1 } from '../../i18n/screenplay-generation'
+import type { LangCode } from '../../i18n/catalog'
+import { ScreenplayMessageErrorV1, screenplayDiagnosticTextV1 } from '../../i18n/screenplay-diagnostics'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { nanoid } from 'nanoid'
 import { db } from '../db/schema'
@@ -39,6 +42,7 @@ const SOURCE_MANIFEST_SCHEMA_VERSION = 1
 const SOURCE_SUMMARY_LIMIT = 600
 
 export type CreateAdaptationInput = {
+  locale?: LangCode
   sourceScope: WorkspaceScope
   sourceWorkId: number
   title: string
@@ -117,7 +121,7 @@ function orderedOutlineNodes(nodes: OutlineNode[]): OutlineNode[] {
   const visited = new Set<number>()
   const walk = (node: OutlineNode) => {
     if (node.id == null) return
-    if (visiting.has(node.id)) throw new Error('[adaptation] 来源大纲存在循环')
+    if (visiting.has(node.id)) throw new ScreenplayMessageErrorV1('msg_7adc26a857')
     if (visited.has(node.id)) return
     visiting.add(node.id)
     result.push(node)
@@ -132,7 +136,7 @@ function orderedOutlineNodes(nodes: OutlineNode[]): OutlineNode[] {
 
 function descendantsOf(rootId: number, nodes: OutlineNode[]): Set<number> {
   const root = nodes.find(node => node.id === rootId)
-  if (!root) throw new Error('[adaptation] 来源大纲根不存在或不属于来源 Work')
+  if (!root) throw new ScreenplayMessageErrorV1('msg_0069119a04')
   const children = new Map<number, OutlineNode[]>()
   for (const node of nodes) {
     if (node.parentId == null) continue
@@ -143,7 +147,7 @@ function descendantsOf(rootId: number, nodes: OutlineNode[]): Set<number> {
   const result = new Set<number>()
   const visiting = new Set<number>()
   const walk = (id: number) => {
-    if (visiting.has(id)) throw new Error('[adaptation] 来源大纲存在循环')
+    if (visiting.has(id)) throw new ScreenplayMessageErrorV1('msg_7adc26a857')
     if (result.has(id)) return
     visiting.add(id)
     result.add(id)
@@ -169,9 +173,9 @@ function keyFor(identity: string, existing: Map<string, string>): string {
 
 function assertSelectionShape(selection: AdaptationSourceSelectionV1): void {
   if (selection.mode === 'chapters') {
-    if (!selection.chapterIds.length) throw new Error('[adaptation] 至少选择一个来源章节')
-    if (new Set(selection.chapterIds).size !== selection.chapterIds.length) throw new Error('[adaptation] 来源章节选择包含重复 ID')
-    if (selection.chapterIds.some(id => !Number.isInteger(id) || id <= 0)) throw new Error('[adaptation] 来源章节 ID 非法')
+    if (!selection.chapterIds.length) throw new ScreenplayMessageErrorV1('msg_61f796975c')
+    if (new Set(selection.chapterIds).size !== selection.chapterIds.length) throw new ScreenplayMessageErrorV1('msg_b8c04b88fe')
+    if (selection.chapterIds.some(id => !Number.isInteger(id) || id <= 0)) throw new ScreenplayMessageErrorV1('msg_7479d8f047')
   }
 }
 
@@ -194,13 +198,13 @@ export async function resolveAdaptationSourceManifest(input: {
   now?: number
 }): Promise<ResolvedSourceManifestV1> {
   assertSelectionShape(input.selection)
-  if (effectiveWorkKind(input.sourceWork) !== 'novel') throw new Error('[adaptation] 改编来源必须是小说 Work')
-  if (!input.sourceWork.id || !input.sourceWork.code) throw new Error('[adaptation] 来源 Work 缺少稳定身份')
+  if (effectiveWorkKind(input.sourceWork) !== 'novel') throw new ScreenplayMessageErrorV1('msg_684aa1e780')
+  if (!input.sourceWork.id || !input.sourceWork.code) throw new ScreenplayMessageErrorV1('msg_1f5544b913')
   const now = input.now ?? Date.now()
   const existing = existingKeyMap(input.existingUnits ?? [])
   const outlineOrder = orderedOutlineNodes(input.outlines)
   const canonical = resolveCanonicalChapterSequence(input.outlines, input.chapters)
-  if (canonical.anomalies.some(issue => issue.kind === 'outline-cycle')) throw new Error('[adaptation] 来源大纲存在循环')
+  if (canonical.anomalies.some(issue => issue.kind === 'outline-cycle')) throw new ScreenplayMessageErrorV1('msg_7adc26a857')
   const canonicalChapterIds = canonical.sequence.map(entry => entry.chapter.id).filter((id): id is number => id != null)
   const chapterById = new Map(canonical.sequence.flatMap(entry => entry.chapter.id == null ? [] : [[entry.chapter.id, entry.chapter]]))
 
@@ -217,15 +221,15 @@ export async function resolveAdaptationSourceManifest(input: {
   } else if (input.selection.mode === 'chapter-range') {
     const startIndex = canonicalChapterIds.indexOf(input.selection.startChapterId)
     const endIndex = canonicalChapterIds.indexOf(input.selection.endChapterId)
-    if (startIndex < 0 || endIndex < 0) throw new Error('[adaptation] 章节范围端点不存在或跨 Work')
-    if (startIndex > endIndex) throw new Error('[adaptation] 章节范围起点不能晚于终点')
+    if (startIndex < 0 || endIndex < 0) throw new ScreenplayMessageErrorV1('msg_1f9ea00447')
+    if (startIndex > endIndex) throw new ScreenplayMessageErrorV1('msg_2fc8718a0e')
     selectedChapterIds = canonicalChapterIds.slice(startIndex, endIndex + 1)
     selectedOutlineIds = new Set(selectedChapterIds.map(id => chapterById.get(id)!.outlineNodeId))
   } else {
     const requested = new Set(input.selection.chapterIds)
-    for (const id of requested) if (!chapterById.has(id)) throw new Error('[adaptation] 所选章节不存在或跨 Work')
+    for (const id of requested) if (!chapterById.has(id)) throw new ScreenplayMessageErrorV1('msg_b1adea074f')
     selectedChapterIds = canonicalChapterIds.filter(id => requested.has(id))
-    if (selectedChapterIds.length !== requested.size) throw new Error('[adaptation] 所选章节无法进入规范章序')
+    if (selectedChapterIds.length !== requested.size) throw new ScreenplayMessageErrorV1('msg_5a3c6689df')
     selectedOutlineIds = new Set(selectedChapterIds.map(id => chapterById.get(id)!.outlineNodeId))
   }
 
@@ -316,7 +320,7 @@ export async function resolveAdaptationSourceManifest(input: {
     })
   }
 
-  if (writtenChapterCount === 0 && !hasOutlineContent) throw new Error('[adaptation] 选定来源没有正文或有效大纲内容')
+  if (writtenChapterCount === 0 && !hasOutlineContent) throw new ScreenplayMessageErrorV1('msg_aafb7a3eb4')
   const manifestHash = await hashInsideTransaction({
     schemaVersion: SOURCE_MANIFEST_SCHEMA_VERSION,
     sourceWorkStableCode: input.sourceWork.code,
@@ -359,7 +363,7 @@ async function requireSourceNovelScope(sourceScope: WorkspaceScope): Promise<{ s
   const scope = await resolveScope({ scope: sourceScope })
   const sourceWork = await db.works.get(scope.workId)
   if (!sourceWork || sourceWork.projectId !== scope.projectId || sourceWork.worldId !== scope.worldId || effectiveWorkKind(sourceWork) !== 'novel') {
-    throw new Error('[adaptation] 来源必须是当前 scope 的小说 Work')
+    throw new ScreenplayMessageErrorV1('msg_fb596491f1')
   }
   return { scope, sourceWork, rows: await readSourceRows(scope) }
 }
@@ -367,7 +371,7 @@ async function requireSourceNovelScope(sourceScope: WorkspaceScope): Promise<{ s
 export async function listAdaptationSourceOptions(sourceScope: WorkspaceScope): Promise<AdaptationSourceOptionCatalogV1> {
   const { sourceWork, rows } = await requireSourceNovelScope(sourceScope)
   const canonical = resolveCanonicalChapterSequence(rows.outlines, rows.chapters)
-  if (canonical.anomalies.some(issue => issue.kind === 'outline-cycle')) throw new Error('[adaptation] 来源大纲存在循环')
+  if (canonical.anomalies.some(issue => issue.kind === 'outline-cycle')) throw new ScreenplayMessageErrorV1('msg_7adc26a857')
   return {
     workTitle: sourceWork.title,
     outlines: orderedOutlineNodes(rows.outlines).flatMap(node => node.id == null ? [] : [{
@@ -454,11 +458,12 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
   input = structuredClone(input)
   const { expectedSourceHash, targetWorkCode, keepSourceActive, authority } = options
   if (targetWorkCode !== undefined && !isWorkCode(targetWorkCode)) throw Error('[adaptation] 目标 Work 编号无效')
+  const locale = input.locale ?? 'zh-CN'
   if (input.medium === 'screenplay') assertScreenplayTargetSpecV1(input.targetSpec)
   else if (input.medium === 'comic') assertComicTargetSpecV1(input.targetSpec)
   else assertMotionDramaTargetSpecV1(input.targetSpec)
   const sourceScope = await resolveScope({ scope: input.sourceScope })
-  if (sourceScope.workId !== input.sourceWorkId) throw new Error('[adaptation] sourceWorkId 必须等于授权 scope.workId')
+  if (sourceScope.workId !== input.sourceWorkId) throw new ScreenplayMessageErrorV1('msg_a90412f540')
   const now = Date.now()
   return db.transaction('rw', adaptationCreationTransactionTablesV1(...(authority?.tables ?? [])), async transaction => {
     const projects = transaction.table<Project, number>(db.projects.name)
@@ -471,8 +476,8 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
       worlds.get(sourceScope.worldId),
       works.get(sourceScope.workId),
     ])
-    if (!project || !world || !sourceWork || sourceWork.projectId !== project.id || sourceWork.worldId !== world.id) throw new Error('[adaptation] 来源 scope 无效')
-    if (effectiveWorkKind(sourceWork) !== 'novel') throw new Error('[adaptation] 改编来源必须是小说 Work')
+    if (!project || !world || !sourceWork || sourceWork.projectId !== project.id || sourceWork.worldId !== world.id) throw new ScreenplayMessageErrorV1('msg_683ff36aef')
+    if (effectiveWorkKind(sourceWork) !== 'novel') throw new ScreenplayMessageErrorV1('msg_684aa1e780')
     if (authority) await Dexie.waitFor(authority.assertBeforeChange(transaction))
     if (targetWorkCode !== undefined && await works.where('[projectId+code]').equals([project.id!, targetWorkCode]).count()) {
       throw new AdaptationSourceConflictError('[adaptation] 目标 Work 编号已被使用')
@@ -484,7 +489,7 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
       fallback: sourceWork,
       create: {
         title: input.title,
-        description: `改编自《${sourceWork.title}》`,
+        description: screenplayDiagnosticTextV1(locale,'msg_1b7e49e3fa',{p0:sourceWork.title}),
         genres: sourceWork.genres,
         status: 'drafting',
         targetWordCount: 0,
@@ -582,7 +587,7 @@ export async function getAdaptationForWork(workId: number): Promise<AdaptationPr
 
 export async function listActiveSourceUnits(adaptationProjectId: number): Promise<AdaptationSourceUnit[]> {
   const root = await db.adaptationProjects.get(adaptationProjectId)
-  if (!root) throw new Error('[adaptation] 改编项目不存在')
+  if (!root) throw new ScreenplayMessageErrorV1('msg_3315d45f12')
   return db.adaptationSourceUnits
     .where('[adaptationProjectId+manifestVersion]')
     .equals([adaptationProjectId, root.activeSourceManifestVersion])
@@ -597,24 +602,27 @@ export async function listActiveSourceUnits(adaptationProjectId: number): Promis
  * manifest receipt.
  */
 export async function readAdaptationSourceContent(input: {
+  locale?: LangCode
   targetScope: WorkspaceScope
   adaptationProjectId: number
   manifestVersion: number
   sourceUnitKeys: string[]
 }): Promise<AdaptationSourceContentSliceV1> {
+  const preparing=screenplayContextTranslatorV1(input.locale??'zh-CN')
+  const native=await (Dexie.currentTransaction?Dexie.waitFor(preparing):preparing)
   const scope = await resolveScope({ scope: input.targetScope })
   const root = await db.adaptationProjects.get(input.adaptationProjectId)
   if (!root || root.projectId !== scope.projectId || root.worldId !== scope.worldId || root.workId !== scope.workId) {
-    throw new Error('[adaptation] 改编项目不属于当前目标 Work')
+    throw new ScreenplayMessageErrorV1('msg_9083590c0d')
   }
-  if (!Number.isInteger(input.manifestVersion) || input.manifestVersion < 1) throw new Error('[adaptation] 来源 manifest 版本非法')
-  if (!input.sourceUnitKeys.length || input.sourceUnitKeys.length > 64) throw new Error('[adaptation] 来源单元选择数量非法')
-  if (new Set(input.sourceUnitKeys).size !== input.sourceUnitKeys.length) throw new Error('[adaptation] 来源单元 key 重复')
-  if (input.sourceUnitKeys.some(key => !/^asu_[A-Za-z0-9_-]{8,64}$/.test(key))) throw new Error('[adaptation] 来源单元 key 非法')
-  if (root.lineageMode !== 'linked' || root.sourceWorkId == null) throw new Error('[adaptation] 来源小说已断开，不能读取正文')
+  if (!Number.isInteger(input.manifestVersion) || input.manifestVersion < 1) throw new ScreenplayMessageErrorV1('msg_b45e632914')
+  if (!input.sourceUnitKeys.length || input.sourceUnitKeys.length > 64) throw new ScreenplayMessageErrorV1('msg_9bcea0e46b')
+  if (new Set(input.sourceUnitKeys).size !== input.sourceUnitKeys.length) throw new ScreenplayMessageErrorV1('msg_4dd2a88062')
+  if (input.sourceUnitKeys.some(key => !/^asu_[A-Za-z0-9_-]{8,64}$/.test(key))) throw new ScreenplayMessageErrorV1('msg_6f6fe473e0')
+  if (root.lineageMode !== 'linked' || root.sourceWorkId == null) throw new ScreenplayMessageErrorV1('msg_502282ec5f')
   const sourceWork = await db.works.get(root.sourceWorkId)
   if (!sourceWork || sourceWork.projectId !== root.projectId || sourceWork.worldId !== root.worldId || effectiveWorkKind(sourceWork) !== 'novel') {
-    throw new Error('[adaptation] 来源小说不可用')
+    throw new ScreenplayMessageErrorV1('msg_32b1f28204')
   }
   const frozen = await db.adaptationSourceUnits
     .where('[adaptationProjectId+manifestVersion]')
@@ -623,7 +631,7 @@ export async function readAdaptationSourceContent(input: {
   const byKey = new Map(frozen.map(unit => [unit.sourceUnitKey, unit]))
   const requested = input.sourceUnitKeys.map(key => {
     const unit = byKey.get(key)
-    if (!unit) throw new Error(`[adaptation] 来源单元不在指定 manifest：${key}`)
+    if (!unit) throw new ScreenplayMessageErrorV1('msg_f2828019a7', { p0: String(key) })
     return unit
   })
   const sourceScope = { projectId: root.projectId, worldId: root.worldId, workId: sourceWork.id! }
@@ -641,27 +649,27 @@ export async function readAdaptationSourceContent(input: {
         coreConflict: core.centralConflict ?? '',
       }))
       content = [
-        `作品：${sourceWork.title}`,
-        sourceWork.description ? `简介：${sourceWork.description}` : '',
-        ...storyCore.map(core => `核心：${core.logline}｜主题：${core.theme}｜冲突：${core.coreConflict}`),
+        native('sourceWork', {p0:sourceWork.title}),
+        sourceWork.description ? native('sourceDescription', {p0:sourceWork.description}) : '',
+        ...storyCore.map(core => native('sourceCore', {p0:core.logline,p1:core.theme,p2:core.coreConflict})),
       ].filter(Boolean).join('\n')
       payload = { title: sourceWork.title, description: sourceWork.description, genres: sourceWork.genres, storyCore }
     } else if (unit.sourceKind === 'outline-node') {
-      if (unit.sourceOutlineNodeId == null) throw new Error(`[adaptation] 来源大纲引用已缺失：${unit.sourceUnitKey}`)
+      if (unit.sourceOutlineNodeId == null) throw new ScreenplayMessageErrorV1('msg_9ac862ca21', { p0: String(unit.sourceUnitKey) })
       const outline = await db.outlineNodes.get(unit.sourceOutlineNodeId)
-      if (!outline || !await assertRecordInScope(sourceScope, 'outlineNodes', outline, { owner: 'work' })) throw new Error(`[adaptation] 来源大纲不可用：${unit.sourceUnitKey}`)
+      if (!outline || !await assertRecordInScope(sourceScope, 'outlineNodes', outline, { owner: 'work' })) throw new ScreenplayMessageErrorV1('msg_a72d84e192', { p0: String(unit.sourceUnitKey) })
       content = `${outline.title}\n${outline.summary}`.trim()
       payload = { type: outline.type, title: outline.title, summary: outline.summary, order: outline.order }
     } else {
-      if (unit.sourceChapterId == null) throw new Error(`[adaptation] 来源章节引用已缺失：${unit.sourceUnitKey}`)
+      if (unit.sourceChapterId == null) throw new ScreenplayMessageErrorV1('msg_0bc85a2e6e', { p0: String(unit.sourceUnitKey) })
       const chapter = await db.chapters.get(unit.sourceChapterId)
-      if (!chapter || !await assertRecordInScope(sourceScope, 'chapters', chapter, { owner: 'work' })) throw new Error(`[adaptation] 来源章节不可用：${unit.sourceUnitKey}`)
+      if (!chapter || !await assertRecordInScope(sourceScope, 'chapters', chapter, { owner: 'work' })) throw new ScreenplayMessageErrorV1('msg_86eb510228', { p0: String(unit.sourceUnitKey) })
       const plain = htmlToPlainText(chapter.content || '').trim()
-      content = [`章节：${chapter.title}`, chapter.summary ? `摘要：${chapter.summary}` : '', '正文：', plain].filter(Boolean).join('\n')
+      content = [native('sourceChapter', {p0:chapter.title}), chapter.summary ? native('sourceSummary', {p0:chapter.summary}) : '', native('sourceBody'), plain].filter(Boolean).join('\n')
       payload = { title: chapter.title, content: plain, summary: chapter.summary ?? '' }
     }
     const actualHash = await hashCanonicalValue(payload)
-    if (actualHash !== unit.contentHash) throw new Error(`[adaptation] 来源单元已变化，请先同步：${unit.label}`)
+    if (actualHash !== unit.contentHash) throw new ScreenplayMessageErrorV1('msg_96d108b47e', { p0: String(unit.label) })
     result.push({
       sourceUnitKey: unit.sourceUnitKey,
       sourceKind: unit.sourceKind,
@@ -710,7 +718,7 @@ function compareManifests(stored: AdaptationSourceUnit[], current: AdaptationSou
 
 export async function inspectAdaptationFreshness(adaptationProjectId: number): Promise<AdaptationFreshnessReport> {
   const root = await db.adaptationProjects.get(adaptationProjectId)
-  if (!root) throw new Error('[adaptation] 改编项目不存在')
+  if (!root) throw new ScreenplayMessageErrorV1('msg_3315d45f12')
   if (root.lineageMode === 'detached') return { status: 'detached', activeManifestVersion: root.activeSourceManifestVersion, storedHash: root.activeSourceManifestHash, currentHash: null, changes: [] }
   const activeUnits = await listActiveSourceUnits(adaptationProjectId)
   if (root.sourceWorkId == null) return { status: 'missing', activeManifestVersion: root.activeSourceManifestVersion, storedHash: root.activeSourceManifestHash, currentHash: null, changes: [{ sourceUnitKey: 'work', kind: 'missing', label: '来源小说已删除' }] }
@@ -776,15 +784,15 @@ export async function resyncAdaptationSource(input: {
     const adaptations = transaction.table<AdaptationProject, number>(db.adaptationProjects.name)
     const units = transaction.table<AdaptationSourceUnit, number>(db.adaptationSourceUnits.name)
     const root = await adaptations.get(input.adaptationProjectId)
-    if (!root) throw new Error('[adaptation] 改编项目不存在')
-    if (root.revision !== input.expectedRevision) throw new Error('[adaptation] 改编项目已变化，请刷新后重试')
-    if (root.status === 'complete') throw new Error('[adaptation] 已完成项目必须先显式解锁，不能后台同步来源')
-    if (root.lineageMode !== 'linked' || root.sourceWorkId == null) throw new Error('[adaptation] 当前来源不可重新同步')
+    if (!root) throw new ScreenplayMessageErrorV1('msg_3315d45f12')
+    if (root.revision !== input.expectedRevision) throw new ScreenplayMessageErrorV1('msg_499215388a')
+    if (root.status === 'complete') throw new ScreenplayMessageErrorV1('msg_79e58dfd53')
+    if (root.lineageMode !== 'linked' || root.sourceWorkId == null) throw new ScreenplayMessageErrorV1('msg_0bd5a88c68')
     const sourceWork = await db.works.get(root.sourceWorkId)
-    if (!sourceWork || sourceWork.projectId !== root.projectId || sourceWork.worldId !== root.worldId || effectiveWorkKind(sourceWork) !== 'novel') throw new Error('[adaptation] 来源小说不可用')
+    if (!sourceWork || sourceWork.projectId !== root.projectId || sourceWork.worldId !== root.worldId || effectiveWorkKind(sourceWork) !== 'novel') throw new ScreenplayMessageErrorV1('msg_32b1f28204')
     const activeUnits = await units.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).sortBy('order')
     const selection = selectionFromRoot(root, activeUnits)
-    if (!selection) throw new Error('[adaptation] 来源选择已缺失，不能自动同步')
+    if (!selection) throw new ScreenplayMessageErrorV1('msg_f67646d1d4')
     const rows = await readSourceRows({ projectId: root.projectId, worldId: root.worldId, workId: sourceWork.id! })
     const nextVersion = root.activeSourceManifestVersion + 1
     const now = Date.now()
@@ -799,7 +807,7 @@ export async function resyncAdaptationSource(input: {
       existingUnits: activeUnits,
       now,
     }))
-    if (manifest.manifestHash === root.activeSourceManifestHash) throw new Error('[adaptation] 来源没有变化，无需同步')
+    if (manifest.manifestHash === root.activeSourceManifestHash) throw new ScreenplayMessageErrorV1('msg_3320e62416')
     if (input.expectedSelectionHash && await sourceSelectionHash(sourceWork, selection, manifest.units) !== input.expectedSelectionHash) {
       throw new AdaptationSourceConflictError('[adaptation] 作者批准的原著选择已变化')
     }
@@ -882,19 +890,19 @@ export async function confirmAuthoredAdaptationBriefV1(input: { scope: Workspace
 }
 
 export async function saveAdaptationPlanDraft(input: { adaptationProjectId: number; plan: AdaptationProject['plan']; expectedRevision: number }): Promise<AdaptationProject> {
-  if (!input.plan) throw new Error('[adaptation] Plan 不能为空')
+  if (!input.plan) throw new ScreenplayMessageErrorV1('msg_95c8a19ab0')
   assertAdaptationPlanV1(input.plan)
   return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => {
-    if (root.briefSourceManifestVersion !== root.activeSourceManifestVersion) throw new Error('[adaptation] 当前来源版本的 Brief 尚未确认')
+    if (root.briefSourceManifestVersion !== root.activeSourceManifestVersion) throw new ScreenplayMessageErrorV1('msg_fc8477f667')
     return { ...root, plan: structuredClone(input.plan), planSourceManifestVersion: null, status: 'planning' }
   })
 }
 
 export async function confirmAdaptationPlan(input: { adaptationProjectId: number; expectedRevision: number }): Promise<AdaptationProject> {
   const freshness = await inspectAdaptationFreshness(input.adaptationProjectId)
-  if (freshness.status !== 'unchanged') throw new Error('[adaptation] 来源已变化或缺失，不能确认 Plan')
+  if (freshness.status !== 'unchanged') throw new ScreenplayMessageErrorV1('msg_f44360d5f9')
   return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => {
-    if (!root.plan) throw new Error('[adaptation] 请先保存 Plan')
+    if (!root.plan) throw new ScreenplayMessageErrorV1('msg_a9c671ace2')
     assertAdaptationPlanV1(root.plan)
     return { ...root, planSourceManifestVersion: root.activeSourceManifestVersion, status: 'planning' }
   })
@@ -902,9 +910,9 @@ export async function confirmAdaptationPlan(input: { adaptationProjectId: number
 
 export async function confirmComicVisualBible(input: { adaptationProjectId: number; visualBible: ComicGlobalVisualBibleV1; expectedRevision: number }): Promise<AdaptationProject> {
   return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => {
-    if (root.medium !== 'comic') throw new Error('[adaptation] 只有漫画改编可确认视觉圣经')
+    if (root.medium !== 'comic') throw new ScreenplayMessageErrorV1('msg_cc7cc0e26a')
     assertComicGlobalVisualBibleV1(input.visualBible)
-    if (JSON.stringify(input.visualBible).length > 64_000) throw new Error('[adaptation] 漫画视觉圣经过大')
+    if (JSON.stringify(input.visualBible).length > 64_000) throw new ScreenplayMessageErrorV1('msg_f0ac809724')
     return { ...root, visualBible: structuredClone(input.visualBible), visualBibleSourceManifestVersion: root.activeSourceManifestVersion }
   })
 }
@@ -912,10 +920,10 @@ export async function confirmComicVisualBible(input: { adaptationProjectId: numb
 export async function startAdaptationProduction(input: { adaptationProjectId: number; expectedRevision: number;
   recordStart?: (next: AdaptationProject) => Promise<void> }): Promise<AdaptationProject> {
   const freshness = await inspectAdaptationFreshness(input.adaptationProjectId)
-  if (freshness.status !== 'unchanged') throw new Error('[adaptation] 来源已变化或缺失，不能开始生产')
+  if (freshness.status !== 'unchanged') throw new ScreenplayMessageErrorV1('msg_8457727dab')
   return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => {
-    if (root.briefSourceManifestVersion !== root.activeSourceManifestVersion || root.planSourceManifestVersion !== root.activeSourceManifestVersion) throw new Error('[adaptation] Brief/Plan 尚未按当前来源版本确认')
-    if (root.medium === 'comic' && root.visualBibleSourceManifestVersion !== root.activeSourceManifestVersion) throw new Error('[adaptation] 漫画视觉圣经尚未按当前来源版本确认')
+    if (root.briefSourceManifestVersion !== root.activeSourceManifestVersion || root.planSourceManifestVersion !== root.activeSourceManifestVersion) throw new ScreenplayMessageErrorV1('msg_07a845c14d')
+    if (root.medium === 'comic' && root.visualBibleSourceManifestVersion !== root.activeSourceManifestVersion) throw new ScreenplayMessageErrorV1('msg_644841dd16')
     return { ...root, status: 'producing' }
   }, true, input.recordStart)
 }
@@ -944,8 +952,8 @@ async function updateAdaptationRootContent(
 ): Promise<AdaptationProject> {
   return db.transaction('rw', [db.adaptationProjects, db.works, db.projects, db.worlds, ...(recordStart ? [db.snapshots] : [])], async () => {
     const root = await db.adaptationProjects.get(adaptationProjectId)
-    if (!root) throw new Error('[adaptation] 改编项目不存在')
-    if (root.revision !== expectedRevision) throw new Error('[adaptation] 改编项目已变化，请刷新后重试')
+    if (!root) throw new ScreenplayMessageErrorV1('msg_3315d45f12')
+    if (root.revision !== expectedRevision) throw new ScreenplayMessageErrorV1('msg_499215388a')
     const next = await putAdaptationRootContent(root, mutate(root), markWorkOngoing)
     await recordStart?.(next)
     return next
@@ -958,9 +966,9 @@ export async function updateScreenplayTargetSpecV1(input: { scope: WorkspaceScop
   assertScreenplayTargetSpecV1(input.targetSpec)
   const scope = await resolveScope({ scope: input.scope })
   const root = await db.adaptationProjects.where('workId').equals(scope.workId).first()
-  if (!root || root.medium !== 'screenplay' || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new Error('目标剧本不存在或越界')
+  if (!root || root.medium !== 'screenplay' || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new ScreenplayMessageErrorV1('msg_30e48a5a63')
   return updateAdaptationRootContent(root.id!, input.expectedRevision, current => {
-    if (current.medium !== 'screenplay' || current.status === 'complete') throw new Error('请先重新打开剧本审校')
+    if (current.medium !== 'screenplay' || current.status === 'complete') throw new ScreenplayMessageErrorV1('msg_dfb7642907')
     return { ...current, targetSpec: structuredClone(input.targetSpec), briefSourceManifestVersion: null, status: 'brief-review' }
   })
 }

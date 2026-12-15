@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { propagateChapterEditStaleInTransactionV1 } from '../consistency/impact-analysis'
@@ -130,7 +131,7 @@ export async function readWorkPostAdoptionSettingsV1(
 ): Promise<ResolvedPostAdoptionSettingsV1> {
   const work = await db.works.get(scope.workId)
   if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) {
-    throw new Error('章后策略找不到当前 Work 根。')
+    throw new SfProjectCopyError("/source_d3d9d4b44c1bd925a73c4b9e", '章后策略找不到当前 Work 根。')
   }
   return resolveWorkPostAdoptionSettingsV1(work)
 }
@@ -183,7 +184,7 @@ async function postAdoptionMaterialFor(
 ): Promise<{ chapterInputTokens: number; organizationOutputTokens: number; memoryOutputTokens: number }> {
   const chapter = await db.chapters.get(chapterId)
   if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('章后预算测算找不到当前作品的来源章节。')
+    throw new SfProjectCopyError("/source_68d4b46956a18faa55e20ed5", '章后预算测算找不到当前作品的来源章节。')
   }
   // Both model steps read the full chapter text once plus their own prompt
   // scaffold; the chapter dominates the envelope for real manuscripts.
@@ -243,7 +244,7 @@ export async function buildPostAdoptionAuthorizationSnapshotV1(input: {
 }): Promise<PostAdoptionAuthorizationSnapshotV1> {
   const normalized = normalizePostAdoptionSettingsV1(input.settings)
   if (new Set(input.modelRoutes.map(route => route.taskType)).size !== input.modelRoutes.length) {
-    throw new Error('章后授权的模型路由不得重复。')
+    throw new SfProjectCopyError("/source_2deee76db91dfdb5cf785ba2", '章后授权的模型路由不得重复。')
   }
   const providedRoutes = new Map(input.modelRoutes.map(route => [route.taskType, route]))
   const modelRoutes = (['organization', 'memory'] as const)
@@ -251,7 +252,7 @@ export async function buildPostAdoptionAuthorizationSnapshotV1(input: {
     .map(taskType => {
       const route = providedRoutes.get(taskType)
       if (!route?.provider.trim() || !route.model.trim()) {
-        throw new Error(`章后授权缺少 ${taskType} 的冻结模型路由。`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_30f7b27be085b47141f7ebdf", `章后授权缺少 ${sfErrorP0} 的冻结模型路由。`, {p0: sfErrorP0}))(`${(taskType)}`)
       }
       return {
         taskType,
@@ -327,7 +328,7 @@ export function invalidateChapterPostAdoptionDerivativesV1(input: {
   const invalidate = async (transaction: Transaction) => {
     const chapter = await transaction.table<Chapter, number>(db.chapters.name).get(input.chapterId)
     if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-      throw new Error('章后失效处理找不到当前作品的来源章节。')
+      throw new SfProjectCopyError("/source_196f7ac3f9350eb7d5c4d686", '章后失效处理找不到当前作品的来源章节。')
     }
     const [chunks, summaries] = await Promise.all([
       readOwnedRowsInTransactionV1<RetrievalChunk>(transaction, input.scope, 'retrievalChunks', { owner: 'work' }),

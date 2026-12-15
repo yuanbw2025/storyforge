@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -217,7 +218,7 @@ export async function recoverMcpComicStop(owner: Owner, runId: number, operation
 
 export async function stopMcpComicTask(owner: Owner, auth: McpAuthorization, args: Stop, operationId: string) {
   await previewMcpComicStop(owner, args)
-  await stopWaitingComicProfessionalTaskV1(owner.scope, args.runId, args, { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  await stopWaitingComicProfessionalTaskV1(owner.scope, args.runId, args, getLang(), { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const outcome = await recoverMcpComicStop(owner, args.runId, operationId)
   if (!outcome) throw Error('The native comic decision to stop waiting could not be verified.')
   return outcome

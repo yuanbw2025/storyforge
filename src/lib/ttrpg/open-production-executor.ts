@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { productProductionText, type ProductProductionKey } from '../../i18n/product-production'
+import type { MessageParams } from '../../i18n/types'
 /** TTRPG-owned open-mode production, quality and usage policy. No provider is called outside the original Harness. */
 import { readTtrpgCompatibleOpeningProductionBaseV1 } from './open-compatible-opening-production'
 import { assertTtrpgOpenReleaseCompatibilityV1 } from './open-release-compatibility'
@@ -30,16 +33,17 @@ export function createTtrpgOpenProductionExecutorsV1(helpers: ProductProductionE
   async function executeTtrpgOpenIntegrationTask(input: ProductProductionTaskExecutionInputV1, options: {
     production: ProductProductionRecordV1; brief: ProductProductionBriefV3
   }): Promise<ProductProductionTaskExecutionResultV1> {
+    const pt = (key: ProductProductionKey, params?: MessageParams) => productProductionText(options.brief.instructionLocale ?? 'zh-CN', key, params)
     const startedAt = performance.now(), build = await db.productBuilds.get(input.buildId)
     if (!options.brief.ttrpgOpen || !build || build.productionId !== input.productionId
       || build.buildNumber !== input.buildNumber || build.controlEpoch !== input.controlEpoch
       || build.planHash !== input.planHash || build.briefHash !== await hashProductProductionValueV2(options.brief)
       || ['projectId', 'worldId', 'workId'].some(key => build[key as keyof typeof build] !== input.scope[key as keyof typeof input.scope])) {
-      fail('open 集成缺少当前 Build/Brief/作用域证据')
+      fail(pt('ttrpgMedia16'))
     }
     const briefRow = await db.productProductionBriefs.where('[productionId+revision]')
       .equals([input.productionId, build.briefRevision]).first()
-    if (!briefRow || briefRow.briefHash !== build.briefHash) fail('open 集成缺少冻结 Brief row')
+    if (!briefRow || briefRow.briefHash !== build.briefHash) fail(pt('ttrpgMedia17'))
     const sourcePlan = await readTtrpgProductSourcePlanV1(briefRow)
     const accepted = async (artifactKey: string) => {
       const row = artifactRecord(input, artifactKey), stored = row.id ? await db.productBuildArtifacts.get(row.id) : null
@@ -47,10 +51,10 @@ export function createTtrpgOpenProductionExecutorsV1(helpers: ProductProductionE
         || stored.payloadJson !== row.payloadJson || stored.artifactKey !== artifactKey
         || !['accepted', 'carried-forward'].includes(stored.status)
         || ['projectId', 'worldId', 'workId'].some(key => stored[key as keyof typeof stored] !== input.scope[key as keyof typeof input.scope])) {
-        fail(`open 集成需要当前 Build 已采纳的产物:${artifactKey}`)
+        fail(pt('ttrpgMedia18', { p0: artifactKey }))
       }
       const payload: unknown = JSON.parse(stored.payloadJson)
-      if (await hashProductProductionValueV2(payload) !== stored.contentHash) fail(`open 采纳产物 hash 不一致:${artifactKey}`)
+      if (await hashProductProductionValueV2(payload) !== stored.contentHash) fail(pt('ttrpgMedia19', { p0: artifactKey }))
       return { payload, contentHash: stored.contentHash }
     }
     const compatibleBase = options.brief.ttrpgOpen.compatibleOpeningRevision
@@ -62,7 +66,7 @@ export function createTtrpgOpenProductionExecutorsV1(helpers: ProductProductionE
     const mediaPlan = await accepted('media.requirements')
     const requirements = parseProductMediaRequirementsArtifactV2(mediaPlan.payload, options.brief,
       openMediaContext(input, options.brief)?.characterAnchors ?? [], null, 'frozen')
-    assertTtrpgOpenProductionMediaRequirementsV1({ context: openMediaContext(input, options.brief)!, ...requirements })
+    assertTtrpgOpenProductionMediaRequirementsV1({ context: openMediaContext(input, options.brief)!, ...requirements }, options.brief.instructionLocale)
     const assetsByArtifact = new Map<string, ReturnType<typeof mediaAsset>['asset']>()
     const mediaRights: { assetKey: string; contentHash: string; source: string; license: string; declaration: unknown }[] = []
     for (const requirement of [...requirements.visual, ...requirements.audio]) {
@@ -71,15 +75,15 @@ export function createTtrpgOpenProductionExecutorsV1(helpers: ProductProductionE
         || !['accepted', 'carried-forward'].includes(stored.status)
         || stored.contentHash !== row.contentHash || stored.payloadJson !== row.payloadJson || stored.metadataJson !== row.metadataJson
         || ['projectId', 'worldId', 'workId'].some(key => stored[key as keyof typeof stored] !== input.scope[key as keyof typeof input.scope])) {
-        fail(`open 媒资缺少当前 Build 采纳证据:${requirement.artifactKey}`)
+        fail(pt('ttrpgMedia20', { p0: requirement.artifactKey }))
       }
       const media = mediaAsset(stored)
-      if (canonicalProductProductionJsonV2(record(JSON.parse(stored.payloadJson), 'media payload').request)
-        !== canonicalProductProductionJsonV2(requirement)) fail(`open 素材没有消费冻结需求:${requirement.artifactKey}`)
+      if (canonicalProductProductionJsonV2(record(JSON.parse(stored.payloadJson), new SfForwardedCopy("/source_8ddc2c10dd88cf805a3dc78a",'media payload')).request)
+        !== canonicalProductProductionJsonV2(requirement)) fail(pt('ttrpgMedia21', { p0: requirement.artifactKey }))
       const blob = stored.blobObjectId ? await db.mediaBlobObjects.get(stored.blobObjectId) : null
       if (!blob || blob.contentHash !== stored.contentHash || blob.mimeType !== stored.mimeType || blob.byteSize !== stored.byteSize
         || ['projectId', 'worldId', 'workId'].some(key => blob[key as keyof typeof blob] !== input.scope[key as keyof typeof input.scope])) {
-        fail(`open 媒资文件/hash/作用域不一致:${requirement.artifactKey}`)
+        fail(pt('ttrpgMedia22', { p0: requirement.artifactKey }))
       }
       const bytes = await readVerifiedMediaBlobObjectData(blob)
       if (stored.mediaKind && ['background', 'character-pose', 'character-expression', 'cg', 'ui'].includes(stored.mediaKind)) {
@@ -90,14 +94,14 @@ export function createTtrpgOpenProductionExecutorsV1(helpers: ProductProductionE
         const dimensions = governedSvg && visualRequirement
           ? { width: visualRequirement.width, height: visualRequirement.height } : detectProductImageDimensionsV1(bytes)
         if (!dimensions || dimensions.width !== media.asset.width || dimensions.height !== media.asset.height) {
-          fail(`open 素材实际图片与尺寸声明不一致:${requirement.artifactKey}`)
+          fail(pt('ttrpgMedia23', { p0: requirement.artifactKey }))
         }
       }
       assetsByArtifact.set(requirement.artifactKey, media.asset)
       mediaRights.push({ assetKey: media.asset.assetKey, contentHash: media.asset.contentHash,
         source: media.asset.source, license: media.asset.license, declaration: JSON.parse(stored.rightsJson) })
     }
-    campaign = bindTtrpgOpenProductionMediaV1({ campaign, visual: requirements.visual, assetsByArtifact })
+    campaign = bindTtrpgOpenProductionMediaV1({ campaign, visual: requirements.visual, assetsByArtifact }, options.brief.instructionLocale)
     const rule = options.brief.ttrpgOpen.rulePack
     const pkg: ProductRuntimePackageWithTtrpgV2 = {
       schema: 'storyforge.product-runtime-package', version: 1, productType: 'ttrpg',
@@ -118,7 +122,7 @@ export function createTtrpgOpenProductionExecutorsV1(helpers: ProductProductionE
       pkg.definition.enabledCapabilities.push('presentation')
     }
     if (compatibleBase) {
-      if (!pkg.ttrpg || !isTtrpgRuntimeContentV2(pkg.ttrpg)) fail('兼容开局输出必须是完整开放跑团')
+      if (!pkg.ttrpg || !isTtrpgRuntimeContentV2(pkg.ttrpg)) fail(pt('ttrpgMedia24'))
       assertTtrpgOpenReleaseCompatibilityV1(compatibleBase.content, pkg.ttrpg)
     }
     const parsed = parseProductRuntimePackageV1(pkg, { ttrpgProtocol: 2 })
@@ -134,18 +138,19 @@ export function createTtrpgOpenProductionExecutorsV1(helpers: ProductProductionE
   async function executeTtrpgOpenQualityTask(input: ProductProductionTaskExecutionInputV1, options: {
     brief: ProductProductionBriefV3
   }): Promise<ProductProductionTaskExecutionResultV1> {
+    const pt = (key: ProductProductionKey, params?: MessageParams) => productProductionText(options.brief.instructionLocale ?? 'zh-CN', key, params)
     const startedAt = performance.now()
     const pkg = parseProductRuntimePackageV1(artifactPayload(input, 'runtime.package'), { ttrpgProtocol: 2 })
-    if (!options.brief.ttrpgOpen || !pkg.ttrpg || !isTtrpgRuntimeContentV2(pkg.ttrpg)) fail('open QA 缺少协议 2 内容')
+    if (!options.brief.ttrpgOpen || !pkg.ttrpg || !isTtrpgRuntimeContentV2(pkg.ttrpg)) fail(pt('ttrpgMedia25'))
     await verifyTtrpgFrozenContentHashesV1(pkg.ttrpg)
     for (const [key, payload] of [['ttrpg.rule-pack', pkg.ttrpg.rulePack.content],
       ['ttrpg.campaign-pack', pkg.ttrpg.campaign]] as const) {
       const artifact = artifactRecord(input, key), value = artifactPayload(input, key)
       if (canonicalProductProductionJsonV2(value) !== canonicalProductProductionJsonV2(payload)
-        || await hashProductProductionValueV2(value) !== artifact.contentHash) fail(`open QA 独立产物与 runtime 不一致:${key}`)
+        || await hashProductProductionValueV2(value) !== artifact.contentHash) fail(pt('ttrpgMedia26', { p0: key }))
     }
     const packageHash = await hashProductProductionValueV2(pkg)
-    if (packageHash !== artifactRecord(input, 'runtime.package').contentHash) fail('open QA package hash 不一致')
+    if (packageHash !== artifactRecord(input, 'runtime.package').contentHash) fail(pt('ttrpgMedia27'))
     const publication = assertTtrpgOpenPublicationGatesV1(pkg.ttrpg.campaign, pkg.ttrpg.rulePack.content)
     const envelope = validateTtrpgOpenNarrativeEnvelopeV1(pkg.narrative,
       new Set(pkg.ttrpg.campaign.characterTemplates.map(template => template.characterKey)))
@@ -166,14 +171,14 @@ export function createTtrpgOpenProductionExecutorsV1(helpers: ProductProductionE
     const hardGateResults = [...new Set([...options.brief.completionContract.requiredGateIds,
       ...publication.gates.map(gate => gate.gateId)])].map(gateId => evidence.get(gateId)
         ?? { gateId, passed: false, evidence: [`unsupported-gate:${gateId}`] })
-    if (hardGateResults.some(gate => !gate.passed)) fail(`open QA 硬门失败:${hardGateResults.filter(gate => !gate.passed).map(gate => gate.gateId).join(',')}`)
+    if (hardGateResults.some(gate => !gate.passed)) fail(pt('ttrpgMedia28', { p0: hardGateResults.filter(gate => !gate.passed).map(gate => gate.gateId).join(',') }))
     const releaseReady = mediaCoverage >= options.brief.completionContract.minimumMediaCoverage
     const report: ProductBuildQualityReportV1 = { schema: 'storyforge.product-build-quality-report', version: 1,
       buildNumber: input.buildNumber, packageHash, hardGateResults,
       softGateResults: [{ gateId: 'media.coverage', passed: releaseReady, evidence: [`coverage=${mediaCoverage}`] }],
       mediaCoverage, playable, releaseReady, warnings: [
-        '本报告只验证已采纳内容的结构与引用；真实模型、长局、人类游玩和商业验收需独立证据。',
-        '开放模式产品入口仍为实验性；通过内容结构检查不改变入口开放状态。',
+        pt('ttrpgMedia29'),
+        pt('ttrpgMedia30'),
       ] }
     return { artifacts: [{ artifactKey: 'quality.report', kind: 'quality-report', payload: report,
       quality: { hardGatesPassed: true, releaseReady }, rights: {} }], passedGateIds: [...input.task.acceptanceGateIds],

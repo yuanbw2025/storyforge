@@ -5,6 +5,7 @@ import { seedCurrentWorkspace } from './current-workspace'
 import { currentWorldOriginCandidateFixtureV1 } from './current-worldview-field'
 import { prepareRequiredMasterGatewayFixtureV1 } from './master-agent-gateway'
 import type { ExecutedMasterCandidate } from '../../src/lib/agent/orchestrator'
+import { isWorkAgentRunScopeV1 } from '../../src/lib/agent/run/owner-scope'
 
 /**
  * Creates a native current workspace and one real durable Master candidate.
@@ -48,7 +49,7 @@ export async function seedCurrentMasterCandidate(
       if (!scope || !budget || !trace?.taskStarted || !trace.candidateReady) {
         throw new Error('Current Master fixture requires its actual scope, budget and durable candidate trace.')
       }
-      if (typeof scope.workId !== 'number') throw new Error('Fixture requires a Work owner')
+      if (!isWorkAgentRunScopeV1(scope)) throw new Error('Current Master fixture requires its original Work owner.')
       const task = options.plan.tasks[0]
       await trace.taskStarted(task)
       const reservation = budget.reserveCall({

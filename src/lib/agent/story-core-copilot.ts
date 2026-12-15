@@ -1,5 +1,13 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { workAuthoringIntentResourceKeyV1 } from '../context-gateway/work-intent-provider'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
+import { masterUITranslator } from '../../i18n/master-ui'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
+import { storyCoreFieldLabelV1, storyCoreHardSystemV1 } from '../../i18n/core-generation'
+import { buildCoreSkillInputGuidanceV1 } from './core-input-guidance'
 import { usePromptStore } from '../../stores/prompt'
 import { storyCoreMethodFlags } from '../creation/story-core-content-skill'
 import { prepareModelCapacityV1, getModelCapacityV1, modelInputBudgetV1 } from '../ai/model-capacity'
@@ -42,7 +50,6 @@ import {
 } from './context-policy'
 import type { MasterCandidateModelIdentityV1 } from './master-candidate-semantic-review'
 import {
-  buildAgentSkillInputGuidanceV1,
   resolveAgentSkillInputStateV1,
   resolveAgentSkillV1,
   type AgentSkillId,
@@ -60,6 +67,8 @@ import {
 import { parseStructuredOutputV1 } from './structured-output-pipeline'
 import {
   freezePromptExecutionOptionsV1,
+  parsePromptExecutionOptionsV1,
+  resolvePromptExecutionInstructionLocaleV1,
   renderFrozenPromptExecutionV1,
   type PromptExecutionEvidenceV1,
   type PromptExecutionOptionsV1,
@@ -84,6 +93,7 @@ export interface StoryCoreCopilotSnapshot {
 }
 
 export interface StoryCoreCopilotInput {
+  instructionLocale?: LangCode
   projectId: number
   projectName: string
   scope?: WorkspaceScope
@@ -141,16 +151,9 @@ export const STORY_CORE_FIELD_LABELS = Object.fromEntries(
   STORY_CORE_GENERATABLE_FIELD_SPECS.map(spec => [spec.field, spec.aiGeneration.label]),
 ) as Record<StoryCoreField, string>
 
-const MODE_INSTRUCTIONS: Record<StoryCoreFieldOperationV1, string> = {
-  create: '目标字段为空：创建可审阅的具体故事候选，不得返回占位说明。',
-  expand: '保留目标字段当前已有事实和方向，在其基础上补足因果、约束与具体性。',
-  rewrite: '允许重写目标字段，但必须遵守其他已确认字段和正式上下文，不得顺手改写它们。',
-  polish: '只优化目标字段的表达、逻辑顺序和可读性，除非作者明确要求，不新增重大设定。',
-}
-
-export class StoryCoreCopilotStaleError extends Error {
+export class StoryCoreCopilotStaleError extends LocalizedFailure {
   constructor() {
-    super('故事核心已在候选生成后发生变化。为避免覆盖作者的新修改，请重新生成候选。')
+    super(new FailureMessage('/source_8e1879632cee0bab2324ea46', '故事核心已在候选生成后发生变化。为避免覆盖作者的新修改，请重新生成候选。'))
     this.name = 'StoryCoreCopilotStaleError'
   }
 }
@@ -198,12 +201,12 @@ async function readSnapshot(
 
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的故事核心要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_928e5e53e49a54eb3d7ea31f", '请至少输入 2 个字符的故事核心要求。')
   return request
 }
 
 export function resolveStoryCoreFieldV1(request: string): StoryCoreField {
-  const explicit = /目标字段\s*=\s*(logline|concept|theme|centralConflict|plotPattern|mainPlot|subPlots)\b/i.exec(request)?.[1]
+  const explicit = /(?:目标字段|\btargetField)\s*=\s*(logline|concept|theme|centralConflict|plotPattern|mainPlot|subPlots)\b/i.exec(request)?.[1]
   if (explicit) {
     return STORY_CORE_FIELDS.find(field => field.toLowerCase() === explicit.toLowerCase())!
   }
@@ -217,7 +220,7 @@ export function resolveStoryCoreFieldV1(request: string): StoryCoreField {
     ['subPlots', /故事复线|故事副线/],
   ]
   const matched = aliases.find(([, pattern]) => pattern.test(request))?.[0]
-  if (!matched) throw new Error('故事核心任务缺少明确的目标字段。')
+  if (!matched) throw new SfProjectCopyError("/source_260525fc634f6beee375806c", '故事核心任务缺少明确的目标字段。')
   return matched
 }
 
@@ -242,11 +245,11 @@ export function parseStoryCoreCandidateDraft(draft: string): StoryCoreCopilotCan
     parse: value => {
       const source = value as Record<string, unknown>
       if (!STORY_CORE_FIELDS.includes(source.field as StoryCoreField)) {
-        throw new Error('故事核心候选 field 不在允许范围。')
+        throw new SfProjectCopyError("/source_f00fc7605ecf43d5b3cf86d8", '故事核心候选 field 不在允许范围。')
       }
       const field = source.field as StoryCoreField
       if (typeof source.value !== 'string' || source.value.trim().length < 2) {
-        throw new Error(`故事核心候选 ${field}.value 至少需要 2 个字符。`)
+        throw ((sfErrorP03) => new SfProjectCopyError("/source_41bda980ee29d5144dbcf289", `故事核心候选 ${sfErrorP03}.value 至少需要 2 个字符。`, {p0: sfErrorP03}))(`${(field)}`)
       }
       const fieldValue = source.value.trim()
 
@@ -282,23 +285,17 @@ function candidateIssues(
 }
 
 function storyCoreHardSystem(input: StoryCoreCopilotInput): string {
-  return `你是 StoryForge 世界基座 Agent，当前执行 story-core Skill。你只为作者生成一个故事核心字段的可确认候选。
-
-硬性要求：
-1. 本轮目标字段是 ${input.targetField}（${STORY_CORE_FIELD_LABELS[input.targetField]}），只允许生成这个字段。
-2. ${MODE_INSTRUCTIONS[input.mode]}
-3. 正式上下文是约束；缺失内容可以为本字段做最小候选补全，但不得声称它已成为 Canon。
-4. 角色、故事线和既有大纲属于下游证据：上游缺失时可以据此反推当前目标字段，上游已有内容时用于核对兼容；不得借反推偷偷覆盖其他故事核心字段。
-5. storyCore.mainPlot/subPlots 是作者意图摘要，不是可执行 StoryArc；不得在本轮自动创建、改写或废弃故事线。
-6. 当前字段的直接依赖为 ${STORY_CORE_FIELD_CAPABILITIES.get(input.targetField)!.directDependencies.join('、') || '无'}；缺失依赖不允许顺写其它字段。
-7. 只输出严格 JSON 对象，不输出 Markdown、解释或额外字段：
-{"field":"${input.targetField}","value":"候选正文"}`
+  return storyCoreHardSystemV1(input.instructionLocale ?? 'zh-CN', {
+    field: input.targetField, mode: input.mode,
+    dependencies: STORY_CORE_FIELD_CAPABILITIES.get(input.targetField)!.directDependencies,
+  })
 }
 
 function buildStoryCoreMessages(input: StoryCoreCopilotInput): ChatMessage[] {
   if (input.frozenPromptMessages) return input.frozenPromptMessages.map(message => ({ ...message }))
+  const t = masterGenerationTranslator(input.instructionLocale ?? 'zh-CN')
   const supplemental = input.supplementalContext.trim()
-    ? `\n\n【本轮已验证上游候选（尚未采纳，不属于 Canon）】\n${input.supplementalContext.trim()}`
+    ? '\n\n' + t('storySupplemental', { text: input.supplementalContext.trim() })
     : ''
   return [{
     role: 'system',
@@ -307,9 +304,9 @@ function buildStoryCoreMessages(input: StoryCoreCopilotInput): ChatMessage[] {
     role: 'user',
     content: [
       input.inputGuidance,
-      `【作者要求】\n${input.authorRequest}${supplemental}`,
-      `【低权重灵感：作品名】\n${input.projectName}`,
-      `【正式上下文】\n${input.assembled.text || '（当前没有已填写的正式设定）'}`,
+      t('storyAuthorRequest', { text: input.authorRequest + supplemental }),
+      t('storyWorkTitle', { text: input.projectName }),
+      t('storyContext', { text: input.assembled.text || t('officialEmpty') }),
     ].join('\n\n'),
   }]
 }
@@ -352,7 +349,7 @@ async function adoptCandidate(input: {
         || result.fkErrors.length
         || result.skipped.length
         || !result.written[0]?.fields.includes(input.targetField)
-      ) throw new Error('故事核心候选没有完整通过字段注册表校验，已回滚。')
+      ) throw new SfProjectCopyError("/source_a51d5cdfeb664e423950fddc", '故事核心候选没有完整通过字段注册表校验，已回滚。')
       await input.assertCommitAuthority?.()
       return result
     },
@@ -384,6 +381,7 @@ export function storyCoreCandidateMatchesRowV1(
 
 export async function prepareStoryCoreCopilot(
   input: {
+    locale?: LangCode
     projectId: number
     scope?: WorkspaceScope
     worldGroupId: number | null
@@ -401,26 +399,33 @@ export async function prepareStoryCoreCopilot(
   },
   dependencies: StoryCoreCopilotDependencies = {},
 ): Promise<PreparedStoryCoreCopilot> {
+  const suppliedPrompt = input.promptExecution ? parsePromptExecutionOptionsV1(input.promptExecution, 'story.generate') : undefined
+  const locale = resolvePromptExecutionInstructionLocaleV1(suppliedPrompt, input.locale)
+  const templateSnapshot = !suppliedPrompt && usePromptStore.getState().loaded
+    ? structuredClone(usePromptStore.getState().getActive('story.generate', 'zh-CN')) : undefined
+  await prepareMasterGenerationLocale(locale)
+  await prepareBuiltinPromptLocale(locale)
+  const t = masterGenerationTranslator(locale)
   const request = assertAuthorRequest(input.authorRequest)
   const skill = resolveAgentSkillV1('world-origin', input.skillId ?? 'world-origin.story-core')
-  if (skill.executionMode !== 'story-core') throw new Error('故事核心 Copilot 只接受 world-origin.story-core Skill。')
+  if (skill.executionMode !== 'story-core') throw new SfProjectCopyError("/source_132a2d0ca82f3fe41040bb35", '故事核心 Copilot 只接受 world-origin.story-core Skill。')
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成故事核心。')
+    throw new SfProjectCopyError("/source_047b09b54316a1fa6a44601d", '多世界项目必须先选择一个世界，才能生成故事核心。')
   }
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
   const work = await db.works.get(scope.workId)
-  if (!work || work.projectId !== input.projectId) throw new Error('当前作品不存在。')
+  if (!work || work.projectId !== input.projectId) throw new SfProjectCopyError("/source_bbd013684d6c0b64282461ac", '当前作品不存在。')
   const before = await readSnapshot(input.projectId, scope)
   const targetField = resolveStoryCoreFieldV1(request)
   const capability = STORY_CORE_FIELD_CAPABILITIES.get(targetField)
-  if (!capability) throw new Error(`故事核心字段 ${targetField} 缺少可生成能力声明。`)
+  if (!capability) throw ((sfErrorP02) => new SfProjectCopyError("/source_75827ebe9a82aa9186cf9813", `故事核心字段 ${sfErrorP02} 缺少可生成能力声明。`, {p0: sfErrorP02}))(`${(targetField)}`)
   const requestedMode = resolveStoryCoreModeV1(request)
   if (!capability.modes.includes(requestedMode)) {
-    throw new Error(`故事核心字段 ${targetField} 不支持 ${requestedMode} 模式。`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_f6bc6f5ec5be073c41294cf7", `故事核心字段 ${sfErrorP0} 不支持 ${sfErrorP1} 模式。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(targetField)}`, `${(requestedMode)}`)
   }
   const routingCategory = input.routingCategory ?? 'agent.world-foundation.story-core'
   const config = await prepareModelCapacityV1(input.modelAuthority?.resolution.config ?? input.configOverride ?? resolveRequestConfig(
@@ -435,6 +440,7 @@ export async function prepareStoryCoreCopilot(
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   const compression = input.contextCompressionRuntime
     ? createAgentContextCompressionSessionV1({
+        locale,
         policy: skill.contextCompression,
         config,
         projectId: input.projectId,
@@ -446,19 +452,20 @@ export async function prepareStoryCoreCopilot(
     : undefined
   const gatewayRequired = isContextGatewayRequiredForWriteTargetV1(skill, `storyCores.${targetField}`)
   if (gatewayRequired && !scope) {
-    throw new Error('故事核心 Gateway required 字段需要完整的当前 WorkspaceScope。')
+    throw new SfProjectCopyError("/source_a7cbdee6b855c9bd44776f8e", '故事核心 Gateway required 字段需要完整的当前 WorkspaceScope。')
   }
   const targetResourceKey = before.values[targetField].trim() && before.ragDocumentId
     ? `story-core-field:${before.ragDocumentId}:field:${targetField}`
     : undefined
   const contextGatewayExecution = gatewayRequired
     ? await executeContextGatewayV1({
+    locale,
     modelConfig: config,
         skill,
         scope: scope!,
         worldGroupId,
         budgetTokens: capacityBudget.inputBudget,
-        query: `${STORY_CORE_FIELD_LABELS[targetField]} ${requestedMode}；检查已有世界观、角色、故事线和大纲作为兼容或反推证据。\n${request}`,
+        query: t('storyGatewayQuery', { label: storyCoreFieldLabelV1(locale, targetField), mode: requestedMode, request }),
         ...(targetResourceKey ? {
           mandatoryResourceKeys: [workAuthoringIntentResourceKeyV1(work), targetResourceKey],
           mandatoryFullResourceKeys: [workAuthoringIntentResourceKeyV1(work)],
@@ -472,6 +479,7 @@ export async function prepareStoryCoreCopilot(
   const assembled = contextGatewayExecution
     ? assembleContextGatewayPacketV1(contextGatewayExecution, capacityBudget.inputBudget)
     : await assembleContext({
+        locale,
         projectId: input.projectId,
         scope,
         worldGroupId,
@@ -495,13 +503,14 @@ export async function prepareStoryCoreCopilot(
     contextEvidence.inputStateSourceKeys = contextGatewayInputStateSourceKeysV1(skill, contextGatewayExecution)
   }
   const nodeInput: StoryCoreCopilotInput = {
+    ...(locale === 'zh-CN' ? {} : { instructionLocale: locale }),
     projectId: input.projectId,
     projectName: work.title,
     scope,
     worldGroupId,
     authorRequest: request,
     supplementalContext: input.supplementalContext ?? '',
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: buildCoreSkillInputGuidanceV1(skill, inputState, locale),
     targetField,
     mode: snapshot.values[targetField].trim() ? requestedMode : 'create',
     assembled,
@@ -513,19 +522,21 @@ export async function prepareStoryCoreCopilot(
     modelAuthority: input.modelAuthority,
   }
   {
-    if (!input.promptExecution && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
-    const promptExecution = input.promptExecution ?? await freezePromptExecutionOptionsV1({
+    if (!suppliedPrompt && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
+    const promptExecution = suppliedPrompt ?? await freezePromptExecutionOptionsV1({
       request: { version: 1, moduleKey: 'story.generate' },
-      template: usePromptStore.getState().getActive('story.generate'),
+      instructionLocale: locale,
+      template: resolveBuiltinPrompt(templateSnapshot ?? usePromptStore.getState().getActive('story.generate', 'zh-CN'), locale),
     })
     const rendered = await renderFrozenPromptExecutionV1({
+      locale,
       options: promptExecution,
       context: {
         ...storyCoreMethodFlags(targetField, nodeInput.mode),
         projectName: work.title,
         genres: work.genres.join('/'),
-        dimension: STORY_CORE_FIELD_LABELS[targetField],
-        worldContext: assembled.text || '（当前没有已填写的正式设定）',
+        dimension: storyCoreFieldLabelV1(locale, targetField),
+        worldContext: assembled.text || t('officialEmpty'),
         storyCore: assembled.text || '',
         currentValue: snapshot.values[targetField],
         generationMode: nodeInput.mode,
@@ -536,9 +547,9 @@ export async function prepareStoryCoreCopilot(
       additionalUserMessages: [
         nodeInput.inputGuidance,
         ...(nodeInput.supplementalContext.trim()
-          ? [`【本轮已验证上游候选（尚未采纳，不属于 Canon）】\n${nodeInput.supplementalContext.trim()}`]
+          ? [t('storySupplemental', { text: nodeInput.supplementalContext.trim() })]
           : []),
-        `【Harness 登记的正式上下文】\n${assembled.text || '（当前没有已填写的正式设定）'}`,
+        t('storyHarnessContext', { text: assembled.text || t('officialEmpty') }),
       ],
     })
     const generationOverrides = {
@@ -564,7 +575,7 @@ export async function prepareStoryCoreCopilot(
     contextEvidence,
     snapshot,
     targetField,
-    label: STORY_CORE_FIELD_LABELS[targetField],
+    label: storyCoreFieldLabelV1(locale, targetField),
     modelIdentity: { provider: config.provider, model: config.model },
     // Accounting forecast only (see PreparedStoryCoreCopilot): explicit author
     // limit leads, capacity-derived outputBudget follows — the exact value
@@ -646,16 +657,16 @@ export function createStoryCoreCopilotNode(
 export function formatStoryCoreGenerationRequestV1(input: {
   field: StoryCoreField
   mode: FieldGenerationMode
+  locale?: LangCode
   hint?: string
   parameterValues?: Record<string, unknown>
   systemOverride?: string | null
   userOverride?: string | null
 }): string {
-  const parts = [
-    `生成故事核心字段。目标字段=${input.field}；生成模式=${input.mode}。`,
-  ]
+  const t = masterUITranslator(input.locale ?? 'zh-CN')
+  const parts = [t('storyRequest', { field: input.field, mode: input.mode })]
   const hint = (input.hint ?? '').trim()
-  if (hint) parts.push(`作者要求：${hint}`)
+  if (hint) parts.push(t('storyAuthorHint', { hint }))
   const request = parts.join('\n')
   return request
 }

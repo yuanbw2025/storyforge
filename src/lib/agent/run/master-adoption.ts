@@ -1,3 +1,4 @@
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { assertHistoryKeywordRefineReadyV1, adoptRestoredHistoryKeywordRefineCandidateV1, historyKeywordRefineCandidateMatchesDraftsV1 } from '../history-keyword-refine-copilot'
 import { historyKeywordRefineTransactionTablesV1, type HistoryKeywordRefineSnapshotV1 } from '../../history/keyword-refine'
@@ -122,6 +123,7 @@ export interface MasterAgentCandidateAuthorityV1 {
 }
 export interface MasterAgentCandidateAdoptionResultV1 {
   message: string
+  resultText?: ProjectCopyText
   adoptionHash: string
   snapshot: AgentRunSnapshotV1
 }
@@ -142,21 +144,21 @@ async function resolveCandidate(
 ): Promise<ResolvedMasterCandidateV1> {
   const restored = await restoreMasterAgentCandidatesV1({ scope: input.scope, runId: input.runId })
   const candidate = restored.candidates.find(item => item.event.id === input.candidateEventId)
-  if (!candidate) throw new Error('主 Agent durable 候选不存在、越界或证据已损坏')
+  if (!candidate) throw new SfProjectCopyError("/source_7d8da2dcae6827590a62b840", '主 Agent durable 候选不存在、越界或证据已损坏')
   const stepId = candidate.payload.runStepId
-  if (!stepId) throw new Error('主 Agent durable 候选缺少 runStepId')
+  if (!stepId) throw new SfProjectCopyError("/source_f8b78d10c827089cd81ba7d5", '主 Agent durable 候选缺少 runStepId')
   const step = restored.snapshot.projection.steps[stepId]
   if (!step || step.candidateHash !== candidate.payload.candidateHash) {
-    throw new Error('主 Agent durable 候选与 run ledger 不一致')
+    throw new SfProjectCopyError("/source_0f86a7384144fdee926be450", '主 Agent durable 候选与 run ledger 不一致')
   }
   if (restored.snapshot.run.conversationId !== candidate.event.conversationId) {
-    throw new Error('主 Agent durable 候选与运行对话不一致')
+    throw new SfProjectCopyError("/source_ea634527fcc48702043c994f", '主 Agent durable 候选与运行对话不一致')
   }
   if (
     input.worldGroupId !== undefined
     && (restored.snapshot.run.worldGroupId ?? null) !== input.worldGroupId
   ) {
-    throw new Error('主 Agent durable 候选与当前世界组不一致，切换世界后不能继续操作旧候选')
+    throw new SfProjectCopyError("/source_5dcbbcca27b5a9a3b145dcb9", '主 Agent durable 候选与当前世界组不一致，切换世界后不能继续操作旧候选')
   }
   return { snapshot: restored.snapshot, candidate, stepId }
 }
@@ -193,7 +195,7 @@ async function assertRequiredSemanticReviewFresh(
     generator: resolved.candidate.payload.generator,
   })
   if (!receipt) {
-    throw new Error('主 Agent durable 候选缺少 fresh 独立语义终验，重新执行并通过终验前不能采纳。')
+    throw new SfProjectCopyError("/source_8b77d2a3566f89959cdee6c7", '主 Agent durable 候选缺少 fresh 独立语义终验，重新执行并通过终验前不能采纳。')
   }
 }
 
@@ -207,7 +209,7 @@ function masterCandidateGatewayScopeAxesV1(
     && chapterId !== undefined
     && (!Number.isInteger(chapterId) || Number(chapterId) < 1)
   ) {
-    throw new Error('正文候选的 Gateway 章节作用域无效')
+    throw new SfProjectCopyError("/source_b5ae7b9fc167fe7d42853cc2", '正文候选的 Gateway 章节作用域无效')
   }
   return {
     chapterId: chapterId == null ? null : Number(chapterId),
@@ -276,7 +278,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
           expectedLastSequence: resolved.snapshot.projection.lastSequence,
         })
       }
-      throw new Error(`主 Agent 候选已过期：${error instanceof Error ? error.message : String(error)}`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_101b52d2eb19dafb483f9665", `主 Agent 候选已过期：${sfErrorP04}`, {p0: sfErrorP04}))(`${(error instanceof Error ? error.message : String(error))}`)
     }
   }
   await assertRequiredContextGatewayFresh(input, resolved)
@@ -295,10 +297,10 @@ export async function beginMasterAgentCandidateAdoptionV1(
   ) return resolved
   if (step.status === 'succeeded' && step.adoptionHash) return resolved
   if (step.status !== 'awaiting_confirmation') {
-    throw new Error(`主 Agent durable 候选当前状态 ${step.status} 不等待作者确认`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_414a947427c7b5126d6fba55", `主 Agent durable 候选当前状态 ${sfErrorP03} 不等待作者确认`, {p0: sfErrorP03}))(`${(step.status)}`)
   }
   const conversationId = resolved.snapshot.run.conversationId
-  if (conversationId == null) throw new Error('主 Agent durable run 缺少候选对话')
+  if (conversationId == null) throw new SfProjectCopyError("/source_36a61a12c8e79658df892669", '主 Agent durable run 缺少候选对话')
   const intentHash = hashCanonicalValueInTransactionV1({
     version: 1,
     kind: 'master-agent-adoption',
@@ -396,8 +398,10 @@ async function commitMasterCandidate(
   assertMasterCreativeArtifactAdoptableV1(resolved.candidate.payload)
   let step = resolved.snapshot.projection.steps[resolved.stepId]
   if (step.status === 'succeeded' && step.adoptionHash) {
+    const resultText = new ProjectCopyText('/source_69a2b6206b8e5192f3a0558c', '候选已经完成采纳。')
     return {
-      message: '候选已经完成采纳。',
+      message: resultText.original,
+      resultText,
       adoptionHash: step.adoptionHash,
       snapshot: resolved.snapshot,
     }
@@ -409,7 +413,7 @@ async function commitMasterCandidate(
   if (
     step.status !== 'running'
     || step.confirmation !== 'adopt'
-  ) throw new Error('主 Agent durable 候选尚未进入可提交采纳状态')
+  ) throw new SfProjectCopyError("/source_b9cececbf4b73ab09c1326e1", '主 Agent durable 候选尚未进入可提交采纳状态')
 
   // Confirmation and the business write are separate crash-recovery boundaries;
   // re-check freshness immediately before the only Canon mutation.
@@ -448,6 +452,7 @@ async function commitMasterCandidate(
 
   await assertRequiredSemanticReviewFresh(resolved)
   let message: string
+  let resultText: ProjectCopyText | undefined
   let adoptionHash: string
   let snapshot: AgentRunSnapshotV1
   if (['character.lifecycle', 'world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(resolved.candidate.payload.skillId!)) {
@@ -459,7 +464,14 @@ async function commitMasterCandidate(
     const isHistory = isEvents || resolved.candidate.payload.skillId === 'world-origin.history-text'
     const history = resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1
     const power = resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1
-    message = isLifecycle ? '角色状态已按作者选择保存。' : isRefine ? '原历史关键词所选字段已保存。' : isContent ? '所选字段已采纳到关键词草稿，尚未自动新建正式词条。' : isSuggestions ? '所选关键词建议已转入独立草稿，尚未成为正式设定。' : `${isHistory ? '历史' : '力量'}设定“${resolved.candidate.payload.label}”已按本次目标写入。`
+    const label = isLifecycle ? '角色状态已按作者选择保存。' : resolved.candidate.payload.label
+    const kind = isHistory ? '历史' : '力量'
+    resultText = isRefine ? new ProjectCopyText('/source_b5faa4096752d13d86f31e08', '原历史关键词所选字段已保存。')
+      : isContent ? new ProjectCopyText('/source_3f70c48b92af379492bb9a30', '所选字段已采纳到关键词草稿，尚未自动新建正式词条。')
+      : isSuggestions ? new ProjectCopyText('/source_ad0172013f0275934b04aa6e', '所选关键词建议已转入独立草稿，尚未成为正式设定。')
+      : new ProjectCopyText('/source_9a0dfbb24169da2bae3799da', `${kind}设定“${label}”已按本次目标写入。`,
+        { p0: isHistory ? 'history' : 'power', p1: label })
+    message = resultText.original
     adoptionHash = await hashCanonicalValue({ version: 1, candidateHash: resolved.candidate.payload.candidateHash,
       evidence: { agentId: resolved.candidate.payload.agentId, candidateEventId: input.candidateEventId, message } })
     snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -473,7 +485,7 @@ async function commitMasterCandidate(
         transaction.table(db.agentRuns.name).get(input.runId), transaction.table(db.agentEvents.name).get(input.candidateEventId),
       ]).then<unknown>(([current, event]) => {
         if (current?.lastSequence !== original.projection.lastSequence || current.projectionHash !== original.run.projectionHash
-          || event?.content !== resolved.candidate.draft || event.payload !== resolved.candidate.event.payload) throw new Error('原采纳请求或候选已变化。')
+          || event?.content !== resolved.candidate.draft || event.payload !== resolved.candidate.event.payload) throw new SfProjectCopyError("/source_ed067164e639dc66b861a7b6", '原采纳请求或候选已变化。')
         maybeInjectHarnessFaultV1('adoption.before-write')
         if (isLifecycle) {
           if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('角色状态候选缺少作品归属。')
@@ -485,7 +497,7 @@ async function commitMasterCandidate(
               producerCandidateHash: resolved.candidate.payload.candidateHash, owner: { transaction } }))
         }
         return Dexie.Promise.resolve(isRefine ? adoptRestoredHistoryKeywordRefineCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isContent ? adoptRestoredHistoryKeywordContentCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isSuggestions ? adoptRestoredHistoryKeywordSuggestionsCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isEvents ? adoptRestoredHistoryEventsCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: resolved.candidate.draft, owner: { transaction } }) : isHistory ? adoptRestoredHistoryTextCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: history, draft: resolved.candidate.draft, owner: { transaction } }) : isWorkAgentRunScopeV1(input.scope) ? adoptRestoredPowerAuthoringCandidateV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null,
-          snapshot: power, draft: resolved.candidate.draft, owner: { transaction } }) : Promise.reject(new Error('World 不接受作品力量目标。')))
+          snapshot: power, draft: resolved.candidate.draft, owner: { transaction } }) : Promise.reject(new SfProjectCopyError("/source_ca8450379a43da3e23cad646", 'World 不接受作品力量目标。')))
       }).then(() => dependencies.afterBusinessAdoption ? Dexie.waitFor(dependencies.afterBusinessAdoption()) : undefined).then(() => {
         maybeInjectHarnessFaultV1('adoption.after-write')
         const envelope = { version: 1, runId: input.runId, generation: original.run.generation, projectId: input.scope.projectId,
@@ -509,6 +521,7 @@ async function commitMasterCandidate(
   const adopt = dependencies.adopt ?? adoptMasterCandidate
   maybeInjectHarnessFaultV1('adoption.before-write')
   message = await adopt({
+    onResultText: notice => { resultText = notice },
     projectId: input.scope.projectId,
     scope: input.scope,
     worldGroupId: resolved.snapshot.run.worldGroupId ?? null,
@@ -610,10 +623,10 @@ export async function rejectMasterAgentCandidateV1(
   if (step.status === 'failed' && step.confirmation === 'reject') return resolved.snapshot
   const stale = step.status === 'stale'
   if (step.status !== 'awaiting_confirmation' && !stale) {
-    throw new Error(`主 Agent durable 候选当前状态 ${step.status} 不能拒绝`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_bd65bf5859381ad8833635bb", `主 Agent durable 候选当前状态 ${sfErrorP02} 不能拒绝`, {p0: sfErrorP02}))(`${(step.status)}`)
   }
   const conversationId = resolved.snapshot.run.conversationId
-  if (conversationId == null) throw new Error('主 Agent durable run 缺少候选对话')
+  if (conversationId == null) throw new SfProjectCopyError("/source_36a61a12c8e79658df892669", '主 Agent durable run 缺少候选对话')
   let snapshot = resolved.snapshot
   await db.transaction(
     'rw',
@@ -690,7 +703,7 @@ async function businessAlreadyMatches(
     if (candidate.payload.skillId === 'world-origin.history-keyword-suggestions') return historyKeywordSuggestionsCandidateMatchesDraftsV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryKeywordSuggestionsSnapshotV1, draft: candidate.draft })
     if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(candidate.payload.skillId ?? '')) return historyEventsCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryEventCreationSnapshotV1, draft: candidate.draft })
     if (candidate.payload.skillId === 'world-origin.history-text') return historyTextCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as HistoryTextSnapshotV1, draft: candidate.draft })
-    if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史采纳不能读取作品目标。')
+    if (!isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError("/source_d48e3ff984c99227c90929f6", 'World 历史采纳不能读取作品目标。')
     if (candidate.payload.skillId === 'world-origin.power-authoring') return powerAuthoringCandidateMatchesBusinessV1({ scope: input.scope, worldGroupId: input.worldGroupId ?? null, snapshot: candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: candidate.draft })
     if (candidate.payload.skillId === 'world-origin.worldview-field') {
       const parsed = parseWorldviewFieldCandidateDraft(candidate.draft)
@@ -713,9 +726,9 @@ async function businessAlreadyMatches(
       return parsed.field === candidate.payload.creativeRulesField
         && creativeRulesCandidateMatchesRowV1(parsed, row)
     }
-    throw new Error(`世界领域候选使用了未登记的当前 Skill：${candidate.payload.skillId}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_ffef49144b517dcd4342969e", `世界领域候选使用了未登记的当前 Skill：${sfErrorP0}`, {p0: sfErrorP0}))(`${(candidate.payload.skillId)}`)
   }
-  if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史不能读取作品候选。')
+  if (!isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError("/source_1e3e97313cafd345a641d981", 'World 历史不能读取作品候选。')
   if (agentId === 'character') {
     if (candidate.payload.skillId === 'character.lifecycle') {
       const snapshot = candidate.payload.baseSnapshot as CharacterLifecycleSnapshotV1
@@ -748,7 +761,7 @@ async function businessAlreadyMatches(
       && row.isCrossWorld !== true
     ))
   }
-  if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('World 历史不能读取作品候选。')
+  if (!isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError("/source_1e3e97313cafd345a641d981", 'World 历史不能读取作品候选。')
   if (agentId === 'inspiration') {
     const mode = candidate.payload.mode ?? 'single'
     const expected = parseInspirationCandidateDraft(candidate.draft, mode)
@@ -845,7 +858,7 @@ export async function isMasterAgentCandidateBusinessStateMatchingV1(
 class MasterRecoveryStaleError extends Error {}
 
 async function readOutlineRecoveryPlan(input: MasterAgentCandidateAdoptionRefV1, candidate: MasterAgentDurableCandidateV1) {
-  if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('大纲恢复需要作品作用域。')
+  if (!isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError("/source_444ccc84e29adf3ec32c2fe7", '大纲恢复需要作品作用域。')
   const mode = candidate.payload.outlineMode
   const base = candidate.payload.baseSnapshot as OutlineCopilotSnapshot
   if (!mode || !base || !Number.isInteger(base.startingOrder) || base.startingOrder < 0
@@ -878,7 +891,7 @@ async function repairPartialOutlineAdoption(
   input: MasterAgentCandidateAdoptionRefV1,
   resolved: ResolvedMasterCandidateV1,
 ): Promise<void> {
-  if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('大纲恢复需要作品作用域。')
+  if (!isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError("/source_444ccc84e29adf3ec32c2fe7", '大纲恢复需要作品作用域。')
   const { candidate } = resolved
   if (candidate.payload.agentId !== 'outline') return
   if (candidate.payload.skillId === 'outline.character-revision') {
@@ -930,7 +943,7 @@ async function repairPartialOutlineAdoption(
       startingOrder: plan.base.startingOrder + index,
     })
     if (result.writtenCount !== 1 || result.skippedReasons.length > 0) {
-      throw new Error('大纲部分采纳未能补齐缺项')
+      throw new SfProjectCopyError("/source_0286f597a36bf180de979c2e", '大纲部分采纳未能补齐缺项')
     }
   }
 }
@@ -1014,7 +1027,7 @@ export async function recoverPendingMasterAgentAdoptionsV1(
               || !event || event.content !== pending.draft || event.payload !== pending.event.payload
               || !snapshot.events.some(item => item.type === 'adoption.started'
                 && item.payload.stepId === stepId && item.payload.candidateHash === candidateHash && item.payload.intentHash === intentHash)) {
-              throw new Error('原采纳确认或恢复状态已变化。')
+              throw new SfProjectCopyError("/source_a7ef0c1a169c67516ce34e4b", '原采纳确认或恢复状态已变化。')
             }
             if (!await businessAlreadyMatches(ref, pending)) {
               if (pending.payload.outlineMode) {
@@ -1026,7 +1039,7 @@ export async function recoverPendingMasterAgentAdoptionsV1(
                 }
               }
               await repairPartialOutlineAdoption(ref, resolved)
-              if (!await businessAlreadyMatches(ref, pending)) throw new Error('恢复后正式大纲与原采纳意图不一致。')
+              if (!await businessAlreadyMatches(ref, pending)) throw new SfProjectCopyError("/source_aa238c200400a0e744d67e2c", '恢复后正式大纲与原采纳意图不一致。')
             }
             const envelope = {
               version: 1, runId: run.id, generation: snapshot.run.generation,

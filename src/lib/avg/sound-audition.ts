@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgKey, avgNumber } from './protocol-validation'
 import type { AvgAuthorSoundEvidenceV1 } from './sound-review-contract'
 
@@ -14,12 +16,12 @@ export interface AvgSoundOutputSampleV1 {
 export function createAvgSoundAuditionCaptureV1(input: {
   generation: string; durationMs: number; decodedDurationMs: number; startTimeSeconds: number; loop: boolean
 }) {
-  const generation = avgKey(input.generation, 'sound audition generation')
-  if (!generation.startsWith('audition.')) throw new Error('[avg-sound] 无效审听代际')
-  const durationMs = avgNumber(input.durationMs, 'sound audition duration', 1, 120_000)
-  const decoded = avgNumber(input.decodedDurationMs, 'native sound duration', 1, 120_001, false)
-  const start = avgNumber(input.startTimeSeconds, 'native sound start', 0, Number.MAX_SAFE_INTEGER, false)
-  if (Math.abs(decoded - durationMs) > 1) throw new Error('[avg-sound] 实际播放时长与原声音不一致')
+  const generation = avgKey(input.generation, new SfForwardedCopy("/source_a704314d9ab953bf6c33b583",'sound audition generation'))
+  if (!generation.startsWith('audition.')) throw new SfProjectCopyError("/source_3c6c274be00bb3c131730efb", '[avg-sound] 无效审听代际')
+  const durationMs = avgNumber(input.durationMs, new SfForwardedCopy("/source_16509329be5138b127f5b045",'sound audition duration'), 1, 120_000)
+  const decoded = avgNumber(input.decodedDurationMs, new SfForwardedCopy("/source_37a8d9f8c43673fb310d7b49",'native sound duration'), 1, 120_001, false)
+  const start = avgNumber(input.startTimeSeconds, new SfForwardedCopy("/source_469e1965421e8a21dfa0d66c",'native sound start'), 0, Number.MAX_SAFE_INTEGER, false)
+  if (Math.abs(decoded - durationMs) > 1) throw new SfProjectCopyError("/source_d55b0c2b4ad22dc45d0893cf", '[avg-sound] 实际播放时长与原声音不一致')
   const cycles = input.loop ? 2 : 1, end = start + decoded * cycles / 1000
   let terminal = false, ended = false, playedMs = 0, completedCycles = 0, continuousLoops = 0
   let lastClock = 0, muted = false, volume = 1, playbackRate = 1, seeked = false
@@ -36,7 +38,7 @@ export function createAvgSoundAuditionCaptureV1(input: {
         || !Number.isFinite(sample.bufferDurationMs) || Math.abs(sample.bufferDurationMs - decoded) > .001
         || sample.loop !== input.loop || !Number.isFinite(sample.volume) || sample.volume < 0 || sample.volume > 1
         || !Number.isFinite(sample.playbackRate) || sample.playbackRate < .25 || sample.playbackRate > 4 || sample.detune !== 0) {
-        terminal = true; throw new Error('[avg-sound] 播放来源、输出时钟或属性与本轮原音频不一致')
+        terminal = true; throw new SfProjectCopyError("/source_69691fae07d42b45eda6dc38", '[avg-sound] 播放来源、输出时钟或属性与本轮原音频不一致')
       }
       muted ||= sample.muted; volume = Math.min(volume, sample.volume)
       if (sample.playbackRate !== 1) playbackRate = sample.playbackRate

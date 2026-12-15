@@ -1,3 +1,14 @@
+import { useProjectMessageState as useRemainingMessageState } from "../i18n/project-message-state"
+import { getLang } from '../i18n'
+import { ProjectCopyText } from '../i18n/project-copy-value'
+import { preserveProjectUiMessage, renderProjectUiMessage } from '../i18n/project-message-state'
+import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
+import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
+import { useProjectCopy as useSfProjectCopy3 } from "../i18n/project-copy-react"
+import { useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage } from "../i18n/project-copy-react"
 import { AuthorRecordSaveScopeV1 } from '../components/shared/AuthorRecordSaveScope'
 import { createPortal } from 'react-dom'
 import ExtensionSurface from '../components/extensions/ExtensionOutlet'
@@ -99,6 +110,15 @@ import { MarkdownProjectScope } from '../lib/editor/mounted-markdown-source'
 const LongformWorlds = lazy(() => import('../components/longform/LongformWorlds'))
 
 export default function WorkspacePage({ embeddedProjectId, embeddedModule, embeddedToolsTarget }: { embeddedProjectId?: number; embeddedModule?: SidebarModule; embeddedToolsTarget?: HTMLElement | null } = {}) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
+  const sfProjectCopy3 = useSfProjectCopy3()
+
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+
   const routeParams = useParams()
   const projectId = embeddedProjectId != null ? String(embeddedProjectId) : routeParams.projectId
   const location = useLocation()
@@ -130,13 +150,13 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   const [impactHandoff, setImpactHandoff] = useState<ImpactHandoffV2 | null>(null)
   const [impactHandoffTarget, setImpactHandoffTarget] = useState<CurrentImpactHandoffTargetV2 | null>(null)
   const [impactCorrectionStatus, setImpactCorrectionStatus] = useState<'idle' | 'pending' | 'verifying' | 'completed'>('idle')
-  const [impactCorrectionError, setImpactCorrectionError] = useState<string | null>(null)
+  const [impactCorrectionError, setImpactCorrectionError] = useRemainingMessageState('')
   const [impactCorrectionRecovering, setImpactCorrectionRecovering] = useState(false)
   const navigationTail = useRef<Promise<void>>(Promise.resolve())
   const activeWorldGroupId = useWorldGroupStore(state => state.activeGroupId)
   const worldGroups = useWorldGroupStore(state => state.groups)
 
-  const afterPendingEdits = useCallback((action: () => void | Promise<void>, failureMessage: string) => {
+  const afterPendingEdits = useCallback((action: () => void | Promise<void>, failureMessage: ProjectCopyText) => {
     const transition = navigationTail.current
       .catch(() => undefined)
       .then(async () => {
@@ -146,7 +166,14 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     navigationTail.current = transition
     void transition.catch(error => {
       const detail = error instanceof Error ? error.message : String(error)
-      toast.error(`${failureMessage}：${detail}`)
+      toast.error({
+        diagnostic: `${failureMessage}：${detail}`,
+        render: () => {
+          const lang = getLang()
+          return failureMessage.formatNative(lang) + (lang === 'zh-CN' ? '：' : ': ')
+            + renderProjectUiMessage(preserveProjectUiMessage(error, detail))()
+        },
+      })
     })
   }, [toast])
 
@@ -157,7 +184,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       setActiveModule(module)
       if (module !== 'editor') setEditorNodeId(null)
       navigate(longformWorkspacePath(String(projectId), module))
-    }, '当前编辑未能保存，已阻止切换页面')
+    }, new ProjectCopyText("/source_3389f17b79d2ddb6eda6bc15", '当前编辑未能保存，已阻止切换页面'))
   }, [afterPendingEdits, navigate, projectId])
 
   // 从 Zustand Store 中动态获取当前项目，实现全局响应式更新
@@ -181,13 +208,13 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     setActiveModule(module)
     setShowCopilot(false)
     navigate(longformWorkspacePath(String(projectId), module, { section }))
-  }, '当前编辑未能保存，已阻止切换页面')
+  }, new ProjectCopyText("/source_3389f17b79d2ddb6eda6bc15", '当前编辑未能保存，已阻止切换页面'))
   const changeLongMode = (mode: LongformMode) => afterPendingEdits(() => {
     const module = mode === 'nodes' ? 'visual-workflows' : 'info'
     setActiveModule(module)
     setShowCopilot(false)
     navigate(longformWorkspacePath(String(projectId), module, { mode }))
-  }, '当前编辑未能保存，已阻止切换模式')
+  }, new ProjectCopyText("/source_65176f041d7407252ff68a11", '当前编辑未能保存，已阻止切换模式'))
 
   // 侧栏隐藏模块（多世界关闭时隐藏世界总览）。必须在所有提前 return 之前调用，
   // 否则 hook 数量在不同渲染间不一致，会报 "Rendered more hooks than..."
@@ -217,7 +244,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     setImpactHandoffTarget(null)
     setImpactCorrectionStatus('idle')
     setImpactCorrectionRecovering(false)
-    setImpactCorrectionError(null)
+    setImpactCorrectionError('')
     const params = new URLSearchParams(location.search)
     const parsed = parseImpactHandoffV2(params.get('impactHandoff'))
     if (
@@ -247,7 +274,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         if (active) console.warn('[ImpactHandoff] 交接证据无效:', error)
       })
     return () => { active = false }
-  }, [activeModule, location.search, project?.id])
+  }, [activeModule, location.search, project?.id, setImpactCorrectionError])
 
   const handoffChapterNodeId = useMemo(() => {
     if (!impactHandoff || impactHandoff.targetModule !== 'chapters-list') return null
@@ -312,7 +339,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   if (loading || !project || (project.activeWorkId != null && !activeWork)) {
     return (
       <div className="min-h-screen bg-bg-base flex items-center justify-center">
-        <span className="text-text-muted">加载中...</span>
+        <span className="text-text-muted"><SfProjectMessage3 id="/source_107449d11303ee01cfa5d80b" /></span>
       </div>
     )
   }
@@ -324,7 +351,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       setEditorNodeId(nodeId)
       setActiveModule(module)
       navigate(target)
-    }, '当前编辑未能保存，已阻止打开章节')
+    }, new ProjectCopyText("/source_aa6df2671de988e23698730e", '当前编辑未能保存，已阻止打开章节'))
   }
   const handleOpenChapter = (nodeId: number) => handleOpenChapterModule('chapters-list', nodeId)
   const handleOpenDetailedOutline = (nodeId: number) => handleOpenChapterModule('detailed-outline', nodeId)
@@ -340,29 +367,29 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   const isImmersiveModule = immersiveModules.has(activeModule)
   const copilotWorldGroupId = project.enableMultiWorld ? activeWorldGroupId : null
   const copilotWorldName = project.enableMultiWorld
-    ? (worldGroups.find(group => group.id === activeWorldGroupId)?.name ?? '未选择世界')
-    : '单世界'
+    ? (worldGroups.find(group => group.id === activeWorldGroupId)?.name ?? getSfHelperCopy().text("/source_5919067f6134dd6de025adbd"))
+    : getSfHelperCopy().text("/source_a323c62c3f5dee22f315b094")
 
   const handoffTargetLabel = impactHandoff
     ? ({
-      'chapters-list': '章节与正文',
-      'fact-library': '事实库',
-      'state-table': '状态表',
-      inventory: '物品栏',
-      'story-arc': '故事线',
-      'story-timeline': '故事年表',
-      relations: '关系网',
-      characters: '角色设计',
-      'world-rules': '真实与幻想',
-      'worldview-origin': '世界起源',
-      'worldview-natural': '自然环境',
-      'worldview-humanity': '人文环境',
-      'power-system': '力量体系',
-      'story-design': '故事设计',
-      outline: '大纲',
-      'detailed-outline': '细纲',
-      rules: '创作规则',
-      references: '项目参考',
+      'chapters-list': getSfHelperCopy().text("/source_ecd5bc891da7a910247456f5"),
+      'fact-library': getSfHelperCopy().text("/source_8c95b60a21272ea7735a8348"),
+      'state-table': getSfHelperCopy().text("/source_71365c42b05b63e5ab86c4a8"),
+      inventory: getSfHelperCopy().text("/source_f479357e2e04f546c2b97439"),
+      'story-arc': getSfHelperCopy().text("/source_346e8c29ab55902d2596f066"),
+      'story-timeline': getSfHelperCopy().text("/source_6d526948e4a7ceb1954906c0"),
+      relations: getSfHelperCopy().text("/source_0fab15eda769bf1852396036"),
+      characters: getSfHelperCopy().text("/source_0d70f731767e1cccfaf2fc87"),
+      'world-rules': getSfHelperCopy().text("/source_3ecb206867f8f1ebcaf3db25"),
+      'worldview-origin': getSfHelperCopy().text("/source_b04616e3a0a65c3d40427716"),
+      'worldview-natural': getSfHelperCopy().text("/source_e168e7898aa4e6cb73c295a4"),
+      'worldview-humanity': getSfHelperCopy().text("/source_7ce491e620d417e76f651a3c"),
+      'power-system': getSfHelperCopy().text("/source_f30ab531e0b5a75312864797"),
+      'story-design': getSfHelperCopy().text("/source_a4b297949d88da35cc5df7a5"),
+      outline: getSfHelperCopy().text("/source_dbd2d7ec9164bc7885374631"),
+      'detailed-outline': getSfHelperCopy().text("/source_91fd6216ac904fb779664963"),
+      rules: getSfHelperCopy().text("/source_801120d9e3234330b810455f"),
+      references: getSfHelperCopy().text("/source_8814b0af93fd02b3a31e9083"),
     } as Record<string, string>)[impactHandoff.targetModule]
     : null
 
@@ -371,7 +398,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     setImpactHandoffTarget(null)
     setImpactCorrectionStatus('idle')
     setImpactCorrectionRecovering(false)
-    setImpactCorrectionError(null)
+    setImpactCorrectionError('')
     navigate(`/workspace/${project.id}?module=${activeModule}`, { replace: true })
   }
 
@@ -381,7 +408,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     setImpactHandoffTarget(null)
     setImpactCorrectionStatus('idle')
     setImpactCorrectionRecovering(false)
-    setImpactCorrectionError(null)
+    setImpactCorrectionError('')
     setEditorNodeId(impactHandoff.returnNodeId)
     setActiveModule('chapters-list')
     navigate(`/workspace/${project.id}?module=chapters-list`, { replace: true })
@@ -390,7 +417,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   const verifyImpactManualCorrection = async () => {
     if (!impactHandoff || impactCorrectionStatus === 'verifying') return
     setImpactCorrectionStatus('verifying')
-    setImpactCorrectionError(null)
+    setImpactCorrectionError('')
     try {
       const scope = await resolveScopeLike(project.id!)
       await completeImpactManualCorrectionV1({ scope, handoff: impactHandoff })
@@ -405,14 +432,14 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       setImpactCorrectionRecovering(current?.baseline.completionPostStateHash != null
         || (current != null && ['recovering', 'running', 'verifying'].includes(current.snapshot.projection.state)))
       setImpactCorrectionStatus('pending')
-      setImpactCorrectionError(error instanceof Error ? error.message : '人工修正完成验证失败。')
+      setImpactCorrectionError(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText("/source_fe6cc8eb3e2959ac9f865571", '人工修正完成验证失败。')))
     }
   }
 
   /** 根据当前模块渲染主面板内容 */
   const renderMainPanel = () => {
     if (['outline', 'detailed-outline', 'chapters-list', 'editor'].includes(activeModule) && query.has('work') && Number(query.get('work')) !== project.activeWorkId) {
-      return <p role="alert" className="p-4 text-error">章节跳转属于其它作品，请从当前作品的章纲重新打开。</p>
+      return <p role="alert" className="p-4 text-error"><SfProjectMessage id="/source_c7b051fc9f62cdd3fdc5face" /></p>
     }
     switch (activeModule) {
       case 'info':
@@ -456,7 +483,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
             next.set('module', 'worldview-origin'); next.set('originField', field)
             navigate(`/workspace/${projectId}?${next}`, { replace: true })
             activate()
-          }, '当前编辑未能保存，已阻止切换设定')}
+          }, new ProjectCopyText("/source_b996c2e1e5569e425438c261", '当前编辑未能保存，已阻止切换设定'))}
           initialPowerTarget={impactHandoffTarget && (impactHandoffTarget.table === 'powerSystems' || impactHandoffTarget.table === 'cultivationSystems')
             ? { table: impactHandoffTarget.table, recordId: impactHandoffTarget.moduleRecordId } : null}
         />
@@ -469,7 +496,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       case 'locations': {
         const requestedTab = query.get('placeTab')
         const tab: PlacesTab = activeModule !== 'locations' ? activeModule : ['geography', 'world-map', 'city', 'links'].includes(requestedTab ?? '') ? requestedTab as PlacesTab : 'locations'
-        return <PlacesWorkspace project={project} tab={tab} onTab={next => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=locations&placeTab=${next}`), '地点编辑保存失败')} />
+        return <PlacesWorkspace project={project} tab={tab} onTab={next => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=locations&placeTab=${next}`), new ProjectCopyText("/source_e5b4dff9ee45a8f972ca12c0", '地点编辑保存失败'))} />
       }
       case 'history':
         return <HistoryPanel project={project} resizableInputs={resizableInputs} confirmedLocalSaves={isLongform && activeWork.id === project.activeWorkId && activeWork.projectId === project.id} />
@@ -545,7 +572,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       case 'chapters-list':
         return <ChaptersListPanel key={`${project.id}:${project.activeWorkId}`} project={project} initialNodeId={handoffChapterNodeId ?? editorNodeId} onOpenDetailedOutline={handleOpenDetailedOutline} />
       case 'editor':
-        return <div className="h-full flex flex-col"><section className="p-4 border-b border-border"><h3 className="text-xl">改稿影响</h3><p className="mt-2 text-sm text-text-secondary">选择需要修改的章节，使用编辑器中的“改稿影响”检查事实、记忆和后续章节，再逐项确认修正。</p></section><div className="min-h-0 flex-1"><ChaptersListPanel project={project} initialNodeId={handoffChapterNodeId ?? editorNodeId} /></div></div>
+        return <div className="h-full flex flex-col"><section className="p-4 border-b border-border"><h3 className="text-xl"><SfProjectMessage id="/source_7440f72812a56473ee9640c9" /></h3><p className="mt-2 text-sm text-text-secondary"><SfProjectMessage id="/source_2bccdf813e17cff1fcb71bf0" /></p></section><div className="min-h-0 flex-1"><ChaptersListPanel project={project} initialNodeId={handoffChapterNodeId ?? editorNodeId} /></div></div>
       case 'foreshadow':
         return <ForeshadowPanel project={project} />
       case 'style-learning':
@@ -648,8 +675,8 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
           return !value
         })
       }}
-      title={showCopilot ? '关闭 AI 对话副驾' : '打开 AI 对话副驾'}
-      aria-label={showCopilot ? '关闭 AI 对话副驾' : '打开 AI 对话副驾'}
+      title={showCopilot ? sfProjectCopy3.text("/source_15cb81e997e872e07a6d5021") : sfProjectCopy3.text("/source_e6c360b1f2d4b4b7f5b6304b")}
+      aria-label={showCopilot ? sfProjectCopy3.text("/source_15cb81e997e872e07a6d5021") : sfProjectCopy3.text("/source_e6c360b1f2d4b4b7f5b6304b")}
       className={`shrink-0 rounded p-1.5 text-text-muted transition-colors hover:bg-bg-hover hover:text-text-primary ${showCopilot ? 'text-accent' : ''}`}
     >
       <MessageSquare className="h-4 w-4" />
@@ -660,7 +687,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     && activeWork.id === project?.activeWorkId && activeWork.projectId === project.id
     && longMode === 'steps'
     && ['world-rules', 'worldview-origin', 'worldview-natural', 'worldview-humanity', 'history'].includes(activeModule)
-  const layoutProps = isLongform ? { title: activeWork.title, section: longSection, mode: longMode, module: activeModule, hiddenModules, onSection: changeLongSection, onMode: changeLongMode, onModule: selectModule, onNavigate: (path: string) => afterPendingEdits(() => navigate(path), '编辑保存失败'), onHome: () => afterPendingEdits(() => navigate('/'), '编辑保存失败') } : {}
+  const layoutProps = isLongform ? { title: activeWork.title, section: longSection, mode: longMode, module: activeModule, hiddenModules, onSection: changeLongSection, onMode: changeLongMode, onModule: selectModule, onNavigate: (path: string) => afterPendingEdits(() => navigate(path), new ProjectCopyText("/source_9553cb3d7d3f9debc672944a", '编辑保存失败')), onHome: () => afterPendingEdits(() => navigate('/'), new ProjectCopyText("/source_9553cb3d7d3f9debc672944a", '编辑保存失败')) } : {}
   const markdownScope = activeWork?.id != null && project.id != null && activeWork.projectId === project.id
     && activeWork.worldId === project.activeWorldId && activeWork.id === project.activeWorkId
     ? { projectId: project.id, worldId: activeWork.worldId, workId: activeWork.id } : null
@@ -693,8 +720,8 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
                   return !value
                 })
               }}
-              title={showProperties ? '关闭属性面板' : '打开属性面板'}
-              aria-label={showProperties ? '关闭属性面板' : '打开属性面板'}
+              title={showProperties ? sfProjectCopy3.text("/source_62a89bcee1ce225050fa564a") : sfProjectCopy3.text("/source_965ae7120f10ad2d0594bbaa")}
+              aria-label={showProperties ? sfProjectCopy3.text("/source_62a89bcee1ce225050fa564a") : sfProjectCopy3.text("/source_965ae7120f10ad2d0594bbaa")}
               className={`shrink-0 rounded p-1.5 text-text-muted transition-colors hover:bg-bg-hover hover:text-text-primary ${showProperties ? 'text-accent' : ''}`}
             >
               <PanelRight className="w-4 h-4" />
@@ -705,12 +732,12 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         {impactHandoff && (
           <div className="shrink-0 border-b border-amber-400/25 bg-amber-400/5 px-4 py-2 text-xs text-text-secondary">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-medium text-amber-200">影响项需要人工处理</span>
-              <span>已打开：{handoffTargetLabel ?? impactHandoff.targetModule}</span>
-              <span className="text-text-muted">{impactHandoff.table}#{impactHandoff.recordId ?? '待定'} · 计划 {impactHandoff.planHash.slice(0, 12)}</span>
+              <span className="font-medium text-amber-200"><SfProjectMessage id="/source_0fd95d04be16e9bd01f6a285" /></span>
+              <span><SfProjectMessage id="/source_1db6dcbaa44d0bd80b00baa5" params={{p0: (handoffTargetLabel ?? impactHandoff.targetModule)}} /></span>
+              <span className="text-text-muted"><SfProjectMessage id="/source_ee5822bee9dd12952a88a2a3" params={{p0: (impactHandoff.table), p1: (impactHandoff.recordId ?? getSfHelperCopy().text("/source_bcdf9b4f7a9e537754552f27")), p2: (impactHandoff.planHash.slice(0, 12))}} /></span>
               <span className={impactCorrectionStatus === 'completed' ? 'text-emerald-300' : 'text-amber-200'}>
-                {impactCorrectionStatus === 'completed' ? '修正已验证并重新规划'
-                  : impactCorrectionRecovering ? '已恢复原完成确认；等待继续终验' : '等待保存后验证'}
+                {impactCorrectionStatus === 'completed' ? <SfProjectMessage2 id="/source_4164177fb4d7a78e42c223ef" />
+                  : impactCorrectionRecovering ? <SfProjectMessage2 id="/source_ad595419066ce1b0ee4ff73a" /> : <SfProjectMessage2 id="/source_4389ab2849a0883a76963d33" />}
               </span>
               <span className="ml-auto flex items-center gap-2">
                 {impactCorrectionStatus !== 'completed' && (
@@ -720,8 +747,8 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
                     disabled={impactCorrectionStatus === 'verifying'}
                     className="rounded border border-amber-300/40 bg-amber-300/10 px-2 py-1 text-[11px] text-amber-100 hover:bg-amber-300/15 disabled:cursor-wait disabled:opacity-60"
                   >
-                    {impactCorrectionStatus === 'verifying' ? '正在验证…'
-                      : impactCorrectionRecovering ? '继续完成原终验' : '验证已保存修正'}
+                    {impactCorrectionStatus === 'verifying' ? <SfProjectMessage2 id="/source_c725500abce15983d1566d98" />
+                      : impactCorrectionRecovering ? <SfProjectMessage2 id="/source_9cba1dcb5ceb13ededb3d40c" /> : <SfProjectMessage2 id="/source_2aa3b55ebdd097bbd81656e2" />}
                   </button>
                 )}
                 <button
@@ -729,20 +756,17 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
                   onClick={returnFromImpactHandoff}
                   className="rounded border border-border bg-bg-elevated px-2 py-1 text-[11px] text-text-secondary hover:text-text-primary"
                 >
-                  返回来源章节
-                </button>
+                  <SfProjectMessage id="/source_60f92e74d1796415bdc457fb" /></button>
                 <button
                   type="button"
                   onClick={dismissImpactHandoff}
                   className="rounded border border-border bg-bg-elevated px-2 py-1 text-[11px] text-text-secondary hover:text-text-primary"
                 >
-                  关闭交接提示
-                </button>
+                  <SfProjectMessage id="/source_11e76f8d24a975a78a178dea" /></button>
               </span>
             </div>
             <p className="mt-1 text-[10px] text-text-muted">
-              这是受当前正文、影响计划和正式目标 pre-state 约束的人工交接。请先在现有模块按原流程保存，再验证修正；导航或仅打开记录不会被视为完成。
-            </p>
+              <SfProjectMessage id="/source_0adb564a783ba7849212723e" /></p>
             {impactCorrectionError && (
               <p role="alert" className="mt-1 text-[10px] text-rose-300">{impactCorrectionError}</p>
             )}
@@ -750,14 +774,14 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         )}
         <div className={`workspace-module-body min-h-0 flex-1 overflow-y-auto ${isImmersiveModule ? '' : 'p-3'} ${compactWorldSettings ? 'lf-world-settings' : ''}`}>
           {/* Phase 3.5: 懒加载面板(地图类)加载时显示 fallback */}
-          <Suspense fallback={<div className="flex items-center justify-center h-64 text-text-muted text-sm">面板加载中…</div>}>
-            {isLongform && longSection === 'versions' && <nav className="lf-subtabs" aria-label="版本与导出">{LONGFORM_VERSIONS.map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
+          <Suspense fallback={<div className="flex items-center justify-center h-64 text-text-muted text-sm"><SfProjectMessage3 id="/source_8e69e1b3f0af3bc912c28038" /></div>}>
+            {isLongform && longSection === 'versions' && <nav className="lf-subtabs" aria-label={sfProjectCopy2.text("/source_51b1e19fed424461901480af")}>{LONGFORM_VERSIONS.map(([id]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{id === 'version-history' ? sfDisplayCopy.text('/source_bb58d709f19dedbfee7df2da') : sfDisplayCopy.text('/source_e5627a760b0f1da180375ba2')}</button>)}</nav>}
             {isLongform && longSection === 'versions' && <><LongformCompletion project={project}/><ShortNovelHistory project={project}/></>}
-            {isLongform && longSection === 'settings' && <nav className="lf-subtabs" aria-label="通用设置">{LONGFORM_SETTINGS.map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
+            {isLongform && longSection === 'settings' && <nav className="lf-subtabs" aria-label={sfProjectCopy.text("/source_6f0841bfad97cb0b2b72b8ba")}>{LONGFORM_SETTINGS.map(([id]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{id === 'settings' ? sfDisplayCopy.text('/source_6f0841bfad97cb0b2b72b8ba') : sfDisplayCopy.text('/source_baa3fd6cfa2e66de2206a6d0')}</button>)}</nav>}
             <AuthorRecordSaveScopeV1.Provider value={isLongform && project.activeWorldId != null && project.activeWorkId != null ? { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } : null}>
             <WorldSettingsLayoutProvider value={compactWorldSettings ? { tools: copilotButton } : null}>
             <ExtensionSurface projectId={project.id!} owner={activeModule === 'history' || project.workspacePurpose === 'world-engine' && activeModule !== 'story-timeline' ? 'world' : 'work'} workId={activeWork?.id} target={activeModule}>
-            {isLongform && ['derive', 'community'].includes(longSection) ? <LongformWorlds project={project} community={longSection === 'community'} onOpen={id => navigate(`/workspace/${id}`)} /> : isLongform && longMode === 'agent' ? <ChatCopilotPanel initialDiscussionMode={query.get('discussion') === 'free' ? 'free' : 'plan'} embedded project={project} worldGroupId={copilotWorldGroupId} worldName={copilotWorldName} onClose={() => changeLongMode('steps')} onOpenModule={(module, chapter) => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=${module}${chapter ? `&chapter=${chapter}` : ''}`), '编辑保存失败')} /> : renderMainPanel()}
+            {isLongform && ['derive', 'community'].includes(longSection) ? <LongformWorlds project={project} community={longSection === 'community'} onOpen={id => navigate(`/workspace/${id}`)} /> : isLongform && longMode === 'agent' ? <ChatCopilotPanel initialDiscussionMode={query.get('discussion') === 'free' ? 'free' : 'plan'} embedded project={project} worldGroupId={copilotWorldGroupId} worldName={copilotWorldName} onClose={() => changeLongMode('steps')} onOpenModule={(module, chapter) => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=${module}${chapter ? `&chapter=${chapter}` : ''}`), new ProjectCopyText("/source_9553cb3d7d3f9debc672944a", '编辑保存失败'))} /> : renderMainPanel()}
             </ExtensionSurface>
             </WorldSettingsLayoutProvider>
             </AuthorRecordSaveScopeV1.Provider>
@@ -775,15 +799,14 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       {showCopilot && longMode !== 'agent' && (
         <Suspense fallback={(
           <aside className="fixed inset-y-0 right-0 z-30 flex h-full w-[min(24rem,calc(100vw-3rem))] shrink-0 items-center justify-center border-l border-border bg-bg-surface text-xs text-text-muted shadow-xl lg:static lg:z-auto lg:w-[24rem] lg:shadow-none">
-            AI 对话副驾加载中…
-          </aside>
+            <SfProjectMessage id="/source_72346f887fd73a15173bb9c6" /></aside>
         )}>
           <ChatCopilotPanel
             project={project}
             worldGroupId={copilotWorldGroupId}
             worldName={copilotWorldName}
             onClose={() => setShowCopilot(false)}
-            onOpenModule={(module, chapter) => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=${module}${chapter ? `&chapter=${chapter}` : ''}`), '编辑保存失败')}
+            onOpenModule={(module, chapter) => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=${module}${chapter ? `&chapter=${chapter}` : ''}`), new ProjectCopyText("/source_9553cb3d7d3f9debc672944a", '编辑保存失败'))}
           />
         </Suspense>
       )}

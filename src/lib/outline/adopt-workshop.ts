@@ -1,3 +1,4 @@
+import { withWorkshopAdoptionFailureV1 } from './workshop-presentation'
 import Dexie, { type Transaction } from 'dexie'
 import type { DetailedOutline, EmotionArc } from '../types'
 import {
@@ -29,14 +30,14 @@ export async function adoptChapterOutlineWorkshopResult(input: {
   // 作者确认的是屏幕上这份 JSON；采纳阶段不得悄悄再调用模型改写。
   const parsed = parseEnhancedDetailResult(input.raw)
   if (!parsed) {
-    return { ok: false, sceneCount: 0, prohibitionCount: 0, reason: '无法解析场景卡 JSON' }
+    return withWorkshopAdoptionFailureV1({ ok: false, sceneCount: 0, prohibitionCount: 0, reason: '无法解析场景卡 JSON' }, { kind: 'parse' })
   }
   const scenes = normalizeParsedScenes(
     parsed.scenes,
     ids => [...new Set(ids.filter(id => input.validCharacterIds.has(id)))],
   )
   if (scenes.length === 0) {
-    return { ok: false, sceneCount: 0, prohibitionCount: 0, reason: '没有可采纳的场景' }
+    return withWorkshopAdoptionFailureV1({ ok: false, sceneCount: 0, prohibitionCount: 0, reason: '没有可采纳的场景' }, { kind: 'empty' })
   }
   const prohibitions = Array.isArray(parsed.prohibitions)
     ? [...new Set(parsed.prohibitions.map(item => String(item).trim()).filter(Boolean))].slice(0, 40)
@@ -72,7 +73,10 @@ export async function adoptChapterOutlineWorkshopResult(input: {
       ...result.fkErrors.map(item => `${item.field} 引用失效`),
       ...result.skipped.map(item => item.reason),
     ][0] ?? '写入未生效'
-    return { ok: false, sceneCount: 0, prohibitionCount: 0, reason }
+    return withWorkshopAdoptionFailureV1({ ok: false, sceneCount: 0, prohibitionCount: 0, reason },
+      result.typeErrors.length ? { kind: 'type', field: result.typeErrors[0].field }
+        : result.fkErrors.length ? { kind: 'reference', field: result.fkErrors[0].field }
+          : result.skipped.length ? { kind: 'diagnostic', diagnostic: reason } : { kind: 'no-write' })
   }
   if (writer) await Dexie.Promise.resolve(writer.record(result))
   return {

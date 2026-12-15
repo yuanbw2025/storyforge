@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import {db} from '../../src/lib/db/schema'
 import {seedChatRoleProfileFixture, chatRoleProfileCompilerInput} from '../helpers/chat-role-profile'
@@ -20,7 +21,7 @@ import {createProductProductionPlanV3} from '../../src/lib/product-production/pl
 import {hashProductProductionValueV2} from '../../src/lib/product-production/hash'
 import {executeProductProductionCommand} from '../../src/lib/product-production/commands'
 import {executeChatSituationDeterministicTaskV1} from '../../src/lib/product-production/chat-situation-tasks'
-import {validateChatNarrativeProductionSourceV1} from '../../src/lib/character-interaction/narrative-production'
+import {validateChatNarrativeProductionSourceV1, type ChatNarrativeProductionSourceV1} from '../../src/lib/character-interaction/narrative-production'
 import {freezeWorldSourcePurposeV1} from '../../src/lib/world-engine/source-purpose'
 
 beforeEach(async () => {db.close(); await db.delete(); await db.open()})
@@ -150,12 +151,31 @@ it('freezes interpretations into an installed release and restores the same acto
   expect(await db.agentRuns.count()).toBe(0)
 })
 
+it('translates the fixed voice directions while preserving source, interpretation and author text literally', async () => {
+  const languages = ['zh-CN','en','fr','de','it','es'] as const
+  await Promise.all(languages.map(prepareProjectCopyLocale))
+  const source = '原文 {p1} $&', author = '作者 {p0} 😎', notes = '保留 {p3} €'
+  const variants = new Set<string>()
+  for (const locale of languages) {
+    const rules = composeChatRoleVoiceRulesV1(source, author, notes, locale)
+    expect(rules).toContain(source)
+    expect(rules).toContain(author)
+    expect(rules).toContain(notes)
+    if (locale === 'zh-CN') expect(rules).toBe(composeChatRoleVoiceRulesV1(source, author, notes))
+    else expect(rules.replace(source, '').replace(author, '').replace(notes, '')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+    variants.add(rules)
+  }
+  expect(variants.size).toBe(languages.length)
+}, 20000)
+
 it('delivers the confirmed profile to the v3 opening situation task and rejects its use by other products or legacy settings', async () => {
   const f = await seedChatNarrativeProductionFixture(), projection = await drafts.loadChatSourceProjectionV1(f.scope, f.confirmed.revision)
   const actor = projection.characters[0], fragment = actor.fragments.find(row => row.pointer === '/personality')!
   const candidate = {traits: [{kind: 'value', text: '先谨慎判断，再坚持自己的意见。', evidence: [{fragmentKey: fragment.fragmentKey, quote: '谨慎而固执'}]}]}
   await confirmChatRoleProfileV1(f.scope, {actorKey: actor.resourceKey, fragmentKeys: [fragment.fragmentKey], draftRevision: f.confirmed.revision, projectionHash: projection.projectionHash}, candidate)
-  const {brief} = await chatRoleProfileCompilerInput(f.scope)
+  await prepareProjectCopyLocale('en')
+  const {brief: originalBrief} = await chatRoleProfileCompilerInput(f.scope)
+  const brief = { ...originalBrief, instructionLocale: 'en' as const }
   const plan = await createProductProductionPlanV3({buildNumber: 1, briefHash: await hashProductProductionValueV2(brief), brief})
   const created = await executeProductProductionCommand({scope: f.scope, command: {
     type: 'create-intent', commandId: 'profile.intent', productionKey: 'profile.production', productType: 'character-interaction', worldReleaseId: f.confirmed.worldReleaseId!, userText: '用人物整理制作开场',
@@ -178,9 +198,14 @@ it('delivers the confirmed profile to the v3 opening situation task and rejects 
     contextText: '', inputArtifacts: [], capabilityBindings: [], authorResolution: null, signal: new AbortController().signal}
   await expect(executeChatSituationDeterministicTaskV1({...input, buildId: build.id! + 1000}, {production, brief})).rejects.toThrow('世界来源作用域不一致')
   const result = await executeChatSituationDeterministicTaskV1(input, {production, brief})
-  const source = result.artifacts.find(row => row.artifactKey === 'design.game')!.payload
+  const source = result.artifacts.find(row => row.artifactKey === 'design.game')!.payload as ChatNarrativeProductionSourceV1
   validateChatNarrativeProductionSourceV1(source)
   expect(JSON.stringify(source)).toContain(candidate.traits[0].text)
+  const voice = source.participants.find(row => row.characterKey === actor.resourceKey)!.voiceRules
+  expect(voice).toContain('Values: ' + candidate.traits[0].text)
+  expect(voice).toContain(projectCopyTranslator('en').text('/source_e07b6e2cfc7dd294bbf8577b'))
+  expect(voice).toContain('Author-approved interpretation')
+  expect(voice).not.toMatch(/作者审定的原文解读|遵守已确认的身份|作者补充：|价值观：|\/source_/)
   expect(result.usage.modelCalls).toBe(0)
   const townBrief = {...brief, intent: {...brief.intent, productType: 'ai-town'},
     source: {...brief.source, selection: {...brief.source.selection, productType: 'ai-town'}}, characterChat: undefined}

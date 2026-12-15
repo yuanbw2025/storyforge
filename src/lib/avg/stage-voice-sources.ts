@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { FrozenRuntimeMediaAssetV2, ProductBuildRecordV1, WorkspaceScope } from '../types'
 import type { AvgSceneScriptV1 } from './artifact-contract'
@@ -23,7 +24,7 @@ export async function readAvgInheritedStageVoicesV1(input: StageSourceInput & { 
     if (!asset || !same(asset, voice.asset) || voice.sourceWorldContentHash !== input.worldContentHash
       || voice.source.productionKey === input.productionKey && voice.source.raw.buildNumber >= input.targetBuildNumber
       || input.payload.stage.cues.some(cue => cue.assetKey === asset.assetKey)) {
-      throw new Error('[avg-voice] 演出沿用缺少准确的旧版配音来源，或出现当前版本/重复声音 Cue')
+      throw new SfProjectCopyError("/source_4e1e9625c8b4af2afbce4486", '[avg-voice] 演出沿用缺少准确的旧版配音来源，或出现当前版本/重复声音 Cue')
     }
     assertAvgInheritedVoiceBindingV1({ asset, requirement: voice.requirement, scripts: input.scripts, reading: input.payload.reading })
     voices.set(entry.assetKey, { asset, blobObjectId: voice.blobObjectId })
@@ -39,22 +40,22 @@ export async function prepareAvgInheritedVoiceDraftV1(input: StageSourceInput & 
   if (!build?.id || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })
     || build.productionId !== input.build.productionId || build.buildNumber !== input.build.buildNumber
     || build.stateRevision !== input.build.stateRevision || build.controlEpoch !== input.build.controlEpoch
-    || build.briefHash !== input.build.briefHash || build.planHash !== input.build.planHash) throw new Error('[avg-voice] 沿用提案的原版本不存在、跨作品或已变化')
+    || build.briefHash !== input.build.briefHash || build.planHash !== input.build.planHash) throw new SfProjectCopyError("/source_23ab4a0c1894bc2e26101cb6", '[avg-voice] 沿用提案的原版本不存在、跨作品或已变化')
   const next = parseAvgAuthorWorkspaceV1(input.workspace)
   const entries = [...(next.presentation.inheritedVoices ?? [])]
   const choices = await db.productBuildArtifacts.where('buildId').equals(build.id)
     .filter(row => row.status === 'accepted' && row.artifactKey.startsWith('avg.voice.choice.')).limit(9).toArray()
-  if (choices.length > 8) throw new Error('[avg-voice] 原配音选择超出冻结批次范围')
-  for (const row of choices) if (!await assertRecordInScope(input.scope, 'productBuildArtifacts', row, { owner: 'work' })) throw new Error('[avg-voice] 旧配音选择跨作品')
+  if (choices.length > 8) throw new SfProjectCopyError("/source_af1b1ac3fead93632ffac7e9", '[avg-voice] 原配音选择超出冻结批次范围')
+  for (const row of choices) if (!await assertRecordInScope(input.scope, 'productBuildArtifacts', row, { owner: 'work' })) throw new SfProjectCopyError("/source_9da684fa696470bd78aa2730", '[avg-voice] 旧配音选择跨作品')
   for (const asset of next.presentation.stage.assets.filter(asset => asset.kind === 'voice')) {
     if (entries.some(entry => entry.assetKey === asset.assetKey)) continue
     const matches = choices.filter(row => same(parseAvgAuthorVoiceChoice(row.payloadJson).asset, asset))
-    if (matches.length > 1) throw new Error('[avg-voice] 旧演出配音来源不唯一')
+    if (matches.length > 1) throw new SfProjectCopyError("/source_0c78dcc697cd9f687b45f2d7", '[avg-voice] 旧演出配音来源不唯一')
     const row = matches[0]
     if (!row) { await readAvgDraftMediaV1(input.scope, asset); continue }
-    if (!row.id || !await assertRecordInScope(input.scope, 'productBuildArtifacts', row, { owner: 'work' })) throw new Error('[avg-voice] 旧配音选择跨作品')
+    if (!row.id || !await assertRecordInScope(input.scope, 'productBuildArtifacts', row, { owner: 'work' })) throw new SfProjectCopyError("/source_9da684fa696470bd78aa2730", '[avg-voice] 旧配音选择跨作品')
     const voice = await prepareAvgAdoptedGeneratedVoice({ scope: input.scope, choiceId: row.id })
-    if (voice.sourceWorldContentHash !== input.worldContentHash) throw new Error('[avg-voice] 配音沿用不能跨冻结世界')
+    if (voice.sourceWorldContentHash !== input.worldContentHash) throw new SfProjectCopyError("/source_864b01f35d926a35ca2e8e72", '[avg-voice] 配音沿用不能跨冻结世界')
     assertAvgInheritedVoiceBindingV1({ asset, requirement: voice.requirement, scripts: next.scripts, reading: next.presentation.reading })
     entries.push({ assetKey: asset.assetKey, source: voice.source,
       declaration: '在此编辑草稿中保留准确已采用配音；新版本仍须核对原句、说话人、演出与来源并明确确认采用' })

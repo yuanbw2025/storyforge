@@ -1,3 +1,12 @@
+import { textOpenWorldRuntimeFailureFieldCopyV1 } from '../../i18n/open-world-player-errors.generated'
+import { ProjectCopyText as SfSurfaceText, captureProjectCopyParameter as sfSurfaceParameter, type ProjectCopyFragment as SurfaceCopyFragment } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSurfaceCopy } from "../../i18n/project-message-state"
+import { useTranslation as useNotificationLanguage } from "../../i18n"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Archive, MessageCircle, MousePointerClick, ScrollText, Send, TerminalSquare } from 'lucide-react'
 import type {
@@ -90,7 +99,7 @@ export interface TextOpenWorldSceneNaturalInputResolutionV1 extends TextOpenWorl
 
 type InteractionNotice = {
   tone: 'mapped' | 'boundary'
-  message: string
+  message: string | SurfaceCopyFragment
 } | null
 
 interface PendingIntentOption {
@@ -116,47 +125,48 @@ interface PresentedDialogueTurn extends TextOpenWorldRuntimeDialogueHistoryTurnV
   runId: number | null
 }
 
-const ATTITUDE_LABELS = { bad: '态度较差', neutral: '态度一般', good: '态度友好' } as const
+
 function normalizeUtterance(value: string): string {
   return value.normalize('NFC').trim().toLocaleLowerCase('zh-CN')
 }
 
 function targetForAction(action: TextOpenWorldActionAvailabilityV1): {
   targetKey: string | null
-  error: string | null
+  error: string | SurfaceCopyFragment | null
 } {
   if (action.targetScope === 'none') return { targetKey: null, error: null }
   if (action.validTargetKeys.length === 1) return { targetKey: action.validTargetKeys[0]!, error: null }
   if (action.validTargetKeys.length > 1) {
     return {
       targetKey: null,
-      error: `“${action.action.label}”当前有多个合法目标，请使用对应的正式功能页选择目标。`,
+      error: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_a19effe16d810ba4783cae25", `“${sfSurfaceP0}”当前有多个合法目标，请使用对应的正式功能页选择目标。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label)),
     }
   }
-  return { targetKey: null, error: `“${action.action.label}”当前没有合法目标，未执行任何行动。` }
+  return { targetKey: null, error: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_4c228bf7fd5520c1f28931c3", `“${sfSurfaceP0}”当前没有合法目标，未执行任何行动。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label)) }
 }
 
 function SystemReceipt({ feedback, notifications }: {
   feedback: TextOpenWorldFeedbackReceiptV1 | null
   notifications: readonly TextOpenWorldPlayerNotificationV1[]
 }) {
+  const notificationLocale = useNotificationLanguage().lang
+
+  const sfProjectCopy = useSfProjectCopy()
+
   if (!feedback) return null
-  const presentation = projectTextOpenWorldPlayerFeedbackV1(feedback, notifications)
+  const presentation = projectTextOpenWorldPlayerFeedbackV1(feedback, notifications, notificationLocale)
   return <section
     className={`open-world-scene-receipt ${feedback.presentation.mayNarrateSuccess ? 'is-success' : 'is-warning'}`}
     data-testid="text-open-world-feedback"
     role="status"
     aria-live="polite"
     aria-atomic="true"
-    aria-label="系统结算回执"
+    aria-label={sfProjectCopy.text("/source_e9b4f0605f53ac3d1e6ebcc4")}
   >
-    <header><TerminalSquare aria-hidden="true" /><strong>系统结算回执</strong></header>
+    <header><TerminalSquare aria-hidden="true" /><strong><SfProjectMessage id="/source_e9b4f0605f53ac3d1e6ebcc4" /></strong></header>
     <h3>{presentation.headline}</h3>
     {presentation.details.map((detail, index) => <p key={index}>{detail}</p>)}
-    <small>
-      正式证据 {feedback.evidenceEventSequences.map(sequence => `#${sequence}`).join('、') || '预检'}
-      {' · '}{feedback.status}
-    </small>
+    <small><SfProjectMessage id="/source_0f06a380b72986d877ca0a40" params={{p0: (feedback.evidenceEventSequences.map(sequence => `#${sequence}`).join('、') || getSfHelperCopy().text("/source_3b5e1040d98286ed7101754f")), p1: (' · '), p2: (feedback.status)}} /></small>
   </section>
 }
 
@@ -167,6 +177,9 @@ function PublishedScene({
   scene: TextOpenWorldProjectedSceneV1
   background?: TextOpenWorldPlayerMediaVisualV1 | null
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const ATTITUDE_LABELS = { bad: sfDisplayCopy.text("/source_84c78f283a94ffd3b6eac872"), neutral: sfDisplayCopy.text("/source_a038d70ce8bcb743854dc08a"), good: sfDisplayCopy.text("/source_57af2a886965f7c4ec2aaeca") } as const
+
   return <article
     className="open-world-scene-narrative"
     data-testid="text-open-world-published-scene"
@@ -180,7 +193,7 @@ function PublishedScene({
       data-asset-key={background.assetKey ?? undefined}
     />}
     <header>
-      <span><ScrollText aria-hidden="true" />冻结叙事</span>
+      <span><SfProjectMessage id="/source_80750bb1afb47c00cf76d9cd" params={{p0: (<ScrollText aria-hidden="true" />)}} /></span>
       <small>{scene.sourceKind}</small>
     </header>
     <h1>{scene.title}</h1>
@@ -191,7 +204,7 @@ function PublishedScene({
     <p>{scene.bodyText}</p>
     {scene.sourceKind === 'actor-dialogue' && scene.actor && <section className="open-world-scene-dialogue" data-testid="text-open-world-npc-dialogue">
       <header>
-        <span><MessageCircle aria-hidden="true" />NPC 对话 · {scene.actor.name}</span>
+        <span><SfProjectMessage id="/source_add0337887495a297c091526" params={{p0: (<MessageCircle aria-hidden="true" />), p1: (scene.actor.name)}} /></span>
         <small>{ATTITUDE_LABELS[scene.actor.attitude]} · {scene.actor.greetingTone}</small>
       </header>
       <blockquote>{scene.openingText}</blockquote>
@@ -216,6 +229,15 @@ export default function TextOpenWorldScenePanel({
   onCommitMemory,
   onTutorialAvailabilityChange,
 }: TextOpenWorldScenePanelProps) {
+  const sfProjectCopy4 = useSfProjectCopy3()
+
+ const sfDisplayCopy2=useSfDisplayCopy()
+const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6eac872"), neutral: sfDisplayCopy2.text("/source_a038d70ce8bcb743854dc08a"), good: sfDisplayCopy2.text("/source_57af2a886965f7c4ec2aaeca") } as const
+
+  const sfProjectCopy3 = useSfProjectCopy2()
+
+  const sfProjectCopy2 = useSfProjectCopy()
+
   const [selectedSceneKey, setSelectedSceneKey] = useState<string | null>(projection.recommendedSceneKey)
   const [naturalInput, setNaturalInput] = useState('')
   const [notice, setNotice] = useState<InteractionNotice>(null)
@@ -224,7 +246,7 @@ export default function TextOpenWorldScenePanel({
   const [dialogueTurns, setDialogueTurns] = useState<PresentedDialogueTurn[]>([])
   const dialogueWindow = useMemo(() => selectTextOpenWorldRuntimeDialogueWindowV1(dialogueTurns), [dialogueTurns])
   const [memoryBusy, setMemoryBusy] = useState(false)
-  const [memoryNotice, setMemoryNotice] = useState<string | null>(null)
+  const [memoryNotice, setMemoryNotice] = useState<string | SurfaceCopyFragment | null>(null)
   const [runtimeAIFailure, setRuntimeAIFailure] = useState<{
     failure: TextOpenWorldRuntimeAIFailureV1
     operation: 'natural-input' | 'memory'
@@ -294,17 +316,17 @@ export default function TextOpenWorldScenePanel({
     },
   ) => {
     if (!action?.available) {
-      setNotice({ tone: 'boundary', message: '该行动已经不在当前合法投影中，未写入任何状态。' })
+      setNotice({ tone: 'boundary', message: new SfSurfaceText("/source_72bef6b11f54a1f50edd8fdb", '该行动已经不在当前合法投影中，未写入任何状态。') })
       return
     }
     const target = governed
       ? action.targetScope === 'none'
         ? governed.targetKey == null
           ? { targetKey: null, error: null }
-          : { targetKey: null, error: `“${action.action.label}”不接受目标，未执行任何行动。` }
+          : { targetKey: null, error: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_5eac7a1d24f743a3625b3345", `“${sfSurfaceP0}”不接受目标，未执行任何行动。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label)) }
         : governed.targetKey != null && action.validTargetKeys.includes(governed.targetKey)
           ? { targetKey: governed.targetKey, error: null }
-          : { targetKey: null, error: `“${action.action.label}”的目标已经不在当前合法投影中。` }
+          : { targetKey: null, error: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_4ffb28a89f238cf317e7e614", `“${sfSurfaceP0}”的目标已经不在当前合法投影中。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label)) }
       : targetForAction(action)
     if (target.error) {
       setNotice({ tone: 'boundary', message: target.error })
@@ -313,10 +335,10 @@ export default function TextOpenWorldScenePanel({
     setNotice({
       tone: 'mapped',
       message: source === 'mapped-intent'
-        ? `已把这句话映射为“${action.action.label}”；实际结果仍由正式规则结算。`
+        ? ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_114243b87441d7a6dc3d819e", `已把这句话映射为“${sfSurfaceP0}”；实际结果仍由正式规则结算。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label))
         : source === 'fixed-choice'
-          ? `已选择“${action.action.label}”；实际结果仍由正式规则结算。`
-          : `已提交系统行动“${action.action.label}”。`,
+          ? ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_7e20560a68451e5de232e09f", `已选择“${sfSurfaceP0}”；实际结果仍由正式规则结算。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label))
+          : ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_452dc0e7a6dac855109a5a98", `已提交系统行动“${sfSurfaceP0}”。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label)),
     })
     onExecute(action.action.key, target.targetKey, source, governed == null ? undefined : {
       expectedBaseSequence: governed.expectedBaseSequence,
@@ -352,7 +374,7 @@ export default function TextOpenWorldScenePanel({
       })
       if (options.length) {
         setPendingIntentOptions(options)
-        setNotice({ tone: 'boundary', message: '这句话对应多个当前可执行行动，请明确选择一个；选择前不会改变世界状态。' })
+        setNotice({ tone: 'boundary', message: new SfSurfaceText("/source_ef08c2cd7b180cff32b281dd", '这句话对应多个当前可执行行动，请明确选择一个；选择前不会改变世界状态。') })
         setNaturalInput('')
         return
       }
@@ -361,14 +383,14 @@ export default function TextOpenWorldScenePanel({
       const alternatives = sceneActions.slice(0, 3).map(action => `“${action.action.label}”`).join('、')
       setNotice({
         tone: 'boundary',
-        message: `这句话暂时不能映射为当前场景的唯一行动，因此没有改变世界状态。${alternatives ? `你可以改用 ${alternatives}。` : ''}`,
+        message: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_3e915f16c2a57a0a6d5ab4d8", `这句话暂时不能映射为当前场景的唯一行动，因此没有改变世界状态。${sfSurfaceP0}`, {p0:sfSurfaceP0}))(sfSurfaceParameter(alternatives ? ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_ca3d9ac301cf3687d7c30465", `你可以改用 ${sfSurfaceP0}。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(alternatives)) : '')),
       })
       return
     }
     const requestRevision = ++interpretationRevision.current
     setPendingIntentOptions([])
     setInterpreting(true)
-    setNotice({ tone: 'boundary', message: 'AI正在按当前场景理解这句话；完成前没有改变世界状态，你仍可使用系统行动。' })
+    setNotice({ tone: 'boundary', message: new SfSurfaceText("/source_0a79ab87eb5bc7c77f2f5332", 'AI正在按当前场景理解这句话；完成前没有改变世界状态，你仍可使用系统行动。') })
     try {
       const resolution = await onInterpretNaturalInput({
         utterance: naturalInput.normalize('NFC').trim(),
@@ -400,7 +422,7 @@ export default function TextOpenWorldScenePanel({
           expectedBaseSequence: resolution.baseSequence,
           runtimeIntentAuthorization: option.authorization,
         })))
-        setNotice({ tone: 'boundary', message: 'AI找到了多个合法解释，请明确选择一个；选择前不会改变世界状态。' })
+        setNotice({ tone: 'boundary', message: new SfSurfaceText("/source_89972b9753567db823424f0a", 'AI找到了多个合法解释，请明确选择一个；选择前不会改变世界状态。') })
         setNaturalInput('')
         return
       }
@@ -428,7 +450,7 @@ export default function TextOpenWorldScenePanel({
         setNotice({
           tone: 'boundary',
           message: dialogue.source === 'ai-candidate'
-            ? 'NPC已按当前人格、态度和可说知识回应；这段对白没有直接改变游戏状态。'
+            ? new SfSurfaceText("/source_c35470e69b00899e7e8f24ac", 'NPC已按当前人格、态度和可说知识回应；这段对白没有直接改变游戏状态。')
             : dialogue.boundaryExplanation,
         })
         if (resolution.runtimeAIFailure) {
@@ -441,10 +463,10 @@ export default function TextOpenWorldScenePanel({
         return
       }
       const alternatives = sceneActions.slice(0, 3).map(action => `“${action.action.label}”`).join('、')
-      const safeReply = resolution.replyText || resolution.boundaryExplanation || '这句话暂时不能映射为当前行动。'
+      const safeReply = resolution.replyText || resolution.boundaryExplanation || new SfSurfaceText("/source_4f05f6a7d13a4fc3c6f6132f", '这句话暂时不能映射为当前行动。')
       setNotice({
         tone: 'boundary',
-        message: `${safeReply} 当前没有改变世界状态。${alternatives ? `你可以改用 ${alternatives}。` : ''}`,
+        message: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>,sfSurfaceP1: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_9984ff240204d9cd7bc70ab8", `${sfSurfaceP0} 当前没有改变世界状态。${sfSurfaceP1}`, {p0:sfSurfaceP0,p1:sfSurfaceP1}))(sfSurfaceParameter(safeReply),sfSurfaceParameter(alternatives ? ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_ca3d9ac301cf3687d7c30465", `你可以改用 ${sfSurfaceP0}。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(alternatives)) : '')),
       })
     } catch (error) {
       if (interpretationRevision.current !== requestRevision) return
@@ -453,7 +475,7 @@ export default function TextOpenWorldScenePanel({
       const alternatives = sceneActions.slice(0, 3).map(action => `“${action.action.label}”`).join('、')
       setNotice({
         tone: 'boundary',
-        message: `${failure?.message ?? 'AI理解当前不可用'}，因此没有改变世界状态。${alternatives ? `你仍可改用 ${alternatives}，或输入发布时给出的示例。` : ''}`,
+        message: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>,sfSurfaceP1: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_0cef055fad9a9bcac7fdb3a1", `${sfSurfaceP0}，因此没有改变世界状态。${sfSurfaceP1}`, {p0:sfSurfaceP0,p1:sfSurfaceP1}))(sfSurfaceParameter(failure ? textOpenWorldRuntimeFailureFieldCopyV1(failure, 'message') : new SfSurfaceText("/source_ff3ed2f4740f519892fbf0af", 'AI理解当前不可用')),sfSurfaceParameter(alternatives ? ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_5a4ff6793a7571d253ca2e4b", `你仍可改用 ${sfSurfaceP0}，或输入发布时给出的示例。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(alternatives)) : '')),
       })
     } finally {
       if (interpretationRevision.current === requestRevision) setInterpreting(false)
@@ -467,7 +489,7 @@ export default function TextOpenWorldScenePanel({
     const mayPublish = () => memoryView.current === view && memoryRevision.current === requestRevision
     setRuntimeAIFailure(null)
     setMemoryBusy(true)
-    setMemoryNotice('正在把本场景对白压缩为最小长期记忆；完成前不会改变游戏状态。')
+    setMemoryNotice(new SfSurfaceText("/source_cf8c8a72bfead41c89b90082", '正在把本场景对白压缩为最小长期记忆；完成前不会改变游戏状态。'))
     try {
       const result = await onCommitMemory({
         selectedSceneKey: scene.key,
@@ -489,12 +511,12 @@ export default function TextOpenWorldScenePanel({
       })
       if (!mayPublish()) return
       setDialogueTurns([])
-      setMemoryNotice(`已写入长期记忆：${result.summary}`)
+      setMemoryNotice(((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_b4781ac8847cbb305d69964c", `已写入长期记忆：${sfSurfaceP0}`, {p0:sfSurfaceP0}))(sfSurfaceParameter(result.summary)))
     } catch (error) {
       if (!mayPublish()) return
       const failure = textOpenWorldRuntimeAIPlayerFailureV1(error)
       if (failure) setRuntimeAIFailure({ failure, operation: 'memory' })
-      setMemoryNotice(`${failure?.message ?? '长期记忆整理失败'}；临时对白和确定性玩法不受影响。`)
+      setMemoryNotice(((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_6b4f2e5cc827cd545b2ed0f0", `${sfSurfaceP0}；临时对白和确定性玩法不受影响。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(failure ? textOpenWorldRuntimeFailureFieldCopyV1(failure, 'message') : new SfSurfaceText("/source_0aafca79f27e3636c02248c4", '长期记忆整理失败'))))
     } finally {
       if (mayPublish()) setMemoryBusy(false)
     }
@@ -503,7 +525,7 @@ export default function TextOpenWorldScenePanel({
   return <div className="open-world-scene-stack">
     {projection.status === 'ready' && scenes.length > 1 && <nav
       className="open-world-scene-selector"
-      aria-label="当前可演绎场景"
+      aria-label={sfProjectCopy2.text("/source_248de1e42d5fe44637007ea2")}
     >
       {scenes.map(item => <button
         key={item.key}
@@ -534,13 +556,12 @@ export default function TextOpenWorldScenePanel({
         alt={background.altText}
         data-asset-key={background.assetKey ?? undefined}
       />}
-      <small>{fallback.regionTitle} · 兼容场景</small>
+      <small><SfProjectMessage id="/source_5ccbf094c758799ceb7d5c6e" params={{p0: (fallback.regionTitle)}} /></small>
       <h1>{fallback.locationTitle}</h1>
       <p>{fallback.description}</p>
-      <span>{fallback.playerName} · 事件 #{eventSequence}</span>
+      <span><SfProjectMessage id="/source_7a30cf26818641fb7deb37f3" params={{p0: (fallback.playerName), p1: (eventSequence)}} /></span>
       {projection.status === 'unsupported' && <aside className="open-world-scene-compatibility" role="note">
-        此存档绑定的是旧版运行包，不含冻结的 P9 场景正文和三类输入绑定；系统行动仍可继续，叙事与自然输入不会被伪造。
-      </aside>}
+        <SfProjectMessage id="/source_e161d13496d2fe17766e34ce" /></aside>}
     </article>}
 
     <SystemReceipt feedback={feedback} notifications={notifications} />
@@ -550,9 +571,9 @@ export default function TextOpenWorldScenePanel({
       data-testid="text-open-world-runtime-dialogue"
       role="log"
       aria-live="polite"
-      aria-label="本场景临时对白"
+      aria-label={sfProjectCopy2.text("/source_ff6906bd1988e839f68ac0d1")}
     >
-      <header><MessageCircle aria-hidden="true" /><strong>本场景临时对白</strong><small>不直接写入游戏状态</small></header>
+      <header><MessageCircle aria-hidden="true" /><strong><SfProjectMessage id="/source_ff6906bd1988e839f68ac0d1" /></strong><small><SfProjectMessage id="/source_494a135982f884102949f0be" /></small></header>
       {dialogueTurns.map((turn, index) => {
         const actionLabels = turn.recommendedActionKeys.flatMap(key => actionByKey.get(key)?.action.label ?? [])
         const choiceLabels = turn.recommendedChoiceKeys.flatMap(key => scene?.fixedChoices.find(choice => choice.key === key)?.label ?? [])
@@ -562,13 +583,13 @@ export default function TextOpenWorldScenePanel({
           className={`open-world-runtime-dialogue-turn is-${turn.speaker}`}
         >
           <header>
-            <strong>{turn.speaker === 'player' ? '你' : turn.actorName}</strong>
+            <strong>{turn.speaker === 'player' ? <SfProjectMessage3 id="/source_b759182aa16e08708bd19acb" /> : turn.actorName}</strong>
             {turn.source && <small>
-              {turn.source === 'ai-candidate' ? `${ATTITUDE_LABELS[turn.tone!]} · AI只读候选` : '冻结安全回退'}
+              {turn.source === 'ai-candidate' ? <SfProjectMessage2 id="/source_267286cb018e8aa267eae5b7" params={{p0: (`${(ATTITUDE_LABELS[turn.tone!])}`)}} /> : <SfProjectMessage2 id="/source_9a01ea712d7eff289928b7a7" />}
             </small>}
           </header>
           <p>{turn.text}</p>
-          {recommendations.length > 0 && <small>可考虑：{recommendations.join('、')}（未执行）</small>}
+          {recommendations.length > 0 && <small><SfProjectMessage id="/source_ebd8dd82e2d95af25e28af45" params={{p0: (recommendations.join('、'))}} /></small>}
           {turn.source === 'frozen-scene-fallback' && turn.boundaryExplanation && <small>{turn.boundaryExplanation}</small>}
         </article>
       })}
@@ -578,35 +599,35 @@ export default function TextOpenWorldScenePanel({
           disabled={busy || memoryBusy || !memoryAvailable || !onCommitMemory || dialogueWindow.length < 2}
           onClick={() => void commitDialogueMemory()}
         >
-          <Archive aria-hidden="true" />{memoryBusy ? '整理中…' : '整理并保存长期记忆'}
+          <Archive aria-hidden="true" />{memoryBusy ? <SfProjectMessage2 id="/source_d4862818a8af190cb02fd5b6" /> : <SfProjectMessage2 id="/source_1bfbcc6fe3811f29d02a43e3" />}
         </button>
         <small>{memoryAvailable
           ? dialogueWindow.length > 0
-            ? `整理最近 ${dialogueWindow.length / 2} 轮完整对白。只保存摘要、知识键和证据指纹；不保存完整聊天正文。`
-            : '当前没有符合记忆整理范围的完整对白。'
-          : '配置可用的文字模型后，才能整理长期记忆。'}</small>
+            ? <SfProjectMessage2 id="/source_c5494cbda0feb8959be99f04" params={{p0: (`${(dialogueWindow.length / 2)}`)}} />
+            : <SfProjectMessage2 id="/source_35a1a07d6458539496cd5e0e" />
+          : <SfProjectMessage2 id="/source_84aaa450af752a1475bfbd75" />}</small>
       </footer>}
     </section>}
 
     {scene?.actor && longTermMemories.some(memory => memory.actorKey === scene.actor?.key) && <section
       className="open-world-runtime-memory-log"
       data-testid="text-open-world-runtime-memory"
-      aria-label={`${scene.actor.name}的长期记忆`}
+      aria-label={sfProjectCopy3.text("/source_96adc00aaf726808400d1cc0", {p0: (`${(scene.actor.name)}`)})}
     >
-      <header><Archive aria-hidden="true" /><strong>{scene.actor.name}的长期记忆</strong><small>随当前存档分支重放</small></header>
+      <header><Archive aria-hidden="true" /><strong><SfProjectMessage id="/source_96adc00aaf726808400d1cc0" params={{p0: (scene.actor.name)}} /></strong><small><SfProjectMessage id="/source_560f478f9836463739eccd67" /></small></header>
       {longTermMemories.filter(memory => memory.actorKey === scene.actor?.key).slice(-4).reverse().map(memory => <article key={memory.memoryKey}>
         <p>{memory.summary}</p>
-        <small>第 {Math.floor(memory.worldMinute / 1_440) + 1} 天 · {memory.inherited ? '继承自父分支' : `事件 #${memory.committedSequence}`}</small>
+        <small><SfProjectMessage id="/source_b07bea0c18ec102d407bbb0a" params={{p0: (Math.floor(memory.worldMinute / 1_440) + 1), p1: (memory.inherited ? getSfHelperCopy().text("/source_73d5473d8ce0ccca772dc11c") : getSfHelperCopy().text("/source_9cd35344b3086049c1b4c75e",{p0:(`${(memory.committedSequence)}`)}))}} /></small>
       </article>)}
     </section>}
 
     {memoryNotice && <div className="open-world-scene-notice is-boundary" role="status" aria-live="polite" data-testid="text-open-world-memory-notice">
-      {memoryNotice}
+      {renderSurfaceCopy(memoryNotice)()}
     </div>}
     {runtimeAIFailure && <TextOpenWorldRuntimeAIFailureNotice
       failure={runtimeAIFailure.failure}
       busy={interpreting || memoryBusy}
-      retryLabel={runtimeAIFailure.operation === 'memory' ? '明确重试记忆整理' : '明确重试这句话'}
+      retryLabel={runtimeAIFailure.operation === 'memory' ? getSfHelperCopy().text("/source_f7b59c88adc09f3246a2686c") : getSfHelperCopy().text("/source_6bbd3879c9d1954251706ab2")}
       onRetry={runtimeAIFailure.operation === 'memory'
         ? () => void commitDialogueMemory()
         : () => void submitNaturalInput()}
@@ -617,7 +638,7 @@ export default function TextOpenWorldScenePanel({
       data-testid="text-open-world-fixed-choices"
       data-open-world-ui-key="play.fixed-choices"
     >
-      <header><MousePointerClick aria-hidden="true" /><strong>固定选项</strong><small>选择后进入同一 Action 规则</small></header>
+      <header><MousePointerClick aria-hidden="true" /><strong><SfProjectMessage id="/source_34c9775a5f235f2c28ef16f4" /></strong><small><SfProjectMessage id="/source_c3ee1b5673fe5806391c9c17" /></small></header>
       <div className="open-world-scene-choice-list">
         {scene.fixedChoices.map(choice => <button
           key={choice.key}
@@ -635,7 +656,7 @@ export default function TextOpenWorldScenePanel({
       data-testid="text-open-world-system-actions"
       data-open-world-ui-key="play.system-actions"
     >
-      <header><TerminalSquare aria-hidden="true" /><strong>系统 Action · 当前可执行行动</strong><small>由确定性规则直接校验</small></header>
+      <header><TerminalSquare aria-hidden="true" /><strong><SfProjectMessage id="/source_d6d81768b6def2688f259a59" /></strong><small><SfProjectMessage id="/source_e762ea55bac5a200dca29906" /></small></header>
       <div className="open-world-scene-action-list">
         {sceneActions.map(action => <button
           key={action.action.key}
@@ -645,7 +666,7 @@ export default function TextOpenWorldScenePanel({
         >
           <strong>{action.action.label}</strong><small>{action.action.description}</small>
         </button>)}
-        {!sceneActions.length && <p>当前场景没有可执行的系统行动。</p>}
+        {!sceneActions.length && <p><SfProjectMessage id="/source_edb2d82da44bd7363642c947" /></p>}
       </div>
     </section>
 
@@ -654,32 +675,29 @@ export default function TextOpenWorldScenePanel({
       data-testid="text-open-world-natural-input"
       data-open-world-ui-key="play.natural-language"
     >
-      <header><MessageCircle aria-hidden="true" /><strong>自然语言</strong><small>冻结例句 + AI 语义理解</small></header>
+      <header><MessageCircle aria-hidden="true" /><strong><SfProjectMessage id="/source_45187020c9bce6283e0c76b4" /></strong><small><SfProjectMessage id="/source_ca22ff46006daba8859ba0af" /></small></header>
       <form onSubmit={event => { event.preventDefault(); void submitNaturalInput() }}>
-        <label htmlFor="text-open-world-natural-command">你想怎么做？</label>
+        <label htmlFor="text-open-world-natural-command"><SfProjectMessage id="/source_fb8d3c6ed2d53a6c80f33cd8" /></label>
         <div>
           <input
             id="text-open-world-natural-command"
             value={naturalInput}
             onChange={event => setNaturalInput(event.target.value)}
             disabled={!naturalInputEnabled || busy || interpreting}
-            placeholder={naturalInputEnabled ? '输入本场景中的行动表达' : '当前场景没有自然语言绑定'}
+            placeholder={naturalInputEnabled ? sfProjectCopy4.text("/source_46b2d44f03c75e5e954cfc30") : sfProjectCopy4.text("/source_92981294106618d696b0ccba")}
           />
           <button type="submit" disabled={!naturalInput.trim() || !naturalInputEnabled || busy || interpreting}>
-            <Send aria-hidden="true" />{interpreting ? '理解中…' : '提交'}
+            <Send aria-hidden="true" />{interpreting ? <SfProjectMessage2 id="/source_be92bff2e0b5d293c4aca41a" /> : <SfProjectMessage2 id="/source_08a85f4ab4bab9cac9adb342" />}
           </button>
         </div>
       </form>
-      {naturalCandidates.length > 0 && <p className="open-world-scene-examples">
-        可识别示例：{naturalCandidates.slice(0, 3).map(candidate => candidate.example).join(' / ')}
-      </p>}
+      {naturalCandidates.length > 0 && <p className="open-world-scene-examples"><SfProjectMessage id="/source_ac43c23c18e22595ffd6938e" params={{p0: (naturalCandidates.slice(0, 3).map(candidate => candidate.example).join(' / '))}} /></p>}
       <p className="open-world-scene-boundary-copy">
-        AI只可选择当前已投影的既有行动；角色对白场景还可生成不写状态的受限对白。无法识别的描述不会创建任务、地点、结果或直接修改状态。
-      </p>
+        <SfProjectMessage id="/source_9620a09060ae125f14a9efe7" /></p>
       {pendingIntentOptions.length > 0 && <div
         className="open-world-scene-choice-list"
         role="group"
-        aria-label="请选择自由输入的解释"
+        aria-label={sfProjectCopy2.text("/source_c5083bf4cfcc52a8730835a7")}
         data-testid="text-open-world-intent-options"
       >
         {pendingIntentOptions.map(option => <button
@@ -713,7 +731,7 @@ export default function TextOpenWorldScenePanel({
       hidden={!notice}
       data-testid="text-open-world-input-notice"
     >
-      {notice?.message}
+      {notice && renderSurfaceCopy(notice.message)()}
     </div>
   </div>
 }

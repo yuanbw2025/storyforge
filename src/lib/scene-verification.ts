@@ -1,9 +1,14 @@
+import type { LangCode } from '../i18n/catalog'
+import { getLang } from '../i18n'
+import { projectCopyTranslator, prepareProjectCopyLocale } from '../i18n/project-copy'
+import { ProjectCopyError } from '../i18n/project-copy-value'
+import { editorConfigRequiredTextV1 } from '../i18n/editor-ui'
 import { useAIConfigStore } from '../stores/ai-config'
 import { createAISessionKey, useAIGenerationSessionStore } from '../stores/ai-generation-session'
 import { streamRegisteredAIEntryV1 } from './agent/formal-ai-entry'
 import { buildSceneVerifyPrompt } from './ai/adapters/scene-verify-adapter'
 import { resolveRequestConfig, type StreamResult } from './ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from './ai/config-readiness'
+import { isAIConfigReady } from './ai/config-readiness'
 import { db } from './db/schema'
 import { assembleContext } from './registry/assemble-context'
 import type { AIConfig, WorkspaceScope } from './types'
@@ -14,6 +19,7 @@ const SOURCES = ['canonAssertions', 'worldview', 'storyCore', 'powerSystem', 'co
 
 export type SceneVerificationTarget = { scope: WorkspaceScope; worldGroupId: number | null; multiWorld: boolean }
 export type SceneVerificationInput = {
+  locale?: LangCode
   scene: string
   sceneEra?: string
   sceneLocation?: string
@@ -53,30 +59,32 @@ export function stopSceneVerification(target: SceneVerificationTarget, operation
 }
 
 export async function prepareSceneVerification(target: SceneVerificationTarget, input: SceneVerificationInput) {
-  if (!input.scene.trim()) throw Error('请填写需要分析的场景。')
+  const locale = input.locale ?? getLang()
+  await prepareProjectCopyLocale(locale)
+  if (!input.scene.trim()) throw new ProjectCopyError('/source_27e3c5aa105e97c71a908c95', '请填写需要分析的场景。')
   const scope = await resolveReadScopeLike(target.scope)
   if (target.worldGroupId !== null && (!target.multiWorld ||
     !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(target.worldGroupId), { owner: 'world' })))
-    throw Error('场景考证的世界分组已变化或不属于当前作品。')
+    throw new ProjectCopyError('/source_c9ab3dbde554c142f243a71e', '场景考证的世界分组已变化或不属于当前作品。')
   const sources = input.sources?.trim()
-  const assembled = await assembleContext({ projectId: scope.projectId, scope, worldGroupId: target.worldGroupId,
-    manualSourceText: sources ? `【作者本轮提供的资料（未经本系统核验）】\n${sources}` : '', sourceKeys: [...SOURCES] })
+  const assembled = await assembleContext({ locale, projectId: scope.projectId, scope, worldGroupId: target.worldGroupId,
+    manualSourceText: sources ? projectCopyTranslator(locale).text('/source_74ea82c5d9f456d80cb39321', { p0: sources }) : '', sourceKeys: [...SOURCES] })
   if (sources && (!assembled.included.includes('manualText') || assembled.trimmed?.includes('manualText') ||
     assembled.sourceEvidence?.some(source => source.key === 'manualText' && source.delivery === 'truncated')))
-    throw Error('本次资料未完整进入上下文预算，请减少材料或缩小研究问题；未发起模型分析。')
+    throw new ProjectCopyError('/source_7bd3dc0a349cab91254d3434', '本次资料未完整进入上下文预算，请减少材料或缩小研究问题；未发起模型分析。')
   const contextPart = (key: string) => {
     const index = assembled.included.indexOf(key)
     return index >= 0 ? assembled.segments[index]?.content ?? '' : ''
   }
-  const messages = buildSceneVerifyPrompt({ ...input, worldContext: assembled.text, historyContext: contextPart('historical'),
+  const messages = buildSceneVerifyPrompt({ ...input, locale, worldContext: assembled.text, historyContext: contextPart('historical'),
     worldRulesContext: contextPart('worldRules'), hasSuppliedSources: !!sources || assembled.included.includes('references') })
-  return { messages, sourceLabels: assembled.segments.map(segment => segment.label).filter(Boolean), contextSources: assembled.included }
+  return { messages, locale, sourceLabels: assembled.segments.map(segment => segment.label).filter(Boolean), contextSources: assembled.included }
 }
 
 export async function runSceneVerification(target: SceneVerificationTarget, prepared: Awaited<ReturnType<typeof prepareSceneVerification>>,
   execution: { operationId: string; description: string; signal?: AbortSignal; assertDispatch?: (config: AIConfig) => Promise<void> }) {
   const key = sceneVerificationSessionKey(target)
-  if (nativeRuns.get(key)?.state === 'running') throw Error('当前作品的这组场景考证正在运行。')
+  if (nativeRuns.get(key)?.state === 'running') throw new ProjectCopyError('/source_05de59acb30aec0fe3204915', '当前作品的这组场景考证正在运行。')
   const controller = new AbortController()
   let settle: () => void = () => undefined
   const completion = new Promise<void>(resolve => { settle = resolve })
@@ -97,7 +105,7 @@ export async function runSceneVerification(target: SceneVerificationTarget, prep
   const response: StreamResult = execution.assertDispatch ? { beforeModelDispatch: () => execution.assertDispatch!(route.config) } : {}
   try {
     if (controller.signal.aborted) { run.state = 'cancelled'; return run.state }
-    if (!isAIConfigReady(route.config)) throw Error(getAIConfigRequiredMessage(route.config))
+    if (!isAIConfigReady(route.config)) throw Error(editorConfigRequiredTextV1(prepared.locale, route.config))
     for await (const chunk of streamRegisteredAIEntryV1(prepared.messages, config, {
       formalEntryId: 'world.scene.verify', category: 'scene.verify', projectId: target.scope.projectId,
       transportRetryPolicy: execution.assertDispatch ? 'none' : undefined,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { BACKUP_REFERENCE_REVIEW_TITLE, referenceReviewScopeMatchesV1 } from '../export/backup-trust'
@@ -91,13 +92,13 @@ export async function reconcileNarrativeDerivationBackupV4(input: {
   const { scope, current, targetIds, bindings } = input
   const notes: string[] = []
   const localIds = new Map<string, Map<number, number>>()
-  const fail = () => { throw Error('[derivation] 导入后的章节或子世界关联与已验证来源不一致') }
+  const fail = () => { throw new SfProjectCopyError("/source_3d4c0cd1fcbccafe00bcbec3", '[derivation] 导入后的章节或子世界关联与已验证来源不一致') }
   const portableIndex = (table: string, id: unknown) =>
     typeof id === 'number' ? targetIds.get(table)?.get(id) : undefined
   for (const binding of bindings) {
     const { table, rowIndex, field, target, original } = binding
     const row = current.records[table]?.[rowIndex]
-    if (!row) throw Error('[derivation] 导入后的关联来源缺失')
+    if (!row) throw new SfProjectCopyError("/source_b70f96e60a914f1c0e38437e", '[derivation] 导入后的关联来源缺失')
     const actual = row[field]
     if (binding.kind === 'scalar') {
       if (binding.portable === null ? actual !== null : portableIndex(target, actual) !== binding.portable) fail()

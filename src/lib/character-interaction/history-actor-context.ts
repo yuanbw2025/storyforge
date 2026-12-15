@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import {chatRelationshipHistoryRowsV1, addChatRelationshipHistoryV1} from './relationship-history-context'
 import {planChatRecentDialogueV1} from './recent-dialogue-context'
 import {createChatHistoryProjectionCacheV1} from './history-context-cache'
@@ -16,7 +17,7 @@ const projectionCache = createChatHistoryProjectionCacheV1<InteractionContextWin
  * with its dependency closure; rejection rolls back the whole trial. */
 export function selectChatHistoryActorContextV1(state: CharacterInteractionRuntimeState,
   view: InteractionVisibilityView & {excludedMessageCount?: number}, profile: InteractionRuntimeProfile,
-  limits: {maxCharacters: number; maxRecentMessages: number; optionalMaxCharacters?: number; optionalMaxTokens?: number; relationshipHistory?: boolean; messageIdentities?: boolean; followupEvidence?: boolean; recentDialogue?: boolean}): InteractionContextWindow {
+  limits: {locale?: LangCode; maxCharacters: number; maxRecentMessages: number; optionalMaxCharacters?: number; optionalMaxTokens?: number; relationshipHistory?: boolean; messageIdentities?: boolean; followupEvidence?: boolean; recentDialogue?: boolean}): InteractionContextWindow {
   const cacheKey = projectionCache.key([state, view, profile, limits])
   const cached = projectionCache.read(cacheKey)
   if (cached) return cached
@@ -85,7 +86,7 @@ export function selectChatHistoryActorContextV1(state: CharacterInteractionRunti
         history: decisions},
       omittedMessageCount: view.messages.length - messages.length, characterCount: 0}
   }
-  const size = (result: InteractionContextWindow) => formatInteractionRuntimeContextV1(profile, result).length + 200
+  const size = (result: InteractionContextWindow) => formatInteractionRuntimeContextV1(profile, result, [], limits.locale).length + 200
   const measured = (keys: ReadonlySet<string>, audit = false) => {const result = project(keys, audit); result.characterCount = size(result); result.characterCount = size(result); return result}
   const selected = plan.choose(() => true, text => relevance(text).score)
   const result = measured(selected, true)

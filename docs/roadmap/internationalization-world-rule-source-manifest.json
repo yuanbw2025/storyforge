@@ -1,0 +1,6139 @@
+{
+  "schema": "storyforge.i18n.world-rule-native-source.v1",
+  "locales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "source": {
+    "path": "src/lib/types/world-rules.ts",
+    "sha256": "0466707e83f76e74215d3d117a7471b64ab7c414f3e8b6bd1d449150531d8fb9"
+  },
+  "runtime": {
+    "path": "src/i18n/world-rules-ui.ts",
+    "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
+  },
+  "sources": [
+    {
+      "path": "src/lib/ai/world-rules-context-text.ts",
+      "sha256": "aa225c3e266ee8a03f60fca8b2b5b3f7ee03416c03ab0fee24f4358121fd13e2"
+    },
+    {
+      "path": "i18n/translations.json",
+      "sha256": "7973e2a92b11bfd5d782c866b572b66262c9d93cde68225b4e92e9a4ec54a4ff"
+    }
+  ],
+  "entries": [
+    {
+      "coordinate": {
+        "kind": "priority",
+        "id": "historical"
+      },
+      "origin": {
+        "start": 365,
+        "end": 371,
+        "line": 14,
+        "textHash": "d676cebecfddf8d0aeb4e8ce82645a3b7e428cb78318fb46ed70ced6297b333a"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/rulePriority_historical"
+      ],
+      "resourceKey": "/source_b99e32b8063048ff511f57ff"
+    },
+    {
+      "coordinate": {
+        "kind": "priority",
+        "id": "balanced"
+      },
+      "origin": {
+        "start": 385,
+        "end": 389,
+        "line": 15,
+        "textHash": "2588b5b9bacc1df62c25c12ed78ad4a1c67e7f1ae5a756f9ef9e8972548fd4ac"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/rulePriority_balanced"
+      ],
+      "resourceKey": "/source_db17b55ee680bc52a79abaf5"
+    },
+    {
+      "coordinate": {
+        "kind": "priority",
+        "id": "fictional"
+      },
+      "origin": {
+        "start": 404,
+        "end": 410,
+        "line": 16,
+        "textHash": "9f9abebf475233aac541bfb72fde3923e97597fd211847331575161bd08a1062"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/rulePriority_fictional"
+      ],
+      "resourceKey": "/source_6c0efa65baeb9fab512096d2"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "era"
+      },
+      "origin": {
+        "start": 1931,
+        "end": 1937,
+        "line": 84,
+        "textHash": "9b4bd68e01c62f9e6cba031b9bce923b3f09c94a5fc1db8f8b316d9c2cc9c483"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_era"
+      ],
+      "resourceKey": "/source_3ef2a5e8319d37f258587c10"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "era.period"
+      },
+      "origin": {
+        "start": 2001,
+        "end": 2007,
+        "line": 86,
+        "textHash": "f76f48c1ccfcc6e08fbd4ddb912e4e991479484049c55233170c07d71d5d4565"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_era_period"
+      ],
+      "resourceKey": "/source_27fabb025c14ea28f94996b3"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "era.period",
+        "index": 0
+      },
+      "origin": {
+        "start": 2029,
+        "end": 2033,
+        "line": 86,
+        "textHash": "545ba49de385bffe70a3c7de0679fa4e03e908ed78df2910889a944fd6a0cbe2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_era_period_0"
+      ],
+      "resourceKey": "/source_2ce59ad604039ed8f69b73d0"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "era.period",
+        "index": 1
+      },
+      "origin": {
+        "start": 2035,
+        "end": 2039,
+        "line": 86,
+        "textHash": "85de425bbc9967fa8d324fd9aa861b5a78698d52516c5600750653e5e5f6d5a0"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_era_period_1"
+      ],
+      "resourceKey": "/source_7686e298bfd2ae1f8ae30286"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "era.period",
+        "index": 2
+      },
+      "origin": {
+        "start": 2041,
+        "end": 2045,
+        "line": 86,
+        "textHash": "bd5531851b3b361d4ccab2ff6b036ca9df513969e3448c898e13d785291f482f"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_era_period_2"
+      ],
+      "resourceKey": "/source_741d5fb13c5808e3c33f5248"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "era.divergence"
+      },
+      "origin": {
+        "start": 2087,
+        "end": 2093,
+        "line": 87,
+        "textHash": "e7e4e355d3f8e819e2cfad67f312f7c708fd857d7c2ce935beb6203b0e9ad297"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_era_divergence"
+      ],
+      "resourceKey": "/source_1d9230fb6a15542d7c0f119a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "era.divergence",
+        "index": 0
+      },
+      "origin": {
+        "start": 2115,
+        "end": 2123,
+        "line": 87,
+        "textHash": "53f6342e14664e308615785fef7863ea40838b91e19aca692bf96e088cff2531"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_era_divergence_0"
+      ],
+      "resourceKey": "/source_28fb91bf94d786d92df57c5f"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "era.divergence",
+        "index": 1
+      },
+      "origin": {
+        "start": 2125,
+        "end": 2130,
+        "line": 87,
+        "textHash": "07de81a871d47d3ff64cda9c8b62a7ec18631fc6aa074dbad87fed6244fbce3d"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_era_divergence_1"
+      ],
+      "resourceKey": "/source_cdd9f37f1d014971eaafb1ed"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "era.divergence",
+        "index": 2
+      },
+      "origin": {
+        "start": 2132,
+        "end": 2138,
+        "line": 87,
+        "textHash": "c2dc83db46e8040e967cfca4a8809d2645690b3aa8a777a590e83259fed171a7"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_era_divergence_2"
+      ],
+      "resourceKey": "/source_df6dbc8ca495692156f5ca39"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "era.calendar"
+      },
+      "origin": {
+        "start": 2178,
+        "end": 2184,
+        "line": 88,
+        "textHash": "41955679db2c6f110afb2174cfb3c7c893a0771a6fab495cd6500ce46a6f33f4"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_era_calendar"
+      ],
+      "resourceKey": "/source_5b1c6b7bb255158cd245fab1"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "era.calendar",
+        "index": 0
+      },
+      "origin": {
+        "start": 2206,
+        "end": 2210,
+        "line": 88,
+        "textHash": "6c48e44179a8af77cdf99dcdc7801d6adbaa30b8a89774a95bae01ad90aaf9a7"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_era_calendar_0"
+      ],
+      "resourceKey": "/source_c48d7058fcad8c229d083a49"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "era.calendar",
+        "index": 1
+      },
+      "origin": {
+        "start": 2212,
+        "end": 2216,
+        "line": 88,
+        "textHash": "0c558264a00e5e395e110c87bdfe18abe0227d1833809095a5521ecbbc102d90"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_era_calendar_1"
+      ],
+      "resourceKey": "/source_0b635ee6870b3a10e7e35a9c"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "era.calendar",
+        "index": 2
+      },
+      "origin": {
+        "start": 2218,
+        "end": 2222,
+        "line": 88,
+        "textHash": "5a1a6b6155733511861b1e100c8510e36aa475327e8050ccfe344918785d601b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_era_calendar_2"
+      ],
+      "resourceKey": "/source_a923825ebbb16dcd2c325da4"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "events"
+      },
+      "origin": {
+        "start": 2268,
+        "end": 2274,
+        "line": 92,
+        "textHash": "d5ec702a7b0d6dac605fdd91263b4815375506d3818047d4f22a1eb6452e5b22"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_events"
+      ],
+      "resourceKey": "/source_295dde2e48aa73b6151cd806"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "events",
+        "index": 0
+      },
+      "origin": {
+        "start": 2299,
+        "end": 2308,
+        "line": 93,
+        "textHash": "4265ee22085504552779cd17d6e1d2aed8c206a487a43695910719eb89eacca9"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_events_0"
+      ],
+      "resourceKey": "/source_1e26dde75b96339fed003074"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "events",
+        "index": 1
+      },
+      "origin": {
+        "start": 2310,
+        "end": 2324,
+        "line": 93,
+        "textHash": "cf581d4ab01ff83444497c6489145c5e8ad7d24b40e3c052bd62a3774977cfdf"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_events_1"
+      ],
+      "resourceKey": "/source_acfc39ec58c177247cb98775"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "events",
+        "index": 2
+      },
+      "origin": {
+        "start": 2326,
+        "end": 2338,
+        "line": 93,
+        "textHash": "33eccceb75e9bd37b7b87a451a7de680ad8720436acb610d618bec2016334ce8"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_events_2"
+      ],
+      "resourceKey": "/source_c9e39e97a9bfd16a4d902626"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "geography"
+      },
+      "origin": {
+        "start": 2396,
+        "end": 2402,
+        "line": 97,
+        "textHash": "970e78a244cbaeb68a48953706fb92cca8256b4200e4b23a60b40cd47f1370b4"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_geography"
+      ],
+      "resourceKey": "/source_e2133315a53e2006d14942c2"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "geography.admin"
+      },
+      "origin": {
+        "start": 2471,
+        "end": 2477,
+        "line": 99,
+        "textHash": "0983e2ccddefad86845fd677ca932e3962bd9000a7ac554fd184a607787b15f0"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_geography_admin"
+      ],
+      "resourceKey": "/source_d930a5c2e5f901b70f9376c9"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.admin",
+        "index": 0
+      },
+      "origin": {
+        "start": 2499,
+        "end": 2508,
+        "line": 99,
+        "textHash": "9cbe136005e125a773d0e721189ee9f48acee60ba7c1e5ef078b60485249e591"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_admin_0"
+      ],
+      "resourceKey": "/source_9e12dfdf4ffb7b957d772a52"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.admin",
+        "index": 1
+      },
+      "origin": {
+        "start": 2510,
+        "end": 2517,
+        "line": 99,
+        "textHash": "b5943758016820988c134148f71c98dc194e778c686a4dfeb2ef7e8c17599dff"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_admin_1"
+      ],
+      "resourceKey": "/source_d16e9fd4de59394f0300f873"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "geography.terrain"
+      },
+      "origin": {
+        "start": 2562,
+        "end": 2568,
+        "line": 100,
+        "textHash": "3c5dcc244809766e25afa0e207ecd44b16dacb7415cc2c11194ea7aa2b15902a"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_geography_terrain"
+      ],
+      "resourceKey": "/source_68bf9ff100ae93e8a7f05613"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.terrain",
+        "index": 0
+      },
+      "origin": {
+        "start": 2590,
+        "end": 2594,
+        "line": 100,
+        "textHash": "7d3c58e30d83bb8f3c21e4d8f91f225ddfb7cfd0e85ab78f40f4a767c2336126"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_terrain_0"
+      ],
+      "resourceKey": "/source_d19bb456981e03722f5c7c23"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.terrain",
+        "index": 1
+      },
+      "origin": {
+        "start": 2596,
+        "end": 2600,
+        "line": 100,
+        "textHash": "a29f9749a4871c92e1a57833b5341f4ea451bf828ebd8d51c53b0cef6bad3fc2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_terrain_1"
+      ],
+      "resourceKey": "/source_7b967a57fb89207f6841a4cd"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.terrain",
+        "index": 2
+      },
+      "origin": {
+        "start": 2602,
+        "end": 2606,
+        "line": 100,
+        "textHash": "658d6a0b4de4ea5a61801edb19f6be2bf002cbba6329b1dee70eccd4bfc86807"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_terrain_2"
+      ],
+      "resourceKey": "/source_7f8d185648b2283943523428"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.terrain",
+        "index": 3
+      },
+      "origin": {
+        "start": 2608,
+        "end": 2612,
+        "line": 100,
+        "textHash": "4fbf406572d59250ac061331d61381e06be07bd5577aa8da4cc8616813d7911e"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_terrain_3"
+      ],
+      "resourceKey": "/source_a9728045e4d1a6df314753a5"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.terrain",
+        "index": 4
+      },
+      "origin": {
+        "start": 2614,
+        "end": 2618,
+        "line": 100,
+        "textHash": "37dc1f2f42b18ef7a456a8202ddeeccdc488891a2e24040b05d53c2a16592408"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_terrain_4"
+      ],
+      "resourceKey": "/source_9c2478728bcb89ca8f377c50"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "geography.cities"
+      },
+      "origin": {
+        "start": 2662,
+        "end": 2668,
+        "line": 101,
+        "textHash": "b9b871ddd2c38320d654a3ae95328890bc2c7c4931eb44c6424ac728afe04978"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_geography_cities"
+      ],
+      "resourceKey": "/source_66c651edf887bf3e0a9aa204"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.cities",
+        "index": 0
+      },
+      "origin": {
+        "start": 2690,
+        "end": 2696,
+        "line": 101,
+        "textHash": "4731c6b482ce286b94b31ec12cfab17e464bca3a6a6e3225e0885dd2bc7404f4"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_cities_0"
+      ],
+      "resourceKey": "/source_33e8b755e8c105e79aa3eea2"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.cities",
+        "index": 1
+      },
+      "origin": {
+        "start": 2698,
+        "end": 2704,
+        "line": 101,
+        "textHash": "94d5de8be2862f777c6670063e8d65689d2be38fdc6c772b346a0f63200dd93a"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_cities_1"
+      ],
+      "resourceKey": "/source_0d7c9b346606e68720096366"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.cities",
+        "index": 2
+      },
+      "origin": {
+        "start": 2706,
+        "end": 2712,
+        "line": 101,
+        "textHash": "cd8b3b08df41c1c960014d1f860f8e1305f75b8be4d0ca8dc3c9b8d095fac80c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_cities_2"
+      ],
+      "resourceKey": "/source_da232a43c56ce43ba7ba2a1e"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.cities",
+        "index": 3
+      },
+      "origin": {
+        "start": 2714,
+        "end": 2720,
+        "line": 101,
+        "textHash": "047cae59ec7e10540aac5be31e0dd1f3de639f0260d497d2870df9deb0169cba"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_cities_3"
+      ],
+      "resourceKey": "/source_acd879dafbb0e8ec54a36de8"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "geography.water"
+      },
+      "origin": {
+        "start": 2763,
+        "end": 2767,
+        "line": 102,
+        "textHash": "5057a4c4199fd9da3bd7d00ba27437d7d4528a5b13fa77ec99ff6298285b8add"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_geography_water"
+      ],
+      "resourceKey": "/source_62e501f83db540f0573c6275"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.water",
+        "index": 0
+      },
+      "origin": {
+        "start": 2789,
+        "end": 2793,
+        "line": 102,
+        "textHash": "eebe4a446561e8182d6225279bef4b88642f5185ac40935368783e31535c5efb"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_water_0"
+      ],
+      "resourceKey": "/source_e28da30a4b861361688fae9c"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.water",
+        "index": 1
+      },
+      "origin": {
+        "start": 2795,
+        "end": 2799,
+        "line": 102,
+        "textHash": "f8d50e250d182897424bd26c9f2600b75b17aec80dee315c8aaa838815396f14"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_water_1"
+      ],
+      "resourceKey": "/source_094dfb2bbc6864e0db04bb85"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.water",
+        "index": 2
+      },
+      "origin": {
+        "start": 2801,
+        "end": 2805,
+        "line": 102,
+        "textHash": "02dfd6d0f5ccc86637f86807e9bedc0ade741d4606a31171048e8c170fa1490a"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_water_2"
+      ],
+      "resourceKey": "/source_c7e7ece011caa095a79d4b5b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.water",
+        "index": 3
+      },
+      "origin": {
+        "start": 2807,
+        "end": 2813,
+        "line": 102,
+        "textHash": "8df8e834148f1010e205ff2bf90ca13875ef35b04efdcef2f0b88c8928be1bb6"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_water_3"
+      ],
+      "resourceKey": "/source_3428b572a6d8cdc97c2b2c8e"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.water",
+        "index": 4
+      },
+      "origin": {
+        "start": 2815,
+        "end": 2821,
+        "line": 102,
+        "textHash": "193a0dc9f3ca46a1d1a320dfa854c85d61dd379269280d70f10ee748d31fb03c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_water_4"
+      ],
+      "resourceKey": "/source_7c7371395644e60c04d58da1"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "geography.roads"
+      },
+      "origin": {
+        "start": 2864,
+        "end": 2870,
+        "line": 103,
+        "textHash": "577af3998f4f760f565c9fcc70441c397090077246b07d9c90c1dc119bea72a3"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_geography_roads"
+      ],
+      "resourceKey": "/source_d844f9ecd18d5809977b1b31"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.roads",
+        "index": 0
+      },
+      "origin": {
+        "start": 2893,
+        "end": 2897,
+        "line": 103,
+        "textHash": "28795bdbb87941ab5e73250e40f1e585353edfcf135ea10b024eaa196bdb33b2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_roads_0"
+      ],
+      "resourceKey": "/source_9d00ac87974650ca54b380df"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.roads",
+        "index": 1
+      },
+      "origin": {
+        "start": 2899,
+        "end": 2903,
+        "line": 103,
+        "textHash": "6214411ed9ba73f984c19427f016dc7bb94f35297ecabdea481e65da37d19999"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_roads_1"
+      ],
+      "resourceKey": "/source_6c4dcfd48844ad23542bbad9"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.roads",
+        "index": 2
+      },
+      "origin": {
+        "start": 2905,
+        "end": 2909,
+        "line": 103,
+        "textHash": "1347e0a6ddabd3a0cae2dbb44e5488841a57198e805668ba4ddc185418f124ac"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_roads_2"
+      ],
+      "resourceKey": "/source_d5c6628a783ee49d65b540db"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.roads",
+        "index": 3
+      },
+      "origin": {
+        "start": 2911,
+        "end": 2915,
+        "line": 103,
+        "textHash": "7f3b34fa6d0086a7975188be677669c419e92aa2113a1e8b7c8108fa4b4c3f4a"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_roads_3"
+      ],
+      "resourceKey": "/source_8996a8ea1d107a221e670959"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "geography.roads",
+        "index": 4
+      },
+      "origin": {
+        "start": 2917,
+        "end": 2921,
+        "line": 103,
+        "textHash": "c42a15ca5c4c384698ca6ac04a96285593cc8c94f580139ddcb736cf36a11ce6"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_geography_roads_4"
+      ],
+      "resourceKey": "/source_9e342488abc2d56af33ceaa0"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "climate"
+      },
+      "origin": {
+        "start": 2968,
+        "end": 2974,
+        "line": 107,
+        "textHash": "00296cd47eff9afedb672923917685e0aa68a3f0b2414d541b5f8c2717fa2887"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_climate"
+      ],
+      "resourceKey": "/source_be550afc4bc44fa32d63aaa4"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "climate.weather"
+      },
+      "origin": {
+        "start": 3043,
+        "end": 3049,
+        "line": 109,
+        "textHash": "477226525f4b877126aa92036119be709777377c85f140ea877da1f71807e301"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_climate_weather"
+      ],
+      "resourceKey": "/source_0d80e0548deabce2f536e55d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "climate.weather",
+        "index": 0
+      },
+      "origin": {
+        "start": 3071,
+        "end": 3075,
+        "line": 109,
+        "textHash": "09103976c39ee445adc02856684235e47f5e1c74d4f63c511d3a0ff809968441"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_climate_weather_0"
+      ],
+      "resourceKey": "/source_b37027141f4ef57ee9464303"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "climate.weather",
+        "index": 1
+      },
+      "origin": {
+        "start": 3077,
+        "end": 3081,
+        "line": 109,
+        "textHash": "3732e264dfa95caee4a1f8c4cb9e9637d91be3d0817a09867f035dbf70184168"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_climate_weather_1"
+      ],
+      "resourceKey": "/source_d7555b6535bdf8f7ab400d22"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "climate.weather",
+        "index": 2
+      },
+      "origin": {
+        "start": 3083,
+        "end": 3087,
+        "line": 109,
+        "textHash": "27a066a6c0d742a2851d386559f0d0e258a210ab9faed7d68778e4451a846edd"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_climate_weather_2"
+      ],
+      "resourceKey": "/source_372e3303d181b35bf6d88625"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "climate.disaster"
+      },
+      "origin": {
+        "start": 3131,
+        "end": 3137,
+        "line": 110,
+        "textHash": "a44804144b4507bddee57d732aac7ee1e2fc2ea0a321dab7729e8876c991f708"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_climate_disaster"
+      ],
+      "resourceKey": "/source_8fcf19881506686bcaaa6970"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "climate.disaster",
+        "index": 0
+      },
+      "origin": {
+        "start": 3160,
+        "end": 3164,
+        "line": 110,
+        "textHash": "94cd305ff3d961942f259321f6c0e0b82faa86fe1c77217c5fd42e73d4a6d92e"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_climate_disaster_0"
+      ],
+      "resourceKey": "/source_d041723fae485a7900af6e15"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "climate.disaster",
+        "index": 1
+      },
+      "origin": {
+        "start": 3166,
+        "end": 3170,
+        "line": 110,
+        "textHash": "9466fa8b991f06afbd11e8739edf5dd41fbc6851e5ea4af60ec262a23c7aff05"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_climate_disaster_1"
+      ],
+      "resourceKey": "/source_2a0c815f870032e1b184e538"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "climate.disaster",
+        "index": 2
+      },
+      "origin": {
+        "start": 3172,
+        "end": 3176,
+        "line": 110,
+        "textHash": "d8448689b34abec58aae4a2b3d24287ba3e77a23019088c3ee5a5270f50a7764"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_climate_disaster_2"
+      ],
+      "resourceKey": "/source_39bf273fbe62fa47f22f9fca"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "climate.disaster",
+        "index": 3
+      },
+      "origin": {
+        "start": 3178,
+        "end": 3182,
+        "line": 110,
+        "textHash": "991e2d72ef23a5198ba79a9be2a2c24dd32790e4d8902b43b8d6249cfc0d04d6"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_climate_disaster_3"
+      ],
+      "resourceKey": "/source_efea7d50dc146fbb4f3e4bba"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "climate.ecology"
+      },
+      "origin": {
+        "start": 3225,
+        "end": 3231,
+        "line": 111,
+        "textHash": "56bd40ab7d674dc6a8c2cefffd935d9df889d493805f516763d0564ce098a876"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_climate_ecology"
+      ],
+      "resourceKey": "/source_a1f7eb91adb3d0ce3b704689"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "climate.ecology",
+        "index": 0
+      },
+      "origin": {
+        "start": 3253,
+        "end": 3257,
+        "line": 111,
+        "textHash": "7ebb07e850a404af994569c4a5968ae2d821a1e69afdb0a760d695819f395a26"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_climate_ecology_0"
+      ],
+      "resourceKey": "/source_87d5c882746e13208bd03ea8"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "climate.ecology",
+        "index": 1
+      },
+      "origin": {
+        "start": 3259,
+        "end": 3263,
+        "line": 111,
+        "textHash": "a745bfdf30053f763380e7f6000fd57d877df9a9bc55fb7f4de49bfa7a86e004"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_climate_ecology_1"
+      ],
+      "resourceKey": "/source_5d64530475d1c96618275530"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "climate.ecology",
+        "index": 2
+      },
+      "origin": {
+        "start": 3265,
+        "end": 3271,
+        "line": 111,
+        "textHash": "21cdbb76a3c0c88508e1b38b195112fc7fbcdee27089c50359a68d0255e9b680"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_climate_ecology_2"
+      ],
+      "resourceKey": "/source_af4f1845ac84f1fb5c000fe5"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "politics"
+      },
+      "origin": {
+        "start": 3319,
+        "end": 3325,
+        "line": 115,
+        "textHash": "cf718499cc013c5e51eed03f5beb837f70db83f26c5b69685debb8791f6f1368"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_politics"
+      ],
+      "resourceKey": "/source_3163626614d63be69f4151cf"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "politics.system"
+      },
+      "origin": {
+        "start": 3394,
+        "end": 3400,
+        "line": 117,
+        "textHash": "f5f3d3fc42e7ab5004ef3492f43b56295bc317933b8ce7c7c81f609820e1ac1d"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_politics_system"
+      ],
+      "resourceKey": "/source_763e7e519f6a5dfff4918023"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.system",
+        "index": 0
+      },
+      "origin": {
+        "start": 3422,
+        "end": 3430,
+        "line": 117,
+        "textHash": "000d72d72a2f321bb41cce775a1b05d253596617c26ca2d0f572ebdb0d82edd6"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_system_0"
+      ],
+      "resourceKey": "/source_523c5f5f283f05cd174a16ab"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.system",
+        "index": 1
+      },
+      "origin": {
+        "start": 3432,
+        "end": 3438,
+        "line": 117,
+        "textHash": "e75750ddc6593c36a34905b6c335df2c856ef3d97f32e5ec0c7e2d242b70f5ee"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_system_1"
+      ],
+      "resourceKey": "/source_d4a78c254c937c48977d1103"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.system",
+        "index": 2
+      },
+      "origin": {
+        "start": 3440,
+        "end": 3446,
+        "line": 117,
+        "textHash": "5801a2f9e68a512e1e42b8e0c5e0c2af04dc2a32458329e3d4405b9242f56021"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_system_2"
+      ],
+      "resourceKey": "/source_bcf5e32db753b52d810edf84"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "politics.central"
+      },
+      "origin": {
+        "start": 3490,
+        "end": 3496,
+        "line": 118,
+        "textHash": "87546ac1d9c4ea46e8e336a093b03b04513887a4bdd771d7b19e597042d65e80"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_politics_central"
+      ],
+      "resourceKey": "/source_781ee623f544b8cd55b89466"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.central",
+        "index": 0
+      },
+      "origin": {
+        "start": 3518,
+        "end": 3522,
+        "line": 118,
+        "textHash": "e5f08ffb5ef5750c58a830c0ee6de5554379b9a83e574887ce944b7caac8d737"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_central_0"
+      ],
+      "resourceKey": "/source_98f7d1f45f9947a9ebcfc67f"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.central",
+        "index": 1
+      },
+      "origin": {
+        "start": 3524,
+        "end": 3528,
+        "line": 118,
+        "textHash": "b8504db6c3b1fa22566e9dea13b5e0eb4714fcdc3a5f75cb0c03ecac4e5b1af2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_central_1"
+      ],
+      "resourceKey": "/source_ff8f852a3128319e0fe08436"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.central",
+        "index": 2
+      },
+      "origin": {
+        "start": 3530,
+        "end": 3534,
+        "line": 118,
+        "textHash": "e5982e02b80587c5795ccee7589d7780bdad0e136247d5ffde2fc5c1e1664848"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_central_2"
+      ],
+      "resourceKey": "/source_83bf03d24bd7c7f9451a7b63"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.central",
+        "index": 3
+      },
+      "origin": {
+        "start": 3536,
+        "end": 3543,
+        "line": 118,
+        "textHash": "3663f60579f9823f962516177e567f2d49fea74b3e962170f5ac28a0f49cf531"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_central_3"
+      ],
+      "resourceKey": "/source_e80cbf53b8592c0a5825f139"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "politics.local"
+      },
+      "origin": {
+        "start": 3585,
+        "end": 3591,
+        "line": 119,
+        "textHash": "d0aec6a8ea2f9f434686a754de05a766ab6f2d811c2023e6c8d9ac07b0b0f762"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_politics_local"
+      ],
+      "resourceKey": "/source_272a42779cd4754b7a265570"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.local",
+        "index": 0
+      },
+      "origin": {
+        "start": 3613,
+        "end": 3623,
+        "line": 119,
+        "textHash": "cc057e558b066cacf0bd5fb90cf35656b9dd48d7ec78bc10856da1d98b91baf1"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_local_0"
+      ],
+      "resourceKey": "/source_bb02cda37b72f9e6243cb4ae"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.local",
+        "index": 1
+      },
+      "origin": {
+        "start": 3625,
+        "end": 3629,
+        "line": 119,
+        "textHash": "001148cd3f3e15b5d7c106b47bad560376de6d921d1e1957fb51f55abad1cf28"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_local_1"
+      ],
+      "resourceKey": "/source_81ab56df104c19c9ea031d64"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.local",
+        "index": 2
+      },
+      "origin": {
+        "start": 3631,
+        "end": 3637,
+        "line": 119,
+        "textHash": "ad8346e61e9ce9d3ec69273ddef803f778767c1b43342e072c7b134fb288e4fd"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_local_2"
+      ],
+      "resourceKey": "/source_c79953ef1a8a497e5145cb6a"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "politics.selection"
+      },
+      "origin": {
+        "start": 3683,
+        "end": 3689,
+        "line": 120,
+        "textHash": "0b17eacde2fe872330e4e4df921cadd445741b552f863934994f5c3c92d89043"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_politics_selection"
+      ],
+      "resourceKey": "/source_a37164ba4a146442ebd0fe54"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.selection",
+        "index": 0
+      },
+      "origin": {
+        "start": 3711,
+        "end": 3715,
+        "line": 120,
+        "textHash": "b0c08f481fac1b7a1d956137f65278c76b90d490c020053f3183915892280cce"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_selection_0"
+      ],
+      "resourceKey": "/source_28c9107835bd4ecf6df35627"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.selection",
+        "index": 1
+      },
+      "origin": {
+        "start": 3717,
+        "end": 3721,
+        "line": 120,
+        "textHash": "cbf25cf16b86db941f3fcde9a570b10f74725e6f75004bb9b95142560c83e39c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_selection_1"
+      ],
+      "resourceKey": "/source_db22cf72b8f8ebec7ce50838"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.selection",
+        "index": 2
+      },
+      "origin": {
+        "start": 3723,
+        "end": 3729,
+        "line": 120,
+        "textHash": "2193e39edd5d03a5fdbd0fbb7ccf1af4737c6856f576c9b26d85de98019c98a3"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_selection_2"
+      ],
+      "resourceKey": "/source_7fbc09c85bcc323109da2991"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.selection",
+        "index": 3
+      },
+      "origin": {
+        "start": 3731,
+        "end": 3735,
+        "line": 120,
+        "textHash": "9d266ad154e3b024b089b4793ac8e70bf004383acc836fd3bb4b1e32c8588195"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_selection_3"
+      ],
+      "resourceKey": "/source_62122814a9ef73aa492f6d93"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "politics.nobility"
+      },
+      "origin": {
+        "start": 3780,
+        "end": 3786,
+        "line": 121,
+        "textHash": "74003f1882f86ba8d8454441b872ecb634fefd127f55a26500d12c46323d9d8e"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_politics_nobility"
+      ],
+      "resourceKey": "/source_51bd10c0f200453e1bb14c0c"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.nobility",
+        "index": 0
+      },
+      "origin": {
+        "start": 3809,
+        "end": 3816,
+        "line": 121,
+        "textHash": "93f4c37a0b04c1e4d43dce5bde8d17621ea2c89db277cf4c62779a1b49b12555"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_nobility_0"
+      ],
+      "resourceKey": "/source_e0310efbfb0b6dd83cf723e6"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.nobility",
+        "index": 1
+      },
+      "origin": {
+        "start": 3818,
+        "end": 3822,
+        "line": 121,
+        "textHash": "c663ac73441b5fe9062b26e22fcc797620bd361ced159e1ab695482687bb37bf"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_nobility_1"
+      ],
+      "resourceKey": "/source_0a58a93810fdad972a43f06b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.nobility",
+        "index": 2
+      },
+      "origin": {
+        "start": 3824,
+        "end": 3828,
+        "line": 121,
+        "textHash": "6ebc6bc5daa832759e8a648bdd562aed411cca7442261738a9a0ab319ab8ff1c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_nobility_2"
+      ],
+      "resourceKey": "/source_b90f770dca4d1a48e9ab570c"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "politics.law"
+      },
+      "origin": {
+        "start": 3868,
+        "end": 3874,
+        "line": 122,
+        "textHash": "d8eeba4ee5124b3fbd04197439649bdcd9093d81ae7543ddac5c9b7badc0f9c4"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_politics_law"
+      ],
+      "resourceKey": "/source_401909d917da790659b1ebba"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.law",
+        "index": 0
+      },
+      "origin": {
+        "start": 3896,
+        "end": 3902,
+        "line": 122,
+        "textHash": "494e1cdf1d81260116cfd55fba9e905c9d56c2963093e9acf4622768f3d2a8b8"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_law_0"
+      ],
+      "resourceKey": "/source_1afed342a4be83983f8a8126"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.law",
+        "index": 1
+      },
+      "origin": {
+        "start": 3904,
+        "end": 3910,
+        "line": 122,
+        "textHash": "06861e5ba67a8b3ecedff617159ac25c4069876f2a17a07d66389071d4e72b0c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_law_1"
+      ],
+      "resourceKey": "/source_2e6d7da076cc9aa5e039a029"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.law",
+        "index": 2
+      },
+      "origin": {
+        "start": 3912,
+        "end": 3918,
+        "line": 122,
+        "textHash": "51cf90b9f4d89b68e6ffd3d067bc715e9f7d41738695215f449235d0a80ab48d"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_law_2"
+      ],
+      "resourceKey": "/source_1f09760a7b8c2280d76d3c31"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.law",
+        "index": 3
+      },
+      "origin": {
+        "start": 3920,
+        "end": 3924,
+        "line": 122,
+        "textHash": "c01c08721860d1ca12141de9a2a9e6e3d024d212d3257d1e40b28c104b145b88"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_law_3"
+      ],
+      "resourceKey": "/source_d6f1c3f7aa12eeb8d32cbd05"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "politics.diplomacy"
+      },
+      "origin": {
+        "start": 3970,
+        "end": 3974,
+        "line": 123,
+        "textHash": "222ac4fd965817c4f3ff2477096afb9cfecf8238a96bd23930dc5cff2e022c14"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_politics_diplomacy"
+      ],
+      "resourceKey": "/source_08a6db09374ced78cc8fb443"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.diplomacy",
+        "index": 0
+      },
+      "origin": {
+        "start": 3996,
+        "end": 4000,
+        "line": 123,
+        "textHash": "3eb066dec5a08cc3994b26ba36732f67a78f2abb619d70d5b5ef9fd13eb5c260"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_diplomacy_0"
+      ],
+      "resourceKey": "/source_89a7e5fffba99b52123268bd"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.diplomacy",
+        "index": 1
+      },
+      "origin": {
+        "start": 4002,
+        "end": 4006,
+        "line": 123,
+        "textHash": "9b866b850e49918f9f1784a724c93a015e18ad5d155cfc4dac7c3bc7bfbbdfdc"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_diplomacy_1"
+      ],
+      "resourceKey": "/source_3b014b5a6aced4c8109222c3"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.diplomacy",
+        "index": 2
+      },
+      "origin": {
+        "start": 4008,
+        "end": 4012,
+        "line": 123,
+        "textHash": "a6830bf5176cc4c32a45bcff7279a2142d335d457604ef928dabb760cd43d672"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_diplomacy_2"
+      ],
+      "resourceKey": "/source_eede1c7bc8fb132cab7b1145"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.diplomacy",
+        "index": 3
+      },
+      "origin": {
+        "start": 4014,
+        "end": 4018,
+        "line": 123,
+        "textHash": "fc0b43ee89f342defe7e607d492c5b86af9a3d7afbda6baa805d7ce4e30d6e18"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_diplomacy_3"
+      ],
+      "resourceKey": "/source_27a879f115e022826386f961"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "politics.diplomacy",
+        "index": 4
+      },
+      "origin": {
+        "start": 4020,
+        "end": 4024,
+        "line": 123,
+        "textHash": "00a159e922c2ebddb5160cc17cb0fe5c94f6b1fbd3c74246cb95c2c06dde4557"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_politics_diplomacy_4"
+      ],
+      "resourceKey": "/source_fd422c739e93da2f6ac16bd6"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "military"
+      },
+      "origin": {
+        "start": 4072,
+        "end": 4076,
+        "line": 127,
+        "textHash": "1944a805bdd70c268d8295b1cdce5994a955b9c1a88510b7ee2dcb2ae4b92680"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_military"
+      ],
+      "resourceKey": "/source_32bf64c7e22ec3d9c55d372b"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "military.organization"
+      },
+      "origin": {
+        "start": 4150,
+        "end": 4156,
+        "line": 129,
+        "textHash": "558c680f365f4f6dcbbc176ab9f24f74624fc76902810cb759cd1dcb95fd0689"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_military_organization"
+      ],
+      "resourceKey": "/source_d46b6b19d707c6e0b1cd7822"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.organization",
+        "index": 0
+      },
+      "origin": {
+        "start": 4178,
+        "end": 4182,
+        "line": 129,
+        "textHash": "ec172417f61dbcc059d54713e1c1c78459f49ad7194e8d6a2e6b8b4f2a61b0b7"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_organization_0"
+      ],
+      "resourceKey": "/source_c6408b79679bbf09ed772d96"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.organization",
+        "index": 1
+      },
+      "origin": {
+        "start": 4184,
+        "end": 4188,
+        "line": 129,
+        "textHash": "d7a7e919ce268a7b1dde542b1c4e6de3c2c1e9cd8abbe1181502d25efedc8ad2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_organization_1"
+      ],
+      "resourceKey": "/source_6ac2a346e5c57d84ad751be5"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.organization",
+        "index": 2
+      },
+      "origin": {
+        "start": 4190,
+        "end": 4196,
+        "line": 129,
+        "textHash": "30f4890891f9189c6f150d8e5df5f20ccd049c6fd06ef03b87f884f846c51e81"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_organization_2"
+      ],
+      "resourceKey": "/source_c49675396408099730f9b666"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.organization",
+        "index": 3
+      },
+      "origin": {
+        "start": 4198,
+        "end": 4205,
+        "line": 129,
+        "textHash": "c30cb444aa8f3c657a7255f056beb4c63bcb58eee8f6ecd4d916312196361b8c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_organization_3"
+      ],
+      "resourceKey": "/source_e9d6fe80b4fe556a54a68450"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "military.weapons"
+      },
+      "origin": {
+        "start": 4249,
+        "end": 4255,
+        "line": 130,
+        "textHash": "4a66bfbfbcdfd426cd495403d6aacbb2261aea3d894aca99f535b30af53101d4"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_military_weapons"
+      ],
+      "resourceKey": "/source_a08cae7224b21e597c201d49"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.weapons",
+        "index": 0
+      },
+      "origin": {
+        "start": 4278,
+        "end": 4282,
+        "line": 130,
+        "textHash": "b972b33e0f9b26e0708e873c703ff3b5f305d60778d4dd6633077c59feb7d840"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_weapons_0"
+      ],
+      "resourceKey": "/source_916e88beed0d3dda44d6548a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.weapons",
+        "index": 1
+      },
+      "origin": {
+        "start": 4284,
+        "end": 4288,
+        "line": 130,
+        "textHash": "9a5d41c11c6bd736395ebe2619d51dcaa57c6cd0a101e595a34d56095848da07"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_weapons_1"
+      ],
+      "resourceKey": "/source_e1b71bf038b404eb90b833dd"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.weapons",
+        "index": 2
+      },
+      "origin": {
+        "start": 4290,
+        "end": 4296,
+        "line": 130,
+        "textHash": "27fce6044c431723b9bb6458c5b742997294301434496685c4e80be611ca3c4b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_weapons_2"
+      ],
+      "resourceKey": "/source_65d4ff4cb018a8265df0e9dd"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "military.tactics"
+      },
+      "origin": {
+        "start": 4340,
+        "end": 4346,
+        "line": 131,
+        "textHash": "805b49f801a5e549c25afa4bdd76dc871056d13ec812561e17df2953c30d855d"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_military_tactics"
+      ],
+      "resourceKey": "/source_ef7dff482bb76bd588e14aa0"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.tactics",
+        "index": 0
+      },
+      "origin": {
+        "start": 4369,
+        "end": 4373,
+        "line": 131,
+        "textHash": "67af51c9024830872243282b9e333b41feec248411bb9c91c20d8019c59d24e0"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_tactics_0"
+      ],
+      "resourceKey": "/source_23355ff4d6098d56a4b7e980"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.tactics",
+        "index": 1
+      },
+      "origin": {
+        "start": 4375,
+        "end": 4385,
+        "line": 131,
+        "textHash": "f546e5a97127755db233ffb0b1f28b5acc7cbcf7f3e8ea603d4edebbd3ca0e8c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_tactics_1"
+      ],
+      "resourceKey": "/source_20b8015a78cb056e67419932"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.tactics",
+        "index": 2
+      },
+      "origin": {
+        "start": 4387,
+        "end": 4394,
+        "line": 131,
+        "textHash": "4f736b99a11e3f7421bc40da3da2dafaf58660da08b0ebf1f827fad9125d069b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_tactics_2"
+      ],
+      "resourceKey": "/source_16f1b52d2fa004e355a83646"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "military.fortification"
+      },
+      "origin": {
+        "start": 4444,
+        "end": 4450,
+        "line": 132,
+        "textHash": "b6467a64ead757504ca215ee8066f7c7e89670aecf8651775ee633b6942b450b"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_military_fortification"
+      ],
+      "resourceKey": "/source_14842e3e9aac2f6f2510d13f"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.fortification",
+        "index": 0
+      },
+      "origin": {
+        "start": 4472,
+        "end": 4476,
+        "line": 132,
+        "textHash": "06d616812eed2631371170562a13c7a515a186a8c3ac61429b9477d7cfb2edc6"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_fortification_0"
+      ],
+      "resourceKey": "/source_82ea14c14a75f6a141d85c2a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.fortification",
+        "index": 1
+      },
+      "origin": {
+        "start": 4478,
+        "end": 4482,
+        "line": 132,
+        "textHash": "7f3b34fa6d0086a7975188be677669c419e92aa2113a1e8b7c8108fa4b4c3f4a"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_fortification_1"
+      ],
+      "resourceKey": "/source_922e89bcaf23b90e7c9f6680"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.fortification",
+        "index": 2
+      },
+      "origin": {
+        "start": 4484,
+        "end": 4488,
+        "line": 132,
+        "textHash": "c9917b939d6974deb36c64f782d0a8106546a889495d7847ab49d4af58ab53c0"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_fortification_2"
+      ],
+      "resourceKey": "/source_a01417e06e9dbde71d37a68e"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.fortification",
+        "index": 3
+      },
+      "origin": {
+        "start": 4490,
+        "end": 4494,
+        "line": 132,
+        "textHash": "930616ad9c3f7d9a035045f6a40021853fc3f05c56205a99485ea59bb8f21c9c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_fortification_3"
+      ],
+      "resourceKey": "/source_fc3b5863834e6cb9ec062f36"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "military.fortification",
+        "index": 4
+      },
+      "origin": {
+        "start": 4496,
+        "end": 4500,
+        "line": 132,
+        "textHash": "21afe52da4fa0eb02a244ded9c71670803d26a4d6a04f2e72998f00b8dba27f3"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_military_fortification_4"
+      ],
+      "resourceKey": "/source_a9ea7f1683d393f2dbbaaf24"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "economy"
+      },
+      "origin": {
+        "start": 4547,
+        "end": 4551,
+        "line": 136,
+        "textHash": "6ccc7bdbacf94018650c527533cc6d68e53903930f2e3c47614c1405e094c51b"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_economy"
+      ],
+      "resourceKey": "/source_605087bcba5ff81a77038311"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "economy.tax"
+      },
+      "origin": {
+        "start": 4615,
+        "end": 4621,
+        "line": 138,
+        "textHash": "c7d3a81a3341b8cf1960686f9b35f53c835d2fdd1d0657cda7e23a4d06c018d4"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_economy_tax"
+      ],
+      "resourceKey": "/source_df6e3753e80d5bae45a0d50d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.tax",
+        "index": 0
+      },
+      "origin": {
+        "start": 4643,
+        "end": 4647,
+        "line": 138,
+        "textHash": "46e1579d3be4a5889fe5724ba47f11c5bd1ae0aae0b692e4574808ec4375f764"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_tax_0"
+      ],
+      "resourceKey": "/source_08e11d1ca78fd38446e2ac82"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.tax",
+        "index": 1
+      },
+      "origin": {
+        "start": 4649,
+        "end": 4653,
+        "line": 138,
+        "textHash": "f94d55fc1f110adc6c67aa7b122f6b755dc797c3ccb40fda33fe7995e099ed40"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_tax_1"
+      ],
+      "resourceKey": "/source_0f78ed91a99987c990416b8a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.tax",
+        "index": 2
+      },
+      "origin": {
+        "start": 4655,
+        "end": 4659,
+        "line": 138,
+        "textHash": "d3cc20993e161b8e6104760545bc3ef0243ad3363b3b69a9191207d9ed8e4b51"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_tax_2"
+      ],
+      "resourceKey": "/source_6a0e40a7e136cbb074e0e661"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.tax",
+        "index": 3
+      },
+      "origin": {
+        "start": 4661,
+        "end": 4671,
+        "line": 138,
+        "textHash": "eccc8aaa0aee53d2784bd9b0bc800f3f71a38c5f705428fa6ebf3d9600a19316"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_tax_3"
+      ],
+      "resourceKey": "/source_afda0598f766b9f6678fdd47"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "economy.currency"
+      },
+      "origin": {
+        "start": 4715,
+        "end": 4721,
+        "line": 139,
+        "textHash": "b8c82eb1797dd930f492537835f7ece382b7f25e960f294f5888bb6d02ffb435"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_economy_currency"
+      ],
+      "resourceKey": "/source_66db29b4ed7cef8723c334b2"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.currency",
+        "index": 0
+      },
+      "origin": {
+        "start": 4743,
+        "end": 4747,
+        "line": 139,
+        "textHash": "79faf79376cb4220843504bc0b653cf34381d6597c6a9ca1ba6809b76c6166e7"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_currency_0"
+      ],
+      "resourceKey": "/source_70160d23c4a5cb146b0e9f3b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.currency",
+        "index": 1
+      },
+      "origin": {
+        "start": 4749,
+        "end": 4753,
+        "line": 139,
+        "textHash": "adf834c5a47342d140215f00df5e36619cf941832aac1a6e0e6d59ceba22ec4f"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_currency_1"
+      ],
+      "resourceKey": "/source_bd44d5f881ae9b7507343348"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.currency",
+        "index": 2
+      },
+      "origin": {
+        "start": 4755,
+        "end": 4759,
+        "line": 139,
+        "textHash": "6a7184d811b30a429515ee6baa0261908dc4920cde2fcec7bb4261e30b0b4228"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_currency_2"
+      ],
+      "resourceKey": "/source_a45136e0aa0b04ae86293872"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.currency",
+        "index": 3
+      },
+      "origin": {
+        "start": 4761,
+        "end": 4765,
+        "line": 139,
+        "textHash": "32c4ec421b22b4c808ce6435dc0bb6280583964baa2179e4f66ae0276f1c03f7"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_currency_3"
+      ],
+      "resourceKey": "/source_1082b4d31de04e64b4dd5825"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.currency",
+        "index": 4
+      },
+      "origin": {
+        "start": 4767,
+        "end": 4771,
+        "line": 139,
+        "textHash": "97482cd4848a7fd952f3cb35081c934c47bf259419aeadbf50e4d4d7e2f159be"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_currency_4"
+      ],
+      "resourceKey": "/source_93cfb2388ec5f29083886ad8"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "economy.trade"
+      },
+      "origin": {
+        "start": 4812,
+        "end": 4818,
+        "line": 140,
+        "textHash": "2879bf9088758e87a6c61da563298e78fd777cec4e672368067eb409f79d51d1"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_economy_trade"
+      ],
+      "resourceKey": "/source_6fe53df82f57e1b718f57bc3"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.trade",
+        "index": 0
+      },
+      "origin": {
+        "start": 4840,
+        "end": 4844,
+        "line": 140,
+        "textHash": "e00e76ae3ad12320378b249a11fdad00b111d52f4b8ce175bd57c599c297a436"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_trade_0"
+      ],
+      "resourceKey": "/source_44ea145da273f32020cfbbc5"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.trade",
+        "index": 1
+      },
+      "origin": {
+        "start": 4846,
+        "end": 4852,
+        "line": 140,
+        "textHash": "8ae9e3313860447b026810c737f51a13aa4f6b6c62cb4c2ec2c49a9954eb0c95"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_trade_1"
+      ],
+      "resourceKey": "/source_fa4e582812bd788f242a7976"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.trade",
+        "index": 2
+      },
+      "origin": {
+        "start": 4854,
+        "end": 4861,
+        "line": 140,
+        "textHash": "c706f769a10850873b7973f8b1499f6f62ccffcc08a270819446c0605d34dd5f"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_trade_2"
+      ],
+      "resourceKey": "/source_65d1b74aa55ca05705c2f00a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.trade",
+        "index": 3
+      },
+      "origin": {
+        "start": 4863,
+        "end": 4867,
+        "line": 140,
+        "textHash": "b4afb5679b2637cb7a21910f1c49ab6529198aec10bad67982e2860102231aaa"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_trade_3"
+      ],
+      "resourceKey": "/source_d0ccca4ed17eb83e0ee468ac"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "economy.agriculture"
+      },
+      "origin": {
+        "start": 4914,
+        "end": 4918,
+        "line": 141,
+        "textHash": "b2acdef8f2efe1fb86dd8a57b399f7c75cc5fa118b6168eba09d8e4a1070b3d1"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_economy_agriculture"
+      ],
+      "resourceKey": "/source_64b12b509275103cd87e5637"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.agriculture",
+        "index": 0
+      },
+      "origin": {
+        "start": 4940,
+        "end": 4946,
+        "line": 141,
+        "textHash": "5715ae8440fdb39e165043a474e5c18ac01daed44279660fcba8e23ebc2271ac"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_agriculture_0"
+      ],
+      "resourceKey": "/source_bb5be9541feae8df2100f53c"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.agriculture",
+        "index": 1
+      },
+      "origin": {
+        "start": 4948,
+        "end": 4954,
+        "line": 141,
+        "textHash": "1c6768299cdf31ed9b05648861d113aa2c76a7478ae2b0e7afac48a459b3ff06"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_agriculture_1"
+      ],
+      "resourceKey": "/source_9464166bc76f9c5e9e098ebb"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.agriculture",
+        "index": 2
+      },
+      "origin": {
+        "start": 4956,
+        "end": 4960,
+        "line": 141,
+        "textHash": "fd6a8491c45b0caf46b98eb2f19d7abb3e899ccb6ecce10ceda1fb7c240508d1"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_agriculture_2"
+      ],
+      "resourceKey": "/source_ec3ba7fb23f6599e87168cd2"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.agriculture",
+        "index": 3
+      },
+      "origin": {
+        "start": 4962,
+        "end": 4966,
+        "line": 141,
+        "textHash": "8109111be07c960c0c000f059733a7dbb43550c08645196d8afc6a0e859c00dd"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_agriculture_3"
+      ],
+      "resourceKey": "/source_ed901efdbb216e534e52d8e6"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "economy.crafts"
+      },
+      "origin": {
+        "start": 5008,
+        "end": 5013,
+        "line": 142,
+        "textHash": "1c7664f45e7261829076f438170bed2154536c062424d7f6c4500f07363661e1"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_economy_crafts"
+      ],
+      "resourceKey": "/source_e3cb87f255211821d234286a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.crafts",
+        "index": 0
+      },
+      "origin": {
+        "start": 5035,
+        "end": 5039,
+        "line": 142,
+        "textHash": "7dd9c4f9f489b28ef6b2d2b8987aba30fcb4502d86999e4130adee8932c0c776"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_crafts_0"
+      ],
+      "resourceKey": "/source_cc976db0249a87ed4c494c4d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.crafts",
+        "index": 1
+      },
+      "origin": {
+        "start": 5041,
+        "end": 5045,
+        "line": 142,
+        "textHash": "08c7a5b40e77d5fdda1caa97eb7debf998d536083c6fa1463a7b24203de26d4d"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_crafts_1"
+      ],
+      "resourceKey": "/source_3240c7eecdebd0b25cd9f504"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.crafts",
+        "index": 2
+      },
+      "origin": {
+        "start": 5047,
+        "end": 5051,
+        "line": 142,
+        "textHash": "9e327076b4e1ef6cd526533007c096f46ba5f6d28f2d393bf499f1845da838aa"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_crafts_2"
+      ],
+      "resourceKey": "/source_fdf3f002794e2cabc0e7e8bc"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.crafts",
+        "index": 3
+      },
+      "origin": {
+        "start": 5053,
+        "end": 5057,
+        "line": 142,
+        "textHash": "8daf1ac13d5e4efde54047ab49d3e6239858c3af2b2694ece2e090a6dbcc408b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_crafts_3"
+      ],
+      "resourceKey": "/source_0111ce96b7d271ed833899f5"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.crafts",
+        "index": 4
+      },
+      "origin": {
+        "start": 5059,
+        "end": 5063,
+        "line": 142,
+        "textHash": "8ba60bd6375e6863ac4d6f25a12e12378a961786903b50b64c960f109c62838e"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_crafts_4"
+      ],
+      "resourceKey": "/source_8861b7c007496688ca4e9d11"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "economy.resources"
+      },
+      "origin": {
+        "start": 5108,
+        "end": 5114,
+        "line": 143,
+        "textHash": "c963f1c27500f019b6bd8ab0bb9b4fe3ecac75edf642007b871412ad70b1aed3"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_economy_resources"
+      ],
+      "resourceKey": "/source_231b7ac9be0b3dd341d8c939"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.resources",
+        "index": 0
+      },
+      "origin": {
+        "start": 5136,
+        "end": 5142,
+        "line": 143,
+        "textHash": "5b660aa69e4227e0cb2e26b2ce02d42cdaab782774e255dfcee9a1c48c487a5f"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_resources_0"
+      ],
+      "resourceKey": "/source_2672a907c1e0ca8d5745615f"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.resources",
+        "index": 1
+      },
+      "origin": {
+        "start": 5144,
+        "end": 5148,
+        "line": 143,
+        "textHash": "377cd8ecca3b7c33f0b08420131efbf6aaa90e33162cf44a87ef724eaa39d09e"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_resources_1"
+      ],
+      "resourceKey": "/source_7576af6d95d494e1f30ab719"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.resources",
+        "index": 2
+      },
+      "origin": {
+        "start": 5150,
+        "end": 5156,
+        "line": 143,
+        "textHash": "bca727a03d62f3fa4801ac92417edd52bd80ed9c7dea7373417edfaa9e6e19f8"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_resources_2"
+      ],
+      "resourceKey": "/source_8645093008a073da7c311834"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "economy.resources",
+        "index": 3
+      },
+      "origin": {
+        "start": 5158,
+        "end": 5164,
+        "line": 143,
+        "textHash": "1c75ff8c9035a6f7bb2c25f6abaad3dcb450887785242833b0f2a2c60a68e35e"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_economy_resources_3"
+      ],
+      "resourceKey": "/source_cf301ba61138db1872dc1be9"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "society"
+      },
+      "origin": {
+        "start": 5211,
+        "end": 5217,
+        "line": 147,
+        "textHash": "a68ad43e26e31735e41ec1bd0d802e965d90f091f2a552531ca85e103cde4876"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_society"
+      ],
+      "resourceKey": "/source_296bd046dc44db87dd9797ac"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "society.hierarchy"
+      },
+      "origin": {
+        "start": 5287,
+        "end": 5293,
+        "line": 149,
+        "textHash": "a3443f0e10054a4dc4cf8461822c1fded42a3fd1cb19655a84a645d7f647478f"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_society_hierarchy"
+      ],
+      "resourceKey": "/source_87e8053791361703caa4bf28"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.hierarchy",
+        "index": 0
+      },
+      "origin": {
+        "start": 5315,
+        "end": 5321,
+        "line": 149,
+        "textHash": "e16b492de4f56c683a3cffefa7512e5fa79add2c9dedcae6796517b22a1ec62b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_hierarchy_0"
+      ],
+      "resourceKey": "/source_9562c649c6c3e6bc1a1b7dd2"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.hierarchy",
+        "index": 1
+      },
+      "origin": {
+        "start": 5323,
+        "end": 5333,
+        "line": 149,
+        "textHash": "84e7194d9efe6f1aa54e7474384fac279a3190ac35895b281b7e74e684366071"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_hierarchy_1"
+      ],
+      "resourceKey": "/source_2537adc6b1cdf893ec4eef3f"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.hierarchy",
+        "index": 2
+      },
+      "origin": {
+        "start": 5335,
+        "end": 5342,
+        "line": 149,
+        "textHash": "06e452710f5a4ec44d25bc2939e9620a801fab0648d675820e9aeb33311e89ff"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_hierarchy_2"
+      ],
+      "resourceKey": "/source_48013547862be6a993596347"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "society.clan"
+      },
+      "origin": {
+        "start": 5382,
+        "end": 5388,
+        "line": 150,
+        "textHash": "e02469a82f84faee5eda7938814d37b2483767d3c149707b9c934b3aa310c8b5"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_society_clan"
+      ],
+      "resourceKey": "/source_d270b663a0c9a40b51884f99"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.clan",
+        "index": 0
+      },
+      "origin": {
+        "start": 5410,
+        "end": 5414,
+        "line": 150,
+        "textHash": "f8c1663c8a03db3bdbd17cc22c4648c5ecb16fe58261fb4e8904428acda8f2d3"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_clan_0"
+      ],
+      "resourceKey": "/source_eaea427177b65cd9374f3cbf"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.clan",
+        "index": 1
+      },
+      "origin": {
+        "start": 5416,
+        "end": 5420,
+        "line": 150,
+        "textHash": "e16bf926c86d3cd34375d0e290844cd113c3bde6bd3818b203a5b14e2c06cc44"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_clan_1"
+      ],
+      "resourceKey": "/source_18f7e35562178a532819d51b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.clan",
+        "index": 2
+      },
+      "origin": {
+        "start": 5422,
+        "end": 5429,
+        "line": 150,
+        "textHash": "6e5fa82e0309e2dfafe6fb5dfc0b0c36db1fe8c6a45eb99a5acb827f44db54f3"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_clan_2"
+      ],
+      "resourceKey": "/source_adb5dfb9ac046f7331b0a93b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.clan",
+        "index": 3
+      },
+      "origin": {
+        "start": 5431,
+        "end": 5438,
+        "line": 150,
+        "textHash": "8eb49b637fd49bc54c5266b17cc5cef5dc3b900f723c02a990d6196bad7c325f"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_clan_3"
+      ],
+      "resourceKey": "/source_25c582fb9d16c7e36668fe67"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "society.gender"
+      },
+      "origin": {
+        "start": 5480,
+        "end": 5486,
+        "line": 151,
+        "textHash": "88a898e14a558610b8e412006b00ff14b304f5abb2243c264d7bb871512e6f90"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_society_gender"
+      ],
+      "resourceKey": "/source_be06885b5cee61085f7e6765"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.gender",
+        "index": 0
+      },
+      "origin": {
+        "start": 5507,
+        "end": 5513,
+        "line": 151,
+        "textHash": "7413117d944ff44f58c7cbce7d91e50e60d5f994846d4dcbd2c78be23973f8f2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_gender_0"
+      ],
+      "resourceKey": "/source_771fd5b1635188a741d18149"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.gender",
+        "index": 1
+      },
+      "origin": {
+        "start": 5515,
+        "end": 5520,
+        "line": 151,
+        "textHash": "7d087790f4a1092c1af532a4e0cc97d0336dfe74c1064a8c067da73c056cb6a0"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_gender_1"
+      ],
+      "resourceKey": "/source_aff074f5fffafa8578253fce"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.gender",
+        "index": 2
+      },
+      "origin": {
+        "start": 5522,
+        "end": 5528,
+        "line": 151,
+        "textHash": "099ae3b38b003b2961c99e7ac739f8e02d98713a4b052a47dff3c24c828ca3e1"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_gender_2"
+      ],
+      "resourceKey": "/source_aca589ec3bf6169e7cf3412d"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "society.servitude"
+      },
+      "origin": {
+        "start": 5573,
+        "end": 5579,
+        "line": 152,
+        "textHash": "735cf1ccbc6ce10635a6f0006dd38ba61035a71eaab8a08a04f95a5437a0fabc"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_society_servitude"
+      ],
+      "resourceKey": "/source_cb2542accabb5533a338fafe"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.servitude",
+        "index": 0
+      },
+      "origin": {
+        "start": 5601,
+        "end": 5605,
+        "line": 152,
+        "textHash": "bf4a3925ecd5f61cbcc1c78d8b2d002e4eaa4c9e10bc524f4cfc1c1afcefee97"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_servitude_0"
+      ],
+      "resourceKey": "/source_c0d76de861ca0f2ff2e1f558"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.servitude",
+        "index": 1
+      },
+      "origin": {
+        "start": 5607,
+        "end": 5611,
+        "line": 152,
+        "textHash": "e2e7950ba4e2082f1703eb75c8813e8aea047b1eb5b0027fdc610348e0a86127"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_servitude_1"
+      ],
+      "resourceKey": "/source_a7b6a981d24032e69fc21dcf"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.servitude",
+        "index": 2
+      },
+      "origin": {
+        "start": 5613,
+        "end": 5617,
+        "line": 152,
+        "textHash": "b914a5b0216527e5969b956144000c5dc3d331c6a11ac81cc6208d471b200e99"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_servitude_2"
+      ],
+      "resourceKey": "/source_5a7eac6dfcc1e8d6ac8a5825"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.servitude",
+        "index": 3
+      },
+      "origin": {
+        "start": 5619,
+        "end": 5625,
+        "line": 152,
+        "textHash": "0c46075b03795915a7c9220f9a5d2fab348084bedbff520f73a943338d2521d3"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_servitude_3"
+      ],
+      "resourceKey": "/source_8c420b74c9a2695ec6b059cf"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "society.organizations"
+      },
+      "origin": {
+        "start": 5674,
+        "end": 5680,
+        "line": 153,
+        "textHash": "f24e6afc918d1e7d77bbf5c51ffb79840cb8eaf9daff09b6d14e36b32bf730ec"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_society_organizations"
+      ],
+      "resourceKey": "/source_806f0af68a18d6e58a105685"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.organizations",
+        "index": 0
+      },
+      "origin": {
+        "start": 5702,
+        "end": 5706,
+        "line": 153,
+        "textHash": "83b51b758d4a0b20a3e4e2b7d9fd937dedf8e6e0b27838417f3bf819953ebfc0"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_organizations_0"
+      ],
+      "resourceKey": "/source_ea8fe906c0c21de06ce57951"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.organizations",
+        "index": 1
+      },
+      "origin": {
+        "start": 5708,
+        "end": 5714,
+        "line": 153,
+        "textHash": "a29ab8c837d03cd4afb1eee58924daf1d3b7b7d56f9c08fd63c56566d879ae8a"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_organizations_1"
+      ],
+      "resourceKey": "/source_96b970dcd28d2915375108f2"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.organizations",
+        "index": 2
+      },
+      "origin": {
+        "start": 5716,
+        "end": 5720,
+        "line": 153,
+        "textHash": "fb3ab721cf0493073ec420b3785321e4a953d7da61526cabc77ec4945f736542"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_organizations_2"
+      ],
+      "resourceKey": "/source_333447d7cc93dc21f146da0c"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "society.organizations",
+        "index": 3
+      },
+      "origin": {
+        "start": 5722,
+        "end": 5726,
+        "line": 153,
+        "textHash": "5cf3e63dfe55808fb38577e12799ebc7da5d0ce602b1949eb10881d66fd7ef88"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_society_organizations_3"
+      ],
+      "resourceKey": "/source_568711aed328462b57402ece"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "technology"
+      },
+      "origin": {
+        "start": 5776,
+        "end": 5783,
+        "line": 157,
+        "textHash": "b6ed91845ca940b341984b4739f582b73070ec44b8cd41349373bbb4bcb869bd"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_technology"
+      ],
+      "resourceKey": "/source_ce0a46750ae05f680faf193b"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "technology.engineering"
+      },
+      "origin": {
+        "start": 5858,
+        "end": 5864,
+        "line": 159,
+        "textHash": "df1c18b1bf7170dd4104606590ab6e1acf688d5c607e0e155d62b506a6a399fd"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_technology_engineering"
+      ],
+      "resourceKey": "/source_7994018d565192d9c833f95a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.engineering",
+        "index": 0
+      },
+      "origin": {
+        "start": 5887,
+        "end": 5891,
+        "line": 159,
+        "textHash": "5b46860a8e8bde1df098571f8beca499f53d0bfdc2feba454829ce01bb5f09ba"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_engineering_0"
+      ],
+      "resourceKey": "/source_1b2299f1f97fa6200160a53b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.engineering",
+        "index": 1
+      },
+      "origin": {
+        "start": 5893,
+        "end": 5897,
+        "line": 159,
+        "textHash": "8da7ebed00354fe021ecc10721fa0e0eaa36b82eaa06dd2a1650ef80a3b2f6f0"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_engineering_1"
+      ],
+      "resourceKey": "/source_4738b9cbcbef6da6a19fc773"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.engineering",
+        "index": 2
+      },
+      "origin": {
+        "start": 5899,
+        "end": 5903,
+        "line": 159,
+        "textHash": "a22f84cffcdac8599a2a069faa5263c72e5b77bf6b7edd912c40cd1e46721ff7"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_engineering_2"
+      ],
+      "resourceKey": "/source_28eb5f99407f0c13027f0b9a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.engineering",
+        "index": 3
+      },
+      "origin": {
+        "start": 5905,
+        "end": 5911,
+        "line": 159,
+        "textHash": "043331ebf9a53c590a3c2e7c51951229897cbd913f3a9655dc00c9b898d52022"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_engineering_3"
+      ],
+      "resourceKey": "/source_156ffeb7d1f2da0d192a08c6"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "technology.medicine"
+      },
+      "origin": {
+        "start": 5958,
+        "end": 5962,
+        "line": 160,
+        "textHash": "fa48bf823b71e304170370515e36edbfd62250f8d3aa9d1aab29a6983cb52ab8"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_technology_medicine"
+      ],
+      "resourceKey": "/source_8d6016e55b546f59ec45f1c6"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.medicine",
+        "index": 0
+      },
+      "origin": {
+        "start": 5984,
+        "end": 5990,
+        "line": 160,
+        "textHash": "c9c3c2fd5ecf9e9d46050b4727b50daa2dae325b92f67da529f311431fceec28"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_medicine_0"
+      ],
+      "resourceKey": "/source_f0e7530c1c989796df701a8e"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.medicine",
+        "index": 1
+      },
+      "origin": {
+        "start": 5992,
+        "end": 5996,
+        "line": 160,
+        "textHash": "3f04e8174f2d9b1df57a2ea734cfbc69e9c2c9822a33048f9caf302033be18c6"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_medicine_1"
+      ],
+      "resourceKey": "/source_c48c2fc059dc95ef4306f3f7"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.medicine",
+        "index": 2
+      },
+      "origin": {
+        "start": 5998,
+        "end": 6004,
+        "line": 160,
+        "textHash": "4c166ed5fa907fed8bde6cd97cf1e8d06de8ccb650c60a2cdbfb9b5fe85c2ee4"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_medicine_2"
+      ],
+      "resourceKey": "/source_14fba0dd1f7614ab7bf2c897"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.medicine",
+        "index": 3
+      },
+      "origin": {
+        "start": 6006,
+        "end": 6010,
+        "line": 160,
+        "textHash": "b71ac8c03b135729241781f5532118094b6afb5d318fe89a9b3e8bb2059ec839"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_medicine_3"
+      ],
+      "resourceKey": "/source_9f9d6c3f02d52056c51760d8"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "technology.astronomy"
+      },
+      "origin": {
+        "start": 6058,
+        "end": 6064,
+        "line": 161,
+        "textHash": "9fb38e413431f34320b7319c9a625afe4c2abca59fcc114230dba4f83879d3be"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_technology_astronomy"
+      ],
+      "resourceKey": "/source_dda10c6ad4c3c15bb48d406e"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.astronomy",
+        "index": 0
+      },
+      "origin": {
+        "start": 6086,
+        "end": 6090,
+        "line": 161,
+        "textHash": "a051cbba041ba2c948bb511d5618ad72fb0968d76c58e7815fd8ee17adbf0d5b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_astronomy_0"
+      ],
+      "resourceKey": "/source_582bc505cca95b896526361e"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.astronomy",
+        "index": 1
+      },
+      "origin": {
+        "start": 6092,
+        "end": 6096,
+        "line": 161,
+        "textHash": "696fd835fbb99033c9d036cfa7d1c58f6c43f30b3e6267763cbca9468f8fab89"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_astronomy_1"
+      ],
+      "resourceKey": "/source_e0aaa425147873dc84c005b2"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.astronomy",
+        "index": 2
+      },
+      "origin": {
+        "start": 6098,
+        "end": 6102,
+        "line": 161,
+        "textHash": "872c1fa141b5ed8d2f2b99255b4180eff7c3ec3079f98bfb261bfa83aac4ec68"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_astronomy_2"
+      ],
+      "resourceKey": "/source_674a81d501c5839a24e289fe"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.astronomy",
+        "index": 3
+      },
+      "origin": {
+        "start": 6104,
+        "end": 6110,
+        "line": 161,
+        "textHash": "963a4ee233f8b9671c14659a96ba8f6acec270d3e331094332fae04ae7eb9525"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_astronomy_3"
+      ],
+      "resourceKey": "/source_6e798b5849f0698ab7eb522a"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "technology.transport"
+      },
+      "origin": {
+        "start": 6158,
+        "end": 6164,
+        "line": 162,
+        "textHash": "ddedb41650a8d7be9b8f352dc28e672efda4c9e6ae1062aefd4d77dd1e13e6c9"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_technology_transport"
+      ],
+      "resourceKey": "/source_ffd2639d1e239847d79bccc1"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.transport",
+        "index": 0
+      },
+      "origin": {
+        "start": 6186,
+        "end": 6190,
+        "line": 162,
+        "textHash": "19639a29f29e4f5a0258b0a5853ac729a7b5264c40d57a6697f79d8088d1c60c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_transport_0"
+      ],
+      "resourceKey": "/source_b0208e269646c3484f2d9652"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.transport",
+        "index": 1
+      },
+      "origin": {
+        "start": 6192,
+        "end": 6196,
+        "line": 162,
+        "textHash": "92f0b57fd435c64b5b9690f7ad45a2b238fe61ca039ad0cb12c6b0d654d59ce2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_transport_1"
+      ],
+      "resourceKey": "/source_4ebc17615470a07d058568f2"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.transport",
+        "index": 2
+      },
+      "origin": {
+        "start": 6198,
+        "end": 6202,
+        "line": 162,
+        "textHash": "e956b3d364e2b7365a7bb0544ba87f969866a5c82e9c12e7e6507b2c10007bec"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_transport_2"
+      ],
+      "resourceKey": "/source_312d69eab509b1b4a510636e"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.transport",
+        "index": 3
+      },
+      "origin": {
+        "start": 6204,
+        "end": 6210,
+        "line": 162,
+        "textHash": "a46ae017aac03402101b37eb538e22cdce8231aed47ed7419ebe8baa512f1325"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_transport_3"
+      ],
+      "resourceKey": "/source_7e3380405d966502b3bd19a2"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "technology.communication"
+      },
+      "origin": {
+        "start": 6262,
+        "end": 6266,
+        "line": 163,
+        "textHash": "8ca77eba32e94f4bf74fcc303fa7a8f8b6d3e57a848ba50757358b8c40d94a6d"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_technology_communication"
+      ],
+      "resourceKey": "/source_f691d6f7beedead8544df86a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.communication",
+        "index": 0
+      },
+      "origin": {
+        "start": 6288,
+        "end": 6292,
+        "line": 163,
+        "textHash": "7f73c2a1cf929f23c04a4bf3ea0b98007af4021cbce2e9ffe4347379d1043633"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_communication_0"
+      ],
+      "resourceKey": "/source_8e9385392c5e5494d83d95fe"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.communication",
+        "index": 1
+      },
+      "origin": {
+        "start": 6294,
+        "end": 6298,
+        "line": 163,
+        "textHash": "b84507c67b90c90c835b92e77c5bc2ddfa9f97480b221603a521512f903fc65b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_communication_1"
+      ],
+      "resourceKey": "/source_230ac1fa3def5893ea0bd547"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.communication",
+        "index": 2
+      },
+      "origin": {
+        "start": 6300,
+        "end": 6304,
+        "line": 163,
+        "textHash": "988d54cc3da09e42c5aeb88cb1abeeb1ea5d84d33d7964f1ac5d848e7e27c3f0"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_communication_2"
+      ],
+      "resourceKey": "/source_115b80acb7b6149511b2ee39"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.communication",
+        "index": 3
+      },
+      "origin": {
+        "start": 6306,
+        "end": 6310,
+        "line": 163,
+        "textHash": "274e89ff3b05891a92f00952d7e83f3b362ce1317abd6a38fb2ae68d016afde4"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_communication_3"
+      ],
+      "resourceKey": "/source_9ad1c1192d4e793004fac3c8"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "technology.tools"
+      },
+      "origin": {
+        "start": 6354,
+        "end": 6360,
+        "line": 164,
+        "textHash": "5cefadc6cd388beb4e537f7277aaa4e76610b9c277538fba75b62e5c96b53f18"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_technology_tools"
+      ],
+      "resourceKey": "/source_b9b5947c1ea99d2d12a2f2ec"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.tools",
+        "index": 0
+      },
+      "origin": {
+        "start": 6382,
+        "end": 6386,
+        "line": 164,
+        "textHash": "e4b00b53cf1a5a54e148ac40a6a1720c3059ef9d37b25f71ec27219e97153157"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_tools_0"
+      ],
+      "resourceKey": "/source_3bcd45531ecf68dc2ee94d5a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.tools",
+        "index": 1
+      },
+      "origin": {
+        "start": 6388,
+        "end": 6393,
+        "line": 164,
+        "textHash": "e9af3ffdf0d73feafa8ccd18646e5ff8eb3e30cd59541463399ab62adb4292ae"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_tools_1"
+      ],
+      "resourceKey": "/source_7bf9a644fd2cc3309b1a59b5"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.tools",
+        "index": 2
+      },
+      "origin": {
+        "start": 6395,
+        "end": 6400,
+        "line": 164,
+        "textHash": "9920046c64c121945c510e2fe517805825c747ad14a9873095ca58d85364b009"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_tools_2"
+      ],
+      "resourceKey": "/source_a62dd28a83ab529dd803071b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "technology.tools",
+        "index": 3
+      },
+      "origin": {
+        "start": 6402,
+        "end": 6408,
+        "line": 164,
+        "textHash": "1bba34bf0ec1e1184dac747a1b287f3e9809260229f96c6857883525e753fe3a"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_technology_tools_3"
+      ],
+      "resourceKey": "/source_b90d5d62a699168aefe62eb2"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "culture"
+      },
+      "origin": {
+        "start": 6455,
+        "end": 6461,
+        "line": 168,
+        "textHash": "3e90df0687a3ce3c36eb2e224ed62dbc22e17bf0db23a81ab639bd56921c56ca"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_culture"
+      ],
+      "resourceKey": "/source_d562411281deaf2128ab47bb"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "culture.philosophy"
+      },
+      "origin": {
+        "start": 6532,
+        "end": 6538,
+        "line": 170,
+        "textHash": "27139ad6606128adff147f5b4530ed3a0e78e1b131c20227afeb2c80321c5885"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_culture_philosophy"
+      ],
+      "resourceKey": "/source_d1012e352894b442ff3038d1"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.philosophy",
+        "index": 0
+      },
+      "origin": {
+        "start": 6560,
+        "end": 6563,
+        "line": 170,
+        "textHash": "0d2ebd6afafcd66d67d39f053ebaf5014680f30c29bb015c61104eca43143385"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_philosophy_0"
+      ],
+      "resourceKey": "/source_5eac7afdde0f5f648a7ab1a5"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.philosophy",
+        "index": 1
+      },
+      "origin": {
+        "start": 6565,
+        "end": 6568,
+        "line": 170,
+        "textHash": "4f82e6737b3cd0aeb822c677af820ddf69be7c4899626d670756487f074fb902"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_philosophy_1"
+      ],
+      "resourceKey": "/source_69e530f85933de1efc0862bd"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.philosophy",
+        "index": 2
+      },
+      "origin": {
+        "start": 6570,
+        "end": 6573,
+        "line": 170,
+        "textHash": "00a9d5bd97c269b44f954c91d6a2f8afd4bcd35fa8b503c4af6fd1212f619c82"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_philosophy_2"
+      ],
+      "resourceKey": "/source_ddd1470b971b0cd2b0fa511b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.philosophy",
+        "index": 3
+      },
+      "origin": {
+        "start": 6575,
+        "end": 6578,
+        "line": 170,
+        "textHash": "c82e0431b4e531f599289dff4e402f85652c2c25db3e39f90e901ce28431911e"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_philosophy_3"
+      ],
+      "resourceKey": "/source_106e5ce1f8feca3d67b3dea8"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.philosophy",
+        "index": 4
+      },
+      "origin": {
+        "start": 6580,
+        "end": 6583,
+        "line": 170,
+        "textHash": "fe4786177622ed63c28e70766cedf8c61e77e7c56698a8086d1593e5c13972b7"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_philosophy_4"
+      ],
+      "resourceKey": "/source_d36fd3f96bb2fa801e881d53"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.philosophy",
+        "index": 5
+      },
+      "origin": {
+        "start": 6585,
+        "end": 6592,
+        "line": 170,
+        "textHash": "6f8edb37ab79150a5ec924065a85950f9535f9281e1db4175d3ed37863e19056"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_philosophy_5"
+      ],
+      "resourceKey": "/source_ef21bcee754b38c1de7a50e0"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "culture.arts"
+      },
+      "origin": {
+        "start": 6632,
+        "end": 6638,
+        "line": 171,
+        "textHash": "f5b8d84af3cd20920a7b1fe4576289f6bf78bc1ce81557fabc4fc07574270a21"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_culture_arts"
+      ],
+      "resourceKey": "/source_a74e6a5824fcd05a43ca8bbd"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.arts",
+        "index": 0
+      },
+      "origin": {
+        "start": 6660,
+        "end": 6664,
+        "line": 171,
+        "textHash": "bbe2cc59b71bc23189f5622afc139a7eeb3f20a2dc3015d2abfd9691f8045930"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_arts_0"
+      ],
+      "resourceKey": "/source_29b5aba111d78a6396041298"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.arts",
+        "index": 1
+      },
+      "origin": {
+        "start": 6666,
+        "end": 6670,
+        "line": 171,
+        "textHash": "ee4fa48bf2a07e46a4a5517ff8e5115515bc8dc657809fa409ec2da9c1efb5e2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_arts_1"
+      ],
+      "resourceKey": "/source_685aa1b0afbddb90fa4be4ac"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.arts",
+        "index": 2
+      },
+      "origin": {
+        "start": 6672,
+        "end": 6676,
+        "line": 171,
+        "textHash": "24a87312e84ef5893103826c64ca675146842a8ae8b8f89c41b1e610f88c642d"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_arts_2"
+      ],
+      "resourceKey": "/source_cf083dab536225b47c3e186c"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.arts",
+        "index": 3
+      },
+      "origin": {
+        "start": 6678,
+        "end": 6682,
+        "line": 171,
+        "textHash": "419edf72209722a364f9f3903f43f92eaa8155e224441cffbf635f847eb8b04c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_arts_3"
+      ],
+      "resourceKey": "/source_5ee8f3edd77c5adac365476d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.arts",
+        "index": 4
+      },
+      "origin": {
+        "start": 6684,
+        "end": 6688,
+        "line": 171,
+        "textHash": "db95142124934467ce25ba303416ab0a336497c498e709e2f522d789b76fb030"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_arts_4"
+      ],
+      "resourceKey": "/source_8781a3b34182ad2daabb26bc"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "culture.education"
+      },
+      "origin": {
+        "start": 6733,
+        "end": 6737,
+        "line": 172,
+        "textHash": "c883995ff5ab5961b4f6df2640a3165280e1dce1b8811323bc71c29ff3ee68a9"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_culture_education"
+      ],
+      "resourceKey": "/source_e01e2d64a596a90f887f6af4"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.education",
+        "index": 0
+      },
+      "origin": {
+        "start": 6759,
+        "end": 6763,
+        "line": 172,
+        "textHash": "322f62f0b6999284285326db42b9fe8ea81dab5c31f96110d17b39847fde52d2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_education_0"
+      ],
+      "resourceKey": "/source_3e296ca88f254d61c33c7a5b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.education",
+        "index": 1
+      },
+      "origin": {
+        "start": 6765,
+        "end": 6769,
+        "line": 172,
+        "textHash": "11377e8a45af13fe759e1b9b4c811c51f6d0b3b145beceae52af7f0248bb1215"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_education_1"
+      ],
+      "resourceKey": "/source_e3bc98bf092e1167938be6c7"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.education",
+        "index": 2
+      },
+      "origin": {
+        "start": 6771,
+        "end": 6775,
+        "line": 172,
+        "textHash": "d719cf9c877e718bd84fc43e7a48529d573dc6f1c276fb613da7d25fa6470c2b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_education_2"
+      ],
+      "resourceKey": "/source_0b8cd7bc67dd44abb2f2356d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.education",
+        "index": 3
+      },
+      "origin": {
+        "start": 6777,
+        "end": 6781,
+        "line": 172,
+        "textHash": "a6b845bb9a40b6ac3ced46119b83713bc25776c86050c3053c117304076aa88d"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_education_3"
+      ],
+      "resourceKey": "/source_66bbaa64949a75acb81d8e8d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "culture.education",
+        "index": 4
+      },
+      "origin": {
+        "start": 6783,
+        "end": 6787,
+        "line": 172,
+        "textHash": "544440d5dd81d5f0ed60eb2ed60b260dd44a8e73536bd49490aef45c425537c4"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_culture_education_4"
+      ],
+      "resourceKey": "/source_8118919017e8092cf0cd012c"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "religion"
+      },
+      "origin": {
+        "start": 6835,
+        "end": 6841,
+        "line": 176,
+        "textHash": "f1726e14f41dd2378e94e6dbe0ff4a83d22d18c9eeeb1bc475822a6f7907909b"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_religion"
+      ],
+      "resourceKey": "/source_a1d7100d30f5188d8dce6dd3"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "religion.official"
+      },
+      "origin": {
+        "start": 6911,
+        "end": 6917,
+        "line": 178,
+        "textHash": "4b10437dd7575023f0130aaca43a13f29c93163b4ac26f4f40124005c9b9c70a"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_religion_official"
+      ],
+      "resourceKey": "/source_83efad2778f5bb57d8c92e87"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.official",
+        "index": 0
+      },
+      "origin": {
+        "start": 6938,
+        "end": 6942,
+        "line": 178,
+        "textHash": "34690089fee7371a17d5689e86b87c19424d3f02a438f2fb904242f792806b54"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_official_0"
+      ],
+      "resourceKey": "/source_30b6d9de832bc52fb8010352"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.official",
+        "index": 1
+      },
+      "origin": {
+        "start": 6944,
+        "end": 6948,
+        "line": 178,
+        "textHash": "92d229d27bf7aa2f145a7fd442e924825f32588af50d7d8f3b783f390713922b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_official_1"
+      ],
+      "resourceKey": "/source_d69fc74f8fccb202bfbcd2b3"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.official",
+        "index": 2
+      },
+      "origin": {
+        "start": 6950,
+        "end": 6954,
+        "line": 178,
+        "textHash": "ccd8a0ce21cc0a9434d3aea682f2f2afebfa5b84cfbbb1aa2e56102fc6e12443"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_official_2"
+      ],
+      "resourceKey": "/source_465fbca787cac0613420bf2a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.official",
+        "index": 3
+      },
+      "origin": {
+        "start": 6956,
+        "end": 6962,
+        "line": 178,
+        "textHash": "2534f0b2ffef4632a5a6eb5a47bf940b788e3631c089f71a743f6c74f2f00445"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_official_3"
+      ],
+      "resourceKey": "/source_2ecc0cfa6ffa7d922b48fe93"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "religion.folk"
+      },
+      "origin": {
+        "start": 7003,
+        "end": 7009,
+        "line": 179,
+        "textHash": "bac50aa688c3bb4f4b0695f59221eb770dbee1eb1b9cfe5de7399b50e66794eb"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_religion_folk"
+      ],
+      "resourceKey": "/source_564a2e269801060f3a278e30"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.folk",
+        "index": 0
+      },
+      "origin": {
+        "start": 7031,
+        "end": 7035,
+        "line": 179,
+        "textHash": "c214ddf69f944931ab199fe89c767ae9601fc8ad49eefb109f6b27228872f391"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_folk_0"
+      ],
+      "resourceKey": "/source_3bbf8b875353318bbaa12512"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.folk",
+        "index": 1
+      },
+      "origin": {
+        "start": 7037,
+        "end": 7041,
+        "line": 179,
+        "textHash": "a2f3d88796f086498af18633523def6a3d529edad31534e76d15e3da36da2c8a"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_folk_1"
+      ],
+      "resourceKey": "/source_9609b6a206a14ea6b50b822b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.folk",
+        "index": 2
+      },
+      "origin": {
+        "start": 7043,
+        "end": 7047,
+        "line": 179,
+        "textHash": "c48ada704259d529ad11f300625f90828e81738d2432e23a9119b2c3eaea476b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_folk_2"
+      ],
+      "resourceKey": "/source_817636b43eb4323acfc296f3"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.folk",
+        "index": 3
+      },
+      "origin": {
+        "start": 7049,
+        "end": 7053,
+        "line": 179,
+        "textHash": "e455b14dab0934e77254a14f13335ce3ac1eb876034782763d9f57d14a91c458"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_folk_3"
+      ],
+      "resourceKey": "/source_f1329e62aef05f334f4d7639"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.folk",
+        "index": 4
+      },
+      "origin": {
+        "start": 7055,
+        "end": 7061,
+        "line": 179,
+        "textHash": "e335618f70b50563dcaa1d209034a459b2620fa5299a6151559d0e088ad2c0dd"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_folk_4"
+      ],
+      "resourceKey": "/source_b0ab9b1ca10f50f493b220ea"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "religion.funeral"
+      },
+      "origin": {
+        "start": 7105,
+        "end": 7111,
+        "line": 180,
+        "textHash": "b3d00b1ce9940953bb10c5ed1c01cee9442b0ea2e72ae58634da53e3c53f7c70"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_religion_funeral"
+      ],
+      "resourceKey": "/source_a64938b4dddd1c96dc4df9c4"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.funeral",
+        "index": 0
+      },
+      "origin": {
+        "start": 7133,
+        "end": 7137,
+        "line": 180,
+        "textHash": "cac8fdb5d6abf40f9dd3519d6644016c4074cedcdbaa786c28d1c9144a23f3b9"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_funeral_0"
+      ],
+      "resourceKey": "/source_45fae56862de5c67e21112e5"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.funeral",
+        "index": 1
+      },
+      "origin": {
+        "start": 7139,
+        "end": 7143,
+        "line": 180,
+        "textHash": "48ab794eafd313a7aefbfef7c3f5d76c62d47cb08da7da8987fc0624364eaea3"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_funeral_1"
+      ],
+      "resourceKey": "/source_c3b559d45f50bd73cbc48379"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.funeral",
+        "index": 2
+      },
+      "origin": {
+        "start": 7145,
+        "end": 7149,
+        "line": 180,
+        "textHash": "d122cafe723fbbfaee67991b92e59e3cc64103f53daab6a695e43d378d7b0e99"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_funeral_2"
+      ],
+      "resourceKey": "/source_781a0183a9e7f673dce3b47d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.funeral",
+        "index": 3
+      },
+      "origin": {
+        "start": 7151,
+        "end": 7155,
+        "line": 180,
+        "textHash": "e2086b5bb0cb39ad57c6684438cc188cfee479ba3d5ce88df28bd93b57aadfaa"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_funeral_3"
+      ],
+      "resourceKey": "/source_b1c2d26a6351c6aa1ffb91fa"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.funeral",
+        "index": 4
+      },
+      "origin": {
+        "start": 7157,
+        "end": 7161,
+        "line": 180,
+        "textHash": "b0cdcf6c3df75a0df52e80061aeb8ece674fc5afcfe828fdc676f47317f5760b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_funeral_4"
+      ],
+      "resourceKey": "/source_1d49c06de25f8defcf489453"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "religion.taboo"
+      },
+      "origin": {
+        "start": 7203,
+        "end": 7209,
+        "line": 181,
+        "textHash": "92bde6320bd25835c1c3210e2dadb5fcf521ff73c52194c12352b3e5592fcc7d"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_religion_taboo"
+      ],
+      "resourceKey": "/source_922e690824af9552b6c35f73"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.taboo",
+        "index": 0
+      },
+      "origin": {
+        "start": 7231,
+        "end": 7235,
+        "line": 181,
+        "textHash": "c12cd97de23142dbab727ed3936775387892d8bc4343589b534faba92f4c510a"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_taboo_0"
+      ],
+      "resourceKey": "/source_a3c366d8e12f8c70f7ffa363"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.taboo",
+        "index": 1
+      },
+      "origin": {
+        "start": 7237,
+        "end": 7241,
+        "line": 181,
+        "textHash": "f71561b5af0abced5fa2570687f203d250aea84abee2ea4e6ad26d338c83a63f"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_taboo_1"
+      ],
+      "resourceKey": "/source_80ed0467432a817e096b065c"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.taboo",
+        "index": 2
+      },
+      "origin": {
+        "start": 7243,
+        "end": 7248,
+        "line": 181,
+        "textHash": "2c17aeb2b8863f22aa3f5af3c2981f93b721160eeb2e1942c0e29b5a8d16394d"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_taboo_2"
+      ],
+      "resourceKey": "/source_e953486fa0cd50f7fd66cb17"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "religion.taboo",
+        "index": 3
+      },
+      "origin": {
+        "start": 7250,
+        "end": 7256,
+        "line": 181,
+        "textHash": "55573a008138fb35d80260123e1e6f3c65cde521ee8a04f3f99a6cd7f07f4bbf"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_religion_taboo_3"
+      ],
+      "resourceKey": "/source_cc484fd6c325fafc76ef4122"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "ethnicity"
+      },
+      "origin": {
+        "start": 7305,
+        "end": 7311,
+        "line": 185,
+        "textHash": "65c78a9c5a95a6f7a90c4d5085f5f01a7cab4cfb01943436e375a7c1cca64acb"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_ethnicity"
+      ],
+      "resourceKey": "/source_855ec85deb7231b0cbd38e31"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "ethnicity.main"
+      },
+      "origin": {
+        "start": 7378,
+        "end": 7384,
+        "line": 187,
+        "textHash": "16ba46ad16580ac5dfd76ca99fc43b4824b9c4288f1a2a83d826b5f16256c87a"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_ethnicity_main"
+      ],
+      "resourceKey": "/source_db4ad28b64d8d599bb456b70"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.main",
+        "index": 0
+      },
+      "origin": {
+        "start": 7407,
+        "end": 7413,
+        "line": 187,
+        "textHash": "784a1770d786d17607ab4246ea32a41c942fcca871e916661e47d45026390ed7"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_main_0"
+      ],
+      "resourceKey": "/source_53c8d423ab6835d6d2175c9b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.main",
+        "index": 1
+      },
+      "origin": {
+        "start": 7415,
+        "end": 7421,
+        "line": 187,
+        "textHash": "70e8b6f06a6314d29e8145a604f6a221219599ccae50883ffa25db69400a1e4e"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_main_1"
+      ],
+      "resourceKey": "/source_7b3d4fc101120ef70aa8a211"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "ethnicity.neighbors"
+      },
+      "origin": {
+        "start": 7468,
+        "end": 7474,
+        "line": 188,
+        "textHash": "ca89a70afdc7d74395b8b524116c87ec9a19b5515e79af0a45dce5662c7ad281"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_ethnicity_neighbors"
+      ],
+      "resourceKey": "/source_5b684dfa10efe850490d3928"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.neighbors",
+        "index": 0
+      },
+      "origin": {
+        "start": 7497,
+        "end": 7504,
+        "line": 188,
+        "textHash": "41192187c698a54adc559f97e95baa68a4bb75041564e35871397b5c405cd9ee"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_neighbors_0"
+      ],
+      "resourceKey": "/source_b8735f1f843652bf617b559b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.neighbors",
+        "index": 1
+      },
+      "origin": {
+        "start": 7506,
+        "end": 7512,
+        "line": 188,
+        "textHash": "4c88273ba737b1c63ad0b563c7993d7bf197d5527299988a8220b6e8f82e72e2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_neighbors_1"
+      ],
+      "resourceKey": "/source_12da08090d5ae876827e7666"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "ethnicity.interaction"
+      },
+      "origin": {
+        "start": 7561,
+        "end": 7567,
+        "line": 189,
+        "textHash": "1a2cacda187c84c0b4c9507249442fd22a57b654b2cbdd4f14161df040e32d0f"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_ethnicity_interaction"
+      ],
+      "resourceKey": "/source_3d2a62dbd870cb4b226fd0ee"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.interaction",
+        "index": 0
+      },
+      "origin": {
+        "start": 7589,
+        "end": 7593,
+        "line": 189,
+        "textHash": "7b29b22454c87f29dabb8ee90142abb5dd0913697cb25ce3c6994c01178d3ecf"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_interaction_0"
+      ],
+      "resourceKey": "/source_7b59987c8555813c7c53802b"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.interaction",
+        "index": 1
+      },
+      "origin": {
+        "start": 7595,
+        "end": 7599,
+        "line": 189,
+        "textHash": "b9419eb861de3c799d1579cec12ddc51a6951ec0742f92556c9793feb165e271"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_interaction_1"
+      ],
+      "resourceKey": "/source_18e9f1afce9db24fe5a4f1e0"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.interaction",
+        "index": 2
+      },
+      "origin": {
+        "start": 7601,
+        "end": 7605,
+        "line": 189,
+        "textHash": "45464dcd0fa575c7de1ceb1fbf7b70f81e363bf14f843cc3d9be6dcf159138e5"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_interaction_2"
+      ],
+      "resourceKey": "/source_35cd1b02abe16bdc9d286341"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.interaction",
+        "index": 3
+      },
+      "origin": {
+        "start": 7607,
+        "end": 7613,
+        "line": 189,
+        "textHash": "32c77fbb5619e67a7089d05fb35058d6d54d03a61aa26012ea32bc268c5bd8ca"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_interaction_3"
+      ],
+      "resourceKey": "/source_9accc681754c738d7feaece3"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "ethnicity.foreign"
+      },
+      "origin": {
+        "start": 7658,
+        "end": 7664,
+        "line": 190,
+        "textHash": "88eaa10d4d0fc29bd8bd35714b7412383754c4e04e5b0d6f636b4142271a9bf7"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_ethnicity_foreign"
+      ],
+      "resourceKey": "/source_eb8c6205d92c7fe28f99aae8"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.foreign",
+        "index": 0
+      },
+      "origin": {
+        "start": 7686,
+        "end": 7692,
+        "line": 190,
+        "textHash": "27da54ed47ad58c94c8dcbe59db50fb3307207cd89bed183f3c09de022328432"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_foreign_0"
+      ],
+      "resourceKey": "/source_45cfd6507dc7375a49d26eba"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.foreign",
+        "index": 1
+      },
+      "origin": {
+        "start": 7694,
+        "end": 7699,
+        "line": 190,
+        "textHash": "6ed922a17105d0e812a33c366b67e642cc60f847bc942979c6444589151f6ca8"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_foreign_1"
+      ],
+      "resourceKey": "/source_e79eb3f3d8eeed13735a1394"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "ethnicity.foreign",
+        "index": 2
+      },
+      "origin": {
+        "start": 7701,
+        "end": 7705,
+        "line": 190,
+        "textHash": "90145474cd146bbdc1040fdbcff9541cdc16b00c109a49f88bd406eb9276c63d"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_ethnicity_foreign_2"
+      ],
+      "resourceKey": "/source_0a4b98d637d4b8408d9557dc"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "language"
+      },
+      "origin": {
+        "start": 7753,
+        "end": 7759,
+        "line": 194,
+        "textHash": "8e8af31aad64a41d33298f5c1cad49a3022a1348f19768d6d9c80669754b7f22"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_language"
+      ],
+      "resourceKey": "/source_3aefc3a5c696d2b39ffde823"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "language.spoken"
+      },
+      "origin": {
+        "start": 7827,
+        "end": 7833,
+        "line": 196,
+        "textHash": "f93279745d90f489ae82701b5b0df14a1846d68f9a71857d0f62b0b8c8ce8761"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_language_spoken"
+      ],
+      "resourceKey": "/source_2dde8cafed04a0f9c0dd6c7f"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.spoken",
+        "index": 0
+      },
+      "origin": {
+        "start": 7856,
+        "end": 7862,
+        "line": 196,
+        "textHash": "dec8a373027d481f439ba642b52e9b88d92c9359929b2e6ef9031fd74b106047"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_spoken_0"
+      ],
+      "resourceKey": "/source_514dc9171e89661813d11936"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.spoken",
+        "index": 1
+      },
+      "origin": {
+        "start": 7864,
+        "end": 7868,
+        "line": 196,
+        "textHash": "ea3bc829642592e26fa826b688b8c875795b86277705e3fb4865ba4f046035cb"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_spoken_1"
+      ],
+      "resourceKey": "/source_efe10f8fd5e2c772f7753068"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.spoken",
+        "index": 2
+      },
+      "origin": {
+        "start": 7870,
+        "end": 7876,
+        "line": 196,
+        "textHash": "0c908ba460a53801459fecae7690b13e5ed553fae1ec78a69fa6b0c6dcbb3b55"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_spoken_2"
+      ],
+      "resourceKey": "/source_d75f8513da9fdbb1935e7895"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "language.titles"
+      },
+      "origin": {
+        "start": 7919,
+        "end": 7925,
+        "line": 197,
+        "textHash": "e9888a377d41dc7693d7471809c23cb8a0c096ab4000b79aa4416ee95d4843dd"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_language_titles"
+      ],
+      "resourceKey": "/source_9b8ea4b400f65b899e2f0424"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.titles",
+        "index": 0
+      },
+      "origin": {
+        "start": 7947,
+        "end": 7953,
+        "line": 197,
+        "textHash": "07acc3dbcb803d109bfaf51b6e9ae4728c8de32d736db70f797d1d00bf7e6f82"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_titles_0"
+      ],
+      "resourceKey": "/source_db6bc9c4a8d8154d1d48d880"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.titles",
+        "index": 1
+      },
+      "origin": {
+        "start": 7955,
+        "end": 7961,
+        "line": 197,
+        "textHash": "647b62d0c791c5645fd551d84d3e5830d2f5a9905aa8df77910f1aeca8afba60"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_titles_1"
+      ],
+      "resourceKey": "/source_f8ca2b5a2b29e85dd53d6736"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.titles",
+        "index": 2
+      },
+      "origin": {
+        "start": 7963,
+        "end": 7973,
+        "line": 197,
+        "textHash": "ba344f72f1be32f045c1442e3fb7c1a13acb9871681fda838863d0dd15a19178"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_titles_2"
+      ],
+      "resourceKey": "/source_6bc8a4b885b73adac6ab723a"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "language.written"
+      },
+      "origin": {
+        "start": 8017,
+        "end": 8022,
+        "line": 198,
+        "textHash": "1f16e81a5ec5320d4df6ea6b0c54c7e1ca168f476ef7e01f3fee0d32fb157902"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_language_written"
+      ],
+      "resourceKey": "/source_3c1745f00ec4def1af613da3"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.written",
+        "index": 0
+      },
+      "origin": {
+        "start": 8044,
+        "end": 8051,
+        "line": 198,
+        "textHash": "2014fcd76bf37a27e9e3d7cdced5f9afa34f97fe9446a466c4d07648633622ca"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_written_0"
+      ],
+      "resourceKey": "/source_5d389ad9a88f4930b60e3ab3"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.written",
+        "index": 1
+      },
+      "origin": {
+        "start": 8053,
+        "end": 8065,
+        "line": 198,
+        "textHash": "61b4e092b43dd3171b0f3d0eb2039b9db8faa0e3b07fdb287a9196e9a1d99ffd"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_written_1"
+      ],
+      "resourceKey": "/source_336ad4b661720d4da36aeb19"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "language.taboo"
+      },
+      "origin": {
+        "start": 8107,
+        "end": 8113,
+        "line": 199,
+        "textHash": "109b0671b5e7ccb240b603b5f8cd5dddb10d42e35ad60e2ad92704e06fb44368"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_language_taboo"
+      ],
+      "resourceKey": "/source_f1c04c33ff6efa2224791738"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.taboo",
+        "index": 0
+      },
+      "origin": {
+        "start": 8135,
+        "end": 8140,
+        "line": 199,
+        "textHash": "cd9de12bc81b7b783363b727eeec9a8cc639a3895d02382fd93c87fd810a1308"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_taboo_0"
+      ],
+      "resourceKey": "/source_697885f3676c98a221b83f61"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.taboo",
+        "index": 1
+      },
+      "origin": {
+        "start": 8142,
+        "end": 8147,
+        "line": 199,
+        "textHash": "ba2dfa29c5c3e299a047251892e54713f1d0299d72cfad0073b2178274756bc1"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_taboo_1"
+      ],
+      "resourceKey": "/source_327899379e2bd63c4fc62474"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "language.taboo",
+        "index": 2
+      },
+      "origin": {
+        "start": 8149,
+        "end": 8157,
+        "line": 199,
+        "textHash": "731c551f75446ad21a89eb435524110e5dc8009043c6cf9aa6b71e5ab583154b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_language_taboo_2"
+      ],
+      "resourceKey": "/source_770b166066898b4c00ad787c"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "daily"
+      },
+      "origin": {
+        "start": 8202,
+        "end": 8208,
+        "line": 203,
+        "textHash": "3460633b91508d7e41737378fe3fd80e566361803e5c587dc0a8a78923b53b3f"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_daily"
+      ],
+      "resourceKey": "/source_7ad037f43ef277f7a1a63de4"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "daily.food"
+      },
+      "origin": {
+        "start": 8271,
+        "end": 8275,
+        "line": 205,
+        "textHash": "fe60e205a1c5b524b44fcc9fc0cce7221253fe37a266e7cca9f40b0d9cd383d5"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_daily_food"
+      ],
+      "resourceKey": "/source_f22291134491721b3dc673f6"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.food",
+        "index": 0
+      },
+      "origin": {
+        "start": 8297,
+        "end": 8301,
+        "line": 205,
+        "textHash": "8dcada3f60f139c5ded1b8fc2018d2c1b78c7a2aa59097aa85d5ee8b158322bd"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_food_0"
+      ],
+      "resourceKey": "/source_1e3b889e23c584228e810ded"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.food",
+        "index": 1
+      },
+      "origin": {
+        "start": 8303,
+        "end": 8307,
+        "line": 205,
+        "textHash": "6176404b6741716c5ac23f76e204394c2403b5dc8d3f35d2cb1b44e39e717c4e"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_food_1"
+      ],
+      "resourceKey": "/source_f8f87c0cda361bd2532a0450"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.food",
+        "index": 2
+      },
+      "origin": {
+        "start": 8309,
+        "end": 8313,
+        "line": 205,
+        "textHash": "04ceb362830f3d24c55c5e14c2a25b4934c3d2804f5f4e5a9fa197f8092b0006"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_food_2"
+      ],
+      "resourceKey": "/source_657ae305fd53987bcbee93d7"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.food",
+        "index": 3
+      },
+      "origin": {
+        "start": 8315,
+        "end": 8321,
+        "line": 205,
+        "textHash": "250813fe7d30e8219988e2c6fc66f5590386b00082c2d3591508fb5224fa5df7"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_food_3"
+      ],
+      "resourceKey": "/source_0af02e4cf78a0382125188e9"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.food",
+        "index": 4
+      },
+      "origin": {
+        "start": 8323,
+        "end": 8329,
+        "line": 205,
+        "textHash": "ea7f0b9923ae9300482082e8882e7955f2eb6dc9c32e46780e7c6d41709dc2f2"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_food_4"
+      ],
+      "resourceKey": "/source_9cbb6c836d57d67e96689339"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "daily.clothing"
+      },
+      "origin": {
+        "start": 8371,
+        "end": 8375,
+        "line": 206,
+        "textHash": "4bc58093f01e7867d7c4addb9deab724421eceb862d953f9a814596ac6d59a5b"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_daily_clothing"
+      ],
+      "resourceKey": "/source_186830688a46f2deb0afca46"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.clothing",
+        "index": 0
+      },
+      "origin": {
+        "start": 8397,
+        "end": 8401,
+        "line": 206,
+        "textHash": "f2026bd47d82355cadb8b720570513adbde0f63b3d3fd5a41ecede2249a72d3a"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_clothing_0"
+      ],
+      "resourceKey": "/source_5a3411a1268fe05ebc7e3501"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.clothing",
+        "index": 1
+      },
+      "origin": {
+        "start": 8403,
+        "end": 8407,
+        "line": 206,
+        "textHash": "cde71ef470f2db49c55c67556ef3b25cd7fc233a426a3862c4b401734cc9a5af"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_clothing_1"
+      ],
+      "resourceKey": "/source_0953b799aeef6f04e25e90eb"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.clothing",
+        "index": 2
+      },
+      "origin": {
+        "start": 8409,
+        "end": 8413,
+        "line": 206,
+        "textHash": "070a8016fcc3dffbefd26e4d0c26cf5b7f46590ae9f1b65f0e2636581d05ffef"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_clothing_2"
+      ],
+      "resourceKey": "/source_0a3ae901e3da855828e2c91a"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.clothing",
+        "index": 3
+      },
+      "origin": {
+        "start": 8415,
+        "end": 8421,
+        "line": 206,
+        "textHash": "ea586aca9da4de33e4a62609bac884e367c858c99e1f7d26c4664aa7e45108ab"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_clothing_3"
+      ],
+      "resourceKey": "/source_d49fa270962c8402995c2359"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "daily.housing"
+      },
+      "origin": {
+        "start": 8462,
+        "end": 8466,
+        "line": 207,
+        "textHash": "4726766366f5198d821017a6ebe44af5ed52798faff10fb9255f7025a79d2585"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_daily_housing"
+      ],
+      "resourceKey": "/source_d15e8ad7eb7a8f75e738a50d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.housing",
+        "index": 0
+      },
+      "origin": {
+        "start": 8488,
+        "end": 8492,
+        "line": 207,
+        "textHash": "dd30acefa1d9dbb6693a39dc8330d4dac3a966b829a9383aa605eb7d3c4bd48e"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_housing_0"
+      ],
+      "resourceKey": "/source_c64b7ab85fa5c0f85f7d4585"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.housing",
+        "index": 1
+      },
+      "origin": {
+        "start": 8494,
+        "end": 8498,
+        "line": 207,
+        "textHash": "0b0880eb3d38dc3d642a4c1e79c80b82ce3572b9bda1b7718c6be682879a6099"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_housing_1"
+      ],
+      "resourceKey": "/source_92ea2cb0df16793d714749cf"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.housing",
+        "index": 2
+      },
+      "origin": {
+        "start": 8500,
+        "end": 8504,
+        "line": 207,
+        "textHash": "e489bef509fcfb386b5653c1fc832ee7f31b8f257b0a9af1d2584d10ebfbc8ca"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_housing_2"
+      ],
+      "resourceKey": "/source_737349b95b07c7ab41f2a702"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.housing",
+        "index": 3
+      },
+      "origin": {
+        "start": 8506,
+        "end": 8510,
+        "line": 207,
+        "textHash": "29f22a9f72961b926d71adb1fb441b73f3da50103b1b2faaf6c29c72f270e630"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_housing_3"
+      ],
+      "resourceKey": "/source_0792317a856d6691d6716b19"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.housing",
+        "index": 4
+      },
+      "origin": {
+        "start": 8512,
+        "end": 8516,
+        "line": 207,
+        "textHash": "62bd927cebc0e6367f4a999fc75abcc8d67c0e823cb549b0b008445674c3aa3c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_housing_4"
+      ],
+      "resourceKey": "/source_45ef813db011b64d5478544c"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "daily.travel"
+      },
+      "origin": {
+        "start": 8556,
+        "end": 8560,
+        "line": 208,
+        "textHash": "927fd4fbfce6472812d2456943453d950eab45f72aa3c4b568ddae4e545dabff"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_daily_travel"
+      ],
+      "resourceKey": "/source_80f5a4a535a97971f05967df"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.travel",
+        "index": 0
+      },
+      "origin": {
+        "start": 8582,
+        "end": 8588,
+        "line": 208,
+        "textHash": "c631f56eac2da670bbd3c10a079400c4bac417267b108d4cd09fecb8202411fd"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_travel_0"
+      ],
+      "resourceKey": "/source_9acb202fa823bf457bf25ee9"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.travel",
+        "index": 1
+      },
+      "origin": {
+        "start": 8590,
+        "end": 8596,
+        "line": 208,
+        "textHash": "ae4ef8b5cbd92636fd8dbecf9d4bc6aa0b8bfc3ed9bf7d7f5e92fa81392a05e8"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_travel_1"
+      ],
+      "resourceKey": "/source_ec8389729bd0f0907ad1cad9"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.travel",
+        "index": 2
+      },
+      "origin": {
+        "start": 8598,
+        "end": 8604,
+        "line": 208,
+        "textHash": "b950bfd1ce8d6a075874a692f756dae70c95c08534cae8a3d25ec70ba2594adc"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_travel_2"
+      ],
+      "resourceKey": "/source_a045f78a6e6348a726576cff"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "daily.measures"
+      },
+      "origin": {
+        "start": 8646,
+        "end": 8651,
+        "line": 209,
+        "textHash": "1a516e27f4dfaff00344eb5b952c45a25869943983aa6bdcd9cdec41ecff1018"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_daily_measures"
+      ],
+      "resourceKey": "/source_d65102312fc03d5ba0112fc4"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.measures",
+        "index": 0
+      },
+      "origin": {
+        "start": 8673,
+        "end": 8677,
+        "line": 209,
+        "textHash": "fcd53935fd79027bb4780c7e5df5f9673e9e9dcd74ce2641cc0fa8c638b1dca1"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_measures_0"
+      ],
+      "resourceKey": "/source_f09a88e71d5c2d3c8da46aee"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.measures",
+        "index": 1
+      },
+      "origin": {
+        "start": 8679,
+        "end": 8683,
+        "line": 209,
+        "textHash": "5081ead9bbce7393cf80f2005c7332b037fda2e58d1a5912b3f52f1d8c436588"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_measures_1"
+      ],
+      "resourceKey": "/source_e87596a48bdcbedb41400a46"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.measures",
+        "index": 2
+      },
+      "origin": {
+        "start": 8685,
+        "end": 8689,
+        "line": 209,
+        "textHash": "d8272b3c5f197b58409e2de014b8d60f2825e50e8aaa5613be40b742c3767364"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_measures_2"
+      ],
+      "resourceKey": "/source_833c218bcac75a94e70e6dc7"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.measures",
+        "index": 3
+      },
+      "origin": {
+        "start": 8691,
+        "end": 8697,
+        "line": 209,
+        "textHash": "ddbe505a4e7eaf7a84165c8e8d85b5fcd65687b41e9ed4d32fd3fa5f4e7244aa"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_measures_3"
+      ],
+      "resourceKey": "/source_19a7aa55c3424dfe827c1c16"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "daily.time"
+      },
+      "origin": {
+        "start": 8735,
+        "end": 8741,
+        "line": 210,
+        "textHash": "d79ec8314432c465a77440e99bce55592b86a0bbc6d7062e0b485051abd086dc"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_daily_time"
+      ],
+      "resourceKey": "/source_0c3a94bffa687b57d631b186"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.time",
+        "index": 0
+      },
+      "origin": {
+        "start": 8762,
+        "end": 8768,
+        "line": 210,
+        "textHash": "2b39535d3d3f4857c88a9b63498fb38f1873fcbf3a8d8d81f170af25d045c112"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_time_0"
+      ],
+      "resourceKey": "/source_4f2e70941d0c0b96414d2d97"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.time",
+        "index": 1
+      },
+      "origin": {
+        "start": 8770,
+        "end": 8774,
+        "line": 210,
+        "textHash": "e87bfc801e04dc065fcf2030384c0f584aad9de3d4c293629d55e32fa745842d"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_time_1"
+      ],
+      "resourceKey": "/source_25997d493a2c36abe56bcde9"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.time",
+        "index": 2
+      },
+      "origin": {
+        "start": 8776,
+        "end": 8782,
+        "line": 210,
+        "textHash": "36b8f58821057a49ad4a4665e71ce57156bf63ab185d71754629e19538241dbf"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_time_2"
+      ],
+      "resourceKey": "/source_98d87e9754a0ce43856088ed"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "daily.entertainment"
+      },
+      "origin": {
+        "start": 8829,
+        "end": 8833,
+        "line": 211,
+        "textHash": "ee64400004b62a1305723e5c41a0769310343ed0f2a40d1f9d81e83cf702e20e"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_daily_entertainment"
+      ],
+      "resourceKey": "/source_9c47a8415572215ff7e909c8"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.entertainment",
+        "index": 0
+      },
+      "origin": {
+        "start": 8855,
+        "end": 8859,
+        "line": 211,
+        "textHash": "ee94a0a322c760e66833f3fe4183da010e973e3799350a079bf64bad6818fd65"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_entertainment_0"
+      ],
+      "resourceKey": "/source_9d20828ff645f27ec9faf2e8"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.entertainment",
+        "index": 1
+      },
+      "origin": {
+        "start": 8861,
+        "end": 8865,
+        "line": 211,
+        "textHash": "6abe75cb7fe51df4644a3eab5d2413cb833f497a7d21f165d14200bfa441a715"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_entertainment_1"
+      ],
+      "resourceKey": "/source_20aadbdd2a953ce0121b55ed"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.entertainment",
+        "index": 2
+      },
+      "origin": {
+        "start": 8867,
+        "end": 8871,
+        "line": 211,
+        "textHash": "b89945b37c34275755afbe026c10d2bc7cb463ac9e2b3cc2d2a4e78c9265c516"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_entertainment_2"
+      ],
+      "resourceKey": "/source_3b9a9c9842eb52e4b1c7696c"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.entertainment",
+        "index": 3
+      },
+      "origin": {
+        "start": 8873,
+        "end": 8877,
+        "line": 211,
+        "textHash": "56f36f1be1f63793c46f2a44d7e49803565dc36fff53b54cc5ee2ebbb26e20bc"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_entertainment_3"
+      ],
+      "resourceKey": "/source_70f30594a3c100dcf20caabd"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "daily.festivals"
+      },
+      "origin": {
+        "start": 8920,
+        "end": 8924,
+        "line": 212,
+        "textHash": "c1106a1fadafb1d67710f6ecf9cde663375e68ebe87c9cc9d0182ec83f4532ec"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_daily_festivals"
+      ],
+      "resourceKey": "/source_f2718906629e728ea75a7211"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.festivals",
+        "index": 0
+      },
+      "origin": {
+        "start": 8946,
+        "end": 8950,
+        "line": 212,
+        "textHash": "48eb870b394f4a33b8324bcd14643bd86126d2b7665855c6ed3b971be6c69b44"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_festivals_0"
+      ],
+      "resourceKey": "/source_97313adef8745120c3dfe4c6"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.festivals",
+        "index": 1
+      },
+      "origin": {
+        "start": 8952,
+        "end": 8956,
+        "line": 212,
+        "textHash": "65e441bef8a968013887ead6c4703c4e0b91d640fbb4ee0bb3fd816607ed9fe5"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_festivals_1"
+      ],
+      "resourceKey": "/source_bf8b6f93f3282852a7671a0f"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.festivals",
+        "index": 2
+      },
+      "origin": {
+        "start": 8958,
+        "end": 8962,
+        "line": 212,
+        "textHash": "15fc27713d28ab5e764414c5b9ad5d66b68b191716e5f24414203450714150fa"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_festivals_2"
+      ],
+      "resourceKey": "/source_a0dd5ec88801b45a31a5d46d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.festivals",
+        "index": 3
+      },
+      "origin": {
+        "start": 8964,
+        "end": 8968,
+        "line": 212,
+        "textHash": "449d501c4f30edafd0434a3a13b80204e9b0bc6e2ee462dae28f47cb3d7f4a3b"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_festivals_3"
+      ],
+      "resourceKey": "/source_683f30980441d64116c1df90"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.festivals",
+        "index": 4
+      },
+      "origin": {
+        "start": 8970,
+        "end": 8974,
+        "line": 212,
+        "textHash": "fce15fce672e420b6d5f306604cb5ec9318a6a35200082d9caf1fc15f66b18ed"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_festivals_4"
+      ],
+      "resourceKey": "/source_eca1e6764b4ebabc82547fc0"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "daily.etiquette"
+      },
+      "origin": {
+        "start": 9017,
+        "end": 9023,
+        "line": 213,
+        "textHash": "3c5458e2f82957a83780fa7cb0ee697c2a6501c0e183fb1a1399091f4985ca08"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_daily_etiquette"
+      ],
+      "resourceKey": "/source_3150d6839c1fcd848f2764d1"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.etiquette",
+        "index": 0
+      },
+      "origin": {
+        "start": 9045,
+        "end": 9049,
+        "line": 213,
+        "textHash": "48ff88780e1fbb107193e626bbd6b1dd6c7c3b34e04f8c5ac57a31fb823e124c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_etiquette_0"
+      ],
+      "resourceKey": "/source_d5190ea182e6a659a0316255"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.etiquette",
+        "index": 1
+      },
+      "origin": {
+        "start": 9051,
+        "end": 9055,
+        "line": 213,
+        "textHash": "0c92ee2813f1b36f20183c337105c5d7b7311e497b910b16f39bb2d1766ffbca"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_etiquette_1"
+      ],
+      "resourceKey": "/source_261227eda5686ecff4238c81"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.etiquette",
+        "index": 2
+      },
+      "origin": {
+        "start": 9057,
+        "end": 9061,
+        "line": 213,
+        "textHash": "727b8011f14c805ff760c13aa7620c9f14009a6f48ea8b8e41fbfdeecab12a53"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_etiquette_2"
+      ],
+      "resourceKey": "/source_6bc7bd4f61ad6ba15dc2ccce"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "daily.etiquette",
+        "index": 3
+      },
+      "origin": {
+        "start": 9063,
+        "end": 9072,
+        "line": 213,
+        "textHash": "27ec3d196e730299691f11c3215c9f07b1992566676c2745725b04dea91ec60c"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_daily_etiquette_3"
+      ],
+      "resourceKey": "/source_c02d1b594648ba73336429b8"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "supernatural"
+      },
+      "origin": {
+        "start": 9124,
+        "end": 9132,
+        "line": 217,
+        "textHash": "95791934f67de2c37cccde9baec1db58a05b1c71cb0df90d42e2708b76ee2aac"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_supernatural"
+      ],
+      "resourceKey": "/source_aeffde36ccc81a6f1477ca20"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "supernatural.system"
+      },
+      "origin": {
+        "start": 9203,
+        "end": 9209,
+        "line": 219,
+        "textHash": "079ea7b7d2299e698a9e5c0555c2ebfdb69b4889629fbc7eff8a9c68cae5f8a2"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_supernatural_system"
+      ],
+      "resourceKey": "/source_5cccb7172c982f948dfce2ec"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.system",
+        "index": 0
+      },
+      "origin": {
+        "start": 9231,
+        "end": 9237,
+        "line": 219,
+        "textHash": "f64a3e4f3c12e022145105571bf885408fa2a41c917c1cd127ef2282de948c61"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_system_0"
+      ],
+      "resourceKey": "/source_3840aa26581890cbf7733224"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.system",
+        "index": 1
+      },
+      "origin": {
+        "start": 9239,
+        "end": 9245,
+        "line": 219,
+        "textHash": "32cbc348739cc17e7506d9d8acae2d27b3be99ccbd60f42201541d2f800fa63d"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_system_1"
+      ],
+      "resourceKey": "/source_5196c3d5a6c805c96bc3928e"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.system",
+        "index": 2
+      },
+      "origin": {
+        "start": 9247,
+        "end": 9253,
+        "line": 219,
+        "textHash": "eef2730ce4fdb46ebe4a921ee84616f34d62e0d60a4544a2f3c13ad870237f6f"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_system_2"
+      ],
+      "resourceKey": "/source_3013106d33732581f9e14fb7"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "supernatural.beings"
+      },
+      "origin": {
+        "start": 9300,
+        "end": 9307,
+        "line": 220,
+        "textHash": "8f7cdb1c346edd7ec486e5d1698b5010dadae2901e6d80f011ebc19445453f30"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_supernatural_beings"
+      ],
+      "resourceKey": "/source_6e8d85d00db4e1c688b0df1d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.beings",
+        "index": 0
+      },
+      "origin": {
+        "start": 9329,
+        "end": 9333,
+        "line": 220,
+        "textHash": "1ffb828950359d933b9de78c203504f6bb75bd452e37a158549c2e38e1102be9"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_beings_0"
+      ],
+      "resourceKey": "/source_2d8c01f88489090ca2ccefb3"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.beings",
+        "index": 1
+      },
+      "origin": {
+        "start": 9335,
+        "end": 9339,
+        "line": 220,
+        "textHash": "444db0ea5c41f0244d8e3c6e0b123d6804601b47d4f707027d25929c23a42fdd"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_beings_1"
+      ],
+      "resourceKey": "/source_c8b3520cb04d5b6991b01a40"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.beings",
+        "index": 2
+      },
+      "origin": {
+        "start": 9341,
+        "end": 9345,
+        "line": 220,
+        "textHash": "7321a675581b94a62128d8d5dd1201a85854604b884e457492857737c556ffef"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_beings_2"
+      ],
+      "resourceKey": "/source_b20c0d09b203578f233d4bb6"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.beings",
+        "index": 3
+      },
+      "origin": {
+        "start": 9347,
+        "end": 9351,
+        "line": 220,
+        "textHash": "a0968d194249c7f061f7e9d850bca803249bbaee425a78dccab316867dee9bd7"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_beings_3"
+      ],
+      "resourceKey": "/source_cc65f719325f1d61e99f8a65"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "supernatural.artifacts"
+      },
+      "origin": {
+        "start": 9401,
+        "end": 9407,
+        "line": 221,
+        "textHash": "d387fd06eeb5a74e8bcd8803329ae6374c1befa0e92369f08a0408ba68b354d9"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_supernatural_artifacts"
+      ],
+      "resourceKey": "/source_fe8adf35701569dcf75c7a8f"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.artifacts",
+        "index": 0
+      },
+      "origin": {
+        "start": 9429,
+        "end": 9433,
+        "line": 221,
+        "textHash": "7218c5af3e79a766cc2b7e17dca09adf8443d7cd253c4e2bf5ad8afc9cb1b188"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_artifacts_0"
+      ],
+      "resourceKey": "/source_05b81c5cb5a74035ed05e1f3"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.artifacts",
+        "index": 1
+      },
+      "origin": {
+        "start": 9435,
+        "end": 9439,
+        "line": 221,
+        "textHash": "45c3fc41e8cafac2cda7b07bc1d7e99b01fe8851803e82544658be13cc1e3508"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_artifacts_1"
+      ],
+      "resourceKey": "/source_6eefa05c3a8347aaad43485d"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.artifacts",
+        "index": 2
+      },
+      "origin": {
+        "start": 9441,
+        "end": 9445,
+        "line": 221,
+        "textHash": "4fa4ca5b967a7f0e55514e860ab7ddec45cca0ce64d477251dbea8d24dbf09fc"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_artifacts_2"
+      ],
+      "resourceKey": "/source_94d7c5e387d8a64f06f23722"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.artifacts",
+        "index": 3
+      },
+      "origin": {
+        "start": 9447,
+        "end": 9451,
+        "line": 221,
+        "textHash": "67af51c9024830872243282b9e333b41feec248411bb9c91c20d8019c59d24e0"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_artifacts_3"
+      ],
+      "resourceKey": "/source_228db35527d72075e27df4af"
+    },
+    {
+      "coordinate": {
+        "kind": "label",
+        "id": "supernatural.impact"
+      },
+      "origin": {
+        "start": 9498,
+        "end": 9505,
+        "line": 222,
+        "textHash": "4ac99928f0b331e0786df7a357ba4b8aed64db7ff58f641cbc6389ad81b07cd7"
+      },
+      "reference": [
+        "domain:registered-context",
+        "/ruleNode_supernatural_impact"
+      ],
+      "resourceKey": "/source_c051d98729f1c0efdb454886"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.impact",
+        "index": 0
+      },
+      "origin": {
+        "start": 9526,
+        "end": 9534,
+        "line": 222,
+        "textHash": "7b34fa7c918f79626327c3ee1f43606713b6e106194f399cd071a261f96c0e5d"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_impact_0"
+      ],
+      "resourceKey": "/source_5c6d5e996152cb8693b46adb"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.impact",
+        "index": 1
+      },
+      "origin": {
+        "start": 9536,
+        "end": 9544,
+        "line": 222,
+        "textHash": "0f0a276dd9e83613925ab3227a3f89ea8c2e1623c3c0b30d290ebabb7cbff031"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_impact_1"
+      ],
+      "resourceKey": "/source_bcbbdf242fdbc10a9a2df334"
+    },
+    {
+      "coordinate": {
+        "kind": "hint",
+        "id": "supernatural.impact",
+        "index": 2
+      },
+      "origin": {
+        "start": 9546,
+        "end": 9552,
+        "line": 222,
+        "textHash": "3a862a6e4d23823391714eaf3384326696e81e6dd69ed66b37ff8c8bb52e3df4"
+      },
+      "reference": [
+        "domain:world-rules-ui",
+        "/hint_supernatural_impact_2"
+      ],
+      "resourceKey": "/source_1834d5b12f7dd33980fc0418"
+    }
+  ],
+  "generatorHash": "e69082e40ad6997b9e6f2c32234972ec95e4cbdbb886a83d0c207696866ab706"
+}

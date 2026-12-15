@@ -1,0 +1,250 @@
+{
+  "schema": "storyforge.i18n.reference-source-closure.v1",
+  "date": "2026-12-12",
+  "baseCommit": "f45b0fa74774cc851ac9fa70d385442382d61774",
+  "scope": {
+    "lifecycle": "product development",
+    "surfaces": [
+      "reference plugin manifest and rule displays",
+      "developer SDK downloads and website download mirror"
+    ],
+    "authorDataChanged": false,
+    "productBusinessChanged": false,
+    "masterChanged": false,
+    "runtimeResourcesChanged": false,
+    "wholeProjectAccepted": false
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "fa90e3eadfe1b515ff23709c2733e40a9ff7678765395398202cd3a1377c6169"
+  },
+  "sourceIndex": {
+    "snapshotHead": "fa5bfef9d57b97a819874b4dfc213a2ab552b92e",
+    "sourceState": "working-copy-content-hashes",
+    "occurrences": 79789,
+    "previousPendingRoles": 24441,
+    "pendingRoles": 23465,
+    "previousCanonicalBindings": 1393,
+    "canonicalBindings": 2367,
+    "retainedProtocolTemplates": 2,
+    "removedOccurrences": 0,
+    "fullInventoryRescanned": false
+  },
+  "projections": {
+    "referencePlugins": {
+      "manifest": "docs/roadmap/internationalization-reference-plugin-manifest.json",
+      "manifestHash": "123f66b76299e877c26f427d86d189a9d9775a29d3ffe8adedea375324e2d74a",
+      "runtime": {
+        "path": "src/lib/extensions/reference-copy.ts"
+      },
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "verifiedOrigins": 318,
+      "canonicalFiles": 40,
+      "canonicalBindings": 318,
+      "validation": {
+        "script": "scripts/i18n/project-reference-plugins.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "exactOrigins": true,
+        "unrelatedSourcesAccepted": false,
+        "canonicalIdentitiesRetained": true,
+        "wholeProjectAccepted": false
+      },
+      "reviewedConsumers": [
+        {
+          "path": "src/lib/extensions/reference-copy.ts",
+          "sha256": "13459d48fd4d665e15fc54389f50648b2e9c3c744247b6c48e54ee9878d32b34"
+        },
+        {
+          "path": "src/lib/extensions/ai-run.ts",
+          "sha256": "9f4726ea7baa794d2cdbe5fb36214a6325576c838ec18a721e4b973e8a3dff6b"
+        },
+        {
+          "path": "src/lib/extensions/ai-registry.ts",
+          "sha256": "8ff394fa88984abc17f59a14302acf462f7c86bba1c13f718e5e337cf9a937d8"
+        },
+        {
+          "path": "src/lib/extensions/flows.ts",
+          "sha256": "39e783ceabe515911a2113152843cf65440386b6ddf78ae3b69f38eefbf3d7e4"
+        },
+        {
+          "path": "src/lib/extensions/runtime.ts",
+          "sha256": "0ab8505054350b2dc428e7ea99f0adc28e80947f08a2e4cc29c139f1d8f3d863"
+        },
+        {
+          "path": "src/lib/extensions/store.ts",
+          "sha256": "fa2f5bf628785ab8ea2be031e3cc180a37df55479c85904076d3d1029355a139"
+        },
+        {
+          "path": "src/lib/extensions/publication.ts",
+          "sha256": "9c25fcf99ddbf74c248986067a8e07ca1f26eddac1d7d1d20bd87f54bd90b958"
+        },
+        {
+          "path": "src/pages/WorkshopPage.tsx",
+          "sha256": "f1ad7fa097fec513f6ad2039a034c2a0996a65ac8c2577ec33af12d166c14b69"
+        },
+        {
+          "path": "src/components/extensions/ExtensionSurface.tsx",
+          "sha256": "eddb91fcac1d38206cc917215b2f5f4d4f8f40d815333597178df8b0a8166edb"
+        },
+        {
+          "path": "src/components/extensions/PluginAITasks.tsx",
+          "sha256": "c26bd29b0ea40738761db52ac0cbe12f0a6f4d05af45786179a611e45f0af275"
+        },
+        {
+          "path": "src/components/extensions/PluginTools.tsx",
+          "sha256": "435d56d5ba3cfab6ff5fa9a9e0d0831154c8784d82dc217bfa1fb0b4bd234d8e"
+        },
+        {
+          "path": "src/components/extensions/PluginPublicationReview.tsx",
+          "sha256": "3fa4fbd9a6dfd587049884a4f3c0861026531e9834720e002b350f511e60512c"
+        }
+      ]
+    },
+    "developerKit": {
+      "manifest": "public/workshop/developer-kit.json",
+      "manifestHash": "0d08114e9496c592a4428b5783a45e8dd8637302d5998f04df7f23bcd654024f",
+      "runtime": {
+        "path": "tools/plugin-sdk/build-developer-kit.mjs"
+      },
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "verifiedOrigins": 656,
+      "retainedOrigins": 2,
+      "canonicalFiles": 54,
+      "canonicalBindings": 656,
+      "retainedBindings": 2,
+      "validation": {
+        "script": "tools/plugin-sdk/build-developer-kit.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "exactOrigins": true,
+        "unrelatedSourcesAccepted": false,
+        "canonicalIdentitiesRetained": true,
+        "wholeProjectAccepted": false
+      },
+      "projectionHash": "224a8411e2b8ad53af2468208ad3410965d83e5e407eb4f6da1579761527b5b0",
+      "documentManifest": {
+        "path": "website-docs/.vitepress/i18n-source-manifest.json",
+        "sha256": "812cdf2fa5195615a338cfa8d906514b1f5013fb4f32944de4121cd119cbceae"
+      },
+      "editionManifests": [
+        {
+          "locale": "zh-CN",
+          "path": "public/workshop/zh-CN/developer-kit.json",
+          "sha256": "5442abd327b4a077d9f89a3847281c836b7f456b97c952be53ea3987a42b2fd6"
+        },
+        {
+          "locale": "en",
+          "path": "public/workshop/en/developer-kit.json",
+          "sha256": "7ed205c9e528525c9483adda3823552b3ce37a2f7cb37d55e8f75a2966d1aaa4"
+        },
+        {
+          "locale": "fr",
+          "path": "public/workshop/fr/developer-kit.json",
+          "sha256": "b215e15d81e3ef8d3f0660147ac35a711acfc71fa896a1dc5c75ab0153952c7d"
+        },
+        {
+          "locale": "de",
+          "path": "public/workshop/de/developer-kit.json",
+          "sha256": "774c13edb13a43cd9191c1018ababe8822a07f50d1d64c999109e1ab15745a53"
+        },
+        {
+          "locale": "it",
+          "path": "public/workshop/it/developer-kit.json",
+          "sha256": "608aad24082672bc2c65b27c79096c2fb4a5efcfb6edc1a5d2aafbe6e02bfb24"
+        },
+        {
+          "locale": "es",
+          "path": "public/workshop/es/developer-kit.json",
+          "sha256": "e3b9eb2b66d292ab941c858f4a0226d49d2db5c39b178fd21bab2a7e43e01869"
+        }
+      ],
+      "reviewedConsumers": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "c1dc885344ffd381a69383e2270e262a8ee6d5aec1f89d66ab5c4076b1bdeede"
+        },
+        {
+          "path": "website-docs/.vitepress/project-doc-markdown.mjs",
+          "sha256": "2c40bde391a4cc018852b6f8905ecf213a2a51fb0785f2cafe91ec8d5f275b89"
+        },
+        {
+          "path": "tools/plugin-sdk/kit-localization.mjs",
+          "sha256": "4d0be938e58e83b17a9d28d57c90fc990b0164b7ba41ca78fa55737c00cd3409"
+        }
+      ]
+    }
+  },
+  "checks": {
+    "referencePureNodeCasesPassed": 5,
+    "kitPureNodeCasesPassed": 6,
+    "existingCanonicalCasesPassed": 10,
+    "changedScopeRoutingCasesPassed": 2,
+    "exactBytePreviousConsumerChecksReused": 12,
+    "realProductModelCalls": 0,
+    "translationApiCalls": 0,
+    "foregroundWindows": 0,
+    "businessPerLanguageReplays": 0
+  },
+  "sourceFiles": [
+    {
+      "path": "scripts/i18n/project-reference-source-bindings.mjs",
+      "sha256": "c51b2023b816a5e80ff2ac8ce39ce83176c723fe8975a9666fe29e812e77ea5c"
+    },
+    {
+      "path": "scripts/i18n/project-reference-source-bindings.test.mjs",
+      "sha256": "ec2781755c50c1364b84d9547686551baa608e6863c7c4f4837866a963af3fad"
+    },
+    {
+      "path": "scripts/i18n/project-kit-source-bindings.mjs",
+      "sha256": "c4eb55ba423e2454301319affbc1c0cd739817ce0246a1af4a355608dc27663f"
+    },
+    {
+      "path": "scripts/i18n/project-kit-source-bindings.test.mjs",
+      "sha256": "16e340e0a1e0e477eaf6081430ae5955ccf37b04dd820fa42f4531202a210868"
+    },
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.mjs",
+      "sha256": "06bc6fd518bf784ad0b3fb5114563f45a2a440816c026950d705c7a3f1e4c5f3"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "e5b5e192fb627ab3aedaac48d8466b3540408cb9a348879a622ef58195e71a7f"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.test.mjs",
+      "sha256": "f75d9af526594abba2c90bfa40532040782233d2050c253aff8005d1a06f97a5"
+    }
+  ],
+  "cleanup": {
+    "ownedNewBuildArtifacts": 0,
+    "receiptsAndLogsPreserved": true,
+    "sharedDependenciesTouched": false
+  },
+  "knownRemaining": [
+    "23465 source-role markers require consumer or machine identity closure; not missing translation cells or a completion percentage.",
+    "44 media items and874 language-sensitive markers remain to be completed.",
+    "The master final source gate and foreign ready:false remain; no push, main merge, deployment or release."
+  ],
+  "wholeProjectAccepted": false
+}

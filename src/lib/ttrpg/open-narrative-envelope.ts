@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseNarrativeCondition, parseNarrativeEffects } from "../narrative/blueprint";
 import type { ProductRuntimePackageV1 } from "../types";
 
@@ -25,7 +26,7 @@ export function validateTtrpgOpenNarrativeEnvelopeV1(
     inspect(() => {
       parseNarrativeCondition(node.conditionJson);
       if (parseNarrativeEffects(node.effectsJson).length) {
-        throw new Error(`open narrative 不允许机械效果:${node.key}`);
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_be731be5df2a351156466567", `open narrative 不允许机械效果:${sfErrorP02}`, {p0: sfErrorP02}))(`${(node.key)}`);
       }
     });
     for (const target of node.successorKeys) {
@@ -53,7 +54,7 @@ export function validateTtrpgOpenNarrativeEnvelopeV1(
       parseNarrativeCondition(choice.displayConditionJson);
       parseNarrativeCondition(choice.availableConditionJson);
       if (parseNarrativeEffects(choice.effectsJson).length) {
-        throw new Error(`open narrative 不允许机械效果:${choice.choiceKey}`);
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_be731be5df2a351156466567", `open narrative 不允许机械效果:${sfErrorP0}`, {p0: sfErrorP0}))(`${(choice.choiceKey)}`);
       }
     });
   }

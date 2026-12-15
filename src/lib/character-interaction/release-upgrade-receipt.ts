@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {isSha256Hash} from '../product-production/hash'
 import type {ProductRuntimeEvent, ProductRuntimeState} from '../types'
 
@@ -15,6 +16,6 @@ export function assertChatReleaseUpgradeReceiptV1(state: ProductRuntimeState, ev
     || !state.interaction || state.narrative?.version !== 2
     || body.targetPackageHash !== state.narrative.contentHash
     || body.targetPackageHash !== state.narrative.sourceHash) {
-    throw new Error('角色聊天升级回执与新存档的冻结版本或起点不一致')
+    throw new SfProjectCopyError("/source_b0c8743949cff6c61ee046da", '角色聊天升级回执与新存档的冻结版本或起点不一致')
   }
 }

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Explicit, local recovery for a mostly uniform but slightly shifted magenta
  * backdrop. This is a separate algorithm from exact-key V1 and boundary
  * unmix V2; it never changes the frozen provider request or accepts uncertain
@@ -24,7 +26,7 @@ export interface AvgForegroundEstimatedMagentaResultV3 {
   maxCompositeResidual: number
 }
 
-function fail(message: string): never { throw new Error(`[avg-foreground] ${message}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_61d26c40c927a0e1e47c99f2", `[avg-foreground] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function borderPixels(width: number, height: number) {
   const pixels: number[] = []
   for (let x = 0; x < width; x += 1) {
@@ -46,11 +48,11 @@ function inferBackdrop(data: Uint8ClampedArray, borders: number[]) {
     buckets.set(key, bucket)
   }
   const dominant = [...buckets.values()].sort((a, b) => b.count - a.count)[0]
-  if (!dominant) fail('无法读取原图边缘底色')
+  if (!dominant) fail(new SfProjectCopyText("/source_4e75ea1f14adc2c4668de7ab",'无法读取原图边缘底色'))
   const color = [Math.round(dominant.red / dominant.count), Math.round(dominant.green / dominant.count), Math.round(dominant.blue / dominant.count)]
   const chromaRed = color[0] - color[1], chromaBlue = color[2] - color[1]
   if (Math.min(chromaRed, chromaBlue) < 45 || Math.abs(chromaRed - chromaBlue) > 115 || Math.min(color[0], color[2]) < 145) {
-    fail('边缘主色不属于明确的品红色系；保留原图并拒绝估色加工')
+    fail(new SfProjectCopyText("/source_3ddb8427f6d8719896feed3e",'边缘主色不属于明确的品红色系；保留原图并拒绝估色加工'))
   }
   let covered = 0
   for (const pixel of borders) {
@@ -59,7 +61,7 @@ function inferBackdrop(data: Uint8ClampedArray, borders: number[]) {
     if (sameFamily && distanceSquared(data, pixel, color) <= 72 * 72) covered += 1
   }
   const coverage = covered / borders.length
-  if (coverage < 0.85) fail(`品红系边缘覆盖率不足:${coverage.toFixed(4)}，要求至少0.8500`)
+  if (coverage < 0.85) fail(((sfDetailP0)=>new SfProjectCopyText("/source_d24f661a44b0c5ffb40b3a5d",`品红系边缘覆盖率不足:${sfDetailP0}，要求至少0.8500`,{p0:sfDetailP0}))(sfCopyParameter(coverage.toFixed(4))))
   return { color, coverage }
 }
 function followsBackdropHue(data: Uint8ClampedArray, pixel: number, background: readonly number[]) {
@@ -85,10 +87,10 @@ export function matteAvgForegroundEstimatedMagentaV3(input: {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || height < 2
     || width > 10_000 || height > 10_000 || width * height > MAX_PIXELS
     || !(source instanceof Uint8ClampedArray) || source.length !== width * height * 4 || !(source.buffer instanceof ArrayBuffer)) {
-    fail('估色前景所需的独立 RGBA 栅格或像素上限无效')
+    fail(new SfProjectCopyText("/source_2037d507d8fdecbc6af3fff6",'估色前景所需的独立 RGBA 栅格或像素上限无效'))
   }
   for (let offset = 3; offset < source.length; offset += 4) if (source[offset] !== 255) {
-    fail('估色前景仅接受不透明原图；已有透明像素须使用其他明确来源')
+    fail(new SfProjectCopyText("/source_6b2f9b8690e849fdad794120",'估色前景仅接受不透明原图；已有透明像素须使用其他明确来源'))
   }
   const borders = borderPixels(width, height), { color: background, coverage } = inferBackdrop(source, borders)
   const count = width * height, removed = new Uint8Array(count), queue = new Uint32Array(count)
@@ -106,7 +108,7 @@ export function matteAvgForegroundEstimatedMagentaV3(input: {
     if (y + 1 < height) enqueue(pixel + width)
   }
   const maskRatio = tail / count
-  if (maskRatio < 0.05 || maskRatio > 0.92) fail(`估色背景移除比例异常:${maskRatio.toFixed(4)}`)
+  if (maskRatio < 0.05 || maskRatio > 0.92) fail(((sfDetailP02)=>new SfProjectCopyText("/source_b7ba305095a5deea8b9d2916",`估色背景移除比例异常:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(maskRatio.toFixed(4))))
 
   const horizontalBand = new Uint8Array(count), band = new Uint8Array(count), stable = new Uint8Array(count), output = new Uint8ClampedArray(source)
   const radius = 4
@@ -129,7 +131,7 @@ export function matteAvgForegroundEstimatedMagentaV3(input: {
   }
   let boundaryCandidates = 0
   for (let pixel = 0; pixel < count; pixel += 1) if (band[pixel]) boundaryCandidates += 1
-  if (boundaryCandidates > MAX_BOUNDARY_PIXELS) fail('估色边缘候选超过明确的本地上限')
+  if (boundaryCandidates > MAX_BOUNDARY_PIXELS) fail(new SfProjectCopyText("/source_e781b0a3358763eb93c2121c",'估色边缘候选超过明确的本地上限'))
 
   let correctedPixelCount = 0, unsupportedBoundaryPixelCount = 0, maxCompositeResidual = 0
   for (let pixel = 0; pixel < count; pixel += 1) {
@@ -165,7 +167,7 @@ export function matteAvgForegroundEstimatedMagentaV3(input: {
     else translucentPixelCount += 1
   }
   if (!clearedPixelCount || !opaquePixelCount || correctedPixelCount + unsupportedBoundaryPixelCount > MAX_BOUNDARY_PIXELS) {
-    fail('估色处理没有形成有效透明前景与保留主体')
+    fail(new SfProjectCopyText("/source_5e9611d6b2fc30642e97e1e7",'估色处理没有形成有效透明前景与保留主体'))
   }
   return { data: output, width, height, algorithm: AVG_FOREGROUND_ESTIMATED_MAGENTA_ID_V3,
     baseAlgorithm: AVG_FOREGROUND_ESTIMATED_MAGENTA_BASE_ID_V3,

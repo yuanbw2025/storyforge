@@ -1,8 +1,10 @@
+import { useTranslation } from '../../i18n'
+import { characterDimensionGroupsPresentation } from '../../i18n/character-authoring'
 import { useAuthorRecordSavesV1 } from '../shared/AuthorRecordSaveScope'
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../../lib/authoring/local-save-evidence'
 import AcknowledgedTextField, { type AcknowledgedTextFieldProps } from '../shared/AcknowledgedTextField'
 import type { Character } from '../../lib/types'
-import { dimensionsByGroup, type CharacterDimensionKey, type CharacterDimensionSpec } from '../../lib/character/character-dimensions'
+import { type CharacterDimensionKey, type CharacterDimensionSpec } from '../../lib/character/character-dimensions'
 import { FIELD_REGISTRY } from '../../lib/registry/field-registry'
 
 interface Props {
@@ -36,16 +38,17 @@ export function CharacterDraftField({ dimension, character, field, ...props }: D
  * 加一个维度只改 CHARACTER_DIMENSIONS + FIELD_REGISTRY,这里自动出现。
  */
 export default function CharacterDimensionFields({ character, onChange, exclude = [] }: Props) {
+  const { lang } = useTranslation()
   const saved = useAuthorRecordSavesV1('characters', character)
   const skip = new Set<CharacterDimensionKey>(exclude)
 
   return (
     <div className="space-y-3">
-      {dimensionsByGroup().map(({ group, dims }) => {
+      {characterDimensionGroupsPresentation(lang).map(({ key, group, dims }) => {
         const shown = dims.filter(d => !skip.has(d.key))
         if (!shown.length) return null
         return (
-          <div key={group}>
+          <div key={key}>
             <div className="mb-1 text-[10px] uppercase tracking-wider text-text-muted/70">{group}</div>
             <div className="space-y-1.5">
               {shown.map(d => (

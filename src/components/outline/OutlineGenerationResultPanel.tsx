@@ -1,3 +1,6 @@
+import { getProjectCopy as getRemainingCopy } from "../../i18n/project-copy-browser"
+import { useTranslation as useRemainingLocale } from "../../i18n/index"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Loader2 } from 'lucide-react'
 import type { ParsedChapter, ParsedVolume } from '../../lib/ai/parse-outline-output'
 import type { TokenUsage } from '../../lib/ai/logger'
@@ -49,6 +52,7 @@ export default function OutlineGenerationResultPanel({
   canAdopt,
   adoptionRecoveryRequired,
 }: Props) {
+  useRemainingLocale()
   return (
     <>
       {(output || isStreaming || error) && (
@@ -68,32 +72,30 @@ export default function OutlineGenerationResultPanel({
       )}
 
       {restructuring && (
-        <div className="flex items-center gap-2 text-xs text-accent">
-          <Loader2 className="w-3.5 h-3.5 animate-spin" /> 正在用 AI 整理大纲结构…
-        </div>
+        <div className="flex items-center gap-2 text-xs text-accent"><SfProjectMessage id="/source_95cd3bf44dddfd0b5d67b530" params={{p0: (<Loader2 className="w-3.5 h-3.5 animate-spin" />)}} /></div>
       )}
 
       {previewVolumes && (
         <OutlinePreviewPanel
-          label={previewTargetId != null ? '将补全当前卷的卷纲' : `将创建 ${previewVolumes.length} 个卷`}
+          label={previewTargetId != null ? getRemainingCopy().text("/source_6bb456d40a13c9828c8a7637") : getRemainingCopy().text("/source_60c962927946e828b199be7a", {p0: `${(previewVolumes.length)}`})}
           items={previewVolumes}
           onConfirm={onConfirmVolumes}
           onCancel={onCancelPreview}
           canConfirm={canAdopt}
-          disabledReason={adoptionRecoveryRequired ? '等待恢复' : undefined}
+          disabledReason={adoptionRecoveryRequired ? getRemainingCopy().text("/source_20f8e5ca6d57f7d517b99cef") : undefined}
         />
       )}
 
       {previewChapters && (
         <OutlinePreviewPanel
           label={previewTargetId != null
-            ? '将补全当前章节的章纲'
-            : `将在「${selectedVolumeTitle}」下创建 ${previewChapters.length} 个章节`}
+            ? getRemainingCopy().text("/source_55b0c91a8c67a4f4e57a6fb3")
+            : getRemainingCopy().text("/source_e00543372a72dcd0268255bb", {p0: `${(selectedVolumeTitle)}`, p1: `${(previewChapters.length)}`})}
           items={previewChapters}
           onConfirm={onConfirmChapters}
           onCancel={onCancelPreview}
           canConfirm={canAdopt}
-          disabledReason={adoptionRecoveryRequired ? '等待恢复' : undefined}
+          disabledReason={adoptionRecoveryRequired ? getRemainingCopy().text("/source_20f8e5ca6d57f7d517b99cef") : undefined}
         />
       )}
     </>

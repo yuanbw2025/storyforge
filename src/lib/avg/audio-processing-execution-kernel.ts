@@ -1,3 +1,7 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { FrozenRuntimeMediaAssetV2, ProductBuildArtifactRecordV1 } from '../types'
 import { assertRecordInScope } from '../workspace/scope'
@@ -66,7 +70,7 @@ export async function executeAvgBoundedAudioProcessingV1(input: {
       || raw.row.mimeType !== 'audio/wav' || raw.asset.mimeType !== 'audio/wav'
       || raw.row.contentHash !== raw.asset.contentHash || raw.row.byteSize !== raw.asset.byteSize
       || raw.asset.blobContentHash !== raw.asset.contentHash) {
-      throw new Error('[avg-audio-process] 加工须属于准确原件、单次本地任务及零新增供应商调用预算')
+      throw new SfProjectCopyError("/source_4224822124b5411df1aae4e0", '[avg-audio-process] 加工须属于准确原件、单次本地任务及零新增供应商调用预算')
     }
     stopped()
     await recheck()
@@ -74,11 +78,11 @@ export async function executeAvgBoundedAudioProcessingV1(input: {
     const blob = raw.row.blobObjectId === null ? null : await db.mediaBlobObjects.get(raw.row.blobObjectId)
     if (!blob || !await assertRecordInScope(request.scope, 'mediaBlobObjects', blob, { owner: 'work' })
       || blob.contentHash !== raw.asset.contentHash || blob.mimeType !== 'audio/wav' || blob.byteSize !== raw.asset.byteSize) {
-      throw new Error('[avg-audio-process] 加工原音频缺少同作品准确WAV字节')
+      throw new SfProjectCopyError("/source_06b59e953860dc9769d7dce0", '[avg-audio-process] 加工原音频缺少同作品准确WAV字节')
     }
     const original = await readVerifiedMediaBlobObjectData(blob)
-    const kind = avgEnum(raw.asset.kind, AVG_AUDIO_PCM_KINDS_V1, 'processing audio kind')
-    if ((entry.domain === 'voice') !== (kind === 'voice')) throw new Error('[avg-audio-process] 加工原音频不属于准确配音或声音域')
+    const kind = avgEnum(raw.asset.kind, AVG_AUDIO_PCM_KINDS_V1, new SfForwardedCopy2("/source_3e23e2ab3d119a78f31cf202",'processing audio kind'))
+    if ((entry.domain === 'voice') !== (kind === 'voice')) throw new SfProjectCopyError("/source_ade3046945b755c1724c6ad1", '[avg-audio-process] 加工原音频不属于准确配音或声音域')
     stopped()
     const result = await processAvgAudioPcmWaveWithWorker({ data: original, recipe: entry.recipe,
       source: { contentHash: raw.asset.contentHash, mimeType: 'audio/wav', kind }, signal: request.signal })
@@ -101,7 +105,7 @@ export async function executeAvgBoundedAudioProcessingV1(input: {
       || measured.channelCount !== result.receipt.output.channelCount || wave.channelCount !== result.receipt.output.channelCount
       || wave.sampleRateHz !== result.receipt.output.sampleRateHz || wave.sampleCount !== result.receipt.output.sampleCount
       || Math.abs(measured.durationMs - result.receipt.output.durationMs) > 1) {
-      throw new Error('[avg-audio-process] 加工WAV的真实解码与处理回执不一致')
+      throw new SfProjectCopyError("/source_8b846dcf47515ec3b5aec520", '[avg-audio-process] 加工WAV的真实解码与处理回执不一致')
     }
     const payload = await parseAvgProcessedAudioPayload({ schema: 'storyforge.avg.processed-audio', version: entry.recipe.version,
       domain: entry.domain, requirementKey: entry.requirementKey, requestIdentityHash: raw.requestIdentityHash,
@@ -127,6 +131,6 @@ export async function executeAvgBoundedAudioProcessingV1(input: {
     candidateBytes = new TextEncoder().encode(canonicalProductProductionJsonV2(artifact)).byteLength
     return { artifacts: [artifact], passedGateIds: [...task.acceptanceGateIds], usage: usage() }
   } catch (error) {
-    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : '[avg-audio-process] 本地加工失败，原音频保留', usage())
+    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : new SfForwardedCopy("/source_9ee1769386785163ba22840f",'[avg-audio-process] 本地加工失败，原音频保留'), usage())
   }
 }

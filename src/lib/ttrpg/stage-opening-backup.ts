@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Validate approvals against the actual preceding portable event state. */
 import type { ProductRuntimeEvent } from '../types'
 import { parseProductRuntimeState, applyProductRuntimeEvent } from '../product/runtime-core'
@@ -7,7 +8,7 @@ import { parseTtrpgOpenStageOpeningReceiptV1, verifyTtrpgOpenStageOpeningReceipt
 
 export async function assertTtrpgStageOpeningBackupV1(backup: Record<string, unknown>): Promise<void> {
   const sessions = backup.productRuntimeSessions, events = backup.productRuntimeEvents
-  if (!Array.isArray(sessions) || !Array.isArray(events)) throw new Error('[ttrpg-stage-backup] 缺少实例或事件表')
+  if (!Array.isArray(sessions) || !Array.isArray(events)) throw new SfProjectCopyError("/source_b48131b73a9ae17ccee0d9ff", '[ttrpg-stage-backup] 缺少实例或事件表')
   const grouped = new Map<number, typeof events>()
   for (const event of events) {
     const bucket = grouped.get(event._productRuntimeSessionExportId) ?? []
@@ -28,7 +29,7 @@ export async function assertTtrpgStageOpeningBackupV1(backup: Record<string, unk
         const receipt = parseTtrpgOpenStageOpeningReceiptV1(payload.receipt), { plan } = receipt
         const expected = await prepareTtrpgOpenNextStagePlanV1({ state, content: receipt.frozenContent, runtimeSourceHash: session.runtimeSourceHash,
           viewerKey: plan.viewerKey, commandId: plan.commandId, templateKeys: plan.selected.map(s => s.templateKey) })
-        if (stable(expected.plan) !== stable(plan)) throw new Error('[ttrpg-stage-backup] 开局预览与原真实前态不一致')
+        if (stable(expected.plan) !== stable(plan)) throw new SfProjectCopyError("/source_5c204aea9d3033d6d3f75c21", '[ttrpg-stage-backup] 开局预览与原真实前态不一致')
         await verifyTtrpgOpenStageOpeningReceiptsV1([receipt])
       }
       state = applyProductRuntimeEvent(state, event)

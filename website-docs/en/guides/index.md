@@ -1,35 +1,36 @@
-# Usage guides
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="usage-guides" class="project-doc-anchor" aria-hidden="true"></span><span id="user-guide" class="project-doc-anchor" aria-hidden="true"></span>User Guide {#使用指南}
 
 - [Connect a local Agent through MCP](/en/guides/local-agent-mcp): connection, scope selection, author approval and recovery.
 
-- [Make and play your first TTRPG campaign](/en/guides/ttrpg-first-campaign)
-- [Make your first text adventure](/en/guides/text-adventure-first-game)
-- [Make your first text open world](/en/guides/open-world-first-game)
+- [Create and run your first tabletop RPG campaign to completion](/en/guides/ttrpg-first-campaign)
+- [Create your first text adventure](/en/guides/text-adventure-first-game)
+- [Create your first text-based open world](/en/guides/open-world-first-game)
 
 
 - [Home, task center, covers and appearance](/en/guides/workspace)
-- [Companion, discussion, voice input and reading](/en/guides/assistant)
-- [State, inventory, timeline, cultivation and research](/en/guides/longform-tools)
+- [Forge Maiden, open discussion, voice input and read-aloud](/en/guides/assistant)
+- [Post-chapter tools: status, items, timeline, cultivation and fact-checking](/en/guides/longform-tools)
 
 
-Use [tutorials by task](/en/guides/tutorials) to choose a product and follow prerequisites, actual actions, result checks and recovery. AVG has separate [author assembly](/en/guides/avg-first-game) and [image/audio](/en/guides/avg-ai-media) walkthroughs.
+Select a product in [Tutorials by task](/en/guides/tutorials), then follow the prerequisites, hands-on steps, result checks, and recovery instructions to complete your task. AVG also has two hands-on tutorials: [Assembly for authors](/en/guides/avg-first-game) and [Images and sound](/en/guides/avg-ai-media).
 
 
-Find the task you want to complete:
+Find the guidance for the task you’re working on:
 
-| Task | Read |
+| Task | What to read |
 | --- | --- |
-| Consult old commands for the discontinued group bot | [Historical bot guide](/en/guides/qqbot) |
-| Install plugins, develop with AI and share features | [Plugin Workshop](/en/workshop/) |
-| Connect your model | [Models and APIs](/en/getting-started/model-config) |
-| Import fiction, references, or backups | [Import and references](/en/guides/import) |
+| Look up old commands for the retired group chat bot | [Archived instructions](/en/guides/qqbot) |
+| Install plugins, develop features with AI, and share them | [Plugins and Workshop](/en/workshop/) |
+| Connect your own model | [Model and API configuration](/en/getting-started/model-config) |
+| Import novels, reference materials, or backups | [Imports and reference materials](/en/guides/import) |
 | Understand generation, adoption, retries, and recovery | [AI workflow](/en/guides/ai-workflow) |
 | Save to disk | [Local memory workspace](/en/features/memory-workspace) |
-| Change devices or protect works | [Backup and recovery](/en/guides/backup-restore) |
-| Export finished work and share versions | [Export and delivery](/en/guides/export) |
-| Control model costs | [Costs and tokens](/en/guides/token-cost) |
-| Understand who receives content | [Data and privacy](/en/guides/privacy) |
-| Try prepared stories | [Built-in works](/en/guides/examples) |
-| Resolve errors | [Troubleshooting](/en/guides/troubleshooting) · [FAQ](/en/guides/faq) |
+| Switch devices or protect your work | [Backup and restore](/en/guides/backup-restore) |
+| Export final drafts and versions for sharing | [Export and delivery](/en/guides/export) |
+| Manage model costs | [Costs and tokens](/en/guides/token-cost) |
+| Find out who receives your content | [Data and privacy](/en/guides/privacy) |
+| Try ready-made stories | [Built-in works](/en/guides/examples) |
+| Resolve an error | [Troubleshooting](/en/guides/troubleshooting) · [FAQ](/en/guides/faq) |
 
-New users can begin with the [quick start](/en/getting-started/quick-start).
+If you’re new, start with the [five-minute quick start](/en/getting-started/quick-start).

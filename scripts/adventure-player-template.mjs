@@ -15,6 +15,14 @@ export async function buildAdventurePlayerTemplate({ root, writeAssets = false }
     zip.file(filename, output.type === 'chunk' ? output.code : output.source)
   }
   zip.file('LICENSE.runtime.txt', await fs.readFile(path.join(root, 'LICENSE')))
+  // Self-hosted fonts sit outside the npm packages inspected below.
+  for (const name of (await fs.readdir(path.join(root, 'src/assets/fonts'))).sort()) {
+    if (!name.endsWith('.woff2')) continue
+    const stem = name.slice(0, -'.woff2'.length)
+    if (!zip.filter(relative => relative.startsWith(`assets/${stem}-`) && relative.endsWith('.woff2')).length) continue
+    const license = `${stem}-OFL.txt`
+    zip.file(`font-notices/${license}`, await fs.readFile(path.join(root, 'src/assets/fonts', license)))
+  }
   // Preserve notices for packages that are actually present in the player's
   // bundle. The template contains no author workspace or development assets.
   const packageRoots = new Set()

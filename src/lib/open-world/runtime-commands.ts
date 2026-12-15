@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Product-owned deterministic runtime commands: open-world. */
 import { applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readSessionEvents, replayProductRuntimeEvents, stableJson, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
 import { db } from "../db/schema";
@@ -23,7 +24,7 @@ export async function commitOpenWorldEvolutionTurn(input: {
     input.baseSequence < 0 ||
     !/^[a-f0-9]{64}$/.test(baseStateHash)
   ) {
-    throw new Error("[text-open-world/evolution] 回合命令基线无效。");
+    throw new SfProjectCopyError("/source_e63459fe815211af9af263ef", "[text-open-world/evolution] 回合命令基线无效。");
   }
   const previewSession = await db.productRuntimeSessions.get(input.sessionId);
   if (
@@ -31,12 +32,12 @@ export async function commitOpenWorldEvolutionTurn(input: {
     previewSession.kind !== "text-open-world" ||
     (previewSession.productReleaseId == null && previewSession.productBuildId == null)
   ) {
-    throw new Error("[text-open-world] 当前实例不具备内部状态演化回合能力。");
+    throw new SfProjectCopyError("/source_fa8d9d31a69fdf0660cfa60f", "[text-open-world] 当前实例不具备内部状态演化回合能力。");
   }
   const frozen = await verifyFormalRuntimeSourceV1(previewSession, ["text-open-world"]);
   const openWorldEvolutionContent = frozen.runtimePackage.openWorldEvolution;
   if (!openWorldEvolutionContent) {
-    throw new Error("[text-open-world/evolution] 冻结 Product RuntimePackage 缺少状态演化模块。");
+    throw new SfProjectCopyError("/source_72506fc58019995dce936f4f", "[text-open-world/evolution] 冻结 Product RuntimePackage 缺少状态演化模块。");
   }
   const previewEvents = await readSessionEvents(previewSession);
   const previewState = replayProductRuntimeEvents(
@@ -50,14 +51,14 @@ export async function commitOpenWorldEvolutionTurn(input: {
     !previewState.openWorldEvolution ||
     previewState.openWorldEvolution.contentHash !== frozen.packageHash
   ) {
-    throw new Error("[text-open-world/evolution] 实例冻结状态与 Product Release/Build 不一致。");
+    throw new SfProjectCopyError("/source_3fe30c5526cafadf93991ae8", "[text-open-world/evolution] 实例冻结状态与 Product Release/Build 不一致。");
   }
   if (
     !previewPrior &&
     (previewState.lastSequence !== input.baseSequence ||
       (await hashStateJson(JSON.stringify(previewState))) !== baseStateHash)
   ) {
-    throw new Error("[text-open-world/evolution] 演化状态已变化，请刷新后重试。");
+    throw new SfProjectCopyError("/source_5d1547abd901c89c1d91baba", "[text-open-world/evolution] 演化状态已变化，请刷新后重试。");
   }
   if (!previewPrior) {
     planOpenWorldEvolutionTurn({
@@ -87,7 +88,7 @@ export async function commitOpenWorldEvolutionTurn(input: {
         session.kind !== "text-open-world" ||
         (session.productReleaseId == null && session.productBuildId == null)
       ) {
-        throw new Error("[text-open-world] 当前实例不具备内部状态演化回合能力。");
+        throw new SfProjectCopyError("/source_fa8d9d31a69fdf0660cfa60f", "[text-open-world] 当前实例不具备内部状态演化回合能力。");
       }
       await assertFormalRuntimeSourceUnchangedV1({
         previewSession,
@@ -105,7 +106,7 @@ export async function commitOpenWorldEvolutionTurn(input: {
           stableJson(priorPayload.decisionKeys) !==
             stableJson(input.decisionKeys)
         ) {
-          throw new Error("[text-open-world/evolution] commandId 已被不同回合命令使用。");
+          throw new SfProjectCopyError("/source_5f8fb8aa4fa6bc6e48fb11c4", "[text-open-world/evolution] commandId 已被不同回合命令使用。");
         }
         const turn = Number(priorPayload.turn);
         const ended = events.find(
@@ -114,7 +115,7 @@ export async function commitOpenWorldEvolutionTurn(input: {
             event.type === "open-world-evolution.turn.ended" &&
             Number(parseEventPayload(event).turn) === turn,
         );
-        if (!ended) throw new Error("[text-open-world/evolution] 已提交回合缺少结束事件。");
+        if (!ended) throw new SfProjectCopyError("/source_a5bdb96372b1b7a5e3c05ad3", "[text-open-world/evolution] 已提交回合缺少结束事件。");
         const commandEvents = events.filter(
           (event) =>
             event.sequence >= prior.sequence &&
@@ -125,13 +126,13 @@ export async function commitOpenWorldEvolutionTurn(input: {
           .equals(session.id!)
           .filter((item) => item.throughSequence === ended.sequence)
           .first();
-        if (!checkpoint) throw new Error("[text-open-world/evolution] 已提交回合缺少检查点。");
+        if (!checkpoint) throw new SfProjectCopyError("/source_1c78d972c3c7250158ebb954", "[text-open-world/evolution] 已提交回合缺少检查点。");
         const state = parseProductRuntimeState(checkpoint.stateJson);
         return { events: commandEvents, checkpoint, state };
       }
       assertTextOpenWorldRuntimeNewWorkV1(frozen.runtimePackage, '新增演化回合事件');
       if (session.status !== "active")
-        throw new Error("[text-open-world/evolution] 只有 active 会话可以提交回合。");
+        throw new SfProjectCopyError("/source_0dc1d44eb6a40704d90d57fd", "[text-open-world/evolution] 只有 active 会话可以提交回合。");
       let state = replayProductRuntimeEvents(
         parseProductRuntimeState(session.initialStateJson),
         events,
@@ -142,13 +143,13 @@ export async function commitOpenWorldEvolutionTurn(input: {
         stateHash !== baseStateHash ||
         state.lastSequence !== previewState.lastSequence
       ) {
-        throw new Error("[text-open-world/evolution] 演化状态已变化，请刷新后重试。");
+        throw new SfProjectCopyError("/source_5d1547abd901c89c1d91baba", "[text-open-world/evolution] 演化状态已变化，请刷新后重试。");
       }
       if (
         !state.openWorldEvolution ||
         state.openWorldEvolution.contentHash !== frozen.packageHash
       ) {
-        throw new Error("[text-open-world/evolution] 实例冻结状态与 Product Release/Build 不一致。");
+        throw new SfProjectCopyError("/source_3fe30c5526cafadf93991ae8", "[text-open-world/evolution] 实例冻结状态与 Product Release/Build 不一致。");
       }
       const settledTurn = state.openWorldEvolution.turn;
       const plan = planOpenWorldEvolutionTurn({
@@ -238,14 +239,14 @@ function normalizeOpenWorldCommand(
         command.trigger,
       )
     ) {
-      throw new Error("[text-open-world] 发现触发类型无效。");
+      throw new SfProjectCopyError("/source_2d2930ab6343879a69d35861", "[text-open-world] 发现触发类型无效。");
     }
     return { kind: "draw", trigger: command.trigger };
   }
   if (command.kind === "travel") {
     const edgeKey = command.edgeKey.trim();
     if (!edgeKey || edgeKey.length > 160)
-      throw new Error("[text-open-world] 交通边 key 无效。");
+      throw new SfProjectCopyError("/source_c9fffe1167fe9241770a561c", "[text-open-world] 交通边 key 无效。");
     return { kind: "travel", edgeKey };
   }
   if (command.kind === "quest-decision") {
@@ -255,12 +256,12 @@ function normalizeOpenWorldCommand(
       instanceKey.length > 200 ||
       !["accept", "decline"].includes(command.decision)
     ) {
-      throw new Error("[text-open-world] 任务决策无效。");
+      throw new SfProjectCopyError("/source_1e3755c28dd05e553d8a4c93", "[text-open-world] 任务决策无效。");
     }
     return { kind: "quest-decision", instanceKey, decision: command.decision };
   }
   if (command.kind === "tick") return { kind: "tick" };
-  throw new Error("[text-open-world] 未知开放世界命令。");
+  throw new SfProjectCopyError("/source_60bffb3944eea2bb4e31e4d0", "[text-open-world] 未知开放世界命令。");
 }
 
 function planOpenWorldCommand(input: {
@@ -274,7 +275,7 @@ function planOpenWorldCommand(input: {
     !input.state.adventure ||
     !input.state.openWorldEvolution
   ) {
-    throw new Error("[text-open-world] 实例缺少开放世界、冒险或演化冻结状态。");
+    throw new SfProjectCopyError("/source_7be97284ce63053ca3b41d6e", "[text-open-world] 实例缺少开放世界、冒险或演化冻结状态。");
   }
   const common = {
     content: input.manifest.openWorld,
@@ -330,7 +331,7 @@ export async function commitOpenWorldCommand(input: {
     input.baseSequence < 0 ||
     !/^[a-f0-9]{64}$/.test(baseStateHash)
   ) {
-    throw new Error("[text-open-world] 命令基线无效。");
+    throw new SfProjectCopyError("/source_801f8f4099860f7295944575", "[text-open-world] 命令基线无效。");
   }
   const previewSession = await db.productRuntimeSessions.get(input.sessionId);
   if (
@@ -338,7 +339,7 @@ export async function commitOpenWorldCommand(input: {
     previewSession.kind !== "text-open-world" ||
     (previewSession.productReleaseId == null && previewSession.productBuildId == null)
   ) {
-    throw new Error("[text-open-world] 正式文字开放世界实例不存在。");
+    throw new SfProjectCopyError("/source_799f6ff04e6c21212509795b", "[text-open-world] 正式文字开放世界实例不存在。");
   }
   const [frozen, previewEvents] = await Promise.all([
     verifyFormalRuntimeSourceV1(previewSession, ["text-open-world"]),
@@ -351,7 +352,7 @@ export async function commitOpenWorldCommand(input: {
     !previewManifest.openWorldEvolution ||
     !previewManifest.interaction
   ) {
-    throw new Error("[text-open-world] 冻结 Product RuntimePackage 缺少开放世界模块闭包。");
+    throw new SfProjectCopyError("/source_06e31d195fcfb47cce097363", "[text-open-world] 冻结 Product RuntimePackage 缺少开放世界模块闭包。");
   }
   const previewState = replayProductRuntimeEvents(
     parseProductRuntimeState(previewSession.initialStateJson),
@@ -363,7 +364,7 @@ export async function commitOpenWorldCommand(input: {
     (previewState.lastSequence !== input.baseSequence ||
       (await hashStateJson(JSON.stringify(previewState))) !== baseStateHash)
   ) {
-    throw new Error("[text-open-world] 世界状态已变化，请刷新后重试。");
+    throw new SfProjectCopyError("/source_7631e3e03bd4b3ac973e0e3e", "[text-open-world] 世界状态已变化，请刷新后重试。");
   }
   if (!prior)
     planOpenWorldCommand({
@@ -395,7 +396,7 @@ export async function commitOpenWorldCommand(input: {
         session.kind !== "text-open-world" ||
         (session.productReleaseId == null && session.productBuildId == null)
       ) {
-        throw new Error("[text-open-world] 正式文字开放世界实例不存在。");
+        throw new SfProjectCopyError("/source_799f6ff04e6c21212509795b", "[text-open-world] 正式文字开放世界实例不存在。");
       }
       await assertFormalRuntimeSourceUnchangedV1({
         previewSession,
@@ -412,7 +413,7 @@ export async function commitOpenWorldCommand(input: {
           existing.baseStateHash !== baseStateHash ||
           stableJson(payload.worldCommand) !== stableJson(command)
         ) {
-          throw new Error("[text-open-world] commandId 已被不同命令使用。");
+          throw new SfProjectCopyError("/source_5f9bb85f1146cd1a2a2e2deb", "[text-open-world] commandId 已被不同命令使用。");
         }
         const checkpoint = await db.productRuntimeCheckpoints
           .where("sessionId")
@@ -420,7 +421,7 @@ export async function commitOpenWorldCommand(input: {
           .filter((item) => item.name === checkpointName)
           .first();
         if (!checkpoint || checkpoint.throughSequence < existing.sequence) {
-          throw new Error("[text-open-world] 已提交命令缺少检查点。");
+          throw new SfProjectCopyError("/source_124ed17ef66ab26591e804c9", "[text-open-world] 已提交命令缺少检查点。");
         }
         return {
           events: events.filter(
@@ -434,7 +435,7 @@ export async function commitOpenWorldCommand(input: {
       }
       assertTextOpenWorldRuntimeNewWorkV1(frozen.runtimePackage, '新增开放世界互动事件');
       if (session.status !== "active")
-        throw new Error("[text-open-world] 只有 active 实例可以提交命令。");
+        throw new SfProjectCopyError("/source_b6fe1771ca3c646007e62348", "[text-open-world] 只有 active 实例可以提交命令。");
       let state = replayProductRuntimeEvents(
         parseProductRuntimeState(session.initialStateJson),
         events,
@@ -444,7 +445,7 @@ export async function commitOpenWorldCommand(input: {
         state.lastSequence !== previewState.lastSequence ||
         (await hashStateJson(JSON.stringify(state))) !== baseStateHash
       ) {
-        throw new Error("[text-open-world] 世界状态已变化，请刷新后重试。");
+        throw new SfProjectCopyError("/source_7631e3e03bd4b3ac973e0e3e", "[text-open-world] 世界状态已变化，请刷新后重试。");
       }
       if (
         !state.openWorld ||
@@ -454,7 +455,7 @@ export async function commitOpenWorldCommand(input: {
         state.adventure.contentHash !== frozen.packageHash ||
         state.openWorldEvolution.contentHash !== frozen.packageHash
       ) {
-        throw new Error("[text-open-world] 实例冻结状态与 Product Release/Build 不一致。");
+        throw new SfProjectCopyError("/source_60be2c414258b9c0005d3b14", "[text-open-world] 实例冻结状态与 Product Release/Build 不一致。");
       }
       const plan = planOpenWorldCommand({
         manifest,

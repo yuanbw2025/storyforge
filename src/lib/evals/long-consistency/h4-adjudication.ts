@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy2, captureProjectCopyParameter as sfForwardedParameter } from "../../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { sha256Text } from '../../ai/chapter-memory/text-normalization'
 import { canonicalStringify, hashCanonicalValue } from '../../agent/run/hash'
 import {
@@ -207,14 +210,14 @@ function isoTimestamp(value: unknown, path: string): string {
   const text = readString(value, path, { max: 40 })
   const parsed = Date.parse(text)
   if (!Number.isFinite(parsed) || new Date(parsed).toISOString() !== text) {
-    failSchema('invalid_value', path, '必须是规范 ISO 时间')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_2d718b1d4d67de1cea5ef2bf",'必须是规范 ISO 时间'))
   }
   return text
 }
 
 function rawString(value: unknown, path: string, max: number): string {
   if (typeof value !== 'string' || !value.trim() || value.length > max) {
-    failSchema('invalid_value', path, `必须是长度不超过 ${max} 的非空字符串`)
+    failSchema('invalid_value', path, ((sfForwardedP0) => new SfForwardedCopy2("/source_d41098334a561de3ce003e61",`必须是长度不超过 ${sfForwardedP0} 的非空字符串`,{p0:sfForwardedP0}))(sfForwardedParameter(max)))
   }
   return value
 }
@@ -297,7 +300,7 @@ export function buildH4SubtypeAdjudicationMessagesV1(
   previousFailureCode: string | null = null,
 ): ChatMessage[] {
   const candidates = modelVisibleCandidates(sourceCase)
-  if (!candidates.length) throw new Error('零候选不应调用 subtype adjudicator')
+  if (!candidates.length) throw new SfProjectCopyError("/source_ac020493810a5cc3828fe356", '零候选不应调用 subtype adjudicator')
   const taxonomy = LONG_CONSISTENCY_TAXONOMY_V1.map(entry => ({
     subtype: entry.subtype,
     subtypeLabel: entry.subtypeLabel,
@@ -346,13 +349,13 @@ function parseDecisions(
   try {
     value = JSON.parse(raw)
   } catch {
-    failSchema('invalid_json', 'adjudicationResponse', '必须是单一合法 JSON 对象')
+    failSchema('invalid_json', 'adjudicationResponse', new SfForwardedCopy("/source_db75028c6b07db2888aae41a",'必须是单一合法 JSON 对象'))
   }
   const root = readRecord(value, 'adjudicationResponse')
   const rootKeys = ['schemaVersion', 'decisions'] as const
   assertExactKeys(root, rootKeys, rootKeys, 'adjudicationResponse')
   if (root.schemaVersion !== 1) {
-    failSchema('invalid_value', 'adjudicationResponse.schemaVersion', '仅支持版本 1')
+    failSchema('invalid_value', 'adjudicationResponse.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   }
   const decisions = readArray(root.decisions, 'adjudicationResponse.decisions').map((item, index) => {
     const path = `adjudicationResponse.decisions[${index}]`
@@ -362,7 +365,7 @@ function parseDecisions(
     const verdict = readEnum(record.verdict, H4_SUBTYPE_ADJUDICATION_VERDICTS_V1, `${path}.verdict`)
     let subtype: LongConsistencySubtypeV1 | null
     if (verdict === 'not-conflict') {
-      if (record.subtype !== null) failSchema('invalid_value', `${path}.subtype`, 'not-conflict 必须为 null')
+      if (record.subtype !== null) failSchema('invalid_value', `${path}.subtype`, new SfForwardedCopy("/source_98fc9c02021b6ffc8b124636",'not-conflict 必须为 null'))
       subtype = null
     } else {
       subtype = readEnum(record.subtype, LONG_CONSISTENCY_SUBTYPES_V1, `${path}.subtype`)
@@ -376,7 +379,7 @@ function parseDecisions(
   })
   assertUnique(decisions.map(item => item.candidateId), 'adjudicationResponse.decisions.candidateId')
   if (!sameValue(decisions.map(item => item.candidateId), candidateIds)) {
-    failSchema('invalid_value', 'adjudicationResponse.decisions', '必须按输入顺序逐项覆盖全部 candidateId')
+    failSchema('invalid_value', 'adjudicationResponse.decisions', new SfForwardedCopy("/source_32219a6984206fb0dcd60647",'必须按输入顺序逐项覆盖全部 candidateId'))
   }
   return decisions
 }
@@ -389,7 +392,7 @@ export function deriveH4SubtypeAdjudicatedIssuesV1(
     `candidate-${String(index + 1).padStart(2, '0')}`
   ))
   if (!sameValue(decisions.map(item => item.candidateId), candidateIds)) {
-    throw new Error(`fixture ${sourceCase.fixtureId} 的判类决定与候选不匹配`)
+    throw ((sfErrorP013) => new SfProjectCopyError("/source_d2af6f72f64a5b1dd1de18ad", `fixture ${sfErrorP013} 的判类决定与候选不匹配`, {p0: sfErrorP013}))(`${(sourceCase.fixtureId)}`)
   }
   const issues = decisions.flatMap((decision, index): LongConsistencyIssueV1[] => {
     if (decision.verdict === 'not-conflict' || decision.subtype == null) return []
@@ -431,7 +434,7 @@ function parseDecision(value: unknown, path: string): H4SubtypeAdjudicationDecis
   const verdict = readEnum(record.verdict, H4_SUBTYPE_ADJUDICATION_VERDICTS_V1, `${path}.verdict`)
   let subtype: LongConsistencySubtypeV1 | null
   if (verdict === 'not-conflict') {
-    if (record.subtype !== null) failSchema('invalid_value', `${path}.subtype`, 'not-conflict 必须为 null')
+    if (record.subtype !== null) failSchema('invalid_value', `${path}.subtype`, new SfForwardedCopy("/source_98fc9c02021b6ffc8b124636",'not-conflict 必须为 null'))
     subtype = null
   } else {
     subtype = readEnum(record.subtype, LONG_CONSISTENCY_SUBTYPES_V1, `${path}.subtype`)
@@ -466,12 +469,12 @@ export function parseH4SubtypeAdjudicationArtifactV1(
     'artifactHash',
   ] as const
   assertExactKeys(record, keys, keys, 'artifact')
-  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'artifact.schemaVersion', '仅支持版本 1')
+  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'artifact.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   if (record.artifactType !== H4_SUBTYPE_ADJUDICATION_ARTIFACT_TYPE_V1) {
-    failSchema('invalid_value', 'artifact.artifactType', 'artifact 类型不匹配')
+    failSchema('invalid_value', 'artifact.artifactType', new SfForwardedCopy("/source_dce480c4346b4dec6d500288",'artifact 类型不匹配'))
   }
   if (record.protocolVersion !== H4_SUBTYPE_ADJUDICATION_PROTOCOL_VERSION_V1) {
-    failSchema('unsupported_version', 'artifact.protocolVersion', '判类协议版本不匹配')
+    failSchema('unsupported_version', 'artifact.protocolVersion', new SfForwardedCopy("/source_092f8bda95de821d6c894618",'判类协议版本不匹配'))
   }
   const executionRecord = readRecord(record.execution, 'artifact.execution')
   const executionKeys = ['generator', 'discoveryVerifier', 'adjudicator', 'generatorIdentitySeparated'] as const
@@ -491,7 +494,7 @@ export function parseH4SubtypeAdjudicationArtifactV1(
       modelIdentitySeparated(generator, discoveryVerifier)
       && modelIdentitySeparated(generator, adjudicator)
     )
-  ) failSchema('binding_mismatch', 'artifact.execution.generatorIdentitySeparated', '模型身份分离不匹配')
+  ) failSchema('binding_mismatch', 'artifact.execution.generatorIdentitySeparated', new SfForwardedCopy("/source_2eeed77164e7a5dafff3f7f4",'模型身份分离不匹配'))
 
   const sourceRecord = readRecord(record.source, 'artifact.source')
   const sourceKeys = [
@@ -505,7 +508,7 @@ export function parseH4SubtypeAdjudicationArtifactV1(
   assertExactKeys(sourceRecord, sourceKeys, sourceKeys, 'artifact.source')
   const traceHashes = readArray(sourceRecord.traceHashes, 'artifact.source.traceHashes')
     .map((hash, index) => readHash(hash, `artifact.source.traceHashes[${index}]`))
-  if (!traceHashes.length) failSchema('invalid_value', 'artifact.source.traceHashes', '不得为空')
+  if (!traceHashes.length) failSchema('invalid_value', 'artifact.source.traceHashes', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(traceHashes, 'artifact.source.traceHashes')
   const decisions = readArray(record.decisions, 'artifact.decisions')
     .map((item, index) => parseDecision(item, `artifact.decisions[${index}]`))
@@ -563,7 +566,7 @@ async function createArtifact(input: {
   let call: H4SubtypeAdjudicationArtifactCallV1 | null = null
   if (bindings.length) {
     if (input.rawOutput == null || input.traceHash == null || input.usage == null) {
-      failSchema('missing_field', 'artifact.call', '非空候选必须绑定真实 adjudicator 调用')
+      failSchema('missing_field', 'artifact.call', new SfForwardedCopy("/source_133e728d67dc5de1c18cf21c",'非空候选必须绑定真实 adjudicator 调用'))
     }
     const messages = buildH4SubtypeAdjudicationMessagesV1(input.sourceCase, input.previousFailureCode)
     decisions = parseDecisions(input.rawOutput, candidateIds)
@@ -689,7 +692,7 @@ function parseCallRecord(value: unknown, path: string): H4SubtypeAdjudicationCal
   ] as const
   assertExactKeys(record, keys, keys, path)
   if (record.stage !== 'subtype-adjudication') {
-    failSchema('invalid_value', `${path}.stage`, 'stage 不匹配')
+    failSchema('invalid_value', `${path}.stage`, new SfForwardedCopy("/source_49957fde7c4a7d55436fd6f1",'stage 不匹配'))
   }
   const status = readEnum(record.status, H4_SUBTYPE_ADJUDICATION_CALL_STATUSES_V1, `${path}.status`)
   const outputHash = record.outputHash === null ? null : readHash(record.outputHash, `${path}.outputHash`)
@@ -698,13 +701,13 @@ function parseCallRecord(value: unknown, path: string): H4SubtypeAdjudicationCal
     : readString(record.failureCode, `${path}.failureCode`, { max: 120 })
   const usage = record.usage === null ? null : parseLongConsistencyModelUsageV1(record.usage, `${path}.usage`)
   if (status === 'succeeded' && (outputHash == null || usage == null || failureCode != null)) {
-    failSchema('invalid_value', path, '成功调用必须有 output/usage 且无 failureCode')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_c01a438f9748e5e623595c52",'成功调用必须有 output/usage 且无 failureCode'))
   }
   if (status === 'protocol-failed' && (outputHash == null || usage == null || failureCode == null)) {
-    failSchema('invalid_value', path, '协议失败必须有 output/usage/failureCode')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_c8340878851992c63a4da7a1",'协议失败必须有 output/usage/failureCode'))
   }
   if (status === 'provider-failed' && (outputHash != null || failureCode == null)) {
-    failSchema('invalid_value', path, 'provider 失败不得伪造 output hash')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_57d8f271ca4b8c53e0acccaa",'provider 失败不得伪造 output hash'))
   }
   return {
     fixtureId: readString(record.fixtureId, `${path}.fixtureId`, { max: 160 }),
@@ -781,15 +784,15 @@ export function parseH4SubtypeAdjudicationCheckpointV1(
   const usagePolicy = Object.prototype.hasOwnProperty.call(record, 'usagePolicy')
     ? readEnum(record.usagePolicy, [PROVIDER_USAGE_POLICY_V1], 'checkpoint.usagePolicy')
     : undefined
-  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'checkpoint.schemaVersion', '仅支持版本 1')
+  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'checkpoint.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   if (record.checkpointType !== H4_SUBTYPE_ADJUDICATION_CHECKPOINT_TYPE_V1) {
-    failSchema('invalid_value', 'checkpoint.checkpointType', 'checkpoint 类型不匹配')
+    failSchema('invalid_value', 'checkpoint.checkpointType', new SfForwardedCopy("/source_5ac248dae1d4ab5307675100",'checkpoint 类型不匹配'))
   }
   if (record.runnerVersion !== H4_SUBTYPE_ADJUDICATION_RUNNER_VERSION_V1) {
-    failSchema('unsupported_version', 'checkpoint.runnerVersion', 'runner 版本不匹配')
+    failSchema('unsupported_version', 'checkpoint.runnerVersion', new SfForwardedCopy("/source_8beb4791399738da4af6e554",'runner 版本不匹配'))
   }
   if (record.fixtureVersion !== H4_LONG_CONSISTENCY_FIXTURE_VERSION_V1) {
-    failSchema('unsupported_version', 'checkpoint.fixtureVersion', 'fixture 版本不匹配')
+    failSchema('unsupported_version', 'checkpoint.fixtureVersion', new SfForwardedCopy("/source_987629bb7445dd6d785c0412",'fixture 版本不匹配'))
   }
   const executionRecord = readRecord(record.execution, 'checkpoint.execution')
   const executionKeys = ['generator', 'discoveryVerifier', 'adjudicator', 'generatorIdentitySeparated'] as const
@@ -806,7 +809,7 @@ export function parseH4SubtypeAdjudicationCheckpointV1(
   )
   if (
     separated !== (modelIdentitySeparated(generator, discoveryVerifier) && modelIdentitySeparated(generator, adjudicator))
-  ) failSchema('binding_mismatch', 'checkpoint.execution.generatorIdentitySeparated', '身份分离不匹配')
+  ) failSchema('binding_mismatch', 'checkpoint.execution.generatorIdentitySeparated', new SfForwardedCopy("/source_7a3ca7c8f08c03abc18b4f20",'身份分离不匹配'))
   const fixtureIds = readArray(record.fixtureIds, 'checkpoint.fixtureIds').map((item, index) => (
     readString(item, `checkpoint.fixtureIds[${index}]`, { max: 160 })
   ))
@@ -976,15 +979,15 @@ function terminalFailure(
 
 async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): Promise<void> {
   if (await hashCanonicalValue(checkpointBody(checkpoint)) !== checkpoint.checkpointHash) {
-    throw new Error('H85 checkpoint hash 不匹配')
+    throw new SfProjectCopyError("/source_523eaa68ae89b796ab39d65f", 'H85 checkpoint hash 不匹配')
   }
   if (!await verifyH4LongConsistencyRunCheckpointV1(checkpoint.baseCheckpoint)) {
-    throw new Error('H85 base checkpoint 无法验签')
+    throw new SfProjectCopyError("/source_a3ae76468b13089fd68db6af", 'H85 base checkpoint 无法验签')
   }
   if (
     checkpoint.baseCheckpoint.status !== 'completed'
     || checkpoint.baseCheckpoint.execution.verifier.promptVersion !== LONG_CONSISTENCY_JUDGE_PROMPT_VERSION_V7
-  ) throw new Error('H85 只接受完整 judge v7 base checkpoint')
+  ) throw new SfProjectCopyError("/source_1db86a41d4c76a32c77ea61e", 'H85 只接受完整 judge v7 base checkpoint')
   if (
     checkpoint.baseCheckpointHash !== checkpoint.baseCheckpoint.checkpointHash
     || checkpoint.split !== checkpoint.baseCheckpoint.split
@@ -992,20 +995,20 @@ async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): 
     || !sameValue(checkpoint.fixtureIds, checkpoint.baseCheckpoint.fixtureIds)
     || !sameValue(checkpoint.execution.generator, checkpoint.baseCheckpoint.execution.generator)
     || !sameValue(checkpoint.execution.discoveryVerifier, checkpoint.baseCheckpoint.execution.verifier)
-  ) throw new Error('H85 base lineage 不匹配')
+  ) throw new SfProjectCopyError("/source_4e8d6315d62834cff9a4d1eb", 'H85 base lineage 不匹配')
   if (
     checkpoint.execution.adjudicator.promptVersion !== H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1
     || !checkpoint.execution.generatorIdentitySeparated
-  ) throw new Error('H85 adjudicator 执行身份不匹配')
+  ) throw new SfProjectCopyError("/source_8e68f894b96c1d206c1f1f7e", 'H85 adjudicator 执行身份不匹配')
   if (
     checkpoint.maxAttemptsPerFixture > 2
     || checkpoint.attempts.length !== checkpoint.fixtureIds.length
     || checkpoint.attempts.some((item, index) => (
       item.fixtureId !== checkpoint.fixtureIds[index]
     ))
-  ) throw new Error('H85 attempts 超出冻结边界')
+  ) throw new SfProjectCopyError("/source_3049aff51dff6b9648655bac", 'H85 attempts 超出冻结边界')
   if (checkpoint.completed.some((item, index) => item.fixtureId !== checkpoint.fixtureIds[index])) {
-    throw new Error('H85 completed 必须是 fixture 有序前缀')
+    throw new SfProjectCopyError("/source_7278f2655dab15e8ea3ba83d", 'H85 completed 必须是 fixture 有序前缀')
   }
   assertUnique(checkpoint.completed.map(item => item.fixtureId), 'checkpoint.completed.fixtureId')
   assertUnique(checkpoint.calls.map(item => item.traceHash), 'checkpoint.calls.traceHash')
@@ -1017,14 +1020,14 @@ async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): 
     checkpoint.calls.map(item => [`${item.fixtureId}\u0000${item.attempt}`, item]),
   )
   if (failureByKey.size !== checkpoint.failures.length || callByKey.size !== checkpoint.calls.length) {
-    throw new Error('H85 failure/call attempt 不得重复')
+    throw new SfProjectCopyError("/source_f66938ce9db10c96c6b34dc1", 'H85 failure/call attempt 不得重复')
   }
   for (const fixtureId of checkpoint.fixtureIds) {
     const protocolFailureCount = checkpoint.calls.filter(call => (
       call.fixtureId === fixtureId && call.status === 'protocol-failed'
     )).length
     if (protocolFailureCount > checkpoint.maxAttemptsPerFixture) {
-      throw new Error(`H85 protocol failures ${fixtureId} 超出冻结边界`)
+      throw ((sfErrorP012) => new SfProjectCopyError("/source_65bf0fc3be30ff48ffba77ff", `H85 protocol failures ${sfErrorP012} 超出冻结边界`, {p0: sfErrorP012}))(`${(fixtureId)}`)
     }
   }
   for (const [index, fixtureId] of checkpoint.fixtureIds.entries()) {
@@ -1036,13 +1039,13 @@ async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): 
       if (
         completed.artifact.runId !== `${checkpoint.runId}:${fixtureId}`
         || completed.artifact.codeRevision !== checkpoint.codeRevision
-      ) throw new Error(`H85 完成项 ${fixtureId} 的 run/code 绑定不匹配`)
+      ) throw ((sfErrorP011) => new SfProjectCopyError("/source_2a870a68c980e0769a9756bf", `H85 完成项 ${sfErrorP011} 的 run/code 绑定不匹配`, {p0: sfErrorP011}))(`${(fixtureId)}`)
       if (candidateCount === 0) {
         if (attemptCount !== 0 || completed.attempts !== 0 || completed.rawAdjudicationOutput !== null) {
-          throw new Error(`H85 零候选 ${fixtureId} 不得伪造模型调用`)
+          throw ((sfErrorP010) => new SfProjectCopyError("/source_662f0659fdf8e668c28d43ff", `H85 零候选 ${sfErrorP010} 不得伪造模型调用`, {p0: sfErrorP010}))(`${(fixtureId)}`)
         }
       } else if (attemptCount !== completed.attempts || attemptCount < 1) {
-        throw new Error(`H85 完成项 ${fixtureId} attempts 不匹配`)
+        throw ((sfErrorP09) => new SfProjectCopyError("/source_77d706a6c520e7896cae5b26", `H85 完成项 ${sfErrorP09} attempts 不匹配`, {p0: sfErrorP09}))(`${(fixtureId)}`)
       }
       const previousFailureCode = completed.attempts > 1
         ? failureByKey.get(`${fixtureId}\u0000${completed.attempts - 1}`)?.code ?? null
@@ -1053,7 +1056,7 @@ async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): 
         rawOutput: completed.rawAdjudicationOutput,
         attempt: completed.attempts,
         previousFailureCode,
-      })) throw new Error(`H85 artifact ${fixtureId} 无法验签`)
+      })) throw ((sfErrorP08) => new SfProjectCopyError("/source_4424ae5a59dbe1aff4cae409", `H85 artifact ${sfErrorP08} 无法验签`, {p0: sfErrorP08}))(`${(fixtureId)}`)
       if (candidateCount > 0) {
         const call = callByKey.get(`${fixtureId}\u0000${completed.attempts}`)
         if (
@@ -1065,10 +1068,10 @@ async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): 
             outputHash: call.outputHash,
             usage: call.usage,
           })
-        ) throw new Error(`H85 成功调用 ${fixtureId} 与 artifact 不匹配`)
+        ) throw ((sfErrorP07) => new SfProjectCopyError("/source_0ca696b1467cff156015f1fc", `H85 成功调用 ${sfErrorP07} 与 artifact 不匹配`, {p0: sfErrorP07}))(`${(fixtureId)}`)
       }
     } else if (index < checkpoint.completed.length) {
-      throw new Error('H85 completed 顺序损坏')
+      throw new SfProjectCopyError("/source_7f5a90b6db7602c27b499cb2", 'H85 completed 顺序损坏')
     }
     const successfulAttempt = completed?.fixtureId === fixtureId && candidateCount > 0
       ? completed.attempts
@@ -1077,7 +1080,7 @@ async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): 
       const key = `${fixtureId}\u0000${attempt}`
       const call = callByKey.get(key)
       if (!call || !sameValue(call.model, checkpoint.execution.adjudicator)) {
-        throw new Error(`H85 缺少调用记录 ${key}`)
+        throw ((sfErrorP06) => new SfProjectCopyError("/source_3f5c85f5014c91df5409ebf6", `H85 缺少调用记录 ${sfErrorP06}`, {p0: sfErrorP06}))(`${(key)}`)
       }
       const expectedTraceHash = await hashCanonicalValue({
         runnerVersion: H4_SUBTYPE_ADJUDICATION_RUNNER_VERSION_V1,
@@ -1087,45 +1090,45 @@ async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): 
         stage: 'subtype-adjudication',
         model: checkpoint.execution.adjudicator,
       })
-      if (call.traceHash !== expectedTraceHash) throw new Error(`H85 trace ${key} 不匹配`)
+      if (call.traceHash !== expectedTraceHash) throw ((sfErrorP05) => new SfProjectCopyError("/source_611cbdde26837ea8655b0112", `H85 trace ${sfErrorP05} 不匹配`, {p0: sfErrorP05}))(`${(key)}`)
       const previousFailureCode = attempt > 1 ? failureByKey.get(`${fixtureId}\u0000${attempt - 1}`)?.code ?? null : null
       const messages = buildH4SubtypeAdjudicationMessagesV1(baseCase, previousFailureCode)
-      if (call.inputHash !== await hashCanonicalValue(messages)) throw new Error(`H85 input hash ${key} 不匹配`)
+      if (call.inputHash !== await hashCanonicalValue(messages)) throw ((sfErrorP04) => new SfProjectCopyError("/source_0a6b4bbcc33b1923e75e8097", `H85 input hash ${sfErrorP04} 不匹配`, {p0: sfErrorP04}))(`${(key)}`)
       const isSuccess = attempt === successfulAttempt
       const failure = failureByKey.get(key)
       if (isSuccess ? call.status !== 'succeeded' || failure != null : call.status === 'succeeded' || !failure) {
-        throw new Error(`H85 call/failure ${key} 不匹配`)
+        throw ((sfErrorP03) => new SfProjectCopyError("/source_cafac9cb75acd5c8e98f1faf", `H85 call/failure ${sfErrorP03} 不匹配`, {p0: sfErrorP03}))(`${(key)}`)
       }
       if (failure && (
         failure.traceHash !== call.traceHash
         || failure.code !== call.failureCode
         || !sameValue(failure.usage, call.usage)
       )) {
-        throw new Error(`H85 failure usage ${key} 不匹配`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_6dad4dc3b999e05f94ea0156", `H85 failure usage ${sfErrorP02} 不匹配`, {p0: sfErrorP02}))(`${(key)}`)
       }
     }
   }
   if (checkpoint.calls.length !== checkpoint.attempts.reduce((sum, item) => sum + item.count, 0)) {
-    throw new Error('H85 调用数不得隐藏在 attempt 内')
+    throw new SfProjectCopyError("/source_e72d3ae2ab4e967803e01af5", 'H85 调用数不得隐藏在 attempt 内')
   }
   if (checkpoint.usagePolicy === undefined && (checkpoint.baseCheckpoint.usagePolicy !== undefined
     || checkpoint.calls.some(call => call.usage?.provenance))) {
-    throw new Error('H85 checkpoint 含新版用量来源却缺少用量策略')
+    throw new SfProjectCopyError("/source_92a0f37a439854cf82d0a3ef", 'H85 checkpoint 含新版用量来源却缺少用量策略')
   }
   if (!sameValue(aggregateUsage(checkpoint.calls, checkpoint.usagePolicy === PROVIDER_USAGE_POLICY_V1), checkpoint.usage)) {
-    throw new Error('H85 usage 无法从逐调用记录重算')
+    throw new SfProjectCopyError("/source_50441079e07ddb0427cfc1e5", 'H85 usage 无法从逐调用记录重算')
   }
   if (checkpoint.status === 'completed' && checkpoint.completed.length !== checkpoint.fixtureIds.length) {
-    throw new Error('H85 伪造 completed')
+    throw new SfProjectCopyError("/source_aef13573fe3cf6e685eba041", 'H85 伪造 completed')
   }
   if (checkpoint.status === 'completed' && budgetOvershot(checkpoint.usage, checkpoint.budget)) {
-    throw new Error('H85 completed 超出预算')
+    throw new SfProjectCopyError("/source_5e3b28cb3d193ef4f17e92f4", 'H85 completed 超出预算')
   }
   if (checkpoint.status === 'running' && checkpoint.completed.length === checkpoint.fixtureIds.length) {
-    throw new Error('H85 全部完成却仍 running')
+    throw new SfProjectCopyError("/source_08c91c769b4a4a6f6685c54e", 'H85 全部完成却仍 running')
   }
   if (checkpoint.status === 'failed' && checkpoint.failures.length === 0) {
-    throw new Error('H85 failed 缺少失败证据')
+    throw new SfProjectCopyError("/source_e068c278cc22027588c1cb03", 'H85 failed 缺少失败证据')
   }
   const currentIndex = checkpoint.completed.length
   const currentFixtureId = checkpoint.fixtureIds[currentIndex]
@@ -1152,7 +1155,7 @@ async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): 
         currentCall?.status === 'protocol-failed',
       )
     )
-  ) throw new Error('H85 failed 与终止条件不匹配')
+  ) throw new SfProjectCopyError("/source_5e82c22771aabbe364a62e97", 'H85 failed 与终止条件不匹配')
   if (
     checkpoint.status === 'provider-blocked'
     && (
@@ -1160,7 +1163,7 @@ async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): 
       || currentCall?.status !== 'provider-failed'
       || !retryLaterFailure(currentFailure)
     )
-  ) throw new Error('H85 provider-blocked 缺少可恢复 provider 失败证据')
+  ) throw new SfProjectCopyError("/source_6b3f9c262c96f3ff1f5d07ae", 'H85 provider-blocked 缺少可恢复 provider 失败证据')
   if (
     checkpoint.status === 'running'
     && currentFailure
@@ -1170,9 +1173,9 @@ async function assertCheckpoint(checkpoint: H4SubtypeAdjudicationCheckpointV1): 
       checkpoint.maxAttemptsPerFixture,
       currentCall?.status === 'protocol-failed',
     )
-  ) throw new Error('H85 running 已满足终止条件')
+  ) throw new SfProjectCopyError("/source_63798d95c5d45cd8fae76d7b", 'H85 running 已满足终止条件')
   if (checkpoint.status === 'budget-exhausted' && !budgetExceeded(checkpoint.usage, checkpoint.budget)) {
-    throw new Error('H85 budget-exhausted 缺少预算证据')
+    throw new SfProjectCopyError("/source_ca9083d3181800438ef36558", 'H85 budget-exhausted 缺少预算证据')
   }
 }
 
@@ -1189,7 +1192,7 @@ export async function verifyH4SubtypeAdjudicationCheckpointV1(value: unknown): P
 export async function exportH4SubtypeAdjudicationCheckpointV1(value: unknown): Promise<string> {
   const checkpoint = parseH4SubtypeAdjudicationCheckpointV1(value)
   if (!await verifyH4SubtypeAdjudicationCheckpointV1(checkpoint)) {
-    throw new Error('H85 checkpoint 完整性验证失败，拒绝导出')
+    throw new SfProjectCopyError("/source_8e2fcae2235c21003b58b513", 'H85 checkpoint 完整性验证失败，拒绝导出')
   }
   return JSON.stringify(checkpoint, null, 2)
 }
@@ -1201,11 +1204,11 @@ export async function importH4SubtypeAdjudicationCheckpointV1(
   try {
     value = JSON.parse(raw)
   } catch {
-    throw new Error('H85 checkpoint 不是有效 JSON')
+    throw new SfProjectCopyError("/source_da3677f58f21944d59bd5713", 'H85 checkpoint 不是有效 JSON')
   }
   const checkpoint = parseH4SubtypeAdjudicationCheckpointV1(value)
   if (!await verifyH4SubtypeAdjudicationCheckpointV1(checkpoint)) {
-    throw new Error('H85 checkpoint 完整性验证失败，拒绝导入')
+    throw new SfProjectCopyError("/source_964b312892af7dc5cdde17e1", 'H85 checkpoint 完整性验证失败，拒绝导入')
   }
   return checkpoint
 }
@@ -1231,22 +1234,22 @@ async function initialCheckpoint(
 ): Promise<H4SubtypeAdjudicationCheckpointV1> {
   const baseCheckpoint = parseH4LongConsistencyRunCheckpointV1(input.baseCheckpoint)
   if (!await verifyH4LongConsistencyRunCheckpointV1(baseCheckpoint)) {
-    throw new Error('H85 base checkpoint 无法通过完整性验证')
+    throw new SfProjectCopyError("/source_a415a9e38147d78bd32a84d6", 'H85 base checkpoint 无法通过完整性验证')
   }
   if (
     baseCheckpoint.status !== 'completed'
     || baseCheckpoint.execution.verifier.promptVersion !== LONG_CONSISTENCY_JUDGE_PROMPT_VERSION_V7
-  ) throw new Error('H85 只接受完成的 judge v7 base checkpoint')
+  ) throw new SfProjectCopyError("/source_782395f8f39e8790ae3eb704", 'H85 只接受完成的 judge v7 base checkpoint')
   const adjudicator = parseModelBinding(input.adjudicator, 'adjudicator')
   if (adjudicator.promptVersion !== H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1) {
-    throw new Error(`H85 adjudicator promptVersion 必须是 ${H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_121a08dc3b8b86f6b6429d75", `H85 adjudicator promptVersion 必须是 ${sfErrorP0}`, {p0: sfErrorP0}))(`${(H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1)}`)
   }
   if (!modelIdentitySeparated(baseCheckpoint.execution.generator, adjudicator)) {
-    throw new Error('H85 adjudicator 必须与静态 generator 身份分离')
+    throw new SfProjectCopyError("/source_f3a9730119db5335a2c4e85e", 'H85 adjudicator 必须与静态 generator 身份分离')
   }
   const maxAttemptsPerFixture = input.maxAttemptsPerFixture ?? 2
   if (!Number.isInteger(maxAttemptsPerFixture) || maxAttemptsPerFixture < 1 || maxAttemptsPerFixture > 2) {
-    throw new Error('H85 maxAttemptsPerFixture 必须在 1 到 2 之间')
+    throw new SfProjectCopyError("/source_1c7478ad1e9bfac40d464090", 'H85 maxAttemptsPerFixture 必须在 1 到 2 之间')
   }
   const timestamp = new Date(input.now?.() ?? Date.now()).toISOString()
   return await signCheckpoint({
@@ -1306,14 +1309,14 @@ async function resumeCheckpoint(
     || checkpoint.codeRevision !== input.codeRevision
     || checkpoint.baseCheckpointHash !== baseCheckpoint.checkpointHash
     || !sameValue(checkpoint.execution.adjudicator, input.adjudicator)
-  ) throw new Error('H85 resume 参数与冻结契约不一致')
+  ) throw new SfProjectCopyError("/source_1a51945727be858ae3c78319", 'H85 resume 参数与冻结契约不一致')
   if (
     input.maxAttemptsPerFixture != null
     && input.maxAttemptsPerFixture !== checkpoint.maxAttemptsPerFixture
-  ) throw new Error('H85 resume maxAttemptsPerFixture 不一致')
+  ) throw new SfProjectCopyError("/source_58f98d54d13c353750cc89a6", 'H85 resume maxAttemptsPerFixture 不一致')
   if (input.budget) {
     const budget = resolvedBudget(checkpoint.fixtureIds.length, checkpoint.maxAttemptsPerFixture, input.budget)
-    if (!sameValue(budget, checkpoint.budget)) throw new Error('H85 resume budget 不一致')
+    if (!sameValue(budget, checkpoint.budget)) throw new SfProjectCopyError("/source_d93725c7717633cbf97af07b", 'H85 resume budget 不一致')
   }
   return checkpoint
 }
@@ -1413,7 +1416,7 @@ export async function runH4SubtypeAdjudicationV1(
           traceHash,
         })
         if (typeof response.output !== 'string') {
-          failSchema('invalid_type', 'adjudicationResponse', 'adjudicator 必须返回字符串')
+          failSchema('invalid_type', 'adjudicationResponse', new SfForwardedCopy("/source_d49c9e3d2eadfe6a86d7cc2f",'adjudicator 必须返回字符串'))
         }
         rawOutput = response.output
         callUsage = normalizeLongConsistencyCallUsageV1({

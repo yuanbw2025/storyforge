@@ -1,9 +1,13 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { createNativeFetch, type NativeHttp } from './android-fetch'
 
 /** Only existing model endpoints use native HTTP. Assets, fixed local proxies,
  * telemetry, downloads and all ordinary browser builds retain their transport. */
 export function createDesktopFetch(native: NativeHttp, browserFetch: typeof fetch, origin: string): typeof fetch {
-  const nativeFetch = createNativeFetch(native, browserFetch, origin, { label: '桌面端', allowHttp: true })
+  const nativeFetch = createNativeFetch(native, browserFetch, origin, {
+    get label() { return getProjectCopy().text('/source_a3dc386f84de1e1f71fce395') },
+    allowHttp: true,
+  })
   return (input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input), origin)
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
@@ -12,7 +16,7 @@ export function createDesktopFetch(native: NativeHttp, browserFetch: typeof fetc
       if (headers.get('x-storyforge-image-adapter') !== 'work-cover-b64-sync-v1' || method !== 'POST'
         || url.protocol !== 'https:' || url.hostname !== 'apihub.agnes-ai.com' || url.port
         || url.pathname !== '/v1/images/generations' || /[?#]/.test(url.href) || url.username || url.password)
-        throw new TypeError('桌面封面图片请求不符合已登记的同步协议。')
+        throw new TypeError(getProjectCopy().text('/source_b7d9003cbaefe5862da260c1'))
       return nativeFetch(input, init)
     }
     if (url.origin !== origin && ['https:', 'http:'].includes(url.protocol) && ['GET', 'POST'].includes(method)

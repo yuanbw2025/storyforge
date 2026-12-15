@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenDiscoveryEffectTemplatesV1 } from './open-discovery-effect-templates'
 import { ttrpgOpenSessionSituationDiscoveryPolicyV1 } from './open-session-situation-catalog'
 export { ttrpgOpenDiscoveryEffectTemplatesV1 } from './open-discovery-effect-templates'
@@ -23,10 +24,10 @@ export function settleTtrpgOpenKnowledgeV1(input: {
   state: ProductRuntimeState; operation: TtrpgOpenOperationV1; ruleReceipt: TtrpgOpenRuleReceiptV1;
   sequence: number; commandId: string; knowledgeKey: string;
 }): { state: ProductRuntimeState; settlement: TtrpgOpenKnowledgeSettlementV1 } {
-  const plan = input.operation.plan.discoveryPlan ?? p.fail('结算缺少冻结知识发现计划')
+  const plan = input.operation.plan.discoveryPlan ?? p.fail(new SfForwardedCopy("/source_91b5d459d502ca6d652caf4e",'结算缺少冻结知识发现计划'))
   const { runtime, evidence } = assertTtrpgOpenDiscoveryPathV1(input.state, plan)
   if (input.ruleReceipt.operationKey !== input.operation.operationKey || input.ruleReceipt.frozenPlanHash !== input.operation.planHash
-    || input.ruleReceipt.sourceRef.sessionKey !== runtime.sessionKey || input.ruleReceipt.sourceRef.sequence >= input.sequence) p.fail('知识结算必须引用真实本地规则/继承回执')
+    || input.ruleReceipt.sourceRef.sessionKey !== runtime.sessionKey || input.ruleReceipt.sourceRef.sequence >= input.sequence) p.fail(new SfForwardedCopy("/source_edf8a452f2e00f3372ff3cfc",'知识结算必须引用真实本地规则/继承回执'))
   const passed = input.ruleReceipt.result.outcome === 'automatic' || ttrpgDegreeSucceededV2(input.ruleReceipt.result.outcome)
   const discovered = passed || evidence.discoveryPolicy.failForwardEffectPlanRef !== null
   const templates = ttrpgOpenDiscoveryEffectTemplatesV1(input.operation, input.ruleReceipt)
@@ -35,11 +36,11 @@ export function settleTtrpgOpenKnowledgeV1(input: {
   for (const template of templates) {
     const choice = input.operation.discoveryChoices?.find(c => c.templateKey === template.planKey)
     const primitives = template.alternatives.length ? template.alternatives.find(a => a.alternativeKey === choice?.alternativeKey)?.effects : template.effects
-    if (!primitives || (choice && (choice.selectionRef.sessionKey !== runtime.sessionKey || choice.selectionRef.sequence >= input.sequence))) p.fail('发现后果选项必须先有独立真人选择，不能默认选择第一项')
+    if (!primitives || (choice && (choice.selectionRef.sessionKey !== runtime.sessionKey || choice.selectionRef.sequence >= input.sequence))) p.fail(new SfForwardedCopy("/source_3dc46e56cce8861185768b5a",'发现后果选项必须先有独立真人选择，不能默认选择第一项'))
     const bindings = plan.request.effectBindings[template.planKey]
     const effects: TtrpgEffectPrimitiveV2[] = primitives.flatMap(effect => {
       if (effect.family === 'knowledge') return [] // The single knowledge owner below commits only the frozen public fields.
-      if (effect.family === 'story' && effect.operation !== 'location.set') p.fail('发现后果仍缺少对应正式 owner')
+      if (effect.family === 'story' && effect.operation !== 'location.set') p.fail(new SfForwardedCopy("/source_3b0196fb98601a81c2e68f78",'发现后果仍缺少对应正式 owner'))
       const targetRef = effect.targetRef.startsWith('parameter:') ? bindings[effect.targetRef.slice(10)] : effect.targetRef
       return targetRef === null ? [] : [{ ...effect, targetRef }]
     })
@@ -57,7 +58,7 @@ export function settleTtrpgOpenKnowledgeV1(input: {
     recipientActorKeys: plan.recipientActorKeys, publicFieldsHash: plan.publicFieldsHash, reliability: 'observed' }) : null
   if (knowledge) {
     const run = state.ttrpg!.openRun as typeof runtime.openRun
-    if (!run || run.knowledge.some(entry => entry.knowledgeKey === knowledge.knowledgeKey)) p.fail('知识发现身份重复或运行 owner 不存在')
+    if (!run || run.knowledge.some(entry => entry.knowledgeKey === knowledge.knowledgeKey)) p.fail(new SfForwardedCopy("/source_c5ab3f25d814c5bdeefa134f",'知识发现身份重复或运行 owner 不存在'))
     run.knowledge.push(knowledge)
     const instance = run.situations.active.find(instance => instance.situationKey === plan.request.situationKey)!
     if (!instance.discoveredEvidenceRefs.includes(evidence.clueRef)) instance.discoveredEvidenceRefs.push(evidence.clueRef)
@@ -65,5 +66,5 @@ export function settleTtrpgOpenKnowledgeV1(input: {
   return { state, settlement: { outcome: discovered ? 'discovered' : 'not-discovered', effectPlans, knowledge } }
 }
 export function assertTtrpgOpenKnowledgeSettlementEqualV1(actual: unknown, expected: TtrpgOpenKnowledgeSettlementV1): void {
-  if (stable(actual) !== stable(expected)) p.fail('知识、代价或接收者不是冻结路径与真实检定结果的确定性结算')
+  if (stable(actual) !== stable(expected)) p.fail(new SfForwardedCopy("/source_9ce18a84c0f38f457bcbed9b",'知识、代价或接收者不是冻结路径与真实检定结果的确定性结算'))
 }

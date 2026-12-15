@@ -1,4 +1,10 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../../i18n/project-copy'
 import Dexie, { type Transaction } from 'dexie'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
@@ -59,6 +65,8 @@ async function assertForeshadowDecision(snapshot: AgentRunSnapshotV1, candidateH
 }
 
 export interface ForeshadowSuggestionRequestV1 {
+  /** Existing V1 checkpoints used the original Chinese context. */
+  instructionLocale?: LangCode
   worldGroupId: number | null
   parameterValues: Record<string, unknown>
   systemOverride: string | null
@@ -130,10 +138,10 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP03}字段不在允许闭集。`, {p0: sfErrorP03}))(sfCopyParameter(label))
   }
 }
 
@@ -146,6 +154,7 @@ function normalizedRequest(input: {
   options?: RunOptions
 }): ForeshadowSuggestionRequestV1 {
   return {
+    instructionLocale: input.options?.locale ?? getLang(),
     worldGroupId: input.worldGroupId,
     parameterValues: { ...(input.options?.parameterValues ?? {}) },
     systemOverride: input.options?.overrides?.systemPrompt ?? null,
@@ -153,7 +162,7 @@ function normalizedRequest(input: {
   }
 }
 
-function promptOptions(request: ForeshadowSuggestionRequestV1): RunOptions | undefined {
+function promptOptions(request: ForeshadowSuggestionRequestV1): RunOptions {
   const parameterValues = Object.keys(request.parameterValues).length ? request.parameterValues : undefined
   const overrides = request.systemOverride != null || request.userOverride != null
     ? {
@@ -161,7 +170,7 @@ function promptOptions(request: ForeshadowSuggestionRequestV1): RunOptions | und
         userPromptTemplate: request.userOverride ?? undefined,
       }
     : undefined
-  return parameterValues || overrides ? { parameterValues, overrides } : undefined
+  return { locale: request.instructionLocale ?? 'zh-CN', parameterValues, overrides }
 }
 
 async function append(
@@ -194,13 +203,12 @@ function contextInput(assembled: Awaited<ReturnType<typeof assembleContext>>) {
 function upstreamContextInput(assembled: Awaited<ReturnType<typeof assembleContext>>) {
   const excluded = new Set(['foreshadowSuggestionBaseline'])
   const evidence = (assembled.sourceEvidence ?? []).filter(item => !excluded.has(item.key))
-  const excludedLabels = new Set(['伏笔建议正式基线'])
   return {
     included: assembled.included.filter(key => !excluded.has(key)),
     omitted: assembled.omitted.filter(key => !excluded.has(key)),
     trimmed: assembled.trimmed.filter(key => !excluded.has(key)),
     segments: assembled.segments
-      .filter(segment => !excludedLabels.has(segment.label))
+      .filter((_, index) => !excluded.has(assembled.included[index]))
       .map(segment => ({ label: segment.label, content: segment.content })),
     sourceEvidence: evidence,
   }
@@ -209,21 +217,21 @@ function upstreamContextInput(assembled: Awaited<ReturnType<typeof assembleConte
 function registeredSegment(
   assembled: Awaited<ReturnType<typeof assembleContext>>,
   key: string,
-  label: string,
 ): string {
   const evidence = assembled.sourceEvidence?.find(item => item.key === key)
-  const segment = assembled.segments.find(item => item.label === label)
+  const segment = assembled.segments[assembled.included.indexOf(key)]
   if (!segment || evidence?.status !== 'included' || evidence.delivery !== 'full') {
-    throw new Error(`伏笔建议登记来源 ${key} 未无损进入 Context Gateway。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_8ff1b1677fe867f3b54df3e7", `伏笔建议登记来源 ${sfErrorP02} 未无损进入 Context Gateway。`, {p0: sfErrorP02}))(`${(key)}`)
   }
   return segment.content
 }
 
-function assembleForeshadowSuggestionContext(scope: WorkspaceScope, worldGroupId: number | null) {
+function assembleForeshadowSuggestionContext(scope: WorkspaceScope, request: ForeshadowSuggestionRequestV1) {
   return assembleContext({
     projectId: scope.projectId,
     scope,
-    worldGroupId,
+    locale: request.instructionLocale ?? 'zh-CN',
+    worldGroupId: request.worldGroupId,
     sourceKeys: [...FORESHADOW_SUGGESTION_CONTEXT_SOURCE_KEYS_V1],
     inputBudgetMaxTokens: 130_000,
   })
@@ -233,26 +241,24 @@ async function prepareInput(
   scope: WorkspaceScope,
   request: ForeshadowSuggestionRequestV1,
 ): Promise<PreparedInputV1> {
+  const locale = request.instructionLocale ?? 'zh-CN'
   const [baseline, assembled] = await Promise.all([
     readForeshadowSuggestionBaselineV1({ scope, worldGroupId: request.worldGroupId }),
-    assembleForeshadowSuggestionContext(scope, request.worldGroupId),
+    assembleForeshadowSuggestionContext(scope, request),
+    prepareBuiltinPromptLocale(locale),
   ])
-  const baselineContext = registeredSegment(
-    assembled,
-    'foreshadowSuggestionBaseline',
-    '伏笔建议正式基线',
-  )
-  if (baselineContext !== formatForeshadowSuggestionBaselineV1(baseline)) {
-    throw new Error('伏笔建议登记 baseline 在读取期间变化；未调用模型，请重试。')
+  const baselineContext = registeredSegment(assembled, 'foreshadowSuggestionBaseline')
+  if (baselineContext !== formatForeshadowSuggestionBaselineV1(baseline, locale)) {
+    throw new SfProjectCopyError("/source_ab9f7fbcfb99443ddae929b7", '伏笔建议登记 baseline 在读取期间变化；未调用模型，请重试。')
   }
-  const characterContext = assembled.segments.find(segment => segment.label === '角色档案')?.content ?? ''
+  const characterContext = assembled.segments[assembled.included.indexOf('characters')]?.content ?? ''
   const worldContext = assembled.segments
-    .filter(segment => segment.label !== '角色档案' && segment.label !== '伏笔建议正式基线')
+    .filter((_, i) => assembled.included[i] !== 'characters' && assembled.included[i] !== 'foreshadowSuggestionBaseline')
     .map(segment => segment.content)
     .join('\n\n')
   const messages = buildForeshadowSuggestionMessagesV1({
     projectName: baseline.work.title,
-    genre: baseline.work.genres.join('、'),
+    genre: baseline.work.genres.join(locale === 'zh-CN' ? '、' : ', '),
     worldContext,
     characterContext,
     existingForeshadows: baselineContext,
@@ -261,7 +267,7 @@ async function prepareInput(
   const modelInput = messages.map(message => message.content).join('\n')
   const missingSegment = assembled.segments.find(segment => !modelInput.includes(segment.content))
   if (missingSegment) {
-    throw new Error(`伏笔建议登记来源“${missingSegment.label}”未实际进入模型 Prompt。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_2f00f0c6ae64630e5783f2ed", `伏笔建议登记来源“${sfErrorP0}”未实际进入模型 Prompt。`, {p0: sfErrorP0}))(`${(missingSegment.label)}`)
   }
   return {
     baseline,
@@ -270,7 +276,7 @@ async function prepareInput(
     contextInputHash: await hashCanonicalValue(contextInput(assembled)),
     upstreamContextHash: await hashCanonicalValue(upstreamContextInput(assembled)),
     messages,
-    promptTemplateHash: await hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1()),
+    promptTemplateHash: await hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1(locale)),
     promptHash: await hashCanonicalValue(messages),
   }
 }
@@ -279,7 +285,7 @@ function contract(scope: WorkspaceScope, request: ForeshadowSuggestionRequestV1)
   const skill = getAgentSkillV1('outline.foreshadow-suggestions', 'outline')
   return {
     version: 1 as const,
-    objective: '根据当前 Work 的登记设定生成可选择的新伏笔规划候选',
+    objective: projectCopyTranslator(request.instructionLocale ?? 'zh-CN').text('/source_c63df8dda40674e53c97fdef'),
     workflowKind: 'plan-execute' as const,
     scope: { projectId: scope.projectId, worldGroupId: request.worldGroupId },
     permissions: {
@@ -330,73 +336,75 @@ function isForeshadowSuggestionRun(contractJson: unknown): boolean {
 }
 
 function assertRequest(value: unknown): asserts value is ForeshadowSuggestionRequestV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('伏笔建议请求无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_c265f1c95c547e1ce98e44bd", '伏笔建议请求无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['worldGroupId', 'parameterValues', 'systemOverride', 'userOverride'], '伏笔建议请求 ')
+  const keys = ['worldGroupId', 'parameterValues', 'systemOverride', 'userOverride']
+  if (isLangCode(row.instructionLocale)) keys.push('instructionLocale')
+  exactKeys(row, keys, new SfProjectCopyText("/source_826ba8ed094a014ab74fd05d",'伏笔建议请求 '))
   if ((row.worldGroupId !== null && (!Number.isInteger(row.worldGroupId) || (row.worldGroupId as number) <= 0))
     || !row.parameterValues || typeof row.parameterValues !== 'object' || Array.isArray(row.parameterValues)
     || (row.systemOverride !== null && typeof row.systemOverride !== 'string')
     || (row.userOverride !== null && typeof row.userOverride !== 'string')) {
-    throw new Error('伏笔建议请求不完整。')
+    throw new SfProjectCopyError("/source_8b0364a1c80002b738c875e3", '伏笔建议请求不完整。')
   }
 }
 
 function assertBaseline(value: unknown): asserts value is ForeshadowSuggestionBaselineV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('伏笔建议 baseline 无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_0c59cfdb408ed16fcd827b97", '伏笔建议 baseline 无效。')
   const row = value as Record<string, any>
-  exactKeys(row, ['version', 'work', 'worldGroupId', 'foreshadows'], '伏笔建议 baseline ')
+  exactKeys(row, ['version', 'work', 'worldGroupId', 'foreshadows'], new SfProjectCopyText("/source_726f8ed700108361745df61b",'伏笔建议 baseline '))
   if (row.version !== 1 || !row.work || typeof row.work !== 'object' || Array.isArray(row.work)
-    || !Array.isArray(row.foreshadows)) throw new Error('伏笔建议 baseline 不完整。')
-  exactKeys(row.work, ['id', 'title', 'genres', 'description'], '伏笔建议作品 baseline ')
+    || !Array.isArray(row.foreshadows)) throw new SfProjectCopyError("/source_8e632fe71bc07e2f64f0e642", '伏笔建议 baseline 不完整。')
+  exactKeys(row.work, ['id', 'title', 'genres', 'description'], new SfProjectCopyText("/source_3b7cec332829d05c6a278ce4",'伏笔建议作品 baseline '))
   if (!Number.isInteger(row.work.id) || typeof row.work.title !== 'string'
     || !Array.isArray(row.work.genres)
     || row.work.genres.some((genre: unknown) => typeof genre !== 'string')
-    || typeof row.work.description !== 'string') throw new Error('伏笔建议作品 baseline 无效。')
+    || typeof row.work.description !== 'string') throw new SfProjectCopyError("/source_df602e35e66038e444c39a0c", '伏笔建议作品 baseline 无效。')
   for (const item of row.foreshadows) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('伏笔正式记录 baseline 无效。')
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new SfProjectCopyError("/source_caf4184974cdbe00ba5242b4", '伏笔正式记录 baseline 无效。')
     exactKeys(item, [
       'id', 'name', 'type', 'status', 'description', 'plantChapterId', 'echoChapterIds',
       'resolveChapterId', 'notes', 'timelinePosition', 'expectedResolveChapterId', 'importance',
       'urgency', 'worldId', 'workId', 'createdAt', 'updatedAt',
-    ], '伏笔正式记录 baseline ')
+    ], new SfProjectCopyText("/source_a407a5a1ad1cd51cf04ac1d5",'伏笔正式记录 baseline '))
     if (!Number.isInteger(item.id) || typeof item.name !== 'string' || typeof item.type !== 'string'
       || typeof item.status !== 'string' || typeof item.description !== 'string'
       || typeof item.echoChapterIds !== 'string' || typeof item.notes !== 'string'
       || !Number.isFinite(item.createdAt) || !Number.isFinite(item.updatedAt)) {
-      throw new Error('伏笔正式记录 baseline 不完整。')
+      throw new SfProjectCopyError("/source_c53828661e9a2d2dcdb22274", '伏笔正式记录 baseline 不完整。')
     }
   }
 }
 
 async function parseCandidate(value: unknown): Promise<ForeshadowSuggestionCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('伏笔建议候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_c1391f409551c839d78b65bf", '伏笔建议候选检查点无效。')
   const row = value as Record<string, any>
   exactKeys(row, [
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'request', 'baseline',
     'baselineHash', 'contextManifestHash', 'contextInputHash', 'upstreamContextHash', 'promptTemplateHash', 'promptHash',
     'modelOutputHash', 'suggestions', 'suggestionsHash', 'candidateHash',
-  ], '伏笔建议候选 ')
+  ], new SfProjectCopyText("/source_88110d638e763b8fc35469eb",'伏笔建议候选 '))
   if (row.version !== 1 || row.kind !== 'foreshadow-suggestions-candidate' || row.portable !== false
     || ![row.projectId, row.worldId, row.workId].every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
     || ![row.baselineHash, row.contextManifestHash, row.contextInputHash, row.upstreamContextHash, row.promptTemplateHash,
       row.promptHash, row.modelOutputHash, row.suggestionsHash, row.candidateHash].every(isHash)) {
-    throw new Error('伏笔建议候选检查点不完整。')
+    throw new SfProjectCopyError("/source_73bd5ca96a1ae55af43a0d91", '伏笔建议候选检查点不完整。')
   }
   assertRequest(row.request)
   assertBaseline(row.baseline)
   if (row.baseline.work.id !== row.workId || row.baseline.worldGroupId !== row.request.worldGroupId
     || await hashCanonicalValue(row.baseline) !== row.baselineHash) {
-    throw new Error('伏笔建议候选 baseline 不匹配。')
+    throw new SfProjectCopyError("/source_8d5c4dec53ba5ec5f2aa428b", '伏笔建议候选 baseline 不匹配。')
   }
   const suggestions = parseForeshadowSuggestionsStrictV1(
     JSON.stringify({ foreshadows: row.suggestions }),
     row.baseline.foreshadows.map((item: { name: string }) => item.name),
   )
   if (!sameValue(suggestions, row.suggestions) || await hashCanonicalValue(suggestions) !== row.suggestionsHash) {
-    throw new Error('伏笔建议候选或 hash 不匹配。')
+    throw new SfProjectCopyError("/source_7f19268b97f7f29526eda5cd", '伏笔建议候选或 hash 不匹配。')
   }
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('伏笔建议候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_955c1190483f0de731cf298b", '伏笔建议候选 hash 不匹配。')
   return { ...row, suggestions } as ForeshadowSuggestionCandidateV1
 }
 
@@ -410,10 +418,10 @@ async function parseState(value: unknown): Promise<{
     exactKeys(row, [
       'version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems',
       'formalItemsHash', 'intentHash',
-    ], '伏笔建议采纳意图 ')
+    ], new SfProjectCopyText("/source_e9a3c94dcb7209499e705b80",'伏笔建议采纳意图 '))
     if (row.version !== 1 || row.portable !== false || !Array.isArray(row.selectedIndexes)
       || !Array.isArray(row.formalItems) || !isHash(row.formalItemsHash) || !isHash(row.intentHash)) {
-      throw new Error('伏笔建议采纳意图不完整。')
+      throw new SfProjectCopyError("/source_4478bab1e03fc0d1b6287716", '伏笔建议采纳意图不完整。')
     }
     const candidate = await parseCandidate(row.candidate)
     const emptySelectionIsValid = candidate.suggestions.length === 0 && row.selectedIndexes.length === 0
@@ -422,13 +430,13 @@ async function parseState(value: unknown): Promise<{
       || row.selectedIndexes.some((index: unknown, position: number) => (
         !Number.isInteger(index) || (index as number) < 0 || (index as number) >= candidate.suggestions.length
         || (position > 0 && row.selectedIndexes[position - 1] >= (index as number))
-      ))) throw new Error('伏笔建议采纳选择无效。')
+      ))) throw new SfProjectCopyError("/source_01665c1ff0c46cb9059584e3", '伏笔建议采纳选择无效。')
     const formalItems = buildForeshadowSuggestionFormalItemsV1(
       row.selectedIndexes.map((index: number) => candidate.suggestions[index]),
     )
     if (!sameValue(formalItems, row.formalItems)
       || await hashCanonicalValue(formalItems) !== row.formalItemsHash) {
-      throw new Error('伏笔建议正式选择不匹配。')
+      throw new SfProjectCopyError("/source_379f6b5147a8f1171cda1b7b", '伏笔建议正式选择不匹配。')
     }
     const body = {
       version: 1 as const,
@@ -439,7 +447,7 @@ async function parseState(value: unknown): Promise<{
       formalItems,
       formalItemsHash: row.formalItemsHash,
     }
-    if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('伏笔建议采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== row.intentHash) throw new SfProjectCopyError("/source_991b2f10108146ba3110cca3", '伏笔建议采纳意图 hash 不匹配。')
     return { candidate, intent: { ...row, candidate, formalItems } as ForeshadowSuggestionAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -447,7 +455,7 @@ async function parseState(value: unknown): Promise<{
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('伏笔建议运行缺少可验证检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_d4ed60f4c4c68ee09b33d15b", '伏笔建议运行缺少可验证检查点。')
   return parseState(checkpoint.resumePayload)
 }
 
@@ -459,7 +467,7 @@ function assertCandidateScope(
   if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId
     || candidate.workId !== scope.workId || snapshot.run.projectId !== scope.projectId
     || (snapshot.run.worldGroupId ?? null) !== candidate.request.worldGroupId) {
-    throw new Error('伏笔建议候选与当前 World/Work/世界组不匹配。')
+    throw new SfProjectCopyError("/source_a0539f4b29baaf32bf886641", '伏笔建议候选与当前 World/Work/世界组不匹配。')
   }
 }
 
@@ -503,7 +511,9 @@ async function currentEvidence(
       worldGroupId: candidate.request.worldGroupId,
     })
   } catch { /* stale */ }
-  const templateFresh = await hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1())
+  const locale = candidate.request.instructionLocale ?? 'zh-CN'
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareProjectCopyLocale(locale)])
+  const templateFresh = await hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1(locale))
     === candidate.promptTemplateHash
   let upstreamFresh = false
   try {
@@ -542,7 +552,7 @@ async function staleBeforeWrite(
     candidateHash: candidate.candidateHash,
     reason: 'foreshadow-suggestions-source-or-prompt-changed',
   })
-  throw Object.assign(new Error('伏笔建议登记上下文、正式 baseline 或 Prompt 已变化，请重新生成。'), { snapshot: next })
+  throw Object.assign(new SfProjectCopyError("/source_0ef551c7aaf219e86da7b428", '伏笔建议登记上下文、正式 baseline 或 Prompt 已变化，请重新生成。'), { snapshot: next })
 }
 
 export async function generateForeshadowSuggestionCandidateV1(input: {
@@ -558,7 +568,7 @@ export async function generateForeshadowSuggestionCandidateV1(input: {
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ForeshadowSuggestionCandidateV1 }> {
-  if (!input.runAI && !input.aiConfig) throw new Error('伏笔建议缺少 AI 配置。')
+  if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_80fccc92e72fac5a68993c21", '伏笔建议缺少 AI 配置。')
   const request = normalizedRequest(input)
   const prepared = await prepareInput(input.scope, request)
   if (input.authority && await foreshadowSourceHash(prepared) !== input.authority.sourceHash) {
@@ -719,7 +729,7 @@ async function repairCandidateEventIfNeeded(
 ): Promise<AgentRunSnapshotV1> {
   const step = snapshot.projection.steps[FORESHADOW_SUGGESTION_STEP_ID_V1]
   if (step?.candidateHash) return snapshot
-  if (step?.status !== 'running') throw new Error('伏笔建议候选事件无法安全重建。')
+  if (step?.status !== 'running') throw new SfProjectCopyError("/source_8af672f55d1f3c1de05c2e0d", '伏笔建议候选事件无法安全重建。')
   return append(scope, snapshot, 'candidate.persisted', {
     stepId: FORESHADOW_SUGGESTION_STEP_ID_V1,
     attempt: 1,
@@ -804,11 +814,11 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
   const emptySelectionIsValid = candidate.suggestions.length === 0 && indexes.length === 0
   if ((!emptySelectionIsValid && indexes.length < 1)
     || indexes.some(index => !Number.isInteger(index) || index < 0 || index >= candidate.suggestions.length)) {
-    throw new Error('请选择有效的伏笔候选。')
+    throw new SfProjectCopyError("/source_2db4fa7375ae1c8516c760cc", '请选择有效的伏笔候选。')
   }
   if (intent && input.selectedIndexes
     && !sameValue(intent.selectedIndexes, [...input.selectedIndexes].sort((left, right) => left - right))) {
-    throw new Error('伏笔建议采纳选择与冻结意图不一致。')
+    throw new SfProjectCopyError("/source_8256238171321432723fd5aa", '伏笔建议采纳选择与冻结意图不一致。')
   }
   const rejectStaleBeforeWrite = async () => {
     if (snapshot.projection.state === 'running' || snapshot.projection.state === 'paused') {
@@ -818,7 +828,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
         reason: 'foreshadow-suggestions-upstream-stale-before-write',
       })
     }
-    throw new Error('伏笔候选来源已过期，请重新审查。')
+    throw new SfProjectCopyError("/source_319be14e6d10ba6342a18e78", '伏笔候选来源已过期，请重新审查。')
   }
   let evidence = await currentEvidence(input.scope, candidate, intent)
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
@@ -833,7 +843,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'foreshadow-suggestions-terminal-evidence-stale',
       })
-      throw new Error('伏笔建议完成回执已过期。')
+      throw new SfProjectCopyError("/source_4728c952f2ea2f838469f742", '伏笔建议完成回执已过期。')
     }
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash, written: intent.formalItems.length }
   }
@@ -869,7 +879,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (snapshot.projection.steps[FORESHADOW_SUGGESTION_STEP_ID_V1]?.status === 'stale'
     || snapshot.projection.steps[FORESHADOW_SUGGESTION_STEP_ID_V1]?.confirmation !== 'adopt' || !intent) {
-    throw new Error('伏笔建议候选不在可恢复采纳状态。')
+    throw new SfProjectCopyError("/source_37678d7c450bdfb3ee6bb630", '伏笔建议候选不在可恢复采纳状态。')
   }
   let adoptionHash = snapshot.projection.steps[FORESHADOW_SUGGESTION_STEP_ID_V1]?.adoptionHash
   if (!adoptionHash) {
@@ -877,7 +887,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
     if (!evidence.postMatches) {
       if (!evidence.baselineFresh || !evidence.templateFresh) {
         await pauseUnsafeRun(input.scope, snapshot, 'foreshadow-suggestions-formal-state-diverged')
-        throw new Error('伏笔正式状态与冻结 baseline 或意图不一致。')
+        throw new SfProjectCopyError("/source_3fdc657e7680fb403ee48660", '伏笔正式状态与冻结 baseline 或意图不一致。')
       }
       if (!evidence.upstreamFresh) await rejectStaleBeforeWrite()
       try {
@@ -888,9 +898,9 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
           formalItems: intent.formalItems,
           ...(input.authority && { assertCommitAuthority: input.authority.assertCommitAuthority }),
           assertFrozenUpstream: async () => {
-            const assembled = await assembleForeshadowSuggestionContext(input.scope, candidate.request.worldGroupId)
+            const assembled = await assembleForeshadowSuggestionContext(input.scope, candidate.request)
             const [template, upstream] = await Dexie.waitFor(Promise.all([
-              hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1()),
+              hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1(candidate.request.instructionLocale ?? 'zh-CN')),
               hashCanonicalValue(upstreamContextInput(assembled)),
             ]))
             if (template !== candidate.promptTemplateHash || upstream !== candidate.upstreamContextHash) {
@@ -906,7 +916,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
     }
     if (!evidence.postMatches) {
       await pauseUnsafeRun(input.scope, snapshot, 'foreshadow-suggestions-post-state-diverged')
-      throw new Error('伏笔写入后正式状态与冻结意图不一致。')
+      throw new SfProjectCopyError("/source_f64bfa8936773f0ab4d1cb4a", '伏笔写入后正式状态与冻结意图不一致。')
     }
     await input.onDurableBoundary?.('formal.written', snapshot)
     adoptionHash = await hashCanonicalValue({
@@ -924,7 +934,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
   evidence = await currentEvidence(input.scope, candidate, intent)
   if (!evidence.postMatches || !evidence.templateFresh || !evidence.upstreamFresh) {
     await pauseUnsafeRun(input.scope, snapshot, 'foreshadow-suggestions-terminal-evidence-stale')
-    throw new Error('伏笔在采纳后、终验前发生漂移，本次回执不会通过。')
+    throw new SfProjectCopyError("/source_b8f3f817fa4872a6a8dd41e2", '伏笔在采纳后、终验前发生漂移，本次回执不会通过。')
   }
   if (snapshot.projection.steps[FORESHADOW_SUGGESTION_STEP_ID_V1]?.status === 'running') {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
@@ -977,7 +987,7 @@ export async function rejectForeshadowSuggestionCandidateV1(input: {
   assertCandidateScope(input.scope, snapshot, candidate)
   await assertForeshadowDecision(snapshot, candidate.candidateHash, input.authority)
   if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
-    throw new Error('伏笔建议候选不在可拒绝状态。')
+    throw new SfProjectCopyError("/source_7a7a07fea3febeb28b64c3b7", '伏笔建议候选不在可拒绝状态。')
   }
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: FORESHADOW_SUGGESTION_STEP_ID_V1,
@@ -997,11 +1007,11 @@ export async function abandonForeshadowSuggestionRunV1(input: {
   if (!isForeshadowSuggestionRun(snapshot.run.contractJson)) throw new Error('只能放弃原生伏笔建议运行。')
   if (input.authority && snapshot.projection.lastSequence !== input.authority.lastSequence) throw new ForeshadowUpstreamStaleError('伏笔建议运行已变化。')
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
-    throw new Error('伏笔建议运行不在可放弃状态。')
+    throw new SfProjectCopyError("/source_a70f2980dfac1f558b36a9d1", '伏笔建议运行不在可放弃状态。')
   }
   const state = await latestState(input.scope, input.runId).catch(() => null)
   if (state?.intent || snapshot.projection.steps[FORESHADOW_SUGGESTION_STEP_ID_V1]?.confirmation === 'adopt') {
-    throw new Error('伏笔建议采纳选择已冻结，不能取消；请继续写入与终验。')
+    throw new SfProjectCopyError("/source_ccb9c1c435bae814a6915002", '伏笔建议采纳选择已冻结，不能取消；请继续写入与终验。')
   }
   return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-foreshadow-suggestions', operationFingerprint: input.operationFingerprint }, input.authority?.assertCommitAuthority)
 }

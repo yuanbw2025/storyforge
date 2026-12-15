@@ -1,0 +1,675 @@
+{
+  "schema": "storyforge.i18n.runtime-integer-diagnostics.v1",
+  "date": "2026-12-12",
+  "baseCommit": "88a4d0cc65b40fd441729baaa754131c4e7a74d1",
+  "scope": {
+    "product": "Shared integer diagnostics and TTRPG runtime parsing/reduction; product development",
+    "lifecycle": "Existing S3 runtime validation and failure display; no production run, author-data edit, table, owner, schema, model call or release change",
+    "text": "Only project-provided diagnostic labels become tagged reads of the sole six-column master; unknown author labels remain verbatim",
+    "business": "Number.isInteger, ranges, coercion, returned numbers, enum and path identities, reducers and serialized state keep their existing behavior"
+  },
+  "bindings": [
+    {
+      "path": "src/lib/ttrpg/runtime-state.ts",
+      "before": "7910e1648f15479698a5cac1f9387e45a717d5ff450ec63a6665470212cc9a47",
+      "after": "916e99b7fb7be068959706947ef40d6aa96e340e6976605d150669d0f5e3dad6",
+      "forwardedBindings": [
+        {
+          "key": "/source_6bd9c12237fbc00b2e91d7ec",
+          "line": 76,
+          "kind": "string"
+        },
+        {
+          "key": "/source_d163733232fc4f66dea5f142",
+          "line": 112,
+          "kind": "string"
+        },
+        {
+          "key": "/source_67b7a657bd0daa60801a3fa8",
+          "line": 119,
+          "kind": "string"
+        },
+        {
+          "key": "/source_7a36951b932e02d7751e1252",
+          "line": 129,
+          "kind": "string"
+        },
+        {
+          "key": "/source_0d9c11c9042da3d7f26d211a",
+          "line": 239,
+          "kind": "string"
+        },
+        {
+          "key": "/source_b96bec91c61dc24736ba605f",
+          "line": 242,
+          "kind": "string"
+        },
+        {
+          "key": "/source_d90f644576995f447ab9615f",
+          "line": 299,
+          "kind": "string"
+        },
+        {
+          "key": "/source_c8f0e7a6e0f89eca233dd880",
+          "line": 302,
+          "kind": "string"
+        },
+        {
+          "key": "/source_937b3b680b1bf541f155e811",
+          "line": 349,
+          "kind": "string"
+        },
+        {
+          "key": "/source_d82741d6acc3426dc07abcb5",
+          "line": 392,
+          "kind": "string"
+        },
+        {
+          "key": "/source_0829b7099cb0967d14c17eb9",
+          "line": 441,
+          "kind": "string"
+        },
+        {
+          "key": "/source_2aadfe6bcd33dcd99e877814",
+          "line": 447,
+          "kind": "string"
+        },
+        {
+          "key": "/source_f6cf1ba362705bd2da57a330",
+          "line": 453,
+          "kind": "string"
+        },
+        {
+          "key": "/source_6c73711e26c576c6fbbaddb7",
+          "line": 459,
+          "kind": "string"
+        },
+        {
+          "key": "/source_fbbc4968491acfb8021fc6d8",
+          "line": 478,
+          "kind": "string"
+        },
+        {
+          "key": "/source_89baa166e07290a446a7819a",
+          "line": 482,
+          "kind": "string"
+        },
+        {
+          "key": "/source_de1cf9d8403071e7a0454d5a",
+          "line": 540,
+          "kind": "string"
+        },
+        {
+          "key": "/source_4343afe85a14f398f604606a",
+          "line": 618,
+          "kind": "string"
+        },
+        {
+          "key": "/source_e43a42d0d62841b30d441680",
+          "line": 654,
+          "kind": "string"
+        },
+        {
+          "key": "/source_71c1113bae3725cee1aa312e",
+          "line": 747,
+          "kind": "string"
+        },
+        {
+          "key": "/source_d17eff4f0a75549480c78340",
+          "line": 753,
+          "kind": "string"
+        },
+        {
+          "key": "/source_388fa7201c8283af9e42d297",
+          "line": 807,
+          "kind": "string"
+        },
+        {
+          "key": "/source_4dc9b506f2bcf837c6ac867c",
+          "line": 875,
+          "kind": "string"
+        },
+        {
+          "key": "/source_89d419958e1122b9b505d224",
+          "line": 881,
+          "kind": "string"
+        },
+        {
+          "key": "/source_3b14f993e33db805d1ace310",
+          "line": 897,
+          "kind": "string"
+        },
+        {
+          "key": "/source_69bcf2753f388fd78b6a2938",
+          "line": 900,
+          "kind": "string"
+        },
+        {
+          "key": "/source_40b6a7890a02ec5430cf5b61",
+          "line": 914,
+          "kind": "string"
+        },
+        {
+          "key": "/source_25ed50561f13a0438e87e39a",
+          "line": 917,
+          "kind": "string"
+        },
+        {
+          "key": "/source_a295db4f09a5acb33f0269fd",
+          "line": 950,
+          "kind": "string"
+        },
+        {
+          "key": "/source_5b6d6bfd7b5250b6183a4b90",
+          "line": 1024,
+          "kind": "string"
+        },
+        {
+          "key": "/source_25ed50561f13a0438e87e39a",
+          "line": 1030,
+          "kind": "string"
+        },
+        {
+          "key": "/source_36336508e454794e400bead7",
+          "line": 1056,
+          "kind": "string"
+        },
+        {
+          "key": "/source_ab78fc63cc07ad7f4f9e80a1",
+          "line": 1075,
+          "kind": "string"
+        },
+        {
+          "key": "/source_be5a959ff3644dcffac00e21",
+          "line": 1115,
+          "kind": "string"
+        },
+        {
+          "key": "/source_f10d9d4277cace5ad98ff654",
+          "line": 1121,
+          "kind": "string"
+        },
+        {
+          "key": "/source_6ec0959c3b6d11c7ea11d210",
+          "line": 1127,
+          "kind": "string"
+        },
+        {
+          "key": "/source_119cbf18365b02bccc9ea50b",
+          "line": 1133,
+          "kind": "string"
+        },
+        {
+          "key": "/source_850970cbb0ab686bfa9d6cb7",
+          "line": 1219,
+          "kind": "string"
+        },
+        {
+          "key": "/source_d45a510548215129bcd3f53c",
+          "line": 1220,
+          "kind": "string"
+        },
+        {
+          "key": "/source_0478a611a0dad793b1f8a883",
+          "line": 1273,
+          "kind": "string"
+        },
+        {
+          "key": "/source_09b556feaf42667a7c5f8f97",
+          "line": 1274,
+          "kind": "string"
+        },
+        {
+          "key": "/source_72f52e67638fde297be21d86",
+          "line": 1275,
+          "kind": "string"
+        },
+        {
+          "key": "/source_f32ea117f126a524e3b371a8",
+          "line": 1299,
+          "kind": "string"
+        },
+        {
+          "key": "/source_b07cb6d56da77576db34cc23",
+          "line": 1327,
+          "kind": "string"
+        },
+        {
+          "key": "/source_1d991575d284966446a4de7f",
+          "line": 1349,
+          "kind": "string"
+        },
+        {
+          "key": "/source_f3f14b088776680efea142e7",
+          "line": 1355,
+          "kind": "string"
+        },
+        {
+          "key": "/source_c0cc7f78fd109d031e276457",
+          "line": 1361,
+          "kind": "string"
+        },
+        {
+          "key": "/source_bbb7306bf98ba4c082c61b7c",
+          "line": 1385,
+          "kind": "string"
+        },
+        {
+          "key": "/source_9b474fbcdf6ea4e4dc28bc07",
+          "line": 1394,
+          "kind": "string"
+        },
+        {
+          "key": "/source_40cda18eb56e38df7d8babe8",
+          "line": 1476,
+          "kind": "string"
+        },
+        {
+          "key": "/source_584adff440b5dab3a3e26f10",
+          "line": 1573,
+          "kind": "string"
+        },
+        {
+          "key": "/source_d754a5939636773a45f1d46c",
+          "line": 1599,
+          "kind": "string"
+        },
+        {
+          "key": "/source_7b3483e911ce24b7a3914fc5",
+          "line": 1675,
+          "kind": "string"
+        },
+        {
+          "key": "/source_ec0ee2e51ccbda26c26afe39",
+          "line": 1679,
+          "kind": "string"
+        },
+        {
+          "key": "/source_d7f8ed532cc74a5fda109b15",
+          "line": 1717,
+          "kind": "string"
+        },
+        {
+          "key": "/source_ab15251fd75aa75a84ac8b4c",
+          "line": 1753,
+          "kind": "string"
+        },
+        {
+          "key": "/source_ca1dd43d40549656a9084f6a",
+          "line": 1762,
+          "kind": "string"
+        },
+        {
+          "key": "/source_8d43411a1520e418649d1d2c",
+          "line": 1824,
+          "kind": "string"
+        },
+        {
+          "key": "/source_01ef31bd7e43cda1831c1676",
+          "line": 1883,
+          "kind": "string"
+        },
+        {
+          "key": "/source_abe190e139a0853ae78cbaf3",
+          "line": 1897,
+          "kind": "string"
+        },
+        {
+          "key": "/source_60154c521f706bbe5c1e5f01",
+          "line": 1934,
+          "kind": "string"
+        },
+        {
+          "key": "/source_e475493501f7191e2580c75a",
+          "line": 1944,
+          "kind": "string"
+        },
+        {
+          "key": "/source_a2966baf130fbcd24efe8356",
+          "line": 1978,
+          "kind": "string"
+        },
+        {
+          "key": "/source_5d4360e26c80dc7b759e8b29",
+          "line": 2070,
+          "kind": "string"
+        },
+        {
+          "key": "/source_1ffd2cd85923b79ac6504520",
+          "line": 2080,
+          "kind": "string"
+        },
+        {
+          "key": "/source_3c5db4bc2a7f6750e306c912",
+          "line": 2096,
+          "kind": "string"
+        },
+        {
+          "key": "/source_0a6f1c0b65b5ffd73e794eff",
+          "line": 2159,
+          "kind": "string"
+        },
+        {
+          "key": "/source_6e5025fd18b2ecca5440c6bc",
+          "line": 2295,
+          "kind": "string"
+        },
+        {
+          "key": "/source_ab77561371035497a5fc2189",
+          "line": 2342,
+          "kind": "string"
+        },
+        {
+          "key": "/source_b0b68a592cc95586d2d2868c",
+          "line": 2353,
+          "kind": "string"
+        },
+        {
+          "key": "/source_8287073b03e9dc1b2ee65c0e",
+          "line": 2361,
+          "kind": "string"
+        },
+        {
+          "key": "/source_ee484c8ff027e3b68230271f",
+          "line": 2478,
+          "kind": "string"
+        },
+        {
+          "key": "/source_f9767c7df24596d4927b55cc",
+          "line": 2522,
+          "kind": "string"
+        },
+        {
+          "key": "/source_aebd4e9845391196829eb6aa",
+          "line": 2525,
+          "kind": "string"
+        },
+        {
+          "key": "/source_fd22d8dd678811de5a9b55f4",
+          "line": 2529,
+          "kind": "string"
+        },
+        {
+          "key": "/source_7dad7ce3af7aa32459a11ee1",
+          "line": 2535,
+          "kind": "string"
+        },
+        {
+          "key": "/source_10bdc3554dafb9384b7cb47b",
+          "line": 2641,
+          "kind": "string"
+        },
+        {
+          "key": "/source_a10abc806ce480927f3f6a05",
+          "line": 2650,
+          "kind": "string"
+        },
+        {
+          "key": "/source_97b60d6e751f906f7be41a08",
+          "line": 2654,
+          "kind": "string"
+        },
+        {
+          "key": "/source_e1dd31c9439fc0b6089480e2",
+          "line": 2677,
+          "kind": "string"
+        },
+        {
+          "key": "/source_6568f6bdf0efff39d78665c8",
+          "line": 2686,
+          "kind": "string"
+        },
+        {
+          "key": "/source_ee415fbf09d83923dbbdf5f9",
+          "line": 2702,
+          "kind": "string"
+        },
+        {
+          "key": "/source_4a079f004ac0f1b041de2fe9",
+          "line": 2757,
+          "kind": "string"
+        },
+        {
+          "key": "/source_2faa3b1920174e1ba851e626",
+          "line": 2765,
+          "kind": "string"
+        },
+        {
+          "key": "/source_027268003f334b3361e73c74",
+          "line": 2771,
+          "kind": "string"
+        },
+        {
+          "key": "/source_cd8c6d0e74bb2d85de2f2c80",
+          "line": 2817,
+          "kind": "string"
+        },
+        {
+          "key": "/source_90d8ecb10dc3fb0667555234",
+          "line": 2844,
+          "kind": "string"
+        },
+        {
+          "key": "/source_e1c0d91840e375f2e3a7db1b",
+          "line": 2876,
+          "kind": "string"
+        },
+        {
+          "key": "/source_6ed621164c38086a44a750bc",
+          "line": 2916,
+          "kind": "string"
+        },
+        {
+          "key": "/source_eb102aaecf75de7b6bbf7179",
+          "line": 2955,
+          "kind": "string"
+        },
+        {
+          "key": "/source_537052ded9f4ec75687c0baa",
+          "line": 3080,
+          "kind": "string"
+        },
+        {
+          "key": "/source_67b7a657bd0daa60801a3fa8",
+          "line": 3103,
+          "kind": "string"
+        },
+        {
+          "key": "/source_0478a611a0dad793b1f8a883",
+          "line": 3163,
+          "kind": "string"
+        },
+        {
+          "key": "/source_09b556feaf42667a7c5f8f97",
+          "line": 3164,
+          "kind": "string"
+        }
+      ],
+      "detailBindings": [
+        {
+          "key": "/source_6a9438d570485ef04949ff9c",
+          "line": 2381,
+          "kind": "string"
+        },
+        {
+          "key": "/source_b49f9cc83e9f6659b1a7232c",
+          "line": 2385,
+          "kind": "string"
+        }
+      ],
+      "detailHelpers": [
+        {
+          "function": "parseIncreases",
+          "parameter": "label"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/runtime-event-reducer.ts",
+      "before": "8506abb64a001489793347d30e31d57f551cdae93772c6105f4074711dbf2507",
+      "after": "ab6707a59e035d1fb5356ebbe6335563e2718910f2d62fcf018261cc66627b88",
+      "forwardedBindings": [
+        {
+          "key": "/source_bfcf56551e43f963880adc32",
+          "line": 443,
+          "kind": "string"
+        },
+        {
+          "key": "/source_bc21225c8039ea35eb1f7dd3",
+          "line": 864,
+          "kind": "string"
+        },
+        {
+          "key": "/source_678343510b176f840654b345",
+          "line": 870,
+          "kind": "string"
+        },
+        {
+          "key": "/source_6f2ad61c01080b05fe704bc8",
+          "line": 1344,
+          "kind": "string"
+        },
+        {
+          "key": "/source_2c143f13e321e0562796c583",
+          "line": 1459,
+          "kind": "string"
+        },
+        {
+          "key": "/source_d790bdb3b7b0edd390d832d6",
+          "line": 1471,
+          "kind": "string"
+        },
+        {
+          "key": "/source_8503bacb389921b268e7668c",
+          "line": 1493,
+          "kind": "string"
+        },
+        {
+          "key": "/source_d790bdb3b7b0edd390d832d6",
+          "line": 1518,
+          "kind": "string"
+        },
+        {
+          "key": "/source_39ff544ade93328077d88b8f",
+          "line": 1617,
+          "kind": "string"
+        }
+      ],
+      "detailBindings": [],
+      "detailHelpers": []
+    }
+  ],
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "6982da1b378e04a304a9da64c3cb047cc0310c2d6801bca812e93980ffe2aca2",
+    "rows": 78121,
+    "cells": 468726,
+    "missing": 0,
+    "changed": false
+  },
+  "resourceChecks": {
+    "keys": 101,
+    "cells": 606,
+    "foreignControlChecks": 505,
+    "masterRows": 78121,
+    "masterCells": 468726,
+    "masterUnchanged": true,
+    "missing": 0,
+    "fixedForeignHan": 0,
+    "preservedAffectedRuntimeCells": 20052,
+    "removedUnusedCssCells": 6,
+    "reason": "Previously reviewed inputClass utility string has no live copy reader and no longer needs six App resources; CSS and user data unchanged."
+  },
+  "checks": {
+    "functionalCases": 18,
+    "reusedRuntimeBehaviorCases": 14,
+    "currentEnglishDiagnosticCases": 4,
+    "allLocaleResourcesOnly": true,
+    "nodeCases": 225,
+    "routingCases": 192,
+    "types": {
+      "files": 4,
+      "before": 0,
+      "after": 0,
+      "newDiagnostics": 0
+    },
+    "lintWarnings": 0,
+    "changedSourceUnreviewedAdditions": 0,
+    "realModelCalls": 0,
+    "foregroundWindows": 0,
+    "wholeRepositoryRescan": false
+  },
+  "correctedChecks": {
+    "initialResourceFailure": "An App resource write overlapped the initial reader check. Generation completed before rerunning only the four affected cases. The 14 runtime behavior passes were reused.",
+    "transformFixture": "The idempotency assertion now reuses its collected master fixture instead of collecting already-bound code against an empty table.",
+    "failures": "Initial logs are preserved outside Git; no failed run counted as passing."
+  },
+  "sourceCoverage": {
+    "scope": "Historical full census plus exact changed-source refresh and unchanged native proof dependencies",
+    "summary": {
+      "collectedSourceRows": 62987,
+      "coveredSourceRows": 51359,
+      "unresolvedSourceRows": 11628,
+      "retainedUnusedTranslationRows": 782,
+      "sourceOccurrences": 81303,
+      "boundOccurrences": 64468,
+      "retainedOriginalOccurrences": 1285,
+      "unresolvedOccurrences": 15550,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 23,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "nextVisibleGap": {
+    "path": "src/components/settings/AIConfigPanel.tsx",
+    "issue": "The selected canonical model description still renders selected.desc directly; the related grader picker also consumes canonical model labels."
+  },
+  "evidence": [
+    {
+      "path": "src/lib/product/runtime-values.ts",
+      "sha256": "ea6c19917cbb7be33cead4a33b77316e9a51a5765efd703630fdee3b30eaa2ae"
+    },
+    {
+      "path": "src/lib/ttrpg/runtime-state.ts",
+      "sha256": "916e99b7fb7be068959706947ef40d6aa96e340e6976605d150669d0f5e3dad6"
+    },
+    {
+      "path": "src/lib/ttrpg/runtime-event-reducer.ts",
+      "sha256": "ab6707a59e035d1fb5356ebbe6335563e2718910f2d62fcf018261cc66627b88"
+    },
+    {
+      "path": "tests/regression/R-I18N-inline-diagnostic-labels.test.ts",
+      "sha256": "48d754915503f3ba70b4311ffcd25662ec871a6e329941db1b7070f8fc9a7b16"
+    },
+    {
+      "path": "tests/regression/R-TTRPGOPEN1-runtime-foundation.test.ts",
+      "sha256": "b101a75255d841c4c6b0ca2bc9d27d7fe94597b138c9c341fd9ac442811db3dd"
+    },
+    {
+      "path": "tests/regression/R-TTRPGOPEN3-manual-action.test.ts",
+      "sha256": "a3c292016e224f88d71e9d9b2d124e30d5f501bbcfa7c933bc803c5aebd428eb"
+    },
+    {
+      "path": "scripts/i18n/bind-project-forwarded-errors.mjs",
+      "sha256": "7b2e4b0fe628fd34ea13345d8ca00326cf0129dff75d0fb540bdd02e77598f74"
+    },
+    {
+      "path": "scripts/i18n/bind-project-forwarded-errors.test.mjs",
+      "sha256": "cfe4c9132be58916e59dac8534df62032cf2102780ea89659f27076ac46d8446"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "ed8d2c31d9447d3fff94c34532dbf27c49b67b999c917dec4fb4a39a45200833"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.test.mjs",
+      "sha256": "4f88507821a081c62208ad4c3de7dfdc0fbed5e5cea5c4ca538e7cf20bd3a947"
+    }
+  ],
+  "wholeProjectAccepted": false,
+  "integratedMain": false
+}

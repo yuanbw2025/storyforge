@@ -99,6 +99,8 @@ describe('AUDIT-6 · 历史双 Agent durable controller', () => {
       targetKind: 'event',
       targetId: 7,
       aiConfig: expect.objectContaining({ provider: 'deepseek', model: 'deepseek-chat' }),
+      locale: 'zh-CN',
+      template: expect.objectContaining({ moduleKey: 'history.consult', scope: 'system' }),
     })
     expect(controller.consult.candidate?.result).toBe('持久考据候选')
     expect(controller.consultEventId).toBe(7)

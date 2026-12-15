@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { executeContextGatewayV1, type ContextGatewayExecutionV1 } from '../context-gateway/execution'
 import { openWorldSemanticResourceCatalogV1, openProductWorldResourceCatalogV2, closeProductWorldResourceCatalogV2 } from '../context-gateway/world-release-client'
@@ -43,7 +44,7 @@ function selectedDescriptors(input: {
   const selected = new Set(input.brief.source.selection.resourceKeys)
   const rows = input.descriptors.filter(descriptor => selected.has(descriptor.resourceKey))
   if (rows.length !== selected.size) {
-    throw new Error('[product-production-source] Brief 选择包含不属于冻结 WorldRelease 的资源')
+    throw new SfProjectCopyError("/source_1481594c7f98b6ce047dad38", '[product-production-source] Brief 选择包含不属于冻结 WorldRelease 的资源')
   }
   return rows
 }
@@ -96,15 +97,15 @@ export async function createProductProductionSourcePlanV1(input: {
   })
   try {
     if (catalog.description.identity.releaseHash !== input.brief.source.worldContentHash) {
-      throw new Error('[product-production-source] Brief 的 WorldRelease hash 已过期')
+      throw new SfProjectCopyError("/source_1d239905bd572c0bc8c37f0a", '[product-production-source] Brief 的 WorldRelease hash 已过期')
     }
     if (input.brief.source.selection.version !== catalog.description.worldReference.version
       || input.brief.source.selection.worldReferenceHash !== catalog.description.worldReference.referenceHash) {
-      throw new Error('[product-production-source] 选择的版本或身份与冻结世界不一致')
+      throw new SfProjectCopyError("/source_8b83a381305ed22866d477de", '[product-production-source] 选择的版本或身份与冻结世界不一致')
     }
     const descriptors = selectedDescriptors({ brief: input.brief, descriptors: catalog.resources })
     if (!descriptors.length) {
-      throw new Error('[product-production-source] 正式产品至少需要一个作者冻结的世界资源')
+      throw new SfProjectCopyError("/source_983ed3a4fecca5825156140e", '[product-production-source] 正式产品至少需要一个作者冻结的世界资源')
     }
     const productType = input.brief.intent.productType
     const adapter = productType === 'character-interaction' ? CHARACTER_INTERACTION_WORLD_REQUIREMENT_ADAPTER_V2
@@ -141,7 +142,7 @@ export async function createProductProductionSourcePlanV1(input: {
     }
     const base = reference.version === 1 ? await freezeProductSourcePlanV1({ ...common, worldReference: reference }) : null
     if (productType !== 'character-interaction' && productType !== 'avg') {
-      if (!base) throw new Error('[product-production-source] 此产品尚未登记 v4 编译器')
+      if (!base) throw new SfProjectCopyError("/source_4625705c5f486c1be3ea9868", '[product-production-source] 此产品尚未登记 v4 编译器')
       return base
     }
     const basis = base ? null : await createProductSourcePlanBasisV2({ ...common, worldReference: reference, descriptors: catalog.resources })
@@ -178,14 +179,14 @@ export async function parseProductProductionSourcePlanV1(
 ): Promise<ProductSourcePlan> {
   let value: ProductSourcePlan
   try { value = JSON.parse(row.sourcePlanJson) as ProductSourcePlan }
-  catch { throw new Error('[product-production-source] SourcePlan JSON 损坏；必须重新保存 Brief') }
+  catch { throw new SfProjectCopyError("/source_99b1cfa69cadc545fe423838", '[product-production-source] SourcePlan JSON 损坏；必须重新保存 Brief') }
   const plan = await validateProductSourcePlan(value)
   if (plan.planHash !== row.sourcePlanHash) {
-    throw new Error('[product-production-source] SourcePlan row/hash 不一致')
+    throw new SfProjectCopyError("/source_43a1cc90ef06775b5d4a98a9", '[product-production-source] SourcePlan row/hash 不一致')
   }
   if (plan.version === 2 && (plan.compiler.briefHash !== row.briefHash
     || await hashProductProductionValueV2(JSON.parse(row.briefJson)) !== row.briefHash)) {
-    throw new Error('[product-production-source] Brief 内容与精确 SourcePlan 不一致')
+    throw new SfProjectCopyError("/source_a6ebba57c9ee79a09c5e5779", '[product-production-source] Brief 内容与精确 SourcePlan 不一致')
   }
   return plan
 }
@@ -200,11 +201,11 @@ export async function resolveProductProductionWorldScopeV1(input: {
   const plan = await validateProductSourcePlan(input.sourcePlan)
   if (plan.productType !== input.brief.intent.productType
     || plan.worldReference.releaseHash !== input.brief.source.worldContentHash) {
-    throw new Error('[product-production-source] SourcePlan 与冻结 Brief 来源不一致')
+    throw new SfProjectCopyError("/source_aa6fb36da0cfa6edc7c3cb7e", '[product-production-source] SourcePlan 与冻结 Brief 来源不一致')
   }
   const scope = await resolveWorldReferenceResourceScope(plan.worldReference)
   if (scope.projectId !== input.scope.projectId || scope.worldId !== input.scope.worldId) {
-    throw new Error('[product-production-source] WorldReference 超出当前世界作用域')
+    throw new SfProjectCopyError("/source_6101b6220b1630ac332f4366", '[product-production-source] WorldReference 超出当前世界作用域')
   }
   return {...scope, worldReleaseId: plan.worldReference.localReleaseRecordId,
     worldReleaseHash: plan.worldReference.releaseHash}
@@ -220,14 +221,14 @@ export async function refreezeProductProductionEvolutionSourcePlanV2(input: {
   const plan = await parseProductProductionSourcePlanV1(input.previous)
   const prior = JSON.parse(input.previous.briefJson) as ProductProductionBriefV3
   if (input.nextBrief.source.sourcePurpose?.evidenceHash !== prior.source?.sourcePurpose?.evidenceHash) {
-    throw new Error('[product-production-source] 演化改变了用途声明；必须重新确认世界来源计划')
+    throw new SfProjectCopyError("/source_6d40deb15fde162f442d8f46", '[product-production-source] 演化改变了用途声明；必须重新确认世界来源计划')
   }
   if (plan.version === 1) return plan
   if (input.nextBrief.intent.productType !== prior.intent.productType
     || input.nextBrief.source.worldContentHash !== prior.source.worldContentHash
     || await hashProductProductionValueV2(input.nextBrief.source.selection) !== await hashProductProductionValueV2(prior.source.selection)
     || input.nextBrief.source.worldReleaseId !== input.previous.sourceWorldReleaseId) {
-    throw new Error('[product-production-source] 演化改变了来源选择；必须重新确认世界来源计划')
+    throw new SfProjectCopyError("/source_6b3f22c42d548e8b3942245b", '[product-production-source] 演化改变了来源选择；必须重新确认世界来源计划')
   }
   return refreezeExactProductSourcePlanBriefV2({ plan, briefHash: await hashProductProductionValueV2(input.nextBrief), createdAt: input.createdAt })
 }
@@ -266,10 +267,10 @@ export async function parseConfirmedProductBriefV1(input: {
 }): Promise<ConfirmedProductBriefV1> {
   let value: ConfirmedProductBriefV1
   try { value = JSON.parse(input.row.confirmedBriefJson) as ConfirmedProductBriefV1 }
-  catch { throw new Error('[product-production-source] ConfirmedBrief JSON 损坏') }
+  catch { throw new SfProjectCopyError("/source_fe4fe4e212dca388e9d6a78e", '[product-production-source] ConfirmedBrief JSON 损坏') }
   const brief = await validateConfirmedProductBriefV1({ brief: value, sourcePlan: input.sourcePlan })
   if (brief.confirmationHash !== input.row.confirmedBriefHash) {
-    throw new Error('[product-production-source] ConfirmedBrief row/hash 不一致')
+    throw new SfProjectCopyError("/source_2578eca9e57dcea1bdf53d39", '[product-production-source] ConfirmedBrief row/hash 不一致')
   }
   return brief
 }
@@ -301,10 +302,10 @@ export function narrowProductProductionReadBoundaryV1(input: {
   const permitted = new Set(input.boundary.allowedResourceKeys)
   const outside = [...authorized].filter(key => !permitted.has(key))
   if (outside.length) {
-    throw new Error(`[product-production-source] 冻结产品选择越过 SourcePlan permission:${outside.join(',')}`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_4551c87780744d6b378344c6", `[product-production-source] 冻结产品选择越过 SourcePlan permission:${sfErrorP02}`, {p0: sfErrorP02}))(`${(outside.join(','))}`)
   }
   const allowedResourceKeys = input.boundary.allowedResourceKeys.filter(key => authorized.has(key))
-  if (!allowedResourceKeys.length) throw new Error('[product-production-source] 冻结产品选择为空')
+  if (!allowedResourceKeys.length) throw new SfProjectCopyError("/source_8f52f8d93606f6c197fe8344", '[product-production-source] 冻结产品选择为空')
   const allowed = new Set(allowedResourceKeys)
   return {
     sourceScope: input.boundary.sourceScope,
@@ -325,6 +326,7 @@ export async function executeProductProductionWorldGatewayV1(input: {
   requireCompilationResources?: boolean
   signal?: AbortSignal
 }): Promise<ContextGatewayExecutionV1> {
+  const locale = input.brief.instructionLocale ?? 'zh-CN'
   const skill = getAgentSkillV1(input.task.skillId ?? 'product-production.integrate.v1')
   await resolveProductProductionWorldScopeV1(input)
   // Native AVG has its own final task kind. Exact plans still require the
@@ -334,7 +336,7 @@ export async function executeProductProductionWorldGatewayV1(input: {
     || input.sourcePlan.version === 2 && input.task.executionMode === 'deterministic'
       && input.task.kind === 'avg-assembly-integrate' && input.task.taskKey === 'avg.assembly.integrate'
   if (input.sourcePlan.version === 2 && input.sourcePlan.compiler.briefHash !== await hashProductProductionValueV2(input.brief)) {
-    throw new Error('[product-production-source] Brief 条件已改变，必须重新确认精确 SourcePlan')
+    throw new SfProjectCopyError("/source_d1e98af8c8614258b739f116", '[product-production-source] Brief 条件已改变，必须重新确认精确 SourcePlan')
   }
   const compilationCatalog = requireCompilationResources ? await openProductWorldResourceCatalogV2({
     localReleaseRecordId: input.sourcePlan.worldReference.localReleaseRecordId,
@@ -368,9 +370,9 @@ export async function executeProductProductionWorldGatewayV1(input: {
   const allowed = new Set(boundary.allowedResourceKeys)
   const forbiddenCompilationResources = compilationDescriptors.filter(descriptor => !allowed.has(descriptor.resourceKey))
   if (forbiddenCompilationResources.length) {
-    throw new Error(`[product-production-source] 集成任务选择越过冻结 SourcePlan permission:${forbiddenCompilationResources
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_29d7569d317c0a87afc2d905", `[product-production-source] 集成任务选择越过冻结 SourcePlan permission:${sfErrorP0}`, {p0: sfErrorP0}))(`${(forbiddenCompilationResources
       .map(descriptor => `${descriptor.worldSemantic!.area}/${descriptor.worldSemantic!.resourceKind}/${descriptor.resourceKey}`)
-      .join(',')}`)
+      .join(','))}`)
   }
   const specialistFullResources = textAdventureMandatoryFullWorldResourcesV1({
     productType: input.brief.intent.productType,
@@ -383,6 +385,7 @@ export async function executeProductProductionWorldGatewayV1(input: {
       .includes(input.task.taskKey) ? input.brief.source.selection.resourceKeys : []),
   ])
   return executeContextGatewayV1({
+    locale,
     skill,
     scope: input.scope,
     resourceScope: boundary.sourceScope,

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import {
   NARRATIVE_SOURCE_FKS_V1, type NarrativeDomainSourceRefV1, type NarrativeSourceFkV1,
 } from '../types/narrative-domain'
@@ -10,7 +11,7 @@ export function narrativeDomainReferenceTargetV1(source: NarrativeDomainSourceRe
   field: NarrativeSourceFkV1; table: string; id: number | null; sourceUid: string
 } {
   const field = (Object.keys(NARRATIVE_SOURCE_FKS_V1) as NarrativeSourceFkV1[]).find(key => key in source)
-  if (!field) narrativeFail('source-ref', '不是分类型来源引用')
+  if (!field) narrativeFail('source-ref', new SfForwardedCopy("/source_730df6dc039f05a690aa62e4",'不是分类型来源引用'))
   return { field, table: NARRATIVE_SOURCE_FKS_V1[field].table,
     id: (source as unknown as Record<string, number | null>)[field], sourceUid: source.sourceUid }
 }
@@ -30,7 +31,7 @@ export function remapNarrativeDomainFieldV1(
     if (target.id === null) return source
     const id = maps.get(target.table)?.get(target.id)
     if (id === undefined && direction === 'import') {
-      narrativeFail('unmapped-reference', `${field}.${target.field} 的便携坐标无法解析`)
+      narrativeFail('unmapped-reference', ((sfForwardedP0,sfForwardedP1) => new SfForwardedCopy("/source_a01a71384fd5740dc6a64a58",`${sfForwardedP0}.${sfForwardedP1} 的便携坐标无法解析`,{p0:sfForwardedP0,p1:sfForwardedP1}))(sfForwardedParameter(field),sfForwardedParameter(target.field)))
     }
     return { [target.field]: id ?? null, sourceUid: target.sourceUid } as NarrativeDomainSourceRefV1
   }, inputCoordinate)
@@ -67,7 +68,7 @@ export function replaceNarrativeDomainReferenceV1(input: {
   const value = mapNarrativeDomainReferencesV1(input.field, input.value, source => {
     const target = narrativeDomainReferenceTargetV1(source)
     if (target.table !== input.table || target.id !== input.fromId) return source
-    if (target.sourceUid !== input.fromUid) narrativeFail('reference-identity', '被替换 FK 与保留的 UID 不一致')
+    if (target.sourceUid !== input.fromUid) narrativeFail('reference-identity', new SfForwardedCopy("/source_fb1e0ef77204e640de1b04a3",'被替换 FK 与保留的 UID 不一致'))
     changed = true
     return { [target.field]: input.replacement?.id ?? null,
       sourceUid: input.replacement?.sourceUid ?? target.sourceUid } as NarrativeDomainSourceRefV1

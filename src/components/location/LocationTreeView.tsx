@@ -1,3 +1,6 @@
+import { useTranslation } from '../../i18n'
+import { useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
  * 地点树状图可视化（D3 + SVG）
  */
@@ -46,6 +49,9 @@ interface Props {
 }
 
 export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
+  const { lang } = useTranslation()
+  const sfProjectCopy = useSfProjectCopy()
+
   const { containerRef, svgSize } = useLocationTreeSize()
 
   // 扁平化树
@@ -62,7 +68,7 @@ export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
       try { tags = readLocationRecordTagsV1(node) }
       catch (error) {
         if (!(error instanceof LocationTagsParseError)) throw error
-        tagIssue = error.message
+        tagIssue = error.formatNative(lang)
       }
       // The forest cuts only display edges. Preserve the stored parent field
       // for explicit repair; chart edges follow the actual acyclic traversal.
@@ -72,7 +78,7 @@ export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
       }
     }
     return result
-  }, [treeData])
+  }, [treeData, lang])
 
   const treeLayout = useMemo(() => {
     if (flatNodes.length === 0) return null
@@ -105,16 +111,14 @@ export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
   if (flatNodes.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-40 text-text-muted text-sm">
-        暂无地点数据，请添加地点
-      </div>
+        <SfProjectMessage id="/source_8efc410561b8b8f503bd6cbe" /></div>
     )
   }
 
   if (!treeLayout) {
     return (
       <div className="flex flex-col items-center justify-center h-40 text-text-muted text-sm">
-        地点层级结构有误，请检查父级关系
-      </div>
+        <SfProjectMessage id="/source_38d90279304abfbf05ecf20d" /></div>
     )
   }
 
@@ -154,7 +158,7 @@ export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
                 style={{ cursor: onSelect ? 'pointer' : 'default' }}
                 onClick={() => onSelect?.(d.id)}
               >
-                <title>{d.name}{d.tagIssue ? `：标签异常，${d.tagIssue} 原值已保留。` : ''}</title>
+                <title>{d.name}{d.tagIssue ? sfProjectCopy.text("/source_f182985bd5f365bb5e2dec7e", {p0: (`${(d.tagIssue)}`)}) : ''}</title>
                 <circle r={16} fill={color} fillOpacity={0.2} stroke={color} strokeWidth={1.5} />
                 <text y={1} textAnchor="middle" dominantBaseline="middle" fontSize={14} fill={color}>
                   {d.tagIssue ? '⚠' : emoji}

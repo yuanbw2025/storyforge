@@ -1,0 +1,20 @@
+{
+  "categoryHeld": "Continuité de possession des objets",
+  "categoryCognition": "Limite des connaissances du personnage",
+  "categoryLifecycle": "Chronologie de l’état de vie",
+  "reasonHeld": "« {itemName} » était déjà possédé avant ce chapitre (détenteur : {holderName}), mais le texte décrit à nouveau son obtention, sa prise ou sa découverte. Cela peut constituer une acquisition en double.",
+  "reasonUnknown": "« {characterName} » n’avait pas appris « {knowledgeKey} » avant le début de ce chapitre, mais le texte lui donne cette connaissance prématurément.",
+  "reasonMistaken": "« {characterName} » avait encore une croyance erronée au sujet de « {statement} », mais le texte le fait agir ou parler selon la proposition vraie.",
+  "reasonDead": "Canon avait indiqué que « {characterName} » était mort avant le début du chapitre, mais le texte le fait agir normalement comme une personne vivante.",
+  "suggestionHeld": "Décrivez l’utilisation, la vérification ou la sortie de l’objet, ou rappelez sa provenance, sans en refaire une première acquisition.",
+  "suggestionCognition": "Ajoutez une preuve d’apprentissage antérieure ou adaptez le texte aux connaissances actuelles du personnage.",
+  "suggestionDead": "Utilisez le contexte d’un cadavre, d’un souvenir, d’un rêve ou d’un récit rapporté. Si le personnage est réellement revenu à la vie, extrayez et confirmez d’abord un nouveau fait aliveStatus=alive.",
+  "evidenceHeld": "{itemName} ×{quantityText}",
+  "evidenceMistaken": "{characterName} croit à tort : {belief}",
+  "evidenceDead": "{characterName} · état de vie : dead",
+  "fallbackHolder": "ce personnage",
+  "fallbackBelief": "contenu non consigné",
+  "originalText": "Texte original du rapport",
+  "invalidSystemText": "L’identité du message ou les champs originaux de cette vérification système n’ont pas pu être vérifiés. Consultez le texte original enregistré.",
+  "recordedText": "Texte original enregistré"
+}

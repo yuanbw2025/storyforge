@@ -1,0 +1,20 @@
+{
+  "imageAlt": "[Image : {alt}]",
+  "imageNoDescription": "Sans description",
+  "taskDone": "Terminé",
+  "taskNotDone": "Non terminé",
+  "copySuccess": "Code source copié",
+  "copyFailure": "La copie a échoué. Affichez le code source et sélectionnez-le pour le copier.",
+  "returnRead": "Revenir à la lecture",
+  "viewSource": "Voir le code source",
+  "copySource": "Copier le code source",
+  "editSource": "Modifier le code source",
+  "candidate": "proposition",
+  "workDescription": "synopsis de l’œuvre",
+  "errorComposing": "La saisie composée est en cours. Terminez-la avant d’enregistrer : {label}.",
+  "syncFailed": "Impossible de synchroniser le brouillon ({label}). Réessayez.",
+  "syncing": "Synchronisation du brouillon ({label})…",
+  "unsaved": "Non enregistré : {detail} Votre saisie a été conservée.",
+  "retrySync": "Réessayer la synchronisation ({label})",
+  "saveThenRead": "Enregistrer et lire"
+}

@@ -1,3 +1,5 @@
+import { captureMediaFailure } from '../../i18n/product-media-failure'
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { avgRuntimeStage } from '../avg/executable-module'
 import type {
@@ -36,7 +38,7 @@ function createResolver(input: {
   let disposed = false
   let pending: Promise<void> = Promise.resolve()
   const ensureActive = () => {
-    if (disposed) throw new Error('[product-media-resolver] resolver 已释放')
+    if (disposed) throw new SfProjectCopyError("/source_baf4807b08a7a1852feaabb9", '[product-media-resolver] resolver 已释放')
   }
   // A window switch cannot revoke a URL midway through an earlier preload.
   // Use the internal reader below, never recursively enqueue this.read().
@@ -48,7 +50,7 @@ function createResolver(input: {
   const read = async (assetKey:string) => {
     ensureActive()
     const asset=assets.get(assetKey)
-    if(!asset)throw new Error(`[product-media-resolver] 未知媒资:${assetKey}`)
+    if(!asset)throw ((sfErrorP04) => new SfProjectCopyError("/source_2f97ef414839bf2d40af555f", `[product-media-resolver] 未知媒资:${sfErrorP04}`, {p0: sfErrorP04}))(`${(assetKey)}`)
     const data=await input.readBytes(asset)
     ensureActive()
     return new Blob([data],{type:asset.mimeType})
@@ -56,13 +58,13 @@ function createResolver(input: {
   return {
     read: assetKey=>enqueue(()=>read(assetKey)),
     preload({ assetKeys, maximumBytes, retainOnlyRequested }): Promise<ResolvedMediaCatalogV1> {
-      if(disposed)return Promise.reject(new Error('[product-media-resolver] resolver 已释放'))
+      if(disposed)return Promise.reject(new SfProjectCopyError("/source_baf4807b08a7a1852feaabb9", '[product-media-resolver] resolver 已释放'))
       const keys=[...new Set(assetKeys)]
       // An issued preload keeps its historical per-asset failure result if
       // disposal happens in the queue; a new call after disposal rejects above.
       return enqueue(async()=>{
       if (!Number.isFinite(maximumBytes) || maximumBytes < 0) {
-        throw new Error('[product-media-resolver] maximumBytes 无效')
+        throw new SfProjectCopyError("/source_5ca6c274170e40eb276d33db", '[product-media-resolver] maximumBytes 无效')
       }
       const result: ResolvedMediaCatalogV1 = { urls: {}, failures: [], usedBytes: 0 }
       const allowed=new Set<string>()
@@ -75,11 +77,11 @@ function createResolver(input: {
       for (const assetKey of keys) {
         const asset = assets.get(assetKey)
         if (!asset) {
-          result.failures.push({ assetKey, reason: 'RuntimePackage 未声明此媒资' })
+          result.failures.push(captureMediaFailure(assetKey, new ProjectCopyText('/source_fa52959066980ad6ccadb96b', 'RuntimePackage 未声明此媒资')))
           continue
         }
         if (retainOnlyRequested ? !allowed.has(assetKey) : result.usedBytes + asset.byteSize > maximumBytes) {
-          result.failures.push({ assetKey, reason: '预加载容量预算已满' })
+          result.failures.push(captureMediaFailure(assetKey, new ProjectCopyText('/source_9b2b45a01bf9f3e0de71b89c', '预加载容量预算已满')))
           continue
         }
         try {
@@ -97,7 +99,7 @@ function createResolver(input: {
           result.urls[assetKey] = url
           result.usedBytes += asset.byteSize
         } catch (cause) {
-          result.failures.push({ assetKey, reason: cause instanceof Error ? cause.message : String(cause) })
+          result.failures.push(captureMediaFailure(assetKey, cause))
         }
       }
       return result
@@ -123,7 +125,7 @@ export async function createReleaseProductMediaResolver(input: {
     runtimePackage: input.runtimePackage,
     async readBytes(asset) {
       if (asset.contentHash !== asset.blobContentHash) {
-        throw new Error(`[product-media-resolver] Release 媒资哈希不闭合:${asset.assetKey}`)
+        throw ((sfErrorP03) => new SfProjectCopyError("/source_90a12422141cbfaea96fbb1f", `[product-media-resolver] Release 媒资哈希不闭合:${sfErrorP03}`, {p0: sfErrorP03}))(`${(asset.assetKey)}`)
       }
       return readProductReleaseMediaBytes({
         scope,
@@ -159,7 +161,7 @@ export async function createBuildProductMediaResolver(input: {
       const readBarrier=buildResolverLeaseReleaseBarrier
       const binding = bindings.get(asset.assetKey)
       if (!binding || binding.blobContentHash !== asset.blobContentHash) {
-        throw new Error(`[product-media-resolver] Build Preview 媒资未绑定:${asset.assetKey}`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_876721a7f71c96b8121729aa", `[product-media-resolver] Build Preview 媒资未绑定:${sfErrorP02}`, {p0: sfErrorP02}))(`${(asset.assetKey)}`)
       }
       const artifacts = await db.productBuildArtifacts.where('buildId').equals(input.productBuildId)
         .filter(row => row.artifactKey === binding.artifactKey
@@ -168,7 +170,7 @@ export async function createBuildProductMediaResolver(input: {
       if (!artifact || artifact.blobObjectId == null || artifact.contentHash !== binding.blobContentHash
         || artifact.mimeType !== asset.mimeType || artifact.byteSize !== asset.byteSize
         || !await assertRecordInScope(scope, 'productBuildArtifacts', artifact, { owner: 'work' })) {
-        throw new Error(`[product-media-resolver] Build Artifact 缺失或不匹配:${binding.artifactKey}`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_faec094a7237d7f42b949f86", `[product-media-resolver] Build Artifact 缺失或不匹配:${sfErrorP0}`, {p0: sfErrorP0}))(`${(binding.artifactKey)}`)
       }
       const blobObjectId = artifact.blobObjectId
       assetBlobIds.set(asset.assetKey,blobObjectId)

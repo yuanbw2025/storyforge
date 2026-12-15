@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgHouseRuleOverlayV2 } from '../types'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import type { RulePackV2 } from './open-contract'
@@ -13,11 +14,11 @@ export interface TtrpgHouseRuleOverlayV3 extends Omit<TtrpgHouseRuleOverlayV2, '
 
 export function parseTtrpgHouseRuleOverlayV3(value: unknown): TtrpgHouseRuleOverlayV3 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('[ttrpg-house-rule] Overlay 必须是对象')
+    throw new SfProjectCopyError("/source_0f25939673cce70a2ea1efc9", '[ttrpg-house-rule] Overlay 必须是对象')
   }
   const { version, baseRulePackVersion, ...body } = value as Record<string, unknown>
   if (version !== 3 || baseRulePackVersion !== 2) {
-    throw new Error('[ttrpg-house-rule] Overlay version/baseRulePackVersion 无效')
+    throw new SfProjectCopyError("/source_c094a86bc8904eb5c5cde34a", '[ttrpg-house-rule] Overlay version/baseRulePackVersion 无效')
   }
   // Reuse the existing strict metadata and patch whitelist, never a rule projection.
   const parsed = parseTtrpgHouseRuleOverlayV2({ ...body, version: 2 })
@@ -34,7 +35,7 @@ export async function applyTtrpgHouseRuleOverlayV3(input: {
   if (overlay.baseRuleSystemId !== base.ruleSystemId
     || overlay.baseRuleSystemVersion !== base.ruleSystemVersion
     || overlay.baseContentHash !== baseHash) {
-    throw new Error('[ttrpg-house-rule] Overlay 基线规则或 hash 已变化')
+    throw new SfProjectCopyError("/source_896b227b32b63f18ef808dfb", '[ttrpg-house-rule] Overlay 基线规则或 hash 已变化')
   }
   const next = structuredClone(base)
   const diff = applyTtrpgHouseRulePatchesV2(next, overlay.patches)

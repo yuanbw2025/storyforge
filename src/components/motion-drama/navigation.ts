@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { motionOwnedLabelV1 } from '../../i18n/motion-ui'
 export const MOTION_PAGES = [
   ['library', '作品库'], ['source', '小说来源'], ['series', '系列设定'], ['episodes', '分集规划'],
   ['assets', '物料库'], ['beats', '单集节拍'], ['script', '单集剧本'], ['shots', '分镜'],
@@ -32,3 +34,5 @@ export const motionDescription: Record<string,string> = {
  review:'检查完整性、连续性、物料权利与目标工具约束。',versions:'保存并导出提示词和参考素材包，交付止于外部视频生成之前。',
  prompts:'维护八个专业岗位的默认提示词、单集覆盖和编辑历史。',
 }
+
+export function motionNavigationV1(locale:LangCode){return{pages:MOTION_PAGES.map(([id,label])=>[id,motionOwnedLabelV1(locale,label)] as const),groups:MOTION_GROUPS.map(group=>({...group,label:motionOwnedLabelV1(locale,group.label)})),contentGroups:MOTION_CONTENT_GROUPS.map(group=>({...group,label:motionOwnedLabelV1(locale,group.label)})),descriptions:Object.fromEntries(Object.entries(motionDescription).map(([key,text])=>[key,motionOwnedLabelV1(locale,text)]))}}

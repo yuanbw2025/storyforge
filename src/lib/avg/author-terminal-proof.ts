@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema';
 import { readAgentRunV1 } from '../agent/run/event-store';
 import { canonicalProductProductionJsonV2 as json, hashProductProductionValueV2 as hash } from '../product-production/hash';
@@ -22,7 +23,7 @@ export async function verifyAvgAuthorTaskTerminalV1(input: {
     authorReceiptHash: string;
 }) {
     const { task, build, ledger } = input;
-    const fail = () => { throw new Error(`[avg] 作者任务消费回执不闭合:${task.taskKey}`); };
+    const fail = () => { throw ((sfErrorP0) => new SfProjectCopyError("/source_feae9c593d1a7bc04a21a79f", `[avg] 作者任务消费回执不闭合:${sfErrorP0}`, {p0: sfErrorP0}))(`${(task.taskKey)}`); };
     if (task.executionMode !== 'human-import' || task.skillId !== null || task.reuse !== null
         || task.capabilityRequirementKeys.length || input.siblings.length !== 1
         || input.siblings.some(row => row.status !== 'accepted' || row.producerRunId !== null || row.producerReceiptHash !== null || row.carriedFrom !== null)

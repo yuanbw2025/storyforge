@@ -1,3 +1,12 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import { motionChoiceTextV1 } from '../../i18n/motion-choice-labels'
+import { motionOwnedDiagnosticTextV1 } from '../../i18n/motion-diagnostics'
+import { motionUiNoticeV1, motionFailureTextV1, motionOptionTextV1, type MotionUiNoticeV1 } from '../../i18n/motion-ui'
+import { getLang, useTranslation } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { motionUiTextV1, MotionUiErrorV1, motionDialogNoticeV1, motionJsxParamV1, motionConfigNoticeV1 } from '../../i18n/motion-ui'
+import { motionPromptMetadataV1 } from '../../i18n/motion-metadata'
 import { liveQuery } from 'dexie'
 import { Link, useNavigate } from 'react-router'
 import { useDialog } from '../shared/Dialog'
@@ -13,7 +22,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { AlertTriangle, Archive, BookOpenText, Boxes, Check, ChevronRight, Clapperboard, Copy, Download, Film, Image, Layers3, Library, Loader2, PackageCheck, RefreshCw, Save, ShieldCheck, Sparkles, Upload, X } from 'lucide-react'
 import type { MotionDramaPromptPackMaturityV1, MotionDramaPromptStageV1, MotionDramaProviderTargetV1, Project, WorkspaceScope } from '../../lib/types'
 import { useAIConfigStore } from '../../stores/ai-config'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { isAIConfigReady } from '../../lib/ai/config-readiness'
 import { mediaObjectDataUrlV1 } from '../../lib/media/blob-store'
 import {
   adoptMotionDramaProfessionalCandidateV1,
@@ -44,7 +53,7 @@ import { compileMotionDramaPromptPackV1, SEEDANCE_PROVIDER_PROFILE_IDS, selectLa
 import { writeNativeClipboardText } from '../../lib/clipboard'
 import { inspectMotionDramaQualityV1, type MotionDramaQualityReportV1 } from '../../lib/motion-drama/quality'
 import { listMotionDramaReleasesV1, publishMotionDramaReleaseV1, readMotionDramaReleaseManifestV1 } from '../../lib/motion-drama/release'
-import { deleteMotionDramaPromptOverrideV1, getMotionDramaPromptDefinitionV1, listMotionDramaPromptOverridesV1, resolveMotionDramaPromptV1, saveMotionDramaPromptOverrideV1, type ResolvedMotionDramaPromptV1 } from '../../lib/motion-drama/prompts'
+import { deleteMotionDramaPromptOverrideV1, listMotionDramaPromptOverridesV1, resolveMotionDramaPromptV1, saveMotionDramaPromptOverrideV1, type ResolvedMotionDramaPromptV1 } from '../../lib/motion-drama/prompts'
 import type { CreationReleaseV1, MotionDramaPromptOverrideV1 } from '../../lib/types'
 import MotionDramaShowcase from './MotionDramaShowcase'
 import './motion-drama-studio.css'
@@ -54,16 +63,16 @@ const ShortNovelStudio = lazy(() => import('../short-novel/ShortNovelStudio'))
 interface Props { scope: WorkspaceScope; project: Project; page?: string }
 type View = 'source' | 'series-bible' | 'asset-bible' | 'episode-outline' | 'episode-script' | 'shot-design' | 'prompt-pack' | 'quality-review'
 
-const VIEWS: Array<{ id: View; label: string; note: string; icon: typeof BookOpenText }> = [
-  { id: 'source', label: '小说来源', note: '冻结完整故事', icon: BookOpenText },
-  { id: 'series-bible', label: '系列圣经', note: '承诺与整季引擎', icon: Library },
-  { id: 'asset-bible', label: '物料圣经', note: '角色、服装、场景、道具、声音', icon: Boxes },
-  { id: 'episode-outline', label: '单集节拍', note: '钩子、升级与尾钩', icon: Layers3 },
-  { id: 'episode-script', label: '漫剧剧本', note: '可演、可分镜、可配音', icon: Clapperboard },
-  { id: 'shot-design', label: '分镜与参考帧', note: '镜头、关键帧与运动', icon: Film },
-  { id: 'prompt-pack', label: '工具适配包', note: 'Seedance / Runway / LTX', icon: PackageCheck },
-  { id: 'quality-review', label: '质量与交付', note: '检查结果与素材版本', icon: ShieldCheck },
-]
+function motionViewsV1(locale:LangCode): Array<{ id: View; label: string; note: string; icon: typeof BookOpenText }> { return [
+  { id: 'source', label: motionUiTextV1(locale, 'msg_a793903320'), note: motionUiTextV1(locale, 'msg_63332ae25c'), icon: BookOpenText },
+  { id: 'series-bible', label: motionUiTextV1(locale, 'msg_44f6b9f458'), note: motionUiTextV1(locale, 'msg_c860cc8428'), icon: Library },
+  { id: 'asset-bible', label: motionUiTextV1(locale, 'msg_1aa7889021'), note: motionUiTextV1(locale, 'msg_dfc294a730'), icon: Boxes },
+  { id: 'episode-outline', label: motionUiTextV1(locale, 'msg_d2d1358a7b'), note: motionUiTextV1(locale, 'msg_09a3c97d33'), icon: Layers3 },
+  { id: 'episode-script', label: motionUiTextV1(locale, 'msg_2a6106bdc6'), note: motionUiTextV1(locale, 'msg_ef98e0e1cf'), icon: Clapperboard },
+  { id: 'shot-design', label: motionUiTextV1(locale, 'msg_495a98e79b'), note: motionUiTextV1(locale, 'msg_a13b6d057b'), icon: Film },
+  { id: 'prompt-pack', label: motionUiTextV1(locale, 'msg_3f177decf9'), note: 'Seedance / Runway / LTX', icon: PackageCheck },
+  { id: 'quality-review', label: motionUiTextV1(locale, 'msg_8e285692f9'), note: motionUiTextV1(locale, 'msg_ad51230fdf'), icon: ShieldCheck },
+]}
 
 function generationStage(view: View, promptKind: 'image' | 'video'): MotionDramaPromptStageV1 | null {
   if (view === 'series-bible' || view === 'asset-bible' || view === 'episode-outline' || view === 'episode-script' || view === 'shot-design' || view === 'quality-review') return view
@@ -77,20 +86,23 @@ function download(filename: string, content: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function safeName(value: string) { return value.replace(/[/:*?"<>|]/g, '_').trim() || '漫剧前期包' }
+function safeName(value: string) { return value.replace(/[/:*?"<>|]/g, '_').trim() || motionUiTextV1(getLang(), 'msg_8e076474f0') }
 
 function motionTaskStatus(task: MotionDramaTaskV1): string {
-  if (!task.verified) return '证据无法核验'
-  if (task.resuming) return '作者采纳待恢复'
-  if (!task.controlVerified || task.candidateState === 'unverified') return '证据需要核验'
-  if (task.canRecoverCandidate) return '候选已保存，状态待恢复'
-  if (task.hasUnresolvedRequest) return '原请求结果未确认'
-  if (task.status === 'running' && task.diagnostics.length) return task.requestedAttempts === 0 ? '准备中断，终态待核验' : '保存中断，终态待核验'
-  if (task.status === 'awaiting_confirmation') return task.stoppedWaiting ? '晚到候选' : '等待作者确认'
-  return ({ completed: '已完成', failed: '运行失败', cancelled: '运行已结束', paused: '运行已暂停', planned: '准备中', running: '处理中', verifying: '核验中', recovering: '恢复中', recovery_required: '需要核验' } as Record<string, string>)[task.status] ?? task.status
+  if (!task.verified) return motionUiTextV1(getLang(), 'msg_f6a9ee6b72')
+  if (task.resuming) return motionUiTextV1(getLang(), 'msg_8c84d69fa8')
+  if (!task.controlVerified || task.candidateState === 'unverified') return motionUiTextV1(getLang(), 'msg_3a3abcef73')
+  if (task.canRecoverCandidate) return motionUiTextV1(getLang(), 'msg_d02a928644')
+  if (task.hasUnresolvedRequest) return motionUiTextV1(getLang(), 'msg_fa17da6ed0')
+  if (task.status === 'running' && task.diagnostics.length) return task.requestedAttempts === 0 ? motionUiTextV1(getLang(), 'msg_ba8c8d397e') : motionUiTextV1(getLang(), 'msg_0fb4597abf')
+  if (task.status === 'awaiting_confirmation') return task.stoppedWaiting ? motionUiTextV1(getLang(), 'msg_07c67d0d51') : motionUiTextV1(getLang(), 'msg_9095d4d282')
+  return ({ completed: motionUiTextV1(getLang(), 'msg_f28461bb49'), failed: motionUiTextV1(getLang(), 'msg_7e53786684'), cancelled: motionUiTextV1(getLang(), 'msg_dfc15f22f0'), paused: motionUiTextV1(getLang(), 'msg_5af9648afd'), planned: motionUiTextV1(getLang(), 'msg_b53be09930'), running: motionUiTextV1(getLang(), 'msg_694b71bc80'), verifying: motionUiTextV1(getLang(), 'msg_8166208078'), recovering: motionUiTextV1(getLang(), 'msg_21de2814fb'), recovery_required: motionUiTextV1(getLang(), 'msg_708e0ac42e') } as Record<string, string>)[task.status] ?? task.status
 }
 
 export default function MotionDramaStudio({ scope, project, page }: Props) {
+ const setError=useCallback((failure:unknown)=>setErrorState(()=>failure),[])
+  const {lang}=useTranslation()
+  const VIEWS=motionViewsV1(lang)
   const scopeKey = `${scope.projectId}:${scope.worldId}:${scope.workId}`
   const taskScope = useMemo(() => ({ projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId }), [scope.projectId, scope.worldId, scope.workId])
   const alive = useRef(true)
@@ -116,8 +128,8 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   const tasks = useMemo(() => taskState.key === scopeKey ? taskState.rows : [], [scopeKey, taskState])
   const [taskBusy, setTaskBusy] = useState<number | null>(null)
   const [activeRunId, setActiveRunId] = useState<number | null>(null)
-  const [inspection, setInspection] = useState<{ key: string; runId: number; detail?: Awaited<ReturnType<typeof readMotionDramaTaskV1>>; error?: string } | null>(null)
-  const [draftStatus,setDraftStatus]=useState('')
+  const [inspection, setInspection] = useState<{ key: string; runId: number; detail?: Awaited<ReturnType<typeof readMotionDramaTaskV1>>; error?: unknown } | null>(null)
+  const [draftStatus,setDraftStatus]=useState<string|MotionUiNoticeV1>('')
   const [assetFilter,setAssetFilter]=useState('all')
   const [assetSearch,setAssetSearch]=useState('')
   const [deliveryRange,setDeliveryRange]=useState('current')
@@ -130,7 +142,7 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   const [authorInstruction, setAuthorInstruction] = useState('')
   const [busy, setBusy] = useState(false)
   const [generating, setGenerating] = useState(false)
-  const [error, setError] = useState('')
+  const [error,setErrorState]=useState<unknown>('')
   const [showSourceStudio, setShowSourceStudio] = useState(false)
   const [showPromptLibrary, setShowPromptLibrary] = useState(false)
   const [promptEditorStage, setPromptEditorStage] = useState<MotionDramaPromptStageV1>('series-bible')
@@ -175,14 +187,16 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   }, [isCurrentScope, scopeKey, taskScope])
 
   const showTaskCandidate = useCallback(async (runId: number, key: string, serial: number) => {
+const ownedRequestLocale=getLang()
+
     const detail = await readMotionDramaTaskV1(taskScope, runId)
-    if (!detail.candidate || (!detail.task.resuming && detail.task.status !== 'awaiting_confirmation')) throw new Error('本任务当前只能查看证据，不能作为待确认候选打开。')
-    const saved = detail.task.resuming ? null : await readMotionAuthorDraft(taskScope, motionCandidateDraftKeyV1(runId))
+    if (!detail.candidate || (!detail.task.resuming && detail.task.status !== 'awaiting_confirmation')) throw new MotionUiErrorV1('msg_e07db11d34')
+    const saved = detail.task.resuming ? null : await readMotionAuthorDraft(taskScope, motionCandidateDraftKeyV1(runId), ownedRequestLocale)
     if (!isCurrentScope(key) || selectionSerial.current !== serial) return
-    if (visibleEpisode.current !== detail.candidate.episodeNumber) throw new Error(`任务属于第 ${detail.candidate.episodeNumber} 集，请先切换到该集；原候选和运行证据仍保留。`)
+    if (visibleEpisode.current !== detail.candidate.episodeNumber) throw new MotionUiErrorV1('msg_dd5ac562c6', { p0: String(detail.candidate.episodeNumber) })
     setCandidate({ scopeKey: key, runId, stage: detail.candidate.stage, resuming: detail.task.resuming,
       episodeNumber: detail.candidate.episodeNumber, text: saved ?? JSON.stringify(detail.authorPayload ?? detail.candidate.payload, null, 2) })
-    setDraftStatus(detail.task.resuming ? '继续原已确认的作者采纳' : '')
+    setDraftStatus(detail.task.resuming ? motionUiTextV1(ownedRequestLocale, 'msg_73ed344050') : '')
   }, [isCurrentScope, taskScope])
 
   useEffect(() => {
@@ -191,20 +205,20 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
     setCandidate(null); setError(''); setBusy(false); setGenerating(false); setActiveRunId(null); setTaskBusy(null); setInspection(null)
     setDraftStatus(''); setTaskState({ key, rows: [] }); setShowPromptLibrary(false); setShowSourceStudio(false); setReleasePreview(null)
     const studioSubscription = liveQuery(async () => await loadMotionDramaStudioV1(taskScope)).subscribe({
-      next: () => { if (active && isCurrentScope(key)) void reload().catch(cause => { if (active && isCurrentScope(key)) setError(cause instanceof Error ? cause.message : '读取漫剧素材失败') }) },
-      error: cause => { if (active && isCurrentScope(key)) setError(cause instanceof Error ? cause.message : '读取漫剧素材失败') },
+      next: () => { if (active && isCurrentScope(key)) void reload().catch(cause => { if (active && isCurrentScope(key)) setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_7ea4d1cfd1')) }) },
+      error: cause => { if (active && isCurrentScope(key)) setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_7ea4d1cfd1')) },
     })
     const taskSubscription = liveQuery(async () => await listMotionMaterialTasks(taskScope)).subscribe({
       next: rows => { if (active && isCurrentScope(key)) setTaskState({ key, rows }) },
-      error: cause => { if (active && isCurrentScope(key)) setError(cause instanceof Error ? cause.message : '读取漫剧任务失败') },
+      error: cause => { if (active && isCurrentScope(key)) setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_3856d5d9f0')) },
     })
     void reload(true).then(async () => {
       const pending = await readPendingMotionDramaCandidateV1(taskScope)
       if (pending && active && isCurrentScope(key) && selectionSerial.current === serial) await showTaskCandidate(pending.snapshot.run.id, key, serial)
-    }).catch(cause => { if (active && isCurrentScope(key)) setError(cause instanceof Error ? cause.message : '漫剧素材初始化失败') })
+    }).catch(cause => { if (active && isCurrentScope(key)) setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_34f535e49f')) })
     // Navigation only detaches this view. It cannot revoke an already sent request.
     return () => { active = false; studioSubscription.unsubscribe(); taskSubscription.unsubscribe() }
-  }, [isCurrentScope, reload, scopeKey, showTaskCandidate, taskScope])
+  }, [isCurrentScope, reload, scopeKey, setError, showTaskCandidate, taskScope])
   useEffect(() => {
     const operation = activeGeneration.current
     if (!operation || operation.key !== scopeKey || operation.runId == null || operation.stopped) return
@@ -212,73 +226,80 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   }, [scopeKey, tasks])
 
   const inspectTask = async (runId: number) => {
+
     const key = scopeKey; const serial = ++inspectionSerial.current
     try {
       const detail = await readMotionDramaTaskV1(taskScope, runId)
       if (isCurrentScope(key) && inspectionSerial.current === serial) setInspection({ key, runId, detail })
     } catch (cause) {
-      if (isCurrentScope(key) && inspectionSerial.current === serial) setInspection({ key, runId, error: cause instanceof Error ? cause.message : '运行证据无法核验' })
+      if (isCurrentScope(key) && inspectionSerial.current === serial) setInspection({ key, runId, error: cause instanceof Error ? cause : motionUiNoticeV1('msg_308f038965') })
     }
   }
   const stopTaskWaiting = async (runId: number) => {
+const ownedRequestLocale=getLang()
+
     const key = scopeKey
     setTaskBusy(runId)
     try {
       const detail = await readMotionDramaTaskV1(taskScope, runId)
-      await stopWaitingMotionDramaTaskV1(taskScope, runId, { generation: detail.task.generation, lastSequence: detail.task.lastSequence })
+      await stopWaitingMotionDramaTaskV1(taskScope, runId, { generation: detail.task.generation, lastSequence: detail.task.lastSequence }, ownedRequestLocale)
       const operation = activeGeneration.current
       if (operation?.key === key && operation.runId === runId) operation.stopped = true
       if (isCurrentScope(key)) {
         if (operation?.key === key && operation.runId === runId) { setBusy(false); setGenerating(false) }
       }
-    } catch (cause) { if (isCurrentScope(key)) setError(cause instanceof Error ? cause.message : '记录停止等待失败') }
+    } catch (cause) { if (isCurrentScope(key)) setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_545f85524b')) }
     finally { if (isCurrentScope(key)) setTaskBusy(null) }
   }
   const openTaskCandidate = async (runId: number, recover = false) => {
+
     const key = scopeKey; const serial = ++selectionSerial.current
     setTaskBusy(runId)
     try {
       await flushPendingEditsV1()
       if (recover) {
         const detail = await readMotionDramaTaskV1(taskScope, runId)
-        if (!detail.candidate) throw new Error('任务没有已保存的候选，不能通过恢复重新调用模型。')
+        if (!detail.candidate) throw new MotionUiErrorV1('msg_c547d95375')
         await recoverMotionDramaCandidateV1(taskScope, runId, { generation: detail.task.generation, lastSequence: detail.task.lastSequence, candidateHash: detail.candidate.candidateHash })
       }
       await showTaskCandidate(runId, key, serial)
-    } catch (cause) { if (isCurrentScope(key)) setError(cause instanceof Error ? cause.message : '打开已保存候选失败') }
+    } catch (cause) { if (isCurrentScope(key)) setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_e5f7f7cebb')) }
     finally { if (isCurrentScope(key)) setTaskBusy(null) }
   }
 
   useEffect(() => {
     if (!snapshot || !showPromptLibrary) return
     let active = true; const key = scopeKey
-    const historyKey = motionPromptHistoryKeyV1(promptEditorStage, promptEditorScope, snapshot.production.currentEpisodeNumber)
-    void readMotionPromptHistoryV1(taskScope, historyKey).then(value => { if (active && isCurrentScope(key)) setPromptHistory(value) })
-      .catch(c => { if (active && isCurrentScope(key)) setError(String(c)) })
-    void resolveMotionDramaPromptV1(taskScope, promptEditorStage, snapshot.production.currentEpisodeNumber).then(value => {
+    const historyKey = motionPromptHistoryKeyV1(promptEditorStage,  promptEditorScope, snapshot.production.currentEpisodeNumber)
+    void readMotionPromptHistoryV1(taskScope, historyKey, getLang()).then(value => { if (active && isCurrentScope(key)) setPromptHistory(value) })
+      .catch(c => { if (active && isCurrentScope(key)) setError(c) })
+    void resolveMotionDramaPromptV1(taskScope, promptEditorStage, snapshot.production.currentEpisodeNumber, getLang()).then(value => {
       if (!active || !isCurrentScope(key)) return
-      const definition = getMotionDramaPromptDefinitionV1(promptEditorStage)
+      const definition = value.definition
       const selected = overrides.find(row => row.stage === promptEditorStage && row.scope === promptEditorScope && row.episodeNumber === (promptEditorScope === 'episode' ? snapshot.production.currentEpisodeNumber : null))
       const workFallback = overrides.find(row => row.stage === promptEditorStage && row.scope === 'work' && row.episodeNumber === null)?.instruction
       setResolvedPrompt(value)
       setPromptEditorText(selected?.instruction ?? (promptEditorScope === 'episode' ? workFallback : null) ?? definition.instruction)
-    }).catch(cause => { if (active && isCurrentScope(key)) setError(cause instanceof Error ? cause.message : '读取提示词失败') })
+    }).catch(cause => { if (active && isCurrentScope(key)) setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_a873b5b82a')) })
     return () => { active = false }
-  }, [isCurrentScope, promptEditorScope, promptEditorStage, showPromptLibrary, snapshot, scopeKey, taskScope, overrides])
+  }, [isCurrentScope, promptEditorScope, promptEditorStage, showPromptLibrary, snapshot, scopeKey, setError, taskScope, overrides])
 
   const act = async (operation: () => Promise<unknown>, followPhase = false) => {
+
     if (busy) return
     const key = scopeKey
     setBusy(true); setError('')
     try { await operation(); if (isCurrentScope(key)) await reload(followPhase) }
-    catch (cause) { if (isCurrentScope(key)) setError(cause instanceof Error ? cause.message : '操作失败') }
+    catch (cause) { if (isCurrentScope(key)) setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_0c3b4cf7aa')) }
     finally { if (isCurrentScope(key)) setBusy(false) }
   }
 
   const runStage = async (stage: MotionDramaPromptStageV1) => {
+const ownedRequestLocale=getLang()
+
     if (!snapshot || busy || candidate || (activeGeneration.current?.key === scopeKey && !activeGeneration.current.stopped)) return
     const config = { ...aiConfig }
-    if (!isAIConfigReady(config)) { setError(getAIConfigRequiredMessage(config)); return }
+    if (!isAIConfigReady(config)) { setError(motionConfigNoticeV1(config)); return }
     const controller = new AbortController(); let timedOut = false
     const operation = { key: scopeKey, scope: { ...taskScope }, episodeNumber: snapshot.production.currentEpisodeNumber, stage, runId: null as number | null, stopped: false, controller }
     activeGeneration.current = operation
@@ -289,18 +310,18 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
       const currentTasks = await listMotionMaterialTasks(operation.scope)
       if (!isCurrentScope(operation.key) || activeGeneration.current !== operation || operation.stopped || visibleEpisode.current !== operation.episodeNumber) return
       const unknown = currentTasks.filter(task => task.hasUnresolvedRequest && task.stage === stage)
-      if (unknown.length && !await dialog.confirm({ title: '原请求结果仍未确认', message: `任务 ${unknown.map(task => `#${task.id}`).join('、')} 可能仍在供应商端处理或计费。本次将创建独立的新请求，不是恢复原请求。`, confirmText: '明确发起新请求' })) return
+      if (unknown.length && !await dialog.confirm({ title: motionDialogNoticeV1('msg_cdcacbe1c8'), message: motionDialogNoticeV1('msg_0dc89e7551', { p0: String(unknown.map(task => `#${task.id}`).join('、')) }), confirmText: motionDialogNoticeV1('msg_8f270dc4b8') })) return
       if (!isCurrentScope(operation.key) || activeGeneration.current !== operation || operation.stopped || visibleEpisode.current !== operation.episodeNumber) return
       timeout = window.setTimeout(() => { timedOut = true; controller.abort() }, 120_000)
       const result = await generateMotionDramaCandidateV1({ scope: operation.scope, stage, episodeNumber: operation.episodeNumber, authorInstruction, aiConfig: config, signal: controller.signal,
         onTaskCreated: task => { operation.runId = task.runId; if (isCurrentScope(operation.key) && activeGeneration.current === operation) setActiveRunId(task.runId) },
-      })
+      locale:ownedRequestLocale})
       if (isCurrentScope(operation.key) && activeGeneration.current === operation && !operation.stopped && visibleEpisode.current === operation.episodeNumber) {
         setCandidate({ scopeKey: operation.key, runId: result.snapshot.run.id, stage: result.candidate.stage, episodeNumber: result.candidate.episodeNumber, text: JSON.stringify(result.candidate.payload, null, 2) })
       }
     } catch (cause) {
       if (isCurrentScope(operation.key) && activeGeneration.current === operation && !operation.stopped && visibleEpisode.current === operation.episodeNumber) {
-        setError(timedOut ? '等待超过 120 秒。原请求可能仍在供应商端处理或计费，请查看任务证据；页面不会自动重发。' : cause instanceof Error ? cause.message : '生成失败')
+        setError(timedOut ? motionUiNoticeV1('msg_1782c2813f') : cause instanceof Error ? cause.message : motionUiTextV1(ownedRequestLocale, 'msg_470f92db3d'))
       }
     } finally {
       window.clearTimeout(timeout)
@@ -312,12 +333,14 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   }
 
   const acceptCandidate = async () => {
+const ownedRequestLocale=getLang()
+
     if (!candidate||!snapshot||busy) return
     const key = scopeKey; const selected = candidate; const capturedScope = { ...taskScope }
     if (!selected.resuming && motionDramaRebuildsDownstreamV1(snapshot, selected.stage, selected.episodeNumber)) {
-      if(!await dialog.confirm({title:'确认重建下游内容？',message:'本集已有下游内容。确认将重建受影响的场景、镜头、参考帧关联和工具包；将先下载完整备份，已冻结交付版本保留。',confirmText:'备份并确认'}))return
+      if(!await dialog.confirm({title:motionDialogNoticeV1('msg_4dd53ec940'),message:motionDialogNoticeV1('msg_2443a46157'),confirmText:motionDialogNoticeV1('msg_6faac0647a')}))return
       if (!isCurrentScope(key)) return
-      try{await downloadJSON(await exportProjectJSON(capturedScope.projectId),`${snapshot.work.title}-修改前备份.json`)}catch(c){if(isCurrentScope(key))setError(String(c));return}
+      try{await downloadJSON(await exportProjectJSON(capturedScope.projectId),motionUiTextV1(ownedRequestLocale, 'msg_2d77f3fc27', { p0: String(snapshot.work.title) }))}catch(c){if(isCurrentScope(key))setError(c);return}
     }
     if (!isCurrentScope(key) || visibleEpisode.current !== selected.episodeNumber) return
     await act(async () => {
@@ -332,30 +355,37 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   const editCandidate=(text:string)=>{
     if(!candidate||candidate.resuming)return
     const currentScope = scopeKey; const capturedScope = { ...taskScope }
-    setCandidate({...candidate,text});setDraftStatus('正在保存草稿…')
+    setCandidate({...candidate,text});setDraftStatus(motionUiNoticeV1('msg_7e37ab22ad'))
     const key = candidate.runId ? motionCandidateDraftKeyV1(candidate.runId) : motionManualDraftKeyV1(candidate.stage, candidate.episodeNumber, candidate.productionRevision!)
-    void saveMotionAuthorDraft(capturedScope,key,text).then(()=>{if(isCurrentScope(currentScope))setDraftStatus('编辑草稿已保存')}).catch(c=>{if(isCurrentScope(currentScope)){setDraftStatus('草稿保存失败');setError(String(c))}})
+    void saveMotionAuthorDraft(capturedScope, key, text, getLang()).then(()=>{if(isCurrentScope(currentScope))setDraftStatus(motionUiNoticeV1('msg_16af4a6624'))}).catch(c=>{if(isCurrentScope(currentScope)){setDraftStatus(motionUiNoticeV1('msg_c8c1b1792a'));setError(c)}})
   }
   const openManual=async(stage:MotionDramaPromptStageV1)=>{
+const ownedRequestLocale=getLang()
+
     if(!snapshot)return
     const currentScope = scopeKey; const serial = ++selectionSerial.current
     const key=motionManualDraftKeyV1(stage,snapshot.production.currentEpisodeNumber,snapshot.production.revision)
-    try{const text=await readMotionAuthorDraft(taskScope,key)??JSON.stringify(motionStageDraft(snapshot,stage,units.map(row=>row.sourceUnitKey)),null,2);if(isCurrentScope(currentScope)&&selectionSerial.current===serial&&visibleEpisode.current===snapshot.production.currentEpisodeNumber)setCandidate({scopeKey:currentScope,runId:0,stage,text,productionRevision:snapshot.production.revision,adaptationRevision:snapshot.adaptation.revision,episodeNumber:snapshot.production.currentEpisodeNumber})}catch(c){if(isCurrentScope(currentScope))setError(String(c))}
+    try{const text=await readMotionAuthorDraft(taskScope, key, ownedRequestLocale)??JSON.stringify(motionStageDraft(snapshot,stage,units.map(row=>row.sourceUnitKey)),null,2);if(isCurrentScope(currentScope)&&selectionSerial.current===serial&&visibleEpisode.current===snapshot.production.currentEpisodeNumber)setCandidate({scopeKey:currentScope,runId:0,stage,text,productionRevision:snapshot.production.revision,adaptationRevision:snapshot.adaptation.revision,episodeNumber:snapshot.production.currentEpisodeNumber})}catch(c){if(isCurrentScope(currentScope))setError(c)}
   }
   const syncSource=async()=>{
-    if(!snapshot||!await dialog.confirm({title:'同步来源并重建素材草稿？',message:'这会清空尚未交付的系列设定、物料、单集内容和工具包。先下载完整备份；已有交付版本不变。',confirmText:'备份并同步'}))return
-    await act(async()=>{await downloadJSON(await exportProjectJSON(scope.projectId),`${snapshot.work.title}-同步前备份.json`);await resyncMotionDramaSourceV1({scope,expectedAdaptationRevision:snapshot.adaptation.revision,expectedProductionRevision:snapshot.production.revision})},true)
+const ownedRequestLocale=getLang()
+
+    if(!snapshot||!await dialog.confirm({title:motionDialogNoticeV1('msg_19d754623c'),message:motionDialogNoticeV1('msg_222955234c'),confirmText:motionDialogNoticeV1('msg_fd81a74ed6')}))return
+    await act(async()=>{await downloadJSON(await exportProjectJSON(scope.projectId),motionUiTextV1(ownedRequestLocale, 'msg_bd2872dffd', { p0: String(snapshot.work.title) }));await resyncMotionDramaSourceV1({scope,expectedAdaptationRevision:snapshot.adaptation.revision,expectedProductionRevision:snapshot.production.revision})},true)
   }
   const exportBundle=async(release:CreationReleaseV1)=>{
-    try{const blob=await exportMotionMaterialBundle(scope,release.id!);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${safeName(snapshot?.work.title??'素材')}-v${release.version}.zip`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(c){setError(String(c))}
+const ownedRequestLocale=getLang()
+
+    try{const blob=await exportMotionMaterialBundle(scope, release.id!, ownedRequestLocale);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${safeName(snapshot?.work.title??motionUiTextV1(ownedRequestLocale, 'msg_9af69965f1'))}-v${release.version}.zip`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(c){setError(c)}
   }
   const rejectCandidate = async () => {
     if (!candidate) return
     const key = scopeKey; const selected = candidate; const capturedScope = { ...taskScope }
-    await act(async () => { if(selected.resuming)throw new Error('已确认的任务请继续采纳，不能撤销已提交意图');if(selected.runId)await rejectMotionDramaProfessionalCandidateV1(capturedScope, selected.runId); if(isCurrentScope(key))setCandidate(null) })
+    await act(async () => { if(selected.resuming)throw new MotionUiErrorV1('msg_80568a7513');if(selected.runId)await rejectMotionDramaProfessionalCandidateV1(capturedScope, selected.runId); if(isCurrentScope(key))setCandidate(null) })
   }
 
   const savePrompt = async () => {
+
     if (!snapshot) return
     await act(() => saveMotionDramaPromptOverrideV1({ scope, stage: promptEditorStage, overrideScope: promptEditorScope,
       episodeNumber: snapshot.production.currentEpisodeNumber, expectedProductionRevision: snapshot.production.revision, instruction: promptEditorText, trackHistory: true }))
@@ -367,7 +397,7 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
       episodeNumber: snapshot.production.currentEpisodeNumber, expectedProductionRevision: snapshot.production.revision }))
   }
 
-  const uploadRights = () => ({ version: 1 as const, source: 'author-upload' as const, commercialUse: 'allowed' as const, redistribution: 'allowed' as const, attribution: '', declaration: '作者确认拥有该参考素材用于商业创作与随项目包再分发的权利。', declaredAt: Date.now() })
+  const uploadRights = () => ({ version: 1 as const, source: 'author-upload' as const, commercialUse: 'allowed' as const, redistribution: 'allowed' as const, attribution: '', declaration: motionUiTextV1(getLang(), 'msg_b399320558'), declaredAt: Date.now() })
 
   const uploadSubject = (subjectKey: string, file?: File) => {
     if (!file || !snapshot || !rightsConfirmed) return
@@ -381,37 +411,40 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
 
   const compilePack = (provider: MotionDramaProviderTargetV1) => {
     if (!snapshot) return
-    void act(() => compileMotionDramaPromptPackV1({ scope, episodeNumber: snapshot.production.currentEpisodeNumber, provider, providerProfileId: provider === 'seedance' ? seedanceProfileId : undefined, expectedProductionRevision: snapshot.production.revision }))
+    void act(() => compileMotionDramaPromptPackV1({ scope, episodeNumber: snapshot.production.currentEpisodeNumber, provider, providerProfileId: provider === 'seedance' ? seedanceProfileId : undefined, expectedProductionRevision: snapshot.production.revision , locale:getLang()}))
   }
 
   const exportLatestPack = async (provider: MotionDramaProviderTargetV1) => {
+
     if (!snapshot) return
     const pack = selectLatestMotionDramaPromptPacksV1(snapshot.promptPacks, snapshot.production.currentEpisodeNumber).get(provider)
-    if (!pack) { setError(`请先编译 ${provider} 适配包`); return }
-    try { const manifest = await verifyMotionDramaPromptPackV1(pack); download(`${safeName(snapshot.work.title)}-EP${snapshot.production.currentEpisodeNumber}-${provider}-v${pack.version}.json`, JSON.stringify(manifest, null, 2)) } catch (cause) { setError(cause instanceof Error ? cause.message : '导出失败') }
+    if (!pack) { setError(motionUiNoticeV1('msg_4e36bd93b5', { p0: String(provider) })); return }
+    try { const manifest = await verifyMotionDramaPromptPackV1(pack); download(`${safeName(snapshot.work.title)}-EP${snapshot.production.currentEpisodeNumber}-${provider}-v${pack.version}.json`, JSON.stringify(manifest, null, 2)) } catch (cause) { setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_6e4445df69')) }
   }
 
   const copyProviderPrompt = async (shotKey: string, content: string) => {
+
     try {
       await writeNativeClipboardText(content)
       setCopiedShotKey(shotKey)
       window.setTimeout(() => setCopiedShotKey(current => current === shotKey ? null : current), 1_500)
-    } catch { setError('复制失败，请展开提示词后手动复制') }
+    } catch { setError(motionUiNoticeV1('msg_d3196cc753')) }
   }
 
   const publish = (tier: MotionDramaPromptPackMaturityV1) => {
     if (!snapshot) return
     const target = snapshot.adaptation.targetSpec as import('../../lib/types').MotionDramaTargetSpecV1
-    void act(() => publishMotionDramaReleaseV1({ scope, episodeNumbers:deliveryRange==='all'?Array.from({length:target.episodeCount},(_,i)=>i+1):[snapshot.production.currentEpisodeNumber], providers: target.providerTargets, tier, expectedProductionRevision: snapshot.production.revision }), false)
+    void act(() => publishMotionDramaReleaseV1({ scope, episodeNumbers:deliveryRange==='all'?Array.from({length:target.episodeCount},(_,i)=>i+1):[snapshot.production.currentEpisodeNumber], providers: target.providerTargets, tier, expectedProductionRevision: snapshot.production.revision , locale:getLang()}), false)
   }
 
   const exportRelease = async (release: CreationReleaseV1) => {
+
     if (!snapshot || !release.id) return
-    try { const manifest = await readMotionDramaReleaseManifestV1(scope, release.id); download(`${safeName(snapshot.work.title)}-release-v${release.version}.json`, JSON.stringify(manifest, null, 2)) } catch (cause) { setError(cause instanceof Error ? cause.message : 'Release 导出失败') }
+    try { const manifest = await readMotionDramaReleaseManifestV1(scope, release.id); download(`${safeName(snapshot.work.title)}-release-v${release.version}.json`, JSON.stringify(manifest, null, 2)) } catch (cause) { setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_7871234638')) }
   }
 
   const currentStage = page==='image'?'image-prompts':page==='video'?'video-prompts':page==='frames'||page==='pack'||page==='versions'||page==='episodes'||page==='prompts'?null:generationStage(view,promptKind)
-  useEffect(()=>{let cancelled=false;const key=scopeKey;setAuthorInstruction('');if(currentStage&&snapshot)void readMotionAuthorDraft(taskScope,motionInstructionDraftKeyV1(currentStage,snapshot.production.currentEpisodeNumber)).then(value=>{if(!cancelled&&isCurrentScope(key))setAuthorInstruction(value??'')}).catch(c=>{if(!cancelled&&isCurrentScope(key))setError(String(c))});return()=>{cancelled=true}
+  useEffect(()=>{let cancelled=false;const key=scopeKey;setAuthorInstruction('');if(currentStage&&snapshot)void readMotionAuthorDraft(taskScope, motionInstructionDraftKeyV1(currentStage,snapshot.production.currentEpisodeNumber), getLang()).then(value=>{if(!cancelled&&isCurrentScope(key))setAuthorInstruction(value??'')}).catch(c=>{if(!cancelled&&isCurrentScope(key))setError(c)});return()=>{cancelled=true}
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[currentStage,snapshot?.production.currentEpisodeNumber,taskScope])
   const sourceWork = snapshot?.sourceWork ?? null
@@ -426,106 +459,106 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
     'source', ...(snapshot?.seriesBibleRecord ? ['series-bible' as View] : []), ...(snapshot?.assets.length ? ['asset-bible' as View] : []), ...(episode ? ['episode-outline' as View] : []), ...(scenes.length ? ['episode-script' as View] : []), ...(shots.length ? ['shot-design' as View] : []), ...(snapshot?.promptPacks.some(row => row.episodeNumber === snapshot.production.currentEpisodeNumber) ? ['prompt-pack' as View] : []), ...(quality?.ready ? ['quality-review' as View] : []),
   ]), [episode, quality?.ready, scenes.length, shots.length, snapshot])
 
-  const taskHistory = (tasks.length > 0 || generating) && <section className="mm-tasks" aria-label="漫剧任务记录" data-testid="motion-task-history">
-    <h4>任务记录</h4><p>重新打开页面不会自动重发请求。</p>
+  const taskHistory = (tasks.length > 0 || generating) && <section className="mm-tasks" aria-label={motionUiTextV1(getLang(), 'msg_4a5d78ab90')} data-testid="motion-task-history">
+    <h4>{motionUiTextV1(getLang(), 'msg_c542f21d8c')}</h4><p>{motionUiTextV1(getLang(), 'msg_30e13370d5')}</p>
     {tasks.map(task => <article key={task.id} data-testid={`motion-task-${task.id}`}>
-      <strong>#{task.id} · {task.stage ? getMotionDramaPromptDefinitionV1(task.stage).label : '岗位证据无法核验'} · {motionTaskStatus(task)}</strong>
-      {task.verified && <p>已记录请求 {task.requestedAttempts} 次 / 返回 {task.respondedAttempts} 次{task.hasUnresolvedRequest ? '；原请求结果未确认，可能仍被处理或计费。' : ''}</p>}
-      {task.stoppedWaiting && <p>已停止等待；保留原运行和晚到候选，不会自动重发或继续模型修复。</p>}
-      {task.diagnostics.map((message, index) => <p key={index}>{message.length > 600 ? `${message.slice(0, 600)}…（查看完整运行证据）` : message}</p>)}
-      <div><button onClick={() => void inspectTask(task.id)}>查看运行证据</button>
-        {task.canStopWaiting && <button disabled={taskBusy !== null || (busy && !generating)} onClick={() => void stopTaskWaiting(task.id)}>停止等待</button>}
-        {task.canRecoverCandidate && <button disabled={taskBusy !== null || busy} onClick={() => void openTaskCandidate(task.id, true)}>恢复已保存候选（不调用模型）</button>}
-        {(task.resuming || (task.candidateState === 'available' && task.status === 'awaiting_confirmation')) && <button disabled={taskBusy !== null || busy} onClick={() => void openTaskCandidate(task.id)}>{task.resuming ? '打开已确认的采纳' : task.stoppedWaiting ? '查看晚到候选' : '打开待确认候选'}</button>}
+      <strong>#{task.id} · {task.stage ? motionPromptMetadataV1(getLang(),task.stage).label : motionUiTextV1(getLang(), 'msg_ae815af3d9')} · {motionTaskStatus(task)}</strong>
+      {task.verified && <p>{motionUiTextV1(getLang(), 'msg_cd88e1ba92', { p0: motionJsxParamV1(task.requestedAttempts), p1: motionJsxParamV1(task.respondedAttempts), p2: motionJsxParamV1(task.hasUnresolvedRequest ? motionUiTextV1(getLang(), 'msg_c583703306') : '') })}</p>}
+      {task.stoppedWaiting && <p>{motionUiTextV1(getLang(), 'msg_870cdcf49e')}</p>}
+      {task.diagnostics.map((message, index) => { const native=motionOwnedDiagnosticTextV1(lang,message); return <p key={index}>{native.length > 600 ? motionUiTextV1(lang, 'msg_6ba7773383', { p0: native.slice(0, 600) }) : native}</p> })}
+      <div><button onClick={() => void inspectTask(task.id)}>{motionUiTextV1(getLang(), 'msg_c51dd203e3')}</button>
+        {task.canStopWaiting && <button disabled={taskBusy !== null || (busy && !generating)} onClick={() => void stopTaskWaiting(task.id)}>{motionUiTextV1(getLang(), 'msg_4622e3526b')}</button>}
+        {task.canRecoverCandidate && <button disabled={taskBusy !== null || busy} onClick={() => void openTaskCandidate(task.id, true)}>{motionUiTextV1(getLang(), 'msg_483e8e141c')}</button>}
+        {(task.resuming || (task.candidateState === 'available' && task.status === 'awaiting_confirmation')) && <button disabled={taskBusy !== null || busy} onClick={() => void openTaskCandidate(task.id)}>{task.resuming ? motionUiTextV1(getLang(), 'msg_83508e0d22') : task.stoppedWaiting ? motionUiTextV1(getLang(), 'msg_4fc2e56a4e') : motionUiTextV1(getLang(), 'msg_8ec46db6d6')}</button>}
       </div>
     </article>)}
-    {inspection?.key === scopeKey && <details open><summary>任务 #{inspection.runId} 的只读证据</summary>
-      {inspection.error ? <p role="alert">{inspection.error}</p> : inspection.detail && <>
-        <p>{inspection.detail.task.rawResponseReferences.length ? '存在原响应引用；引用本身不代表正文已核验。' : '当前没有可核验的原响应正文。请求、返回哈希和错误记录仍保留。'}</p>
+    {inspection?.key === scopeKey && <details open><summary>{motionUiTextV1(getLang(), 'msg_fb3c5fc9ac', { p0: motionJsxParamV1(inspection.runId) })}</summary>
+      {inspection.error ? <p role="alert">{motionFailureTextV1(getLang(),inspection.error)}</p> : inspection.detail && <>
+        <p>{inspection.detail.task.rawResponseReferences.length ? motionUiTextV1(getLang(), 'msg_a56f8fe0e6') : motionUiTextV1(getLang(), 'msg_28acff9189')}</p>
         <pre>{JSON.stringify({ task: inspection.detail.task, events: inspection.detail.snapshot.events, candidate: inspection.detail.candidate, authorPayload: inspection.detail.authorPayload }, null, 2)}</pre>
       </>}
     </details>}
   </section>
-  if (!snapshot) return <div className="motion-loading">{taskHistory}<p>{error || '正在打开漫剧素材…'}</p></div>
+  if (!snapshot) return <div className="motion-loading">{taskHistory}<p>{motionFailureTextV1(getLang(),error)||motionUiTextV1(getLang(), 'msg_7b40d3fc85')}</p></div>
 
   const sourceProject: Project = { ...project, activeWorldId: snapshot.adaptation.worldId, activeWorkId: snapshot.adaptation.sourceWorkId }
   const sourceScope: WorkspaceScope = { projectId: scope.projectId, worldId: scope.worldId, workId: snapshot.adaptation.sourceWorkId! }
 
   return <div className={`motion-studio ${page?'motion-integrated':''}`} data-testid="motion-drama-studio">
     <header className="motion-hero">
-      <div className="motion-hero-copy"><h2>{snapshot.work.title}</h2><div className="motion-hero-tags"><span>{targetSpec?.aspectRatio}</span><span>{targetSpec?.targetSecondsPerEpisode}s / 集</span><span>{targetSpec?.episodeCount} 集</span><span>{targetSpec?.narrativeMode}</span></div></div>
-      <div className="motion-episode-switch"><select aria-label="当前漫剧集数" value={snapshot.production.currentEpisodeNumber} onChange={event => void act(() => setCurrentMotionDramaEpisodeV1({ scope, episodeNumber: Number(event.target.value), expectedRevision: snapshot.production.revision }), true)}>{Array.from({ length: targetSpec?.episodeCount ?? 1 }, (_, index) => <option key={index + 1} value={index + 1}>第 {index + 1} 集</option>)}</select><span className={`motion-source-state ${snapshot.sourceFreshness.status}`}>{snapshot.sourceFreshness.status === 'unchanged' ? '来源已冻结' : '来源有变化'}</span></div>
+      <div className="motion-hero-copy"><h2>{snapshot.work.title}</h2><div className="motion-hero-tags"><span>{targetSpec?.aspectRatio}</span><span>{motionUiTextV1(getLang(), 'msg_cc111ed220', { p0: motionJsxParamV1(targetSpec?.targetSecondsPerEpisode) })}</span><span>{motionUiTextV1(getLang(), 'msg_30b49c48c4', { p0: motionJsxParamV1(targetSpec?.episodeCount) })}</span><span>{motionChoiceTextV1(lang,targetSpec?.narrativeMode ?? '')}</span></div></div>
+      <div className="motion-episode-switch"><select aria-label={motionUiTextV1(getLang(), 'msg_1e8f4d8a46')} value={snapshot.production.currentEpisodeNumber} onChange={event => void act(() => setCurrentMotionDramaEpisodeV1({ scope, episodeNumber: Number(event.target.value), expectedRevision: snapshot.production.revision }), true)}>{Array.from({ length: targetSpec?.episodeCount ?? 1 }, (_, index) => <option key={index + 1} value={index + 1}>{motionUiTextV1(getLang(), 'msg_4d8a027933', { p0: motionJsxParamV1(index + 1) })}</option>)}</select><span className={`motion-source-state ${snapshot.sourceFreshness.status}`}>{snapshot.sourceFreshness.status === 'unchanged' ? motionUiTextV1(getLang(), 'msg_41944f22c4') : motionUiTextV1(getLang(), 'msg_a01a1e1daa')}</span></div>
     </header>
 
     <div className="motion-shell">
-      <aside className="motion-rail"><div className="motion-progress-line" />{VIEWS.map((item, index) => { const Icon = item.icon; return <button key={item.id} className={view === item.id ? 'active' : ''} onClick={() => setView(item.id)}><span className={stageDone.has(item.id) ? 'done' : ''}>{stageDone.has(item.id) ? <Check /> : <Icon />}</span><div><small>{String(index + 1).padStart(2, '0')}</small><strong>{item.label}</strong><em>{item.note}</em></div><ChevronRight /></button> })}<button className="motion-library-button" onClick={() => setShowPromptLibrary(true)}><Library /><div><strong>提示词库</strong><em>内置 / 项目 / 单集</em></div></button></aside>
+      <aside className="motion-rail"><div className="motion-progress-line" />{VIEWS.map((item, index) => { const Icon = item.icon; return <button key={item.id} className={view === item.id ? 'active' : ''} onClick={() => setView(item.id)}><span className={stageDone.has(item.id) ? 'done' : ''}>{stageDone.has(item.id) ? <Check /> : <Icon />}</span><div><small>{String(index + 1).padStart(2, '0')}</small><strong>{item.label}</strong><em>{item.note}</em></div><ChevronRight /></button> })}<button className="motion-library-button" onClick={() => setShowPromptLibrary(true)}><Library /><div><strong>{motionUiTextV1(getLang(), 'msg_254eb32b14')}</strong><em>{motionUiTextV1(getLang(), 'msg_ea0a184838')}</em></div></button></aside>
 
       <main className="motion-workbench">
-        <section className="motion-stage-head"><div><span>STEP {VIEWS.findIndex(item => item.id === view) + 1}</span><h3>{VIEWS.find(item => item.id === view)?.label}</h3><p>{VIEWS.find(item => item.id === view)?.note}</p></div>{currentStage && <button className="motion-primary" title={sourceReady ? undefined : '请先完成小说正文并同步来源'} onClick={() => void runStage(currentStage)} disabled={busy || Boolean(candidate) || !sourceReady}>{generating ? <Loader2 className="spin" /> : <Sparkles />}生成专业候选</button>}</section>
+        <section className="motion-stage-head"><div><span>{motionUiTextV1(getLang(), 'msg_91fa28bf3b', { p0: motionJsxParamV1(VIEWS.findIndex(item => item.id === view) + 1) })}</span><h3>{VIEWS.find(item => item.id === view)?.label}</h3><p>{VIEWS.find(item => item.id === view)?.note}</p></div>{currentStage && <button className="motion-primary" title={sourceReady ? undefined : motionUiTextV1(getLang(), 'msg_3fd0a5331f')} onClick={() => void runStage(currentStage)} disabled={busy || Boolean(candidate) || !sourceReady}>{generating ? <Loader2 className="spin" /> : <Sparkles />}{motionUiTextV1(getLang(), 'msg_68320205e9')}</button>}</section>
 
-        {generating && <div className="motion-generating"><span><Loader2 className="spin" />{activeGeneration.current?.key === scopeKey ? getMotionDramaPromptDefinitionV1(activeGeneration.current.stage).profession : '本次任务'}正在生成{activeRunId ? ` #${activeRunId}` : '，准备运行记录'}。本页最多等待 120 秒，停止等待无法撤销供应商端已派发的请求。</span>{activeRunId && <button disabled={taskBusy !== null} onClick={() => void stopTaskWaiting(activeRunId)}><X />停止等待</button>}</div>}
+        {generating && <div className="motion-generating"><span><Loader2 className="spin" />{motionUiTextV1(getLang(), 'msg_ba9e53e7e6', { p0: motionJsxParamV1(activeGeneration.current?.key === scopeKey ? motionPromptMetadataV1(getLang(),activeGeneration.current.stage).profession : motionUiTextV1(getLang(), 'msg_2a922c8433')), p1: motionJsxParamV1(activeRunId ? ` #${activeRunId}` : motionUiTextV1(getLang(), 'msg_8302c618cd')) })}</span>{activeRunId && <button disabled={taskBusy !== null} onClick={() => void stopTaskWaiting(activeRunId)}><X />{motionUiTextV1(getLang(), 'msg_4622e3526b')}</button>}</div>}
         {taskHistory}
-        {currentStage&&currentStage!=='quality-review'&&<div className="mm-edit-actions"><button disabled={busy||!!candidate||!sourceReady} onClick={()=>void openManual(currentStage)}>编辑本页内容</button><small>编辑草稿先保存，确认后进入正式素材；上游修改后需重新编译工具包。</small></div>}
-        {page==='episodes'&&<section className="mm-episode-grid">{Array.from({length:targetSpec?.episodeCount??1},(_,i)=>{const ep=snapshot.episodes.find(row=>row.episodeNumber===i+1);return <article key={i}><h4>第 {i+1} 集 · {ep?.title??'尚未规划'}</h4><p>{ep?.logline??'选择这一集，准备节拍与单集内容。'}</p><p>{ep?.continuityOut.join('；')}</p><button onClick={()=>void act(async()=>{await setCurrentMotionDramaEpisodeV1({scope,episodeNumber:i+1,expectedRevision:snapshot.production.revision});navigate(`/motion/beats?work=${scope.workId}`)})}>打开本集</button></article>})}</section>}
-        {page==='prompts'&&<section className="lf-paper"><h3>专业岗位提示词</h3><p>系列、物料、节拍、剧本、分镜、画面、运动、审查分别维护提示词；支持默认与单集覆盖。</p><button onClick={()=>setShowPromptLibrary(true)}>打开提示词设置</button></section>}
-        {snapshot.sourceFreshness.status !== 'unchanged' && <div className="motion-warning"><AlertTriangle /><div><strong>来源小说已有修改</strong><p>当前版本与原著已有差异。继续制作前需明确同步；同步会清空素材草稿，请先备份。已有交付版本保留。</p></div><button onClick={()=>void syncSource()}>同步并重建</button></div>}
-        {!sourceReady && <div className="motion-warning"><BookOpenText /><div><strong>先完成小说，再进入漫剧改编</strong><p>当前只冻结了一句话/大纲创意。请在“小说来源”打开短篇工作台完成正文；保存后回到这里显式同步，系列圣经及后续生成才会解锁。</p></div>{view !== 'source' && <button onClick={()=>page?navigate(`/motion/source?work=${scope.workId}`):setView('source')}>去写小说</button>}</div>}
+        {currentStage&&currentStage!=='quality-review'&&<div className="mm-edit-actions"><button disabled={busy||!!candidate||!sourceReady} onClick={()=>void openManual(currentStage)}>{motionUiTextV1(getLang(), 'msg_203b839be7')}</button><small>{motionUiTextV1(getLang(), 'msg_0a4f19a98d')}</small></div>}
+        {page==='episodes'&&<section className="mm-episode-grid">{Array.from({length:targetSpec?.episodeCount??1},(_,i)=>{const ep=snapshot.episodes.find(row=>row.episodeNumber===i+1);return <article key={i}><h4>{motionUiTextV1(getLang(), 'msg_ecfdbc85ec', { p0: motionJsxParamV1(i+1), p1: motionJsxParamV1(ep?.title??motionUiTextV1(getLang(), 'msg_289bbfd152')) })}</h4><p>{ep?.logline??motionUiTextV1(getLang(), 'msg_6da4e4f8e5')}</p><p>{ep?.continuityOut.join('；')}</p><button onClick={()=>void act(async()=>{await setCurrentMotionDramaEpisodeV1({scope,episodeNumber:i+1,expectedRevision:snapshot.production.revision});navigate(`/motion/beats?work=${scope.workId}`)})}>{motionUiTextV1(getLang(), 'msg_2bda8d8691')}</button></article>})}</section>}
+        {page==='prompts'&&<section className="lf-paper"><h3>{motionUiTextV1(getLang(), 'msg_aa2b5e59e6')}</h3><p>{motionUiTextV1(getLang(), 'msg_ccab0d03c4')}</p><button onClick={()=>setShowPromptLibrary(true)}>{motionUiTextV1(getLang(), 'msg_046af93956')}</button></section>}
+        {snapshot.sourceFreshness.status !== 'unchanged' && <div className="motion-warning"><AlertTriangle /><div><strong>{motionUiTextV1(getLang(), 'msg_532777985c')}</strong><p>{motionUiTextV1(getLang(), 'msg_be7e45f727')}</p></div><button onClick={()=>void syncSource()}>{motionUiTextV1(getLang(), 'msg_9a2beab91d')}</button></div>}
+        {!sourceReady && <div className="motion-warning"><BookOpenText /><div><strong>{motionUiTextV1(getLang(), 'msg_a5b5dff92f')}</strong><p>{motionUiTextV1(getLang(), 'msg_404d3ba482')}</p></div>{view !== 'source' && <button onClick={()=>page?navigate(`/motion/source?work=${scope.workId}`):setView('source')}>{motionUiTextV1(getLang(), 'msg_a5208ba485')}</button>}</div>}
 
-        {view === 'source' && page!=='prompts' && <section className="motion-source-panel"><div className="motion-source-summary"><span><Archive />FROZEN MANIFEST v{snapshot.adaptation.activeSourceManifestVersion}</span><h4>{sourceWork?.title ?? '来源小说'}</h4><p>{sourceWork?.description || '来源小说内容由独立小说 Work 拥有。'}</p><dl><div><dt>覆盖</dt><dd>{snapshot.adaptation.sourceCoverage === 'full-text' ? '完整正文' : '大纲来源'}</dd></div><div><dt>关系</dt><dd>显式冻结 · 不自动同步</dd></div><div><dt>归属</dt><dd>来源小说保持原 owner</dd></div></dl><button className="motion-secondary" onClick={() => setShowSourceStudio(value => !value)}><BookOpenText />{showSourceStudio ? '收起小说工作台' : '创作 / 修改来源小说'}</button></div>{units.length>0&&<details className="mm-source-units"><summary>查看冻结来源 · {units.length} 个片段</summary>{units.map(unit=><article key={unit.sourceUnitKey}><h4>{unit.label}</h4><p>{unit.summary}</p><small>{unit.wordCount} 字 · 来源版本 {unit.manifestVersion}</small></article>)}</details>}{showSourceStudio && sourceWork && <div className="motion-embedded-novel"><Suspense fallback={<div className="motion-loading">小说工作台加载中…</div>}>{sourceWork.novelProfile==='short'?<ShortNovelStudio structured project={sourceProject} scope={sourceScope}/>:<div className="lf-paper"><h4>在长篇工作台编辑原著</h4><p>编辑完成后回到漫剧素材，检查并同步来源版本。</p><Link onClick={e=>{e.preventDefault();void import('../../lib/workspace/works').then(m=>m.switchActiveWork(scope.projectId,sourceWork.id!)).then(()=>navigate(`/workspace/${scope.projectId}?module=info`)).catch(c=>setError(String(c)))}} to={`/workspace/${scope.projectId}?module=info`}>打开长篇原著</Link></div>}</Suspense></div>}</section>}
+        {view === 'source' && page!=='prompts' && <section className="motion-source-panel"><div className="motion-source-summary"><span><Archive />{motionUiTextV1(getLang(), 'msg_1045ed21c3', { p0: motionJsxParamV1(snapshot.adaptation.activeSourceManifestVersion) })}</span><h4>{sourceWork?.title ?? motionUiTextV1(getLang(), 'msg_70dc3c9e8b')}</h4><p>{sourceWork?.description || motionUiTextV1(getLang(), 'msg_fa768d928e')}</p><dl><div><dt>{motionUiTextV1(getLang(), 'msg_4ce4c98eb2')}</dt><dd>{snapshot.adaptation.sourceCoverage === 'full-text' ? motionUiTextV1(getLang(), 'msg_435f598c72') : motionUiTextV1(getLang(), 'msg_e2d29e032f')}</dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_253aaff19a')}</dt><dd>{motionUiTextV1(getLang(), 'msg_b49c46df3a')}</dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_1e9b3dc5ae')}</dt><dd>{motionUiTextV1(getLang(), 'msg_cebc610391')}</dd></div></dl><button className="motion-secondary" onClick={() => setShowSourceStudio(value => !value)}><BookOpenText />{showSourceStudio ? motionUiTextV1(getLang(), 'msg_3455d0e3ff') : motionUiTextV1(getLang(), 'msg_755778290f')}</button></div>{units.length>0&&<details className="mm-source-units"><summary>{motionUiTextV1(getLang(), 'msg_b99f4abfae', { p0: motionJsxParamV1(units.length) })}</summary>{units.map(unit=><article key={unit.sourceUnitKey}><h4>{unit.label}</h4><p>{unit.summary}</p><small>{motionUiTextV1(getLang(), 'msg_024d3fde34', { p0: motionJsxParamV1(unit.wordCount), p1: motionJsxParamV1(unit.manifestVersion) })}</small></article>)}</details>}{showSourceStudio && sourceWork && <div className="motion-embedded-novel"><Suspense fallback={<div className="motion-loading">{motionUiTextV1(getLang(), 'msg_b4afd6efac')}</div>}>{sourceWork.novelProfile==='short'?<ShortNovelStudio structured project={sourceProject} scope={sourceScope}/>:<div className="lf-paper"><h4>{motionUiTextV1(getLang(), 'msg_a325d1ade4')}</h4><p>{motionUiTextV1(getLang(), 'msg_45d38a7f9b')}</p><Link onClick={e=>{e.preventDefault();void import('../../lib/workspace/works').then(m=>m.switchActiveWork(scope.projectId,sourceWork.id!)).then(()=>navigate(`/workspace/${scope.projectId}?module=info`)).catch(c=>setError(c))}} to={`/workspace/${scope.projectId}?module=info`}>{motionUiTextV1(getLang(), 'msg_3652ae3ad7')}</Link></div>}</Suspense></div>}</section>}
 
-        {view === 'series-bible' && page!=='episodes' && <section className="motion-bible">{snapshot.seriesBibleRecord ? <><div className="motion-promise"><span>SERIES PROMISE · v{snapshot.seriesBibleRecord.version}</span><h4>{snapshot.seriesBibleRecord.bible.titlePromise}</h4><p>{snapshot.seriesBibleRecord.bible.logline}</p></div><div className="motion-bible-grid"><article><small>故事引擎</small><p>{snapshot.seriesBibleRecord.bible.storyEngine}</p></article><article><small>整季弧线</small><p>{snapshot.seriesBibleRecord.bible.seasonArc}</p></article><article><small>主人公弧</small><p>{snapshot.seriesBibleRecord.bible.protagonistArc}</p></article><article><small>单集结构</small><p>{snapshot.seriesBibleRecord.bible.episodeArchitecture}</p></article></div><div className="motion-chip-groups"><div><strong>追更钩子</strong>{snapshot.seriesBibleRecord.bible.hookPatterns.map(item => <span key={item}>{item}</span>)}</div><div><strong>连续性锁</strong>{snapshot.seriesBibleRecord.bible.continuityRules.map(item => <span key={item}>{item}</span>)}</div></div></> : <EmptyStage icon={Library} title="先建立系列圣经" text="锁定观众承诺、整季弧线、可持续故事引擎、视听语言和连续性规则。" />}</section>}
+        {view === 'series-bible' && page!=='episodes' && <section className="motion-bible">{snapshot.seriesBibleRecord ? <><div className="motion-promise"><span>{motionUiTextV1(getLang(), 'msg_8a094cd148', { p0: motionJsxParamV1(snapshot.seriesBibleRecord.version) })}</span><h4>{snapshot.seriesBibleRecord.bible.titlePromise}</h4><p>{snapshot.seriesBibleRecord.bible.logline}</p></div><div className="motion-bible-grid"><article><small>{motionUiTextV1(getLang(), 'msg_1a1b36b0aa')}</small><p>{snapshot.seriesBibleRecord.bible.storyEngine}</p></article><article><small>{motionUiTextV1(getLang(), 'msg_9cce497910')}</small><p>{snapshot.seriesBibleRecord.bible.seasonArc}</p></article><article><small>{motionUiTextV1(getLang(), 'msg_ada1f56a2b')}</small><p>{snapshot.seriesBibleRecord.bible.protagonistArc}</p></article><article><small>{motionUiTextV1(getLang(), 'msg_038f3da239')}</small><p>{snapshot.seriesBibleRecord.bible.episodeArchitecture}</p></article></div><div className="motion-chip-groups"><div><strong>{motionUiTextV1(getLang(), 'msg_5582bbdf9a')}</strong>{snapshot.seriesBibleRecord.bible.hookPatterns.map(item => <span key={item}>{item}</span>)}</div><div><strong>{motionUiTextV1(getLang(), 'msg_374560ab42')}</strong>{snapshot.seriesBibleRecord.bible.continuityRules.map(item => <span key={item}>{item}</span>)}</div></div></> : <EmptyStage icon={Library} title={motionUiTextV1(getLang(), 'msg_6e66bf74f2')} text={motionUiTextV1(getLang(), 'msg_74f2ea3201')} />}</section>}
 
-        {view === 'asset-bible' && <section><div className="mm-material-filters"><label>物料分类<select aria-label="物料分类" value={assetFilter} onChange={e=>setAssetFilter(e.target.value)}>{[['all','全部'],['style','画风'],['character','角色'],['costume','服装'],['location','场景'],['prop','道具'],['voice','音色'],['sound','声音']].map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><input aria-label="搜索物料" placeholder="搜索名称或定义" value={assetSearch} onChange={e=>setAssetSearch(e.target.value)}/></div><div className="motion-rights"><label><input type="checkbox" checked={rightsConfirmed} onChange={event => setRightsConfirmed(event.target.checked)} />我确认上传素材拥有商业使用与随项目包再分发权利</label><span>图片和试听音频都会校验真实文件签名、记录哈希并锁定为可追溯版本。</span></div>{snapshot.assets.length ? <div className="motion-assets">{snapshot.assets.filter(subject=>(assetFilter==='all'||subject.kind===assetFilter)&&`${subject.label} ${subject.identity}`.includes(assetSearch)).map(subject => { const actual = snapshot.assetVersions.find(version => version.stableKey === subject.selectedVersionKey && version.blobObjectId != null); const isAudio = subject.kind === 'voice' || subject.kind === 'sound'; return <article key={subject.stableKey}><div className={`motion-asset-visual ${isAudio ? 'audio' : ''}`}>{previewUrls[subject.stableKey] ? isAudio ? <audio src={previewUrls[subject.stableKey]} controls preload="metadata" aria-label={`${subject.label} 试听参考`} /> : <img src={previewUrls[subject.stableKey]} alt={`${subject.label} 参考`} /> : <span>{isAudio ? 'SOUND' : subject.kind.toUpperCase()}</span>}<em>{actual ? 'REFERENCE LOCKED' : 'PROMPT ONLY'}</em></div><div className="motion-asset-copy"><small>{subject.kind} · {subject.stableKey}</small><h4>{subject.label}</h4><p>{subject.identity}</p><button disabled={busy} onClick={()=>void dialog.confirm({title:'删除这项物料？',message:'仅删除未被剧本、镜头引用的草稿物料；已冻结的素材交付版本保留。',confirmText:'删除物料'}).then(ok=>{if(ok)void act(()=>removeMotionMaterialSubject({scope,subjectKey:subject.stableKey,expectedRevision:snapshot.production.revision}))})}>删除物料</button><details><summary>外观与素材提示词</summary><p>{subject.appearance}</p><p>{subject.basePrompt}</p><p>{subject.negativePrompt}</p><p>{subject.referenceBrief}</p></details><label>参考版本<select aria-label={`${subject.label} 参考版本`} value={subject.selectedVersionKey??''} disabled={busy} onChange={e=>void act(()=>selectMotionMaterialReference({scope,subjectKey:subject.stableKey,versionKey:e.target.value||null,expectedRevision:snapshot.production.revision}))}><option value="">未选择实际参考</option>{snapshot.assetVersions.filter(v=>v.subjectKey===subject.stableKey&&v.blobObjectId!=null).map(v=><option key={v.stableKey} value={v.stableKey}>v{v.version} · {v.referenceNotes||'作者上传'}</option>)}</select></label><div>{subject.continuityLocks.map(lock => <span key={lock}>{lock}</span>)}</div><label className={rightsConfirmed ? 'motion-upload' : 'motion-upload disabled'}><Upload />{isAudio ? '上传试听参考' : '上传定稿参考'}<input type="file" accept={isAudio ? 'audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a' : 'image/png,image/jpeg,image/webp'} disabled={!rightsConfirmed || busy} onChange={event => uploadSubject(subject.stableKey, event.target.files?.[0])} /></label></div></article> })}</div> : <EmptyStage icon={Boxes} title="生成系列物料圣经" text="角色身份与服装分开版本化；场景、道具、统一画风、音色与环境声音一次建立、逐集复用。" />}</section>}
+        {view === 'asset-bible' && <section><div className="mm-material-filters"><label>{motionUiTextV1(getLang(), 'msg_d97d22cf37')}<select aria-label={motionUiTextV1(getLang(), 'msg_d97d22cf37')} value={assetFilter} onChange={e=>setAssetFilter(e.target.value)}>{[['all',motionUiTextV1(getLang(), 'msg_5c55a67935')],['style',motionUiTextV1(getLang(), 'msg_ba21dda50e')],['character',motionUiTextV1(getLang(), 'msg_c47b54e84e')],['costume',motionUiTextV1(getLang(), 'msg_be24524d45')],['location',motionUiTextV1(getLang(), 'msg_7f72f06a88')],['prop',motionUiTextV1(getLang(), 'msg_7483f8ec95')],['voice',motionUiTextV1(getLang(), 'msg_6ab9d2bde9')],['sound',motionUiTextV1(getLang(), 'msg_473400815c')]].map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><input aria-label={motionUiTextV1(getLang(), 'msg_ef17b330cb')} placeholder={motionUiTextV1(getLang(), 'msg_59c056157f')} value={assetSearch} onChange={e=>setAssetSearch(e.target.value)}/></div><div className="motion-rights"><label><input type="checkbox" checked={rightsConfirmed} onChange={event => setRightsConfirmed(event.target.checked)} />{motionUiTextV1(getLang(), 'msg_7707909a4f')}</label><span>{motionUiTextV1(getLang(), 'msg_3c3b00c589')}</span></div>{snapshot.assets.length ? <div className="motion-assets">{snapshot.assets.filter(subject=>(assetFilter==='all'||subject.kind===assetFilter)&&`${subject.label} ${subject.identity}`.includes(assetSearch)).map(subject => { const actual = snapshot.assetVersions.find(version => version.stableKey === subject.selectedVersionKey && version.blobObjectId != null); const isAudio = subject.kind === 'voice' || subject.kind === 'sound'; return <article key={subject.stableKey}><div className={`motion-asset-visual ${isAudio ? 'audio' : ''}`}>{previewUrls[subject.stableKey] ? isAudio ? <audio src={previewUrls[subject.stableKey]} controls preload="metadata" aria-label={motionUiTextV1(getLang(), 'msg_e8e4394145', { p0: String(subject.label) })} /> : <img src={previewUrls[subject.stableKey]} alt={motionUiTextV1(getLang(), 'msg_35ef036139', { p0: String(subject.label) })} /> : <span>{motionChoiceTextV1(lang,isAudio ? 'sound' : subject.kind)}</span>}<em>{motionChoiceTextV1(lang,actual ? 'reference-locked' : 'prompt-only')}</em></div><div className="motion-asset-copy"><small>{motionChoiceTextV1(lang,subject.kind)} · {subject.stableKey}</small><h4>{subject.label}</h4><p>{subject.identity}</p><button disabled={busy} onClick={()=>void dialog.confirm({title:motionDialogNoticeV1('msg_a4fa33eb9f'),message:motionDialogNoticeV1('msg_275034c1c8'),confirmText:motionDialogNoticeV1('msg_f96a6b0fab')}).then(ok=>{if(ok)void act(()=>removeMotionMaterialSubject({scope,subjectKey:subject.stableKey,expectedRevision:snapshot.production.revision}))})}>{motionUiTextV1(getLang(), 'msg_f96a6b0fab')}</button><details><summary>{motionUiTextV1(getLang(), 'msg_48b5819760')}</summary><p>{subject.appearance}</p><p>{subject.basePrompt}</p><p>{subject.negativePrompt}</p><p>{subject.referenceBrief}</p></details><label>{motionUiTextV1(getLang(), 'msg_e7afe6c5dd')}<select aria-label={motionUiTextV1(getLang(), 'msg_d08b3aaca4', { p0: String(subject.label) })} value={subject.selectedVersionKey??''} disabled={busy} onChange={e=>void act(()=>selectMotionMaterialReference({scope,subjectKey:subject.stableKey,versionKey:e.target.value||null,expectedRevision:snapshot.production.revision}))}><option value="">{motionUiTextV1(getLang(), 'msg_96a98657bf')}</option>{snapshot.assetVersions.filter(v=>v.subjectKey===subject.stableKey&&v.blobObjectId!=null).map(v=><option key={v.stableKey} value={v.stableKey}><SfProjectMessage id="/source_cc6d4ea1e502c5fdddb707ad" params={{p0: (v.version), p1: (v.referenceNotes||motionUiTextV1(getLang(), 'msg_83a8f18a3f'))}} /></option>)}</select></label><div>{subject.continuityLocks.map(lock => <span key={lock}>{lock}</span>)}</div><label className={rightsConfirmed ? 'motion-upload' : 'motion-upload disabled'}><Upload />{isAudio ? motionUiTextV1(getLang(), 'msg_384e39905e') : motionUiTextV1(getLang(), 'msg_a384219606')}<input type="file" accept={isAudio ? 'audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a' : 'image/png,image/jpeg,image/webp'} disabled={!rightsConfirmed || busy} onChange={event => uploadSubject(subject.stableKey, event.target.files?.[0])} /></label></div></article> })}</div> : <EmptyStage icon={Boxes} title={motionUiTextV1(getLang(), 'msg_83b279c9da')} text={motionUiTextV1(getLang(), 'msg_fa827ab750')} />}</section>}
 
-        {view === 'episode-outline' && (episode ? <section className="motion-episode"><div className="motion-episode-title"><span>EP {String(episode.episodeNumber).padStart(2, '0')}</span><div><h4>{episode.title}</h4><p>{episode.logline}</p></div><strong>{episode.beats.reduce((sum, beat) => sum + beat.targetSeconds, 0)}s</strong></div><div className="motion-hook"><strong>OPEN</strong><p>{episode.openingHook}</p></div><div className="motion-beats">{episode.beats.map((beat, index) => <article key={beat.stableKey}><span>{String(index + 1).padStart(2, '0')}</span><div><small>{beat.function} · {beat.targetSeconds}s</small><h5>{beat.visibleAction}</h5><p>{beat.conflict}</p><em>{beat.turn}</em></div></article>)}</div><div className="motion-hook end"><strong>NEXT</strong><p>{episode.endHook}</p></div></section> : <EmptyStage icon={Layers3} title={`设计第 ${snapshot.production.currentEpisodeNumber} 集`} text="用冷开场、压力升级、反转兑现和尾钩构成可追更的单集时间合同。" />)}
+        {view === 'episode-outline' && (episode ? <section className="motion-episode"><div className="motion-episode-title"><span>{motionUiTextV1(getLang(), 'msg_c1596147e7', { p0: motionJsxParamV1(String(episode.episodeNumber).padStart(2, '0')) })}</span><div><h4>{episode.title}</h4><p>{episode.logline}</p></div><strong><SfProjectMessage id="/source_4ac6f84c7be8cfb65dc92849" params={{p0: (episode.beats.reduce((sum, beat) => sum + beat.targetSeconds, 0))}} /></strong></div><div className="motion-hook"><strong>{motionUiTextV1(getLang(), 'msg_6e10953f3e')}</strong><p>{episode.openingHook}</p></div><div className="motion-beats">{episode.beats.map((beat, index) => <article key={beat.stableKey}><span>{String(index + 1).padStart(2, '0')}</span><div><small><SfProjectMessage id="/source_c76fd9654ba4763b7106c6fb" params={{p0: (beat.function), p1: (beat.targetSeconds)}} /></small><h5>{beat.visibleAction}</h5><p>{beat.conflict}</p><em>{beat.turn}</em></div></article>)}</div><div className="motion-hook end"><strong>{motionUiTextV1(getLang(), 'msg_7a66eabf63')}</strong><p>{episode.endHook}</p></div></section> : <EmptyStage icon={Layers3} title={motionUiTextV1(getLang(), 'msg_07dedcf510', { p0: String(snapshot.production.currentEpisodeNumber) })} text={motionUiTextV1(getLang(), 'msg_14ae7bf016')} />)}
 
-        {view === 'episode-script' && (scenes.length ? <section className="motion-scenes">{scenes.map(scene => <article key={scene.stableKey}><header><span>{String(scene.sceneNumber).padStart(2, '0')}</span><div><small>{scene.heading}</small><h4>{scene.dramaticPurpose}</h4></div><strong>{scene.estimatedSeconds}s</strong></header><p className="motion-action">{scene.visibleAction}</p><div className="motion-dialogue">{scene.dialogue.map((line, index) => <p key={`${line.speakerKey}-${index}`}><strong>{line.speakerKey}</strong><span>{line.text}</span><em>{line.delivery}</em></p>)}</div><footer><span>IN · {scene.entryState}</span><ChevronRight /><span>OUT · {scene.exitState}</span></footer></article>)}</section> : <EmptyStage icon={Clapperboard} title="把单集节拍写成漫剧剧本" text="每场都要有状态变化；动作可见，对白可演，旁白克制，声音带时间意图。" />)}
+        {view === 'episode-script' && (scenes.length ? <section className="motion-scenes">{scenes.map(scene => <article key={scene.stableKey}><header><span>{String(scene.sceneNumber).padStart(2, '0')}</span><div><small>{scene.heading}</small><h4>{scene.dramaticPurpose}</h4></div><strong><SfProjectMessage id="/source_4ac6f84c7be8cfb65dc92849" params={{p0: (scene.estimatedSeconds)}} /></strong></header><p className="motion-action">{scene.visibleAction}</p><div className="motion-dialogue">{scene.dialogue.map((line, index) => <p key={`${line.speakerKey}-${index}`}><strong>{line.speakerKey}</strong><span>{line.text}</span><em>{line.delivery}</em></p>)}</div><footer><span>{motionUiTextV1(getLang(), 'msg_f15a7691a5', { p0: motionJsxParamV1(scene.entryState) })}</span><ChevronRight /><span>{motionUiTextV1(getLang(), 'msg_9b6b868f27', { p0: motionJsxParamV1(scene.exitState) })}</span></footer></article>)}</section> : <EmptyStage icon={Clapperboard} title={motionUiTextV1(getLang(), 'msg_b3e8842493')} text={motionUiTextV1(getLang(), 'msg_7364f4465c')} />)}
 
-        {view==='shot-design'&&<section><div className="motion-rights"><label><input type="checkbox" checked={rightsConfirmed} onChange={e=>setRightsConfirmed(e.target.checked)}/>我确认上传参考帧拥有商业使用与随素材包再分发权利</label><p>确认后可上传首帧、关键帧和尾帧；每次上传保留历史参考，已交付版本不变。</p></div>{shots.length?<div className="motion-storyboard">{shots.map(shot=><article key={shot.stableKey}><div className="motion-shot-copy"><small>镜头 {shot.shotNumber} · {shot.targetSeconds} 秒 · {shot.shotSize}</small><h4>{shot.visibleAction}</h4><p>{shot.composition}</p><p>{shot.performance}</p><p>{shot.lighting}</p><p>{shot.dialogue}</p><div className="mm-frames">{(['start-frame','key-frame','end-frame'] as const).map((role,i)=>{const rows=snapshot.shotReferences.filter(row=>row.shotKey===shot.stableKey&&row.role===role);const selected=rows.find(row=>row.selected);const label=['起始帧','关键帧','结束帧'][i];return <section key={role}><h5>{label}</h5>{selected&&previewUrls[selected.stableKey]?<img src={previewUrls[selected.stableKey]} alt={`镜头 ${shot.shotNumber} ${label}`}/>:<div className="mm-frame-empty">尚未选择{label}</div>}<p>{[shot.firstFramePrompt,shot.keyFramePrompt,shot.lastFramePrompt][i]||'尚未准备画面提示词'}</p><select aria-label={`镜头 ${shot.shotNumber} ${label}版本`} value={selected?.stableKey??''} disabled={busy} onChange={e=>void act(()=>selectMotionFrameReference({scope,shotKey:shot.stableKey,role,referenceKey:e.target.value||null,expectedRevision:snapshot.production.revision}))}><option value="">不使用参考</option>{rows.map((row,j)=><option key={row.stableKey} value={row.stableKey}>参考 {j+1} · {new Date(row.createdAt).toLocaleString()}</option>)}</select><label className="motion-upload">上传{label}<input aria-label={`上传镜头 ${shot.shotNumber} ${label}`} type="file" accept="image/png,image/jpeg,image/webp" disabled={!rightsConfirmed||busy} onChange={e=>uploadFrame(shot.stableKey,e.target.files?.[0],role)}/></label></section>})}</div></div></article>)}</div>:<EmptyStage icon={Film} title="还没有分镜" text="准备单集剧本后，生成或手动编写分镜，再逐镜完善参考帧。"/>}</section>}
+        {view==='shot-design'&&<section><div className="motion-rights"><label><input type="checkbox" checked={rightsConfirmed} onChange={e=>setRightsConfirmed(e.target.checked)}/>{motionUiTextV1(getLang(), 'msg_82ef517ca1')}</label><p>{motionUiTextV1(getLang(), 'msg_a5038a08a3')}</p></div>{shots.length?<div className="motion-storyboard">{shots.map(shot=><article key={shot.stableKey}><div className="motion-shot-copy"><small>{motionUiTextV1(getLang(), 'msg_33641b0458', { p0: motionJsxParamV1(shot.shotNumber), p1: motionJsxParamV1(shot.targetSeconds), p2: motionChoiceTextV1(lang,shot.shotSize) })}</small><h4>{shot.visibleAction}</h4><p>{shot.composition}</p><p>{shot.performance}</p><p>{shot.lighting}</p><p>{shot.dialogue}</p><div className="mm-frames">{(['start-frame','key-frame','end-frame'] as const).map((role,i)=>{const rows=snapshot.shotReferences.filter(row=>row.shotKey===shot.stableKey&&row.role===role);const selected=rows.find(row=>row.selected);const label=[motionUiTextV1(getLang(), 'msg_5b028a656e'),motionUiTextV1(getLang(), 'msg_178fd037ae'),motionUiTextV1(getLang(), 'msg_4e332402a4')][i];return <section key={role}><h5>{label}</h5>{selected&&previewUrls[selected.stableKey]?<img src={previewUrls[selected.stableKey]} alt={motionUiTextV1(getLang(), 'msg_43610884d4', { p0: String(shot.shotNumber), p1: String(label) })}/>:<div className="mm-frame-empty">{motionUiTextV1(getLang(), 'msg_3c061c551a', { p0: motionJsxParamV1(label) })}</div>}<p>{[shot.firstFramePrompt,shot.keyFramePrompt,shot.lastFramePrompt][i]||motionUiTextV1(getLang(), 'msg_2b8569bac0')}</p><select aria-label={motionUiTextV1(getLang(), 'msg_faf44f7b05', { p0: String(shot.shotNumber), p1: String(label) })} value={selected?.stableKey??''} disabled={busy} onChange={e=>void act(()=>selectMotionFrameReference({scope,shotKey:shot.stableKey,role,referenceKey:e.target.value||null,expectedRevision:snapshot.production.revision}))}><option value="">{motionUiTextV1(getLang(), 'msg_dd32e9d63b')}</option>{rows.map((row,j)=><option key={row.stableKey} value={row.stableKey}>{motionUiTextV1(getLang(), 'msg_fe01fab5a1', { p0: motionJsxParamV1(j+1), p1: motionJsxParamV1(new Date(row.createdAt).toLocaleString(lang)) })}</option>)}</select><label className="motion-upload">{motionUiTextV1(getLang(), 'msg_cf0940ca2b', { p0: motionJsxParamV1(label) })}<input aria-label={motionUiTextV1(getLang(), 'msg_c5f4038ce6', { p0: String(shot.shotNumber), p1: String(label) })} type="file" accept="image/png,image/jpeg,image/webp" disabled={!rightsConfirmed||busy} onChange={e=>uploadFrame(shot.stableKey,e.target.files?.[0],role)}/></label></section>})}</div></div></article>)}</div>:<EmptyStage icon={Film} title={motionUiTextV1(getLang(), 'msg_c4541858e9')} text={motionUiTextV1(getLang(), 'msg_bb6304be2b')}/>}</section>}
 
 
         {view === 'prompt-pack' && page!=='image' && page!=='video' && <section className="motion-pack-stage">
-          <div className="motion-ir-switch"><button className={promptKind === 'image' ? 'active' : ''} onClick={() => setPromptKind('image')}>1 · Image Prompt IR</button><button className={promptKind === 'video' ? 'active' : ''} onClick={() => setPromptKind('video')}>2 · Video Prompt IR</button><span>{shots.filter(shot => promptKind === 'image' ? shot.imagePrompt : shot.videoPrompt).length}/{shots.length} 镜完成</span></div>
-          <p className="motion-pack-intro">先确认画面与运动提示词，再整理上传顺序、镜头时序、前后衔接及返修要求。将提示词与参考素材交给外部工具后，再进行视频生成。</p>
+          <div className="motion-ir-switch"><button className={promptKind === 'image' ? 'active' : ''} onClick={() => setPromptKind('image')}>{motionUiTextV1(getLang(), 'msg_32fb20f50a')}</button><button className={promptKind === 'video' ? 'active' : ''} onClick={() => setPromptKind('video')}>{motionUiTextV1(getLang(), 'msg_16008556dc')}</button><span>{motionUiTextV1(getLang(), 'msg_062ec038f5', { p0: motionJsxParamV1(shots.filter(shot => promptKind === 'image' ? shot.imagePrompt : shot.videoPrompt).length), p1: motionJsxParamV1(shots.length) })}</span></div>
+          <p className="motion-pack-intro">{motionUiTextV1(getLang(), 'msg_9bd5f47fe0')}</p>
           <div className="motion-provider-grid">{(targetSpec?.providerTargets ?? []).map(provider => {
             const pack = latestPacks?.get(provider)
             const manifest = packManifests[provider]
             const direct = manifest?.version === 2 && manifest.directUseReady
-            return <article key={provider}><span>{provider.toUpperCase()}</span><h4>{provider === 'seedance' ? '生产执行包 v2' : provider === 'runway' ? '参考图 + 运动指令包' : provider === 'ltx' ? 'Elements + Storyboard 包' : '厂商中立逐镜包'}</h4><p>{pack ? `v${pack.version} · ${direct ? '可直接投喂' : pack.maturity === 'reference-ready' ? '参考物料就绪' : '提示词与待补物料'}` : '尚未编译当前集'}</p>{provider === 'seedance' && <select aria-label="Seedance 能力画像" value={seedanceProfileId} onChange={event => setSeedanceProfileId(event.target.value as SeedanceProviderProfileId)}><option value="seedance-2.5-2026-07">Seedance 2.5 · 30s / 30图</option><option value="seedance-2.0-2026-02">Seedance 2.0 兼容 · 15s / 9图</option></select>}<div><button onClick={() => compilePack(provider)} disabled={busy || shots.some(shot => !shot.imagePrompt || !shot.videoPrompt)}><RefreshCw />{pack ? '重新编译' : '编译适配包'}</button><button onClick={() => void exportLatestPack(provider)} disabled={!pack}><Download />导出</button></div></article>
+            return <article key={provider}><span>{provider.toUpperCase()}</span><h4>{provider === 'seedance' ? motionUiTextV1(getLang(), 'msg_5ac3a14f07') : provider === 'runway' ? motionUiTextV1(getLang(), 'msg_87b97700ae') : provider === 'ltx' ? motionUiTextV1(getLang(), 'msg_7dc3e8b7a5') : motionUiTextV1(getLang(), 'msg_e96bbcbf9f')}</h4><p>{pack ? `v${pack.version} · ${direct ? motionUiTextV1(getLang(), 'msg_72d9ac09f2') : pack.maturity === 'reference-ready' ? motionUiTextV1(getLang(), 'msg_4bf85f3c3d') : motionUiTextV1(getLang(), 'msg_a0c3aead74')}` : motionUiTextV1(getLang(), 'msg_8b000f7365')}</p>{provider === 'seedance' && <select aria-label={motionUiTextV1(getLang(), 'msg_bc05aaa1c7')} value={seedanceProfileId} onChange={event => setSeedanceProfileId(event.target.value as SeedanceProviderProfileId)}><option value="seedance-2.5-2026-07">{motionUiTextV1(getLang(), 'msg_73fd29ae36')}</option><option value="seedance-2.0-2026-02">{motionUiTextV1(getLang(), 'msg_060f2c88b6')}</option></select>}<div><button onClick={() => compilePack(provider)} disabled={busy || shots.some(shot => !shot.imagePrompt || !shot.videoPrompt)}><RefreshCw />{pack ? motionUiTextV1(getLang(), 'msg_dca14abb77') : motionUiTextV1(getLang(), 'msg_25cdb4b176')}</button><button onClick={() => void exportLatestPack(provider)} disabled={!pack}><Download />{motionUiTextV1(getLang(), 'msg_76420433f2')}</button></div></article>
           })}</div>
 
-          {seedanceManifest && <section className="motion-execution-pack" aria-label="Seedance 生产执行包">
-            <header><div><span>SEEDANCE EXECUTION PACK · SCHEMA V2</span><h4>逐镜生成、选片与交接运行单</h4><p>{seedanceManifest.providerProfile.label} · {seedanceManifest.target.aspectRatio} · 最长 {seedanceManifest.providerProfile.limits.maxDurationSeconds}s / 次 · 最多 {seedanceManifest.providerProfile.limits.maxImages} 图 + {seedanceManifest.providerProfile.limits.maxAudios} 音频</p></div><strong className={seedanceManifest.directUseReady ? 'ready' : ''}>{seedanceManifest.directUseReady ? '可直接投喂' : '待补参考物料'}</strong></header>
+          {seedanceManifest && <section className="motion-execution-pack" aria-label={motionUiTextV1(getLang(), 'msg_aa79bff80d')}>
+            <header><div><span>{motionUiTextV1(getLang(), 'msg_6442995daf')}</span><h4>{motionUiTextV1(getLang(), 'msg_0940b90a4e')}</h4><p>{motionUiTextV1(getLang(), 'msg_9751a8eaa8', { p0: motionJsxParamV1(seedanceManifest.providerProfile.label), p1: motionJsxParamV1(seedanceManifest.target.aspectRatio), p2: motionJsxParamV1(seedanceManifest.providerProfile.limits.maxDurationSeconds), p3: motionJsxParamV1(seedanceManifest.providerProfile.limits.maxImages), p4: motionJsxParamV1(seedanceManifest.providerProfile.limits.maxAudios) })}</p></div><strong className={seedanceManifest.directUseReady ? 'ready' : ''}>{seedanceManifest.directUseReady ? motionUiTextV1(getLang(), 'msg_72d9ac09f2') : motionUiTextV1(getLang(), 'msg_91ff10329f')}</strong></header>
             <ol className="motion-run-checklist">{seedanceManifest.executionPlan.operatorChecklist.map(item => <li key={item}>{item}</li>)}</ol>
             <div className="motion-execution-shots">{seedanceManifest.shots.map((shot, index) => <article key={shot.shotKey}>
-              <header><span>SHOT {String(index + 1).padStart(2, '0')}</span><div><strong>{shot.durationSeconds}s · {shot.generation.candidateCount} 个候选</strong><small>{shot.continuity.strategy} · {shot.generation.mode}</small></div><em className={shot.directUseReady ? 'ready' : ''}>{shot.directUseReady ? 'READY' : 'MATERIALS PENDING'}</em></header>
-              <div className="motion-slot-map"><strong>上传顺序</strong>{shot.providerInputs.map(input => <div key={input.slot} className={input.ready ? 'ready' : ''}><span>{input.uploadOrder}</span><b>{input.slot}</b><p>{input.purpose}</p><em>{input.ready ? '已就绪' : '待补'}</em></div>)}</div>
-              <div className="motion-handoff"><strong>镜间交接</strong><p>{shot.continuity.operatorInstruction}</p><small>{shot.continuity.transition}</small></div>
-              <details open><summary>可直接复制的 Seedance 提示词 <button aria-label={`复制镜头 ${index + 1} Seedance 提示词`} onClick={event => { event.preventDefault(); void copyProviderPrompt(shot.shotKey, shot.providerPrompt) }}><Copy />{copiedShotKey === shot.shotKey ? '已复制' : '复制'}</button></summary><pre>{shot.providerPrompt}</pre></details>
-              <details><summary>候选验收清单</summary><ul>{shot.generation.selectionChecks.map(check => <li key={check}>{check}</li>)}</ul></details>
-              <details><summary>定点返修指令</summary><dl><div><dt>身份漂移</dt><dd>{shot.retryPrompts.identityDrift}</dd></div><div><dt>动作失败</dt><dd>{shot.retryPrompts.motionFailure}</dd></div><div><dt>衔接失败</dt><dd>{shot.retryPrompts.continuityFailure}</dd></div></dl></details>
+              <header><span>{motionUiTextV1(getLang(), 'msg_c2c61f6b99', { p0: motionJsxParamV1(String(index + 1).padStart(2, '0')) })}</span><div><strong>{motionUiTextV1(getLang(), 'msg_1b09e571a3', { p0: motionJsxParamV1(shot.durationSeconds), p1: motionJsxParamV1(shot.generation.candidateCount) })}</strong><small>{motionChoiceTextV1(lang, shot.continuity.strategy)} · {motionChoiceTextV1(lang, shot.generation.mode)}</small></div><em className={shot.directUseReady ? 'ready' : ''}>{shot.directUseReady ? 'READY' : <SfProjectMessage2 id="/source_300484c4df85a9a01cad3573" />}</em></header>
+              <div className="motion-slot-map"><strong>{motionUiTextV1(getLang(), 'msg_2fd0c8c880')}</strong>{shot.providerInputs.map(input => <div key={input.slot} className={input.ready ? 'ready' : ''}><span>{input.uploadOrder}</span><b>{input.slot}</b><p>{input.purpose}</p><em>{input.ready ? motionUiTextV1(getLang(), 'msg_ab27f80d04') : motionUiTextV1(getLang(), 'msg_f65711a179')}</em></div>)}</div>
+              <div className="motion-handoff"><strong>{motionUiTextV1(getLang(), 'msg_770be49c2d')}</strong><p>{shot.continuity.operatorInstruction}</p><small>{shot.continuity.transition}</small></div>
+              <details open><summary>{motionUiTextV1(getLang(), 'msg_a3cdcd0c98')}<button aria-label={motionUiTextV1(getLang(), 'msg_75e839f5a2', { p0: String(index + 1) })} onClick={event => { event.preventDefault(); void copyProviderPrompt(shot.shotKey, shot.providerPrompt) }}><Copy />{copiedShotKey === shot.shotKey ? motionUiTextV1(getLang(), 'msg_8f6f8d979c') : motionUiTextV1(getLang(), 'msg_63d90d9773')}</button></summary><pre>{shot.providerPrompt}</pre></details>
+              <details><summary>{motionUiTextV1(getLang(), 'msg_6c73ce2f34')}</summary><ul>{shot.generation.selectionChecks.map(check => <li key={check}>{check}</li>)}</ul></details>
+              <details><summary>{motionUiTextV1(getLang(), 'msg_56e8b2141f')}</summary><dl><div><dt>{motionUiTextV1(getLang(), 'msg_fa922a1e10')}</dt><dd>{shot.retryPrompts.identityDrift}</dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_909f2bfe25')}</dt><dd>{shot.retryPrompts.motionFailure}</dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_b73bfb5d5c')}</dt><dd>{shot.retryPrompts.continuityFailure}</dd></div></dl></details>
             </article>)}</div>
           </section>}
         </section>}
 
-        {(page==='image'||page==='video')&&<section className="mm-ir-list">{shots.length?shots.map(shot=><article key={shot.stableKey}><h4>镜头 {shot.shotNumber} · {shot.visibleAction}</h4>{(page==='image'?[['画面提示词',shot.imagePrompt],['画面负向约束',shot.negativeImagePrompt],['起始帧',shot.firstFramePrompt],['关键帧',shot.keyFramePrompt],['结束帧',shot.lastFramePrompt]]:[['运动提示词',shot.videoPrompt],['运动负向约束',shot.negativeVideoPrompt]]).map(([label,text])=><div key={label}><h5>{label}</h5><p>{text||'尚未填写'}</p></div>)}</article>):<p>先准备单集分镜，再生成或编辑逐镜提示词。</p>}</section>}
-        {view === 'quality-review' && <section className="motion-review"><div className={`motion-quality-score ${quality?.ready ? 'ready' : ''}`}><div><small>DELIVERY READINESS</small><strong>{Math.round((quality?.metrics.promptCoverage ?? 0) * 100)}%</strong></div><dl><div><dt>场景</dt><dd>{quality?.metrics.sceneCount ?? 0}</dd></div><div><dt>镜头</dt><dd>{quality?.metrics.shotCount ?? 0}</dd></div><div><dt>时长</dt><dd>{quality?.metrics.totalSeconds ?? 0}s</dd></div><div><dt>适配包</dt><dd>{quality?.metrics.providerPackCount ?? 0}</dd></div><div><dt>可直投</dt><dd>{quality?.metrics.directUseReadyProviderCount ?? 0}</dd></div></dl><span>{quality?.achievableTier === 'reference-ready' ? 'REFERENCE READY' : 'PROMPT ONLY'}</span></div>{quality?.blockers.length ? <div className="motion-issues blockers"><h4>交付前待完成</h4>{quality.blockers.map(item => <p key={item}><AlertTriangle />{item}</p>)}</div> : <div className="motion-quality-pass"><PackageCheck /><div><strong>当前集通过结构与引用检查</strong><p>工具适配包已通过结构与能力校验；仍需在目标工具内逐镜生成、选片和定点返修。</p></div></div>}{quality?.warnings.length? <div className="motion-warning"><div><h4>仍需注意</h4>{quality.warnings.map(w=><p key={w}>{w}</p>)}</div></div>:null}{snapshot.reviewIssues.filter(issue => issue.episodeNumber === snapshot.production.currentEpisodeNumber).length > 0 && <div className="motion-issue-list">{snapshot.reviewIssues.filter(issue => issue.episodeNumber === snapshot.production.currentEpisodeNumber).map(issue => <article key={issue.stableKey} className={issue.severity}><span>{issue.severity} · {issue.category}</span><h4>{issue.problem}</h4><p>{issue.evidence}</p><em>{issue.suggestion}</em>{issue.status === 'open' && <div><button onClick={() => void act(() => updateMotionDramaReviewIssueStatusV1({ scope, issueId: issue.id!, status: 'resolved', expectedProductionRevision: snapshot.production.revision }))}>标记已解决</button><button onClick={() => void act(() => updateMotionDramaReviewIssueStatusV1({ scope, issueId: issue.id!, status: 'dismissed', expectedProductionRevision: snapshot.production.revision }))}>忽略</button></div>}</article>)}</div>}<div className="motion-release-actions"><label>交付范围<select aria-label="交付范围" value={deliveryRange} onChange={e=>setDeliveryRange(e.target.value)}><option value="current">当前集</option><option value="all">整季（逐集检查）</option></select></label><button className="motion-primary" disabled={!quality?.ready || busy} onClick={() => publish('prompt-only')}><PackageCheck />保存提示词交付版</button><button className="motion-primary accent" disabled={!quality?.ready || quality?.achievableTier !== 'reference-ready' || busy} onClick={() => publish('reference-ready')}><Image />保存含参考素材交付版</button></div>{releases.length > 0 && <div className="motion-releases"><h4>已冻结的素材版本</h4>{releases.map(release=><article className="mm-release" key={release.id}><strong>v{release.version} · {release.label}</strong><small>{new Date(release.createdAt).toLocaleString()}</small><button onClick={()=>void exportRelease(release)}>清单 JSON</button><button onClick={()=>void exportBundle(release)}>下载提示词与素材 ZIP</button><button onClick={()=>void readMotionDramaReleaseManifestV1(scope,release.id!).then(value=>setReleasePreview(JSON.stringify(value,null,2))).catch(c=>setError(String(c)))}>查看冻结内容</button></article>)}</div>}</section>}
+        {(page==='image'||page==='video')&&<section className="mm-ir-list">{shots.length?shots.map(shot=><article key={shot.stableKey}><h4>{motionUiTextV1(getLang(), 'msg_9bd31d9d85', { p0: motionJsxParamV1(shot.shotNumber), p1: motionJsxParamV1(shot.visibleAction) })}</h4>{(page==='image'?[[motionUiTextV1(getLang(), 'msg_c8d0115ae6'),shot.imagePrompt],[motionUiTextV1(getLang(), 'msg_a331dc303a'),shot.negativeImagePrompt],[motionUiTextV1(getLang(), 'msg_5b028a656e'),shot.firstFramePrompt],[motionUiTextV1(getLang(), 'msg_178fd037ae'),shot.keyFramePrompt],[motionUiTextV1(getLang(), 'msg_4e332402a4'),shot.lastFramePrompt]]:[[motionUiTextV1(getLang(), 'msg_1be8110ec8'),shot.videoPrompt],[motionUiTextV1(getLang(), 'msg_bad6dff298'),shot.negativeVideoPrompt]]).map(([label,text])=><div key={label}><h5>{label}</h5><p>{text||motionUiTextV1(getLang(), 'msg_1c64182187')}</p></div>)}</article>):<p>{motionUiTextV1(getLang(), 'msg_d0c6121169')}</p>}</section>}
+        {view === 'quality-review' && <section className="motion-review"><div className={`motion-quality-score ${quality?.ready ? 'ready' : ''}`}><div><small>{motionUiTextV1(getLang(), 'msg_02652e8864')}</small><strong>{Math.round((quality?.metrics.promptCoverage ?? 0) * 100)}%</strong></div><dl><div><dt>{motionUiTextV1(getLang(), 'msg_7f72f06a88')}</dt><dd>{quality?.metrics.sceneCount ?? 0}</dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_bec5dd6e90')}</dt><dd>{quality?.metrics.shotCount ?? 0}</dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_04a95e0654')}</dt><dd><SfProjectMessage id="/source_4ac6f84c7be8cfb65dc92849" params={{p0: (quality?.metrics.totalSeconds ?? 0)}} /></dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_887be00e82')}</dt><dd>{quality?.metrics.providerPackCount ?? 0}</dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_4a8051a689')}</dt><dd>{quality?.metrics.directUseReadyProviderCount ?? 0}</dd></div></dl><span>{motionChoiceTextV1(lang,quality?.achievableTier ?? 'prompt-only')}</span></div>{quality?.blockers.length ? <div className="motion-issues blockers"><h4>{motionUiTextV1(getLang(), 'msg_8499714b3b')}</h4>{quality.blockers.map(item => <p key={item}><AlertTriangle />{motionOwnedDiagnosticTextV1(lang,item)}</p>)}</div> : <div className="motion-quality-pass"><PackageCheck /><div><strong>{motionUiTextV1(getLang(), 'msg_ba9e96dfe2')}</strong><p>{motionUiTextV1(getLang(), 'msg_a6aa74af9c')}</p></div></div>}{quality?.warnings.length? <div className="motion-warning"><div><h4>{motionUiTextV1(getLang(), 'msg_e1b0492354')}</h4>{quality.warnings.map(w=><p key={w}>{motionOwnedDiagnosticTextV1(lang,w)}</p>)}</div></div>:null}{snapshot.reviewIssues.filter(issue => issue.episodeNumber === snapshot.production.currentEpisodeNumber).length > 0 && <div className="motion-issue-list">{snapshot.reviewIssues.filter(issue => issue.episodeNumber === snapshot.production.currentEpisodeNumber).map(issue => <article key={issue.stableKey} className={issue.severity}><span>{motionChoiceTextV1(lang,issue.severity)} · {motionChoiceTextV1(lang,issue.category)}</span><h4>{issue.problem}</h4><p>{issue.evidence}</p><em>{issue.suggestion}</em>{issue.status === 'open' && <div><button onClick={() => void act(() => updateMotionDramaReviewIssueStatusV1({ scope, issueId: issue.id!, status: 'resolved', expectedProductionRevision: snapshot.production.revision }))}>{motionUiTextV1(getLang(), 'msg_38acfccbbc')}</button><button onClick={() => void act(() => updateMotionDramaReviewIssueStatusV1({ scope, issueId: issue.id!, status: 'dismissed', expectedProductionRevision: snapshot.production.revision }))}>{motionUiTextV1(getLang(), 'msg_6e90ac9407')}</button></div>}</article>)}</div>}<div className="motion-release-actions"><label>{motionUiTextV1(getLang(), 'msg_3cb6214672')}<select aria-label={motionUiTextV1(getLang(), 'msg_3cb6214672')} value={deliveryRange} onChange={e=>setDeliveryRange(e.target.value)}><option value="current">{motionUiTextV1(getLang(), 'msg_240028d67d')}</option><option value="all">{motionUiTextV1(getLang(), 'msg_3c230c98d9')}</option></select></label><button className="motion-primary" disabled={!quality?.ready || busy} onClick={() => publish('prompt-only')}><PackageCheck />{motionUiTextV1(getLang(), 'msg_3e7a581808')}</button><button className="motion-primary accent" disabled={!quality?.ready || quality?.achievableTier !== 'reference-ready' || busy} onClick={() => publish('reference-ready')}><Image />{motionUiTextV1(getLang(), 'msg_ed0fa0a65f')}</button></div>{releases.length > 0 && <div className="motion-releases"><h4>{motionUiTextV1(getLang(), 'msg_e452cff93e')}</h4>{releases.map(release=><article className="mm-release" key={release.id}><strong><SfProjectMessage id="/source_cc6d4ea1e502c5fdddb707ad" params={{p0: (release.version), p1: (release.label)}} /></strong><small>{new Date(release.createdAt).toLocaleString(lang)}</small><button onClick={()=>void exportRelease(release)}>{motionUiTextV1(getLang(), 'msg_478e8b0980')}</button><button onClick={()=>void exportBundle(release)}>{motionUiTextV1(getLang(), 'msg_0f28f9d148')}</button><button onClick={()=>void readMotionDramaReleaseManifestV1(scope,release.id!).then(value=>setReleasePreview(JSON.stringify(value,null,2))).catch(c=>setError(c))}>{motionUiTextV1(getLang(), 'msg_b1ac8df33f')}</button></article>)}</div>}</section>}
 
-        {currentStage && <section className="motion-author-note"><label>给当前岗位的附加要求<textarea value={authorInstruction} onChange={event=>{setAuthorInstruction(event.target.value);void saveMotionAuthorDraft(scope,motionInstructionDraftKeyV1(currentStage,snapshot.production.currentEpisodeNumber),event.target.value).catch(c=>setError(String(c)))}} placeholder="例如：保持克制写实；第 3 个节拍必须用无对白动作完成。留空则使用提示词库。" /></label><button onClick={() => { setPromptEditorStage(currentStage); setShowPromptLibrary(true) }}><Library />查看当前提示词</button></section>}
+        {currentStage && <section className="motion-author-note"><label>{motionUiTextV1(getLang(), 'msg_d80a3fd47b')}<textarea value={authorInstruction} onChange={event=>{setAuthorInstruction(event.target.value);void saveMotionAuthorDraft(scope, motionInstructionDraftKeyV1(currentStage,snapshot.production.currentEpisodeNumber), event.target.value, getLang()).catch(c=>setError(c))}} placeholder={motionUiTextV1(getLang(), 'msg_1d07c2d542')} /></label><button onClick={() => { setPromptEditorStage(currentStage); setShowPromptLibrary(true) }}><Library />{motionUiTextV1(getLang(), 'msg_59de5d519e')}</button></section>}
       </main>
     </div>
 
     {!page&&<MotionDramaShowcase />}
 
-    {candidate && <div className="motion-candidate-backdrop"><aside className="motion-candidate"><header><div><span>{candidate.resuming ? 'FROZEN AUTHOR INTENT' : 'CANDIDATE · NOT ADOPTED'}</span><h3>{getMotionDramaPromptDefinitionV1(candidate.stage).label}{candidate.resuming ? ' · 已确认作者采纳待恢复' : '候选'}</h3><p>{candidate.resuming ? '保留已冻结的作者稿和原运行证据；继续只完成原采纳，不重新生成。' : '逐项检查和修改，确认后写入素材；编辑草稿会自动保存。'}</p></div><button disabled={candidate.resuming} onClick={() => void rejectCandidate()}><X /></button></header><div className="mm-candidate-content">{candidate.stage==='asset-bible'&&<p>物料按编号逐项更新；移出本次更新不会删除已有物料。正式删除请使用物料卡片的删除入口。</p>}<fieldset disabled={busy||candidate.resuming}>{(()=>{try{return <MotionFields removalLabel={candidate.stage==='asset-bible'?'移出本次更新':undefined} value={JSON.parse(candidate.text)} onChange={value=>editCandidate(JSON.stringify(value,null,2))}/> }catch{return <p>高级 JSON 格式无效，请修正后切回表单。</p>}})()}<details><summary>高级 JSON</summary><textarea aria-label="候选 JSON" value={candidate.text} onChange={event=>editCandidate(event.target.value)} spellCheck={false}/></details></fieldset><p role="status">{candidate.resuming?'作者意图已冻结，继续采纳不会重新调用模型':draftStatus}</p></div><footer><button onClick={() => void rejectCandidate()} disabled={busy||candidate.resuming}>关闭候选</button><button className="motion-primary" onClick={() => void acceptCandidate()} disabled={busy}><Check />{candidate.resuming?'继续采纳':'确认写入'}</button></footer></aside></div>}
+    {candidate && <div className="motion-candidate-backdrop"><aside className="motion-candidate"><header><div><span>{motionUiTextV1(lang,candidate.resuming ? 'frozenAuthorIntent' : 'unadoptedCandidate')}</span><h3>{motionPromptMetadataV1(getLang(),candidate.stage).label}{candidate.resuming ? motionUiTextV1(getLang(), 'msg_538a826f0c') : motionUiTextV1(getLang(), 'msg_64af28c772')}</h3><p>{candidate.resuming ? motionUiTextV1(getLang(), 'msg_5a8fc294b8') : motionUiTextV1(getLang(), 'msg_a0523ac2ba')}</p></div><button disabled={candidate.resuming} onClick={() => void rejectCandidate()}><X /></button></header><div className="mm-candidate-content">{candidate.stage==='asset-bible'&&<p>{motionUiTextV1(getLang(), 'msg_5c2bec3fba')}</p>}<fieldset disabled={busy||candidate.resuming}>{(()=>{try{return <MotionFields removalLabel={candidate.stage==='asset-bible'?motionUiTextV1(getLang(), 'msg_4e741321e8'):undefined} value={JSON.parse(candidate.text)} onChange={value=>editCandidate(JSON.stringify(value,null,2))}/> }catch{return <p>{motionUiTextV1(getLang(), 'msg_7226c3af39')}</p>}})()}<details><summary>{motionUiTextV1(getLang(), 'msg_6e814135ad')}</summary><textarea aria-label={motionUiTextV1(getLang(), 'msg_dc061d7417')} value={candidate.text} onChange={event=>editCandidate(event.target.value)} spellCheck={false}/></details></fieldset><p role="status">{candidate.resuming?motionUiTextV1(getLang(), 'msg_91dd0e06a5'):motionOptionTextV1(lang,draftStatus)}</p></div><footer><button onClick={() => void rejectCandidate()} disabled={busy||candidate.resuming}>{motionUiTextV1(getLang(), 'msg_98b8273204')}</button><button className="motion-primary" onClick={() => void acceptCandidate()} disabled={busy}><Check />{candidate.resuming?motionUiTextV1(getLang(), 'msg_9da4ad8433'):motionUiTextV1(getLang(), 'msg_545ef9fb0b')}</button></footer></aside></div>}
 
-    {showPromptLibrary && <div className="motion-candidate-backdrop"><aside className="motion-prompt-library"><header><div><span>PROMPT LIBRARY</span><h3>漫剧专业提示词库</h3><p>优先级：单集覆盖 ＞ 项目覆盖 ＞ 内置专业基线</p></div><button onClick={() => setShowPromptLibrary(false)}><X /></button></header><div className="motion-prompt-controls"><select value={promptEditorStage} onChange={event => setPromptEditorStage(event.target.value as MotionDramaPromptStageV1)}>{(['series-bible', 'asset-bible', 'episode-outline', 'episode-script', 'shot-design', 'image-prompts', 'video-prompts', 'quality-review'] as MotionDramaPromptStageV1[]).map(stage => <option key={stage} value={stage}>{getMotionDramaPromptDefinitionV1(stage).label} · {getMotionDramaPromptDefinitionV1(stage).profession}</option>)}</select><select value={promptEditorScope} onChange={event => setPromptEditorScope(event.target.value as 'work' | 'episode')}><option value="work">整个项目</option><option value="episode">仅第 {snapshot.production.currentEpisodeNumber} 集</option></select></div><div className="motion-prompt-meta"><span>当前生效：{resolvedPrompt?.source === 'built-in' ? '内置基线' : resolvedPrompt?.source === 'work' ? '项目覆盖' : '单集覆盖'}</span><span>用途：{getMotionDramaPromptDefinitionV1(promptEditorStage).purpose}</span></div><label>历史版本<select aria-label="提示词历史" value={selectedHistory} onChange={e=>setSelectedHistory(e.target.value)}><option value="">选择历史版本对照</option>{promptHistory.map(h=><option key={h.key} value={h.key}>{new Date(Number(h.key)).toLocaleString()}</option>)}</select></label>{selectedHistory&&<details open><summary>历史提示词</summary><pre>{promptHistory.find(h=>h.key===selectedHistory)?.text}</pre><button onClick={()=>setPromptEditorText(promptHistory.find(h=>h.key===selectedHistory)?.text??promptEditorText)}>载入历史内容（保存后生效）</button></details>}<textarea value={promptEditorText} onChange={event => setPromptEditorText(event.target.value)} spellCheck={false} /><footer><button onClick={() => void resetPrompt()} disabled={busy}><RefreshCw />恢复下一级基线</button><button className="motion-primary" onClick={() => void savePrompt()} disabled={busy || !promptEditorText.trim()}><Save />保存覆盖提示词</button></footer></aside></div>}
+    {showPromptLibrary && <div className="motion-candidate-backdrop"><aside className="motion-prompt-library"><header><div><span>{motionUiTextV1(getLang(), 'msg_bc787aa8c4')}</span><h3>{motionUiTextV1(getLang(), 'msg_665007c993')}</h3><p>{motionUiTextV1(getLang(), 'msg_850da85c62')}</p></div><button onClick={() => setShowPromptLibrary(false)}><X /></button></header><div className="motion-prompt-controls"><select value={promptEditorStage} onChange={event => setPromptEditorStage(event.target.value as MotionDramaPromptStageV1)}>{(['series-bible', 'asset-bible', 'episode-outline', 'episode-script', 'shot-design', 'image-prompts', 'video-prompts', 'quality-review'] as MotionDramaPromptStageV1[]).map(stage => <option key={stage} value={stage}>{motionPromptMetadataV1(getLang(),stage).label} · {motionPromptMetadataV1(getLang(),stage).profession}</option>)}</select><select value={promptEditorScope} onChange={event => setPromptEditorScope(event.target.value as 'work' | 'episode')}><option value="work">{motionUiTextV1(getLang(), 'msg_08f3e21f33')}</option><option value="episode">{motionUiTextV1(getLang(), 'msg_3bfee13eaf', { p0: motionJsxParamV1(snapshot.production.currentEpisodeNumber) })}</option></select></div><div className="motion-prompt-meta"><span>{motionUiTextV1(getLang(), 'msg_fbc2080c82', { p0: motionJsxParamV1(resolvedPrompt?.source === 'built-in' ? motionUiTextV1(getLang(), 'msg_937e7476e4') : resolvedPrompt?.source === 'work' ? motionUiTextV1(getLang(), 'msg_686aeb7539') : motionUiTextV1(getLang(), 'msg_416777451a')) })}</span><span>{motionUiTextV1(getLang(), 'msg_e1935585f3', { p0: motionJsxParamV1(motionPromptMetadataV1(getLang(),promptEditorStage).purpose) })}</span></div><label>{motionUiTextV1(getLang(), 'msg_6fd29579ab')}<select aria-label={motionUiTextV1(getLang(), 'msg_3a775cb5dc')} value={selectedHistory} onChange={e=>setSelectedHistory(e.target.value)}><option value="">{motionUiTextV1(getLang(), 'msg_489909e261')}</option>{promptHistory.map(h=><option key={h.key} value={h.key}>{new Date(Number(h.key)).toLocaleString(lang)}</option>)}</select></label>{selectedHistory&&<details open><summary>{motionUiTextV1(getLang(), 'msg_37b84d84e4')}</summary><pre>{promptHistory.find(h=>h.key===selectedHistory)?.text}</pre><button onClick={()=>setPromptEditorText(promptHistory.find(h=>h.key===selectedHistory)?.text??promptEditorText)}>{motionUiTextV1(getLang(), 'msg_42d76f66ed')}</button></details>}<textarea aria-label={motionUiTextV1(lang,'msg_665007c993')} value={promptEditorText} onChange={event => setPromptEditorText(event.target.value)} spellCheck={false} /><footer><button onClick={() => void resetPrompt()} disabled={busy}><RefreshCw />{motionUiTextV1(getLang(), 'msg_d8676427cb')}</button><button className="motion-primary" onClick={() => void savePrompt()} disabled={busy || !promptEditorText.trim()}><Save />{motionUiTextV1(getLang(), 'msg_0fb678a17e')}</button></footer></aside></div>}
 
-    {releasePreview&&<div className="motion-candidate-backdrop"><aside className="motion-prompt-library"><header><h3>冻结的素材内容</h3><button onClick={()=>setReleasePreview(null)}>关闭</button></header><pre>{releasePreview}</pre></aside></div>}
-    {error && <div className="motion-error" role="alert"><AlertTriangle />{error}<button onClick={() => setError('')}><X /></button></div>}
+    {releasePreview&&<div className="motion-candidate-backdrop"><aside className="motion-prompt-library"><header><h3>{motionUiTextV1(getLang(), 'msg_c42b711ede')}</h3><button onClick={()=>setReleasePreview(null)}>{motionUiTextV1(getLang(), 'msg_3fd47edce4')}</button></header><pre>{releasePreview}</pre></aside></div>}
+    {Boolean(error) && <div className="motion-error" role="alert"><AlertTriangle />{motionFailureTextV1(getLang(),error)}<button onClick={() => setError('')}><X /></button></div>}
   </div>
 }
 
 function EmptyStage({ icon: Icon, title, text }: { icon: typeof Library; title: string; text: string }) {
-  return <div className="motion-empty"><span><Icon /></span><h4>{title}</h4><p>{text}</p><em>点击右上角“生成专业候选”开始；模型输出不会自动写入。</em></div>
+  return <div className="motion-empty"><span><Icon /></span><h4>{title}</h4><p>{text}</p><em>{motionUiTextV1(getLang(), 'msg_d52f361a1b')}</em></div>
 }

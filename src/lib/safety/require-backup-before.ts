@@ -21,17 +21,27 @@
  *   await deleteProject(123)  // 用户已备份或显式跳过备份
  */
 
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { displayBackupSafety, type BackupSafetyKey } from '../../i18n/backup-safety'
+import type { MessageParams } from '../../i18n/types'
+
+/** Transient display only. Callbacks never enter a backup or a persisted row. */
+export type BackupDisplayText = string | (() => string)
+export const resolveBackupText = (value?: BackupDisplayText) => typeof value === 'function' ? value() : value
+const text = (key: BackupSafetyKey, params?: MessageParams) => displayBackupSafety(getLang(), key, params)
+
 export interface RequireBackupOptions {
   /** 操作名称(显示给用户) */
-  operation: string
+  operation: BackupDisplayText
   /** 项目 ID(为 null/undefined 时不做"立即备份本项目",仅二次确认) */
   projectId?: number | null
   /** 详细说明(显示在弹窗) */
-  details?: string
+  details?: BackupDisplayText
   /** 自定义确认按钮文案(默认"我已备份,继续") */
-  confirmLabel?: string
+  confirmLabel?: BackupDisplayText
   /** 自定义取消按钮文案(默认"取消") */
-  cancelLabel?: string
+  cancelLabel?: BackupDisplayText
   /** For native operations whose author confirmation only recommends a backup. */
   allowWithoutBackup?: boolean
 }
@@ -45,9 +55,10 @@ export type BackupChoice =
 export type BackupDecision = 'cancel' | 'downloaded' | 'already-backed-up' | 'confirmed-without-backup' | 'continued-after-download-failed'
 
 interface SafetyConfirmOptions {
-  title: string
-  message?: string
-  confirmText?: string
+  title: BackupDisplayText
+  message?: BackupDisplayText
+  confirmText?: BackupDisplayText
+  originalDiagnostic?: string
   tone?: 'info' | 'danger'
 }
 
@@ -108,21 +119,22 @@ export async function decideBackupBefore(
 
   switch (choice) {
     case 'cancel':
-      console.info(`[Safety] 用户取消高危操作: ${options.operation}`)
+      console.info(text('logCanceled', { operation: resolveBackupText(options.operation)! }))
       return 'cancel'
 
     case 'proceed-backup-now':
       if (options.projectId != null) {
         try {
-          await downloadProjectBackup(options.projectId, options.operation, inspectDownload)
-          console.info(`[Safety] 已下载备份,继续高危操作: ${options.operation}`)
+          await downloadProjectBackup(options.projectId, resolveBackupText(options.operation)!, inspectDownload)
+          console.info(text('logDownloaded', { operation: resolveBackupText(options.operation)! }))
         } catch (err) {
-          console.error('[Safety] 备份下载失败,中止操作', err)
+          console.error(text('logFailed'), err)
           // 备份失败时拒绝操作,保护用户数据
           const proceedAnyway = await confirmFallback({
-            title: `备份下载失败，仍要继续「${options.operation}」？`,
-            message: `${(err as Error).message}\n\n强烈不建议在备份失败时继续高危操作。`,
-            confirmText: '仍要继续',
+            title: () => text('failureTitle', { operation: resolveBackupText(options.operation)! }),
+            message: () => text('failureHelp'),
+            confirmText: () => text('proceedAnyway'),
+            originalDiagnostic: err instanceof Error ? err.message : String(err),
             tone: 'danger',
           })
           return proceedAnyway ? 'continued-after-download-failed' : 'cancel'
@@ -132,7 +144,7 @@ export async function decideBackupBefore(
       return 'already-backed-up'
 
     case 'proceed-already-backed-up':
-      console.info(`[Safety] 用户声明已备份,继续高危操作: ${options.operation}`)
+      console.info(text('logDeclared', { operation: resolveBackupText(options.operation)! }))
       return 'already-backed-up'
 
     case 'proceed-without-backup':
@@ -155,13 +167,10 @@ export async function decideBackupBefore(
  * 这是无定制对话框时的当前降级交互。
  */
 async function promptUserChoiceFallback(options: RequireBackupOptions): Promise<BackupChoice> {
-  const banner = `⚠️ 危险操作:${options.operation}`
-  const detail = options.details ? `\n\n${options.details}` : ''
-
   const proceed = await confirmFallback({
-    title: banner,
-    message: `${detail.trim() ? `${detail.trim()}\n\n` : ''}此操作不可恢复。是否继续？下一步会询问是否立即备份。`,
-    confirmText: '继续',
+    title: () => `⚠️ ${text('dangerTitle', { operation: resolveBackupText(options.operation)! })}`,
+    message: () => [resolveBackupText(options.details)?.trim(), text('irreversibleNext')].filter(Boolean).join('\n\n'),
+    confirmText: () => text('continue'),
     tone: 'danger',
   })
   if (!proceed) return 'cancel'
@@ -172,16 +181,24 @@ async function promptUserChoiceFallback(options: RequireBackupOptions): Promise<
   }
 
   const wantBackup = await confirmFallback({
-    title: '是否立即下载备份(JSON 文件到本地)?',
-    message: '确认后会立即下载备份，然后继续；取消后仍需明确确认已自行备份，才会继续。',
-    confirmText: '立即备份',
+    title: () => text('backupQuestion'),
+    message: () => options.allowWithoutBackup
+      ? getProjectCopy().text('/source_d771dafcaad4238e9d1fee30')
+      : text('backupNativeHelp'),
+    confirmText: () => text('backupNow'),
   })
 
   if (wantBackup) return 'proceed-backup-now'
   const alreadyBackedUp = await confirmFallback({
-    title: options.allowWithoutBackup ? `不备份，继续「${options.operation}」？` : `已自行备份，仍要继续「${options.operation}」？`,
-    message: options.allowWithoutBackup ? '确认后将继续此操作。取消或关闭此窗口将中止操作。' : '只有你已保存可恢复的备份，才能确认继续。取消或关闭此窗口将中止当前操作。',
-    confirmText: options.allowWithoutBackup ? '不备份，继续' : options.confirmLabel ?? '已备份，继续',
+    title: () => options.allowWithoutBackup
+      ? getProjectCopy().text('/source_b657ff50f618e7c5e1c6e2fc', { p0: resolveBackupText(options.operation)! })
+      : text('alreadyTitle', { operation: resolveBackupText(options.operation)! }),
+    message: () => options.allowWithoutBackup
+      ? getProjectCopy().text('/source_4df3c42048e756266038a7ef')
+      : text('alreadyHelp'),
+    confirmText: options.allowWithoutBackup
+      ? () => getProjectCopy().text('/source_1752c6287d8a2ca4ea601536')
+      : options.confirmLabel ?? (() => text('backedUpContinue')),
     tone: 'danger',
   })
   if (!alreadyBackedUp) return 'cancel'
@@ -199,7 +216,7 @@ async function downloadProjectBackup(projectId: number, operation: string, inspe
   const data = await exportProjectJSON(projectId)
   const { downloadJSON } = await import('../export/json-export')
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
-  const safeOp = operation.replace(/[^\w一-龥-]/g, '_')
+  const safeOp = operation.replace(/[^\p{L}\p{N}_-]/gu, '_')
   await downloadJSON(data, `storyforge-backup-before-${safeOp}-${timestamp}.json`, inspectDownload)
 }
 
@@ -211,16 +228,16 @@ async function downloadProjectBackup(projectId: number, operation: string, inspe
 export async function requireConfirmation(message: string): Promise<boolean> {
   if (isTestEnv()) return true
   return confirmFallback({
-    title: '确认继续？',
+    title: () => text('confirmationTitle'),
     message,
-    confirmText: '继续',
+    confirmText: () => text('continue'),
     tone: 'danger',
   })
 }
 
 function confirmFallback(options: SafetyConfirmOptions): Promise<boolean> {
   if (dialogAdapter) return dialogAdapter.confirm(options)
-  const lines = [options.title, options.message].filter(Boolean).join('\n\n')
+  const lines = [resolveBackupText(options.title), resolveBackupText(options.message)].filter(Boolean).join('\n\n')
   return Promise.resolve(globalThis.confirm(lines))
 }
 

@@ -1,6 +1,6 @@
 # StoryForge 文档权威与归档规则
 
-> 版本：2.5.7 · 生效：2026-10-29
+> 版本：2.5.8 · 生效：2026-12-12
 > 本文回答“哪些文档仍可指导开发”。未列入现行清单的历史材料，不得作为设计或施工权威。
 
 ## 1. 裁决层级
@@ -31,6 +31,11 @@
 - `docs/LOCAL-API-CONFIG.md`：L1 本地 API 的统一发现、仓库外存储、用途约束与保密规则；不保存真实配置。
 
 ### 2.2 产品与计划
+
+- `docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md`：L2 全项目六语言施工方案；覆盖全部产品、完整 AI 请求、原生/独立运行表面、文档媒资、数据兼容与零系统中文残留验收。
+- `docs/roadmap/internationalization-work-matrix.json`：国际化工作包、产品/表面、基线路由/导航与 AI 入口的执行台账；pending 不代表实现或验收完成。
+- `docs/roadmap/internationalization-source-index/index.json` 及同目录十二个区域 JSON 分片：由全仓扫描生成的文字位置、已有译文引用、待译候选及保留/待审项清单；属于施工发现证据，不授予业务权限，也不代表国际化完成。
+  分片登记：`docs/roadmap/internationalization-source-index/ai-context-governance.json`、`docs/roadmap/internationalization-source-index/application.json`、`docs/roadmap/internationalization-source-index/assets-examples-packages.json`、`docs/roadmap/internationalization-source-index/engineering-documents.json`、`docs/roadmap/internationalization-source-index/github-and-distribution.json`、`docs/roadmap/internationalization-source-index/language-resources.json`、`docs/roadmap/internationalization-source-index/native-clients.json`、`docs/roadmap/internationalization-source-index/public-knowledge-base.json`、`docs/roadmap/internationalization-source-index/root-and-other.json`、`docs/roadmap/internationalization-source-index/tests-and-fixtures.json`、`docs/roadmap/internationalization-source-index/tooling-services.json`、`docs/roadmap/internationalization-source-index/website-and-preview.json`。
 
 - `docs/roadmap/CODEX-PROVIDER.md`：Codex 本机登录复用、隔离、传输恢复与提供商验收契约。
 
@@ -97,6 +102,18 @@
 - `docs/audits/TEXT-OPEN-WORLD-PR134-STAGE-SUMMARY-20261026.md`：L4 开放世界 PR134 阶段交接；记录已合并能力、真实预览通关、待办和恢复入口，不改变产品契约或代替真人/Release验收。
 
 - `docs/AI-FUNCTIONS-MANUAL.generated.md`：代码生成，不手改。
+国际化生成清单从现行源码、唯一翻译总表和实际读取器派生，只提供来源、语言与资源检查证据，不创造产品契约，也不代表全项目国际化、发布或用户验收完成。原文或总表修改后由对应生成器更新：
+
+- `docs/roadmap/internationalization-artifact-captions-manifest.json`
+- `docs/roadmap/internationalization-builtin-prompt-manifest.json`
+- `docs/roadmap/internationalization-novel-prompt-manifest.json`
+- `docs/roadmap/internationalization-player-error-manifest.json`
+- `docs/roadmap/internationalization-preview-catalog-manifest.json`
+- `docs/roadmap/internationalization-readme-manifest.json`
+- `docs/roadmap/internationalization-reference-plugin-manifest.json`
+- `docs/roadmap/internationalization-source-label-manifest.json`
+- `docs/roadmap/internationalization-world-rule-source-manifest.json`
+
 - `docs/AI-FUNCTIONS-MANUAL.semantic.md`：生成清单的人工语义注解。
 - `docs/CONSISTENCY-COVERAGE-MAP.md`：Canon 一致性反例状态。
 - `docs/audits/NOVEL-PROMPT-CRAFT-20260927.md`：小说工坊提示词公开来源比较、原创内容设计与验证记录；不替代产品契约或模型质量认证。
@@ -131,7 +148,7 @@
 
 - `docs/MEMORY-WORKSPACE-GUIDE.md`：本地记忆工作区操作与隐私边界。
 - `docs/assets/support/afdian-aloneone.jpeg`：根目录 README 使用的爱发电赞助二维码展示资产。
-- `docs/guides/I18N.md`：界面多语言维护规则。
+- `docs/guides/I18N.md`：全项目国际化范围、盘点、实施顺序与多语言维护/验收规则；区分发现清单与完成证据。
 - `docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.md`：规则引用许可说明。
 
 以上图片为 L4 展示资产，只说明截图时的界面；不承诺模型效果或产品完成度。更新 README 应保留或替换仍有效的用户入口、操作说明、教程、交流与支持信息；清理历史设计文档不能用工程规范摘要取代用户首页。

@@ -1,3 +1,5 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { characterInteractionText } from '../../i18n/character-interaction'
 import type { ChatNarrativePermissionsV1 } from '../types/chat-narrative'
 import { parseChatNarrativePermissionsV1 } from './narrative-contract'
 
@@ -14,7 +16,7 @@ export interface ChatNarrativeSetupV1 {
 }
 
 export const DEFAULT_CHAT_NARRATIVE_SETUP_V1: ChatNarrativeSetupV1 = {
-  personaName: '你', location: '', timeLabel: '', openingCount: 3,
+  personaName: characterInteractionText('zh-CN', 'chatPage112'), location: '', timeLabel: '', openingCount: 3,
   permissions: {
     mode: 'story', triggers: ['scene-start', 'player-response', 'continue', 'return', 'player-seed'],
     allowedNewFactKinds: ['observation', 'object'], maxNewFactsPerAction: 2,
@@ -23,15 +25,15 @@ export const DEFAULT_CHAT_NARRATIVE_SETUP_V1: ChatNarrativeSetupV1 = {
 }
 
 export function parseChatNarrativeSetupV1(value: unknown): ChatNarrativeSetupV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('主动叙事设置必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_a9ceb8ee4ed2f55c276a2802", '主动叙事设置必须是对象')
   const row = value as Record<string, unknown>
   const mapped = Object.prototype.hasOwnProperty.call(row, 'playerCharacterKey')
-  if (Object.keys(row).sort().join(',') !== (mapped ? 'location,openingCount,permissions,personaName,playerCharacterKey,timeLabel' : 'location,openingCount,permissions,personaName,timeLabel')) throw new Error('主动叙事设置字段无效')
-  if (mapped && (typeof row.playerCharacterKey !== 'string' || !row.playerCharacterKey.trim() || row.playerCharacterKey.length > 500)) throw new Error('玩家人物来源无效')
-  if (typeof row.personaName !== 'string' || !row.personaName.trim() || row.personaName.length > 200) throw new Error('请填写玩家虚构角色的称呼')
+  if (Object.keys(row).sort().join(',') !== (mapped ? 'location,openingCount,permissions,personaName,playerCharacterKey,timeLabel' : 'location,openingCount,permissions,personaName,timeLabel')) throw new SfProjectCopyError("/source_99550f73876bb072d35649cb", '主动叙事设置字段无效')
+  if (mapped && (typeof row.playerCharacterKey !== 'string' || !row.playerCharacterKey.trim() || row.playerCharacterKey.length > 500)) throw new SfProjectCopyError("/source_87e4204f472610c412db161b", '玩家人物来源无效')
+  if (typeof row.personaName !== 'string' || !row.personaName.trim() || row.personaName.length > 200) throw new SfProjectCopyError("/source_c171436a3ac6db895a72c750", '请填写玩家虚构角色的称呼')
   for (const field of ['location', 'timeLabel']) {
-    if (typeof row[field] !== 'string' || String(row[field]).length > 1000) throw new Error('情境时间或地点最多 1000 字符')
+    if (typeof row[field] !== 'string' || String(row[field]).length > 1000) throw new SfProjectCopyError("/source_8131c0b890102afd8fbe38ff", '情境时间或地点最多 1000 字符')
   }
-  if (!Number.isInteger(row.openingCount) || Number(row.openingCount) < 3 || Number(row.openingCount) > 5) throw new Error('开场候选数应为 3～5')
+  if (!Number.isInteger(row.openingCount) || Number(row.openingCount) < 3 || Number(row.openingCount) > 5) throw new SfProjectCopyError("/source_0ed9e81ef1c30c684d080aa6", '开场候选数应为 3～5')
   return {...structuredClone(value) as ChatNarrativeSetupV1, permissions: parseChatNarrativePermissionsV1(row.permissions)}
 }

@@ -1,0 +1,320 @@
+{
+  "sourceCommit": "1da62949c",
+  "brief": {
+    "schema": "storyforge.product-production-brief",
+    "version": 3,
+    "source": {
+      "worldReleaseId": 1,
+      "worldContentHash": "3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb",
+      "selection": {
+        "schema": "storyforge.product-world-source-selection",
+        "version": 1,
+        "productType": "text-adventure",
+        "worldReferenceHash": "a830de0368bf12f82a924e9982a985c06363e3fa3837843b1cc74f7c6ca6a60a",
+        "resourceKeys": [
+          "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:characters:character:7e73bf10dfc5732ab20f9f5e6fa81039eab3355a5692d2f56837dbd3729b0feb",
+          "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:characters:character:f91eb9bd2c6e3d2ce216c5d413f3c022bf2a968331403b755adb9f6e3edff1be",
+          "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:entities:codex-entry:bbc54aacf891421c2a82f4a93ff2a3fe1ad3a0232919d90ac2967c4ce6d29143",
+          "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:entities:location:c97698296201ad8dcef73df23d4e1bf43dd41404f1761e3887c9d0b2bf2fab7a",
+          "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:geography:adee58976f525d5311d74604d396ddefaf88814633f6f4fd6e2f9e44363069df",
+          "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:history:efc9c1178829fae41be46287d3cb704a1673677571093354679dfe12b4cf4353",
+          "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:world-rules:c548d54cd3568e60331449b58dd2e4e0728be72f4d6c7b81dfc8d2df91ec8a0f",
+          "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:worldview:0bc1accf8283d0fb702c2c831bd5992438ed01c95d51aa37648863c7ccb06a1a",
+          "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:story:story-core:2a6c3e8b247cd8ad52c7f96b313f41c7967e5e8b567aa34928c0c7a52c6fc433",
+          "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:storylines:story-arc:270bb57fb29afb6122505c7ea16b49c038732f929a7385cead021baeaf9e142d"
+        ],
+        "roleBindings": {
+          "characters": [
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:characters:character:7e73bf10dfc5732ab20f9f5e6fa81039eab3355a5692d2f56837dbd3729b0feb",
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:characters:character:f91eb9bd2c6e3d2ce216c5d413f3c022bf2a968331403b755adb9f6e3edff1be"
+          ],
+          "items": [
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:entities:codex-entry:bbc54aacf891421c2a82f4a93ff2a3fe1ad3a0232919d90ac2967c4ce6d29143"
+          ],
+          "locations": [
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:entities:location:c97698296201ad8dcef73df23d4e1bf43dd41404f1761e3887c9d0b2bf2fab7a"
+          ],
+          "lore": [
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:geography:adee58976f525d5311d74604d396ddefaf88814633f6f4fd6e2f9e44363069df",
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:history:efc9c1178829fae41be46287d3cb704a1673677571093354679dfe12b4cf4353",
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:world-rules:c548d54cd3568e60331449b58dd2e4e0728be72f4d6c7b81dfc8d2df91ec8a0f",
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:worldview:0bc1accf8283d0fb702c2c831bd5992438ed01c95d51aa37648863c7ccb06a1a"
+          ],
+          "quests": [
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:storylines:story-arc:270bb57fb29afb6122505c7ea16b49c038732f929a7385cead021baeaf9e142d"
+          ],
+          "story": [
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:geography:adee58976f525d5311d74604d396ddefaf88814633f6f4fd6e2f9e44363069df",
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:history:efc9c1178829fae41be46287d3cb704a1673677571093354679dfe12b4cf4353",
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:world-rules:c548d54cd3568e60331449b58dd2e4e0728be72f4d6c7b81dfc8d2df91ec8a0f",
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:foundation:worldview:0bc1accf8283d0fb702c2c831bd5992438ed01c95d51aa37648863c7ccb06a1a",
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:story:story-core:2a6c3e8b247cd8ad52c7f96b313f41c7967e5e8b567aa34928c0c7a52c6fc433",
+            "world-release:3029e8a1cdd93f0c491478875268d26a025c7f2ec3e06f0b77995df15aed3dcb:storylines:story-arc:270bb57fb29afb6122505c7ea16b49c038732f929a7385cead021baeaf9e142d"
+          ]
+        }
+      },
+      "startingPoint": {
+        "kind": "custom",
+        "title": "Custom protagonist and story starting point",
+        "summary": "If no option fits, use the frozen world only as the setting foundation.",
+        "sourceRefs": [],
+        "protagonistRefs": [],
+        "openingConflict": "The author describes the opening act and core conflict they want to play."
+      }
+    },
+    "intent": {
+      "productType": "text-adventure",
+      "playerRole": "Archivist",
+      "protagonistRefs": [],
+      "openingSituation": "Find the missing clockkeeper.",
+      "coreExperience": [
+        "Consequential choices",
+        "Narrative grounded in frozen world facts"
+      ],
+      "requiredFacts": [],
+      "forbiddenChanges": [],
+      "contentBoundaries": [
+        "Do not generate unauthorized explicit or hateful content"
+      ],
+      "tone": [
+        "Immersive",
+        "Clear"
+      ]
+    },
+    "scale": {
+      "scope": "scene",
+      "targetPlayMinutes": 20,
+      "targetWordCount": 3000,
+      "targetEndingCount": 2
+    },
+    "media": {
+      "visualLevel": "none",
+      "audioLevel": "none",
+      "imageCount": 0,
+      "musicTrackCount": 0,
+      "sfxCount": 0,
+      "voiceLineCount": 0,
+      "requiredMediaKinds": []
+    },
+    "consultationBudget": {
+      "maximumModelCalls": 3,
+      "maximumInputTokens": 30000,
+      "maximumOutputTokens": 8000,
+      "maximumCostUsd": null
+    },
+    "productionBudget": {
+      "maximumModelCalls": 83,
+      "maximumInputTokens": 2656000,
+      "maximumOutputTokens": 664000,
+      "maximumCostUsd": null,
+      "maximumMediaCalls": 1,
+      "maximumDurationMs": 18000000,
+      "maximumStorageBytes": 200000000
+    },
+    "qualityProfile": "prototype",
+    "capabilityRequirements": [
+      {
+        "requirementKey": "text.runtime-package",
+        "mediaClass": "text",
+        "operation": "generate",
+        "adapterFamily": "configured-text",
+        "minimumCapabilityVersion": "1",
+        "allowedDataClasses": [
+          "world-selection"
+        ],
+        "maximumRequestCost": null,
+        "maximumTotalCost": null,
+        "rightsPolicyVersion": "storyforge-rights-v1",
+        "capabilityHash": "69357637e1b6347e8129b198b160a6f50010603f0918f7b34842c94d8011ec7a",
+        "required": false
+      }
+    ],
+    "externalDataPolicy": {
+      "allowedDataClasses": [
+        "world-selection"
+      ],
+      "forbiddenDataClasses": [
+        "api-key",
+        "private-note"
+      ],
+      "allowReferenceImages": false,
+      "allowVoiceScripts": false
+    },
+    "fallbackPolicy": {
+      "allowTextOnly": true,
+      "allowExistingProjectMedia": true,
+      "allowProceduralAudio": true,
+      "onRequiredCapabilityMissing": "pause"
+    },
+    "completionContract": {
+      "requiresPlayablePreview": true,
+      "requiredGateIds": [
+        "runtime.package.valid",
+        "runtime.playable",
+        "narrative.graph.valid",
+        "rights.complete",
+        "product.adventure.world-actions",
+        "product.adventure.progression",
+        "product.adventure.v2-capabilities",
+        "product.adventure.v2-space",
+        "product.adventure.v2-character-system",
+        "product.adventure.v2-equipment",
+        "product.adventure.v2-quest-time-storylets-endings",
+        "product.adventure.v2-offline-fallback",
+        "product.adventure.v2-production-targets",
+        "product.adventure.v2-choice-bridge",
+        "product.adventure.v2-fail-forward",
+        "product.adventure.v2-media-binding",
+        "product.adventure.narrative-depth",
+        "product.adventure.content-volume"
+      ],
+      "minimumMediaCoverage": 0,
+      "allowSoftWaivers": true
+    },
+    "unresolvedDecisionKeys": [],
+    "textAdventure": {
+      "schema": "storyforge.text-adventure-production-brief",
+      "version": 1,
+      "creationMode": "quick",
+      "sourceTreatment": "expand-sparse",
+      "narrative": {
+        "structure": "trunk-convergent-storylets",
+        "targetRegionCount": 1,
+        "targetAreaCount": 2,
+        "targetLocationCount": 3,
+        "targetSceneCount": 4,
+        "mainQuestCount": 1,
+        "targetSideQuestCount": 1,
+        "targetAmbientEventCount": 2,
+        "targetEndingCount": 2,
+        "minimumDistinctRoutes": 2,
+        "choiceDensity": "balanced",
+        "failForward": true
+      },
+      "character": {
+        "preset": "general-adventure-rpg",
+        "statLabels": [
+          "生命上限",
+          "法力上限",
+          "攻击",
+          "防御",
+          "敏捷",
+          "感知"
+        ],
+        "skillLabels": [
+          "探索",
+          "交涉",
+          "技艺",
+          "意志"
+        ],
+        "resourceRoles": [
+          "health",
+          "mana",
+          "stamina",
+          "experience",
+          "skill-points",
+          "currency",
+          "clock"
+        ],
+        "equipmentSlotLabels": [
+          "武器",
+          "身体",
+          "饰品"
+        ],
+        "progressionEnabled": true
+      },
+      "experience": {
+        "perspective": "second-person",
+        "consequenceVisibility": "explicit",
+        "contentExpansion": "required",
+        "emotionalTarget": "Earn trust through consequential choices.",
+        "endingCauseRecap": true
+      },
+      "media": {
+        "mode": "text-only",
+        "characterAnchorsRequired": false,
+        "reviewBeforePublish": true,
+        "runtimeGeneration": "disabled"
+      },
+      "confirmations": {
+        "worldCanonBoundary": true,
+        "deterministicStateAuthority": true,
+        "genericCoreBoundary": true,
+        "mediaRights": true
+      }
+    }
+  },
+  "locations": [
+    "Harbor",
+    "Archive",
+    "Tower"
+  ],
+  "cast": [
+    "character.player",
+    "character.npc-01"
+  ],
+  "setups": [
+    "setup.bell"
+  ],
+  "scenes": [
+    {
+      "sceneKey": "scene.001",
+      "locationOrdinal": 1,
+      "castKeys": [
+        "character.player",
+        "character.npc-01"
+      ],
+      "nonPlayerCastKeys": [
+        "character.npc-01"
+      ]
+    },
+    {
+      "sceneKey": "scene.002",
+      "locationOrdinal": 2,
+      "castKeys": [
+        "character.player",
+        "character.npc-01"
+      ],
+      "nonPlayerCastKeys": [
+        "character.npc-01"
+      ]
+    },
+    {
+      "sceneKey": "scene.003",
+      "locationOrdinal": 3,
+      "castKeys": [
+        "character.player",
+        "character.npc-01"
+      ],
+      "nonPlayerCastKeys": [
+        "character.npc-01"
+      ]
+    },
+    {
+      "sceneKey": "scene.004",
+      "locationOrdinal": 1,
+      "castKeys": [
+        "character.player",
+        "character.npc-01"
+      ],
+      "nonPlayerCastKeys": [
+        "character.npc-01"
+      ]
+    }
+  ],
+  "hashes": {
+    "production.supervision": "002c9ab39b16409ee15c9a6b2df5c9b60b5b0295f7693fdc3b1f785b48507279",
+    "content.source-sufficiency": "df4ee459aaf7a462b29698db8ca3052f834e19b20a72cc33f45741c10e4477aa",
+    "content.design": "6287081a50508c99cc51a4ade22aff0b67d496b896b65406df5ae2e63f3168e4",
+    "content.story-bible": "67f2585036668c10f5f651d8f8bd435eec2f314e8d15f0b0eda2b109f49bcad6",
+    "content.cast-bible": "d3c4383bbc96a2b74ef7c7d6bca3a3e23e9001a252e09f69a62cc22069349f6e",
+    "content.adventure-architecture": "d51a08870f4b6e71f6da48afe64869892d9f9556dac08fe6a29800d3d7e5a9a5",
+    "content.narrative-arc-scenes": "201f403053c70a35f052d50a9a4642bca3e11064dc612c0c120a5efc2d823f4f",
+    "content.narrative-decision-plan": "85071def269adcf6afd4ef2135df8493132fcfcd57431c700290d778d79346d7",
+    "content.ending-route-plan": "ab347a2e42796c0529c84278d66453e47b81b69cba34217760cdaa10e7fed115",
+    "content.dialogue-pass.act-1": "9a2df754d74e5105e2ba72c5a0ec4fb1565a52823f0ecfbab6385eb5cab2ff47",
+    "content.dialogue-pass.act-2": "8db864a70547109f63b4a6e7aa6b10f2414ae99e01ca5a7bd482f9169a2e13f0",
+    "content.dialogue-pass.act-3": "3a38272ce6d87aef5c169093990fc8c6740ae779951514737b7cfeb8a568802d",
+    "content.main-quest-plan": "ae38d341fa2a04e65f6b95ede4bb70f2e3f6bb6e1ac1a7edc8c97de79766b33b"
+  }
+}

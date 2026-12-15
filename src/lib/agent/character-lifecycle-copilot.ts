@@ -1,7 +1,13 @@
+import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { Transaction } from 'dexie'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
-import { appendSimplifiedChineseOutputConstraint } from '../ai/adapters/prompt-guards'
+import { appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
+import { characterAuthoringTranslator, characterInputGuidance, prepareCharacterAuthoringLocale, assertCurrentCharacterInstructionLanguageV1, CharacterAuthoringErrorV1 } from '../../i18n/character-authoring'
+import { parseCharacterInstructionLanguageV1, type CharacterInstructionLanguageV1 } from '../character/instruction-language'
 import {
   prepareGenerationNode,
   type GenerationNode,
@@ -51,6 +57,7 @@ export interface CharacterLifecycleTaskInputV1 {
   targetStatus: CharacterNarrativeStatus
   evidenceChapterId: number | null
   evidenceStoryArcId: number | null
+  instructionLanguage?: CharacterInstructionLanguageV1
 }
 
 export interface CharacterLifecycleCandidateV1 {
@@ -129,61 +136,63 @@ export function characterLifecycleAdoptionTablesV1() {
   return scopeTransactionTables(db.characters, db.chapters, db.storyArcs, db.temporalFacts)
 }
 
-export class CharacterLifecycleStaleError extends Error {
+export class CharacterLifecycleStaleError extends CharacterAuthoringErrorV1 {
   constructor() {
-    super('目标角色或绑定的章节/故事线证据已变化，请重新生成状态候选。')
+    super('errorStaleLifecycle')
     this.name = 'CharacterLifecycleStaleError'
   }
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${label} 必须是对象。`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP07) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP07} 必须是对象。`, {p0: sfErrorP07}))(sfCopyParameter(label))
   return value as Record<string, unknown>
 }
 
-function positiveId(value: unknown, label: string): number {
-  if (!Number.isInteger(value) || Number(value) < 1) throw new Error(`${label} 必须是正整数。`)
+function positiveId(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (!Number.isInteger(value) || Number(value) < 1) throw ((sfErrorP06) => new SfProjectCopyError("/source_14ae2f3347e1f2f223c1c489", `${sfErrorP06} 必须是正整数。`, {p0: sfErrorP06}))(sfCopyParameter(label))
   return Number(value)
 }
 
-function nullableId(value: unknown, label: string): number | null {
+function nullableId(value: unknown, label: string | SfProjectCopyFragment): number | null {
   return value == null ? null : positiveId(value, label)
 }
 
-function status(value: unknown, label: string): CharacterNarrativeStatus {
+function status(value: unknown, label: string | SfProjectCopyFragment): CharacterNarrativeStatus {
   if (!CHARACTER_NARRATIVE_STATUSES.includes(value as CharacterNarrativeStatus)) {
-    throw new Error(`${label} 不是支持的角色状态。`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_f682bd232201b971e1250cd1", `${sfErrorP05} 不是支持的角色状态。`, {p0: sfErrorP05}))(sfCopyParameter(label))
   }
   return value as CharacterNarrativeStatus
 }
 
-function text(value: unknown, label: string, options: { required?: boolean; max?: number } = {}): string {
-  if (typeof value !== 'string') throw new Error(`${label} 必须是字符串。`)
+function text(value: unknown, label: string | SfProjectCopyFragment, options: { required?: boolean; max?: number } = {}): string {
+  if (typeof value !== 'string') throw ((sfErrorP04) => new SfProjectCopyError("/source_e7e8bfab087e745aea9a16c7", `${sfErrorP04} 必须是字符串。`, {p0: sfErrorP04}))(sfCopyParameter(label))
   const result = value.trim()
-  if (options.required && !result) throw new Error(`${label} 不能为空。`)
+  if (options.required && !result) throw ((sfErrorP03) => new SfProjectCopyError("/source_53a50cc7d2d3288a1d813318", `${sfErrorP03} 不能为空。`, {p0: sfErrorP03}))(sfCopyParameter(label))
   return result
 }
 
-function exactKeys(value: Record<string, unknown>, allowed: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, allowed: readonly string[], label: string | SfProjectCopyFragment, required: readonly string[] = allowed): void {
   const allowedSet = new Set(allowed)
-  const missing = allowed.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
+  const missing = required.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
   const unknown = Object.keys(value).filter(key => !allowedSet.has(key))
-  if (missing.length) throw new Error(`${label} 缺少字段：${missing.join('、')}。`)
-  if (unknown.length) throw new Error(`${label} 包含不允许的字段：${unknown.join('、')}。`)
+  if (missing.length) throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_ba5cfb04047cd4ace4fc8581", `${sfErrorP02} 缺少字段：${sfErrorP12}。`, {p0: sfErrorP02, p1: sfErrorP12}))(sfCopyParameter(label), `${(missing.join('、'))}`)
+  if (unknown.length) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_dc5eb3cf34875a2c5cf6a1a9", `${sfErrorP0} 包含不允许的字段：${sfErrorP1}。`, {p0: sfErrorP0, p1: sfErrorP1}))(sfCopyParameter(label), `${(unknown.join('、'))}`)
 }
 
 export function parseCharacterLifecycleTaskInputV1(value: unknown): CharacterLifecycleTaskInputV1 {
-  const source = record(value, '角色生命周期任务')
+  const source = record(value, new SfProjectCopyText("/source_9f4076701623e41111858a14",'角色生命周期任务'))
   const keys = ['characterId', 'targetStatus', 'evidenceChapterId', 'evidenceStoryArcId'] as const
-  exactKeys(source, keys, '角色生命周期任务')
+  exactKeys(source, [...keys, 'instructionLanguage'], new SfProjectCopyText("/source_9f4076701623e41111858a14",'角色生命周期任务'), keys)
   const result = {
     characterId: positiveId(source.characterId, 'characterId'),
     targetStatus: status(source.targetStatus, 'targetStatus'),
     evidenceChapterId: nullableId(source.evidenceChapterId, 'evidenceChapterId'),
     evidenceStoryArcId: nullableId(source.evidenceStoryArcId, 'evidenceStoryArcId'),
+    ...(Object.prototype.hasOwnProperty.call(source, 'instructionLanguage')
+      ? { instructionLanguage: parseCharacterInstructionLanguageV1(source.instructionLanguage) } : {}),
   }
   if (result.evidenceChapterId == null && result.evidenceStoryArcId == null) {
-    throw new Error('角色状态变化必须绑定触发章节或故事线证据。')
+    throw new SfProjectCopyError("/source_e7dae78ef16fdc835386f70c", '角色状态变化必须绑定触发章节或故事线证据。')
   }
   return result
 }
@@ -205,9 +214,9 @@ export function parseCharacterLifecycleCandidateV1(
       unknownRootFieldMessage: '角色生命周期候选包含越权字段。',
     },
     parse: value => {
-      const source = record(value, '角色生命周期候选')
-      exactKeys(source, ['version', 'characterId', 'fromStatus', 'targetStatus', 'reason', 'ending', 'activeChapterRange'], '角色生命周期候选')
-      if (source.version !== 1) throw new Error('角色生命周期候选版本无效。')
+      const source = record(value, new SfProjectCopyText("/source_fec81e89142b2162cc28055b",'角色生命周期候选'))
+      exactKeys(source, ['version', 'characterId', 'fromStatus', 'targetStatus', 'reason', 'ending', 'activeChapterRange'], new SfProjectCopyText("/source_fec81e89142b2162cc28055b",'角色生命周期候选'))
+      if (source.version !== 1) throw new SfProjectCopyError("/source_86bd06d08c0cd5ac6024205e", '角色生命周期候选版本无效。')
       const candidate: CharacterLifecycleCandidateV1 = {
         version: 1,
         characterId: positiveId(source.characterId, 'characterId'),
@@ -220,7 +229,7 @@ export function parseCharacterLifecycleCandidateV1(
       if (candidate.characterId !== snapshot.character.id
         || candidate.fromStatus !== snapshot.character.narrativeStatus
         || candidate.targetStatus !== snapshot.request.targetStatus) {
-        throw new Error('角色生命周期候选改变了冻结目标、原状态或目标状态。')
+        throw new SfProjectCopyError("/source_202dcfb09bc8f606316f60e8", '角色生命周期候选改变了冻结目标、原状态或目标状态。')
       }
       return candidate
     },
@@ -250,24 +259,24 @@ async function readSnapshot(input: {
 }): Promise<{ snapshot: CharacterLifecycleSnapshotV1; character: Character; mandatoryKeys: string[] }> {
   const characters = await readOwnedRows<Character>(input.scope, 'characters', { owner: 'world' })
   const character = characters.find(row => row.id === input.request.characterId)
-  if (!character?.id || !character.ragDocumentId) throw new Error('目标角色不存在或缺少资料身份。')
+  if (!character?.id || !character.ragDocumentId) throw new SfProjectCopyError("/source_4fc6469b5767596fd58e6b95", '目标角色不存在或缺少资料身份。')
   if (!character.isCrossWorld
     && (character.homeWorldGroupId ?? null) !== input.worldGroupId) {
-    throw new Error('目标角色不属于当前世界，不能生成状态变化候选。')
+    throw new SfProjectCopyError("/source_bce8afad3d4400c0070c15a9", '目标角色不属于当前世界，不能生成状态变化候选。')
   }
   const evidence: CharacterLifecycleEvidenceSnapshotV1[] = []
   const mandatoryKeys = [`character:${character.ragDocumentId}`]
   if (input.request.evidenceChapterId != null) {
     const chapter = (await readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' }))
       .find(row => row.id === input.request.evidenceChapterId)
-    if (!chapter?.id || !chapter.ragDocumentId) throw new Error('触发章节不存在或缺少资料身份。')
+    if (!chapter?.id || !chapter.ragDocumentId) throw new SfProjectCopyError("/source_d80b7de76aab18f7a7d19af6", '触发章节不存在或缺少资料身份。')
     evidence.push({ table: 'chapters', id: chapter.id, ragDocumentId: chapter.ragDocumentId, updatedAt: chapter.updatedAt })
     mandatoryKeys.push(`chapter:${chapter.ragDocumentId}`)
   }
   if (input.request.evidenceStoryArcId != null) {
     const arc = (await readOwnedRows<StoryArc & { ragDocumentId?: string }>(input.scope, 'storyArcs', { owner: 'work' }))
       .find(row => row.id === input.request.evidenceStoryArcId)
-    if (!arc?.id || !arc.ragDocumentId) throw new Error('触发故事线不存在或缺少资料身份。')
+    if (!arc?.id || !arc.ragDocumentId) throw new SfProjectCopyError("/source_840a1ae2a5a19de103cb5a71", '触发故事线不存在或缺少资料身份。')
     evidence.push({ table: 'storyArcs', id: arc.id, ragDocumentId: arc.ragDocumentId, updatedAt: arc.updatedAt })
     mandatoryKeys.push(`story-arc:${arc.ragDocumentId}`)
   }
@@ -301,33 +310,19 @@ export async function readCharacterLifecycleSnapshotV1(scope: WorkspaceScope, wo
 }
 
 function messages(input: CharacterLifecycleNodeInputV1): ChatMessage[] {
-  return appendSimplifiedChineseOutputConstraint([{
+  const locale = input.snapshot.request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
+  return appendLanguageOutputConstraint([{
     role: 'system',
-    content: [
-      '你是 StoryForge Character Agent 的角色状态演化 Skill。',
-      '本轮只形成一个可编辑候选，不修改任何角色关系、物品、故事线、大纲、正文或其它角色。',
-      '目标状态由作者冻结，不得自行更换。状态变化必须由绑定章节/故事线证据支撑。',
-      '只输出严格 JSON，不要 Markdown 或解释。',
-    ].join('\n'),
+    content: [t('generation_lifecycleIntro'), t('generation_lifecycleScope'), t('generation_lifecycleGrounding'), t('generation_lifecycleJson')].join('\n'),
   }, {
     role: 'user',
-    content: [
-      input.inputGuidance,
-      `【作者目标】${input.authorRequest}`,
-      `【目标角色】${input.characterName}`,
-      `【状态变化】${input.snapshot.character.narrativeStatus} → ${input.snapshot.request.targetStatus}`,
-      `【正式上下文】\n${input.assembled.text}`,
-      `【输出结构】\n${JSON.stringify({
-        version: 1,
-        characterId: input.snapshot.character.id,
-        fromStatus: input.snapshot.character.narrativeStatus,
-        targetStatus: input.snapshot.request.targetStatus,
-        reason: '基于证据的具体理由',
-        ending: '退场/死亡时的结局描述；其它状态可为空字符串',
-        activeChapterRange: '可选的活跃章节范围',
-      }, null, 2)}`,
-    ].join('\n\n'),
-  }])
+    content: [input.inputGuidance, t('generation_lifecycleGoal', { request: input.authorRequest }), t('generation_lifecycleCharacter', { name: input.characterName }),
+      t('generation_lifecycleTransition', { from: input.snapshot.character.narrativeStatus, target: input.snapshot.request.targetStatus }),
+      t('generation_context', { context: input.assembled.text }), t('generation_output', { example: JSON.stringify({
+        version: 1, characterId: input.snapshot.character.id, fromStatus: input.snapshot.character.narrativeStatus, targetStatus: input.snapshot.request.targetStatus,
+        reason: t('generation_reasonExample'), ending: t('generation_endingExample'), activeChapterRange: t('generation_rangeExample'),
+      }, null, 2) })].join('\n\n'),
+  }], locale, !input.snapshot.request.instructionLanguage)
 }
 
 async function adoptCandidate(input: {
@@ -370,7 +365,7 @@ async function adoptCandidate(input: {
     },
   }, input.owner)
   if (result.unknown.length || result.typeErrors.length || result.fkErrors.length) {
-    throw new Error('角色状态候选未能通过统一写回层。')
+    throw new SfProjectCopyError("/source_0b3f85fb86900f4c886f13ff", '角色状态候选未能通过统一写回层。')
   }
   return { characterId: candidate.characterId, status: candidate.targetStatus }
 }
@@ -406,16 +401,19 @@ export async function prepareCharacterLifecycleCopilotV1(
   },
   dependencies: CharacterLifecycleDependenciesV1 = {},
 ): Promise<PreparedCharacterLifecycleCopilotV1> {
+  input = { ...input, scope: input.scope && { ...input.scope } }
   const request = parseCharacterLifecycleTaskInputV1(input.request)
+  const authorRequest = text(input.authorRequest, new SfForwardedCopy("/source_c8ca1b7f79c8b5b8bd5f5053",'作者目标'), { required: true, max: 1_000 })
+  const locale = request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
+  if (request.instructionLanguage) { await prepareCharacterAuthoringLocale(locale); await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage) }
   await input.modelAuthority?.assertMayDispatch()
   const skill = resolveAgentSkillV1('character', input.skillId ?? 'character.lifecycle')
-  if (skill.executionMode !== 'lifecycle') throw new Error('角色状态 Copilot 只接受 character.lifecycle Skill。')
+  if (skill.executionMode !== 'lifecycle') throw new SfProjectCopyError("/source_ef7e33048a3303dce99379ff", '角色状态 Copilot 只接受 character.lifecycle Skill。')
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const before = await readSnapshot({ scope: readScope, worldGroupId: input.worldGroupId, request })
   if (before.snapshot.character.narrativeStatus === request.targetStatus) {
-    throw new Error('目标角色已经处于该状态，无需生成变化候选。')
+    throw new SfProjectCopyError("/source_ce789c233a40c186fa80b5d8", '目标角色已经处于该状态，无需生成变化候选。')
   }
-  const authorRequest = text(input.authorRequest, '作者目标', { required: true, max: 1_000 })
   const routingCategory = 'agent.character.lifecycle'
   const config = input.modelAuthority?.config ?? input.configOverride ?? resolveRequestConfig(
     useAIConfigStore.getState().config,
@@ -424,14 +422,15 @@ export async function prepareCharacterLifecycleCopilotV1(
   const contextProfile = input.contextProfile ?? 'balanced'
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   if (!isContextGatewayRequiredForWriteTargetV1(skill, 'characters.narrativeStatus')) {
-    throw new Error('角色状态正式入口未启用 required Context Gateway。')
+    throw new SfProjectCopyError("/source_d4b552668b3b6b9ab422f6eb", '角色状态正式入口未启用 required Context Gateway。')
   }
   const execution = await executeContextGatewayV1({
     modelConfig: config,
     skill,
     scope: readScope,
+    locale,
     worldGroupId: input.worldGroupId,
-    query: `判断角色“${before.character.name}”从 ${before.snapshot.character.narrativeStatus} 变化为 ${request.targetStatus} 的具体表现和后果。\n${authorRequest}`,
+    query: t('generation_lifecycleQuery', { name: before.character.name, from: before.snapshot.character.narrativeStatus, target: request.targetStatus, request: authorRequest }),
     budgetTokens: Math.min(contextPolicy.maxInputTokens, skill.contextGateway!.maxRetrievedTokens),
     mandatoryResourceKeys: before.mandatoryKeys,
     mandatoryFullResourceKeys: [before.mandatoryKeys[0]!],
@@ -454,7 +453,7 @@ export async function prepareCharacterLifecycleCopilotV1(
     scope: readScope,
     worldGroupId: input.worldGroupId,
     authorRequest,
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: locale === 'zh-CN' ? buildAgentSkillInputGuidanceV1(skill, inputState) : characterInputGuidance(locale, skill, inputState),
     assembled,
     snapshot: after.snapshot,
     characterName: after.character.name,
@@ -463,14 +462,17 @@ export async function prepareCharacterLifecycleCopilotV1(
     signal: input.signal,
   }
   const runModel = async (prompt: ChatMessage[], result: ChatResult = {}) => {
-    if (input.modelAuthority) result.beforeModelDispatch = input.modelAuthority.assertMayDispatch
+    const language = request.instructionLanguage
+    if (language) await assertCurrentCharacterInstructionLanguageV1(language)
+    const authorized = withModelDispatchCheckV1(result, input.modelAuthority?.assertMayDispatch)
+    const receipt = withModelDispatchCheckV1(authorized, language ? () => assertCurrentCharacterInstructionLanguageV1(language) : undefined)
     return dependencies.runAI ? dependencies.runAI(prompt) : chat(prompt, config, {
       category: routingCategory,
       projectId: input.projectId,
       // The Skill's registered maxOutputTokens is the team-budget reservation.
       configOverrides: { temperature: 0.3 },
       contextOverflowPolicy: 'reject',
-    }, input.signal, result)
+    }, input.signal, receipt)
   }
   const node: GenerationNode<CharacterLifecycleNodeInputV1, CharacterLifecycleCandidateV1, { characterId: number; status: CharacterNarrativeStatus }> = {
     id: `agent.character.lifecycle:${input.projectId}:${request.characterId}`,
@@ -504,7 +506,7 @@ export async function prepareCharacterLifecycleCopilotV1(
     snapshot: after.snapshot,
     contextSources: assembled.included,
     contextEvidence,
-    label: `角色“${after.character.name}”状态：${after.snapshot.character.narrativeStatus} → ${request.targetStatus}`,
+    label: t('generation_lifecycleLabel', { name: after.character.name, from: after.snapshot.character.narrativeStatus, target: request.targetStatus }),
     modelIdentity: { provider: config.provider, model: config.model },
     contextGatewayExecution: execution,
   }

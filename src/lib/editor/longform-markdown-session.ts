@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Project, Work, WorkspaceScope } from '../types'
 import type { AuthoringDocumentIdentityV1, AuthoringPasteDraftV1 } from './authoring-document-adapter'
 import { AuthoringDocumentAdapterV1 } from './authoring-document-adapter'
@@ -85,7 +86,7 @@ export class LongformMarkdownSessionV1 {
 
 /** 从已解析的 scope 组装正式章节身份；身份不符由 adapter 构造器拒绝。 */
 export function buildLongformMarkdownIdentityV1(scope: WorkspaceScope, chapterId: number, chapterUid: string): AuthoringDocumentIdentityV1 {
-  if (!Number.isSafeInteger(chapterId) || chapterId < 1) throw new Error('章节身份不完整，不能建立 Markdown 会话。')
+  if (!Number.isSafeInteger(chapterId) || chapterId < 1) throw new SfProjectCopyError("/source_3485b160e708a630f13c1c82", '章节身份不完整，不能建立 Markdown 会话。')
   return { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId, chapterId, chapterUid }
 }
 

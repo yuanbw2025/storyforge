@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { editorUiTextV1 } from '../../src/i18n/editor-ui'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { db } from '../../src/lib/db/schema'
 import type { WorkspaceScope } from '../../src/lib/types'
 import { buildEditImpactGraphV1 } from '../../src/lib/consistency/impact-analysis'
@@ -251,10 +253,16 @@ describe.sequential('R-HARNESS57 · 人工修正后的 stale/replan', () => {
     const editor = readFileSync('src/components/editor/ChapterEditor.tsx', 'utf8')
     expect(workspace).toContain('executeImpactPostCorrectionReplanV1({ scope, handoff: impactHandoff })')
     expect(workspace).toContain('executeImpactPostCorrectionReplanV1({ scope, handoff: parsed })')
-    expect(workspace).toContain('修正已验证并重新规划')
+    const status = '/source_4164177fb4d7a78e42c223ef'
+    expect(workspace).toContain(`impactCorrectionStatus === 'completed' ? <SfProjectMessage2 id="${status}"`)
+    expect(projectCopyTranslator('zh-CN').text(status)).toBe('修正已验证并重新规划')
     expect(editor).toContain('readCurrentImpactPostCorrectionReplanV1')
-    expect(editor).toContain('已解决 ${postCorrectionState.output.resolvedItemIds.length} 项')
-    expect(editor).toContain('仍需处理 ${postCorrectionState.output.remainingItemIds.length} 项')
-    expect(editor).toContain('新增 ${postCorrectionState.output.newItemIds.length} 项')
+    expect(editor).toContain("editorNoticeV1('ChapterEditor_058a6f10'")
+    expect(editor).toContain('p0: String(postCorrectionState.output.resolvedItemIds.length)')
+    expect(editor).toContain('p1: String(postCorrectionState.output.remainingItemIds.length)')
+    expect(editor).toContain('p2: String(postCorrectionState.output.newItemIds.length)')
+    const counts = { p0: '8', p1: '5', p2: '2' }
+    expect(editorUiTextV1('zh-CN', 'ChapterEditor_058a6f10', counts)).toContain('已解决 8 项、仍需处理 5 项、新增 2 项')
+    expect(editorUiTextV1('en', 'ChapterEditor_058a6f10', counts)).toContain('8 items resolved, 5 items still pending, and 2 new items added')
   })
 })

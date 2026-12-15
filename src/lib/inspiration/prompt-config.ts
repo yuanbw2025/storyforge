@@ -1,3 +1,4 @@
+import { PromptUiError } from '../../i18n/prompt-ui-error'
 import {
   createPromptExecutionRequestV1,
   freezePromptExecutionOptionsV1,
@@ -18,32 +19,33 @@ export interface InspirationPromptConfigV1 {
   modes: Partial<Record<InspirationPromptConfigModuleV1, InspirationPromptChoiceV1>>
 }
 
-function fail(message: string): never { throw new Error(`灵感模板配置：${message}；原数据未修改`) }
+type ConfigFailure = 'configUnknownField' | 'configString' | 'configJson' | 'configObject' | 'configHeader' | 'configMode' | 'configChoice'
+function fail(key: ConfigFailure): never { throw new PromptUiError(key) }
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 function fields(value: Record<string, unknown>, allowed: readonly string[]): void {
-  if (Object.keys(value).some(key => !allowed.includes(key))) fail('包含未声明字段')
+  if (Object.keys(value).some(key => !allowed.includes(key))) fail('configUnknownField')
 }
 
 /** Synchronous backup shape validation. Absence is legacy-compatible, never a synthesized write. */
 export function parseInspirationPromptConfigV1(raw: unknown): InspirationPromptConfigV1 | null {
   if (raw === undefined) return null
-  if (typeof raw !== 'string') fail('必须是 JSON 字符串')
+  if (typeof raw !== 'string') fail('configString')
   let value: unknown
-  try { value = JSON.parse(raw) } catch { fail('JSON 无法完整读取') }
-  if (!record(value)) fail('必须是对象')
+  try { value = JSON.parse(raw) } catch { fail('configJson') }
+  if (!record(value)) fail('configObject')
   fields(value, ['version', 'revision', 'updatedAt', 'modes'])
   if (value.version !== 1 || !Number.isSafeInteger(value.revision) || Number(value.revision) < 1
     || !Number.isSafeInteger(value.updatedAt) || Number(value.updatedAt) < 0 || !record(value.modes)) {
-    fail('版本、revision、时间或模式无效')
+    fail('configHeader')
   }
   fields(value.modes, INSPIRATION_PROMPT_CONFIG_MODULES_V1)
   const modes: InspirationPromptConfigV1['modes'] = {}
   for (const moduleKey of INSPIRATION_PROMPT_CONFIG_MODULES_V1) {
     if (!Object.prototype.hasOwnProperty.call(value.modes, moduleKey)) continue
     const choice = value.modes[moduleKey]
-    if (!record(choice)) fail('模式配置无效')
+    if (!record(choice)) fail('configMode')
     if (choice.kind === 'follow-default') {
       fields(choice, ['kind'])
       modes[moduleKey] = { kind: 'follow-default' }
@@ -58,7 +60,7 @@ export function parseInspirationPromptConfigV1(raw: unknown): InspirationPromptC
         kind: 'bound', ...request.selection!,
         ...(request.parameterValues === undefined ? {} : { parameterValues: request.parameterValues }),
       }
-    } else fail('未知选择方式')
+    } else fail('configChoice')
   }
   return { version: 1, revision: Number(value.revision), updatedAt: Number(value.updatedAt), modes }
 }
@@ -73,7 +75,7 @@ export async function verifyInspirationPromptConfigV1(config: InspirationPromptC
 }
 
 export async function selectInspirationPromptTemplateV1(template: PromptTemplate): Promise<PromptTemplateSelectionV1> {
-  if (template.moduleKey !== 'inspiration.reverse' && template.moduleKey !== 'inspiration.reverse.multiworld') throw new Error('请选择当前灵感模块的模板')
+  if (template.moduleKey !== 'inspiration.reverse' && template.moduleKey !== 'inspiration.reverse.multiworld') throw new PromptUiError('selectCurrentModule')
   const frozen = await freezePromptExecutionOptionsV1({ request: createPromptExecutionRequestV1({ moduleKey: template.moduleKey }), template })
   return { template: frozen.template, templateHash: frozen.templateHash }
 }
@@ -88,7 +90,7 @@ export async function resolveInspirationPromptSelectionV1(module: InspirationPro
   const template = activeUser || defaultTemplate
   const selection = stored?.kind === 'bound' ? { template: stored.template, templateHash: stored.templateHash }
     : template ? await selectInspirationPromptTemplateV1(template) : null
-  if (!selection) throw new Error('当前模块的默认模板尚未加载，请重新读取')
+  if (!selection) throw new PromptUiError('defaultTemplateUnavailable')
   const choice: InspirationPromptChoiceV1 = stored ?? (activeUser ? { kind: 'bound', ...selection } : { kind: 'follow-default' })
   return { config, selection, choice, parameters: choice.kind === 'bound' ? choice.parameterValues ?? {} : {} }
 }

@@ -1,3 +1,6 @@
+import { avgWorkerErrorV1 } from './worker-diagnostics'
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
 import { avgHash } from './protocol-validation'
 import { assertAvgAudioGainPcmLayoutV1, quantizeAvgAudioGainSampleV1 } from './audio-gain-kernel'
@@ -14,8 +17,8 @@ export async function runAvgAudioGainWorkerV1(input: { pcm: ArrayBuffer; channel
   const { channelCount, sampleCount, gainMilliDb, signal } = input
   if (signal?.aborted) throw aborted()
   assertAvgAudioGainPcmLayoutV1(input.pcm, channelCount, sampleCount, gainMilliDb)
-  const recipeHash = avgHash(input.recipeHash, 'audio recipe')
-  if (typeof Worker !== 'function') throw new Error('[avg-audio-process] 当前浏览器不支持可中止的音频 Worker')
+  const recipeHash = avgHash(input.recipeHash, new SfForwardedCopy("/source_543b7d9553c64f848bcfbf31",'audio recipe'))
+  if (typeof Worker !== 'function') throw new SfProjectCopyError("/source_d18a3ef4fdcd3efdd3c2424d", '[avg-audio-process] 当前浏览器不支持可中止的音频 Worker')
   const source = input.pcm.slice(0), jobId = crypto.randomUUID(), gain = 10 ** (gainMilliDb / 20_000)
   return new Promise<{ pcm: ArrayBuffer; sourcePcmHash: string; outputPcmHash: string }>((resolve, reject) => {
     let worker: Worker | null = null, settled = false, received = false, terminated = false, sourcePcmHash = ''
@@ -34,14 +37,14 @@ export async function runAvgAudioGainWorkerV1(input: { pcm: ArrayBuffer; channel
       received = true; stopWorker()
       try {
         const result = parseAvgAudioGainWorkerReplyV1(value)
-        if (result.jobId !== jobId) throw new Error('[avg-audio-process] Worker 返回不属于本次任务')
-        if (!result.ok) throw new Error(result.message)
+        if (result.jobId !== jobId) throw new SfProjectCopyError("/source_aeb38beac8bf44967f479016", '[avg-audio-process] Worker 返回不属于本次任务')
+        if (!result.ok) throw avgWorkerErrorV1(result)
         if (result.channelCount !== channelCount || result.sampleCount !== sampleCount || result.gainMilliDb !== gainMilliDb
-          || result.sourcePcmHash !== sourcePcmHash || result.recipeHash !== recipeHash) throw new Error('[avg-audio-process] Worker 返回改变了冻结来源、配方或声道时间轴')
+          || result.sourcePcmHash !== sourcePcmHash || result.recipeHash !== recipeHash) throw new SfProjectCopyError("/source_4ca4ced36aef41156e158935", '[avg-audio-process] Worker 返回改变了冻结来源、配方或声道时间轴')
         const pcm = result.pcm.slice(0), raw = new DataView(source), output = new DataView(pcm)
         for (let offset = 0; offset < source.byteLength; offset += 2) {
           if (output.getInt16(offset, true) !== quantizeAvgAudioGainSampleV1(raw.getInt16(offset, true), gain)) {
-            throw new Error('[avg-audio-process] Worker 实际样本不符合准确原件与增益')
+            throw new SfProjectCopyError("/source_038c199b97a4681f0ea31d59", '[avg-audio-process] Worker 实际样本不符合准确原件与增益')
           }
           if ((offset + 2) % 131_072 === 0 && offset + 2 < source.byteLength) {
             await new Promise<void>(resume => setTimeout(resume, 0))
@@ -62,13 +65,13 @@ export async function runAvgAudioGainWorkerV1(input: { pcm: ArrayBuffer; channel
       worker = new Worker(new URL('./audio-gain.worker.ts', import.meta.url), { type: 'module', name: 'avg-audio-gain-v1' })
       if (settled) { stopWorker(); return }
       worker.onmessage = event => { void accept(event.data) }
-      worker.onerror = event => { event.preventDefault(); finish(new Error('[avg-audio-process] 音频 Worker 执行失败')) }
-      worker.onmessageerror = () => finish(new Error('[avg-audio-process] 音频 Worker 返回无法读取'))
+      worker.onerror = event => { event.preventDefault(); finish(new SfProjectCopyError("/source_2b37cf6759bce4a53bcfc5c0", '[avg-audio-process] 音频 Worker 执行失败')) }
+      worker.onmessageerror = () => finish(new SfProjectCopyError("/source_c2d90b1ef7165ca29b5a1fad", '[avg-audio-process] 音频 Worker 返回无法读取'))
       const request: AvgAudioGainWorkerRequestV1 = { schema: 'storyforge.avg.audio-gain-worker-request', version: 1,
         jobId, pcm: transferred, channelCount, sampleCount, gainMilliDb, sourcePcmHash, recipeHash }
       worker.postMessage(request, [transferred])
     }
-    const timer = setTimeout(() => finish(new Error('[avg-audio-process] 音频计算超时，原件保留')), AVG_AUDIO_WORKER_TIMEOUT_MS_V1)
+    const timer = setTimeout(() => finish(new SfProjectCopyError("/source_7091b5da48e443906ff8ae03", '[avg-audio-process] 音频计算超时，原件保留')), AVG_AUDIO_WORKER_TIMEOUT_MS_V1)
     signal?.addEventListener('abort', onAbort, { once: true })
     if (signal?.aborted) { onAbort(); return }
     void start().catch(error => finish(error))

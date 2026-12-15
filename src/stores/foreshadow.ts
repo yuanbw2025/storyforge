@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { transactionTablesForReferenceCascade } from '../lib/registry/lifecycle'
 import { cascadeRegisteredReferences } from '../lib/workspace/lifecycle'
 import { create } from 'zustand'
@@ -31,16 +32,16 @@ function chapterReferencesFromAuthorPatch(data: Partial<Foreshadow>) {
   const references: number[] = []
   for (const [field, value] of Object.entries(data)) {
     const spec = authorFields.get(field)
-    if (!spec) throw new Error('伏笔修改包含身份、归属或未登记作者字段。')
+    if (!spec) throw new SfProjectCopyError('/source_e55fdc5da3790d02a9c0bbd9', '伏笔修改包含身份、归属或未登记作者字段。')
     if (value == null && chapterFields.has(field)) continue
     if ((['string', 'longtext'].includes(spec.type) && typeof value !== 'string')
       || (spec.type === 'enum' && !spec.enums?.includes(value as string))
-      || (spec.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value)))) throw new Error(`伏笔 ${field} 格式异常。`)
+      || (spec.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value)))) throw new SfProjectCopyError('/source_e536887840421ba37bb3c4bf', `伏笔 ${field} 格式异常。`, { p0: field })
     if (chapterFields.has(field)) references.push(value as number)
     if (field === 'echoChapterIds') {
       let ids: unknown
-      try { ids = typeof value === 'string' ? JSON.parse(value) : null } catch { throw new Error('呼应章节必须是有效章节数组。') }
-      if (!Array.isArray(ids) || ids.some(id => !Number.isSafeInteger(id) || id < 1)) throw new Error('呼应章节必须是有效章节数组。')
+      try { ids = typeof value === 'string' ? JSON.parse(value) : null } catch { throw new SfProjectCopyError('/source_211cadbbda88ccbefcfa2b5c', '呼应章节必须是有效章节数组。') }
+      if (!Array.isArray(ids) || ids.some(id => !Number.isSafeInteger(id) || id < 1)) throw new SfProjectCopyError('/source_211cadbbda88ccbefcfa2b5c', '呼应章节必须是有效章节数组。')
       references.push(...ids)
     }
   }
@@ -49,9 +50,9 @@ function chapterReferencesFromAuthorPatch(data: Partial<Foreshadow>) {
 
 async function verifyForeshadowChapters(scope: WorkspaceScope, references: number[]) {
   for (const chapterId of references) {
-    if (!Number.isSafeInteger(chapterId) || chapterId < 1) throw new Error('伏笔章节标识无效。')
+    if (!Number.isSafeInteger(chapterId) || chapterId < 1) throw new SfProjectCopyError('/source_404d00f92d452ab2ff661d8a', '伏笔章节标识无效。')
     const chapter = await db.chapters.get(chapterId)
-    if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) throw new Error('伏笔引用章节已删除或不属于原作品。')
+    if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) throw new SfProjectCopyError('/source_483b4a2abdafb036e2ce2501', '伏笔引用章节已删除或不属于原作品。')
   }
 }
 
@@ -60,6 +61,7 @@ interface ForeshadowStore {
   loading: boolean
   loadedScope: WorkspaceScope | null
   loadError: string | null
+  loadErrorCause?: Error | null
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   addForeshadow: (f: Omit<Foreshadow, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope, authority?: ForeshadowWriteAuthority) => Promise<number>
@@ -76,7 +78,7 @@ const now = () => Date.now()
 
 export async function persistForeshadowCreationV1(scope: WorkspaceScope, draft: Omit<Foreshadow, 'id' | 'createdAt' | 'updatedAt'>,
   transaction?: Transaction): Promise<Foreshadow & { id: number }> {
-  if (draft.projectId !== scope.projectId) throw new Error('伏笔创建作用域不匹配。')
+  if (draft.projectId !== scope.projectId) throw new SfProjectCopyError('/source_064d84f18dd5925ebcecfb82', '伏笔创建作用域不匹配。')
   const data = structuredClone(draft)
   if (transaction) {
     const { projectId: _projectId, ...fields } = data
@@ -108,7 +110,7 @@ export const useForeshadowStore = create<ForeshadowStore>((set, get) => ({
 
   loadAll: async (scopeInput: WorkspaceScopeLike) => {
     const request = ++readRequest
-    set({ loading: true, loadError: null })
+    set({ loading: true, loadError: null, loadErrorCause: null })
     try {
       const scope = await resolveScopeLike(typeof scopeInput === 'number' ? scopeInput : { ...scopeInput })
       if (request !== readRequest) return
@@ -120,10 +122,13 @@ export const useForeshadowStore = create<ForeshadowStore>((set, get) => ({
         if (request !== readRequest) return
         if (observed === writeRevision) break
       }
-      if (observed !== writeRevision) throw new Error('读取期间伏笔持续变化，请重新读取。')
+      if (observed !== writeRevision) throw new SfProjectCopyError("/source_0cfdfa77e59b5e02d5b14168", '读取期间伏笔持续变化，请重新读取。')
       if (request === readRequest) set({ foreshadows, loading: false, loadedScope: scope })
     } catch (error) {
-      if (request === readRequest) set({ loading: false, loadError: error instanceof Error ? error.message : '伏笔读取失败。' })
+      if (request === readRequest) {
+        const failure = error instanceof Error ? error : new SfProjectCopyError('/source_086b28ddf85a0db62e0db949', '伏笔读取失败。')
+        set({ loading: false, loadError: failure.message, loadErrorCause: failure })
+      }
       throw error
     }
   },
@@ -146,13 +151,13 @@ export const useForeshadowStore = create<ForeshadowStore>((set, get) => ({
     const data = structuredClone(input), expected = structuredClone(options?.expected ?? get().foreshadows.find(row => row.id === id))
     const authority = options?.authority
     const confirmation = options?.confirmation ? structuredClone(options.confirmation) : undefined
-    if (confirmation && Dexie.currentTransaction) return Promise.reject(new Error('伏笔保存确认需要独立提交。'))
+    if (confirmation && Dexie.currentTransaction) return Promise.reject(new SfProjectCopyError("/source_e574c77f1d77c77506268062", '伏笔保存确认需要独立提交。'))
     const requested = authority?.scope ?? options?.scope
     const explicitScope = requested ? { ...requested } : undefined
     const captured = (async () => {
       if (explicitScope) return resolveScopeLike(explicitScope)
       const row = await db.foreshadows.get(id)
-      if (!row) throw new Error('伏笔已删除，输入尚未保存。')
+      if (!row) throw new SfProjectCopyError("/source_ac2958105136a86872480e8e", '伏笔已删除，输入尚未保存。')
       return resolveScopeLike(row.projectId)
     })()
     void captured.catch(() => undefined)
@@ -164,14 +169,14 @@ export const useForeshadowStore = create<ForeshadowStore>((set, get) => ({
         if (authority) await authority.assertCurrent()
         const table = transaction.table<Foreshadow, number>('foreshadows'), update = db.foreshadows.update.bind(table)
         const current = await table.get(id)
-        if (!current || !await assertRecordInScope(scope, 'foreshadows', current, { owner: 'work' })) throw new Error('伏笔已删除或不属于当前作品，输入尚未保存。')
-        if (expected && Object.keys(data).some(field => Reflect.get(current, field) !== Reflect.get(expected, field))) throw new Error('伏笔字段已被其他页面修改，输入已保留。')
+        if (!current || !await assertRecordInScope(scope, 'foreshadows', current, { owner: 'work' })) throw new SfProjectCopyError("/source_c889e68da41e67de7dab82a3", '伏笔已删除或不属于当前作品，输入尚未保存。')
+        if (expected && Object.keys(data).some(field => Reflect.get(current, field) !== Reflect.get(expected, field))) throw new SfProjectCopyError("/source_326cba0f60c66a5303e4e047", '伏笔字段已被其他页面修改，输入已保留。')
         await verifyForeshadowChapters(scope, references)
         if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(current, confirmation, transaction))
-        if (await update(id, { ...data, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new Error('伏笔写入0行，输入尚未保存。')
+        if (await update(id, { ...data, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new SfProjectCopyError("/source_706a16b0c3bc75d24bb313ee", '伏笔写入0行，输入尚未保存。')
         const actual = await table.get(id)
         if (!actual || !await assertRecordInScope(scope, 'foreshadows', actual, { owner: 'work' }) || actual.ragDocumentId !== current.ragDocumentId
-          || Object.entries(data).some(([field, value]) => Reflect.get(actual, field) !== value)) throw new Error('保存后未读到相同伏笔身份与输入原文。')
+          || Object.entries(data).some(([field, value]) => Reflect.get(actual, field) !== value)) throw new SfProjectCopyError("/source_599b7e5ab46e32e6a334bca8", '保存后未读到相同伏笔身份与输入原文。')
         if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(actual, confirmation, proof.raw))
         if (authority) await authority.record({ ...actual, id })
         return actual
@@ -199,7 +204,7 @@ export const useForeshadowStore = create<ForeshadowStore>((set, get) => ({
       if (authority) await authority.assertCurrent()
       const persisted = await db.foreshadows.get(id)
       if (!persisted) return
-      if (!await assertRecordInScope(scope, 'foreshadows', persisted, { owner: 'work' })) throw new Error('伏笔归属已变化；删除已取消，原数据保留。')
+      if (!await assertRecordInScope(scope, 'foreshadows', persisted, { owner: 'work' })) throw new SfProjectCopyError("/source_9d82a9382e2d86bf0523e15b", '伏笔归属已变化；删除已取消，原数据保留。')
       await cascadeRegisteredReferences('foreshadows', id)
       await db.foreshadows.delete(id)
       if (authority) await authority.record({ ...persisted, id })

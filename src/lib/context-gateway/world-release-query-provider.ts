@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { estimateTokens } from '../ai/context-budget'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -43,16 +45,16 @@ function freeze<T>(value: T): T {
 }
 async function authorized(access: WorldQueryAccessV1, scope?: FrozenResourceScopeV1): Promise<AuthorizationV1> {
   const state = authorizations.get(access)
-  if (!state) worldQueryFailV1('access-unavailable', '读取授权不存在或已失效')
+  if (!state) worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_0b6dc32b215cd4bab1dc8a7a",'读取授权不存在或已失效'))
   if (scope && (scope.projectId !== state.access.scope.projectId || scope.worldId !== state.access.scope.worldId
     || scope.worldReleaseId !== state.access.scope.worldReleaseId || scope.worldReleaseHash !== state.access.scope.worldReleaseHash
-    || scope.productRuntimeSessionId !== state.access.scope.productRuntimeSessionId)) worldQueryFailV1('access-unavailable', '读取作用域不匹配')
+    || scope.productRuntimeSessionId !== state.access.scope.productRuntimeSessionId)) worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_7b99f89996d19e5b429ed5c2",'读取作用域不匹配'))
   const current = await db.worldReleases.get(state.source.release.id!)
   if (!current || current.projectId !== state.source.release.projectId || current.worldId !== state.source.release.worldId
     || current.sourceWorldCode !== state.source.release.sourceWorldCode || current.version !== state.source.release.version
     || current.manifestJson !== state.source.release.manifestJson || current.contentHash !== state.source.release.contentHash
-    || current.releaseUid !== state.source.release.releaseUid) worldQueryFailV1('stale', '冻结世界版本已变化或删除，请重新打开')
-  if (authorizations.get(access) !== state) worldQueryFailV1('access-unavailable', '读取授权不存在或已失效')
+    || current.releaseUid !== state.source.release.releaseUid) worldQueryFailV1('stale', new SfForwardedCopy("/source_c9a781e6988e99f3934d1bad",'冻结世界版本已变化或删除，请重新打开'))
+  if (authorizations.get(access) !== state) worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_0b6dc32b215cd4bab1dc8a7a",'读取授权不存在或已失效'))
   return state
 }
 function defaultQuery(state: AuthorizationV1): WorldQueryV1 {
@@ -106,13 +108,13 @@ async function descriptor(state: AuthorizationV1, item: WorldQueryItemV1): Promi
   for (const span of item.evidence) for (const chunk of chunks.get(evidenceSourceKey(span)) ?? []) {
     if (chunk.start < span.end && chunk.end > span.start) {
       for (const target of chunk.recordIndexes) {
-        if (!evidenceVisible.has(target)) worldQueryFailV1('access-unavailable', '原文证据在当前授权下不完整')
+        if (!evidenceVisible.has(target)) worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_43e670aa4fadd46187328272",'原文证据在当前授权下不完整'))
         if (visible.has(target)) dependencies.add(target)
       }
     }
   }
   dependencies.delete(position)
-  if ([...dependencies].some(target => !visible.has(target))) worldQueryFailV1('access-unavailable', '资源依赖在当前授权下不完整')
+  if ([...dependencies].some(target => !visible.has(target))) worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_a08a68966c36452de867775b",'资源依赖在当前授权下不完整'))
   const requiredResourceKeys = [...dependencies].map(target => state.resourceKey.get(records[target].semanticId)!).sort()
   const relationEndpoints: [string, string] | null = record.kind === 'relation'
     ? [state.resourceKey.get(record.payload.fromRef.semanticId)!, state.resourceKey.get(record.payload.toRef.semanticId)!] : null
@@ -146,17 +148,17 @@ async function descriptor(state: AuthorizationV1, item: WorldQueryItemV1): Promi
     availableDepths: item.originalAvailable ? ['index', 'summary', 'focused', 'full', 'original'] : ['index', 'summary', 'focused', 'full'], priority: 'normal' }
 }
 function getId(state: AuthorizationV1, resourceKey: string): string {
-  return state.byResourceKey.get(resourceKey) ?? worldQueryFailV1('access-unavailable', '请求的资源身份不可用')
+  return state.byResourceKey.get(resourceKey) ?? worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_6520089d545c6394904aa0e3",'请求的资源身份不可用'))
 }
 async function locate(state: AuthorizationV1, id: string, depth: WorldQueryV1['evidenceDepth'] = 'metadata') {
   const query = { ...defaultQuery(state), evidenceDepth: depth }
   const result = await state.evaluate(query, state.grant, id)
   const item = result.items.find(item => item.semanticId === id)
-  if (!item) worldQueryFailV1(result.status === 'insufficient' ? 'original-budget' : 'access-unavailable', '资源或完整证据在当前授权下不可用')
+  if (!item) worldQueryFailV1(result.status === 'insufficient' ? 'original-budget' : 'access-unavailable', new SfForwardedCopy("/source_135fa0842f88c013f90d49b0",'资源或完整证据在当前授权下不可用'))
   return { item, descriptor: await descriptor(state, item) }
 }
 function budget(maxTokens: number): void {
-  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) worldQueryFailV1('budget', '读取预算无效')
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) worldQueryFailV1('budget', new SfForwardedCopy("/source_d7eb5a11628b0d47df67642a",'读取预算无效'))
 }
 function authorSourceHeader(item: WorldQueryItemV1): string {
   return item.authorSource ? `封存来源（目录元数据）：${canonicalNarrativeJsonV1(item.authorSource)}\n` : ''
@@ -167,9 +169,9 @@ function metadataWithinBudget(text: string, maxTokens: number): string {
 }
 
 async function openWorldQueryAccess(input: OpenAuthorWorldQueryInputV1, purpose: WorldQueryGrantV1['purpose']): Promise<WorldQueryAccessV1> {
-    if (input.scope.productRuntimeSessionId !== undefined) worldQueryFailV1('access-unavailable', '运行期不能申请作者授权')
+    if (input.scope.productRuntimeSessionId !== undefined) worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_546fd2436aaf57d8011afc87",'运行期不能申请作者授权'))
     const source = await readWorldNarrativeIndexV1({ projectId: input.scope.projectId, worldId: input.scope.worldId, releaseId: input.localReleaseRecordId })
-    if (!source.release.id || !source.verified.index) worldQueryFailV1('unsupported', '此世界版本没有可查询的叙事索引')
+    if (!source.release.id || !source.verified.index) worldQueryFailV1('unsupported', new SfForwardedCopy("/source_536ab5e040106f04f2031b6e",'此世界版本没有可查询的叙事索引'))
     const reference = await referenceForVerifiedWorldReleaseV2({ ...source.release, id: source.release.id }, source.verified.manifest)
     await validatePortableWorldReferenceV2(reference)
     const grant = parseWorldQueryGrantV1({ version: 1, releaseReferenceHash: reference.referenceHash, sourcePlanHash: null,
@@ -211,19 +213,19 @@ async function openWorldQueryAccess(input: OpenAuthorWorldQueryInputV1, purpose:
 export const WORLD_RELEASE_QUERY_PROTOCOL_V1: WorldQueryProviderProtocolV1 = {
   openAuthor: input => openWorldQueryAccess(input, 'author-review'),
   openPreparation(input) {
-    if (!['character-interaction', 'avg'].includes(input.productType)) worldQueryFailV1('unsupported', '此产品尚未登记叙事世界编译器')
+    if (!['character-interaction', 'avg'].includes(input.productType)) worldQueryFailV1('unsupported', new SfForwardedCopy("/source_7d5463e543197d0148b79216",'此产品尚未登记叙事世界编译器'))
     return openWorldQueryAccess({ scope: input.scope, localReleaseRecordId: input.localReleaseRecordId,
       view: 'canon', perspective: { kind: 'author' }, knowledgeThrough: null, disclosedThrough: null }, 'product-preparation')
   },
   async openProduction(input) {
     const plan = await (await import('../product/source-contracts')).validateProductSourcePlan(input.sourcePlan)
-    if (plan.version !== 2 || plan.worldReference.version !== 2) worldQueryFailV1('reference-version', '此授权只接受冻结的 v4 精确计划')
-    if (plan.readiness !== 'ready') worldQueryFailV1('insufficient', '来源计划尚未满足正式生产必读要求')
+    if (plan.version !== 2 || plan.worldReference.version !== 2) worldQueryFailV1('reference-version', new SfForwardedCopy("/source_dd59db2427ea23147361bc7c",'此授权只接受冻结的 v4 精确计划'))
+    if (plan.readiness !== 'ready') worldQueryFailV1('insufficient', new SfForwardedCopy("/source_f67e4d65f3a3fce79b88cf46",'来源计划尚未满足正式生产必读要求'))
     const preparation = await this.openPreparation({ scope: input.scope,
       localReleaseRecordId: plan.worldReference.localReleaseRecordId, productType: plan.productType as 'character-interaction' | 'avg' })
     try {
       const original = await authorized(preparation)
-      if (preparation.reference.referenceHash !== plan.worldReference.referenceHash) worldQueryFailV1('stale', '计划与冻结世界不匹配')
+      if (preparation.reference.referenceHash !== plan.worldReference.referenceHash) worldQueryFailV1('stale', new SfForwardedCopy("/source_2869c858907a131d652bac62",'计划与冻结世界不匹配'))
       const grant = parseWorldQueryGrantV1({ ...original.grant, purpose: 'product-production', sourcePlanHash: plan.planHash,
         allowedSemanticIds: plan.exact.permittedResourceKeys.map(key => getId(original, key)).sort(),
         maxTokens: Math.min(original.grant.maxTokens, plan.gatewayPolicy.maxRetrievedTokens), policyRevision: plan.gatewayPolicyHash })
@@ -236,7 +238,7 @@ export const WORLD_RELEASE_QUERY_PROTOCOL_V1: WorldQueryProviderProtocolV1 = {
       const { visible } = buildWorldQueryVisibilityV1({ records, index, query: defaultQuery(state), grant,
         timeContext: original.source.verified.manifest.narrative.bundle.timeContext,
         knowledgeProjectionVersion: original.source.verified.manifest.compilerVersion === 'narrative-domain-v2' ? 2 : 1 })
-      if (grant.allowedSemanticIds!.some(key => !visible.has(index.indexes.recordKeys.indexOf(key)))) worldQueryFailV1('access-unavailable', '精确计划包含当前产品不可读的资源或依赖')
+      if (grant.allowedSemanticIds!.some(key => !visible.has(index.indexes.recordKeys.indexOf(key)))) worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_0d099ab659a41c88e2264711",'精确计划包含当前产品不可读的资源或依赖'))
       authorizations.set(access, state)
       return access
     } finally { authorizations.delete(preparation) }
@@ -258,7 +260,7 @@ export const WORLD_RELEASE_QUERY_PROTOCOL_V1: WorldQueryProviderProtocolV1 = {
     let bound = original
     if (narrowing) {
       if (!Number.isSafeInteger(narrowing.maxTokens) || narrowing.maxTokens < 1
-        || narrowing.allowedKinds.some(kind => !CONTEXT_RESOURCE_KINDS_V1.includes(kind))) worldQueryFailV1('budget', 'Gateway 读取约束无效')
+        || narrowing.allowedKinds.some(kind => !CONTEXT_RESOURCE_KINDS_V1.includes(kind))) worldQueryFailV1('budget', new SfForwardedCopy("/source_0737299c6b24f300b65cf7df",'Gateway 读取约束无效'))
       const keys = narrowing.allowedResourceKeys === null ? null : new Set(narrowing.allowedResourceKeys)
       const eligible = [...original.byId.values()].filter(record => original.grant.allowedSemanticIds === null || original.grant.allowedSemanticIds.includes(record.semanticId))
       const selected = eligible.filter(record => narrowing.allowedKinds.includes(contextKind(record))
@@ -273,9 +275,9 @@ export const WORLD_RELEASE_QUERY_PROTOCOL_V1: WorldQueryProviderProtocolV1 = {
     const current = async (scope: FrozenResourceScopeV1) => { await authorized(access, scope); return bound }
     const page = async (input: ResourceListInputV1 | ResourceSearchInputV1) => {
       const state = await current(input.scope)
-      if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > 100) worldQueryFailV1('page', '分页条数必须在 1 到 100')
-      if ('timeRange' in input && input.timeRange) worldQueryFailV1('unsupported', '旧时间参数缺少轴或时制；请使用叙事查询')
-      if ('query' in input && !input.query.trim()) worldQueryFailV1('query', '搜索 query 不能为空')
+      if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > 100) worldQueryFailV1('page', new SfForwardedCopy("/source_c45bfc1b205074684eaaa9a1",'分页条数必须在 1 到 100'))
+      if ('timeRange' in input && input.timeRange) worldQueryFailV1('unsupported', new SfForwardedCopy("/source_d83531d2176033da8cc1bc87",'旧时间参数缺少轴或时制；请使用叙事查询'))
+      if ('query' in input && !input.query.trim()) worldQueryFailV1('query', new SfForwardedCopy("/source_90c5d8413f6cd204c2bf450e",'搜索 query 不能为空'))
       const query = defaultQuery(state)
       query.text = 'query' in input ? input.query : null
       query.entityKeys = 'entityKeys' in input ? (input.entityKeys ?? []).map(key => getId(state, key)) : []
@@ -284,9 +286,9 @@ export const WORLD_RELEASE_QUERY_PROTOCOL_V1: WorldQueryProviderProtocolV1 = {
       const pageHash = await hashCanonicalValue({ kinds: input.kinds ?? null, limit: input.limit, policy: state.access.policyHash })
       if (input.cursor) {
         try { const value = JSON.parse(decodeURIComponent(input.cursor))
-          if (Object.keys(value).sort().join(',') !== 'cursor,hash' || value.hash !== pageHash || typeof value.cursor !== 'string') throw Error('cursor')
+          if (Object.keys(value).sort().join(',') !== 'cursor,hash' || value.hash !== pageHash || typeof value.cursor !== 'string') throw new SfProjectCopyError("/source_46a4eebd20d881ecfc0ecb54", 'cursor')
           query.cursor = value.cursor
-        } catch { worldQueryFailV1('cursor', '目录游标与类型、预算或授权不一致') }
+        } catch { worldQueryFailV1('cursor', new SfForwardedCopy("/source_960ecbbdc1d38bfb6c4ced12",'目录游标与类型、预算或授权不一致')) }
       }
       const result = await state.evaluate(query, state.grant)
       const items = await Promise.all(result.items.filter(item => !input.kinds?.length || input.kinds.includes(contextKind(state.byId.get(item.semanticId)!)))
@@ -299,7 +301,7 @@ export const WORLD_RELEASE_QUERY_PROTOCOL_V1: WorldQueryProviderProtocolV1 = {
       kinds: WORLD_RELEASE_RESOURCE_KINDS_V1, listMetadata: page, searchMetadata: page,
       async queryWorldMetadata(input) {
         const state = await current(input.scope)
-        if (input.query.evidenceDepth !== 'metadata') worldQueryFailV1('depth', 'Gateway 查询只返回目录；原子和原文必须经实际读取记录证据')
+        if (input.query.evidenceDepth !== 'metadata') worldQueryFailV1('depth', new SfForwardedCopy("/source_f70084e7f85a597cc2315e00",'Gateway 查询只返回目录；原子和原文必须经实际读取记录证据'))
         const result = await state.evaluate(input.query, state.grant)
         return { result, descriptors: await Promise.all(result.items.map(item => descriptor(state, item))) }
       },
@@ -321,10 +323,10 @@ export const WORLD_RELEASE_QUERY_PROTOCOL_V1: WorldQueryProviderProtocolV1 = {
         budget(input.maxTokens)
         const state = await current(input.scope), id = getId(state, input.resourceKey), located = await locate(state, id)
         const sourceRef = located.descriptor.sourceRefs.find(ref => same(ref, input.sourceRef))
-        if (!sourceRef || !sourceRef.field.startsWith('narrative-evidence:')) worldQueryFailV1('access-unavailable', '原文引用在当前授权下不可用')
+        if (!sourceRef || !sourceRef.field.startsWith('narrative-evidence:')) worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_2b764a03c82119a2f8c533c6",'原文引用在当前授权下不可用'))
         const { item } = await locate(state, id, 'original')
         const span = item.evidence.find(span => `narrative-evidence:${span.evidenceId}` === sourceRef.field)
-        if (span?.text === null || !span || await sha256Text(span.text) !== sourceRef.contentHash) worldQueryFailV1('evidence', '原文证据校验失败')
+        if (span?.text === null || !span || await sha256Text(span.text) !== sourceRef.contentHash) worldQueryFailV1('evidence', new SfForwardedCopy("/source_80e5627ebea0824b405d7382",'原文证据校验失败'))
         return { version: 1, descriptor: located.descriptor, sourceRef: structuredClone(sourceRef), content: span.text,
           contentHash: span.spanHash, tokenCount: estimateTokens(span.text) }
       },

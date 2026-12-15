@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { verifyProductReleaseManifestV1 } from "../product-production/runtime-package";
 import { verifyProductRuntimeSource } from "../product-production/preview-source";
 import { db } from "../db/schema";
@@ -54,8 +56,8 @@ export interface TtrpgPlayerRuntimeViewV1 {
   projection: PlayerSafeProjectionV1;
 }
 
-function fail(message: string): never {
-  throw new Error(`[ttrpg-player-context] ${message}`);
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_bef08b0b11f74f0e803880b0", `[ttrpg-player-context] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message));
 }
 
 /**
@@ -69,7 +71,7 @@ export async function loadTtrpgPlayerRuntimeViewV1(input: {
   actorKey: string;
 }): Promise<TtrpgPlayerRuntimeViewV1> {
   const actorKey = input.actorKey.trim();
-  if (!actorKey) fail("缺少 AI 玩家角色 key");
+  if (!actorKey) fail(new SfProjectCopyText("/source_161838f348fdfbca23179c77","缺少 AI 玩家角色 key"));
   const session = await assertInstanceBinding(
     input.productRuntimeSessionId,
     input.scope,
@@ -84,7 +86,7 @@ export async function loadTtrpgPlayerRuntimeViewV1(input: {
     !session.runtimeSourceHash ||
     sourceCount !== 1
   ) {
-    fail("只能读取绑定唯一已验证 Release 或 Build Preview 的 TTRPG Instance");
+    fail(new SfProjectCopyText("/source_ca4f0e0e3657d2a77acdc9da","只能读取绑定唯一已验证 Release 或 Build Preview 的 TTRPG Instance"));
   }
   let runtimePackage: ProductRuntimePackageV1;
   let packageHash: string;
@@ -97,7 +99,7 @@ export async function loadTtrpgPlayerRuntimeViewV1(input: {
     sourceIdentityHash = release.contentHash;
   } else if (session.productBuildId != null) {
     const build = await db.productBuilds.get(session.productBuildId!);
-    if (!build?.previewHash) fail("Build Preview 缺少冻结 previewHash");
+    if (!build?.previewHash) fail(new SfProjectCopyText("/source_dd96820608283246efdf713c","Build Preview 缺少冻结 previewHash"));
     const playable = await verifyProductRuntimeSource({
       scope: input.scope,
       source: {
@@ -106,17 +108,17 @@ export async function loadTtrpgPlayerRuntimeViewV1(input: {
         expectedPreviewHash: build.previewHash,
       },
     });
-    if (playable.runtimePackage.productType !== 'ttrpg') fail('冻结来源不是 TTRPG 运行包')
+    if (playable.runtimePackage.productType !== 'ttrpg') fail(new SfProjectCopyText("/source_f302dc52adaf78a8b07d8113",'冻结来源不是 TTRPG 运行包'))
     runtimePackage = playable.runtimePackage;
     packageHash = playable.packageHash;
     sourceIdentityHash = build.previewHash;
-  } else fail("旧 TTRPG 专用 Build 已下线；请重新生成统一 Product Build");
+  } else fail(new SfProjectCopyText("/source_9c2a38c9223e573c515884d4","旧 TTRPG 专用 Build 已下线；请重新生成统一 Product Build"));
   if (
     runtimePackage.productType !== "ttrpg" ||
     !runtimePackage.ttrpg ||
     packageHash !== session.runtimeSourceHash
   ) {
-    fail("Instance 与冻结 TTRPG RuntimePackage 不一致");
+    fail(new SfProjectCopyText("/source_8c4c2416fc59114f7fc209b0","Instance 与冻结 TTRPG RuntimePackage 不一致"));
   }
   const rulePack = parseRulePackV1(runtimePackage.ttrpg.rulePack.content);
   const campaign = parseTtrpgCampaignContentV1(
@@ -134,14 +136,14 @@ export async function loadTtrpgPlayerRuntimeViewV1(input: {
     product.safety.status !== "active" ||
     product.ending
   ) {
-    fail("AI 玩家需要已完成 Session Zero、活动场景和未结束的安全运行状态");
+    fail(new SfProjectCopyText("/source_cb047c6c8a8b435aaadedcdb","AI 玩家需要已完成 Session Zero、活动场景和未结束的安全运行状态"));
   }
   const seat =
     participants.find(
       (row) => row.role === "player" && row.actorKey === actorKey,
-    ) ?? fail("角色没有显式玩家席位");
+    ) ?? fail(new SfProjectCopyText("/source_9ea80c06caadf079063d5a2c","角色没有显式玩家席位"));
   if (seat.controller !== "ai" && seat.controller !== "hybrid")
-    fail("该角色不是 AI 或混合控制席位");
+    fail(new SfProjectCopyText("/source_4f05034e1c97f283e4ea1463","该角色不是 AI 或混合控制席位"));
   if (
     seat.assignmentState === "vacant" ||
     seat.assignmentState === "left" ||
@@ -149,10 +151,10 @@ export async function loadTtrpgPlayerRuntimeViewV1(input: {
     !seat.consent.safetyBoundariesAccepted ||
     !seat.consent.aiIdentityDisclosed
   ) {
-    fail("AI 玩家席位尚未完成认领、安全边界或身份披露");
+    fail(new SfProjectCopyText("/source_f236f509c19c9a4612525b60","AI 玩家席位尚未完成认领、安全边界或身份披露"));
   }
   if (seat.controller === "hybrid" && !seat.consent.aiAdviceAllowed)
-    fail("混合席位没有授权 AI 提供角色建议");
+    fail(new SfProjectCopyText("/source_77fafc83817d8adb46641ad1","混合席位没有授权 AI 提供角色建议"));
   const projection = createTtrpgViewerProjectionV1({
     state,
     campaign,
@@ -166,7 +168,7 @@ export async function loadTtrpgPlayerRuntimeViewV1(input: {
     ),
   });
   if (!projection.availableActions.length)
-    fail("该席位当前没有可提交的闭集行动");
+    fail(new SfProjectCopyText("/source_73c58162e671391314d7a7ec","该席位当前没有可提交的闭集行动"));
   const { gmControls: _gmControls, scenes, ...safeProjection } = projection;
   return {
     schema: "storyforge.ttrpg-player-runtime-view",

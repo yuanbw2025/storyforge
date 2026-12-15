@@ -1,3 +1,8 @@
+import { getLang, type LangCode } from '../../i18n'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import Dexie, { type Transaction } from 'dexie'
 import type {
   ChatMessage,
@@ -140,10 +145,10 @@ export async function readCultivationProgressExtractionBaselineV1(input: {
     readOwnedRows<CultivationProgress>(input.scope, 'cultivationProgress', { owner: 'work' }),
   ])
   const chapter = chapters.find(row => row.id === input.chapterId)
-  if (!chapter?.id) throw new Error('修炼进度来源章节不存在或不属于当前 Work。')
+  if (!chapter?.id) throw new SfProjectCopyError("/source_fb19be29e4d74460dbe4e2c5", '修炼进度来源章节不存在或不属于当前 Work。')
   const outline = outlineNodes.find(row => row.id === chapter.outlineNodeId)
   if (!outline || (outline.worldGroupId ?? null) !== input.worldGroupId) {
-    throw new Error('修炼进度来源章节与目标世界组不一致。')
+    throw new SfProjectCopyError("/source_ab5281b89710dac2b11cc9a8", '修炼进度来源章节与目标世界组不一致。')
   }
   const scopedSystems = systems
     .filter((row): row is CultivationSystem & { id: number } => (
@@ -153,7 +158,7 @@ export async function readCultivationProgressExtractionBaselineV1(input: {
       const stages = parseCultivationStages(row.stages)
       const validation = validateCultivationStages(stages)
       if (!validation.valid || !stages.length) {
-        throw new Error(`修炼体系「${row.name}」的境界 DAG 无效：${validation.errors.join('；') || '没有境界'}`)
+        throw ((sfErrorP09, sfErrorP1) => new SfProjectCopyError("/source_48f8c48ad5f5b7f918d1c446", `修炼体系「${sfErrorP09}」的境界 DAG 无效：${sfErrorP1}`, {p0: sfErrorP09, p1: sfErrorP1}))(`${(row.name)}`, `${(validation.errors.join('；') || '没有境界')}`)
       }
       return {
         id: row.id,
@@ -226,7 +231,9 @@ export async function readCultivationProgressExtractionBaselineV1(input: {
 
 export function formatCultivationProgressExtractionBaselineV1(
   baseline: CultivationProgressExtractionBaselineV1,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const copy = readPreparedProjectCopy(locale)
   const systems = new Map(baseline.systems.map(system => [system.id, system]))
   const registry = baseline.characters.map(character => {
     const system = systems.get(character.cultivationSystemId)!
@@ -257,50 +264,54 @@ export function formatCultivationProgressExtractionBaselineV1(
     }
   })
   return [
-    '【修炼进度提取登记闭集】',
-    `目标章节：#${baseline.chapter.id} ${baseline.chapter.title}`,
-    `目标世界组：${baseline.chapter.worldGroupId ?? '默认世界'}`,
-    `规范章序 ID：${JSON.stringify(baseline.chapterSequence)}`,
-    `角色、体系、DAG 与既有确认进度：${JSON.stringify(registry)}`,
+    copy.text('/source_302d2e4904ff6de300357ceb'),
+    copy.text('/source_3cc63aeda86df451bbd23b4b', { p0: baseline.chapter.id, p1: baseline.chapter.title }),
+    copy.text('/source_96c7236c1004d61b5142c35e', { p0: baseline.chapter.worldGroupId ?? copy.text('/source_81abc248b5603dda24f19d72') }),
+    copy.text('/source_8d1d53a6d779eff2e224e1c1', { p0: JSON.stringify(baseline.chapterSequence) }),
+    copy.text('/source_5797d328194112a0ee422bab', { p0: JSON.stringify(registry) }),
   ].join('\n')
 }
 
 export async function readCultivationProgressExtractionBaselineContextV1(input: {
+  locale?: LangCode
   scope: WorkspaceScope
   chapterId: number
   worldGroupId: number | null
 }): Promise<string> {
   return formatCultivationProgressExtractionBaselineV1(
-    await readCultivationProgressExtractionBaselineV1(input),
+    await readCultivationProgressExtractionBaselineV1(input), input.locale,
   )
 }
 
 export function buildCultivationProgressExtractionMessagesV1(input: {
   chapterContent: string
   baselineContext: string
+  locale?: LangCode
 }): ChatMessage[] {
+  const copy = readPreparedProjectCopy(input.locale ?? getLang())
   return [
     {
       role: 'system',
-      content: '你是小说修炼进度证据抽取器。只能把目标章节中已经明确发生的真实境界变化映射到登记闭集，不得推测、改写正文或创造 ID。变化类型由系统按 DAG 与规范章序确定，你不得输出 transition。',
+      content: copy.text('/source_44d01aed1b068efe31417d3d'),
     },
     {
       role: 'user',
       content: [
         input.baselineContext,
-        `【目标章节正文】\n${input.chapterContent}`,
-        '只输出严格 JSON 对象：{"events":[...]}。',
-        '每项只允许 characterId,cultivationSystemId,stageId,trigger,quote 五字段；三个 ID 必须取登记闭集中的同一组合。',
-        'quote 必须是目标章节正文中唯一出现、至少 4 字的逐字连续引文，并直接证明角色真实到达该境界。',
-        '临时压制、封印、伪装、跨世界规则削弱、借力、爆发、接近突破、回忆、传闻、计划或仅提境界名都不得输出。',
-        '按正文发生顺序输出；没有可靠变化时输出 {"events":[]}；不得输出 Markdown、解释或额外字段。',
+        copy.text('/source_866de86260d225b089aeb94d', { p0: input.chapterContent }),
+        copy.text('/source_803c580b4a3fdd8e670d27b4'),
+        copy.text('/source_307cdf7bebd905593e011f3d'),
+        copy.text('/source_53ee0fb973b9c5b5caebdffe'),
+        copy.text('/source_ad7780647eab846f37ee3b20'),
+        copy.text('/source_f7858744ec2f0ada5e1301de'),
       ].join('\n\n'),
     },
   ]
 }
 
-export function readCultivationProgressExtractionPromptTemplateSnapshotV1(): ChatMessage[] {
+export function readCultivationProgressExtractionPromptTemplateSnapshotV1(locale: LangCode = getLang()): ChatMessage[] {
   return buildCultivationProgressExtractionMessagesV1({
+    locale,
     chapterContent: '{{CHAPTER_CONTENT}}',
     baselineContext: '{{REGISTERED_BASELINE}}',
   })
@@ -314,49 +325,49 @@ export function parseCultivationProgressExtractionStrictV1(input: {
   try {
     parsed = JSON.parse(input.raw.trim())
   } catch {
-    throw new Error('修炼进度提取输出不是严格 JSON。')
+    throw new SfProjectCopyError("/source_c0e57f75be830708e26eec15", '修炼进度提取输出不是严格 JSON。')
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('修炼进度提取输出必须是 JSON 对象。')
+    throw new SfProjectCopyError("/source_0a55565e1921431231555cff", '修炼进度提取输出必须是 JSON 对象。')
   }
   const root = parsed as Record<string, unknown>
-  assertExactObjectKeys(root, ['events'], '修炼进度提取输出')
+  assertExactObjectKeys(root, ['events'], new SfProjectCopyText("/source_a2fdb790d2aa5747ba0f1639",'修炼进度提取输出'))
   if (!Array.isArray(root.events) || root.events.length > 100) {
-    throw new Error('修炼进度候选必须是最多 100 项的数组。')
+    throw new SfProjectCopyError("/source_7d01cfae6de0657ec51ff1cd", '修炼进度候选必须是最多 100 项的数组。')
   }
   const characters = new Map(input.baseline.characters.map(row => [row.id, row]))
   const systems = new Map(input.baseline.systems.map(row => [row.id, row]))
   const seen = new Set<string>()
   const events = root.events.map((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`修炼进度候选 ${index + 1} 不是对象。`)
+      throw ((sfErrorP08) => new SfProjectCopyError("/source_75531be38d4d6724aa2c5d38", `修炼进度候选 ${sfErrorP08} 不是对象。`, {p0: sfErrorP08}))(`${(index + 1)}`)
     }
     const row = value as Record<string, unknown>
-    assertExactObjectKeys(row, ['characterId', 'cultivationSystemId', 'stageId', 'trigger', 'quote'], `修炼进度候选 ${index + 1}`)
+    assertExactObjectKeys(row, ['characterId', 'cultivationSystemId', 'stageId', 'trigger', 'quote'], ((sfDetailP0)=>new SfProjectCopyText("/source_0c39f345959a93fae5e45e77",`修炼进度候选 ${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(index + 1)))
     if (
       !Number.isInteger(row.characterId) || (row.characterId as number) <= 0
       || !Number.isInteger(row.cultivationSystemId) || (row.cultivationSystemId as number) <= 0
       || typeof row.stageId !== 'string' || !row.stageId.trim() || row.stageId.length > 120
       || typeof row.trigger !== 'string' || row.trigger.trim().length > 1_000
       || typeof row.quote !== 'string' || row.quote.trim() !== row.quote || row.quote.length > 2_000
-    ) throw new Error(`修炼进度候选 ${index + 1} 字段类型或长度无效。`)
+    ) throw ((sfErrorP07) => new SfProjectCopyError("/source_2683178a4ba9d9d2d749a21a", `修炼进度候选 ${sfErrorP07} 字段类型或长度无效。`, {p0: sfErrorP07}))(`${(index + 1)}`)
     const character = characters.get(row.characterId as number)
     const system = systems.get(row.cultivationSystemId as number)
     if (!character || !system || character.cultivationSystemId !== system.id
       || !system.stages.some(stage => stage.id === row.stageId)) {
-      throw new Error(`修炼进度候选 ${index + 1} 不属于登记角色、体系与境界闭集。`)
+      throw ((sfErrorP06) => new SfProjectCopyError("/source_5855b9aa2342f86b2320b8ed", `修炼进度候选 ${sfErrorP06} 不属于登记角色、体系与境界闭集。`, {p0: sfErrorP06}))(`${(index + 1)}`)
     }
     const evidenceQuote = row.quote
     const sourceOffset = uniqueQuoteOffset(input.baseline.chapter.content, evidenceQuote)
-    if (sourceOffset < 0) throw new Error(`修炼进度候选 ${index + 1} 的逐字证据不存在或不唯一。`)
+    if (sourceOffset < 0) throw ((sfErrorP05) => new SfProjectCopyError("/source_91a8f54d1f26dfaee20723a9", `修炼进度候选 ${sfErrorP05} 的逐字证据不存在或不唯一。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     const key = JSON.stringify([character.id, system.id, row.stageId, evidenceQuote])
-    if (seen.has(key)) throw new Error(`修炼进度候选 ${index + 1} 重复。`)
+    if (seen.has(key)) throw ((sfErrorP04) => new SfProjectCopyError("/source_6245895ae7f9459243087cc5", `修炼进度候选 ${sfErrorP04} 重复。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     if (input.baseline.progress.some(existing => (
       existing.characterId === character.id
       && existing.sourceChapterId === input.baseline.chapter.id
       && existing.stageId === row.stageId
       && existing.sourceQuote === evidenceQuote
-    ))) throw new Error(`修炼进度候选 ${index + 1} 已经存在于确认进度。`)
+    ))) throw ((sfErrorP03) => new SfProjectCopyError("/source_b0a422469b7ab4be883c548a", `修炼进度候选 ${sfErrorP03} 已经存在于确认进度。`, {p0: sfErrorP03}))(`${(index + 1)}`)
     seen.add(key)
     return {
       characterId: character.id,
@@ -369,7 +380,7 @@ export function parseCultivationProgressExtractionStrictV1(input: {
   })
   for (let index = 1; index < events.length; index += 1) {
     if (events[index - 1].sourceOffset >= events[index].sourceOffset) {
-      throw new Error('修炼进度候选没有按正文唯一证据顺序排列。')
+      throw new SfProjectCopyError("/source_6a672ec01bb18e662308a488", '修炼进度候选没有按正文唯一证据顺序排列。')
     }
   }
   buildCultivationProgressExpectedProjectionV1(input.baseline, events)
@@ -387,7 +398,7 @@ export function buildCultivationProgressExpectedProjectionV1(
     const system = systems.get(candidate.cultivationSystemId)
     const stage = system?.stages.find(row => row.id === candidate.stageId)
     if (!character || !system || !stage || character.cultivationSystemId !== system.id) {
-      throw new Error('修炼进度候选已离开登记闭集。')
+      throw new SfProjectCopyError("/source_2d5b72bbc6b8a5b458fa14be", '修炼进度候选已离开登记闭集。')
     }
     return {
       worldGroupId: baseline.chapter.worldGroupId,
@@ -441,7 +452,7 @@ export function buildCultivationProgressExpectedProjectionV1(
   for (const [key, rows] of groups) {
     const systemId = Number(key.split(':')[1])
     const stages = systems.get(systemId)?.stages
-    if (!stages) throw new Error('修炼进度分组引用了未知体系。')
+    if (!stages) throw new SfProjectCopyError("/source_8befa0d7c41ccd47fe0432d3", '修炼进度分组引用了未知体系。')
     rows.sort((left, right) => (
       (chapterOrder.get(left.sourceChapterId) ?? Number.MAX_SAFE_INTEGER)
       - (chapterOrder.get(right.sourceChapterId) ?? Number.MAX_SAFE_INTEGER)
@@ -476,7 +487,7 @@ export async function adoptCultivationProgressExtractionAtomicV1(input: {
       worldGroupId: input.baseline.chapter.worldGroupId,
     }))
     if (stableStringify(current) !== stableStringify(input.baseline)) {
-      throw new Error('修炼进度提取 CAS 失败：章节、章序、角色、体系 DAG 或既有进度 baseline 已变化。')
+      throw new SfProjectCopyError("/source_6cdd7ba08fb8926652e05aa9", '修炼进度提取 CAS 失败：章节、章序、角色、体系 DAG 或既有进度 baseline 已变化。')
     }
     const result = await Dexie.Promise.resolve(adopt({
       projectId: input.scope.projectId,
@@ -489,7 +500,7 @@ export async function adoptCultivationProgressExtractionAtomicV1(input: {
     if (
       result.written.length !== input.projection.formalItems.length
       || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length
-    ) throw new Error('修炼进度冻结候选未完整通过注册表校验，事务已回滚。')
+    ) throw new SfProjectCopyError("/source_9b5a28df3915135ccd041246", '修炼进度冻结候选未完整通过注册表校验，事务已回滚。')
     const table = transaction.table<CultivationProgress, number>(db.cultivationProgress.name)
     for (const expected of input.projection.originalTransitions) {
       const original = input.baseline.progress.find(row => row.id === expected.id)!
@@ -505,11 +516,13 @@ export async function adoptCultivationProgressExtractionAtomicV1(input: {
 }
 
 export function buildCultivationProgressPrompt(args: {
+  locale?: LangCode
   chapterTitle: string
   chapterContent: string
   characters: CharacterBoundary[]
   systems: SystemBoundary[]
 }): ChatMessage[] {
+  const copy = readPreparedProjectCopy(args.locale ?? getLang())
   const systems = new Map(args.systems
     .filter(system => system.id != null)
     .map(system => [system.id!, system]))
@@ -534,22 +547,11 @@ export function buildCultivationProgressPrompt(args: {
   return [
     {
       role: 'system',
-      content: `你是小说修炼进度映射器。只能把正文中已经明确发生的真实境界变化映射到登记闭集，不得推测。
-
-输出严格 JSON，不要 Markdown：
-{"events":[{"characterId":1,"cultivationSystemId":2,"stageId":"stage-id","transition":"enter|advance|regress|switch","trigger":"变化触发或原因","quote":"正文逐字引文"}]}
-
-硬规则：
-1. 三个 ID 只能取登记闭集中的组合，禁止输出名称代替 ID；
-2. quote 必须逐字连续出现在正文，且直接证明角色真实到达该境界；
-3. enter=正文首次可确认的境界；advance=沿 DAG 前进；regress=真实境界倒退；switch=明确改走另一分支；
-4. 临时压制、封印、伪装、跨世界规则削弱、借力、爆发和“接近突破”都不是境界变化；
-5. 同一角色只输出正文明确发生的变化；仅提到境界名、回忆、传闻或计划不得输出；
-6. 没有可靠变化时返回 {"events":[]}，宁缺毋滥。`,
+      content: copy.text('/source_79f2a692b6f54f5c5c39c100'),
     },
     {
       role: 'user',
-      content: `【角色与修炼体系闭集】\n${JSON.stringify(registry)}\n\n【章节】${args.chapterTitle}\n\n【正文】\n${args.chapterContent}\n\n请输出 JSON：`,
+      content: copy.text('/source_2dc18baddc044f915ef11853', { p0: JSON.stringify(registry), p1: args.chapterTitle, p2: args.chapterContent }),
     },
   ]
 }
@@ -627,33 +629,33 @@ export async function acceptCultivationProgressCandidate(args: {
     db.cultivationSystems.get(args.candidate.cultivationSystemId),
     readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
   ])
-  if (!chapter || chapter.projectId !== args.projectId) throw new Error('来源章节不存在或不属于当前项目')
-  if (!character || character.projectId !== args.projectId) throw new Error('角色不存在或不属于当前项目')
-  if (!system || system.projectId !== args.projectId) throw new Error('修炼体系不存在或不属于当前项目')
+  if (!chapter || chapter.projectId !== args.projectId) throw new SfProjectCopyError("/source_796ed615825801345232e3a7", '来源章节不存在或不属于当前项目')
+  if (!character || character.projectId !== args.projectId) throw new SfProjectCopyError("/source_967684942944581eb94e5d1c", '角色不存在或不属于当前项目')
+  if (!system || system.projectId !== args.projectId) throw new SfProjectCopyError("/source_26ec94f75daa21aebe4a5774", '修炼体系不存在或不属于当前项目')
   if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('来源章节不属于当前作品')
+    throw new SfProjectCopyError("/source_7ae97627d9617d21a4b42520", '来源章节不属于当前作品')
   }
   if (!await assertRecordInScope(scope, 'characters', character, { owner: 'world' })) {
-    throw new Error('角色不属于当前世界')
+    throw new SfProjectCopyError("/source_13ed743d07b144da6e852944", '角色不属于当前世界')
   }
   if (!await assertRecordInScope(scope, 'cultivationSystems', system, { owner: 'world' })) {
-    throw new Error('修炼体系不属于当前世界')
+    throw new SfProjectCopyError("/source_35b6e30e8d4015a60ad33a73", '修炼体系不属于当前世界')
   }
-  if (character.cultivationSystemId !== system.id) throw new Error('角色主修体系已变化，请重新分析')
+  if (character.cultivationSystemId !== system.id) throw new SfProjectCopyError("/source_6a798d248a3406340ed310b0", '角色主修体系已变化，请重新分析')
 
   const outline = outlineNodes.find(node => node.id === chapter.outlineNodeId)
   const chapterWorld = outline?.worldGroupId ?? null
-  if ((system.worldGroupId ?? null) !== chapterWorld) throw new Error('来源章节与修炼体系不在同一世界')
+  if ((system.worldGroupId ?? null) !== chapterWorld) throw new SfProjectCopyError("/source_b90182c4b2814e43a524289a", '来源章节与修炼体系不在同一世界')
   if (!character.isCrossWorld && (character.homeWorldGroupId ?? null) !== chapterWorld) {
-    throw new Error('来源章节与角色归属世界不一致')
+    throw new SfProjectCopyError("/source_edd591605a071b9fe4a9b406", '来源章节与角色归属世界不一致')
   }
 
   const plain = htmlToPlainText(chapter.content || '').trim()
   const sourceOffset = uniqueQuoteOffset(plain, args.candidate.evidenceQuote)
-  if (sourceOffset < 0) throw new Error('正文证据已变化、重复或不存在，请重新分析')
+  if (sourceOffset < 0) throw new SfProjectCopyError("/source_161afd29c4b3b2d4e041d5f7", '正文证据已变化、重复或不存在，请重新分析')
   const stages = parseCultivationStages(system.stages)
   const stage = stages.find(item => item.id === args.candidate.stageId)
-  if (!stage) throw new Error('目标境界已从体系中删除，请重新分析')
+  if (!stage) throw new SfProjectCopyError("/source_3a4927dc4e57a96ec66542ec", '目标境界已从体系中删除，请重新分析')
 
   const existing = (await readOwnedRows<CultivationProgress>(scope, 'cultivationProgress', { owner: 'work' }))
     .filter(row =>
@@ -664,7 +666,7 @@ export async function acceptCultivationProgressCandidate(args: {
     row.sourceChapterId === chapter.id
     && row.stageId === stage.id
     && row.sourceQuote === args.candidate.evidenceQuote)) {
-    throw new Error('这条境界事件已经确认')
+    throw new SfProjectCopyError("/source_6c46cd925c76d3d9b073f0de", '这条境界事件已经确认')
   }
 
   const candidateRow: CultivationProgress = {
@@ -694,7 +696,7 @@ export async function acceptCultivationProgressCandidate(args: {
     stages,
   )
   if (args.candidate.transition !== expected) {
-    throw new Error(`境界路径与变化类型不一致：当前应为 ${expected}`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_e04c04425da8c9232b8f8c96", `境界路径与变化类型不一致：当前应为 ${sfErrorP02}`, {p0: sfErrorP02}))(`${(expected)}`)
   }
 
   const result = await adopt({
@@ -708,7 +710,7 @@ export async function acceptCultivationProgressCandidate(args: {
     )),
   })
   const id = result.written[0]?.id
-  if (id == null) throw new Error(result.skipped[0]?.reason || '修炼进度写入失败')
+  if (id == null) throw new ProjectCopyDiagnosticError(result.skipped[0]?.reason || new SfProjectCopyText('/source_8b42548943f061234c5a6609', '修炼进度写入失败'))
 
   await normalizeProgressTransitions(scope, character.id!, system.id!, stages)
   return id
@@ -753,6 +755,7 @@ export async function readCultivationProgressContext(
   chapterId?: number | null,
   outlineNodeId?: number | null,
   workspaceScope?: WorkspaceScope,
+  t: RegisteredContextTranslator = translateRegisteredContextSource,
 ): Promise<string> {
   const scope = await resolveReadScopeLike(workspaceScope ?? projectId)
   const work = await db.works.get(scope.workId)
@@ -797,15 +800,13 @@ export async function readCultivationProgressContext(
     const key = `${row.characterId}:${row.cultivationSystemId}`
     grouped.set(key, [...(grouped.get(key) ?? []), row])
   }
-  const lines = ['【作者确认的正文修炼进度】']
+  const lines = [t('stateProgressHeading')]
   for (const group of grouped.values()) {
     const sorted = await sortProgressRows(scope, group)
     const current = sorted[sorted.length - 1]
     const path = sorted.map(row => row.stageName).filter((name, index, all) => index === 0 || name !== all[index - 1])
     lines.push(
-      `- ${current.characterName} / ${current.cultivationSystemName}：当前 ${current.stageName}`
-      + `；已确认路径 ${path.join(' → ')}`
-      + `（最近证据：${current.sourceChapterTitle}）`,
+      t('stateProgressLine', { character: String(current.characterName), system: String(current.cultivationSystemName), stage: String(current.stageName), path: path.join(' → '), chapter: String(current.sourceChapterTitle) }),
     )
   }
   return lines.join('\n')
@@ -903,11 +904,11 @@ function uniqueQuoteOffset(content: string, quote: string): number {
 function assertExactObjectKeys(
   row: Record<string, unknown>,
   keys: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(sfCopyParameter(label))
   }
 }
 

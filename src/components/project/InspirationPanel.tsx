@@ -1,14 +1,22 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { LocalizedDomainError } from '../../i18n/domain-error'
+import type { LangCode } from '../../i18n/catalog'
 import PromptRunPanel from '../shared/PromptRunPanel'
+import { getLang, useTranslation } from '../../i18n'
+import { inspirationUITranslator, inspirationUIPartsV1 } from '../../i18n/inspiration-ui'
+import { inspirationModeLabelV1 } from '../../i18n/inspiration-presentation'
+import InspirationFailure from './InspirationFailure'
+import PromptFailure from '../shared/PromptFailure'
 import type { GovernedPromptModuleKeyV1 } from '../../lib/agent/prompt-execution'
 import { INSPIRATION_PREPARATION_MODULES } from '../../lib/inspiration/preparation-contract'
-import { INSPIRATION_PREPARATION_LABELS, isInspirationPreparationMode } from '../../lib/inspiration/preparation'
+import { isInspirationPreparationMode } from '../../lib/inspiration/preparation'
 /**
  * Phase 26.4 — 灵感反推面板
  *
  * 用户写碎片灵感 → AI 反向生成世界观草稿 + 故事核心 + 初始角色卡 → 选择性采纳
  */
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   Lightbulb, Sparkles, Loader2, Download, Plus,
 } from 'lucide-react'
@@ -28,6 +36,11 @@ import { useIncrementalInspiration } from '../../hooks/useIncrementalInspiration
 import { useInspirationPromptConfig } from '../../hooks/useInspirationPromptConfig'
 import { useActiveWork } from '../../hooks/useActiveWork'
 
+class InspirationScopeError extends LocalizedDomainError {
+  constructor() { super('inspiration.scope.unconfirmed') }
+  formatNative(locale: LangCode) { return getProjectCopy(locale).text('/source_689a99a69a1378323e232555') }
+}
+
 interface Props {
   project: Project
 }
@@ -37,15 +50,15 @@ export default function InspirationPanel({ project }: Props) {
 }
 
 function InspirationPanelContent({ project }: Props) {
+  const { lang } = useTranslation(), t = inspirationUITranslator(lang)
   const activeWork = useActiveWork(project)
   const captureScope = () => {
-    if (!project.id || !project.activeWorldId || !project.activeWorkId) throw new Error('未确认当前作品与世界。')
+    if (!project.id || !project.activeWorldId || !project.activeWorkId) throw new InspirationScopeError()
     return resolveScopeLike({ projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId })
   }
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['worldview', 'storyCore', 'characters']))
   const [adoptedSections, setAdoptedSections] = useState<Set<string>>(new Set())
   const [adopting, setAdopting] = useState(false)
-  const [adoptionError, setAdoptionError] = useState('')
   const fusion = useIncrementalInspiration(project, () => setAdoptedSections(new Set()))
   const {
     ai,
@@ -57,6 +70,7 @@ function InspirationPanelContent({ project }: Props) {
     setInspiration,
     userHint,
     setUserHint,
+    selectDirectionChoice,
     result,
     mwResult,
     mwAdopted,
@@ -71,7 +85,7 @@ function InspirationPanelContent({ project }: Props) {
     setSelectedFragmentIds,
     pendingDiff,
     confirmingFusion,
-    fusionError,
+    fusionError, fusionFailure, fusionFailureContext,
     addCurrentFragment,
     generate: handleGenerate,
     confirmFusion: handleConfirmFusion,
@@ -82,21 +96,30 @@ function InspirationPanelContent({ project }: Props) {
   } = fusion
   const preparationModuleKey: GovernedPromptModuleKeyV1 = isInspirationPreparationMode(mode) ? INSPIRATION_PREPARATION_MODULES[mode] : isMW ? 'inspiration.reverse.multiworld' : 'inspiration.reverse'
   const reversePrompt = useInspirationPromptConfig(project, isInspirationPreparationMode(mode) ? null : isMW ? 'inspiration.reverse.multiworld' : 'inspiration.reverse')
-  const [promptError, setPromptError] = useState('')
+  const [promptFailure, setPromptFailure] = useState<unknown>()
+  const [adoptionFailure, setAdoptionFailure] = useState<{ cause: unknown; multiworld: boolean }>()
+  const adoptionBusy = useRef(false)
+  const performAdoption = async (action: () => Promise<void>) => {
+    if (adoptionBusy.current) return
+    adoptionBusy.current = true; setAdoptionFailure(undefined)
+    try { await action() } catch (cause) { setAdoptionFailure({ cause, multiworld: isMW }) }
+    finally { adoptionBusy.current = false }
+  }
   const [promptEdits, setPromptEdits] = useState<Record<string, { parameters: Record<string, unknown>; system: string | null; user: string | null }>>({})
   const promptEdit = promptEdits[preparationModuleKey ?? ''] ?? { parameters: {}, system: null, user: null }
   const updatePromptEdit = (patch: Partial<typeof promptEdit>) => {
     if (preparationModuleKey) setPromptEdits(current => ({ ...current, [preparationModuleKey]: { ...(current[preparationModuleKey] ?? { parameters: {}, system: null, user: null }), ...patch } }))
   }
   const generateWithPrompt = async () => {
-    setPromptError('')
+    const locale = getLang()
+    setPromptFailure(undefined)
     try {
-      const request = reversePrompt.enabled ? await reversePrompt.prepareRequest() : preparationModuleKey ? {
+      const request = reversePrompt.enabled ? await reversePrompt.prepareRequest(locale) : preparationModuleKey ? {
         version: 1 as const, moduleKey: preparationModuleKey, parameterValues: promptEdit.parameters,
         systemOverride: promptEdit.system, userOverride: promptEdit.user,
       } : undefined
-      await handleGenerate(request)
-    } catch (cause) { setPromptError(cause instanceof Error ? cause.message : String(cause)) }
+      await handleGenerate(request, locale)
+    } catch (cause) { setPromptFailure(cause) }
   }
   const hasOtherPendingCandidates = copilot.pendingCandidates.some(candidate => (
     candidate !== pendingCandidate
@@ -106,19 +129,20 @@ function InspirationPanelContent({ project }: Props) {
   const handleAdoptMultiWorld = async () => {
     if (!mwResult || mwAdopted || pendingDiff !== null) return
     setAdopting(true)
-    setAdoptionError('')
     try {
-      if (!await requireBackupBefore({ operation: '采纳多世界灵感方案', projectId: project.id!,
-        details: '将保存世界分组、世界观、历史、故事核心和角色。建议先导出备份。' })) return
+      if (!await requireBackupBefore({
+        operation: () => getProjectCopy().text('/source_11b70b08ee181d47b0581104'),
+        projectId: project.id!,
+        details: () => getProjectCopy().text('/source_4917a7d8012a55793371ef29'),
+      })) return
       await commitInspirationAdoptionV1(await captureScope(), { kind: 'multiworld', result: mwResult })
       setMwAdopted(true)
-    } catch (error) { setAdoptionError(error instanceof Error ? error.message : '多世界灵感方案保存失败。') }
-    finally { setAdopting(false) }
+    } finally { setAdopting(false) }
   }
 
   // 导出反推结果为 Markdown 文件
   const handleExportResult = () => {
-    const { content, filename } = buildInspirationMarkdownV1({ workTitle: activeWork?.title ?? '当前作品', mode, inspiration,
+    const { content, filename } = buildInspirationMarkdownV1({ locale: getLang(), workTitle: activeWork?.title, mode, inspiration,
       preparationResult, multiWorldResult: mwResult, result })
     const blob = new Blob([content], { type: 'text/markdown' })
     const url = URL.createObjectURL(blob)
@@ -154,47 +178,43 @@ function InspirationPanelContent({ project }: Props) {
     const storyCore = selected.includes('storyCore')
     const characterIndexes = selected.includes('characters') ? [...selectedChars].filter(index => result.characters[index]?.name) : []
     setAdopting(true)
-    setAdoptionError('')
     try {
       if (worldview || storyCore || characterIndexes.length) await commitInspirationAdoptionV1(await captureScope(), {
         kind: 'single', result, worldview, storyCore, characterIndexes,
       })
       setAdoptedSections(previous => new Set([...previous, ...selected]))
-    } catch (error) { setAdoptionError(error instanceof Error ? error.message : '灵感结果保存失败。') }
-    finally { setAdopting(false) }
+    } finally { setAdopting(false) }
   }
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* 顶部标题 */}
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-bg-surface">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-border bg-bg-surface">
         <Lightbulb className="w-5 h-5 text-yellow-500" />
-        <h2 className="text-lg font-semibold text-text-primary">灵感与创作定位</h2>
-        <span className="text-xs text-text-muted ml-2">整理灵感、明确定位、局部深化或完整反推</span>
+        <h2 className="text-lg font-semibold text-text-primary">{t('title')}</h2>
+        <span className="min-w-0 text-xs text-text-muted sm:ml-2">{t('subtitle')}</span>
         {(result || mwResult || preparationResult) && (
           <button
             onClick={handleExportResult}
             className="ml-auto flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-bg-elevated text-text-secondary border border-border hover:text-accent hover:border-accent/50 transition-colors"
           >
-            <Download className="w-3.5 h-3.5" /> 导出结果
-          </button>
+            <Download className="w-3.5 h-3.5" />{t('export')}</button>
         )}
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-5">
         {/* ── 灵感输入 ────────────────────────────── */}
         <section>
-          <label className="block text-sm font-medium text-text-primary mb-1">
-            写下你的灵感
-          </label>
+          <label className="block text-sm font-medium text-text-primary mb-1">{t('writeIdea')}</label>
           {/* CF-5: 明确适用边界，避免用户误把长篇正文粘进来 */}
           <p className="text-xs text-text-muted mb-2">
-            适合<strong>短灵感 / 梗概 / 片段想法</strong>（几句到一两段）。要从<strong>整章 / 整本正文</strong>提取设定，请用「文档解析 / 项目参考导入」，效果更完整。
+            {inspirationUIPartsV1(lang, 'inputScope', { short: t('shortIdeas'), long: t('longTexts') }).map((part, index) => part.kind === 'parameter' ? <strong key={index}>{part.text}</strong> : part.text)}
           </p>
           <AutoResizeTextarea
+            data-i18n-origin="author-original"
             value={inspiration}
             onChange={e => setInspiration(e.target.value)}
-            placeholder={"随便写点什么...\n\n例如：\n- 一个在末世废墟中寻找失踪妹妹的退役军人\n- 古代宫廷里，一个替身公主发现了皇帝的秘密\n- 赛博朋克 + 修仙，用代码修炼的程序员\n- 甚至只是几个关键词：深海、孤岛、失忆、怪物"}
+            placeholder={t('ideaPlaceholder')}
             className="w-full text-sm bg-bg-base border border-border rounded-lg px-4 py-3 text-text-primary placeholder:text-text-muted resize-none"
             minRows={5}
           />
@@ -203,18 +223,18 @@ function InspirationPanelContent({ project }: Props) {
               value={sourceKind}
               onChange={event => setSourceKind(event.target.value as InspirationSourceKind)}
               className="rounded border border-border bg-bg-elevated px-2 py-1.5 text-xs text-text-secondary"
-              aria-label="灵感来源"
+              aria-label={t('sourceKind')}
             >
-              <option value="author">本人灵感</option>
-              <option value="reference">参考启发</option>
-              <option value="research">研究资料</option>
-              <option value="other">其他</option>
+              <option value="author">{t('source_author')}</option>
+              <option value="reference">{t('source_reference')}</option>
+              <option value="research">{t('source_research')}</option>
+              <option value="other">{t('source_other')}</option>
             </select>
             <input
               value={fragmentLabel}
               onChange={event => setFragmentLabel(event.target.value)}
               maxLength={80}
-              placeholder="碎片标题（可选）"
+              placeholder={t('fragmentTitle')}
               className="min-w-44 flex-1 rounded border border-border bg-bg-elevated px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-muted"
             />
             <button
@@ -222,30 +242,26 @@ function InspirationPanelContent({ project }: Props) {
               disabled={!inspiration.trim()}
               className="flex items-center gap-1 rounded border border-accent/40 px-3 py-1.5 text-xs text-accent hover:bg-accent/10 disabled:opacity-40"
             >
-              <Plus className="h-3.5 w-3.5" /> 加入素材库
-            </button>
+              <Plus className="h-3.5 w-3.5" />{t('addFragment')}</button>
           </div>
           <p className="mt-2 text-xs text-text-secondary">
-            素材库：{inspirationWorkspace.fragments.length} 条。已选素材会完整交付，确认版本保留全部来源。
+            {t('libraryCapacity', { count: inspirationWorkspace.fragments.length })}
           </p>
 
         </section>
 
-        {adoptionError && <p role="alert" className="text-xs text-warning">{adoptionError}</p>}
-        {fusionError && (
-          <p role="alert" className="rounded border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs text-red-400">
-            {fusionError}
-          </p>
-        )}
+        {fusionError && <InspirationFailure cause={fusionFailure ?? fusionError} fallback={fusionFailureContext} className="rounded border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs text-red-400" />}
+        {adoptionFailure && <InspirationFailure cause={adoptionFailure.cause}
+          fallbackText={adoptionFailure.multiworld
+            ? getProjectCopy(lang).text('/source_cd31da60229c6ef4af2ae7fe')
+            : getProjectCopy(lang).text('/source_b14d08ef3a4019addd6eee96')} />}
 
-        <label className="block text-sm text-text-secondary">
-          本轮想做什么
-          <select aria-label="灵感任务" value={action ?? 'full'} disabled={ai.isStreaming || inspirationWorkspace.loading || copilot.pendingCandidates.length > 0 || confirmingFusion}
-            onChange={event => setAction(event.target.value as typeof action)} className="ml-3 rounded border border-border bg-bg-base p-2">
-            <option value="organize">轻量整理</option><option value="compare">方向比较</option><option value="deepen">局部深化</option><option value="position-open">创作定位·方向未定</option><option value="position-defined">创作定位·方向明确</option><option value="full">完整反推</option>
+        <label className="flex flex-col gap-2 text-sm text-text-secondary sm:flex-row sm:items-center">{t('task')}<select aria-label={t('taskAria')} value={action ?? 'full'} disabled={ai.isStreaming || inspirationWorkspace.loading || copilot.pendingCandidates.length > 0 || confirmingFusion}
+            onChange={event => setAction(event.target.value as typeof action)} className="min-w-0 max-w-full rounded border border-border bg-bg-base p-2">
+            <option value="organize">{t('mode_organize')}</option><option value="compare">{t('mode_compare')}</option><option value="deepen">{t('mode_deepen')}</option><option value="position-open">{t('mode_position_open')}</option><option value="position-defined">{t('mode_position_defined')}</option><option value="full">{t('mode_full')}</option>
           </select>
         </label>
-        {isInspirationPreparationMode(mode) && <p className="text-xs text-text-muted">准备版本只保存本轮想法与提议，不自动创建世界、人物或完整大纲。{mode.startsWith('position-') && '可在素材或补充要求中说明想写给什么兴趣的读者、篇幅、是否连载和最想保留的体验；未知项可以暂留。确认只保存准备版本；若要作为写作方向，可审阅后在基本信息中编辑作品简介。'}</p>}
+        {isInspirationPreparationMode(mode) && <p className="text-xs text-text-muted">{t('preparationHelp')} {mode.startsWith('position-') && t('positionHelp')}</p>}
 
         <InspirationFusionReview
           fragments={inspirationWorkspace.fragments}
@@ -259,8 +275,7 @@ function InspirationPanelContent({ project }: Props) {
             draftState={copilot.readCandidateLocalDraftState?.(pendingCandidate.event.id!)} busy={copilot.busy}
             onRetry={() => copilot.flushCandidateDraft(pendingCandidate.event.id!)}>{editor}</CandidateSaveFeedback> : undefined}
           candidateInputSummary={pendingCandidate?.payload.contextEvidence
-            ? '实际输入：' + (pendingCandidate.payload.contextEvidence.included.join('、') || '无')
-              + '；估算 ' + pendingCandidate.payload.contextEvidence.estimatedInputTokens.toLocaleString() + ' tokens'
+            ? t('actualInput', { sources: pendingCandidate.payload.contextEvidence.included.map(source => source === 'inspirationWorkspace' ? t('libraryTitle') : source).join(', ') || t('none'), tokens: pendingCandidate.payload.contextEvidence.estimatedInputTokens })
             : undefined}
           onCandidateChange={draft => {
             if (pendingCandidate?.event.id != null) {
@@ -277,7 +292,7 @@ function InspirationPanelContent({ project }: Props) {
           }}
           onRemove={fragmentId => { void handleRemoveFragment(fragmentId) }}
           onConfirm={() => { void handleConfirmFusion() }}
-          onDiscard={handleDiscardFusion}
+          onDiscard={() => { void handleDiscardFusion().catch(setPromptFailure) }}
         />
 
         {preparationModuleKey && <PromptRunPanel
@@ -290,20 +305,19 @@ function InspirationPanelContent({ project }: Props) {
           userOverride={reversePrompt.enabled ? reversePrompt.user : promptEdit.user}
           onUserOverrideChange={user => reversePrompt.enabled ? reversePrompt.editText('user', user) : updatePromptEdit({ user })}
         />}
-        {reversePrompt.enabled && reversePrompt.unapplied && <p className="text-xs text-warning" role="alert">
-          保留了一份其他模板版本的文字草稿，尚未应用。
-          <button className="ml-2 text-accent" onClick={reversePrompt.reuseDraft}>应用到当前模板</button>
-          <button className="ml-2 text-accent" onClick={reversePrompt.clearDraft}>清除文字草稿</button>
+        {reversePrompt.enabled && reversePrompt.unapplied && <p className="text-xs text-warning" role="alert">{t('otherTemplateDraft')}<button className="ml-2 text-accent" onClick={reversePrompt.reuseDraft}>{t('reuseDraft')}</button>
+          <button className="ml-2 text-accent" onClick={reversePrompt.clearDraft}>{t('clearDraft')}</button>
         </p>}
-        {promptError && <p role="alert" className="text-xs text-warning">{promptError}</p>}
+        {promptFailure !== undefined && <PromptFailure cause={promptFailure} />}
 
         {/* ── 补充说明 ────────────────────────────── */}
         <section>
-          <label className="block text-xs text-text-muted mb-1">补充说明（可选）</label>
+          <label className="block text-xs text-text-muted mb-1">{t('additional')}</label>
           <AutoResizeTextarea
+            data-i18n-origin="author-original"
             value={userHint}
             onChange={e => setUserHint(e.target.value)}
-            placeholder="例如：偏黑暗风格、需要感情线、主角要有反转..."
+            placeholder={t('hintPlaceholder')}
             className="w-full text-sm bg-bg-base border border-border rounded px-3 py-2 text-text-primary placeholder:text-text-muted resize-none"
             minRows={2}
           />
@@ -329,26 +343,20 @@ function InspirationPanelContent({ project }: Props) {
             ) : (
               <Sparkles className="w-4 h-4" />
             )}
-            {ai.isStreaming ? '融合中...' : isInspirationPreparationMode(mode) ? INSPIRATION_PREPARATION_LABELS[mode] : inspirationWorkspace.versions.some(version => version.mode === mode) ? '融合并更新' : '开始反推'}
+            {ai.isStreaming ? t('working') : isInspirationPreparationMode(mode) ? inspirationModeLabelV1(lang, mode) : inspirationWorkspace.versions.some(version => version.mode === mode) ? t('update') : t('start')}
           </button>
           {ai.isStreaming && (
-            <button onClick={ai.stop} className="text-xs text-text-muted hover:text-red-500 transition-colors">
-              停止
-            </button>
+            <button onClick={ai.stop} className="text-xs text-text-muted hover:text-red-500 transition-colors">{t('stop')}</button>
           )}
           {copilot.recoveryAvailable && !copilot.busy && (
             <button
               onClick={() => { void copilot.resume() }}
               className="text-xs text-accent hover:text-accent-hover transition-colors"
-            >
-              恢复中断任务
-            </button>
+            >{t('resume')}</button>
           )}
         </div>
         {hasOtherPendingCandidates && (
-          <p className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-            主 Agent 还有其他待确认候选，请先在右侧副驾中处理。
-          </p>
+          <p className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-text-secondary">{t('otherPending')}</p>
         )}
 
         {/* ── AI 流式输出 ────────────────────────── */}
@@ -357,20 +365,21 @@ function InspirationPanelContent({ project }: Props) {
             output={ai.output}
             isStreaming={ai.isStreaming}
             error={ai.error}
+            errorCause={ai.errorCause}
             tokenUsage={ai.tokenUsage}
             onStop={ai.stop}
             onRetry={generateWithPrompt}
-            placeholder="等待 AI 反推故事框架..."
+            placeholder={t('waiting')}
             moduleKey={preparationModuleKey ?? (isMW ? 'inspiration.reverse.multiworld' : 'inspiration.reverse')}
           />
         )}
 
-        {preparationResult && !ai.isStreaming && <section className="space-y-3 rounded border border-border p-4" aria-label="灵感准备结果">
-          <h3 className="font-semibold">{isInspirationPreparationMode(mode) ? INSPIRATION_PREPARATION_LABELS[mode] : '准备结果'}</h3>
-          <p className="whitespace-pre-wrap text-sm">{preparationResult.summary}</p>
-          <h4 className="text-sm font-medium">作者原有内容</h4><p className="whitespace-pre-wrap text-sm">{preparationResult.authorMaterial}</p>
-          {preparationResult.proposals.map((proposal, index) => <div key={index}><h4 className="text-sm font-medium">{proposal.title}</h4><p className="whitespace-pre-wrap text-sm">{proposal.content}</p>{(mode === 'compare' || mode === 'position-open') && <button type="button" disabled={pendingCandidate != null || inspirationWorkspace.loading} onClick={() => { setUserHint([userHint.replace(/^【准备方向选择】.*(?:\n|$)/gm, ''), `【准备方向选择】灵感方向选择=${index + 1}。从最近已确认${mode === 'position-open' ? '定位' : '方向'}比较中选择第${index + 1}项“${proposal.title}”，沿此方向深化；保留作者原有要求。`].filter(Boolean).join('\n')); setAction(mode === 'position-open' ? 'position-defined' : 'deepen') }} className="mt-2 text-xs text-accent disabled:opacity-40">{mode === 'position-open' ? '采用此定位继续深化（先确认准备版本）' : '沿此方向深化（先确认准备版本）'}</button>}</div>)}
-          {preparationResult.openQuestions.length > 0 && <div><h4 className="text-sm font-medium">待决定</h4>{preparationResult.openQuestions.map((question, index) => <p key={index} className="text-sm">{question}</p>)}</div>}
+        {preparationResult && !ai.isStreaming && <section className="space-y-3 rounded border border-border p-4" aria-label={t('preparationResults')}>
+          <h3 className="font-semibold">{isInspirationPreparationMode(mode) ? inspirationModeLabelV1(lang, mode) : t('preparationResult')}</h3>
+          <p data-i18n-origin="model-original" className="whitespace-pre-wrap text-sm">{preparationResult.summary}</p>
+          <h4 className="text-sm font-medium">{t('authorMaterial')}</h4><p className="whitespace-pre-wrap text-sm" data-i18n-origin="model-original">{preparationResult.authorMaterial}</p>
+          {preparationResult.proposals.map((proposal, index) => <div key={index}><h4 className="text-sm font-medium" data-i18n-origin="model-original">{proposal.title}</h4><p className="whitespace-pre-wrap text-sm" data-i18n-origin="model-original">{proposal.content}</p>{(mode === 'compare' || mode === 'position-open') && <button type="button" disabled={pendingCandidate != null || inspirationWorkspace.loading} onClick={() => selectDirectionChoice({ kind: mode as 'compare' | 'position-open', index: index + 1, title: proposal.title })} className="mt-2 text-xs text-accent disabled:opacity-40">{mode === 'position-open' ? t('usePosition') : t('useDirection')}</button>}</div>)}
+          {preparationResult.openQuestions.length > 0 && <div><h4 className="text-sm font-medium">{t('openQuestions')}</h4>{preparationResult.openQuestions.map((question, index) => <p key={index} data-i18n-origin="model-original" className="text-sm">{question}</p>)}</div>}
         </section>}
 
         {/* ── 多世界反推结果预览 ─────────────────────── */}
@@ -380,7 +389,7 @@ function InspirationPanelContent({ project }: Props) {
             adopted={mwAdopted}
             adopting={adopting}
             adoptionLocked={pendingDiff !== null}
-            onAdopt={handleAdoptMultiWorld}
+            onAdopt={() => { void performAdoption(handleAdoptMultiWorld) }}
           />
         )}
 
@@ -395,10 +404,10 @@ function InspirationPanelContent({ project }: Props) {
             adoptionLocked={pendingDiff !== null}
             onToggleSection={toggleSection}
             onToggleCharacter={toggleChar}
-            onAdoptWorldview={() => void adoptSingleWorld(['worldview'])}
-            onAdoptStoryCore={() => void adoptSingleWorld(['storyCore'])}
-            onAdoptCharacters={() => void adoptSingleWorld(['characters'])}
-            onAdoptAll={() => void adoptSingleWorld(['worldview', 'storyCore', 'characters'])}
+            onAdoptWorldview={() => { void performAdoption(() => adoptSingleWorld(['worldview'])) }}
+            onAdoptStoryCore={() => { void performAdoption(() => adoptSingleWorld(['storyCore'])) }}
+            onAdoptCharacters={() => { void performAdoption(() => adoptSingleWorld(['characters'])) }}
+            onAdoptAll={() => { void performAdoption(() => adoptSingleWorld(['worldview', 'storyCore', 'characters'])) }}
           />
         )}
       </div>

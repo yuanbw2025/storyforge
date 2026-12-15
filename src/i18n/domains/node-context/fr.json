@@ -1,0 +1,16 @@
+{
+  "heading": "[{label} | poids {weight}]\n",
+  "entryLabel": "{source} / {title}",
+  "traceMissing": "{key} (la fiche source ou le champ n’existe plus)",
+  "traceDisabled": "{label} (source désactivée dans la bibliothèque)",
+  "traceBudget": "{label} (budget de contexte du nœud épuisé)",
+  "traceIncluded": "{label} ({tokens} tokens, poids {weight})",
+  "traceTrimmed": "{label} (limite de tokens du champ)",
+  "errorAnnotationMode": "L’état de la cible d’annotation ne peut être lu qu’en mode de lecture exacte des sources originales.",
+  "errorAnnotationSelection": "La cible d’annotation doit figurer parmi les sources originales sélectionnées.",
+  "errorInvalid": "L’enregistrement de langue du contexte du nœud est invalide. Lancez explicitement une nouvelle exécution.",
+  "errorChanged": "Les ressources linguistiques du contexte de cette exécution ont changé. Lancez explicitement une nouvelle exécution.",
+  "sourceMissing": "Les sources liées n’existent plus : {sources}",
+  "errorPresentation": "Le champ localisé ne correspond pas à sa source originale. La lecture a été arrêtée.",
+  "truncationMarker": "\n… (Ce champ source a été tronqué pour respecter le budget.)"
+}

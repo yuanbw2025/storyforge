@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from '../../i18n/project-copy-value'
+import { avgWorkerFailureV1 } from './worker-diagnostics'
 import { parseAvgRegionCompositeWorkerRequestV1, type AvgRegionCompositeWorkerReplyV1 } from './image-region-composite-worker-protocol'
 import { processAvgRegionCompositeBytesV1, verifyAvgRegionCompositeBytesV1 } from './image-region-composite-pixels'
 
@@ -16,6 +18,6 @@ channel.onmessage = event => { void (async () => {
     }
   } catch (error) {
     channel.postMessage({ schema: 'storyforge.avg.region-worker-reply', version: 1, jobId, ok: false,
-      message: String(error instanceof Error ? error.message : error).slice(0, 1000) || '[avg-composite] 本地 Worker 失败' })
+      ...avgWorkerFailureV1(error instanceof Error ? error : new Error(String(error)), new SfForwardedCopy('/source_1eceba4ec715581f71c237b3', '[avg-composite] 本地 Worker 失败')) })
   }
 })() }

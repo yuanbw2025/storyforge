@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import {
@@ -110,16 +111,16 @@ export const useTtrpgRuntimePlayerStore = create<TtrpgRuntimePlayerStore>((set, 
 
     checkpoint: async name => {
       const sessionId = get().selectedSessionId
-      if (sessionId == null) throw new Error('请先选择运行时会话。')
+      if (sessionId == null) throw new SfProjectCopyError("/source_0a6e14f656962d3f39dff18d", '请先选择运行时会话。')
       await createProductRuntimeCheckpoint({ sessionId, name })
       await refreshSelected()
     },
 
     branch: async title => {
       const sessionId = get().selectedSessionId
-      if (sessionId == null) throw new Error('请先选择运行时会话。')
+      if (sessionId == null) throw new SfProjectCopyError("/source_0a6e14f656962d3f39dff18d", '请先选择运行时会话。')
       const parent = get().sessions.find(row => row.id === sessionId)
-      if (!parent) throw new Error('当前运行时会话不存在。')
+      if (!parent) throw new SfProjectCopyError("/source_b5ffd172f05ede7ab4043784", '当前运行时会话不存在。')
       const child = await branchProductRuntimeSession({
         parentSessionId: sessionId,
         throughSequence: get().runtimeState.lastSequence,
@@ -133,9 +134,9 @@ export const useTtrpgRuntimePlayerStore = create<TtrpgRuntimePlayerStore>((set, 
     restoreCheckpoint: async checkpointId => {
       const checkpoint = get().checkpoints.find(row => row.id === checkpointId)
       const parent = get().sessions.find(row => row.id === checkpoint?.sessionId)
-      if (!checkpoint || !parent) throw new Error('要恢复的检查点不存在。')
+      if (!checkpoint || !parent) throw new SfProjectCopyError("/source_a3ac1ef592e4aaf41de8a11f", '要恢复的检查点不存在。')
       if (!await verifyProductRuntimeCheckpoint(checkpointId)) {
-        throw new Error('检查点内容校验失败，不能用于恢复。')
+        throw new SfProjectCopyError("/source_3b2f40a621cb86e20287caf6", '检查点内容校验失败，不能用于恢复。')
       }
       const child = await branchProductRuntimeSession({
         parentSessionId: parent.id!,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import {
   createTextOpenWorldSceneScriptsModelContextV1,
   type TextOpenWorldSceneScriptsInputContextV1,
@@ -247,7 +248,25 @@ describe('R-OPEN-WORLD-G4-11A · P9 governed-v3 model disclosure', () => {
       .resolves.toEqual(shared)
     await expect(createTextOpenWorldSceneScriptsModelContextV1(context, { kind: 'scene', sceneIndex: 0 }))
       .resolves.toEqual(firstScene)
-    const calls = [firstScene, secondScene, actorDialogue, shared] as Array<Record<string, unknown>>
+    const originalContextText = JSON.stringify(context)
+    await prepareProjectCopyLocale('en')
+    const englishScene = await createTextOpenWorldSceneScriptsModelContextV1(context, { kind: 'scene', sceneIndex: 0 }, 'en') as Record<string, unknown>
+    const englishActor = await createTextOpenWorldSceneScriptsModelContextV1(actorContext, { kind: 'scene', sceneIndex: 2 }, 'en') as Record<string, unknown>
+    const englishShared = await createTextOpenWorldSceneScriptsModelContextV1(context, { kind: 'shared-presentations' }, 'en')
+    const englishDemands = englishScene.sceneDemands as Array<{ purpose: string; suggestedTitle: string; currentObjective: unknown }>
+    expect(englishDemands[0]!.purpose).not.toMatch(/\p{Script=Han}/u)
+    expect(englishDemands[0]!.suggestedTitle).toBe('当前目标')
+    expect(englishDemands[0]!.currentObjective).toEqual((firstScene as { sceneDemands: Array<{currentObjective: unknown}> }).sceneDemands[0]!.currentObjective)
+    const publicActors = (englishActor.publicCatalogs as { actors: Array<{ name: string; publicProfile: object }> }).actors
+    expect(publicActors[0]!.name).toBe('公开角色')
+    expect(JSON.stringify(publicActors[0]!.publicProfile)).not.toMatch(/\p{Script=Han}/u)
+    const publicActions = (englishScene.publicCatalogs as { actions: Array<{actionKey: string; label: string; description: string}> }).actions
+    expect(publicActions[0]!.label).toBe(projectCopyTranslator('en').text('/source_3b2aba60e3e8128cbbcdf6c0', {p0: '公开角色'}))
+    expect(publicActions[0]!.description).not.toMatch(/\p{Script=Han}/u)
+    expect(englishShared).toEqual(shared)
+    expect(englishScene.contextSelectionHash).not.toBe((firstScene as {contextSelectionHash: string}).contextSelectionHash)
+    expect(JSON.stringify(context)).toBe(originalContextText)
+    const calls = [firstScene, secondScene, actorDialogue, shared, englishScene, englishActor, englishShared] as Array<Record<string, unknown>>
 
     await expect(createTextOpenWorldSceneScriptsModelContextV1(context))
       .rejects.toThrow(/必须使用场景或共享表现硬隔离切片/)

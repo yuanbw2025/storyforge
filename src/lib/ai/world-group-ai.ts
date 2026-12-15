@@ -6,6 +6,10 @@ import type { ChatMessage, WorldGroupType } from '../types'
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from './prompt-engine'
 import { wholeJSONContainerTextV1 } from './whole-json-container'
+import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { translateWorldGeneration, WorldGenerationError } from '../../i18n/world-generation'
+import { translateWorldGenerationSource } from '../../i18n/world-generation-source'
 
 // ── 世界建议 ────────────────────────────────────────────────────────────
 
@@ -38,32 +42,38 @@ export function buildWorldSuggestPrompt(args: {
   concept: string
   existingWorlds: string
   userHint?: string
-}): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('world-group.suggest')
+}, locale: LangCode = getLang()): ChatMessage[] {
+  const tpl = usePromptStore.getState().getActive('world-group.suggest', locale)
   const { messages } = renderPrompt(tpl, {
     projectName: args.projectName,
     genres: args.genres,
     concept: args.concept,
     existingWorlds: args.existingWorlds,
     userHint: args.userHint || '',
-  })
+  }, { locale })
   return messages
 }
 
-export function parseWorldSuggestOutput(output: string): SuggestedWorld[] {
+export function parseWorldSuggestOutput(output: string, locale: LangCode = 'zh-CN'): SuggestedWorld[] {
+  const unnamed = translateWorldGeneration(locale, 'unnamedWorld')
+  const canonicalUnnamed = translateWorldGenerationSource('unnamedWorld')
   const jsonMatch = output.match(/```(?:json)?\s*\n?([\s\S]*?)```/)
   const jsonStr = jsonMatch ? jsonMatch[1].trim() : output.trim()
   try {
     const parsed = JSON.parse(jsonStr)
     const arr = Array.isArray(parsed) ? parsed : (parsed.worlds || [])
-    return arr.map((w: Record<string, unknown>): SuggestedWorld => ({
-      name: String(w.name || '未命名世界'),
-      type: VALID_TYPES.includes(w.type as WorldGroupType) ? (w.type as WorldGroupType) : 'traversal',
-      description: String(w.description || ''),
-      entryCondition: String(w.entryCondition || ''),
-      powerRestriction: String(w.powerRestriction || ''),
-      plannedChapterCount: Number(w.plannedChapterCount) || 0,
-    })).filter((w: SuggestedWorld) => w.name && w.name !== '未命名世界' || w.description)
+    return arr.map((w: Record<string, unknown>): { canonicalName: string; world: SuggestedWorld } => ({
+      canonicalName: String(w.name || canonicalUnnamed),
+      world: {
+        name: String(w.name || unnamed),
+        type: VALID_TYPES.includes(w.type as WorldGroupType) ? (w.type as WorldGroupType) : 'traversal',
+        description: String(w.description || ''),
+        entryCondition: String(w.entryCondition || ''),
+        powerRestriction: String(w.powerRestriction || ''),
+        plannedChapterCount: Number(w.plannedChapterCount) || 0,
+      },
+    })).filter(({ canonicalName, world }: { canonicalName: string; world: SuggestedWorld }) => canonicalName && canonicalName !== canonicalUnnamed || world.description)
+      .map(({ world }: { world: SuggestedWorld }) => world)
   } catch {
     return []
   }
@@ -71,55 +81,56 @@ export function parseWorldSuggestOutput(output: string): SuggestedWorld[] {
 
 /** HARNESS-68: all model-visible project data has already passed through the
  * Context Gateway. The prompt adapter adds no database reads or hidden data. */
-export function buildWorldSuggestPromptFromRegisteredContextV1(contextText: string): ChatMessage[] {
+export function buildWorldSuggestPromptFromRegisteredContextV1(contextText: string, locale: LangCode = getLang()): ChatMessage[] {
+  const t = (key: Parameters<typeof translateWorldGeneration>[1], params?: Parameters<typeof translateWorldGeneration>[2]) => translateWorldGeneration(locale, key, params)
   return buildWorldSuggestPrompt({
     projectName: '',
     genres: '',
-    concept: `【经过登记的世界规划资料】\n${contextText || '（登记来源为空）'}`,
+    concept: t('registeredPlanning', { text: contextText || t('registeredEmpty') }),
     existingWorlds: '',
-    userHint: '只依据上方登记资料建议 2-4 个尚不存在的新世界；严格输出既定六字段 JSON 数组，不得输出 Markdown、解释、主世界类型或额外字段。',
-  })
+    userHint: t('suggestRegisteredInstruction'),
+  }, locale)
 }
 
-export function readWorldSuggestPromptTemplateSnapshotV1(): ChatMessage[] {
-  return buildWorldSuggestPromptFromRegisteredContextV1('{{REGISTERED_CONTEXT}}')
+export function readWorldSuggestPromptTemplateSnapshotV1(locale: LangCode = getLang()): ChatMessage[] {
+  return buildWorldSuggestPromptFromRegisteredContextV1('{{REGISTERED_CONTEXT}}', locale)
 }
 
-export function parseWorldSuggestOutputStrictV1(output: string): SuggestedWorld[] {
-  const input = wholeJSONContainerTextV1(output, '世界候选')
-  if (!input) throw new Error('世界建议候选为空。')
+export function parseWorldSuggestOutputStrictV1(output: string, locale: LangCode = 'zh-CN'): SuggestedWorld[] {
+  const input = wholeJSONContainerTextV1(output, translateWorldGeneration(locale, 'worldCandidateLabel'), (key, label) => translateWorldGeneration(locale, key, { label }))
+  if (!input) throw new WorldGenerationError(locale, 'errorSuggestEmpty')
   let parsed: unknown
-  try { parsed = JSON.parse(input) } catch { throw new Error('世界建议候选不是有效的严格 JSON 数组。') }
+  try { parsed = JSON.parse(input) } catch { throw new WorldGenerationError(locale, 'errorSuggestJSON') }
   if (!Array.isArray(parsed) || parsed.length < 2 || parsed.length > 4) {
-    throw new Error('世界建议候选必须包含 2-4 个世界。')
+    throw new WorldGenerationError(locale, 'errorSuggestCount')
   }
   const names = new Set<string>()
   return parsed.map((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`世界建议候选第 ${index + 1} 项必须是 JSON 对象。`)
+      throw new WorldGenerationError(locale, 'errorSuggestObject', { index: String(index + 1) })
     }
     const row = value as Record<string, unknown>
     const actual = Object.keys(row).sort()
     const expected = [...WORLD_SUGGEST_FIELDS_V1].sort()
     if (actual.length !== expected.length || actual.some((key, keyIndex) => key !== expected[keyIndex])) {
-      throw new Error(`世界建议候选只能包含 ${expected.join('、')}。`)
+      throw new WorldGenerationError(locale, 'errorSuggestFields', { fields: expected.join(translateWorldGeneration(locale, 'fieldSeparator')) })
     }
     const name = typeof row.name === 'string' ? row.name.trim() : ''
     const description = typeof row.description === 'string' ? row.description.trim() : ''
     const entryCondition = typeof row.entryCondition === 'string' ? row.entryCondition.trim() : ''
     const powerRestriction = typeof row.powerRestriction === 'string' ? row.powerRestriction.trim() : ''
-    if (name.length < 2 || name.length > 80) throw new Error(`世界建议候选第 ${index + 1} 项名称必须为 2-80 字符。`)
+    if (name.length < 2 || name.length > 80) throw new WorldGenerationError(locale, 'errorSuggestName', { index: String(index + 1) })
     const nameKey = name.toLocaleLowerCase()
-    if (names.has(nameKey)) throw new Error(`世界建议候选存在重复名称“${name}”。`)
+    if (names.has(nameKey)) throw new WorldGenerationError(locale, 'errorSuggestDuplicate', { name })
     names.add(nameKey)
     if (!SUGGESTED_TYPES.includes(row.type as WorldGroupType)) {
-      throw new Error(`世界建议候选“${name}”的 type 不在允许闭集。`)
+      throw new WorldGenerationError(locale, 'errorSuggestType', { name })
     }
-    if (description.length < 2) throw new Error(`世界建议候选“${name}”的描述必须为 至少 2 字符。`)
-    if (entryCondition.length < 2) throw new Error(`世界建议候选“${name}”的进入条件必须为 至少 2 字符。`)
-    if (powerRestriction.length < 2) throw new Error(`世界建议候选“${name}”的能力限制必须为 至少 2 字符。`)
+    if (description.length < 2) throw new WorldGenerationError(locale, 'errorSuggestDescription', { name })
+    if (entryCondition.length < 2) throw new WorldGenerationError(locale, 'errorSuggestEntry', { name })
+    if (powerRestriction.length < 2) throw new WorldGenerationError(locale, 'errorSuggestPower', { name })
     if (!Number.isInteger(row.plannedChapterCount) || Number(row.plannedChapterCount) < 1 || Number(row.plannedChapterCount) > 10_000) {
-      throw new Error(`世界建议候选“${name}”的预计章节数必须为 1-10000 的整数。`)
+      throw new WorldGenerationError(locale, 'errorSuggestChapterCount', { name })
     }
     return {
       name,
@@ -161,8 +172,8 @@ export function buildWorldExpandPrompt(args: {
   otherWorlds: string
   storyCore?: string
   userHint?: string
-}): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('world-group.expand')
+}, locale: LangCode = getLang()): ChatMessage[] {
+  const tpl = usePromptStore.getState().getActive('world-group.expand', locale)
   const { messages } = renderPrompt(tpl, {
     worldName: args.worldName,
     worldType: args.worldType,
@@ -170,47 +181,48 @@ export function buildWorldExpandPrompt(args: {
     otherWorlds: args.otherWorlds,
     storyCore: args.storyCore || '',
     userHint: args.userHint || '',
-  })
+  }, { locale })
   return messages
 }
 
 /** HARNESS-67: all model-visible project data has already passed through the
  * Context Gateway. The adapter adds no database reads or hidden defaults. */
-export function buildWorldExpandPromptFromRegisteredContextV1(contextText: string): ChatMessage[] {
+export function buildWorldExpandPromptFromRegisteredContextV1(contextText: string, locale: LangCode = getLang()): ChatMessage[] {
+  const t = (key: Parameters<typeof translateWorldGeneration>[1], params?: Parameters<typeof translateWorldGeneration>[2]) => translateWorldGeneration(locale, key, params)
   return buildWorldExpandPrompt({
     worldName: '',
     worldType: '',
-    draft: `【经过登记的当前世界资料】\n${contextText || '（登记来源为空）'}`,
+    draft: t('registeredCurrentWorld', { text: contextText || t('registeredEmpty') }),
     otherWorlds: '',
     storyCore: '',
-    userHint: '只依据上方登记资料生成；严格输出既定六字段且每字段非空，不得输出 Markdown、解释或额外字段。',
-  })
+    userHint: t('expandRegisteredInstruction'),
+  }, locale)
 }
 
-export function readWorldExpandPromptTemplateSnapshotV1(): ChatMessage[] {
-  return buildWorldExpandPromptFromRegisteredContextV1('{{REGISTERED_CONTEXT}}')
+export function readWorldExpandPromptTemplateSnapshotV1(locale: LangCode = getLang()): ChatMessage[] {
+  return buildWorldExpandPromptFromRegisteredContextV1('{{REGISTERED_CONTEXT}}', locale)
 }
 
 /** 正式世界基础扩写路由的唯一输出解析器。 */
-export function parseWorldExpandOutputStrictV1(output: string): ExpandedWorldview {
-  const input = wholeJSONContainerTextV1(output, '世界候选')
-  if (!input) throw new Error('世界扩写候选为空。')
+export function parseWorldExpandOutputStrictV1(output: string, locale: LangCode = 'zh-CN'): ExpandedWorldview {
+  const input = wholeJSONContainerTextV1(output, translateWorldGeneration(locale, 'worldCandidateLabel'), (key, label) => translateWorldGeneration(locale, key, { label }))
+  if (!input) throw new WorldGenerationError(locale, 'errorExpandEmpty')
   let parsed: unknown
-  try { parsed = JSON.parse(input) } catch { throw new Error('世界扩写候选不是有效的严格 JSON 对象。') }
+  try { parsed = JSON.parse(input) } catch { throw new WorldGenerationError(locale, 'errorExpandJSON') }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error('世界扩写候选必须是 JSON 对象。')
+    throw new WorldGenerationError(locale, 'errorExpandObject')
   }
   const source = parsed as Record<string, unknown>
   const actual = Object.keys(source).sort()
   const expected = [...WORLDVIEW_EXPAND_FIELDS_V1].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    throw new Error(`世界扩写候选只能包含 ${expected.join('、')}。`)
+    throw new WorldGenerationError(locale, 'errorExpandFields', { fields: expected.join(translateWorldGeneration(locale, 'fieldSeparator')) })
   }
   const result = {} as Record<(typeof WORLDVIEW_EXPAND_FIELDS_V1)[number], string>
   for (const field of WORLDVIEW_EXPAND_FIELDS_V1) {
     const value = source[field]
     if (typeof value !== 'string' || value.trim().length < 2) {
-      throw new Error(`世界扩写候选 ${field} 必须是 至少 2 字符的非空文本。`)
+      throw new WorldGenerationError(locale, 'errorExpandValue', { field })
     }
     result[field] = value.trim()
   }

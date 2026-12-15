@@ -1,36 +1,37 @@
-# Privacy
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="privacy" class="project-doc-anchor" aria-hidden="true"></span><span id="privacy-notice" class="project-doc-anchor" aria-hidden="true"></span>Privacy notice {#隐私说明}
 
-## Client accounts and usage counts
+## <span id="client-accounts-and-usage-counts" class="project-doc-anchor" aria-hidden="true"></span><span id="client-accounts-and-usage-statistics" class="project-doc-anchor" aria-hidden="true"></span>Client accounts and usage statistics {#客户端账号与使用统计}
 
-New clients verify email through Supabase Auth, with codes delivered by Brevo, using the same account as the website and community. The app keeps a separate login credential outside manuscript backups. The account service receives only the account, a random installation ID, version, platform, distribution and dates of online foreground use. It receives no manuscripts, work titles, prompts, model replies or keys.
+When you first use the new version, Supabase Auth verifies your email address and Brevo sends the verification code. You use the same account for the app, the official website, and the community. The client stores separate sign-in credentials and does not export them in work backups. The Account Center receives only the account, a random installation identifier, the version, the platform, the distribution method, and the dates when the app was used in the foreground while online. It does not receive manuscripts, work titles, prompts, model responses, or keys.
 
-One account on several devices counts as one account, not necessarily one person. Website and client activity are shown separately. Unreported offline dates and historical use of old versions are not reconstructed. Daily records are retained for 13 months; the first-use record remains with the account and is deleted upon completed account closure. Online foreground use renews the client session; 90 consecutive days without use expire it. Sign-out, account suspension and all-device logout invalidate the relevant online credentials while keeping local work.
+The same account is counted once across devices; this is not a count of individual people. Website activity and client activity are shown separately. Days not reported while offline and usage not tracked by older versions are not counted retroactively. Daily records are kept for 13 months. The first-use record is retained for the life of the account and deleted once account closure is complete. Client identity sessions are renewed when the client is actually used online and expire after 90 consecutive days of inactivity. Signing out, deactivating the account, or signing out of all devices invalidates the corresponding online credentials. Works on this device are retained.
 
-Account usage counts are separate from optional diagnostics. Signing in does not turn on additional error-detail collection. Account export and closure remain available in the website account center.
+Account usage statistics are separate from optional diagnostics. Signing in does not automatically enable the collection of additional error details. You can still export your account data or close your account in the account center on the official website.
 
 
-## Works and model services
+## <span id="works-and-model-services" class="project-doc-anchor" aria-hidden="true"></span>Works and model services {#作品与模型服务}
 
-Works are stored locally in your browser or installed client. Storage is separate across browsers, clients and devices; export complete backups regularly. A backup may contain private work, so keep it securely.
+Your works are stored primarily in your browser or installed client. Each browser, client, and device stores its data separately, so export a full backup regularly. Backups may contain private works; keep them secure.
 
-When you explicitly use AI, the content required for that operation is sent to the model service you configured. That provider's terms and privacy rules apply. Keep API keys in model settings and never include them in manuscripts, prompts, screenshots or feedback.
+When you choose to use AI, the content needed to complete that action is sent to the model service you configured. Its processing is subject to that provider’s terms and privacy rules. Store API keys in the model settings, not in your works, prompts, screenshots, or feedback.
 
-## Client User Agreement {#in-app-feedback-and-usage-reporting-in-development}
+## <span id="in-app-feedback-and-usage-reporting-in-development" class="project-doc-anchor" aria-hidden="true"></span>Client User Agreement {#开发中的应用内反馈与使用统计}
 
-The installed client uses one User Agreement, including privacy and information-handling terms. Expand User Agreement at the bottom of General settings to read it offline. Opening it does not block editing or enable error uploads.
+The installed version uses a single User Agreement, which includes provisions on personal information and privacy protection. You can currently read it offline by expanding “User Agreement” at the bottom of “General Settings.” Viewing the agreement does not prevent you from editing, and simply opening it does not enable error reporting.
 
-Separate usage from diagnostics: source/ordinary web paths can record bounded launch/activity metadata without subscribing to error uploads by default; saved disabled preferences remain respected. Installed environments retain platform and diagnostic-authorization conditions. A readable local failure summary is not evidence that it was uploaded.
+Treat usage and diagnostics separately: when running from source or using the standard web version, limited startup and activity metadata may be recorded, but error reporting is not enabled by default. Explicit opt-out preferences already set are retained. Installed versions follow their platform’s own rules and existing diagnostic authorizations. Being able to view a local crash summary does not mean it has been uploaded automatically.
 
-Account activity follows the separate account path above and does not read manuscripts, prompts, model replies or API keys. Explicit feedback still requires reviewing and confirming its content. Check version and run method instead of applying an old first-launch flow to every environment.
+Account activity statistics are recorded separately through the account flow described above, without reading the text of your works, prompts, model responses, or API keys. When you choose to send feedback, you still review its contents and confirm before it is sent. When troubleshooting, check the version and how the app is running rather than assuming all environments behave the way older versions did on first launch.
 
-## Feedback you submit
+## <span id="feedback-you-submit" class="project-doc-anchor" aria-hidden="true"></span><span id="feedback-submitted-on-your-own-initiative" class="project-doc-anchor" aria-hidden="true"></span>Feedback submitted on your own initiative {#主动提交的反馈}
 
-In-app problems and suggestions go to the maintainers' private inbox. Review the content and any optional diagnostic summary before sending; do not include private works or credentials. The separate website feedback form creates public GitHub Issues and clearly identifies that destination.
+Issues and suggestions sent from within the app go to the maintainers’ private inbox. Before sending, review what you entered and any diagnostic summary you’ve opted to include. Do not include private creative work or secret keys. The separate feedback form on the official website creates a public GitHub issue and will tell you that it is public before you submit.
 
-Local error summaries help troubleshoot failures. They are not complete crash dumps and do not capture every interruption. See [troubleshooting](/en/guides/troubleshooting).
+The local failure summary helps troubleshoot problems. It is not a full crash dump and cannot capture every unexpected exit. For instructions, see [Troubleshooting](/en/guides/troubleshooting).
 
-## Website use
+## <span id="website-use" class="project-doc-anchor" aria-hidden="true"></span><span id="using-the-official-website" class="project-doc-anchor" aria-hidden="true"></span>Using the Official Website {#官网使用}
 
-The website processes necessary access and technical information to operate the site, maintain security and improve the experience. First-party cookies may support site operation. It does not read works or API keys stored in your creation workspace.
+The official website processes the access and technical information needed to operate properly, maintain security and improve the experience. It may use first-party cookies to support site operation. The website does not read works or API keys in the creative workspace.
 
-For privacy questions or requests, contact BJxuanxiangkeji@163.com. Continue: [Backup and recovery](/en/guides/backup-restore) · [Model configuration](/en/getting-started/model-config).
+For privacy questions or related requests, contact BJxuanxiangkeji@163.com. Further reading: [Backup and restore](/en/guides/backup-restore) · [Model configuration](/en/getting-started/model-config).

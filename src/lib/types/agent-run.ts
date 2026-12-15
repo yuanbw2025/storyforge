@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import type {
   ContextCompressionEvidenceV1,
   ContextSufficiencyReportV1,
@@ -77,6 +78,11 @@ export interface AgentRunFormalAIEntryBindingV1 {
 
 export interface AgentRunStepExecutionBindingV1 extends AgentSkillExecutionBindingV1 {
   stepId: string
+  /** Captured instruction language for runners that implement language-aware
+   * generation/recovery. Absence preserves the runner's legacy contract. */
+  instructionLocale?: LangCode
+  /** Exact section titles frozen by prose.style-learn before dispatch. */
+  styleLearningHeadings?: readonly string[]
   promptExecution?: AgentRunPromptExecutionBindingV1
   formalEntry?: AgentRunFormalAIEntryBindingV1
 }
@@ -123,6 +129,8 @@ export interface AgentSkillExecutionBindingV2 {
 
 export interface AgentRunStepExecutionBindingV2 extends AgentSkillExecutionBindingV2 {
   stepId: string
+  /** Host-captured instruction language; absence preserves original snapshots. */
+  instructionLocale?: LangCode
   formalEntry?: AgentRunFormalAIEntryBindingV1
 }
 

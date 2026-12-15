@@ -1,0 +1,1026 @@
+{
+  "sourceCommit": "ab413610d",
+  "segmentHashAlgorithm": "sha256-utf8",
+  "cases": [
+    {
+      "mode": "full",
+      "segments": [
+        {
+          "key": "currentFacts",
+          "label": "当前有效事实(事实账本投影)",
+          "content": "【当前有效事实（截止本章·已确认，请勿与之矛盾）】\n- Alice｜所在地点：Original location value\n- Alice｜存亡状态：Original aliveStatus value\n- Alice｜健康/伤病状态：Original healthStatus value\n- Alice｜力量/修为阶段：Original powerStage value\n- Alice｜当前目标/动机：Original goal value\n- Alice｜持有物品/掌控：Original owns value\n- Alice｜知晓/认知：Original knows value\n- Alice｜人物关系：Original relation value\n- Alice｜超自然力量来源：Original magicSource value\n- Alice｜世界创生来源：Original creationOrigin value\n- Alice｜神明权柄规则：Original deityAuthority value\n- Alice｜技术基线：Original technologyLevel value\n- Alice｜力量上限：Original powerCeiling value\n- Alice｜父母/监护人状态：Original parentStatus value\n- Alice｜角色身世来源：Original characterOrigin value\n- Alice｜真实身份：Original trueIdentity value\n- Alice｜所在地点：Original alternate value\n- Alice｜opaque-predicate：Original opaque value",
+          "hash": "25cba145114b7f1abff78bc5ea800fc495ef3bc2e220e59beb0083d0356ecf8b"
+        },
+        {
+          "key": "characterFacts",
+          "label": "该角色的剧情事实",
+          "content": "【「Alice」在剧情中已确认的事实（补全须与之一致，勿矛盾）】\n- 所在地点：Original location value\n- 存亡状态：Original aliveStatus value\n- 健康/伤病状态：Original healthStatus value\n- 力量/修为阶段：Original powerStage value\n- 当前目标/动机：Original goal value\n- 持有物品/掌控：Original owns value\n- 知晓/认知：Original knows value\n- 人物关系：Original relation value\n- 超自然力量来源：Original magicSource value\n- 世界创生来源：Original creationOrigin value\n- 神明权柄规则：Original deityAuthority value\n- 技术基线：Original technologyLevel value\n- 力量上限：Original powerCeiling value\n- 父母/监护人状态：Original parentStatus value\n- 角色身世来源：Original characterOrigin value\n- 真实身份：Original trueIdentity value\n- 所在地点：Original alternate value\n- opaque-predicate：Original opaque value\n- 所在地点：EXCLUDED_UNKNOWN_RANGE\n- 所在地点：EXCLUDED_FUTURE",
+          "hash": "ef5902c7cd889e3dc9f06cd3f25d751a0b532f959ac539f7bd24a62ada01b07f"
+        },
+        {
+          "key": "consistencyDossier",
+          "label": "长期一致性档案",
+          "content": "【长期一致性档案】边界章节 #3｜档案 547248d621123a8172f2f911a753f1776f6724bcc1ae584b4529ac1a7ac0de96\n检索策略：结构化精确事实 + 依赖图 + 本地关键词；embedding=off（不具权威性）\n【已确认时序事实】\nAlice｜location=Original location value\nAlice｜aliveStatus=Original aliveStatus value\nAlice｜healthStatus=Original healthStatus value\nAlice｜powerStage=Original powerStage value\nAlice｜goal=Original goal value\nAlice｜owns=Original owns value\nAlice｜knows=Original knows value\nAlice｜relation=Original relation value\nAlice｜magicSource=Original magicSource value\nAlice｜creationOrigin=Original creationOrigin value\nAlice｜deityAuthority=Original deityAuthority value\nAlice｜technologyLevel=Original technologyLevel value\nAlice｜powerCeiling=Original powerCeiling value\nAlice｜parentStatus=Original parentStatus value\nAlice｜characterOrigin=Original characterOrigin value\nAlice｜trueIdentity=Original trueIdentity value\nAlice｜location=Original alternate value\nAlice｜opaque-predicate=Original opaque value\n【角色认知边界】\nAlice｜learn｜original-key-0：Original statement 0\nAlice｜mislearn｜original-key-1：Original {belief} 😀\nAlice｜forget｜original-key-2：Original statement 2\nAlice｜correct｜original-key-3：Original statement 3\n【当前状态】\ncharacter/Original entity｜original-field=Original {value} 😀\nlocation/Original entity｜original-field=Original {value} 😀\nitem/Original entity｜original-field=Original {value} 😀\nfaction/Original entity｜original-field=Original {value} 😀\nevent/Original entity｜original-field=Original {value} 😀\n【当前物品】\nAlice｜Original key=1\n【故事时间线】\nOriginal hour｜Original event 0\n序号1｜Original event 1\n【历史正文关键词证据（仅供核对）】\n章节#1｜Original evidence 0 text \n【待处理一致性项】\nL0-structural/warning｜temporalFacts:20 不能作为当前权威上下文，需作者复核。\nL0-structural/warning｜knowledgeLedger:5 不能作为当前权威上下文，需作者复核。\nL1-state/blocking｜Alice 的 location 同时存在多个已确认值。\nL2-semantic/info｜有 1 条历史正文证据与本章边界相关，语义关系交由作者复核。\n预算：351/5500 tokens；模型调用=0",
+          "hash": "1cfda15346197ece1a3e1caf3072fc4ac2bbdd79b01239064e55b5a500ac0535"
+        }
+      ],
+      "dossier": {
+        "version": 1,
+        "projectId": 1,
+        "workspaceUid": "WS-00000000-0000-4000-8000-000000000001",
+        "worldCode": "S-I18N28-FIX001",
+        "workCode": "WORK-00000000-0000-4000-8000-000000000001",
+        "boundaryChapterId": 3,
+        "structuredFacts": [
+          "Alice｜location=Original location value",
+          "Alice｜aliveStatus=Original aliveStatus value",
+          "Alice｜healthStatus=Original healthStatus value",
+          "Alice｜powerStage=Original powerStage value",
+          "Alice｜goal=Original goal value",
+          "Alice｜owns=Original owns value",
+          "Alice｜knows=Original knows value",
+          "Alice｜relation=Original relation value",
+          "Alice｜magicSource=Original magicSource value",
+          "Alice｜creationOrigin=Original creationOrigin value",
+          "Alice｜deityAuthority=Original deityAuthority value",
+          "Alice｜technologyLevel=Original technologyLevel value",
+          "Alice｜powerCeiling=Original powerCeiling value",
+          "Alice｜parentStatus=Original parentStatus value",
+          "Alice｜characterOrigin=Original characterOrigin value",
+          "Alice｜trueIdentity=Original trueIdentity value",
+          "Alice｜location=Original alternate value",
+          "Alice｜opaque-predicate=Original opaque value"
+        ],
+        "characterKnowledge": [
+          "Alice｜learn｜original-key-0：Original statement 0",
+          "Alice｜mislearn｜original-key-1：Original {belief} 😀",
+          "Alice｜forget｜original-key-2：Original statement 2",
+          "Alice｜correct｜original-key-3：Original statement 3"
+        ],
+        "currentStates": [
+          "character/Original entity｜original-field=Original {value} 😀",
+          "location/Original entity｜original-field=Original {value} 😀",
+          "item/Original entity｜original-field=Original {value} 😀",
+          "faction/Original entity｜original-field=Original {value} 😀",
+          "event/Original entity｜original-field=Original {value} 😀"
+        ],
+        "inventory": [
+          "Alice｜Original key=1"
+        ],
+        "timeline": [
+          "Original hour｜Original event 0",
+          "序号1｜Original event 1"
+        ],
+        "keywordEvidence": [
+          "章节#1｜Original evidence 0 text "
+        ],
+        "sourceRefs": [
+          {
+            "table": "temporalFacts",
+            "recordId": 1,
+            "exportId": "temporalFacts:1",
+            "contentHash": "3928f21a898006bbf427f383abb8af650fc240167bda71b21d54c2786dd790fa",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 2,
+            "exportId": "temporalFacts:2",
+            "contentHash": "2de69c1942f74f0ee31c03f086abdbcaff69792795aa6d160f25ae781988dd81",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 3,
+            "exportId": "temporalFacts:3",
+            "contentHash": "5d617a112966521af70a8d860432468261076d23c86da221524416d8e8938273",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 4,
+            "exportId": "temporalFacts:4",
+            "contentHash": "bb3d6435f362a78eef6d195591b8f331d41ce22942d322246bdd3093a59b307a",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 5,
+            "exportId": "temporalFacts:5",
+            "contentHash": "bc8723cc1d78dccd858f5692a4b0cdf797248b79301dbb943fde028309a7385f",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 6,
+            "exportId": "temporalFacts:6",
+            "contentHash": "3da471a202719d037c95acaa2ece324f9a078f490ac026076547d51d0eae79a1",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 7,
+            "exportId": "temporalFacts:7",
+            "contentHash": "2b1ef63a0e6aba4573b17a5b36c6efa09f00c490299f8109c8195b24f638124b",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 8,
+            "exportId": "temporalFacts:8",
+            "contentHash": "9758bcb0939bb31801f562eeca3df15a10c814fe9c11952f8b3276c08c3c64c9",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 9,
+            "exportId": "temporalFacts:9",
+            "contentHash": "e641a5a379ae7c92204a868780d1f21faf5a168b470e6b836f5411f996a19665",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 10,
+            "exportId": "temporalFacts:10",
+            "contentHash": "fe0843fcc3adb60dc527e7776b3052a4f828984214234b6a58ceb1469ba9a82e",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 11,
+            "exportId": "temporalFacts:11",
+            "contentHash": "85ab635580f8fdbc8ee060e99c29f3ee4d0a8bf568f04a9c747acb984d7b3a13",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 12,
+            "exportId": "temporalFacts:12",
+            "contentHash": "f6f5004ba82bdaa9170d86ac1cd4071dfcb955d8c6e07e68a73e50ea66db53c9",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 13,
+            "exportId": "temporalFacts:13",
+            "contentHash": "d53c03e0b89af34b499815c37e84c859c22c1a0d6087202ecedadff71c7b8a6c",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 14,
+            "exportId": "temporalFacts:14",
+            "contentHash": "f66c4885e368fd707f6fce20694cb97450b3c83743759b5be52ae875885b00b2",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 15,
+            "exportId": "temporalFacts:15",
+            "contentHash": "5d5f3b20e1106a3605bd557e79665c07b529df6017292e6b373c6f66d6d44bac",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 16,
+            "exportId": "temporalFacts:16",
+            "contentHash": "461cb856a0e38ba03d60d1f9586fa9e111c18cf4591b6f669cc53c8c7516a818",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 17,
+            "exportId": "temporalFacts:17",
+            "contentHash": "209fad1b51979d27a52592d1f386e6a9f124a22285df54ccb900748c423ea9a2",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 18,
+            "exportId": "temporalFacts:18",
+            "contentHash": "bc7246e00f9010b0f2112922d6820546143ac5a6ad36447dcdcba904608fdc48",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 20,
+            "exportId": "temporalFacts:20",
+            "contentHash": "4557c81d43122210ae7f9d62caecd5b89b80c8fb64345746aa0c1d60b2a3e045",
+            "authority": "author-confirmed",
+            "status": "stale"
+          },
+          {
+            "table": "knowledgeLedger",
+            "recordId": 1,
+            "exportId": "knowledgeLedger:1",
+            "contentHash": "e11dbf13b1e2f5cc8dcbe53751aeb9eb49241d19d9936053e065c9af7432816e",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "knowledgeLedger",
+            "recordId": 2,
+            "exportId": "knowledgeLedger:2",
+            "contentHash": "9c61c3691083e35d2a4d8939837768e0c866572ccbd1e6380a26805287e7e061",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "knowledgeLedger",
+            "recordId": 3,
+            "exportId": "knowledgeLedger:3",
+            "contentHash": "136159e65144040bede88a072e26d0a5ec5cca00a35cc670264a6f28f9b8d22a",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "knowledgeLedger",
+            "recordId": 4,
+            "exportId": "knowledgeLedger:4",
+            "contentHash": "918946a145ac11ea08089e75bd77ccb85e34a0badf3391b2b84b3c7548f626b1",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "knowledgeLedger",
+            "recordId": 5,
+            "exportId": "knowledgeLedger:5",
+            "contentHash": "c372a2106519d193a9449fa954dcfa4b99f57d59838a6c316d54ad91bf963157",
+            "authority": "author-confirmed",
+            "status": "stale"
+          },
+          {
+            "table": "stateCards",
+            "recordId": 1,
+            "exportId": "stateCards:1",
+            "contentHash": "1586869a60e46b5d57ece7b47f11881cf77287504f41babd33fbd84773f38c9b",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "stateCards",
+            "recordId": 2,
+            "exportId": "stateCards:2",
+            "contentHash": "dc947a8248c036c385bd13bc7c5d2e70b5031c74bb99a306c45e0f2338691f9c",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "stateCards",
+            "recordId": 3,
+            "exportId": "stateCards:3",
+            "contentHash": "548bb56a04c0cba1c5d9f00ef2826b20daf304b975df8cda243411453f476528",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "stateCards",
+            "recordId": 4,
+            "exportId": "stateCards:4",
+            "contentHash": "34eea76873d001b2f38d2308276e18456da4dc72fe1a6509a41412876d2b9b0b",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "stateCards",
+            "recordId": 5,
+            "exportId": "stateCards:5",
+            "contentHash": "02cbb71a3bef7fb8b28e638b62178457dbb037f947dbd26baee67ccec5908bc1",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "itemLedger",
+            "recordId": 1,
+            "exportId": "itemLedger:1",
+            "contentHash": "d14154218888a47462538d695bfa8e66bc72e5fb5876e51e06a467bb59f50978",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "itemLedger",
+            "recordId": 2,
+            "exportId": "itemLedger:2",
+            "contentHash": "26eb4efa762d41ab59dc377d74e6748b0296c84524efc4545d6296cc1048980b",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "storyTimelineEvents",
+            "recordId": 1,
+            "exportId": "storyTimelineEvents:1",
+            "contentHash": "044e83d0b6f80f011220c4ef795d8f257bb403fa4f4fdc6a88549aace70f0b8d",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "storyTimelineEvents",
+            "recordId": 2,
+            "exportId": "storyTimelineEvents:2",
+            "contentHash": "ef9019ac469be38b92aed8e6cee1f4079761226152306584b73e9f6d3fa838ea",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 1,
+            "exportId": "retrievalChunks:1",
+            "contentHash": "377790d398a89a262eddbad0a47292cf2a84d05bb7430f916c645d5cb7193c94",
+            "authority": "derived-cache",
+            "status": "current"
+          }
+        ],
+        "findings": [
+          {
+            "level": "L0-structural",
+            "severity": "warning",
+            "code": "source-stale",
+            "message": "temporalFacts:20 不能作为当前权威上下文，需作者复核。",
+            "sourceExportIds": [
+              "temporalFacts:20"
+            ],
+            "execution": "deterministic",
+            "findingId": "L0-structural:source-stale:temporalFacts:20"
+          },
+          {
+            "level": "L0-structural",
+            "severity": "warning",
+            "code": "source-stale",
+            "message": "knowledgeLedger:5 不能作为当前权威上下文，需作者复核。",
+            "sourceExportIds": [
+              "knowledgeLedger:5"
+            ],
+            "execution": "deterministic",
+            "findingId": "L0-structural:source-stale:knowledgeLedger:5"
+          },
+          {
+            "level": "L1-state",
+            "severity": "blocking",
+            "code": "simultaneous-canon-values",
+            "message": "Alice 的 location 同时存在多个已确认值。",
+            "sourceExportIds": [
+              "temporalFacts:1",
+              "temporalFacts:17"
+            ],
+            "execution": "deterministic",
+            "findingId": "L1-state:simultaneous-canon-values:temporalFacts:1:temporalFacts:17"
+          },
+          {
+            "level": "L2-semantic",
+            "severity": "info",
+            "code": "keyword-evidence-review",
+            "message": "有 1 条历史正文证据与本章边界相关，语义关系交由作者复核。",
+            "sourceExportIds": [
+              "retrievalChunks:1"
+            ],
+            "execution": "author-review",
+            "findingId": "L2-semantic:keyword-evidence-review:retrievalChunks:1"
+          },
+          {
+            "level": "L3-generative",
+            "severity": "info",
+            "code": "model-review-authorized",
+            "message": "作者已允许后续 Harness 运行创建生成式复核候选；本次档案构建仍未调用模型。",
+            "sourceExportIds": [],
+            "execution": "optional-model",
+            "findingId": "L3-generative:model-review-authorized"
+          }
+        ],
+        "retrievalPolicy": {
+          "structuredExact": true,
+          "dependencyGraph": true,
+          "fullTextKeyword": true,
+          "embedding": {
+            "enabled": false,
+            "authoritative": false,
+            "reason": "向量相似度只表达近似相关性，不能确认 Canon、时序或作者意图。"
+          }
+        },
+        "checks": {
+          "L0": "completed",
+          "L1": "completed",
+          "L2": "author-review-only",
+          "L3": "author-authorized"
+        },
+        "tokenBudget": {
+          "estimatedTokens": 351,
+          "maxTokens": 6000,
+          "truncated": false,
+          "modelCalls": 0
+        },
+        "dossierHash": "7777b9d57052d3c69c86fba14d4d09e78d919f38d3216a50f461f077856ea9b8"
+      },
+      "text": "【长期一致性档案】边界章节 #3｜档案 7777b9d57052d3c69c86fba14d4d09e78d919f38d3216a50f461f077856ea9b8\n检索策略：结构化精确事实 + 依赖图 + 本地关键词；embedding=off（不具权威性）\n【已确认时序事实】\nAlice｜location=Original location value\nAlice｜aliveStatus=Original aliveStatus value\nAlice｜healthStatus=Original healthStatus value\nAlice｜powerStage=Original powerStage value\nAlice｜goal=Original goal value\nAlice｜owns=Original owns value\nAlice｜knows=Original knows value\nAlice｜relation=Original relation value\nAlice｜magicSource=Original magicSource value\nAlice｜creationOrigin=Original creationOrigin value\nAlice｜deityAuthority=Original deityAuthority value\nAlice｜technologyLevel=Original technologyLevel value\nAlice｜powerCeiling=Original powerCeiling value\nAlice｜parentStatus=Original parentStatus value\nAlice｜characterOrigin=Original characterOrigin value\nAlice｜trueIdentity=Original trueIdentity value\nAlice｜location=Original alternate value\nAlice｜opaque-predicate=Original opaque value\n【角色认知边界】\nAlice｜learn｜original-key-0：Original statement 0\nAlice｜mislearn｜original-key-1：Original {belief} 😀\nAlice｜forget｜original-key-2：Original statement 2\nAlice｜correct｜original-key-3：Original statement 3\n【当前状态】\ncharacter/Original entity｜original-field=Original {value} 😀\nlocation/Original entity｜original-field=Original {value} 😀\nitem/Original entity｜original-field=Original {value} 😀\nfaction/Original entity｜original-field=Original {value} 😀\nevent/Original entity｜original-field=Original {value} 😀\n【当前物品】\nAlice｜Original key=1\n【故事时间线】\nOriginal hour｜Original event 0\n序号1｜Original event 1\n【历史正文关键词证据（仅供核对）】\n章节#1｜Original evidence 0 text \n【待处理一致性项】\nL0-structural/warning｜temporalFacts:20 不能作为当前权威上下文，需作者复核。\nL0-structural/warning｜knowledgeLedger:5 不能作为当前权威上下文，需作者复核。\nL1-state/blocking｜Alice 的 location 同时存在多个已确认值。\nL2-semantic/info｜有 1 条历史正文证据与本章边界相关，语义关系交由作者复核。\nL3-generative/info｜作者已允许后续 Harness 运行创建生成式复核候选；本次档案构建仍未调用模型。\n预算：351/6000 tokens；模型调用=0",
+      "textHash": "e65dfa9a32381f99bc0022bbd91709780b50aadd46df0b37790961e4429338ec"
+    },
+    {
+      "mode": "capped",
+      "segments": [
+        {
+          "key": "currentFacts",
+          "label": "当前有效事实(事实账本投影)",
+          "content": "【当前有效事实（截止本章·已确认，请勿与之矛盾）】\n- Alice｜所在地点：Original location value\n- Alice｜存亡状态：Original aliveStatus value\n- Alice｜健康/伤病状态：Original healthStatus value\n- Alice｜力量/修为阶段：Original powerStage value\n- Alice｜当前目标/动机：Original goal value\n- Alice｜持有物品/掌控：Original owns value\n- Alice｜知晓/认知：Original knows value\n- Alice｜人物关系：Original relation value\n- Alice｜超自然力量来源：Original magicSource value\n- Alice｜世界创生来源：Original creationOrigin value\n- Alice｜神明权柄规则：Original deityAuthority value\n- Alice｜技术基线：Original technologyLevel value\n- Alice｜力量上限：Original powerCeiling value\n- Alice｜父母/监护人状态：Original parentStatus value\n- Alice｜角色身世来源：Original characterOrigin value\n- Alice｜真实身份：Original trueIdentity value\n- Alice｜所在地点：Original alternate value\n- Alice｜opaque-predicate：Original opaque value",
+          "hash": "25cba145114b7f1abff78bc5ea800fc495ef3bc2e220e59beb0083d0356ecf8b"
+        },
+        {
+          "key": "characterFacts",
+          "label": "该角色的剧情事实",
+          "content": "【「Alice」在剧情中已确认的事实（补全须与之一致，勿矛盾）】\n- 所在地点：Original location value\n- 存亡状态：Original aliveStatus value\n- 健康/伤病状态：Original healthStatus value\n- 力量/修为阶段：Original powerStage value\n- 当前目标/动机：Original goal value\n- 持有物品/掌控：Original owns value\n- 知晓/认知：Original knows value\n- 人物关系：Original relation value\n- 超自然力量来源：Original magicSource value\n- 世界创生来源：Original creationOrigin value\n- 神明权柄规则：Original deityAuthority value\n- 技术基线：Original technologyLevel value\n- 力量上限：Original powerCeiling value\n- 父母/监护人状态：Original parentStatus value\n- 角色身世来源：Original characterOrigin value\n- 真实身份：Original trueIdentity value\n- 所在地点：Original alternate value\n- opaque-predicate：Original opaque value\n- 所在地点：EXCLUDED_UNKNOWN_RANGE\n- 所在地点：EXCLUDED_FUTURE",
+          "hash": "ef5902c7cd889e3dc9f06cd3f25d751a0b532f959ac539f7bd24a62ada01b07f"
+        },
+        {
+          "key": "consistencyDossier",
+          "label": "长期一致性档案",
+          "content": "【长期一致性档案】边界章节 #3｜档案 bd7988dce99bb9ce1e38e41407ac955b7bd854a2d47d5fd4d0b527effc3fface\n检索策略：结构化精确事实 + 依赖图 + 本地关键词；embedding=off（不具权威性）\n【已确认时序事实】\nAlice｜location=Original location value\nAlice｜aliveStatus=Original aliveStatus value\nAlice｜healthStatus=Original healthStatus value\nAlice｜powerStage=Original powerStage value\nAlice｜goal=Original goal value\nAlice｜owns=Original owns value\nAlice｜knows=Original knows value\nAlice｜relation=Original relation value\nAlice｜magicSource=Original magicSource value\nAlice｜creationOrigin=Original creationOrigin value\nAlice｜deityAuthority=Original deityAuthority value\nAlice｜technologyLevel=Original technologyLevel value\nAlice｜powerCeiling=Original powerCeiling value\nAlice｜parentStatus=Original parentStatus value\nAlice｜characterOrigin=Original characterOrigin value\nAlice｜trueIdentity=Original trueIdentity value\nAlice｜location=Original alternate value\nAlice｜opaque-predicate=Original opaque value\n【角色认知边界】\nAlice｜learn｜original-key-0：Original statement 0\nAlice｜mislearn｜original-key-1：Original {belief} 😀\nAlice｜forget｜original-key-2：Original statement 2\nAlice｜correct｜original-key-3：Original statement 3\n【当前状态】\ncharacter/Original entity｜original-field=Original {value} 😀\nlocation/Original entity｜original-field=Original {value} 😀\nitem/Original entity｜original-field=Original {value} 😀\nfaction/Original entity｜original-field=Original {value} 😀\nevent/Original entity｜original-field=Original {value} 😀\n【当前物品】\nAlice｜Original key=1\n【故事时间线】\nOriginal hour｜Original event 0\n序号1｜Original event 1\n【历史正文关键词证据（仅供核对）】\n章节#1｜Original evidence 0 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text \n章节#1｜Original evidence 1 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text \n章节#1｜Original evidence 2 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text \n章节#1｜Original evidence 3 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text \n章节#1｜Original evidence 4 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text \n章节#1｜Original evidence 5 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text \n章节#1｜Original evidence 6 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text \n章节#1｜Original evidence 7 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text \n章节#1｜Original evidence 8 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text \n章节#1｜Original evidence 9 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text \n章节#1｜Original evidence 10 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text\n章节#1｜Original evidence 11 text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text\n【待处理一致性项】\nL0-structural/warning｜temporalFacts:20 不能作为当前权威上下文，需作者复核。\nL0-structural/warning｜knowledgeLedger:5 不能作为当前权威上下文，需作者复核。\nL1-state/blocking｜Alice 的 location 同时存在多个已确认值。\nL2-semantic/info｜有 12 条历史正文证据与本章边界相关，语义关系交由作者复核。\n预算：1469/5500 tokens；模型调用=0",
+          "hash": "2f5289fd11b6ac6242bd7798fe87b8fda5d8ff2f1ac41ed95b21a6870a65dfab"
+        }
+      ],
+      "dossier": {
+        "version": 1,
+        "projectId": 1,
+        "workspaceUid": "WS-00000000-0000-4000-8000-000000000001",
+        "worldCode": "S-I18N28-FIX001",
+        "workCode": "WORK-00000000-0000-4000-8000-000000000001",
+        "boundaryChapterId": 3,
+        "structuredFacts": [
+          "Alice｜location=Original location value",
+          "Alice｜aliveStatus=Original aliveStatus value",
+          "Alice｜healthStatus=Original healthStatus value",
+          "Alice｜powerStage=Original powerStage value",
+          "Alice｜goal=Original goal value",
+          "Alice｜owns=Original owns value",
+          "Alice｜knows=Original knows value",
+          "Alice｜relation=Original relation value",
+          "Alice｜magicSource=Original magicSource value",
+          "Alice｜creationOrigin=Original creationOrigin value",
+          "Alice｜deityAuthority=Original deityAuthority value",
+          "Alice｜technologyLevel=Original technologyLevel value",
+          "Alice｜powerCeiling=Original powerCeiling value",
+          "Alice｜parentStatus=Original parentStatus value",
+          "Alice｜characterOrigin=Original characterOrigin value",
+          "Alice｜trueIdentity=Original trueIdentity value",
+          "Alice｜location=Original alternate value",
+          "Alice｜opaque-predicate=Original opaque value"
+        ],
+        "characterKnowledge": [
+          "Alice｜learn｜original-key-0：Original statement 0",
+          "Alice｜mislearn｜original-key-1：Original {belief} 😀",
+          "Alice｜forget｜original-key-2：Original statement 2",
+          "Alice｜correct｜original-key-3：Original statement 3"
+        ],
+        "currentStates": [],
+        "inventory": [
+          "Alice｜Original key=1"
+        ],
+        "timeline": [],
+        "keywordEvidence": [],
+        "sourceRefs": [
+          {
+            "table": "temporalFacts",
+            "recordId": 1,
+            "exportId": "temporalFacts:1",
+            "contentHash": "77a88eacc050d75e632b5d0bf1d57ade6411c48b9740d3fdd7f9db5d430f35e2",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 2,
+            "exportId": "temporalFacts:2",
+            "contentHash": "f2040c9dee790c69d4c178165a905fea81ca42b09b8706142347cacf1a0cfd38",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 3,
+            "exportId": "temporalFacts:3",
+            "contentHash": "b5cb2edfcd514081569f911cf5bd1864a74c783eb0eb8d99263f6363eb5625fb",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 4,
+            "exportId": "temporalFacts:4",
+            "contentHash": "3ad50d704d85a7f628a26161f2342d77c220ea6d0bf91bb20762e5cfd0f05085",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 5,
+            "exportId": "temporalFacts:5",
+            "contentHash": "9c1503d088c92ca9cd6904278d50e872812718bee1968ad2bd58fae09a8c0cc0",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 6,
+            "exportId": "temporalFacts:6",
+            "contentHash": "90f5852bf7fc0f45e6df0185dd1cd16db89cd5beb8271002e6b2c6a5ddf392cb",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 7,
+            "exportId": "temporalFacts:7",
+            "contentHash": "c0cedd92e905c6fc5022366d99762a257799778a44d0609eba279ed70d18e8e0",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 8,
+            "exportId": "temporalFacts:8",
+            "contentHash": "413059eea6d1d168932d97c556591abd9bbf4609d21df7dcd4176c2014a9cda0",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 9,
+            "exportId": "temporalFacts:9",
+            "contentHash": "4e57bf63ae8efef7aa781392d9fcd3c8326853a1d1ed53587e8972ba137534b9",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 10,
+            "exportId": "temporalFacts:10",
+            "contentHash": "3d1f3a90cbbc1a744984ed25bcf6a860138ac12d45b3109a0b58d2761dc85920",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 11,
+            "exportId": "temporalFacts:11",
+            "contentHash": "2e574ffd9ec605cca47fe82e53253ea0087788d8e990a933a578ddac3513f4aa",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 12,
+            "exportId": "temporalFacts:12",
+            "contentHash": "d8169ea694e893f8b861b228de069249e56e4602b6bb4cc1c20c8e767225b35d",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 13,
+            "exportId": "temporalFacts:13",
+            "contentHash": "21db4be8e66c0c2c999aabe61bd9f8149e8235b9556b2ac5392ddb2b4e1abee3",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 14,
+            "exportId": "temporalFacts:14",
+            "contentHash": "912a201bd6e78c892528c217a5199bf0afa6a9e49dff0b04448afc181f4f43c3",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 15,
+            "exportId": "temporalFacts:15",
+            "contentHash": "4413ac10f818aba698323151b3a6f0a3e27c13a09aec8d42b8fb34a67b8c6a0f",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 16,
+            "exportId": "temporalFacts:16",
+            "contentHash": "2fae2aa235d971552f1d5a9c1c116d83b35041c0b1e5b74853200df0f4ec0efd",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 17,
+            "exportId": "temporalFacts:17",
+            "contentHash": "740920b8b6c09d8defe73faaabf4a2d8d85863d652058b72924795000176b63c",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 18,
+            "exportId": "temporalFacts:18",
+            "contentHash": "a6e3452916da3b1a4ff698108b3e55634dc0bd0e58569812aaf9181d59d42c2c",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "temporalFacts",
+            "recordId": 20,
+            "exportId": "temporalFacts:20",
+            "contentHash": "7aaa67e082a96c67d0d3b84b63c518c43f03f5f81a8520bf12c43d2f673f2936",
+            "authority": "author-confirmed",
+            "status": "stale"
+          },
+          {
+            "table": "knowledgeLedger",
+            "recordId": 1,
+            "exportId": "knowledgeLedger:1",
+            "contentHash": "cfb2c7d1510f640455be3879f0bb5a58cb7a6ceeebd8609d10ab3af79d3209e7",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "knowledgeLedger",
+            "recordId": 2,
+            "exportId": "knowledgeLedger:2",
+            "contentHash": "8e683357b99064a57d6b612c7568eb23defd9e72d9751a1de7a4a6f9da7ae7c7",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "knowledgeLedger",
+            "recordId": 3,
+            "exportId": "knowledgeLedger:3",
+            "contentHash": "e34203a3ca893b2fe51f9bca2be26364422270af71be11cabae6ac34a7880a68",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "knowledgeLedger",
+            "recordId": 4,
+            "exportId": "knowledgeLedger:4",
+            "contentHash": "d841a90ab118ee884d6bb29c015acd8184316435923fd4f078ea355180e0191d",
+            "authority": "author-confirmed",
+            "status": "current"
+          },
+          {
+            "table": "knowledgeLedger",
+            "recordId": 5,
+            "exportId": "knowledgeLedger:5",
+            "contentHash": "9d054d450c4b5d84bb01a6865be3241bf841593f7d6da3cadc4e1b9016eb5d94",
+            "authority": "author-confirmed",
+            "status": "stale"
+          },
+          {
+            "table": "stateCards",
+            "recordId": 1,
+            "exportId": "stateCards:1",
+            "contentHash": "0bd024b8ff990a7cb3fe0673d66a655691ac34fd18a74961a30efb8b987af426",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "stateCards",
+            "recordId": 2,
+            "exportId": "stateCards:2",
+            "contentHash": "474c6e95c391d7ba98219c7e548b01f5d65340feba631939bb88f151ec18ab23",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "stateCards",
+            "recordId": 3,
+            "exportId": "stateCards:3",
+            "contentHash": "9983bc699c63c53e2c796435cfe9c3a15522afa753c266d4911ff86ab0a5dea8",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "stateCards",
+            "recordId": 4,
+            "exportId": "stateCards:4",
+            "contentHash": "08e9664f2f25cc75d0e188284789981d505742ca5fa7fb2aa8ccf6a92b956eaa",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "stateCards",
+            "recordId": 5,
+            "exportId": "stateCards:5",
+            "contentHash": "20e34c704d216dc519e158818b9f7ff659046aa74ab162268b2b52db09e72b77",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "itemLedger",
+            "recordId": 1,
+            "exportId": "itemLedger:1",
+            "contentHash": "8fc17fa9193e404d0193867d578af292c00847c17b99accc26013c44b25e146f",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "itemLedger",
+            "recordId": 2,
+            "exportId": "itemLedger:2",
+            "contentHash": "7a1b4cb9b95eb1756118acea3ec930636acab36c38e10e0f377bec694f71e4e4",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "storyTimelineEvents",
+            "recordId": 1,
+            "exportId": "storyTimelineEvents:1",
+            "contentHash": "4df1a8a64a6264f1ee29df7281458aeb073470dc45bbc5dd15b75ad758bb4e74",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "storyTimelineEvents",
+            "recordId": 2,
+            "exportId": "storyTimelineEvents:2",
+            "contentHash": "6974602aa069e057c0644bea4570131070cad29470059c6750c5806ef9be7aaa",
+            "authority": "accepted-evidence",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 1,
+            "exportId": "retrievalChunks:1",
+            "contentHash": "ec805be34910096c0d871941a6f9bd4b65fa8af6db620461d9c3d85fae91cb01",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 2,
+            "exportId": "retrievalChunks:2",
+            "contentHash": "d7d2b862b704278772ba660750c92034b750ab3f85d6c8e1172c37f078e14b0e",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 3,
+            "exportId": "retrievalChunks:3",
+            "contentHash": "2e94cf33c3ec7e4eebe5ffaf28acfb79e80d0b6a74fbba92f18247f417ef84dd",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 4,
+            "exportId": "retrievalChunks:4",
+            "contentHash": "3e642eb5f70310791d0ba7a94caf6f5c8f018fc03df14f5e09ac702f28cc92b3",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 5,
+            "exportId": "retrievalChunks:5",
+            "contentHash": "50ba0e609db76dd4fdaab623112cce16e6609e960197023ce8cc62f400ceb837",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 6,
+            "exportId": "retrievalChunks:6",
+            "contentHash": "13a4d9c14bd8746689b245b2b597a3e366735285b6546dd325f70f75957f7d39",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 7,
+            "exportId": "retrievalChunks:7",
+            "contentHash": "f2b96f5a52a0a3ff37e1c456900267d2dcb1f7097e05b623e6502e9852b16a2f",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 8,
+            "exportId": "retrievalChunks:8",
+            "contentHash": "63e7529892dd050188ef8168603b700f805b18a11e2727f73c32f856d7dc7524",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 9,
+            "exportId": "retrievalChunks:9",
+            "contentHash": "4d7056aa5b24d8742852ce0da14a34e3dcfc43c8a0991dd76abe46d4c28d9602",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 10,
+            "exportId": "retrievalChunks:10",
+            "contentHash": "061916cdc0c7388b38d593a604897740dc86821451f2bcdbd727c727d4b1b922",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 11,
+            "exportId": "retrievalChunks:11",
+            "contentHash": "bf759a98e2053805b0361ecc05ba78a9781244ddc825ffc3d755be8184753c4a",
+            "authority": "derived-cache",
+            "status": "current"
+          },
+          {
+            "table": "retrievalChunks",
+            "recordId": 12,
+            "exportId": "retrievalChunks:12",
+            "contentHash": "66ce1df6d7e7fd3930b656763c346d6697e316dc18b1362fca8925b413c348f1",
+            "authority": "derived-cache",
+            "status": "current"
+          }
+        ],
+        "findings": [
+          {
+            "level": "L0-structural",
+            "severity": "warning",
+            "code": "source-stale",
+            "message": "temporalFacts:20 不能作为当前权威上下文，需作者复核。",
+            "sourceExportIds": [
+              "temporalFacts:20"
+            ],
+            "execution": "deterministic",
+            "findingId": "L0-structural:source-stale:temporalFacts:20"
+          },
+          {
+            "level": "L0-structural",
+            "severity": "warning",
+            "code": "source-stale",
+            "message": "knowledgeLedger:5 不能作为当前权威上下文，需作者复核。",
+            "sourceExportIds": [
+              "knowledgeLedger:5"
+            ],
+            "execution": "deterministic",
+            "findingId": "L0-structural:source-stale:knowledgeLedger:5"
+          },
+          {
+            "level": "L1-state",
+            "severity": "blocking",
+            "code": "simultaneous-canon-values",
+            "message": "Alice 的 location 同时存在多个已确认值。",
+            "sourceExportIds": [
+              "temporalFacts:1",
+              "temporalFacts:17"
+            ],
+            "execution": "deterministic",
+            "findingId": "L1-state:simultaneous-canon-values:temporalFacts:1:temporalFacts:17"
+          },
+          {
+            "level": "L2-semantic",
+            "severity": "info",
+            "code": "keyword-evidence-review",
+            "message": "有 12 条历史正文证据与本章边界相关，语义关系交由作者复核。",
+            "sourceExportIds": [
+              "retrievalChunks:1",
+              "retrievalChunks:2",
+              "retrievalChunks:3",
+              "retrievalChunks:4",
+              "retrievalChunks:5",
+              "retrievalChunks:6",
+              "retrievalChunks:7",
+              "retrievalChunks:8",
+              "retrievalChunks:9",
+              "retrievalChunks:10",
+              "retrievalChunks:11",
+              "retrievalChunks:12"
+            ],
+            "execution": "author-review",
+            "findingId": "L2-semantic:keyword-evidence-review:retrievalChunks:1:retrievalChunks:2:retrievalChunks:3:retrievalChunks:4:retrievalChunks:5:retrievalChunks:6:retrievalChunks:7:retrievalChunks:8:retrievalChunks:9:retrievalChunks:10:retrievalChunks:11:retrievalChunks:12"
+          },
+          {
+            "level": "L3-generative",
+            "severity": "info",
+            "code": "model-review-authorized",
+            "message": "作者已允许后续 Harness 运行创建生成式复核候选；本次档案构建仍未调用模型。",
+            "sourceExportIds": [],
+            "execution": "optional-model",
+            "findingId": "L3-generative:model-review-authorized"
+          }
+        ],
+        "retrievalPolicy": {
+          "structuredExact": true,
+          "dependencyGraph": true,
+          "fullTextKeyword": true,
+          "embedding": {
+            "enabled": false,
+            "authoritative": false,
+            "reason": "向量相似度只表达近似相关性，不能确认 Canon、时序或作者意图。"
+          }
+        },
+        "checks": {
+          "L0": "completed",
+          "L1": "completed",
+          "L2": "author-review-only",
+          "L3": "author-authorized"
+        },
+        "tokenBudget": {
+          "estimatedTokens": 252,
+          "maxTokens": 256,
+          "truncated": true,
+          "modelCalls": 0
+        },
+        "dossierHash": "fb95d6707e487ab4c19461a1db7abe30cc8f53a941063a316f76f76aa050e47c"
+      },
+      "text": "【长期一致性档案】边界章节 #3｜档案 fb95d6707e487ab4c19461a1db7abe30cc8f53a941063a316f76f76aa050e47c\n检索策略：结构化精确事实 + 依赖图 + 本地关键词；embedding=off（不具权威性）\n【已确认时序事实】\nAlice｜location=Original location value\nAlice｜aliveStatus=Original aliveStatus value\nAlice｜healthStatus=Original healthStatus value\nAlice｜powerStage=Original powerStage value\nAlice｜goal=Original goal value\nAlice｜owns=Original owns value\nAlice｜knows=Original knows value\nAlice｜relation=Original relation value\nAlice｜magicSource=Original magicSource value\nAlice｜creationOrigin=Original creationOrigin value\nAlice｜deityAuthority=Original deityAuthority value\nAlice｜technologyLevel=Original technologyLevel value\nAlice｜powerCeiling=Original powerCeiling value\nAlice｜parentStatus=Original parentStatus value\nAlice｜characterOrigin=Original characterOrigin value\nAlice｜trueIdentity=Original trueIdentity value\nAlice｜location=Original alternate value\nAlice｜opaque-predicate=Original opaque value\n【角色认知边界】\nAlice｜learn｜original-key-0：Original statement 0\nAlice｜mislearn｜original-key-1：Original {belief} 😀\nAlice｜forget｜original-key-2：Original statement 2\nAlice｜correct｜original-key-3：Original statement 3\n【当前物品】\nAlice｜Original key=1\n【待处理一致性项】\nL0-structural/warning｜temporalFacts:20 不能作为当前权威上下文，需作者复核。\nL0-structural/warning｜knowledgeLedger:5 不能作为当前权威上下文，需作者复核。\nL1-state/blocking｜Alice 的 location 同时存在多个已确认值。\nL2-semantic/info｜有 12 条历史正文证据与本章边界相关，语义关系交由作者复核。\nL3-generative/info｜作者已允许后续 Harness 运行创建生成式复核候选；本次档案构建仍未调用模型。\n预算：252/256 tokens；部分档案未装入，覆盖不完整；模型调用=0",
+      "textHash": "5f536f7b185918dee2e82283d2c3b666db3db51b33ef36f27cff77db75e76f61"
+    },
+    {
+      "mode": "empty",
+      "segments": [
+        {
+          "key": "currentFacts",
+          "label": "当前有效事实(事实账本投影)",
+          "content": "",
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "key": "characterFacts",
+          "label": "该角色的剧情事实",
+          "content": "",
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "key": "consistencyDossier",
+          "label": "长期一致性档案",
+          "content": "【长期一致性档案】边界章节 #3｜档案 212e7ffcf022a9db8862c8978d566777877fa3c9e9d604548fcc0e8cbfcd677f\n检索策略：结构化精确事实 + 依赖图 + 本地关键词；embedding=off（不具权威性）\n预算：0/5500 tokens；模型调用=0",
+          "hash": "b5a6f62d6969bc2d57af78c4b829c30e85a44aaed461fd4e8af9a95eadb0de98"
+        }
+      ],
+      "dossier": {
+        "version": 1,
+        "projectId": 1,
+        "workspaceUid": "WS-00000000-0000-4000-8000-000000000001",
+        "worldCode": "S-I18N28-FIX001",
+        "workCode": "WORK-00000000-0000-4000-8000-000000000001",
+        "boundaryChapterId": 3,
+        "structuredFacts": [],
+        "characterKnowledge": [],
+        "currentStates": [],
+        "inventory": [],
+        "timeline": [],
+        "keywordEvidence": [],
+        "sourceRefs": [],
+        "findings": [
+          {
+            "level": "L3-generative",
+            "severity": "info",
+            "code": "model-review-authorized",
+            "message": "作者已允许后续 Harness 运行创建生成式复核候选；本次档案构建仍未调用模型。",
+            "sourceExportIds": [],
+            "execution": "optional-model",
+            "findingId": "L3-generative:model-review-authorized"
+          }
+        ],
+        "retrievalPolicy": {
+          "structuredExact": true,
+          "dependencyGraph": true,
+          "fullTextKeyword": true,
+          "embedding": {
+            "enabled": false,
+            "authoritative": false,
+            "reason": "向量相似度只表达近似相关性，不能确认 Canon、时序或作者意图。"
+          }
+        },
+        "checks": {
+          "L0": "completed",
+          "L1": "completed",
+          "L2": "author-review-only",
+          "L3": "author-authorized"
+        },
+        "tokenBudget": {
+          "estimatedTokens": 0,
+          "maxTokens": 6000,
+          "truncated": false,
+          "modelCalls": 0
+        },
+        "dossierHash": "9f735fda30b7767cd6977b0cc62952df7fb3a5fbfa69040284268868a379f4f2"
+      },
+      "text": "【长期一致性档案】边界章节 #3｜档案 9f735fda30b7767cd6977b0cc62952df7fb3a5fbfa69040284268868a379f4f2\n检索策略：结构化精确事实 + 依赖图 + 本地关键词；embedding=off（不具权威性）\n【待处理一致性项】\nL3-generative/info｜作者已允许后续 Harness 运行创建生成式复核候选；本次档案构建仍未调用模型。\n预算：0/6000 tokens；模型调用=0",
+      "textHash": "256da360d902a175fd0a989bc648888a0ada39f7ec9288a9150676f90bf072df"
+    }
+  ]
+}

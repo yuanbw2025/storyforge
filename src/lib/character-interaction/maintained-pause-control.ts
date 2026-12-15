@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import {interactionMessageVisibleTo} from './message-visibility'
 import {isChatMessageRetrievableV1} from './narrative-retrieval'
@@ -21,31 +23,31 @@ export const CHAT_MAINTAINED_PAUSE_REVIEWER_V1 = 'chat-narrative-action-review-v
 export const CHAT_MAINTAINED_PAUSE_CHECKS_V1 = [
   'current-pause', 'current-opportunity', 'pending-obligations', 'available-direction', 'player-agency', 'visibility',
 ] as const
-function fail(reason: string): never {throw new Error(`[chat-maintained-pause] ${reason}`)}
+function fail(reason: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_387c6f18bf510964e40f4beb", `[chat-maintained-pause] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(reason))}
 function record(value: unknown, keys: string[]) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('维持暂停必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new SfProjectCopyText("/source_249cf95307a69c4bc12f56c7",'维持暂停必须是对象'))
   const row = value as Record<string, unknown>
-  if (Object.keys(row).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(row, key))) fail('维持暂停字段缺失或夹带写入')
+  if (Object.keys(row).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(row, key))) fail(new SfProjectCopyText("/source_ffc044b6fdb8251361c3f2c6",'维持暂停字段缺失或夹带写入'))
   return row
 }
 function text(value: unknown, maximum: number) {
-  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail('维持暂停文本为空或过长')
+  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail(new SfProjectCopyText("/source_36afd8520a1db90901504c1b",'维持暂停文本为空或过长'))
 }
 export function parseChatMaintainedPauseControlV1(value: unknown): ChatMaintainedPauseControlV1 {
   const row = record(value, ['version', 'kind', 'reason', 'source', 'goalKey', 'rationale'])
-  if (row.version !== 3 || row.kind !== 'maintain-existing-pause' || row.reason !== 'pause-still-applicable') fail('维持暂停版本或原因无效')
+  if (row.version !== 3 || row.kind !== 'maintain-existing-pause' || row.reason !== 'pause-still-applicable') fail(new SfProjectCopyText("/source_fc11bfc5eb22d24809bf2636",'维持暂停版本或原因无效'))
   const source = record(row.source, ['messageId', 'sequence', 'excerpt'])
   text(source.messageId, 200); text(source.excerpt, 1200); text(row.goalKey, 160); text(row.rationale, 1200)
-  if (!Number.isSafeInteger(source.sequence) || source.sequence === 0) fail('维持暂停来源事件无效')
+  if (!Number.isSafeInteger(source.sequence) || source.sequence === 0) fail(new SfProjectCopyText("/source_48f5fc04a754db2f77a125b7",'维持暂停来源事件无效'))
   return structuredClone(value) as ChatMaintainedPauseControlV1
 }
 
 /** Do not let an excluded answer disappear from the independent review. */
 export function readChatMaintainedPauseBasisV1(state: CharacterInteractionRuntimeState, actorKey: string, handoff: ChatMaintainedPauseControlV1) {
   const index = state.messages.findIndex(message => message.messageId === handoff.source.messageId && message.eventSequence === handoff.source.sequence)
-  if (index < 0) fail('暂停的实际表达缺失')
+  if (index < 0) fail(new SfProjectCopyText("/source_fe104366e3dd6902e79c5f6f",'暂停的实际表达缺失'))
   const basis = state.messages.slice(index).filter(message => message.supersededBySequence == null && interactionMessageVisibleTo(message, actorKey))
-  if (basis.some(message => !isChatMessageRetrievableV1(state, message))) fail('暂停后对话已被排除，无法核对暂停仍然适用')
+  if (basis.some(message => !isChatMessageRetrievableV1(state, message))) fail(new SfProjectCopyText("/source_c9e0a3514bf867987633f63a",'暂停后对话已被排除，无法核对暂停仍然适用'))
   return structuredClone(basis)
 }
 
@@ -54,27 +56,27 @@ export function previewChatMaintainedPauseControlV1(state: CharacterInteractionR
 }): CharacterInteractionRuntimeState {
   const handoff = parseChatMaintainedPauseControlV1(input.handoff), story = state.chatNarrative, scene = state.activeScene
   const trigger = story?.triggers.slice(-1)[0]
-  if (!story || !scene || scene.status !== 'active' || scene.sceneKey !== story.situation.sceneKey || !scene.activeParticipantKeys.includes(input.actorKey)) fail('维持暂停缺少当前角色与情境')
-  if (!Number.isSafeInteger(input.sequence) || input.sequence <= 0 || input.sequence <= story.lastEventSequence) fail('维持暂停事件序号无效')
+  if (!story || !scene || scene.status !== 'active' || scene.sceneKey !== story.situation.sceneKey || !scene.activeParticipantKeys.includes(input.actorKey)) fail(new SfProjectCopyText("/source_edc9b3124d83252dd7bab426",'维持暂停缺少当前角色与情境'))
+  if (!Number.isSafeInteger(input.sequence) || input.sequence <= 0 || input.sequence <= story.lastEventSequence) fail(new SfProjectCopyText("/source_00fc6fbb28872cc5baa8b9de",'维持暂停事件序号无效'))
   if (!trigger || trigger.status !== 'ready' || trigger.requestedSequence !== input.triggerSequence
-    || !['continue', 'return'].includes(trigger.kind) || trigger.actionSequences.length) fail('维持暂停只适用于尚未行动的继续或返回轮次')
-  if (story.pendingEdit || story.pendingSituation || trigger.direction?.scheduling) fail('维持暂停不能跳过待处理结果、改写或多人调度')
+    || !['continue', 'return'].includes(trigger.kind) || trigger.actionSequences.length) fail(new SfProjectCopyText("/source_d46bb1ae7cfc557d6ea98e4d",'维持暂停只适用于尚未行动的继续或返回轮次'))
+  if (story.pendingEdit || story.pendingSituation || trigger.direction?.scheduling) fail(new SfProjectCopyText("/source_fb3f155ee1fb4f62354f4182",'维持暂停不能跳过待处理结果、改写或多人调度'))
   assertChatTurnActorV1(state, trigger, input.actorKey)
   const ownGoals = story.situation.goals.filter(goal => goal.actorKey === input.actorKey)
   const goal = ownGoals.find(goal => goal.goalKey === handoff.goalKey)
   if (!goal || goal.status !== 'paused' || goal.playerPause || goal.updatedSequence !== handoff.source.sequence
-    || ownGoals.some(other => other.status === 'active' || other.status === 'paused' && other.playerPause)) fail('缺少已采用的自主暂停，或仍有活跃目标/玩家暂停')
+    || ownGoals.some(other => other.status === 'active' || other.status === 'paused' && other.playerPause)) fail(new SfProjectCopyText("/source_692060c71fcb4fac63b2765c",'缺少已采用的自主暂停，或仍有活跃目标/玩家暂停'))
   const matches = state.messages.filter(message => message.messageId === handoff.source.messageId && message.eventSequence === handoff.source.sequence)
   const source = matches[0]
   if (matches.length !== 1 || source.role !== 'character' || source.speakerKey !== input.actorKey || source.supersededBySequence != null
     || !interactionMessageVisibleTo(source, state.playerKey) || !interactionMessageVisibleTo(source, input.actorKey)
     || !isChatMessageRetrievableV1(state, source) || !source.text.includes(handoff.source.excerpt)
-    || source.eventSequence < scene.startedAtSequence || source.eventSequence >= trigger.requestedSequence) fail('暂停来源不是当前场景中已保存的共同可见表达')
+    || source.eventSequence < scene.startedAtSequence || source.eventSequence >= trigger.requestedSequence) fail(new SfProjectCopyText("/source_e43b9fb7a5bfcb63a54ca681",'暂停来源不是当前场景中已保存的共同可见表达'))
   const basis = readChatMaintainedPauseBasisV1(state, input.actorKey, handoff)
   const lastPlayer = basis.filter(message => message.role === 'player').slice(-1)[0]
   const lastActor = basis.filter(message => message.role === 'character' && message.speakerKey === input.actorKey).slice(-1)[0]
-  if (lastPlayer && (!lastActor || lastPlayer.eventSequence > lastActor.eventSequence)) fail('新的玩家消息尚未承接')
-  if (state.remainingDirectorBudget < 3) fail('维持暂停的选择、结果与审查预算不足')
+  if (lastPlayer && (!lastActor || lastPlayer.eventSequence > lastActor.eventSequence)) fail(new SfProjectCopyText("/source_b7fcf3347a58bdc181fffa51",'新的玩家消息尚未承接'))
+  if (state.remainingDirectorBudget < 3) fail(new SfProjectCopyText("/source_eac27bdb39b8b3d15d2bcb15",'维持暂停的选择、结果与审查预算不足'))
   const result = structuredClone(state), target = result.chatNarrative!, next = target.triggers.slice(-1)[0]
   next.status = 'complete'
   next.controlHandoff = {version: 3, sequence: input.sequence, actorKey: input.actorKey,

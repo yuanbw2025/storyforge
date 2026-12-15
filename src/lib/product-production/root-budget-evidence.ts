@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   canonicalProductProductionJsonV2,
   isSha256Hash,
@@ -23,25 +25,25 @@ export interface ProductBuildBudgetRunReferenceV1 {
   controlEpoch: number
 }
 
-function fail(message: string): never {
-  throw new Error(`[product-build-root-evidence] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ec1ad734e74a99bdf4cb20e5", `[product-build-root-evidence] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): JsonRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须为对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): JsonRecord {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_5cf5d8a877a98018687c1da3",`${sfDetailP0} 必须为对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as JsonRecord
 }
 
 function parseLedger(value: string): JsonRecord {
-  if (typeof value !== 'string' || value.length > 32 * 1024 * 1024) fail('预算证据超出边界')
+  if (typeof value !== 'string' || value.length > 32 * 1024 * 1024) fail(new SfProjectCopyText("/source_0cf671b7553ef68598871264",'预算证据超出边界'))
   let raw: unknown
-  try { raw = JSON.parse(value) } catch { fail('预算证据 JSON 损坏') }
-  const parsed = record(raw, '预算账本')
+  try { raw = JSON.parse(value) } catch { fail(new SfProjectCopyText("/source_fa04c5b237aa0262fa952b98",'预算证据 JSON 损坏')) }
+  const parsed = record(raw, new SfProjectCopyText("/source_10bf5a037ad75b9e0fd50535",'预算账本'))
   const expected = ['schema', 'version', 'rootRunId', 'rootClaim', 'tasks', 'attempts'].sort()
   if (JSON.stringify(Object.keys(parsed).sort()) !== JSON.stringify(expected)
     || parsed.schema !== 'storyforge.product-production-budget-ledger' || parsed.version !== 2
     || !Array.isArray(parsed.attempts) || parsed.attempts.length > 20_000) {
-    fail('只接受完整 v2 预算账本证据')
+    fail(new SfProjectCopyText("/source_c2f9ff3222e4d01c4be2830a",'只接受完整 v2 预算账本证据'))
   }
   record(parsed.tasks, 'tasks')
   return parsed
@@ -60,10 +62,10 @@ function normalizeLedger(value: string, controlEpoch: number) {
   const references: ProductBuildBudgetRunReferenceV1[] = []
   const bind = (value: unknown, taskKey: string, epoch: number): number => {
     if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1
-      || !Number.isSafeInteger(epoch) || epoch < 0) fail('Run 引用或轮次无效')
+      || !Number.isSafeInteger(epoch) || epoch < 0) fail(new SfProjectCopyText("/source_a01921b8ac973abaf53b45a5",'Run 引用或轮次无效'))
     const prior = referenceByRun.get(value)
     if (prior && (prior.taskKey !== taskKey || prior.controlEpoch !== epoch)) {
-      fail('同一 Run 被不同任务或轮次冒用')
+      fail(new SfProjectCopyText("/source_935b902b28888b4787c99fc7",'同一 Run 被不同任务或轮次冒用'))
     }
     if (prior) return identities.get(value)!
     const index = identities.size + 1
@@ -81,7 +83,7 @@ function normalizeLedger(value: string, controlEpoch: number) {
   }
   for (const raw of ledger.attempts as unknown[]) {
     const attempt = record(raw, 'attempt')
-    if (typeof attempt.taskKey !== 'string' || !attempt.taskKey) fail('attempt taskKey 无效')
+    if (typeof attempt.taskKey !== 'string' || !attempt.taskKey) fail(new SfProjectCopyText("/source_7c52bef3dde9c98520bda65d",'attempt taskKey 无效'))
     attempt.runId = bind(attempt.runId, attempt.taskKey, Number(attempt.controlEpoch))
   }
   return { json: canonicalProductProductionJsonV2(ledger), references }
@@ -96,16 +98,16 @@ export function productBuildBudgetRunReferencesV1(
 }
 
 export function parseProductBuildRootBudgetEvidenceV1(value: string): ProductBuildRootBudgetEvidenceV1 {
-  if (typeof value !== 'string' || value.length > 64 * 1024 * 1024) fail('封存证据超出边界')
+  if (typeof value !== 'string' || value.length > 64 * 1024 * 1024) fail(new SfProjectCopyText("/source_0fd170093d8e5c7498bbbf1d",'封存证据超出边界'))
   let raw: unknown
-  try { raw = JSON.parse(value) } catch { fail('封存证据 JSON 损坏') }
-  const evidence = record(raw, '封存证据')
+  try { raw = JSON.parse(value) } catch { fail(new SfProjectCopyText("/source_3641c75c9e267ba2ca7ebfc4",'封存证据 JSON 损坏')) }
+  const evidence = record(raw, new SfProjectCopyText("/source_dbaaa6ee4c69f580d6bc3698",'封存证据'))
   if (JSON.stringify(Object.keys(evidence).sort()) !== JSON.stringify([
     'budgetLedgerJson', 'rootTerminalReceiptHash', 'schema', 'version',
   ]) || evidence.schema !== 'storyforge.product-build-root-budget-evidence'
     || evidence.version !== 1 || !isSha256Hash(evidence.rootTerminalReceiptHash)
     || typeof evidence.budgetLedgerJson !== 'string'
-    || canonicalProductProductionJsonV2(evidence) !== value) fail('封存证据合同无效')
+    || canonicalProductProductionJsonV2(evidence) !== value) fail(new SfProjectCopyText("/source_1f76c45c37f855431d55157d",'封存证据合同无效'))
   parseLedger(evidence.budgetLedgerJson)
   return evidence as unknown as ProductBuildRootBudgetEvidenceV1
 }
@@ -116,7 +118,7 @@ export async function createProductBuildRootBudgetEvidenceV1(
   normalizeLedger(input.budgetLedgerJson, input.controlEpoch)
   if (!isSha256Hash(input.expectedReceiptHash)
     || await createProductBuildRootTerminalReceiptV1(input) !== input.expectedReceiptHash) {
-    fail('原始完整 v2 root seal 不匹配，不能补造证据')
+    fail(new SfProjectCopyText("/source_1fe2fc9f85952b903c7cca4f",'原始完整 v2 root seal 不匹配，不能补造证据'))
   }
   return canonicalProductProductionJsonV2({
     schema: 'storyforge.product-build-root-budget-evidence',
@@ -141,9 +143,9 @@ export async function verifyProductBuildRootBudgetEvidenceV1(
   if (evidence.rootTerminalReceiptHash !== input.expectedReceiptHash
     || await createProductBuildRootTerminalReceiptV1({
       ...input, budgetLedgerJson: evidence.budgetLedgerJson,
-    }) !== input.expectedReceiptHash) fail('原始 root seal 与完整 Artifact 包络不闭合')
+    }) !== input.expectedReceiptHash) fail(new SfProjectCopyText("/source_120dd0afa1b144b92e5d8660",'原始 root seal 与完整 Artifact 包络不闭合'))
   const original = normalizeLedger(evidence.budgetLedgerJson, input.controlEpoch)
   const current = normalizeLedger(input.budgetLedgerJson, input.controlEpoch)
-  if (original.json !== current.json) fail('预算账本除本地 Run 定位外发生变化')
+  if (original.json !== current.json) fail(new SfProjectCopyText("/source_0a46eda26973a821c35a12be",'预算账本除本地 Run 定位外发生变化'))
   for (const reference of current.references) await input.verifyCurrentRun(reference)
 }

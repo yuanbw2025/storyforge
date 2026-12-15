@@ -31,7 +31,7 @@ vi.mock('../../src/stores/outline', () => ({
 
 import CharacterLifecycleAction from '../../src/components/character/CharacterLifecycleAction'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
 const project = {
   id: 1,
@@ -127,6 +127,7 @@ describe('CHAR-1 · 角色状态候选 UI', () => {
           characterId: 7, targetStatus: 'inactive', evidenceChapterId: 21, evidenceStoryArcId: 31,
         },
       }),
+      'zh-CN',
     )
   })
 
@@ -177,4 +178,23 @@ it('候选编辑校验失败保持原候选、显示错误并阻止误采纳，�
   expect(mocks.copilot.updateCandidate).toHaveBeenCalledWith(88, expect.stringContaining('作者补充了有效理由'))
   expect(host.querySelector('[role="alert"]')).toBeNull()
   expect(adopt.disabled).toBe(false)
+})
+
+
+it.each([0, false, null, undefined].map((cause, index) => ({ cause, index })))('retains falsy candidate-save failure $index and blocks author confirmation', async ({ cause }) => {
+  const candidate = pendingCandidate()
+  mocks.copilot.pendingCandidates = [candidate]
+  mocks.copilot.updateCandidate.mockRejectedValueOnce(cause)
+  const { host } = await renderAction()
+
+  const input = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="角色状态变化理由"]')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(input, 'Valid author revision')
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  expect(mocks.copilot.updateCandidate).toHaveBeenCalledOnce()
+  expect(host.querySelector('[role="alert"]')).not.toBeNull()
+  const confirm = [...host.querySelectorAll('button')].find(button => button.textContent?.includes('采纳'))!
+  expect(confirm.disabled).toBe(true)
+  expect(mocks.copilot.adoptCandidate).not.toHaveBeenCalled()
 })

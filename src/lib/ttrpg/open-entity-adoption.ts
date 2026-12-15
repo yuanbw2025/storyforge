@@ -1,3 +1,5 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** A human may adopt one exact model candidate as a pending plan. F13 still needs every affected approval. */
 import type { ProductRuntimeSession, ProductRuntimeState } from '../types'
 import type { TtrpgRuntimeContentV2 } from './content-version'
@@ -18,24 +20,24 @@ import { db } from '../db/schema'
 export type TtrpgOpenEntityAdoptionInputV1 = TtrpgOpenCandidateReadV1 & {
   candidateHash: string; decision: 'reviewed-this-model-entity-candidate';
 }
-export class TtrpgOpenEntityReceiptPendingError extends Error {
+export class TtrpgOpenEntityReceiptPendingError extends LocalizedFailure {
   readonly code = 'entity-plan-committed-receipt-pending'
   constructor(readonly sessionId: number, readonly eventSequence: number, readonly runId: number) {
-    super('实体待确认计划已保存，原模型采用回执尚待补齐；无需再次生成或采用，尚未创建实体。')
+    super(new FailureMessage('/source_8caaec6e91db04847dd2399d', '实体待确认计划已保存，原模型采用回执尚待补齐；无需再次生成或采用，尚未创建实体。'))
   }
 }
 export async function prepareTtrpgOpenEntityAdoptionV1(input: TtrpgOpenEntityAdoptionInputV1, context: {
   state: ProductRuntimeState; session: ProductRuntimeSession; sequence: number; content: TtrpgRuntimeContentV2; commandId: string;
 }) {
-  if (input.decision !== 'reviewed-this-model-entity-candidate') throw new Error('请明确审阅原模型实体候选。')
+  if (input.decision !== 'reviewed-this-model-entity-candidate') throw new SfProjectCopyError("/source_eb66be8e9789825d8c72f2c5", '请明确审阅原模型实体候选。')
   const proof = await verifyTtrpgOpenEntityCandidateProofV1(input), { candidate, loaded, call, epoch } = proof
   const run = loaded.runtime.openRun!, current = await loadTtrpgOpenEntityContextV1({ ...input, actorKey: 'gm' })
   if (!epoch || epoch.status !== 'active' || run.coordination.activeEpochKey !== epoch.epochKey || epoch.viewerKey !== input.viewerKey
     || stable(loaded.state) !== stable(context.state) || current.visibilityHash !== candidate.visibilityHash
     || current.admissionStateHash !== candidate.admissionStateHash || candidate.runtimeSourceHash !== context.session.runtimeSourceHash
-    || run.entityOperations?.some(row => row.plan.version === 2 && row.plan.modelOrigin.call.requestKey === input.requestKey)) throw new Error('实体采用的原窗口、来源、机械状态或授权已经变化。')
+    || run.entityOperations?.some(row => row.plan.version === 2 && row.plan.modelOrigin.call.requestKey === input.requestKey)) throw new SfProjectCopyError("/source_3baacb037ed38665fb75cd7b", '实体采用的原窗口、来源、机械状态或授权已经变化。')
   const runOriginJson = await freezeTtrpgOpenRunOriginForExportV1(input.runId, { contractHash: proof.snapshot.run.contractHash, lastSequence: proof.snapshot.run.lastSequence })
-  if (!runOriginJson) throw new Error('实体采用缺少可保留的原 Run 证据。')
+  if (!runOriginJson) throw new SfProjectCopyError("/source_5f2f5ad7282cdf1ff29b0612", '实体采用缺少可保留的原 Run 证据。')
   const origin = await parseTtrpgOpenRunOriginV1(runOriginJson)
   const plan = await createTtrpgOpenEntityPlanV2({ ...context, runtimeSourceHash: context.session.runtimeSourceHash,
     viewerKey: input.viewerKey, oracleSourceRef: candidate.selection.oracleSourceRef, proposals: candidate.proposals!, previousOperations: run.entityOperations ?? [] }, {
@@ -55,12 +57,12 @@ export async function reconcileTtrpgOpenEntityRunV1(input: TtrpgOpenCandidateRea
     && row.plan.modelOrigin.call.requestKey === input.requestKey && row.plan.modelOrigin.candidateHash === input.candidateHash)
   if (!session || operation?.plan.version !== 2 || operation.plan.proposedRef.sessionKey !== runtime!.sessionKey
     || operation.plan.viewerKey !== input.viewerKey || stable(operation.plan.modelOrigin.call) !== stable(proof.call)
-    || stable(operation.plan.items.map(row => row.proposal)) !== stable(proof.candidate.proposals)) throw new Error('实体采用终验缺少准确原本地候选的实际待确认计划。')
+    || stable(operation.plan.items.map(row => row.proposal)) !== stable(proof.candidate.proposals)) throw new SfProjectCopyError("/source_7e3993804dbb747d51f5ad8e", '实体采用终验缺少准确原本地候选的实际待确认计划。')
   const plan = operation.plan
   await verifyTtrpgOpenEntityPlanHashesV1([operation])
   const event = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, plan.proposedRef.sequence]).first()
   if (!event || typeof event.commandId !== 'string' || typeof event.baseSequence !== 'number' || event.type !== 'ttrpg.open.entity.model-proposed'
-    || stable(parseTtrpgOpenEntityPlanV2(JSON.parse(event.payloadJson).plan)) !== stable(plan)) throw new Error('实体采用终验缺少准确原领域事件。')
+    || stable(parseTtrpgOpenEntityPlanV2(JSON.parse(event.payloadJson).plan)) !== stable(plan)) throw new SfProjectCopyError("/source_d11a2475e05e39d187524966", '实体采用终验缺少准确原领域事件。')
   const events = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
   const state = replayProductRuntimeEvents(parseProductRuntimeState(session.initialStateJson), events.filter(row => row.sequence <= event.sequence))
   const postStateHash = await hashProductRuntimeStateV1(state), adoptionHash = await hash({ plan, commandId: event.commandId, postStateHash })

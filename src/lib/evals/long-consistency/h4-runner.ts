@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy2, captureProjectCopyParameter as sfForwardedParameter } from "../../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { isConfirmedProviderThrottleV1 } from '../../ai/provider-rejection'
 import type { ChatResult } from '../../ai/client'
 import type { ChatMessage } from '../../types'
@@ -220,14 +223,14 @@ function isoTimestamp(value: unknown, path: string): string {
   const text = readString(value, path, { max: 40 })
   const parsed = Date.parse(text)
   if (!Number.isFinite(parsed) || new Date(parsed).toISOString() !== text) {
-    failSchema('invalid_value', path, '必须是规范 ISO 时间')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_2d718b1d4d67de1cea5ef2bf",'必须是规范 ISO 时间'))
   }
   return text
 }
 
 function rawString(value: unknown, path: string, max: number): string {
   if (typeof value !== 'string' || !value.trim() || value.length > max) {
-    failSchema('invalid_value', path, `必须是长度不超过 ${max} 的非空字符串`)
+    failSchema('invalid_value', path, ((sfForwardedP0) => new SfForwardedCopy2("/source_d41098334a561de3ce003e61",`必须是长度不超过 ${sfForwardedP0} 的非空字符串`,{p0:sfForwardedP0}))(sfForwardedParameter(max)))
   }
   return value
 }
@@ -255,7 +258,7 @@ export function parseH4LongConsistencyRunBudgetV1(value: unknown, path: string):
     maxCostUsd: readNonNegativeNumber(record.maxCostUsd, `${path}.maxCostUsd`),
   }
   if (budget.maxDurationMs <= 0 || budget.maxCostUsd <= 0) {
-    failSchema('invalid_value', path, '时长与成本预算必须大于 0')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_026723a92ebdac9bce9292c3",'时长与成本预算必须大于 0'))
   }
   return budget
 }
@@ -282,7 +285,7 @@ export function parseH4LongConsistencyRunUsageV1(value: unknown, path: string): 
     costUsd: readNonNegativeNumber(record.costUsd, `${path}.costUsd`),
   }
   if (usage.meteredModelCalls + usage.unmeteredModelCalls !== usage.modelCalls) {
-    failSchema('invalid_value', path, 'metered + unmetered 必须等于 modelCalls')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_949572e0eb22895c88774a0f",'metered + unmetered 必须等于 modelCalls'))
   }
   return usage
 }
@@ -365,15 +368,15 @@ export function parseH4LongConsistencyRunCheckpointV1(value: unknown): H4LongCon
   const usagePolicy = Object.prototype.hasOwnProperty.call(record, 'usagePolicy')
     ? readEnum(record.usagePolicy, [PROVIDER_USAGE_POLICY_V1], 'checkpoint.usagePolicy')
     : undefined
-  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'checkpoint.schemaVersion', '仅支持版本 1')
+  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'checkpoint.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   if (record.checkpointType !== H4_LONG_CONSISTENCY_CHECKPOINT_TYPE_V1) {
-    failSchema('invalid_value', 'checkpoint.checkpointType', '不是 H4 verifier checkpoint')
+    failSchema('invalid_value', 'checkpoint.checkpointType', new SfForwardedCopy("/source_b9df9685699cc72eafec560a",'不是 H4 verifier checkpoint'))
   }
   if (record.runnerVersion !== H4_LONG_CONSISTENCY_RUNNER_VERSION_V1) {
-    failSchema('unsupported_version', 'checkpoint.runnerVersion', 'runner 版本不匹配')
+    failSchema('unsupported_version', 'checkpoint.runnerVersion', new SfForwardedCopy("/source_8beb4791399738da4af6e554",'runner 版本不匹配'))
   }
   if (record.fixtureVersion !== H4_LONG_CONSISTENCY_FIXTURE_VERSION_V1) {
-    failSchema('unsupported_version', 'checkpoint.fixtureVersion', 'fixture 版本不匹配')
+    failSchema('unsupported_version', 'checkpoint.fixtureVersion', new SfForwardedCopy("/source_987629bb7445dd6d785c0412",'fixture 版本不匹配'))
   }
   const executionRecord = readRecord(record.execution, 'checkpoint.execution')
   const executionKeys = ['generator', 'verifier'] as const
@@ -382,7 +385,7 @@ export function parseH4LongConsistencyRunCheckpointV1(value: unknown): H4LongCon
     readString(item, `checkpoint.fixtureIds[${index}]`, { max: 160 })
   ))
   if (!fixtureIds.length || fixtureIds.length > H4_LONG_CONSISTENCY_FIXTURES_V1.length) {
-    failSchema('invalid_value', 'checkpoint.fixtureIds', '数量必须在 1 到 60 之间')
+    failSchema('invalid_value', 'checkpoint.fixtureIds', new SfForwardedCopy("/source_b8a7a1ba6826d7df31de1883",'数量必须在 1 到 60 之间'))
   }
   assertUnique(fixtureIds, 'checkpoint.fixtureIds')
   const attempts = readArray(record.attempts, 'checkpoint.attempts').map((item, index) => {
@@ -402,7 +405,7 @@ export function parseH4LongConsistencyRunCheckpointV1(value: unknown): H4LongCon
   assertUnique(completed.map(item => item.fixtureId), 'checkpoint.completed.fixtureId')
   const failures = readArray(record.failures, 'checkpoint.failures').map((item, index) => {
     const failure = parseFailure(item, `checkpoint.failures[${index}]`)
-    if (!failure) failSchema('invalid_value', `checkpoint.failures[${index}]`, '不得是 null')
+    if (!failure) failSchema('invalid_value', `checkpoint.failures[${index}]`, new SfForwardedCopy("/source_5d54000ff7f80699b10d15e4",'不得是 null'))
     return failure
   })
   return {
@@ -466,7 +469,7 @@ function selectFixtures(split: EvalSplit, fixtureIds?: readonly string[]): H4Lon
   const byId = new Map(available.map(fixture => [fixture.id, fixture] as const))
   return fixtureIds.map(id => {
     const fixture = byId.get(id)
-    if (!fixture) throw new Error(`H4 ${split} 中不存在 fixture ${id}`)
+    if (!fixture) throw ((sfErrorP09, sfErrorP1) => new SfProjectCopyError("/source_025da7f83d9f0c7f56515834", `H4 ${sfErrorP09} 中不存在 fixture ${sfErrorP1}`, {p0: sfErrorP09, p1: sfErrorP1}))(`${(split)}`, `${(id)}`)
     return fixture
   })
 }
@@ -581,35 +584,35 @@ async function traceFor(checkpoint: H4LongConsistencyRunCheckpointV1, fixtureId:
 
 async function assertCheckpointAgainstCatalog(checkpoint: H4LongConsistencyRunCheckpointV1): Promise<void> {
   if (await hashCanonicalValue(checkpointBody(checkpoint)) !== checkpoint.checkpointHash) {
-    throw new Error('H4 checkpoint hash 不匹配')
+    throw new SfProjectCopyError("/source_ecbe80288a47c587b83d9dfa", 'H4 checkpoint hash 不匹配')
   }
   if (
     checkpoint.execution.generator.provider === checkpoint.execution.verifier.provider
     && checkpoint.execution.generator.model === checkpoint.execution.verifier.model
-  ) throw new Error('H4 checkpoint 的 generator/verifier 身份未隔离')
+  ) throw new SfProjectCopyError("/source_1cf7b45d12ae4d7ba3e41209", 'H4 checkpoint 的 generator/verifier 身份未隔离')
   if (!isSupportedJudgePromptVersion(checkpoint.execution.verifier.promptVersion)) {
-    throw new Error('H4 checkpoint verifier Prompt 版本不匹配')
+    throw new SfProjectCopyError("/source_7ba5ad03d9744fd97e78aba6", 'H4 checkpoint verifier Prompt 版本不匹配')
   }
   const fixtures = selectFixtures(checkpoint.split, checkpoint.fixtureIds)
   const bindings = await fixtureBindings(fixtures)
   if (await hashCanonicalValue(bindings) !== checkpoint.fixtureSetHash) {
-    throw new Error('H4 checkpoint fixture set 不匹配')
+    throw new SfProjectCopyError("/source_a824b0958b9460e22851fb0f", 'H4 checkpoint fixture set 不匹配')
   }
   if (
     checkpoint.attempts.length !== fixtures.length
     || checkpoint.attempts.some((item, index) => item.fixtureId !== fixtures[index].id)
-  ) throw new Error('H4 checkpoint attempts 与 fixture 顺序不匹配')
+  ) throw new SfProjectCopyError("/source_4321bafa6794fbb300754451", 'H4 checkpoint attempts 与 fixture 顺序不匹配')
   if (Date.parse(checkpoint.updatedAt) < Date.parse(checkpoint.createdAt)) {
-    throw new Error('H4 checkpoint updatedAt 早于 createdAt')
+    throw new SfProjectCopyError("/source_4a205fbdc9fd77a771ad3bee", 'H4 checkpoint updatedAt 早于 createdAt')
   }
   const maxAttempts = checkpoint.maxAttemptsPerFixture
   if (maxAttempts > 3 || checkpoint.attempts.some(item => item.count > maxAttempts)) {
-    throw new Error('H4 checkpoint attempts 超出冻结上限')
+    throw new SfProjectCopyError("/source_eb1f83caaf3b35a273060ce9", 'H4 checkpoint attempts 超出冻结上限')
   }
   const fixtureById = new Map(fixtures.map(fixture => [fixture.id, fixture] as const))
   const bindingById = new Map(bindings.map(binding => [binding.id, binding] as const))
   if (checkpoint.completed.some((item, index) => item.fixtureId !== fixtures[index]?.id)) {
-    throw new Error('H4 checkpoint completed 必须是 fixture 目录的有序前缀')
+    throw new SfProjectCopyError("/source_80d62229549a1523bb4e6991", 'H4 checkpoint completed 必须是 fixture 目录的有序前缀')
   }
   const completedIds = new Set(checkpoint.completed.map(item => item.fixtureId))
   const failureKeys = checkpoint.failures.map(failure => `${failure.fixtureId}\u0000${failure.attempt}`)
@@ -618,24 +621,24 @@ async function assertCheckpointAgainstCatalog(checkpoint: H4LongConsistencyRunCh
   for (const [index, fixture] of fixtures.entries()) {
     const attemptCount = checkpoint.attempts[index].count
     if (index > checkpoint.completed.length && attemptCount !== 0) {
-      throw new Error('H4 checkpoint 不得越过当前 fixture 记录尝试')
+      throw new SfProjectCopyError("/source_24be0a5abdd1c7d70decf508", 'H4 checkpoint 不得越过当前 fixture 记录尝试')
     }
     const successful = completedIds.has(fixture.id)
     const failureCount = successful ? attemptCount - 1 : attemptCount
-    if (failureCount < 0) throw new Error(`H4 checkpoint 完成项 ${fixture.id} 缺少成功尝试`)
+    if (failureCount < 0) throw ((sfErrorP08) => new SfProjectCopyError("/source_ba6fa5957c2778df54b1136b", `H4 checkpoint 完成项 ${sfErrorP08} 缺少成功尝试`, {p0: sfErrorP08}))(`${(fixture.id)}`)
     for (let attempt = 1; attempt <= failureCount; attempt += 1) {
       expectedFailureKeys.push(`${fixture.id}\u0000${attempt}`)
     }
   }
   if (!sameValue(failureKeys, expectedFailureKeys)) {
-    throw new Error('H4 checkpoint failure 历史必须与尝试顺序逐项对应')
+    throw new SfProjectCopyError("/source_082c67e70670b7177c34970e", 'H4 checkpoint failure 历史必须与尝试顺序逐项对应')
   }
   for (const completed of checkpoint.completed) {
     const fixture = fixtureById.get(completed.fixtureId)
-    if (!fixture) throw new Error(`H4 checkpoint 包含未知完成项 ${completed.fixtureId}`)
+    if (!fixture) throw ((sfErrorP07) => new SfProjectCopyError("/source_e6e55ef24ce167f20bfbb899", `H4 checkpoint 包含未知完成项 ${sfErrorP07}`, {p0: sfErrorP07}))(`${(completed.fixtureId)}`)
     const attempt = checkpoint.attempts.find(item => item.fixtureId === completed.fixtureId)!
     if (attempt.count !== completed.attempts || completed.attempts < 1) {
-      throw new Error(`H4 checkpoint 完成项 ${completed.fixtureId} 的 attempts 不匹配`)
+      throw ((sfErrorP06) => new SfProjectCopyError("/source_8b3a53de7fc11c04002df157", `H4 checkpoint 完成项 ${sfErrorP06} 的 attempts 不匹配`, {p0: sfErrorP06}))(`${(completed.fixtureId)}`)
     }
     if (
       completed.artifact.runId !== `${checkpoint.runId}:${fixture.id}`
@@ -643,7 +646,7 @@ async function assertCheckpointAgainstCatalog(checkpoint: H4LongConsistencyRunCh
       || !sameValue(completed.artifact.fixture, bindingById.get(fixture.id))
       || !sameValue(completed.artifact.execution.generator, checkpoint.execution.generator)
       || !sameValue(completed.artifact.execution.verifier, checkpoint.execution.verifier)
-    ) throw new Error(`H4 checkpoint 完成项 ${fixture.id} 的执行绑定不匹配`)
+    ) throw ((sfErrorP05) => new SfProjectCopyError("/source_6408bdf00d3e6318f8ec379e", `H4 checkpoint 完成项 ${sfErrorP05} 的执行绑定不匹配`, {p0: sfErrorP05}))(`${(fixture.id)}`)
     const previousFailure = completed.attempts > 1
       ? checkpoint.failures.find(failure => (
           failure.fixtureId === fixture.id && failure.attempt === completed.attempts - 1
@@ -653,7 +656,7 @@ async function assertCheckpointAgainstCatalog(checkpoint: H4LongConsistencyRunCh
       ? previousFailure ? createLongConsistencyJudgeRepairV1(previousFailure.code) : null
       : undefined
     if (!sameValue(completed.artifact.judgeRepair, expectedJudgeRepair)) {
-      throw new Error(`H4 checkpoint 完成项 ${fixture.id} 的纠错绑定不匹配`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_d26e1b5db32f89b00f46a606", `H4 checkpoint 完成项 ${sfErrorP04} 的纠错绑定不匹配`, {p0: sfErrorP04}))(`${(fixture.id)}`)
     }
     const expectedTraceHash = await hashCanonicalValue({
       runnerVersion: H4_LONG_CONSISTENCY_RUNNER_VERSION_V1,
@@ -663,28 +666,28 @@ async function assertCheckpointAgainstCatalog(checkpoint: H4LongConsistencyRunCh
       verifier: checkpoint.execution.verifier,
     })
     if (!sameValue(completed.artifact.traceHashes, [expectedTraceHash])) {
-      throw new Error(`H4 checkpoint 完成项 ${fixture.id} 的 trace 与成功尝试不匹配`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_9ade49c671215b0c08d368d8", `H4 checkpoint 完成项 ${sfErrorP03} 的 trace 与成功尝试不匹配`, {p0: sfErrorP03}))(`${(fixture.id)}`)
     }
     if (!await verifyLongConsistencyEvalArtifactV1(completed.artifact, {
       sources: fixture.sources,
       rawJudgeOutput: completed.rawJudgeOutput,
-    })) throw new Error(`H4 checkpoint 完成项 ${fixture.id} 的 artifact 无法验证`)
+    })) throw ((sfErrorP02) => new SfProjectCopyError("/source_bc34ea632b1c76c32da0a762", `H4 checkpoint 完成项 ${sfErrorP02} 的 artifact 无法验证`, {p0: sfErrorP02}))(`${(fixture.id)}`)
   }
   if (checkpoint.usagePolicy === undefined && (checkpoint.completed.some(item => (
     item.artifact.execution.generationUsage.provenance || item.artifact.execution.verifierUsage.provenance
   )) || checkpoint.failures.some(item => item.usage?.provenance))) {
-    throw new Error('H4 checkpoint 含新版用量来源却缺少用量策略')
+    throw new SfProjectCopyError("/source_728129c07c6fea2633b2bba0", 'H4 checkpoint 含新版用量来源却缺少用量策略')
   }
   const usage = aggregateUsage(checkpoint, checkpoint.usagePolicy === PROVIDER_USAGE_POLICY_V1)
-  if (!sameValue(usage, checkpoint.usage)) throw new Error('H4 checkpoint usage 不可重算')
+  if (!sameValue(usage, checkpoint.usage)) throw new SfProjectCopyError("/source_2c59454a39585051f39a3377", 'H4 checkpoint usage 不可重算')
   if (checkpoint.status === 'completed' && checkpoint.completed.length !== fixtures.length) {
-    throw new Error('H4 checkpoint 伪造 completed')
+    throw new SfProjectCopyError("/source_df698b7b378ab2d7465aa353", 'H4 checkpoint 伪造 completed')
   }
   if (checkpoint.status === 'completed' && budgetOvershot(checkpoint.usage, checkpoint.budget)) {
-    throw new Error('H4 checkpoint completed 超出冻结预算')
+    throw new SfProjectCopyError("/source_39c38b7be8a57d2d6cb9ce93", 'H4 checkpoint completed 超出冻结预算')
   }
   if (checkpoint.status === 'running' && checkpoint.completed.length === fixtures.length) {
-    throw new Error('H4 checkpoint 已完成全部 fixture 却仍标记 running')
+    throw new SfProjectCopyError("/source_ece362c76a6f668370aa3a4e", 'H4 checkpoint 已完成全部 fixture 却仍标记 running')
   }
   const currentAttempt = checkpoint.attempts[checkpoint.completed.length]?.count ?? 0
   if (checkpoint.pendingAttempt) {
@@ -692,14 +695,14 @@ async function assertCheckpointAgainstCatalog(checkpoint: H4LongConsistencyRunCh
     if (checkpoint.status !== 'running' || pending.fixtureId !== fixtures[checkpoint.completed.length]?.id ||
       pending.attempt !== currentAttempt + 1 || pending.attempt > maxAttempts ||
       pending.traceHash !== await traceFor(checkpoint, pending.fixtureId, pending.attempt)) {
-      throw new Error('H4 未结请求证据与当前 fixture / attempt 不匹配')
+      throw new SfProjectCopyError("/source_b7a00c0963b3fba55b5a14c4", 'H4 未结请求证据与当前 fixture / attempt 不匹配')
     }
   }
   if (checkpoint.status === 'running' && currentAttempt >= maxAttempts) {
-    throw new Error('H4 checkpoint running 已耗尽当前 fixture 尝试')
+    throw new SfProjectCopyError("/source_12c20def6e3dd39c6da413cd", 'H4 checkpoint running 已耗尽当前 fixture 尝试')
   }
   if (checkpoint.status === 'failed' && checkpoint.failures.length === 0) {
-    throw new Error('H4 checkpoint failed 缺少失败证据')
+    throw new SfProjectCopyError("/source_8cbc709bfffa872655653792", 'H4 checkpoint failed 缺少失败证据')
   }
   if (
     checkpoint.status === 'failed'
@@ -715,9 +718,9 @@ async function assertCheckpointAgainstCatalog(checkpoint: H4LongConsistencyRunCh
         )
       )
     )
-  ) throw new Error('H4 checkpoint failed 与终止尝试不匹配')
+  ) throw new SfProjectCopyError("/source_7ba6a2af1e7816381b396643", 'H4 checkpoint failed 与终止尝试不匹配')
   if (checkpoint.status === 'budget-exhausted' && !budgetExceeded(checkpoint.usage, checkpoint.budget)) {
-    throw new Error('H4 checkpoint budget-exhausted 缺少预算证据')
+    throw new SfProjectCopyError("/source_8463ff5a227984e27175176a", 'H4 checkpoint budget-exhausted 缺少预算证据')
   }
 }
 
@@ -734,7 +737,7 @@ export async function verifyH4LongConsistencyRunCheckpointV1(value: unknown): Pr
 export async function exportH4LongConsistencyRunCheckpointV1(value: unknown): Promise<string> {
   const checkpoint = parseH4LongConsistencyRunCheckpointV1(value)
   if (!await verifyH4LongConsistencyRunCheckpointV1(checkpoint)) {
-    throw new Error('H4 checkpoint 完整性验证失败，拒绝导出')
+    throw new SfProjectCopyError("/source_1617585cf08a56e98d806d6b", 'H4 checkpoint 完整性验证失败，拒绝导出')
   }
   return JSON.stringify(checkpoint, null, 2)
 }
@@ -746,11 +749,11 @@ export async function importH4LongConsistencyRunCheckpointV1(
   try {
     value = JSON.parse(raw)
   } catch {
-    throw new Error('H4 checkpoint 不是有效 JSON')
+    throw new SfProjectCopyError("/source_7ec3e8c2950987ee99c19813", 'H4 checkpoint 不是有效 JSON')
   }
   const checkpoint = parseH4LongConsistencyRunCheckpointV1(value)
   if (!await verifyH4LongConsistencyRunCheckpointV1(checkpoint)) {
-    throw new Error('H4 checkpoint 完整性验证失败，拒绝导入')
+    throw new SfProjectCopyError("/source_60a6f168834a72d7a6232e77", 'H4 checkpoint 完整性验证失败，拒绝导入')
   }
   return checkpoint
 }
@@ -773,7 +776,7 @@ async function initialCheckpoint(input: RunH4LongConsistencyVerifierInputV1) {
   const fixtures = selectFixtures(input.split, input.fixtureIds)
   const maxAttemptsPerFixture = input.maxAttemptsPerFixture ?? 2
   if (!Number.isInteger(maxAttemptsPerFixture) || maxAttemptsPerFixture < 1 || maxAttemptsPerFixture > 3) {
-    throw new Error('maxAttemptsPerFixture 必须在 1 到 3 之间')
+    throw new SfProjectCopyError("/source_9e7cfd023683cac6e5cd3ea6", 'maxAttemptsPerFixture 必须在 1 到 3 之间')
   }
   const execution = {
     generator: parseModelBinding(input.execution.generator, 'execution.generator'),
@@ -782,9 +785,9 @@ async function initialCheckpoint(input: RunH4LongConsistencyVerifierInputV1) {
   if (
     execution.generator.provider === execution.verifier.provider
     && execution.generator.model === execution.verifier.model
-  ) throw new Error('H4 发布评测要求 generator 与 verifier 使用不同 provider/model 身份')
+  ) throw new SfProjectCopyError("/source_03e386a05a56c59e9f124ad2", 'H4 发布评测要求 generator 与 verifier 使用不同 provider/model 身份')
   if (!isSupportedJudgePromptVersion(execution.verifier.promptVersion)) {
-    throw new Error(`H4 verifier promptVersion 必须是 ${SUPPORTED_JUDGE_PROMPT_VERSIONS.join(' 或 ')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_0290a0493f7fb38065707065", `H4 verifier promptVersion 必须是 ${sfErrorP0}`, {p0: sfErrorP0}))(`${(SUPPORTED_JUDGE_PROMPT_VERSIONS.join(' 或 '))}`)
   }
   const timestamp = new Date(input.now?.() ?? Date.now()).toISOString()
   const bindings = await fixtureBindings(fixtures)
@@ -844,21 +847,21 @@ async function resumeCheckpoint(input: RunH4LongConsistencyVerifierInputV1) {
     || checkpoint.split !== input.split
     || checkpoint.codeRevision !== input.codeRevision
     || !sameValue(checkpoint.execution, input.execution)
-  ) throw new Error('H4 resume 参数与 checkpoint 冻结契约不一致')
+  ) throw new SfProjectCopyError("/source_a67cc0d74a2acec4568af97e", 'H4 resume 参数与 checkpoint 冻结契约不一致')
   if (input.fixtureIds && !sameValue(checkpoint.fixtureIds, input.fixtureIds)) {
-    throw new Error('H4 resume fixtureIds 与 checkpoint 不一致')
+    throw new SfProjectCopyError("/source_171443a9c81bd8fc53fc0478", 'H4 resume fixtureIds 与 checkpoint 不一致')
   }
   if (
     input.maxAttemptsPerFixture != null
     && input.maxAttemptsPerFixture !== checkpoint.maxAttemptsPerFixture
-  ) throw new Error('H4 resume maxAttemptsPerFixture 与 checkpoint 不一致')
+  ) throw new SfProjectCopyError("/source_b570dc8c6773e26bd97b90d0", 'H4 resume maxAttemptsPerFixture 与 checkpoint 不一致')
   if (input.budget) {
     const resumedBudget = resolvedBudget(
       checkpoint.fixtureIds.length,
       checkpoint.maxAttemptsPerFixture,
       input.budget,
     )
-    if (!sameValue(resumedBudget, checkpoint.budget)) throw new Error('H4 resume budget 与 checkpoint 不一致')
+    if (!sameValue(resumedBudget, checkpoint.budget)) throw new SfProjectCopyError("/source_17988f379b9c7e0406d8b8fc", 'H4 resume budget 与 checkpoint 不一致')
   }
   return checkpoint
 }

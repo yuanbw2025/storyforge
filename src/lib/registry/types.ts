@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 /** 三注册表的当前共享类型；实际表数据只在 project-tables.ts 登记。 */
 import type { Table, Transaction } from 'dexie'
 import type { AIProvider } from '../types/ai'
@@ -705,6 +707,8 @@ export interface ConsistencyAuditSourceReadV1 {
 }
 
 export interface AssembleContextInput {
+  /** Captured instruction locale. Omission preserves historical Chinese readers. */
+  locale?: import('../../i18n/catalog').LangCode
   /** Explicit World-only admission for the two registered history analysis sources. */
   worldHistoryScope?: WorldOwnerScope
   workCoverDraftId?: number
@@ -882,6 +886,8 @@ export interface ContextTimeRangeV1 {
 }
 
 export interface ContextResourceDescriptorV1 {
+  /** Ephemeral display evidence. Never a Canon/source/policy identity. */
+  presentation?: ContextResourcePresentationMetadataV1
   version: 1
   resourceKey: string
   sourceKey: string
@@ -967,6 +973,8 @@ export interface FrozenResourceScopeV1 {
 }
 
 export interface ResourceListInputV1 {
+  /** Request presentation only; no scope or source identity authority. */
+  locale?: import('../../i18n/catalog').LangCode
   scope: FrozenResourceScopeV1
   kinds?: ContextResourceKind[]
   cursor?: string
@@ -991,6 +999,8 @@ export interface ResourcePageV1 {
 }
 
 export interface ResourceReadInputV1 {
+  /** Request presentation only; no scope or source identity authority. */
+  locale?: import('../../i18n/catalog').LangCode
   scope: FrozenResourceScopeV1
   resourceKey: string
   depth: Exclude<ContextResourceDepthV1, 'original'>
@@ -998,6 +1008,8 @@ export interface ResourceReadInputV1 {
 }
 
 export interface OriginalEvidenceReadInputV1 {
+  /** Request presentation only; no scope or source identity authority. */
+  locale?: import('../../i18n/catalog').LangCode
   scope: FrozenResourceScopeV1
   resourceKey: string
   sourceRef: ContextSourceRefV1
@@ -1005,6 +1017,7 @@ export interface OriginalEvidenceReadInputV1 {
 }
 
 export interface ContextResourceReadV1 {
+  presentation?: ContextResourcePresentationReadV1
   version: 1
   descriptor: ContextResourceDescriptorV1
   depth: Exclude<ContextResourceDepthV1, 'original'>
@@ -1012,6 +1025,30 @@ export interface ContextResourceReadV1 {
   contentHash: string
   tokenCount: number
   sourceRefs: ContextSourceRefV1[]
+}
+
+export interface ContextResourcePresentationMetadataV1 {
+  version: 1
+  locale: import('../../i18n/catalog').LangCode
+  catalogVersion: string
+  canonicalDescriptorHash: string
+  title: string
+  shortSummary: string
+  tokenEstimate: ContextResourceDescriptorV1['tokenEstimate']
+  depthHashes: Record<Exclude<ContextResourceDepthV1, 'original'>, string>
+  metadataHash: string
+}
+
+export interface ContextResourcePresentationReadV1 {
+  version: 1
+  locale: import('../../i18n/catalog').LangCode
+  metadataHash: string
+  canonicalReadHash: string
+  depth: Exclude<ContextResourceDepthV1, 'original'>
+  content: string
+  contentHash: string
+  tokenCount: number
+  complete: boolean
 }
 
 export interface OriginalEvidenceReadV1 {
@@ -1222,9 +1259,9 @@ export type AssembleContextSourceStatus = 'included' | 'omitted' | 'trimmed'
 export type AssembleContextSourceDelivery = 'full' | 'compressed' | 'truncated' | 'none'
 
 /** A registered source could not honor the caller's explicit input budget. */
-export class ContextSourceBudgetErrorV1 extends Error {
+export class ContextSourceBudgetErrorV1 extends SfNativeDiagnosticError {
   constructor(
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
     readonly sourceKey: string,
     readonly requiredTokens: number,
     readonly budgetTokens: number,
@@ -1238,7 +1275,7 @@ export class ContextSourceBudgetErrorV1 extends Error {
 export class AtomicContextSourceBudgetErrorV1 extends ContextSourceBudgetErrorV1 {
   constructor(sourceKey: string, originalTokens: number, budgetTokens: number) {
     super(
-      `[assembleContext] 原子来源 ${sourceKey} 超出预算:${originalTokens}>${budgetTokens}`,
+      ((sfForwardedP0,sfForwardedP1,sfForwardedP2) => new SfForwardedCopy("/source_0ef2bcc79d0792c09dc81b0e",`[assembleContext] 原子来源 ${sfForwardedP0} 超出预算:${sfForwardedP1}>${sfForwardedP2}`,{p0:sfForwardedP0,p1:sfForwardedP1,p2:sfForwardedP2}))(sfForwardedParameter(sourceKey),sfForwardedParameter(originalTokens),sfForwardedParameter(budgetTokens)),
       sourceKey,
       originalTokens,
       budgetTokens,

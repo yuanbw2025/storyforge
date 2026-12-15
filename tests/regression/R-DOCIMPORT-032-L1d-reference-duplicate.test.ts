@@ -1,3 +1,5 @@
+import { changeLanguage } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -77,6 +79,12 @@ it('shows the warning only inside the reference option and preserves both explic
   expect(status.closest('[data-target="reference"]')).not.toBeNull()
   expect(status.textContent).toContain('同一原件「新文件」已作为参考存在')
   expect(status.textContent).toContain(REFERENCE_DUPLICATE_RULE_V1)
+  try {
+    await act(async () => { await changeLanguage('en') })
+    expect(status.textContent).toContain(projectCopyTranslator('en').text('/source_8f590234780eb52c382a67b5'))
+    expect(status.textContent).toContain('新文件')
+    expect(onConfirm).not.toHaveBeenCalled()
+  } finally { await act(async () => { await changeLanguage('zh-CN') }) }
   await click(host, '导入当前项目'); expect(onConfirm).toHaveBeenLastCalledWith('project', null)
   await click(host, '导入项目参考 ·'); expect(onConfirm).toHaveBeenLastCalledWith('reference', null, 'quick')
   await click(host, '取消'); expect(onCancel).toHaveBeenCalledOnce()

@@ -1,10 +1,12 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 /** Read-only conversion evidence. Never replaces the original DOCX text or
  * enters a model, candidate, database record, or adoption request. */
 export type DocxBlockV1 =
   | { kind: 'paragraph' | 'heading'; index: number; text: string; level?: number }
   | { kind: 'table'; index: number; rows: Array<Array<{ text: string; colSpan: number; rowSpan: number }>> }
 export interface DocxStructureV1 { blocks: DocxBlockV1[]; notices: string[] }
-export const DOCX_STRUCTURE_NOTICE_V1 = 'Word 对照仅显示提取出的标题、段落与表格结构，不保证复杂排版还原；图片、页眉页脚、批注和修订请核对原件。AI 解析仍使用原来的完整纯文本。'
+export const docxStructureMessage = new ProjectCopyText('/source_d632a845b93622a4946be217', 'Word 对照仅显示提取出的标题、段落与表格结构，不保证复杂排版还原；图片、页眉页脚、批注和修订请核对原件。AI 解析仍使用原来的完整纯文本。')
+export const DOCX_STRUCTURE_NOTICE_V1 = docxStructureMessage.original
 
 /** Parse in an inert document, then publish text/numbers only. In particular,
  * no generated HTML, URL, image, event handler, or style reaches the live DOM. */

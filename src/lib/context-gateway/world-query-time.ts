@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { IntervalV1, NarrativeTimeContextV1, NarrativeTimeV1, TimePointV1 } from '../types/narrative-time'
 import type { NarrativeRecordV1 } from '../types/narrative-ir'
 import type { WorldQueryTimeV1 } from '../types/world-query'
@@ -7,7 +8,7 @@ import { worldQueryFailV1 } from './world-query-contract'
 export type WorldQueryTimeMatchV1 = 'matched' | 'outside' | 'unknown-time' | 'incomparable-time'
 export function sequenceOrdinalV1(context: NarrativeTimeContextV1, sequenceKey: string, unitKey: string): number {
   const unit = context.sequences.find(sequence => sequence.sequenceKey === sequenceKey)?.units.find(item => item.unitKey === unitKey)
-  if (!unit) worldQueryFailV1('time-reference', '查询序列或位置不可用')
+  if (!unit) worldQueryFailV1('time-reference', new SfForwardedCopy("/source_5c9f9734196c02c06cc33589",'查询序列或位置不可用'))
   return unit.ordinal
 }
 export function timeAtOrBeforeV1(point: TimePointV1, through: TimePointV1, context: NarrativeTimeContextV1): WorldQueryTimeMatchV1 {
@@ -21,7 +22,7 @@ function pointInInterval(point: TimePointV1, interval: IntervalV1, context: Narr
   if (start !== 'equal' && start !== 'after') return start
   if (interval.end) {
     const width = compareNarrativeTimeV1(interval.start, interval.end, context)
-    if (width === 'after') worldQueryFailV1('time-order', '查询区间倒置')
+    if (width === 'after') worldQueryFailV1('time-order', new SfForwardedCopy("/source_7f7d1624a48b307c17d24b1e",'查询区间倒置'))
     if (instant && width === 'equal') return start === 'equal' ? 'matched' : 'outside'
     const end = compareNarrativeTimeV1(point, interval.end, context)
     return end === 'before' ? 'matched' : end === 'after' || end === 'equal' ? 'outside' : end
@@ -56,7 +57,7 @@ export function validateWorldQueryTimeV1(time: WorldQueryTimeV1 | null, context:
   if (!('mode' in time)) { sequenceOrdinalV1(context, time.sequenceKey, time.throughUnitKey); return }
   if (time.mode === 'at') { compareNarrativeTimeV1(time.point, time.point, context); return }
   compareNarrativeTimeV1(time.interval.start, time.interval.start, context)
-  if (time.interval.end && compareNarrativeTimeV1(time.interval.start, time.interval.end, context) === 'after') worldQueryFailV1('time-order', '查询区间倒置')
+  if (time.interval.end && compareNarrativeTimeV1(time.interval.start, time.interval.end, context) === 'after') worldQueryFailV1('time-order', new SfForwardedCopy("/source_7f7d1624a48b307c17d24b1e",'查询区间倒置'))
 }
 
 export function matchWorldQueryTimeV1(record: NarrativeRecordV1, time: WorldQueryTimeV1 | null,

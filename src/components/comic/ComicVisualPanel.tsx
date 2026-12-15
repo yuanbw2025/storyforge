@@ -1,3 +1,10 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import { comicDialogNoticeV1 } from '../../i18n/comic-ui'
+import { getLang, useTranslation } from '../../i18n'
+
+import { comicUiTextV1 } from '../../i18n/comic-ui'
+import { comicChoiceLabelsV1 } from '../../i18n/comic-choice-labels'
+import ComicGalleryItem from './ComicGalleryItem'
 import { nanoid } from 'nanoid'
 import { Check, ImagePlus, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
 import type {
@@ -69,6 +76,9 @@ export default function ComicVisualPanel({
   removeAsset,
   act,
 }: Props) {
+  const { lang } = useTranslation()
+  const kindLabels = comicChoiceLabelsV1(lang)
+
   const dialog = useDialog()
   const selectedReference = selectedSubject?.selectedMediaAssetKey
     ? subjectAssets.find(asset => asset.stableKey === selectedSubject.selectedMediaAssetKey) ?? null
@@ -96,8 +106,8 @@ export default function ComicVisualPanel({
     <fieldset disabled={readOnly} className="comic-visual-layout">
       <aside>
         <header>
-          <div><span>VISUAL BIBLE</span><strong>视觉锚点</strong></div>
-          <button onClick={beginNewSubject}><Plus />新建</button>
+          <div><span>{comicUiTextV1(getLang(), 'msg_18f28a547a')}</span><strong>{comicUiTextV1(getLang(), 'msg_d826a41d92')}</strong></div>
+          <button onClick={beginNewSubject}><Plus />{comicUiTextV1(getLang(), 'msg_50ef2f4cf6')}</button>
         </header>
         {subjects.map((subject) => (
           <button
@@ -105,8 +115,8 @@ export default function ComicVisualPanel({
             className={subject.id === selectedSubjectId ? 'active' : ''}
             onClick={() => setSelectedSubjectId(subject.id!)}
           >
-            <span><strong>{subject.label}</strong><small>{subject.kind}</small></span>
-            <em>{subject.status === 'locked' ? '已锁定' : subject.status === 'reviewed' ? '已审定' : '草稿'}</em>
+            <span><strong>{subject.label}</strong><small>{kindLabels[subject.kind]}</small></span>
+            <em>{subject.status === 'locked' ? comicUiTextV1(getLang(), 'msg_56cee90958') : subject.status === 'reviewed' ? comicUiTextV1(getLang(), 'msg_28b7978380') : comicUiTextV1(getLang(), 'msg_2a2fd29bd2')}</em>
             {subject.selectedMediaAssetKey && <Check />}
           </button>
         ))}
@@ -115,26 +125,24 @@ export default function ComicVisualPanel({
         <section className="comic-subject-hero">
           <div className="comic-subject-reference">
             {selectedReference && assetUrls[selectedReference.stableKey]
-              ? <img src={assetUrls[selectedReference.stableKey]} alt={`${selectedSubject?.label ?? '视觉条目'} 当前参考图`} />
-              : <div><Sparkles /><span>{selectedSubject ? '尚未选定参考图' : '选择视觉锚点'}</span><small>角色、地点、道具和画风都应先形成稳定视觉身份</small></div>}
+              ? <img src={assetUrls[selectedReference.stableKey]} alt={comicUiTextV1(getLang(), 'msg_5e972e7b60', { p0: String(selectedSubject?.label ?? comicUiTextV1(getLang(), 'msg_f973b33739')) })} />
+              : <div><Sparkles /><span>{selectedSubject ? comicUiTextV1(getLang(), 'msg_a2ff9bbfb5') : comicUiTextV1(getLang(), 'msg_b40ff77b22')}</span><small>{comicUiTextV1(getLang(), 'msg_139c360d56')}</small></div>}
           </div>
           <div className="comic-subject-summary">
-            <span>{selectedSubject?.kind?.toUpperCase() ?? 'VISUAL DEVELOPMENT'}</span>
-            <h3>{selectedSubject?.label || subjectDraft.label || '新视觉锚点'}</h3>
-            <p>{subjectDraft.design.description || '在这里固定轮廓、脸部、服装、材质和绝不能漂移的标志物。设定图用于跨格一致性，不是普通图库。'}</p>
+            <span>{selectedSubject?.kind?.toUpperCase() ?? <SfProjectMessage id="/source_adc1ebe3640caf4d2043afd0" />}</span>
+            <h3>{selectedSubject?.label || subjectDraft.label || comicUiTextV1(getLang(), 'msg_340366e54e')}</h3>
+            <p>{subjectDraft.design.description || comicUiTextV1(getLang(), 'msg_8e35c20208')}</p>
             <div>{subjectDraft.design.palette.slice(0, 5).map(color => <i key={color} title={color} style={{ background: /^#[0-9a-f]{6}$/i.test(color) ? color : undefined }}><span>{color}</span></i>)}</div>
           </div>
         </section>
         <div className="comic-visual-form">
           <label>
-            稳定 key
-            <input value={subjectDraft.stableKey} readOnly={selectedSubject != null}
+            {comicUiTextV1(getLang(), 'msg_3ec83311c8')}<input value={subjectDraft.stableKey} readOnly={selectedSubject != null}
               onChange={(event) => setSubjectDraft({ ...subjectDraft, stableKey: event.target.value })} />
-            {selectedSubject && <small>创建后身份固定；可修改显示名称。设定变更后需重新验图。</small>}
+            {selectedSubject && <small>{comicUiTextV1(getLang(), 'msg_9ef17d972f')}</small>}
           </label>
           <label>
-            类型
-            <select
+            {comicUiTextV1(getLang(), 'msg_ba40014ff4')}<select
               value={subjectDraft.kind}
               onChange={(event) => setSubjectDraft({
                 ...subjectDraft,
@@ -143,49 +151,45 @@ export default function ComicVisualPanel({
                 locationRefKey: null,
               })}
             >
-              {['character', 'location', 'prop', 'style'].map((value) => <option key={value}>{value}</option>)}
+              {['character', 'location', 'prop', 'style'].map((value) => <option key={value} value={value}>{kindLabels[value]}</option>)}
             </select>
           </label>
           <label>
-            名称
-            <input value={subjectDraft.label} onChange={(event) => setSubjectDraft({ ...subjectDraft, label: event.target.value })} />
+            {comicUiTextV1(getLang(), 'msg_d44e9b3d3b')}<input value={subjectDraft.label} onChange={(event) => setSubjectDraft({ ...subjectDraft, label: event.target.value })} />
           </label>
           <label>
-            状态
-            <select value={subjectDraft.status} onChange={(event) => setSubjectDraft({ ...subjectDraft, status: event.target.value as ComicVisualSubject['status'] })}>
-              <option value="draft">草稿</option>
-              <option value="reviewed">已审定</option>
-              <option value="locked">锁定</option>
+            {comicUiTextV1(getLang(), 'msg_6320b4a872')}<select value={subjectDraft.status} onChange={(event) => setSubjectDraft({ ...subjectDraft, status: event.target.value as ComicVisualSubject['status'] })}>
+              <option value="draft">{comicUiTextV1(getLang(), 'msg_2a2fd29bd2')}</option>
+              <option value="reviewed">{comicUiTextV1(getLang(), 'msg_28b7978380')}</option>
+              <option value="locked">{comicUiTextV1(getLang(), 'msg_ff9872a023')}</option>
             </select>
           </label>
           {subjectDraft.kind === 'character' && (
             <label>
-              绑定本作品角色
-              <select value={subjectDraft.characterId ?? ''} onChange={(event) => setSubjectDraft({ ...subjectDraft, characterId: event.target.value ? Number(event.target.value) : null })}>
-                <option value="">请选择已登场角色</option>
+              {comicUiTextV1(getLang(), 'msg_6fe30107f1')}<select value={subjectDraft.characterId ?? ''} onChange={(event) => setSubjectDraft({ ...subjectDraft, characterId: event.target.value ? Number(event.target.value) : null })}>
+                <option value="">{comicUiTextV1(getLang(), 'msg_22920ded29')}</option>
                 {characterOptions.map((character) => <option key={character.id} value={character.id}>{character.name}</option>)}
               </select>
             </label>
           )}
           {subjectDraft.kind === 'location' && (
             <label>
-              绑定世界地点
-              <select value={subjectDraft.locationRefKey ?? ''} onChange={(event) => setSubjectDraft({ ...subjectDraft, locationRefKey: event.target.value || null })}>
-                <option value="">请选择地点</option>
+              {comicUiTextV1(getLang(), 'msg_6764ffae53')}<select value={subjectDraft.locationRefKey ?? ''} onChange={(event) => setSubjectDraft({ ...subjectDraft, locationRefKey: event.target.value || null })}>
+                <option value="">{comicUiTextV1(getLang(), 'msg_d12b7e854b')}</option>
                 {locationOptions.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
               </select>
             </label>
           )}
-          <label className="wide">设计描述<textarea value={subjectDraft.design.description} onChange={(event) => patchDesign('description', event.target.value)} /></label>
-          <label>轮廓<textarea value={subjectDraft.design.silhouette} onChange={(event) => patchDesign('silhouette', event.target.value)} /></label>
-          <label>脸部特征<textarea value={subjectDraft.design.facialFeatures} onChange={(event) => patchDesign('facialFeatures', event.target.value)} /></label>
-          <label>发型与服装<textarea value={subjectDraft.design.hairAndCostume} onChange={(event) => patchDesign('hairAndCostume', event.target.value)} /></label>
-          <label>色板（每行）<textarea value={subjectDraft.design.palette.join('\n')} onChange={(event) => patchDesign('palette', lines(event.target.value))} /></label>
-          <label>材质（每行）<textarea value={subjectDraft.design.materials.join('\n')} onChange={(event) => patchDesign('materials', lines(event.target.value))} /></label>
-          <label>标志物（每行）<textarea value={subjectDraft.design.distinguishingMarks.join('\n')} onChange={(event) => patchDesign('distinguishingMarks', lines(event.target.value))} /></label>
-          <label>禁改项（每行）<textarea value={subjectDraft.design.prohibitedChanges.join('\n')} onChange={(event) => patchDesign('prohibitedChanges', lines(event.target.value))} /></label>
+          <label className="wide">{comicUiTextV1(getLang(), 'msg_f9da02744d')}<textarea value={subjectDraft.design.description} onChange={(event) => patchDesign('description', event.target.value)} /></label>
+          <label>{comicUiTextV1(getLang(), 'msg_574301cad8')}<textarea value={subjectDraft.design.silhouette} onChange={(event) => patchDesign('silhouette', event.target.value)} /></label>
+          <label>{comicUiTextV1(getLang(), 'msg_e38523caeb')}<textarea value={subjectDraft.design.facialFeatures} onChange={(event) => patchDesign('facialFeatures', event.target.value)} /></label>
+          <label>{comicUiTextV1(getLang(), 'msg_f7c4bf32c2')}<textarea value={subjectDraft.design.hairAndCostume} onChange={(event) => patchDesign('hairAndCostume', event.target.value)} /></label>
+          <label>{comicUiTextV1(getLang(), 'msg_6a6a4ca12a')}<textarea value={subjectDraft.design.palette.join('\n')} onChange={(event) => patchDesign('palette', lines(event.target.value))} /></label>
+          <label>{comicUiTextV1(getLang(), 'msg_8c1987941e')}<textarea value={subjectDraft.design.materials.join('\n')} onChange={(event) => patchDesign('materials', lines(event.target.value))} /></label>
+          <label>{comicUiTextV1(getLang(), 'msg_21558ae004')}<textarea value={subjectDraft.design.distinguishingMarks.join('\n')} onChange={(event) => patchDesign('distinguishingMarks', lines(event.target.value))} /></label>
+          <label>{comicUiTextV1(getLang(), 'msg_84afbb8314')}<textarea value={subjectDraft.design.prohibitedChanges.join('\n')} onChange={(event) => patchDesign('prohibitedChanges', lines(event.target.value))} /></label>
           <fieldset className="wide comic-source-units">
-            <legend>来源证据</legend>
+            <legend>{comicUiTextV1(getLang(), 'msg_c1ef66481c')}</legend>
             {units.map((unit) => (
               <label key={unit.id}>
                 <input
@@ -204,49 +208,46 @@ export default function ComicVisualPanel({
           </fieldset>
         </div>
         <div className="comic-rights">
-          <label>图片来源与权利<textarea value={rights.declaration} onChange={e=>rights.setDeclaration(e.target.value)}/></label>
-          <label>商业使用<select value={rights.commercialUse} onChange={e=>rights.setCommercialUse(e.target.value as ComicRightsState['commercialUse'])}><option value="unknown">尚未确认</option><option value="allowed">允许商用</option><option value="restricted">限制商用</option></select></label>
-          <label>再分发<select value={rights.redistribution} onChange={e=>rights.setRedistribution(e.target.value as ComicRightsState['redistribution'])}><option value="unknown">尚未确认</option><option value="allowed">允许再分发</option><option value="restricted">限制再分发</option></select></label>
+          <label>{comicUiTextV1(getLang(), 'msg_41493b651c')}<textarea value={rights.declaration} onChange={e=>rights.setDeclaration(e.target.value)}/></label>
+          <label>{comicUiTextV1(getLang(), 'msg_73dec0192e')}<select value={rights.commercialUse} onChange={e=>rights.setCommercialUse(e.target.value as ComicRightsState['commercialUse'])}><option value="unknown">{comicUiTextV1(getLang(), 'msg_10e9fccc03')}</option><option value="allowed">{comicUiTextV1(getLang(), 'msg_5382c46c0d')}</option><option value="restricted">{comicUiTextV1(getLang(), 'msg_1d1c0aaddf')}</option></select></label>
+          <label>{comicUiTextV1(getLang(), 'msg_4de3e40c19')}<select value={rights.redistribution} onChange={e=>rights.setRedistribution(e.target.value as ComicRightsState['redistribution'])}><option value="unknown">{comicUiTextV1(getLang(), 'msg_10e9fccc03')}</option><option value="allowed">{comicUiTextV1(getLang(), 'msg_d9630ea86d')}</option><option value="restricted">{comicUiTextV1(getLang(), 'msg_34f8d7edef')}</option></select></label>
         </div><div className="comic-inline-actions">
-          <button className="primary" onClick={saveSubject}><Save />保存视觉条目</button>
+          <button className="primary" onClick={saveSubject}><Save />{comicUiTextV1(getLang(), 'msg_609458900a')}</button>
           {selectedSubject && (
             <>
-              <button onClick={() => void generateMedia(false, true)} disabled={busy}><Sparkles />生成设定图</button><button disabled={busy} onClick={()=>void generateMedia(true,true)}>明确再生成</button>
+              <button onClick={() => void generateMedia(false, true)} disabled={busy}><Sparkles />{comicUiTextV1(getLang(), 'msg_2012b40d5d')}</button><button disabled={busy} onClick={()=>void generateMedia(true,true)}>{comicUiTextV1(getLang(), 'msg_0c91667a86')}</button>
               <label className="comic-upload">
-                <ImagePlus />上传设定图
-                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file, true) }} />
+                <ImagePlus />{comicUiTextV1(getLang(), 'msg_388830c041')}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file, true) }} />
               </label>
               <button
                 className="danger"
                 onClick={() => void (async () => {
+
+
                   if (await dialog.confirm({
-                    title: '删除视觉条目？',
-                    message: '连续性引用和该条目的媒体候选会被清理；无引用 Blob 将安全回收。',
-                    confirmText: '删除视觉条目',
+                    title: comicDialogNoticeV1('msg_ef242c8c22'),
+                    message: comicDialogNoticeV1('msg_78016bfeac'),
+                    confirmText: comicDialogNoticeV1('msg_dfe1076e30'),
                     tone: 'danger',
                   })) {
                     await act(() => deleteComicVisualSubject({ scope, subjectId: selectedSubject.id!, clearReferences: true }))
                   }
                 })()}
               >
-                <Trash2 />删除
-              </button>
+                <Trash2 />{comicUiTextV1(getLang(), 'msg_2f9daa8289')}</button>
             </>
           )}
         </div>
         {selectedSubject && (
           <div className="comic-gallery subject">
             {subjectAssets.map((asset) => (
-              <article key={asset.stableKey} className={selectedSubject.selectedMediaAssetKey === asset.stableKey ? 'selected' : ''}>
-                {assetUrls[asset.stableKey]
-                  ? <img src={assetUrls[asset.stableKey]} alt={`${selectedSubject.label} 设定图候选`} />
-                  : <div>验证图片中…</div>}
-                <small>{asset.origin} · {asset.quality.width}×{asset.quality.height}</small>
-                <footer>
-                  <button onClick={() => selectAsset(asset, true)}><Check />选用</button>
-                  <button onClick={() => void removeAsset(asset)}><Trash2 /></button>
-                </footer>
-              </article>
+              <ComicGalleryItem key={asset.stableKey} asset={asset} selectedKey={selectedSubject.selectedMediaAssetKey}
+                preview={assetUrls[asset.stableKey]
+                  ? <img src={assetUrls[asset.stableKey]} alt={comicUiTextV1(lang, 'msg_91a91fec83', { p0: String(selectedSubject.label) })} />
+                  : <div>{comicUiTextV1(lang, 'msg_30883c0103')}</div>}>
+                <button onClick={() => selectAsset(asset, true)}><Check />{comicUiTextV1(lang, 'msg_ecf4837014')}</button>
+                <button aria-label={comicUiTextV1(lang, 'msg_2f9daa8289')} onClick={() => void removeAsset(asset)}><Trash2 /></button>
+              </ComicGalleryItem>
             ))}
           </div>
         )}

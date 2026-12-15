@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfPlayerText } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldActionUnavailableReasonV1,
   TextOpenWorldSessionProjectionV1,
@@ -76,7 +78,7 @@ function cloneFastOption(option: TextOpenWorldFastTravelOptionV1): TextOpenWorld
  * hidden locations in the component or manufacturing a second map state.
  */
 export function projectTextOpenWorldPlayerMapScreenV1(
-  value: TextOpenWorldSessionProjectionV1 | unknown,
+  value: TextOpenWorldSessionProjectionV1 | unknown, locale?: LangCode
 ): TextOpenWorldPlayerMapProjectionV1 {
   const projection = parseTextOpenWorldSessionProjectionV1(value)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
@@ -118,14 +120,14 @@ export function projectTextOpenWorldPlayerMapScreenV1(
     ordinaryTravelOptions: (ordinaryByDestination.get(location.locationKey) ?? []).map(option => ({
       ...option,
       description: location.knowledge === 'heard'
-        ? `前往${location.title}。`
+        ? ((sfViewP0)=>sfPlayerText(locale,"/source_8477569e17aee33978a361a8",`前往${sfViewP0}。`,{p0:sfViewP0}))(`${(location.title)}`)
         : option.description,
     })),
     fastTravelOption: fastByDestination.has(location.locationKey)
       ? {
           ...fastByDestination.get(location.locationKey)!,
           description: location.knowledge === 'heard'
-            ? `快速前往${location.title}。`
+            ? ((sfViewP0)=>sfPlayerText(locale,"/source_0570c96f12581b01be570d78",`快速前往${sfViewP0}。`,{p0:sfViewP0}))(`${(location.title)}`)
             : fastByDestination.get(location.locationKey)!.description,
         }
       : null,

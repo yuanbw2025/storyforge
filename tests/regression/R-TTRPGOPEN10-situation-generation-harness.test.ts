@@ -1,3 +1,6 @@
+import { readOpenSourceSnapshotV1 } from '../../src/lib/ttrpg/open-context-instructions'
+import { changeLanguage, setLang } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { beforeEach, afterEach, describe, it, expect } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { setupSituationGenerationV1 } from '../helpers/open-situation-generation'
@@ -20,12 +23,19 @@ import { listTtrpgOpenHistoricalResponsesV1, readTtrpgOpenHistoricalResponseV1 }
 import { finishTtrpgOpenSituationDraftV1, reconcileTtrpgOpenStoppedSituationV1, readTtrpgOpenSituationStopRepairsV1 } from '../../src/lib/ttrpg/open-generated-situation-stop'
 
 describe('R-TTRPGOPEN10 formal situation generation and private candidate', { timeout: 60000 }, () => {
-  beforeEach(async () => { await db.delete(); await db.open() }); afterEach(() => db.close())
+  beforeEach(async () => { await db.delete(); await db.open() }); afterEach(() => { setLang('zh-CN'); db.close() })
   it('uses one real authorized request, preserves exact raw/source evidence and returns only opaque fallback progress', async () => {
+    await changeLanguage('en')
     const f = await setupSituationGenerationV1(), before = await readProductRuntimeState(f.f.sessionId), output = JSON.stringify(f.value)
     let sends = 0
     const result = await generateTtrpgOpenSituationCandidateV1({ ...f.request, runAI: async messages => {
-      sends++; expect(messages.map(m => m.content).join('\n')).toContain('PRIVATE-GM-SITUATION-SOURCE'); return output } })
+      sends++
+      const sent = messages.map(m => m.content).join('\n')
+      expect(sent).toContain('PRIVATE-GM-SITUATION-SOURCE')
+      expect(sent).toContain(projectCopyTranslator('en').text('/source_c64f8ce5f645ff81213267cd'))
+      expect(sent).toContain('S1: at least two obstacles with a dependency DAG')
+      expect(sent).not.toMatch(/冻结角色定义 ·|完整局势正文，严格遵循/)
+      return output } })
     expect(result.status).toBe('candidate')
     if (result.status !== 'candidate') throw new Error('candidate required')
     const read = { ...f.input, runId: result.summary.runId, requestKey: result.summary.requestKey }
@@ -43,6 +53,7 @@ describe('R-TTRPGOPEN10 formal situation generation and private candidate', { ti
     expect(await readProductRuntimeState(f.f.sessionId)).toEqual(traceHead)
     const raw = await readAgentRunArtifactExactV1({ projectId: f.f.scope.projectId, artifactKind: 'raw-response', contentHash: internal!.rawResponseHash })
     expect(raw).toBe(output)
+    await changeLanguage('de')
     db.close(); await db.open()
     expect(await recoverTtrpgOpenSituationCandidateV1(read)).toEqual(result.summary)
     expect((await executeTtrpgOpenSituationRequestV1({ ...read, runAI: async () => { sends++; return output } })).status).toBe('not-sent')
@@ -69,11 +80,21 @@ describe('R-TTRPGOPEN10 formal situation generation and private candidate', { ti
   })
   it('rejects a directory-only claim, changed full body and extra source permission while retaining actual source proof', async () => {
     const f = await setupSituationGenerationV1(), prepared = await prepareTtrpgOpenSituationInputV1({ ...f.request, modelIdentity: { provider: 'test-adapter', model: 'injected' } })
-    const reads = await Promise.all(prepared.evidence.preflight.artifacts.filter(r => r.role === 'source-snapshot').map(async r => ({
-      sourceKey: r.sourceKey, resourceKey: r.resourceKey, content: JSON.parse(await readAgentRunArtifactExactV1({ projectId: f.f.scope.projectId, artifactKind: r.artifactKind, contentHash: r.contentHash })).content as string })))
+    const reads = await Promise.all(prepared.evidence.preflight.artifacts.filter(r => r.role === 'source-snapshot').map(async r =>
+      readOpenSourceSnapshotV1(r, await readAgentRunArtifactExactV1({ projectId: f.f.scope.projectId, artifactKind: r.artifactKind, contentHash: r.contentHash }))))
     const snapshot = { schema: 'storyforge.ttrpg-open-situation-kernel-snapshot' as const, version: 1 as const, basis: f.kernel.basis, resources: f.kernel.context.resources }
     expect((await reviewTtrpgOpenDeliveredSituationV1({ value: f.value, snapshot, reads })).review.evaluation.accepted).toBe(true)
     expect(reads.some(r => r.resourceKey?.endsWith(':situation-directory'))).toBe(true)
+    const contract = reads.find(r => r.resourceKey?.endsWith(':situation-contract'))!
+    expect(contract.content).toContain(projectCopyTranslator('zh-CN').text('/source_7ed4544a8ade784014484616'))
+    expect(contract.content).not.toContain('S1: at least two obstacles')
+    expect(contract.presentation?.read.locale).toBe('zh-CN')
+    const replaceContract = (replacement: typeof contract) => reads.map(r => r === contract ? replacement : r)
+    await expect(reviewTtrpgOpenDeliveredSituationV1({ value: f.value, snapshot,
+      reads: replaceContract({ ...contract, presentation: undefined }) })).rejects.toThrow(/正文/)
+    const altered = structuredClone(contract)
+    altered.presentation!.read.canonicalReadHash = '0'.repeat(64)
+    await expect(reviewTtrpgOpenDeliveredSituationV1({ value: f.value, snapshot, reads: replaceContract(altered) })).rejects.toThrow(/正文/)
     await expect(reviewTtrpgOpenDeliveredSituationV1({ value: f.value, snapshot, reads: reads.filter(r => !r.resourceKey?.endsWith(':world-fact.fact.harbor')) })).rejects.toThrow(/完整交付/)
     await expect(reviewTtrpgOpenDeliveredSituationV1({ value: f.value, snapshot, reads: [{ ...reads[0], content: '{}' }, ...reads.slice(1)] })).rejects.toThrow(/正文/)
     await expect(reviewTtrpgOpenDeliveredSituationV1({ value: f.value, snapshot, reads: [...reads, { ...reads[0], sourceKey: 'ttrpgOpenGmOracleInput' }] })).rejects.toThrow(/其他来源/)

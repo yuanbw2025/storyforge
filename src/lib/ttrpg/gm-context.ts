@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { verifyProductReleaseManifestV1 } from "../product-production/runtime-package";
 import { verifyProductRuntimeSource } from "../product-production/preview-source";
 import { db } from "../db/schema";
@@ -155,8 +157,8 @@ export interface TtrpgGmRuntimeViewV1 {
   recentNarrations: Array<{ eventSequence: number; text: string }>;
 }
 
-function fail(message: string): never {
-  throw new Error(`[ttrpg-gm-context] ${message}`);
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_c459f3b04d0fb6f9427ac1af", `[ttrpg-gm-context] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message));
 }
 
 /**
@@ -181,7 +183,7 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
     !session.runtimeSourceHash ||
     sourceCount !== 1
   ) {
-    fail("只能读取绑定唯一已验证 Release 或 Build Preview 的 TTRPG 实例");
+    fail(new SfProjectCopyText("/source_b506f151eb4c45bad3d9a8f3","只能读取绑定唯一已验证 Release 或 Build Preview 的 TTRPG 实例"));
   }
   let runtimePackage: ProductRuntimePackageV1;
   let packageHash: string;
@@ -194,7 +196,7 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
     sourceIdentityHash = release.contentHash;
   } else if (session.productBuildId != null) {
     const build = await db.productBuilds.get(session.productBuildId!);
-    if (!build?.previewHash) fail("Build Preview 缺少冻结 previewHash");
+    if (!build?.previewHash) fail(new SfProjectCopyText("/source_dd96820608283246efdf713c","Build Preview 缺少冻结 previewHash"));
     const playable = await verifyProductRuntimeSource({
       scope: input.scope,
       source: {
@@ -203,17 +205,17 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
         expectedPreviewHash: build.previewHash,
       },
     });
-    if (playable.runtimePackage.productType !== 'ttrpg') fail('冻结来源不是 TTRPG 运行包')
+    if (playable.runtimePackage.productType !== 'ttrpg') fail(new SfProjectCopyText("/source_f302dc52adaf78a8b07d8113",'冻结来源不是 TTRPG 运行包'))
     runtimePackage = playable.runtimePackage;
     packageHash = playable.packageHash;
     sourceIdentityHash = build.previewHash;
-  } else fail("旧 TTRPG 专用 Build 已下线；请重新生成统一 Product Build");
+  } else fail(new SfProjectCopyText("/source_9c2a38c9223e573c515884d4","旧 TTRPG 专用 Build 已下线；请重新生成统一 Product Build"));
   if (
     runtimePackage.productType !== "ttrpg" ||
     !runtimePackage.ttrpg ||
     packageHash !== session.runtimeSourceHash
   ) {
-    fail("实例与冻结 TTRPG RuntimePackage 不一致");
+    fail(new SfProjectCopyText("/source_5d84db98b6035ab5e8a3818f","实例与冻结 TTRPG RuntimePackage 不一致"));
   }
   const rulePack = parseRulePackV1(runtimePackage.ttrpg.rulePack.content);
   const campaign = parseTtrpgCampaignContentV1(
@@ -228,7 +230,7 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
     product.rulePackContentHash !== runtimePackage.ttrpg.rulePack.contentHash ||
     product.campaignKey !== campaign.campaignKey
   ) {
-    fail("运行时投影没有严格绑定冻结 RulePack/CampaignPack");
+    fail(new SfProjectCopyText("/source_4dbf6dfeadaf3d46ff190b58","运行时投影没有严格绑定冻结 RulePack/CampaignPack"));
   }
   const currentScene =
     campaign.scenes.find(
@@ -241,7 +243,7 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
     const clue = campaign.clues.find(
       (item) => item.clueKey === discovered.clueKey,
     );
-    if (!clue) fail(`已发现线索不在冻结 CampaignPack:${discovered.clueKey}`);
+    if (!clue) fail(((sfDetailP0)=>new SfProjectCopyText("/source_742c9222eea5ba4b8aaadb46",`已发现线索不在冻结 CampaignPack:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(discovered.clueKey)));
     return {
       clueKey: clue.clueKey,
       title: clue.title,
@@ -255,7 +257,7 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
     ? currentScene.clueKeys.map(
         (key) =>
           campaign.clues.find((item) => item.clueKey === key) ??
-          fail(`场景线索缺失:${key}`),
+          fail(((sfDetailP02)=>new SfProjectCopyText("/source_abb8c496475ac6d82f28eafa",`场景线索缺失:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(key))),
       )
     : [];
   const suggestibleClues = currentClues
@@ -304,11 +306,11 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
   );
   const participants = participantKeys.map((entityKey) => {
     const entity = state.entities[entityKey];
-    if (!entity) fail(`当前场景参与者缺失:${entityKey}`);
+    if (!entity) fail(((sfDetailP03)=>new SfProjectCopyText("/source_badfb2b83f3c815f75cfcba9",`当前场景参与者缺失:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(entityKey)));
     const template =
       campaign.characterTemplates.find(
         (item) => item.characterKey === entityKey,
-      ) ?? fail(`当前场景参与者没有 CampaignPack 角色卡:${entityKey}`);
+      ) ?? fail(((sfDetailP04)=>new SfProjectCopyText("/source_33780e7245e90342b0a80c38",`当前场景参与者没有 CampaignPack 角色卡:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(entityKey)));
     return {
       entityKey,
       name: entity.name,
@@ -337,7 +339,7 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
   const nextScenes = (currentScene?.nextSceneKeys ?? []).map((sceneKey) => {
     const scene =
       campaign.scenes.find((item) => item.sceneKey === sceneKey) ??
-      fail(`后继场景缺失:${sceneKey}`);
+      fail(((sfDetailP05)=>new SfProjectCopyText("/source_0d364b6f53a2f30729931d2c",`后继场景缺失:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(sceneKey)));
     return {
       sceneKey: scene.sceneKey,
       title: scene.title,
@@ -347,9 +349,9 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
   });
   const gmSeat =
     participantAuthority.find((row) => row.role === "gm") ??
-    fail("正式 TTRPG 实例缺少 GM 席位权威");
+    fail(new SfProjectCopyText("/source_d8f5e57062ffadff4b5455b8","正式 TTRPG 实例缺少 GM 席位权威"));
   if (!["human", "ai", "hybrid"].includes(gmSeat.controller))
-    fail("GM 席位控制方式无效");
+    fail(new SfProjectCopyText("/source_cf0749dc58addf1e3cb1bf92","GM 席位控制方式无效"));
   const activeActorKey = state.ttrpg?.activeActorKey ?? null;
   const activeTemplate =
     activeActorKey == null
@@ -451,7 +453,7 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
       openedScenes: product.openedSceneKeys.map((sceneKey) => {
         const scene =
           campaign.scenes.find((item) => item.sceneKey === sceneKey) ??
-          fail(`已开启场景不在冻结 CampaignPack:${sceneKey}`);
+          fail(((sfDetailP06)=>new SfProjectCopyText("/source_9a28acb7400e40240ed7c8c8",`已开启场景不在冻结 CampaignPack:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(sceneKey)));
         return { sceneKey, title: scene.title };
       }),
       recentActions: product.actionHistory.slice(-12).map((action) => ({
@@ -481,7 +483,7 @@ export async function loadTtrpgGmRuntimeViewV1(input: {
               product.clueCatalog.find(
                 (clue) => clue.clueKey === discovered.clueKey,
               )?.conclusionKey ??
-              fail(`已发现线索缺少结论索引:${discovered.clueKey}`),
+              fail(((sfDetailP07)=>new SfProjectCopyText("/source_fa3c865a8be9c0303660078e",`已发现线索缺少结论索引:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(discovered.clueKey))),
           ),
         ),
       ],

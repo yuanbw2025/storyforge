@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { db } from '../db/schema'
@@ -13,7 +15,7 @@ import { avgRecord, avgText } from './protocol-validation'
 
 const same = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)
 const failureCode = 'task-executor-nonretryable'
-const fail = (): never => { throw new Error('[avg-held-image] 原请求、领取、终态或明确失败响应不闭合；保留未知预留') }
+const fail = (): never => { throw new SfProjectCopyError("/source_3311cda6389068f934b4b6d0", '[avg-held-image] 原请求、领取、终态或明确失败响应不闭合；保留未知预留') }
 
 /** Only the synchronous image adapter's complete JSON 503 error response.
  * Operation-only, omitted, successful, malformed or contradictory bodies
@@ -21,19 +23,19 @@ const fail = (): never => { throw new Error('[avg-held-image] 原请求、领取
 export function parseAvgHeldImageQueueFailureV4(text: string) {
   if (new TextEncoder().encode(text).byteLength > 32 * 1024) return fail()
   const response = avgRecord(JSON.parse(text), ['schema', 'version', 'status', 'contentType', 'providerRequestId',
-    'usage', 'costUsd', 'json', 'rawText', 'binaryBodyHash', 'binaryBodyBase64'], 'held image response')
+    'usage', 'costUsd', 'json', 'rawText', 'binaryBodyHash', 'binaryBodyBase64'], new SfForwardedCopy("/source_686b32c415166787cb8de333",'held image response'))
   if (response.schema !== 'storyforge.avg.image-provider-response' || response.version !== 1 || response.status !== 503
     || typeof response.contentType !== 'string' || !/^application\/json(?:;|$)/i.test(response.contentType)
     || response.usage !== null || response.costUsd !== null || response.json !== null
     || response.binaryBodyHash !== null || response.binaryBodyBase64 !== null) return fail()
-  if (response.providerRequestId !== null) avgText(response.providerRequestId, 'provider request id', 200)
-  const raw = avgText(response.rawText, 'raw queue failure', 16 * 1024)
-  const body = avgRecord(JSON.parse(raw), ['error'], 'queue failure body')
+  if (response.providerRequestId !== null) avgText(response.providerRequestId, new SfForwardedCopy("/source_9a2bb085342ba1e3056a0c45",'provider request id'), 200)
+  const raw = avgText(response.rawText, new SfForwardedCopy("/source_0b3d3a47e1e1bc648a806a99",'raw queue failure'), 16 * 1024)
+  const body = avgRecord(JSON.parse(raw), ['error'], new SfForwardedCopy("/source_832294b091f7bc2a01df6734",'queue failure body'))
   const errorKeys = Object.keys(body.error && typeof body.error === 'object' ? body.error : {})
   if (errorKeys.some(key => !['message', 'type', 'param', 'code'].includes(key))) return fail()
-  const error = avgRecord(body.error, errorKeys, 'queue failure error')
-  const message = avgText(error.message, 'queue failure message', 2000)
-  for (const key of ['type', 'param']) if (key in error) avgText(error[key], `queue failure ${key}`, 200, true)
+  const error = avgRecord(body.error, errorKeys, new SfForwardedCopy("/source_22c3a5bcfb661f365763e09f",'queue failure error'))
+  const message = avgText(error.message, new SfForwardedCopy("/source_ce13b113e674657c5f10fab4",'queue failure message'), 2000)
+  for (const key of ['type', 'param']) if (key in error) avgText(error[key], ((sfForwardedP0) => new SfForwardedCopy("/source_8ae120fc9faebb0af6a214be",`queue failure ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(key)), 200, true)
   if ('code' in error && error.code !== null && error.code !== 'queue_full') return fail()
   return { status: 503 as const, message, providerRequestId: response.providerRequestId as string | null }
 }
@@ -106,9 +108,9 @@ export async function readAvgHeldImageQueueFailureV4(input: AvgHistoricalVisualB
     return text
   }
   const rawText = await exact(responseEvent), response = parseAvgHeldImageQueueFailureV4(rawText), failureText = await exact(failureEvent)
-  const failure = avgRecord(JSON.parse(failureText), ['schema', 'version', 'taskKey', 'detail'], 'held task failure')
+  const failure = avgRecord(JSON.parse(failureText), ['schema', 'version', 'taskKey', 'detail'], new SfForwardedCopy("/source_9ebd1d813b5f80192a43be12",'held task failure'))
   if (failure.schema !== 'storyforge.product-task-failure' || failure.version !== 1 || failure.taskKey !== input.taskKey
-    || !avgText(failure.detail, 'failure detail', 1000).startsWith('[avg-media] 图片响应已保存但未通过原图校验（HTTP 503）；')) return fail()
+    || !avgText(failure.detail, new SfForwardedCopy("/source_01108061426b2f442264b691",'failure detail'), 1000).startsWith('[avg-media] 图片响应已保存但未通过原图校验（HTTP 503）；')) return fail()
   if (await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!, task.outputArtifactKeys[0]]).count()) return fail()
   const freshChild = await readAgentRunV1(scope, input.runId), freshRoot = await readAgentRunV1(scope, ledger.rootRunId)
   if (!same(freshChild.run, child.run) || !same(freshChild.events, child.events) || !same(freshRoot.run, root.run)

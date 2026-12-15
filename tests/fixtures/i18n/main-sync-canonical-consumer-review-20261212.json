@@ -1,0 +1,13 @@
+{
+  "schema": "storyforge.i18n.canonical-consumer-review.v1",
+  "scope": "Exact existing world-rule consumer with the independent upstream longform predecessor source appended. Existing world-rule source/readers remain byte-identical.",
+  "baseline": "fa5bfef9d57b97a819874b4dfc213a2ab552b92e",
+  "upstream": "128faf66b116379a97ff5370672ac3ce27a9e5db",
+  "file": "src/lib/registry/context-sources.ts",
+  "beforeSha256": "f516782c9a1a5a4c12612d7879429cbda6724ccd0f399f9d644d395f69e84a0f",
+  "afterSha256": "53571e8ad6fdf417d7cb128e3e972e6e2507119fe0116cefc2e0c57201b81935",
+  "diff": "diff --git a/src/lib/registry/context-sources.ts b/src/lib/registry/context-sources.ts\nindex bd4ce4aa1..1a0609216 100644\n--- a/src/lib/registry/context-sources.ts\n+++ b/src/lib/registry/context-sources.ts\n@@ -3346,6 +3346,16 @@ export const CONTEXT_SOURCES: ContextSource[] = [\n     budgetTokens: null,\n     read: async input => input.manualSourceText || '',\n   },\n+  {\n+    key: 'longformDraftPredecessors',\n+    label: '本轮长篇初稿的章纲与前一章',\n+    scope: 'manual',\n+    layer: 'L0',\n+    budgetTokens: null,\n+    protectedFromTrim: true,\n+    enabled: input => input.sourceKeys?.includes('longformDraftPredecessors') === true && Boolean(input.longformDraftPredecessors),\n+    read: async input => input.longformDraftPredecessors ?? '',\n+  },\n   {\n     key: 'documentImportCodexCategories',\n     label: '文档导入已登记词条类别目录',\n",
+  "registeredLabels": 182,
+  "authorInputLanguageProcessingAdded": false,
+  "wholeProjectAccepted": false
+}

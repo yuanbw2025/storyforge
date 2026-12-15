@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 /**
  * 分块解析结果的合并 / 规范化 / 报告生成工具。
  *
@@ -245,6 +247,7 @@ export function buildRollingContext(merged: UnifiedParseResult): string {
 export function normalizeUnified(raw: unknown, codex?: {
   sourceText: string
   chunkIndex: number
+  locale?: LangCode
   options: readonly Pick<CodexImportCategoryOption, 'ref' | 'fields'>[]
 }): UnifiedParseResult {
   const r = (raw as UnifiedParseResult) || {}
@@ -260,6 +263,7 @@ export function normalizeUnified(raw: unknown, codex?: {
           codex.sourceText,
           codex.chunkIndex,
           codex.options,
+          codex.locale,
         )
       : (Array.isArray(r.codexCandidates) ? r.codexCandidates : []),
     writingTechniques: r.writingTechniques && typeof r.writingTechniques === 'object'
@@ -268,7 +272,7 @@ export function normalizeUnified(raw: unknown, codex?: {
 }
 
 /** 生成给用户看的任务总结（ReportModal 里顶部那段文本）。 */
-export function buildFinalReport(session: ImportSession): string {
+export function buildFinalReport(session: ImportSession, locale?: LangCode): string {
   const done = session.chunks.filter(c => c.status === 'done').length
   const failed = session.chunks.filter(c => c.status === 'failed').length
   const totalWv = session.chunks
@@ -281,20 +285,30 @@ export function buildFinalReport(session: ImportSession): string {
     .map(c => c.extractedCounts?.outlineNodes || 0)
     .reduce((a, b) => a + b, 0)
   const codexCandidates = session.merged?.codexCandidates?.length || 0
+  const fileSize = session.totalChars.toLocaleString(locale)
+  const chunkSize = session.chunkSize.toLocaleString(locale)
   const lines = [
-    `📊 任务汇报：${session.filename}`,
-    `· 文件总字数：${session.totalChars.toLocaleString()} 字`,
-    `· 分块：${session.totalChunks} 块（每块约 ${session.chunkSize.toLocaleString()} 字）`,
-    `· 成功：${done} 块；失败：${failed} 块`,
-    `· 累计入库：世界内容字段 ${totalWv}、角色 ${totalChars}（合并前）、大纲节点 ${totalOl}、写作技法已分析`,
-    `· 待作者审查：Codex 词条候选 ${codexCandidates} 条（尚未自动入库）`,
+    formatProjectCopyText(locale, '/source_da4e388e08a12e7b3012e862', `📊 任务汇报：${session.filename}`, { p0: session.filename }),
+    formatProjectCopyText(locale, '/source_a6bee1acfe1e9de26c6e757d', `· 文件总字数：${fileSize} 字`, { p0: fileSize }),
+    formatProjectCopyText(locale, '/source_9eb47dd8d2f4028a0dc62078',
+      `· 分块：${session.totalChunks} 块（每块约 ${chunkSize} 字）`, { p0: session.totalChunks, p1: chunkSize }),
+    formatProjectCopyText(locale, '/source_d2b087a18f92243e268ee9b9',
+      `· 成功：${done} 块；失败：${failed} 块`, { p0: done, p1: failed }),
+    formatProjectCopyText(locale, '/source_8d80cb04ee331e0213c3d1a9',
+      `· 累计入库：世界内容字段 ${totalWv}、角色 ${totalChars}（合并前）、大纲节点 ${totalOl}、写作技法已分析`,
+      { p0: totalWv, p1: totalChars, p2: totalOl }),
+    formatProjectCopyText(locale, '/source_46d898fd3b014ff1756ae110',
+      `· 待作者审查：Codex 词条候选 ${codexCandidates} 条（尚未自动入库）`, { p0: codexCandidates }),
   ]
   if (failed > 0) {
     lines.push('')
-    lines.push('❗ 失败块（可单独重试）：')
+    lines.push(formatProjectCopyText(locale, '/source_33d4c969b3faf407b1341205', '❗ 失败块（可单独重试）：'))
     for (const c of session.chunks) {
       if (c.status === 'failed') {
-        lines.push(`  - 第 ${c.index + 1} 块（${c.label || '未命名'}）：${c.errorMessage || '原因未知'}`)
+        const label = c.label || formatProjectCopyText(locale, '/source_86bd1698c33380e330e27064', '未命名')
+        const cause = c.errorMessage || formatProjectCopyText(locale, '/source_f07e9519bb99e8f9f1664dd6', '原因未知')
+        lines.push(formatProjectCopyText(locale, '/source_f81c06f5fe44b3819c9aa480',
+          `  - 第 ${c.index + 1} 块（${label}）：${cause}`, { p0: c.index + 1, p1: label, p2: cause }))
       }
     }
   }

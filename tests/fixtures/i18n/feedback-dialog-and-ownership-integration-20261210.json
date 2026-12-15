@@ -1,0 +1,2143 @@
+{
+  "schema": "storyforge.i18n.feedback-dialog-and-ownership-integration.v1",
+  "baseCommit": "a2f9e0c81054529d09b968ff4ba04eecd60f9e9a",
+  "sourceState": "working-copy-content-hashes",
+  "newReaders": 259,
+  "sourceFiles": [
+    {
+      "path": "src/components/ai-town/AiTownPanel.tsx",
+      "previousHash": "d7dad2a07d05234d3108f79af0670cd913ad7eb70680f0d4ca7ccf4c2d81e06c",
+      "sha256": "2f9c262502e0bd01dee89c618cb5a2ae417051c515dafbbeea8c118c1c37f026"
+    },
+    {
+      "path": "src/components/cultivation/CultivationProgressPanel.tsx",
+      "previousHash": "d6f256595799f7a682ea49f47fd6343959c5d4c74fbee3fd332c44082b41c639",
+      "sha256": "b0b7c7b87d8019108932a4c0cbf53e9d6beb996df50206aead338de36f9c3994"
+    },
+    {
+      "path": "src/components/data/CloudBackupCard.tsx",
+      "previousHash": "6c2a83b843409aa837c8057d521ed172efb7cac5706c4255c5af3c002984125f",
+      "sha256": "a3aea9232b38f288cf27654f243b37bbf14c85546802f3746be5e8445794ee33"
+    },
+    {
+      "path": "src/components/data/DataManagementPanel.tsx",
+      "previousHash": "c11ffb7b50cc1b821bba19798c0459e7ec9f0c757b1cc44c553efd33484cb3af",
+      "sha256": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c"
+    },
+    {
+      "path": "src/components/extensions/PluginRecovery.tsx",
+      "previousHash": "b8abff5e5f3648586352e9f127ce53fffb5721fbc4a2a4ca068c9fd6c098f358",
+      "sha256": "b43b578b8904c823ebbdb6d25c9555d01549578cb5c69a1ad8544ea9ef5c38e1"
+    },
+    {
+      "path": "src/components/geography/WorldTreeSidebar.tsx",
+      "previousHash": "ae5f1a9749e4e23cd15367e36e2493d4fd7ebb1eb790727fde31f2eec7e05184",
+      "sha256": "c24ecd2ebd7dcc47c7283611806c151db3f473460492fbd2d20debc3bebadc04"
+    },
+    {
+      "path": "src/components/home/HomeTools.tsx",
+      "previousHash": "f1167263350f2f6e2a56fa16472ba88ff0b1f5ef63acce0a242a67f88b4ac47e",
+      "sha256": "3127e78611b434b3fc7d69717a6b5723fce491cd3c7fb7eb27a147cb27dd3e72"
+    },
+    {
+      "path": "src/components/outline/OutlineChapterTree.tsx",
+      "previousHash": "9cfd6a035881e4005a0c537422f0c4fb591c92207d9c27f8e0fe28f68eab7328",
+      "sha256": "23180350e7bfdb9aef7d397afc44e521946e1ca8541d093a7a84f13c5a68c200"
+    },
+    {
+      "path": "src/components/outline/OutlinePanel.tsx",
+      "previousHash": "6f50147a9dce2d36485a176d33b3cda66465d8ee38233025516c5e07bd9a0d95",
+      "sha256": "d3b3174dc433344cf17f958674a3824edafa8313d09fb8b6911839a57851fb78"
+    },
+    {
+      "path": "src/components/outline/StoryArcPanel.tsx",
+      "previousHash": "a7190c2b038f084aec4bf201685503ffd6316b141ab9d34e5ee35ccd0677e553",
+      "sha256": "b09570e47a5442907a57278c67d4a4bdca3b7e60e2e3838cdc256ba1adaba36d"
+    },
+    {
+      "path": "src/components/project/ReferencePanel.tsx",
+      "previousHash": "e0fd245b868f45b2d778cdc6b7f11d6601c02004a354361553f948bd68f1e6fe",
+      "sha256": "b1fa1c332e045feb76983c8acc09959801365214124d08a58a6bd1e45e5aa3f9"
+    },
+    {
+      "path": "src/components/relations/CharacterRelationPanel.tsx",
+      "previousHash": "6f5a2d5ae15ad998f0f888e24b45c8c68dcd652bad67e06074134f62e45c013d",
+      "sha256": "76e88a84302972b5ba5fd3ebf6138a125d434e07b4d0be96ba38eb0d9b12de3d"
+    },
+    {
+      "path": "src/components/retrieval/RagLibraryPanel.tsx",
+      "previousHash": "a848e40a4212a91ef36e27626e4868bd983d6f568ffce3d2a603ec2c1d55342b",
+      "sha256": "e24d5dfff216d05c52038836034ca5e196f73c1a11ca0519781195dcd039a556"
+    },
+    {
+      "path": "src/components/settings/AIConfigPanel.tsx",
+      "previousHash": "cdc57c4217f2fa44452fdce2a24a77eab9385e685b54cf37a60fb6a78bc06c8c",
+      "sha256": "d864c80257f11fad3b86e9818f803054be7f0880f09e6a7ec5d400d38c2f695b"
+    },
+    {
+      "path": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "previousHash": "4fc1b874a7f9f7789790c3ca0a5b0f31883d479a49f6e87dfccc3eafd010bf02",
+      "sha256": "ccf7294a9ce7ce3461ffb638c8b821e398e72165382840d40a282c5a63e389fd"
+    },
+    {
+      "path": "src/components/settings/H86HumanReviewPanel.tsx",
+      "previousHash": "7d3bb77bf0444c73767afc067afa98a760452a2869d02c7159d0ebf21fd5dae8",
+      "sha256": "69ee039c150e81ebce1e8c1b9d51b004a80e0d51aa60df3de4460779826f89fb"
+    },
+    {
+      "path": "src/components/settings/H86StoryArcEvalPanel.tsx",
+      "previousHash": "2ab044e593d0355f4a75d6991b3e44b58e6b2c11f0f409d731a0facb636b3551",
+      "sha256": "d0e8b08045364f1c4b3885484da4efc5310549d7dc13f19d47f3f31fde85a548"
+    },
+    {
+      "path": "src/components/settings/HarnessEvalPanel.tsx",
+      "previousHash": "64c078a8f2b8eea7d6dfc4ac99ca4167ee897d86885e107988f662ac03cfedfc",
+      "sha256": "a5f6338fbf3ed0a3511b64d825c5b61d329e82314a2bd8d43cd0a5071b413303"
+    },
+    {
+      "path": "src/components/settings/RacesGatewayEvalPanel.tsx",
+      "previousHash": "d8808a1e2ae09f25c3d12748d22bb239896d520ef91ede78f69da70836f458b8",
+      "sha256": "3c01a79cae85ac26770b1570b723f384b27e56cbdb613ad6ab2d7f640cf06253"
+    },
+    {
+      "path": "src/components/settings/UsageStatsPage.tsx",
+      "previousHash": "1b84da5e464cdc4a82e10e62509a8bef8d664002e1de367b9e283fe892d17707",
+      "sha256": "2be63b11231e1192f6a573d119107ca8585cbc30845607f52ec2300b445eafc2"
+    },
+    {
+      "path": "src/components/style/StyleCalibrationPanel.tsx",
+      "previousHash": "c19d6fe7d88b7afb1a520827a4face9d3cb3e7086835c181ef3d18a6b2727a03",
+      "sha256": "3a96cf3fbd9183eb1da9f4ccb900cb564a9d84728c6816ab2368a33202097327"
+    },
+    {
+      "path": "src/components/style/StyleLearningPanel.tsx",
+      "previousHash": "7965322f946bec5bd9daeca9f725a6d2dbbea053a6bf482f383ad93a2e6889fa",
+      "sha256": "da3d7500e138c99eb2d89c89aab907f117593e59519d0c3609bb639a523924f4"
+    },
+    {
+      "path": "src/components/system/ImportDocPanel.tsx",
+      "previousHash": "8db884cabf44c4645c61075a25b2fb2972806a74690d78bf140aecc628522aa6",
+      "sha256": "d76a02067b8ec3ab8909a48b708b19d10dfc1a595a9ab32bf676a71542a7c85c"
+    },
+    {
+      "path": "src/components/system/VersionHistoryPanel.tsx",
+      "previousHash": "be1cf92f428ede1d86be149e4188071d3ef9ce83657196c9528ababc0f2aadd5",
+      "sha256": "cd46369c8fbbf5f18af96f1390322757a1cdbea9a8f2cd057fc7ff5b2fdea28b"
+    },
+    {
+      "path": "src/components/text-game/AdventureGamePlayer.tsx",
+      "previousHash": "819e2e582a83d86e54e39517e09743f63f2a8a889b1defa90a31425ba5ac1c81",
+      "sha256": "81f857cdd2293b06ebebbb1d97c82297abb5c1a5e7897a8925f1840762e21e4b"
+    },
+    {
+      "path": "src/components/text-game/AvgGamePlayer.tsx",
+      "previousHash": "173304db5df87453d3b0b9564d2f546304c4a2928869beaadaf955b3d3337941",
+      "sha256": "862060d894a335c4abd493143aede80698ed0d29f3a122d892868532ff2b94b9"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldLauncher.tsx",
+      "previousHash": "ed562316092060d3e4dbc1d8914199ad4459fe672285312f4dfbff2f2f7e25de",
+      "sha256": "b8a4688ae2dc384325bea331019adbaa4fa3bf6dbd65efd4c84456af9f6d0a77"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgRuntimePanel.tsx",
+      "previousHash": "c40a06d908e553baa94449986201832b6f799aaff71154deb45f9062a189fc29",
+      "sha256": "e029685969f086191a4d5515c5383afdf40bca33bcc1eef76983e7425c5c928d"
+    },
+    {
+      "path": "src/components/world-engine/WorldDerivationActions.tsx",
+      "previousHash": "4fa3c4e8dd06d9bac65f7fdb01ae7bebe0d1bb8b72ef90ba052b53dca1f23c58",
+      "sha256": "b66e27f4a83356c43c0aa3f7f76140e6041d40d0c6e3dc40e8992cef5fe89e8d"
+    },
+    {
+      "path": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "previousHash": "a38fdda95f61abf9e45a4e869039dfae89e70f565c8292e5813ade8d7838a117",
+      "sha256": "548db2587025df3b50ee0724ccba9d498891e05a0d1fc1341db97dfb69265e39"
+    },
+    {
+      "path": "src/pages/LongformLibraryPage.tsx",
+      "previousHash": "4fef22d58e9d32cb7e71a01db060985d2a539b6ef4cabb444ff6ad8dac045895",
+      "sha256": "a9356bb29e39c9af4062992064016d4d2f42e5e181d37df83d2eabe6a7b6591a"
+    },
+    {
+      "path": "src/pages/TtrpgPage.tsx",
+      "previousHash": "0a9479b964cb3cc437b44ea85223530f4b0aafbe39bd4d76f34f7e604a51f62e",
+      "sha256": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375"
+    },
+    {
+      "path": "src/lib/workspace/ownership.ts",
+      "previousHash": "e0fdb817959cf754f679629680e8d18bb1c821ec797bbfcfbe5cba3b28e7772e",
+      "sha256": "0643bf9c3e57dd6765083b0e0bb27a9f2a11ab0bfd495d08a00a49bf1a57ce92"
+    },
+    {
+      "path": "src/i18n/project-message-state.ts",
+      "previousHash": "1167fbc1755fd5186a4848f71ef3a68be48dcb56118294397156f9680697383f",
+      "sha256": "7c72f109440e9b00d386575d41890ad5ddbb0dcd2c56c974f22790a956b50800"
+    }
+  ],
+  "keys": 233,
+  "sixLocaleReads": 1398,
+  "translationControls": 1165,
+  "apiFeedbackFiles": 32,
+  "apiFixedMessages": 226,
+  "extraDataFixedReaders": 18,
+  "ownershipFailureReaders": 15,
+  "master": {
+    "rows": 77577,
+    "changedRows": 1,
+    "changedCells": 5,
+    "unchangedCells": 465457,
+    "changes": [
+      {
+        "catalog": "domain:project-source",
+        "key": "/source_4b551b657127bbf52f65b18c",
+        "locale": "en",
+        "before": "Created: {p0}",
+        "after": "{p0} Create"
+      },
+      {
+        "catalog": "domain:project-source",
+        "key": "/source_4b551b657127bbf52f65b18c",
+        "locale": "fr",
+        "before": "Création : {p0}",
+        "after": "{p0} Créer"
+      },
+      {
+        "catalog": "domain:project-source",
+        "key": "/source_4b551b657127bbf52f65b18c",
+        "locale": "de",
+        "before": "Erstellt: {p0}",
+        "after": "{p0} Erstellen"
+      },
+      {
+        "catalog": "domain:project-source",
+        "key": "/source_4b551b657127bbf52f65b18c",
+        "locale": "it",
+        "before": "Creazione: {p0}",
+        "after": "{p0} Crea"
+      },
+      {
+        "catalog": "domain:project-source",
+        "key": "/source_4b551b657127bbf52f65b18c",
+        "locale": "es",
+        "before": "Creación: {p0}",
+        "after": "{p0} Crear"
+      }
+    ]
+  },
+  "runtime": {
+    "unchangedCells": 326515,
+    "newCells": 24,
+    "changedCells": [
+      {
+        "key": "/source_4b551b657127bbf52f65b18c",
+        "locale": "en",
+        "before": "Created: {p0}",
+        "after": "{p0} Create"
+      },
+      {
+        "key": "/source_4b551b657127bbf52f65b18c",
+        "locale": "fr",
+        "before": "Création : {p0}",
+        "after": "{p0} Créer"
+      },
+      {
+        "key": "/source_4b551b657127bbf52f65b18c",
+        "locale": "de",
+        "before": "Erstellt: {p0}",
+        "after": "{p0} Erstellen"
+      },
+      {
+        "key": "/source_4b551b657127bbf52f65b18c",
+        "locale": "it",
+        "before": "Creazione: {p0}",
+        "after": "{p0} Crea"
+      },
+      {
+        "key": "/source_4b551b657127bbf52f65b18c",
+        "locale": "es",
+        "before": "Creación: {p0}",
+        "after": "{p0} Crear"
+      }
+    ],
+    "playerUnchanged": true,
+    "appSourceKeys": 54424,
+    "playerSourceKeys": 30196
+  },
+  "sourceIndex": {
+    "files": 26366,
+    "chineseFiles": 14642,
+    "projectFilesWithOccurrences": 2675,
+    "occurrences": 78486,
+    "newTableRows": 62001,
+    "reusedOccurrences": 44388,
+    "parseErrorFiles": 0,
+    "bindingReviewOccurrences": 34774,
+    "boundTableLookupOccurrences": 38365,
+    "boundDocumentProjectionOccurrences": 5347,
+    "sourceRowsNotInMaster": 0,
+    "sourceRowsMissingTranslationCells": 0,
+    "englishSourceOccurrences": 6079,
+    "retainedCodeTokens": 71079,
+    "localeRuleReviewTokens": 875,
+    "uncollectedHanLines": 0,
+    "uncollectedHanSpans": 0,
+    "archiveMembers": 5014,
+    "offlineOcrImages": 158,
+    "offlineOcrImagesWithHan": 61,
+    "classifiedMediaFiles": 188,
+    "mediaRequiringLocalizedResources": 42,
+    "unclassifiedMediaFiles": 0,
+    "reusedSourceReviewFiles": 162,
+    "mediaOrArchiveReviewFiles": 202
+  },
+  "dataManagementPendingRawOccurrences": 0,
+  "coercion": {
+    "actualSourceFrames": 2,
+    "comparisons": 4,
+    "results": [
+      {
+        "key": "/source_9f431ff5cb105f236fac44db",
+        "mode": "object",
+        "trace": [
+          "message",
+          "default"
+        ],
+        "text": "快照创建失败: Author / 作者 é {p0}"
+      },
+      {
+        "key": "/source_9f431ff5cb105f236fac44db",
+        "mode": "symbol",
+        "trace": [
+          "message"
+        ],
+        "error": "TypeError"
+      },
+      {
+        "key": "/source_916ad36eaebf15e6c85b98c4",
+        "mode": "object",
+        "trace": [
+          "message",
+          "default"
+        ],
+        "text": "恢复失败: Author / 作者 é {p0}"
+      },
+      {
+        "key": "/source_916ad36eaebf15e6c85b98c4",
+        "mode": "symbol",
+        "trace": [
+          "message"
+        ],
+        "error": "TypeError"
+      }
+    ]
+  },
+  "verification": {
+    "actualComponentUiCasesPassed": 2,
+    "sharedEnglishPathAndGermanSwitchPassed": true,
+    "unknownAuthorMessageGetterReads": 1,
+    "authoredNamesInputsAndAllDbTablesUnchanged": true,
+    "restoreCanceledWithoutCall": true,
+    "snapshotCreateOnlyExistingCallback": true,
+    "originalErrorCodeMessageNameAndEnumerableKeysPreserved": true,
+    "originalMachineReviewsRevalidated": 6,
+    "newMachineReviews": 6,
+    "machineOccurrencesRetained": 15,
+    "appTypesPassed": true,
+    "newTestTypesPassed": true,
+    "sourceLintPassed": true,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false,
+    "sourceGatePaths": 75,
+    "sourceGateUnreviewedAdditions": 0,
+    "authorSaveContextPreviewAndProductionOriginalDiagnosticPreserved": true,
+    "sourceAndTestFinalStrictChecksPassed": true,
+    "appCheckThenFinalTargetProgramCheckedOnlyLaterConstructorBodyAndDiagnosticAssertions": true
+  },
+  "apiPlan": [
+    {
+      "path": "src/components/ai-town/AiTownPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_ffc60a648e8901ea21fb2c35",
+          "line": 194,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_0de853c50815782aa7ba1b83",
+          "line": 194,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/cultivation/CultivationProgressPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_ca3500613bf19cdcb273e8fd",
+          "line": 327,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_18d4f4c16fc5761a02a0600b",
+          "line": 328,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_8b419ccfd7946b7829bd38fb",
+          "line": 329,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/data/CloudBackupCard.tsx",
+      "bindings": [
+        {
+          "key": "/source_f904a5f46e853357305bf7d5",
+          "line": 51,
+          "kind": "template",
+          "params": [
+            "title"
+          ]
+        },
+        {
+          "key": "/source_099a267442dd55205195a6a9",
+          "line": 52,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_330098304ba15460c747ca8c",
+          "line": 53,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_69cb93502a2b42c7755177ff",
+          "line": 70,
+          "kind": "template",
+          "params": [
+            "when"
+          ]
+        },
+        {
+          "key": "/source_099a267442dd55205195a6a9",
+          "line": 71,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_330098304ba15460c747ca8c",
+          "line": 72,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/data/DataManagementPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_7c352b5471796596ef41a07d",
+          "line": 185,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_bd03336fb72c9d7381e23550",
+          "line": 188,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_a53238d6cfc84165482059df",
+          "line": 189,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_30e791db04fa513ee3a87a1d",
+          "line": 196,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_6b712bd525638690ea61abcf",
+          "line": 202,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_a8069027d50673f84db4171d",
+          "line": 204,
+          "kind": "template",
+          "params": [
+            "(err as Error).message"
+          ]
+        },
+        {
+          "key": "/source_fe6dcffc6fab5cabc52c329e",
+          "line": 210,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_1baa476224f001364439235e",
+          "line": 213,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_a53238d6cfc84165482059df",
+          "line": 214,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_c5518b0a2a0b029df112281e",
+          "line": 219,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_0643ecab75e9023c09309f68",
+          "line": 222,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_a53238d6cfc84165482059df",
+          "line": 223,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_2a483981da3b66a105df584c",
+          "line": 228,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9bb5bc0c6062ae180b9f5619",
+          "line": 235,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_672568d66d2f8d6ef58fbf79",
+          "line": 237,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_f3803eaca8b6286387e9c70b",
+          "line": 243,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_4bd61b5b646a9de0490de692",
+          "line": 250,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9e7109522c51e7fe352a6b5d",
+          "line": 252,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_0dfa51041cc47f72106dd0bf",
+          "line": 260,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9e6043252b69d8284426b312",
+          "line": 264,
+          "kind": "template",
+          "params": [
+            "restored.reboundHarnessRunCount"
+          ]
+        },
+        {
+          "key": "/source_48b797513c7b9af0fade3094",
+          "line": 265,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_d11b0350a5eca7b052f2b1fc",
+          "line": 268,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_01199b8ffef71f4595264160",
+          "line": 280,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_f8622beb2bea10ab53ac6698",
+          "line": 282,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_1fd28e38dce59bc70a110b80",
+          "line": 283,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_da842518de1d85c901037ef2",
+          "line": 291,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_dbde199c7dbdb8c2865e2aff",
+          "line": 292,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_8ab1a92be34befb73ae10955",
+          "line": 294,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_710ae75c21435f7bbf400b79",
+          "line": 294,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_13cee5cba1b069a0d41b2be9",
+          "line": 295,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_0f857e073c02cffd05d1f6bc",
+          "line": 303,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_44937c246a4468f693131e28",
+          "line": 305,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_3b966dc96e92118c40144321",
+          "line": 323,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_85bacc94908d8e716cf63a1b",
+          "line": 323,
+          "kind": "template",
+          "params": [
+            "changed"
+          ]
+        },
+        {
+          "key": "/source_e005822f0f42fed1f13f9593",
+          "line": 325,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_fca55a4af6c8ca65b9bb1af3",
+          "line": 335,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_b5822980e651f8555da68e49",
+          "line": 337,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_dbf632b065e81cd84fe7444e",
+          "line": 352,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_06a31f2bc579e0fba135cd9e",
+          "line": 354,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_fb1272577c340f458e94c083",
+          "line": 364,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_5f67f53903247823011ca9de",
+          "line": 366,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_4c9ccf7458be803bdcbf8c54",
+          "line": 379,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_dd4af130ebbe490465ef53b4",
+          "line": 381,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_744e3eb7466e1d0efacda1de",
+          "line": 391,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_5f67f53903247823011ca9de",
+          "line": 393,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_db995cbee9b5222623300764",
+          "line": 404,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_2412858a530599abb35184f0",
+          "line": 406,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_474908851c1d2afea93c0472",
+          "line": 416,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_44937c246a4468f693131e28",
+          "line": 418,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_100a8bc07a7b0526ca78e7c2",
+          "line": 428,
+          "kind": "template",
+          "params": [
+            "restored.reboundHarnessRunCount"
+          ]
+        },
+        {
+          "key": "/source_d2d88d703896264941261863",
+          "line": 429,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_4905170a8506f2c848e7a91e",
+          "line": 432,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_ee9e0ff888d8da4f308517b3",
+          "line": 442,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_5f67f53903247823011ca9de",
+          "line": 444,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_d53c83a591015c649d77c15d",
+          "line": 455,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_c3a7031fc8a7a6b404092db8",
+          "line": 457,
+          "kind": "template",
+          "params": [
+            "(e as Error).message"
+          ]
+        },
+        {
+          "key": "/source_e52fb5b79bb06779652a1e91",
+          "line": 743,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_e7d22fd86067fda8c8e6ad1d",
+          "line": 752,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9f431ff5cb105f236fac44db",
+          "line": 756,
+          "kind": "concatenation",
+          "params": [
+            "(err as Error).message"
+          ]
+        },
+        {
+          "key": "/source_12ded2644167c4c204876375",
+          "line": 762,
+          "kind": "template",
+          "params": [
+            "snap.label"
+          ]
+        },
+        {
+          "key": "/source_1b80afeef42eabf622da3b59",
+          "line": 763,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_330098304ba15460c747ca8c",
+          "line": 764,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_8c673d2235a8d8e6e10ccc19",
+          "line": 770,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_916ad36eaebf15e6c85b98c4",
+          "line": 771,
+          "kind": "concatenation",
+          "params": [
+            "(err as Error).message"
+          ]
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/extensions/PluginRecovery.tsx",
+      "bindings": [
+        {
+          "key": "/source_7b495732871706f620754a0c",
+          "line": 22,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_04931ae9a5e275645c80376a",
+          "line": 22,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_6f212945d02d5b77ae7025cd",
+          "line": 22,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/geography/WorldTreeSidebar.tsx",
+      "bindings": [
+        {
+          "key": "/source_430c1faa1397545b17d65ac9",
+          "line": 241,
+          "kind": "template",
+          "params": [
+            "node.name"
+          ]
+        },
+        {
+          "key": "/source_8b419ccfd7946b7829bd38fb",
+          "line": 243,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/home/HomeTools.tsx",
+      "bindings": [
+        {
+          "key": "/source_6a0f24c2c242cba0b36f53fd",
+          "line": 59,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_4a8d6841b4023edfd4415685",
+          "line": 59,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/outline/OutlineChapterTree.tsx",
+      "bindings": [
+        {
+          "key": "/source_11ccbd901c725a192a64dc41",
+          "line": 243,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/outline/OutlinePanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_3cc79eca2e93345c821ade4a",
+          "line": 313,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_a316c3cbbf5093161e55f5f6",
+          "line": 326,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_b68ab486451b476f32cb4cf5",
+          "line": 340,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_189c8754b8777ae21c697112",
+          "line": 360,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_1d6d01c00963b284d935dce6",
+          "line": 383,
+          "kind": "template",
+          "params": [
+            "message"
+          ]
+        },
+        {
+          "key": "/source_2af17763325e725cccd0e107",
+          "line": 391,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_21bc361d6d48522acf59931c",
+          "line": 405,
+          "kind": "template",
+          "params": [
+            "result.writtenCount ?? previewVolumes.length"
+          ]
+        },
+        {
+          "key": "/source_189c8754b8777ae21c697112",
+          "line": 412,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_a29a4174ec76a2a8568ebb48",
+          "line": 448,
+          "kind": "template",
+          "params": [
+            "message"
+          ]
+        },
+        {
+          "key": "/source_3bee7c29f7fd995a9c78831d",
+          "line": 456,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_aad6272768afc7bc9dce8fb7",
+          "line": 466,
+          "kind": "template",
+          "params": [
+            "result.writtenCount ?? previewChapters.length"
+          ]
+        },
+        {
+          "key": "/source_92a2f87f4d7616f1d5ea6765",
+          "line": 474,
+          "kind": "template",
+          "params": [
+            "node.title"
+          ]
+        },
+        {
+          "key": "/source_be7fa6967970a89d2aec4215",
+          "line": 475,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_8b419ccfd7946b7829bd38fb",
+          "line": 476,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_a17a8ef9e3edec7d661acbbf",
+          "line": 487,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_7f329260eb3f6fb6e29f9ca6",
+          "line": 489,
+          "kind": "template",
+          "params": [
+            "selectedVol.title",
+            "chaptersToDelete.length"
+          ]
+        },
+        {
+          "key": "/source_d9e82d5b529a83d077dc417a",
+          "line": 490,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_7c71e1ee3ac1f8a04ec453df",
+          "line": 495,
+          "kind": "template",
+          "params": [
+            "chaptersToDelete.length"
+          ]
+        },
+        {
+          "key": "/source_18e687fc25360727bcc764f6",
+          "line": 540,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_8227924716df94c7eb91c4f7",
+          "line": 575,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": [
+        {
+          "line": 401,
+          "key": "/source_d45d28c163ced6a213db4364",
+          "reason": "nested-project-copy-parameter-requires-separate-consumer"
+        },
+        {
+          "line": 403,
+          "key": "/source_4ddea29e68a5cfb7c7838f0b",
+          "reason": "nested-project-copy-parameter-requires-separate-consumer"
+        },
+        {
+          "line": 464,
+          "key": "/source_23374e45415a2aa8cce006e2",
+          "reason": "nested-project-copy-parameter-requires-separate-consumer"
+        }
+      ]
+    },
+    {
+      "path": "src/components/outline/StoryArcPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_3dfc1072d3d4f3352e44c392",
+          "line": 242,
+          "kind": "template",
+          "params": [
+            "arc.name"
+          ]
+        },
+        {
+          "key": "/source_8b419ccfd7946b7829bd38fb",
+          "line": 244,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/project/ReferencePanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_d3431f3c433a8f2bbcd12502",
+          "line": 66,
+          "kind": "template",
+          "params": [
+            "ref.title"
+          ]
+        },
+        {
+          "key": "/source_8b419ccfd7946b7829bd38fb",
+          "line": 68,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/relations/CharacterRelationPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_ff7af608a28516a288dd55ab",
+          "line": 210,
+          "kind": "template",
+          "params": [
+            "result.written",
+            "result.receiptHash.slice(0, 12)"
+          ]
+        },
+        {
+          "key": "/source_d836b16c8641658316122b24",
+          "line": 249,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_d836b16c8641658316122b24",
+          "line": 271,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_0bf0cd802b69861f87388b81",
+          "line": 282,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": [
+        {
+          "line": 212,
+          "key": "/source_e83a322bce613ddadc008130",
+          "reason": "nested-project-copy-parameter-requires-separate-consumer"
+        },
+        {
+          "line": 251,
+          "key": "/source_9c4f09ba6639c19759380809",
+          "reason": "nested-project-copy-parameter-requires-separate-consumer"
+        },
+        {
+          "line": 273,
+          "key": "/source_9c4f09ba6639c19759380809",
+          "reason": "nested-project-copy-parameter-requires-separate-consumer"
+        },
+        {
+          "line": 284,
+          "key": "/source_5fedf9bc1c0eacfbb5aa968c",
+          "reason": "nested-project-copy-parameter-requires-separate-consumer"
+        }
+      ]
+    },
+    {
+      "path": "src/components/retrieval/RagLibraryPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_f3a9325405acad62d3feeacd",
+          "line": 150,
+          "kind": "template",
+          "params": [
+            "reason instanceof Error ? reason.message : String(reason)"
+          ]
+        },
+        {
+          "key": "/source_953edb83c2a00fcab379411d",
+          "line": 158,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_4c049ecfd78a9d995cc63219",
+          "line": 159,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_0f043ada47372e2a22ea1ed7",
+          "line": 160,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_cd2b63e766da4d70c2e4239d",
+          "line": 168,
+          "kind": "template",
+          "params": [
+            "cleared.chunks",
+            "cleared.summaries"
+          ]
+        },
+        {
+          "key": "/source_9619d77cba3487e75b5cd343",
+          "line": 170,
+          "kind": "template",
+          "params": [
+            "reason instanceof Error ? reason.message : String(reason)"
+          ]
+        }
+      ],
+      "skipped": [
+        {
+          "line": 146,
+          "key": "/source_689d7be347a135fb5c512053",
+          "reason": "non-string-concatenation-prefix"
+        }
+      ]
+    },
+    {
+      "path": "src/components/settings/AIConfigPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_1a9d953472f0167c399b0777",
+          "line": 159,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_701f9c5adbabe30b00ac6f9f",
+          "line": 161,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_12e47d532013d64e98504943",
+          "line": 168,
+          "kind": "template",
+          "params": [
+            "name"
+          ]
+        },
+        {
+          "key": "/source_8b419ccfd7946b7829bd38fb",
+          "line": 170,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_efd7b5bb6bbd031e068b7b70",
+          "line": 252,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_26118c8a60b81f5b759c89c0",
+          "line": 253,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_4eae0ee8610bfa5c28a0d167",
+          "line": 254,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_73573a6e4e01dbdc3366a418",
+          "line": 255,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_40b708713d403969071309fc",
+          "line": 315,
+          "kind": "template",
+          "params": [
+            "checkpoint.split"
+          ]
+        },
+        {
+          "key": "/source_5fda9726c46533bbe4e09152",
+          "line": 317,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_1a86d5eeb512273a808ffb97",
+          "line": 318,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_944b10b781ef0f7711ec4ef0",
+          "line": 319,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/settings/H86HumanReviewPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_961e915582a6117b020a6a6f",
+          "line": 185,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_a654cfe00d18a65861f68889",
+          "line": 186,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_f3de6398b1c81c67417e9b78",
+          "line": 187,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/settings/H86StoryArcEvalPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_4a88f724b39a596c89ec0bfc",
+          "line": 166,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_46ef4ab054e0bbfb10466e5a",
+          "line": 167,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_f3de6398b1c81c67417e9b78",
+          "line": 168,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/settings/HarnessEvalPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_4fd4f3916584d5467e9380b7",
+          "line": 406,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_d5b5d90badc486d6069a9a61",
+          "line": 407,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_f3de6398b1c81c67417e9b78",
+          "line": 408,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_eb716d8198b62e7531937787",
+          "line": 452,
+          "kind": "template",
+          "params": [
+            "split"
+          ]
+        },
+        {
+          "key": "/source_f58f6b6a76a9ef6f77738861",
+          "line": 453,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_50bd6d7e7e64274feecd1986",
+          "line": 454,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_c24c65107e9e154f53ba7c18",
+          "line": 529,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_5362ae5023f8c2e63932a885",
+          "line": 530,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_f3de6398b1c81c67417e9b78",
+          "line": 531,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/settings/RacesGatewayEvalPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_e3957748c74aa5a151cbefa9",
+          "line": 265,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_8866f02ac4f898e1225a5fe7",
+          "line": 266,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_06e9035c61992a2c174b6146",
+          "line": 267,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_215e853d69bb5f2b982b1335",
+          "line": 268,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/settings/UsageStatsPage.tsx",
+      "bindings": [
+        {
+          "key": "/source_a88f21eb57ae4aa91a6d3e70",
+          "line": 79,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_438b9267f6b2b69c00650bf1",
+          "line": 80,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/style/StyleCalibrationPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_af8b7cde49b86e03fa9a8384",
+          "line": 93,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_55065902372e8decb1a57309",
+          "line": 93,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_bc3a2c1325fb33d117b807cc",
+          "line": 110,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/style/StyleLearningPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_93783eebf93533e120431d83",
+          "line": 270,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_884a8c7500d740229059dd99",
+          "line": 271,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_8dfc5e51292c06073fccf196",
+          "line": 272,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/system/ImportDocPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_ebd5eab4b428241974902540",
+          "line": 169,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_f6afb68aace2519e1e325172",
+          "line": 169,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_f178e033a0573031d2fd1184",
+          "line": 171,
+          "kind": "template",
+          "params": [
+            "original.title",
+            "original.chapterCount",
+            "original.text.length.toLocaleString()"
+          ]
+        },
+        {
+          "key": "/source_34d7e4db4ff88dab5ba23622",
+          "line": 172,
+          "kind": "template",
+          "params": [
+            "original.chapterCount"
+          ]
+        },
+        {
+          "key": "/source_e33c3ad0c4d8f0fcd71e42bc",
+          "line": 173,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_60e42d8d33c0c3c2c8b080f4",
+          "line": 173,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_cf50b65e98e1f531105df13e",
+          "line": 178,
+          "kind": "template",
+          "params": [
+            "original.chapterCount"
+          ]
+        },
+        {
+          "key": "/source_d47b4b6008f78fffe8353e28",
+          "line": 187,
+          "kind": "template",
+          "params": [
+            "original.chapterCount"
+          ]
+        },
+        {
+          "key": "/source_5dfbfec0057081f4df407107",
+          "line": 276,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_2070376679b459cd9f1bf184",
+          "line": 354,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_ba90f3a378ee10afe037f5c1",
+          "line": 392,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_7df8537a907cb805e795cca5",
+          "line": 458,
+          "kind": "template",
+          "params": [
+            "error instanceof Error ? error.message : String(error)"
+          ]
+        },
+        {
+          "key": "/source_f3ff8b71099ad342864f9397",
+          "line": 469,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9fc679f297fea56fdba75c0f",
+          "line": 479,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_6897ee57ea5460dc64cdc5ca",
+          "line": 497,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_2070376679b459cd9f1bf184",
+          "line": 517,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_cdda617646935d006ad794f6",
+          "line": 536,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_402cd46af23d5aa64d830217",
+          "line": 566,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_362008bc6e7777dd897adaf2",
+          "line": 567,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9d2998cca51723193ae7d2f6",
+          "line": 568,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_e02e9f615cae5a8f099d5dc3",
+          "line": 578,
+          "kind": "template",
+          "params": [
+            "error instanceof Error ? error.message : String(error)"
+          ]
+        },
+        {
+          "key": "/source_83f613fa4309ff5d38dd9915",
+          "line": 584,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_71e545a9e9d6d77bb29faaea",
+          "line": 585,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_537d17f1c5313861fc1d1244",
+          "line": 586,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_67583b2a695681cae0f0781d",
+          "line": 624,
+          "kind": "template",
+          "params": [
+            "error instanceof Error ? error.message : String(error)"
+          ]
+        },
+        {
+          "key": "/source_0c9742e3be5231ecc3f64b97",
+          "line": 636,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_495a7c99719b09153c661728",
+          "line": 666,
+          "kind": "template",
+          "params": [
+            "result.imported",
+            "result.updated",
+            "result.skipped",
+            "detail"
+          ]
+        },
+        {
+          "key": "/source_ab429825cde982303196eeef",
+          "line": 668,
+          "kind": "template",
+          "params": [
+            "error instanceof Error ? error.message : String(error)"
+          ]
+        },
+        {
+          "key": "/source_42db826831e1baa40bf9f3e4",
+          "line": 711,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_1b049fe6c0d992929c894adc",
+          "line": 712,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_20964c8ed34f10d42e9b538d",
+          "line": 713,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9cf04128717455c1c9c6fcca",
+          "line": 722,
+          "kind": "template",
+          "params": [
+            "error instanceof Error ? error.message : String(error)"
+          ]
+        }
+      ],
+      "skipped": [
+        {
+          "line": 396,
+          "key": "/source_320776a5fddbea1daced0651",
+          "reason": "nested-project-copy-parameter-requires-separate-consumer"
+        },
+        {
+          "line": 418,
+          "key": "/source_320776a5fddbea1daced0651",
+          "reason": "nested-project-copy-parameter-requires-separate-consumer"
+        }
+      ]
+    },
+    {
+      "path": "src/components/system/VersionHistoryPanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_9eded1887c1bdd5c198cc41a",
+          "line": 48,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_94478b2a830a5cd8117c2812",
+          "line": 56,
+          "kind": "template",
+          "params": [
+            "label"
+          ]
+        },
+        {
+          "key": "/source_1b80afeef42eabf622da3b59",
+          "line": 57,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_330098304ba15460c747ca8c",
+          "line": 58,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_283a6e42bfd998c2a78e1c7e",
+          "line": 66,
+          "kind": "template",
+          "params": [
+            "e instanceof Error ? e.message : String(e)"
+          ]
+        },
+        {
+          "key": "/source_f51a6763af550cd950b022ea",
+          "line": 74,
+          "kind": "template",
+          "params": [
+            "label"
+          ]
+        },
+        {
+          "key": "/source_8b419ccfd7946b7829bd38fb",
+          "line": 76,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/text-game/AdventureGamePlayer.tsx",
+      "bindings": [
+        {
+          "key": "/source_53000b7b86f3d7212946a867",
+          "line": 662,
+          "kind": "template",
+          "params": [
+            "title"
+          ]
+        },
+        {
+          "key": "/source_9eafd7be0844578763d83c38",
+          "line": 662,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_8b419ccfd7946b7829bd38fb",
+          "line": 662,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/text-game/AvgGamePlayer.tsx",
+      "bindings": [
+        {
+          "key": "/source_9b4797377aa80b146bd15c38",
+          "line": 483,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_a09859a2e8dd228091df4479",
+          "line": 483,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9e6d9acc0f25eaaf0c07d07e",
+          "line": 483,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldLauncher.tsx",
+      "bindings": [
+        {
+          "key": "/source_ed313ab2c9240896db16fc17",
+          "line": 132,
+          "kind": "template",
+          "params": [
+            "title"
+          ]
+        },
+        {
+          "key": "/source_772b40e2f349fd81d47c035a",
+          "line": 133,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9e6d9acc0f25eaaf0c07d07e",
+          "line": 134,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgRuntimePanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_6440eb3127298a82364d8ce4",
+          "line": 81,
+          "kind": "template",
+          "params": [
+            "selected.title"
+          ]
+        },
+        {
+          "key": "/source_0889770956ebc42d795af0d0",
+          "line": 82,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9e6d9acc0f25eaaf0c07d07e",
+          "line": 83,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/world-engine/WorldDerivationActions.tsx",
+      "bindings": [
+        {
+          "key": "/source_8aa0e15210b3c772b54de7b4",
+          "line": 41,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_59e5b5ecc840493bc5a5debf",
+          "line": 41,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_0850eeebeb409f0c33bd7f69",
+          "line": 43,
+          "kind": "template",
+          "params": [
+            "profile"
+          ]
+        },
+        {
+          "key": "/source_c0972f95904dec07f7ebc5ac",
+          "line": 44,
+          "kind": "template",
+          "params": [
+            "profile"
+          ]
+        },
+        {
+          "key": "/source_c80dce5635d4c23bc19aa0f0",
+          "line": 45,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_a073a9f74815aa6cc8385eea",
+          "line": 45,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "bindings": [
+        {
+          "key": "/source_ded46d5bb1d3e969ed2e2d9a",
+          "line": 130,
+          "kind": "template",
+          "params": [
+            "selectedRevision.revision"
+          ]
+        },
+        {
+          "key": "/source_26968fc68e469c1dae708206",
+          "line": 131,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_aa3f9670981f679147af7888",
+          "line": 132,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/pages/LongformLibraryPage.tsx",
+      "bindings": [
+        {
+          "key": "/source_1ed49b2e1450f8e0bc8ba521",
+          "line": 95,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_850038b16bdb9bf08102b7ea",
+          "line": 95,
+          "kind": "template",
+          "params": [
+            "String(cause)"
+          ]
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "path": "src/pages/TtrpgPage.tsx",
+      "bindings": [
+        {
+          "key": "/source_becd1218a8cf77ab19b4f4cf",
+          "line": 351,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_1fe4c3e87c57e2767d3b73d0",
+          "line": 351,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_9e78e1f7086d454379286e8a",
+          "line": 352,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_0c304aceb96513c6d32bfbeb",
+          "line": 352,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_98dcb63eec66feda1990bb59",
+          "line": 625,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_76e46ae7b89f426963102017",
+          "line": 626,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_eb6ffc408dd24268e9acf5c4",
+          "line": 627,
+          "kind": "string",
+          "params": []
+        },
+        {
+          "key": "/source_ce91d01f07b01b85a6fe4ebc",
+          "line": 627,
+          "kind": "string",
+          "params": []
+        }
+      ],
+      "skipped": []
+    }
+  ],
+  "remaining": [
+    "Finish remaining UI fixed metadata,helper/state consumers and complete built-in instructions.",
+    "Canonical metadata with localized consumers still needs exact manifest/source-disposition reconciliation.",
+    "All remaining clients,players,42media items,locale-sensitive rule review and full acceptance remain in the active goal."
+  ],
+  "apiPlanLineBasis": "baseCommit source positions; current positions are in the reconciled full source index",
+  "evidenceLogs": [
+    {
+      "name": "final-focused-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "coercion.json",
+      "sha256": "d4842333ab996d9ca58f9bf132164549758dedc63a0f895ef5221b578b9ef3e5"
+    },
+    {
+      "name": "final-test-types-v2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ui-tests-v3.log",
+      "sha256": "38e976954e49727d3a155d38fe25d9a4eccbe92234bca15b73f0f76afe5b7270"
+    },
+    {
+      "name": "downstream-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "source-reconciliation-final.log",
+      "sha256": "b8a656fb12c323e57ab78ede231360b2c125ac6f5bcd21dfa2053eebad74d14e"
+    },
+    {
+      "name": "lint-v2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "source-gate.log",
+      "sha256": "fce510f8f55423727ba335933638eed8e7b5369ca9ceb5f068787156e8991b1d"
+    },
+    {
+      "name": "diagnostic-downstream.log",
+      "sha256": "bdad62d87e64d0d64b04aa181a3fd84c3e6d00abb3dc6538886295d7c197091a"
+    },
+    {
+      "name": "types-v2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "projection-v2.log",
+      "sha256": "e24042b0750d294de73fb56f3edab3c764651e891c88d76d2c818ff61647876a"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import type {
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from './prompt-engine'
 import { extractJSON } from './adapters/import-adapter'
+import type { LangCode } from '../../i18n/catalog'
 
 // ── 类型 ────────────────────────────────────────────────────────────────
 
@@ -137,14 +138,15 @@ export function buildInspirationReverseMultiWorldPrompt(
   genres: string,
   inspiration: string,
   userHint?: string,
+  locale: LangCode = 'zh-CN',
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('inspiration.reverse.multiworld')
+  const tpl = usePromptStore.getState().getActive('inspiration.reverse.multiworld', locale)
   const { messages } = renderPrompt(tpl, {
     projectName,
     genres,
     inspiration,
     userHint: userHint || '',
-  })
+  }, { locale })
   return messages
 }
 
@@ -202,14 +204,15 @@ export function buildInspirationReversePrompt(
   genres: string,
   inspiration: string,
   userHint?: string,
+  locale: LangCode = 'zh-CN',
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('inspiration.reverse')
+  const tpl = usePromptStore.getState().getActive('inspiration.reverse', locale)
   const { messages } = renderPrompt(tpl, {
     projectName,
     genres,
     inspiration,
     userHint: userHint || '',
-  })
+  }, { locale })
   return messages
 }
 

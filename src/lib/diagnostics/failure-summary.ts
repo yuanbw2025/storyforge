@@ -1,7 +1,8 @@
+import { documentationUrl } from '../../i18n/document-links'
+import type { LangCode } from '../../i18n/catalog'
 import { parseDiagnosticDetails, type DiagnosticDetails } from './diagnostic-context'
 /** Small, content-free handoff shared by the application and the official form. */
 export const FAILURE_REPORT_FRAGMENT = '#storyforge-report='
-export const FAILURE_FEEDBACK_URL = 'https://docs.storyforge-lab.com/feedback/bug'
 export const FAILURE_SOURCES = ['react', 'window.error', 'unhandledrejection', 'bootstrap', 'launcher', 'native'] as const
 export type FailureSource = typeof FAILURE_SOURCES[number]
 const ERROR_NAMES = new Set(['Error', 'TypeError', 'RangeError', 'ReferenceError', 'SyntaxError', 'URIError', 'EvalError', 'AggregateError', 'NetworkError', 'QuotaExceededError', 'SecurityError', 'AbortError', 'InvalidStateError', 'UnknownError', 'VersionError', 'DataCloneError', 'ConstraintError', 'DataError', 'NotFoundError', 'NotReadableError', 'TimeoutError', 'OperationError', 'NotAllowedError', 'OpenFailedError', 'UpgradeError', 'SchemaError', 'MissingAPIError', 'BulkError', 'ModifyError', 'TransactionInactiveError', 'ReadOnlyError', 'DatabaseClosedError', 'NativeCrash', 'NativeOutOfMemory', 'NativeUnresponsive', 'NativeInterrupted'])
@@ -76,13 +77,14 @@ export function parseFailureSummary(value: unknown): FailureSummary | null {
     errors: row.errors.map(item => parseFailureEvent(item)).filter((item): item is FailureEvent => !!item), launcher }
 }
 
-export function failureFeedbackLink(summary: FailureSummary): string {
+export function failureFeedbackLink(summary: FailureSummary, locale: LangCode): string {
+  const url = documentationUrl(locale, 'feedback/bug')
   const safe = parseFailureSummary(summary)
-  if (!safe) return FAILURE_FEEDBACK_URL
+  if (!safe) return url
   // Keep the URL bounded even when a long session accumulated many failures.
   // Public URL handoff retains its original small contract; extended details stay private.
   safe.errors = safe.errors.slice(-5).map(({ details: _, ...error }) => ({ ...error, frames: error.frames.slice(0, 3) }))
-  return FAILURE_FEEDBACK_URL + FAILURE_REPORT_FRAGMENT + encodeURIComponent(JSON.stringify(safe))
+  return url + FAILURE_REPORT_FRAGMENT + encodeURIComponent(JSON.stringify(safe))
 }
 
 export function readFailureHandoff(hash: string): FailureSummary | null {

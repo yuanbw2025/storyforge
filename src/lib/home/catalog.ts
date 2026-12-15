@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { Project, Work, World, AgentRunRecord, WorkStatus } from '../types'
 import { effectiveWorkKind, effectiveNovelProfile } from '../workspace/work-kind'
@@ -37,7 +38,7 @@ export async function openHomeWork(row: HomeWork, assertCommitAuthority?: Parame
  boundary?: Parameters<typeof switchActiveWork>[3]): Promise<void> {
  await flushPendingEditsV1()
  const current=await db.works.get(row.work.id!)
- if(!current||current.code!==row.work.code||current.projectId!==row.project.id||current.worldId!==row.world.id)throw new Error('作品已经变化或被移除，请刷新后重试。')
+ if(!current||current.code!==row.work.code||current.projectId!==row.project.id||current.worldId!==row.world.id)throw new SfProjectCopyError("/source_2ab2b8f580c322905268b823", '作品已经变化或被移除，请刷新后重试。')
  await switchActiveWork(current.projectId,current.id!,assertCommitAuthority,boundary)
  await useProjectStore.getState().loadProjects()
 }
@@ -55,8 +56,8 @@ export function matchesHomeTaskFilter(run: AgentRunRecord, filter: string) {
   return ['completed', 'cancelled'].includes(run.status)
 }
 
-export function runSummary(run:AgentRunRecord){
- try{const contract=JSON.parse(run.contractJson);return {title:typeof contract.objective==='string'?contract.objective:'创作任务',contract}}catch{return {title:'运行记录损坏',contract:null}}
+export function runSummary(run:AgentRunRecord, labels={missingObjective:'创作任务',invalidRecord:'运行记录损坏'}){
+ try{const contract=JSON.parse(run.contractJson);return {title:typeof contract.objective==='string'?contract.objective:labels.missingObjective,contract}}catch{return {title:labels.invalidRecord,contract:null}}
 }
 const RESUME_KEY='storyforge.home.resume.v1'
 export function rememberHomeWork(row:HomeWork,path:string){

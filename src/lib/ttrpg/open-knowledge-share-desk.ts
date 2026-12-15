@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { FormalTtrpgCommandEnvelope } from './runtime-commands'
 type CommitAuthority = FormalTtrpgCommandEnvelope['assertCurrentCommit']
 import { assertTtrpgOpenKnowledgeSourceCompatibleV1 } from './open-release-compatibility'
@@ -26,7 +28,7 @@ export async function projectTtrpgOpenClueSharingV1(loaded: TtrpgOpenConsultatio
     if (source.identityGrant || source.audience === 'gm-only' || source.audience !== 'public' && !source.recipientActorKeys.includes(actor.actorKey)) continue
     const origin = ttrpgOpenKnowledgeDiscoveryOriginV1(runtime, source)
     const fields = ttrpgOpenEvidenceFieldsV1(ttrpgOpenSituationCatalogV1(origin.frozenContent.campaign, run).validationView, source.evidenceRef)
-    if (source.publicFieldsHash !== await hash(fields)) p.fail('原线索字段与实际发现记录不一致，请核对原进度')
+    if (source.publicFieldsHash !== await hash(fields)) p.fail(new SfForwardedCopy("/source_1ce5bffd36103a05ccedfd66",'原线索字段与实际发现记录不一致，请核对原进度'))
     sources.push({ actorKey: actor.actorKey, actorName: actor.name, knowledgeKey: source.knowledgeKey, ...fields, reliability: source.reliability })
   }
   return { canShare: ttrpgOpenConsultationAvailabilityV1(loaded, viewerKey).canShare,
@@ -44,9 +46,9 @@ export async function prepareTtrpgOpenClueShareV1(input: TtrpgOpenConsultationIn
   submissionKey: string; actorKey: string; sourceKnowledgeKey: string; audience: TtrpgOpenKnowledgeShareRequestV1['audience']; recipientActorKeys: string[]
 }): Promise<TtrpgOpenClueShareReviewV1> {
   const loaded = await loadTtrpgOpenConsultationStateV1(input), page = await projectTtrpgOpenClueSharingV1(loaded, input.viewerKey)
-  if (!page.canShare) p.fail('请先完成原结算并进入本人的普通咨询与交流窗口')
+  if (!page.canShare) p.fail(new SfForwardedCopy("/source_90f4c9e9e5414924df59f3b3",'请先完成原结算并进入本人的普通咨询与交流窗口'))
   const visible = page.sources.find(row => row.actorKey === input.actorKey && row.knowledgeKey === input.sourceKnowledgeKey)
-  if (!visible) p.fail('请选择本人有权读取和分享的实际线索')
+  if (!visible) p.fail(new SfForwardedCopy("/source_f79b347fbfd258c0842b3f55",'请选择本人有权读取和分享的实际线索'))
   const source = loaded.runtime.openRun!.knowledge.find(row => row.knowledgeKey === visible.knowledgeKey)!
   const request = parseTtrpgOpenKnowledgeShareRequestV1({ actorKey: input.actorKey, sourceKnowledgeKey: input.sourceKnowledgeKey,
     audience: input.audience, recipientActorKeys: [...input.recipientActorKeys].sort(), publicFieldsHash: source.publicFieldsHash })
@@ -65,13 +67,13 @@ export async function prepareTtrpgOpenClueShareV1(input: TtrpgOpenConsultationIn
 export async function confirmTtrpgOpenClueShareV1(input: TtrpgOpenConsultationInputV1 & {
   review: TtrpgOpenClueShareReviewV1; decision: 'share-this-exact-clue-with-these-recipients'
 }, assertCurrentCommit?: CommitAuthority) {
-  p.literal(input.decision, 'share-this-exact-clue-with-these-recipients', 'clue sharing confirmation')
+  p.literal(input.decision, 'share-this-exact-clue-with-these-recipients', new SfForwardedCopy2("/source_3946f694e6010e95af179189",'clue sharing confirmation'))
   const saved = reviews.get(input.review)
-  if (!saved || saved.body !== stable(input.review) || stable(saved.input) !== stable({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey })) p.fail('请在本人页面重新审阅线索和接收者；复制或刷新不保留待确认权限')
+  if (!saved || saved.body !== stable(input.review) || stable(saved.input) !== stable({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey })) p.fail(new SfForwardedCopy("/source_e0b7fc453253e714c27d0855",'请在本人页面重新审阅线索和接收者；复制或刷新不保留待确认权限'))
   const loaded = await loadTtrpgOpenConsultationStateV1(input)
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, saved.envelope.commandId]).first()
   if (!prior && (loaded.state.lastSequence !== saved.envelope.baseSequence || loaded.stateHash !== saved.envelope.baseStateHash
-    || !ttrpgOpenConsultationAvailabilityV1(loaded, input.viewerKey).canShare)) p.fail('原线索审阅基线已变化，请重新读取并审阅')
+    || !ttrpgOpenConsultationAvailabilityV1(loaded, input.viewerKey).canShare)) p.fail(new SfForwardedCopy("/source_66974a61b0a6ee1f4fe6c95b",'原线索审阅基线已变化，请重新读取并审阅'))
   await loaded.assertCurrent()
   return shareTtrpgOpenKnowledgeV1({ ...saved.envelope, assertCurrentCommit, viewerKey: input.viewerKey, request: saved.request, confirmationHash: saved.confirmationHash })
 }

@@ -1,3 +1,13 @@
+import { WorkshopUiErrorV1, workshopUiTranslatorV1 } from '../../i18n/outline-workshop-ui-source'
+import { workshopUiPartsV1, workshopFailureTextV1, workshopStagePresentationV1, type WorkshopFailureV1 } from '../../i18n/outline-workshop-ui'
+import { withWorkshopIssuePresentationV1 } from '../../lib/outline/workshop-presentation'
+import { formatNumber } from '../../i18n/format'
+import MasterFailure from '../agent/MasterFailure'
+import WorkshopQualityFeedback from './WorkshopQualityFeedback'
+import { getLang, useTranslation } from '../../i18n'
+import { captureOutlineWorkshopInstructionsV1 } from '../../i18n/outline-workshop'
+import { outlineWorkshopTranslatorV1, type OutlineWorkshopInstructionsV1 } from '../../i18n/outline-workshop-source'
+import type { LangCode } from '../../i18n/catalog'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import {
@@ -25,7 +35,6 @@ import {
   evaluateWorkshopQuality,
   extractWorkshopSceneNarrative,
   formatWorkshopCanonCatalog,
-  OUTLINE_WORKSHOP_STAGE_META,
   OUTLINE_WORKSHOP_STAGES,
   outlineWorkshopModelCategory,
   rewindWorkshopArtifacts,
@@ -75,11 +84,21 @@ interface Props {
 type Attempts = Partial<Record<OutlineWorkshopStage, string[]>>
 
 interface WorkshopEvidence {
+  locale: LangCode
+  instructions: OutlineWorkshopInstructionsV1
   assembled: AssembleContextResult
   heldItems: HeldItemProjection[]
   cognition: CognitionAuditSnapshot
   canonFacts: TemporalFact[]
   source: WorkspaceContentRevisionVectorV1 | null
+}
+
+interface PreparedWorkshop {
+  prepared: PreparedGenerationNode
+  node: ReturnType<typeof createOutlineWorkshopNode>
+  stage: OutlineWorkshopStage
+  evidence: WorkshopEvidence
+  generatedDraft: string
 }
 
 export default function ChapterOutlineWorkshop({
@@ -91,6 +110,7 @@ export default function ChapterOutlineWorkshop({
   onAdopt,
   onClose,
 }: Props) {
+  const { lang } = useTranslation(), u = workshopUiTranslatorV1(lang), stageMeta = workshopStagePresentationV1(lang)
   const ai = useAIStream()
   const stopAIRef = useRef(ai.stop)
   stopAIRef.current = ai.stop
@@ -99,18 +119,18 @@ export default function ChapterOutlineWorkshop({
   const runRef = useRef(0)
   const [evidence, setEvidence] = useState<WorkshopEvidence | null>(null)
   const [initializing, setInitializing] = useState(true)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<WorkshopFailureV1 | null>(null)
   const [activeStage, setActiveStage] = useState<OutlineWorkshopStage>('scan')
   const [artifacts, setArtifacts] = useState<OutlineWorkshopArtifacts>({})
   const [draft, setDraft] = useState('')
   const [attempts, setAttempts] = useState<Attempts>({})
   const [running, setRunning] = useState(false)
   const [transparentMode, setTransparentMode] = useState(false)
-  const [promptPreview, setPromptPreview] = useState<PreparedGenerationNode | null>(null)
+  const [promptPreview, setPromptPreview] = useState<PreparedWorkshop | null>(null)
   const [lastInputTokens, setLastInputTokens] = useState(0)
   const [quality, setQuality] = useState<WorkshopQualityEvaluation | null>(null)
   const [adopting, setAdopting] = useState(false)
-  const [editedPrompt, setEditedPrompt] = useState<{ prepared: PreparedGenerationNode; messages: PreparedGenerationNode['messages'] } | null>(null)
+  const [editedPrompt, setEditedPrompt] = useState<{ prepared: PreparedWorkshop; messages: PreparedGenerationNode['messages'] } | null>(null)
   const adoptionLock = useRef(false)
   const session = useRef<Omit<MountedOutlineWorkshop, 'scope' | 'nodeId' | 'instanceId'> | null>(null)
 
@@ -119,61 +139,66 @@ export default function ChapterOutlineWorkshop({
       .find(entry => entry.outlineNode.id === chapter.id)?.worldGroupId ?? null
   ), [chapter.id, nodes])
 
+  const readEvidence = useCallback(async (locale: LangCode): Promise<WorkshopEvidence> => {
+    if (chapter.id == null || project.id == null) throw new WorkshopUiErrorV1('errorIdentity')
+    const captureSource = () => scope ? captureWorkspaceContentRevisionV1({ scope, worldGroupId }).catch(() => null) : null
+    const source = await captureSource()
+    const instructions = await captureOutlineWorkshopInstructionsV1(locale)
+    const [assembled, heldItems, cognition, canonFacts] = await Promise.all([
+      assembleContext({
+        locale,
+        projectId: project.id,
+        scope,
+        worldGroupId,
+        outlineNodeId: chapter.id,
+        modelConfig: aiConfig, provider: aiConfig.provider,
+        model: aiConfig.model,
+        sourceKeys: [
+          'chapterOutline',
+          'storyCore',
+          'activeNarrativeBlueprint',
+          'characterDrivenPlan',
+          'characters',
+          'foreshadows',
+          'storyArcs',
+          'storylineProgress',
+          'worldview',
+          'powerSystem',
+          'cultivationProgress',
+          'creativeRules',
+          'worldRules',
+          'historical',
+          'locations',
+          'canonAssertions',
+          'characterKnowledge',
+          'heldItems',
+        ],
+      }),
+      readProjectHeldItems(project.id, null, worldGroupId, null, chapter.id, scope),
+      readCognitionAuditSnapshot(project.id, null, worldGroupId, chapter.id, scope),
+      readCanonAssertions(project.id, worldGroupId, scope),
+    ])
+    const stableSource = source && source.vectorHash === (await captureSource())?.vectorHash ? source : null
+    return { assembled, heldItems, cognition, canonFacts, locale, instructions, source: stableSource }
+  }, [aiConfig, chapter.id, project.id, scope, worldGroupId])
+
   const initialize = useCallback(async () => {
     if (chapter.id == null || project.id == null) return
     const requestId = requestRef.current + 1
     requestRef.current = requestId
     setInitializing(true)
-    setError('')
+    setError(null)
     setEvidence(null)
     try {
-      const captureSource = () => scope ? captureWorkspaceContentRevisionV1({ scope, worldGroupId }).catch(() => null) : null
-      const source = await captureSource()
-      const [assembled, heldItems, cognition, canonFacts] = await Promise.all([
-        assembleContext({
-          projectId: project.id,
-          scope,
-          worldGroupId,
-          outlineNodeId: chapter.id,
-          modelConfig: aiConfig, provider: aiConfig.provider,
-          model: aiConfig.model,
-          sourceKeys: [
-            'chapterOutline',
-            'storyCore',
-            'activeNarrativeBlueprint',
-            'characterDrivenPlan',
-            'characters',
-            'foreshadows',
-            'storyArcs',
-            'storylineProgress',
-            'worldview',
-            'powerSystem',
-            'cultivationProgress',
-            'creativeRules',
-            'worldRules',
-            'historical',
-            'locations',
-            'canonAssertions',
-            'characterKnowledge',
-            'heldItems',
-          ],
-        }),
-        readProjectHeldItems(project.id, null, worldGroupId, null, chapter.id, scope),
-        readCognitionAuditSnapshot(project.id, null, worldGroupId, chapter.id, scope),
-        readCanonAssertions(project.id, worldGroupId, scope),
-      ])
-      if (requestRef.current !== requestId) return
-      // A revision is required for externally approved actions. Opening the
-      // original local view does not depend on producing that proof.
-      const stableSource = source && source.vectorHash === (await captureSource())?.vectorHash ? source : null
-      if (requestRef.current === requestId) setEvidence({ assembled, heldItems, cognition, canonFacts, source: stableSource })
+      const loaded = await readEvidence(getLang())
+      if (requestRef.current === requestId) setEvidence(loaded)
     } catch (reason) {
       if (requestRef.current !== requestId) return
-      setError(reason instanceof Error ? reason.message : '未知错误')
+      setError({ cause: reason, fallback: 'failedLoad' })
     } finally {
       if (requestRef.current === requestId) setInitializing(false)
     }
-  }, [aiConfig, chapter.id, project.id, scope, worldGroupId])
+  }, [chapter.id, project.id, readEvidence])
 
   useEffect(() => {
     void initialize()
@@ -184,6 +209,37 @@ export default function ChapterOutlineWorkshop({
     }
   }, [initialize])
 
+  // The mounted-session API prepares synchronously. Share its pending read
+  // with a local click, keeping the click's language even if the UI changes.
+  const pendingRead = useRef<{
+    basis: WorkshopEvidence; locale: LangCode; result: Promise<WorkshopEvidence>
+  } | null>(null)
+  const refreshEvidence = useCallback((basis: WorkshopEvidence, locale: LangCode) => {
+    const pending = pendingRead.current
+    if (pending?.basis === basis && pending.locale === locale) return pending.result
+    const result: Promise<WorkshopEvidence> = readEvidence(locale).then(loaded => {
+      const unchanged = loaded.source?.vectorHash === basis.source?.vectorHash
+      return unchanged ? loaded : { ...loaded, source: null }
+    }).finally(() => {
+      if (pendingRead.current?.result === result) pendingRead.current = null
+    })
+    pendingRead.current = { basis, locale, result }
+    return result
+  }, [readEvidence])
+  useEffect(() => {
+    if (!scope || !evidence || evidence.locale === lang || running || adopting || promptPreview) return
+    let active = true
+    void refreshEvidence(evidence, lang).then(loaded => {
+      if (active) setEvidence(loaded)
+    }).catch(reason => {
+      if (active) {
+        setEvidence(null)
+        setError({ cause: reason, fallback: 'failedLoad' })
+      }
+    })
+    return () => { active = false }
+  }, [adopting, evidence, lang, promptPreview, refreshEvidence, running, scope])
+
   const generatedDraft = useMemo(() => (
     ['scan', 'motivation', 'collision']
       .flatMap(stage => artifacts[stage as OutlineWorkshopStage]?.trim() ?? [])
@@ -193,54 +249,56 @@ export default function ChapterOutlineWorkshop({
   const evaluate = useCallback((
     raw: string,
     draftText = generatedDraft,
+    validationEvidence = evidence,
   ): WorkshopQualityEvaluation => {
-    if (!evidence) return {
+    if (!validationEvidence) return {
       gate: {
         status: 'blocked',
-        issues: [{ code: 'evidence-missing', message: '校验证据尚未准备完成。' }],
+        issues: [withWorkshopIssuePresentationV1({ code: 'evidence-missing', message: workshopUiTranslatorV1('zh-CN')('errorEvidence') }, { kind: 'evidence' })],
       },
       advisories: [],
     }
     return evaluateWorkshopQuality({
       raw,
       generatedDraft: draftText,
-      heldItems: evidence.heldItems,
+      heldItems: validationEvidence.heldItems,
       knownCharacterNames: characters.map(character => character.name),
-      cognition: evidence.cognition,
-      canonFacts: evidence.canonFacts,
+      cognition: validationEvidence.cognition,
+      canonFacts: validationEvidence.canonFacts,
     })
   }, [characters, evidence, generatedDraft])
 
-  const buildNode = useCallback((stage: OutlineWorkshopStage, prepareDispatch?: Parameters<typeof createOutlineWorkshopNode>[0]['prepareDispatch']) => {
-    if (project.id == null || chapter.id == null) throw new Error('章节身份缺失。')
+  const buildNode = useCallback((stage: OutlineWorkshopStage, validationEvidence: WorkshopEvidence, prepareDispatch?: Parameters<typeof createOutlineWorkshopNode>[0]['prepareDispatch']) => {
+    if (project.id == null || chapter.id == null) throw new WorkshopUiErrorV1('errorIdentity')
     return createOutlineWorkshopNode({
       stage,
       projectId: project.id,
       chapterIdentity: chapter.id,
       ai,
+      instructions: validationEvidence.instructions,
       prepareDispatch,
       qualityGate: stage === 'quality'
-        ? output => evaluate(output).gate
+        ? output => evaluate(output, generatedDraft, validationEvidence).gate
         : undefined,
     })
-  }, [ai, chapter.id, evaluate, project.id])
+  }, [ai, chapter.id, evaluate, project.id, generatedDraft])
 
   const runPrepared = useCallback(async (
-    prepared: PreparedGenerationNode,
-    messages = prepared.messages,
+    snapshot: PreparedWorkshop,
+    messages = snapshot.prepared.messages,
     control?: OutlineWorkshopModelControl,
   ) => {
     if (control?.signal.aborted) return 'cancelled' as const
     const runId = runRef.current + 1
     runRef.current = runId
-    const runningStage = activeStage
+    const runningStage = snapshot.stage
     setPromptPreview(null)
     setRunning(true)
     setDraft('')
     setQuality(null)
-    setError('')
+    setError(null)
     ai.reset()
-    ai.setOperation(`outline.workshop.${activeStage}`)
+    ai.setOperation(`outline.workshop.${runningStage}`)
     const stop = () => ai.stop()
     const writeView = (update: () => void) => { if (control) flushSync(update); else update() }
     const restoreView = () => writeView(() => { setDraft(draft); setPromptPreview(promptPreview) })
@@ -263,8 +321,8 @@ export default function ChapterOutlineWorkshop({
     control?.signal.addEventListener('abort', stop, { once: true })
     try {
       const result = await runGenerationNode(
-        buildNode(runningStage, prepareDispatch),
-        prepared,
+        control ? buildNode(runningStage, snapshot.evidence, prepareDispatch) : snapshot.node,
+        snapshot.prepared,
         { messages },
       )
       if (runRef.current !== runId || control?.signal.aborted) return dispatchAllowed ? 'needs_verification' as const : 'cancelled' as const
@@ -279,46 +337,54 @@ export default function ChapterOutlineWorkshop({
           [runningStage]: [...(current[runningStage] ?? []), result.output]
             .filter((value, index, values) => value.trim() && values.indexOf(value) === index),
         }))
-        if (runningStage === 'quality') setQuality(evaluate(result.output))
+        if (runningStage === 'quality') setQuality(evaluate(result.output, snapshot.generatedDraft, snapshot.evidence))
       })
       return 'candidate_ready' as const
     } catch (reason) {
       if (runRef.current !== runId || control?.signal.aborted) return dispatchAllowed ? 'needs_verification' as const : 'cancelled' as const
       if (control && !dispatchAllowed) restoreView()
-      writeView(() => setError(reason instanceof Error ? reason.message : '节点执行失败'))
+      writeView(() => setError({ cause: reason, fallback: 'failedNode' }))
       return dispatchAllowed ? 'needs_verification' as const : 'failed' as const
     } finally {
       control?.signal.removeEventListener('abort', stop)
       if (runRef.current === runId) writeView(() => setRunning(false))
     }
-  }, [activeStage, ai, buildNode, draft, evaluate, promptPreview])
+  }, [ai, buildNode, draft, evaluate, promptPreview, project.id])
 
-  const prepareCurrent = () => {
-    if (!evidence || chapter.id == null) throw Error('校验证据尚未准备完成。')
-    return prepareGenerationNode(buildNode(activeStage), {
+  const prepareCurrent = (loaded = evidence, locale = getLang()): PreparedWorkshop => {
+    if (!loaded || chapter.id == null || loaded.locale !== locale) throw new WorkshopUiErrorV1('errorEvidence')
+    const stage = activeStage, capturedArtifacts = { ...artifacts }
+    const t = outlineWorkshopTranslatorV1(loaded.instructions)
+    const node = buildNode(stage, loaded)
+    const prepared = prepareGenerationNode(node, {
       chapterTitle: chapter.title,
       chapterSummary: chapter.summary || '',
-      assembled: evidence.assembled,
-      artifacts,
-      cognitionCatalog: formatCognitionCatalog(evidence.cognition.catalog),
-      canonCatalog: formatWorkshopCanonCatalog(evidence.canonFacts),
+      assembled: loaded.assembled,
+      artifacts: capturedArtifacts,
+      cognitionCatalog: formatCognitionCatalog(loaded.cognition.catalog, { heading: t('cognitionHeading') }),
+      canonCatalog: formatWorkshopCanonCatalog(loaded.canonFacts, t('canonHeading')),
     })
+    return { prepared, node, stage, evidence: loaded, generatedDraft }
   }
 
-  const generateCurrent = () => {
+  const generateCurrent = async () => {
+    if (!evidence || chapter.id == null || running || adopting) return
+    const locale = getLang()
+    const preparationId = ++runRef.current
+    setRunning(true)
+    setError(null)
     try {
-      const prepared = prepareCurrent()
-      setLastInputTokens(prepared.messages.reduce(
-        (sum, message) => sum + estimateTokens(message.content),
-        0,
-      ))
-      if (transparentMode) {
-        setPromptPreview(prepared)
-        return
-      }
-      void runPrepared(prepared)
+      const loaded = evidence.locale === locale ? evidence : await refreshEvidence(evidence, locale)
+      if (runRef.current !== preparationId) return
+      setEvidence(loaded)
+      const snapshot = prepareCurrent(loaded, locale)
+      setLastInputTokens(snapshot.prepared.messages.reduce((sum, message) => sum + estimateTokens(message.content), 0))
+      if (transparentMode) setPromptPreview(snapshot)
+      else await runPrepared(snapshot)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '无法准备当前节点')
+      if (runRef.current === preparationId) setError({ cause: reason, fallback: 'failedPrepare' })
+    } finally {
+      if (runRef.current === preparationId) setRunning(false)
     }
   }
 
@@ -340,7 +406,7 @@ export default function ChapterOutlineWorkshop({
       }
       return true
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '无法确认当前节点')
+      setError({ cause: reason, fallback: 'failedConfirm' })
       return false
     }
   }
@@ -393,7 +459,7 @@ export default function ChapterOutlineWorkshop({
     if (running || adopting) return false
     if (edit.kind === 'retry-source' && !evidence && !initializing) { void initialize(); return true }
     if (edit.kind === 'set-transparent' && edit.enabled !== transparentMode) { setTransparent(edit.enabled); return true }
-    if (edit.kind === 'preview-prompt' && transparentMode && evidence && !promptPreview) { generateCurrent(); return true }
+    if (edit.kind === 'preview-prompt' && transparentMode && evidence?.locale === lang && !promptPreview) { void generateCurrent(); return true }
     if (edit.kind === 'dismiss-prompt' && promptPreview) { setPromptPreview(null); return true }
     if (edit.kind === 'rewind' && OUTLINE_WORKSHOP_STAGES.indexOf(edit.stage) < OUTLINE_WORKSHOP_STAGES.indexOf(activeStage)) {
       rewindTo(edit.stage)
@@ -411,12 +477,14 @@ export default function ChapterOutlineWorkshop({
 
   useLayoutEffect(() => {
     const currentPrompt = promptPreview && editedPrompt?.prepared === promptPreview
-      ? { ...promptPreview, messages: editedPrompt.messages } : promptPreview
+      ? { ...promptPreview.prepared, messages: editedPrompt.messages } : promptPreview?.prepared ?? null
     session.current = {
       read: () => ({ stage: activeStage, artifacts, attempts, draft, prompt: currentPrompt, transparent: transparentMode,
-        initializing, busy: running || adopting, ready: evidence != null, quality: quality?.gate.status ?? null,
+        initializing, busy: running || adopting, ready: evidence != null && Boolean(promptPreview || evidence.locale === lang), quality: quality?.gate.status ?? null,
         failure: Boolean(error || ai.error), worldGroupId, source: evidence?.source ?? null }),
-      apply: applyLocal, prepare: prepareCurrent, generate: runPrepared, canAdopt: adoptable, beginAdoption, endAdoption,
+      apply: applyLocal, prepare: () => prepareCurrent().prepared,
+      generate: (prepared, messages, control) => runPrepared({ ...(promptPreview ?? prepareCurrent()), prepared }, messages, control),
+      canAdopt: adoptable, beginAdoption, endAdoption,
     }
   })
   useLayoutEffect(() => {
@@ -434,7 +502,7 @@ export default function ChapterOutlineWorkshop({
       const ok = await onAdopt(draft)
       if (ok) onClose()
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '采纳场景卡失败')
+      setError({ cause: reason, fallback: 'failedAdopt' })
     } finally {
       endAdoption()
     }
@@ -450,18 +518,18 @@ export default function ChapterOutlineWorkshop({
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
             <Sparkles className="h-4 w-4 text-accent" />
-            五阶段章纲工坊 · {chapter.title}
+            {workshopUiPartsV1(lang, 'title', { title: chapter.title }).map((part, index) => part.original ? <span key={index} data-i18n-original-content="workshop-chapter-title">{part.text}</span> : part.text)}
           </h3>
           <p className="mt-1 text-[11px] text-text-muted">
-            深度模式预计调用 5 次模型；所有中间产物仅保留在本次会话，最终场景卡仍需作者确认采纳。
+            {u('intro')}
           </p>
         </div>
-        <button onClick={onClose} className="p-1 text-text-muted hover:text-text-primary" aria-label="关闭章纲工坊">
+        <button onClick={onClose} className="p-1 text-text-muted hover:text-text-primary" aria-label={u('close')}>
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-1" aria-label="工坊步骤">
+      <div className="mt-3 flex flex-wrap items-center gap-1" aria-label={u('steps')}>
         {OUTLINE_WORKSHOP_STAGES.map((stage, index) => {
           const confirmed = Boolean(artifacts[stage])
           const active = stage === activeStage
@@ -478,10 +546,10 @@ export default function ChapterOutlineWorkshop({
                       ? 'bg-success/10 text-success hover:bg-success/20'
                       : 'bg-bg-elevated text-text-muted'
                 } disabled:cursor-not-allowed disabled:opacity-50`}
-                title={index < activeIndex ? '从此步重做，清空其后会话产物' : undefined}
+                title={index < activeIndex ? u('rewind') : undefined}
               >
                 {confirmed && <Check className="mr-1 inline h-3 w-3" />}
-                {index + 1}. {OUTLINE_WORKSHOP_STAGE_META[stage].title}
+                {formatNumber(lang, index + 1)}. {stageMeta[stage].title}
               </button>
               {index < OUTLINE_WORKSHOP_STAGES.length - 1 && (
                 <ChevronRight className="h-3 w-3 text-text-muted" />
@@ -493,23 +561,23 @@ export default function ChapterOutlineWorkshop({
 
       {initializing ? (
         <div className="mt-4 flex items-center gap-2 text-xs text-text-muted">
-          <Loader2 className="h-4 w-4 animate-spin" /> 正在按注册表装配本章证据...
+          <Loader2 className="h-4 w-4 animate-spin" /> {u('loading')}
         </div>
       ) : error && !evidence ? (
         <div className="mt-4 flex items-start justify-between gap-3 rounded border border-error/30 bg-error/10 p-3 text-xs text-error">
-          <span>{error}</span>
-          <button onClick={() => { void initialize() }} className="shrink-0 underline">重试</button>
+          <MasterFailure className="min-w-0" cause={error.cause} message={workshopFailureTextV1(lang, error)} />
+          <button onClick={() => { void initialize() }} className="shrink-0 underline">{u('retry')}</button>
         </div>
       ) : evidence ? (
         <div className="mt-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded bg-bg-elevated px-3 py-2 text-[11px]">
             <span className="text-text-secondary">
-              当前：<strong>{OUTLINE_WORKSHOP_STAGE_META[activeStage].title}</strong>
-              <span className="ml-2 text-text-muted">{OUTLINE_WORKSHOP_STAGE_META[activeStage].description}</span>
+              {u('current')}<strong>{stageMeta[activeStage].title}</strong>
+              <span className="ml-2 text-text-muted">{stageMeta[activeStage].description}</span>
             </span>
             <span className="text-text-muted">
-              登记上下文约 {evidence.assembled.totalInputTokens.toLocaleString()} tokens
-              {lastInputTokens > 0 && ` · 本节点约 ${lastInputTokens.toLocaleString()}`}
+              {u('contextTokens', { tokens: formatNumber(lang, evidence.assembled.totalInputTokens) })}
+              {lastInputTokens > 0 && u('nodeTokens', { tokens: formatNumber(lang, lastInputTokens) })}
             </span>
           </div>
 
@@ -521,14 +589,14 @@ export default function ChapterOutlineWorkshop({
               onChange={event => setTransparent(event.target.checked)}
               className="mt-0.5 accent-accent"
             />
-            每个节点发送前预览/编辑最终消息（一次性，不保存）
+            {u('transparent')}
           </label>
 
           {promptPreview ? (
             <PromptPreviewGate
-              messages={promptPreview.messages}
-              draftMessages={editedPrompt?.prepared === promptPreview ? editedPrompt.messages : promptPreview.messages}
-              backLabel="返回当前步骤"
+              messages={promptPreview.prepared.messages}
+              draftMessages={editedPrompt?.prepared === promptPreview ? editedPrompt.messages : promptPreview.prepared.messages}
+              backAction="step"
               onBack={() => setPromptPreview(null)}
               onConfirm={messages => { void runPrepared(promptPreview, messages) }}
               onDraftChange={messages => setEditedPrompt({ prepared: promptPreview, messages })}
@@ -538,7 +606,8 @@ export default function ChapterOutlineWorkshop({
               {(displayedOutput || running) ? (
                 <div className="space-y-2">
                   <textarea
-                    aria-label={`${OUTLINE_WORKSHOP_STAGE_META[activeStage].title}产物`}
+                    aria-label={u('outputAria', { stage: stageMeta[activeStage].title })}
+                    data-i18n-original-content="workshop-candidate"
                     value={displayedOutput}
                     disabled={running || adopting}
                     onChange={event => editDraft(event.target.value)}
@@ -551,51 +620,28 @@ export default function ChapterOutlineWorkshop({
                       onClick={stopCurrent}
                       className="flex items-center gap-1 text-xs text-error"
                     >
-                      <Square className="h-3 w-3" /> 停止本步
+                      <Square className="h-3 w-3" /> {u('stop')}
                     </button>
                   )}
                 </div>
               ) : (
                 <p className="rounded border border-dashed border-border p-4 text-center text-xs text-text-muted">
-                  本步尚未生成。系统只会注入该节点需要的登记上下文和已确认前序产物。
+                  {u('empty')}
                 </p>
               )}
 
-              {quality && (
-                <div className="space-y-2">
-                  {quality.gate.issues.length > 0 && (
-                    <div className="rounded border border-error/30 bg-error/10 p-3 text-xs text-error">
-                      <p className="font-medium">确定性闸门阻断，不能进入场景卡：</p>
-                      <ul className="mt-1 list-disc space-y-1 pl-4">
-                        {quality.gate.issues.map(issue => <li key={issue.code}>{issue.message}</li>)}
-                      </ul>
-                    </div>
-                  )}
-                  {quality.advisories.length > 0 && (
-                    <div className="rounded border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
-                      <p className="font-medium">软性质量建议（由作者判断）：</p>
-                      <ul className="mt-1 list-disc space-y-1 pl-4">
-                        {quality.advisories.map((item, index) => (
-                          <li key={`${item.category}-${index}`}>
-                            {item.category}：{item.reason}{item.suggestion ? `；建议：${item.suggestion}` : ''}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              )}
+              {quality && <WorkshopQualityFeedback quality={quality} />}
 
               {stageAttempts.length > 1 && (
                 <details className="rounded border border-border bg-bg-base p-2">
                   <summary className="cursor-pointer text-[11px] text-text-secondary">
                     <GitCompareArrows className="mr-1 inline h-3 w-3" />
-                    比较本步历史版本（{stageAttempts.length}）
+                    {u('history', { count: formatNumber(lang, stageAttempts.length) })}
                   </summary>
                   <div className="mt-2 grid gap-2 lg:grid-cols-2">
                     {stageAttempts.slice(-2).map((attempt, index) => (
                       <div key={`${attempt.slice(0, 20)}-${index}`} className="min-w-0">
-                        <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded bg-bg-elevated p-2 text-[10px] leading-5 text-text-secondary">
+                        <pre data-i18n-original-content="workshop-attempt" className="max-h-48 overflow-auto whitespace-pre-wrap rounded bg-bg-elevated p-2 text-[10px] leading-5 text-text-secondary">
                           {attempt}
                         </pre>
                         <button
@@ -604,7 +650,7 @@ export default function ChapterOutlineWorkshop({
                           onClick={() => editDraft(attempt)}
                           className="mt-1 text-[10px] text-accent hover:underline"
                         >
-                          采用此版本继续编辑
+                          {u('useVersion')}
                         </button>
                       </div>
                     ))}
@@ -614,19 +660,19 @@ export default function ChapterOutlineWorkshop({
 
               {error && (
                 <div className="flex items-start gap-2 text-xs text-error">
-                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {error}
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /><MasterFailure className="min-w-0" cause={error.cause} message={workshopFailureTextV1(lang, error)} />
                 </div>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                 <button
                   type="button"
-                  onClick={generateCurrent}
+                  onClick={() => { void generateCurrent() }}
                   disabled={running || adopting}
                   className="flex items-center gap-1 rounded border border-accent/30 px-2.5 py-1 text-xs text-accent hover:bg-accent/10 disabled:opacity-40"
                 >
                   {draft ? <RotateCcw className="h-3 w-3" /> : <Sparkles className="h-3 w-3" />}
-                  {draft ? '重新生成本步' : '生成本步'}
+                  {u(draft ? 'regenerate' : 'generate')}
                 </button>
                 {activeStage === 'scenes' ? (
                   <button
@@ -635,7 +681,7 @@ export default function ChapterOutlineWorkshop({
                     onClick={() => { void adoptScenes() }}
                     className="rounded bg-success px-3 py-1 text-xs text-white hover:opacity-90 disabled:opacity-40"
                   >
-                    {adopting ? '正在采纳...' : '确认采纳场景卡'}
+                    {u(adopting ? 'adopting' : 'adopt')}
                   </button>
                 ) : (
                   <button
@@ -644,7 +690,7 @@ export default function ChapterOutlineWorkshop({
                     onClick={confirmCurrent}
                     className="rounded bg-accent px-3 py-1 text-xs text-white hover:bg-accent-hover disabled:opacity-40"
                   >
-                    确认本步并进入下一步
+                    {u('confirm')}
                   </button>
                 )}
               </div>

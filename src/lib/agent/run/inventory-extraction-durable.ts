@@ -1,3 +1,9 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
+import { projectCopyTranslator } from '../../../i18n/project-copy'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { db } from '../../db/schema'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
@@ -97,6 +103,7 @@ interface InventoryExtractionPlanV1 {
   projectId: number
   workId: number
   request: StableInventoryExtractionRequestV1
+  instructionLocale?: LangCode
   promptTemplateHash: string
   inventoryContextManifestHash: string
   inventoryContextHash: string
@@ -192,6 +199,7 @@ export type InventoryExtractionAdoptionBoundaryV1 =
   | 'verification.accepted'
 
 interface PreparedInventorySourcesV1 {
+  locale: LangCode
   promptTemplateHash: string
   inventoryContext: Awaited<ReturnType<typeof assembleContext>>
   inventoryContextHash: string
@@ -212,7 +220,7 @@ interface PreparedInventorySourcesV1 {
 }
 
 function normalizeRequest(request: InventoryExtractionRequestV1): StableInventoryExtractionRequestV1 {
-  if (request.mode !== 'all' && request.mode !== 'range') throw new Error('物品提取范围无效。')
+  if (request.mode !== 'all' && request.mode !== 'range') throw new SfProjectCopyError("/source_1ea770b0ff9689416a9af62c", '物品提取范围无效。')
   const normalized = {
     mode: request.mode,
     startOrdinal: request.startOrdinal ?? null,
@@ -221,7 +229,7 @@ function normalizeRequest(request: InventoryExtractionRequestV1): StableInventor
   if (
     request.mode === 'range'
     && (!Number.isInteger(normalized.startOrdinal) || !Number.isInteger(normalized.endOrdinal))
-  ) throw new Error('物品提取范围无效。')
+  ) throw new SfProjectCopyError("/source_1ea770b0ff9689416a9af62c", '物品提取范围无效。')
   return normalized
 }
 
@@ -229,9 +237,9 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP012) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP012}字段不在允许闭集。`, {p0: sfErrorP012}))(sfCopyParameter(label))
   }
 }
 
@@ -341,17 +349,20 @@ async function hashAssembly(assembled: Awaited<ReturnType<typeof assembleContext
 async function prepareSources(
   scope: WorkspaceScope,
   request: InventoryExtractionRequestV1,
+  locale: LangCode,
 ): Promise<PreparedInventorySourcesV1> {
+  await prepareBuiltinPromptLocale(locale)
   const stableRequest = normalizeRequest(request)
   const [chapterRows, outlineRows, characterRows, inventoryRows, inventoryContext, characterContext] = await Promise.all([
     readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
     readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
     readOwnedRows<any>(scope, 'characters', { owner: 'world' }),
     readOwnedRows<any>(scope, 'itemLedger', { owner: 'work' }),
-    assembleContext({ projectId: scope.projectId, scope, sourceKeys: ['itemLedger'], inputBudgetMaxTokens: 100_000 }),
-    assembleContext({ projectId: scope.projectId, scope, sourceKeys: ['characters'], inputBudgetMaxTokens: 100_000 }),
+    assembleContext({ projectId: scope.projectId, scope, locale, sourceKeys: ['itemLedger'], inputBudgetMaxTokens: 100_000 }),
+    assembleContext({ projectId: scope.projectId, scope, locale, sourceKeys: ['characters'], inputBudgetMaxTokens: 100_000 }),
   ])
   const selected = selectInventoryExtractionChapters({
+    locale,
     chapters: chapterRows,
     outlineNodes: outlineRows,
     mode: stableRequest.mode,
@@ -363,7 +374,7 @@ async function prepareSources(
   for (const chapter of selected.chapters) {
     if (chapter.id == null) continue
     const assembled = await assembleContext({
-      projectId: scope.projectId, scope, chapterId: chapter.id,
+      projectId: scope.projectId, scope, locale, chapterId: chapter.id,
       sourceKeys: ['chapterContent'], inputBudgetMaxTokens: 100_000,
     })
     if (!assembled.included.includes('chapterContent')) continue
@@ -371,14 +382,14 @@ async function prepareSources(
     if (chunks.length) chapters.push({ chapter: chapter as Chapter & { id: number }, assembled, chunks })
   }
   const callCount = chapters.reduce((sum, entry) => sum + entry.chunks.length, 0)
-  if (!callCount) throw new ExtractionEvidenceStaleError('所选章节没有可提取的正文。')
+  if (!callCount) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_e86e53b1c3aeb0769677fa02', '所选章节没有可提取的正文。'))
   if (callCount > MAX_MODEL_CALLS) {
-    throw new ExtractionEvidenceStaleError(`当前范围需要 ${callCount} 个物品提取分块，超过单次上限 ${MAX_MODEL_CALLS}。`)
+    throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_b20e054c45a9b3c926744a71', `当前范围需要 ${callCount} 个物品提取分块，超过单次上限 ${MAX_MODEL_CALLS}。`, { p0: callCount, p1: MAX_MODEL_CALLS }))
   }
   const characters = stableCharacters(characterRows)
   const originalInventory = stableInventory(inventoryRows)
   const targetChapterIds = chapters.map(entry => entry.chapter.id)
-  const promptTemplateHash = await hashCanonicalValue(readInventoryExtractPromptTemplateSnapshotV1())
+  const promptTemplateHash = await hashCanonicalValue(readInventoryExtractPromptTemplateSnapshotV1(locale))
   const chapterSourceHash = await hashCanonicalValue(await Promise.all(chapters.map(async entry => ({
     chapterId: entry.chapter.id,
     title: entry.chapter.title,
@@ -387,6 +398,7 @@ async function prepareSources(
     chunkHashes: await Promise.all(entry.chunks.map(chunk => hashCanonicalValue(chunk))),
   }))))
   return {
+    locale,
     promptTemplateHash,
     inventoryContext,
     inventoryContextHash: await hashAssembly(inventoryContext),
@@ -418,7 +430,7 @@ async function unfinishedInventoryRunIds(scope: WorkspaceScope) {
 
 export async function readInventoryExtractionSourceV1(scope: WorkspaceScope, input: InventoryExtractionRequestV1) {
   const request = normalizeRequest(input)
-  const source = await prepareSources(scope, requestInput(request))
+  const source = await prepareSources(scope, requestInput(request), getLang())
   return { request: requestInput(request), sourceHash: await inventorySourceHash(request, source), callCount: source.callCount,
     chapters: source.chapters.map(({ chapter }) => ({ id: chapter.id, title: chapter.title })), unfinishedRunIds: await unfinishedInventoryRunIds(scope) }
 }
@@ -481,6 +493,7 @@ async function createPlan(input: {
     projectId: input.scope.projectId,
     workId: input.scope.workId,
     request: normalizeRequest(input.request),
+    instructionLocale: input.prepared.locale,
     promptTemplateHash: input.prepared.promptTemplateHash,
     inventoryContextManifestHash: inventoryManifest.manifestHash,
     inventoryContextHash: input.prepared.inventoryContextHash,
@@ -497,11 +510,11 @@ async function createPlan(input: {
   return { snapshot, plan: { ...body, planHash: await hashCanonicalValue(body) } }
 }
 
-function contract(scope: WorkspaceScope, maxModelCalls: number) {
+function contract(scope: WorkspaceScope, maxModelCalls: number, locale: LangCode) {
   const skill = getAgentSkillV1('prose.inventory-extraction', 'prose')
   return {
     version: 1 as const,
-    objective: '从作者所选已写章节提取可确认的角色物品流水',
+    objective: projectCopyTranslator(locale).text('/source_67561fb641abecb0642b26ff'),
     workflowKind: 'long-running-resumable' as const,
     // Work-level inventory may span chapters from multiple world groups. The
     // exact selected chapter set is frozen and hashed in the durable plan.
@@ -538,15 +551,16 @@ function contract(scope: WorkspaceScope, maxModelCalls: number) {
 }
 
 async function parsePlan(value: unknown): Promise<InventoryExtractionPlanV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('物品提取计划检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_2ac87fe153f6b99008113a37", '物品提取计划检查点无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'workId', 'request',
     'promptTemplateHash', 'inventoryContextManifestHash', 'inventoryContextHash',
     'characterContextManifestHash', 'characterContextHash', 'characters', 'charactersHash',
     'originalInventory', 'originalInventoryHash', 'chapterSourceHash',
     'targetChapterIds', 'chunks', 'planHash',
-  ], '物品提取计划 ')
+  ], new SfProjectCopyText("/source_5dba62efeece4a02a7f64172",'物品提取计划 '))
   if (
     row.version !== 1 || row.kind !== 'inventory-extraction-plan' || row.portable !== false
     || !Number.isInteger(row.projectId) || row.projectId <= 0
@@ -559,36 +573,36 @@ async function parsePlan(value: unknown): Promise<InventoryExtractionPlanV1> {
     || !Array.isArray(row.characters) || !Array.isArray(row.originalInventory)
     || !Array.isArray(row.targetChapterIds) || !Array.isArray(row.chunks)
     || row.targetChapterIds.length < 1 || row.chunks.length < 1 || row.chunks.length > MAX_MODEL_CALLS
-  ) throw new Error('物品提取计划检查点不完整。')
+  ) throw new SfProjectCopyError("/source_079bc3cd5ea99ba18cbfd9c6", '物品提取计划检查点不完整。')
   if (!row.request || typeof row.request !== 'object' || Array.isArray(row.request)) {
-    throw new Error('物品提取范围检查点无效。')
+    throw new SfProjectCopyError("/source_888006e145a22c3c07e084fc", '物品提取范围检查点无效。')
   }
-  assertExactKeys(row.request, ['mode', 'startOrdinal', 'endOrdinal'], '物品提取范围 ')
+  assertExactKeys(row.request, ['mode', 'startOrdinal', 'endOrdinal'], new SfProjectCopyText("/source_b827bd1682d31fa7cb36ec14",'物品提取范围 '))
   const request = normalizeRequest({
     mode: row.request.mode,
     startOrdinal: row.request.startOrdinal ?? undefined,
     endOrdinal: row.request.endOrdinal ?? undefined,
   })
   if (request.startOrdinal !== row.request.startOrdinal || request.endOrdinal !== row.request.endOrdinal) {
-    throw new Error('物品提取范围检查点不规范。')
+    throw new SfProjectCopyError("/source_a6da115e9c04ef0f146097fa", '物品提取范围检查点不规范。')
   }
   const characters = row.characters.map((value: unknown, index: number) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`角色基线 ${index + 1} 无效。`)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP011) => new SfProjectCopyError("/source_b47d07308fde101bfd9c2129", `角色基线 ${sfErrorP011} 无效。`, {p0: sfErrorP011}))(`${(index + 1)}`)
     const character = value as Record<string, unknown>
-    assertExactKeys(character, ['id', 'name'], '角色基线 ')
+    assertExactKeys(character, ['id', 'name'], new SfProjectCopyText("/source_c57c27980e27e1eccc6ba839",'角色基线 '))
     if (!Number.isInteger(character.id) || (character.id as number) <= 0 || typeof character.name !== 'string' || !character.name.trim()) {
-      throw new Error(`角色基线 ${index + 1} 不完整。`)
+      throw ((sfErrorP010) => new SfProjectCopyError("/source_a90f936e0aeb8e6a141a4368", `角色基线 ${sfErrorP010} 不完整。`, {p0: sfErrorP010}))(`${(index + 1)}`)
     }
     return character as unknown as StableCharacterV1
   })
-  if (new Set(characters.map(character => character.id)).size !== characters.length) throw new Error('角色基线 ID 重复。')
+  if (new Set(characters.map(character => character.id)).size !== characters.length) throw new SfProjectCopyError("/source_88421bbc494be06251caa828", '角色基线 ID 重复。')
   const originalInventory = row.originalInventory.map((value: unknown, index: number) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`物品基线 ${index + 1} 无效。`)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP09) => new SfProjectCopyError("/source_dcc0a2658daccc48a4855777", `物品基线 ${sfErrorP09} 无效。`, {p0: sfErrorP09}))(`${(index + 1)}`)
     const item = value as Record<string, unknown>
     assertExactKeys(item, [
       'id', 'itemName', 'heldByName', 'characterId', 'action', 'quantity',
       'chapterId', 'chapterTitle', 'note', 'createdAt',
-    ], '物品基线 ')
+    ], new SfProjectCopyText("/source_947fe806d4ea4efb7bd0d080",'物品基线 '))
     if (
       !Number.isInteger(item.id) || (item.id as number) <= 0
       || typeof item.itemName !== 'string' || !item.itemName.trim()
@@ -599,22 +613,22 @@ async function parsePlan(value: unknown): Promise<InventoryExtractionPlanV1> {
       || (item.chapterId !== null && !Number.isInteger(item.chapterId))
       || typeof item.chapterTitle !== 'string' || typeof item.note !== 'string'
       || !Number.isFinite(item.createdAt)
-    ) throw new Error(`物品基线 ${index + 1} 不完整。`)
+    ) throw ((sfErrorP08) => new SfProjectCopyError("/source_3b33afe11040b979fcf1b278", `物品基线 ${sfErrorP08} 不完整。`, {p0: sfErrorP08}))(`${(index + 1)}`)
     return item as unknown as StableInventoryRowV1
   })
-  if (new Set(originalInventory.map(item => item.id)).size !== originalInventory.length) throw new Error('物品基线 ID 重复。')
+  if (new Set(originalInventory.map(item => item.id)).size !== originalInventory.length) throw new SfProjectCopyError("/source_7265d4a5e876195403c64203", '物品基线 ID 重复。')
   const targetChapterIds = row.targetChapterIds.map((id: unknown) => {
-    if (!Number.isInteger(id) || (id as number) <= 0) throw new Error('物品提取目标章节无效。')
+    if (!Number.isInteger(id) || (id as number) <= 0) throw new SfProjectCopyError("/source_18493de046aa6c2003236378", '物品提取目标章节无效。')
     return id as number
   })
-  if (new Set(targetChapterIds).size !== targetChapterIds.length) throw new Error('物品提取目标章节重复。')
+  if (new Set(targetChapterIds).size !== targetChapterIds.length) throw new SfProjectCopyError("/source_25679f7ecf88ebdedece79c4", '物品提取目标章节重复。')
   const chunks = row.chunks.map((value: unknown, index: number) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`物品提取分块 ${index + 1} 无效。`)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP07) => new SfProjectCopyError("/source_e829e86562bc593df9e50023", `物品提取分块 ${sfErrorP07} 无效。`, {p0: sfErrorP07}))(`${(index + 1)}`)
     const chunk = value as Record<string, unknown>
     assertExactKeys(chunk, [
       'callIndex', 'chapterId', 'chapterTitle', 'chapterOrder',
       'chunkIndex', 'chunkCount', 'chunkHash', 'contextManifestHash',
-    ], '物品提取分块 ')
+    ], new SfProjectCopyText("/source_888e52990c5d8f583790d0c6",'物品提取分块 '))
     if (
       chunk.callIndex !== index
       || !Number.isInteger(chunk.chapterId) || (chunk.chapterId as number) <= 0
@@ -624,7 +638,7 @@ async function parsePlan(value: unknown): Promise<InventoryExtractionPlanV1> {
       || !Number.isInteger(chunk.chunkCount) || (chunk.chunkCount as number) < 1
       || (chunk.chunkIndex as number) >= (chunk.chunkCount as number)
       || !isHash(chunk.chunkHash) || !isHash(chunk.contextManifestHash)
-    ) throw new Error(`物品提取分块 ${index + 1} 不完整。`)
+    ) throw ((sfErrorP06) => new SfProjectCopyError("/source_275b55515464731aecaeb2f0", `物品提取分块 ${sfErrorP06} 不完整。`, {p0: sfErrorP06}))(`${(index + 1)}`)
     return chunk as unknown as InventoryExtractionChunkV1
   })
   for (let cursor = 0; cursor < chunks.length;) {
@@ -640,25 +654,25 @@ async function parsePlan(value: unknown): Promise<InventoryExtractionPlanV1> {
         || chunk.chunkCount !== first.chunkCount
         || chunk.chunkIndex !== index
       ))
-    ) throw new Error('物品提取章节分块序列无效。')
+    ) throw new SfProjectCopyError("/source_58c29bbf1113aee045aa0fe9", '物品提取章节分块序列无效。')
     cursor += first.chunkCount
   }
   const chunkChapterIds = [...new Set(chunks.map(chunk => chunk.chapterId))]
-  if (!sameValue(chunkChapterIds, targetChapterIds)) throw new Error('物品提取目标章节与分块不一致。')
-  if (await hashCanonicalValue(characters) !== row.charactersHash) throw new Error('角色基线 hash 不匹配。')
-  if (await hashCanonicalValue(originalInventory) !== row.originalInventoryHash) throw new Error('物品基线 hash 不匹配。')
+  if (!sameValue(chunkChapterIds, targetChapterIds)) throw new SfProjectCopyError("/source_253bd5e766bff14e406b8cdb", '物品提取目标章节与分块不一致。')
+  if (await hashCanonicalValue(characters) !== row.charactersHash) throw new SfProjectCopyError("/source_6347319e6e42a58c9518411b", '角色基线 hash 不匹配。')
+  if (await hashCanonicalValue(originalInventory) !== row.originalInventoryHash) throw new SfProjectCopyError("/source_8f980ff70d0f9d4da5761ff5", '物品基线 hash 不匹配。')
   const { planHash, ...body } = row
-  if (await hashCanonicalValue(body) !== planHash) throw new Error('物品提取计划 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== planHash) throw new SfProjectCopyError("/source_cdedbeab2aec31f746a8b04d", '物品提取计划 hash 不匹配。')
   return { ...row, request, characters, originalInventory, targetChapterIds, chunks } as InventoryExtractionPlanV1
 }
 
 function parseCandidateItems(value: unknown, plan: InventoryExtractionPlanV1): InventoryExtractionCandidateItemV1[] {
-  if (!Array.isArray(value)) throw new Error('物品候选集合无效。')
+  if (!Array.isArray(value)) throw new SfProjectCopyError("/source_033a44db0860b156aa42300c", '物品候选集合无效。')
   const targetChapterIds = new Set(plan.targetChapterIds)
   return value.map((item, index) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`物品候选 ${index + 1} 无效。`)
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw ((sfErrorP05) => new SfProjectCopyError("/source_b8d084f02007d25b3304b0a5", `物品候选 ${sfErrorP05} 无效。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     const row = item as Record<string, unknown>
-    assertExactKeys(row, ['itemName', 'heldByName', 'action', 'quantity', 'note', 'chapterId', 'chapterTitle'], '物品候选 ')
+    assertExactKeys(row, ['itemName', 'heldByName', 'action', 'quantity', 'note', 'chapterId', 'chapterTitle'], new SfProjectCopyText("/source_ae25c5fbb5c75c899193135f",'物品候选 '))
     const parsed = parseInventoryEvents(JSON.stringify([{
       itemName: row.itemName,
       heldByName: row.heldByName,
@@ -667,66 +681,66 @@ function parseCandidateItems(value: unknown, plan: InventoryExtractionPlanV1): I
       note: row.note,
     }]))[0]
     if (!Number.isInteger(row.chapterId) || !targetChapterIds.has(row.chapterId as number) || typeof row.chapterTitle !== 'string') {
-      throw new Error(`物品候选 ${index + 1} 章节绑定无效。`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_2ffaea2218016538af812242", `物品候选 ${sfErrorP04} 章节绑定无效。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     }
     const planned = plan.chunks.find(chunk => chunk.chapterId === row.chapterId)
-    if (!planned || planned.chapterTitle !== row.chapterTitle) throw new Error(`物品候选 ${index + 1} 章节标题不匹配。`)
+    if (!planned || planned.chapterTitle !== row.chapterTitle) throw ((sfErrorP03) => new SfProjectCopyError("/source_356085d540ee3813733dc3bb", `物品候选 ${sfErrorP03} 章节标题不匹配。`, {p0: sfErrorP03}))(`${(index + 1)}`)
     return { ...parsed, chapterId: row.chapterId as number, chapterTitle: row.chapterTitle }
   })
 }
 
 function parseCallEvidence(value: unknown, index: number): InventoryExtractionCallEvidenceV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('物品提取调用证据无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_f903dcc0381f64f5a896c184", '物品提取调用证据无效。')
   const row = value as Record<string, unknown>
-  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], '物品提取调用证据 ')
+  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], new SfProjectCopyText("/source_2545de16a5689cbe9f515989",'物品提取调用证据 '))
   if (row.callIndex !== index || !isHash(row.promptInputHash) || !isHash(row.outputHash) || !isHash(row.discoveredHash)) {
-    throw new Error('物品提取调用证据不完整。')
+    throw new SfProjectCopyError("/source_4e7fe811851544878c8daa96", '物品提取调用证据不完整。')
   }
   return row as unknown as InventoryExtractionCallEvidenceV1
 }
 
 async function parseProgress(value: unknown): Promise<InventoryExtractionProgressV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('物品提取进度检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_c3c2b978c52ccf5aec376135", '物品提取进度检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], '物品提取进度 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], new SfProjectCopyText("/source_f09949f787cbeaa5bd16372b",'物品提取进度 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'inventory-extraction-progress' || row.portable !== false
     || !Number.isInteger(row.nextCallIndex) || row.nextCallIndex < 0 || row.nextCallIndex > plan.chunks.length
     || !Array.isArray(row.calls) || row.calls.length !== row.nextCallIndex || !isHash(row.progressHash)
-  ) throw new Error('物品提取进度检查点不完整。')
+  ) throw new SfProjectCopyError("/source_cb050f73e8294be119329f92", '物品提取进度检查点不完整。')
   const found = parseCandidateItems(row.found, plan)
   if (new Set(found.map(candidateKey)).size !== found.length || found.length > MAX_CANDIDATES) {
-    throw new Error('物品提取进度候选重复或超限。')
+    throw new SfProjectCopyError("/source_c09d9dd8cd2d63c2bcd19060", '物品提取进度候选重复或超限。')
   }
   const calls = row.calls.map(parseCallEvidence)
   const { progressHash, ...body } = row
-  if (await hashCanonicalValue(body) !== progressHash) throw new Error('物品提取进度 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== progressHash) throw new SfProjectCopyError("/source_c0a9cf8dd953890ae21e7f64", '物品提取进度 hash 不匹配。')
   return { ...row, plan, found, calls } as InventoryExtractionProgressV1
 }
 
 async function parseCandidate(value: unknown): Promise<InventoryExtractionCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('物品提取候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_4c288928f52005d2a2c836fb", '物品提取候选检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'events', 'candidateHash'], '物品提取候选 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'events', 'candidateHash'], new SfProjectCopyText("/source_bf6b36a78be0e3c6ed8a275b",'物品提取候选 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'inventory-extraction-candidate' || row.portable !== false
     || !Array.isArray(row.calls) || row.calls.length !== plan.chunks.length || !isHash(row.candidateHash)
-  ) throw new Error('物品提取候选检查点不完整。')
+  ) throw new SfProjectCopyError("/source_8188ed7a5ea729050140f3df", '物品提取候选检查点不完整。')
   const calls = row.calls.map(parseCallEvidence)
   const events = parseCandidateItems(row.events, plan)
   if (new Set(events.map(candidateKey)).size !== events.length || events.length > MAX_CANDIDATES) {
-    throw new Error('物品提取候选重复或超限。')
+    throw new SfProjectCopyError("/source_5684b68f95ae9c75e39c5eeb", '物品提取候选重复或超限。')
   }
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('物品提取候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_9fe86f0e606a718cd95a4860", '物品提取候选 hash 不匹配。')
   return { ...row, plan, calls, events } as InventoryExtractionCandidateV1
 }
 
 async function candidateFromProgress(progress: InventoryExtractionProgressV1): Promise<InventoryExtractionCandidateV1> {
   if (progress.nextCallIndex !== progress.plan.chunks.length || progress.calls.length !== progress.plan.chunks.length) {
-    throw new Error('物品提取进度尚未完成，不能重建候选。')
+    throw new SfProjectCopyError("/source_0efae31d54c884d6dcba093c", '物品提取进度尚未完成，不能重建候选。')
   }
   const body = {
     version: 1 as const,
@@ -740,12 +754,12 @@ async function candidateFromProgress(progress: InventoryExtractionProgressV1): P
 }
 
 function parseFormalRow(value: unknown, chapterId: number, candidate: InventoryExtractionCandidateV1): InventoryFormalRowV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('物品正式行无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_76244d9db4f5d9c86a9e9220", '物品正式行无效。')
   const row = value as Record<string, unknown>
   assertExactKeys(row, [
     'itemName', 'heldByName', 'characterId', 'action', 'quantity',
     'chapterId', 'chapterTitle', 'note',
-  ], '物品正式行 ')
+  ], new SfProjectCopyText("/source_9ac7f5df1074f04162c13faf",'物品正式行 '))
   const parsed = parseInventoryEvents(JSON.stringify([{
     itemName: row.itemName,
     heldByName: row.heldByName,
@@ -757,9 +771,9 @@ function parseFormalRow(value: unknown, chapterId: number, candidate: InventoryE
   if (
     row.chapterId !== chapterId || !expectedChapter || row.chapterTitle !== expectedChapter.chapterTitle
     || (row.characterId !== null && !Number.isInteger(row.characterId))
-  ) throw new Error('物品正式行章节或角色绑定无效。')
+  ) throw new SfProjectCopyError("/source_5589c03bd33a618f3697946e", '物品正式行章节或角色绑定无效。')
   const expectedCharacterId = uniqueCharacterIdByName(candidate.plan.characters, parsed.heldByName)
-  if (expectedCharacterId !== row.characterId) throw new Error('物品正式行角色绑定不匹配。')
+  if (expectedCharacterId !== row.characterId) throw new SfProjectCopyError("/source_8cf42d81fa2e728b35104171", '物品正式行角色绑定不匹配。')
   return {
     itemName: parsed.itemName,
     heldByName: parsed.heldByName,
@@ -773,12 +787,12 @@ function parseFormalRow(value: unknown, chapterId: number, candidate: InventoryE
 }
 
 async function parseAdoptionProgress(value: unknown): Promise<InventoryExtractionAdoptionProgressV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('物品采纳进度无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_6667aee4f6ade843f72d93cb", '物品采纳进度无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, [
     'version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalChapters',
     'nextChapterIndex', 'appliedChapterHashes', 'intentHash', 'progressHash',
-  ], '物品采纳进度 ')
+  ], new SfProjectCopyText("/source_c6672310649c87fb69e8d065",'物品采纳进度 '))
   const candidate = await parseCandidate(row.candidate)
   if (
     row.version !== 1 || row.kind !== 'inventory-extraction-adoption-progress' || row.portable !== false
@@ -786,20 +800,20 @@ async function parseAdoptionProgress(value: unknown): Promise<InventoryExtractio
     || !Number.isInteger(row.nextChapterIndex) || row.nextChapterIndex < 0
     || !Array.isArray(row.appliedChapterHashes)
     || !isHash(row.intentHash) || !isHash(row.progressHash)
-  ) throw new Error('物品采纳进度不完整。')
+  ) throw new SfProjectCopyError("/source_abf8128f9f66324d2c119a91", '物品采纳进度不完整。')
   const selectedIndexes = row.selectedIndexes.map((index: unknown, position: number) => {
     if (
       !Number.isInteger(index) || (index as number) < 0 || (index as number) >= candidate.events.length
       || (position > 0 && Number(row.selectedIndexes[position - 1]) >= (index as number))
-    ) throw new Error('物品采纳选择无效。')
+    ) throw new SfProjectCopyError("/source_4264f5b12c9fb81231abba17", '物品采纳选择无效。')
     return index as number
   })
   const formalChapters = row.formalChapters.map((value: unknown, index: number) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('物品正式章节无效。')
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_423409eaa64f174670a3ef29", '物品正式章节无效。')
     const chapter = value as Record<string, any>
-    assertExactKeys(chapter, ['chapterId', 'rows', 'rowsHash'], '物品正式章节 ')
+    assertExactKeys(chapter, ['chapterId', 'rows', 'rowsHash'], new SfProjectCopyText("/source_5e54360783a67cc4a3c096e7",'物品正式章节 '))
     if (chapter.chapterId !== candidate.plan.targetChapterIds[index] || !Array.isArray(chapter.rows) || !isHash(chapter.rowsHash)) {
-      throw new Error('物品正式章节不完整。')
+      throw new SfProjectCopyError("/source_e2f4dda4f410954ba8b74f85", '物品正式章节不完整。')
     }
     const rows = sortFormalRows(chapter.rows.map((item: unknown) => parseFormalRow(item, chapter.chapterId, candidate)))
     return { chapterId: chapter.chapterId, rows, rowsHash: chapter.rowsHash } as InventoryFormalChapterV1
@@ -809,9 +823,9 @@ async function parseAdoptionProgress(value: unknown): Promise<InventoryExtractio
     || row.nextChapterIndex > formalChapters.length
     || row.appliedChapterHashes.length !== row.nextChapterIndex
     || row.appliedChapterHashes.some((hash: unknown, index: number) => hash !== formalChapters[index].rowsHash)
-  ) throw new Error('物品采纳章节进度无效。')
+  ) throw new SfProjectCopyError("/source_939f8271d2cbea688d74f5bf", '物品采纳章节进度无效。')
   for (const chapter of formalChapters) {
-    if (await hashCanonicalValue(chapter.rows) !== chapter.rowsHash) throw new Error('物品正式章节 hash 不匹配。')
+    if (await hashCanonicalValue(chapter.rows) !== chapter.rowsHash) throw new SfProjectCopyError("/source_0f41b2299bcdfce66adcc474", '物品正式章节 hash 不匹配。')
   }
   const expectedFormal = await buildFormalChapters(candidate, selectedIndexes)
   if (
@@ -821,11 +835,11 @@ async function parseAdoptionProgress(value: unknown): Promise<InventoryExtractio
       || chapter.rowsHash !== formalChapters[index].rowsHash
       || chapter.rows.some((item, itemIndex) => formalRowKey(item) !== formalRowKey(formalChapters[index].rows[itemIndex]))
     ))
-  ) throw new Error('物品正式章节与冻结选择不匹配。')
+  ) throw new SfProjectCopyError("/source_e337115bb37921158892f29e", '物品正式章节与冻结选择不匹配。')
   const intentBody = { candidate, selectedIndexes, formalChapters }
-  if (await hashCanonicalValue(intentBody) !== row.intentHash) throw new Error('物品采纳意图 hash 不匹配。')
+  if (await hashCanonicalValue(intentBody) !== row.intentHash) throw new SfProjectCopyError("/source_463c415f45c29fe232364beb", '物品采纳意图 hash 不匹配。')
   const { progressHash, ...progressBody } = row
-  if (await hashCanonicalValue(progressBody) !== progressHash) throw new Error('物品采纳进度 hash 不匹配。')
+  if (await hashCanonicalValue(progressBody) !== progressHash) throw new SfProjectCopyError("/source_9ab48c1050988655c07e9dd6", '物品采纳进度 hash 不匹配。')
   return {
     ...row, candidate, selectedIndexes, formalChapters,
     appliedChapterHashes: [...row.appliedChapterHashes],
@@ -860,14 +874,14 @@ async function parseInventoryCheckpoint(checkpoint: VerifiedAgentRunCheckpointV1
   adoption: InventoryExtractionAdoptionProgressV1 | null
 }> {
   const value = checkpoint.resumePayload
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('物品提取检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_74c895c3506cd061b2e8deb5", '物品提取检查点无效。')
   const kind = (value as Record<string, unknown>).kind
   if (kind === 'inventory-extraction-progress') {
     const progress = await parseProgress(value)
     const candidateHash = checkpoint.snapshot.projection.steps[INVENTORY_EXTRACTION_STEP_ID_V1]?.candidateHash
     if (progress.nextCallIndex === progress.plan.chunks.length && candidateHash) {
       const candidate = await candidateFromProgress(progress)
-      if (candidate.candidateHash !== candidateHash) throw new Error('物品候选事件与完整进度不匹配。')
+      if (candidate.candidateHash !== candidateHash) throw new SfProjectCopyError("/source_0516b9d1d91081852be5d0ad", '物品候选事件与完整进度不匹配。')
       return { progress: null, candidate, adoption: null }
     }
     return { progress, candidate: null, adoption: null }
@@ -879,12 +893,12 @@ async function parseInventoryCheckpoint(checkpoint: VerifiedAgentRunCheckpointV1
     const adoption = await parseAdoptionProgress(value)
     return { progress: null, candidate: adoption.candidate, adoption }
   }
-  throw new Error('物品提取检查点类型无效。')
+  throw new SfProjectCopyError("/source_c234edf24b59a60a45d95315", '物品提取检查点类型无效。')
 }
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('物品提取运行缺少可验证检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_ebabd531d1397c54c9024af6", '物品提取运行缺少可验证检查点。')
   return parseInventoryCheckpoint(checkpoint)
 }
 
@@ -913,9 +927,9 @@ async function verifyCurrentPlan(
   plan: InventoryExtractionPlanV1,
   options: { requireInventoryBaseline: boolean } = { requireInventoryBaseline: true },
 ): Promise<PreparedInventorySourcesV1> {
-  if (plan.projectId !== scope.projectId || plan.workId !== scope.workId) throw new ExtractionEvidenceStaleError('物品提取计划与当前 Work 不匹配。')
-  const current = await prepareSources(scope, requestInput(plan.request)).catch(error => {
-    if (error instanceof ExtractionEvidenceStaleError) throw new ExtractionEvidenceStaleError('正文、角色、物品基线或提示词模板已变化，请重新提取。')
+  if (plan.projectId !== scope.projectId || plan.workId !== scope.workId) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_c58dd26529d77088951dc1cc', '物品提取计划与当前 Work 不匹配。'))
+  const current = await prepareSources(scope, requestInput(plan.request), plan.instructionLocale ?? 'zh-CN').catch(error => {
+    if (error instanceof ExtractionEvidenceStaleError) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_51a95ff1e4282931c72a8b80', '正文、角色、物品基线或提示词模板已变化，请重新提取。'))
     throw error
   })
   if (
@@ -929,7 +943,7 @@ async function verifyCurrentPlan(
       current.inventoryContextHash !== plan.inventoryContextHash
       || current.originalInventoryHash !== plan.originalInventoryHash
     ))
-  ) throw new ExtractionEvidenceStaleError('正文、角色、物品基线或提示词模板已变化，请重新提取。')
+  ) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_51a95ff1e4282931c72a8b80', '正文、角色、物品基线或提示词模板已变化，请重新提取。'))
   return current
 }
 
@@ -966,7 +980,7 @@ async function continueExtraction(input: {
     const chunkText = chunkTexts[callIndex]
     if (!chunkText || await hashCanonicalValue(chunkText) !== chunk.chunkHash) {
       snapshot = await pauseUnsafeRun(input.scope, snapshot, 'inventory-extraction-chunk-rebind-mismatch')
-      throw new Error('物品提取分块无法重绑，Run 已暂停。')
+      throw new SfProjectCopyError("/source_5b6ba05cce77c576d9785e99", '物品提取分块无法重绑，Run 已暂停。')
     }
     const previousForChapter = chapterFound.get(chunk.chapterId) ?? []
     const discoveredItemNames = [...new Set(previousForChapter.map(item => item.itemName))]
@@ -976,6 +990,7 @@ async function continueExtraction(input: {
       input.prepared.inventoryContext.text,
       input.prepared.characterContext.text,
       [...originalNames, ...discoveredItemNames],
+      input.prepared.locale,
     )
     const promptInputHash = await hashCanonicalValue({
       promptTemplateHash: progress.plan.promptTemplateHash,
@@ -1040,7 +1055,7 @@ async function continueExtraction(input: {
         category: 'protocol', action: 'fail',
       })
       await append(input.scope, snapshot, 'run.failed', { code: 'inventory-extraction-candidate-limit', retryable: false })
-      throw new Error(`物品候选超过上限 ${MAX_CANDIDATES}。`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_7243d213c604373e3117970a", `物品候选超过上限 ${sfErrorP02}。`, {p0: sfErrorP02}))(`${(MAX_CANDIDATES)}`)
     }
     const callEvidence: InventoryExtractionCallEvidenceV1 = {
       callIndex, promptInputHash, outputHash, discoveredHash: await hashCanonicalValue(parsed),
@@ -1089,13 +1104,13 @@ export async function generateInventoryExtractionCandidateV1(input: {
   onDurableBoundary?: (boundary: InventoryExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: InventoryExtractionCandidateV1 }> {
   const request = normalizeRequest(input.request)
-  const prepared = await prepareSources(input.scope, requestInput(request))
+  const prepared = await prepareSources(input.scope, requestInput(request), getLang())
   if (input.authority && await inventorySourceHash(request, prepared) !== input.authority.sourceHash)
     throw new ExtractionEvidenceStaleError('物品提取审批后来源已变化。')
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: null,
-    contract: contract(input.scope, prepared.callCount),
+    contract: contract(input.scope, prepared.callCount, prepared.locale),
   })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: INVENTORY_EXTRACTION_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: INVENTORY_EXTRACTION_STEP_ID_V1, attempt: 1 })
@@ -1137,7 +1152,7 @@ export async function readRecoverableInventoryExtractionV1(input: {
     if (snapshot.projection.steps[INVENTORY_EXTRACTION_STEP_ID_V1]?.status === 'stale') continue
     try {
       const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, row.id)
-      if (!checkpoint) throw new Error('缺少物品提取检查点。')
+      if (!checkpoint) throw new SfProjectCopyError("/source_2798974342604f65a447f55a", '缺少物品提取检查点。')
       const progress = await parseProgress(checkpoint.resumePayload)
       const safeTail = checkpoint.snapshot.projection.lastSequence === checkpoint.checkpoint.throughSequence + 1
       return {
@@ -1168,7 +1183,7 @@ export async function resumeInventoryExtractionCandidateV1(input: {
   onDurableBoundary?: (boundary: InventoryExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: InventoryExtractionCandidateV1 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
-  if (!checkpoint) throw new Error('物品提取运行缺少可恢复检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_3051ea508a75b8839426dd34", '物品提取运行缺少可恢复检查点。')
   if (input.authority) {
     assertInventoryRun(checkpoint.snapshot)
     if (checkpoint.snapshot.projection.lastSequence !== input.authority.lastSequence)
@@ -1178,7 +1193,7 @@ export async function resumeInventoryExtractionCandidateV1(input: {
   if (
     checkpoint.snapshot.projection.state !== 'running'
     || checkpoint.snapshot.projection.lastSequence !== checkpoint.checkpoint.throughSequence + 1
-  ) throw new Error('物品提取停在模型结果不可判定窗口，不会自动重试。')
+  ) throw new SfProjectCopyError("/source_65d715ef868e5de17b764f0b", '物品提取停在模型结果不可判定窗口，不会自动重试。')
   let prepared: PreparedInventorySourcesV1
   try {
     prepared = await verifyCurrentPlan(input.scope, progress.plan)
@@ -1308,7 +1323,7 @@ async function stopStaleAdoption(
     stepId: INVENTORY_EXTRACTION_STEP_ID_V1, candidateHash: candidate.candidateHash,
     reason: 'inventory-extraction-adoption-evidence-stale',
   })
-  throw new Error(`${error.message}已保留 ${retained}/${progress.formalChapters.length} 章当前采纳结果与作者改动；剩余采纳已停止，请刷新查看结果后重新提取。`)
+  throw ((sfErrorP0, sfErrorP1, sfErrorP2) => new SfProjectCopyError("/source_9c702db433e4752478b54503", `${sfErrorP0}已保留 ${sfErrorP1}/${sfErrorP2} 章当前采纳结果与作者改动；剩余采纳已停止，请刷新查看结果后重新提取。`, {p0: sfErrorP0, p1: sfErrorP1, p2: sfErrorP2}))(`${(error.message)}`, `${(retained)}`, `${(progress.formalChapters.length)}`)
 }
 
 export async function adoptInventoryExtractionCandidateV1(input: {
@@ -1321,7 +1336,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate
-  if (!candidate) throw new Error('物品候选不在可采纳状态。')
+  if (!candidate) throw new SfProjectCopyError("/source_cf7ac75239fa73178885a615", '物品候选不在可采纳状态。')
   if (input.authority) {
     assertInventoryRun(snapshot)
     if (input.authority.candidateHash !== candidate.candidateHash || input.authority.lastSequence !== snapshot.projection.lastSequence)
@@ -1330,12 +1345,12 @@ export async function adoptInventoryExtractionCandidateV1(input: {
   }
   const indexes = [...new Set(input.selectedIndexes)].sort((left, right) => left - right)
   if (indexes.some(index => !Number.isInteger(index) || index < 0 || index >= candidate.events.length)) {
-    throw new Error('物品候选选择无效。')
+    throw new SfProjectCopyError("/source_0bae4df1b1cae7b3e044f83d", '物品候选选择无效。')
   }
   let adoption = state.adoption
-  if (adoption && !sameValue(adoption.selectedIndexes, indexes)) throw new Error('物品采纳选择与冻结意图不一致。')
+  if (adoption && !sameValue(adoption.selectedIndexes, indexes)) throw new SfProjectCopyError("/source_96a9e83bc15fc9ab7a0057ba", '物品采纳选择与冻结意图不一致。')
   const step = snapshot.projection.steps[INVENTORY_EXTRACTION_STEP_ID_V1]
-  if (step?.status === 'stale') throw new Error('物品旧候选已失效，请刷新后重新提取。')
+  if (step?.status === 'stale') throw new SfProjectCopyError("/source_2adf25b6ae29258125cad507", '物品旧候选已失效，请刷新后重新提取。')
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && adoption) {
     let upstreamFresh = true
     try { await verifyCurrentPlan(input.scope, candidate.plan, { requireInventoryBaseline: false }) } catch (error) {
@@ -1353,7 +1368,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'inventory-extraction-terminal-evidence-stale',
       })
-      throw new Error('物品提取完成回执已过期。')
+      throw new SfProjectCopyError("/source_0d8547fd1631696333e21168", '物品提取完成回执已过期。')
     }
     return { snapshot, receiptHash: snapshot.projection.terminalReceiptHash, written: indexes.length }
   }
@@ -1399,7 +1414,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
     })
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (step?.confirmation !== 'adopt' || !adoption) {
-    throw new Error('物品候选不在可恢复采纳状态。')
+    throw new SfProjectCopyError("/source_fb4aafddc19d3818ec47c4a4", '物品候选不在可恢复采纳状态。')
   }
   const tables = scopeTransactionTables(...adoptionTransactionTablesV1('itemLedger'), db.chapters, db.outlineNodes, db.characters)
   const verifySources = async () => {
@@ -1414,7 +1429,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
       await withExtractionSourceTransactionV1(tables, verifySources, async () => {
         const inspected = await inspectAdoptionState({ scope: input.scope, progress })
         if (!inspected.fresh) {
-          throw new ExtractionEvidenceStaleError(`物品正式状态与冻结采纳进度不一致：${inspected.reason ?? 'unknown'}。`)
+          throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_6a0a23b86f6b55db418379c4', `物品正式状态与冻结采纳进度不一致：${inspected.reason ?? 'unknown'}。`, { p0: inspected.reason ?? 'unknown' }))
         }
         if (!inspected.nextAlreadyApplied) {
           const result = await replaceAdoptedCollection({
@@ -1424,11 +1439,11 @@ export async function adoptInventoryExtractionCandidateV1(input: {
             scope: { chapterId: formal.chapterId },
             data: formal.rows.map(row => ({ ...row } as Record<string, unknown>)),
           })
-          if (result.written.length !== formal.rows.length) throw new Error('物品章节替换未完整写入。')
+          if (result.written.length !== formal.rows.length) throw new SfProjectCopyError("/source_ea6b82370df674554d0c2507", '物品章节替换未完整写入。')
         }
         const current = stableInventory(await readOwnedRows<any>(input.scope, 'itemLedger', { owner: 'work' }))
         if (!sameValue(formalRowsFromStable(current, formal.chapterId), formal.rows)) {
-          throw new ExtractionEvidenceStaleError('物品章节替换后正式状态与冻结意图不一致。')
+          throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_8619da7fe5667215781997cc', '物品章节替换后正式状态与冻结意图不一致。'))
         }
         if (input.authority) await input.authority.assertCommitAuthority()
       })
@@ -1456,7 +1471,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
   try {
     terminal = await withExtractionSourceTransactionV1(tables, verifySources, async () => {
       const formal = await allFormalState({ scope: input.scope, progress: finalProgress })
-      if (!formal.fresh) throw new ExtractionEvidenceStaleError('物品正式状态在终验前已变化。')
+      if (!formal.fresh) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_d7d34e12e7842e75bc8c8769', '物品正式状态在终验前已变化。'))
       return formal
     })
   } catch (error) {
@@ -1466,7 +1481,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
   const adoptionHash = await hashCanonicalValue({ intentHash: adoption.intentHash, formalState: terminal.rows })
   if (committedHash && committedHash !== adoptionHash) {
     return stopStaleAdoption(input.scope, snapshot, candidate, finalProgress,
-      new ExtractionEvidenceStaleError('物品正式记录与已提交的采纳证据不同。'))
+      new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_042deeb7d8fe762e96f6a0bb', '物品正式记录与已提交的采纳证据不同。')))
   }
   if (!committedHash) {
     snapshot = await append(input.scope, snapshot, 'adoption.committed', {
@@ -1516,7 +1531,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
       scope: input.scope, snapshot, tables, verifySources, receiptHash: receipt.receiptHash,
       verifyPostState: async () => {
         const formal = await allFormalState({ scope: input.scope, progress: finalProgress })
-        if (!formal.fresh || !sameValue(formal.rows, terminal.rows)) throw new ExtractionEvidenceStaleError('物品正式状态在签发回执前已变化。')
+        if (!formal.fresh || !sameValue(formal.rows, terminal.rows)) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_0e433aec08073b1770762289', '物品正式状态在签发回执前已变化。'))
         if (input.authority) await input.authority.assertCommitAuthority()
       },
     })
@@ -1540,12 +1555,12 @@ export async function abandonInventoryExtractionV1(input: {
   }
   if (['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)) return snapshot
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
-  if (!checkpoint && snapshot.projection.state !== 'paused' && !input.authority) throw Error('物品提取运行缺少可验证检查点。')
+  if (!checkpoint && snapshot.projection.state !== 'paused' && !input.authority) throw new SfProjectCopyError("/source_ebabd531d1397c54c9024af6", '物品提取运行缺少可验证检查点。')
   const state = checkpoint ? await parseInventoryCheckpoint(checkpoint) : undefined
   if (input.authority?.candidateHash !== undefined && state?.candidate?.candidateHash !== input.authority.candidateHash)
     throw new ExtractionEvidenceStaleError('物品候选已变化。')
   if (snapshot.projection.steps[INVENTORY_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
-    throw new Error('物品替换已经开始；请继续完成冻结采纳，不能放弃为半完成状态。')
+    throw new SfProjectCopyError("/source_98e5deb6783f1e63369edb55", '物品替换已经开始；请继续完成冻结采纳，不能放弃为半完成状态。')
   }
   if (snapshot.projection.state === 'awaiting_confirmation' && state?.candidate) {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {

@@ -4,6 +4,155 @@
   "entries": [
     {
       "id": "storyforge.calendar",
+      "version": "1.0.1",
+      "name": "历法服务",
+      "description": "供其他插件组合使用的历法格式服务；没有独立面板。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "world",
+      "url": "packages/storyforge.calendar-1.0.1.sfplugin",
+      "digest": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.harbor-rules",
+      "version": "1.0.2",
+      "name": "雾港跑团规则",
+      "description": "独立规则包示例。导入跑团规则库后由现有确定性规则引擎执行，正式发布冻结规则，升级插件不更换旧存档规则。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "work",
+      "url": "packages/storyforge.harbor-rules-1.0.2.sfplugin",
+      "digest": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.idea-cards",
+      "version": "1.0.1",
+      "name": "灵感卡片 AI",
+      "description": "独立声明自己的生成任务和数据格式。由熔炉保存候选、确认写入和历史回执，插件无需接触模型密钥。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "work",
+      "url": "packages/storyforge.idea-cards-1.0.1.sfplugin",
+      "digest": "5f37499dfb1eb88d58010d057a66da98ecd7d6590bc34ed1a5e56f529d043737",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.plot-flow",
+      "version": "1.0.1",
+      "name": "冲突驱动的情节流程",
+      "description": "把故事冲突与主线生成组合成一份可编辑流程，复用正式节点、候选确认和运行记录。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "work",
+      "url": "packages/storyforge.plot-flow-1.0.1.sfplugin",
+      "digest": "d9551c38faf043d706bf82be4b972d4334bb0a370d6870486644c19c0864788d",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.prompt-cards",
+      "version": "1.0.0",
+      "name": "写作练习卡",
+      "description": "纯内容包：两张原创写作练习卡，不包含可执行代码。",
+      "author": "StoryForge",
+      "kind": "content",
+      "owner": "work",
+      "url": "packages/storyforge.prompt-cards-1.0.0.sfplugin",
+      "digest": "59b4a000d651020a9e97f0332569b793b21e5a15dfed5bdf02430994aacee8ba",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.research-desk",
+      "version": "1.0.1",
+      "name": "资料检索台",
+      "description": "通过公开百科接口查询资料；选中的链接可保存到当前作品自己的插件记录中。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "work",
+      "url": "packages/storyforge.research-desk-1.0.1.sfplugin",
+      "digest": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.story-board",
+      "version": "1.0.1",
+      "name": "故事进程看板",
+      "description": "独立打包的故事事件看板；使用作品的正式时间线，保留 AI 提取与作者确认入口。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "work",
+      "url": "packages/storyforge.story-board-1.0.1.sfplugin",
+      "digest": "86a4d9df6f1a27184efbe4b8ece9544ceea080e82823d9962d4ec4c4094a5800",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.tool-desk",
+      "version": "1.0.1",
+      "name": "MCP 工具台",
+      "description": "通过标准 MCP 连接本机工具。每次执行由作者确认，长任务与结果留在熔炉记录中。需要另行配置本机桥。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "work",
+      "url": "packages/storyforge.tool-desk-1.0.1.sfplugin",
+      "digest": "572711a8f346bdc40cd03cdc3c34782cc55999e932a9ffa1f112a2012eafe2e2",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.world-festivals",
+      "version": "1.0.1",
+      "name": "世界节庆簿",
+      "description": "独立编辑节庆，将明确选择的文化设定确认到世界词条，再通过现有世界出口封存。界面布局不进入世界。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "world",
+      "url": "packages/storyforge.world-festivals-1.0.1.sfplugin",
+      "digest": "9460e8f37c68935d75759b67028e2d102253f9e0d8fb61e213966186c6a210bd",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.world-timeline",
+      "version": "1.0.2",
+      "name": "世界历史工作台",
+      "description": "以可搜索的卡片年表替换历史面板，复用正式历史条目，并组合历法服务与独立设置。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "world",
+      "url": "packages/storyforge.world-timeline-1.0.2.sfplugin",
+      "digest": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
+      "dependencies": {
+        "storyforge.calendar": "1.0.1"
+      }
+    },
+    {
+      "id": "storyforge.writer-kit",
+      "version": "1.0.1",
+      "name": "写作起步组合包",
+      "description": "一次选择组合安装创作便笺与写作练习卡，依赖使用准确版本。",
+      "author": "StoryForge",
+      "kind": "bundle",
+      "owner": "work",
+      "url": "packages/storyforge.writer-kit-1.0.1.sfplugin",
+      "digest": "d81fb406fe0fbaf789bbc8ce1a55684d62b5a6c493b5a7b945edcff7732ee048",
+      "dependencies": {
+        "storyforge.writing-notes": "1.0.1",
+        "storyforge.prompt-cards": "1.0.0"
+      }
+    },
+    {
+      "id": "storyforge.writing-notes",
+      "version": "1.0.1",
+      "name": "创作便笺",
+      "description": "为每部作品保存独立便笺，验证插件自己的界面与数据；停用卸载后可重新安装找回。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "work",
+      "url": "packages/storyforge.writing-notes-1.0.1.sfplugin",
+      "digest": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.calendar",
       "version": "1.0.0",
       "name": "历法服务",
       "description": "供其他插件组合使用的历法格式服务；没有独立面板。",
@@ -13,6 +162,20 @@
       "url": "packages/storyforge.calendar-1.0.0.sfplugin",
       "digest": "b1c593204d61536f42ab15f4a6f5c21124de3847bc67914856fcf555dc74cfc5",
       "dependencies": {}
+    },
+    {
+      "id": "storyforge.world-timeline",
+      "version": "1.0.1",
+      "name": "世界历史工作台",
+      "description": "以可搜索的卡片年表替换历史面板，复用正式历史条目，并组合历法服务与独立设置。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "world",
+      "url": "packages/storyforge.world-timeline-1.0.1.sfplugin",
+      "digest": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "dependencies": {
+        "storyforge.calendar": "1.0.0"
+      }
     },
     {
       "id": "storyforge.harbor-rules",
@@ -48,18 +211,6 @@
       "owner": "work",
       "url": "packages/storyforge.plot-flow-1.0.0.sfplugin",
       "digest": "d862984aac3b1488b5e1f4d7649134715a6a98c94ba910ea41afd75475833ee7",
-      "dependencies": {}
-    },
-    {
-      "id": "storyforge.prompt-cards",
-      "version": "1.0.0",
-      "name": "写作练习卡",
-      "description": "纯内容包：两张原创写作练习卡，不包含可执行代码。",
-      "author": "StoryForge",
-      "kind": "content",
-      "owner": "work",
-      "url": "packages/storyforge.prompt-cards-1.0.0.sfplugin",
-      "digest": "59b4a000d651020a9e97f0332569b793b21e5a15dfed5bdf02430994aacee8ba",
       "dependencies": {}
     },
     {

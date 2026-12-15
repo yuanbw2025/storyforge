@@ -1,8 +1,10 @@
+import { promptUiNotice, promptUiFailure, promptUiText, usePromptLibraryTranslation } from '../../../i18n/use-prompt-library'
+import { translatePromptUi } from '../../../i18n/prompt-library'
 import { useEffect, useRef, useState } from 'react'
 import { Plus, Trash2, Sparkles, ThumbsUp, ThumbsDown, Loader2 } from 'lucide-react'
 import { useAIStream } from '../../../hooks/useAIStream'
 import { useAIConfigStore } from '../../../stores/ai-config'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../../lib/ai/config-readiness'
+import { aiProviderAllowsEmptyKey, isAIConfigReady } from '../../../lib/ai/config-readiness'
 import { resolveRequestConfig, type StreamResult } from '../../../lib/ai/client'
 import type { PromptTemplate, PromptExample } from '../../../lib/types/prompt'
 import { useDialog } from '../../shared/Dialog'
@@ -24,6 +26,7 @@ interface Props {
  * 示例会自动被 prompt-engine 拼到 user prompt 末尾作为 few-shot 参考。
  */
 export default function PromptExamplesEditor({ template, onChange, readOnly }: Props) {
+  const { lang, pt } = usePromptLibraryTranslation()
   const dialog = useDialog()
   const toast = useToast()
   const ai = useAIStream()
@@ -58,9 +61,9 @@ export default function PromptExamplesEditor({ template, onChange, readOnly }: P
     if (readOnly) return
     const source = template
     const text = await dialog.prompt({
-      title: kind === 'good' ? '添加好示例' : '添加反例',
-      message: '粘贴一条完整示例文本。',
-      placeholder: '粘贴示例内容',
+      title: promptUiText(kind === 'good' ? 'addGood' : 'addBad'),
+      message: promptUiText('pasteExample'),
+      placeholder: promptUiText('pastePlaceholder'),
     })
     if (!text || !text.trim() || !ownsTemplate(source)) return
     const ex: PromptExample = {
@@ -83,7 +86,7 @@ export default function PromptExamplesEditor({ template, onChange, readOnly }: P
     if (readOnly || activeOperation.current) return
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'prompt.examples' }).config
     if (!isAIConfigReady(effectiveConfig)) {
-      toast.error(getAIConfigRequiredMessage(effectiveConfig))
+      toast.error(promptUiNotice(effectiveConfig.provider === 'codex' ? 'apiCodex' : aiProviderAllowsEmptyKey(effectiveConfig.provider) ? 'apiLocal' : 'apiKey'))
       return
     }
     const operation = {}
@@ -92,46 +95,18 @@ export default function PromptExamplesEditor({ template, onChange, readOnly }: P
     setGeneratingFor(kind)
     const isCurrent = () => activeOperation.current === operation && ownsTemplate(source)
 
-    const metaPrompt = kind === 'good'
-      ? `请根据以下提示词模板，生成 2 条"好示例" — 即用户调用此模板时，AI 应该输出的高质量内容样本。
-
-模板的 system prompt：
-"""
-${template.systemPrompt}
-"""
-
-模板的 user prompt 模板：
-"""
-${template.userPromptTemplate}
-"""
-
-要求：
-1. 每条示例独立成段，用 "===EXAMPLE===" 分隔
-2. 每条示例要简短但有代表性（200-400 字）
-3. 真实贴合模板的风格定位，不是空泛套话
-4. 不要包含说明文字，只输出示例内容`
-      : `请根据以下提示词模板，生成 2 条"反例" — 即用户调用此模板时，AI 应该避免的低质量输出样本。
-
-模板的 system prompt：
-"""
-${template.systemPrompt}
-"""
-
-要求：
-1. 每条反例独立成段，用 "===EXAMPLE===" 分隔
-2. 每条反例要展现"该模板希望避免的问题"（如：泛泛而谈 / 套路化 / 偏题 / 空洞 / 文风不符）
-3. 简短：100-300 字
-4. 不要包含说明文字，只输出反例内容`
-
+    const taskLocale = lang
     try {
+      const metaPrompt = translatePromptUi(taskLocale, kind === 'good' ? 'examplesPositive' : 'examplesNegative',
+        kind === 'good' ? { system: source.systemPrompt, user: source.userPromptTemplate } : { system: source.systemPrompt })
       const streamResult: StreamResult = {}
       const result = await ai.start([
-        { role: 'system', content: '你是一位提示词工程师助手，擅长为提示词模板生成示例数据。' },
+        { role: 'system', content: translatePromptUi(taskLocale, 'examplesSystem') },
         { role: 'user', content: metaPrompt },
       ], undefined, { formalEntryId: 'prompt.examples.generate', category: 'prompt.examples' }, undefined, streamResult)
       if (!isCurrent()) return
       if (streamResult.completion !== 'complete') {
-        toast.error('示例生成未完整完成，未将部分输出加入草稿；当前编辑仍保留。')
+        toast.error(promptUiNotice('incompleteExamples'))
         return
       }
       // 解析输出
@@ -144,13 +119,13 @@ ${template.systemPrompt}
         createdAt: Date.now(),
       }))
       if (newExamples.length === 0) {
-        toast.error('AI 输出未识别到示例，请重试或手动添加')
+        toast.error(promptUiNotice('unrecognizedExamples'))
       } else {
         latest.current.onChange(current => ({ ...current, [kind]: [...(current[kind] ?? []), ...newExamples] }))
-        toast.info(`已将 ${newExamples.length} 条${kind === 'good' ? '好示例' : '反例'}加入当前草稿；点击顶部「保存」后才会生效。`)
+        toast.info(promptUiNotice(kind === 'good' ? 'addedGood' : 'addedBad', { count: newExamples.length }))
       }
     } catch (e) {
-      if (isCurrent()) toast.error(`生成失败：${e instanceof Error ? e.message : String(e)}`)
+      if (isCurrent()) toast.error(promptUiFailure('generationFailed', e))
     } finally {
       if (mounted.current && activeOperation.current === operation) {
         activeOperation.current = null
@@ -165,7 +140,7 @@ ${template.systemPrompt}
     activeOperation.current = null
     ai.stop()
     setGeneratingFor(null)
-    toast.info('已停止本次示例生成；当前草稿保留，晚到输出不会加入示例。')
+    toast.info(promptUiNotice('stoppedExamples'))
   }
 
   const renderList = (kind: 'good' | 'bad') => {
@@ -173,7 +148,7 @@ ${template.systemPrompt}
     const Icon = kind === 'good' ? ThumbsUp : ThumbsDown
     const colorClass = kind === 'good' ? 'text-success' : 'text-error'
     const bgClass = kind === 'good' ? 'bg-success/5 border-success/20' : 'bg-error/5 border-error/20'
-    const label = kind === 'good' ? '好示例' : '反例'
+    const label = pt(kind === 'good' ? 'good' : 'bad')
     const isGenerating = generatingFor === kind
 
     return (
@@ -182,7 +157,7 @@ ${template.systemPrompt}
           <div className="flex items-center gap-1.5">
             <Icon className={`w-3.5 h-3.5 ${colorClass}`} />
             <span className="text-sm font-medium text-text-primary">
-              {label} <span className="text-text-muted text-xs">({list.length})</span>
+              {label} <span className="text-text-muted text-xs">({list.length.toLocaleString(lang)})</span>
             </span>
           </div>
           {!readOnly && (
@@ -190,20 +165,20 @@ ${template.systemPrompt}
               <button
                 onClick={() => { void addManual(kind) }}
                 className="flex items-center gap-1 px-2 py-1 text-xs text-text-secondary hover:text-text-primary hover:bg-bg-hover rounded"
-                title="手动添加一条"
+                title={pt('manualTitle')}
               >
-                <Plus className="w-3 h-3" /> 手动
+                <Plus className="w-3 h-3" /> {pt('manual')}
               </button>
               <button
                 onClick={() => generateWithAI(kind)}
                 disabled={isGenerating || ai.isStreaming}
                 className="flex items-center gap-1 px-2 py-1 text-xs text-accent hover:bg-accent/10 rounded disabled:opacity-50"
-                title="让 AI 基于模板自动生成几条"
+                title={pt('generateTitle')}
               >
                 {isGenerating
                   ? <Loader2 className="w-3 h-3 animate-spin" />
                   : <Sparkles className="w-3 h-3" />}
-                AI 生成
+                {pt('generate')}
               </button>
             </div>
           )}
@@ -211,7 +186,7 @@ ${template.systemPrompt}
 
         {list.length === 0 ? (
           <p className={`text-xs text-text-muted py-2 px-3 border border-dashed border-border rounded ${bgClass}`}>
-            暂无{label}。{!readOnly ? '点击右上角「手动」或「AI 生成」添加。' : ''}
+            {pt('noExamples', { kind: label })}{!readOnly ? pt('addExamplesHelp') : ''}
           </p>
         ) : (
           <div className="space-y-1.5">
@@ -227,6 +202,7 @@ ${template.systemPrompt}
                     </span>
                     {!readOnly && (
                       <button
+                        aria-label={pt('remove')}
                         onClick={() => remove(kind, ex.id)}
                         className="p-0.5 text-text-muted hover:text-error"
                       >
@@ -247,14 +223,14 @@ ${template.systemPrompt}
     <div className="bg-bg-surface border border-border rounded-xl p-4">
       <div className="flex items-baseline justify-between mb-3">
         <label className="text-sm font-medium text-text-primary">
-          示例 / 反例 <span className="text-text-muted text-xs">（few-shot，自动拼到 user prompt 末尾）</span>
+           {pt('examplesHeading')} <span className="text-text-muted text-xs">{pt('examplesHint')}</span>
         </label>
         <span className="text-xs text-text-muted">
-          🤖 AI 生成 · 👤 用户标记 · ✍️ 手动添加
+          {pt('examplesSources')}
         </span>
         {generatingFor && (
           <button onClick={stopGenerating} className="text-xs text-text-secondary hover:text-text-primary">
-            停止生成
+            {pt('stop')}
           </button>
         )}
       </div>
@@ -264,11 +240,11 @@ ${template.systemPrompt}
       </div>
       {ai.tokenUsage && !ai.isStreaming && (
         <div className="mt-2 text-[10px] text-text-muted">
-          Token: ↑{ai.tokenUsage.inputTokens.toLocaleString()} ↓{ai.tokenUsage.outputTokens.toLocaleString()}
+          {pt('tokenUsage', { input: ai.tokenUsage.inputTokens.toLocaleString(lang), output: ai.tokenUsage.outputTokens.toLocaleString(lang) })}
         </div>
       )}
       <p className="mt-3 text-xs text-text-muted">
-        提示：AI 结果只加入当前编辑草稿，点击顶部「保存」后才会生效；好示例最多取前 3 条、反例最多前 2 条拼入 prompt（避免 token 浪费）。
+        {pt('exampleTip')}
       </p>
     </div>
   )

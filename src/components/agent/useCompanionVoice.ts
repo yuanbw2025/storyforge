@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useCompanionStore } from '../../stores/companion'
 import { VoiceSession, type VoiceSnapshot } from '../../lib/longform-voice/session'
+import { getLang, useTranslation } from '../../i18n'
 
 export function useCompanionVoice(
   scope: string,
@@ -9,6 +10,7 @@ export function useCompanionVoice(
   latestReply: { id?: number; content: string } | undefined,
   onTranscript: (text: string) => void,
 ) {
+  const { lang } = useTranslation()
   const preferences = useCompanionStore((state) => state.preferences)
   const [state, setState] = useState<VoiceSnapshot>({ phase: 'idle', preview: '', error: '' })
   const session = useRef<VoiceSession | null>(null)
@@ -27,10 +29,11 @@ export function useCompanionVoice(
     }
   }, [scope])
   useEffect(() => { session.current?.cancel() }, [preferences])
+  useEffect(() => { session.current?.cancelActive() }, [lang])
   // Establish a fresh baseline when opening a conversation or enabling auto-read.
   const seenReply = useRef<number | undefined>(undefined)
   const initialized = useRef(false)
-  useEffect(() => { initialized.current = false }, [scope, preferences.autoRead])
+  useEffect(() => { initialized.current = false }, [scope, preferences.autoRead, lang])
   useEffect(() => {
     if (loading) { initialized.current = false; return }
     if (!initialized.current) {
@@ -41,11 +44,11 @@ export function useCompanionVoice(
     if (busy || !latestReply || latestReply.id === seenReply.current) return
     seenReply.current = latestReply.id
     if (preferences.autoRead && state.phase === 'idle') {
-      void session.current?.speak(latestReply.content.slice(0, 400), preferences)
+      void session.current?.speak(latestReply.content.slice(0, 400), preferences, getLang())
     }
-  }, [loading, busy, latestReply, preferences, state.phase])
-  const listen = useCallback(() => { void session.current?.listen(preferences) }, [preferences])
-  const speak = useCallback((text: string) => { void session.current?.speak(text, preferences) }, [preferences])
+  }, [loading, busy, latestReply, preferences, state.phase, lang])
+  const listen = useCallback(() => { void session.current?.listen(preferences, getLang()) }, [preferences])
+  const speak = useCallback((text: string) => { void session.current?.speak(text, preferences, getLang()) }, [preferences])
   const finish = useCallback(() => session.current?.finish(), [])
   const cancel = useCallback(() => session.current?.cancel(), [])
   const currentSession = useCallback(() => session.current, [])

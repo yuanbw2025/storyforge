@@ -7,10 +7,16 @@ export function chatActionOutcomeFixture(messages: ReadonlyArray<{content: strin
   return {outcome: 'action', action: value, handoff: null}
 }
 
+/** Stage identity comes from the unchanged wire example, independent of prose. */
+export function isChatActionChoiceMessagesFixtureV1(messages: ReadonlyArray<{content: string}>): boolean {
+  const system = messages[0]?.content ?? ''
+  return system.includes('"directions":[') && system.includes('"selectedId":') && system.includes('"decisionSummary":')
+}
+
 /** Match injected selector fixtures to the explicitly requested wire version.
  * Production parsing never uses this helper or repairs missing evidence. */
 export function chatActionChoiceFixture(messages: ReadonlyArray<{content: string}>, value: unknown): unknown {
-  if (!messages[0]?.content.startsWith('这是尚未发生的角色行动选择草稿') || !value || typeof value !== 'object'
+  if (!isChatActionChoiceMessagesFixtureV1(messages) || !value || typeof value !== 'object'
     || !('directions' in value) || !Array.isArray(value.directions)) return value
   const current = messages[0].content.includes('evidenceMessageIds')
   const continuation = messages[0].content.includes('possibilityChecks') && !('possibilityChecks' in value)

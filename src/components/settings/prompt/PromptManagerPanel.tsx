@@ -1,4 +1,11 @@
-import { useState, useRef } from 'react'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
+import { authorSaveFailureText, isKnownAuthorSaveFailure } from '../../../i18n/author-save'
+import { promptOriginalDiagnostic } from '../../../i18n/prompt-failure'
+import { PROMPT_GENRE_LABELS } from '../../../i18n/prompt-library-labels'
+import { promptUiNotice, promptUiFailure, usePromptLibraryTranslation } from '../../../i18n/use-prompt-library'
+import { useState, useRef, useMemo } from 'react'
+import { getLang, useTranslation } from '../../../i18n'
+import { builtinPromptView, resolveBuiltinPrompt } from '../../../i18n/builtin-prompts'
 import { Plus, Upload, Download, Layers, FileText, Workflow } from 'lucide-react'
 import { promptGenreSnapshot, usePromptStore } from '../../../stores/prompt'
 import type { PromptTemplate } from '../../../lib/types/prompt'
@@ -6,6 +13,7 @@ import { isRetiredPromptModuleKey } from '../../../lib/types/prompt'
 import type { Project } from '../../../lib/types'
 import { GENRE_PACKS } from '../../../lib/ai/prompt-seeds-genre-packs'
 import { encodePromptTemplateExchange } from '../../../lib/ai/prompt-template-exchange'
+import PromptInitializationNotice from './PromptInitializationNotice'
 import PromptTemplateList from './PromptTemplateList'
 import PromptTemplateEditor from './PromptTemplateEditor'
 import PromptWorkflowsPanel from './PromptWorkflowsPanel'
@@ -20,13 +28,21 @@ interface Props {
 
 export default function PromptManagerPanel({ project }: Props = {}) {
   const toast = useToast()
+  const { lang, t } = useTranslation()
+  const { pt } = usePromptLibraryTranslation()
   const templates = usePromptStore(s => s.templates)
   const saveTemplate = usePromptStore(s => s.saveTemplate)
   const importTemplates = usePromptStore(s => s.importTemplates)
   const activateGenre = usePromptStore(s => s.activateGenre)
   const reload = usePromptStore(s => s.reload)
   // 退役模板保留在原库和导出文件中，配置入口不再展示或批量激活。
-  const configurableTemplates = templates.filter(t => !isRetiredPromptModuleKey(t.moduleKey))
+  const views = useMemo(() => new Map(templates.map(row => [row.id, builtinPromptView(row, lang)])), [templates, lang])
+  const configurableTemplates = templates.filter(row => !isRetiredPromptModuleKey(row.moduleKey)).map(row => {
+    const view = views.get(row.id)!
+    return view.template ?? { ...row,
+      name: t('promptLibrary.translationUnavailableName', { id: row.assetId ?? String(row.id) }),
+      description: view.issue!, systemPrompt: '', userPromptTemplate: '' }
+  })
 
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>('all')
@@ -39,7 +55,15 @@ export default function PromptManagerPanel({ project }: Props = {}) {
     try {
       await activateGenre(genreId, { expectedSnapshot: promptGenreSnapshot(templates, genrePack) })
     } catch (cause) {
-      toast.error(`题材包切换未完成。${cause instanceof Error ? cause.message : '请核对模板列表。'}`)
+      const known = isKnownAuthorSaveFailure(cause)
+      toast.error({
+        render: () => {
+          const locale = getLang(), copy = getProjectCopy(locale)
+          const reason = known ? authorSaveFailureText(locale, cause) : copy.text('/source_fa8a660f4c4300ba6ba64168')
+          return copy.text('/source_9b5f64955f2881f4660f8db5', { p0: reason })
+        },
+        diagnostic: known ? undefined : promptOriginalDiagnostic(cause),
+      })
     }
   }
 
@@ -47,12 +71,13 @@ export default function PromptManagerPanel({ project }: Props = {}) {
   const filtered = configurableTemplates.filter(t => {
     const matchesScope = scopeFilter === 'all'
       || (scopeFilter === 'craft' ? t.assetId?.startsWith('CRAFT-') : t.scope === scopeFilter)
-    const keywords = search.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean)
-    const searchable = `${t.name} ${t.description} ${t.moduleKey} ${t.assetId ?? ''}`.toLocaleLowerCase().replace(/\s+/g, '')
+    const keywords = search.trim().toLocaleLowerCase(lang).split(/\s+/).filter(Boolean)
+    const searchable = `${t.name} ${t.description} ${t.moduleKey} ${t.assetId ?? ''}`.toLocaleLowerCase(lang).replace(/\s+/g, '')
     return matchesScope && keywords.every(keyword => searchable.includes(keyword))
   })
 
-  const selected = selectedId ? configurableTemplates.find(t => t.id === selectedId) : null
+  const selectedView = selectedId ? views.get(selectedId) : undefined
+  const selected = selectedView?.template ?? null
 
   /** 新建一个空模板（user scope） */
   const handleNew = async () => {
@@ -61,7 +86,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
       scope: 'user',
       moduleKey: 'worldview.dimension',
       promptType: 'generate',
-      name: '未命名模板',
+      name: pt('untitled'),
       description: '',
       systemPrompt: '',
       userPromptTemplate: '',
@@ -70,17 +95,19 @@ export default function PromptManagerPanel({ project }: Props = {}) {
       createdAt: now,
       updatedAt: now,
     }
-    const newId = await saveTemplate(blank)
-    setSelectedId(newId)
+    try {
+      const newId = await saveTemplate(blank)
+      setSelectedId(newId)
+    } catch (cause) { toast.error(promptUiFailure('createFailed', cause)) }
   }
 
   /** 导出全部模板为 JSON */
   const handleExportAll = () => {
     try {
-      const blob = new Blob([encodePromptTemplateExchange(templates)], { type: 'application/json' })
+      const blob = new Blob([encodePromptTemplateExchange(templates.map(row => resolveBuiltinPrompt(row, lang)))], { type: 'application/json' })
       triggerDownload(blob, `storyforge-prompts-${new Date().toISOString().slice(0, 10)}.json`)
     } catch (cause) {
-      toast.error(`导出失败：${cause instanceof Error ? cause.message : String(cause)}`)
+      toast.error(promptUiFailure('exportFailed', cause))
     }
   }
 
@@ -93,9 +120,9 @@ export default function PromptManagerPanel({ project }: Props = {}) {
     try {
       const text = await file.text()
       const count = await importTemplates(text)
-      toast.success(`成功导入 ${count} 条模板`)
+      toast.success(promptUiNotice('importSuccess', { count }))
     } catch (err) {
-      toast.error(`导入失败：${err instanceof Error ? err.message : String(err)}`)
+      toast.error(promptUiFailure('importFailed', err))
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
@@ -103,6 +130,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
 
   return (
     <div className="h-full flex flex-col">
+      <PromptInitializationNotice />
       {/* 二级 Tab：模板 / 工作流 */}
       <div className="flex items-center gap-1 border-b border-border px-3 pt-2 flex-shrink-0">
         <button
@@ -113,7 +141,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
               : 'border-transparent text-text-secondary hover:text-text-primary'
           }`}
         >
-          <FileText className="w-3.5 h-3.5" /> 模板
+          <FileText className="w-3.5 h-3.5" /> {pt('templates')}
         </button>
         <button
           onClick={() => setTab('workflows')}
@@ -123,7 +151,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
               : 'border-transparent text-text-secondary hover:text-text-primary'
           }`}
         >
-          <Workflow className="w-3.5 h-3.5" /> 提示词实验
+          <Workflow className="w-3.5 h-3.5" /> {pt('experiments')}
         </button>
       </div>
 
@@ -136,6 +164,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
           templates={configurableTemplates}
           filtered={filtered}
           selected={selected}
+          selectedIssue={selectedView?.issue}
           selectedId={selectedId}
           setSelectedId={setSelectedId}
           search={search}
@@ -160,6 +189,7 @@ interface TemplatesViewProps {
   templates: PromptTemplate[]
   filtered: PromptTemplate[]
   selected: PromptTemplate | null | undefined
+  selectedIssue?: string | null
   selectedId: number | null
   setSelectedId: (id: number | null) => void
   search: string
@@ -177,28 +207,30 @@ interface TemplatesViewProps {
 }
 
 function PromptTemplatesView({
-  filtered, selected, selectedId, setSelectedId, search, setSearch, scopeFilter, setScopeFilter,
+  filtered, selected, selectedIssue, selectedId, setSelectedId, search, setSearch, scopeFilter, setScopeFilter,
   genrePack, handleGenrePackChange, handleNew, handleImportClick,
   handleExportAll, handleImportFile, fileInputRef, reload,
 }: TemplatesViewProps) {
+  const { pt } = usePromptLibraryTranslation()
+  const genreDescription = PROMPT_GENRE_LABELS[genrePack]?.description
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* 题材包切换器（一级显著位置） */}
       <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-border flex-shrink-0 bg-bg-elevated/30">
         <div className="flex items-center gap-2 flex-1 min-w-0">
           <Layers className="w-4 h-4 text-accent flex-shrink-0" />
-          <span className="text-xs text-text-secondary flex-shrink-0">题材包</span>
+          <span className="text-xs text-text-secondary flex-shrink-0">{pt('genrePack')}</span>
           <select
             value={genrePack}
             onChange={e => handleGenrePackChange(e.target.value)}
             className="px-2 py-1 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
           >
             {GENRE_PACKS.map(p => (
-              <option key={p.id} value={p.id}>{p.emoji} {p.label}</option>
+              <option key={p.id} value={p.id}>{p.emoji} {PROMPT_GENRE_LABELS[p.id] ? pt(PROMPT_GENRE_LABELS[p.id]!.name) : p.id}</option>
             ))}
           </select>
           <span className="ml-2 text-xs text-text-muted truncate">
-            {GENRE_PACKS.find(p => p.id === genrePack)?.description}
+            {genreDescription ? pt(genreDescription) : ''}
           </span>
         </div>
       </div>
@@ -206,16 +238,15 @@ function PromptTemplatesView({
       <div className="px-5 py-3 border-b border-border space-y-2">
         <input
           type="search"
-          aria-label="搜索提示词"
-          placeholder="搜索任务、名称或关键词，如：去 AI 味、续写、对白"
+          aria-label={pt('searchLabel')}
+          placeholder={pt('searchPlaceholder')}
           value={search}
           onChange={event => setSearch(event.target.value)}
           className="w-full px-3 py-2 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
         />
         {scopeFilter === 'craft' && (
           <p className="text-xs text-text-secondary">
-            从一个写作问题开始：构思 → 人物与大纲 → 正文 → 修稿 → 交接与包装。每条可单独选用。
-            在工作流节点中选中具体模板，填写材料即可；去 AI 味模板也可激活后用于正文工具。
+            {pt('craftHelp')}
           </p>
         )}
       </div>
@@ -223,19 +254,19 @@ function PromptTemplatesView({
       {/* 工具栏 */}
       <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-border flex-shrink-0">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-text-secondary">作用域</span>
+          <span className="text-xs text-text-secondary">{pt('scope')}</span>
           <select
             value={scopeFilter}
             onChange={e => setScopeFilter(e.target.value as ScopeFilter)}
             className="px-2 py-1 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
           >
-            <option value="all">全部</option>
-            <option value="system">系统内置</option>
-            <option value="user">我的</option>
-            <option value="craft">熔炉写作工坊</option>
+            <option value="all">{pt('all')}</option>
+            <option value="system">{pt('builtins')}</option>
+            <option value="user">{pt('mine')}</option>
+            <option value="craft">{pt('craft')}</option>
           </select>
           <span className="ml-3 text-xs text-text-muted">
-            共 {filtered.length} 条
+            {pt('count', { count: filtered.length })}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -243,19 +274,19 @@ function PromptTemplatesView({
             onClick={handleNew}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-accent/10 text-accent text-sm rounded hover:bg-accent/20"
           >
-            <Plus className="w-3.5 h-3.5" /> 新建
+            <Plus className="w-3.5 h-3.5" /> {pt('create')}
           </button>
           <button
             onClick={handleImportClick}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-hover text-text-primary text-sm rounded hover:bg-bg-elevated"
           >
-            <Upload className="w-3.5 h-3.5" /> 导入
+            <Upload className="w-3.5 h-3.5" /> {pt('import')}
           </button>
           <button
             onClick={handleExportAll}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-hover text-text-primary text-sm rounded hover:bg-bg-elevated"
           >
-            <Download className="w-3.5 h-3.5" /> 导出全部
+            <Download className="w-3.5 h-3.5" /> {pt('exportAll')}
           </button>
           <input
             ref={fileInputRef}
@@ -277,6 +308,7 @@ function PromptTemplatesView({
           />
         </div>
         <div className="flex-1 overflow-y-auto">
+          {selectedIssue && <p role="alert" className="p-4 text-sm text-error">{selectedIssue}</p>}
           <PromptTemplateEditor
             template={selected ?? null}
             onChanged={() => reload()}

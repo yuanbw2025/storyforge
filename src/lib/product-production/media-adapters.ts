@@ -1,3 +1,7 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import {readPreparedProjectCopy} from '../../i18n/project-copy-value'
+import {isLangCode, type LangCode} from '../../i18n/catalog'
 import type { ProductMediaKind } from '../types'
 import { AIError } from '../types'
 import { assertExactRunArtifactBodySafeV1 } from '../memory/evidence-policy'
@@ -28,6 +32,8 @@ export interface ProductMediaRequestV1 {
   artifactKey: string
   prompt: string
   negativePrompt: string
+  /** Captured for new requests; absent historical requests retain their bytes. */
+  instructionLocale?: LangCode
   count: number
   width: number | null
   height: number | null
@@ -116,8 +122,8 @@ export interface ProductMediaProviderAdapterV1 {
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 const HASH = /^[a-f0-9]{64}$/
 
-function fail(message: string): never {
-  throw new Error(`[product-media-adapter] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_6f89355d6261544b6d686abc", `[product-media-adapter] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function providerSafetyRefused(response: MediaTransportResponseV1): boolean {
@@ -142,29 +148,38 @@ function assertProviderResponse(response: MediaTransportResponseV1, label: strin
     catch { detail = '服务端错误详情包含不适合保存的内容' }
     throw new AIError(response.status, `${label} 响应无效:${response.status}${detail ? ` · ${detail}` : ''}`)
   }
-  if (requiresBody && !response.body) fail(`${label} 响应缺少媒体载荷`)
+  if (requiresBody && !response.body) fail(((sfDetailP0)=>new SfProjectCopyText("/source_5da9ed4c87e95585f7496478",`${sfDetailP0} 响应缺少媒体载荷`,{p0:sfDetailP0}))(sfCopyParameter(label)))
 }
 
-function row(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function row(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP02)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP02} 必须是对象`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function allowedKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function allowedKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const unknown = Object.keys(value).filter(key => !keys.includes(key))
-  if (unknown.length) fail(`${label} 包含未允许字段:${unknown.join(',')}`)
+  if (unknown.length) fail(((sfDetailP03,sfDetailP1)=>new SfProjectCopyText("/source_159c7b315f03a18c90959981",`${sfDetailP03} 包含未允许字段:${sfDetailP1}`,{p0:sfDetailP03,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(unknown.join(','))))
 }
 
 function assertRequest(request: ProductMediaRequestV1, capability: ProductMediaProviderCapabilityV1): void {
   if (request.schema !== 'storyforge.product-media-request' || request.version !== 1
     || request.adapterId !== capability.adapterId || !KEY.test(request.requestId)
     || !KEY.test(request.requirementKey) || !KEY.test(request.artifactKey)
-    || !HASH.test(request.inputHash) || !request.prompt.trim() || !Number.isInteger(request.count) || request.count < 1 || request.count > capability.maximumOutputsPerRequest || !capability.mediaClasses.includes(request.mediaClass) || request.allowedDataClasses.some(item => !KEY.test(item)) || !KEY.test(request.rightsPolicyVersion)) fail('媒体请求不符合 adapter capability')
+    || !HASH.test(request.inputHash) || !request.prompt.trim() || request.instructionLocale !== undefined && !isLangCode(request.instructionLocale) || !Number.isInteger(request.count) || request.count < 1 || request.count > capability.maximumOutputsPerRequest || !capability.mediaClasses.includes(request.mediaClass) || request.allowedDataClasses.some(item => !KEY.test(item)) || !KEY.test(request.rightsPolicyVersion)) fail(new SfProjectCopyText("/source_a93dc1b7fe61d28657ac8a51",'媒体请求不符合 adapter capability'))
   if (request.mediaClass === 'image' && !['background', 'character-pose', 'character-expression', 'cg', 'ui'].includes(request.mediaKind)) {
-    fail('图片请求的 mediaKind 无效')
+    fail(new SfProjectCopyText("/source_b7e3ab8c17a7befc96258a1d",'图片请求的 mediaKind 无效'))
   }
-  if (request.mediaClass === 'music' && request.mediaKind !== 'bgm') fail('音乐请求必须使用 bgm')
-  if (request.mediaClass === 'sfx' && !['sfx', 'ambience'].includes(request.mediaKind)) fail('音效请求 mediaKind 无效')
+  if (request.mediaClass === 'music' && request.mediaKind !== 'bgm') fail(new SfProjectCopyText("/source_68cdd4470414c47085a4eb31",'音乐请求必须使用 bgm'))
+  if (request.mediaClass === 'sfx' && !['sfx', 'ambience'].includes(request.mediaKind)) fail(new SfProjectCopyText("/source_2aa03ee831a8c13ded527a6e",'音效请求 mediaKind 无效'))
+}
+
+/** Author prompts are opaque parameters. The adapter adds only its fixed
+ * negative-instruction wrapper in the request's captured language. */
+export function productMediaProviderPromptV1(request: Pick<ProductMediaRequestV1, 'prompt' | 'negativePrompt' | 'instructionLocale'>): string {
+  if (!request.negativePrompt.trim()) return request.prompt
+  const negative = request.instructionLocale === undefined ? `Avoid: ${request.negativePrompt}`
+    : readPreparedProjectCopy(request.instructionLocale).text('/source_ae35c3febbf3dc223095cb0e', {p0: request.negativePrompt})
+  return `${request.prompt}\n${negative}`
 }
 
 function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -173,7 +188,7 @@ function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
 
 function decodeBase64(value: unknown): ArrayBuffer {
   if (typeof value !== 'string' || value.length < 8 || value.length > 150_000_000) {
-    fail('provider base64 无效')
+    fail(new SfProjectCopyText("/source_a4c7581195e7e0b9bca3a759",'provider base64 无效'))
   }
   // Some OpenAI-compatible image gateways preserve RFC 4648 line wrapping,
   // omit padding, use the URL-safe alphabet, or return a Data URI even though
@@ -188,9 +203,9 @@ function decodeBase64(value: unknown): ArrayBuffer {
   const normalized = `${payload}${padding}`
   if (normalized.length < 8 || normalized.length > 150_000_000
     || normalized.length % 4 !== 0
-    || !/^[A-Za-z0-9+/]+={0,2}$/.test(normalized)) fail('provider base64 无效')
+    || !/^[A-Za-z0-9+/]+={0,2}$/.test(normalized)) fail(new SfProjectCopyText("/source_a4c7581195e7e0b9bca3a759",'provider base64 无效'))
   let decoded: string
-  try { decoded = atob(normalized) } catch { fail('provider base64 无法解码') }
+  try { decoded = atob(normalized) } catch { fail(new SfProjectCopyText("/source_1d46fb1ae01ae3ff00f1eae9",'provider base64 无法解码')) }
   const bytes = new Uint8Array(decoded.length)
   for (let index = 0; index < decoded.length; index += 1) bytes[index] = decoded.charCodeAt(index)
   return asArrayBuffer(bytes)
@@ -290,9 +305,9 @@ async function candidate(input: {
   transport: MediaProviderTransportV1
   response?: MediaTransportResponseV1
 }): Promise<ProductMediaCandidateV1> {
-  if (input.data.byteLength < 4 || input.data.byteLength > 100 * 1024 * 1024) fail('候选大小无效')
+  if (input.data.byteLength < 4 || input.data.byteLength > 100 * 1024 * 1024) fail(new SfProjectCopyText("/source_b8fc72820f596be322658cce",'候选大小无效'))
   const mimeType = detectProductMediaMimeTypeV1(input.data)
-  if (!mimeType || !input.expectedMimeTypes.includes(mimeType)) fail('候选真实 MIME 与请求不一致')
+  if (!mimeType || !input.expectedMimeTypes.includes(mimeType)) fail(new SfProjectCopyText("/source_e060e83cae1e9178d135be91",'候选真实 MIME 与请求不一致'))
   const contentHash = await sha256MediaData(input.data)
   return {
     schema: 'storyforge.product-media-candidate', version: 1,
@@ -322,7 +337,7 @@ async function verifyCandidate(value: unknown, adapterId: string): Promise<Produ
     || item.candidateIndex < 0 || !(item.data instanceof ArrayBuffer)
     || item.byteSize !== item.data.byteLength || !HASH.test(item.contentHash)
     || await sha256MediaData(item.data) !== item.contentHash
-    || detectProductMediaMimeTypeV1(item.data) !== item.mimeType) fail('候选验证失败')
+    || detectProductMediaMimeTypeV1(item.data) !== item.mimeType) fail(new SfProjectCopyText("/source_f43e6f690820151c57c5cd23",'候选验证失败'))
   return structuredClone(item)
 }
 
@@ -377,12 +392,10 @@ function createAgnesImageAdapterV1(model:'agnes-image-2.1-flash'|'agnes-image-2.
     async generate(request, transport, signal) {
       assertRequest(request, capability)
       if (!capability.executionLocations.includes(transport.executionLocation)) {
-        fail('Agnes 图片 transport 位置未授权')
+        fail(new SfProjectCopyText("/source_36b972e2e19e5d5e80a824aa",'Agnes 图片 transport 位置未授权'))
       }
       const ratio = agnesImageRatio(request.width, request.height)
-      const prompt = request.negativePrompt.trim()
-        ? `${request.prompt}\nAvoid: ${request.negativePrompt}`
-        : request.prompt
+      const prompt = productMediaProviderPromptV1(request)
       const requiresAlpha = request.mediaKind === 'character-pose' || request.mediaKind === 'character-expression'
       const response = await transport.request({
         adapterId: capability.adapterId, requestId: request.requestId, method: 'POST',
@@ -393,27 +406,27 @@ function createAgnesImageAdapterV1(model:'agnes-image-2.1-flash'|'agnes-image-2.
         },
       }, signal)
       assertProviderResponse(response, 'Agnes 图片')
-      const root = row(response.json, 'Agnes image response')
+      const root = row(response.json, new SfProjectCopyText("/source_a9b06a3c54c262f01e55f889",'Agnes image response'))
       allowedKeys(root, [
         'created', 'data', 'usage',
         'background', 'output_format', 'quality', 'size', 'task_id',
-      ], 'Agnes image response')
+      ], new SfProjectCopyText("/source_a9b06a3c54c262f01e55f889",'Agnes image response'))
       if (root.task_id != null && (typeof root.task_id !== 'string' || !KEY.test(root.task_id))) {
-        fail('Agnes image response.task_id 元数据无效')
+        fail(new SfProjectCopyText("/source_1f75f94a3d02a29ade9a4853",'Agnes image response.task_id 元数据无效'))
       }
       for (const metadataKey of ['background', 'output_format', 'quality', 'size'] as const) {
         const value = root[metadataKey]
         if (value != null && (typeof value !== 'string' || value.length > 100)) {
-          fail(`Agnes image response.${metadataKey} 元数据无效`)
+          fail(((sfDetailP04)=>new SfProjectCopyText("/source_25ae80cef4fabd84c327e17c",`Agnes image response.${sfDetailP04} 元数据无效`,{p0:sfDetailP04}))(sfCopyParameter(metadataKey)))
         }
       }
-      if (!Array.isArray(root.data) || root.data.length !== request.count) fail('Agnes 图片数量不一致')
+      if (!Array.isArray(root.data) || root.data.length !== request.count) fail(new SfProjectCopyText("/source_f58385e535bef2c434361c46",'Agnes 图片数量不一致'))
       return Promise.all(root.data.map(async (raw, index) => {
-        const image = row(raw, `Agnes image data[${index}]`)
-        allowedKeys(image, ['url', 'b64_json', 'revised_prompt'], `Agnes image data[${index}]`)
+        const image = row(raw, ((sfDetailP05)=>new SfProjectCopyText("/source_42b0f4b87627826b0c905ab5",`Agnes image data[${sfDetailP05}]`,{p0:sfDetailP05}))(sfCopyParameter(index)))
+        allowedKeys(image, ['url', 'b64_json', 'revised_prompt'], ((sfDetailP06)=>new SfProjectCopyText("/source_42b0f4b87627826b0c905ab5",`Agnes image data[${sfDetailP06}]`,{p0:sfDetailP06}))(sfCopyParameter(index)))
         const hasBase64 = typeof image.b64_json === 'string' && image.b64_json.trim().length > 0
         const hasUrl = typeof image.url === 'string' && image.url.trim().length > 0
-        if (hasBase64 === hasUrl) fail(`Agnes image data[${index}] 必须且只能提供一个图片载荷`)
+        if (hasBase64 === hasUrl) fail(((sfDetailP07)=>new SfProjectCopyText("/source_18d00a79bae30a6959742319",`Agnes image data[${sfDetailP07}] 必须且只能提供一个图片载荷`,{p0:sfDetailP07}))(sfCopyParameter(index)))
         let data: ArrayBuffer
         let providerDelivery: 'base64' | 'url'
         let providerAssetOrigin: string | null = null
@@ -421,10 +434,10 @@ function createAgnesImageAdapterV1(model:'agnes-image-2.1-flash'|'agnes-image-2.
           data = decodeBase64(image.b64_json)
           providerDelivery = 'base64'
         } else {
-          if (!transport.fetchExternalAsset) fail('Agnes URL 图片 transport 未授权')
+          if (!transport.fetchExternalAsset) fail(new SfProjectCopyText("/source_4829291a6289ae594efc0086",'Agnes URL 图片 transport 未授权'))
           data = await transport.fetchExternalAsset({ url: String(image.url), maximumBytes: 100 * 1024 * 1024 }, signal)
           providerDelivery = 'url'
-          try { providerAssetOrigin = new URL(String(image.url)).origin } catch { fail('Agnes 图片 URL 无效') }
+          try { providerAssetOrigin = new URL(String(image.url)).origin } catch { fail(new SfProjectCopyText("/source_481b030d6fd3f5bd8df0e1ed",'Agnes 图片 URL 无效')) }
         }
         return candidate({
           adapterId: capability.adapterId, request, candidateIndex: index,
@@ -467,9 +480,9 @@ export const authoredImagePackAdapterV1: ProductMediaProviderAdapterV1 = {
   async generate(request, transport, signal) {
     assertRequest(request, AUTHORED_IMAGE_PACK_CAPABILITY)
     if (request.qualityProfile === 'commercial-candidate') {
-      fail('作者媒资包尚未完成商业权利复核，不能作为商业候选')
+      fail(new SfProjectCopyText("/source_12c3f6fed89744d8868c223a",'作者媒资包尚未完成商业权利复核，不能作为商业候选'))
     }
-    if (transport.executionLocation !== 'browser-direct') fail('作者媒资包只能由浏览器同源读取')
+    if (transport.executionLocation !== 'browser-direct') fail(new SfProjectCopyText("/source_17333fe7b854c50c62915619",'作者媒资包只能由浏览器同源读取'))
     const response = await transport.request({
       adapterId: AUTHORED_IMAGE_PACK_CAPABILITY.adapterId,
       requestId: request.requestId,
@@ -479,11 +492,11 @@ export const authoredImagePackAdapterV1: ProductMediaProviderAdapterV1 = {
       body: { artifactKey: request.artifactKey, mediaKind: request.mediaKind },
     }, signal)
     assertProviderResponse(response, '作者媒资包', true)
-    const metadata = row(response.json, '作者媒资包记录')
+    const metadata = row(response.json, new SfProjectCopyText("/source_e80893c83ec7a8bc59a9279d",'作者媒资包记录'))
     allowedKeys(metadata, [
       'packId', 'packVersion', 'artifactKey', 'fileName', 'declaredContentHash',
       'mimeType', 'width', 'height', 'title', 'altText', 'license', 'commercialUse', 'source',
-    ], '作者媒资包记录')
+    ], new SfProjectCopyText("/source_e80893c83ec7a8bc59a9279d",'作者媒资包记录'))
     if (!KEY.test(String(metadata.packId ?? '')) || metadata.packVersion !== 1
       || metadata.artifactKey !== request.artifactKey
       || !HASH.test(String(metadata.declaredContentHash ?? ''))
@@ -493,7 +506,7 @@ export const authoredImagePackAdapterV1: ProductMediaProviderAdapterV1 = {
       || metadata.commercialUse !== false
       || typeof metadata.license !== 'string' || metadata.license.length > 200
       || typeof metadata.source !== 'string' || metadata.source.length > 300) {
-      fail('作者媒资包记录不符合严格合同')
+      fail(new SfProjectCopyText("/source_0a0954bb5e2a48dd284afe53",'作者媒资包记录不符合严格合同'))
     }
     const result = await candidate({
       adapterId: AUTHORED_IMAGE_PACK_CAPABILITY.adapterId,
@@ -507,10 +520,10 @@ export const authoredImagePackAdapterV1: ProductMediaProviderAdapterV1 = {
       response,
       metadata: structuredClone(metadata),
     })
-    if (result.contentHash !== metadata.declaredContentHash) fail('作者媒资包内容哈希与清单不一致')
+    if (result.contentHash !== metadata.declaredContentHash) fail(new SfProjectCopyText("/source_7d209fab3177af4620576779",'作者媒资包内容哈希与清单不一致'))
     const dimensions = detectProductImageDimensionsV1(result.data)
     if (!dimensions || dimensions.width !== metadata.width || dimensions.height !== metadata.height) {
-      fail('作者媒资包图片尺寸与清单不一致')
+      fail(new SfProjectCopyText("/source_852e09648ce9cdb0ed626b88",'作者媒资包图片尺寸与清单不一致'))
     }
     return [result]
   },
@@ -523,9 +536,9 @@ export const openAIGptImage2AdapterV1: ProductMediaProviderAdapterV1 = {
   async generate(request, transport, signal) {
     assertRequest(request, OPENAI_IMAGE_CAPABILITY)
     if (request.qualityProfile === 'commercial-candidate' && transport.executionLocation !== 'trusted-relay') {
-      fail('商业候选的 OpenAI 图片调用必须使用 trusted-relay')
+      fail(new SfProjectCopyText("/source_0277612359293c6260ebe0a4",'商业候选的 OpenAI 图片调用必须使用 trusted-relay'))
     }
-    if (!OPENAI_IMAGE_CAPABILITY.executionLocations.includes(transport.executionLocation)) fail('OpenAI 图片 transport 位置未授权')
+    if (!OPENAI_IMAGE_CAPABILITY.executionLocations.includes(transport.executionLocation)) fail(new SfProjectCopyText("/source_641d8d507da8431b91c9b05a",'OpenAI 图片 transport 位置未授权'))
     const size = request.width == null || request.height == null
       ? 'auto'
       : request.width === request.height
@@ -541,12 +554,12 @@ export const openAIGptImage2AdapterV1: ProductMediaProviderAdapterV1 = {
       },
     }, signal)
     assertProviderResponse(response, 'OpenAI 图片')
-    const root = row(response.json, 'OpenAI image response')
-    allowedKeys(root, ['created', 'data', 'usage'], 'OpenAI image response')
-    if (!Array.isArray(root.data) || root.data.length !== request.count) fail('OpenAI 图片数量不一致')
+    const root = row(response.json, new SfProjectCopyText("/source_4a8b6bfe4d87cba2e2dea0bf",'OpenAI image response'))
+    allowedKeys(root, ['created', 'data', 'usage'], new SfProjectCopyText("/source_4a8b6bfe4d87cba2e2dea0bf",'OpenAI image response'))
+    if (!Array.isArray(root.data) || root.data.length !== request.count) fail(new SfProjectCopyText("/source_4395056ef0d705c1c465c7ac",'OpenAI 图片数量不一致'))
     return Promise.all(root.data.map(async (raw, index) => {
-      const image = row(raw, `OpenAI image data[${index}]`)
-      allowedKeys(image, ['b64_json', 'revised_prompt'], `OpenAI image data[${index}]`)
+      const image = row(raw, ((sfDetailP08)=>new SfProjectCopyText("/source_8a07dd95ee0f5fdfb71c7073",`OpenAI image data[${sfDetailP08}]`,{p0:sfDetailP08}))(sfCopyParameter(index)))
+      allowedKeys(image, ['b64_json', 'revised_prompt'], ((sfDetailP09)=>new SfProjectCopyText("/source_8a07dd95ee0f5fdfb71c7073",`OpenAI image data[${sfDetailP09}]`,{p0:sfDetailP09}))(sfCopyParameter(index)))
       return candidate({
         adapterId: OPENAI_IMAGE_CAPABILITY.adapterId, request, candidateIndex: index,
         data: decodeBase64(image.b64_json), expectedMimeTypes: ['image/png'], origin: 'generated',
@@ -578,9 +591,9 @@ function elevenAdapter(input: {
     async generate(request, transport, signal) {
       assertRequest(request, capability)
       if (request.qualityProfile === 'commercial-candidate' && transport.executionLocation !== 'trusted-relay') {
-        fail('商业候选的 ElevenLabs 调用必须使用 trusted-relay')
+        fail(new SfProjectCopyText("/source_b0f36994508d088461e6d6cd",'商业候选的 ElevenLabs 调用必须使用 trusted-relay'))
       }
-      if (!capability.executionLocations.includes(transport.executionLocation)) fail('ElevenLabs transport 位置未授权')
+      if (!capability.executionLocations.includes(transport.executionLocation)) fail(new SfProjectCopyText("/source_3e74b5571eca4518f7759e55",'ElevenLabs transport 位置未授权'))
       const response = await transport.request({
         adapterId: capability.adapterId, requestId: request.requestId, method: 'POST',
         endpoint: input.endpoint, allowedDataClasses: [...request.allowedDataClasses],
@@ -635,7 +648,7 @@ export const proceduralAudioAdapterV1: ProductMediaProviderAdapterV1 = {
   async estimate(request) { assertRequest(request, PROCEDURAL_CAPABILITY); return estimate(request, 160_044, 10) },
   async generate(request, transport) {
     assertRequest(request, PROCEDURAL_CAPABILITY)
-    if (request.qualityProfile === 'commercial-candidate') fail('procedural audio 不能作为商业候选完成证据')
+    if (request.qualityProfile === 'commercial-candidate') fail(new SfProjectCopyText("/source_0ad0b5bc1e3524b543b5ec1f",'procedural audio 不能作为商业候选完成证据'))
     return [await candidate({
       adapterId: PROCEDURAL_CAPABILITY.adapterId, request, candidateIndex: 0,
       data: wavTone(request.durationMs ?? 1_000), expectedMimeTypes: ['audio/wav'],
@@ -685,8 +698,8 @@ export function resolveProductMediaProviderAdapterV1(adapterId: string): Product
   const adapter = IMPLEMENTED_ADAPTERS.get(adapterId)
   if (!adapter) {
     const declared = UNIMPLEMENTED_CAPABILITIES.find(item => item.adapterId === adapterId)
-    if (declared) fail(`${adapterId} 必须通过 ${declared.availability} 绑定，不能伪装成 provider generate`)
-    fail(`未知 adapter:${adapterId}`)
+    if (declared) fail(((sfDetailP010,sfDetailP12)=>new SfProjectCopyText("/source_67dae60543db630a4f8e8fdf",`${sfDetailP010} 必须通过 ${sfDetailP12} 绑定，不能伪装成 provider generate`,{p0:sfDetailP010,p1:sfDetailP12}))(sfCopyParameter(adapterId),sfCopyParameter(declared.availability)))
+    fail(((sfDetailP011)=>new SfProjectCopyText("/source_d912d8a00f96991466c612a8",`未知 adapter:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(adapterId)))
   }
   return adapter
 }

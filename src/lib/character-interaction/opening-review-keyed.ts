@@ -1,3 +1,6 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText } from '../../i18n/product-production'
 import type {ChatRequestOptions} from '../ai/client'
 import type {ChatNarrativeProductionSourceV1, ChatSituationCandidatesV1} from './narrative-production'
 import {CHAT_OPENING_CHECKS} from './situation-production-review'
@@ -45,18 +48,18 @@ export function chatOpeningKeyedReviewSchemaV1(source: ChatNarrativeProductionSo
   return {name: 'chat_opening_review_keyed_v1', strict: true, schema: {...object({options: object(options)}), $defs: definitions}}
 }
 
-export function chatOpeningKeyedReviewPromptV1(): string {
-  return chatOpeningReviewReferencePromptV1().replace(
-    '输出 options 数组，每项包含 optionKey、agency、development、checks；每个候选和五项检查各出现一次。检查包含 check、passed、reason、evidence。',
-    '输出 options 对象，属性名必须是每个候选的原 optionKey；每个候选包含 agency、development、checks。checks 也是对象，以五项检查名为属性名，每项包含 passed、reason、evidence。不要再次输出 optionKey 或 check 字段。每项 evidence 只选一至四条必要引用，候选只能选自己的 o 编号或共同来源的 s 编号；不同候选的目录不能混用。先核对该候选的首步和发展依据，再逐项作出判断。',
-  ).replace('下附 JSON Schema 仅定义输出格式，须返回完整 JSON，不返回 Markdown 围栏、解释或额外字段。',
-    'agency/development 的完整字段和规则见上文。checks 的每个值为 {"passed":true,"reason":"实际判断依据","evidence":[{"refId":"目录中的原样编号"}]}，passed 按实际判断填写布尔值。原生 JSON Schema 只约束格式；传输使用普通 JSON 时也须遵守上述完整字段与引用规则。返回完整 JSON，不返回 Markdown 围栏、解释或额外字段。')
+export function chatOpeningKeyedReviewPromptV1(locale: LangCode = 'zh-CN'): string {
+  return chatOpeningReviewReferencePromptV1(locale).replace(
+    productProductionText(locale, 'chatAdvancedInstruction29'),
+    productProductionText(locale, 'chatAdvancedInstruction30'),
+  ).replace(productProductionText(locale, 'chatAdvancedInstruction31'),
+    productProductionText(locale, 'chatAdvancedInstruction32'))
 }
 
 function exactObject(value: unknown, keys: readonly string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || Object.keys(value).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(value, key))) {
-    throw new Error('[chat-opening-keyed] 必须完整且仅包含当前候选和检查字段')
+    throw new SfProjectCopyError("/source_23a11e066b3f629d8c685248", '[chat-opening-keyed] 必须完整且仅包含当前候选和检查字段')
   }
   return value as Record<string, unknown>
 }

@@ -1,0 +1,22 @@
+{
+  "hashes": {
+    "chatOpeningReferencePromptV1": "f76a5061ad554fc41c73c47c8a2fcbf247271f2b59ae419cd085c6e7719e37b3",
+    "chatOpeningReferencePromptV2": "ee066c0d4334e6645dce717dc220e2e3e5d71c27b96d9cc6c4ae4c5423a9816c",
+    "chatOpeningReferencePromptV3": "e977ae976574fa6921c0fbc03ad6a54d51e23ffd463ccb200e01365eea684cc5",
+    "chatOpeningContinuationProductionPromptV1": "b5d989d3ed5ce9ec516092271b0b52eede68be37c2500ea8119e8588314affc6",
+    "chatOpeningContinuationReviewPromptV1": "ba6e867739cd0a2ccf213e93d8935d91b3357fdf6924cd78604315935a511aff",
+    "chatOpeningScopedReviewPromptV1": "dcde27efd9f92b871a4b47b83d351fcd5abbfa859687aab959d9517757127099",
+    "chatOpeningIndependentReviewPromptV1": "7fdcf42cb92cc5b900f2a7746cb179784527ba2002eecd922fdfafe448ad7979",
+    "chatOpeningBackgroundProductionPromptV1": "947f29d7842ad1bcc068b740f94551f2adbf2b95fe0651a4f901b88c594630de",
+    "chatOpeningBackgroundReviewPromptV1": "e4c70d59e02cafc07ff4b90563f6189711ecac09fd6f16d391ecf8470c55f0dd",
+    "chatOpeningBackgroundProductionPromptV2": "e266d7bbf4799f9af45a8c90e2dc351ebefd2514f994c15987ed3240d65dbe49",
+    "chatOpeningBackgroundReviewPromptV2": "758655509c5c0c3cdc32d85d4eacf0710f370c2df7ea13945fd423712d0f52b7",
+    "chatOpeningBackgroundReviewPromptV3": "14b7f981c8b159d3a5cd636ef9c0db92a20bc1dec19a7579b0ed5517562547b9",
+    "chatOpeningPerspectiveProductionPromptV1": "d2bc1551609fdbec95e6dced6ba40104bb382a053fab16bae9dd2b0213b25f45",
+    "chatOpeningPerspectiveReviewPromptV1": "1cc886fcbd76acb9c54401a51a35e595758dfd4ad7a56ce4d3c9df3770d2db62",
+    "chatOpeningRelationalReviewPromptV1": "380eb55a3c699937246f4e5c926c82432342c7a564363a8c14c2f5599d4128db",
+    "chatOpeningProofReviewPromptV1": "457dc14d77a0184c91fab626590880697a5ea47d2d236aa4d6d3a4cd779b65b1",
+    "chatOpeningKeyedReviewPromptV1": "f9fb242efe185860c9d9719860e55fbb8fae97c6aee05eb00bc1d2248bd2168e",
+    "chatOpeningReviewReferencePromptV1": "4d621a4010166f32386709d11cc1db40d6a59d85ce687568de91e34e88ad9674"
+  }
+}

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { SPECIAL_NOVEL_CHAPTER_LABELS } from './volume-detector'
 
 /**
@@ -74,12 +75,16 @@ export function chunkDocument(text: string, opts: ChunkOptions = {}): ChunkPlan[
  * Every input character belongs to exactly one range. Without a recognized
  * heading, preserve one complete manuscript; AI processing chunks are not chapters.
  */
-export function splitDocumentChapters(text: string): ChunkPlan[] {
+export function splitDocumentChapters(text: string, options: { fullTextLabel?: string; prefaceLabel?: string; recognizeLatinHeadings?: boolean } = {}): ChunkPlan[] {
   if (!text) return []
   const headings = findChapterBoundaries(text, NOVEL_CHAPTER_REGEX)
-  if (!headings.length) return [{ index: 0, startChar: 0, endChar: text.length, charCount: text.length, label: '全文', text }]
+  if(options.recognizeLatinHeadings) {
+    const latin = findChapterBoundaries(text, /^[^\S\r\n]*(?:#{1,6}[ \t]+)?(?:chapter|chapitre|kapitel|capitolo|cap[ií]tulo)[ \t]+(?:[0-9]+|[IVXLCDM]+)(?:[ \t]+[^\r\n]{0,200}|[ \t]*[.:—–-][^\r\n]{0,200}|[ \t]*)$/gim)
+    headings.push(...latin);headings.sort((a,b)=>a.start-b.start)
+  }
+  if (!headings.length) return [{ index: 0, startChar: 0, endChar: text.length, charCount: text.length, label: options.fullTextLabel??'全文', text }]
   const starts = headings.map(heading => ({ ...heading }))
-  if (text.slice(0, starts[0].start).trim()) starts.unshift({ start: 0, title: '前言' })
+  if (text.slice(0, starts[0].start).trim()) starts.unshift({ start: 0, title: options.prefaceLabel??'前言' })
   else starts[0].start = 0
   return starts.map((heading, index) => {
     const endChar = starts[index + 1]?.start ?? text.length
@@ -252,7 +257,7 @@ export function planAdaptiveDocumentParseChunksV1(
     index, startChar, endChar, charCount: endChar - startChar,
     label: `区段 ${index + 1}`, text: text.slice(startChar, endChar),
   })
-  if (!fits(make(0, 0, 0), upperTotal)) throw new Error('文档解析的完整空请求框架已超预算，不能通过缩小原文解决。')
+  if (!fits(make(0, 0, 0), upperTotal)) throw new SfProjectCopyError("/source_aaf956a992e9b9d7ef2f11ef", '文档解析的完整空请求框架已超预算，不能通过缩小原文解决。')
   const safeEnd = (end: number): number => {
     if (end > 0 && end < text.length) {
       const before = text.charCodeAt(end - 1), after = text.charCodeAt(end)
@@ -284,7 +289,7 @@ export function planAdaptiveDocumentParseChunksV1(
     if (!fits(make(start, best, index), upperTotal)) {
       const minimum = safeEnd(start + 1) > start ? start + 1 : start + 2
       if (minimum > text.length || !fits(make(start, minimum, index), upperTotal)) {
-        throw new Error(`第 ${index + 1} 块的完整最小请求无法容纳原文；未丢弃或重发任何分块。`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_85bde73eb477f0469cfdfe5d", `第 ${sfErrorP0} 块的完整最小请求无法容纳原文；未丢弃或重发任何分块。`, {p0: sfErrorP0}))(`${(index + 1)}`)
       }
       best = minimum
       let low = minimum + 1, high = text.length - 1
@@ -301,12 +306,12 @@ export function planAdaptiveDocumentParseChunksV1(
         && safeEnd(preferred) === preferred && fits(make(start, preferred, index), upperTotal)) best = preferred
     }
     const chunk = make(start, best, index)
-    if (best <= start || !fits(chunk, upperTotal)) throw new Error('文档解析请求框架已变化；分块计划未生效。')
+    if (best <= start || !fits(chunk, upperTotal)) throw new SfProjectCopyError("/source_aab3be671b1fa40dca4be383", '文档解析请求框架已变化；分块计划未生效。')
     chunks.push(chunk)
     start = best
   }
   for (const chunk of chunks) {
-    if (!fits(chunk, chunks.length)) throw new Error('文档解析最终请求框架已变化；分块计划未生效。')
+    if (!fits(chunk, chunks.length)) throw new SfProjectCopyError("/source_7efa41d7894d27edd1ad919b", '文档解析最终请求框架已变化；分块计划未生效。')
   }
   return chunks
 }

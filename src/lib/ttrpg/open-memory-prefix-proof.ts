@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Ordered complete event-prefix roots; a compact receipt never truncates a long stage to its last N events. */
 import { hashProductProductionValueV2 as hash } from '../product-production/hash'
 import type { ProductRuntimeEventType } from '../types'
@@ -10,7 +11,7 @@ export async function ttrpgOpenMemoryPrefixRootsV2(sessionKey: string, events: r
   const roots = new Map<number, string>()
   for (let index = 0; index < events.length; index++) {
     const event = events[index]
-    if (event.sourceRef.sessionKey !== sessionKey || event.sourceRef.sequence !== index + 1 || !event.portablePayloadHash) throw new Error('[ttrpg-memory] 长局来源必须有完整有序的可搬运原始事件证明')
+    if (event.sourceRef.sessionKey !== sessionKey || event.sourceRef.sequence !== index + 1 || !event.portablePayloadHash) throw new SfProjectCopyError("/source_e7d4491b7c94d60f4750264f", '[ttrpg-memory] 长局来源必须有完整有序的可搬运原始事件证明')
     root = await hash({ previousRoot: root, sourceRef: event.sourceRef, type: event.type, portablePayloadHash: event.portablePayloadHash })
     roots.set(index + 1, root)
   }

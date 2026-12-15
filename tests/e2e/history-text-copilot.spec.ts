@@ -29,7 +29,7 @@ test('061 original history fields start empty, retain an independent candidate a
   let dialog = page.getByRole('dialog', { name: '历史 AI · 历史总述', exact: true })
   await expect(dialog.getByText('内置-历史总述起草', { exact: false })).toBeVisible()
   await dialog.getByRole('button', { name: /当前模板/ }).click()
-  await dialog.getByText('高级：临时修改 Prompt 文字（不写回模板）', { exact: true }).click()
+  await dialog.getByText('高级：临时修改提示词文字（不写回模板）', { exact: true }).click()
   await dialog.locator('details textarea').first().fill('仅本次 UI 模板要求：描写灰潮后的文明转折')
   await dialog.getByRole('button', { name: '生成候选', exact: true }).click()
   const editor = dialog.getByRole('textbox', { name: '历史字段候选', exact: true })

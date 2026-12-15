@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import { db } from '../db/schema'
 import { ADOPTION_BY_TARGET, ADOPTION_EXTENSIONS } from '../registry/adoption-schema'
@@ -31,7 +32,7 @@ type SettlementIdentityV1 = { kind: 'scope'; scope: AgentRunOwnerScopeV1 }
 
 export function memoryRunExportIdV1(snapshot: FrozenMemorySettlementLedgerV1): string {
   const created = snapshot.events.find(event => event.type === 'run.created')
-  if (!created || created.type !== 'run.created') throw new Error('[memory-settlement] Run 缺少创建事件')
+  if (!created || created.type !== 'run.created') throw new SfProjectCopyError("/source_c500075d699040757e32d781", '[memory-settlement] Run 缺少创建事件')
   return `RUN-${created.payload.objectiveHash.slice(0, 20)}-${snapshot.run.createdAt}`
 }
 
@@ -42,23 +43,23 @@ async function artifactRef(input: Omit<MemoryArtifactRefV1, 'artifactId'>): Prom
 
 function assertRunGovernanceRegistered(snapshot: FrozenMemorySettlementLedgerV1): void {
   for (const key of snapshot.contract.permissions.contextSourceKeys) {
-    if (!CONTEXT_SOURCE_BY_KEY.has(key)) throw new Error(`[memory-settlement] 未登记 Context source: ${key}`)
+    if (!CONTEXT_SOURCE_BY_KEY.has(key)) throw ((sfErrorP04) => new SfProjectCopyError("/source_c1f450e7d6d641b7f8dd4f21", `[memory-settlement] 未登记 Context source: ${sfErrorP04}`, {p0: sfErrorP04}))(`${(key)}`)
   }
   const extensionTargets = new Set(ADOPTION_EXTENSIONS.map(extension => extension.target))
   for (const target of snapshot.contract.permissions.writeTargets) {
     if (!REGISTRY_BY_NAME.has(target.table)) {
-      throw new Error(`[memory-settlement] 写目标 ${target.table} 未登记 PROJECT_TABLES`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_e3d38f22fdc5bb29712291ec", `[memory-settlement] 写目标 ${sfErrorP03} 未登记 PROJECT_TABLES`, {p0: sfErrorP03}))(`${(target.table)}`)
     }
     if (target.mode === 'none') continue
     const registeredFields = new Set((FIELD_BY_TARGET.get(target.table) ?? []).map(field => field.field))
     const unknown = target.fields.filter(field => !registeredFields.has(field))
     const extension = target.adoptionExtension != null && extensionTargets.has(target.table)
     if (unknown.length && !extension) {
-      throw new Error(`[memory-settlement] 写目标 ${target.table} 存在未登记字段: ${unknown.join(',')}`)
+      throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_078363966fad8143bcfca49c", `[memory-settlement] 写目标 ${sfErrorP02} 存在未登记字段: ${sfErrorP1}`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(target.table)}`, `${(unknown.join(','))}`)
     }
     if (!ADOPTION_BY_TARGET.has(target.table) && !extension && target.fields.length > 0) {
       // Singleton targets are governed by FIELD_REGISTRY without a collection schema.
-      if (!FIELD_BY_TARGET.has(target.table)) throw new Error(`[memory-settlement] ${target.table} 缺少采纳治理`)
+      if (!FIELD_BY_TARGET.has(target.table)) throw ((sfErrorP0) => new SfProjectCopyError("/source_35c10e2bb0636cf9debf9749", `[memory-settlement] ${sfErrorP0} 缺少采纳治理`, {p0: sfErrorP0}))(`${(target.table)}`)
     }
   }
 }

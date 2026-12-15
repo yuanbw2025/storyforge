@@ -1,3 +1,5 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
+import { RegisteredContextError } from '../../i18n/registered-context-error'
 import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { normalizeChapterText } from '../ai/chapter-memory/text-normalization'
@@ -32,7 +34,7 @@ export async function assertOutlineRequestTargetsUnwrittenFutureV1(input: {
   worldGroupId: number | null
   request: OutlineGenerationRequest
   transaction?: Transaction
-}): Promise<void> {
+}, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<void> {
   if (input.request.kind === 'volumes' || input.request.kind === 'chapters') return
   const targetId = input.request.kind === 'single-volume'
     ? input.request.volumeId
@@ -41,7 +43,7 @@ export async function assertOutlineRequestTargetsUnwrittenFutureV1(input: {
   if (!target
     || !await assertRecordInScope(input.scope, 'outlineNodes', target, { owner: 'work' })
     || !sameWorldGroup(target, input.worldGroupId)) {
-    throw new Error('大纲定点生成目标不存在或越出当前世界作用域。')
+    throw new RegisteredContextError(t, 'errorFutureOutlineTarget')
   }
   const outlines = (await (input.transaction
     ? readWorkContentRevisionRowsInTransactionV1<OutlineNode>(input.transaction, input.scope, 'outlineNodes', { owner: 'work' })
@@ -58,9 +60,9 @@ export async function assertOutlineRequestTargetsUnwrittenFutureV1(input: {
       && normalizeChapterText(chapter.content).length > 0
     ))
   if (written) {
-    throw new Error(
-      `大纲目标位于已写正文保护区（${written.title || `章节 #${written.id ?? '?'}`}），只能规划未写未来，已阻止生成或采纳。`,
-    )
+    throw written.title
+      ? new RegisteredContextError(t, 'errorFutureOutlineWrittenTitle', { title: written.title })
+      : new RegisteredContextError(t, 'errorFutureOutlineWrittenFallback', { id: String(written.id ?? '?') })
   }
 }
 
@@ -70,13 +72,13 @@ export async function assertDetailedOutlineTargetsUnwrittenFutureV1(input: {
   worldGroupId: number | null
   outlineNodeId: number
   transaction?: Transaction
-}): Promise<void> {
+}, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<void> {
   const target = await (input.transaction?.table<OutlineNode, number>(db.outlineNodes.name) ?? db.outlineNodes).get(input.outlineNodeId)
   if (!target
     || target.type !== 'chapter'
     || !await assertRecordInScope(input.scope, 'outlineNodes', target, { owner: 'work' })
     || !sameWorldGroup(target, input.worldGroupId)) {
-    throw new Error('细纲目标章节不存在或越出当前世界作用域。')
+    throw new RegisteredContextError(t, 'errorFutureDetailTarget')
   }
   const written = (await (input.transaction
     ? readWorkContentRevisionRowsInTransactionV1<Chapter>(input.transaction, input.scope, 'chapters', { owner: 'work' })
@@ -86,8 +88,8 @@ export async function assertDetailedOutlineTargetsUnwrittenFutureV1(input: {
       && normalizeChapterText(chapter.content).length > 0
     ))
   if (written) {
-    throw new Error(
-      `细纲目标位于已写正文保护区（${written.title || `章节 #${written.id ?? '?'}`}），请进入独立改稿流程。`,
-    )
+    throw written.title
+      ? new RegisteredContextError(t, 'errorFutureDetailWrittenTitle', { title: written.title })
+      : new RegisteredContextError(t, 'errorFutureDetailWrittenFallback', { id: String(written.id ?? '?') })
   }
 }

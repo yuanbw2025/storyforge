@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {createHash} from 'node:crypto'
+import {inspectSourceCoverage,validateSnapshotScope} from './source-coverage.mjs'
+import {projectResourceRows} from './registered-project-copy.mjs'
+import {LOCALES,catalogsFromTable,tableCheckFailed} from './translation-table.mjs'
+
+const hash='a'.repeat(64),source='项目提示 {p0}',key='/source_'+createHash('sha256').update(source).digest('hex').slice(0,24)
+const table=()=>({version:1,columns:['catalog','key',...LOCALES],rows:[['domain:project-source',key,source,...LOCALES.slice(1).map(l=>'Message '+l+' {p0}')]]})
+function fixture(){const t=table(),resources=new Map(projectResourceRows(t).map(row=>[row.key,row]));return{table:t,resources,files:[{path:'src/Card.tsx',disposition:'project-source',occurrences:[{binding:'bound-table-lookup',sourceHash:resources.get(key).sourceHash,parameterNames:['p0'],references:[['domain:project-source',key]]}]}]}}
+
+test('one bound use never covers another unresolved occurrence of the same key',()=>{
+  const input=fixture(),first=inspectSourceCoverage(input)
+  assert.ok(first.acceptedSourceKeys.has(key));assert.equal(first.summary.boundOccurrences,1)
+  assert.ok(first.complete)
+  input.files.push({path:'src/Other.tsx',occurrences:[{binding:'requires-review',references:[['domain:project-source',key]]}]})
+  const result=inspectSourceCoverage(input)
+  assert.ok(!result.acceptedSourceKeys.has(key));assert.equal(result.summary.unresolvedSourceRows,1)
+  assert.equal(result.summary.unresolvedOccurrences,1);assert.ok(!result.complete)
+})
+
+test('unused historical table rows survive, while unresolved registered copy still blocks the whole source gate',()=>{
+  const input=fixture();input.files=[]
+  const unused=inspectSourceCoverage(input)
+  assert.ok(unused.acceptedSourceKeys.has(key));assert.equal(unused.summary.retainedUnusedTranslationRows,1)
+  input.table.rows.push(['core','/copy','原文',...LOCALES.slice(1).map(l=>'Copy '+l)])
+  input.files.push({path:'src/Other.tsx',occurrences:[{binding:'requires-review',references:[['core','/copy']]}]})
+  const result=inspectSourceCoverage(input)
+  assert.equal(result.summary.unresolvedSourceRows,0);assert.equal(result.summary.unresolvedOccurrences,1)
+  assert.ok(result.acceptedSourceKeys.has(key));assert.ok(!result.complete)
+})
+
+test('catalog integrity and full discovery use the same live evidence without accepting pending keys',()=>{
+  const input = fixture()
+  input.files[0].occurrences.push({binding:'requires-review', references:[['domain:project-source', key]]})
+  const check = () => {
+    const coverage = inspectSourceCoverage(input)
+    return { ...catalogsFromTable(input.table, [], coverage.acceptedSourceKeys), differences: [], coverage }
+  }
+  const pending = check()
+  assert.equal(tableCheckFailed('--check-catalogs', pending), false)
+  assert.equal(tableCheckFailed('--check', pending), true)
+  assert.equal(pending.coverage.acceptedSourceKeys.size, 0)
+  assert.equal(pending.coverage.summary.wholeProjectAccepted, false)
+  assert.ok(tableCheckFailed('--check-catalogs', { ...pending, differences: ['core:fr'] }))
+  assert.ok(tableCheckFailed('--check-catalogs', { ...pending, unbound: [] }))
+  input.files[0].occurrences[0].parameterNames = []
+  assert.ok(tableCheckFailed('--check-catalogs', check()))
+  input.files[0].occurrences[0].parameterNames = ['p0']
+  input.table.rows[0][3] = null
+  assert.ok(tableCheckFailed('--check-catalogs', check()))
+})
+
+test('images without text records and language-sensitive rules independently block source completion',()=>{
+  const input=fixture();input.files.push({path:'public/panel.png',occurrences:[],mediaReview:{classification:'project-ui-needs-localized-variants'}})
+  input.files[0].retainedTokens=[{start:1,end:3,kind:'local-matching-rule'},{start:4,end:8,kind:'dom-event-identity'}]
+  const result=inspectSourceCoverage(input)
+  assert.equal(result.summary.mediaPending,1);assert.equal(result.summary.localeRulesPending,1)
+  assert.equal(result.summary.unresolvedSourceRows,0);assert.ok(!result.complete)
+})
+
+test('stale scope, unknown bindings, missing slots and missing table references fail closed',()=>{
+  for(const change of [
+    input=>{input.scopeErrors=['source-changed:src/Card.tsx']},
+    input=>{input.files[0].occurrences[0].binding='bound-by-guess'},
+    input=>{input.files[0].occurrences[0].parameterNames=[]},
+    input=>{input.files[0].occurrences[0].sourceHash='f'.repeat(64)},
+    input=>{input.files[0].occurrences[0].references=[['core','/missing']]},
+    input=>{input.resources.get(key).row[4]='Missing the parameter'},
+    input=>{input.files[0].parseErrors=1},
+    input=>{input.files[0].uncollectedHanSpans=[{spans:[[1,3]]}]},
+  ]){const input=fixture();change(input);const result=inspectSourceCoverage(input);assert.ok(!result.complete);assert.equal(result.acceptedSourceKeys.size,0)}
+})
+
+test('native and historical originals require an actually checked manifest, not a binding label alone',()=>{
+  const input=fixture(),origin=input.files[0].occurrences[0]
+  origin.binding='bound-document-projection';origin.canonicalProjection={manifest:'docs/proof.json',manifestHash:hash}
+  assert.ok(!inspectSourceCoverage(input).complete)
+  input.evidence=new Map([['docs/proof.json',hash]])
+  assert.ok(inspectSourceCoverage(input).complete)
+  origin.binding='retained-historical-original';input.files[0].historicalOriginal=origin.canonicalProjection
+  const result=inspectSourceCoverage(input);assert.ok(result.complete);assert.equal(result.summary.retainedOriginalOccurrences,1)
+})
+
+function snapshot(){return{schema:'storyforge.i18n.live-source-snapshot.v1',collectorHash:hash,masterHash:hash,
+  requested:{documents:true,novelPrompts:true,builtinPrompts:true,canonicalPresentations:true},
+  projectionProofs:{documents:{},publicReadmes:{},novelPrompts:{},builtinPrompts:{},canonicalPresentations:{}},
+  inputs:[{path:'src/Card.tsx',sha256:hash,status:'text-scanned'}],indexed:[{path:'src/Card.tsx',sha256:hash,disposition:'project-source',occurrences:[]}]}}
+const environment={collectorHash:hash,masterHash:hash,inputPaths:['src/Card.tsx'],readCurrent:()=>hash}
+
+test('the live input witness rejects changed or omitted files, changed tools and missing projection checks',()=>{
+  assert.deepEqual(validateSnapshotScope(snapshot(),environment).errors,[])
+  for(const change of [s=>{s.masterHash='f'.repeat(64)},s=>{s.collectorHash='f'.repeat(64)},s=>{s.requested.documents=false},s=>{s.indexed=[]},s=>{s.indexed[0].sha256='f'.repeat(64)},s=>{s.indexed[0].disposition='ignore-everything'},s=>{s.projectionProofs.publicReadmes=undefined}]){const s=snapshot();change(s);assert.ok(validateSnapshotScope(s,environment).errors.length)}
+  assert.ok(validateSnapshotScope(snapshot(),{...environment,readCurrent:()=>'f'.repeat(64)}).errors.length)
+  assert.ok(validateSnapshotScope(snapshot(),{...environment,inputPaths:['src/Card.tsx','src/New.tsx']}).errors.length)
+})
+
+test('archive members must be accounted for under the unchanged physical container',()=>{
+  const s=snapshot();s.inputs.push({path:'public/kit.zip',sha256:hash,archiveMembers:[{name:'src/example.ts',sha256:hash}]})
+  s.indexed.push({path:'public/kit.zip',sha256:hash,disposition:'archive-indexed-requires-binding-review',occurrences:[]})
+  const env={...environment,inputPaths:['src/Card.tsx','public/kit.zip']}
+  assert.ok(validateSnapshotScope(s,env).errors.some(x=>x.startsWith('archive-input-set-changed')))
+  s.indexed.push({path:'public/kit.zip!/src/example.ts',container:'public/kit.zip',sha256:hash,disposition:'project-source',occurrences:[]})
+  assert.deepEqual(validateSnapshotScope(s,env).errors,[])
+  s.indexed.at(-1).sha256='f'.repeat(64)
+  assert.ok(validateSnapshotScope(s,env).errors.some(x=>x.startsWith('archive-member-not-witnessed')))
+})
+
+test('catalog generation only accepts source rows explicitly covered by the source audit',()=>{
+  const t=table(),unproven=catalogsFromTable(t,[])
+  assert.equal(unproven.unbound.length,1)
+  assert.equal(catalogsFromTable(t,[],new Set([key])).unbound.length,0)
+  assert.throws(()=>catalogsFromTable(t,[],new Set(['/unknown'])),/source coverage acceptance/)
+})
+
+test('locale rule closure requires current source and independent evidence rather than a renamed token kind', () => {
+  const input=fixture(), hash='a'.repeat(64), manifest='tests/rule-review.json', proofHash='b'.repeat(64)
+  input.files[0].sha256=hash
+  const token={start:1,end:3,kind:'reviewed-locale-rule',literalHash:'c'.repeat(64),localeRuleReview:{sourceHash:hash,originalKind:'matching-rule',manifest,manifestHash:proofHash}}
+  input.files[0].retainedTokens=[token]
+  assert.equal(inspectSourceCoverage(input).summary.localeRulesPending,1)
+  input.evidence=new Map([[manifest,proofHash]])
+  assert.equal(inspectSourceCoverage(input).summary.localeRulesPending,0)
+  delete token.localeRuleReview.sourceHash; delete input.files[0].sha256
+  assert.equal(inspectSourceCoverage(input).summary.localeRulesPending,1)
+  input.files[0].sha256=hash
+  token.localeRuleReview.sourceHash='d'.repeat(64)
+  assert.equal(inspectSourceCoverage(input).summary.localeRulesPending,1)
+})
+
+test('only identical pending discoveries from the merge base carry over, never registered lookups or duplicates', async () => {
+  const {matchPendingDiscoveries} = await import('./merge-discoveries.mjs')
+  const original = {binding:'requires-review',reusedExistingTranslation:false,kind:'string',
+    purpose:'project-fixed-text',textHash:hash,references:[['domain:project-source',key]]}
+  const file = (occurrences, path='src/Card.tsx') => ({path,disposition:'project-source',occurrences})
+  const before = [file([original])]
+  const check = (after, known = new Set()) => inspectSourceCoverage({
+    table:{rows:[]}, resources:new Map(), files:after, inherited:matchPendingDiscoveries(before,after,known),
+  })
+  const result = check([file([{...original}])])
+  assert.equal(result.errors.length,0)
+  assert.equal(result.summary.inheritedPendingOccurrences,1)
+  assert.equal(result.pending.length,1)
+  assert.equal(result.complete,false)
+  assert.equal(result.acceptedSourceKeys.size,0)
+  for (const other of [{textHash:'b'.repeat(64)}, {binding:'bound-table-lookup'}, {reusedExistingTranslation:true},
+    {purpose:'changed'}, {lookupKey:key}, {references:[['core','/missing']]}, {references:[]}]) {
+    assert.ok(check([file([{...original,...other}])]).errors.length)
+  }
+  assert.ok(check([file([{...original}])],new Set([key])).errors.length)
+  assert.ok(check([file([{...original},{...original}])]).errors.length)
+  assert.ok(check([file([{...original}],'src/Other.tsx')]).errors.length)
+  assert.ok(check([file([{...original}])]).summary.unresolvedOccurrences)
+})

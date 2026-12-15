@@ -1,0 +1,18 @@
+{
+  "version": "codex-extraction-root-v2",
+  "portable": false,
+  "scope": {
+    "projectId": 1,
+    "worldId": 2,
+    "workId": 3
+  },
+  "worldGroupId": null,
+  "categoryId": 4,
+  "sourceCaptureHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "baselineCaptureHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "baselineStateHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "promptTemplateHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "supplementTags": true,
+  "lengthPlan": null,
+  "rootHash": "0bf917356c4a392203de914183ebcd15955460254aac1e3386393fa2d922c515"
+}

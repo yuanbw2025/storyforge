@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../src/i18n/project-copy-value'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,12 +9,15 @@ import { DialogProvider } from '../../src/components/shared/Dialog'
 import { ToastProvider } from '../../src/components/shared/Toast'
 import { finalizeCurrentFixtureV1 } from '../helpers/current-resource-identity'
 import { seedCurrentProject } from '../helpers/current-workspace'
+import { setLang, changeLanguage } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
+import { usePromptStore } from '../../src/stores/prompt'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const runnerMocks = vi.hoisted(() => ({
   generate: vi.fn(),
-  readPending: vi.fn(async () => null),
+  readPending: vi.fn<() => Promise<unknown>>(async () => null),
   readRecoverable: vi.fn(async () => null),
   adopt: vi.fn(),
   reject: vi.fn(async () => undefined),
@@ -72,7 +76,7 @@ describe('R-HARNESS72 · 伏笔建议作者确认 UI', () => {
   it('候选先可见且正式表零写入，作者选取后才调用 durable 采纳并刷新正式伏笔', async () => {
     const now = Date.now()
     const projectId = await seedCurrentProject({
-      name: '伏笔 UI', genres: ['suspense'], createdAt: now, updatedAt: now,
+      name: '伏笔 UI', genres: ['suspense'],
     })
     const project = (await db.projects.get(projectId))!
     const scope = {
@@ -134,8 +138,7 @@ describe('R-HARNESS72 · 伏笔建议作者确认 UI', () => {
   })
 
   it('挂载时恢复待确认候选且拒绝整批不写正式伏笔', async () => {
-    const now = Date.now()
-    const projectId = await seedCurrentProject({ name: '伏笔恢复 UI', createdAt: now, updatedAt: now })
+    const projectId = await seedCurrentProject({ name: '伏笔恢复 UI' })
     const project = (await db.projects.get(projectId))!
     runnerMocks.readPending.mockResolvedValue({
       snapshot: { run: { id: 73 } },
@@ -162,5 +165,40 @@ describe('R-HARNESS72 · 伏笔建议作者确认 UI', () => {
     })
     expect(await db.foreshadows.count()).toBe(0)
     expect(host.textContent).toContain('正式伏笔没有写入')
+  })
+
+  it('switches the retained recovery notice without reloading candidates or changing author content', async () => {
+    await changeLanguage('en')
+    try {
+      const projectId = await seedCurrentProject({ name: '作者作品' })
+      const project = (await db.projects.get(projectId))!
+      usePromptStore.setState({ loaded: false })
+      await usePromptStore.getState().init()
+      const candidate = { version: 1, kind: 'foreshadow-suggestions-candidate', portable: false, projectId,
+        worldId: project.activeWorldId!, workId: project.activeWorkId!,
+        suggestions: [{ name: '作者原名 e\u0301 🌙', type: 'symbol', description: 'User-authored 原文 stays.' }] }
+      runnerMocks.readPending.mockResolvedValue({ snapshot: { run: { id: 73 } }, candidate })
+      const original = JSON.stringify(candidate)
+      const tables = async () => Promise.all(db.tables.map(async table => [table.name, await table.toArray()]))
+      const before = await tables()
+      await act(async () => root.render(createElement(ToastProvider, null,
+        createElement(DialogProvider, null, createElement(ForeshadowPanel, { project })))))
+      await act(async () => vi.waitFor(() => expect(host.textContent).toContain(projectCopyTranslator('en').text('/source_7da0cf92a6412dbb58d0a2ef', { p0: 1 }))))
+      const failure = new ProjectCopyError('/source_086b28ddf85a0db62e0db949', '伏笔读取失败。')
+      await act(async () => useForeshadowStore.setState({ loadError: failure.message, loadErrorCause: failure }))
+      expect(host.textContent).toContain(projectCopyTranslator('en').text('/source_086b28ddf85a0db62e0db949'))
+      const reads = runnerMocks.readPending.mock.calls.length
+      await act(async () => { await changeLanguage('de') })
+      expect(host.textContent).toContain(projectCopyTranslator('de').text('/source_7da0cf92a6412dbb58d0a2ef', { p0: 1 }))
+      expect(host.textContent).toContain(projectCopyTranslator('de').text('/source_086b28ddf85a0db62e0db949'))
+      expect(host.textContent).toContain(candidate.suggestions[0].name)
+      expect(runnerMocks.readPending).toHaveBeenCalledTimes(reads)
+      expect(runnerMocks.generate).not.toHaveBeenCalled()
+      expect(JSON.stringify(candidate)).toBe(original)
+      expect(await tables()).toEqual(before)
+    } finally {
+      await act(async () => setLang('zh-CN'))
+      useForeshadowStore.setState({ loadError: null, loadErrorCause: null })
+    }
   })
 })

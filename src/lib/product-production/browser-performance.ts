@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from './hash'
 
 export const PRODUCT_BROWSER_PERFORMANCE_POLICY_V1 = {
@@ -73,11 +74,11 @@ export async function createProductBrowserPerformanceReceiptV1(
   measurement: ProductBrowserPerformanceMeasurementV1,
 ): Promise<ProductBrowserPerformanceReceiptV1> {
   if (!validHash(measurement.packageHash) || !validHash(measurement.previewHash)) {
-    throw new Error('[product-browser-performance] packageHash/previewHash 无效')
+    throw new SfProjectCopyError("/source_6793cbc1be5f2c4cd767f98c", '[product-browser-performance] packageHash/previewHash 无效')
   }
   if (measurement.runtimeVerifier != null
     && !['playwright-cdp', 'in-app-browser-lab'].includes(measurement.runtimeVerifier)) {
-    throw new Error('[product-browser-performance] runtimeVerifier 无效')
+    throw new SfProjectCopyError("/source_c6fede7f755612f84a21a4e7", '[product-browser-performance] runtimeVerifier 无效')
   }
   if (!measurement.browserName.trim() || !measurement.browserVersion.trim() || !measurement.platform.trim()
     || measurement.browserName.length > 200 || measurement.browserVersion.length > 200 || measurement.platform.length > 200
@@ -95,7 +96,7 @@ export async function createProductBrowserPerformanceReceiptV1(
     || measurement.cachedSceneLatenciesMs.some(value => !validNumber(value))
     || measurement.choiceInputLatenciesMs.some(value => !validNumber(value))
     || measurement.memorySamples.some(sample => !validNumber(sample.elapsedMs) || !validNumber(sample.usedHeapBytes))) {
-    throw new Error('[product-browser-performance] measurement 无效')
+    throw new SfProjectCopyError("/source_8c43c00b0a4a4b1aa905447a", '[product-browser-performance] measurement 无效')
   }
   const memorySamples = [...measurement.memorySamples].sort((left, right) => left.elapsedMs - right.elapsedMs)
   const lastMemorySample = memorySamples[memorySamples.length - 1] ?? null

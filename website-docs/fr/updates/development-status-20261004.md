@@ -1,0 +1,49 @@
+---
+search: false
+---
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+
+> Archive : le texte original du 4 octobre 2026 est conservé ici. Pour connaître l’état actuel, consultez le [dernier point de situation](/fr/updates/development-status).
+
+# <span id="pending-development-and-branch-review" class="project-doc-anchor" aria-hidden="true"></span><span id="notes-de-developpement-en-attente-de-fusion-et-verification-des-branches" class="project-doc-anchor" aria-hidden="true"></span>Notes de développement en attente de fusion et vérification des branches {#待合并开发记录与分支核对}
+
+> Instantané de vérification : 2026-10-04 · branche distante main `dd253f85`. Cette page consigne des éléments de preuve relatifs au développement. Elle ne dresse pas la liste des fonctionnalités publiées et ne promet pas la fusion de toutes les solutions de remplacement envisagées par le passé.
+
+Après la fusion de la PR #100, les 86 branches locales ont toutes été examinées à nouveau. En excluant la branche utilisée pour cette maintenance de la base de connaissances, les têtes de 67 branches sont déjà des ancêtres de la branche principale, tandis que 18 branches contiennent encore des commits qui n’y figurent pas. Dans le tableau ci-dessous, les « commits uniquement locaux » sont les commits qui ne figurent dans aucune branche récupérée depuis origin. Un rebase, un cherry-pick ou une fusion peuvent tous créer des entrées dont le contenu se recoupe mais dont les SHA diffèrent. Les chiffres n’indiquent pas le nombre de fonctionnalités manquantes. Aucune autre branche de développement n’a été poussée ni fusionnée dans le cadre de cette tâche.
+
+La [PR #100](https://github.com/yuanbw2025/storyforge/pull/100) a été fusionnée dans la branche principale le 4 octobre. Les derniers commits de la branche phare et de la branche render-cost sont désormais dans la branche principale, et des correctifs équivalents à ceux de plusieurs anciennes branches de révision ont également été livrés. Les fonctionnalités correspondantes sont désormais présentées dans le [guide des aventures textuelles](/fr/features/interactive/text-adventure) et le [journal des modifications](/fr/updates/changelog). L’Archipel des cloches de marée reste une démo jouable en local et non publiée, et non une œuvre officielle distribuée avec l’application.
+
+| Branche locale | Commits absents de la branche principale | Commits uniquement locaux | Contenu et suite à donner |
+| --- | ---: | ---: | --- |
+| `codex/backup-text-open-world-before-main-sync-20260906-3f38495f` | 45 | 45 | Sauvegarde de l’ancien monde ouvert ; 43 correctifs ont un équivalent sur la branche principale. Vérifier les autres un par un et éviter de fusionner deux fois les mêmes changements. |
+| `codex/backup-text-open-world-pre-main-rebase-20260906` | 38 | 38 | Sauvegarde de l’ancien monde ouvert avant le rebasage ; elle pointe sur le même commit de tête que la branche d’architecture produit correspondante. Les anciens SHA ne suffisent pas à établir qu’une fonctionnalité manque. |
+| `feat/application-dossier` | 1 | 1 | Réutilisation des ressources multimédias figées du monde dans le jeu d’aventure (AVG). C’est le même commit que sur fix/avg-production-world-media-reuse ; vérifier si une implémentation ultérieure couvre déjà cette réutilisation. |
+| `feat/builtin-3d-adventure` | 9 | 9 | Les œuvres intégrées Traces de marée : La dernière lueur et Aphélie : Le quai numéro sept, ainsi qu’un récit court de sauvetage intégré, avec des sauvegardes distinctes et des commandes d’affichage. Les commits locaux n’ont pas été poussés. |
+| `feat/game-product-production-lanes` | 4 | 4 | Règles régissant le cycle de vie du jeu, la répartition des responsabilités de production et le routage dans la base de connaissances du plan directeur. Les 4 commits de documentation n’ont pas encore été poussés. |
+| `feat/independent-creation-integration` | 2 | 2 | Seuls les commits de fusion sont propres à la branche. Aucun fichier ne diffère de la référence de fusion ; ne pas les compter comme de nouvelles fonctionnalités. |
+| `feat/mist-harbor-builtin` | 1 | 1 | Effets sonores, musique et textes d’enregistrement pour le jeu d’aventure Port-Brume. La branche locale a 1 commit d’avance sur la branche distante. |
+| `feat/public-product-presentation` | 53 | 53 | Ancienne branche de production du monde ouvert ; 45 correctifs ont un équivalent sur la branche principale. Les autres concernent les sources, les règles, le personnage principal et l’architecture du récit ; les comparer aux implémentations ultérieures. |
+| `feat/text-adventure-content-revision` | 1 | 1 | Le correctif propre à la branche pour la révision de l’histoire et des personnages a un équivalent sur la branche principale. Conserver l’identité du commit de l’ancienne branche sans répertorier à nouveau ses changements parmi les fonctionnalités non livrées. |
+| `feat/text-adventure-scene-plan-revision` | 12 | 12 | Les 12 correctifs uniquement locaux ont un équivalent sur la branche principale. Les révisions des scènes, des parcours et des visuels ont été livrées avec la PR #100 ; les anciens commits n’ont pas encore été nettoyés. |
+| `feat/text-open-world-product-architecture` | 38 | 38 | Ancienne implémentation de l’architecture et des mécaniques du monde ouvert, avec le même commit de tête que la sauvegarde d’avant le rebasage. Certains changements ont un équivalent sur la branche principale ; d’autres doivent être vérifiés manuellement. |
+| `fix/avg-production-world-media-reuse` | 1 | 1 | Même commit que sur feat/application-dossier. Garder la réutilisation des ressources multimédias figées parmi les points à vérifier. |
+| `fix/home-layout-font-preview` | 3 | 3 | Mise en page de l’accueil et texte de la barre latérale, ainsi que regroupement du système de pouvoirs sous Origine du monde. Les commits locaux n’ont pas été poussés ; ne pas faire pointer par anticipation le guide actuel de la branche principale vers le nouveau point d’accès. |
+| `fix/readme-community-links` | 1 | 1 | Commit de fusion propre à la branche. Ne pas en déduire l’existence de nouvelles fonctionnalités communautaires ; les différences issues de cette ancienne fusion restent à confirmer par la personne chargée de la maintenance. |
+| `fix/text-adventure-repair-baseline` | 1 | 1 | Le correctif propre à la branche a un équivalent sur la branche principale. Le traitement de la référence de réparation après les modifications en amont a déjà été livré et n’est plus considéré comme une fonctionnalité manquante. |
+| `fix/text-adventure-source-depth` | 1 | 1 | La branche principale dispose déjà d’une implémentation ultérieure de la lecture des sources pour les tâches dédiées, mais l’ancien correctif n’a pas de patch-id équivalent. Ne garder que l’écart à vérifier, sans en conclure que la branche principale ne possède pas cette capacité. |
+| `refactor/storyforge-bronze-ui` | 3 | 0 | La branche de l’interface Bronze a été poussée, mais pas fusionnée. C’est une ancienne solution de remplacement qui ne se substitue pas au mode d’emploi actuel du site officiel. |
+| `refactor/storyforge-ui-rebuild` | 5 | 5 | Première refonte de l’interface et passation, non poussées depuis la branche locale. Elles recoupent en partie l’interface mise en place plus tard sur la branche principale ; vérifier les différences propres à la branche. |
+
+## <span id="uncommitted-worktrees" class="project-doc-anchor" aria-hidden="true"></span><span id="espace-de-travail-avec-des-modifications-non-validees" class="project-doc-anchor" aria-hidden="true"></span>Espace de travail avec des modifications non validées {#尚未提交的工作区}
+
+- `feat/builtin-games-release` : les jeux intégrés, les points d’entrée, les ressources, les dépendances et la documentation comportent des modifications indexées et non indexées, avec un recoupement avec `feat/builtin-3d-adventure`. Les fichiers non commités doivent encore être examinés séparément et ne peuvent pas être considérés comme un instantané prêt à être publié.
+- `codex/wechat-articles-screenshots-20260922` : le CSS de la page d’accueil et de la disposition de l’espace de travail n’a pas été commité. L’auteur doit déterminer s’il s’agit d’ajustements réservés aux captures d’écran ou de modifications destinées au produit.
+- `feat/character-chat-recording` : seul le répertoire non suivi `.vite-e2e-cache/` a été trouvé. Il est classé comme cache de test et non comme fonctionnalité manquante.
+
+Cette étape n’a modifié ni l’espace de travail d’origine de l’auteur, ni les données du navigateur, ni les ressources multimédias. Seuls des fichiers locaux et une branche existent ; cela ne prouve ni que le développement est terminé ni qu’il a été validé.
+
+## <span id="next-reconciliation" class="project-doc-anchor" aria-hidden="true"></span><span id="comment-verifier-la-prochaine-fois" class="project-doc-anchor" aria-hidden="true"></span>Comment vérifier la prochaine fois {#下次如何核对}
+
+Dressez de nouveau la liste de chaque branche locale et de son espace de travail associé, actualisez les références distantes et examinez ensemble la filiation des branches, l’équivalence des correctifs, l’implémentation effective et l’état des PR. Vérifiez ensuite les guides concernés et le journal des modifications. Continuez à consigner sur cette page les éléments confirmés mais pas encore fusionnés, sans les inclure à l’avance dans la description des fonctionnalités livrées. Maintenez les versions chinoise et anglaise à jour de façon synchronisée, consignez dans le registre de maintenance de la documentation le dernier commit de la branche principale traité avec succès et vérifiez séparément que le déploiement du site officiel a réussi.
+
+À lire ensuite : [Journal des modifications](/fr/updates/changelog) · [Versions et compatibilité](/fr/updates/compatibility).

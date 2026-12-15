@@ -1,3 +1,8 @@
+import { useTranslation } from '../../i18n'
+import { displayLocalSave } from '../../i18n/local-save'
+import { AcknowledgedFieldGuardErrorV1 } from '../../i18n/acknowledged-field'
+import MasterFailure from '../agent/MasterFailure'
+import type { AuthorSaveFailure } from '../../i18n/author-save'
 import AutoResizeTextarea from './AutoResizeTextarea'
 import { CInput, CTextarea } from './CompositionInput'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -26,6 +31,8 @@ export interface AcknowledgedTextFieldProps {
 }
 
 export default function AcknowledgedTextField({ label, rows, value, onCommit, input, inputType, autoGrow, choices, placeholder, className, markdownRead = false, localSave, sourceScope }: AcknowledgedTextFieldProps) {
+  const { lang } = useTranslation()
+  const [failure, setFailure] = useState<AuthorSaveFailure | null>(null)
   const contractRef = useRef(localSave), editContract = useRef(localSave)
   contractRef.current = localSave
   const expectedWitness = useRef<LocalSaveWitnessV1 | null>(null)
@@ -52,12 +59,12 @@ export default function AcknowledgedTextField({ label, rows, value, onCommit, in
     if (timer.current) { clearTimeout(timer.current); timer.current = null }
     if (!dirty.current && !inFlight.current && !composingRef.current && !errorRef.current) return Promise.resolve()
     if (errorRef.current && !retry) return Promise.reject(new Error(errorRef.current))
-    if (!readableRef.current) return Promise.reject(new Error('原文格式异常，已保留原数据，请先恢复。'))
-    if (composingRef.current) return Promise.reject(new Error('输入法仍在组合文字，请完成后保存。'))
+    if (!readableRef.current) return Promise.reject(new AcknowledgedFieldGuardErrorV1('ackUnreadable'))
+    if (composingRef.current) return Promise.reject(new AcknowledgedFieldGuardErrorV1('ackComposing'))
     if (inFlight.current) return inFlight.current
     if (!dirty.current || (draftRef.current === baseline.current && !errorRef.current)) return Promise.resolve()
     const confirmAfterFailure = Boolean(errorRef.current)
-    errorRef.current = ''; setSaving(true); setError('')
+    errorRef.current = ''; setSaving(true); setError(''); setFailure(null)
     const operation = Promise.resolve().then(async () => {
       let first = confirmAfterFailure
       while (first || (dirty.current && draftRef.current !== baseline.current)) {
@@ -68,13 +75,13 @@ export default function AcknowledgedTextField({ label, rows, value, onCommit, in
         const expected = expectedWitness.current
         const intent: LocalSaveIntentV1 | undefined = contract ? (() => {
           if (!expected || !contractRef.current || localSaveIdentityKeyV1(contract.identity) !== localSaveIdentityKeyV1(contractRef.current.identity))
-            throw new Error('原保存记录已变化，输入已保留。')
+            throw new AcknowledgedFieldGuardErrorV1('ackChangedRecord')
           session.current ||= crypto.randomUUID()
           return { kind: 'natural-field-local-save-v1', expected, session: session.current, generation: ++generation.current }
         })() : undefined
         const ack = intent ? await editCommit.current(text, sourceBaseline.current, intent) : await editCommit.current(text, sourceBaseline.current)
         if (intent) {
-          if (!matchingLocalSaveAckV1(ack, intent, text)) throw new Error('未收到相同原文的本机提交凭据，输入已保留。')
+          if (!matchingLocalSaveAckV1(ack, intent, text)) throw new AcknowledgedFieldGuardErrorV1('ackMissingReceipt')
           expectedWitness.current = ack.witness
           setConfirmed(ack.witness)
         }
@@ -84,7 +91,9 @@ export default function AcknowledgedTextField({ label, rows, value, onCommit, in
       }
     }).catch(cause => {
       dirty.current = true
-      errorRef.current = cause instanceof Error ? cause.message : '文字保存失败，输入已保留。'
+      const actual = cause instanceof Error && cause.message ? cause : new AcknowledgedFieldGuardErrorV1('ackFailed', cause)
+      errorRef.current = actual.message
+      setFailure({ cause: actual })
       setError(errorRef.current)
       throw cause
     }).finally(() => { inFlight.current = null; setSaving(false) })
@@ -107,7 +116,7 @@ export default function AcknowledgedTextField({ label, rows, value, onCommit, in
     if (dirty.current && !composingRef.current) void flushDraft().catch(() => undefined)
   }, [flushDraft])
   useBeforeUnload(dirty.current || saving || composing || Boolean(error))
-  if (!readable) return <div role="alert" className="flex-1 text-xs text-amber-400">{label}格式异常，原数据已保留；恢复前暂停此项编辑。</div>
+  if (!readable) return <div role="alert" className="flex-1 text-xs text-amber-400">{displayLocalSave(lang, 'ackInvalidFormat', { label })}</div>
   const finishReading = (retry = false) => {
     void flushDraft(retry).then(() => {
       if (!dirty.current && !inFlight.current && !composingRef.current && !errorRef.current) setReading(true)
@@ -115,7 +124,7 @@ export default function AcknowledgedTextField({ label, rows, value, onCommit, in
   }
   const status = error ? 'failed' : saving ? 'saving' : dirty.current || composing || (confirmed && confirmed.value !== draft) ? 'dirty'
     : confirmed?.present && confirmed.value === draft && localSave && localSaveIdentityKeyV1(confirmed.identity) === localSaveIdentityKeyV1(localSave.identity) ? 'saved' : 'unconfirmed'
-  const feedback = localSave ? <LocalSaveStatus status={status} error={error} retryLabel={`重试保存${label}`} retry={() => finishReading(true)} /> : null
+  const feedback = localSave ? <LocalSaveStatus status={status} failure={error ? failure ?? { cause: new AcknowledgedFieldGuardErrorV1('ackFailed') } : undefined} retryLabel={displayLocalSave(lang, 'ackRetry', { label })} retry={() => finishReading(true)} /> : null
   if (markdownEnabled && reading && draft.length > 0 && !dirty.current && !saving && !composing && !error) {
     return <div className="flex-1 min-w-0 text-xs text-text-primary"><MarkdownReadView value={draft} label={label}
       sourceField={localSave?.identity} sourceScope={sourceScope} onRequestEdit={() => setReading(false)}
@@ -145,10 +154,10 @@ export default function AcknowledgedTextField({ label, rows, value, onCommit, in
     <div ref={editorRoot} className="flex-1 min-w-0" onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }} onCompositionEndCapture={() => { composingRef.current = false; setComposing(false); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { if (dirty.current && !errorRef.current) void flushDraft().catch(() => undefined) }, 0) }}>
       {choices ? <select {...controlProps} disabled={saving}>{choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}</select> : input ? <CInput {...controlProps} type={inputType} /> : autoGrow ? <AutoResizeTextarea {...controlProps} minRows={rows ?? 1} maxRows={10} /> : <CTextarea {...controlProps} rows={rows} />}
       {feedback}
-      {!localSave && <p role={saving ? 'status' : undefined} aria-hidden={!saving} className="min-h-4 text-xs text-text-muted">{saving ? '正在保存…' : '\u00a0'}</p>}
-      {!localSave && error && <div role="alert" className="text-xs text-red-400">{error}；输入已保留。
-        <button type="button" onClick={() => finishReading(true)} className="ml-2 underline">重试保存{label}</button>
-      </div>}
+      {!localSave && <p role={saving ? 'status' : undefined} aria-hidden={!saving} className="min-h-4 text-xs text-text-muted">{saving ? displayLocalSave(lang, 'ackSaving') : '\u00a0'}</p>}
+      {!localSave && error && <MasterFailure className="text-xs text-red-400" cause={failure?.cause ?? new AcknowledgedFieldGuardErrorV1('ackFailed')}>
+        <button type="button" onClick={() => finishReading(true)} className="ml-2 underline">{displayLocalSave(lang, 'ackRetry', { label })}</button>
+      </MasterFailure>}
     </div>
   )
 }

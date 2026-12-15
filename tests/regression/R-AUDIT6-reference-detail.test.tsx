@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ReferenceDetailCard from '../../src/components/project/ReferenceDetailCard'
 import type { Reference } from '../../src/lib/types'
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -14,6 +16,7 @@ afterEach(async () => {
     await act(async () => item.root.unmount())
     item.host.remove()
   }
+  await changeLanguage('zh-CN')
 })
 
 function reference(patch: Partial<Reference> = {}): Reference {
@@ -71,6 +74,24 @@ describe('AUDIT-6 / HEALTH-4 · 项目参考详情', () => {
     const character = Array.from(host.querySelectorAll('button')).find(button => button.textContent?.includes('林照雪'))!
     await act(async () => character.click())
     expect(host.textContent).toContain('冷静')
+
+    const originalUrl = location.href
+    history.replaceState(null, '', '/?i18nPreview=1')
+    try {
+      const active = host.querySelector('[aria-pressed="true"]')
+      await act(async () => { await changeLanguage('en') })
+      expect(host.querySelector('[aria-pressed="true"]')).toBe(active)
+      expect(host.textContent).toContain(getProjectCopy().text('/source_1a46a577f406d92cd318ede6'))
+      expect(host.textContent).toContain(getProjectCopy().text('/source_60aa84bb4ccb405283e099ce'))
+      expect(host.textContent).toContain('镜城纪事')
+      expect(host.textContent).toContain('林照雪')
+      expect(host.textContent).toContain('冷静')
+      await act(async () => { await changeLanguage('fr') })
+      expect(host.querySelector('[aria-pressed="true"]')).toBe(active)
+      expect(host.textContent).toContain(getProjectCopy().text('/source_60aa84bb4ccb405283e099ce'))
+      expect(host.textContent).toContain('冷静')
+      await act(async () => { await changeLanguage('zh-CN') })
+    } finally { history.replaceState(null, '', originalUrl) }
 
     const outline = Array.from(host.querySelectorAll('button')).find(button => button.textContent?.includes('大纲'))!
     await act(async () => outline.click())

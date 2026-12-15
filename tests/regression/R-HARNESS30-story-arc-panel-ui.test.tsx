@@ -2,6 +2,9 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '../../src/lib/types'
+import { setLang, changeLanguage } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
+import { resetPendingEditCoordinatorForTestsV1 } from '../../src/lib/authoring/pending-edit-coordinator'
 
 const mocks = vi.hoisted(() => ({
   copilot: {
@@ -373,9 +376,57 @@ describe('R-HARNESS30 · 故事线面板统一进入主 Agent Harness', () => {
     mocks.storyArcStore.intentAlignmentByArcId = { 12: 'stale' }
     const host = await renderPanel()
     expect(host.textContent).toContain('过期原因：故事核心意图的冻结 hash 已在这条故事线生成后变化')
-    expect(host.textContent).toContain('provenance：storyCore #7')
-    expect(host.textContent).toContain('run #33')
-    expect(host.textContent).toContain('candidate abcdef123456')
+    expect(host.textContent).toContain('来源：storyCore #7')
+    expect(host.textContent).toContain('运行 #33')
+    expect(host.textContent).toContain('候选 abcdef123456')
     expect(mocks.storyArcStore.updateArc).not.toHaveBeenCalled()
   })
+})
+
+it('uses selected-language fixed instructions and notices while preserving author fields and avoiding work on a language switch', async () => {
+  const originalUrl = location.href
+  vi.stubEnv('DEV', true)
+  history.replaceState(null, '', '/?i18nPreview=1')
+  resetPendingEditCoordinatorForTestsV1()
+  await changeLanguage('en')
+  try {
+    const copy = projectCopyTranslator('en')
+    const stage = { id: 'kept-stage', title: '作者阶段 e\u0301 🌙', description: '原始 description', keyEvents: ['保留事件 A', '保留事件 B'] }
+    mocks.storyArcStore.arcs = [{ id: 9, projectId: project.id, name: '作者原名', type: 'main', description: '原始说明', stages: JSON.stringify([stage]) }]
+    mocks.storyArcStore.activeArcId = 9
+    const original = JSON.stringify(mocks.storyArcStore.arcs)
+    const host = await renderPanel()
+    const clickText = async (text: string) => {
+      const button = Array.from(host.querySelectorAll('button')).find(row => row.textContent?.trim() === text)!
+      expect(button).toBeTruthy()
+      await act(async () => button.click())
+    }
+    await clickText(copy.text('/source_5c94dd1d60d2ab7586566d1d'))
+    const request = mocks.copilot.submitTargetedRequest.mock.lastCall!
+    expect(request[1].storyArcMutationRequest).toEqual({ operation: 'expand', targetArcId: 9 })
+    expect(request[0]).toContain('作者原名')
+    expect(request[0].replaceAll('作者原名', '')).not.toMatch(/\p{Script=Han}/u)
+    await act(async () => Array.from(host.querySelectorAll('button')).find(row => row.textContent?.includes(stage.title))!.click())
+    await clickText(copy.text('/source_5e7fec94442b98cbd70bbdcd'))
+    const append = mocks.copilot.submitTargetedRequest.mock.lastCall!
+    expect(append[1].storyArcMutationRequest.stageEvents).toEqual({ version: 1, kind: 'append', stageId: stage.id })
+    for (const value of [stage.title, stage.description, ...stage.keyEvents]) expect(append[0]).toContain(value)
+    expect([stage.title, stage.description, ...stage.keyEvents, '作者原名'].reduce((text, value) => text.replaceAll(value, ''), append[0])).not.toMatch(/\p{Script=Han}/u)
+    await clickText(copy.text('/source_a1ea6dbbb4d4236c2cc16c07'))
+    expect(mocks.copilot.submitTargetedRequest.mock.lastCall![1].storyArcMutationRequest.stageEvents.kind).toBe('sort')
+    mocks.storyArcStore.addArc.mockRejectedValueOnce(null)
+    await act(async () => Array.from(host.querySelectorAll('button')).find(row => row.title === copy.text('/source_e192a1e6af91f75d3f859b4c'))!.click())
+    expect(host.textContent).toContain(copy.text('/source_c25dc233d37feb9d11b465fc'))
+    expect(mocks.storyArcStore.addArc).toHaveBeenLastCalledWith(expect.objectContaining({ name: copy.text('/source_6c36146b3baf29f2bd75ec30') }), mocks.storyArcStore.loadedScope)
+    const calls = [mocks.copilot.submitTargetedRequest.mock.calls.length, mocks.storyArcStore.addArc.mock.calls.length]
+    await act(async () => { await changeLanguage('de') })
+    expect(host.textContent).toContain(projectCopyTranslator('de').text('/source_c25dc233d37feb9d11b465fc'))
+    expect([mocks.copilot.submitTargetedRequest.mock.calls.length, mocks.storyArcStore.addArc.mock.calls.length]).toEqual(calls)
+    expect(JSON.stringify(mocks.storyArcStore.arcs)).toBe(original)
+  } finally {
+    await act(async () => setLang('zh-CN'))
+    history.replaceState(null, '', originalUrl)
+    resetPendingEditCoordinatorForTestsV1()
+    vi.unstubAllEnvs()
+  }
 })

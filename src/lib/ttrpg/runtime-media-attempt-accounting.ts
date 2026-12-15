@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgRuntimeAssetRequestRecordV1 } from '../types/ttrpg-product'
 
 type Attempt = {
@@ -20,7 +21,7 @@ const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/
 const ASSET_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 export const EMPTY_RUNTIME_MEDIA_ACCOUNTING = '{"version":1,"inherited":null,"attempts":[]}'
 
-function invalid(): never { throw new Error('[ttrpg-runtime-media] 媒资尝试账目无效') }
+function invalid(): never { throw new SfProjectCopyError("/source_c883a3d01b2f3633ac9844b9", '[ttrpg-runtime-media] 媒资尝试账目无效') }
 function fields(value: unknown, names: readonly string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) ||
     Object.keys(value).length !== names.length || !names.every(name => Object.prototype.hasOwnProperty.call(value, name))) invalid()

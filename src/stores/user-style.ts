@@ -6,6 +6,7 @@
  * prose.style-learn durable Run 确认后经 adopt() 写入。
  */
 import { create } from 'zustand'
+import { getLang } from '../i18n'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import {
@@ -214,7 +215,7 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
   },
 
   captureRevisionPair: async (projectId, input, authority) => {
-    const pair = createStyleRevisionPair(input)
+    const pair = createStyleRevisionPair(input, getLang())
     if (!pair) return null
     const scope = await resolveScopeLike(authority?.scope ?? projectId)
     if (scope.projectId !== projectId) throw new Error('改稿样本必须属于原作品。')

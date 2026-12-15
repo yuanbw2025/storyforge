@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { getModelCapacityV1 } from '../../src/lib/ai/model-capacity'
 import { parseAgentRunContractV1 } from '../../src/lib/agent/run/contract'
 import type { AIConfig } from '../../src/lib/types'
@@ -18,7 +19,10 @@ import {
   abandonReferenceDerivedRunV1,
   adoptReferenceDerivedCandidateV1,
   generateReferenceDerivedCandidateV1,
+  previewReferenceDerivedInputV1,
+  readLatestReferenceDerivedRunIdV1,
   readPendingReferenceDerivedCandidateV1,
+  readReferenceDerivedRunV1,
   readRecoverableReferenceDerivedRunV1,
   rejectReferenceDerivedCandidateV1,
   type ReferenceDerivedAdoptionBoundaryV1,
@@ -186,6 +190,58 @@ describe.sequential('R-HARNESS74 · 参考分析派生 durable 候选与双投�
     await adoptReferenceDerivedCandidateV1({ scope: fixture.scope, runId: generated.snapshot.run.id })
     expect((await db.referenceAnalysisRuns.get(fixture.analysisRunId))?.analysisSummary).toBe(generated.candidate.resultJson)
   })
+
+  it('delivers the registered reference in English and reopens the candidate after a locale change', async () => {
+    const fixture = await seed()
+    try {
+      await changeLanguage('en')
+      const request = { mode: 'summary' as const, runId: fixture.analysisRunId }
+      const preview = await previewReferenceDerivedInputV1(fixture.scope, request)
+      const generated = await generateReferenceDerivedCandidateV1({
+        scope: fixture.scope, runId: fixture.analysisRunId, mode: 'summary',
+        expectedInputHash: preview.inputHash,
+        runAI: async messages => {
+          const prompt = messages.map(message => message.content).join('\n')
+          expect(prompt).toContain('镜海叙事样本')
+          expect(prompt).toContain('作者已获分析授权')
+          expect(prompt).toContain('限知视角')
+          expect(prompt).toMatch(/summary|analysis|synthesis/i)
+          expect(prompt).not.toMatch(/严格输出协议|参考分析派生 Agent 正式输入基线|登记维度|本次任务|参考作品分析编辑/)
+          setLang('zh-CN')
+          return summaryResult()
+        },
+      })
+      const pending = await readPendingReferenceDerivedCandidateV1({
+        scope: fixture.scope, mode: 'summary', analysisRunId: fixture.analysisRunId,
+      })
+      expect(pending?.candidate.candidateHash).toBe(generated.candidate.candidateHash)
+      const { scope } = fixture
+      const runId = generated.snapshot.run.id
+      expect(await readLatestReferenceDerivedRunIdV1(scope, request)).toBe(runId)
+      const restored = await readReferenceDerivedRunV1(scope, runId, request)
+      expect(restored.candidate?.request).toEqual({ ...request, instructionLocale: 'en' })
+      expect(restored.candidate?.candidateHash).toBe(generated.candidate.candidateHash)
+      for (const mismatch of [
+        { ...request, instructionLocale: 'zh-CN' as const },
+        { ...request, mode: 'characters' as const },
+        { ...request, runId: request.runId + 1 },
+      ]) await expect(readReferenceDerivedRunV1(scope, runId, mismatch)).rejects.toThrow()
+      const duplicate = vi.fn(async () => summaryResult())
+      await expect(generateReferenceDerivedCandidateV1({
+        ...request, scope, assertRunCreationAuthority: async () => {}, runAI: duplicate,
+      })).rejects.toThrow('此参考版本的同类原生运行仍待处理')
+      expect(duplicate).not.toHaveBeenCalled()
+      await expect(adoptReferenceDerivedCandidateV1({
+        scope, runId, expectedCandidateHash: 'f'.repeat(64), assertCommitAuthority: async () => {},
+      })).rejects.toThrow()
+      expect((await db.references.get(fixture.referenceId))?.analysisSummary).toBeUndefined()
+      await adoptReferenceDerivedCandidateV1({
+        scope, runId, expectedCandidateHash: generated.candidate.candidateHash,
+        expectedLastSequence: restored.snapshot.projection.lastSequence, assertCommitAuthority: async () => {},
+      })
+      expect((await db.references.get(fixture.referenceId))?.analysisSummary).toEqual(summaryResult())
+    } finally { setLang('zh-CN') }
+  }, 15_000)
 
   it('三注册表闭合，完整基线能容纳时一次完成，确认前双表零写入', async () => {
     expect(CONTEXT_SOURCE_BY_KEY.get('referenceDerivedBaseline')).toMatchObject({ ownerFrom: 'work', protectedFromTrim: true })

@@ -1,0 +1,16 @@
+{
+  "heading": "[{label} | Gewicht {weight}]\n",
+  "entryLabel": "{source} / {title}",
+  "traceMissing": "{key} (Quelldatensatz oder Feld nicht mehr vorhanden)",
+  "traceDisabled": "{label} (Bibliotheksquelle deaktiviert)",
+  "traceBudget": "{label} (Kontextbudget des Knotens ausgeschöpft)",
+  "traceIncluded": "{label} ({tokens} Tokens, Gewicht {weight})",
+  "traceTrimmed": "{label} (Tokenlimit des Feldes)",
+  "errorAnnotationMode": "Der Zustand des Annotationsziels darf nur im Modus für exakte Originalbelege gelesen werden.",
+  "errorAnnotationSelection": "Das Annotationsziel muss in den ausgewählten Originalquellen enthalten sein.",
+  "errorInvalid": "Der Sprachdatensatz für den Knotenkontext ist ungültig. Starten Sie ausdrücklich einen neuen Durchlauf.",
+  "errorChanged": "Die Sprachressourcen für den Kontext dieses Durchlaufs wurden geändert. Starten Sie ausdrücklich einen neuen Durchlauf.",
+  "sourceMissing": "Die verknüpften Quellen sind nicht mehr vorhanden: {sources}",
+  "errorPresentation": "Das lokalisierte Feld stimmt nicht mit seiner Originalquelle überein. Der Lesevorgang wurde beendet.",
+  "truncationMarker": "\n… (Dieses Quellenfeld wurde an das Budget angepasst und gekürzt.)"
+}

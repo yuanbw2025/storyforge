@@ -1,0 +1,54 @@
+{
+  "updating": "Vergleich wird aktualisiert…",
+  "wholeFallback": "{reason}; die Gegenüberstellung erfolgt in ganzen Blöcken. Die vollständigen Originaltexte können weiterhin angezeigt und kopiert werden.",
+  "partialCoarse": "Ein Teil des Inhalts wird weniger fein aufgelöst verglichen.",
+  "detailUnavailable": "Der detaillierte Vergleich ist nicht verfügbar",
+  "workerUnavailable": "Der Vergleich im Hintergrund ist nicht verfügbar",
+  "workerUnreadable": "Der Hintergrundvergleich konnte nicht gelesen werden",
+  "workerTimeout": "Der Vergleich dauerte zu lange; die Hintergrundberechnung wurde beendet",
+  "detailFallbackPreserved": "Der detaillierte Vergleich ist nicht verfügbar; die vollständigen Originaltexte bleiben erhalten.",
+  "selectionTooLarge": "Die Auswahl ist zu lang. Wähle einen kleineren Bereich oder kopiere die gesamte Spalte.",
+  "sameSideSelection": "Wähle einen zusammenhängenden Bereich in einer Spalte oder kopiere die gesamte Spalte.",
+  "hiddenSelection": "Die Auswahl enthält eingeklappte oder ausgeblendete Inhalte. Klappe sie auf oder kopiere die gesamte Spalte.",
+  "selectionCopied": "Der ausgewählte Originaltext dieser Spalte wurde kopiert.",
+  "originalCopied": "Der vollständige Originaltext wurde kopiert.",
+  "candidateCopied": "Der vollständige Vorschlagstext wurde kopiert.",
+  "copyIncomplete": "Das Kopieren wurde nicht abgeschlossen. Wähle und kopiere Text innerhalb einer Spalte.",
+  "selectionChanged": "Der angezeigte Bereich hat sich geändert. Wähle erneut oder kopiere die gesamte Spalte.",
+  "unchangedContext": "Unveränderter Kontext",
+  "originalSide": "− Original",
+  "candidateSide": "+ Vorschlag",
+  "noMatchingText": "Kein Text an der entsprechenden Position",
+  "denseChanges": "Viele Änderungen in dieser Zeile; Vergleich in Blöcken",
+  "added": "＋ Hinzugefügt",
+  "removed": "− Entfernt",
+  "originalChanged": "− Original geändert",
+  "candidateChanged": "＋ Vorschlag geändert",
+  "whitespaceChanges": "Enthält Änderungen an Leerzeichen oder Zeilenumbrüchen",
+  "comparisonLabel": "Exakter Vergleich von Original und Vorschlag",
+  "changeCount": {
+    "$plural": {
+      "one": "{count} Änderung",
+      "other": "{count} Änderungen"
+    }
+  },
+  "previousChange": "Vorherige Änderung",
+  "nextChange": "Nächste Änderung",
+  "changesOnly": "Nur Änderungen",
+  "copyOriginal": "Original kopieren",
+  "copyCandidate": "Vorschlagstext kopieren",
+  "projectionLimited": "Einige längere Kontextpassagen werden als ursprüngliche Blöcke angezeigt. Der vollständige Inhalt bleibt erhalten.",
+  "originalHeading": "Original (schreibgeschützt)",
+  "candidateHeading": "Vorschlagstext (schreibgeschützter Vergleich)",
+  "expandUnchanged": {
+    "$plural": {
+      "one": "{count} unveränderte Zeile aufklappen",
+      "other": "{count} unveränderte Zeilen aufklappen"
+    }
+  },
+  "sameTextElsewhere": "Gleicher Text an anderer Stelle ({side}) · {index}",
+  "originalName": "Original",
+  "candidateName": "Vorschlag",
+  "locateInCandidate": "Im Vorschlag anzeigen",
+  "bothEmpty": "Beide Seiten sind leer."
+}

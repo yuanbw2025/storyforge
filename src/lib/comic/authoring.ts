@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ComicMessageErrorV1, comicDiagnosticTextV1 } from '../../i18n/comic-diagnostics'
 import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { resolveScope, scopeTransactionTables } from '../workspace/scope'
@@ -10,7 +12,7 @@ export async function requireComicAuthorRoot(input:WorkspaceScope,transaction?:T
  const scope=await resolveScope({scope:input},transaction)
  const adaptations=transaction?.table<AdaptationProject,number>(db.adaptationProjects.name)??db.adaptationProjects
  const root=await adaptations.where('workId').equals(scope.workId).first()
- if(!root?.id||root.medium!=='comic'||root.projectId!==scope.projectId||root.worldId!==scope.worldId)throw new Error('当前漫画作品不存在或不属于此工作区')
+ if(!root?.id||root.medium!=='comic'||root.projectId!==scope.projectId||root.worldId!==scope.worldId)throw new ComicMessageErrorV1('msg_5124da03d8')
  return {scope,root}
 }
 
@@ -20,8 +22,8 @@ export function comicVisualSubjectDraftKeyV1(subject: Pick<ComicVisualSubject, '
 
 export function comicCandidateDraftKeyV1(runId: number) { return `candidate:${runId}` }
 
-export function comicAuthorDraftChannelV1(key: string) {
-  return { purpose: 'comic-author-draft:' + key, title: '漫画编辑草稿' }
+export function comicAuthorDraftChannelV1(key: string, locale: LangCode = 'zh-CN') {
+  return { purpose: 'comic-author-draft:' + key, title: comicDiagnosticTextV1(locale,'msg_52f02c43e9') }
 }
 
 export function readComicCandidateDraftV1(savedText: string | null, original: unknown, originalSelection = original) {
@@ -55,21 +57,22 @@ export function comicVisualSubjectDraftV1(subject: ComicVisualSubject): ComicVis
 }
 
 /** Drafts are Work-owned author events, never a second copy of confirmed comic fields. */
-export async function readComicAuthorDraft(scope:WorkspaceScope,key:string,transaction?:Transaction):Promise<string|null> {
+export async function readComicAuthorDraft(scope:WorkspaceScope,key:string,transactionOrLocale?: Transaction | LangCode):Promise<string|null> {
+  const transaction = typeof transactionOrLocale === 'string' ? undefined : transactionOrLocale
  await requireComicAuthorRoot(scope,transaction)
  const rows = await readWorkAuthorDraftEventsV1(scope, comicAuthorDraftChannelV1(key).purpose, transaction)
  return rows[rows.length - 1]?.content ?? null
 }
-export async function saveComicAuthorDraft(scope:WorkspaceScope,key:string,content:string) {
+export async function saveComicAuthorDraft(scope:WorkspaceScope,key:string,content:string,locale:LangCode='zh-CN') {
  await requireComicAuthorRoot(scope)
- await writeWorkAuthorDraftEventV1(scope, comicAuthorDraftChannelV1(key), content)
+ await writeWorkAuthorDraftEventV1(scope, comicAuthorDraftChannelV1(key, locale), content)
 }
 export async function updateComicTargetSpecV1(input:{scope:WorkspaceScope;expectedRevision:number;targetSpec:ComicTargetSpecV1}) {
  assertComicTargetSpecV1(input.targetSpec);const {root}=await requireComicAuthorRoot(input.scope)
  return db.transaction('rw',scopeTransactionTables(db.adaptationProjects,db.comicPanels,db.comicPages),async()=>{
   const current=await db.adaptationProjects.get(root.id!)
-  if(!current||current.medium!=='comic'||current.revision!==input.expectedRevision)throw new Error('漫画规格已变化，请重新读取')
-  if(current.status==='complete')throw new Error('请先重新打开漫画审校')
+  if(!current||current.medium!=='comic'||current.revision!==input.expectedRevision)throw new ComicMessageErrorV1('msg_014100e588')
+  if(current.status==='complete')throw new ComicMessageErrorV1('msg_489584c725')
   const pages=await db.comicPages.where('adaptationProjectId').equals(root.id!).toArray()
   if(pages.length)await db.comicPanels.where('pageId').anyOf(pages.map(p=>p.id!)).modify({narrativeReviewRevision:null,visualReviewRevision:null,visualReviewBasis:null,visualReviewedAt:null})
   await db.adaptationProjects.update(root.id!,{targetSpec:structuredClone(input.targetSpec),briefSourceManifestVersion:null,planSourceManifestVersion:null,visualBibleSourceManifestVersion:null,status:'brief-review',revision:current.revision+1,updatedAt:Date.now()})

@@ -1,3 +1,6 @@
+import { RegisteredContextError } from '../../i18n/registered-context-error'
+import { getLang } from '../../i18n'
+import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
 import { db } from '../db/schema'
 import { assembleContextGatewayPacketV1, projectContextGatewayInputStateV1 } from '../agent/context-gateway-input'
@@ -46,6 +49,7 @@ export function detailedOutlineGatewayExecutionFromAssemblyV1(
 
 /** DETAIL-1 shared context authority for single and batch scene planning. */
 export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
+  locale?: import('../../i18n/catalog').LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -56,15 +60,18 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
   contextProfile?: AgentContextProfile
   signal?: AbortSignal
 }): Promise<DetailedOutlineGatewayAssemblyV1> {
+  const locale = input.locale ?? getLang()
+  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
+  const t = registeredContextTranslator(locale)
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   await assertDetailedOutlineTargetsUnwrittenFutureV1({
     scope,
     worldGroupId: input.worldGroupId,
     outlineNodeId: input.outlineNodeId,
-  })
+  }, t)
   const skill = resolveAgentSkillV1('outline', 'outline.details')
   if (skill.contextGateway?.rollout !== 'required') {
-    throw new Error('outline.details 尚未进入 required Context Gateway。')
+    throw new RegisteredContextError(t, 'errorGatewayDetailRequired')
   }
   const policy = resolveAgentContextPolicy(skill.contextTaskKind, input.contextProfile ?? 'full')
   const budget = Math.min(policy.maxInputTokens, skill.contextGateway.maxRetrievedTokens)
@@ -83,7 +90,7 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
   ])
   const worldOutlines = outlines.filter(row => inWorld(row, input.worldGroupId))
   const target = worldOutlines.find(row => row.id === input.outlineNodeId)
-  if (!target?.ragDocumentId) throw new Error('细纲目标章缺少稳定资源身份。')
+  if (!target?.ragDocumentId) throw new RegisteredContextError(t, 'errorGatewayDetailTarget')
   const siblings = worldOutlines
     .filter(row => row.type === 'chapter' && (row.parentId ?? null) === (target.parentId ?? null))
     .sort((left, right) => left.order - right.order || Number(left.id ?? 0) - Number(right.id ?? 0))
@@ -97,17 +104,17 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
 
   const currentDetail = details.find(row => row.outlineNodeId === input.outlineNodeId)
   const detailResources = await canonRowResourceKeysV1('detailedOutlines', currentDetail
-    ? { ...currentDetail, projectId: scope.projectId } : undefined)
+    ? { ...currentDetail, projectId: scope.projectId } : undefined, locale)
   const detailKeys = detailResources.record ? [detailResources.record] : []
   const detailOriginalKeys = detailResources.fields.scenes ? [detailResources.fields.scenes] : []
 
   const currentArcs = arcs.filter(row => inWorld(row, input.worldGroupId) && row.ragDocumentId)
   const arcKeys = currentArcs.map(row => `story-arc:${row.ragDocumentId}`)
   const arcStageOriginals = (await Promise.all(currentArcs.map(row =>
-    canonRowResourceKeysV1('storyArcs', { ...row, projectId: scope.projectId }),
+    canonRowResourceKeysV1('storyArcs', { ...row, projectId: scope.projectId }, locale),
   ))).flatMap(keys => keys.fields.stages ? [keys.fields.stages] : [])
   const stageKeys = currentArcs.flatMap(row => typeof row.stages === 'string'
-    ? parseStages(row.stages).map(stage => `story-arc:${row.ragDocumentId}:stage:${encodeURIComponent(stage.id)}`)
+    ? parseStages(row.stages, t).map(stage => `story-arc:${row.ragDocumentId}:stage:${encodeURIComponent(stage.id)}`)
     : [])
   const progressKeys = progress
     .filter(row => row.ragDocumentId && currentArcs.some(arc => arc.id === row.arcId))
@@ -131,7 +138,7 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
   const activeModuleId = work?.activeNarrativeModuleId ?? null
   const activeModule = activeModuleId == null ? undefined : modules.find(row => row.id === activeModuleId)
   if (activeModuleId != null && !activeModule?.ragDocumentId) {
-    throw new Error('当前激活叙事蓝图缺少稳定资源身份。')
+    throw new RegisteredContextError(t, 'errorGatewayActiveBlueprint')
   }
   const blueprintKeys = activeModule?.ragDocumentId ? [
     `narrative-blueprint:${activeModule.ragDocumentId}`,
@@ -161,13 +168,14 @@ export async function prepareDetailedOutlineGatewayAssemblyV1(input: {
   ])
   const mandatoryResourceKeys = unique([...mandatoryOriginalResourceKeys, ...mandatoryFullResourceKeys])
   const execution = await executeContextGatewayV1({
+    locale,
     modelConfig: input.config,
     skill,
     scope,
     worldGroupId: input.worldGroupId,
     query: [
       input.authorRequest,
-      `为目标章规划${input.operation === 'scenes' ? '场景' : '增强细纲'}；遵守当前故事线阶段、进度、已写事实、相邻章与叙事蓝图。`,
+      t(input.operation === 'scenes' ? 'gatewaySceneQuery' : 'gatewayDetailQuery'),
     ].join('\n'),
     budgetTokens: budget,
     mandatoryResourceKeys,

@@ -1,0 +1,1042 @@
+{
+  "version": 1,
+  "sourceCommit": "ec2d970a86642ff7d1c541750df9437ce37ecffe",
+  "clock": 1795996800000,
+  "scope": {
+    "projectId": 1,
+    "worldId": 1,
+    "workId": 1
+  },
+  "config": {
+    "provider": "custom",
+    "model": "prose-capture",
+    "baseUrl": "https://allocation.invalid/v1",
+    "apiKey": "SYNTHETIC_ONLY",
+    "contextWindow": 128000,
+    "maxTokens": 10000,
+    "temperature": 0.55
+  },
+  "tables": {
+    "projects": [
+      {
+        "workspaceUid": "WS-7d4db1d8-815c-4176-9cf2-35a7a2471964",
+        "workspacePurpose": "independent-work",
+        "name": "Original character workspace",
+        "enableMultiWorld": false,
+        "activeWorldId": 1,
+        "activeWorkId": 1,
+        "createdAt": 1795996800000,
+        "updatedAt": 1795996800000,
+        "id": 1
+      }
+    ],
+    "worlds": [
+      {
+        "projectId": 1,
+        "identityKind": "workspace-scope",
+        "code": "S-2I4G00-S887CI",
+        "name": "Original character workspace",
+        "description": "",
+        "currentVersion": 0,
+        "createdAt": 1795996800000,
+        "updatedAt": 1795996800000,
+        "id": 1
+      }
+    ],
+    "works": [
+      {
+        "projectId": 1,
+        "worldId": 1,
+        "code": "WORK-f6827815-6fc8-4eaf-b887-a47db70766be",
+        "kind": "novel",
+        "novelProfile": "long",
+        "title": "Original character workspace",
+        "description": "",
+        "genres": [
+          "fantasy"
+        ],
+        "status": "drafting",
+        "targetWordCount": 100000,
+        "currentWordCount": 0,
+        "includeCultivationProgressInAI": false,
+        "activeCharacterDrivenPlanId": null,
+        "activeNarrativeModuleId": null,
+        "postAdoptionPolicy": "suggest",
+        "postAdoptionTaskTypes": [
+          "organization",
+          "memory",
+          "retrieval",
+          "consistency"
+        ],
+        "postAdoptionBudget": {
+          "maxModelCalls": 2,
+          "maxInputTokens": 48000,
+          "maxOutputTokens": 16000,
+          "maxCostUsd": 0.25,
+          "allowUnknownCost": false
+        },
+        "createdAt": 1795996800000,
+        "updatedAt": 1795996800000,
+        "id": 1
+      }
+    ],
+    "workCharacterBindings": [],
+    "ownershipScopeChanges": [],
+    "worldviews": [
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "worldOrigin": "The gate opens on an eclipse. Its keeper may not leave.",
+        "createdAt": 1795996800000,
+        "updatedAt": 1795996800000,
+        "ragDocumentId": "res:v1:worldview:b23de320-0a3b-4990-aab6-05d27d6080a1",
+        "worldId": 1,
+        "id": 1
+      }
+    ],
+    "storyCores": [],
+    "powerSystems": [],
+    "characters": [
+      {
+        "projectId": 1,
+        "homeWorldGroupId": null,
+        "isCrossWorld": false,
+        "name": "Keeper",
+        "roleWeight": "npc",
+        "moralAxis": "good",
+        "orderAxis": "lawful",
+        "shortDescription": "An original gate keeper",
+        "appearance": "A salt-covered cloak",
+        "personality": "",
+        "background": "Survived the old flood",
+        "motivation": "Protect the harbour",
+        "abilities": "Hears signals in the tide",
+        "relationships": "",
+        "arc": "",
+        "goals": "",
+        "narrativeStatus": "active",
+        "createdAt": 1795996800000,
+        "updatedAt": 1795996800000,
+        "ragDocumentId": "res:v1:character:5a347690-7a9f-4187-ae89-4a92f6521df1",
+        "worldId": 1,
+        "id": 1
+      }
+    ],
+    "outlineNodes": [
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "parentId": null,
+        "type": "chapter",
+        "title": "The gate falls silent",
+        "summary": "Keeper is injured while closing the gate",
+        "order": 0,
+        "createdAt": 1795996800000,
+        "updatedAt": 1795996800000,
+        "ragDocumentId": "res:v1:outline-node:8f35fb96-af2a-4516-8c49-51e3a3273664",
+        "workId": 1,
+        "worldId": null,
+        "id": 1
+      },
+      {
+        "id": 2,
+        "projectId": 1,
+        "type": "chapter",
+        "parentId": null,
+        "title": "The bell answers",
+        "summary": "The keeper follows a bell and chooses the next crossing.",
+        "order": 1,
+        "worldGroupId": null,
+        "ragDocumentId": "res:v1:outline-node:dd404253-e052-48f5-a001-cbf8a66ff171",
+        "createdAt": 1795996800000,
+        "updatedAt": 1795996800000,
+        "workId": 1,
+        "worldId": null
+      }
+    ],
+    "chapters": [
+      {
+        "projectId": 1,
+        "outlineNodeId": 1,
+        "title": "The gate falls silent",
+        "content": "<p>Keeper closes the gate, then falls unconscious.</p>",
+        "wordCount": 9,
+        "status": "final",
+        "order": 0,
+        "notes": "",
+        "createdAt": 1795996800000,
+        "updatedAt": 1795996800000,
+        "ragDocumentId": "res:v1:chapter:90b01a5a-4575-419b-8786-6ede956bba0a",
+        "workId": 1,
+        "id": 1
+      }
+    ],
+    "foreshadows": [],
+    "geographies": [],
+    "histories": [],
+    "creativeRules": [],
+    "characterRelations": [],
+    "snapshots": [],
+    "references": [],
+    "promptTemplates": [],
+    "detailedOutlines": [],
+    "importJobs": [],
+    "importSessions": [],
+    "importLogs": [],
+    "importFiles": [],
+    "promptWorkflows": [],
+    "referenceChunkAnalysis": [],
+    "referenceAnalysisRuns": [],
+    "referenceAnalysisSources": [],
+    "stateCards": [],
+    "emotionBeatCards": [],
+    "storyArcs": [
+      {
+        "projectId": 1,
+        "worldGroupId": null,
+        "name": "Protect the gate",
+        "type": "main",
+        "description": "Keeper protects the harbour",
+        "stages": "[{\"id\":\"original-stage\",\"title\":\"Inspect the crossing\",\"description\":\"The keeper checks the original rope.\",\"keyEvents\":[\"Check the anchor.\",\"Measure the tide.\"],\"turningPoint\":\"\",\"authorNote\":\"Original opaque note {raw} é\"}]",
+        "status": "active",
+        "origin": "manual",
+        "createdAt": 1795996800000,
+        "updatedAt": 1795996800000,
+        "ragDocumentId": "res:v1:story-arc:0d565be5-18bf-4022-84ef-56fa6b4183d3",
+        "workId": 1,
+        "worldId": null,
+        "id": 1
+      }
+    ],
+    "notes": [],
+    "worldNodes": [],
+    "historicalTimelineEvents": [],
+    "historicalKeywords": [],
+    "importantLocations": [],
+    "worldRulesProfiles": [],
+    "worldGroups": [],
+    "worldGroupLinks": [],
+    "itemLedger": [],
+    "storyTimelineEvents": [],
+    "codexCategories": [],
+    "codexEntries": [],
+    "cultivationSystems": [],
+    "cultivationProgress": [],
+    "characterDrivenPlans": [],
+    "inspirationWorkspaces": [],
+    "userStyleProfiles": [],
+    "aiUsageLog": [],
+    "temporalFacts": [],
+    "knowledgeLedger": [],
+    "storylineProgress": [],
+    "storylineCrossings": [],
+    "retrievalChunks": [],
+    "narrativeSummaryNodes": [],
+    "agentConversations": [],
+    "agentEvents": [],
+    "agentRuns": [],
+    "agentRunEvents": [],
+    "agentRunCheckpoints": [],
+    "agentRunArtifacts": [],
+    "nodeFlows": [],
+    "nodeRuns": [],
+    "narrativeModules": [],
+    "narrativeNodes": [],
+    "narrativeBeats": [],
+    "narrativeChoices": [],
+    "worldRevisions": [],
+    "worldReleases": [],
+    "worldDerivations": [],
+    "workspaceDocuments": [],
+    "adaptationProjects": [],
+    "adaptationSourceUnits": [],
+    "screenplayScenes": [],
+    "comicPages": [],
+    "comicPanels": [],
+    "comicVisualSubjects": [],
+    "comicMediaAssets": [],
+    "mediaBlobObjects": [],
+    "productProductions": [],
+    "productProductionBriefs": [],
+    "productProductionCommands": [],
+    "productBuilds": [],
+    "productBuildArtifacts": [],
+    "productQualityGateReceipts": [],
+    "productReleases": [],
+    "productMediaAssets": [],
+    "productMediaBlobs": [],
+    "ttrpgRulePacks": [],
+    "productRuntimeSessions": [],
+    "productRuntimeEvents": [],
+    "productRuntimeCheckpoints": [],
+    "ttrpgSessionParticipants": [],
+    "ttrpgRuntimeAssetRequests": [],
+    "shortNovelProductions": [],
+    "creationReleases": [],
+    "adaptationSourceFacts": [],
+    "adaptationCausalEdges": [],
+    "adaptationDecisions": [],
+    "screenplayBeats": [],
+    "screenplaySceneCards": [],
+    "screenplayReviewIssues": [],
+    "comicScriptBeats": [],
+    "comicPagePlans": [],
+    "comicReviewIssues": [],
+    "creationReleaseAssets": [],
+    "motionDramaProductions": [],
+    "motionDramaSeriesBibles": [],
+    "motionDramaEpisodes": [],
+    "motionDramaScriptScenes": [],
+    "motionDramaAssetSubjects": [],
+    "motionDramaAssetVersions": [],
+    "motionDramaAssetBindings": [],
+    "motionDramaShots": [],
+    "motionDramaShotReferences": [],
+    "motionDramaPromptOverrides": [],
+    "motionDramaPromptPacks": [],
+    "motionDramaReviewIssues": [],
+    "avgDraftMedia": [],
+    "avgAuthoringDrafts": [],
+    "ttrpgAuthoringDrafts": [],
+    "chatAuthoringDrafts": [],
+    "aiTownAuthoringDrafts": [],
+    "extensionPackages": [],
+    "extensionProfiles": [],
+    "extensionRecords": [],
+    "extensionContracts": [],
+    "extensionOperations": [],
+    "ttrpgNarrativeMemories": [],
+    "worldNarrativeIndexCaches": [],
+    "worldSourceReceipts": [],
+    "workCoverDrafts": [],
+    "workCoverAssets": [],
+    "workCoverAdoptions": [],
+    "workCoverResponseBuffers": []
+  },
+  "captures": [
+    {
+      "operation": "generate",
+      "authorRequest": "生成第2章《The bell answers》的正文",
+      "packets": [
+        [
+          {
+            "role": "system",
+            "content": "你是一位经验丰富的长篇连载作者的章节。\n\n你的写作风格：\n1. 首章用具体处境、行动与人物所求建立阅读期待；后续章承接前章实际进展，按本章功能起笔，不重复套用开篇模板。\n2. 场景按作者规定的次序推进，写清人物为何选择、怎样行动以及选择的实际后果。缓冲、日常与安静场景可以保留，不为制造冲突添加敌人或惩罚。\n3. 人物对白体现各自的目的、关系、知识与措辞习惯；让动作和有效细节承载感受，避免所有角色用同一腔调解释道理。\n4. 成长与奖励按本书机制、代价和当前状态具体兑现，不在过程发生前提前结算。结尾停在作者指定的位置，可以保留余韵、完成阶段任务或留下真实问题，不强制每章反转或悬念。\n5. 减少重复解释、空泛情绪、无功能的小动作和同义反复；必要信息简洁交代，优先完成场景任务，不用细节堆砌补字数。\n\n写作原则：\n- 展示而非告知（Show, don't tell）\n- 角色行为要符合其性格和动机\n- 保持世界观一致性\n- 注意前后文的连贯性\n\n输出要求：\n- 直接输出正文内容\n- 不需要输出章节标题\n- 字数约 120 字/章\n\n本轮作者明确指定的篇幅、文风、章节收尾和禁止事项优先于模板默认值。达到作者指定的结束位置就停止，不为凑默认字数追加情节；仍须遵守作品信息边界。"
+          },
+          {
+            "role": "user",
+            "content": "请根据以下信息写一章小说正文：\n\n章节标题：The bell answers\n章节大纲：The keeper follows a bell and chooses the next crossing.\n\n世界观摘要：\n【outline-node｜The bell answers · summary｜original】\nThe keeper follows a bell and chooses the next crossing.\n\n【outline-node｜The bell answers · title｜original】\nThe bell answers\n\n【chapter｜章节 · The gate falls silent｜summary】\nKeeper closes the gate, then falls unconscious.\n\n【chapter｜The gate falls silent · 直接连续性｜full】\n【章节直接连续性】\n章节：The gate falls silent\n原文尾部（最多 4000 字符）：\nKeeper closes the gate, then falls unconscious.\n\n【chapter｜The gate falls silent · content｜summary】\nKeeper closes the gate, then falls unconscious.\n\n【chapter｜The gate falls silent · order｜summary】\n0\n\n【chapter｜The gate falls silent · status｜summary】\nfinal\n\n【chapter｜The gate falls silent · title｜summary】\nThe gate falls silent\n\n【chapter｜The gate falls silent · wordCount｜summary】\n9\n\n【chapter｜The gate falls silent · 已写正文保护边界｜summary】\n已有正文 9 字；outlineNodeId=1\n\n【character｜角色 · Keeper｜summary】\nKeeper\n\n【character｜Keeper · 能力｜summary】\nHears signals in the tide\n\n【character｜Keeper · 外貌｜summary】\nA salt-covered cloak\n\n【character｜Keeper · 背景｜summary】\nSurvived the old flood\n\n【character｜Keeper · isCrossWorld｜summary】\nfalse\n\n【character｜Keeper · 道德轴｜summary】\ngood\n\n【character｜Keeper · 动机｜summary】\nProtect the harbour\n\n【character｜Keeper · 姓名｜summary】\nKeeper\n\n【character｜Keeper · narrativeStatus｜summary】\nactive\n\n【character｜Keeper · 秩序轴｜summary】\nlawful\n\n【character｜Keeper · 戏份｜summary】\nnpc\n\n【character｜Keeper · 简介｜summary】\nAn original gate keeper\n\n【outline-node｜大纲节点 · The gate falls silent｜full】\n【大纲节点 / The gate falls silent】\norder：0\nsummary：Keeper is injured while closing the gate\ntitle：The gate falls silent\ntype：chapter\n\n【outline-node｜The gate falls silent · order｜summary】\n0\n\n【outline-node｜The gate falls silent · summary｜summary】\nKeeper is injured while closing the gate\n\n【outline-node｜The gate falls silent · title｜summary】\nThe gate falls silent\n\n【outline-node｜The gate falls silent · type｜summary】\nchapter\n\n【outline-node｜大纲节点 · The bell answers｜full】\n【大纲节点 / The bell answers】\norder：1\nsummary：The keeper follows a bell and chooses the next crossing.\ntitle：The bell answers\ntype：chapter\n\n【outline-node｜The bell answers · order｜summary】\n1\n\n【outline-node｜The bell answers · type｜summary】\nchapter\n\n【story-arc｜故事线 · Protect the gate｜full】\n【故事线 / Protect the gate】\ndescription：Keeper protects the harbour\nname：Protect the gate\norigin：manual\nstages：[{\"id\":\"original-stage\",\"title\":\"Inspect the crossing\",\"description\":\"The keeper checks the original rope.\",\"keyEvents\":[\"Check the anchor.\",\"Measure the tide.\"],\"turningPoint\":\"\",\"authorNote\":\"Original opaque note {raw} é\"}]\nstatus：active\ntype：main\n\n【story-arc｜Protect the gate · description｜summary】\nKeeper protects the harbour\n\n【story-arc｜Protect the gate · name｜summary】\nProtect the gate\n\n【story-arc｜Protect the gate · origin｜summary】\nmanual\n\n【story-arc｜Protect the gate · stages｜summary】\n[{\"id\":\"original-stage\",\"title\":\"Inspect the crossing\",\"description\":\"The keeper checks the original rope.\",\"keyEvents\":[\"Check the anchor.\",\"Measure the tide.\"],\"turningPoint\":\"\",\"authorNote\":\"Original opaque note {raw} é\"}]\n\n【story-arc｜Protect the gate · status｜summary】\nactive\n\n【story-arc｜Protect the gate · type｜summary】\nmain\n\n【story-arc｜Protect the gate · Inspect the crossing · 12c28fc287ae9685efdcfafc4495153f4c75f489fea18f93a754fbb930d37a90｜full】\n{\"authorNote\":\"Original opaque note {raw} é\",\"description\":\"The keeper checks the original rope.\",\"id\":\"original-stage\",\"keyEvents\":[\"Check the anchor.\",\"Measure the tide.\"],\"title\":\"Inspect the crossing\",\"turningPoint\":\"\"}\n\n【story-arc｜Protect the gate · Inspect the crossing · 12c28fc287ae9685efdcfafc4495153f4c75f489fea18f93a754fbb930d37a90 · 关键事件 1｜summary】\nCheck the anchor.\n\n【story-arc｜Protect the gate · Inspect the crossing · 12c28fc287ae9685efdcfafc4495153f4c75f489fea18f93a754fbb930d37a90 · 关键事件 2｜summary】\nMeasure the tide.\n\n【reference｜作品意图 · Original character workspace｜full】\n【作者确认的作品意图与文风】这些是当前作品的写作偏好，不是已发生的故事事实。\n\n作品：Original character workspace\n\n题材：fantasy\n\n优先采用本轮作者要求和已确认创作规则；文风画像、题材建议与预设用于辅助表达，不能强制固定情节配比、奖励、冲突或结尾。\n\n文风示例只供句式、节奏和声音参考，不把示例的人物、事件或未来结果搬进本章。\n\n【worldview-field｜世界观 · 主世界观｜summary】\nThe gate opens on an eclipse. Its keeper may not leave.\n\n【worldview-field｜主世界观 · 世界来源｜summary】\nThe gate opens on an eclipse. Its keeper may not leave.\n\n涉及角色：\n（暂无角色设定）\n\n前一章结尾（衔接用）：\n（这是第一章）\n\n用户额外要求：【正文信息边界】\n当前为规范序位第 2 章；叙事视角：未指定视角角色；不得擅自代入任何角色的私人认知。\n角色档案中的结局/弧光、后续章纲和故事线未来阶段只是作者规划，不是当前已发生事实，也不是角色已知信息。\n角色可以在本章通过可见行动、对话或证据新获得信息，但必须先写出获得过程，再让角色据此行动；不得无来源地提前知情。\n不得把其他世界、其他角色私人认知或后续章节结果直接写成当前视角已经知道、已经经历或已经确认的事实。\n【Skill 输入策略：partial / reference-and-create】\n章纲和已有设定是硬边界；只在未规定处进行文学创作，不补写成新的已确认设定。\n已有来源：workAuthoringIntent、chapterOutline、storyArcs、chapterContinuityHandoff；缺失来源：userStyleProfile、storyCore、creativeRules、detailedOutline、storylineProgress、activeNarrativeBlueprint、characterKnowledge、currentFacts、consistencyDossier。\n\n生成第2章《The bell answers》的正文\n\n【节点字数目标】正文候选尽量接近 120 字。\n\n【本轮上游候选（尚未采纳，不属于 Canon）】\nOriginal upstream draft {literal} é 🌙\n\n【本轮叙事任务（运行时合同，不是新增 Canon）】\n创作目标：生成第2章《The bell answers》的正文\n主角欲望：待本轮候选提出：一个可以通过行动追求的主角欲望\n具体阻力：待本轮候选提出：阻止主角立刻达成目标的具体阻力\n失败代价：待本轮候选提出：失败、拖延或错误选择会造成的具体代价\n关键选择：待本轮候选提出：主角必须作出的不可回避选择\n进入状态：The keeper follows a bell and chooses the next crossing.\n退出变化：待本轮候选提出：本轮结束时至少一项人物、关系、资源或局势变化\n下一步压力：待本轮候选提出：迫使故事继续向前的下一步压力\n不得泄露：\n- 不得把规划中的未来信息或角色不知道的私人事实写成角色当前已知内容。\n开放创作空间：\n- 可在不冲突的前提下提议主角欲望；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议具体阻力；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议失败代价；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议关键选择；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议退出变化；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议下一步压力；它在作者采纳前不是 Canon。\n开放项必须转化为行动、阻力、选择和状态变化，不要用世界观介绍代替故事推进。\n\n【语言输出硬约束】\n除用户原文明确要求保留的专名、术语、代码、JSON key 外，所有面向读者的标题、summary、目标、说明和正文内容必须使用自然流畅的简体中文。\n禁止中英夹杂，禁止输出整句英文，禁止把英文变量名、英文示例或 prompt key 写进创作结果。\n如果输入资料中混有英文，请先在内部理解并转写为中文表达；不要原样扩散到大纲或正文。\n\n<<<STORYFORGE_CONTINUITY_CORE>>>\n\n【本章任务与章纲】\nThe bell answers\nThe keeper follows a bell and chooses the next crossing.\n\n连续性执行协议：核对已发生事实、禁令与人物认知，按章纲和场景规定的次序安排目标、行动、选择与兑现；后段重点保留在对应场景，不提前结算奖励。缓冲、留白与悬念以作者任务为准，不强制每段发生冲突。规划的退出状态与奖励不代表已经发生。\n\n场景执行：先抓住人物此刻要弄清或争取的事情。在作者目标、既有事实与停笔位置内，把必要的尝试写成可见行动、当场反馈和据此作出的选择。若本场任务是试探或验证，写出一次实际尝试及其可观察结果，再作判断；只讨论办法不能算已经完成。作者明确只商议、不行动或保留未知时照办。\n人物不是任务播报员。按各自已知的目标、顾虑和说话习惯回应刚发生的事：受阻时有什么感受、怎样应对，对方的话或动作怎样影响下一步。对白要接得上前一个问题、动作或情绪；有意回避也应有可感知的缘由。紧张可通过触感、犹豫、失误和补救呈现，不只按步骤数动作，也不靠堆砌情绪标签、粗口或凭空添加经历与能力。\n失败、拒绝、等待或撤退都可以是有效选择。按本场功能，让行动带来具体的信息、取舍、关系或情绪变化；读者能看出这次经历为何值得写，不必强迫获胜、升级或新增线索。日常协商中，各方顾虑和同意的理由要成立，不为制造阻力把人物一律写成刁难者，也不为温暖而让对方无缘无故答应。结尾落在这次经历引起的行动、回应或感受上，不用旁白宣布任务完成或动作已经收束。\n信息从当场能感知的依据推出，分清推测与证实。记录内容、当事人说法、推测和现场核实是不同依据；把记录改成相同数字不能证实实际交付，排除一种可能也不能凭空确定其余某一种。人物只能据自己已获得的信息行动，不因叙述者知道就知道；未经确认的身份、人数、关联和方向继续保留未知。可以基于风险作选择、提出假设或请求核实，不必为推进故事捏造确定答案；有意误导或误判应由人物动机和后果承接。作者要求在某个时点前完成的关键行动应实际安排在此前，不能事后换个说法算作完成。\n资料明确“只有”“唯一”或禁止新增时，不为动作方便临时增加工具、配件、救援者或能力。切断、赠送、消耗会改变原有资源，不能动作后又声称原物完整、数量不变。没有必要且无法从现有依据确定的中间距离、耗时和余量，不额外编造精确数字。资源、距离与道具状态保持一致；数量可由必要叙述交代，不必让人物逐项朗读规则。压缩过程时保留作者明确要求的关键动作、许可、数量限制与停笔结果；不以增强情绪为由改变这些条件。精简重复说明，保留人物获得依据和改变决定的过程。以上用于组织正文，不写成自评或遵守指令的声明。\n\n篇幅纪律：优先完成本章任务终点与全部硬约束，再补充氛围和细节；不得在关键动作完成前耗尽篇幅。\n\n以上内容是最低连续性约束；不得用未来章或其他世界资料覆盖。\n\n<<<END_STORYFORGE_CONTINUITY_CORE>>>"
+          }
+        ],
+        [
+          {
+            "role": "system",
+            "content": "你是正文局部问题修复器，只修列出的确定性问题。\n保留原文中所有未被点名的情节、段落顺序、人物行为、语气和事实，不整体重写。\n不得引入新人物、新设定、新因果或提前泄露角色未知信息。\n返回修复后的完整正文，不要解释，不要 Markdown 围栏。"
+          },
+          {
+            "role": "user",
+            "content": "【只允许修复的问题】\n[{\"code\":\"prose-capture-repair\",\"path\":\"$\"}]\n【上一次原始正文】\nThe keeper chose the narrow crossing and pushed the empty boat into the current. The old rope held. He stepped aboard, listened for the bell, and decided to follow its sound before the rising tide could close the channel."
+          }
+        ]
+      ],
+      "snapshot": {
+        "outlineNodeId": 2,
+        "outlineUpdatedAt": 1795996800000,
+        "chapterId": null,
+        "chapterUpdatedAt": null,
+        "chapterContentHash": "0:811c9dc5:9e3779b9",
+        "chapterHadContent": false,
+        "chapterOrder": 1,
+        "perspectiveCharacterId": null,
+        "informationBoundaryHash": "b52178e24acb4c5c98255a5419330dd13736b314cdebd07cc22eeae5250ac12c",
+        "perspectiveFromChapter": true,
+        "contentRevision": {
+          "version": 1,
+          "entries": [
+            {
+              "table": "chapters",
+              "rowCount": 1,
+              "contentHash": "c53276174062070f7a3c70470b1bac7c56c1d9cb7ad681e2b9c97ec88922e42e"
+            },
+            {
+              "table": "characterRelations",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "characters",
+              "rowCount": 1,
+              "contentHash": "24e6fdf6767a458e4ce752f616bc9a94a3ef18e8419607195ee1f06a84d3b871"
+            },
+            {
+              "table": "codexCategories",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "codexEntries",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "creativeRules",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "cultivationProgress",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "cultivationSystems",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "detailedOutlines",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "foreshadows",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "geographies",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "historicalKeywords",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "historicalTimelineEvents",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "histories",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "importantLocations",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "itemLedger",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "knowledgeLedger",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "outlineNodes",
+              "rowCount": 2,
+              "contentHash": "4d6c11b8446026c2c59e7fa460f3892975d677f1ad04f5d6c47fd5b48dfc2cc1"
+            },
+            {
+              "table": "powerSystems",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "projects",
+              "rowCount": 1,
+              "contentHash": "b13fe5a1099fc10978c43a75763e189dbbc877607b8a660974ef25a83c79e6bd"
+            },
+            {
+              "table": "stateCards",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "storyArcs",
+              "rowCount": 1,
+              "contentHash": "094c0463724aa341248c45ed68f6597f3158aa209f25833d330b4101cef7f871"
+            },
+            {
+              "table": "storyCores",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "storylineCrossings",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "storylineProgress",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "storyTimelineEvents",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "temporalFacts",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "workCharacterBindings",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "works",
+              "rowCount": 1,
+              "contentHash": "bb471fa074b45676971180c15a9d12cac057410e648524a54ba97fbf24bec050"
+            },
+            {
+              "table": "worldGroupLinks",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "worldGroups",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "worldNodes",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "worldRulesProfiles",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "worlds",
+              "rowCount": 1,
+              "contentHash": "ef831f737fe79d503c1d29751cac6b5767cc25337b49a000b93ecaf8b64dbd85"
+            },
+            {
+              "table": "worldviews",
+              "rowCount": 1,
+              "contentHash": "a63b69cc468ce74e18b8327bf3e2bb3a2c9d99656ba004b8ba72cffa9f83b514"
+            }
+          ],
+          "vectorHash": "ddbade80bfec03779dce29e8f688fb414cd81594cf4d05d7dc1d7701a950dbf1"
+        },
+        "requestSettings": {
+          "version": "ai-request-settings-v1",
+          "provider": "custom",
+          "model": "prose-capture",
+          "transport": "openai-compatible",
+          "stream": false,
+          "requested": {
+            "temperature": 0.55,
+            "maxTokens": 0
+          },
+          "parameters": {
+            "temperature": 0.55
+          },
+          "modelCapacity": {
+            "version": 1,
+            "bindingHash": "c25b275b2c7f87cb8fa236b62d7ed2df29cc46749eee33800156c00c67ba099d",
+            "provider": "custom",
+            "model": "prose-capture",
+            "totalWindow": 128000,
+            "inputLimit": null,
+            "outputLimit": 64000,
+            "confidence": "service",
+            "outputLimitSource": "policy",
+            "source": "https://lmstudio.ai/docs/developer/rest/list",
+            "verifiedAt": 1795996800000,
+            "expiresAt": 1795997100000
+          }
+        }
+      },
+      "label": "《The bell answers》正文",
+      "brief": {
+        "version": 1,
+        "creativeGoal": "生成第2章《The bell answers》的正文",
+        "protagonistDesire": "待本轮候选提出：一个可以通过行动追求的主角欲望",
+        "obstacle": "待本轮候选提出：阻止主角立刻达成目标的具体阻力",
+        "stakes": "待本轮候选提出：失败、拖延或错误选择会造成的具体代价",
+        "requiredChoice": "待本轮候选提出：主角必须作出的不可回避选择",
+        "entryState": "The keeper follows a bell and chooses the next crossing.",
+        "exitChange": "待本轮候选提出：本轮结束时至少一项人物、关系、资源或局势变化",
+        "nextPressure": "待本轮候选提出：迫使故事继续向前的下一步压力",
+        "mustHonor": [],
+        "mustNotReveal": [
+          "不得把规划中的未来信息或角色不知道的私人事实写成角色当前已知内容。"
+        ],
+        "creativeFreedom": [
+          "可在不冲突的前提下提议主角欲望；它在作者采纳前不是 Canon。",
+          "可在不冲突的前提下提议具体阻力；它在作者采纳前不是 Canon。",
+          "可在不冲突的前提下提议失败代价；它在作者采纳前不是 Canon。",
+          "可在不冲突的前提下提议关键选择；它在作者采纳前不是 Canon。",
+          "可在不冲突的前提下提议退出变化；它在作者采纳前不是 Canon。",
+          "可在不冲突的前提下提议下一步压力；它在作者采纳前不是 Canon。"
+        ],
+        "assumptions": []
+      },
+      "artifact": {
+        "version": 1,
+        "policyVersion": "creative-reliability-v1",
+        "status": "usable-with-warnings",
+        "qualityMode": "balanced",
+        "originalText": "The keeper chose the narrow crossing and pushed the empty boat into the current. The old rope held. He stepped aboard, listened for the bell, and decided to follow its sound before the rising tide could close the channel.",
+        "editableText": "The keeper chose the narrow crossing and pushed the empty boat into the current. The old rope held. He stepped aboard, listened for the bell, and decided to follow its sound before the rising tide could close the channel.",
+        "validFragments": [
+          {
+            "version": 1,
+            "id": "prose:body",
+            "path": "$",
+            "text": "The keeper chose the narrow crossing and pushed the empty boat into the current. The old rope held. He stepped aboard, listened for the bell, and decided to follow its sound before the rising tide could close the channel.",
+            "status": "valid",
+            "issueCodes": []
+          }
+        ],
+        "rejectedFragments": [],
+        "issues": [
+          {
+            "version": 1,
+            "code": "prose-length-long",
+            "severity": "warning",
+            "disposition": "advisory",
+            "path": "$",
+            "message": "目标约 120 字（提示范围 96～144），当前 183 字，篇幅偏长。这是篇幅提示，不能据此判断文学质量；请检查场景任务，再决定采用或修改。",
+            "suggestedAction": "none",
+            "evidenceRefs": [],
+            "deterministic": true
+          },
+          {
+            "version": 1,
+            "code": "prose-narrative-motion-weak",
+            "severity": "warning",
+            "disposition": "advisory",
+            "path": "$",
+            "message": "没有识别到明确的行动、选择或状态变化信号；正文仍可用，但建议作者检查是否真正推进了故事。",
+            "suggestedAction": "none",
+            "evidenceRefs": [],
+            "deterministic": false
+          }
+        ],
+        "assumptions": [],
+        "canonEvidenceRefs": [
+          "ragSelection:4e6e9a0749fc38c9d65792622f85214bb6631c22de684778ab934b5af4865253",
+          "workAuthoringIntent:dd4278f80e918a2cc653e8590d9d552d1253f13b2274bce9b1ac96f1f0f36921"
+        ],
+        "callEvidence": [
+          {
+            "version": 1,
+            "callIndex": 1,
+            "purpose": "generate",
+            "status": "succeeded",
+            "provider": "custom",
+            "model": "prose-capture",
+            "usageSource": "estimated",
+            "inputTokens": 5054,
+            "outputTokens": 55,
+            "totalTokens": 5109,
+            "latencyMs": 0,
+            "estimatedCostUsd": null,
+            "outputHash": "5de9121baa6db12884682453f7d3fcf9be2d2fc2390680c0145260e98d3a56cc"
+          },
+          {
+            "version": 1,
+            "callIndex": 2,
+            "purpose": "repair",
+            "status": "succeeded",
+            "provider": "custom",
+            "model": "prose-capture",
+            "usageSource": "estimated",
+            "inputTokens": 240,
+            "outputTokens": 55,
+            "totalTokens": 295,
+            "latencyMs": 0,
+            "estimatedCostUsd": null,
+            "outputHash": "5de9121baa6db12884682453f7d3fcf9be2d2fc2390680c0145260e98d3a56cc"
+          }
+        ],
+        "repair": {
+          "version": 1,
+          "sourceTextHash": "5de9121baa6db12884682453f7d3fcf9be2d2fc2390680c0145260e98d3a56cc",
+          "targetIssueCodes": [
+            "prose-capture-repair"
+          ],
+          "callIndex": 2,
+          "result": "partial"
+        }
+      },
+      "output": "The keeper chose the narrow crossing and pushed the empty boat into the current. The old rope held. He stepped aboard, listened for the bell, and decided to follow its sound before the rising tide could close the channel."
+    },
+    {
+      "operation": "continue",
+      "authorRequest": "续写第1章《The gate falls silent》的正文",
+      "packets": [
+        [
+          {
+            "role": "system",
+            "content": "你是一位经验丰富的长篇连载作者的章节。\n\n你的写作风格：\n1. 首章用具体处境、行动与人物所求建立阅读期待；后续章承接前章实际进展，按本章功能起笔，不重复套用开篇模板。\n2. 场景按作者规定的次序推进，写清人物为何选择、怎样行动以及选择的实际后果。缓冲、日常与安静场景可以保留，不为制造冲突添加敌人或惩罚。\n3. 人物对白体现各自的目的、关系、知识与措辞习惯；让动作和有效细节承载感受，避免所有角色用同一腔调解释道理。\n4. 成长与奖励按本书机制、代价和当前状态具体兑现，不在过程发生前提前结算。结尾停在作者指定的位置，可以保留余韵、完成阶段任务或留下真实问题，不强制每章反转或悬念。\n5. 减少重复解释、空泛情绪、无功能的小动作和同义反复；必要信息简洁交代，优先完成场景任务，不用细节堆砌补字数。\n\n写作原则：\n- 展示而非告知（Show, don't tell）\n- 角色行为要符合其性格和动机\n- 保持世界观一致性\n- 注意前后文的连贯性\n\n输出要求：\n- 直接输出正文内容\n- 不需要输出章节标题\n\n本轮作者明确指定的篇幅、文风、章节收尾和禁止事项优先于模板默认值。达到作者指定的结束位置就停止，不为凑默认字数追加情节；仍须遵守作品信息边界。"
+          },
+          {
+            "role": "user",
+            "content": "请续写以下小说正文，保持风格和情节连贯：\n\n章节大纲：Keeper is injured while closing the gate\n\n世界观摘要：\n【正文信息边界】\n当前为规范序位第 1 章；叙事视角：未指定视角角色；不得擅自代入任何角色的私人认知。\n角色档案中的结局/弧光、后续章纲和故事线未来阶段只是作者规划，不是当前已发生事实，也不是角色已知信息。\n角色可以在本章通过可见行动、对话或证据新获得信息，但必须先写出获得过程，再让角色据此行动；不得无来源地提前知情。\n不得把其他世界、其他角色私人认知或后续章节结果直接写成当前视角已经知道、已经经历或已经确认的事实。\n【outline-node｜The gate falls silent · summary｜original】\nKeeper is injured while closing the gate\n\n【outline-node｜The gate falls silent · title｜original】\nThe gate falls silent\n\n【chapter｜章节 · The gate falls silent｜summary】\nKeeper closes the gate, then falls unconscious.\n\n【chapter｜The gate falls silent · 长期一致性档案｜full】\n【长期一致性档案】边界章节 #1｜档案 89a1cce198cea3615bc6ae453f28c3f0ddde667893bb03fc7bdae75f0a467c6d\n检索策略：结构化精确事实 + 依赖图 + 本地关键词；embedding=off（不具权威性）\n预算：0/5500 tokens；模型调用=0\n\n【chapter｜The gate falls silent · 直接连续性｜summary】\nKeeper closes the gate, then falls unconscious.\n\n【chapter｜The gate falls silent · content｜summary】\nKeeper closes the gate, then falls unconscious.\n\n【chapter｜The gate falls silent · order｜summary】\n0\n\n【chapter｜The gate falls silent · status｜summary】\nfinal\n\n【chapter｜The gate falls silent · title｜summary】\nThe gate falls silent\n\n【chapter｜The gate falls silent · wordCount｜summary】\n9\n\n【chapter｜The gate falls silent · 已写正文保护边界｜summary】\n已有正文 9 字；outlineNodeId=1\n\n【character｜角色 · Keeper｜summary】\nKeeper\n\n【character｜Keeper · 能力｜summary】\nHears signals in the tide\n\n【character｜Keeper · 外貌｜summary】\nA salt-covered cloak\n\n【character｜Keeper · 背景｜summary】\nSurvived the old flood\n\n【character｜Keeper · isCrossWorld｜summary】\nfalse\n\n【character｜Keeper · 道德轴｜summary】\ngood\n\n【character｜Keeper · 动机｜summary】\nProtect the harbour\n\n【character｜Keeper · 姓名｜summary】\nKeeper\n\n【character｜Keeper · narrativeStatus｜summary】\nactive\n\n【character｜Keeper · 秩序轴｜summary】\nlawful\n\n【character｜Keeper · 戏份｜summary】\nnpc\n\n【character｜Keeper · 简介｜summary】\nAn original gate keeper\n\n【outline-node｜大纲节点 · The gate falls silent｜full】\n【大纲节点 / The gate falls silent】\norder：0\nsummary：Keeper is injured while closing the gate\ntitle：The gate falls silent\ntype：chapter\n\n【outline-node｜The gate falls silent · order｜summary】\n0\n\n【outline-node｜The gate falls silent · type｜summary】\nchapter\n\n【outline-node｜大纲节点 · The bell answers｜summary】\nThe keeper follows a bell and chooses the next crossing.\n\n【outline-node｜The bell answers · order｜summary】\n1\n\n【outline-node｜The bell answers · summary｜summary】\nThe keeper follows a bell and chooses the next crossing.\n\n【outline-node｜The bell answers · title｜summary】\nThe bell answers\n\n【outline-node｜The bell answers · type｜summary】\nchapter\n\n【story-arc｜故事线 · Protect the gate｜full】\n【故事线 / Protect the gate】\ndescription：Keeper protects the harbour\nname：Protect the gate\norigin：manual\nstages：[{\"id\":\"original-stage\",\"title\":\"Inspect the crossing\",\"description\":\"The keeper checks the original rope.\",\"keyEvents\":[\"Check the anchor.\",\"Measure the tide.\"],\"turningPoint\":\"\",\"authorNote\":\"Original opaque note {raw} é\"}]\nstatus：active\ntype：main\n\n【story-arc｜Protect the gate · description｜summary】\nKeeper protects the harbour\n\n【story-arc｜Protect the gate · name｜summary】\nProtect the gate\n\n【story-arc｜Protect the gate · origin｜summary】\nmanual\n\n【story-arc｜Protect the gate · stages｜summary】\n[{\"id\":\"original-stage\",\"title\":\"Inspect the crossing\",\"description\":\"The keeper checks the original rope.\",\"keyEvents\":[\"Check the anchor.\",\"Measure the tide.\"],\"turningPoint\":\"\",\"authorNote\":\"Original opaque note {raw} é\"}]\n\n【story-arc｜Protect the gate · status｜summary】\nactive\n\n【story-arc｜Protect the gate · type｜summary】\nmain\n\n【story-arc｜Protect the gate · Inspect the crossing · 12c28fc287ae9685efdcfafc4495153f4c75f489fea18f93a754fbb930d37a90｜full】\n{\"authorNote\":\"Original opaque note {raw} é\",\"description\":\"The keeper checks the original rope.\",\"id\":\"original-stage\",\"keyEvents\":[\"Check the anchor.\",\"Measure the tide.\"],\"title\":\"Inspect the crossing\",\"turningPoint\":\"\"}\n\n【story-arc｜Protect the gate · Inspect the crossing · 12c28fc287ae9685efdcfafc4495153f4c75f489fea18f93a754fbb930d37a90 · 关键事件 1｜summary】\nCheck the anchor.\n\n【story-arc｜Protect the gate · Inspect the crossing · 12c28fc287ae9685efdcfafc4495153f4c75f489fea18f93a754fbb930d37a90 · 关键事件 2｜summary】\nMeasure the tide.\n\n【reference｜作品意图 · Original character workspace｜full】\n【作者确认的作品意图与文风】这些是当前作品的写作偏好，不是已发生的故事事实。\n\n作品：Original character workspace\n\n题材：fantasy\n\n优先采用本轮作者要求和已确认创作规则；文风画像、题材建议与预设用于辅助表达，不能强制固定情节配比、奖励、冲突或结尾。\n\n文风示例只供句式、节奏和声音参考，不把示例的人物、事件或未来结果搬进本章。\n\n【worldview-field｜世界观 · 主世界观｜summary】\nThe gate opens on an eclipse. Its keeper may not leave.\n\n【worldview-field｜主世界观 · 世界来源｜summary】\nThe gate opens on an eclipse. Its keeper may not leave.\n\n已有正文（请从最后继续写，续写篇幅 120 字）：\n---\nKeeper closes the gate, then falls unconscious.\n---\n\n用户额外要求：【Skill 输入策略：partial / reference-and-create】\n章纲和已有设定是硬边界；只在未规定处进行文学创作，不补写成新的已确认设定。\n已有来源：workAuthoringIntent、chapterOutline、storyArcs、chapterContinuityHandoff、consistencyDossier；缺失来源：userStyleProfile、storyCore、creativeRules、detailedOutline、storylineProgress、activeNarrativeBlueprint、characterKnowledge、currentFacts。\n\n续写第1章《The gate falls silent》的正文\n\n【节点字数目标】正文候选尽量接近 120 字。\n\n【本轮上游候选（尚未采纳，不属于 Canon）】\nOriginal upstream draft {literal} é 🌙\n\n【本轮叙事任务（运行时合同，不是新增 Canon）】\n创作目标：续写第1章《The gate falls silent》的正文\n主角欲望：待本轮候选提出：一个可以通过行动追求的主角欲望\n具体阻力：待本轮候选提出：阻止主角立刻达成目标的具体阻力\n失败代价：待本轮候选提出：失败、拖延或错误选择会造成的具体代价\n关键选择：待本轮候选提出：主角必须作出的不可回避选择\n进入状态：Keeper is injured while closing the gate\n退出变化：待本轮候选提出：本轮结束时至少一项人物、关系、资源或局势变化\n下一步压力：待本轮候选提出：迫使故事继续向前的下一步压力\n不得泄露：\n- 不得把规划中的未来信息或角色不知道的私人事实写成角色当前已知内容。\n开放创作空间：\n- 可在不冲突的前提下提议主角欲望；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议具体阻力；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议失败代价；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议关键选择；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议退出变化；它在作者采纳前不是 Canon。\n- 可在不冲突的前提下提议下一步压力；它在作者采纳前不是 Canon。\n开放项必须转化为行动、阻力、选择和状态变化，不要用世界观介绍代替故事推进。\n\n【语言输出硬约束】\n除用户原文明确要求保留的专名、术语、代码、JSON key 外，所有面向读者的标题、summary、目标、说明和正文内容必须使用自然流畅的简体中文。\n禁止中英夹杂，禁止输出整句英文，禁止把英文变量名、英文示例或 prompt key 写进创作结果。\n如果输入资料中混有英文，请先在内部理解并转写为中文表达；不要原样扩散到大纲或正文。\n\n<<<STORYFORGE_CONTINUITY_CORE>>>\n\n【本章任务与章纲】\nKeeper is injured while closing the gate\n\n【当前正文续写锚点】\nKeeper closes the gate, then falls unconscious.\n\n连续性执行协议：核对已发生事实、禁令与人物认知，按章纲和场景规定的次序安排目标、行动、选择与兑现；后段重点保留在对应场景，不提前结算奖励。缓冲、留白与悬念以作者任务为准，不强制每段发生冲突。规划的退出状态与奖励不代表已经发生。\n\n场景执行：先抓住人物此刻要弄清或争取的事情。在作者目标、既有事实与停笔位置内，把必要的尝试写成可见行动、当场反馈和据此作出的选择。若本场任务是试探或验证，写出一次实际尝试及其可观察结果，再作判断；只讨论办法不能算已经完成。作者明确只商议、不行动或保留未知时照办。\n人物不是任务播报员。按各自已知的目标、顾虑和说话习惯回应刚发生的事：受阻时有什么感受、怎样应对，对方的话或动作怎样影响下一步。对白要接得上前一个问题、动作或情绪；有意回避也应有可感知的缘由。紧张可通过触感、犹豫、失误和补救呈现，不只按步骤数动作，也不靠堆砌情绪标签、粗口或凭空添加经历与能力。\n失败、拒绝、等待或撤退都可以是有效选择。按本场功能，让行动带来具体的信息、取舍、关系或情绪变化；读者能看出这次经历为何值得写，不必强迫获胜、升级或新增线索。日常协商中，各方顾虑和同意的理由要成立，不为制造阻力把人物一律写成刁难者，也不为温暖而让对方无缘无故答应。结尾落在这次经历引起的行动、回应或感受上，不用旁白宣布任务完成或动作已经收束。\n信息从当场能感知的依据推出，分清推测与证实。记录内容、当事人说法、推测和现场核实是不同依据；把记录改成相同数字不能证实实际交付，排除一种可能也不能凭空确定其余某一种。人物只能据自己已获得的信息行动，不因叙述者知道就知道；未经确认的身份、人数、关联和方向继续保留未知。可以基于风险作选择、提出假设或请求核实，不必为推进故事捏造确定答案；有意误导或误判应由人物动机和后果承接。作者要求在某个时点前完成的关键行动应实际安排在此前，不能事后换个说法算作完成。\n资料明确“只有”“唯一”或禁止新增时，不为动作方便临时增加工具、配件、救援者或能力。切断、赠送、消耗会改变原有资源，不能动作后又声称原物完整、数量不变。没有必要且无法从现有依据确定的中间距离、耗时和余量，不额外编造精确数字。资源、距离与道具状态保持一致；数量可由必要叙述交代，不必让人物逐项朗读规则。压缩过程时保留作者明确要求的关键动作、许可、数量限制与停笔结果；不以增强情绪为由改变这些条件。精简重复说明，保留人物获得依据和改变决定的过程。以上用于组织正文，不写成自评或遵守指令的声明。\n\n篇幅纪律：优先完成本章任务终点与全部硬约束，再补充氛围和细节；不得在关键动作完成前耗尽篇幅。\n\n以上内容是最低连续性约束；不得用未来章或其他世界资料覆盖。\n\n<<<END_STORYFORGE_CONTINUITY_CORE>>>"
+          }
+        ],
+        [
+          {
+            "role": "system",
+            "content": "你是正文局部问题修复器，只修列出的确定性问题。\n保留原文中所有未被点名的情节、段落顺序、人物行为、语气和事实，不整体重写。\n不得引入新人物、新设定、新因果或提前泄露角色未知信息。\n返回修复后的完整正文，不要解释，不要 Markdown 围栏。"
+          },
+          {
+            "role": "user",
+            "content": "【只允许修复的问题】\n[{\"code\":\"prose-capture-repair\",\"path\":\"$\"}]\n【上一次原始正文】\nThe keeper chose the narrow crossing and pushed the empty boat into the current. The old rope held. He stepped aboard, listened for the bell, and decided to follow its sound before the rising tide could close the channel."
+          }
+        ]
+      ],
+      "snapshot": {
+        "outlineNodeId": 1,
+        "outlineUpdatedAt": 1795996800000,
+        "chapterId": 1,
+        "chapterUpdatedAt": 1795996800000,
+        "chapterContentHash": "54:2ced7135:9060918e",
+        "chapterHadContent": true,
+        "chapterOrder": 0,
+        "perspectiveCharacterId": null,
+        "informationBoundaryHash": "6c102064215f42d1ebcca2cd9365dd6023cf80c29c8a70a90569373f813dfd0d",
+        "perspectiveFromChapter": true,
+        "contentRevision": {
+          "version": 1,
+          "entries": [
+            {
+              "table": "chapters",
+              "rowCount": 1,
+              "contentHash": "c53276174062070f7a3c70470b1bac7c56c1d9cb7ad681e2b9c97ec88922e42e"
+            },
+            {
+              "table": "characterRelations",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "characters",
+              "rowCount": 1,
+              "contentHash": "24e6fdf6767a458e4ce752f616bc9a94a3ef18e8419607195ee1f06a84d3b871"
+            },
+            {
+              "table": "codexCategories",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "codexEntries",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "creativeRules",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "cultivationProgress",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "cultivationSystems",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "detailedOutlines",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "foreshadows",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "geographies",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "historicalKeywords",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "historicalTimelineEvents",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "histories",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "importantLocations",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "itemLedger",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "knowledgeLedger",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "outlineNodes",
+              "rowCount": 2,
+              "contentHash": "4d6c11b8446026c2c59e7fa460f3892975d677f1ad04f5d6c47fd5b48dfc2cc1"
+            },
+            {
+              "table": "powerSystems",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "projects",
+              "rowCount": 1,
+              "contentHash": "b13fe5a1099fc10978c43a75763e189dbbc877607b8a660974ef25a83c79e6bd"
+            },
+            {
+              "table": "stateCards",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "storyArcs",
+              "rowCount": 1,
+              "contentHash": "094c0463724aa341248c45ed68f6597f3158aa209f25833d330b4101cef7f871"
+            },
+            {
+              "table": "storyCores",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "storylineCrossings",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "storylineProgress",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "storyTimelineEvents",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "temporalFacts",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "workCharacterBindings",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "works",
+              "rowCount": 1,
+              "contentHash": "bb471fa074b45676971180c15a9d12cac057410e648524a54ba97fbf24bec050"
+            },
+            {
+              "table": "worldGroupLinks",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "worldGroups",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "worldNodes",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "worldRulesProfiles",
+              "rowCount": 0,
+              "contentHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            {
+              "table": "worlds",
+              "rowCount": 1,
+              "contentHash": "ef831f737fe79d503c1d29751cac6b5767cc25337b49a000b93ecaf8b64dbd85"
+            },
+            {
+              "table": "worldviews",
+              "rowCount": 1,
+              "contentHash": "a63b69cc468ce74e18b8327bf3e2bb3a2c9d99656ba004b8ba72cffa9f83b514"
+            }
+          ],
+          "vectorHash": "ddbade80bfec03779dce29e8f688fb414cd81594cf4d05d7dc1d7701a950dbf1"
+        },
+        "requestSettings": {
+          "version": "ai-request-settings-v1",
+          "provider": "custom",
+          "model": "prose-capture",
+          "transport": "openai-compatible",
+          "stream": false,
+          "requested": {
+            "temperature": 0.55,
+            "maxTokens": 0
+          },
+          "parameters": {
+            "temperature": 0.55
+          },
+          "modelCapacity": {
+            "version": 1,
+            "bindingHash": "c25b275b2c7f87cb8fa236b62d7ed2df29cc46749eee33800156c00c67ba099d",
+            "provider": "custom",
+            "model": "prose-capture",
+            "totalWindow": 128000,
+            "inputLimit": null,
+            "outputLimit": 64000,
+            "confidence": "service",
+            "outputLimitSource": "policy",
+            "source": "https://lmstudio.ai/docs/developer/rest/list",
+            "verifiedAt": 1795996800000,
+            "expiresAt": 1795997100000
+          }
+        }
+      },
+      "label": "续写《The gate falls silent》",
+      "brief": {
+        "version": 1,
+        "creativeGoal": "续写第1章《The gate falls silent》的正文",
+        "protagonistDesire": "待本轮候选提出：一个可以通过行动追求的主角欲望",
+        "obstacle": "待本轮候选提出：阻止主角立刻达成目标的具体阻力",
+        "stakes": "待本轮候选提出：失败、拖延或错误选择会造成的具体代价",
+        "requiredChoice": "待本轮候选提出：主角必须作出的不可回避选择",
+        "entryState": "Keeper is injured while closing the gate",
+        "exitChange": "待本轮候选提出：本轮结束时至少一项人物、关系、资源或局势变化",
+        "nextPressure": "待本轮候选提出：迫使故事继续向前的下一步压力",
+        "mustHonor": [],
+        "mustNotReveal": [
+          "不得把规划中的未来信息或角色不知道的私人事实写成角色当前已知内容。"
+        ],
+        "creativeFreedom": [
+          "可在不冲突的前提下提议主角欲望；它在作者采纳前不是 Canon。",
+          "可在不冲突的前提下提议具体阻力；它在作者采纳前不是 Canon。",
+          "可在不冲突的前提下提议失败代价；它在作者采纳前不是 Canon。",
+          "可在不冲突的前提下提议关键选择；它在作者采纳前不是 Canon。",
+          "可在不冲突的前提下提议退出变化；它在作者采纳前不是 Canon。",
+          "可在不冲突的前提下提议下一步压力；它在作者采纳前不是 Canon。"
+        ],
+        "assumptions": []
+      },
+      "artifact": {
+        "version": 1,
+        "policyVersion": "creative-reliability-v1",
+        "status": "usable-with-warnings",
+        "qualityMode": "balanced",
+        "originalText": "The keeper chose the narrow crossing and pushed the empty boat into the current. The old rope held. He stepped aboard, listened for the bell, and decided to follow its sound before the rising tide could close the channel.",
+        "editableText": "The keeper chose the narrow crossing and pushed the empty boat into the current. The old rope held. He stepped aboard, listened for the bell, and decided to follow its sound before the rising tide could close the channel.",
+        "validFragments": [
+          {
+            "version": 1,
+            "id": "prose:body",
+            "path": "$",
+            "text": "The keeper chose the narrow crossing and pushed the empty boat into the current. The old rope held. He stepped aboard, listened for the bell, and decided to follow its sound before the rising tide could close the channel.",
+            "status": "valid",
+            "issueCodes": []
+          }
+        ],
+        "rejectedFragments": [],
+        "issues": [
+          {
+            "version": 1,
+            "code": "prose-length-long",
+            "severity": "warning",
+            "disposition": "advisory",
+            "path": "$",
+            "message": "目标约 120 字（提示范围 96～144），当前 183 字，篇幅偏长。这是篇幅提示，不能据此判断文学质量；请检查场景任务，再决定采用或修改。",
+            "suggestedAction": "none",
+            "evidenceRefs": [],
+            "deterministic": true
+          },
+          {
+            "version": 1,
+            "code": "prose-narrative-motion-weak",
+            "severity": "warning",
+            "disposition": "advisory",
+            "path": "$",
+            "message": "没有识别到明确的行动、选择或状态变化信号；正文仍可用，但建议作者检查是否真正推进了故事。",
+            "suggestedAction": "none",
+            "evidenceRefs": [],
+            "deterministic": false
+          }
+        ],
+        "assumptions": [],
+        "canonEvidenceRefs": [
+          "ragSelection:96db0f0c6ebce732fd221d82738c7fd58ca64bdff36387824a905d57744bb8d9",
+          "workAuthoringIntent:dd4278f80e918a2cc653e8590d9d552d1253f13b2274bce9b1ac96f1f0f36921"
+        ],
+        "callEvidence": [
+          {
+            "version": 1,
+            "callIndex": 1,
+            "purpose": "generate",
+            "status": "succeeded",
+            "provider": "custom",
+            "model": "prose-capture",
+            "usageSource": "estimated",
+            "inputTokens": 5110,
+            "outputTokens": 55,
+            "totalTokens": 5165,
+            "latencyMs": 0,
+            "estimatedCostUsd": null,
+            "outputHash": "5de9121baa6db12884682453f7d3fcf9be2d2fc2390680c0145260e98d3a56cc"
+          },
+          {
+            "version": 1,
+            "callIndex": 2,
+            "purpose": "repair",
+            "status": "succeeded",
+            "provider": "custom",
+            "model": "prose-capture",
+            "usageSource": "estimated",
+            "inputTokens": 240,
+            "outputTokens": 55,
+            "totalTokens": 295,
+            "latencyMs": 0,
+            "estimatedCostUsd": null,
+            "outputHash": "5de9121baa6db12884682453f7d3fcf9be2d2fc2390680c0145260e98d3a56cc"
+          }
+        ],
+        "repair": {
+          "version": 1,
+          "sourceTextHash": "5de9121baa6db12884682453f7d3fcf9be2d2fc2390680c0145260e98d3a56cc",
+          "targetIssueCodes": [
+            "prose-capture-repair"
+          ],
+          "callIndex": 2,
+          "result": "partial"
+        }
+      },
+      "output": "The keeper chose the narrow crossing and pushed the empty boat into the current. The old rope held. He stepped aboard, listened for the bell, and decided to follow its sound before the rising tide could close the channel."
+    }
+  ]
+}

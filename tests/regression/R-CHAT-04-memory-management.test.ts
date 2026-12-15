@@ -1,3 +1,7 @@
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {changeLanguage} from '../../src/i18n'
+import MemoryPanel from '../../src/components/character-interaction/MemoryPanel'
 import {afterEach, beforeEach, expect, it} from 'vitest'
 import {db} from '../../src/lib/db/schema'
 import {seedChatNarrativeRuntimeFixture} from '../helpers/chat-narrative-fixture'
@@ -18,6 +22,28 @@ async function fixture(accepted = true) {
   if (accepted) await resolveInteractionMemory({...await command(f.sessionId), memoryId: 'old', resolution: 'accepted'})
   return {...f, message, read: (id = 'old') => readChatMemoryManagementPlanV1(f.scope, f.sessionId, id)}
 }
+
+it('renders localized memory labels without replacing an identical author name, a quotation, or the original record', async () => {
+  const f = await fixture(), interaction = await state(f.sessionId), before = await readProductRuntimeStateVersion(f.sessionId)
+  interaction.profiles.find(item => item.participantKey === 'guard')!.name = '你'
+  const element = createElement(MemoryPanel, {interaction, scope: f.scope, sessionId: f.sessionId, sequence: before.sequence,
+    disabled: false, onApply: async () => { throw Error('unexpected action') }})
+  try {
+    for (const lang of ['en', 'fr', 'de', 'it', 'es'] as const) {
+      await changeLanguage(lang)
+      const html = renderToStaticMarkup(element)
+      expect(html).toContain('你 · ')
+      expect(html).toContain('我约好周五再来。')
+      expect(html.replace('你 · ', '').replace('我约好周五再来。', '')).not.toMatch(/\p{Script=Han}|\/source_/u)
+      if (lang === 'en') {
+        expect(html).toContain('你 · Commitment')
+        expect(html).toContain('In use')
+        expect(html).toContain('>You<')
+      }
+    }
+    expect(await readProductRuntimeStateVersion(f.sessionId)).toEqual(before)
+  } finally { await changeLanguage('zh-CN') }
+})
 
 it('projects visible sources without unchecked body or reviewer proof and applies only explicit control and corrected text', async () => {
   const f = await fixture(), before = await state(f.sessionId), runs = await db.agentRuns.count()

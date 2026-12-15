@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "./i18n/project-copy-react"
 import ReactDOM from 'react-dom/client'
 import { useState } from 'react'
 import AdventureGamePlayer from './components/text-game/AdventureGamePlayer'
@@ -10,6 +11,8 @@ import { MAXIMUM_ADVENTURE_WEB_METADATA_BYTES_V1, readAdventureWebFileV1, readAd
 import { installAdventureWebPackageV1 } from './lib/adventure/web-player-install'
 import { applyStoryForgeTheme, resolveStoryForgeTheme } from './lib/theme-bootstrap'
 import './index.css'
+import { initializeLanguage } from './i18n'
+import { getProjectCopy } from './i18n/project-copy-browser'
 
 function WebPlayer({ game }: { game: Awaited<ReturnType<typeof installAdventureWebPackageV1>> }) {
   const [sessionId, setSessionId] = useState<number | null>(() => {
@@ -17,7 +20,7 @@ function WebPlayer({ game }: { game: Awaited<ReturnType<typeof installAdventureW
     return Number.isSafeInteger(value) && value > 0 ? value : null
   })
   return <div className="min-h-screen bg-bg-base text-text-primary">
-    <p className="px-4 py-2 text-center text-xs text-text-muted">进度自动保存在此浏览器 · 无需账号或 AI 配置</p>
+    <p className="px-4 py-2 text-center text-xs text-text-muted"><SfProjectMessage id="/source_7b96da8dfc23c1d40c0e4004" /></p>
     <AdventureGamePlayer project={game.project} scope={game.scope} worldGroupId={null} initialSessionId={sessionId}
       onOpenSession={id => { localStorage.setItem('last-session', String(id)); setSessionId(id) }}
       onOpenLibrary={() => { localStorage.removeItem('last-session'); setSessionId(null) }} />
@@ -25,9 +28,10 @@ function WebPlayer({ game }: { game: Awaited<ReturnType<typeof installAdventureW
 }
 
 export async function mountAdventureWebPlayer() {
+  initializeLanguage()
   applyStoryForgeTheme(resolveStoryForgeTheme(null))
   const root = document.getElementById('root')!
-  root.textContent = '正在读取剧情与图片，首次打开需要稍候…'
+  root.textContent = getProjectCopy().text('/source_9553983b59f72ab39db57c1f')
   const bytes = await readAdventureWebFileV1('game.json', MAXIMUM_ADVENTURE_WEB_METADATA_BYTES_V1)
   const candidate = await readAdventureWebPackageV1(JSON.parse(new TextDecoder().decode(bytes)), adventureWebPlayerIdentity(), readAdventureWebFileV1)
   validateRegistry()

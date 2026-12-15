@@ -1,0 +1,421 @@
+{
+  "version": 1,
+  "sourceCommit": "28e10698303118d2fac396c6f24da611d4d6c721",
+  "policy": "Immutable original-source capture. Literal Error messages from actual baseline AST;actual old pure HTTP error constructor independently loaded and executed. No network/DB/model. Do not regenerate to accept changed semantics.",
+  "sources": {
+    "src/lib/community-works/client.ts": {
+      "sha256": "36d7db605161a296f0f91945bdd42c5deb9e217bf3566b694dcd42a897caa24d"
+    },
+    "src/lib/community-works/local-preview.ts": {
+      "sha256": "13ceb5acc2a40a5b873aeff95240e878a1420d73c4ae01b0e30a2900787b6ba0"
+    },
+    "src/lib/community-works/public-snapshot.ts": {
+      "sha256": "0117ea933aaaa9842322745f46b0ff8024393aabf31532861fe51555ef6d6192"
+    },
+    "src/lib/community-works/snapshot-seal.ts": {
+      "sha256": "f3904b934d70f5bf1b7ed4fabbecee78232592d4160e3a722a58c211d21af831"
+    }
+  },
+  "errors": [
+    {
+      "key": "errorReceipt",
+      "message": "投稿回执格式无效",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 101
+      }
+    },
+    {
+      "key": "errorUploadTarget",
+      "message": "私有上传目标无效",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 116
+      }
+    },
+    {
+      "key": "errorNotConfigured",
+      "message": "社区投稿服务尚未配置。",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 157
+      }
+    },
+    {
+      "key": "errorLoginFirst",
+      "message": "请先登录社区账号。",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 158
+      }
+    },
+    {
+      "key": "errorPenName",
+      "message": "请填写公开笔名。",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 159
+      }
+    },
+    {
+      "key": "errorContentBudget",
+      "message": "公开内容超出单份投稿预算。",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 162
+      }
+    },
+    {
+      "key": "errorSessionMismatch",
+      "message": "社区服务返回的上传会话不匹配。",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 202
+      }
+    },
+    {
+      "key": "errorStatusUnavailable",
+      "message": "投稿状态查询不可用。",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 227
+      }
+    },
+    {
+      "key": "errorListFormat",
+      "message": "社区投稿列表格式无效。",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 250
+      }
+    },
+    {
+      "key": "errorOperationUnavailable",
+      "message": "社区投稿操作不可用。",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 259
+      }
+    },
+    {
+      "key": "errorActionReceipt",
+      "message": "社区操作回执格式无效。",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 270
+      }
+    },
+    {
+      "key": "errorNovelMissing",
+      "message": "当前小说作品已不存在",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/local-preview.ts",
+        "line": 20
+      }
+    },
+    {
+      "key": "errorAnalysisMissing",
+      "message": "所选分析不属于当前作品或已不存在",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/local-preview.ts",
+        "line": 55
+      }
+    },
+    {
+      "key": "errorSerialize",
+      "message": "公开快照无法序列化",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/snapshot-seal.ts",
+        "line": 14
+      }
+    },
+    {
+      "key": "errorDigestUnavailable",
+      "message": "当前环境不支持安全摘要，投稿已停止",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/snapshot-seal.ts",
+        "line": 19
+      }
+    },
+    {
+      "key": "errorPreviewChanged",
+      "message": "本地作品在预览后发生变化，请重新预览并确认投稿内容",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/snapshot-seal.ts",
+        "line": 44
+      }
+    },
+    {
+      "key": "errorRights",
+      "message": "公开投稿需要单独确认发布权利",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 52
+      }
+    },
+    {
+      "key": "errorNovelWork",
+      "message": "只能从有效的小说作品创建公开快照",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 53
+      }
+    },
+    {
+      "key": "errorChapterOwner",
+      "message": "章节与当前作品的归属不匹配",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 59
+      }
+    },
+    {
+      "key": "errorChapterDuplicate",
+      "message": "章节列表存在重复身份",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 61
+      }
+    },
+    {
+      "key": "errorChapterMissing",
+      "message": "所选章节已不存在或不属于当前作品",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 72
+      }
+    },
+    {
+      "key": "errorAnalysisOwner",
+      "message": "分析版本与参考作品的归属不匹配",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 91
+      }
+    },
+    {
+      "key": "errorAnalysisIncomplete",
+      "message": "分析版本尚未完成",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 93
+      }
+    },
+    {
+      "key": "errorDimensions",
+      "message": "所选分析维度必须非空、唯一且有效",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 97
+      }
+    },
+    {
+      "key": "errorChunkOwner",
+      "message": "分析条目与所选版本的归属不匹配",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 105
+      }
+    },
+    {
+      "key": "errorChunkDuplicate",
+      "message": "分析条目列表存在重复序号",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 107
+      }
+    },
+    {
+      "key": "errorChunkMissing",
+      "message": "所选分析条目已不存在",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 112
+      }
+    },
+    {
+      "key": "errorEmptyAnalysis",
+      "message": "所选范围没有可公开的分析内容",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "line": 126
+      }
+    },
+    {
+      "key": "errorAppealReason",
+      "params": {
+        "limit": 2000
+      },
+      "message": "请填写不超过 2000 字的申诉理由。",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/client.ts",
+        "line": 262
+      }
+    },
+    {
+      "key": "errorChapterIds",
+      "message": "所选章节必须非空、唯一且有效",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "kind": "exact-original-helper-and-owned-call-description"
+      }
+    },
+    {
+      "key": "errorChunkIndices",
+      "message": "所选分析条目必须非空、唯一且有效",
+      "name": "Error",
+      "source": {
+        "file": "src/lib/community-works/public-snapshot.ts",
+        "kind": "exact-original-helper-and-owned-call-description"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "status": 503,
+      "code": "intake_paused",
+      "message": "社区投稿暂未开放。",
+      "name": "Error"
+    },
+    {
+      "status": 401,
+      "code": "intake_paused",
+      "message": "社区投稿暂未开放。",
+      "name": "Error"
+    },
+    {
+      "status": 503,
+      "code": "storage_capacity_paused",
+      "message": "社区存储容量接近上限，投稿暂时暂停。",
+      "name": "Error"
+    },
+    {
+      "status": 429,
+      "code": "storage_capacity_paused",
+      "message": "社区存储容量接近上限，投稿暂时暂停。",
+      "name": "Error"
+    },
+    {
+      "status": 401,
+      "code": "login_expired",
+      "message": "社区登录已过期，请重新验证邮箱。",
+      "name": "Error"
+    },
+    {
+      "status": 401,
+      "code": "arbitrary",
+      "message": "社区登录已过期，请重新验证邮箱。",
+      "name": "Error"
+    },
+    {
+      "status": 413,
+      "code": "payload_large",
+      "message": "本次投稿超过服务预算。",
+      "name": "Error"
+    },
+    {
+      "status": 429,
+      "code": "rate_limited",
+      "message": "今日投稿次数已达上限，请稍后再试。",
+      "name": "Error"
+    },
+    {
+      "status": 400,
+      "code": "bad_request",
+      "message": "社区服务暂时无法完成请求（bad_request）。",
+      "name": "Error"
+    },
+    {
+      "status": 403,
+      "code": "forbidden",
+      "message": "社区服务暂时无法完成请求（forbidden）。",
+      "name": "Error"
+    },
+    {
+      "status": 404,
+      "code": "not_found",
+      "message": "社区服务暂时无法完成请求（not_found）。",
+      "name": "Error"
+    },
+    {
+      "status": 409,
+      "code": "upload_not_complete",
+      "message": "社区服务暂时无法完成请求（upload_not_complete）。",
+      "name": "Error"
+    },
+    {
+      "status": 500,
+      "code": "server_error",
+      "message": "社区服务暂时无法完成请求（server_error）。",
+      "name": "Error"
+    },
+    {
+      "status": 502,
+      "code": "invalid_response",
+      "message": "社区服务暂时无法完成请求（invalid_response）。",
+      "name": "Error"
+    },
+    {
+      "status": 503,
+      "code": "unknown",
+      "message": "社区服务暂时无法完成请求（unknown）。",
+      "name": "Error"
+    },
+    {
+      "status": 0,
+      "code": "request_failed",
+      "message": "社区服务暂时无法完成请求（request_failed）。",
+      "name": "Error"
+    },
+    {
+      "status": 503,
+      "code": "原始代码 {code} 😀",
+      "message": "社区服务暂时无法完成请求（原始代码 {code} 😀）。",
+      "name": "Error"
+    }
+  ],
+  "paused": {
+    "name": "AbortError",
+    "message": "投稿已暂停"
+  },
+  "parts": [
+    {
+      "number": 1,
+      "message": "第 1 部分"
+    },
+    {
+      "number": 1000,
+      "message": "第 1000 部分"
+    }
+  ]
+}

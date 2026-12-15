@@ -1,3 +1,4 @@
+import { nativeClientText } from './language.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
@@ -9,12 +10,14 @@ import { installDesktopRestartReadiness } from './restart-readiness.mjs'
 import { createDesktopUpdateReceipts } from './update-receipts.mjs'
 import { createStoryForgeMcpBroker } from '../storyforge-mcp/broker.mjs'
 
-/** @param {NodeJS.Platform} [platform] @param {{directory?:string,version?:string,failTerminalReceipt?:boolean}} [options] */
-function fixture(platform = 'win32', { directory, version = '4.0.0', failTerminalReceipt = false } = {}) {
+/** @param {NodeJS.Platform} [platform] @param {{directory?:string,version?:string,failTerminalReceipt?:boolean,locale?:string}} [options] */
+function fixture(platform = 'win32', { directory, version = '4.0.0', failTerminalReceipt = false, locale = 'zh-CN' } = {}) {
   /** @type {Map<string,(sender:unknown,...args:unknown[])=>any>} */
   const handlers = new Map()
   /** @type {string[]} */
   const calls = []
+  /** @type {Array<{message:string, buttons:string[]}>} */
+  const prompts = []
   const autoUpdater = Object.assign(new EventEmitter(), {
     checkForUpdates: async () => { calls.push('check'); autoUpdater.emit('update-available', { version: '4.0.1' }) },
     downloadUpdate: async () => { calls.push('download'); autoUpdater.emit('update-downloaded') },
@@ -49,7 +52,8 @@ function fixture(platform = 'win32', { directory, version = '4.0.0', failTermina
   installUpdater({
     app: { isPackaged: true, getVersion: () => version, quit: () => calls.push('quit') }, window, origin: 'http://localhost:17831',
     ipcMain,
-    dialog: { showMessageBox: async () => { onDialog(); return { response } } },
+    dialog: { showMessageBox: async (/** @type {unknown} */ _window, /** @type {{message:string,buttons:string[]}} */ options) => { prompts.push(options); onDialog(); return { response } } },
+    text: (key, params) => nativeClientText(locale, key, params),
     prepareExit: readiness.prepare,
     approveExit: () => {
       calls.push('approve-exit')
@@ -60,7 +64,7 @@ function fixture(platform = 'win32', { directory, version = '4.0.0', failTermina
     } } : store,
     assertUpdateGrant: token => broker.assertBrowserScope(token, window, 'device-client-update'),
   })
-  return { autoUpdater, calls, event, broker, grant, owner: window, allow: () => { response = 1 },
+  return { autoUpdater, calls, prompts, setLocale: (/** @type {string} */ next) => { locale = next }, event, broker, grant, owner: window, allow: () => { response = 1 },
     replyReadiness, setPrepareHook: (/** @type {typeof onPrepare} */ callback) => { onPrepare = callback },
     setDialogHook: (/** @type {()=>void} */ callback) => { onDialog = callback },
     setBeforeLaunch: (/** @type {()=>void} */ callback) => { beforeLaunch = callback },
@@ -83,9 +87,11 @@ test('OS confirmation gates download and install; unavailable installs have no e
   await f.invoke('install'); assert.deepEqual(f.calls, ['check', 'download', 'approve-exit', 'install'])
 })
 test('foreign frames cannot invoke privileged updater', async () => {
-  const f = fixture()
-  assert.throws(() => f.invoke('state', { ...f.event, senderFrame: { url: 'http://localhost:17831/storyforge/' } }), /Untrusted/)
-  await assert.rejects(() => f.invoke('check', { ...f.event, sender: {} }), /Untrusted/)
+  const f = fixture('win32', { locale: 'en' })
+  assert.throws(() => f.invoke('state', { ...f.event, senderFrame: { url: 'http://localhost:17831/storyforge/' } }), { message: nativeClientText('en', '/source_513a27ef7935345da9476315') })
+  f.setLocale('fr')
+  await assert.rejects(() => f.invoke('check', { ...f.event, sender: {} }), { message: nativeClientText('fr', '/source_513a27ef7935345da9476315') })
+  assert.deepEqual(f.calls, [])
 })
 test('network errors leave the old installation usable and expose no provider secrets', async () => {
   const f = fixture()
@@ -261,4 +267,22 @@ test('an already opened installer continues if only the terminal receipt write f
   assert.equal((await f.invoke('install', f.event, request)).updateOutcome, 'accepted')
   assert.equal(createDesktopUpdateReceipts(directory).get(installId)?.phase, 'accepted')
   assert.deepEqual(f.calls, ['check', 'download', 'approve-exit', 'open-installer', 'quit'])
+})
+
+test('English download and installation keep their confirmations and a stored failure reprojects without another update call', async () => {
+  const f = fixture('win32', { locale: 'en' })
+  await f.invoke('check')
+  f.allow()
+  await f.invoke('download')
+  assert.equal(f.prompts[0].message, 'Download StoryForge 4.0.1?')
+  assert.deepEqual(f.prompts[0].buttons, ['Cancel', 'Download update'])
+  await f.invoke('install')
+  assert.equal(f.prompts[1].message, 'Install the update after saving?')
+  assert.deepEqual(f.calls, ['check', 'download', 'approve-exit', 'install'])
+  f.autoUpdater.emit('error', new Error('private upstream cause'))
+  const before = [...f.calls]
+  assert.equal((await f.invoke('state')).errorKey, 'updateNetwork')
+  f.setLocale('fr')
+  assert.equal((await f.invoke('state')).error, nativeClientText('fr', 'updateNetwork'))
+  assert.deepEqual(f.calls, before)
 })

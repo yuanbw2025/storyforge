@@ -1,3 +1,4 @@
+import type { OutlineRequestInstructionsV1 } from './prompt-instructions'
 import type { AssembleContextResult } from '../registry/types'
 import type { WorkspaceContentRevisionVectorV1 } from '../authoring/content-revision'
 import type { GenerationMode, ChunkedGenerationConfig } from './generation-modes'
@@ -10,6 +11,7 @@ export type OutlineGenerationRequest =
 
 export interface PreparedGenerationContext {
   operation: string
+  instructions?: OutlineRequestInstructionsV1
   assembled: AssembleContextResult
   contentRevision: WorkspaceContentRevisionVectorV1
 }

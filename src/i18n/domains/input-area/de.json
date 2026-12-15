@@ -1,0 +1,10 @@
+{
+  "resetAuto": "Automatische Größe wiederherstellen",
+  "resizeLabel": "Eingabebereich vergrößern oder verkleinern",
+  "resizeHelp": "Ziehen Sie am Eckgriff, um Breite und Höhe zu ändern. Sie können auch die Pfeiltasten verwenden oder durch Klicken die Größenknöpfe öffnen.",
+  "resizeButton": "Größe ändern ↘",
+  "narrower": "Schmaler",
+  "wider": "Breiter",
+  "shorter": "Niedriger",
+  "taller": "Höher"
+}

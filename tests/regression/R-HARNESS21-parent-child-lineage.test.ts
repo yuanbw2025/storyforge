@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { editorUiTextV1 } from '../../src/i18n/editor-ui'
 import { db } from '../../src/lib/db/schema'
 import type { WorkspaceScope } from '../../src/lib/types'
 import {
@@ -128,7 +129,9 @@ describe.sequential('R-HARNESS21 · 正文 Run 与章后处理 Run 的父子 lin
     const source = readFileSync(resolve(process.cwd(), 'src/components/editor/ChapterEditor.tsx'), 'utf8')
     expect(source).toContain('receiptHash: verification.receiptHash')
     expect(source).toContain('artifactHash: durableCandidate.expectedContentHash')
-    expect(source).toContain('全链状态：')
+    expect(source).toContain("editorUiTextV1(getLang(), 'ChapterEditor_4682dcd8')")
+    expect(editorUiTextV1('zh-CN', 'ChapterEditor_4682dcd8')).toBe('全链状态：')
+    expect(editorUiTextV1('en', 'ChapterEditor_4682dcd8')).toBe('Full-chain state:')
   })
 
   it('父回执失效或正文 hash 变化时拒绝启动，并把已完成子 Run 标记为 stale', async () => {

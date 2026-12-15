@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { planAvgAudioDspLayoutV2 } from './audio-dsp-kernel-v2'
 import { assertAvgAudioProcessingPlanTargetsV1, assertAvgAudioProcessingPlanTargets } from './audio-production-contract'
 import { parseAvgSoundPlanningScopeV1, type AvgSoundPlanningScopeV1 } from './sound-scope-contract'
@@ -23,7 +24,7 @@ export function assertAvgSoundProcessingDraftV1(value: unknown, input: AvgSoundP
   for (const entry of plan.entries) {
     const source = scope.templates.find(t => t.requirementKey === entry.requirementKey)!.source
     if (source.kind === 'generate-music' && entry.recipe.maximumDurationMs < source.durationSeconds * 1000) {
-      throw new Error('[avg-sound-process] 音量调整的时长上限短于已保存音乐要求，请重新核对')
+      throw new SfProjectCopyError("/source_3b4fc7091144d9656b4ba80b", '[avg-sound-process] 音量调整的时长上限短于已保存音乐要求，请重新核对')
     }
   }
   return plan
@@ -36,14 +37,14 @@ export function assertAvgSoundProcessingDraft(value: unknown, input: AvgSoundPla
   for (const entry of plan.entries) {
     const source = scope.templates.find(t => t.requirementKey === entry.requirementKey)!.source
     if (source.kind === 'generate-music' && entry.recipe.maximumDurationMs < source.durationSeconds * 1000) {
-      throw new Error('[avg-sound-process] 音量调整的时长上限短于已保存音乐要求，请重新核对')
+      throw new SfProjectCopyError("/source_3b4fc7091144d9656b4ba80b", '[avg-sound-process] 音量调整的时长上限短于已保存音乐要求，请重新核对')
     }
     if (source.kind === 'generate-music' && entry.recipe.version === 2) {
       // The frozen local music protocol declares 48kHz stereo. Reject a
       // known impossible numeric/output job before a model/media request.
       const layout = planAvgAudioDspLayoutV2({ channelCount: 2, sampleCount: source.durationSeconds * 48_000,
         sourceSampleRateHz: 48_000, recipe: entry.recipe })
-      if (44 + layout.outputSampleCount * 4 > 8 * 1024 * 1024) throw new Error('[avg-sound-process] 输出声音超过现有8MiB界，请先调整时长或采样要求')
+      if (44 + layout.outputSampleCount * 4 > 8 * 1024 * 1024) throw new SfProjectCopyError("/source_32e92b3dd0a7ebdf00f4cab3", '[avg-sound-process] 输出声音超过现有8MiB界，请先调整时长或采样要求')
     }
   }
   return plan

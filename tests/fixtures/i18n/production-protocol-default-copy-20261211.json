@@ -1,0 +1,145 @@
+{
+  "schema": "storyforge.i18n.production-protocol-default-copy.v1",
+  "baseCommit": "b454ad0a3",
+  "date": "2026-12-11",
+  "scope": "shared content production protocol default presentation; product-development",
+  "origins": {
+    "file": "src/lib/product-production/production-executor.ts",
+    "beforeHash": "f637dbf3d90a38888435294ce484b314dae698b0428d51c91987795a31ed1a6d",
+    "afterHash": "27f9f999bf2c480534c1dbfc837b580abbb21c7084351d3451e89c6e4a63cbfd",
+    "origins": [
+      {
+        "start": 39639,
+        "end": 39665,
+        "line": 832,
+        "textHash": "257692de9afef0bac6c61ce58b8c9658862c96a8625dfe66c725206ae58b25ac",
+        "key": "/source_257692de9afef0bac6c61ce5",
+        "message": "保持冻结架构与未受影响内容，修正上述已登记问题。"
+      },
+      {
+        "start": 43275,
+        "end": 43313,
+        "line": 905,
+        "textHash": "787af5c8a984a56642eceea6ce633186602a7e1dcd48e54f6b8f94670474433c",
+        "key": "/source_787af5c8a984a56642eceea6",
+        "message": "验证 {p0} 路线的玩家操作、状态变化与最终结果可执行且可追踪。"
+      },
+      {
+        "start": 43329,
+        "end": 43371,
+        "line": 906,
+        "textHash": "c6054187098e266eec6bcb424c733e876f9005b9d667aaa191e519e66afaf807",
+        "key": "/source_c6054187098e266eec6bcb42",
+        "message": "从绑定当前 Build 的新会话开始，按该路线执行并保存关键界面与事件日志证据。"
+      },
+      {
+        "start": 43410,
+        "end": 43462,
+        "line": 908,
+        "textHash": "fc666c4d0840e0876631f00bf4079f0ccae00757babe0a254791b05d24ce34b3",
+        "key": "/source_fc666c4d0840e0876631f00b",
+        "message": "路线执行结果与当前 Build、RuntimePackage 和事件日志一致，且没有软锁或越权写入。"
+      },
+      {
+        "start": 47330,
+        "end": 47359,
+        "line": 988,
+        "textHash": "e9f6f390f3437acc738a2c57866ea5edfacd39100ff1c3ca58e760d513993a85",
+        "key": "/source_e9f6f390f3437acc738a2c57",
+        "message": "记录真实游玩时长、理解障碍、无聊点、选择感与情绪变化。"
+      },
+      {
+        "start": 47385,
+        "end": 47423,
+        "line": 989,
+        "textHash": "b184784d3bd85095b1f1b6c828ebdbd4f2aa97ea104777a461e4c8bf89626238",
+        "key": "/source_b184784d3bd85095b1f1b6c8",
+        "message": "从新会话完整抵达结局，真实时长达到 Brief 验收区间且没有阻塞问题。"
+      },
+      {
+        "start": 47640,
+        "end": 47667,
+        "line": 996,
+        "textHash": "d8aedf5a8040869b23cc70da3ad81ee52473f132505669b50ddf1b11d7a02fd9",
+        "key": "/source_d8aedf5a8040869b23cc70da",
+        "message": "核对替代路线、失败推进与主路线之间的持续状态差异。"
+      },
+      {
+        "start": 47693,
+        "end": 47722,
+        "line": 997,
+        "textHash": "38b70f306cb474cd5a0a70bb6ca7911f863adf0b03c4c1e8c3a8c1d78e676b17",
+        "key": "/source_38b70f306cb474cd5a0a70bb",
+        "message": "替代路线可完成，关键选择具有可见后果且与冻结事实一致。"
+      },
+      {
+        "start": 49369,
+        "end": 49396,
+        "line": 1026,
+        "textHash": "4adc8ca1ee360b61761d034427c2f9d6d198a935058f004cb4e755011c0755b9",
+        "key": "/source_4adc8ca1ee360b61761d0344",
+        "message": "记录理解障碍、无聊点、选择与后果感受以及结局反馈。"
+      },
+      {
+        "start": 49612,
+        "end": 49636,
+        "line": 1030,
+        "textHash": "f46b59034152cc1cbcca003dac155ea7f95d7a9ce493b6faa4ebcb296859c90b",
+        "key": "/source_f46b59034152cc1cbcca003d",
+        "message": "从新会话完整抵达结局且没有未关闭的阻塞问题。"
+      },
+      {
+        "start": 118319,
+        "end": 118370,
+        "line": 2346,
+        "textHash": "db9f67988878cedba46a466c453a7c192bd0610092d132e05e7bfd6caf433d7a",
+        "key": "/source_db9f67988878cedba46a466c",
+        "message": "在{p0}，{p1}"
+      }
+    ],
+    "locales": 6,
+    "translationControls": 55
+  },
+  "retainedMachineWitness": {
+    "declaration": "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1",
+    "hash": "5476bc5a6d81617abc3c64094ac1778bde05560476f91f5bbaf56dc25c4179a9",
+    "retainedLiteralHash": "018fa96a44715c90bf93be148069cb28dd45d398f2cc75aa1565311f6e55d174",
+    "count": 1,
+    "sourceFile": "src/lib/product-production/production-executor.ts",
+    "sourceHash": "27f9f999bf2c480534c1dbfc837b580abbb21c7084351d3451e89c6e4a63cbfd"
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "17bf1573fa2ec613a86c043317279b71e84983ed9423dbad28fbd58f8b0bd9cb",
+    "changedCells": 0
+  },
+  "runtimeResourceChangedCells": 0,
+  "localeSource": "Existing frozen ProductProductionBriefV3.instructionLocale captured by executeModelTask and passed to the shared default legalizer; optional legacy callers preserve exact original defaults.",
+  "businessChanges": false,
+  "inputLanguageDetection": false,
+  "savedWorkRewriting": false,
+  "newTablesOrSchema": false,
+  "verification": {
+    "vitestDistinct": 6,
+    "newPureSixLocaleCases": 1,
+    "oldChineseDefaultAndProtocolCases": 5,
+    "nodeRoute": 1,
+    "appAndAffectedTestTypeErrors": 0,
+    "lintWarnings": 0,
+    "modelCalls": 0,
+    "network": 0,
+    "foregroundWindows": 0
+  },
+  "limitations": [
+    "Pure six-language resource and bookkeeping check, not six repeated product flows.",
+    "All other payload fields, existing supplied prompts/criteria/recommendation/objective bodies, scope, IDs and defaultedFields semantics remain original.",
+    "Ten project fixed defaults plus one fixed location sentence wrapper. Canonical Chinese action aliases remain compatibility protocol values, not translations or language input restrictions.",
+    "Full source index is still the declared earlier working-copy snapshot. Other instructions/defaults, source roles, clients/player, 42 media and 875 language-rule markers remain."
+  ],
+  "source": {
+    "path": "src/lib/product-production/production-executor.ts",
+    "sha256": "27f9f999bf2c480534c1dbfc837b580abbb21c7084351d3451e89c6e4a63cbfd"
+  },
+  "wholeProjectAccepted": false,
+  "released": false
+}

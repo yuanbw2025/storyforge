@@ -1,0 +1,106 @@
+{
+  "schema": "storyforge.i18n.fact-project-copy.v1",
+  "date": "2026-12-13",
+  "baseCommit": "7fe4896284ff6d6927da278ff494019c2037362a",
+  "scope": "Product development: fixed fact extraction instructions, sixteen registered fact captions, human-readable export and existing review/recovery display. No change to parsing rules, data ownership, schemas, lifecycle, model transport or user-authored values.",
+  "sources": [
+    {
+      "path": "src/i18n/fact-predicate-copy.ts",
+      "sha256": "234b200122a31813cc5a0781b416fcc64a3dd217fa9e0820796224724172316a"
+    },
+    {
+      "path": "src/lib/ai/adapters/fact-extract-adapter.ts",
+      "sha256": "55bbe722c1c6e74dd1969b1a015730ce25ca063fcc1f50fd6d3f89c14eb7959a"
+    },
+    {
+      "path": "src/lib/node-authoring/chapter-source.ts",
+      "sha256": "9de8724e1d78001f8524e2141217d78f15d0f15d0e6a7c85b08b13d0fbe181be"
+    },
+    {
+      "path": "src/lib/fact-ledger/human-readable-io.ts",
+      "sha256": "b3b2998d638c7ee5a47e7e8da9b831e77983fa2868d3bd7e9c6762a29027c61a"
+    },
+    {
+      "path": "src/components/facts/FactLibraryPanel.tsx",
+      "sha256": "3b19cafaf20fea952f8b37c895c207a7cf731edc9ed347ea20c7f9d3c9c4ba9e"
+    },
+    {
+      "path": "src/components/facts/WorldConstitutionPanel.tsx",
+      "sha256": "8a782597e3bb9555cde9a2fae5dff31bcea40839e76d6452a7e6f046cc125873"
+    }
+  ],
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "3a5da120ee8949d3b155022b621ea06124f6fcef340c3f9ef3958ca50737e0a0",
+    "unchanged": true
+  },
+  "resources": {
+    "keys": 29,
+    "cells": 174,
+    "foreignControlChecks": 145,
+    "issues": 0,
+    "masterRows": 78126,
+    "masterCells": 468756,
+    "masterSha256": "3a5da120ee8949d3b155022b621ea06124f6fcef340c3f9ef3958ca50737e0a0",
+    "unchangedExistingMasterRows": 78126,
+    "unchangedExistingMasterCells": 468756,
+    "appAddedKeys": 12,
+    "appAddedCells": 72,
+    "changedExistingRuntimeCells": 0,
+    "removedRuntimeCells": 0,
+    "playerChangedFiles": 0
+  },
+  "captionManifest": "docs/roadmap/internationalization-fact-predicate-copy-manifest.json",
+  "captionScope": {
+    "registryCaptions": 16,
+    "originalAliasesAndEnumsPreserved": true,
+    "unrelatedRegistrySourcesAccepted": false
+  },
+  "checks": {
+    "distinctRegressionCases": 13,
+    "unchangedResultsReused": 12,
+    "currentCaptionCase": 1,
+    "nodeContracts": 225,
+    "unchangedNodeResultsReused": 222,
+    "currentNativeSourceContracts": 3,
+    "typeRoots": 8,
+    "beforeDiagnostics": 0,
+    "afterDiagnostics": 0,
+    "applicationLint": "eight changed TS/TSX files clean; current helper checked again after its literal-reader change",
+    "toolingLint": "six changed tooling files clean; final two caption tools checked after adding dynamic-import coverage",
+    "sixColumnResourceCells": 174,
+    "foreignControlChecks": 145,
+    "browserWindows": 0,
+    "realModels": 0
+  },
+  "coverage": {
+    "collectedSourceRows": 62992,
+    "coveredSourceRows": 51778,
+    "unresolvedSourceRows": 11214,
+    "retainedUnusedTranslationRows": 786,
+    "sourceOccurrences": 81415,
+    "boundOccurrences": 65637,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 14493,
+    "missingTranslations": 0,
+    "localeRulesPending": 824,
+    "mediaPending": 23,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "remaining": [
+    "Unrelated registry aliases and enums remain in the source/multilingual-rule census, without blanket acceptance.",
+    "Other project sources, language rules, media and complete integration/platform acceptance remain outstanding."
+  ],
+  "behavior": [
+    "The entire system/user instruction reads the selected locale; machine JSON keys and canonical enum values remain exact.",
+    "The formal node source captures language before asynchronous context reads; its existing fingerprint covers the exact messages.",
+    "Export captures language before asynchronous reads. Changing global language during that export cannot mix its fixed headers/captions.",
+    "User chapter text, titles, fact values/quotes, summaries and unknown predicate IDs are preserved.",
+    "Existing review/recovery messages re-render without repeating model dispatch or writing data."
+  ],
+  "wholeProjectRescanned": false,
+  "wholeProjectAccepted": false,
+  "foreignReady": false
+}

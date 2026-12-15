@@ -1,4 +1,4 @@
-import { act, createElement, useState } from 'react'
+import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OutlineGenerationCandidateV1 } from '../../src/lib/outline/harness'
@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({ run: vi.fn(), reject: vi.fn(), restore: vi.fn(
 vi.mock('../../src/lib/ai/batch-outline-runner', async original => ({ ...await original<typeof import('../../src/lib/ai/batch-outline-runner')>(), runBatchOutlineGeneration: mocks.run }))
 vi.mock('../../src/lib/outline/harness', async original => ({ ...await original<typeof import('../../src/lib/outline/harness')>(), rejectOutlineGenerationCandidateV1: mocks.reject, restoreLatestOutlineGenerationBatchV1: mocks.restore }))
 
+import { useProjectMessageState } from '../../src/i18n/project-message-state'
 import { useOutlineBatchGeneration } from '../../src/components/outline/useOutlineBatchGeneration'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
@@ -26,7 +27,7 @@ let controller: ReturnType<typeof useOutlineBatchGeneration>
 
 async function mount() {
   function Harness() {
-    const [error, setError] = useState('')
+    const [error, setError] = useProjectMessageState('')
     controller = useOutlineBatchGeneration({
       project: fixture.project, work: fixture.work, multiWorldEnabled: false, volumes, nodes: volumes, hint: '', runOptions: {},
       assembleContext: () => { throw new Error('Replacement generation was not authorized through the rejection barrier') },

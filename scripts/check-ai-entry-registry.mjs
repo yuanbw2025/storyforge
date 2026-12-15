@@ -1,4 +1,3 @@
-/* global console, process */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +10,69 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const registryPath = 'src/lib/agent/ai-entry-registry.json'
 const registry = JSON.parse(fs.readFileSync(path.join(root, registryPath), 'utf8'))
 const failures = []
+const offlineDevelopment = Object.freeze({
+  entryId: 'development.i18n.source-translation', boundary: 'development-only', adoptAllowed: false,
+  caller: 'scripts/i18n/run-source-translation.mjs', contract: 'scripts/i18n/translate-source-table.mjs',
+  transport: 'local-codex-subscription',
+})
+const configuredDevelopment = Object.freeze({ ...offlineDevelopment,
+  entryId: 'development.i18n.configured-source-translation',
+  caller: 'scripts/i18n/run-configured-source-translation.mjs', transport: 'configured-chat-text-v1',
+})
+const developmentDefinitions = [offlineDevelopment, configuredDevelopment]
+
+/** This is one development tool, not a pattern admitting arbitrary scripts.
+ * @param {unknown} value @returns {string[]} */
+function validateOfflineDevelopmentEntry(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return ['OFFLINE_DEVELOPMENT_ENTRY_INVALID']
+  const entry = /** @type {Record<string, unknown>} */ (value)
+  const expectedEntry = developmentDefinitions.find(definition => definition.entryId === entry.entryId)
+  if (!expectedEntry) return ['OFFLINE_DEVELOPMENT_BOUNDARY_INVALID']
+  const keys = [...Object.keys(expectedEntry), 'reason'].sort()
+  if (JSON.stringify(Object.keys(entry).sort()) !== JSON.stringify(keys)
+    || Object.entries(expectedEntry).some(([key, expected]) => entry[key] !== expected)) return ['OFFLINE_DEVELOPMENT_BOUNDARY_INVALID']
+  return typeof entry.reason === 'string' && entry.reason.trim() ? [] : ['OFFLINE_DEVELOPMENT_REASON_INVALID']
+}
+
+/** Require the real caller to invoke its guard from the exact contract import;
+ * matching comments, local lookalikes and imports from other files prove nothing.
+ * @param {string} source @param {string} contractSource @param {string} [file]
+ * @returns {string[]} */
+export function analyzeOfflineDevelopmentSource(source, contractSource, file = offlineDevelopment.caller) {
+  const definition = developmentDefinitions.find(entry => entry.caller === file)
+  if (!definition) return ['OFFLINE_DEVELOPMENT_CALLER_INVALID']
+  const guard = definition === offlineDevelopment ? 'assertSourceTranslationEntry' : 'assertConfiguredSourceTranslationEntry'
+  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
+  const contract = ts.createSourceFile(offlineDevelopment.contract, contractSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
+  const parsedCaller = /** @type {ts.SourceFile & { parseDiagnostics: readonly ts.Diagnostic[] }} */ (ast)
+  const parsedContract = /** @type {ts.SourceFile & { parseDiagnostics: readonly ts.Diagnostic[] }} */ (contract)
+  if (parsedCaller.parseDiagnostics.length || parsedContract.parseDiagnostics.length) return ['OFFLINE_DEVELOPMENT_SOURCE_INVALID']
+  const bindings = createStaticBindingResolver(ast)
+  let guarded = false
+  /** @param {ts.Node} node */
+  function visit(node) {
+    if (ts.isCallExpression(node)) for (const origin of bindings.resolve(node.expression)) {
+      const { segments, args } = staticCallArguments(origin, node)
+      if (origin.kind === 'import' && origin.module === 'scripts/i18n/translate-source-table'
+        && segments.length === 1 && segments[0].key === guard
+        && args.length === 1 && ts.isIdentifier(args[0]) && args[0].text === 'registry') guarded = true
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(ast)
+  const exportedGuard = contract.statements.some(node => ts.isFunctionDeclaration(node)
+    && node.name?.text === guard
+    && node.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword))
+  let declaredId = false
+  /** @param {ts.Node} node */
+  function contractVisit(node) {
+    if (ts.isStringLiteralLike(node) && node.text === definition.entryId) declaredId = true
+    ts.forEachChild(node, contractVisit)
+  }
+  contractVisit(contract)
+  return [...(!guarded ? ['OFFLINE_DEVELOPMENT_GUARD_MISSING'] : []),
+    ...(!exportedGuard || !declaredId ? ['OFFLINE_DEVELOPMENT_CONTRACT_INVALID'] : [])]
+}
 
 // Offline evaluation runners do not enter the application's UI/Harness or
 // own a creative-data writer. Keep their explicit, non-adopting boundary in
@@ -37,6 +99,22 @@ for (const entry of registry.offlineEvaluations ?? []) {
         : caller.includes('assertOfflineReferenceEntry(registry)') && caller.includes('REFERENCE_QUALITY_MAX_CALLS')
       : caller.includes('assertOfflineAudioEntry()') && caller.includes('calibrateAudioInputs(')
   if (!contract.includes(`'${entry.entryId}'`) || !bound) failures.push('离线评测缺少实际合同绑定: ' + entry.entryId)
+}
+
+if (!Array.isArray(registry.offlineDevelopment) || registry.offlineDevelopment.length !== developmentDefinitions.length) {
+  failures.push('OFFLINE_DEVELOPMENT_ENTRY_INVALID')
+} else {
+  for (const entry of registry.offlineDevelopment) {
+  const invalid = validateOfflineDevelopmentEntry(entry)
+  failures.push(...invalid)
+  if (!invalid.length) {
+    if (offlineIds.has(entry.entryId)) failures.push('OFFLINE_DEVELOPMENT_IDENTITY_COLLISION')
+    offlineIds.add(entry.entryId)
+    if (!fs.existsSync(path.join(root, entry.caller)) || !fs.existsSync(path.join(root, entry.contract))) failures.push('OFFLINE_DEVELOPMENT_SOURCE_MISSING')
+    else failures.push(...analyzeOfflineDevelopmentSource(fs.readFileSync(path.join(root, entry.caller), 'utf8'),
+      fs.readFileSync(path.join(root, entry.contract), 'utf8'), entry.caller))
+  }
+  }
 }
 
 function walk(dir, acc = []) {
@@ -229,6 +307,7 @@ for (const entry of registry.entries ?? []) {
   if (!Array.isArray(entry.categories) || entry.categories.length === 0) failures.push(`${entry.entryId}: 缺少 categories`)
   if (!Array.isArray(entry.allowedCallers) || entry.allowedCallers.length === 0) failures.push(`${entry.entryId}: 缺少 allowedCallers`)
   if (!entry.runContractBuilderId || !entry.candidateKind || !entry.reason) failures.push(`${entry.entryId}: 执行/候选/理由不完整`)
+  if (entry.allowedCallers?.includes(offlineDevelopment.caller)) failures.push('OFFLINE_DEVELOPMENT_IDENTITY_COLLISION')
   if (entry.adoptAllowed === false && (entry.adoptionTargets?.length ?? 0) > 0) failures.push(`${entry.entryId}: 未授权采纳却声明写目标`)
   if (['auxiliary', 'evaluation', 'experimental'].includes(entry.entryKind) && entry.adoptAllowed !== false) {
     failures.push(`${entry.entryId}: ${entry.entryKind} 必须机器声明 adoptAllowed=false`)
@@ -319,7 +398,7 @@ for (const file of [...new Set(scannedFiles)]) {
 const used = new Set()
 const limited = new Map()
 for (const entry of registry.limitedTransports ?? []) {
-  if (!entry.entryId || registered.has(entry.entryId) || limited.has(entry.entryId)
+  if (!entry.entryId || registered.has(entry.entryId) || offlineIds.has(entry.entryId) || limited.has(entry.entryId)
     || entry.adoptAllowed !== false || entry.adoptionTargets?.length
     || !['ephemeral-author-input', 'ephemeral-player-input', 'read-only-audio', 'offline-fixture-audio-eval'].includes(entry.boundary)
     || !entry.allowedCallers?.length || !entry.reason) {
@@ -329,6 +408,7 @@ for (const entry of registry.limitedTransports ?? []) {
     && entry.allowedCallers.some(caller => !/^scripts\/ttrpg-local-tts\/[a-z-]+\.mjs$/.test(caller))) {
     failures.push('离线语音评测不能成为产品入口: ' + entry.entryId)
   }
+  if (entry.allowedCallers?.includes(offlineDevelopment.caller)) failures.push('OFFLINE_DEVELOPMENT_IDENTITY_COLLISION')
   limited.set(entry.entryId, entry)
 }
 for (const call of actualTransports) {
@@ -360,6 +440,20 @@ for (const entryId of registered.keys()) {
 }
 
 // Scanner self-tests cover the historical blind spots: member, alias, namespace and wrapper.
+const developmentContract = "export function assertSourceTranslationEntry(registry) { return registry.offlineDevelopment.find(e => e.entryId === 'development.i18n.source-translation') }"
+const developmentCaller = "import { assertSourceTranslationEntry } from './translate-source-table.mjs'; assertSourceTranslationEntry(registry);"
+if (analyzeOfflineDevelopmentSource(developmentCaller, developmentContract).length) failures.push('OFFLINE_DEVELOPMENT_POSITIVE_FIXTURE_FAILED')
+for (const source of [
+  "// assertSourceTranslationEntry(registry)",
+  "function assertSourceTranslationEntry(registry) {} assertSourceTranslationEntry(registry)",
+  "import { assertSourceTranslationEntry } from './other-contract.mjs'; assertSourceTranslationEntry(registry)",
+  "import { assertSourceTranslationEntry } from './translate-source-table.mjs'; assertSourceTranslationEntry({})",
+]) if (!analyzeOfflineDevelopmentSource(source, developmentContract).length) failures.push('OFFLINE_DEVELOPMENT_NEGATIVE_FIXTURE_FAILED')
+if (!analyzeOfflineDevelopmentSource(developmentCaller, developmentContract, 'scripts/other.mjs').length
+  || !analyzeOfflineDevelopmentSource(developmentCaller, 'export const unrelated = true').length) failures.push('OFFLINE_DEVELOPMENT_NEGATIVE_FIXTURE_FAILED')
+for (const patch of [{ caller: 'scripts/other.mjs' }, { contract: 'scripts/other-contract.mjs' }, { adoptAllowed: true }, { entryId: 'development.other' }, { transport: 'configured-chat-text-v1' }]) {
+  if (!validateOfflineDevelopmentEntry({ ...offlineDevelopment, reason: 'fixture', ...patch }).length) failures.push('OFFLINE_DEVELOPMENT_NEGATIVE_FIXTURE_FAILED')
+}
 const memberSelfTest = analyzeAIEntrySource(
   "import { useAIStream } from '../hooks/useAIStream'; const ai = useAIStream(); ai.start([], undefined, { category: 'x' });",
   'src/components/Self.tsx',

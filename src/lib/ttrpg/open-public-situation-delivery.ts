@@ -1,3 +1,6 @@
+import { sameInstructionReadV1, verifiedInstructionReadV1 } from './open-context-instructions'
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Public projection proof. A clock observation, rule affordance or actor name is never
  * relabeled as a full GM definition, effect plan, private biography or current owner. */
 import type { ContextGatewaySourceSnapshotInputV1 } from '../context-gateway/attempt-evidence'
@@ -20,30 +23,30 @@ type Context = Awaited<ReturnType<typeof loadTtrpgOpenPublicSituationContextV1>>
 export function assertTtrpgOpenPublicSituationDraftMaterialV1(snapshot: TtrpgOpenPublicSituationKernelV1, reads: readonly ContextGatewaySourceSnapshotInputV1[]) {
   const prefix = `fact:ttrpg-open:${snapshot.basis.sessionKey}:gm:`
   const full = snapshot.resources.filter(row => reads.some(read => read.sourceKey === 'ttrpgOpenPublicSituationInput'
-    && read.resourceKey === prefix + row.suffix && read.content === canonicalStringify(row.value)))
+    && read.resourceKey === prefix + row.suffix && sameInstructionReadV1(read, row)))
   const get = (suffix: string) => full.find(row => row.suffix === suffix)?.value
   const frame = get('public-situation-frame') as Context['frame'] | undefined
   const rules = get('public-situation-rules') as Context['rules'] | undefined
   const identities = get('public-situation-identities') as { personalization: Context['personalization']; npcDriverKeys: string[] } | undefined
-  const currentFacts = full.filter(row => row.suffix.startsWith('public-situation-entry.')).map(row => p.object(row.value, 'common material').entry as Context['entries'][number])
+  const currentFacts = full.filter(row => row.suffix.startsWith('public-situation-entry.')).map(row => p.object(row.value, new SfForwardedCopy("/source_d10f66767524e15e476f9f66",'common material')).entry as Context['entries'][number])
     .filter(entry => entry.kind === 'confirmed-session-fact' || entry.kind === 'release-observation' && entry.value.authority === 'invariant')
   const whyNow = new Set([...(frame?.clocks.map(row => 'clock:' + row.clockKey) ?? []), ...currentFacts.flatMap(entry =>
     entry.kind === 'confirmed-session-fact' ? ['session:' + entry.value.factKey]
       : entry.kind === 'release-observation' ? ['world:' + entry.value.subjectRef + ':' + entry.value.predicateKey] : [])])
   if (snapshot.resources.some(row => row.mandatory && !full.includes(row)) || !frame?.clocks.length || !identities?.personalization.length
     || !rules || !rules.actions.length && !rules.genericChecks.length || whyNow.size < 2
-    || !currentFacts.length && !identities.npcDriverKeys.length) throw new Error('[ttrpg-public-situation] 本次完整共同资料不足以起草合法局势；未调用模型，请补充共同资料或结束本次窗口')
+    || !currentFacts.length && !identities.npcDriverKeys.length) throw new SfProjectCopyError("/source_d0c42793f0afea17084b8dcd", '[ttrpg-public-situation] 本次完整共同资料不足以起草合法局势；未调用模型，请补充共同资料或结束本次窗口')
 }
 export async function reviewTtrpgOpenDeliveredPublicSituationV1(input: {
   value: unknown; snapshot: TtrpgOpenPublicSituationKernelV1; reads: readonly ContextGatewaySourceSnapshotInputV1[];
 }) {
   const { snapshot } = input, prefix = `fact:ttrpg-open:${snapshot.basis.sessionKey}:gm:`
   const delivered = new Map<string, { resourceKey: string; contentHash: string }>()
-  const reject = (): never => { throw new Error('[ttrpg-public-situation] 候选引用缺少本次完整共同资料证明') }
+  const reject = (): never => { throw new SfProjectCopyError("/source_1e6c466a7ec1103f5542b745", '[ttrpg-public-situation] 候选引用缺少本次完整共同资料证明') }
   for (const read of input.reads) {
     if (read.sourceKey !== 'ttrpgOpenPublicSituationInput' || !read.resourceKey?.startsWith(prefix) || typeof read.content !== 'string') reject()
     const suffix = read.resourceKey!.slice(prefix.length), expected = snapshot.resources.find(row => row.suffix === suffix)
-    if (!expected || delivered.has(suffix) || read.content !== canonicalStringify(expected.value)) reject()
+    if (!expected || delivered.has(suffix) || !await verifiedInstructionReadV1(read, expected)) reject()
     delivered.set(suffix, { resourceKey: read.resourceKey!, contentHash: await hashCanonicalValue(expected!.value) })
   }
   for (const resource of snapshot.resources) if (resource.mandatory && !delivered.has(resource.suffix)) reject()
@@ -53,7 +56,7 @@ export async function reviewTtrpgOpenDeliveredPublicSituationV1(input: {
   const rules = body('public-situation-rules') as Context['rules']
   const identities = body('public-situation-identities') as { personalization: Context['personalization']; npcDriverKeys: string[] }
   const instanceResource = snapshot.resources.find(row => row.suffix === 'public-situation-instances')
-  const instances = instanceResource ? (p.object(instanceResource.value, 'common instances').identities as Array<{ entityRef: string; kind: string }>) : []
+  const instances = instanceResource ? (p.object(instanceResource.value, new SfForwardedCopy("/source_e3212b98d213846a5212bf7e",'common instances')).identities as Array<{ entityRef: string; kind: string }>) : []
   const assignment = body('public-situation-assignment') as { assignedTemplateKey: string; requestKey: string; basisHash: string }
   if (assignment.assignedTemplateKey !== snapshot.basis.assignedTemplateKey || assignment.requestKey !== snapshot.requestKey
     || assignment.basisHash !== snapshot.authorizationBasisHash
@@ -68,7 +71,7 @@ export async function reviewTtrpgOpenDeliveredPublicSituationV1(input: {
     if (!references.some(row => row.kind === kind && row.ref === ref && row.resourceKey === read.resourceKey)) references.push({ kind, ref, projection, ...read })
   }
   const entries = snapshot.resources.filter(row => row.suffix.startsWith('public-situation-entry.')).map(row => ({
-    suffix: row.suffix, entry: (p.object(row.value, 'common entry').entry as Context['entries'][number]) }))
+    suffix: row.suffix, entry: (p.object(row.value, new SfForwardedCopy("/source_bd2ad69d6cb2bd1c59e37f3b",'common entry')).entry as Context['entries'][number]) }))
   const fact = (key: string, currentOnly = false) => {
     const found = entries.find(row => (row.entry.kind === 'release-observation' && row.entry.value.factRef === key
       && (!currentOnly || row.entry.value.authority === 'invariant'))

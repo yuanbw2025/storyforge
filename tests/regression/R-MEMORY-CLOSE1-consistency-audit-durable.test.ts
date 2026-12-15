@@ -1,7 +1,19 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
+import * as proseGenerationLocale from '../../src/i18n/prose-generation'
+import { REGISTERED_CONTEXT_SOURCE_HASH, registeredContextTranslator } from '../../src/i18n/registered-context'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getLang, setLang } from '../../src/i18n'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { PROSE_GENERATION_SOURCE_HASH, translateProseGeneration } from '../../src/i18n/prose-generation'
+import { CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } from '../../src/lib/ai/adapters/consistency-audit-adapter'
+import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
+import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
+import { inspectConsistencyFindingMessagesV1 } from '../../src/lib/consistency/finding-messages'
+import { consistencyFindingMessageParts } from '../../src/i18n/consistency-findings'
 import { db } from '../../src/lib/db/schema'
 import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
-import { readLatestConsistencyAgentRun } from '../../src/lib/agent/consistency-agent'
+import { readLatestConsistencyAgentRun, runBackgroundConsistencyAgent } from '../../src/lib/agent/consistency-agent'
+import { acquisitionCases } from '../fixtures/i18n/acquisition-text-cases'
 import {
   refreshDurableConsistencyAuditFreshnessV1,
   runDurableConsistencyAuditV1,
@@ -14,6 +26,8 @@ import { resolveScopeLike, stampNewRecord } from '../../src/lib/workspace/scope'
 import type { Project } from '../../src/lib/types'
 import { putCurrentWorkspaceFixtureV1 } from '../helpers/current-workspace'
 import { finalizeCurrentFixtureV1 } from '../helpers/current-resource-identity'
+
+prepareLanguageSwitches()
 
 const now = 1_700_000_000_000
 const targetText = '林舟再次获得潮汐钥匙。'
@@ -143,6 +157,61 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
 
   afterEach(() => {
     db.close()
+    setLang('zh-CN')
+    window.history.replaceState(null, '', '/')
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
+  it.each(SUPPORTED_LOCALES)('%s freezes actual audit instructions before an asynchronous boundary, without changing authority or retry count', async locale => {
+    vi.stubEnv('DEV', true)
+    window.history.replaceState(null, '', '/?i18nPreview=1')
+    setLang(locale)
+    const fixture = await seedConsistencyProject()
+    let calls = 0
+    let system = ''
+    const input = runInput(fixture, async messages => {
+      calls++
+      system = messages[0].content
+      const contextText = registeredContextTranslator(locale)
+      expect(messages[1].content).toContain(contextText('heldHeading'))
+      expect(messages[1].content).toContain(contextText('ledgerHeading'))
+      expect(messages[1].content).toContain(contextText('ledgerGain'))
+      expect(getLang()).toBe(locale === 'it' ? 'es' : 'it')
+      return '{"findings":[]}'
+    }, { onDurableBoundary: async boundary => {
+      if (boundary === 'context.assembled') setLang(locale === 'it' ? 'es' : 'it')
+    } })
+    // No explicit locale: the public service must capture it before its first await.
+    const result = await runDurableConsistencyAuditV1(input)
+    expect(calls).toBe(1)
+    expect(system).toContain(translateProseGeneration(locale, 'consistencyFocusDeep'))
+    if (locale !== 'zh-CN') expect(system).not.toMatch(/\p{Script=Han}/u)
+    const contract = JSON.parse(result.snapshot.run.contractJson!)
+    expect(contract.permissions.writeTargets).toEqual([])
+    expect(contract.budget.maxModelCalls).toBe(1)
+    const binding = {
+      version: 1, adapterVersion: 'chapter-consistency-audit-durable-v6', requestSettings: null,
+      provider: 'openai', model: 'test-consistency-model', mode: 'deep',
+      ...(locale === 'zh-CN' ? {} : { instructionBinding: { locale, sourceHash: PROSE_GENERATION_SOURCE_HASH, registeredContextSourceHash: REGISTERED_CONTEXT_SOURCE_HASH, promptVersion: CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } }),
+    }
+    expect(contract.runtimeBindingHash).toBe(await hashCanonicalValue(binding))
+    expect(result.snapshot.projection.state).toBe('completed')
+    expect(result.snapshot.projection.memorySettlement?.state).toBe('settled')
+    const before = JSON.stringify(result.candidate)
+    setLang(locale)
+    const read = await readLatestConsistencyAgentRun({ projectId: fixture.project.id!, chapterId: fixture.targetChapterId })
+    expect(JSON.stringify(read?.candidate)).toBe(before)
+    expect(calls).toBe(1)
+  })
+
+  it('rejects an unsupported instruction locale before allocating a Run or invoking a callback', async () => {
+    const fixture = await seedConsistencyProject()
+    const call = vi.fn(async () => '{"findings":[]}')
+    const before = await db.agentRuns.count()
+    await expect(runDurableConsistencyAuditV1(runInput(fixture, call, { locale: 'invalid' as never }))).rejects.toThrow('I18N_UNSUPPORTED_LOCALE')
+    expect(await db.agentRuns.count()).toBe(before)
+    expect(call).not.toHaveBeenCalled()
   })
 
   it('一次 Deep Audit 形成 ContextManifest、候选检查点、终态验收和原子记忆结算', async () => {
@@ -309,6 +378,154 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     expect(await db.agentRuns.count()).toBe(0)
   })
 
+  it.each(Object.entries(acquisitionCases))('%s reaches both zero-token background checks and the registered durable audit', async (language, row) => {
+    const fixture = await seedConsistencyProject()
+    const text = row.positive[0], html = `<p>${text}</p>`
+    await db.chapters.update(fixture.targetChapterId, { content: html })
+    await db.itemLedger.where('projectId').equals(fixture.project.id!).modify({ itemName: row.item, heldByName: 'Alice' })
+    const budget = new AgentTeamBudgetTracker('economy')
+    const background = await runBackgroundConsistencyAgent({ projectId: fixture.project.id!, chapterId: fixture.targetChapterId,
+      chapterTitle: 'Native acquisition', worldGroupId: null, chapterContent: html, budget })
+    expect(background.findings).toHaveLength(1)
+    expect(background.findings[0]).toMatchObject({ severity: 'risk', quote: text })
+    expect(budget.snapshot()).toMatchObject({ calls: 0, usedTokens: 0 })
+    expect(background.context.inputTokens).toBe(0)
+    const call = vi.fn(async () => '{"findings":[]}')
+    const result = await runDurableConsistencyAuditV1(runInput(fixture, call, {
+      locale: language as keyof typeof acquisitionCases, chapterContent: html,
+    }))
+    expect(call).toHaveBeenCalledOnce()
+    expect(result.candidate.findings).toEqual(background.findings)
+    expect(result.snapshot.projection.state).toBe('completed')
+    expect(result.snapshot.contract.permissions.writeTargets).toEqual([])
+    const saved = await readLatestConsistencyAgentRun({ projectId: fixture.project.id!, chapterId: fixture.targetChapterId })
+    expect(saved?.candidate.findings).toEqual(background.findings)
+    expect((await db.chapters.get(fixture.targetChapterId))!.content).toBe(html)
+  })
+
+  it.each(SUPPORTED_LOCALES)('%s finding identities survive registered backup/import without carrying audit authority', async locale => {
+    const fixture = await seedConsistencyProject()
+    const call = vi.fn(async () => '{"findings":[]}')
+    const result = await runDurableConsistencyAuditV1(runInput(fixture, call, { locale }))
+    const original = result.candidate.findings.find(finding => finding.systemText)!
+    expect(original).toBeDefined()
+    const inspected = inspectConsistencyFindingMessagesV1(original)
+    expect(inspected.state).toBe('system')
+    if (inspected.state !== 'system') throw new Error('Expected a deterministic system identity')
+    const displayed = consistencyFindingMessageParts(locale, inspected.messages.reason)
+    const sourceEvent = await db.agentEvents.get(result.run.event.id!)
+    const backup = await exportProjectJSON(fixture.project.id!)
+    expect(backup.agentEvents.map(event => event.payload)).toContain(sourceEvent!.payload)
+    const importedId = await importProjectJSON(backup)
+    const imported = (await db.agentEvents.where('projectId').equals(importedId).toArray()).find(event => event.kind === 'candidate' && event.payload.includes('consistency-agent'))!
+    const restored = JSON.parse(imported.payload).findings.find((finding: { systemText?: unknown }) => finding.systemText)
+    expect(restored).toEqual(original)
+    const restoredIdentity = inspectConsistencyFindingMessagesV1(restored)
+    expect(restoredIdentity.state).toBe('system')
+    if (restoredIdentity.state !== 'system') throw new Error('Expected the same display identity')
+    expect(consistencyFindingMessageParts(locale, restoredIdentity.messages.reason)).toEqual(displayed)
+    const importedRun = (await db.agentRuns.where('projectId').equals(importedId).toArray())[0]
+    expect(importedRun.status).not.toBe('completed')
+    expect(importedRun.terminalReceiptHash).toBeNull()
+    const importedScope = await resolveScopeLike(importedId)
+    const rebound = await readAgentRunV1(importedScope, importedRun.id!)
+    expect(rebound.events.some(event => event.type === 'verification.staled' && event.payload.reason === 'project-import-scope-rebound')).toBe(true)
+    const importedChapter = (await db.chapters.where('projectId').equals(importedId).toArray()).find(chapter => chapter.title === '第二章 重逢')!
+    expect(await readLatestConsistencyAgentRun({ projectId: importedId, chapterId: importedChapter.id! })).toBeNull()
+    expect(await db.agentEvents.get(sourceEvent!.id!)).toEqual(sourceEvent)
+    expect(await db.chapters.get(fixture.targetChapterId)).toMatchObject({ content: targetHtml })
+    expect(call).toHaveBeenCalledOnce()
+  })
+
+  it.each(SUPPORTED_LOCALES)('%s checkpoint recovery preserves original report and instruction binding after language changes', async locale => {
+    const fixture = await seedConsistencyProject()
+    const call = vi.fn(async () => '{"findings":[]}')
+    await expect(runDurableConsistencyAuditV1(runInput(fixture, call, {
+      locale, onDurableBoundary: boundary => { if (boundary === 'candidate.checkpoint') throw new Error('SYNTHETIC_INTERRUPTION') },
+    }))).rejects.toThrow('SYNTHETIC_INTERRUPTION')
+    expect(call).toHaveBeenCalledOnce()
+    const checkpoint = await db.agentRunCheckpoints.orderBy('id').last()
+    const original = JSON.parse(checkpoint!.resumePayloadJson!)
+    const run = await db.agentRuns.get(checkpoint!.runId)
+    const originalContract = run!.contractJson
+    const resumeCall = vi.fn(async () => '{"findings":[]}')
+    const recovered = await runDurableConsistencyAuditV1(runInput(fixture, resumeCall, { locale: locale === 'fr' ? 'de' : 'fr' }))
+    expect(resumeCall).not.toHaveBeenCalled()
+    expect(recovered.candidate).toEqual(original)
+    expect(recovered.snapshot.run.contractJson).toBe(originalContract)
+    expect(recovered.reusedCheckpoint).toBe(true)
+    expect(recovered.snapshot.projection.state).toBe('completed')
+    expect(await db.agentRuns.count()).toBe(1)
+  })
+
+  it('concurrent language choices share the first author-started request instead of duplicating model calls', async () => {
+    const fixture = await seedConsistencyProject()
+    let release!: () => void
+    const gate = new Promise<void>(resolve => { release = resolve })
+    let entered!: () => void
+    const callbackEntered = new Promise<void>(resolve => { entered = resolve })
+    const firstCall = vi.fn(async (messages: Parameters<Parameters<typeof runDurableConsistencyAuditV1>[0]['call']>[0]) => {
+      expect(messages[0].content).toContain(translateProseGeneration('fr', 'consistencyFocusDeep'))
+      entered()
+      await gate
+      return '{"findings":[]}'
+    })
+    const secondCall = vi.fn(async () => '{"findings":[]}')
+    const first = runDurableConsistencyAuditV1(runInput(fixture, firstCall, { locale: 'fr' }))
+    const second = runDurableConsistencyAuditV1(runInput(fixture, secondCall, { locale: 'es' }))
+    try {
+      await Promise.race([callbackEntered, Promise.all([first, second]).then(() => { throw new Error('Expected a pending model callback') })])
+    } finally { release() }
+    const [left, right] = await Promise.all([first, second])
+    expect(firstCall).toHaveBeenCalledOnce()
+    expect(secondCall).not.toHaveBeenCalled()
+    expect(left.snapshot.run.id).toBe(right.snapshot.run.id)
+    expect(await db.agentRuns.count()).toBe(1)
+  })
+
+  it('reserves the first language while its resources are still loading, before any Run allocation', async () => {
+    const fixture = await seedConsistencyProject()
+    const prepare = proseGenerationLocale.prepareProseGenerationLocale
+    let release!: () => void
+    const loading = new Promise<void>(resolve => { release = resolve })
+    const spy = vi.spyOn(proseGenerationLocale, 'prepareProseGenerationLocale').mockImplementation(async locale => {
+      if (locale === 'fr') await loading
+      return prepare(locale)
+    })
+    const firstCall = vi.fn(async (messages: Parameters<Parameters<typeof runDurableConsistencyAuditV1>[0]['call']>[0]) => {
+      expect(messages[0].content).toContain(translateProseGeneration('fr', 'consistencyFocusDeep'))
+      return '{"findings":[]}'
+    })
+    const secondCall = vi.fn(async () => '{"findings":[]}')
+    const first = runDurableConsistencyAuditV1(runInput(fixture, firstCall, { locale: 'fr' }))
+    const second = runDurableConsistencyAuditV1(runInput(fixture, secondCall, { locale: 'es', chapterContent: `<div>${targetText}</div>` }))
+    const requestedLocales = spy.mock.calls.map(([locale]) => locale)
+    let runsBeforeReady = -1
+    try { runsBeforeReady = await db.agentRuns.count() } finally { release() }
+    const [left, right] = await Promise.all([first, second])
+    expect(requestedLocales).toEqual(['fr']); expect(runsBeforeReady).toBe(0)
+    expect(firstCall).toHaveBeenCalledOnce(); expect(secondCall).not.toHaveBeenCalled()
+    expect(left.snapshot.run.id).toBe(right.snapshot.run.id)
+    expect(await db.agentRuns.count()).toBe(1)
+  })
+
+  it('releases a shared failed locale preparation so an explicit retry can start without a phantom Run', async () => {
+    const fixture = await seedConsistencyProject()
+    const failure = new Error('SYNTHETIC_LOCALE_LOAD_FAILURE')
+    const prepare = vi.spyOn(proseGenerationLocale, 'prepareProseGenerationLocale').mockRejectedValue(failure)
+    const call = vi.fn(async () => '{"findings":[]}')
+    const first = runDurableConsistencyAuditV1(runInput(fixture, call, { locale: 'fr' }))
+    const second = runDurableConsistencyAuditV1(runInput(fixture, call, { locale: 'es' }))
+    const failed = await Promise.allSettled([first, second])
+    expect(failed).toEqual([{ status: 'rejected', reason: failure }, { status: 'rejected', reason: failure }])
+    expect(prepare).toHaveBeenCalledOnce(); expect(call).not.toHaveBeenCalled()
+    expect(await db.agentRuns.count()).toBe(0)
+    prepare.mockRestore()
+    const retry = await runDurableConsistencyAuditV1(runInput(fixture, call, { locale: 'fr' }))
+    expect(call).toHaveBeenCalledOnce(); expect(retry.snapshot.projection.state).toBe('completed')
+    expect(await db.agentRuns.count()).toBe(1)
+  })
+
   it('长正文不再受 Fast Guard 旧配额拒绝，完整交付且保留原稿', async () => {
     const fixture = await seedConsistencyProject()
     const longHtml = `<p>${'资源每次消耗都需要核对。'.repeat(6000)}</p>`
@@ -330,8 +547,11 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     let calls = 0
     let release!: () => void
     const gate = new Promise<void>(resolve => { release = resolve })
+    let entered!: () => void
+    const callbackEntered = new Promise<void>(resolve => { entered = resolve })
     const first = runDurableConsistencyAuditV1(runInput(fixture, async () => {
       calls += 1
+      entered()
       await gate
       return JSON.stringify({ findings: [] })
     }))
@@ -339,8 +559,9 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
       calls += 1
       return JSON.stringify({ findings: [] })
     }))
-    await viWaitUntil(() => calls === 1)
-    release()
+    try {
+      await Promise.race([callbackEntered, Promise.all([first, second]).then(() => { throw new Error('Expected a pending model callback') })])
+    } finally { release() }
     const [left, right] = await Promise.all([first, second])
     expect(calls).toBe(1)
     expect(left.snapshot.run.id).toBe(right.snapshot.run.id)
@@ -398,11 +619,3 @@ describe('MEMORY-CLOSE-1 · 显式一致性审计的 durable Harness 闭环', ()
     })).toBeNull()
   })
 })
-
-async function viWaitUntil(predicate: () => boolean): Promise<void> {
-  const deadline = Date.now() + 2_000
-  while (!predicate()) {
-    if (Date.now() > deadline) throw new Error('等待 single-flight 调用超时')
-    await new Promise(resolve => setTimeout(resolve, 0))
-  }
-}

@@ -1,3 +1,6 @@
+import { useTranslation } from '../../i18n'
+import { worldFieldUiTranslator } from '../../i18n/world-field-ui'
+import { worldHumanityPanelFields } from '../../i18n/world-panel-presentation'
 import { inputAreaLayoutV1, worldviewInputAreaFieldV1 } from '../../lib/input-area-layout'
 import ScopedWorldAuthoringBoundary from '../world-group/ScopedWorldAuthoringBoundary'
 import { useScopedWorldviewReadback } from '../../hooks/useScopedWorldviewReadback'
@@ -30,16 +33,7 @@ interface FieldMeta {
   hint?: string
 }
 
-const FIELDS: FieldMeta[] = [
-  { key: 'races',     field: 'races',                  emoji: '🧬', label: '种族与民族',     description: '不同种族 / 民族的特征、能力、历史与关系' },
-  { key: 'factions',  field: 'factionLayout',          emoji: '⚔',  label: '势力分布',       description: '主要势力（门派 / 朝廷 / 商会 / 党派……）的格局和敌友关系' },
-  { key: 'cities',    field: 'regionDimensions',       emoji: '🏰', label: '城池重镇',       description: '核心城市、军事重镇、商业都会的分布与格局' },
-  { key: 'politics',  field: 'politicsOverview',       emoji: '🏛', label: '政治制度',       description: '政体、官制、法律、军事、外交、权力主体与阶层结构' },
-  { key: 'economy',   field: 'economyOverview',        emoji: '💰', label: '经济制度',       description: '货币、税赋、贸易、产业、资源分配与主要经济参与者' },
-  { key: 'culture',   field: 'cultureOverview',        emoji: '🎭', label: '文化制度',       description: '语言、宗教、教育、礼仪、节庆、艺术、习俗与禁忌' },
-  { key: 'conflicts', field: 'internalConflicts',      emoji: '🔥', label: '矛盾冲突',       description: '社会内在矛盾 / 阶级冲突 / 个体与集体冲突 / 与外部世界的张力' },
-  { key: 'items',     field: 'itemDesign',             emoji: '🗡', label: '道具与器物',     description: '武器 / 法器 / 工具 / 科技装备……物品的来源、品级、规则', hint: '这里写物品体系概述；具体道具在下方「📚 道具与器物 · 具体词条」逐条管理，主角实际获得与消耗的物品由创作区「🎒 物品栏」追踪。' },
-]
+const FIELDS: FieldMeta[] = worldHumanityPanelFields('zh-CN')
 export const WORLDVIEW_HUMANITY_AGENT_FIELDS = FIELDS.map(field => field.field)
 
 // 每个方面(子页) → 其专属词条分类(builtInKey)。下方只显示该方面对应的词条。
@@ -70,6 +64,8 @@ export default function WorldviewHumanityPanel({ project, resizableInputs = fals
 }
 
 function ScopedHumanityPanel({ project, activeGroupId, resizableInputs = false, confirmedLocalSaves = false }: Props & { activeGroupId: number | null }) {
+  const { lang } = useTranslation(), t=worldFieldUiTranslator(lang)
+  const fields=worldHumanityPanelFields(lang)
   const compact = useWorldSettingsLayout()
   const { worldview, saveWorldview, loadedScope, activeWorldGroupId, loading, loadError, localSaveWitnesses } = useWorldviewStore()
   const { authorScope, reloadCurrent } = useScopedWorldviewReadback(project, activeGroupId)
@@ -133,13 +129,11 @@ function ScopedHumanityPanel({ project, activeGroupId, resizableInputs = false, 
       {!compact && <div className="pb-4 border-b border-border/40 px-6 pt-4 shrink-0">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            🏛️ 人文环境与社会
-          </h2>
+            {t('humanityTitle')}</h2>
           {project.enableMultiWorld && <WorldGroupSwitcher />}
         </div>
         <p className="text-xs text-text-muted mt-0.5">
-          定义世界的种族、势力、政经文化与社会矛盾。如需声明真实与幻想的规则，请前往「⚖️ 真实与幻想」面板。
-        </p>
+          {t('humanityIntro')}</p>
         {/* 词条搜索:跨本面板所有方面,点结果跳到对应子页 */}
         <div className="mt-3 max-w-xl">
           <CodexSearchBar scope={authorScope} worldGroupId={targetWorldGroupId}
@@ -164,7 +158,7 @@ function ScopedHumanityPanel({ project, activeGroupId, resizableInputs = false, 
       <div className={compact ? 'lf-world-columns flex-1 min-h-0' : 'flex flex-1 overflow-hidden'}>
         {/* ── 左侧导航 ── */}
         <nav className="w-max min-w-32 max-w-44 flex-shrink-0 border-r border-border overflow-y-auto py-4 pr-1">
-          {FIELDS.map(f => {
+          {fields.map(f => {
             const isActive = f.key === activeKey
             const isFieldStreaming = streamingKeys.has(f.key)
             const hasPendingCandidate = pendingPanelKey === f.key
@@ -184,8 +178,8 @@ function ScopedHumanityPanel({ project, activeGroupId, resizableInputs = false, 
                 )}
                 {hasPendingCandidate && !isFieldStreaming && (
                   <span
-                    aria-label={`${f.label}有待确认候选`}
-                    title="有待确认候选"
+                    aria-label={t('pendingField',{label:f.label})}
+                    title={t('pendingIndicator')}
                     className="w-2 h-2 rounded-full bg-warning shrink-0"
                   />
                 )}
@@ -196,7 +190,7 @@ function ScopedHumanityPanel({ project, activeGroupId, resizableInputs = false, 
 
         {/* ── 右侧：所有字段同时渲染，hidden 控制显示 ── */}
         <div className={compact ? 'lf-world-content overflow-y-auto' : 'flex-1 min-w-0 overflow-y-auto p-6'}>
-          {compact && <WorldSettingsToolbar title={`${FIELDS.find(field => field.key === activeKey)?.emoji ?? ''} ${FIELDS.find(field => field.key === activeKey)?.label ?? ''}`}
+          {compact && <WorldSettingsToolbar title={`${fields.find(field => field.key === activeKey)?.emoji ?? ''} ${fields.find(field => field.key === activeKey)?.label ?? ''}`}
             actions={project.enableMultiWorld && <WorldGroupSwitcher />}
             search={<CodexSearchBar compact scope={authorScope} worldGroupId={targetWorldGroupId}
               categoryKeys={[...new Set([...Object.values(HUMANITY_CODEX_KEYS).flat().filter(Boolean), 'humSociety'] as string[])]}
@@ -206,7 +200,7 @@ function ScopedHumanityPanel({ project, activeGroupId, resizableInputs = false, 
                 if (sub) setActiveKey(sub)
               }} />}
           />}
-          {FIELDS.map(f => (
+          {fields.map(f => (
             <div key={f.key} className={activeKey === f.key ? '' : 'hidden'}>
               {/* 全貌（上）：现有字段本身就是这个方面的整体概述，带 AI 生成 */}
               <HumanityFieldEditor
@@ -234,17 +228,17 @@ function ScopedHumanityPanel({ project, activeGroupId, resizableInputs = false, 
               {/* 词条（下）：在全貌之下,把"本方面"细化为一个个具体条目(只显示对应那一类,可打星) */}
               {HUMANITY_CODEX_KEYS[f.key] && (
                 <div className="mt-6">
-                  <h3 className="text-sm font-semibold text-text-primary mb-1">📚 {f.label} · 具体词条</h3>
-                  <p className="text-xs text-text-muted mb-3">在上面写完整体「全貌」后，这里把「{f.label}」逐条细化登记，可自定义字段、打重要度星级，并进入 AI 生成上下文。</p>
+                  <h3 className="text-sm font-semibold text-text-primary mb-1">{t('fieldEntriesTitle',{label:f.label})}</h3>
+                  <p className="text-xs text-text-muted mb-3">{t('fieldEntriesHelp',{label:f.label})}</p>
                   <CodexPanel
                     project={project}
                     fixedCategoryKeys={HUMANITY_CODEX_KEYS[f.key]}
                     extractionSourceText={values[f.key] ?? ''}
                     embedded
                   />
-                {f.key === 'politics' && legacyExists(['humSociety']) && <section aria-label="旧版政经文化词条" className="mt-4 space-y-2">
-                <h3 className="text-sm font-semibold">旧版政经文化词条</h3>
-                <p className="text-xs text-text-muted">保留的旧词条可在此维护。新增设定请使用上方对应分类。</p>
+                {f.key === 'politics' && legacyExists(['humSociety']) && <section aria-label={t('legacySocietyTitle')} className="mt-4 space-y-2">
+                <h3 className="text-sm font-semibold">{t('legacySocietyTitle')}</h3>
+                <p className="text-xs text-text-muted">{t('legacySocietyHelp')}</p>
                 <CodexPanel project={project} fixedCategoryKeys={['humSociety']} embedded existingOnly />
               </section>}
               </div>

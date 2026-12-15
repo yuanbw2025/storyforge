@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useLocation } from 'react-router';
 import { clearCommunityRoomEntry, readCommunityRoomEntry } from '../../lib/community/room-entry';
 import { useEffect, useState } from "react";
@@ -32,7 +34,7 @@ export default function AuthorPlayer({
   const worldGroupId = selectedRoom ? selectedRoom.worldGroupId : persistedRoom?.key === roomKey ? persistedRoom.worldGroupId : null;
   const [releases, setReleases] = useState<ProductRelease[]>([]),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useSfProjectMessageState('');
   useEffect(() => {
     if (!roomKey || sessionId == null) return;
     let active = true;
@@ -63,20 +65,19 @@ export default function AuthorPlayer({
           if (active) setReleases(v);
         })
         .catch((e) => {
-          if (active) setError(String(e));
+          if (active) setError(preserveSfProjectMessage(e, String(e), "string"));
         });
     return () => {
       active = false;
     };
-  }, [scope]);
+  }, [scope, setError]);
   if (!scope || !project)
     return (
       <>
         <section className="lf-paper">
-          <h3>开始一场冒险</h3>
+          <h3><SfProjectMessage id="/source_dd19c271323341d81cad647a" /></h3>
           <p>
-            可从作品库选择自己的已发布战役，或直接游玩下面的社区作品。每场冒险单独保存，不必先创建世界。
-          </p>
+            <SfProjectMessage id="/source_380aeb76333dd5ef196ca949" /></p>
         </section>
         <TtrpgCommunityPage embedded />
       </>
@@ -85,8 +86,8 @@ export default function AuthorPlayer({
     <>
       {error && <p role="alert">{error}</p>}
       <section className="lf-paper">
-        <h3>从战役版本开新团</h3>
-        <p>新开团会创建独立存档；已有团局在下方继续。</p>
+        <h3><SfProjectMessage id="/source_b1586c3d2a4cd6726e804695" /></h3>
+        <p><SfProjectMessage id="/source_6e441862387b9be53fe34680" /></p>
         {releases.map((r) => (
           <button
             key={r.id}
@@ -101,15 +102,13 @@ export default function AuthorPlayer({
                 title: `${r.label} · 新团局`,
               })
                 .then((s) => onSession(s.id!))
-                .catch((e) => setError(String(e)))
+                .catch((e) => setError(preserveSfProjectMessage(e, String(e), "string")))
                 .finally(() => setBusy(false));
             }}
-          >
-            {r.label} · v{r.version} 开新团
-          </button>
+          ><SfProjectMessage id="/source_52cb834c0774976a3a592217" params={{p0: (r.label), p1: (r.version)}} /></button>
         ))}
         {!releases.length && (
-          <p>尚无已发布版本。已通过检查的制作预览也可从“检查与试玩”进入。</p>
+          <p><SfProjectMessage id="/source_86617e367931dc5476c5ee57" /></p>
         )}
       </section>
       <div className="ttrpg-runtime">

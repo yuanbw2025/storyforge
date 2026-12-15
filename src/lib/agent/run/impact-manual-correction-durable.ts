@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import { adoptionTransactionTablesV1 } from '../../registry/adopt'
@@ -167,7 +168,7 @@ export async function readImpactManualCorrectionTargetV1(input: {
   const spec = getTableSpec(input.target.table)
   const record = await spec.table.get(input.target.recordId) as Record<string, unknown> | undefined
   if (!record || !await assertRecordInScope(input.scope, input.target.table, record)) {
-    throw new Error('人工修正目标不存在或不属于当前 World/Work。')
+    throw new SfProjectCopyError("/source_3e2b121bfc16dc8a03eb13a6", '人工修正目标不存在或不属于当前 World/Work。')
   }
   const body = targetStateBody(record)
   const hash = await Dexie.waitFor(hashCanonicalValue({
@@ -188,7 +189,7 @@ function isHash(value: unknown): value is string {
 }
 
 function parseBaseline(value: unknown): ImpactManualCorrectionBaselineV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('人工修正检查点基线无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_bfcccb587a22aa8e441a8b96", '人工修正检查点基线无效。')
   const row = value as Record<string, any>
   if (
     row.version !== 1
@@ -202,7 +203,7 @@ function parseBaseline(value: unknown): ImpactManualCorrectionBaselineV1 {
     || !isHash(row.contextManifestHash)
     || (row.completionPostStateHash !== undefined
       && (!isHash(row.completionPostStateHash) || row.completionPostStateHash === row.targetPreStateHash))
-  ) throw new Error('人工修正检查点基线不完整。')
+  ) throw new SfProjectCopyError("/source_d94e7a553e7bd22a24b7797d", '人工修正检查点基线不完整。')
   if (
     row.plan.planHash !== row.handoff.planHash
     || row.plan.graphHash !== row.handoff.graphHash
@@ -210,7 +211,7 @@ function parseBaseline(value: unknown): ImpactManualCorrectionBaselineV1 {
     || row.target.table !== (row.handoff.action === 'review-source' ? 'chapters' : row.handoff.table)
     || !Number.isInteger(row.target.recordId)
     || !Number.isInteger(row.target.moduleRecordId)
-  ) throw new Error('人工修正检查点基线证据不一致。')
+  ) throw new SfProjectCopyError("/source_e633d0656d115bc8345030bb", '人工修正检查点基线证据不一致。')
   return row as ImpactManualCorrectionBaselineV1
 }
 
@@ -221,22 +222,22 @@ async function assertFrozenLineage(input: {
 }): Promise<void> {
   const { baseline, scope, snapshot } = input
   if (baseline.projectId !== scope.projectId) {
-    throw new Error('人工修正检查点不便携；项目导入后必须重新建立当前交接。')
+    throw new SfProjectCopyError("/source_9b5fec8d2614564e016967ff", '人工修正检查点不便携；项目导入后必须重新建立当前交接。')
   }
   if (
     snapshot.contract.lineage?.parent.runId !== baseline.handoff.reviewRunId
     || snapshot.contract.lineage.parent.receiptHash !== baseline.handoff.reviewReceiptHash
     || snapshot.contract.lineage.parent.artifactHash !== baseline.plan.planHash
-  ) throw new Error('人工修正 Run 的父复核 lineage 已损坏。')
+  ) throw new SfProjectCopyError("/source_3e9729eb4fd65040ca070ae6", '人工修正 Run 的父复核 lineage 已损坏。')
 
   const chapter = await db.chapters.get(baseline.handoff.sourceChapterId)
   if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('人工修正来源章节不存在或越界。')
+    throw new SfProjectCopyError("/source_8118b546fc1c0412e494563b", '人工修正来源章节不存在或越界。')
   }
   const correctsSourceChapter = baseline.target.table === 'chapters'
     && baseline.target.recordId === baseline.handoff.sourceChapterId
   if (!correctsSourceChapter && await Dexie.waitFor(hashChapterText(chapter.content ?? '')) !== baseline.handoff.sourceTextHash) {
-    throw new Error('人工修正期间来源正文已变化，旧完成证明不能继续。')
+    throw new SfProjectCopyError("/source_6900f107ec71f19f974a302f", '人工修正期间来源正文已变化，旧完成证明不能继续。')
   }
 
   const reviews = await readFrozenImpactAuthorReviewsV1({ scope, plan: baseline.plan })
@@ -246,7 +247,7 @@ async function assertFrozenLineage(input: {
     || latest.output.decision !== 'needs-manual-action'
     || latest.runId !== baseline.handoff.reviewRunId
     || latest.receiptHash !== baseline.handoff.reviewReceiptHash
-  ) throw new Error('人工修正引用的 needs-manual-action 已被覆盖或损坏。')
+  ) throw new SfProjectCopyError("/source_edcb458a04712b8f8b33e299", '人工修正引用的 needs-manual-action 已被覆盖或损坏。')
 
   const target = await resolveCurrentImpactHandoffTargetV2({ scope, handoff: baseline.handoff })
   if (
@@ -254,7 +255,7 @@ async function assertFrozenLineage(input: {
     || target.table !== baseline.target.table
     || target.recordId !== baseline.target.recordId
     || target.moduleRecordId !== baseline.target.moduleRecordId
-  ) throw new Error('人工修正目标已删除、越界或不再匹配原交接。')
+  ) throw new SfProjectCopyError("/source_a38405c16fb9ef16f0d00b2a", '人工修正目标已删除、越界或不再匹配原交接。')
 }
 
 async function readExisting(input: {
@@ -272,7 +273,7 @@ async function readExisting(input: {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, snapshot.run.id)
   if (!checkpoint) {
     if (input.allowIncompleteStart) return null
-    throw new Error('人工修正 Run 缺少可信 pre-state 检查点。')
+    throw new SfProjectCopyError("/source_e2a2b3772f8137c599a3f919", '人工修正 Run 缺少可信 pre-state 检查点。')
   }
   const baseline = parseBaseline(checkpoint.resumePayload)
   if (
@@ -280,7 +281,7 @@ async function readExisting(input: {
     || baseline.handoff.reviewReceiptHash !== input.handoff.reviewReceiptHash
     || baseline.handoff.itemId !== input.handoff.itemId
     || baseline.handoff.planHash !== input.handoff.planHash
-  ) throw new Error('人工修正 Run 与当前交接地址不一致。')
+  ) throw new SfProjectCopyError("/source_46ab681f62a1869e5eef6c71", '人工修正 Run 与当前交接地址不一致。')
   await assertFrozenLineage({ scope: input.scope, baseline, snapshot })
   if (snapshot.projection.state === 'completed') {
     const expectedPostStateHash = snapshot.projection.steps[IMPACT_MANUAL_CORRECTION_STEP_ID_V1]?.outputHash
@@ -294,7 +295,7 @@ async function readExisting(input: {
         runId: snapshot.run.id,
         reason: 'impact-manual-correction-target-changed-after-verification',
       })
-      throw new Error('人工修正完成证明已过期；目标在终验后再次变化，请返回来源重新规划。')
+      throw new SfProjectCopyError("/source_6f9724d5dce5efbf13655559", '人工修正完成证明已过期；目标在终验后再次变化，请返回来源重新规划。')
     }
   }
   return { snapshot, baseline, reused: true }
@@ -351,7 +352,7 @@ export async function beginImpactManualCorrectionV1(input: {
   }
 
   const current = await validateCurrentImpactHandoffV2(input)
-  if (!current) throw new Error('人工修正只能从当前可信 handoff 开始。')
+  if (!current) throw new SfProjectCopyError("/source_926efe2062f81892d1873f89", '人工修正只能从当前可信 handoff 开始。')
   const reviewRun = await readAgentRunV1(input.scope, current.review.runId)
   const targetPreStateHash = await hashImpactManualCorrectionTargetV1({
     scope: input.scope,
@@ -475,7 +476,7 @@ export async function completeImpactManualCorrectionV1(input: {
   input = { ...input, scope: structuredClone(input.scope), handoff: structuredClone(input.handoff) }
   const relation = await childRelation(input.handoff)
   const existing = await readExisting({ ...input, relation })
-  if (!existing) throw new Error('人工修正尚未建立 pre-state，不能验证完成。')
+  if (!existing) throw new SfProjectCopyError("/source_fbc16ddbb63963f71edcf54a", '人工修正尚未建立 pre-state，不能验证完成。')
   if (input.authority) {
     if (existing.snapshot.projection.lastSequence !== input.authority.expectedLastSequence) {
       throw new ImpactManualCorrectionConflictError('人工修正运行已推进。')
@@ -484,7 +485,7 @@ export async function completeImpactManualCorrectionV1(input: {
   }
   if (existing.snapshot.projection.state === 'completed' && existing.snapshot.projection.terminalReceiptHash) {
     const post = existing.snapshot.projection.steps[IMPACT_MANUAL_CORRECTION_STEP_ID_V1]?.outputHash
-    if (!post) throw new Error('人工修正完成 Run 缺少 post-state hash。')
+    if (!post) throw new SfProjectCopyError("/source_dfe3982a4fdcf81112cb55a4", '人工修正完成 Run 缺少 post-state hash。')
     if (input.authority && input.authority.expectedTargetHash !== post) throw new ImpactManualCorrectionConflictError('原已确认目标已变化。')
     return {
       snapshot: existing.snapshot,
@@ -496,7 +497,7 @@ export async function completeImpactManualCorrectionV1(input: {
   }
   let snapshot = existing.snapshot
   if (!['paused', 'recovering', 'running', 'verifying'].includes(snapshot.projection.state)) {
-    throw new Error(`人工修正 Run 当前为 ${snapshot.projection.state}，不能签发完成证明。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_ec49bae59677ed5df2f7dac0", `人工修正 Run 当前为 ${sfErrorP0}，不能签发完成证明。`, {p0: sfErrorP0}))(`${(snapshot.projection.state)}`)
   }
   const targetPostStateHash = await hashImpactManualCorrectionTargetV1({
     scope: input.scope,
@@ -506,7 +507,7 @@ export async function completeImpactManualCorrectionV1(input: {
     throw new ImpactManualCorrectionConflictError('原已确认目标已变化。')
   }
   if (targetPostStateHash === existing.baseline.targetPreStateHash) {
-    throw new Error('目标正式状态没有变化；仅导航、打开或更新时间变化不能算修正完成。')
+    throw new SfProjectCopyError("/source_fdbec11a39e0054581d2b77a", '目标正式状态没有变化；仅导航、打开或更新时间变化不能算修正完成。')
   }
   const step = snapshot.projection.steps[IMPACT_MANUAL_CORRECTION_STEP_ID_V1]
   // A pre-fix interrupted step already records its exact post-state. Otherwise
@@ -514,11 +515,11 @@ export async function completeImpactManualCorrectionV1(input: {
   const frozenPostStateHash = existing.baseline.completionPostStateHash
     ?? (step?.status === 'succeeded' ? step.outputHash : undefined)
   if (frozenPostStateHash && frozenPostStateHash !== targetPostStateHash) {
-    throw new Error('人工修正目标在完成确认后再次变化，不能用旧确认签发完成证明。')
+    throw new SfProjectCopyError("/source_ff6ecd0a892c3af1ef472266", '人工修正目标在完成确认后再次变化，不能用旧确认签发完成证明。')
   }
   if (!frozenPostStateHash) {
     if (snapshot.projection.state !== 'paused') {
-      throw new Error('人工修正中断状态缺少冻结 post-state，不能推断原完成意图。')
+      throw new SfProjectCopyError("/source_90e72de38b5f5bd1b7eb0cdd", '人工修正中断状态缺少冻结 post-state，不能推断原完成意图。')
     }
     const saved = await createAgentRunCheckpointV1({
       scope: input.scope,
@@ -545,7 +546,7 @@ export async function completeImpactManualCorrectionV1(input: {
   const completedStep = snapshot.projection.steps[IMPACT_MANUAL_CORRECTION_STEP_ID_V1]
   if (completedStep?.status === 'succeeded') {
     if (completedStep.outputHash !== targetPostStateHash) {
-      throw new Error('人工修正步骤的 post-state 与冻结完成意图不一致。')
+      throw new SfProjectCopyError("/source_186248694df2725a4e6da558", '人工修正步骤的 post-state 与冻结完成意图不一致。')
     }
   } else {
     snapshot = await appendAgentRunEventV1({
@@ -572,7 +573,7 @@ export async function completeImpactManualCorrectionV1(input: {
   await assertFrozenLineage({ scope: input.scope, baseline: existing.baseline, snapshot })
   if (await hashImpactManualCorrectionTargetV1({ scope: input.scope, target: existing.baseline.target })
     !== targetPostStateHash) {
-    throw new Error('人工修正目标在终验前再次变化，完成证明已停止。')
+    throw new SfProjectCopyError("/source_0484221c0d0cd483c84a6362", '人工修正目标在终验前再次变化，完成证明已停止。')
   }
   const receipt = await createVerificationReceiptV1({
     version: 1,
@@ -627,14 +628,14 @@ export async function completeImpactManualCorrectionV1(input: {
     async () => {
       const current = await readVerifiedAgentRunInTransactionV1(input.scope, snapshot.run.id)
       if (current.projection.lastSequence !== terminalSequence || current.projection.state !== 'verifying') {
-        throw new Error('人工修正终验状态已推进，请重新读取原完成确认。')
+        throw new SfProjectCopyError("/source_65f695eb227494121d947955", '人工修正终验状态已推进，请重新读取原完成确认。')
       }
       // Re-read after receipt hashing, under the same native write fence as the
       // accepted event. No author write can slip between this check and signing.
       await assertFrozenLineage({ scope: input.scope, baseline: existing.baseline, snapshot: current })
       if (await hashImpactManualCorrectionTargetV1({ scope: input.scope, target: existing.baseline.target })
         !== targetPostStateHash) {
-        throw new Error('人工修正目标在终验前再次变化，完成证明已停止。')
+        throw new SfProjectCopyError("/source_0484221c0d0cd483c84a6362", '人工修正目标在终验前再次变化，完成证明已停止。')
       }
       if (input.authority) await Dexie.Promise.resolve(input.authority.assertCommitAuthority())
       const accepted = await Dexie.Promise.resolve(appendAgentRunEventWithSettlementInTransactionV1({
@@ -670,9 +671,9 @@ export async function readCompletedImpactManualCorrectionV1(input: {
     !existing
     || existing.snapshot.projection.state !== 'completed'
     || !existing.snapshot.projection.terminalReceiptHash
-  ) throw new Error('人工修正尚无 fresh 完成证明，不能重新规划。')
+  ) throw new SfProjectCopyError("/source_c6b064e3969dd604f2733293", '人工修正尚无 fresh 完成证明，不能重新规划。')
   const targetPostStateHash = existing.snapshot.projection.steps[IMPACT_MANUAL_CORRECTION_STEP_ID_V1]?.outputHash
-  if (!targetPostStateHash) throw new Error('人工修正完成证明缺少目标 post-state。')
+  if (!targetPostStateHash) throw new SfProjectCopyError("/source_106fd98af6811afab72b274f", '人工修正完成证明缺少目标 post-state。')
   return {
     snapshot: existing.snapshot,
     receiptHash: existing.snapshot.projection.terminalReceiptHash,

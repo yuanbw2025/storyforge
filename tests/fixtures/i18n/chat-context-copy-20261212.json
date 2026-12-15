@@ -1,0 +1,388 @@
+{
+  "schema": "storyforge.i18n.chat-context-copy.v1",
+  "date": "2026-12-13",
+  "baseCommit": "358233001c91faa6ba4d2de265c0a1d295db64be",
+  "scope": {
+    "product": "Character Chat product development, fixed S3 request context presentation",
+    "entry": "Global setting -> existing actor/coordinator context and action/review requests -> exact retained request inspection",
+    "ownership": "Existing Work, runtime, source visibility, selection budgets, candidate/adoption and author content remain under original owners and handlers",
+    "registries": "Same CONTEXT_SOURCES declaration, permissions, fields, tables, schema and retries; only fixed context copy and the locale for rendering that same request are passed",
+    "language": "Store the captured instruction locale in non-Chinese context packets to reconstruct their exact original inputs after a setting change. Canonical V1/V2 policy strings remain exact; unknown policy IDs fail under the existing contract."
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "1bea124f856e4f19aac9b58889a36b67e893467916f54d8e8ac2ed5c43999e3c",
+    "rows": 78124,
+    "cells": 468744,
+    "changedForeignCells": 5,
+    "allOther468739CellsPreserved": true,
+    "changedKey": "/source_4fac1f5af128f6812481354f",
+    "reason": "Inherited policy placeholder is a whole instruction, not the selected fact. Preserve it once, then translate the separate runtime-fact extension."
+  },
+  "resources": {
+    "keys": 32,
+    "cells": 192,
+    "foreignControlChecks": 160,
+    "changes": [
+      {
+        "file": "src/lib/character-interaction/narrative-audience.ts",
+        "addedKeyReads": [
+          "/source_d8effc599b6b07c3eed75a8b",
+          "/source_9567bde7fb885a8e74016b9c"
+        ]
+      },
+      {
+        "file": "src/lib/character-interaction/coordinator-audience.ts",
+        "addedKeyReads": [
+          "/source_cb19f1efdb1b7acf7a2284d3"
+        ]
+      },
+      {
+        "file": "src/lib/character-interaction/source-unit-runtime.ts",
+        "addedKeyReads": [
+          "/source_cdef5141c0d9b7ce3e1d5c6b"
+        ]
+      },
+      {
+        "file": "src/lib/character-interaction/narrative-situations.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/character-interaction/history-selection.ts",
+        "addedKeyReads": [
+          "/source_05c7eaa4d665de7d8e6e5b34",
+          "/source_4fac1f5af128f6812481354f"
+        ]
+      },
+      {
+        "file": "src/lib/character-interaction/context-format.ts",
+        "addedKeyReads": [
+          "/source_059bd2d7d65c6d6d2b825bb9",
+          "/source_bd881dac19eba90fcf61e5a0",
+          "/source_6a068a46629eab8c4e131564",
+          "/source_f6e0d6919f8e55ded60f6a37",
+          "/source_1d879f71adc678fb41847e20",
+          "/source_78db469bfa449ec2605d2797",
+          "/source_c2d41037a7134ee443d60b8f",
+          "/source_71d10cbb57dfbc7b32f40fe8",
+          "/source_88a629ca14f7001e0d1a1a14",
+          "/source_f8f18b51b867601a5872587b",
+          "/source_91741a94e2ae1808d9c95331",
+          "/source_fc71bacb53f4ad6703d98159",
+          "/source_f8f18b51b867601a5872587b",
+          "/source_2b18451e8ad0c01dc38004b4",
+          "/source_16112241f8f800e6866ea749",
+          "/source_c06ce0fd3998a5c9925bffec",
+          "/source_06e5d7bc8d59b68e1606e716",
+          "/source_f8f18b51b867601a5872587b",
+          "/source_f95367fe69f86b10e67dcc02",
+          "/source_f8f18b51b867601a5872587b",
+          "/source_5b6cae9abad8c04b732ff224",
+          "/source_94509fc6894a50b88496dac3",
+          "/source_e0bb4aea3316fcc04fed67a7",
+          "/source_c0f55c0b9e1cbd7f53134449"
+        ]
+      },
+      {
+        "file": "src/lib/character-interaction/coordinator-selection.ts",
+        "addedKeyReads": [
+          "/source_0780be09c79f916c44351854",
+          "/source_12e02f90691c44d610176029",
+          "/source_50edd473c5b4419c16bef523",
+          "/source_d4ad5cfe37ac195bad67bb0e"
+        ]
+      },
+      {
+        "file": "src/lib/character-interaction/history-coordinator-context.ts",
+        "addedKeyReads": [
+          "/source_0780be09c79f916c44351854"
+        ]
+      },
+      {
+        "file": "src/lib/character-interaction/context-selection.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/character-interaction/history-actor-context.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/character-interaction/runtime.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/registry/context-sources.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/character-interaction/harness.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/character-interaction/situation-harness.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/character-interaction/context-reader-version.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/character-interaction/context-inspector.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/character-interaction/action-choice-harness.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/character-interaction/action-choice-evidence.ts",
+        "addedKeyReads": []
+      },
+      {
+        "file": "src/lib/character-interaction/coordinator-dialogue.ts",
+        "addedKeyReads": [
+          "/source_a5835b89646a824ee2cae3f1"
+        ]
+      }
+    ],
+    "masterRows": 78124,
+    "masterChanged": true,
+    "changedForeignCells": 5,
+    "allOtherCellsPreserved": true,
+    "missing": 0,
+    "fixedForeignHan": 0,
+    "wholeProjectAccepted": false
+  },
+  "runtimeResourceDifference": {
+    "changedRuntimeCells": 10,
+    "removedUnusedRuntimeCells": 30,
+    "removedChineseOnlyCells": 18,
+    "removedCompositeFrameCells": 12,
+    "removedKeys": [
+      "/source_2ded9ab9611f905d33245a0d",
+      "/source_7969d455cf6f29a5a15b8f49",
+      "/source_dd5d012f3be0261c5edf77bc",
+      "/source_6877a1fe777e95edd039bd94"
+    ],
+    "addedRuntimeKeys": 0,
+    "allOtherRuntimeCellsUnchanged": true
+  },
+  "checks": {
+    "uniqueEnglishRequestPath": 1,
+    "scope": "English selection, expression and situation review, then French setting with original English request inspection; negative packet-locale mismatch rejects without new model calls; no author/artifact mutation before original adoption",
+    "originalChineseInspectorCases": 2,
+    "nodeResourceCanonicalAndRoutingCases": 217,
+    "types": {
+      "targets": 20,
+      "isolatedBaselineDiagnostics": 0,
+      "currentDiagnostics": 0,
+      "newDiagnostics": 0
+    },
+    "lint": "zero warnings",
+    "resources": "App and player six-locale resources and matching placeholders/controls pass",
+    "realModelCalls": 0,
+    "browserWindows": 0
+  },
+  "reviewEvidence": [
+    "tests/fixtures/i18n/chat-context-consumer-review-20261212.json",
+    "tests/fixtures/i18n/chat-context-dependency-review-20261212.json"
+  ],
+  "sources": [
+    {
+      "path": "src/lib/character-interaction/narrative-audience.ts",
+      "sha256": "e99494e96d526b98b2136b41f2e6fa43d61e3d839c7e5e49ceb43f2f32242e37",
+      "addedKeyReads": [
+        "/source_d8effc599b6b07c3eed75a8b",
+        "/source_9567bde7fb885a8e74016b9c"
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/coordinator-audience.ts",
+      "sha256": "aae32ab7437f8c5c1467bccbbf66f2988aecd78f3cc5ae5206347e437d648030",
+      "addedKeyReads": [
+        "/source_cb19f1efdb1b7acf7a2284d3"
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/source-unit-runtime.ts",
+      "sha256": "1d033d0ee950c8856bcc0d15c35f72671b235a2dcf46208a31561c1787fad51b",
+      "addedKeyReads": [
+        "/source_cdef5141c0d9b7ce3e1d5c6b"
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-situations.ts",
+      "sha256": "14935c7c9a817b47fa2422234187edbe3d4c8686e44debb1616d751506d972be",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/character-interaction/history-selection.ts",
+      "sha256": "cb09f029ea67db81db317111a252a27559fa14a1be25a5c21d4de05bf9d88bbc",
+      "addedKeyReads": [
+        "/source_05c7eaa4d665de7d8e6e5b34",
+        "/source_4fac1f5af128f6812481354f"
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/context-format.ts",
+      "sha256": "42652b5d0ffd931e3073775cea2fa64f0f8aeaf546f89fa0a3136807c4b98813",
+      "addedKeyReads": [
+        "/source_059bd2d7d65c6d6d2b825bb9",
+        "/source_bd881dac19eba90fcf61e5a0",
+        "/source_6a068a46629eab8c4e131564",
+        "/source_f6e0d6919f8e55ded60f6a37",
+        "/source_1d879f71adc678fb41847e20",
+        "/source_78db469bfa449ec2605d2797",
+        "/source_c2d41037a7134ee443d60b8f",
+        "/source_71d10cbb57dfbc7b32f40fe8",
+        "/source_88a629ca14f7001e0d1a1a14",
+        "/source_f8f18b51b867601a5872587b",
+        "/source_91741a94e2ae1808d9c95331",
+        "/source_fc71bacb53f4ad6703d98159",
+        "/source_f8f18b51b867601a5872587b",
+        "/source_2b18451e8ad0c01dc38004b4",
+        "/source_16112241f8f800e6866ea749",
+        "/source_c06ce0fd3998a5c9925bffec",
+        "/source_06e5d7bc8d59b68e1606e716",
+        "/source_f8f18b51b867601a5872587b",
+        "/source_f95367fe69f86b10e67dcc02",
+        "/source_f8f18b51b867601a5872587b",
+        "/source_5b6cae9abad8c04b732ff224",
+        "/source_94509fc6894a50b88496dac3",
+        "/source_e0bb4aea3316fcc04fed67a7",
+        "/source_c0f55c0b9e1cbd7f53134449"
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/coordinator-selection.ts",
+      "sha256": "056e1b6f0401dc7629d7f99bd50b0bcae5f28591b2d5f5de35606497764352a9",
+      "addedKeyReads": [
+        "/source_0780be09c79f916c44351854",
+        "/source_12e02f90691c44d610176029",
+        "/source_50edd473c5b4419c16bef523",
+        "/source_d4ad5cfe37ac195bad67bb0e"
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/history-coordinator-context.ts",
+      "sha256": "aad371c81a6603ed23c6b5293522b1e79d1d411e366480f59cbe66160be2f942",
+      "addedKeyReads": [
+        "/source_0780be09c79f916c44351854"
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/context-selection.ts",
+      "sha256": "7048840e1a20d534253395921d0531086a0c0aa3aebc8cac40abaa1e35a9206e",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/character-interaction/history-actor-context.ts",
+      "sha256": "ee8beced90e220787ce78b5f67fadfd7a738d89d4611a38dec236081cf46c674",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/character-interaction/runtime.ts",
+      "sha256": "101d8a43902e74dec6b949bf8aa3acd29ae1420b8adfbd69bd3a748d63ba69e9",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "sha256": "7bcdb3d9247944b511681afd9e6228df7d33c223b4e5aaf0b133bac64661e805",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/character-interaction/harness.ts",
+      "sha256": "157ee09b2a2b2e5d8fc5f2b202da7bcc42f4edb3be22aa2fe801ebd75c459738",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/character-interaction/situation-harness.ts",
+      "sha256": "bf056833f89f8725f1432daf2c63c4f20e625095e736f0f30da9175e1e983e34",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/character-interaction/context-reader-version.ts",
+      "sha256": "d69775f2e2e031461a96fe96f1639bddba3b2eb8ec9de2e57fd803df4447a3ef",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/character-interaction/context-inspector.ts",
+      "sha256": "35a8221820278d94fa301facb78a36f3093e4f0a7b24e19cb3fc0742fc9147d8",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-harness.ts",
+      "sha256": "912c200a152a098d8990d260593c144839858f04676aa605403832f8a069e3ca",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-evidence.ts",
+      "sha256": "2cd16916aa1c9cb3c463e50bc66cfd44c28928bd361271f3a6645ba175a6629a",
+      "addedKeyReads": []
+    },
+    {
+      "path": "src/lib/character-interaction/coordinator-dialogue.ts",
+      "sha256": "af683f1240a0f749018c8527209957d23e8968e3f7ffb88e83daa9c2c137162c",
+      "addedKeyReads": [
+        "/source_a5835b89646a824ee2cae3f1"
+      ]
+    }
+  ],
+  "sourceCoverage": {
+    "scope": "Historical complete census plus exact changed-file inventory; unchanged native evidence hashed and reused",
+    "summary": {
+      "collectedSourceRows": 62990,
+      "coveredSourceRows": 51539,
+      "unresolvedSourceRows": 11451,
+      "retainedUnusedTranslationRows": 786,
+      "sourceOccurrences": 81403,
+      "boundOccurrences": 64832,
+      "retainedOriginalOccurrences": 1285,
+      "unresolvedOccurrences": 15286,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 23,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "nativeManifestReuse": {
+    "renewals": [
+      {
+        "path": "docs/roadmap/internationalization-novel-prompt-manifest.json",
+        "before": "0a3441d1fdca218ff242cbc33d45fe65e667e5d7e5acc25e6c7612fdf7f606b0",
+        "after": "8a5e942fb57de66604a124f30f3bfe747f4cd2210bb2e6d750955c5232ea8548",
+        "onlyDependencyChanged": "i18n/translations.json",
+        "allOtherMasterCellsPreserved": true,
+        "correctedForeignCells": 5
+      },
+      {
+        "path": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+        "before": "cc16958c4f7363e94df019e794085de887357a51ea80df61442e8f2caa88403d",
+        "after": "38826057e4f0c98007cd703f8862761cd37952860c2e7384834fff25bf2bd0fd",
+        "onlyDependencyChanged": "i18n/translations.json",
+        "allOtherMasterCellsPreserved": true,
+        "correctedForeignCells": 5
+      },
+      {
+        "path": "docs/roadmap/internationalization-world-rule-source-manifest.json",
+        "before": "a40a6cbe75aa37f1aabf817a87ca946f50955a287511f9aecd3f8838800400b2",
+        "after": "4ad08df9074b6d63765e97367224e2bfdc70b63ca66e6f6caa69c89c352e8c0f",
+        "onlyDependencyChanged": "i18n/translations.json",
+        "allOtherMasterCellsPreserved": true,
+        "correctedForeignCells": 5
+      }
+    ],
+    "masterHash": "1bea124f856e4f19aac9b58889a36b67e893467916f54d8e8ac2ed5c43999e3c",
+    "wholeProjectAccepted": false
+  },
+  "notes": [
+    "Complete old policy constants and 232 unrelated functions plus 40 variables retain exact bytes. Four pinned consumers were re-reviewed at their unchanged policy/schema/declaration scopes; canonical source bindings were actually reconciled.",
+    "Three retired Chinese-only runtime rows and one now-unused combined header/payload row are removed only from generated hosts; all master originals remain. Header and JSON payload are still rendered through the same context boundary.",
+    "Initial CLI-option and fixture-field errors were corrected; their old logs are preserved. Resource generation and checking were then run sequentially."
+  ],
+  "wholeProjectAccepted": false,
+  "integratedMain": false
+}

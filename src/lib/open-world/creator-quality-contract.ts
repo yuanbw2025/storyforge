@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductQualityGateReceiptStatusV1 } from '../types'
 import { isSha256Hash } from '../product-production/hash'
 
@@ -464,58 +466,58 @@ export interface TextOpenWorldCreatorQualityReceiptV1<T> {
   createdAt: number
 }
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-creator-quality-contract] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_b745742d3f035d7a8447fa75", `[text-open-world-creator-quality-contract] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail(`${label} 字段不符合合同:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_bed33038436238695fbf0a28",`${sfDetailP02} 字段不符合合同:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function text(value: unknown, label: string, maximum: number, minimum = 1): string {
-  if (typeof value !== 'string') fail(`${label} 必须是文本`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number, minimum = 1): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_fe9255bef01b796d0c62e1bb",`${sfDetailP03} 必须是文本`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (normalized.length < minimum || normalized.length > maximum) fail(`${label} 长度无效`)
+  if (normalized.length < minimum || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_1e9d5332a1b4f78522fe43b3",`${sfDetailP04} 长度无效`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
 
-function integer(value: unknown, label: string, minimum = 0): number {
-  if (!Number.isInteger(value) || Number(value) < minimum) fail(`${label} 无效`)
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum = 0): number {
+  if (!Number.isInteger(value) || Number(value) < minimum) fail(((sfDetailP05)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP05} 无效`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return Number(value)
 }
 
-function finiteNumber(value: unknown, label: string, minimum = 0): number {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum) fail(`${label} 无效`)
+function finiteNumber(value: unknown, label: string | SfProjectCopyFragment, minimum = 0): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum) fail(((sfDetailP06)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP06} 无效`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value
 }
 
-function hash(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !isSha256Hash(value)) fail(`${label} 不是SHA-256`)
+function hash(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !isSha256Hash(value)) fail(((sfDetailP07)=>new SfProjectCopyText("/source_8959fa700601c09ef45c0938",`${sfDetailP07} 不是SHA-256`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return value
 }
 
-function hashList(value: unknown, label: string, maximum = 10_000): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail(`${label} 无效`)
-  const rows = value.map((item, index) => hash(item, `${label}[${index}]`))
+function hashList(value: unknown, label: string | SfProjectCopyFragment, maximum = 10_000): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail(((sfDetailP08)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP08} 无效`,{p0:sfDetailP08}))(sfCopyParameter(label)))
+  const rows = value.map((item, index) => hash(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])))
   if (new Set(rows).size !== rows.length || [...rows].sort().some((item, index) => item !== rows[index])) {
-    fail(`${label} 必须唯一排序`)
+    fail(((sfDetailP09)=>new SfProjectCopyText("/source_40b3f1823e730e196222a55d",`${sfDetailP09} 必须唯一排序`,{p0:sfDetailP09}))(sfCopyParameter(label)))
   }
   return rows
 }
 
-function textList(value: unknown, label: string, maximumItems: number, maximumLength: number, minimumItems = 0): string[] {
-  if (!Array.isArray(value) || value.length < minimumItems || value.length > maximumItems) fail(`${label} 数量无效`)
-  const rows = value.map((item, index) => text(item, `${label}[${index}]`, maximumLength))
-  if (new Set(rows).size !== rows.length) fail(`${label} 不能重复`)
+function textList(value: unknown, label: string | SfProjectCopyFragment, maximumItems: number, maximumLength: number, minimumItems = 0): string[] {
+  if (!Array.isArray(value) || value.length < minimumItems || value.length > maximumItems) fail(((sfDetailP010)=>new SfProjectCopyText("/source_8e3231629b05b4c3482cf1b0",`${sfDetailP010} 数量无效`,{p0:sfDetailP010}))(sfCopyParameter(label)))
+  const rows = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), maximumLength))
+  if (new Set(rows).size !== rows.length) fail(((sfDetailP011)=>new SfProjectCopyText("/source_d02bd29b797e58f877f62b2f",`${sfDetailP011} 不能重复`,{p0:sfDetailP011}))(sfCopyParameter(label)))
   return rows
 }
 
@@ -553,14 +555,14 @@ function parseEnvironment(value: unknown): TextOpenWorldCreatorGrayboxEnvironmen
 }
 
 export function parseTextOpenWorldCreatorHardGateEvidenceV1(value: unknown): TextOpenWorldCreatorHardGateEvidenceV1 {
-  const row = record(value, 'hard gate evidence')
-  exactKeys(row, ['schema', 'version', 'build', 'governanceSnapshotHash', 'checks', 'evaluatedAt'], 'hard gate evidence')
+  const row = record(value, new SfProjectCopyText("/source_3709db487f77d17ea82750d6",'hard gate evidence'))
+  exactKeys(row, ['schema', 'version', 'build', 'governanceSnapshotHash', 'checks', 'evaluatedAt'], new SfProjectCopyText("/source_3709db487f77d17ea82750d6",'hard gate evidence'))
   if (row.schema !== 'storyforge.text-open-world-creator-hard-gate-evidence' || row.version !== 1
-    || !Array.isArray(row.checks) || row.checks.length < 1 || row.checks.length > 200) fail('hard gate evidence 身份或数量无效')
+    || !Array.isArray(row.checks) || row.checks.length < 1 || row.checks.length > 200) fail(new SfProjectCopyText("/source_1aa4f7425ce5035ea7b8a522",'hard gate evidence 身份或数量无效'))
   const checks = row.checks.map((value, index) => {
     const check = record(value, `checks[${index}]`)
     exactKeys(check, ['gateKey', 'label', 'passed', 'evidenceHashes'], `checks[${index}]`)
-    if (typeof check.passed !== 'boolean') fail(`checks[${index}].passed 无效`)
+    if (typeof check.passed !== 'boolean') fail(((sfDetailP012)=>new SfProjectCopyText("/source_ae9a681efeeb3ef19f705fa0",`checks[${sfDetailP012}].passed 无效`,{p0:sfDetailP012}))(sfCopyParameter(index)))
     return {
       gateKey: text(check.gateKey, `checks[${index}].gateKey`, 200),
       label: text(check.label, `checks[${index}].label`, 500),
@@ -569,7 +571,7 @@ export function parseTextOpenWorldCreatorHardGateEvidenceV1(value: unknown): Tex
     }
   })
   if (new Set(checks.map(check => check.gateKey)).size !== checks.length
-    || checks.some(check => !check.passed)) fail('hard gate evidence 不能包含重复或未通过硬门')
+    || checks.some(check => !check.passed)) fail(new SfProjectCopyText("/source_5edf221f2087aca748d3f17e",'hard gate evidence 不能包含重复或未通过硬门'))
   return {
     schema: 'storyforge.text-open-world-creator-hard-gate-evidence', version: 1,
     build: parseTextOpenWorldCreatorBuildBindingV1(row.build),
@@ -585,20 +587,20 @@ function parseHumanQualityChecks(value: unknown): TextOpenWorldCreatorHumanQuali
     'dialogueAndKnowledgeReviewed', 'mediaAndAccessibilityReviewed', 'issueListComplete',
   ] as const
   exactKeys(row, keys, 'humanChecks')
-  if (keys.some(key => row[key] !== true)) fail('所有人工质量检查必须明确确认')
+  if (keys.some(key => row[key] !== true)) fail(new SfProjectCopyText("/source_851203111c1e28504fff9ec3",'所有人工质量检查必须明确确认'))
   return row as unknown as TextOpenWorldCreatorHumanQualityChecksV1
 }
 
 export function parseTextOpenWorldCreatorSemanticDecisionEvidenceV1(value: unknown): TextOpenWorldCreatorSemanticDecisionEvidenceV1 {
-  const row = record(value, 'semantic decision evidence')
+  const row = record(value, new SfProjectCopyText("/source_5e94a1d8196b085778d82acf",'semantic decision evidence'))
   exactKeys(row, [
     'schema', 'version', 'build', 'reviews', 'waivers', 'humanChecks', 'authorNote',
     'decision', 'confirmedAt',
-  ], 'semantic decision evidence')
+  ], new SfProjectCopyText("/source_5e94a1d8196b085778d82acf",'semantic decision evidence'))
   if (row.schema !== 'storyforge.text-open-world-creator-semantic-decision-evidence' || row.version !== 1
     || !Array.isArray(row.reviews) || row.reviews.length !== 2
     || !Array.isArray(row.waivers)
-    || !['passed', 'passed-with-soft-waivers'].includes(String(row.decision))) fail('semantic decision 身份或基础字段无效')
+    || !['passed', 'passed-with-soft-waivers'].includes(String(row.decision))) fail(new SfProjectCopyText("/source_619971439d68749f4110635a",'semantic decision 身份或基础字段无效'))
   const reviews = row.reviews.map((value, index) => {
     const review = record(value, `reviews[${index}]`)
     exactKeys(review, [
@@ -606,7 +608,7 @@ export function parseTextOpenWorldCreatorSemanticDecisionEvidenceV1(value: unkno
     ], `reviews[${index}]`)
     if (!['balance', 'semantic'].includes(String(review.reviewKind)) || review.verdict !== 'pass'
       || !Number.isInteger(review.minimumScore) || Number(review.minimumScore) < 0 || Number(review.minimumScore) > 100) {
-      fail(`reviews[${index}] 无效`)
+      fail(((sfDetailP013)=>new SfProjectCopyText("/source_0331168d7718763797569671",`reviews[${sfDetailP013}] 无效`,{p0:sfDetailP013}))(sfCopyParameter(index)))
     }
     return {
       reviewKind: review.reviewKind as 'balance' | 'semantic',
@@ -616,7 +618,7 @@ export function parseTextOpenWorldCreatorSemanticDecisionEvidenceV1(value: unkno
       findingKeys: textList(review.findingKeys, `reviews[${index}].findingKeys`, 100, 200).sort(),
     }
   }).sort((left, right) => left.reviewKind.localeCompare(right.reviewKind))
-  if (reviews[0]?.reviewKind !== 'balance' || reviews[1]?.reviewKind !== 'semantic') fail('reviews 必须完整覆盖双评审')
+  if (reviews[0]?.reviewKind !== 'balance' || reviews[1]?.reviewKind !== 'semantic') fail(new SfProjectCopyText("/source_6e8ec621502adb849c3ceed7",'reviews 必须完整覆盖双评审'))
   const waivers = row.waivers.map((value, index) => {
     const waiver = record(value, `waivers[${index}]`)
     exactKeys(waiver, ['findingKey', 'reason'], `waivers[${index}]`)
@@ -626,7 +628,7 @@ export function parseTextOpenWorldCreatorSemanticDecisionEvidenceV1(value: unkno
     }
   }).sort((left, right) => left.findingKey.localeCompare(right.findingKey))
   if (new Set(waivers.map(item => item.findingKey)).size !== waivers.length
-    || (row.decision === 'passed') !== (waivers.length === 0)) fail('waiver 与 decision 不一致')
+    || (row.decision === 'passed') !== (waivers.length === 0)) fail(new SfProjectCopyText("/source_bc20ff93b5d6b3d00886adbc",'waiver 与 decision 不一致'))
   return {
     schema: 'storyforge.text-open-world-creator-semantic-decision-evidence', version: 1,
     build: parseTextOpenWorldCreatorBuildBindingV1(row.build), reviews, waivers,
@@ -645,14 +647,14 @@ function parseGrayboxHumanChecks(value: unknown): TextOpenWorldCreatorGrayboxHum
     'mediaAndFallbacksReviewed', 'allObservedProblemsReported',
   ] as const
   exactKeys(row, keys, 'graybox.humanChecks')
-  if (keys.some(key => row[key] !== true)) fail('灰盒人工检查必须全部明确确认')
+  if (keys.some(key => row[key] !== true)) fail(new SfProjectCopyText("/source_1cdaf89d1ededecba7834ee4",'灰盒人工检查必须全部明确确认'))
   return row as unknown as TextOpenWorldCreatorGrayboxHumanChecksV1
 }
 
-function parseCoverageKeys(value: unknown, label: string): TextOpenWorldCreatorGrayboxCoverageKeyV1[] {
+function parseCoverageKeys(value: unknown, label: string | SfProjectCopyFragment): TextOpenWorldCreatorGrayboxCoverageKeyV1[] {
   const values = textList(value, label, TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1.length, 100)
   if (values.some(item => !TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1.includes(item as TextOpenWorldCreatorGrayboxCoverageKeyV1))) {
-    fail(`${label} 含未知覆盖项`)
+    fail(((sfDetailP014)=>new SfProjectCopyText("/source_24e03b16e4107be994f2d913",`${sfDetailP014} 含未知覆盖项`,{p0:sfDetailP014}))(sfCopyParameter(label)))
   }
   return values as TextOpenWorldCreatorGrayboxCoverageKeyV1[]
 }
@@ -664,7 +666,7 @@ function parseGrayboxSession(value: unknown, index: number): TextOpenWorldCreato
     'initialStateHash', 'currentStateHash', 'eventStreamHash', 'eventCount', 'throughSequence',
     'endingKey', 'actionKeys', 'checkpointStateHashes', 'coverageKeys', 'startedAt', 'updatedAt',
   ], `sessions[${index}]`)
-  if (!['active', 'paused', 'completed', 'archived'].includes(String(row.status))) fail(`sessions[${index}].status 无效`)
+  if (!['active', 'paused', 'completed', 'archived'].includes(String(row.status))) fail(((sfDetailP015)=>new SfProjectCopyText("/source_5217b630ecce5cce4aa97a43",`sessions[${sfDetailP015}].status 无效`,{p0:sfDetailP015}))(sfCopyParameter(index)))
   return {
     sessionWitnessKey: text(row.sessionWitnessKey, `sessions[${index}].sessionWitnessKey`, 200),
     runtimeSourceHash: hash(row.runtimeSourceHash, `sessions[${index}].runtimeSourceHash`),
@@ -686,24 +688,24 @@ function parseGrayboxSession(value: unknown, index: number): TextOpenWorldCreato
 }
 
 export function parseTextOpenWorldCreatorGrayboxEvidenceV1(value: unknown): TextOpenWorldCreatorGrayboxEvidenceV1 {
-  const row = record(value, 'graybox evidence')
+  const row = record(value, new SfProjectCopyText("/source_76631d423578a49135ecfe34",'graybox evidence'))
   exactKeys(row, [
     'schema', 'version', 'build', 'sessions', 'combinedCoverageKeys', 'environment',
     'humanChecks', 'authorNote', 'confirmedAt',
-  ], 'graybox evidence')
+  ], new SfProjectCopyText("/source_76631d423578a49135ecfe34",'graybox evidence'))
   if (row.schema !== 'storyforge.text-open-world-creator-graybox-evidence' || row.version !== 1
-    || !Array.isArray(row.sessions) || row.sessions.length < 1 || row.sessions.length > 6) fail('graybox evidence 身份或Session数量无效')
+    || !Array.isArray(row.sessions) || row.sessions.length < 1 || row.sessions.length > 6) fail(new SfProjectCopyText("/source_e61f63775c544a4dfd12ef97",'graybox evidence 身份或Session数量无效'))
   const sessions = row.sessions.map(parseGrayboxSession)
     .sort((left, right) => left.sessionWitnessKey.localeCompare(right.sessionWitnessKey))
-  if (new Set(sessions.map(item => item.sessionWitnessKey)).size !== sessions.length) fail('graybox Session重复')
+  if (new Set(sessions.map(item => item.sessionWitnessKey)).size !== sessions.length) fail(new SfProjectCopyText("/source_2df5d4dafc246cd5630eb6eb",'graybox Session重复'))
   const combinedCoverageKeys = parseCoverageKeys(row.combinedCoverageKeys, 'combinedCoverageKeys').sort()
   if (TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1.some(key => !combinedCoverageKeys.includes(key))) {
-    fail('graybox 未覆盖完整首版标准路径')
+    fail(new SfProjectCopyText("/source_a5ab4f9355cc786b8bb2e0bd",'graybox 未覆盖完整首版标准路径'))
   }
   const actualCombined = [...new Set(sessions.flatMap(session => session.coverageKeys))].sort()
   if (actualCombined.length !== combinedCoverageKeys.length
-    || actualCombined.some((key, index) => key !== combinedCoverageKeys[index])) fail('graybox combinedCoverageKeys 与Session不一致')
-  if (!sessions.some(session => session.status === 'completed' && session.endingKey)) fail('graybox 缺少完成主线的Session')
+    || actualCombined.some((key, index) => key !== combinedCoverageKeys[index])) fail(new SfProjectCopyText("/source_960dda7614408507079ed3eb",'graybox combinedCoverageKeys 与Session不一致'))
+  if (!sessions.some(session => session.status === 'completed' && session.endingKey)) fail(new SfProjectCopyText("/source_edb36add8f156e81b582c723",'graybox 缺少完成主线的Session'))
   return {
     schema: 'storyforge.text-open-world-creator-graybox-evidence', version: 1,
     build: parseTextOpenWorldCreatorBuildBindingV1(row.build), sessions, combinedCoverageKeys,
@@ -721,47 +723,47 @@ function parseFullPlaytestHumanChecks(value: unknown): TextOpenWorldCreatorFullP
     'freeInputActuallyTested', 'allObservedProblemsReported',
   ] as const
   exactKeys(row, keys, 'fullPlaytest.humanChecks')
-  if (keys.some(key => row[key] !== true)) fail('完整试玩人工声明必须全部明确确认')
+  if (keys.some(key => row[key] !== true)) fail(new SfProjectCopyText("/source_c0a54e5673be7dd4decdcef7",'完整试玩人工声明必须全部明确确认'))
   return row as unknown as TextOpenWorldCreatorFullPlaytestHumanChecksV1
 }
 
 export function parseTextOpenWorldCreatorFullPlaytestEvidenceV1(value: unknown): TextOpenWorldCreatorFullPlaytestEvidenceV1 {
-  const row = record(value, 'full playtest evidence')
+  const row = record(value, new SfProjectCopyText("/source_6f578dcb61a8f8df73adbf15",'full playtest evidence'))
   exactKeys(row, [
     'schema', 'version', 'build', 'routes', 'endingKeys', 'combinedCoverageKeys',
     'runtimeAi', 'calibrationReceiptHash', 'costObservation', 'assessments',
     'environment', 'humanChecks', 'issueReceiptHashes', 'issueSetHash',
     'authorNote', 'outcome', 'confirmedAt',
-  ], 'full playtest evidence')
+  ], new SfProjectCopyText("/source_6f578dcb61a8f8df73adbf15",'full playtest evidence'))
   if (row.schema !== 'storyforge.text-open-world-creator-full-playtest-evidence' || row.version !== 1
     || !Array.isArray(row.routes) || row.routes.length < 2 || row.routes.length > 6
     || !Array.isArray(row.assessments) || row.assessments.length !== TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_CRITERIA_V1.length
     || !['accepted', 'repair-required'].includes(String(row.outcome))) {
-    fail('full playtest evidence 身份或数量无效')
+    fail(new SfProjectCopyText("/source_2698b720a98d7cf1b86f9958",'full playtest evidence 身份或数量无效'))
   }
   const routes = row.routes.map((value, index) => {
     const route = record(value, `routes[${index}]`)
     exactKeys(route, ['session', 'reportedActiveMinutes'], `routes[${index}]`)
     const reportedActiveMinutes = integer(route.reportedActiveMinutes, `routes[${index}].reportedActiveMinutes`, 1)
-    if (reportedActiveMinutes > 100_000) fail(`routes[${index}].reportedActiveMinutes 超出合理范围`)
+    if (reportedActiveMinutes > 100_000) fail(((sfDetailP016)=>new SfProjectCopyText("/source_64c76ef7419dbbc6dd4710db",`routes[${sfDetailP016}].reportedActiveMinutes 超出合理范围`,{p0:sfDetailP016}))(sfCopyParameter(index)))
     return { session: parseGrayboxSession(route.session, index), reportedActiveMinutes }
   }).sort((left, right) => left.session.sessionWitnessKey.localeCompare(right.session.sessionWitnessKey))
   if (new Set(routes.map(route => route.session.sessionWitnessKey)).size !== routes.length
     || routes.some(route => route.session.status !== 'completed' || !route.session.endingKey)) {
-    fail('完整试玩路线必须唯一且全部真正到达结局')
+    fail(new SfProjectCopyText("/source_c8cc1c021b3e327dba1ded85",'完整试玩路线必须唯一且全部真正到达结局'))
   }
   const endingKeys = textList(row.endingKeys, 'endingKeys', 20, 200, 2).sort()
-  if (new Set(endingKeys).size !== endingKeys.length) fail('endingKeys 不能重复')
+  if (new Set(endingKeys).size !== endingKeys.length) fail(new SfProjectCopyText("/source_3962b1060844a8c1a4a48d19",'endingKeys 不能重复'))
   const actualEndings = [...new Set(routes.map(route => route.session.endingKey!))].sort()
   if (actualEndings.length < 2 || actualEndings.length !== endingKeys.length
-    || actualEndings.some((key, index) => key !== endingKeys[index])) fail('完整试玩没有覆盖两个不同结局')
+    || actualEndings.some((key, index) => key !== endingKeys[index])) fail(new SfProjectCopyText("/source_259b262f00a88264bd2b2972",'完整试玩没有覆盖两个不同结局'))
   const combinedCoverageKeys = parseCoverageKeys(row.combinedCoverageKeys, 'combinedCoverageKeys').sort()
   if (TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1.some(key => !combinedCoverageKeys.includes(key))) {
-    fail('完整试玩未覆盖完整首版标准路径')
+    fail(new SfProjectCopyText("/source_136668b107f15a439085a33b",'完整试玩未覆盖完整首版标准路径'))
   }
   const actualCombined = [...new Set(routes.flatMap(route => route.session.coverageKeys))].sort()
   if (actualCombined.length !== combinedCoverageKeys.length
-    || actualCombined.some((key, index) => key !== combinedCoverageKeys[index])) fail('完整试玩覆盖项与路线不一致')
+    || actualCombined.some((key, index) => key !== combinedCoverageKeys[index])) fail(new SfProjectCopyText("/source_fc4e4d5ce1842393d748abd0",'完整试玩覆盖项与路线不一致'))
   const runtimeAiRow = record(row.runtimeAi, 'runtimeAi')
   exactKeys(runtimeAiRow, [
     'runCount', 'modelRequestCount', 'modelResponseCount', 'freeInputResponseCount', 'failedRunCount',
@@ -780,21 +782,21 @@ export function parseTextOpenWorldCreatorFullPlaytestEvidenceV1(value: unknown):
   if (runtimeAi.failedRunCount > runtimeAi.runCount
     || runtimeAi.freeInputResponseCount > runtimeAi.modelResponseCount
     || runtimeAi.modelResponseCount > runtimeAi.modelRequestCount
-    || runtimeAi.maximumObservedWaitMs > runtimeAi.totalObservedWaitMs) fail('runtimeAi 统计不一致')
+    || runtimeAi.maximumObservedWaitMs > runtimeAi.totalObservedWaitMs) fail(new SfProjectCopyText("/source_d82d1ebaf207f3ea39f13e60",'runtimeAi 统计不一致'))
   const costRow = record(row.costObservation, 'costObservation')
   exactKeys(costRow, ['source', 'runtimeCostUsd', 'note'], 'costObservation')
-  if (!['provider-dashboard', 'not-available'].includes(String(costRow.source))) fail('costObservation.source 无效')
+  if (!['provider-dashboard', 'not-available'].includes(String(costRow.source))) fail(new SfProjectCopyText("/source_785a5a20d532f2eba6bdf85b",'costObservation.source 无效'))
   const runtimeCostUsd = costRow.runtimeCostUsd == null ? null
     : finiteNumber(costRow.runtimeCostUsd, 'costObservation.runtimeCostUsd')
   if ((costRow.source === 'provider-dashboard') !== (runtimeCostUsd != null)) {
-    fail('服务商后台费用来源与费用值不一致')
+    fail(new SfProjectCopyText("/source_4303ffad85bc579310666570",'服务商后台费用来源与费用值不一致'))
   }
   const assessments = row.assessments.map((value, index) => {
     const assessment = record(value, `assessments[${index}]`)
     exactKeys(assessment, ['criterionKey', 'rating', 'note'], `assessments[${index}]`)
     if (!TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_CRITERIA_V1.includes(assessment.criterionKey as TextOpenWorldCreatorFullPlaytestCriterionV1)
       || !Number.isInteger(assessment.rating) || Number(assessment.rating) < 1 || Number(assessment.rating) > 5) {
-      fail(`assessments[${index}] 无效`)
+      fail(((sfDetailP017)=>new SfProjectCopyText("/source_a44d7d7ccd649d24cfc770f4",`assessments[${sfDetailP017}] 无效`,{p0:sfDetailP017}))(sfCopyParameter(index)))
     }
     return {
       criterionKey: assessment.criterionKey as TextOpenWorldCreatorFullPlaytestCriterionV1,
@@ -804,10 +806,10 @@ export function parseTextOpenWorldCreatorFullPlaytestEvidenceV1(value: unknown):
   }).sort((left, right) => left.criterionKey.localeCompare(right.criterionKey))
   const expectedCriteria = [...TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_CRITERIA_V1].sort()
   if (assessments.some((assessment, index) => assessment.criterionKey !== expectedCriteria[index])) {
-    fail('完整试玩评估没有覆盖全部十项标准')
+    fail(new SfProjectCopyText("/source_cc88ce64a9d5c9191ad1ca00",'完整试玩评估没有覆盖全部十项标准'))
   }
   if (assessments.some(assessment => assessment.rating < 3) && row.outcome !== 'repair-required') {
-    fail('存在低分项时完整试玩必须进入修复')
+    fail(new SfProjectCopyText("/source_855e866b6a1db6925b4ac43a",'存在低分项时完整试玩必须进入修复'))
   }
   return {
     schema: 'storyforge.text-open-world-creator-full-playtest-evidence', version: 1,
@@ -830,47 +832,47 @@ export function parseTextOpenWorldCreatorFullPlaytestEvidenceV1(value: unknown):
   }
 }
 
-function parseUpdateReleaseBinding(value: unknown, label: string): TextOpenWorldCreatorUpdateReleaseBindingV1 {
+function parseUpdateReleaseBinding(value: unknown, label: string | SfProjectCopyFragment): TextOpenWorldCreatorUpdateReleaseBindingV1 {
   const row = record(value, label)
   exactKeys(row, ['releaseUid', 'releaseVersion', 'releaseHash', 'packageHash'], label)
   return {
-    releaseUid: text(row.releaseUid, `${label}.releaseUid`, 1_000),
-    releaseVersion: integer(row.releaseVersion, `${label}.releaseVersion`, 1),
-    releaseHash: hash(row.releaseHash, `${label}.releaseHash`),
-    packageHash: hash(row.packageHash, `${label}.packageHash`),
+    releaseUid: text(row.releaseUid, sfCopyPath(["",".releaseUid"],[sfCopyParameter(label)]), 1_000),
+    releaseVersion: integer(row.releaseVersion, sfCopyPath(["",".releaseVersion"],[sfCopyParameter(label)]), 1),
+    releaseHash: hash(row.releaseHash, sfCopyPath(["",".releaseHash"],[sfCopyParameter(label)])),
+    packageHash: hash(row.packageHash, sfCopyPath(["",".packageHash"],[sfCopyParameter(label)])),
   }
 }
 
 export function parseTextOpenWorldCreatorUpdateVerificationEvidenceV1(
   value: unknown,
 ): TextOpenWorldCreatorUpdateVerificationEvidenceV1 {
-  const row = record(value, 'update verification evidence')
+  const row = record(value, new SfProjectCopyText("/source_e8180c4a4034d864ab4ce869",'update verification evidence'))
   exactKeys(row, [
     'schema', 'version', 'sourceBuild', 'targetBuild', 'sourceRelease', 'targetRelease',
     'sourceFullPlaytestReceiptHash', 'targetFullPlaytestReceiptHash',
     'repairAuthorizationHash', 'impactPlanHash', 'derivedCommandHashes', 'targetTaskKeys', 'staleTaskKeys',
     'issueResolutions', 'lowScoreResolutions', 'compatibility', 'saveWitness',
     'humanChecks', 'authorNote', 'verifiedAt',
-  ], 'update verification evidence')
+  ], new SfProjectCopyText("/source_e8180c4a4034d864ab4ce869",'update verification evidence'))
   if (row.schema !== 'storyforge.text-open-world-creator-update-verification-evidence'
     || row.version !== 1 || !Array.isArray(row.issueResolutions)
-    || !Array.isArray(row.lowScoreResolutions)) fail('update verification evidence 身份无效')
+    || !Array.isArray(row.lowScoreResolutions)) fail(new SfProjectCopyText("/source_8a05e5d36e591ff82777f4f8",'update verification evidence 身份无效'))
   const sourceBuild = parseTextOpenWorldCreatorBuildBindingV1(row.sourceBuild)
   const targetBuild = parseTextOpenWorldCreatorBuildBindingV1(row.targetBuild)
   if (targetBuild.productionKey !== sourceBuild.productionKey
-    || targetBuild.buildNumber <= sourceBuild.buildNumber) fail('更新Build必须是同产品后继')
+    || targetBuild.buildNumber <= sourceBuild.buildNumber) fail(new SfProjectCopyText("/source_2b2bee5e4cf94b017ac8eeb9",'更新Build必须是同产品后继'))
   const sourceRelease = parseUpdateReleaseBinding(row.sourceRelease, 'sourceRelease')
   const targetRelease = parseUpdateReleaseBinding(row.targetRelease, 'targetRelease')
   if (targetRelease.releaseVersion <= sourceRelease.releaseVersion
     || targetRelease.packageHash !== targetBuild.packageHash
-    || sourceRelease.packageHash !== sourceBuild.packageHash) fail('更新Release版本或Build绑定无效')
+    || sourceRelease.packageHash !== sourceBuild.packageHash) fail(new SfProjectCopyText("/source_38863a0340b07530b5cbd252",'更新Release版本或Build绑定无效'))
   const targetTaskKeys = textList(row.targetTaskKeys, 'targetTaskKeys', 200, 200, 1)
   const staleTaskKeys = textList(row.staleTaskKeys, 'staleTaskKeys', 200, 200, 1)
   const derivedCommandHashes = hashList(row.derivedCommandHashes, 'derivedCommandHashes', 128)
-  if (!derivedCommandHashes.length) fail('更新验证缺少派生命令证据')
+  if (!derivedCommandHashes.length) fail(new SfProjectCopyText("/source_32ccdb466b65c56ac6b27e07",'更新验证缺少派生命令证据'))
   if (new Set(targetTaskKeys).size !== targetTaskKeys.length
     || new Set(staleTaskKeys).size !== staleTaskKeys.length
-    || targetTaskKeys.some(key => !staleTaskKeys.includes(key))) fail('修复任务闭包无效')
+    || targetTaskKeys.some(key => !staleTaskKeys.includes(key))) fail(new SfProjectCopyText("/source_3e93145f8051ff0e55c6195b",'修复任务闭包无效'))
   const issueResolutions = row.issueResolutions.map((value, index) => {
     const item = record(value, `issueResolutions[${index}]`)
     exactKeys(item, [
@@ -878,7 +880,7 @@ export function parseTextOpenWorldCreatorUpdateVerificationEvidenceV1(
       'targetRouteWitnessKeys', 'verificationNote',
     ], `issueResolutions[${index}]`)
     if (!TEXT_OPEN_WORLD_CREATOR_ISSUE_CATEGORIES_V1.includes(item.category as TextOpenWorldCreatorIssueCategoryV1)
-      || !['advisory', 'blocking'].includes(String(item.severity))) fail(`issueResolutions[${index}] 分类无效`)
+      || !['advisory', 'blocking'].includes(String(item.severity))) fail(((sfDetailP018)=>new SfProjectCopyText("/source_b9afd8f3d63fbab0f54eef21",`issueResolutions[${sfDetailP018}] 分类无效`,{p0:sfDetailP018}))(sfCopyParameter(index)))
     return {
       sourceIssueReceiptHash: hash(item.sourceIssueReceiptHash, `issueResolutions[${index}].sourceIssueReceiptHash`),
       issueKey: text(item.issueKey, `issueResolutions[${index}].issueKey`, 200),
@@ -890,7 +892,7 @@ export function parseTextOpenWorldCreatorUpdateVerificationEvidenceV1(
     }
   }).sort((left, right) => left.sourceIssueReceiptHash.localeCompare(right.sourceIssueReceiptHash))
   if (new Set(issueResolutions.map(item => item.sourceIssueReceiptHash)).size !== issueResolutions.length) {
-    fail('问题修复验证不能重复')
+    fail(new SfProjectCopyText("/source_d162642c44e34f05ee58b5d9",'问题修复验证不能重复'))
   }
   const lowScoreResolutions = row.lowScoreResolutions.map((value, index) => {
     const item = record(value, `lowScoreResolutions[${index}]`)
@@ -900,7 +902,7 @@ export function parseTextOpenWorldCreatorUpdateVerificationEvidenceV1(
     if (!TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_CRITERIA_V1.includes(item.criterionKey as TextOpenWorldCreatorFullPlaytestCriterionV1)
       || !Number.isInteger(item.sourceRating) || Number(item.sourceRating) < 1 || Number(item.sourceRating) > 2
       || !Number.isInteger(item.targetRating) || Number(item.targetRating) < 3 || Number(item.targetRating) > 5) {
-      fail(`lowScoreResolutions[${index}] 无效`)
+      fail(((sfDetailP019)=>new SfProjectCopyText("/source_e9f54cef7fa5b65868a690d3",`lowScoreResolutions[${sfDetailP019}] 无效`,{p0:sfDetailP019}))(sfCopyParameter(index)))
     }
     return {
       criterionKey: item.criterionKey as TextOpenWorldCreatorFullPlaytestCriterionV1,
@@ -911,13 +913,13 @@ export function parseTextOpenWorldCreatorUpdateVerificationEvidenceV1(
     }
   }).sort((left, right) => left.criterionKey.localeCompare(right.criterionKey))
   if (new Set(lowScoreResolutions.map(item => item.criterionKey)).size !== lowScoreResolutions.length
-    || issueResolutions.length + lowScoreResolutions.length < 1) fail('更新验证必须闭合至少一项原问题或低分')
+    || issueResolutions.length + lowScoreResolutions.length < 1) fail(new SfProjectCopyText("/source_7eab612863d30a348befd693",'更新验证必须闭合至少一项原问题或低分'))
   const compatibility = record(row.compatibility, 'compatibility')
   exactKeys(compatibility, ['level', 'migrationPolicy', 'reportHash'], 'compatibility')
   if (!['compatible', 'restart-recommended', 'breaking'].includes(String(compatibility.level))
     || !['identity', 'additive', 'pin-old-save'].includes(String(compatibility.migrationPolicy))
     || (compatibility.level !== 'compatible') !== (compatibility.migrationPolicy === 'pin-old-save')) {
-    fail('更新兼容结论无效')
+    fail(new SfProjectCopyText("/source_06b31cfd5f6a8dab47a8e88a",'更新兼容结论无效'))
   }
   const save = record(row.saveWitness, 'saveWitness')
   exactKeys(save, [
@@ -925,23 +927,23 @@ export function parseTextOpenWorldCreatorUpdateVerificationEvidenceV1(
     'targetSessionWitnessKey', 'targetStateHash', 'migrationPreviewHash',
   ], 'saveWitness')
   if (!['continued-on-source-release', 'explicit-migration-child'].includes(String(save.mode))) {
-    fail('存档验证模式无效')
+    fail(new SfProjectCopyText("/source_26a08e13cdb6dc089f9183cf",'存档验证模式无效'))
   }
   const migrated = save.mode === 'explicit-migration-child'
-  if (migrated && compatibility.level !== 'compatible') fail('破坏性更新不能声明存档迁移')
+  if (migrated && compatibility.level !== 'compatible') fail(new SfProjectCopyText("/source_a9e76fd5f296f4659d4a44fc",'破坏性更新不能声明存档迁移'))
   const nullableHash = (candidate: unknown, label: string) => candidate == null ? null : hash(candidate, label)
   const targetSessionWitnessKey = save.targetSessionWitnessKey == null ? null
     : text(save.targetSessionWitnessKey, 'saveWitness.targetSessionWitnessKey', 200)
   if (migrated !== (targetSessionWitnessKey != null)
     || migrated !== (save.targetStateHash != null)
-    || migrated !== (save.migrationPreviewHash != null)) fail('迁移存档证据不完整')
+    || migrated !== (save.migrationPreviewHash != null)) fail(new SfProjectCopyText("/source_d807260177778e99078d4b05",'迁移存档证据不完整'))
   const checks = record(row.humanChecks, 'humanChecks')
   const checkKeys = [
     'repairedBehaviorRetested', 'oldVersionStillAvailable',
     'savePolicyActuallyVerified', 'noAutomationOrModelProxy',
   ] as const
   exactKeys(checks, checkKeys, 'humanChecks')
-  if (checkKeys.some(key => checks[key] !== true)) fail('更新验证人工声明必须全部确认')
+  if (checkKeys.some(key => checks[key] !== true)) fail(new SfProjectCopyText("/source_ec98d00947837b227b1f5f03",'更新验证人工声明必须全部确认'))
   return {
     schema: 'storyforge.text-open-world-creator-update-verification-evidence', version: 1,
     sourceBuild, targetBuild, sourceRelease, targetRelease,
@@ -973,13 +975,13 @@ export function parseTextOpenWorldCreatorUpdateVerificationEvidenceV1(
 }
 
 export function parseTextOpenWorldCreatorCalibrationEvidenceV1(value: unknown): TextOpenWorldCreatorCalibrationEvidenceV1 {
-  const row = record(value, 'calibration evidence')
+  const row = record(value, new SfProjectCopyText("/source_b94762f219bb9558ada6bbdf",'calibration evidence'))
   exactKeys(row, [
     'schema', 'version', 'build', 'generator', 'independentReview', 'productionSemanticReview',
     'templateDifferentiation', 'contentDuration', 'productionUsage', 'checks', 'passed', 'evaluatedAt',
-  ], 'calibration evidence')
+  ], new SfProjectCopyText("/source_b94762f219bb9558ada6bbdf",'calibration evidence'))
   if (row.schema !== 'storyforge.text-open-world-creator-calibration-evidence' || row.version !== 1
-    || typeof row.passed !== 'boolean' || !Array.isArray(row.checks)) fail('calibration evidence 身份无效')
+    || typeof row.passed !== 'boolean' || !Array.isArray(row.checks)) fail(new SfProjectCopyText("/source_3dad0c01b0ff730cf9ef7aba",'calibration evidence 身份无效'))
   const generator = record(row.generator, 'generator')
   exactKeys(generator, ['provider', 'model', 'bindingHash'], 'generator')
   const review = record(row.independentReview, 'independentReview')
@@ -988,14 +990,14 @@ export function parseTextOpenWorldCreatorCalibrationEvidenceV1(value: unknown): 
     'finishReason', 'durationMs', 'scores', 'findings',
   ], 'independentReview')
   if (!Array.isArray(review.scores) || review.scores.length !== TEXT_OPEN_WORLD_CREATOR_CALIBRATION_METRICS_V1.length) {
-    fail('independentReview.scores 数量无效')
+    fail(new SfProjectCopyText("/source_06ed0cf23ebd87a8d0746290",'independentReview.scores 数量无效'))
   }
   const scores = review.scores.map((value, index) => {
     const score = record(value, `independentReview.scores[${index}]`)
     exactKeys(score, ['metricKey', 'score', 'rationale'], `independentReview.scores[${index}]`)
     if (score.metricKey !== TEXT_OPEN_WORLD_CREATOR_CALIBRATION_METRICS_V1[index]
       || !Number.isInteger(score.score) || Number(score.score) < 0 || Number(score.score) > 100) {
-      fail(`independentReview.scores[${index}] 无效`)
+      fail(((sfDetailP020)=>new SfProjectCopyText("/source_2e1f717bfa1ce18e807b3104",`independentReview.scores[${sfDetailP020}] 无效`,{p0:sfDetailP020}))(sfCopyParameter(index)))
     }
     return {
       metricKey: score.metricKey as TextOpenWorldCreatorCalibrationMetricV1,
@@ -1005,13 +1007,13 @@ export function parseTextOpenWorldCreatorCalibrationEvidenceV1(value: unknown): 
   const semantic = record(row.productionSemanticReview, 'productionSemanticReview')
   exactKeys(semantic, ['reviewHash', 'scores'], 'productionSemanticReview')
   if (!Array.isArray(semantic.scores) || semantic.scores.length < 3 || semantic.scores.length > 20) {
-    fail('productionSemanticReview.scores 数量无效')
+    fail(new SfProjectCopyText("/source_a9159737e5848c692843cbe8",'productionSemanticReview.scores 数量无效'))
   }
   const semanticScores = semantic.scores.map((value, index) => {
     const score = record(value, `productionSemanticReview.scores[${index}]`)
     exactKeys(score, ['metricKey', 'score', 'rationale'], `productionSemanticReview.scores[${index}]`)
     if (!Number.isInteger(score.score) || Number(score.score) < 0 || Number(score.score) > 100) {
-      fail(`productionSemanticReview.scores[${index}].score 无效`)
+      fail(((sfDetailP021)=>new SfProjectCopyText("/source_76d48cce3321630caf5fa1f4",`productionSemanticReview.scores[${sfDetailP021}].score 无效`,{p0:sfDetailP021}))(sfCopyParameter(index)))
     }
     return {
       metricKey: text(score.metricKey, `productionSemanticReview.scores[${index}].metricKey`, 100),
@@ -1038,14 +1040,14 @@ export function parseTextOpenWorldCreatorCalibrationEvidenceV1(value: unknown): 
   const checks = row.checks.map((value, index) => {
     const check = record(value, `checks[${index}]`)
     exactKeys(check, ['key', 'passed', 'summary'], `checks[${index}]`)
-    if (typeof check.passed !== 'boolean') fail(`checks[${index}].passed 无效`)
+    if (typeof check.passed !== 'boolean') fail(((sfDetailP022)=>new SfProjectCopyText("/source_ae9a681efeeb3ef19f705fa0",`checks[${sfDetailP022}].passed 无效`,{p0:sfDetailP022}))(sfCopyParameter(index)))
     return {
       key: text(check.key, `checks[${index}].key`, 200), passed: check.passed,
       summary: text(check.summary, `checks[${index}].summary`, 1_000),
     }
   })
   if (checks.length < 5 || checks.length > 30 || new Set(checks.map(check => check.key)).size !== checks.length
-    || row.passed !== checks.every(check => check.passed)) fail('checks 与 passed 不一致')
+    || row.passed !== checks.every(check => check.passed)) fail(new SfProjectCopyText("/source_01e44f2fcf41d1d2ce87425b",'checks 与 passed 不一致'))
   const inputTokens = review.inputTokens == null ? null : integer(review.inputTokens, 'independentReview.inputTokens')
   const outputTokens = review.outputTokens == null ? null : integer(review.outputTokens, 'independentReview.outputTokens')
   return {
@@ -1107,11 +1109,11 @@ export function parseTextOpenWorldCreatorCalibrationEvidenceV1(value: unknown): 
 }
 
 export function parseTextOpenWorldCreatorCalibrationEvidence(value: unknown): TextOpenWorldCreatorCalibrationEvidence {
-  const row = record(value, 'calibration evidence')
+  const row = record(value, new SfProjectCopyText("/source_b94762f219bb9558ada6bbdf",'calibration evidence'))
   if (row.version === 1) return parseTextOpenWorldCreatorCalibrationEvidenceV1(value)
   if (row.version !== 2 || !Array.isArray(row.productionLineage)
     || row.productionLineage.length < 1 || row.productionLineage.length > 128) {
-    fail('calibration v2 制作来源无效')
+    fail(new SfProjectCopyText("/source_bd1d5bf80a8878accc4249b9",'calibration v2 制作来源无效'))
   }
   const { productionLineage, reusedReviewReceiptHash, ...legacy } = row
   const base = parseTextOpenWorldCreatorCalibrationEvidenceV1({ ...legacy, version: 1 })
@@ -1123,7 +1125,7 @@ export function parseTextOpenWorldCreatorCalibrationEvidence(value: unknown): Te
       'unknownAttemptCount', 'chargedUpperBoundAttemptCount',
     ], `productionLineage[${index}]`)
     if (!['creator-start-v1', 'creator-repair-v1', 'creator-media-v1', 'creator-budget-recovery-v1']
-      .includes(String(source.origin))) fail('calibration v2 来源类型无效')
+      .includes(String(source.origin))) fail(new SfProjectCopyText("/source_b800fe792e2fa133f6d68dee",'calibration v2 来源类型无效'))
     const usage = parseTextOpenWorldCreatorCalibrationEvidenceV1({
       ...legacy, version: 1, productionUsage: source.usage,
     }).productionUsage
@@ -1131,7 +1133,7 @@ export function parseTextOpenWorldCreatorCalibrationEvidence(value: unknown): Te
     const observedInputTokens = integer(source.observedInputTokens, 'observedInputTokens')
     const observedOutputTokens = integer(source.observedOutputTokens, 'observedOutputTokens')
     if (observedModelCalls > usage.modelCalls || observedInputTokens > usage.inputTokens
-      || observedOutputTokens > usage.outputTokens) fail('实测用量不能大于完整账本用量')
+      || observedOutputTokens > usage.outputTokens) fail(new SfProjectCopyText("/source_aa31468240cba3d12cc3275a",'实测用量不能大于完整账本用量'))
     return {
       buildNumber: integer(source.buildNumber, 'source.buildNumber', 1),
       briefHash: hash(source.briefHash, 'source.briefHash'),
@@ -1148,7 +1150,7 @@ export function parseTextOpenWorldCreatorCalibrationEvidence(value: unknown): Te
       || index > 0 && (source.origin === 'creator-start-v1' || source.buildNumber <= sources[index - 1].buildNumber))
     || sources[sources.length - 1].buildNumber !== base.build.buildNumber
     || JSON.stringify(sources[sources.length - 1].usage) !== JSON.stringify(base.productionUsage)) {
-    fail('calibration v2 来源顺序、Brief或当前用量不闭合')
+    fail(new SfProjectCopyText("/source_132e47f731aed096dfd137ff",'calibration v2 来源顺序、Brief或当前用量不闭合'))
   }
   return {
     ...base, version: 2, productionLineage: sources,
@@ -1171,19 +1173,19 @@ function parseRuntimeWitness(value: unknown): TextOpenWorldCreatorIssueRuntimeWi
 }
 
 export function parseTextOpenWorldCreatorIssueEvidenceV1(value: unknown): TextOpenWorldCreatorIssueEvidenceV1 {
-  const row = record(value, 'issue evidence')
+  const row = record(value, new SfProjectCopyText("/source_836a565c4015dc881f8dbc02",'issue evidence'))
   exactKeys(row, [
     'schema', 'version', 'build', 'issueKey', 'issueFingerprint', 'severity', 'category',
     'summary', 'preconditions', 'reproductionSteps', 'expected', 'actual', 'affectedStableKeys',
     'runtimeWitness', 'sourceTextExcluded', 'reportedAt',
-  ], 'issue evidence')
+  ], new SfProjectCopyText("/source_836a565c4015dc881f8dbc02",'issue evidence'))
   if (row.schema !== 'storyforge.text-open-world-creator-issue-evidence' || row.version !== 1
     || !['advisory', 'blocking'].includes(String(row.severity))
     || !TEXT_OPEN_WORLD_CREATOR_ISSUE_CATEGORIES_V1.includes(row.category as TextOpenWorldCreatorIssueCategoryV1)
-    || row.sourceTextExcluded !== true) fail('issue evidence 身份或枚举无效')
+    || row.sourceTextExcluded !== true) fail(new SfProjectCopyText("/source_fe70b44486e6a8c52e5f1982",'issue evidence 身份或枚举无效'))
   const issueFingerprint = hash(row.issueFingerprint, 'issueFingerprint')
   const issueKey = text(row.issueKey, 'issueKey', 100)
-  if (issueKey !== `issue.${issueFingerprint.slice(0, 24)}`) fail('issueKey 与 fingerprint 不一致')
+  if (issueKey !== `issue.${issueFingerprint.slice(0, 24)}`) fail(new SfProjectCopyText("/source_7c74fca4b59100ae68fe67bf",'issueKey 与 fingerprint 不一致'))
   return {
     schema: 'storyforge.text-open-world-creator-issue-evidence', version: 1,
     build: parseTextOpenWorldCreatorBuildBindingV1(row.build), issueKey, issueFingerprint,
@@ -1200,12 +1202,12 @@ export function parseTextOpenWorldCreatorIssueEvidenceV1(value: unknown): TextOp
 }
 
 export function parseTextOpenWorldCreatorIssueWaiverEvidenceV1(value: unknown): TextOpenWorldCreatorIssueWaiverEvidenceV1 {
-  const row = record(value, 'issue waiver evidence')
+  const row = record(value, new SfProjectCopyText("/source_efd242dc1f12bd0962015046",'issue waiver evidence'))
   exactKeys(row, [
     'schema', 'version', 'build', 'issueKey', 'issueReceiptHash', 'reason', 'confirmation', 'confirmedAt',
-  ], 'issue waiver evidence')
+  ], new SfProjectCopyText("/source_efd242dc1f12bd0962015046",'issue waiver evidence'))
   if (row.schema !== 'storyforge.text-open-world-creator-issue-waiver-evidence' || row.version !== 1
-    || row.confirmation !== 'author-accepts-advisory-risk') fail('issue waiver evidence 身份或确认无效')
+    || row.confirmation !== 'author-accepts-advisory-risk') fail(new SfProjectCopyText("/source_d4e8f42ea61a3f30f0354760",'issue waiver evidence 身份或确认无效'))
   return {
     schema: 'storyforge.text-open-world-creator-issue-waiver-evidence', version: 1,
     build: parseTextOpenWorldCreatorBuildBindingV1(row.build),
@@ -1218,15 +1220,15 @@ export function parseTextOpenWorldCreatorIssueWaiverEvidenceV1(value: unknown): 
 }
 
 export function parseTextOpenWorldCreatorReleaseQualityEvidenceV1(value: unknown): TextOpenWorldCreatorReleaseQualityEvidenceV1 {
-  const row = record(value, 'release quality evidence')
+  const row = record(value, new SfProjectCopyText("/source_fc446a0c21801da811f916ac",'release quality evidence'))
   exactKeys(row, [
     'schema', 'version', 'build', 'hardGateReceiptHash', 'semanticDecisionReceiptHash',
     'grayboxReceiptHash', 'issueReceiptHashes', 'issueWaiverReceiptHashes', 'issueSetHash',
     'status', 'completedAt',
     ...(row.version === 2 ? ['calibrationReceiptHash', 'visualReviewReceiptHash'] : []),
-  ], 'release quality evidence')
+  ], new SfProjectCopyText("/source_fc446a0c21801da811f916ac",'release quality evidence'))
   if (row.schema !== 'storyforge.text-open-world-creator-release-quality-evidence' || (row.version !== 1 && row.version !== 2)
-    || row.status !== 'passed') fail('release quality evidence 身份或状态无效')
+    || row.status !== 'passed') fail(new SfProjectCopyText("/source_f30e151aba44d14b60e9fc3d",'release quality evidence 身份或状态无效'))
   return {
     schema: 'storyforge.text-open-world-creator-release-quality-evidence', version: row.version as 1 | 2,
     ...(row.version === 2 ? {

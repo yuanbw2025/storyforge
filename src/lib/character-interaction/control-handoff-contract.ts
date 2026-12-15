@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {CHAT_MAINTAINED_PAUSE_CHECKS_V1, parseChatMaintainedPauseControlV1, previewChatMaintainedPauseControlV1, readChatMaintainedPauseBasisV1, type ChatMaintainedPauseControlV1} from './maintained-pause-control'
 import {canonicalStringify} from '../agent/run/hash'
 import type {CharacterInteractionRuntimeState} from '../types'
@@ -37,30 +40,30 @@ export interface ChatControlHandoffReviewV1 {
  * This allowance is not a provider token limit or a story advancement count. */
 export const CHAT_CONTROL_HANDOFF_CALL_ALLOWANCE_V1 = 3
 
-function fail(reason: string): never {throw new Error(`[chat-control-handoff] ${reason}`)}
+function fail(reason: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_894a057b72623057ae04a74a", `[chat-control-handoff] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(reason))}
 function record(value: unknown, keys: readonly string[]): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('交还控制合同必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new SfProjectCopyText("/source_80f0ebb97b001d285f862d4f",'交还控制合同必须是对象'))
   const row = value as Record<string, unknown>
-  if (Object.keys(row).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(row, key))) fail('交还控制字段缺失或夹带额外写入')
+  if (Object.keys(row).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(row, key))) fail(new SfProjectCopyText("/source_ebd6a24821b6a7926e2e2580",'交还控制字段缺失或夹带额外写入'))
   return row
 }
 function text(value: unknown, max: number): string {
-  if (typeof value !== 'string' || !value.trim() || value.length > max) fail('交还控制文本为空或过长')
+  if (typeof value !== 'string' || !value.trim() || value.length > max) fail(new SfProjectCopyText("/source_989a09179e3f1ba7a1340b7c",'交还控制文本为空或过长'))
   return value
 }
 
 export function parseChatControlHandoffV1(value: unknown): ChatControlHandoffV1 {
   if (value && typeof value === 'object' && 'version' in value && value.version === 3) return parseChatMaintainedPauseControlV1(value)
   if (value && typeof value === 'object' && 'version' in value && value.version === 2) {
-    if (!('kind' in value) || value.kind !== 'finish-current-turn') fail('交还控制版本或原因无效')
+    if (!('kind' in value) || value.kind !== 'finish-current-turn') fail(new SfProjectCopyText("/source_a5732efea8ffda5c6c2d1a3b",'交还控制版本或原因无效'))
     return parseChatTurnEndControlV1(value)
   }
   const row = record(value, ['version', 'kind', 'reason', 'source', 'decision', 'dependentStep'])
-  if ((row.version !== 1 && row.version !== 4) || row.kind !== 'yield-to-player' || row.reason !== 'awaiting-player-decision') fail('交还控制版本或原因无效')
+  if ((row.version !== 1 && row.version !== 4) || row.kind !== 'yield-to-player' || row.reason !== 'awaiting-player-decision') fail(new SfProjectCopyText("/source_a5732efea8ffda5c6c2d1a3b",'交还控制版本或原因无效'))
   const source = record(row.source, ['messageId', 'sequence', 'excerpt'])
   text(source.messageId, 200); text(source.excerpt, 1200)
   // Imported parentless branches retain negative historical event identities.
-  if (!Number.isSafeInteger(source.sequence) || source.sequence === 0) fail('交还控制来源事件无效')
+  if (!Number.isSafeInteger(source.sequence) || source.sequence === 0) fail(new SfProjectCopyText("/source_12eb3d886f63a4c8d3e28a15",'交还控制来源事件无效'))
   text(row.decision, 1200); text(row.dependentStep, 1200)
   return structuredClone(value) as ChatControlHandoffV1
 }
@@ -71,10 +74,10 @@ export function assertChatControlHandoffContextV1(handoff: ChatControlHandoffV1,
   const draft = parseChatControlHandoffV1(handoff)
   const source = context.messages.find(message => message.messageId === draft.source.messageId && message.eventSequence === draft.source.sequence)
   if (!source || source.role !== 'character' || source.speakerKey !== context.participantKey
-    || source.supersededBySequence != null || !source.text.includes(draft.source.excerpt)) fail('交还控制没有本次已交付角色对话依据')
+    || source.supersededBySequence != null || !source.text.includes(draft.source.excerpt)) fail(new SfProjectCopyText("/source_9822b21b83f630dd5cdc3c2b",'交还控制没有本次已交付角色对话依据'))
   if (draft.version === 4) {
     assertChatPlayerAcknowledgementContextV1(context)
-    if (draft.source.sequence >= context.chatNarrative!.trigger!.sourceEventSequence) fail('未决问题必须早于本轮玩家回应')
+    if (draft.source.sequence >= context.chatNarrative!.trigger!.sourceEventSequence) fail(new SfProjectCopyText("/source_85122c44a05816d451ddf764",'未决问题必须早于本轮玩家回应'))
   }
 }
 
@@ -85,9 +88,9 @@ export function readChatControlHandoffBasisV1(state: CharacterInteractionRuntime
   if (handoff.version === 3) return readChatMaintainedPauseBasisV1(state, actorKey, handoff)
   if (handoff.version === 2) return readChatTurnEndBasisV1(state, actorKey, handoff)
   const sourceIndex = state.messages.findIndex(message => message.messageId === handoff.source.messageId && message.eventSequence === handoff.source.sequence)
-  if (sourceIndex < 0) fail('交还控制对话依据缺失')
+  if (sourceIndex < 0) fail(new SfProjectCopyText("/source_8f94b250d43e1c58c388238d",'交还控制对话依据缺失'))
   const basis = state.messages.slice(sourceIndex).filter(message => message.supersededBySequence == null && interactionMessageVisibleTo(message, actorKey))
-  if (basis.some(message => !isChatMessageRetrievableV1(state, message))) fail('交还控制依据之后有排除的对话，无法确认决定仍未作出')
+  if (basis.some(message => !isChatMessageRetrievableV1(state, message))) fail(new SfProjectCopyText("/source_37616ddbc29b386c39f2eb45",'交还控制依据之后有排除的对话，无法确认决定仍未作出'))
   return structuredClone(basis)
 }
 
@@ -95,13 +98,13 @@ export function parseChatControlHandoffReviewV1(value: unknown, handoff: ChatCon
   const draft = parseChatControlHandoffV1(handoff)
   const checks: readonly string[] = draft.version === 4 ? CHAT_PLAYER_ACKNOWLEDGEMENT_REVIEW_CHECKS_V1 : draft.version === 3 ? CHAT_MAINTAINED_PAUSE_CHECKS_V1 : draft.version === 2 ? CHAT_TURN_END_CONTROL_CHECKS_V1 : CHAT_CONTROL_HANDOFF_REVIEW_CHECKS_V1
   const row = record(value, ['reviewedHandoffJson', 'checks'])
-  if (row.reviewedHandoffJson !== canonicalStringify(draft)) fail('交还控制审查与候选正文不一致')
-  if (!Array.isArray(row.checks) || row.checks.length !== checks.length) fail('交还控制审查缺少必要项目')
+  if (row.reviewedHandoffJson !== canonicalStringify(draft)) fail(new SfProjectCopyText("/source_c70704af2be4e4b54338f205",'交还控制审查与候选正文不一致'))
+  if (!Array.isArray(row.checks) || row.checks.length !== checks.length) fail(new SfProjectCopyText("/source_f20e4e126aed1e1fc665dbe1",'交还控制审查缺少必要项目'))
   const seen = new Set<string>()
   for (const value of row.checks) {
     const check = record(value, ['check', 'passed', 'reason'])
     if (!checks.includes(String(check.check))
-      || seen.has(String(check.check)) || typeof check.passed !== 'boolean') fail('交还控制审查项目重复或无效')
+      || seen.has(String(check.check)) || typeof check.passed !== 'boolean') fail(new SfProjectCopyText("/source_41a39ac3b91eada69c526d61",'交还控制审查项目重复或无效'))
     seen.add(String(check.check)); text(check.reason, 4000)
   }
   return structuredClone(value) as ChatControlHandoffReviewV1
@@ -121,28 +124,28 @@ export function previewChatControlHandoffV1(state: CharacterInteractionRuntimeSt
   if (handoff.version === 2) return previewChatTurnEndControlV1(state, {...input, handoff})
   const story = state.chatNarrative, scene = state.activeScene, trigger = story?.triggers.slice(-1)[0]
   if (!story || !scene || scene.status !== 'active' || scene.sceneKey !== story.situation.sceneKey
-    || !scene.activeParticipantKeys.includes(input.actorKey)) fail('交还控制缺少当前角色与情境')
-  if (!Number.isSafeInteger(input.sequence) || input.sequence <= story.lastEventSequence || input.sequence <= 0) fail('交还控制事件序号无效')
+    || !scene.activeParticipantKeys.includes(input.actorKey)) fail(new SfProjectCopyText("/source_41f69c4b3ccb3f3d1bf78b96",'交还控制缺少当前角色与情境'))
+  if (!Number.isSafeInteger(input.sequence) || input.sequence <= story.lastEventSequence || input.sequence <= 0) fail(new SfProjectCopyText("/source_e86c77b3ed0095120e9bb6c6",'交还控制事件序号无效'))
   if (!trigger || trigger.requestedSequence !== input.triggerSequence || trigger.status !== 'ready'
     || trigger.kind !== (handoff.version === 4 ? 'player-response' : 'continue')) fail(handoff.version === 4
-      ? '交还控制只适用于本次新玩家回应的可运行轮次' : '交还控制只适用于当前明确继续的可运行轮次')
-  if (story.pendingEdit || story.pendingSituation) fail('交还控制不能跳过待处理改写或情境结算')
-  if (trigger.direction?.scheduling) fail('多人调度不能用单角色等待结束所有人的轮次')
+      ? new SfForwardedCopy("/source_bfd9b4f495360379646bbaea",'交还控制只适用于本次新玩家回应的可运行轮次') : new SfForwardedCopy("/source_b4da9d9948421a943bd63459",'交还控制只适用于当前明确继续的可运行轮次'))
+  if (story.pendingEdit || story.pendingSituation) fail(new SfProjectCopyText("/source_e06761a8cbb3d2eb5d301ae6",'交还控制不能跳过待处理改写或情境结算'))
+  if (trigger.direction?.scheduling) fail(new SfProjectCopyText("/source_1dea2d1a40d5e4fb0bb96331",'多人调度不能用单角色等待结束所有人的轮次'))
   assertChatTurnActorV1(state, trigger, input.actorKey)
-  if (trigger.actionSequences.length >= chatTurnActionLimitV1(story.permissions, trigger)) fail('本轮行动已结束')
-  if (state.remainingDirectorBudget < CHAT_CONTROL_HANDOFF_CALL_ALLOWANCE_V1) fail('交还控制的选择、结果与审查预算不足')
+  if (trigger.actionSequences.length >= chatTurnActionLimitV1(story.permissions, trigger)) fail(new SfProjectCopyText("/source_c02a4764aa1f61f12770dbcd",'本轮行动已结束'))
+  if (state.remainingDirectorBudget < CHAT_CONTROL_HANDOFF_CALL_ALLOWANCE_V1) fail(new SfProjectCopyText("/source_9ab868633914bee080fd5810",'交还控制的选择、结果与审查预算不足'))
   const matches = state.messages.filter(message => message.messageId === handoff.source.messageId && message.eventSequence === handoff.source.sequence)
   const source = matches[0]
   if (matches.length !== 1 || source.role !== 'character' || source.speakerKey !== input.actorKey
     || source.supersededBySequence != null || !isChatMessageRetrievableV1(state, source)
     || !interactionMessageVisibleTo(source, state.playerKey) || !source.text.includes(handoff.source.excerpt)
-    || source.eventSequence < scene.startedAtSequence || source.eventSequence > story.lastEventSequence) fail('交还控制来源不是当前共同可见的有效角色表达')
+    || source.eventSequence < scene.startedAtSequence || source.eventSequence > story.lastEventSequence) fail(new SfProjectCopyText("/source_cce8f83f354456da2e572591",'交还控制来源不是当前共同可见的有效角色表达'))
   readChatControlHandoffBasisV1(state, input.actorKey, handoff)
   const visible = state.messages.filter(message => message.supersededBySequence == null && interactionMessageVisibleTo(message, input.actorKey))
   const playerIndex = visible.reduce((last, message, index) => message.role === 'player' ? index : last, -1)
   const actorIndex = visible.reduce((last, message, index) => message.role === 'character' && message.speakerKey === input.actorKey ? index : last, -1)
   if (handoff.version === 4) assertChatPlayerAcknowledgementStateV1(state, input.actorKey, handoff)
-  else if (playerIndex > actorIndex) fail('新的玩家消息尚未承接，不能静默交还控制')
+  else if (playerIndex > actorIndex) fail(new SfProjectCopyText("/source_bb8574cc54a70487b5567185",'新的玩家消息尚未承接，不能静默交还控制'))
   const result = structuredClone(state)
   const resultTrigger = result.chatNarrative!.triggers.slice(-1)[0]
   resultTrigger.status = 'waiting-player'
@@ -158,7 +161,7 @@ export function applyReviewedChatControlHandoffV1(state: CharacterInteractionRun
   input: Parameters<typeof previewChatControlHandoffV1>[1] & {review: unknown}): CharacterInteractionRuntimeState {
   const handoff = parseChatControlHandoffV1(input.handoff)
   const review = parseChatControlHandoffReviewV1(input.review, handoff)
-  if (!chatControlHandoffReviewPassedV1(review, handoff)) fail('交还控制审查未通过，原轮次保持')
+  if (!chatControlHandoffReviewPassedV1(review, handoff)) fail(new SfProjectCopyText("/source_ae0ba8b6a2a5ee04d2815763",'交还控制审查未通过，原轮次保持'))
   return previewChatControlHandoffV1(state, input)
 }
 

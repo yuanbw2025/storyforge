@@ -1,3 +1,8 @@
+import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
+import { outlineRequestTranslatorV1 } from '../../i18n/outline-request-source'
+import { assertOutlineRequestInstructionsCurrentV1 } from './prompt-instructions'
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
 import type { AIRequestConfigResolution, ChatResult } from '../ai/client'
@@ -25,8 +30,8 @@ type OutlineModelTransport = {
   signal: AbortSignal
 }
 
-export class OutlineGenerationSkipError extends Error {
-  constructor(message: string) {
+export class OutlineGenerationSkipError extends SfNativeDiagnosticError {
+  constructor(message: string | SfNativeDiagnosticFragment, readonly informational = false) {
     super(message)
     this.name = 'OutlineGenerationSkipError'
   }
@@ -42,19 +47,24 @@ type OutlineGenerationNodeInput = {
   runOptions: RunOptions
 } & ({ ai: OutlineGenerationAI } | { transport: OutlineModelTransport })
 
-export function parseOutlineCandidateItems(request: OutlineGenerationRequest, output: string) {
-  return outlineGenerationModuleKey(request) === 'outline.volume' ? parseVolumeOutlineOutput(output) : parseChapterOutlineOutput(output)
+export function parseOutlineCandidateItems(request: OutlineGenerationRequest, output: string, locale?: LangCode) {
+  return outlineGenerationModuleKey(request) === 'outline.volume' ? parseVolumeOutlineOutput(output, locale) : parseChapterOutlineOutput(output, locale)
 }
 
-function runOutlineNodeModel(input: OutlineGenerationNodeInput, messages: ChatMessage[]) {
+async function runOutlineNodeModel(input: OutlineGenerationNodeInput, messages: ChatMessage[]) {
+  const instructions = input.runOptions.instructions
+  const guard = instructions ? () => assertOutlineRequestInstructionsCurrentV1(instructions) : undefined
+  await guard?.()
   const category = outlineGenerationModuleKey(input.request)
   const projectId = input.project.id!
   if ('ai' in input) {
+    const admission = guard ? { beforeModelDispatch: guard } : undefined
     return category === 'outline.volume'
-      ? input.ai.start(messages, undefined, { category: 'outline.volume', projectId, formalEntryId: 'outline.volume.generate' })
-      : input.ai.start(messages, undefined, { category: 'outline.chapter', projectId, formalEntryId: 'outline.chapter.generate' })
+      ? input.ai.start(messages, undefined, { category: 'outline.volume', projectId, formalEntryId: 'outline.volume.generate' }, undefined, admission)
+      : input.ai.start(messages, undefined, { category: 'outline.chapter', projectId, formalEntryId: 'outline.chapter.generate' }, undefined, admission)
   }
-  const { config, resolution, result, signal } = input.transport
+  const { config, resolution, signal } = input.transport
+  const result = withModelDispatchCheckV1(input.transport.result, guard)
   return category === 'outline.volume'
     ? executeRegisteredAIEntryV1('outline.volume.generate', messages, config, { category: 'outline.volume', projectId }, signal, result, undefined, resolution)
     : executeRegisteredAIEntryV1('outline.chapter.generate', messages, config, { category: 'outline.chapter', projectId }, signal, result, undefined, resolution)
@@ -63,6 +73,8 @@ function runOutlineNodeModel(input: OutlineGenerationNodeInput, messages: ChatMe
 export function createOutlineGenerationNode(input: OutlineGenerationNodeInput): GenerationNode<AssembleContextResult, string> {
   const { request, work, nodes, volumes, hint, runOptions } = input
   const category = outlineGenerationModuleKey(request)
+  const instructions = runOptions.instructions
+  const t = outlineRequestTranslatorV1(instructions?.locale ?? 'zh-CN', instructions?.messages)
   return {
     id: encodeGenerationOperation(request),
     kind: category,
@@ -77,7 +89,7 @@ export function createOutlineGenerationNode(input: OutlineGenerationNodeInput): 
         hint,
         options: runOptions,
       })
-      if (plan.status === 'skip') throw new OutlineGenerationSkipError(plan.reason)
+      if (plan.status === 'skip') throw new OutlineGenerationSkipError(plan.reason, plan.reasonCode === 'volume-count-satisfied')
       return plan.messages
     },
     run: messages => runOutlineNodeModel(input, messages),
@@ -85,20 +97,20 @@ export function createOutlineGenerationNode(input: OutlineGenerationNodeInput): 
       if (!output.trim()) {
         return {
           status: 'blocked',
-          issues: [{ code: 'outline_output_missing', message: '模型没有返回可持久化的大纲候选。' }],
+          issues: [{ code: 'outline_output_missing', message: t('outputMissing') }],
         }
       }
-      const items = parseOutlineCandidateItems(request, output)
+      const items = parseOutlineCandidateItems(request, output, instructions?.locale)
       if (items.length === 0) {
         return {
           status: 'blocked',
-          issues: [{ code: 'outline_output_unparseable', message: '模型输出无法确定性解析为大纲条目。' }],
+          issues: [{ code: 'outline_output_unparseable', message: t('outputUnparseable') }],
         }
       }
       if ((request.kind === 'single-volume' || request.kind === 'single-chapter') && items.length !== 1) {
         return {
           status: 'blocked',
-          issues: [{ code: 'outline_single_target_count', message: '单项补全必须且只能返回一个大纲条目。' }],
+          issues: [{ code: 'outline_single_target_count', message: t('singleTargetCount') }],
         }
       }
       return { status: 'pass', issues: [] }

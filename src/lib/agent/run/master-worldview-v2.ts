@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 /** Existing Master entry point with one exact opt-in product branch. It owns
@@ -24,9 +25,9 @@ export async function admitPreparedMasterPlanV2(plan: MasterAgentPlan): Promise<
   const frozen = structuredClone(plan)
   if (Array.isArray(frozen.tasks) && frozen.tasks.length === 1 && frozen.tasks[0]?.skillId === 'world-origin.worldview-field.v2') {
     if (!frozen || typeof frozen !== 'object' || Object.keys(frozen).some(key => !['summary','tasks','workflow'].includes(key))
-      || typeof frozen.summary !== 'string' || !frozen.summary.trim()) throw new Error('世界基座新计划的外层身份无效。')
+      || typeof frozen.summary !== 'string' || !frozen.summary.trim()) throw new SfProjectCopyError("/source_c9705dbd1ecb086f02070fec", '世界基座新计划的外层身份无效。')
     const workflow = parseMasterWorkflowSelectionV1(frozen.workflow)
-    if (workflow.workflowId !== 'single-domain-direct') throw new Error('世界基座新计划必须是准确的单字段任务。')
+    if (workflow.workflowId !== 'single-domain-direct') throw new SfProjectCopyError("/source_7118a37655f356b5af615a72", '世界基座新计划必须是准确的单字段任务。')
     const task = await parseWorldviewFieldTaskV2(frozen.tasks[0])
     return { current: { summary: frozen.summary, tasks: [task], workflow }, remaining: null }
   }

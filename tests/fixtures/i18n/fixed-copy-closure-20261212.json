@@ -1,0 +1,636 @@
+{
+  "schema": "storyforge.i18n.fixed-copy-closure.v1",
+  "date": "2026-12-12",
+  "baseCommit": "dc82c359f",
+  "sourceFiles": [
+    {
+      "file": "src/components/avg/SoundReviewPanel.tsx",
+      "table": "LABELS",
+      "state": null,
+      "beforeHash": "491bd9a2b24247b56460804e1e2d69238290dddd96f9842d5a6a33069500d164",
+      "afterHash": "31f5faa8a91b968b609ed4570ffb6ceb0c92141fd33f48a07cf914862957b65a",
+      "bindings": [
+        {
+          "property": "'purpose-fit'",
+          "key": "/source_98e096bc186450bbeb40346e",
+          "sourceHash": "98e096bc186450bbeb40346e1aff47740d7354a3b92855198a46ecd1d024f8d1"
+        },
+        {
+          "property": "'noise-distortion'",
+          "key": "/source_7dfd65baff6af8249d854fd1",
+          "sourceHash": "7dfd65baff6af8249d854fd16d98f48ca706d450ee7959697ec0b8a3989bae39"
+        },
+        {
+          "property": "'clip-boundaries'",
+          "key": "/source_5a8ea58d39e797a253993567",
+          "sourceHash": "5a8ea58d39e797a253993567ac68e93fefe56127aae8b6b437490fb39b4b17ff"
+        },
+        {
+          "property": "'instrumental-only'",
+          "key": "/source_5bf58db82ea21a8233e3ee2f",
+          "sourceHash": "5bf58db82ea21a8233e3ee2fdfafe24ad8d84af97735b22a9411744c37bffb72"
+        },
+        {
+          "property": "'loop-seam'",
+          "key": "/source_d11560a226d73bb8d0f5f2f7",
+          "sourceHash": "d11560a226d73bb8d0f5f2f79bc52cd1d0bb6c99aac8d2c2e2ed0d845bf148d7"
+        }
+      ],
+      "hooks": [
+        "Summary"
+      ]
+    },
+    {
+      "file": "src/components/avg/VisualReviewPanel.tsx",
+      "table": "LABELS",
+      "state": null,
+      "beforeHash": "a3156b86eb92fe84d02a806ec5c882061625c895626de3674baf2462be010e53",
+      "afterHash": "6698ad4a5e15c67d56726f84e17e7e5385d07f380245ec1f526ea495359b0029",
+      "bindings": [
+        {
+          "property": "identity",
+          "key": "/source_7ff7973f6894e887ae7ac625",
+          "sourceHash": "7ff7973f6894e887ae7ac6254bd74bd973425bff7e6cbfdefbdc5c9c0059aac1"
+        },
+        {
+          "property": "continuity",
+          "key": "/source_46bba3452425d0775c6c65d7",
+          "sourceHash": "46bba3452425d0775c6c65d7f1c3d26dcfa6c0d3382ad971d017c29cbaa45f9f"
+        },
+        {
+          "property": "composition",
+          "key": "/source_0935c8bcbf2e7b61996bea5d",
+          "sourceHash": "0935c8bcbf2e7b61996bea5d8e8f529cca44aebc8a87b8915425463a5dbebc11"
+        },
+        {
+          "property": "legibility",
+          "key": "/source_c8096996a4ff348137201bb2",
+          "sourceHash": "c8096996a4ff348137201bb271948212fe2c63352c4f6b83603ae31d96339197"
+        },
+        {
+          "property": "'alpha-edge'",
+          "key": "/source_368178168856cbfc635369ac",
+          "sourceHash": "368178168856cbfc635369ac0325997447c265208662ea817b2d2c0e998f1821"
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "file": "src/components/avg/VoiceReviewPanel.tsx",
+      "table": "LABELS",
+      "state": null,
+      "beforeHash": "7d06d63f01617b7fd48bb63b1cbeaf3a907a74c2022eb17225d64d4519db8833",
+      "afterHash": "f543e69749ef479b673264242887131bc28da5e5ac20d5c827cfdce5095fc0ea",
+      "bindings": [
+        {
+          "property": "'text-match'",
+          "key": "/source_a1d216fa1d6671193d3f327e",
+          "sourceHash": "a1d216fa1d6671193d3f327e8f4e2e7ef124a6ec3c6bb9d92e9a9db251b0336c"
+        },
+        {
+          "property": "pronunciation",
+          "key": "/source_ee457c933d8cbe09f73376a6",
+          "sourceHash": "ee457c933d8cbe09f73376a682a60906c551f1763802813dab9f82d7c40753ba"
+        },
+        {
+          "property": "delivery",
+          "key": "/source_b933bce19a6c7c64b203a780",
+          "sourceHash": "b933bce19a6c7c64b203a780efcf9c81bcffe5a3b09d7e75a6080f283cec4dd7"
+        },
+        {
+          "property": "'clip-boundaries'",
+          "key": "/source_5a8ea58d39e797a253993567",
+          "sourceHash": "5a8ea58d39e797a253993567ac68e93fefe56127aae8b6b437490fb39b4b17ff"
+        },
+        {
+          "property": "noise",
+          "key": "/source_c0b0d4d31c8174789559a942",
+          "sourceHash": "c0b0d4d31c8174789559a942caed7ac0f54fb203059c0e66bd885bf70125b19f"
+        }
+      ],
+      "hooks": [
+        "ReviewSummary"
+      ]
+    },
+    {
+      "file": "src/components/facts/WorldConstitutionPanel.tsx",
+      "table": "TAB_LABEL",
+      "state": null,
+      "beforeHash": "98667f516516a1c5f73a63fd50758a8f57429ffc3e6f738f7c4037ff02c331ba",
+      "afterHash": "adee97ae57ba6fa0070a88236e0613ae19c3e418ab82564630855ef3ff894b34",
+      "bindings": [
+        {
+          "property": "candidate",
+          "key": "/source_0bf3a4f69b03769a8f0fd885",
+          "sourceHash": "a8b0bd9c65f7fad55d929dcf0af3f2ad39544abf96bf6949c58ab32c875a6f7a"
+        },
+        {
+          "property": "confirmed",
+          "key": "/source_d91004e5dddcc3c956e39b25",
+          "sourceHash": "d56a511f498f7e734563da6418ee613b2a808fb6eac047f8877e3e94f22293eb"
+        },
+        {
+          "property": "exceptions",
+          "key": "/source_7fba1b7d5215a1d143f791d4",
+          "sourceHash": "7fba1b7d5215a1d143f791d4d76026e53caaecc19f82f44341ee6fead32e7937"
+        },
+        {
+          "property": "rejected",
+          "key": "/source_2b5c73a052bfabc555af5dce",
+          "sourceHash": "2b5c73a052bfabc555af5dcebc49602e4765871c562d6bdd25835a91fe00f615"
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "file": "src/components/outline/StorylineProgressPanel.tsx",
+      "table": "STATUS_LABELS",
+      "state": null,
+      "beforeHash": "d63df4a5667c8d280d170301dede0fa2e90df5254f6095ad55a127deb9958edb",
+      "afterHash": "a6704d4b008543c14ad853ff2c566969e640aab07951ec651775235bd60245b9",
+      "bindings": [
+        {
+          "property": "dormant",
+          "key": "/source_905e31f73ef63f8087f8e2cb",
+          "sourceHash": "905e31f73ef63f8087f8e2cb13c98171f1bc14f20bdc8aa5f60773b5aff5af0b"
+        },
+        {
+          "property": "active",
+          "key": "/source_463763a1b33861e1404cb90c",
+          "sourceHash": "e85e590b63fe54b5085038579e2e739dea7c088bb5525d4477e45bf2f588d173"
+        },
+        {
+          "property": "climax",
+          "key": "/source_a3dd2da9ba4c82368d19cbc4",
+          "sourceHash": "24d894eab18fc851ca892b1f602984878fc3f2e65344ce6f8ed7d592bf40b7b9"
+        },
+        {
+          "property": "resolved",
+          "key": "/source_b7aae49b52a386dc3cf3e737",
+          "sourceHash": "b7aae49b52a386dc3cf3e7375b8e382ff8262e29b1929b4dfdfda992039b7e0a"
+        },
+        {
+          "property": "abandoned",
+          "key": "/source_b6719689189554a458cc745a",
+          "sourceHash": "b6719689189554a458cc745ac0051ebeede07f521c877e117f54172e6475e21d"
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "file": "src/components/settings/UsageStatsPage.tsx",
+      "table": "TASK_KIND_LABELS",
+      "state": null,
+      "beforeHash": "2664baf6b6c54afcaf1b462b2228b891e484a725aa89fa2e8beb16fe81904aa3",
+      "afterHash": "f3f370029aaed5fb8d9c651483a260a15b825365ce4c072ce18ada623e5031d8",
+      "bindings": [
+        {
+          "property": "creation",
+          "key": "/source_685ad5410207eef1de3bd188",
+          "sourceHash": "685ad5410207eef1de3bd188470caa8acdf37fa7ea1658b875eecba90a74e2b8"
+        },
+        {
+          "property": "extraction",
+          "key": "/source_7f4ee6d02a5e3badedd2961e",
+          "sourceHash": "7f4ee6d02a5e3badedd2961eff968b2b7dcd4dc410ab11ae9aeef41f1d6f9b3b"
+        },
+        {
+          "property": "analysis",
+          "key": "/source_2af437d328db325831990e42",
+          "sourceHash": "2af437d328db325831990e42ca4b2350979b9b76892991e8e16587ee83cda35d"
+        },
+        {
+          "property": "review",
+          "key": "/source_747dd85101cbcd7423b1ea4c",
+          "sourceHash": "747dd85101cbcd7423b1ea4c4e85731e4e921ec82acc96e0a8c55eec7f4d879f"
+        },
+        {
+          "property": "'agent-orchestrator'",
+          "key": "/source_0dbe21a0ac82ac138d3f93ff",
+          "sourceHash": "565311dc5e56ac7483b6bb4d820ac1a75d1785f1415e61f9e1df30f4094e6684"
+        },
+        {
+          "property": "'agent-world-origin'",
+          "key": "/source_c1eb3933240de7cfea6d21d8",
+          "sourceHash": "c1eb3933240de7cfea6d21d81ce4ff8a8002782461fe6619185d3f5339744197"
+        },
+        {
+          "property": "'agent-character'",
+          "key": "/source_c32cf650ce531f712e90305f",
+          "sourceHash": "c32cf650ce531f712e90305f6732de895480db2f871ba21dc1793c6f79a2c442"
+        },
+        {
+          "property": "'agent-inspiration'",
+          "key": "/source_aab89d3e28be296582d23abe",
+          "sourceHash": "aab89d3e28be296582d23abede65ae9fa12f27c86e684dee60cacf1fe41ad2a3"
+        },
+        {
+          "property": "'agent-outline'",
+          "key": "/source_6398e8684dcc31ba30842902",
+          "sourceHash": "6398e8684dcc31ba30842902e19ed70d72ed2ebd89978cf15b5a1342a4b06ce4"
+        },
+        {
+          "property": "'agent-prose'",
+          "key": "/source_815f4ce2fbe382aabd40046f",
+          "sourceHash": "815f4ce2fbe382aabd40046f193ed3b555bf63924cb033a344292c0c07a1a523"
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenBriefPanel.tsx",
+      "table": "labels",
+      "state": null,
+      "beforeHash": "65c2e58be7aa79745b2393c98058b191b39cc7ee3a6b399a3f156fd83832ced3",
+      "afterHash": "cfa160378f500e5dba76a80b8c947907f7765c19bfa21620da17364a7a184885",
+      "bindings": [
+        {
+          "property": "'release-time'",
+          "key": "/source_3900c2686029301e67c894f9",
+          "sourceHash": "3900c2686029301e67c894f9cf4378269c620ccba51ada06d05d386c04afba19"
+        },
+        {
+          "property": "confirmed",
+          "key": "/source_46a373efcbf5fe61f72e62a9",
+          "sourceHash": "46a373efcbf5fe61f72e62a94240c168981ea7bb3e1d3e54f937583544aab37a"
+        },
+        {
+          "property": "observed",
+          "key": "/source_b264ecf2324ff92599c16884",
+          "sourceHash": "b264ecf2324ff92599c16884cffa9df4d41616b0f48da30649f16116a3c9b862"
+        },
+        {
+          "property": "hearsay",
+          "key": "/source_e3df8b7e7b0af50e230ce0d4",
+          "sourceHash": "e3df8b7e7b0af50e230ce0d4d834374885ed978d5bccbb5bfd6d23417dc19dd8"
+        },
+        {
+          "property": "belief",
+          "key": "/source_a107c354fdcc4c222255efaa",
+          "sourceHash": "a107c354fdcc4c222255efaab60c7f417f162e8b24a98b554cd7aa9c2b2db047"
+        },
+        {
+          "property": "narrated",
+          "key": "/source_cfb642e274ef036087695376",
+          "sourceHash": "cfb642e274ef036087695376f685f2ca628013b90145cc07160660e55fd0d275"
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenDesignComparison.tsx",
+      "table": "OPEN_DESIGN_SECTION_LABELS",
+      "state": null,
+      "beforeHash": "94988dffbabf0ac08c52486dfebcc0665bd454ace40fca6de876a99151b211d1",
+      "afterHash": "3b45c327a97fc844df82124ebe5f2a03963baff7ac6b7f60d7c4be5371a39239",
+      "bindings": [
+        {
+          "property": "situationTemplates",
+          "key": "/source_6e68bcf5cc9127f89142c21b",
+          "sourceHash": "6e68bcf5cc9127f89142c21b5af427cbd7e0642539e9bdf8d0710cf9b833515c"
+        },
+        {
+          "property": "openingSituationKeys",
+          "key": "/source_cb2b5363775fc373a0706551",
+          "sourceHash": "cb2b5363775fc373a0706551e8abb10d11c5324be8538ac4cc7b04f9078d04e6"
+        },
+        {
+          "property": "effectPlanTemplates",
+          "key": "/source_3107eaf07134d2a4e190f1bd",
+          "sourceHash": "3107eaf07134d2a4e190f1bda3798e916fb1762c452239da548fee5b2b09cded"
+        },
+        {
+          "property": "pressure",
+          "key": "/source_d818fc5bb4a507c45e8ed9ab",
+          "sourceHash": "d818fc5bb4a507c45e8ed9abd29ce3c5e589cb7e2df9fe9b1bb8d58de4db1e23"
+        },
+        {
+          "property": "dynamicEntityTemplates",
+          "key": "/source_f2848ffc6a309c4b30ecc8d1",
+          "sourceHash": "f2848ffc6a309c4b30ecc8d17ec1b118d06582981d3e36161f27f94a2afee17f"
+        },
+        {
+          "property": "factProposals",
+          "key": "/source_a4cc80b8c35b93b38a7a984b",
+          "sourceHash": "a4cc80b8c35b93b38a7a984ba85e002d8991be6f1200860bf2c55d35cfb5e004"
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
+      "table": "jobLabels",
+      "state": "job",
+      "beforeHash": "fa9741ed6977ee2b66d5325d9ccd05e45d5298c04c38dcf12eb2e7fd198499b5",
+      "afterHash": "1a63d677700e02c2e5721f5d459045c4d2402421c30ac7b30f0c4f5f29412a73",
+      "bindings": [
+        {
+          "property": "'not-found'",
+          "key": "/source_e3cf8069bc0a00481732287c",
+          "sourceHash": "e3cf8069bc0a00481732287c8acd2dd80baa79e60b08b623094107b818608b7c"
+        },
+        {
+          "property": "'waiting-for-slot'",
+          "key": "/source_f272b467cf13e872103a1724",
+          "sourceHash": "f272b467cf13e872103a1724e1bb0a1c71fcd930b86b687745cacc619f836ce5"
+        },
+        {
+          "property": "'launch-recorded'",
+          "key": "/source_5d6c3ee7cdb313fef03c0412",
+          "sourceHash": "5d6c3ee7cdb313fef03c0412999f8e0e40466d440aea6f5016c3635e5c24db3e"
+        },
+        {
+          "property": "'running'",
+          "key": "/source_0ed9f1fb0c9a35cb5d2ab1a6",
+          "sourceHash": "3424dd5017ffecbb96e156574a681d166dfe52093aab4d142ef5ddbc46a3b82f"
+        },
+        {
+          "property": "'running-observed'",
+          "key": "/source_72841f749e34b63cd0825f39",
+          "sourceHash": "72841f749e34b63cd0825f3938332b907968ea1a59269b6277b9ca7c9f0165d6"
+        },
+        {
+          "property": "'unknown'",
+          "key": "/source_bf3abe4451c1423eabbda058",
+          "sourceHash": "bf3abe4451c1423eabbda05823d88bceec2c5e1c60e404401ec39b6001d872d1"
+        },
+        {
+          "property": "'generated'",
+          "key": "/source_3b925bf961a2130a4874623a",
+          "sourceHash": "3b925bf961a2130a4874623ae059184547a9ee39bd00fe3eefb8a8d1f8dc3c1f"
+        },
+        {
+          "property": "'failed'",
+          "key": "/source_81e8a1420aa72c0d79537405",
+          "sourceHash": "81e8a1420aa72c0d795374058f60fa942a3d3879b95e9288b80443c2fb32134f"
+        },
+        {
+          "property": "'cancelled-before-start'",
+          "key": "/source_edc9e1b80b36adf541f85626",
+          "sourceHash": "edc9e1b80b36adf541f8562647d805c31cd82e4ac6cfd24ab82be8e2e9b35d5e"
+        },
+        {
+          "property": "'cancelled-before-spawn'",
+          "key": "/source_f9ea864bbf355df3d5596b5f",
+          "sourceHash": "f9ea864bbf355df3d5596b5f7ae39a3017af320f2ec381067a7b2327808e3011"
+        },
+        {
+          "property": "'cancelled-confirmed'",
+          "key": "/source_2903a644faf74331536fe7cc",
+          "sourceHash": "2903a644faf74331536fe7ccc896602abdf4f3d9deb282a2427133163555c7b2"
+        },
+        {
+          "property": "'stop-requested-without-job'",
+          "key": "/source_04437b189a9984f411019ac8",
+          "sourceHash": "04437b189a9984f411019ac8c8dc07e9f581f650ed3e41141edfbd13fad5926d"
+        },
+        {
+          "property": "set-job",
+          "key": "/source_af11113c1802d7588b8346c0",
+          "sourceHash": "af11113c1802d7588b8346c0bd45695b48e4b4290edbca510ee1a406ac2b236d"
+        },
+        {
+          "property": "set-job",
+          "key": "/source_cf9ce8f32b5cf39a43b18ad5",
+          "sourceHash": "cf9ce8f32b5cf39a43b18ad5b247f908d9e7b203a733845593a4a5afe97efba0"
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgPlayTable.tsx",
+      "table": "phaseLabels",
+      "state": "phase",
+      "beforeHash": "959b293112d6493bc3fab66c6bb696a4f7a91c9357f6797fe3fc2920fe736bfc",
+      "afterHash": "7736f778467a4c2db0f43a5fcd711f76f51ae63918855a8462b901b1763db045",
+      "bindings": [
+        {
+          "property": "opening",
+          "key": "/source_6fc8209988e88b32543f8e99",
+          "sourceHash": "6fc8209988e88b32543f8e99a48ea398a88985b6e52d7b2e303796f433d52103"
+        },
+        {
+          "property": "directing",
+          "key": "/source_75052048b403049a5858f1d6",
+          "sourceHash": "75052048b403049a5858f1d6d1d2f857017b78fdce507c9d77255f561f2c0ab9"
+        },
+        {
+          "property": "narrating",
+          "key": "/source_31a9e7e9d871ec512a8d873e",
+          "sourceHash": "31a9e7e9d871ec512a8d873ecde6603e14a608bb0f289f3f2abdcb6d237feb08"
+        },
+        {
+          "property": "npc",
+          "key": "/source_aaf4be932ce91320e75de1ee",
+          "sourceHash": "aaf4be932ce91320e75de1ee95f65a3226928f93f9626797af94f69c363c040e"
+        },
+        {
+          "property": "companion",
+          "key": "/source_3ddacd7f1cde14241f7a5185",
+          "sourceHash": "3ddacd7f1cde14241f7a51853d275e9e9ab8b4017d2808ccaf92a78f8940ded4"
+        },
+        {
+          "property": "set-phase",
+          "key": "/source_1c7ff93f536b00e622ad77f5",
+          "sourceHash": "1c7ff93f536b00e622ad77f5ce9e9ba5d414ef8777f179cb1923974317ba3b93"
+        },
+        {
+          "property": "set-phase",
+          "key": "/source_6f2888f5be86972e7541bed0",
+          "sourceHash": "6f2888f5be86972e7541bed0ddfb7d9e6140b975550354b71497529967cd1892"
+        },
+        {
+          "property": "set-phase",
+          "key": "/source_be00c96fe12a96c7ef756040",
+          "sourceHash": "be00c96fe12a96c7ef756040bf4faa4332529bc5f73f7a4995f0f49115e8a4ff"
+        },
+        {
+          "property": "set-phase",
+          "key": "/source_4ea5da533b4d78b6feed15b9",
+          "sourceHash": "4ea5da533b4d78b6feed15b9880f1155edca87625779c5bbf85056eb4b95ded3"
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "file": "src/lib/character-interaction/memory-review-harness.ts",
+      "beforeHash": "c1ad17fedd6154bba6a61fceb3b154d2ff74f6ba2cfb67fdc800d47c0630abfb",
+      "afterHash": "135fc1bc17cecb3563fc79bbfcd41653226731a18b024622fcb9b284da799676",
+      "bindings": [
+        {
+          "key": "/source_dccd00260174d596e834b8bc",
+          "sourceHash": "dccd00260174d596e834b8bcfaa94fde6502bca905e2cf673e1368af624c2839"
+        },
+        {
+          "key": "/source_b5f099030742cb49b40724d8",
+          "sourceHash": "b5f099030742cb49b40724d85470b3f2174c20ff9bdc48d4c4145a0c406fb3c4"
+        },
+        {
+          "key": "/source_70340ba5e2539d6e357fa65e",
+          "sourceHash": "70340ba5e2539d6e357fa65ecbb4c4b4de42f6d331037c3aa1c78b7ccc42bd68"
+        },
+        {
+          "key": "/source_3c85aadb74837f8b1912797c",
+          "sourceHash": "3c85aadb74837f8b1912797cb85435abbe38de0ff62f280c65913c4fb82e9055"
+        },
+        {
+          "key": "/source_8b0cd0f52e042c20383b8f7e",
+          "sourceHash": "8b0cd0f52e042c20383b8f7e47bbbb16c48a9967b972c8c5a02794fca4829776"
+        },
+        {
+          "key": "/source_9be12e53356a2cf16d2321ae",
+          "sourceHash": "e6897f23c263d8a4cd4caf8cf88ec1d635d0c6843b82757f07bdebd25d83b8c6"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "table": "messages",
+      "state": "notice-existing",
+      "beforeHash": "075447eb330baa3b660c3237d19c3d63028d50e26b11d2b949198824b01e7146",
+      "afterHash": "46cd82fffaf280c2edc1bc200bc0a0b0008f6f79f11942012ecfd90ae62c3695",
+      "bindings": [
+        {
+          "property": "stopped",
+          "key": "/source_ecab1f6b83eaa25805cb633d",
+          "sourceHash": "ecab1f6b83eaa25805cb633d09d6932d9323549dfa33849f677d516a43508149"
+        },
+        {
+          "property": "paused",
+          "key": "/source_8cc430f4ce8f2f67a3115297",
+          "sourceHash": "8cc430f4ce8f2f67a3115297ef2fb21e05fb8d96b5e00c2c8421f6ff57694255"
+        },
+        {
+          "property": "'awaiting-result'",
+          "key": "/source_f8c10f28af954267eb5d0b72",
+          "sourceHash": "f8c10f28af954267eb5d0b728ef00b87333aa8231a07b26b7e681c4e5edbb4d8"
+        },
+        {
+          "property": "'model-recovery'",
+          "key": "/source_4ff819fc00a22e912d6ebe43",
+          "sourceHash": "4ff819fc00a22e912d6ebe43ac34e2080e7b6a430f9018e06bdbd24f0fc9895d"
+        },
+        {
+          "property": "'needs-human'",
+          "key": "/source_292235e2b1c2c85da53322e2",
+          "sourceHash": "292235e2b1c2c85da53322e26843f7f1609052767c681dbe650b809199b93a33"
+        },
+        {
+          "property": "'candidate-review'",
+          "key": "/source_6d354cd395ae755c4789b249",
+          "sourceHash": "6d354cd395ae755c4789b249d885497f1b5319d7b51e05a7498c5243d7c25f51"
+        },
+        {
+          "property": "budget",
+          "key": "/source_eeb3a6634ba7b0df9b5ef5f8",
+          "sourceHash": "eeb3a6634ba7b0df9b5ef5f8b88e67aae17a24c83084a3d6077d53d4fade6b1e"
+        },
+        {
+          "property": "'stage-closed'",
+          "key": "/source_ceae8ad2013107c0b7efdedd",
+          "sourceHash": "ceae8ad2013107c0b7efdedd70df51176b5a7cbabb26d09ce375ec4609886882"
+        },
+        {
+          "property": "human",
+          "key": "/source_459aaa9b8e6848f72fd7e9c5",
+          "sourceHash": "459aaa9b8e6848f72fd7e9c54393506e912cd5f0e091bf62681aa458a3c0bac3"
+        },
+        {
+          "property": "yield",
+          "key": "/source_9367c18d0291440063720b05",
+          "sourceHash": "9367c18d0291440063720b05085439f4604d240fd830ab6cc34529590126289b"
+        }
+      ],
+      "hooks": []
+    },
+    {
+      "file": "src/lib/character-interaction/harness.ts",
+      "beforeHash": "f3147405c27012c6a0a6ee450287b6aa8b0a3cc4599406df28de6bf3300d4b4a",
+      "afterHash": "5fb49febf86de15ae9c4877ec10a58b358b5b6ee1391f805a493317845b28107",
+      "kind": "runtime-context-locale",
+      "bindings": [],
+      "hooks": []
+    }
+  ],
+  "fixedCopyBindings": 85,
+  "columns": {
+    "keys": 98,
+    "cells": 588,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "missing": 0,
+    "differences": 0,
+    "foreignFixedHan": 0,
+    "changedRuntimeFiles": 0,
+    "retainedRuntimeCells": 0,
+    "newRuntimeCells": 0,
+    "masterSha256": "791860494532a267e2a722c343b598008514aac5c564e7fdee8a168e37451f99",
+    "masterUnchanged": true,
+    "apiCalls": 0
+  },
+  "scope": [
+    "AVG review captions and newly created fixed review guidance",
+    "World constitution and outline status labels",
+    "Usage task labels",
+    "Open TTRPG brief/design/automatic-host/voice-job notices",
+    "TTRPG held phase text",
+    "Chat memory review policy and selected-language registered context headers"
+  ],
+  "authorData": "No existing Work/World, user text, review evidence or stored author fields rewritten. No input-language detection or output-language instruction added. Status identities and control flow retained.",
+  "retainedRequests": "Saved raw memory reviews recover after changing English to French without another model call; retained requests and author content verified unchanged.",
+  "checks": {
+    "appAndTargetTypes": 0,
+    "lintWarnings": 0,
+    "cases": 20,
+    "newCases": 1,
+    "routingCases": 182,
+    "sourceGateUnreviewed": 0,
+    "apiCalls": 0,
+    "foregroundBrowserWindows": 0
+  },
+  "coverage": {
+    "scope": "13 fixed copy and context consumers; all pinned native proof dependencies verified unchanged; historical full inventory, no full rescan",
+    "summary": {
+      "collectedSourceRows": 62985,
+      "coveredSourceRows": 50591,
+      "unresolvedSourceRows": 12394,
+      "retainedUnusedTranslationRows": 746,
+      "sourceOccurrences": 81307,
+      "boundOccurrences": 63555,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16487,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "nativeManifestHashesUnchanged": {
+    "masterBefore": "791860494532a267e2a722c343b598008514aac5c564e7fdee8a168e37451f99",
+    "masterAfter": "791860494532a267e2a722c343b598008514aac5c564e7fdee8a168e37451f99",
+    "manifests": {
+      "docs/roadmap/internationalization-novel-prompt-manifest.json": {
+        "oldHash": "ae3914ec5593e59655492a861ce68fc49a7ae196ac1ec755bc98c3f2e35b7636",
+        "newHash": "ae3914ec5593e59655492a861ce68fc49a7ae196ac1ec755bc98c3f2e35b7636"
+      },
+      "docs/roadmap/internationalization-builtin-prompt-manifest.json": {
+        "oldHash": "8753bad24583b46d16df40ec629608dd9cf6ef358aa368a7d8140608e9a3ea26",
+        "newHash": "8753bad24583b46d16df40ec629608dd9cf6ef358aa368a7d8140608e9a3ea26"
+      },
+      "docs/roadmap/internationalization-world-rule-source-manifest.json": {
+        "oldHash": "73af3543e117fad40ddb9ad9993dc3624421f55a5ba49ca407a3a994c8d7d83a",
+        "newHash": "73af3543e117fad40ddb9ad9993dc3624421f55a5ba49ca407a3a994c8d7d83a"
+      }
+    }
+  },
+  "wholeProjectAccepted": false
+}

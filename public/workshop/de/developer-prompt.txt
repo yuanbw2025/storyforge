@@ -1,0 +1,20 @@
+Verwende das von mir bereitgestellte Entwicklungspaket storyforge-plugin-author, um ein eigenständiges Plugin für StoryForge zu entwickeln. Erläutere das Ergebnis in meiner Sprache.
+
+Meine Anforderungen (bitte ergänzen):
+- Welches Problem ich lösen möchte und welche Oberfläche ich mir wünsche:
+- Geltungsbereich: ein bestimmtes Werk, eine bestimmte Welt oder bitte bei der Entscheidung helfen
+- Was passieren soll, wenn jemand klickt:
+- Daten, die gespeichert werden müssen:
+- Ob KI, eine externe Website oder ein lokales Programm benötigt wird:
+- Welches konkrete Ergebnis für mich als fertig gilt:
+- Meine StoryForge-Version, mein Betriebssystem und meine aktuelle Entwicklungsumgebung (bei Unsicherheit zuerst nachsehen):
+
+Lies zuerst SKILL.md, developer-kit.json sowie die relevanten Referenzen, Anleitungen und Beispiele im Dokumentationspaket und prüfe die Zielversionen von StoryForge und dem SDK. Wenn das Dokumentationspaket fehlt, bitte mich zuerst, es bereitzustellen oder das passende StoryForge-Repository ausfindig zu machen. Rate nicht aus dem Gedächtnis, wie die Schnittstellen aussehen.
+
+Sag mir zuerst, welche Anforderungen die öffentlichen Schnittstellen bereits unterstützen und für welche Schnittstellen angepasst oder ergänzt werden müssen. Entwickle das Plugin in einem separaten Verzeichnis, ohne den privaten Code von StoryForge direkt zu ändern. Für die Schnittstellendetails gelten die Typen, Deklarationsvalidatoren und technischen Konventionen der passenden Version.
+
+create, check und pack ausführen. In einem separaten Testwerk die Funktion, das Speichern, das Neuladen, das Deaktivieren, das Deinstallieren mit anschließender Neuinstallation sowie Sicherung und Wiederherstellung prüfen. Wenn Upgrades, Abhängigkeiten, KI oder Netzwerkzugriff eine Rolle spielen, auch die entsprechenden Abläufe prüfen. Das ursprüngliche Werk und vorhandene Änderungen beibehalten; Browserdaten nicht zur Fehlerbehebung löschen. Nicht durchführbare Prüfungen ausdrücklich als nicht geprüft kennzeichnen und simulierte Ergebnisse von Ergebnissen mit realen Modellen und Diensten getrennt halten. (create/check/pack)
+
+Liefere zum Abschluss das .sfplugin-Installationspaket samt SHA-256-Prüfsumme, den Quellcode, die Nutzungsanleitung, die Versionsabhängigkeiten, Hinweise zu Kosten und Netzwerkanforderungen sowie eine Liste der geprüften und nicht geprüften Punkte. Meine Freigabe umfasst ausschließlich die lokale Entwicklung und Überprüfung. Falls eine öffentliche Veröffentlichung nötig ist, bereite zuerst den Katalogeintrag und die Veröffentlichungsunterlagen vor. Veröffentliche erst, wenn ich den Veröffentlichungskanal ausdrücklich benannt und die Veröffentlichung freigegeben habe.
+
+Befolgen Sie die mitgelieferte SKILL.md von storyforge-plugin-author und halten Sie die API-Typen und die Vorgaben des Host-Validators ein. Erstellen Sie für die obigen Anforderungen ein eigenständiges Paket. Prüfen Sie es mit isolierten Testdaten; erfinden Sie keine APIs und behaupten Sie nicht, nicht ausgeführte Tests seien bestanden. Liefern Sie das installierbare Paket, den Hashwert, den Quellcode, die Anleitungen und wahrheitsgemäße Abnahmeergebnisse. Bereiten Sie die Veröffentlichungsunterlagen vor, veröffentlichen Sie aber nichts ohne meine ausdrückliche Anweisung.

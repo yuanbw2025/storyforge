@@ -1,3 +1,4 @@
+import { MotionMessageErrorV1 } from '../../i18n/motion-diagnostics'
 import type { Table, Transaction } from 'dexie'
 import { nanoid } from 'nanoid'
 import { db } from '../db/schema'
@@ -94,9 +95,9 @@ export async function requireMotionDramaRootsV1(scopeInput: WorkspaceScope, requ
   if (!adaptation?.id || adaptation.medium !== 'motion-drama' || !production?.id || !work
     || adaptation.projectId !== scope.projectId || adaptation.worldId !== scope.worldId
     || production.adaptationProjectId !== adaptation.id || production.projectId !== scope.projectId || production.worldId !== scope.worldId) {
-    throw new Error('[motion-drama] 漫剧生产根不存在或越过当前 Work')
+    throw new MotionMessageErrorV1('msg_95368753bd')
   }
-  if (requireFresh && (await inspectAdaptationFreshness(adaptation.id)).status !== 'unchanged') throw new Error('[motion-drama] 冻结小说来源已变化，请先显式同步或继续使用当前快照')
+  if (requireFresh && (await inspectAdaptationFreshness(adaptation.id)).status !== 'unchanged') throw new MotionMessageErrorV1('msg_3c37ae6bdc')
   return { scope, adaptation: adaptation as AdaptationProject & { id: number }, production: production as MotionDramaProductionV1 & { id: number }, work }
 }
 
@@ -137,7 +138,7 @@ function nextPhase(stage: MotionDramaPromptStageV1, issues: MotionDramaReviewIss
 
 async function assertSourceKeys(adaptationId: number, manifestVersion: number, sourceKeys: string[]): Promise<void> {
   const valid = new Set((await db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals([adaptationId, manifestVersion]).toArray()).map(row => row.sourceUnitKey))
-  if (!sourceKeys.length || sourceKeys.some(key => !valid.has(key))) throw new Error('[motion-drama] 候选引用了当前冻结来源之外的 sourceUnitKey')
+  if (!sourceKeys.length || sourceKeys.some(key => !valid.has(key))) throw new MotionMessageErrorV1('msg_54cace138a')
 }
 
 function allSourceKeys(stage: MotionDramaPromptStageV1, payload: MotionDramaCandidatePayloadV1): string[] {
@@ -150,12 +151,12 @@ export async function setCurrentMotionDramaEpisodeV1(input: { scope: WorkspaceSc
   recordSelection?: (production: MotionDramaProductionV1 & { id: number }) => Promise<void> }): Promise<void> {
   const { episodeNumber, expectedRevision } = input
   const scope = { ...input.scope }
-  if (!Number.isInteger(episodeNumber) || episodeNumber < 1 || episodeNumber > 200) throw new Error('[motion-drama] 集号非法')
+  if (!Number.isInteger(episodeNumber) || episodeNumber < 1 || episodeNumber > 200) throw new MotionMessageErrorV1('msg_384abde5b0')
   await db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.motionDramaProductions, ...(input.recordSelection ? [db.snapshots] : [])), async () => {
     const roots = await requireMotionDramaRootsV1(scope)
     const targetSpec = roots.adaptation.targetSpec as import('../types').MotionDramaTargetSpecV1
-    if (episodeNumber > targetSpec.episodeCount) throw new Error('[motion-drama] 集号超过目标总集数')
-    if (expectedRevision != null && roots.production.revision !== expectedRevision) throw new Error('[motion-drama] 生产根已变化，请刷新')
+    if (episodeNumber > targetSpec.episodeCount) throw new MotionMessageErrorV1('msg_b68e89663c')
+    if (expectedRevision != null && roots.production.revision !== expectedRevision) throw new MotionMessageErrorV1('msg_317a8afd6e')
     const changes = { currentEpisodeNumber: episodeNumber, revision: roots.production.revision + 1, updatedAt: Date.now() }
     if (await db.motionDramaProductions.update(roots.production.id, changes) !== 1) throw new Error('[motion-drama] 生产根已消失')
     await input.recordSelection?.({ ...roots.production, ...changes })
@@ -196,10 +197,10 @@ export async function adoptMotionDramaCandidateV1(input: MotionDramaNativeWriteV
   payload: unknown; expectedAdaptationRevision: number; expectedProductionRevision: number; episodeNumber: number }): Promise<void> {
   const parsed = parseMotionDramaCandidatePayloadV1(input.stage, input.payload) as MotionDramaCandidatePayloadV1
   const roots = await requireMotionDramaRootsV1(input.scope, true)
-  if (roots.adaptation.sourceCoverage !== 'full-text') throw new Error('[motion-drama] 请先完成小说正文并显式同步完整来源，不能从一句话或空大纲直接跳过小说')
-  if (roots.adaptation.revision !== input.expectedAdaptationRevision || roots.production.revision !== input.expectedProductionRevision) throw new Error('[motion-drama] 候选已过期，请基于最新内容重新生成')
-  if (input.episodeNumber !== roots.production.currentEpisodeNumber) throw new Error('[motion-drama] 当前集已切换，候选 stale')
-  if (input.stage === 'episode-outline' && (parsed as MotionDramaEpisodeCandidateV1).episodeNumber !== input.episodeNumber) throw new Error('[motion-drama] 候选集号与当前集不一致')
+  if (roots.adaptation.sourceCoverage !== 'full-text') throw new MotionMessageErrorV1('msg_b39e0a76d9')
+  if (roots.adaptation.revision !== input.expectedAdaptationRevision || roots.production.revision !== input.expectedProductionRevision) throw new MotionMessageErrorV1('msg_d4d845a408')
+  if (input.episodeNumber !== roots.production.currentEpisodeNumber) throw new MotionMessageErrorV1('msg_68fc35fe26')
+  if (input.stage === 'episode-outline' && (parsed as MotionDramaEpisodeCandidateV1).episodeNumber !== input.episodeNumber) throw new MotionMessageErrorV1('msg_6e5dc5e48d')
   const sourceKeys = allSourceKeys(input.stage, parsed)
   if (sourceKeys.length) await assertSourceKeys(roots.adaptation.id, roots.adaptation.activeSourceManifestVersion, sourceKeys)
   const now = Date.now()
@@ -209,7 +210,7 @@ export async function adoptMotionDramaCandidateV1(input: MotionDramaNativeWriteV
   await db.transaction('rw', scopeTransactionTables(...motionDramaDraftTransactionTablesV1(), ...input.commitTables ?? []), async transaction => {
     const table = <T>(store: Table<T, number>) => motionTable(store, transaction)
     const [adaptation, production] = await Promise.all([table(db.adaptationProjects).get(roots.adaptation.id), table(db.motionDramaProductions).get(roots.production.id)])
-    if (!adaptation || !production || adaptation.revision !== input.expectedAdaptationRevision || production.revision !== input.expectedProductionRevision || production.currentEpisodeNumber !== input.episodeNumber) throw new Error('[motion-drama] 采纳 CAS 失败：生产内容已变化')
+    if (!adaptation || !production || adaptation.revision !== input.expectedAdaptationRevision || production.revision !== input.expectedProductionRevision || production.currentEpisodeNumber !== input.episodeNumber) throw new MotionMessageErrorV1('msg_090230f7bc')
     await input.assertBeforeChange?.(transaction)
     const scope = roots.scope
     // A pack is a frozen compilation of the series and material definitions.
@@ -250,24 +251,24 @@ export async function adoptMotionDramaCandidateV1(input: MotionDramaNativeWriteV
       await table(db.motionDramaEpisodes).put(row)
     } else if (input.stage === 'episode-script') {
       const scenes = parsed as MotionDramaScriptSceneCandidateV1[]
-      if (scenes.some(row => row.episodeNumber !== input.episodeNumber)) throw new Error('[motion-drama] 剧本候选混入其他集')
+      if (scenes.some(row => row.episodeNumber !== input.episodeNumber)) throw new MotionMessageErrorV1('msg_5182aaf9dd')
       await clearEpisodeDownstream(adaptation.id!, input.episodeNumber, 'script', transaction)
       await table(db.motionDramaScriptScenes).bulkAdd(scenes.map(candidate => stampNewRecord(scope, 'motionDramaScriptScenes', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), authorStatus: 'confirmed' as const, revision: 1, createdAt: now, updatedAt: now }, { owner: 'work' })))
     } else if (input.stage === 'shot-design') {
       const shots = parsed as MotionDramaShotCandidateV1[]
-      if (shots.some(row => row.episodeNumber !== input.episodeNumber)) throw new Error('[motion-drama] 分镜候选混入其他集')
+      if (shots.some(row => row.episodeNumber !== input.episodeNumber)) throw new MotionMessageErrorV1('msg_4ea51a65f7')
       const validScenes = new Set((await table(db.motionDramaScriptScenes).where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()).map(row => row.stableKey))
-      if (shots.some(row => !validScenes.has(row.sceneKey))) throw new Error('[motion-drama] 分镜引用了当前集之外的场景')
+      if (shots.some(row => !validScenes.has(row.sceneKey))) throw new MotionMessageErrorV1('msg_9d4ffe76f0')
       await clearEpisodeDownstream(adaptation.id!, input.episodeNumber, 'shots', transaction)
       await table(db.motionDramaShots).bulkAdd(shots.map(candidate => stampNewRecord(scope, 'motionDramaShots', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), authorStatus: 'confirmed' as const, revision: 1, createdAt: now, updatedAt: now }, { owner: 'work' })))
     } else if (input.stage === 'image-prompts' || input.stage === 'video-prompts') {
       const candidates = parsed as Array<MotionDramaImagePromptCandidateV1 | MotionDramaVideoPromptCandidateV1>
       const shots = await table(db.motionDramaShots).where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()
-      if (candidates.length !== shots.length) throw new Error('[motion-drama] Prompt IR 必须完整覆盖当前集全部镜头')
+      if (candidates.length !== shots.length) throw new MotionMessageErrorV1('msg_b16f567b84')
       const byKey = new Map(shots.map(row => [row.stableKey, row]))
       const updates = candidates.map(candidate => {
         const shot = byKey.get(candidate.shotKey)
-        if (!shot || shot.revision !== candidate.expectedRevision) throw new Error(`[motion-drama] 镜头 ${candidate.shotKey} 已变化`)
+        if (!shot || shot.revision !== candidate.expectedRevision) throw new MotionMessageErrorV1('msg_e01dfadf8d', { p0: String(candidate.shotKey) })
         return { candidate, shot }
       })
       for (const { candidate, shot } of updates) {
@@ -283,7 +284,7 @@ export async function adoptMotionDramaCandidateV1(input: MotionDramaNativeWriteV
       await table(db.motionDramaPromptPacks).bulkDelete(packs.flatMap(row => row.id == null ? [] : [row.id]))
     } else {
       const issues = parsed as MotionDramaReviewIssueCandidateV1[]
-      if (issues.some(row => row.episodeNumber !== input.episodeNumber)) throw new Error('[motion-drama] 审查候选混入其他集')
+      if (issues.some(row => row.episodeNumber !== input.episodeNumber)) throw new MotionMessageErrorV1('msg_b0991bee26')
       const previous = await table(db.motionDramaReviewIssues).where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()
       await table(db.motionDramaReviewIssues).bulkDelete(previous.flatMap(row => row.id == null ? [] : [row.id]))
       if (issues.length) await table(db.motionDramaReviewIssues).bulkAdd(issues.map(candidate => stampNewRecord(scope, 'motionDramaReviewIssues', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), status: 'open' as const, reviewedRevision: production.revision, createdAt: now, updatedAt: now }, { owner: 'work' })))
@@ -313,10 +314,10 @@ export async function updateMotionDramaReviewIssueStatusV1(input: MotionDramaNat
 export async function commitMotionDramaAssetReferenceV1(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; subjectKey: string;
   data: ArrayBuffer; rights: MediaRightsV1; note?: string }): Promise<MotionDramaAssetVersionV1 & { id: number }> {
   assertMediaRightsV1(input.rights)
-  if (input.rights.source !== 'author-upload') throw new Error('[motion-drama-media] 上传参考素材必须声明 author-upload')
+  if (input.rights.source !== 'author-upload') throw new MotionMessageErrorV1('msg_6cbd2435a7')
   const roots = await requireMotionDramaRootsV1(input.scope, true)
   const subjectBefore = await db.motionDramaAssetSubjects.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.subjectKey).first()
-  if (!subjectBefore) throw new Error('[motion-drama-media] 物料不存在')
+  if (!subjectBefore) throw new MotionMessageErrorV1('msg_b9fd1a7f0a')
   const audioKind = subjectBefore.kind === 'voice' || subjectBefore.kind === 'sound'
   const prepared = audioKind ? await prepareAudioBlobV1(input.data) : await prepareMediaBlobV1(input.data)
   return db.transaction('rw', scopeTransactionTables(db.motionDramaAssetSubjects, db.motionDramaAssetVersions, db.mediaBlobObjects,
@@ -326,7 +327,7 @@ export async function commitMotionDramaAssetReferenceV1(input: MotionDramaNative
     const productions = motionTable(db.motionDramaProductions, transaction)
     const subject = await subjects.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.subjectKey).first()
     const production = await productions.get(roots.production.id)
-    if (!subject?.id || !production || production.revision !== roots.production.revision || audioKind !== (subject.kind === 'voice' || subject.kind === 'sound')) throw new Error('[motion-drama-media] 物料不存在、类型或内容已变化')
+    if (!subject?.id || !production || production.revision !== roots.production.revision || audioKind !== (subject.kind === 'voice' || subject.kind === 'sound')) throw new MotionMessageErrorV1('msg_d71107129a')
     await input.assertBeforeChange?.(transaction)
     const blob = 'width' in prepared ? await putPreparedMediaBlobV1(roots.scope, prepared, transaction)
       : await putPreparedAudioBlobV1(roots.scope, prepared, transaction)
@@ -348,7 +349,7 @@ type MotionDramaFrameRole = Extract<MotionDramaReferenceRoleV1, 'start-frame' | 
 export async function commitMotionDramaShotReferenceV1(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; shotKey: string;
   role: MotionDramaFrameRole; data: ArrayBuffer; rights: MediaRightsV1; note?: string }): Promise<MotionDramaShotReferenceV1 & { id: number }> {
   assertMediaRightsV1(input.rights)
-  if (input.rights.source !== 'author-upload') throw new Error('[motion-drama-media] 上传分镜参考必须声明 author-upload')
+  if (input.rights.source !== 'author-upload') throw new MotionMessageErrorV1('msg_663252fc42')
   const roots = await requireMotionDramaRootsV1(input.scope, true)
   const prepared = await prepareMediaBlobV1(input.data)
   return db.transaction('rw', scopeTransactionTables(db.motionDramaShots, db.motionDramaShotReferences, db.mediaBlobObjects,
@@ -357,7 +358,7 @@ export async function commitMotionDramaShotReferenceV1(input: MotionDramaNativeW
     const productions = motionTable(db.motionDramaProductions, transaction)
     const shot = await motionTable(db.motionDramaShots, transaction).where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.shotKey).first()
     const production = await productions.get(roots.production.id)
-    if (!shot || !production || production.revision !== roots.production.revision) throw new Error('[motion-drama-media] 镜头不存在或内容已变化')
+    if (!shot || !production || production.revision !== roots.production.revision) throw new MotionMessageErrorV1('msg_fdbe00ca19')
     await input.assertBeforeChange?.(transaction)
     const blob = await putPreparedMediaBlobV1(roots.scope, prepared, transaction)
     const current = await references.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.shotKey === shot.stableKey && row.role === input.role && row.selected).toArray()
@@ -382,9 +383,9 @@ export function motionDramaSourceResetTablesV1() {
 export async function resyncMotionDramaSourceV1(input: MotionDramaNativeWriteV1 & { scope: WorkspaceScope; expectedAdaptationRevision: number;
   expectedProductionRevision: number; expectedSelectionHash?: string }): Promise<void> {
   const roots = await requireMotionDramaRootsV1(input.scope)
-  if (roots.adaptation.revision !== input.expectedAdaptationRevision || roots.production.revision !== input.expectedProductionRevision) throw new Error('[motion-drama] 来源同步前内容已变化，请刷新')
+  if (roots.adaptation.revision !== input.expectedAdaptationRevision || roots.production.revision !== input.expectedProductionRevision) throw new MotionMessageErrorV1('msg_00d9eccdb8')
   const freshness = await inspectAdaptationFreshness(roots.adaptation.id)
-  if (freshness.status !== 'changed') throw new Error('[motion-drama] 当前小说来源没有可同步变化')
+  if (freshness.status !== 'changed') throw new MotionMessageErrorV1('msg_5cccfe11b1')
   const next = await resyncAdaptationSource({
     adaptationProjectId: roots.adaptation.id,
     expectedRevision: input.expectedAdaptationRevision,
@@ -393,7 +394,7 @@ export async function resyncMotionDramaSourceV1(input: MotionDramaNativeWriteV1 
     beforeSourceCommit: async ({ root }, transaction) => {
       const productions = motionTable(db.motionDramaProductions, transaction)
       const production = await productions.get(roots.production.id)
-      if (!production || production.revision !== input.expectedProductionRevision || production.adaptationProjectId !== root.id) throw new Error('[motion-drama] 来源同步与草稿重置 CAS 失败')
+      if (!production || production.revision !== input.expectedProductionRevision || production.adaptationProjectId !== root.id) throw new MotionMessageErrorV1('msg_63bf7822c6')
       await input.assertBeforeChange?.(transaction)
       for (const table of motionDramaSourceResetTablesV1()) {
         await transaction.table(table.name).where('adaptationProjectId').equals(root.id!).delete()
@@ -402,7 +403,7 @@ export async function resyncMotionDramaSourceV1(input: MotionDramaNativeWriteV1 
     },
     assertCommitAuthority: (_next, transaction) => input.assertCommitAuthority?.(transaction) ?? Promise.resolve(),
   })
-  if (next.activeSourceManifestVersion !== roots.adaptation.activeSourceManifestVersion + 1) throw new Error('[motion-drama] 来源同步版本异常')
+  if (next.activeSourceManifestVersion !== roots.adaptation.activeSourceManifestVersion + 1) throw new MotionMessageErrorV1('msg_3d2237fd8c')
 }
 
 /** Explicitly select an existing product-owned reference, retaining history/releases. */
@@ -415,11 +416,11 @@ export async function selectMotionMaterialReference(input: MotionDramaNativeWrit
     const subjects = motionTable(db.motionDramaAssetSubjects, transaction)
     const production = await productions.get(roots.production.id)
     const subject = await subjects.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.subjectKey).first()
-    if (!subject?.id || production?.revision !== input.expectedRevision) throw new Error('物料或制作内容已变化，请刷新')
+    if (!subject?.id || production?.revision !== input.expectedRevision) throw new MotionMessageErrorV1('msg_ee318284cf')
     if (input.versionKey) {
       const version = await motionTable(db.motionDramaAssetVersions, transaction).where('adaptationProjectId').equals(roots.adaptation.id)
         .filter(row => row.stableKey === input.versionKey && row.subjectKey === input.subjectKey).first()
-      if (!version?.blobObjectId) throw new Error('参考版本不存在或没有实际素材')
+      if (!version?.blobObjectId) throw new MotionMessageErrorV1('msg_164097d6e9')
     }
     await input.assertBeforeChange?.(transaction)
     const updatedAt = Date.now()
@@ -439,9 +440,9 @@ export async function selectMotionFrameReference(input: MotionDramaNativeWriteV1
     const referencesTable = motionTable(db.motionDramaShotReferences, transaction)
     const production = await productions.get(roots.production.id)
     const shot = await motionTable(db.motionDramaShots, transaction).where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.stableKey === input.shotKey).first()
-    if (!shot || production?.revision !== input.expectedRevision) throw new Error('镜头或制作内容已变化，请刷新')
+    if (!shot || production?.revision !== input.expectedRevision) throw new MotionMessageErrorV1('msg_adf86fae86')
     const references = await referencesTable.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.shotKey === input.shotKey && row.role === input.role).toArray()
-    if (input.referenceKey && !references.some(row => row.stableKey === input.referenceKey && row.blobObjectId != null)) throw new Error('参考帧不存在或越界')
+    if (input.referenceKey && !references.some(row => row.stableKey === input.referenceKey && row.blobObjectId != null)) throw new MotionMessageErrorV1('msg_41a847537b')
     await input.assertBeforeChange?.(transaction)
     const updatedAt = Date.now()
     for (const row of references) await referencesTable.update(row.id!, { selected: row.stableKey === input.referenceKey, updatedAt })

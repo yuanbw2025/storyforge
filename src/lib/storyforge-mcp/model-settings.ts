@@ -1,3 +1,5 @@
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { getLang } from '../../i18n'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { getAIConfigPresetApiKeyV1, MODEL_CONNECTION_PROBE_PROMPTS, useAIConfigStore } from '../../stores/ai-config'
 import { defaultAtlasImageConnection, readAtlasImageConnection, saveAtlasImageConnection,
@@ -126,7 +128,7 @@ export async function readMcpModelUsage(auth: McpAuthorization, input: McpToolAr
   const credentials = [config.config.apiKey, config.embedding.apiKey, ...config.presets.map(getAIConfigPresetApiKeyV1)].filter(Boolean)
   const records = entries.slice(offset, offset + limit).map(entry => {
     const model = entry.model || ''
-    return { timestamp: entry.timestamp, categoryLabel: categoryMeta(entry.category).label,
+    return { timestamp: entry.timestamp, categoryLabel: categoryMeta(entry.category, readPreparedProjectCopy(getLang())).label,
       provider: entry.provider ?? null, taskKind: entry.taskKind ?? null,
       model: credentials.some(credential => model.includes(credential)) ? '[private value]'
         : safeLabel(model).replace(/\b(?:sk[-_]|sb_secret_|ghp_|github_pat_)[\w-]{4,}/gi, '[private value]').slice(0, 160),

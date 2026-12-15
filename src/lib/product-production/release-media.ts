@@ -1,3 +1,5 @@
+import { captureMediaFailure } from '../../i18n/product-media-failure'
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { FrozenProductMediaAsset, WorkspaceScope } from '../types'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
@@ -21,7 +23,7 @@ export async function readProductReleaseMediaBytes(input: {
   const scope = await resolveScope({ scope: input.scope })
   const release = await db.productReleases.get(input.productReleaseId)
   if (!release || !await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })) {
-    throw new Error('[product-media] ProductRelease 不存在或跨 Work')
+    throw new SfProjectCopyError("/source_c892baa4775a20a0cdf611f1", '[product-media] ProductRelease 不存在或跨 Work')
   }
   const asset = await db.productMediaAssets
     .where('[productReleaseId+assetKey+version]')
@@ -36,11 +38,11 @@ export async function readProductReleaseMediaBytes(input: {
     || asset.contentHash !== input.asset.contentHash
     || asset.mimeType !== input.asset.mimeType
     || asset.byteSize !== input.asset.byteSize) {
-    throw new Error(`[product-media] 冻结媒资版本缺失或元数据不匹配:${input.asset.assetKey}@${input.asset.version}`)
+    throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_801477961a4a4030c6cef4cd", `[product-media] 冻结媒资版本缺失或元数据不匹配:${sfErrorP02}@${sfErrorP12}`, {p0: sfErrorP02, p1: sfErrorP12}))(`${(input.asset.assetKey)}`, `${(input.asset.version)}`)
   }
   const blob = await db.productMediaBlobs.where('mediaAssetId').equals(asset.id!).first()
   if (!blob || !await assertRecordInScope(scope, 'productMediaBlobs', blob, { owner: 'work' })) {
-    throw new Error(`[product-media] 冻结媒资二进制缺失:${input.asset.assetKey}@${input.asset.version}`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_34342ccd9d71baf72f4ab1dd", `[product-media] 冻结媒资二进制缺失:${sfErrorP0}@${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(input.asset.assetKey)}`, `${(input.asset.version)}`)
   }
   return readProductMediaBlobData({
     scope,
@@ -77,7 +79,7 @@ export async function preloadProductReleaseMedia(input: {
   let usedBytes = 0
   for (const asset of input.assets) {
     if (usedBytes + asset.byteSize > maximumBytes) {
-      failures.push({ assetKey: asset.assetKey, reason: '预加载容量预算已满' })
+      failures.push(captureMediaFailure(asset.assetKey, new ProjectCopyText('/source_9b2b45a01bf9f3e0de71b89c', '预加载容量预算已满')))
       continue
     }
     try {
@@ -88,10 +90,7 @@ export async function preloadProductReleaseMedia(input: {
       })
       usedBytes += asset.byteSize
     } catch (cause) {
-      failures.push({
-        assetKey: asset.assetKey,
-        reason: cause instanceof Error ? cause.message : String(cause),
-      })
+      failures.push(captureMediaFailure(asset.assetKey, cause))
     }
   }
   return { urls, failures }

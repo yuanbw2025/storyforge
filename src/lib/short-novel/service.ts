@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ShortNovelMessageErrorV1, ShortNovelCompletionGateErrorV1, shortNovelCardForLocaleV1, shortNovelModelCardV1, shortNovelNoticeTextV1, shortNovelTranslatorV1, type ShortNovelNoticeV1 } from '../../i18n/short-novel'
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1, canonicalStringify } from '../agent/run/hash'
@@ -45,6 +47,8 @@ export interface ShortNovelCompletionReportV1 {
   wordCount: number
   blockers: string[]
   warnings: string[]
+  blockerNotices?: ShortNovelNoticeV1[]
+  warningNotices?: ShortNovelNoticeV1[]
   manuscriptHash: string
 }
 
@@ -81,8 +85,8 @@ export async function readShortNovelSourceGuardV1(scope: WorkspaceScope): Promis
 }
 
 function assertShortWork(work: Work | undefined, scope: WorkspaceScope): asserts work is Work & { id: number } {
-  if (!work?.id || work.id !== scope.workId || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('[short-novel] 当前 Work 不存在或越界')
-  if (work.kind !== 'novel' || work.novelProfile !== 'short') throw new Error('[short-novel] 当前 Work 不是短篇小说产品')
+  if (!work?.id || work.id !== scope.workId || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new ShortNovelMessageErrorV1('service_assertShortWork_890d55')
+  if (work.kind !== 'novel' || work.novelProfile !== 'short') throw new ShortNovelMessageErrorV1('service_assertShortWork_7003cf')
 }
 
 export function buildShortNovelProductionRecordV1(scope: WorkspaceScope, now = Date.now()): ShortNovelProductionV1 {
@@ -104,16 +108,16 @@ export function buildShortNovelProductionRecordV1(scope: WorkspaceScope, now = D
   }
 }
 
-async function createSkeletonIfMissing(scope: WorkspaceScope, work: Work, now: number): Promise<void> {
+async function createSkeletonIfMissing(scope: WorkspaceScope, work: Work, now: number, locale: LangCode): Promise<void> {
   const existing = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
   if (existing.some(node => node.type === 'chapter')) return
   const structure = deriveShortNovelStructure(work.targetWordCount)
   const volume = stampNewRecord(scope, 'outlineNodes', {
-    projectId: scope.projectId, parentId: null, type: 'volume' as const, title: '短篇正文', summary: '', order: 0, createdAt: now, updatedAt: now,
+    projectId: scope.projectId, parentId: null, type: 'volume' as const, title: shortNovelTranslatorV1(locale)('service_createSkeletonIfMissing_06fb8a'), summary: '', order: 0, createdAt: now, updatedAt: now,
   }, { owner: 'work' })
   const volumeId = await db.outlineNodes.add(volume) as number
   for (let index = 0; index < structure.chapterCount; index += 1) {
-    const title = `第${index + 1}章`
+    const title = shortNovelTranslatorV1(locale)('service_createSkeletonIfMissing_54de93', { p0: index + 1 })
     const outline = stampNewRecord(scope, 'outlineNodes', {
       projectId: scope.projectId, parentId: volumeId, type: 'chapter' as const, title, summary: '', order: index, createdAt: now, updatedAt: now,
     }, { owner: 'work' })
@@ -127,11 +131,11 @@ async function createSkeletonIfMissing(scope: WorkspaceScope, work: Work, now: n
 export async function readShortNovelProductionV1(scope: WorkspaceScope): Promise<(ShortNovelProductionV1 & { id: number }) | null> {
   const existing = await db.shortNovelProductions.where('workId').equals(scope.workId).first()
   if (!existing?.id) return null
-  if (existing.projectId !== scope.projectId || existing.worldId !== scope.worldId) throw new Error('[short-novel] 生产根 owner 与当前 Work 不一致')
+  if (existing.projectId !== scope.projectId || existing.worldId !== scope.worldId) throw new ShortNovelMessageErrorV1('service_ensureShortNovelProductionV1_c9d0b8')
   return { ...existing, id: existing.id }
 }
 
-export async function ensureShortNovelProductionV1(scope: WorkspaceScope): Promise<ShortNovelProductionV1 & { id: number }> {
+export async function ensureShortNovelProductionV1(scope: WorkspaceScope, locale: LangCode = 'zh-CN'): Promise<ShortNovelProductionV1 & { id: number }> {
   const existing = await readShortNovelProductionV1(scope)
   if (existing) return existing
   return db.transaction('rw', scopeTransactionTables(db.shortNovelProductions, db.outlineNodes, db.chapters), async () => {
@@ -140,7 +144,7 @@ export async function ensureShortNovelProductionV1(scope: WorkspaceScope): Promi
     const concurrent = await db.shortNovelProductions.where('workId').equals(scope.workId).first()
     if (concurrent?.id) return concurrent as ShortNovelProductionV1 & { id: number }
     const now = Date.now()
-    await createSkeletonIfMissing(scope, work, now)
+    await createSkeletonIfMissing(scope, work, now, locale)
     const row = buildShortNovelProductionRecordV1(scope, now)
     const id = await db.shortNovelProductions.add(row) as number
     return { ...row, id }
@@ -196,7 +200,7 @@ export async function assertShortNovelPlanV1(scope: WorkspaceScope): Promise<voi
   const production = await ensureShortNovelProductionV1(scope)
   const snapshot = await buildShortNovelManuscriptSnapshotV1(scope)
   if (!production.planConfirmedHash || production.planConfirmedHash !== await shortNovelPlanHashV1(production, snapshot)) {
-    throw new Error('[short-novel] 章节卡尚未确认或已经失效，请在章节卡页面重新确认；原有正文仍保留')
+    throw new ShortNovelMessageErrorV1('service_assertShortNovelPlanV1_9394bc')
   }
 }
 
@@ -209,10 +213,10 @@ async function updateProductionV1(input: {
   const guard = input.candidateCommit
   return db.transaction('rw', guard ? shortNovelCandidateTables() : [db.shortNovelProductions, db.works, db.worlds], async () => {
     const work = await db.works.get(input.scope.workId); assertShortWork(work, input.scope)
-    if (input.patch.brief && input.patch.brief.targetWordCount !== work.targetWordCount) throw new Error('[short-novel] 作品目标已变化，请刷新后重新确认')
+    if (input.patch.brief && input.patch.brief.targetWordCount !== work.targetWordCount) throw new ShortNovelMessageErrorV1('service_updateProductionV1_56e048')
     const current = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
-    if (!current?.id || current.projectId !== input.scope.projectId || current.worldId !== input.scope.worldId) throw new Error('[short-novel] 生产根不存在或越界')
-    if (current.revision !== input.expectedRevision) throw new Error('[short-novel] 生产状态已变化，请刷新后重试')
+    if (!current?.id || current.projectId !== input.scope.projectId || current.worldId !== input.scope.worldId) throw new ShortNovelMessageErrorV1('service_updateProductionV1_5a4584')
+    if (current.revision !== input.expectedRevision) throw new ShortNovelMessageErrorV1('service_updateProductionV1_e98003')
     if (guard) await assertShortNovelCandidateSource(input.scope, guard)
     const next = { ...input.patch, revision: current.revision + 1, updatedAt: Date.now() }
     await db.shortNovelProductions.update(current.id, next)
@@ -227,7 +231,7 @@ export async function confirmShortNovelBriefV1(input: {
 }): Promise<ShortNovelProductionV1 & { id: number }> {
   const brief = parseShortNovelBriefV1(input.brief)
   const work = await db.works.get(input.scope.workId); assertShortWork(work, input.scope)
-  if (brief.targetWordCount !== work.targetWordCount) throw new Error('[short-novel] Brief 目标字数必须与当前 Work 一致')
+  if (brief.targetWordCount !== work.targetWordCount) throw new ShortNovelMessageErrorV1('service_confirmShortNovelBriefV1_66c5db')
   const snapshot = await buildShortNovelManuscriptSnapshotV1(input.scope)
   assertShortNovelBriefTargetsV1(brief, snapshot)
   return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, candidateCommit: input.candidateCommit,
@@ -235,15 +239,15 @@ export async function confirmShortNovelBriefV1(input: {
 }
 
 export function assertShortNovelBriefTargetsV1(brief: ShortNovelBriefV1, manuscript: ShortNovelManuscriptSnapshotV1) {
-  if (brief.targetWordCount !== manuscript.work.targetWordCount) throw new Error('[short-novel] Brief 目标字数必须与当前 Work 一致')
-  if (brief.chapterCount !== manuscript.chapters.length) throw new Error('[short-novel] Brief 章节数必须与当前骨架一致')
+  if (brief.targetWordCount !== manuscript.work.targetWordCount) throw new ShortNovelMessageErrorV1('service_confirmShortNovelBriefV1_66c5db')
+  if (brief.chapterCount !== manuscript.chapters.length) throw new ShortNovelMessageErrorV1('service_confirmShortNovelBriefV1_edcb7b')
 }
 
 export async function confirmShortNovelStoryDesignV1(input: {
   scope: WorkspaceScope; expectedRevision: number; storyDesign: ShortNovelStoryDesignV1; candidateCommit?: ShortNovelCandidateCommitV1
 }): Promise<ShortNovelProductionV1 & { id: number }> {
   const production = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
-  if (!production?.briefConfirmedAt) throw new Error('[short-novel] 请先确认创作 Brief')
+  if (!production?.briefConfirmedAt) throw new ShortNovelMessageErrorV1('service_confirmShortNovelStoryDesignV1_497efa')
   return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, candidateCommit: input.candidateCommit,
     patch: { planConfirmedHash: null, storyDesign: parseShortNovelStoryDesignV1(input.storyDesign), designConfirmedAt: Date.now(), latestReview: null, reviewedManuscriptHash: null, phase: 'planning' } })
 }
@@ -258,14 +262,14 @@ export async function adoptShortNovelChapterPlanV1(input: {
   const tables = guard ? shortNovelCandidateTables() : scopeTransactionTables(db.shortNovelProductions, db.outlineNodes, db.chapters)
   return db.transaction('rw', tables, async () => {
     const work = await db.works.get(input.scope.workId); assertShortWork(work, input.scope)
-    if (work.targetWordCount !== before.work.targetWordCount) throw new Error('[short-novel] 作品目标已变化，请刷新后重新确认')
+    if (work.targetWordCount !== before.work.targetWordCount) throw new ShortNovelMessageErrorV1('service_updateProductionV1_56e048')
     const production = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
-    if (!production?.id || production.revision !== input.expectedRevision || !production.designConfirmedAt) throw new Error('[short-novel] 生产状态已变化或故事设计尚未确认')
+    if (!production?.id || production.revision !== input.expectedRevision || !production.designConfirmedAt) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_4b02d8')
     if (guard) await assertShortNovelCandidateSource(input.scope, guard)
     const nodes = await readOwnedRows<OutlineNode>(input.scope, 'outlineNodes', { owner: 'work' })
     const chapterRows = await readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' })
     const walk = walkOutlineChaptersInCanonicalOrder(nodes)
-    if (walk.chapters.length !== plan.length || walk.anomalies.length) throw new Error('[short-novel] 当前大纲结构已变化或存在异常')
+    if (walk.chapters.length !== plan.length || walk.anomalies.length) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_974c98')
     const chapterByOutline = buildBestChapterByOutlineMap(chapterRows)
     const now = Date.now()
     for (let index = 0; index < plan.length; index += 1) {
@@ -294,8 +298,8 @@ export function shortNovelPlanBudgetV1(plan: ShortNovelChapterPlanV1[], target: 
 }
 
 export function assertShortNovelPlanTargetsV1(plan: ShortNovelChapterPlanV1[], manuscript: ShortNovelManuscriptSnapshotV1) {
-  if (plan.length !== manuscript.chapters.length) throw new Error('[short-novel] 章节计划数量必须与当前短篇骨架一致')
-  if (manuscript.anomalies.length) throw new Error('[short-novel] 当前大纲结构已变化或存在异常')
+  if (plan.length !== manuscript.chapters.length) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_07438b')
+  if (manuscript.anomalies.length) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_974c98')
 }
 
 export function formatShortNovelChapterCardV1(item: ShortNovelChapterPlanV1) {
@@ -312,7 +316,7 @@ export async function adoptShortNovelChapterDraftV1(input: {
   return db.transaction('rw', tables, async () => {
     await Dexie.waitFor(assertShortNovelPlanV1(input.scope))
     const production = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
-    if (!production?.id || production.revision !== input.expectedRevision || !production.designConfirmedAt) throw new Error('[short-novel] 生产状态已变化或故事设计尚未确认')
+    if (!production?.id || production.revision !== input.expectedRevision || !production.designConfirmedAt) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_4b02d8')
     if (guard) await assertShortNovelCandidateSource(input.scope, guard)
     const nodes = await readOwnedRows<OutlineNode>(input.scope, 'outlineNodes', { owner: 'work' })
     const chapters = await readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' })
@@ -320,7 +324,7 @@ export async function adoptShortNovelChapterDraftV1(input: {
     const ordinal = Number(draft.chapterKey.split('-')[1])
     const outline = walk.chapters[ordinal - 1]?.outlineNode
     const chapter = outline?.id == null ? undefined : buildBestChapterByOutlineMap(chapters).get(outline.id)
-    if (!outline?.id || !chapter?.id) throw new Error('[short-novel] 目标章节不存在')
+    if (!outline?.id || !chapter?.id) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterDraftV1_26d7f7')
     const content = plainTextToHtml(draft.content)
     const now = Date.now()
     await db.outlineNodes.update(outline.id, { title: draft.title, updatedAt: now })
@@ -340,7 +344,7 @@ export async function adoptShortNovelReviewV1(input: {
 }): Promise<ShortNovelProductionV1 & { id: number }> {
   const review = parseShortNovelReviewV1(input.review)
   const current = await buildShortNovelManuscriptSnapshotV1(input.scope)
-  if (current.manuscriptHash !== input.expectedManuscriptHash) throw new Error('[short-novel] 手稿已变化，审校候选已 stale')
+  if (current.manuscriptHash !== input.expectedManuscriptHash) throw new ShortNovelMessageErrorV1('service_adoptShortNovelReviewV1_1aedd7')
   assertShortNovelReviewEvidenceV1(review, current.chapters)
   const phase = review.issues.some(issue => issue.severity === 'critical' && issue.status === 'open') ? 'review' : 'release-ready'
   return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, candidateCommit: input.candidateCommit,
@@ -349,7 +353,7 @@ export async function adoptShortNovelReviewV1(input: {
 
 function quotedEvidenceSpansV1(evidence: string): string[] {
   const spans: string[] = []
-  const pattern = /(?:“([^”\n]{4,120})”|「([^」\n]{4,120})」|『([^』\n]{4,120})』|"([^"\n]{4,120})")/g
+  const pattern = /(?:“([^”\n]{4,120})”|「([^」\n]{4,120})」|『([^』\n]{4,120})』|"([^"\n]{4,120})"|«([^»\n]{4,120})»|„([^“\n]{4,120})“|‘([^’\n]{4,120})’)/g
   for (const match of evidence.matchAll(pattern)) {
     const span = match.slice(1).find(value => value != null)?.trim()
     if (span) spans.push(span)
@@ -368,22 +372,22 @@ export function assertShortNovelReviewEvidenceV1(
   const chapterByKey = new Map(chapters.map(chapter => [chapter.stableKey, chapter]))
   for (const issue of review.issues) {
     const targets = issue.chapterKeys.map(key => chapterByKey.get(key))
-    if (targets.some(chapter => !chapter)) throw new Error(`[short-novel] 审校问题 ${issue.stableKey} 引用了不存在的章节`)
+    if (targets.some(chapter => !chapter)) throw new ShortNovelMessageErrorV1('service_assertShortNovelReviewEvidenceV1_8226c9', { p0: issue.stableKey })
     const quotes = quotedEvidenceSpansV1(issue.evidence)
-    if (!quotes.length) throw new Error(`[short-novel] 审校问题 ${issue.stableKey} 的 evidence 必须包含带引号的实际短引文`)
+    if (!quotes.length) throw new ShortNovelMessageErrorV1('service_assertShortNovelReviewEvidenceV1_61f065', { p0: issue.stableKey })
     const corpus = targets
-      .map(chapter => `${chapter!.title}\n${chapter!.summary}\n${htmlToPlainText(chapter!.contentHtml)}`)
+      .map(chapter => [chapter!.title, chapter!.summary, shortNovelModelCardV1('en', chapter!.summary), ...(['en', 'fr', 'de', 'it', 'es'] as const).map(locale => shortNovelCardForLocaleV1(locale, chapter!.summary)), htmlToPlainText(chapter!.contentHtml)].join('\n'))
       .join('\n')
     const missing = quotes.find(quote => !corpus.includes(quote))
-    if (missing) throw new Error(`[short-novel] 审校问题 ${issue.stableKey} 的证据引文不在目标章节：${missing}`)
+    if (missing) throw new ShortNovelMessageErrorV1('service_assertShortNovelReviewEvidenceV1_a54bd9', { p0: issue.stableKey, p1: missing })
   }
 }
 
 export async function resolveShortNovelReviewIssueV1(input: { scope: WorkspaceScope; expectedRevision: number; issueKey: string; decision: 'resolved' | 'dismissed' }): Promise<ShortNovelProductionV1 & { id: number }> {
   const production = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
-  if (!production?.latestReview) throw new Error('[short-novel] 当前没有已采纳审校结果')
+  if (!production?.latestReview) throw new ShortNovelMessageErrorV1('service_resolveShortNovelReviewIssueV1_f34c95')
   const exists = production.latestReview.issues.some(issue => issue.stableKey === input.issueKey)
-  if (!exists) throw new Error('[short-novel] 审校问题不存在')
+  if (!exists) throw new ShortNovelMessageErrorV1('service_resolveShortNovelReviewIssueV1_4f5faf')
   const latestReview = { ...production.latestReview, issues: production.latestReview.issues.map(issue => issue.stableKey === input.issueKey ? { ...issue, status: input.decision } : issue) }
   const phase = latestReview.issues.some(issue => issue.severity === 'critical' && issue.status === 'open') ? 'review' : 'release-ready'
   return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, patch: { latestReview, phase } })
@@ -397,27 +401,27 @@ export async function inspectShortNovelCompletionV1(
     buildShortNovelManuscriptSnapshotV1(scope),
     readOwnedRows<any>(scope, 'agentRuns', { owner: 'work' }),
   ])
-  if (!production) throw new Error('[short-novel] 当前作品缺少短篇生产记录')
-  const blockers: string[] = []
-  const warnings: string[] = []
+  if (!production) throw new ShortNovelMessageErrorV1('productionRecordMissing')
+  const blockers: ShortNovelNoticeV1[] = []
+  const warnings: ShortNovelNoticeV1[] = []
   const wordCount = snapshot.chapters.reduce((sum, chapter) => sum + chapter.wordCount, 0)
-  if (!production.briefConfirmedAt || !production.brief) blockers.push('创作 Brief 尚未确认')
-  if (!production.designConfirmedAt || !production.storyDesign) blockers.push('故事设计尚未确认')
-  if (!production.planConfirmedHash || production.planConfirmedHash !== await shortNovelPlanHashV1(production, snapshot)) blockers.push('章节卡尚未确认或已失效')
-  if (snapshot.anomalies.length) blockers.push(`大纲结构异常：${snapshot.anomalies.join('；')}`)
-  if (snapshot.chapters.length < 3 || snapshot.chapters.length > 8) blockers.push('短篇必须包含 3～8 个章节')
-  if (snapshot.chapters.some(chapter => !chapter.summary.trim())) blockers.push('仍有章节缺少结构卡')
-  if (snapshot.chapters.some(chapter => chapter.wordCount === 0)) blockers.push('仍有章节缺少正文')
-  if (wordCount < SHORT_NOVEL_MIN_WORDS || wordCount > SHORT_NOVEL_MAX_WORDS) blockers.push(`实际正文须为 ${SHORT_NOVEL_MIN_WORDS}～${SHORT_NOVEL_MAX_WORDS} 字；当前 ${wordCount} 字`)
-  if (!production.latestReview || production.reviewedManuscriptHash !== snapshot.manuscriptHash) blockers.push('当前手稿尚未完成有效的全篇审校')
+  if (!production.briefConfirmedAt || !production.brief) blockers.push({ key: 'service_inspectShortNovelCompletionV1_84a011' })
+  if (!production.designConfirmedAt || !production.storyDesign) blockers.push({ key: 'service_inspectShortNovelCompletionV1_883dc8' })
+  if (!production.planConfirmedHash || production.planConfirmedHash !== await shortNovelPlanHashV1(production, snapshot)) blockers.push({ key: 'service_inspectShortNovelCompletionV1_602bae' })
+  if (snapshot.anomalies.length) blockers.push({ key: 'service_inspectShortNovelCompletionV1_c6eec6', params: { p0: snapshot.anomalies.join('；') } })
+  if (snapshot.chapters.length < 3 || snapshot.chapters.length > 8) blockers.push({ key: 'service_inspectShortNovelCompletionV1_efd311' })
+  if (snapshot.chapters.some(chapter => !chapter.summary.trim())) blockers.push({ key: 'service_inspectShortNovelCompletionV1_92dd8d' })
+  if (snapshot.chapters.some(chapter => chapter.wordCount === 0)) blockers.push({ key: 'service_inspectShortNovelCompletionV1_0409d5' })
+  if (wordCount < SHORT_NOVEL_MIN_WORDS || wordCount > SHORT_NOVEL_MAX_WORDS) blockers.push({ key: 'service_inspectShortNovelCompletionV1_c98e90', params: { p0: SHORT_NOVEL_MIN_WORDS, p1: SHORT_NOVEL_MAX_WORDS, p2: wordCount } })
+  if (!production.latestReview || production.reviewedManuscriptHash !== snapshot.manuscriptHash) blockers.push({ key: 'service_inspectShortNovelCompletionV1_dc3849' })
   const pendingCandidates = runs.filter(row => ['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status) && row.contractJson?.includes('short:'))
-  if (pendingCandidates.length) blockers.push(`仍有 ${pendingCandidates.length} 个短篇候选等待处理`)
+  if (pendingCandidates.length) blockers.push({ key: 'service_inspectShortNovelCompletionV1_dcc20c', params: { p0: pendingCandidates.length } })
   const openCritical = production.latestReview?.issues.filter(issue => issue.severity === 'critical' && issue.status === 'open') ?? []
-  if (openCritical.length) blockers.push(`仍有 ${openCritical.length} 个 critical 问题未解决`)
+  if (openCritical.length) blockers.push({ key: 'service_inspectShortNovelCompletionV1_95a71b', params: { p0: openCritical.length } })
   const openMajor = production.latestReview?.issues.filter(issue => issue.severity === 'major' && issue.status === 'open') ?? []
-  if (openMajor.length) warnings.push(`仍有 ${openMajor.length} 个 major 问题未解决`)
-  if (Math.abs(wordCount - snapshot.work.targetWordCount) > snapshot.work.targetWordCount * 0.2) warnings.push('实际字数与目标字数偏差超过 20%')
-  return { ready: blockers.length === 0, wordCount, blockers, warnings, manuscriptHash: snapshot.manuscriptHash }
+  if (openMajor.length) warnings.push({ key: 'service_inspectShortNovelCompletionV1_25bdbc', params: { p0: openMajor.length } })
+  if (Math.abs(wordCount - snapshot.work.targetWordCount) > snapshot.work.targetWordCount * 0.2) warnings.push({ key: 'service_inspectShortNovelCompletionV1_d4e486' })
+  return { ready: blockers.length === 0, wordCount, blockers: blockers.map(n => shortNovelNoticeTextV1('zh-CN', n)), warnings: warnings.map(n => shortNovelNoticeTextV1('zh-CN', n)), blockerNotices: blockers, warningNotices: warnings, manuscriptHash: snapshot.manuscriptHash }
 }
 
 export async function publishShortNovelReleaseV1(input: {
@@ -439,7 +443,7 @@ export async function publishShortNovelReleaseV1(input: {
     || (input.expectedWorkUpdatedAt !== undefined && snapshot.work.updatedAt !== input.expectedWorkUpdatedAt)) {
     throw new ShortNovelPublicationConflictError('[short-novel] 生产状态或手稿已变化，请刷新后发布')
   }
-  if (!report.ready || !production.brief || !production.storyDesign || !production.latestReview || !production.reviewedManuscriptHash) throw new Error(`[short-novel] 尚未达到发布条件：${report.blockers.join('；')}`)
+  if (!report.ready || !production.brief || !production.storyDesign || !production.latestReview || !production.reviewedManuscriptHash) throw new ShortNovelCompletionGateErrorV1(report.blockerNotices ?? [])
   const priorReleases = (await db.creationReleases.where('workId').equals(input.scope.workId).toArray())
     .filter(row => row.productKind === 'short-novel')
   const latest = priorReleases.sort((left, right) => right.version - left.version)[0]
@@ -486,11 +490,11 @@ export async function listShortNovelReleasesV1(scope: WorkspaceScope): Promise<C
 
 export async function readShortNovelReleaseManifestV1(scope: WorkspaceScope, releaseId: number): Promise<ShortNovelReleaseManifestV1> {
   const release = await db.creationReleases.get(releaseId)
-  if (!release || release.projectId !== scope.projectId || release.worldId !== scope.worldId || release.workId !== scope.workId || release.productKind !== 'short-novel') throw new Error('[short-novel] Release 不存在或越界')
+  if (!release || release.projectId !== scope.projectId || release.worldId !== scope.worldId || release.workId !== scope.workId || release.productKind !== 'short-novel') throw new ShortNovelMessageErrorV1('service_readShortNovelReleaseManifestV1_9bf680')
   const work = await db.works.get(scope.workId)
-  if (!work) throw new Error('[short-novel] Release 所属 Work 不存在')
+  if (!work) throw new ShortNovelMessageErrorV1('service_readShortNovelReleaseManifestV1_d2b19b')
   const manifest = await parseAndVerifyCreationReleaseManifestV1(release, work.code) as unknown as ShortNovelReleaseManifestV1
-  if (manifest.production?.revision !== release.sourceRevision) throw new Error('[short-novel] Release 来源 revision 不一致')
+  if (manifest.production?.revision !== release.sourceRevision) throw new ShortNovelMessageErrorV1('service_readShortNovelReleaseManifestV1_e24879')
   return manifest
 }
 

@@ -3,83 +3,84 @@ productId: independent.shortform
 status: released
 lastVerified: 2026-12-02
 ---
-# Short fiction
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span>Short fiction {#短篇小说}
 
-## Example inputs and stage completion checks
+## <span id="example-inputs-and-stage-completion-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="examples-of-what-to-enter-and-how-to-tell-when-each-stage-is-complete" class="project-doc-anchor" aria-hidden="true"></span>Examples of what to enter and how to tell when each stage is complete {#填写示例与每阶段的完成标志}
 
-Try a bounded premise: **“Floodwater is about to engulf an old platform; a daughter who has broken promises for years must decide whether to stay before the last train.”** Specify readers, emotional aim, length and exclusions such as “Do not resolve the conflict with a sudden misunderstanding reveal.”
+Start by trying the full workflow with a short story: **“A downpour is about to flood the old platform, and a daughter who broke a promise years ago must decide whether to stay before the last train leaves.”** In the creative intent, specify the target readers, the emotion you want to evoke, the length, and any constraints, such as “Don’t resolve the conflict abruptly by revealing it was all a misunderstanding.” This is more specific than just entering “a moving story.”
 
-| Stage | Supply | Verify before continuing |
+| Stage | What to add | What to confirm before clicking Next |
 | --- | --- | --- |
-| Creative intent | Premise, audience, target length, requirements and exclusions | Formal intent matches your choices |
-| Story design | Goal, cost, turning points and changed ending state | The protagonist chooses and prior events cause the ending |
-| Chapter cards | Each chapter’s goal, conflict, change and length | Distinct functions and continuity, not repetition |
-| Prose | Selected chapter and local requirements | Reviewed/adopted text can be reopened |
-| Whole-story review | Evidence-based problems and protected content | Report matches current prose and revision scope |
-| Publish | Completion checks, version and export format | Download belongs to the selected release and opens |
+| Creative intent | A one-sentence description, target readers, target length, and what to keep or exclude | The formal statement of intent matches your requirements |
+| Story design | The protagonist’s goal, the cost, key turning points, and what changes by the end | The characters make real choices, and the ending follows from what came before |
+| Chapter cards | Each chapter’s goal, conflict, change, and character count allocation | Each chapter serves a distinct purpose and builds on the previous material instead of repeating it |
+| Manuscript | The selected chapter and any additional requirements for it | You have reviewed and accepted the candidate, and you can reopen the manuscript text to read it |
+| Full manuscript review | Specific issues in the original text and what to keep | The report quotes the current manuscript, and the rewrite covers the right scope |
+| Publishing | Completion checks, version, and export format | The file comes from the selected release version and can actually be opened |
 
-Diagnose before regenerating: missing motivation belongs in story design; repeated chapters in chapter cards; one awkward sentence in local revision. Do not restart the entire story for every problem. After upstream edits, inspect stale downstream dependencies before continuing.
-
-
-## From a new work to the first export
-
-1. Create under Short fiction → Library, entering a one-line story, audience, length and boundaries; no world is required.
-
-2. In Creative intent enter requirements or ask AI to complete them. Additional instructions apply to this step. Inspect the AI candidate and Author confirm and adopt; generation completion alone is not stage completion.
-
-3. Review goals/conflict/turning points/ending in Story design, then chapter responsibilities and lengths in Chapter cards. Resolve unconfirmed upstream work before writing from a stale plan.
-
-4. In Prose select the target chapter from the selector, enter instructions, generate/edit its candidate and explicitly adopt. Check length/continuity chapter by chapter. Rejecting a candidate does not complete the chapter.
-
-5. After completing the manuscript use Whole-work review, inspect chapter evidence and select targeted rewriting. Recheck reports after text changes rather than publishing from an obsolete review.
-
-6. In Release resolve missing chapters, pending candidates and serious issues. Freeze and export Markdown/TXT/JSON, checking opening, ending and chapter order in the file. Continue editing draft does not rewrite an older release.
-
-After each step, check the actual saved result and distinguish candidates, formal content and release versions.
+If the draft isn’t working, first find out why: if the characters lack goals, go back to story design; if chapters are repetitive, go back to the chapter cards; if only one sentence sounds awkward, revise just that part of the chapter. Don’t rerun the entire work from the creative intent every time. After making an upstream change, watch for notices that downstream material is out of date, and confirm the dependencies before continuing.
 
 
-## Preparation
+## <span id="from-a-new-work-to-the-first-export" class="project-doc-anchor" aria-hidden="true"></span><span id="steps-from-creation-to-your-first-export" class="project-doc-anchor" aria-hidden="true"></span>Steps from creation to your first export {#从新建到第一份导出的操作}
 
-Prepare a one-sentence premise, target readers, length, core conflict, and intended ending effect. A separate world is not required.
+1. Create a work under “Short fiction → Work library” and enter the story in one sentence, the target readership, the length and what to avoid. You don’t need to create a world first.
 
-## Complete workflow
+2. Fill in “Creative Intent” or ask AI to complete it. Use the additional requirements for this step only to describe changes to this step. Review the “AI-Generated Candidate,” then click “Confirm and Adopt as Author.” Generation alone does not authorize you to move to the next stage.
 
-1. **Creative intent:** define goals, length, and constraints.
-2. **Story design:** establish choices, conflict escalation, and ending; confirm AI candidates.
-3. **Chapter cards:** check each chapter's role and continuity; avoid dividing a short story into repetitive episodes.
-4. **Prose:** generate, edit, and adopt chapter by chapter; inspect the prose actually saved.
-5. **Whole-story review:** examine issues with chapter evidence and select parts for targeted rewriting.
-6. **Versions and export:** after completion checks pass, keep a frozen version and export Markdown, TXT, or JSON.
+3. In “Story Design”, review the characters’ goals, conflicts, turning points, and ending. Then, in “Chapter Cards”, check each chapter’s role and character count. If you haven’t confirmed the previous step, go back and take care of it first so you don’t write chapters based on the old plan.
 
-## Ready to deliver?
+4. Open “Manuscript” and select the target chapter from the chapter dropdown. Enter your requirements, generate and edit a candidate draft for that chapter, then explicitly accept it. Check each chapter’s actual character count and how it connects to the surrounding text. Discarding only removes the candidate; it does not mark the chapter as finished.
 
-Check chapter completeness, actual versus target length, pending candidates, and serious issues. After prose changes, an old review may no longer apply and needs rechecking.
+5. Once the whole work is complete, go to “Full manuscript review”. Check the chapter and supporting evidence for each issue before choosing a targeted rewrite. If the manuscript changes, recheck the report; do not publish directly on the basis of an old report.
 
-Publishing preserves a local frozen version; it does not automatically post the work to a public website.
+6. Go to “Publish” and check for missing chapters, pending candidates, and serious issues. Once the checks pass, save a frozen version and choose Markdown, TXT, or JSON to download it. Check the beginning, ending, and chapter order in the downloaded file. “Continue editing draft” does not overwrite previously published versions.
 
-## Revision and derivation
-
-Targeted rewriting fixes specific chapters while retaining confirmed content elsewhere. Expansion and derivation (扩展与派生) can explicitly derive a world; later world changes do not automatically rewrite the original story.
-
-## Common questions
-
-**Actual length differs from the target?** Check completion results and chapter lengths, adjust chapter tasks, then expand or compress selectively. A target is not a guarantee of precise model counting.
-
-**Generation finished, but publishing is blocked?** Check missing chapters, unadopted candidates, stale reviews, and unresolved serious issues; handle each as prompted.
-
-Continue: [AI generation and adoption](/en/guides/ai-workflow) · [Export and delivery](/en/guides/export).
-
-## November 29: Short-fiction drafts and readback
-
-A background refresh of the same revision no longer replaces the author’s in-progress draft with an older record. Switching works or actual revisions still rechecks the corresponding identity. Save edits before generating, adopting or changing stages, retaining input on failure (#759).
+At the end of each step, verify the actual result and save status. Check candidates, finalized content, and published versions separately.
 
 
-## November 25: complete short-fiction candidates
+## <span id="preparation" class="project-doc-anchor" aria-hidden="true"></span><span id="what-to-prepare" class="project-doc-anchor" aria-hidden="true"></span>What to prepare {#准备什么}
 
-Long candidate fields, keep/avoid items, escalation levels, review findings and chapter prose no longer lose tails to old shared count/length caps. Input/output follow material, work targets and actual service capability. The chosen 5,000–25,000-character, 3–8-chapter planning skeleton remains, as do structural labels, dependencies, stale checks and author adoption. The six-stage workflow, versions and derivation are unchanged. Based on #596.
+Prepare a one-sentence summary of the story, the intended readership, the length, the central conflict, and how you want readers to feel at the end. You don’t need to create a separate world first.
 
-## November 23: compact tabs and title editing
+## <span id="complete-workflow" class="project-doc-anchor" aria-hidden="true"></span>Complete workflow {#完整流程}
 
-Edit the work title/synopsis in the header toolbar with existing save handlers. Ten authoring tabs and secondary version-backup, additional-requirement and find/replace pages use tighter spacing. Chapter generation uses a compact dropdown and mobile forms use one column. Candidate editing/reload recovery/explicit adoption retain existing paths; layout changes do not generate or rewrite prose. Based on #580.
+1. **Creative intent**: Define your goals, length, and constraints.
+2. **Story design**: Decide what choices the characters make, how the conflict escalates, and how the story ends. Confirm the AI-generated candidates.
+3. **Chapter cards**: Check each chapter’s purpose and how it connects to the next so the short fiction isn’t split into repetitive plot beats.
+4. **Manuscript**: Generate, edit, and explicitly accept the text chapter by chapter. Check the manuscript text that was actually saved.
+5. **Full-manuscript review**: Review issues with supporting references to chapters and select the parts that need targeted rewriting.
+6. **Versions and export**: Once the completion check passes, keep a frozen version and export to Markdown, TXT, or JSON.
 
-For standalone stories of roughly 5,000–25,000 Chinese characters across 3–8 chapters. Entry: Short fiction → Library → New short fiction (短篇 → 作品库 → 新建短篇). The current engineering loop includes creation, review, targeted rewriting, versions, and export.
+## <span id="ready-to-deliver" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-tell-when-it-s-ready-to-deliver" class="project-doc-anchor" aria-hidden="true"></span>How to tell when it’s ready to deliver {#怎样判断可以交付}
+
+Check whether all chapters are present, how the actual character count compares with the target, which candidates are pending, and whether there are any serious issues. After the main text changes, the previous editorial review report may no longer apply to the new version, so check again.
+
+Publishing keeps a frozen version locally. It does not automatically publish it to a public website.
+
+## <span id="revision-and-derivation" class="project-doc-anchor" aria-hidden="true"></span><span id="revisions-and-derivatives" class="project-doc-anchor" aria-hidden="true"></span>Revisions and derivatives {#修订与派生}
+
+Use targeted rewriting to fix specific chapters while keeping the confirmed content of other chapters. In “Expansion and Derivation,” you can explicitly derive a world. Later changes to that world will not automatically rewrite the original short fiction.
+
+## <span id="common-questions" class="project-doc-anchor" aria-hidden="true"></span><span id="frequently-asked-questions" class="project-doc-anchor" aria-hidden="true"></span>Frequently asked questions {#常见问题}
+
+**Does the actual character count differ from the target?** First review the completion check and the length of each chapter. Then adjust the chapter tasks and expand or tighten the relevant passages. Setting a target character count does not guarantee that the model will count characters exactly.
+
+**Generation finished, but you can’t publish?** Check for missing chapters, candidates you haven’t accepted, outdated reviews, and unresolved serious issues. Follow the guidance to address them one by one.
+
+Read next: [AI Generation and Adoption](/en/guides/ai-workflow) · [Export and Delivery](/en/guides/export).
+
+## <span id="november-29-short-fiction-drafts-and-readback" class="project-doc-anchor" aria-hidden="true"></span><span id="november-29-short-fiction-author-drafts-and-rereading" class="project-doc-anchor" aria-hidden="true"></span>November 29: Short fiction author drafts and rereading {#_11月29日-短篇作者草稿与回读}
+
+A background refresh of the same revision no longer overwrites the draft the author is editing with an older record. Switching works or moving to a different revision still triggers a new check against the corresponding identity. Save edits before generating, adopting, or switching stages. If the operation fails, the current input is retained (#759).
+
+
+## <span id="november-25-complete-short-fiction-candidates" class="project-doc-anchor" aria-hidden="true"></span><span id="november-25-complete-short-fiction-candidate" class="project-doc-anchor" aria-hidden="true"></span>November 25: Complete short fiction candidate {#_11月25日-完整短篇候选}
+
+The old shared count and length caps no longer cut off the ends of long fields, must-keep or prohibited entries, stages of progression, editorial review questions, or the main text of short fiction candidates. Inputs and outputs are sized to suit the material, the goals of the work, and the service’s actual capabilities. The author’s chosen planning framework of 5,000～25,000 characters and 3～8 chapters is retained. Structural labels, dependencies, expiration, and author acceptance are still checked. This does not change the six-stage production, versioning, or derivation workflows. Based on #596.
+
+## <span id="november-23-compact-tabs-and-title-editing" class="project-doc-anchor" aria-hidden="true"></span>November 23: Compact tabs and title editing {#_11月23日-紧凑页签与标题编辑}
+
+Edit the work’s title and synopsis in the header toolbar. Saving works as before. Spacing is tighter in the ten writing tabs and in secondary pages such as version backups, additional requirements, and find and replace. Chapter-by-chapter generation now uses a compact dropdown, and phones show a single-column form. Editing candidates, restoring after a refresh, and explicitly accepting candidates follow the same workflow as before. Layout changes do not automatically generate or rewrite the main text. Based on #580.
+
+For standalone stories of about 5,000–25,000 characters and 3–8 chapters. Go to “Short fiction → Work library → New short story.” An end-to-end workflow is now in place for writing, reviewing, targeted rewriting, version management, and exporting.

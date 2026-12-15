@@ -1,3 +1,5 @@
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { chat, type ChatResult } from '../../ai/client'
 import { computeKnownCostUsd } from '../../ai/usage-log'
 import { supportsVerifiedJsonObjectResponseV1 } from '../../ai/provider-capabilities'
@@ -48,10 +50,10 @@ interface ModelCallResultV1 {
   call: CreativeReliabilityEvalCallV1
 }
 
-class CreativeReliabilityCallFailure extends Error {
+class CreativeReliabilityCallFailure extends SfNativeDiagnosticError {
   constructor(
     readonly call: CreativeReliabilityEvalCallV1,
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
   ) {
     super(message)
     this.name = 'CreativeReliabilityCallFailure'
@@ -184,7 +186,7 @@ function assertSeedAdoption(
     || result.typeErrors.length
     || result.fkErrors.length
     || result.skipped.length
-  ) throw new Error(`CREL ${target} 夹具未通过正式采纳入口`)
+  ) throw ((sfErrorP0) => new SfProjectCopyError("/source_0976a355d9ecbb4c2c8a56c1", `CREL ${sfErrorP0} 夹具未通过正式采纳入口`, {p0: sfErrorP0}))(`${(target)}`)
 }
 
 async function seedWorkspace(fixture: CreativeReliabilityFixtureV1, runId: string, lease: EvalWorkspaceRunLeaseV1): Promise<CreativeReliabilityWorkspaceV1> {
@@ -259,11 +261,11 @@ async function seedWorkspace(fixture: CreativeReliabilityFixtureV1, runId: strin
       }), fixture.characters.length)
     }
     const project = await db.projects.get(projectId)
-    if (!project) throw new Error('CREL 隔离项目创建失败')
+    if (!project) throw new SfProjectCopyError("/source_5a98cf52f84bc1d905c94d9b", 'CREL 隔离项目创建失败')
     return { project, scope, evalOwner: created.evalOwner }
   } catch (cause) {
     try { await cleanupOwnedEvalWorkspaceV1(created.evalOwner, lease) }
-    catch (cleanupCause) { throw Object.defineProperty(new Error('评测夹具初始化失败，隔离清理未完成；保留运行所有权记录。'), 'cause', { value: { seed: cause, cleanup: cleanupCause }, configurable: true, writable: true }) }
+    catch (cleanupCause) { throw Object.defineProperty(new SfProjectCopyError("/source_515da16daf12e4f4d28b55b5", '评测夹具初始化失败，隔离清理未完成；保留运行所有权记录。'), 'cause', { value: { seed: cause, cleanup: cleanupCause }, configurable: true, writable: true }) }
     throw cause
   }
 }

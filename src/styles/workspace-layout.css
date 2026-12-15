@@ -31,6 +31,10 @@
   .longform-app[data-longform-layout] > .lf-sidebar .lf-current span {
     flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  :root:not(:lang(zh)) .longform-app[data-longform-layout] { --workspace-nav-width: 176px; }
+  :root:not(:lang(zh)) .longform-app[data-longform-layout] > .lf-sidebar nav button {
+    white-space: normal; overflow-wrap: anywhere;
+  }
 }
 .longform-app > .lf-main { border-radius: 12px 0 0 0; }
 .longform-app > .lf-main > .lf-heading {

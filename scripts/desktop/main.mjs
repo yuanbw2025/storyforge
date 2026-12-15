@@ -1,14 +1,16 @@
-import { app, BrowserWindow, dialog, ipcMain, shell, session, net } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell, session, net } from 'electron'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createPortableServer } from '../distribution/server.mjs'
 import { installUpdater } from './updater.mjs'
+import { desktopMenuTemplate } from './application-menu.mjs'
 import { createDesktopUpdateReceipts } from './update-receipts.mjs'
 import updater from 'electron-updater'
 import { desktopDiagnostics } from './diagnostics.mjs'
 import { createMacUpdater, createArchUpdater } from './mac-updater.mjs'
 import { installHttpTransport } from './http-transport.mjs'
 import { installFileSystemPermissions } from './file-system-permissions.mjs'
+import { createDesktopLanguage, installLanguageBridge, nativeClientText, readDesktopLocale } from './language.mjs'
 import { installDesktopStoryForgeMcp } from './storyforge-mcp.mjs'
 import { installDesktopRestartReadiness } from './restart-readiness.mjs'
 import { readStoryForgeGalleryOrigin } from '../storyforge-mcp/community-gallery.mjs'
@@ -29,6 +31,8 @@ let server
 /** @type {ReturnType<typeof installDesktopStoryForgeMcp> | undefined} */
 let desktopMcp
 let exitApproved = false
+/** @type {ReturnType<typeof createDesktopLanguage> | undefined} */
+let language
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   const diagnostics = desktopDiagnostics(app.getPath('userData'), `v${app.getVersion()}+local`)
@@ -46,6 +50,11 @@ else {
     window?.focus()
   })
   app.whenReady().then(async () => {
+    language = createDesktopLanguage({
+      app,
+      onLocaleChange: locale => Menu.setApplicationMenu(Menu.buildFromTemplate(desktopMenuTemplate(locale, process.platform))),
+    })
+    const text = language.text
     if (backgroundSmoke) app.dock?.hide()
     const webRoot = join(root, '../../dist')
     const desktopServer = createPortableServer({ webRoot,
@@ -68,8 +77,9 @@ else {
       },
     })
     window = mainWindow
-    installFileSystemPermissions({ session: session.defaultSession, window: mainWindow, dialog, origin })
-    installHttpTransport({ window: mainWindow, ipcMain, origin, fetch: net.fetch })
+    installLanguageBridge({ language, window: mainWindow, ipcMain, origin, app })
+    installFileSystemPermissions({ session: session.defaultSession, window: mainWindow, dialog, origin, text })
+    installHttpTransport({ window: mainWindow, ipcMain, origin, fetch: net.fetch, text })
     desktopMcp = installDesktopStoryForgeMcp({
       window: mainWindow, ipcMain, origin, stdio: join(root, '../storyforge-mcp/stdio.mjs'),
       galleryOrigin: await readStoryForgeGalleryOrigin(webRoot),
@@ -77,15 +87,15 @@ else {
     const restartReadiness = installDesktopRestartReadiness({ window: mainWindow, ipcMain, origin,
       setInvocationsPaused: desktopMcp.setInvocationsPaused })
     ipcMain.handle('client-diagnostics:read', event => {
-      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')
+      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error(text('/source_a1e406bc7e86b1522aa1d11e'))
       return diagnostics.read()
     })
     ipcMain.handle('client-diagnostics:context', (event, value) => {
-      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')
+      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error(text('/source_a1e406bc7e86b1522aa1d11e'))
       return diagnostics.setContext(value)
     })
     ipcMain.handle('client-diagnostics:allowed', event => {
-      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')
+      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error(text('/source_a1e406bc7e86b1522aa1d11e'))
       return app.isPackaged && !process.env.STORYFORGE_TEST_USER_DATA
     })
     /** @param {string} url */
@@ -117,8 +127,8 @@ else {
       if (confirmingExit) return
       confirmingExit = true
       void dialog.showMessageBox(mainWindow, {
-        type: 'question', buttons: ['继续使用', '退出'], defaultId: 0, cancelId: 0,
-        message: '退出 StoryForge？', detail: '请先确认编辑已保存、生成任务已结束。退出会中断仍在运行的任务。',
+        type: 'question', buttons: [text('keepUsing'), text('exit')], defaultId: 0, cancelId: 0,
+        message: text('exitTitle'), detail: text('exitDetail'),
       }).then(async ({ response }) => {
         if (response !== 1) return
         const prepared = await restartReadiness.prepare(undefined)
@@ -136,7 +146,7 @@ else {
     })
     const packageUpdater = /** @type {Partial<Record<NodeJS.Platform, typeof createMacUpdater>>} */ ({ darwin: createMacUpdater, linux: createArchUpdater })[process.platform]
     const autoUpdater = packageUpdater ? packageUpdater({ app, shell }) : updater.autoUpdater
-    installUpdater({ app, window: mainWindow, ipcMain, dialog, origin, autoUpdater,
+    installUpdater({ app, window: mainWindow, ipcMain, dialog, origin, autoUpdater, text,
       receipts: createDesktopUpdateReceipts(app.getPath('userData')), assertUpdateGrant: desktopMcp.assertUpdateGrant,
       prepareExit: restartReadiness.prepare,
       approveExit: () => {
@@ -153,7 +163,8 @@ else {
       app.exit(1)
       return
     }
-    dialog.showErrorBox('StoryForge 无法启动', '无法启动客户端本地服务。请检查端口 17831 是否被占用；为保留作品数据，客户端不会更换地址。')
+    const locale = language?.getLocale() ?? readDesktopLocale(app)
+    dialog.showErrorBox(nativeClientText(locale, 'startupTitle'), nativeClientText(locale, 'startupDetail'))
     exitApproved = true
     app.quit()
   })

@@ -1,7 +1,10 @@
+import { changeLanguage, getLang } from '../../src/i18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import {
   buildTextOpenWorldCreatorCalibrationContextV1,
+  calibrationPromptLocaleV1,
+  hashTextOpenWorldCreatorCalibrationReviewInputV1,
   projectTextOpenWorldTemplateDifferentiationV1,
   runTextOpenWorldCreatorIndependentCalibrationReviewV1,
   TextOpenWorldCreatorCalibrationOutputErrorV1,
@@ -191,16 +194,35 @@ describe('TOW-G7-11 · 发布候选叙事、重复、时长和成本校准', () 
         usage: { prompt_tokens: 10, completion_tokens: 10, total_tokens: 20 },
       }), { status: 200, headers: { 'Content-Type': 'application/json' } })
     }))
-    await runTextOpenWorldCreatorIndependentCalibrationReviewV1({
-      projectId: 701,
-      config: { provider: 'agnes', apiKey: 'isolated-only', model: 'independent-narrative-grader-v1',
-        baseUrl: 'https://grader.example/v1', temperature: 0.7, maxTokens: 0 },
-      context: reviewContext(),
-    })
-    expect(bodies).toHaveLength(1)
-    expect(bodies[0]).not.toHaveProperty('max_tokens')
-    expect(bodies[0].max_tokens).not.toBe(2_400)
-  })
+    const original = getLang()
+    try {
+      await changeLanguage('en')
+      const context = reviewContext()
+      const evidence = await runTextOpenWorldCreatorIndependentCalibrationReviewV1({
+        projectId: 701,
+        config: { provider: 'agnes', apiKey: 'isolated-only', model: 'independent-narrative-grader-v1',
+          baseUrl: 'https://grader.example/v1', temperature: 0.7, maxTokens: 0 },
+        context,
+      })
+      expect(bodies[0]).not.toHaveProperty('max_tokens')
+      const [system, user] = bodies[0].messages as Array<{ role: string; content: string }>
+      expect(system.content).toContain('You are an independent reviewer')
+      expect(system.content).not.toMatch(/\p{Script=Han}|\/source_|\{p0\}/u)
+      expect(JSON.parse(system.content.slice(system.content.lastIndexOf('{"schema"'))).scores).toHaveLength(3)
+      expect(user.content).toBe('<calibration-input>\n' + JSON.stringify(context) + '\n</calibration-input>')
+      await changeLanguage('fr')
+      const locale = calibrationPromptLocaleV1(evidence.promptVersion)
+      expect(locale).toBe('en')
+      expect(calibrationPromptLocaleV1(evidence.promptVersion + '.invalid')).toBeUndefined()
+      expect(await hashTextOpenWorldCreatorCalibrationReviewInputV1(context, locale)).toBe(evidence.inputHash)
+      const hashes = await Promise.all((['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const)
+        .map(code => hashTextOpenWorldCreatorCalibrationReviewInputV1(context, code)))
+      expect(new Set(hashes).size).toBe(6)
+      expect(bodies).toHaveLength(1)
+    } finally {
+      await changeLanguage(original)
+    }
+  }, 30000)
 
   it.each(['说明\n```json\n{}\n```', '```json\n{}', '{}\n{}'])('不修补含额外正文、截断或多个对象的grader输出: %s', async output => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({

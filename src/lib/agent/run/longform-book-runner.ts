@@ -1,9 +1,15 @@
+import { projectCopyErrorMessage } from "../../../i18n/project-copy-value"
+import { captureOutlineRequestInstructionsV1 } from "../../outline/prompt-instructions"
+import type { LangCode } from "../../../i18n/catalog"
+import { prepareProjectCopyLocale } from "../../../i18n/project-copy"
+import { formatProjectCopyText as sfMainText } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
 import { buildChapterContentRequestV1 } from '../../ai/adapters/chapter-adapter'
 import { prepareChapterMemoryRequest } from '../../ai/adapters/chapter-memory-adapter'
 import { buildChapterOutlinePrompt, buildVolumeOutlinePrompt } from '../../ai/adapters/outline-adapter'
 import {
-  BOOK_CHAPTER_PLAN_FORMAT, BOOK_PROSE_EXPANSIONS, bookContinuityContext, bookFoundationPrompt, bookProseInsertionPoint,
+  bookChapterPlanFormat, BOOK_PROSE_EXPANSIONS, bookContinuityContext, bookFoundationPrompt, bookProseInsertionPoint,
   parseBookChapters, parseBookFoundation, parseBookMemory, parseBookVolumes,
 } from '../../longform/book-draft-contract'
 import type { ChatMessage } from '../../types'
@@ -46,9 +52,12 @@ type Controls = {
 
 class BookPaused extends Error {}
 
-function deliverPlanContext(messages: ChatMessage[], context: string, direction: string) {
+function deliverPlanContext(messages: ChatMessage[], context: string, direction: string, locale?: LangCode) {
   const rendered = messages.map(message => message.role === 'system'
-    ? { ...message, content: message.content + '\n\n本次全书任务优先执行这份输出约定：\n' + direction }
+    ? { ...message, content: ((sfMainP0,sfMainP1)=>sfMainText(locale,"/source_977b82b36165cca4ef0baff1",`${sfMainP0}
+
+本次全书任务优先执行这份输出约定：
+${sfMainP1}`,{p0:sfMainP0,p1:sfMainP1}))(`${(message.content)}`,`${(direction)}`) }
     : message)
   if (!rendered.some(message => message.content.includes(context))) rendered.push({ role: 'user', content: context })
   rendered.push({ role: 'user', content: direction })
@@ -67,21 +76,22 @@ async function runBookSection(
   const { scope } = target
   const runId = snapshot.run.id
   const { authorization } = setup
+  const locale = authorization.models.foundation.instructionLocale
   const assertFresh = async () => {
     await controls.assertAuthority?.()
     try { await assertBookFreshV1(target, authorization) } catch (cause) {
-      throw new LongformDraftStepError('原作品资料或会谈已变更。已生成的初稿可查看和导出。', false, cause)
+      throw new LongformDraftStepError(sfMainText(locale,"/source_337e4bb2492c48ec9e254502",'原作品资料或会谈已变更。已生成的初稿可查看和导出。'), false, cause)
     }
   }
 
   try {
     if (snapshot.projection.state === 'paused' || snapshot.projection.state === 'recovering') {
-      if (pausedReason(snapshot)?.recoverable === false) throw new Error('本段写作无法继续，可查看和导出已保存的内容。')
+      if (pausedReason(snapshot)?.recoverable === false) throw new SfProjectCopyError("/source_3987013f1c2349569fdb5b39", '本段写作无法继续，可查看和导出已保存的内容。')
       await assertFresh()
       const recovery = await beginAgentRunRecoveryV1({ scope, runId, expectedLastSequence: snapshot.projection.lastSequence })
       snapshot = await completeAgentRunRecoveryV1({ scope, runId, checkpointHash: recovery.checkpointHash })
     }
-    if (!['planned', 'running'].includes(snapshot.projection.state)) throw new Error('当前全书初稿无法继续写作。')
+    if (!['planned', 'running'].includes(snapshot.projection.state)) throw new SfProjectCopyError("/source_1a934ca1afe3713179d7d0da", '当前全书初稿无法继续写作。')
     snapshot = await controls.recordContinuation(snapshot)
     await execute({
       snapshot: () => snapshot,
@@ -96,8 +106,8 @@ async function runBookSection(
           assertFresh, signal: controls.signal, assertModelAuthority: controls.assertModelAuthority,
           render: async (context, template) => {
             const messages = await step.render(context, template)
-            if (correction) messages.push({ role: 'user', content: '上次输出未通过结构校验。' + correction
-              + '\n仍按原任务和输出约定，重新提交完整结果。' })
+            if (correction) messages.push({ role: 'user', content: ((sfMainP0)=>sfMainText(locale,"/source_8a5c4e97de82f8d90c83f513",`上次输出未通过结构校验。${sfMainP0}
+仍按原任务和输出约定，重新提交完整结果。`,{p0:sfMainP0}))(`${(correction)}`) })
             return messages
           },
         })
@@ -114,7 +124,7 @@ async function runBookSection(
           if (controls.shouldPause?.() || controls.signal?.aborted) throw new BookPaused()
           controls.onRepair()
           snapshot = await startLongformDraftStepV1(target, snapshot, step.stepId)
-          result = await dispatch(cause.message.slice(0, 650))
+          result = await dispatch((locale === undefined ? cause.message : cause.formatNative(locale)).slice(0, 650))
         }
         snapshot = result.snapshot
         activeStep = undefined
@@ -137,8 +147,9 @@ async function runBookSection(
           stepId: step.stepId, attempt: step.attempt, code: 'longform-book-step-stopped', retryable: true, action: 'pause-for-author',
         })
       }
-      const reason = error instanceof BookPaused ? '已暂停。继续后将从下一步开始。'
-        : error instanceof Error ? error.message : '写作中断。已生成的章节可查看和导出。'
+      const diagnostic = locale === undefined ? undefined : projectCopyErrorMessage(error)?.formatNative(locale)
+      const reason = error instanceof BookPaused ? sfMainText(locale,"/source_d750973b492310e7e32939fb",'已暂停。继续后将从下一步开始。')
+        : error instanceof Error ? diagnostic ?? error.message : sfMainText(locale,"/source_641fbff8771e06082dfb20ed",'写作中断。已生成的章节可查看和导出。')
       await appendLongformDraftEventV1(scope, next, 'run.paused', { reason: reason.slice(0, 1000), recoverable: retryable })
     }
     if (error instanceof BookPaused) return null
@@ -151,7 +162,7 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
     await flushPendingEditsV1()
     const saved = await readBookRootV1(target, runId)
     const { setup } = saved
-    if (!setup?.local) throw new Error('该全书初稿没有本机执行授权。')
+    if (!setup?.local) throw new SfProjectCopyError("/source_b7d35d74b49119a8868b885e", '该全书初稿没有本机执行授权。')
     if (controls.expectedRevision !== undefined) {
       const current = await inspectLongformBookV1(target, runId, saved)
       if (current.revision !== controls.expectedRevision || !['in-progress', 'paused'].includes(current.view.state)) {
@@ -173,6 +184,8 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
       return next
     }
     const { size, authorization } = setup
+    const locale = authorization.models.foundation.instructionLocale
+    if (locale !== undefined) await prepareProjectCopyLocale(locale)
     const stopped = () => controls.shouldPause?.() || controls.signal?.aborted
     const prior: BookWrittenChapter[] = []
     let savedWords = 0
@@ -184,7 +197,7 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
     if (root.projection.state !== 'completed') {
       const certified = await runBookSection(target, root, setup, { ...controls, recordContinuation, onRepair: () => report('输出格式校正') }, async ({ call }) => {
         report('全书设定')
-        const direction = bookFoundationPrompt(authorization.targetWords, size.volumes.length)
+        const direction = bookFoundationPrompt(authorization.targetWords, size.volumes.length, locale)
         const foundation = await call({
           stepId: BOOK_FOUNDATION_STEP, stage: 'foundation',
           render: context => [{ role: 'system', content: direction }, { role: 'user', content: context }],
@@ -192,13 +205,14 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
         })
         const bible = parseBookFoundation(foundation!.text, size.volumes.length)
         report('全书卷纲')
-        const volumeDirection = '设计恰好 ' + size.volumes.length + ' 卷，卷与卷的因果必须接续。给出每卷的主支线阶段、转折、伏笔回收和结尾交接。最后一卷收束全书。只输出 [{title,summary}]。'
+        const volumeDirection = ((sfMainP0)=>sfMainText(locale,"/source_f6c596038e27635aa535d1dc",`设计恰好 ${sfMainP0} 卷，卷与卷的因果必须接续。给出每卷的主支线阶段、转折、伏笔回收和结尾交接。最后一卷收束全书。只输出 [{title,summary}]。`,{p0:sfMainP0}))(`${(size.volumes.length)}`)
         await call({
-          stepId: BOOK_VOLUMES_STEP, stage: 'volumes', predecessors: '【本轮全书设定】\n' + foundation!.text,
-          render: context => deliverPlanContext(buildVolumeOutlinePrompt(
+          stepId: BOOK_VOLUMES_STEP, stage: 'volumes', predecessors: ((sfMainP0)=>sfMainText(locale,"/source_37001b67ba3d1947c150de7a",`【本轮全书设定】
+${sfMainP0}`,{p0:sfMainP0}))(`${(foundation!.text)}`),
+          render: async context => deliverPlanContext(buildVolumeOutlinePrompt(
             bible.title, '', context, bible.storyCore.mainPlot, authorization.targetWords, volumeDirection,
-            { parameterValues: { volumeCount: size.volumes.length } },
-          ), context, volumeDirection),
+            { instructions: locale === undefined ? undefined : await captureOutlineRequestInstructionsV1("outline.volume", locale), parameterValues: { volumeCount: size.volumes.length } },
+          ), context, volumeDirection, locale),
           parse: raw => JSON.stringify(parseBookVolumes(raw, size.volumes.length)),
         })
       })
@@ -209,10 +223,13 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
 
     const content = await readBookContentV1(target, root, setup)
     const { design } = content
-    if (!design.foundation || !design.foundationStep || !design.volumesStep) throw new Error('全书设定或卷纲缺失。')
+    if (!design.foundation || !design.foundationStep || !design.volumesStep) throw new SfProjectCopyError("/source_f4126054346fb2ecca419562", '全书设定或卷纲缺失。')
     const names = new Set(design.foundation.characters.map(character => character.name))
-    const bible = '【本轮全书设定、人物、故事主支线】\n' + design.foundationStep.text
-    const volumePlan = '【本轮全书卷纲】\n' + design.volumes.map((volume, index) => '第 ' + (index + 1) + ' 卷 ' + volume.title + '\n' + volume.summary).join('\n')
+    const bible = ((sfMainP0)=>sfMainText(locale,"/source_a093b4ff7452b224ec968ec6",`【本轮全书设定、人物、故事主支线】
+${sfMainP0}`,{p0:sfMainP0}))(`${(design.foundationStep.text)}`)
+    const volumePlan = ((sfMainP0)=>sfMainText(locale,"/source_d68a6633c0d3d402aaac344f",`【本轮全书卷纲】
+${sfMainP0}`,{p0:sfMainP0}))(`${(design.volumes.map((volume, index) => ((sfMainP0,sfMainP1,sfMainP2)=>sfMainText(locale,"/source_dc63a5bbd3bfb633a08bed05",`第 ${sfMainP0} 卷 ${sfMainP1}
+${sfMainP2}`,{p0:sfMainP0,p1:sfMainP1,p2:sfMainP2}))(`${((index + 1))}`,`${(volume.title)}`,`${(volume.summary)}`)).join('\n'))}`)
     const bookContext = bible + '\n\n' + volumePlan
     const remember = (chapter: BookWrittenChapter) => { prior.push(chapter); savedWords += chapter.words }
 
@@ -233,15 +250,17 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
         ? await ensureBookVolumeCheckpointV1(target, savedVolume.snapshot, root.run.id, index, controls.assertAuthority)
         : await createBookVolumeRunV1(target, root, design, size, index, controls.assertAuthority)
       const section = await runBookSection(target, snapshot, setup, { ...controls, recordContinuation, onRepair: () => report('输出格式校正', volumeNumber) }, async run => {
-        const volumeContext = bookContext + '\n\n【当前写作卷】\n' + JSON.stringify(volume)
-        const outlineDirection = '规划第 ' + volumeNumber + ' 卷的恰好 ' + volumeSize.length + ' 章。从全书第 '
-          + volumeSize[0].number + ' 章开始。' + BOOK_CHAPTER_PLAN_FORMAT
+        const volumeContext = ((sfMainP0,sfMainP1)=>sfMainText(locale,"/source_8c034d164bb06fa53a762bd6",`${sfMainP0}
+
+【当前写作卷】
+${sfMainP1}`,{p0:sfMainP0,p1:sfMainP1}))(`${(bookContext)}`,`${(JSON.stringify(volume))}`)
+        const outlineDirection = ((sfMainP0,sfMainP1,sfMainP2,sfMainP3)=>sfMainText(locale,"/source_9143106a6ad9874551d7ec9f",`规划第 ${sfMainP0} 卷的恰好 ${sfMainP1} 章。从全书第 ${sfMainP2} 章开始。${sfMainP3}`,{p0:sfMainP0,p1:sfMainP1,p2:sfMainP2,p3:sfMainP3}))(`${(volumeNumber)}`,`${(volumeSize.length)}`,`${(volumeSize[0].number)}`,`${(bookChapterPlanFormat(locale))}`)
         const outlineStep = await run.call({
           stepId: BOOK_OUTLINE_STEP, stage: 'outline',
-          predecessors: [volumeContext, bookContinuityContext(prior.map(row => ({ ...row, text: row.prose.text })), [...names])].join('\n\n'),
-          render: context => deliverPlanContext(buildChapterOutlinePrompt(volume.title, volume.summary, context,
-            design.volumes[index - 1]?.summary ?? '', outlineDirection, { parameterValues: { chapterCount: volumeSize.length } }),
-          context, outlineDirection),
+          predecessors: [volumeContext, bookContinuityContext(prior.map(row => ({ ...row, text: row.prose.text })), [...names], locale)].join('\n\n'),
+          render: async context => deliverPlanContext(buildChapterOutlinePrompt(volume.title, volume.summary, context,
+            design.volumes[index - 1]?.summary ?? '', outlineDirection, { instructions: locale === undefined ? undefined : await captureOutlineRequestInstructionsV1("outline.chapter", locale), parameterValues: { chapterCount: volumeSize.length } }),
+          context, outlineDirection, locale),
           parse: raw => JSON.stringify(parseBookChapters(raw, volumeSize.length, names)),
         })
         const outline = parseBookChapters(outlineStep!.text, volumeSize.length, names)
@@ -251,9 +270,9 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
           const plan = outline[chapterIndex]
           const relevant = [...new Set(plan.scenes.flatMap(scene => scene.characters))]
           const context = [
-            volumeContext, '【本卷章纲】', ...outline.map(row => row.title + '\n' + row.summary),
-            '【当前章场景细纲】', JSON.stringify(plan.scenes),
-            bookContinuityContext(prior.map(row => ({ ...row, text: row.prose.text })), relevant),
+            volumeContext, sfMainText(locale,"/source_ed8c14d8d124fc47d8e82d9f",'【本卷章纲】'), ...outline.map(row => row.title + '\n' + row.summary),
+            sfMainText(locale,"/source_159b0fad74bd48764633daa3",'【当前章场景细纲】'), JSON.stringify(plan.scenes),
+            bookContinuityContext(prior.map(row => ({ ...row, text: row.prose.text })), relevant, locale),
           ].join('\n\n')
           let { best, nextExpansion } = await readBookProseV1(run.snapshot(), chapter, authorization.lengthPolicy)
           const readyForHandoff = () => bookProseReadyForHandoffV1(best, chapter.minWords, nextExpansion, authorization.lengthPolicy)
@@ -265,30 +284,31 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
               ? bookProseInsertionPoint(previous.step.text) : null
             const extraWords = previous ? Math.max(140, Math.ceil((chapter.minWords - previous.words) * 1.35)) : 0
             const direction = [
-              '全书第 ' + chapter.number + ' 章，共 ' + size.chapterCount + ' 章。',
+              ((sfMainP0,sfMainP1)=>sfMainText(locale,"/source_d10490e9e4292358ec1d303c",`全书第 ${sfMainP0} 章，共 ${sfMainP1} 章。`,{p0:sfMainP0,p1:sfMainP1}))(`${(chapter.number)}`,`${(size.chapterCount)}`),
               insertion
-                ? '以现稿为准。只输出一段可以直接插入【保留的前文】与【保留的章尾】之间的新增正文，至少 ' + extraWords + ' 字。'
-                  + '补足当前场景的行动、对话、人物选择与后果，承接前文并自然引到现有章尾。省略整章标题，省略已有段落。'
+                ? ((sfMainP0)=>sfMainText(locale,"/source_044d7f49f8f720cc6e2f5c73",`以现稿为准。只输出一段可以直接插入【保留的前文】与【保留的章尾】之间的新增正文，至少 ${sfMainP0} 字。补足当前场景的行动、对话、人物选择与后果，承接前文并自然引到现有章尾。省略整章标题，省略已有段落。`,{p0:sfMainP0}))(`${(extraWords)}`)
                 : previous?.step.truncated
-                  ? '上一稿在服务输出上限处中断。接着上一次停笔续写，只输出新增段落，至少再写 '
-                    + extraWords + ' 字并完成章尾。已有段落会接在续稿之前。'
-                  : '按当前章纲和场景细纲写完整正文，至少 ' + chapter.minWords + ' 字。以约 '
-                    + Math.ceil(chapter.minWords * 1.1) + ' 字规划场景内的叙事节拍。直接从场景开始，仅输出正文，省略章名。'
-                    + (previous ? '上一稿篇幅太短。完整重写这一章，保留已写的事件与结尾。' : ''),
+                  ? ((sfMainP0)=>sfMainText(locale,"/source_6458fe2ff7a48233b8713633",`上一稿在服务输出上限处中断。接着上一次停笔续写，只输出新增段落，至少再写 ${sfMainP0} 字并完成章尾。已有段落会接在续稿之前。`,{p0:sfMainP0}))(`${(extraWords)}`)
+                  : ((sfMainP0,sfMainP1,sfMainP2)=>sfMainText(locale,"/source_976c11f8b182a9b8e36482ca",`按当前章纲和场景细纲写完整正文，至少 ${sfMainP0} 字。以约 ${sfMainP1} 字规划场景内的叙事节拍。直接从场景开始，仅输出正文，省略章名。${sfMainP2}`,{p0:sfMainP0,p1:sfMainP1,p2:sfMainP2}))(`${(chapter.minWords)}`,`${(Math.ceil(chapter.minWords * 1.1))}`,`${((previous ? sfMainText(locale,"/source_e521e0bfdfbf089d38f24f2f",'上一稿篇幅太短。完整重写这一章，保留已写的事件与结尾。') : ''))}`),
               !insertion && (chapter.number === size.chapterCount
-                ? '本章为最终章，兑现主要伏笔，收束主线和人物结局。'
-                : '停在本章约定的交接点，把后续事件留给下一章。'),
+                ? sfMainText(locale,"/source_0bbd88a51c981cca5facf058",'本章为最终章，兑现主要伏笔，收束主线和人物结局。')
+                : sfMainText(locale,"/source_e8840bc17dea3cca344d9983",'停在本章约定的交接点，把后续事件留给下一章。')),
             ].filter(Boolean).join('\n')
             const revisionContext = insertion
-              ? '【保留的前文】\n' + insertion.before + '\n\n【保留的章尾】\n' + insertion.after
-              : previous ? '【需补写的整章短稿】\n' + previous.step.text : ''
+              ? ((sfMainP0,sfMainP1)=>sfMainText(locale,"/source_ac881c037d02e0f02860ca8f",`【保留的前文】
+${sfMainP0}
+
+【保留的章尾】
+${sfMainP1}`,{p0:sfMainP0,p1:sfMainP1}))(`${(insertion.before)}`,`${(insertion.after)}`)
+              : previous ? ((sfMainP0)=>sfMainText(locale,"/source_1488e69f5d3d1aee3fcce935",`【需补写的整章短稿】
+${sfMainP0}`,{p0:sfMainP0}))(`${(previous.step.text)}`) : ''
             const prose = await run.call({
               stepId: bookProseStep(chapter.number, expansion), stage: 'prose',
               predecessors: revisionContext ? context + '\n\n' + revisionContext : context,
               render: assembled => buildChapterContentRequestV1(plan.title, plan.summary, assembled, '',
-                prior.length ? '见已写章节交接与上一章实际结尾' : '', '', direction, { requiredGatewayContext: assembled }).messages,
+                prior.length ? sfMainText(locale,"/source_80ee4bcf248da508703eac32",'见已写章节交接与上一章实际结尾') : '', '', direction, { requiredGatewayContext: assembled, locale }).messages,
               parse: (raw, truncated) => {
-                const next = parseProseCandidateDraft(raw, 1)
+                const next = parseProseCandidateDraft(raw, locale, 1)
                 if (insertion && previous) {
                   // Keep a cut-off insertion as evidence, and leave the complete draft unchanged.
                   if (truncated || previous.step.text.includes(next)) return previous.step.text
@@ -300,9 +320,9 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
             best = keepBookProseV1(best, prose!, chapter.minWords, authorization.lengthPolicy)
           }
           if (!best || !readyForHandoff()) {
-            if (best?.step.truncated) throw new Error('第 ' + chapter.number + ' 章仍被截断，未完成章尾。可导出已写内容。')
-            throw new Error('第 ' + chapter.number + ' 章已扩写 ' + BOOK_PROSE_EXPANSIONS + ' 次，实际正文 '
-              + (best?.words ?? 0) + ' 字，需达到 ' + chapter.minWords + ' 字并写完章尾。可导出已写内容。')
+            if (best?.step.truncated) throw new Error(sfMainText(locale, '/source_6eef3be412280f706da25775',
+              `第 ${chapter.number} 章仍被截断，未完成章尾。可导出已写内容。`, { p0: String(chapter.number) }))
+            throw new Error(((sfMainP0,sfMainP1,sfMainP2,sfMainP3)=>sfMainText(locale,"/source_b31c43ca6e7224b94edf8307",`第 ${sfMainP0} 章已扩写 ${sfMainP1} 次，实际正文 ${sfMainP2} 字，需达到 ${sfMainP3} 字并写完章尾。可导出已写内容。`,{p0:sfMainP0,p1:sfMainP1,p2:sfMainP2,p3:sfMainP3}))(`${(chapter.number)}`,`${(BOOK_PROSE_EXPANSIONS)}`,`${((best?.words ?? 0))}`,`${(chapter.minWords)}`))
           }
           const { step: prose, words } = best
           const html = plainTextToHtml(prose.text)
@@ -311,11 +331,21 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
           report('章节交接记忆', volumeNumber)
           const memoryStep = await run.call({
             stepId: bookMemoryStep(chapter.number), stage: 'memory',
-            predecessors: '【本章计划】\n' + JSON.stringify(plan) + '\n\n【下一章或卷计划】\n' + nextPlan
-              + '\n\n【本章实际正文】\n' + prose.text,
+            predecessors: sfMainText(locale, '/source_ea385ff187f0558006cdf4f2',
+              `【本章计划】
+${JSON.stringify(plan)}
+
+【下一章或卷计划】
+${nextPlan}
+
+【本章实际正文】
+${prose.text}`,
+              { p0: JSON.stringify(plan), p1: nextPlan, p2: prose.text }),
             render: async assembled => {
-              const request = await prepareChapterMemoryRequest(plan.title, html, JSON.stringify(plan), nextPlan)
-              request.messages.push({ role: 'user', content: assembled + '\n\n必须填写 handoff.finalScene.lastAction，并至少引用一句能逐字定位的正文。' })
+              const request = await prepareChapterMemoryRequest(plan.title, html, JSON.stringify(plan), nextPlan, locale)
+              request.messages.push({ role: 'user', content: ((sfMainP0)=>sfMainText(locale,"/source_b4b81abefaa1f05a3ab9f0c5",`${sfMainP0}
+
+必须填写 handoff.finalScene.lastAction，并至少引用一句能逐字定位的正文。`,{p0:sfMainP0}))(`${(assembled)}`) })
               return request.messages
             },
             parse: async raw => { await parseBookMemory(raw, html, chapter.number, generatedAt); return raw },

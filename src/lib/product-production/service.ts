@@ -1,3 +1,9 @@
+import { productionCommandError } from '../../i18n/production-command'
+import { projectCapabilityIssueCopyV1 } from '../../i18n/capability-readiness-copy'
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { parseProductInstructionLocaleV1, productProductionMessage as notice, ProductProductionUiError } from '../../i18n/product-production'
+export { productStartingPointContentV1 } from './consultation'
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import type { SaltRidgeInstallPermit } from '../salt-ridge/install-admission'
 import { canonicalProductProductionJsonV2 } from './hash'
@@ -165,7 +171,7 @@ async function resolveTextOpenWorldCreatorMediaProviderV1(input: {
     item.requirementKey === requirementKey && item.mediaClass === 'image'
   ))
   if (!visualTask || !requirement) {
-    throw new Error('[product-production-service] 当前 Creator Build 缺少图片生产能力合同')
+    throw new SfProjectCopyError("/source_5a52936de6d630748444fee0", '[product-production-service] 当前 Creator Build 缺少图片生产能力合同')
   }
   const agnes = inspectConfiguredAgnesImageCapabilityV1({ projectId: input.scope.projectId })
   if (agnes.ready) {
@@ -179,7 +185,7 @@ async function resolveTextOpenWorldCreatorMediaProviderV1(input: {
   if (relayUrl) {
     return resolveTrustedRelayMediaCapabilityV1({ requirement, relayUrl, now: input.now })
   }
-  throw new Error(`[product-production-service] capability-unbound: ${agnes.issue || '没有可用的图片 Provider 或可信 Relay。'}`)
+  throw ((sfErrorP012) => new SfProjectCopyError("/source_a4490b41f50cb5bcf04433cd", `[product-production-service] capability-unbound: ${sfErrorP012}`, {p0: sfErrorP012}))(projectCapabilityIssueCopyV1(agnes.issue || '没有可用的图片 Provider 或可信 Relay。'))
 }
 
 type TextOpenWorldCreatorImageInfo = {
@@ -210,7 +216,7 @@ export async function importTextOpenWorldCreatorMediaBlobV1(input: {
     || authority.production.controlEpoch !== authority.build.controlEpoch
     || !['producing', 'preview-ready'].includes(authority.production.status)
     || !['authorized', 'building', 'preview-ready', 'release-ready'].includes(authority.build.status)) {
-    throw new Error('[product-production-service] 媒资导入必须绑定当前仍有效的制作与 Build。')
+    throw new SfProjectCopyError("/source_c809dc102757ffe322bfa033", '[product-production-service] 媒资导入必须绑定当前仍有效的制作与 Build。')
   }
   const expected = canonicalProductProductionJsonV2([authority.production, authority.build, authority.briefRow])
   const image = inspectTextOpenWorldCreatorAuthorMediaV1(input.data)
@@ -225,12 +231,12 @@ export async function importTextOpenWorldCreatorMediaBlobV1(input: {
       ])
       if (!production || !build || !brief
         || canonicalProductProductionJsonV2([production, build, brief]) !== expected) {
-        throw new Error('[product-production-service] 媒资写入前制作来源或 Build 已变化，请重新检查。')
+        throw new SfProjectCopyError("/source_c401cbb33e0b38f8df18ab09", '[product-production-service] 媒资写入前制作来源或 Build 已变化，请重新检查。')
       }
       assertTextOpenWorldProductionNewWorkV1(production, brief, '导入新的作者媒资')
     },
   } })
-  if (row.id == null) throw new Error('[product-production-service] 导入图片没有形成持久 Blob')
+  if (row.id == null) throw new SfProjectCopyError("/source_e60d949aa8704596ad039f6c", '[product-production-service] 导入图片没有形成持久 Blob')
   return {
     blobObjectId: row.id,
     contentHash: row.contentHash,
@@ -245,7 +251,7 @@ export function inspectTextOpenWorldCreatorAuthorMediaV1(data: ArrayBuffer): Tex
   const mimeType = detectProductMediaMimeTypeV1(data)
   const dimensions = detectProductImageDimensionsV1(data)
   if ((mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp') || !dimensions) {
-    throw new Error('[product-production-service] 只允许导入可验证的 PNG、JPEG 或 WebP 图片')
+    throw new SfProjectCopyError('/source_90f977477e77f1e624e1bea2', '[product-production-service] 只允许导入可验证的 PNG、JPEG 或 WebP 图片')
   }
   return { mimeType, width: dimensions.width, height: dimensions.height }
 }
@@ -300,7 +306,7 @@ export async function authorizeTextOpenWorldCreatorMediaV1(input: {
 }): Promise<ProductProductionCommandReceiptV1> {
   const ack = input.acknowledgement
   if (!(ack.completeBundle === true && ack.rightsAndProvenance === true && ack.costAndProvider === true && ack.oldBuildImmutable === true)) {
-    throw new Error('[product-production-service] 创建媒资 Build 前必须完成四项显式确认')
+    throw new SfProjectCopyError("/source_9c3c66d8ee580556a15b5378", '[product-production-service] 创建媒资 Build 前必须完成四项显式确认')
   }
   const plan = input.prepared.mediaPlan
   return executeProductProductionCommand({
@@ -466,7 +472,7 @@ export function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: Parameters
 
 export function reviseTextOpenWorldCreatorArtifactEditCandidateV1(input: TextOpenWorldCreatorArtifactEditRevisionInputV1) {
   if (!input.operations.length) {
-    throw new Error('[product-production-service] 候选修订必须提供字段操作；Agent 不会隐式追加第二次模型调用')
+    throw new SfProjectCopyError("/source_47a44ec3d3fcb88a61cb266e", '[product-production-service] 候选修订必须提供字段操作；Agent 不会隐式追加第二次模型调用')
   }
   return reviseTextOpenWorldCreatorArtifactEditCandidateCoreV1({
     selection: input.selection,
@@ -534,20 +540,20 @@ export async function inspectProductProductionTaskEvidenceV1(input: ProductProdu
     || boundary.productBuildId !== progress.buildId
     || boundary.planHash !== progress.planHash
     || boundary.taskKey !== input.taskKey) {
-    throw new Error('任务证据不属于当前 Build/task Run')
+    throw new SfProjectCopyError("/source_e43621fb409780b65db0ac08", '任务证据不属于当前 Build/task Run')
   }
   const currentStep = snapshot.projection.steps[input.taskKey]
   if (input.expectedBuildId !== undefined && currentStep && currentStep.attempt !== task.attempt) throw new Error('任务证据尝试已变化')
   if (boundary.controlEpoch !== progress.controlEpoch) {
     const build = await db.productBuilds.get(progress.buildId)
-    if (build?.status !== 'recovery-required') throw new Error('任务证据不属于当前 Build/task Run')
+    if (build?.status !== 'recovery-required') throw new SfProjectCopyError("/source_e43621fb409780b65db0ac08", '任务证据不属于当前 Build/task Run')
     const { validateProductProductionRecoveryDirectiveV1 } = await import('./context')
     const recovery = await validateProductProductionRecoveryDirectiveV1({ scope,
       productProductionId: input.productionId, productBuildId: progress.buildId,
       productProductionTaskKey: input.taskKey, expectedState: 'blocked' })
     if (recovery.snapshot?.run.id !== snapshot.run.id
       || recovery.snapshot.run.contractHash !== snapshot.run.contractHash) {
-      throw new Error('任务证据不属于当前失败 Run')
+      throw new SfProjectCopyError("/source_d9c98391211ff182a152ff1a", '任务证据不属于当前失败 Run')
     }
   }
   // Older novel runs recorded one step per source batch as well. Verify
@@ -765,7 +771,7 @@ export async function listTextAdventureMediaAssetsV1(input: {
     .map(row => {
       const metadata = JSON.parse(row.metadataJson) as Record<string, unknown>
       if (typeof metadata.assetKey !== 'string' || !metadata.assetKey.trim()) {
-        throw new Error(`[product-production-service] 图片缺少稳定 assetKey:${row.artifactKey}`)
+        throw ((sfErrorP011) => new SfProjectCopyError("/source_66ee74d806f65dfa87aaed06", `[product-production-service] 图片缺少稳定 assetKey:${sfErrorP011}`, {p0: sfErrorP011}))(`${(row.artifactKey)}`)
       }
       const revision = metadata.authorRevision
       return {
@@ -809,7 +815,7 @@ async function decodeUploadedImageSize(file: File): Promise<{ width: number; hei
     }
     image.onerror = () => {
       URL.revokeObjectURL(url)
-      reject(new Error('[product-production-service] 无法解码作者上传的图片'))
+      reject(new SfProjectCopyError("/source_9033c680e25d8b87cb93f86a", '[product-production-service] 无法解码作者上传的图片'))
     }
     image.src = url
   })
@@ -836,7 +842,7 @@ export async function reviseTextAdventureContentV1(input: {
   commandId?: string
   assertCommitAuthority?: () => Promise<void>
 }): Promise<{ buildNumber: number }> {
-  if (!input.details.build) throw new Error('[product-production-service] 缺少已完成的 Build')
+  if (!input.details.build) throw new SfProjectCopyError("/source_6eb5b83c890c6cb55256f396", '[product-production-service] 缺少已完成的 Build')
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.details.production.id!,
     assertCommitAuthority: input.assertCommitAuthority,
@@ -846,7 +852,7 @@ export async function reviseTextAdventureContentV1(input: {
       retainedImages: input.assets.map(asset => ({ artifactKey: asset.artifactKey, expectedArtifactHash: asset.contentHash })),
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '内容修订失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_4a3a193ee6e3618a6dd3d349', '内容修订失败'))
   return { buildNumber: Number(receipt.result.buildNumber) }
 }
 
@@ -876,15 +882,15 @@ export async function reviseTextAdventureMediaAssetV1(input: {
 }): Promise<{ parentBuildNumber: number; buildNumber: number }> {
   const build = input.details.build
   if (!build || input.details.production.productType !== 'text-adventure') {
-    throw new Error('[product-production-service] 缺少可修订的文字冒险 Build')
+    throw new SfProjectCopyError("/source_da1bcdbd17135b97ea27cdb0", '[product-production-service] 缺少可修订的文字冒险 Build')
   }
   let uploadContract: Extract<import('../types').ProductProductionCommandV1, {
     type: 'revise-media-asset'
   }>['replacement'] = null
   if (input.action === 'upload-replacement') {
-    if (!input.upload) throw new Error('[product-production-service] 上传替换缺少图片与权利声明')
+    if (!input.upload) throw new SfProjectCopyError("/source_709f494f9e094488f6e1579b", '[product-production-service] 上传替换缺少图片与权利声明')
     if (input.details.executionBrief?.qualityProfile === 'commercial-candidate' && (!input.upload.commercialUse || !input.upload.redistribution)) {
-      throw new Error('[product-production-service] 商业候选的作者图片必须确认商用与再分发权利')
+      throw new SfProjectCopyError("/source_22bd2244b18bc0bf14905dbe", '[product-production-service] 商业候选的作者图片必须确认商用与再分发权利')
     }
     const { data, mimeType, width, height } = await inspectTextAdventureMediaReplacementV1(input.upload.file)
     const blob = await putMediaBlobObject({ scope: input.scope, data, mimeType, expectedContentHash: input.upload.expectedContentHash,
@@ -910,7 +916,7 @@ export async function reviseTextAdventureMediaAssetV1(input: {
       declaration: input.upload.declaration.trim(), attribution: input.upload.attribution.trim() || '无需署名',
     }
   } else if (input.upload) {
-    throw new Error('[product-production-service] 非上传操作不能携带图片')
+    throw new SfProjectCopyError("/source_f7869f4ecbae214bd6f5e460", '[product-production-service] 非上传操作不能携带图片')
   }
   const repairFeedback = input.repairFeedback ? {
     ...input.repairFeedback,
@@ -918,10 +924,10 @@ export async function reviseTextAdventureMediaAssetV1(input: {
   } : null
   if (input.action === 'regenerate' && (!repairFeedback
     || repairFeedback.priorContentHash !== input.asset.contentHash || !repairFeedback.note)) {
-    throw new Error('[product-production-service] 重生成必须绑定当前图片的作者退回回执与非空修订意见')
+    throw new SfProjectCopyError("/source_38d1349d5f5cb14c0b7836e1", '[product-production-service] 重生成必须绑定当前图片的作者退回回执与非空修订意见')
   }
   if (input.action !== 'regenerate' && repairFeedback) {
-    throw new Error('[product-production-service] 只有重生成可以携带作者退回证据')
+    throw new SfProjectCopyError("/source_5361242ae9527d69e487338b", '[product-production-service] 只有重生成可以携带作者退回证据')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.details.production.id!,
@@ -935,7 +941,7 @@ export async function reviseTextAdventureMediaAssetV1(input: {
       replacement: uploadContract,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '媒资修订失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_80a38c67e02013bd0d619651', '媒资修订失败'))
   return {
     parentBuildNumber: Number(receipt.result.parentBuildNumber),
     buildNumber: Number(receipt.result.buildNumber),
@@ -950,13 +956,13 @@ export async function regenerateTextAdventureMediaAssetsV1(input: {
 }): Promise<{ parentBuildNumber: number; buildNumber: number; artifactKeys: string[] }> {
   const build = input.details.build
   if (!build || input.details.production.productType !== 'text-adventure') {
-    throw new Error('[product-production-service] 缺少可批量修复的文字冒险 Build')
+    throw new SfProjectCopyError("/source_5993d1a43bf5f26ca466584b", '[product-production-service] 缺少可批量修复的文字冒险 Build')
   }
   const targets = input.assets.map(asset => ({
     artifactKey: asset.artifactKey, expectedArtifactHash: asset.contentHash,
   }))
   if (!targets.length || new Set(targets.map(target => target.artifactKey)).size !== targets.length) {
-    throw new Error('[product-production-service] 批量媒资修复目标为空或重复')
+    throw new SfProjectCopyError("/source_6657dd9b08e160f710e60467", '[product-production-service] 批量媒资修复目标为空或重复')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.details.production.id!,
@@ -967,7 +973,7 @@ export async function regenerateTextAdventureMediaAssetsV1(input: {
       ...(input.authorReview ? { authorReview: input.authorReview } : {}),
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '批量媒资修复失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_79ac04049f7b94dede298f1a', '批量媒资修复失败'))
   return {
     parentBuildNumber: Number(receipt.result.parentBuildNumber),
     buildNumber: Number(receipt.result.buildNumber),
@@ -1058,6 +1064,7 @@ function commandId(prefix: string): string {
 }
 
 export interface TextOpenWorldCreatorStartInputV1 {
+  instructionLocale?: import('../../i18n/catalog').LangCode
   scope: WorkspaceScope
   productionId: number
   briefRevision: number
@@ -1096,6 +1103,7 @@ export async function authorizeTextOpenWorldCreatorProductionStartV1(
     assertCommitAuthority,
     command: {
       type: 'authorize-text-open-world-creator-start',
+      ...(input.instructionLocale === undefined ? {} : { instructionLocale: input.instructionLocale }),
       commandId: 'text-open-world.start.' + input.confirmation.confirmationHash.slice(0, 16)
         + '.' + input.expectedPlanHash.slice(0, 12),
       expectedStateRevision: input.expectedStateRevision,
@@ -1111,7 +1119,7 @@ export async function authorizeTextOpenWorldCreatorProductionStartV1(
       authorizedAt: input.authorizedAt,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '文字开放世界启动失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_4cc48c93a5bd2237ed5317b4', '文字开放世界启动失败'))
   return receipt
 }
 
@@ -1150,6 +1158,7 @@ export async function listProductProductionWorkspaceV1(
 }
 
 export async function consultProductProductionStartV1(input: {
+  locale?: LangCode
   scope: WorkspaceScope
   worldReleaseId: number
   productType?: ProductionProductKindV1
@@ -1172,9 +1181,9 @@ export async function createProductProductionWithBriefV1(input: {
   authoringCommit?: { productionKey: string; commandId: string; assertCommitAuthority: () => Promise<void>; briefCommit: ProductBriefCommitV1 }
 }): Promise<number> {
   const title = input.title.trim()
-  if (!title) throw new Error('[product-production-service] 游戏标题不能为空')
+  if (!title) throw new SfProjectCopyError("/source_18bb3a98848f40a8da0bc8fe", '[product-production-service] 游戏标题不能为空')
   if (input.worldReleaseId !== input.brief.source.worldReleaseId) {
-    throw new Error('[product-production-service] Brief 与所选冻结来源不一致')
+    throw new SfProjectCopyError("/source_8de0e2761eef79b5d0dfb31f", '[product-production-service] Brief 与所选冻结来源不一致')
   }
   await revalidateWorldSourcePurposeV1({
     worldReleaseId: input.worldReleaseId, expectedProjectId: input.scope.projectId, expectedWorldId: input.scope.worldId,
@@ -1202,7 +1211,7 @@ export async function createProductProductionWithBriefV1(input: {
       parentRevision: null, brief: input.brief,
     },
   })
-  if (!saved.ok) throw new Error(String(saved.result.message ?? saved.errorCode ?? 'Brief 保存失败'))
+  if (!saved.ok) throw productionCommandError(saved, new ProjectCopyText('/source_87aea4d510c3f6272013bea8', 'Brief 保存失败'))
   return created.productionId
 }
 
@@ -1219,15 +1228,15 @@ export function draftTextAdventureCommercialMediaRepairV1(
     || details.production.status !== 'stopped'
     || details.build?.status !== 'cancelled'
     || !details.brief) {
-    throw new Error('[product-production-service] 只有已取消的文字冒险 Build 可以生成商业媒资修订 Brief')
+    throw new SfProjectCopyError("/source_439deb1659d704db52cf19d0", '[product-production-service] 只有已取消的文字冒险 Build 可以生成商业媒资修订 Brief')
   }
   const brief = parseProductProductionBriefV3(details.brief.briefJson)
   if (brief.qualityProfile !== 'commercial-candidate' || !brief.textAdventure) {
-    throw new Error('[product-production-service] 当前 Brief 不是商业文字冒险')
+    throw new SfProjectCopyError("/source_21166380488c14487ab2355c", '[product-production-service] 当前 Brief 不是商业文字冒险')
   }
   const minimum = minimumTextAdventureCommercialImageCountV1(brief.textAdventure.media.mode)
   if (minimum === 0 || brief.media.imageCount >= minimum) {
-    throw new Error('[product-production-service] 当前 Brief 已满足商业媒资底线，无需自动修订')
+    throw new SfProjectCopyError("/source_2dfb6566eae89722a6fa1cb7", '[product-production-service] 当前 Brief 已满足商业媒资底线，无需自动修订')
   }
   return parseProductProductionBriefV3({
     ...brief,
@@ -1255,11 +1264,11 @@ export function draftTextAdventureCommunityCandidateRepairV1(
     || details.production.status !== 'stopped'
     || details.build?.status !== 'cancelled'
     || !details.brief) {
-    throw new Error('[product-production-service] 只有已取消的文字冒险 Build 可以生成社区候选修订 Brief')
+    throw new SfProjectCopyError("/source_3a9f10fb84d27e3574d31173", '[product-production-service] 只有已取消的文字冒险 Build 可以生成社区候选修订 Brief')
   }
   const brief = parseProductProductionBriefV3(details.brief.briefJson)
   if (brief.qualityProfile !== 'commercial-candidate' || !brief.textAdventure) {
-    throw new Error('[product-production-service] 当前 Brief 不是商业文字冒险')
+    throw new SfProjectCopyError("/source_21166380488c14487ab2355c", '[product-production-service] 当前 Brief 不是商业文字冒险')
   }
   const minimumImages = minimumTextAdventureCommercialImageCountV1(brief.textAdventure.media.mode)
   const targetEndingCount = Math.max(
@@ -1350,12 +1359,12 @@ export async function saveStoppedProductProductionBriefRevisionV1(input: {
   if (input.details.production.status !== 'stopped'
     || input.details.build?.status !== 'cancelled'
     || !input.details.brief) {
-    throw new Error('[product-production-service] 当前 Production 没有可修订的已取消 Build')
+    throw new SfProjectCopyError("/source_9b7797ae8a888670df762bfc", '[product-production-service] 当前 Production 没有可修订的已取消 Build')
   }
   if (input.brief.intent.productType !== input.details.production.productType
     || input.brief.source.worldReleaseId !== input.details.brief.sourceWorldReleaseId
     || input.brief.source.worldContentHash !== input.details.brief.sourceWorldContentHash) {
-    throw new Error('[product-production-service] Brief 修订不得静默更换产品或冻结世界来源')
+    throw new SfProjectCopyError("/source_568dbfeead6552b901b1fd0f", '[product-production-service] Brief 修订不得静默更换产品或冻结世界来源')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
@@ -1367,17 +1376,23 @@ export async function saveStoppedProductProductionBriefRevisionV1(input: {
       brief: input.brief,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? 'Brief 修订保存失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_7aff2bff821e73e7dced5ee8', 'Brief 修订保存失败'))
 }
 
 export async function authorizeProductProductionStartV1(input: {
   scope: WorkspaceScope
   details: ProductProductionDetailsV1
+  locale?: LangCode
   authority?: { commandId: string; assertMayCommit: () => Promise<void> }
 }): Promise<void> {
+  const locale = input.locale === undefined ? undefined : parseProductInstructionLocaleV1(input.locale)
   const brief = input.details.brief
-  if (!brief) throw new Error('[product-production-service] 缺少当前 Brief')
+  if (!brief) throw new SfProjectCopyError("/source_3e8d2add992edd929d3b4f97", '[product-production-service] 缺少当前 Brief')
   const parsedBrief = parseProductProductionBriefV3(brief.briefJson)
+  const productionId = input.details.production.id!
+  let expectedStateRevision = input.details.production.stateRevision
+  let briefRevision = brief.revision
+  let briefHash = brief.briefHash
   if (parsedBrief.avgSoundPlanning) {
     await (await import('../avg/sound-planning-workspace')).assertAvgSoundPreparationMatchesBriefV1({
       scope: input.scope, productionId: input.details.production.id!, brief: parsedBrief,
@@ -1388,19 +1403,50 @@ export async function authorizeProductProductionStartV1(input: {
     readiness: inspectProductProductionCapabilityReadinessV1({ projectId: input.scope.projectId }),
   })
   if (!readiness.ready) {
-    throw new Error(`[product-production-service] capability-unbound: ${readiness.blockerMessages.join('；')}`)
+    throw ((sfErrorP010) => new SfProjectCopyError("/source_a4490b41f50cb5bcf04433cd", `[product-production-service] capability-unbound: ${sfErrorP010}`, {p0: sfErrorP010}))(`${(readiness.blockerMessages.join('；'))}`)
+  }
+  if (locale !== undefined && locale !== (parsedBrief.instructionLocale ?? 'zh-CN')) {
+    const [currentProduction, currentBrief] = await Promise.all([
+      db.productProductions.get(productionId),
+      db.productProductionBriefs.where('[productionId+revision]').equals([productionId, briefRevision]).first(),
+    ])
+    if (!currentProduction || !currentBrief || currentProduction.status !== 'brief-ready'
+      || currentProduction.stateRevision !== expectedStateRevision || currentProduction.currentBriefRevision !== briefRevision
+      || currentBrief.status !== 'draft' || currentBrief.briefHash !== briefHash || currentBrief.briefJson !== brief.briefJson
+      || !await assertRecordInScope(input.scope, 'productProductions', currentProduction, { owner: 'work' })
+      || !await assertRecordInScope(input.scope, 'productProductionBriefs', currentBrief, { owner: 'work' })) {
+      throw new ProductProductionUiError(notice('instructionStartChanged'))
+    }
+    // Explicit Start owns this technical revision. It preserves all authored
+    // fields and freezes a new SourcePlan instead of modifying an old Brief.
+    const { instructionLocale: _previousLocale, ...content } = parsedBrief
+    const localizedBrief: ProductProductionBriefV3 = locale === 'zh-CN' ? content : { ...content, instructionLocale: locale }
+    const saved = await executeProductProductionCommand({
+      scope: input.scope, productionId,
+      command: { type: 'save-brief-revision', commandId: commandId('brief-language'),
+        expectedStateRevision, parentRevision: briefRevision, brief: localizedBrief },
+    })
+    if (!saved.ok) throw new ProductProductionUiError(notice('instructionStartPreparationFailed'), saved.result.message ?? saved.errorCode)
+    const revision = saved.result.briefRevision, hash = saved.result.briefHash
+    if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 1
+      || typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash)) {
+      throw new ProductProductionUiError(notice('instructionStartReceiptInvalid'))
+    }
+    expectedStateRevision = saved.stateRevision
+    briefRevision = revision
+    briefHash = hash
   }
   const receipt = await executeProductProductionCommand({
-    scope: input.scope, productionId: input.details.production.id!,
+    scope: input.scope, productionId,
     assertCommitAuthority: input.authority?.assertMayCommit,
     command: {
       type: 'authorize-start', commandId: input.authority?.commandId ?? commandId('authorize'),
-      expectedStateRevision: input.details.production.stateRevision,
-      briefRevision: brief.revision, briefHash: brief.briefHash,
+      expectedStateRevision,
+      briefRevision, briefHash,
       authorizationNonce: `author.${crypto.randomUUID()}`,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '授权失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_d02e67e9a72ba5dadb4201f7', '授权失败'))
 }
 
 function readUnresolvedProductPauseReservationsV1(build: ProductBuildRecordV1) {
@@ -1410,11 +1456,11 @@ function readUnresolvedProductPauseReservationsV1(build: ProductBuildRecordV1) {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
     failure = parsed as Record<string, unknown>
   } catch {
-    throw new Error('[product-production-service] 暂停恢复证据损坏')
+    throw new SfProjectCopyError('/source_a81003c738db4a44830ef0ad', '[product-production-service] 暂停恢复证据损坏')
   }
   if (failure.code !== 'pause-provider-result-unknown') return { requiresAccounting: false, reservations: [] }
   if (!Array.isArray(failure.pausedProviderReservations) || failure.pausedProviderReservations.length < 1) {
-    throw new Error('[product-production-service] 暂停 reservation 证据损坏')
+    throw new SfProjectCopyError('/source_5ea77f59af0a2dea78986ae7', '[product-production-service] 暂停 reservation 证据损坏')
   }
   assertProductProductionBudgetLedgerV1(build.budgetLedgerJson)
   const ledger = build.budgetLedgerJson === '{}' || !build.budgetLedgerJson.trim()
@@ -1491,7 +1537,7 @@ export async function setProductProductionPausedV1(input: {
   const build = authority?.approvedPausedBuild.after
     ?? (input.build ? await prepareLegacyPausedProductBuildV1(input.scope, input.build) : null)
   const paused = input.production.status === 'paused'
-  if ((input.contentRevision || input.openWorldContentRevision) && !paused) throw new Error('[product-production-service] 请先暂停制作再修订内容')
+  if ((input.contentRevision || input.openWorldContentRevision) && !paused) throw new SfProjectCopyError("/source_b31212b04c6400651848bc4e", '[product-production-service] 请先暂停制作再修订内容')
   const openWorldContentRevision = input.openWorldContentRevision ?? (paused && build && input.production.productType === 'text-open-world'
     ? (await import('../open-world/production-content-revision')).pendingTextOpenWorldRevisionV1(build.failureJson) : undefined)
   let pausedReservationDispositions: Extract<
@@ -1502,10 +1548,10 @@ export async function setProductProductionPausedV1(input: {
     const { requiresAccounting, reservations } = readUnresolvedProductPauseReservationsV1(build)
     const disposition = input.pausedReservationDisposition
     if (!requiresAccounting && disposition) {
-      throw new Error('[product-production-service] 普通暂停没有待结算 provider reservation')
+      throw new SfProjectCopyError('/source_a258a2a7869fef1b6ece87c8', '[product-production-service] 普通暂停没有待结算 provider reservation')
     }
     if (reservations.length && !disposition) {
-      throw new Error('[product-production-service] 恢复前请先结算暂停时仍在途的供应商请求')
+      throw new SfProjectCopyError("/source_a288fd6a049d5b3bc249d8da", '[product-production-service] 恢复前请先结算暂停时仍在途的供应商请求')
     }
     if (reservations.length && disposition) {
       pausedReservationDispositions = reservations.map(({ taskKey, runId, attempt, controlEpoch }) => ({
@@ -1530,7 +1576,7 @@ export async function setProductProductionPausedV1(input: {
           reason: '作者从制作工作台暂停',
         },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '状态切换失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_f587eadb4692440d593998a0', '状态切换失败'))
   return paused ? 'resumed' : 'paused'
 }
 
@@ -1546,7 +1592,7 @@ export async function stopProductProductionV1(input: {
       retention: 'keep-build',
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '停止失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_166eff44414383e6d3499a57', '停止失败'))
 }
 
 export async function archiveProductProductionV1(input: {
@@ -1561,7 +1607,7 @@ export async function archiveProductProductionV1(input: {
       reason: '作者从版本页归档 Production；保留 Build、Release、receipt 与存档引用',
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '归档失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_793283cb8a0b06c5b5799020', '归档失败'))
 }
 
 export async function restoreArchivedProductProductionV1(input: {
@@ -1575,7 +1621,7 @@ export async function restoreArchivedProductProductionV1(input: {
       expectedStateRevision: input.production.stateRevision,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '恢复归档失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_6129db8380456b0d167886ae', '恢复归档失败'))
 }
 
 type ProductProductionBlockerInput = {
@@ -1593,26 +1639,26 @@ export function prepareProductProductionBlockerResolutionV1(input: ProductProduc
   blockerKey: string; resolution: import('../types').ProductProductionBlockerResolutionV1
 } {
   if (!input.details.build || !canRetryProductProductionBlockerV1(input.details)) {
-    throw new Error('[product-production-service] 当前 Build 没有可重试 blocker')
+    throw new SfProjectCopyError("/source_4bd8a08b62ac88ec6a539aa2", '[product-production-service] 当前 Build 没有可重试 blocker')
   }
   const taskKey = readProductProductionRecoveryTaskKeyV1(input.details.build.failureJson)
   const blockerKey = taskKey ?? 'build-recovery'
   const repairNote = input.repairNote?.trim() || undefined
   const authorDraftJson = input.authorDraftJson?.trim() || undefined
   if (input.originalResponseSource && (!authorDraftJson || input.details.production.productType !== 'ttrpg'
-    || input.afterCapabilityChange || input.unknownResultDisposition)) throw new Error('[product-production-service] 原回答来源只用于已核对的明确作者修订，不能混用其他费用或能力处置')
+    || input.afterCapabilityChange || input.unknownResultDisposition)) throw new SfProjectCopyError("/source_b7ddbf7cf4d78573ef69fdeb", '[product-production-service] 原回答来源只用于已核对的明确作者修订，不能混用其他费用或能力处置')
   if (repairNote || authorDraftJson) {
-    if (!taskKey) throw new Error('[product-production-service] 当前 blocker 不支持作者引导修复')
+    if (!taskKey) throw new SfProjectCopyError("/source_0f9c152ba77f5c75391e85f3", '[product-production-service] 当前 blocker 不支持作者引导修复')
     const policy = inspectProductProductionBuildRecoveryPolicyV1({
       productType: input.details.production.productType,
       planJson: input.details.build.planJson,
       taskKey,
     })
     if (repairNote && !policy.repairNoteAllowed) {
-      throw new Error('[product-production-service] 当前任务不支持作者修复要求')
+      throw new SfProjectCopyError("/source_d2b1ac655ec027f0d4e8a64d", '[product-production-service] 当前任务不支持作者修复要求')
     }
     if (authorDraftJson && !policy.authorDraftAllowed) {
-      throw new Error('[product-production-service] 当前任务不支持作者完整 JSON 修订')
+      throw new SfProjectCopyError("/source_69d4fe1d5b59a9f8efec4068", '[product-production-service] 当前任务不支持作者完整 JSON 修订')
     }
   }
   let unknownResultReservation: {
@@ -1631,13 +1677,13 @@ export function prepareProductProductionBlockerResolutionV1(input: ProductProduc
   const providerReservationFailure = productProductionFailureNeedsProviderAccountingV1(input.details.build)
   if (providerReservationFailure && !input.originalResponseSource) {
     if (!input.unknownResultDisposition) {
-      throw new Error(failure.code === 'provider-response-uncheckpointed'
-        ? '[product-production-service] 已收到供应商响应证据；请按冻结预留上限封账后重试'
-        : '[product-production-service] 结果未知；请先确认供应商是否计费')
+      throw failure.code === 'provider-response-uncheckpointed'
+        ? new SfProjectCopyError('/source_fd07df2f45abd108caeed662', '[product-production-service] 已收到供应商响应证据；请按冻结预留上限封账后重试')
+        : new SfProjectCopyError('/source_45268f2c193aead8ed793562', '[product-production-service] 结果未知；请先确认供应商是否计费')
     }
     if (failure.code === 'provider-response-uncheckpointed'
       && input.unknownResultDisposition !== 'charge-reservation-upper-bound') {
-      throw new Error('[product-production-service] 已收到供应商响应证据，不能声明为未计费')
+      throw new SfProjectCopyError("/source_bab86dd45bddc3452be69fc6", '[product-production-service] 已收到供应商响应证据，不能声明为未计费')
     }
     const provenance = failure.failureProvenance != null
       && typeof failure.failureProvenance === 'object'
@@ -1648,7 +1694,7 @@ export function prepareProductProductionBlockerResolutionV1(input: ProductProduc
       || !Number.isSafeInteger(provenance.runId) || Number(provenance.runId) < 1
       || !Number.isSafeInteger(provenance.attempt) || Number(provenance.attempt) < 1
       || !Number.isSafeInteger(provenance.controlEpoch) || Number(provenance.controlEpoch) < 0) {
-      throw new Error('[product-production-service] unknown-result 缺少可核对的 Run/attempt/epoch')
+      throw new SfProjectCopyError("/source_4fc5924dde223b20ef96fe00", '[product-production-service] unknown-result 缺少可核对的 Run/attempt/epoch')
     }
     unknownResultReservation = {
       runId: Number(provenance.runId),
@@ -1657,7 +1703,7 @@ export function prepareProductProductionBlockerResolutionV1(input: ProductProduc
       disposition: input.unknownResultDisposition,
     }
   } else if (input.unknownResultDisposition) {
-    throw new Error('[product-production-service] 当前 blocker 不存在待结算 provider reservation')
+    throw new SfProjectCopyError("/source_43b7ab2d675405b1ff721bae", '[product-production-service] 当前 blocker 不存在待结算 provider reservation')
   }
   return { blockerKey, resolution: {
     action: authorDraftJson ? 'author-edit' : input.afterCapabilityChange ? 'change-capability' : 'retry',
@@ -1690,17 +1736,17 @@ export async function retryProductProductionBlockerV1(input: ProductProductionBl
       expectedStateRevision: input.details.production.stateRevision, ...change,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? 'blocker 重试失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_62357ba851ce093b7c56c35a', 'blocker 重试失败'))
   const accounting = receipt.result.unknownResultAccounting
   if (accounting == null) return null
   if (!accounting || typeof accounting !== 'object' || Array.isArray(accounting)) {
-    throw new Error('[product-production-service] unknown-result 结算回执损坏')
+    throw new SfProjectCopyError("/source_4081e73b0fa7787c0aa33264", '[product-production-service] unknown-result 结算回执损坏')
   }
   const effectiveDisposition = (accounting as Record<string, unknown>).effectiveDisposition
   if (effectiveDisposition !== 'provider-actual-charge'
     && effectiveDisposition !== 'author-confirmed-not-charged'
     && effectiveDisposition !== 'author-charged-reservation-upper-bound') {
-    throw new Error('[product-production-service] unknown-result 结算回执缺少有效处置')
+    throw new SfProjectCopyError("/source_b579fbacac19f370a1ff95c2", '[product-production-service] unknown-result 结算回执缺少有效处置')
   }
   return effectiveDisposition
 }
@@ -1721,7 +1767,7 @@ export async function confirmChatSituationDecisionV1(input: {
   candidatesHash: string; sourceHash: string; selectedOptionKey: string
   authority?: ChatProductionConfirmationAuthorityV1
 }) {
-  if (!isChatSituationDecisionBlockerV1(input.details)) throw new Error('当前制作没有待选择的初始情境')
+  if (!isChatSituationDecisionBlockerV1(input.details)) throw new SfProjectCopyError("/source_780db3f17eebed24f9e06cac", '当前制作没有待选择的初始情境')
   const receipt = await executeProductProductionCommand({scope: input.scope, productionId: input.details.production.id!,
     assertCommitAuthority: input.authority?.assertCommitAuthority, command: {
     type: 'resolve-blocker', commandId: input.authority?.commandId ?? commandId('chat-situation-selection'),
@@ -1729,7 +1775,7 @@ export async function confirmChatSituationDecisionV1(input: {
     resolution: {action: 'confirm-chat-situation', note: '作者已比较并选定初始情境，后续剧情由玩家与角色共同演绎。',
       chatSituation: {candidatesHash: input.candidatesHash, sourceHash: input.sourceHash, selectedOptionKey: input.selectedOptionKey}},
   }})
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '初始情境选择失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_8f73a519e8340b61f680681c', '初始情境选择失败'))
   return receipt
 }
 
@@ -1743,14 +1789,14 @@ export async function confirmChatMediaDecisionV1(input: {
   scope: WorkspaceScope; details: ProductProductionDetailsV1; decision: ChatMediaProductionDecisionV1
   authority?: ChatProductionConfirmationAuthorityV1
 }) {
-  if (!isChatMediaDecisionBlockerV1(input.details)) throw new Error('当前制作没有待确认的图片')
+  if (!isChatMediaDecisionBlockerV1(input.details)) throw new SfProjectCopyError("/source_fd97a0314b5296678c1c61d3", '当前制作没有待确认的图片')
   const receipt = await executeProductProductionCommand({scope: input.scope, productionId: input.details.production.id!,
     assertCommitAuthority: input.authority?.assertCommitAuthority, command: {
     type: 'resolve-blocker', commandId: input.authority?.commandId ?? commandId('chat-media-selection'), expectedStateRevision: input.details.production.stateRevision,
     blockerKey: 'media.chat-author-gate', resolution: {action: 'confirm-chat-media',
       note: '作者已查看当前原图、来源与许可，确认用于对应角色和开场场景。', chatMedia: input.decision},
   }})
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '图片确认失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_8234889fb0dd34e3dd588f1a', '图片确认失败'))
   return receipt
 }
 
@@ -1761,7 +1807,7 @@ export async function resolveTextAdventureSourceDecisionV1(input: {
   note: string
 }, authority?: ApprovedProductionCommandV1): Promise<void> {
   if (!input.details.build || !isTextAdventureSourceDecisionBlockerV1(input.details)) {
-    throw new Error('[product-production-service] 当前 Build 没有待作者处理的来源决策')
+    throw new SfProjectCopyError("/source_42b6f5bf96dcd8fafb88d15c", '[product-production-service] 当前 Build 没有待作者处理的来源决策')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
@@ -1775,7 +1821,7 @@ export async function resolveTextAdventureSourceDecisionV1(input: {
       resolution: { action: input.action, note: input.note.trim() },
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '来源决策失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_ae7a64d400973c3048dc715c', '来源决策失败'))
 }
 
 export async function retryTextAdventureSourceReviewV1(input: {
@@ -1783,7 +1829,7 @@ export async function retryTextAdventureSourceReviewV1(input: {
   details: ProductProductionDetailsV1
 }, authority?: ApprovedProductionCommandV1): Promise<void> {
   if (!input.details.build || !isTextAdventureSourceDecisionBlockerV1(input.details)) {
-    throw new Error('[product-production-service] 当前 Build 没有可重新审查的来源结论')
+    throw new SfProjectCopyError("/source_75246aa3b1bfe6e578dc2583", '[product-production-service] 当前 Build 没有可重新审查的来源结论')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
@@ -1800,7 +1846,7 @@ export async function retryTextAdventureSourceReviewV1(input: {
       },
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '来源重新审查失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_74c83b806e3df5de0e9eb379', '来源重新审查失败'))
 }
 
 export async function resolveTextAdventureMediaAnchorDecisionV1(input: {
@@ -1810,7 +1856,7 @@ export async function resolveTextAdventureMediaAnchorDecisionV1(input: {
   note: string
 }, authority?: ApprovedProductionCommandV1): Promise<void> {
   if (!input.details.build || !isTextAdventureMediaAnchorBlockerV1(input.details)) {
-    throw new Error('[product-production-service] 当前 Build 没有待作者处理的角色视觉锚点')
+    throw new SfProjectCopyError("/source_0c84131d5c8f5565e0553f9f", '[product-production-service] 当前 Build 没有待作者处理的角色视觉锚点')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
@@ -1824,7 +1870,7 @@ export async function resolveTextAdventureMediaAnchorDecisionV1(input: {
       resolution: { action: input.action, note: input.note.trim() },
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '角色视觉锚点决策失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_cb9ba55e2f7790987302d90a', '角色视觉锚点决策失败'))
 }
 
 export async function readProductProductionProgressV1(input: {
@@ -1861,14 +1907,14 @@ export async function runAuthorizedProductProductionV1(input: {
   const scope = await resolveScope({ scope: input.scope })
   await input.assertMayRunTask?.()
   const details = await readProductProductionDetailsV1(scope, input.productionId)
-  if (!details.brief || !details.build) throw new Error('[product-production-service] Production 尚未授权 Build')
+  if (!details.brief || !details.build) throw new SfProjectCopyError("/source_075c334814787b37a2cfb54b", '[product-production-service] Production 尚未授权 Build')
   if (details.executionBrief?.avgSoundPlanning) {
     return (await import('../avg/sound-production-service')).runAvgSoundProductionV1({
       ...input, scope, expectedBuildId: details.build.id!,
     })
   }
   if (!['producing', 'preview-ready'].includes(details.production.status)) {
-    throw new Error(`[product-production-service] Production 状态 ${details.production.status} 不允许自动制作`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_d373687db7b1e5ee56a0e193", `[product-production-service] Production 状态 ${sfErrorP02} 不允许自动制作`, {p0: sfErrorP02}))(`${(details.production.status)}`)
   }
   if (['preview-ready', 'release-ready', 'released'].includes(details.build.status)) {
     return projectProductProductionSchedulerV1({ scope, productionId: input.productionId })
@@ -1898,12 +1944,12 @@ export async function runAuthorizedProductProductionV1(input: {
       rememberApiKey: aiState.rememberApiKey,
     })
     if (confirmation.confirmationHash !== creatorContracts.start.confirmation.confirmationHash) {
-      throw new Error('[product-production-service] Creator 模型授权已变化，请重新检查并确认生产')
+      throw new SfProjectCopyError("/source_122cc1b4c55c772198105dce", '[product-production-service] Creator 模型授权已变化，请重新检查并确认生产')
     }
   }
   const brief = creatorContracts?.executionBrief
     ?? parseProductProductionBriefV3(details.brief.briefJson)
-  if (brief.avgSoundPlanning) throw new Error('[avg-sound] 声音实际生产、审听和采用闭环尚未接通，未解析凭据或创建调用')
+  if (brief.avgSoundPlanning) throw new SfProjectCopyError("/source_6e5963fba49d23cb46cb019e", '[avg-sound] 声音实际生产、审听和采用闭环尚未接通，未解析凭据或创建调用')
   if (brief.avgRevision) return (await import('../avg/revision-production')).runAvgRevisionV1({ ...input, scope, details, brief })
   if (brief.avgAssembly) {
     const projection = await (await import('../avg/assembly-service')).runAvgAssemblyV1({ scope, productionId: input.productionId, signal: input.signal })
@@ -1912,7 +1958,7 @@ export async function runAuthorizedProductProductionV1(input: {
   }
   const authoredWithoutText = isTtrpgCompatibleOpeningTextFreeProfileV1(brief) && !brief.capabilityRequirements.some(r => r.required && r.mediaClass === 'text')
   const textRequirements = brief.capabilityRequirements.filter(requirement => requirement.mediaClass === 'text')
-  if (textRequirements.length !== 1) throw new Error('[product-production-service] 正式制作需要唯一文本 capability requirement')
+  if (textRequirements.length !== 1) throw new SfProjectCopyError("/source_6db91b86d0bdf745d0086ed8", '[product-production-service] 正式制作需要唯一文本 capability requirement')
   const textCapability = authoredWithoutText ? null : await resolveConfiguredTextCapabilityV1({
     projectId: scope.projectId, category: 'product-production', requirementKey: textRequirements[0].requirementKey,
     ...(creatorContracts ? {
@@ -1965,7 +2011,7 @@ export async function runAuthorizedProductProductionV1(input: {
         : await resolveTrustedRelayMediaCapabilityV1({ requirement, relayUrl })
       if (resolved.binding.adapterId !== creatorMediaPlan.capability.adapterId
         || resolved.binding.bindingHash !== creatorMediaPlan.capability.bindingHash) {
-        throw new Error('[product-production-service] Creator 图片 Provider 身份已变化，请重新预览并授权媒资 Build')
+        throw new SfProjectCopyError("/source_913abec6771a6405c5054218", '[product-production-service] Creator 图片 Provider 身份已变化，请重新预览并授权媒资 Build')
       }
       mediaCapabilities.set(requirement.requirementKey, resolved)
       capabilityBindings.push(resolved.binding)
@@ -1986,9 +2032,9 @@ export async function runAuthorizedProductProductionV1(input: {
       mediaCapabilities.set(requirement.requirementKey, resolved)
       capabilityBindings.push(resolved.binding)
     } else if (requiresChatImageProvider || brief.qualityProfile === 'commercial-candidate') {
-      throw new Error(`[product-production-service] capability-unbound: ${requirement.mediaClass === 'image'
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_a4490b41f50cb5bcf04433cd", `[product-production-service] capability-unbound: ${sfErrorP0}`, {p0: sfErrorP0}))(`${(requirement.mediaClass === 'image'
         ? agnesImageReadiness.issue || '全局 Agnes 图片能力尚未就绪。'
-        : '商业音乐与音效可信中继尚未绑定。'}`)
+        : '商业音乐与音效可信中继尚未绑定。')}`)
     } else if (requirement.mediaClass === 'image') {
       capabilityBindings.push(await createBuiltInProductionCapabilityBindingV1({
         requirementKey: requirement.requirementKey, adapterId: 'storyforge.procedural-svg.v1',
@@ -2006,7 +2052,7 @@ export async function runAuthorizedProductProductionV1(input: {
     })
     : createConfiguredProductProductionExecutorV1({
       production: details.production, brief, mediaCapabilities,
-      ...(authoredWithoutText ? { runText: async () => { throw new Error('[product-production-service] 作者确认的兼容开局不允许文本模型调用，请保留当前制作证据') } } : {}),
+      ...(authoredWithoutText ? { runText: async () => { throw new SfProjectCopyError("/source_e26327ca63adf592c5db9355", '[product-production-service] 作者确认的兼容开局不允许文本模型调用，请保留当前制作证据') } } : {}),
       sourcePlan: await parseProductProductionSourcePlanV1(details.brief),
     })
   const assertMayRunTask = input.assertMayRunTask
@@ -2048,7 +2094,7 @@ export async function runAuthorizedProductProductionV1(input: {
       detail = typeof failure.detail === 'string'
         ? `${typeof failure.taskKey === 'string' ? `${failure.taskKey}: ` : ''}${failure.detail}` : ''
     } catch { /* corrupted failureJson is reported by the status fallback */ }
-    throw new Error(detail || `自动制作停在 ${projection.buildStatus}，请查看任务阻塞信息。`)
+    throw new ProjectCopyDiagnosticError(detail || new ProjectCopyText('/source_4bb4a0cffe572e53052e0d91', `自动制作停在 ${projection.buildStatus}，请查看任务阻塞信息。`, { p0: projection.buildStatus }))
   }
   return projection
 }
@@ -2060,10 +2106,10 @@ export async function publishProductProductionV1(input: {
 }) {
   const prepared = await prepareProductProductionAdoption(input)
   if (input.expectedPackageHash != null && input.expectedPackageHash !== prepared.intent.packageHash) {
-    throw new Error('制作运行包与预期的冻结作品版本不一致')
+    throw new SfProjectCopyError("/source_ea2cc7979b6dc768ff2506be", '制作运行包与预期的冻结作品版本不一致')
   }
   if (prepared.creatorRelease) {
-    throw new Error('文字开放世界 Creator Build 必须经过专属作者发布确认，不能调用通用发布入口。')
+    throw new SfProjectCopyError("/source_330de5cb5e5a82a65db3704a", '文字开放世界 Creator Build 必须经过专属作者发布确认，不能调用通用发布入口。')
   }
   const receipt = await publishProductProductionBuild({
     ...input,
@@ -2095,11 +2141,11 @@ export async function startProductProductionPreviewV1(input: {
   input = { ...input, scope: structuredClone(input.scope) }
   const details = await readProductProductionDetailsV1(input.scope, input.productionId)
   if (!details.brief || !details.build || !details.build.previewHash) {
-    throw new Error('[product-production-service] 当前 Production 尚无可验证 Build Preview')
+    throw new SfProjectCopyError("/source_fe724144295ccb92345d55c8", '[product-production-service] 当前 Production 尚无可验证 Build Preview')
   }
   if ((input.expectedBuildId != null && input.expectedBuildId !== details.build.id)
     || (input.expectedPreviewHash != null && input.expectedPreviewHash !== details.build.previewHash)) {
-    throw new Error('[product-production-service] 试玩版本已更新，请返回作品库重新选择')
+    throw new SfProjectCopyError("/source_67d76e35b03313d0fa164ac9", '[product-production-service] 试玩版本已更新，请返回作品库重新选择')
   }
   if (details.production.productType === 'text-open-world') {
     assertTextOpenWorldProductionNewWorkV1(details.production, details.brief, '创建新的 Build 试玩 Session')
@@ -2112,13 +2158,13 @@ export async function startProductProductionPreviewV1(input: {
       buildNumber: details.build.buildNumber,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? 'Preview 请求失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_3386cf7e63333f7506fbc83e', 'Preview 请求失败'))
   const previewHash = typeof receipt.result.previewHash === 'string' ? receipt.result.previewHash : ''
   if (previewHash !== details.build.previewHash) {
-    throw new Error('[product-production-service] Preview command 返回的 hash 已过期')
+    throw new SfProjectCopyError("/source_e03a6ea401341d36c94849d0", '[product-production-service] Preview command 返回的 hash 已过期')
   }
   const brief = details.executionBrief
-  if (!brief) throw new Error('[product-production-service] 当前 Build 缺少可验证执行 Brief')
+  if (!brief) throw new SfProjectCopyError("/source_6aeacf903e780bd5f338588a", '[product-production-service] 当前 Build 缺少可验证执行 Brief')
   const session = await createProductRuntimeInstanceFromSource({
     scope: input.scope,
     source: { kind: 'build', productBuildId: details.build.id!, expectedPreviewHash: previewHash },
@@ -2141,16 +2187,16 @@ export async function beginProductProductionEvolutionV1(input: {
   assertCommitAuthority?: () => Promise<void>
 }): Promise<{ briefRevision: number }> {
   const userText = input.userText.trim()
-  if (!userText) throw new Error('[product-production-service] 请先填写本轮演化目标')
+  if (!userText) throw new SfProjectCopyError("/source_314a078d26167100d23a5e52", '[product-production-service] 请先填写本轮演化目标')
   const scope = await resolveScope({ scope: input.scope })
   const affectedLanes = [...new Set(input.affectedLanes ?? ['content', 'product', 'visual', 'audio'])]
-  if (!affectedLanes.length) throw new Error('[product-production-service] 演化至少影响一个生产 lane')
+  if (!affectedLanes.length) throw new SfProjectCopyError("/source_65ddf93920e539095028562f", '[product-production-service] 演化至少影响一个生产 lane')
   if (affectedLanes.includes('world-source')) {
-    throw new Error('[product-production-service] 世界来源升级必须先选择并确认新的 WorldRelease，不能在普通演化中静默替换')
+    throw new SfProjectCopyError("/source_19dcfae1b5abc487bd57d970", '[product-production-service] 世界来源升级必须先选择并确认新的 WorldRelease，不能在普通演化中静默替换')
   }
   const details = await readProductProductionDetailsV1(scope, input.productionId)
-  if (input.expectedStateRevision != null && details.production.stateRevision !== input.expectedStateRevision) throw new Error('制作版本已变化，请重新读取')
-  if (!details.build) throw new Error('[product-production-service] 演化需要一个可验证的 Preview 或 Release 基线')
+  if (input.expectedStateRevision != null && details.production.stateRevision !== input.expectedStateRevision) throw new SfProjectCopyError("/source_6d66da1c0152149c18d6dd1a", '制作版本已变化，请重新读取')
+  if (!details.build) throw new SfProjectCopyError("/source_53a7a4e3f7fd2130588e5b36", '[product-production-service] 演化需要一个可验证的 Preview 或 Release 基线')
   let base: ProductEvolutionBaseV1
   const budgetRecovery = affectedLanes.length === 1 && affectedLanes[0] === 'production-budget'
   const planUpgradeRecovery = affectedLanes.length === 1 && affectedLanes[0] === 'execution-plan'
@@ -2189,7 +2235,7 @@ export async function beginProductProductionEvolutionV1(input: {
       || (!rejectedAnchorRecovery && (details.production.status !== 'producing'
         || details.build.status !== 'recovery-required'))
       || !details.build.briefHash || !details.build.planHash) {
-      throw new Error('[product-production-service] 当前状态不能创建文字冒险恢复 Build')
+      throw new SfProjectCopyError("/source_80e2c5f597f187864593ed2f", '[product-production-service] 当前状态不能创建文字冒险恢复 Build')
     }
     const brief = parseProductProductionBriefV3(details.brief?.briefJson ?? '')
     const floor = textAdventureProductionBudgetFloorV1(brief)
@@ -2198,21 +2244,21 @@ export async function beginProductProductionEvolutionV1(input: {
 
 
       && brief.productionBudget.maximumDurationMs >= floor.minimumDurationMs) {
-      throw new Error('[product-production-service] 当前 Brief 已满足专业生产预算底线，请检查实际 blocker 后重试')
+      throw new SfProjectCopyError("/source_efcf82d687d07d0ae5eea672", '[product-production-service] 当前 Brief 已满足专业生产预算底线，请检查实际 blocker 后重试')
     }
     if (planUpgradeRecovery && (!canUpgradeTextAdventureExecutionPlanV1(details.build)
       || (isLegacyOversizedTextAdventureQualityReviewPlanV1(details.build)
         && await hasPassedTextAdventureQualityReviewForExecutionPlanUpgradeV1(details.build)))) {
-      throw new Error('[product-production-service] 当前 Build 没有可验证的执行计划升级证据，或叙事质量审查已经通过')
+      throw new SfProjectCopyError("/source_8452542f7b777d9e7df40adb", '[product-production-service] 当前 Build 没有可验证的执行计划升级证据，或叙事质量审查已经通过')
     }
     if (visualContractRecovery && !canReviseTextAdventureVisualContractFromRecoveryV1(details.build)) {
-      throw new Error('[product-production-service] 当前 Build 没有可验证的视觉合同或媒资质量阻断')
+      throw new SfProjectCopyError("/source_f10a798de91d6198c705380c", '[product-production-service] 当前 Build 没有可验证的视觉合同或媒资质量阻断')
     }
     if (runtimeCopyRecovery && !canReviseTextAdventureRuntimeCopyFromRecoveryV1(details.build)) {
-      throw new Error('[product-production-service] 当前 Build 没有可验证的文字冒险公开文案质量阻断')
+      throw new SfProjectCopyError("/source_d63672f0358e299fc9ee23fa", '[product-production-service] 当前 Build 没有可验证的文字冒险公开文案质量阻断')
     }
     if (preMediaContentRecovery && !canReviseTextAdventureContentBeforeMediaV1(details.build)) {
-      throw new Error('[product-production-service] 当前 Build 不在可返修正文的生成图片前作者闸门')
+      throw new SfProjectCopyError("/source_4e031d0e6ce17c1892e4381c", '[product-production-service] 当前 Build 不在可返修正文的生成图片前作者闸门')
     }
     const recoveryControlEpoch = rejectedAnchorRecovery
       ? parseProductProductionPlanV3(details.build.planJson).controlEpoch
@@ -2225,12 +2271,12 @@ export async function beginProductProductionEvolutionV1(input: {
   } else if (details.production.status === 'released' && details.production.currentProductReleaseId != null) {
     const release = await db.productReleases.get(details.production.currentProductReleaseId)
     if (!release || !await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })) {
-      throw new Error('[product-production-service] 当前 ProductRelease 基线缺失或跨 Work')
+      throw new SfProjectCopyError("/source_25633da4472a8efdf61298ea", '[product-production-service] 当前 ProductRelease 基线缺失或跨 Work')
     }
     base = { kind: 'release', productReleaseId: release.id!, contentHash: release.contentHash }
   } else {
     if (!['preview-ready', 'release-ready', 'released'].includes(details.build.status) || !details.build.manifestHash) {
-      throw new Error('[product-production-service] 当前 Build 尚不能作为演化基线')
+      throw new SfProjectCopyError("/source_1be10858dd13c61978161abe", '[product-production-service] 当前 Build 尚不能作为演化基线')
     }
     base = {
       kind: 'build', buildNumber: details.build.buildNumber, manifestHash: details.build.manifestHash,
@@ -2244,9 +2290,9 @@ export async function beginProductProductionEvolutionV1(input: {
       expectedStateRevision: details.production.stateRevision, base, userText, affectedLanes,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '演化 Brief 创建失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_a11d203320f888ec96535042', '演化 Brief 创建失败'))
   const briefRevision = receipt.result.briefRevision
-  if (typeof briefRevision !== 'number') throw new Error('[product-production-service] 演化命令未返回 Brief revision')
+  if (typeof briefRevision !== 'number') throw new SfProjectCopyError("/source_cfadeb8295ba3e351995a453", '[product-production-service] 演化命令未返回 Brief revision')
   return { briefRevision }
 }
 
@@ -2258,7 +2304,7 @@ export async function upgradeTextAdventureProductionPlanV1(input: {
   const scope = await resolveScope({ scope: input.scope })
   const details = await readProductProductionDetailsV1(scope, input.productionId)
   if (!details.build?.id) {
-    throw new Error('[product-production-service] 执行计划升级缺少当前 Build')
+    throw new SfProjectCopyError("/source_33643509d380ed29d38d376f", '[product-production-service] 执行计划升级缺少当前 Build')
   }
   const upgradeCommandId = [
     'execution-plan-upgrade', details.build.id, details.build.controlEpoch, details.build.planHash,
@@ -2268,7 +2314,7 @@ export async function upgradeTextAdventureProductionPlanV1(input: {
   if (prior?.status === 'succeeded') {
     const result = JSON.parse(prior.resultJson) as { briefRevision?: unknown }
     if (typeof result.briefRevision !== 'number') {
-      throw new Error('[product-production-service] 已完成的执行计划升级回执缺少 Brief revision')
+      throw new SfProjectCopyError("/source_6e59993a377b6528b27d3cd0", '[product-production-service] 已完成的执行计划升级回执缺少 Brief revision')
     }
     return { briefRevision: result.briefRevision }
   }

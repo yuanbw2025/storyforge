@@ -1,0 +1,1211 @@
+{
+  "schema": "storyforge.i18n.player-error-native-source.v1",
+  "locales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "generatorHash": "d6fcb3268bcc114799555383e4db5a2dc2f2a557c79a0cc7958d3c3bf19679ae",
+  "sources": [
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "sha256": "4450321c0d0591319acd7b53a192278c57c23ef64f6bcb3a5fc6e004ac16c9fc"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "sha256": "71c3a935c73bd9e8227e66c85cb7b54e539d52a9ccc57301d00416b8b90416a6"
+    }
+  ],
+  "runtime": {
+    "path": "src/i18n/open-world-player-errors.generated.ts",
+    "sha256": "20eede2aec194c0699d733c2b831534804e94f42ca3519d02d05a865ec7a983c"
+  },
+  "entries": [
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "title",
+      "codes": [
+        "TOW-PLAYER-STORAGE"
+      ],
+      "origin": {
+        "start": 3050,
+        "end": 3061,
+        "line": 98,
+        "textHash": "6566065a86337b16adb3dcdd95f71b6d982dd5b13ffe28e3d64a5b4e69411589"
+      },
+      "resourceKey": "/source_6566065a86337b16adb3dcdd",
+      "reference": [
+        "domain:project-source",
+        "/source_6566065a86337b16adb3dcdd"
+      ],
+      "valueHash": "23793b05c6131b36dd0749cbcab310a4b5bdea452b25e4a5e8301b89198eb404"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "message",
+      "codes": [
+        "TOW-PLAYER-STORAGE"
+      ],
+      "origin": {
+        "start": 3078,
+        "end": 3111,
+        "line": 99,
+        "textHash": "0752353d70ee1b709398b36c82fdc3cc980637dd70896980ffbf27a14b64b182"
+      },
+      "resourceKey": "/source_0752353d70ee1b709398b36c",
+      "reference": [
+        "domain:project-source",
+        "/source_0752353d70ee1b709398b36c"
+      ],
+      "valueHash": "99e6ea2b725e9e404093372108fb99a93d6edc887ceeb00486018015f805392d"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "guidance",
+      "codes": [
+        "TOW-PLAYER-STORAGE"
+      ],
+      "origin": {
+        "start": 3129,
+        "end": 3163,
+        "line": 100,
+        "textHash": "f7164696987b83a64be9b07499d8ced7078d499b0314b00b7672b010da5ae151"
+      },
+      "resourceKey": "/source_f7164696987b83a64be9b074",
+      "reference": [
+        "domain:project-source",
+        "/source_f7164696987b83a64be9b074"
+      ],
+      "valueHash": "89b8fa0e6da1bf89815d1f4042c946a19731d68a50048608fe1d55fb378b3a0f"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "title",
+      "codes": [
+        "TOW-PLAYER-INTEGRITY"
+      ],
+      "origin": {
+        "start": 3448,
+        "end": 3463,
+        "line": 111,
+        "textHash": "a50637a93e176e35db4d8ceda2562a00bccb806010f90c7789d2e66fe418f375"
+      },
+      "resourceKey": "/source_a50637a93e176e35db4d8ced",
+      "reference": [
+        "domain:project-source",
+        "/source_a50637a93e176e35db4d8ced"
+      ],
+      "valueHash": "85fa409e95e8db8ac50b87b67908b77ee8bda36c13c2c91de70cf136bfbb890a"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "message",
+      "codes": [
+        "TOW-PLAYER-INTEGRITY"
+      ],
+      "origin": {
+        "start": 3480,
+        "end": 3517,
+        "line": 112,
+        "textHash": "16c7b7b3bb8f4ce9e8a39d7abc970952c171d4e32758e3607f869fd05526b71f"
+      },
+      "resourceKey": "/source_16c7b7b3bb8f4ce9e8a39d7a",
+      "reference": [
+        "domain:project-source",
+        "/source_16c7b7b3bb8f4ce9e8a39d7a"
+      ],
+      "valueHash": "4702a66f7f2bfe749a68b8e6621b88b91bd1ba8faab7fc5f3988a69da09a6129"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "guidance",
+      "codes": [
+        "TOW-PLAYER-INTEGRITY"
+      ],
+      "origin": {
+        "start": 3535,
+        "end": 3566,
+        "line": 113,
+        "textHash": "9de7bb6589052aef58bb4785353f82433c79ffc8c9908aef738e6b949bd15914"
+      },
+      "resourceKey": "/source_9de7bb6589052aef58bb4785",
+      "reference": [
+        "domain:project-source",
+        "/source_9de7bb6589052aef58bb4785"
+      ],
+      "valueHash": "98aeab7f1116dc8c98ae8db061700410c7410250ec264060ffbf1b2d36c47f4e"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "title",
+      "codes": [
+        "TOW-PLAYER-UNKNOWN-RESULT"
+      ],
+      "origin": {
+        "start": 3899,
+        "end": 3910,
+        "line": 124,
+        "textHash": "c4276dd37533e5c0b4d995db125c61ecfdb3f02a6ae5a4e9561b35b283eca506"
+      },
+      "resourceKey": "/source_c4276dd37533e5c0b4d995db",
+      "reference": [
+        "domain:project-source",
+        "/source_c4276dd37533e5c0b4d995db"
+      ],
+      "valueHash": "406acd995a829fbcd3428473d58bbf36fe01a54c8a319fc853f157912478b376"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "message",
+      "codes": [
+        "TOW-PLAYER-UNKNOWN-RESULT"
+      ],
+      "origin": {
+        "start": 3927,
+        "end": 3964,
+        "line": 125,
+        "textHash": "b22fb774c9e6dce61eca198644fbffb905f4d9be05967da83938fd0eebfb61b6"
+      },
+      "resourceKey": "/source_b22fb774c9e6dce61eca1986",
+      "reference": [
+        "domain:project-source",
+        "/source_b22fb774c9e6dce61eca1986"
+      ],
+      "valueHash": "ebd83a9f97648ded810263ad2d8348f5308a32a81dd69fa6c0e76d143750467a"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "guidance",
+      "codes": [
+        "TOW-PLAYER-UNKNOWN-RESULT"
+      ],
+      "origin": {
+        "start": 3982,
+        "end": 4019,
+        "line": 126,
+        "textHash": "660ccaa2382c30254ff9d5b0799e6643414f60465f1634e674c2b934ffa96ea3"
+      },
+      "resourceKey": "/source_660ccaa2382c30254ff9d5b0",
+      "reference": [
+        "domain:project-source",
+        "/source_660ccaa2382c30254ff9d5b0"
+      ],
+      "valueHash": "c1b939723ea16a126bbb1d51c1fb6700ae1e871b652fa9fd89741d0b83fcad8d"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "title",
+      "codes": [
+        "TOW-PLAYER-STALE"
+      ],
+      "origin": {
+        "start": 4338,
+        "end": 4348,
+        "line": 137,
+        "textHash": "839891007b312bd7408b9320bf7df4b9a1c3640eb57ed78abe85f0df335d264f"
+      },
+      "resourceKey": "/source_839891007b312bd7408b9320",
+      "reference": [
+        "domain:project-source",
+        "/source_839891007b312bd7408b9320"
+      ],
+      "valueHash": "90c19160d08945eb47da4a9b424499fed051e740331f71a9040d244ed80c14b7"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "message",
+      "codes": [
+        "TOW-PLAYER-STALE"
+      ],
+      "origin": {
+        "start": 4365,
+        "end": 4392,
+        "line": 138,
+        "textHash": "0a07a59f91a7d2ed150e3d0e9a500d8689a878122ff8158917b38b47907d566b"
+      },
+      "resourceKey": "/source_0a07a59f91a7d2ed150e3d0e",
+      "reference": [
+        "domain:project-source",
+        "/source_0a07a59f91a7d2ed150e3d0e"
+      ],
+      "valueHash": "6a3e6b96d76cca40bb7bccde030d36bf0ef13afde7a958f311d940bad196e769"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "guidance",
+      "codes": [
+        "TOW-PLAYER-STALE"
+      ],
+      "origin": {
+        "start": 4410,
+        "end": 4441,
+        "line": 139,
+        "textHash": "3011b6c017a7ea21dd17750e774c76f73d4ccea5162785050ffc65acd7074ade"
+      },
+      "resourceKey": "/source_3011b6c017a7ea21dd17750e",
+      "reference": [
+        "domain:project-source",
+        "/source_3011b6c017a7ea21dd17750e"
+      ],
+      "valueHash": "979197af0b90469a36ca6c763bab3fbc5b1191719eedc0983ad49b68697eca9a"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "title",
+      "codes": [
+        "TOW-PLAYER-OPTIONAL-AI"
+      ],
+      "origin": {
+        "start": 4761,
+        "end": 4775,
+        "line": 150,
+        "textHash": "4dcdf409b673247712557021da258845b7df95ec64e6165ac06c2a5bd6feea0c"
+      },
+      "resourceKey": "/source_4dcdf409b673247712557021",
+      "reference": [
+        "domain:project-source",
+        "/source_4dcdf409b673247712557021"
+      ],
+      "valueHash": "d113830b7d585b6868cbf49fa501bbae1bccc917eaca5ae810cc3ca4597737ee"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "message",
+      "codes": [
+        "TOW-PLAYER-OPTIONAL-AI"
+      ],
+      "origin": {
+        "start": 4792,
+        "end": 4833,
+        "line": 151,
+        "textHash": "ed6cd2b978e219031537459aca1e41096b076ac0c2b6693f0aba66713a627bc3"
+      },
+      "resourceKey": "/source_ed6cd2b978e219031537459a",
+      "reference": [
+        "domain:project-source",
+        "/source_ed6cd2b978e219031537459a"
+      ],
+      "valueHash": "608a62e7612804d9a1477121533fdc6a49667685d2a52224f3770a09ffe4224b"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "guidance",
+      "codes": [
+        "TOW-PLAYER-OPTIONAL-AI"
+      ],
+      "origin": {
+        "start": 4851,
+        "end": 4885,
+        "line": 152,
+        "textHash": "32c6815427d37a688a89114511da20b69fc25443c26fe05dba8d9f64d2e95407"
+      },
+      "resourceKey": "/source_32c6815427d37a688a891145",
+      "reference": [
+        "domain:project-source",
+        "/source_32c6815427d37a688a891145"
+      ],
+      "valueHash": "b039239a9de543a4a3d9ac0f46f4d79b17fe237302bb6152fd59d70239fda653"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "title",
+      "codes": [
+        "TOW-PLAYER-LOAD"
+      ],
+      "origin": {
+        "start": 5204,
+        "end": 5215,
+        "line": 163,
+        "textHash": "1bde46408f3fbf461c8dab86f09d629fb22d0f67561b23f1707ebd49ecf5a4d5"
+      },
+      "resourceKey": "/source_1bde46408f3fbf461c8dab86",
+      "reference": [
+        "domain:project-source",
+        "/source_1bde46408f3fbf461c8dab86"
+      ],
+      "valueHash": "3b1d691f811112065c725249bbebcd63dad4fb1f1c315cb48c9a5038808fd559"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "title",
+      "codes": [
+        "TOW-PLAYER-LOAD"
+      ],
+      "origin": {
+        "start": 5218,
+        "end": 5228,
+        "line": 163,
+        "textHash": "907e4d4c4235909d7fa4c900df96267454412f7696766f0a0e038b024127a9d8"
+      },
+      "resourceKey": "/source_907e4d4c4235909d7fa4c900",
+      "reference": [
+        "domain:project-source",
+        "/source_907e4d4c4235909d7fa4c900"
+      ],
+      "valueHash": "d2b7f91e9b90c479c26ad2fde698ac080c76bc3e0a81bf1248cdfafcd6e441e5"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "message",
+      "codes": [
+        "TOW-PLAYER-LOAD"
+      ],
+      "origin": {
+        "start": 5288,
+        "end": 5306,
+        "line": 165,
+        "textHash": "1b81412aa339a9494f77b038bce69450e2921fd55a9621f62d2edf09c78281b3"
+      },
+      "resourceKey": "/source_1b81412aa339a9494f77b038",
+      "reference": [
+        "domain:project-source",
+        "/source_1b81412aa339a9494f77b038"
+      ],
+      "valueHash": "f4d54e992e74295b10bcf41622e29df8934e99b65ebdd2d4ad069710f8a301ad"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "message",
+      "codes": [
+        "TOW-PLAYER-LOAD"
+      ],
+      "origin": {
+        "start": 5317,
+        "end": 5345,
+        "line": 166,
+        "textHash": "e72261eac6cb950314378eca34bdffdea4605fb137767329469b706aa2dedcee"
+      },
+      "resourceKey": "/source_e72261eac6cb950314378eca",
+      "reference": [
+        "domain:project-source",
+        "/source_e72261eac6cb950314378eca"
+      ],
+      "valueHash": "c1f23eb895ec6bdfb193dc9099e35450044612556cf56dceebf5ba82ee19ce0c"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "guidance",
+      "codes": [
+        "TOW-PLAYER-LOAD"
+      ],
+      "origin": {
+        "start": 5363,
+        "end": 5392,
+        "line": 167,
+        "textHash": "92c7cbcc5e45feb2e5c834aad4932182d671fe3ef7c8d24d073fa6620d357556"
+      },
+      "resourceKey": "/source_92c7cbcc5e45feb2e5c834aa",
+      "reference": [
+        "domain:project-source",
+        "/source_92c7cbcc5e45feb2e5c834aa"
+      ],
+      "valueHash": "b49938ec4b3d86876d1b2b95f859824dace1b44b5fad0c6d997bb44b19702acd"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "title",
+      "codes": [
+        "TOW-PLAYER-OPERATION"
+      ],
+      "origin": {
+        "start": 5694,
+        "end": 5702,
+        "line": 179,
+        "textHash": "aad8f3c180a40947493f0aa3eb19186195807518778612ce8d8c278e846e2f37"
+      },
+      "resourceKey": "/source_aad8f3c180a40947493f0aa3",
+      "reference": [
+        "domain:project-source",
+        "/source_aad8f3c180a40947493f0aa3"
+      ],
+      "valueHash": "d2fa0b62555cfe3deb1c0a94daf5944a1419f559fc6c1d9a5c3734814cf48ead"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "message",
+      "codes": [
+        "TOW-PLAYER-OPERATION"
+      ],
+      "origin": {
+        "start": 5717,
+        "end": 5738,
+        "line": 180,
+        "textHash": "a4a30e2159dbec7bb1cadb8de18464427771dae76d2883e4026bc4173d7ad8d4"
+      },
+      "resourceKey": "/source_a4a30e2159dbec7bb1cadb8d",
+      "reference": [
+        "domain:project-source",
+        "/source_a4a30e2159dbec7bb1cadb8d"
+      ],
+      "valueHash": "4ca23aa7add48f65138de08007e8518da8faa8048b2f869cff981ba834c97540"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "guidance",
+      "codes": [
+        "TOW-PLAYER-OPERATION"
+      ],
+      "origin": {
+        "start": 5754,
+        "end": 5776,
+        "line": 181,
+        "textHash": "2c18231faf00fe870ac7545c7961d70db8f5b51b65c3c701301b99ffd0bdb0b8"
+      },
+      "resourceKey": "/source_2c18231faf00fe870ac7545c",
+      "reference": [
+        "domain:project-source",
+        "/source_2c18231faf00fe870ac7545c"
+      ],
+      "valueHash": "374043eed2122829c96eff94e25a01bc67ac6556ccee5dc16e94b782be8bd6da"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "title",
+      "codes": [
+        "TOW-PLAYER-INTEGRITY"
+      ],
+      "origin": {
+        "start": 6080,
+        "end": 6092,
+        "line": 192,
+        "textHash": "b6238aefe924875c9434b3a2edf2f849568c82dfd6b8ae8a2064961636a5c7d8"
+      },
+      "resourceKey": "/source_b6238aefe924875c9434b3a2",
+      "reference": [
+        "domain:project-source",
+        "/source_b6238aefe924875c9434b3a2"
+      ],
+      "valueHash": "460bbbce191c55fd950bfb3d201463ac48f59d459390bfa549e9b5dad5614160"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "message",
+      "codes": [
+        "TOW-PLAYER-INTEGRITY"
+      ],
+      "origin": {
+        "start": 6107,
+        "end": 6144,
+        "line": 193,
+        "textHash": "1a6284872572470891d2825473497e2cc0ecc90524a2f6ef1f81c69f635ff9af"
+      },
+      "resourceKey": "/source_1a6284872572470891d28254",
+      "reference": [
+        "domain:project-source",
+        "/source_1a6284872572470891d28254"
+      ],
+      "valueHash": "96f0bb8038994968d6f8334f7f45c25cb7cb155af6836ce39715ea625b66b32f"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "guidance",
+      "codes": [
+        "TOW-PLAYER-INTEGRITY"
+      ],
+      "origin": {
+        "start": 6160,
+        "end": 6193,
+        "line": 194,
+        "textHash": "e75f360e0226d2403ff227769ffd065753fc9374000b96974523e9ab7452c5c0"
+      },
+      "resourceKey": "/source_e75f360e0226d2403ff22776",
+      "reference": [
+        "domain:project-source",
+        "/source_e75f360e0226d2403ff22776"
+      ],
+      "valueHash": "4794459e8174c130ab31bbd8fd2da1fbd9569d70d86dc16d95d0ceb02367ca4c"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "title",
+      "codes": [
+        "TOW-PLAYER-INTEGRITY"
+      ],
+      "origin": {
+        "start": 6498,
+        "end": 6512,
+        "line": 205,
+        "textHash": "7a6fbe48d7e632539f424d95637acb157db764dd716cfb0b5a699e7a361aa274"
+      },
+      "resourceKey": "/source_7a6fbe48d7e632539f424d95",
+      "reference": [
+        "domain:project-source",
+        "/source_7a6fbe48d7e632539f424d95"
+      ],
+      "valueHash": "c61cab5c77cbf298d5a3da50b10d8fc7c1771a6698ae71087d7129a800e6f718"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "message",
+      "codes": [
+        "TOW-PLAYER-INTEGRITY"
+      ],
+      "origin": {
+        "start": 6527,
+        "end": 6562,
+        "line": 206,
+        "textHash": "e861b9e06dd408fc243c8134817b7b1ee56bf7ef6eb872c3ab40cd3e4b98d6af"
+      },
+      "resourceKey": "/source_e861b9e06dd408fc243c8134",
+      "reference": [
+        "domain:project-source",
+        "/source_e861b9e06dd408fc243c8134"
+      ],
+      "valueHash": "8bef4ebef142e4b0f434d1ae4b450f5a6cf526507827ae07ddec06a2b9e3eb54"
+    },
+    {
+      "path": "src/lib/open-world/player-resilience.ts",
+      "profile": "issue",
+      "field": "guidance",
+      "codes": [
+        "TOW-PLAYER-INTEGRITY"
+      ],
+      "origin": {
+        "start": 6578,
+        "end": 6612,
+        "line": 207,
+        "textHash": "c17f120c9bd4ed253deb2a4ef95aebe77999207c5e5ceb465f5125da9db973ec"
+      },
+      "resourceKey": "/source_c17f120c9bd4ed253deb2a4e",
+      "reference": [
+        "domain:project-source",
+        "/source_c17f120c9bd4ed253deb2a4e"
+      ],
+      "valueHash": "0c030fa372ccf70523639593269dcb361c23dda00bdf175ea0414b9ae2a3ad66"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "provider_timeout_unknown",
+        "provider_result_unknown"
+      ],
+      "origin": {
+        "start": 2335,
+        "end": 2366,
+        "line": 57,
+        "textHash": "490f9a4d4cb6c101910a65667bf3bb72aaeedaa9d75dec4607b5bbc0e44d02a7"
+      },
+      "resourceKey": "/source_490f9a4d4cb6c101910a6566",
+      "reference": [
+        "domain:project-source",
+        "/source_490f9a4d4cb6c101910a6566"
+      ],
+      "valueHash": "3adb5e787e6b0592a9ae102c94640507056b0ed239e7809a6bc342ad31056729"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "provider_timeout_unknown",
+        "provider_result_unknown"
+      ],
+      "origin": {
+        "start": 2377,
+        "end": 2409,
+        "line": 58,
+        "textHash": "ada8a52897eda39b64e63a32db02f1c3e34980aaf906cece908f55df0b6d39bd"
+      },
+      "resourceKey": "/source_ada8a52897eda39b64e63a32",
+      "reference": [
+        "domain:project-source",
+        "/source_ada8a52897eda39b64e63a32"
+      ],
+      "valueHash": "47ccdfa3edb0ffd563dd28f9b828dbf6870a30d45fe7a0a5431680ca369c5922"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "provider_timeout_unknown",
+        "provider_result_unknown"
+      ],
+      "origin": {
+        "start": 2427,
+        "end": 2464,
+        "line": 59,
+        "textHash": "b2b9930f967c522cfc0b23a1af1c2ef94a41eda1a00fdf2764bc075092a3cb42"
+      },
+      "resourceKey": "/source_b2b9930f967c522cfc0b23a1",
+      "reference": [
+        "domain:project-source",
+        "/source_b2b9930f967c522cfc0b23a1"
+      ],
+      "valueHash": "4890ae4024d6e47c797d6c12ac9ef65363e7394b034301115ddbcbf1afebc266"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "runtime_ai_timeout"
+      ],
+      "origin": {
+        "start": 2837,
+        "end": 2864,
+        "line": 69,
+        "textHash": "43144978333075fabd9eaf57d24c8a8f6e63636540c9d9703e030fba4dbe720e"
+      },
+      "resourceKey": "/source_43144978333075fabd9eaf57",
+      "reference": [
+        "domain:project-source",
+        "/source_43144978333075fabd9eaf57"
+      ],
+      "valueHash": "018650f487525cf8a765505408d7d0cbe4ff10a1fe288f76a3e31fb1999d20d0"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "runtime_ai_timeout"
+      ],
+      "origin": {
+        "start": 2875,
+        "end": 2909,
+        "line": 70,
+        "textHash": "b0a4061d3148d99dbeb82a9f36f95d9d94b68f004140401339d37a29592668bb"
+      },
+      "resourceKey": "/source_b0a4061d3148d99dbeb82a9f",
+      "reference": [
+        "domain:project-source",
+        "/source_b0a4061d3148d99dbeb82a9f"
+      ],
+      "valueHash": "7751010940ea6d2335c92942a657d524a2c772f3b00df886b59e419aa313450c"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "runtime_ai_timeout"
+      ],
+      "origin": {
+        "start": 2927,
+        "end": 2956,
+        "line": 71,
+        "textHash": "570c4d3627aebb2b0f3ff1b71b7433c6e8e0a1eae13a86a35fd542ff7baac344"
+      },
+      "resourceKey": "/source_570c4d3627aebb2b0f3ff1b7",
+      "reference": [
+        "domain:project-source",
+        "/source_570c4d3627aebb2b0f3ff1b7"
+      ],
+      "valueHash": "e575ab2e152bc8562f9483898a901721c61f5ead5894ca9944914cb4622bdcf2"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "provider_quota"
+      ],
+      "origin": {
+        "start": 3426,
+        "end": 3451,
+        "line": 81,
+        "textHash": "621a27cc41d6c36a9d5a277941c9449621f5cca9bea06645939bd39604fd1510"
+      },
+      "resourceKey": "/source_621a27cc41d6c36a9d5a2779",
+      "reference": [
+        "domain:project-source",
+        "/source_621a27cc41d6c36a9d5a2779"
+      ],
+      "valueHash": "c41863bfe88ade866b4e886fea4b1de1c6609160f3169f4de104cf48ace3e00d"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "provider_quota"
+      ],
+      "origin": {
+        "start": 3471,
+        "end": 3505,
+        "line": 82,
+        "textHash": "4fe32b56b4f6e83a04273b1951d0f7668718755881c2bfea1b17a9d700b94ad7"
+      },
+      "resourceKey": "/source_4fe32b56b4f6e83a04273b19",
+      "reference": [
+        "domain:project-source",
+        "/source_4fe32b56b4f6e83a04273b19"
+      ],
+      "valueHash": "12054c1ed96929bd86544ee1e670012bcf7c9808379d8fac914aded6afa694ac"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "provider_authorization"
+      ],
+      "origin": {
+        "start": 3866,
+        "end": 3882,
+        "line": 90,
+        "textHash": "8a641a4b6efa42bfe5da54c418289de1b9dd8ef5e1e96c7598e902ca8b74a8ea"
+      },
+      "resourceKey": "/source_8a641a4b6efa42bfe5da54c4",
+      "reference": [
+        "domain:project-source",
+        "/source_8a641a4b6efa42bfe5da54c4"
+      ],
+      "valueHash": "c6794ad7441b899a32a3b7a54c742e0a78da5b027c4bf63619681a2e4fe4cf89"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "provider_authorization"
+      ],
+      "origin": {
+        "start": 3902,
+        "end": 3933,
+        "line": 91,
+        "textHash": "9d035b87be0b277f7c4a32a3701bbd36fdbe0a08f5043ef26a8627be69e6d56a"
+      },
+      "resourceKey": "/source_9d035b87be0b277f7c4a32a3",
+      "reference": [
+        "domain:project-source",
+        "/source_9d035b87be0b277f7c4a32a3"
+      ],
+      "valueHash": "fa1344654ae614e60f4ec51706aa5a3b5100ba54219007c81ab2c07d0198cdef"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "provider_rate_limited"
+      ],
+      "origin": {
+        "start": 4250,
+        "end": 4276,
+        "line": 99,
+        "textHash": "81bb077436411b57bff473d53feeda20b968b18586f01650b5f1809db4719239"
+      },
+      "resourceKey": "/source_81bb077436411b57bff473d5",
+      "reference": [
+        "domain:project-source",
+        "/source_81bb077436411b57bff473d5"
+      ],
+      "valueHash": "655f20d8aa1f9e3806863e1bd98ed7dc157ced6f00db58f1659ffc0f4aa486e0"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "provider_rate_limited"
+      ],
+      "origin": {
+        "start": 4296,
+        "end": 4317,
+        "line": 100,
+        "textHash": "c394f4cd970be8d686a5c65ce922d2eaa36cd553392ed610acefbff141cb4693"
+      },
+      "resourceKey": "/source_c394f4cd970be8d686a5c65c",
+      "reference": [
+        "domain:project-source",
+        "/source_c394f4cd970be8d686a5c65c"
+      ],
+      "valueHash": "e811351e3455d12cd20f428b526914b5d604caf73a368b916302565e046612d6"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "provider_transient"
+      ],
+      "origin": {
+        "start": 4729,
+        "end": 4756,
+        "line": 109,
+        "textHash": "6f7b6de34d331b97f81814c059eeaefc9fc9dfd7bc3721f2d17f2058d709c776"
+      },
+      "resourceKey": "/source_6f7b6de34d331b97f81814c0",
+      "reference": [
+        "domain:project-source",
+        "/source_6f7b6de34d331b97f81814c0"
+      ],
+      "valueHash": "e6c2e3fe15c8e5bb0961b92dfdad9e889802dcaaad83b2dbc538ebc3af226451"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "provider_transient"
+      ],
+      "origin": {
+        "start": 4776,
+        "end": 4800,
+        "line": 110,
+        "textHash": "43b4b21cd273bacce1c513ec3596f0644acb1b853573ddf5c409054beb960a56"
+      },
+      "resourceKey": "/source_43b4b21cd273bacce1c513ec",
+      "reference": [
+        "domain:project-source",
+        "/source_43b4b21cd273bacce1c513ec"
+      ],
+      "valueHash": "8cb7c59a8f726e5df6cf79aface7f9082dc4b179e99809a993729bb5e1015821"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "provider_request_rejected"
+      ],
+      "origin": {
+        "start": 5100,
+        "end": 5134,
+        "line": 117,
+        "textHash": "d02306ed6a2d7491e89a744db33d6a069be2fa738808c2c9ea869834c48f7fc6"
+      },
+      "resourceKey": "/source_d02306ed6a2d7491e89a744d",
+      "reference": [
+        "domain:project-source",
+        "/source_d02306ed6a2d7491e89a744d"
+      ],
+      "frameHash": "be584189e24005f184ff73c109dee103c0c534506d7960ae36f0067714e6b5a5"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "provider_request_rejected"
+      ],
+      "origin": {
+        "start": 5152,
+        "end": 5176,
+        "line": 118,
+        "textHash": "bf902e9513fb923a1f957944705fb527d7a19dbc247cbecbfb349f3717384345"
+      },
+      "resourceKey": "/source_bf902e9513fb923a1f957944",
+      "reference": [
+        "domain:project-source",
+        "/source_bf902e9513fb923a1f957944"
+      ],
+      "valueHash": "2c3c7a4c7fe9cf1c037948022d396cbe006af3056d35bda155ecfae21b4870ce"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "runtime_ai_cancelled"
+      ],
+      "origin": {
+        "start": 5527,
+        "end": 5550,
+        "line": 126,
+        "textHash": "32d0dde405535744ef48fa267fe2ec341ffa37acb936c029ce3a5e16e30bcd80"
+      },
+      "resourceKey": "/source_32d0dde405535744ef48fa26",
+      "reference": [
+        "domain:project-source",
+        "/source_32d0dde405535744ef48fa26"
+      ],
+      "valueHash": "c9a458f2a41c8869a192af5c7979725fd4a06c0aadd1674507de08b048590934"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "runtime_ai_cancelled"
+      ],
+      "origin": {
+        "start": 5568,
+        "end": 5592,
+        "line": 127,
+        "textHash": "b224721d5e88cc992d93794997c880a16f54faf7bf810691e9f56ceb06d0ace6"
+      },
+      "resourceKey": "/source_b224721d5e88cc992d937949",
+      "reference": [
+        "domain:project-source",
+        "/source_b224721d5e88cc992d937949"
+      ],
+      "valueHash": "028566682d127cdcc3b2eefe0d6b72e92e58d39edcdba6424025e263d9354ec8"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "stale_input"
+      ],
+      "origin": {
+        "start": 5923,
+        "end": 5949,
+        "line": 135,
+        "textHash": "6f4a7b65c62f507b6e87c07ac6071cdcd77bbb973297fcfb0c15e105bebb079d"
+      },
+      "resourceKey": "/source_6f4a7b65c62f507b6e87c07a",
+      "reference": [
+        "domain:project-source",
+        "/source_6f4a7b65c62f507b6e87c07a"
+      ],
+      "valueHash": "970e0acec70357f500744989a3d1f7e0d9c461afcd3f5efb2272d84da0b16376"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "stale_input"
+      ],
+      "origin": {
+        "start": 5967,
+        "end": 5995,
+        "line": 136,
+        "textHash": "b4b82b7541c9013a6358e38bc81808c79ab5c0b568d3107a1aa4409a4c815d62"
+      },
+      "resourceKey": "/source_b4b82b7541c9013a6358e38b",
+      "reference": [
+        "domain:project-source",
+        "/source_b4b82b7541c9013a6358e38b"
+      ],
+      "valueHash": "7d1c4b9ae6fb6a4f8df01baa34b2dfb4eced65573c4e7370b127be821ab0d45d"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "runtime_ai_budget_blocked"
+      ],
+      "origin": {
+        "start": 6348,
+        "end": 6379,
+        "line": 144,
+        "textHash": "05df98f34aecc839f2eb9f77065cd62f64386af7daaba7d5248da6deb6fd7726"
+      },
+      "resourceKey": "/source_05df98f34aecc839f2eb9f77",
+      "reference": [
+        "domain:project-source",
+        "/source_05df98f34aecc839f2eb9f77"
+      ],
+      "valueHash": "c15abb962c86da86bb631d7cb6e84f99c373b5ed8af1e04e37c4a305dbc1afce"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "runtime_ai_budget_blocked"
+      ],
+      "origin": {
+        "start": 6397,
+        "end": 6423,
+        "line": 145,
+        "textHash": "a37cc29db9d0a1e4bacad4a65571f2c113e67eaaa1de03578810b839d259022b"
+      },
+      "resourceKey": "/source_a37cc29db9d0a1e4bacad4a6",
+      "reference": [
+        "domain:project-source",
+        "/source_a37cc29db9d0a1e4bacad4a6"
+      ],
+      "valueHash": "d19597e366f63d9f320bcd2477a5c4802ca1408bcb5d7dec978506d76dafd392"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "runtime_ai_protocol_blocked"
+      ],
+      "origin": {
+        "start": 6861,
+        "end": 6890,
+        "line": 155,
+        "textHash": "8edeb5d40fac226d87d02ae6b649545246ef530d0a429b59a7133b1d31c36c3a"
+      },
+      "resourceKey": "/source_8edeb5d40fac226d87d02ae6",
+      "reference": [
+        "domain:project-source",
+        "/source_8edeb5d40fac226d87d02ae6"
+      ],
+      "valueHash": "9865678f324fea46ae27cccaadb303aec6779223e2e577c01dae40e22f277ef3"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "runtime_ai_protocol_blocked"
+      ],
+      "origin": {
+        "start": 6908,
+        "end": 6940,
+        "line": 156,
+        "textHash": "55cdb23e7e71d396bc4d83608f3fe55329e3fe2cf386964a0ad25dcaa9e99223"
+      },
+      "resourceKey": "/source_55cdb23e7e71d396bc4d8360",
+      "reference": [
+        "domain:project-source",
+        "/source_55cdb23e7e71d396bc4d8360"
+      ],
+      "valueHash": "5f09827f354544acce83f6540221a112b945bae92e151d5bb09ef0b77a2c5627"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "provider_transient"
+      ],
+      "origin": {
+        "start": 7281,
+        "end": 7301,
+        "line": 164,
+        "textHash": "25661e8373d5ff25fa4f7a4cb66091b1bb1a7c3a5c699dc2fc464640b8d986d4"
+      },
+      "resourceKey": "/source_25661e8373d5ff25fa4f7a4c",
+      "reference": [
+        "domain:project-source",
+        "/source_25661e8373d5ff25fa4f7a4c"
+      ],
+      "valueHash": "b192368c2b9c80618283e175081514dcf1c7a92d5560750f21cc2fa23802cfb7"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "provider_transient"
+      ],
+      "origin": {
+        "start": 7319,
+        "end": 7343,
+        "line": 165,
+        "textHash": "91370c7479a8c28f878cef744a25cd3fb0949a003d331c13feef9ed2cf8965a2"
+      },
+      "resourceKey": "/source_91370c7479a8c28f878cef74",
+      "reference": [
+        "domain:project-source",
+        "/source_91370c7479a8c28f878cef74"
+      ],
+      "valueHash": "b86f6ff71e714da47d6c0550d3806e490544467c4d315e3d7624eab108924eb1"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "runtime_ai_candidate_blocked"
+      ],
+      "origin": {
+        "start": 7646,
+        "end": 7675,
+        "line": 173,
+        "textHash": "ef6387522cad6690ae9b04b18f6a2499743f72c979aa24b8f2b4ff10b50ee117"
+      },
+      "resourceKey": "/source_ef6387522cad6690ae9b04b1",
+      "reference": [
+        "domain:project-source",
+        "/source_ef6387522cad6690ae9b04b1"
+      ],
+      "valueHash": "91db47edec74fb084475c501f8bec3eaba5f64b878e5821da150b7593d109b24"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "runtime_ai_candidate_blocked"
+      ],
+      "origin": {
+        "start": 7693,
+        "end": 7720,
+        "line": 174,
+        "textHash": "bb0ff8b1155cb0543b83655b4e39e140185de02e66baf8467363d0edfec82137"
+      },
+      "resourceKey": "/source_bb0ff8b1155cb0543b83655b",
+      "reference": [
+        "domain:project-source",
+        "/source_bb0ff8b1155cb0543b83655b"
+      ],
+      "valueHash": "8bda8ccca0dab3232900ed357c5b0edbfbeecc8b0bcd386b60fdb8d00009333d"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "message",
+      "codes": [
+        "runtime_ai_execution_blocked"
+      ],
+      "origin": {
+        "start": 8021,
+        "end": 8045,
+        "line": 182,
+        "textHash": "9610a8ab41c61e3887b6c12da3d4fc072eac6653a755065cdd2500b2f7a74f2a"
+      },
+      "resourceKey": "/source_9610a8ab41c61e3887b6c12d",
+      "reference": [
+        "domain:project-source",
+        "/source_9610a8ab41c61e3887b6c12d"
+      ],
+      "valueHash": "0a62e18159c9a9bb193ec53e4be9e358542ae4a9d2080bf748e49d27e3e5b4b5"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-resilience.ts",
+      "profile": "failure",
+      "field": "recovery",
+      "codes": [
+        "runtime_ai_execution_blocked"
+      ],
+      "origin": {
+        "start": 8061,
+        "end": 8090,
+        "line": 183,
+        "textHash": "6bdc707a05994d51967909bb737cb4ce70a1cb461d9c0d0240301b0fa5ef618c"
+      },
+      "resourceKey": "/source_6bdc707a05994d51967909bb",
+      "reference": [
+        "domain:project-source",
+        "/source_6bdc707a05994d51967909bb"
+      ],
+      "valueHash": "5882f355f8d7175fae9aee7435a53824a5d4bf73390ab8e07dc7af90a50fd862"
+    }
+  ]
+}

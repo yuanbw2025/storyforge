@@ -2,41 +2,65 @@ import type { ReactNode } from 'react'
 import type { DurableQualityReviewV1 } from '../../lib/agent/run/quality-review-durable'
 import type { QualityRevisionViewV1 } from '../../lib/agent/run/quality-revision-durable'
 import { htmlToPlainText } from '../../lib/utils/html'
+import { useTranslation } from '../../i18n'
+import { displayQualityReview, QUALITY_REVIEW_CATALOGS, type QualityReviewKey } from '../../i18n/quality-review'
+import type { MessageParams } from '../../i18n/types'
+import { qualityRevisionProtectionIssueV1 } from '../../lib/prose/quality-protection'
 
-export function WholeQualityReportView({ result, selected, toggle, disabled }: { result: DurableQualityReviewV1; selected: string[]; toggle: (id: string) => void; disabled: boolean }) {
+function Original({ children }: { children: ReactNode }) {
+  return <span data-i18n-original-content="quality-review">{children}</span>
+}
+
+export function WholeQualityReportView({ result, selected, toggle, disabled, verificationUnavailable }: { verificationUnavailable?: boolean; result: DurableQualityReviewV1; selected: string[]; toggle: (id: string) => void; disabled: boolean }) {
+  const { lang } = useTranslation()
+  const q = (key: QualityReviewKey, params?: MessageParams) => displayQualityReview(lang, key, params)
   const report = result.report
-  return <div className="space-y-3" data-testid="whole-chapter-quality-report">
-    <p className={result.current ? 'text-xs text-text-muted' : 'text-xs text-warning'}>{result.current ? '当前正文报告' : '正文或作品资料已变化，以下为历史报告。'} · 全文已送审 · 引文已校验</p>
-    <p className="text-[11px] text-text-muted">{report.reviewer.provider} / {report.reviewer.model} · {report.coverage.paragraphs} 段 · {report.coverage.utf16Length} 字符 · {report.reviewer.correlatedJudge ? '与生成模型可能相关' : '使用不同的已记录模型'}。模型建议不代表文学达标或平台准入。</p>
-    <p className="text-sm text-text-primary">{report.summary}</p>
-    {result.authorRequest && <details className="text-xs"><summary className="cursor-pointer text-text-muted">这份报告使用的作者要求</summary><p className="mt-2 whitespace-pre-wrap">{result.authorRequest}</p></details>}
-    {report.strengths.map((item, index) => <p key={index} className="text-xs text-success">保留：{item}</p>)}
+  return <div className="min-w-0 space-y-3 break-words" data-testid="whole-chapter-quality-report">
+    <p className={result.current && !verificationUnavailable ? 'text-xs text-text-muted' : 'text-xs text-warning'}>{q(verificationUnavailable ? 'currentSourcesUnverified' : result.current ? 'reportCurrent' : 'reportHistorical')} · {q('reportVerified')}</p>
+    <p className="text-[11px] text-text-muted"><span data-i18n-original-identifier="review-model">{report.reviewer.provider} / {report.reviewer.model}</span> · {q('paragraphCount', { count: report.coverage.paragraphs })} · {q('characterCount', { count: report.coverage.utf16Length })} · {q(report.reviewer.correlatedJudge ? 'reviewerCorrelated' : 'reviewerDifferent')}{q('sentenceJoin')}{q('adviceCaveat')}</p>
+    <p className="text-sm text-text-primary"><Original>{report.summary}</Original></p>
+    {result.authorRequest && <details className="text-xs"><summary className="cursor-pointer text-text-muted">{q('reviewAuthorRequest')}</summary><p className="mt-2 whitespace-pre-wrap"><Original>{result.authorRequest}</Original></p></details>}
+    {report.strengths.map((item, index) => <p key={index} className="text-xs text-success">{q('preservePrefix')}<Original>{item}</Original></p>)}
     {report.issues.map(issue => <section key={issue.id} className="rounded border border-border bg-bg-base p-3">
-      <label className="mb-2 flex items-center gap-2 text-xs"><input type="checkbox" aria-label={`处理第${issue.paragraph}段问题`} checked={selected.includes(issue.id)} disabled={disabled} onChange={() => toggle(issue.id)} />本轮处理这个问题</label>
-      <p className="text-xs text-text-muted">第 {issue.paragraph} 段 · {issue.start}～{issue.end} · {issue.confidence === 'uncertain' ? '待作者判断' : '阅读建议'}</p>
-      <blockquote className="my-2 border-l-2 border-accent pl-2 text-xs">{issue.quote}</blockquote>
-      <p className="text-xs text-text-primary">{issue.reason}</p><p className="mt-1 text-xs text-text-secondary">{issue.suggestion}</p>
+      <label className="mb-2 flex items-start gap-2 text-xs"><input type="checkbox" className="mt-0.5 shrink-0" aria-label={q('chooseIssueAria', { paragraph: issue.paragraph })} checked={selected.includes(issue.id)} disabled={disabled} onChange={() => toggle(issue.id)} />{q('chooseIssue')}</label>
+      <p className="text-xs text-text-muted">{q('issuePosition', { paragraph: issue.paragraph, start: issue.start, end: issue.end })} · {q(issue.confidence === 'uncertain' ? 'uncertain' : 'advice')}</p>
+      <blockquote className="my-2 border-l-2 border-accent pl-2 text-xs"><Original>{issue.quote}</Original></blockquote>
+      <p className="text-xs text-text-primary"><Original>{issue.reason}</Original></p><p className="mt-1 text-xs text-text-secondary"><Original>{issue.suggestion}</Original></p>
     </section>)}
-    {!report.issues.length && <p className="text-xs text-text-muted">本次没有返回可定位的问题；这不等于整章无错。</p>}
+    {!report.issues.length && <p className="text-xs text-text-muted">{q('noIssues')}</p>}
   </div>
 }
 
 export function QualityRevisionScopeControls({ chapterText, extraParagraphs, protectedText, disabled, setExtraParagraphs, setProtectedText }: { chapterText: string; extraParagraphs: number[]; protectedText: string; disabled: boolean; setExtraParagraphs: (value: number[]) => void; setProtectedText: (value: string) => void }) {
+  const { lang } = useTranslation()
+  const q = (key: QualityReviewKey, params?: MessageParams) => displayQualityReview(lang, key, params)
   return <>
-    <details><summary className="cursor-pointer text-xs">选择其它可改段落</summary><div className="mt-2 max-h-40 space-y-1 overflow-y-auto">{chapterText.split('\n').filter(line => line.trim()).map((line, index) => <label key={index} className="flex gap-2 text-xs"><input type="checkbox" disabled={disabled} checked={extraParagraphs.includes(index + 1)} onChange={() => setExtraParagraphs(extraParagraphs.includes(index + 1) ? extraParagraphs.filter(item => item !== index + 1) : [...extraParagraphs, index + 1])} />第 {index + 1} 段：{line}</label>)}</div></details>
-    <label className="block text-xs">保护原句（可选，每行一句，须与原稿完全相同且只出现一次；修订后原样保留一次）<textarea aria-label="保护原句" className="mt-1 w-full rounded border border-border bg-bg-base p-2" value={protectedText} disabled={disabled} onChange={event => setProtectedText(event.target.value)} /></label>
+    <details className="min-w-0 break-words"><summary className="cursor-pointer text-xs">{q('extraParagraphs')}</summary><div className="mt-2 max-h-40 space-y-1 overflow-y-auto">{chapterText.split('\n').filter(line => line.trim()).map((line, index) => <label key={index} className="flex min-w-0 gap-2 text-xs"><input type="checkbox" className="shrink-0" disabled={disabled} checked={extraParagraphs.includes(index + 1)} onChange={() => setExtraParagraphs(extraParagraphs.includes(index + 1) ? extraParagraphs.filter(item => item !== index + 1) : [...extraParagraphs, index + 1])} /><span className="min-w-0">{q('paragraphPrefix', { paragraph: index + 1 })}<Original>{line}</Original></span></label>)}</div></details>
+    <label className="block min-w-0 break-words text-xs">{q('protectionHelp')}<textarea data-i18n-original-input="protected-original" aria-label={q('protectionAria')} className="mt-1 w-full min-w-0 max-w-full rounded border border-border bg-bg-base p-2" value={protectedText} disabled={disabled} onChange={event => setProtectedText(event.target.value)} /></label>
   </>
 }
 
-export function QualityRevisionComparisonView({ view, children }: { view: QualityRevisionViewV1; children?: ReactNode }) {
+export function QualityRevisionComparisonView({ view, children, verificationUnavailable }: { verificationUnavailable?: boolean; view: QualityRevisionViewV1; children?: ReactNode }) {
+  const { lang, t } = useTranslation()
+  const q = (key: QualityReviewKey, params?: MessageParams) => displayQualityReview(lang, key, params)
   const protectionBlocked = Boolean(view.protectionError) && !['completed', 'cancelled'].includes(view.state)
-  return <div data-testid="quality-revision-preview" className="mt-4 space-y-3 rounded border border-border p-3">
-    <p className="text-sm font-medium">修订前后对照</p>
-    <p role={protectionBlocked ? 'alert' : undefined} className={protectionBlocked ? 'text-xs text-warning' : 'text-xs text-text-muted'}>{view.state === 'completed' ? '已采纳，记录只读。' : view.state === 'cancelled' ? '已放弃，原稿保留。' : view.protectionError ? `${view.protectionError}预演结果只供查看。` : !view.current ? '原稿、资料或证据已变化，修订不能采纳。' : !view.candidate || view.state !== 'awaiting_confirmation' ? '复核未完成，预演结果只供查看；刷新不会重发。' : '复核已返回，最终是否采用由你判断。'}</p>
-    {view.draft.plan.authorRequest && <details className="text-xs"><summary className="cursor-pointer text-text-muted">这次修订使用的作者要求</summary><p className="mt-2 whitespace-pre-wrap">{view.draft.plan.authorRequest}</p></details>}
-    <div className="grid gap-3 md:grid-cols-2"><div><p className="text-xs text-text-muted">原稿</p><p className="whitespace-pre-wrap text-sm">{htmlToPlainText(view.draft.sourceHtml)}</p></div><div><p className="text-xs text-text-muted">修订稿</p><p className="whitespace-pre-wrap text-sm">{view.draft.outputText}</p></div></div>
-    {view.candidate?.qualityRevision?.recheck.outcomes.map(item => <p key={item.issueId} className="text-xs">{item.status === 'improved' ? '模型认为已有改善' : item.status === 'unchanged' ? '模型认为仍未解决' : '模型无法确定'}：{item.reason}<br />依据：“{item.quote}”</p>)}
-    {view.candidate?.qualityRevision?.recheck.review.issues.map(item => <p key={item.id} className="text-xs text-warning">复核建议：{item.reason} · “{item.quote}”</p>)}
+  const protectionIssue = protectionBlocked && Array.isArray(view.draft.plan.protectedQuotes)
+    && view.draft.plan.protectedQuotes.every(quote => typeof quote === 'string')
+    ? qualityRevisionProtectionIssueV1(view.draft.plan, view.draft.outputText) : null
+  // Historical exact reasons remain recognized without mutating the saved view.
+  // Any unrecognized diagnostic is shown only in an explicitly marked leaf.
+  const knownProtection = protectionIssue && view.protectionError === QUALITY_REVIEW_CATALOGS['zh-CN'][protectionIssue] ? protectionIssue : null
+  const status = view.state === 'completed' ? q('adopted') : view.state === 'cancelled' ? q('rejected')
+    : protectionBlocked ? knownProtection ? `${q(knownProtection)}${q('previewOnly')}` : q('unknownProtection')
+      : verificationUnavailable ? q('currentSourcesUnverified') : !view.current ? q('staleRevision') : !view.candidate || view.state !== 'awaiting_confirmation' ? q('recheckIncomplete') : q('recheckReady')
+  return <div data-testid="quality-revision-preview" className="mt-4 min-w-0 space-y-3 break-words rounded border border-border p-3">
+    <p className="text-sm font-medium">{q('comparison')}</p>
+    <p role={protectionBlocked ? 'alert' : undefined} className={protectionBlocked ? 'text-xs text-warning' : 'text-xs text-text-muted'}>{status}</p>
+    {protectionBlocked && !knownProtection && <details className="text-xs"><summary className="cursor-pointer">{t('startup.diagnostics')}</summary><pre data-i18n-original-diagnostic="quality-protection" className="whitespace-pre-wrap break-words">{view.protectionError}</pre></details>}
+    {view.draft.plan.authorRequest && <details className="text-xs"><summary className="cursor-pointer text-text-muted">{q('revisionAuthorRequest')}</summary><p className="mt-2 whitespace-pre-wrap"><Original>{view.draft.plan.authorRequest}</Original></p></details>}
+    <div className="grid min-w-0 gap-3 md:grid-cols-2"><div className="min-w-0"><p className="text-xs text-text-muted">{q('original')}</p><p className="whitespace-pre-wrap text-sm"><Original>{htmlToPlainText(view.draft.sourceHtml)}</Original></p></div><div className="min-w-0"><p className="text-xs text-text-muted">{q('revised')}</p><p className="whitespace-pre-wrap text-sm"><Original>{view.draft.outputText}</Original></p></div></div>
+    {view.candidate?.qualityRevision?.recheck.outcomes.map(item => <p key={item.issueId} className="text-xs">{q(item.status === 'improved' ? 'improved' : item.status === 'unchanged' ? 'unchanged' : 'outcomeUncertain')}{q('outcomeJoin')}<Original>{item.reason}</Original><br />{q('evidencePrefix')}{q('quoteOpen')}<Original>{item.quote}</Original>{q('quoteClose')}</p>)}
+    {view.candidate?.qualityRevision?.recheck.review.issues.map(item => <p key={item.id} className="text-xs text-warning">{q('recheckAdvice')}<Original>{item.reason}</Original> · {q('quoteOpen')}<Original>{item.quote}</Original>{q('quoteClose')}</p>)}
     {children}
   </div>
 }

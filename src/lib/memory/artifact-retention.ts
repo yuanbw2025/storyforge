@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ExactRunArtifactIdentityV1,
   ExactRunArtifactPruneReceiptV1,
@@ -33,7 +34,7 @@ export async function planExactArtifactRetentionV1(input: {
     .map(ref => key({ artifactKind: ref.artifactKind, contentHash: ref.contentHash })))
   const explicit = new Set((input.explicitTargets ?? []).map(key))
   if (input.mode === 'explicit-retention-prune' && explicit.size === 0) {
-    throw new Error('[artifact-retention] 显式裁剪必须指定 exact artifact')
+    throw new SfProjectCopyError("/source_931eafc5d8aac250f81568c0", '[artifact-retention] 显式裁剪必须指定 exact artifact')
   }
   const keep: ExactRunArtifactIdentityV1[] = []
   const prune: ExactRunArtifactPruneReceiptV1[] = []

@@ -1,3 +1,6 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
+import { createAcquisitionTextScanner } from './acquisition-text'
+import { createConsistencySystemFindingV1 } from './finding-messages'
 import Dexie, { type Transaction } from 'dexie'
 import type { Chapter, ItemLedgerEntry, OutlineNode } from '../types'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
@@ -133,15 +136,15 @@ export async function readProjectHeldItems(
   })
 }
 
-export function formatHeldItemsContext(items: HeldItemProjection[]): string {
+export function formatHeldItemsContext(items: HeldItemProjection[], t: RegisteredContextTranslator = translateRegisteredContextSource): string {
   if (!items.length) return ''
   return [
-    '【当前已持有物品(勿再写首次获得)】',
+    t('heldHeading'),
     ...items.slice(0, 80).map(item => {
       const latest = [...item.evidence]
         .sort((a, b) => (b.chapterId ?? 0) - (a.chapterId ?? 0) || b.createdAt - a.createdAt)[0]
-      const source = latest?.chapterTitle || (latest?.chapterId != null ? `章节#${latest.chapterId}` : '未绑定章节')
-      return `- ${item.heldByName ? `${item.heldByName}：` : ''}${item.itemName} ×${item.quantity}（已有记录，最近证据:${source}）`
+      const source = latest?.chapterTitle || (latest?.chapterId != null ? t('chapterFallback', { id: String(latest.chapterId) }) : t('unboundChapter'))
+      return t('heldRow', { holder: item.heldByName ? t('heldHolder', { holder: item.heldByName }) : '', item: item.itemName, quantity: String(item.quantity), source })
     }),
   ].join('\n')
 }
@@ -196,11 +199,12 @@ export function checkHeldItemAcquisition(
     ...heldItems.map(item => item.heldByName.trim()),
   ].filter(Boolean))
 
+  let scanner: ReturnType<typeof createAcquisitionTextScanner> | undefined
   for (const rawName of names) {
-    if (!rawName || rawName.length < 2) continue
+    if (!rawName) continue
     let index = generatedText.indexOf(rawName)
     while (index >= 0) {
-      if (hasNearbyGainTrigger(generatedText, index)) {
+      if (rawName.length >= 2 && hasNearbyGainTrigger(generatedText, index)) {
         const quote = findSentence(generatedText, index)
         const normalized = normalizeItemName(rawName)
         const holdersInQuote = [...characterNames].filter(name => quote.includes(name))
@@ -209,22 +213,38 @@ export function checkHeldItemAcquisition(
         if (held && quote && generatedText.includes(quote) && !seenQuotes.has(`${rawName}:${quote}`)) {
           seenQuotes.add(`${rawName}:${quote}`)
           const evidenceEntry = held.evidence[held.evidence.length - 1]
-          const evidenceQuote = `${held.itemName} ×${held.quantity}`
-          findings.push({
-            category: '物品持有连续性',
+          findings.push(createConsistencySystemFindingV1({
             severity: 'risk',
             quote,
             evidence: [{
               sourceType: 'canon',
               sourceId: evidenceEntry?.id ?? 0,
-              quote: evidenceQuote,
+              quote: '',
             }],
-            reason: `“${held.itemName}”在当前章之前已处于持有状态（持有人：${held.heldByName || '该角色'}），正文又把它写成获得/拿到/捡到，可能造成重复获得。`,
-            suggestion: '改为使用、确认、取出或提及该物品来源，避免再次写成首次获得。',
-          })
+          }, { kind: 'held-item', params: { itemName: held.itemName, holderName: held.heldByName || null, quantityText: String(held.quantity) } }))
         }
       }
       index = generatedText.indexOf(rawName, index + rawName.length)
+    }
+    // The original Chinese predicate/quotation path remains byte-compatible.
+    // Latin-language acquisition claims use word boundaries and original spans,
+    // without adding a second user language preference or rewriting input.
+    if (!/\p{Script=Latin}/u.test(generatedText)) continue
+    scanner ??= createAcquisitionTextScanner(generatedText, [...characterNames])
+    const activeScanner = scanner
+    for (const mention of activeScanner.mentions(rawName)) {
+      const subject = mention.subject
+      if (hasNearbyGainTrigger(generatedText, mention.start) || subject === null) continue
+      const candidates = (heldByNormalized.get(normalizeItemName(rawName)) ?? [])
+        .filter(item => subject === undefined || activeScanner.sameName(item.heldByName, subject))
+      if (candidates.length !== 1) continue
+      const held = candidates[0], quote = mention.quote
+      if (!quote || !generatedText.includes(quote) || seenQuotes.has(`${rawName}:${quote}`)) continue
+      seenQuotes.add(`${rawName}:${quote}`)
+      const entry = held.evidence[held.evidence.length - 1]
+      findings.push(createConsistencySystemFindingV1({
+        severity: 'risk', quote, evidence: [{ sourceType: 'canon', sourceId: entry?.id ?? 0, quote: '' }],
+      }, { kind: 'held-item', params: { itemName: held.itemName, holderName: held.heldByName || null, quantityText: String(held.quantity) } }))
     }
   }
 

@@ -1,3 +1,11 @@
+import { referenceDimensionLabel } from '../../i18n/reference-dimensions'
+import { renderProjectUiMessage } from '../../i18n/project-message-state'
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
  * Phase 28.2 — 结构化分析报告查看器
  *
@@ -71,7 +79,7 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
     analysisRunId: run.id!,
     aiConfig,
     onCommitted: handleCommitted,
-    onError: toast.error,
+    onError: message => toast.error({ render: renderProjectUiMessage(message) }),
   })
 
   useEffect(() => {
@@ -125,7 +133,7 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
     <div className="space-y-4" ref={contentRef}>
       {/* 顶部横向目录导航（原左侧竖栏移到上方，释放横向空间，便于阅读长分析内容） */}
       <div className="sticky top-0 z-10 -mx-0.5 px-0.5 py-2 bg-bg-base/85 backdrop-blur-sm border-b border-border flex flex-wrap items-center gap-1.5">
-        <span className="text-[10px] text-text-muted uppercase tracking-wider mr-0.5">目录</span>
+        <span className="text-[10px] text-text-muted uppercase tracking-wider mr-0.5"><SfProjectMessage3 id="/source_08dea40a54448a38774aa75c" /></span>
 
         {/* 总结区 */}
         {Object.keys(summaryMap).length > 0 && (
@@ -137,8 +145,7 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
             }}
             className="px-2 py-1 text-xs rounded-md border border-accent/30 hover:bg-accent/10 text-accent transition-colors whitespace-nowrap"
           >
-            📋 已读范围综合
-          </button>
+            <SfProjectMessage id="/source_ce0f89e1da3e12b4c7320ab4" /></button>
         )}
 
         {/* 角色区 */}
@@ -150,9 +157,7 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
               el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }}
             className="px-2 py-1 text-xs rounded-md border border-purple-400/30 hover:bg-purple-500/10 text-purple-400 transition-colors whitespace-nowrap"
-          >
-            👤 角色卡片{aiCharacters.length > 0 ? ` (${aiCharacters.length})` : ''}
-          </button>
+          ><SfProjectMessage id="/source_e7716bd6926e0acb8ac879e4" params={{p0: (aiCharacters.length > 0 ? ` (${aiCharacters.length})` : '')}} /></button>
         )}
 
         {/* 维度列表 */}
@@ -178,16 +183,13 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
           className={`px-2 py-1 text-xs rounded-md border transition-colors whitespace-nowrap ${
             view === 'chunks' ? 'bg-accent/10 text-accent border-accent/40' : 'border-border/60 hover:bg-bg-hover text-text-muted'
           }`}
-        >
-          📦 按分块查看 ({merged.totalChunks})
-        </button>
+        ><SfProjectMessage id="/source_2fe8104cb3ef6012d283bc6e" params={{p0: (merged.totalChunks)}} /></button>
       </div>
 
       {/* 内容区（全宽） */}
       <div className="space-y-4">
         <p className="text-xs text-text-muted">
-          分析只覆盖本版本提供的材料；块号是原文定位线索，不等于章节。综合总结需审查并采纳，引用创作时按预算选用完整方法，缺失材料与未核实解释不能当作作品事实。
-        </p>
+          <SfProjectMessage id="/source_6128e9f478cc87c0bfa97797" /></p>
         {/* 视图切换 + 总结按钮 */}
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex bg-bg-elevated rounded-lg p-0.5">
@@ -197,16 +199,14 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
                 view === 'merged' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
             >
-              合并视图
-            </button>
+              <SfProjectMessage id="/source_bf76bc4d4b04b8530af840e3" /></button>
             <button
               onClick={() => setView('chunks')}
               className={`px-3 py-1.5 text-xs rounded-md transition-colors ${
                 view === 'chunks' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
             >
-              分块视图
-            </button>
+              <SfProjectMessage id="/source_a3a8cfc973c1cccba761ea05" /></button>
           </div>
 
           {view === 'merged' && (
@@ -218,7 +218,7 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
               {derivedAI.summary.busy
                 ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 : <Sparkles className="w-3.5 h-3.5" />}
-              {derivedAI.summary.busy ? '生成中…' : summaryJSON ? '重新生成综合候选' : 'AI 已读范围综合'}
+              {derivedAI.summary.busy ? <SfProjectMessage3 id="/source_af40633a3e415f3494abef31" /> : summaryJSON ? <SfProjectMessage2 id="/source_6f109675b86730968f126033" /> : <SfProjectMessage2 id="/source_4d6e57ce80a126a4588b475a" />}
             </button>
           )}
         </div>
@@ -273,8 +273,10 @@ function ReferenceDerivedCandidatePanel({
   onRetry: () => void
   onAbandon: () => void
 }) {
+  const { lang } = useSfHelperLocale()
+
   if (!lane.candidate && lane.unsafeRunId == null && !lane.message) return null
-  const label = mode === 'summary' ? '已读范围综合' : '角色卡聚合'
+  const label = mode === 'summary' ? getSfHelperCopy().text("/source_6dc3f863ceff95f51ea09dab") : getSfHelperCopy().text("/source_614bec60246ddf93314a2c7b")
   let preview: unknown = null
   try { preview = lane.candidate ? JSON.parse(lane.candidate.resultJson) : null } catch { /* verified runner owns parsing */ }
 
@@ -285,21 +287,21 @@ function ReferenceDerivedCandidatePanel({
     >
       <div className="flex items-center gap-2">
         <Sparkles className="w-4 h-4 text-amber-400" />
-        <h3 className="text-sm font-medium text-text-primary">{label}持久候选</h3>
-        {lane.candidate && <span className="text-[10px] text-text-muted">Run #{lane.runId}</span>}
+        <h3 className="text-sm font-medium text-text-primary"><SfProjectMessage id="/source_810443fd8e793382ec2f704b" params={{p0: (label)}} /></h3>
+        {lane.candidate && <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_232a9db3b39e2de488ccfa77" params={{p0: (lane.runId)}} /></span>}
       </div>
       {lane.message && <p className="text-xs text-text-muted">{lane.message}</p>}
       {lane.unsafeRunId != null && (
         <div className="flex items-start gap-2 text-xs text-amber-300">
           <AlertTriangle className="w-4 h-4 shrink-0" />
-          <span>模型结果是否返回无法判定；系统不会自动重试，以免产生双调用。</span>
+          <span><SfProjectMessage id="/source_d2429ae7ebf30d81e9129c63" /></span>
         </div>
       )}
       {lane.candidate && mode === 'summary' && Boolean(preview) && typeof preview === 'object' && !Array.isArray(preview) && (
         <div className="space-y-2 max-h-72 overflow-y-auto">
           {Object.entries(preview as Record<string, unknown>).map(([key, value]) => (
             <div key={key} className="rounded-lg border border-border/40 bg-bg-surface p-2">
-              <div className="text-[10px] text-amber-400 mb-1">{DIMENSION_LABELS[key as AnalysisDimension] ?? key}</div>
+              <div className="text-[10px] text-amber-400 mb-1">{Object.prototype.hasOwnProperty.call(DIMENSION_LABELS, key) ? referenceDimensionLabel(lang, key as AnalysisDimension) : key}</div>
               <p className="text-xs text-text-primary whitespace-pre-wrap">{String(value)}</p>
             </div>
           ))}
@@ -317,9 +319,7 @@ function ReferenceDerivedCandidatePanel({
             onClick={onAbandon}
             disabled={lane.busy}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded border border-amber-400/40 text-amber-300 disabled:opacity-50"
-          >
-            <X className="w-3.5 h-3.5" /> 放弃不可判定运行
-          </button>
+          ><SfProjectMessage id="/source_d85193f72c573a6518d99cb7" params={{p0: (<X className="w-3.5 h-3.5" />)}} /></button>
         )}
         {lane.candidate && !lane.adoptionPending && (
           <>
@@ -328,17 +328,13 @@ function ReferenceDerivedCandidatePanel({
               onClick={onReject}
               disabled={lane.busy}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded border border-border text-text-muted disabled:opacity-50"
-            >
-              <X className="w-3.5 h-3.5" /> 拒绝
-            </button>
+            ><SfProjectMessage id="/source_d8a2f54e2b38325e80e91713" params={{p0: (<X className="w-3.5 h-3.5" />)}} /></button>
             <button
               type="button"
               onClick={onRetry}
               disabled={lane.busy}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded border border-border text-text-secondary disabled:opacity-50"
-            >
-              <RotateCcw className="w-3.5 h-3.5" /> 重试
-            </button>
+            ><SfProjectMessage id="/source_2e1d0930bcfbbafbb327df4a" params={{p0: (<RotateCcw className="w-3.5 h-3.5" />)}} /></button>
           </>
         )}
         {lane.candidate && (
@@ -349,7 +345,7 @@ function ReferenceDerivedCandidatePanel({
             className="inline-flex items-center gap-1 px-3 py-1 text-xs rounded bg-accent text-white disabled:opacity-50"
           >
             {lane.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-            {lane.adoptionPending ? '继续确认' : '确认写入'}
+            {lane.adoptionPending ? <SfProjectMessage2 id="/source_9907489e098322f3404215b5" /> : <SfProjectMessage4 id="/source_f5b25a2f1e5d6ea20ea51453" />}
           </button>
         )}
       </div>
@@ -377,10 +373,7 @@ function MergedView({
       {/* AI 已读范围综合 */}
       {hasSummary && (
         <div id="section-summary" className="rounded-xl border border-accent/30 bg-accent/5 p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-accent flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4" />
-            AI 已读范围综合
-          </h3>
+          <h3 className="text-sm font-semibold text-accent flex items-center gap-1.5"><SfProjectMessage id="/source_d4b4c41d3a8c92a3aa519713" params={{p0: (<Sparkles className="w-4 h-4" />)}} /></h3>
           <div className="space-y-2">
             {merged.dimensions
               .filter(d => summaryMap[d.dimension])
@@ -402,10 +395,7 @@ function MergedView({
       {(aiCharacters.length > 0 || hasCharacterCraft) && (
         <div id="section-characters" className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-sm font-semibold text-purple-400 flex items-center gap-1.5">
-              <Users2 className="w-4 h-4" />
-              角色分析（AI 聚合去重）
-            </h3>
+            <h3 className="text-sm font-semibold text-purple-400 flex items-center gap-1.5"><SfProjectMessage id="/source_9624494fdfcfeea61c8c500d" params={{p0: (<Users2 className="w-4 h-4" />)}} /></h3>
             {hasCharacterCraft && (
               <button
                 onClick={onAggregate}
@@ -413,10 +403,10 @@ function MergedView({
                 className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-purple-400/30 text-purple-400 hover:bg-purple-500/10 transition disabled:opacity-50"
               >
                 {aggregating
-                  ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> 整理中…</>
+                  ? <><SfProjectMessage id="/source_e510aca2af6b6f28eac2b2fc" params={{p0: (<Loader2 className="w-3.5 h-3.5 animate-spin" />)}} /></>
                   : aggregatePending
-                    ? <><Sparkles className="w-3.5 h-3.5" /> 候选待确认</>
-                  : <><Sparkles className="w-3.5 h-3.5" /> {aiCharacters.length > 0 ? '重新整理角色卡' : 'AI 整理角色卡'}</>}
+                    ? <><SfProjectMessage id="/source_53b58d61dfed90c988e04999" params={{p0: (<Sparkles className="w-3.5 h-3.5" />)}} /></>
+                  : <><Sparkles className="w-3.5 h-3.5" /> {aiCharacters.length > 0 ? <SfProjectMessage2 id="/source_2951c88f7a76215c1c73a221" /> : <SfProjectMessage2 id="/source_5e9b1f4c50842e143e6a685b" />}</>}
               </button>
             )}
           </div>
@@ -428,8 +418,7 @@ function MergedView({
             </div>
           ) : (
             <p className="text-xs text-text-muted leading-relaxed rounded-lg border border-dashed border-purple-400/20 bg-bg-surface px-3 py-2.5">
-              点击「AI 整理角色卡」，让 AI 阅读所有分块的人物塑造分析，自动归并同一角色（含不同称呼）并去重，生成干净的角色清单。
-            </p>
+              <SfProjectMessage id="/source_8d4f0f71791069171010f220" /></p>
           )}
         </div>
       )}
@@ -445,6 +434,7 @@ function MergedView({
 }
 
 function DimensionSection({ dim }: { dim: MergedDimension }) {
+  const { lang } = useSfHelperLocale()
   const [expanded, setExpanded] = useState(true)
   const [showAll, setShowAll] = useState(false)
   const displayItems = showAll ? dim.items : dim.items.slice(0, 5)
@@ -458,9 +448,9 @@ function DimensionSection({ dim }: { dim: MergedDimension }) {
       >
         {expanded ? <ChevronDown className="w-4 h-4 text-text-muted" /> : <ChevronRight className="w-4 h-4 text-text-muted" />}
         <span className={`text-sm font-semibold ${DIM_COLORS[dim.dimension] || 'text-text-primary'}`}>
-          {dim.label}
+          {referenceDimensionLabel(lang, dim.dimension)}
         </span>
-        <span className="text-xs text-text-muted ml-auto">{dim.items.length} 条</span>
+        <span className="text-xs text-text-muted ml-auto"><SfProjectMessage id="/source_9c36867c2b56304c7c69aa03" params={{p0: (dim.items.length)}} /></span>
       </button>
 
       {expanded && (
@@ -477,17 +467,14 @@ function DimensionSection({ dim }: { dim: MergedDimension }) {
             <button
               onClick={() => setShowAll(true)}
               className="text-xs text-accent hover:underline"
-            >
-              展开剩余 {dim.items.length - 5} 条…
-            </button>
+            ><SfProjectMessage id="/source_0d9127132f4fb86c8b7d87db" params={{p0: (dim.items.length - 5)}} /></button>
           )}
           {showAll && hasMore && (
             <button
               onClick={() => setShowAll(false)}
               className="text-xs text-text-muted hover:text-text-primary"
             >
-              收起
-            </button>
+              <SfProjectMessage3 id="/source_7f524904aed1e1dcd37a819a" /></button>
           )}
         </div>
       )}
@@ -530,6 +517,7 @@ function AICharacterCard({ card }: { card: AIMergedCharacter }) {
 // ── 分块视图 ─────────────────────────────────────────────────
 
 function ChunkListView({ chunks, isHistorical }: { chunks: ReferenceChunkAnalysis[]; isHistorical: boolean }) {
+  const { lang } = useSfHelperLocale()
   const sorted = useMemo(() => [...chunks].sort((a, b) => a.chunkIndex - b.chunkIndex), [chunks])
   const [selectedChunk, setSelectedChunk] = useState(0)
 
@@ -547,7 +535,7 @@ function ChunkListView({ chunks, isHistorical }: { chunks: ReferenceChunkAnalysi
     <div className="space-y-3">
       {/* 块选择器 */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs text-text-muted">分块：</span>
+        <span className="text-xs text-text-muted"><SfProjectMessage id="/source_6841927d520fef3323bb6dc0" /></span>
         <div className="flex flex-wrap gap-1">
           {sorted.map((c, i) => (
             <button
@@ -559,7 +547,7 @@ function ChunkListView({ chunks, isHistorical }: { chunks: ReferenceChunkAnalysi
                   : 'bg-bg-elevated text-text-muted hover:text-text-secondary'
               }`}
             >
-              {c.label || `块 ${i + 1}`}
+              {c.label || <SfProjectMessage2 id="/source_6fb0b768c3ca4e8e8b63ccc4" params={{p0: (`${(i + 1)}`)}} />}
             </button>
           ))}
         </div>
@@ -575,7 +563,7 @@ function ChunkListView({ chunks, isHistorical }: { chunks: ReferenceChunkAnalysi
             <div key={dim} className="border border-border/40 rounded-lg overflow-hidden">
               <div className="px-3 py-2">
                 <span className={`text-xs font-medium ${DIM_COLORS[dim] || 'text-text-muted'}`}>
-                  {DIMENSION_LABELS[dim]}
+                  {referenceDimensionLabel(lang, dim)}
                 </span>
               </div>
               <div className="px-3 pb-3 text-sm text-text-primary leading-relaxed whitespace-pre-wrap">
@@ -589,7 +577,7 @@ function ChunkListView({ chunks, isHistorical }: { chunks: ReferenceChunkAnalysi
       {/* 精彩片段 */}
       {chunk.rawExcerpt && (
         <div className="border border-border/40 rounded-lg p-3">
-          <h4 className="text-xs font-medium text-text-muted mb-1.5">精彩片段引用</h4>
+          <h4 className="text-xs font-medium text-text-muted mb-1.5"><SfProjectMessage id="/source_449e2571ac54bba9b071ef46" /></h4>
           <div className="text-sm text-text-secondary italic leading-relaxed whitespace-pre-wrap">
             {chunk.rawExcerpt}
           </div>

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {InteractionContextWindow} from './runtime'
 import type {ChatPlayerDecisionHandoffV1} from './control-handoff-contract'
@@ -15,7 +16,7 @@ export interface ChatPlayerAcknowledgementHandoffV1 extends Omit<ChatPlayerDecis
   version: 4
 }
 
-function fail(): never {throw new Error('[chat-player-acknowledgement] 缺少本轮尚未承接、共同可见的真实玩家回应')}
+function fail(): never {throw new SfProjectCopyError("/source_52c3d55307ed00fd94608e96", '[chat-player-acknowledgement] 缺少本轮尚未承接、共同可见的真实玩家回应')}
 
 /** Structural eligibility only; acknowledgement, ambiguity, unanswered
  * questions and remaining autonomous directions require independent review. */

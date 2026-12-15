@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import type { MasterAgentPlan } from './orchestrator'
 import { hashMasterAgentPlanV1, parseMasterAgentPlanV1, restoreMasterAgentCandidatesV1 } from './run/master-durable'
@@ -11,7 +12,7 @@ export function splitLongformPlanAtChapterV1(input: MasterAgentPlan): { current:
   const pending = [...plan.tasks]
   while (pending.length) {
     const index = pending.findIndex(task => task.dependsOn.every(id => sorted.some(row => row.id === id)))
-    if (index < 0) throw new Error('创作计划依赖无法排序。')
+    if (index < 0) throw new SfProjectCopyError("/source_579e0ca6f2183a9ff7f02add", '创作计划依赖无法排序。')
     sorted.push(pending.splice(index, 1)[0])
   }
   const firstProse = sorted.findIndex(task => task.agentId === 'prose')

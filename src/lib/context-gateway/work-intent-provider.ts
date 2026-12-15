@@ -1,46 +1,57 @@
+import Dexie from 'dexie'
 import { keepIntegrityReadAlive } from '../db/transaction-integrity'
 import { estimateTokens } from '../ai/context-budget'
-import { buildGenreConstraintContext } from '../ai/genre-metadata'
-import { buildStylePromptInjection } from '../ai/writing-styles'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import type { ContextResourceProviderV1, ContextResourceDescriptorV1, ContextSourceRefV1, FrozenResourceScopeV1 } from '../registry/types'
 import type { Work } from '../types'
+import type { LangCode } from '../../i18n/catalog'
+import { RegisteredContextError } from '../../i18n/registered-context-error'
+import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context-service'
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
+import { buildWorkIntentText, prepareWorkIntentLocale, workIntentTranslator, WORK_INTENT_PRESENTATION_VERSION } from '../../i18n/work-intent'
+import { prepareCanonContextLocale } from '../../i18n/canon-context'
 import { canonScopeFingerprintV1 } from './canon-provider'
+import { createResourcePresentationMetadataV1, createResourcePresentationReadV1, type ResourcePresentationBodiesV1 } from './resource-presentation'
 
 const SOURCE_KEY = 'workAuthoringIntent'
 const PROVIDER_VERSION = 'work-authoring-intent-v2'
 const FIELDS = ['title', 'description', 'genres', 'customGenre', 'writingStyleId'] as const
 const exact = (value: unknown) => value == null ? '' : typeof value === 'string' ? value : JSON.stringify(value)
 
-export function workAuthoringIntentResourceKeyV1(work: Pick<Work, 'code'>): string {
-  if (!work.code?.trim()) throw new Error('作品意图缺少稳定 Work code。')
+export function workAuthoringIntentResourceKeyV1(work: Pick<Work, 'code'>, t: RegisteredContextTranslator = translateRegisteredContextSource): string {
+  if (!work.code?.trim()) throw new RegisteredContextError(t, 'errorWorkIntentMissingCode')
   return `work-intent:${encodeURIComponent(work.code)}`
 }
 
-async function projection(scope: FrozenResourceScopeV1) {
-  await canonScopeFingerprintV1(scope)
+function localizedOperation<I extends { locale?: LangCode }, O>(operation: (input: I, locale: LangCode, t: RegisteredContextTranslator) => Promise<O>): (input: I) => Promise<O> {
+  return async input => {
+    const captured = structuredClone(input), locale = captured.locale ?? 'zh-CN'
+    if (locale !== 'zh-CN' && !Dexie.currentTransaction) {
+      await prepareCanonContextLocale(locale)
+      await prepareRegisteredContextLocale(locale)
+      await prepareWorkIntentLocale(locale)
+    }
+    // A cold transactional read must fail before reading data, without waiting
+    // for an import or keeping an entire DB operation alive.
+    workIntentTranslator(locale)
+    return operation(captured, locale, registeredContextTranslator(locale))
+  }
+}
+
+async function projection(scope: FrozenResourceScopeV1, locale: LangCode, t: RegisteredContextTranslator) {
+  await canonScopeFingerprintV1(scope, locale)
   const work = await db.works.get(scope.workId!)
-  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('作品意图不属于当前 Work。')
+  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new RegisteredContextError(t, 'errorWorkIntentOwner')
   const sourceRefs: ContextSourceRefV1[] = await keepIntegrityReadAlive(Promise.all(FIELDS.map(async field => ({
     table: 'works', recordId: work.id!, field, revision: work.updatedAt,
     contentHash: await sha256Text(exact(work[field])),
   }))))
-  const content = [
-    '【作者确认的作品意图与文风】这些是当前作品的写作偏好，不是已发生的故事事实。',
-    `作品：${work.title}`,
-    ...(work.description ? [`简介与创作方向：${work.description}`] : []),
-    `题材：${work.genres.join('、')}${work.customGenre ? `；自定义题材：${work.customGenre}` : ''}`,
-    buildGenreConstraintContext(work.genres),
-    work.writingStyleId ? buildStylePromptInjection(work.writingStyleId) : '',
-    '优先采用本轮作者要求和已确认创作规则；文风画像、题材建议与预设用于辅助表达，不能强制固定情节配比、奖励、冲突或结尾。',
-    '文风示例只供句式、节奏和声音参考，不把示例的人物、事件或未来结果搬进本章。',
-  ].filter(Boolean).join('\n\n')
-  const summary = `作品《${work.title}》；题材 ${work.genres.join('、')}；文风 ${work.writingStyleId || '由创作规则与作者要求决定'}`
+  const { content, summary, title } = buildWorkIntentText(work)
   const descriptor: ContextResourceDescriptorV1 = {
-    version: 1, sourceKey: SOURCE_KEY, resourceKey: workAuthoringIntentResourceKeyV1(work), kind: 'reference',
-    title: `作品意图 · ${work.title}`, shortSummary: summary.slice(0, 300), authority: 'confirmed-evidence',
+    version: 1, sourceKey: SOURCE_KEY, resourceKey: workAuthoringIntentResourceKeyV1(work, t), kind: 'reference',
+    title, shortSummary: summary.slice(0, 300), authority: 'confirmed-evidence',
     contentRevision: work.updatedAt, contentHash: await keepIntegrityReadAlive(sha256Text(content)),
     policyRevision: 1, policyHash: await keepIntegrityReadAlive(hashCanonicalValue({ sourceKey: SOURCE_KEY, providerVersion: PROVIDER_VERSION, fields: FIELDS })),
     scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId },
@@ -48,46 +59,61 @@ async function projection(scope: FrozenResourceScopeV1) {
     tokenEstimate: { index: estimateTokens(summary.slice(0, 300)), summary: estimateTokens(summary.slice(0, 300)), focused: estimateTokens(content), full: estimateTokens(content), original: estimateTokens(content) },
     availableDepths: ['index', 'summary', 'focused', 'full', 'original'], priority: 'normal',
   }
-  return { work, descriptor, content }
+  let display: ResourcePresentationBodiesV1 | undefined
+  if (locale !== 'zh-CN') {
+    const native = buildWorkIntentText(work, locale), shortSummary = native.summary.slice(0, 300)
+    display = { index: shortSummary, summary: shortSummary, focused: native.content, full: native.content }
+    descriptor.presentation = await keepIntegrityReadAlive(createResourcePresentationMetadataV1(descriptor, {
+      locale, catalogVersion: WORK_INTENT_PRESENTATION_VERSION, title: native.title, shortSummary, bodies: display,
+    }))
+  }
+  return { work, descriptor, content, display }
 }
 
-async function page(input: Parameters<ContextResourceProviderV1['listMetadata']>[0], query?: string) {
-  if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > 100 || input.cursor != null) throw new Error('作品意图目录参数无效。')
-  const { descriptor } = await projection(input.scope)
-  const items = (!input.kinds || input.kinds.includes('reference'))
-    && (!query || `${descriptor.title}\n${descriptor.shortSummary}`.includes(query)) ? [descriptor] : []
-  return { version: 1 as const, items, nextCursor: null, scopeFingerprint: await canonScopeFingerprintV1(input.scope) }
+async function page(input: Parameters<ContextResourceProviderV1['listMetadata']>[0], locale: LangCode, t: RegisteredContextTranslator, query?: string) {
+  if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > 100 || input.cursor != null) throw new RegisteredContextError(t, 'errorWorkIntentCatalog')
+  const { descriptor } = await projection(input.scope, locale, t)
+  const searchable = `${descriptor.title}\n${descriptor.shortSummary}${descriptor.presentation ? `\n${descriptor.presentation.title}\n${descriptor.presentation.shortSummary}` : ''}`
+  const items = (!input.kinds || input.kinds.includes('reference')) && (!query || searchable.includes(query)) ? [descriptor] : []
+  return { version: 1 as const, items, nextCursor: null, scopeFingerprint: await canonScopeFingerprintV1(input.scope, locale) }
 }
 
-function assertBudget(_content: string, maxTokens: number): void {
+function assertBudget(_content: string, maxTokens: number, t: RegisteredContextTranslator): void {
   if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) {
-    throw new Error('作品意图或文风超出本轮完整读取预算，已拒绝截断。')
+    throw new RegisteredContextError(t, 'errorWorkIntentBudget')
   }
 }
 
 export const WORK_AUTHORING_INTENT_PROVIDER_V1: ContextResourceProviderV1 = {
   version: 'context-resource-provider-v1', providerId: 'work-authoring-intent', providerVersion: PROVIDER_VERSION,
   normalizationVersion: PROVIDER_VERSION, kinds: ['reference'], fingerprint: canonScopeFingerprintV1,
-  listMetadata: input => page(input), searchMetadata: input => page(input, input.query),
-  read: async input => {
-    const { descriptor, content } = await projection(input.scope)
-    if (input.resourceKey !== descriptor.resourceKey) throw new Error('作品意图资源越界或已经失效。')
+  listMetadata: localizedOperation((input: Parameters<ContextResourceProviderV1['listMetadata']>[0], locale, t) => page(input, locale, t)),
+  searchMetadata: localizedOperation((input: Parameters<ContextResourceProviderV1['searchMetadata']>[0], locale, t) => page(input, locale, t, input.query)),
+  read: localizedOperation(async (input: Parameters<ContextResourceProviderV1['read']>[0], locale, t) => {
+    const { descriptor, content, display } = await projection(input.scope, locale, t)
+    if (input.resourceKey !== descriptor.resourceKey) throw new RegisteredContextError(t, 'errorWorkIntentResource')
+    // Canonical bytes retain their historical hashes. Only the actual delivered
+    // native body settles the language-specific budget; full reads never truncate.
     const text = ['index', 'summary'].includes(input.depth) ? descriptor.shortSummary : content
-    assertBudget(text, input.maxTokens)
-    return { version: 1, descriptor, depth: input.depth, content: text, contentHash: await sha256Text(text), tokenCount: estimateTokens(text), sourceRefs: descriptor.sourceRefs }
-  },
-  readOriginal: async input => {
-    const { work, descriptor } = await projection(input.scope)
+    const bodies = display
+    assertBudget(bodies ? bodies[input.depth] : text, input.maxTokens, t)
+    const read = { version: 1 as const, descriptor, depth: input.depth, content: text, contentHash: await keepIntegrityReadAlive(sha256Text(text)), tokenCount: estimateTokens(text), sourceRefs: descriptor.sourceRefs }
+    return bodies ? { ...read, presentation: await keepIntegrityReadAlive(createResourcePresentationReadV1(read, bodies, '', input.maxTokens)) } : read
+  }),
+  readOriginal: localizedOperation(async (input: Parameters<ContextResourceProviderV1['readOriginal']>[0], locale, t) => {
+    const { work, descriptor } = await projection(input.scope, locale, t)
     const ref = descriptor.sourceRefs.find(ref => ref.table === input.sourceRef.table && ref.recordId === input.sourceRef.recordId && ref.field === input.sourceRef.field)
     if (input.resourceKey !== descriptor.resourceKey || !ref || input.sourceRef.anchor
-      || ref.revision !== input.sourceRef.revision || ref.contentHash !== input.sourceRef.contentHash) throw new Error('作品意图原文来源越界或已经失效。')
+      || ref.revision !== input.sourceRef.revision || ref.contentHash !== input.sourceRef.contentHash) throw new RegisteredContextError(t, 'errorWorkIntentOriginal')
     const content = exact(work[ref.field as typeof FIELDS[number]])
-    assertBudget(content, input.maxTokens)
-    return { version: 1, descriptor, sourceRef: ref, content, contentHash: await sha256Text(content), tokenCount: estimateTokens(content) }
-  },
+    assertBudget(content, input.maxTokens, t)
+    return { version: 1, descriptor, sourceRef: ref, content, contentHash: await keepIntegrityReadAlive(sha256Text(content)), tokenCount: estimateTokens(content) }
+  }),
 }
 
-/** Ordinary registered reads and resource reads use this same Work projection. */
-export async function readWorkAuthoringIntentV1(scope: FrozenResourceScopeV1): Promise<string> {
-  return (await projection(scope)).content
-}
+/** Ordinary registered reads and resource reads share the same verified row. */
+export const readWorkAuthoringIntentV1 = (scope: FrozenResourceScopeV1, locale?: LangCode): Promise<string> =>
+  localizedOperation(async (input: { scope: FrozenResourceScopeV1; locale?: LangCode }, captured, t) => {
+    const result = await projection(input.scope, captured, t)
+    return result.display?.full ?? result.content
+  })({ scope, locale })

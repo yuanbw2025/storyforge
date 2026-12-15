@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Project, WorkspacePurpose } from '../types'
 
 /** Public identifier primitive used only when a workspace creates/promotes a shareable World. */
@@ -37,5 +38,5 @@ export function effectiveWorkspacePurpose(project: Project): WorkspacePurpose {
   if (project.workspacePurpose === 'independent-work' || project.workspacePurpose === 'world-engine') {
     return project.workspacePurpose
   }
-  throw new Error('本地工作区缺少明确产品用途')
+  throw new SfProjectCopyError("/source_80e02d2e4558272d338b87ba", '本地工作区缺少明确产品用途')
 }

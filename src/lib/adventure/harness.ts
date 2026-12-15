@@ -1,3 +1,7 @@
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Transaction } from 'dexie'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { ModelDispatchGuardRejectedV1, modelDispatchWasCancelledV1 } from '../ai/codex-transport'
@@ -79,23 +83,23 @@ export type AdventureRuntimeCandidateV1 = AdventureIntentCandidateV1 | Adventure
 
 type RunAI = (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
 
-function fail(message: string): never { throw new Error(`[adventure-harness] ${message}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_49bbdefc868f0f3a0d734b82", `[adventure-harness] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(value).length !== keys.length || Object.keys(value).some(key => !keys.includes(key))) {
-    fail(`${label}字段不在允许闭集`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
-function text(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== 'string' || !value.trim() || value.trim().length > maximum) fail(`${label}无效`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > maximum) fail(((sfDetailP03)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP03}无效`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value.trim()
 }
-function stableKey(value: unknown, label: string): string {
+function stableKey(value: unknown, label: string | SfProjectCopyFragment): string {
   const result = text(value, label, 160)
-  if (!/^[a-zA-Z0-9._:-]+$/.test(result)) fail(`${label}不是稳定 key`)
+  if (!/^[a-zA-Z0-9._:-]+$/.test(result)) fail(((sfDetailP04)=>new SfProjectCopyText("/source_9032db5229ca64e2495eeb1b",`${sfDetailP04}不是稳定 key`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return result
 }
 function escapeRawJsonStringControls(source: string): string {
@@ -133,8 +137,8 @@ function escapeRawJsonStringControls(source: string): string {
 }
 function parseJson(output: string): Record<string, unknown> {
   const source = output.trim().replace(/^\uFEFF/, '')
-  if (!source) fail('模型输出为空')
-  try { return record(JSON.parse(source), '模型输出') } catch (error) {
+  if (!source) fail(new SfProjectCopyText("/source_0262618bc0147a1b49a6a703",'模型输出为空'))
+  try { return record(JSON.parse(source), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出')) } catch (error) {
     if (!(error instanceof SyntaxError)) throw error
   }
 
@@ -180,10 +184,10 @@ function parseJson(output: string): Record<string, unknown> {
     }
   }
   if (inString || objectDepth !== 0 || arrayDepth !== 0 || malformed || spans.length !== 1) {
-    fail('模型输出必须只包含一个完整 JSON 对象')
+    fail(new SfProjectCopyText("/source_1df0c7ca183598f1dcdb855e",'模型输出必须只包含一个完整 JSON 对象'))
   }
   const candidate = source.slice(spans[0].start, spans[0].end)
-  try { return record(JSON.parse(candidate), '模型输出') } catch (error) {
+  try { return record(JSON.parse(candidate), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出')) } catch (error) {
     if (!(error instanceof SyntaxError)) throw error
   }
   // A few OpenAI-compatible transports stream literal line breaks inside an
@@ -191,43 +195,43 @@ function parseJson(output: string): Record<string, unknown> {
   // the exact prose while keeping structural recovery deliberately narrow.
   const controlsEscaped = escapeRawJsonStringControls(candidate)
   if (controlsEscaped !== candidate) {
-    try { return record(JSON.parse(controlsEscaped), '模型输出') } catch (error) {
+    try { return record(JSON.parse(controlsEscaped), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出')) } catch (error) {
       if (!(error instanceof SyntaxError)) throw error
     }
   }
-  fail('模型输出不是有效 JSON')
+  fail(new SfProjectCopyText("/source_0da4757c3fa05b53ee75a53d",'模型输出不是有效 JSON'))
 }
 
-function messages(skillId: AdventureRuntimeSkillIdV1, objective: string, context: string): ChatMessage[] {
+function messages(copy: ReturnType<typeof getProjectCopy>, skillId: AdventureRuntimeSkillIdV1, objective: string, context: string): ChatMessage[] {
   const schema = skillId === 'prose.adventure-intent-parser'
     ? '{"kind":"adventure-intent","actionKey":"...","rationale":"...","requiresConfirmation":true}'
     : '{"kind":"adventure-result","narrative":"...","evidenceEventSequences":[1]}'
   return [{
     role: 'system',
     content: [
-      '你是 StoryForge 受治理的文字冒险运行时候选生成器。',
+      copy.text('/source_2c25eae1c7f8eed967cbd6cb'),
       skillId === 'prose.adventure-intent-parser'
-        ? '只能从上下文的【允许输出的 actionKey JSON】数组中逐字复制一个 actionKey；数组外的 Narrative choice、地点、物品或推测 key 均不得输出。不得创造行动或结果。'
-        : '只能润色最近已发生行动的结果；evidenceEventSequences 只能从上下文的【允许引用的冒险事件序号 JSON】数组中逐字复制至少一个整数；不得改变判定、物品、资源、任务、地点或 Narrative 状态。',
-      `只输出严格 JSON，不要 Markdown、解释或额外字段：${schema}`,
+        ? copy.text('/source_91905cb1064094ea729f0d82')
+        : copy.text('/source_b21950419a31c35de535cc2f'),
+      copy.text('/source_228ac61a1b49456e9c15c8e9', { p0: schema }),
     ].join('\n'),
-  }, { role: 'user', content: `【目标】${objective}\n\n${context}` }]
+  }, { role: 'user', content: copy.text('/source_d536125c21b5c827c0473e16', { p0: objective, p1: context }) }]
 }
 
 async function resolveIntentRuntimeBindingV1(candidate: AdventureIntentCandidateV1): Promise<{
   narrativeChoiceKey: string | null
 }> {
   const session = await db.productRuntimeSessions.get(candidate.productRuntimeSessionId)
-  if (!session || session.worldId == null || session.workId == null) fail('自由输入候选的运行实例已失效')
+  if (!session || session.worldId == null || session.workId == null) fail(new SfProjectCopyText("/source_582eeec3996be3a4a93e44be",'自由输入候选的运行实例已失效'))
   const playable = await verifyProductRuntimeSessionSourceV1({
     scope: { projectId: session.projectId, worldId: session.worldId, workId: session.workId },
     session,
   })
   if ((playable.runtimePackage.productType !== 'text-adventure'
       && playable.runtimePackage.productType !== 'text-open-world')
-    || !playable.runtimePackage.adventure) fail('自由输入候选的冻结冒险包已失效')
+    || !playable.runtimePackage.adventure) fail(new SfProjectCopyText("/source_81e7e9682e0af07eeb12663f",'自由输入候选的冻结冒险包已失效'))
   const action = playable.runtimePackage.adventure.actions.find(item => item.key === candidate.actionKey)
-  if (!action) fail('自由输入候选引用了未登记行动')
+  if (!action) fail(new SfProjectCopyText("/source_0eda4186a29707699415e507",'自由输入候选引用了未登记行动'))
   const narrativeChoiceKey = action.narrativeChoiceKey
     && playable.runtimePackage.narrative.choices.some(choice => (
       choice.choiceKey === action.narrativeChoiceKey
@@ -292,28 +296,28 @@ function parseDraft(skillId: AdventureRuntimeSkillIdV1, output: string):
   | Omit<AdventureNarrationCandidateV1, keyof AdventureRuntimeCandidateBaseV1> {
   const row = parseJson(output)
   if (skillId === 'prose.adventure-intent-parser') {
-    exact(row, ['kind', 'actionKey', 'rationale', 'requiresConfirmation'], '行动映射')
-    if (row.kind !== 'adventure-intent' || typeof row.requiresConfirmation !== 'boolean') fail('行动映射输出无效')
+    exact(row, ['kind', 'actionKey', 'rationale', 'requiresConfirmation'], new SfProjectCopyText("/source_ffdeb0557eadfcab595da090",'行动映射'))
+    if (row.kind !== 'adventure-intent' || typeof row.requiresConfirmation !== 'boolean') fail(new SfProjectCopyText("/source_8a3dc6a9d8a4cabdba3a8cab",'行动映射输出无效'))
     return {
       kind: 'adventure-intent-candidate',
       actionKey: stableKey(row.actionKey, 'actionKey'),
-      rationale: text(row.rationale, '映射理由', 2_000),
+      rationale: text(row.rationale, new SfProjectCopyText("/source_a6ffa3aed909784b4a36b43e",'映射理由'), 2_000),
       requiresConfirmation: row.requiresConfirmation,
     }
   }
-  exact(row, ['kind', 'narrative', 'evidenceEventSequences'], '结果叙述')
+  exact(row, ['kind', 'narrative', 'evidenceEventSequences'], new SfProjectCopyText("/source_5d37109021ded92e4093c3a6",'结果叙述'))
   if (row.kind !== 'adventure-result' || !Array.isArray(row.evidenceEventSequences)
     || !row.evidenceEventSequences.length || row.evidenceEventSequences.length > 64) {
-    fail('结果叙述输出无效')
+    fail(new SfProjectCopyText("/source_03a8a5eb176da35a8f2d9fff",'结果叙述输出无效'))
   }
   const evidenceEventSequences = row.evidenceEventSequences.map((value, index) => {
-    if (!Number.isInteger(value) || Number(value) < 1) fail(`证据序号 ${index} 无效`)
+    if (!Number.isInteger(value) || Number(value) < 1) fail(((sfDetailP05)=>new SfProjectCopyText("/source_b5bd044f1e16dabcd20d9f12",`证据序号 ${sfDetailP05} 无效`,{p0:sfDetailP05}))(sfCopyParameter(index)))
     return Number(value)
   })
-  if (new Set(evidenceEventSequences).size !== evidenceEventSequences.length) fail('证据序号不得重复')
+  if (new Set(evidenceEventSequences).size !== evidenceEventSequences.length) fail(new SfProjectCopyText("/source_030dd5e34571d71c9f6f2e68",'证据序号不得重复'))
   return {
     kind: 'adventure-narration-candidate',
-    narrative: text(row.narrative, '结果叙述', 20_000),
+    narrative: text(row.narrative, new SfProjectCopyText("/source_5d37109021ded92e4093c3a6",'结果叙述'), 20_000),
     evidenceEventSequences,
   }
 }
@@ -381,7 +385,7 @@ async function append(
 ) {
   return appendAgentRunEventV1({
     scope, runId: snapshot.run.id,
-    productRuntimeSessionId: snapshot.run.productRuntimeSessionId ?? fail('运行时事件缺少 Instance owner'),
+    productRuntimeSessionId: snapshot.run.productRuntimeSessionId ?? fail(new SfProjectCopyText("/source_7173437f081482ff7e708cf5",'运行时事件缺少 Instance owner')),
     type, payload, expectedLastSequence: snapshot.projection.lastSequence,
     ...(assertCommitAuthority && { assertCommitAuthority }),
   } as Parameters<typeof appendAgentRunEventV1>[0])
@@ -400,9 +404,11 @@ export async function generateAdventureRuntimeCandidateV1(input: {
   assertModelDispatchAuthority?: (actual: AIConfig, runId: number) => Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: AdventureRuntimeCandidateV1 }> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
+  const locale = getLang()
+  const copy = getProjectCopy(locale)
   if ((await db.productRuntimeSessions.get(input.productRuntimeSessionId))?.kind === 'text-open-world') {
     await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId,
-      operation: '新冒险兼容模型运行' })
+      operation: copy.text('/source_20a850415c00cb731fbdf560') })
   }
   const objective = text(input.objective, 'objective', 4_000)
   const skill = getAgentSkillV1(input.skillId)
@@ -411,7 +417,7 @@ export async function generateAdventureRuntimeCandidateV1(input: {
   })
   if (input.expectedSaveHead && (input.expectedSaveHead.sequence !== boundary.scope.runtime.baseSequence ||
     input.expectedSaveHead.stateHash !== boundary.scope.runtime.stateHash)) fail('作者确认的存档头已变化')
-  if (!input.runAI && !input.aiConfig) fail('缺少 AI 配置')
+  if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0",'缺少 AI 配置'))
   const runtimeBindingHash = await hashCanonicalValue({
     executionBinding: createAgentSkillExecutionBindingV1(skill),
     modelIdentity: input.runAI
@@ -434,6 +440,7 @@ export async function generateAdventureRuntimeCandidateV1(input: {
     snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: ADVENTURE_RUNTIME_STEP_ID_V1 })
     snapshot = await append(input.scope, snapshot, 'step.started', { stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1 })
     const assembled = await assembleContext({
+      locale,
       projectId: input.scope.projectId, scope: input.scope,
       worldGroupId: boundary.scope.worldGroupId,
       productRuntimeSessionId: input.productRuntimeSessionId,
@@ -441,7 +448,7 @@ export async function generateAdventureRuntimeCandidateV1(input: {
       modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model,
       inputBudgetMaxTokens: runtimeInputBudget,
     })
-    if (!assembled.included.includes('adventureRuntime')) fail('文字冒险运行时上下文为空')
+    if (!assembled.included.includes('adventureRuntime')) fail(new SfProjectCopyText("/source_f7b76ab5e7678f6f60dac8ec",'文字冒险运行时上下文为空'))
     await assertAdventureRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope })
     const manifest = await createContextManifestFromAssemblyV1({
       runId: snapshot.run.id, stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1,
@@ -451,7 +458,7 @@ export async function generateAdventureRuntimeCandidateV1(input: {
     snapshot = await append(input.scope, snapshot, 'context.assembled', {
       stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1, manifestHash: manifest.manifestHash,
     })
-    const prompt = messages(input.skillId, objective, assembled.text)
+    const prompt = messages(copy, input.skillId, objective, assembled.text)
     const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot,
       stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1, contextManifestHash: manifest.manifestHash, messages: prompt })
     snapshot = prepared.snapshot
@@ -489,7 +496,7 @@ export async function generateAdventureRuntimeCandidateV1(input: {
       db.productRuntimeSessions.get(input.productRuntimeSessionId),
     ])
     if (!state.adventure || !session || session.worldId == null || session.workId == null) {
-      fail('模型返回时文字冒险实例已失效')
+      fail(new SfProjectCopyText("/source_bde3125c9c56f592bb8bfa1d",'模型返回时文字冒险实例已失效'))
     }
     const playable = await verifyProductRuntimeSessionSourceV1({
       scope: { projectId: session.projectId, worldId: session.worldId, workId: session.workId },
@@ -499,7 +506,7 @@ export async function generateAdventureRuntimeCandidateV1(input: {
       || (playable.runtimePackage.productType !== 'text-adventure'
         && playable.runtimePackage.productType !== 'text-open-world')
       || !playable.runtimePackage.adventure) {
-      fail('模型返回时文字冒险冻结运行源已失效')
+      fail(new SfProjectCopyText("/source_e28aa4f277c2e8d52d5c9088",'模型返回时文字冒险冻结运行源已失效'))
     }
     if (draft.kind === 'adventure-intent-candidate') {
       const available = availableAdventureActions(
@@ -509,19 +516,19 @@ export async function generateAdventureRuntimeCandidateV1(input: {
       ).filter(item => playable.runtimePackage.productType !== 'text-adventure'
         || isAdventureActionPlayerVisible(playable.runtimePackage, item.action))
         .some(item => item.action.key === draft.actionKey && item.available)
-      if (!available) fail('模型映射了未登记行动')
+      if (!available) fail(new SfProjectCopyText("/source_fbb3d613de5045cffd2c5c00",'模型映射了未登记行动'))
     } else {
       const events = await db.productRuntimeEvents.where('sessionId').equals(input.productRuntimeSessionId).toArray()
       const evidence = new Map(events.map(event => [event.sequence, event]))
       const allowedEvidence = new Set(state.adventure.actionHistory.slice(-1).map(item => item.eventSequence))
       if (!allowedEvidence.size || draft.evidenceEventSequences.some(sequence => !allowedEvidence.has(sequence))) {
-        fail('结果叙述引用了允许闭集外的事件')
+        fail(new SfProjectCopyText("/source_d6370f4f5e28de74e094baf7",'结果叙述引用了允许闭集外的事件'))
       }
       if (draft.evidenceEventSequences.some(sequence => !evidence.get(sequence)?.type.startsWith('adventure.'))) {
-        fail('结果叙述引用了非冒险或不存在事件')
+        fail(new SfProjectCopyText("/source_cb209819d241175956ed2831",'结果叙述引用了非冒险或不存在事件'))
       }
       if (!draft.evidenceEventSequences.some(sequence => evidence.get(sequence)?.type === 'adventure.action.committed')) {
-        fail('结果叙述必须引用正式行动提交事件')
+        fail(new SfProjectCopyText("/source_abb9acecd4deb45560aa0212",'结果叙述必须引用正式行动提交事件'))
       }
     }
     const common = {
@@ -588,10 +595,10 @@ function isCandidate(value: unknown): value is AdventureRuntimeCandidateV1 {
 
 export async function readAdventureRuntimeCandidateV1(scope: WorkspaceScope, runId: number) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(scope, runId, { owner: 'instance' })
-  if (!saved || !isCandidate(saved.resumePayload)) fail('运行缺少可恢复候选')
+  if (!saved || !isCandidate(saved.resumePayload)) fail(new SfProjectCopyText("/source_908321515be4b418d288d338",'运行缺少可恢复候选'))
   const candidate = saved.resumePayload
   if (candidate.runId !== runId || await hashCanonicalValue(candidateBody(candidate)) !== candidate.candidateHash) {
-    fail('候选哈希或运行绑定不匹配')
+    fail(new SfProjectCopyText("/source_e21ca89b43ea9a8a26c07422",'候选哈希或运行绑定不匹配'))
   }
   return { snapshot: saved.snapshot, candidate }
 }
@@ -608,7 +615,7 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
   let { snapshot } = loaded
   const { candidate } = loaded
   if (input.expectedProductRuntimeSessionId != null
-    && candidate.productRuntimeSessionId !== input.expectedProductRuntimeSessionId) fail('候选不属于当前存档')
+    && candidate.productRuntimeSessionId !== input.expectedProductRuntimeSessionId) fail(new SfProjectCopyText("/source_5a8af6d44fac562977c8ddb1",'候选不属于当前存档'))
   if (input.expectedCandidate && (candidate.candidateHash !== input.expectedCandidate.hash ||
     snapshot.projection.lastSequence !== input.expectedCandidate.lastSequence)) fail('作者确认的运行候选已变化')
   if (input.authority) await input.authority.assertRunCommit()
@@ -618,7 +625,7 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
   let adopted = snapshot.events.find(event => event.type === 'runtime.candidate.adopted')
   if (adopted?.type === 'runtime.candidate.adopted' && snapshot.projection.state === 'completed') {
     const event = await findPersistedCandidateRuntimeEventV1(candidate, intentBinding)
-    return { snapshot, event, candidate, receiptHash: snapshot.projection.terminalReceiptHash ?? fail('已采用运行缺少终验回执') }
+    return { snapshot, event, candidate, receiptHash: snapshot.projection.terminalReceiptHash ?? fail(new SfProjectCopyText("/source_f49bf860ce9983c518553087",'已采用运行缺少终验回执')) }
   }
   const prior = await findPersistedCandidateRuntimeEventV1(candidate, intentBinding)
   const unfinishedChoice = input.authority && intentBinding?.narrativeChoiceKey &&
@@ -634,7 +641,7 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
         stepId: ADVENTURE_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash,
         reason: error instanceof Error ? error.message.slice(0, 1_000) : 'runtime-input-stale',
       }, input.authority?.assertRunCommit)
-      throw Object.assign(error instanceof Error ? error : new Error('运行时候选已过期'), { snapshot })
+      throw Object.assign(error instanceof Error ? error : new SfProjectCopyError("/source_8fc5ae1c0d75d8018c0b0510", '运行时候选已过期'), { snapshot })
     }
   }
   const event = prior ?? (candidate.kind === 'adventure-intent-candidate'
@@ -672,11 +679,11 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
       },
     })
     const persistedAdoption = snapshot.events[snapshot.events.length - 1]
-    if (persistedAdoption?.type !== 'runtime.candidate.adopted') fail('采用事件持久化失败')
+    if (persistedAdoption?.type !== 'runtime.candidate.adopted') fail(new SfProjectCopyText("/source_0f246e43b8ea0c4d4044c121",'采用事件持久化失败'))
     adopted = persistedAdoption
     await input.onDurableBoundary?.('runtime.candidate.adopted', snapshot)
   }
-  if (adopted?.type !== 'runtime.candidate.adopted') fail('采用事件缺失')
+  if (adopted?.type !== 'runtime.candidate.adopted') fail(new SfProjectCopyText("/source_43f4d345406e1cefe4eed9d9",'采用事件缺失'))
   if (!snapshot.events.some(item => item.type === 'step.succeeded' && item.payload.stepId === ADVENTURE_RUNTIME_STEP_ID_V1)) {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
       stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1, outputHash: adopted.payload.adoptionHash,
@@ -688,7 +695,7 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
     }, input.authority?.assertRunCommit)
   }
   version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
-  if (version.sequence !== adopted.payload.resultingSequence) fail('采用后 SIM 状态已继续推进，拒绝签发过期回执')
+  if (version.sequence !== adopted.payload.resultingSequence) fail(new SfProjectCopyText("/source_084e592890e46f15b7e4e175",'采用后 SIM 状态已继续推进，拒绝签发过期回执'))
   const receipt = await createVerificationReceiptV1({
     version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation,
     contractHash: snapshot.run.contractHash,
@@ -716,7 +723,7 @@ export async function cancelAdventureRuntimeRunV1(input: {
 }) {
   const snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
   if (input.expectedProductRuntimeSessionId != null
-    && snapshot.run.productRuntimeSessionId !== input.expectedProductRuntimeSessionId) fail('运行不属于当前存档')
+    && snapshot.run.productRuntimeSessionId !== input.expectedProductRuntimeSessionId) fail(new SfProjectCopyText("/source_58d4035739828e2536afc44f",'运行不属于当前存档'))
   if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) fail('作者确认的运行序号已变化')
   if (['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) return snapshot
   return append(input.scope, snapshot, 'run.cancelled', {

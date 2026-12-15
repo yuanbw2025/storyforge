@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 import {
   CommercialAuthorityErrorV1,
@@ -175,48 +176,48 @@ export interface CommercialOperationsPersistenceV1 {
   }): Promise<boolean>
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new CommercialAuthorityErrorV1(code, message)
 }
 
-function stableKey(value: unknown, label: string, maximum = 200): string {
+function stableKey(value: unknown, label: string | SfProjectCopyFragment, maximum = 200): string {
   if (typeof value !== 'string' || !value || value.length > maximum
-    || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(value)) fail('protocol', `${label} 无效`)
+    || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(value)) fail('protocol', ((sfDetailP0)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP0} 无效`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value
 }
 
-function text(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail('protocol', `${label} 无效`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
+  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail('protocol', ((sfDetailP02)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP02} 无效`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   return value.trim().normalize('NFC')
 }
 
 function currency(value: unknown): string {
-  if (typeof value !== 'string' || !/^[A-Z]{3}$/.test(value)) fail('protocol', 'currency 无效')
+  if (typeof value !== 'string' || !/^[A-Z]{3}$/.test(value)) fail('protocol', new SfProjectCopyText("/source_43e094fd71ae5320fdfcc6c6",'currency 无效'))
   return value
 }
 
-function country(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !/^[A-Z]{2}$/.test(value)) fail('protocol', `${label} 无效`)
+function country(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !/^[A-Z]{2}$/.test(value)) fail('protocol', ((sfDetailP03)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP03} 无效`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value
 }
 
-function amount(value: unknown, label: string, allowZero = true): number {
+function amount(value: unknown, label: string | SfProjectCopyFragment, allowZero = true): number {
   if (!Number.isInteger(value) || Number(value) < (allowZero ? 0 : 1) || Number(value) > 1_000_000_000) {
-    fail('protocol', `${label} 无效`)
+    fail('protocol', ((sfDetailP04)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP04} 无效`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   }
   return Number(value)
 }
 
 function permission(principal: CommercialPrincipalV1, value: CommercialPrincipalV1['permissions'][number]): void {
-  if (!principal.permissions.includes(value)) fail('forbidden', `缺少权限:${value}`)
+  if (!principal.permissions.includes(value)) fail('forbidden', ((sfDetailP05)=>new SfProjectCopyText("/source_6f1d10a1215efd662a1ed039",`缺少权限:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(value)))
 }
 
 function clone<T>(value: T): T { return structuredClone(value) }
 
-function validStringList(value: unknown, label: string, maximum = 100): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail('protocol', `${label} 无效`)
-  const result = value.map((item, index) => text(item, `${label}[${index}]`, 300))
-  if (new Set(result).size !== result.length) fail('protocol', `${label} 不得重复`)
+function validStringList(value: unknown, label: string | SfProjectCopyFragment, maximum = 100): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail('protocol', ((sfDetailP06)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP06} 无效`,{p0:sfDetailP06}))(sfCopyParameter(label)))
+  const result = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 300))
+  if (new Set(result).size !== result.length) fail('protocol', ((sfDetailP07)=>new SfProjectCopyText("/source_af2e07fcd1ac22b98f055c1c",`${sfDetailP07} 不得重复`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return result
 }
 
@@ -228,10 +229,10 @@ export async function verifyCommercialOperationsSnapshotV1(snapshot: CommercialO
     || !Array.isArray(snapshot.payouts) || !Array.isArray(snapshot.supportTickets)
     || !Array.isArray(snapshot.deletionRequests) || !Array.isArray(snapshot.incidents)
     || !Array.isArray(snapshot.receipts) || !Array.isArray(snapshot.audits)) {
-    fail('snapshot_invalid', '商业运营快照结构无效')
+    fail('snapshot_invalid', new SfProjectCopyText("/source_5284f0e3f312067520173bb4",'商业运营快照结构无效'))
   }
   const { integrityHash, ...body } = snapshot
-  if (await hashCanonicalValue(body) !== integrityHash) fail('snapshot_corrupt', '商业运营快照完整性校验失败')
+  if (await hashCanonicalValue(body) !== integrityHash) fail('snapshot_corrupt', new SfProjectCopyText("/source_82fff626433d29f0dadf7282",'商业运营快照完整性校验失败'))
 }
 
 export class CommercialOperationsAuthorityV1 {
@@ -261,7 +262,7 @@ export class CommercialOperationsAuthorityV1 {
 
   static async restore(input: { persistence: CommercialOperationsPersistenceV1; now?: () => number }) {
     const snapshot = await input.persistence.load()
-    if (!snapshot) fail('snapshot_missing', '商业运营快照不存在')
+    if (!snapshot) fail('snapshot_missing', new SfProjectCopyText("/source_79114edda2447440d80fa195",'商业运营快照不存在'))
     await verifyCommercialOperationsSnapshotV1(snapshot)
     const authority = new CommercialOperationsAuthorityV1(input.persistence, input.now ?? (() => Date.now()))
     authority.restoreLocal(snapshot)
@@ -286,7 +287,7 @@ export class CommercialOperationsAuthorityV1 {
       if (!Number.isInteger(input.rateBps) || input.rateBps < 0 || input.rateBps > 10_000
         || typeof input.priceIncludesTax !== 'boolean' || !Number.isInteger(input.effectiveFrom)
         || (input.effectiveUntil != null && (!Number.isInteger(input.effectiveUntil) || input.effectiveUntil <= input.effectiveFrom))) {
-        fail('protocol', '税务规则数值无效')
+        fail('protocol', new SfProjectCopyText("/source_ddb8ecfd118bf1be13f53b4d",'税务规则数值无效'))
       }
       const rule: CommercialTaxRuleV1 = {
         ruleId: stableKey(input.ruleId, 'ruleId'),
@@ -316,7 +317,7 @@ export class CommercialOperationsAuthorityV1 {
     const at = input.at ?? this.now()
     const ttlMs = input.ttlMs ?? 15 * 60_000
     if (!Number.isInteger(at) || at < 1 || !Number.isInteger(ttlMs) || ttlMs < 1_000 || ttlMs > 86_400_000) {
-      fail('protocol', '税务报价时间无效')
+      fail('protocol', new SfProjectCopyText("/source_a01f531daa0da1e1852e0353",'税务报价时间无效'))
     }
     const candidates = [...this.taxRules.values()].filter(rule => (
       rule.currency === quoteCurrency && (rule.buyerRegion === buyerRegion || rule.buyerRegion === '*')
@@ -326,7 +327,7 @@ export class CommercialOperationsAuthorityV1 {
       || right.effectiveFrom - left.effectiveFrom
     ))
     const rule = candidates[0]
-    if (!rule) fail('tax_rule_missing', '当前地区和币种没有有效税务规则')
+    if (!rule) fail('tax_rule_missing', new SfProjectCopyText("/source_3d9c0503b7863e869e0511df",'当前地区和币种没有有效税务规则'))
     const taxMinor = rule.priceIncludesTax
       ? Math.round(listedAmountMinor * rule.rateBps / (10_000 + rule.rateBps))
       : Math.round(listedAmountMinor * rule.rateBps / 10_000)
@@ -352,12 +353,12 @@ export class CommercialOperationsAuthorityV1 {
       permission(input.principal, 'commerce:finance')
       if (input.order.status !== 'paid' || input.order.currency !== input.quote.currency
         || input.order.amountMinor !== input.quote.totalMinor || input.quote.expiresAt < this.now()) {
-        fail('settlement_mismatch', '订单与有效税务报价不一致')
+        fail('settlement_mismatch', new SfProjectCopyText("/source_18b38642bc4f82d3c097d862",'订单与有效税务报价不一致'))
       }
       const { quoteHash, ...quoteBody } = input.quote
-      if (await hashCanonicalValue(quoteBody) !== quoteHash) fail('settlement_mismatch', '税务报价完整性校验失败')
+      if (await hashCanonicalValue(quoteBody) !== quoteHash) fail('settlement_mismatch', new SfProjectCopyText("/source_42870bced536f5555471d010",'税务报价完整性校验失败'))
       if ([...this.invoices.values()].some(row => row.orderId === input.order.orderId)) {
-        fail('already_recorded', '订单已经进入税务与结算账')
+        fail('already_recorded', new SfProjectCopyText("/source_2a47432b861433ab60b2cdd1",'订单已经进入税务与结算账'))
       }
       const invoice: CommercialInvoiceV1 = {
         invoiceId: `invoice.${crypto.randomUUID()}`,
@@ -389,9 +390,9 @@ export class CommercialOperationsAuthorityV1 {
     const actorId = stableKey(input.principal.userId, 'principal.userId')
     return this.command(actorId, input.requestId, input, async () => {
       permission(input.principal, 'commerce:finance')
-      if (input.order.status !== 'refunded') fail('settlement_mismatch', '只有已退款订单可以冲销结算')
+      if (input.order.status !== 'refunded') fail('settlement_mismatch', new SfProjectCopyText("/source_e96b5d7c9b9f0cd686089f52",'只有已退款订单可以冲销结算'))
       const invoice = [...this.invoices.values()].find(row => row.orderId === input.order.orderId)
-      if (!invoice) fail('invoice_missing', '订单没有已开具发票')
+      if (!invoice) fail('invoice_missing', new SfProjectCopyText("/source_1f0d37be470c584c75183fc6",'订单没有已开具发票'))
       if (invoice.status === 'refunded') return clone(invoice)
       invoice.status = 'refunded'
       invoice.updatedAt = this.now()
@@ -416,7 +417,7 @@ export class CommercialOperationsAuthorityV1 {
     const creatorId = stableKey(input.principal.userId, 'principal.userId')
     return this.command(creatorId, input.requestId, input, async () => {
       const currencies = validStringList(input.currencies, 'currencies', 20).map(currency)
-      if (!currencies.length) fail('protocol', 'payout currencies 不能为空')
+      if (!currencies.length) fail('protocol', new SfProjectCopyText("/source_acecc599673748c7efb4401e",'payout currencies 不能为空'))
       const account: CommercialPayoutAccountV1 = {
         accountId: `payout-account.${crypto.randomUUID()}`, creatorId,
         providerAccountKey: stableKey(input.providerAccountKey, 'providerAccountKey'),
@@ -440,7 +441,7 @@ export class CommercialOperationsAuthorityV1 {
     return this.command(actorId, input.requestId, input, async () => {
       permission(input.principal, 'commerce:finance')
       const account = this.requirePayoutAccount(input.accountId)
-      if (!['verified', 'restricted'].includes(input.status)) fail('protocol', 'payout account status 无效')
+      if (!['verified', 'restricted'].includes(input.status)) fail('protocol', new SfProjectCopyText("/source_1482c1894d352461c3807b0b",'payout account status 无效'))
       account.status = input.status
       account.reviewedBy = actorId
       account.updatedAt = this.now()
@@ -482,12 +483,12 @@ export class CommercialOperationsAuthorityV1 {
       const account = this.requirePayoutAccount(input.accountId)
       const payoutCurrency = currency(input.currency)
       const payoutAmount = amount(input.amountMinor, 'amountMinor', false)
-      if (account.creatorId !== creatorId) fail('forbidden', '不能使用其他创作者的结算账户')
+      if (account.creatorId !== creatorId) fail('forbidden', new SfProjectCopyText("/source_a0b44b742cfd8daf05dce651",'不能使用其他创作者的结算账户'))
       if (account.status !== 'verified' || !account.currencies.includes(payoutCurrency)) {
-        fail('payout_account_unavailable', '结算账户尚未通过当前币种验证')
+        fail('payout_account_unavailable', new SfProjectCopyText("/source_e4f122efd18e7a1b37946ea6",'结算账户尚未通过当前币种验证'))
       }
       if (this.creatorBalance({ principal: input.principal, currency: payoutCurrency }) < payoutAmount) {
-        fail('insufficient_balance', '创作者可结算余额不足')
+        fail('insufficient_balance', new SfProjectCopyText("/source_daecd9591e99de91d376ef13",'创作者可结算余额不足'))
       }
       const payout: CommercialPayoutV1 = {
         payoutId: `payout.${crypto.randomUUID()}`, creatorId, accountId: account.accountId,
@@ -521,7 +522,7 @@ export class CommercialOperationsAuthorityV1 {
       const transitions: Record<CommercialPayoutV1['status'], CommercialPayoutV1['status'][]> = {
         requested: ['submitted', 'paid', 'failed'], submitted: ['paid', 'failed'], paid: [], failed: [],
       }
-      if (!transitions[payout.status].includes(input.status)) fail('invalid_transition', '结算状态迁移无效')
+      if (!transitions[payout.status].includes(input.status)) fail('invalid_transition', new SfProjectCopyText("/source_b021eff19fec2b1f06288900",'结算状态迁移无效'))
       payout.status = input.status
       payout.providerReferenceHash = await hashCanonicalValue(text(input.providerReference, 'providerReference', 500))
       payout.failureCode = input.status === 'failed' ? stableKey(input.failureCode, 'failureCode') : null
@@ -549,7 +550,7 @@ export class CommercialOperationsAuthorityV1 {
     const requesterId = stableKey(input.principal.userId, 'principal.userId')
     return this.command(requesterId, input.requestId, input, async () => {
       const categories: CommercialSupportTicketV1['category'][] = ['payment', 'refund', 'access', 'content', 'safety', 'privacy', 'technical']
-      if (!categories.includes(input.category) || !['normal', 'urgent'].includes(input.priority ?? 'normal')) fail('protocol', '工单分类无效')
+      if (!categories.includes(input.category) || !['normal', 'urgent'].includes(input.priority ?? 'normal')) fail('protocol', new SfProjectCopyText("/source_28e40c8d5560340f415c6eb0",'工单分类无效'))
       const createdAt = this.now()
       const ticket: CommercialSupportTicketV1 = {
         ticketId: `ticket.${crypto.randomUUID()}`, requesterId, category: input.category,
@@ -580,13 +581,13 @@ export class CommercialOperationsAuthorityV1 {
     return this.command(actorId, input.requestId, input, async () => {
       if ((input.internal != null && typeof input.internal !== 'boolean')
         || (input.resolve != null && typeof input.resolve !== 'boolean')) {
-        fail('protocol', '客服回复控制字段必须是 boolean')
+        fail('protocol', new SfProjectCopyText("/source_a639b0003157e3058bbb2870",'客服回复控制字段必须是 boolean'))
       }
       const ticket = this.requireTicket(input.ticketId)
       const isSupport = input.principal.permissions.includes('commerce:support')
-      if (ticket.requesterId !== actorId && !isSupport) fail('forbidden', '无权访问该客服工单')
-      if (input.internal && !isSupport) fail('forbidden', '只有客服可以记录内部备注')
-      if (ticket.status === 'closed') fail('invalid_transition', '已关闭工单不能回复')
+      if (ticket.requesterId !== actorId && !isSupport) fail('forbidden', new SfProjectCopyText("/source_5c125c63ed8e6b3e442d7075",'无权访问该客服工单'))
+      if (input.internal && !isSupport) fail('forbidden', new SfProjectCopyText("/source_c38c8157ea9360e5cc43cff0",'只有客服可以记录内部备注'))
+      if (ticket.status === 'closed') fail('invalid_transition', new SfProjectCopyText("/source_d2d98998df241d10c5e1b7aa",'已关闭工单不能回复'))
       ticket.messages.push({
         messageId: `message.${crypto.randomUUID()}`, authorId: actorId,
         visibility: input.internal ? 'internal' : 'requester',
@@ -604,7 +605,7 @@ export class CommercialOperationsAuthorityV1 {
     const actorId = stableKey(input.principal.userId, 'principal.userId')
     const ticket = this.requireTicket(input.ticketId)
     const isSupport = input.principal.permissions.includes('commerce:support')
-    if (ticket.requesterId !== actorId && !isSupport) fail('forbidden', '无权访问该客服工单')
+    if (ticket.requesterId !== actorId && !isSupport) fail('forbidden', new SfProjectCopyText("/source_5c125c63ed8e6b3e442d7075",'无权访问该客服工单'))
     return this.visibleTicket(ticket, actorId, isSupport)
   }
 
@@ -625,9 +626,9 @@ export class CommercialOperationsAuthorityV1 {
   }): Promise<CommercialDeletionRequestV1> {
     const requesterId = stableKey(input.principal.userId, 'principal.userId')
     return this.command(requesterId, input.requestId, input, async () => {
-      if (!['profile', 'community-content', 'all-hosted-data'].includes(input.scope)) fail('protocol', '删除范围无效')
+      if (!['profile', 'community-content', 'all-hosted-data'].includes(input.scope)) fail('protocol', new SfProjectCopyText("/source_70b0a385d51b37df15649791",'删除范围无效'))
       if ([...this.deletionRequests.values()].some(row => row.requesterId === requesterId
-        && !['completed', 'rejected'].includes(row.status))) fail('deletion_pending', '已有进行中的数据删除请求')
+        && !['completed', 'rejected'].includes(row.status))) fail('deletion_pending', new SfProjectCopyText("/source_e95756b51d75c0646034c82f",'已有进行中的数据删除请求'))
       const createdAt = this.now()
       const request: CommercialDeletionRequestV1 = {
         deletionId: `deletion.${crypto.randomUUID()}`, requesterId, scope: input.scope,
@@ -661,8 +662,8 @@ export class CommercialOperationsAuthorityV1 {
     return this.command(actorId, input.requestId, input, async () => {
       permission(input.principal, 'privacy:operate')
       const request = this.requireDeletion(input.deletionId)
-      if (request.status !== 'requested') fail('invalid_transition', '删除请求当前不能审阅')
-      if (!['approve', 'reject', 'legal-hold'].includes(input.decision)) fail('protocol', '删除审阅决定无效')
+      if (request.status !== 'requested') fail('invalid_transition', new SfProjectCopyText("/source_5205be919c0082b372c8dd29",'删除请求当前不能审阅'))
+      if (!['approve', 'reject', 'legal-hold'].includes(input.decision)) fail('protocol', new SfProjectCopyText("/source_e3f1a2b6b1bcba04e8f6300b",'删除审阅决定无效'))
       request.status = input.decision === 'approve' ? 'approved' : input.decision === 'reject' ? 'rejected' : 'legal-hold'
       request.legalHoldCode = input.decision === 'legal-hold'
         ? stableKey(input.legalHoldCode, 'legalHoldCode') : null
@@ -685,14 +686,14 @@ export class CommercialOperationsAuthorityV1 {
     return this.command(actorId, input.requestId, input, async () => {
       permission(input.principal, 'privacy:operate')
       const request = this.requireDeletion(input.deletionId)
-      if (request.status !== 'approved' && request.status !== 'executing') fail('invalid_transition', '删除请求尚未获批')
+      if (request.status !== 'approved' && request.status !== 'executing') fail('invalid_transition', new SfProjectCopyText("/source_ad02efb34dc751c3ff4f39ab",'删除请求尚未获批'))
       const deletedCategories = validStringList(input.deletedCategories, 'deletedCategories')
       const preservedCategories = validStringList(input.preservedCategories, 'preservedCategories')
       const deletedRecordCount = amount(input.deletedRecordCount, 'deletedRecordCount')
       if (request.scope === 'all-hosted-data'
         && !preservedCategories.includes('financial-ledger')
         && this.invoices.size > 0) {
-        fail('retention_required', '全量删除必须显式报告依法保留的财务账本')
+        fail('retention_required', new SfProjectCopyText("/source_9155f57b89f723fff9c1f50e",'全量删除必须显式报告依法保留的财务账本'))
       }
       const receiptBody = {
         deletionId: request.deletionId, requesterId: request.requesterId, scope: request.scope,
@@ -721,7 +722,7 @@ export class CommercialOperationsAuthorityV1 {
       permission(input.principal, 'operations:incident')
       if (!['minor', 'major', 'critical'].includes(input.severity)
         || !['investigating', 'identified', 'monitoring', 'resolved'].includes(input.status)) {
-        fail('protocol', '事件级别或状态无效')
+        fail('protocol', new SfProjectCopyText("/source_f31df1c2d99d3de1c16dd3ba",'事件级别或状态无效'))
       }
       const incidentId = input.incidentId == null ? `incident.${crypto.randomUUID()}` : stableKey(input.incidentId, 'incidentId')
       const prior = this.incidents.get(incidentId)
@@ -754,25 +755,25 @@ export class CommercialOperationsAuthorityV1 {
 
   private requirePayoutAccount(accountId: string) {
     const value = this.payoutAccounts.get(stableKey(accountId, 'accountId'))
-    if (!value) fail('payout_account_missing', '结算账户不存在')
+    if (!value) fail('payout_account_missing', new SfProjectCopyText("/source_17cdbaf686dc072be5424817",'结算账户不存在'))
     return value
   }
 
   private requirePayout(payoutId: string) {
     const value = this.payouts.get(stableKey(payoutId, 'payoutId'))
-    if (!value) fail('payout_missing', '结算请求不存在')
+    if (!value) fail('payout_missing', new SfProjectCopyText("/source_705baa08d5bc56c4e3337c23",'结算请求不存在'))
     return value
   }
 
   private requireTicket(ticketId: string) {
     const value = this.supportTickets.get(stableKey(ticketId, 'ticketId'))
-    if (!value) fail('ticket_missing', '客服工单不存在')
+    if (!value) fail('ticket_missing', new SfProjectCopyText("/source_a53056763d7a3a9d70ee39ea",'客服工单不存在'))
     return value
   }
 
   private requireDeletion(deletionId: string) {
     const value = this.deletionRequests.get(stableKey(deletionId, 'deletionId'))
-    if (!value) fail('deletion_missing', '数据删除请求不存在')
+    if (!value) fail('deletion_missing', new SfProjectCopyText("/source_6894934273bcf93e8c86ec33",'数据删除请求不存在'))
     return value
   }
 
@@ -787,7 +788,7 @@ export class CommercialOperationsAuthorityV1 {
       const fingerprint = await hashCanonicalValue({ actorId, requestId: normalizedRequestId, body })
       const prior = this.receipts.get(receiptKey)
       if (prior) {
-        if (prior.fingerprint !== fingerprint) fail('request_conflict', 'requestId 已被不同命令使用')
+        if (prior.fingerprint !== fingerprint) fail('request_conflict', new SfProjectCopyText("/source_d53c9e55f17c3fb58fd138ed",'requestId 已被不同命令使用'))
         return clone(prior.result) as T
       }
       const result = await operation()
@@ -814,7 +815,7 @@ export class CommercialOperationsAuthorityV1 {
 
   private async persist(expectedRevision: number | null): Promise<void> {
     const snapshot = await this.snapshot(expectedRevision == null ? 1 : expectedRevision + 1)
-    if (!await this.persistence.compareAndSwap({ expectedRevision, snapshot })) fail('persistence_conflict', '商业运营持久化版本冲突')
+    if (!await this.persistence.compareAndSwap({ expectedRevision, snapshot })) fail('persistence_conflict', new SfProjectCopyText("/source_8e742362bb28a4c543bd5933",'商业运营持久化版本冲突'))
     this.revision = snapshot.revision
   }
 

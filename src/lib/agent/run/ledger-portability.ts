@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import { assertWorldHistoryRunContractV1 } from './owner-scope'
@@ -34,18 +37,18 @@ interface GenerationHashPair {
   targetHash: string
 }
 
-function fail(message: string): never {
-  throw new Error(`[agent-run-portability] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_1c69d298daab53bf4c4b6ccc", `[agent-run-portability] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function parsePayload(row: ExportRow): Record<string, any> {
-  if (typeof row.payloadJson !== 'string') fail('事件 payloadJson 缺失')
+  if (typeof row.payloadJson !== 'string') fail(new SfProjectCopyText("/source_2c3e7b6062d15ec9e1eb1c08",'事件 payloadJson 缺失'))
   try {
     const value = JSON.parse(row.payloadJson)
-    if (!value || typeof value !== 'object' || Array.isArray(value)) fail('事件 payloadJson 必须是对象')
+    if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new SfProjectCopyText("/source_25a7b198d15c608c6bad84a9",'事件 payloadJson 必须是对象'))
     return value
   } catch (error) {
-    fail(error instanceof Error ? error.message : '事件 payloadJson 无法解析')
+    fail(error instanceof Error ? error.message : new SfForwardedCopy("/source_71cce309b8722f05f8c7bc40",'事件 payloadJson 无法解析'))
   }
 }
 
@@ -94,7 +97,7 @@ function assertNodeProducerRelationsV1(
     const tuple = readAgentRunNodeProducerTupleV1(run, portable ? '_nodeRunExportId' : 'nodeRunId', portable)
     if (!tuple) continue
     if (run[owner] == null || (portable ? run._productRuntimeSessionExportId : run.productRuntimeSessionId) != null
-      || (portable ? run._productBuildExportId : run.productBuildId) != null) fail('节点生产关联必须保留原 Work owner')
+      || (portable ? run._productBuildExportId : run.productBuildId) != null) fail(new SfProjectCopyText("/source_ecfe8c8d3407acf6a08a5ca5",'节点生产关联必须保留原 Work owner'))
     const work = worksById.get(run[owner])
     const groupId = run[portable ? '_worldGroupExportId' : 'worldGroupId']
     const group = groupId == null ? null : groupsById.get(groupId)
@@ -103,7 +106,7 @@ function assertNodeProducerRelationsV1(
       || groupId != null && (!group
         || group[portable ? '_worldOwnerExportId' : 'worldId'] !== work[portable ? '_worldExportId' : 'worldId']
         || !portable && run.projectId !== group.projectId)) {
-      fail('节点生产关联的 Work/世界组不属于同一实际 World')
+      fail(new SfProjectCopyText("/source_e6928312ac969c676da2836b",'节点生产关联的 Work/世界组不属于同一实际 World'))
     }
     if (tuple.nodeRunId === null) continue
     const node = nodesById.get(tuple.nodeRunId)
@@ -112,10 +115,10 @@ function assertNodeProducerRelationsV1(
       || !portable && (run.projectId !== node.projectId || run.projectId !== flow.projectId)
       || (run[portable ? '_worldGroupExportId' : 'worldGroupId'] ?? null)
         !== (flow[portable ? '_worldGroupExportId' : 'worldGroupId'] ?? null)) {
-      fail('节点生产关联缺失或越过原 Work/世界组')
+      fail(new SfProjectCopyText("/source_7e6df4140100dd8874087ae7",'节点生产关联缺失或越过原 Work/世界组'))
     }
     const key = JSON.stringify([tuple.nodeRunId, tuple.nodeProducerNodeId, tuple.nodeProducerVariantIndex, tuple.nodeProducerAttempt])
-    if (tuples.has(key)) fail('节点生产原版本/attempt 存在重复 Run')
+    if (tuples.has(key)) fail(new SfProjectCopyText("/source_14590ec9b28d50140522b3f2",'节点生产原版本/attempt 存在重复 Run'))
     tuples.add(key)
   }
 }
@@ -143,13 +146,13 @@ export async function verifyPortableAgentRunProjectionV1(
   const domainEvents = exportedDomainEvents(run, events)
   const projection = replayAgentRunEventsV1(domainEvents)
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-    fail(`run ${run._exportId} 导出前事件不可重放：${projection.errors.join('；')}`)
+    fail(((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_ab49715e6a1910470829448f",`run ${sfDetailP0} 导出前事件不可重放：${sfDetailP1}`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(run._exportId),sfCopyParameter(projection.errors.join('；'))))
   }
   let storedProjection: unknown
   try {
     storedProjection = JSON.parse(run.projectionJson)
   } catch {
-    fail(`run ${run._exportId} 物化投影 JSON 损坏`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_ba07d44e942f84f20f30aad4",`run ${sfDetailP02} 物化投影 JSON 损坏`,{p0:sfDetailP02}))(sfCopyParameter(run._exportId)))
   }
   const [storedHash, replayHash] = await Promise.all([
     hashCanonicalValue(storedProjection),
@@ -163,7 +166,7 @@ export async function verifyPortableAgentRunProjectionV1(
     || projection.lastSequence !== run.lastSequence
     || projection.contractHash !== run.contractHash
     || (projection.terminalReceiptHash ?? null) !== (run.terminalReceiptHash ?? null)
-  ) fail(`run ${run._exportId} 导出前物化投影与事件不一致`)
+  ) fail(((sfDetailP03)=>new SfProjectCopyText("/source_8e69c23b7c0b8cd0ef956823",`run ${sfDetailP03} 导出前物化投影与事件不一致`,{p0:sfDetailP03}))(sfCopyParameter(run._exportId)))
   return { projection, events: domainEvents }
 }
 
@@ -184,11 +187,11 @@ export async function verifyPortableCompletedAgentRunEvidenceV1(
   if (verified.projection.state !== 'running'
     || last?.type !== 'verification.staled'
     || last.payload.reason !== 'project-import-scope-rebound') {
-    fail(`run ${run._exportId} 不含可接受的完成态证据`)
+    fail(((sfDetailP04)=>new SfProjectCopyText("/source_1813a142f2c72404b1498389",`run ${sfDetailP04} 不含可接受的完成态证据`,{p0:sfDetailP04}))(sfCopyParameter(run._exportId)))
   }
   const completed = completedAgentRunEvidencePrefixV1(verified.events)
   if (!completed) {
-    fail(`run ${run._exportId} 的导入失效事件没有匹配完成态前缀`)
+    fail(((sfDetailP05)=>new SfProjectCopyText("/source_05cb9f2d27e147464fb3627e",`run ${sfDetailP05} 的导入失效事件没有匹配完成态前缀`,{p0:sfDetailP05}))(sfCopyParameter(run._exportId)))
   }
   return { projection: completed, events: verified.events.slice(0, -1) }
 }
@@ -206,7 +209,7 @@ async function portableGenerationHashes(input: {
   })
   if (input.run._worldOwnerExportId != null || latest.contract.scope.worldId !== undefined) {
     if (latest.contract.scope.worldId !== input.run._worldOwnerExportId + 1
-      || input.run._workOwnerExportId != null || input.run._instanceOwnerExportId != null) fail('World Run 合同与便携 owner 不一致')
+      || input.run._workOwnerExportId != null || input.run._instanceOwnerExportId != null) fail(new SfProjectCopyText("/source_647849949941e7ad2de044d7",'World Run 合同与便携 owner 不一致'))
     assertWorldHistoryRunContractV1({ projectId: 1, worldId: latest.contract.scope.worldId! }, latest.contract)
   }
 
@@ -216,7 +219,7 @@ async function portableGenerationHashes(input: {
     const snapshotJson = payload.contractJson
       ?? (event.type === 'contract.accepted' && input.run.generation === 1 ? input.run.contractJson : null)
     if (snapshotJson == null) {
-      fail(`run ${input.run._exportId} generation ${event.generation} 缺少契约快照，无法便携重映射`)
+      fail(((sfDetailP06,sfDetailP12)=>new SfProjectCopyText("/source_fefca6dd73d20ac0e19a1208",`run ${sfDetailP06} generation ${sfDetailP12} 缺少契约快照，无法便携重映射`,{p0:sfDetailP06,p1:sfDetailP12}))(sfCopyParameter(input.run._exportId),sfCopyParameter(event.generation)))
     }
     const portable = await portableizeAgentRunContractV1({
       contractJson: snapshotJson,
@@ -224,7 +227,7 @@ async function portableGenerationHashes(input: {
       idMaps: input.idMaps,
     })
     if (input.run._worldOwnerExportId != null || portable.contract.scope.worldId !== undefined) {
-      if (portable.contract.scope.worldId !== input.run._worldOwnerExportId + 1) fail('World Run 历史合同与原 owner 不一致')
+      if (portable.contract.scope.worldId !== input.run._worldOwnerExportId + 1) fail(new SfProjectCopyText("/source_fe1b855589a4557f055f0bc2",'World Run 历史合同与原 owner 不一致'))
       assertWorldHistoryRunContractV1({ projectId: 1, worldId: portable.contract.scope.worldId! }, portable.contract)
     }
     hashes.set(event.generation, { sourceHash: event.contractHash, targetHash: portable.contractHash })
@@ -234,7 +237,7 @@ async function portableGenerationHashes(input: {
 
   const current = hashes.get(input.run.generation)
   if (!current || current.sourceHash !== input.run.contractHash || current.targetHash !== latest.contractHash) {
-    fail(`run ${input.run._exportId} 当前契约与事件代际不一致`)
+    fail(((sfDetailP07)=>new SfProjectCopyText("/source_211762d3ad5f3a2da4705ab7",`run ${sfDetailP07} 当前契约与事件代际不一致`,{p0:sfDetailP07}))(sfCopyParameter(input.run._exportId)))
   }
   input.run.contractJson = latest.contractJson
   input.run.contractHash = latest.contractHash
@@ -281,7 +284,7 @@ export async function excludePrivateReferenceExecutionFromBackupV1(
       if (isPrivateRow(spec, row)) continue
       for (const ref of spec.exportRemap ?? []) {
         if (ref.remapVia === root.name && privateIds.has(row[ref.field]))
-          fail(`${spec.name}[${index}].${ref.field} 不能引用本机私有参考分析 Run。`)
+          fail(((sfDetailP08,sfDetailP13,sfDetailP2)=>new SfProjectCopyText("/source_d6f99a8bd5f91d490d0c882a",`${sfDetailP08}[${sfDetailP13}].${sfDetailP2} 不能引用本机私有参考分析 Run。`,{p0:sfDetailP08,p1:sfDetailP13,p2:sfDetailP2}))(sfCopyParameter(spec.name),sfCopyParameter(index),sfCopyParameter(ref.field)))
       }
       for (const ref of spec.exportRefRemap ?? []) {
         if (ref.kind === 'narrative-source-refs-v1' || ref.remapVia !== root.name || row[ref.field] == null) continue
@@ -290,14 +293,14 @@ export async function excludePrivateReferenceExecutionFromBackupV1(
         const matching = ref.kind === 'object-array-id' && at(value, ['*', ref.itemField])
           || ref.kind === 'id-array' && at(value, ['*'])
           || ref.kind === 'json-id-paths' && ref.paths.some(path => at(value, path.split('.')))
-        if (matching) fail(`${spec.name}[${index}].${ref.field} 不能引用本机私有参考分析 Run。`)
+        if (matching) fail(((sfDetailP09,sfDetailP14,sfDetailP22)=>new SfProjectCopyText("/source_d6f99a8bd5f91d490d0c882a",`${sfDetailP09}[${sfDetailP14}].${sfDetailP22} 不能引用本机私有参考分析 Run。`,{p0:sfDetailP09,p1:sfDetailP14,p2:sfDetailP22}))(sfCopyParameter(spec.name),sfCopyParameter(index),sfCopyParameter(ref.field)))
       }
       for (const ref of spec.exactArtifactRoots ? extractExactArtifactOwnerRootsV1(row, spec.exactArtifactRoots) : []) {
-        if (privateArtifacts.has(identity(ref))) fail(`${spec.name}[${index}] 引用了本机私有参考分析证据。`)
+        if (privateArtifacts.has(identity(ref))) fail(((sfDetailP010,sfDetailP15)=>new SfProjectCopyText("/source_bc501295be3118d55de278ff",`${sfDetailP010}[${sfDetailP15}] 引用了本机私有参考分析证据。`,{p0:sfDetailP010,p1:sfDetailP15}))(sfCopyParameter(spec.name),sfCopyParameter(index)))
       }
     }
   }
-  if ([...privateArtifacts].some(key => otherArtifacts.has(key))) fail('本机私有参考分析证据同时被其它 Run 引用。')
+  if ([...privateArtifacts].some(key => otherArtifacts.has(key))) fail(new SfProjectCopyText("/source_984cb937164eb0a4e1f455ab",'本机私有参考分析证据同时被其它 Run 引用。'))
   for (const spec of [root, ...children]) rows.set(spec.name, (rows.get(spec.name) ?? []).filter(row => !isPrivateRow(spec, row)))
   for (const spec of specs.filter(spec => spec.portableData?.kind === 'exact-run-artifact')) {
     rows.set(spec.name, (rows.get(spec.name) ?? []).filter(row => !privateArtifacts.has(identity(row))))
@@ -326,17 +329,17 @@ export async function portableizeAgentRunLedgerExportV1(
   const checkpointsByRun = indexRowsByRun(checkpoints)
   const localRunIds = new Map([...(idMaps.get('agentRuns') ?? [])].map(([local,portable]) => [portable,local]))
   for (const run of runs) {
-    if (!Number.isInteger(run._exportId)) fail('agentRuns 缺少便携 _exportId')
+    if (!Number.isInteger(run._exportId)) fail(new SfProjectCopyText("/source_45f3c0f621eb76a4ca9bf858",'agentRuns 缺少便携 _exportId'))
     const runEvents = eventsByRun.get(run._exportId) ?? []
     if (runEvents.some(event => event._worldGroupExportId !== run._worldGroupExportId)) {
-      fail(`run ${run._exportId} 事件世界组与运行不一致`)
+      fail(((sfDetailP011)=>new SfProjectCopyText("/source_6049be523747be33550e9af8",`run ${sfDetailP011} 事件世界组与运行不一致`,{p0:sfDetailP011}))(sfCopyParameter(run._exportId)))
     }
     await verifyPortableAgentRunProjectionV1(run, runEvents)
     // World封存 preserves existing upper-product evidence as data; only a full
     // workspace backup may enter those owners to freeze additional proof.
     if (options.freezeContextEvidence !== false) {
       const localRunId = localRunIds.get(run._exportId)
-      if (localRunId == null) fail(`run ${run._exportId} 缺少原始导出映射`)
+      if (localRunId == null) fail(((sfDetailP012)=>new SfProjectCopyText("/source_4d729ea2d2c13e1fd15fe7a3",`run ${sfDetailP012} 缺少原始导出映射`,{p0:sfDetailP012}))(sfCopyParameter(run._exportId)))
       const { freezeTtrpgWorldContextBindingsForExportV1 } = await import('../../product/world-context-portability')
       const worldBindings = await freezeTtrpgWorldContextBindingsForExportV1(localRunId)
       if (worldBindings !== undefined) run.portableWorldContextBindingsJson = worldBindings
@@ -351,13 +354,13 @@ export async function portableizeAgentRunLedgerExportV1(
     for (const event of runEvents) {
       const pair = hashes.get(event.generation)
       if (!pair || event.contractHash !== pair.sourceHash) {
-        fail(`run ${run._exportId} 事件 ${event.sequence} 的契约代际哈希不一致`)
+        fail(((sfDetailP013,sfDetailP16)=>new SfProjectCopyText("/source_5fcec58859274089e1c5e2ad",`run ${sfDetailP013} 事件 ${sfDetailP16} 的契约代际哈希不一致`,{p0:sfDetailP013,p1:sfDetailP16}))(sfCopyParameter(run._exportId),sfCopyParameter(event.sequence)))
       }
       const payload = parsePayload(event)
       if (event.type === 'contract.revised') {
         const previous = hashes.get(event.generation - 1)
         if (!previous || payload.previousContractHash !== previous.sourceHash) {
-          fail(`run ${run._exportId} 契约修订缺少连续上一代`)
+          fail(((sfDetailP014)=>new SfProjectCopyText("/source_0697c0c8e3c072ffc8829bcb",`run ${sfDetailP014} 契约修订缺少连续上一代`,{p0:sfDetailP014}))(sfCopyParameter(run._exportId)))
         }
         payload.previousContractHash = previous.targetHash
         event.payloadJson = canonicalStringify(payload)
@@ -366,14 +369,14 @@ export async function portableizeAgentRunLedgerExportV1(
     }
     for (const checkpoint of checkpointsByRun.get(run._exportId) ?? []) {
       if (checkpoint.resumePayloadJson != null && typeof checkpoint.resumePayloadJson !== 'string') {
-        fail(`run ${run._exportId} 检查点 ${checkpoint.throughSequence} 恢复载荷必须是 JSON 字符串`)
+        fail(((sfDetailP015,sfDetailP17)=>new SfProjectCopyText("/source_ea7b024da6ad6f963db26bfa",`run ${sfDetailP015} 检查点 ${sfDetailP17} 恢复载荷必须是 JSON 字符串`,{p0:sfDetailP015,p1:sfDetailP17}))(sfCopyParameter(run._exportId),sfCopyParameter(checkpoint.throughSequence)))
       }
       if (checkpoint._worldGroupExportId !== run._worldGroupExportId) {
-        fail(`run ${run._exportId} 检查点世界组与运行不一致`)
+        fail(((sfDetailP016)=>new SfProjectCopyText("/source_5e1e8a6730722f9f91cc28c0",`run ${sfDetailP016} 检查点世界组与运行不一致`,{p0:sfDetailP016}))(sfCopyParameter(run._exportId)))
       }
       const pair = hashes.get(checkpoint.generation)
       if (!pair || checkpoint.contractHash !== pair.sourceHash) {
-        fail(`run ${run._exportId} 检查点 ${checkpoint.throughSequence} 的契约代际哈希不一致`)
+        fail(((sfDetailP017,sfDetailP18)=>new SfProjectCopyText("/source_4d22c2276092e105d06adcb3",`run ${sfDetailP017} 检查点 ${sfDetailP18} 的契约代际哈希不一致`,{p0:sfDetailP017,p1:sfDetailP18}))(sfCopyParameter(run._exportId),sfCopyParameter(checkpoint.throughSequence)))
       }
       checkpoint.contractHash = pair.targetHash
     }
@@ -404,33 +407,33 @@ async function verifyImportedCheckpoint(
     .map(storedEventToDomain)
   const projection = replayAgentRunEventsV1(throughEvents)
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-    fail(`检查点 ${checkpoint.throughSequence} 之前的事件不可重放`)
+    fail(((sfDetailP018)=>new SfProjectCopyText("/source_0b6b30cc19c219e1d755e70d",`检查点 ${sfDetailP018} 之前的事件不可重放`,{p0:sfDetailP018}))(sfCopyParameter(checkpoint.throughSequence)))
   }
   let storedProjection: unknown
   try {
     storedProjection = JSON.parse(checkpoint.projectionJson)
   } catch {
-    fail(`检查点 ${checkpoint.throughSequence} 投影 JSON 损坏`)
+    fail(((sfDetailP019)=>new SfProjectCopyText("/source_f3c6c11b60eb9aa7389a7c30",`检查点 ${sfDetailP019} 投影 JSON 损坏`,{p0:sfDetailP019}))(sfCopyParameter(checkpoint.throughSequence)))
   }
   const [storedHash, replayHash] = await Promise.all([
     hashCanonicalValue(storedProjection),
     hashCanonicalValue(toAgentRunProjectionBodyV1(projection)),
   ])
   if (storedHash !== checkpoint.projectionHash || replayHash !== checkpoint.projectionHash) {
-    fail(`检查点 ${checkpoint.throughSequence} 投影哈希不一致`)
+    fail(((sfDetailP020)=>new SfProjectCopyText("/source_ba27ff87c256b56e49f377b3",`检查点 ${sfDetailP020} 投影哈希不一致`,{p0:sfDetailP020}))(sfCopyParameter(checkpoint.throughSequence)))
   }
   let resumePayload: unknown = null
   if (checkpoint.resumePayloadJson != null) {
-    if (typeof checkpoint.resumePayloadJson !== 'string') fail(`检查点 ${checkpoint.throughSequence} 恢复载荷必须是 JSON 字符串`)
+    if (typeof checkpoint.resumePayloadJson !== 'string') fail(((sfDetailP021)=>new SfProjectCopyText("/source_2a30b4671dea4d57899c79d6",`检查点 ${sfDetailP021} 恢复载荷必须是 JSON 字符串`,{p0:sfDetailP021}))(sfCopyParameter(checkpoint.throughSequence)))
     try {
       resumePayload = JSON.parse(checkpoint.resumePayloadJson)
     } catch {
-      fail(`检查点 ${checkpoint.throughSequence} 恢复载荷 JSON 损坏`)
+      fail(((sfDetailP022)=>new SfProjectCopyText("/source_36f6ff23d500eb8cb7cd2adb",`检查点 ${sfDetailP022} 恢复载荷 JSON 损坏`,{p0:sfDetailP022}))(sfCopyParameter(checkpoint.throughSequence)))
     }
   }
   const resumeHash = resumePayload == null ? null : await hashCanonicalValue(resumePayload)
   if (resumeHash !== (checkpoint.resumePayloadHash ?? null)) {
-    fail(`检查点 ${checkpoint.throughSequence} 恢复载荷哈希不一致`)
+    fail(((sfDetailP023)=>new SfProjectCopyText("/source_d3ad4f1e7092bae592ae5831",`检查点 ${sfDetailP023} 恢复载荷哈希不一致`,{p0:sfDetailP023}))(sfCopyParameter(checkpoint.throughSequence)))
   }
   const checkpointHash = await hashCanonicalValue({
     version: 1,
@@ -440,7 +443,7 @@ async function verifyImportedCheckpoint(
     resumePayloadHash: checkpoint.resumePayloadHash ?? null,
   })
   if (checkpointHash !== checkpoint.checkpointHash) {
-    fail(`检查点 ${checkpoint.throughSequence} 内容哈希不一致`)
+    fail(((sfDetailP024)=>new SfProjectCopyText("/source_01f00e75555439393724986a",`检查点 ${sfDetailP024} 内容哈希不一致`,{p0:sfDetailP024}))(sfCopyParameter(checkpoint.throughSequence)))
   }
 }
 
@@ -482,7 +485,7 @@ export function expectedNodeProducerImportRetirementReasonV1(input: {
     input.portable ? '_nodeRunExportId' : 'nodeRunId', input.portable)
   if (!tuple || ['completed', 'failed', 'cancelled'].includes(input.projection.state)
     || hasImportedCompletedPrefix(input.projection, input.events)) return null
-  if (input.projection.errors.length || input.projection.state === 'recovery_required') fail('节点生产导入前缀尚未核验')
+  if (input.projection.errors.length || input.projection.state === 'recovery_required') fail(new SfProjectCopyText("/source_a53caf39f92520aaf801eff0",'节点生产导入前缀尚未核验'))
   return 'project-import-node-producer-readonly'
 }
 
@@ -497,7 +500,7 @@ async function rebindGenerationHashes(input: {
     if (event.type !== 'contract.accepted' && event.type !== 'contract.revised') continue
     const payload = parsePayload(event as unknown as ExportRow)
     if (typeof payload.contractJson !== 'string') {
-      fail(`导入 run ${input.run.id} generation ${event.generation} 缺少便携契约快照`)
+      fail(((sfDetailP025,sfDetailP19)=>new SfProjectCopyText("/source_8437776ef003dd763fc600c4",`导入 run ${sfDetailP025} generation ${sfDetailP19} 缺少便携契约快照`,{p0:sfDetailP025,p1:sfDetailP19}))(sfCopyParameter(input.run.id),sfCopyParameter(event.generation)))
     }
     const rebound = await rebindPortableAgentRunContractV1({
       contractJson: payload.contractJson,
@@ -506,7 +509,7 @@ async function rebindGenerationHashes(input: {
       idMaps: input.idMaps,
     })
     if (input.run.worldId != null || rebound.contract.scope.worldId !== undefined) {
-      if (input.run.worldId == null || input.run.workId != null || input.run.productRuntimeSessionId != null) fail('导入 World Run owner 必须恰好一个')
+      if (input.run.worldId == null || input.run.workId != null || input.run.productRuntimeSessionId != null) fail(new SfProjectCopyText("/source_6da094ae1715f3682e580546",'导入 World Run owner 必须恰好一个'))
       assertWorldHistoryRunContractV1({ projectId: input.projectId, worldId: input.run.worldId }, rebound.contract)
     }
     hashes.set(event.generation, { sourceHash: event.contractHash, targetHash: rebound.contractHash })
@@ -515,7 +518,7 @@ async function rebindGenerationHashes(input: {
   }
   const latest = hashes.get(input.run.generation)
   if (!latest || latest.targetHash !== input.run.contractHash) {
-    fail(`导入 run ${input.run.id} 当前契约与事件代际不一致`)
+    fail(((sfDetailP026)=>new SfProjectCopyText("/source_9745c5a8ebe04f3229163f21",`导入 run ${sfDetailP026} 当前契约与事件代际不一致`,{p0:sfDetailP026}))(sfCopyParameter(input.run.id)))
   }
   return hashes
 }
@@ -542,7 +545,7 @@ export async function finalizeImportedAgentRunLedgersV1(input: {
   }
   for (const runId of input.runIds) {
     const run = await db.agentRuns.get(runId)
-    if (!run || run.id == null) fail(`导入 run ${runId} 不存在`)
+    if (!run || run.id == null) fail(((sfDetailP027)=>new SfProjectCopyText("/source_2d20544af95ee52c1bc9044c",`导入 run ${sfDetailP027} 不存在`,{p0:sfDetailP027}))(sfCopyParameter(runId)))
     if (run.localPrivateDocumentImportOriginJson !== undefined) fail(`导入 run ${runId} 含不可迁移的本机参考凭据`)
     if (run.portableDocumentImportOriginJson !== undefined) {
       await Dexie.waitFor(assertPortableDocumentImportOriginV1(run, JSON.parse(run.contractJson)))
@@ -569,13 +572,13 @@ export async function finalizeImportedAgentRunLedgersV1(input: {
     for (const event of events) {
       const pair = hashes.get(event.generation)
       if (!pair || event.contractHash !== pair.sourceHash) {
-        fail(`导入 run ${runId} 事件 ${event.sequence} 的契约代际不一致`)
+        fail(((sfDetailP028,sfDetailP110)=>new SfProjectCopyText("/source_3beeede19ed118b3c3c723f2",`导入 run ${sfDetailP028} 事件 ${sfDetailP110} 的契约代际不一致`,{p0:sfDetailP028,p1:sfDetailP110}))(sfCopyParameter(runId),sfCopyParameter(event.sequence)))
       }
       const payload = parsePayload(event as unknown as ExportRow)
       if (event.type === 'contract.revised') {
         const previous = hashes.get(event.generation - 1)
         if (!previous || payload.previousContractHash !== previous.sourceHash) {
-          fail(`导入 run ${runId} 契约修订链不连续`)
+          fail(((sfDetailP029)=>new SfProjectCopyText("/source_b3c84b196b2343b40316f30e",`导入 run ${sfDetailP029} 契约修订链不连续`,{p0:sfDetailP029}))(sfCopyParameter(runId)))
         }
         payload.previousContractHash = previous.targetHash
         event.payloadJson = canonicalStringify(payload)
@@ -591,7 +594,7 @@ export async function finalizeImportedAgentRunLedgersV1(input: {
     for (const checkpoint of checkpoints) {
       const pair = hashes.get(checkpoint.generation)
       if (!pair || checkpoint.contractHash !== pair.sourceHash) {
-        fail(`导入 run ${runId} 检查点代际不一致`)
+        fail(((sfDetailP030)=>new SfProjectCopyText("/source_5191a4340558d8983e305249",`导入 run ${sfDetailP030} 检查点代际不一致`,{p0:sfDetailP030}))(sfCopyParameter(runId)))
       }
       checkpoint.contractHash = pair.targetHash
       await db.agentRunCheckpoints.update(checkpoint.id!, { contractHash: checkpoint.contractHash })
@@ -601,7 +604,7 @@ export async function finalizeImportedAgentRunLedgersV1(input: {
     let domainEvents = events.map(storedEventToDomain)
     let projection = replayAgentRunEventsV1(domainEvents)
     if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-      fail(`导入 run ${runId} 无法重放：${projection.errors.join('；')}`)
+      fail(((sfDetailP031,sfDetailP111)=>new SfProjectCopyText("/source_78f2ce07aa3c2bf4137dd0d2",`导入 run ${sfDetailP031} 无法重放：${sfDetailP111}`,{p0:sfDetailP031,p1:sfDetailP111}))(sfCopyParameter(runId),sfCopyParameter(projection.errors.join('；'))))
     }
     let appendedImportTerminalEvent = false
     const nodeRetirementReason = expectedNodeProducerImportRetirementReasonV1({

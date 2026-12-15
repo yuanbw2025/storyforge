@@ -12,6 +12,8 @@ import {
   importProjectJSON,
 } from "../../src/lib/export/json-export";
 import { readLatestVerifiedAgentRunCheckpointV1 } from "../../src/lib/agent/run/checkpoint";
+import { productProductionText } from "../../src/i18n/product-production";
+import type { AuthoringConsultationInput } from "../../src/lib/product-production/authoring-consultation";
 beforeEach(async () => {
   db.close();
   await db.delete();
@@ -20,31 +22,44 @@ beforeEach(async () => {
 afterEach(() => db.close());
 it("persists a durable candidate, includes prior turns, and only changes settings after author confirmation", async () => {
   const { scope } = await createAvgDraftV1("会谈作品");
-  const settings = { ...DEFAULT_AVG_SETTINGS, playerRole: "档案员" };
-  const candidate = await consultAvgV1({
+  const settings = { ...DEFAULT_AVG_SETTINGS, playerRole: "Archivist" };
+  const question = 'The protagonist is an archivist. Preserve this quotation: “原文 e\u0301 {p0}”.';
+  const input: AuthoringConsultationInput = {
     scope,
-    question: "主角是档案员",
+    locale: "en",
+    question,
     runAI: async (messages) => {
-      expect(messages[1].content).toContain("主角是档案员");
-      return JSON.stringify({ answer: "已起草，是否采用？", settings });
+      expect(messages[0].content).toBe(productProductionText('en', 'direction59'));
+      expect(messages[1].content).toContain('Registered context:');
+      expect(messages[1].content).toContain(question);
+      expect(messages[1].content).not.toContain('Author’s question this turn:\nChanged after dispatch');
+      return JSON.stringify({ answer: "Draft ready. Adopt these settings?", settings });
     },
-  });
+  };
+  const pending = consultAvgV1(input);
+  input.locale = 'fr';
+  input.question = 'Changed after dispatch';
+  const candidate = await pending;
   let draft = await readAvgDraftV1(scope);
   expect(JSON.parse(draft.settingsJson).playerRole).toBe("");
   expect(JSON.parse(draft.conversationJson)[0].settings.playerRole).toBe(
-    "档案员",
+    "Archivist",
   );
   expect(
     (await readLatestVerifiedAgentRunCheckpointV1(scope, candidate.runId!))
       ?.resumePayload,
   ).toMatchObject({ settings });
+  db.close();
+  await db.open();
+  expect((await readLatestVerifiedAgentRunCheckpointV1(scope, candidate.runId!))?.resumePayload).toMatchObject({ settings, question });
   draft = await saveAvgDraftV1(scope, draft.revision, settings);
   await consultAvgV1({
     scope,
-    question: "继续细化",
+    locale: 'en',
+    question: "Continue planning",
     runAI: async (messages) => {
-      expect(messages[1].content).toContain("档案员");
-      return JSON.stringify({ answer: "可以继续确定路线", settings });
+      expect(messages[1].content).toContain("Archivist");
+      return JSON.stringify({ answer: "We can define the routes next.", settings });
     },
   });
   expect(JSON.parse((await readAvgDraftV1(scope)).settingsJson)).toEqual(

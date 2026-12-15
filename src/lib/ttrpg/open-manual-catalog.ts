@@ -1,5 +1,7 @@
+import { ProjectCopyText, projectCopyParts } from '../../i18n/project-copy-value'
+import { tableRow } from '../../i18n/ttrpg-table-view'
 import { ttrpgOpenEntityIdentityCatalogV1, ttrpgOpenEntityReferenceVisibleV1, ttrpgOpenEntityParameterAllowedV1 } from './open-entity-catalog'
-import { listTtrpgOpenHumanDirectionsV1 } from './open-human-directions'
+import { listTtrpgOpenHumanDirectionsV1, ttrpgDirectionLabel } from './open-human-directions'
 import { ttrpgOpenDiscoveryKnowledgeReferenceMatchesV1 } from './open-knowledge-discovery'
 /** Human projection of the existing frozen rules. No hidden clue text or GM templates. */
 import type { ProductRuntimeState } from '../types'
@@ -30,7 +32,7 @@ export function buildTtrpgOpenManualCatalogV1(input: {
   const rules = view.rules.actions.flatMap(action => {
     const base = { route: 'existing-action' as 'existing-action' | 'generic-check',ruleKey: action.actionKey,label: action.name,
     available: view.rules.core.actionCatalog.some(a => a.actionKey === action.actionKey && a.available),
-    targets: action.target === 'scene' ? [{ key: null as string | null,name: '当前地点' }] : targets.filter(t => action.target === 'self' ? t.key === actorKey : t.kind === 'actor').map(t => ({ key: t.key as string | null,name: t.name })),
+    targets: action.target === 'scene' ? [tableRow({ key: null as string | null,name: new ProjectCopyText('/source_2cd436fedbe69b4f09869d11', '当前地点') })] : targets.filter(t => action.target === 'self' ? t.key === actorKey : t.kind === 'actor').map(t => ({ key: t.key as string | null,name: t.name })),
     interactionKey: undefined as string | undefined,templateKeys: [] as string[],parameters: parameters([]),timeCostWorldTurns: action.timeCostWorldTurns,
     }
     const bindings = content.rulePack.content.interactionBindings?.filter(b => b.actionKey === action.actionKey) ?? []
@@ -46,7 +48,7 @@ export function buildTtrpgOpenManualCatalogV1(input: {
     rules.push({ interactionKey: undefined,route: 'generic-check',ruleKey: check.checkKey,label: check.title,available: true,
       targets: targets.filter(t => check.targetKinds.includes(t.kind)).map(t => ({ key: t.key,name: t.name })),templateKeys: templates.map(t => t.planKey),parameters: parameters(templates),timeCostWorldTurns: check.timeCostWorldTurns })
   }
-  const discoveries = listTtrpgOpenHumanDirectionsV1(input).flatMap(({ instance,template,point,number,label }) =>
+  const discoveries = listTtrpgOpenHumanDirectionsV1(input).flatMap(({ instance,template,point,number }) =>
     template.evidence.flatMap(evidence => evidence.discoveryPolicy.paths.filter(path => path.interventionPointKey === point.pointKey).flatMap(path => {
       const route = path.kind === 'action' ? 'existing-action' as const : 'generic-check' as const
       if (!rules.some(r => r.route === route && r.ruleKey === path.key) || route === 'existing-action' && !point.suggestedActionKeys.includes(path.key)) return []
@@ -55,9 +57,9 @@ export function buildTtrpgOpenManualCatalogV1(input: {
       const available = resolved.every(plan => plan !== undefined && [...plan.effects,...plan.alternatives.flatMap(a => a.effects)]
         .every(effect => ttrpgOpenDiscoveryKnowledgeReferenceMatchesV1(effect,evidence.clueRef)))
       const plans = available ? resolved.filter((plan): plan is TtrpgOpenEffectPlanTemplateV1 => plan !== undefined) : []
-      return [{ key: JSON.stringify([instance.situationKey,point.pointKey,evidence.clueRef,route,path.key]),label: `${label} · ${point.affordanceHint}`,directionNumber: number,
-        available,unavailableReason: available ? null : '这条方向需要作者修订。',
-        route,ruleKey: path.key,situationKey: instance.situationKey,interventionPointKey: point.pointKey,evidenceRef: evidence.clueRef,templateKeys: plans.map(t => t.planKey),parameters: parameters(plans) }]
+      return [tableRow({ key: JSON.stringify([instance.situationKey,point.pointKey,evidence.clueRef,route,path.key]),label: projectCopyParts([ttrpgDirectionLabel(number), ' · ', point.affordanceHint]),directionNumber: number,
+        available,unavailableReason: available ? null : new ProjectCopyText('/source_c5b193b9ef53eb1d5efd4174', '这条方向需要作者修订。'),
+        route,ruleKey: path.key,situationKey: instance.situationKey,interventionPointKey: point.pointKey,evidenceRef: evidence.clueRef,templateKeys: plans.map(t => t.planKey),parameters: parameters(plans) })]
     })))
   return { actorKey,rules,discoveries }
 }

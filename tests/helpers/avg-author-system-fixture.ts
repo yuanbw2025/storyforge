@@ -17,7 +17,7 @@ export async function seedAvgAuthorSystem(withScript = false, sourceReleaseId?: 
   const tasks = [task, ...(withScript ? [{ ...task, taskKey: 'author.script', lane: 'content' as const, kind: 'avg-author-scene-script',
     dependsOn: ['author.system'], requiredReceipts: [{ taskKey: 'author.system', receiptHash: null }], inputArtifactKeys: ['avg.system.plan'],
     outputArtifactKeys: ['avg.content.scene-script.desk'], subjectLockKeys: ['avg.content.scene-script.desk'] }] : [])]
-  const plan = parseProductProductionPlanV3({ ...s.plan, tasks, terminalTaskKey: tasks.at(-1)!.taskKey }, parseProductProductionBriefV3(brief.briefJson), build.briefHash)
+  const plan = parseProductProductionPlanV3({ ...s.plan, tasks, terminalTaskKey: tasks[tasks.length - 1]!.taskKey }, parseProductProductionBriefV3(brief.briefJson), build.briefHash)
   await db.productBuilds.update(s.buildId, { planJson: canonicalProductProductionJsonV2(plan), planHash: await hashProductProductionValueV2(plan) })
   return { ...s, plan }
 }

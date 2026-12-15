@@ -15,6 +15,8 @@ import {
   bindProductionMediaToTtrpgCampaignV1,
   compileProductionTtrpgCampaignV2,
 } from "../../src/lib/ttrpg/production-compiler";
+import { prepareProjectCopyLocale } from "../../src/i18n/project-copy";
+import { validateTtrpgCampaignDesignLocksV2 } from "../../src/lib/ttrpg/campaign-proposal";
 import { validateTtrpgCampaignForPublicationV1 } from "../../src/lib/ttrpg/campaign";
 import {
   createDefaultTtrpgProductionWizardValueV2,
@@ -421,6 +423,15 @@ describe("R-TTRPG-3E · nine-step production brief", () => {
     expect(validateTtrpgCampaignForPublicationV1(unreachable, rulePack).errors).toContain(
       "存在入口不可达场景:scene.unreachable",
     );
+    await prepareProjectCopyLocale("en");
+    const report = validateTtrpgCampaignForPublicationV1(unreachable, rulePack, "en");
+    expect(report.errors).toContain("Scenes unreachable from the entry point: scene.unreachable");
+    expect(report.errors.join("")).not.toMatch(/\p{Script=Han}/u);
+    expect(unreachable.scenes[unreachable.scenes.length - 1]?.title).toBe("不可达草稿");
+    const changed = structuredClone(campaign);
+    changed.bible!.background = "Revised";
+    const locked = validateTtrpgCampaignDesignLocksV2({ design, campaign: changed, locale: "en" });
+    expect(locked).toContain("The locked background field was rewritten");
     expect(
       campaign.visualBible?.characters.every(
         (character) => character.expressionBaselines.length >= 4,

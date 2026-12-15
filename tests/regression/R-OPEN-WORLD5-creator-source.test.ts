@@ -5,7 +5,9 @@ import {
   inspectTextOpenWorldCreatorWorldSourceV1,
   listTextOpenWorldCreatorNovelSourceCatalogV1,
   listTextOpenWorldCreatorWorldSourcesV1,
+  presentTextOpenWorldCreatorWorldSourceV1,
 } from '../../src/lib/open-world/creator-source'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import {
   freezeTextOpenWorldNovelSourceV1,
   prepareTextOpenWorldNovelSourceSnapshotV1,
@@ -130,6 +132,18 @@ describe('R-OPEN-WORLD5 · 创作者双来源目录与只读预检', () => {
     expect(candidate.requirements.find(item => item.key === 'author-selected-world-sources'))
       .toMatchObject({ status: 'matched', level: 'stable-required' })
     expect(candidate.readiness).not.toBe('blocked')
+    const canonical = structuredClone(candidate)
+    await prepareProjectCopyLocale('en')
+    const english = presentTextOpenWorldCreatorWorldSourceV1(candidate, 'en')
+    expect(english.requirements.map(item => item.key)).toEqual(candidate.requirements.map(item => item.key))
+    expect(english.gaps.map(({code, severity, requirementKey}) => ({code, severity, requirementKey})))
+      .toEqual(candidate.gaps.map(({code, severity, requirementKey}) => ({code, severity, requirementKey})))
+    expect(/\p{Script=Han}/u.test(JSON.stringify({labels: english.requirements.map(item => item.label), gaps: english.gaps}))).toBe(false)
+    await prepareProjectCopyLocale('fr')
+    expect(presentTextOpenWorldCreatorWorldSourceV1(candidate, 'fr').requirements[0]!.label).not.toBe(english.requirements[0]!.label)
+    expect(candidate).toEqual(canonical)
+    const customGap = {code: 'external-source-note', severity: 'warning' as const, requirementKey: null, title: '作者来源说明 / note', detail: 'Keep the original text: {keep}'}
+    expect(presentTextOpenWorldCreatorWorldSourceV1({...candidate, gaps: [...candidate.gaps, customGap]}, 'fr').gaps[candidate.gaps.length]).toEqual(customGap)
     const serialized = JSON.stringify(candidate)
     expect(serialized).not.toContain('manifestJson')
     expect(serialized).not.toContain('selectedTables')

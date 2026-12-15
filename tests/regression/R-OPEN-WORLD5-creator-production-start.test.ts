@@ -1,4 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { parseProductProductionCommandV1 } from '../../src/lib/product-production/contracts'
 import { db } from '../../src/lib/db/schema'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import {
@@ -177,6 +179,7 @@ async function novelSelection(name: string) {
 async function prepareStart(
   selection: TextOpenWorldCreatorSourceSelectionV1,
   sessionKey: string,
+  instructionLocale?: import('../../src/i18n/catalog').LangCode,
 ): Promise<{
   confirmed: TextOpenWorldCreatorBriefSessionV1
   input: TextOpenWorldCreatorStartInputV1
@@ -218,6 +221,7 @@ async function prepareStart(
     confirmedAt: baseTime + 2,
   })
   const input: TextOpenWorldCreatorStartInputV1 = {
+    ...(instructionLocale === undefined ? {} : { instructionLocale }),
     scope: confirmed.scope,
     productionId: confirmed.production.id,
     briefRevision: brief.revision,
@@ -269,6 +273,52 @@ describe('TOW-G5-04 · Creator 正式启动链路', () => {
     db.close()
     useAIConfigStore.setState(originalAIState)
   })
+
+  it('freezes the selected instruction language in Creator Start and hands it to the actual scheduler without changing the author Brief', async () => {
+    await prepareProjectCopyLocale('en')
+    const prepared = await prepareStart(await worldSelection(`Creator locale ${crypto.randomUUID()}`), 'creator-locale', 'en')
+    expect(prepared.afterPreview).toEqual(prepared.beforePreview)
+    expect(prepared.preview.start.executionBrief.instructionLocale).toBe('en')
+    expect(prepared.preview.start.executionBrief.intent.coreExperience).toContain(prepared.confirmed.confirmedBrief!.draft.coreGoal)
+    expect(prepared.preview.start.executionBrief.intent.forbiddenChanges.join('\n')).not.toContain('关键角色不得被生产')
+    const authorBrief = structuredClone(prepared.confirmed.confirmedBrief)
+    const result = await authorizeTextOpenWorldCreatorProductionStartV1({
+      ...prepared.input, expectedPlanHash: prepared.preview.start.productionPlanHash,
+    })
+    expect(result.ok).toBe(true)
+    const briefRow = await db.productProductionBriefs.where('[productionId+revision]')
+      .equals([prepared.input.productionId, prepared.input.briefRevision]).first()
+    const build = await db.productBuilds.where('productionId').equals(prepared.input.productionId).first()
+    const frozen = await readTextOpenWorldCreatorExecutionBriefV1({ briefRow: briefRow!, planJson: build!.planJson })
+    expect(frozen.creatorBrief).toEqual(authorBrief)
+    expect(frozen.start.executionBrief).toEqual(prepared.preview.start.executionBrief)
+    const executor = createTextOpenWorldProductionExecutorV1({ production: prepared.preview.production, brief: frozen.start.executionBrief })
+    const languages: Array<string | undefined> = []
+    let executionError: unknown
+    const pinned = await runProductProductionSchedulerCycleV1({
+      scope: prepared.preview.scope, productionId: prepared.input.productionId,
+      executor: async execution => {
+        languages.push(execution.instructionLocale)
+        try { return await executor(execution) } catch (error) { executionError = error; throw error }
+      },
+    })
+    expect(languages).toEqual(['en'])
+    expect(executionError).toBeUndefined()
+    expect(pinned.tasks.find(task => task.taskKey === 'p0.source-lock')?.status).toBe('completed')
+    expect(JSON.parse((await db.productProductionBriefs.get(briefRow!.id!))!.briefJson)).toEqual(authorBrief)
+
+    const command = { ...Object.fromEntries(Object.entries(prepared.input).filter(([key]) => !['scope', 'productionId'].includes(key))),
+      type: 'authorize-text-open-world-creator-start', commandId: 'creator-locale-contract', expectedPlanHash: prepared.preview.start.productionPlanHash }
+    for (const instructionLocale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es']) {
+      expect(parseProductProductionCommandV1({ ...command, instructionLocale })).toMatchObject({ instructionLocale })
+    }
+    const legacy = Object.fromEntries(Object.entries(command).filter(([key]) => key !== 'instructionLocale'))
+    expect(parseProductProductionCommandV1(legacy)).not.toHaveProperty('instructionLocale')
+    for (const instructionLocale of [undefined, null, '', 'ja', 'EN', 1, {}, []]) {
+      expect(() => parseProductProductionCommandV1({ ...command, instructionLocale })).toThrow()
+    }
+    expect(() => parseProductProductionCommandV1({ ...command, language: 'en' })).toThrow()
+  }, 30_000)
 
   it('021: Creator starts and pins the exact allowed D; R-only cannot create even a consultation', async () => {
     const source = await seedCurrentProductWorld('Creator purpose original')

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
 import { canonicalProductProductionJsonV2 as json, hashProductProductionValueV2 as hash, isSha256Hash } from '../product-production/hash'
@@ -10,7 +12,7 @@ import { assertProductBuildTerminalReadSetUnchangedV1 } from '../product-product
 const TYPE = 'authorize-text-open-world-creator-budget-recovery' as const
 const VALIDATION_TASKS = new Set(['v1.deterministic-preflight', 'v2.balance-review', 'v2.semantic-review', 'v3.runtime-package', 'qa.release'])
 export const CREATOR_BUDGET_REUSE_IMPACT = ['production-budget']
-function fail(message: string): never { throw new Error(`[text-open-world-budget-recovery] ${message}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_ea5f492f533e8a7070cfa81d", `[text-open-world-budget-recovery] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 
 export interface TextOpenWorldBudgetRecoveryAuthorizationV1 {
   schema: 'storyforge.text-open-world-budget-recovery-authorization'
@@ -62,7 +64,7 @@ async function recoveryPlan(input: {
       tasks.push(task)
       continue
     }
-    const rows = task.outputArtifactKeys.map(key => artifacts.get(key) ?? fail(`完整任务输出缺失:${key}`))
+    const rows = task.outputArtifactKeys.map(key => artifacts.get(key) ?? fail(((sfDetailP0)=>new SfProjectCopyText("/source_39a34b4b37d4e4c67278ba36",`完整任务输出缺失:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(key))))
     const reuseKey = await hash({
       schema: 'storyforge.product-production-cross-build-reuse', version: 1,
       sourceBuildNumber: input.sourceBuild.buildNumber, targetBuildNumber: input.targetBuildNumber,
@@ -91,7 +93,7 @@ export async function prepareTextOpenWorldBudgetRecoveryV1(input: {
     || source.production.currentBuildNumber !== source.build.buildNumber
     || source.production.currentBriefRevision !== source.build.briefRevision
     || source.production.controlEpoch !== source.build.controlEpoch
-    || source.commandChain.length >= 128) fail('只能从当前已停止的预算失败 Build 续建')
+    || source.commandChain.length >= 128) fail(new SfProjectCopyText("/source_deefb3fc9d8783d532aa9fa3",'只能从当前已停止的预算失败 Build 续建'))
   const { verifyTextOpenWorldBudgetRecoveryPrefixV1 } = await import('../product-production/artifact-store')
   const prefix = await verifyTextOpenWorldBudgetRecoveryPrefixV1({ scope,
     productionId: input.productionId, buildId: input.buildId,
@@ -112,7 +114,7 @@ export async function createTextOpenWorldBudgetRecoveryAuthorizationV1(input: {
   expectedStateRevision: number; authorizationNonce: string; authorizedAt: number
 }): Promise<TextOpenWorldBudgetRecoveryAuthorizationV1> {
   const { source, prefix, targetPlan, targetPlanHash, reuseTaskKeys } = input.prepared
-  if (input.expectedStateRevision !== source.production.stateRevision) fail('续建预览已过期')
+  if (input.expectedStateRevision !== source.production.stateRevision) fail(new SfProjectCopyText("/source_b49e185b52283fd7fff284c4",'续建预览已过期'))
   const body: Omit<TextOpenWorldBudgetRecoveryAuthorizationV1, 'authorizationHash'> = {
     schema: 'storyforge.text-open-world-budget-recovery-authorization', version: 1,
     productionKey: source.production.productionKey, expectedStateRevision: input.expectedStateRevision,
@@ -130,7 +132,7 @@ export async function assertTextOpenWorldBudgetRecoveryPreparationCurrentV1(prep
   // WebCrypto or other non-IDB await may split the atomic read/write boundary.
   await assertProductBuildTerminalReadSetUnchangedV1({ readSet: prepared.prefix.casReadSet })
   const commands = await db.productProductionCommands.bulkGet(prepared.source.commandChain.map(row => row.id))
-  if (json(commands) !== prepared.commandRowsJson) fail('父级作者授权链已变化')
+  if (json(commands) !== prepared.commandRowsJson) fail(new SfProjectCopyText("/source_9e97c90a1dc2f07e7fd16ec7",'父级作者授权链已变化'))
 }
 
 export interface TextOpenWorldBudgetRecoveryAuthorityV1 {
@@ -150,13 +152,13 @@ export async function readTextOpenWorldBudgetRecoveryAuthorityV1(input: {
   const scope = await resolveScope({ scope: input.scope })
   const target = await db.productBuilds.get(input.buildId)
   if (!target?.id || target.parentBuildNumber == null
-    || !await assertRecordInScope(scope, 'productBuilds', target, { owner: 'work' })) fail('缺少续建目标')
+    || !await assertRecordInScope(scope, 'productBuilds', target, { owner: 'work' })) fail(new SfProjectCopyText("/source_0349cfe7c73664567adc3c83",'缺少续建目标'))
   const sourceRow = await db.productBuilds.where('[productionId+buildNumber]')
     .equals([target.productionId, target.parentBuildNumber]).first()
-  if (!sourceRow?.id || target.buildNumber !== sourceRow.buildNumber + 1) fail('续建只能指向直接父 Build')
+  if (!sourceRow?.id || target.buildNumber !== sourceRow.buildNumber + 1) fail(new SfProjectCopyText("/source_b71e44b1ea6d07241a2e8121",'续建只能指向直接父 Build'))
   const rows = await db.productProductionCommands.where('[productionId+status]')
     .equals([target.productionId, 'succeeded']).filter(row => row.type === TYPE).limit(129).toArray()
-  if (rows.length > 128) fail('续建历史超过安全上限')
+  if (rows.length > 128) fail(new SfProjectCopyText("/source_ca839c6a75f38fa88228d67a",'续建历史超过安全上限'))
   const matches: Array<{ command: ProductProductionCommandRecordV1 & { id: number }; authorization: TextOpenWorldBudgetRecoveryAuthorizationV1 }> = []
   for (const row of rows) {
     if (!row.id || row.errorCode !== null || row.completedAt == null
@@ -178,7 +180,7 @@ export async function readTextOpenWorldBudgetRecoveryAuthorityV1(input: {
       matches.push({ command: row as ProductProductionCommandRecordV1 & { id: number }, authorization: auth })
     } catch { /* A malformed receipt grants no authority. */ }
   }
-  if (matches.length !== 1) fail('续建缺少唯一成功命令')
+  if (matches.length !== 1) fail(new SfProjectCopyText("/source_24d1d875c6bd712b85d06454",'续建缺少唯一成功命令'))
   const { authorization, command } = matches[0]
   const { readTextOpenWorldCreatorDerivedBuildAuthorityV1 } = await import('./creator-derived-authority')
   const source = await readTextOpenWorldCreatorDerivedBuildAuthorityV1({ scope, buildId: sourceRow.id })
@@ -190,7 +192,7 @@ export async function readTextOpenWorldBudgetRecoveryAuthorityV1(input: {
     || source.build.buildNumber !== authorization.baseBuildNumber
     || target.briefHash !== source.build.briefHash || target.briefRevision !== source.build.briefRevision
     || target.controlEpoch < authorization.targetControlEpoch || target.authorizedAt !== authorization.authorizedAt) {
-    fail('续建命令与父子 Build 已偏离')
+    fail(new SfProjectCopyText("/source_54aae5eb2f0cd8c19d970ef4",'续建命令与父子 Build 已偏离'))
   }
   const ledger = JSON.parse(source.build.budgetLedgerJson) as { tasks: Record<string, { status: string }> }
   const completedTaskKeys = source.productionPlan.tasks.filter(task => ledger.tasks[task.taskKey]?.status === 'settled').map(task => task.taskKey)
@@ -201,16 +203,16 @@ export async function readTextOpenWorldBudgetRecoveryAuthorityV1(input: {
   // that recovery only; production-authority still requires exact current epoch.
   const storedPlan = parseProductProductionPlanV3(target.planJson)
   if (storedPlan.controlEpoch < authorization.targetControlEpoch
-    || storedPlan.controlEpoch > target.controlEpoch) fail('续建 Plan 轮次越界')
+    || storedPlan.controlEpoch > target.controlEpoch) fail(new SfProjectCopyText("/source_0006ce7bafa01fc875f2b504",'续建 Plan 轮次越界'))
   const authorizedPlan = await recoveryPlan({ sourcePlan: source.productionPlan, sourceBuild: source.build,
     targetBuildNumber: target.buildNumber, targetControlEpoch: authorization.targetControlEpoch, completedTaskKeys, artifacts })
   const targetPlan = storedPlan.controlEpoch === authorization.targetControlEpoch ? authorizedPlan
     : parseProductProductionPlanV3({ ...authorizedPlan, controlEpoch: storedPlan.controlEpoch,
       tasks: authorizedPlan.tasks.map(task => ({ ...task, reuse: null })) })
-  if (await hash(authorizedPlan) !== authorization.targetPlanHash) fail('续建原始 Plan 已偏离授权')
+  if (await hash(authorizedPlan) !== authorization.targetPlanHash) fail(new SfProjectCopyText("/source_ff7f654452652a5c7457f2a1",'续建原始 Plan 已偏离授权'))
   if (json(targetPlan) !== target.planJson || await hash(targetPlan) !== target.planHash
     || json(authorizedPlan.tasks.filter(task => task.reuse !== null).map(task => task.taskKey)) !== json(authorization.reuseTaskKeys)) {
-    fail('续建改变了冻结任务、预算、能力、验收门或完整复用集')
+    fail(new SfProjectCopyText("/source_f4add5ecb2e8f1bea5def9bb",'续建改变了冻结任务、预算、能力、验收门或完整复用集'))
   }
   return { source, targetBuild: target as ProductBuildRecordV1 & { id: number }, targetPlan, authorizedPlan, authorization, command }
 }

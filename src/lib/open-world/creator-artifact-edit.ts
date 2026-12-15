@@ -1,10 +1,15 @@
+import { getLang, type LangCode } from '../../i18n'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readTextOpenWorldObservedTokenPairV1 } from "./production-usage"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import Dexie, { type Transaction } from 'dexie'
 import { readTextOpenWorldCreatorBuildNewWorkAuthorityV1 } from './creator-derived-authority'
 import { assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
 import { estimateTokens } from '../ai/context-budget'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../ai/config-readiness'
 import {
   resolveRequestConfig,
   type AIRequestConfigResolution,
@@ -293,6 +298,8 @@ export interface TextOpenWorldCreatorArtifactEditUnknownOutcomeAbandonInputV1 ex
   acknowledgePossibleCharge: true
 }
 
+type CreatorEditBinding = AgentSkillExecutionBindingV2 & { instructionLocale?: LangCode }
+
 interface GenerationPreparedV1 {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   workspace: TextOpenWorldCreatorEditWorkspaceV1
@@ -304,7 +311,7 @@ interface GenerationPreparedV1 {
   runtimeBindingHash: string
   relation: string
   modelIdentity: CreatorEditModelIdentityV1
-  executionBinding: AgentSkillExecutionBindingV2 | null
+  executionBinding: CreatorEditBinding | null
   formalEntry: Awaited<ReturnType<typeof freezeFormalAIEntryBindingV1>> | null
   resolvedConfig: AIRequestConfigResolution | null
 }
@@ -328,7 +335,7 @@ interface CreatorEditLineageValidationContextV1 {
 }
 
 interface FrozenCreatorEditAgentExecutionV1 {
-  executionBinding: AgentSkillExecutionBindingV2
+  executionBinding: CreatorEditBinding
   formalEntry: AgentRunFormalAIEntryBindingV1
 }
 
@@ -339,9 +346,9 @@ interface CreatorEditModelIdentityV1 {
   executionConfigHash: string | null
 }
 
-export class TextOpenWorldCreatorArtifactEditErrorV1 extends Error {
-  constructor(readonly code: string, message: string) {
-    super(`[text-open-world-creator-artifact-edit:${code}] ${message}`)
+export class TextOpenWorldCreatorArtifactEditErrorV1 extends SfNativeDiagnosticError {
+  constructor(readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[text-open-world-creator-artifact-edit:${code}] `)
     this.name = 'TextOpenWorldCreatorArtifactEditErrorV1'
   }
 }
@@ -353,7 +360,7 @@ class CreatorEditDurableBoundaryInterruptionV1 extends Error {
   }
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new TextOpenWorldCreatorArtifactEditErrorV1(code, message)
 }
 
@@ -423,10 +430,10 @@ function groupOperationLockKey(
 }
 
 function creatorEditRelationV1(requestHash: string, replacementRunId: number | null = null): string {
-  if (!isSha256Hash(requestHash)) fail('run-binding', 'Creator edit request hash 无效')
+  if (!isSha256Hash(requestHash)) fail('run-binding', new SfProjectCopyText("/source_52e7acc860bb7d182227e190",'Creator edit request hash 无效'))
   if (replacementRunId === null) return `${RUN_RELATION_PREFIX}${requestHash}`
   if (!Number.isSafeInteger(replacementRunId) || replacementRunId < 1) {
-    fail('run-binding', 'Creator edit replacement Run 身份无效')
+    fail('run-binding', new SfProjectCopyText("/source_82b8f67c19488e4ff6ce5550",'Creator edit replacement Run 身份无效'))
   }
   return `${RUN_RELATION_PREFIX}${requestHash}${RUN_REPLACEMENT_SEPARATOR}${replacementRunId}`
 }
@@ -436,7 +443,7 @@ function parseCreatorEditRelationV1(relation: string | null | undefined): {
   replacementRunId: number | null
 } {
   if (!relation?.startsWith(RUN_RELATION_PREFIX)) {
-    fail('run-binding', 'Creator edit 缺少专属 parent relation')
+    fail('run-binding', new SfProjectCopyText("/source_7e05bcd5487ba50b072a06c1",'Creator edit 缺少专属 parent relation'))
   }
   const body = relation.slice(RUN_RELATION_PREFIX.length)
   const separatorIndex = body.indexOf(RUN_REPLACEMENT_SEPARATOR)
@@ -446,11 +453,11 @@ function parseCreatorEditRelationV1(relation: string | null | undefined): {
     : body.slice(separatorIndex + RUN_REPLACEMENT_SEPARATOR.length)
   if (!isSha256Hash(requestHash)
     || (replacementText !== null && !/^[1-9]\d*$/.test(replacementText))) {
-    fail('run-binding', 'Creator edit parent relation 结构无效')
+    fail('run-binding', new SfProjectCopyText("/source_44a75e727745e6a3b02afe99",'Creator edit parent relation 结构无效'))
   }
   const replacementRunId = replacementText === null ? null : Number(replacementText)
   if (replacementRunId !== null && !Number.isSafeInteger(replacementRunId)) {
-    fail('run-binding', 'Creator edit replacement Run 超出安全整数范围')
+    fail('run-binding', new SfProjectCopyText("/source_e48fd0218962428ba8661616",'Creator edit replacement Run 超出安全整数范围'))
   }
   return { requestHash, replacementRunId }
 }
@@ -468,7 +475,7 @@ function assertSelection(input: TextOpenWorldCreatorArtifactEditSelectionV1): vo
     || !input.artifactKey.trim()
     || (input.entityIdentity !== null && !input.entityIdentity.trim())
     || !isSha256Hash(input.expectedSnapshotHash)) {
-    fail('selection', 'Creator edit 目标作用域、Build、Artifact、实体或快照无效')
+    fail('selection', new SfProjectCopyText("/source_d381205875eee4b8a5b8db1e",'Creator edit 目标作用域、Build、Artifact、实体或快照无效'))
   }
 }
 
@@ -527,7 +534,7 @@ function exactArtifactEvent(
         && event.payload.artifactKind === kind
     ),
   )
-  if (matches.length > 1) fail('evidence', `${kind} 证据不唯一`)
+  if (matches.length > 1) fail('evidence', ((sfDetailP0)=>new SfProjectCopyText("/source_f0c29e08cdc86afc1d1ee15f",`${sfDetailP0} 证据不唯一`,{p0:sfDetailP0}))(sfCopyParameter(kind)))
   return matches[0] ?? null
 }
 
@@ -580,9 +587,9 @@ async function createModelResultArtifactBody(input: {
   }
 }
 
-function parseModelUsageArtifactV1(value: unknown, label: string): TextOpenWorldCreatorEditModelUsageV1 {
+function parseModelUsageArtifactV1(value: unknown, label: string | SfProjectCopyFragment): TextOpenWorldCreatorEditModelUsageV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    return fail('model-result', `${label} usage 必须是对象`)
+    return fail('model-result', ((sfDetailP02)=>new SfProjectCopyText("/source_82253aa31918fc1aee8cde2a",`${sfDetailP02} usage 必须是对象`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
   const usageRecord = value as Record<string, unknown>
   const usageKeys = ['modelCalls', 'inputTokens', 'outputTokens', 'costUsd', 'durationMs']
@@ -595,7 +602,7 @@ function parseModelUsageArtifactV1(value: unknown, label: string): TextOpenWorld
     || (usageRecord.costUsd !== null
       && (typeof usageRecord.costUsd !== 'number'
         || !Number.isFinite(usageRecord.costUsd) || usageRecord.costUsd < 0))) {
-    return fail('model-result', `${label} usage 无效`)
+    return fail('model-result', ((sfDetailP03)=>new SfProjectCopyText("/source_7daff9a85e06540f3407b5a3",`${sfDetailP03} usage 无效`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   }
   return usageRecord as unknown as TextOpenWorldCreatorEditModelUsageV1
 }
@@ -607,10 +614,10 @@ async function parseModelResultArtifactBody(
   try {
     parsed = JSON.parse(value)
   } catch {
-    return fail('model-result', '模型结果证据不是有效 JSON')
+    return fail('model-result', new SfProjectCopyText("/source_78dcfdbb597908bb80a748c9",'模型结果证据不是有效 JSON'))
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return fail('model-result', '模型结果证据必须是对象')
+    return fail('model-result', new SfProjectCopyText("/source_e1ba0e274cf53c7c0ccd2aa1",'模型结果证据必须是对象'))
   }
   const row = parsed as Record<string, unknown>
   const keys = ['schema', 'version', 'provider', 'model', 'rawResponse', 'responseContentHash', 'usage']
@@ -621,12 +628,12 @@ async function parseModelResultArtifactBody(
     || typeof row.model !== 'string' || !row.model
     || typeof row.rawResponse !== 'string'
     || !isSha256Hash(row.responseContentHash)) {
-    return fail('model-result', '模型结果证据 schema/version/字段无效')
+    return fail('model-result', new SfProjectCopyText("/source_4b5869efd5077b8e2679a85b",'模型结果证据 schema/version/字段无效'))
   }
-  parseModelUsageArtifactV1(row.usage, '模型结果')
+  parseModelUsageArtifactV1(row.usage, new SfProjectCopyText("/source_5f4d3fd93c05586e2e415fb4",'模型结果'))
   const result = row as unknown as CreatorEditModelResultArtifactV1
   if (result.responseContentHash !== await sha256Text(result.rawResponse)) {
-    return fail('model-result', '模型结果 rawResponse hash 不匹配')
+    return fail('model-result', new SfProjectCopyText("/source_4f3302506a3d55ed7071f997",'模型结果 rawResponse hash 不匹配'))
   }
   return result
 }
@@ -636,10 +643,10 @@ function parseModelFailureArtifactBody(value: string): CreatorEditModelFailureAr
   try {
     parsed = JSON.parse(value)
   } catch {
-    return fail('model-result', '模型失败证据不是有效 JSON')
+    return fail('model-result', new SfProjectCopyText("/source_f402f5b332c60fe6ffc7dd82",'模型失败证据不是有效 JSON'))
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return fail('model-result', '模型失败证据必须是对象')
+    return fail('model-result', new SfProjectCopyText("/source_af46fb9fd636b44f04e174b1",'模型失败证据必须是对象'))
   }
   const row = parsed as Record<string, unknown>
   const keys = [
@@ -659,9 +666,9 @@ function parseModelFailureArtifactBody(value: string): CreatorEditModelFailureAr
     || typeof row.retryable !== 'boolean'
     || typeof row.usageKnown !== 'boolean'
     || (row.usageKnown ? row.usage === null : row.usage !== null)) {
-    return fail('model-result', '模型失败证据 schema/version/字段无效')
+    return fail('model-result', new SfProjectCopyText("/source_9656136aabd7ab6c5f69907a",'模型失败证据 schema/version/字段无效'))
   }
-  const usage = row.usageKnown ? parseModelUsageArtifactV1(row.usage, '模型失败') : null
+  const usage = row.usageKnown ? parseModelUsageArtifactV1(row.usage, new SfProjectCopyText("/source_17e9ec13fc5d76f6ac87ca7f",'模型失败')) : null
   return { ...(row as unknown as CreatorEditModelFailureArtifactV1), usage }
 }
 
@@ -676,7 +683,7 @@ function assertModelFailureArtifactSemanticsV1(
     if (failure.responseStatus !== null
       || failure.failureCode !== 'creator-edit-model-not-dispatched'
       || failure.retryable || failure.usageKnown || failure.usage !== null) {
-      fail('model-result', 'pre-dispatch 失败证据的状态、用量或失败码不精确')
+      fail('model-result', new SfProjectCopyText("/source_ed532e9af04cd97333f2db61",'pre-dispatch 失败证据的状态、用量或失败码不精确'))
     }
     return
   }
@@ -686,7 +693,7 @@ function assertModelFailureArtifactSemanticsV1(
     || failure.retryable !== retryableCreatorEditResponseStatusV1(status)
     || failure.usageKnown !== (failure.usage !== null)
     || (status >= 200 && status < 300 && !failure.usageKnown)) {
-    fail('model-result', 'response-observed 失败证据的状态、重试语义或失败码不精确')
+    fail('model-result', new SfProjectCopyText("/source_f0cb5272a3ac9147d1c12bc6",'response-observed 失败证据的状态、重试语义或失败码不精确'))
   }
 }
 
@@ -708,17 +715,17 @@ function toolResultArtifactSchemaV1(value: string): string | null {
   }
 }
 
-function parseRenderedRequestArtifactBody(
-  value: string,
-): CreatorEditRenderedRequestArtifactV1 {
+async function parseRenderedRequestArtifactBody(
+  value: string, instructionLocale?: LangCode,
+): Promise<CreatorEditRenderedRequestArtifactV1> {
   let parsed: unknown
   try {
     parsed = JSON.parse(value)
   } catch {
-    return fail('evidence', 'rendered-request exact artifact 不是 JSON')
+    return fail('evidence', new SfProjectCopyText("/source_8c50253efa78929d4d86f851",'rendered-request exact artifact 不是 JSON'))
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return fail('evidence', 'rendered-request exact artifact 必须是对象')
+    return fail('evidence', new SfProjectCopyText("/source_2a165e19e1466ad813156938",'rendered-request exact artifact 必须是对象'))
   }
   const row = parsed as Record<string, unknown>
   const keys = [
@@ -730,26 +737,28 @@ function parseRenderedRequestArtifactBody(
     || typeof row.registeredContext !== 'string' || !row.registeredContext
     || typeof row.authorInstruction !== 'string' || !row.authorInstruction
     || !Array.isArray(row.messages)) {
-    return fail('evidence', 'rendered-request exact artifact schema/version/字段无效')
+    return fail('evidence', new SfProjectCopyText("/source_d8ad735e8cec6cfd5b4b765a",'rendered-request exact artifact schema/version/字段无效'))
   }
   const messages: ChatMessage[] = row.messages.map((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      return fail('evidence', `rendered-request.messages[${index}] 必须是对象`)
+      return fail('evidence', ((sfDetailP04)=>new SfProjectCopyText("/source_4492c309fee50f6dcbc9a559",`rendered-request.messages[${sfDetailP04}] 必须是对象`,{p0:sfDetailP04}))(sfCopyParameter(index)))
     }
     const message = value as Record<string, unknown>
     if (Object.keys(message).sort().join() !== ['content', 'role'].join()
       || !['system', 'user', 'assistant'].includes(String(message.role))
       || typeof message.content !== 'string') {
-      return fail('evidence', `rendered-request.messages[${index}] 字段无效`)
+      return fail('evidence', ((sfDetailP05)=>new SfProjectCopyText("/source_0a25b494df9f1c34c359b11c",`rendered-request.messages[${sfDetailP05}] 字段无效`,{p0:sfDetailP05}))(sfCopyParameter(index)))
     }
     return { role: message.role as ChatMessage['role'], content: message.content }
   })
+  if (instructionLocale) await prepareProjectCopyLocale(instructionLocale)
   const expectedMessages = buildTextOpenWorldCreatorArtifactEditMessagesV1({
+    instructionLocale,
     registeredContext: row.registeredContext,
     authorInstruction: row.authorInstruction,
   })
   if (!sameJson(messages, expectedMessages)) {
-    return fail('evidence', 'rendered-request messages 不能由已登记 Context 与作者要求精确重建')
+    return fail('evidence', new SfProjectCopyText("/source_c1ba7a12a3c6fd8c66c82176",'rendered-request messages 不能由已登记 Context 与作者要求精确重建'))
   }
   return {
     schema: 'storyforge.text-open-world-creator-edit-rendered-request',
@@ -767,10 +776,10 @@ async function assertSingleModelRequestEvidenceV1(input: {
 }): Promise<Extract<AgentRunSnapshotV1['events'][number], { type: 'model.requested' }>> {
   const requested = eventFor(input.snapshot, 'model.requested')
   if (requested.length !== 1 || requested[0]!.type !== 'model.requested') {
-    fail('model-evidence', '已知模型结果缺少唯一 model.requested')
+    fail('model-evidence', new SfProjectCopyText("/source_3da858b23e38176c40dd4705",'已知模型结果缺少唯一 model.requested'))
   }
   const runtimeBindingHash = input.snapshot.contract.runtimeBindingHash
-    ?? fail('model-evidence', '已知模型结果缺少 runtime binding hash')
+    ?? fail('model-evidence', new SfProjectCopyText("/source_9087e268d11efe307debda62",'已知模型结果缺少 runtime binding hash'))
   const requestBindingHash = await hashCanonicalValue({
     runtimeBindingHash,
     requestArtifactHash: input.requestEvent.payload.contentHash,
@@ -780,7 +789,7 @@ async function assertSingleModelRequestEvidenceV1(input: {
     || requested[0]!.payload.attempt !== 1
     || requested[0]!.payload.bindingHash !== requestBindingHash
     || input.requestEvent.sequence >= requested[0]!.sequence) {
-    fail('model-evidence', '模型请求绑定或 durable 事件顺序不一致')
+    fail('model-evidence', new SfProjectCopyText("/source_f38acf64908c098e5d0380e4",'模型请求绑定或 durable 事件顺序不一致'))
   }
   return requested[0]!
 }
@@ -792,7 +801,7 @@ async function assertKnownModelRequestEvidenceV1(input: {
 }): Promise<void> {
   const requested = await assertSingleModelRequestEvidenceV1(input)
   if (requested.sequence >= input.resultEvent.sequence) {
-    fail('model-evidence', '已知模型结果没有发生在唯一模型请求之后')
+    fail('model-evidence', new SfProjectCopyText("/source_44fa0b6c20abb3b30925f8bd",'已知模型结果没有发生在唯一模型请求之后'))
   }
 }
 
@@ -801,7 +810,7 @@ function contextFieldValue(
   fieldId: string,
 ): unknown {
   const field = context.semanticDraft.fields.find(item => item.fieldId === fieldId)
-  if (!field) fail('field', `目标上下文没有字段 ${fieldId}`)
+  if (!field) fail('field', ((sfDetailP06)=>new SfProjectCopyText("/source_e76f92d488bd513c9ab9d5cd",`目标上下文没有字段 ${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(fieldId)))
   return structuredClone(field.value)
 }
 
@@ -811,19 +820,20 @@ function sourceSegment(
 ): string {
   const index = assembled.included.indexOf(key)
   const segment = index < 0 ? undefined : assembled.segments[index]
-  if (!segment) fail('context', `登记 Context 未完整包含 ${key}`)
+  if (!segment) fail('context', ((sfDetailP07)=>new SfProjectCopyText("/source_8cfe84bdc69aaa3815d272bf",`登记 Context 未完整包含 ${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(key)))
   return segment.content
 }
 
 function normalizeInstruction(value: string | undefined): string {
   const normalized = (value ?? '').trim().normalize('NFC')
   if (!normalized || normalized.length > MAX_AUTHOR_INSTRUCTION) {
-    fail('instruction', `Agent 修改要求必须是 1-${MAX_AUTHOR_INSTRUCTION} 字符`)
+    fail('instruction', ((sfDetailP08)=>new SfProjectCopyText("/source_48d9f8bbb2cac0abeb3c4af3",`Agent 修改要求必须是 1-${sfDetailP08} 字符`,{p0:sfDetailP08}))(sfCopyParameter(MAX_AUTHOR_INSTRUCTION)))
   }
   return normalized
 }
 
 async function prepareGeneration(input: {
+  instructionLocale?: LangCode
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   mode: 'direct' | 'agent'
   operations?: readonly TextOpenWorldCreatorEditPatchOperationV1[]
@@ -864,7 +874,7 @@ async function prepareGeneration(input: {
     if (!input.runAI && typeof window !== 'undefined' && !navigator.locks) {
       fail(
         'cross-context-lock-unavailable',
-        '当前浏览器不支持跨标签页执行锁；为避免重复调用或丢失已计费结果，已禁用 Agent 修改',
+        new SfProjectCopyText("/source_ec4c8b14a5a199d4b37abdf2",'当前浏览器不支持跨标签页执行锁；为避免重复调用或丢失已计费结果，已禁用 Agent 修改'),
       )
     }
     if (input.frozenAgentExecution) {
@@ -873,7 +883,10 @@ async function prepareGeneration(input: {
       formalEntry = frozen.formalEntry
     } else {
       const skill = getAgentSkillV1(TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_SKILL_ID_V1)
-      executionBinding = await createAgentSkillExecutionBindingV2(skill, { writeTargets: [] })
+      executionBinding = {
+        ...await createAgentSkillExecutionBindingV2(skill, { writeTargets: [] }),
+        ...(input.instructionLocale && input.instructionLocale !== 'zh-CN' ? { instructionLocale: input.instructionLocale } : {}),
+      }
       formalEntry = await freezeFormalAIEntryBindingV1(
         TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_ENTRY_ID_V1,
       )
@@ -894,11 +907,11 @@ async function prepareGeneration(input: {
       if (input.modelExecutionIdentity
         && (input.modelExecutionIdentity.provider !== injected.provider
           || input.modelExecutionIdentity.model !== injected.model)) {
-        fail('model-binding', '内部冻结执行身份与模型 provider/model 不一致')
+        fail('model-binding', new SfProjectCopyText("/source_2e3d633597c671d16f1a19df",'内部冻结执行身份与模型 provider/model 不一致'))
       }
       modelIdentity = input.modelExecutionIdentity ?? injectedIdentity
     } else {
-      if (!input.aiConfig) fail('ai-config', 'Agent 修改缺少 AI 配置；可改用直接修改')
+      if (!input.aiConfig) fail('ai-config', new SfProjectCopyText("/source_404ea01c1d4accc1ee5a0ee3",'Agent 修改缺少 AI 配置；可改用直接修改'))
       resolvedConfig = resolveRequestConfig(input.aiConfig, {
         category: TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1,
         projectId: input.selection.scope.projectId,
@@ -906,7 +919,7 @@ async function prepareGeneration(input: {
         contextOverflowPolicy: 'reject',
       })
       if (!isAIConfigReady(resolvedConfig.config)) {
-        fail('ai-config', getAIConfigRequiredMessage(resolvedConfig.config))
+        fail('ai-config', getAIConfigRequiredCopy(resolvedConfig.config))
       }
       const identity = await createConfiguredTextProviderExecutionIdentityV1(resolvedConfig.config)
       modelIdentity = {
@@ -1052,7 +1065,7 @@ function creatorEditContractFromFacts(input: {
   }
   if (input.mode === 'agent') {
     if (!input.executionBinding || !input.formalEntry) {
-      fail('run-contract', 'Agent Creator edit 契约缺少冻结 Skill 或正式入口绑定')
+      fail('run-contract', new SfProjectCopyText("/source_0646d398a63045eb5384ad57",'Agent Creator edit 契约缺少冻结 Skill 或正式入口绑定'))
     }
     return {
       ...common,
@@ -1065,7 +1078,7 @@ function creatorEditContractFromFacts(input: {
     }
   }
   if (input.executionBinding || input.formalEntry) {
-    fail('run-contract', '直接修改不得携带模型执行绑定')
+    fail('run-contract', new SfProjectCopyText("/source_82178ddea4622a44682ebe7a",'直接修改不得携带模型执行绑定'))
   }
   return { ...common, version: 1 as const }
 }
@@ -1100,14 +1113,14 @@ async function assertCreatorEditModelInputEvidenceV1(input: {
   renderedRequest: CreatorEditRenderedRequestArtifactV1
 }> {
   const contextArtifact = exactArtifactEvent(input.snapshot, 'context-manifest')
-    ?? fail('model-input-evidence', 'Creator edit 缺少唯一 context-manifest artifact event')
+    ?? fail('model-input-evidence', new SfProjectCopyText("/source_3d9afcc2134a5457462426d6",'Creator edit 缺少唯一 context-manifest artifact event'))
   const contextEvents = eventFor(input.snapshot, 'context.assembled')
   if (contextEvents.length !== 1 || contextEvents[0]!.type !== 'context.assembled'
     || contextEvents[0]!.payload.stepId !== TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1
     || contextEvents[0]!.payload.attempt !== 1
     || !(contextArtifact.sequence < contextEvents[0]!.sequence
       && contextEvents[0]!.sequence < input.requestEvent.sequence)) {
-    fail('model-input-evidence', 'ContextManifest artifact、context.assembled 或请求顺序不闭合')
+    fail('model-input-evidence', new SfProjectCopyText("/source_d8f814868e25f7b7af6e2b4f",'ContextManifest artifact、context.assembled 或请求顺序不闭合'))
   }
   const [manifestText, requestText] = await Promise.all([
     readAgentRunArtifactExactV1({
@@ -1125,7 +1138,7 @@ async function assertCreatorEditModelInputEvidenceV1(input: {
   try {
     manifestValue = JSON.parse(manifestText)
   } catch {
-    fail('model-input-evidence', 'ContextManifest exact artifact 不是 JSON')
+    fail('model-input-evidence', new SfProjectCopyText("/source_1e0d9c3ac7718c6655890dbf",'ContextManifest exact artifact 不是 JSON'))
   }
   const manifest = parseContextManifestV1(manifestValue)
   if (!await verifyContextManifestIntegrityV1(manifest)
@@ -1140,9 +1153,9 @@ async function assertCreatorEditModelInputEvidenceV1(input: {
       input.snapshot.contract.permissions.contextSourceKeys,
     )
     || manifest.sources.some(source => source.status !== 'included')) {
-    fail('model-input-evidence', 'ContextManifest 正文、Run、来源或预算证据不闭合')
+    fail('model-input-evidence', new SfProjectCopyText("/source_b9c9291211770e24c4b54c78",'ContextManifest 正文、Run、来源或预算证据不闭合'))
   }
-  const renderedRequest = parseRenderedRequestArtifactBody(requestText)
+  const renderedRequest = await parseRenderedRequestArtifactBody(requestText, input.snapshot.contract.executionBindings?.[0]?.instructionLocale)
   const contextSource = manifest.sources.find(source => source.key === CONTEXT_SOURCE_KEY_V1)
   const instructionSource = manifest.sources.find(source => source.key === MANUAL_SOURCE_KEY_V1)
   const intake = input.intakeState.checkpoint.intake
@@ -1156,7 +1169,7 @@ async function assertCreatorEditModelInputEvidenceV1(input: {
       !== canonicalProductProductionJsonV2(input.intakeState.prepared.workspace.targetContext)
     || renderedRequest.authorInstruction !== intake.authorInstruction
     || !sameJson(requestSelection, intake.selection)) {
-    fail('model-input-evidence', 'rendered-request 正文与 ContextManifest 或冻结 intake 不一致')
+    fail('model-input-evidence', new SfProjectCopyText("/source_8fcfb1918e39731db8666815",'rendered-request 正文与 ContextManifest 或冻结 intake 不一致'))
   }
   return { manifest, renderedRequest }
 }
@@ -1197,14 +1210,14 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
     await verifyRecordedMemorySettlementV1({ snapshot, scope })
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : String(cause)
-    fail('replacement-evidence', `Creator edit 终态不能安全替换：${message}`)
+    fail('replacement-evidence', ((sfDetailP09)=>new SfProjectCopyText("/source_c91f67dfbe71c5baba81afe2",`Creator edit 终态不能安全替换：${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(message)))
   }
   if (isExplicitlyCancelledUndispatchedIntakeV1(snapshot)) {
     const intakeState = await readCreatorEditStaticIntakeStateV1(scope, snapshot.run.id)
-      ?? fail('replacement-evidence', '未派发 Creator edit 取消终态缺少原始 intake')
+      ?? fail('replacement-evidence', new SfProjectCopyText("/source_856c73d067b606a1eb3764d2",'未派发 Creator edit 取消终态缺少原始 intake'))
     if (intakeState.snapshot.projection.lastCheckpointHash
       !== intakeState.checkpointRecord.checkpointHash) {
-      fail('replacement-evidence', '未派发 Creator edit 取消终态没有绑定最新 intake checkpoint')
+      fail('replacement-evidence', new SfProjectCopyText("/source_a6958388c00fbdc2e66027af",'未派发 Creator edit 取消终态没有绑定最新 intake checkpoint'))
     }
     return true
   }
@@ -1214,7 +1227,7 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
       snapshot.run.id,
       lineageContext,
     )
-      ?? fail('replacement-evidence', '结果未知的 Creator edit 终态缺少原始 intake')
+      ?? fail('replacement-evidence', new SfProjectCopyText("/source_9d837175cdbf70532cc7c02f",'结果未知的 Creator edit 终态缺少原始 intake'))
     await assertUnknownModelOutcomeRunBindingV1({
       scope,
       snapshot,
@@ -1232,7 +1245,7 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
       snapshot.run.id,
       lineageContext,
     )
-      ?? fail('replacement-evidence', 'Creator edit 失败终态缺少可验证的原始 intake')
+      ?? fail('replacement-evidence', new SfProjectCopyText("/source_3f8587cc390d2c19441b2936",'Creator edit 失败终态缺少可验证的原始 intake'))
     const stepFailed = eventFor(snapshot, 'step.failed')
     if (stepFailed.length !== 1 || stepFailed[0]!.type !== 'step.failed'
       || stepFailed[0]!.payload.stepId !== TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1
@@ -1240,7 +1253,7 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
       || stepFailed[0]!.payload.code !== failed[0]!.payload.code
       || stepFailed[0]!.payload.retryable !== failed[0]!.payload.retryable
       || stepFailed[0]!.payload.action !== 'fail') {
-      fail('replacement-evidence', 'Creator edit 失败 Run 的 step/run 终态不一致')
+      fail('replacement-evidence', new SfProjectCopyText("/source_d7e9f29ed5264dd8a1af219e",'Creator edit 失败 Run 的 step/run 终态不一致'))
     }
     const requested = eventFor(snapshot, 'model.requested')
     const result = exactArtifactEvent(snapshot, 'tool-result')
@@ -1250,14 +1263,14 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
       if (result || response || responded.length
         || failed[0]!.payload.code !== 'creator-edit-generation-failed'
         || failed[0]!.payload.retryable) {
-        fail('replacement-evidence', '无模型请求的 Creator edit 失败不满足确定性替换条件')
+        fail('replacement-evidence', new SfProjectCopyText("/source_e739d7497eb8dc2c24979892",'无模型请求的 Creator edit 失败不满足确定性替换条件'))
       }
       return true
     }
     const request = exactArtifactEvent(snapshot, 'rendered-request')
-      ?? fail('replacement-evidence', '模型失败 Run 缺少 rendered-request')
+      ?? fail('replacement-evidence', new SfProjectCopyText("/source_1d5db2b76386449a58e3bdc2",'模型失败 Run 缺少 rendered-request'))
     if (requested.length !== 1 || !result) {
-      fail('replacement-evidence', '模型失败 Run 缺少唯一 request/result')
+      fail('replacement-evidence', new SfProjectCopyText("/source_cda11556e89d0e9c8c95dc3d",'模型失败 Run 缺少唯一 request/result'))
     }
     await assertKnownModelRequestEvidenceV1({ snapshot, requestEvent: request, resultEvent: result })
     const [, resultText] = await Promise.all([
@@ -1276,7 +1289,7 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
     if (toolResultArtifactSchemaV1(resultText)
       === 'storyforge.text-open-world-creator-edit-model-failure') {
       if (response || responded.length) {
-        fail('replacement-evidence', '模型失败 Artifact 不得同时携带成功响应事件')
+        fail('replacement-evidence', new SfProjectCopyText("/source_b3352193e2a6c0d279e2bafc",'模型失败 Artifact 不得同时携带成功响应事件'))
       }
       const failure = parseModelFailureArtifactBody(resultText)
       assertModelFailureArtifactSemanticsV1(failure)
@@ -1285,7 +1298,7 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
         || failure.failureCode !== failed[0]!.payload.code
         || failure.retryable !== failed[0]!.payload.retryable
         || stepFailed[0]!.payload.category !== modelFailureCategoryV1(failure)) {
-        fail('replacement-evidence', '模型失败 Artifact、预算与终态事件不一致')
+        fail('replacement-evidence', new SfProjectCopyText("/source_e33304d257d0f15f80c5894b",'模型失败 Artifact、预算与终态事件不一致'))
       }
       return true
     }
@@ -1293,7 +1306,7 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
       || failed[0]!.payload.code !== 'creator-edit-model-output-unusable'
       || failed[0]!.payload.retryable
       || stepFailed[0]!.payload.category !== 'protocol') {
-      fail('replacement-evidence', '不可用模型输出的响应或终态形态不精确')
+      fail('replacement-evidence', new SfProjectCopyText("/source_8163fa1621b4c095b4826db4",'不可用模型输出的响应或终态形态不精确'))
     }
     const durableResult = await parseModelResultArtifactBody(resultText)
     const raw = await readAgentRunArtifactExactV1({
@@ -1307,7 +1320,7 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
       || durableResult.responseContentHash !== response.payload.contentHash
       || responded[0]!.payload.outputHash !== response.payload.contentHash
       || !(result.sequence < response.sequence && response.sequence < responded[0]!.sequence)) {
-      fail('replacement-evidence', '不可用模型输出的 tool-result/raw-response/responded 不闭合')
+      fail('replacement-evidence', new SfProjectCopyText("/source_e9ed7421a88c44c5f4171560",'不可用模型输出的 tool-result/raw-response/responded 不闭合'))
     }
     let provenUnusable = false
     if (!provenUnusable) {
@@ -1325,7 +1338,7 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
       }
     }
     if (!provenUnusable) {
-      fail('replacement-evidence', '模型输出可以形成合法 Patch，不得伪装为不可用后再次付费')
+      fail('replacement-evidence', new SfProjectCopyText("/source_be82483dd6ebca845c7c1aea",'模型输出可以形成合法 Patch，不得伪装为不可用后再次付费'))
     }
     return true
   }
@@ -1336,7 +1349,7 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
     && cancelled[0]!.payload.reason === 'author-rejected-creator-edit-candidate'
   if (!authorRejected) return false
   const state = await readState(scope, snapshot.run.id, lineageContext)
-    ?? fail('replacement-evidence', '作者拒绝终态缺少原始候选 checkpoint')
+    ?? fail('replacement-evidence', new SfProjectCopyText("/source_ede7713ca02512c5974f427f",'作者拒绝终态缺少原始候选 checkpoint'))
   const confirmations = eventFor(snapshot, 'confirmation.recorded')
   const step = snapshot.projection.steps[TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1]
   if (state.checkpoint.phase !== 'candidate'
@@ -1346,7 +1359,7 @@ async function isExplicitlyReplaceableCreatorEditRunV1(
     || confirmations[0]!.payload.decision !== 'reject'
     || step?.confirmation !== 'reject'
     || confirmations[0]!.sequence >= cancelled[0]!.sequence) {
-    fail('replacement-evidence', '作者拒绝终态的候选、确认与取消事件不闭合')
+    fail('replacement-evidence', new SfProjectCopyText("/source_430cc9037999871b936d20e5",'作者拒绝终态的候选、确认与取消事件不闭合'))
   }
   return true
 }
@@ -1366,7 +1379,7 @@ async function createOrReadRun(prepared: GenerationPreparedV1): Promise<{
     })
     if (existing) {
       if (existing.contract.runtimeBindingHash !== prepared.runtimeBindingHash) {
-        fail('duplicate-binding', '相同修改请求已存在，但运行绑定不一致')
+        fail('duplicate-binding', new SfProjectCopyText("/source_0c115a9c694fb911b9c27469",'相同修改请求已存在，但运行绑定不一致'))
       }
       if (await isExplicitlyReplaceableCreatorEditRunV1(prepared.selection.scope, existing)) {
         relation = creatorEditRelationV1(prepared.requestHash, existing.run.id)
@@ -1399,7 +1412,7 @@ async function createOrReadRun(prepared: GenerationPreparedV1): Promise<{
       throw cause
     }
   }
-  fail('replacement-depth', '同一 Creator edit 请求的显式 replacement 链超过安全上限')
+  fail('replacement-depth', new SfProjectCopyText("/source_a0522d9a720242fadf7a38f9",'同一 Creator edit 请求的显式 replacement 链超过安全上限'))
 }
 
 async function ensureRunStarted(
@@ -1427,7 +1440,7 @@ async function ensureRunStarted(
       snapshot = await readAgentRunV1(scope, snapshot.run.id)
       if (snapshot.projection.steps[TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1]
         && snapshot.projection.state !== 'planned') continue
-      throw new Error('Creator edit Run 无法进入唯一执行步骤')
+      throw new SfProjectCopyError("/source_06de26ea9bb761cf0e39fe4a", 'Creator edit Run 无法进入唯一执行步骤')
     }
   }
   return readAgentRunV1(scope, snapshot.run.id)
@@ -1461,7 +1474,7 @@ async function buildCandidate(input: {
     // present it by JSON pointer. Compare the same canonical catalog ordering,
     // retaining every descriptor and its value hash, not merely the field IDs.
     || !sameJson([...projected.editableFields].sort((left, right) => left.fieldId.localeCompare(right.fieldId)), context.editableFields)) {
-    fail('projection-stale', '领域投影与登记目标 Context 不一致')
+    fail('projection-stale', new SfProjectCopyText("/source_ff6bfa6075e9a725ecd7de78",'领域投影与登记目标 Context 不一致'))
   }
   const applied = await applyTextOpenWorldCreatorEditPatchToAuthorEditableDraftV1({
     draft: input.workspace.fullDraft,
@@ -1484,7 +1497,7 @@ async function buildCandidate(input: {
   })
   const rebuiltArtifacts = await Promise.all(rebuilt.artifacts.map(async artifact => {
     const base = input.workspace.baseArtifacts.find(row => row.artifactKey === artifact.artifactKey)
-      ?? fail('sibling', `重建结果出现非 sibling Artifact:${artifact.artifactKey}`)
+      ?? fail('sibling', ((sfDetailP010)=>new SfProjectCopyText("/source_3e4910149ed3e4e7f078ca77",`重建结果出现非 sibling Artifact:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(artifact.artifactKey)))
     const payload = JSON.parse(canonicalProductProductionJsonV2(artifact.payload))
     return {
       schema: 'storyforge.text-open-world-creator-edit-rebuilt-artifact' as const,
@@ -1593,18 +1606,18 @@ async function buildCandidate(input: {
 }
 
 function parseEvidence(value: unknown): CreatorEditEvidenceEnvelopeV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('checkpoint', 'evidence 必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('checkpoint', new SfProjectCopyText("/source_61759b8e3c82dacebfc83e11",'evidence 必须是对象'))
   const row = value as Record<string, unknown>
   const keys = [
     'contextManifestHash', 'contextArtifactHash', 'requestArtifactHash',
     'modelResultArtifactHash', 'responseArtifactHash',
   ]
-  if (Object.keys(row).sort().join() !== [...keys].sort().join()) fail('checkpoint', 'evidence 字段不精确')
+  if (Object.keys(row).sort().join() !== [...keys].sort().join()) fail('checkpoint', new SfProjectCopyText("/source_f694c5de199521fe4879afb3",'evidence 字段不精确'))
   for (const key of ['contextManifestHash', 'contextArtifactHash'] as const) {
-    if (!isSha256Hash(row[key])) fail('checkpoint', `${key} 无效`)
+    if (!isSha256Hash(row[key])) fail('checkpoint', ((sfDetailP011)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP011} 无效`,{p0:sfDetailP011}))(sfCopyParameter(key)))
   }
   for (const key of ['requestArtifactHash', 'modelResultArtifactHash', 'responseArtifactHash'] as const) {
-    if (row[key] !== null && !isSha256Hash(row[key])) fail('checkpoint', `${key} 无效`)
+    if (row[key] !== null && !isSha256Hash(row[key])) fail('checkpoint', ((sfDetailP012)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP012} 无效`,{p0:sfDetailP012}))(sfCopyParameter(key)))
   }
   return row as unknown as CreatorEditEvidenceEnvelopeV1
 }
@@ -1613,7 +1626,7 @@ async function parseCreatorEditIntakeV1(
   value: unknown,
 ): Promise<TextOpenWorldCreatorArtifactEditIntakeV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    fail('intake', 'Creator edit intake 必须是对象')
+    fail('intake', new SfProjectCopyText("/source_6728cc476b5557d6d582d80b",'Creator edit intake 必须是对象'))
   }
   const row = value as Record<string, unknown>
   const keys = [
@@ -1628,10 +1641,10 @@ async function parseCreatorEditIntakeV1(
     || typeof row.relation !== 'string'
     || !Number.isSafeInteger(row.createdAt) || Number(row.createdAt) < 0
     || !isSha256Hash(row.intakeHash)) {
-    fail('intake', 'Creator edit intake schema/version/字段无效')
+    fail('intake', new SfProjectCopyText("/source_70d31976386bbf7b36c5465e",'Creator edit intake schema/version/字段无效'))
   }
   if (!row.selection || typeof row.selection !== 'object' || Array.isArray(row.selection)) {
-    fail('intake', 'Creator edit intake selection 无效')
+    fail('intake', new SfProjectCopyText("/source_4580372665eb1979248ea83f",'Creator edit intake selection 无效'))
   }
   const selectionRow = row.selection as Record<string, unknown>
   if (Object.keys(selectionRow).sort().join()
@@ -1640,12 +1653,12 @@ async function parseCreatorEditIntakeV1(
     || Array.isArray(selectionRow.scope)
     || Object.keys(selectionRow.scope as Record<string, unknown>).sort().join()
       !== ['projectId', 'worldId', 'workId'].sort().join()) {
-    fail('intake', 'Creator edit intake selection 含未知或缺失字段')
+    fail('intake', new SfProjectCopyText("/source_5aeb675f9fce8c882b21c568",'Creator edit intake selection 含未知或缺失字段'))
   }
   const selection = structuredClone(selectionRow) as unknown as TextOpenWorldCreatorArtifactEditSelectionV1
   assertSelection(selection)
   if (!row.modelIdentity || typeof row.modelIdentity !== 'object' || Array.isArray(row.modelIdentity)) {
-    fail('intake', 'Creator edit intake modelIdentity 无效')
+    fail('intake', new SfProjectCopyText("/source_498125ec4a702000182ef2eb",'Creator edit intake modelIdentity 无效'))
   }
   const modelRow = row.modelIdentity as Record<string, unknown>
   if (Object.keys(modelRow).sort().join()
@@ -1655,7 +1668,7 @@ async function parseCreatorEditIntakeV1(
     || (modelRow.endpointOrigin !== null
       && (typeof modelRow.endpointOrigin !== 'string' || !modelRow.endpointOrigin))
     || (modelRow.executionConfigHash !== null && !isSha256Hash(modelRow.executionConfigHash))) {
-    fail('intake', 'Creator edit intake modelIdentity 字段无效')
+    fail('intake', new SfProjectCopyText("/source_bcdb026b6cc0c0ae1b405977",'Creator edit intake modelIdentity 字段无效'))
   }
   const modelIdentity: CreatorEditModelIdentityV1 = {
     provider: modelRow.provider,
@@ -1668,13 +1681,13 @@ async function parseCreatorEditIntakeV1(
     ? null
     : typeof row.authorInstruction === 'string'
       ? normalizeInstruction(row.authorInstruction)
-      : fail('intake', 'Creator edit intake authorInstruction 无效')
+      : fail('intake', new SfProjectCopyText("/source_226c3c8b0db847b4dc489def",'Creator edit intake authorInstruction 无效'))
   if ((row.mode === 'direct' && (!patch || authorInstruction !== null
       || modelIdentity.provider !== 'none' || modelIdentity.model !== 'deterministic-direct-edit'
       || modelIdentity.endpointOrigin !== null || modelIdentity.executionConfigHash !== null))
     || (row.mode === 'agent' && (patch !== null || authorInstruction === null
       || modelIdentity.endpointOrigin === null || modelIdentity.executionConfigHash === null))) {
-    fail('intake', 'Creator edit intake mode 与 Patch/Instruction/模型身份不一致')
+    fail('intake', new SfProjectCopyText("/source_675ce1bba8055490fc414ab4",'Creator edit intake mode 与 Patch/Instruction/模型身份不一致'))
   }
   const parsed: TextOpenWorldCreatorArtifactEditIntakeV1 = {
     schema: 'storyforge.text-open-world-creator-edit-intake',
@@ -1692,7 +1705,7 @@ async function parseCreatorEditIntakeV1(
   }
   const { intakeHash: _intakeHash, ...body } = parsed
   if (parsed.intakeHash !== await hashProductProductionValueV2(body)) {
-    fail('intake', 'Creator edit intake hash 不匹配')
+    fail('intake', new SfProjectCopyText("/source_92a8449acdff4d162baa1c36",'Creator edit intake hash 不匹配'))
   }
   return parsed
 }
@@ -1700,7 +1713,7 @@ async function parseCreatorEditIntakeV1(
 async function parseCheckpoint(
   value: unknown,
 ): Promise<TextOpenWorldCreatorArtifactEditCheckpointV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('checkpoint', '恢复载荷必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('checkpoint', new SfProjectCopyText("/source_bc29330e341ad0811074d880",'恢复载荷必须是对象'))
   const row = value as Record<string, unknown>
   const candidateKeys = [
     'schema', 'version', 'portable', 'phase', 'requestHash', 'evidence', 'candidate',
@@ -1713,16 +1726,16 @@ async function parseCheckpoint(
     || row.version !== 1 || row.portable !== false
     || !['intake', 'candidate', 'intent'].includes(String(row.phase))
     || !isSha256Hash(row.requestHash)) {
-    fail('checkpoint', '恢复载荷 schema/version/字段无效')
+    fail('checkpoint', new SfProjectCopyText("/source_ac0ecc09d2a082e634eaf955",'恢复载荷 schema/version/字段无效'))
   }
   if (row.phase === 'intake') {
     if (row.evidence !== null || row.candidate !== null || row.intent !== null
       || row.terminalReceipt !== null || row.verificationReceipt !== null) {
-      fail('checkpoint', 'intake phase 不得携带候选、回执或模型证据')
+      fail('checkpoint', new SfProjectCopyText("/source_b210c44c016ea4da288c221e",'intake phase 不得携带候选、回执或模型证据'))
     }
     const intake = await parseCreatorEditIntakeV1(row.intake)
     if (parseCreatorEditRelationV1(intake.relation).requestHash !== row.requestHash) {
-      fail('checkpoint', 'intake relation 与 requestHash 不一致')
+      fail('checkpoint', new SfProjectCopyText("/source_28105fa68f969a44ee67fe27",'intake relation 与 requestHash 不一致'))
     }
     return {
       schema: 'storyforge.text-open-world-creator-edit-checkpoint',
@@ -1746,19 +1759,19 @@ async function parseCheckpoint(
   if (row.phase === 'candidate') {
     if (row.candidate === null || row.intent !== null
       || row.terminalReceipt !== null || row.verificationReceipt !== null) {
-      fail('checkpoint', 'candidate phase 必须且只能保存 candidate')
+      fail('checkpoint', new SfProjectCopyText("/source_ecdd8bfe3fa5d287ca6edf87",'candidate phase 必须且只能保存 candidate'))
     }
     candidate = await parseTextOpenWorldCreatorEditCandidateV1(row.candidate)
   } else {
     if (row.candidate !== null || row.intent === null
       || row.terminalReceipt === null || row.verificationReceipt === null) {
-      fail('checkpoint', 'intent phase 必须从 intent 派生 candidate，且包含两类回执')
+      fail('checkpoint', new SfProjectCopyText("/source_45df158eeb9c800dee4dda33",'intent phase 必须从 intent 派生 candidate，且包含两类回执'))
     }
     intent = await parseTextOpenWorldCreatorEditIntentV1(row.intent)
     candidate = intent.candidate
   }
   if (row.terminalReceipt !== null) {
-    if (!intent) fail('checkpoint', 'terminalReceipt 缺少 intent')
+    if (!intent) fail('checkpoint', new SfProjectCopyText("/source_507f88cf8cf30e69c7abc62a",'terminalReceipt 缺少 intent'))
     terminalReceipt = await parseTextOpenWorldCreatorEditTerminalReceiptV1(row.terminalReceipt, {
       intent,
       baseUnchangedHash: await hashTextOpenWorldCreatorEditBaseStateV1(candidate),
@@ -1768,7 +1781,7 @@ async function parseCheckpoint(
   if (row.verificationReceipt !== null) {
     verificationReceipt = parseVerificationReceiptV1(row.verificationReceipt)
     if (!await verifyVerificationReceiptIntegrityV1(verificationReceipt)) {
-      fail('checkpoint', '标准 verification receipt 完整性无效')
+      fail('checkpoint', new SfProjectCopyText("/source_af47759c92adb9d2b64576a2",'标准 verification receipt 完整性无效'))
     }
   }
   if (row.phase === 'candidate') {
@@ -1828,7 +1841,7 @@ async function assertFrozenCreatorEditAgentExecutionV1(
     || formalBinding.adoptionTargets.length !== 0
     || canonicalStringify(formalBinding.allowedCallers)
       !== canonicalStringify(['src/lib/open-world/creator-artifact-edit.ts'])) {
-    fail('run-contract', 'Creator edit 冻结 Skill 或正式 AI 入口权限不精确')
+    fail('run-contract', new SfProjectCopyText("/source_3a0f64a004285bf699c9bf62",'Creator edit 冻结 Skill 或正式 AI 入口权限不精确'))
   }
   return input
 }
@@ -1837,12 +1850,12 @@ async function frozenCreatorEditAgentExecutionFromRunV1(
   snapshot: AgentRunSnapshotV1,
 ): Promise<FrozenCreatorEditAgentExecutionV1> {
   if (snapshot.contract.version !== 2 || snapshot.contract.executionBindings.length !== 1) {
-    fail('run-contract', 'Agent Creator edit 必须使用唯一的 V2 冻结执行绑定')
+    fail('run-contract', new SfProjectCopyText("/source_b4a56c7ecf0e288ba5b3d41e",'Agent Creator edit 必须使用唯一的 V2 冻结执行绑定'))
   }
   const stepBinding = snapshot.contract.executionBindings[0]!
   if (stepBinding.stepId !== TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1
     || !stepBinding.formalEntry) {
-    fail('run-contract', 'Agent Creator edit 冻结执行步骤或正式入口缺失')
+    fail('run-contract', new SfProjectCopyText("/source_fb78e996a2a951531d319a8e",'Agent Creator edit 冻结执行步骤或正式入口缺失'))
   }
   const { stepId: _stepId, formalEntry, ...executionBinding } = stepBinding
   return assertFrozenCreatorEditAgentExecutionV1({ executionBinding, formalEntry })
@@ -1857,18 +1870,18 @@ async function prepareGenerationFromCreatorEditIntakeV1(
         selection: intake.selection,
         mode: 'direct',
         operations: intake.patch?.operations
-          ?? fail('intake', 'Direct Creator edit intake 缺少确定性 Patch'),
+          ?? fail('intake', new SfProjectCopyText("/source_5d698a2e69e922d7ead1141d",'Direct Creator edit intake 缺少确定性 Patch')),
       })
     : await prepareGeneration({
         selection: intake.selection,
         mode: 'agent',
         authorInstruction: intake.authorInstruction
-          ?? fail('intake', 'Agent Creator edit intake 缺少作者要求'),
+          ?? fail('intake', new SfProjectCopyText("/source_5ab9a8337c5dfff224b69a3b",'Agent Creator edit intake 缺少作者要求')),
         modelIdentity: intake.modelIdentity,
         modelExecutionIdentity: intake.modelIdentity,
         // Verification must never consult the current provider configuration or
         // invoke a model. The frozen Run binding is the only execution authority.
-        runAI: async () => fail('intake', '验证 Creator edit intake 时禁止调用模型'),
+        runAI: async () => fail('intake', new SfProjectCopyText("/source_9b3a9ec8bcc56d4d335723d2",'验证 Creator edit intake 时禁止调用模型')),
         frozenAgentExecution: await frozenCreatorEditAgentExecutionFromRunV1(snapshot),
       })
   return { ...prepared, relation: intake.relation }
@@ -1884,7 +1897,7 @@ function assertCreatorEditIntakeCheckpointBoundaryV1(input: {
     || event.payload.checkpointHash !== input.checkpointRecord.checkpointHash
     || event.payload.throughSequence !== input.checkpointRecord.throughSequence
     || input.snapshot.projection.lastCheckpointHash !== input.checkpointRecord.checkpointHash) {
-    fail('intake-boundary', 'Creator edit intake checkpoint 与 durable 事件投影不一致')
+    fail('intake-boundary', new SfProjectCopyText("/source_b09f7638ee986324cb5bdd60",'Creator edit intake checkpoint 与 durable 事件投影不一致'))
   }
 }
 
@@ -1917,13 +1930,13 @@ async function assertCreatorEditStaticIntakeAuthorityV1(input: {
     || !productionScope.taskKey.startsWith('creator-edit:')
     || !sameJson(input.snapshot.contract.permissions.contextSourceKeys, sourceKeys)
     || input.snapshot.contract.permissions.writeTargets.length !== 0) {
-    fail('intake-binding', 'Creator edit intake 与 durable Run/contract/parent 静态权限不精确')
+    fail('intake-binding', new SfProjectCopyText("/source_f6f04f2849304207338a88c2",'Creator edit intake 与 durable Run/contract/parent 静态权限不精确'))
   }
   if (intake.mode === 'agent') {
     await frozenCreatorEditAgentExecutionFromRunV1(input.snapshot)
   } else if (input.snapshot.contract.version !== 1
     || input.snapshot.contract.executionBindings !== undefined) {
-    fail('intake-binding', '直接 Creator edit intake 不得携带模型执行绑定')
+    fail('intake-binding', new SfProjectCopyText("/source_3a43c9cda4b6166efe6fb7d6",'直接 Creator edit intake 不得携带模型执行绑定'))
   }
   assertCreatorEditIntakeCheckpointBoundaryV1(input)
 }
@@ -1970,7 +1983,7 @@ async function assertCreatorEditIntakeAuthorityV1(input: {
     || input.snapshot.run.parentArtifactHash !== context.ownerSiblingGroup.baseGroupHash
     || canonicalStringify(input.snapshot.contract)
       !== canonicalStringify(creatorEditContract(prepared))) {
-    fail('intake-binding', 'Creator edit intake、Run Contract、基线或 parent lineage 不精确')
+    fail('intake-binding', new SfProjectCopyText("/source_60b39b4d39c23db6779b1a47",'Creator edit intake、Run Contract、基线或 parent lineage 不精确'))
   }
   if (input.expectedPrepared && (
     !sameJson(intake.selection, input.expectedPrepared.selection)
@@ -1981,7 +1994,7 @@ async function assertCreatorEditIntakeAuthorityV1(input: {
     || intake.runtimeBindingHash !== input.expectedPrepared.runtimeBindingHash
     || intake.relation !== input.expectedPrepared.relation
     || prepared.requestHash !== input.expectedPrepared.requestHash
-  )) fail('intake-binding', '调用输入与已冻结 Creator edit intake 不一致')
+  )) fail('intake-binding', new SfProjectCopyText("/source_fc65da3b89e4e0f788b22577",'调用输入与已冻结 Creator edit intake 不一致'))
   await assertCreatorEditReplacementLineageV1(
     input.scope,
     input.snapshot,
@@ -2040,7 +2053,7 @@ async function ensureCreatorEditIntakeCheckpointV1(input: {
     input.snapshot.run.id,
   )
   if (!['planned', 'running'].includes(snapshot.projection.state)) {
-    fail('intake-state', `Creator edit Run 状态 ${snapshot.projection.state} 不能冻结输入`)
+    fail('intake-state', ((sfDetailP013)=>new SfProjectCopyText("/source_a0f4e1425a9d3038f7e87483",`Creator edit Run 状态 ${sfDetailP013} 不能冻结输入`,{p0:sfDetailP013}))(sfCopyParameter(snapshot.projection.state)))
   }
   const createdAt = Date.now()
   const intake = await createCreatorEditIntakeV1(input.prepared, createdAt)
@@ -2094,16 +2107,16 @@ async function readHistoricalCreatorEditIntakeV1(input: {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)
       || (raw as Record<string, unknown>).phase !== 'intake') continue
     if (row.id == null || !await verifyAgentRunCheckpointV1(input.scope, row.id)) {
-      fail('intake-boundary', 'Creator edit 历史 intake checkpoint 无法通过 durable 完整性验证')
+      fail('intake-boundary', new SfProjectCopyText("/source_2d24bd2a0090264a0ca8e215",'Creator edit 历史 intake checkpoint 无法通过 durable 完整性验证'))
     }
     const checkpoint = await parseCheckpoint(raw)
     if (checkpoint.phase !== 'intake') {
-      fail('intake-boundary', 'Creator edit 历史 intake checkpoint 类型不一致')
+      fail('intake-boundary', new SfProjectCopyText("/source_1192b9c935082cbdb20286fd",'Creator edit 历史 intake checkpoint 类型不一致'))
     }
     matches.push(checkpoint)
   }
   if (matches.length !== 1) {
-    fail('intake-boundary', 'Creator edit Run 必须且只能有一个 durable intake checkpoint')
+    fail('intake-boundary', new SfProjectCopyText("/source_7174f1322819778eac540a0d",'Creator edit Run 必须且只能有一个 durable intake checkpoint'))
   }
   return matches[0]!
 }
@@ -2127,7 +2140,7 @@ async function readHistoricalCreatorEditIntakeAuthorityV1(input: {
     || input.snapshot.run.parentArtifactHash !== context.ownerSiblingGroup.baseGroupHash
     || canonicalStringify(input.snapshot.contract)
       !== canonicalStringify(creatorEditContract(prepared))) {
-    fail('intake-binding', '历史 Creator edit intake、Run Contract、基线或 parent lineage 不精确')
+    fail('intake-binding', new SfProjectCopyText("/source_a9368421c7006ed0b9e10889",'历史 Creator edit intake、Run Contract、基线或 parent lineage 不精确'))
   }
   if (input.verifyLineage !== false) {
     await assertCreatorEditReplacementLineageV1(
@@ -2162,14 +2175,14 @@ async function assertCreatorEditRunContractV1(input: {
     : null
   if (candidate.mode === 'direct' && (
     snapshot.contract.version !== 1 || snapshot.contract.executionBindings !== undefined
-  )) fail('run-contract', '直接 Creator edit 必须使用无模型执行绑定的 V1 契约')
+  )) fail('run-contract', new SfProjectCopyText("/source_0d28285df937d7fd010832b9",'直接 Creator edit 必须使用无模型执行绑定的 V1 契约'))
   const executionBinding = frozenExecution?.executionBinding ?? null
   const formalEntry = frozenExecution?.formalEntry ?? null
   const requestPayloadHash = candidate.mode === 'direct'
     ? (candidate.revisionProvenance?.originPatchHash ?? candidate.patch.patchHash)
     : await hashProductProductionValueV2({
         authorInstruction: renderedRequest?.authorInstruction
-          ?? fail('run-contract', 'Agent Run Contract 缺少可验证的作者要求'),
+          ?? fail('run-contract', new SfProjectCopyText("/source_ce3da15f507a90b95d414926",'Agent Run Contract 缺少可验证的作者要求')),
       })
   const modelIdentity = intake.modelIdentity
   if (intake.mode !== candidate.mode
@@ -2184,7 +2197,7 @@ async function assertCreatorEditRunContractV1(input: {
       || modelIdentity.endpointOrigin !== null
       || modelIdentity.executionConfigHash !== null
     ))) {
-    fail('run-contract', 'Creator edit 候选与 durable intake 的执行身份不一致')
+    fail('run-contract', new SfProjectCopyText("/source_bf29bd60d57453abd8e0669b",'Creator edit 候选与 durable intake 的执行身份不一致'))
   }
   const runtimeBindingHash = await hashProductProductionValueV2({
     schema: 'storyforge.text-open-world-creator-edit-runtime-binding',
@@ -2230,7 +2243,7 @@ async function assertCreatorEditRunContractV1(input: {
     || relation.requestHash !== requestHash
     || snapshot.contract.runtimeBindingHash !== runtimeBindingHash
     || canonicalStringify(snapshot.contract) !== canonicalStringify(expectedContract)) {
-    fail('run-contract', 'Creator edit Run Contract、请求身份或冻结执行绑定不精确')
+    fail('run-contract', new SfProjectCopyText("/source_63054faa37c9dd4ed4b076ac",'Creator edit Run Contract、请求身份或冻结执行绑定不精确'))
   }
 }
 
@@ -2247,7 +2260,7 @@ async function readHistoricalCandidateV1(
     try {
       payload = JSON.parse(row.resumePayloadJson)
     } catch {
-      fail('candidate-lineage', 'Creator edit 历史 checkpoint 不是有效 JSON')
+      fail('candidate-lineage', new SfProjectCopyText("/source_730fd278a83f9d5e405748eb",'Creator edit 历史 checkpoint 不是有效 JSON'))
     }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)
       || (payload as Record<string, unknown>).phase !== 'candidate') continue
@@ -2256,11 +2269,11 @@ async function readHistoricalCandidateV1(
       checkpoint = await parseCheckpoint(payload)
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : String(cause)
-      fail('candidate-lineage', `原始 Candidate checkpoint 载荷无效：${message}`)
+      fail('candidate-lineage', ((sfDetailP014)=>new SfProjectCopyText("/source_44bec64b48d4917e3b1c3d22",`原始 Candidate checkpoint 载荷无效：${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(message)))
     }
     if (checkpoint.phase !== 'candidate' || checkpoint.candidate.candidateHash !== candidateHash) continue
     if (row.id == null || !await verifyAgentRunCheckpointV1(scope, row.id)) {
-      fail('candidate-lineage', '原始 Candidate 的历史 checkpoint 无法通过 durable 完整性验证')
+      fail('candidate-lineage', new SfProjectCopyText("/source_44945792f2437fc150c5ecde",'原始 Candidate 的历史 checkpoint 无法通过 durable 完整性验证'))
     }
     const checkpointEvent = snapshot.events.find(event => event.sequence === row.throughSequence + 1)
     const persistedEvent = snapshot.events.find(event => event.sequence === row.throughSequence + 2)
@@ -2275,11 +2288,11 @@ async function readHistoricalCandidateV1(
       || persistedEvent.payload.attempt !== 1
       || persistedEvent.payload.candidateHash !== candidateHash
       || matchingPersisted.length !== 1) {
-      fail('candidate-lineage', '原始 Candidate checkpoint 与唯一 candidate.persisted 边界不闭合')
+      fail('candidate-lineage', new SfProjectCopyText("/source_8cc025059caa318d0675c1dd",'原始 Candidate checkpoint 与唯一 candidate.persisted 边界不闭合'))
     }
     matches.push(checkpoint.candidate)
   }
-  if (matches.length > 1) fail('candidate-lineage', '原始 Candidate 存在多个历史 checkpoint 权限来源')
+  if (matches.length > 1) fail('candidate-lineage', new SfProjectCopyText("/source_05c86b1f2992b74d536c5e76",'原始 Candidate 存在多个历史 checkpoint 权限来源'))
   return matches[0] ?? null
 }
 
@@ -2311,38 +2324,38 @@ async function assertCandidateRevisionEvidenceV1(
     || revisions.some(event => event.type !== 'candidate.revised'
       || event.payload.stepId !== TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1
       || event.payload.attempt !== 1)) {
-    fail('candidate-lineage', '候选事件越过 Creator edit 唯一步骤')
+    fail('candidate-lineage', new SfProjectCopyText("/source_48cc0cc4c2ce0fe79c7bbe8f",'候选事件越过 Creator edit 唯一步骤'))
   }
   if (!candidate.revisionProvenance) {
     if (revisions.length || persisted.length > 1
       || (persisted.length === 1 && persisted[0]!.type === 'candidate.persisted'
         && persisted[0]!.payload.candidateHash !== candidate.candidateHash)) {
-      fail('candidate-lineage', '初始候选事件链与 candidateHash 不一致')
+      fail('candidate-lineage', new SfProjectCopyText("/source_5fe0322ec1fe3e380700558d",'初始候选事件链与 candidateHash 不一致'))
     }
     return
   }
   const provenance = candidate.revisionProvenance
   if (persisted.length !== 1 || persisted[0]!.type !== 'candidate.persisted'
     || persisted[0]!.payload.candidateHash !== provenance.originCandidateHash) {
-    fail('candidate-lineage', '修订候选缺少唯一原始 candidate.persisted 锚点')
+    fail('candidate-lineage', new SfProjectCopyText("/source_b22516bf20c2f9439e5eb682",'修订候选缺少唯一原始 candidate.persisted 锚点'))
   }
   let cursor = provenance.originCandidateHash
   for (const event of revisions) {
     if (event.type !== 'candidate.revised'
       || event.payload.previousCandidateHash !== cursor) {
-      fail('candidate-lineage', 'candidate.revised 事件没有形成连续身份链')
+      fail('candidate-lineage', new SfProjectCopyText("/source_ebde483be487de4b9bbbf33e",'candidate.revised 事件没有形成连续身份链'))
     }
     cursor = event.payload.candidateHash
   }
   if (cursor !== candidate.candidateHash && cursor !== provenance.previousCandidateHash) {
-    fail('candidate-lineage', '修订事件链既不指向当前候选，也不处于可恢复的前一候选')
+    fail('candidate-lineage', new SfProjectCopyText("/source_152356dc3f40b77856d19aff",'修订事件链既不指向当前候选，也不处于可恢复的前一候选'))
   }
   if (cursor === candidate.candidateHash) {
     const last = revisions[revisions.length - 1]
     if (!last || last.type !== 'candidate.revised'
       || last.payload.previousCandidateHash !== provenance.previousCandidateHash
       || last.payload.candidateHash !== candidate.candidateHash) {
-      fail('candidate-lineage', '当前修订候选没有精确的末端 revision 事件')
+      fail('candidate-lineage', new SfProjectCopyText("/source_3b581f09758d354415ba2e0c",'当前修订候选没有精确的末端 revision 事件'))
     }
   }
   const origin = await readHistoricalCandidateV1(
@@ -2359,7 +2372,7 @@ async function assertCandidateRevisionEvidenceV1(
     )
     || !sameJson(origin.modelEvidence, candidate.modelEvidence)
     || !sameJson(origin.modelUsage, candidate.modelUsage)) {
-    fail('candidate-lineage', '修订候选的原始 Candidate/Patch/模型证据不可验证')
+    fail('candidate-lineage', new SfProjectCopyText("/source_a8ede3c7264a6ba419305fc1",'修订候选的原始 Candidate/Patch/模型证据不可验证'))
   }
 }
 
@@ -2374,12 +2387,12 @@ function assertLatestCheckpointBoundaryV1(input: {
   if (!checkpointEvent || checkpointEvent.type !== 'checkpoint.created'
     || checkpointEvent.payload.checkpointHash !== input.checkpointRecord.checkpointHash
     || input.snapshot.projection.lastCheckpointHash !== input.checkpointRecord.checkpointHash) {
-    fail('checkpoint-boundary', '最新 checkpoint 与 checkpoint.created 投影不一致')
+    fail('checkpoint-boundary', new SfProjectCopyText("/source_a461ca5967cb950314ae3fb7",'最新 checkpoint 与 checkpoint.created 投影不一致'))
   }
   const next = input.snapshot.events.find(event => event.sequence === checkpointEventSequence + 1)
   if (!next) {
     if (input.snapshot.projection.lastSequence !== checkpointEventSequence) {
-      fail('checkpoint-boundary', 'checkpoint 后的事件序列存在缺口')
+      fail('checkpoint-boundary', new SfProjectCopyText("/source_829572b62a87609886885df5",'checkpoint 后的事件序列存在缺口'))
     }
     return
   }
@@ -2391,19 +2404,19 @@ function assertLatestCheckpointBoundaryV1(input: {
         || next.payload.previousCandidateHash
           !== input.candidate.revisionProvenance.previousCandidateHash
         || next.payload.candidateHash !== input.candidate.candidateHash) {
-        fail('checkpoint-boundary', '修订候选 checkpoint 后缺少精确 candidate.revised')
+        fail('checkpoint-boundary', new SfProjectCopyText("/source_d55274c2ae08db6d674c6635",'修订候选 checkpoint 后缺少精确 candidate.revised'))
       }
     } else if (next.type !== 'candidate.persisted'
       || next.payload.stepId !== TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1
       || next.payload.attempt !== 1
       || next.payload.candidateHash !== input.candidate.candidateHash) {
-      fail('checkpoint-boundary', '初始候选 checkpoint 后缺少精确 candidate.persisted')
+      fail('checkpoint-boundary', new SfProjectCopyText("/source_4e05e1c3f17da3c7838376a2",'初始候选 checkpoint 后缺少精确 candidate.persisted'))
     }
   } else if (next.type !== 'confirmation.recorded'
     || next.payload.stepId !== TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1
     || next.payload.candidateHash !== input.candidate.candidateHash
     || next.payload.decision !== 'adopt') {
-    fail('checkpoint-boundary', 'Intent checkpoint 后缺少原子 confirmation.recorded')
+    fail('checkpoint-boundary', new SfProjectCopyText("/source_924076767df1b606e9b8b4de",'Intent checkpoint 后缺少原子 confirmation.recorded'))
   }
 }
 
@@ -2414,7 +2427,7 @@ async function assertCheckpointEvidence(
   candidate: TextOpenWorldCreatorEditCandidateV1,
 ): Promise<void> {
   const contextArtifact = exactArtifactEvent(snapshot, 'context-manifest')
-    ?? fail('evidence', 'Creator edit 缺少唯一 context-manifest artifact event')
+    ?? fail('evidence', new SfProjectCopyText("/source_3d9afcc2134a5457462426d6",'Creator edit 缺少唯一 context-manifest artifact event'))
   const contextEvents = eventFor(snapshot, 'context.assembled')
   if (contextEvents.length !== 1 || contextEvents[0]!.type !== 'context.assembled'
     || contextEvents[0]!.payload.stepId !== TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1
@@ -2422,7 +2435,7 @@ async function assertCheckpointEvidence(
     || contextEvents[0]!.payload.manifestHash !== checkpoint.evidence.contextManifestHash
     || contextArtifact.payload.contentHash !== checkpoint.evidence.contextArtifactHash
     || contextArtifact.sequence >= contextEvents[0]!.sequence) {
-    fail('evidence', 'ContextManifest hash、事件或顺序没有闭合')
+    fail('evidence', new SfProjectCopyText("/source_f624044ca133ca64ea9809f7",'ContextManifest hash、事件或顺序没有闭合'))
   }
   const manifestText = await readAgentRunArtifactExactV1({
     projectId: snapshot.run.projectId,
@@ -2433,7 +2446,7 @@ async function assertCheckpointEvidence(
   try {
     manifestValue = JSON.parse(manifestText)
   } catch {
-    fail('evidence', 'ContextManifest exact artifact 不是 JSON')
+    fail('evidence', new SfProjectCopyText("/source_1e0d9c3ac7718c6655890dbf",'ContextManifest exact artifact 不是 JSON'))
   }
   const manifest = parseContextManifestV1(manifestValue)
   if (!await verifyContextManifestIntegrityV1(manifest)
@@ -2443,14 +2456,14 @@ async function assertCheckpointEvidence(
     || manifest.attempt !== 1
     || manifest.scope.projectId !== snapshot.run.projectId
     || manifest.scope.worldGroupId !== (snapshot.run.worldGroupId ?? null)) {
-    fail('evidence', 'ContextManifest 正文 hash、Run、步骤或作用域不一致')
+    fail('evidence', new SfProjectCopyText("/source_6b8bad69b96bd95f5d66d08c",'ContextManifest 正文 hash、Run、步骤或作用域不一致'))
   }
   if (!sameJson(
       manifest.sources.map(source => source.key),
       snapshot.contract.permissions.contextSourceKeys,
     )
     || manifest.sources.some(source => source.status !== 'included')) {
-    fail('evidence', 'ContextManifest 来源集合或交付状态与 Run Contract 不一致')
+    fail('evidence', new SfProjectCopyText("/source_3964ce17e6fd0e4d50e3aa93",'ContextManifest 来源集合或交付状态与 Run Contract 不一致'))
   }
 
   const request = exactArtifactEvent(snapshot, 'rendered-request')
@@ -2467,7 +2480,7 @@ async function assertCheckpointEvidence(
       || !sameJson(candidate.modelUsage, {
         modelCalls: 0, inputTokens: 0, outputTokens: 0, costUsd: null, durationMs: 0,
       })) {
-      fail('evidence', 'Direct 修改不得携带任何模型调用或模型 Artifact 证据')
+      fail('evidence', new SfProjectCopyText("/source_7f4e5afc8baf8141acdb07f3",'Direct 修改不得携带任何模型调用或模型 Artifact 证据'))
     }
     await assertCreatorEditRunContractV1({
       scope,
@@ -2491,7 +2504,7 @@ async function assertCheckpointEvidence(
     || candidate.modelEvidence.outputHash !== response.payload.contentHash
     || !sameJson(candidate.modelEvidence.contextManifestHashes, [manifest.manifestHash])
     || candidate.modelUsage.modelCalls !== 1) {
-    fail('evidence', 'Agent 修改的模型 Artifact、用量或 ContextManifest envelope 不闭合')
+    fail('evidence', new SfProjectCopyText("/source_1a8cc0fe90f8755f5b8738e8",'Agent 修改的模型 Artifact、用量或 ContextManifest envelope 不闭合'))
   }
   const historicalIntake = await readHistoricalCreatorEditIntakeAuthorityV1({
     scope,
@@ -2507,7 +2520,7 @@ async function assertCheckpointEvidence(
   if (verifiedModelInput.manifest.manifestHash !== manifest.manifestHash
     || verifiedModelInput.renderedRequest.authorInstruction
       !== historicalIntake.checkpoint.intake.authorInstruction) {
-    fail('evidence', '候选模型输入与冻结 intake 或 checkpoint manifest 不一致')
+    fail('evidence', new SfProjectCopyText("/source_8ed3211864e1f2fcc3ce571a",'候选模型输入与冻结 intake 或 checkpoint manifest 不一致'))
   }
   const requestBindingHash = await hashCanonicalValue({
     runtimeBindingHash: snapshot.contract.runtimeBindingHash,
@@ -2522,7 +2535,7 @@ async function assertCheckpointEvidence(
       && requested[0]!.sequence < modelResult.sequence
       && modelResult.sequence < response.sequence
       && response.sequence < responded[0]!.sequence)) {
-    fail('evidence', 'Agent 模型请求绑定、响应 hash 或 durable 事件顺序无效')
+    fail('evidence', new SfProjectCopyText("/source_2db71458330aae6111afa75a",'Agent 模型请求绑定、响应 hash 或 durable 事件顺序无效'))
   }
   const [requestText, resultText, responseText] = await Promise.all([
     readAgentRunArtifactExactV1({
@@ -2541,12 +2554,12 @@ async function assertCheckpointEvidence(
       contentHash: response.payload.contentHash,
     }),
   ])
-  const renderedRequest = parseRenderedRequestArtifactBody(requestText)
+  const renderedRequest = await parseRenderedRequestArtifactBody(requestText, snapshot.contract.executionBindings?.[0]?.instructionLocale)
   const contextSource = manifest.sources.find(source => source.key === CONTEXT_SOURCE_KEY_V1)
   const instructionSource = manifest.sources.find(source => source.key === MANUAL_SOURCE_KEY_V1)
   if (contextSource?.contentHash !== await sha256Text(renderedRequest.registeredContext)
     || instructionSource?.contentHash !== await sha256Text(renderedRequest.authorInstruction)) {
-    fail('evidence', 'rendered-request 正文与 ContextManifest 来源 hash 不一致')
+    fail('evidence', new SfProjectCopyText("/source_29735805455d1822acd87644",'rendered-request 正文与 ContextManifest 来源 hash 不一致'))
   }
   const durableResult = await parseModelResultArtifactBody(resultText)
   if (durableResult.provider !== candidate.modelEvidence.provider
@@ -2554,7 +2567,7 @@ async function assertCheckpointEvidence(
     || durableResult.rawResponse !== responseText
     || durableResult.responseContentHash !== response.payload.contentHash
     || !sameJson(durableResult.usage, candidate.modelUsage)) {
-    fail('evidence', '持久化模型结果、raw-response 与 candidate 用量不一致')
+    fail('evidence', new SfProjectCopyText("/source_a085e70bb261ce123c9861a1",'持久化模型结果、raw-response 与 candidate 用量不一致'))
   }
   const originOutput = parseTextOpenWorldCreatorArtifactEditModelOutputV1(
     durableResult.rawResponse,
@@ -2566,7 +2579,7 @@ async function assertCheckpointEvidence(
   })
   if (originPatch.patchHash
     !== (candidate.revisionProvenance?.originPatchHash ?? candidate.patch.patchHash)) {
-    fail('evidence', '模型原始输出没有精确绑定初始 Patch 或修订来源')
+    fail('evidence', new SfProjectCopyText("/source_61cce4682574c669c4fc0744",'模型原始输出没有精确绑定初始 Patch 或修订来源'))
   }
   await assertCreatorEditRunContractV1({
     scope,
@@ -2586,7 +2599,7 @@ async function assertCreatorEditReplacementLineageV1(
 ): Promise<void> {
   const relation = parseCreatorEditRelationV1(snapshot.run.parentRelation)
   if (relation.requestHash !== requestHash) {
-    fail('run-binding', 'Creator edit relation 没有绑定 checkpoint request hash')
+    fail('run-binding', new SfProjectCopyText("/source_510fcc2e176b3ed9e93dcb24",'Creator edit relation 没有绑定 checkpoint request hash'))
   }
   const context = existingContext ?? {
     visitingRunIds: new Set<number>(),
@@ -2594,16 +2607,16 @@ async function assertCreatorEditReplacementLineageV1(
   }
   if (context.verifiedRunIds.has(snapshot.run.id)) return
   if (context.visitingRunIds.has(snapshot.run.id)) {
-    fail('replacement-cycle', 'Creator edit replacement 证据链出现循环引用')
+    fail('replacement-cycle', new SfProjectCopyText("/source_e96de20298c70a75f69ba206",'Creator edit replacement 证据链出现循环引用'))
   }
   if (context.visitingRunIds.size >= 64) {
-    fail('replacement-depth', 'Creator edit replacement 证据链超过 64 层安全上限')
+    fail('replacement-depth', new SfProjectCopyText("/source_1361b066e458c7d437b2e55e",'Creator edit replacement 证据链超过 64 层安全上限'))
   }
   context.visitingRunIds.add(snapshot.run.id)
   try {
     if (relation.replacementRunId !== null) {
       if (relation.replacementRunId >= snapshot.run.id) {
-        fail('run-binding', 'Creator edit replacement 必须引用更早的 Run')
+        fail('run-binding', new SfProjectCopyText("/source_350ee795992186e5e91dbb0b",'Creator edit replacement 必须引用更早的 Run'))
       }
       const replaced = await readAgentRunV1(scope, relation.replacementRunId)
       const replacedRelation = parseCreatorEditRelationV1(replaced.run.parentRelation)
@@ -2613,7 +2626,7 @@ async function assertCreatorEditReplacementLineageV1(
         || replaced.run.parentArtifactHash !== snapshot.run.parentArtifactHash
         || replaced.run.productBuildId !== snapshot.run.productBuildId
         || !await isExplicitlyReplaceableCreatorEditRunV1(scope, replaced, context)) {
-        fail('run-binding', 'Creator edit replacement 没有引用同组、同请求且可安全替换的终态 Run')
+        fail('run-binding', new SfProjectCopyText("/source_522d69160ed2b3612249bc3d",'Creator edit replacement 没有引用同组、同请求且可安全替换的终态 Run'))
       }
     }
     context.verifiedRunIds.add(snapshot.run.id)
@@ -2641,7 +2654,7 @@ async function readState(
     || snapshot.run.parentRunId !== candidate.producerEvidence.runId
     || snapshot.run.parentReceiptHash !== candidate.producerEvidence.terminalReceiptHash
     || snapshot.run.parentArtifactHash !== candidate.ownerSiblingGroup.baseGroupHash) {
-    fail('run-binding', 'Creator edit checkpoint 与 durable Run/parent lineage 不一致')
+    fail('run-binding', new SfProjectCopyText("/source_ff39564e57af1cdfcdca0a36",'Creator edit checkpoint 与 durable Run/parent lineage 不一致'))
   }
   await assertCreatorEditReplacementLineageV1(
     scope,
@@ -2697,9 +2710,9 @@ async function repairCandidateEvent(
   const step = state.snapshot.projection.steps[TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1]
   if (step?.candidateHash === state.candidate.candidateHash) return state
   if (state.checkpoint.phase !== 'candidate') {
-    fail('candidate-event', '候选 checkpoint 无法安全恢复 candidate.persisted')
+    fail('candidate-event', new SfProjectCopyText("/source_2eb841385792bdc36a94f4d6",'候选 checkpoint 无法安全恢复 candidate.persisted'))
   }
-  if (state.snapshot.run.workId == null) fail('scope', 'Creator edit 必须是 Work-owned Run')
+  if (state.snapshot.run.workId == null) fail('scope', new SfProjectCopyText("/source_3d3d8db86db9c0512437a6bc",'Creator edit 必须是 Work-owned Run'))
   let snapshot: AgentRunSnapshotV1
   if (step?.status === 'running' && !step.candidateHash) {
     snapshot = await appendRun(scope, state.snapshot, 'candidate.persisted', {
@@ -2717,7 +2730,7 @@ async function repairCandidateEvent(
       candidateHash: state.candidate.candidateHash,
     })
   } else {
-    fail('candidate-event', '候选 checkpoint 与 Run projection 无法确定性归一')
+    fail('candidate-event', new SfProjectCopyText("/source_fca7074eebf874ff4eafe61c",'候选 checkpoint 与 Run projection 无法确定性归一'))
   }
   return { ...state, snapshot }
 }
@@ -2742,15 +2755,15 @@ async function recordContext(input: {
   if (assembled.included.length !== input.prepared.sourceKeys.length
     || assembled.included.some((key, index) => key !== input.prepared.sourceKeys[index])
     || assembled.omitted.length || assembled.trimmed.length) {
-    fail('context', 'Creator edit 登记 Context 没有完整交付全部声明来源')
+    fail('context', new SfProjectCopyText("/source_feafac5cb0f90097f26f5cc5",'Creator edit 登记 Context 没有完整交付全部声明来源'))
   }
   const registeredContext = sourceSegment(assembled, CONTEXT_SOURCE_KEY_V1)
   if (registeredContext !== canonicalProductProductionJsonV2(input.prepared.workspace.targetContext)) {
-    fail('context-stale', '登记目标 Context 与内部 workspace 不是同一治理快照')
+    fail('context-stale', new SfProjectCopyText("/source_426600d024fad96954b91352",'登记目标 Context 与内部 workspace 不是同一治理快照'))
   }
   if (input.prepared.authorInstruction != null
     && sourceSegment(assembled, MANUAL_SOURCE_KEY_V1) !== input.prepared.authorInstruction) {
-    fail('context', '作者修改要求被裁剪或改写')
+    fail('context', new SfProjectCopyText("/source_4dafdb951baffff0e5ab5787",'作者修改要求被裁剪或改写'))
   }
   const manifest = await createContextManifestFromAssemblyV1({
     runId: input.snapshot.run.id,
@@ -2774,7 +2787,7 @@ async function recordContext(input: {
   })
   snapshot = recorded.snapshot
   const existing = eventFor(snapshot, 'context.assembled')
-  if (existing.length > 1) fail('context', 'context.assembled 不唯一')
+  if (existing.length > 1) fail('context', new SfProjectCopyText("/source_2a0821ff8a5e5cfd05336831",'context.assembled 不唯一'))
   if (!existing.length) {
     snapshot = await appendRun(input.prepared.selection.scope, snapshot, 'context.assembled', {
       stepId: TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1,
@@ -2783,7 +2796,7 @@ async function recordContext(input: {
     })
   } else if (existing[0]!.type !== 'context.assembled'
     || existing[0]!.payload.manifestHash !== manifest.manifestHash) {
-    fail('context', '既有 ContextManifest 与当前请求不一致')
+    fail('context', new SfProjectCopyText("/source_81ea990addd023e0f56254f2",'既有 ContextManifest 与当前请求不一致'))
   }
   return {
     snapshot,
@@ -2836,12 +2849,12 @@ async function claimCreatorEditModelRequestV1(input: {
         },
       })
       const currentRequested = eventFor(current, 'model.requested')
-      if (currentRequested.length > 1) fail('model-evidence', 'model.requested 不唯一')
+      if (currentRequested.length > 1) fail('model-evidence', new SfProjectCopyText("/source_9d686318e2a8cd92629881bc",'model.requested 不唯一'))
       if (currentRequested.length === 1) {
         const event = currentRequested[0]!
         if (event.type !== 'model.requested'
           || event.payload.bindingHash !== input.requestBindingHash) {
-          fail('model-evidence', '既有 model.requested 绑定不一致')
+          fail('model-evidence', new SfProjectCopyText("/source_03b3e4b5a2190e6a7c1645b9",'既有 model.requested 绑定不一致'))
         }
         return { snapshot: current, claimed: false }
       }
@@ -2859,19 +2872,19 @@ async function claimCreatorEditModelRequestV1(input: {
         const competingStep = competing.projection
           .steps[TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1]
         if (competingStep?.confirmation === 'adopt') {
-          fail('competing-intent', '同一 owner sibling 基线已有已确认修改，必须先完成影响分析')
+          fail('competing-intent', new SfProjectCopyText("/source_7515ca88189512987f24f627",'同一 owner sibling 基线已有已确认修改，必须先完成影响分析'))
         }
         if (['running', 'paused'].includes(competing.projection.state)
           && eventFor(competing, 'model.requested').length > 0) {
           if (exactArtifactEvent(competing, 'tool-result') === null) {
             fail(
               'unresolved-model-outcome',
-              '同一 owner sibling 已有模型结果未知的请求；必须由作者明确放弃后才能再次调用模型',
+              new SfProjectCopyText("/source_e1bfb0024784418dafe7659c",'同一 owner sibling 已有模型结果未知的请求；必须由作者明确放弃后才能再次调用模型'),
             )
           }
           fail(
             'unfinished-known-model-result',
-            '同一 owner sibling 已有持久化模型结果等待恢复；必须先恢复该 Run，不能再次调用模型',
+            new SfProjectCopyText("/source_1e274b816f80dafeb0f39a0a",'同一 owner sibling 已有持久化模型结果等待恢复；必须先恢复该 Run，不能再次调用模型'),
           )
         }
       }
@@ -2920,8 +2933,11 @@ async function resolveAgentPatch(input: {
   modelEvidence: TextOpenWorldCreatorEditModelEvidenceV1
   modelUsage: TextOpenWorldCreatorEditModelUsageV1
 }> {
-  if (!input.prepared.authorInstruction) fail('instruction', 'Agent 模式缺少作者要求')
+  if (!input.prepared.authorInstruction) fail('instruction', new SfProjectCopyText("/source_f99b65d4a1273707afdfad30",'Agent 模式缺少作者要求'))
+  const instructionLocale = input.snapshot.contract.executionBindings?.[0]?.instructionLocale
+  if (instructionLocale) await prepareProjectCopyLocale(instructionLocale)
   const messages = buildTextOpenWorldCreatorArtifactEditMessagesV1({
+    instructionLocale,
     registeredContext: input.registeredContext,
     authorInstruction: input.prepared.authorInstruction,
   })
@@ -2955,24 +2971,24 @@ async function resolveAgentPatch(input: {
     executionBinding: snapshot.contract.executionBindings?.[0],
   })
   const requested = eventFor(snapshot, 'model.requested')
-  if (requested.length > 1) fail('model-evidence', 'model.requested 不唯一')
+  if (requested.length > 1) fail('model-evidence', new SfProjectCopyText("/source_9d686318e2a8cd92629881bc",'model.requested 不唯一'))
   const resultEvidence = exactArtifactEvent(snapshot, 'tool-result')
   const responseEvidence = exactArtifactEvent(snapshot, 'raw-response')
   if (requested.length && (requested[0]!.type !== 'model.requested'
     || requested[0]!.payload.bindingHash !== requestBindingHash)) {
-    fail('model-evidence', '既有 model.requested 绑定不一致')
+    fail('model-evidence', new SfProjectCopyText("/source_03b3e4b5a2190e6a7c1645b9",'既有 model.requested 绑定不一致'))
   }
   if ((resultEvidence || responseEvidence) && requested.length !== 1) {
-    fail('model-evidence', '模型结果证据缺少唯一在先 model.requested')
+    fail('model-evidence', new SfProjectCopyText("/source_9eaa427249b9e24510b9d1d6",'模型结果证据缺少唯一在先 model.requested'))
   }
   if (responseEvidence && !resultEvidence) {
-    fail('model-evidence', 'raw-response 缺少可恢复的 tool-result 模型结果证据')
+    fail('model-evidence', new SfProjectCopyText("/source_5ef1ca039c8c24c5ca43aa67",'raw-response 缺少可恢复的 tool-result 模型结果证据'))
   }
   let raw: string
   let durableResult: CreatorEditModelResultArtifactV1
   if (resultEvidence) {
     const requestEvent = exactArtifactEvent(snapshot, 'rendered-request')
-      ?? fail('model-evidence', '已知模型结果缺少 rendered-request')
+      ?? fail('model-evidence', new SfProjectCopyText("/source_3117367620c87052e885c37b",'已知模型结果缺少 rendered-request'))
     await assertKnownModelRequestEvidenceV1({ snapshot, requestEvent, resultEvent: resultEvidence })
     const durableText = await readAgentRunArtifactExactV1({
       projectId: input.prepared.selection.scope.projectId,
@@ -2987,7 +3003,7 @@ async function resolveAgentPatch(input: {
         || failure.model !== input.prepared.modelIdentity.model
         || exactArtifactEvent(snapshot, 'raw-response') !== null
         || eventFor(snapshot, 'model.responded').length !== 0) {
-        fail('model-result', '已持久化模型失败证据与当前运行绑定不一致')
+        fail('model-result', new SfProjectCopyText("/source_133908c6b36d90ae2cd74e7e",'已持久化模型失败证据与当前运行绑定不一致'))
       }
       await failCreatorEditRunV1({
         scope: input.prepared.selection.scope,
@@ -2996,12 +3012,12 @@ async function resolveAgentPatch(input: {
         retryable: failure.retryable,
         category: modelFailureCategoryV1(failure),
       })
-      fail('model-response-failed', '模型请求已返回可证明的失败结果；用量证据已结算，不会自动重试')
+      fail('model-response-failed', new SfProjectCopyText("/source_24b51a053c4b278d44431729",'模型请求已返回可证明的失败结果；用量证据已结算，不会自动重试'))
     }
     durableResult = await parseModelResultArtifactBody(durableText)
     if (durableResult.provider !== input.prepared.modelIdentity.provider
       || durableResult.model !== input.prepared.modelIdentity.model) {
-      fail('model-result', '已持久化模型结果与当前运行绑定不一致')
+      fail('model-result', new SfProjectCopyText("/source_d1ce507ddcad2a214ec7b58a",'已持久化模型结果与当前运行绑定不一致'))
     }
     raw = durableResult.rawResponse
   } else {
@@ -3012,7 +3028,7 @@ async function resolveAgentPatch(input: {
           recoverable: false,
         })
       }
-      fail('model-outcome-unknown', '模型请求已发出但没有 durable response；为避免重复计费不会自动重发')
+      fail('model-outcome-unknown', new SfProjectCopyText("/source_736ce51675fbc9cb06c4a82a",'模型请求已发出但没有 durable response；为避免重复计费不会自动重发'))
     }
     assertCurrentProductEntryV1('upper.text-open-world')
     const claim = await claimCreatorEditModelRequestV1({
@@ -3024,7 +3040,7 @@ async function resolveAgentPatch(input: {
     if (!claim.claimed) {
       fail(
         'model-request-in-flight',
-        '同一模型请求已由另一个执行者取得执行权；本执行者不会暂停、重发或修改共享 Run',
+        new SfProjectCopyText("/source_71aa7a0cab1b58697373e638",'同一模型请求已由另一个执行者取得执行权；本执行者不会暂停、重发或修改共享 Run'),
       )
     }
     await notifyBoundary(input.onDurableBoundary, 'model.requested', snapshot)
@@ -3041,10 +3057,10 @@ async function resolveAgentPatch(input: {
         : await executeFrozenFormalAIEntryV1(
             'text-open-world.creator-artifact.modify',
             input.prepared.formalEntry
-              ?? fail('run-contract', 'Agent 模型调用缺少冻结正式入口'),
+              ?? fail('run-contract', new SfProjectCopyText("/source_30ae01b00e29667a54edfe17",'Agent 模型调用缺少冻结正式入口')),
             projectFrozenAgentSkillDefinitionV1(
               input.prepared.executionBinding
-                ?? fail('run-contract', 'Agent 模型调用缺少冻结 Skill'),
+                ?? fail('run-contract', new SfProjectCopyText("/source_9054f232786b8af686a3fa9f",'Agent 模型调用缺少冻结 Skill')),
             ),
             'src/lib/open-world/creator-artifact-edit.ts',
             messages,
@@ -3054,7 +3070,7 @@ async function resolveAgentPatch(input: {
               projectId: input.prepared.selection.scope.projectId,
               configOverrides: {
                 maxTokens: input.prepared.executionBinding?.maxOutputTokens
-                  ?? fail('run-contract', 'Agent 模型调用缺少冻结输出预算'),
+                  ?? fail('run-contract', new SfProjectCopyText("/source_e2f92b66c63866cd8614e9ba",'Agent 模型调用缺少冻结输出预算')),
               },
               contextOverflowPolicy: 'reject',
             },
@@ -3149,7 +3165,7 @@ async function resolveAgentPatch(input: {
       costUsd: computeKnownCostUsd(input.prepared.modelIdentity.model, inputTokens, outputTokens),
       durationMs,
     }
-    parseModelUsageArtifactV1(modelUsage, '模型结果')
+    parseModelUsageArtifactV1(modelUsage, new SfProjectCopyText("/source_5f4d3fd93c05586e2e415fb4",'模型结果'))
     durableResult = await createModelResultArtifactBody({
       provider: input.prepared.modelIdentity.provider,
       model: input.prepared.modelIdentity.model,
@@ -3187,12 +3203,12 @@ async function resolveAgentPatch(input: {
       artifactKind: 'raw-response',
       contentHash: response.payload.contentHash,
     })
-    if (existingRaw !== raw) fail('model-result', 'raw-response 与可恢复模型结果正文不一致')
+    if (existingRaw !== raw) fail('model-result', new SfProjectCopyText("/source_07c0f93a35ff63e25cd6f378",'raw-response 与可恢复模型结果正文不一致'))
   }
   response = exactArtifactEvent(snapshot, 'raw-response')
-    ?? fail('model-evidence', 'raw-response 记录缺失')
+    ?? fail('model-evidence', new SfProjectCopyText("/source_e06c7652d7e233a729215a1a",'raw-response 记录缺失'))
   const responded = eventFor(snapshot, 'model.responded')
-  if (responded.length > 1) fail('model-evidence', 'model.responded 不唯一')
+  if (responded.length > 1) fail('model-evidence', new SfProjectCopyText("/source_c73b05a6092626c03c317a00",'model.responded 不唯一'))
   if (!responded.length) {
     snapshot = await appendRun(input.prepared.selection.scope, snapshot, 'model.responded', {
       stepId: TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1,
@@ -3202,7 +3218,7 @@ async function resolveAgentPatch(input: {
     await notifyBoundary(input.onDurableBoundary, 'model.responded', snapshot)
   } else if (responded[0]!.type !== 'model.responded'
     || responded[0]!.payload.outputHash !== response.payload.contentHash) {
-    fail('model-evidence', 'model.responded 与 raw-response 不一致')
+    fail('model-evidence', new SfProjectCopyText("/source_867022035430ab382cc35c7e",'model.responded 与 raw-response 不一致'))
   }
   const modelUsage = durableResult.usage
   let patch: TextOpenWorldCreatorEditPatchV1
@@ -3217,10 +3233,10 @@ async function resolveAgentPatch(input: {
     })
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : String(cause)
-    fail('model-output-unusable', `模型响应不能形成受治理 Patch：${message}`)
+    fail('model-output-unusable', ((sfDetailP015)=>new SfProjectCopyText("/source_5b6411e4ac498ab983570385",`模型响应不能形成受治理 Patch：${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(message)))
   }
   const modelResult = exactArtifactEvent(snapshot, 'tool-result')
-    ?? fail('model-evidence', 'tool-result 模型结果证据缺失')
+    ?? fail('model-evidence', new SfProjectCopyText("/source_ac34ec8c3859c041a6f2a8c5",'tool-result 模型结果证据缺失'))
   return {
     snapshot,
     patch,
@@ -3293,10 +3309,11 @@ export async function generateTextOpenWorldCreatorArtifactEditCandidateV1(
     ...(input.modelIdentity === undefined ? {} : { modelIdentity: structuredClone(input.modelIdentity) }),
     ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }),
   }
+  const instructionLocale = input.mode === 'agent' ? getLang() : undefined
   await readTextOpenWorldCreatorBuildNewWorkAuthorityV1({
     scope: input.selection.scope, buildId: input.selection.buildId, operation: '创建新工件修改候选',
   })
-  const prepared = await prepareGeneration(input)
+  const prepared = await prepareGeneration({ ...input, instructionLocale })
   return withCreatorEditOperationLockV1(
     groupOperationLockKey(
       input.selection.scope,
@@ -3341,7 +3358,7 @@ export async function resumeTextOpenWorldCreatorArtifactEditIntakeV1(
   input = { ...input, selection: structuredClone(input.selection), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
   assertSelection(input.selection)
   if (!Number.isSafeInteger(input.runId) || input.runId < 1) {
-    fail('intake-resume', '恢复 Creator edit intake 必须提供有效 runId')
+    fail('intake-resume', new SfProjectCopyText("/source_a176175f61db248bb964fee1",'恢复 Creator edit intake 必须提供有效 runId'))
   }
   const completedState = await readState(input.selection.scope, input.runId)
   if (completedState) {
@@ -3354,16 +3371,16 @@ export async function resumeTextOpenWorldCreatorArtifactEditIntakeV1(
       ),
       async () => {
         const current = await readState(input.selection.scope, input.runId)
-          ?? fail('intake-resume', '并发读取后已形成的 Creator edit 候选不可恢复')
+          ?? fail('intake-resume', new SfProjectCopyText("/source_cfa08149e24ffc2ed80f3457",'并发读取后已形成的 Creator edit 候选不可恢复'))
         assertCandidateMatchesSelection(input.selection, current.candidate)
         return repairCandidateEvent(input.selection.scope, current)
       },
     )
   }
   const first = await readCreatorEditIntakeStateV1(input.selection.scope, input.runId)
-    ?? fail('intake-resume', '该 Run 没有可显式恢复的 Creator edit intake')
+    ?? fail('intake-resume', new SfProjectCopyText("/source_3499030706e66af571f9c103",'该 Run 没有可显式恢复的 Creator edit intake'))
   if (!sameJson(first.checkpoint.intake.selection, input.selection)) {
-    fail('selection-mismatch', 'runId 不属于调用方声明的精确 Creator edit 目标')
+    fail('selection-mismatch', new SfProjectCopyText("/source_dff225429beac06aaf7782a5",'runId 不属于调用方声明的精确 Creator edit 目标'))
   }
   return withCreatorEditOperationLockV1(
     groupOperationLockKey(
@@ -3373,15 +3390,15 @@ export async function resumeTextOpenWorldCreatorArtifactEditIntakeV1(
     ),
     async () => {
       const state = await readCreatorEditIntakeStateV1(input.selection.scope, input.runId)
-        ?? fail('intake-resume', '并发推进后 Creator edit intake 已不再是最新恢复边界')
+        ?? fail('intake-resume', new SfProjectCopyText("/source_5c7b76f6bbef68a397ad9f4e",'并发推进后 Creator edit intake 已不再是最新恢复边界'))
       const intake = state.checkpoint.intake
       if (!sameJson(intake.selection, input.selection)) {
-        fail('selection-mismatch', '并发恢复时 Creator edit selection 已变化')
+        fail('selection-mismatch', new SfProjectCopyText("/source_57674d80fc36e57b36d58424",'并发恢复时 Creator edit selection 已变化'))
       }
       const requested = eventFor(state.snapshot, 'model.requested')
       const result = exactArtifactEvent(state.snapshot, 'tool-result')
       if (requested.length > 0 && !result) {
-        fail('model-outcome-unknown', '模型请求已发出但没有 durable response；不会通过 intake 恢复重发')
+        fail('model-outcome-unknown', new SfProjectCopyText("/source_0346d3f963ba1ec6cf7388db",'模型请求已发出但没有 durable response；不会通过 intake 恢复重发'))
       }
       if (!result) assertCurrentProductEntryV1('upper.text-open-world')
       const generationInput: TextOpenWorldCreatorArtifactEditGenerationInputV1 = intake.mode === 'direct'
@@ -3389,7 +3406,7 @@ export async function resumeTextOpenWorldCreatorArtifactEditIntakeV1(
             selection: input.selection,
             mode: 'direct',
             operations: intake.patch?.operations
-              ?? fail('intake-resume', 'Direct Creator edit intake 缺少 Patch'),
+              ?? fail('intake-resume', new SfProjectCopyText("/source_d30f8fa89d130bbe77a091bf",'Direct Creator edit intake 缺少 Patch')),
             signal: input.signal,
             onDurableBoundary: input.onDurableBoundary,
           }
@@ -3397,7 +3414,7 @@ export async function resumeTextOpenWorldCreatorArtifactEditIntakeV1(
             selection: input.selection,
             mode: 'agent',
             authorInstruction: intake.authorInstruction
-              ?? fail('intake-resume', 'Agent Creator edit intake 缺少作者要求'),
+              ?? fail('intake-resume', new SfProjectCopyText("/source_5ab9a8337c5dfff224b69a3b",'Agent Creator edit intake 缺少作者要求')),
             aiConfig: input.aiConfig,
             runAI: input.runAI,
             modelIdentity: input.runAI ? intake.modelIdentity : undefined,
@@ -3437,7 +3454,7 @@ async function generateTextOpenWorldCreatorArtifactEditCandidateLockedV1(
   const restored = await readState(input.selection.scope, snapshot.run.id)
   if (restored) return repairCandidateEvent(input.selection.scope, restored)
   const intake = await readCreatorEditIntakeStateV1(input.selection.scope, snapshot.run.id)
-    ?? fail('intake', 'Creator edit 候选生成前缺少 durable intake checkpoint')
+    ?? fail('intake', new SfProjectCopyText("/source_ae37fe7e61dfb35fb707ca7b",'Creator edit 候选生成前缺少 durable intake checkpoint'))
   await assertCreatorEditIntakeAuthorityV1({
     scope: input.selection.scope,
     snapshot: intake.snapshot,
@@ -3447,10 +3464,10 @@ async function generateTextOpenWorldCreatorArtifactEditCandidateLockedV1(
   })
   snapshot = intake.snapshot
   if (snapshot.projection.state === 'paused') {
-    fail('paused', '该修改请求停在不可安全重发的模型边界，请创建新的修改请求')
+    fail('paused', new SfProjectCopyText("/source_96de53f842b69f9c4f749813",'该修改请求停在不可安全重发的模型边界，请创建新的修改请求'))
   }
   if (!['planned', 'running'].includes(snapshot.projection.state)) {
-    fail('run-state', `Creator edit Run 状态 ${snapshot.projection.state} 不可生成候选`)
+    fail('run-state', ((sfDetailP016)=>new SfProjectCopyText("/source_9a6470040a086d967d61c819",`Creator edit Run 状态 ${sfDetailP016} 不可生成候选`,{p0:sfDetailP016}))(sfCopyParameter(snapshot.projection.state)))
   }
   if (!exactArtifactEvent(snapshot, 'tool-result') && eventFor(snapshot, 'model.requested').length === 0) {
     assertCurrentProductEntryV1('upper.text-open-world')
@@ -3492,7 +3509,7 @@ async function generateTextOpenWorldCreatorArtifactEditCandidateLockedV1(
       modelResultArtifactHash = agent.evidence.modelResultArtifactHash
       responseArtifactHash = agent.evidence.responseArtifactHash
     }
-    if (!patch) fail('patch', 'Creator edit 缺少确定性 Patch')
+    if (!patch) fail('patch', new SfProjectCopyText("/source_4798fbef1625e97ae31e67e5",'Creator edit 缺少确定性 Patch'))
     const candidate = await buildCandidate({
       workspace: prepared.workspace,
       patch,
@@ -3539,7 +3556,7 @@ async function generateTextOpenWorldCreatorArtifactEditCandidateLockedV1(
     if (cause instanceof TextOpenWorldCreatorArtifactEditErrorV1
       && cause.code === 'model-request-in-flight') throw cause
     if (isConcurrentMutationError(cause)) {
-      fail('concurrent-executor', '同一修改 Run 已由另一个执行者推进，请恢复该 Run 的最新状态')
+      fail('concurrent-executor', new SfProjectCopyText("/source_b14854bb2204c33f65c00cfb",'同一修改 Run 已由另一个执行者推进，请恢复该 Run 的最新状态'))
     }
     const current = await readAgentRunV1(input.selection.scope, snapshot.run.id)
     let hasRecoverableCheckpoint = false
@@ -3566,7 +3583,7 @@ async function generateTextOpenWorldCreatorArtifactEditCandidateLockedV1(
       && cause instanceof TextOpenWorldCreatorArtifactEditErrorV1
       && cause.code === 'model-output-unusable') {
       if (!modelResult || !rawResponse || responded.length !== 1) {
-        fail('model-output-evidence', '模型输出不可用失败缺少完整的已知响应证据')
+        fail('model-output-evidence', new SfProjectCopyText("/source_8e298497d0088bf2a04ddf9c",'模型输出不可用失败缺少完整的已知响应证据'))
       }
       await failCreatorEditRunV1({
         scope: input.selection.scope,
@@ -3617,7 +3634,7 @@ function assertCandidateMatchesSelection(
 ): void {
   assertSelection(selection)
   if (!candidateMatchesSelectionV1(selection, candidate)) {
-    fail('selection-mismatch', 'runId 不属于调用方声明的精确 Creator edit 目标')
+    fail('selection-mismatch', new SfProjectCopyText("/source_dff225429beac06aaf7782a5",'runId 不属于调用方声明的精确 Creator edit 目标'))
   }
 }
 
@@ -3660,9 +3677,9 @@ interface CreatorEditFrozenProductionBuildAuthorityV1 {
  */
 async function assertCreatorEditNewWorkSourceInTransactionV1(productionId: number, buildId: number, operation: string): Promise<void> {
   const [production, build] = await Promise.all([db.productProductions.get(productionId), db.productBuilds.get(buildId)])
-  if (!production || !build || build.productionId !== production.id) fail('source-admission', '制作来源已不存在或跨 owner')
+  if (!production || !build || build.productionId !== production.id) fail('source-admission', new SfProjectCopyText("/source_cd29e1c8b597c8bd45c7194b",'制作来源已不存在或跨 owner'))
   const brief = await db.productProductionBriefs.where('[productionId+revision]').equals([productionId, build.briefRevision]).first()
-  if (!brief || brief.briefHash !== build.briefHash) fail('source-admission', '制作来源简报已变化')
+  if (!brief || brief.briefHash !== build.briefHash) fail('source-admission', new SfProjectCopyText("/source_ab28677104cba751780c6324",'制作来源简报已变化'))
   assertTextOpenWorldProductionNewWorkV1(production, brief, operation)
 }
 
@@ -3697,7 +3714,7 @@ async function assertCreatorEditBaseRowsInTransactionV1(input: {
     || (input.build.status != null && build.status !== input.build.status)) {
     fail(
       'base-stale',
-      '模型调用或确认写入前，ProductProduction/ProductBuild 权威已变化',
+      new SfProjectCopyText("/source_d9b0080fb9579dac3fe486e4",'模型调用或确认写入前，ProductProduction/ProductBuild 权威已变化'),
     )
   }
 }
@@ -3737,7 +3754,7 @@ async function assertCandidateBaseFresh(
     || !sameJson(context.target, candidate.target)
     || context.baseDraftHash !== candidate.baseDraftHash
     || !sameJson(context.editableFields, candidate.editableFields)) {
-    fail('base-stale', '当前治理快照、Build、owner sibling 或目标字段已变化')
+    fail('base-stale', new SfProjectCopyText("/source_46dfd61bec3c1276ce552b0d",'当前治理快照、Build、owner sibling 或目标字段已变化'))
   }
   const replayed = await buildCandidate({
     workspace,
@@ -3749,7 +3766,7 @@ async function assertCandidateBaseFresh(
     createdAt: candidate.createdAt,
   })
   if (replayed.candidateHash !== candidate.candidateHash) {
-    fail('candidate-stale', '当前领域投影或验证代码不能重现该修改候选')
+    fail('candidate-stale', new SfProjectCopyText("/source_65ecea124753ae168e8eaa45",'当前领域投影或验证代码不能重现该修改候选'))
   }
   return workspace
 }
@@ -3781,7 +3798,7 @@ async function reviseTextOpenWorldCreatorArtifactEditCandidateLockedV1(
   let state = await readState(input.selection.scope, input.runId)
   if (!state || state.checkpoint.phase !== 'candidate'
     || !['running', 'awaiting_confirmation'].includes(state.snapshot.projection.state)) {
-    fail('revision-state', 'Creator edit 没有可修订的待确认候选')
+    fail('revision-state', new SfProjectCopyText("/source_d46df11428be1fdcbed2183d",'Creator edit 没有可修订的待确认候选'))
   }
   assertCandidateMatchesSelection(input.selection, state.candidate)
   if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== state.candidate.candidateHash) {
@@ -3789,7 +3806,7 @@ async function reviseTextOpenWorldCreatorArtifactEditCandidateLockedV1(
   }
   state = await repairCandidateEvent(input.selection.scope, state)
   if (state.snapshot.projection.state !== 'awaiting_confirmation') {
-    fail('revision-state', 'Creator edit 候选事件无法恢复到等待确认状态')
+    fail('revision-state', new SfProjectCopyText("/source_693d0266b0377203e60f4f9e",'Creator edit 候选事件无法恢复到等待确认状态'))
   }
   const workspace = await assertCandidateBaseFresh(input.selection.scope, state.candidate)
   const patch = await createTextOpenWorldCreatorEditPatchV1({
@@ -3860,7 +3877,7 @@ export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
     async () => {
       let state = await readState(input.selection.scope, input.runId)
       if (!state || state.checkpoint.phase !== 'candidate') {
-        fail('reject-state', 'Creator edit 没有可拒绝的待确认候选')
+        fail('reject-state', new SfProjectCopyText("/source_1737506c6d16f23cd0a2d5b6",'Creator edit 没有可拒绝的待确认候选'))
       }
       assertCandidateMatchesSelection(input.selection, state.candidate)
       if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== state.candidate.candidateHash) {
@@ -3877,7 +3894,7 @@ export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
       if (step?.confirmation !== 'reject') {
         state = await repairCandidateEvent(input.selection.scope, state)
         if (state.snapshot.projection.state !== 'awaiting_confirmation') {
-          fail('reject-state', 'Creator edit 没有可拒绝的待确认候选')
+          fail('reject-state', new SfProjectCopyText("/source_1737506c6d16f23cd0a2d5b6",'Creator edit 没有可拒绝的待确认候选'))
         }
         const snapshot = await appendRun(
           input.selection.scope,
@@ -3903,16 +3920,16 @@ export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: Text
   input = { ...input, selection: structuredClone(input.selection) }
   assertSelection(input.selection)
   if (!Number.isSafeInteger(input.runId) || input.runId < 1) {
-    fail('intake-cancel', '取消 Creator edit intake 必须提供有效 runId')
+    fail('intake-cancel', new SfProjectCopyText("/source_8d02101969eaafb460d1eb2e",'取消 Creator edit intake 必须提供有效 runId'))
   }
   const intakeState = await readCreatorEditStaticIntakeStateV1(input.selection.scope, input.runId)
-    ?? fail('intake-cancel', '该 Run 没有可取消的 durable Creator edit intake')
+    ?? fail('intake-cancel', new SfProjectCopyText("/source_d97336a289e3b2d75fc55167",'该 Run 没有可取消的 durable Creator edit intake'))
   if (!sameJson(intakeState.checkpoint.intake.selection, input.selection)) {
-    fail('selection-mismatch', 'runId 不属于调用方声明的精确 Creator edit 目标')
+    fail('selection-mismatch', new SfProjectCopyText("/source_dff225429beac06aaf7782a5",'runId 不属于调用方声明的精确 Creator edit 目标'))
   }
   const baseGroupHash = intakeState.snapshot.run.parentArtifactHash
   if (!baseGroupHash || !isSha256Hash(baseGroupHash)) {
-    fail('intake-cancel', 'Creator edit intake 缺少冻结 owner sibling group 身份')
+    fail('intake-cancel', new SfProjectCopyText("/source_c75f8689fd9f8561d9894bf7",'Creator edit intake 缺少冻结 owner sibling group 身份'))
   }
   return withCreatorEditOperationLockV1(
     groupOperationLockKey(
@@ -3942,11 +3959,11 @@ export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: Text
           || snapshot.projection.lastCheckpointHash !== latest.checkpointHash
           || snapshot.run.contractHash !== intakeState.snapshot.run.contractHash
           || snapshot.run.parentRelation !== intakeState.snapshot.run.parentRelation) {
-          fail('intake-cancel', 'Creator edit intake 在取消前已被并发推进或替换')
+          fail('intake-cancel', new SfProjectCopyText("/source_78deb173d629b9798582a21d",'Creator edit intake 在取消前已被并发推进或替换'))
         }
         if (snapshot.projection.state === 'cancelled') {
           if (!isExplicitlyCancelledUndispatchedIntakeV1(snapshot)) {
-            fail('intake-cancel', '该 Run 已由其它原因终止，不能伪装成未派发取消')
+            fail('intake-cancel', new SfProjectCopyText("/source_b89ac1d57dcf5e537a259f3d",'该 Run 已由其它原因终止，不能伪装成未派发取消'))
           }
           await Dexie.waitFor(verifyRecordedMemorySettlementV1({
             snapshot,
@@ -3960,7 +3977,7 @@ export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: Text
           || exactArtifactEvent(snapshot, 'tool-result') !== null
           || exactArtifactEvent(snapshot, 'raw-response') !== null
           || eventFor(snapshot, 'model.responded').length !== 0) {
-          fail('intake-cancel', '只有尚未派发任何模型请求的 intake 可以安全取消')
+          fail('intake-cancel', new SfProjectCopyText("/source_a051eab77974d4de2ceea76d",'只有尚未派发任何模型请求的 intake 可以安全取消'))
         }
         await input.assertCommitAuthority?.(transaction)
         const event = parseAgentRunEventV1({
@@ -4001,7 +4018,7 @@ async function assertUnknownModelOutcomeRunBindingV1(input: {
     await assertCreatorEditReplacementLineageV1(input.scope, snapshot, relation.requestHash)
   }
   if (!runtimeBindingHash || !HASH.test(runtimeBindingHash) || !HASH.test(relation.requestHash)) {
-    fail('unknown-model-binding', '结果未知 Run 缺少有效的请求或 runtime binding hash')
+    fail('unknown-model-binding', new SfProjectCopyText("/source_299614bd5c2dbe5619e9f274",'结果未知 Run 缺少有效的请求或 runtime binding hash'))
   }
   const expected = creatorEditContractFromFacts({
     projectId: snapshot.run.projectId,
@@ -4028,10 +4045,10 @@ async function assertUnknownModelOutcomeRunBindingV1(input: {
     || snapshot.run.parentReceiptHash !== context.producerEvidence.terminalReceiptHash
     || snapshot.run.parentArtifactHash !== context.ownerSiblingGroup.baseGroupHash
     || canonicalStringify(snapshot.contract) !== canonicalStringify(expectedAtGroupScope)) {
-    fail('unknown-model-binding', '结果未知 Run 不属于当前 Build 的精确 owner sibling 治理边界')
+    fail('unknown-model-binding', new SfProjectCopyText("/source_c7d0573c61e02dfd9ac5f022",'结果未知 Run 不属于当前 Build 的精确 owner sibling 治理边界'))
   }
   const request = exactArtifactEvent(snapshot, 'rendered-request')
-    ?? fail('unknown-model-binding', '结果未知 Run 缺少 rendered-request')
+    ?? fail('unknown-model-binding', new SfProjectCopyText("/source_2099086db60172b6553ab568",'结果未知 Run 缺少 rendered-request'))
   await assertSingleModelRequestEvidenceV1({ snapshot, requestEvent: request })
   return frozenExecution
 }
@@ -4042,7 +4059,7 @@ async function assertUnknownModelRequestMatchesIntakeV1(input: {
   intakeState: CreatorEditIntakeStateV1
 }): Promise<void> {
   const request = exactArtifactEvent(input.snapshot, 'rendered-request')
-    ?? fail('unknown-model-binding', '结果未知 Run 缺少 rendered-request')
+    ?? fail('unknown-model-binding', new SfProjectCopyText("/source_2099086db60172b6553ab568",'结果未知 Run 缺少 rendered-request'))
   await assertCreatorEditModelInputEvidenceV1({
     scope: input.scope,
     snapshot: input.snapshot,
@@ -4063,7 +4080,7 @@ export async function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcome
   assertSelection(input.selection)
   if (!Number.isSafeInteger(input.runId) || input.runId < 1
     || input.acknowledgePossibleCharge !== true) {
-    fail('unknown-model-abandon', '放弃结果未知请求必须提供有效 runId 并明确确认可能已经计费')
+    fail('unknown-model-abandon', new SfProjectCopyText("/source_aff4591647c48af346c3420a",'放弃结果未知请求必须提供有效 runId 并明确确认可能已经计费'))
   }
   const workspace = await resolveTextOpenWorldCreatorEditWorkspaceV1(assembleInput(input.selection))
   const context = workspace.targetContext
@@ -4075,12 +4092,12 @@ export async function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcome
   if (!['running', 'paused', 'cancelled'].includes(preflightSnapshot.projection.state)
     || preflightRequested.length !== 1 || preflightResult || preflightResponse
     || preflightResponded.length) {
-    fail('unknown-model-abandon', '只有唯一请求已发出且没有任何结果证据的 Run 可以显式放弃')
+    fail('unknown-model-abandon', new SfProjectCopyText("/source_f3f426b4881a4c0fa6d2717f",'只有唯一请求已发出且没有任何结果证据的 Run 可以显式放弃'))
   }
   const intakeState = await readCreatorEditIntakeStateV1(input.selection.scope, input.runId)
-    ?? fail('unknown-model-abandon', '结果未知 Run 缺少可验证的原始 intake')
+    ?? fail('unknown-model-abandon', new SfProjectCopyText("/source_136b64286824694e5819fe63",'结果未知 Run 缺少可验证的原始 intake'))
   if (!sameJson(intakeState.checkpoint.intake.selection, input.selection)) {
-    fail('selection-mismatch', 'runId 不属于调用方声明的精确 Creator edit 目标')
+    fail('selection-mismatch', new SfProjectCopyText("/source_dff225429beac06aaf7782a5",'runId 不属于调用方声明的精确 Creator edit 目标'))
   }
   await assertUnknownModelOutcomeRunBindingV1({
     scope: input.selection.scope,
@@ -4133,12 +4150,12 @@ export async function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcome
             }))
             return snapshot
           }
-          fail('unknown-model-abandon', '该 Run 已由其它原因终止，不能伪装成作者放弃')
+          fail('unknown-model-abandon', new SfProjectCopyText("/source_c56d4868519f12bb4abbe3fd",'该 Run 已由其它原因终止，不能伪装成作者放弃'))
         }
         if (!['running', 'paused'].includes(snapshot.projection.state)
           || (input.expectedSequence !== undefined && snapshot.projection.lastSequence !== input.expectedSequence)
           || requested.length !== 1 || result || rawResponse || responded.length) {
-          fail('unknown-model-abandon', '只有唯一请求已发出且没有任何结果证据的 Run 可以显式放弃')
+          fail('unknown-model-abandon', new SfProjectCopyText("/source_f3f426b4881a4c0fa6d2717f",'只有唯一请求已发出且没有任何结果证据的 Run 可以显式放弃'))
         }
         await input.assertCommitAuthority?.(transaction)
         const event = parseAgentRunEventV1({
@@ -4226,7 +4243,7 @@ async function persistIntentClaimV1(input: {
       if (currentStep?.confirmation === 'adopt') return null
       if (current.projection.state !== 'awaiting_confirmation'
         || currentStep?.candidateHash !== input.candidate.candidateHash) {
-        fail('confirmation-state', 'Creator edit 候选已被其它执行者推进')
+        fail('confirmation-state', new SfProjectCopyText("/source_d50ffcd4f5cb35805b8ab033",'Creator edit 候选已被其它执行者推进'))
       }
       if (input.checkpoint) await assertCreatorEditNewWorkSourceInTransactionV1(input.candidate.production.productionId, input.candidate.baseBuild.buildId, '冻结新的作者工件修改意图')
       const siblings = await db.agentRuns.where('parentRunId').equals(parentRunId).toArray()
@@ -4239,13 +4256,13 @@ async function persistIntentClaimV1(input: {
         const competingStep = competing.projection
           .steps[TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1]
         if (competingStep?.confirmation === 'adopt') {
-          fail('competing-intent', '同一 owner sibling 基线已有已确认修改，必须先完成影响分析')
+          fail('competing-intent', new SfProjectCopyText("/source_7515ca88189512987f24f627",'同一 owner sibling 基线已有已确认修改，必须先完成影响分析'))
         }
         if (!['completed', 'failed', 'cancelled'].includes(competing.projection.state)
           && eventFor(competing, 'model.requested').length > 0) {
           fail(
             'competing-model-request',
-            '同一 owner sibling 已有模型请求或候选尚未处置；必须先恢复、确认、拒绝或显式放弃该 Run',
+            new SfProjectCopyText("/source_c93c91c2ed6f04e89a4eaa4b",'同一 owner sibling 已有模型请求或候选尚未处置；必须先恢复、确认、拒绝或显式放弃该 Run'),
           )
         }
       }
@@ -4314,7 +4331,7 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
 ): Promise<TextOpenWorldCreatorArtifactEditHandoffV1> {
   const scope = input.selection.scope
   let restored = await readState(scope, input.runId)
-  if (!restored) fail('confirmation-state', 'Creator edit 缺少 durable candidate checkpoint')
+  if (!restored) fail('confirmation-state', new SfProjectCopyText("/source_524f220e159206a4c5f59621",'Creator edit 缺少 durable candidate checkpoint'))
   assertCandidateMatchesSelection(input.selection, restored.candidate)
   if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== restored.candidate.candidateHash) {
     fail('confirmation-state', '已复核的 Creator edit 候选已变化')
@@ -4324,13 +4341,13 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
   if (restored.snapshot.projection.state === 'completed') {
     if (!restored.intent
       || !sameJson(restored.intent.warningAcknowledgementCodes, warningAcknowledgementCodes)) {
-      fail('warning-acknowledgement', '重复确认与已冻结 warning acknowledgement 不一致')
+      fail('warning-acknowledgement', new SfProjectCopyText("/source_be96ef200eac0dc476a65a70",'重复确认与已冻结 warning acknowledgement 不一致'))
     }
     await assertCandidateBaseFresh(scope, restored.candidate)
     return assertCompletedHandoff(scope, restored)
   }
   if (!['awaiting_confirmation', 'running', 'verifying'].includes(restored.snapshot.projection.state)) {
-    fail('confirmation-state', 'Creator edit 不在可确认或可恢复的状态')
+    fail('confirmation-state', new SfProjectCopyText("/source_2c29388fd24aef2fc548f6be",'Creator edit 不在可确认或可恢复的状态'))
   }
   await assertCandidateBaseFresh(scope, restored.candidate)
 
@@ -4340,7 +4357,7 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
       scope, buildId: input.selection.buildId, operation: '确认新工件修改意图',
     })
     if (restored.snapshot.projection.state !== 'awaiting_confirmation') {
-      fail('confirmation-state', '尚未冻结 intent 的候选必须处于等待确认状态')
+      fail('confirmation-state', new SfProjectCopyText("/source_bd4a19bbc73d816f99fcdd01",'尚未冻结 intent 的候选必须处于等待确认状态'))
     }
     const intentBody: Omit<TextOpenWorldCreatorEditIntentV1, 'intentHash'> = {
       schema: 'storyforge.text-open-world-creator-edit-intent',
@@ -4416,24 +4433,24 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
       await notifyBoundary(input.onDurableBoundary, 'confirmation.recorded', claimed)
     } else {
       restored = await readState(scope, input.runId)
-        ?? fail('confirmation-state', '并发确认后无法恢复 durable intent')
+        ?? fail('confirmation-state', new SfProjectCopyText("/source_e3dfb592e47722ed82eecf18",'并发确认后无法恢复 durable intent'))
     }
   }
 
-  const intent = restored.intent ?? fail('confirmation-state', '已冻结 checkpoint 缺少 intent')
+  const intent = restored.intent ?? fail('confirmation-state', new SfProjectCopyText("/source_fd1af7ead880c2872781ad59",'已冻结 checkpoint 缺少 intent'))
   const terminalReceipt = restored.terminalReceipt
-    ?? fail('confirmation-state', '已冻结 checkpoint 缺少自定义 terminal receipt')
+    ?? fail('confirmation-state', new SfProjectCopyText("/source_83a90d4afa9b315252107f14",'已冻结 checkpoint 缺少自定义 terminal receipt'))
   const verificationReceipt = restored.verificationReceipt
-    ?? fail('confirmation-state', '已冻结 checkpoint 缺少标准 verification receipt')
+    ?? fail('confirmation-state', new SfProjectCopyText("/source_38e53d51d3f45a335bc99e91",'已冻结 checkpoint 缺少标准 verification receipt'))
   if (!sameJson(intent.warningAcknowledgementCodes, warningAcknowledgementCodes)) {
-    fail('warning-acknowledgement', '恢复确认时的 warning acknowledgement 与已冻结 intent 不一致')
+    fail('warning-acknowledgement', new SfProjectCopyText("/source_412a273f39122a7cc66f9515",'恢复确认时的 warning acknowledgement 与已冻结 intent 不一致'))
   }
   const impactPlanHandoffHash = await hashTextOpenWorldCreatorEditImpactPlanHandoffV1(intent)
   let snapshot = restored.snapshot
   const currentStep = () => snapshot.projection.steps[TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1]
   if (currentStep()?.confirmation !== 'adopt') {
     if (snapshot.projection.state !== 'awaiting_confirmation') {
-      fail('confirmation-state', 'intent 已冻结但候选不在等待确认状态')
+      fail('confirmation-state', new SfProjectCopyText("/source_86f1d9b38d222680186ba4e8",'intent 已冻结但候选不在等待确认状态'))
     }
     const claimed = await persistIntentClaimV1({
       scope,
@@ -4444,7 +4461,7 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
     })
     if (claimed) snapshot = claimed
     else snapshot = (await readState(scope, input.runId)
-      ?? fail('confirmation-state', '并发恢复确认后无法读取 durable intent')).snapshot
+      ?? fail('confirmation-state', new SfProjectCopyText("/source_3e7de940b57a704861b9a120",'并发恢复确认后无法读取 durable intent'))).snapshot
     await notifyBoundary(input.onDurableBoundary, 'confirmation.recorded', snapshot)
   }
   if (currentStep()?.status !== 'succeeded') {
@@ -4485,7 +4502,7 @@ async function assertCompletedHandoff(
     || state.checkpoint.intent.candidate.candidateHash !== state.candidate.candidateHash
     || state.checkpoint.terminalReceipt.receiptHash !== state.terminalReceipt.receiptHash
     || state.checkpoint.verificationReceipt.receiptHash !== state.verificationReceipt.receiptHash) {
-    fail('handoff', 'Creator edit intent checkpoint 内部身份不闭合')
+    fail('handoff', new SfProjectCopyText("/source_4531285e8addfabdd033ec7e",'Creator edit intent checkpoint 内部身份不闭合'))
   }
   const expectedVerificationReceipt = await createVerificationReceiptV1({
     version: 1,
@@ -4536,13 +4553,13 @@ async function assertCompletedHandoff(
     || verificationAccepts[0]!.type !== 'verification.accepted'
     || verificationAccepts[0]!.payload.receiptHash !== state.verificationReceipt.receiptHash
     || hasAdoptionMutation) {
-    fail('handoff', 'Creator edit 外层 Run、标准回执与自定义影响分析回执不闭合')
+    fail('handoff', new SfProjectCopyText("/source_f79ac9388d8271b2a312cd3e",'Creator edit 外层 Run、标准回执与自定义影响分析回执不闭合'))
   }
   try {
     await verifyRecordedMemorySettlementV1({ snapshot: state.snapshot, scope })
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : String(cause)
-    fail('handoff-memory-settlement', `Creator edit 终态记忆结算无效：${message}`)
+    fail('handoff-memory-settlement', ((sfDetailP017)=>new SfProjectCopyText("/source_45522de1413a2a9dae557f97",`Creator edit 终态记忆结算无效：${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(message)))
   }
   return state as TextOpenWorldCreatorArtifactEditHandoffV1
 }
@@ -4552,7 +4569,7 @@ export async function readTextOpenWorldCreatorArtifactEditHandoffV1(input: {
   runId: number
 }): Promise<TextOpenWorldCreatorArtifactEditHandoffV1> {
   const state = await readState(input.scope, input.runId)
-  if (!state) fail('handoff', 'Creator edit durable checkpoint 不存在')
+  if (!state) fail('handoff', new SfProjectCopyText("/source_1237f979c4b8dc7a01c8a3dd",'Creator edit durable checkpoint 不存在'))
   const handoff = await assertCompletedHandoff(input.scope, state)
   await assertCandidateBaseFresh(input.scope, handoff.candidate)
   return handoff
@@ -4566,10 +4583,10 @@ function recoverySelectionFromRenderedContextV1(input: {
   try {
     parsed = JSON.parse(input.renderedRequest.registeredContext)
   } catch {
-    return fail('known-result-recovery', '持久化 rendered context 不是 JSON')
+    return fail('known-result-recovery', new SfProjectCopyText("/source_3f317b920b021d71e24c9055",'持久化 rendered context 不是 JSON'))
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return fail('known-result-recovery', '持久化 rendered context 必须是对象')
+    return fail('known-result-recovery', new SfProjectCopyText("/source_6214774ed2fbd461c93a2953",'持久化 rendered context 必须是对象'))
   }
   const context = parsed as Record<string, unknown>
   const production = context.production && typeof context.production === 'object'
@@ -4585,7 +4602,7 @@ function recoverySelectionFromRenderedContextV1(input: {
     || !isSha256Hash(context.governanceSnapshotHash)
     || typeof target.artifactKey !== 'string' || !target.artifactKey
     || (target.entityIdentity !== null && typeof target.entityIdentity !== 'string')) {
-    return fail('known-result-recovery', '持久化 rendered context 缺少精确恢复身份')
+    return fail('known-result-recovery', new SfProjectCopyText("/source_3b786ecc69c2528f44c0aa8a",'持久化 rendered context 缺少精确恢复身份'))
   }
   return {
     scope: input.scope,
@@ -4603,14 +4620,14 @@ async function recoverTextOpenWorldCreatorArtifactEditKnownModelResultV1(input: 
   expectedBaseGroupHash: string
 }): Promise<TextOpenWorldCreatorArtifactEditStateV1 | null> {
   const intakeState = await readCreatorEditIntakeStateV1(input.scope, input.snapshot.run.id)
-    ?? fail('known-result-recovery', '持久化模型结果缺少可验证的原始 intake')
+    ?? fail('known-result-recovery', new SfProjectCopyText("/source_2e6d4b29558d10ccbd32497b",'持久化模型结果缺少可验证的原始 intake'))
   const requestEvent = exactArtifactEvent(input.snapshot, 'rendered-request')
-    ?? fail('known-result-recovery', '持久化模型结果缺少 rendered-request')
+    ?? fail('known-result-recovery', new SfProjectCopyText("/source_5ef2c61dafa59219b0ea49c7",'持久化模型结果缺少 rendered-request'))
   const resultEvent = exactArtifactEvent(input.snapshot, 'tool-result')
-    ?? fail('known-result-recovery', '没有可恢复的持久化模型结果')
+    ?? fail('known-result-recovery', new SfProjectCopyText("/source_5f3320f78fa69dff93702546",'没有可恢复的持久化模型结果'))
   if (eventFor(input.snapshot, 'model.requested').length !== 1
     || input.snapshot.projection.state !== 'running') {
-    fail('known-result-recovery', '已知模型结果 Run 不处于唯一可恢复执行窗口')
+    fail('known-result-recovery', new SfProjectCopyText("/source_a7166a43ea49ce77f5fbdfa4",'已知模型结果 Run 不处于唯一可恢复执行窗口'))
   }
   const [modelInputEvidence, resultText] = await Promise.all([
     assertCreatorEditModelInputEvidenceV1({
@@ -4650,7 +4667,7 @@ async function recoverTextOpenWorldCreatorArtifactEditKnownModelResultV1(input: 
     },
     runAI: async () => fail(
       'known-result-recovery',
-      '恢复已持久化模型结果时禁止再次调用 provider',
+      new SfProjectCopyText("/source_e7c87fdfb8b3f49a3cc53c41",'恢复已持久化模型结果时禁止再次调用 provider'),
     ),
   }
   const frozenAgentExecution = await frozenCreatorEditAgentExecutionFromRunV1(input.snapshot)
@@ -4664,7 +4681,7 @@ async function recoverTextOpenWorldCreatorArtifactEditKnownModelResultV1(input: 
       !== input.expectedBaseGroupHash
     || prepared.runtimeBindingHash !== input.snapshot.contract.runtimeBindingHash
     || relation.requestHash !== prepared.requestHash) {
-    fail('known-result-recovery', '持久化结果与当前 owner sibling 或请求绑定不一致')
+    fail('known-result-recovery', new SfProjectCopyText("/source_ab1014a44614e968ed71c84d",'持久化结果与当前 owner sibling 或请求绑定不一致'))
   }
   if (failureResult) {
     assertModelFailureArtifactSemanticsV1(failureResult)
@@ -4672,7 +4689,7 @@ async function recoverTextOpenWorldCreatorArtifactEditKnownModelResultV1(input: 
       || failureResult.model !== prepared.modelIdentity.model
       || exactArtifactEvent(input.snapshot, 'raw-response') !== null
       || eventFor(input.snapshot, 'model.responded').length !== 0) {
-      fail('known-result-recovery', '持久化模型失败与冻结模型绑定、预算或事件形态不一致')
+      fail('known-result-recovery', new SfProjectCopyText("/source_8c112db066b94631174ff367",'持久化模型失败与冻结模型绑定、预算或事件形态不一致'))
     }
     await failCreatorEditRunV1({
       scope: input.scope,
@@ -4692,7 +4709,7 @@ async function recoverTextOpenWorldCreatorArtifactEditKnownModelResultV1(input: 
       || runFailures.length !== 1 || runFailures[0]!.type !== 'run.failed'
       || runFailures[0]!.payload.code !== failureResult.failureCode
       || runFailures[0]!.payload.retryable !== failureResult.retryable) {
-      fail('known-result-recovery', '模型失败 Artifact 与终态事件不一致')
+      fail('known-result-recovery', new SfProjectCopyText("/source_384cdb12ac39975d3b9230e0",'模型失败 Artifact 与终态事件不一致'))
     }
     await verifyRecordedMemorySettlementV1({ snapshot: failed, scope: input.scope })
     return null
@@ -4796,7 +4813,7 @@ export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
         if (repaired.intent && !exactTarget) {
           const runState = repaired.snapshot.projection.state
           if (!['running', 'verifying', 'completed'].includes(runState)) {
-            fail('impact-analysis-blocker', `已确认 Creator edit Run 状态 ${runState} 无法形成影响分析阻塞`)
+            fail('impact-analysis-blocker', ((sfDetailP018)=>new SfProjectCopyText("/source_98a974aba46043973a160a35",`已确认 Creator edit Run 状态 ${sfDetailP018} 无法形成影响分析阻塞`,{p0:sfDetailP018}))(sfCopyParameter(runState)))
           }
           return {
             kind: 'impact-analysis-pending',
@@ -4822,12 +4839,12 @@ export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
           continue
         }
         const intakeState = await readCreatorEditIntakeStateV1(selection.scope, row.id!)
-          ?? fail('intake-state', '活动 Creator edit intake 无法重建完整治理权限')
+          ?? fail('intake-state', new SfProjectCopyText("/source_e7f9e17c1efa0f52420ae10b",'活动 Creator edit intake 无法重建完整治理权限'))
         const requested = eventFor(snapshot, 'model.requested')
         const modelResult = exactArtifactEvent(snapshot, 'tool-result')
         if (requested.length === 0 && modelResult === null) {
           if (!['planned', 'running'].includes(snapshot.projection.state)) {
-            fail('intake-state', '尚未派发模型的 intake 不处于可显式恢复状态')
+            fail('intake-state', new SfProjectCopyText("/source_9bb599eda2bad42531f19c48",'尚未派发模型的 intake 不处于可显式恢复状态'))
           }
           if (sameJson(intakeState.checkpoint.intake.selection, selection) && !selected) {
             selected = {
@@ -4849,7 +4866,7 @@ export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
         })
         if (requested.length > 0 && modelResult === null) {
           if (!['running', 'paused'].includes(snapshot.projection.state)) {
-            fail('unknown-model-binding', '结果未知 Run 不处于 running/paused 状态')
+            fail('unknown-model-binding', new SfProjectCopyText("/source_3dc8b362480458d8a989bee1",'结果未知 Run 不处于 running/paused 状态'))
           }
           await assertUnknownModelRequestMatchesIntakeV1({
             scope: selection.scope,
@@ -4876,7 +4893,7 @@ export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
           }
           continue
         }
-        fail('intake-state', 'Creator edit intake 的模型请求、结果与 Run 状态组合无效')
+        fail('intake-state', new SfProjectCopyText("/source_d0598a11597c3e4fad200820",'Creator edit intake 的模型请求、结果与 Run 状态组合无效'))
       }
       const snapshot = await readAgentRunV1(selection.scope, row.id!)
       if (['failed', 'cancelled'].includes(snapshot.projection.state)) {
@@ -4884,14 +4901,14 @@ export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
         continue
       }
       if (snapshot.projection.state === 'paused' || snapshot.projection.state === 'running') {
-        fail('intake-missing', `Run ${row.id} 没有候选或 durable intake，拒绝猜测恢复输入`)
+        fail('intake-missing', ((sfDetailP019)=>new SfProjectCopyText("/source_4baaf8b30f823228b844aae6",`Run ${sfDetailP019} 没有候选或 durable intake，拒绝猜测恢复输入`,{p0:sfDetailP019}))(sfCopyParameter(row.id)))
       }
-      fail('checkpoint-missing', `Run ${row.id} 处于 ${snapshot.projection.state} 但缺少恢复 checkpoint`)
+      fail('checkpoint-missing', ((sfDetailP020,sfDetailP1)=>new SfProjectCopyText("/source_044fce8b6aa75a63db166a93",`Run ${sfDetailP020} 处于 ${sfDetailP1} 但缺少恢复 checkpoint`,{p0:sfDetailP020,p1:sfDetailP1}))(sfCopyParameter(row.id),sfCopyParameter(snapshot.projection.state)))
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : String(cause)
       fail(
         'resume-evidence',
-        `当前 owner sibling group 的 Run ${row.id} 无法安全读取或恢复：${message}`,
+        ((sfDetailP021,sfDetailP12)=>new SfProjectCopyText("/source_d389b3f021c334c9f6128ff6",`当前 owner sibling group 的 Run ${sfDetailP021} 无法安全读取或恢复：${sfDetailP12}`,{p0:sfDetailP021,p1:sfDetailP12}))(sfCopyParameter(row.id),sfCopyParameter(message)),
       )
     }
   }
@@ -4906,7 +4923,7 @@ export async function listTextOpenWorldCreatorArtifactEditHandoffsV1(input: {
 }): Promise<TextOpenWorldCreatorArtifactEditHandoffV1[]> {
   if (!Number.isSafeInteger(input.productionId) || input.productionId < 1
     || !Number.isSafeInteger(input.buildId) || input.buildId < 1) {
-    fail('handoff-list', '影响分析交接缺少有效 Production 或 Build 身份')
+    fail('handoff-list', new SfProjectCopyText("/source_90cfd4fe141989aa81e8255d",'影响分析交接缺少有效 Production 或 Build 身份'))
   }
   const [production, build] = await Promise.all([
     db.productProductions.get(input.productionId),
@@ -4923,7 +4940,7 @@ export async function listTextOpenWorldCreatorArtifactEditHandoffsV1(input: {
     build,
     { owner: 'work' },
   ) || build.productionId !== input.productionId) {
-    fail('handoff-list', 'Production、Build 与当前 Work 作用域不匹配')
+    fail('handoff-list', new SfProjectCopyText("/source_603890b0fce57e5170dca971",'Production、Build 与当前 Work 作用域不匹配'))
   }
   const rows = (await readOwnedRows<AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' }))
     .filter(row => row.id && row.productBuildId === input.buildId
@@ -4942,7 +4959,7 @@ export async function listTextOpenWorldCreatorArtifactEditHandoffsV1(input: {
         if (step?.confirmation === 'adopt') {
           fail(
             'handoff-list-pending-confirmation-settlement',
-            `Run ${row.id} 已确认修改但尚未完成验证与终态结算；必须先恢复该 Run`,
+            ((sfDetailP022)=>new SfProjectCopyText("/source_89dc655c6cfa5a9901230504",`Run ${sfDetailP022} 已确认修改但尚未完成验证与终态结算；必须先恢复该 Run`,{p0:sfDetailP022}))(sfCopyParameter(row.id)),
           )
         }
         continue
@@ -4953,12 +4970,12 @@ export async function listTextOpenWorldCreatorArtifactEditHandoffsV1(input: {
       })
       if (handoff.candidate.production.productionId !== input.productionId
         || handoff.candidate.baseBuild.buildId !== input.buildId) {
-        fail('handoff-list', `Run ${row.id} 的 Production/Build 身份不属于请求范围`)
+        fail('handoff-list', ((sfDetailP023)=>new SfProjectCopyText("/source_15e553125081859ea95386ac",`Run ${sfDetailP023} 的 Production/Build 身份不属于请求范围`,{p0:sfDetailP023}))(sfCopyParameter(row.id)))
       }
       handoffs.push(handoff)
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : String(cause)
-      fail('handoff-list', `Run ${row.id} 不能成为影响分析权限输入：${message}`)
+      fail('handoff-list', ((sfDetailP024,sfDetailP13)=>new SfProjectCopyText("/source_edf2f8aaf22a590ccb3af1fc",`Run ${sfDetailP024} 不能成为影响分析权限输入：${sfDetailP13}`,{p0:sfDetailP024,p1:sfDetailP13}))(sfCopyParameter(row.id),sfCopyParameter(message)))
     }
   }
   return handoffs
@@ -4982,7 +4999,7 @@ export async function createTextOpenWorldCreatorDirectEditOperationsV1(input: {
       value,
     })
   }
-  if (!operations.length) fail('no-change', '没有任何字段发生变化')
+  if (!operations.length) fail('no-change', new SfProjectCopyText("/source_56d913e41a8bfb92bbb7cbee",'没有任何字段发生变化'))
   return operations
 }
 

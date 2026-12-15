@@ -1,117 +1,138 @@
-# Fiction Prompt system index and invocation routes
-
-::: tip Source and scope
-Translated from the original Word asset's Chinese Markdown migration. This is a method asset, not StoryForge's sole runtime template. Product coverage and gap assessments below describe the source document's context; consult the current feature guides for present capabilities.
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="fiction-prompt-system-index-and-invocation-routes" class="project-doc-anchor" aria-hidden="true"></span><span id="novel-prompt-system-master-index-and-invocation-workflow" class="project-doc-anchor" aria-hidden="true"></span>Novel prompt system: master index and invocation workflow {#小说-prompt-体系总目录与调用路线}
+::: tip Migration source
+This page was migrated from the original Word prompt assets to Markdown, preserving the original structure, terminology, tables, and examples as closely as possible. These prompts are creative assets and methodological references, not the sole runtime templates in the current StoryForge code. For actual product behavior, refer to the current repository and interface.
 :::
 
 
-This index collects directly usable Prompts for fiction stages and routes for longform, short fiction, serials, and genres. The core system contains three method documents, 30 stage/genre documents, and 118 directly usable Prompt units.
 
-## Forge Writing Workshop: start with one concrete problem
 
-The application also includes 28 original workshop templates for drafting, local revision, and reducing mechanical prose. Open the Prompt library, select the Forge Writing Workshop (熔炉写作工坊) scope, or search for “续写”, “对白”, or “去ai味”. New templates are inactive by default and leave existing selections unchanged.
+This directory brings together ready-to-use prompts for every stage of fiction writing and offers guides on how to use them for long fiction, short fiction, serialized fiction, and works of different genres. The core collection includes 3 methodology documents, 30 prompt documents organized by stage and genre, and 118 ready-to-use prompt units.
 
-- Only an idea: choose Start from one sentence (一句话起步); full character sheets and worldbuilding are not required.
-- Ready to draft: choose Scene card (场景卡) or Write prose from a scene (按场景写正文), supplying the goal and stopping point.
-- Mechanical style: diagnose with 去 AI 味体检, then choose faithful light revision, sentence groups, details, or dialogue as needed. You do not need every template.
-- Finished a chapter: use Accurate handoff (准确交接), checking character knowledge and actual events before continuing.
-- Preparing to publish: use blind-read checks and title/blurb tools, checking for inflated story promises.
+## <span id="forge-writing-workshop-start-with-one-concrete-problem" class="project-doc-anchor" aria-hidden="true"></span><span id="storyforge-writing-workshop-start-with-a-specific-problem" class="project-doc-anchor" aria-hidden="true"></span>StoryForge Writing Workshop: Start with a specific problem {#熔炉写作工坊-从一个具体问题开始}
 
-In a workflow node, choose the relevant Prompt module and select its name under This node's template (本节点模板), then supply materials. When connecting upstream output, bind the target variable to `text`. These templates process explicitly provided materials; they do not automatically read the entire work. Node hints can add style, protected facts, and length requirements.
+There are 28 additional original workshop templates in-app to supplement main-text drafting, partial revisions, and reducing AI flavor. Open 'Prompt Library', select 'Furnace Writing Workshop' in the scope field, or search for 'continuation', 'dialogue', or 'remove-AI-flavor'. New templates are inactive by default and do not affect existing selections.
 
-The four “去 AI 味·” templates can also be activated for the prose tool. They return only revised prose; diagnostic and style-analysis templates return reports and should run separately in workflows. Clone a template into My templates before customizing it. Reducing mechanical prose means improving expression, not evading AI detection or replacing the author's voice.
+- Just an idea: Choose “Start with one sentence.” You don’t need to fill in complete character profiles or worldbuilding details.
+- Ready to write the draft: Choose “Scene card” or “Draft scene by scene,” and specify the goal and where to stop writing.
+- Mechanical prose: Start with “AI-style checkup” to pinpoint the problems, then choose a light edit faithful to the original, work on groups of sentences, details, or dialogue as needed. You don’t have to run them all.
+- Finished a chapter: Choose “Accurate handoff,” check what the characters know against what actually happened, then move on to the next chapter.
+- Ready to publish: Use the blind-reading check and the title and synopsis tools to see whether you’re promising more than the story delivers.
 
-## 1. Read first
+In the workflow node, select the corresponding prompt module, specify the name under “Template for this node,” and enter the material. When connecting upstream output, set the target variable to `text`. These Workshop templates process the material you explicitly provide; they don’t automatically read the entire work. Use the node’s “Instructions for AI” to specify the writing style, facts that must not change, and the character count.
 
-1. [Master blueprint: fiction stages and Prompt system](/en/prompts/a/a-1)
-2. [Methodology foundations](/en/prompts/b/b-foundation)
-3. [Asset structure, quality gates, and tests](/en/prompts/a/a-2)
-4. [Using fiction Prompts in StoryForge](/en/prompts/c/c-guide)
+Once activated in the library, the four “Make prose sound less AI-like ·” templates can also be used with the tool for making prose sound less AI-like. They return only the revised prose. Templates for diagnostics, style analysis, and similar tasks return reports and should be run separately in the workflow. You can clone the templates into “My templates” and then rewrite their requirements. Making prose sound less AI-like means improving the writing, not evading AI detection or replacing the author’s own style.
 
-## 2. Project definition and story core
+## <span id="_1-read-first" class="project-doc-anchor" aria-hidden="true"></span><span id="_1-read-before-use" class="project-doc-anchor" aria-hidden="true"></span>1. Read before use {#一、使用前先读}
 
-| Stage | Document | When | Main output |
-| --- | --- | --- | --- |
-| P00 | [Creative brief and gap diagnosis](/en/prompts/c/c-01) | Scattered ideas or conflicting requirements | Brief, constraints, decisions |
-| P01 | [Material cleanup and original idea cards](/en/prompts/c/c-02) | Many ideas, references, or raw Prompts | Original atoms, clusters, combinations |
-| P02 | [Genre, reader promises, differentiation](/en/prompts/c/c-03) | Defining audience and experience | Main promise, genre boundaries, differentiation |
-| P03 | [Concept selection and premise stress test](/en/prompts/c/c-04) | Multiple ideas or unstable core | Comparisons, stress test, story core |
-| P08 | [Structure models and major turns](/en/prompts/c/c-09) | Core settled; planning the book | Structure choice, major turns, ending checks |
+1.  [Master blueprint: Novel-writing stages and prompt system](https://www.kdocs.cn/wiki/l/0lcaOQZ5TDCnm7)
 
-Recommended: P00 → P01 (if materials exist) → P02 → P03 → P08. Return whenever premises change; finalizing everything in one pass is not required.
+2.  [Methodological foundations: Principles of prompt design for novel writing](https://www.kdocs.cn/wiki/l/0lcnWdWlcvxF0Y)
 
-## 3. Research, world, character, and plot engine
+3.  [Quality standards: prompt asset structure, quality gates, and testing](https://www.kdocs.cn/wiki/l/0lcjNuozzqZhuT)
 
-| Stage | Document | Prompts | Main purpose |
-| --- | --- | --- | --- |
-| P04 | [Fact boundaries and research](/en/prompts/c/c-05) | 3 | Research questions, factual adjudication, facts into plot |
-| P05 | [Causal worldbuilding and consistency](/en/prompts/c/c-06) | 4 | Minimal world, causal chains, lived texture, loophole audit |
-| P06 | [Character drives, relationships, arcs](/en/prompts/c/c-07) | 4 | Drives, opposition, supporting network, stage states |
-| P07 | [Conflict, information, subplots](/en/prompts/c/c-08) | 4 | Plot engine, escalation, information matrix, subplot collisions |
+4.  [User guide: How to run novel-writing prompts in StoryForge](https://www.kdocs.cn/wiki/l/0lci69zHlY9GkZ)
 
-World, character, and plot can iterate: conditions alter choices, choices alter consequences, and consequences revise worlds and plans.
+## <span id="_2-project-definition-and-story-core" class="project-doc-anchor" aria-hidden="true"></span><span id="_2-project-kickoff-and-the-core-of-the-story" class="project-doc-anchor" aria-hidden="true"></span>2. Project kickoff and the core of the story {#二、立项与故事核心}
 
-## 4. Length and delivery branches
+|          |                                                                        |                                   |                                |
+|----------|------------------------------------------------------------------------|-----------------------------------|--------------------------------|
+| **Phase** | **Document** | **When to use it** | **Main outputs** |
+| P00 | [Creative Brief and Gap Assessment](https://www.kdocs.cn/wiki/l/0lcvKwfPJwKHzX) | You have only scattered ideas or conflicting requirements | Creative brief, key constraints, and open decisions |
+| P01 | [Sorting Mixed Materials and Creating Original Inspiration Cards](https://www.kdocs.cn/wiki/l/0lce4t4aMBDEXR) | You have gathered a large volume of inspiration, reference material, or raw prompts | Original inspiration units, clusters, and ways to combine them |
+| P02 | [Subject Matter, Reader Promise, and Differentiation](https://www.kdocs.cn/wiki/l/0lckAt1Kt5Lcju) | You need to determine who the work is for and what experience it offers | Primary promise, genre boundaries, and ways to set the work apart |
+| P03 | [Concept Selection and Premise Stress Testing](https://www.kdocs.cn/wiki/l/0lcv5vujtgLxtN) | You have several story ideas or the story’s core is still unsettled | Comparison of options, stress testing, and the story’s core |
+| P08 | [Choosing a Structural Model and Planning Turning Points Across the Book](https://www.kdocs.cn/wiki/l/0lcgOj5DpfxyOR) | The story’s core is set and you are ready to plan the whole book | Choice of structure, major turning points, and a retrospective check of the ending |
 
-- Longform: [Volume promises, subplots, and middles](/en/prompts/c/c-10), four Prompts.
-- Short fiction: [Single effect, compression, ending](/en/prompts/c/c-11), four Prompts.
-- Serial add-on: [Reader rewards, breaks, production](/en/prompts/c/c-12), four Prompts, enabled only for serials.
+Recommended call sequence: P00 → P01 (if materials are available) → P02 → P03 → P08. If you find at any stage that an assumption has changed, you can go back and make revisions. You do not have to finalize everything in one pass.
 
-Choose longform or short fiction as the main architecture. Serialization is an added production layer, not a third story structure.
+## <span id="_3-research-world-character-and-plot-engine" class="project-doc-anchor" aria-hidden="true"></span><span id="iii-research-world-characters-and-plot-engine" class="project-doc-anchor" aria-hidden="true"></span>III. Research, world, characters, and plot engine {#三、研究、世界、人物与剧情发动机}
 
-## 5. Chapters, prose, and continuity
+| | | | |
+|---|---|---|---|
+| **Stage** | **Document** | **Prompt count** | **Main uses** |
+| P04 | [Toolkit for Factual Boundaries and Fiction Research](https://www.kdocs.cn/wiki/l/0lcsPjwj2jXbUp) | 3 | Research questions, factual determinations, turning facts into plot |
+| P05 | [Toolkit for Causal Worldbuilding and Consistency](https://www.kdocs.cn/wiki/l/0lciJZgiDGrjSI) | 4 | Minimal world, causal chains, texture of everyday life, checks for gaps |
+| P06 | [Toolkit for Character Motivation, Relationships, and Arcs](https://www.kdocs.cn/wiki/l/0lcnVCh5mVZq2l) | 4 | Character motivation, adversarial relationships, supporting character networks, status at each stage |
+| P07 | [Toolkit for Conflict Escalation, Information Reveals, and Interwoven Plotlines](https://www.kdocs.cn/wiki/l/0lchvAc71vXh2t) | 4 | Plot engine, escalation, information matrix, collisions between plotlines |
 
-1. [P10 Chapter function, scene turns, emotion](/en/prompts/c/c-13): five Prompts, including chapter titles.
-2. [P11 Openings, continuation, dialogue, action, narration](/en/prompts/c/c-14): six Prompts.
-3. [P12 Memory, facts, states, timeline, foreshadowing](/en/prompts/c/c-15): six Prompts.
+Worlds, characters, and plots can work in a cycle: conditions in the world change what characters choose, those choices change the consequences of events, and the new consequences in turn lead to revisions to the world and the plan.
 
-Cycle: chapter task → scene cards → prose → memory/state diff → plan reconciliation → next chapter. Maintain continuity after each confirmed chapter, not only after finishing the book.
+## <span id="_4-length-and-delivery-branches" class="project-doc-anchor" aria-hidden="true"></span><span id="iv-length-and-delivery-branches" class="project-doc-anchor" aria-hidden="true"></span>IV. Length and delivery branches {#四、篇幅与交付分支}
 
-## 6. Revision and reader validation
+- Long fiction: [Volume-level promises, multiple plotlines, and the middle](https://www.kdocs.cn/wiki/l/0lclzQxBupSgH2), 4 prompts.
 
-| Stage | Document | Prompts | Principle |
-| --- | --- | --- | --- |
-| P13 | [Developmental editing, causality, character, endings](/en/prompts/c/c-16) | 5 | Fix story first; diagnose before rewriting |
-| P14 | [Scenes, dialogue, viewpoint, pacing, targeted rewriting](/en/prompts/c/c-17) | 6 | Explicit permitted scope |
-| P15 | [Blind reads, promises, beta simulation](/en/prompts/c/c-18) | 5 | Detect reading risks; do not replace real readers |
+- Short fiction: [Unity of effect, compression, and endings](https://www.kdocs.cn/wiki/l/0lcaficbEhnJ0q), 4 prompts.
 
-Order: P13 → restructure along the chosen route → P14 → P15 → targeted revision of confirmed problems.
+- Add-on layer for serialized fiction: [Reader payoff, breakpoints, and production](https://www.kdocs.cn/wiki/l/0lcuWWvLPvKY5r), 4 prompts, enabled only for serialized fiction.
 
-## 7. Packaging and Prompt management
+Choose either long fiction or short fiction as the main structure; serialization is an additional production layer, not a third story structure.
 
-- [P16 Titles, blurbs, synopses, tags, submissions](/en/prompts/c/c-19): five Prompts.
-- [P17 Run review, version evaluation, Prompt generation](/en/prompts/c/c-20): five Prompts.
+## <span id="_5-chapters-prose-and-continuity" class="project-doc-anchor" aria-hidden="true"></span><span id="_5-chapters-scenes-prose-and-continuity" class="project-doc-anchor" aria-hidden="true"></span>5. Chapters, Scenes, Prose, and Continuity {#五、章场、正文与连续性}
 
-Spoiler-free blurbs and complete synopses are different tasks, not substitutes. Validate Prompt upgrades across multiple sample classes.
+1.  [P10 Chapter function, scene turns, and emotion](https://www.kdocs.cn/wiki/l/0lco2UQN2VkW8B): 5 prompts, including chapter title design.
 
-## 8. Genre specialties
+2.  [P11 First Chapter, Continuation, Dialogue, Action, and Narration](https://www.kdocs.cn/wiki/l/0lcowtLGm5Uaiw): 6 prompts.
 
-| Genre | Document | Prompts | Key condition |
-| --- | --- | --- | --- |
-| Fair-play mystery | [Solution, clues, misdirection, reveal](/en/prompts/c/c-21) | 5 | Readers can access key evidence |
-| Romance | [Relationship, attraction, resistance, intimacy, ending](/en/prompts/c/c-22) | 5 | Distinguish genre romance, love-themed fiction, romantic subplot |
-| Progression | [Abilities, resources, challenges, costs](/en/prompts/c/c-23) | 5 | Perceptible progress, justified gains, new limits |
-| Historical | [Factual anchors, period texture, alternate history](/en/prompts/c/c-24) | 4 | Separate certainty, disputes, gaps, invention |
-| Science fiction | [Novums, technical limits, human consequences](/en/prompts/c/c-25) | 4 | Deduce institutions and choices from the premise |
-| Fantasy | [Magic, myth, culture, wonder](/en/prompts/c/c-26) | 4 | Mystery does not permit arbitrary consequences |
-| Ensemble | [Viewpoints, character weight, information puzzle](/en/prompts/c/c-27) | 4 | Core viewpoints irreplaceable; not equal screen time |
-| Realism/literary | [Daily pressure, low plot, open meaning](/en/prompts/c/c-28) | 4 | Low plot still changes; characters are not issue vehicles |
-| Horror | [Threat, unknown, escalation, lingering fear](/en/prompts/c/c-29) | 4 | Unknowns have boundaries; escalation is not just gore |
-| Comedy | [Contrast, misunderstanding, rhythm, dignity](/en/prompts/c/c-30) | 4 | Characters follow their logic, not lowered intelligence for jokes |
+3.  [P12 Chapter memory, facts, state, timeline, and foreshadowing](https://www.kdocs.cn/wiki/l/0lcb9Pb2ZYmLZG): 6 prompts.
 
-Genre packages cover only their genres. Author project rules always take priority. Mixed genres need one main promise and a few optional supporting packages.
+Recommended cycle: chapter task → scene cards → manuscript text → chapter memory and state changes → plan reconciliation → next chapter. Update continuity information after confirming each chapter rather than waiting until the entire book is finished to catch up.
 
-## 9. Shortest usable routes
+## <span id="_6-revision-and-reader-validation" class="project-doc-anchor" aria-hidden="true"></span>6. Revision and reader validation {#六、修订与读者验证}
 
-- Complete longform: P00 → P02 → P03 → P05/P06/P07 → P08 → P09L → P10/P11/P12 cycle → P13/P14/P15 → P16.
-- Serial longform: above + P09R; organize/judge reader feedback before changing outlines.
-- Short fiction: P00 → P01/P03 → P09S → simplified P10 → P11 → P14/P15 → P16.
-- Existing-manuscript revision: P13 → P12 continuity audit → P14 → P15 → P16.
+|          |                                                                                |               |                                      |
+|----------|--------------------------------------------------------------------------------|---------------|--------------------------------------|
+| **Stage** | **Document** | **Prompt count** | **Usage guidelines** |
+| P13 | [Developmental editing, causality, characters and endings](https://www.kdocs.cn/wiki/l/0lcrcINW2KGfVl) | 5 | Address story-level issues first; diagnose before rewriting |
+| P14 | [Scenes, dialogue, point of view, pacing and targeted rewriting](https://www.kdocs.cn/wiki/l/0lcoTlvRqcNpQc) | 6 | Specify what may be changed |
+| P15 | [Blind reading of the first chapter, delivering on expectations and simulated beta reading](https://www.kdocs.cn/wiki/l/0lcn1jW5gNO3Zj) | 5 | Use to spot potential problems for readers, not to replace feedback from real readers |
 
-## 10. Usage principles
+Recommended order: P13 → restructure according to the chosen route → P14 → P15 → make targeted revisions to address confirmed issues.
 
-1. Do not run multiple generation Prompts concurrently against the same fact target.
-2. Authors confirm diagnoses before revision Prompts.
-3. Genre/serial rules cannot override written facts or explicit author choices.
-4. Extract mechanisms from references, not proprietary names or expression fingerprints.
-5. Before writeback preserve original draft, Prompt version, input snapshot, and adoption record.
+## <span id="_7-packaging-and-prompt-management" class="project-doc-anchor" aria-hidden="true"></span>7. Packaging and prompt management {#七、包装与-prompt-管理}
+
+- [P16 Book titles, blurbs, synopses, tags, and submissions](https://www.kdocs.cn/wiki/l/0lcoiRJH3ih5wT): 5 prompts.
+
+- [P17 Run Review, Version Evaluation & Prompt Generation](https://www.kdocs.cn/wiki/l/0lchNxFtsnUcEG): 5 prompts.
+
+A spoiler-free introduction and a full plot synopsis serve different purposes and cannot replace each other. Prompt version upgrades should be validated on several types of examples.
+
+## <span id="_8-genre-specialties" class="project-doc-anchor" aria-hidden="true"></span><span id="_8-type-specific-topics" class="project-doc-anchor" aria-hidden="true"></span>8. Type-specific topics {#八、类型专项}
+
+| | | | |
+|---|---|---|---|
+| **Type** | **Document** | **Prompt count** | **Key points for use** |
+| Fair-play mystery | [Solution, clues, misdirection, and reveal](https://www.kdocs.cn/wiki/l/0lcnEVcYBznb7n) | 5 | Readers have access to the key evidence |
+| Romance | [Relationships, attraction, obstacles, intimacy, and resolution](https://www.kdocs.cn/wiki/l/0lcfRKxjIgrIrX) | 5 | Distinguish genre romance, stories about love, and romantic subplots |
+| Progression | [Abilities, resources, challenges, and costs](https://www.kdocs.cn/wiki/l/0lcv0YybfYKSHC) | 5 | Make progress perceptible, show how gains are earned, and introduce new constraints |
+| Historical fiction | [Historical anchors, period texture, and invented history](https://www.kdocs.cn/wiki/l/0lccHlCMH3NYnz) | 4 | Distinguish established facts, disputed points, gaps in the record, and fiction |
+| Science fiction | [New premises, technological constraints, and human consequences](https://www.kdocs.cn/wiki/l/0lcm1MJQ5bLb8g) | 4 | Extrapolate institutions and character choices from the premise |
+| Fantasy | [Rules of magic, myth and culture, and spectacle](https://www.kdocs.cn/wiki/l/0lchpKyA82DFlc) | 4 | A sense of mystery does not mean consequences can change arbitrarily |
+| Ensemble | [Multiple viewpoints, character prominence, and the information puzzle](https://www.kdocs.cn/wiki/l/0lcn9SOEsHgbLD) | 4 | Key viewpoints must be irreplaceable; do not give everyone equal time |
+| Realist and literary fiction | [Everyday pressures, understated plots, and open-ended meaning](https://www.kdocs.cn/wiki/l/0lcvFd9VoYW491) | 4 | Even an understated plot needs change; characters are not just vehicles for issues |
+| Horror | [Threat, the unknown, escalation, and lingering dread](https://www.kdocs.cn/wiki/l/0lcsscDZtivhaA) | 4 | The unknown has limits; escalation is not just about adding gore |
+| Comedy | [Contrast, misunderstandings, timing, and character dignity](https://www.kdocs.cn/wiki/l/0lcosuQedGg5Ew) | 4 | Characters act according to their own logic; do not make them less intelligent for a joke |
+
+Genre-specific guidance covers only the writing rules for that genre. The author’s project rules always take precedence. For a work spanning multiple genres, specify one primary promise and load a small number of supporting genres as needed.
+
+## <span id="_9-shortest-usable-routes" class="project-doc-anchor" aria-hidden="true"></span><span id="_9-shortest-viable-route" class="project-doc-anchor" aria-hidden="true"></span>9. Shortest viable route {#九、最短可用路线}
+
+- Complete long fiction draft: P00 → P02 → P03 → P05/P06/P07 → P08 → P09L → P10/P11/P12 loop → P13/P14/P15 → P16.
+
+- Serialized long fiction: follow the route above plus P09R. Organize and assess reader feedback before deciding whether to revise the outline.
+
+- Short fiction: P00 → P01/P03 → P09S → P10 (streamlined) → P11 → P14/P15 → P16.
+
+- Existing full-manuscript revision: P13 → P12 continuity audit → P14 → P15 → P16.
+
+## <span id="_10-usage-principles" class="project-doc-anchor" aria-hidden="true"></span><span id="_10-principles-of-use" class="project-doc-anchor" aria-hidden="true"></span>10. Principles of use {#十、使用原则}
+
+1.  Do not run multiple generation prompts at the same time if they would modify the same target fact.
+
+2.  The author must confirm the diagnostic output before it is included in the revision prompt.
+
+3.  Genre rules and serialization strategies must not override facts already written or the author’s explicit choices.
+
+4.  Use reference material only to identify creative techniques. Do not carry over proper names or distinctive turns of phrase into the finished work.
+
+5.  Before each write, retain the original draft, the prompt version, an input snapshot, and the adoption record.

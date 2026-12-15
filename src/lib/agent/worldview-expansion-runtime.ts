@@ -1,8 +1,10 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { freezeWorldviewExpansionBaseV1, freezeWorldviewExpansionAuthorizationV1,
   materializeWorldviewExpansionV1 } from './worldview-expansion-contract'
 import { parseWorldviewFieldCandidateDraftV2, type WorldviewFieldCopilotSnapshot } from './worldview-field-copilot'
 import type { WorldviewFieldRootV2 } from './worldview-field-v2-contract'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
+import { prepareWorldFieldGenerationLocale, worldFieldGenerationTranslator } from '../../i18n/world-field-generation'
 
 /** Only new expand runs opt in. Older frozen roots keep their original codec. */
 export function readWorldviewCandidateV2(root: WorldviewFieldRootV2, draft: string) {
@@ -11,7 +13,7 @@ export function readWorldviewCandidateV2(root: WorldviewFieldRootV2, draft: stri
 
 export async function freezeWorldviewExpansionRuntimeV1(root: WorldviewFieldRootV2, snapshot: WorldviewFieldCopilotSnapshot) {
   if (root.expansionPolicy !== 'retain-original-v1' || root.operation !== 'expand' || snapshot.id == null) {
-    throw new Error('扩写增补缺少原运行与已冻结原文。')
+    throw new SfProjectCopyError("/source_b3931e0509b7fdd5329e02db", '扩写增补缺少原运行与已冻结原文。')
   }
   // Pure protocol bounds only. Actual complete messages, anchors and output
   // go through the existing routed-model preflight; no character/token cap,
@@ -33,16 +35,19 @@ export async function freezeWorldviewExpansionRuntimeV1(root: WorldviewFieldRoot
 }
 
 export async function worldviewExpansionOutputContractV1(root: WorldviewFieldRootV2, snapshot: WorldviewFieldCopilotSnapshot) {
+  const locale = root.task.worldviewFieldPromptV2?.instructionLanguage?.locale ?? 'zh-CN'
+  await prepareWorldFieldGenerationLocale(locale)
+  const t = worldFieldGenerationTranslator(locale)
   const { base, authorization } = await freezeWorldviewExpansionRuntimeV1(root, snapshot)
   const anchors = base.leaves.map(({ leaf, segments }) => ({ leaf,
     segments: segments.map(({ id, index, from, to }) => ({ id, index, from, to })) }))
-  return `本轮是保留原文的增补，不返回整段重写稿。原文仅在正式完整来源中出现，以下是各文本叶按物理行（含换行）的 UTF-16 源码位置与稳定锚点，不是字符删改许可。
-只生成新段落，插在锚点 before/after；按需要在 text 内带上换行，不能复制原文、改动旧数字/禁忌、否定原事实或修改非文本开关。局部改写由作者在候选源码中明确编辑，或另选“重写”。
-${JSON.stringify({ version: base.version, field: base.field, baseHash: base.baseHash, authorizationHash: authorization.authorizationHash, anchors })}
-只输出严格 JSON，字段固定如下；edits 可有多个，id 唯一，同一位置用 order 指定顺序。leaf/segmentId 必须来自上面的锚点。没有 value 字段，不允许 replace/delete；必要的临时假设可另放入 temporaryAssumptions 文本数组，不属于正式设定：
-${JSON.stringify({ version: base.version, field: base.field, baseHash: base.baseHash,
-    authorizationHash: authorization.authorizationHash, edits: [{ id: 'addition-1', kind: 'insert',
-      leaf: base.leaves[0].leaf, segmentId: base.leaves[0].segments[base.leaves[0].segments.length - 1].id, side: 'after', order: 0, text: '\n新补充的段落。' }] })}`
+  return t('expansion_intro') + '\n'
+    + JSON.stringify({ version: base.version, field: base.field, baseHash: base.baseHash, authorizationHash: authorization.authorizationHash, anchors }) + '\n'
+    + t('expansion_format') + '\n'
+    + JSON.stringify({ version: base.version, field: base.field, baseHash: base.baseHash,
+      authorizationHash: authorization.authorizationHash, edits: [{ id: 'addition-1', kind: 'insert',
+        leaf: base.leaves[0].leaf, segmentId: base.leaves[0].segments[base.leaves[0].segments.length - 1].id,
+        side: 'after', order: 0, text: '\n' + t('expansion_example') }] })
 }
 
 export async function parseWorldviewResponseV2(root: WorldviewFieldRootV2, snapshot: WorldviewFieldCopilotSnapshot, raw: string) {

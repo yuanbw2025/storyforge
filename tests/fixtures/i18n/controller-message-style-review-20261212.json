@@ -1,0 +1,24 @@
+{
+  "schema": "storyforge.i18n.controller-message-style-review.v1",
+  "baseCommit": "b30e4d2df",
+  "path": "src/components/outline/OutlinePanel.tsx",
+  "beforeSha256": "93c9eaeb413033aac101074d7d792faf0408699edd7cebeee84effea8a740456",
+  "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc",
+  "literal": "string",
+  "count": 1,
+  "call": "preserveSfNativeFailure(sfNativeCause2,sfNativeOriginal2,\"string\")",
+  "callSha256": "e51faf882d7b6c8ab132b4bd6a11dea3e29fcdd85a8d0fab82d239874174e83d",
+  "exactCallUnchanged": true,
+  "role": "Closed error-formatting style argument. It preserves Error.name for String(error); it is not displayed or translated.",
+  "priorProofs": [
+    {
+      "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
+      "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+    },
+    {
+      "path": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
+      "sha256": "06680660d89e2dd5fbeec07b55ea78981992b0bfcf6ae8682b0ab39b8d1b2e2c"
+    }
+  ],
+  "wholeProjectAccepted": false
+}

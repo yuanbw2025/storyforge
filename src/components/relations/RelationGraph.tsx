@@ -1,3 +1,6 @@
+import { getProjectCopy as getSfNativeCaptionCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import { useTranslation } from '../../i18n'
 import { useRef, useEffect, useCallback, useMemo, type ComponentRef } from 'react'
 import ForceGraph2D from 'react-force-graph-2d'
 
@@ -14,6 +17,19 @@ type PositionedLink = Omit<GraphLink, 'source' | 'target'> & {
   target: PositionedNode
 }
 
+const labels: Record<string, string> = {
+  get family() { return getSfNativeCaptionCopy().text('/source_23546077a2aadda0ac53bafe') },
+  get lover() { return getSfNativeCaptionCopy().text('/source_cfefb9391ec43e0c203cbeec') },
+  get friend() { return getSfNativeCaptionCopy().text('/source_677aad1a0ee44cd64f798872') },
+  get rival() { return getSfNativeCaptionCopy().text('/source_4ea064c4d27d36518a1b211e') },
+  get enemy() { return getSfNativeCaptionCopy().text('/source_40a2cbbccefbaab34741d4d2') },
+  get master() { return getSfNativeCaptionCopy().text('/source_bce5ddf9e29357a025d3d816') },
+  get student() { return getSfNativeCaptionCopy().text('/source_f19de766368fa9dcc205d64c') },
+  get ally() { return getSfNativeCaptionCopy().text('/source_97d1c3a3f41beff5946c6b42') },
+  get subordinate() { return getSfNativeCaptionCopy().text('/source_d9be61cbb5ba60c9b91f0853') },
+  get other() { return getSfNativeCaptionCopy().text('/source_2092027f2285e7b62e6a6d31') },
+}
+
 interface Props {
   characters: Character[]
   relations: CharacterRelation[]
@@ -22,9 +38,10 @@ interface Props {
 }
 
 export default function RelationGraph({ characters, relations, width = 700, height = 480 }: Props) {
+  useTranslation()
   const graphRef = useRef<ForceGraphHandle | undefined>(undefined)
 
-  const graphData = useMemo(() => buildRelationshipGraphV1(characters, relations), [characters, relations])
+  const graphData = useMemo(() => buildRelationshipGraphV1(characters, relations, labels), [characters, relations])
 
   // 初始化时居中
   useEffect(() => {
@@ -56,7 +73,8 @@ export default function RelationGraph({ characters, relations, width = 700, heig
     ctx.fillText(label, node.x, node.y + r + fontSize * 0.8)
   }, [])
 
-  const drawLink = useCallback((rawLink: unknown, ctx: CanvasRenderingContext2D, globalScale: number) => {
+  // A fresh canvas callback redraws native captions without rebuilding graph data.
+  const drawLink = (rawLink: unknown, ctx: CanvasRenderingContext2D, globalScale: number) => {
     const link = rawLink as PositionedLink
     const start = link.source
     const end = link.target
@@ -78,12 +96,12 @@ export default function RelationGraph({ characters, relations, width = 700, heig
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(link.label, midX, midY)
-  }, [])
+  }
 
   if (characters.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-64 text-text-muted">
-        <p className="text-sm">暂无角色数据，请先在「角色」模块添加角色</p>
+        <p className="text-sm"><SfProjectMessage id="/source_baa4de27a29a3c105e65c434" /></p>
       </div>
     )
   }
@@ -91,7 +109,7 @@ export default function RelationGraph({ characters, relations, width = 700, heig
   if (relations.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-64 text-text-muted">
-        <p className="text-sm">暂无关系数据，请在下方添加角色关系</p>
+        <p className="text-sm"><SfProjectMessage id="/source_63a072ee2affacfcdfd72453" /></p>
       </div>
     )
   }
@@ -121,7 +139,7 @@ export default function RelationGraph({ characters, relations, width = 700, heig
         {relationshipGraphLegendV1.map(({ type, color, label }) => (
           <div key={type} className="flex items-center gap-1 text-xs text-text-muted">
             <span className="w-3 h-0.5 inline-block rounded" style={{ backgroundColor: color }} />
-            {label}
+            {labels[type] ?? label}
           </div>
         ))}
       </div>

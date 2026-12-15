@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../../agent/run/hash'
 import {
   H86_STORY_ARC_VARIANTS_V1,
@@ -122,7 +123,7 @@ function candidateForVariant(item: H86HumanReviewItemV1, variant: H86StoryArcVar
   const index = item.blindOrder.indexOf(variant)
   if (index === 0) return { output: item.candidateA, review: item.reviewA, label: 'A' }
   if (index === 1) return { output: item.candidateB, review: item.reviewB, label: 'B' }
-  throw new Error('H86 人工盲评映射缺少 variant')
+  throw new SfProjectCopyError("/source_959ea4f68e54952c4b0591e4", 'H86 人工盲评映射缺少 variant')
 }
 
 function variantAggregate(
@@ -189,22 +190,22 @@ export async function createH86HumanReviewV1(input: {
   now?: number
 }): Promise<H86HumanReviewRecordV1> {
   if (!await verifyH86CheckpointV1(input.checkpoint) || input.checkpoint.status !== 'completed') {
-    throw new Error('只有已完成且验签通过的 H86 checkpoint 才能开始人工盲评')
+    throw new SfProjectCopyError("/source_7428a5086b32d3fcc55379d8", '只有已完成且验签通过的 H86 checkpoint 才能开始人工盲评')
   }
   if (!h86CheckpointHasCompletePairedOutputsV1(input.checkpoint)) {
-    throw new Error('H86 人工盲评缺少 6 组成对成功输出')
+    throw new SfProjectCopyError("/source_e981b3a1b35a95011bbaaba6", 'H86 人工盲评缺少 6 组成对成功输出')
   }
   const reviewer = input.reviewer.trim()
-  if (!reviewer || reviewer.length > 80) throw new Error('请填写 1-80 字的人工复核者标识')
+  if (!reviewer || reviewer.length > 80) throw new SfProjectCopyError("/source_e65d0788991538c20a8d6900", '请填写 1-80 字的人工复核者标识')
   const items: H86HumanReviewItemV1[] = []
   for (const [index, fixture] of H86_STORY_ARC_DEVELOPMENT_FIXTURES_V1.entries()) {
     const pair = input.checkpoint.cases[index]
-    if (pair.fixtureId !== fixture.id) throw new Error('H86 checkpoint fixture 顺序不一致')
+    if (pair.fixtureId !== fixture.id) throw new SfProjectCopyError("/source_66cdb86826e10d43b1810e3c", 'H86 checkpoint fixture 顺序不一致')
     const baselineAttempts = pair.variants['baseline-direct'].generationAttempts
     const agentAttempts = pair.variants['agent-harness'].generationAttempts
     const baseline = baselineAttempts[baselineAttempts.length - 1]
     const agent = agentAttempts[agentAttempts.length - 1]
-    if (baseline?.status !== 'succeeded' || agent?.status !== 'succeeded') throw new Error('H86 人工盲评缺少成对成功输出')
+    if (baseline?.status !== 'succeeded' || agent?.status !== 'succeeded') throw new SfProjectCopyError("/source_24ba7a11ac7616ba929f03a2", 'H86 人工盲评缺少成对成功输出')
     const blindHash = await hashCanonicalValue({ checkpointHash: input.checkpoint.checkpointHash, fixtureId: fixture.id })
     const blindOrder: [H86StoryArcVariantV1, H86StoryArcVariantV1] = Number.parseInt(blindHash.slice(-1), 16) % 2 === 0
       ? ['baseline-direct', 'agent-harness']
@@ -243,11 +244,11 @@ export async function updateH86HumanReviewItemV1(input: {
   preference: 'A' | 'B' | 'tie'
   now?: number
 }): Promise<H86HumanReviewRecordV1> {
-  if (!await verifyH86HumanReviewV1(input.record)) throw new Error('H86 人工盲评记录验签失败')
-  if (input.record.status === 'completed') throw new Error('H86 人工盲评已完成，不得原地覆盖')
-  if (!reviewIsValid(input.reviewA) || !reviewIsValid(input.reviewB)) throw new Error('H86 人工评分或修订稿无效')
+  if (!await verifyH86HumanReviewV1(input.record)) throw new SfProjectCopyError("/source_25176883ce1402d4fa45b32d", 'H86 人工盲评记录验签失败')
+  if (input.record.status === 'completed') throw new SfProjectCopyError("/source_da503bc1cd9535fa96c11a41", 'H86 人工盲评已完成，不得原地覆盖')
+  if (!reviewIsValid(input.reviewA) || !reviewIsValid(input.reviewB)) throw new SfProjectCopyError("/source_0444419571516c26895fecd9", 'H86 人工评分或修订稿无效')
   const found = input.record.items.some(item => item.fixtureId === input.fixtureId)
-  if (!found) throw new Error('H86 人工盲评 fixture 不存在')
+  if (!found) throw new SfProjectCopyError("/source_e51954c34af4a831bc4c9d7b", 'H86 人工盲评 fixture 不存在')
   const items = input.record.items.map(item => item.fixtureId === input.fixtureId ? {
     ...item,
     reviewA: input.reviewA,
@@ -301,7 +302,7 @@ export async function verifyH86HumanReviewV1(record: H86HumanReviewRecordV1): Pr
 }
 
 export async function persistH86HumanReviewV1(record: H86HumanReviewRecordV1): Promise<void> {
-  if (!await verifyH86HumanReviewV1(record)) throw new Error('拒绝持久化未通过验签的 H86 人工盲评')
+  if (!await verifyH86HumanReviewV1(record)) throw new SfProjectCopyError("/source_a1f2df06b10a255aec70cf14", '拒绝持久化未通过验签的 H86 人工盲评')
   localStorage.setItem(H86_HUMAN_REVIEW_STORAGE_KEY_V1, JSON.stringify(record))
 }
 
@@ -309,7 +310,7 @@ export async function loadH86HumanReviewV1(): Promise<H86HumanReviewRecordV1 | n
   const raw = localStorage.getItem(H86_HUMAN_REVIEW_STORAGE_KEY_V1)
   if (!raw) return null
   const record = JSON.parse(raw) as H86HumanReviewRecordV1
-  if (!await verifyH86HumanReviewV1(record)) throw new Error('本机 H86 人工盲评记录验签失败')
+  if (!await verifyH86HumanReviewV1(record)) throw new SfProjectCopyError("/source_f6d5f59fde0901b58a62e1d8", '本机 H86 人工盲评记录验签失败')
   return record
 }
 
@@ -322,7 +323,7 @@ export function clearH86HumanReviewV1(checkpointHash?: string): void {
 }
 
 export async function exportH86HumanReviewV1(record: H86HumanReviewRecordV1): Promise<string> {
-  if (!await verifyH86HumanReviewV1(record)) throw new Error('拒绝导出未通过验签的 H86 人工盲评')
+  if (!await verifyH86HumanReviewV1(record)) throw new SfProjectCopyError("/source_7d252eb9b1635ae600e87864", '拒绝导出未通过验签的 H86 人工盲评')
   return JSON.stringify(record, null, 2)
 }
 

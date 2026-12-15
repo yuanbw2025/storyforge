@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type { RulePackV1, TtrpgCampaignContentV1, TtrpgTabletopPresentationV1 } from '../types'
 import type { TtrpgCharacterTemplateV2, TtrpgOpenDesignProvenanceV1 } from './open-contract'
 import { parseTtrpgCharacterSheetV2 } from './character-sheet'
@@ -8,7 +9,7 @@ export function character(value: unknown, label: string, rule: RulePackV1): Ttrp
   const r = p.record(value, ['characterKey', 'seatKey', 'name', 'description', 'sourceRefs', 'role', 'controller', 'attributes', 'attributeMappings', 'skills', 'resources', 'itemKeys', 'actionKeys', 'portraitAssetKey', 'playerProfile', 'gmProfile', 'characterSheet'], label)
   const role = p.oneOf(r.role, ['player', 'npc'], label), controller = p.oneOf(r.controller, ['human', 'ai', 'hybrid', 'open', 'gm'], `${label}.controller`)
   const seatKey = p.nullable(r.seatKey, p.key, label)
-  if ((role === 'player') !== (seatKey !== null) || (role === 'npc') !== (controller === 'gm')) p.fail(`${label}: role/controller/seat 不匹配`)
+  if ((role === 'player') !== (seatKey !== null) || (role === 'npc') !== (controller === 'gm')) p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_c1dc07e7709bc124a709a907",`${sfForwardedP0}: role/controller/seat 不匹配`,{p0:sfForwardedP0}))(sfForwardedParameter(label)))
   const attributes = p.numericRecord(r.attributes, label)
   p.exact(p.object(attributes, label), rule.attributes.map(a => a.key), label)
   for (const a of rule.attributes) p.number(attributes[a.key], `${label}.${a.key}`, a.minimum, a.maximum)
@@ -16,13 +17,13 @@ export function character(value: unknown, label: string, rule: RulePackV1): Ttrp
   const attributeMappings = Object.fromEntries(Object.entries(rawMappings).map(([k, v]) => {
     const m = p.record(v, ['value', 'derivationRule', 'sourceRefs', 'authorConfirmed'], `${label}.${k}`)
     const value = p.number(m.value, label)
-    if (attributes[k] !== value) p.fail(`${label}: 属性映射不一致`)
+    if (attributes[k] !== value) p.fail(((sfForwardedP02) => new SfForwardedCopy("/source_92ee987aad12bb3e8560f289",`${sfForwardedP02}: 属性映射不一致`,{p0:sfForwardedP02}))(sfForwardedParameter(label)))
     return [k, { value, derivationRule: p.text(m.derivationRule, label, 2000), sourceRefs: p.keys(m.sourceRefs, label, 100), authorConfirmed: p.bool(m.authorConfirmed, label) }]
   }))
   const resources = p.numericRecord(r.resources, label)
   for (const [k, v] of Object.entries(resources)) {
     const resource = rule.resources.find(a => a.key === k)
-    if (!resource) p.fail(`${label}: 未知资源 ${k}`)
+    if (!resource) p.fail(((sfForwardedP03,sfForwardedP1) => new SfForwardedCopy("/source_2ddf8162d5571fb3dc9b5b81",`${sfForwardedP03}: 未知资源 ${sfForwardedP1}`,{p0:sfForwardedP03,p1:sfForwardedP1}))(sfForwardedParameter(label),sfForwardedParameter(k)))
     else p.number(v, label, resource.minimum, evaluateRuleNumberExpressionV1(resource.maximumFormula, attributes))
   }
   const itemKeys = p.keys(r.itemKeys, label, 100), actionKeys = p.keys(r.actionKeys, label, 100)
@@ -36,7 +37,7 @@ export function character(value: unknown, label: string, rule: RulePackV1): Ttrp
     const a = p.record(v, ['objective', 'leverage', 'secret', 'portrayal', 'escalation'], l)
     return { objective: p.text(a.objective, l), leverage: p.text(a.leverage, l), secret: p.text(a.secret, l), portrayal: p.text(a.portrayal, l), escalation: p.text(a.escalation, l) }
   }, label)
-  if ((role === 'player') !== (playerProfile !== null) || (role === 'npc') !== (gmProfile !== null)) p.fail(`${label}: profile 不匹配`)
+  if ((role === 'player') !== (playerProfile !== null) || (role === 'npc') !== (gmProfile !== null)) p.fail(((sfForwardedP04) => new SfForwardedCopy("/source_756bca6f9b7b0370cb0ddd2b",`${sfForwardedP04}: profile 不匹配`,{p0:sfForwardedP04}))(sfForwardedParameter(label)))
   const template: Omit<TtrpgCharacterTemplateV2, 'characterSheet'> = {
     characterKey: p.key(r.characterKey, label), seatKey, name: p.text(r.name, label, 300), description: p.text(r.description, label),
     sourceRefs: p.keys(r.sourceRefs, label, 100), role, controller, attributes, attributeMappings, skills: p.numericRecord(r.skills, label),
@@ -70,7 +71,7 @@ export function commonMetadata(r: Record<string, unknown>, provenance?: TtrpgOpe
   const sources = p.record(d.sectionSources, sections, 'sectionSources')
   const section = (k: string) => { const ref = p.key(sources[k], k); p.known(ref, proposalKeys, k); return ref }
   const origin = p.oneOf(d.origin, ['author-guided', 'ai-candidate'], 'origin'), candidateHash = p.nullable(d.candidateHash, p.hash, 'candidateHash')
-  if ((origin === 'ai-candidate') !== (candidateHash !== null)) p.fail('designProvenance: candidateHash 不匹配')
+  if ((origin === 'ai-candidate') !== (candidateHash !== null)) p.fail(new SfForwardedCopy("/source_282a1cef1ee39ad543318104",'designProvenance: candidateHash 不匹配'))
     return { origin, proposalKeys, baseProposalKey, candidateHash,
       sectionSources: { background: section('background'), coreConflict: section('coreConflict'), opening: section('opening'), fronts: section('fronts'), secrets: section('secrets'), endings: section('endings') },
       lockedSections: p.unique(p.list(d.lockedSections, 'lockedSections', (v, l) => p.oneOf(v, sections, l), 6), 'lockedSections') }

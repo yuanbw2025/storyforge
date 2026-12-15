@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { sha256MediaData } from '../product-production/media-blob-store'
 import { inspectAvgVoiceWaveV1 } from './voice-wave'
@@ -14,7 +16,7 @@ function aborted(signal?: AbortSignal) {
 
 /** Pure byte inspection, without decoding/playback/producer or Work authority. */
 export async function inspectAvgAudioProcessingWaveBytesV1(data: ArrayBuffer, kind: AvgAudioPcmKindV1, maximumDurationMs: number) {
-  if (!(data instanceof ArrayBuffer) || data.byteLength > 32 * 1024 * 1024) throw new Error('[avg-audio-process] 音频观察字节类型或上限无效')
+  if (!(data instanceof ArrayBuffer) || data.byteLength > 32 * 1024 * 1024) throw new SfProjectCopyError("/source_c937ef059f77159cd3d5302c", '[avg-audio-process] 音频观察字节类型或上限无效')
   const snapshot = data.slice(0), wave = inspectAvgVoiceWaveV1(snapshot, maximumDurationMs)
   const pcm = snapshot.slice(wave.dataOffset, wave.dataOffset + wave.dataByteSize)
   const samples = new DataView(pcm)
@@ -45,7 +47,7 @@ export async function processAvgAudioPcmWaveV1(input: AvgAudioPcmWaveProcessingI
 export async function processAvgAudioPcmWaveWithWorkerV1(input: AvgAudioPcmWaveProcessingInputV1) {
   const signal = input.signal
   aborted(signal)
-  if (typeof Worker !== 'function') throw new Error('[avg-audio-process] 当前浏览器不支持可中止的音频 Worker')
+  if (typeof Worker !== 'function') throw new SfProjectCopyError("/source_d18a3ef4fdcd3efdd3c2424d", '[avg-audio-process] 当前浏览器不支持可中止的音频 Worker')
   const controller = new AbortController()
   return new Promise<Awaited<ReturnType<typeof processWave>>>((resolve, reject) => {
     let settled = false
@@ -55,7 +57,7 @@ export async function processAvgAudioPcmWaveWithWorkerV1(input: AvgAudioPcmWaveP
       if (error) { controller.abort(); reject(error) } else resolve(result!)
     }
     const onAbort = () => finish(new DOMException('Audio processing aborted', 'AbortError'))
-    const timer = setTimeout(() => finish(new Error('[avg-audio-process] 音频加工总时限已到，原件保留')), AVG_AUDIO_WORKER_TIMEOUT_MS_V1)
+    const timer = setTimeout(() => finish(new SfProjectCopyError("/source_c0118a762a6f6c011d13df4c", '[avg-audio-process] 音频加工总时限已到，原件保留')), AVG_AUDIO_WORKER_TIMEOUT_MS_V1)
     signal?.addEventListener('abort', onAbort, { once: true })
     if (signal?.aborted) { onAbort(); return }
     void processWave({ ...input, signal: controller.signal }, async request => (await runAvgAudioGainWorkerV1(request)).pcm)
@@ -68,19 +70,19 @@ async function processWave(input: AvgAudioPcmWaveProcessingInputV1, execute: (in
   const signal = input.signal
   aborted(signal)
   const recipe = parseAvgAudioProcessingRecipeV1(input.recipe)
-  const s = avgRecord(input.source, ['contentHash', 'mimeType', 'kind'], 'audio source')
-  const expected = avgHash(s.contentHash, 'audio original content'), kind = avgEnum(s.kind, AVG_AUDIO_PCM_KINDS_V1, 'audio original kind')
-  avgEnum(s.mimeType, ['audio/wav'] as const, 'audio original MIME')
-  if (!(input.data instanceof ArrayBuffer) || input.data.byteLength > 32 * 1024 * 1024) throw new Error('[avg-audio-process] 原音频字节类型或上限无效')
+  const s = avgRecord(input.source, ['contentHash', 'mimeType', 'kind'], new SfForwardedCopy("/source_056c8e6aef7ffa413e4802d4",'audio source'))
+  const expected = avgHash(s.contentHash, new SfForwardedCopy("/source_7aa990a667dd3cebc69f408c",'audio original content')), kind = avgEnum(s.kind, AVG_AUDIO_PCM_KINDS_V1, new SfForwardedCopy("/source_c50686b9bdd0e000ea450f35",'audio original kind'))
+  avgEnum(s.mimeType, ['audio/wav'] as const, new SfForwardedCopy("/source_fcedb332fe064cf009c8356e",'audio original MIME'))
+  if (!(input.data instanceof ArrayBuffer) || input.data.byteLength > 32 * 1024 * 1024) throw new SfProjectCopyError("/source_50d54bd879f7c6ecec097414", '[avg-audio-process] 原音频字节类型或上限无效')
   // Capture the exact input before the first await; never modify caller bytes.
   const original = input.data.slice(0), source = await inspectAvgAudioProcessingWaveBytesV1(original, kind, recipe.maximumDurationMs)
-  if (source.contentHash !== expected) throw new Error('[avg-audio-process] 原音频字节 hash 不符')
+  if (source.contentHash !== expected) throw new SfProjectCopyError("/source_03abebee573bf590482ca033", '[avg-audio-process] 原音频字节 hash 不符')
   aborted(signal)
   const recipeHash = await hashProductProductionValueV2(recipe)
   aborted(signal)
   const pcm = await execute({ pcm: original.slice(source.dataOffset, source.dataOffset + source.dataByteSize), channelCount: source.channelCount,
     sampleCount: source.sampleCount, gainMilliDb: recipe.gainMilliDb, recipeHash, signal })
-  if (!(pcm instanceof ArrayBuffer) || pcm.byteLength !== source.dataByteSize) throw new Error('[avg-audio-process] 处理器改变了实际 PCM 帧数')
+  if (!(pcm instanceof ArrayBuffer) || pcm.byteLength !== source.dataByteSize) throw new SfProjectCopyError("/source_a5a891afc7f6f8727b9fbb20", '[avg-audio-process] 处理器改变了实际 PCM 帧数')
   const output = original.slice(0); new Uint8Array(output, source.dataOffset, source.dataByteSize).set(new Uint8Array(pcm))
   aborted(signal)
   const observation = await inspectAvgAudioProcessingWaveBytesV1(output, kind, recipe.maximumDurationMs)
@@ -101,15 +103,15 @@ export async function assertAvgAudioProcessingWaveBytesV1(input: { source: Array
   const before = await inspectAvgAudioProcessingWaveBytesV1(source, receipt.source.kind, recipe.maximumDurationMs)
   const after = await inspectAvgAudioProcessingWaveBytesV1(output, receipt.output.kind, recipe.maximumDurationMs)
   if (canonicalProductProductionJsonV2(before) !== canonicalProductProductionJsonV2(receipt.source)
-    || canonicalProductProductionJsonV2(after) !== canonicalProductProductionJsonV2(receipt.output)) throw new Error('[avg-audio-process] 实际原件或加工字节与回执不符')
+    || canonicalProductProductionJsonV2(after) !== canonicalProductProductionJsonV2(receipt.output)) throw new SfProjectCopyError("/source_9b013d64b253d5696082dbe9", '[avg-audio-process] 实际原件或加工字节与回执不符')
   const raw = new Uint8Array(source), derived = new Uint8Array(output), end = before.dataOffset + before.dataByteSize
   for (let index = 0; index < raw.length; index++) {
-    if ((index < before.dataOffset || index >= end) && raw[index] !== derived[index]) throw new Error('[avg-audio-process] 加工改变了原容器或非 PCM 元数据')
+    if ((index < before.dataOffset || index >= end) && raw[index] !== derived[index]) throw new SfProjectCopyError("/source_6c162e0e7f3f76ebf08f4634", '[avg-audio-process] 加工改变了原容器或非 PCM 元数据')
   }
   const sourceSamples = new DataView(source), outputSamples = new DataView(output), gain = 10 ** (recipe.gainMilliDb / 20_000)
   for (let offset = before.dataOffset; offset < end; offset += 2) {
     if (outputSamples.getInt16(offset, true) !== quantizeAvgAudioGainSampleV1(sourceSamples.getInt16(offset, true), gain)) {
-      throw new Error('[avg-audio-process] 实际PCM样本不符合准确原件与冻结增益')
+      throw new SfProjectCopyError("/source_7fe9f3e457cad032214e366e", '[avg-audio-process] 实际PCM样本不符合准确原件与冻结增益')
     }
   }
   return { source: before, output: after, receipt }

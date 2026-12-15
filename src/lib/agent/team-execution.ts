@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   GenerationGateIssue,
   GenerationGateResult,
@@ -7,6 +8,8 @@ import type {
 } from '../generation/generation-node'
 import { runGenerationNode } from '../generation/generation-node'
 import type { ChatMessage } from '../types'
+import type { LangCode } from '../../i18n/catalog'
+import { captureStructuredOutputRepairV1, structuredOutputRepairTextV1, structuredOutputRepairIssueTextV1, type StructuredOutputRepairSnapshotV1 } from '../../i18n/structured-output-repair-source'
 import {
   AgentTeamBudgetTracker,
   type AgentTeamCallReservation,
@@ -34,7 +37,12 @@ function mergeIssues(
   return [...new Map(issues.map(issue => [`${issue.code}:${issue.message}`, issue])).values()]
 }
 
-function correctionMessage(issues: readonly GenerationGateIssue[]): ChatMessage {
+function correctionMessage(issues: readonly GenerationGateIssue[], instructions?: StructuredOutputRepairSnapshotV1, issueMessage?: (issue: GenerationGateIssue) => string | undefined): ChatMessage {
+  if (instructions) return { role: 'user', content: [
+    structuredOutputRepairTextV1(instructions, 'canonRejected'),
+    ...issues.map(issue => `- ${issue.code}: ${instructions.locale === 'zh-CN' ? issue.message : issueMessage?.(issue) ?? structuredOutputRepairIssueTextV1(instructions, issue)}`),
+    structuredOutputRepairTextV1(instructions, 'canonFix'),
+  ].join('\n') }
   return {
     role: 'user',
     content: [
@@ -160,7 +168,10 @@ export async function runBudgetedGenerationNode<TInput, TOutput, TAdoption>(inpu
   callLabel: string
   maxOutputTokens: number
   validate?: (output: TOutput) => Promise<GenerationGateIssue[]> | GenerationGateIssue[]
+  instructionLocale?: LangCode
+  repairIssueMessage?: (issue: GenerationGateIssue, error?: StructuredOutputPipelineErrorV1) => string | undefined
 }): Promise<BudgetedGenerationNodeResultV1<TOutput, TAdoption>> {
+  const instructions = input.instructionLocale === undefined ? undefined : captureStructuredOutputRepairV1(input.instructionLocale)
   const first = await runOnce({ ...input, messages: input.prepared.messages })
   if (first.kind === 'success' && first.issues.length === 0) {
     return addEvidence(
@@ -178,8 +189,10 @@ export async function runBudgetedGenerationNode<TInput, TOutput, TAdoption>(inpu
     retryIssues = first.error.evidence.issues.map(item => ({
       code: item.code,
       message: item.message,
+      path: item.path,
     }))
-    repairMessages = buildStructuredOutputRepairMessagesV1({ evidence: firstEvidence })
+    repairMessages = buildStructuredOutputRepairMessagesV1({ evidence: firstEvidence, language: instructions,
+      issueMessage: issue => input.repairIssueMessage?.(issue, first.error) })
   } else {
     retryIssues = first.issues
     if (first.evidence) {
@@ -187,16 +200,17 @@ export async function runBudgetedGenerationNode<TInput, TOutput, TAdoption>(inpu
       if (firstEvidence.issues.some(item => !item.repairable)) {
         throw new StructuredOutputPipelineErrorV1(firstEvidence)
       }
-      repairMessages = buildStructuredOutputRepairMessagesV1({ evidence: firstEvidence })
+      repairMessages = buildStructuredOutputRepairMessagesV1({ evidence: firstEvidence, language: instructions,
+        issueMessage: issue => input.repairIssueMessage?.(first.issues.find(source => source.code === issue.code && source.message === issue.message) ?? issue) })
     } else {
-      repairMessages = [...input.prepared.messages, correctionMessage(first.issues)]
+      repairMessages = [...input.prepared.messages, correctionMessage(first.issues, instructions, input.repairIssueMessage)]
     }
   }
 
-  input.budget.claimCanonRetry(retryIssues)
+  input.budget.claimCanonRetry(retryIssues, firstEvidence?.contractShape.root)
   const retry = await runOnce({
     ...input,
-    callLabel: `${input.callLabel}（定向修复）`,
+    callLabel: input.callLabel + (instructions ? structuredOutputRepairTextV1(instructions, 'repairCallSuffix') : '（定向修复）'),
     messages: repairMessages,
   })
   if (retry.kind === 'structured-error') {
@@ -214,7 +228,7 @@ export async function runBudgetedGenerationNode<TInput, TOutput, TAdoption>(inpu
         repaired: false,
       }))
     }
-    throw new Error(`确定性 Canon 校验打回后仍未通过：${retry.issues.map(issue => issue.message).join('；')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_5f50317004cfb5f834e04175", `确定性 Canon 校验打回后仍未通过：${sfErrorP0}`, {p0: sfErrorP0}))(`${(retry.issues.map(issue => issue.message).join('；'))}`)
   }
   return addEvidence(
     retry.result,

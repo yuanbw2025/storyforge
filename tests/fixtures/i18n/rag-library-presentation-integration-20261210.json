@@ -1,0 +1,93 @@
+{
+  "schema": "storyforge.i18n.rag-library-presentation-integration.v1",
+  "baseCommit": "c9c01a567382f97e4fa9d7d3a1c9c7ecc60b6da9",
+  "sourceState": "working-copy-content-hashes",
+  "sourceFiles": [
+    {
+      "path": "src/components/retrieval/useRagLibrary.ts",
+      "sha256": "8f625a871153249c8c5cef2a5ba08cf86684eef8e0fc05bd7f6787af87fc15bb",
+      "previousHash": null,
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/retrieval/RagLibraryPanel.tsx",
+      "sha256": "f1d75de796e09cd57388271cbf7a6529691333b4d5c078b6c62772d3bb1b5ad4",
+      "previousHash": "322ddb9a781bf68f9b03d3d3376e4838fcd7cb2cc8f0e4450e793ba20b0498c0",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/retrieval/RagEntrySelector.tsx",
+      "sha256": "835d392168e192016bbff6dfc2876f9b533f2545275be2e898de35e490a9ceb0",
+      "previousHash": "d1ca88a084540cc6c746cb18f918c7bf1a8f16d616fb65146ae2ba025fd175f7",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/retrieval/rag-library.ts",
+      "sha256": "b35247a606f05ddcd62d1508a2ca0b92ac35bcfe35898a520ae73a4cf1c793ac",
+      "previousHash": "d311831fa25b1bd192e892d8c4dd176ffe09cb181c030b1dc3adf3838b6f19cc",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/types/rag-library.ts",
+      "sha256": "804b24b1e9d06b71e67997abd548975791d32db0bf933516acce3d30165239f3",
+      "previousHash": "29e44bc936fc500be821874d9ea0dbb08b8c84b37284af209d3b50689dcf180a",
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "scope": [
+    "Two existing UI consumers now request the global language and use verified native Canon presentation through one shared read-only hook.",
+    "Only presentation metadata gains sourceLabel/title/fieldLabel; canonical library fields, readRagSelectionContext output, source IDs and policies remain unchanged.",
+    "Discard late or wrong-locale reads; do not reset author queries, selections or pending business actions. Date/number/search presentation uses the selected locale."
+  ],
+  "sourceChecks": {
+    "files": 5,
+    "newMasterRows": 0,
+    "newResourceReaders": 0,
+    "parseErrors": 0,
+    "uncollectedHanSpans": 0,
+    "exactStyleReviewPositions": 3
+  },
+  "resources": {
+    "masterRows": 77577,
+    "masterAllCellsUnchanged": true,
+    "allDomainAndAppPlayerRuntimeBytesUnchanged": true,
+    "sixLanguageExistingResourcesReused": true
+  },
+  "verification": {
+    "selectedVitestCases": 4,
+    "uiCases": 3,
+    "actualEnglishCanonCompatibilityCase": 1,
+    "otherExistingCasesNotRun": 33,
+    "actualCanonUiAndSelectorPassed": true,
+    "germanSwitchPassed": true,
+    "lateOldLanguageIgnored": true,
+    "wrongLocalePresentationRejected": true,
+    "allIsolatedDbTablesUnchanged": true,
+    "authorOriginalsAndQueriesRetained": true,
+    "policyCallbackAndSelectedKeysRetained": true,
+    "rawLibraryEntriesNotMutated": true,
+    "sourceAppTypesPassed": true,
+    "actualTypeCacheHashesMatch": true,
+    "modifiedTestTypesPassed": true,
+    "changedSourceLintPassed": true,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false
+  },
+  "testOutput": "RUN  v4.1.12 /Users/qinyingying/.codex/worktrees/internationalization-20261127/storyforge\n\n----·-----------------------------···\n\n Test Files  2 passed (2)\n      Tests  4 passed | 33 skipped (37)\n   Start at  20:18:24\n   Duration  7.30s (transform 47.08s, setup 104ms, import 7.21s, tests 5.43s, environment 589ms)",
+  "fullSnapshotRefreshed": false,
+  "remaining": [
+    "Semantic-row field captions such as chapter content still expose raw machine field keys in the underlying provider presentation; add native display mappings without changing canonical identities.",
+    "NarrativeAnnotationPanel and character binding picker still need their exact UI metadata consumers reviewed; do not reload or reset author drafts to switch labels.",
+    "Recent durable recall/skipped-reason strings retain original diagnostics; future program messages need serializable native presentation identity without rewriting old receipts.",
+    "Continue remaining project metadata/state/helper/instructions/native/player/42media/language-rule/final acceptance."
+  ],
+  "delivery": {
+    "localBranch": true,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  }
+}

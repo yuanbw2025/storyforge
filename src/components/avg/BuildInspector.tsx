@@ -1,3 +1,16 @@
+import { MediaFailureList } from '../../i18n/product-media-failure'
+import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from "react";
 import type {
   WorkspaceScope,
@@ -18,38 +31,8 @@ import {
   validateAvgEditorV1,
 } from "../../lib/avg/editor-service";
 import { prepareAvgRevisionV1 } from "../../lib/avg/revision-production";
-const CUES: Record<string, string> = {
-  "set-background": "设置背景",
-  "clear-background": "清除背景",
-  "set-overlay": "设置叠加图",
-  "clear-overlay": "清除叠加图",
-  "show-actor": "角色登场",
-  "hide-actor": "角色离场",
-  "show-cg": "展示 CG",
-  "clear-cg": "清除 CG",
-  "move-actor": "移动角色",
-  "set-tone": "色调",
-  "play-audio": "播放音频",
-  "stop-audio": "停止音频",
-  transition: "转场",
-  wait: "等待",
-  camera: "镜头",
-  shake: "震动",
-  flash: "闪光",
-  mask: "遮罩",
-  "restore-snapshot": "恢复舞台快照",
-};
-const KINDS: Record<string, string> = {
-  background: "背景",
-  "character-pose": "角色立绘",
-  "character-expression": "角色表情",
-  cg: "CG",
-  ui: "叠加图",
-  bgm: "背景音乐",
-  ambience: "环境音",
-  sfx: "音效",
-  voice: "配音",
-};
+
+
 function JsonField({
   label,
   value,
@@ -60,7 +43,7 @@ function JsonField({
   onChange: (v: unknown) => void;
 }) {
   const [text, setText] = useState(JSON.stringify(value, null, 2)),
-    [error, setError] = useState("");
+    [error, setError] = useSfProjectMessageState('');
   useEffect(() => setText(JSON.stringify(value, null, 2)), [value]);
   return (
     <label>
@@ -75,7 +58,7 @@ function JsonField({
             onChange(JSON.parse(text));
             setError("");
           } catch {
-            setError("格式有误，尚未保存此字段");
+            setError(new SfProjectCopyText("/source_f1c2bed21ca6cd07937ad0b8", "格式有误，尚未保存此字段"));
           }
         }}
       />
@@ -94,10 +77,50 @@ export default function BuildInspector({
   page: string;
   onProduction: () => void;
 }) {
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const KINDS: Record<string, string> = {
+  background: getSfPanelCopy().text("/source_bc0bc9f340ae92372220f467"),
+  "character-pose": sfDisplayCopy2.text("/source_82d38587d720c0a1bb0e8823"),
+  "character-expression": sfDisplayCopy2.text("/source_fd348c0376af87cb8e0e7d05"),
+  cg: "CG",
+  ui: sfDisplayCopy2.text("/source_88b01e4966743628f4f8ddd4"),
+  bgm: sfDisplayCopy2.text("/source_3c3638bb300c2032fec39135"),
+  ambience: sfDisplayCopy2.text("/source_52e81210f24c0a3533b1754a"),
+  sfx: sfDisplayCopy2.text("/source_5e9d80d0e3c3953a8a5bc76a"),
+  voice: sfDisplayCopy2.text("/source_41318cd30bbc3cc22ed43940"),
+}
+
+ const sfDisplayCopy=useSfDisplayCopy()
+const CUES: Record<string, string> = {
+  "set-background": sfDisplayCopy.text("/source_1856da5fd17ae709302b850b"),
+  "clear-background": sfDisplayCopy.text("/source_5bd62a6de43bb0fbaddd068e"),
+  "set-overlay": sfDisplayCopy.text("/source_7c6420a5e9dad711db72df25"),
+  "clear-overlay": sfDisplayCopy.text("/source_49f36c546791ac8c0f03f730"),
+  "show-actor": sfDisplayCopy.text("/source_e65d4461235bd2ccd7a2cde1"),
+  "hide-actor": sfDisplayCopy.text("/source_e1377755128b5f999e9a182f"),
+  "show-cg": sfDisplayCopy.text("/source_e14a4cf3c9d909c603600c5a"),
+  "clear-cg": sfDisplayCopy.text("/source_75baf76ebb41b0e75fcb840d"),
+  "move-actor": sfDisplayCopy.text("/source_b3a364c2eba9ae023b1b5431"),
+  "set-tone": sfDisplayCopy.text("/source_5bddf6a1c0f552c1a386eb48"),
+  "play-audio": sfDisplayCopy.text("/source_3cc14feed62596729dfb8e13"),
+  "stop-audio": sfDisplayCopy.text("/source_ad05ba0ec66858337fd83f65"),
+  transition: sfDisplayCopy.text("/source_053b6d3e6323ac8719687966"),
+  wait: sfDisplayCopy.text("/source_cdcc102d1aab0f3ad61d7b16"),
+  camera: sfDisplayCopy.text("/source_48b9fe7f8f52488e267d45e1"),
+  shake: sfDisplayCopy.text("/source_44349279c2024e33e590f5dd"),
+  flash: sfDisplayCopy.text("/source_c687c64eecc48c5d658368b1"),
+  mask: sfDisplayCopy.text("/source_4f709d0cdfd89be40c06ce1e"),
+  "restore-snapshot": sfDisplayCopy.text("/source_1053e92ce289edb858c4d635"),
+}
+
+  const sfProjectCopy = useSfProjectCopy()
+
   const [pkg, setPkg] = useState<ProductRuntimePackageV1 | null>(null),
     [baseHash, setBaseHash] = useState(""),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState(""),
+    [error, setError] = useSfProjectMessageState(''),
+    [notice, setNotice] = useSfProjectMessageState(''),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(false),
     [selected, setSelected] = useState(""),
@@ -123,7 +146,7 @@ export default function BuildInspector({
         "avg",
       ]);
       if (!d.build?.previewManifestJson) {
-        setNotice("尚未生成可编辑版本；请先完成制作。");
+        setNotice(new SfProjectCopyText("/source_b044fa901222636bfe349687", "尚未生成可编辑版本；请先完成制作。"));
         return;
       }
       const preview = await verifyProductBuildPreviewManifestV1(
@@ -141,8 +164,8 @@ export default function BuildInspector({
       setSelected(restored.narrative.nodes[0]?.key ?? "");
       setNotice(
         draft?.editorJson && draft.editorPreviewHash !== preview.previewHash
-          ? "旧编辑草稿属于先前版本；当前显示新版本，旧草稿仍保留在备份中。"
-          : "编辑会保存草稿；提交修订后，需再次明确开始制作与验收。",
+          ? new SfFeedbackText("/source_4960a1c233e164310672dc28", "旧编辑草稿属于先前版本；当前显示新版本，旧草稿仍保留在备份中。")
+          : new SfFeedbackText("/source_2297c988cc00ea2dd98928a3", "编辑会保存草稿；提交修订后，需再次明确开始制作与验收。"),
       );
       resolver = await createBuildProductMediaResolver({
         scope,
@@ -161,18 +184,16 @@ export default function BuildInspector({
         for(const asset of restored.presentation?.assets??[]){if(media.urls[asset.assetKey])continue;try{const bytes=await readAvgDraftMediaV1(scope,asset);const url=URL.createObjectURL(new Blob([bytes],{type:asset.mimeType}));draftUrls.current.push(url);extra[asset.assetKey]=url}catch{/* The following missing-resource notice keeps this visible. */}}
         setUrls({...media.urls,...extra});
         if (media.failures.length)
-          setError(
-            media.failures.map((f) => `${f.assetKey}：${f.reason}`).join("；"),
-          );
+          setError(new MediaFailureList(media.failures));
       }
     })()
-      .catch((e) => active && setError(String(e)))
+      .catch((e) => active && setError(preserveSfProjectMessage(e, String(e), "string")))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
       void resolver?.dispose();
     };
-  }, [scope?.projectId, scope?.workId, productionId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [scope?.projectId, scope?.workId, productionId, setError, setNotice]); // eslint-disable-line react-hooks/exhaustive-deps
   const change = (edit: (next: ProductRuntimePackageV1) => void) => {
     if (!pkg || !scope) return;
     const next = structuredClone(pkg);
@@ -188,9 +209,9 @@ export default function BuildInspector({
           next,
         );
         revision.current = row.revision;
-        setNotice("编辑草稿已保存");
+        setNotice(new SfProjectCopyText("/source_af454c20932979ef18f5622e", "编辑草稿已保存"));
       })
-      .catch((e) => {saveFailure.current=String(e);setError(String(e))})
+      .catch((e) => {saveFailure.current=String(e);setError(preserveSfProjectMessage(e, String(e), "string"))})
       .finally(() => setSaving(false));
   };
   const submit = async () => {
@@ -199,7 +220,7 @@ export default function BuildInspector({
     setError("");
     try {
       await queue.current;
-      if(saveFailure.current)throw new Error("编辑尚未成功保存，请刷新解决冲突后提交。")
+      if(saveFailure.current)throw new SfProjectCopyError("/source_8f2e9de0e96232c2f510a68e", "编辑尚未成功保存，请刷新解决冲突后提交。")
       validateAvgEditorV1(pkg);
       await prepareAvgRevisionV1({
         scope,
@@ -209,7 +230,7 @@ export default function BuildInspector({
       });
       onProduction();
     } catch (e) {
-      setError(String(e));
+      setError(preserveSfProjectMessage(e, String(e), "string"));
     } finally {
       setBusy(false);
     }
@@ -236,9 +257,9 @@ export default function BuildInspector({
       const url = URL.createObjectURL(file);
       draftUrls.current.push(url);
       setUrls((v) => ({ ...v, [asset.assetKey]: url }));
-      setNotice("素材已保存；在演出中绑定到对应对白后提交修订。");
+      setNotice(new SfProjectCopyText("/source_7387dcf1cec861fc6d110e38", "素材已保存；在演出中绑定到对应对白后提交修订。"));
     } catch (e) {
-      setError(String(e));
+      setError(preserveSfProjectMessage(e, String(e), "string"));
     } finally {
       setBusy(false);
     }
@@ -278,12 +299,12 @@ export default function BuildInspector({
     <section className="lf-paper">
       <h3>
         {page === "narrative"
-          ? "叙事图与对白"
+          ? <SfProjectMessage2 id="/source_35febc8faaac36b0bc3f61c2" />
           : page === "variables"
-            ? "变量与结局"
+            ? <SfProjectMessage2 id="/source_48a7123d1ee88cbac9ade46d" />
             : page === "audio"
-              ? "音频与演出"
-              : "视觉与素材"}
+              ? <SfProjectMessage2 id="/source_eb29f635a6222afd1454f2a9" />
+              : <SfProjectMessage3 id="/source_6927529b955c421d6cbf016f" />}
       </h3>
       {error && (
         <p className="avg-alert" role="alert">
@@ -291,16 +312,14 @@ export default function BuildInspector({
         </p>
       )}
       <p role="status">
-        {loading ? "读取真实制作产物…" : saving ? "保存编辑中…" : notice}
+        {loading ? <SfProjectMessage2 id="/source_9f5b5089560f078951e17668" /> : saving ? <SfProjectMessage2 id="/source_384d98e905e680f4889f8d2b" /> : notice}
       </p>
       {!pkg ? (
         <>
           <p>
-            制作完成后，这里展示本作品的剧情、分支、对白与素材。现在可以先填写方案或查看制作流程。
-          </p>
+            <SfProjectMessage id="/source_83ae52b12c54553aad2b0950" /></p>
           <button className="lf-action" onClick={onProduction}>
-            查看制作流程
-          </button>
+            <SfProjectMessage id="/source_6fbd70faabe0aa366f426c38" /></button>
         </>
       ) : (
         <>
@@ -310,26 +329,24 @@ export default function BuildInspector({
               disabled={busy || saving}
               onClick={() => void submit()}
             >
-              提交为新版本方案
-            </button>
+              <SfProjectMessage id="/source_1910c754ccd64dc577367759" /></button>
             <button
               className="lf-action"
               disabled={busy || saving}
               onClick={() => {
                 try {
                   validateAvgEditorV1(pkg);
-                  setNotice("结构与引用检查通过；请继续提交修订并试玩验收。");
+                  setNotice(new SfProjectCopyText("/source_2f964d7668a174839a96c7ee", "结构与引用检查通过；请继续提交修订并试玩验收。"));
                 } catch (e) {
-                  setError(String(e));
+                  setError(preserveSfProjectMessage(e, String(e), "string"));
                 }
               }}
             >
-              检查当前编辑
-            </button>
+              <SfProjectMessage id="/source_9e3a095d04cc6ca3fa59adea" /></button>
           </div>
           {page === "narrative" ? (
             <>
-              <div className="avg-graph" aria-label="叙事节点">
+              <div className="avg-graph" aria-label={sfProjectCopy2.text("/source_808075404e7f6cf6883a37fd")}>
                 {pkg.narrative.nodes.map((n) => (
                   <button
                     key={n.key}
@@ -339,12 +356,12 @@ export default function BuildInspector({
                     {n.title}
                     <small className="block">
                       {n.kind === "ending"
-                        ? "结局"
+                        ? <SfProjectMessage5 id="/source_6027805e45610d31237e5689" />
                         : n.kind === "entry"
-                          ? "开场"
+                          ? <SfProjectMessage5 id="/source_fd0d4b7258c28a997a702878" />
                           : n.kind === "choice"
-                            ? "选择"
-                            : "场景"}{" "}
+                            ? <SfProjectMessage3 id="/source_83d2dd4b164e661254c3c108" />
+                            : <SfProjectMessage5 id="/source_f7031b9aa0db417bd1e4073d" />}{" "}
                       →{" "}
                       {n.successorKeys
                         .map(
@@ -352,7 +369,7 @@ export default function BuildInspector({
                             pkg.narrative.nodes.find((v) => v.key === k)
                               ?.title ?? k,
                         )
-                        .join("、") || "结束"}
+                        .join("、") || <SfProjectMessage2 id="/source_c7b24e7997e96eaa17a73b05" />}
                     </small>
                   </button>
                 ))}
@@ -365,7 +382,7 @@ export default function BuildInspector({
                     p.narrative.nodes.push({
                       key,
                       kind: "scene",
-                      title: "新场景",
+                      title: getSfPanelCopy().text("/source_23fa081d5d187254c8ed36bd"),
                       summary: "",
                       conditionJson: "{}",
                       effectsJson: "[]",
@@ -375,17 +392,16 @@ export default function BuildInspector({
                   setSelected(key);
                 }}
               >
-                添加场景
-              </button>
+                <SfProjectMessage3 id="/source_ac8666ecb1fbe03d5b4c4473" /></button>
               {node && (
                 <article className="avg-editor-card">
                   <div className="avg-form">
-                    {field("场景名称", node.title, (n, v) => {
+                    {field(getSfPanelCopy().text("/source_dd65c3d243844ec346accd1d"), node.title, (n, v) => {
                       n.narrative.nodes.find((x) => x.key === selected)!.title =
                         v;
                     })}
                     {field(
-                      "场景摘要",
+                      getSfPanelCopy().text("/source_1dae57cc0be4110357212754"),
                       node.summary,
                       (n, v) => {
                         n.narrative.nodes.find(
@@ -394,9 +410,7 @@ export default function BuildInspector({
                       },
                       true,
                     )}
-                    <label>
-                      节点类型
-                      <select
+                    <label><SfProjectMessage id="/source_79e539c01f814192cbdffc00" params={{p0: (<select
                         value={node.kind}
                         onChange={(e) =>
                           change((n) => {
@@ -406,19 +420,16 @@ export default function BuildInspector({
                           })
                         }
                       >
-                        <option value="entry">开场</option>
-                        <option value="scene">场景</option>
-                        <option value="choice">选择</option>
-                        <option value="ending">结局</option>
-                      </select>
-                    </label>
+                        <option value="entry"><SfProjectMessage4 id="/source_fd0d4b7258c28a997a702878" /></option>
+                        <option value="scene"><SfProjectMessage4 id="/source_f7031b9aa0db417bd1e4073d" /></option>
+                        <option value="choice"><SfProjectMessage3 id="/source_83d2dd4b164e661254c3c108" /></option>
+                        <option value="ending"><SfProjectMessage4 id="/source_6027805e45610d31237e5689" /></option>
+                      </select>)}} /></label>
                   </div>
-                  <h4>对白与叙述</h4>
+                  <h4><SfProjectMessage id="/source_7de2b05590da4f6f4ae3f472" /></h4>
                   {beats.map((b) => (
                     <div className="avg-editor-card" key={b.beatKey}>
-                      <label>
-                        类型
-                        <select
+                      <label><SfProjectMessage id="/source_c9271bfa6239ff82c8189776" params={{p0: (<select
                           value={b.kind}
                           onChange={(e) =>
                             change((n) => {
@@ -429,24 +440,23 @@ export default function BuildInspector({
                           }
                         >
                           {[
-                            ["narration", "旁白"],
-                            ["dialogue", "对白"],
-                            ["action", "动作"],
-                            ["system", "提示"],
+                            ["narration", sfDisplayCopy.text("/source_d7ccc83c58b44901a7d25417")],
+                            ["dialogue", sfDisplayCopy.text("/source_0997958e9b89e4d258c19c3b")],
+                            ["action", sfDisplayCopy.text("/source_a49a9c5f38692f1d881fa86b")],
+                            ["system", sfDisplayCopy.text("/source_f56c6c82203b33f632fb357d")],
                           ].map(([id, label]) => (
                             <option key={id} value={id}>
                               {label}
                             </option>
                           ))}
-                        </select>
-                      </label>
-                      {field("说话角色标识", b.speakerKey ?? "", (n, v) => {
+                        </select>)}} /></label>
+                      {field(getSfPanelCopy().text("/source_83ccb2a9c2cd0677f902ffdd"), b.speakerKey ?? "", (n, v) => {
                         n.narrative.beats.find(
                           (x) => x.beatKey === b.beatKey,
                         )!.speakerKey = v || null;
                       })}
                       {field(
-                        "内容",
+                        getSfPanelCopy().text("/source_cf6517e8dfd9805afe38ee99"),
                         b.text,
                         (n, v) => {
                           n.narrative.beats.find(
@@ -475,8 +485,7 @@ export default function BuildInspector({
                             })
                           }
                         >
-                          上移
-                        </button>
+                          <SfProjectMessage3 id="/source_745bd6895cdf24e0d5d4cf03" /></button>
                         <button
                           className="lf-action"
                           onClick={() =>
@@ -492,8 +501,7 @@ export default function BuildInspector({
                             })
                           }
                         >
-                          删除此段及其演出
-                        </button>
+                          <SfProjectMessage id="/source_e8d0a5960937203d1603cf32" /></button>
                       </div>
                     </div>
                   ))}
@@ -506,27 +514,24 @@ export default function BuildInspector({
                           nodeKey: selected,
                           kind: "narration",
                           speakerKey: null,
-                          text: "新段落",
+                          text: getSfPanelCopy().text("/source_fcb6854858a5c42fc3c42f3c"),
                           order: beats.length,
                         }),
                       )
                     }
                   >
-                    添加对白／旁白
-                  </button>
-                  <h4>分支选择</h4>
+                    <SfProjectMessage id="/source_903ff2222d63f949d372847b" /></button>
+                  <h4><SfProjectMessage id="/source_0d089dcbeeedd97e756c5b2e" /></h4>
                   {pkg.narrative.choices
                     .filter((c) => c.sourceNodeKey === selected)
                     .map((c) => (
                       <div className="avg-editor-card" key={c.choiceKey}>
-                        {field("选择文字", c.text, (n, v) => {
+                        {field(getSfPanelCopy().text("/source_409a5ada264d3d3bf647fa9d"), c.text, (n, v) => {
                           n.narrative.choices.find(
                             (x) => x.choiceKey === c.choiceKey,
                           )!.text = v;
                         })}
-                        <label>
-                          前往节点
-                          <select
+                        <label><SfProjectMessage id="/source_53cc6973e957521f70278fc9" params={{p0: (<select
                             value={c.targetNodeKey}
                             onChange={(e) =>
                               change((n) => {
@@ -554,10 +559,9 @@ export default function BuildInspector({
                                 {n.title}
                               </option>
                             ))}
-                          </select>
-                        </label>
+                          </select>)}} /></label>
                         <details>
-                          <summary>高级条件与变量效果</summary>
+                          <summary><SfProjectMessage id="/source_95ed028f53d8b55298341805" /></summary>
                           {(
                             [
                               "displayConditionJson",
@@ -569,10 +573,10 @@ export default function BuildInspector({
                               key={key}
                               label={
                                 key === "effectsJson"
-                                  ? "选择产生的效果"
+                                  ? getSfPanelCopy().text("/source_b0ea0a73996b176349115fee")
                                   : key === "displayConditionJson"
-                                    ? "显示条件"
-                                    : "可选条件"
+                                    ? getSfPanelCopy().text("/source_d9aa650f3fcd4dce275e5926")
+                                    : getSfPanelCopy().text("/source_8e62706be45c991e7913bf07")
                               }
                               value={JSON.parse(c[key])}
                               onChange={(v) =>
@@ -604,8 +608,7 @@ export default function BuildInspector({
                             })
                           }
                         >
-                          删除选择
-                        </button>
+                          <SfProjectMessage id="/source_b827e9bb8a6819d4870ebbb2" /></button>
                       </div>
                     ))}
                   <button
@@ -618,7 +621,7 @@ export default function BuildInspector({
                         n.narrative.choices.push({
                           choiceKey: `choice.${crypto.randomUUID()}`,
                           sourceNodeKey: selected,
-                          text: "新的选择",
+                          text: getSfPanelCopy().text("/source_2af69e27252525a6747941f2"),
                           description: "",
                           unavailableReason: "",
                           targetNodeKey: target,
@@ -636,12 +639,11 @@ export default function BuildInspector({
                       })
                     }
                   >
-                    添加选择
-                  </button>
+                    <SfProjectMessage id="/source_520c4de43589cd6f9ccacb61" /></button>
                   <details>
-                    <summary>场景进入条件与效果</summary>
+                    <summary><SfProjectMessage id="/source_4f4db8c9daa75090a8cf107a" /></summary>
                     <JsonField
-                      label="进入条件"
+                      label={sfProjectCopy2.text("/source_7fd9d1d65fa8772cd61049c1")}
                       value={JSON.parse(node.conditionJson)}
                       onChange={(v) =>
                         change((n) => {
@@ -652,7 +654,7 @@ export default function BuildInspector({
                       }
                     />
                     <JsonField
-                      label="进入效果"
+                      label={sfProjectCopy.text("/source_08812ae92a5a17ebf7240e90")}
                       value={JSON.parse(node.effectsJson)}
                       onChange={(v) =>
                         change((n) => {
@@ -668,12 +670,11 @@ export default function BuildInspector({
             </>
           ) : page === "variables" ? (
             <>
-              <h4>初始变量</h4>
+              <h4><SfProjectMessage id="/source_e755ae170b3ae52c6e4e4c49" /></h4>
               <p>
-                变量名称需与分支条件中的名称一致。系统初始标记由运行包保留，新增作者变量时使用独立名称。
-              </p>
+                <SfProjectMessage id="/source_85e0a04d2ef67d816c549a06" /></p>
               <JsonField
-                label="初始状态"
+                label={sfProjectCopy.text("/source_599abc8c577a9f3835930cdd")}
                 value={pkg.definition.initialVariables}
                 onChange={(v) =>
                   change((n) => {
@@ -684,7 +685,7 @@ export default function BuildInspector({
                   })
                 }
               />
-              <h4>全部结局</h4>
+              <h4><SfProjectMessage id="/source_49ef79922bc85bdbb3fef9c1" /></h4>
               {pkg.narrative.nodes
                 .filter((n) => n.kind === "ending")
                 .map((n) => (
@@ -692,7 +693,7 @@ export default function BuildInspector({
                     <h4>{n.title}</h4>
                     <p>{n.summary}</p>
                     <JsonField
-                      label="结局条件"
+                      label={sfProjectCopy.text("/source_3b05b02230aa739ce8a33e69")}
                       value={JSON.parse(n.conditionJson)}
                       onChange={(v) =>
                         change((p) => {
@@ -708,14 +709,11 @@ export default function BuildInspector({
           ) : page === "audio" ? (
             <>
               <p>
-                每条演出绑定具体对白，按阶段和顺序执行。等待时长会实际控制推进。
-              </p>
+                <SfProjectMessage id="/source_6f216da978cb7dc2784ca4e1" /></p>
               {(pkg.presentation?.cues ?? []).map((c) => (
                 <article className="avg-editor-card" key={c.cueKey}>
                   <div className="avg-form">
-                    <label>
-                      绑定对白
-                      <select
+                    <label><SfProjectMessage id="/source_a5321d727a162f35f52039ee" params={{p0: (<select
                         value={c.beatKey}
                         onChange={(e) =>
                           patchCue(c.cueKey, { beatKey: e.target.value })
@@ -726,11 +724,8 @@ export default function BuildInspector({
                             {b.text.slice(0, 45)}
                           </option>
                         ))}
-                      </select>
-                    </label>
-                    <label>
-                      演出类型
-                      <select
+                      </select>)}} /></label>
+                    <label><SfProjectMessage id="/source_a84f8d38e4f5e9ee06ab3747" params={{p0: (<select
                         value={c.type}
                         onChange={(e) =>
                           patchCue(c.cueKey, {
@@ -743,11 +738,8 @@ export default function BuildInspector({
                             {CUES[k]}
                           </option>
                         ))}
-                      </select>
-                    </label>
-                    <label>
-                      时机
-                      <select
+                      </select>)}} /></label>
+                    <label><SfProjectMessage id="/source_29e1983a952f213570f2247f" params={{p0: (<select
                         value={c.phase}
                         onChange={(e) =>
                           patchCue(c.cueKey, {
@@ -756,14 +748,11 @@ export default function BuildInspector({
                           })
                         }
                       >
-                        <option value="before">对白前</option>
-                        <option value="during">对白中</option>
-                        <option value="after">对白后</option>
-                      </select>
-                    </label>
-                    <label>
-                      素材
-                      <select
+                        <option value="before"><SfProjectMessage id="/source_c21d609ce775227f1833c338" /></option>
+                        <option value="during"><SfProjectMessage id="/source_5479583c4936abdd218a12a6" /></option>
+                        <option value="after"><SfProjectMessage id="/source_68389daf088e386fdc9e934f" /></option>
+                      </select>)}} /></label>
+                    <label><SfProjectMessage id="/source_076f2c266c4d695ad59a8512" params={{p0: (<select
                         value={c.assetKey ?? ""}
                         onChange={(e) =>
                           patchCue(c.cueKey, {
@@ -771,14 +760,13 @@ export default function BuildInspector({
                           })
                         }
                       >
-                        <option value="">不使用素材</option>
+                        <option value=""><SfProjectMessage id="/source_98578f8fa312e097e2496963" /></option>
                         {pkg.presentation?.assets.map((a) => (
                           <option key={a.assetKey} value={a.assetKey}>
                             {a.name}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </select>)}} /></label>
                     {(
                       [
                         "durationMs",
@@ -793,13 +781,13 @@ export default function BuildInspector({
                       <label key={k}>
                         {
                           {
-                            durationMs: "时长（毫秒）",
-                            order: "顺序",
-                            volume: "音量（0～1）",
-                            x: "水平位置",
-                            y: "垂直位置",
-                            scale: "缩放",
-                            opacity: "透明度",
+                            durationMs: sfDisplayCopy.text("/source_3b3fb27b3e906217b055162c"),
+                            order: sfDisplayCopy.text("/source_da9f12481a07718a31ec49b6"),
+                            volume: sfDisplayCopy.text("/source_76010db93354af448aaafcdf"),
+                            x: sfDisplayCopy.text("/source_5484805add5582525620268f"),
+                            y: sfDisplayCopy.text("/source_985aade0a01364fde717c98e"),
+                            scale: sfDisplayCopy.text("/source_1fd21313f7e163181d56bc85"),
+                            opacity: sfDisplayCopy.text("/source_05f1293993aea38ab788d0bd"),
                           }[k]
                         }
                         <input
@@ -822,10 +810,10 @@ export default function BuildInspector({
                         <label key={k}>
                           {
                             {
-                              actorKey: "角色标识",
-                              slot: "位置／音频通道",
-                              tone: "色调／效果名称",
-                              snapshotKey: "舞台快照标识",
+                              actorKey: sfDisplayCopy.text("/source_1bb6ba42be2d6b43d9ca5e9d"),
+                              slot: sfDisplayCopy.text("/source_d435d94cc62b3175dffb4bf0"),
+                              tone: sfDisplayCopy.text("/source_46828786b47fd7f5c0d33897"),
+                              snapshotKey: sfDisplayCopy.text("/source_951e6af4ee3697a15b19e750"),
                             }[k]
                           }
                           <input
@@ -839,16 +827,13 @@ export default function BuildInspector({
                         </label>
                       ),
                     )}
-                    <label>
-                      循环播放
-                      <input
+                    <label><SfProjectMessage id="/source_7a84dd347c7b85f2a0289ad4" params={{p0: (<input
                         type="checkbox"
                         checked={c.loop ?? false}
                         onChange={(e) =>
                           patchCue(c.cueKey, { loop: e.target.checked })
                         }
-                      />
-                    </label>
+                      />)}} /></label>
                   </div>
                   <button
                     className="lf-action"
@@ -861,8 +846,7 @@ export default function BuildInspector({
                       })
                     }
                   >
-                    删除演出
-                  </button>
+                    <SfProjectMessage id="/source_49b35a488e151886b72dd0d3" /></button>
                 </article>
               ))}
               <button
@@ -883,8 +867,7 @@ export default function BuildInspector({
                   })
                 }
               >
-                添加演出
-              </button>
+                <SfProjectMessage id="/source_ea140c646516c683017fb977" /></button>
             </>
           ) : (
             <>
@@ -902,19 +885,19 @@ export default function BuildInspector({
                           <audio src={urls[a.assetKey]} controls />
                         )
                       ) : (
-                        <p>素材已登记，预览需重新读取</p>
+                        <p><SfProjectMessage id="/source_680b87cfdba87c90721dd924" /></p>
                       )}
                       <h4>{a.name}</h4>
                       <p>
                         {KINDS[a.kind]} · {Math.round(a.byteSize / 1024)} KB
                       </p>
-                      <p>授权：{a.license}</p>
-                      {field("替代文字", a.altText, (n, v) => {
+                      <p><SfProjectMessage id="/source_277c7c21633dbf4989a99f10" params={{p0: (a.license)}} /></p>
+                      {field(getSfPanelCopy().text("/source_44f78ce625aea89b106b3847"), a.altText, (n, v) => {
                         n.presentation!.assets.find(
                           (x) => x.assetKey === a.assetKey,
                         )!.altText = v;
                       })}
-                      {field("角色绑定", a.characterTag, (n, v) => {
+                      {field(getSfPanelCopy().text("/source_e0ef71699723f1c1c24f9aca"), a.characterTag, (n, v) => {
                         n.presentation!.assets.find(
                           (x) => x.assetKey === a.assetKey,
                         )!.characterTag = v;
@@ -923,11 +906,9 @@ export default function BuildInspector({
                   ))}
               </div>
               <article className="avg-editor-card">
-                <h4>导入本作品素材</h4>
+                <h4><SfProjectMessage id="/source_99edab1b8d9a311c5b57ceb6" /></h4>
                 <div className="avg-form">
-                  <label>
-                    素材类别
-                    <select
+                  <label><SfProjectMessage id="/source_50a4aaacf8c7ef9939a7453b" params={{p0: (<select
                       value={uploadKind}
                       onChange={(e) =>
                         setUploadKind(e.target.value as ProductMediaKind)
@@ -938,25 +919,16 @@ export default function BuildInspector({
                           {v}
                         </option>
                       ))}
-                    </select>
-                  </label>
-                  <label>
-                    授权与来源说明
-                    <input
+                    </select>)}} /></label>
+                  <label><SfProjectMessage id="/source_6df3a3461df7875e7ca7105f" params={{p0: (<input
                       value={license}
                       onChange={(e) => setLicense(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    角色标识（立绘／表情必填）
-                    <input
+                    />)}} /></label>
+                  <label><SfProjectMessage id="/source_5f09e472578b677f8c62b3d2" params={{p0: (<input
                       value={character}
                       onChange={(e) => setCharacter(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    选择文件
-                    <input
+                    />)}} /></label>
+                  <label><SfProjectMessage id="/source_1e754382ba59e787304e355e" params={{p0: (<input
                       type="file"
                       disabled={busy || !license.trim()}
                       accept="image/png,image/jpeg,image/webp,audio/mpeg,audio/wav,audio/ogg,audio/mp4"
@@ -965,12 +937,10 @@ export default function BuildInspector({
                         if (f) void upload(f);
                         e.target.value = "";
                       }}
-                    />
-                  </label>
+                    />)}} /></label>
                 </div>
                 <p>
-                  导入后请在「音频与演出」绑定对白和展示时机，再提交新版本。
-                </p>
+                  <SfProjectMessage id="/source_130552501e771079e5a08731" /></p>
               </article>
             </>
           )}

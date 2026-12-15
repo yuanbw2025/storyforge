@@ -1,3 +1,8 @@
+import { prepareMasterGenerationLocale } from "../../../i18n/master-generation"
+import { prepareLocale } from "../../../i18n"
+import { getLang } from "../../../i18n"
+import { formatProjectCopyText as sfMainText, readPreparedProjectCopy } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { captureWorkspaceContentRevisionV1, contentRevisionTableSpecsV1, type WorkspaceContentRevisionVectorV1 } from '../../authoring/content-revision'
 import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
@@ -137,29 +142,35 @@ export async function createLongformBookV1(target: LongformDraftTarget, options:
     const { scope, worldGroupId, conversationId } = target
     const { targetWords, chapterWords, external, lengthPolicy } = options
     if (lengthPolicy !== undefined && (external || !['advisory', 'expand-then-review'].includes(lengthPolicy))) {
-      throw new Error('全书篇幅选项与本次授权不符。')
+      throw new SfProjectCopyError('/source_978c6c3102410ce576ae8b7c', '全书篇幅选项与本次授权不符。')
     }
+    const locale = getLang()
+    await Promise.all([prepareLocale(locale), prepareMasterGenerationLocale(locale)])
     const size = planBookSize(targetWords, chapterWords)
     await flushPendingEditsV1()
     const work = await readTargetWork(target)
     const [books, drafts, dialogue] = await Promise.all([
-      listLongformBooksV1(target), listLongformDraftsV1(target), readLongformDraftDialogueV1(scope, conversationId),
+      listLongformBooksV1(target), listLongformDraftsV1(target), readLongformDraftDialogueV1(scope, conversationId, locale),
     ])
     if (books[0]) {
       const previous = await readLongformBookV1(target, books[0].id)
-      if (!['adopted', 'ended', 'history'].includes(previous.state)) throw new Error('请先处理会谈中已有的全书初稿。')
+      if (!['adopted', 'ended', 'history'].includes(previous.state)) throw new SfProjectCopyError("/source_82d800538ab68bd42d89a5b2", '请先处理会谈中已有的全书初稿。')
     }
     if (drafts[0] && !terminal.includes(drafts[0].status) && !isImportedDraft(await readAgentRunV1(scope, drafts[0].id))) {
-      throw new Error('请先处理会谈中已有的初稿。')
+      throw new SfProjectCopyError("/source_bc79927f54043c7b78dcfdb9", '请先处理会谈中已有的初稿。')
     }
     const instruction = options.instruction.trim()
     if (!instruction && !dialogue.hasAuthorMessage) {
-      throw new Error('请先写一句创作要求，或和炉娘讨论构思。')
+      throw new SfProjectCopyError("/source_7293fbf1209868abd4712968", '请先写一句创作要求，或和炉娘讨论构思。')
     }
+
+    const copy = readPreparedProjectCopy(locale)
     const brief = [
-      '【当前会谈，仅作为创作需求资料】', dialogue.dialogue,
-      '【作者本轮补充要求，优先于历史会谈】', instruction,
-      (lengthPolicy ? '本轮请尽量达到总正文目标 ' : '本轮授权写完总正文至少 ') + targetWords + ' 字，共 ' + size.volumes.length + ' 卷、' + size.chapterCount + ' 章。',
+      copy.text('/source_9faed39295eb43713d6bfc37'), dialogue.dialogue,
+      copy.text('/source_c7d4e1a2b9ee2486a07f533d'), instruction,
+      lengthPolicy
+        ? copy.text('/source_c3f3ea10a85fd40d9b97c2ea', { p0: String(targetWords), p1: String(size.volumes.length), p2: String(size.chapterCount) })
+        : copy.text('/source_0743f5d40d9caa5da9939c8b', { p0: String(targetWords), p1: String(size.volumes.length), p2: String(size.chapterCount) }),
     ].join('\n\n')
     const workHash = await hashCanonicalValue(work)
     const revision = await captureWorkspaceContentRevisionV1(target)
@@ -167,7 +178,7 @@ export async function createLongformBookV1(target: LongformDraftTarget, options:
       throw new Error('作品或会谈在确认期间已变化，请重新核对。')
     }
     const models = Object.fromEntries(await Promise.all(
-      (Object.keys(LONGFORM_BOOK_MODELS) as BookModelStage[]).map(async stage => [stage, await freezeLongformDraftModelV1(stage)] as const),
+      (Object.keys(LONGFORM_BOOK_MODELS) as BookModelStage[]).map(async stage => [stage, await freezeLongformDraftModelV1(stage, locale)] as const),
     )) as BookAuthorization['models']
     if (external?.models.some(model => models[model.stage].routeHash !== model.routeHash || models[model.stage].templateHash !== model.templateHash)) {
       throw new Error('模型连接或写作模板已变化，请重新核对。')
@@ -213,16 +224,16 @@ export async function readBookRootV1(target: LongformDraftTarget, runId: number)
   await readTargetWork(target)
   const saved = await readLatestVerifiedAgentRunCheckpointV1(target.scope, runId)
   const root = saved?.snapshot ?? await readAgentRunV1(target.scope, runId)
-  if (root.contract.objective !== BOOK_OBJECTIVE || !belongsToBookTarget(root, target)) throw new Error('该全书初稿不属于当前会谈。')
+  if (root.contract.objective !== BOOK_OBJECTIVE || !belongsToBookTarget(root, target)) throw new SfProjectCopyError("/source_24c3329f572ede5182fd5f09", '该全书初稿不属于当前会谈。')
   if (!saved) {
-    if (Object.keys(root.projection.steps).length) throw new Error('全书初稿缺少启动检查点。')
+    if (Object.keys(root.projection.steps).length) throw new SfProjectCopyError("/source_b9218cca688afd1d05aa11f3", '全书初稿缺少启动检查点。')
     return { root, setup: null }
   }
   const { authorization } = saved.resumePayload as { authorization?: BookAuthorization }
   if (!authorization && root.projection.state === 'cancelled' && !Object.keys(root.projection.steps).length) return { root, setup: null }
   if (!authorization || authorization.version !== 2 || typeof authorization.brief !== 'string'
     || (authorization.lengthPolicy !== undefined && !['advisory', 'expand-then-review'].includes(authorization.lengthPolicy))
-    || await hashCanonicalValue(authorization) !== root.contract.runtimeBindingHash) throw new Error('全书写作授权无效。')
+    || await hashCanonicalValue(authorization) !== root.contract.runtimeBindingHash) throw new SfProjectCopyError("/source_152c24f224d4a8280ebb1b8e", '全书写作授权无效。')
   const size = planBookSize(authorization.targetWords, authorization.chapterWords)
   return { root, setup: { authorization, size, local: matchesAuthorization(authorization, target) && !isImportedDraft(root) } }
 }
@@ -242,7 +253,7 @@ export type BookDesign = Awaited<ReturnType<typeof readBookDesignV1>>
 
 export async function readBookVolumeRunV1(target: LongformDraftTarget, root: AgentRunSnapshotV1, index: number) {
   const child = await readAgentRunChildV1({ scope: target.scope, parentRunId: root.run.id, relation: volumeRelation(index) })
-  if (child && !belongsToBookTarget(child, target)) throw new Error('分卷写作记录的会谈来源不匹配。')
+  if (child && !belongsToBookTarget(child, target)) throw new SfProjectCopyError("/source_344fab16e26fb2e1c23ababa", '分卷写作记录的会谈来源不匹配。')
   return child
 }
 
@@ -251,7 +262,7 @@ export async function createBookVolumeRunV1(
   assertAuthority?: BookCommitAuthority['assertAuthority'],
 ) {
   const receiptHash = root.projection.terminalReceiptHash
-  if (!receiptHash || !design.volumesStep || !root.contract.runtimeBindingHash) throw new Error('全书规划尚未验证。')
+  if (!receiptHash || !design.volumesStep || !root.contract.runtimeBindingHash) throw new SfProjectCopyError("/source_d6b2f15ab828506e59925e93", '全书规划尚未验证。')
   const lineage = { parent: { runId: root.run.id, receiptHash, relation: volumeRelation(index), artifactHash: design.volumesStep.hash } }
   const steps: Parameters<typeof bookContract>[2] = [{ id: BOOK_OUTLINE_STEP, stage: 'outline' }]
   for (const { number } of size.volumes[index]) {
@@ -275,7 +286,7 @@ export async function createBookVolumeRunV1(
 export async function ensureBookVolumeCheckpointV1(target: LongformDraftTarget, snapshot: AgentRunSnapshotV1, rootRunId: number, index: number,
   assertAuthority?: BookCommitAuthority['assertAuthority']) {
   if (snapshot.projection.lastCheckpointHash) return snapshot
-  if (snapshot.projection.state !== 'planned') throw new Error('分卷写作缺少授权检查点。')
+  if (snapshot.projection.state !== 'planned') throw new SfProjectCopyError("/source_4b2164eb9211425c0fa1b234", '分卷写作缺少授权检查点。')
   return (await createAgentRunCheckpointV1({
     scope: target.scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
     resumePayload: { portable: false, rootRunId, index }, assertCommitAuthority: assertAuthority,
@@ -347,7 +358,7 @@ export async function readBookContentV1(target: LongformDraftTarget, root: Agent
     const parent = snapshot.contract.lineage?.parent
     if (setup.local && !isImportedDraft(snapshot)
       && (parent?.artifactHash !== design.volumesStep?.hash || parent?.receiptHash !== root.projection.terminalReceiptHash)) {
-      throw new Error('分卷与原全书规划证据不匹配。')
+      throw new SfProjectCopyError("/source_c45e9445e165684622585bfd", '分卷与原全书规划证据不匹配。')
     }
     volumes.push({ snapshot, content: await readBookVolumeV1(snapshot, size, names, setup.authorization.lengthPolicy) })
   }
@@ -359,13 +370,13 @@ export async function certifyBookContentV1(content: BookContent, setup: BookSetu
   const steps = [content.design.foundationStep, content.design.volumesStep]
   let wordCount = 0
   for (const [index, { content: volume }] of content.volumes.entries()) {
-    if (volume.written.length !== setup.size.volumes[index].length) throw new Error('还有章节未通过正文和交接验证。')
+    if (volume.written.length !== setup.size.volumes[index].length) throw new SfProjectCopyError("/source_fc34df0d385b944df30bf673", '还有章节未通过正文和交接验证。')
     steps.push(volume.outlineStep, ...volume.written.flatMap(chapter => [chapter.prose, chapter.memoryStep]))
     wordCount += volume.written.reduce((total, chapter) => total + chapter.words, 0)
   }
   if (steps.some(step => !step) || content.volumes.length !== setup.size.volumes.length
     || (!setup.authorization.lengthPolicy && wordCount < setup.authorization.targetWords)) {
-    throw new Error('全书初稿尚未写完，或已保存的字数未达到授权目标。')
+    throw new SfProjectCopyError("/source_a4b1e18f2c9b90b2593de632", '全书初稿尚未写完，或已保存的字数未达到授权目标。')
   }
   const candidates = steps as BookStep[]
   const hash = await hashCanonicalValue({ wordCount, candidateHashes: candidates.map(step => step.hash) })
@@ -390,8 +401,8 @@ export async function inspectLongformBookV1(target: LongformDraftTarget, runId: 
   const { root, setup } = saved ?? await readBookRootV1(target, runId)
   if (!setup) {
     const view: LongformBookView = {
-      runId, title: '炉娘全书初稿', chapterCount: 0, chapters: [], targetWords: 0, savedWords: 0, completedChapters: 0, volumeCount: 0,
-      state: root.projection.state === 'cancelled' ? 'ended' : 'unresolved', notice: '启动未完成，可结束任务后重新开始。',
+      runId, title: sfMainText(getLang(), "/source_bbffd52b49043bfa02bbafad", "炉娘全书初稿"), chapterCount: 0, chapters: [], targetWords: 0, savedWords: 0, completedChapters: 0, volumeCount: 0,
+      state: root.projection.state === 'cancelled' ? 'ended' : 'unresolved', notice: sfMainText(getLang(), '/source_7e76ea603d3881633d138719', '启动未完成，可结束任务后重新开始。'),
     }
     return { root, setup, view, sections: [root], current: root, revision: await bookRevisionV1(root, root) }
   }
@@ -413,17 +424,26 @@ export async function inspectLongformBookV1(target: LongformDraftTarget, runId: 
   const savedWords = written.reduce((sum, chapter) => sum + chapter.words, 0)
   const shortChapters = written.filter(chapter => chapter.words < chapter.minWords).length
   const gap = setup.authorization.targetWords - savedWords
-  const lengthNotice = shortChapters && (state === 'review' || state === 'adopted')
-    ? `${shortChapters} 章未达到各章目标。${gap > 0 ? '全书比目标少 ' + gap + ' 字。' : ''}${state === 'review' ? '可按当前篇幅采纳，之后逐章补写。' : '已按实际字数保存。'}`
-    : undefined
+  const locale = getLang()
+  let lengthNotice: string | undefined
+  if (shortChapters && (state === 'review' || state === 'adopted')) {
+    const lengthCopy = readPreparedProjectCopy(locale)
+    lengthNotice = [
+      lengthCopy.text('/source_e82a5d2a7f4fec7756fc3342', { p0: String(shortChapters) }),
+      gap > 0 && lengthCopy.text('/source_c0acffb9b759a98722c01333', { p0: String(gap) }),
+      state === 'review'
+        ? lengthCopy.text('/source_9e584b88c746e085ced183b8')
+        : lengthCopy.text('/source_fb1a39258881522f3df8d0c3'),
+    ].filter(Boolean).join(locale === 'zh-CN' ? '' : ' ')
+  }
   const view: LongformBookView = {
-    runId, title: design.foundation?.title || '炉娘全书初稿', chapterCount: setup.size.chapterCount, state,
+    runId, title: design.foundation?.title || sfMainText(getLang(), "/source_bbffd52b49043bfa02bbafad", "炉娘全书初稿"), chapterCount: setup.size.chapterCount, state,
     targetWords: setup.authorization.targetWords, volumeCount: setup.size.volumes.length,
     completedChapters: written.length, savedWords, ...(lengthNotice && { notice: lengthNotice }),
     chapters: [...written, ...(partial ? [partial] : [])].map(chapter => ({ title: chapter.plan.title, text: chapter.prose.text })),
     design, outlines: volumes.map(volume => volume.content.outline),
     ...(state === 'review' ? { candidateHash: current.projection.steps[BOOK_REVIEW_STEP]?.candidateHash } : {}),
-    ...(state === 'paused' || state === 'unresolved' ? { notice: paused?.reason ?? '浏览器关闭前的模型请求结果未知，已保存的部分仍可查看。' } : {}),
+    ...(state === 'paused' || state === 'unresolved' ? { notice: paused?.reason ?? sfMainText(getLang(), '/source_6701e921a69e0f04da124a23', '浏览器关闭前的模型请求结果未知，已保存的部分仍可查看。') } : {}),
   }
   return { root, setup, view, sections: [root, ...volumes.map(volume => volume.snapshot)], current, revision: await bookRevisionV1(root, current) }
 }
@@ -483,7 +503,7 @@ export async function verifyBookSectionV1(
   return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async transaction => {
     await assertAuthority?.(transaction)
     const current = await readVerifiedAgentRunInTransactionV1(target.scope, snapshot.run.id)
-    if (snapshot.projection.lastSequence !== current.projection.lastSequence) throw new Error('本卷写作状态已变化。')
+    if (snapshot.projection.lastSequence !== current.projection.lastSequence) throw new SfProjectCopyError("/source_e3a09af616009b27d01a6166", '本卷写作状态已变化。')
     const result = await acceptBookReceiptInTransactionV1(target, current, candidates, postStateHash, resumePayload)
     await assertAuthority?.(transaction)
     return result
@@ -497,7 +517,7 @@ export async function endLongformBookV1(target: LongformDraftTarget, runId: numb
       throw new Error('全书初稿状态已改变，请刷新。')
     }
     await authority?.assertAuthority()
-    if (setup && !setup.local || isImportedDraft(root)) throw new Error('该历史初稿没有本机执行授权。')
+    if (setup && !setup.local || isImportedDraft(root)) throw new SfProjectCopyError("/source_fe42e0964e0b6a278c5f3b24", '该历史初稿没有本机执行授权。')
     let snapshot = root
     if (root.projection.state === 'completed' && setup) {
       const { design, volumes } = await readBookContentV1(target, root, setup)
@@ -513,7 +533,7 @@ export async function endLongformBookV1(target: LongformDraftTarget, runId: numb
     return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async transaction => {
       await authority?.assertAuthority(transaction)
       let current = await readVerifiedAgentRunInTransactionV1(target.scope, currentId)
-      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new Error('初稿任务状态已变化，请刷新。')
+      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError("/source_edcd216c2d18f10ad4e564d8", '初稿任务状态已变化，请刷新。')
       const review = current.projection.steps[BOOK_REVIEW_STEP]
       if (current.projection.state === 'awaiting_confirmation' && review?.candidateHash) {
         current = await appendLongformDraftEventInTransactionV1(target, current, 'confirmation.recorded',

@@ -1,6 +1,7 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Product-owned deterministic runtime commands: adventure. */
 import type { Transaction } from "dexie";
-import { adventureNarrativeActionContext, availableAdventureActions, applyAdventureEffects, adventureEffectiveAbilityValue, adventureNarrativeProjection, adventureProgressionLevel } from "./runtime";
+import { adventureNarrativeActionContext, describeAdventureActionsV1, applyAdventureEffects, adventureEffectiveAbilityValue, adventureNarrativeProjection, adventureProgressionLevel } from "./runtime";
 import { db } from "../db/schema";
 import { applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, commitNarrativeChoice, commitNarrativeChoiceWithStateV1, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readNarrativeChoiceThroughSequenceV1, readProductRuntimeState, readSessionEvents, replayProductRuntimeEvents, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
 import { buildProductRuntimeDiceResolutionV1, parseProductRuntimeDiceExpressionV1 } from "../product/runtime-dice";
@@ -42,21 +43,21 @@ export async function commitAdventureNarrativeChoice(input: {
 }, authority?: AdventureCommitAuthorityV1 & { baseSequence: number; baseStateHash: string }): Promise<ProductRuntimeEvent> {
   const choiceKey = input.choiceKey.trim();
   if (!choiceKey)
-    throw new Error("[adventure] Narrative Choice key 不能为空。");
+    throw new SfProjectCopyError("/source_1f6dfdd52da3f70cec7eb577", "[adventure] Narrative Choice key 不能为空。");
   const session = await db.productRuntimeSessions.get(input.sessionId);
   if (
     !session ||
     (session.kind !== "text-adventure" && session.kind !== "text-open-world") ||
     (session.productReleaseId == null && session.productBuildId == null)
   ) {
-    throw new Error("[adventure] 正式文字冒险实例不存在。");
+    throw new SfProjectCopyError("/source_e0d822b19c8ba8a988454156", "[adventure] 正式文字冒险实例不存在。");
   }
   const frozen = await verifyFormalRuntimeSourceV1(session, [
     "text-adventure",
     "text-open-world",
   ]);
   if (!frozen.runtimePackage.adventure) {
-    throw new Error("[adventure] 冻结 Product RuntimePackage 缺少冒险模块。");
+    throw new SfProjectCopyError("/source_dac267d37aad1e1fe9839e95", "[adventure] 冻结 Product RuntimePackage 缺少冒险模块。");
   }
   const bridgeChoiceCommandId = adventureNarrativeChoiceCommandId(
     session.id!,
@@ -82,13 +83,13 @@ export async function commitAdventureNarrativeChoice(input: {
       );
     });
     if (prior) return prior;
-    throw new Error("[adventure] Narrative Choice 不属于当前节点。");
+    throw new SfProjectCopyError("/source_c595c54ea8697b39fe3527d8", "[adventure] Narrative Choice 不属于当前节点。");
   }
   const actionTags = choice.tags.filter((tag) =>
     tag.startsWith("adventure-action:"),
   );
   if (actionTags.length > 1)
-    throw new Error("[adventure] Narrative Choice 只能绑定一个公共行动。");
+    throw new SfProjectCopyError("/source_1aa1a372e98d811d5ec64899", "[adventure] Narrative Choice 只能绑定一个公共行动。");
   const choiceCommandId =
     actionTags.length === 1 && !authority
       ? bridgeChoiceCommandId
@@ -102,9 +103,7 @@ export async function commitAdventureNarrativeChoice(input: {
       priorChoice.type !== "narrative.choice.committed" ||
       payload.choiceKey !== choiceKey
     ) {
-      throw new Error(
-        "[adventure] Narrative Choice commandId 已被不同命令使用。",
-      );
+      throw new SfProjectCopyError("/source_e73de0194a4ba71d2aeb4a6f", "[adventure] Narrative Choice commandId 已被不同命令使用。");
     }
     return priorChoice;
   }
@@ -115,9 +114,7 @@ export async function commitAdventureNarrativeChoice(input: {
       (item) => item.key === actionKey,
     );
     if (!action || action.narrativeChoiceKey !== choiceKey) {
-      throw new Error(
-        "[adventure] Narrative Choice 没有有效的冻结公共行动绑定。",
-      );
+      throw new SfProjectCopyError("/source_21f88f01e94aa4c89d1d13a6", "[adventure] Narrative Choice 没有有效的冻结公共行动绑定。");
     }
     const actionCommandId = adventureNarrativeActionCommandId(
       session.id!,
@@ -250,7 +247,7 @@ async function buildAdventureInteractionStateHashes(input: {
   const binding = input.action.interaction;
   const interaction = input.state.interaction;
   if (!binding || !interaction)
-    throw new Error("[adventure] talk 行动缺少共享角色互动状态。");
+    throw new SfProjectCopyError("/source_97ef13b8c0d1923514b52e20", "[adventure] talk 行动缺少共享角色互动状态。");
   const scene = interaction.sceneTemplates.find(
     (item) => item.sceneKey === binding.sceneKey,
   );
@@ -258,7 +255,7 @@ async function buildAdventureInteractionStateHashes(input: {
     (item) => item.ruleKey === binding.ruleKey,
   );
   if (!scene || !rule)
-    throw new Error("[adventure] talk 行动的冻结互动绑定无效。");
+    throw new SfProjectCopyError("/source_182eb14d6cbc1dfb835eac1d", "[adventure] talk 行动的冻结互动绑定无效。");
   let projected = structuredClone(input.state);
   const sceneId = `scene:${binding.sceneKey}:${projected.lastSequence + 1}`;
   const descriptors: Array<{
@@ -326,19 +323,19 @@ export function adventureSkillAllocationValues(
 ) {
   const ability = content.abilities.find(item => item.key === abilityKey);
   if (!ability || ability.role !== 'skill') {
-    throw new Error('[adventure] 只能把技能点分配给冻结的技能。');
+    throw new SfProjectCopyError("/source_3dcdaa7e438ffa97ad039b7b", '[adventure] 只能把技能点分配给冻结的技能。');
   }
   const skillPointResourceKey = content.progression.skillPointResourceKey;
   const skillPointResource = content.resources.find(item => item.key === skillPointResourceKey);
   const skillPointsBefore = state.resources[skillPointResourceKey];
   const abilityBefore = state.abilities[abilityKey];
   if (!skillPointResource || skillPointsBefore == null || abilityBefore == null) {
-    throw new Error('[adventure] 成长状态与冻结内容不一致。');
+    throw new SfProjectCopyError("/source_b56f4b604f488c4bb6c8d037", '[adventure] 成长状态与冻结内容不一致。');
   }
   if (skillPointsBefore - 1 < skillPointResource.minimum) {
-    throw new Error('[adventure] 没有可用技能点。');
+    throw new SfProjectCopyError("/source_3783bb40fdbedb90b705b59e", '[adventure] 没有可用技能点。');
   }
-  if (abilityBefore >= ability.maximum) throw new Error(`[adventure] ${ability.title}已经达到上限。`);
+  if (abilityBefore >= ability.maximum) throw ((sfErrorP05) => new SfProjectCopyError("/source_303a9041740413a955efbd39", `[adventure] ${sfErrorP05}已经达到上限。`, {p0: sfErrorP05}))(`${(ability.title)}`);
   return {
     abilityKey,
     skillPointResourceKey,
@@ -364,7 +361,7 @@ function priorAdventureSkillAllocation(
     || prior.baseSequence !== input.baseSequence
     || prior.baseStateHash !== input.baseStateHash
   ) {
-    throw new Error('[adventure] commandId 已被不同命令使用。');
+    throw new SfProjectCopyError("/source_cd8b909aef64ae880cc41ecc", '[adventure] commandId 已被不同命令使用。');
   }
   return prior;
 }
@@ -380,17 +377,17 @@ export async function allocateAdventureSkillPoint(
 ): Promise<ProductRuntimeEvent> {
   const commandId = normalizeCommandId(input.commandId);
   const abilityKey = input.abilityKey.trim();
-  if (!abilityKey || abilityKey.length > 160) throw new Error('[adventure] 技能 key 无效。');
+  if (!abilityKey || abilityKey.length > 160) throw new SfProjectCopyError("/source_e946854088246c881ec52d7b", '[adventure] 技能 key 无效。');
   if (!Number.isInteger(input.baseSequence) || input.baseSequence < 0) {
-    throw new Error('[adventure] baseSequence 无效。');
+    throw new SfProjectCopyError("/source_f0570d6caafb2257b03a2deb", '[adventure] baseSequence 无效。');
   }
   if (!/^[a-f0-9]{64}$/.test(input.baseStateHash)) {
-    throw new Error('[adventure] baseStateHash 无效。');
+    throw new SfProjectCopyError("/source_89f699029f8d8a47ded64cee", '[adventure] baseStateHash 无效。');
   }
   const previewSession = await db.productRuntimeSessions.get(input.sessionId);
   if (!previewSession || previewSession.kind !== 'text-adventure'
     || (previewSession.productReleaseId == null && previewSession.productBuildId == null)) {
-    throw new Error('[adventure] 正式文字冒险实例不存在。');
+    throw new SfProjectCopyError("/source_e0d822b19c8ba8a988454156", '[adventure] 正式文字冒险实例不存在。');
   }
   const [previewEvents, frozen] = await Promise.all([
     readSessionEvents(previewSession),
@@ -399,17 +396,17 @@ export async function allocateAdventureSkillPoint(
   const previewPrior = priorAdventureSkillAllocation(previewEvents, input, commandId, abilityKey);
   if (previewPrior) return previewPrior;
   const content = frozen.runtimePackage.adventure;
-  if (!content || content.version !== 2) throw new Error('[adventure] 冻结内容不支持技能点成长。');
+  if (!content || content.version !== 2) throw new SfProjectCopyError("/source_8f8812c3f886084bbf4e9fe8", '[adventure] 冻结内容不支持技能点成长。');
   const previewState = replayProductRuntimeEvents(
     parseProductRuntimeState(previewSession.initialStateJson),
     previewEvents,
   );
   const previewStateHash = await hashStateJson(JSON.stringify(previewState));
   if (!previewState.adventure || previewState.adventure.contentHash !== frozen.packageHash) {
-    throw new Error('[adventure] 实例 Product Release/Build 绑定无效。');
+    throw new SfProjectCopyError("/source_8f4a735d686dfc9236afde22", '[adventure] 实例 Product Release/Build 绑定无效。');
   }
   if (previewState.lastSequence !== input.baseSequence || previewStateHash !== input.baseStateHash) {
-    throw new Error('[adventure] 冒险状态已变化，请刷新后重试。');
+    throw new SfProjectCopyError("/source_7a97557c716444c50c3d3b22", '[adventure] 冒险状态已变化，请刷新后重试。');
   }
   adventureSkillAllocationValues(content, previewState.adventure, abilityKey);
 
@@ -430,23 +427,23 @@ export async function allocateAdventureSkillPoint(
       const session = await sessions.get(input.sessionId);
       if (!session || session.kind !== 'text-adventure'
         || (session.productReleaseId == null && session.productBuildId == null)) {
-        throw new Error('[adventure] 正式文字冒险实例不存在。');
+        throw new SfProjectCopyError("/source_e0d822b19c8ba8a988454156", '[adventure] 正式文字冒险实例不存在。');
       }
       await assertFormalRuntimeSourceUnchangedV1({ previewSession, session, frozen });
       const events = await readSessionEvents(session, undefined, transaction);
       const prior = priorAdventureSkillAllocation(events, input, commandId, abilityKey);
       if (prior) return prior;
-      if (session.status !== 'active') throw new Error('[adventure] 只有 active 实例可以分配技能点。');
+      if (session.status !== 'active') throw new SfProjectCopyError("/source_456407adac8eac5985db6d14", '[adventure] 只有 active 实例可以分配技能点。');
       let projected = replayProductRuntimeEvents(
         parseProductRuntimeState(session.initialStateJson),
         events,
       );
       const stateHash = await hashStateJson(JSON.stringify(projected));
       if (projected.lastSequence !== input.baseSequence || stateHash !== input.baseStateHash) {
-        throw new Error('[adventure] 冒险状态已变化，请刷新后重试。');
+        throw new SfProjectCopyError("/source_7a97557c716444c50c3d3b22", '[adventure] 冒险状态已变化，请刷新后重试。');
       }
       if (!projected.adventure || projected.adventure.contentHash !== frozen.packageHash) {
-        throw new Error('[adventure] 实例 Product Release/Build 绑定无效。');
+        throw new SfProjectCopyError("/source_8f4a735d686dfc9236afde22", '[adventure] 实例 Product Release/Build 绑定无效。');
       }
       const payload = adventureSkillAllocationValues(content, projected.adventure, abilityKey);
       const allocation = adventureEvent(
@@ -486,11 +483,11 @@ export async function commitAdventureAction(
   const commandId = normalizeCommandId(input.commandId);
   const actionKey = input.actionKey.trim();
   if (!actionKey || actionKey.length > 160)
-    throw new Error("[adventure] 行动 key 无效。");
+    throw new SfProjectCopyError("/source_1eab19c16b4c1e8344ab14e0", "[adventure] 行动 key 无效。");
   if (!Number.isInteger(input.baseSequence) || input.baseSequence < 0)
-    throw new Error("[adventure] baseSequence 无效。");
+    throw new SfProjectCopyError("/source_f0570d6caafb2257b03a2deb", "[adventure] baseSequence 无效。");
   if (!/^[a-f0-9]{64}$/.test(input.baseStateHash))
-    throw new Error("[adventure] baseStateHash 无效。");
+    throw new SfProjectCopyError("/source_89f699029f8d8a47ded64cee", "[adventure] baseStateHash 无效。");
   const previewSession = await db.productRuntimeSessions.get(input.sessionId);
   if (
     !previewSession ||
@@ -498,7 +495,7 @@ export async function commitAdventureAction(
       previewSession.kind !== "text-open-world") ||
     (previewSession.productReleaseId == null && previewSession.productBuildId == null)
   ) {
-    throw new Error("[adventure] 正式文字冒险实例不存在。");
+    throw new SfProjectCopyError("/source_e0d822b19c8ba8a988454156", "[adventure] 正式文字冒险实例不存在。");
   }
   let retainedOpenWorldEvents: ProductRuntimeEvent[] | undefined;
   if (previewSession.kind === 'text-open-world') {
@@ -508,7 +505,7 @@ export async function commitAdventureAction(
       const body = parseEventPayload(prior);
       if (prior.type !== 'adventure.action.committed' || body.actionKey !== actionKey
         || prior.baseSequence !== input.baseSequence || prior.baseStateHash !== input.baseStateHash) {
-        throw new Error('[adventure] commandId 已被不同命令使用。');
+        throw new SfProjectCopyError("/source_cd8b909aef64ae880cc41ecc", '[adventure] commandId 已被不同命令使用。');
       }
       return prior;
     }
@@ -522,7 +519,7 @@ export async function commitAdventureAction(
   ]);
   const adventureContent = frozen.runtimePackage.adventure;
   if (!adventureContent) {
-    throw new Error("[adventure] 冻结 Product RuntimePackage 缺少冒险模块。");
+    throw new SfProjectCopyError("/source_dac267d37aad1e1fe9839e95", "[adventure] 冻结 Product RuntimePackage 缺少冒险模块。");
   }
   const previewPrior = previewEvents.find(
     (event) => event.commandId === commandId,
@@ -535,7 +532,7 @@ export async function commitAdventureAction(
       previewPrior.baseSequence !== input.baseSequence ||
       previewPrior.baseStateHash !== input.baseStateHash
     ) {
-      throw new Error("[adventure] commandId 已被不同命令使用。");
+      throw new SfProjectCopyError("/source_cd8b909aef64ae880cc41ecc", "[adventure] commandId 已被不同命令使用。");
     }
     return previewPrior;
   }
@@ -551,24 +548,24 @@ export async function commitAdventureAction(
     !previewState.adventure ||
     previewState.adventure.contentHash !== frozen.packageHash
   ) {
-    throw new Error("[adventure] 实例 Product Release/Build 绑定无效。");
+    throw new SfProjectCopyError("/source_8f4a735d686dfc9236afde22", "[adventure] 实例 Product Release/Build 绑定无效。");
   }
-  const previewAvailable = availableAdventureActions(
+  const previewAvailable = describeAdventureActionsV1(
     adventureContent,
     previewState.adventure,
     adventureNarrativeActionContext(previewState.narrative),
   ).find((item) => item.action.key === actionKey);
   if (!previewAvailable?.available) {
-    throw new Error(
+    throw new ProjectCopyDiagnosticError(
       previewAvailable?.reason ||
-        "[adventure] 行动不在当前位置或前置条件未满足。",
+        new ProjectCopyText('/source_a6c45904dac9bc067a9574f5', "[adventure] 行动不在当前位置或前置条件未满足。"),
     );
   }
   if (
     previewSession.kind === "text-open-world" &&
     previewAvailable.action.kind === "move"
   ) {
-    throw new Error("[text-open-world] 区域移动只能通过开放世界交通命令提交。");
+    throw new SfProjectCopyError("/source_fbf152f5b49bbc42a6a129b1", "[text-open-world] 区域移动只能通过开放世界交通命令提交。");
   }
   const interactionStateHashes = await buildAdventureInteractionStateHashes({
     state: previewState,
@@ -596,7 +593,7 @@ export async function commitAdventureAction(
         (session.kind !== "text-adventure" && session.kind !== "text-open-world") ||
         (session.productReleaseId == null && session.productBuildId == null)
       )
-        throw new Error("[adventure] 正式文字冒险实例不存在。");
+        throw new SfProjectCopyError("/source_e0d822b19c8ba8a988454156", "[adventure] 正式文字冒险实例不存在。");
       await assertFormalRuntimeSourceUnchangedV1({
         previewSession,
         session,
@@ -612,7 +609,7 @@ export async function commitAdventureAction(
           prior.baseSequence !== input.baseSequence ||
           prior.baseStateHash !== input.baseStateHash
         ) {
-          throw new Error("[adventure] commandId 已被不同命令使用。");
+          throw new SfProjectCopyError("/source_cd8b909aef64ae880cc41ecc", "[adventure] commandId 已被不同命令使用。");
         }
         return prior;
       }
@@ -620,41 +617,41 @@ export async function commitAdventureAction(
         assertTextOpenWorldRuntimeNewWorkV1(frozen.runtimePackage, '新增冒险兼容行动');
       }
       if (session.status !== "active")
-        throw new Error("[adventure] 只有 active 实例可以行动。");
+        throw new SfProjectCopyError("/source_598e8f14308bdb19b7edfaa1", "[adventure] 只有 active 实例可以行动。");
       let projected = replayProductRuntimeEvents(
         parseProductRuntimeState(session.initialStateJson),
         events,
       );
       if (projected.lastSequence !== input.baseSequence)
-        throw new Error("[adventure] 冒险状态已变化，请刷新后重试。");
+        throw new SfProjectCopyError("/source_7a97557c716444c50c3d3b22", "[adventure] 冒险状态已变化，请刷新后重试。");
       if (
         previewState.lastSequence !== projected.lastSequence ||
         previewStateHash !== input.baseStateHash
       )
-        throw new Error("[adventure] 冒险状态哈希已变化。");
+        throw new SfProjectCopyError("/source_9ae5e0d249596bdf28c28199", "[adventure] 冒险状态哈希已变化。");
       if (
         !projected.adventure ||
         projected.adventure.contentHash !== frozen.packageHash
       ) {
-        throw new Error("[adventure] 实例 Product Release/Build 绑定无效。");
+        throw new SfProjectCopyError("/source_8f4a735d686dfc9236afde22", "[adventure] 实例 Product Release/Build 绑定无效。");
       }
-      const available = availableAdventureActions(
+      const available = describeAdventureActionsV1(
         adventureContent,
         projected.adventure,
         adventureNarrativeActionContext(projected.narrative),
       ).find((item) => item.action.key === actionKey);
       if (!available?.available)
-        throw new Error(
-          available?.reason || "[adventure] 行动不在当前位置或前置条件未满足。",
+        throw new ProjectCopyDiagnosticError(
+          available?.reason || new ProjectCopyText('/source_a6c45904dac9bc067a9574f5', "[adventure] 行动不在当前位置或前置条件未满足。"),
         );
       const action = available.action;
       if (session.kind === "text-open-world" && action.kind === "move") {
-        throw new Error("[text-open-world] 区域移动只能通过开放世界交通命令提交。");
+        throw new SfProjectCopyError("/source_fbf152f5b49bbc42a6a129b1", "[text-open-world] 区域移动只能通过开放世界交通命令提交。");
       }
       if (action.kind === "talk") {
         const binding = action.interaction;
         if (!binding || !projected.interaction)
-          throw new Error("[adventure] talk 行动缺少共享角色互动状态。");
+          throw new SfProjectCopyError("/source_97ef13b8c0d1923514b52e20", "[adventure] talk 行动缺少共享角色互动状态。");
         const scene = projected.interaction.sceneTemplates.find(
           (item) => item.sceneKey === binding.sceneKey,
         );
@@ -667,10 +664,10 @@ export async function commitAdventureAction(
           !rule ||
           rule.fromParticipantKey !== binding.participantKey
         ) {
-          throw new Error("[adventure] talk 行动的冻结互动绑定无效。");
+          throw new SfProjectCopyError("/source_182eb14d6cbc1dfb835eac1d", "[adventure] talk 行动的冻结互动绑定无效。");
         }
         if (projected.interaction.activeScene)
-          throw new Error("[adventure] 请先结束当前角色互动场景。");
+          throw new SfProjectCopyError("/source_7a137b775d2f0d1b81bcaf9b", "[adventure] 请先结束当前角色互动场景。");
       }
       let outcome: import("../types").AdventureCheckOutcome = "success";
       let evidence: import("../types").AdventureCheckEvidence | null = null;
@@ -688,7 +685,7 @@ export async function commitAdventureAction(
               baseStateHash:
                 remainingInteractionStateHashes.shift() ??
                 (() => {
-                  throw new Error("[adventure] 互动状态哈希预算不足。");
+                  throw new SfProjectCopyError("/source_7cbb5dcde8e29b7b459b8572", "[adventure] 互动状态哈希预算不足。");
                 })(),
             }
           : null;
@@ -880,7 +877,7 @@ export async function commitAdventureAction(
             Math.min(definition.maximum, before + effect.delta),
           );
           if (after !== before + effect.delta)
-            throw new Error(`[adventure] 资源越界:${effect.resourceKey}`);
+            throw ((sfErrorP04) => new SfProjectCopyError("/source_57bc494de74eb1247d657cd4", `[adventure] 资源越界:${sfErrorP04}`, {p0: sfErrorP04}))(`${(effect.resourceKey)}`);
           await append("adventure.resource.changed", {
             resourceKey: effect.resourceKey,
             before,
@@ -898,7 +895,7 @@ export async function commitAdventureAction(
           const before = projected.adventure!.abilities[effect.abilityKey];
           const after = before + effect.delta;
           if (after < definition.minimum || after > definition.maximum)
-            throw new Error(`[adventure] 能力越界:${effect.abilityKey}`);
+            throw ((sfErrorP03) => new SfProjectCopyError("/source_38ce1119071ec05f6f311493", `[adventure] 能力越界:${sfErrorP03}`, {p0: sfErrorP03}))(`${(effect.abilityKey)}`);
           await append("adventure.ability.changed", {
             abilityKey: effect.abilityKey,
             before,
@@ -937,9 +934,7 @@ export async function commitAdventureAction(
                 rewardEffect.op !== "change-ability" &&
                 rewardEffect.op !== "apply-condition"
               ) {
-                throw new Error(
-                  "[adventure] 首期任务奖励只支持物品、资源、能力或状态。",
-                );
+                throw new SfProjectCopyError("/source_f67c8f5003f8a484923b13a5", "[adventure] 首期任务奖励只支持物品、资源、能力或状态。");
               }
               if (rewardEffect.op === "gain-item")
                 await append("adventure.item.gained", rewardEffect);
@@ -953,9 +948,7 @@ export async function commitAdventureAction(
                   projected.adventure!.abilities[rewardEffect.abilityKey];
                 const after = before + rewardEffect.delta;
                 if (after < definition.minimum || after > definition.maximum)
-                  throw new Error(
-                    `[adventure] 奖励能力越界:${rewardEffect.abilityKey}`,
-                  );
+                  throw ((sfErrorP02) => new SfProjectCopyError("/source_fc2d5102c50228f54494980a", `[adventure] 奖励能力越界:${sfErrorP02}`, {p0: sfErrorP02}))(`${(rewardEffect.abilityKey)}`);
                 await append("adventure.ability.changed", {
                   abilityKey: rewardEffect.abilityKey,
                   before,
@@ -970,9 +963,7 @@ export async function commitAdventureAction(
                   projected.adventure!.resources[rewardEffect.resourceKey];
                 const after = before + rewardEffect.delta;
                 if (after < definition.minimum || after > definition.maximum)
-                  throw new Error(
-                    `[adventure] 奖励资源越界:${rewardEffect.resourceKey}`,
-                  );
+                  throw ((sfErrorP0) => new SfProjectCopyError("/source_c30c37cd3544c9d01e4863ae", `[adventure] 奖励资源越界:${sfErrorP0}`, {p0: sfErrorP0}))(`${(rewardEffect.resourceKey)}`);
                 await append("adventure.resource.changed", {
                   resourceKey: rewardEffect.resourceKey,
                   before,

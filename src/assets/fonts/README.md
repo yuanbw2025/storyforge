@@ -1,10 +1,12 @@
-# 暖宣主题字体
+# Fonts for the warm paper themes
 
-- `lxgw-wenkai-tc-regular.woff2`：LXGW WenKai TC Regular，统一用于「暖宣文楷」的界面与默认正文，支持简体中文。
-  来源：[Google Fonts](https://fonts.google.com/specimen/LXGW+WenKai+TC)、
-  [字体项目](https://github.com/lxgw/LxgwWenkaiTC)。
+- `lxgw-wenkai-tc-regular.woff2`: LXGW WenKai TC Regular, used for the interface and default body text in the `warm-xuan-wenkai` theme, including Simplified Chinese.
+  Sources: [Google Fonts](https://fonts.google.com/specimen/LXGW+WenKai+TC),
+  [font project](https://github.com/lxgw/LxgwWenkaiTC).
 
-字体从完整 TTF 字库转换为 WOFF2，未裁剪字符、修改字形或更改字体内部名称。
-随项目自托管，不依赖运行时的外部字体服务；选择对应主题后按需加载。
-字体版权与 SIL Open Font License 1.1 全文保留在相邻的 `*-OFL.txt` 中。
-正文编辑器中作者显式选择的字体仍优先于主题默认字体。
+The original conversion notes state that the complete TTF files were converted to WOFF2 without subsetting characters, modifying glyphs or changing internal font names.
+The font is self-hosted and loaded when its theme needs it, without an external font service at runtime.
+The copyright notices and full SIL Open Font License 1.1 text remain in the adjacent `*-OFL.txt` files.
+An author's explicit body editor font choice takes precedence over the theme default.
+
+The retired `warm-xuan` preference resolves to the standard `storyforge` theme. Its former brush font and license are no longer distributed. Existing manuscript text and explicit editor formatting are not rewritten.

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * Phase 30.2 — 角色关系自动提取
  *
@@ -8,7 +9,8 @@ import { db } from '../db/schema'
 import type { Character, ChatMessage, RelationType } from '../types'
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from './prompt-engine'
-import { characterAxesLabel } from '../character/character-axes'
+import { getLang } from '../../i18n'
+import { characterAxesSummary } from '../../i18n/character-ui'
 import { readOwnedRows, resolveReadScopeLike } from '../workspace/scope'
 
 /** AI 返回的原始关系条目 */
@@ -36,13 +38,14 @@ export async function buildRelationExtractPrompt(
   projectId: number,
   characters: Character[],
 ): Promise<ChatMessage[]> {
+  const locale = getLang()
   const scope = await resolveReadScopeLike(projectId)
   const ownedCharacters = await readOwnedRows<Character>(scope, 'characters', { owner: 'world' })
   const ownedCharacterIds = new Set(ownedCharacters.flatMap(character => character.id == null ? [] : [character.id]))
   // 1. 角色列表
   const characterList = characters
     .filter(character => character.id != null && ownedCharacterIds.has(character.id))
-    .map(c => `- ${c.name}（${characterAxesLabel(c)}）${c.shortDescription ? '：' + c.shortDescription : ''}`)
+    .map(c => `- ${c.name}（${characterAxesSummary(locale, c)}）${c.shortDescription ? '：' + c.shortDescription : ''}`)
     .join('\n')
 
   // 2. 大纲摘要
@@ -66,17 +69,17 @@ export async function buildRelationExtractPrompt(
   // 4. 作品标题只来自当前 Work；Project.name 只是工作区显示名。
   const work = await db.works.get(scope.workId)
   if (!work || work.projectId !== projectId || work.worldId !== scope.worldId) {
-    throw new Error('当前作品不存在')
+    throw new SfProjectCopyError("/source_f760417032fa9e171ca64c59", '当前作品不存在')
   }
 
   // 5. 渲染 prompt
-  const tpl = usePromptStore.getState().getActive('relation.extract')
+  const tpl = usePromptStore.getState().getActive('relation.extract', locale)
   const { messages } = renderPrompt(tpl, {
     projectName: work.title,
     characterList,
     outlineSummary: outlineSummary || '',
     chapterContent: chapterContent || '',
-  })
+  }, { locale })
   return messages
 }
 

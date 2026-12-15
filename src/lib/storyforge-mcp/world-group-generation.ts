@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { usePromptStore } from '../../stores/prompt'
@@ -33,18 +34,18 @@ async function currentTargetRun(owner: Owner, target: Target) {
     : expand.readRecoverableWorldviewExpandRunV1({ scope: owner.scope, worldGroupId: target.worldGroupId })
 }
 
-export async function readMcpWorldGroupGenerationSource(owner: Owner, target: Target) {
+export async function readMcpWorldGroupGenerationSource(owner: Owner, target: Target, locale = getLang()) {
   if (!owner.project.enableMultiWorld) throw mcpUnavailable()
   const prompts = usePromptStore.getState()
   if (!prompts.loaded) await prompts.init()
-  const source = target.kind === 'suggest' ? await suggest.readWorldSuggestSourceV1(owner.scope)
-    : await expand.readWorldviewExpandSourceV1(owner.scope, target.worldGroupId).catch(() => { throw mcpUnavailable() })
+  const source = target.kind === 'suggest' ? await suggest.readWorldSuggestSourceV1(owner.scope, locale)
+    : await expand.readWorldviewExpandSourceV1(owner.scope, target.worldGroupId, locale).catch(() => { throw mcpUnavailable() })
   const active = await currentTargetRun(owner, target)
   return { target, ...source, activeRunId: active?.snapshot.run.id ?? null }
 }
 
-export async function previewMcpWorldGroupGenerationStart(owner: Owner, input: Start) {
-  const source = await readMcpWorldGroupGenerationSource(owner, input.target)
+export async function previewMcpWorldGroupGenerationStart(owner: Owner, input: Start, locale = getLang()) {
+  const source = await readMcpWorldGroupGenerationSource(owner, input.target, locale)
   if (source.revision !== input.expectedRevision || source.activeRunId) throw changed()
   return {
     title: source.title,
@@ -144,18 +145,19 @@ function withWorldGroupRun<T>(owner: Owner, target: Target, work: () => Promise<
 
 export async function startMcpWorldGroupGeneration(auth: McpAuthorization, owner: Owner, input: Start, model: McpCapturedModel | undefined,
   onRunPrepared: (runId: number) => Promise<void>, stop?: AbortSignal): Promise<McpResult> {
+  const locale = getLang()
   return withWorldGroupRun(owner, input.target, async () => {
     if (stop?.aborted) return { state: 'cancelled' }
-    await previewMcpWorldGroupGenerationStart(await readAuthorizedWorkspace(auth), input)
+    await previewMcpWorldGroupGenerationStart(await readAuthorizedWorkspace(auth), input, locale)
     const aiConfig = await readMcpConfirmedModelConfig([model], 'The confirmed world authoring model is not ready.')
     const signal = stop ? AbortSignal.any([auth.signal, stop]) : auth.signal
     const category = worldGroupModelCategory(input.target)
     let runId: number | undefined
-    const common = { scope: owner.scope, aiConfig, signal,
+    const common = { scope: owner.scope, aiConfig, signal, locale,
       async onRunPrepared(id: number) { runId = id; await onRunPrepared(id) },
       async beforeModelDispatch(config: typeof aiConfig) {
         const current = await readAuthorizedWorkspace(auth)
-        const source = await readMcpWorldGroupGenerationSource(current, input.target)
+        const source = await readMcpWorldGroupGenerationSource(current, input.target, locale)
         if (source.revision !== input.expectedRevision || source.activeRunId !== runId) throw changed()
         await assertMcpActualModel([model], config, category)
         await assertWorkspaceCommitAuthority(auth)

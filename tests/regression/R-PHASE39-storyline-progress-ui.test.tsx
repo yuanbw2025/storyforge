@@ -11,6 +11,8 @@ import {
 } from '../../src/lib/storyline/storyline-progress'
 import { finalizeCurrentFixtureV1 } from '../helpers/current-resource-identity'
 import { seedCurrentProject } from '../helpers/current-workspace'
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -124,6 +126,7 @@ describe('Phase 39 · 动态故事线作者确认 UI', () => {
     })
 
     let allowAdoption = false
+    const submitted = vi.fn()
     function Harness() {
       const [pending, setPending] = useState<any[]>([])
       const copilot = useMemo(() => ({
@@ -131,7 +134,8 @@ describe('Phase 39 · 动态故事线作者确认 UI', () => {
         busy: false,
         loading: false,
         error: null,
-        submitTargetedRequest: async () => {
+        submitTargetedRequest: async (...args: unknown[]) => {
+          submitted(...args)
           setPending([{
             event: { id: 1, content: candidateDraft },
             payload: {
@@ -171,12 +175,25 @@ describe('Phase 39 · 动态故事线作者确认 UI', () => {
       expect(host.textContent).toContain('交钥匙')
     })
 
-    const analyze = Array.from(host.querySelectorAll('button'))
-      .find(button => button.textContent?.includes('映射本章')) as HTMLButtonElement
-    await act(async () => {
-      analyze.click()
-      await new Promise(resolve => setTimeout(resolve, 0))
-    })
+    const originalUrl = location.href
+    history.replaceState(null, '', '/?i18nPreview=1')
+    try {
+      await act(async () => { await changeLanguage('en') })
+      const analyze = host.querySelector('button:has(.lucide-sparkles)') as HTMLButtonElement
+      await act(async () => { analyze.click(); await new Promise(resolve => setTimeout(resolve, 0)) })
+      expect(submitted).toHaveBeenCalledExactlyOnceWith(
+        getProjectCopy().text('/source_3125f37ec0858b528c479810', { p0: '交钥匙' }),
+        expect.objectContaining({
+          id: `storyline-progress-${chapterId}`,
+          skillId: 'outline.storyline-progress',
+          instruction: getProjectCopy().text('/source_4de887da795151251cc40878', { p0: String(chapterId), p1: '交钥匙' }),
+          storylineProgressChapterId: chapterId,
+        }),
+      )
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+      history.replaceState(null, '', originalUrl)
+    }
     await vi.waitFor(async () => {
       await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
       expect(host.textContent).toContain('钥匙已交付')

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { parseStages } from '../types/story-arc'
 import type {
@@ -21,9 +22,9 @@ import {
 
 function parseStringArray(value: string, label: string): string[] {
   let parsed: unknown
-  try { parsed = JSON.parse(value) } catch { throw new Error(`[narrative] ${label} 不是合法 JSON`) }
+  try { parsed = JSON.parse(value) } catch { throw ((sfErrorP022) => new SfProjectCopyError("/source_7f481637be8f6f0bc71bea54", `[narrative] ${sfErrorP022} 不是合法 JSON`, {p0: sfErrorP022}))(`${(label)}`) }
   if (!Array.isArray(parsed) || parsed.some(item => typeof item !== 'string' || !item.trim())) {
-    throw new Error(`[narrative] ${label} 必须是字符串数组`)
+    throw ((sfErrorP021) => new SfProjectCopyError("/source_83762e70477c26cad8d5af3c", `[narrative] ${sfErrorP021} 必须是字符串数组`, {p0: sfErrorP021}))(`${(label)}`)
   }
   return parsed.map(item => item.trim())
 }
@@ -33,74 +34,74 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function parseJson(value: string, label: string): unknown {
-  try { return JSON.parse(value) } catch { throw new Error(`[narrative] ${label} 不是合法 JSON`) }
+  try { return JSON.parse(value) } catch { throw ((sfErrorP020) => new SfProjectCopyError("/source_7f481637be8f6f0bc71bea54", `[narrative] ${sfErrorP020} 不是合法 JSON`, {p0: sfErrorP020}))(`${(label)}`) }
 }
 
 function assertPath(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !value.trim()) throw new Error(`[narrative] ${label}.path 不能为空`)
+  if (typeof value !== 'string' || !value.trim()) throw ((sfErrorP019) => new SfProjectCopyError("/source_eb3fcfd241b65ad182a8720e", `[narrative] ${sfErrorP019}.path 不能为空`, {p0: sfErrorP019}))(`${(label)}`)
   const parts = value.split('.')
   if (parts.some(part => !/^[a-zA-Z0-9_-]+$/.test(part)
     || part.startsWith('__') || ['prototype', 'constructor'].includes(part))) {
-    throw new Error(`[narrative] ${label}.path 无效`)
+    throw ((sfErrorP018) => new SfProjectCopyError("/source_094bc8785be7c5987cfeb9ca", `[narrative] ${sfErrorP018}.path 无效`, {p0: sfErrorP018}))(`${(label)}`)
   }
   return value
 }
 
 function parseConditionValue(value: unknown, label: string): NarrativeCondition {
-  if (!isRecord(value)) throw new Error(`[narrative] ${label} 必须是 JSON 对象`)
+  if (!isRecord(value)) throw ((sfErrorP017) => new SfProjectCopyError("/source_3a19b419d27534c55fafa803", `[narrative] ${sfErrorP017} 必须是 JSON 对象`, {p0: sfErrorP017}))(`${(label)}`)
   const keys = Object.keys(value)
   if (keys.length === 0) return {}
   if ('all' in value) {
-    if (keys.length !== 1 || !Array.isArray(value.all)) throw new Error(`[narrative] ${label}.all 必须是唯一的条件数组`)
+    if (keys.length !== 1 || !Array.isArray(value.all)) throw ((sfErrorP016) => new SfProjectCopyError("/source_52eb6f6e24ccaa3b0c75a9a4", `[narrative] ${sfErrorP016}.all 必须是唯一的条件数组`, {p0: sfErrorP016}))(`${(label)}`)
     return { all: value.all.map((item, index) => parseConditionValue(item, `${label}.all[${index}]`)) }
   }
   if ('any' in value) {
-    if (keys.length !== 1 || !Array.isArray(value.any)) throw new Error(`[narrative] ${label}.any 必须是唯一的条件数组`)
+    if (keys.length !== 1 || !Array.isArray(value.any)) throw ((sfErrorP015) => new SfProjectCopyError("/source_2fea721d177d67d4dc46d3e7", `[narrative] ${sfErrorP015}.any 必须是唯一的条件数组`, {p0: sfErrorP015}))(`${(label)}`)
     return { any: value.any.map((item, index) => parseConditionValue(item, `${label}.any[${index}]`)) }
   }
   if ('not' in value) {
-    if (keys.length !== 1) throw new Error(`[narrative] ${label}.not 必须是唯一条件`)
+    if (keys.length !== 1) throw ((sfErrorP014) => new SfProjectCopyError("/source_7403217415189636b917fff4", `[narrative] ${sfErrorP014}.not 必须是唯一条件`, {p0: sfErrorP014}))(`${(label)}`)
     return { not: parseConditionValue(value.not, `${label}.not`) }
   }
   if ('visited' in value) {
     if (keys.length !== 1 || typeof value.visited !== 'string'
       || !/^[a-zA-Z0-9._:-]+$/.test(value.visited.trim())) {
-      throw new Error(`[narrative] ${label}.visited 必须是唯一的非空节点 key`)
+      throw ((sfErrorP013) => new SfProjectCopyError("/source_7059fd3852bb56878dfa1fa0", `[narrative] ${sfErrorP013}.visited 必须是唯一的非空节点 key`, {p0: sfErrorP013}))(`${(label)}`)
     }
     return { visited: value.visited.trim() }
   }
   if ('selected' in value) {
     if (keys.length !== 1 || typeof value.selected !== 'string'
       || !/^[a-zA-Z0-9._:-]+$/.test(value.selected.trim())) {
-      throw new Error(`[narrative] ${label}.selected 必须是唯一的非空 Choice key`)
+      throw ((sfErrorP012) => new SfProjectCopyError("/source_585a634ebcab6fa6687dc26e", `[narrative] ${sfErrorP012}.selected 必须是唯一的非空 Choice key`, {p0: sfErrorP012}))(`${(label)}`)
     }
     return { selected: value.selected.trim() }
   }
   const path = assertPath(value.path, label)
   const operators = ['exists', 'eq', 'in'].filter(key => key in value)
   if (operators.length !== 1 || keys.some(key => !['path', ...operators].includes(key))) {
-    throw new Error(`[narrative] ${label} 必须且只能包含一个比较操作`)
+    throw ((sfErrorP011) => new SfProjectCopyError("/source_aff1681814389f065ae7da38", `[narrative] ${sfErrorP011} 必须且只能包含一个比较操作`, {p0: sfErrorP011}))(`${(label)}`)
   }
   if ('exists' in value) {
-    if (typeof value.exists !== 'boolean') throw new Error(`[narrative] ${label}.exists 必须是布尔值`)
+    if (typeof value.exists !== 'boolean') throw ((sfErrorP010) => new SfProjectCopyError("/source_dc2a8647b94831baef43b6b0", `[narrative] ${sfErrorP010}.exists 必须是布尔值`, {p0: sfErrorP010}))(`${(label)}`)
     return { path, exists: value.exists }
   }
   if ('in' in value) {
     if (!Array.isArray(value.in) || value.in.some(item => item !== null && !['string', 'number', 'boolean'].includes(typeof item))) {
-      throw new Error(`[narrative] ${label}.in 必须是标量数组`)
+      throw ((sfErrorP09) => new SfProjectCopyError("/source_6f7989df89e696d7445fb0d1", `[narrative] ${sfErrorP09}.in 必须是标量数组`, {p0: sfErrorP09}))(`${(label)}`)
     }
     return { path, in: value.in as Array<string | number | boolean | null> }
   }
   const eq = value.eq
-  if (eq !== null && !['string', 'number', 'boolean'].includes(typeof eq)) throw new Error(`[narrative] ${label}.eq 必须是标量`)
+  if (eq !== null && !['string', 'number', 'boolean'].includes(typeof eq)) throw ((sfErrorP08) => new SfProjectCopyError("/source_1d3855b33308381c5ba9db37", `[narrative] ${sfErrorP08}.eq 必须是标量`, {p0: sfErrorP08}))(`${(label)}`)
   return { path, eq: eq as string | number | boolean | null }
 }
 
 function parseEffectsValue(value: unknown, label: string): NarrativeEffect[] {
-  if (!Array.isArray(value)) throw new Error(`[narrative] ${label} 必须是 JSON 数组`)
+  if (!Array.isArray(value)) throw ((sfErrorP07) => new SfProjectCopyError("/source_d1a21627b225eeb94331e590", `[narrative] ${sfErrorP07} 必须是 JSON 数组`, {p0: sfErrorP07}))(`${(label)}`)
   return value.map((item, index) => {
     const itemLabel = `${label}[${index}]`
-    if (!isRecord(item)) throw new Error(`[narrative] ${itemLabel} 必须是对象`)
+    if (!isRecord(item)) throw ((sfErrorP06) => new SfProjectCopyError("/source_efcbbd2c341b206764a9d3b5", `[narrative] ${sfErrorP06} 必须是对象`, {p0: sfErrorP06}))(`${(itemLabel)}`)
     const path = assertPath(item.path, itemLabel)
     if (item.op === 'set' && Object.keys(item).every(key => ['op', 'path', 'value'].includes(key)) && 'value' in item) {
       return { op: 'set', path, value: structuredClone(item.value) }
@@ -109,7 +110,7 @@ function parseEffectsValue(value: unknown, label: string): NarrativeEffect[] {
       return { op: 'increment', path, value: item.value }
     }
     if (item.op === 'unset' && Object.keys(item).every(key => ['op', 'path'].includes(key))) return { op: 'unset', path }
-    throw new Error(`[narrative] ${itemLabel} 不是受支持的确定性效果`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_2d109f548dfd28dd4ba889e3", `[narrative] ${sfErrorP05} 不是受支持的确定性效果`, {p0: sfErrorP05}))(`${(itemLabel)}`)
   })
 }
 
@@ -172,7 +173,7 @@ export function applyNarrativeEffects(
     else if (effect.op === 'unset') delete parent[key]
     else {
       const current = parent[key] ?? 0
-      if (typeof current !== 'number' || !Number.isFinite(current)) throw new Error(`[narrative] ${effect.path} 不是可递增数值`)
+      if (typeof current !== 'number' || !Number.isFinite(current)) throw ((sfErrorP04) => new SfProjectCopyError("/source_a8e4eccecf0e32aa58c0c74f", `[narrative] ${sfErrorP04} 不是可递增数值`, {p0: sfErrorP04}))(`${(effect.path)}`)
       parent[key] = current + effect.value
     }
   }
@@ -187,12 +188,12 @@ export async function executeNarrativeNode(input: {
 }): Promise<NarrativeExecutionStep> {
   const scope = await resolveScope({ scope: input.scope })
   const module = await db.narrativeModules.get(input.moduleId)
-  if (!module || !await assertRecordInScope(scope, 'narrativeModules', module)) throw new Error('[narrative] 模块不属于当前 scope')
+  if (!module || !await assertRecordInScope(scope, 'narrativeModules', module)) throw new SfProjectCopyError("/source_cae6138e54aab38db91d2b31", '[narrative] 模块不属于当前 scope')
   const nodes = await db.narrativeNodes.where('moduleId').equals(input.moduleId).toArray()
   const node = nodes.find(item => item.key === input.nodeKey)
-  if (!node) throw new Error(`[narrative] 节点不存在:${input.nodeKey}`)
+  if (!node) throw ((sfErrorP03) => new SfProjectCopyError("/source_095d7bdde7b2b903b7de88f3", `[narrative] 节点不存在:${sfErrorP03}`, {p0: sfErrorP03}))(`${(input.nodeKey)}`)
   if (!evaluateNarrativeCondition(parseNarrativeCondition(node.conditionJson), input.state)) {
-    throw new Error(`[narrative] 节点条件未满足:${input.nodeKey}`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_4ca059980e957903634af922", `[narrative] 节点条件未满足:${sfErrorP02}`, {p0: sfErrorP02}))(`${(input.nodeKey)}`)
   }
   const state = applyNarrativeEffects(parseNarrativeEffects(node.effectsJson), input.state)
   const successorKeys = parseStringArray(node.successorKeysJson, `${node.key}.successorKeysJson`)
@@ -211,7 +212,7 @@ export async function createNarrativeModule(input: {
   sourceRefId?: number | null
 }): Promise<NarrativeModule> {
   const title = input.title.trim()
-  if (!title) throw new Error('[narrative] 模块名称不能为空')
+  if (!title) throw new SfProjectCopyError("/source_ea774353835a9a8274daf791", '[narrative] 模块名称不能为空')
   return db.transaction('rw', scopeTransactionTables(db.narrativeModules), async () => {
     const scope = await resolveScope({ scope: input.scope })
     const ts = Date.now()
@@ -267,7 +268,7 @@ export async function createStarterNarrativeModule(input: {
       order: 1,
     })
     const created = await db.narrativeModules.get(module.id!)
-    if (!created) throw new Error('[narrative] 初始叙事创建失败')
+    if (!created) throw new SfProjectCopyError("/source_e4b7061f90e798b4f0ae96a5", '[narrative] 初始叙事创建失败')
     return created
   })
 }
@@ -286,7 +287,7 @@ export async function addNarrativeNode(input: {
   order?: number
 }): Promise<NarrativeNode> {
   const key = input.key.trim()
-  if (!key || !/^[a-zA-Z0-9._:-]+$/.test(key)) throw new Error('[narrative] 节点 key 无效')
+  if (!key || !/^[a-zA-Z0-9._:-]+$/.test(key)) throw new SfProjectCopyError("/source_a814cc4ac20ff2de401c2f4f", '[narrative] 节点 key 无效')
   const conditionJson = input.conditionJson ?? '{}'
   const effectsJson = input.effectsJson ?? '[]'
   parseNarrativeCondition(conditionJson)
@@ -299,14 +300,14 @@ export async function addNarrativeNode(input: {
     const scope = await resolveScope({ scope: input.scope })
     const module = await db.narrativeModules.get(input.moduleId)
     if (!module || !await assertRecordInScope(scope, 'narrativeModules', module)) {
-      throw new Error('[narrative] 模块不属于当前 scope')
+      throw new SfProjectCopyError("/source_cae6138e54aab38db91d2b31", '[narrative] 模块不属于当前 scope')
     }
     const duplicate = await db.narrativeNodes.where('moduleId').equals(input.moduleId).filter(node => node.key === key).first()
-    if (duplicate) throw new Error(`[narrative] 节点 key 重复:${key}`)
+    if (duplicate) throw ((sfErrorP0) => new SfProjectCopyError("/source_e5e89f41a95e3b2d0be48eec", `[narrative] 节点 key 重复:${sfErrorP0}`, {p0: sfErrorP0}))(`${(key)}`)
     if (input.sourceOutlineNodeId != null) {
       const outline = await db.outlineNodes.get(input.sourceOutlineNodeId)
       if (!outline || !await assertRecordInScope(scope, 'outlineNodes', outline, { owner: 'work' })) {
-        throw new Error('[narrative] 来源大纲不属于当前 Work')
+        throw new SfProjectCopyError("/source_cbed4d1398b50903c387483d", '[narrative] 来源大纲不属于当前 Work')
       }
     }
     const ts = Date.now()
@@ -336,7 +337,7 @@ export async function addNarrativeNode(input: {
 export async function validateNarrativeModule(scope: WorkspaceScope, moduleId: number): Promise<NarrativeReachabilityReport> {
   scope = await resolveScope({ scope })
   const module = await db.narrativeModules.get(moduleId)
-  if (!module || !await assertRecordInScope(scope, 'narrativeModules', module)) throw new Error('[narrative] 模块不属于当前 scope')
+  if (!module || !await assertRecordInScope(scope, 'narrativeModules', module)) throw new SfProjectCopyError("/source_cae6138e54aab38db91d2b31", '[narrative] 模块不属于当前 scope')
   const nodes = (await db.narrativeNodes.where('moduleId').equals(moduleId).toArray()).sort((a, b) => a.order - b.order)
   const choices = await db.narrativeChoices.where('moduleId').equals(moduleId).toArray()
   const errors: string[] = []

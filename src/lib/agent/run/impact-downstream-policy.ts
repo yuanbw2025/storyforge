@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import {
   resolveImpactHandoffModuleV2,
   type ImpactHandoffModuleV2,
@@ -48,9 +49,7 @@ const SOURCE_RECORD_TABLES_V1: ReadonlySet<string> = new Set([
 ])
 
 function fail(item: ImpactRemediationItemV1): never {
-  throw new Error(
-    `H57 下游项没有受治理执行器政策：${item.kind}/${item.action}/${item.table}/${item.mode}。`,
-  )
+  throw ((sfErrorP0, sfErrorP1, sfErrorP2, sfErrorP3) => new SfProjectCopyError("/source_734fb99a9950c20399824d9a", `H57 下游项没有受治理执行器政策：${sfErrorP0}/${sfErrorP1}/${sfErrorP2}/${sfErrorP3}。`, {p0: sfErrorP0, p1: sfErrorP1, p2: sfErrorP2, p3: sfErrorP3}))(`${(item.kind)}`, `${(item.action)}`, `${(item.table)}`, `${(item.mode)}`)
 }
 
 function hasRecordNode(item: ImpactRemediationItemV1, prefix: string): boolean {

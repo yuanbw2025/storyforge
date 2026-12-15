@@ -1,3 +1,5 @@
+import { formatProjectCopyText as formatAuthoringText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { htmlToPlainText } from '../utils/html'
 import type { Chapter } from '../types/outline'
 import type {
@@ -71,7 +73,7 @@ export function createStyleRevisionPair(input: {
   afterText: string
   authorNote?: string
   capturedAt?: number
-}): StyleRevisionPair | null {
+}, locale?: LangCode): StyleRevisionPair | null {
   const before = normalizePlainText(input.beforeText)
   const after = normalizePlainText(input.afterText)
   if (!before || !after || before === after) return null
@@ -82,7 +84,7 @@ export function createStyleRevisionPair(input: {
   return {
     id: `${input.sourceChapterId ?? 'manual'}-${stableHash(`${beforeText}\0${afterText}`)}`,
     sourceChapterId: input.sourceChapterId ?? null,
-    chapterTitle: input.chapterTitle.trim() || '未命名样本',
+    chapterTitle: input.chapterTitle.trim() || formatAuthoringText(locale, "/source_a3f0b2c3e0a31e28f43991f7", '未命名样本'),
     beforeText,
     afterText,
     authorNote: input.authorNote?.trim() || undefined,
@@ -117,15 +119,16 @@ export function selectStyleFewShotPairs(
 export function formatStyleFewShotPairs(
   pairs: readonly StyleRevisionPair[],
   limit = Number.POSITIVE_INFINITY,
+  locale?: LangCode,
 ): string {
   const selected = selectStyleFewShotPairs(pairs, limit)
   if (!selected.length) return ''
   return selected.map((pair, index) => [
-    `【改稿对照 ${index + 1}·${pair.chapterTitle}】`,
-    `改前：${pair.beforeText}`,
-    `改后：${pair.afterText}`,
+    ((sfAuthoringP0: string, sfAuthoringP1: string) => formatAuthoringText(locale, "/source_b631df62160801d358300e3c", `【改稿对照 ${sfAuthoringP0}·${sfAuthoringP1}】`, {p0: sfAuthoringP0, p1: sfAuthoringP1}))(`${(index + 1)}`, `${(pair.chapterTitle)}`),
+    ((sfAuthoringP0: string) => formatAuthoringText(locale, "/source_25d9d3c586fbe25abc937671", `改前：${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(pair.beforeText)}`),
+    ((sfAuthoringP0: string) => formatAuthoringText(locale, "/source_260500c7d084b9c875f67c08", `改后：${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(pair.afterText)}`),
     pair.authorNote?.trim()
-      ? `作者说明：${pair.authorNote.trim()}`
+      ? ((sfAuthoringP0: string) => formatAuthoringText(locale, "/source_e2f95abd100211f3e4644245", `作者说明：${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(pair.authorNote.trim())}`)
       : '',
   ].filter(Boolean).join('\n')).join('\n\n')
 }
@@ -153,13 +156,14 @@ export function createStyleCalibrationFeedback(input: {
 export function formatStyleCalibrationFeedback(
   feedback: readonly StyleCalibrationFeedback[],
   limit = Number.POSITIVE_INFINITY,
+  locale?: LangCode,
 ): string {
   return [...feedback]
     .sort((left, right) => right.createdAt - left.createdAt)
     .slice(0, Math.max(0, limit))
     .map(item =>
-      `- ${item.verdict === 'closer' ? '接近作者风格' : '仍需调整'}：${
-        item.note.trim() || '作者未补充文字说明'
+      `- ${item.verdict === 'closer' ? formatAuthoringText(locale, "/source_49289bda5b0d71c8821b8cbf", '接近作者风格') : formatAuthoringText(locale, "/source_e6be460bdae9fecad8ff9980", '仍需调整')}${locale && locale !== 'zh-CN' ? ': ' : '：'}${
+        item.note.trim() || formatAuthoringText(locale, "/source_d0cdf82e8d7be203bfe1db59", '作者未补充文字说明')
       }`,
     )
     .join('\n')

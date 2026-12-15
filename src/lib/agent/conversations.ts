@@ -1,4 +1,8 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
+import type { LangCode } from '../../i18n/catalog'
+import { masterGenerationTranslator } from '../../i18n/master-generation'
+import { masterMessageViewV1 } from '../../i18n/master-message-presentation'
 import { appendAgentEvent } from './conversation-channel'
 export { getOrCreateAgentConversation, readAgentEvents, appendAgentEvent } from './conversation-channel'
 import Dexie, { type Table, type Transaction } from 'dexie'
@@ -50,7 +54,7 @@ export async function updateAgentEventCandidate(
   const event = await db.agentEvents.get(eventId)
   const resolved = scope ?? await resolveScope({ projectId })
   if (!event || !(isWorkAgentRunScopeV1(resolved) ? await assertRecordInScope(resolved, 'agentEvents', event, { owner: 'work' }) : await assertRecordInScope(resolved, 'agentEvents', event, { owner: 'world' })) || event.kind !== 'candidate') {
-    throw new Error('待更新的 Agent 候选不存在。')
+    throw new SfProjectCopyError("/source_116a8c754a21fc997573db38", '待更新的 Agent 候选不存在。')
   }
   let payload: Record<string, unknown> | null = null
   try {
@@ -63,7 +67,7 @@ export async function updateAgentEventCandidate(
   }
   if (payload?.skillId === 'world-origin.worldview-field.v2') {
     if (options?.revisionProof) throw new Error('长篇世界观候选修订使用专属确认凭据。')
-    if (!scope || !isWorkAgentRunScopeV1(scope) || scope.projectId !== projectId) throw new Error('新世界基座编辑需要原作品作用域。')
+    if (!scope || !isWorkAgentRunScopeV1(scope) || scope.projectId !== projectId) throw new SfProjectCopyError("/source_b83e275fd3447ec8d4d9d209", '新世界基座编辑需要原作品作用域。')
     const { reviseWorldviewMasterCandidateV2 } = await import('./run/worldview-field-v2-durable')
     return reviseWorldviewMasterCandidateV2({scope,eventId,draft:content})
   }
@@ -83,7 +87,7 @@ export async function updateAgentEventCandidate(
   }
   if (payload && options?.refreshOutputHash) {
     if (typeof payload.outputHash !== 'string') {
-      throw new Error('该候选不支持刷新 outputHash。')
+      throw new SfProjectCopyError("/source_eb3c82329a8f3d8573d2f608", '该候选不支持刷新 outputHash。')
     }
     payload = { ...payload, outputHash: await hashCanonicalValue(content) }
   }
@@ -95,7 +99,7 @@ export async function updateAgentEventCandidate(
     || typeof payload.candidateHash !== 'string'
     || event.durableRunId !== payload.runId
   ) {
-    throw new Error('该候选缺少当前 durable Harness 绑定，不能进入正式修订流程。')
+    throw new SfProjectCopyError("/source_4d2c5ed275ea0f5cb23bc43e", '该候选缺少当前 durable Harness 绑定，不能进入正式修订流程。')
   }
   {
     const previousCandidateHash = payload.candidateHash
@@ -123,7 +127,7 @@ export async function updateAgentEventCandidate(
         const stepId = payload!.runStepId as string
         const step = snapshot.projection.steps[stepId]
         if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== previousCandidateHash) {
-          throw new Error('待更新的 durable 候选不在等待确认状态。')
+          throw new SfProjectCopyError("/source_8267dd7093648275c1cba888", '待更新的 durable 候选不在等待确认状态。')
         }
         const proof = options?.revisionProof
         if ((proof?.expectedLastSequence !== undefined && proof.expectedLastSequence !== snapshot.projection.lastSequence)
@@ -219,27 +223,29 @@ export async function updateAgentEventCandidate(
 export async function saveLongformPlanningSummaryV1(input: { projectId: number; conversationId: number; scope: WorkspaceScope; summary: string;
   operationFingerprint?: string; authority?: import('./conversation-channel').AgentConversationWriteAuthorityV1 }) {
   const summary = input.summary.trim()
-  if (!summary) throw new Error('请填写需求摘要。')
+  if (!summary) throw new SfProjectCopyError("/source_b0f141caa8800055816b836c", '请填写需求摘要。')
   const { operationFingerprint, ...target } = input
   return appendAgentEvent({ ...target, kind: 'message', role: 'user', content: summary,
     payload: { type: 'longform-planning-summary-v1', authorConfirmed: true, ...(operationFingerprint && { operationFingerprint }) } })
 }
-export function buildLongformPlanningDialogueV1(events: AgentEvent[]): string {
+export function buildLongformPlanningDialogueV1(events: AgentEvent[], locale?: LangCode): string {
+  const t = masterGenerationTranslator(locale ?? 'zh-CN')
   const summary = [...events].reverse().find(event => {
     if (event.kind !== 'message' || event.role !== 'user') return false
     try { const payload = JSON.parse(event.payload); return payload.type === 'longform-planning-summary-v1' && payload.authorConfirmed === true } catch { return false }
   })
   return events.filter(event => event.kind === 'message' && (!summary || event.sequence >= summary.sequence))
-    .map(event => `${event.id === summary?.id ? '作者确认的历史需求摘要' : event.role ?? 'assistant'}: ${event.content}`).join('\n')
+    .map(event => `${event.id === summary?.id ? t('confirmedHistorySummary') : event.role ?? 'assistant'}: ${locale === undefined ? event.content : masterMessageViewV1(locale, event).body}`).join('\n')
 }
 
 /** Pending drafts are conversation material, never confirmed project context. */
-export function buildPendingCandidateDiscussionV1(events: AgentEvent[]): string {
+export function buildPendingCandidateDiscussionV1(events: AgentEvent[], locale?: LangCode): string {
+  const t = masterGenerationTranslator(locale ?? 'zh-CN')
   const resolved = new Set(events.filter(event => event.kind === 'confirmation').map(event => {
     try { return JSON.parse(event.payload).candidateEventId as number } catch { return undefined }
   }))
   return events.filter(event => event.kind === 'candidate' && !resolved.has(event.id))
     .map(event => {
-      return `【未采纳候选 #${event.id}，仅供讨论，不能视为正式设定】\n${event.content}`
+      return t('pendingCandidateHeader', { id: String(event.id) }) + event.content
     }).join('\n')
 }

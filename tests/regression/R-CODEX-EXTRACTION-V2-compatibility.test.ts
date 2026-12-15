@@ -1,5 +1,7 @@
 import { usePromptStore } from '../../src/stores/prompt'
 import { describe, expect, it, vi } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { ProjectCopyError } from '../../src/i18n/project-copy-value'
 import * as workspaceScope from '../../src/lib/workspace/scope'
 import * as runEvents from '../../src/lib/agent/run/event-store'
 import { db } from '../../src/lib/db/schema'
@@ -163,6 +165,20 @@ describe('B01 C06/C07/C08/C09/C16/C17/C22/C25/C26/C30 · separate existing diale
     await expect(assertAgentSkillExecutionBindingIntegrityV2(progress)).resolves.toBeUndefined()
     await expect(createAgentSkillExecutionBindingV2(skill)).rejects.toThrow('plan/material')
     await expect(createAgentSkillExecutionBindingV2(skill, { taskRequest: { ...taskRequest, planHash: 'invalid' }, outputForecastTokens: 0 })).rejects.toThrow('完整请求Skill绑定')
+  })
+
+  it('keeps the profile identity rejection stable while localizing the visible reason', async () => {
+    const skill = getAgentSkillV1('world-origin.codex-extract.v2')
+    const forged = { ...structuredClone(skill), id: 'world-origin.codex-fullcapture-forged-fixture' }
+    const failure = await createAgentSkillExecutionBindingV2(forged).catch((error: unknown) => error)
+    expect(failure).toBeInstanceOf(ProjectCopyError)
+    if (!(failure instanceof ProjectCopyError)) throw failure
+    const original = 'Agent Skill ' + forged.id + ' 的 full-capture profile identity 无效'
+    expect(failure.message).toBe(original)
+    await Promise.all([prepareProjectCopyLocale('zh-CN'), prepareProjectCopyLocale('en')])
+    expect(failure.formatNative('zh-CN')).toBe('Agent Skill ' + forged.id + ' 的 full-capture profile 身份 无效')
+    expect(failure.formatNative('en')).toBe('Full-capture profile identity for Agent Skill ' + forged.id + ' is invalid')
+    expect(failure.message).toBe(original)
   })
 
   it('preserves frozen model-capacity retrieval policy and rejects unknown mode or a forged new profile', async () => {

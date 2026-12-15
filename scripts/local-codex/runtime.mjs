@@ -1,8 +1,9 @@
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { homedir, tmpdir } from 'node:os'
-import { isAbsolute, join, resolve } from 'node:path'
+import { mkdtempSync, rmSync, openSync, closeSync, fstatSync, lstatSync, readFileSync, constants } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { tmpdir, homedir } from 'node:os'
+import { join, resolve, isAbsolute } from 'node:path'
 
 // Reuse Codex's credential store; never read/copy its tokens or modify its config.
 export const ISOLATION = {
@@ -87,18 +88,72 @@ export class CodexTurnError extends Error {
     this.codexDiagnostic = diagnostic
   }
 }
+
+// Opt-in provenance for one global instruction file already supplied by the
+// caller's authorizing user. Ordinary product sessions keep the zero-source rule.
+function declaredInstructions(value) {
+  if (!Array.isArray(value) || value.length > 1) throw new Error('CODEX_DECLARED_INSTRUCTIONS_INVALID')
+  const globalPath = join(resolve(process.env.CODEX_HOME || join(homedir(), '.codex')), 'AGENTS.md')
+  return Object.freeze(value.map(entry => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)
+      || JSON.stringify(Object.keys(entry).sort()) !== JSON.stringify(['path', 'sha256'])
+      || typeof entry.path !== 'string' || !isAbsolute(entry.path) || entry.path !== globalPath
+      || typeof entry.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(entry.sha256)) throw new Error('CODEX_DECLARED_INSTRUCTIONS_INVALID')
+    return Object.freeze({ path: entry.path, sha256: entry.sha256 })
+  }))
+}
+
+function instructionFileHash(path) {
+  let descriptor
+  try {
+    if (lstatSync(path).isSymbolicLink()) throw new Error('CODEX_INSTRUCTION_FILE_INVALID')
+    descriptor = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW || 0))
+    if (!fstatSync(descriptor).isFile()) throw new Error('CODEX_INSTRUCTION_FILE_INVALID')
+    return createHash('sha256').update(readFileSync(descriptor)).digest('hex')
+  } catch { throw new Error('CODEX_INSTRUCTION_FILE_UNAVAILABLE') }
+  finally { if (descriptor !== undefined) closeSync(descriptor) }
+}
+
 /** @typedef {{cwd: string, env: NodeJS.ProcessEnv, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: boolean}} RuntimeSpawnOptions */
 /** @typedef {Pick<import('node:child_process').ChildProcessWithoutNullStreams, 'stdin'|'stdout'|'stderr'> & {kill: () => unknown, on: (event: 'error'|'exit', listener: () => void) => unknown}} RuntimeProcess */
 export class CodexRuntime {
-  /** @param {{executable?: string, spawnProcess?: (executable: string, args: string[], options: RuntimeSpawnOptions) => RuntimeProcess, useGlobalInstructions?: boolean}} [options] */
+  /** @param {{executable?: string, spawnProcess?: (executable: string, args: string[], options: RuntimeSpawnOptions) => RuntimeProcess, useGlobalInstructions?: boolean, declaredInstructionSources?: Array<{path:string,sha256:string}>}} [options] */
   constructor({
     executable = process.env.STORYFORGE_CODEX_BIN || 'codex',
     spawnProcess = spawn,
     useGlobalInstructions = process.env.STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS === '1',
+    declaredInstructionSources = [],
   } = {}) {
     this.executable = executable; this.spawnProcess = spawnProcess
     this.useGlobalInstructions = useGlobalInstructions === true
+    Object.defineProperty(this, 'declaredInstructionSources', { value: declaredInstructions(declaredInstructionSources), writable: false })
     this.pending = new Map(); this.listeners = new Set(); this.sequence = 0
+  }
+  verifyDeclaredInstructionFiles() {
+    for (const entry of this.declaredInstructionSources) {
+      if (instructionFileHash(entry.path) !== entry.sha256) throw new Error('CODEX_INSTRUCTION_SOURCE_DRIFT')
+    }
+  }
+  verifyInstructionSources(actual) {
+    if (!this.declaredInstructionSources.length && this.useGlobalInstructions) {
+      if (!Array.isArray(actual)) throw new Error('Codex 未返回可核验的指令来源列表；未发送生成请求。')
+      if (!actual.length) return Object.freeze([])
+      if (actual.length !== 1 || typeof actual[0] !== 'string' || !isAbsolute(actual[0]) || !this.globalInstructionSources.has(actual[0])) {
+        throw new Error('Codex 会话含有未预期的指令来源；未发送生成请求。')
+      }
+      return Object.freeze([])
+    }
+    if (!Array.isArray(actual) || actual.some(path => typeof path !== 'string')
+      || actual.length !== this.declaredInstructionSources.length || new Set(actual).size !== actual.length
+      || actual.some(path => !this.declaredInstructionSources.some(entry => entry.path === path))) {
+      const code = 'CODEX_INSTRUCTION_SOURCES_MISMATCH'
+      throw Object.assign(new Error(this.declaredInstructionSources.length ? code : 'Codex 模型或上下文隔离检查失败；已停止生成。'), { code })
+    }
+    return Object.freeze(actual.map(path => {
+      const sha256 = instructionFileHash(path)
+      if (sha256 !== this.declaredInstructionSources.find(entry => entry.path === path).sha256) throw new Error('CODEX_INSTRUCTION_SOURCE_DRIFT')
+      return Object.freeze({ path, sha256 })
+    }))
   }
   async start() {
     if (this.starting) return this.starting
@@ -215,6 +270,7 @@ export class CodexRuntime {
     if (!(await this.models()).some(model => model.id === input.model)) throw new Error('当前 Codex 模型目录没有所选模型，请刷新模型并重新选择。')
     let threadId; let turnId; let unsubscribe = () => {}; let timer; let turnDiagnostic
     try {
+      this.verifyDeclaredInstructionFiles()
       const started = await this.rpc('thread/start', {
         model: input.model, modelProvider: 'storyforge-subscription', allowProviderModelFallback: false,
         cwd: this.cwd, sandbox: 'read-only', approvalPolicy: 'never', ephemeral: true,
@@ -230,19 +286,7 @@ export class CodexRuntime {
       if (started.model !== input.model || started.modelProvider !== 'storyforge-subscription') {
         throw new Error('Codex 实际模型或提供商与 StoryForge 的请求不一致；未发送生成请求。')
       }
-      const { instructionSources } = started
-      if (!Array.isArray(instructionSources)) {
-        throw new Error('Codex 未返回可核验的指令来源列表；未发送生成请求。')
-      }
-      if (instructionSources.length) {
-        const [source] = instructionSources
-        const isGlobalSource = instructionSources.length === 1 && typeof source === 'string'
-          && isAbsolute(source) && this.globalInstructionSources?.has(source) === true
-        if (!isGlobalSource) throw new Error('Codex 会话含有未预期的指令来源；未发送生成请求。')
-        if (!this.useGlobalInstructions) {
-          throw new Error('Codex 会话加载了本机全局指令。当前 StoryForge 服务未启用该来源；未发送生成请求。')
-        }
-      }
+      this.verifyInstructionSources(started.instructionSources)
       if (signal.aborted) throw new Error('请求已取消。')
       const completion = new Promise((resolve, reject) => {
         const abort = (reason = '请求已取消；未完成内容不会成为正式候选。') => {
@@ -288,6 +332,8 @@ export class CodexRuntime {
       completion.catch(() => {})
       if ((await this.account()).state !== 'ready') throw new Error('Codex 登录状态已改变，已阻止发送。')
       if (signal.aborted) throw new Error('请求已取消。')
+      const instructionSources = this.verifyInstructionSources(started.instructionSources)
+      if (this.declaredInstructionSources.length) notify({ instructionSources })
       notify({ dispatched: true })
       const turn = await this.rpc('turn/start', {
         threadId, input: [{ type: 'text', text: JSON.stringify(input.messages.filter(m => m.role !== 'system')), text_elements: [] }],

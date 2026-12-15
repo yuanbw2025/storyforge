@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3, ProductProductionPlanV3 } from '../types'
 import { buildAvgVisualPlanningTopologyV1 } from './visual-planning-plan-kernel'
 import { parseAvgVisualPlanningBriefV4, type AvgVisualPlanningBriefV4 } from './visual-planning-brief'
@@ -7,7 +8,7 @@ import { AVG_COMPILED_IMAGE_SKILL_V4, avgVisualPlanningRoleV1 } from './visual-p
 
 export const AVG_VISUAL_REQUIREMENTS_ARTIFACT_V4 = 'avg.media.compiled-visual-requirements'
 export function avgVisualProposalArtifactKeyV4(kind: AvgVisualDesignKindV1 | null, subjectKey?: string): string {
-  return avgKey(kind === null ? 'avg.proposal.visual-bible' : `avg.proposal.${kind}-brief.${avgKey(subjectKey, 'subjectKey')}`, 'proposal artifactKey')
+  return avgKey(kind === null ? 'avg.proposal.visual-bible' : `avg.proposal.${kind}-brief.${avgKey(subjectKey, 'subjectKey')}`, new SfForwardedCopy("/source_53d3f81843ccdd507df5b575",'proposal artifactKey'))
 }
 
 /** Explicit V4 parser and original graph identity remain unchanged. */

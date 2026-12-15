@@ -1,0 +1,186 @@
+{
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "confirm": "Bestätigen",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "close": "Schließen",
+    "loading": "Wird geladen…",
+    "generating": "Wird generiert…",
+    "generate": "Generieren",
+    "export": "Exportieren",
+    "import": "Importieren",
+    "search": "Suchen",
+    "retry": "Erneut versuchen",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "deleteConfirm": "Diese Aktion kann nicht rückgängig gemacht werden. Trotzdem löschen?",
+    "panelLoading": "Bereich wird geladen…",
+    "back": "Zurück",
+    "next": "Weiter",
+    "showDetails": "Details anzeigen",
+    "hideDetails": "Details ausblenden",
+    "unavailable": "Dieser Inhalt ist vorübergehend nicht verfügbar. Bitte versuchen Sie es erneut.",
+    "itemCount": {
+      "$plural": {
+        "one": "{count} Eintrag",
+        "other": "{count} Einträge"
+      }
+    },
+    "wordCount": {
+      "$plural": {
+        "one": "{count} Wort",
+        "other": "{count} Wörter"
+      }
+    },
+    "characterCount": {
+      "$plural": {
+        "one": "{count} Zeichen",
+        "other": "{count} Zeichen"
+      }
+    },
+    "labeledDescription": "{label}: {description}",
+    "factReference": "{p0} · {p1}: {p2}"
+  },
+  "nav": {
+    "info": "Werkangaben",
+    "worldview": "Weltenbau",
+    "characters": "Figuren",
+    "outline": "Gliederung",
+    "chapters": "Kapitel",
+    "settings": "Einstellungen",
+    "home": "Startseite",
+    "worldEngine": "Welten-Engine",
+    "longform": "Lange Erzählung",
+    "shortform": "Kurze Erzählung",
+    "screenplay": "Drehbuch",
+    "comic": "Comic",
+    "motionDrama": "Material für animierte Comics",
+    "ttrpg": "Pen-&-Paper-Rollenspiel",
+    "characterChat": "Figuren-Chat",
+    "aiTown": "KI-Stadt",
+    "textAdventure": "Textabenteuer",
+    "avg": "Visual Novel",
+    "openWorld": "Textbasierte offene Welt",
+    "community": "Community",
+    "workshop": "Werkstatt",
+    "nodes": "Knotenbasierte Erstellung",
+    "productNavigation": "Produktnavigation",
+    "pageMenu": "Seitenmenü",
+    "pageNavigation": "Navigation für {title}",
+    "returnHome": "Zur Startseite",
+    "closePageMenu": "Seitenmenü schließen",
+    "brandTagline": "Die Geschichtenschmiede"
+  },
+  "language": {
+    "heading": "Sprache",
+    "description": "Die Oberfläche, integrierte Anweisungen und neue Aufgaben verwenden die gewählte Sprache.",
+    "select": "Anwendungssprache",
+    "preview": "Sprachvorschau",
+    "previewNotice": "Diese Entwicklungsvorschau deckt noch nicht alle Ansichten und Generierungsanweisungen ab.",
+    "changing": "Sprache wird geändert…",
+    "changeFailed": "Die Sprache konnte nicht geändert werden. Ihre aktuelle Auswahl wurde beibehalten."
+  },
+  "startup": {
+    "title": "StoryForge konnte nicht starten",
+    "blocked": "Die Anwendung konnte nicht vollständig gestartet werden. Prüfen Sie die Diagnoseinformationen und versuchen Sie es erneut.",
+    "diagnostics": "Ursprüngliche Diagnoseinformationen",
+    "reload": "Neu laden"
+  },
+  "settings": {
+    "other": "Sonstiges",
+    "examples": "Beispielbibliothek",
+    "examplesDescription": "Lesen Sie integrierte Werke und Vorproduktionspakete oder erstellen Sie eine unabhängige Testkopie und einen Spielstand.",
+    "browseExamples": "Beispiele ansehen",
+    "returnOpenWorld": "Zur Erstellung der offenen Welt zurückkehren"
+  },
+  "terms": {
+    "workspace": "Arbeitsbereich",
+    "work": "Werk",
+    "world": "Welt",
+    "candidate": "Vorschlag",
+    "adopt": "Übernehmen",
+    "seal": "Versiegeln",
+    "release": "Veröffentlichte Version",
+    "source": "Quelle",
+    "memory": "Gedächtnis"
+  },
+  "promptLibrary": {
+    "identityConflict": "Eine integrierte Vorlage konnte nicht sicher zugeordnet werden. Die ursprünglichen Daten wurden beibehalten. Laden Sie die Seite neu und prüfen Sie die Vorlagen.",
+    "concurrentChange": "Die Vorlage wurde in einem anderen Editor geändert. Es wurde nichts überschrieben. Bitte laden Sie die Seite neu.",
+    "upgradeHistory": "{name} (vor der Aktualisierung)",
+    "authorVersion": "{name} (gesicherte Autorenfassung)",
+    "loading": "Vorlagenbibliothek wird geladen…",
+    "initializationFailed": "Die Vorlagenbibliothek konnte nicht geladen werden. Vorhandene Vorlagen wurden beibehalten. Versuchen Sie es erneut, bevor Sie eine Generierung starten.",
+    "translationUnavailable": "Für diese integrierte Vorlage ist noch keine vollständige Version in der gewählten Sprache verfügbar ({id}). Es wurde keine Generierungsanfrage gesendet; die Originalvorlage bleibt erhalten.",
+    "translationUnavailableName": "Sprachversion nicht verfügbar · {id}",
+    "translationLoadFailed": "Die integrierten Vorlagen für diese Sprache konnten nicht geladen oder geprüft werden. Bitte erneut versuchen; die Originale bleiben erhalten.",
+    "copyName": "{name} (Kopie)",
+    "frozenLocaleInvalid": "Die gespeicherte Vorlagensprache dieses Knotens ist ungültig. Die Originalversion bleibt erhalten; wähle die Vorlage vor dem Start erneut aus.",
+    "deleted": "Die Vorlage wurde gelöscht. Ungespeicherte Änderungen bleiben erhalten; als neue Vorlage speichern.",
+    "moduleChangedSave": "Das Modul der Vorlage wurde andernorts geändert. Ungespeicherte Änderungen bleiben erhalten; Vorlage erneut wählen und prüfen.",
+    "moduleChangedActivate": "Das Modul wurde andernorts geändert. Keine Aktivierung erfolgt; zuerst das aktuelle Modul prüfen.",
+    "notFound": "Vorlage {id} nicht gefunden.",
+    "missingModule": "Keine Vorlage für das Modul gefunden: {module}.",
+    "parameterLabelsInvalid": "Optionsbezeichnungen für Parameter „{key}“ sind unvollständig oder passen nicht zu den Werten. Vor dem Generieren korrigieren."
+  },
+  "promptBinding": {
+    "selectKnown": "Wähle bestätigte Informationen zu „{label}“ aus dem gemeinsamen Projektkontext unten aus.",
+    "upstreamTitle": "[Ausgabe vorheriger Workflow-Knoten]",
+    "authorInputTitle": "[Ergänzungen oder Korrekturen des Autors]",
+    "projectContextIntro": "StoryForge hat die folgenden Inhalte aus dem aktuellen Projekt zusammengestellt. Jeder Eintrag erscheint einmal; der Text in Vorlagenvariablen gibt lediglich an, welche Informationen relevant sind.",
+    "supplementTitle": "[Zusätzliche Anweisungen für diese Aufgabe]",
+    "sourceNodeTitle": "[Aus Knoten: {label}]",
+    "routedNodeTitle": "[Aus Knoten: {label} → {variable}]",
+    "requiredVariables": "Bitte die Pflichtfelder ausfüllen: {fields}",
+    "requiredScopes": "Wähle vor der Verwendung dieser Vorlage: {scopes}.",
+    "nodeMissing": "Für diese Vorlage fehlen noch Eingaben oder Bindungen: {fields}",
+    "invalidTemplate": "Wähle eine gültige Vorlage. Dieser Knoten enthält keine wiederherstellbare gespeicherte Vorlagenversion.",
+    "scopes": {
+      "project": "Arbeitsbereich",
+      "work": "Werk",
+      "world": "Welt",
+      "outline": "Gliederung",
+      "chapter": "Kapitel"
+    }
+  },
+  "promptExamples": {
+    "heading": "[Referenzbeispiele]",
+    "positiveIntro": "Orientiere dich an folgendem Stil (diese Ausgaben wurden vom Autor gebilligt):",
+    "positiveTitle": "[Positivbeispiel {number}]",
+    "negativeIntro": "Vermeide folgenden Stil (der Autor hält diese Ausgaben für ungeeignet):",
+    "negativeTitle": "[Negativbeispiel {number}]"
+  },
+  "promptPreview": {
+    "fieldOriginal": "(Beispiel des Originaltexts im aktuellen Feld)",
+    "bindingExample": "(Beispiel: {label})"
+  },
+  "dialog": {
+    "confirm": "Bestätigen",
+    "acknowledge": "Verstanden"
+  },
+  "workflowLibrary": {
+    "loading": "Workflow-Bibliothek wird initialisiert…",
+    "identityConflict": "Integrierte Workflows sind nicht eindeutig zuzuordnen. Originale bleiben erhalten. Doppelte Identitäten prüfen und erneut versuchen.",
+    "initializationFailed": "Die Workflow-Initialisierung wurde nicht abgeschlossen. Originale bleiben erhalten. Erneut versuchen.",
+    "translationUnavailable": "Der integrierte Workflow {id} ist in dieser Sprache nicht verfügbar. Der Vorgang wurde gestoppt.",
+    "translationUnavailableName": "Workflow-Übersetzung nicht verfügbar ({id})",
+    "translationLoadFailed": "Workflow-Sprachressourcen konnten nicht geladen oder geprüft werden. Erneut versuchen.",
+    "notFound": "Workflow {id} nicht gefunden."
+  },
+  "selectionEdit": {
+    "polishInstruction": "Verbessere den Stil für einen präziseren und lebendigeren Ausdruck und bewahre dabei die Fakten und die ursprüngliche Bedeutung.",
+    "previewPolishInstruction": "Verbessere den Stil für einen lebendigeren Ausdruck.",
+    "objectiveEdit": "{action} auf die eingefrorene Auswahl im aktuellen Kapitel anwenden; den exakten Bereich nach Bestätigung durch den Autor ersetzen.",
+    "objectiveCheck": "Die eingefrorene Auswahl im aktuellen Kapitel prüfen und einen schreibgeschützten Bericht erstellen.",
+    "actions": {
+      "polish": "Überarbeiten",
+      "expand": "Erweitern",
+      "condense": "Kürzen",
+      "rewrite": "Umformulieren",
+      "check": "Prüfen"
+    }
+  }
+}

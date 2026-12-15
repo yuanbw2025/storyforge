@@ -1,3 +1,4 @@
+import { renderProjectUiMessage } from '../../src/i18n/project-message-state'
 import { act, createElement, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -175,7 +176,7 @@ describe('AUDIT-6 · 批量章纲 controller', () => {
 
     expect(controller.running).toBe(false)
     expect(controller.result).toBeNull()
-    expect(onError).toHaveBeenCalledWith('批量生成章节失败：装配失败。')
+    expect(onError.mock.calls.map(([message]) => renderProjectUiMessage(message)())).toContainEqual('批量生成章节失败：装配失败。')
     expect(mocks.runBatch).toHaveBeenCalledOnce()
   })
 
@@ -212,12 +213,14 @@ describe('AUDIT-6 · 批量章纲 controller', () => {
       11,
       1,
       undefined,
+      undefined,
     )
     expect(assembleContext).toHaveBeenCalledWith(
       { kind: 'chapters', volumeId: 2 },
       22,
       2,
       'PRIOR',
+      undefined,
     )
   })
 

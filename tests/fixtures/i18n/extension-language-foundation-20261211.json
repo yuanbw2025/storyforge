@@ -1,0 +1,168 @@
+{
+  "schema": "storyforge.i18n.extension-language-foundation.v1",
+  "date": "2026-12-11",
+  "baseCommit": "e756cf143",
+  "scope": {
+    "lifecycle": "product-development",
+    "product": "shared-extension-host-and-SDK",
+    "newUISetting": false,
+    "newWorkLanguage": false,
+    "userInputLanguageDetection": false,
+    "authorContentRewriting": false,
+    "newPermissions": false,
+    "newTables": false,
+    "registryWrites": false,
+    "registeredAIEntriesChanged": false,
+    "stage": "Read-only UI capability plus existing world/rules/tool confirmation text. No production/adoption begins from language reads or notifications."
+  },
+  "sourceFiles": [
+    {
+      "path": "src/lib/extensions/language.ts",
+      "sha256": "cc8bddce877d527ea83ebf77c5eac077d23c93a7cc82c8a1be234b47f0269a56"
+    },
+    {
+      "path": "src/lib/extensions/runtime.ts",
+      "sha256": "d92d37ff4ab0d28dd789be6669ccb9f6a04e24d58c694b86c35a59489a84e124"
+    },
+    {
+      "path": "src/lib/extensions/types.ts",
+      "sha256": "4c260444b8c611a4a4bf5bb97e50d61375e4913253899f20db3be7de219279ac"
+    },
+    {
+      "path": "tools/plugin-sdk/index.d.ts",
+      "sha256": "4c260444b8c611a4a4bf5bb97e50d61375e4913253899f20db3be7de219279ac"
+    },
+    {
+      "path": "tools/plugin-sdk/build-developer-kit.mjs",
+      "sha256": "03bbe0a49fc21c074ced1893163018060acede6221bf95db4eaf364d2c10d630"
+    },
+    {
+      "path": "tests/extensions/language.test.tsx",
+      "sha256": "58163ae8474a7b07b3fe94bb29dafa84e4fd5d350798ac88354c9155cfefdaa3"
+    }
+  ],
+  "contract": {
+    "property": "ExtensionContext.i18n",
+    "methods": [
+      "getLocale",
+      "subscribe",
+      "text"
+    ],
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "setterExposed": false,
+    "text": "Delegates to the current prepared host project-copy reader. Keys/parameters remain under that reader contract;no plugin dictionary orChinese fallback is introduced.",
+    "lifetime": "Live activation required. Explicit unsubscribing andactivation disposal remove observers;one plugin observer cannot veto the host language commit. UI components can subscribe withoutreactivation/remounting.",
+    "dynamicBridgeIsSourceCoverageEvidence": false,
+    "scopeAndPermissions": "Existing scope/manifest/signal,views,services,data/domain/AI/network permissions andconsent/adoption unchanged."
+  },
+  "fixedHandoffs": {
+    "keys": [
+      "/source_eaba5bb918f78201073102d6",
+      "/source_4a924bfa282cb4ec9154f6f6",
+      "/source_25a6c0071b698353e21f9cc2"
+    ],
+    "sixLocaleReads": 18,
+    "translationControls": 15,
+    "scope": "Only host-generated world semantic confirmation,rule import andtool review instructions read currentsetting at invocation. Allauthor/plugin-supplied instructions stay exact."
+  },
+  "resources": {
+    "masterRows": 77685,
+    "masterCells": 466110,
+    "masterHash": "5016157e2cdcce10022c07073cb05507dcbb4a7b3107be20cf37ef1c94f1fb91",
+    "changedMasterCells": 0,
+    "appKeys": 54491,
+    "playerKeys": 30217,
+    "retainedRuntimeCells": 508248,
+    "changedRuntimeCells": 0
+  },
+  "developerKits": {
+    "copiesAtBothDeliveryRoots": true,
+    "editions": [
+      {
+        "locale": "legacy-root",
+        "path": "public/workshop/storyforge-plugin-author.zip",
+        "sha256": "6507e338eba68f0a0ea0a1e3451f329555a0a1ee8ccf86c6e5045535d66392d8",
+        "files": 69
+      },
+      {
+        "locale": "zh-CN",
+        "path": "public/workshop/zh-CN/storyforge-plugin-author.zip",
+        "sha256": "cfb5f8fcf2692af9ec1910a9efbdaba53979e61bcb14c0720ddf5b8c1885e894",
+        "files": 69
+      },
+      {
+        "locale": "en",
+        "path": "public/workshop/en/storyforge-plugin-author.zip",
+        "sha256": "dcc13d5cbee476ff7b88a2c6001db65c6b5f46c204f44ce7c54f53312c664e83",
+        "files": 69
+      },
+      {
+        "locale": "fr",
+        "path": "public/workshop/fr/storyforge-plugin-author.zip",
+        "sha256": "4a73ad17568bc499e4e9272ee7a2ceebf089e21d15ab5decd407a7013d0589ee",
+        "files": 69
+      },
+      {
+        "locale": "de",
+        "path": "public/workshop/de/storyforge-plugin-author.zip",
+        "sha256": "4a68ea9a721ad8cecabb5b2c3749b057f427a1505ffe1f8beb2543e6afc39fd8",
+        "files": 69
+      },
+      {
+        "locale": "it",
+        "path": "public/workshop/it/storyforge-plugin-author.zip",
+        "sha256": "5f0d8ed6f9f3d027aa2fd83a212c9cf6b83aba53326ee2fbd91852dbf9eb5b7e",
+        "files": 69
+      },
+      {
+        "locale": "es",
+        "path": "public/workshop/es/storyforge-plugin-author.zip",
+        "sha256": "bd6d4494fc0875a88701cb55d004e70d0953b39425240dbbc42d247626be7dd7",
+        "files": 69
+      }
+    ],
+    "hostHelperHashBound": true,
+    "publicTypesByteEqualToHost": true,
+    "installedReferencePackagesChanged": false
+  },
+  "verification": {
+    "distinctVitestCases": 27,
+    "newBridgeCases": 3,
+    "existingLifecycleAndDurableAiCases": 24,
+    "distinctNodeCases": 156,
+    "routingCases": 150,
+    "kitCases": 6,
+    "actualReact": "One English view switches toGerman withouta second mount;the sameinputDOM anduncommittedauthorvalue remain. Six locale snapshots/text delegation checked asreads;no per-languagebusiness replay.",
+    "strictApp": true,
+    "strictNewTests": true,
+    "sourceAndToolingLint": true,
+    "sourceGate": true,
+    "sourceIndexRefreshed": false,
+    "irInputsVerified": 21,
+    "irCasesReused": 12,
+    "modelCalls": 0,
+    "externalNetworkCalls": 0,
+    "foregroundWindows": 0,
+    "newAppOrPlayerBuilds": 0
+  },
+  "remaining": [
+    "Reference plugin source views still need toadopt this bridge;this foundation isnot whole-plugin localization. Their manifests,AI task instructions andcurrentinstall packages remainpending.",
+    "Only three concrete fixedhandoffs areaccepted here;genericdynamic text access isnot counted assource binding coverage.",
+    "Other full instructions,defaults,historical recovery,client/player surfaces,42media/875snapshot locale-rule markers andwhole-project acceptance remain. Full62554source-row gate andforeign readiness remainunaccepted."
+  ],
+  "delivery": {
+    "stage": "local-branch-written",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false,
+    "wholeProjectAccepted": false
+  }
+}

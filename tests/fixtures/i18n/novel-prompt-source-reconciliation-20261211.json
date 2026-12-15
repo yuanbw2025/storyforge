@@ -1,0 +1,180 @@
+{
+  "schema": "storyforge.i18n.native-prompt-source-reconciliation.v1",
+  "baseCommit": "2856a8b29",
+  "sourceState": "working-copy-content-hashes-before-final-audit-proof-and-status-updates",
+  "summary": {
+    "files": 26428,
+    "chineseFiles": 14667,
+    "projectFilesWithOccurrences": 2682,
+    "occurrences": 78894,
+    "newTableRows": 61948,
+    "reusedOccurrences": 45514,
+    "parseErrorFiles": 0,
+    "bindingReviewOccurrences": 32736,
+    "boundTableLookupOccurrences": 39553,
+    "boundDocumentProjectionOccurrences": 5347,
+    "boundNativePromptProjectionOccurrences": 1258,
+    "sourceRowsNotInMaster": 0,
+    "sourceRowsMissingTranslationCells": 0,
+    "englishSourceOccurrences": 6076,
+    "retainedCodeTokens": 72717,
+    "localeRuleReviewTokens": 875,
+    "uncollectedHanLines": 0,
+    "uncollectedHanSpans": 0,
+    "archiveMembers": 5014,
+    "offlineOcrImages": 158,
+    "offlineOcrImagesWithHan": 61,
+    "classifiedMediaFiles": 188,
+    "mediaRequiringLocalizedResources": 42,
+    "unclassifiedMediaFiles": 0,
+    "reusedSourceReviewFiles": 170,
+    "mediaOrArchiveReviewFiles": 202
+  },
+  "sourceIndexSHA256": "978346355673aa35d0ef7913135dbf7ae075584a2935d48160e4844be1e6c416",
+  "previousSourceSnapshot": {
+    "head": "2856a8b29",
+    "sourceSummary": {
+      "files": 26406,
+      "chineseFiles": 14659,
+      "projectFilesWithOccurrences": 2681,
+      "occurrences": 78853,
+      "newTableRows": 61947,
+      "reusedOccurrences": 45071,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 34480,
+      "boundTableLookupOccurrences": 39026,
+      "boundDocumentProjectionOccurrences": 5347,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 6079,
+      "retainedCodeTokens": 71897,
+      "localeRuleReviewTokens": 875,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5014,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 188,
+      "mediaRequiringLocalizedResources": 42,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 170,
+      "mediaOrArchiveReviewFiles": 202
+    },
+    "sourceIndexHash": "9e820362d53f7243787044b30309bed9120a0dd111645840d7614e9e30138d36",
+    "masterHash": "ab53782fad6c712ea25f69cee42061573f5fe49e52401b66881e5fbb750dce1d"
+  },
+  "directReaderDeltasReconciled": {
+    "nativeUI": 195,
+    "readOnlyInstructions": 54,
+    "compressionInstructions": 9,
+    "aiTownInstructions": 46,
+    "runtimeContextWrappers": 223,
+    "total": 527,
+    "newDirectReadersInThisAuditBatch": 0
+  },
+  "canonicalNovelPromptProof": {
+    "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
+    "manifestHash": "ac700dd9291f2b985f76fee04755e43fc7163ce6ef5369423ab4ac87e6bf9a1a",
+    "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "canonicalFiles": 2,
+    "canonicalBindings": 1258,
+    "assets": 118,
+    "validation": {
+      "script": "scripts/i18n/project-novel-prompt-projection.mjs",
+      "args": [
+        "--check"
+      ]
+    },
+    "scope": {
+      "compiledNovelPromptDefinitions": true,
+      "unrelatedSourcesAccepted": false,
+      "wholeProjectAccepted": false
+    }
+  },
+  "manifestSHA256": "ac700dd9291f2b985f76fee04755e43fc7163ce6ef5369423ab4ac87e6bf9a1a",
+  "actualConsumerChain": [
+    "src/stores/prompt.ts:getActive -> resolveTemplate",
+    "src/i18n/builtin-prompts.ts:resolveBuiltinPrompt",
+    "src/i18n/builtin-prompts.ts:prepareBuiltinPromptLocale"
+  ],
+  "contracts": [
+    "Exact AST literal offsets/source hash/property pointers in the two compiled source declarations.",
+    "Actual compiled seeds and full atomic master/resource cells match; source hashes, identities, slots and execution controls checked.",
+    "Five foreign resources and original Chinese seed checked together;118assets,not just75P-prefixed assets.",
+    "Literal/static importer set checked;two reviewed native consumer versions pinned so --write cannot bless changed consumers. Computed imports remain a separate source-review responsibility.",
+    "Only exact native origins reconciled;unrelated literals and already bound direct readers retain their own classification.",
+    "User overrides and edited templates remain original;this audit changes no runtime source,master cell,user Work,input or lifecycle."
+  ],
+  "resourceDelta": {
+    "masterHash": "ab53782fad6c712ea25f69cee42061573f5fe49e52401b66881e5fbb750dce1d",
+    "hosts": [
+      {
+        "host": "app",
+        "sourceKeys": 54486,
+        "retainedCells": 326916,
+        "changedRetainedCells": 0,
+        "removedAvailabilityCells": 0,
+        "removedAvailabilityKeys": [],
+        "addedAvailabilityKeys": [],
+        "newCells": 0
+      },
+      {
+        "host": "player",
+        "sourceKeys": 30202,
+        "retainedCells": 181212,
+        "changedRetainedCells": 0,
+        "removedAvailabilityCells": 0,
+        "removedAvailabilityKeys": [],
+        "addedAvailabilityKeys": [],
+        "newCells": 0
+      }
+    ]
+  },
+  "masterRows": 77684,
+  "missingTranslationCells": 0,
+  "masterBytesUnchanged": true,
+  "verification": {
+    "distinctNodeCasesPassed": 54,
+    "projectionAndProofContracts": 7,
+    "existingCollectorCases": 27,
+    "existingIncrementalGateCases": 19,
+    "newRoutingCases": 1,
+    "nativeProjectionCheckPassed": true,
+    "resourceCheckPassed": true,
+    "nodeLintPassed": true,
+    "appOrBusinessTestsNeeded": false,
+    "reason": "Only source-audit tooling,checked manifests,incremental selection and status documents change;runtime bytes unchanged.",
+    "realModelCalls": 0,
+    "foregroundWindows": 0,
+    "builds": 0,
+    "incrementalSourceGate": "i18n changed-source: 24 paths inspected, 0 unreviewed additions; existing-source and full-product acceptance remain separate.",
+    "runtimeSourceBytesUnchanged": true
+  },
+  "machineIdentityRevalidation": "tests/fixtures/i18n/source-token-revalidation-20261211-novel.json",
+  "corrections": [
+    "New synthetic source fixture used a quoted assetId property;collector now accepts exact identifier or string property names. Reran only the3affected projection cases;other3proof cases retained.",
+    "Initial source refresh refused one stale machine review after AI Town source localization. Revalidated unchanged durable step declaration/role/value/count and reran the blocked index once;no translation retry.",
+    "Final consumer-version pin changed generator hash only. Verified identical118assets,1258origins,source/target hashes and updated only corresponding proof references;did not repeat full scan."
+  ],
+  "limits": [
+    "32736raw review markers are not actual untranslated count or a completion percentage.",
+    "Full table generation still rejects62553unreconciled source rows;this audit does not relax the final gate.",
+    "Other full consumers,language-sensitive rules,clients/players,42media and final whole-project acceptance remain incomplete.",
+    "Full source snapshot precedes final audit proof/status-document updates;unchanged runtime source hashes are authoritative."
+  ],
+  "delivery": {
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false,
+    "wholeProjectComplete": false
+  }
+}

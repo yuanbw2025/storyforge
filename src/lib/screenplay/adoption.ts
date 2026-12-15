@@ -1,3 +1,4 @@
+import { ScreenplayMessageErrorV1 } from '../../i18n/screenplay-diagnostics'
 import { db } from '../db/schema'
 import type { ScreenplayBlock, ScreenplayCharacterExtension, ScreenplayScene, WorkspaceScope } from '../types'
 import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
@@ -35,7 +36,7 @@ function assertCandidateClosed(value: ScreenplaySceneCandidateV1): void {
     if (Array.isArray(item)) return item.forEach((child, index) => visit(child, `${path}[${index}]`))
     if (!item || typeof item !== 'object') return
     for (const [key, child] of Object.entries(item as Record<string, unknown>)) {
-      if (forbidden.has(key)) throw new Error(`[screenplay-adoption] 候选不得写系统字段 ${path}.${key}`)
+      if (forbidden.has(key)) throw new ScreenplayMessageErrorV1('msg_691b4e4e6a', { p0: String(path), p1: String(key) })
       visit(child, `${path}.${key}`)
     }
   }
@@ -53,22 +54,22 @@ export async function adoptScreenplaySceneBatchV1(input: {
   allowReplaceReviewed?: boolean
   assertCommitAuthority?: () => Promise<void>
 }): Promise<ScreenplayScene[]> {
-  if (!input.candidates.length || input.candidates.length > 10) throw new Error('[screenplay-adoption] 每批必须包含 1～10 场')
+  if (!input.candidates.length || input.candidates.length > 10) throw new ScreenplayMessageErrorV1('msg_58af849bb8')
   input.candidates.forEach(assertCandidateClosed)
-  if (new Set(input.candidates.map(scene => scene.stableKey)).size !== input.candidates.length) throw new Error('[screenplay-adoption] 候选 stableKey 重复')
+  if (new Set(input.candidates.map(scene => scene.stableKey)).size !== input.candidates.length) throw new ScreenplayMessageErrorV1('msg_7b8bdc5314')
   const scope = await resolveScope({ scope: input.scope })
   const rootBefore = await db.adaptationProjects.get(input.adaptationProjectId)
-  if (!rootBefore || rootBefore.medium !== 'screenplay' || rootBefore.workId !== scope.workId || rootBefore.projectId !== scope.projectId || rootBefore.worldId !== scope.worldId) throw new Error('[screenplay-adoption] 改编项目越界或媒介不匹配')
-  if (rootBefore.revision !== input.expectedAdaptationRevision || rootBefore.activeSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[screenplay-adoption] 改编根或来源版本已变化')
-  if (!rootBefore.plan || rootBefore.planSourceManifestVersion !== input.sourceManifestVersion || await hashCanonicalValue(rootBefore.plan) !== input.expectedPlanHash) throw new Error('[screenplay-adoption] 已确认计划已变化')
+  if (!rootBefore || rootBefore.medium !== 'screenplay' || rootBefore.workId !== scope.workId || rootBefore.projectId !== scope.projectId || rootBefore.worldId !== scope.worldId) throw new ScreenplayMessageErrorV1('msg_cc26b20395')
+  if (rootBefore.revision !== input.expectedAdaptationRevision || rootBefore.activeSourceManifestVersion !== input.sourceManifestVersion) throw new ScreenplayMessageErrorV1('msg_82f3c55e0c')
+  if (!rootBefore.plan || rootBefore.planSourceManifestVersion !== input.sourceManifestVersion || await hashCanonicalValue(rootBefore.plan) !== input.expectedPlanHash) throw new ScreenplayMessageErrorV1('msg_a5a763ed0a')
   const freshness = await inspectAdaptationFreshness(rootBefore.id!)
-  if (freshness.status !== 'unchanged') throw new Error('[screenplay-adoption] 来源已变化或缺失，候选已 stale')
+  if (freshness.status !== 'unchanged') throw new ScreenplayMessageErrorV1('msg_0edd22be81')
   const castResources = input.castResources ?? []
-  if (new Set(castResources.map(item => item.resourceKey)).size !== castResources.length) throw new Error('[screenplay-adoption] cast resource key 重复')
+  if (new Set(castResources.map(item => item.resourceKey)).size !== castResources.length) throw new ScreenplayMessageErrorV1('msg_f5537912f6')
 
   return db.transaction('rw', scopeTransactionTables(db.screenplayScenes, db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings, db.characters), async () => {
     const root = await db.adaptationProjects.get(input.adaptationProjectId)
-    if (!root || root.revision !== input.expectedAdaptationRevision || root.activeSourceManifestVersion !== input.sourceManifestVersion || JSON.stringify(root.plan) !== JSON.stringify(rootBefore.plan)) throw new Error('[screenplay-adoption] CAS 失败：改编根或计划已变化')
+    if (!root || root.revision !== input.expectedAdaptationRevision || root.activeSourceManifestVersion !== input.sourceManifestVersion || JSON.stringify(root.plan) !== JSON.stringify(rootBefore.plan)) throw new ScreenplayMessageErrorV1('msg_0a297342ba')
     const [sourceUnits, bindings, existing] = await Promise.all([
       db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals([root.id!, input.sourceManifestVersion]).toArray(),
       db.workCharacterBindings.where('workId').equals(root.workId).toArray(),
@@ -79,7 +80,7 @@ export async function adoptScreenplaySceneBatchV1(input: {
     const castByKey = new Map(castResources.map(item => [item.resourceKey, item]))
     for (const resource of castResources) {
       const character = await db.characters.get(resource.characterId)
-      if (!character || character.projectId !== scope.projectId || !boundIds.has(resource.characterId)) throw new Error(`[screenplay-adoption] cast resource 未绑定目标 Work：${resource.resourceKey}`)
+      if (!character || character.projectId !== scope.projectId || !boundIds.has(resource.characterId)) throw new ScreenplayMessageErrorV1('msg_91acbb2a81', { p0: String(resource.resourceKey) })
     }
     const existingByKey = new Map(existing.map(scene => [scene.stableKey, scene]))
     const replacingIds = new Set(input.candidates.flatMap(candidate => {
@@ -92,21 +93,21 @@ export async function adoptScreenplaySceneBatchV1(input: {
     const nextRows: ScreenplayScene[] = []
     for (const [index, candidate] of input.candidates.entries()) {
       const previous = existingByKey.get(candidate.stableKey)
-      if (previous?.status === 'locked') throw new Error(`[screenplay-adoption] 锁定场景不能覆盖：${candidate.stableKey}`)
-      if (previous?.status === 'reviewed' && !input.allowReplaceReviewed) throw new Error(`[screenplay-adoption] 已审场景需作者显式允许覆盖：${candidate.stableKey}`)
+      if (previous?.status === 'locked') throw new ScreenplayMessageErrorV1('msg_7db7703f3d', { p0: String(candidate.stableKey) })
+      if (previous?.status === 'reviewed' && !input.allowReplaceReviewed) throw new ScreenplayMessageErrorV1('msg_a8621c7d34', { p0: String(candidate.stableKey) })
       const numberKey = `${candidate.episodeNumber}:${candidate.sceneNumber}`
-      if (occupiedNumbers.has(numberKey) || batchNumbers.has(numberKey)) throw new Error(`[screenplay-adoption] 场景号冲突：${numberKey}`)
+      if (occupiedNumbers.has(numberKey) || batchNumbers.has(numberKey)) throw new ScreenplayMessageErrorV1('msg_9a680c2f24', { p0: String(numberKey) })
       batchNumbers.add(numberKey)
       const sourceUnitIds = candidate.sourceUnitKeys.map(key => {
         const unit = sourceByKey.get(key)
-        if (!unit?.id) throw new Error(`[screenplay-adoption] 来源 key 不属于冻结 manifest：${key}`)
+        if (!unit?.id) throw new ScreenplayMessageErrorV1('msg_622905fed5', { p0: String(key) })
         return unit.id
       })
-      if (!sourceUnitIds.length || new Set(sourceUnitIds).size !== sourceUnitIds.length) throw new Error(`[screenplay-adoption] 场景来源为空或重复：${candidate.stableKey}`)
+      if (!sourceUnitIds.length || new Set(sourceUnitIds).size !== sourceUnitIds.length) throw new ScreenplayMessageErrorV1('msg_e1c5fdbaeb', { p0: String(candidate.stableKey) })
       const blocks: ScreenplayBlock[] = candidate.blocks.map(block => {
         if (block.type !== 'character') return structuredClone(block)
         const resource = block.characterResourceKey ? castByKey.get(block.characterResourceKey) : undefined
-        if (block.characterResourceKey && !resource) throw new Error(`[screenplay-adoption] 未知 cast resource：${block.characterResourceKey}`)
+        if (block.characterResourceKey && !resource) throw new ScreenplayMessageErrorV1('msg_4f7525ef6a', { p0: String(block.characterResourceKey) })
         return {
           id: block.id,
           type: 'character',

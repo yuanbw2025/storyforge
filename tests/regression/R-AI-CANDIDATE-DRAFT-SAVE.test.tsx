@@ -1,10 +1,10 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AIStreamOutput from '../../src/components/shared/AIStreamOutput'
 import { flushPendingEditsV1 } from '../../src/lib/authoring/pending-edit-coordinator'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+beforeEach(() => { vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true) })
 const mounted: Array<{ host: HTMLDivElement; root: ReturnType<typeof createRoot> }> = []
 afterEach(async () => {
   while (mounted.length) {
@@ -12,6 +12,7 @@ afterEach(async () => {
     await act(async () => item.root.unmount())
     item.host.remove()
   }
+  vi.unstubAllGlobals()
 })
 async function mount(onSaveDraft?: (text: string) => Promise<void>) {
   const host = document.createElement('div'); document.body.append(host)
@@ -44,7 +45,10 @@ describe('candidate draft saving without formal adoption', () => {
     await ui.edit('不能丢掉的修改')
     await act(async () => ui.button('保存候选修改').click())
     expect(ui.host.querySelector('textarea')?.value).toBe('不能丢掉的修改')
-    expect(ui.host.querySelector('[role=alert]')?.textContent).toBe('保存未完成')
+    const alert = ui.host.querySelector('[role=alert]')!
+    expect(alert.querySelector('p')?.textContent).toBe('候选修改未保存，输入已保留。')
+    expect(alert.querySelector('[data-i18n-original-diagnostic="master"]')?.textContent).toBe('保存未完成')
+    expect(alert.querySelector('details')?.open).toBe(false)
     await act(async () => ui.button('保存候选修改').click())
     expect(save).toHaveBeenCalledTimes(2)
     expect(ui.onAccept).not.toHaveBeenCalled()

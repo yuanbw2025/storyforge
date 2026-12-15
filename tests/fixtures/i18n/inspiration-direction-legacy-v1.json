@@ -1,0 +1,151 @@
+{
+  "sourceBase": "90272a079757a27ea33553e4597e00bd12ca3065",
+  "source": "src/components/project/InspirationPanel.tsx",
+  "sourceSHA256": "dadd0543f52f6bf94baebade924c28f7503e1875e072da07631df5af3943f37d",
+  "rows": [
+    {
+      "mode": "compare",
+      "index": 1,
+      "title": "Original title 原文",
+      "output": "【准备方向选择】灵感方向选择=1。从最近已确认方向比较中选择第1项“Original title 原文”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 1,
+      "title": "Original “quote” {title} $&",
+      "output": "【准备方向选择】灵感方向选择=1。从最近已确认方向比较中选择第1项“Original “quote” {title} $&”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 1,
+      "title": "Original multiline\n原文 title",
+      "output": "【准备方向选择】灵感方向选择=1。从最近已确认方向比较中选择第1项“Original multiline\n原文 title”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 2,
+      "title": "Original title 原文",
+      "output": "【准备方向选择】灵感方向选择=2。从最近已确认方向比较中选择第2项“Original title 原文”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 2,
+      "title": "Original “quote” {title} $&",
+      "output": "【准备方向选择】灵感方向选择=2。从最近已确认方向比较中选择第2项“Original “quote” {title} $&”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 2,
+      "title": "Original multiline\n原文 title",
+      "output": "【准备方向选择】灵感方向选择=2。从最近已确认方向比较中选择第2项“Original multiline\n原文 title”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 3,
+      "title": "Original title 原文",
+      "output": "【准备方向选择】灵感方向选择=3。从最近已确认方向比较中选择第3项“Original title 原文”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 3,
+      "title": "Original “quote” {title} $&",
+      "output": "【准备方向选择】灵感方向选择=3。从最近已确认方向比较中选择第3项“Original “quote” {title} $&”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 3,
+      "title": "Original multiline\n原文 title",
+      "output": "【准备方向选择】灵感方向选择=3。从最近已确认方向比较中选择第3项“Original multiline\n原文 title”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 4,
+      "title": "Original title 原文",
+      "output": "【准备方向选择】灵感方向选择=4。从最近已确认方向比较中选择第4项“Original title 原文”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 4,
+      "title": "Original “quote” {title} $&",
+      "output": "【准备方向选择】灵感方向选择=4。从最近已确认方向比较中选择第4项“Original “quote” {title} $&”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "compare",
+      "index": 4,
+      "title": "Original multiline\n原文 title",
+      "output": "【准备方向选择】灵感方向选择=4。从最近已确认方向比较中选择第4项“Original multiline\n原文 title”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 1,
+      "title": "Original title 原文",
+      "output": "【准备方向选择】灵感方向选择=1。从最近已确认定位比较中选择第1项“Original title 原文”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 1,
+      "title": "Original “quote” {title} $&",
+      "output": "【准备方向选择】灵感方向选择=1。从最近已确认定位比较中选择第1项“Original “quote” {title} $&”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 1,
+      "title": "Original multiline\n原文 title",
+      "output": "【准备方向选择】灵感方向选择=1。从最近已确认定位比较中选择第1项“Original multiline\n原文 title”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 2,
+      "title": "Original title 原文",
+      "output": "【准备方向选择】灵感方向选择=2。从最近已确认定位比较中选择第2项“Original title 原文”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 2,
+      "title": "Original “quote” {title} $&",
+      "output": "【准备方向选择】灵感方向选择=2。从最近已确认定位比较中选择第2项“Original “quote” {title} $&”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 2,
+      "title": "Original multiline\n原文 title",
+      "output": "【准备方向选择】灵感方向选择=2。从最近已确认定位比较中选择第2项“Original multiline\n原文 title”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 3,
+      "title": "Original title 原文",
+      "output": "【准备方向选择】灵感方向选择=3。从最近已确认定位比较中选择第3项“Original title 原文”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 3,
+      "title": "Original “quote” {title} $&",
+      "output": "【准备方向选择】灵感方向选择=3。从最近已确认定位比较中选择第3项“Original “quote” {title} $&”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 3,
+      "title": "Original multiline\n原文 title",
+      "output": "【准备方向选择】灵感方向选择=3。从最近已确认定位比较中选择第3项“Original multiline\n原文 title”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 4,
+      "title": "Original title 原文",
+      "output": "【准备方向选择】灵感方向选择=4。从最近已确认定位比较中选择第4项“Original title 原文”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 4,
+      "title": "Original “quote” {title} $&",
+      "output": "【准备方向选择】灵感方向选择=4。从最近已确认定位比较中选择第4项“Original “quote” {title} $&”，沿此方向深化；保留作者原有要求。"
+    },
+    {
+      "mode": "position-open",
+      "index": 4,
+      "title": "Original multiline\n原文 title",
+      "output": "【准备方向选择】灵感方向选择=4。从最近已确认定位比较中选择第4项“Original multiline\n原文 title”，沿此方向深化；保留作者原有要求。"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 export interface TextAdventureNarrativeLocationPlanEntryV1 {
   sceneIndex: number
   locationIndex: number
@@ -14,10 +16,10 @@ export function planTextAdventureNarrativeLocationsV1(
   locationCount: number,
 ): TextAdventureNarrativeLocationPlanEntryV1[] {
   if (!Number.isInteger(sceneCount) || sceneCount < 1) {
-    throw new Error('[text-adventure-location-plan] sceneCount 必须是正整数')
+    throw new SfProjectCopyError("/source_e44e2d0e03907ae8be46b52b", '[text-adventure-location-plan] sceneCount 必须是正整数')
   }
   if (!Number.isInteger(locationCount) || locationCount < 1) {
-    throw new Error('[text-adventure-location-plan] locationCount 必须是正整数')
+    throw new SfProjectCopyError("/source_98f0b9590985ae892390de18", '[text-adventure-location-plan] locationCount 必须是正整数')
   }
   return Array.from({ length: sceneCount }, (_, sceneIndex) => {
     const locationIndex = Math.min(
@@ -65,6 +67,7 @@ export function canonicalizeTextAdventureChoiceLocationsV1(input: {
   nodes: readonly FrozenProductNarrativeNode[]
   choices: readonly FrozenNarrativeChoice[]
   locationTitles: readonly string[]
+  instructionLocale?: LangCode
 }): FrozenNarrativeChoice[] {
   const assignedTitleByNode = assignedLocationTitleByNodeV1(input.nodes, input.locationTitles)
   return input.choices.map(choice => {
@@ -91,7 +94,8 @@ export function canonicalizeTextAdventureChoiceLocationsV1(input: {
     const text = replace(choice.text)
     let description = replace(choice.description)
     if (sourceTitle !== expectedTitle && !`${text}\n${description}`.includes(expectedTitle)) {
-      description = [description, `选择后立即进入${expectedTitle}。`].filter(Boolean).join('\n')
+      const transition = formatProjectCopyText(input.instructionLocale, '/source_a6b102d075da6bd852e29fa8', `选择后立即进入${expectedTitle}。`, { p0: expectedTitle })
+      description = [description, transition].filter(Boolean).join('\n')
     }
     return { ...choice, text, description }
   })

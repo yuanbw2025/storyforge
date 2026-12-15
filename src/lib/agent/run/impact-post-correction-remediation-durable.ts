@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { WorkspaceScope } from '../../types'
 import {
   executeImpactRemediationV1,
@@ -25,7 +26,7 @@ export async function executeImpactPostCorrectionRemediationV1(input: {
 }) {
   const { outputHash, ...outputBody } = input.expectedReplan.output
   if (await hashCanonicalValue(outputBody) !== outputHash) {
-    throw new Error('人工修正后的重规划输出已损坏。')
+    throw new SfProjectCopyError("/source_b76159fb2ce90add6ec5a2c8", '人工修正后的重规划输出已损坏。')
   }
   const relation = `impact-remediation-after-replan:${input.expectedReplan.output.outputHash}`
   const child = await readAgentRunChildV1({
@@ -45,7 +46,7 @@ export async function executeImpactPostCorrectionRemediationV1(input: {
     || current.receiptHash !== input.expectedReplan.receiptHash
     || current.output.outputHash !== input.expectedReplan.output.outputHash
   ) {
-    throw new Error('人工修正后的重规划已过期，请先恢复或重新生成当前计划。')
+    throw new SfProjectCopyError("/source_09afab18540c5f6f929d9a99", '人工修正后的重规划已过期，请先恢复或重新生成当前计划。')
   }
   return executeImpactRemediationV1({
     scope: input.scope,

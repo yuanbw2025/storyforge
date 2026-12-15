@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { clientFeedbackText, type ClientFeedbackKey } from '../../i18n/client-feedback'
 import { z } from 'zod'
 
 export const feedbackStages = ['accepted', 'investigating', 'needs-evidence', 'planned', 'merged', 'verifying', 'released', 'closed', 'reopened'] as const
@@ -26,18 +28,23 @@ const feedbackRevocationSchema = z.object({ id: z.string().uuid(), revokedAt: z.
 export type FeedbackRevocation = z.infer<typeof feedbackRevocationSchema>
 export const feedbackStoreSchema = z.object({ version: z.literal(1), entries: z.array(feedbackRecordSchema).max(50),
   revocations: z.array(feedbackRevocationSchema).max(50).optional() }).strict()
-export const feedbackStageLabels: Record<FeedbackProgress['stage'], string> = {
-  accepted: '已收到', investigating: '排查中', 'needs-evidence': '待补充证据', planned: '已计划', merged: '已合并，待发行',
-  verifying: '交付核对中', released: '修复已上线', closed: '已关闭', reopened: '重新排查',
+const stageKeys: Record<FeedbackProgress['stage'], ClientFeedbackKey> = {
+  accepted: 'stageAccepted', investigating: 'stageInvestigating', 'needs-evidence': 'stageNeedsEvidence',
+  planned: 'stagePlanned', merged: 'stageMerged', verifying: 'stageVerifying', released: 'stageReleased',
+  closed: 'stageClosed', reopened: 'stageReopened',
 }
+export function feedbackStageLabel(stage: FeedbackProgress['stage'], locale: LangCode): string {
+  return clientFeedbackText(locale, stageKeys[stage])
+}
+export const feedbackStageLabels = Object.fromEntries(feedbackStages.map(stage => [stage, feedbackStageLabel(stage, 'zh-CN')])) as Record<FeedbackProgress['stage'], string>
 
 /** Unknown/local or merely newer source builds are never called repaired. */
-export function feedbackBuildMessage(progress: FeedbackProgress, build: string, distribution: string, platform: string): string {
+export function feedbackBuildMessage(progress: FeedbackProgress, build: string, distribution: string, platform: string, locale: LangCode = 'zh-CN'): string {
   if (!progress.release) return ''
-  if (!progress.release.distributions.includes(distribution as 'desktop') || !progress.release.platforms.includes(platform as 'Windows')) return '本次修复未声明适用于当前运行渠道。'
+  if (!progress.release.distributions.includes(distribution as 'desktop') || !progress.release.platforms.includes(platform as 'Windows')) return clientFeedbackText(locale, 'buildOtherChannel')
   const match = /^v\d+\.\d+\.\d+\+([a-f0-9]{7,40})$/.exec(build)
-  if (match && progress.release.sourceSha.startsWith(match[1]!)) return '当前运行构建已包含这份经核验的修复。'
+  if (match && progress.release.sourceSha.startsWith(match[1]!)) return clientFeedbackText(locale, 'buildVerified')
   return distribution === 'web'
-    ? '修复版本已发布。同步包含修复的源码并重启；当前源码是否包含修复尚未核实。'
-    : '修复版本已发布。可查看更新；当前运行构建尚未核实包含此修复。'
+    ? clientFeedbackText(locale, 'buildWeb')
+    : clientFeedbackText(locale, 'buildUnverified')
 }

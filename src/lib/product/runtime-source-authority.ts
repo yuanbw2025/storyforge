@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Immutable runtime source authority: capture the original Release or
  * Build/Production/Brief tuple, verify through the existing reader, and retain
  * that same tuple for deterministic native-transaction CAS. No product policy. */
@@ -25,16 +26,16 @@ export type VerifiedFormalRuntimeSourceV1 = {
 export async function captureFormalRuntimeSourceRecordsV1(input: Pick<ProductRuntimeSession, 'productReleaseId' | 'productBuildId'>): Promise<VerifiedFormalRuntimeSourceV1['source']> {
   if (input.productReleaseId != null) {
     const release = await db.productReleases.get(input.productReleaseId);
-    if (!release?.id) throw new Error('[product-runtime] Product Release 已不存在。');
+    if (!release?.id) throw new SfProjectCopyError("/source_bc7a4b36b711449f1d31680b", '[product-runtime] Product Release 已不存在。');
     return { kind: 'release', release: release as ProductRelease & { id: number } };
   }
   const build = await db.productBuilds.get(input.productBuildId!);
-  if (!build?.id) throw new Error('[product-runtime] Product Build 已不存在。');
+  if (!build?.id) throw new SfProjectCopyError("/source_ee12e0892ff29786f642e9a3", '[product-runtime] Product Build 已不存在。');
   const [production, brief] = await Promise.all([
     db.productProductions.get(build.productionId),
     db.productProductionBriefs.where('[productionId+revision]').equals([build.productionId, build.briefRevision]).first(),
   ]);
-  if (!production?.id || !brief?.id) throw new Error('[product-runtime] Product Build 的 Production/Brief 来源已损坏。');
+  if (!production?.id || !brief?.id) throw new SfProjectCopyError("/source_671f284b5cf4d91e2ee19f9c", '[product-runtime] Product Build 的 Production/Brief 来源已损坏。');
   return { kind: 'build', build: build as ProductBuildRecordV1 & { id: number },
     production: production as ProductProductionRecordV1 & { id: number },
     brief: brief as ProductProductionBriefRecordV1 & { id: number } };
@@ -44,7 +45,7 @@ export function assertFormalRuntimeSourceRecordsUnchangedV1(source: VerifiedForm
   if (source.kind === 'release') {
     return db.productReleases.get(source.release.id).then(release => {
       if (!release || stableJson(release) !== stableJson(source.release)) {
-        throw new Error('[product-runtime] Product Release 在命令提交期间发生变化。');
+        throw new SfProjectCopyError("/source_2806a1514ac88482b17293e3", '[product-runtime] Product Release 在命令提交期间发生变化。');
       }
     });
   }
@@ -53,7 +54,7 @@ export function assertFormalRuntimeSourceRecordsUnchangedV1(source: VerifiedForm
   ]).then(([build, production, brief]) => {
     if (!build || !production || !brief || stableJson(build) !== stableJson(source.build)
       || stableJson(production) !== stableJson(source.production) || stableJson(brief) !== stableJson(source.brief)) {
-      throw new Error('[product-runtime] Product Build/Production/Brief 在命令提交期间发生变化。');
+      throw new SfProjectCopyError("/source_35be46b0ad66ef8182a98721", '[product-runtime] Product Build/Production/Brief 在命令提交期间发生变化。');
     }
   });
 }
@@ -76,7 +77,7 @@ export async function verifyFormalRuntimeSourceV1(
     session.workId == null ||
     !session.runtimeSourceHash
   ) {
-    throw new Error("[product-runtime] 正式实例没有唯一冻结 Product Release/Build 来源。");
+    throw new SfProjectCopyError("/source_36240f41bf5fab6d418f3958", "[product-runtime] 正式实例没有唯一冻结 Product Release/Build 来源。");
   }
   // Capture the actual authority before invoking its strict reader. Capturing
   // a new row after that reader returned could turn an unverified replacement
@@ -96,7 +97,7 @@ export async function verifyFormalRuntimeSourceV1(
     playable.packageHash !== session.runtimeSourceHash ||
     !allowedProductTypes.includes(playable.runtimePackage.productType)
   ) {
-    throw new Error("[product-runtime] 实例产品类型或冻结运行包 hash 不匹配。");
+    throw new SfProjectCopyError("/source_ebacdc5572b9baea2783c515", "[product-runtime] 实例产品类型或冻结运行包 hash 不匹配。");
   }
   const frozen: VerifiedFormalRuntimeSourceV1 = {
     runtimePackage: playable.runtimePackage,
@@ -119,7 +120,7 @@ export function assertFormalRuntimeSourceUnchangedV1(input: {
     session.runtimeSourceHash !== input.frozen.packageHash ||
     session.seed !== input.previewSession.seed
   ) {
-    return Dexie.Promise.reject(new Error("[product-runtime] 实例冻结运行源在命令提交期间发生变化。"));
+    return Dexie.Promise.reject(new SfProjectCopyError("/source_0efc99b97d7d10d47d7781bf", "[product-runtime] 实例冻结运行源在命令提交期间发生变化。"));
   }
   return assertFormalRuntimeSourceRecordsUnchangedV1(input.frozen.source);
 }

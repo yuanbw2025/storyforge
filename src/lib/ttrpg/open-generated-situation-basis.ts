@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSituationRuntimeReferenceCatalogV1 } from './open-session-situation-catalog'
 /** P9 deterministic human-GM preflight. This is not a registered model source, a Run or an acceptance command. */
 import type { WorkspaceScope } from '../types'
@@ -14,15 +17,15 @@ import { assertTtrpgOpenRuntimeEntityReferencesMatchV1, assertTtrpgOpenSituation
 export interface TtrpgOpenSituationPreflightInputV1 { scope: WorkspaceScope; sessionId: number; viewerKey: string; proposalKey: string }
 export async function loadTtrpgOpenSituationProposalBasisV1(input: TtrpgOpenSituationPreflightInputV1) {
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: input.viewerKey } })
-  if (!loaded.humanHost || loaded.seat?.role !== 'gm' || loaded.seat.controller === 'ai') throw new Error('局势私域预检需要当前已认领的真人 GM；兼任主持不取得 GM 资料。')
+  if (!loaded.humanHost || loaded.seat?.role !== 'gm' || loaded.seat.controller === 'ai') throw new SfProjectCopyError("/source_abcded71314d20085133fac6", '局势私域预检需要当前已认领的真人 GM；兼任主持不取得 GM 资料。')
   return buildTtrpgOpenSituationBasisFromVerifiedReadV1(loaded, input.proposalKey)
 }
 /** Internal builder: the caller must first enforce its exact human or model consumer authority. */
 export async function buildTtrpgOpenSituationBasisFromVerifiedReadV1(loaded: Awaited<ReturnType<typeof loadTtrpgOpenMemoryReadStateV1>>, inputProposalKey: string,
   explicitReferencePolicy?: TtrpgOpenSituationRuntimeReferencePolicyV1) {
   const { content, runtime, authorization, source } = loaded, run = runtime.openRun!, ancestors = runtime.branchLineage?.ancestors ?? []
-  if (authorization.seats.some(s => !s.consent.sessionLoggingAllowed)) throw new Error('本桌尚未同意保存生成局势所需的来源记录。')
-  if (run.stage.status !== 'open' || runtime.product.safety.status !== 'active') throw new Error('局势预检需要阶段进行中且本桌未暂停。')
+  if (authorization.seats.some(s => !s.consent.sessionLoggingAllowed)) throw new SfProjectCopyError("/source_f0a027c2489c73f6ea19d28d", '本桌尚未同意保存生成局势所需的来源记录。')
+  if (run.stage.status !== 'open' || runtime.product.safety.status !== 'active') throw new SfProjectCopyError("/source_9c76e7347b67fdef0ddf3818", '局势预检需要阶段进行中且本桌未暂停。')
   await verifyTtrpgOpenOracleJournalV1({ receipts: run.oracleReceipts ?? [], rulePack: content.rulePack.content, sessionKey: runtime.sessionKey, seed: loaded.session.seed, ancestors })
   await verifyTtrpgOpenFactLedger({ ledger: run.factLedger, content, runtimeSourceHash: source.runtimeSourceHash, oracleReceipts: run.oracleReceipts ?? [], entityOperations: run.entityOperations, storyFacts: runtime.product.effectLedger.storyFacts })
   const sessionFacts = ttrpgOpenSessionFactsV1(run.factLedger).filter(f => !f.retired)
@@ -37,7 +40,7 @@ export async function buildTtrpgOpenSituationBasisFromVerifiedReadV1(loaded: Awa
   const selected = new Set(authorization.selectedActorKeys), personalizationSources: TtrpgOpenSituationPersonalizationSourceV1[] = []
   const personalizationValues: Array<{ sourceKey: string; value: unknown }> = []
   for (const actorKey of authorization.selectedActorKeys) {
-    const actor = content.campaign.characterTemplates.find(a => a.characterKey === actorKey && a.role === 'player') ?? p.fail('个性化身份缺少冻结玩家模板')
+    const actor = content.campaign.characterTemplates.find(a => a.characterKey === actorKey && a.role === 'player') ?? p.fail(new SfForwardedCopy("/source_11084789b8d95da21e6bb2d8",'个性化身份缺少冻结玩家模板'))
     // Public authored identity is not a new objective fact or a player commitment.
     const value = { runtimeSourceHash: source.runtimeSourceHash, actorKey, name: actor.name, description: actor.description }
     const contentHash = await hash(value), sourceKey = `identity.${contentHash.slice(0, 48)}`
@@ -68,8 +71,8 @@ export async function buildTtrpgOpenSituationBasisFromVerifiedReadV1(loaded: Awa
   const history: TtrpgOpenSituationProposalBasisV1['history'] = []
   for (const instance of rows) {
     if (history.some(h => h.situationKey === instance.situationKey)) continue
-    const originSessionKey = originByInstance.get(instance.situationKey) ?? p.fail('局势历史缺少实际来源分支')
-    const template = catalog.byKey.get(instance.templateKey) ?? p.fail('局势历史缺少原冻结或已采用模板')
+    const originSessionKey = originByInstance.get(instance.situationKey) ?? p.fail(new SfForwardedCopy("/source_c4c70c6efdd97c25aa14b6a0",'局势历史缺少实际来源分支'))
+    const template = catalog.byKey.get(instance.templateKey) ?? p.fail(new SfForwardedCopy("/source_992ce827abdca5fa09179afc",'局势历史缺少原冻结或已采用模板'))
     history.push({ template: structuredClone(template), status: 'accepted', sourceRef: { sessionKey: originSessionKey, sequence: instance.activatedAtSequence }, situationKey: instance.situationKey })
   }
   // Until a definition has a real instance, its actual acceptance is still recent generation history.
@@ -80,7 +83,7 @@ export async function buildTtrpgOpenSituationBasisFromVerifiedReadV1(loaded: Awa
   }
   const order = origins.map(o => o.sessionKey)
   history.sort((a, b) => order.indexOf(a.sourceRef.sessionKey) - order.indexOf(b.sourceRef.sessionKey) || a.sourceRef.sequence - b.sourceRef.sequence || a.situationKey.localeCompare(b.situationKey))
-  const proposalKey = p.key(inputProposalKey, 'system proposal key')
+  const proposalKey = p.key(inputProposalKey, new SfForwardedCopy2("/source_000e62958809a87646d47263",'system proposal key'))
   const basis: TtrpgOpenSituationProposalBasisV1 = {
     runtimeSourceHash: source.runtimeSourceHash, worldReleaseHash: content.campaign.sourceWorld.contentHash,
     sourceLineageHash: await hash({ sessionKey: runtime.sessionKey, runtimeSourceHash: source.runtimeSourceHash, ancestors: ancestors.map(a => a.evidenceHash) }),

@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { finishPendingGistUpload, readGistConnection, readPendingGistUpload, recordPendingGistUpload,
   useGistStore, withWorkspaceGistBackupLock, type PendingGistUpload } from '../../stores/gist'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -90,7 +91,7 @@ export async function uploadMcpCloudBackup(owner: Owner, auth: McpAuthorization,
     const pending: PendingGistUpload = { workspaceUid: owner.project.workspaceUid, account: destination.username, gistId: destination.gistId,
       previousRevision, evidence, dispatchedAt: Date.now() }
     recordPendingGistUpload(projectId, pending)
-    const uploaded = await exportToGist(backup, { pat: destination.pat, gistId: destination.gistId, evidence, signal: auth.signal })
+    const uploaded = await exportToGist(backup, { pat: destination.pat, gistId: destination.gistId, evidence, signal: auth.signal }, getLang())
       .catch(error => {
         if (!(error instanceof GistUploadRejected)) throw error
         finishPendingGistUpload(projectId, reference)

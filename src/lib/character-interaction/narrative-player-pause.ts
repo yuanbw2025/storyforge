@@ -1,17 +1,19 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatActorGoalV1, ChatNarrativeActionV1, ChatNarrativeTriggerStateV1, ChatPlayerRequestEvidenceV1} from '../types/chat-narrative'
 import {isChatMessageRetrievableV1} from './narrative-retrieval'
 
-function fail(message: string): never {throw new Error(`[chat-player-pause] ${message}`)}
+function fail(message: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_c2c11c504587f8a0231084a4", `[chat-player-pause] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))}
 function row(value: unknown, fields: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail('暂停依据字段无效')
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== fields.split(',').sort().join(',')) fail(new SfProjectCopyText("/source_5450d504dac5f5037ad56f7d",'暂停依据字段无效'))
   return value as Record<string, unknown>
 }
 function text(value: unknown, max: number): asserts value is string {
-  if (typeof value !== 'string' || !value.trim() || value.length > max) fail('暂停依据文本无效')
+  if (typeof value !== 'string' || !value.trim() || value.length > max) fail(new SfProjectCopyText("/source_5952276bf5fb1a9cdd3061dd",'暂停依据文本无效'))
 }
 function sequence(value: unknown): asserts value is number {
-  if (!Number.isSafeInteger(value) || value === 0) fail('暂停依据必须来自实际事件')
+  if (!Number.isSafeInteger(value) || value === 0) fail(new SfProjectCopyText("/source_a603d950af13ecc4cfab31f8",'暂停依据必须来自实际事件'))
 }
 export function validateChatPlayerRequestEvidenceV1(value: unknown): void {
   const r = row(value, 'playerEventSequence,playerExcerpt')
@@ -19,14 +21,14 @@ export function validateChatPlayerRequestEvidenceV1(value: unknown): void {
 }
 export function validateChatGoalPlayerPauseV1(value: unknown, input: {initial: boolean; status: string; updatedSequence: number; threadKeys: string[]}): void {
   if (value === undefined) return
-  if (input.initial || input.status !== 'paused') fail('玩家暂停只能属于运行中的暂停目标')
+  if (input.initial || input.status !== 'paused') fail(new SfProjectCopyText("/source_0a34596e9b3a4badf79f0488",'玩家暂停只能属于运行中的暂停目标'))
   const p = row(value, 'threadKey,requested,acknowledged')
-  if (!input.threadKeys.includes(String(p.threadKey))) fail('暂停引用的原事项不存在')
+  if (!input.threadKeys.includes(String(p.threadKey))) fail(new SfProjectCopyText("/source_32a34230bc18957b5e30f4f7",'暂停引用的原事项不存在'))
   for (const item of [p.requested, p.acknowledged]) {
     const e = row(item, 'messageId,sequence,excerpt'); text(e.messageId, 200); text(e.excerpt, 2000); sequence(e.sequence)
   }
   const requested = p.requested as {sequence: number; messageId: string}, acknowledged = p.acknowledged as {sequence: number; messageId: string}
-  if (requested.sequence >= acknowledged.sequence || acknowledged.sequence > input.updatedSequence || requested.messageId === acknowledged.messageId) fail('暂停请求和确认的事件顺序无效')
+  if (requested.sequence >= acknowledged.sequence || acknowledged.sequence > input.updatedSequence || requested.messageId === acknowledged.messageId) fail(new SfProjectCopyText("/source_87dfe8ddd10554cf151dbfc8",'暂停请求和确认的事件顺序无效'))
 }
 
 /** The semantic reviewer decides whether the quote actually grants a hold or
@@ -36,7 +38,7 @@ export function requireChatPlayerRequestV1(state: CharacterInteractionRuntimeSta
   if (trigger.kind !== 'player-response' || trigger.actionSequences.length || trigger.sourceEventSequence !== request.playerEventSequence
     || !source || source.supersededBySequence != null || !isChatMessageRetrievableV1(state, source)
     || state.messages.filter(m => m.role === 'player' && m.supersededBySequence == null).slice(-1)[0] !== source
-    || !source.text.includes(request.playerExcerpt) || source.audienceKeys != null && [actorKey, ...audiences.filter(k => k !== state.playerKey)].some(k => !source.audienceKeys!.includes(k))) fail('暂停或恢复必须引用本轮真实可见的最新玩家消息，不以继续操作代替')
+    || !source.text.includes(request.playerExcerpt) || source.audienceKeys != null && [actorKey, ...audiences.filter(k => k !== state.playerKey)].some(k => !source.audienceKeys!.includes(k))) fail(new SfProjectCopyText("/source_0d64f5803ed95f2fcf48d4f1",'暂停或恢复必须引用本轮真实可见的最新玩家消息，不以继续操作代替'))
   return source
 }
 
@@ -59,7 +61,7 @@ export function requireChatExistingGoalPauseV1(state: CharacterInteractionRuntim
     || action.commitmentEffects?.some(e => e.kind !== 'promise')
     || action.threadUpdates.some(e => e.threadKey !== pause.threadKey || e.status !== 'paused')
     || !action.evidenceFactKeys.length && action.disclosures.length
-    || !action.text.includes(pause.evidenceExcerpt)) fail('已有目标暂停只能确认当前自身剩余责任及真实请求，不能推进、换目标或处置旧约')
+    || !action.text.includes(pause.evidenceExcerpt)) fail(new SfProjectCopyText("/source_75bfeb4447c2510fd42c3dae",'已有目标暂停只能确认当前自身剩余责任及真实请求，不能推进、换目标或处置旧约'))
   const source = requireChatPlayerRequestV1(state, actorKey, trigger, pause, action.audienceKeys)
   return {goal, source, pause}
 }
@@ -71,7 +73,7 @@ export function supportsChatExistingGoalPausePromptV1(version: string | undefine
   return ['chat-narrative-action-v33', 'chat-narrative-options-v23', 'chat-action-revision-v15', 'chat-narrative-action-v34', 'chat-narrative-options-v24', 'chat-action-revision-v16', 'chat-action-revision-v17', 'chat-action-revision-v18', 'chat-action-revision-v19', 'chat-action-revision-v20', 'chat-action-revision-v21', 'chat-action-revision-v22', 'chat-action-revision-v23', 'chat-action-revision-v24', 'chat-action-revision-v25', 'chat-narrative-action-v35', 'chat-narrative-options-v25', 'chat-narrative-action-v36', 'chat-narrative-action-v37', 'chat-narrative-action-v38', 'chat-narrative-action-v39', 'chat-narrative-action-v40', 'chat-narrative-action-v41', 'chat-narrative-action-v42', 'chat-narrative-action-v43', 'chat-narrative-action-v44', 'chat-narrative-action-v45', 'chat-narrative-action-v46', 'chat-narrative-action-v47', 'chat-narrative-action-v48', 'chat-narrative-action-v50', 'chat-narrative-action-v51', 'chat-narrative-action-v52', 'chat-narrative-action-v53', 'chat-narrative-action-v54', 'chat-narrative-action-v55', 'chat-narrative-action-v56', 'chat-narrative-action-v57', 'chat-narrative-action-v58', 'chat-narrative-action-v59', 'chat-narrative-action-v60', 'chat-narrative-action-v61', 'chat-narrative-action-v62', 'chat-narrative-action-v63', 'chat-narrative-action-v64', 'chat-narrative-action-v65', 'chat-narrative-action-v66', 'chat-narrative-action-v67', 'chat-narrative-action-v68', 'chat-narrative-action-v69', 'chat-narrative-action-v70', 'chat-narrative-action-v71', 'chat-narrative-action-v72', 'chat-narrative-options-v26', 'chat-narrative-options-v27', 'chat-narrative-options-v28', 'chat-narrative-options-v29', 'chat-narrative-options-v30', 'chat-narrative-options-v31', 'chat-narrative-options-v32', 'chat-narrative-options-v33', 'chat-narrative-options-v34', 'chat-narrative-options-v35', 'chat-narrative-options-v36', 'chat-narrative-options-v37', 'chat-narrative-options-v38', 'chat-narrative-options-v39', 'chat-narrative-options-v40', 'chat-narrative-options-v41', 'chat-narrative-options-v42'].includes(version ?? '')
 }
 export function assertChatExistingGoalPauseReviewVersionV1(actions: readonly ChatNarrativeActionV1[], version: string | undefined): void {
-  if (actions.some(a => a.pauseGoal != null) && !supportsChatExistingGoalPauseV1(version)) fail('旧审查合同不支持已有目标的玩家暂停；保留原候选，不自动换约或重发')
+  if (actions.some(a => a.pauseGoal != null) && !supportsChatExistingGoalPauseV1(version)) fail(new SfProjectCopyText("/source_1825bb0d76279f134e0aa768",'旧审查合同不支持已有目标的玩家暂停；保留原候选，不自动换约或重发'))
 }
 
 export const CHAT_EXISTING_GOAL_PAUSE_COMMITMENT_RULE_V1 = '仅在合法 pauseGoal 完整承载同一暂停条件时，该条件已有 playerPause 来源和恢复约束，不重复建立 promise；额外独立的未来义务仍须登记，原承诺不可因此抹除。'
@@ -88,9 +90,9 @@ export function assertChatPlayerPauseSourcesV1(state: CharacterInteractionRuntim
     if (!request || request.role !== 'player' || request.supersededBySequence != null || !request.text.includes(pause.requested.excerpt)
       || !ack || ack.role !== 'character' || ack.speakerKey !== goal.actorKey || ack.supersededBySequence != null || !ack.text.includes(pause.acknowledged.excerpt)
       || !ack.audienceKeys?.includes(goal.actorKey) || !ack.audienceKeys.includes(state.playerKey)
-      || request.audienceKeys != null && ack.audienceKeys.some(k => k !== state.playerKey && !request.audienceKeys!.includes(k))) fail('暂停缺少同一玩家请求与角色实际确认的消息依据')
+      || request.audienceKeys != null && ack.audienceKeys.some(k => k !== state.playerKey && !request.audienceKeys!.includes(k))) fail(new SfProjectCopyText("/source_3198b8f54a42c59c93084b78",'暂停缺少同一玩家请求与角色实际确认的消息依据'))
     const thread = state.chatNarrative!.situation.threads.find(t => t.threadKey === pause.threadKey)
-    if (!thread?.participantKeys.includes(goal.actorKey) || !thread.audienceKeys.includes(goal.actorKey)) fail('暂停不能接管其他角色或不可知事项')
+    if (!thread?.participantKeys.includes(goal.actorKey) || !thread.audienceKeys.includes(goal.actorKey)) fail(new SfProjectCopyText("/source_188f334bf355479285051fca",'暂停不能接管其他角色或不可知事项'))
   }
 }
 
@@ -99,17 +101,17 @@ export function assertChatPlayerPauseSourcesV1(state: CharacterInteractionRuntim
 export function applyChatPlayerGoalResumeV1(state: CharacterInteractionRuntimeState, input: {action: ChatNarrativeActionV1; actorKey: string; trigger: ChatNarrativeTriggerStateV1}): void {
   const {action, actorKey, trigger} = input, goals = state.chatNarrative!.situation.goals
   const held = goals.filter(g => g.actorKey === actorKey && g.playerPause)
-  if (held.some(g => g.goalKey !== action.goalKey && (action.goalUpdates?.some(e => e.goalKey === g.goalKey) || action.threadUpdates.some(e => e.threadKey === g.playerPause!.threadKey)))) fail('不能用另一个目标或附带变化绕过玩家暂停')
+  if (held.some(g => g.goalKey !== action.goalKey && (action.goalUpdates?.some(e => e.goalKey === g.goalKey) || action.threadUpdates.some(e => e.threadKey === g.playerPause!.threadKey)))) fail(new SfProjectCopyText("/source_9572d4d40d0dd96e179359b6",'不能用另一个目标或附带变化绕过玩家暂停'))
   const goal = held.find(g => g.goalKey === action.goalKey)
-  if (!goal) {if (action.resumeGoal != null) fail('当前目标没有待恢复的玩家暂停'); return}
+  if (!goal) {if (action.resumeGoal != null) fail(new SfProjectCopyText("/source_448bf9d945964e590709d110",'当前目标没有待恢复的玩家暂停')); return}
   if (action.resumeGoal == null) {
     if (!['speak', 'pause'].includes(action.kind) || !action.waitingForPlayer || action.goalStatus !== null || action.goalUpdates?.length
-      || action.newFacts.length || action.threadUpdates.length || action.commitmentEffects?.length || action.nextPossibilities?.length || action.situationRequest != null) fail('玩家暂停尚未解除，只能等待或回应，不能执行和改写暂停事项')
+      || action.newFacts.length || action.threadUpdates.length || action.commitmentEffects?.length || action.nextPossibilities?.length || action.situationRequest != null) fail(new SfProjectCopyText("/source_f185f042ac426786d70b1abe",'玩家暂停尚未解除，只能等待或回应，不能执行和改写暂停事项'))
     return
   }
   const source = requireChatPlayerRequestV1(state, actorKey, trigger, action.resumeGoal, action.audienceKeys)
   if (source.eventSequence <= goal.playerPause!.acknowledged.sequence || !['active', 'fulfilled', 'abandoned'].includes(action.goalStatus ?? '')
-    || action.followupGoal != null || action.threadFollowupGoal != null) fail('恢复须来自确认暂停后的新玩家依据，并明确处置原目标')
+    || action.followupGoal != null || action.threadFollowupGoal != null) fail(new SfProjectCopyText("/source_1ffedf4ed60df8dfb36083db",'恢复须来自确认暂停后的新玩家依据，并明确处置原目标'))
   delete goal.playerPause
 }
 

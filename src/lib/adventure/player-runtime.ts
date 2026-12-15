@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import type { AdventureProductRuntimePackageV1, ProductRuntimeSession, ProductRuntimeState, WorkspaceScope } from '../types'
 import { assertInstanceBinding } from '../product/runtime-instances'
@@ -8,13 +9,13 @@ import { adventureNarrativeActionContext, availableAdventureActions } from './ru
 
 export async function assertAdventurePlayerSessionV1(scope: WorkspaceScope, sessionId: number) {
   const session = await assertInstanceBinding(sessionId, scope)
-  if (session.kind !== 'text-adventure') throw new Error('该存档不是文字冒险。')
+  if (session.kind !== 'text-adventure') throw new SfProjectCopyError('/source_94d3664ba443da59d48a1b1b', '该存档不是文字冒险。')
   return session
 }
 
 export function adventurePlayableManifestV1(runtimePackage: Awaited<ReturnType<typeof verifyProductRuntimeSessionSourceV1>>['runtimePackage']) {
   if (runtimePackage.productType !== 'text-adventure' || !runtimePackage.adventure || !runtimePackage.interaction) {
-    throw new Error('该存档没有绑定有效的文字冒险 Product Build 或 ProductRelease。')
+    throw new SfProjectCopyError('/source_0c646a4a490ffab07b346b94', '该存档没有绑定有效的文字冒险 Product Build 或 ProductRelease。')
   }
   return structuredClone(runtimePackage) as AdventureProductRuntimePackageV1
 }

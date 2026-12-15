@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { db } from '../../src/lib/db/schema'
 import {
   completeTtrpgSessionZero,
@@ -174,6 +175,7 @@ function targetForAction(input: {
 }
 
 describe('R-HARNESS-RUNTIME3 · current Product Build TTRPG Skills', () => {
+  beforeAll(() => prepareProjectCopyLocale('en'))
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
 
@@ -210,10 +212,16 @@ describe('R-HARNESS-RUNTIME3 · current Product Build TTRPG Skills', () => {
       .toMatchObject({ accepted: false })
     let narrationCalls = 0
     const generated = await generateTtrpgGmNarrationCandidateV1({
+      locale: 'en',
       scope: fixture.scope,
       productRuntimeSessionId: fixture.session.id,
       objective: '只叙述刚才已经结算的调查结果',
-      runAI: async () => { narrationCalls++; return JSON.stringify({
+      runAI: async messages => {
+        expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+        expect(messages[0].content).not.toContain('Chinese')
+        if (narrationCalls) expect(messages[messages.length - 1].content).not.toMatch(/\p{Script=Han}/u)
+        else expect(messages[1].content).toContain('只叙述刚才已经结算的调查结果')
+        narrationCalls++; return JSON.stringify({
         narration: '潮声之中，已经完成的检查留下了可供下一步判断的明确痕迹。',
         synthesisFrame: { ...createDeterministicGmSynthesisFrameV2(receipt), actionSequence: narrationCalls === 1 ? -1 : createDeterministicGmSynthesisFrameV2(receipt).actionSequence },
         offeredClueKeys: [],
@@ -258,11 +266,16 @@ describe('R-HARNESS-RUNTIME3 · current Product Build TTRPG Skills', () => {
     })
     let modelCalls = 0
     const generated = await generateTtrpgPlayerActionCandidateV1({
+      locale: 'en',
       scope: fixture.scope,
       productRuntimeSessionId: fixture.session.id,
       actorKey: player.actorKey,
       objective: '依据角色目标选择一个合法调查行动',
-      runAI: async () => { modelCalls++; return JSON.stringify({
+      runAI: async messages => {
+        expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+        if (modelCalls) expect(messages[messages.length - 1].content).not.toMatch(/\p{Script=Han}/u)
+        else expect(messages[1].content).toContain('依据角色目标选择一个合法调查行动')
+        modelCalls++; return JSON.stringify({
         actionKey: action.actionKey,
         targetKey: modelCalls === 1 ? 'current-scene-is-not-an-actor' : targetKey,
         approach: '沿着当前可见痕迹逐项核对，寻找彼此矛盾的细节。',
@@ -322,10 +335,13 @@ describe('R-HARNESS-RUNTIME3 · current Product Build TTRPG Skills', () => {
       expect(leaked.accepted).toBe(false)
     }
     const generated = await generateTtrpgGmActorActionCandidateV1({
+      locale: 'en',
       scope: fixture.scope,
       productRuntimeSessionId: fixture.session.id,
       objective: '依据 NPC 已知目标合理推进当前回合',
       runAI: async messages => {
+        expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+        expect(messages[1].content).toContain('依据 NPC 已知目标合理推进当前回合')
         const prompt = messages.map(message => message.content).join('\n')
         expect(prompt).toContain('storyforge.ttrpg-npc-decision-view')
         expect(prompt).not.toContain('forbiddenSecretPhrases')

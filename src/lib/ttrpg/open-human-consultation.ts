@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Shared human read/availability boundary; all writes remain existing runtime commands. */
 import type { WorkspaceScope } from '../types'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -37,5 +38,5 @@ export function ttrpgOpenConsultationAvailabilityV1(loaded: TtrpgOpenConsultatio
 }
 export async function ttrpgOpenConsultationEnvelopeV1(input: TtrpgOpenConsultationInputV1, loaded: TtrpgOpenConsultationStateV1, purpose: string, submissionKey: string) {
   return { sessionId: input.sessionId, baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash,
-    commandId: await ttrpgOpenScopedKeyV1(loaded.runtime.sessionKey, purpose, [input.viewerKey, p.key(submissionKey, 'consultation submission')]) }
+    commandId: await ttrpgOpenScopedKeyV1(loaded.runtime.sessionKey, purpose, [input.viewerKey, p.key(submissionKey, new SfForwardedCopy("/source_8d3b57ce11c32e753f58c103",'consultation submission'))]) }
 }

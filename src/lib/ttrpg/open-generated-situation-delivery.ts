@@ -1,3 +1,6 @@
+import { situationCaptionSlotsV1, verifiedInstructionReadV1 } from './open-context-instructions'
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Actual full model reads, not a directory or internal validation snapshot, support each external reference. */
 import type { ContextGatewaySourceSnapshotInputV1 } from '../context-gateway/attempt-evidence'
 import type { TtrpgPredicateV1, TtrpgSituationTemplateV1 } from './open-contract'
@@ -16,13 +19,13 @@ export async function verifyTtrpgOpenSituationKernelSnapshotV1(input: {
   snapshot: TtrpgOpenSituationKernelSnapshotV1; admissionStateHash: string; visibilityHash: string;
   runtimeSourceHash: string; sessionKey: string; epochKey: string; authorizationHash: string;
 }) {
-  const s = p.record(input.snapshot, ['schema', 'version', 'basis', 'resources'], 'situation kernel snapshot')
+  const s = p.record(input.snapshot, ['schema', 'version', 'basis', 'resources'], new SfForwardedCopy2("/source_f836a07219892d8c0fa2179e",'situation kernel snapshot'))
   if (s.schema !== 'storyforge.ttrpg-open-situation-kernel-snapshot' || s.version !== 1
     || await hashCanonicalValue(s.basis) !== input.admissionStateHash || await hashCanonicalValue(s.resources) !== input.visibilityHash
     || input.snapshot.basis.runtimeSourceHash !== input.runtimeSourceHash || input.snapshot.basis.sessionKey !== input.sessionKey
     || input.snapshot.basis.authorizationHash !== input.authorizationHash
     || input.snapshot.basis.assignedTemplateKey !== 'generated.' + (await hashCanonicalValue({ sessionKey: input.sessionKey, proposalKey: input.epochKey })).slice(0, 40)) {
-    p.fail('局势内部验证快照不属于原调用和系统分配身份')
+    p.fail(new SfForwardedCopy("/source_416db03a057b7ba80432e654",'局势内部验证快照不属于原调用和系统分配身份'))
   }
   return input.snapshot
 }
@@ -31,15 +34,16 @@ export async function reviewTtrpgOpenDeliveredSituationV1(input: {
 }) {
   const { basis, resources } = input.snapshot, prefix = 'fact:ttrpg-open:' + basis.sessionKey + ':gm:'
   const delivered = new Map<string, { resourceKey: string; contentHash: string }>()
+  const slots = situationCaptionSlotsV1(resources, basis.sessionTemplates)
   for (const read of input.reads) {
     if (read.sourceKey !== TTRPG_OPEN_SITUATION_INPUT_SOURCE_V1 || !read.resourceKey?.startsWith(prefix)
-      || typeof read.content !== 'string') p.fail('局势引用混入其他来源/角色或不是完整正文')
+      || typeof read.content !== 'string') p.fail(new SfForwardedCopy("/source_0de801b1245951e3a1542a3d",'局势引用混入其他来源/角色或不是完整正文'))
     const suffix = read.resourceKey!.slice(prefix.length), expected = resources.find(r => r.suffix === suffix)
-    if (!expected || read.content !== canonicalStringify(expected.value)
-      || delivered.has(suffix)) p.fail('局势实际交付正文与原授权来源快照不一致或重复')
+    if (!expected || !await verifiedInstructionReadV1(read, expected, slots)
+      || delivered.has(suffix)) p.fail(new SfForwardedCopy("/source_2530e228f626e3dfb23eacce",'局势实际交付正文与原授权来源快照不一致或重复'))
     delivered.set(suffix, { resourceKey: read.resourceKey!, contentHash: await hashCanonicalValue(expected.value) })
   }
-  for (const item of resources.filter(r => r.mandatory)) if (!delivered.has(item.suffix)) p.fail('局势缺少实际完整交付的必读合同/阶段/目录/历史')
+  for (const item of resources.filter(r => r.mandatory)) if (!delivered.has(item.suffix)) p.fail(new SfForwardedCopy("/source_89274088686c7fedcb12269b",'局势缺少实际完整交付的必读合同/阶段/目录/历史'))
   const review = await reviewTtrpgOpenGeneratedSituationProposalV1({ value: input.value, basis })
   const planned = planTtrpgOpenSituationReferenceNeedsV1({ template: review.proposal.template, personalizationSourceKeys: review.proposal.personalizationSourceKeys,
     basis, resources, availableSuffixes: new Set(delivered.keys()) })
@@ -85,7 +89,7 @@ export function planTtrpgOpenSituationReferenceNeedsV1(input: {
       c.frozenWorldPredicateIndex.entries.some(f => r.suffix === 'world-fact.' + f.factKey && f.sourceResourceRefs.includes(key))
       || c.entityBindings.some(b => r.suffix === 'entity.' + b.bindingKey && b.sourceResourceRef === key)
       || basis.runtimeEntityReferences && c.dynamicEntityTemplates.some(t => r.suffix === 'dynamic-template.' + t.templateKey && t.sourceRefs.includes(key))))
-    if (!source) p.fail('世界溯源引用没有本次完整读取的冻结抽取资料')
+    if (!source) p.fail(new SfForwardedCopy("/source_f362817b3e06aa48508aa94d",'世界溯源引用没有本次完整读取的冻结抽取资料'))
     need(source.suffix, 'extracted-world-provenance', key)
   }
   const ref = (key: string) => {
@@ -116,7 +120,7 @@ export function planTtrpgOpenSituationReferenceNeedsV1(input: {
           const old = basis.retiredSessionFacts?.find(f => f.subjectRef === value.subjectRef && f.predicateKey === value.predicateKey && f.objectRef === value.objectRef)
           if (old) { fact(old.factKey); return }
         }
-        if (!matches.length) p.fail('局势谓词缺少真实事实槽')
+        if (!matches.length) p.fail(new SfForwardedCopy("/source_3c519e0e0ded3e8e1ca83f33",'局势谓词缺少真实事实槽'))
         matches.forEach(f => fact(f.factKey)); return
       }
       case 'evidence-known-by': if (!t.evidence.some(e => e.clueRef === value.clueRef)) ref(value.clueRef); entity(value.actorKey); return
@@ -130,7 +134,7 @@ export function planTtrpgOpenSituationReferenceNeedsV1(input: {
         need('current-ledgers', 'social-balance', value.balanceKey); need('rules-core', 'social-rules', value.balanceKey)
         if (!rule.socialTierMappings.some(m => m.balanceKey === value.balanceKey)) {
           const owner = c.effectPlanTemplates.find(plan => [...plan.effects, ...plan.alternatives.flatMap(a => a.effects)].some(e => e.family === 'social' && e.socialKey === value.balanceKey))
-          if (!owner) p.fail('局势社会余额缺少冻结规则定义')
+          if (!owner) p.fail(new SfForwardedCopy("/source_c29e1f412a15b5b7de72ebb7",'局势社会余额缺少冻结规则定义'))
           effect(owner.planKey)
         }
         return
@@ -138,7 +142,7 @@ export function planTtrpgOpenSituationReferenceNeedsV1(input: {
       case 'story-fact': {
         need('current-ledgers', 'story-fact', value.factKey)
         const owner = c.effectPlanTemplates.find(plan => [...plan.effects, ...plan.alternatives.flatMap(a => a.effects)].some(e => e.family === 'story' && e.storyKey === value.factKey))
-        if (!owner) p.fail('局势局部事实缺少冻结规则定义'); effect(owner.planKey); return
+        if (!owner) p.fail(new SfForwardedCopy("/source_27eb3e166010996be6dd6c02",'局势局部事实缺少冻结规则定义')); effect(owner.planKey); return
       }
       case 'situation-active': need('situation-definition.' + value.templateKey, 'situation', value.templateKey); return
       case 'chaos-at-least': case 'world-turn-at-least': need('situation-frame', 'current-frame', value.op); return
@@ -168,7 +172,7 @@ export function planTtrpgOpenSituationReferenceNeedsV1(input: {
     if (kind === 'world') c.frozenWorldPredicateIndex.entries.filter(f => f.subjectRef + ':' + f.predicateKey === value).forEach(f => fact(f.factKey))
     else if (kind === 'session') fact(value)
     else if (kind === 'clock') need('clock.' + value, 'why-now-clock', value)
-    else { const owner = c.fronts.find(f => f.telegraph.some(t => t.telegraphKey === value)) ?? p.fail('局势征兆来源缺失'); need('front.' + owner.frontKey, 'why-now-telegraph', value) }
+    else { const owner = c.fronts.find(f => f.telegraph.some(t => t.telegraphKey === value)) ?? p.fail(new SfForwardedCopy("/source_69d3d3fae0a28b2aaf29ff5a",'局势征兆来源缺失')); need('front.' + owner.frontKey, 'why-now-telegraph', value) }
   })
   effect(t.noInterventionOutcome.effectPlanRef); t.noInterventionOutcome.advancesClockKeys.forEach(key => need('clock.' + key, 'clock', key))
   t.consequences.forEach(v => { ref(v.ref); effect(v.effectPlanRef); if (v.nextSituationTemplateKey !== null) need('situation-definition.' + v.nextSituationTemplateKey, 'next-situation', v.nextSituationTemplateKey) })

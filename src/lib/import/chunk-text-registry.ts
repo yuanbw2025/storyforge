@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 分块原文内存寄存器
  *
@@ -55,9 +56,9 @@ export function captureChunkTextReaderV1(sessionId: number) {
     return { lazy: false, read: async (index: number) => strings.get(index) }
   }
   return { lazy: true, async read(index: number) {
-    if (READERS.get(sessionId) !== reader) throw new Error('原文件已经替换，请重新打开原导入。')
+    if (READERS.get(sessionId) !== reader) throw new SfProjectCopyError("/source_d639eace57a3357d0b1bd613", '原文件已经替换，请重新打开原导入。')
     const text = await reader.read(index)
-    if (READERS.get(sessionId) !== reader) throw new Error('原文件已经替换，请重新打开原导入。')
+    if (READERS.get(sessionId) !== reader) throw new SfProjectCopyError("/source_d639eace57a3357d0b1bd613", '原文件已经替换，请重新打开原导入。')
     reader.current = text === undefined ? undefined : { index, text }
     return text
   } }

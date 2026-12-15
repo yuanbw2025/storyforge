@@ -1,9 +1,24 @@
+import { projectCapabilityIssueTextV1 } from '../../i18n/capability-readiness-copy'
+import { getLang as getCapabilityLocale } from '../../i18n'
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
+import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
+import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
+import { projectUiMessageText, useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createLatestSnapshotReadQueue } from './latest-snapshot-read'
 import { AlertTriangle, CheckCircle2, Download, Play, RefreshCw, ShieldCheck } from 'lucide-react'
 import type { WorkspaceScope } from '../../lib/types'
 import { captureTextOpenWorldCreatorBrowserEnvironment } from '../../lib/open-world/creator-quality-environment'
 import {
+  calibrationDisplayChecks,
+  updateReadinessCopy,
   finalizeTextOpenWorldCreatorQualityV1,
   portableTextOpenWorldCreatorIssueJsonV1,
   readTextOpenWorldCreatorQualityWorkspaceV1,
@@ -35,34 +50,11 @@ import {
   type TextOpenWorldCreatorCalibrationOutputFailureV1,
 } from '../../lib/open-world/creator-quality-calibration'
 
-const COVERAGE_LABELS: Record<typeof TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1[number], string> = {
-  'mainline-ending': '完成一条主线结局',
-  'governed-action': '受治理Action与结果事件',
-  'world-exploration': '地区移动与探索',
-  combat: '至少一场确定性战斗',
-  'growth-or-economy': '成长、物品、制作或交易',
-  'checkpoint-replay': '有效检查点与事件重放',
-}
 
-const CATEGORY_LABELS: Record<TextOpenWorldCreatorIssueCategoryV1, string> = {
-  narrative: '叙事', quest: '任务', gameplay: '玩法', balance: '平衡',
-  'ui-accessibility': 'UI/无障碍', media: '媒资', performance: '性能',
-  'cost-wait': '费用/等待', 'save-recovery': '存档/恢复',
-  'data-integrity': '数据完整性', other: '其他',
-}
 
-const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterionV1, string> = {
-  'action-clarity': '初次进入后是否清楚能做什么、下一步是什么',
-  'narrative-rhythm': '主线、重要支线、探索与小任务的节奏是否自然',
-  'growth-feedback': '升级、技能、装备、制作与奖励是否带来明确成长感',
-  'combat-experience': '战斗时长、反馈、技能与逃跑是否清晰且不过度重复',
-  'quest-variety': '任务包装、目标与过程是否有足够差异，是否出现明显重复',
-  'map-and-journal-usability': '地图、旅行、任务日志与追踪是否容易理解和操作',
-  'free-input-quality': '自由输入的理解、回应与回到确定性主线的引导是否自然诚实',
-  'world-evolution-visibility': '非主线世界演化是否可感知，同时不干扰核心推进',
-  'content-duration': '两条路线的实际内容量、节奏和总游玩时长是否合适',
-  'cost-and-wait': '模型调用等待、失败恢复与实际费用是否可以接受',
-}
+
+
+
 
 const EMPTY_GRAYBOX_CHECKS = {
   refreshedAndRecovered: false,
@@ -115,12 +107,47 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
   onPreview: () => void
   onChanged: () => void | Promise<void>
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const COVERAGE_LABELS: Record<typeof TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1[number], string> = {
+  'mainline-ending': sfDisplayCopy2.text("/source_57dfd6b89667e24cd2966483"),
+  'governed-action': sfDisplayCopy2.text("/source_1ce5aba32434e7a7b7b5f1a0"),
+  'world-exploration': sfDisplayCopy2.text("/source_f80df9701aa84b9b05ba5f75"),
+  combat: sfDisplayCopy2.text("/source_f9616bb8e160655ee5aabd3e"),
+  'growth-or-economy': sfDisplayCopy2.text("/source_cf8a6d3a4c1e11dfd2801336"),
+  'checkpoint-replay': sfDisplayCopy2.text("/source_feed473ef80176509603c780"),
+}
+
+ const sfDisplayCopy=useSfDisplayCopy()
+const CATEGORY_LABELS: Record<TextOpenWorldCreatorIssueCategoryV1, string> = {
+  narrative: sfDisplayCopy.text("/source_b6f6de54af8c87e25574f405"), quest: sfDisplayCopy.text('/source_f63fecd6a525b4704b917704'), gameplay: sfDisplayCopy.text("/source_082b252db9b1f4680bac0133"), balance: sfDisplayCopy.text("/source_df544e46aa4d5c1744534304"),
+  'ui-accessibility': sfDisplayCopy.text("/source_61b22dee5170d50de16dbff5"), media: sfDisplayCopy.text("/source_9d777fa46b1f24f9d930bd04"), performance: sfDisplayCopy.text("/source_3b1ef565e60927b80c2c997d"),
+  'cost-wait': sfDisplayCopy.text("/source_9513857af7953e0da4b34973"), 'save-recovery': sfDisplayCopy.text("/source_ed1d47df2ff9b58279ffede5"),
+  'data-integrity': sfDisplayCopy.text("/source_ea8820f18a7f64c7ed7185b6"), other: sfDisplayCopy.text('/source_2092027f2285e7b62e6a6d31'),
+}
+const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterionV1, string> = {
+  'action-clarity': sfDisplayCopy.text("/source_66aef430234cc02cecbbfed9"),
+  'narrative-rhythm': sfDisplayCopy.text("/source_3aa6bf6e0127f8df9982eae7"),
+  'growth-feedback': sfDisplayCopy.text("/source_cbc02f4a552cd72e89ac218a"),
+  'combat-experience': sfDisplayCopy.text("/source_3e7f1691bef1229b51ecf680"),
+  'quest-variety': sfDisplayCopy.text("/source_6dd99e2ffc0b8d427fa02393"),
+  'map-and-journal-usability': sfDisplayCopy.text("/source_5692df594f84eb20a61da9a0"),
+  'free-input-quality': sfDisplayCopy.text("/source_6f1e64d5f119170fbad79d7d"),
+  'world-evolution-visibility': sfDisplayCopy.text("/source_8b81bfdeacad4814851838d3"),
+  'content-duration': sfDisplayCopy.text("/source_1d34c04c76710646cbeb61a0"),
+  'cost-and-wait': sfDisplayCopy.text("/source_5a4381778d2589b4b5e23935"),
+}
+
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+  const locale = getCapabilityLocale()
+
   const [workspace, setWorkspace] = useState<TextOpenWorldCreatorQualityWorkspaceV1 | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [calibrationFailures, setCalibrationFailures] = useState<TextOpenWorldCreatorCalibrationOutputFailureV1[]>([])
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useSfProjectMessageState('')
   const [selectedSessionIds, setSelectedSessionIds] = useState<number[]>([])
   const [playtestSessionIds, setPlaytestSessionIds] = useState<number[]>([])
   const [playtestMinutes, setPlaytestMinutes] = useState<Record<number, string>>({})
@@ -200,12 +227,12 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
           setUpdateMigratedSessionId(null)
         }
       } catch (cause) {
-        if (isCurrent()) setError(cause instanceof Error ? cause.message : String(cause))
+        if (isCurrent()) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
       } finally {
         if (isCurrent()) setLoading(false)
       }
     })
-  }, [props.scope, props.productionId, props.buildId])
+  }, [props.scope, props.productionId, props.buildId, setError])
 
   useEffect(() => {
     const queue = readQueue.current
@@ -255,7 +282,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
   const updateSaveSelectionReady = updateSourceSessionId != null
     && (updateSaveMode === 'continued-on-source-release' || updateMigratedSessionId != null)
 
-  const run = async (action: () => Promise<unknown>, success: string) => {
+  const run = async (action: () => Promise<unknown>, success: SfFeedbackMessage) => {
     setBusy(true)
     setError('')
     setNotice('')
@@ -268,7 +295,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
       if (cause instanceof TextOpenWorldCreatorCalibrationOutputErrorV1) {
         setCalibrationFailures(previous => [...previous, cause.diagnostic])
       }
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setBusy(false)
     }
@@ -281,7 +308,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
       humanChecks: grayboxChecks as TextOpenWorldCreatorGrayboxHumanChecksV1,
       authorNote: grayboxNote,
     })
-  }, '隔离灰盒试玩回执已冻结。')
+  }, new SfFeedbackText("/source_ec3bcb9f8701ad5fdae51a78", '隔离灰盒试玩回执已冻结。'))
 
   const confirmFullPlaytest = () => run(async () => {
     await recordTextOpenWorldCreatorFullPlaytestV1({
@@ -303,7 +330,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
       authorNote: playtestNote,
     })
     setReopenFullPlaytest(false)
-  }, '真人双结局完整试玩回执已冻结。')
+  }, new SfFeedbackText("/source_998ec0ddd336be91d8d9fbe2", '真人双结局完整试玩回执已冻结。'))
 
   const submitIssue = () => run(async () => {
     const created = await recordTextOpenWorldCreatorIssueV1({
@@ -325,7 +352,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
     setIssueActual('')
     setIssueStableKeys('')
     setIssueSourceExcluded(false)
-  }, '问题回执已保存并导出；当前Build的质量结论会重新计算。')
+  }, new SfFeedbackText("/source_5c5eaafd9f82eb25b8640991", '问题回执已保存并导出；当前Build的质量结论会重新计算。'))
 
   const waiveIssue = (receiptHash: string) => run(async () => {
     await waiveTextOpenWorldCreatorAdvisoryIssueV1({
@@ -333,7 +360,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
       issueReceiptHash: receiptHash, reason: issueWaivers[receiptHash] ?? '',
       confirmation: 'author-accepts-advisory-risk',
     })
-  }, '非阻断问题的软豁免已绑定原问题回执。')
+  }, new SfFeedbackText("/source_1486777e5047af3ba9275196", '非阻断问题的软豁免已绑定原问题回执。'))
 
   const finalizeQuality = () => run(async () => {
     await finalizeTextOpenWorldCreatorQualityV1({
@@ -344,21 +371,21 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
       humanChecks: qualityChecks as TextOpenWorldCreatorHumanQualityChecksV1,
       authorNote: qualityNote,
     })
-  }, '当前Build的发布质量结论已冻结。')
+  }, new SfFeedbackText("/source_fd9d8e87dd24857104457a7f", '当前Build的发布质量结论已冻结。'))
 
   const runCalibration = () => run(async () => {
     await recordTextOpenWorldCreatorCalibrationV1({
       scope: props.scope, productionId: props.productionId, buildId: props.buildId,
     })
-  }, '独立叙事、重复度、时长与成本校准回执已冻结。')
+  }, new SfFeedbackText("/source_1ece5b3388c100dcb35a23bd", '独立叙事、重复度、时长与成本校准回执已冻结。'))
 
   const recheckCalibration = () => run(async () => {
-    if (!workspace?.calibrationReceipt) throw new Error('当前没有可复核的独立评分')
+    if (!workspace?.calibrationReceipt) throw new SfProjectCopyError("/source_015857555f2498b63722342a", '当前没有可复核的独立评分')
     await recordTextOpenWorldCreatorCalibrationV1({
       scope: props.scope, productionId: props.productionId, buildId: props.buildId,
       reuseReceiptHash: workspace.calibrationReceipt.receiptHash,
     })
-  }, '已保留原模型评分并复核制作来源账本；没有新增模型请求。')
+  }, new SfFeedbackText("/source_78fde1e96e536539f35b1994", '已保留原模型评分并复核制作来源账本；没有新增模型请求。'))
 
   const confirmUpdateVerification = () => run(async () => {
     if (!workspace || updateSourceSessionId == null) return
@@ -383,33 +410,33 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
       humanChecks: updateChecks as TextOpenWorldCreatorUpdateVerificationHumanChecksV1,
       authorNote: updateNote,
     })
-  }, '修复版真人更新验证回执已冻结。')
+  }, new SfFeedbackText("/source_f338f8b97dbd8dc0ed9a5c05", '修复版真人更新验证回执已冻结。'))
 
   const disabled = props.disabled || busy
 
   return <section className="mt-5 rounded border border-border bg-bg-elevated p-5" data-testid="text-open-world-creator-quality-studio">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-accent" /><h2 className="text-sm font-semibold">质量、真人试玩、问题与更新验证</h2></div>
-        <p className="mt-2 max-w-4xl text-[10px] leading-5 text-text-muted">代码硬门不能豁免；模型建议项和作者登记的非阻断问题只能逐项写明理由后软豁免。正式发布后仍可用Release Session完成真人验收、登记问题并验证修复子版本，回执不会携带世界原文。</p>
+        <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-accent" /><h2 className="text-sm font-semibold"><SfProjectMessage id="/source_cf9c078086435515e15b1c0b" /></h2></div>
+        <p className="mt-2 max-w-4xl text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_7de46c7530d64f9714422dd8" /></p>
       </div>
-      <button type="button" disabled={loading || disabled} onClick={() => void load()} className="flex items-center gap-1 rounded border border-border px-3 py-2 text-xs disabled:opacity-40"><RefreshCw className="h-3.5 w-3.5" />刷新证据</button>
+      <button type="button" disabled={loading || disabled} onClick={() => void load()} className="flex items-center gap-1 rounded border border-border px-3 py-2 text-xs disabled:opacity-40"><SfProjectMessage id="/source_a28f4805faac7e24caf0f4a6" params={{p0: (<RefreshCw className="h-3.5 w-3.5" />)}} /></button>
     </div>
 
-    {loading && <p className="mt-4 text-xs text-text-muted">正在复验Build、质量Artifact和隔离Session……</p>}
+    {loading && <p className="mt-4 text-xs text-text-muted"><SfProjectMessage id="/source_d27354e0d58ae0b8dc7fc024" /></p>}
     {error && <p role="alert" className="mt-4 rounded border border-error/30 bg-error/5 p-3 text-xs text-error">{error}</p>}
     {notice && <p role="status" className="mt-4 rounded border border-success/30 bg-success/5 p-3 text-xs text-success">{notice}</p>}
 
     {workspace && <>
       <div className={`mt-4 rounded border p-4 ${workspace.releaseQualityReady ? 'border-success/40 bg-success/5' : 'border-accent/30 bg-accent/5'}`} data-testid="text-open-world-creator-quality-status">
-        <strong className={workspace.releaseQualityReady ? 'text-success' : 'text-accent'}>{workspace.releaseQualityReady ? '发布质量证据已闭合' : '当前Build仍在质量验收'}</strong>
-        <p className="mt-1 text-[10px] text-text-muted">Build #{workspace.build.buildNumber} · package {compactHash(workspace.build.packageHash)} · governance {compactHash(workspace.governanceSnapshotHash)}</p>
+        <strong className={workspace.releaseQualityReady ? 'text-success' : 'text-accent'}>{workspace.releaseQualityReady ? <SfProjectMessage2 id="/source_4bf5d729a98079c3dad8a9d3" /> : <SfProjectMessage2 id="/source_1debdeccca35ed2db0159789" />}</strong>
+        <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_b0793bf82c966cb90ec1ca49" params={{p0: (workspace.build.buildNumber), p1: (compactHash(workspace.build.packageHash)), p2: (compactHash(workspace.governanceSnapshotHash))}} /></p>
         {!workspace.releaseQualityReady && <ul className="mt-2 grid gap-1 text-[10px] text-text-muted">{workspace.blockers.map(blocker => <li key={blocker}>· {blocker}</li>)}</ul>}
-        {workspace.releaseQualityReceipt && <code className="mt-2 block text-[10px] text-success">quality receipt {compactHash(workspace.releaseQualityReceipt.receiptHash)}</code>}
+        {workspace.releaseQualityReceipt && <code className="mt-2 block text-[10px] text-success"><SfProjectMessage id="/source_2333728673ad9a10add20f4f" params={{p0: (compactHash(workspace.releaseQualityReceipt.receiptHash))}} /></code>}
       </div>
 
       <section className="mt-4 rounded border border-border bg-bg-base p-4" aria-labelledby="creator-hard-gates-title">
-        <h3 id="creator-hard-gates-title" className="text-xs font-semibold">1. 不可豁免硬门</h3>
+        <h3 id="creator-hard-gates-title" className="text-xs font-semibold"><SfProjectMessage id="/source_bd114f56c3c2fed3e7e14ce2" /></h3>
         <div className="mt-3 grid gap-2 md:grid-cols-2">{workspace.hardChecks.map(check => <article key={check.gateKey} className={`rounded border p-3 text-[10px] ${check.passed ? 'border-success/30' : 'border-error/40 bg-error/5'}`}>
           <span className="flex items-center gap-2">{check.passed ? <CheckCircle2 className="h-3.5 w-3.5 text-success" /> : <AlertTriangle className="h-3.5 w-3.5 text-error" />}<strong>{check.label}</strong></span>
           <code className="mt-2 block text-text-muted">{check.gateKey}</code>
@@ -417,211 +444,206 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
       </section>
 
       <section className="mt-4 rounded border border-border bg-bg-base p-4" aria-labelledby="creator-model-review-title">
-        <h3 id="creator-model-review-title" className="text-xs font-semibold">2. 平衡与叙事双评审</h3>
+        <h3 id="creator-model-review-title" className="text-xs font-semibold"><SfProjectMessage id="/source_1e7baa1b48b8da48a01c25c7" /></h3>
         <div className="mt-3 grid gap-3 lg:grid-cols-2">{workspace.reviews.map(review => <article key={review.reviewKind} className="rounded border border-border p-3 text-[10px]">
-          <span className="flex items-center justify-between gap-2"><strong>{review.reviewKind === 'semantic' ? '叙事语义' : '玩法平衡'}评审</strong><em className="not-italic text-success">最低 {review.minimumScore} / 阈值 {review.threshold}</em></span>
+          <span className="flex items-center justify-between gap-2"><strong><SfProjectMessage id="/source_fc45c31de08b0c90c50bb8df" params={{p0: (review.reviewKind === 'semantic' ? getSfHelperCopy().text("/source_dc79dbc04d71a226409b0a83") : getSfHelperCopy().text("/source_54d1228e52203d41a1f881ef"))}} /></strong><em className="not-italic text-success"><SfProjectMessage id="/source_8fb1084c61a53cf6e1c43184" params={{p0: (review.minimumScore), p1: (review.threshold)}} /></em></span>
           <div className="mt-2 grid gap-1">{review.scores.map(score => <div key={score.metricKey} className="flex justify-between gap-3"><span title={score.rationale}>{score.metricKey}</span><strong>{score.score}</strong></div>)}</div>
         </article>)}</div>
         {workspace.modelFindings.length > 0 ? <div className="mt-3 grid gap-3">{workspace.modelFindings.map(finding => <label key={finding.findingKey} className="rounded border border-accent/30 bg-accent/5 p-3 text-[10px]">
-          <strong className="block">{finding.reviewKind} · {finding.metricKey} · {finding.score}分</strong>
-          <span className="mt-1 block text-text-muted">{finding.summary}；目标 {finding.targetArtifactKey} / {finding.repairTaskKey}</span>
-          <textarea aria-label={`软豁免理由 ${finding.findingKey}`} value={findingWaivers[finding.findingKey] ?? ''} onChange={event => setFindingWaivers(current => ({ ...current, [finding.findingKey]: event.target.value }))} maxLength={2000} className="mt-2 min-h-20 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" placeholder="若本版暂不修复，请至少20字说明接受该风险的具体原因；否则先使用局部修复生成新Build。" />
-        </label>)}</div> : <p className="mt-3 text-[10px] text-success">双评审均达到85分以上，没有需要作者软豁免的建议项。</p>}
+          <strong className="block"><SfProjectMessage id="/source_c30ae0bdf537df31b00ddc5d" params={{p0: (finding.reviewKind), p1: (finding.metricKey), p2: (finding.score)}} /></strong>
+          <span className="mt-1 block text-text-muted"><SfProjectMessage id="/source_681648e1ec9204e943f52e1a" params={{p0: (finding.summary), p1: (finding.targetArtifactKey), p2: (finding.repairTaskKey)}} /></span>
+          <textarea aria-label={sfProjectCopy2.text("/source_6612ef35a9f893570cf6ffe7", {p0: (`${(finding.findingKey)}`)})} value={findingWaivers[finding.findingKey] ?? ''} onChange={event => setFindingWaivers(current => ({ ...current, [finding.findingKey]: event.target.value }))} maxLength={2000} className="mt-2 min-h-20 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" placeholder={sfProjectCopy.text("/source_215743f497221d27a86c757b")} />
+        </label>)}</div> : <p className="mt-3 text-[10px] text-success"><SfProjectMessage id="/source_7b54efc4de8256077a72b99c" /></p>}
       </section>
 
       <section className="mt-4 rounded border border-border bg-bg-base p-4" aria-labelledby="creator-calibration-title">
-        <h3 id="creator-calibration-title" className="text-xs font-semibold">3. 独立模型与数据校准</h3>
+        <h3 id="creator-calibration-title" className="text-xs font-semibold"><SfProjectMessage id="/source_27752f6a952b4dfdd433d935" /></h3>
         {calibrationFailures.length > 0 && <div className="mt-3 rounded border border-error/30 p-3 text-xs">
-          <p>本次页面保留了 {calibrationFailures.length} 次未通过解析的模型响应。这些是失败诊断，不是校准回执；离开前可保存原文与真实用量。</p>
+          <p><SfProjectMessage id="/source_f7c575d909b6287a490f89bd" params={{p0: (calibrationFailures.length)}} /></p>
           <button type="button" disabled={disabled} className="mt-2 rounded border border-border px-3 py-2" onClick={() => void run(async () => {
             await downloadTextFile(serializeTextOpenWorldCreatorCalibrationFailuresV1(calibrationFailures), 'text-open-world-calibration-failures.json', 'application/json')
-          }, '校准失败响应已导出。')}>导出校准失败响应</button>
+          }, new SfFeedbackText("/source_2a0b2a5844d0b3f1054138ed", '校准失败响应已导出。'))}><SfProjectMessage id="/source_3413bd2dcc64e770e32cc9e2" /></button>
           {calibrationFailures.map((failure, index) => <details key={`${index}:${failure.outputHash}`} className="mt-2">
-            <summary>失败响应 {index + 1} · {failure.provider}/{failure.model} · {failure.inputTokens ?? '未知'}/{failure.outputTokens ?? '未知'} tokens</summary>
+            <summary><SfProjectMessage id="/source_c8c9866e53bc1f270d525b82" params={{p0: (index + 1), p1: (failure.provider), p2: (failure.model), p3: (failure.inputTokens ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880")), p4: (failure.outputTokens ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880"))}} /></summary>
             <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words">{failure.rawOutput}</pre>
           </details>)}
         </div>}
-        <p className="mt-1 text-[10px] text-text-muted">一次独立模型调用会使用“审查校验”路由，并且必须与生产生成器的 provider/model 身份不同。它只评价主线、重要故事和模板差异；制作统计分别保留当前版本及同一简报下已验真的来源版本，费用是冻结报价估算。</p>
+        <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_06acc7f73c0762cd6b8f00a1" /></p>
         <div className="mt-3 grid gap-2 md:grid-cols-2 text-[10px]">
-          <span className="rounded border border-border p-2">生产生成器：{workspace.calibrationReadiness.generator.provider}/{workspace.calibrationReadiness.generator.model}</span>
-          <span className="rounded border border-border p-2">独立评审：{workspace.calibrationReadiness.grader.provider}/{workspace.calibrationReadiness.grader.model}</span>
+          <span className="rounded border border-border p-2"><SfProjectMessage id="/source_265ec6549262059d5cf8f393" params={{p0: (workspace.calibrationReadiness.generator.provider), p1: (workspace.calibrationReadiness.generator.model)}} /></span>
+          <span className="rounded border border-border p-2"><SfProjectMessage id="/source_29ecfaaa28cd6dddd0d9c0a7" params={{p0: (workspace.calibrationReadiness.grader.provider), p1: (workspace.calibrationReadiness.grader.model)}} /></span>
         </div>
         {!workspace.calibrationReceipt && <>
-          {workspace.calibrationReadiness.issue && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">{workspace.calibrationReadiness.issue}</p>}
-          <button type="button" disabled={disabled || !workspace.calibrationReadiness.ready} onClick={() => void runCalibration()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">运行一次独立校准并冻结回执</button>
+          {workspace.calibrationReadiness.issue && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">{projectCapabilityIssueTextV1(getCapabilityLocale(), workspace.calibrationReadiness.issue)}</p>}
+          <button type="button" disabled={disabled || !workspace.calibrationReadiness.ready} onClick={() => void runCalibration()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_182419df39c5a0d7a5d85b60" /></button>
         </>}
         {workspace.calibrationReceipt && <div className={`mt-3 rounded border p-3 text-[10px] ${workspace.calibrationReceipt.status === 'passed' ? 'border-success/30 bg-success/5 text-success' : 'border-error/30 bg-error/5 text-error'}`} data-testid="text-open-world-creator-calibration-result">
-          <strong>{workspace.calibrationReceipt.status === 'passed' ? '校准通过' : '校准未通过'}</strong>
+          <strong>{workspace.calibrationReceipt.status === 'passed' ? <SfProjectMessage2 id="/source_6a0653bd3bf0f7bf16eeaf4f" /> : <SfProjectMessage2 id="/source_3af1e27b4a694d77bd8dda0d" />}</strong>
           <span className="ml-2">{compactHash(workspace.calibrationReceipt.receiptHash)}</span>
           <div className="mt-2 grid gap-1 md:grid-cols-3">{workspace.calibrationReceipt.evidence.independentReview.scores.map(score => <span key={score.metricKey}>{score.metricKey}：{score.score}</span>)}</div>
-          <p className="mt-2">模板 {workspace.calibrationReceipt.evidence.templateDifferentiation.templateCount} 个 / 变体 {workspace.calibrationReceipt.evidence.templateDifferentiation.variantCount} 个 · 主线 {workspace.calibrationReceipt.evidence.contentDuration.mainlineMinutes} 分钟 · 可选库存 {workspace.calibrationReceipt.evidence.contentDuration.optionalInventoryMinutes} 分钟</p>
-          <p className="mt-1">当前版本账本模型调用 {workspace.calibrationReceipt.evidence.productionUsage.modelCalls} 次 · 实测尝试均摊平均 {workspace.calibrationReceipt.evidence.productionUsage.averageCallDurationMs}ms · 加权P95 {workspace.calibrationReceipt.evidence.productionUsage.p95CallDurationMs}ms · 冻结价格估算 ${workspace.calibrationReceipt.evidence.productionUsage.estimatedTextCostUsd.toFixed(4)}</p>
-          {workspace.calibrationReceipt.evidence.version === 2 && <ul aria-label="已验真制作来源" className="mt-2 grid gap-1">
-            {workspace.calibrationReceipt.evidence.productionLineage.map(source => <li key={source.buildNumber}>
-              Build {source.buildNumber}：实测 {source.observedModelCalls} 次，输入 {source.observedInputTokens} / 输出 {source.observedOutputTokens} tokens；未知 {source.unknownAttemptCount} 项，上限计费 {source.chargedUpperBoundAttemptCount} 项
-            </li>)}
+          <p className="mt-2"><SfProjectMessage id="/source_138c5574fd06af4a28a86615" params={{p0: (workspace.calibrationReceipt.evidence.templateDifferentiation.templateCount), p1: (workspace.calibrationReceipt.evidence.templateDifferentiation.variantCount), p2: (workspace.calibrationReceipt.evidence.contentDuration.mainlineMinutes), p3: (workspace.calibrationReceipt.evidence.contentDuration.optionalInventoryMinutes)}} /></p>
+          <p className="mt-1"><SfProjectMessage id="/source_4c0e0001a383dc614685f911" params={{p0: (workspace.calibrationReceipt.evidence.productionUsage.modelCalls), p1: (workspace.calibrationReceipt.evidence.productionUsage.averageCallDurationMs), p2: (workspace.calibrationReceipt.evidence.productionUsage.p95CallDurationMs), p3: (workspace.calibrationReceipt.evidence.productionUsage.estimatedTextCostUsd.toFixed(4))}} /></p>
+          {workspace.calibrationReceipt.evidence.version === 2 && <ul aria-label={sfProjectCopy.text("/source_048a3bcdb4eac79655a4a6ac")} className="mt-2 grid gap-1">
+            {workspace.calibrationReceipt.evidence.productionLineage.map(source => <li key={source.buildNumber}><SfProjectMessage id="/source_1400186f2593aa45715371fb" params={{p0: (source.buildNumber), p1: (source.observedModelCalls), p2: (source.observedInputTokens), p3: (source.observedOutputTokens), p4: (source.unknownAttemptCount), p5: (source.chargedUpperBoundAttemptCount)}} /></li>)}
           </ul>}
-          <ul aria-label="独立校准检查结果" className="mt-2 grid gap-1">{workspace.calibrationReceipt.evidence.checks.map(check => <li key={check.key} className={check.passed ? 'text-success' : 'text-error'}>
-            {check.passed ? '通过' : '未通过'} · {check.summary}
+          <ul aria-label={sfProjectCopy.text("/source_4f6613cbc4f799570580b679")} className="mt-2 grid gap-1">{calibrationDisplayChecks(workspace.calibrationReceipt.evidence, locale).map(check => <li key={check.key} className={check.passed ? 'text-success' : 'text-error'}>
+            {check.passed ? <SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /> : <SfProjectMessage3 id="/source_18c9e97fd010fbaf74c504c2" />} · {check.summary}
           </li>)}</ul>
           {workspace.calibrationReceipt.evidence.version === 1
             && workspace.calibrationReceipt.status === 'failed' && <button type="button"
               disabled={disabled} onClick={() => void recheckCalibration()}
               className="mt-3 rounded border border-border px-4 py-2 text-xs disabled:opacity-40">
-              保留评分，复核制作来源用量
-            </button>}
+              <SfProjectMessage id="/source_6c626736efe09414b9bdf0ac" /></button>}
           {workspace.calibrationReceipt.evidence.version === 2
-            && workspace.calibrationReceipt.evidence.reusedReviewReceiptHash && <p className="mt-2">
-              本次复核沿用原始评分回执 {compactHash(workspace.calibrationReceipt.evidence.reusedReviewReceiptHash)}，没有重新请求模型。
-            </p>}
+            && workspace.calibrationReceipt.evidence.reusedReviewReceiptHash && <p className="mt-2"><SfProjectMessage id="/source_6fb0ef7dc5d6b3a98c7e11dd" params={{p0: (compactHash(workspace.calibrationReceipt.evidence.reusedReviewReceiptHash))}} /></p>}
           {workspace.calibrationReceipt.evidence.independentReview.findings.length > 0 && <ul className="mt-2 grid gap-1">{workspace.calibrationReceipt.evidence.independentReview.findings.map(finding => <li key={finding}>· {finding}</li>)}</ul>}
         </div>}
       </section>
 
       <section className="mt-4 rounded border border-border bg-bg-base p-4" aria-labelledby="creator-graybox-title">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 id="creator-graybox-title" className="text-xs font-semibold">4. 隔离灰盒试玩</h3><p className="mt-1 text-[10px] text-text-muted">可组合最多6个当前Build Session，但必须覆盖完整核心循环，并至少有一个真正到达结局。</p></div><button type="button" disabled={disabled} onClick={props.onPreview} className="flex items-center gap-1 rounded border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-accent disabled:opacity-40"><Play className="h-3.5 w-3.5" />试玩当前Build</button></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 id="creator-graybox-title" className="text-xs font-semibold"><SfProjectMessage id="/source_e6a07884a5d0d90050d78f21" /></h3><p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_98b3d571a457fd260d9734b8" /></p></div><button type="button" disabled={disabled} onClick={props.onPreview} className="flex items-center gap-1 rounded border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-accent disabled:opacity-40"><SfProjectMessage id="/source_c95fe976e7bb9176392ea1ee" params={{p0: (<Play className="h-3.5 w-3.5" />)}} /></button></div>
         <div className="mt-3 grid gap-2">{workspace.grayboxCandidates.map(candidate => <label key={candidate.sessionId} className="flex items-start gap-2 rounded border border-border p-3 text-[10px]">
           <input type="checkbox" checked={selectedSessionIds.includes(candidate.sessionId)} onChange={event => setSelectedSessionIds(current => event.target.checked ? [...new Set([...current, candidate.sessionId])] : current.filter(id => id !== candidate.sessionId))} />
-          <span className="min-w-0"><strong className="block">{candidate.title} {candidate.completed ? '· 已到达结局' : '· 尚未完成'}</strong><span className="mt-1 block text-text-muted">{candidate.source === 'product-release' ? '正式Release' : '未发布Build'} · 事件 {candidate.eventCount} · 检查点 {candidate.checkpointCount} · 覆盖 {candidate.coverageKeys.map(key => COVERAGE_LABELS[key]).join('、') || '尚无'}</span></span>
-        </label>)}{workspace.grayboxCandidates.length === 0 && <p className="rounded border border-dashed border-border p-3 text-[10px] text-text-muted">尚无可验证的当前Build隔离Session；先进入试玩并完成核心循环。</p>}</div>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1.map(key => <span key={key} className={`rounded border p-2 text-[10px] ${selectedCoverage.has(key) ? 'border-success/30 text-success' : 'border-border text-text-muted'}`}>{selectedCoverage.has(key) ? '已验证' : '缺少'} · {COVERAGE_LABELS[key]}</span>)}</div>
+          <span className="min-w-0"><strong className="block">{candidate.title} {candidate.completed ? <SfProjectMessage2 id="/source_9e23e842cf85fdb85361bd71" /> : <SfProjectMessage2 id="/source_7719a0073e5be53e01d9e037" />}</strong><span className="mt-1 block text-text-muted"><SfProjectMessage id="/source_f3db19a68dddca9d8dc63f62" params={{p0: (candidate.source === 'product-release' ? getSfHelperCopy().text("/source_99e6abf4c8d141906dbf73d3") : getSfHelperCopy().text("/source_849e51ea8cfaad312a034012")), p1: (candidate.eventCount), p2: (candidate.checkpointCount), p3: (candidate.coverageKeys.map(key => COVERAGE_LABELS[key]).join('、') || getSfHelperCopy().text("/source_0ba9585c89b857063274a9c6"))}} /></span></span>
+        </label>)}{workspace.grayboxCandidates.length === 0 && <p className="rounded border border-dashed border-border p-3 text-[10px] text-text-muted"><SfProjectMessage id="/source_fc6b57486dd88fd871a97a8c" /></p>}</div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1.map(key => <span key={key} className={`rounded border p-2 text-[10px] ${selectedCoverage.has(key) ? 'border-success/30 text-success' : 'border-border text-text-muted'}`}>{selectedCoverage.has(key) ? <SfProjectMessage2 id="/source_0a1b6f1b57f5198eac45f94f" /> : <SfProjectMessage2 id="/source_597b1d654d9c2371ec5cadf1" />} · {COVERAGE_LABELS[key]}</span>)}</div>
         {!workspace.grayboxReceipt && <>
-          <fieldset className="mt-3 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main">作者人工复核</legend>{([
-            ['refreshedAndRecovered', '我已刷新/重开并确认事件回放与恢复结果一致'],
-            ['guidanceWasUnderstandable', '我能理解当前目标、失败原因和可用操作'],
-            ['narrativeExperienceReviewed', '我已检查主线、支线、地区与对话的实际游玩体验'],
-            ['mediaAndFallbacksReviewed', '我已检查头像、背景、程序地图及静音/文字降级'],
-            ['allObservedProblemsReported', '试玩中观察到的问题都已登记为问题回执'],
+          <fieldset className="mt-3 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main"><SfProjectMessage id="/source_f08058e6b94ed03ad1b3e387" /></legend>{([
+            ['refreshedAndRecovered', sfDisplayCopy2.text("/source_4c86a5175b7ffe927968b1b6")],
+            ['guidanceWasUnderstandable', sfDisplayCopy2.text("/source_8138b584f1dbee834f783bde")],
+            ['narrativeExperienceReviewed', sfDisplayCopy2.text("/source_e3effb8c2d64088b1371d3ae")],
+            ['mediaAndFallbacksReviewed', sfDisplayCopy2.text("/source_8cca2e65ccd5a85d064c12a7")],
+            ['allObservedProblemsReported', sfDisplayCopy2.text("/source_4fc6ece1747bb1067eba3307")],
           ] as const).map(([key, label]) => <label key={key} className="flex gap-2"><input type="checkbox" checked={grayboxChecks[key]} onChange={event => setGrayboxChecks(current => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}</fieldset>
-          <textarea aria-label="灰盒试玩备注" value={grayboxNote} onChange={event => setGrayboxNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder="可选：记录试玩策略、设备或需要在下一版关注的体验。" />
-          <button type="button" disabled={disabled || !allCoverage || !allGrayboxChecks || selectedSessionIds.length === 0} onClick={() => void confirmGraybox()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">确认试玩并冻结回执</button>
+          <textarea aria-label={sfProjectCopy.text("/source_9866cf679dcfffa545ab3bf6")} value={grayboxNote} onChange={event => setGrayboxNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder={sfProjectCopy.text("/source_992a9b64bcc9d1751872190e")} />
+          <button type="button" disabled={disabled || !allCoverage || !allGrayboxChecks || selectedSessionIds.length === 0} onClick={() => void confirmGraybox()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_07305b61192844f2308561b0" /></button>
         </>}
-        {workspace.grayboxReceipt && <p className="mt-3 rounded border border-success/30 bg-success/5 p-3 text-[10px] text-success">灰盒回执已通过：{compactHash(workspace.grayboxReceipt.receiptHash)} · {workspace.grayboxReceipt.evidence.sessions.length}个隔离Session</p>}
+        {workspace.grayboxReceipt && <p className="mt-3 rounded border border-success/30 bg-success/5 p-3 text-[10px] text-success"><SfProjectMessage id="/source_1a290ef324b5b5d36cc77215" params={{p0: (compactHash(workspace.grayboxReceipt.receiptHash)), p1: (workspace.grayboxReceipt.evidence.sessions.length)}} /></p>}
       </section>
 
       <section className="mt-4 rounded border border-border bg-bg-base p-4" aria-labelledby="creator-issue-title">
-        <h3 id="creator-issue-title" className="text-xs font-semibold">5. 问题回执</h3>
-        <p className="mt-1 text-[10px] text-text-muted">阻断问题不能豁免；非阻断问题可明确接受风险。导出的JSON只有复现描述、稳定键与Hash，不包含数据库本地ID、来源原文或完整事件正文。</p>
+        <h3 id="creator-issue-title" className="text-xs font-semibold"><SfProjectMessage id="/source_ee14a343caa042bc76633c6c" /></h3>
+        <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_12bea8689d3fbd6b181161d5" /></p>
         <div className="mt-3 grid gap-2 md:grid-cols-2">{workspace.issues.map(issue => <article key={issue.receipt.receiptHash} className={`rounded border p-3 text-[10px] ${issue.blocksRelease ? 'border-error/30 bg-error/5' : 'border-success/30 bg-success/5'}`}>
-          <span className="flex flex-wrap items-center justify-between gap-2"><strong>{issue.receipt.evidence.severity === 'blocking' ? '阻断' : '非阻断'} · {CATEGORY_LABELS[issue.receipt.evidence.category]}</strong><code>{compactHash(issue.receipt.receiptHash)}</code></span>
+          <span className="flex flex-wrap items-center justify-between gap-2"><strong>{issue.receipt.evidence.severity === 'blocking' ? <SfProjectMessage2 id="/source_6d363f5a1d8c52262ae57fdd" /> : <SfProjectMessage2 id="/source_d723643fbef88748656754db" />} · {CATEGORY_LABELS[issue.receipt.evidence.category]}</strong><code>{compactHash(issue.receipt.receiptHash)}</code></span>
           <p className="mt-2">{issue.receipt.evidence.summary}</p>
-          <div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={() => void run(() => downloadTextFile(portableTextOpenWorldCreatorIssueJsonV1(issue), `text-open-world-${issue.receipt.evidence.issueKey}.json`, 'application/json'), '复现回执已导出。')} className="flex items-center gap-1 text-accent underline"><Download className="h-3 w-3" />导出复现回执</button></div>
-          {issue.receipt.evidence.severity === 'blocking' && <p className="mt-2 text-error">必须根据回执创建新Build修复；当前Build不能发布。</p>}
-          {issue.receipt.evidence.severity === 'advisory' && !issue.waiver && <><textarea aria-label={`问题软豁免理由 ${issue.receipt.evidence.issueKey}`} value={issueWaivers[issue.receipt.receiptHash] ?? ''} onChange={event => setIssueWaivers(current => ({ ...current, [issue.receipt.receiptHash]: event.target.value }))} maxLength={2000} className="mt-2 min-h-16 w-full rounded border border-border bg-bg-elevated p-2" placeholder="至少20字说明为什么本版可以接受该风险。" /><button type="button" disabled={disabled || (issueWaivers[issue.receipt.receiptHash] ?? '').trim().length < 20} onClick={() => void waiveIssue(issue.receipt.receiptHash)} className="mt-2 rounded border border-accent/40 px-3 py-1.5 text-accent disabled:opacity-40">确认软豁免</button></>}
-          {issue.waiver && <p className="mt-2 text-success">已绑定软豁免：{issue.waiver.evidence.reason}</p>}
+          <div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={() => void run(() => downloadTextFile(portableTextOpenWorldCreatorIssueJsonV1(issue), `text-open-world-${issue.receipt.evidence.issueKey}.json`, 'application/json'), new SfFeedbackText("/source_12d8dec5f22b61690506d95d", '复现回执已导出。'))} className="flex items-center gap-1 text-accent underline"><SfProjectMessage id="/source_dc7b7528860aa056ed6c23ff" params={{p0: (<Download className="h-3 w-3" />)}} /></button></div>
+          {issue.receipt.evidence.severity === 'blocking' && <p className="mt-2 text-error"><SfProjectMessage id="/source_5bc4903880fd2f06c4827479" /></p>}
+          {issue.receipt.evidence.severity === 'advisory' && !issue.waiver && <><textarea aria-label={sfProjectCopy2.text("/source_410c342e291477d0bd0f5e2e", {p0: (`${(issue.receipt.evidence.issueKey)}`)})} value={issueWaivers[issue.receipt.receiptHash] ?? ''} onChange={event => setIssueWaivers(current => ({ ...current, [issue.receipt.receiptHash]: event.target.value }))} maxLength={2000} className="mt-2 min-h-16 w-full rounded border border-border bg-bg-elevated p-2" placeholder={sfProjectCopy.text("/source_3902cc0280f7ddbb98d1c10b")} /><button type="button" disabled={disabled || (issueWaivers[issue.receipt.receiptHash] ?? '').trim().length < 20} onClick={() => void waiveIssue(issue.receipt.receiptHash)} className="mt-2 rounded border border-accent/40 px-3 py-1.5 text-accent disabled:opacity-40"><SfProjectMessage id="/source_66529fb9c3f2fea7cc54bac7" /></button></>}
+          {issue.waiver && <p className="mt-2 text-success"><SfProjectMessage id="/source_72797d8bbccb0db3ade6f7a5" params={{p0: (issue.waiver.evidence.reason)}} /></p>}
         </article>)}</div>
-        <details className="mt-3 rounded border border-border p-3"><summary className="cursor-pointer text-xs font-semibold">登记新的可复现问题</summary>
+        <details className="mt-3 rounded border border-border p-3"><summary className="cursor-pointer text-xs font-semibold"><SfProjectMessage id="/source_c21fb77f10bfb1eb6e6940e8" /></summary>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
-            <label className="text-[10px] text-text-muted">级别<select aria-label="问题级别" value={issueSeverity} onChange={event => setIssueSeverity(event.target.value as TextOpenWorldCreatorIssueSeverityV1)} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main"><option value="blocking">阻断：当前Build不可发布</option><option value="advisory">非阻断：可说明后软豁免</option></select></label>
-            <label className="text-[10px] text-text-muted">类别<select aria-label="问题类别" value={issueCategory} onChange={event => setIssueCategory(event.target.value as TextOpenWorldCreatorIssueCategoryV1)} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main">{TEXT_OPEN_WORLD_CREATOR_ISSUE_CATEGORIES_V1.map(category => <option key={category} value={category}>{CATEGORY_LABELS[category]}</option>)}</select></label>
-            <label className="md:col-span-2 text-[10px] text-text-muted">问题摘要<input aria-label="问题摘要" value={issueSummary} onChange={event => setIssueSummary(event.target.value)} maxLength={300} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main" /></label>
-            <label className="text-[10px] text-text-muted">前置条件（每行一项）<textarea aria-label="问题前置条件" value={issuePreconditions} onChange={event => setIssuePreconditions(event.target.value)} maxLength={10000} className="mt-1 min-h-24 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" /></label>
-            <label className="text-[10px] text-text-muted">复现步骤（每行一步，至少一项）<textarea aria-label="问题复现步骤" value={issueSteps} onChange={event => setIssueSteps(event.target.value)} maxLength={30000} className="mt-1 min-h-24 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" /></label>
-            <label className="text-[10px] text-text-muted">预期结果<textarea aria-label="问题预期结果" value={issueExpected} onChange={event => setIssueExpected(event.target.value)} maxLength={2000} className="mt-1 min-h-20 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" /></label>
-            <label className="text-[10px] text-text-muted">实际结果<textarea aria-label="问题实际结果" value={issueActual} onChange={event => setIssueActual(event.target.value)} maxLength={2000} className="mt-1 min-h-20 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" /></label>
-            <label className="text-[10px] text-text-muted">受影响稳定键（每行一项，可空）<textarea aria-label="问题受影响稳定键" value={issueStableKeys} onChange={event => setIssueStableKeys(event.target.value)} maxLength={10000} className="mt-1 min-h-20 w-full rounded border border-border bg-bg-elevated p-2 font-mono text-text-main" /></label>
-            <label className="text-[10px] text-text-muted">关联隔离Session<select aria-label="问题关联Session" value={issueSessionId ?? ''} onChange={event => setIssueSessionId(event.target.value ? Number(event.target.value) : null)} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main"><option value="">不关联</option>{workspace.grayboxCandidates.map(candidate => <option key={candidate.sessionId} value={candidate.sessionId}>{candidate.title}</option>)}</select></label>
+            <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_534cb43ab1fc7b006a93b388" params={{p0: (<select aria-label={sfProjectCopy.text("/source_43f777c5388fd7fa6ffea918")} value={issueSeverity} onChange={event => setIssueSeverity(event.target.value as TextOpenWorldCreatorIssueSeverityV1)} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main"><option value="blocking"><SfProjectMessage id="/source_1857d9bc43ad5aadec99175b" /></option><option value="advisory"><SfProjectMessage id="/source_5e3e61db2ccf8b681a99f850" /></option></select>)}} /></label>
+            <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_e43ab760692c4f93c8588610" params={{p0: (<select aria-label={sfProjectCopy.text("/source_03310837c03e97aa38dde52c")} value={issueCategory} onChange={event => setIssueCategory(event.target.value as TextOpenWorldCreatorIssueCategoryV1)} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main">{TEXT_OPEN_WORLD_CREATOR_ISSUE_CATEGORIES_V1.map(category => <option key={category} value={category}>{CATEGORY_LABELS[category]}</option>)}</select>)}} /></label>
+            <label className="md:col-span-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_248fdca23aaf23c08c437135" params={{p0: (<input aria-label={sfProjectCopy.text("/source_004ef61c576c49b2ca7ec05b")} value={issueSummary} onChange={event => setIssueSummary(event.target.value)} maxLength={300} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main" />)}} /></label>
+            <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_b67ef599934b5f9ee9edcb59" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_c42ecb2545df09e3a9ef4b92")} value={issuePreconditions} onChange={event => setIssuePreconditions(event.target.value)} maxLength={10000} className="mt-1 min-h-24 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" />)}} /></label>
+            <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_338ef300afe622e6b9af1bc3" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_6c8212ba5b68bedd919cc54a")} value={issueSteps} onChange={event => setIssueSteps(event.target.value)} maxLength={30000} className="mt-1 min-h-24 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" />)}} /></label>
+            <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_a7c10607dae73120da949378" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_1934334a67d6d65d3f7f1e93")} value={issueExpected} onChange={event => setIssueExpected(event.target.value)} maxLength={2000} className="mt-1 min-h-20 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" />)}} /></label>
+            <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_52c2d2f30e6595ab6e9c4364" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_5b0932d2a30856b43d7f9711")} value={issueActual} onChange={event => setIssueActual(event.target.value)} maxLength={2000} className="mt-1 min-h-20 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" />)}} /></label>
+            <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_1ae3c44f46d93d1f1f204cb4" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_49836135e489f7ab78c8c3b4")} value={issueStableKeys} onChange={event => setIssueStableKeys(event.target.value)} maxLength={10000} className="mt-1 min-h-20 w-full rounded border border-border bg-bg-elevated p-2 font-mono text-text-main" />)}} /></label>
+            <label className="text-[10px] text-text-muted"><SfProjectMessage id="/source_8fdf141700e5d70c9eecd7c6" params={{p0: (<select aria-label={sfProjectCopy.text("/source_063b9870d3312f146a9c4e7e")} value={issueSessionId ?? ''} onChange={event => setIssueSessionId(event.target.value ? Number(event.target.value) : null)} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main"><option value=""><SfProjectMessage id="/source_f2d5f8ca66e68af5e608671d" /></option>{workspace.grayboxCandidates.map(candidate => <option key={candidate.sessionId} value={candidate.sessionId}>{candidate.title}</option>)}</select>)}} /></label>
           </div>
-          <label className="mt-3 flex gap-2 text-[10px] text-text-muted"><input type="checkbox" checked={issueSourceExcluded} onChange={event => setIssueSourceExcluded(event.target.checked)} />我确认复现描述不粘贴未授权来源原文、密钥或完整内部Prompt</label>
-          <button type="button" disabled={disabled || !issueSourceExcluded || issueSummary.trim().length < 5 || lines(issueSteps).length < 1 || issueExpected.trim().length < 3 || issueActual.trim().length < 3} onClick={() => void submitIssue()} className="mt-3 rounded bg-error px-4 py-2 text-xs text-white disabled:opacity-40">保存并导出问题回执</button>
+          <label className="mt-3 flex gap-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_ff2dddc2f3ae68d8309ab907" params={{p0: (<input type="checkbox" checked={issueSourceExcluded} onChange={event => setIssueSourceExcluded(event.target.checked)} />)}} /></label>
+          <button type="button" disabled={disabled || !issueSourceExcluded || issueSummary.trim().length < 5 || lines(issueSteps).length < 1 || issueExpected.trim().length < 3 || issueActual.trim().length < 3} onClick={() => void submitIssue()} className="mt-3 rounded bg-error px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_03e843cb4b666ab5e8765377" /></button>
         </details>
       </section>
 
       <section className="mt-4 rounded border border-border bg-bg-base p-4" aria-labelledby="creator-full-playtest-title" data-testid="text-open-world-creator-full-playtest">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 id="creator-full-playtest-title" className="text-xs font-semibold">6. 真人双结局完整试玩</h3>
-            <p className="mt-1 max-w-4xl text-[10px] leading-5 text-text-muted">这是最终体验验收，不是自动测试。必须由创作者本人完成当前Build的至少两个不同结局，实际使用一次自由输入/运行时AI，并逐项记录体验、叙事、战斗、UI、时长、费用与等待。</p>
+            <h3 id="creator-full-playtest-title" className="text-xs font-semibold"><SfProjectMessage id="/source_bb10bd7ab18ecd3b6d904107" /></h3>
+            <p className="mt-1 max-w-4xl text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_9319e48f983714341494dce0" /></p>
           </div>
-          <button type="button" disabled={disabled} onClick={props.onPreview} className="flex items-center gap-1 rounded border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-accent disabled:opacity-40"><Play className="h-3.5 w-3.5" />继续真人试玩</button>
+          <button type="button" disabled={disabled} onClick={props.onPreview} className="flex items-center gap-1 rounded border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-accent disabled:opacity-40"><SfProjectMessage id="/source_45634ee6c417f66e94ba097a" params={{p0: (<Play className="h-3.5 w-3.5" />)}} /></button>
         </div>
         {(!workspace.fullPlaytestReceipt || reopenFullPlaytest) && <>
-          {workspace.calibrationReceipt?.status !== 'passed' && <p className="mt-3 rounded border border-warning/30 bg-warning/5 p-3 text-[10px] text-warning">先完成并通过“独立模型与数据校准”。完整试玩必须绑定真实校准回执，fixture、自动化或同模型自评不能代替。</p>}
+          {workspace.calibrationReceipt?.status !== 'passed' && <p className="mt-3 rounded border border-warning/30 bg-warning/5 p-3 text-[10px] text-warning"><SfProjectMessage id="/source_52e7f7d97a414afd052749ac" /></p>}
           <div className="mt-3 grid gap-2">{workspace.grayboxCandidates.map(candidate => {
             const selected = playtestSessionIds.includes(candidate.sessionId)
             return <div key={candidate.sessionId} className="rounded border border-border p-3 text-[10px]">
               <label className="flex items-start gap-2">
                 <input type="checkbox" checked={selected} disabled={!candidate.completed} onChange={event => setPlaytestSessionIds(current => event.target.checked ? [...new Set([...current, candidate.sessionId])].slice(0, 6) : current.filter(id => id !== candidate.sessionId))} />
-                <span className="min-w-0 flex-1"><strong className="block">{candidate.title}</strong><span className="mt-1 block text-text-muted">{candidate.source === 'product-release' ? '正式Release' : '未发布Build'} · {candidate.completed ? `结局 ${candidate.endingKey}` : '尚未真正完成主线'} · 事件 {candidate.eventCount} · 检查点 {candidate.checkpointCount}</span></span>
+                <span className="min-w-0 flex-1"><strong className="block">{candidate.title}</strong><span className="mt-1 block text-text-muted"><SfProjectMessage id="/source_33dbc55657ced8453a9c8b07" params={{p0: (candidate.source === 'product-release' ? getSfHelperCopy().text("/source_99e6abf4c8d141906dbf73d3") : getSfHelperCopy().text("/source_849e51ea8cfaad312a034012")), p1: (candidate.completed ? getSfHelperCopy().text("/source_4814c0c5080de31af57e005c",{p0:(`${(candidate.endingKey)}`)}) : getSfHelperCopy().text("/source_a2581797229868d8348a3346")), p2: (candidate.eventCount), p3: (candidate.checkpointCount)}} /></span></span>
               </label>
-              {selected && <label className="mt-2 block text-text-muted">本人实际操作时长（分钟，不含挂机）<input aria-label={`试玩时长 ${candidate.title}`} inputMode="numeric" value={playtestMinutes[candidate.sessionId] ?? ''} onChange={event => setPlaytestMinutes(current => ({ ...current, [candidate.sessionId]: event.target.value }))} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main" placeholder="例如 95" /></label>}
+              {selected && <label className="mt-2 block text-text-muted"><SfProjectMessage id="/source_2650df0347b13bf09cb3add1" params={{p0: (<input aria-label={sfProjectCopy2.text("/source_9ceee7e87c8015f7cf841429", {p0: (`${(candidate.title)}`)})} inputMode="numeric" value={playtestMinutes[candidate.sessionId] ?? ''} onChange={event => setPlaytestMinutes(current => ({ ...current, [candidate.sessionId]: event.target.value }))} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main" placeholder={sfProjectCopy.text("/source_eed036500990a3f306a6bf1c")} />)}} /></label>}
             </div>
           })}</div>
-          <p className={`mt-3 text-[10px] ${selectedEndingCount >= 2 ? 'text-success' : 'text-text-muted'}`}>当前选择 {selectedPlaytestCandidates.length} 条路线 / {selectedEndingCount} 个不同结局；必须至少覆盖两个不同结局。</p>
+          <p className={`mt-3 text-[10px] ${selectedEndingCount >= 2 ? 'text-success' : 'text-text-muted'}`}><SfProjectMessage id="/source_c38703d19270f93335efbb29" params={{p0: (selectedPlaytestCandidates.length), p1: (selectedEndingCount)}} /></p>
           <div className="mt-4 grid gap-3">{TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_CRITERIA_V1.map(key => <div key={key} className="rounded border border-border p-3">
-            <label className="text-[10px] font-medium text-text-main">{PLAYTEST_CRITERION_LABELS[key]}<select aria-label={`试玩评分 ${key}`} value={playtestAssessments[key].rating} onChange={event => setPlaytestAssessments(current => ({ ...current, [key]: { ...current[key], rating: Number(event.target.value) } }))} className="ml-2 rounded border border-border bg-bg-elevated px-2 py-1"><option value={1}>1 · 严重问题</option><option value={2}>2 · 需要修复</option><option value={3}>3 · 基本可用</option><option value={4}>4 · 体验良好</option><option value={5}>5 · 表现优秀</option></select></label>
-            <textarea aria-label={`试玩说明 ${key}`} value={playtestAssessments[key].note} onChange={event => setPlaytestAssessments(current => ({ ...current, [key]: { ...current[key], note: event.target.value } }))} maxLength={2000} className="mt-2 min-h-16 w-full rounded border border-border bg-bg-elevated p-2 text-[10px]" placeholder="至少10字，写实际观察和判断依据；1～2分项还应先登记对应问题回执。" />
+            <label className="text-[10px] font-medium text-text-main">{PLAYTEST_CRITERION_LABELS[key]}<select aria-label={sfProjectCopy2.text("/source_f8556654efc4022ea39ebbe2", {p0: (`${(key)}`)})} value={playtestAssessments[key].rating} onChange={event => setPlaytestAssessments(current => ({ ...current, [key]: { ...current[key], rating: Number(event.target.value) } }))} className="ml-2 rounded border border-border bg-bg-elevated px-2 py-1"><option value={1}><SfProjectMessage id="/source_e8388daeb39e450e8fac2645" /></option><option value={2}><SfProjectMessage id="/source_b0c4cbad30ae8b07662e4344" /></option><option value={3}><SfProjectMessage id="/source_4eedda78ce866cf72700230e" /></option><option value={4}><SfProjectMessage id="/source_3f3c1a695df743879f4bcdb5" /></option><option value={5}><SfProjectMessage id="/source_02346331b151723b5f376229" /></option></select></label>
+            <textarea aria-label={sfProjectCopy2.text("/source_977d846daac4a353ecf5eaf5", {p0: (`${(key)}`)})} value={playtestAssessments[key].note} onChange={event => setPlaytestAssessments(current => ({ ...current, [key]: { ...current[key], note: event.target.value } }))} maxLength={2000} className="mt-2 min-h-16 w-full rounded border border-border bg-bg-elevated p-2 text-[10px]" placeholder={sfProjectCopy.text("/source_2237ee9189908c6d840a281b")} />
           </div>)}</div>
-          <fieldset className="mt-4 grid gap-3 rounded border border-border p-3 text-[10px]"><legend className="font-semibold text-text-main">运行时费用观察</legend>
-            <label className="text-text-muted">费用来源<select aria-label="运行时费用来源" value={playtestCostSource} onChange={event => { const source = event.target.value as 'provider-dashboard' | 'not-available'; setPlaytestCostSource(source); if (source === 'not-available') setPlaytestRuntimeCost('') }} className="ml-2 rounded border border-border bg-bg-elevated px-2 py-1 text-text-main"><option value="not-available">服务商未提供可归因费用</option><option value="provider-dashboard">服务商后台实际值</option></select></label>
-            {playtestCostSource === 'provider-dashboard' && <label className="text-text-muted">本次路线运行时AI费用（USD）<input aria-label="运行时AI费用" inputMode="decimal" value={playtestRuntimeCost} onChange={event => setPlaytestRuntimeCost(event.target.value)} className="ml-2 rounded border border-border bg-bg-elevated px-2 py-1 text-text-main" placeholder="0.00" /></label>}
-            <textarea aria-label="费用与等待说明" value={playtestCostNote} onChange={event => setPlaytestCostNote(event.target.value)} maxLength={2000} className="min-h-16 w-full rounded border border-border bg-bg-elevated p-2" placeholder="至少10字：说明费用是否可获得、等待是否可接受、超时或重试体验。系统会另外冻结真实请求/响应次数和可观测等待时间。" />
+          <fieldset className="mt-4 grid gap-3 rounded border border-border p-3 text-[10px]"><legend className="font-semibold text-text-main"><SfProjectMessage id="/source_a76fc341abf3760cb0c69442" /></legend>
+            <label className="text-text-muted"><SfProjectMessage id="/source_424b10263298d76652b49a28" params={{p0: (<select aria-label={sfProjectCopy.text("/source_84773f9d54024e913ec2ed55")} value={playtestCostSource} onChange={event => { const source = event.target.value as 'provider-dashboard' | 'not-available'; setPlaytestCostSource(source); if (source === 'not-available') setPlaytestRuntimeCost('') }} className="ml-2 rounded border border-border bg-bg-elevated px-2 py-1 text-text-main"><option value="not-available"><SfProjectMessage id="/source_b4dbac457bb7f8f9a6eeb006" /></option><option value="provider-dashboard"><SfProjectMessage id="/source_8cc995a925e904b192557897" /></option></select>)}} /></label>
+            {playtestCostSource === 'provider-dashboard' && <label className="text-text-muted"><SfProjectMessage id="/source_f398d025444b0d7f253eee2e" params={{p0: (<input aria-label={sfProjectCopy.text("/source_b8c9d6003ad3c08e98f9af3e")} inputMode="decimal" value={playtestRuntimeCost} onChange={event => setPlaytestRuntimeCost(event.target.value)} className="ml-2 rounded border border-border bg-bg-elevated px-2 py-1 text-text-main" placeholder="0.00" />)}} /></label>}
+            <textarea aria-label={sfProjectCopy.text("/source_f08daa1c05fe1c0a47115f67")} value={playtestCostNote} onChange={event => setPlaytestCostNote(event.target.value)} maxLength={2000} className="min-h-16 w-full rounded border border-border bg-bg-elevated p-2" placeholder={sfProjectCopy.text("/source_adb50a45790892c9298ab03b")} />
           </fieldset>
-          <fieldset className="mt-4 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main">不可代签的真人声明</legend>{([
-            ['personallyPlayedAllRoutes', '以上所选路线均由我本人实际操作并分别完成'],
-            ['noAutomationOrModelProxy', '没有使用自动脚本、fixture或模型代替真人体验判断'],
-            ['freeInputActuallyTested', '我在所选路线中实际使用过自由输入/运行时AI能力'],
-            ['allObservedProblemsReported', '试玩中观察到的问题已全部登记为问题回执'],
+          <fieldset className="mt-4 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main"><SfProjectMessage id="/source_0bc83dc8a26906d15d50e2ca" /></legend>{([
+            ['personallyPlayedAllRoutes', sfDisplayCopy2.text("/source_a4f5b597a4d043ea5f8e3c12")],
+            ['noAutomationOrModelProxy', sfDisplayCopy2.text("/source_2877584a2fbb63af0ee6a4be")],
+            ['freeInputActuallyTested', sfDisplayCopy2.text("/source_4c2771eeca2682dc857dbacb")],
+            ['allObservedProblemsReported', sfDisplayCopy2.text("/source_24a02f2b7d74d3fb2e8224fa")],
           ] as const).map(([key, label]) => <label key={key} className="flex gap-2"><input type="checkbox" checked={playtestChecks[key]} onChange={event => setPlaytestChecks(current => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}</fieldset>
-          <textarea aria-label="完整试玩总备注" value={playtestNote} onChange={event => setPlaytestNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder="可选：记录两条路线的选择差异、总体感受及下一版建议。" />
-          <button type="button" disabled={disabled || workspace.calibrationReceipt?.status !== 'passed' || selectedEndingCount < 2 || !allPlaytestMinutes || !allPlaytestChecks || !allPlaytestAssessments || !playtestCostValid} onClick={() => void confirmFullPlaytest()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">复验双路线并冻结真人完整试玩回执</button>
+          <textarea aria-label={sfProjectCopy.text("/source_720defb2d75c8ae7185ac4f3")} value={playtestNote} onChange={event => setPlaytestNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder={sfProjectCopy.text("/source_513bed854f0a3f5edde4aff8")} />
+          <button type="button" disabled={disabled || workspace.calibrationReceipt?.status !== 'passed' || selectedEndingCount < 2 || !allPlaytestMinutes || !allPlaytestChecks || !allPlaytestAssessments || !playtestCostValid} onClick={() => void confirmFullPlaytest()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_2ea5cec7fa9cb95a171a1f76" /></button>
         </>}
         {workspace.fullPlaytestReceipt && <div className={`mt-3 rounded border p-3 text-[10px] ${workspace.fullPlaytestReceipt.status === 'passed' ? 'border-success/30 bg-success/5 text-success' : 'border-warning/30 bg-warning/5 text-warning'}`}>
-          <strong>{workspace.fullPlaytestReceipt.status === 'passed' ? '真人完整试玩已接受' : '真人完整试玩已记录，需进入修复'}</strong><span className="ml-2">{compactHash(workspace.fullPlaytestReceipt.receiptHash)}</span>
-          <p className="mt-2">{workspace.fullPlaytestReceipt.evidence.routes.length}条路线 · {workspace.fullPlaytestReceipt.evidence.endingKeys.length}个结局 · 主动游玩 {workspace.fullPlaytestReceipt.evidence.routes.reduce((sum, route) => sum + route.reportedActiveMinutes, 0)} 分钟</p>
-          <p className="mt-1">运行时AI {workspace.fullPlaytestReceipt.evidence.runtimeAi.modelResponseCount} 次响应（自由输入 {workspace.fullPlaytestReceipt.evidence.runtimeAi.freeInputResponseCount} 次） · 可观测等待合计 {Math.round(workspace.fullPlaytestReceipt.evidence.runtimeAi.totalObservedWaitMs / 100) / 10} 秒 · 最长 {Math.round(workspace.fullPlaytestReceipt.evidence.runtimeAi.maximumObservedWaitMs / 100) / 10} 秒</p>
-          {workspace.fullPlaytestReceipt.status !== 'passed' && !reopenFullPlaytest && <button type="button" onClick={() => setReopenFullPlaytest(true)} className="mt-2 rounded border border-warning/40 px-3 py-1.5 text-warning">继续试玩并重新记录</button>}
+          <strong>{workspace.fullPlaytestReceipt.status === 'passed' ? <SfProjectMessage2 id="/source_9606030dcf44706deea82a1f" /> : <SfProjectMessage2 id="/source_6a55c2a7131baabf54b9c82e" />}</strong><span className="ml-2">{compactHash(workspace.fullPlaytestReceipt.receiptHash)}</span>
+          <p className="mt-2"><SfProjectMessage id="/source_a123de6a4ca016a64394bb32" params={{p0: (workspace.fullPlaytestReceipt.evidence.routes.length), p1: (workspace.fullPlaytestReceipt.evidence.endingKeys.length), p2: (workspace.fullPlaytestReceipt.evidence.routes.reduce((sum, route) => sum + route.reportedActiveMinutes, 0))}} /></p>
+          <p className="mt-1"><SfProjectMessage id="/source_dc98e9711a14668647fb1cf3" params={{p0: (workspace.fullPlaytestReceipt.evidence.runtimeAi.modelResponseCount), p1: (workspace.fullPlaytestReceipt.evidence.runtimeAi.freeInputResponseCount), p2: (Math.round(workspace.fullPlaytestReceipt.evidence.runtimeAi.totalObservedWaitMs / 100) / 10), p3: (Math.round(workspace.fullPlaytestReceipt.evidence.runtimeAi.maximumObservedWaitMs / 100) / 10)}} /></p>
+          {workspace.fullPlaytestReceipt.status !== 'passed' && !reopenFullPlaytest && <button type="button" onClick={() => setReopenFullPlaytest(true)} className="mt-2 rounded border border-warning/40 px-3 py-1.5 text-warning"><SfProjectMessage id="/source_e31a510cee02f6949cf4c372" /></button>}
         </div>}
       </section>
 
       {workspace.updateVerificationReadiness.required && <section className="mt-4 rounded border border-border bg-bg-base p-4" aria-labelledby="creator-update-verification-title" data-testid="text-open-world-creator-update-verification">
-        <h3 id="creator-update-verification-title" className="text-xs font-semibold">7. 修复版真人更新验证</h3>
-        <p className="mt-1 text-[10px] leading-5 text-text-muted">这不是自动测试或模型代签。系统把源Release的真人问题、低分项、修复授权、直接后继Release和旧存档策略冻结成一条可追溯证据链。</p>
+        <h3 id="creator-update-verification-title" className="text-xs font-semibold"><SfProjectMessage id="/source_556c24db72a89b15a478a327" /></h3>
+        <p className="mt-1 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_d15efb1b5935b2a064ac962e" /></p>
         <div className="mt-3 grid gap-2 text-[10px] sm:grid-cols-3">
-          <span className="rounded border border-border p-2">源Release：v{workspace.updateVerificationReadiness.sourceReleaseVersion ?? '—'}</span>
-          <span className="rounded border border-border p-2">修复Release：v{workspace.updateVerificationReadiness.targetReleaseVersion ?? '尚未发布'}</span>
-          <span className="rounded border border-border p-2">兼容策略：{workspace.updateVerificationReadiness.compatibility ? `${workspace.updateVerificationReadiness.compatibility.level} / ${workspace.updateVerificationReadiness.compatibility.migrationPolicy}` : '—'}</span>
+          <span className="rounded border border-border p-2"><SfProjectMessage id="/source_d05194e6fb73570a3c0ab790" params={{p0: (workspace.updateVerificationReadiness.sourceReleaseVersion ?? '—')}} /></span>
+          <span className="rounded border border-border p-2"><SfProjectMessage id="/source_cc84eca303493e45d7c539b2" params={{p0: (workspace.updateVerificationReadiness.targetReleaseVersion ?? getSfHelperCopy().text("/source_98277bcf9c7660e86ab995d5"))}} /></span>
+          <span className="rounded border border-border p-2"><SfProjectMessage id="/source_67b81f65c87a5e1066f784ab" params={{p0: (workspace.updateVerificationReadiness.compatibility ? `${workspace.updateVerificationReadiness.compatibility.level} / ${workspace.updateVerificationReadiness.compatibility.migrationPolicy}` : '—')}} /></span>
         </div>
-        {workspace.updateVerificationReadiness.issue && !workspace.updateVerificationReceipt && <p className="mt-3 rounded border border-warning/30 bg-warning/5 p-3 text-[10px] text-warning">{workspace.updateVerificationReadiness.issue}</p>}
+        {workspace.updateVerificationReadiness.issue && !workspace.updateVerificationReceipt && <p className="mt-3 rounded border border-warning/30 bg-warning/5 p-3 text-[10px] text-warning">{projectUiMessageText(updateReadinessCopy(workspace.updateVerificationReadiness.issue), locale)}</p>}
         {!workspace.updateVerificationReceipt && <>
           <div className="mt-3 grid gap-3">{workspace.updateVerificationReadiness.sourceIssues.map(issue => <label key={issue.sourceIssueReceiptHash} className="rounded border border-border p-3 text-[10px] text-text-muted">
-            <strong className="block text-text-main">原问题 · {issue.severity === 'blocking' ? '阻断' : '未豁免'} · {CATEGORY_LABELS[issue.category]}</strong>
+            <strong className="block text-text-main"><SfProjectMessage id="/source_e1496b1494525bbcc069849c" params={{p0: (issue.severity === 'blocking' ? getSfHelperCopy().text("/source_6d363f5a1d8c52262ae57fdd") : getSfHelperCopy().text("/source_3c48e67f2c02cde053075de1")), p1: (CATEGORY_LABELS[issue.category])}} /></strong>
             <code className="mt-1 block">{issue.issueKey} · {compactHash(issue.sourceIssueReceiptHash)}</code>
-            <textarea aria-label={`更新问题复测说明 ${issue.issueKey}`} value={updateIssueNotes[issue.sourceIssueReceiptHash] ?? ''} onChange={event => setUpdateIssueNotes(current => ({ ...current, [issue.sourceIssueReceiptHash]: event.target.value }))} maxLength={2000} className="mt-2 min-h-16 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" placeholder="至少10字：说明新Release中如何复测、实际结果为何已修复。" />
+            <textarea aria-label={sfProjectCopy2.text("/source_4959548e1d09fbfe22b275c5", {p0: (`${(issue.issueKey)}`)})} value={updateIssueNotes[issue.sourceIssueReceiptHash] ?? ''} onChange={event => setUpdateIssueNotes(current => ({ ...current, [issue.sourceIssueReceiptHash]: event.target.value }))} maxLength={2000} className="mt-2 min-h-16 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" placeholder={sfProjectCopy.text("/source_5f41d935af8a78b3e8ab8316")} />
           </label>)}{workspace.updateVerificationReadiness.sourceLowScores.map(score => <label key={score.criterionKey} className="rounded border border-border p-3 text-[10px] text-text-muted">
-            <strong className="block text-text-main">原低分项 · {PLAYTEST_CRITERION_LABELS[score.criterionKey]}</strong>
-            <span className="mt-1 block">评分 {score.sourceRating} → {score.targetRating}</span>
-            <textarea aria-label={`更新低分复测说明 ${score.criterionKey}`} value={updateLowScoreNotes[score.criterionKey] ?? ''} onChange={event => setUpdateLowScoreNotes(current => ({ ...current, [score.criterionKey]: event.target.value }))} maxLength={2000} className="mt-2 min-h-16 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" placeholder="至少10字：说明新版体验发生了什么可观察变化。" />
+            <strong className="block text-text-main"><SfProjectMessage id="/source_f578dda8807ecb5520e504b2" params={{p0: (PLAYTEST_CRITERION_LABELS[score.criterionKey])}} /></strong>
+            <span className="mt-1 block"><SfProjectMessage id="/source_b5926e9c9e73126913b11a27" params={{p0: (score.sourceRating), p1: (score.targetRating)}} /></span>
+            <textarea aria-label={sfProjectCopy2.text("/source_4ae2f0f0fc88c1c9c9608536", {p0: (`${(score.criterionKey)}`)})} value={updateLowScoreNotes[score.criterionKey] ?? ''} onChange={event => setUpdateLowScoreNotes(current => ({ ...current, [score.criterionKey]: event.target.value }))} maxLength={2000} className="mt-2 min-h-16 w-full rounded border border-border bg-bg-elevated p-2 text-text-main" placeholder={sfProjectCopy.text("/source_f24f150287c11e598983c915")} />
           </label>)}</div>
-          <fieldset className="mt-4 grid gap-3 rounded border border-border p-3 text-[10px]"><legend className="font-semibold text-text-main">旧存档策略实测</legend>
-            <label className="text-text-muted">源Release存档<select aria-label="更新验证源存档" value={updateSourceSessionId ?? ''} onChange={event => { setUpdateSourceSessionId(event.target.value ? Number(event.target.value) : null); setUpdateMigratedSessionId(null) }} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main"><option value="">请选择</option>{workspace.updateVerificationReadiness.sourceSessionCandidates.map(candidate => <option key={candidate.sessionId} value={candidate.sessionId}>{candidate.title} · {candidate.status}</option>)}</select></label>
-            <label className="flex gap-2 text-text-muted"><input type="radio" name="update-save-mode" checked={updateSaveMode === 'continued-on-source-release'} onChange={() => { setUpdateSaveMode('continued-on-source-release'); setUpdateMigratedSessionId(null) }} />旧存档继续固定并可运行旧Release</label>
-            {workspace.updateVerificationReadiness.compatibility?.level === 'compatible' && <label className="flex gap-2 text-text-muted"><input type="radio" name="update-save-mode" checked={updateSaveMode === 'explicit-migration-child'} onChange={() => setUpdateSaveMode('explicit-migration-child')} />验证用户显式创建的兼容迁移子存档</label>}
-            {updateSaveMode === 'explicit-migration-child' && <label className="text-text-muted">迁移子存档<select aria-label="更新验证迁移子存档" value={updateMigratedSessionId ?? ''} onChange={event => setUpdateMigratedSessionId(event.target.value ? Number(event.target.value) : null)} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main"><option value="">请选择</option>{updateSourceMigrations.map(candidate => <option key={candidate.sessionId} value={candidate.sessionId}>{candidate.title}</option>)}</select></label>}
+          <fieldset className="mt-4 grid gap-3 rounded border border-border p-3 text-[10px]"><legend className="font-semibold text-text-main"><SfProjectMessage id="/source_1e695a7249de9a23da34a7bc" /></legend>
+            <label className="text-text-muted"><SfProjectMessage id="/source_786dd15e0e8e6d4019ac60cd" params={{p0: (<select aria-label={sfProjectCopy.text("/source_60b14f24e874bf013d643c62")} value={updateSourceSessionId ?? ''} onChange={event => { setUpdateSourceSessionId(event.target.value ? Number(event.target.value) : null); setUpdateMigratedSessionId(null) }} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main"><option value=""><SfProjectMessage4 id="/source_fee1e44469747a3414d3adcc" /></option>{workspace.updateVerificationReadiness.sourceSessionCandidates.map(candidate => <option key={candidate.sessionId} value={candidate.sessionId}>{candidate.title} · {candidate.status}</option>)}</select>)}} /></label>
+            <label className="flex gap-2 text-text-muted"><SfProjectMessage id="/source_5f3a1f3b1e60fc3fdd3d690d" params={{p0: (<input type="radio" name="update-save-mode" checked={updateSaveMode === 'continued-on-source-release'} onChange={() => { setUpdateSaveMode('continued-on-source-release'); setUpdateMigratedSessionId(null) }} />)}} /></label>
+            {workspace.updateVerificationReadiness.compatibility?.level === 'compatible' && <label className="flex gap-2 text-text-muted"><SfProjectMessage id="/source_76d961a24c6cab41658e4e1c" params={{p0: (<input type="radio" name="update-save-mode" checked={updateSaveMode === 'explicit-migration-child'} onChange={() => setUpdateSaveMode('explicit-migration-child')} />)}} /></label>}
+            {updateSaveMode === 'explicit-migration-child' && <label className="text-text-muted"><SfProjectMessage id="/source_ca38891c1e4eb1cc115466c0" params={{p0: (<select aria-label={sfProjectCopy.text("/source_49aa18d33b0dff6763acc15e")} value={updateMigratedSessionId ?? ''} onChange={event => setUpdateMigratedSessionId(event.target.value ? Number(event.target.value) : null)} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main"><option value=""><SfProjectMessage4 id="/source_fee1e44469747a3414d3adcc" /></option>{updateSourceMigrations.map(candidate => <option key={candidate.sessionId} value={candidate.sessionId}>{candidate.title}</option>)}</select>)}} /></label>}
           </fieldset>
-          <fieldset className="mt-4 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main">不可代签的真人声明</legend>{([
-            ['repairedBehaviorRetested', '我已在修复Release中重新执行并观察所有上述问题与低分项'],
-            ['oldVersionStillAvailable', '我已确认源Release保持不可变且旧版本仍可继续使用'],
-            ['savePolicyActuallyVerified', '我已实际打开旧档，或实际验证了所选显式迁移子存档'],
-            ['noAutomationOrModelProxy', '没有使用自动脚本、fixture或模型代替真人更新判断'],
+          <fieldset className="mt-4 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main"><SfProjectMessage id="/source_0bc83dc8a26906d15d50e2ca" /></legend>{([
+            ['repairedBehaviorRetested', sfDisplayCopy2.text("/source_0f3e8a356322837f339bbc1d")],
+            ['oldVersionStillAvailable', sfDisplayCopy2.text("/source_56664afeb3e933e40b5ac9e8")],
+            ['savePolicyActuallyVerified', sfDisplayCopy2.text("/source_4ae769f917223661ca3c74ae")],
+            ['noAutomationOrModelProxy', sfDisplayCopy2.text("/source_9ac056a792710ee66466f4bb")],
           ] as const).map(([key, label]) => <label key={key} className="flex gap-2"><input type="checkbox" checked={updateChecks[key]} onChange={event => setUpdateChecks(current => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}</fieldset>
-          <textarea aria-label="修复版更新验证备注" value={updateNote} onChange={event => setUpdateNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder="可选：记录版本更新后的总体感受与仍需后续调优的内容。" />
-          <button type="button" disabled={disabled || !workspace.updateVerificationReadiness.ready || !allUpdateNotes || !allUpdateChecks || !updateSaveSelectionReady || (updateSaveMode === 'explicit-migration-child' && !updateSourceMigrations.some(candidate => candidate.sessionId === updateMigratedSessionId))} onClick={() => void confirmUpdateVerification()} className="mt-3 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40">复验修复、Release与旧档并冻结更新回执</button>
+          <textarea aria-label={sfProjectCopy.text("/source_959347321b5d25af5c8bc09d")} value={updateNote} onChange={event => setUpdateNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder={sfProjectCopy.text("/source_0e742dfbf825ac0aa68c37a9")} />
+          <button type="button" disabled={disabled || !workspace.updateVerificationReadiness.ready || !allUpdateNotes || !allUpdateChecks || !updateSaveSelectionReady || (updateSaveMode === 'explicit-migration-child' && !updateSourceMigrations.some(candidate => candidate.sessionId === updateMigratedSessionId))} onClick={() => void confirmUpdateVerification()} className="mt-3 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_97878a2915a434005cd4c8c7" /></button>
         </>}
-        {workspace.updateVerificationReceipt && <div className="mt-3 rounded border border-success/30 bg-success/5 p-3 text-[10px] text-success"><strong>真人更新验证已闭合</strong><span className="ml-2">{compactHash(workspace.updateVerificationReceipt.receiptHash)}</span><p className="mt-1">{workspace.updateVerificationReceipt.evidence.issueResolutions.length}个原问题、{workspace.updateVerificationReceipt.evidence.lowScoreResolutions.length}个原低分项 · {workspace.updateVerificationReceipt.evidence.saveWitness.mode === 'explicit-migration-child' ? '显式迁移子存档' : '旧档固定旧Release'}</p></div>}
+        {workspace.updateVerificationReceipt && <div className="mt-3 rounded border border-success/30 bg-success/5 p-3 text-[10px] text-success"><strong><SfProjectMessage id="/source_1c2b121b47c35f728d9e9300" /></strong><span className="ml-2">{compactHash(workspace.updateVerificationReceipt.receiptHash)}</span><p className="mt-1"><SfProjectMessage id="/source_bd757a542b3d2938556a0be7" params={{p0: (workspace.updateVerificationReceipt.evidence.issueResolutions.length), p1: (workspace.updateVerificationReceipt.evidence.lowScoreResolutions.length), p2: (workspace.updateVerificationReceipt.evidence.saveWitness.mode === 'explicit-migration-child' ? getSfHelperCopy().text("/source_ac096cfb2b943cbe79f70e5c") : getSfHelperCopy().text("/source_5fa62caffc0eb4e56d6c0f49"))}} /></p></div>}
       </section>}
 
       {!workspace.releaseQualityReady && workspace.buildStatus !== 'released' && <section className="mt-4 rounded border border-border bg-bg-base p-4" aria-labelledby="creator-final-quality-title">
-        <h3 id="creator-final-quality-title" className="text-xs font-semibold">{workspace.updateVerificationReadiness.required ? '8' : '7'}. 冻结发布质量结论</h3>
-        <fieldset className="mt-3 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main">作者最终抽检</legend>{([
-          ['narrativeAndGuidanceReviewed', '我已抽检主线叙事、目标引导和失败说明'],
-          ['regionalAndQuestVarietyReviewed', '我已抽检地区身份、重要支线与小任务差异'],
-          ['dialogueAndKnowledgeReviewed', '我已抽检角色对话、关系态度和知识边界'],
-          ['mediaAndAccessibilityReviewed', '我已抽检头像/背景/地图、文字降级与可访问性'],
-          ['issueListComplete', '我确认当前已知问题清单完整，阻断项均已清除'],
+        <h3 id="creator-final-quality-title" className="text-xs font-semibold"><SfProjectMessage id="/source_d34ad3d943ee243f55daa793" params={{p0: (workspace.updateVerificationReadiness.required ? '8' : '7')}} /></h3>
+        <fieldset className="mt-3 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main"><SfProjectMessage id="/source_a2d8ea6756f8154bb8f9370e" /></legend>{([
+          ['narrativeAndGuidanceReviewed', sfDisplayCopy2.text("/source_e1a6b5b084a6901e605ed3a5")],
+          ['regionalAndQuestVarietyReviewed', sfDisplayCopy2.text("/source_43025d054a08aa130bfb7381")],
+          ['dialogueAndKnowledgeReviewed', sfDisplayCopy2.text("/source_6739edfa0ddf3bde4096ad4e")],
+          ['mediaAndAccessibilityReviewed', sfDisplayCopy2.text("/source_339e716ee8ee524981a005bf")],
+          ['issueListComplete', sfDisplayCopy2.text("/source_44ec21b43a585bf55f4f5839")],
         ] as const).map(([key, label]) => <label key={key} className="flex gap-2"><input type="checkbox" checked={qualityChecks[key]} onChange={event => setQualityChecks(current => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}</fieldset>
-        <textarea aria-label="发布质量备注" value={qualityNote} onChange={event => setQualityNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder="可选：记录本版已知取舍和下一版改进方向。" />
-        <button type="button" disabled={disabled || !workspace.hardGatesPassed || workspace.calibrationReceipt?.status !== 'passed' || !workspace.grayboxReceipt || !allQualityChecks || !allFindingWaiversComplete || workspace.issues.some(issue => issue.blocksRelease)} onClick={() => void finalizeQuality()} className="mt-3 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40">复验全部证据并冻结质量结论</button>
+        <textarea aria-label={sfProjectCopy.text("/source_e7f0680b40a8f5832d0aa08c")} value={qualityNote} onChange={event => setQualityNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder={sfProjectCopy.text("/source_daaf86497a80ffee39b2696f")} />
+        <button type="button" disabled={disabled || !workspace.hardGatesPassed || workspace.calibrationReceipt?.status !== 'passed' || !workspace.grayboxReceipt || !allQualityChecks || !allFindingWaiversComplete || workspace.issues.some(issue => issue.blocksRelease)} onClick={() => void finalizeQuality()} className="mt-3 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_8f6f1583bf7633db20d7a26e" /></button>
       </section>}
     </>}
   </section>

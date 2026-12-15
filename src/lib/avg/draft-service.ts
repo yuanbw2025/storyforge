@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import Dexie, { type Table, type Transaction } from 'dexie';
 import {updateWorkTitle} from "../workspace/works";
@@ -28,7 +29,7 @@ export async function createAvgDraftV1(
   authority?: { workspaceUid: string; assertCurrent: () => void },
 ) {
   if (!title.trim() || title.length > 200)
-    throw new Error("请填写 1～200 字的 AVG 名称");
+    throw new SfProjectCopyError("/source_17a1ac955a5167d662728fcb", "请填写 1～200 字的 AVG 名称");
   const parsed = parseAvgAuthoringSettingsV1(settings);
   return db.transaction(
     "rw",
@@ -85,7 +86,7 @@ export async function readAvgDraftV1(
       owner: "work",
     }))
   )
-    throw new Error("AVG 方案不存在或不属于当前作品");
+    throw new SfProjectCopyError("/source_c65cf7eff8afd5d8e1c193ff", "AVG 方案不存在或不属于当前作品");
   parseAvgAuthoringSettingsV1(JSON.parse(row.settingsJson));
   return row;
 }
@@ -106,14 +107,14 @@ export async function saveAvgDraftV1(
   assertCurrentProductEntryV1('upper.avg')
   const parsed = parseAvgAuthoringSettingsV1(settings);
   if (title !== undefined && (!title.trim() || title.length > 200))
-    throw new Error("请填写 1～200 字的作品名称");
+    throw new SfProjectCopyError("/source_c34749f269b97b293e0e7ed3", "请填写 1～200 字的作品名称");
   return db.transaction(
     "rw",
     scopeTransactionTables(db.avgAuthoringDrafts, ...(authority?.tables ?? [])),
     async transaction => {
       const row = await readAvgDraftV1(scope, transaction);
       if (row.revision !== revision)
-        throw new Error("AVG 方案已在其他页面修改，请刷新后再保存");
+        throw new SfProjectCopyError("/source_747446e2c71a5fc436028304", "AVG 方案已在其他页面修改，请刷新后再保存");
       const next = {
         ...row,
         settingsJson: JSON.stringify(parsed),
@@ -143,7 +144,7 @@ export async function selectAvgWorldV1(
   assertCurrentProductEntryV1('upper.avg')
   const current = await readAvgDraftV1(scope);
   if (current.revision !== revision)
-    throw new Error("AVG 方案已变化，请刷新后重新选择世界");
+    throw new SfProjectCopyError("/source_196523c6e61642c8fab270d7", "AVG 方案已变化，请刷新后重新选择世界");
   let saved: AvgAuthoringDraftV1 | undefined;
   await selectWorldReferenceForProductPurposeV1(scope, releaseId, 'avg', { narrativeProductType: 'avg', sourceDeclarationHash }, {
     tables: [db.avgAuthoringDrafts, ...(authority?.draft.tables ?? [])],
@@ -151,7 +152,7 @@ export async function selectAvgWorldV1(
     finalize: async (localId, sourcePurpose, transaction) => {
       const row = await readAvgDraftV1(scope, transaction);
       if (row.revision !== revision)
-        throw new Error("AVG 方案已变化，请刷新后重新选择世界");
+        throw new SfProjectCopyError("/source_196523c6e61642c8fab270d7", "AVG 方案已变化，请刷新后重新选择世界");
       const next = {
         ...row,
         worldReleaseId: localId,
@@ -198,7 +199,7 @@ export async function saveAvgConversationV1(
     async transaction => {
       const row = await readAvgDraftV1(scope, transaction);
       if (row.revision !== revision)
-        throw new Error("方案已变化，候选保留在任务记录中，请重新对照当前方案");
+        throw new SfProjectCopyError("/source_facbf0d7afdb68b9ccb6eec6", "方案已变化，候选保留在任务记录中，请重新对照当前方案");
       const history = JSON.parse(
         row.conversationJson,
       ) as AvgConversationTurnV1[];
@@ -245,7 +246,7 @@ export async function ensureAvgProductionDraftV1(scope: WorkspaceScope, producti
 export async function archiveAvgConversationV1(scope: WorkspaceScope, revision: number, authority?: AvgDraftCommitAuthorityV1) {
   return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, ...(authority?.tables ?? [])), async transaction => {
     const row = await readAvgDraftV1(scope, transaction)
-    if (row.revision !== revision) throw new Error('会谈已变化，请刷新后重试')
+    if (row.revision !== revision) throw new SfProjectCopyError("/source_496242cebecff52c6cb80ba0", '会谈已变化，请刷新后重试')
     const turns = JSON.parse(row.conversationJson) as AvgConversationTurnV1[]
     const next = { ...row, conversationJson: JSON.stringify(turns.map(t => ({ ...t, archived: true }))),
       revision: revision + 1, updatedAt: Date.now() }
@@ -263,12 +264,12 @@ export async function archiveAvgConversationV1(scope: WorkspaceScope, revision: 
 export async function bindAvgDraftProductionV1(scope: WorkspaceScope, revision: number, productionId: number, transaction?: Transaction) {
   const readProduction = transaction ? transaction.table<ProductProductionRecordV1, number>(db.productProductions.name) : db.productProductions
   const production = await readProduction.get(productionId)
-  if (!production || production.productType !== 'avg' || !await assertRecordInScope(scope,'productProductions',production,{owner:'work'})) throw new Error('AVG 制作记录不属于当前作品')
+  if (!production || production.productType !== 'avg' || !await assertRecordInScope(scope,'productProductions',production,{owner:'work'})) throw new SfProjectCopyError("/source_5661b2cd4722e3bc2bb387da", 'AVG 制作记录不属于当前作品')
   const bind = async (tx: Transaction) => {
     const row = await readAvgDraftV1(scope, tx)
-    if (row.revision !== revision) throw new Error('作者草稿已变化，请刷新后再连接制作记录')
+    if (row.revision !== revision) throw new SfProjectCopyError("/source_4b3459ccc92272cbada59094", '作者草稿已变化，请刷新后再连接制作记录')
     if (row.productionId === productionId) return row
-    if (row.productionId != null) throw new Error('作者草稿已有制作记录，不能静默替换')
+    if (row.productionId != null) throw new SfProjectCopyError("/source_6d48124e76cca8d7143a921a", '作者草稿已有制作记录，不能静默替换')
     const next = { ...row,productionId,revision:revision+1,updatedAt:Date.now() }
     assertCurrentProductEntryV1('upper.avg')
     await tx.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next)

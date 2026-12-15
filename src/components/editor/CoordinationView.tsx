@@ -1,3 +1,8 @@
+import { editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
+import { editorUiStateTextV1, type EditorUiStateV1 } from '../../i18n/editor-ui'
+import { editorUiTextV1 } from '../../i18n/editor-ui'
+import type { LangCode } from '../../i18n/catalog'
+import { getLang, useTranslation } from '../../i18n'
 /**
  * 三层协调视图
  * 可视化展示：场景细纲 ↔ 情感节拍 ↔ 5轨叙事引擎 的对应关系
@@ -47,13 +52,13 @@ const TRACK_ICONS: Record<string, string> = {
   environment: '🌍',
 }
 
-const TRACK_NAMES: Record<string, string> = {
-  momentum: '角色动力',
-  crisis: '外部危机',
-  relationship: '角色关系',
-  info: '信息揭露',
-  environment: '环境氛围',
-}
+const TRACK_NAMES = (ownedLocale: LangCode): Record<string, string> => ({
+  momentum: editorUiTextV1(ownedLocale, 'CoordinationView_0a177344'),
+  crisis: editorUiTextV1(ownedLocale, 'CoordinationView_1fa722cc'),
+  relationship: editorUiTextV1(ownedLocale, 'CoordinationView_302e27a6'),
+  info: editorUiTextV1(ownedLocale, 'CoordinationView_3cd6f940'),
+  environment: editorUiTextV1(ownedLocale, 'CoordinationView_840294c4'),
+})
 
 function getEmotionColor(emotion: string): string {
   for (const [key, cls] of Object.entries(EMOTION_COLORS)) {
@@ -71,10 +76,14 @@ export function CoordinationView({
   onApplyOutline,
   onApplyBeats,
 }: Props) {
+  const { lang } = useTranslation()
+
   const [expanded, setExpanded] = useState(true)
   const [adaptMode, setAdaptMode] = useState<'outline' | 'beat' | null>(null)
-  const [adaptSuccess, setAdaptSuccess] = useState<string | null>(null)
-  const [adaptError, setAdaptError] = useState<string | null>(null)
+  const [adaptSuccessNotice, setAdaptSuccess] = useState<EditorUiStateV1>(null)
+  const adaptSuccess = editorUiStateTextV1(getLang(), adaptSuccessNotice)
+  const [adaptErrorNotice, setAdaptError] = useState<EditorUiStateV1>(null)
+  const adaptError = editorUiStateTextV1(getLang(), adaptErrorNotice)
   const saveEpoch = useRef(0)
   const saving = useRef(false)
   useEffect(() => {
@@ -94,10 +103,10 @@ export function CoordinationView({
   }, [chapterIndex, totalChapters, narrativeEngine])
 
   // 检测冲突
-  const conflicts: ConflictWarning[] = useMemo(() => {
-    if (!detailedOutline || !emotionBeatCard) return []
-    return detectOutlineBeatConflicts(detailedOutline, emotionBeatCard)
-  }, [detailedOutline, emotionBeatCard])
+  const conflicts: ConflictWarning[] = useMemo(
+    () => detectOutlineBeatConflicts(detailedOutline, emotionBeatCard, lang),
+    [detailedOutline, emotionBeatCard, lang],
+  )
 
   // 区分可自动修复和不可修复的问题
   const fixableConflicts = conflicts.filter(c => c.type !== 'location')
@@ -110,6 +119,8 @@ export function CoordinationView({
   )
 
   const handleAdapt = async (mode: 'outline' | 'beat') => {
+
+
     if (!detailedOutline || !emotionBeatCard || saving.current) return
     if (mode === 'outline' ? !onApplyOutline : !onApplyBeats) return
     const epoch = saveEpoch.current
@@ -121,10 +132,10 @@ export function CoordinationView({
       if (mode === 'outline') await onApplyOutline!(adaptOutlineToBeat(detailedOutline, emotionBeatCard))
       else await onApplyBeats!(adaptBeatToOutline(emotionBeatCard, detailedOutline).beats)
       if (epoch === saveEpoch.current) {
-        setAdaptSuccess(mode === 'outline' ? '✅ 已根据情感节拍调整场景细纲' : '✅ 已根据场景细纲调整情感节拍')
+        setAdaptSuccess(mode === 'outline' ? editorNoticeV1('CoordinationView_76025ac3') : editorNoticeV1('CoordinationView_3e1a6198'))
       }
     } catch (error) {
-      if (epoch === saveEpoch.current) setAdaptError(`保存失败：${error instanceof Error ? error.message : String(error)}。请重试。`)
+      if (epoch === saveEpoch.current) setAdaptError(editorNoticeV1('CoordinationView_72335344', { p0: error instanceof Error ? editorFailureNoticeV1(error) : editorFailureNoticeV1(error) }))
     } finally {
       if (epoch === saveEpoch.current) { saving.current = false; setAdaptMode(null) }
     }
@@ -143,7 +154,7 @@ export function CoordinationView({
       >
         <div className="flex items-center gap-3">
           <GitBranch className="w-4 h-4 text-accent" />
-          <span className="text-sm font-medium text-text-primary">三层协调视图</span>
+          <span className="text-sm font-medium text-text-primary">{editorUiTextV1(getLang(), 'CoordinationView_1a70d6a8')}</span>
           <span className="text-xs text-text-muted">— {chapterTitle}</span>
 
           {/* 冲突警告 */}
@@ -151,9 +162,9 @@ export function CoordinationView({
             <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-400">
               <AlertTriangle className="w-3 h-3" />
               <span className="text-xs">
-                {fixableConflicts.length > 0 ? `${fixableConflicts.length} 个可修复问题` : ''}
+                {fixableConflicts.length > 0 ? editorUiTextV1(getLang(), 'CoordinationView_6e1f68fc', { p0: String(fixableConflicts.length) }) : ''}
                 {fixableConflicts.length > 0 && infoOnlyConflicts.length > 0 ? ' + ' : ''}
-                {infoOnlyConflicts.length > 0 ? `${infoOnlyConflicts.length} 个提示` : ''}
+                {infoOnlyConflicts.length > 0 ? editorUiTextV1(getLang(), 'CoordinationView_3e91fd91', { p0: String(infoOnlyConflicts.length) }) : ''}
               </span>
             </div>
           )}
@@ -175,20 +186,18 @@ export function CoordinationView({
                 onClick={(e) => { e.stopPropagation(); handleAdapt('beat') }}
                 disabled={adaptMode !== null || !onApplyBeats}
                 className="flex items-center gap-1 px-2 py-1 text-xs rounded border border-border hover:border-accent disabled:opacity-50"
-                title="以细纲为主，适配情感节拍"
+                title={editorUiTextV1(getLang(), 'CoordinationView_b6ba29b3')}
               >
                 <RefreshCw className={`w-3 h-3 ${adaptMode === 'beat' ? 'animate-spin' : ''}`} />
-                细纲优先
-              </button>
+                {editorUiTextV1(getLang(), 'CoordinationView_28215cf6')}</button>
               <button
                 onClick={(e) => { e.stopPropagation(); handleAdapt('outline') }}
                 disabled={adaptMode !== null || !onApplyOutline}
                 className="flex items-center gap-1 px-2 py-1 text-xs rounded border border-border hover:border-accent disabled:opacity-50"
-                title="以情感节拍为主，适配细纲"
+                title={editorUiTextV1(getLang(), 'CoordinationView_03b62973')}
               >
                 <Sparkles className={`w-3 h-3 ${adaptMode === 'outline' ? 'animate-spin' : ''}`} />
-                节拍优先
-              </button>
+                {editorUiTextV1(getLang(), 'CoordinationView_c7b032a7')}</button>
             </>
           )}
 
@@ -206,18 +215,18 @@ export function CoordinationView({
           <div className="bg-bg-surface rounded-lg p-3">
             <div className="flex items-center gap-2 mb-2">
               <Settings2 className="w-4 h-4 text-cyan-400" />
-              <span className="text-xs font-medium text-text-primary">5轨叙事引擎</span>
+              <span className="text-xs font-medium text-text-primary">{editorUiTextV1(getLang(), 'CoordinationView_d9b692d7')}</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-text-muted">主轨：</span>
+                <span className="text-xs text-text-muted">{editorUiTextV1(getLang(), 'CoordinationView_5821780b')}</span>
                 <span className="text-xs px-2 py-0.5 rounded bg-accent/20 text-accent">
-                  {TRACK_ICONS[focus.mainTrack]} {TRACK_NAMES[focus.mainTrack]}
+                  {TRACK_ICONS[focus.mainTrack]} {TRACK_NAMES(getLang())[focus.mainTrack]}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-text-muted">张力：</span>
+                <span className="text-xs text-text-muted">{editorUiTextV1(getLang(), 'CoordinationView_47cf3f7e')}</span>
                 <div className="flex-1 h-2 bg-bg-elevated rounded-full overflow-hidden">
                   <div
                     className="h-full bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 transition-all"
@@ -231,7 +240,7 @@ export function CoordinationView({
             <div className="mt-2 flex items-center gap-1.5 flex-wrap">
               {focus.subTracks.map(track => (
                 <span key={track} className="text-xs px-2 py-0.5 rounded bg-bg-elevated text-text-secondary">
-                  {TRACK_ICONS[track]} {TRACK_NAMES[track]}
+                  {TRACK_ICONS[track]} {TRACK_NAMES(getLang())[track]}
                 </span>
               ))}
             </div>
@@ -244,9 +253,9 @@ export function CoordinationView({
               <div className="col-span-5">
                 <div className="flex items-center gap-2 mb-2">
                   <GitBranch className="w-3.5 h-3.5 text-accent" />
-                  <span className="text-xs font-medium text-text-primary">场景细纲</span>
+                  <span className="text-xs font-medium text-text-primary">{editorUiTextV1(getLang(), 'CoordinationView_b79b7a45')}</span>
                   {detailedOutline && (
-                    <span className="text-xs text-text-muted">({detailedOutline.scenes.length} 个场景)</span>
+                    <span className="text-xs text-text-muted">({detailedOutline.scenes.length} {editorUiTextV1(getLang(), 'CoordinationView_afa1a42b')}</span>
                   )}
                 </div>
 
@@ -256,8 +265,7 @@ export function CoordinationView({
                   ))}
                   {!detailedOutline && (
                     <div className="text-xs text-text-muted text-center py-4 border border-dashed border-border rounded">
-                      暂无场景细纲
-                    </div>
+                      {editorUiTextV1(getLang(), 'CoordinationView_d3ebe521')}</div>
                   )}
                 </div>
               </div>
@@ -277,8 +285,8 @@ export function CoordinationView({
               <div className="col-span-5">
                 <div className="flex items-center gap-2 mb-2">
                   <Heart className="w-3.5 h-3.5 text-pink-400" />
-                  <span className="text-xs font-medium text-text-primary">情感节拍</span>
-                  <span className="text-xs text-text-muted">({emotionBeats.length} 个节拍)</span>
+                  <span className="text-xs font-medium text-text-primary">{editorUiTextV1(getLang(), 'EmotionBeatCard_0c132d3d')}</span>
+                  <span className="text-xs text-text-muted">({emotionBeats.length} {editorUiTextV1(getLang(), 'CoordinationView_b61db840')}</span>
                 </div>
 
                 <div className="space-y-2">
@@ -287,8 +295,7 @@ export function CoordinationView({
                   ))}
                   {emotionBeats.length === 0 && (
                     <div className="text-xs text-text-muted text-center py-4 border border-dashed border-border rounded">
-                      暂无情感节拍
-                    </div>
+                      {editorUiTextV1(getLang(), 'CoordinationView_ca8c63af')}</div>
                   )}
                 </div>
               </div>
@@ -296,8 +303,8 @@ export function CoordinationView({
           ) : (
             <div className="text-center py-6 text-text-muted">
               <GitBranch className="w-8 h-8 mx-auto mb-2 opacity-50" />
-              <p className="text-sm">暂无协调数据</p>
-              <p className="text-xs">请先生成场景细纲或情感节拍</p>
+              <p className="text-sm">{editorUiTextV1(getLang(), 'CoordinationView_e652838e')}</p>
+              <p className="text-xs">{editorUiTextV1(getLang(), 'CoordinationView_7a7c15f1')}</p>
             </div>
           )}
 
@@ -306,7 +313,7 @@ export function CoordinationView({
             <div className="bg-yellow-500/5 border border-yellow-500/30 rounded-lg p-3 space-y-2">
               <div className="flex items-center gap-2 text-yellow-400">
                 <AlertTriangle className="w-4 h-4" />
-                <span className="text-sm font-medium">检测到 {conflicts.length} 个问题</span>
+                <span className="text-sm font-medium">{editorUiTextV1(getLang(), 'CoordinationView_0259eebf')}{conflicts.length} {editorUiTextV1(getLang(), 'CoordinationView_61728631')}</span>
               </div>
 
               {conflicts.map((conflict, idx) => (
@@ -322,10 +329,10 @@ export function CoordinationView({
                       )}
                       {/* 标记是否可自动修复 */}
                       {conflict.type !== 'location' && (
-                        <span className="ml-1 text-green-400 text-[10px]">(可自动修复)</span>
+                        <span className="ml-1 text-green-400 text-[10px]">{editorUiTextV1(getLang(), 'CoordinationView_79599378')}</span>
                       )}
                       {conflict.type === 'location' && (
-                        <span className="ml-1 text-text-muted text-[10px]">(提示信息)</span>
+                        <span className="ml-1 text-text-muted text-[10px]">{editorUiTextV1(getLang(), 'CoordinationView_e0f67119')}</span>
                       )}
                     </div>
                   </div>
@@ -335,8 +342,8 @@ export function CoordinationView({
               <div className="pt-2 border-t border-yellow-500/20">
                 <p className="text-xs text-text-muted">
                   💡 {conflicts.some(c => c.type !== 'location')
-                    ? '点击上方的"细纲优先"或"节拍优先"按钮可自动修复数量和节奏问题。地点警告仅作提示，AI 会智能处理。'
-                    : '地点警告仅作提示，AI 生成正文时会智能处理地点关联，无需手动修复。'}
+                    ? editorUiTextV1(getLang(), 'CoordinationView_848425b7')
+                    : editorUiTextV1(getLang(), 'CoordinationView_c8051fe6')}
                 </p>
               </div>
             </div>
@@ -344,10 +351,8 @@ export function CoordinationView({
 
           {/* 底部提示 */}
           <div className="text-xs text-text-muted bg-bg-surface rounded p-2">
-            <span className="font-medium text-text-secondary">💡 三层说明：</span>
-            场景细纲层决定"发生什么"，情感节拍层决定"怎么感受"，5轨引擎决定"叙事侧重"。
-            AI 会综合三层生成既符合结构又有节奏的正文。
-          </div>
+            <span className="font-medium text-text-secondary">{editorUiTextV1(getLang(), 'CoordinationView_e8a1d304')}</span>
+            {editorUiTextV1(getLang(), 'CoordinationView_62ba75fa')}</div>
         </div>
       )}
     </div>
@@ -356,6 +361,8 @@ export function CoordinationView({
 
 // 场景项组件
 function SceneItem({ scene, index }: { scene: any; index: number }) {
+  useTranslation()
+
   const paceColor = PACE_COLORS[scene.pace as ScenePace] || PACE_COLORS.medium
 
   return (
@@ -367,7 +374,7 @@ function SceneItem({ scene, index }: { scene: any; index: number }) {
             <span className="text-xs font-medium text-text-primary truncate">{scene.title}</span>
             {scene.pace && (
               <span className={`text-[10px] px-1.5 py-0.5 rounded ${paceColor}`}>
-                {scene.pace === 'climax' ? '高潮' : scene.pace === 'fast' ? '快' : scene.pace === 'slow' ? '慢' : '中'}
+                {scene.pace === 'climax' ? editorUiTextV1(getLang(), 'CoordinationView_24d894ea') : scene.pace === 'fast' ? editorUiTextV1(getLang(), 'CoordinationView_2846d630') : scene.pace === 'slow' ? editorUiTextV1(getLang(), 'CoordinationView_42269e26') : editorUiTextV1(getLang(), 'CoordinationView_a567bdaa')}
               </span>
             )}
           </div>
@@ -376,7 +383,7 @@ function SceneItem({ scene, index }: { scene: any; index: number }) {
           )}
           {scene.conflict && (
             <div className="mt-1 text-[10px] text-red-400/80">
-              冲突: {scene.conflict}
+              {editorUiTextV1(getLang(), 'CoordinationView_73d413fa')}{scene.conflict}
             </div>
           )}
         </div>
@@ -387,6 +394,8 @@ function SceneItem({ scene, index }: { scene: any; index: number }) {
 
 // 节拍项组件
 function BeatItem({ beat, index }: { beat: EmotionBeat; index: number }) {
+  useTranslation()
+
   const emotionColor = getEmotionColor(beat.emotionTone)
 
   return (
@@ -407,7 +416,7 @@ function BeatItem({ beat, index }: { beat: EmotionBeat; index: number }) {
           )}
           {beat.readerFeeling && (
             <div className="mt-1 text-[10px] text-pink-400/80">
-              读者感受: {beat.readerFeeling}
+              {editorUiTextV1(getLang(), 'CoordinationView_00f4e6d1')}{beat.readerFeeling}
             </div>
           )}
         </div>

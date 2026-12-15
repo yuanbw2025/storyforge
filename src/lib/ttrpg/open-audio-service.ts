@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human audio desk. Reads never generate, import, confirm or play; file import is explicit. */
 import { db } from '../db/schema'
 // The existing audio service remains the public domain boundary for both
@@ -50,7 +53,7 @@ function active(loaded: Loaded, viewerKey: string) {
   return Object.values(projection.channels).flatMap(cue => {
     if (!cue) return []
     const matches = receipts.filter(row => row.request.action === 'play' && row.envelope.event.slotKey === cue.slotKey), receipt = matches[0]
-    if (matches.length !== 1 || !receipt?.asset) p.fail('当前音轨缺少唯一原播放回执')
+    if (matches.length !== 1 || !receipt?.asset) p.fail(new SfForwardedCopy("/source_00141d831298bf85bb31cbc7",'当前音轨缺少唯一原播放回执'))
     return [{ cue, receipt }]
   })
 }
@@ -98,7 +101,7 @@ export type TtrpgOpenAudioDeskV1 = Awaited<ReturnType<typeof readTtrpgOpenAudioD
 function adoptedGenerated(loaded: Loaded, viewerKey: string, requestKey: string) {
   const rows = visible(loaded,viewerKey).flatMap(row => row.version===2 && row.request.media.kind==='generated'
     && row.generated.requestKey===requestKey && row.generated.originScope.issuerViewerKey===viewerKey ? [row] : [])
-  if(rows.length>1)p.fail('原配音请求存在多个采用结果，请保留证据并核对')
+  if(rows.length>1)p.fail(new SfForwardedCopy("/source_d0564d8ad7a95dea2dc19abc",'原配音请求存在多个采用结果，请保留证据并核对'))
   return rows[0]??null
 }
 function adoptionSummary(row: NonNullable<ReturnType<typeof adoptedGenerated>>) {
@@ -108,7 +111,7 @@ function adoptionSummary(row: NonNullable<ReturnType<typeof adoptedGenerated>>) 
 /** Reconcile already committed E16 before asking for a live generator, active
  * audition or another rights declaration. A read never adopts a partial file. */
 export async function readTtrpgOpenGeneratedAudioAdoptionV1(request: TtrpgOpenAudioDeskInputV1 & {requestKey:string}) {
-  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,'original audio request')},loaded=await owner(input)
+  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,new SfForwardedCopy3("/source_f4ed6f519de75c9c68f13faa",'original audio request'))},loaded=await owner(input)
   const row=adoptedGenerated(loaded,input.viewerKey,input.requestKey)
   await loaded.assertCurrent();return row?adoptionSummary(row):null
 }
@@ -120,9 +123,9 @@ function generatedOriginBody(source: Awaited<ReturnType<typeof captureTtrpgOpenV
 /** These are existing unadopted files and their entered metadata, not portable
  * permissions. Reopening a choice still requires explicit current rights. */
 export async function readTtrpgOpenPreparedGeneratedAudioV1(request: TtrpgOpenAudioDeskInputV1 & {requestKey:string;candidateHash:string}) {
-  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,'original prepared request'),candidateHash:p.hash(request.candidateHash,'original prepared candidate')}
+  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,new SfForwardedCopy3("/source_e19834a18099ea7287885188",'original prepared request')),candidateHash:p.hash(request.candidateHash,new SfForwardedCopy2("/source_06f17e8e25c53c0b966eda12",'original prepared candidate'))}
   const loaded=await owner(input),accepted=adoptedGenerated(loaded,input.viewerKey,input.requestKey)
-  if(accepted){if(accepted.generated.completion.candidateHash!==input.candidateHash)p.fail('原请求已经采用另一准确候选');return {adopted:adoptionSummary(accepted),choices:[]}}
+  if(accepted){if(accepted.generated.completion.candidateHash!==input.candidateHash)p.fail(new SfForwardedCopy("/source_574c10bbfb7d836cd7e27eeb",'原请求已经采用另一准确候选'));return {adopted:adoptionSummary(accepted),choices:[]}}
   const source=await captureTtrpgOpenVoiceCompletionV1(input),body=generatedOriginBody(source)
   const rows=await db.productMediaAssets.where('productRuntimeSessionId').equals(input.sessionId).toArray()
   const choices:Array<{choiceKey:string;assetKey:string;version:number;name:string;source:string;license:string}>=[]
@@ -138,21 +141,21 @@ export async function prepareTtrpgOpenGeneratedAudioV1(request: TtrpgOpenAudioDe
   requestKey:string;candidateHash:string;name:string;source:string;license:string
   rightsDeclaration:typeof TTRPG_GENERATED_AUDIO_RIGHTS_V1;decision:'prepare-this-original-generated-voice-for-session-use'
 }) {
-  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,'original generated request'),candidateHash:p.hash(request.candidateHash,'original generated candidate'),
-    name:p.text(request.name,'generated audio name',500),source:p.text(request.source,'generated audio source',5000),license:p.text(request.license,'generated audio license',5000),
-    rightsDeclaration:p.literal(request.rightsDeclaration,TTRPG_GENERATED_AUDIO_RIGHTS_V1,'explicit generated audio rights'),
-    decision:p.literal(request.decision,'prepare-this-original-generated-voice-for-session-use','explicit generated preparation')}
+  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,new SfForwardedCopy3("/source_4e118a1cead8b5d4c7708725",'original generated request')),candidateHash:p.hash(request.candidateHash,new SfForwardedCopy2("/source_c1243229866e474b9685ee82",'original generated candidate')),
+    name:p.text(request.name,new SfForwardedCopy2("/source_dbc8ea4ea41c68c859feeaf4",'generated audio name'),500),source:p.text(request.source,new SfForwardedCopy2("/source_ae1d74ddaf5e77e79a41bfd5",'generated audio source'),5000),license:p.text(request.license,new SfForwardedCopy2("/source_b74d4c9af400b2c7e80f2d36",'generated audio license'),5000),
+    rightsDeclaration:p.literal(request.rightsDeclaration,TTRPG_GENERATED_AUDIO_RIGHTS_V1,new SfForwardedCopy2("/source_5c915f8930a1331e0fae951b",'explicit generated audio rights')),
+    decision:p.literal(request.decision,'prepare-this-original-generated-voice-for-session-use',new SfForwardedCopy2("/source_3f62bb4821676184bf6d2c64",'explicit generated preparation'))}
   const loaded=await owner(input),accepted=adoptedGenerated(loaded,input.viewerKey,input.requestKey)
   if(accepted){
     const {choiceKey,...body}=accepted.generated
-    if(accepted.generated.completion.candidateHash!==input.candidateHash||await ttrpgOpenGeneratedAudioChoiceKeyV1(body,input)!==choiceKey)p.fail('原候选已按另一名称、来源或许可采用；不会重复加入音轨')
+    if(accepted.generated.completion.candidateHash!==input.candidateHash||await ttrpgOpenGeneratedAudioChoiceKeyV1(body,input)!==choiceKey)p.fail(new SfForwardedCopy("/source_dfdbd73675c41894bd9103ce",'原候选已按另一名称、来源或许可采用；不会重复加入音轨'))
     await loaded.assertCurrent();return {status:'already-adopted' as const,adopted:adoptionSummary(accepted)}
   }
   assertTtrpgOpenAudioWriteAllowedV1(loaded.runtime,input.viewerKey,'play')
   const proof=await readTtrpgOpenGeneratedAudioNativeProofV1(input),body=generatedOriginBody(proof.source)
   const choiceKey=await ttrpgOpenGeneratedAudioChoiceKeyV1(body,input),origin=parseTtrpgOpenGeneratedAudioOriginV1({...body,choiceKey})
   const assetKey=await ttrpgOpenGeneratedAudioAssetKeyV1(origin),audio=proof.source.audio
-  if(proof.data.byteLength!==audio.byteLength||await sha256MediaData(proof.data)!==audio.contentHash)p.fail('原生成文件的物理字节与准确完成来源不一致')
+  if(proof.data.byteLength!==audio.byteLength||await sha256MediaData(proof.data)!==audio.contentHash)p.fail(new SfForwardedCopy("/source_d0f5d82a680d7ed9535ca2a5",'原生成文件的物理字节与准确完成来源不一致'))
   const proposed:TtrpgOpenAudioAssetV1={originSessionKey:body.originSessionKey,assetKey,version:1,kind:'voice',name:input.name,mimeType:'audio/wav',byteSize:audio.byteLength,
     durationMs:audio.durationMs,contentHash:audio.contentHash,source:input.source,license:input.license}
   const cue=parseTtrpgOpenAudioRequestV2({version:2,action:'play',channel:'voice',audience:body.originScope.audience,privateActorKey:body.originScope.privateActorKey,
@@ -163,7 +166,7 @@ export async function prepareTtrpgOpenGeneratedAudioV1(request: TtrpgOpenAudioDe
   const row=await importProductRuntimeMediaAssetV1({scope:input.scope,productRuntimeSessionId:input.sessionId,assetKey,kind:'voice',name:input.name,blob:new Blob([proof.data],{type:'audio/wav'}),
     source:input.source,license:input.license,durationMs:audio.durationMs,exactArtifactRefs:origin.artifactRefs})
   const asset=ttrpgOpenAudioAssetSnapshotV1(row,body.originSessionKey)
-  if(stable(asset)!==stable({...proposed,version:row.version}))p.fail('原准备文件的名称、来源、许可或物理元数据已经变化')
+  if(stable(asset)!==stable({...proposed,version:row.version}))p.fail(new SfForwardedCopy("/source_a2e1e68859c82c180a6d9292",'原准备文件的名称、来源、许可或物理元数据已经变化'))
   await loaded.assertCurrent()
   const ticket=issueTtrpgOpenAudioGeneratedTicketV2({scope:input.scope,sessionId:input.sessionId,sessionKey:loaded.runtime.sessionKey,runtimeSourceHash:loaded.session.runtimeSourceHash,
     viewerKey:input.viewerKey,sequence:loaded.state.lastSequence,stateHash:loaded.stateHash,request:cue,asset,assetId:row.id!,generated:origin})
@@ -189,20 +192,20 @@ export async function readTtrpgOpenAudioTransitionsV1(input: TtrpgOpenAudioDeskI
   if (!before || !after || input.before === input.after || before.inputKey !== key || after.inputKey !== key
     || before.body !== stable(input.before) || after.body !== stable(input.after)
     || before.sessionKey !== after.sessionKey || before.runtimeSourceHash !== after.runtimeSourceHash
-    || before.authorizationRevision !== after.authorizationRevision || before.sequence >= after.sequence) p.fail('音频过渡需要同一本人身份的两次准确本机读取；复制、刷新或导入不能恢复')
+    || before.authorizationRevision !== after.authorizationRevision || before.sequence >= after.sequence) p.fail(new SfForwardedCopy("/source_0be4186c2c1828f5bcdbd6ba",'音频过渡需要同一本人身份的两次准确本机读取；复制、刷新或导入不能恢复'))
   const playing = p.list(input.playingClips, 'caller local playing clips', value => {
-    const row = p.record(value, ['clipKey', 'blob'], 'local clip read evidence'), clipKey = p.text(row.clipKey, 'local clip key', 1000)
-    if (!before.clipKeys.includes(clipKey)) p.fail('渐变不能借用原视图外的文件或音轨')
+    const row = p.record(value, ['clipKey', 'blob'], new SfForwardedCopy2("/source_9e90071b5fba9462b3754559",'local clip read evidence')), clipKey = p.text(row.clipKey, new SfForwardedCopy2("/source_5bb15313451c62377bfc9ab9",'local clip key'), 1000)
+    if (!before.clipKeys.includes(clipKey)) p.fail(new SfForwardedCopy("/source_679c1e086fcad6d498a521f4",'渐变不能借用原视图外的文件或音轨'))
     const file = row.blob instanceof Blob ? readClips.get(row.blob) : undefined
     if (!file || file.clipKey !== clipKey || file.inputKey !== key || file.sessionKey !== before.sessionKey
-      || file.runtimeSourceHash !== before.runtimeSourceHash || file.authorizationRevision !== before.authorizationRevision) p.fail('音频过渡需要本人实际核验的原 Blob；复制、刷新或导入不能恢复')
+      || file.runtimeSourceHash !== before.runtimeSourceHash || file.authorizationRevision !== before.authorizationRevision) p.fail(new SfForwardedCopy("/source_02d605ea3bb307d6ad0929d0",'音频过渡需要本人实际核验的原 Blob；复制、刷新或导入不能恢复'))
     return clipKey
   }, 4, 0)
-  p.unique(playing, 'caller local playing clips')
+  p.unique(playing, new SfForwardedCopy2("/source_f093ee7a783814aa7ddb763a",'caller local playing clips'))
   const loaded = await owner(current), runtime = loaded.runtime
   if (runtime.product.safety.status !== 'active' || loaded.state.lastSequence !== after.sequence || loaded.stateHash !== after.stateHash
     || runtime.sessionKey !== after.sessionKey || loaded.session.runtimeSourceHash !== after.runtimeSourceHash
-    || loaded.authorization.revision !== after.authorizationRevision) p.fail('音频过渡的进度、来源、身份或安全状态已变化')
+    || loaded.authorization.revision !== after.authorizationRevision) p.fail(new SfForwardedCopy("/source_328b4fc5703811e046108092",'音频过渡的进度、来源、身份或安全状态已变化'))
   const receipts = visible(loaded, current.viewerKey)
   const changes = projectTtrpgOpenAudioTransitionsV1({ events: receipts.map(row => row.envelope), authorization: loaded.authorization,
     reader: { kind: 'human', viewerKey: current.viewerKey } })
@@ -212,7 +215,7 @@ export async function readTtrpgOpenAudioTransitionsV1(input: TtrpgOpenAudioDeskI
     if (!change.fromSlotKey || change.controlRef.sessionKey !== runtime.sessionKey || change.controlRef.sequence <= before.sequence) continue
     const from = receipts.find(row => row.request.action === 'play' && row.envelope.event.slotKey === change.fromSlotKey)
     const to = change.toSlotKey ? receipts.find(row => row.request.action === 'play' && row.envelope.event.slotKey === change.toSlotKey) : undefined
-    if (!from?.asset || change.toSlotKey && !to?.asset) p.fail('音频过渡缺少原真实可读音轨')
+    if (!from?.asset || change.toSlotKey && !to?.asset) p.fail(new SfForwardedCopy("/source_e801fc39e370c3fdf161fc00",'音频过渡缺少原真实可读音轨'))
     const fromClipKey = `${change.fromSlotKey}:${from.asset.contentHash}`, toClipKey = to?.asset ? `${change.toSlotKey}:${to.asset.contentHash}` : null
     if (!playing.includes(fromClipKey) || toClipKey !== null && !after.clipKeys.includes(toClipKey)) continue
     // A lost/deleted old physical version cannot gain a longer lifetime through a transition.
@@ -231,16 +234,16 @@ export async function prepareTtrpgOpenAudioUploadV1(input: TtrpgOpenAudioDeskInp
   request: TtrpgOpenAudioRequestV1; file: Blob; name: string; source: string; license: string; durationMs: number | null
   decision: 'prepare-this-file-for-reviewed-audio'
 }): Promise<TtrpgOpenAudioReviewV1> {
-  p.literal(input.decision, 'prepare-this-file-for-reviewed-audio', 'audio file preparation')
+  p.literal(input.decision, 'prepare-this-file-for-reviewed-audio', new SfForwardedCopy2("/source_31f49d9b16be6a17190200d3",'audio file preparation'))
   const loaded = await owner(input), request = parseTtrpgOpenAudioRequestV1(input.request)
   assertTtrpgOpenAudioWriteAllowedV1(loaded.runtime, input.viewerKey, 'play')
-  if (request.media.kind !== 'upload' || request.action !== 'play') p.fail('上传核对仅适用于这次明确提供的新文件')
-  if (!input.file || input.file.size < 1 || input.file.size > 100 * 1024 * 1024) p.fail('音频文件必须在 1 byte 到 100 MiB 之间')
-  const data = await input.file.arrayBuffer(), mimeType = p.oneOf(detectProductMediaMimeTypeV1(data), ['audio/wav', 'audio/mpeg', 'audio/ogg'], 'actual audio format')
+  if (request.media.kind !== 'upload' || request.action !== 'play') p.fail(new SfForwardedCopy("/source_8c49dd0fbbc7924e276c860a",'上传核对仅适用于这次明确提供的新文件'))
+  if (!input.file || input.file.size < 1 || input.file.size > 100 * 1024 * 1024) p.fail(new SfForwardedCopy("/source_eac6f6331c2c0a665f70d438",'音频文件必须在 1 byte 到 100 MiB 之间'))
+  const data = await input.file.arrayBuffer(), mimeType = p.oneOf(detectProductMediaMimeTypeV1(data), ['audio/wav', 'audio/mpeg', 'audio/ogg'], new SfForwardedCopy2("/source_912100bc757907c112cf30bb",'actual audio format'))
   const assetKey = await ttrpgOpenScopedKeyV1(loaded.runtime.sessionKey, 'audio-asset', [input.viewerKey, request.media.submissionKey])
   const proposed: TtrpgOpenAudioAssetV1 = { originSessionKey: loaded.runtime.sessionKey, assetKey, version: 1, kind: ttrpgOpenAudioKindV1(request.channel),
-    name: p.text(input.name, 'audio upload name', 500), mimeType, byteSize: data.byteLength, durationMs: input.durationMs,
-    contentHash: await sha256MediaData(data), source: p.text(input.source, 'audio source declaration', 5000), license: p.text(input.license, 'audio license declaration', 5000) }
+    name: p.text(input.name, new SfForwardedCopy2("/source_578b150d8b39f64bca3af534",'audio upload name'), 500), mimeType, byteSize: data.byteLength, durationMs: input.durationMs,
+    contentHash: await sha256MediaData(data), source: p.text(input.source, new SfForwardedCopy2("/source_9e53af2a103b778051c93ebf",'audio source declaration'), 5000), license: p.text(input.license, new SfForwardedCopy2("/source_70dce96dd0efe9bef84a75ff",'audio license declaration'), 5000) }
   // Validate disclosure, settled cause and voice script before storing any imported bytes.
   createTtrpgOpenAudioReceipt({ runtime: loaded.runtime, runtimeSourceHash: loaded.session.runtimeSourceHash, viewerKey: input.viewerKey, request,
     asset: proposed, sequence: loaded.state.lastSequence + 1, commandId: 'audio.upload.pending', submissionKey: request.media.submissionKey })
@@ -248,7 +251,7 @@ export async function prepareTtrpgOpenAudioUploadV1(input: TtrpgOpenAudioDeskInp
   const row = await importProductRuntimeMediaAssetV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, assetKey, kind: proposed.kind, name: proposed.name,
     blob: new Blob([data], { type: mimeType }), source: proposed.source, license: proposed.license, durationMs: proposed.durationMs })
   const asset = ttrpgOpenAudioAssetSnapshotV1(row, loaded.runtime.sessionKey)
-  if (stable(asset) !== stable({ ...proposed, version: row.version })) p.fail('该上传标识已有不同的原元数据，请重新明确选择文件')
+  if (stable(asset) !== stable({ ...proposed, version: row.version })) p.fail(new SfForwardedCopy("/source_0a766a9184d96348cd814730",'该上传标识已有不同的原元数据，请重新明确选择文件'))
   await loaded.assertCurrent()
   const uploadTicket = issueTtrpgOpenAudioUploadTicketV1({ scope: input.scope, sessionId: input.sessionId, sessionKey: loaded.runtime.sessionKey,
     runtimeSourceHash: loaded.session.runtimeSourceHash, viewerKey: input.viewerKey, sequence: loaded.state.lastSequence, stateHash: loaded.stateHash,
@@ -257,30 +260,30 @@ export async function prepareTtrpgOpenAudioUploadV1(input: TtrpgOpenAudioDeskInp
 }
 export async function prepareTtrpgOpenRetainedAudioV1(input: TtrpgOpenAudioDeskInputV1 & { sourceRef: TtrpgOpenSourceRefV1; submissionKey: string; action: 'play' | 'stop'; fade?: number }): Promise<TtrpgOpenAudioReviewV1> {
   const loaded = await owner(input), original = visible(loaded, input.viewerKey).find(row => row.request.action === 'play' && ttrpgOpenAudioSourceEqualV1(row.envelope.sourceRef, input.sourceRef))
-  if (!original) p.fail('本人没有该原音频的读取权限')
-  const action = p.oneOf(input.action, ['play','stop'], 'audio retained control')
+  if (!original) p.fail(new SfForwardedCopy("/source_7df52bfac459768da64ffecb",'本人没有该原音频的读取权限'))
+  const action = p.oneOf(input.action, ['play','stop'], new SfForwardedCopy2("/source_d22b738d7043bd68a38d34e9",'audio retained control'))
   const base = {action,channel:original.request.channel,audience:original.request.audience,privateActorKey:original.request.privateActorKey,
     narrationSourceRef:original.request.narrationSourceRef,fade:input.fade??original.request.fade,voiceTimeline:action==='stop'?null:original.request.voiceTimeline,
     media:{kind:action==='stop'?'stop':'retained',sourceRef:original.envelope.sourceRef}}
   const request = original.version===2 && action==='play' ? parseTtrpgOpenAudioRequestV2({...base,version:2}) : parseTtrpgOpenAudioRequestV1(base)
-  const result = createReview(input,loaded,request,action==='stop'?null:original.asset,p.key(input.submissionKey,'retained audio submission'),undefined,
+  const result = createReview(input,loaded,request,action==='stop'?null:original.asset,p.key(input.submissionKey,new SfForwardedCopy3("/source_96da7c5e8d3f7ff9b30908fa",'retained audio submission')),undefined,
     original.version===2&&action==='play'?original.generated:undefined)
   await loaded.assertCurrent(); return result
 }
 export async function confirmTtrpgOpenAudioReviewV1(input: TtrpgOpenAudioDeskInputV1 & { review: TtrpgOpenAudioReviewV1; decision: 'confirm-this-audio-and-audience' }, assertCurrentCommit?: import('./runtime-commands').FormalTtrpgCommandEnvelope['assertCurrentCommit']): Promise<{ sequence: number }> {
-  p.literal(input.decision, 'confirm-this-audio-and-audience', 'audio explicit confirmation')
+  p.literal(input.decision, 'confirm-this-audio-and-audience', new SfForwardedCopy2("/source_102f17013ae5127680d780f2",'audio explicit confirmation'))
   const saved = reviews.get(input.review)
-  if (!saved || stable(saved.input) !== stable({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey }) || saved.body !== stable(input.review)) p.fail('请在当前本人页面重新核对音频；复制或刷新不能恢复未保存的确认')
+  if (!saved || stable(saved.input) !== stable({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey }) || saved.body !== stable(input.review)) p.fail(new SfForwardedCopy("/source_222f763902109ff9017fca13",'请在当前本人页面重新核对音频；复制或刷新不能恢复未保存的确认'))
   return applyTtrpgOpenAudioCueV1({ assertCurrentCommit, sessionId: input.sessionId, viewerKey: input.viewerKey, submissionKey: saved.submissionKey, request: input.review.request,
     baseSequence: input.review.sequence, baseStateHash: saved.baseStateHash, commandId: 'audio.explicit.confirmation', decision: input.decision,
     ...(saved.uploadTicket ? { uploadTicket: saved.uploadTicket } : {}), ...(saved.generatedTicket ? { generatedTicket: saved.generatedTicket } : {}) })
 }
 export async function readTtrpgOpenAudioClipV1(request: TtrpgOpenAudioDeskInputV1 & { sourceRef: TtrpgOpenSourceRefV1; expectedClipKey: string }): Promise<{ blob: Blob; slotKey: string }> {
-  const input = { ...snapshotInput(request), sourceRef: structuredClone(request.sourceRef), expectedClipKey: p.text(request.expectedClipKey, 'expected current clip', 1000) }
+  const input = { ...snapshotInput(request), sourceRef: structuredClone(request.sourceRef), expectedClipKey: p.text(request.expectedClipKey, new SfForwardedCopy2("/source_d0fe1e450796766a22fee927",'expected current clip'), 1000) }
   const loaded = await owner(input)
-  if (loaded.runtime.product.safety.status !== 'active') p.fail('暂停期间不能读取新播放文件')
+  if (loaded.runtime.product.safety.status !== 'active') p.fail(new SfForwardedCopy("/source_49a5c8b293d05e793012fe21",'暂停期间不能读取新播放文件'))
   const track = active(loaded, input.viewerKey).find(row => ttrpgOpenAudioSourceEqualV1(row.receipt.envelope.sourceRef, input.sourceRef))
-  if (!track?.receipt.asset || `${track.cue.slotKey}:${track.receipt.asset.contentHash}` !== input.expectedClipKey) p.fail('音轨已变化或本人没有当前播放权限')
+  if (!track?.receipt.asset || `${track.cue.slotKey}:${track.receipt.asset.contentHash}` !== input.expectedClipKey) p.fail(new SfForwardedCopy("/source_2bc235cf0440305555b93166",'音轨已变化或本人没有当前播放权限'))
   const { data } = await readTtrpgOpenAudioMediaWitnessV1({ scope: input.scope, session: loaded.session, expected: track.receipt.asset, ...(track.receipt.version===2?{exactArtifactRefs:track.receipt.generated.artifactRefs}:{}) })
   await loaded.assertCurrent()
   const blob = new Blob([data], { type: track.receipt.asset.mimeType })

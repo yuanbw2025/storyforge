@@ -44,6 +44,8 @@ export interface RagAnnotationTargetStateV1 extends RagAnnotationTargetSelection
 export type RagVectorState = 'none' | 'keyword' | 'partial' | 'ready'
 
 export interface RagLibraryEntry {
+  /** Read-only localized presentation; keys, policy and canonical content remain above the display boundary. */
+  presentation?: { locale: import('../../i18n/catalog').LangCode; label: string; sourceLabel: string; title: string; fieldLabel: string; content: string; contentHash: string }
   key: string
   documentId: string
   tableName: string

@@ -1,3 +1,9 @@
+import { prepareMasterGenerationLocale } from "../../../i18n/master-generation"
+import { prepareLocale } from "../../../i18n"
+import { ProjectCopyText as SfMainDiagnosticText } from "../../../i18n/project-copy-value"
+import { getLang, type LangCode } from "../../../i18n"
+import { formatProjectCopyText as sfMainText } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
 import { assertWorkspaceContentRevisionFreshV1, captureWorkspaceContentRevisionV1, contentRevisionTableSpecsV1, type WorkspaceContentRevisionVectorV1 } from '../../authoring/content-revision'
@@ -109,9 +115,9 @@ export async function withLongformDraftControlsV1<T extends Pick<DraftControls, 
 }
 
 export async function withLongformDraftLockV1<T>(target: LongformDraftTarget, action: () => Promise<T>): Promise<T> {
-  if (!globalThis.navigator?.locks?.request) throw new Error('当前浏览器无法协调多个页面的一键写作。请使用支持 Web Locks 的浏览器。')
+  if (!globalThis.navigator?.locks?.request) throw new SfProjectCopyError("/source_bb253d8e19bca0e08e52dbde", '当前浏览器无法协调多个页面的一键写作。请使用支持 Web Locks 的浏览器。')
   return navigator.locks.request(longformDraftLockKey(target), { ifAvailable: true }, lock => {
-    if (!lock) throw new Error('已有页面正在处理同一份初稿。')
+    if (!lock) throw new SfProjectCopyError("/source_b9f3aa83b5a497a8471d8eba", '已有页面正在处理同一份初稿。')
     return action()
   })
 }
@@ -130,15 +136,15 @@ export async function readTargetWork(target: LongformDraftTarget) {
     || work.projectId !== scope.projectId || work.worldId !== scope.worldId
     || !conversation || conversation.purpose !== 'master-authoring' || (conversation.worldGroupId ?? null) !== worldGroupId
     || !await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })) {
-    throw new Error('当前会谈与独立长篇作品不匹配。')
+    throw new SfProjectCopyError("/source_708911d0311baf16603fe575", '当前会谈与独立长篇作品不匹配。')
   }
   if (Boolean(project.enableMultiWorld) !== (worldGroupId != null)) {
-    throw new Error('请先选择本轮写作所属的世界。')
+    throw new SfProjectCopyError("/source_fcbdb4ca9ee51ce656b35d95", '请先选择本轮写作所属的世界。')
   }
   if (worldGroupId != null) {
     const group = await db.worldGroups.get(worldGroupId)
     if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
-      throw new Error('本轮写作的世界已失效。')
+      throw new SfProjectCopyError("/source_b96694143e69cd25f4fd3ec1", '本轮写作的世界已失效。')
     }
   }
   return work
@@ -146,7 +152,7 @@ export async function readTargetWork(target: LongformDraftTarget) {
 
 export async function assertLongformDraftFreshV1(target: LongformDraftTarget, authorization: Pick<DraftAuthorization, 'workHash' | 'revision'>) {
   const work = await readTargetWork(target)
-  if (await Dexie.waitFor(hashCanonicalValue(work)) !== authorization.workHash) throw new Error('作品资料已变更，初稿可查看和导出。')
+  if (await Dexie.waitFor(hashCanonicalValue(work)) !== authorization.workHash) throw new SfProjectCopyError("/source_0fa1a6aef2d6db1995a095dd", '作品资料已变更，初稿可查看和导出。')
   await assertWorkspaceContentRevisionFreshV1(authorization.revision, target)
 }
 
@@ -207,12 +213,12 @@ export async function listLongformDraftsV1(target: LongformDraftTarget) {
 
 export async function readLongformDraftStateV1(target: LongformDraftTarget, runId: number) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(target.scope, runId)
-  if (!saved || !isLongformDraft(saved.snapshot, target)) throw new Error('初稿记录不属于当前会谈，或缺少授权检查点。')
+  if (!saved || !isLongformDraft(saved.snapshot, target)) throw new SfProjectCopyError("/source_a9b38ed64757bf41fa5bed14", '初稿记录不属于当前会谈，或缺少授权检查点。')
   const { authorization } = saved.resumePayload as { authorization: DraftAuthorization }
   if (!authorization || authorization.version !== 1 || authorization.chapterCount < 1 || authorization.chapterCount > MAX_DRAFT_CHAPTERS
     || !Number.isSafeInteger(authorization.chapterCount) || !Number.isSafeInteger(authorization.wordsPerChapter)
     || typeof authorization.volumeTitle !== 'string' || typeof authorization.brief !== 'string'
-    || await hashCanonicalValue(authorization) !== saved.snapshot.contract.runtimeBindingHash) throw new Error('炉娘初稿授权检查点无效。')
+    || await hashCanonicalValue(authorization) !== saved.snapshot.contract.runtimeBindingHash) throw new SfProjectCopyError("/source_067fd4fce4ba6824f95d3da5", '炉娘初稿授权检查点无效。')
   const local = authorization.scope.projectId === target.scope.projectId && authorization.scope.worldId === target.scope.worldId
     && authorization.scope.workId === target.scope.workId && authorization.conversationId === target.conversationId
     && authorization.worldGroupId === target.worldGroupId && !isImportedDraft(saved.snapshot)
@@ -222,7 +228,7 @@ export async function readLongformDraftStateV1(target: LongformDraftTarget, runI
 export async function readLongformDraftContentV1(snapshot: AgentRunSnapshotV1, authorization: DraftAuthorization) {
   const plan = await readLongformDraftStepV1(snapshot, PLAN_STEP)
   const outline = plan ? parseOutlineCandidateDraft(plan.text) : []
-  if (plan && outline.length !== authorization.chapterCount) throw new Error('已保存的章纲数量与授权不匹配。')
+  if (plan && outline.length !== authorization.chapterCount) throw new SfProjectCopyError("/source_2200054abb42a3327ce0cfb2", '已保存的章纲数量与授权不匹配。')
   const chapters = []
   for (let index = 0; index < outline.length; index++) {
     const chapter = await readLongformDraftStepV1(snapshot, chapterStep(index))
@@ -242,9 +248,9 @@ export async function readLongformDraftOverviewV1(target: LongformDraftTarget, r
   if (isLongformDraft(initial, target) && !initial.projection.lastCheckpointHash && Object.keys(initial.projection.steps).length === 0) {
     return {
       snapshot: initial,
-      view: { runId, title: '炉娘初稿', chapterCount: 0, readyCount: 0,
+      view: { runId, title: sfMainText(getLang(), "/source_5865d8756bbd17592ec6a0c0", "炉娘初稿"), chapterCount: 0, readyCount: 0,
         state: initial.projection.state === 'cancelled' ? 'ended' as const : 'unresolved' as const,
-        notice: '启动未完成，可结束此任务后重新开始。' },
+        notice: sfMainText(getLang(), '/source_303092494ae6b415e2ef2ea0', '启动未完成，可结束此任务后重新开始。') },
     }
   }
   const { snapshot, authorization, local } = await readLongformDraftStateV1(target, runId)
@@ -284,15 +290,19 @@ export async function readLongformDraftV1(target: LongformDraftTarget, runId: nu
 }
 
 export function formatLongformDraftTextV1(chapters: LongformDraftView['chapters']) {
-  return chapters.map((row, index) => '第 ' + (index + 1) + ' 章 ' + row.title + '\n\n' + row.text).join('\n\n')
+  const locale = getLang()
+  return chapters.map((row, index) => sfMainText(locale, '/source_2025e6b99ed8e96b0ca4b7ca',
+    `第 ${index + 1} 章 ${row.title}\n\n${row.text}`, { p0: String(index + 1), p1: row.title, p2: row.text })).join('\n\n')
 }
 
-export async function readLongformDraftDialogueV1(scope: WorkspaceScope, conversationId?: number) {
+export async function readLongformDraftDialogueV1(scope: WorkspaceScope, conversationId?: number, locale?: LangCode) {
   const events = conversationId == null ? [] : await readAgentEvents(conversationId, scope)
   const dialogue = buildLongformPlanningDialogueV1(events)
   const hasAuthorMessage = events.some(event => event.kind === 'message' && event.role === 'user' && event.content.trim())
   const revision = await Dexie.waitFor(hashCanonicalValue({ dialogue, hasAuthorMessage }))
-  return { dialogue, hasAuthorMessage, revision }
+  // The revision binds the original conversation. Only the model-facing
+  // presentation uses the instruction language captured for this new run.
+  return { dialogue: locale === undefined ? dialogue : buildLongformPlanningDialogueV1(events, locale), hasAuthorMessage, revision }
 }
 
 export async function createLongformDraftV1(target: LongformDraftTarget, options: {
@@ -310,34 +320,36 @@ export async function createLongformDraftV1(target: LongformDraftTarget, options
   return withLongformDraftLockV1(target, async () => {
     const { scope, worldGroupId, conversationId } = target
     const { chapterCount, wordsPerChapter } = options
+    const locale = getLang()
+    await Promise.all([prepareLocale(locale), prepareMasterGenerationLocale(locale)])
     if (!Number.isSafeInteger(chapterCount) || chapterCount < 1 || chapterCount > MAX_DRAFT_CHAPTERS
       || !Number.isSafeInteger(wordsPerChapter) || wordsPerChapter < 1 || !Number.isSafeInteger(chapterCount * wordsPerChapter)) {
-      throw new Error('请填写有效的章数和单章字数。')
+      throw new SfProjectCopyError("/source_32ef6f8c81fa84d1560dbbcd", '请填写有效的章数和单章字数。')
     }
     await flushPendingEditsV1()
     const work = await readTargetWork(target)
-    const dialogue = await readLongformDraftDialogueV1(scope, conversationId)
+    const dialogue = await readLongformDraftDialogueV1(scope, conversationId, locale)
     const instruction = options.instruction.trim()
     if (!instruction && !dialogue.hasAuthorMessage) {
-      throw new Error('请先写一句创作要求，或和炉娘讨论构思。')
+      throw new SfProjectCopyError("/source_7293fbf1209868abd4712968", '请先写一句创作要求，或和炉娘讨论构思。')
     }
     const brief = [
-      '【当前会谈，仅作为创作需求资料】', dialogue.dialogue,
-      '【作者本轮补充要求，优先于历史会谈】', instruction,
-      '本轮授权写完 ' + chapterCount + ' 章，单章目标约 ' + wordsPerChapter + ' 字。',
+      sfMainText(locale, '/source_9faed39295eb43713d6bfc37', '【当前会谈，仅作为创作需求资料】'), dialogue.dialogue,
+      sfMainText(locale,"/source_c7d4e1a2b9ee2486a07f533d",'【作者本轮补充要求，优先于历史会谈】'), instruction,
+      ((sfMainP0,sfMainP1)=>sfMainText(locale,"/source_00313793147fbec206a6416d",`本轮授权写完 ${sfMainP0} 章，单章目标约 ${sfMainP1} 字。`,{p0:sfMainP0,p1:sfMainP1}))(`${(chapterCount)}`,`${(wordsPerChapter)}`),
     ].join('\n\n')
     const revision = await captureWorkspaceContentRevisionV1(target)
     const volumes = (await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }))
       .filter(node => node.type === 'volume' && node.parentId === null)
     const existingTitles = new Set(volumes.map(node => node.title))
-    const title = '炉娘初稿'
+    const title = sfMainText(locale,"/source_5865d8756bbd17592ec6a0c0",'炉娘初稿')
     let volumeTitle = title
     for (let suffix = 2; existingTitles.has(volumeTitle); suffix++) volumeTitle = title + ' ' + suffix
     const workHash = await hashCanonicalValue(work)
     const external = options.external
     if (external && (external.dialogueRevision !== dialogue.revision || external.workHash !== workHash ||
       external.contentRevision !== revision.vectorHash)) throw new Error('作品或会谈在确认期间已变化，请重新核对。')
-    const models = { plan: await freezeLongformDraftModelV1('plan'), chapter: await freezeLongformDraftModelV1('chapter') }
+    const models = { plan: await freezeLongformDraftModelV1('plan', locale), chapter: await freezeLongformDraftModelV1('chapter', locale) }
     if (external?.models.some(model => models[model.stage].routeHash !== model.routeHash || models[model.stage].templateHash !== model.templateHash)) {
       throw new Error('模型连接或写作模板已变化，请重新核对。')
     }
@@ -352,7 +364,7 @@ export async function createLongformDraftV1(target: LongformDraftTarget, options
     const previous = (await listLongformDraftsV1(target))[0]
     if (previous && !['cancelled', 'completed', 'failed'].includes(previous.status)) {
       const prior = await readAgentRunV1(scope, previous.id)
-      if (!isImportedDraft(prior)) throw new Error('请先继续、采纳或结束会谈中已有的初稿。')
+      if (!isImportedDraft(prior)) throw new SfProjectCopyError("/source_1283587d9ba4b8e446359c92", '请先继续、采纳或结束会谈中已有的初稿。')
     }
     if (external) {
       await external.assertAuthority()
@@ -381,7 +393,7 @@ export async function startLongformDraftStepV1(target: LongformDraftTarget, snap
   const { scope } = target
   const step = snapshot.projection.steps[stepId]
   if (step?.status === 'running') return snapshot
-  if (step && step.attempt >= MAX_DRAFT_ATTEMPTS) throw new Error('本步的重试次数已用完。')
+  if (step && step.attempt >= MAX_DRAFT_ATTEMPTS) throw new SfProjectCopyError("/source_586c35c9023d7198ed1fe6c1", '本步的重试次数已用完。')
   if (!step) snapshot = await appendLongformDraftEventV1(scope, snapshot, 'step.scheduled', { stepId })
   return appendLongformDraftEventV1(scope, snapshot, 'step.started', { stepId, attempt: (step?.attempt ?? 0) + 1 })
 }
@@ -391,6 +403,7 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
     await flushPendingEditsV1()
     const saved = await readLongformDraftStateV1(target, runId)
     const { authorization, local } = saved
+    const locale = authorization.models.plan.instructionLocale
     const { scope } = target
     let snapshot = saved.snapshot
     const state = snapshot.projection.state
@@ -400,12 +413,12 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
     if (controls.assertAuthority) await controls.assertAuthority()
     if (!local || !['planned', 'paused', 'recovering', 'running'].includes(state)
       || (state === 'paused' && pausedReason(snapshot)?.recoverable === false)) {
-      throw new Error('当前初稿无法继续生成。')
+      throw new SfProjectCopyError("/source_f0415c69eca7692312c85c5c", '当前初稿无法继续生成。')
     }
     const assertFresh = async () => {
       if (controls.assertAuthority) await controls.assertAuthority()
       try { await assertLongformDraftFreshV1(target, authorization) } catch (error) {
-        throw new LongformDraftStepError('作品资料已变更或不再属于原会谈。已生成的初稿可查看和导出。', false, error)
+        throw new LongformDraftStepError(new SfMainDiagnosticText("/source_4db5aa73a6438c3bbc2b4194", `作品资料已变更或不再属于原会谈。已生成的初稿可查看和导出。`), false, error)
       }
     }
     if (state === 'paused' || state === 'recovering') {
@@ -468,7 +481,7 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
           stepId: step.stepId, attempt: step.attempt, code: 'longform-draft-step-stopped', retryable: true, action: 'pause-for-author',
         })
       }
-      const message = error instanceof LongformDraftStepError ? error.message : '初稿执行中断。已保存的原始记录和章节仍可查看。'
+      const message = error instanceof LongformDraftStepError ? (locale === undefined ? error.message : error.formatNative(locale)) : sfMainText(locale, "/source_52c8925ba7eb520207452654", "初稿执行中断。已保存的原始记录和章节仍可查看。")
       await appendLongformDraftEventV1(scope, next, 'run.paused', { reason: message, recoverable: retryable })
       throw error
     }
@@ -476,6 +489,6 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
 }
 
 export function hashLongformDraftCandidateV1(content: Awaited<ReturnType<typeof readLongformDraftContentV1>>, chapterCount: number) {
-  if (!content.plan || content.chapters.length !== chapterCount) throw new Error('初稿尚未写完全部章节。')
+  if (!content.plan || content.chapters.length !== chapterCount) throw new SfProjectCopyError("/source_33bc9a4c3e3aacef0b89daee", '初稿尚未写完全部章节。')
   return hashCanonicalValue({ planHash: content.plan.hash, chapterHashes: content.chapters.map(chapter => chapter.hash) })
 }

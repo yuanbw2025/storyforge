@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { currentProviderUsageCountsV1, PROVIDER_USAGE_POLICY_V1 } from './model-usage'
 import { canonicalStringify, hashCanonicalValue } from '../../agent/run/hash'
 import {
@@ -94,10 +95,10 @@ export async function scoreH4SubtypeAdjudicationCheckpointV1(input: ScoreH85Inpu
 
 async function calculateScore(input: ScoreH85InputV1, historical: boolean): Promise<H4SubtypeAdjudicationSealedScoreV1> {
   if (!await verifyH4SubtypeAdjudicationCheckpointV1(input.checkpoint)) {
-    throw new Error('H85 checkpoint 无法通过完整性验证')
+    throw new SfProjectCopyError("/source_c144e1ef561fae3667407207", 'H85 checkpoint 无法通过完整性验证')
   }
   const checkpoint = parseH4SubtypeAdjudicationCheckpointV1(input.checkpoint)
-  if (historical && checkpoint.usagePolicy !== undefined) throw new Error('新版 checkpoint 不适用历史用量评分')
+  if (historical && checkpoint.usagePolicy !== undefined) throw new SfProjectCopyError("/source_61593235905be0f85274e56f", '新版 checkpoint 不适用历史用量评分')
   const sourceById = new Map(checkpoint.baseCheckpoint.completed.map(item => [item.fixtureId, item] as const))
   const metrics = computeH4LongConsistencyMetricSummaryV1(
     checkpoint.split,
@@ -197,7 +198,7 @@ export async function exportH4SubtypeAdjudicationSealedScoreV1(
   checkpoint: unknown,
 ): Promise<string> {
   if (!await verifyH4SubtypeAdjudicationSealedScoreV1(score, checkpoint)) {
-    throw new Error('H85 sealed score 完整性验证失败，拒绝导出')
+    throw new SfProjectCopyError("/source_860a2cab117ee3e3c88cc778", 'H85 sealed score 完整性验证失败，拒绝导出')
   }
   return JSON.stringify(score, null, 2)
 }

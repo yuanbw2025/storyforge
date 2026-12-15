@@ -1,0 +1,519 @@
+{
+  "schema": "storyforge.i18n.render-helper-captions-integration.v1",
+  "baseCommit": "e038a73106fda8d8efd2af9c07f5ebd03b103ca7",
+  "sourceState": "working-copy-content-hashes",
+  "sourceFiles": [
+    {
+      "path": "src/components/ai-town/AuthorSettings.tsx",
+      "previousHash": "09104d4694dfca70cbfee0b6fac2a28a068f3e7433d193831f7892e4a797898a",
+      "sha256": "9ded1b1291492207a035646432012589d255514384e53f81674c2e9112fdc7c2",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "previousHash": "b21db023fcb814226cfe36cbd254a118b926badfa19c5a71616e128c70a3d850",
+      "sha256": "ce64acdf3fe6fda8e7ae8d0fec024eb6a8b36a1663a7f1240241ae86d132a82f",
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "bindings": [
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 2310,
+      "end": 2365,
+      "line": 22,
+      "key": "/source_4a6ccb7f7bae667f35ec31db",
+      "keyStart": 2330,
+      "keyEnd": 2364,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 2387,
+      "end": 2442,
+      "line": 22,
+      "key": "/source_227e245b36a8f0a1c4838e45",
+      "keyStart": 2407,
+      "keyEnd": 2441,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 2463,
+      "end": 2518,
+      "line": 22,
+      "key": "/source_18fa0cbd0750bf8d4c9d0813",
+      "keyStart": 2483,
+      "keyEnd": 2517,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 2802,
+      "end": 2857,
+      "line": 23,
+      "key": "/source_7ae02effe6205b3bf7245baa",
+      "keyStart": 2822,
+      "keyEnd": 2856,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 2890,
+      "end": 2945,
+      "line": 23,
+      "key": "/source_2e82e2274b23707f529e6ce5",
+      "keyStart": 2910,
+      "keyEnd": 2944,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 2981,
+      "end": 3036,
+      "line": 23,
+      "key": "/source_fcaf75af93b99d8317a69d7c",
+      "keyStart": 3001,
+      "keyEnd": 3035,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 3150,
+      "end": 3205,
+      "line": 24,
+      "key": "/source_06ba861140cb6611b0e6423b",
+      "keyStart": 3170,
+      "keyEnd": 3204,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 3232,
+      "end": 3287,
+      "line": 24,
+      "key": "/source_0436f96285d5074686ab753b",
+      "keyStart": 3252,
+      "keyEnd": 3286,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 4438,
+      "end": 4493,
+      "line": 24,
+      "key": "/source_a01a57686cf1c9985873753c",
+      "keyStart": 4458,
+      "keyEnd": 4492,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 4521,
+      "end": 4576,
+      "line": 24,
+      "key": "/source_60ddff770baaffdf3721d426",
+      "keyStart": 4541,
+      "keyEnd": 4575,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 4697,
+      "end": 4752,
+      "line": 25,
+      "key": "/source_98432466a2f333a89e492fee",
+      "keyStart": 4717,
+      "keyEnd": 4751,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 4776,
+      "end": 4831,
+      "line": 25,
+      "key": "/source_aa43a0e893e2d284dc1531c0",
+      "keyStart": 4796,
+      "keyEnd": 4830,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 4857,
+      "end": 4912,
+      "line": 25,
+      "key": "/source_0088ef57323d19c8d022c947",
+      "keyStart": 4877,
+      "keyEnd": 4911,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "start": 4937,
+      "end": 4992,
+      "line": 25,
+      "key": "/source_52e81210f24c0a3533b1754a",
+      "keyStart": 4957,
+      "keyEnd": 4991,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 31641,
+      "end": 31695,
+      "line": 642,
+      "key": "/source_ab0351e94ddad2edd7aafe0d",
+      "keyStart": 31660,
+      "keyEnd": 31694,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 31742,
+      "end": 31796,
+      "line": 643,
+      "key": "/source_0dcec05b6264b63cdc91a98d",
+      "keyStart": 31761,
+      "keyEnd": 31795,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 31843,
+      "end": 31897,
+      "line": 644,
+      "key": "/source_416d39e5103ac3abe78af758",
+      "keyStart": 31862,
+      "keyEnd": 31896,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 36279,
+      "end": 36333,
+      "line": 735,
+      "key": "/source_c7c7999f62093e44774249d1",
+      "keyStart": 36298,
+      "keyEnd": 36332,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 36374,
+      "end": 36428,
+      "line": 736,
+      "key": "/source_bfe926d2daf8ece998441e55",
+      "keyStart": 36393,
+      "keyEnd": 36427,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 36588,
+      "end": 36642,
+      "line": 743,
+      "key": "/source_ec9d06daaf2bdf956a81b356",
+      "keyStart": 36607,
+      "keyEnd": 36641,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 36696,
+      "end": 36750,
+      "line": 744,
+      "key": "/source_20d303cfa1a49d543d62f598",
+      "keyStart": 36715,
+      "keyEnd": 36749,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 36789,
+      "end": 36843,
+      "line": 745,
+      "key": "/source_307d79a448e26039f6fe2ade",
+      "keyStart": 36808,
+      "keyEnd": 36842,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 36887,
+      "end": 36941,
+      "line": 746,
+      "key": "/source_af1309a609691b35c01e49a8",
+      "keyStart": 36906,
+      "keyEnd": 36940,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 36990,
+      "end": 37044,
+      "line": 747,
+      "key": "/source_bf7d6cde896224808899c5b6",
+      "keyStart": 37009,
+      "keyEnd": 37043,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 38750,
+      "end": 38804,
+      "line": 777,
+      "key": "/source_cc170f417628b7b34d49d69d",
+      "keyStart": 38769,
+      "keyEnd": 38803,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 38853,
+      "end": 38907,
+      "line": 778,
+      "key": "/source_931217914f88b48a001df04a",
+      "keyStart": 38872,
+      "keyEnd": 38906,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 39783,
+      "end": 39837,
+      "line": 796,
+      "key": "/source_bd7533862b4c778efd964816",
+      "keyStart": 39802,
+      "keyEnd": 39836,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 39878,
+      "end": 39932,
+      "line": 797,
+      "key": "/source_82d38587d720c0a1bb0e8823",
+      "keyStart": 39897,
+      "keyEnd": 39931,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 39980,
+      "end": 40034,
+      "line": 798,
+      "key": "/source_ed971cc9aee0e7ea2e158903",
+      "keyStart": 39999,
+      "keyEnd": 40033,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 40084,
+      "end": 40138,
+      "line": 799,
+      "key": "/source_e531643f63d70a737a3d2393",
+      "keyStart": 40103,
+      "keyEnd": 40137,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 40177,
+      "end": 40231,
+      "line": 800,
+      "key": "/source_23d9b5e1d0e911beb5cbeb59",
+      "keyStart": 40196,
+      "keyEnd": 40230,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 40269,
+      "end": 40323,
+      "line": 801,
+      "key": "/source_41ab2e0ecbec6674679cf06c",
+      "keyStart": 40288,
+      "keyEnd": 40322,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "start": 40357,
+      "end": 40411,
+      "line": 802,
+      "key": "/source_f3554959441ac944b1e1e8a1",
+      "keyStart": 40376,
+      "keyEnd": 40410,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    }
+  ],
+  "behaviorSyntax": [
+    {
+      "file": "src/components/ai-town/AuthorSettings.tsx",
+      "criticalAttributesByteIdentical": 33,
+      "existingHooksByteIdentical": 0,
+      "helperBodiesAndBusinessCallbacksByteIdentical": [
+        "text",
+        "num",
+        "toggle",
+        "set"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "criticalAttributesByteIdentical": 163,
+      "existingHooksByteIdentical": 4,
+      "helperBodiesAndBusinessCallbacksByteIdentical": [
+        "boolean",
+        "patch",
+        "patchSeat",
+        "setStep"
+      ]
+    }
+  ],
+  "newProjectCopyReaders": 33,
+  "uniqueResourceKeys": 33,
+  "sixLocaleReads": 198,
+  "foreignControls": 165,
+  "masterRows": 77683,
+  "missingTranslationCells": 0,
+  "masterBytesUnchanged": true,
+  "runtime": {
+    "appSourceKeys": 54543,
+    "playerSourceKeys": 30196,
+    "allAppAndPlayerBytesUnchanged": true
+  },
+  "sourceChecks": {
+    "files": 2,
+    "newRows": 0,
+    "parseErrors": 0,
+    "uncollectedHanSpans": 0,
+    "oldBindingsRetained": true
+  },
+  "tooling": {
+    "onlyDirectDisplayParameters": true,
+    "allReferencesClosedInlineRenderCalls": true,
+    "unknownEscapingDataKeyValueConditionCallbackAndExportUsesRejected": true,
+    "sourceIsParsedNotExecuted": true,
+    "componentSubsetScanned": 527
+  },
+  "test": {
+    "path": "tests/regression/R-I18N-render-helper-captions.test.tsx",
+    "sha256": "2caec73fede2fa8b7f1cc1b3291685e8b71ee9ce190b0f7a03f3c8b4e8da1138",
+    "strictTestCacheContentMatch": true
+  },
+  "verification": {
+    "uniqueComponentCasesPassed": 2,
+    "nodeBinderCasesPassed": 10,
+    "selectedRoutingCasesPassed": 1,
+    "otherRoutingCasesNotRepeated": true,
+    "englishSharedDisplayWithFrenchAndGermanSwitch": true,
+    "authorValuesControlNodesAndOriginalCallbacksRetained": true,
+    "originalSaveAndProductionFunctionsUnchanged": true,
+    "realNetworkOrModelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false,
+    "changedSourceFinal": "i18n changed-source: 13 paths inspected, 0 unreviewed additions; existing-source and full-product acceptance remain separate.",
+    "allFourAffectedTownSettingPagesAndAll19WizardCheckboxCaptionsPassed": true
+  },
+  "canonicalStyleReview": {
+    "path": "tests/fixtures/i18n/render-helper-caption-source-review-20261211.json",
+    "sha256": "cf1cd942a20f80d74a26beba17175ed9d8af85b519fbd7b77e3256903a75a5af",
+    "unchangedReferences": 24
+  },
+  "localLogHashes": {
+    "ui-test.log": "022abe242495c730c2df4d01056e0ed1ead3ca46911ca2190c4911e8bbf3b791",
+    "node-test-final.log": "32645c7d82bf0db510b61f8a8907bb697dcca1bddcfeba4343468c60d14b86ca",
+    "routing-test.log": "41e9399a2c4415abbdf058ba6b035cf4a83021a1b87126f573e61c271eb92be6",
+    "app-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resources.log": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5",
+    "changed-source-final.log": "6c811f676596d3d202786356b405f2924297bcaaa6bc344cc124d92d5bc9f63f"
+  },
+  "remaining": [
+    "Other metadata/state/helper copy,full instruction consumers,clients/player,42media resources,language-sensitive rules and final whole-project acceptance remain incomplete.",
+    "The527component subset is not a refreshed full index or proof of all raw occurrences. Existing native domain consumers must be reconciled separately."
+  ],
+  "delivery": {
+    "branch": "feat/i18n-implementation-20261127",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  },
+  "maintenanceSourceHashes": {
+    "scripts/i18n/bind-project-display-maps.mjs": "98af83a0c46def5208be6a6b2993bfdeaa52e0d9efa3b011d4ecfe993a5722b3",
+    "scripts/i18n/bind-project-display-maps.test.mjs": "1922358e0c3699975f30bd78d103e85f8c478d5bf33d67acd8b86dfee9536735",
+    "scripts/quality/check-merge-scope.mjs": "000f0effd8c8e232a6dbf97b080af62290e33b50697da2e85c9e6e41d69f1f68",
+    "scripts/quality/check-merge-scope.test.mjs": "8d9b40bf69dc562dc2203878abb221144a5e07e1d8b0967b77ebe71c00e84768"
+  }
+}

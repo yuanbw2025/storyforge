@@ -1,3 +1,8 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { editorJoinNoticeV1, editorToastNoticeV1, editorDialogNoticeV1, editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
+import { editorUiTextV1, editorFailureTextV1 } from '../../i18n/editor-ui'
+
+import { getLang, useTranslation } from '../../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Search, Replace, RotateCcw, ShieldCheck, X } from 'lucide-react'
 import { useBackupStore } from '../../stores/backup'
@@ -5,19 +10,8 @@ import { useChapterStore } from '../../stores/chapter'
 import { useCharacterStore } from '../../stores/character'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
-import {
-  buildChapterSearchTargets,
-  findChapterMatches,
-  type ChapterMatchPreview,
-  type FindReplaceOptions,
-} from '../../lib/editor/find-replace'
-import {
-  countPlannedReplacements,
-  executeFindReplace,
-  undoFindReplace,
-  type ReplaceMode,
-  type FindReplaceUndoPatch,
-} from '../../lib/editor/find-replace-operation'
+import { buildChapterSearchTargets, chapterMatchTitle, findChapterMatches, type ChapterMatchPreview, type FindReplaceOptions } from '../../lib/editor/find-replace'
+import { countPlannedReplacements, executeFindReplace, undoFindReplace, type ReplaceMode, type FindReplaceUndoPatch } from '../../lib/editor/find-replace-operation'
 import type { Chapter, OutlineNode } from '../../lib/types'
 import EntityRenamePanel from './EntityRenamePanel'
 import RegisteredTextReplacePanel from './RegisteredTextReplacePanel'
@@ -51,6 +45,8 @@ export default function FindReplacePanel({
   initialScope = 'chapter',
   worldGroupId = null,
 }: Props) {
+  const { lang: editorDisplayLocale } = useTranslation()
+
   const dialog = useDialog()
   const toast = useToast()
   const loadChapters = useChapterStore(state => state.loadAll)
@@ -66,7 +62,7 @@ export default function FindReplacePanel({
   const [useRegex, setUseRegex] = useState(false)
   const [selected, setSelected] = useState<{ chapterId: number; occurrenceIndex: number } | null>(null)
   const [busy, setBusy] = useState(false)
-  const [undoPatch, setUndoPatch] = useState<FindReplaceUndoPatch | null>(null)
+  const [undoPatch, setUndoPatch] = useState<(FindReplaceUndoPatch & { displayTime: string }) | null>(null)
   const [panelMode, setPanelMode] = useState<'text' | 'entity' | 'settings'>('text')
 
   useEffect(() => {
@@ -102,13 +98,13 @@ export default function FindReplacePanel({
         .map(target => findChapterMatches(target, searchOptions))
         .filter((item): item is ChapterMatchPreview => !!item)
     } catch (error) {
-      return [{ chapterId: -1, outlineNodeId: -1, title: '查找条件有误', count: 0, occurrences: [{
+      return [{ chapterId: -1, outlineNodeId: -1, title: editorUiTextV1(editorDisplayLocale, 'FindReplacePanel_50e356b7'), count: 0, occurrences: [{
         occurrenceIndex: 0,
         matchText: '',
-        snippet: error instanceof Error ? error.message : String(error),
+        snippet: error instanceof Error ? editorFailureTextV1(editorDisplayLocale, error) : String(error),
       }] }]
     }
-  }, [query, searchOptions, targets])
+  }, [query, searchOptions, targets, editorDisplayLocale])
 
   const totalMatches = matches.reduce((sum, item) => sum + item.count, 0)
   const affectedChapters = matches.filter(match => match.chapterId > 0).length
@@ -145,12 +141,14 @@ export default function FindReplacePanel({
   }
 
   const applyReplace = async (mode: ReplaceMode) => {
+    const ownedRequestLocale = getLang()
+
     if (!query.trim()) {
-      toast.error('请先输入查找内容')
+      toast.error(editorToastNoticeV1(editorNoticeV1('FindReplacePanel_f2542a1a'), getLang))
       return
     }
     if (!totalMatches) {
-      toast.info('没有可替换的命中')
+      toast.info(editorToastNoticeV1(editorNoticeV1('FindReplacePanel_68a0270e'), getLang))
       return
     }
 
@@ -162,21 +160,21 @@ export default function FindReplacePanel({
         : targets.filter(target => target.id === selectedChapterId)
 
     if (!chaptersToReplace.length) {
-      toast.error('没有可替换的章节')
+      toast.error(editorToastNoticeV1(editorNoticeV1('FindReplacePanel_3c7c57ed'), getLang))
       return
     }
 
     const plan = countPlannedReplacements(chaptersToReplace, searchOptions, mode)
 
     const ok = await dialog.confirm({
-      title: '确认替换？',
-      message: [
-        `将替换 ${plan.count} 处，分布在 ${plan.affectedChapters} 章。`,
-        '执行前会自动创建项目快照；本次会话内也可一键撤销到替换前内容。',
-        '会先保存当前草稿；若命中内容变化，需要重新查找后再替换。',
-      ].join('\n'),
-      confirmText: '创建快照并替换',
-      cancelText: '取消',
+      title: editorDialogNoticeV1(editorNoticeV1('FindReplacePanel_647b5676'), getLang),
+      message: editorDialogNoticeV1(editorJoinNoticeV1([
+        editorNoticeV1('FindReplacePanel_9d5e7aca', { p0: String(plan.count), p1: String(plan.affectedChapters) }),
+        editorNoticeV1('FindReplacePanel_780dd602'),
+        editorNoticeV1('FindReplacePanel_f6031c1d'),
+      ], '\n'), getLang),
+      confirmText: editorDialogNoticeV1(editorNoticeV1('FindReplacePanel_8ba8f88e'), getLang),
+      cancelText: editorDialogNoticeV1(editorNoticeV1('ChapterEditorToolbar_2cd0f3be'), getLang),
       tone: mode === 'book' ? 'danger' : 'info',
     })
     if (!ok) return
@@ -184,6 +182,7 @@ export default function FindReplacePanel({
     setBusy(true)
     try {
       await flushPendingEditsV1()
+      const displayTime = formatTime(Date.now())
       const result = await executeFindReplace({
         mode,
         targets: chaptersToReplace,
@@ -192,27 +191,36 @@ export default function FindReplacePanel({
         projectId,
         selected: activeSelected,
         createSnapshot,
-        label: `查找替换前自动快照 ${formatTime(Date.now())}`,
+        label: editorUiTextV1(ownedRequestLocale, 'FindReplacePanel_9851f863', { p0: displayTime }),
       })
 
-      setUndoPatch(result.undoPatch)
+      setUndoPatch({ ...result.undoPatch, displayTime })
       setSelected(null)
-      toast.success(`已替换 ${result.replaced} 处，并创建快照`)
-      await loadChapters(projectId).catch(() => toast.error('替换已保存，视图刷新失败；请重新打开页面'))
+      toast.success(editorToastNoticeV1(editorNoticeV1('FindReplacePanel_3c876d44', { p0: String(result.replaced) }), getLang))
+      await loadChapters(projectId).catch(() => toast.error(editorToastNoticeV1(editorNoticeV1('FindReplacePanel_426867f1'), getLang)))
     } catch (error) {
-      toast.error(`替换失败：${error instanceof Error ? error.message : String(error)}`)
+      toast.error(editorToastNoticeV1(editorNoticeV1('FindReplacePanel_e401ad7e', { p0: error instanceof Error ? editorFailureNoticeV1(error) : String(error) }), getLang))
     } finally {
       setBusy(false)
     }
   }
 
   const handleUndo = async () => {
+
+
     if (!undoPatch) return
     const ok = await dialog.confirm({
-      title: '撤销上次替换？',
-      message: `将把 ${undoPatch.chapters.length} 章恢复到「${undoPatch.label}」对应内容。`,
-      confirmText: '撤销',
-      cancelText: '取消',
+      title: editorDialogNoticeV1(editorNoticeV1('FindReplacePanel_56d26fb4'), getLang),
+      message: () => {
+        const locale = getLang()
+        const label = editorUiTextV1(locale, 'FindReplacePanel_9851f863', { p0: undoPatch.displayTime })
+        const snapshotId = undoPatch.receipt.snapshotId
+        const copy = getProjectCopy(locale)
+        const snapshot = copy.text('/source_f5f5223f1623e0a2e07d7d0d', { p0: label, p1: snapshotId })
+        return editorUiTextV1(locale, 'FindReplacePanel_8b13c88e', { p0: undoPatch.chapters.length, p1: snapshot })
+      },
+      confirmText: editorDialogNoticeV1(editorNoticeV1('FindReplacePanel_926a50b9'), getLang),
+      cancelText: editorDialogNoticeV1(editorNoticeV1('ChapterEditorToolbar_2cd0f3be'), getLang),
       tone: 'danger',
     })
     if (!ok) return
@@ -222,9 +230,9 @@ export default function FindReplacePanel({
       await undoFindReplace(undoPatch)
       await loadChapters(projectId)
       setUndoPatch(null)
-      toast.success('已撤销上次替换')
+      toast.success(editorToastNoticeV1(editorNoticeV1('FindReplacePanel_715ab284'), getLang))
     } catch (error) {
-      toast.error(`撤销失败：${error instanceof Error ? error.message : String(error)}`)
+      toast.error(editorToastNoticeV1(editorNoticeV1('FindReplacePanel_7bbc5a26', { p0: error instanceof Error ? editorFailureNoticeV1(error) : String(error) }), getLang))
     } finally {
       setBusy(false)
     }
@@ -235,15 +243,15 @@ export default function FindReplacePanel({
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div>
           <p className="text-sm font-medium text-text-primary">
-            {panelMode === 'text' ? '全书查找替换' : panelMode === 'entity' ? '智能实体改名' : '跨设定字段替换'}
+            {panelMode === 'text' ? editorUiTextV1(getLang(), 'FindReplacePanel_6c8970c3') : panelMode === 'entity' ? editorUiTextV1(getLang(), 'FindReplacePanel_c232f220') : editorUiTextV1(getLang(), 'FindReplacePanel_cb24fbf4')}
           </p>
           <p className="text-[11px] text-text-muted">
             {panelMode === 'text'
-              ? '基于已保存正文查找；批量替换前自动创建快照。'
-              : '同步稳定实体、正文和结构化冗余名称；执行前先预览并创建快照。'}
+              ? editorUiTextV1(getLang(), 'FindReplacePanel_4959ad34')
+              : editorUiTextV1(getLang(), 'FindReplacePanel_957644b8')}
           </p>
         </div>
-        {onClose && <button onClick={onClose} className="rounded p-1 text-text-muted hover:bg-bg-hover hover:text-text-primary" aria-label="关闭查找替换" disabled={busy}>
+        {onClose && <button onClick={onClose} className="rounded p-1 text-text-muted hover:bg-bg-hover hover:text-text-primary" aria-label={editorUiTextV1(getLang(), 'FindReplacePanel_edbac2c6')} disabled={busy}>
           <X className="h-4 w-4" />
         </button>}
       </div>
@@ -255,17 +263,15 @@ export default function FindReplacePanel({
             panelMode === 'text' ? 'bg-accent/10 text-accent' : 'text-text-muted hover:text-text-primary'
           }`}
         >
-          文字替换
-        </button>
+          {editorUiTextV1(getLang(), 'FindReplacePanel_6e794874')}</button>
         <button
           disabled={busy} onClick={() => setPanelMode('entity')}
           className={`rounded-t-md px-3 py-1.5 text-xs ${
             panelMode === 'entity' ? 'bg-accent/10 text-accent' : 'text-text-muted hover:text-text-primary'
           }`}
         >
-          智能实体改名
-        </button>
-        <button disabled={busy} onClick={() => setPanelMode('settings')} className={`rounded-t-md px-3 py-1.5 text-xs ${panelMode === 'settings' ? 'bg-accent/10 text-accent' : 'text-text-muted'}`}>跨设定字段</button>
+          {editorUiTextV1(getLang(), 'FindReplacePanel_c232f220')}</button>
+        <button disabled={busy} onClick={() => setPanelMode('settings')} className={`rounded-t-md px-3 py-1.5 text-xs ${panelMode === 'settings' ? 'bg-accent/10 text-accent' : 'text-text-muted'}`}>{editorUiTextV1(getLang(), 'FindReplacePanel_4dfef427')}</button>
       </div>
 
       {panelMode === 'settings' ? <RegisteredTextReplacePanel key={`${projectId}:${worldGroupId}`} projectId={projectId} worldGroupId={worldGroupId} onEntityRename={() => setPanelMode('entity')} /> : panelMode === 'entity' ? (
@@ -275,21 +281,21 @@ export default function FindReplacePanel({
         <div className="space-y-3">
           <div className="grid gap-2 md:grid-cols-2">
             <label className="space-y-1">
-              <span className="text-[11px] text-text-muted">查找</span>
+              <span className="text-[11px] text-text-muted">{editorUiTextV1(getLang(), 'FindReplacePanel_3003318e')}</span>
               <input
                 ref={queryInputRef}
                 value={query}
                 onChange={event => { setQuery(event.target.value); setSelected(null) }}
-                placeholder="输入要查找的文字"
+                placeholder={editorUiTextV1(getLang(), 'FindReplacePanel_4152c6e2')}
                 className="w-full rounded-md border border-border bg-bg-base px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-[11px] text-text-muted">替换为</span>
+              <span className="text-[11px] text-text-muted">{editorUiTextV1(getLang(), 'FindReplacePanel_7d37f059')}</span>
               <input
                 value={replacement}
                 onChange={event => setReplacement(event.target.value)}
-                placeholder="留空表示删除命中文字"
+                placeholder={editorUiTextV1(getLang(), 'FindReplacePanel_9d2d59dc')}
                 className="w-full rounded-md border border-border bg-bg-base px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
               />
             </label>
@@ -298,24 +304,19 @@ export default function FindReplacePanel({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-base px-2 py-1 text-text-secondary">
               <input type="radio" checked={scope === 'chapter'} onChange={() => { setScope('chapter'); setSelected(null) }} />
-              单章
-            </label>
+              {editorUiTextV1(getLang(), 'FindReplacePanel_c56b1354')}</label>
             <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-base px-2 py-1 text-text-secondary">
               <input type="radio" checked={scope === 'book'} onChange={() => { setScope('book'); setSelected(null) }} />
-              全书
-            </label>
+              {editorUiTextV1(getLang(), 'FindReplacePanel_51afffdd')}</label>
             <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-base px-2 py-1 text-text-secondary">
               <input type="checkbox" checked={wholeWord} onChange={event => { setWholeWord(event.target.checked); setSelected(null) }} />
-              全字匹配
-            </label>
+              {editorUiTextV1(getLang(), 'FindReplacePanel_9e51de68')}</label>
             <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-base px-2 py-1 text-text-secondary">
               <input type="checkbox" checked={caseSensitive} onChange={event => { setCaseSensitive(event.target.checked); setSelected(null) }} />
-              大小写敏感
-            </label>
+              {editorUiTextV1(getLang(), 'FindReplacePanel_ff14d802')}</label>
             <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-base px-2 py-1 text-text-secondary">
               <input type="checkbox" checked={useRegex} onChange={event => { setUseRegex(event.target.checked); setSelected(null) }} />
-              正则
-            </label>
+              {editorUiTextV1(getLang(), 'FindReplacePanel_75b304aa')}</label>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -324,30 +325,26 @@ export default function FindReplacePanel({
               disabled={busy || !totalMatches}
               className="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-elevated px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary disabled:opacity-50"
             >
-              <Replace className="h-3.5 w-3.5" /> 替换单处
-            </button>
+              <Replace className="h-3.5 w-3.5" /> {editorUiTextV1(getLang(), 'FindReplacePanel_51ccc67f')}</button>
             <button
               onClick={() => void applyReplace('chapter')}
               disabled={busy || !totalMatches}
               className="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-elevated px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary disabled:opacity-50"
             >
-              <Replace className="h-3.5 w-3.5" /> 本章全部
-            </button>
+              <Replace className="h-3.5 w-3.5" /> {editorUiTextV1(getLang(), 'FindReplacePanel_7a1bcac4')}</button>
             <button
               onClick={() => void applyReplace('book')}
               disabled={busy || !totalMatches}
               className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-50"
             >
-              <ShieldCheck className="h-3.5 w-3.5" /> 全书替换
-            </button>
+              <ShieldCheck className="h-3.5 w-3.5" /> {editorUiTextV1(getLang(), 'FindReplacePanel_6b8181bc')}</button>
             {undoPatch && (
               <button
                 onClick={() => void handleUndo()}
                 disabled={busy}
                 className="inline-flex items-center gap-1.5 rounded-md border border-warning/40 bg-warning/10 px-3 py-1.5 text-xs text-warning hover:bg-warning/20 disabled:opacity-50"
               >
-                <RotateCcw className="h-3.5 w-3.5" /> 撤销上次替换
-              </button>
+                <RotateCcw className="h-3.5 w-3.5" /> {editorUiTextV1(getLang(), 'FindReplacePanel_a67f5bc6')}</button>
             )}
           </div>
         </div>
@@ -355,15 +352,14 @@ export default function FindReplacePanel({
         <aside className="rounded-lg border border-border bg-bg-base p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1 text-xs font-medium text-text-secondary">
-              <Search className="h-3.5 w-3.5" /> 命中
-            </span>
+              <Search className="h-3.5 w-3.5" /> {editorUiTextV1(getLang(), 'FindReplacePanel_393df9bb')}</span>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => selectFlatOccurrence(-1)}
                 disabled={!flatOccurrences.length}
                 className="rounded border border-border bg-bg-surface p-1 text-text-muted hover:text-text-primary disabled:opacity-40"
-                title="上一处"
-                aria-label="上一处命中"
+                title={editorUiTextV1(getLang(), 'FindReplacePanel_b7e4aa2f')}
+                aria-label={editorUiTextV1(getLang(), 'FindReplacePanel_2954af4f')}
               >
                 <ChevronLeft className="h-3 w-3" />
               </button>
@@ -371,17 +367,17 @@ export default function FindReplacePanel({
                 onClick={() => selectFlatOccurrence(1)}
                 disabled={!flatOccurrences.length}
                 className="rounded border border-border bg-bg-surface p-1 text-text-muted hover:text-text-primary disabled:opacity-40"
-                title="下一处"
-                aria-label="下一处命中"
+                title={editorUiTextV1(getLang(), 'FindReplacePanel_72ac8841')}
+                aria-label={editorUiTextV1(getLang(), 'FindReplacePanel_f998c74a')}
               >
                 <ChevronRight className="h-3 w-3" />
               </button>
-              <span className="text-[11px] text-text-muted">{totalMatches} 处 / {affectedChapters} 章</span>
+              <span className="text-[11px] text-text-muted">{totalMatches} {editorUiTextV1(getLang(), 'FindReplacePanel_ec8ba123')}{affectedChapters} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_7b5a5d75')}</span>
             </div>
           </div>
           <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
-            {!query.trim() && <p className="py-8 text-center text-xs text-text-muted">输入查找内容后显示命中。</p>}
-            {query.trim() && !totalMatches && <p className="py-8 text-center text-xs text-text-muted">没有命中。</p>}
+            {!query.trim() && <p className="py-8 text-center text-xs text-text-muted">{editorUiTextV1(getLang(), 'FindReplacePanel_481a51c2')}</p>}
+            {query.trim() && !totalMatches && <p className="py-8 text-center text-xs text-text-muted">{editorUiTextV1(getLang(), 'FindReplacePanel_a47d4866')}</p>}
             {matches.map(match => (
               <div key={match.chapterId} className="space-y-1">
                 <button
@@ -390,8 +386,7 @@ export default function FindReplacePanel({
                   }}
                   className="w-full truncate text-left text-[11px] font-medium text-accent hover:underline"
                 >
-                  {match.title} · {match.count} 处
-                </button>
+                  {chapterMatchTitle(match, editorDisplayLocale)} · {match.count} {editorUiTextV1(getLang(), 'FindReplacePanel_34ee554a')}</button>
                 {match.occurrences.slice(0, 5).map(occurrence => {
                   const active = activeSelected?.chapterId === match.chapterId && activeSelected.occurrenceIndex === occurrence.occurrenceIndex
                   return (
@@ -407,20 +402,19 @@ export default function FindReplacePanel({
                           : 'border-border bg-bg-surface text-text-muted hover:text-text-secondary'
                       }`}
                     >
-                      {occurrence.snippet || occurrence.matchText || '命中'}
+                      {occurrence.snippet || occurrence.matchText || editorUiTextV1(getLang(), 'FindReplacePanel_393df9bb')}
                     </button>
                   )
                 })}
                 {match.occurrences.length > 5 && (
-                  <p className="text-[10px] text-text-muted">另有 {match.occurrences.length - 5} 处命中。</p>
+                  <p className="text-[10px] text-text-muted">{editorUiTextV1(getLang(), 'FindReplacePanel_268ec690')}{match.occurrences.length - 5} {editorUiTextV1(getLang(), 'FindReplacePanel_808a9aea')}</p>
                 )}
               </div>
             ))}
           </div>
           {selectedChapterMatch && (
             <p className="mt-2 border-t border-border pt-2 text-[10px] text-text-muted">
-              已选: {selectedChapterMatch.title} 第 {(activeSelected?.occurrenceIndex ?? 0) + 1} 处
-            </p>
+              {editorUiTextV1(getLang(), 'FindReplacePanel_4db077f2')}{chapterMatchTitle(selectedChapterMatch, editorDisplayLocale)} {editorUiTextV1(getLang(), 'FindReplacePanel_af50a0fe')}{(activeSelected?.occurrenceIndex ?? 0) + 1} {editorUiTextV1(getLang(), 'FindReplacePanel_34ee554a')}</p>
           )}
         </aside>
       </div>

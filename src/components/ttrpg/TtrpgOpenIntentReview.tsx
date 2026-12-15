@@ -1,3 +1,10 @@
+import { tableDisplay } from '../../i18n/ttrpg-table-view'
+import { creativeIssueText } from '../../i18n/creative-issues'
+import { useTranslation } from '../../i18n'
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TtrpgOpenIntentCandidateV1 } from '../../lib/ttrpg/open-intent-candidate'
 import { readTtrpgOpenTableIntentReviewV2, clarifyTtrpgOpenTableCandidateV2, acceptTtrpgOpenTableCandidateV1,
@@ -13,11 +20,16 @@ type Props = {
 }
 export default function TtrpgOpenIntentReview(props: Props) {
   const { input,candidate } = props
-  if (candidate.viewerKey !== input.viewerKey || candidate.productRuntimeSessionId !== input.sessionId) return <p>身份或团局已变化，请重新读取行动建议。</p>
+  if (candidate.viewerKey !== input.viewerKey || candidate.productRuntimeSessionId !== input.sessionId) return <p><SfProjectMessage id="/source_f9f1de5cf1103e82443aef42" /></p>
   return <TtrpgOpenIntentReviewBody key={JSON.stringify([input.scope,input.sessionId,input.viewerKey,candidate.runId,candidate.requestKey,candidate.candidateHash])} {...props} />
 }
 function TtrpgOpenIntentReviewBody(props: Props) {
-  const [review,setReview] = useState<Review | null>(null),[error,setError] = useState(''),[editing,setEditing] = useState(false)
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+  const { lang } = useTranslation()
+  const sfProjectCopy = useSfProjectCopy()
+
+  const [review,setReview] = useState<Review | null>(null),[error,setError] = useSfProjectMessageState(''),[editing,setEditing] = useState(false)
   const [goal,setGoal] = useState(''),[outcome,setOutcome] = useState(''),[selected,setSelected] = useState(''),[target,setTarget] = useState(''),[discoveryKey,setDiscoveryKey] = useState('')
   const [bindings,setBindings] = useState<Record<string,string>>({}),[discoveryBindings,setDiscoveryBindings] = useState<Record<string,string>>({})
   const alive = useRef(true),generation = useRef(0),submitting = useRef(false)
@@ -38,13 +50,13 @@ function TtrpgOpenIntentReviewBody(props: Props) {
       setDiscoveryKey(discovery?.key ?? '')
       setBindings(Object.fromEntries((rule?.parameters ?? []).map(p => [p.key,JSON.stringify(value.request?.effectBindings[p.templateKey]?.[p.parameterKey] ?? null)])))
       setDiscoveryBindings(Object.fromEntries((discovery?.parameters ?? []).map(p => [p.key,JSON.stringify(saved?.effectBindings[p.templateKey]?.[p.parameterKey] ?? null)])))
-    } catch (cause) { if (alive.current && generation.current === token) setError(cause instanceof Error ? cause.message : String(cause)) }
-  },[projectId,worldId,workId,sessionId,viewerKey,runId,requestKey,candidateHash,ready,candidate.intent])
+    } catch (cause) { if (alive.current && generation.current === token) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
+  },[projectId, worldId, workId, sessionId, viewerKey, runId, requestKey, candidateHash, ready, candidate.intent, setError])
   useEffect(() => { alive.current = true;void load();return () => { alive.current = false } },[load,props.sequence])
   const rule = review?.catalog.rules.find(r => key(r) === selected),paths = review?.catalog.discoveries.filter(d => d.route === rule?.route && d.ruleKey === rule.ruleKey) ?? []
   const discovery = paths.find(d => d.key === discoveryKey),form = !!review?.canClarify && (editing || !review.canConfirm)
   const savedRule = review?.catalog.rules.find(r => (r.interactionKey ?? r.ruleKey) === review.selection?.method)
-  const savedTarget = review?.request ? savedRule?.targets.find(t => t.key === review.request!.targetKey)?.name : null
+  const savedTarget = review?.request ? savedRule?.targets.map(row => tableDisplay(row, lang)).find(t => t.key === review.request!.targetKey)?.name : null
   const savedDiscovery = review?.request?.discovery ? review.catalog.discoveries.find(d => d.situationKey === review.request!.discovery!.situationKey
     && d.evidenceRef === review.request!.discovery!.evidenceRef && d.interventionPointKey === review.request!.discovery!.interventionPointKey) : null
   const fieldsReady = (!discoveryKey || Boolean(discovery?.available)) && (rule?.parameters ?? []).every(p => !p.required || bindings[p.key] && bindings[p.key] !== 'null')
@@ -58,37 +70,37 @@ function TtrpgOpenIntentReviewBody(props: Props) {
     if (submitting.current || busy) return
     submitting.current = true
     void props.perform(async () => { await job() }).catch(cause => {
-      if (alive.current) setError(cause instanceof Error ? cause.message : String(cause))
+      if (alive.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }).finally(() => { submitting.current = false })
   }
   const source = { ...props.input,runId,requestKey,candidateHash }
   return <div data-testid="ttrpg-open-intent-review">
-    <p>{candidate.intent?.goal}</p><p>原建议的方法：{candidate.intent?.method ?? '待澄清'}</p>
-    {error && <p role="alert">{error}<button disabled={busy} onClick={() => { void load() }}>重新核对这份意图</button></p>}
-    {ready && !review && !error && <p>正在核对行动方式与确认范围…</p>}
-    {review?.message && <p role="status">{review.message}</p>}
-    {review?.selection && <div aria-label="已保存的人工澄清"><p>已保存人工补充 {review.attempts}/3：{review.selection.goal}</p>
-      <p>补充的方法：{savedRule?.label ?? '尚未确定'}；行动对象：{savedTarget ?? '尚未确定'}。</p>
-      {savedRule?.parameters.map((p,i) => <p key={p.key}>已保存的行动后果对象 {i + 1}：{p.options.find(o => o.key === review.request?.effectBindings[p.templateKey]?.[p.parameterKey])?.name ?? '不绑定'}</p>)}
-      {savedDiscovery && <p>已保存的线索检查：{savedDiscovery.label}</p>}
-      {savedDiscovery?.parameters.map((p,i) => <p key={p.key}>已保存的线索后果对象 {i + 1}：{p.options.find(o => o.key === review.request?.discovery?.effectBindings[p.templateKey]?.[p.parameterKey])?.name ?? '不绑定'}</p>)}
-      {review.selection.requestedOutcome && <p>补充的期望结果：{review.selection.requestedOutcome}</p>}
-      <p>下一步仍需核对并确认本次行动的风险。</p></div>}
-    {form && <fieldset disabled={busy} className="grid gap-3" aria-label="补充行动意图">
-      <p>补充这次要做什么，并从共同可见的规则和对象中选择。保存补充不会调用模型或执行行动。</p>
-      <label>补充后的行动说明<textarea aria-label="补充后的行动说明" value={goal} onChange={e => setGoal(e.target.value)} /></label>
-      <label>补充行动规则<select aria-label="补充行动规则" value={selected} onChange={e => {
+    <p>{candidate.intent?.goal}</p><p><SfProjectMessage id="/source_d78c34b5a3949a51b43db084" params={{p0: (candidate.intent?.method ?? getSfHelperCopy().text("/source_489b508f943cd9eaa593efcd"))}} /></p>
+    {error && <p role="alert">{error}<button disabled={busy} onClick={() => { void load() }}><SfProjectMessage id="/source_20b0816e4ac35295521d7ec1" /></button></p>}
+    {ready && !review && !error && <p><SfProjectMessage id="/source_c86d6b6cfb6e25853b68a325" /></p>}
+    {review?.message && <p role="status">{tableDisplay(review, lang).message}</p>}
+    {review?.selection && <div aria-label={sfProjectCopy.text("/source_212f033fc585319c4e2b8578")}><p><SfProjectMessage id="/source_c294af346974e06f934de0e8" params={{p0: (review.attempts), p1: (review.selection.goal)}} /></p>
+      <p><SfProjectMessage id="/source_2704f09ffb09d04a6fb9bbec" params={{p0: (savedRule?.label ?? getSfHelperCopy().text("/source_4eaf22504838495ccb437302")), p1: (savedTarget ?? getSfHelperCopy().text("/source_4eaf22504838495ccb437302"))}} /></p>
+      {savedRule?.parameters.map((p,i) => <p key={p.key}><SfProjectMessage id="/source_87d1b4f60c90241ab43fa541" params={{p0: (i + 1), p1: (p.options.map(row => tableDisplay(row, lang)).find(o => o.key === review.request?.effectBindings[p.templateKey]?.[p.parameterKey])?.name ?? getSfHelperCopy().text("/source_826c1583fa1de479c3444f16"))}} /></p>)}
+      {savedDiscovery && <p><SfProjectMessage id="/source_52d6163b2d905359ba3a9ef8" params={{p0: (tableDisplay(savedDiscovery, lang).label)}} /></p>}
+      {savedDiscovery?.parameters.map((p,i) => <p key={p.key}><SfProjectMessage id="/source_5780e62b266f0b398a5c67fe" params={{p0: (i + 1), p1: (p.options.map(row => tableDisplay(row, lang)).find(o => o.key === review.request?.discovery?.effectBindings[p.templateKey]?.[p.parameterKey])?.name ?? getSfHelperCopy().text("/source_826c1583fa1de479c3444f16"))}} /></p>)}
+      {review.selection.requestedOutcome && <p><SfProjectMessage id="/source_d5e8bad43203153ef33ea713" params={{p0: (review.selection.requestedOutcome)}} /></p>}
+      <p><SfProjectMessage id="/source_6db83dfca7ffe5f277076d8d" /></p></div>}
+    {form && <fieldset disabled={busy} className="grid gap-3" aria-label={sfProjectCopy.text("/source_ebf78266b67baabc900092a9")}>
+      <p><SfProjectMessage id="/source_330752ca4a5a9d051f72b037" /></p>
+      <label><SfProjectMessage id="/source_509c4350b257419ee931d7ae" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_659f575c4a863688734c06e9")} value={goal} onChange={e => setGoal(e.target.value)} />)}} /></label>
+      <label><SfProjectMessage id="/source_e4c188af94e46f1911bc5ac3" params={{p0: (<select aria-label={sfProjectCopy.text("/source_f846587f7a886264941d21cd")} value={selected} onChange={e => {
         setSelected(e.target.value);setBindings({});setDiscoveryKey('');setDiscoveryBindings({})
         const next = review.catalog.rules.find(r => key(r) === e.target.value);setTarget(next?.targets.length === 1 ? JSON.stringify(next.targets[0].key) : '')
-      }}><option value="">尚未确定</option>{review.catalog.rules.map(r => <option key={key(r)} value={key(r)} disabled={!r.available}>{r.label}{!r.available ? '（当前不可用）' : ''}</option>)}</select></label>
-      {rule && <><p>耗时：{rule.timeCostWorldTurns} 个世界轮次。保存补充不会推进时间。</p>
-        <label>补充行动对象<select aria-label="补充行动对象" value={target} onChange={e => setTarget(e.target.value)}><option value="">尚未确定</option>{rule.targets.map(t => <option key={JSON.stringify(t.key)} value={JSON.stringify(t.key)}>{t.name}</option>)}</select></label>
-        {!rule.targets.length && <p>当前没有可识别的行动对象，可改选不需要其他对象的方式。</p>}
-        {rule.parameters.map((p,i) => <label key={p.key}>补充行动后果对象 {i + 1}<select aria-label={`补充行动后果对象 ${i + 1}`} value={bindings[p.key] ?? (p.required ? '' : 'null')} onChange={e => setBindings(v => ({ ...v,[p.key]: e.target.value }))}><option value="">选择对象</option>{!p.required && <option value="null">不绑定</option>}{p.options.map(o => <option key={o.key} value={JSON.stringify(o.key)}>{o.name}</option>)}</select></label>)}
-        {paths.length > 0 && <label>补充检查线索<select aria-label="补充检查线索" value={discoveryKey} onChange={e => { setDiscoveryKey(e.target.value);setDiscoveryBindings({}) }}><option value="">本次不进行线索发现</option>{paths.map(d => <option key={d.key} value={d.key} disabled={!d.available}>{d.label}{!d.available ? '（需作者修订）' : ''}</option>)}</select></label>}
-        {discovery?.parameters.map((p,i) => <label key={p.key}>补充线索后果对象 {i + 1}<select aria-label={`补充线索后果对象 ${i + 1}`} value={discoveryBindings[p.key] ?? (p.required ? '' : 'null')} onChange={e => setDiscoveryBindings(v => ({ ...v,[p.key]: e.target.value }))}><option value="">选择对象</option>{!p.required && <option value="null">不绑定</option>}{p.options.map(o => <option key={o.key} value={JSON.stringify(o.key)}>{o.name}</option>)}</select></label>)}
+      }}><option value=""><SfProjectMessage id="/source_4eaf22504838495ccb437302" /></option>{review.catalog.rules.map(r => <option key={key(r)} value={key(r)} disabled={!r.available}>{r.label}{!r.available ? <SfProjectMessage2 id="/source_ed66e05136912bd4b424aa2e" /> : ''}</option>)}</select>)}} /></label>
+      {rule && <><p><SfProjectMessage id="/source_5789709a2e80dfcf46b62381" params={{p0: (rule.timeCostWorldTurns)}} /></p>
+        <label><SfProjectMessage id="/source_6622fc152259b8b549382861" params={{p0: (<select aria-label={sfProjectCopy.text("/source_2ac1160aed153c43c26d6640")} value={target} onChange={e => setTarget(e.target.value)}><option value=""><SfProjectMessage id="/source_4eaf22504838495ccb437302" /></option>{rule.targets.map(t => <option key={JSON.stringify(t.key)} value={JSON.stringify(t.key)}>{tableDisplay(t, lang).name}</option>)}</select>)}} /></label>
+        {!rule.targets.length && <p><SfProjectMessage id="/source_fad7cb38100fe66cdc72958c" /></p>}
+        {rule.parameters.map((p,i) => <label key={p.key}><SfProjectMessage id="/source_5f57f7555f1b3fd3a80b3018" params={{p0: (i + 1), p1: (<select aria-label={sfProjectCopy2.text("/source_da405f944b7882f9ab1d5d3d", {p0: (`${(i + 1)}`)})} value={bindings[p.key] ?? (p.required ? '' : 'null')} onChange={e => setBindings(v => ({ ...v,[p.key]: e.target.value }))}><option value=""><SfProjectMessage id="/source_642daf2b845893ee622f19bf" /></option>{!p.required && <option value="null"><SfProjectMessage id="/source_826c1583fa1de479c3444f16" /></option>}{p.options.map(o => <option key={o.key} value={JSON.stringify(o.key)}>{tableDisplay(o, lang).name}</option>)}</select>)}} /></label>)}
+        {paths.length > 0 && <label><SfProjectMessage id="/source_3d748bca710bed83eb3f8c5d" params={{p0: (<select aria-label={sfProjectCopy.text("/source_930a83e2e27757d54aed7881")} value={discoveryKey} onChange={e => { setDiscoveryKey(e.target.value);setDiscoveryBindings({}) }}><option value=""><SfProjectMessage id="/source_9751125b0621ec07b1680a12" /></option>{paths.map(d => <option key={d.key} value={d.key} disabled={!d.available}>{tableDisplay(d, lang).label}{!d.available ? <SfProjectMessage2 id="/source_28e32309fd3fcb47b6232071" /> : ''}</option>)}</select>)}} /></label>}
+        {discovery?.parameters.map((p,i) => <label key={p.key}><SfProjectMessage id="/source_bd669e83fdb27bbec3b7785f" params={{p0: (i + 1), p1: (<select aria-label={sfProjectCopy2.text("/source_67e51904678cc4cc433bca46", {p0: (`${(i + 1)}`)})} value={discoveryBindings[p.key] ?? (p.required ? '' : 'null')} onChange={e => setDiscoveryBindings(v => ({ ...v,[p.key]: e.target.value }))}><option value=""><SfProjectMessage id="/source_642daf2b845893ee622f19bf" /></option>{!p.required && <option value="null"><SfProjectMessage id="/source_826c1583fa1de479c3444f16" /></option>}{p.options.map(o => <option key={o.key} value={JSON.stringify(o.key)}>{tableDisplay(o, lang).name}</option>)}</select>)}} /></label>)}
       </>}
-      <label>补充后的期望结果<textarea aria-label="补充后的期望结果" value={outcome} onChange={e => setOutcome(e.target.value)} /></label>
+      <label><SfProjectMessage id="/source_cd5a4a0897bbd795db7ead36" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_67a7bae052f4b6eb56e681b7")} value={outcome} onChange={e => setOutcome(e.target.value)} />)}} /></label>
       <button disabled={!goal.trim() || !fieldsReady} onClick={() => action(async () => {
         if (discoveryKey && !discovery?.available) return
         const chosenTarget: unknown = target ? JSON.parse(target) : null
@@ -96,14 +108,14 @@ function TtrpgOpenIntentReviewBody(props: Props) {
           selection: { goal,method: rule ? rule.interactionKey ?? rule.ruleKey : null,targetRefs: typeof chosenTarget === 'string' ? [chosenTarget] : [],requestedOutcome: outcome.trim() ? outcome : null },
           effectBindings: makeBindings(rule?.templateKeys ?? [],rule?.parameters ?? [],bindings),
           ...(discovery ? { discovery: { situationKey: discovery.situationKey,evidenceRef: discovery.evidenceRef,interventionPointKey: discovery.interventionPointKey,effectBindings: makeBindings(discovery.templateKeys,discovery.parameters,discoveryBindings) } } : {}) })
-      })}>保存补充并重新核对</button>
+      })}><SfProjectMessage id="/source_c9457fe02d2c0e5bb2639eda" /></button>
     </fieldset>}
     {review?.canConfirm && !editing && <button disabled={busy} onClick={() => action(() => acceptTtrpgOpenTableCandidateV1({ ...source,kind: 'intent',
-      ...(review.clarificationHash ? { clarificationHash: review.clarificationHash } : {}) }))}>确认这份行动意图</button>}
-    {review?.canConfirm && review.canClarify && !editing && <button disabled={busy} onClick={() => setEditing(true)}>继续补充或修改</button>}
-    {editing && <button disabled={busy} onClick={() => setEditing(false)}>取消本次编辑，保留已保存的补充</button>}
-    {review && review.attempts === 3 && !review.canClarify && <p>本线程已补充三次，记录会保留；不能重置次数继续追问。</p>}
-    {!ready && <><p>这份结果需要修订，尚不能执行；原始响应已经保留。</p>{candidate.artifact.issues.filter(i => i.disposition === 'blocking').map(i => <p key={`${i.code}:${i.path}`} role="alert">{i.message}</p>)}</>}
-    <button disabled={busy} onClick={() => action(() => rejectTtrpgOpenTableIntentV1(source))}>放弃这份行动建议</button>
+      ...(review.clarificationHash ? { clarificationHash: review.clarificationHash } : {}) }))}><SfProjectMessage id="/source_d0b2ba6b1aa556e56c7eb62f" /></button>}
+    {review?.canConfirm && review.canClarify && !editing && <button disabled={busy} onClick={() => setEditing(true)}><SfProjectMessage id="/source_811f9422ddcad4eebe1a95ff" /></button>}
+    {editing && <button disabled={busy} onClick={() => setEditing(false)}><SfProjectMessage id="/source_9ece3eb493b55c33a3f4586e" /></button>}
+    {review && review.attempts === 3 && !review.canClarify && <p><SfProjectMessage id="/source_1c992a33004e0578237ba9e9" /></p>}
+    {!ready && <><p><SfProjectMessage id="/source_e5a4e274ce9ecef409b22a9f" /></p>{candidate.artifact.issues.filter(i => i.disposition === 'blocking').map(i => <p key={`${i.code}:${i.path}`} role="alert">{creativeIssueText(lang, i)}</p>)}</>}
+    <button disabled={busy} onClick={() => action(() => rejectTtrpgOpenTableIntentV1(source))}><SfProjectMessage id="/source_5c8c05285c96e0a83811ad89" /></button>
   </div>
 }

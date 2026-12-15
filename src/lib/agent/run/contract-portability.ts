@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { AgentRunContract } from '../../types'
 import { parseAgentRunContract } from './contract'
 import { canonicalStringify, hashCanonicalValue } from './hash'
@@ -10,16 +13,16 @@ export interface PortableContractResultV1 {
 
 type IdMaps = ReadonlyMap<string, ReadonlyMap<number, number>>
 
-function fail(message: string): never {
-  throw new Error(`[agent-run-portability] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_1c69d298daab53bf4c4b6ccc", `[agent-run-portability] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function parseContractJson(contractJson: unknown): AgentRunContract {
-  if (typeof contractJson !== 'string') fail('contractJson 不是字符串')
+  if (typeof contractJson !== 'string') fail(new SfProjectCopyText("/source_950017a9d4a6f7da8502fbf9",'contractJson 不是字符串'))
   try {
     return parseAgentRunContract(JSON.parse(contractJson))
   } catch (error) {
-    fail(error instanceof Error ? error.message : 'contractJson 无法解析')
+    fail(error instanceof Error ? error.message : new SfForwardedCopy("/source_6e095a0a97f4cbfc7403e13f",'contractJson 无法解析'))
   }
 }
 
@@ -29,7 +32,7 @@ function portableId(
   idMaps: IdMaps,
 ): number {
   const mapped = idMaps.get(table)?.get(value)
-  if (mapped == null) fail(`${table} 本地主键 ${value} 不在项目导出快照中`)
+  if (mapped == null) fail(((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_df3ac6f445b0acc6b299b6f0",`${sfDetailP0} 本地主键 ${sfDetailP1} 不在项目导出快照中`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(table),sfCopyParameter(value)))
   return mapped + 1
 }
 
@@ -39,13 +42,13 @@ function reboundId(
   idMaps: IdMaps,
 ): number {
   const mapped = idMaps.get(table)?.get(value - 1)
-  if (mapped == null) fail(`${table} 便携编号 ${value} 无法映射到导入项目`)
+  if (mapped == null) fail(((sfDetailP02,sfDetailP12)=>new SfProjectCopyText("/source_60f37dbb0acb1eaf1f19713b",`${sfDetailP02} 便携编号 ${sfDetailP12} 无法映射到导入项目`,{p0:sfDetailP02,p1:sfDetailP12}))(sfCopyParameter(table),sfCopyParameter(value)))
   return mapped
 }
 
 async function assertHash(contract: AgentRunContract, expectedHash: unknown): Promise<void> {
   if (typeof expectedHash !== 'string' || await hashCanonicalValue(contract) !== expectedHash) {
-    fail('contractHash 与 contractJson 不一致')
+    fail(new SfProjectCopyText("/source_df7259d863a45c84378faa00",'contractHash 与 contractJson 不一致'))
   }
 }
 
@@ -113,7 +116,7 @@ export async function rebindPortableAgentRunContractV1(input: {
 }): Promise<PortableContractResultV1> {
   const portable = parseContractJson(input.contractJson)
   await assertHash(portable, input.contractHash)
-  if (portable.scope.projectId !== 1) fail('便携 RunContract.projectId 必须为逻辑根 1')
+  if (portable.scope.projectId !== 1) fail(new SfProjectCopyText("/source_a404c789e68496ae3786d793",'便携 RunContract.projectId 必须为逻辑根 1'))
   const contract = parseAgentRunContract({
     ...portable,
     ...(portable.ownership ? {

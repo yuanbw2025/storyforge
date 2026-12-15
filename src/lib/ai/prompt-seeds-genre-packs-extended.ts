@@ -12,7 +12,7 @@ import { VOLUME_OUTLINE_PARAMETERS } from './prompt-seed-params'
 
 const XUANHUAN: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-xuanhuan-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '玄幻包-章节正文', description: '宏大世界观、天赋体系、热血升级。',
     genres: ['xuanhuan'],
     systemPrompt: `你是一位精通玄幻爽文的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -54,7 +54,7 @@ const XUANHUAN: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system', moduleKey: 'outline.volume', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-xuanhuan-outline.volume', moduleKey: 'outline.volume', promptType: 'generate',
     name: '玄幻包-卷级大纲', description: '境界体系驱动的卷级结构。',
     genres: ['xuanhuan'],
     systemPrompt: `你是玄幻大纲策划师。玄幻的卷以"地图切换+境界突破"为节奏骨架。
@@ -98,7 +98,7 @@ const XUANHUAN: PromptSeed[] = [
 
 const WUXIA: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-wuxia-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '武侠包-章节正文', description: '江湖恩怨、侠义精神、门派纷争。',
     genres: ['wuxia'],
     systemPrompt: `你是一位浸润武侠数十年的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -138,7 +138,7 @@ const WUXIA: PromptSeed[] = [
 
 const DUSHI: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-dushi-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '都市包-章节正文', description: '现代都市背景、职场/商战/生活。',
     genres: ['dushi'],
     systemPrompt: `你是一位擅长都市题材的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -178,7 +178,7 @@ const DUSHI: PromptSeed[] = [
 
 const LISHI: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-lishi-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '历史包-章节正文', description: '历史背景、朝堂权谋、架空或考据。含史实标注机制。',
     genres: ['lishi'],
     systemPrompt: `你是一位精通中国历史叙事的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -227,7 +227,7 @@ const LISHI: PromptSeed[] = [
     isActive: false,
   },
   {
-    scope: 'system', moduleKey: 'outline.volume', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-lishi-outline.volume', moduleKey: 'outline.volume', promptType: 'generate',
     name: '历史包-卷大纲', description: '历史题材卷级大纲，含史实风险提示。',
     genres: ['lishi'],
     systemPrompt: `你是一位历史小说的大纲策划师。请为全书设计卷级大纲。
@@ -275,7 +275,7 @@ const LISHI: PromptSeed[] = [
 
 const SCIFI: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-scifi-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '科幻包-章节正文', description: '科学设定、未来社会、星际探索。',
     genres: ['scifi'],
     systemPrompt: `你是一位硬核科幻作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -315,7 +315,7 @@ const SCIFI: PromptSeed[] = [
 
 const MOSHI: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-moshi-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '末世包-章节正文', description: '末日求生、人性考验、废土探索。',
     genres: ['moshi'],
     systemPrompt: `你是一位擅长末世废土的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -355,7 +355,7 @@ const MOSHI: PromptSeed[] = [
 
 const CHUANYUE: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-chuanyue-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '穿越包-章节正文', description: '穿越时空、先知优势、改变命运。',
     genres: ['chuanyue'],
     systemPrompt: `你是一位精通穿越题材的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -395,7 +395,7 @@ const CHUANYUE: PromptSeed[] = [
 
 const CHONGSHENG: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-chongsheng-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '重生包-章节正文', description: '重回过去、弥补遗憾、逆转人生。',
     genres: ['chongsheng'],
     systemPrompt: `你是一位精通重生题材的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -435,7 +435,7 @@ const CHONGSHENG: PromptSeed[] = [
 
 const XITONG: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-xitong-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '系统流包-章节正文', description: '获得系统辅助、任务升级、数值成长。',
     genres: ['xitong'],
     systemPrompt: `你是一位精通系统流的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -476,7 +476,7 @@ const XITONG: PromptSeed[] = [
 
 const WUXIAN: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-wuxian-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '无限流包-章节正文', description: '穿越副本、团队协作、生存挑战。',
     genres: ['wuxian'],
     systemPrompt: `你是一位精通无限流的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -516,7 +516,7 @@ const WUXIAN: PromptSeed[] = [
 
 const CYBERPUNK: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-cyberpunk-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '赛博朋克包-章节正文', description: '高科技低生活、义体改造、公司阴谋。',
     genres: ['cyberpunk'],
     systemPrompt: `你是一位赛博朋克风格的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -556,7 +556,7 @@ const CYBERPUNK: PromptSeed[] = [
 
 const CTHULHU: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-cthulhu-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '克苏鲁包-章节正文', description: '未知恐惧、理智崩溃、不可名状之物。',
     genres: ['cthulhu'],
     systemPrompt: `你是一位克苏鲁/宇宙恐怖风格的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -597,7 +597,7 @@ const CTHULHU: PromptSeed[] = [
 
 const ZHONGTIAN: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-zhongtian-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '种田包-章节正文', description: '经营建设、发展壮大、慢节奏成长。',
     genres: ['zhongtian'],
     systemPrompt: `你是一位擅长种田经营文的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -638,7 +638,7 @@ const ZHONGTIAN: PromptSeed[] = [
 
 const ZHENGBA: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-zhengba-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '争霸包-章节正文', description: '权谋争斗、势力扩张、天下争霸。',
     genres: ['zhengba'],
     systemPrompt: `你是一位精通争霸题材的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -678,7 +678,7 @@ const ZHENGBA: PromptSeed[] = [
 
 const XIFAN: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-xifan-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '西幻包-章节正文', description: '魔法世界、种族纷争、史诗冒险。',
     genres: ['xifan'],
     systemPrompt: `你是一位精通西方奇幻的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。
@@ -718,7 +718,7 @@ const XIFAN: PromptSeed[] = [
 
 const YOUXI: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'chapter.content', promptType: 'generate',
+    scope: 'system', assetId: 'SF-GENRE-EXTENDED-youxi-chapter.content', moduleKey: 'chapter.content', promptType: 'generate',
     name: '游戏包-章节正文', description: '游戏世界、副本挑战、竞技对抗。',
     genres: ['youxi'],
     systemPrompt: `你是一位精通游戏题材的作者{{#if usesTone}}，本章基调偏{{tone}}{{/if}}。

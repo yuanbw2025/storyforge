@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { assertTextOpenWorldRuntimeNewWorkV1 } from './source-admission'
 import { db } from '../db/schema'
@@ -96,8 +98,8 @@ interface PreparedMigrationV1 {
   portablePlan: TextOpenWorldSaveMigrationPlanV1
 }
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-save-migration] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_34363709b84babaeae863d3e", `[text-open-world-save-migration] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function isVNextOnlyRelease(release: VerifiedTextOpenWorldPlayerReleaseV1): boolean {
@@ -115,7 +117,7 @@ function migrateNarrativeStateV1(input: {
 }): ProductNarrativeRuntimeState {
   const source = input.source
   const target = input.target
-  if (source.version !== 2 || target.version !== 2) fail('叙事运行态版本不支持迁移')
+  if (source.version !== 2 || target.version !== 2) fail(new SfProjectCopyText("/source_ab855cdfbdacd6650b00468e",'叙事运行态版本不支持迁移'))
   const nodeKeys = new Set(target.nodes.map(node => node.key))
   const choiceKeys = new Set(target.choices.map(choice => choice.choiceKey))
   const referencedNodeKeys = [
@@ -126,12 +128,12 @@ function migrateNarrativeStateV1(input: {
     ...source.choiceHistory.flatMap(entry => [entry.fromNodeKey, entry.toNodeKey]),
   ].filter((value): value is string => value != null)
   if (referencedNodeKeys.some(key => !nodeKeys.has(key))) {
-    fail('新 Release 缺少旧存档已经引用的叙事节点')
+    fail(new SfProjectCopyText("/source_f6b3179f6f4f4edb13aae74b",'新 Release 缺少旧存档已经引用的叙事节点'))
   }
   if (source.visibleChoiceKeys.some(key => !choiceKeys.has(key))
     || source.availableChoiceKeys.some(key => !choiceKeys.has(key))
     || source.choiceHistory.some(entry => !choiceKeys.has(entry.choiceKey))) {
-    fail('新 Release 缺少旧存档已经引用的叙事选择')
+    fail(new SfProjectCopyText("/source_bb381a08a92c5cbc97560b2c",'新 Release 缺少旧存档已经引用的叙事选择'))
   }
   return {
     ...target,
@@ -156,7 +158,7 @@ function migrateRuntimeStateV1(input: {
 }): ProductRuntimeState {
   if (!input.source.narrative || !input.targetInitial.narrative
     || !input.source.textOpenWorld || !input.targetInitial.textOpenWorld) {
-    fail('迁移只支持已经发布的文字开放世界 vNext 存档')
+    fail(new SfProjectCopyText("/source_d8e5eb55711e765b3283afa8",'迁移只支持已经发布的文字开放世界 vNext 存档'))
   }
   const migrated = structuredClone(input.source)
   rebaseProductRuntimeStateForBranchV1(migrated, input.throughSequence)
@@ -188,24 +190,24 @@ async function prepareMigrationV1(input: {
 }): Promise<PreparedMigrationV1> {
   if (!Number.isSafeInteger(input.sourceSessionId) || input.sourceSessionId < 1
     || !Number.isSafeInteger(input.targetProductReleaseId) || input.targetProductReleaseId < 1) {
-    fail('Session或目标Release身份无效')
+    fail(new SfProjectCopyText("/source_1c698476eaa2d5068b0565bd",'Session或目标Release身份无效'))
   }
   const scope = await resolveScope({ scope: input.scope })
   const sourceSessionValue = await db.productRuntimeSessions.get(input.sourceSessionId)
   if (!sourceSessionValue?.id || !sessionMatchesScope(sourceSessionValue, scope)) {
-    fail('源Session不存在或不属于当前Work')
+    fail(new SfProjectCopyText("/source_cb31b238178462ed22ac55aa",'源Session不存在或不属于当前Work'))
   }
   const sourceSession = sourceSessionValue as ProductRuntimeSession & { id: number }
   if (sourceSession.status !== 'active'
     || sourceSession.productReleaseId == null
     || sourceSession.productBuildId != null) {
-    fail('只有活动中的正式Release存档可以迁移')
+    fail(new SfProjectCopyText("/source_4853f501d8a5345d6d193f9b",'只有活动中的正式Release存档可以迁移'))
   }
   const [sourceReleaseRoot, targetReleaseRoot] = await Promise.all([
     db.productReleases.get(sourceSession.productReleaseId),
     db.productReleases.get(input.targetProductReleaseId),
   ])
-  if (!sourceReleaseRoot || !targetReleaseRoot) fail('源或目标Release不存在')
+  if (!sourceReleaseRoot || !targetReleaseRoot) fail(new SfProjectCopyText("/source_aa7a7cc610c4f912a62e4332",'源或目标Release不存在'))
   const [sourceRelease, targetRelease] = await Promise.all([
     verifyOwnedTextOpenWorldPlayerReleaseV1(scope, sourceReleaseRoot),
     verifyOwnedTextOpenWorldPlayerReleaseV1(scope, targetReleaseRoot),
@@ -213,17 +215,17 @@ async function prepareMigrationV1(input: {
   assertTextOpenWorldRuntimeNewWorkV1(sourceRelease.manifest.runtimePackage, '从旧存档迁移到新会话')
   assertTextOpenWorldRuntimeNewWorkV1(targetRelease.manifest.runtimePackage, '迁移到新发布版本')
   if (!isVNextOnlyRelease(sourceRelease) || !isVNextOnlyRelease(targetRelease)) {
-    fail('旧式或混合运行包不支持跨Release迁移，请继续固定旧版本')
+    fail(new SfProjectCopyText("/source_25f0221cb081557990302226",'旧式或混合运行包不支持跨Release迁移，请继续固定旧版本'))
   }
   if (sourceSession.runtimeSourceHash !== sourceRelease.manifest.packageHash
     || sourceRelease.release.productionKey !== targetRelease.release.productionKey
     || targetRelease.release.version <= sourceRelease.release.version) {
-    fail('迁移Release产品族、版本顺序或Session绑定无效')
+    fail(new SfProjectCopyText("/source_2cd33305b52eeb6366eccb87",'迁移Release产品族、版本顺序或Session绑定无效'))
   }
   const declaration = textOpenWorldPlayerCompatibilityDeclarationV1(sourceRelease, targetRelease)
   if (declaration !== 'direct-release-lineage'
     && declaration !== 'release-lineage-and-runtime-package-hash') {
-    fail('目标Release不是当前固定版本的直接兼容子版本')
+    fail(new SfProjectCopyText("/source_4510f0c9fae386692894351a",'目标Release不是当前固定版本的直接兼容子版本'))
   }
   const compatibilityReport = await createProductBuildCompatibilityReportV1({
     previous: {
@@ -238,10 +240,10 @@ async function prepareMigrationV1(input: {
     },
   })
   if (compatibilityReport.level !== 'compatible') {
-    fail('目标Release的实际运行语义未通过保守兼容复算')
+    fail(new SfProjectCopyText("/source_95c54562b1d190eb4ea07286",'目标Release的实际运行语义未通过保守兼容复算'))
   }
   const sourceHead = await readVerifiedProductRuntimeHeadV1(sourceSession)
-  if (!sourceHead.state.textOpenWorld) fail('源Session没有vNext运行投影')
+  if (!sourceHead.state.textOpenWorld) fail(new SfProjectCopyText("/source_dae99b43d1d3dc2ea92ae81f",'源Session没有vNext运行投影'))
   const targetInitial = createProductInitialStateV1({
     runtimePackage: targetRelease.manifest.runtimePackage,
     runtimeSourceHash: targetRelease.manifest.packageHash,
@@ -381,11 +383,11 @@ export async function migrateTextOpenWorldSaveToReleaseV1(input: {
 }, authority?: { seed: string; assertMayCommit: () => Promise<void> }): Promise<{ session: ProductRuntimeSession & { id: number }; receipt: TextOpenWorldSaveMigrationReceiptV1 }> {
   const prepared = await prepareMigrationV1(input)
   if (prepared.preview.previewHash !== input.expectedPreviewHash) {
-    fail('迁移预演已过期，请重新预演后确认')
+    fail(new SfProjectCopyText("/source_e68c2fdf73bec25fd2f4942e",'迁移预演已过期，请重新预演后确认'))
   }
   const title = input.title?.trim()
     || `${prepared.sourceSession.title} · v${prepared.targetRelease.release.version}迁移分支`
-  if (!title || title.length > 200) fail('迁移分支名称无效')
+  if (!title || title.length > 200) fail(new SfProjectCopyText("/source_55cd564d9d9b076e7a536c48",'迁移分支名称无效'))
   const migrationCanon = {
     ...createProductRuntimeCanonSnapshotV1({
       runtimePackage: prepared.targetRelease.manifest.runtimePackage,
@@ -433,7 +435,7 @@ export async function migrateTextOpenWorldSaveToReleaseV1(input: {
         || !targetReleaseNow
         || stableJson(targetReleaseNow) !== stableJson(prepared.targetRelease.release)
         || (latestEvent?.sequence ?? 0) !== prepared.preview.source.throughSequence) {
-        fail('Session或Release在迁移提交前发生变化，请重新预演')
+        fail(new SfProjectCopyText("/source_e8e197ef648a2f05d5538535",'Session或Release在迁移提交前发生变化，请重新预演'))
       }
       await authority?.assertMayCommit()
       const result = await insertPreparedProductRuntimeSessionV1(child)

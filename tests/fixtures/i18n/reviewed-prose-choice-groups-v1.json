@@ -1,0 +1,453 @@
+{
+  "schema": "storyforge.i18n.reviewed-prose-choice-groups.v1",
+  "purpose": "Caller-reviewed natural-language alternatives and technical descriptions, not object fields, enum values, paths, commands or wire identities. The slash punctuation has no program role and these descriptions may be translated. Code spans, JSON shapes, slots, URLs and all other controls remain protected. Every unlisted group still requires review.",
+  "groups": [
+    {
+      "expression": "attention/decoder",
+      "uses": [
+        {
+          "key": "/source_813fa2a0ff2bfdb58c4ab124",
+          "sourceSha256": "813fa2a0ff2bfdb58c4ab1249e16e9f3725404d7037a1f2cb5a94780c52a0be9",
+          "utf16Offset": 53,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/engine.py",
+              "sha256": "ff035fee84b1e6fa8bc9681a28d18b3c14b7c25a6f40ba9163d38edf7bb0af9f",
+              "line": 92,
+              "purpose": "python-property-value-requires-owner-review"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "audio/model",
+      "uses": [
+        {
+          "key": "/source_30ec47e417d887b92b951dfc",
+          "sourceSha256": "30ec47e417d887b92b951dfc5cb8f59023999ede7375027815f09b05330c14d8",
+          "utf16Offset": 9,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/qwen-native-worker.py",
+              "sha256": "9ff5bb553e8e27985c7d4e58fc3c0525acf7f2023f9e963eb2d462c3619817aa",
+              "line": 98,
+              "purpose": "error-message"
+            },
+            {
+              "path": "scripts/ttrpg-local-tts/qwen-product.py",
+              "sha256": "1515cd8b4a2b96c3acabb18a158ecaa1fb75be8ed58178d4b73e6958997c1961",
+              "line": 83,
+              "purpose": "error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "binding/assembly",
+      "uses": [
+        {
+          "key": "/source_1f849b7c1e233d057ea7f04b",
+          "sourceSha256": "1f849b7c1e233d057ea7f04bc2ed73a6985027066b65c41e54982fa945887a10",
+          "utf16Offset": 12,
+          "evidence": [
+            {
+              "path": "src/lib/agent/execution-binding.ts",
+              "sha256": "54d6de36faec35348d0125e93aeda73b92dace9e70d3dddd5674b993fe984a36",
+              "line": 334,
+              "purpose": "project-fixed-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "composition/caret",
+      "uses": [
+        {
+          "key": "/source_0d95bb9578520ce040da980b",
+          "sourceSha256": "0d95bb9578520ce040da980b9b1706650136e8eddcbf69e18a194534913a73bb",
+          "utf16Offset": 94,
+          "evidence": [
+            {
+              "path": ".github/release-notes/v4.0.3.md",
+              "sha256": "5ee0c4a8ec62e5159efa1fb9bff21e819e4422e1ec27420bea2119cd6f4392f3",
+              "line": 29
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "consumers/providers",
+      "uses": [
+        {
+          "key": "/source_887c129cce124135a7898fe4",
+          "sourceSha256": "887c129cce124135a7898fe47bbe10cce6257e5fb94a456555c648f611b4bd63",
+          "utf16Offset": 280,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 28
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 28
+            },
+            {
+              "path": "tools/plugin-sdk/authoring/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 28
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "cross/gap",
+      "uses": [
+        {
+          "key": "/source_f22c8f261d6f1c00d7bffa8d",
+          "sourceSha256": "f22c8f261d6f1c00d7bffa8d54550cc4fcc5c1a17527dc8e90aaad695ea706e6",
+          "utf16Offset": 10,
+          "evidence": [
+            {
+              "path": "src/lib/agent/worldview-text-diff-v2.ts",
+              "sha256": "8a67eedae30b268c4d046dbd842ec89758c2930dcb9bbe41980e5de5b99bbf92",
+              "line": 386,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "deadline/cancellation",
+      "uses": [
+        {
+          "key": "/source_924f505252d23752f1dffebe",
+          "sourceSha256": "924f505252d23752f1dffebefdb3b1bf8aae71ac8ef608270f9908f278862bb9",
+          "utf16Offset": 7,
+          "evidence": [
+            {
+              "path": "scripts/avg-local-music/calibrate.py",
+              "sha256": "6154f67d7f228ebacfc4f3bbbef06271cc5f40b6875b0ead119ceb2727391f9d",
+              "line": 117,
+              "purpose": "human-message-field"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "dependency/replacement",
+      "uses": [
+        {
+          "key": "/source_d034998568f3834ce1e2bd13",
+          "sourceSha256": "d034998568f3834ce1e2bd136e65fb51856ac3ebba90f1e22e5ff5cf54e4f2c4",
+          "utf16Offset": 165,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 40
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 40
+            },
+            {
+              "path": "tools/plugin-sdk/authoring/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 40
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "disabling/re-enabling",
+      "uses": [
+        {
+          "key": "/source_e54d9db4f5279e70678abbf4",
+          "sourceSha256": "e54d9db4f5279e70678abbf4ab7cf62a70c65b0f8e697a2a77a11f3f3fbd25df",
+          "utf16Offset": 57,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/publish.md",
+              "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7",
+              "line": 13
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/publish.md",
+              "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7",
+              "line": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "discovery/download",
+      "uses": [
+        {
+          "key": "/source_02eda91759c35cb5c5a2207b",
+          "sourceSha256": "02eda91759c35cb5c5a2207b2cc5eaab4846e168026b5fb0cc2a5c72d9c4a56a",
+          "utf16Offset": 282,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/publish.md",
+              "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7",
+              "line": 7
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/publish.md",
+              "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7",
+              "line": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "duplicates/crosses",
+      "uses": [
+        {
+          "key": "/source_8ce893259fc0e9c106be1b37",
+          "sourceSha256": "8ce893259fc0e9c106be1b37ce048578adbefd1ba37a43fa4d4850313143254f",
+          "utf16Offset": 19,
+          "evidence": [
+            {
+              "path": "src/lib/agent/worldview-text-diff-v2.ts",
+              "sha256": "8a67eedae30b268c4d046dbd842ec89758c2930dcb9bbe41980e5de5b99bbf92",
+              "line": 392,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "encode/decode",
+      "uses": [
+        {
+          "key": "/source_e5d799d2dad7f7469eaecd9a",
+          "sourceSha256": "e5d799d2dad7f7469eaecd9a97f1a47980d9e2b3040653a11bfcbc2124b31e89",
+          "utf16Offset": 219,
+          "evidence": [
+            {
+              "path": "scripts/ttrpg-local-tts/README.md",
+              "sha256": "e5e555f77addc776a7b4c3706318c0fb71a77730a40b6cefc5bf52cbf538c246",
+              "line": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "endpoint/protocol/tool",
+      "uses": [
+        {
+          "key": "/source_e56fcce1f12f026cdd857e64",
+          "sourceSha256": "e56fcce1f12f026cdd857e6426976fa5dd6b0f57f73ac3a3584d73e8494cdf94",
+          "utf16Offset": 1578,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/troubleshooting.md",
+              "sha256": "72da1ba1399d9273361f57388e135336674f4a14e6c111b884032ffa5717534d",
+              "line": 9
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/troubleshooting.md",
+              "sha256": "72da1ba1399d9273361f57388e135336674f4a14e6c111b884032ffa5717534d",
+              "line": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "eval/test",
+      "uses": [
+        {
+          "key": "/source_d37452c778046d54346ccd7b",
+          "sourceSha256": "d37452c778046d54346ccd7bb7cdc0d9ee4b4ea8c18ce32f28514956d715a2cd",
+          "utf16Offset": 870,
+          "evidence": [
+            {
+              "path": "docs/CONTEXT-ROUTING.md",
+              "sha256": "b770495d3e92ca0875489ab9f8c8c92569f9a1a82ab6e8404e13651f432de26f",
+              "line": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "export/import",
+      "uses": [
+        {
+          "key": "/source_0654f214476bb0cab3fa7d55",
+          "sourceSha256": "0654f214476bb0cab3fa7d556b3740e0f3259724688e4b9737f4af76dfde3881",
+          "utf16Offset": 221,
+          "evidence": [
+            {
+              "path": ".github/release-notes/v4.0.3.md",
+              "sha256": "5ee0c4a8ec62e5159efa1fb9bff21e819e4422e1ec27420bea2119cd6f4392f3",
+              "line": 31
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "failure/recovery",
+      "uses": [
+        {
+          "key": "/source_d034998568f3834ce1e2bd13",
+          "sourceSha256": "d034998568f3834ce1e2bd136e65fb51856ac3ebba90f1e22e5ff5cf54e4f2c4",
+          "utf16Offset": 199,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 40
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 40
+            },
+            {
+              "path": "tools/plugin-sdk/authoring/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 40
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "fan-out/fan-in",
+      "uses": [
+        {
+          "key": "/source_063b050d39b731bfc5ffb2dd",
+          "sourceSha256": "063b050d39b731bfc5ffb2dda724708bfb08e264d4856503b7c022893cddacb8",
+          "utf16Offset": 17,
+          "evidence": [
+            {
+              "path": "docs/PROJECT-MASTER-CHARTER.md",
+              "sha256": "1b92aa7151bf27ca5959d8d975064a0ab2e43b314c8aaf52d1c50077fa96756c",
+              "line": 323
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "gap/overlap",
+      "uses": [
+        {
+          "key": "/source_39f74567e44eb1ba8c681285",
+          "sourceSha256": "39f74567e44eb1ba8c681285448a82b2450eeca2cfc6b487e3848c3a836f7c8e",
+          "utf16Offset": 21,
+          "evidence": [
+            {
+              "path": "src/lib/agent/worldview-text-diff-v2.ts",
+              "sha256": "8a67eedae30b268c4d046dbd842ec89758c2930dcb9bbe41980e5de5b99bbf92",
+              "line": 373,
+              "purpose": "validation-or-error-message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "import/export",
+      "uses": [
+        {
+          "key": "/source_eef0feb5f43d2972c82231e8",
+          "sourceSha256": "eef0feb5f43d2972c82231e868d303890569a0bf130b70b8216e4b0e8f567995",
+          "utf16Offset": 131,
+          "evidence": [
+            {
+              "path": "SECURITY.md",
+              "sha256": "0b48442f56a7508b52016cf6d8a36f86a81becbd777056b9ada120fef80c4340",
+              "line": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "instructions/screenshots",
+      "uses": [
+        {
+          "key": "/source_14eedbff46b848f98a378c1e",
+          "sourceSha256": "14eedbff46b848f98a378c1ee4c4f75b266eee4220c8947ada034fa38c5c6013",
+          "utf16Offset": 113,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/publish.md",
+              "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7",
+              "line": 11
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/publish.md",
+              "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7",
+              "line": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "expression": "uninstall/reinstall",
+      "uses": [
+        {
+          "key": "/source_d034998568f3834ce1e2bd13",
+          "sourceSha256": "d034998568f3834ce1e2bd136e65fb51856ac3ebba90f1e22e5ff5cf54e4f2c4",
+          "utf16Offset": 118,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 40
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 40
+            },
+            {
+              "path": "tools/plugin-sdk/authoring/SKILL.md",
+              "sha256": "1398bc1c13257057795f94b8ffb92ec807de7c856be88f2377bd70fa2ae12594",
+              "line": 40
+            }
+          ]
+        },
+        {
+          "key": "/source_e54d9db4f5279e70678abbf4",
+          "sourceSha256": "e54d9db4f5279e70678abbf4ab7cf62a70c65b0f8e697a2a77a11f3f3fbd25df",
+          "utf16Offset": 80,
+          "evidence": [
+            {
+              "path": "public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/publish.md",
+              "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7",
+              "line": 13
+            },
+            {
+              "path": "website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/en/publish.md",
+              "sha256": "3a7afbd306f5887614dbde31973d12da0345dc7a7d6a4acd716b6faeaabe45d7",
+              "line": 13
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

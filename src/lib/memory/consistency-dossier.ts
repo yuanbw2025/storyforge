@@ -1,3 +1,6 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
+import type { DossierPresentationV1, DossierFindingMessageV1, DossierFindingPresentationV1 } from './consistency-dossier-text'
+export { formatLongTermConsistencyDossierV1 } from './consistency-dossier-text'
 import { keepIntegrityReadAlive } from '../db/transaction-integrity'
 import { estimateTokens } from '../ai/context-budget'
 import { hashChapterText } from '../ai/chapter-memory/text-normalization'
@@ -82,18 +85,20 @@ function finding(input: Omit<ConsistencyDossierFindingV1, 'findingId'>): Consist
 function capLines(
   groups: Array<{ key: keyof Pick<LongTermConsistencyDossierV1, 'structuredFacts' | 'characterKnowledge' | 'currentStates' | 'inventory' | 'timeline' | 'keywordEvidence'>; lines: string[] }>,
   _maxTokens: number,
-): { values: Record<string, string[]>; estimatedTokens: number; truncated: boolean } {
+): { values: Record<string, string[]>; estimatedTokens: number; truncated: boolean; selectedIndexes: Record<string, number[]> } {
   const values: Record<string, string[]> = Object.fromEntries(groups.map(group => [group.key, []]))
+  const selectedIndexes: Record<string, number[]> = Object.fromEntries(groups.map(group => [group.key, []]))
   let estimatedTokens = 0
   const truncated = false
   for (const group of groups) {
-    for (const line of group.lines) {
+    for (const [index, line] of group.lines.entries()) {
       const tokens = estimateTokens(line)
       values[group.key].push(line)
+      selectedIndexes[group.key].push(index)
       estimatedTokens += tokens
     }
   }
-  return { values, estimatedTokens, truncated }
+  return { values, estimatedTokens, truncated, selectedIndexes }
 }
 
 /**
@@ -104,6 +109,9 @@ function capLines(
  */
 export async function buildLongTermConsistencyDossierV1(input: {
   scope: WorkspaceScopeLike
+  /** Ephemeral rendering only; excluded from canonical data and dossierHash. */
+  capturePresentation?: (presentation: DossierPresentationV1) => void
+  translate?: RegisteredContextTranslator
   boundaryChapterId: number
   query?: string
   maxTokens?: number
@@ -114,6 +122,7 @@ export async function buildLongTermConsistencyDossierV1(input: {
    * exclude optional keyword evidence; required state is never pruned here. */
   inspectSourcePolicy?: (source: ConsistencyDossierSourcePolicyV1) => boolean
 }): Promise<LongTermConsistencyDossierV1> {
+  const t = input.translate ?? translateRegisteredContextSource
   const scope = await resolveReadScopeLike(input.scope)
   const [project, world, work, boundary] = await Promise.all([
     db.projects.get(scope.projectId),
@@ -123,10 +132,10 @@ export async function buildLongTermConsistencyDossierV1(input: {
   ])
   if (!project || !world || !work || !boundary
     || !await assertRecordInScope(scope, 'chapters', boundary, { owner: 'work' })) {
-    throw new Error('无法为当前作品边界建立长期一致性档案')
+    throw new Error(t('dossierBoundaryMissing'))
   }
   if (!isWorkspaceUid(project.workspaceUid) || !isWorkCode(work.code) || !world.code.trim()) {
-    throw new Error('当前作品缺少有效的 Workspace/World/Work 可移植身份')
+    throw new Error(t('dossierIdentityMissing'))
   }
   const workspaceUid = project.workspaceUid
   const workCode = work.code
@@ -146,7 +155,7 @@ export async function buildLongTermConsistencyDossierV1(input: {
   const orderOf = new Map<number, number>()
   sequence.forEach((entry, index) => { if (entry.chapter.id != null) orderOf.set(entry.chapter.id, index) })
   const boundaryOrder = orderOf.get(input.boundaryChapterId)
-  if (boundaryOrder == null) throw new Error('一致性档案的章节不在当前作品规范章序中')
+  if (boundaryOrder == null) throw new Error(t('dossierChapterMissing'))
 
   const boundaryOutline = outlines.find(row => row.id === boundary.outlineNodeId)
   const boundaryWorldGroupId = boundaryOutline?.worldGroupId ?? null
@@ -200,12 +209,10 @@ export async function buildLongTermConsistencyDossierV1(input: {
   const characterKnowledge = relevantKnowledge
     .filter(row => row.status === 'confirmed')
     .map(row => `${row.characterName}｜${row.action}｜${row.knowledgeKey}：${row.belief || row.statement}`)
-  const currentStates = relevantStates.map(row => (
-    `${row.category}/${row.entityName}｜${readStateCardFields(row).map(field => `${field.key}=${field.value}`).join('；')}`
-  ))
-  const inventory = aggregateInventory(relevantItems)
-    .filter(row => row.quantity !== 0)
-    .map(row => `${row.heldByName}｜${row.itemName}=${row.quantity}`)
+  const stateRows = relevantStates.map(row => ({ category: row.category, entity: row.entityName, fields: readStateCardFields(row) }))
+  const currentStates = stateRows.map(row => `${row.category}/${row.entity}｜${row.fields.map(field => `${field.key}=${field.value}`).join('；')}`)
+  const inventoryRows = aggregateInventory(relevantItems).filter(row => row.quantity !== 0)
+  const inventory = inventoryRows.map(row => `${row.heldByName}｜${row.itemName}=${row.quantity}`)
   const timelineLines = relevantTimeline.map(row => `${row.storyTime || `序号${row.order}`}｜${row.title}`)
   const keywordEvidence = keywordChunks.map(row => `章节#${row.sourceChapterId}｜${row.text.slice(0, 360)}`)
 
@@ -231,12 +238,18 @@ export async function buildLongTermConsistencyDossierV1(input: {
   ))))).filter((ref): ref is ConsistencyDossierSourceRefV1 => ref != null)
 
   const findings: ConsistencyDossierFindingV1[] = []
+  const findingDisplay: DossierFindingPresentationV1[] = []
+  const addFinding = (value: Omit<ConsistencyDossierFindingV1, 'findingId'>, display: DossierFindingMessageV1) => {
+    const row = finding(value)
+    findings.push(row)
+    findingDisplay.push({ ...display, findingId: row.findingId })
+  }
   for (const ref of sourceRefs.filter(row => row.status !== 'current')) {
-    findings.push(finding({
+    addFinding({
       level: 'L0-structural', severity: ref.status === 'invalid' ? 'blocking' : 'warning',
       code: `source-${ref.status}`, message: `${ref.exportId} 不能作为当前权威上下文，需作者复核。`,
       sourceExportIds: [ref.exportId], execution: 'deterministic',
-    }))
+    }, { kind: 'source-review', exportId: ref.exportId })
   }
   const valuesByFactKey = new Map<string, TemporalFact[]>()
   for (const row of relevantFacts.filter(item => item.status === 'confirmed')) {
@@ -245,25 +258,25 @@ export async function buildLongTermConsistencyDossierV1(input: {
   }
   for (const rows of valuesByFactKey.values()) {
     if (new Set(rows.map(row => row.value)).size < 2) continue
-    findings.push(finding({
+    addFinding({
       level: 'L1-state', severity: 'blocking', code: 'simultaneous-canon-values',
       message: `${rows[0].subjectName} 的 ${rows[0].predicate} 同时存在多个已确认值。`,
       sourceExportIds: rows.map(row => `temporalFacts:${row.id}`), execution: 'deterministic',
-    }))
+    }, { kind: 'simultaneous-canon-values', subject: rows[0].subjectName, predicate: rows[0].predicate })
   }
   if (keywordEvidence.length) {
-    findings.push(finding({
+    addFinding({
       level: 'L2-semantic', severity: 'info', code: 'keyword-evidence-review',
       message: `有 ${keywordEvidence.length} 条历史正文证据与本章边界相关，语义关系交由作者复核。`,
       sourceExportIds: keywordChunks.map(row => `retrievalChunks:${row.id}`), execution: 'author-review',
-    }))
+    }, { kind: 'keyword-evidence-review', count: String(keywordEvidence.length) })
   }
   if (input.authorizeGenerativeReview) {
-    findings.push(finding({
+    addFinding({
       level: 'L3-generative', severity: 'info', code: 'model-review-authorized',
       message: '作者已允许后续 Harness 运行创建生成式复核候选；本次档案构建仍未调用模型。',
       sourceExportIds: [], execution: 'optional-model',
-    }))
+    }, { kind: 'model-review-authorized' })
   }
 
   const maxTokens = Math.max(256, Math.floor(input.maxTokens ?? DEFAULT_DOSSIER_TOKEN_LIMIT))
@@ -313,21 +326,22 @@ export async function buildLongTermConsistencyDossierV1(input: {
       modelCalls: 0 as const,
     },
   }
-  return { ...base, dossierHash: await keepIntegrityReadAlive(hashCanonicalValue(base)) }
-}
-
-export function formatLongTermConsistencyDossierV1(dossier: LongTermConsistencyDossierV1): string {
-  const section = (title: string, lines: readonly string[]) => lines.length ? [`【${title}】`, ...lines] : []
-  return [
-    `【长期一致性档案】边界章节 #${dossier.boundaryChapterId}｜档案 ${dossier.dossierHash}`,
-    `检索策略：结构化精确事实 + 依赖图 + 本地关键词；embedding=${dossier.retrievalPolicy.embedding.enabled ? 'on' : 'off'}（不具权威性）`,
-    ...section('已确认时序事实', dossier.structuredFacts),
-    ...section('角色认知边界', dossier.characterKnowledge),
-    ...section('当前状态', dossier.currentStates),
-    ...section('当前物品', dossier.inventory),
-    ...section('故事时间线', dossier.timeline),
-    ...section('历史正文关键词证据（仅供核对）', dossier.keywordEvidence),
-    ...section('待处理一致性项', dossier.findings.map(item => `${item.level}/${item.severity}｜${item.message}`)),
-    `预算：${dossier.tokenBudget.estimatedTokens}/${dossier.tokenBudget.maxTokens} tokens；${dossier.tokenBudget.truncated ? '部分档案未装入，覆盖不完整；' : ''}模型调用=${dossier.tokenBudget.modelCalls}`,
-  ].join('\n')
+  const dossier = { ...base, dossierHash: await keepIntegrityReadAlive(hashCanonicalValue(base)) }
+  if (input.capturePresentation) {
+    const selected = <T>(key: string, rows: T[]) => capped.selectedIndexes[key].map(index => rows[index])
+    // Use the exact original selection indexes and selected rows, never a new
+    // language-dependent read or token selection. Canonical bytes stay intact.
+    input.capturePresentation(structuredClone({
+      version: 1, dossierHash: dossier.dossierHash,
+      origin: { projectId: dossier.projectId, workspaceUid, worldCode, workCode, boundaryChapterId: dossier.boundaryChapterId },
+      structuredFacts: selected('structuredFacts', relevantFacts.filter(isCanonFactV1).map(row => ({ subject: row.subjectName, predicate: row.predicate, value: row.value }))),
+      characterKnowledge: selected('characterKnowledge', relevantKnowledge.filter(row => row.status === 'confirmed').map(row => ({ character: row.characterName, action: row.action, key: row.knowledgeKey, text: row.belief || row.statement }))),
+      currentStates: selected('currentStates', stateRows),
+      inventory: selected('inventory', inventoryRows.map(row => ({ holder: row.heldByName, item: row.itemName, quantity: String(row.quantity) }))),
+      timeline: selected('timeline', relevantTimeline.map(row => ({ time: row.storyTime || '', order: String(row.order), title: row.title }))),
+      keywordEvidence: selected('keywordEvidence', keywordChunks.map(row => ({ chapterId: String(row.sourceChapterId), text: row.text.slice(0, 360) }))),
+      findings: findingDisplay,
+    }))
+  }
+  return dossier
 }

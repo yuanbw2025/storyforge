@@ -1,3 +1,6 @@
+import { useTranslation } from '../../i18n'
+import { nodeWorkspaceTranslator, type NodeWorkspaceFailure } from '../../i18n/node-workspace'
+import NodeWorkspaceFailureView from './NodeWorkspaceFailureView'
 import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog'
 import { useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
@@ -10,21 +13,22 @@ import { htmlToPlainText } from '../../lib/utils/html'
 import { db } from '../../lib/db/schema'
 
 export default function RevisionNodeSelection({ projectId, worldGroupId, node, onConfigChange }: { projectId: number; worldGroupId: number | null; node: AuthoringNodeInstance; onConfigChange: (value: Record<string, unknown>) => void }) {
+  const { lang } = useTranslation(), nw = nodeWorkspaceTranslator(lang)
   const canAuthor = evaluateCurrentProductEntryV1('authoring.nodes').enterable
   const title = node.config.chapterTitle
   const mode = qualityAuthoringModeV1(node.config.mode)
   const [data, setData] = useState<{ report: DurableQualityReviewV1 | null; view: QualityRevisionViewV1 | null; text: string } | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<NodeWorkspaceFailure | null>(null)
   const [refresh, setRefresh] = useState(0)
   useEffect(() => {
-    setData(null); setError('')
+    setData(null); setError(null)
     let active = true, readVersion = 0
     let subscription: { unsubscribe: () => void } | null = null
     const resolveTarget = () => resolveQualityAuthoringChapterV1({ projectId, worldGroupId, node: { config: { chapterTitle: title } } })
     const showError = (cause: unknown) => {
       if (!active) return
       setData(null)
-      setError(cause instanceof Error ? cause.message : '审修证据读取失败。')
+      setError({ key: 'errorRevisionRead', cause })
     }
     const readVerified = () => {
       const version = ++readVersion
@@ -34,7 +38,7 @@ export default function RevisionNodeSelection({ projectId, worldGroupId, node, o
         const { scope, chapter } = await resolveTarget()
         const [report, view] = await Promise.all([readLatestWholeChapterQualityReviewV1({ scope, chapterId: chapter.id!, mode }), readLatestQualityRevisionV1({ scope, chapterId: chapter.id! })])
         if (!active || version !== readVersion) return
-        setData({ report, view, text: htmlToPlainText(chapter.content) }); setError('')
+        setData({ report, view, text: htmlToPlainText(chapter.content) }); setError(null)
       })().catch(cause => { if (active && version === readVersion) showError(cause) })
     }
     void resolveTarget().then(({ chapter }) => {
@@ -56,18 +60,18 @@ export default function RevisionNodeSelection({ projectId, worldGroupId, node, o
     onConfigChange(bindQualityAuthoringRevisionV1(node.config, data.report.report.artifactHash, values))
   }
   return <section className="mt-4 space-y-3 rounded border border-border p-3" data-testid="node-revision-selection">
-    <p className="text-xs text-text-muted">连接全文评审节点，再明确选择问题。修订与复核最多两次请求；生成后在运行结果中确认采纳。</p>
-    {error && <p role="alert" className="text-xs text-error">{error}</p>}
-    {!data?.report && <p className="text-xs text-text-muted">当前没有可用的本章报告，请先运行上游全文评审。</p>}
+    <p className="text-xs text-text-muted">{nw('revisionHint')}</p>
+    <NodeWorkspaceFailureView failure={error} />
+    {!data?.report && <p className="text-xs text-text-muted">{nw('revisionNoReport')}</p>}
     {data?.report && <>
       <WholeQualityReportView result={data.report} selected={selected} disabled={!data.report.current || !canAuthor} toggle={id => update({ selectedIssueIds: selected.includes(id) ? selected.filter(value => value !== id) : [...selected, id] })} />
-      {!bound && <p className="text-xs text-warning">请选择本轮问题；旧报告的选择不会自动用于新报告。</p>}
+      {!bound && <p className="text-xs text-warning">{nw('revisionChooseAgain')}</p>}
       <QualityRevisionScopeControls chapterText={data.text} extraParagraphs={extra} protectedText={protectedText} disabled={!data.report.current || !canAuthor} setExtraParagraphs={value => update({ additionalParagraphs: value })} setProtectedText={value => update({ protectedText: value })} />
     </>}
     {data?.view && <QualityRevisionComparisonView view={data.view}>
       {(['running', 'paused', 'recovery_required'].includes(data.view.state) || data.view.state === 'awaiting_confirmation' && Boolean(data.view.protectionError)) && <button className="rounded border border-border p-2 text-xs" onClick={() => {
-        void resolveQualityAuthoringChapterV1({ projectId, worldGroupId, node }).then(({ scope, chapter }) => abandonQualityRevisionV1({ scope, chapterId: chapter.id!, runId: data.view!.runId })).then(() => setRefresh(value => value + 1)).catch(cause => setError(cause instanceof Error ? cause.message : '未能结束运行。'))
-      }}>结束未完成运行</button>}
+        void resolveQualityAuthoringChapterV1({ projectId, worldGroupId, node }).then(({ scope, chapter }) => abandonQualityRevisionV1({ scope, chapterId: chapter.id!, runId: data.view!.runId })).then(() => setRefresh(value => value + 1)).catch(cause => setError({ key: 'errorEndRun', cause }))
+      }}>{nw('endIncompleteRun')}</button>}
     </QualityRevisionComparisonView>}
   </section>
 }

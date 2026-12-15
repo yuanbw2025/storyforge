@@ -1,3 +1,6 @@
+import { productionCommandError } from '../../i18n/production-command'
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope, ProductProductionBriefV3, ProviderCapabilityRequirementV1 } from '../types'
 import type { AvgAuthorWorkspaceV1 } from './author-workspace-contract'
@@ -34,9 +37,9 @@ export type AvgVisualPlanningDraftV4 = Omit<AvgVisualPlanningScopeV1, 'sourceInp
 /** Validate before creating or changing a Production. This resolves existing
  * non-secret capabilities, never sends a provider request or saves a draft. */
 export async function prepareAvgVisualPlanningConfigurationV4(scope: WorkspaceScope, workspace: AvgAuthorWorkspaceV1, value: AvgVisualPlanningDraftV4,adapterId:AvgImageAdapterIdV4='agnes.image-2.1-flash.v1') {
-  if (!avgVisualPlanningExecutionReadyV4()) throw new Error('[avg-visual-plan] 专业视觉制作尚未启用')
+  if (!avgVisualPlanningExecutionReadyV4()) throw new SfProjectCopyError("/source_2d88ae7f9b36a76b310dabf7", '[avg-visual-plan] 专业视觉制作尚未启用')
   if (workspace.mediaBatch || workspace.voiceProduction || workspace.imageProcessing || workspace.presentation.stage.assets.some(a => !a.mimeType.startsWith('image/'))) {
-    throw new Error('[avg-visual-plan] 本专业视觉批次不能混入旧生成/配音/加工方案；请保留原制作记录')
+    throw new SfProjectCopyError("/source_2a94a4b61125a75615d2ef15", '[avg-visual-plan] 本专业视觉批次不能混入旧生成/配音/加工方案；请保留原制作记录')
   }
   const planning = await freezeAvgVisualPlanningScopeV1(value, workspace)
   for (const template of planning.templates) {
@@ -64,8 +67,8 @@ async function resolveVisualConfigurationCapabilities<S extends AvgVisualPlannin
 /** New V2 references are read with their actual family/content policy before
  * resolving a route. Preparation never sends a provider request or writes DB. */
 export async function prepareAvgVisualPlanningConfigurationV5(scope:WorkspaceScope,workspace:AvgAuthorWorkspaceV1,value:AvgVisualPlanningDraftV5,adapterId:AvgImageAdapterIdV4='agnes.image-2.1-flash.v1'){
-  if(!avgVisualPlanningExecutionReadyV5())throw new Error('[avg-visual-plan] 新专业视觉制作尚未启用')
-  if(workspace.mediaBatch||workspace.voiceProduction||workspace.imageProcessing||workspace.presentation.stage.assets.some(a=>!a.mimeType.startsWith('image/')))throw new Error('[avg-visual-plan] 本专业视觉批次不能混入旧生成/配音/加工方案；请保留原制作记录')
+  if(!avgVisualPlanningExecutionReadyV5())throw new SfProjectCopyError("/source_6f1360a9c4a8a22ecb70cf70", '[avg-visual-plan] 新专业视觉制作尚未启用')
+  if(workspace.mediaBatch||workspace.voiceProduction||workspace.imageProcessing||workspace.presentation.stage.assets.some(a=>!a.mimeType.startsWith('image/')))throw new SfProjectCopyError("/source_2a94a4b61125a75615d2ef15", '[avg-visual-plan] 本专业视觉批次不能混入旧生成/配音/加工方案；请保留原制作记录')
   const planning=await freezeAvgVisualPlanningScopeV2(value,workspace)
   await assertNewReferences(scope,planning)
   return resolveVisualConfigurationCapabilities(scope,planning,adapterId,AVG_VISUAL_PLANNING_TEXT_DATA_CLASS_V5)
@@ -81,7 +84,7 @@ async function assertNewReferences(scope:WorkspaceScope,planning:AvgVisualPlanni
 /** Reuse the common owner/source/scale preparation. Its in-memory assembly
  * value is replaced before the single reviewable V4 Brief is persisted. */
 export function completeAvgVisualPlanningBriefV4(base: ProductProductionBriefV3, configuration: Awaited<ReturnType<typeof prepareAvgVisualPlanningConfigurationV4>>) {
-  if (base.avgAssembly?.version !== 1 || base.avgVisualPlanning) throw new Error('[avg-visual-plan] 专业视觉准备缺少准确原生来源')
+  if (base.avgAssembly?.version !== 1 || base.avgVisualPlanning) throw new SfProjectCopyError("/source_eacdf31a3fbd64f4f552188c", '[avg-visual-plan] 专业视觉准备缺少准确原生来源')
   const { avgAssembly: assembly, ...source } = base, { planning, capabilities, imageBinding } = configuration
   const avgVisualPlanning = parseAvgVisualPlanningBriefV4({ schema: 'storyforge.avg.visual-planning-brief', version: 4,
     assembly: { ...assembly, mediaAssetKeys: [...new Set([...assembly.mediaAssetKeys, ...planning.templates.filter(t => t.parameters.consumer.domain !== 'reference').map(t => t.parameters.assetKey)])] },
@@ -90,7 +93,7 @@ export function completeAvgVisualPlanningBriefV4(base: ProductProductionBriefV3,
 }
 
 export function completeAvgVisualPlanningBriefV5(base:ProductProductionBriefV3,configuration:Awaited<ReturnType<typeof prepareAvgVisualPlanningConfigurationV5>>){
-  if(base.avgAssembly?.version!==1||base.avgVisualPlanning)throw new Error('[avg-visual-plan] 专业视觉准备缺少准确原生来源')
+  if(base.avgAssembly?.version!==1||base.avgVisualPlanning)throw new SfProjectCopyError("/source_eacdf31a3fbd64f4f552188c", '[avg-visual-plan] 专业视觉准备缺少准确原生来源')
   const {avgAssembly:assembly,...source}=base,{planning,capabilities,imageBinding}=configuration
   const avgVisualPlanning=parseAvgVisualPlanningBriefV5({schema:'storyforge.avg.visual-planning-brief',version:5,
     assembly:{...assembly,mediaAssetKeys:[...new Set([...assembly.mediaAssetKeys,...planning.templates.filter(t=>t.parameters.consumer.domain!=='reference').map(t=>t.parameters.assetKey)])]},scope:planning,imageBinding})
@@ -111,19 +114,19 @@ function completeVisualFields<V extends NonNullable<ProductProductionBriefV3['av
 
 export async function assertAvgVisualPlanningDraftMatchesV4(scope: WorkspaceScope, workspace: AvgAuthorWorkspaceV1, brief: ProductProductionBriefV3) {
   const v = brief.avgVisualPlanning
-  if (v?.version!==4 || !avgVisualPlanningExecutionReadyV4() || workspace.mediaBatch || workspace.voiceProduction || workspace.imageProcessing) throw new Error('[avg-visual-plan] 专业视觉方案或实验状态已变化')
+  if (v?.version!==4 || !avgVisualPlanningExecutionReadyV4() || workspace.mediaBatch || workspace.voiceProduction || workspace.imageProcessing) throw new SfProjectCopyError("/source_aea47bba0420be46f0d9fc0a", '[avg-visual-plan] 专业视觉方案或实验状态已变化')
   const { sourceInputHash: _hash, aspectRatio: _ratio, ...value } = v.scope
   const frozen = await freezeAvgVisualPlanningScopeV1(value, workspace)
-  if (canonicalProductProductionJsonV2(frozen) !== canonicalProductProductionJsonV2(v.scope)) throw new Error('[avg-visual-plan] 规则、对白或图片用途已变化，请重新准备方案')
+  if (canonicalProductProductionJsonV2(frozen) !== canonicalProductProductionJsonV2(v.scope)) throw new SfProjectCopyError("/source_13ac1d35da14e4a3c000ab08", '[avg-visual-plan] 规则、对白或图片用途已变化，请重新准备方案')
   for (const { reference } of v.scope.referenceCatalog) await verifyAvgReferenceBytesV1(reference, await readAvgDraftReferenceBytesV1(scope, reference))
 }
 
 export async function assertAvgVisualPlanningDraftMatchesV5(scope:WorkspaceScope,workspace:AvgAuthorWorkspaceV1,brief:ProductProductionBriefV3){
   const v=brief.avgVisualPlanning
-  if(v?.version!==5||!avgVisualPlanningExecutionReadyV5()||workspace.mediaBatch||workspace.voiceProduction||workspace.imageProcessing)throw new Error('[avg-visual-plan] 新专业视觉方案或实验状态已变化')
+  if(v?.version!==5||!avgVisualPlanningExecutionReadyV5()||workspace.mediaBatch||workspace.voiceProduction||workspace.imageProcessing)throw new SfProjectCopyError("/source_f9d9962795b6a4c1f8f71380", '[avg-visual-plan] 新专业视觉方案或实验状态已变化')
   const {sourceInputHash:_hash,aspectRatio:_ratio,...value}=v.scope
   const frozen=await freezeAvgVisualPlanningScopeV2(value,workspace)
-  if(canonicalProductProductionJsonV2(frozen)!==canonicalProductProductionJsonV2(v.scope))throw new Error('[avg-visual-plan] 规则、对白或图片用途已变化，请重新准备方案')
+  if(canonicalProductProductionJsonV2(frozen)!==canonicalProductProductionJsonV2(v.scope))throw new SfProjectCopyError("/source_13ac1d35da14e4a3c000ab08", '[avg-visual-plan] 规则、对白或图片用途已变化，请重新准备方案')
   await assertNewReferences(scope,v.scope)
 }
 
@@ -141,7 +144,7 @@ export function resolveAvgVisualPlanningExecutionV5(scope: WorkspaceScope, brief
 
 async function resolveVisualExecution(scope:WorkspaceScope,brief:ProductProductionBriefV3,buildId:number|undefined,version:4|5){
   const v=brief.avgVisualPlanning
-  if(!v||v.version!==version||!(version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4()))throw new Error('[avg-visual-plan] 专业视觉制作尚未启用')
+  if(!v||v.version!==version||!(version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4()))throw new SfProjectCopyError("/source_2d88ae7f9b36a76b310dabf7", '[avg-visual-plan] 专业视觉制作尚未启用')
   const identity={briefHash:'0'.repeat(64),buildNumber:1+Math.max(0,...(v.proposalReuse??[]).map(r=>r.buildNumber),...(v.rawReuse??[]).map(r=>r.raw.buildNumber)),controlEpoch:0}
   const plan=v.version===5?buildAvgVisualPlanningPlanV5({...identity,brief:{...brief,avgVisualPlanning:v}})
     :buildAvgVisualPlanningPlanV4({...identity,brief:{...brief,avgVisualPlanning:v}})
@@ -162,7 +165,7 @@ async function resolveVisualExecution(scope:WorkspaceScope,brief:ProductProducti
       provider: text.receipt.provider, model: text.receipt.model }
   }
   if (modelTasks.length && (!textBinding || textBinding.bindingHash !== brief.capabilityRequirements.find(c => c.requirementKey === AVG_VISUAL_TEXT_CAPABILITY_V4)!.capabilityHash
-    || bindings.some(b => canonicalProductProductionJsonV2(b) !== canonicalProductProductionJsonV2(textBinding)))) throw new Error('[avg-visual-plan] 已接收专业方案与冻结文本路由不一致')
+    || bindings.some(b => canonicalProductProductionJsonV2(b) !== canonicalProductProductionJsonV2(textBinding)))) throw new SfProjectCopyError("/source_e68a318af3af730846d35322", '[avg-visual-plan] 已接收专业方案与冻结文本路由不一致')
   const providerTemplates=v.scope.templates.filter(t=>!v.rawReuse?.some(r=>r.requirementKey===t.parameters.requirementKey))
   let imagesReceived = providerTemplates.length===0 || buildId !== undefined
   for (const template of providerTemplates) {
@@ -173,7 +176,7 @@ async function resolveVisualExecution(scope:WorkspaceScope,brief:ProductProducti
   }
   const capability = brief.capabilityRequirements.find(c => c.requirementKey === 'avg.media.image')!
   const configured = imagesReceived ? null : await resolveAvgImageExecutionCapabilityV4({ projectId: scope.projectId, requirement: capability,adapterId:v.imageBinding.adapterId })
-  if (configured && (configured.binding.bindingHash !== v.imageBinding.bindingHash || configured.endpointRouteHash !== v.imageBinding.endpointRouteHash)) throw new Error('[avg-visual-plan] 图片路由已变化，请重新核对方案')
+  if (configured && (configured.binding.bindingHash !== v.imageBinding.bindingHash || configured.endpointRouteHash !== v.imageBinding.endpointRouteHash)) throw new SfProjectCopyError("/source_c20d47e5574474dd57981143", '[avg-visual-plan] 图片路由已变化，请重新核对方案')
   return { capabilityBindings: [...(textBinding?[textBinding]:[]), { requirementKey: v.imageBinding.requirementKey, adapterId: v.imageBinding.adapterId, bindingHash: v.imageBinding.bindingHash }],
     mediaCapabilities: new Map(configured ? [['avg.media.image', configured.resolved]] : []), avgImageEndpointRouteHash: configured?.endpointRouteHash }
 }
@@ -185,10 +188,10 @@ interface VisualProposalSelectionV4 {
 async function selectedVisualProposal(input: VisualProposalSelectionV4,version:4|5=4) {
   const details = await readProductProductionDetailsV1(input.scope,input.productionId,['avg']), build = details.build, brief = details.executionBrief
   if (!build?.id || brief?.avgVisualPlanning?.version!==version || build.id !== input.expectedBuildId || build.stateRevision !== input.expectedBuildRevision
-    || build.status !== 'building' || details.production.status !== 'producing') throw new Error('[avg-visual-plan] 视觉方案选择已过期，请刷新后重新核对')
+    || build.status !== 'building' || details.production.status !== 'producing') throw new SfProjectCopyError("/source_2243307ea87d44adf29177e4", '[avg-visual-plan] 视觉方案选择已过期，请刷新后重新核对')
   const plan = parseProductProductionPlanV3(build.planJson,brief,build.briefHash)
   const task = plan.tasks.find(t => ['avg-author-visual-bible','avg-author-media-brief'].includes(t.kind) && t.outputArtifactKeys.includes(input.artifactKey))
-  if (!task || !task.inputArtifactKeys.includes(input.proposal.artifactKey)) throw new Error('[avg-visual-plan] 方案不属于准确专业作者输入')
+  if (!task || !task.inputArtifactKeys.includes(input.proposal.artifactKey)) throw new SfProjectCopyError("/source_2cae506cdbc4ab4b1c9c57e9", '[avg-visual-plan] 方案不属于准确专业作者输入')
   const row = await verifyAcceptedProductBuildArtifactV1({scope:input.scope,buildId:build.id,...input.proposal})
   await (version===5?readAvgVisualProposalEvidenceV5:readAvgVisualProposalEvidenceV4)(input.scope,row)
   return { details,build,task }
@@ -215,11 +218,11 @@ export function refuseAvgVisualPlanningBatchV5(input:Parameters<typeof refuseAvg
   return refuseVisualBatch(input,5,authority)
 }
 async function refuseVisualBatch(input:Parameters<typeof refuseAvgVisualPlanningBatchV4>[0],version:4|5,authority?: VisualRefusalAuthority){
-  const reason=avgText(input.reason,'退回依据',2000),{details}=await selectedVisualProposal(input,version)
+  const reason=avgText(input.reason,new SfForwardedCopy("/source_34314dc5fbcd80fd60308a40",'退回依据'),2000),{details}=await selectedVisualProposal(input,version)
   const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,assertCommitAuthority:authority?.assertCommitAuthority,command:{type:'pause',
     commandId:authority?.operationId??`avg.visual.refuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,
     reason:canonicalProductProductionJsonV2({decision:'author-refused-visual-batch',proposal:input.proposal,reason})}})
-  if(!receipt.ok)throw new Error(String(receipt.result.message??receipt.errorCode))
+  if(!receipt.ok)throw productionCommandError(receipt)
   const paused=await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   if(paused.build?.id!==input.expectedBuildId||paused.production.status!=='paused'||paused.production.stateRevision!==receipt.stateRevision){
     throw new Error('[avg-visual-plan] 退回已记录；制作状态发生变化，请重新核对准确 Build')

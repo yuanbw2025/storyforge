@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import type { AgentRunOwnerScopeV1 } from './owner-scope'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
@@ -97,7 +99,7 @@ interface VerifiedCheckpointBodyV1 {
   resumePayload: unknown | null
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new AgentRunStoreError(code, message)
 }
 
@@ -118,12 +120,12 @@ async function waitForHash(value: unknown): Promise<string> {
 function parseStoredResumePayload(checkpoint: AgentRunCheckpointRecord): unknown | null {
   if (checkpoint.resumePayloadJson == null) return null
   if (typeof checkpoint.resumePayloadJson !== 'string') {
-    fail('checkpoint_resume_json', '检查点恢复载荷必须是 JSON 字符串')
+    fail('checkpoint_resume_json', new SfProjectCopyText("/source_8d63ea6911b68a829d172fee",'检查点恢复载荷必须是 JSON 字符串'))
   }
   try {
     return JSON.parse(checkpoint.resumePayloadJson)
   } catch {
-    fail('checkpoint_resume_json', '检查点恢复载荷 JSON 已损坏')
+    fail('checkpoint_resume_json', new SfProjectCopyText("/source_1c637715ae49f182f175ff14",'检查点恢复载荷 JSON 已损坏'))
   }
 }
 
@@ -143,23 +145,23 @@ async function resolveCheckpointArtifactRefV1(
       && payload.contentHash === ref.contentHash
       && payload.byteLength === ref.byteLength
   })
-  if (!pinned) fail('checkpoint_artifact_unpinned', '检查点工件没有本 Run 的登记事件')
+  if (!pinned) fail('checkpoint_artifact_unpinned', new SfProjectCopyText("/source_102623c2bb80d6d42f318216",'检查点工件没有本 Run 的登记事件'))
   const row = await db.agentRunArtifacts
     .where('[projectId+artifactKind+contentHash]')
     .equals([projectId, ref.artifactKind, ref.contentHash])
     .first()
   if (!row || row.retentionState !== 'available' || row.content == null) {
-    fail('checkpoint_artifact_missing', '检查点工件已裁剪或缺失')
+    fail('checkpoint_artifact_missing', new SfProjectCopyText("/source_a970b4c485b085fbeb8f3404",'检查点工件已裁剪或缺失'))
   }
   const content = row.content
   const contentHash = await Dexie.waitFor(sha256Text(content))
   if (contentHash !== ref.contentHash || agentRunUtf8ByteLengthV1(content) !== ref.byteLength) {
-    fail('checkpoint_artifact_hash', '检查点工件全文 hash 或长度不匹配')
+    fail('checkpoint_artifact_hash', new SfProjectCopyText("/source_75438830344624b44066439e",'检查点工件全文 hash 或长度不匹配'))
   }
   try {
     return JSON.parse(content)
   } catch {
-    fail('checkpoint_artifact_json', '检查点工件正文 JSON 已损坏')
+    fail('checkpoint_artifact_json', new SfProjectCopyText("/source_e87cfa46e29d583eaf1b5f20",'检查点工件正文 JSON 已损坏'))
   }
 }
 
@@ -178,7 +180,7 @@ function recordToEvent(record: {
   try {
     payload = JSON.parse(record.payloadJson)
   } catch {
-    fail('checkpoint_event_json', `检查点关联事件 ${record.sequence} 的 payloadJson 已损坏`)
+    fail('checkpoint_event_json', ((sfDetailP0)=>new SfProjectCopyText("/source_d2a8ab9981ab671aadf50e7d",`检查点关联事件 ${sfDetailP0} 的 payloadJson 已损坏`,{p0:sfDetailP0}))(sfCopyParameter(record.sequence)))
   }
   return parseAgentRunEventV1({
     version: 1,
@@ -203,11 +205,11 @@ async function verifyCheckpointAgainstSnapshot(
     checkpoint.runId !== snapshot.run.id
     || checkpoint.projectId !== snapshot.run.projectId
     || (checkpoint.worldGroupId ?? null) !== (snapshot.run.worldGroupId ?? null)
-  ) fail('checkpoint_scope', '检查点与运行作用域不一致')
+  ) fail('checkpoint_scope', new SfProjectCopyText("/source_c9099a7df1b0351c02f62875",'检查点与运行作用域不一致'))
   if (
     checkpoint.generation !== snapshot.run.generation
     || checkpoint.contractHash !== snapshot.run.contractHash
-  ) fail('checkpoint_stale', '检查点来自旧契约代际，不能恢复当前运行')
+  ) fail('checkpoint_stale', new SfProjectCopyText("/source_371a635345877e4aeed5b495",'检查点来自旧契约代际，不能恢复当前运行'))
 
   const events = await db.agentRunEvents.where('runId').equals(snapshot.run.id).sortBy('sequence')
   const throughEvents = events
@@ -215,13 +217,13 @@ async function verifyCheckpointAgainstSnapshot(
     .map(recordToEvent)
   const projection = replayAgentRunEventsV1(throughEvents)
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-    fail('checkpoint_replay', projection.errors.join('；') || '检查点之前的事件流不可重放')
+    fail('checkpoint_replay', projection.errors.join('；') || new SfForwardedCopy("/source_b0967a858397bd89c82055f5",'检查点之前的事件流不可重放'))
   }
   let storedProjection: unknown
   try {
     storedProjection = JSON.parse(checkpoint.projectionJson)
   } catch {
-    fail('checkpoint_projection_json', '检查点投影 JSON 已损坏')
+    fail('checkpoint_projection_json', new SfProjectCopyText("/source_a78ca61da3bddb2ee2bdc87a",'检查点投影 JSON 已损坏'))
   }
   // Dexie.waitFor spins an IndexedDB keep-alive loop while WebCrypto resolves.
   // Concurrent loops in one transaction can starve one another under sustained
@@ -231,40 +233,40 @@ async function verifyCheckpointAgainstSnapshot(
   if (
     storedProjectionHash !== checkpoint.projectionHash
     || replayProjectionHash !== checkpoint.projectionHash
-  ) fail('checkpoint_projection_hash', '检查点投影与事件重放不一致')
+  ) fail('checkpoint_projection_hash', new SfProjectCopyText("/source_1f4b5cd4fd02a81ce24cb3e3",'检查点投影与事件重放不一致'))
 
   // Only an explicit caller read boundary applies; stored model material has no default text quota.
   const maximumResumePayloadBytes = options.maximumResumePayloadBytes ?? null
   if (maximumResumePayloadBytes !== null && (!Number.isSafeInteger(maximumResumePayloadBytes) || maximumResumePayloadBytes < 0)) {
-    fail('checkpoint_resume_budget', '检查点恢复载荷预算无效')
+    fail('checkpoint_resume_budget', new SfProjectCopyText("/source_88c4a99162d38721b98b0f55",'检查点恢复载荷预算无效'))
   }
   if (maximumResumePayloadBytes !== null && checkpoint.resumePayloadJson != null
     && agentRunUtf8ByteLengthV1(checkpoint.resumePayloadJson) > maximumResumePayloadBytes) {
-    fail('checkpoint_resume_budget', '检查点恢复载荷超过安全读取预算')
+    fail('checkpoint_resume_budget', new SfProjectCopyText("/source_4776f1f59f161f5aba551e59",'检查点恢复载荷超过安全读取预算'))
   }
   const storedResumePayload = parseStoredResumePayload(checkpoint)
   const resumePayloadHash = storedResumePayload == null ? null : await waitForHash(storedResumePayload)
   if (resumePayloadHash !== (checkpoint.resumePayloadHash ?? null)) {
-    fail('checkpoint_resume_hash', '检查点恢复载荷哈希不匹配')
+    fail('checkpoint_resume_hash', new SfProjectCopyText("/source_b55f1fd7dc889cccd4d06d62",'检查点恢复载荷哈希不匹配'))
   }
   const resumePayload = isCheckpointArtifactRefV1(storedResumePayload)
     ? (maximumResumePayloadBytes !== null && storedResumePayload.byteLength > maximumResumePayloadBytes
-      ? fail('checkpoint_resume_budget', '检查点恢复载荷超过安全读取预算')
+      ? fail('checkpoint_resume_budget', new SfProjectCopyText("/source_4776f1f59f161f5aba551e59",'检查点恢复载荷超过安全读取预算'))
       : await resolveCheckpointArtifactRefV1(storedResumePayload, snapshot.run.projectId, snapshot.events))
     : storedResumePayload
   const expectedCheckpointHash = await waitForHash(checkpointHashBody(checkpoint))
   if (expectedCheckpointHash !== checkpoint.checkpointHash) {
-    fail('checkpoint_hash', '检查点内容哈希不匹配')
+    fail('checkpoint_hash', new SfProjectCopyText("/source_5fd9642467df9f8cd6c33416",'检查点内容哈希不匹配'))
   }
 
   const checkpointEventRecord = events.find(event => event.sequence === checkpoint.throughSequence + 1)
-  if (!checkpointEventRecord) fail('checkpoint_event_missing', '检查点缺少对应的 checkpoint.created 事件')
+  if (!checkpointEventRecord) fail('checkpoint_event_missing', new SfProjectCopyText("/source_863c1a313badfa08ca91d5f0",'检查点缺少对应的 checkpoint.created 事件'))
   const checkpointEvent = recordToEvent(checkpointEventRecord)
   if (
     checkpointEvent.type !== 'checkpoint.created'
     || checkpointEvent.payload.throughSequence !== checkpoint.throughSequence
     || checkpointEvent.payload.checkpointHash !== checkpoint.checkpointHash
-  ) fail('checkpoint_event_mismatch', 'checkpoint.created 事件与检查点不一致')
+  ) fail('checkpoint_event_mismatch', new SfProjectCopyText("/source_d53615ef549706a72deae14e",'checkpoint.created 事件与检查点不一致'))
   return { projection, resumePayload }
 }
 
@@ -314,7 +316,7 @@ export async function createAgentRunCheckpointInTransactionV1(input: {
   let snapshot = input.snapshot
   let storedResumePayload = input.resumePayload
   if (input.resumePayloadArtifact) {
-    if (input.resumePayload !== undefined) fail('checkpoint_payload_conflict', '检查点不能同时写入内联和引用载荷')
+    if (input.resumePayload !== undefined) fail('checkpoint_payload_conflict', new SfProjectCopyText("/source_e52ebb33337104a81a7317ba",'检查点不能同时写入内联和引用载荷'))
     const content = canonicalStringify(input.resumePayloadArtifact.content)
     assertExactRunArtifactBodySafeV1({ artifactKind: CHECKPOINT_ARTIFACT_KIND_V1, body: content })
     try {
@@ -329,8 +331,8 @@ export async function createAgentRunCheckpointInTransactionV1(input: {
       .equals([snapshot.run.projectId, CHECKPOINT_ARTIFACT_KIND_V1, contentHash])
       .first()
     if (existing) {
-      if (existing.retentionState !== 'available' || existing.content == null) fail('checkpoint_artifact_missing', '同 hash 检查点工件已裁剪')
-      if (existing.content !== content || existing.byteLength !== byteLength) fail('checkpoint_artifact_hash', '同 hash 检查点工件正文不一致')
+      if (existing.retentionState !== 'available' || existing.content == null) fail('checkpoint_artifact_missing', new SfProjectCopyText("/source_8f6b557c358062ad00953e9e",'同 hash 检查点工件已裁剪'))
+      if (existing.content !== content || existing.byteLength !== byteLength) fail('checkpoint_artifact_hash', new SfProjectCopyText("/source_4669df3148f291f9e81e7a50",'同 hash 检查点工件正文不一致'))
     } else {
       const now = input.now ?? Date.now()
       await db.agentRunArtifacts.add({
@@ -380,7 +382,7 @@ export async function createAgentRunCheckpointInTransactionV1(input: {
     ? null
     : await waitForHash(storedResumePayload)
   if (['completed', 'failed', 'cancelled', 'recovery_required'].includes(snapshot.projection.state)) {
-    fail('checkpoint_terminal', `终态 ${snapshot.projection.state} 不能创建检查点`)
+    fail('checkpoint_terminal', ((sfDetailP02)=>new SfProjectCopyText("/source_feec3a71389860a09e1482f9",`终态 ${sfDetailP02} 不能创建检查点`,{p0:sfDetailP02}))(sfCopyParameter(snapshot.projection.state)))
   }
 
   const throughSequence = snapshot.projection.lastSequence
@@ -442,11 +444,11 @@ export async function createAgentRunCheckpointV1(input: AgentRunCheckpointAuthor
       if (
         input.productRuntimeSessionId != null
         && snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId
-      ) fail('checkpoint_scope', '运行实例 owner 与检查点参数不一致')
+      ) fail('checkpoint_scope', new SfProjectCopyText("/source_6931eaef218ba3da3b71653d",'运行实例 owner 与检查点参数不一致'))
       if (
         input.expectedLastSequence != null
         && input.expectedLastSequence !== snapshot.projection.lastSequence
-      ) fail('sequence_conflict', '运行已推进，拒绝在过期序号创建检查点')
+      ) fail('sequence_conflict', new SfProjectCopyText("/source_050f3d2656b8a235c26d2d57",'运行已推进，拒绝在过期序号创建检查点'))
       if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
       const saved = await createAgentRunCheckpointInTransactionV1({
         snapshot,
@@ -468,7 +470,7 @@ export async function verifyAgentRunCheckpointV1(
   const productRuntimeSessionId = options.productRuntimeSessionId
   try {
     const run = await db.agentRunCheckpoints.get(checkpointId)
-    if (!run) fail('checkpoint_not_found', '检查点不存在')
+    if (!run) fail('checkpoint_not_found', new SfProjectCopyText("/source_56a7340e495d4796c6678735",'检查点不存在'))
     const artifactTables = await checkpointUsesArtifactRefV1(run.runId) ? [db.agentRunArtifacts] : []
     return await db.transaction(
       'r',
@@ -477,9 +479,9 @@ export async function verifyAgentRunCheckpointV1(
         : scopeTransactionTables(db.productRuntimeSessions, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables),
       async () => {
         const checkpoint = await db.agentRunCheckpoints.get(checkpointId)
-        if (!checkpoint || checkpoint.id == null) fail('checkpoint_not_found', '检查点不存在')
+        if (!checkpoint || checkpoint.id == null) fail('checkpoint_not_found', new SfProjectCopyText("/source_56a7340e495d4796c6678735",'检查点不存在'))
         const snapshot = await readVerifiedAgentRunInTransactionV1(scope, checkpoint.runId)
-        if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', '检查点核验的实例 owner 不匹配')
+        if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', new SfProjectCopyText("/source_0800a461b630da184a543022",'检查点核验的实例 owner 不匹配'))
         await verifyCheckpointAgainstSnapshot(
           checkpoint as AgentRunCheckpointRecord & { id: number },
           snapshot,
@@ -548,9 +550,9 @@ export async function beginAgentRunRecoveryV1(input: AgentRunRecoveryStartV1): P
 async function beginAgentRunRecoveryInTransactionV1(input: AgentRunRecoveryStartV1, transaction: Transaction): Promise<AgentRunRecoveryPlanV1> {
   const { productRuntimeSessionId } = input
   const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
-  if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', '恢复开始的实例 owner 不匹配')
+  if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', new SfProjectCopyText("/source_1aaafa629f4b62a2bc4f2377",'恢复开始的实例 owner 不匹配'))
   const checkpoint = await latestCheckpoint(input.runId)
-  if (!checkpoint) fail('checkpoint_missing', '运行没有可用检查点')
+  if (!checkpoint) fail('checkpoint_missing', new SfProjectCopyText("/source_a96427d3460f99c0a5984339",'运行没有可用检查点'))
   const verified = await verifyCheckpointAgainstSnapshot(checkpoint, snapshot)
   return beginVerifiedRecovery({ checkpoint, snapshot, ...verified }, input.expectedLastSequence, input.now, transaction)
 }
@@ -561,16 +563,16 @@ async function beginVerifiedRecovery(verified: VerifiedAgentRunCheckpointV1, exp
   if (snapshot.projection.state === 'recovering') {
     const last = snapshot.events[snapshot.events.length - 1]
     if (last?.type !== 'recovery.started' || last.payload.checkpointHash !== checkpoint.checkpointHash) {
-      fail('recovery_state', '运行停在无法确认来源的 recovering 状态')
+      fail('recovery_state', new SfProjectCopyText("/source_6ffb46c0e84d7516fd65fa92",'运行停在无法确认来源的 recovering 状态'))
     }
     return recoveryPlan(checkpoint, checkpointProjection, snapshot, resumePayload)
   }
   if (snapshot.projection.state !== 'paused') {
-    fail('recovery_state', `只有 paused 运行可以恢复，当前为 ${snapshot.projection.state}`)
+    fail('recovery_state', ((sfDetailP03)=>new SfProjectCopyText("/source_d523d55b459e4da1c3947157",`只有 paused 运行可以恢复，当前为 ${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(snapshot.projection.state)))
   }
   if (
     expectedLastSequence != null && expectedLastSequence !== snapshot.projection.lastSequence
-  ) fail('sequence_conflict', '运行已推进，恢复基线已过期')
+  ) fail('sequence_conflict', new SfProjectCopyText("/source_5805ac822133568200de8092",'运行已推进，恢复基线已过期'))
   const event = parseAgentRunEventV1({
     version: 1,
     runId: snapshot.run.id,
@@ -611,17 +613,17 @@ export async function completeAgentRunRecoveryV1(input: AgentRunRecoveryFinishV1
 async function completeAgentRunRecoveryInTransactionV1(input: AgentRunRecoveryFinishV1, transaction: Transaction): Promise<AgentRunSnapshotV1> {
   const { productRuntimeSessionId } = input
   const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
-  if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', '恢复完成的实例 owner 不匹配')
+  if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', new SfProjectCopyText("/source_40bf8b97a8777bb5568eecef",'恢复完成的实例 owner 不匹配'))
   if (snapshot.projection.state !== 'recovering') {
-    fail('recovery_state', `运行当前不是 recovering，而是 ${snapshot.projection.state}`)
+    fail('recovery_state', ((sfDetailP04)=>new SfProjectCopyText("/source_805c1d5af2e2cbde0b4e331f",`运行当前不是 recovering，而是 ${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(snapshot.projection.state)))
   }
   if (
     input.expectedLastSequence != null
     && input.expectedLastSequence !== snapshot.projection.lastSequence
-  ) fail('sequence_conflict', '运行已推进，恢复完成基线已过期')
+  ) fail('sequence_conflict', new SfProjectCopyText("/source_4d93f453ca6a6511852ae091",'运行已推进，恢复完成基线已过期'))
   const checkpoint = await latestCheckpoint(input.runId)
   if (!checkpoint || checkpoint.checkpointHash !== input.checkpointHash) {
-    fail('checkpoint_stale', '恢复完成引用的不是最新检查点')
+    fail('checkpoint_stale', new SfProjectCopyText("/source_e60764709f871b1f8e35ecbb",'恢复完成引用的不是最新检查点'))
   }
   await verifyCheckpointAgainstSnapshot(checkpoint, snapshot)
   return appendVerifiedRecoveryCompletion(snapshot, checkpoint.checkpointHash, input.now, transaction)

@@ -1,0 +1,547 @@
+{
+  "sourceBase": "5b7b2da9b15052cfb00f4862824e1927b9f6256d",
+  "source": "src/lib/agent/read-sources.ts",
+  "sourceSHA256": "282a58e7225f2c53c219890fda83c5df582e839b8c448553a622fc390707044d",
+  "cases": [
+    {
+      "name": "empty",
+      "input": {
+        "projectId": 1,
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "worldGroupId": null
+      },
+      "tables": {
+        "projects": [
+          {
+            "workspaceUid": "WS-9ffa8e61-b76c-449e-bbf2-3b89fa9bd1ad",
+            "workspacePurpose": "independent-work",
+            "name": "Author work 原文 {work}",
+            "enableMultiWorld": false,
+            "activeWorldId": 1,
+            "activeWorkId": 1,
+            "createdAt": 1795951157148,
+            "updatedAt": 1795951157148,
+            "id": 1
+          }
+        ],
+        "worlds": [
+          {
+            "projectId": 1,
+            "identityKind": "workspace-scope",
+            "code": "S-1QY5R0-1SDTMY",
+            "name": "Author work 原文 {work}",
+            "description": "",
+            "currentVersion": 0,
+            "createdAt": 1795951157148,
+            "updatedAt": 1795951157148,
+            "id": 1
+          }
+        ],
+        "works": [
+          {
+            "projectId": 1,
+            "worldId": 1,
+            "code": "WORK-6f72f6e9-ceae-45fb-aa17-4a5903071a52",
+            "kind": "novel",
+            "novelProfile": "long",
+            "title": "Author work 原文 {work}",
+            "description": "",
+            "genres": [
+              "fantasy"
+            ],
+            "status": "drafting",
+            "targetWordCount": 100000,
+            "currentWordCount": 0,
+            "includeCultivationProgressInAI": false,
+            "activeCharacterDrivenPlanId": null,
+            "activeNarrativeModuleId": null,
+            "postAdoptionPolicy": "suggest",
+            "postAdoptionTaskTypes": [
+              "organization",
+              "memory",
+              "retrieval",
+              "consistency"
+            ],
+            "postAdoptionBudget": {
+              "maxModelCalls": 2,
+              "maxInputTokens": 48000,
+              "maxOutputTokens": 16000,
+              "maxCostUsd": 0.25,
+              "allowUnknownCost": false
+            },
+            "createdAt": 1795951157148,
+            "updatedAt": 1795951157148,
+            "id": 1
+          }
+        ]
+      },
+      "content": "【作品概况】\n作品：Author work 原文 {work}\n状态：drafting；模式：单世界\n字数：0/100000\n章节：0（已有正文 0）\n世界组：0；世界观：0；故事核心：0\n角色：0；大纲节点：0；伏笔：0；参考资料：0\n当前世界：0 卷；0 个章纲；0 章场景细纲；0 章正文。\n建议下一阶段（仅建议，须作者确认）：我想自由选择从一个场景、一个人物或一条设定开始。请结合已有内容，帮我确定这次最想写的一小步，不要求按顺序填完资料。\n空白世界设定、故事核心、角色卡和细纲不是正文候选的必填项；作者可以跳写已有任意章节。新正文仍须明确章节保存位置，已有正文只能显式续写。\n单轮候选完成不代表全书完成；全书结局与修订需作者确认。"
+    },
+    {
+      "name": "partial",
+      "input": {
+        "projectId": 1,
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "worldGroupId": null
+      },
+      "tables": {
+        "projects": [
+          {
+            "workspaceUid": "WS-409aee61-16ec-42c2-8829-20a466fb86c7",
+            "workspacePurpose": "independent-work",
+            "name": "Author work 原文 {work}",
+            "enableMultiWorld": false,
+            "activeWorldId": 1,
+            "activeWorkId": 1,
+            "createdAt": 1795951157187,
+            "updatedAt": 1795951157187,
+            "id": 1
+          }
+        ],
+        "worlds": [
+          {
+            "projectId": 1,
+            "identityKind": "workspace-scope",
+            "code": "S-1QY5S3-4GNSLW",
+            "name": "Author work 原文 {work}",
+            "description": "",
+            "currentVersion": 0,
+            "createdAt": 1795951157187,
+            "updatedAt": 1795951157187,
+            "id": 1
+          }
+        ],
+        "works": [
+          {
+            "projectId": 1,
+            "worldId": 1,
+            "code": "WORK-2abc2406-3d28-435b-a4b5-a7a354131445",
+            "kind": "novel",
+            "novelProfile": "long",
+            "title": "Author work 原文 {work}",
+            "description": "",
+            "genres": [
+              "fantasy"
+            ],
+            "status": "drafting",
+            "targetWordCount": 100000,
+            "currentWordCount": 0,
+            "includeCultivationProgressInAI": false,
+            "activeCharacterDrivenPlanId": null,
+            "activeNarrativeModuleId": null,
+            "postAdoptionPolicy": "suggest",
+            "postAdoptionTaskTypes": [
+              "organization",
+              "memory",
+              "retrieval",
+              "consistency"
+            ],
+            "postAdoptionBudget": {
+              "maxModelCalls": 2,
+              "maxInputTokens": 48000,
+              "maxOutputTokens": 16000,
+              "maxCostUsd": 0.25,
+              "allowUnknownCost": false
+            },
+            "createdAt": 1795951157187,
+            "updatedAt": 1795951157187,
+            "id": 1
+          }
+        ],
+        "outlineNodes": [
+          {
+            "type": "volume",
+            "parentId": null,
+            "order": 0,
+            "title": "Author volume 原文",
+            "summary": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:outline-node:dddefb9f-3298-4737-9839-d0bc84c56eab",
+            "workId": 1,
+            "worldId": null,
+            "id": 1
+          },
+          {
+            "type": "chapter",
+            "parentId": 1,
+            "order": 0,
+            "title": "Author chapter 原文 0",
+            "summary": "Author outline 原文",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:outline-node:b87af6cc-31e5-496d-86a0-32aa6e50869d",
+            "workId": 1,
+            "worldId": null,
+            "id": 2
+          },
+          {
+            "type": "chapter",
+            "parentId": 1,
+            "order": 1,
+            "title": "Author chapter 原文 1",
+            "summary": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:outline-node:68bc38c6-1dab-4762-be2e-8a8db99e5ef2",
+            "workId": 1,
+            "worldId": null,
+            "id": 3
+          }
+        ],
+        "chapters": [
+          {
+            "outlineNodeId": 2,
+            "title": "Author chapter 原文 0",
+            "content": "<p>Saved original manuscript.</p>",
+            "wordCount": 0,
+            "status": "draft",
+            "order": 0,
+            "notes": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:chapter:6b6c0ccd-5663-41ab-aa03-7be1a827dbce",
+            "workId": 1,
+            "id": 1
+          },
+          {
+            "outlineNodeId": 3,
+            "title": "Author chapter 原文 1",
+            "content": "",
+            "wordCount": 0,
+            "status": "draft",
+            "order": 1,
+            "notes": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:chapter:2beb1186-a79f-44da-b40b-ee45b936514b",
+            "workId": 1,
+            "id": 2
+          }
+        ]
+      },
+      "content": "【作品概况】\n作品：Author work 原文 {work}\n状态：drafting；模式：单世界\n字数：24/100000\n章节：2（已有正文 1）\n世界组：0；世界观：0；故事核心：0\n角色：0；大纲节点：3；伏笔：0；参考资料：0\n当前世界：1 卷；2 个章纲；0 章场景细纲；1 章正文。\n建议下一阶段（仅建议，须作者确认）：我想先写第2章《Author chapter 原文 1》的正文。沿用已有内容，未确定的地方先作为候选，不要求补齐其他设定。\n空白世界设定、故事核心、角色卡和细纲不是正文候选的必填项；作者可以跳写已有任意章节。新正文仍须明确章节保存位置，已有正文只能显式续写。\n- 第1章《Author chapter 原文 0》：已有正文 24 字；已有章纲；细纲留白\n- 第2章《Author chapter 原文 1》：正文空白；章纲摘要留白；细纲留白\n单轮候选完成不代表全书完成；全书结局与修订需作者确认。"
+    },
+    {
+      "name": "written",
+      "input": {
+        "projectId": 1,
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "worldGroupId": null
+      },
+      "tables": {
+        "projects": [
+          {
+            "workspaceUid": "WS-8832b333-8348-439a-a3e1-10df7a3ad406",
+            "workspacePurpose": "independent-work",
+            "name": "Author work 原文 {work}",
+            "enableMultiWorld": false,
+            "activeWorldId": 1,
+            "activeWorkId": 1,
+            "createdAt": 1795951157211,
+            "updatedAt": 1795951157211,
+            "id": 1
+          }
+        ],
+        "worlds": [
+          {
+            "projectId": 1,
+            "identityKind": "workspace-scope",
+            "code": "S-1QY5SR-IRQBNI",
+            "name": "Author work 原文 {work}",
+            "description": "",
+            "currentVersion": 0,
+            "createdAt": 1795951157211,
+            "updatedAt": 1795951157211,
+            "id": 1
+          }
+        ],
+        "works": [
+          {
+            "projectId": 1,
+            "worldId": 1,
+            "code": "WORK-1165c18e-93df-493a-b80c-64449bdcdf69",
+            "kind": "novel",
+            "novelProfile": "long",
+            "title": "Author work 原文 {work}",
+            "description": "",
+            "genres": [
+              "fantasy"
+            ],
+            "status": "drafting",
+            "targetWordCount": 100000,
+            "currentWordCount": 0,
+            "includeCultivationProgressInAI": false,
+            "activeCharacterDrivenPlanId": null,
+            "activeNarrativeModuleId": null,
+            "postAdoptionPolicy": "suggest",
+            "postAdoptionTaskTypes": [
+              "organization",
+              "memory",
+              "retrieval",
+              "consistency"
+            ],
+            "postAdoptionBudget": {
+              "maxModelCalls": 2,
+              "maxInputTokens": 48000,
+              "maxOutputTokens": 16000,
+              "maxCostUsd": 0.25,
+              "allowUnknownCost": false
+            },
+            "createdAt": 1795951157211,
+            "updatedAt": 1795951157211,
+            "id": 1
+          }
+        ],
+        "outlineNodes": [
+          {
+            "type": "volume",
+            "parentId": null,
+            "order": 0,
+            "title": "Author volume 原文",
+            "summary": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:outline-node:4b93ccad-56e6-42d8-ac8b-131fe05407c2",
+            "workId": 1,
+            "worldId": null,
+            "id": 1
+          },
+          {
+            "type": "chapter",
+            "parentId": 1,
+            "order": 0,
+            "title": "Author chapter 原文 0",
+            "summary": "Author outline 原文",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:outline-node:e8062d1e-4195-40ab-8a1b-f662e36908c6",
+            "workId": 1,
+            "worldId": null,
+            "id": 2
+          },
+          {
+            "type": "chapter",
+            "parentId": 1,
+            "order": 1,
+            "title": "Author chapter 原文 1",
+            "summary": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:outline-node:f6ea6542-4d88-4940-8208-bdbcc9ffa55c",
+            "workId": 1,
+            "worldId": null,
+            "id": 3
+          }
+        ],
+        "chapters": [
+          {
+            "outlineNodeId": 2,
+            "title": "Author chapter 原文 0",
+            "content": "<p>Saved original manuscript.</p>",
+            "wordCount": 0,
+            "status": "draft",
+            "order": 0,
+            "notes": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:chapter:1c443a09-69c1-412e-9856-2ba7c0f3b81d",
+            "workId": 1,
+            "id": 1
+          },
+          {
+            "outlineNodeId": 3,
+            "title": "Author chapter 原文 1",
+            "content": "<p>Saved original manuscript.</p>",
+            "wordCount": 0,
+            "status": "draft",
+            "order": 1,
+            "notes": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:chapter:3b85d442-0f5a-4b81-8992-97130ac81182",
+            "workId": 1,
+            "id": 2
+          }
+        ]
+      },
+      "content": "【作品概况】\n作品：Author work 原文 {work}\n状态：drafting；模式：单世界\n字数：48/100000\n章节：2（已有正文 2）\n世界组：0；世界观：0；故事核心：0\n角色：0；大纲节点：3；伏笔：0；参考资料：0\n当前世界：1 卷；2 个章纲；0 章场景细纲；2 章正文。\n建议下一阶段（仅建议，须作者确认）：现有章节均已有正文。请与我讨论下一步：挑选章节续写、修订，或核对结局与导出；先不要新增或覆盖内容。\n空白世界设定、故事核心、角色卡和细纲不是正文候选的必填项；作者可以跳写已有任意章节。新正文仍须明确章节保存位置，已有正文只能显式续写。\n- 第1章《Author chapter 原文 0》：已有正文 24 字；已有章纲；细纲留白\n- 第2章《Author chapter 原文 1》：已有正文 24 字；章纲摘要留白；细纲留白\n单轮候选完成不代表全书完成；全书结局与修订需作者确认。"
+    },
+    {
+      "name": "multi",
+      "input": {
+        "projectId": 1,
+        "scope": {
+          "projectId": 1,
+          "worldId": 1,
+          "workId": 1
+        },
+        "worldGroupId": null
+      },
+      "tables": {
+        "projects": [
+          {
+            "workspaceUid": "WS-addbb271-2aed-4ffe-a7e8-bb068fc0737c",
+            "workspacePurpose": "independent-work",
+            "name": "Author work 原文 {work}",
+            "enableMultiWorld": true,
+            "activeWorldId": 1,
+            "activeWorkId": 1,
+            "createdAt": 1795951157233,
+            "updatedAt": 1795951157233,
+            "id": 1
+          }
+        ],
+        "worlds": [
+          {
+            "projectId": 1,
+            "identityKind": "workspace-scope",
+            "code": "S-1QY5TD-NQW1UU",
+            "name": "Author work 原文 {work}",
+            "description": "",
+            "currentVersion": 0,
+            "createdAt": 1795951157233,
+            "updatedAt": 1795951157233,
+            "id": 1
+          }
+        ],
+        "works": [
+          {
+            "projectId": 1,
+            "worldId": 1,
+            "code": "WORK-012920ee-13c8-429a-8874-23f1e658501f",
+            "kind": "novel",
+            "novelProfile": "long",
+            "title": "Author work 原文 {work}",
+            "description": "",
+            "genres": [
+              "fantasy"
+            ],
+            "status": "drafting",
+            "targetWordCount": 100000,
+            "currentWordCount": 0,
+            "includeCultivationProgressInAI": false,
+            "activeCharacterDrivenPlanId": null,
+            "activeNarrativeModuleId": null,
+            "postAdoptionPolicy": "suggest",
+            "postAdoptionTaskTypes": [
+              "organization",
+              "memory",
+              "retrieval",
+              "consistency"
+            ],
+            "postAdoptionBudget": {
+              "maxModelCalls": 2,
+              "maxInputTokens": 48000,
+              "maxOutputTokens": 16000,
+              "maxCostUsd": 0.25,
+              "allowUnknownCost": false
+            },
+            "createdAt": 1795951157233,
+            "updatedAt": 1795951157233,
+            "id": 1
+          }
+        ],
+        "outlineNodes": [
+          {
+            "type": "volume",
+            "parentId": null,
+            "order": 0,
+            "title": "Author volume 原文",
+            "summary": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:outline-node:409d9981-b4ba-4963-8e18-493f4a3ee240",
+            "workId": 1,
+            "worldId": null,
+            "id": 1
+          },
+          {
+            "type": "chapter",
+            "parentId": 1,
+            "order": 0,
+            "title": "Author chapter 原文 0",
+            "summary": "Author outline 原文",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:outline-node:d18b610a-8155-42ff-ae00-cb8642ddad0c",
+            "workId": 1,
+            "worldId": null,
+            "id": 2
+          },
+          {
+            "type": "chapter",
+            "parentId": 1,
+            "order": 1,
+            "title": "Author chapter 原文 1",
+            "summary": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:outline-node:a6e38a99-53c4-45ec-af35-18538ed11799",
+            "workId": 1,
+            "worldId": null,
+            "id": 3
+          }
+        ],
+        "chapters": [
+          {
+            "outlineNodeId": 2,
+            "title": "Author chapter 原文 0",
+            "content": "<p>Saved original manuscript.</p>",
+            "wordCount": 0,
+            "status": "draft",
+            "order": 0,
+            "notes": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:chapter:4b80a743-bcfd-4d31-9db3-d2372cfa2f50",
+            "workId": 1,
+            "id": 1
+          },
+          {
+            "outlineNodeId": 3,
+            "title": "Author chapter 原文 1",
+            "content": "",
+            "wordCount": 0,
+            "status": "draft",
+            "order": 1,
+            "notes": "",
+            "createdAt": 1,
+            "updatedAt": 1,
+            "projectId": 1,
+            "ragDocumentId": "res:v1:chapter:1bb9b16f-c071-469e-9c01-4de22d98fbfb",
+            "workId": 1,
+            "id": 2
+          }
+        ]
+      },
+      "content": "【作品概况】\n作品：Author work 原文 {work}\n状态：drafting；模式：多世界\n字数：24/100000\n章节：2（已有正文 1）\n世界组：0；世界观：0；故事核心：0\n角色：0；大纲节点：3；伏笔：0；参考资料：0\n当前世界：1 卷；2 个章纲；0 章场景细纲；1 章正文。\n建议下一阶段（仅建议，须作者确认）：我想先写第2章《Author chapter 原文 1》的正文。沿用已有内容，未确定的地方先作为候选，不要求补齐其他设定。\n空白世界设定、故事核心、角色卡和细纲不是正文候选的必填项；作者可以跳写已有任意章节。新正文仍须明确章节保存位置，已有正文只能显式续写。\n- 第1章《Author chapter 原文 0》：已有正文 24 字；已有章纲；细纲留白\n- 第2章《Author chapter 原文 1》：正文空白；章纲摘要留白；细纲留白\n单轮候选完成不代表全书完成；全书结局与修订需作者确认。"
+    }
+  ]
+}

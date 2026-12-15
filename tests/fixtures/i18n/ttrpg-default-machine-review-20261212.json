@@ -1,0 +1,138 @@
+{
+  "schema": "storyforge.i18n.ttrpg-default-machine-review.v1",
+  "baseCommit": "d4dd27b8862dab68495539b825c9bd9117af79a0",
+  "renewed": [
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
+      "count": 1,
+      "priorContentHash": "c008cf0b8fd82d246463cd0cc5692ff05b730086624015e9bc1e31d7497426cb",
+      "currentContentHash": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53"
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
+      "count": 1,
+      "priorContentHash": "c008cf0b8fd82d246463cd0cc5692ff05b730086624015e9bc1e31d7497426cb",
+      "currentContentHash": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "literalHash": "e4330f96345c34428d2ee3d4efb7de5d306220537d688ab3f008aa642b79f5c0",
+      "count": 1,
+      "priorContentHash": "ce64acdf3fe6fda8e7ae8d0fec024eb6a8b36a1663a7f1240241ae86d132a82f",
+      "currentContentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6"
+    }
+  ],
+  "entries": [
+    {
+      "file": "src/lib/ttrpg/authoring-settings.ts",
+      "contentHash": "2daca6df2c59dbfb1f48762beebe7131576e586237719d6c206b052eedfc04ae",
+      "literalHash": "396363381c7092757ccf783e9f6b1299b48af52517408aeb7f2300217de86c70",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stored rules-default discriminant; production-compiler.ts maps this exact sentinel to each ruleset starting tier. The UI separately localizes its placeholder."
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "a0ea051e64b7c6fb07e979e7e96b45436f9df5eaf401dd58b607b59a31fea523",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Tailwind utility classes assigned to inputClass; not displayed text."
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "9ed2ebfd4b78fcd904ea9cd78983d213884c60e858dd1ea12b50fd41789adba7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation."
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "5fbef4cd008dd454fe0218dab0508f5bb9e24ffabd4b76a386bd6baf126ed06c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation."
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "c2c7692fccaf13c613b1ce3970ba59c5d2a5b23609a99da46bd3de356c72a8da",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation."
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "270940128935cd16b0dd917d80c399316fffb6f125a932761d33838ad476b22a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation."
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "f3bc96bee78375436c3fad8d9f8cd73c4cef5abbe2b5db28f636557354c7e140",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation."
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "50e0b4e250504ddfac129db4f2d5ff6f2be7c0afab4c81b6a992c209351bd1cf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation."
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "986d08191229fba9eb7852bcfae9afa9b83e178b79fb2f316a2830282ded25e5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation."
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "2cb1fa20139491058a2bbbbf50927185047b75cf46ae5e351bb50b4720c24f42",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation."
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "55c9249176f1feaf7978b0b41cf78b92c6807001981df30a2f6dbdf8e19881c2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation."
+    }
+  ],
+  "compiler": {
+    "path": "src/lib/ttrpg/production-compiler.ts",
+    "sha256": "644d00d601ab07333ec872fd99b97fe26bd6ebf1e98efc41f2e2f01913de9ed5"
+  },
+  "checks": {
+    "sentinelStoredUnchanged": true,
+    "undefinedLocaleLegacyDefaultUnchanged": true,
+    "allSixColumnsLoaded": true,
+    "authorTierValuesUnchanged": true,
+    "reactKeysNotRenderedAsText": true
+  },
+  "evidence": [
+    {
+      "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+      "sha256": "affff69f89697cac9e9dfd9c200c5acb284437ffd536d5c9050a7d88ac865546"
+    },
+    {
+      "path": "tests/regression/R-I18N-render-helper-captions.test.tsx",
+      "sha256": "2caec73fede2fa8b7f1cc1b3291685e8b71ee9ce190b0f7a03f3c8b4e8da1138"
+    }
+  ]
+}

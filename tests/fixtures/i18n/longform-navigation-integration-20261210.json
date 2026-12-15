@@ -1,0 +1,1592 @@
+{
+  "schema": "storyforge.i18n.longform-navigation-integration.v1",
+  "baseCommit": "0a4acc83bb65c239267754776c6fd0c4a033c4b6",
+  "newReaders": 122,
+  "keys": 108,
+  "sixLocaleReads": 648,
+  "sourceTranslationComparisons": 540,
+  "masterRows": 77577,
+  "masterUnchanged": true,
+  "runtime": {
+    "retainedCells": 326466,
+    "newCells": 54,
+    "changedOrRemoved": 0,
+    "playerUnchanged": true
+  },
+  "sourceFiles": [
+    {
+      "path": "src/components/longform/LongformBrowsePage.tsx",
+      "sha256": "5fa71f90a6561831b016a9cd6c0df15f72ef41aea177d024c657b34b37896424",
+      "previousHash": "b0f43b5bafbc3169c1f8780279c77b67aa3ce9939344f93728e2515449b6cd34"
+    },
+    {
+      "path": "src/components/longform/LongformLayout.tsx",
+      "sha256": "0e1d42d2257c4f8b6ac566fd54db6e6cf372f81970a436b842db0631fa9098f6",
+      "previousHash": "e7b9c2f670866dd7041356b3b2d57b45717205bffe0745fd9d888557e88bbd60"
+    },
+    {
+      "path": "src/i18n/longform-navigation.ts",
+      "sha256": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "previousHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "canonicalNavigation": {
+    "path": "src/components/longform/navigation.ts",
+    "sha256": "81eb0eabd521e7b24bf5f35aaed3808969c5f6e450178570048feb2214426098",
+    "unchanged": true,
+    "consumers": [
+      "src/pages/WorkspacePage.tsx",
+      "src/pages/LongformLibraryPage.tsx",
+      "src/components/longform/LongformLayout.tsx",
+      "src/components/longform/LongformBrowsePage.tsx"
+    ],
+    "nonDisplayConsumersOnlyUseIDs": true
+  },
+  "sourceBindings": {
+    "chosen": [
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 110,
+        "key": "/source_2c365332399254610edfa825",
+        "source": "作品库",
+        "reference": [
+          "domain:short-novel",
+          "/library"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 132,
+        "key": "/source_0d4158e80870ccf6d0f90ef8",
+        "source": "长篇工作台",
+        "reference": [
+          "domain:project-source",
+          "/source_0d4158e80870ccf6d0f90ef8"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 155,
+        "key": "/source_2caa932a21ab2adc452c1818",
+        "source": "版本与导出",
+        "reference": [
+          "domain:short-novel",
+          "/versionsExport"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 178,
+        "key": "/source_920719b1e92d403488eb68cb",
+        "source": "派生世界",
+        "reference": [
+          "domain:project-source",
+          "/source_920719b1e92d403488eb68cb"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 198,
+        "key": "/source_7b6e9c534654f0e0728fc6d8",
+        "source": "文档导入",
+        "reference": [
+          "domain:world-engine",
+          "/module_import_doc"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 221,
+        "key": "/source_ee82eca57a98435ceef60e8d",
+        "source": "社区与发行",
+        "reference": [
+          "domain:short-novel",
+          "/communityRelease"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 244,
+        "key": "/source_6f0841bfad97cb0b2b72b8ba",
+        "source": "通用设置",
+        "reference": [
+          "domain:character-interaction",
+          "/chatPage9"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 506,
+        "key": "/source_6fc083f1719ce288d8ef615e",
+        "source": "作品概况",
+        "reference": [
+          "domain:node-workspace",
+          "/source_workStatus"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 533,
+        "key": "/source_0b8d5fe02654193d867ff6cf",
+        "source": "基本信息",
+        "reference": [
+          "domain:work-info",
+          "/heading"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 561,
+        "key": "/source_b73d2fc065dce7eb715ecc13",
+        "source": "多世界设置",
+        "reference": [
+          "domain:project-source",
+          "/source_b73d2fc065dce7eb715ecc13"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 585,
+        "key": "/source_7e6c98ae066c149bd0b98846",
+        "source": "灵感与参考",
+        "reference": [
+          "domain:project-source",
+          "/source_7e6c98ae066c149bd0b98846"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 620,
+        "key": "/source_865917509150b1b12cbb8627",
+        "source": "灵感与定位",
+        "reference": [
+          "domain:project-source",
+          "/source_865917509150b1b12cbb8627"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 645,
+        "key": "/source_b9d8f8ba008ec0fd2e390617",
+        "source": "项目参考与分析",
+        "reference": [
+          "domain:project-source",
+          "/source_b9d8f8ba008ec0fd2e390617"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 671,
+        "key": "/source_eb8014cbd66e92b7a4f85179",
+        "source": "世界与设定",
+        "reference": [
+          "domain:project-source",
+          "/source_eb8014cbd66e92b7a4f85179"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 706,
+        "key": "/source_83208bafbbcb5adf8da9a614",
+        "source": "真实与幻想",
+        "reference": [
+          "domain:master-ui",
+          "/influenceWorldRules"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 737,
+        "key": "/source_b04616e3a0a65c3d40427716",
+        "source": "世界起源",
+        "reference": [
+          "domain:world-engine",
+          "/module_worldview_origin"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 768,
+        "key": "/source_e168e7898aa4e6cb73c295a4",
+        "source": "自然环境",
+        "reference": [
+          "domain:codex-ui",
+          "/domain_natural"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 800,
+        "key": "/source_7ce491e620d417e76f651a3c",
+        "source": "人文环境",
+        "reference": [
+          "domain:codex-ui",
+          "/domain_humanity"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 821,
+        "key": "/source_12e715d180da5efbe0e5c75f",
+        "source": "历史年表",
+        "reference": [
+          "domain:world-engine",
+          "/module_history"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 844,
+        "key": "/source_a4b297949d88da35cc5df7a5",
+        "source": "故事设计",
+        "reference": [
+          "domain:short-novel",
+          "/storyDesign"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 879,
+        "key": "/source_25262642e9c521c3a7d3ae9e",
+        "source": "故事核心",
+        "reference": [
+          "domain:master-ui",
+          "/referenceStoryCore"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 898,
+        "key": "/source_801120d9e3234330b810455f",
+        "source": "创作规则",
+        "reference": [
+          "domain:world-engine",
+          "/module_rules"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 921,
+        "key": "/source_61329fdd2970af925f3712b9",
+        "source": "人物与关系",
+        "reference": [
+          "domain:world-engine",
+          "/page_characters"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 955,
+        "key": "/source_0932e02c28cdf1e2d46b4d1f",
+        "source": "角色生成",
+        "reference": [
+          "domain:world-engine",
+          "/module_characters"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 984,
+        "key": "/source_1a3612d5fefaff9783f3ae29",
+        "source": "主要角色",
+        "reference": [
+          "domain:world-engine",
+          "/module_characters_main"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1014,
+        "key": "/source_bb9f7713c1af14ee0e84eba6",
+        "source": "次要角色",
+        "reference": [
+          "domain:world-engine",
+          "/module_characters_minor"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1071,
+        "key": "/source_111454b2f649ba3957d2285a",
+        "source": "路人",
+        "reference": [
+          "domain:master-ui",
+          "/enum_roleWeight_extra"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1092,
+        "key": "/source_61bae4f3120e50f19dc91464",
+        "source": "关系网络",
+        "reference": [
+          "domain:world-engine",
+          "/module_relations"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1124,
+        "key": "/source_0fab15eda769bf1852396036",
+        "source": "关系网",
+        "reference": [
+          "domain:project-source",
+          "/source_0fab15eda769bf1852396036"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1146,
+        "key": "/source_4fc602a4c34143d29e0bc12a",
+        "source": "大纲与章纲",
+        "reference": [
+          "domain:world-engine",
+          "/module_outline"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1177,
+        "key": "/source_b18d3e788ec423238f64ba3d",
+        "source": "卷纲与章纲",
+        "reference": [
+          "domain:project-source",
+          "/source_b18d3e788ec423238f64ba3d"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1201,
+        "key": "/source_cd42ed464dbe026af546cfa4",
+        "source": "场景细纲",
+        "reference": [
+          "domain:world-engine",
+          "/module_detailed_outline"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1240,
+        "key": "/source_91fd6216ac904fb779664963",
+        "source": "细纲",
+        "reference": [
+          "domain:world-engine",
+          "/domain_detailed_outline"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1261,
+        "key": "/source_7e2474c0a253d41e8bafb560",
+        "source": "正文",
+        "reference": [
+          "domain:short-novel",
+          "/prose"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1295,
+        "key": "/source_ecd5bc891da7a910247456f5",
+        "source": "章节与正文",
+        "reference": [
+          "domain:world-engine",
+          "/module_chapters_list"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1319,
+        "key": "/source_7440f72812a56473ee9640c9",
+        "source": "改稿影响",
+        "reference": [
+          "domain:project-source",
+          "/source_7440f72812a56473ee9640c9"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1348,
+        "key": "/source_866ad20e9dee78c53bab3b09",
+        "source": "章节改稿与影响检查",
+        "reference": [
+          "domain:project-source",
+          "/source_866ad20e9dee78c53bab3b09"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1393,
+        "key": "/source_e8968d4c3efe641c08dc456a",
+        "source": "故事线",
+        "reference": [
+          "domain:canon-context",
+          "/table_storyArcs"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1424,
+        "key": "/source_a83db06edad4be8e52f70ea9",
+        "source": "主支线与进度",
+        "reference": [
+          "domain:world-engine",
+          "/module_story_arc"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1466,
+        "key": "/source_fcd2bd5d518e2bd3f2fb6c28",
+        "source": "角色驱动",
+        "reference": [
+          "domain:world-engine",
+          "/module_character_driven_plot"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1510,
+        "key": "/source_2f6c8ee744730b2d31c10fe7",
+        "source": "角色驱动剧情",
+        "reference": [
+          "domain:outline-rules-ui",
+          "/title"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1552,
+        "key": "/source_4b06aeb888e789dc2f254a3f",
+        "source": "伏笔看板",
+        "reference": [
+          "domain:project-source",
+          "/source_4b06aeb888e789dc2f254a3f"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1585,
+        "key": "/source_0bb27f1383352865d209e29a",
+        "source": "伏笔",
+        "reference": [
+          "domain:world-engine",
+          "/module_foreshadow"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1623,
+        "key": "/source_34182e922deafdf0bb42aebf",
+        "source": "事实与认知",
+        "reference": [
+          "domain:world-engine",
+          "/module_fact_library"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1659,
+        "key": "/source_8c95b60a21272ea7735a8348",
+        "source": "事实库",
+        "reference": [
+          "domain:project-source",
+          "/source_8c95b60a21272ea7735a8348"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1698,
+        "key": "/source_a4a1ed7c317a1f6a113e2fb7",
+        "source": "状态与物品",
+        "reference": [
+          "domain:project-source",
+          "/source_a4a1ed7c317a1f6a113e2fb7"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1733,
+        "key": "/source_71365c42b05b63e5ab86c4a8",
+        "source": "状态表",
+        "reference": [
+          "domain:project-source",
+          "/source_71365c42b05b63e5ab86c4a8"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1755,
+        "key": "/source_f479357e2e04f546c2b97439",
+        "source": "物品栏",
+        "reference": [
+          "domain:project-source",
+          "/source_f479357e2e04f546c2b97439"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1794,
+        "key": "/source_6d526948e4a7ceb1954906c0",
+        "source": "故事年表",
+        "reference": [
+          "domain:world-engine",
+          "/module_story_timeline"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1831,
+        "key": "/source_6d526948e4a7ceb1954906c0",
+        "source": "故事年表",
+        "reference": [
+          "domain:world-engine",
+          "/module_story_timeline"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1871,
+        "key": "/source_91aaf06885b8006009139da3",
+        "source": "地点与地图",
+        "reference": [
+          "domain:project-source",
+          "/source_91aaf06885b8006009139da3"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1904,
+        "key": "/source_91aaf06885b8006009139da3",
+        "source": "地点与地图",
+        "reference": [
+          "domain:project-source",
+          "/source_91aaf06885b8006009139da3"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1945,
+        "key": "/source_c579d383f7bac1aa4a9e23d5",
+        "source": "修炼进度",
+        "reference": [
+          "domain:world-engine",
+          "/module_cultivation_progress"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 1988,
+        "key": "/source_c579d383f7bac1aa4a9e23d5",
+        "source": "修炼进度",
+        "reference": [
+          "domain:world-engine",
+          "/module_cultivation_progress"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 2028,
+        "key": "/source_8bc906f2a5e7781e01c7f531",
+        "source": "场景考证",
+        "reference": [
+          "domain:world-engine",
+          "/module_scene_verify"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 2063,
+        "key": "/source_8bc906f2a5e7781e01c7f531",
+        "source": "场景考证",
+        "reference": [
+          "domain:world-engine",
+          "/module_scene_verify"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 2103,
+        "key": "/source_5dd0c648ca70da1313e5f46d",
+        "source": "文风学习",
+        "reference": [
+          "domain:world-engine",
+          "/module_style_learning"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 2140,
+        "key": "/source_5dd0c648ca70da1313e5f46d",
+        "source": "文风学习",
+        "reference": [
+          "domain:world-engine",
+          "/module_style_learning"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 2180,
+        "key": "/source_21991ea9074c04fd16b71e59",
+        "source": "资料与检索",
+        "reference": [
+          "domain:world-engine",
+          "/module_rag_library"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 2215,
+        "key": "/source_21991ea9074c04fd16b71e59",
+        "source": "资料与检索",
+        "reference": [
+          "domain:world-engine",
+          "/module_rag_library"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 2256,
+        "key": "/source_0baf29ea55a64d86a0784f57",
+        "source": "提示词",
+        "reference": [
+          "domain:motion-ui",
+          "/enum_prompt"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 2285,
+        "key": "/source_f1d93955af498527aac0aaaa",
+        "source": "提示词库",
+        "reference": [
+          "domain:motion-ui",
+          "/msg_254eb32b14"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 2325,
+        "key": "/source_0ba4b9d297b8239fa162a5b4",
+        "source": "查找与替换",
+        "reference": [
+          "domain:world-engine",
+          "/module_global_replace"
+        ]
+      },
+      {
+        "file": "src/components/longform/navigation.ts",
+        "start": 2363,
+        "key": "/source_68b3f040ce6eded8228a4044",
+        "source": "全局替换",
+        "reference": [
+          "domain:project-source",
+          "/source_68b3f040ce6eded8228a4044"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 685,
+        "key": "/source_b72a2a63c282571312d92ed6",
+        "source": "维护作品名称、简介、题材、目标字数及多世界设置。",
+        "reference": [
+          "domain:project-source",
+          "/source_b72a2a63c282571312d92ed6"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 724,
+        "key": "/source_f6ddd49ba27d8a4a748595ed",
+        "source": "整理灵感和参考材料，分析创作方向并保留候选。",
+        "reference": [
+          "domain:project-source",
+          "/source_f6ddd49ba27d8a4a748595ed"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 761,
+        "key": "/source_3708dad03a3d6c1bbc821707",
+        "source": "逐步完善世界起源、自然、人文、力量体系与历史。",
+        "reference": [
+          "domain:project-source",
+          "/source_3708dad03a3d6c1bbc821707"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 798,
+        "key": "/source_5608774d6aa46644910d9488",
+        "source": "确定主题、冲突、故事核心和创作规则。",
+        "reference": [
+          "domain:project-source",
+          "/source_5608774d6aa46644910d9488"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 831,
+        "key": "/source_da20d79b122797a49b52238f",
+        "source": "创建角色、补充人物档案，按角色类型管理。",
+        "reference": [
+          "domain:project-source",
+          "/source_da20d79b122797a49b52238f"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 865,
+        "key": "/source_7175e297e5eff35a595c53a1",
+        "source": "查看和维护角色之间的关系。",
+        "reference": [
+          "domain:project-source",
+          "/source_7175e297e5eff35a595c53a1"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 893,
+        "key": "/source_8d3c4bcbd89dd10eb336ee86",
+        "source": "建立卷纲与章纲，使用快速或精细生成，并审查候选。",
+        "reference": [
+          "domain:project-source",
+          "/source_8d3c4bcbd89dd10eb336ee86"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 931,
+        "key": "/source_bceeec851be659982842cb4d",
+        "source": "为章节安排场景、目标、节拍与承接。",
+        "reference": [
+          "domain:project-source",
+          "/source_bceeec851be659982842cb4d"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 960,
+        "key": "/source_2e2344c34f01375e9b1a80b2",
+        "source": "选择章节写作，生成、续写、改写正文并处理章后任务。",
+        "reference": [
+          "domain:project-source",
+          "/source_2e2344c34f01375e9b1a80b2"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 999,
+        "key": "/source_bc4a3d9dfd7ebcec4f4007b3",
+        "source": "修改正文后检查对设定、事实和后续章节的影响。",
+        "reference": [
+          "domain:project-source",
+          "/source_bc4a3d9dfd7ebcec4f4007b3"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1034,
+        "key": "/source_a16d019e31cb6134a44b8f02",
+        "source": "管理主支线及其在章节中的进度。",
+        "reference": [
+          "domain:project-source",
+          "/source_a16d019e31cb6134a44b8f02"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1063,
+        "key": "/source_8494027ef7a82d1aa619e960",
+        "source": "从角色目标规划剧情，审查调整后应用到未来大纲。",
+        "reference": [
+          "domain:project-source",
+          "/source_8494027ef7a82d1aa619e960"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1100,
+        "key": "/source_32360eff3083dda93226f737",
+        "source": "记录、追踪和回收伏笔，审查 AI 提出的建议。",
+        "reference": [
+          "domain:project-source",
+          "/source_32360eff3083dda93226f737"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1138,
+        "key": "/source_bac8e31ddc91277fceb406c4",
+        "source": "维护故事事实及人物认知，核对来源证据。",
+        "reference": [
+          "domain:project-source",
+          "/source_bac8e31ddc91277fceb406c4"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1172,
+        "key": "/source_a3057423acea5c1a142ba72e",
+        "source": "管理人物状态与物品的持有、变化和记录。",
+        "reference": [
+          "domain:project-source",
+          "/source_a3057423acea5c1a142ba72e"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1205,
+        "key": "/source_99beeb30a040b86897ef0615",
+        "source": "按时间梳理事件，并关联正文及来源。",
+        "reference": [
+          "domain:project-source",
+          "/source_99beeb30a040b86897ef0615"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1237,
+        "key": "/source_ce3dddd077441bea2cc84298",
+        "source": "维护地点、地理信息与世界地图。",
+        "reference": [
+          "domain:project-source",
+          "/source_ce3dddd077441bea2cc84298"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1266,
+        "key": "/source_735fa7cc05bbeabbde313446",
+        "source": "维护角色境界和修炼进度。",
+        "reference": [
+          "domain:project-source",
+          "/source_735fa7cc05bbeabbde313446"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1292,
+        "key": "/source_fe9a404d2c3e526f375fbb66",
+        "source": "核查具体场景中的历史、知识与合理性。",
+        "reference": [
+          "domain:project-source",
+          "/source_fe9a404d2c3e526f375fbb66"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1324,
+        "key": "/source_1651efffada232ae25f9c077",
+        "source": "分析参考文本的表达特点，形成可用的文风资料。",
+        "reference": [
+          "domain:project-source",
+          "/source_1651efffada232ae25f9c077"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1361,
+        "key": "/source_9a35c98b7b51480ddfee00ee",
+        "source": "整理作品资料，检索相关来源供创作引用。",
+        "reference": [
+          "domain:project-source",
+          "/source_9a35c98b7b51480ddfee00ee"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1393,
+        "key": "/source_2647a7808513c4229f9bad12",
+        "source": "查看、编辑和管理创作使用的提示词。",
+        "reference": [
+          "domain:project-source",
+          "/source_2647a7808513c4229f9bad12"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 1425,
+        "key": "/source_30fd1a72750b8b1aec82a266",
+        "source": "查找作品中的内容，预览并确认替换范围。",
+        "reference": [
+          "domain:project-source",
+          "/source_30fd1a72750b8b1aec82a266"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2008,
+        "key": "/source_bb58d709f19dedbfee7df2da",
+        "source": "版本历史",
+        "reference": [
+          "domain:project-source",
+          "/source_bb58d709f19dedbfee7df2da"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2028,
+        "key": "/source_e5627a760b0f1da180375ba2",
+        "source": "导出与备份",
+        "reference": [
+          "domain:project-source",
+          "/source_e5627a760b0f1da180375ba2"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2092,
+        "key": "/source_6f0841bfad97cb0b2b72b8ba",
+        "source": "通用设置",
+        "reference": [
+          "domain:character-interaction",
+          "/chatPage9"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2117,
+        "key": "/source_baa3fd6cfa2e66de2206a6d0",
+        "source": "用量统计",
+        "reference": [
+          "domain:world-engine",
+          "/module_usage_stats"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2164,
+        "key": "/source_6fc083f1719ce288d8ef615e",
+        "source": "作品概况",
+        "reference": [
+          "domain:node-workspace",
+          "/source_workStatus"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2249,
+        "key": "/source_a1021995e4b24c789a023688",
+        "source": "尚未选择作品，这里会显示该作品保存的内容。",
+        "reference": [
+          "domain:project-source",
+          "/source_a1021995e4b24c789a023688"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2288,
+        "key": "/source_ba50ba8e6057a55a22a5e2c8",
+        "source": "编辑{p0}",
+        "reference": [
+          "domain:project-source",
+          "/source_ba50ba8e6057a55a22a5e2c8"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2377,
+        "key": "/source_e8f2182c37586a27802ea44b",
+        "source": "节点创作",
+        "reference": [
+          "core",
+          "/nav/nodes"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2399,
+        "key": "/source_bf33bc9d2efe4acbb44b6ac1",
+        "source": "把世界、故事、角色、卷章、细纲和正文组织为节点图，检查连接、运行结果和待采纳候选。",
+        "reference": [
+          "domain:project-source",
+          "/source_bf33bc9d2efe4acbb44b6ac1"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2455,
+        "key": "/source_83a3f24271cd4247d87821cb",
+        "source": "尚未选择作品，暂无节点图。",
+        "reference": [
+          "domain:project-source",
+          "/source_83a3f24271cd4247d87821cb"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2481,
+        "key": "/source_448a936c43f1099b78b788d2",
+        "source": "创建节点图",
+        "reference": [
+          "domain:project-source",
+          "/source_448a936c43f1099b78b788d2"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2563,
+        "key": "/source_0dbe21a0ac82ac138d3f93ff",
+        "source": "主 Agent",
+        "reference": [
+          "domain:master-ui",
+          "/leadAgent"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2588,
+        "key": "/source_9bcfe1730c5657b228a9eb9d",
+        "source": "先对话明确需求，再确认创作计划；领域 Agent 生成的候选经采纳后回到分步骤对应位置。",
+        "reference": [
+          "domain:project-source",
+          "/source_9bcfe1730c5657b228a9eb9d"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2647,
+        "key": "/source_da131b1ceeaf5930bbb15443",
+        "source": "尚未选择作品，暂无创作对话、计划或候选。",
+        "reference": [
+          "domain:project-source",
+          "/source_da131b1ceeaf5930bbb15443"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2680,
+        "key": "/source_3450e4d2126abe235af7702a",
+        "source": "开始创作对话",
+        "reference": [
+          "domain:project-source",
+          "/source_3450e4d2126abe235af7702a"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2764,
+        "key": "/source_e5627a760b0f1da180375ba2",
+        "source": "导出与备份",
+        "reference": [
+          "domain:project-source",
+          "/source_e5627a760b0f1da180375ba2"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2774,
+        "key": "/source_bb58d709f19dedbfee7df2da",
+        "source": "版本历史",
+        "reference": [
+          "domain:project-source",
+          "/source_bb58d709f19dedbfee7df2da"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2799,
+        "key": "/source_75ec8a291203651e54559af3",
+        "source": "查看和恢复作品版本，备份完整数据、导出正文，并核对全书交付情况。",
+        "reference": [
+          "domain:project-source",
+          "/source_75ec8a291203651e54559af3"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2846,
+        "key": "/source_21f3f87d8558d79482ed1b0c",
+        "source": "尚未选择作品，暂无版本或可导出的内容。",
+        "reference": [
+          "domain:project-source",
+          "/source_21f3f87d8558d79482ed1b0c"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2900,
+        "key": "/source_b0f3182bf2b325cd496b2a19",
+        "source": "导出作品",
+        "reference": [
+          "domain:project-source",
+          "/source_b0f3182bf2b325cd496b2a19"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2909,
+        "key": "/source_371370bc366a26e156b1430b",
+        "source": "创建作品快照",
+        "reference": [
+          "domain:project-source",
+          "/source_371370bc366a26e156b1430b"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2969,
+        "key": "/source_920719b1e92d403488eb68cb",
+        "source": "派生世界",
+        "reference": [
+          "domain:project-source",
+          "/source_920719b1e92d403488eb68cb"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 2991,
+        "key": "/source_5c5569ccf5c5a5b07538ac7e",
+        "source": "从已确认的长篇内容创建独立世界草稿或封存版本，保留来源记录。",
+        "reference": [
+          "domain:project-source",
+          "/source_5c5569ccf5c5a5b07538ac7e"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 3036,
+        "key": "/source_d3905e10b3ee0f5eded18516",
+        "source": "尚未选择来源作品，暂无派生世界。",
+        "reference": [
+          "domain:project-source",
+          "/source_d3905e10b3ee0f5eded18516"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 3065,
+        "key": "/source_a073a9f74815aa6cc8385eea",
+        "source": "派生世界草稿",
+        "reference": [
+          "domain:project-source",
+          "/source_a073a9f74815aa6cc8385eea"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 3125,
+        "key": "/source_7b6e9c534654f0e0728fc6d8",
+        "source": "文档导入",
+        "reference": [
+          "domain:world-engine",
+          "/module_import_doc"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 3147,
+        "key": "/source_eba21ee5466845c014bb16dd",
+        "source": "解析外部文档，预览导入结果，再将内容写入选定作品。",
+        "reference": [
+          "domain:project-source",
+          "/source_eba21ee5466845c014bb16dd"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 3187,
+        "key": "/source_32b461a4bced12256b916b0c",
+        "source": "尚未选择接收导入内容的作品。",
+        "reference": [
+          "domain:project-source",
+          "/source_32b461a4bced12256b916b0c"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 3214,
+        "key": "/source_8f688bccb0820cf9365f44ef",
+        "source": "选择文档并导入",
+        "reference": [
+          "domain:project-source",
+          "/source_8f688bccb0820cf9365f44ef"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 3278,
+        "key": "/source_ee82eca57a98435ceef60e8d",
+        "source": "社区与发行",
+        "reference": [
+          "domain:short-novel",
+          "/communityRelease"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 3301,
+        "key": "/source_5c3ee785b8286b29d2298d6d",
+        "source": "查看作品派生的世界版本，制作或导入本地世界分享包。",
+        "reference": [
+          "domain:project-source",
+          "/source_5c3ee785b8286b29d2298d6d"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 3341,
+        "key": "/source_858bf3a9f4adc55e711649a3",
+        "source": "尚未选择作品，暂无派生版本或分享包。在线发布和社区统计尚未接入。",
+        "reference": [
+          "domain:project-source",
+          "/source_858bf3a9f4adc55e711649a3"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformBrowsePage.tsx",
+        "start": 3386,
+        "key": "/source_4918452f3d7c58b3642b2bb8",
+        "source": "管理世界分享包",
+        "reference": [
+          "domain:project-source",
+          "/source_4918452f3d7c58b3642b2bb8"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformLayout.tsx",
+        "start": 3952,
+        "key": "/source_71279214a302006b6b43006e",
+        "source": "分步骤模式",
+        "reference": [
+          "domain:project-source",
+          "/source_71279214a302006b6b43006e"
+        ]
+      },
+      {
+        "file": "src/components/longform/LongformLayout.tsx",
+        "start": 3972,
+        "key": "/source_e8f2182c37586a27802ea44b",
+        "source": "节点创作",
+        "reference": [
+          "core",
+          "/nav/nodes"
+        ]
+      }
+    ],
+    "sectionKeys": [
+      [
+        "library",
+        "/source_2c365332399254610edfa825"
+      ],
+      [
+        "workbench",
+        "/source_0d4158e80870ccf6d0f90ef8"
+      ],
+      [
+        "versions",
+        "/source_2caa932a21ab2adc452c1818"
+      ],
+      [
+        "derive",
+        "/source_920719b1e92d403488eb68cb"
+      ],
+      [
+        "import",
+        "/source_7b6e9c534654f0e0728fc6d8"
+      ],
+      [
+        "community",
+        "/source_ee82eca57a98435ceef60e8d"
+      ],
+      [
+        "settings",
+        "/source_6f0841bfad97cb0b2b72b8ba"
+      ]
+    ],
+    "stepKeys": [
+      [
+        "info",
+        "/source_6fc083f1719ce288d8ef615e"
+      ],
+      [
+        "inspiration",
+        "/source_7e6c98ae066c149bd0b98846"
+      ],
+      [
+        "world-rules",
+        "/source_eb8014cbd66e92b7a4f85179"
+      ],
+      [
+        "story-design",
+        "/source_a4b297949d88da35cc5df7a5"
+      ],
+      [
+        "characters",
+        "/source_61329fdd2970af925f3712b9"
+      ],
+      [
+        "relations",
+        "/source_61bae4f3120e50f19dc91464"
+      ],
+      [
+        "outline",
+        "/source_4fc602a4c34143d29e0bc12a"
+      ],
+      [
+        "detailed-outline",
+        "/source_cd42ed464dbe026af546cfa4"
+      ],
+      [
+        "chapters-list",
+        "/source_7e2474c0a253d41e8bafb560"
+      ],
+      [
+        "editor",
+        "/source_7440f72812a56473ee9640c9"
+      ],
+      [
+        "story-arc",
+        "/source_e8968d4c3efe641c08dc456a"
+      ],
+      [
+        "character-driven-plot",
+        "/source_fcd2bd5d518e2bd3f2fb6c28"
+      ],
+      [
+        "foreshadow",
+        "/source_4b06aeb888e789dc2f254a3f"
+      ],
+      [
+        "fact-library",
+        "/source_34182e922deafdf0bb42aebf"
+      ],
+      [
+        "state-table",
+        "/source_a4a1ed7c317a1f6a113e2fb7"
+      ],
+      [
+        "story-timeline",
+        "/source_6d526948e4a7ceb1954906c0"
+      ],
+      [
+        "locations",
+        "/source_91aaf06885b8006009139da3"
+      ],
+      [
+        "cultivation-progress",
+        "/source_c579d383f7bac1aa4a9e23d5"
+      ],
+      [
+        "scene-verify",
+        "/source_8bc906f2a5e7781e01c7f531"
+      ],
+      [
+        "style-learning",
+        "/source_5dd0c648ca70da1313e5f46d"
+      ],
+      [
+        "rag-library",
+        "/source_21991ea9074c04fd16b71e59"
+      ],
+      [
+        "prompts",
+        "/source_0baf29ea55a64d86a0784f57"
+      ],
+      [
+        "global-replace",
+        "/source_0ba4b9d297b8239fa162a5b4"
+      ]
+    ],
+    "moduleKeys": [
+      [
+        "info",
+        "/source_0b8d5fe02654193d867ff6cf"
+      ],
+      [
+        "world-overview",
+        "/source_b73d2fc065dce7eb715ecc13"
+      ],
+      [
+        "inspiration",
+        "/source_865917509150b1b12cbb8627"
+      ],
+      [
+        "references",
+        "/source_b9d8f8ba008ec0fd2e390617"
+      ],
+      [
+        "world-rules",
+        "/source_83208bafbbcb5adf8da9a614"
+      ],
+      [
+        "worldview-origin",
+        "/source_b04616e3a0a65c3d40427716"
+      ],
+      [
+        "worldview-natural",
+        "/source_e168e7898aa4e6cb73c295a4"
+      ],
+      [
+        "worldview-humanity",
+        "/source_7ce491e620d417e76f651a3c"
+      ],
+      [
+        "history",
+        "/source_12e715d180da5efbe0e5c75f"
+      ],
+      [
+        "story-design",
+        "/source_25262642e9c521c3a7d3ae9e"
+      ],
+      [
+        "rules",
+        "/source_801120d9e3234330b810455f"
+      ],
+      [
+        "characters",
+        "/source_0932e02c28cdf1e2d46b4d1f"
+      ],
+      [
+        "characters-main",
+        "/source_1a3612d5fefaff9783f3ae29"
+      ],
+      [
+        "characters-minor",
+        "/source_bb9f7713c1af14ee0e84eba6"
+      ],
+      [
+        "characters-npc",
+        {
+          "literal": "NPC"
+        }
+      ],
+      [
+        "characters-extra",
+        "/source_111454b2f649ba3957d2285a"
+      ],
+      [
+        "relations",
+        "/source_0fab15eda769bf1852396036"
+      ],
+      [
+        "outline",
+        "/source_b18d3e788ec423238f64ba3d"
+      ],
+      [
+        "detailed-outline",
+        "/source_91fd6216ac904fb779664963"
+      ],
+      [
+        "chapters-list",
+        "/source_ecd5bc891da7a910247456f5"
+      ],
+      [
+        "editor",
+        "/source_866ad20e9dee78c53bab3b09"
+      ],
+      [
+        "story-arc",
+        "/source_a83db06edad4be8e52f70ea9"
+      ],
+      [
+        "character-driven-plot",
+        "/source_2f6c8ee744730b2d31c10fe7"
+      ],
+      [
+        "foreshadow",
+        "/source_0bb27f1383352865d209e29a"
+      ],
+      [
+        "fact-library",
+        "/source_8c95b60a21272ea7735a8348"
+      ],
+      [
+        "state-table",
+        "/source_71365c42b05b63e5ab86c4a8"
+      ],
+      [
+        "inventory",
+        "/source_f479357e2e04f546c2b97439"
+      ],
+      [
+        "story-timeline",
+        "/source_6d526948e4a7ceb1954906c0"
+      ],
+      [
+        "locations",
+        "/source_91aaf06885b8006009139da3"
+      ],
+      [
+        "cultivation-progress",
+        "/source_c579d383f7bac1aa4a9e23d5"
+      ],
+      [
+        "scene-verify",
+        "/source_8bc906f2a5e7781e01c7f531"
+      ],
+      [
+        "style-learning",
+        "/source_5dd0c648ca70da1313e5f46d"
+      ],
+      [
+        "rag-library",
+        "/source_21991ea9074c04fd16b71e59"
+      ],
+      [
+        "prompts",
+        "/source_f1d93955af498527aac0aaaa"
+      ],
+      [
+        "global-replace",
+        "/source_68b3f040ce6eded8228a4044"
+      ]
+    ]
+  },
+  "invariants": {
+    "routeAndModuleIDsPreserved": true,
+    "selectedControlsRetainDOMOnLanguageChange": true,
+    "authorTitleBytesPreserved": true,
+    "authorDataAndBusinessLifecycleChanged": false,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false
+  },
+  "verification": {
+    "i18nUiCasesPassed": 2,
+    "existingConsumersCasesPassed": 4,
+    "appTypesPassed": true,
+    "modifiedSourceLintPassed": true,
+    "fullIndexStatus": "Previous full repository snapshot retained; current batch has exact source hashes and reader delta. Refresh all-source inventory at next consolidated discovery point.",
+    "newUiTestStrictTypesPassed": true,
+    "newUiTestLintPassed": true,
+    "sourceGatePaths": 41,
+    "sourceGateUnreviewedAdditions": 0
+  },
+  "evidenceLogs": [
+    {
+      "name": "types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "test-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "projection.log",
+      "sha256": "0fdc0e2104ebee85afac1030360646d6294bfb031efe30c514e9e716da04c75f"
+    },
+    {
+      "name": "ui-tests.log",
+      "sha256": "caecb5e246bf64704e6a96dcd0d34454d3c18685ed778d5cbd0b246faf45fbba"
+    },
+    {
+      "name": "audit.log",
+      "sha256": "cb721dc670e1e0074f0346237fbc5f519d0d52bb7513ebde970ccc9fa48217bb"
+    },
+    {
+      "name": "test-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "source-gate.log",
+      "sha256": "17813520091ac2f20dfd45eb6c6cedd9a6e89a0bdb576f6cac5f7a6a7a2ca988"
+    }
+  ]
+}

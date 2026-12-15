@@ -1,3 +1,4 @@
+import { changeLanguage } from '../../src/i18n'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -72,6 +73,17 @@ describe('SFQA-005 · verified legacy reads and the actual player shell', () => 
     expect(host.querySelector('[data-testid="quality005-live-player-mounted"]')).toBeNull()
     expect(host.textContent).toContain(f.envelope.commandId)
     expect(resume).not.toHaveBeenCalled(); expect(reconcile).not.toHaveBeenCalled()
+    await act(async () => useTextOpenWorldPlayerStore.setState({ error: 'QuotaExceededError' }))
+    try {
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await act(async () => { expect(await changeLanguage(locale)).toBe(true) })
+        const notice = host.querySelector('[role="alert"]')?.textContent
+        expect(notice).toBeTruthy()
+        if (locale !== 'zh-CN') expect(notice).not.toMatch(/\p{Script=Han}|\/source_/u)
+        expect(host.textContent).toContain(f.envelope.commandId)
+        expect(useTextOpenWorldPlayerStore.getState().error).toBe('QuotaExceededError')
+      }
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
     const refresh = Array.from(host.querySelectorAll('button')).find(button => button.textContent === '重新核对原存档')!
     await act(async () => refresh.click())
     await waitFor(() => expect(useTextOpenWorldPlayerStore.getState().loading).toBe(false))

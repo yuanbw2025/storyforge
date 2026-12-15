@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../../agent/finite-budget'
 import { chat, type ChatResult } from '../../ai/client'
 import { estimateTokens } from '../../ai/context-budget'
@@ -65,7 +68,7 @@ function assertSeedAdoption(
     || result.fkErrors.length > 0
     || result.skipped.length > 0
   ) {
-    throw new Error(`H86 ${target} 合成夹具未通过正式采纳入口（${result.written.length}/${expectedWrites}）。`)
+    throw ((sfErrorP0, sfErrorP1, sfErrorP2) => new SfProjectCopyError("/source_8cf5498b1319cbd6cb2530f5", `H86 ${sfErrorP0} 合成夹具未通过正式采纳入口（${sfErrorP1}/${sfErrorP2}）。`, {p0: sfErrorP0, p1: sfErrorP1, p2: sfErrorP2}))(`${(target)}`, `${(result.written.length)}`, `${(expectedWrites)}`)
   }
 }
 
@@ -119,7 +122,7 @@ async function callModel(input: {
         failureCode: 'usage_missing',
         failureMessage: 'provider 响应缺少 token usage',
       })
-      throw new H86CallFailure('usage_missing', 'provider 响应缺少 token usage', call)
+      throw new H86CallFailure('usage_missing', new SfForwardedCopy("/source_c68bf58d5186c9134b3c1861",'provider 响应缺少 token usage'), call)
     }
     return {
       output,
@@ -162,10 +165,10 @@ async function callModel(input: {
   }
 }
 
-class H86CallFailure extends Error {
+class H86CallFailure extends SfNativeDiagnosticError {
   constructor(
     readonly code: string,
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
     readonly call: H86CallEvidenceV1,
   ) {
     super(message)
@@ -257,11 +260,11 @@ async function seedWorkspace(fixture: H86StoryArcFixtureV1, runId: string, lease
       }), 1)
     }
     const project = await db.projects.get(projectId)
-    if (!project) throw new Error('H86 评测项目创建失败')
+    if (!project) throw new SfProjectCopyError("/source_4ef4c5659b31a430cd7664c7", 'H86 评测项目创建失败')
     return { project, scope, evalOwner: created.evalOwner }
   } catch (cause) {
     try { await cleanupOwnedEvalWorkspaceV1(created.evalOwner, lease) }
-    catch (cleanupCause) { throw Object.defineProperty(new Error('评测夹具初始化失败，隔离清理未完成；保留运行所有权记录。'), 'cause', { value: { seed: cause, cleanup: cleanupCause }, configurable: true, writable: true }) }
+    catch (cleanupCause) { throw Object.defineProperty(new SfProjectCopyError("/source_515da16daf12e4f4d28b55b5", '评测夹具初始化失败，隔离清理未完成；保留运行所有权记录。'), 'cause', { value: { seed: cause, cleanup: cleanupCause }, configurable: true, writable: true }) }
     throw cause
   }
 }

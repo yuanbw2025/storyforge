@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -274,6 +275,7 @@ export async function endMcpWorldviewRun(owner: Owner, auth: McpAuthorization, r
   return withSavedMasterCopilotV1(owner.scope, before.status.worldGroupId, async () => {
     const current = await checkMcpWorldviewRun(await readAuthorizedWorkspace(auth), ref, true)
     await endWorldviewMasterRunV2({
+        locale: getLang(),
       ...ref, scope: owner.scope, conversationId: current.run.root.conversationId, worldGroupId: current.status.worldGroupId,
       authority: { operationId, assertMayCommit: () => assertWorkspaceCommitAuthority(auth) },
     })

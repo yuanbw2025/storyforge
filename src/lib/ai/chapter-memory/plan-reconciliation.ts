@@ -1,3 +1,6 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { editorUiTextV1 } from '../../../i18n/editor-ui'
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
@@ -7,6 +10,7 @@ import type { Chapter, ChapterPlanReconciliation, DetailedOutline, Foreshadow, O
 import { assertRecordInScope, readOwnedRows, resolveReadScopeLike, resolveScopeLike, scopeTransactionTables } from '../../workspace/scope'
 import { hashChapterText, sha256Text } from './text-normalization'
 import { resolveCanonicalChapterSequence } from './canonical-chapter-sequence'
+import { chapterMemoryTextV1 } from '../../../i18n/chapter-memory-source'
 
 export interface ChapterPlanSnapshot {
   currentPlan: string
@@ -29,6 +33,7 @@ export async function loadChapterPlanSnapshot(
   projectId: number,
   chapterId: number,
   scope?: WorkspaceScope,
+  locale?: LangCode,
 ): Promise<ChapterPlanSnapshot> {
   const resolvedScope = scope ?? await resolveReadScopeLike(projectId)
   const [outlineNodes, chapters, details] = await Promise.all([
@@ -52,9 +57,22 @@ export async function loadChapterPlanSnapshot(
     ? `标题：${next.outlineNode.title}\n章纲：${next.outlineNode.summary || '（空）'}`
     : ''
   const digest = sha256Text(`${currentPlan}\n---NEXT---\n${nextChapterPlan}`)
+  // The historical source checksum remains language-independent. Only the
+  // model-facing view is localized, from the exact same owned rows.
+  const nativePlan = (entry: typeof current, includeDetail: boolean): string => {
+    if (!entry?.outlineNode || locale === undefined) return ''
+    const t = (key: Parameters<typeof chapterMemoryTextV1>[1], params?: Parameters<typeof chapterMemoryTextV1>[2]) => chapterMemoryTextV1(locale, key, params)
+    const detail = includeDetail ? detailByNode.get(entry.outlineNode.id!) : undefined
+    return [t('title', { text: entry.outlineNode.title }), t('outline', { text: entry.outlineNode.summary || t('empty') }),
+      detail?.openingHook && t('opening', { text: detail.openingHook }),
+      detail?.sceneLocation && t('location', { text: detail.sceneLocation }),
+      ...(detail?.scenes ?? []).map((scene, index) => t('scene', { index: String(index + 1), text: JSON.stringify(scene) })),
+      detail?.endingCliffhanger && t('ending', { text: detail.endingCliffhanger }),
+    ].filter(Boolean).join('\n')
+  }
   return {
-    currentPlan,
-    nextChapterPlan,
+    currentPlan: locale === undefined ? currentPlan : nativePlan(current, true),
+    nextChapterPlan: locale === undefined ? nextChapterPlan : nativePlan(next, false),
     planSourceHash: await (Dexie.currentTransaction ? Dexie.waitFor(digest) : digest),
   }
 }
@@ -82,9 +100,9 @@ export const CHAPTER_RECONCILIATION_SECTIONS_V1 = [
 export type ChapterReconciliationSectionV1 = typeof CHAPTER_RECONCILIATION_SECTIONS_V1[number]
 
 export function chapterReconciliationForeshadowDraftV1(projectId: number, chapterId: number | null,
-  item: { section: string; index: number; text: string }): Omit<Foreshadow, 'id' | 'createdAt' | 'updatedAt'> {
-  return { projectId, name: item.text.slice(0, 80) || '对账伏笔', type: 'callback', status: 'planned', description: item.text,
-    plantChapterId: chapterId, echoChapterIds: '[]', resolveChapterId: null, notes: `来源：计划—正文对账 ${item.section}#${item.index + 1}`,
+  item: { section: string; index: number; text: string }, locale: LangCode = 'zh-CN'): Omit<Foreshadow, 'id' | 'createdAt' | 'updatedAt'> {
+  return { projectId, name: item.text.slice(0, 80) || editorUiTextV1(locale, 'ChapterEditor_a19cce25'), type: 'callback', status: 'planned', description: item.text,
+    plantChapterId: chapterId, echoChapterIds: '[]', resolveChapterId: null, notes: editorUiTextV1(locale, 'ChapterEditor_c10eaec9', { p0: String(item.section), p1: String(item.index + 1) }),
     importance: 5 }
 }
 
@@ -115,7 +133,7 @@ function assertReviewFieldWritten(result: AdoptResult, id: number, field: 'summa
   if (result.written.length !== 1 || !written || written.id !== id || written.fields.length !== 2
     || !written.fields.includes(field) || !written.fields.includes('updatedAt')
     || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
-    throw new Error('对账字段未完整保存，原章节和章纲均已保留。')
+    throw new SfProjectCopyError("/source_877f8719999fa3408ce2e611", '对账字段未完整保存，原章节和章纲均已保留。')
   }
 }
 
@@ -132,7 +150,7 @@ export async function saveChapterPlanReconciliationReview(input: {
 }): Promise<{ chapter: Chapter; outline: OutlineNode }> {
   const { authority, ...request } = input
   const { scope, expected, outline, actions } = structuredClone(request)
-  if (!outline.id) throw new Error('原章纲已不存在，对账未保存。')
+  if (!outline.id) throw new SfProjectCopyError("/source_ca05234e1f93b61046cddd13", '原章纲已不存在，对账未保存。')
   return db.transaction('rw', scopeTransactionTables(
     ...adoptionTransactionTablesV1('outlineNodes', { summary: '' }),
     ...adoptionTransactionTablesV1('chapters', { planReconciliation: expected }), db.detailedOutlines,
@@ -145,21 +163,21 @@ export async function saveChapterPlanReconciliationReview(input: {
     if (!chapter?.planReconciliation || !target || target.type !== 'chapter' || chapter.outlineNodeId !== target.id
       || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })
       || !await assertRecordInScope(scope, 'outlineNodes', target, { owner: 'work' })) {
-      throw new Error('原章节或章纲归属已变化，对账未保存。')
+      throw new SfProjectCopyError("/source_2e84461a97c7a6b6b244465c", '原章节或章纲归属已变化，对账未保存。')
     }
     const current = chapter.planReconciliation
-    if (hasLegacyOutlineClaim(current)) throw new Error('旧对账缺少同步凭证，请先重新生成并复核。')
-    if (!sameReconciliationReport(current, expected)) throw new Error('对账报告已更新，请核对当前报告。')
+    if (hasLegacyOutlineClaim(current)) throw new SfProjectCopyError("/source_e12e4673a164946806e9d502", '旧对账缺少同步凭证，请先重新生成并复核。')
+    if (!sameReconciliationReport(current, expected)) throw new SfProjectCopyError("/source_0450f31a1e11711e7d268255", '对账报告已更新，请核对当前报告。')
     const bodyHash = await Dexie.waitFor(hashChapterText(chapter.content))
     const plan = await Dexie.Promise.resolve(loadChapterPlanSnapshot(scope.projectId, expected.chapterId, scope))
     if (bodyHash !== current.sourceTextHash || plan.planSourceHash !== (current.outlineSync?.planSourceHash ?? current.planSourceHash)) {
-      throw new Error('正文或章纲已变化，请刷新对账并复核，输入尚未保存。')
+      throw new SfProjectCopyError("/source_2282f8fff2ae9f6659783333", '正文或章纲已变化，请刷新对账并复核，输入尚未保存。')
     }
     if (current.outlineSync && canonicalStringify(current.actions) === canonicalStringify(actions)) {
       return { chapter, outline: target }
     }
     if (canonicalStringify(current) !== canonicalStringify(expected)) {
-      throw new Error('对账操作已在其他页面更新，请核对后再保存。')
+      throw new SfProjectCopyError("/source_ad00f50a2e88e4e7f21489d8", '对账操作已在其他页面更新，请核对后再保存。')
     }
 
     const applied = new Set(current.outlineSync?.appliedItemKeys ?? [])
@@ -169,13 +187,13 @@ export async function saveChapterPlanReconciliationReview(input: {
     let hasAccept = false
     for (const [key, { action, indices }] of Object.entries(actions)) {
       const section = CHAPTER_RECONCILIATION_SECTIONS_V1.find(section => key === `${section}:${action}`)
-      if (!section || !['apply', 'confirm', 'dismiss', 'foreshadow'].includes(action)) throw new Error('对账操作无效。')
+      if (!section || !['apply', 'confirm', 'dismiss', 'foreshadow'].includes(action)) throw new SfProjectCopyError("/source_f7b4d987bbe41da1478ba1c5", '对账操作无效。')
       hasApply ||= action === 'apply'
       hasAccept ||= action === 'confirm' || action === 'foreshadow'
       for (const index of indices) {
         const itemKey = `${section}:${index}`
         const item = Number.isSafeInteger(index) && index >= 0 ? current[section]?.[index] : undefined
-        if (!item || selected.has(itemKey)) throw new Error('对账条目不存在或操作重复。')
+        if (!item || selected.has(itemKey)) throw new SfProjectCopyError("/source_bbb938f576ab3e39c15b04c7", '对账条目不存在或操作重复。')
         selected.add(itemKey)
         if (action !== 'apply' || applied.has(itemKey)) continue
         applied.add(itemKey)
@@ -189,7 +207,7 @@ export async function saveChapterPlanReconciliationReview(input: {
     const reviewedAt = Date.now()
     if (additions.length) {
       if (target.updatedAt !== outline.updatedAt || target.summary !== outline.summary) {
-        throw new Error('章纲已被其他页面修改，请核对后保存。')
+        throw new SfProjectCopyError("/source_1bef917a92c82cd8913afee6", '章纲已被其他页面修改，请核对后保存。')
       }
       const additionsText = additions.join('\n')
       // Append only the new governed text, preserving the author's existing
@@ -199,7 +217,7 @@ export async function saveChapterPlanReconciliationReview(input: {
         recordId: target.id!, data: { summary }, mode: 'append' }, adoptionOwner))
       assertReviewFieldWritten(result, target.id!, 'summary')
       const saved = await db.outlineNodes.get(target.id!)
-      if (!saved) throw new Error('章纲已删除，对账未保存。')
+      if (!saved) throw new SfProjectCopyError("/source_58fa8a1bf2bdbea0fcc456fe", '章纲已删除，对账未保存。')
       savedOutline = saved
       planSourceHash = (await Dexie.Promise.resolve(loadChapterPlanSnapshot(scope.projectId, expected.chapterId, scope))).planSourceHash
     }
@@ -210,7 +228,7 @@ export async function saveChapterPlanReconciliationReview(input: {
       recordId: chapter.id!, data: { planReconciliation }, mode: 'replace' }, adoptionOwner))
     assertReviewFieldWritten(result, chapter.id!, 'planReconciliation')
     const savedChapter = await db.chapters.get(chapter.id!)
-    if (!savedChapter) throw new Error('章节已删除，对账未保存。')
+    if (!savedChapter) throw new SfProjectCopyError("/source_744f6e66ddb007933b2918b1", '章节已删除，对账未保存。')
     if (authority) await Dexie.Promise.resolve(authority.record({ chapter: savedChapter, outline: savedOutline, outlineChanged: additions.length > 0 }, transaction))
     return { chapter: savedChapter, outline: savedOutline }
   })

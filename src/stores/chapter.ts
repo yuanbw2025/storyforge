@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
@@ -99,7 +100,7 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
         if (request !== loadSequence) return
         if (observed === writeRevision) break
       }
-      if (observed !== writeRevision) throw new Error('读取期间章节持续变化，请重新读取。')
+      if (observed !== writeRevision) throw new SfProjectCopyError("/source_2fd39f0b7e4af38badd96fb4", '读取期间章节持续变化，请重新读取。')
       if (request === loadSequence) set({ chapters: chapters.sort((a, b) => a.order - b.order), loadedScope: scope, loading: false })
     } catch (cause) { if (request === loadSequence) set({ loading: false }); throw cause }
   },
@@ -166,7 +167,7 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
     const selected = (async () => {
       if (config) return resolveScopeLike(config.scope)
       const initial = await db.chapters.get(id)
-      if (!initial?.projectId) throw new Error('原章节已不存在；修改仍保留，请重新读取后重试。')
+      if (!initial?.projectId) throw new SfProjectCopyError("/source_4ec614b2d1b03bc9ed6b47eb", '原章节已不存在；修改仍保留，请重新读取后重试。')
       return resolveScopeLike(initial.projectId)
     })()
     void selected.catch(() => undefined)
@@ -175,7 +176,7 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
       persist: async () => {
         const scope = await selected
         if (config) {
-          if (Dexie.currentTransaction) throw new Error('章节保存确认需要独立提交。')
+          if (Dexie.currentTransaction) throw new SfProjectCopyError("/source_58f85ea59c95807c3fbc4e7d", '章节保存确认需要独立提交。')
           const { authority, confirmation, changeStatus, changePerspective } = config
           const proof = confirmation && recordTextSaveRequestV1('chapters', id, data, config.scope, confirmation)
           const statusPatch = changeStatus && Object.keys(data).length === 3 && typeof data.content === 'string'
@@ -195,7 +196,7 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
             if (!current) throw new Error('原章节已删除，输入已保留。')
             if (!await assertRecordInScope(scope, 'chapters', current, { owner: 'work' })) throw new Error('原章节不属于当前作品。')
             if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(current, confirmation, transaction))
-            if (await db.chapters.update.bind(table)(id, { ...data, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new Error('章节写入0行，输入已保留。')
+            if (await db.chapters.update.bind(table)(id, { ...data, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new SfProjectCopyError("/source_4e09a17ef3a2f6b421deb3b2", '章节写入0行，输入已保留。')
             const saved = await table.get(id)
             if (!saved || saved.createdAt !== current.createdAt || saved.ragDocumentId !== current.ragDocumentId
               || !await assertRecordInScope(scope, 'chapters', saved, { owner: 'work' })) throw new Error('原章节保存后未能核对。')
@@ -218,10 +219,10 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
           return ack
         }
         const before = await db.chapters.get(id)
-        if (!before || !await assertRecordInScope(scope, 'chapters', before, { owner: 'work' })) throw new Error('原章节已不存在或不属于当前作品；修改仍保留。')
+        if (!before || !await assertRecordInScope(scope, 'chapters', before, { owner: 'work' })) throw new SfProjectCopyError("/source_48c45c0750eeb599075a5153", '原章节已不存在或不属于当前作品；修改仍保留。')
         const updated = { ...data, updatedAt: now() }
         const written = await db.chapters.update(id, updated)
-        if (!written) throw new Error('章节未写入：目标已不存在；修改仍保留，请重试。')
+        if (!written) throw new SfProjectCopyError("/source_e8048b0139b2900730d75a67", '章节未写入：目标已不存在；修改仍保留，请重试。')
         writeRevision++
         if (Object.prototype.hasOwnProperty.call(data, 'content') && before.projectId != null) await invalidateChapterSummaries(scope, id)
         const chapters = get().chapters.map(c =>

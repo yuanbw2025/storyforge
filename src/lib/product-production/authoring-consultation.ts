@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText, parseProductInstructionLocaleV1, productProductionMessage as notice, ProductProductionUiError, type ProductProductionKey } from '../../i18n/product-production'
+import type { MessageParams } from '../../i18n/types'
 import type { Transaction } from 'dexie'
 import { recordAgentRunArtifactV1 } from '../memory/artifact-store'
 import { chat, resolveRequestConfig } from "../ai/client";
@@ -22,6 +25,7 @@ export interface AuthoringConversationTurn<S> {
     archived?: boolean;
 }
 export interface AuthoringConsultationInput {
+    locale?: LangCode;
     scope: WorkspaceScope;
     question: string;
     config?: AIConfig;
@@ -49,13 +53,16 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
     }>;
     parse: (value: unknown) => S;
 }) {
+    const locale = parseProductInstructionLocaleV1(input.locale === undefined ? 'zh-CN' : input.locale);
+    const productText = (key: ProductProductionKey, params?: MessageParams) => productProductionText(locale, key, params);
+    const prompt = port.prompt;
     const productId = port.productId;
     assertCurrentProductEntryV1(productId);
     const STEP = port.step, VERIFIER = port.verifier;
     const readDraft = port.read, saveConversation = port.save, parseSettings = port.parse;
     const question = input.question.trim();
     if (!question)
-        throw new Error("请填写问题");
+        throw new ProductProductionUiError(notice('direction54'));
     const initial = await readDraft(input.scope);
     const authority = input.authority;
     if (authority && initial.revision !== authority.expectedRevision) throw new Error("方案已变化，请重新核对本轮问题。");
@@ -65,6 +72,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         scope: input.scope,
         sourceKeys: [...skill.contextSourceKeys],
         inputBudgetMaxTokens: 20000,
+        locale,
     });
     if (authority && assembled.overBudgetAfterTrim) throw new Error("会谈超出上下文容量，请先归档会谈并缩短本轮问题。");
     const binding = createAgentSkillExecutionBindingV1(skill);
@@ -76,15 +84,15 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         })
         : null;
     if (!input.runAI && !resolved)
-        throw new Error("请先配置全局 AI");
+        throw new ProductProductionUiError(notice('direction56'));
     const messages: ChatMessage[] = [
         {
             role: "system",
-            content: port.prompt,
+            content: prompt,
         },
         {
             role: "user",
-            content: `登记上下文：\n${assembled.text}\n作者本轮问题：\n${question}`,
+            content: productText('direction57', { p0: assembled.text, p1: question }),
         },
     ];
     let snapshot = await createAgentRunV1({
@@ -204,7 +212,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         if (Object.keys(parsed).some((key) => !["answer", "settings"].includes(key)) ||
             typeof parsed.answer !== "string" ||
             !parsed.answer.trim())
-            throw new Error("Agent 回复格式无效，未应用任何方案变更");
+            throw new ProductProductionUiError(notice('direction58'));
         const candidate = {
             ...turn,
             answer: parsed.answer,

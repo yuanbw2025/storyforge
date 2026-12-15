@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
   chat,
@@ -7,7 +9,7 @@ import {
   type ChatResult,
   type ChatRequestOptions,
 } from '../ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
+import { getAIConfigRequiredMessage, getAIConfigRequiredError, isAIConfigReady } from '../ai/config-readiness'
 import type { AIConfig, ChatMessage } from '../types'
 import { hashProductProductionValueV2 } from './hash'
 
@@ -242,8 +244,8 @@ export async function resolveConfiguredTextCapabilityV1(input: {
     ...configuredResolution, config: { ...configuredResolution.config },
   }
   const config = resolution.config
-  if (!isAIConfigReady(config)) throw new Error(getAIConfigRequiredMessage(config))
-  if (!config.model.trim() || !config.baseUrl.trim()) throw new Error('现有 AI 配置缺少模型或 Base URL。')
+  if (!isAIConfigReady(config)) throw getAIConfigRequiredError(config)
+  if (!config.model.trim() || !config.baseUrl.trim()) throw new SfProjectCopyError("/source_b4e567d142df414ce72981e0", '现有 AI 配置缺少模型或 Base URL。')
   const identity = await createConfiguredTextProviderExecutionIdentityV1(config)
   if (input.expectedProviderIdentity) {
     const expectedExecutionConfigHash = await hashConfiguredTextExecutionSettingsV1(
@@ -253,7 +255,7 @@ export async function resolveConfiguredTextCapabilityV1(input: {
       || identity.model !== input.expectedProviderIdentity.model
       || identity.endpointOrigin !== input.expectedProviderIdentity.endpointOrigin
       || identity.executionConfigHash !== expectedExecutionConfigHash) {
-      throw new Error('[product-production-capability] 当前文本 provider 身份与 Creator 授权快照不一致')
+      throw new SfProjectCopyError("/source_07a01b45c9473ce7cd5a81c0", '[product-production-capability] 当前文本 provider 身份与 Creator 授权快照不一致')
     }
   }
   const capabilityHash = await hashProductProductionValueV2({
@@ -261,7 +263,7 @@ export async function resolveConfiguredTextCapabilityV1(input: {
     ...identity,
   })
   if (input.expectedCapabilityHash && capabilityHash !== input.expectedCapabilityHash) {
-    throw new Error('[product-production-capability] 文本 provider binding 与授权 capability 不一致')
+    throw new SfProjectCopyError("/source_c2f4816419c2cfb694382397", '[product-production-capability] 文本 provider binding 与授权 capability 不一致')
   }
   const body = {
     schema: 'storyforge.provider-binding-receipt' as const,
@@ -273,7 +275,7 @@ export async function resolveConfiguredTextCapabilityV1(input: {
   }
   const receipt = { ...body, receiptHash: await hashProductProductionValueV2(body) }
   if (/api[-_]?key|authorization|bearer/i.test(JSON.stringify(receipt))) {
-    throw new Error('[product-production-capability] provider receipt 含敏感字段')
+    throw new SfProjectCopyError("/source_5cd18d833d7ee52026844309", '[product-production-capability] provider receipt 含敏感字段')
   }
   return { config, receipt, resolution }
 }
@@ -296,7 +298,7 @@ export async function runConfiguredProductionTextV1(input: {
   bindingReceipt: ProviderBindingReceiptV1
 }> {
   if (!Number.isInteger(input.maximumOutputTokens) || input.maximumOutputTokens < 1) {
-    throw new Error('[product-production-capability] maximumOutputTokens 无效')
+    throw new SfProjectCopyError("/source_0737a083fc0a8135bd4a9965", '[product-production-capability] maximumOutputTokens 无效')
   }
   const category = normalizeProductProductionTextCategoryV1(input.category)
   const resolved = await resolveConfiguredTextCapabilityV1({ ...input, category }, dependencies)
@@ -347,7 +349,7 @@ export interface ConfiguredProductionVisionImageV1 {
 
 function mediaDataUrlV1(image: ConfiguredProductionVisionImageV1): string {
   if (!/^[a-f0-9]{64}$/.test(image.contentHash) || image.data.byteLength < 1 || image.data.byteLength > 16_000_000) {
-    throw new Error(`[product-production-capability] 视觉审查图片无效:${image.artifactKey}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_85018c0940b49105a3a43128", `[product-production-capability] 视觉审查图片无效:${sfErrorP0}`, {p0: sfErrorP0}))(`${(image.artifactKey)}`)
   }
   const bytes = new Uint8Array(image.data)
   const chunks: string[] = []
@@ -364,6 +366,7 @@ function mediaDataUrlV1(image: ConfiguredProductionVisionImageV1): string {
  * product-owned images were disclosed.
  */
 export async function runConfiguredProductionVisionV1(input: {
+  instructionLocale?: LangCode
   projectId: number
   category: string
   requirementKey: string
@@ -379,12 +382,12 @@ export async function runConfiguredProductionVisionV1(input: {
   bindingReceipt: ProviderBindingReceiptV1
 }> {
   if (!Number.isInteger(input.maximumOutputTokens) || input.maximumOutputTokens < 1) {
-    throw new Error('[product-production-capability] maximumOutputTokens 无效')
+    throw new SfProjectCopyError("/source_0737a083fc0a8135bd4a9965", '[product-production-capability] maximumOutputTokens 无效')
   }
   if (!input.images.length || input.images.length > 12
     || input.images.reduce((sum, image) => sum + image.data.byteLength, 0) > 32_000_000
     || new Set(input.images.map(image => image.artifactKey)).size !== input.images.length) {
-    throw new Error('[product-production-capability] 视觉审查图片集合无效')
+    throw new SfProjectCopyError("/source_b20a58000b3a62a41f3d0835", '[product-production-capability] 视觉审查图片集合无效')
   }
   const resolved = await resolveConfiguredTextCapabilityV1(input, dependencies)
   const output = await chatWithImagesV1(
@@ -395,6 +398,7 @@ export async function runConfiguredProductionVisionV1(input: {
     })),
     resolved.config,
     {
+      instructionLocale: input.instructionLocale,
       category: input.category, projectId: input.projectId,
       configOverrides: { maxTokens: input.maximumOutputTokens }, contextOverflowPolicy: 'reject',
     },

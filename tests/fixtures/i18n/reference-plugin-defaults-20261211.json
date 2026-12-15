@@ -1,0 +1,323 @@
+{
+  "schema": "storyforge.i18n.reference-plugin-defaults.v1",
+  "date": "2026-12-11",
+  "baseCommit": "39a28e4ef",
+  "scope": {
+    "product": "project-reference-defaults-and-calendar-presentation",
+    "lifecycle": "product-development",
+    "newLanguageSetting": false,
+    "newWorkLanguage": false,
+    "authorLanguageDetection": false,
+    "existingContentRewritten": false,
+    "governedRegistriesChanged": false,
+    "tablesOrPermissionsChanged": false
+  },
+  "sourceFiles": [
+    {
+      "path": "src/lib/extensions/store.ts",
+      "sha256": "fa2f5bf628785ab8ea2be031e3cc180a37df55479c85904076d3d1029355a139"
+    },
+    {
+      "path": "src/lib/extensions/reference-copy.ts",
+      "sha256": "17677544af130541f0c4ae600b860c03910b75370e4e2d2fe3e268955c188dda"
+    },
+    {
+      "path": "src/lib/extensions/examples.ts",
+      "sha256": "20a26c9a04f1aef3af5a7c0081ebf793838943542e52a8cab7759bdfeadcfc47"
+    },
+    {
+      "path": "examples/plugins/calendar-service/src/index.tsx",
+      "sha256": "b67e18d963d11d0696eaa33ff4a55503f8f12822228edeac3814c54a8eafe0ff"
+    },
+    {
+      "path": "examples/plugins/world-timeline/src/index.tsx",
+      "sha256": "800eb402532a569e56adb193cec0b92ba8fde04109134794db87b8a456c860f5"
+    },
+    {
+      "path": "scripts/i18n/project-reference-plugins.mjs",
+      "sha256": "e47b328e10bbfdf022aa16f01d975df972b753bda99e3ef1adfc084751163db0"
+    },
+    {
+      "path": "scripts/i18n/plugin-source-keys.test.mjs",
+      "sha256": "ca4f909134d47c52976dd2f94b2a6514b4bacba9ab1a45b40bc0d65a91da2cca"
+    },
+    {
+      "path": "tests/extensions/reference-defaults-language.test.tsx",
+      "sha256": "e329a478e988c7ba35698f24aec3b9ec25e90a66bb6994577e2620477e976379"
+    }
+  ],
+  "resources": {
+    "keys": [
+      "/source_1f3e6000d301b7813cbf7615",
+      "/source_23d812cc636cfc904341a7a2",
+      "/source_40d81a89484f5fee1c314852",
+      "/source_4e7a842a57825dc6f9797c19",
+      "/source_63e1eca49fb90ef98eaf65ad",
+      "/source_6d2774084ab481e8e8a91c7f",
+      "/source_754e72893230839d3a357312",
+      "/source_87571fc634bd97ca84fd3e47",
+      "/source_adcecfea70c29532a31ed324",
+      "/source_ae2b648be5aff7cd6d51cc92",
+      "/source_b61fd1a0dc10a5d3f70e26c5",
+      "/source_bce1845c2c12c2b23882efcb",
+      "/source_c8cdd1f08975f75fd064989c",
+      "/source_cad2a37506637a5ac2a0058c",
+      "/source_dd4c76d881352b6eee6c726f",
+      "/source_e376f950c3127341ce619389",
+      "/source_f153b36958f6c9d31c9e24c4",
+      "/source_fe4b6afae7525d0447321a70"
+    ],
+    "defaultKeys": [
+      "/source_40d81a89484f5fee1c314852",
+      "/source_87571fc634bd97ca84fd3e47",
+      "/source_ae2b648be5aff7cd6d51cc92",
+      "/source_bce1845c2c12c2b23882efcb",
+      "/source_cad2a37506637a5ac2a0058c",
+      "/source_fe4b6afae7525d0447321a70"
+    ],
+    "exampleReaders": 10,
+    "calendarReaders": 2,
+    "masterRows": 77685,
+    "masterCells": 466110,
+    "masterSha256": "5016157e2cdcce10022c07073cb05507dcbb4a7b3107be20cf37ef1c94f1fb91",
+    "masterChangedCells": 0,
+    "sixLanguageReads": 108,
+    "translationControls": 90,
+    "appKeys": 54598,
+    "playerKeys": 30217,
+    "addedAppCells": 48,
+    "changedExistingRuntimeCells": 0,
+    "hostRuntimeCells": 508890
+  },
+  "defaults": {
+    "origin": "Exact project reference manifest only. All natural-language seed payload leaves bind to the single master.",
+    "initialization": "Existing fresh-profile and absent-key upgrade branches only. Current language is captured before await;an explicit example passes the same captured setting into enablePackage.",
+    "validation": "Localized initial payloads validate against the original machine schema before writes;all six resource projections checked.",
+    "existingRecords": "No language-triggered rewrite. Existing payloads are retained through locale changes,re-enabling and ordinary upgrade;author changes preserved.",
+    "rawManifestAndAuthority": "Frozen original manifest,keys,layout atoms,schema and scope remain unchanged."
+  },
+  "calendar": {
+    "service": "Original numeric-string predicate,negative-number conversion,zero padding and nonnumeric coercion remain. Only two fixed wrappers become native.",
+    "view": "Raw rows stay stored in view state. Derived formatting uses current locale and original source identity;obsolete asynchronous results are ignored. No language-triggered history reload or creation.",
+    "newReferenceVersions": [
+      "public/workshop/packages/storyforge.calendar-1.0.1.sfplugin",
+      "public/workshop/packages/storyforge.world-timeline-1.0.2.sfplugin"
+    ]
+  },
+  "projection": {
+    "manifest": "docs/roadmap/internationalization-reference-plugin-manifest.json",
+    "manifestSha256": "29c52c88c9727b24859d73a684d715e7999fe81f46370c2f36c5db5f7e7e9655",
+    "runtimeSha256": "3ef6ea39f853ae7f61da0690433432ac5dd558da3e3f6bf5d99aa449260211b1",
+    "referenceManifests": 24,
+    "catalogEntries": 24,
+    "sourceOrigins": 143,
+    "defaultOrigins": 16,
+    "manifestKeys": 42,
+    "bundleAvailabilityKeys": 67,
+    "totalAvailabilityKeys": 109,
+    "bundleAvailabilityIsSourceCoverage": false,
+    "seedPayloadValidation": {
+      "source": "src/lib/extensions/schema.ts",
+      "sha256": "581894d156544ad3adc1943eaea55d360ad64ee064549227bc175b8c391b433f",
+      "checks": 24
+    }
+  },
+  "packages": [
+    {
+      "path": "public/workshop/packages/storyforge.calendar-1.0.1.sfplugin",
+      "sha256": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
+      "manifest": "examples/plugins/calendar-service/manifest.json",
+      "manifestSha256": "5427d794a1420d27cabf5f805a21cfa28ef704f4b3d4bf69110ab86b51e8f587",
+      "previousManifestSha256": "c4cd70f89f925b9b70ab5ddac373212f796a5897fedf12e6f358e641e9c3f8cd",
+      "previousManifest": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.calendar",
+        "version": "1.0.0",
+        "name": "历法服务",
+        "description": "供其他插件组合使用的历法格式服务；没有独立面板。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "world",
+        "dependencies": {},
+        "permissions": [],
+        "networkOrigins": [],
+        "views": [],
+        "schemas": {},
+        "provides": [
+          "storyforge.calendar.format"
+        ],
+        "consumes": [],
+        "entry": "main.js"
+      },
+      "codeSha256": "1942358127bd8db4d0a6b02c2d9452477d483d40552ede5d125469077b0f7c26",
+      "codeHanSpans": 0
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.2.sfplugin",
+      "sha256": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
+      "manifest": "examples/plugins/world-timeline/manifest.json",
+      "manifestSha256": "0421e82b246992ceab7500ab4340d61ae092451ac01c808ed0bc513423a4cee0",
+      "previousManifestSha256": "dfbdb6f54f7f972fc234df6181cb5645d1967a00693d2a6ebfe7e17bc8fb11f7",
+      "previousManifest": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.world-timeline",
+        "version": "1.0.1",
+        "name": "世界历史工作台",
+        "description": "以可搜索的卡片年表替换历史面板，复用正式历史条目，并组合历法服务与独立设置。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "world",
+        "dependencies": {
+          "storyforge.calendar": "1.0.0"
+        },
+        "permissions": [
+          "history.read",
+          "history.write",
+          "data",
+          "ai.history"
+        ],
+        "networkOrigins": [],
+        "views": [
+          {
+            "id": "timeline",
+            "title": "世界历史工作台",
+            "target": "history",
+            "mode": "replace"
+          }
+        ],
+        "schemas": {
+          "settings": {
+            "version": 1,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "provides": [],
+        "consumes": [
+          "storyforge.calendar.format"
+        ],
+        "entry": "main.js"
+      },
+      "codeSha256": "beac5d22b789a061bb18c960dbfff7aff28f15432cb73825878005a0d68738ba",
+      "codeHanSpans": 0
+    }
+  ],
+  "kits": [
+    {
+      "locale": "original",
+      "metadataSha256": "5bd17a1a5d5b186a9da1cd11487a21965d4445e4e2da37466bafd30160e12ee5",
+      "archiveSha256": "afde43fc7ab6f77b5df30a5d090edde9a0a9e4330265c1be5b6097786164308c"
+    },
+    {
+      "locale": "zh-CN",
+      "metadataSha256": "7011ddab862c3b1704f6aeffaf37a5714193893f40f92204fa41a49ca97e393e",
+      "archiveSha256": "c739af87f6f6c0ce8b700cb946bb42a571eddedf3796f9b6a36fc535ac2a0c7d"
+    },
+    {
+      "locale": "en",
+      "metadataSha256": "1cb185fed6cb0ffbe47de2d5ef6f08e3ae70f147cd7725faae2a628a0fffcde1",
+      "archiveSha256": "f04825684f7106cbfbdf995657bc2c1b0cd908a72a76b59fcae0803a58e1160e"
+    },
+    {
+      "locale": "fr",
+      "metadataSha256": "f7b6c5e06fc9f867e3dc88aa075285e3deaae2b280e5a7f4837d19033576cffd",
+      "archiveSha256": "8ef56bef7989f9dc167e4a1db30483e8c9fd0453b812f592b838166aebfa86db"
+    },
+    {
+      "locale": "de",
+      "metadataSha256": "49c8e829f45097a97caaccc581150df04077a22a912923f2a5224f8b355863b1",
+      "archiveSha256": "5c6e20c2fd812640d9df25326d405741c959838edbe4bacf6dc3f5862258dd73"
+    },
+    {
+      "locale": "it",
+      "metadataSha256": "98a119821059744bbb9270051c9d57b0cb559b0360c9f80454e7ad59a2093067",
+      "archiveSha256": "35cb87dd46d363692547216e0b74647cf08f004d14981dc4a46f2837c007cb3e"
+    },
+    {
+      "locale": "es",
+      "metadataSha256": "1cc04af9397035ae49d92bd7e2e258c3223eada1c8c0f8aafe049c6cf103f11a",
+      "archiveSha256": "f05cdb9c7daca0244e89b9fcab09caf1cbdee0667397c2e8e2c969a0591591ee"
+    }
+  ],
+  "verification": {
+    "distinctVitest": 32,
+    "newCases": 3,
+    "existingCases": 29,
+    "distinctNode": 172,
+    "strictApp": true,
+    "strictChangedTests": true,
+    "lint": true,
+    "sourceGate": true,
+    "englishInitializationThenGermanPreservation": true,
+    "actualCalendarViewAndStaleResponse": true,
+    "exampleWorkAndWorld": true,
+    "sixLanguageBusinessReplays": false,
+    "realModelCalls": 0,
+    "externalNetworkCalls": 0,
+    "localFixtureFetchOnlyInExampleTest": true,
+    "foregroundWindows": 0,
+    "newAppOrPlayerBuilds": 0,
+    "translationOnlySchemaCheckUsesOriginalValidator": true
+  },
+  "remaining": [
+    "Rule assets and historical diagnostic presentation;other complete instructions/defaults,semantic rules,source reconciliation,clients/player,42media,875locale-rule markers and full-project acceptance."
+  ],
+  "wholeProjectAccepted": false,
+  "sourceIndexRefreshed": false,
+  "fullSourceRowGateChanged": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false,
+  "released": false,
+  "retainedPackagingOrigins": {
+    "count": 6,
+    "rawMetadataOnly": true,
+    "issues": [
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "b92c7311f278b4a05e7e4248695a1e393d9a010a116806fda5b6feb6b009e64b",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "bc84b70ff18d77bb50cff585158e8476e514c80bafb2b4ed6d34e2406ffaf895",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "c8060f3e32488ebc2bfc6fccc2fdf0a595eb4b19e5d79fd5a0142dabdb89523e",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "bd9b5b0ea8e37f1a818a57053c6ac873ddcea05a4a981c819a200f98a84cbcb0",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.calendar-1.0.1.sfplugin",
+        "literalHash": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
+        "kind": "binary-or-encoding-review"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.world-timeline-1.0.2.sfplugin",
+        "literalHash": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
+        "kind": "binary-or-encoding-review"
+      }
+    ]
+  }
+}

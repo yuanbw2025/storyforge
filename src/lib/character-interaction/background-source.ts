@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {ContextResourceDescriptorV1} from '../registry/types'
 import type {WorkspaceScope} from '../types'
 import {upperProductAllowedAreasV1, upperProductAllowedContextKindsV1} from '../product/world-requirement-adapters'
@@ -26,7 +27,7 @@ export async function loadChatBackgroundOptionsV1(scope: WorkspaceScope, worldRe
 }
 
 export function assertChatBackgroundSelectionV1(keys: readonly string[], descriptors: readonly ContextResourceDescriptorV1[]) {
-  if (keys.length > 128 || new Set(keys).size !== keys.length) throw new Error('背景资料范围或重复选择无效')
+  if (keys.length > 128 || new Set(keys).size !== keys.length) throw new SfProjectCopyError("/source_b354ed76e4c764662b94d9a1", '背景资料范围或重复选择无效')
   const allowed = new Set(descriptors.filter(isChatBackgroundDescriptorV1).map(d => d.resourceKey))
-  if (keys.some(key => !allowed.has(key))) throw new Error('背景资料不属于当前冻结世界或角色聊天获准的资源类型')
+  if (keys.some(key => !allowed.has(key))) throw new SfProjectCopyError("/source_6098552875ee0de0a18b2319", '背景资料不属于当前冻结世界或角色聊天获准的资源类型')
 }

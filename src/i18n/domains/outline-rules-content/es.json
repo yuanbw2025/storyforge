@@ -1,0 +1,16 @@
+{
+  "chapterDefault": "Capítulo {ordinal}",
+  "sourceMissing": "Fuente no especificada",
+  "conflictUntitled": "Conflicto sin título",
+  "warningUnknownNode": "Parche rechazado para un nodo de estructura desconocido: {id}",
+  "warningDuplicateNode": "Parche duplicado rechazado para el nodo de estructura #{id}",
+  "warningProtected": "Parche del capítulo {ordinal} rechazado: está en la zona escrita protegida.",
+  "warningAnchor": "Cambio de nombre del anclaje «{title}» rechazado: su título debe conservarse.",
+  "option_light": "Integración ligera",
+  "option_balanced": "Revisión moderada",
+  "option_deep": "Reestructuración profunda",
+  "warningMissingOptions": "La IA solo devolvió {count} de las tres opciones de revisión esperadas: ligera, moderada y profunda.",
+  "warningNoMemory": "No hay memoria de capítulos utilizable. Esta replanificación solo puede abordar la estructura; las conclusiones sobre su impacto en el texto requieren revisión humana.",
+  "arcSuffix": "\n\n[Progreso del arco del personaje] {progress}",
+  "errorVolume": "No se pudo adoptar el volumen: {title}"
+}

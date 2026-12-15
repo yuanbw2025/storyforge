@@ -1,0 +1,507 @@
+{
+  "schema": "storyforge.i18n.canonical-source-reconciliation.v1",
+  "date": "2026-12-11",
+  "baseCommit": "17d296e02",
+  "lifecycle": "product-development;source-audit-tooling-only",
+  "productRuntimeChanged": false,
+  "userDataChanged": false,
+  "sourceSnapshot": {
+    "head": "17d296e029e8dbf110b69559ba92e1e11c49dac5",
+    "sourceState": "working-copy-content-hashes",
+    "summary": {
+      "files": 26567,
+      "chineseFiles": 14674,
+      "projectFilesWithOccurrences": 2688,
+      "occurrences": 79139,
+      "newTableRows": 61920,
+      "reusedOccurrences": 49975,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 25463,
+      "boundTableLookupOccurrences": 44046,
+      "boundDocumentProjectionOccurrences": 5347,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 1048,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5858,
+      "retainedCodeTokens": 81733,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 188,
+      "mediaRequiringLocalizedResources": 42,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 177,
+      "mediaOrArchiveReviewFiles": 215
+    },
+    "projectionProofs": {
+      "documents": {
+        "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
+        "manifestHash": "ec0bf0f9d4f13e4ada3de014f449b4b85b71ca832c885fb82359e12a41e4031d",
+        "generatorHash": "c1dc885344ffd381a69383e2270e262a8ee6d5aec1f89d66ab5c4076b1bdeede",
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "canonicalFiles": 131,
+        "canonicalBindings": 5347,
+        "historicalOriginalFiles": 5,
+        "retainedHistoricalOccurrences": 1263,
+        "sourcePages": 136,
+        "translatedPages": 680,
+        "validation": {
+          "script": "scripts/i18n/project-documents.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "host": "documentation",
+          "applicationAccepted": false,
+          "clientsAccepted": false,
+          "playersAccepted": false,
+          "wholeProjectAccepted": false
+        }
+      },
+      "novelPrompts": {
+        "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
+        "manifestHash": "3e883ff7ca2833ffc64b344aa842edf7a35b2edee5ffd7e0be274b940048471b",
+        "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "canonicalFiles": 2,
+        "canonicalBindings": 1258,
+        "assets": 118,
+        "validation": {
+          "script": "scripts/i18n/project-novel-prompt-projection.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "compiledNovelPromptDefinitions": true,
+          "unrelatedSourcesAccepted": false,
+          "wholeProjectAccepted": false
+        }
+      },
+      "builtinPrompts": {
+        "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+        "manifestHash": "a5d4cb897766e58c5491dbceec1b55a0bf8f743dd5e83b27a5871fec436799db",
+        "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41",
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "canonicalFiles": 5,
+        "canonicalBindings": 714,
+        "assets": 105,
+        "verifiedTemplates": 251,
+        "validation": {
+          "script": "scripts/i18n/project-builtin-prompt-projection.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactBuiltinPromptDefinitions": true,
+          "unrelatedSourcesAccepted": false,
+          "wholeProjectAccepted": false
+        }
+      },
+      "canonicalPresentations": {
+        "preview": {
+          "manifest": "docs/roadmap/internationalization-preview-catalog-manifest.json",
+          "manifestHash": "7a8c9cd35d78552129d237e4bd906d2d359ca97bfe5eaec64bc50fb98b722b45",
+          "runtime": {
+            "path": "ui-preview/src/catalog.generated.ts",
+            "sha256": "a7950367c4b06316d2bdfe410e9d2617f9276edf09dd9ac92fa1d51a25bc2664",
+            "readers": 718
+          },
+          "locales": [
+            "zh-CN",
+            "en",
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "verifiedOrigins": 715,
+          "canonicalFiles": 1,
+          "canonicalBindings": 715,
+          "validation": {
+            "script": "scripts/i18n/project-preview-catalog.mjs",
+            "args": [
+              "--check"
+            ]
+          },
+          "scope": {
+            "exactOrigins": true,
+            "unrelatedSourcesAccepted": false,
+            "canonicalIdentitiesRetained": true,
+            "wholeProjectAccepted": false
+          },
+          "reviewedConsumers": [
+            {
+              "path": "ui-preview/src/catalog-localized.ts",
+              "sha256": "b6ff3f56807b35929fdfee619c045b9303b832602ba048917cb2e4dfbee9176d"
+            },
+            {
+              "path": "ui-preview/src/PreviewApp.tsx",
+              "sha256": "e35730f22da8bca28fdf5996418fee252f5c6bc853f5b7c06fbb934a5130f591"
+            },
+            {
+              "path": "ui-preview/src/main.tsx",
+              "sha256": "68c5f9200f7df6a61b768295a0d9e573f41e005adab04d7895a5ba8ea4920c22"
+            },
+            {
+              "path": "ui-preview/src/modal.tsx",
+              "sha256": "c2d77a9a495159ee2bf8162b5dc2246db31e698ba5a51c90835f84e46d97ee70"
+            },
+            {
+              "path": "ui-preview/src/views.tsx",
+              "sha256": "49f381473717d8010c5a404686c522a23785e7add0feb2daac9435c6a3345fd8"
+            },
+            {
+              "path": "ui-preview/src/players.tsx",
+              "sha256": "55c239a202a58a0cf852d901e0890443f4d2e519ebc028644d89a85895fff858"
+            },
+            {
+              "path": "ui-preview/src/workspaces.tsx",
+              "sha256": "911e362c7c295e486bd5122bacb44dd918fde733e884ea727994106f82b50ed5"
+            }
+          ]
+        },
+        "sourceLabels": {
+          "manifest": "docs/roadmap/internationalization-source-label-manifest.json",
+          "manifestHash": "32379f29efb7c82382713a23ece33637e316ee1185384d98c29aff5ea243a1c4",
+          "runtime": {
+            "path": "src/i18n/registered-source-labels.generated.ts",
+            "sha256": "fc1e2808f904694ef3ce4cbb964e40cc8da1cea6ce4ad0f0909a8c67f7168859"
+          },
+          "locales": [
+            "zh-CN",
+            "en",
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "verifiedOrigins": 181,
+          "canonicalFiles": 1,
+          "canonicalBindings": 181,
+          "validation": {
+            "script": "scripts/i18n/registered-source-labels.mjs",
+            "args": [
+              "--check"
+            ]
+          },
+          "scope": {
+            "exactOrigins": true,
+            "unrelatedSourcesAccepted": false,
+            "canonicalIdentitiesRetained": true,
+            "wholeProjectAccepted": false
+          },
+          "reviewedConsumers": [
+            {
+              "path": "src/i18n/registered-context.ts",
+              "sha256": "bec9a01d8681ab2c304638b2d60f2a29bb7e952712263345dcdb025d22258d2b"
+            },
+            {
+              "path": "src/lib/registry/assemble-context.ts",
+              "sha256": "4b7a0d184453750c3a1506595e78bfe42cb45f730edff6f923570ea0bdc532a3"
+            },
+            {
+              "path": "src/lib/agent/context-gateway-input.ts",
+              "sha256": "9403860309de5a15b13e5f75e3e33dc52577c212d3d91a4974c5747aeabb9647"
+            },
+            {
+              "path": "src/lib/agent/run/history-agent-durable.ts",
+              "sha256": "956cd39988bae1fdd8c1b14e138c9609f6bcd7b0bac23fe24438d3eedd551577"
+            }
+          ]
+        },
+        "artifactCaptions": {
+          "manifest": "docs/roadmap/internationalization-artifact-captions-manifest.json",
+          "manifestHash": "53b6cc4073589aa634813e8e5d7175a2633dae88b277e0a539e048beccf98baa",
+          "runtime": {
+            "path": "src/i18n/creator-artifact-captions.generated.ts",
+            "sha256": "10424c81890b559253dbaaeda31be565c3bc728c14d68ec6e3e17c106366191d"
+          },
+          "locales": [
+            "zh-CN",
+            "en",
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "verifiedOrigins": 152,
+          "canonicalFiles": 1,
+          "canonicalBindings": 152,
+          "validation": {
+            "script": "scripts/i18n/project-artifact-captions.mjs",
+            "args": [
+              "--check"
+            ]
+          },
+          "scope": {
+            "exactOrigins": true,
+            "unrelatedSourcesAccepted": false,
+            "canonicalIdentitiesRetained": true,
+            "wholeProjectAccepted": false
+          },
+          "reviewedConsumers": [
+            {
+              "path": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+              "sha256": "4adca27e67d9da53f0ed5ffe7133d06c32efa3dd4762f8767900dcb23320d42e"
+            },
+            {
+              "path": "src/lib/open-world/creator-artifact-governance.ts",
+              "sha256": "4104da307083fcc80f9b7be1a5123df4037cb5b7b03f5995f579d421b33d8ae2"
+            }
+          ]
+        }
+      }
+    },
+    "inventorySummary": {
+      "head": "17d296e029e8dbf110b69559ba92e1e11c49dac5",
+      "files": 21538,
+      "hanFiles": 13558,
+      "hanLines": 428086,
+      "localeFiles": 1186,
+      "pathHanFiles": 138,
+      "manualReviewFiles": 652,
+      "readErrors": 0,
+      "areas": {
+        "root-and-other": {
+          "files": 48,
+          "hanFiles": 26,
+          "hanLines": 84448,
+          "localeFiles": 5,
+          "reviewFiles": 0
+        },
+        "github-and-distribution": {
+          "files": 27,
+          "hanFiles": 19,
+          "hanLines": 380,
+          "localeFiles": 0,
+          "reviewFiles": 0
+        },
+        "native-clients": {
+          "files": 125,
+          "hanFiles": 16,
+          "hanLines": 201,
+          "localeFiles": 13,
+          "reviewFiles": 28
+        },
+        "engineering-documents": {
+          "files": 117,
+          "hanFiles": 98,
+          "hanLines": 29129,
+          "localeFiles": 22,
+          "reviewFiles": 6
+        },
+        "assets-examples-packages": {
+          "files": 154,
+          "hanFiles": 41,
+          "hanLines": 847,
+          "localeFiles": 9,
+          "reviewFiles": 88
+        },
+        "tooling-services": {
+          "files": 307,
+          "hanFiles": 125,
+          "hanLines": 2142,
+          "localeFiles": 85,
+          "reviewFiles": 0
+        },
+        "website-and-preview": {
+          "files": 233,
+          "hanFiles": 64,
+          "hanLines": 2812,
+          "localeFiles": 5,
+          "reviewFiles": 55
+        },
+        "application": {
+          "files": 2619,
+          "hanFiles": 1917,
+          "hanLines": 38029,
+          "localeFiles": 202,
+          "reviewFiles": 19
+        },
+        "language-resources": {
+          "files": 983,
+          "hanFiles": 150,
+          "hanLines": 17361,
+          "localeFiles": 191,
+          "reviewFiles": 0
+        },
+        "ai-context-governance": {
+          "files": 388,
+          "hanFiles": 300,
+          "hanLines": 14522,
+          "localeFiles": 99,
+          "reviewFiles": 0
+        },
+        "tests-and-fixtures": {
+          "files": 15599,
+          "hanFiles": 10002,
+          "hanLines": 221289,
+          "localeFiles": 546,
+          "reviewFiles": 373
+        },
+        "public-knowledge-base": {
+          "files": 938,
+          "hanFiles": 800,
+          "hanLines": 16926,
+          "localeFiles": 9,
+          "reviewFiles": 83
+        }
+      },
+      "inventorySHA256": "ee6f25a50650d862f996411aff0cd55e894e17fa1b97cd346e9734d330e87cee",
+      "semanticReview": "remaining-source-roles-pending",
+      "sourceIndexSummary": {
+        "files": 26567,
+        "chineseFiles": 14674,
+        "projectFilesWithOccurrences": 2688,
+        "occurrences": 79139,
+        "newTableRows": 61920,
+        "reusedOccurrences": 49975,
+        "parseErrorFiles": 0,
+        "bindingReviewOccurrences": 25463,
+        "boundTableLookupOccurrences": 44046,
+        "boundDocumentProjectionOccurrences": 5347,
+        "boundNativePromptProjectionOccurrences": 1972,
+        "boundCanonicalPresentationOccurrences": 1048,
+        "retainedHistoricalOriginalOccurrences": 1263,
+        "sourceRowsNotInMaster": 0,
+        "sourceRowsMissingTranslationCells": 0,
+        "englishSourceOccurrences": 5858,
+        "retainedCodeTokens": 81733,
+        "localeRuleReviewTokens": 874,
+        "uncollectedHanLines": 0,
+        "uncollectedHanSpans": 0,
+        "archiveMembers": 5041,
+        "offlineOcrImages": 158,
+        "offlineOcrImagesWithHan": 61,
+        "classifiedMediaFiles": 188,
+        "mediaRequiringLocalizedResources": 42,
+        "unclassifiedMediaFiles": 0,
+        "reusedSourceReviewFiles": 177,
+        "mediaOrArchiveReviewFiles": 215
+      },
+      "sourceState": "working-copy-content-hashes",
+      "scope": "Base inventory refreshed by collector with added/modified source bytes; follow-up engineering docs recorded after snapshot."
+    }
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "f32414c29075590a263a3c6989046a5c7e7dc4a88c3abd090ea34da8d06164c5",
+    "rows": 77687,
+    "cells": 466122,
+    "missingCells": 0,
+    "changedCells": 0
+  },
+  "runtime": {
+    "appKeys": 54609,
+    "playerKeys": 30237,
+    "changedFiles": []
+  },
+  "sources": [
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.mjs",
+      "sha256": "534e2a84661110d6f77d0806642fb00a8fcd9f41f269dc6dc51734848658f604"
+    },
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.test.mjs",
+      "sha256": "f28b8509c375113a491847af3b11491fe6cc0b876a10f6d33b106fb9ed64db24"
+    },
+    {
+      "path": "scripts/i18n/registered-source-labels.mjs",
+      "sha256": "4f3db8e45adee8a6ed93b2565173abd6ad79457d00e26486220459f25269ac81"
+    },
+    {
+      "path": "scripts/i18n/project-document-source-bindings.mjs",
+      "sha256": "9370f5c1c07ff5b9aac5c4d2b0117b8ec3042b9c435c03a01d21b08d39519b54"
+    },
+    {
+      "path": "scripts/i18n/collect-source-text.mjs",
+      "sha256": "068ca312d12611a96493ed2b5f78f5c647ca0514e682c91ea52fa7e574a4665f"
+    },
+    {
+      "path": "scripts/i18n/source-reviews.json",
+      "sha256": "f2436a803877c2177aa7f47fa66c50523721c2d27fadf1ef99c14c57800a7faa"
+    },
+    {
+      "path": "tests/regression/R-I18N-registered-source-labels.test.ts",
+      "sha256": "a23c34c94d5ac666963494802a85d82779b53fa12be6a45a8661ab2354ceddab"
+    },
+    {
+      "path": "docs/roadmap/internationalization-source-index/index.json",
+      "sha256": "46191a043b4e21abce9edcb382ad8eaef83da9fcc6b36a710e51a4831575c0de"
+    }
+  ],
+  "checks": {
+    "nodeDistinct": 41,
+    "pureLabelResourceCases": 1,
+    "actualSixLocaleLabelReads": 1086,
+    "appAndAffectedTestTypeErrors": 0,
+    "lintWarnings": 0,
+    "modelCalls": 0,
+    "network": 0,
+    "foregroundWindows": 0
+  },
+  "acceptedLogs": [
+    {
+      "name": "node-tests.log",
+      "sha256": "37178fc0255f5b61ba65036b5f7b08ad90e3110fcaa1cbd53b0cdfb54340cbf2"
+    },
+    {
+      "name": "labels-test.log",
+      "sha256": "db6944880e58fc044b69032b5c960cb745ab1161417d1623a95f2af2d5c31138"
+    },
+    {
+      "name": "affected-types.json",
+      "sha256": "818c42d309fe3adb056e259e7bad67a639146c9e231ddad5d1b75aa53d0f97ae"
+    },
+    {
+      "name": "collection-accepted.log",
+      "sha256": "52e739ad3e28a267345f1275fc99e5c21a28f09edeae3eeda2022bedd43b358e"
+    }
+  ],
+  "correctedFindings": [
+    "Old novel/builtin prompt manifests bound the prior master SHA only; refreshing changed those two proof hashes alone.",
+    "Source census found two pre-existing TypeScript machine literals with unchanged literal hashes and stale surrounding source reviews; exact reviews were renewed, no new translation rows.",
+    "The first standalone type probe lacked Vite ambient roots; accepted probe uses actual application tsconfig roots plus the affected test and reports zero errors."
+  ],
+  "scopeLimits": [
+    "Canonical origin states prove only the listed exact presentation definitions and reviewed readers.",
+    "Historical originals are explicitly Chinese and linked from localized notices per existing policy.",
+    "Final 62,556 collected-source-row gate remains blocked; no readiness override.",
+    "Follow-up engineering docs and this receipt were written after the source snapshot."
+  ],
+  "wholeProjectAccepted": false,
+  "cleanup": {
+    "removedRebuildableInventoryBytes": 111695984,
+    "retained": "inventory summary and hash, accepted source index, exact reviews, logs and receipts; previous unique compressed discovery evidence retained",
+    "sharedDependenciesOrUserDataRemoved": false
+  }
+}

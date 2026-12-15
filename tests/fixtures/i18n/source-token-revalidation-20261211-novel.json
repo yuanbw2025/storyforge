@@ -1,0 +1,47 @@
+{
+  "schema": "storyforge.i18n.source-token-revalidation.v1",
+  "baseCommit": "2856a8b29",
+  "records": [
+    {
+      "file": "src/lib/ai-town/director-harness.ts",
+      "previousSourceHash": "5fb747ca3a0f0397dd03c30fc3acf4e91a92d760a3ffd47117644beb433e0097",
+      "sourceHash": "0d3f8a230f5cca08905e54e6916bd2a80ac7a4f2adc72a88a6311e22659f44ae",
+      "literalHash": "08113971e891fe7df5602eb1efde28ac17421ed6fe28cb31067f3ffbaf50e73e",
+      "count": 1,
+      "exactExpressionsAndRoles": {
+        "declaration": "AI_TOWN_DIRECTOR_STEP_ID_V1 = 'ai-town:director-candidate' as const",
+        "records": [
+          {
+            "kind": "string",
+            "context": "AI_TOWN_DIRECTOR_STEP_ID_V1",
+            "textHash": "08113971e891fe7df5602eb1efde28ac17421ed6fe28cb31067f3ffbaf50e73e"
+          }
+        ]
+      },
+      "status": "revalidated-original-machine-review",
+      "previousReview": {
+        "file": "src/lib/ai-town/director-harness.ts",
+        "contentHash": "5fb747ca3a0f0397dd03c30fc3acf4e91a92d760a3ffd47117644beb433e0097",
+        "literalHash": "08113971e891fe7df5602eb1efde28ac17421ed6fe28cb31067f3ffbaf50e73e",
+        "count": 1,
+        "category": "machine-contract",
+        "reason": "AI_TOWN_DIRECTOR_STEP_ID_V1 durable step identity.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+            "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+          },
+          {
+            "path": "tests/fixtures/i18n/project-error-bulk-retained-review-v1.json",
+            "sha256": "5601b4c1e76e048e7c3b376e1e63e3e76ffac3818309201b8059a5b16fd8fc7b"
+          },
+          {
+            "path": "tests/fixtures/i18n/project-error-detail-retained-review-v1.json",
+            "sha256": "94e7d882b688dc03257d7f4ca4e5049e569b4e1d2833ab0c70f89ed326481b1a"
+          }
+        ]
+      }
+    }
+  ],
+  "boundary": "Only the unchanged durable step identity; no project copy, user content or whole file is exempt."
+}

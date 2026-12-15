@@ -1,0 +1,304 @@
+{
+  "schema": "storyforge.i18n.public-readmes-integration.v1",
+  "baseCommit": "5accca3d725b707acd71896e8c4064aef6d484b5",
+  "status": "complete-within-recorded-batch-only",
+  "canonical": {
+    "path": "README.md",
+    "sha256": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+    "changed": false
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "f7e9f8e23bfb2fa6598be8f147a59a47d04d5ea4e85d6cacc9dfae67308a6436",
+    "rows": 78033,
+    "cells": 468198,
+    "changed": false,
+    "missingTranslations": 0
+  },
+  "nativeSourceOrigins": 224,
+  "sixColumnOriginChecks": 1344,
+  "translatedDocuments": 5,
+  "headingsPerNativeDocument": 47,
+  "oldHeadingAndHtmlAddresses": 185,
+  "existingInternalLinksRetained": 59,
+  "retainedCommandExamples": 2,
+  "inputs": [
+    {
+      "path": "scripts/i18n/project-readmes.mjs",
+      "sha256": "f6f0b46e55ee46398aecb86f6d1f69ec4a27749b1cbe75b81b8bf4becba7edb0"
+    },
+    {
+      "path": "scripts/i18n/project-readmes.test.mjs",
+      "sha256": "ae779723d50b59de7724df1b9f581c9fc6260b382d81628ddba5f78fd21129fa"
+    },
+    {
+      "path": "scripts/i18n/project-document-source-bindings.mjs",
+      "sha256": "b070fcdbe27a518e60d13318188f53787727514045ac886a95da64c7b7c8e00d"
+    },
+    {
+      "path": "scripts/i18n/project-document-source-bindings.test.mjs",
+      "sha256": "142c9c9be421974e955eb6b0ff43dfaaec185ccdbb5e5928fbfa8d0c1a551f39"
+    },
+    {
+      "path": "scripts/i18n/collect-source-text.mjs",
+      "sha256": "038aa9e1f4983ef626ea1ed234797a404d64d378ea1b16662d49bb2de9543797"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "e000f666353cdd815cb86073157e456d6204348cd62249d98cf19ad1f088dcde"
+    },
+    {
+      "path": "scripts/check-document-authority.mjs",
+      "sha256": "bc977965bba72a897f2320418223d07656147e6f79ed3c9c5c0449126e167f78"
+    },
+    {
+      "path": "i18n/readme-anchor-identities.json",
+      "sha256": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1"
+    },
+    {
+      "path": "package.json",
+      "sha256": "a7eba4a9fec9cc520ad9f679fbe17225977bc8db3450ff54ea63d6dac67eac11"
+    },
+    {
+      "path": "docs/roadmap/internationalization-readme-manifest.json",
+      "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+    },
+    {
+      "path": "README.en.md",
+      "sha256": "476a11241c05f8ea7de00422fd36efe0dc75730db346348d856447cc124c6c53"
+    },
+    {
+      "path": "README.fr.md",
+      "sha256": "e68a26ae90b761ca285064fa042785277c94b175594dbc34fa8be8c14c0d8181"
+    },
+    {
+      "path": "README.de.md",
+      "sha256": "d4bcbbb902c40b0896b5bb6dbbe669d388f91f07e0fd096dcdb1135f9fb7c544"
+    },
+    {
+      "path": "README.it.md",
+      "sha256": "ee5b00595f3ef0a56ea1ee4cc511a40ef1c0214e45d01c28b5ea98e9238615e4"
+    },
+    {
+      "path": "README.es.md",
+      "sha256": "9617ff526e16312dea7b722d0176f461bf12b19214f137b334365640c851b897"
+    }
+  ],
+  "sourceRefresh": {
+    "before": {
+      "files": 26618,
+      "chineseFiles": 14698,
+      "projectFilesWithOccurrences": 2703,
+      "occurrences": 79855,
+      "newTableRows": 62260,
+      "reusedOccurrences": 51684,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 23159,
+      "boundTableLookupOccurrences": 45616,
+      "boundDocumentProjectionOccurrences": 5417,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 2426,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5828,
+      "retainedCodeTokens": 85824,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 190,
+      "mediaRequiringLocalizedResources": 44,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 179,
+      "mediaOrArchiveReviewFiles": 217
+    },
+    "after": {
+      "files": 26618,
+      "chineseFiles": 14698,
+      "projectFilesWithOccurrences": 2703,
+      "occurrences": 79855,
+      "newTableRows": 62260,
+      "reusedOccurrences": 51684,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 22935,
+      "boundTableLookupOccurrences": 45616,
+      "boundDocumentProjectionOccurrences": 5641,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 2426,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5828,
+      "retainedCodeTokens": 85824,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 190,
+      "mediaRequiringLocalizedResources": 44,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 179,
+      "mediaOrArchiveReviewFiles": 217
+    },
+    "changes": [
+      {
+        "path": "README.md",
+        "before": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+        "after": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+        "oldPositions": 224,
+        "positions": 224,
+        "oldRetained": 2,
+        "retained": 2
+      },
+      {
+        "path": "README.en.md",
+        "before": "066076cefa30fb7b1ec0fc4dbed6e6126509164a186feb855ffb188dddd238ef",
+        "after": "476a11241c05f8ea7de00422fd36efe0dc75730db346348d856447cc124c6c53",
+        "oldPositions": 0,
+        "positions": 0,
+        "oldRetained": 0,
+        "retained": 0
+      },
+      {
+        "path": "README.fr.md",
+        "before": "fe2698d2c1eea0224143679ce13ee31ea2ac2069754ff07c58c42be49a5bc2cd",
+        "after": "e68a26ae90b761ca285064fa042785277c94b175594dbc34fa8be8c14c0d8181",
+        "oldPositions": 0,
+        "positions": 0,
+        "oldRetained": 0,
+        "retained": 0
+      },
+      {
+        "path": "README.de.md",
+        "before": "13e3066340b0a9a8da5e34dd8d62ce70c036e13db076a276708d111a99b79b97",
+        "after": "d4bcbbb902c40b0896b5bb6dbbe669d388f91f07e0fd096dcdb1135f9fb7c544",
+        "oldPositions": 0,
+        "positions": 0,
+        "oldRetained": 0,
+        "retained": 0
+      },
+      {
+        "path": "README.it.md",
+        "before": "e6883341509cd942ec041bcb6e2d1fc38c3139e2b8424ddb30e2ebe1cfe6e9c3",
+        "after": "ee5b00595f3ef0a56ea1ee4cc511a40ef1c0214e45d01c28b5ea98e9238615e4",
+        "oldPositions": 0,
+        "positions": 0,
+        "oldRetained": 0,
+        "retained": 0
+      },
+      {
+        "path": "README.es.md",
+        "before": "b9abfc82eefd10cb0cca638e8e018fd5fd67d75dfbf95b8eaf373040db3d2d86",
+        "after": "9617ff526e16312dea7b722d0176f461bf12b19214f137b334365640c851b897",
+        "oldPositions": 0,
+        "positions": 0,
+        "oldRetained": 0,
+        "retained": 0
+      }
+    ],
+    "proof": {
+      "manifest": "docs/roadmap/internationalization-readme-manifest.json",
+      "manifestHash": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23",
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "canonicalFiles": 1,
+      "canonicalBindings": 224,
+      "verifiedOrigins": 224,
+      "translatedPages": 5,
+      "validation": {
+        "script": "scripts/i18n/project-readmes.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "exactOrigins": true,
+        "wholeProjectAccepted": false
+      }
+    }
+  },
+  "checks": {
+    "distinctNodeCases": 44,
+    "newReadmeAndBindingCases": 9,
+    "existingCollectorAndDocumentCases": 35,
+    "zeroWarningToolLint": true,
+    "documentAuthorityCheck": true,
+    "allFiveNativeReadmesMatchGenerator": true,
+    "markdownHeadingStructure": true,
+    "linksAndMediaPathsPreserved": true,
+    "officialDocumentationLinksSelectLocale": true,
+    "diagramIdentitiesAndEdgesPreserved": true,
+    "executableCommandsPreserved": true,
+    "inlineMachineTokensPreserved": true,
+    "renderedTextAndAccessibleCaptionsHaveNoHan": true,
+    "sourceReviewAndProjectionChecks": true,
+    "appropriateScope": "Documentation and build-time tooling only; application, database and model code unchanged. Existing application and business results reused."
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-public-readmes-v1/README.en.draft.md",
+        "bytes": 77682,
+        "sha256": "fdb4193897022f6c26e88310bfa375d4566ce505f56c72e4de5fff9546690393",
+        "reason": "Unused generated draft; retained canonical source, master table and final generated edition are sufficient to rebuild it."
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-public-readmes-v1/README.fr.draft.md",
+        "bytes": 97107,
+        "sha256": "aace34ff5fe0d9a55873ce05285bdab7cd9c5bcdb2e2f888bd0e531db8bce4f1",
+        "reason": "Unused generated draft; retained canonical source, master table and final generated edition are sufficient to rebuild it."
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-public-readmes-v1/README.de.draft.md",
+        "bytes": 91049,
+        "sha256": "171ac78d901a65d1ea93c90cb477774fd9032f20c71975d2e115689606f03490",
+        "reason": "Unused generated draft; retained canonical source, master table and final generated edition are sufficient to rebuild it."
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-public-readmes-v1/README.it.draft.md",
+        "bytes": 90652,
+        "sha256": "66a2b3731f52cfa68e944774518cac33635c14a6319925b9604a07dd1f2548e1",
+        "reason": "Unused generated draft; retained canonical source, master table and final generated edition are sufficient to rebuild it."
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-public-readmes-v1/README.es.draft.md",
+        "bytes": 92085,
+        "sha256": "6635a3ff1669e5c5e0a881ca44c8c43ef29b91040713c9d299872498cd119d8f",
+        "reason": "Unused generated draft; retained canonical source, master table and final generated edition are sufficient to rebuild it."
+      }
+    ],
+    "removedBytes": 448575,
+    "sourcesEvidenceUserFilesAndDependenciesPreserved": true
+  },
+  "invariants": {
+    "authorWorksRewritten": false,
+    "modelCalls": 0,
+    "networkTranslationCalls": 0,
+    "foregroundWindows": 0,
+    "applicationRuntimeResourcesChanged": false,
+    "wholeProjectAccepted": false
+  },
+  "remaining": {
+    "sourceRoleMarkers": 22935,
+    "media": 44,
+    "localeRuleMarkers": 874,
+    "foreignLocalesReady": false,
+    "finalSourceRowGate": 62899,
+    "wholeProjectAccepted": false,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  }
+}

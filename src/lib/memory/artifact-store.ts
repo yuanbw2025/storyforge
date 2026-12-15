@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import type { AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import Dexie, { type Transaction } from 'dexie'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -20,14 +22,14 @@ import { parseAgentRunEventV1 } from '../agent/run/event-schema'
 
 const HASH = /^[a-f0-9]{64}$/
 
-export class AgentRunArtifactStoreError extends Error {
-  constructor(public readonly code: string, message: string) {
-    super(`[agent-run-artifact:${code}] ${message}`)
+export class AgentRunArtifactStoreError extends SfNativeDiagnosticError {
+  constructor(public readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[agent-run-artifact:${code}] `)
     this.name = 'AgentRunArtifactStoreError'
   }
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new AgentRunArtifactStoreError(code, message)
 }
 
@@ -86,7 +88,7 @@ export async function recordAgentRunArtifactV1(input: {
   bodyCreated: boolean
   eventCreated: boolean
 }> {
-  if ((input.stepId == null) !== (input.attempt == null)) fail('step-attempt', 'stepId 与 attempt 必须同时提供')
+  if ((input.stepId == null) !== (input.attempt == null)) fail('step-attempt', new SfProjectCopyText("/source_5ef4f993ced1579821a38a6f",'stepId 与 attempt 必须同时提供'))
   if (input.transaction && (Dexie.currentTransaction !== input.transaction || !input.transaction.active || input.transaction.mode !== 'readwrite')) {
     fail('transaction', 'exact artifact 写入需要原生调用方事务')
   }
@@ -107,7 +109,7 @@ export async function recordAgentRunArtifactV1(input: {
     }
     let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
     if ((snapshot.run.productRuntimeSessionId ?? undefined) !== input.productRuntimeSessionId) {
-      fail('runtime-owner', '运行实例 owner 与 artifact 参数不一致')
+      fail('runtime-owner', new SfProjectCopyText("/source_ef00445e34cb233375495f19",'运行实例 owner 与 artifact 参数不一致'))
     }
     if (input.expectedLastSequence != null && snapshot.projection.lastSequence !== input.expectedLastSequence) {
       fail('sequence-conflict', '运行已被其它执行者推进，请刷新后重试')
@@ -119,10 +121,10 @@ export async function recordAgentRunArtifactV1(input: {
     let bodyCreated = false
     if (artifact) {
       if (artifact.retentionState !== 'available' || artifact.content == null) {
-        fail('evidence-pruned', '同 hash 的 exact artifact 已裁剪，不得静默复活')
+        fail('evidence-pruned', new SfProjectCopyText('/source_9e922c0d07507f7483f6b408', '同 hash 的 exact artifact 已裁剪，不得静默复活'))
       }
       if (artifact.content !== input.content || artifact.byteLength !== length) {
-        fail('hash-collision', '同 hash artifact 正文或 byte length 不一致')
+        fail('hash-collision', new SfProjectCopyText("/source_c62cc007b064f00050b4e6d6",'同 hash artifact 正文或 byte length 不一致'))
       }
     } else {
       const now = input.now ?? Date.now()
@@ -170,7 +172,7 @@ export async function inspectAgentRunArtifactAvailabilityV1(input: {
   artifactKind: ExactRunArtifactKindV1
   contentHash: string
 }): Promise<ExactRunArtifactAvailabilityV1> {
-  if (!HASH.test(input.contentHash)) fail('hash', 'contentHash 必须是 SHA-256')
+  if (!HASH.test(input.contentHash)) fail('hash', new SfProjectCopyText("/source_541558a95620d3ffd0884db9",'contentHash 必须是 SHA-256'))
   const row = await db.agentRunArtifacts
     .where('[projectId+artifactKind+contentHash]')
     .equals([input.projectId, input.artifactKind, input.contentHash])
@@ -209,12 +211,12 @@ export async function readAgentRunArtifactExactV1(input: {
   contentHash: string
 }): Promise<string> {
   const availability = await inspectAgentRunArtifactAvailabilityV1(input)
-  if (availability.state !== 'available') fail(availability.state, `exact artifact 当前不可读: ${availability.state}`)
+  if (availability.state !== 'available') fail(availability.state, ((sfDetailP0)=>new SfProjectCopyText("/source_6e5b3b8aba4dd0d1a26ef12a",`exact artifact 当前不可读: ${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(availability.state)))
   const row = await db.agentRunArtifacts
     .where('[projectId+artifactKind+contentHash]')
     .equals([input.projectId, input.artifactKind, input.contentHash])
     .first()
-  if (!row?.content) fail('missing', 'exact artifact 正文不存在')
+  if (!row?.content) fail('missing', new SfProjectCopyText("/source_576c59736e9bfed557af00d2",'exact artifact 正文不存在'))
   return row.content
 }
 

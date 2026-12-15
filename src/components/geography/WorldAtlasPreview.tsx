@@ -1,5 +1,9 @@
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {
-  ATLAS_LAYER_LABELS,
   DEFAULT_ATLAS_LAYERS,
   type AtlasLayers,
 } from '../../lib/world-map/atlas/layers'
@@ -27,6 +31,29 @@ interface Props {
   registerRenderer?: RegisterMapRenderer
 }
 
+export function atlasLayerLabels(copy: ReturnType<typeof useSfProjectCopy>): Record<keyof AtlasLayers, string> {
+  return {
+    'terrain': copy.text('/source_385f69336f1d3365bc0c0a27'),
+    'coastlines': copy.text('/source_037369f94b5643be466b8d3a'),
+    'mountains': copy.text('/source_d19bb456981e03722f5c7c23'),
+    'forests': copy.text('/source_ebeb69e5919758d02205f8eb'),
+    'rivers': copy.text('/source_e28da30a4b861361688fae9c'),
+    'roads': copy.text('/source_a44c7ba211320a43e426a379'),
+    'borders': copy.text('/source_0ed7a68bdf78f3137ebbb840'),
+    'provinces': copy.text('/source_d3f458378bfae5dae87e0fb1'),
+    'burgIcons': copy.text('/source_edb43ddca9ff3decf4454d81'),
+    'fortresses': copy.text('/source_ba990a798fb5d514ea9df742'),
+    'walls': copy.text('/source_4f925571c92e5595a587fa3d'),
+    'passages': copy.text('/source_1f6bfe122f421cc192b291c8'),
+    'rifts': copy.text('/source_5866a31c54ff2d803ad6ef4c'),
+    'waterBodies': copy.text('/source_c2603db9ad14d0463d2956d2'),
+    'stateLabels': copy.text('/source_559301786f083a15a59a67ad'),
+    'burgLabels': copy.text('/source_c06084f228f8d86eebfb5f04'),
+    'scaleBar': copy.text('/source_3b308313144c1bbaf261e2ff'),
+    'vignette': copy.text('/source_da89443e202bc4778ed34de4'),
+  }
+}
+
 const FEATURE_LAYER_KINDS: Partial<Record<keyof AtlasLayers, readonly string[]>> = {
   borders: ['border'], provinces: ['province'], fortresses: ['fortress'],
   coastlines: ['land', 'water'], passages: ['passage'], rifts: ['rift'], waterBodies: ['water'],
@@ -37,6 +64,8 @@ const FEATURE_LAYER_KINDS: Partial<Record<keyof AtlasLayers, readonly string[]>>
 
 export default function WorldAtlasPreview({ config, onReference, navigation, paintNode, registerRenderer }: Props) {
   const ownerKey = paintNode?.ownerKey
+  const sfProjectCopy = useSfProjectCopy()
+
   const viewport = useRef<HTMLCanvasElement>(null)
   const viewIdentity = useRef({})
   const [expanded, setExpanded] = useState(
@@ -52,7 +81,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
   }, [expanded])
   const camera = useRef({ zoom: 1, x: 0, y: 0 })
   const [auto, setAuto] = useState(true)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [loading, setLoading] = useState(false)
   const [revision, redraw] = useState(0)
   const [layers, setLayers] = useState<AtlasLayers>({
@@ -84,12 +113,12 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
         if (active) setSheet(img)
       })
       .catch(() => {
-        if (active) setError('插画素材未加载，已使用程序符号。')
+        if (active) setError(new SfProjectCopyText("/source_157b3a747d634b2aa9ba1d88", '插画素材未加载，已使用程序符号。'))
       })
     return () => {
       active = false
     }
-  }, [symbolStyle, usesSymbols])
+  }, [symbolStyle, usesSymbols, setError])
   const result = useMemo(() => {
     try {
       return { geometry: resolveAtlasViewGeometry(config, Boolean(reference)) }
@@ -231,7 +260,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
       a.download = filename
       a.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    }).catch(() => setError('无法导出地图 PNG。'))
+    }).catch(() => setError(new SfProjectCopyText('/source_27d0a6f9ebef4ff34a420ac4', '无法导出地图 PNG。')))
   }
   const changeStyle = (style: AtlasViewStyle, remember: boolean) => {
     setViewStyle(style)
@@ -247,7 +276,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
   useLayoutEffect(() => {
     if (!registerRenderer) return
     const ready = Boolean(terrain && geometry && !loading)
-    const availableLayers = (Object.keys(ATLAS_LAYER_LABELS) as (keyof AtlasLayers)[]).filter(key => layerAvailability(key).available)
+    const availableLayers = (Object.keys(atlasLayerLabels(sfProjectCopy)) as (keyof AtlasLayers)[]).filter(key => layerAvailability(key).available)
     return registerRenderer({
       identity: viewIdentity.current,
       source: terrain,
@@ -298,57 +327,49 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm border-b border-border bg-bg-base text-text-primary">
         {expanded && <strong className="mr-auto">{config.mapName}</strong>}
         {navigation}
-        <strong>{reference ? '作者参考布局' : '设定自动布局'}</strong>
+        <strong>{reference ? <SfProjectMessage2 id="/source_43355ba61ec825b121d32804" /> : <SfProjectMessage2 id="/source_d55a0c43daa9459aec373d37" />}</strong>
         <label className="flex items-center gap-2">
-          <span>画风</span>
-          <select aria-label="地图画风" className="bg-bg-base border border-border rounded px-2 py-1"
+          <span><SfProjectMessage3 id="/source_fe6f64b0aebd6094f3fe9533" /></span>
+          <select aria-label={sfProjectCopy.text("/source_f30163cdfb3c958c36a16005")} className="bg-bg-base border border-border rounded px-2 py-1"
             value={viewStyle} onChange={event => changeStyle(event.target.value as AtlasViewStyle, true)}>
-            <option value="sketch">简笔地图</option>
-            <option value="illustrated">绘本地图</option>
-            <option value="painted">连续绘画</option>
+            <option value="sketch"><SfProjectMessage id="/source_b7dabfed31b6deca5233464e" /></option>
+            <option value="illustrated"><SfProjectMessage id="/source_5f408e73067b64a55b399ea0" /></option>
+            <option value="painted"><SfProjectMessage id="/source_021dc95517e57b5b2bb63c6c" /></option>
           </select>
         </label>
-        {viewStyle === 'illustrated' && <label className="flex items-center gap-2">山林素材
-          <select aria-label="绘本山林素材" className="bg-bg-base border border-border rounded px-2 py-1"
+        {viewStyle === 'illustrated' && <label className="flex items-center gap-2"><SfProjectMessage id="/source_37786ef167298d5fa074f385" params={{p0: (<select aria-label={sfProjectCopy.text("/source_ee8ba077ab1d904ba7977036")} className="bg-bg-base border border-border rounded px-2 py-1"
             value={symbolStyle} onChange={event => changeSymbols(event.target.value as AtlasSymbolStyle, true)}>
-            <option value="watercolor">欧式插画</option><option value="ink">中式插画</option>
-          </select>
-        </label>}
-        <label className="flex items-center gap-2">文字大小
-          <input aria-label="地图文字大小" type="range" min="1" max="1.8" step="0.1" value={textScale}
-            onChange={event => setTextScale(Number(event.target.value))} className="w-20" />
-          <output>{Math.round(textScale * 100)}%</output>
-        </label>
+            <option value="watercolor"><SfProjectMessage id="/source_3e73a0f5fdfc13e2395613b0" /></option><option value="ink"><SfProjectMessage id="/source_a89668b8156b65eae7bb9c8f" /></option>
+          </select>)}} /></label>}
+        <label className="flex items-center gap-2"><SfProjectMessage id="/source_42d8779b4f1f97f819dc991d" params={{p0: (<input aria-label={sfProjectCopy.text("/source_efe57dd7ca2be0a883bcf649")} type="range" min="1" max="1.8" step="0.1" value={textScale}
+            onChange={event => setTextScale(Number(event.target.value))} className="w-20" />), p1: (<output>{Math.round(textScale * 100)}%</output>)}} /></label>
         {config.atlasReference && (
           <button onClick={() => setAuto((v) => !v)}>
-            {reference ? '查看纯自动结果' : '查看参考布局'}
+            {reference ? <SfProjectMessage2 id="/source_3ef94f68a7865b75cad50a26" /> : <SfProjectMessage2 id="/source_116997ed5f1a6523af1dce02" />}
           </button>
         )}
         {offshore.length > 0 && (
           <details className="relative">
-            <summary className="cursor-pointer">核对 {offshore.length} 处离岸地点</summary>
-            <div className="absolute z-10 mt-2 w-56 bg-bg-base border border-border p-3 rounded">
-              {offshore.join('、')} 位于当前陆地或空间分区外，请核对地点归属和落点。
-            </div>
+            <summary className="cursor-pointer"><SfProjectMessage id="/source_9a2bf3c44eeea3a649c25df9" params={{p0: (offshore.length)}} /></summary>
+            <div className="absolute z-10 mt-2 w-56 bg-bg-base border border-border p-3 rounded"><SfProjectMessage id="/source_fcb18783382852f157224b1d" params={{p0: (offshore.join('、'))}} /></div>
           </details>
         )}
-        <button onClick={fit}>全图</button>
+        <button onClick={fit}><SfProjectMessage id="/source_23e60cb4f527fc24c55d8cac" /></button>
         <div className="relative">
           <button
             aria-expanded={showLayers}
             aria-controls="atlas-layers"
             onClick={() => setShowLayers((v) => !v)}
           >
-            图层筛选
-          </button>
+            <SfProjectMessage id="/source_def7c36b1e52eacc934980ac" /></button>
           {showLayers && (
             <fieldset
               id="atlas-layers"
-              aria-label="地图图层"
+              aria-label={sfProjectCopy.text("/source_75d10fad912d8b6905e89ad3")}
               className="absolute top-full mt-3 right-0 z-20 w-60 max-h-[75vh] overflow-y-auto rounded-lg border border-border bg-bg-base p-4 shadow-xl"
             >
-              <legend className="sr-only">地图图层</legend>
-              {(Object.entries(ATLAS_LAYER_LABELS) as [keyof AtlasLayers, string][]).map(
+              <legend className="sr-only"><SfProjectMessage id="/source_75d10fad912d8b6905e89ad3" /></legend>
+              {(Object.entries(atlasLayerLabels(sfProjectCopy)) as [keyof AtlasLayers, string][]).map(
                 ([key, label]) => {
                   const { available, baked } = layerAvailability(key)
                   return (
@@ -362,7 +383,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
                       <span>{label}</span>
                       {!available && (
                         <span className="ml-auto text-xs text-text-muted">
-                          {baked ? '绘画底图内' : key === 'scaleBar' ? '未设定距离' : '无此类数据'}
+                          {baked ? <SfProjectMessage2 id="/source_658d6049ab1dc4c24902404e" /> : key === 'scaleBar' ? <SfProjectMessage2 id="/source_066843d8fa3001c447bc4d8e" /> : <SfProjectMessage2 id="/source_427589068b0211cb0f384f2e" />}
                         </span>
                       )}
                     </label>
@@ -373,14 +394,13 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
           )}
         </div>
         <button aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
-          {expanded ? (onReference ? '返回工作台' : '收起地图') : '展开地图'}
+          {expanded ? (onReference ? <SfProjectMessage2 id="/source_de7efab05d739c462aa22a23" /> : <SfProjectMessage2 id="/source_02a0f86110fc01857401a7a8" />) : <SfProjectMessage2 id="/source_fd5062f07cc16f0cd1002934" />}
         </button>
         <button onClick={exportMap} disabled={!terrain}>
-          导出图集
-        </button>
+          <SfProjectMessage id="/source_e4355e54516fbd2fd490a9f0" /></button>
         {onReference && (
           <label className="cursor-pointer">
-            {loading ? '保存中…' : '导入参考布局'}
+            {loading ? <SfProjectMessage3 id="/source_996e0560b892f265c2024def" /> : <SfProjectMessage2 id="/source_5efc3ce977c0e8820bc6bbc9" />}
             <input
               type="file"
               accept=".json"
@@ -397,7 +417,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
                   await onReference(ref)
                   setAuto(false)
                 } catch (cause) {
-                  setError(cause instanceof Error ? cause.message : String(cause))
+                  setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
                 } finally {
                   setLoading(false)
                 }
@@ -413,7 +433,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
       <canvas
         ref={viewport}
         tabIndex={0}
-        aria-label="二维世界图集，滚轮缩放，拖动平移，Home 返回全图"
+        aria-label={sfProjectCopy.text("/source_927c6f16679ce1fa39883019")}
         className="block w-full flex-1 min-h-0 cursor-grab touch-none"
         style={{ height: 0 }}
       />

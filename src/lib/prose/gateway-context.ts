@@ -1,3 +1,7 @@
+import { RegisteredContextError } from '../../i18n/registered-context-error'
+import { localizeStateFieldsError } from '../../i18n/state-card'
+import { getLang } from '../../i18n'
+import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
 import { workAuthoringIntentResourceKeyV1 } from '../context-gateway/work-intent-provider'
 import { db } from '../db/schema'
@@ -49,6 +53,7 @@ export function proseGatewayExecutionFromAssemblyV1(
  * author text/style instructions, but may not assemble a second Canon packet.
  */
 export async function prepareProseGatewayAssemblyV1(input: {
+  locale?: import('../../i18n/catalog').LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -72,15 +77,18 @@ export async function prepareProseGatewayAssemblyV1(input: {
   allowOutlineOnlyAgentDraft?: boolean
   signal?: AbortSignal
 }): Promise<ProseGatewayAssemblyV1> {
+  const locale = input.locale ?? getLang()
+  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
+  const t = registeredContextTranslator(locale)
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const taskRequestV2 = input.taskRequestV2 === true
-  if (taskRequestV2 && !['generate', 'continue'].includes(input.operation)) throw new Error('正文新请求策略不能替换旧审稿或范围修订任务。')
+  if (taskRequestV2 && !['generate', 'continue'].includes(input.operation)) throw new RegisteredContextError(t, 'errorGatewayProseNewPolicy')
   const skill = resolveAgentSkillV1('prose', taskRequestV2 ? input.operation === 'continue' ? 'prose.continue.v2' : 'prose.generate.v2'
     : input.operation === 'revise' && input.qualityRevision ? 'prose.quality-revise'
     : input.operation === 'review' && input.qualityRecheck ? 'prose.quality-recheck'
       : input.operation === 'review' && input.qualityReview ? 'prose.quality-review' : `prose.${input.operation}`)
   if (skill.contextGateway?.rollout !== 'required') {
-    throw new Error(`prose.${input.operation} 尚未进入 required Context Gateway。`)
+    throw new RegisteredContextError(t, 'errorGatewayProseRequired', { operation: input.operation })
   }
   const policy = resolveAgentContextPolicy(skill.contextTaskKind, input.contextProfile ?? 'full')
   const budget = Math.min(policy.maxInputTokens, skill.contextGateway.maxRetrievedTokens)
@@ -109,11 +117,12 @@ export async function prepareProseGatewayAssemblyV1(input: {
     taskRequestV2 ? readOwnedRows<StableRow>(scope, 'worldviews', { owner: 'world' }) : Promise.resolve([] as StableRow[]),
   ])
   // A malformed state cannot silently enter a formal prose/review packet.
-  states.forEach(state => readStateCardFields({ entityName: state.entityName, fields: state.fields }))
-  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new Error('正文的作品意图缺少当前 Work。')
-  const authorIntentKey = workAuthoringIntentResourceKeyV1(work)
+  try { states.forEach(state => readStateCardFields({ entityName: state.entityName, fields: state.fields })) }
+  catch (cause) { throw localizeStateFieldsError(locale, cause) }
+  if (!work || work.projectId !== scope.projectId || work.worldId !== scope.worldId) throw new RegisteredContextError(t, 'errorGatewayProseWork')
+  const authorIntentKey = workAuthoringIntentResourceKeyV1(work, t)
   const enabledStyles = styleProfiles.filter(row => row.enabled === true && typeof row.profile === 'string' && row.profile.trim())
-  const styleKeys = await Promise.all(enabledStyles.map(row => canonRowResourceKeysV1('userStyleProfiles', { ...row, projectId: scope.projectId })))
+  const styleKeys = await Promise.all(enabledStyles.map(row => canonRowResourceKeysV1('userStyleProfiles', { ...row, projectId: scope.projectId }, locale)))
   const styleOriginals = unique(styleKeys.flatMap(keys => ['profile', 'revisionPairs', 'calibrationFeedback'].map(field => keys.fields[field] ?? '')))
   const targetChapter = input.chapterId == null
     ? undefined
@@ -121,30 +130,30 @@ export async function prepareProseGatewayAssemblyV1(input: {
   const targetOutline = outlines.find(row => row.id === input.outlineNodeId)
   if (input.chapterId != null
     && (!targetChapter?.ragDocumentId || targetChapter.outlineNodeId !== input.outlineNodeId)) {
-    throw new Error('正文目标章节缺失、越界或没有稳定资源身份。')
+    throw new RegisteredContextError(t, 'errorGatewayProseChapter')
   }
   if (!targetOutline?.ragDocumentId || !inWorld(targetOutline, input.worldGroupId)) {
-    throw new Error('正文目标章纲缺失、越界或没有稳定资源身份。')
+    throw new RegisteredContextError(t, 'errorGatewayProseOutline')
   }
   if (!String(targetOutline.summary ?? '').trim()
     && !(input.allowOutlineOnlyAgentDraft === true && input.authorRequest.trim().length >= 2)) {
-    throw new Error('正文生成前必须先确认目标章纲。')
+    throw new RegisteredContextError(t, 'errorGatewayProseConfirmOutline')
   }
   const perspectiveCharacterId = input.perspectiveCharacterId === undefined
     ? targetChapter?.perspectiveCharacterId ?? null
     : input.perspectiveCharacterId
   const detail = details.find(row => row.outlineNodeId === input.outlineNodeId)
   const detailResources = await canonRowResourceKeysV1('detailedOutlines', detail
-    ? { ...detail, projectId: scope.projectId } : undefined)
+    ? { ...detail, projectId: scope.projectId } : undefined, locale)
   if (!detailResources.record && input.allowOutlineOnlyAgentDraft !== true) {
-    throw new Error('请先填写或生成目标章细纲，再生成正文。')
+    throw new RegisteredContextError(t, 'errorGatewayProseDetail')
   }
 
   const { sequence } = resolveCanonicalChapterSequence(outlines, chapters)
   const outlineWalk = walkOutlineChaptersInCanonicalOrder(outlines)
   const outlineSequence = outlineWalk.chapters
   const targetIndex = outlineSequence.findIndex(entry => entry.outlineNode.id === input.outlineNodeId)
-  if (targetIndex < 0) throw new Error('正文目标章纲不在当前作品规范章序中。')
+  if (targetIndex < 0) throw new RegisteredContextError(t, 'errorGatewayProseSequence')
   const outlineIndex = new Map(outlineSequence.flatMap((entry, index) => (
     entry.outlineNode.id == null ? [] : [[entry.outlineNode.id, index] as const]
   )))
@@ -159,12 +168,12 @@ export async function prepareProseGatewayAssemblyV1(input: {
       && String(entry.chapter.content ?? '').trim()
   })
 
-  const outlineResources = await canonRowResourceKeysV1('outlineNodes', { ...targetOutline, projectId: scope.projectId })
+  const outlineResources = await canonRowResourceKeysV1('outlineNodes', { ...targetOutline, projectId: scope.projectId }, locale)
   const outlineOriginals = ['title', 'summary'].flatMap(field => outlineResources.fields[field] ? [outlineResources.fields[field]] : [])
   const detailOriginals = ['scenes', 'openingHook', 'endingCliffhanger', 'prohibitions', 'emotionArc']
     .flatMap(field => detailResources.fields[field] ? [detailResources.fields[field]] : [])
-  const rulesResources = await canonRowResourceKeysV1('creativeRules', rulesRows[0] ? { ...rulesRows[0], projectId: scope.projectId } : undefined)
-  const storyCoreResources = await canonRowResourceKeysV1('storyCores', storyCoreRows[0] ? { ...storyCoreRows[0], projectId: scope.projectId } : undefined)
+  const rulesResources = await canonRowResourceKeysV1('creativeRules', rulesRows[0] ? { ...rulesRows[0], projectId: scope.projectId } : undefined, locale)
+  const storyCoreResources = await canonRowResourceKeysV1('storyCores', storyCoreRows[0] ? { ...storyCoreRows[0], projectId: scope.projectId } : undefined, locale)
   const rulesOriginals = Object.values(rulesResources.fields)
   const storyCoreOriginals = Object.values(storyCoreResources.fields)
   const detailRecord = detailResources.record
@@ -179,7 +188,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   const worldArcs = arcs.filter(row => inWorld(row, input.worldGroupId) && row.ragDocumentId)
   const arcKeys = worldArcs.map(row => `story-arc:${row.ragDocumentId}`)
   const stageKeys = worldArcs.flatMap(row => typeof row.stages === 'string'
-    ? parseStages(row.stages).map(stage => `story-arc:${row.ragDocumentId}:stage:${encodeURIComponent(stage.id)}`)
+    ? parseStages(row.stages, t).map(stage => `story-arc:${row.ragDocumentId}:stage:${encodeURIComponent(stage.id)}`)
     : [])
   const visibleProgress = progress
     .filter(row => row.ragDocumentId && worldArcs.some(arc => arc.id === row.arcId))
@@ -203,7 +212,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
     ? undefined
     : characters.find(row => row.id === perspectiveCharacterId)
   if (perspectiveCharacterId != null && !perspective?.ragDocumentId) {
-    throw new Error('视角角色缺失、越界或没有稳定资源身份。')
+    throw new RegisteredContextError(t, 'errorGatewayProsePerspective')
   }
   const perspectiveKeys = perspective?.ragDocumentId ? [`character:${perspective.ragDocumentId}`] : []
   const visibleKnowledge = perspectiveCharacterId == null ? [] : knowledge.filter(row => {
@@ -221,7 +230,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   ].filter(({ row, boundary }) => row.ragDocumentId && boundary != null
     && (typeof boundary !== 'number' || !chapterOrder.has(boundary) || chapterOrder.get(boundary)! > targetIndex))
   const futureLedgerKeys = await Promise.all(futureLedgerRows.map(async ({ table, row }) => (
-    (await canonRowResourceKeysV1(table, { ...row, projectId: scope.projectId })).record ?? ''
+    (await canonRowResourceKeysV1(table, { ...row, projectId: scope.projectId }, locale)).record ?? ''
   )))
   // Plans and their nested field/scene projections share the same canonical
   // chapter boundary as the manuscript. Database ids are not reading order.
@@ -242,7 +251,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   const activeModuleId = work?.activeNarrativeModuleId ?? null
   const activeModule = activeModuleId == null ? undefined : modules.find(row => row.id === activeModuleId)
   if (activeModuleId != null && !activeModule?.ragDocumentId) {
-    throw new Error('当前激活叙事蓝图缺少稳定资源身份。')
+    throw new RegisteredContextError(t, 'errorGatewayActiveBlueprint')
   }
   const moduleNodes = activeModuleId == null ? [] : nodes.filter(row => (
     row.moduleId === activeModuleId
@@ -266,21 +275,21 @@ export async function prepareProseGatewayAssemblyV1(input: {
     .filter(row => row.ragDocumentId && input.citedReferenceIds?.includes(Number(row.id)))
     .map(row => `reference:${row.ragDocumentId}`)
   const targetTextResources = targetChapter && (input.operation === 'review' || input.operation === 'revise')
-    ? await canonRowResourceKeysV1('chapters', { ...targetChapter, projectId: scope.projectId }) : null
+    ? await canonRowResourceKeysV1('chapters', { ...targetChapter, projectId: scope.projectId }, locale) : null
   const targetTextOriginal = targetTextResources?.fields.content
   const baseSettingOriginals: string[] = []
   if (taskRequestV2) {
     const ancestry = resolveCanonicalOutlineAncestry(input.outlineNodeId, outlineWalk.nodeById)
     for (const ancestor of ancestry.path.filter(node => node.id !== input.outlineNodeId)) {
-      const keys = await canonRowResourceKeysV1('outlineNodes', { ...ancestor, projectId: scope.projectId })
+      const keys = await canonRowResourceKeysV1('outlineNodes', { ...ancestor, projectId: scope.projectId }, locale)
       baseSettingOriginals.push(...['title', 'summary'].flatMap(field => keys.fields[field] ? [keys.fields[field]] : []))
     }
     if (previous?.chapter) {
-      const keys = await canonRowResourceKeysV1('chapters', { ...previous.chapter, projectId: scope.projectId })
+      const keys = await canonRowResourceKeysV1('chapters', { ...previous.chapter, projectId: scope.projectId }, locale)
       if (keys.fields.content) baseSettingOriginals.push(keys.fields.content)
     }
     for (const row of worldviews.filter(row => inWorld(row, input.worldGroupId))) {
-      const keys = await canonRowResourceKeysV1('worldviews', { ...row, projectId: scope.projectId })
+      const keys = await canonRowResourceKeysV1('worldviews', { ...row, projectId: scope.projectId }, locale)
       baseSettingOriginals.push(...Object.values(keys.fields))
     }
   }
@@ -303,6 +312,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   ])
   const mandatoryResourceKeys = unique([...mandatoryOriginalResourceKeys, ...mandatoryFullResourceKeys])
   const execution = await executeContextGatewayV1({
+    locale,
     modelConfig: input.config,
     skill,
     scope,
@@ -311,7 +321,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
     characterId: perspectiveCharacterId,
     query: [
       input.authorRequest,
-      `正文${input.operation}：读取本作品创作规则与故事核心，按场景顺序落实本章章纲、细纲和禁止项，遵守当前故事阶段、直接连续性、视角角色认知、已确认事实和激活叙事蓝图；场景退出状态、奖励与成长是计划，尚未成为已发生事实。按需召回长尾世界设定、早期伏笔与远章原文。`,
+      t('gatewayProseQuery', { operation: input.operation }),
       String(targetOutline.title ?? ''),
       String(targetOutline.summary ?? ''),
     ].filter(Boolean).join('\n'),

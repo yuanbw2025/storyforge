@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, joinProjectCopyMessages } from "../../i18n/project-copy-value"
 import type {
   RulePackV1,
   ProductRuntimeState,
@@ -600,7 +602,7 @@ export function createTtrpgAutomaticSessionRecapsV2(input: {
     audience: "party" | "gm-only" | `actor:${string}`;
   }>;
 } {
-  const product = input.state.ttrpg?.product ?? fail("自动会后回顾缺少正式 TTRPG 产品状态");
+  const product = input.state.ttrpg?.product ?? fail(new SfProjectCopyText("/source_cfc23726fb5b75bbc03c418e","自动会后回顾缺少正式 TTRPG 产品状态"));
   const publicSummary = summarizeTtrpgSessionFactRecapV2(createTtrpgViewerProjectionV1({
     state: input.state, campaign: input.campaign, rulePack: input.rulePack,
     role: "spectator", actorKey: null,
@@ -639,13 +641,14 @@ export function createTtrpgAutomaticSessionRecapsV2(input: {
 }
 
 export function planTtrpgSessionRecapCommitV2(input: Parameters<typeof createTtrpgAutomaticSessionRecapsV2>[0] & {
+  formatSupplement?: (summary: string, supplement: string) => string;
   completionSequence: number;
   publicSupplement?: string;
   memory?: Pick<TtrpgViewerProjectionV1["continuity"]["memories"][number], "summary" | "audience">;
 }) {
   const automatic = createTtrpgAutomaticSessionRecapsV2(input);
   const supplement = input.publicSupplement?.trim();
-  const summary = supplement ? `${automatic.publicSummary}\n主持补充：${supplement}`.slice(0, 20_000) : automatic.publicSummary;
+  const summary = supplement ? (input.formatSupplement?.(automatic.publicSummary, supplement) ?? `${automatic.publicSummary}\n主持补充：${supplement}`).slice(0, 20_000) : automatic.publicSummary;
   const memories = [...automatic.memories];
   const manual = input.memory?.summary.trim();
   if (input.memory && manual) {
@@ -657,8 +660,17 @@ export function planTtrpgSessionRecapCommitV2(input: Parameters<typeof createTtr
   return { summary, memories };
 }
 
-function fail(message: string): never {
-  throw new Error(`[ttrpg-viewer] ${message}`);
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_e8cc94e3e07772ffbd76c92b", `[ttrpg-viewer] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message));
+}
+
+// Keep the original projection and its serialized recap stable. Only the
+// current viewer has access to the display fragments created for that recap.
+const preparationCopy = new WeakMap<TtrpgViewerProjectionV1['recap'], SfProjectCopyText>()
+
+export function ttrpgPreparationText(recap: TtrpgViewerProjectionV1['recap'], locale: import('../../i18n/catalog').LangCode) {
+  const copy = preparationCopy.get(recap)
+  return copy && copy.original === recap.nextPreparation ? copy.formatNative(locale) : recap.nextPreparation
 }
 
 /**
@@ -677,7 +689,7 @@ export function createTtrpgViewerProjectionV1(input: {
 }): TtrpgViewerProjectionV1 {
   const product = input.state.ttrpg?.product;
   if (!product || product.campaignKey !== input.campaign.campaignKey) {
-    fail("运行时没有绑定指定 CampaignPack");
+    fail(new SfProjectCopyText("/source_e44d853a4050abe87b9d1311","运行时没有绑定指定 CampaignPack"));
   }
   const actorKey =
     input.role === "player" ? input.actorKey?.trim() || null : null;
@@ -685,7 +697,7 @@ export function createTtrpgViewerProjectionV1(input: {
     input.role === "player" &&
     (!actorKey || !product.sessionZero.selectedCharacterKeys.includes(actorKey))
   ) {
-    fail("玩家投影必须绑定本局已选择的角色");
+    fail(new SfProjectCopyText("/source_6e5095d296f288cc0ece8b2d","玩家投影必须绑定本局已选择的角色"));
   }
   const currentSceneKey = input.state.ttrpg?.scene?.sceneKey ?? null;
   const opened = new Set(product.openedSceneKeys);
@@ -727,7 +739,7 @@ export function createTtrpgViewerProjectionV1(input: {
     const clue = input.campaign.clues.find(
       (item) => item.clueKey === discovery.clueKey,
     );
-    if (!clue) fail(`运行时线索不属于 CampaignPack:${discovery.clueKey}`);
+    if (!clue) fail(((sfDetailP0)=>new SfProjectCopyText("/source_97c1c6dd24293b6d9979a112",`运行时线索不属于 CampaignPack:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(discovery.clueKey)));
     return {
       clueKey: clue.clueKey,
       title: clue.title,
@@ -751,7 +763,7 @@ export function createTtrpgViewerProjectionV1(input: {
     );
     const entity = input.state.entities[currentActorKey];
     if (!template || !entity)
-      fail(`当前回合角色不属于冻结战役:${currentActorKey}`);
+      fail(((sfDetailP02)=>new SfProjectCopyText("/source_728f892de1ebf13ca06adc37",`当前回合角色不属于冻结战役:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(currentActorKey)));
     const showAttributes = input.role === "gm" || template.role === "player";
     const customization = product.characterCustomizations.find(
       (item) => item.characterKey === currentActorKey,
@@ -1567,11 +1579,11 @@ export function createTtrpgViewerProjectionV1(input: {
   const incompleteClockTitles = clocks.filter(clock => !clock.completed).map(clock => clock.title);
   const activeQuestTitles = quests.filter(quest => quest.status === "active").map(quest => quest.title);
   const nextPreparationItems = [
-    ...activeQuestTitles.map(title => `继续任务：${title}`),
-    ...incompleteClockTitles.map(title => `关注 Clock：${title}`),
-    ...exhaustedAbilityNames.map(title => `恢复能力：${title}`),
-    ...activeConditionNames.map(title => `处理状态：${title}`),
-    ...(input.role === "gm" ? unresolvedRequired.map(clue => `准备未解线索：${clue.title}`) : []),
+    ...activeQuestTitles.map(title => new SfProjectCopyText('/source_7eafd7e0c8ea136cd218b1fd', `继续任务：${title}`, {p0: title})),
+    ...incompleteClockTitles.map(title => new SfProjectCopyText('/source_626adce19db17a205d3d9b71', `关注 Clock：${title}`, {p0: title})),
+    ...exhaustedAbilityNames.map(title => new SfProjectCopyText('/source_48bac62f3c8bb8783c0e77a6', `恢复能力：${title}`, {p0: title})),
+    ...activeConditionNames.map(title => new SfProjectCopyText('/source_2f606107c44c5cd18f5111d6', `处理状态：${title}`, {p0: title})),
+    ...(input.role === "gm" ? unresolvedRequired.map(clue => new SfProjectCopyText('/source_c5e11b1b7826b9aee7588bac', `准备未解线索：${clue.title}`, {p0: clue.title})) : []),
   ];
   const tabletopContent = input.campaign.tabletop?.maps.find(
     (map) => map.mapKey === tabletopState?.currentMapKey,
@@ -1745,7 +1757,17 @@ export function createTtrpgViewerProjectionV1(input: {
       }),
     ),
   };
-  return {
+  const separator = new SfProjectCopyText('/source_f8c3993b033662abfbd7dd6e', '、')
+  const next = input.role === 'gm' ? [...nextSceneTitles, ...nextPreparationItems] : nextPreparationItems
+  const items = joinProjectCopyMessages(next, separator)
+  const preparation = ending
+    ? new SfProjectCopyText('/source_e1e2f837bb913370e44d2d65', '战役已完成；可回看事件、建立分支或从新发布开启下一阶段。')
+    : !next.length
+      ? new SfProjectCopyText('/source_7b31cdc82ec6d768cfd28e32', '等待主持人公开下一阶段安排。')
+      : input.role === 'gm'
+        ? new SfProjectCopyText('/source_25d3aab8d41c5d372358ea5c', `下一场准备：${items}`, {p0: items})
+        : new SfProjectCopyText('/source_b05ad09736458cc0a84ce2d6', `下次继续：${items}`, {p0: items})
+  const projection: TtrpgViewerProjectionV1 = {
     schema: "storyforge.ttrpg-viewer-projection",
     version: 1,
     role: input.role,
@@ -1887,13 +1909,9 @@ export function createTtrpgViewerProjectionV1(input: {
         ? { title: ending.title, epilogue: ending.epilogue }
         : null,
       advancementAwarded: product.advancement.totalAwarded,
-      nextPreparation: ending
-        ? "战役已完成；可回看事件、建立分支或从新发布开启下一阶段。"
-        : input.role === "gm" && (nextSceneTitles.length || nextPreparationItems.length)
-          ? `下一场准备：${[...nextSceneTitles, ...nextPreparationItems].join("、")}`
-          : nextPreparationItems.length
-            ? `下次继续：${nextPreparationItems.join("、")}`
-          : "等待主持人公开下一阶段安排。",
+      nextPreparation: preparation.original,
     },
   };
+  preparationCopy.set(projection.recap, preparation)
+  return projection
 }

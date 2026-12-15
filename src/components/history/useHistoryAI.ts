@@ -1,8 +1,11 @@
 import { resolveWorldAuthoringOwnershipV1 } from '../../lib/workspace/ownership'
 import type { AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AIConfig } from '../../lib/types'
-import type { HistoryAIMode, HistoryAITarget } from '../../lib/history/ai-plan'
+import type { AIConfig, PromptTemplate } from '../../lib/types'
+import { readHistoryAgentPromptTemplateV1, type HistoryAIMode, type HistoryAITarget } from '../../lib/history/ai-plan'
+import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import {
   abandonHistoryAgentRunV1,
   adoptHistoryAgentCandidateV1,
@@ -13,12 +16,17 @@ import {
   type HistoryAgentCandidateV1,
 } from '../../lib/agent/run/history-agent-durable'
 import { resolveScopeLike } from '../../lib/workspace/scope'
+import { HistoryUIGuardErrorV1, historyLegacyAgentFailureV1, historyLegacyUIDiagnosticV1, type HistoryAgentLegacyFailureKindV1 } from '../../lib/history/ui-errors'
+import { HISTORY_AGENT_FAILURE_KEYS, historyAgentNotice, type HistoryAgentNoticeKey } from '../../i18n/history-agent-ui'
+import type { HistoryUIFailure } from '../../i18n/history-ui-failure'
 
 export interface HistoryAgentLaneState {
   candidate: HistoryAgentCandidateV1 | null
   runId: number | null
   busy: boolean
   message: string | null
+  notice?: HistoryAgentNoticeKey
+  failure?: HistoryUIFailure | null
   unsafeRunId: number | null
   adoptionPending: boolean
 }
@@ -33,6 +41,7 @@ interface Options {
   reloadEvents: () => Promise<unknown>
   reloadKeywords: () => Promise<unknown>
   onError: (message: string) => void
+  onFailure?: (failure: HistoryUIFailure) => void
 }
 
 const emptyLane = (): HistoryAgentLaneState => ({
@@ -44,9 +53,10 @@ const emptyLane = (): HistoryAgentLaneState => ({
   adoptionPending: false,
 })
 
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
+type CapturedHistoryInstruction = { locale: LangCode; template: PromptTemplate }
+const captureHistoryInstruction = (mode: HistoryAIMode): CapturedHistoryInstruction => ({
+  locale: getLang(), template: structuredClone(readHistoryAgentPromptTemplateV1(mode)),
+})
 
 export function useHistoryAI(options: Options) {
   const {
@@ -62,16 +72,24 @@ export function useHistoryAI(options: Options) {
   const [consult, setConsult] = useState<HistoryAgentLaneState>(emptyLane)
   const [storm, setStorm] = useState<HistoryAgentLaneState>(emptyLane)
   const [recoveryError, setRecoveryError] = useState<string | null>(null)
+  const [recoveryFailure, setRecoveryFailure] = useState<HistoryUIFailure | null>(null)
   const [recoveryAttempt, setRecoveryAttempt] = useState(0)
   const consultRef = useRef(consult)
   const stormRef = useRef(storm)
   const generationRef = useRef({ consult: 0, storm: 0 })
   const reloadEventsRef = useRef(reloadEvents)
   const reloadKeywordsRef = useRef(reloadKeywords)
+  const onFailureRef = useRef(options.onFailure)
+  onFailureRef.current = options.onFailure
   const onErrorRef = useRef(onError)
   reloadEventsRef.current = reloadEvents
   reloadKeywordsRef.current = reloadKeywords
   onErrorRef.current = onError
+
+  const report = useCallback((kind: HistoryAgentLegacyFailureKindV1, cause: unknown) => {
+    if (onFailureRef.current) onFailureRef.current({ cause, fallback: HISTORY_AGENT_FAILURE_KEYS[kind] })
+    else onErrorRef.current(historyLegacyAgentFailureV1(kind, cause))
+  }, [])
 
   const lane = (mode: HistoryAIMode) => mode === 'consult' ? consultRef.current : stormRef.current
   const setLane = useCallback((mode: HistoryAIMode, next: HistoryAgentLaneState | ((current: HistoryAgentLaneState) => HistoryAgentLaneState)) => {
@@ -87,7 +105,7 @@ export function useHistoryAI(options: Options) {
     const scope: AgentRunOwnerScopeV1 = options.worldAuthoring && activeWorldId != null ? (await resolveWorldAuthoringOwnershipV1({ projectId, worldId: activeWorldId })).scope : await resolveScopeLike(projectId)
     if ((activeWorldId != null && scope.worldId !== activeWorldId)
       || (!options.worldAuthoring && activeWorkId != null && scope.workId !== activeWorkId)) {
-      throw new Error('历史 Agent 的当前世界或作品已切换，请返回对应作用域后操作')
+      throw new HistoryUIGuardErrorV1('agentScopeChanged')
     }
     return scope
   }, [projectId, activeWorldId, activeWorkId, options.worldAuthoring])
@@ -100,7 +118,7 @@ export function useHistoryAI(options: Options) {
         candidate: pending.candidate,
         runId: pending.snapshot.run.id,
         busy: false,
-        message: '已恢复待确认候选；没有重复调用模型。',
+        ...historyAgentNotice('laneRecovered'),
         unsafeRunId: null,
         adoptionPending: false,
       }
@@ -111,9 +129,7 @@ export function useHistoryAI(options: Options) {
         candidate: recoverable.candidate,
         runId: recoverable.snapshot.run.id,
         busy: false,
-        message: recoverable.adoptionPending
-          ? '采纳意图已冻结；继续确认会沿原运行幂等收敛，不会重复调用模型。'
-          : '已恢复待确认候选；没有重复调用模型。',
+        ...historyAgentNotice(recoverable.adoptionPending ? 'laneAdoptionFrozen' : 'laneRecovered'),
         unsafeRunId: null,
         adoptionPending: !!recoverable.adoptionPending,
       }
@@ -121,7 +137,7 @@ export function useHistoryAI(options: Options) {
     if (recoverable && !recoverable.safeToResume) {
       return {
         ...emptyLane(),
-        message: '上次运行停在模型结果不可判定窗口，系统不会自动重试。请先放弃旧运行。',
+        ...historyAgentNotice('laneUnsafe'),
         unsafeRunId: recoverable.snapshot.run.id,
       }
     }
@@ -134,8 +150,8 @@ export function useHistoryAI(options: Options) {
     let cancelled = false
     generations.consult++
     generations.storm++
-    setRecoveryError(null)
-    const recovering = { ...emptyLane(), busy: true, message: '正在检查可恢复的历史候选…' }
+    setRecoveryError(null); setRecoveryFailure(null)
+    const recovering = { ...emptyLane(), busy: true, ...historyAgentNotice('laneChecking') }
     setLane('consult', recovering)
     setLane('storm', recovering)
     void Promise.all([recover('consult'), recover('storm')])
@@ -146,26 +162,28 @@ export function useHistoryAI(options: Options) {
       })
       .catch(error => {
         if (cancelled) return
-        const message = `历史候选读取失败：${messageOf(error)}。重新检查只读取已有记录，不会调用模型。`
+        const message = historyLegacyAgentFailureV1('recovery', error)
+        setRecoveryFailure({ cause: error, fallback: 'agentRecoveryFailed' })
         setRecoveryError(message)
-        onErrorRef.current(message)
+        report('recovery', error)
       })
     return () => {
       cancelled = true
       generations.consult++
       generations.storm++
     }
-  }, [recover, setLane, recoveryAttempt])
+  }, [recover, setLane, recoveryAttempt, report])
 
   const retryRecovery = useCallback(() => {
     if (!recoveryError) return
-    setRecoveryError(null)
+    setRecoveryError(null); setRecoveryFailure(null)
     setRecoveryAttempt(attempt => attempt + 1)
   }, [recoveryError])
 
   const runRequest = useCallback(async (
     mode: HistoryAIMode,
     request: { targetKind: 'event' | 'keyword'; targetId: number },
+    captured?: CapturedHistoryInstruction,
   ) => {
     const current = lane(mode)
     if (current.busy || current.candidate || current.unsafeRunId != null || current.adoptionPending) return
@@ -173,9 +191,11 @@ export function useHistoryAI(options: Options) {
     setLane(mode, {
       ...emptyLane(),
       busy: true,
-      message: '正在从登记 Context 生成持久候选…',
+      ...historyAgentNotice('laneGenerating'),
     })
     try {
+      const instruction = captured ?? captureHistoryInstruction(mode)
+      await flushPendingEditsV1()
       const scope = await resolveCurrentScope()
       if (generationRef.current[mode] !== token) return
       const generated = await generateHistoryAgentCandidateV1({
@@ -185,13 +205,14 @@ export function useHistoryAI(options: Options) {
         targetKind: request.targetKind,
         targetId: request.targetId,
         aiConfig,
+        ...instruction,
       })
       if (generationRef.current[mode] !== token) return
       setLane(mode, {
         candidate: generated.candidate,
         runId: generated.snapshot.run.id,
         busy: false,
-        message: '候选已持久化；确认前不会写入正式历史条目。',
+        ...historyAgentNotice('lanePersisted'),
         unsafeRunId: null,
         adoptionPending: false,
       })
@@ -199,25 +220,25 @@ export function useHistoryAI(options: Options) {
       if (generationRef.current[mode] !== token) return
       const recovered = await recover(mode).catch(() => emptyLane())
       if (generationRef.current[mode] !== token) return
-      const message = messageOf(error)
-      setLane(mode, { ...recovered, busy: false, message: recovered.message ?? message })
-      onErrorRef.current(`历史 Agent 生成失败：${message}。`)
+      const message = historyLegacyUIDiagnosticV1(error)
+      setLane(mode, { ...recovered, busy: false, message: recovered.message ?? message, failure: { cause: error, fallback: 'agentGenerationFailed' } })
+      report('generation', error)
     }
-  }, [aiConfig, resolveCurrentScope, recover, setLane, worldGroupId])
+  }, [aiConfig, resolveCurrentScope, recover, setLane, worldGroupId, report])
 
   const run = useCallback(async (mode: HistoryAIMode, target: HistoryAITarget) => {
     if (!target.item.id) {
-      onErrorRef.current('历史 Agent 目标尚未保存。')
+      report('target', new HistoryUIGuardErrorV1('agentUnsavedTarget'))
       return
     }
     await runRequest(mode, { targetKind: target.kind, targetId: target.item.id })
-  }, [runRequest])
+  }, [runRequest, report])
 
   const accept = useCallback(async (mode: HistoryAIMode) => {
     const current = lane(mode)
     if (current.busy || current.runId == null || !current.candidate) return
     const token = ++generationRef.current[mode]
-    setLane(mode, { ...current, busy: true, message: '正在确认写入并执行终验…' })
+    setLane(mode, { ...current, busy: true, ...historyAgentNotice('laneAdopting') })
     try {
       const scope = await resolveCurrentScope()
       if (generationRef.current[mode] !== token) return
@@ -226,16 +247,16 @@ export function useHistoryAI(options: Options) {
       if (current.candidate.request.targetKind === 'event') await reloadEventsRef.current()
       else await reloadKeywordsRef.current()
       if (generationRef.current[mode] !== token) return
-      setLane(mode, { ...emptyLane(), message: '已写入对应结果字段并完成终验。' })
+      setLane(mode, { ...emptyLane(), ...historyAgentNotice('laneAdopted') })
     } catch (error) {
       if (generationRef.current[mode] !== token) return
       const recovered = await recover(mode).catch(() => current)
       if (generationRef.current[mode] !== token) return
-      const message = messageOf(error)
-      setLane(mode, { ...recovered, busy: false, message })
-      onErrorRef.current(`历史 Agent 确认失败：${message}。`)
+      const message = historyLegacyUIDiagnosticV1(error)
+      setLane(mode, { ...recovered, busy: false, message, notice: undefined, failure: { cause: error, fallback: 'agentAdoptionFailed' } })
+      report('adoption', error)
     }
-  }, [resolveCurrentScope, recover, setLane])
+  }, [resolveCurrentScope, recover, setLane, report])
 
   const reject = useCallback(async (mode: HistoryAIMode) => {
     const current = lane(mode)
@@ -247,14 +268,14 @@ export function useHistoryAI(options: Options) {
       if (generationRef.current[mode] !== token) return
       await rejectHistoryAgentCandidateV1({ scope, runId: current.runId })
       if (generationRef.current[mode] !== token) return
-      setLane(mode, { ...emptyLane(), message: '候选已拒绝；正式历史条目没有变化。' })
+      setLane(mode, { ...emptyLane(), ...historyAgentNotice('laneRejected') })
     } catch (error) {
       if (generationRef.current[mode] !== token) return
-      const message = messageOf(error)
-      setLane(mode, { ...current, busy: false, message })
-      onErrorRef.current(`历史 Agent 拒绝失败：${message}。`)
+      const message = historyLegacyUIDiagnosticV1(error)
+      setLane(mode, { ...current, busy: false, message, notice: undefined, failure: { cause: error, fallback: 'agentRejectionFailed' } })
+      report('rejection', error)
     }
-  }, [resolveCurrentScope, setLane])
+  }, [resolveCurrentScope, setLane, report])
 
   const retry = useCallback(async (mode: HistoryAIMode) => {
     const current = lane(mode)
@@ -264,21 +285,22 @@ export function useHistoryAI(options: Options) {
       targetKind: current.candidate.request.targetKind,
       targetId: current.candidate.request.targetId,
     }
-    setLane(mode, { ...current, busy: true, message: '正在拒绝旧候选…' })
+    setLane(mode, { ...current, busy: true, ...historyAgentNotice('laneRejecting') })
     try {
+      const instruction = captureHistoryInstruction(mode)
       const scope = await resolveCurrentScope()
       if (generationRef.current[mode] !== token) return
       await rejectHistoryAgentCandidateV1({ scope, runId: current.runId })
       if (generationRef.current[mode] !== token) return
       setLane(mode, emptyLane())
-      await runRequest(mode, request)
+      await runRequest(mode, request, instruction)
     } catch (error) {
       if (generationRef.current[mode] !== token) return
-      const message = messageOf(error)
-      setLane(mode, { ...current, busy: false, message })
-      onErrorRef.current(`历史 Agent 重试失败：${message}。`)
+      const message = historyLegacyUIDiagnosticV1(error)
+      setLane(mode, { ...current, busy: false, message, notice: undefined, failure: { cause: error, fallback: 'agentRetryFailed' } })
+      report('retry', error)
     }
-  }, [resolveCurrentScope, runRequest, setLane])
+  }, [resolveCurrentScope, runRequest, setLane, report])
 
   const abandonUnsafe = useCallback(async (mode: HistoryAIMode) => {
     const current = lane(mode)
@@ -293,14 +315,14 @@ export function useHistoryAI(options: Options) {
         runId: current.unsafeRunId,
       })
       if (generationRef.current[mode] !== token) return
-      setLane(mode, { ...emptyLane(), message: '已放弃结果不可判定的旧运行，可以重新生成。' })
+      setLane(mode, { ...emptyLane(), ...historyAgentNotice('laneAbandoned') })
     } catch (error) {
       if (generationRef.current[mode] !== token) return
-      const message = messageOf(error)
-      setLane(mode, { ...current, busy: false, message })
-      onErrorRef.current(`历史 Agent 放弃失败：${message}。`)
+      const message = historyLegacyUIDiagnosticV1(error)
+      setLane(mode, { ...current, busy: false, message, notice: undefined, failure: { cause: error, fallback: 'agentAbandonFailed' } })
+      report('abandon', error)
     }
-  }, [resolveCurrentScope, setLane])
+  }, [resolveCurrentScope, setLane, report])
 
   const activeId = (state: HistoryAgentLaneState, kind: 'event' | 'keyword') => (
     state.candidate?.request.targetKind === kind ? state.candidate.request.targetId : null
@@ -310,6 +332,7 @@ export function useHistoryAI(options: Options) {
     consult,
     storm,
     recoveryError,
+    recoveryFailure,
     retryRecovery,
     consultEventId: activeId(consult, 'event'),
     stormEventId: activeId(storm, 'event'),

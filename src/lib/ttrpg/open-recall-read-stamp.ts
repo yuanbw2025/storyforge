@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** One read identity for actor recall, party narration and stage recap; it grants no resource permission. */
 import type { WorkspaceScope } from '../types'
 import type { FrozenResourceScopeV1 } from '../registry/types'
@@ -19,7 +20,7 @@ export async function ttrpgOpenRecallReadStampV1(input: {
     : runtime.openRun!.operations.some(o => o.status === 'executing' && nextTtrpgOpenOperationStepV1(o)?.kind === 'narration')
       ? await loadTtrpgOpenKpContextV1(contextInput) : undefined
   if (context && (context.readEvidence.sequence !== state.lastSequence || context.readEvidence.stateHash !== stateHash
-    || context.readEvidence.runtimeSourceHash !== source.runtimeSourceHash)) throw new TtrpgOpenReadConflictV1('读取记忆与角色视图期间进度已变化')
+    || context.readEvidence.runtimeSourceHash !== source.runtimeSourceHash)) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_5ab182a5aff21144c2ac32ba",'读取记忆与角色视图期间进度已变化'))
   return context ? hashCanonicalValue({ scope, runtimeSourceHash: source.runtimeSourceHash, stateHash, visibilityHash: context.visibilityHash })
     : hashCanonicalValue({ scope, runtimeSourceHash: source.runtimeSourceHash, stateHash, consumer })
 }

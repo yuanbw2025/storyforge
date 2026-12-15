@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { characterInteractionText, type CharacterInteractionKey } from '../../i18n/character-interaction'
 import type {ChatAuthoringSettings} from '../../lib/character-interaction/authoring-contract'
 
 /** Navigation over the existing draft/production flow; never authorizes a build. */
@@ -10,24 +12,26 @@ export default function WorkflowGuide({page, settings, worldSelected, hasProduct
   busy: boolean
   onNavigate: (page: string) => void
 }) {
+  const { lang } = useTranslation()
+  const ct = (key: CharacterInteractionKey) => characterInteractionText(lang, key)
   if (settings.version !== 3 || settings.mode !== 'single' || ['play', 'history', 'memory-review', 'library'].includes(page)) return null
   const castCount = settings.characters.length + (settings.privateCharacters?.length ?? 0)
   const next = hasRelease
-    ? {page: 'play', label: '开始对话', detail: '已发布的版本可以新建会话。对话页可查看画面、使用语音并继续存档。'}
+    ? {page: 'play', label: ct('chatPage92'), detail: ct('chatPage96')}
     : hasProduction
-      ? {page: 'production', label: '继续制作与检查', detail: '选择开场，确认实际图片，再检查和发布。遇到失败可在原制作记录中处理。'}
+      ? {page: 'production', label: ct('chatPage97'), detail: ct('chatPage98')}
       : !settings.playerRole.trim() || !settings.openingSituation.trim()
-        ? {page: 'vision', label: '填写玩家与情境', detail: '先写你扮演谁，以及角色正在面对的情境或矛盾。'}
+        ? {page: 'vision', label: ct('chatPage99'), detail: ct('chatPage100')}
         : !worldSelected
-          ? {page: 'source', label: '选择世界版本', detail: '选择已冻结的世界作为来源，随后配置本次聊天的角色。'}
+          ? {page: 'source', label: ct('chatPage101'), detail: ct('chatPage102')}
           : castCount !== 1 || !settings.sourceReview
-            ? {page: 'cast', label: '确认角色与知情范围', detail: '选择或新建一名角色，确认谁知道哪些资料；画面将依据这些角色与故事情境设计，可补充画风偏好。'}
-            : {page: 'confirm', label: '确认方案并开始制作', detail: '可选择纯文字或带图片的制作。开始后选择开场、确认图片，再发布和游玩。'}
-  return <section className="lf-paper space-y-2" aria-label="单角色体验指引">
-    <h3>单角色故事 · 技术预览</h3>
-    <p>设定情境 → 确认角色 → 制作开场与画面 → 发布并对话</p>
+            ? {page: 'cast', label: ct('chatPage103'), detail: ct('chatPage104')}
+            : {page: 'confirm', label: ct('chatPage105'), detail: ct('chatPage106')}
+  return <section className="lf-paper space-y-2" aria-label={ct('chatPage107')}>
+    <h3>{ct('chatPage108')}</h3>
+    <p>{ct('chatPage109')}</p>
     <p>{next.detail}</p>
-    <p className="text-sm text-text-muted">角色可主动行动；语音输入和朗读使用当前浏览器的设备能力。剧情效果仍待体验评估。</p>
+    <p className="text-sm text-text-muted">{ct('chatPage110')}</p>
     {page !== next.page && <button type="button" className="lf-action lf-action-primary" disabled={busy} onClick={() => onNavigate(next.page)}>{next.label}</button>}
   </section>
 }

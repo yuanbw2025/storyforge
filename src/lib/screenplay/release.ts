@@ -1,3 +1,4 @@
+import { ScreenplayMessageErrorV1 } from '../../i18n/screenplay-diagnostics'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { parseAndVerifyCreationReleaseManifestV1 } from '../creation-release/contracts'
 import { db } from '../db/schema'
@@ -32,10 +33,10 @@ async function prepareScreenplayReleaseV1(input: ScreenplayReleaseRequestV1) {
     db.works.get(scope.workId),
     inspectScreenplayCompletionV1(scope),
   ])
-  if (!root?.id || root.medium !== 'screenplay' || !work || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new Error('[screenplay-release] 剧本改编不存在或越界')
-  if (root.revision !== input.expectedAdaptationRevision) throw new Error('[screenplay-release] 改编根已变化，请刷新')
-  if (!report.ready) throw new Error(`[screenplay-release] 尚未达到发布条件：${report.blockers.join('；')}`)
-  if (!root.brief) throw new Error('[screenplay-release] 缺少已确认 Brief')
+  if (!root?.id || root.medium !== 'screenplay' || !work || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new ScreenplayMessageErrorV1('msg_9ebf7e2873')
+  if (root.revision !== input.expectedAdaptationRevision) throw new ScreenplayMessageErrorV1('msg_d8bab8a5fa')
+  if (!report.ready) throw new ScreenplayMessageErrorV1('msg_e9d8614e3e', { p0: String(report.blockers.join('；')) })
+  if (!root.brief) throw new ScreenplayMessageErrorV1('msg_ef625090bc')
   const key = [root.id, root.activeSourceManifestVersion] as [number, number]
   const [sourceUnits, facts, causalEdges, decisions, beats, sceneCards, scenes, reviewIssues, latest] = await Promise.all([
     db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order'),
@@ -64,7 +65,7 @@ async function prepareScreenplayReleaseV1(input: ScreenplayReleaseRequestV1) {
       const portable = omitSystem(scene)
       const { sourceUnitIds, blocks, ...body } = portable
       const sourceUnitKeys = sourceUnitIds.map(id => unitById.get(id)).filter((value): value is string => Boolean(value))
-      if (sourceUnitKeys.length !== sourceUnitIds.length) throw new Error(`[screenplay-release] 场景 ${scene.stableKey} 来源引用无法冻结`)
+      if (sourceUnitKeys.length !== sourceUnitIds.length) throw new ScreenplayMessageErrorV1('msg_8d3aaf686a', { p0: String(scene.stableKey) })
       return { ...body, sourceUnitKeys, blocks: blocks.map(freezeBlock) }
     }),
     reviewIssues: reviewIssues.map(omitSystem),
@@ -111,7 +112,7 @@ export async function publishScreenplayReleaseV1(input: ScreenplayReleaseRequest
     ...(input.recordRelease ? [db.snapshots] : []),
   ), async () => {
     const pending = await db.agentRuns.where('workId').equals(scope.workId).filter(run => !['completed','cancelled','failed'].includes(run.status) && (run.contractJson ?? '').includes('screenplay-professional:')).count()
-    if(pending)throw new Error('仍有未处理的剧本任务，发布已停止')
+    if(pending)throw new ScreenplayMessageErrorV1('msg_2cd91cc6fc')
     const [currentRoot, currentBeats, currentCards, currentScenes, currentIssues, currentWork] = await Promise.all([
       db.adaptationProjects.get(root.id!),
       db.screenplayBeats.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order'),
@@ -120,7 +121,7 @@ export async function publishScreenplayReleaseV1(input: ScreenplayReleaseRequest
       db.screenplayReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('createdAt'),
       db.works.get(scope.workId),
     ])
-    if (!currentRoot || currentRoot.revision !== root.revision || currentRoot.activeSourceManifestHash !== root.activeSourceManifestHash) throw new Error('[screenplay-release] 发布 CAS 失败：改编根已变化')
+    if (!currentRoot || currentRoot.revision !== root.revision || currentRoot.activeSourceManifestHash !== root.activeSourceManifestHash) throw new ScreenplayMessageErrorV1('msg_c437d99610')
     const currentGuard = canonicalStringify({
       rootRevision: currentRoot.revision,
       beats: currentBeats.map(row => [row.stableKey, row.revision]), cards: currentCards.map(row => [row.stableKey, row.revision]),
@@ -128,7 +129,7 @@ export async function publishScreenplayReleaseV1(input: ScreenplayReleaseRequest
     })
     if (currentGuard !== draftGuard || !currentWork || canonicalStringify(manifest.work) !== canonicalStringify({
       code: currentWork.code, title: currentWork.title, description: currentWork.description, genres: currentWork.genres,
-    })) throw new Error('[screenplay-release] 发布 CAS 失败：剧本产物已变化')
+    })) throw new ScreenplayMessageErrorV1('msg_594a6992f4')
     const row: CreationReleaseV1 = {
       projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId, productKind: 'screenplay', version,
       label, parentReleaseId: latest?.id ?? null,
@@ -151,7 +152,7 @@ export async function listScreenplayReleasesV1(scopeInput: WorkspaceScope): Prom
 export async function readScreenplayReleaseManifestV1(scopeInput: WorkspaceScope, releaseId: number): Promise<ScreenplayReleaseManifestV1> {
   const scope = await resolveScope({ scope: scopeInput })
   const [release, work] = await Promise.all([db.creationReleases.get(releaseId), db.works.get(scope.workId)])
-  if (!release || release.productKind !== 'screenplay' || release.projectId !== scope.projectId || release.worldId !== scope.worldId || release.workId !== scope.workId || !work) throw new Error('[screenplay-release] Release 不存在或越界')
+  if (!release || release.productKind !== 'screenplay' || release.projectId !== scope.projectId || release.worldId !== scope.worldId || release.workId !== scope.workId || !work) throw new ScreenplayMessageErrorV1('msg_a95834bfb7')
   const manifest = await parseAndVerifyCreationReleaseManifestV1(release, work.code) as unknown as ScreenplayReleaseManifestV1
   assertScreenplayReleaseManifestV1(manifest, work.code, release.sourceRevision)
   return manifest

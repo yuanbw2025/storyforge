@@ -1,3 +1,6 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { preserveProjectUiMessage, projectUiMessageText } from '../../src/i18n/project-message-state'
+import * as adoption from '../../src/lib/registry/adopt'
 import { appendAgentEvent, getOrCreateAgentConversation, readAgentEvents, saveLongformPlanningSummaryV1, buildLongformPlanningDialogueV1 } from '../../src/lib/agent/conversations'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -32,6 +35,22 @@ describe('longform integration: stable targets and governed dispatch', () => {
     await db.outlineNodes.update(chapter.id!, { [field]: value })
     await expect(adoptOutlineReview(target, fixture.project.id!, '旧候选')).rejects.toThrow('CAS')
     expect((await db.outlineNodes.get(chapter.id!))?.[field]).toBe(value)
+  })
+  it('keeps a supplied review failure and localizes only the missing outline error', async () => {
+    const target = await freezeOutlineReviewTarget(chapter)
+    const external = 'External failure 原因 {p0}'
+    const empty = { written: [], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }
+    const save = vi.spyOn(adoption, 'adopt')
+      .mockResolvedValueOnce({ ...empty, skipped: [{ reason: external, data: {} }] })
+      .mockResolvedValueOnce(empty)
+    await prepareProjectCopyLocale('en')
+    for (const expected of [external, 'The chapter outline could not be saved. Please review it again.']) {
+      const error: unknown = await adoptOutlineReview(target, target.projectId, 'Review').catch(reason => reason)
+      if (!(error instanceof Error)) throw new Error('Expected the save to fail')
+      expect(projectUiMessageText(preserveProjectUiMessage(error, error.message), 'en')).toBe(expected)
+    }
+    expect(save).toHaveBeenCalledTimes(2)
+    expect((await db.outlineNodes.get(chapter.id!))?.summary).toBe(target.sourceSummary)
   })
   it('rejects a candidate belonging to another work', async () => {
     const other = await seedCurrentWorkspace('另一作品')

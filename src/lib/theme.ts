@@ -1,157 +1,43 @@
+import themeMessages from '../i18n/domains/theme-ui/zh-CN.json'
+
 /** Device appearance only: never rewrite manuscripts or saved editor formatting. */
 export const DEFAULT_THEME = 'ember' as const
-export const THEME_OPTIONS = [
-  {
-    "id": "ember",
-    "name": "熔炉余烬",
-    "description": "深褐、余烬橙、暗金",
-    "group": "深色"
-  },
-  {
-    "id": "storyforge",
-    "name": "青绿山水",
-    "description": "旭日云海与青绿山峦，补全原画全景。",
-    "group": "浅色"
-  },
-  {
-    "id": "storyforge-copy",
-    "name": "青绿山水 · 副本",
-    "description": "青绿山水的独立设计副本。",
-    "group": "浅色"
-  },
-  {
-    "id": "river-mountains",
-    "name": "碧水群山",
-    "description": "写实群山与碧水长河，可调纸面底板。",
-    "group": "浅色"
-  },
-  {
-    "id": "inkwash",
-    "name": "水墨远山",
-    "description": "补全淡墨层山与湖岸，保留暖宣纸感。",
-    "group": "浅色"
-  },
-  {
-    "id": "rain-study",
-    "name": "雨夜书斋",
-    "description": "窗外雨夜、室内暖灯与深色木桌。",
-    "group": "深色"
-  },
-  {
-    "id": "forest-dawn",
-    "name": "林间晨雾",
-    "description": "林间溪流与清晨金光，可调纸面底板。",
-    "group": "混合"
-  },
-  {
-    "id": "warm-xuan-wenkai",
-    "name": "暖宣文楷",
-    "description": "霞鹜文楷 TC、暖白宣纸与淡墨山影。",
-    "group": "浅色"
-  },
-  {
-    "id": "celadon-ink",
-    "name": "青瓷墨韵",
-    "description": "青瓷纸色、松烟青墨与水色晕染。",
-    "group": "浅色"
-  },
-  {
-    "id": "fountain-blue",
-    "name": "蓝黑钢笔",
-    "description": "象牙纸、蓝黑墨水与笔洗墨晕。",
-    "group": "浅色"
-  },
-  {
-    "id": "sepia-paper",
-    "name": "棕墨旧笺",
-    "description": "浅麦色纸、胡桃棕墨与羽化墨痕。",
-    "group": "浅色"
-  },
-  {
-    "id": "jade-stones",
-    "name": "青墨石径",
-    "description": "青绿石径、水痕与轻盈泼墨。",
-    "group": "浅色"
-  },
-  {
-    "id": "cinnabar-ink",
-    "name": "朱砂墨境",
-    "description": "纸白墨山、朱砂花枝与湖面倒影。",
-    "group": "浅色"
-  },
-  {
-    "id": "qinglan-lake",
-    "name": "青岚烟水",
-    "description": "淡彩青山、浅碧湖水与薄雾。",
-    "group": "浅色"
-  },
-  {
-    "id": "mist",
-    "name": "雾青桃陶",
-    "description": "浅雾青与桃陶按钮",
-    "group": "浅色"
-  },
-  {
-    "id": "paper-ink",
-    "name": "纸与墨",
-    "description": "暖灰与素纸",
-    "group": "浅色"
-  },
-  {
-    "id": "apricot",
-    "name": "暖杏书笺",
-    "description": "奶油杏纸 / 淡陶粉 / 赤陶按钮",
-    "group": "浅色"
-  },
-  {
-    "id": "vellum",
-    "name": "羊皮古卷",
-    "description": "蜂蜜色羊皮纹理 / 棕墨正文 / 旧铜点缀",
-    "group": "浅色"
-  },
-  {
-    "id": "gilded",
-    "name": "古卷鎏金",
-    "description": "泛黄纸面与铁胆墨",
-    "group": "浅色"
-  },
-  {
-    "id": "verdant",
-    "name": "青绿金笺",
-    "description": "金色绢底 / 石青石绿山峦 / 深青按钮",
-    "group": "浅色"
-  },
-  {
-    "id": "silver-blue",
-    "name": "银蓝书房",
-    "description": "冷灰、银蓝与淡白纸面",
-    "group": "浅色"
-  },
-  {
-    "id": "dusk",
-    "name": "暮紫星灯",
-    "description": "淡紫暮色、暖白纸面与星灯金点缀。",
-    "group": "浅色"
-  },
-  {
-    "id": "starlight",
-    "name": "星夜萤黄",
-    "description": "深蓝黑外框 / 象牙白纸面 / 萤黄点睛",
-    "group": "混合"
-  },
-  {
-    "id": "starlight-dark",
-    "name": "星夜萤黄 · 全暗版",
-    "description": "深蓝灰正文 / 柔灰文字 / 低亮萤黄",
-    "group": "深色"
-  },
-  {
-    "id": "cosmic-glass",
-    "name": "星穹 · 透光版",
-    "description": "整体星空 / 透光导航与辅助面板 / 稳定深色正文",
-    "group": "深色"
-  }
+const THEME_DEFINITIONS = [
+  { id: 'ember', textKey: 'ember', group: 'dark' },
+  { id: 'storyforge', textKey: 'storyforge', group: 'light' },
+  { id: 'storyforge-copy', textKey: 'storyforge_copy', group: 'light' },
+  { id: 'river-mountains', textKey: 'river_mountains', group: 'light' },
+  { id: 'inkwash', textKey: 'inkwash', group: 'light' },
+  { id: 'rain-study', textKey: 'rain_study', group: 'dark' },
+  { id: 'forest-dawn', textKey: 'forest_dawn', group: 'mixed' },
+  { id: 'warm-xuan-wenkai', textKey: 'warm_xuan_wenkai', group: 'light' },
+  { id: 'celadon-ink', textKey: 'celadon_ink', group: 'light' },
+  { id: 'fountain-blue', textKey: 'fountain_blue', group: 'light' },
+  { id: 'sepia-paper', textKey: 'sepia_paper', group: 'light' },
+  { id: 'jade-stones', textKey: 'jade_stones', group: 'light' },
+  { id: 'cinnabar-ink', textKey: 'cinnabar_ink', group: 'light' },
+  { id: 'qinglan-lake', textKey: 'qinglan_lake', group: 'light' },
+  { id: 'mist', textKey: 'mist', group: 'light' },
+  { id: 'paper-ink', textKey: 'paper_ink', group: 'light' },
+  { id: 'apricot', textKey: 'apricot', group: 'light' },
+  { id: 'vellum', textKey: 'vellum', group: 'light' },
+  { id: 'gilded', textKey: 'gilded', group: 'light' },
+  { id: 'verdant', textKey: 'verdant', group: 'light' },
+  { id: 'silver-blue', textKey: 'silver_blue', group: 'light' },
+  { id: 'dusk', textKey: 'dusk', group: 'light' },
+  { id: 'starlight', textKey: 'starlight', group: 'mixed' },
+  { id: 'starlight-dark', textKey: 'starlight_dark', group: 'dark' },
+  { id: 'cosmic-glass', textKey: 'cosmic_glass', group: 'dark' },
 ] as const
+// Canonical display text lives in the source-language catalog; IDs remain device keys.
+export const THEME_OPTIONS = THEME_DEFINITIONS.map(theme => ({
+  id: theme.id,
+  nameKey: `theme_${theme.textKey}_name` as const,
+  descriptionKey: `theme_${theme.textKey}_description` as const,
+  name: themeMessages[`theme_${theme.textKey}_name`],
+  description: themeMessages[`theme_${theme.textKey}_description`],
+  group: themeMessages[`group_${theme.group}`],
+}))
 export type StoryForgeTheme = typeof THEME_OPTIONS[number]['id']
 
 /** Device-only surface preferences; they never enter Work/World backups. */

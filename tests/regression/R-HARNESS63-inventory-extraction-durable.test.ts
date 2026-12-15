@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -22,7 +23,7 @@ async function seed(options: { long?: boolean } = {}) {
   const created = await seedCurrentWorkspace('物品提取', { enableMultiWorld: true })
   const { projectId, worldId, workId } = created.scope
   const worldGroupId = await db.worldGroups.add(stampNewRecord(created.scope, 'worldGroups', {
-    projectId, name: '主世界', type: 'primary', order: 0, createdAt: now, updatedAt: now,
+    projectId, name: '主世界', description: '', type: 'primary', order: 0, createdAt: now, updatedAt: now,
   }, { owner: 'world' })) as number
   const volumeId = await db.outlineNodes.add(stampNewRecord(created.scope, 'outlineNodes', {
     projectId, worldGroupId, parentId: null, type: 'volume', title: '第一卷', summary: '',
@@ -127,8 +128,30 @@ describe.sequential('R-HARNESS63 · 物品栏 durable 分块提取与原子替�
     expect(generated.candidate.events.map(event => event.itemName)).toEqual(['潮汐令', '断潮绳'])
     expect(generated.snapshot.projection.state).toBe('awaiting_confirmation')
     expect(generated.snapshot.events.findIndex(event => event.type === 'candidate.persisted'))
-      .toBeGreaterThan(generated.snapshot.events.findLastIndex(event => event.type === 'model.responded'))
+      .toBeGreaterThan(generated.snapshot.events.map(event => event.type).lastIndexOf('model.responded'))
     expect((await db.itemLedger.toArray()).map(row => row.id)).toEqual(fixture.originalIds)
+  })
+
+  it('keeps the original instruction language for every chunk and revalidates the same plan after switching', async () => {
+    const fixture = await seed({ long: true })
+    try {
+      await changeLanguage('en')
+      const generated = await generateInventoryExtractionCandidateV1({
+        scope: fixture.scope, request: { mode: 'range', startOrdinal: 1, endOrdinal: 1 },
+        runAI: async (messages, index) => {
+          const wire = messages.map(message => message.content).join('\n')
+          expect(wire).toMatch(/inventory|item/i)
+          expect(wire).toContain('已有钥匙')
+          expect(wire).toContain('阿澜')
+          if (index === 0) setLang('zh-CN')
+          return response(item())
+        },
+      })
+      expect(generated.candidate.plan.instructionLocale).toBe('en')
+      expect(generated.candidate.plan.chunks.length).toBeGreaterThan(1)
+      const pending = await readPendingInventoryExtractionCandidateV1({ scope: fixture.scope })
+      expect(pending?.candidate.candidateHash).toBe(generated.candidate.candidateHash)
+    } finally { setLang('zh-CN') }
   })
 
   it('安全中断从下一个未完成分块续跑，不重复模型调用或旧候选', async () => {
@@ -257,7 +280,7 @@ describe.sequential('R-HARNESS63 · 物品栏 durable 分块提取与原子替�
     const fixture = await seed()
     const now = Date.now()
     const otherGroupId = await db.worldGroups.add({
-      projectId: fixture.projectId, worldId: fixture.worldId, name: '支线世界', order: 1,
+      projectId: fixture.projectId, worldId: fixture.worldId, name: '支线世界', description: '', type: 'parallel', order: 1,
       createdAt: now, updatedAt: now,
     }) as number
     await db.characters.add({
@@ -369,7 +392,7 @@ describe.sequential('R-HARNESS63 · 物品栏 durable 分块提取与原子替�
       characterId: null, action: 'gain', quantity: 1, chapterId: null, chapterTitle: '外部章节', note: '隔离', createdAt: now,
     } as any)
     const foreignWorldId = await db.worlds.add({
-      projectId: fixture.projectId, code: `foreign-${now}`, name: '外部世界', description: '',
+      projectId: fixture.projectId, identityKind: 'world-draft', code: `foreign-${now}`, name: '外部世界', description: '',
       currentVersion: 1, createdAt: now, updatedAt: now,
     }) as number
     await db.characters.add({

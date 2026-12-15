@@ -1,4 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useTranslation } from '../../i18n'
+import { characterUiTranslator, characterUiFailureText, characterRoleLabel, characterMoralLabel, CharacterUiGuardErrorV1 } from '../../i18n/character-ui'
+import { characterAuthoringTranslator } from '../../i18n/character-authoring'
+import { masterCandidateLabelV1 } from '../../i18n/master-candidate-label'
+import type { AuthorSaveFailure } from '../../i18n/author-save'
+import MasterFailure from '../agent/MasterFailure'
+import { useState, useEffect, useRef } from 'react'
 import type { LocalSaveIntentV1 } from '../../lib/authoring/local-save-evidence'
 import {
   Check, Plus, Sparkles, ChevronDown, Loader2, Trash2,
@@ -19,8 +25,6 @@ import CharacterAxesPicker from './CharacterAxesPicker'
 import CharacterDetailCard from './CharacterDetailCard'
 import { buildCharacterGenerationRequestV1, parseCharacterCandidateDraft } from '../../lib/agent/character-copilot'
 import {
-  MORAL_AXIS_LABELS,
-  ROLE_WEIGHT_LABELS,
   filterCharactersByRoleWeight,
 } from '../../lib/character/character-axes'
 import {
@@ -55,10 +59,11 @@ interface Props {
 
 export default function CharacterPanel({ project, view = 'generator', initialCharacterId }: Props) {
   const { characters, loading, loadError, loadedScope, loadAll, addCharacter, updateCharacter, deleteCharacter } = useCharacterStore()
-  const [actionError, setActionError] = useState('')
+  const { lang } = useTranslation(), t = characterUiTranslator(lang)
+  const [actionError, setActionError] = useState<AuthorSaveFailure | null>(null)
   const guarded = async (operation: () => void | Promise<unknown>) => {
-    try { await flushPendingEditsV1(); await operation(); setActionError('') }
-    catch (cause) { setActionError(cause instanceof Error ? cause.message : '角色操作失败，输入已保留。') }
+    try { await flushPendingEditsV1(); await operation(); setActionError(null) }
+    catch (cause) { setActionError({ cause }) }
   }
   const { groups, activeGroupId } = useWorldGroupStore()
   // 多世界：角色世界过滤器（'all' | 'cross' | 世界组 id）
@@ -119,7 +124,7 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
     if (!draftAxes.roleWeight || !draftAxes.moralAxis || !draftAxes.orderAxis) return
     await flushPendingEditsV1()
     const id = await addCharacter({
-      projectId: project.id!, name: '新角色',
+      projectId: project.id!, name: t('newCharacter'),
       roleWeight: draftAxes.roleWeight,
       moralAxis: draftAxes.moralAxis,
       orderAxis: draftAxes.orderAxis,
@@ -134,16 +139,17 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
   }
 
   const handleUpdate = (field: keyof Character, value: string, confirmation?: LocalSaveIntentV1) => {
-    if (confirmation && !loadedScope) return Promise.reject(new Error('原角色作用域尚未就绪，输入已保留。'))
+    if (confirmation && !loadedScope) return Promise.reject(new CharacterUiGuardErrorV1('errorScopeNotReady'))
     if (selectedChar?.id) return confirmation
       ? updateCharacter(selectedChar.id, { [field]: value }, { scope: loadedScope!, expected: selectedChar, confirmation })
       : updateCharacter(selectedChar.id, { [field]: value }, { scope: loadedScope ?? undefined, expected: selectedChar })
-    if (confirmation) return Promise.reject(new Error('原角色记录已变化，输入已保留。'))
+    if (confirmation) return Promise.reject(new CharacterUiGuardErrorV1('errorRecordChanged'))
   }
 
   const handleAIGenerate = async () => {
     if (project.enableMultiWorld && (worldFilter === 'cross' || activeGroupId == null)) return
-    const request = buildCharacterGenerationRequestV1({ hint, characters, dimensions: genDims })
+    setActionError(null)
+    const request = buildCharacterGenerationRequestV1({ hint, characters, dimensions: genDims }, lang)
     await copilot.submitTargetedRequest(request, {
       agentId: 'character',
       skillId: 'character.create',
@@ -155,7 +161,7 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
         ...(systemOverride === null ? {} : { systemOverride }),
         ...(userOverride === null ? {} : { userOverride }),
       },
-    })
+    }, lang)
   }
 
   const pendingCharacterCandidates = copilot.pendingCandidates.filter(candidate => (
@@ -168,7 +174,7 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
   return (
     <>
     <CharacterReadStatus projectId={project.id!} />
-    {actionError && <p role="alert" className="text-sm text-error">{actionError}</p>}
+    {actionError && <MasterFailure className="text-sm text-error" cause={actionError.cause} message={characterUiFailureText(lang, actionError.cause)} />}
     <div inert={loading || Boolean(loadError)} className="space-y-3">
       {/* 工具栏 */}
       <div className="flex items-center gap-3 flex-wrap">
@@ -179,7 +185,7 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
                 onClick={() => setShowRolePicker(!showRolePicker)}
                 className="flex items-center gap-1.5 px-3 py-2 bg-accent text-white text-sm rounded-md hover:bg-accent-hover transition-colors"
               >
-                <Plus className="w-4 h-4" /> 新建角色 <ChevronDown className="w-3 h-3 ml-0.5" />
+                <Plus className="w-4 h-4" /> {t('newCharacterButton')} <ChevronDown className="w-3 h-3 ml-0.5" />
               </button>
               {showRolePicker && (
                 <>
@@ -191,7 +197,7 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
                       disabled={!draftAxes.roleWeight || !draftAxes.moralAxis || !draftAxes.orderAxis}
                       className="mt-3 w-full px-3 py-2 bg-accent text-white text-sm rounded disabled:opacity-40"
                     >
-                      创建并分流
+                      {t('createAndRoute')}
                     </button>
                   </div>
                 </>
@@ -201,16 +207,16 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
               <CInput
                 value={hint}
                 onChange={e => setHint(e.target.value)}
-                placeholder="角色要求（可选）"
+                placeholder={t('characterHint')}
                 className="min-w-0 w-full sm:w-48 px-2 py-1.5 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
               />
               <div className="relative">
                 <button
                   onClick={() => setShowDimPicker(!showDimPicker)}
                   className="flex items-center gap-1 px-2.5 py-2 bg-bg-surface text-text-secondary text-xs rounded-md hover:text-accent transition-colors border border-border"
-                  title="选择 AI 这次要设计哪些维度"
+                  title={t('chooseDimensionsHelp')}
                 >
-                  维度 {genDims.size}/{CHARACTER_DIMENSIONS.length} <ChevronDown className="w-3 h-3" />
+                  {t('dimensionCount', { selected: genDims.size, total: CHARACTER_DIMENSIONS.length })} <ChevronDown className="w-3 h-3" />
                 </button>
                 {showDimPicker && (
                   <>
@@ -222,18 +228,18 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
                 )}
               </div>
               <button
-                onClick={handleAIGenerate}
+                onClick={() => { void handleAIGenerate().catch(cause => setActionError({ cause })) }}
                 disabled={copilot.loading || copilot.busy || copilot.pendingCandidates.length > 0
                   || (project.enableMultiWorld && (activeGroupId == null || worldFilter === 'cross'))}
                 className="flex items-center gap-1.5 px-3 py-2 bg-bg-elevated text-text-secondary text-sm rounded-md hover:text-accent disabled:opacity-50 transition-colors border border-border hover:border-accent/50"
               >
-                <Sparkles className="w-3.5 h-3.5" /> AI 设计角色
+                <Sparkles className="w-3.5 h-3.5" /> {t('aiDesign')}
               </button>
             </div>
           </>
         )}
         <span className="text-xs text-text-muted ml-auto">
-          {view === 'main' ? '主要角色' : '角色生成'} · {displayedChars.length}
+          {t('listCount', { label: t(view === 'main' ? 'mainCharacters' : 'characterGeneration'), count: displayedChars.length })}
         </span>
       </div>
 
@@ -248,7 +254,7 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
                 : 'bg-bg-base text-text-secondary border-border hover:border-accent/50'
             }`}
           >
-            全部
+            {t('all')}
           </button>
           {groups.map(g => (
             <button
@@ -271,7 +277,7 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
                 : 'bg-bg-base text-text-secondary border-border hover:border-accent/50'
             }`}
           >
-            🌐 跨世界
+            {t('crossWorld')}
           </button>
         </div>
       )}
@@ -291,14 +297,12 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
 
       {view === 'generator' && hasOtherPendingCandidates && (
         <p className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-          主 Agent 还有其他待确认候选，请先在右侧副驾中处理。
+          {t('otherCandidates')}
         </p>
       )}
 
       {view === 'generator' && copilot.error && (
-        <p className="rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
-          {copilot.error}
-        </p>
+        <MasterFailure className="rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error" cause={copilot.errorCause ?? copilot.error} message={characterUiFailureText(lang, copilot.errorCause ?? copilot.error)} />
       )}
 
       {view === 'generator' && <CopilotGenerationStatus busy={copilot.busy && !copilot.pendingCandidates.length} onStop={copilot.stop} />}
@@ -327,7 +331,7 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
         <div className="flex flex-col items-center justify-center py-16 text-text-muted gap-3">
           <div className="text-4xl opacity-20">📖</div>
           <p className="text-sm">
-            {view === 'main' ? '还没有主要角色，可在「角色生成」中创建或调整戏份。' : '还没有角色，点击「新建角色」开始创作'}
+            {t(view === 'main' ? 'emptyMain' : 'emptyCharacters')}
           </p>
         </div>
       ) : (
@@ -352,9 +356,9 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
                     {typeof c.name === 'string' ? c.name.charAt(0) : '?'}
                   </span>
                   <div className="min-w-0">
-                    <p className={`text-sm font-medium truncate ${active ? 'text-accent' : 'text-text-primary'}`}>{typeof c.name === 'string' ? c.name : '名称格式异常'}</p>
+                    <p className={`text-sm font-medium truncate ${active ? 'text-accent' : 'text-text-primary'}`}>{typeof c.name === 'string' ? c.name : t('invalidName')}</p>
                     <p className="text-[10px] text-text-muted truncate">
-                      {(typeof c.shortDescription === 'string' ? c.shortDescription.slice(0, 10) : '') || `${ROLE_WEIGHT_LABELS[c.roleWeight]} · ${MORAL_AXIS_LABELS[c.moralAxis]}`}
+                      {(typeof c.shortDescription === 'string' ? c.shortDescription.slice(0, 10) : '') || t('axesSummary', { role: characterRoleLabel(lang, c.roleWeight), alignment: characterMoralLabel(lang, c.moralAxis) })}
                     </p>
                   </div>
                 </button>
@@ -382,7 +386,7 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
               />
             ) : (
               <div className="flex items-center justify-center h-64 text-text-muted text-sm">
-                ← 选择一个角色查看详情
+                {t('selectCharacter')}
               </div>
             )}
           </div>
@@ -402,14 +406,16 @@ function CharacterCandidateCard({
   copilot: ReturnType<typeof useMasterCopilot>
   onAdopted: () => Promise<void>
 }) {
+  const { lang } = useTranslation(), t = characterUiTranslator(lang), a = characterAuthoringTranslator(lang)
+  const [composing, setComposing] = useState(false), composingRef = useRef(false)
   return (
-    <section className="border border-accent/30 bg-bg-surface p-4 rounded-lg">
+    <section onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }} onCompositionEndCapture={() => { composingRef.current = false; setComposing(false) }} className="border border-accent/30 bg-bg-surface p-4 rounded-lg">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-text-primary">待确认 · {candidate.payload.label}</h3>
+        <h3 className="text-sm font-semibold text-text-primary">{t('pendingCandidate', { label: masterCandidateLabelV1(lang, candidate.payload) })}</h3>
         <span className="text-[11px] text-text-muted">
           {candidate.payload.contextEvidence
-            ? `参考资料约 ${candidate.payload.contextEvidence.estimatedInputTokens.toLocaleString()} tokens（非实际用量）`
-            : `${candidate.payload.contextSources.length} 个输入来源`}
+            ? t('estimatedTokens', { tokens: candidate.payload.contextEvidence.estimatedInputTokens })
+            : t('sourceCount', { count: candidate.payload.contextSources.length })}
         </span>
       </div>
       <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope}
@@ -432,25 +438,25 @@ function CharacterCandidateCard({
       <div className="mt-3 flex justify-end gap-2">
         <button
           type="button"
-          disabled={copilot.busy}
+          disabled={copilot.busy || composing}
           onMouseDown={event => { if (event.button === 0) event.preventDefault() }}
-          onClick={() => { void copilot.rejectCandidate(candidate) }}
+          onClick={() => { if (!composingRef.current) void copilot.rejectCandidate(candidate) }}
           className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary rounded disabled:opacity-50"
         >
           <Trash2 className="h-3.5 w-3.5" />
-          拒绝
+          {a('reject')}
         </button>
         <button
           type="button"
-          disabled={copilot.busy}
+          disabled={copilot.busy || composing}
           onMouseDown={event => { if (event.button === 0) event.preventDefault() }}
-          onClick={() => { void onAdopted() }}
+          onClick={() => { if (!composingRef.current) void onAdopted() }}
           className="flex items-center gap-1 bg-accent px-3 py-1.5 text-xs text-white hover:opacity-90 rounded disabled:opacity-50"
         >
           {copilot.busy
             ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
             : <Check className="h-3.5 w-3.5" />}
-          采纳
+          {a('adopt')}
         </button>
       </div>
     </section>

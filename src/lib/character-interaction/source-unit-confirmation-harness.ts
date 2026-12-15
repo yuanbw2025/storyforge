@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import {db} from '../db/schema'
 import {scopeTransactionTables} from '../workspace/scope'
@@ -19,7 +21,8 @@ const hash = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCa
 const harness = createChatSourceRunHarnessV1({
   step: STEP, skill: 'chat.source-unit-confirmation.v1', entry: 'chat.source-unit-confirmation', category: 'authoring.chat-source-unit-confirmation',
   kind: 'storyforge.chat-source-unit-confirmation-run', verifier: VERIFIER, lockKey: 'chat-source-unit-confirmation',
-  prompt: chatSourceUnitConfirmationPromptV1, objective: '独立复核事实、初知和发现条件；只有精确候选获得作者确认后才保存产品私域整理', criterion: CRITERION,
+  prompt: chatSourceUnitConfirmationPromptV1,
+  objective: new ProjectCopyText('/source_98c51180f2b3d592c7191bff', '独立复核事实、初知和发现条件；只有精确候选获得作者确认后才保存产品私域整理'), criterion: CRITERION,
   confirmationCriteria: CRITERIA, writeTargets: [{table: 'chatAuthoringDrafts', fields: ['sourceUnitsJson'], mode: 'author-confirmed'}],
   source: {key: 'chat.source-unit-confirmation', options: (request: ChatSourceUnitConfirmationRequestV1) => ({chatSourceUnitConfirmationRequest: request}),
     read: readChatSourceUnitConfirmationContextV1, validateRequest: validateChatSourceUnitConfirmationRequestV1},
@@ -34,7 +37,7 @@ type Payload = ChatSourceRunPayloadV1<ReturnType<typeof createChatSourceUnitConf
 async function checked(scope: WorkspaceScope, runId: number) {
   const loaded = await harness.load(scope, runId), payload = loaded.payload as Payload, saved = payload.adoption
   const events = loaded.snapshot.events.filter(row => row.type === 'adoption.committed')
-  if (!!saved !== !!events.length) throw new Error('事实正文与采纳记录不一致')
+  if (!!saved !== !!events.length) throw new SfProjectCopyError("/source_b7d72cb9051325023baa114e", '事实正文与采纳记录不一致')
   if (saved) {
     const set = parseChatSourceUnitSetV1(saved.unitSet)
     const expected = {...payload.context, review: payload.result?.report}
@@ -44,17 +47,17 @@ async function checked(scope: WorkspaceScope, runId: number) {
       || saved.originalCandidateHash !== originalCandidateHash || saved.candidateHash !== candidateHash || saved.postStateHash !== postStateHash || saved.adoptionHash !== adoptionHash
       || events.length !== 1 || events[0].type !== 'adoption.committed' || events[0].payload.candidateHash !== candidateHash || events[0].payload.adoptionHash !== adoptionHash
       || !loaded.snapshot.events.some(row => row.type === 'candidate.revised' && row.payload.previousCandidateHash === originalCandidateHash && row.payload.candidateHash === candidateHash)
-      || !loaded.snapshot.events.some(row => row.type === 'confirmation.recorded' && row.payload.candidateHash === candidateHash && row.payload.decision === 'adopt')) throw new Error('事实确认、复核或采纳证据不一致')
+      || !loaded.snapshot.events.some(row => row.type === 'confirmation.recorded' && row.payload.candidateHash === candidateHash && row.payload.decision === 'adopt')) throw new SfProjectCopyError("/source_724356bffd56c626c839a61d", '事实确认、复核或采纳证据不一致')
   }
   return {...loaded, payload}
 }
 async function verify(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, payload: Payload) {
   if (snapshot.projection.state === 'completed') return
   const adoption = payload.adoption
-  if (!adoption) throw new Error('事实尚未采纳')
+  if (!adoption) throw new SfProjectCopyError("/source_e7f74157e618375cf56c56af", '事实尚未采纳')
   const committed = snapshot.events.find(row => row.type === 'adoption.committed')!
   const event = (await db.agentRunEvents.where('runId').equals(snapshot.run.id).toArray()).find(row => row.sequence === committed.sequence && row.type === 'adoption.committed')
-  if (!event?.id) throw new Error('缺少事实采纳事件身份')
+  if (!event?.id) throw new SfProjectCopyError("/source_582540005f2a138d01f5f54d", '缺少事实采纳事件身份')
   if (snapshot.projection.state !== 'verifying') snapshot = await harness.append(scope, snapshot, 'verification.started', {verifierSetVersion: VERIFIER})
   const receipt = await Dexie.waitFor(createVerificationReceiptV1({version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation,
     contractHash: snapshot.run.contractHash, contextManifestHashes: [payload.manifestHash], candidateHashes: [adoption.candidateHash], adoptionEventIds: [event.id],
@@ -93,7 +96,7 @@ export async function recoverChatSourceUnitConfirmationV1(scope: WorkspaceScope,
   })
 }
 export async function cancelChatSourceUnitConfirmationV1(scope: WorkspaceScope, runId: number, options?: Parameters<typeof harness.cancel>[2]) {
-  if ((await readAgentRunV1(scope, runId)).events.some(row => row.type === 'adoption.committed')) throw new Error('事实已保存，请恢复回执；不能取消已提交内容')
+  if ((await readAgentRunV1(scope, runId)).events.some(row => row.type === 'adoption.committed')) throw new SfProjectCopyError("/source_c3acb52c49bd71e7c99576a1", '事实已保存，请恢复回执；不能取消已提交内容')
   return harness.cancel(scope, runId, options)
 }
 export async function adoptChatSourceUnitConfirmationV1(input: {scope: WorkspaceScope; runId: number; expectedCandidateHash: string; candidate: unknown; permissions: unknown;
@@ -103,16 +106,16 @@ export async function adoptChatSourceUnitConfirmationV1(input: {scope: Workspace
   return harness.withLock(scope, true, async () => {
     const loaded = await checked(scope, runId), payload = loaded.payload
     if (!payload.result?.passed || !payload.result.report || await hash(payload.result) !== expectedCandidateHash
-      || canonicalStringify(candidate) !== canonicalStringify(payload.context.candidate) || canonicalStringify(permissions) !== canonicalStringify(payload.context.permissions)) throw new Error('当前事实或权限与复核结果不符，请重新复核')
+      || canonicalStringify(candidate) !== canonicalStringify(payload.context.candidate) || canonicalStringify(permissions) !== canonicalStringify(payload.context.permissions)) throw new SfProjectCopyError("/source_0d126acb8e5fcc1dfc640401", '当前事实或权限与复核结果不符，请重新复核')
     if (payload.adoption) {
       if (authority && payload.adoption.operationId !== authority.operationId) throw new Error('本次候选已由另一项操作采纳')
       await verify(scope, loaded.snapshot, payload)
       return readChatSourceUnitConfirmationRunV1(scope, runId)
     }
     if (loaded.snapshot.projection.state !== 'awaiting_confirmation'
-      || authority && loaded.snapshot.projection.lastSequence !== authority.expectedLastSequence) throw new Error('本次复核不在等待作者确认状态或已变化')
+      || authority && loaded.snapshot.projection.lastSequence !== authority.expectedLastSequence) throw new SfProjectCopyError("/source_ff29a5bd1f1e55a99eff9ffd", '本次复核不在等待作者确认状态或已变化')
     const prepared = await prepareChatSourceUnitWriteV1(scope, payload.request, payload.result.report)
-    if (canonicalStringify(prepared.context) !== canonicalStringify(payload.context)) throw new Error('复核后原文、分类或前提已经变化')
+    if (canonicalStringify(prepared.context) !== canonicalStringify(payload.context)) throw new SfProjectCopyError("/source_627c714fe06d953df0673a1d", '复核后原文、分类或前提已经变化')
     const candidateHash = await hash({originalCandidateHash: expectedCandidateHash, candidate, permissions}), postStateHash = await hash({units: prepared.set, revision: prepared.expected.revision + 1})
     const operationId = authority?.operationId
     const adoptionHash = await hash({candidateHash, postStateHash, operationId})
@@ -120,13 +123,13 @@ export async function adoptChatSourceUnitConfirmationV1(input: {scope: Workspace
     await onBoundary?.('before-commit')
     await db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...(authority?.tables ?? [])), async transaction => {
       let snapshot = await readAgentRunV1(scope, runId)
-      if (snapshot.projection.lastSequence !== loaded.snapshot.projection.lastSequence || snapshot.projection.state !== 'awaiting_confirmation') throw new Error('确认任务已变化，本次没有写入')
+      if (snapshot.projection.lastSequence !== loaded.snapshot.projection.lastSequence || snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_bd0efc2647e32fdf9a9d828b", '确认任务已变化，本次没有写入')
       await authority?.assertCommit(transaction)
       snapshot = await harness.append(scope, snapshot, 'candidate.revised', {stepId: STEP, attempt: 1, previousCandidateHash: expectedCandidateHash, candidateHash})
       snapshot = await harness.append(scope, snapshot, 'confirmation.recorded', {stepId: STEP, candidateHash, decision: 'adopt'})
       snapshot = await harness.append(scope, snapshot, 'adoption.started', {stepId: STEP, candidateHash, intentHash: adoptionHash})
       const saved = await commitChatSourceUnitWriteV1(prepared)
-      if (await hash({units: JSON.parse(saved.sourceUnitsJson!), revision: saved.revision}) !== postStateHash) throw new Error('事实写入结果不一致')
+      if (await hash({units: JSON.parse(saved.sourceUnitsJson!), revision: saved.revision}) !== postStateHash) throw new SfProjectCopyError("/source_97811401234770646e5dd40a", '事实写入结果不一致')
       await onBoundary?.('written-in-transaction')
       snapshot = await harness.append(scope, snapshot, 'adoption.committed', {stepId: STEP, candidateHash, adoptionHash})
       snapshot = await harness.checkpoint(scope, snapshot, payload)

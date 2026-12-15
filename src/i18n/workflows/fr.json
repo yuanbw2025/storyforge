@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "locale": "fr",
+  "entries": {
+    "WF-QUICKSTART": {
+      "sourceHash": "948bbdd214e5ab93cde3e65c86674b6ee8b98a8b83ad5a8370ef9b6203b88f6f",
+      "name": "Démarrage rapide d’un roman · Général",
+      "description": "De zéro au premier chapitre : noyau narratif → univers → personnages principaux → plan des tomes → récit du premier chapitre. Pause possible à chaque étape pour révision.",
+      "steps": [
+        {
+          "sourceStepId": "wf-quickstart-logline",
+          "label": "Histoire en une phrase",
+          "userHint": "Expliquez en une phrase de quoi parle ce roman."
+        },
+        {
+          "sourceStepId": "wf-quickstart-origin",
+          "label": "Origine du monde",
+          "userHint": "À partir du noyau narratif précédent, développez les origines du monde et son système de pouvoirs."
+        },
+        {
+          "sourceStepId": "wf-quickstart-character",
+          "label": "Personnage principal",
+          "userHint": "Concevez un protagoniste adapté à cet univers."
+        },
+        {
+          "sourceStepId": "wf-quickstart-volume",
+          "label": "Plan des tomes",
+          "userHint": "À partir des éléments précédents, générez un plan pour 3 à 5 tomes."
+        },
+        {
+          "sourceStepId": "wf-quickstart-prose",
+          "label": "Récit du premier chapitre",
+          "userHint": "Rédigez le premier chapitre du premier tome, en environ 2 500 mots."
+        }
+      ]
+    },
+    "WF-CHAPTER": {
+      "sourceHash": "d8cce8bc17532fc25662712fc32d8b82d9e6fac62798b8fea91632f42f50de20",
+      "name": "Développer un chapitre en profondeur",
+      "description": "Développez un plan de chapitre en scènes → rédigez le récit → peaufinez → révisez le style stéréotypé. Pour affiner soigneusement un chapitre.",
+      "steps": [
+        {
+          "sourceStepId": "wf-chapter-scenes",
+          "label": "Découper le plan en scènes",
+          "userHint": "Découpez le plan du chapitre en 4 à 5 temps de scène."
+        },
+        {
+          "sourceStepId": "wf-chapter-prose",
+          "label": "Rédiger le récit"
+        },
+        {
+          "sourceStepId": "wf-chapter-polish",
+          "label": "Peaufiner",
+          "userHint": "Resserrez le rythme et retirez les descriptions redondantes."
+        },
+        {
+          "sourceStepId": "wf-chapter-revise",
+          "label": "Réviser le style stéréotypé"
+        }
+      ]
+    },
+    "WF-FORESHADOW": {
+      "sourceHash": "c4f5a3d9f5d4ddc84194928a20a7730d1850b49a21e86703600378a68bc66230",
+      "name": "Construire un système d’amorces narratives",
+      "description": "Proposez un ensemble d’amorces narratives soigneusement conçu à partir de l’univers et des personnages existants.",
+      "steps": [
+        {
+          "sourceStepId": "wf-foreshadow-summary",
+          "label": "Résumé de l’univers",
+          "userHint": "Produisez un résumé essentiel de l’univers en 200 à 400 mots, pour servir de contexte aux générations ultérieures de l’IA."
+        },
+        {
+          "sourceStepId": "wf-foreshadow-suggestions",
+          "label": "Suggestions d’amorces",
+          "userHint": "À partir de l’univers et des personnages, proposez 5 à 8 amorces narratives aux niveaux clairement différenciés."
+        }
+      ]
+    }
+  }
+}

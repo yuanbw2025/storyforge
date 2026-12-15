@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "sourceCommit": "7b1d2b4c0",
+  "synthetic": true,
+  "method": "Actual compiled original builders, before changes; canonical SHA-256 of complete result/messages.",
+  "guidanceHashes": {
+    "SCENE_REVIEW_GUIDANCE_V1": "6d3f2694b32ad69344d8db75ccf8ae2c82c566c638510fbffeb48a8e0430c567",
+    "SCENE_REVISION_GUIDANCE_V1": "f85d0e7a847a85aef99ddb6e5de18ce7b2e5f07d3176b8f0d6b95d4a25d4c5e4",
+    "SCENE_RECHECK_GUIDANCE_V1": "1ec29977059667e62366673bb75a3c647158702612365adc3069de6eaa25b591"
+  },
+  "cases": [
+    {
+      "kind": "review",
+      "input": {
+        "mode": "quality",
+        "chapterTitle": "An exact title {unchanged}",
+        "chapterText": "The gate opened.\nA trusted note. 😀",
+        "registeredContext": "Synthetic registered reference."
+      },
+      "hash": "f7b981dcd57730fc8407953a463cadbe5c314d34a1676d974141e56186a160e7",
+      "systemHash": "08a5263f7b33015a9c853702f5a88669fc03facb5c89dfce80eb7c467ec869a9"
+    },
+    {
+      "kind": "review",
+      "input": {
+        "mode": "style",
+        "chapterTitle": "An exact title {unchanged}",
+        "chapterText": "The gate opened.\nA trusted note. 😀",
+        "registeredContext": "Synthetic registered reference."
+      },
+      "hash": "0135e6a3ebe83733fff8624e861f97fe1479f5c98b2dd6a4d5845eaaa516cc02",
+      "systemHash": "d1fe1b216da91c499e415072e5ae60eaa828e58da83ea92e4741eca97681f11f"
+    },
+    {
+      "kind": "review",
+      "input": {
+        "mode": "readability",
+        "chapterTitle": "An exact title {unchanged}",
+        "chapterText": "The gate opened.\nA trusted note. 😀",
+        "registeredContext": "Synthetic registered reference."
+      },
+      "hash": "9deb945bbc651d5733b80d072a4bd71273553af511fa01e3c8ac7f080fab7a9a",
+      "systemHash": "7153b7f926f1074335c6845f7107e8048252d188ad0ec47be3c82654997d4982"
+    },
+    {
+      "kind": "revision",
+      "input": {
+        "plan": {
+          "version": 1,
+          "type": "quality-revision-plan",
+          "portable": false,
+          "scope": {
+            "projectId": 1,
+            "worldId": 2,
+            "workId": 3
+          },
+          "chapterId": 4,
+          "reportRunId": 5,
+          "reportHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetTextHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "issueIds": [
+            "issue.1"
+          ],
+          "allowedSpans": [
+            {
+              "id": "p1.1",
+              "start": 0,
+              "end": 16,
+              "text": "The gate opened."
+            }
+          ],
+          "protectedQuotes": [
+            "A trusted note."
+          ],
+          "budget": {
+            "previousCalls": 2,
+            "maxTotalCalls": 4,
+            "maxRevisionCalls": 1,
+            "maxRecheckCalls": 1
+          },
+          "maxReplacementChars": 1234,
+          "planHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "report": {
+          "artifactHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "issues": [
+            {
+              "id": "issue.1",
+              "dimension": "causality",
+              "confidence": "suggestion",
+              "quote": "The gate opened.",
+              "start": 0,
+              "end": 16,
+              "paragraph": 1,
+              "reason": "Synthetic initial issue.",
+              "suggestion": "Check the earlier permission."
+            }
+          ],
+          "strengths": [
+            "A clear physical action."
+          ]
+        },
+        "originalText": "The gate opened.\nA trusted note.",
+        "registeredContext": "Synthetic registered reference."
+      },
+      "hash": "229244ff0ffce79ae0617147ed4a62632791c368148646b0adc4c3ce92158f9d"
+    },
+    {
+      "kind": "recheck",
+      "input": {
+        "plan": {
+          "version": 1,
+          "type": "quality-revision-plan",
+          "portable": false,
+          "scope": {
+            "projectId": 1,
+            "worldId": 2,
+            "workId": 3
+          },
+          "chapterId": 4,
+          "reportRunId": 5,
+          "reportHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetTextHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "issueIds": [
+            "issue.1"
+          ],
+          "allowedSpans": [
+            {
+              "id": "p1.1",
+              "start": 0,
+              "end": 16,
+              "text": "The gate opened."
+            }
+          ],
+          "protectedQuotes": [
+            "A trusted note."
+          ],
+          "budget": {
+            "previousCalls": 2,
+            "maxTotalCalls": 4,
+            "maxRevisionCalls": 1,
+            "maxRecheckCalls": 1
+          },
+          "maxReplacementChars": 1234,
+          "planHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "originalReport": {
+          "artifactHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "issues": [
+            {
+              "id": "issue.1",
+              "dimension": "causality",
+              "confidence": "suggestion",
+              "quote": "The gate opened.",
+              "start": 0,
+              "end": 16,
+              "paragraph": 1,
+              "reason": "Synthetic initial issue.",
+              "suggestion": "Check the earlier permission."
+            }
+          ],
+          "strengths": [
+            "A clear physical action."
+          ]
+        },
+        "chapterTitle": "An exact title",
+        "candidateText": "They checked the permission.\nA trusted note.",
+        "registeredContext": ""
+      },
+      "hash": "24f289cdf8bec04e23efb9347dc770d83cbaf0521c7562267e9aea7a8ec9c001"
+    },
+    {
+      "kind": "review",
+      "input": {
+        "mode": "quality",
+        "chapterTitle": "An exact title {unchanged}",
+        "chapterText": "The gate opened.\nA trusted note. 😀",
+        "registeredContext": "Synthetic registered reference.",
+        "authorRequest": "Keep the uncertainty."
+      },
+      "hash": "b80b2f60fe83b6065eba9ed0ca822d3a122f73ec0ed2660b91f5b2b7f9b37209",
+      "systemHash": "08a5263f7b33015a9c853702f5a88669fc03facb5c89dfce80eb7c467ec869a9"
+    },
+    {
+      "kind": "review",
+      "input": {
+        "mode": "style",
+        "chapterTitle": "An exact title {unchanged}",
+        "chapterText": "The gate opened.\nA trusted note. 😀",
+        "registeredContext": "Synthetic registered reference.",
+        "authorRequest": "Keep the uncertainty."
+      },
+      "hash": "88cc0aa52c6755d1474e19808955b14ba94081588842f7205d3d88c2ff876651",
+      "systemHash": "d1fe1b216da91c499e415072e5ae60eaa828e58da83ea92e4741eca97681f11f"
+    },
+    {
+      "kind": "review",
+      "input": {
+        "mode": "readability",
+        "chapterTitle": "An exact title {unchanged}",
+        "chapterText": "The gate opened.\nA trusted note. 😀",
+        "registeredContext": "Synthetic registered reference.",
+        "authorRequest": "Keep the uncertainty."
+      },
+      "hash": "ede945cd8074f7ed6bc6a56daea23e5ca94702ac80f48b908fee32c393c43306",
+      "systemHash": "7153b7f926f1074335c6845f7107e8048252d188ad0ec47be3c82654997d4982"
+    },
+    {
+      "kind": "revision",
+      "input": {
+        "plan": {
+          "version": 1,
+          "type": "quality-revision-plan",
+          "portable": false,
+          "scope": {
+            "projectId": 1,
+            "worldId": 2,
+            "workId": 3
+          },
+          "chapterId": 4,
+          "reportRunId": 5,
+          "reportHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetTextHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "issueIds": [
+            "issue.1"
+          ],
+          "allowedSpans": [
+            {
+              "id": "p1.1",
+              "start": 0,
+              "end": 16,
+              "text": "The gate opened."
+            }
+          ],
+          "protectedQuotes": [
+            "A trusted note."
+          ],
+          "budget": {
+            "previousCalls": 2,
+            "maxTotalCalls": 4,
+            "maxRevisionCalls": 1,
+            "maxRecheckCalls": 1
+          },
+          "maxReplacementChars": 1234,
+          "planHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "authorRequest": "Keep the uncertainty."
+        },
+        "report": {
+          "artifactHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "issues": [
+            {
+              "id": "issue.1",
+              "dimension": "causality",
+              "confidence": "suggestion",
+              "quote": "The gate opened.",
+              "start": 0,
+              "end": 16,
+              "paragraph": 1,
+              "reason": "Synthetic initial issue.",
+              "suggestion": "Check the earlier permission."
+            }
+          ],
+          "strengths": [
+            "A clear physical action."
+          ]
+        },
+        "originalText": "The gate opened.\nA trusted note.",
+        "registeredContext": "Synthetic registered reference."
+      },
+      "hash": "40c28a44c7c58be55e4a0bf4e55480d279ea936078d91562b2c2ba73cc834214"
+    },
+    {
+      "kind": "recheck",
+      "input": {
+        "plan": {
+          "version": 1,
+          "type": "quality-revision-plan",
+          "portable": false,
+          "scope": {
+            "projectId": 1,
+            "worldId": 2,
+            "workId": 3
+          },
+          "chapterId": 4,
+          "reportRunId": 5,
+          "reportHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "targetTextHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "issueIds": [
+            "issue.1"
+          ],
+          "allowedSpans": [
+            {
+              "id": "p1.1",
+              "start": 0,
+              "end": 16,
+              "text": "The gate opened."
+            }
+          ],
+          "protectedQuotes": [
+            "A trusted note."
+          ],
+          "budget": {
+            "previousCalls": 2,
+            "maxTotalCalls": 4,
+            "maxRevisionCalls": 1,
+            "maxRecheckCalls": 1
+          },
+          "maxReplacementChars": 1234,
+          "planHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "authorRequest": "Keep the uncertainty."
+        },
+        "originalReport": {
+          "artifactHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "issues": [
+            {
+              "id": "issue.1",
+              "dimension": "causality",
+              "confidence": "suggestion",
+              "quote": "The gate opened.",
+              "start": 0,
+              "end": 16,
+              "paragraph": 1,
+              "reason": "Synthetic initial issue.",
+              "suggestion": "Check the earlier permission."
+            }
+          ],
+          "strengths": [
+            "A clear physical action."
+          ]
+        },
+        "chapterTitle": "An exact title",
+        "candidateText": "They checked the permission.\nA trusted note.",
+        "registeredContext": ""
+      },
+      "hash": "6c657e364114e104fde8f3dabb0102b54177e988eb589eeba85ba1621759dbc5"
+    }
+  ]
+}

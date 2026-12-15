@@ -1,0 +1,3589 @@
+{
+  "schema": "storyforge.i18n.native-validation-integration.v1",
+  "date": "2026-12-13",
+  "baseCommit": "8398d732d775a1efb8175323a904c92bc0e0d9c3",
+  "scope": "372 plain fixed validation/diagnostic strings at 54 existing files. Actual compiler signatures already accepted native text; values, enum lists and machine atom identifiers were excluded. Templates and other pending roles remain in the full task.",
+  "dataOwners": "Existing diagnostics and transient display only. No schema/table migration, Work content/input update, model request, world reference or media owner changes.",
+  "sources": [
+    {
+      "file": "src/lib/agent/character-lifecycle-copilot.ts",
+      "beforeSha256": "b9dcb570351d6ddf28350f373fe2801d48dd58cdb79df59dd6ded498fa824ef8",
+      "afterSha256": "e08872517e17fbad8f65c93d520c1446437fcc4bbdb0b71f3e2cd77530436ede",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_c8ca1b7f79c8b5b8bd5f5053"
+      ],
+      "nativeParameters": [
+        {
+          "line": 382,
+          "key": "/source_c8ca1b7f79c8b5b8bd5f5053",
+          "parameter": "label",
+          "argument": 1,
+          "original": "作者目标"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/benchmark-artifact.ts",
+      "beforeSha256": "81c591e53059f9130fd82c8a471e68a5b10d2f86cb0f02a6c879d93bd72e9488",
+      "afterSha256": "44b80eca24bbb3699c06f26604be41f1cf85511bf8c1c3d1acc02891875ca9bd",
+      "fixedOccurrences": 3,
+      "keys": [
+        "/source_fcc0d81f51095919213873ce",
+        "/source_b10c03f6d04ed054099ac4b8"
+      ],
+      "nativeParameters": [
+        {
+          "line": 37,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 43,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 69,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/context-manifest.ts",
+      "beforeSha256": "55a1520ed625b3f873eb1812a3e47ce0f93572bcbd8353003cbf0d7af18a55fd",
+      "afterSha256": "81e6d94752ad5b7a294d8b9adfd3b1c28831bc9833e5be12e6936f0346c72fb6",
+      "fixedOccurrences": 42,
+      "keys": [
+        "/source_dc495c454d74d5240dd28991",
+        "/source_7d7db45aa1f4c07ef490f513",
+        "/source_6d28ddac4a50d37aa9d4e335",
+        "/source_5a034f87b982a8a66e4f738a",
+        "/source_63c68a8d7df924881b676494",
+        "/source_507e57bc99ddfb163cd1bc8f",
+        "/source_67e435205d773ab6847f23ad",
+        "/source_dacee064c6d6fc70976e7690",
+        "/source_e5dd5a254e80258469a1d04e",
+        "/source_4b14524277683b47b73cb669",
+        "/source_2c37d1dd1b38cbea19e0e302",
+        "/source_043ec5e9538809eaac5275bc",
+        "/source_fcc0d81f51095919213873ce",
+        "/source_b10c03f6d04ed054099ac4b8",
+        "/source_687aa62484dd1adbe92a673a",
+        "/source_5160b3a01e0b49b6a8f3dcf9",
+        "/source_e600980c41bdb72bb327ea14",
+        "/source_02e0ab60b7f4c77c39c89137",
+        "/source_d5691e6a0ea661bdeee604b2",
+        "/source_c77acad876d9ecd54abfb7fd",
+        "/source_89df01e8998beb366002f678",
+        "/source_ecb216c6263b2fb0a5334228",
+        "/source_e0447dcf919619bd4cc3a784",
+        "/source_b887eab805f371c5d2362bcd",
+        "/source_d3c594d11c4bdb64a42e03f9",
+        "/source_37436a45c663e1467cf3c08e",
+        "/source_14fada17372c5f5d39edf4c7",
+        "/source_3e5e35e28ad7c5f18dbdc463",
+        "/source_0d5a5203646bf5381fc10497",
+        "/source_cd8a147c4d047591ffc6a663",
+        "/source_c45f45560f88a284d334d64f",
+        "/source_780c5670a77fc84fdd4909f4",
+        "/source_6113f35d87b925051a9d2255",
+        "/source_32367ab5302e44a8a77a42a2",
+        "/source_c0897eb0291b4d826459a775",
+        "/source_a590bed130783b9464eb5a2b",
+        "/source_78fceff4d6d5f4bd60ea4995",
+        "/source_668762109acbddd285f5c032",
+        "/source_33077b509bc767dbc8888516"
+      ],
+      "nativeParameters": [
+        {
+          "line": 69,
+          "key": "/source_dc495c454d74d5240dd28991",
+          "parameter": "message",
+          "argument": 2,
+          "original": "边界对象不得为空"
+        },
+        {
+          "line": 103,
+          "key": "/source_7d7db45aa1f4c07ef490f513",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 agent-context-compression-v1"
+        },
+        {
+          "line": 120,
+          "key": "/source_6d28ddac4a50d37aa9d4e335",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得超过 requiredAnchorCount"
+        },
+        {
+          "line": 124,
+          "key": "/source_5a034f87b982a8a66e4f738a",
+          "parameter": "message",
+          "argument": 2,
+          "original": "verified 压缩必须完整覆盖锚点且不得声明回退"
+        },
+        {
+          "line": 127,
+          "key": "/source_63c68a8d7df924881b676494",
+          "parameter": "message",
+          "argument": 2,
+          "original": "fallback 压缩必须声明回退类型和失败码"
+        },
+        {
+          "line": 176,
+          "key": "/source_507e57bc99ddfb163cd1bc8f",
+          "parameter": "message",
+          "argument": 2,
+          "original": "included 来源必须绑定实际输入内容哈希"
+        },
+        {
+          "line": 188,
+          "key": "/source_67e435205d773ab6847f23ad",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得小于实际输入 token"
+        },
+        {
+          "line": 191,
+          "key": "/source_dacee064c6d6fc70976e7690",
+          "parameter": "message",
+          "argument": 2,
+          "original": "full 来源的原始 token 必须等于实际输入 token"
+        },
+        {
+          "line": 194,
+          "key": "/source_e5dd5a254e80258469a1d04e",
+          "parameter": "message",
+          "argument": 2,
+          "original": "truncated 来源必须证明原始 token 大于实际输入 token"
+        },
+        {
+          "line": 200,
+          "key": "/source_4b14524277683b47b73cb669",
+          "parameter": "message",
+          "argument": 2,
+          "original": "compressed 来源必须绑定已验证压缩证据"
+        },
+        {
+          "line": 202,
+          "key": "/source_2c37d1dd1b38cbea19e0e302",
+          "parameter": "message",
+          "argument": 2,
+          "original": "已验证压缩的实际 delivery 必须为 compressed"
+        },
+        {
+          "line": 209,
+          "key": "/source_043ec5e9538809eaac5275bc",
+          "parameter": "message",
+          "argument": 2,
+          "original": "压缩回退与实际 delivery 不一致"
+        },
+        {
+          "line": 239,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 247,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 291,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 518,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 569,
+          "key": "/source_687aa62484dd1adbe92a673a",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 RetrievalTraceV1"
+        },
+        {
+          "line": 577,
+          "key": "/source_5160b3a01e0b49b6a8f3dcf9",
+          "parameter": "message",
+          "argument": 2,
+          "original": "与 retrieval decisions 不一致"
+        },
+        {
+          "line": 620,
+          "key": "/source_e600980c41bdb72bb327ea14",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 ContextSufficiencyReportV1"
+        },
+        {
+          "line": 642,
+          "key": "/source_02e0ab60b7f4c77c39c89137",
+          "parameter": "message",
+          "argument": 2,
+          "original": "artifact role 必须与 exact artifact kind 一致"
+        },
+        {
+          "line": 654,
+          "key": "/source_d5691e6a0ea661bdeee604b2",
+          "parameter": "message",
+          "argument": 2,
+          "original": "tool-result 必须声明 toolName/callIndex"
+        },
+        {
+          "line": 661,
+          "key": "/source_c77acad876d9ecd54abfb7fd",
+          "parameter": "message",
+          "argument": 2,
+          "original": "source-snapshot 必须声明 sourceKey/resourceKey、sourceContentHash 与 sourceRefsHash"
+        },
+        {
+          "line": 664,
+          "key": "/source_89df01e8998beb366002f678",
+          "parameter": "message",
+          "argument": 2,
+          "original": "tool-result 不得声明 sourceContentHash/sourceRefsHash"
+        },
+        {
+          "line": 741,
+          "key": "/source_ecb216c6263b2fb0a5334228",
+          "parameter": "message",
+          "argument": 2,
+          "original": "final Manifest 需要已停止且可验签的充分性报告"
+        },
+        {
+          "line": 745,
+          "key": "/source_e0447dcf919619bd4cc3a784",
+          "parameter": "message",
+          "argument": 2,
+          "original": "硬证据义务未满足，不能形成 final Manifest"
+        },
+        {
+          "line": 773,
+          "key": "/source_b887eab805f371c5d2362bcd",
+          "parameter": "message",
+          "argument": 2,
+          "original": "同一资源不得同时 selected 和 omitted"
+        },
+        {
+          "line": 806,
+          "key": "/source_d3c594d11c4bdb64a42e03f9",
+          "parameter": "message",
+          "argument": 2,
+          "original": "packet/request/response artifact link 不一致"
+        },
+        {
+          "line": 840,
+          "key": "/source_37436a45c663e1467cf3c08e",
+          "parameter": "message",
+          "argument": 2,
+          "original": "ContextManifestV2 完整性校验失败"
+        },
+        {
+          "line": 855,
+          "key": "/source_14fada17372c5f5d39edf4c7",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是 SHA-256 hash"
+        },
+        {
+          "line": 858,
+          "key": "/source_3e5e35e28ad7c5f18dbdc463",
+          "parameter": "message",
+          "argument": 2,
+          "original": "selectorPolicyId/catalogVersion 不得为空"
+        },
+        {
+          "line": 863,
+          "key": "/source_0d5a5203646bf5381fc10497",
+          "parameter": "message",
+          "argument": 2,
+          "original": "trace selectorPolicyId 与 Manifest 不一致"
+        },
+        {
+          "line": 866,
+          "key": "/source_cd8a147c4d047591ffc6a663",
+          "parameter": "message",
+          "argument": 2,
+          "original": "trace catalogVersion 与 Manifest 不一致"
+        },
+        {
+          "line": 871,
+          "key": "/source_c45f45560f88a284d334d64f",
+          "parameter": "message",
+          "argument": 2,
+          "original": "充分性报告 hash 不匹配"
+        },
+        {
+          "line": 875,
+          "key": "/source_780c5670a77fc84fdd4909f4",
+          "parameter": "message",
+          "argument": 2,
+          "original": "Retrieval Trace hash 不匹配"
+        },
+        {
+          "line": 889,
+          "key": "/source_6113f35d87b925051a9d2255",
+          "parameter": "message",
+          "argument": 2,
+          "original": "working context generation 非法"
+        },
+        {
+          "line": 937,
+          "key": "/source_32367ab5302e44a8a77a42a2",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 ContextManifestV3"
+        },
+        {
+          "line": 942,
+          "key": "/source_c0897eb0291b4d826459a775",
+          "parameter": "message",
+          "argument": 2,
+          "original": "World/Work 身份混用"
+        },
+        {
+          "line": 960,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 1011,
+          "key": "/source_a590bed130783b9464eb5a2b",
+          "parameter": "message",
+          "argument": 2,
+          "original": "Workspace/Work 稳定身份非法"
+        },
+        {
+          "line": 1014,
+          "key": "/source_78fceff4d6d5f4bd60ea4995",
+          "parameter": "message",
+          "argument": 2,
+          "original": "V3 source token 合计不匹配"
+        },
+        {
+          "line": 1017,
+          "key": "/source_668762109acbddd285f5c032",
+          "parameter": "message",
+          "argument": 2,
+          "original": "promptHash 必须精确指向 rendered-request artifact"
+        },
+        {
+          "line": 1020,
+          "key": "/source_33077b509bc767dbc8888516",
+          "parameter": "message",
+          "argument": 2,
+          "original": "selectorPolicyId 不一致"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/contract-portability.ts",
+      "beforeSha256": "b1738b40b3706450ac81dbe4e9ac4fe96013e1524db16e8e6247b176c17e05c6",
+      "afterSha256": "3a1f9fed72641ae4dcb3fd6774bfc9d6444f6af4120a3f72c063291ba512d712",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_6e095a0a97f4cbfc7403e13f"
+      ],
+      "nativeParameters": [
+        {
+          "line": 24,
+          "key": "/source_6e095a0a97f4cbfc7403e13f",
+          "parameter": "message",
+          "argument": 0,
+          "original": "contractJson 无法解析"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/contract.ts",
+      "beforeSha256": "0ff4c84e57499805d3a261a166b8706c79ad9531bf4bf089a530d5d7f6c9f04f",
+      "afterSha256": "65a8d81ee7ec8a94967c1efa1384b6335785a7ef71c2fd530634bc719b0ca967",
+      "fixedOccurrences": 41,
+      "keys": [
+        "/source_1aef068f3075d13d9f8c6652",
+        "/source_d7a5283616010aaacb40d863",
+        "/source_bbb6224eafd6d24410acfd42",
+        "/source_b10c03f6d04ed054099ac4b8",
+        "/source_2eef27198fadd35b74003c05",
+        "/source_195575eb1bce30dc012c0d86",
+        "/source_edecdee40d0da909cc588d4e",
+        "/source_5f89031f16654784d028fa8e",
+        "/source_fcc0d81f51095919213873ce",
+        "/source_640382c3a3d4b4239b256175",
+        "/source_68b5326a083b7d9745d18b20",
+        "/source_9ea438fb3b8d1c95014f7d52",
+        "/source_918a37e9a5f1f39e53ca7beb",
+        "/source_ff77a5c204ec6972c3dda463",
+        "/source_ee2b784163a3bef2a9be44b5",
+        "/source_7a914db311ddbdf99b6c14a9",
+        "/source_da9d766e63784e2d2eb7dcb6",
+        "/source_c623c048ef9252f89cdc863f",
+        "/source_0c17a361ef67421859456e3d",
+        "/source_fc900a8b50f99d2c325f0167",
+        "/source_b66d1c8bd83f9187d0c7d19a",
+        "/source_54f97dc0681dfda3f77d4986",
+        "/source_d9600f4ff145f35920f6d10a",
+        "/source_fff125fe9556fd2331e3380f",
+        "/source_d490c9f2ebcaff32d6a87ca1",
+        "/source_7d5057ea274b2086ca581970",
+        "/source_7403bdfd264e5b3daa2a88a2",
+        "/source_09d104ab53383bc4edbec64f",
+        "/source_5d8e7574560f9aadcd570ebd",
+        "/source_96ad831f07fbbd541543a927",
+        "/source_ab4e3595efbe4c6ceaf6c314",
+        "/source_65c8e7c0ca5f46ae73e4cb5d",
+        "/source_2ac4ab7d103d67ecc053e609"
+      ],
+      "nativeParameters": [
+        {
+          "line": 85,
+          "key": "/source_1aef068f3075d13d9f8c6652",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得包含重复 ID"
+        },
+        {
+          "line": 113,
+          "key": "/source_d7a5283616010aaacb40d863",
+          "parameter": "message",
+          "argument": 2,
+          "original": "mode=none 时不得声明可写字段"
+        },
+        {
+          "line": 116,
+          "key": "/source_bbb6224eafd6d24410acfd42",
+          "parameter": "message",
+          "argument": 2,
+          "original": "可写目标必须声明至少一个字段"
+        },
+        {
+          "line": 149,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 175,
+          "key": "/source_2eef27198fadd35b74003c05",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 execution binding v1 / Skill v1"
+        },
+        {
+          "line": 195,
+          "key": "/source_195575eb1bce30dc012c0d86",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 v1"
+        },
+        {
+          "line": 197,
+          "key": "/source_edecdee40d0da909cc588d4e",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是 system 或 user"
+        },
+        {
+          "line": 218,
+          "key": "/source_195575eb1bce30dc012c0d86",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 v1"
+        },
+        {
+          "line": 266,
+          "key": "/source_5f89031f16654784d028fa8e",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 execution binding v2 / Skill snapshot v2"
+        },
+        {
+          "line": 380,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 399,
+          "key": "/source_640382c3a3d4b4239b256175",
+          "parameter": "message",
+          "argument": 2,
+          "original": "ownership 与 lineage 互斥"
+        },
+        {
+          "line": 414,
+          "key": "/source_68b5326a083b7d9745d18b20",
+          "parameter": "message",
+          "argument": 2,
+          "original": "World 作者合同不能混入作品章节、大纲、实例或 Build"
+        },
+        {
+          "line": 451,
+          "key": "/source_9ea438fb3b8d1c95014f7d52",
+          "parameter": "message",
+          "argument": 2,
+          "original": "runtime 与 productProduction 运行边界互斥"
+        },
+        {
+          "line": 467,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 480,
+          "key": "/source_918a37e9a5f1f39e53ca7beb",
+          "parameter": "message",
+          "argument": 2,
+          "original": "零模型工具运行不得授予上下文、正式写回或模型执行绑定"
+        },
+        {
+          "line": 486,
+          "key": "/source_ff77a5c204ec6972c3dda463",
+          "parameter": "message",
+          "argument": 2,
+          "original": "存在字段时不得为空"
+        },
+        {
+          "line": 493,
+          "key": "/source_ee2b784163a3bef2a9be44b5",
+          "parameter": "message",
+          "argument": 2,
+          "original": "当前 RunContract 必须冻结 runtimeBindingHash 或 executionBindings"
+        },
+        {
+          "line": 510,
+          "key": "/source_7a914db311ddbdf99b6c14a9",
+          "parameter": "message",
+          "argument": 2,
+          "original": "存在策略时必须启用 join 回执"
+        },
+        {
+          "line": 539,
+          "key": "/source_da9d766e63784e2d2eb7dcb6",
+          "parameter": "message",
+          "argument": 2,
+          "original": "存在策略时必须启用语义终验 join"
+        },
+        {
+          "line": 549,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 565,
+          "key": "/source_c623c048ef9252f89cdc863f",
+          "parameter": "message",
+          "argument": 2,
+          "original": "语义终验 join 必须建立在候选确定性回执策略之上"
+        },
+        {
+          "line": 580,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 589,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 652,
+          "key": "/source_0c17a361ef67421859456e3d",
+          "parameter": "message",
+          "argument": 2,
+          "original": "服务容量策略仅用于已登记的拆书任务"
+        },
+        {
+          "line": 663,
+          "key": "/source_fc900a8b50f99d2c325f0167",
+          "parameter": "message",
+          "argument": 2,
+          "original": "拆书服务容量策略不扩张工具或正式写回权限"
+        },
+        {
+          "line": 668,
+          "key": "/source_b66d1c8bd83f9187d0c7d19a",
+          "parameter": "message",
+          "argument": 2,
+          "original": "服务容量任务不得携带应用层固定额度"
+        },
+        {
+          "line": 673,
+          "key": "/source_54f97dc0681dfda3f77d4986",
+          "parameter": "message",
+          "argument": 2,
+          "original": "只能为 true"
+        },
+        {
+          "line": 677,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 682,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 685,
+          "key": "/source_d9600f4ff145f35920f6d10a",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须包含 terminal verifier"
+        },
+        {
+          "line": 713,
+          "key": "/source_fff125fe9556fd2331e3380f",
+          "parameter": "message",
+          "argument": 2,
+          "original": "只读任务的写集合必须为空"
+        },
+        {
+          "line": 854,
+          "key": "/source_d490c9f2ebcaff32d6a87ca1",
+          "parameter": "message",
+          "argument": 2,
+          "original": "V2 正式契约必须包含 Skill 派生绑定"
+        },
+        {
+          "line": 867,
+          "key": "/source_7d5057ea274b2086ca581970",
+          "parameter": "message",
+          "argument": 2,
+          "original": "完整请求预算必须绑定准确新Skill和plan，不能混入旧服务模式"
+        },
+        {
+          "line": 871,
+          "key": "/source_7403bdfd264e5b3daa2a88a2",
+          "parameter": "message",
+          "argument": 2,
+          "original": "完整请求绑定缺少同一plan预算语义"
+        },
+        {
+          "line": 881,
+          "key": "/source_09d104ab53383bc4edbec64f",
+          "parameter": "message",
+          "argument": 2,
+          "original": "V2 Run permissions 必须等于所有 Skill binding 的实际来源并集"
+        },
+        {
+          "line": 890,
+          "key": "/source_5d8e7574560f9aadcd570ebd",
+          "parameter": "message",
+          "argument": 2,
+          "original": "V2 Run permissions 必须等于所有 Skill binding 的实际写目标并集"
+        },
+        {
+          "line": 895,
+          "key": "/source_96ad831f07fbbd541543a927",
+          "parameter": "message",
+          "argument": 2,
+          "original": "服务容量策略仅用于已登记拆书 Skill"
+        },
+        {
+          "line": 929,
+          "key": "/source_ab4e3595efbe4c6ceaf6c314",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1、2 或 3"
+        },
+        {
+          "line": 955,
+          "key": "/source_ab4e3595efbe4c6ceaf6c314",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1、2 或 3"
+        },
+        {
+          "line": 964,
+          "key": "/source_65c8e7c0ca5f46ae73e4cb5d",
+          "parameter": "message",
+          "argument": 2,
+          "original": "预算分派版本无效"
+        },
+        {
+          "line": 970,
+          "key": "/source_2ac4ab7d103d67ecc053e609",
+          "parameter": "message",
+          "argument": 2,
+          "original": "缺少明确作者消费约束身份"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/event-schema.ts",
+      "beforeSha256": "cb309dfa2514bce75cfdbc0e5c59ca57206e5a34bb0d3364e97669dd3ae5c364",
+      "afterSha256": "a6a27a7d6c2d1fc28df123b0e175ab869782caffce3a775a2e1f9f7308c07335",
+      "fixedOccurrences": 11,
+      "keys": [
+        "/source_ae5e724920f8c0420760a932",
+        "/source_9a9f8e9a146f90c562e716f5",
+        "/source_a83b110bfcafa221dfee50c7",
+        "/source_1a4623c72471319d47500c2b",
+        "/source_9798a411f07784db2bacc322",
+        "/source_557d93cda8168bbcaa754cb3",
+        "/source_796d270d56dae7bfe1aec768",
+        "/source_ee781a2ae3fc0d5515070606",
+        "/source_7f3e898a9ecff357a7ba7f35",
+        "/source_b10c03f6d04ed054099ac4b8",
+        "/source_fcc0d81f51095919213873ce"
+      ],
+      "nativeParameters": [
+        {
+          "line": 240,
+          "key": "/source_ae5e724920f8c0420760a932",
+          "parameter": "message",
+          "argument": 2,
+          "original": "stepId 与 attempt 必须同时出现或同时省略"
+        },
+        {
+          "line": 365,
+          "key": "/source_9a9f8e9a146f90c562e716f5",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得重复"
+        },
+        {
+          "line": 370,
+          "key": "/source_a83b110bfcafa221dfee50c7",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得早于 baseSequence"
+        },
+        {
+          "line": 417,
+          "key": "/source_1a4623c72471319d47500c2b",
+          "parameter": "message",
+          "argument": 2,
+          "original": "作者复核元数据必须同时包含 reviewItemId、reviewDecision 和 note"
+        },
+        {
+          "line": 424,
+          "key": "/source_9798a411f07784db2bacc322",
+          "parameter": "message",
+          "argument": 2,
+          "original": "作者复核元数据只能附加到 adopt 确认事件"
+        },
+        {
+          "line": 434,
+          "key": "/source_557d93cda8168bbcaa754cb3",
+          "parameter": "message",
+          "argument": 2,
+          "original": "长度不得少于 2"
+        },
+        {
+          "line": 510,
+          "key": "/source_796d270d56dae7bfe1aec768",
+          "parameter": "message",
+          "argument": 2,
+          "original": "最多允许 512 项"
+        },
+        {
+          "line": 549,
+          "key": "/source_ee781a2ae3fc0d5515070606",
+          "parameter": "message",
+          "argument": 2,
+          "original": "Harness 终态不会自动写盘，必须记录为 true"
+        },
+        {
+          "line": 556,
+          "key": "/source_7f3e898a9ecff357a7ba7f35",
+          "parameter": "message",
+          "argument": 2,
+          "original": "settled 必须带 terminal receipt"
+        },
+        {
+          "line": 567,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 656,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/ledger-portability.ts",
+      "beforeSha256": "c8c57f3c11c3fad0639194e698372b37b455897dda3c62a6cb553d264bb14f08",
+      "afterSha256": "120e9df97c0a2f8b8dfb755f4851de929092d959dd2dd43e8a0343ac7d432104",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_71cce309b8722f05f8c7bc40"
+      ],
+      "nativeParameters": [
+        {
+          "line": 50,
+          "key": "/source_71cce309b8722f05f8c7bc40",
+          "parameter": "message",
+          "argument": 0,
+          "original": "事件 payloadJson 无法解析"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/schema-utils.ts",
+      "beforeSha256": "64c37436553ee249919a1667926f3cc14821fab164381fb11492f804039359c8",
+      "afterSha256": "83cddc8931df1ebfa2cf2e0f5ae6ea2df22a0a3f411163aa8cd8c4218a00011f",
+      "fixedOccurrences": 10,
+      "keys": [
+        "/source_abde4d5b390c23f8b644249e",
+        "/source_0b9b8cf05cc0aa912843b45b",
+        "/source_cad81bac403aefe4899ce4e6",
+        "/source_ab4c035c52656d354bc6f7cf",
+        "/source_239ce754669c97c218de3317",
+        "/source_8450715bcaf8c20f3b48222b",
+        "/source_e6588fea622ea941c1b0153a",
+        "/source_7600d761fbb0689648d2c039",
+        "/source_38645cfec507def47650bba5",
+        "/source_cd04be5f5c5886b9d84219f1"
+      ],
+      "nativeParameters": [
+        {
+          "line": 22,
+          "key": "/source_abde4d5b390c23f8b644249e",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是对象"
+        },
+        {
+          "line": 35,
+          "key": "/source_0b9b8cf05cc0aa912843b45b",
+          "parameter": "message",
+          "argument": 2,
+          "original": "未知字段"
+        },
+        {
+          "line": 38,
+          "key": "/source_cad81bac403aefe4899ce4e6",
+          "parameter": "message",
+          "argument": 2,
+          "original": "缺少必填字段"
+        },
+        {
+          "line": 43,
+          "key": "/source_ab4c035c52656d354bc6f7cf",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是非空字符串"
+        },
+        {
+          "line": 52,
+          "key": "/source_239ce754669c97c218de3317",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是布尔值"
+        },
+        {
+          "line": 70,
+          "key": "/source_8450715bcaf8c20f3b48222b",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是非负有限数字"
+        },
+        {
+          "line": 87,
+          "key": "/source_e6588fea622ea941c1b0153a",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是数组"
+        },
+        {
+          "line": 92,
+          "key": "/source_7600d761fbb0689648d2c039",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得包含重复值"
+        },
+        {
+          "line": 97,
+          "key": "/source_38645cfec507def47650bba5",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是 64 位小写 SHA-256"
+        },
+        {
+          "line": 117,
+          "key": "/source_cd04be5f5c5886b9d84219f1",
+          "parameter": "message",
+          "argument": 2,
+          "original": "节点生产关联必须包含完整原节点、版本、attempt 和可空父定位"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/verification-receipt.ts",
+      "beforeSha256": "c6459606c9b94b63921797d5ee2b2554d141544a60d8e5a5b2bb3324071f9b3a",
+      "afterSha256": "51564abe5b74ddc176006be4596d791f53e3909e6785cfe872ec2b02820f6748",
+      "fixedOccurrences": 11,
+      "keys": [
+        "/source_b10c03f6d04ed054099ac4b8",
+        "/source_fcc0d81f51095919213873ce",
+        "/source_1aef068f3075d13d9f8c6652",
+        "/source_87b80df3a1b5a2694849ecfc",
+        "/source_29f91ce36bf140bbd3d229a3",
+        "/source_e9936346f37e107ca5390269"
+      ],
+      "nativeParameters": [
+        {
+          "line": 37,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 48,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 78,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 83,
+          "key": "/source_1aef068f3075d13d9f8c6652",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得包含重复 ID"
+        },
+        {
+          "line": 87,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 90,
+          "key": "/source_87b80df3a1b5a2694849ecfc",
+          "parameter": "message",
+          "argument": 2,
+          "original": "accepted receipt 不得包含 failed 验收项"
+        },
+        {
+          "line": 136,
+          "key": "/source_29f91ce36bf140bbd3d229a3",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅零模型、零上下文、零候选/采用的确定性提交可使用此回执"
+        },
+        {
+          "line": 165,
+          "key": "/source_e9936346f37e107ca5390269",
+          "parameter": "message",
+          "argument": 2,
+          "original": "零模型合同必须与当前回执的原合同 hash 一致"
+        },
+        {
+          "line": 194,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 199,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 203,
+          "key": "/source_87b80df3a1b5a2694849ecfc",
+          "parameter": "message",
+          "argument": 2,
+          "original": "accepted receipt 不得包含 failed 验收项"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/worldview-field-v2-durable.ts",
+      "beforeSha256": "66c5e5a3159d00beb564262f1c0a9ada56f4d1a1ed3a9595f1a009e495ee6158",
+      "afterSha256": "ad4bd5bcbfe5f441f4b0dbafae2f02212e9bbd6fa7644c4d9e7b24d9a45d84c6",
+      "fixedOccurrences": 10,
+      "keys": [
+        "/source_6a67bdc91b847d3fca73dbdf",
+        "/source_b61aa6ac3488fb93ca3f08d5",
+        "/source_a073bbb14d888e53f36c6a37",
+        "/source_3eae92d408f8341808d6215b",
+        "/source_47a32e6d6f41524efc02dd14",
+        "/source_be9ae2291d97b23a54a0b5af",
+        "/source_0028468814f145632ac77962",
+        "/source_677dd519039a8c194146eb57",
+        "/source_60116d516280ef2cdbffbe23",
+        "/source_06721f63a9b57eb759a6dfde"
+      ],
+      "nativeParameters": [
+        {
+          "line": 157,
+          "key": "/source_6a67bdc91b847d3fca73dbdf",
+          "parameter": "label",
+          "argument": 2,
+          "original": "worldview checkpoint"
+        },
+        {
+          "line": 160,
+          "key": "/source_b61aa6ac3488fb93ca3f08d5",
+          "parameter": "label",
+          "argument": 2,
+          "original": "worldview state"
+        },
+        {
+          "line": 166,
+          "key": "/source_a073bbb14d888e53f36c6a37",
+          "parameter": "label",
+          "argument": 2,
+          "original": "worldview selected state"
+        },
+        {
+          "line": 201,
+          "key": "/source_3eae92d408f8341808d6215b",
+          "parameter": "label",
+          "argument": 2,
+          "original": "worldview round"
+        },
+        {
+          "line": 226,
+          "key": "/source_47a32e6d6f41524efc02dd14",
+          "parameter": "label",
+          "argument": 2,
+          "original": "worldview raw"
+        },
+        {
+          "line": 621,
+          "key": "/source_be9ae2291d97b23a54a0b5af",
+          "parameter": "label",
+          "argument": 2,
+          "original": "worldview candidate payload"
+        },
+        {
+          "line": 623,
+          "key": "/source_0028468814f145632ac77962",
+          "parameter": "label",
+          "argument": 2,
+          "original": "worldview candidate metadata"
+        },
+        {
+          "line": 857,
+          "key": "/source_677dd519039a8c194146eb57",
+          "parameter": "label",
+          "argument": 2,
+          "original": "worldview full baseline"
+        },
+        {
+          "line": 1043,
+          "key": "/source_60116d516280ef2cdbffbe23",
+          "parameter": "label",
+          "argument": 2,
+          "original": "worldview public call"
+        },
+        {
+          "line": 1070,
+          "key": "/source_06721f63a9b57eb759a6dfde",
+          "parameter": "label",
+          "argument": 2,
+          "original": "worldview public delta"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/client.ts",
+      "beforeSha256": "39792ff05f2127f5cadfa86e1b7921b551c4932971a5b07e4b24a4f50002fab4",
+      "afterSha256": "b93097519803e8d4c430063ebe2b9651ea6f8fcd10e42a6b4f575d28b079a75d",
+      "fixedOccurrences": 5,
+      "keys": [
+        "/source_c9b91c0006d7f968c326b088",
+        "/source_e6e58a901c665ec199b9d2bf",
+        "/source_30be41f6e85925bb171ce44b",
+        "/source_68ddf113f145401470d3347b",
+        "/source_854e186e3ebdc926bdee48a7"
+      ],
+      "nativeParameters": [
+        {
+          "line": 364,
+          "key": "/source_c9b91c0006d7f968c326b088",
+          "parameter": "message",
+          "argument": 0,
+          "original": "Codex 本机连接目前只支持文本；图片审查请选择支持图片的 API 提供商。"
+        },
+        {
+          "line": 603,
+          "key": "/source_e6e58a901c665ec199b9d2bf",
+          "parameter": "message",
+          "argument": 0,
+          "original": "Codex 连接不支持原生 tool_calls；请使用 StoryForge 文本 Agent 协议。"
+        },
+        {
+          "line": 608,
+          "key": "/source_30be41f6e85925bb171ce44b",
+          "parameter": "message",
+          "argument": 0,
+          "original": "Codex 没有返回有效 JSON 对象；保留请求记录，未自动重发。"
+        },
+        {
+          "line": 692,
+          "key": "/source_68ddf113f145401470d3347b",
+          "parameter": "message",
+          "argument": 0,
+          "original": "Codex 订阅暂不支持当前带 API 金额统计的模型评测；请显式选择 API 评测预设。"
+        },
+        {
+          "line": 707,
+          "key": "/source_854e186e3ebdc926bdee48a7",
+          "parameter": "message",
+          "argument": 0,
+          "original": "Codex 连接失败"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/context-gateway/world-query-client.ts",
+      "beforeSha256": "f20d1386f46ae3d435e21b559436b6047437d83222d7edd8dd7d3c093f58aaab",
+      "afterSha256": "45c92e262f986f1acdafbd879dadcfa087c53968cf6717568f6a15a6c6b9df7f",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_d908b1bc046dc0faf1175347"
+      ],
+      "nativeParameters": [
+        {
+          "line": 7,
+          "key": "/source_d908b1bc046dc0faf1175347",
+          "parameter": "message",
+          "argument": 1,
+          "original": "当前注册来源不支持叙事查询"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/context-gateway/world-query-evaluator.ts",
+      "beforeSha256": "36cd6886c392cfb6914cd656d15ed1c78fa87bda4d7277dda73db408907d536c",
+      "afterSha256": "806cd1a4bc35e53118d7f461e4bfd7badd70e1e8774b7937a8f77c0494ac4463",
+      "fixedOccurrences": 14,
+      "keys": [
+        "/source_b1d042d12410392662adf3ff",
+        "/source_f35f689ec29d3260ca078448",
+        "/source_43fd1c4755cc516af3a373c8",
+        "/source_197f0e1fa1fc10e9b0451bf7",
+        "/source_479f08ee2748bad993b48a62",
+        "/source_ea4fd90183fc11d6855d8de5",
+        "/source_032adfc585bfd6c3a3666dd4",
+        "/source_e81dcbcfaf295f9acd7e7b65",
+        "/source_6520089d545c6394904aa0e3",
+        "/source_71324a2fee826328b6d07700",
+        "/source_af5636335ef4a27e3bad1eb7",
+        "/source_fb0f84b2472225159a4aae3b"
+      ],
+      "nativeParameters": [
+        {
+          "line": 31,
+          "key": "/source_b1d042d12410392662adf3ff",
+          "parameter": "message",
+          "argument": 1,
+          "original": "产品定向目录不能作为正式生产原文授权"
+        },
+        {
+          "line": 36,
+          "key": "/source_f35f689ec29d3260ca078448",
+          "parameter": "message",
+          "argument": 1,
+          "original": "请求的版本、视角或用途不可用"
+        },
+        {
+          "line": 39,
+          "key": "/source_43fd1c4755cc516af3a373c8",
+          "parameter": "message",
+          "argument": 1,
+          "original": "冻结来源身份不一致"
+        },
+        {
+          "line": 41,
+          "key": "/source_197f0e1fa1fc10e9b0451bf7",
+          "parameter": "message",
+          "argument": 1,
+          "original": "查询超过冻结读取授权预算"
+        },
+        {
+          "line": 43,
+          "key": "/source_f35f689ec29d3260ca078448",
+          "parameter": "message",
+          "argument": 1,
+          "original": "请求的版本、视角或用途不可用"
+        },
+        {
+          "line": 54,
+          "key": "/source_479f08ee2748bad993b48a62",
+          "parameter": "message",
+          "argument": 1,
+          "original": "查询游标与版本、条件、授权或预算不一致"
+        },
+        {
+          "line": 94,
+          "key": "/source_ea4fd90183fc11d6855d8de5",
+          "parameter": "message",
+          "argument": 1,
+          "original": "查询索引与冻结引用不一致"
+        },
+        {
+          "line": 96,
+          "key": "/source_032adfc585bfd6c3a3666dd4",
+          "parameter": "message",
+          "argument": 1,
+          "original": "查询索引未闭合"
+        },
+        {
+          "line": 158,
+          "key": "/source_e81dcbcfaf295f9acd7e7b65",
+          "parameter": "message",
+          "argument": 1,
+          "original": "请求的角色视角不可用"
+        },
+        {
+          "line": 162,
+          "key": "/source_6520089d545c6394904aa0e3",
+          "parameter": "message",
+          "argument": 1,
+          "original": "请求的资源身份不可用"
+        },
+        {
+          "line": 167,
+          "key": "/source_6520089d545c6394904aa0e3",
+          "parameter": "message",
+          "argument": 1,
+          "original": "请求的资源身份不可用"
+        },
+        {
+          "line": 180,
+          "key": "/source_71324a2fee826328b6d07700",
+          "parameter": "message",
+          "argument": 1,
+          "original": "冻结证据不完整"
+        },
+        {
+          "line": 184,
+          "key": "/source_af5636335ef4a27e3bad1eb7",
+          "parameter": "message",
+          "argument": 1,
+          "original": "冻结证据范围无效"
+        },
+        {
+          "line": 262,
+          "key": "/source_fb0f84b2472225159a4aae3b",
+          "parameter": "message",
+          "argument": 1,
+          "original": "查询游标超出可读取集合"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/context-gateway/world-query-source-titles.ts",
+      "beforeSha256": "12e2f983193323d25975237935ce71c12546272e993dc33264da269d0faac061",
+      "afterSha256": "a4648aff0637c41b080254fad4f238d698584cd0339b1ceea1a1bad6e68905ff",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_846e999a83220a915c0ec539"
+      ],
+      "nativeParameters": [
+        {
+          "line": 22,
+          "key": "/source_846e999a83220a915c0ec539",
+          "parameter": "message",
+          "argument": 1,
+          "original": "冻结来源的目录身份重复"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/context-gateway/world-query-time.ts",
+      "beforeSha256": "7d063ea9d0163a62acb165ed5d1cf3e98d21647cb2104f15c1e3b57cc61ad3bf",
+      "afterSha256": "5a239fb565d7f8e1434830739c29042d98e1c8deb1b36dfd2d7d750dd3fc659f",
+      "fixedOccurrences": 3,
+      "keys": [
+        "/source_5c9f9734196c02c06cc33589",
+        "/source_7f7d1624a48b307c17d24b1e"
+      ],
+      "nativeParameters": [
+        {
+          "line": 10,
+          "key": "/source_5c9f9734196c02c06cc33589",
+          "parameter": "message",
+          "argument": 1,
+          "original": "查询序列或位置不可用"
+        },
+        {
+          "line": 24,
+          "key": "/source_7f7d1624a48b307c17d24b1e",
+          "parameter": "message",
+          "argument": 1,
+          "original": "查询区间倒置"
+        },
+        {
+          "line": 59,
+          "key": "/source_7f7d1624a48b307c17d24b1e",
+          "parameter": "message",
+          "argument": 1,
+          "original": "查询区间倒置"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/context-gateway/world-release-query-provider.ts",
+      "beforeSha256": "7224ea70b476bb0515a1adf24ac7842f649c87e2731a106502aaacb7a88dc59c",
+      "afterSha256": "2bf32a7050d437b27f9dfece425c4ad34229b2404a52293b8afe83076c0837c9",
+      "fixedOccurrences": 24,
+      "keys": [
+        "/source_0b6dc32b215cd4bab1dc8a7a",
+        "/source_7b99f89996d19e5b429ed5c2",
+        "/source_c9a781e6988e99f3934d1bad",
+        "/source_43e670aa4fadd46187328272",
+        "/source_a08a68966c36452de867775b",
+        "/source_6520089d545c6394904aa0e3",
+        "/source_135fa0842f88c013f90d49b0",
+        "/source_d7eb5a11628b0d47df67642a",
+        "/source_546fd2436aaf57d8011afc87",
+        "/source_536ab5e040106f04f2031b6e",
+        "/source_7d5463e543197d0148b79216",
+        "/source_dd59db2427ea23147361bc7c",
+        "/source_f67e4d65f3a3fce79b88cf46",
+        "/source_2869c858907a131d652bac62",
+        "/source_0d099ab659a41c88e2264711",
+        "/source_0737299c6b24f300b65cf7df",
+        "/source_c45bfc1b205074684eaaa9a1",
+        "/source_d83531d2176033da8cc1bc87",
+        "/source_90c5d8413f6cd204c2bf450e",
+        "/source_960ecbbdc1d38bfb6c4ced12",
+        "/source_f70084e7f85a597cc2315e00",
+        "/source_2b764a03c82119a2f8c533c6",
+        "/source_80e5627ebea0824b405d7382"
+      ],
+      "nativeParameters": [
+        {
+          "line": 43,
+          "key": "/source_0b6dc32b215cd4bab1dc8a7a",
+          "parameter": "message",
+          "argument": 1,
+          "original": "读取授权不存在或已失效"
+        },
+        {
+          "line": 46,
+          "key": "/source_7b99f89996d19e5b429ed5c2",
+          "parameter": "message",
+          "argument": 1,
+          "original": "读取作用域不匹配"
+        },
+        {
+          "line": 51,
+          "key": "/source_c9a781e6988e99f3934d1bad",
+          "parameter": "message",
+          "argument": 1,
+          "original": "冻结世界版本已变化或删除，请重新打开"
+        },
+        {
+          "line": 52,
+          "key": "/source_0b6dc32b215cd4bab1dc8a7a",
+          "parameter": "message",
+          "argument": 1,
+          "original": "读取授权不存在或已失效"
+        },
+        {
+          "line": 106,
+          "key": "/source_43e670aa4fadd46187328272",
+          "parameter": "message",
+          "argument": 1,
+          "original": "原文证据在当前授权下不完整"
+        },
+        {
+          "line": 112,
+          "key": "/source_a08a68966c36452de867775b",
+          "parameter": "message",
+          "argument": 1,
+          "original": "资源依赖在当前授权下不完整"
+        },
+        {
+          "line": 146,
+          "key": "/source_6520089d545c6394904aa0e3",
+          "parameter": "message",
+          "argument": 1,
+          "original": "请求的资源身份不可用"
+        },
+        {
+          "line": 152,
+          "key": "/source_135fa0842f88c013f90d49b0",
+          "parameter": "message",
+          "argument": 1,
+          "original": "资源或完整证据在当前授权下不可用"
+        },
+        {
+          "line": 156,
+          "key": "/source_d7eb5a11628b0d47df67642a",
+          "parameter": "message",
+          "argument": 1,
+          "original": "读取预算无效"
+        },
+        {
+          "line": 167,
+          "key": "/source_546fd2436aaf57d8011afc87",
+          "parameter": "message",
+          "argument": 1,
+          "original": "运行期不能申请作者授权"
+        },
+        {
+          "line": 169,
+          "key": "/source_536ab5e040106f04f2031b6e",
+          "parameter": "message",
+          "argument": 1,
+          "original": "此世界版本没有可查询的叙事索引"
+        },
+        {
+          "line": 211,
+          "key": "/source_7d5463e543197d0148b79216",
+          "parameter": "message",
+          "argument": 1,
+          "original": "此产品尚未登记叙事世界编译器"
+        },
+        {
+          "line": 217,
+          "key": "/source_dd59db2427ea23147361bc7c",
+          "parameter": "message",
+          "argument": 1,
+          "original": "此授权只接受冻结的 v4 精确计划"
+        },
+        {
+          "line": 218,
+          "key": "/source_f67e4d65f3a3fce79b88cf46",
+          "parameter": "message",
+          "argument": 1,
+          "original": "来源计划尚未满足正式生产必读要求"
+        },
+        {
+          "line": 223,
+          "key": "/source_2869c858907a131d652bac62",
+          "parameter": "message",
+          "argument": 1,
+          "original": "计划与冻结世界不匹配"
+        },
+        {
+          "line": 236,
+          "key": "/source_0d099ab659a41c88e2264711",
+          "parameter": "message",
+          "argument": 1,
+          "original": "精确计划包含当前产品不可读的资源或依赖"
+        },
+        {
+          "line": 258,
+          "key": "/source_0737299c6b24f300b65cf7df",
+          "parameter": "message",
+          "argument": 1,
+          "original": "Gateway 读取约束无效"
+        },
+        {
+          "line": 273,
+          "key": "/source_c45bfc1b205074684eaaa9a1",
+          "parameter": "message",
+          "argument": 1,
+          "original": "分页条数必须在 1 到 100"
+        },
+        {
+          "line": 274,
+          "key": "/source_d83531d2176033da8cc1bc87",
+          "parameter": "message",
+          "argument": 1,
+          "original": "旧时间参数缺少轴或时制；请使用叙事查询"
+        },
+        {
+          "line": 275,
+          "key": "/source_90c5d8413f6cd204c2bf450e",
+          "parameter": "message",
+          "argument": 1,
+          "original": "搜索 query 不能为空"
+        },
+        {
+          "line": 286,
+          "key": "/source_960ecbbdc1d38bfb6c4ced12",
+          "parameter": "message",
+          "argument": 1,
+          "original": "目录游标与类型、预算或授权不一致"
+        },
+        {
+          "line": 299,
+          "key": "/source_f70084e7f85a597cc2315e00",
+          "parameter": "message",
+          "argument": 1,
+          "original": "Gateway 查询只返回目录；原子和原文必须经实际读取记录证据"
+        },
+        {
+          "line": 321,
+          "key": "/source_2b764a03c82119a2f8c533c6",
+          "parameter": "message",
+          "argument": 1,
+          "original": "原文引用在当前授权下不可用"
+        },
+        {
+          "line": 324,
+          "key": "/source_80e5627ebea0824b405d7382",
+          "parameter": "message",
+          "argument": 1,
+          "original": "原文证据校验失败"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/media-transport.ts",
+      "beforeSha256": "adf6e9a959a8ebde60a9c588b5973af19d9ed7b3cbe141641ffa22258f58d409",
+      "afterSha256": "9d04d09b0a51446d657c1ef378e5c7fe5cd37f64464c9b63d1728aa9a70001bd",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_f5d9c219b89ba663862ded5c"
+      ],
+      "nativeParameters": [
+        {
+          "line": 425,
+          "key": "/source_f5d9c219b89ba663862ded5c",
+          "parameter": "message",
+          "argument": 0,
+          "original": "Agnes 图片能力未就绪"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldVisualReview.tsx",
+      "beforeSha256": "7fdc89ca5495750fdfc8bbd1280c57b709343ffa8702265bd43144178999bc80",
+      "afterSha256": "6af1a5b85af21a3d88aba0fdbb57b22c7c923f7d8082a397b1d715c09ec8c6e4",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_decb832b01b1850e3de6a8b8"
+      ],
+      "nativeParameters": [
+        {
+          "line": 96,
+          "key": "/source_decb832b01b1850e3de6a8b8",
+          "parameter": "legacyDisplay",
+          "argument": 1,
+          "original": "保存失败"
+        }
+      ]
+    },
+    {
+      "file": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "beforeSha256": "b7fe7b88270decff8753c9902e732969bb4a2a95f849ee103fcfd8a0f8c5e11e",
+      "afterSha256": "8fff38ead705389446c43ffddc5119814c0ba621ea136840dbde92da4d8344c4",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_54364c9bbbc33b94e1081f90"
+      ],
+      "nativeParameters": [
+        {
+          "line": 116,
+          "key": "/source_54364c9bbbc33b94e1081f90",
+          "parameter": "legacyDisplay",
+          "argument": 1,
+          "original": "操作失败"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adventure/dialogue-pass.ts",
+      "beforeSha256": "066537aa86de2544820c77ee36aeaada9bd9754a05e8475bc7be3d6c39e596b6",
+      "afterSha256": "e57aa338265a949821cc8a1ea693c23aa10baa14a839f6f346708b2cd0756fe9",
+      "fixedOccurrences": 4,
+      "keys": [
+        "/source_fb81338b66195b2906b626d5",
+        "/source_9ccbbe252009bd6d946bc702",
+        "/source_7329d47af993d7ade8e02a0a",
+        "/source_b764b007a23dd172b33fa0f3"
+      ],
+      "nativeParameters": [
+        {
+          "line": 302,
+          "key": "/source_fb81338b66195b2906b626d5",
+          "parameter": "message",
+          "argument": 0,
+          "original": "keptBeatKeys + beatReviews 未严格覆盖全部对白"
+        },
+        {
+          "line": 302,
+          "key": "/source_9ccbbe252009bd6d946bc702",
+          "parameter": "message",
+          "argument": 0,
+          "original": "beatReviews 缺少或重复对白"
+        },
+        {
+          "line": 431,
+          "key": "/source_7329d47af993d7ade8e02a0a",
+          "parameter": "message",
+          "argument": 0,
+          "original": "keptChoiceKeys + choiceReviews 未严格覆盖全部选择"
+        },
+        {
+          "line": 431,
+          "key": "/source_b764b007a23dd172b33fa0f3",
+          "parameter": "message",
+          "argument": 0,
+          "original": "choiceReviews 缺少或重复选择"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adventure/runtime.ts",
+      "beforeSha256": "eb3b63f4e60bc30af203c41810058048c6e00b80157d73041e25146f0c730d59",
+      "afterSha256": "e688160b2babb65e497fb31eeb5c77d6ebf7f84a4740a519a78be57c9757c6b9",
+      "fixedOccurrences": 7,
+      "keys": [
+        "/source_7ce2ec01d363c98f273345ac",
+        "/source_55b8aaed71d132f626a13a11",
+        "/source_ab42f07de8c8c114c5faf0ea",
+        "/source_e17b900728b82b05f55d3b41",
+        "/source_e0a17c9963046f3ca48d2f61",
+        "/source_daa6d02a55bc3de909f27179",
+        "/source_f63fecd6a525b4704b917704"
+      ],
+      "nativeParameters": [
+        {
+          "line": 251,
+          "key": "/source_7ce2ec01d363c98f273345ac",
+          "parameter": "label",
+          "argument": 1,
+          "original": "玩家身份"
+        },
+        {
+          "line": 258,
+          "key": "/source_55b8aaed71d132f626a13a11",
+          "parameter": "label",
+          "argument": 1,
+          "original": "地点"
+        },
+        {
+          "line": 264,
+          "key": "/source_ab42f07de8c8c114c5faf0ea",
+          "parameter": "label",
+          "argument": 1,
+          "original": "物品"
+        },
+        {
+          "line": 268,
+          "key": "/source_e17b900728b82b05f55d3b41",
+          "parameter": "label",
+          "argument": 1,
+          "original": "能力"
+        },
+        {
+          "line": 272,
+          "key": "/source_e0a17c9963046f3ca48d2f61",
+          "parameter": "label",
+          "argument": 1,
+          "original": "状态"
+        },
+        {
+          "line": 275,
+          "key": "/source_daa6d02a55bc3de909f27179",
+          "parameter": "label",
+          "argument": 1,
+          "original": "资源"
+        },
+        {
+          "line": 280,
+          "key": "/source_f63fecd6a525b4704b917704",
+          "parameter": "label",
+          "argument": 1,
+          "original": "任务"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai-town/runtime.ts",
+      "beforeSha256": "19331624802a9f1c340c4ce92ddd4d6ad7326c7c1189467274d4626132682187",
+      "afterSha256": "5598b22b2fe22a106e9dd7904827f18bb533dd7dd1c5646d65f623f3c504866c",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_409a5bc2cfc24dfa22bd7648"
+      ],
+      "nativeParameters": [
+        {
+          "line": 696,
+          "key": "/source_409a5bc2cfc24dfa22bd7648",
+          "parameter": "message",
+          "argument": 0,
+          "original": "重大变化尚未达到提案门槛"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/control-handoff-contract.ts",
+      "beforeSha256": "6036aa4210dcaa2af4dbf468895838a1bb74946eb8e9d56e55ee80b375b47205",
+      "afterSha256": "261260d7ce10782461ba33f834e89cfd550f1287e5ef067a4c2bb0cbd69be56a",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_bfd9b4f495360379646bbaea",
+        "/source_b4da9d9948421a943bd63459"
+      ],
+      "nativeParameters": [
+        {
+          "line": 130,
+          "key": "/source_bfd9b4f495360379646bbaea",
+          "parameter": "reason",
+          "argument": 0,
+          "original": "交还控制只适用于本次新玩家回应的可运行轮次"
+        },
+        {
+          "line": 130,
+          "key": "/source_b4da9d9948421a943bd63459",
+          "parameter": "reason",
+          "argument": 0,
+          "original": "交还控制只适用于当前明确继续的可运行轮次"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-actions.ts",
+      "beforeSha256": "3f88a1927356eaffccc15a5de4c4b93e76867b55326d9dc333f3b220b2620b56",
+      "afterSha256": "7b6c133bfeb9177d5acec7542ad1677f795a89e7f83852b0d6497df89f59db7f",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_2661df3f246c65c4bc806f6d",
+        "/source_f7fee0e172a80a1d77c4e6af"
+      ],
+      "nativeParameters": [
+        {
+          "line": 432,
+          "key": "/source_2661df3f246c65c4bc806f6d",
+          "parameter": "message",
+          "argument": 0,
+          "original": "角色行动选择、表达与审查预算不足"
+        },
+        {
+          "line": 432,
+          "key": "/source_f7fee0e172a80a1d77c4e6af",
+          "parameter": "message",
+          "argument": 0,
+          "original": "角色行动与审查预算不足"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-contract.ts",
+      "beforeSha256": "2b616f14e3aa8ada6baad952cf4bff4449c28c99ed1094d42460a183e25da260",
+      "afterSha256": "aaf41ce60428596d1366e0d3acd86e0b5c46cd251214da816cb6fe8604977aaf",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_131a8cbc72bdbe2fb8f062f2"
+      ],
+      "nativeParameters": [
+        {
+          "line": 179,
+          "key": "/source_131a8cbc72bdbe2fb8f062f2",
+          "parameter": "label",
+          "argument": 1,
+          "original": "剧情线"
+        },
+        {
+          "line": 179,
+          "key": "/source_131a8cbc72bdbe2fb8f062f2",
+          "parameter": "label",
+          "argument": 2,
+          "original": "剧情线"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/situation-harness.ts",
+      "beforeSha256": "bf056833f89f8725f1432daf2c63c4f20e625095e736f0f30da9175e1e983e34",
+      "afterSha256": "74615e502004efbecfb661c65f6b8323ea6132381af6679dd113139f8ac69104",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_98954fcb6b969d0e2a4c0d58",
+        "/source_2e6ce8baffbbe17e25414f3f"
+      ],
+      "nativeParameters": [
+        {
+          "line": 218,
+          "key": "/source_98954fcb6b969d0e2a4c0d58",
+          "parameter": "message",
+          "argument": 0,
+          "original": "情境语义审查未通过，原有局面保留"
+        },
+        {
+          "line": 218,
+          "key": "/source_2e6ce8baffbbe17e25414f3f",
+          "parameter": "message",
+          "argument": 0,
+          "original": "行动语义审查未通过，表达与后果均未提交"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-projection.ts",
+      "beforeSha256": "ee171ff2cee724ddb8bb6c620091f0c6be63cf8e513215ee68a1e8f5962af7ab",
+      "afterSha256": "1f532db867b0d751372dd8c57c0afcd9ab6ccdbd14ed20a80236f73daee082e4",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_dcb226c8f04b1d2f81a16fff"
+      ],
+      "nativeParameters": [
+        {
+          "line": 212,
+          "key": "/source_dcb226c8f04b1d2f81a16fff",
+          "parameter": "label",
+          "argument": 1,
+          "original": "资源"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/cultivation/power-authoring-adoption.ts",
+      "beforeSha256": "abb1ce3444e9a90b83796d95c306a5b560e0d52480be1a7243f051078762d250",
+      "afterSha256": "f336c5450afad8ee6f6688e8d86917c0ed8fb3843dcea4b7f5cb1b5076c1b396",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_0560781d17d839464789ae80"
+      ],
+      "nativeParameters": [
+        {
+          "line": 123,
+          "key": "/source_0560781d17d839464789ae80",
+          "parameter": "label",
+          "argument": 2,
+          "original": "采纳"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/paired-workflow.ts",
+      "beforeSha256": "323a85a5df19d6299b7a96397e299295694bda0a4370f1a229391a713deda71c",
+      "afterSha256": "ac1ffeb5fda12e8a78454a5fce6b5351c625511527c81926d126f64adfc228f0",
+      "fixedOccurrences": 18,
+      "keys": [
+        "/source_1f5bee24db41c22d6bd216b0",
+        "/source_08052679e8779a661e6244aa",
+        "/source_21eaec3dbf9e74942aea328c",
+        "/source_f7bb8f612748030621e85769",
+        "/source_87b59db82ae854c7884402ab",
+        "/source_2f328b4eaf3f89cac94b6896",
+        "/source_fc554d4aed18c1246a488beb",
+        "/source_fbec6fcf8084d57efc4915fc",
+        "/source_46b58ccedc3cf1e0d0110934",
+        "/source_fcc0d81f51095919213873ce",
+        "/source_b10c03f6d04ed054099ac4b8",
+        "/source_ccf342cdb35963929f2eb174",
+        "/source_7c391fb9a80b217fa3fdb026"
+      ],
+      "nativeParameters": [
+        {
+          "line": 76,
+          "key": "/source_1f5bee24db41c22d6bd216b0",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须大于 0"
+        },
+        {
+          "line": 82,
+          "key": "/source_08052679e8779a661e6244aa",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须在 0 到 1 之间"
+        },
+        {
+          "line": 165,
+          "key": "/source_21eaec3dbf9e74942aea328c",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得超过预期回执数"
+        },
+        {
+          "line": 169,
+          "key": "/source_f7bb8f612748030621e85769",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须包含至少一个步骤"
+        },
+        {
+          "line": 171,
+          "key": "/source_87b59db82ae854c7884402ab",
+          "parameter": "message",
+          "argument": 2,
+          "original": "完成结果不得包含失败步骤"
+        },
+        {
+          "line": 173,
+          "key": "/source_2f328b4eaf3f89cac94b6896",
+          "parameter": "message",
+          "argument": 2,
+          "original": "完成结果的成功步骤数必须等于预期回执数"
+        },
+        {
+          "line": 205,
+          "key": "/source_fc554d4aed18c1246a488beb",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须且只能包含两个不同变体"
+        },
+        {
+          "line": 323,
+          "key": "/source_fbec6fcf8084d57efc4915fc",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得弱于 HARNESS-26 默认发布门"
+        },
+        {
+          "line": 335,
+          "key": "/source_46b58ccedc3cf1e0d0110934",
+          "parameter": "message",
+          "argument": 2,
+          "original": "passed 与 failures 不一致"
+        },
+        {
+          "line": 367,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 370,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 374,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 535,
+          "key": "/source_ccf342cdb35963929f2eb174",
+          "parameter": "message",
+          "argument": 2,
+          "original": "执行结果与冻结 fixture/input/plan 不一致"
+        },
+        {
+          "line": 537,
+          "key": "/source_7c391fb9a80b217fa3fdb026",
+          "parameter": "message",
+          "argument": 2,
+          "original": "执行结果与冻结生成器版本不一致"
+        },
+        {
+          "line": 540,
+          "key": "/source_21eaec3dbf9e74942aea328c",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得超过预期回执数"
+        },
+        {
+          "line": 542,
+          "key": "/source_f7bb8f612748030621e85769",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须包含至少一个步骤"
+        },
+        {
+          "line": 543,
+          "key": "/source_87b59db82ae854c7884402ab",
+          "parameter": "message",
+          "argument": 2,
+          "original": "完成结果不得包含失败步骤"
+        },
+        {
+          "line": 545,
+          "key": "/source_2f328b4eaf3f89cac94b6896",
+          "parameter": "message",
+          "argument": 2,
+          "original": "完成结果的成功步骤数必须等于预期回执数"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "beforeSha256": "363ddb026b8ce3339f0e7596507cd3aaba8f600d99e6f9426bc00e93c5a9b6e7",
+      "afterSha256": "a22646eb9eca0bd133d782e6ea7e94bf24637a99635425b8288a11d8c8cd7717",
+      "fixedOccurrences": 37,
+      "keys": [
+        "/source_f709fddacb4c489c2d691550",
+        "/source_f351d1caa3d320a75f796802",
+        "/source_120dded867083a8a9a3d03be",
+        "/source_a9990e3aeb39a24872e838cb",
+        "/source_fcc0d81f51095919213873ce",
+        "/source_b10c03f6d04ed054099ac4b8",
+        "/source_24317f4b1491f09796202842",
+        "/source_da8ceacfe7b73856a745dd7e",
+        "/source_f8f55d3a76ab7bfd90f2f1b2",
+        "/source_5e5908c8b4f5742f2cb4b5e3",
+        "/source_b3ef4345dd0bcf342362ee53",
+        "/source_647e871c19212c305cfde399",
+        "/source_af07901d91bfb81b53409eda",
+        "/source_5c420b6f1b6cb66fab27df0a",
+        "/source_0347e6fa44bf304f87e17431",
+        "/source_9d07df9eddfcf05b85d4e44b",
+        "/source_89012da749a87d1425157054",
+        "/source_5ca258a1a908d31ae4e2b296",
+        "/source_e05d64589d0c138805f96950",
+        "/source_66ae452248ee2b5bd866ed0c",
+        "/source_2b12a8d9192a0a4229c466f6",
+        "/source_a2bef23fb2e7268d04d872d5",
+        "/source_60d9b383fafe2815d67bd112",
+        "/source_466011c16ace8385dda85356",
+        "/source_fe11863f4a4e936a34e4f71c",
+        "/source_2d718b1d4d67de1cea5ef2bf",
+        "/source_982ea34cfb527c88be33407c",
+        "/source_9d5879a84585a265ca105b0d",
+        "/source_2a1b81454497fb7605085b4a",
+        "/source_adfb4a647ffb140fafbec359"
+      ],
+      "nativeParameters": [
+        {
+          "line": 165,
+          "key": "/source_f709fddacb4c489c2d691550",
+          "parameter": "message",
+          "argument": 2,
+          "original": "纠错协议版本不匹配"
+        },
+        {
+          "line": 198,
+          "key": "/source_f351d1caa3d320a75f796802",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是非空逐字引文"
+        },
+        {
+          "line": 204,
+          "key": "/source_120dded867083a8a9a3d03be",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须使用标准化来源中的逐字文本，不得附加首尾空白或标记"
+        },
+        {
+          "line": 217,
+          "key": "/source_a9990e3aeb39a24872e838cb",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须只返回一个 JSON 对象"
+        },
+        {
+          "line": 244,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 294,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 299,
+          "key": "/source_24317f4b1491f09796202842",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是字符串"
+        },
+        {
+          "line": 301,
+          "key": "/source_da8ceacfe7b73856a745dd7e",
+          "parameter": "message",
+          "argument": 2,
+          "original": "标准化后不得为空"
+        },
+        {
+          "line": 326,
+          "key": "/source_f8f55d3a76ab7bfd90f2f1b2",
+          "parameter": "message",
+          "argument": 2,
+          "original": "只有支持纠错协议的 judge 版本可绑定纠错消息"
+        },
+        {
+          "line": 405,
+          "key": "/source_5e5908c8b4f5742f2cb4b5e3",
+          "parameter": "message",
+          "argument": 2,
+          "original": "引文与程序计算的字符区间不一致"
+        },
+        {
+          "line": 442,
+          "key": "/source_b3ef4345dd0bcf342362ee53",
+          "parameter": "message",
+          "argument": 2,
+          "original": "事实与矛盾证据不得是同一文本区间"
+        },
+        {
+          "line": 483,
+          "key": "/source_647e871c19212c305cfde399",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得缺失"
+        },
+        {
+          "line": 484,
+          "key": "/source_647e871c19212c305cfde399",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得缺失"
+        },
+        {
+          "line": 522,
+          "key": "/source_af07901d91bfb81b53409eda",
+          "parameter": "message",
+          "argument": 2,
+          "original": "与来源清单不一致"
+        },
+        {
+          "line": 527,
+          "key": "/source_5c420b6f1b6cb66fab27df0a",
+          "parameter": "message",
+          "argument": 2,
+          "original": "字符区间超出来源边界"
+        },
+        {
+          "line": 530,
+          "key": "/source_0347e6fa44bf304f87e17431",
+          "parameter": "message",
+          "argument": 2,
+          "original": "字符区间长度与逐字引文不一致"
+        },
+        {
+          "line": 555,
+          "key": "/source_9d07df9eddfcf05b85d4e44b",
+          "parameter": "message",
+          "argument": 2,
+          "original": "顶层类别必须由子型映射得出"
+        },
+        {
+          "line": 565,
+          "key": "/source_89012da749a87d1425157054",
+          "parameter": "message",
+          "argument": 2,
+          "original": "intentional/ambiguous 不得升级为 hard conflict"
+        },
+        {
+          "line": 576,
+          "key": "/source_b3ef4345dd0bcf342362ee53",
+          "parameter": "message",
+          "argument": 2,
+          "original": "事实与矛盾证据不得是同一文本区间"
+        },
+        {
+          "line": 612,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 621,
+          "key": "/source_5ca258a1a908d31ae4e2b296",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 H4 evidence v1"
+        },
+        {
+          "line": 624,
+          "key": "/source_e05d64589d0c138805f96950",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 ConStory 19 v1"
+        },
+        {
+          "line": 633,
+          "key": "/source_66ae452248ee2b5bd866ed0c",
+          "parameter": "message",
+          "argument": 2,
+          "original": "支持纠错协议的 judge 必须显式绑定纠错状态"
+        },
+        {
+          "line": 636,
+          "key": "/source_2b12a8d9192a0a4229c466f6",
+          "parameter": "message",
+          "argument": 2,
+          "original": "旧 judge 版本不得携带纠错状态"
+        },
+        {
+          "line": 649,
+          "key": "/source_a2bef23fb2e7268d04d872d5",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持 chapter-text-v1 UTF-16 半开区间"
+        },
+        {
+          "line": 674,
+          "key": "/source_60d9b383fafe2815d67bd112",
+          "parameter": "message",
+          "argument": 2,
+          "original": "与 benchmark judge prompt 不一致"
+        },
+        {
+          "line": 678,
+          "key": "/source_466011c16ace8385dda85356",
+          "parameter": "message",
+          "argument": 2,
+          "original": "与 generator/verifier 身份不一致"
+        },
+        {
+          "line": 682,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 738,
+          "key": "/source_fe11863f4a4e936a34e4f71c",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须由已验证问题列表计算"
+        },
+        {
+          "line": 743,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 748,
+          "key": "/source_2d718b1d4d67de1cea5ef2bf",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是规范 ISO 时间"
+        },
+        {
+          "line": 798,
+          "key": "/source_982ea34cfb527c88be33407c",
+          "parameter": "message",
+          "argument": 2,
+          "original": "只有支持纠错协议的 judge 版本可绑定纠错状态"
+        },
+        {
+          "line": 858,
+          "key": "/source_982ea34cfb527c88be33407c",
+          "parameter": "message",
+          "argument": 2,
+          "original": "只有支持纠错协议的 judge 版本可绑定纠错状态"
+        },
+        {
+          "line": 869,
+          "key": "/source_9d5879a84585a265ca105b0d",
+          "parameter": "message",
+          "argument": 2,
+          "original": "verifier 必须返回字符串"
+        },
+        {
+          "line": 943,
+          "key": "/source_2a1b81454497fb7605085b4a",
+          "parameter": "message",
+          "argument": 2,
+          "original": "完整性或逐字证据校验失败"
+        },
+        {
+          "line": 956,
+          "key": "/source_adfb4a647ffb140fafbec359",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不是有效 JSON"
+        },
+        {
+          "line": 960,
+          "key": "/source_2a1b81454497fb7605085b4a",
+          "parameter": "message",
+          "argument": 2,
+          "original": "完整性或逐字证据校验失败"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "beforeSha256": "35640c9165e420a26594ca060678383ae3d4a2f9eb59c43c743ae98c678a9ef9",
+      "afterSha256": "2779d807ed2eabd2dcb6a2ad9b01b9289e48bd8afc721381f7c3949c041c3462",
+      "fixedOccurrences": 22,
+      "keys": [
+        "/source_2d718b1d4d67de1cea5ef2bf",
+        "/source_db75028c6b07db2888aae41a",
+        "/source_fcc0d81f51095919213873ce",
+        "/source_98fc9c02021b6ffc8b124636",
+        "/source_32219a6984206fb0dcd60647",
+        "/source_dce480c4346b4dec6d500288",
+        "/source_092f8bda95de821d6c894618",
+        "/source_2eeed77164e7a5dafff3f7f4",
+        "/source_b10c03f6d04ed054099ac4b8",
+        "/source_133e728d67dc5de1c18cf21c",
+        "/source_49957fde7c4a7d55436fd6f1",
+        "/source_c01a438f9748e5e623595c52",
+        "/source_c8340878851992c63a4da7a1",
+        "/source_57d8f271ca4b8c53e0acccaa",
+        "/source_5ac248dae1d4ab5307675100",
+        "/source_8beb4791399738da4af6e554",
+        "/source_987629bb7445dd6d785c0412",
+        "/source_7a3ca7c8f08c03abc18b4f20",
+        "/source_d49c9e3d2eadfe6a86d7cc2f"
+      ],
+      "nativeParameters": [
+        {
+          "line": 211,
+          "key": "/source_2d718b1d4d67de1cea5ef2bf",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是规范 ISO 时间"
+        },
+        {
+          "line": 350,
+          "key": "/source_db75028c6b07db2888aae41a",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是单一合法 JSON 对象"
+        },
+        {
+          "line": 356,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 366,
+          "key": "/source_98fc9c02021b6ffc8b124636",
+          "parameter": "message",
+          "argument": 2,
+          "original": "not-conflict 必须为 null"
+        },
+        {
+          "line": 380,
+          "key": "/source_32219a6984206fb0dcd60647",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须按输入顺序逐项覆盖全部 candidateId"
+        },
+        {
+          "line": 435,
+          "key": "/source_98fc9c02021b6ffc8b124636",
+          "parameter": "message",
+          "argument": 2,
+          "original": "not-conflict 必须为 null"
+        },
+        {
+          "line": 470,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 472,
+          "key": "/source_dce480c4346b4dec6d500288",
+          "parameter": "message",
+          "argument": 2,
+          "original": "artifact 类型不匹配"
+        },
+        {
+          "line": 475,
+          "key": "/source_092f8bda95de821d6c894618",
+          "parameter": "message",
+          "argument": 2,
+          "original": "判类协议版本不匹配"
+        },
+        {
+          "line": 495,
+          "key": "/source_2eeed77164e7a5dafff3f7f4",
+          "parameter": "message",
+          "argument": 2,
+          "original": "模型身份分离不匹配"
+        },
+        {
+          "line": 509,
+          "key": "/source_b10c03f6d04ed054099ac4b8",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得为空"
+        },
+        {
+          "line": 567,
+          "key": "/source_133e728d67dc5de1c18cf21c",
+          "parameter": "message",
+          "argument": 2,
+          "original": "非空候选必须绑定真实 adjudicator 调用"
+        },
+        {
+          "line": 693,
+          "key": "/source_49957fde7c4a7d55436fd6f1",
+          "parameter": "message",
+          "argument": 2,
+          "original": "stage 不匹配"
+        },
+        {
+          "line": 702,
+          "key": "/source_c01a438f9748e5e623595c52",
+          "parameter": "message",
+          "argument": 2,
+          "original": "成功调用必须有 output/usage 且无 failureCode"
+        },
+        {
+          "line": 705,
+          "key": "/source_c8340878851992c63a4da7a1",
+          "parameter": "message",
+          "argument": 2,
+          "original": "协议失败必须有 output/usage/failureCode"
+        },
+        {
+          "line": 708,
+          "key": "/source_57d8f271ca4b8c53e0acccaa",
+          "parameter": "message",
+          "argument": 2,
+          "original": "provider 失败不得伪造 output hash"
+        },
+        {
+          "line": 785,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 787,
+          "key": "/source_5ac248dae1d4ab5307675100",
+          "parameter": "message",
+          "argument": 2,
+          "original": "checkpoint 类型不匹配"
+        },
+        {
+          "line": 790,
+          "key": "/source_8beb4791399738da4af6e554",
+          "parameter": "message",
+          "argument": 2,
+          "original": "runner 版本不匹配"
+        },
+        {
+          "line": 793,
+          "key": "/source_987629bb7445dd6d785c0412",
+          "parameter": "message",
+          "argument": 2,
+          "original": "fixture 版本不匹配"
+        },
+        {
+          "line": 810,
+          "key": "/source_7a3ca7c8f08c03abc18b4f20",
+          "parameter": "message",
+          "argument": 2,
+          "original": "身份分离不匹配"
+        },
+        {
+          "line": 1417,
+          "key": "/source_d49c9e3d2eadfe6a86d7cc2f",
+          "parameter": "message",
+          "argument": 2,
+          "original": "adjudicator 必须返回字符串"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-runner.ts",
+      "beforeSha256": "ecf3918df732f8e23debd8019c42a5706a645b4c2ddc4dc9755455aca0f3a560",
+      "afterSha256": "78444d8875f9e5374b8f2116616ba0d4b575f54da434733e3859970e1a8f9068",
+      "fixedOccurrences": 9,
+      "keys": [
+        "/source_2d718b1d4d67de1cea5ef2bf",
+        "/source_026723a92ebdac9bce9292c3",
+        "/source_949572e0eb22895c88774a0f",
+        "/source_fcc0d81f51095919213873ce",
+        "/source_b9df9685699cc72eafec560a",
+        "/source_8beb4791399738da4af6e554",
+        "/source_987629bb7445dd6d785c0412",
+        "/source_b8a7a1ba6826d7df31de1883",
+        "/source_5d54000ff7f80699b10d15e4"
+      ],
+      "nativeParameters": [
+        {
+          "line": 224,
+          "key": "/source_2d718b1d4d67de1cea5ef2bf",
+          "parameter": "message",
+          "argument": 2,
+          "original": "必须是规范 ISO 时间"
+        },
+        {
+          "line": 259,
+          "key": "/source_026723a92ebdac9bce9292c3",
+          "parameter": "message",
+          "argument": 2,
+          "original": "时长与成本预算必须大于 0"
+        },
+        {
+          "line": 286,
+          "key": "/source_949572e0eb22895c88774a0f",
+          "parameter": "message",
+          "argument": 2,
+          "original": "metered + unmetered 必须等于 modelCalls"
+        },
+        {
+          "line": 369,
+          "key": "/source_fcc0d81f51095919213873ce",
+          "parameter": "message",
+          "argument": 2,
+          "original": "仅支持版本 1"
+        },
+        {
+          "line": 371,
+          "key": "/source_b9df9685699cc72eafec560a",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不是 H4 verifier checkpoint"
+        },
+        {
+          "line": 374,
+          "key": "/source_8beb4791399738da4af6e554",
+          "parameter": "message",
+          "argument": 2,
+          "original": "runner 版本不匹配"
+        },
+        {
+          "line": 377,
+          "key": "/source_987629bb7445dd6d785c0412",
+          "parameter": "message",
+          "argument": 2,
+          "original": "fixture 版本不匹配"
+        },
+        {
+          "line": 386,
+          "key": "/source_b8a7a1ba6826d7df31de1883",
+          "parameter": "message",
+          "argument": 2,
+          "original": "数量必须在 1 到 60 之间"
+        },
+        {
+          "line": 406,
+          "key": "/source_5d54000ff7f80699b10d15e4",
+          "parameter": "message",
+          "argument": 2,
+          "original": "不得是 null"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/model-usage.ts",
+      "beforeSha256": "4990d4c378341bae22dc6b7b870e70ef270ee49e82c08479a878563625d9dc0f",
+      "afterSha256": "334561240398bbac16d50c7c741f32be1f7ad964282522d06876da1b73101ab5",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_c468ae00c79f428f7bad5b6e"
+      ],
+      "nativeParameters": [
+        {
+          "line": 38,
+          "key": "/source_c468ae00c79f428f7bad5b6e",
+          "parameter": "message",
+          "argument": 2,
+          "original": "用量来源与保存的数值不匹配"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/workspace-import-review.ts",
+      "beforeSha256": "35d8586f8828ec0b60c67a6e5fca01e787cd02b898e6fee7cb4657ebf55afae2",
+      "afterSha256": "f5a5c1865a1d256bed42e81e195ba89275be37ac1df483ced2691b3ab04bd10b",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_322d553ee00e7a5df335d7a9",
+        "/source_8c901c287781f5c72e5f96c8"
+      ],
+      "nativeParameters": [
+        {
+          "line": 179,
+          "key": "/source_322d553ee00e7a5df335d7a9",
+          "parameter": "message",
+          "argument": 0,
+          "original": "duplicate receipt"
+        },
+        {
+          "line": 179,
+          "key": "/source_8c901c287781f5c72e5f96c8",
+          "parameter": "message",
+          "argument": 0,
+          "original": "conflicting receipt"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/longform/book-draft-contract.ts",
+      "beforeSha256": "6f152682d7456e0f5fcf3e4424c02a37e813de87828a71601ff35bb7f6503bdd",
+      "afterSha256": "c8c2074985b2a8240477fe7f7f479c8a9c2fc892e41fcedbad45cdea44814913",
+      "fixedOccurrences": 3,
+      "keys": [
+        "/source_6c4144d9addce6c7447b9682",
+        "/source_f7031b9aa0db417bd1e4073d"
+      ],
+      "nativeParameters": [
+        {
+          "line": 104,
+          "key": "/source_6c4144d9addce6c7447b9682",
+          "parameter": "label",
+          "argument": 1,
+          "original": "世界观"
+        },
+        {
+          "line": 105,
+          "key": "/source_6c4144d9addce6c7447b9682",
+          "parameter": "label",
+          "argument": 2,
+          "original": "世界观"
+        },
+        {
+          "line": 164,
+          "key": "/source_f7031b9aa0db417bd1e4073d",
+          "parameter": "label",
+          "argument": 1,
+          "original": "场景"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "beforeSha256": "79fc9965460d4b72cb6399df451cf298cf353641f7fca88ef2713d42ae16c19f",
+      "afterSha256": "5cedcc2f146c1604736c241d8710033cfb3412fdde8691117b671d984622441a",
+      "fixedOccurrences": 3,
+      "keys": [
+        "/source_d6a46897afa83acc4a2219e3",
+        "/source_ca73a9cbe1c02d2943218f87",
+        "/source_3be6a150041d3a50321cfe2e"
+      ],
+      "nativeParameters": [
+        {
+          "line": 568,
+          "key": "/source_d6a46897afa83acc4a2219e3",
+          "parameter": "label",
+          "argument": 2,
+          "original": "故事核心"
+        },
+        {
+          "line": 583,
+          "key": "/source_ca73a9cbe1c02d2943218f87",
+          "parameter": "label",
+          "argument": 2,
+          "original": "创作规则"
+        },
+        {
+          "line": 584,
+          "key": "/source_3be6a150041d3a50321cfe2e",
+          "parameter": "field",
+          "argument": 1,
+          "original": "叙事视角"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/online/verifiable-dice.ts",
+      "beforeSha256": "77f2e4434d0aa99015582b8665a323bc09326ea20de4751fe3c3bb056d50e2b2",
+      "afterSha256": "77d4d4563ba39bab91005c5ce4240e7e8cc3c7cfe47144867e7cf3043e1de99b",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_7c8816d96735c3873935a45b"
+      ],
+      "nativeParameters": [
+        {
+          "line": 57,
+          "key": "/source_7c8816d96735c3873935a45b",
+          "parameter": "message",
+          "argument": 0,
+          "original": "骰式无效"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-edit-context.ts",
+      "beforeSha256": "01a28bfebae6337c25286f13761fb14e7b18a1b3038e655f57d1438083c5a7cc",
+      "afterSha256": "29ee75a38fe71453ad015017e253c7a3b94be045db78a3b74ff4a5b9a8ece44b",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_97bb102d7bf313910046bbd7",
+        "/source_a9dfddc1d8f281b17d620439"
+      ],
+      "nativeParameters": [
+        {
+          "line": 822,
+          "key": "/source_97bb102d7bf313910046bbd7",
+          "parameter": "message",
+          "argument": 0,
+          "original": "该 Artifact 没有明确开放的 Artifact 级字段"
+        },
+        {
+          "line": 823,
+          "key": "/source_a9dfddc1d8f281b17d620439",
+          "parameter": "message",
+          "argument": 0,
+          "original": "该实体没有领域允许编辑的语义字段"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/creator-derived-authority.ts",
+      "beforeSha256": "d6e09db8e253282e6d2e70133f2a1ae5424fddb08c9e2397ec4f063fadac2a62",
+      "afterSha256": "aae4414a481b8969d62cdffa8a9560c64112371178d10d3506b4a74fde4c1a11",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_9631671c2be1f86331d10260"
+      ],
+      "nativeParameters": [
+        {
+          "line": 113,
+          "key": "/source_9631671c2be1f86331d10260",
+          "parameter": "message",
+          "argument": 0,
+          "original": "后继制作缺少新的 Creator Start 权威"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "beforeSha256": "6b864cf7e99ddfad0e5ecb3420dc970744c2a05cc4caa5cc48cc8806ef21e09b",
+      "afterSha256": "da09f89ea947a601728851268f073b2bd73f5e24a1e611050e34e2e20d5c9d50",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_c337cfa1b11c65717b30a462"
+      ],
+      "nativeParameters": [
+        {
+          "line": 1799,
+          "key": "/source_c337cfa1b11c65717b30a462",
+          "parameter": "message",
+          "argument": 0,
+          "original": "独立校准尚未就绪"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/production-content-revision.ts",
+      "beforeSha256": "11aa154a37a04068954cb771f894fba276215fc508fb4600b5ddd14f7adc3d02",
+      "afterSha256": "417853f3586bd67d981174c91299068cdb69608029f7afc0c5ac93b720d41473",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_94c908ae3daa81971086ba73"
+      ],
+      "nativeParameters": [
+        {
+          "line": 104,
+          "key": "/source_94c908ae3daa81971086ba73",
+          "parameter": "message",
+          "argument": 0,
+          "original": "Creator 制作授权无效"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/scene-scripts-production.ts",
+      "beforeSha256": "84131af3a684674324646890d4cdd89f105fbdf71d6a7c69e4c14c901d27a711",
+      "afterSha256": "80ad6bca034e0e70cafe3d5fd0729cb98a05d291c91c4e5da12f54297439d6c8",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_55b8aaed71d132f626a13a11",
+        "/source_f63fecd6a525b4704b917704"
+      ],
+      "nativeParameters": [
+        {
+          "line": 1396,
+          "key": "/source_55b8aaed71d132f626a13a11",
+          "parameter": "label",
+          "argument": 2,
+          "original": "地点"
+        },
+        {
+          "line": 1416,
+          "key": "/source_f63fecd6a525b4704b917704",
+          "parameter": "label",
+          "argument": 2,
+          "original": "任务"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/runtime-core.ts",
+      "beforeSha256": "f5f52e817d7ac1ce93aa3d8e0dc221400779336d84f3ed72774ed65c72e1e875",
+      "afterSha256": "90c7de01402601c430d5e94cf9047d8054fa5d139258c4d965e670be0c75e26b",
+      "fixedOccurrences": 14,
+      "keys": [
+        "/source_2161acefe63d369fdeb8dd75",
+        "/source_f0f273ec552fd27fe48916fd",
+        "/source_e3e8f79537a0a81257bbb6d9",
+        "/source_84e86fbf043e53b37b38466b",
+        "/source_9103b2cb32738d005f86cd42",
+        "/source_680ed295b2d7e599446872ae",
+        "/source_8b1ab33252b2b74a11fde0be",
+        "/source_fa33b6cba7f421d8fdedc3de",
+        "/source_1f8735a2c608434f626e4e66",
+        "/source_a75ab8efab0d42298d45032d",
+        "/source_31fc730bf66ab6455ea490ee",
+        "/source_17274008a731f157cc565c19",
+        "/source_c2b923be867b1b1527b984cb",
+        "/source_e2197484d7d2cfa5471c8f6b"
+      ],
+      "nativeParameters": [
+        {
+          "line": 369,
+          "key": "/source_2161acefe63d369fdeb8dd75",
+          "parameter": "label",
+          "argument": 1,
+          "original": "选择事件序号"
+        },
+        {
+          "line": 388,
+          "key": "/source_f0f273ec552fd27fe48916fd",
+          "parameter": "label",
+          "argument": 1,
+          "original": "叙事完成事件序号"
+        },
+        {
+          "line": 403,
+          "key": "/source_e3e8f79537a0a81257bbb6d9",
+          "parameter": "label",
+          "argument": 1,
+          "original": "最后节点进入序号"
+        },
+        {
+          "line": 671,
+          "key": "/source_84e86fbf043e53b37b38466b",
+          "parameter": "label",
+          "argument": 1,
+          "original": "运行时时钟"
+        },
+        {
+          "line": 755,
+          "key": "/source_9103b2cb32738d005f86cd42",
+          "parameter": "label",
+          "argument": 1,
+          "original": "时间推进量"
+        },
+        {
+          "line": 850,
+          "key": "/source_680ed295b2d7e599446872ae",
+          "parameter": "label",
+          "argument": 1,
+          "original": "节点进入原因序号"
+        },
+        {
+          "line": 890,
+          "key": "/source_8b1ab33252b2b74a11fde0be",
+          "parameter": "label",
+          "argument": 1,
+          "original": "选择基准序号"
+        },
+        {
+          "line": 934,
+          "key": "/source_fa33b6cba7f421d8fdedc3de",
+          "parameter": "label",
+          "argument": 1,
+          "original": "结局进入序号"
+        },
+        {
+          "line": 1971,
+          "key": "/source_1f8735a2c608434f626e4e66",
+          "parameter": "label",
+          "argument": 1,
+          "original": "检查点 id"
+        },
+        {
+          "line": 1974,
+          "key": "/source_a75ab8efab0d42298d45032d",
+          "parameter": "label",
+          "argument": 1,
+          "original": "检查点 projectId"
+        },
+        {
+          "line": 1982,
+          "key": "/source_31fc730bf66ab6455ea490ee",
+          "parameter": "label",
+          "argument": 1,
+          "original": "检查点 worldGroupId"
+        },
+        {
+          "line": 1988,
+          "key": "/source_17274008a731f157cc565c19",
+          "parameter": "label",
+          "argument": 1,
+          "original": "检查点 sessionId"
+        },
+        {
+          "line": 1994,
+          "key": "/source_c2b923be867b1b1527b984cb",
+          "parameter": "label",
+          "argument": 1,
+          "original": "检查点序号"
+        },
+        {
+          "line": 2019,
+          "key": "/source_e2197484d7d2cfa5471c8f6b",
+          "parameter": "label",
+          "argument": 1,
+          "original": "检查点创建时间"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyline/storyline-progress.ts",
+      "beforeSha256": "fefdec6fbfba905a0f5ce2955487520bcb349008e91d87381129039342699e7d",
+      "afterSha256": "ad132e4f42d7bb3461a7b2ff71a240a96b023f7834cb03d198934fcba953df57",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_c7ec94d7d53a7cc91289ff18"
+      ],
+      "nativeParameters": [
+        {
+          "line": 362,
+          "key": "/source_c7ec94d7d53a7cc91289ff18",
+          "parameter": "label",
+          "argument": 1,
+          "original": "故事线交汇"
+        },
+        {
+          "line": 466,
+          "key": "/source_c7ec94d7d53a7cc91289ff18",
+          "parameter": "label",
+          "argument": 1,
+          "original": "故事线交汇"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-pending-runtime-brief.ts",
+      "beforeSha256": "180d5a9e74448ec002f271cd1a94c7a21433fbf990967e8c924991d489e13c26",
+      "afterSha256": "94cf18a20d9df6645867e9c7e294485682e472bcbb779dac2a44c00fa0d9defd",
+      "fixedOccurrences": 3,
+      "keys": [
+        "/source_5d392cf1960d15eaeccc2d2f",
+        "/source_a2618c92b859786fc1e56be3",
+        "/source_ff4da61f14189a07c812e92c"
+      ],
+      "nativeParameters": [
+        {
+          "line": 137,
+          "key": "/source_5d392cf1960d15eaeccc2d2f",
+          "parameter": "message",
+          "argument": 0,
+          "original": "兼容开局不得修改其他配置、规则或来源"
+        },
+        {
+          "line": 138,
+          "key": "/source_a2618c92b859786fc1e56be3",
+          "parameter": "message",
+          "argument": 0,
+          "original": "本次只支持调整待开始新版本的阶段条件和运行额度；其他配置或来源变化须另行明确修订"
+        },
+        {
+          "line": 139,
+          "key": "/source_ff4da61f14189a07c812e92c",
+          "parameter": "message",
+          "argument": 0,
+          "original": "本次只支持调整待开始版本的运行额度；其他配置或来源变化须另行明确修订"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-content-revision-service.ts",
+      "beforeSha256": "8d07c46ce0db4832afd3a0989528fc80623b2887684f5bc0accb41f63e745448",
+      "afterSha256": "30fb44c05a6f742134f5b3e5f44915e2692f1f7f3c22673361eebe6ddb302e37",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_724ada7af69f6bc8a2fcd2bf",
+        "/source_0a0810fb931cb1e1b1ff6372"
+      ],
+      "nativeParameters": [
+        {
+          "line": 119,
+          "key": "/source_724ada7af69f6bc8a2fcd2bf",
+          "parameter": "message",
+          "argument": 0,
+          "original": "修订未提交，请刷新核对"
+        },
+        {
+          "line": 156,
+          "key": "/source_0a0810fb931cb1e1b1ff6372",
+          "parameter": "message",
+          "argument": 0,
+          "original": "旧失败核对未提交，请刷新核对"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-executor.ts",
+      "beforeSha256": "a26ef41234d276ec80b2363dce36eff68507ebfa16900f15620ea58252220651",
+      "afterSha256": "f057393af592ea1c864ee89c37162e0ffbda4b8d50f99d459a962ea3921fff26",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_8ddc2c10dd88cf805a3dc78a"
+      ],
+      "nativeParameters": [
+        {
+          "line": 80,
+          "key": "/source_8ddc2c10dd88cf805a3dc78a",
+          "parameter": "label",
+          "argument": 1,
+          "original": "media payload"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-rule-plan.ts",
+      "beforeSha256": "1e49e397c2338bd6587c880d30b91da989ed0268aba3f3757eb17eb5c40023b6",
+      "afterSha256": "715ab2e88e070b580543a96c5172c0238f4d7330bf39eb715e8e0af86f16bdd9",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_722c6583373b007e1109e0c6"
+      ],
+      "nativeParameters": [
+        {
+          "line": 231,
+          "key": "/source_722c6583373b007e1109e0c6",
+          "parameter": "message",
+          "argument": 0,
+          "original": "行动前置条件不满足"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-situation-cycle.ts",
+      "beforeSha256": "3bf9bc3ba6af5552833630fb4ef6fa9145a09a2e637abfba69043eb293dd8984",
+      "afterSha256": "3086337631626086e86f8baa86821a7bfa2353cc48f434249a0d6ba0a31c8516",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_2fd421848d891c1c877b63d2"
+      ],
+      "nativeParameters": [
+        {
+          "line": 103,
+          "key": "/source_2fd421848d891c1c877b63d2",
+          "parameter": "label",
+          "argument": 1,
+          "original": "maintained actual situation"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-situation-runtime.ts",
+      "beforeSha256": "cc43de502076a1d39eacf8e8c046e1af20e5a781a599f9aaf1ee1cd73ff0aaff",
+      "afterSha256": "8af1f39798f63b9ec159ad035a6a3b48901fddd685960f2764b7ffb66c0c2fd2",
+      "fixedOccurrences": 4,
+      "keys": [
+        "/source_a887178dff17fd0fafe6de5c",
+        "/source_7d4810b526a8e4bcbcab3a85",
+        "/source_f63c3497d2ea4d3e1ea43583",
+        "/source_11de4d418eedd09b8e34945d"
+      ],
+      "nativeParameters": [
+        {
+          "line": 33,
+          "key": "/source_a887178dff17fd0fafe6de5c",
+          "parameter": "label",
+          "argument": 1,
+          "original": "terminal situation"
+        },
+        {
+          "line": 86,
+          "key": "/source_7d4810b526a8e4bcbcab3a85",
+          "parameter": "label",
+          "argument": 1,
+          "original": "defeated front situation"
+        },
+        {
+          "line": 136,
+          "key": "/source_f63c3497d2ea4d3e1ea43583",
+          "parameter": "label",
+          "argument": 1,
+          "original": "actual admitted situation"
+        },
+        {
+          "line": 165,
+          "key": "/source_11de4d418eedd09b8e34945d",
+          "parameter": "label",
+          "argument": 1,
+          "original": "FIFO admission"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-situation-work-reducer.ts",
+      "beforeSha256": "f7cb41186f0a965e2389189d77b667c16bf28283f8850c8a0fb5f5d9b5cf8bfd",
+      "afterSha256": "0715e915757761052ed2e00bb131184487922d44a6cd13cab4cbacee6619e452",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_8ba0344c50bc4d02cf77c104"
+      ],
+      "nativeParameters": [
+        {
+          "line": 23,
+          "key": "/source_8ba0344c50bc4d02cf77c104",
+          "parameter": "label",
+          "argument": 1,
+          "original": "opening instance"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "beforeSha256": "ba2c704149179d2dc1419a249b51cfc020aad9d1822c29a6c5d3aef09dc2b4a3",
+      "afterSha256": "f80daa0713b72d50763209eb2b38f9805b2c6681a2ec2d0cb173f4c181c6ccd6",
+      "fixedOccurrences": 27,
+      "keys": [
+        "/source_334212cd103f6bd8ba29ae1c",
+        "/source_084f529c6d2f8783fdf5b360",
+        "/source_b004add9b313e015997e7732",
+        "/source_d0873dd5093639bfa360b5d4",
+        "/source_c4bd605a521a7696daeb74c0",
+        "/source_b1198b253506b3f15969da72",
+        "/source_b51901436060ccf036e74b48",
+        "/source_d7808ad702060f874f49a165",
+        "/source_90c0b0bc39dd49b1e639312d",
+        "/source_1909a53f52c1bf74c8a8da12",
+        "/source_1e7418846911c2bdfa69f214",
+        "/source_4bc9b163fc8d7246c28540dd",
+        "/source_35c61d062572bf42e3f3f43e",
+        "/source_a0f39a9ee693b6b9afc13906",
+        "/source_68435dc1c265d5915097d9bc",
+        "/source_a7a07ecfcea40475a023f487",
+        "/source_cacf15b0b1346954fd054fa8",
+        "/source_a029c17deeef657f9e0f8e58",
+        "/source_f5f99b904435344c3e9021b3",
+        "/source_6f2ad61c01080b05fe704bc8",
+        "/source_d17eff4f0a75549480c78340"
+      ],
+      "nativeParameters": [
+        {
+          "line": 2994,
+          "key": "/source_334212cd103f6bd8ba29ae1c",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役分场 key"
+        },
+        {
+          "line": 2995,
+          "key": "/source_084f529c6d2f8783fdf5b360",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役分场标题"
+        },
+        {
+          "line": 2999,
+          "key": "/source_b004add9b313e015997e7732",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役参与者"
+        },
+        {
+          "line": 3003,
+          "key": "/source_d0873dd5093639bfa360b5d4",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役 GM"
+        },
+        {
+          "line": 3085,
+          "key": "/source_334212cd103f6bd8ba29ae1c",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役分场 key"
+        },
+        {
+          "line": 3086,
+          "key": "/source_c4bd605a521a7696daeb74c0",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役分场摘要"
+        },
+        {
+          "line": 3087,
+          "key": "/source_d0873dd5093639bfa360b5d4",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役 GM"
+        },
+        {
+          "line": 3176,
+          "key": "/source_b1198b253506b3f15969da72",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役角色"
+        },
+        {
+          "line": 3180,
+          "key": "/source_b51901436060ccf036e74b48",
+          "parameter": "label",
+          "argument": 1,
+          "original": "补员替代角色"
+        },
+        {
+          "line": 3181,
+          "key": "/source_d7808ad702060f874f49a165",
+          "parameter": "label",
+          "argument": 1,
+          "original": "编组变更理由"
+        },
+        {
+          "line": 3182,
+          "key": "/source_d0873dd5093639bfa360b5d4",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役 GM"
+        },
+        {
+          "line": 3272,
+          "key": "/source_90c0b0bc39dd49b1e639312d",
+          "parameter": "label",
+          "argument": 1,
+          "original": "补充包 key"
+        },
+        {
+          "line": 3273,
+          "key": "/source_1909a53f52c1bf74c8a8da12",
+          "parameter": "label",
+          "argument": 1,
+          "original": "补充包标题"
+        },
+        {
+          "line": 3275,
+          "key": "/source_1e7418846911c2bdfa69f214",
+          "parameter": "label",
+          "argument": 1,
+          "original": "补充包来源"
+        },
+        {
+          "line": 3276,
+          "key": "/source_d0873dd5093639bfa360b5d4",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役 GM"
+        },
+        {
+          "line": 3342,
+          "key": "/source_4bc9b163fc8d7246c28540dd",
+          "parameter": "label",
+          "argument": 1,
+          "original": "世界演化候选 key"
+        },
+        {
+          "line": 3343,
+          "key": "/source_35c61d062572bf42e3f3f43e",
+          "parameter": "label",
+          "argument": 1,
+          "original": "世界演化摘要"
+        },
+        {
+          "line": 3346,
+          "key": "/source_a0f39a9ee693b6b9afc13906",
+          "parameter": "label",
+          "argument": 1,
+          "original": "世界演化来源分场"
+        },
+        {
+          "line": 3351,
+          "key": "/source_68435dc1c265d5915097d9bc",
+          "parameter": "label",
+          "argument": 1,
+          "original": "世界演化目标"
+        },
+        {
+          "line": 3352,
+          "key": "/source_d0873dd5093639bfa360b5d4",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役 GM"
+        },
+        {
+          "line": 3423,
+          "key": "/source_a7a07ecfcea40475a023f487",
+          "parameter": "label",
+          "argument": 1,
+          "original": "版本迁移 key"
+        },
+        {
+          "line": 3427,
+          "key": "/source_cacf15b0b1346954fd054fa8",
+          "parameter": "label",
+          "argument": 1,
+          "original": "迁移后 Campaign key"
+        },
+        {
+          "line": 3429,
+          "key": "/source_a029c17deeef657f9e0f8e58",
+          "parameter": "label",
+          "argument": 1,
+          "original": "版本迁移说明"
+        },
+        {
+          "line": 3430,
+          "key": "/source_d0873dd5093639bfa360b5d4",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役 GM"
+        },
+        {
+          "line": 3792,
+          "key": "/source_f5f99b904435344c3e9021b3",
+          "parameter": "label",
+          "argument": 1,
+          "original": "EffectPlan 来源行动序号"
+        },
+        {
+          "line": 3871,
+          "key": "/source_6f2ad61c01080b05fe704bc8",
+          "parameter": "label",
+          "argument": 1,
+          "original": "效果选择来源行动序号"
+        },
+        {
+          "line": 4497,
+          "key": "/source_d17eff4f0a75549480c78340",
+          "parameter": "label",
+          "argument": 1,
+          "original": "真人回应行动序号"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-event-reducer.ts",
+      "beforeSha256": "ab6707a59e035d1fb5356ebbe6335563e2718910f2d62fcf018261cc66627b88",
+      "afterSha256": "c327ab372da603a0e6193d050b0925d5e9480eba8e0dd383af48992d958ee22d",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_7a827df42e0c36ea5beceb25",
+        "/source_c4bd605a521a7696daeb74c0"
+      ],
+      "nativeParameters": [
+        {
+          "line": 1705,
+          "key": "/source_7a827df42e0c36ea5beceb25",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役完成分场 key"
+        },
+        {
+          "line": 1712,
+          "key": "/source_c4bd605a521a7696daeb74c0",
+          "parameter": "label",
+          "argument": 1,
+          "original": "长期战役分场摘要"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/world-reference-v2.ts",
+      "beforeSha256": "70b24143e3d82b1aa23e0e7a999e514b806813126fa207d78da014c7e2865894",
+      "afterSha256": "00464ad0712ac9cd3af6d9af2f7f75215127cf5aea9bfbb5a5078a915ecc2c53",
+      "fixedOccurrences": 7,
+      "keys": [
+        "/source_f0c80c4af739bd14a8833f5d",
+        "/source_66db3862f3b570762025bf7f",
+        "/source_8654d4d4d8fa9b93f6a7b4e2",
+        "/source_b40610d18ba67098ff0d36d8",
+        "/source_3277d606815dd3fa3fd4171f",
+        "/source_3ffe432fd32cb9ab8bca6cfb"
+      ],
+      "nativeParameters": [
+        {
+          "line": 31,
+          "key": "/source_f0c80c4af739bd14a8833f5d",
+          "parameter": "message",
+          "argument": 1,
+          "original": "此入口要求 v4 世界引用"
+        },
+        {
+          "line": 34,
+          "key": "/source_66db3862f3b570762025bf7f",
+          "parameter": "message",
+          "argument": 1,
+          "original": "世界引用身份校验失败"
+        },
+        {
+          "line": 45,
+          "key": "/source_8654d4d4d8fa9b93f6a7b4e2",
+          "parameter": "message",
+          "argument": 1,
+          "original": "本地世界 locator 无效"
+        },
+        {
+          "line": 47,
+          "key": "/source_b40610d18ba67098ff0d36d8",
+          "parameter": "message",
+          "argument": 1,
+          "original": "冻结世界不存在"
+        },
+        {
+          "line": 56,
+          "key": "/source_3277d606815dd3fa3fd4171f",
+          "parameter": "message",
+          "argument": 1,
+          "original": "世界目录存在无本地 locator 的记录"
+        },
+        {
+          "line": 73,
+          "key": "/source_3ffe432fd32cb9ab8bca6cfb",
+          "parameter": "message",
+          "argument": 1,
+          "original": "冻结世界引用与本地版本不匹配"
+        },
+        {
+          "line": 75,
+          "key": "/source_b40610d18ba67098ff0d36d8",
+          "parameter": "message",
+          "argument": 1,
+          "original": "冻结世界不存在"
+        }
+      ]
+    }
+  ],
+  "sourceWitness": "tests/fixtures/i18n/native-validation-source-witness-20261213.json",
+  "resources": {
+    "keys": 302,
+    "cells": 1812,
+    "foreignControlChecks": 1510,
+    "issues": 0,
+    "masterRows": 78131,
+    "masterCells": 468786,
+    "masterSha256": "c2dac24915c496b69dac43e03a893e0fd56f7c3d9363b719f218876596fff4fa",
+    "unchangedExistingMasterRows": 78128,
+    "unchangedExistingMasterCells": 468768,
+    "appAddedKeys": 5,
+    "appAddedCells": 30,
+    "changedExistingRuntimeCells": 0,
+    "removedRuntimeCells": 0,
+    "playerChangedFiles": 49,
+    "totalAddedRuntimeCells": 78,
+    "playerAddedKeys": 8,
+    "playerAddedCells": 48
+  },
+  "standaloneRows": [
+    {
+      "key": "/source_c8ca1b7f79c8b5b8bd5f5053",
+      "source": "作者目标",
+      "usage": "Independent author-goal diagnostic label; previous source reference pointed inside a full prompt."
+    },
+    {
+      "key": "/source_131a8cbc72bdbe2fb8f062f2",
+      "source": "剧情线",
+      "usage": "Independent story-thread diagnostic label; previous source reference pointed inside full prompts."
+    },
+    {
+      "key": "/source_dcb226c8f04b1d2f81a16fff",
+      "source": "资源",
+      "usage": "Singular resource diagnostic label; collection Resources row remains unchanged."
+    }
+  ],
+  "schemaErrorCompatibility": {
+    "scope": "Actual old HEAD and current schema module bundled separately; no cloned parser implementation.",
+    "sameParserResultsAndLegacyErrors": 20,
+    "legacyFields": [
+      "name",
+      "message",
+      "code",
+      "path",
+      "String(error)",
+      "JSON.stringify(error)",
+      "Object.keys(error)",
+      "instanceof Error"
+    ],
+    "nativeDisplayChecks": 6,
+    "unknownDiagnosticAndFieldPathPreserved": true,
+    "modelCalls": 0
+  },
+  "checks": {
+    "productTypeRoots": 54,
+    "testTypeRoots": 1,
+    "typeDiagnostics": 0,
+    "lint": "All 54 changed source files, new regression and the consumer checker: zero warnings.",
+    "binderAndIdentityContracts": 20,
+    "canonicalSourceContracts": 22,
+    "existingBenchmarkCases": 3,
+    "newNativeFormatterCases": 1,
+    "actualOldCurrentSchemaCases": 20,
+    "masterCellsRead": 1812,
+    "foreignControlChecks": 1510,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "typeEvidence": {
+      "files": [
+        "tests/regression/R-I18N-schema-validation-copy.test.ts"
+      ],
+      "baselineIsolated": true,
+      "before": [],
+      "after": [],
+      "newDiagnostics": []
+    }
+  },
+  "nativeProjectionReuse": "Novel, builtin and world-rule projections differ only in the append-only master witness. Chat native output is byte-identical; four reviewed source hashes and ten unchanged spans were renewed, preserving keys, texts, policy hashes and 330 bound positions in 36 files. One exact consumer witness is renewed.",
+  "sourceCoverage": {
+    "collectedSourceRows": 62997,
+    "coveredSourceRows": 52198,
+    "unresolvedSourceRows": 10799,
+    "retainedUnusedTranslationRows": 787,
+    "sourceOccurrences": 81408,
+    "boundOccurrences": 66217,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 13906,
+    "missingTranslations": 0,
+    "localeRulesPending": 824,
+    "mediaPending": 23,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "remainingScope": "13,906 source roles, 10,799 collected rows, 824 locale rules, 23 media items and full acceptance remain pending. Plain-text argument selection is not whole-project completion.",
+  "evidenceDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261213-native-validation-v1",
+  "cleanup": {
+    "logicalBytes": 13194,
+    "allocatedBytes": 28672,
+    "files": [
+      "plan.mjs",
+      "add-rows.mjs",
+      "apply.mjs",
+      "witness.mjs",
+      "new-rows.json"
+    ]
+  },
+  "wholeProjectAccepted": false
+}

@@ -1,0 +1,342 @@
+{
+  "schema": "storyforge.i18n.chat-choice-review.v1",
+  "baseCommit": "09a639e97c7e8dcc5ff61865f40954b99235807e",
+  "status": "selector-proposal-review-connected;whole-project-pending",
+  "scope": {
+    "product": "Character interaction, product engineering; existing governed runtime and author-owned data unchanged",
+    "entry": "captured settings locale -> choice -> expression -> independent review; retained request locale used during exact restoration",
+    "versions": {
+      "character.chat-narrative-action": "chat-narrative-action-v72",
+      "character.chat-narrative-action-review": "chat-narrative-action-review-v42",
+      "character.chat-narrative-options-review": "chat-narrative-options-review-v30",
+      "character.chat-situation-review": "chat-situation-review-v19"
+    },
+    "selectorVersions": [
+      "chat-narrative-action-v45",
+      "chat-narrative-action-v46",
+      "chat-narrative-action-v47",
+      "chat-narrative-action-v48",
+      "chat-narrative-action-v49",
+      "chat-narrative-action-v50",
+      "chat-narrative-action-v51",
+      "chat-narrative-action-v52",
+      "chat-narrative-action-v53",
+      "chat-narrative-action-v54",
+      "chat-narrative-action-v55",
+      "chat-narrative-action-v56",
+      "chat-narrative-action-v57",
+      "chat-narrative-action-v58",
+      "chat-narrative-action-v59",
+      "chat-narrative-action-v60",
+      "chat-narrative-action-v61",
+      "chat-narrative-action-v62",
+      "chat-narrative-action-v63",
+      "chat-narrative-action-v64",
+      "chat-narrative-action-v65",
+      "chat-narrative-action-v66",
+      "chat-narrative-action-v67",
+      "chat-narrative-action-v68",
+      "chat-narrative-action-v69",
+      "chat-narrative-action-v70",
+      "chat-narrative-action-v71",
+      "chat-narrative-action-v72"
+    ],
+    "situationReviewVersions": [
+      "chat-situation-review-v1",
+      "chat-situation-review-v2",
+      "chat-situation-review-v3",
+      "chat-situation-review-v4",
+      "chat-situation-review-v5",
+      "chat-situation-review-v6",
+      "chat-situation-review-v7",
+      "chat-situation-review-v8",
+      "chat-situation-review-v9",
+      "chat-situation-review-v10",
+      "chat-situation-review-v11",
+      "chat-situation-review-v12",
+      "chat-situation-review-v13",
+      "chat-situation-review-v14",
+      "chat-situation-review-v15",
+      "chat-situation-review-v16",
+      "chat-situation-review-v17",
+      "chat-situation-review-v18",
+      "chat-situation-review-v19"
+    ],
+    "reviewVersions": [
+      "chat-narrative-action-review-v1",
+      "chat-narrative-action-review-v2",
+      "chat-narrative-action-review-v3",
+      "chat-narrative-action-review-v4",
+      "chat-narrative-action-review-v5",
+      "chat-narrative-action-review-v6",
+      "chat-narrative-action-review-v7",
+      "chat-narrative-action-review-v8",
+      "chat-narrative-action-review-v9",
+      "chat-narrative-action-review-v10",
+      "chat-narrative-action-review-v11",
+      "chat-narrative-action-review-v12",
+      "chat-narrative-action-review-v13",
+      "chat-narrative-action-review-v14",
+      "chat-narrative-action-review-v15",
+      "chat-narrative-action-review-v16",
+      "chat-narrative-action-review-v17",
+      "chat-narrative-action-review-v18",
+      "chat-narrative-action-review-v19",
+      "chat-narrative-action-review-v20",
+      "chat-narrative-action-review-v21",
+      "chat-narrative-action-review-v22",
+      "chat-narrative-action-review-v23",
+      "chat-narrative-action-review-v24",
+      "chat-narrative-action-review-v25",
+      "chat-narrative-action-review-v26",
+      "chat-narrative-action-review-v27",
+      "chat-narrative-action-review-v28",
+      "chat-narrative-action-review-v29",
+      "chat-narrative-action-review-v30",
+      "chat-narrative-action-review-v31",
+      "chat-narrative-action-review-v32",
+      "chat-narrative-action-review-v33",
+      "chat-narrative-action-review-v34",
+      "chat-narrative-action-review-v35",
+      "chat-narrative-action-review-v36",
+      "chat-narrative-action-review-v37",
+      "chat-narrative-action-review-v38",
+      "chat-narrative-action-review-v39",
+      "chat-narrative-action-review-v40",
+      "chat-narrative-action-review-v41",
+      "chat-narrative-action-review-v42",
+      "chat-narrative-options-review-v1",
+      "chat-narrative-options-review-v2",
+      "chat-narrative-options-review-v3",
+      "chat-narrative-options-review-v4",
+      "chat-narrative-options-review-v5",
+      "chat-narrative-options-review-v6",
+      "chat-narrative-options-review-v7",
+      "chat-narrative-options-review-v8",
+      "chat-narrative-options-review-v9",
+      "chat-narrative-options-review-v10",
+      "chat-narrative-options-review-v11",
+      "chat-narrative-options-review-v12",
+      "chat-narrative-options-review-v13",
+      "chat-narrative-options-review-v14",
+      "chat-narrative-options-review-v15",
+      "chat-narrative-options-review-v16",
+      "chat-narrative-options-review-v17",
+      "chat-narrative-options-review-v18",
+      "chat-narrative-options-review-v19",
+      "chat-narrative-options-review-v20",
+      "chat-narrative-options-review-v21",
+      "chat-narrative-options-review-v22",
+      "chat-narrative-options-review-v23",
+      "chat-narrative-options-review-v24",
+      "chat-narrative-options-review-v25",
+      "chat-narrative-options-review-v26",
+      "chat-narrative-options-review-v27",
+      "chat-narrative-options-review-v28",
+      "chat-narrative-options-review-v29",
+      "chat-narrative-options-review-v30"
+    ],
+    "authorBoundary": "Only fixed project instruction parts enter lookup. Original candidate JSON, audience values, objectives, fact keys and authored content enter after lookup. No author-language detection, Work setting, schema/registry/permissions/budget/retry changes.",
+    "legacy": "Missing locale metadata keeps original selector/proposal bytes. Optional locale is held in the existing rendered-request evidence. Model binding hashes remain the existing messages/transport formula.",
+    "remaining": [
+      "situation construction v21 and nonconsolidated/other runtime producers",
+      "fixed context labels and canonical instruction origin closure",
+      "AI town/director/memory producers, source roles, media and locale rules",
+      "whole-project language switching and platform acceptance"
+    ]
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "rows": 78066,
+    "cells": 468396,
+    "sha256": "854d8a3be0f2231f76d74b4b2ff6b24d6e92f0a2af55e477aa861446f98172af",
+    "missing": 0,
+    "oldRowsPreserved": 78051,
+    "oldCellsPreserved": 468306,
+    "newCompleteVariants": 15,
+    "newForeignCells": 75,
+    "apiCalls": 0,
+    "derivation": "Eleven compiled variants reuse fifteen completed source templates; four current registered-version variants reuse three complete sources with exact rule/identity edits. Chinese output asserted equal to compiled canonical output; all foreign slots and controls reviewed."
+  },
+  "resources": {
+    "columns": {
+      "keys": 226,
+      "paragraphs": 223,
+      "cells": 1356,
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "missing": 0,
+      "differences": 0,
+      "foreignFixedHan": 0,
+      "oldRowsPreserved": 78051,
+      "oldMasterCellsPreserved": 468306,
+      "masterRows": 78066,
+      "masterCells": 468396,
+      "masterSha256": "854d8a3be0f2231f76d74b4b2ff6b24d6e92f0a2af55e477aa861446f98172af",
+      "changedRuntimeFiles": 144,
+      "retainedRuntimeCells": 382512,
+      "newRuntimeCells": 180,
+      "removedUnusedRuntimeCells": 12,
+      "removedUnusedKey": "/source_49b4d04adf37ee1b6be87742"
+    },
+    "appKeys": 54798,
+    "playerKeys": 30193,
+    "hostCells": 509946,
+    "nativeCells": 1044,
+    "unusedRuntimeRemoval": "One unused complete proposal composition replaced by its native part readers; all master cells retained. Only its twelve available app/player copies removed by the normal projection."
+  },
+  "sourceCoverage": {
+    "scope": "Ten exact source files plus unchanged native content proofs repinned for the append-only master change; no whole-repository rescan",
+    "summary": {
+      "collectedSourceRows": 62932,
+      "coveredSourceRows": 50452,
+      "unresolvedSourceRows": 12480,
+      "retainedUnusedTranslationRows": 746,
+      "sourceOccurrences": 81091,
+      "boundOccurrences": 63238,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16588,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "movedSource": {
+    "baseCommit": "09a639e97",
+    "file": "src/lib/character-interaction/review-instructions.ts",
+    "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+    "moved": [
+      {
+        "literalHash": "1683d343525f1074193183df8e97c8e13776e835f5c1a052b10520b104d82084",
+        "count": 1,
+        "sourceHash": "90cbb255a5bbc9f9c73d3fdff8bd691611287ea2890a62579314d536546581f4",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "aa342026a3a1c970620fd0a966b8e1fffad396183c190741b72c0a0d2f1aa74d",
+        "count": 1,
+        "sourceHash": "02e1a5ad7b06f238dd47718d2df5e54194efa714a76fcad08b4a766e042ab11c",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "e577a2fd24630ba66f7f6ecca2db23d41de14ecea80a86589835b459d9010dcc",
+        "count": 1,
+        "sourceHash": "b03dbc5562bec5e80778626ae8201905e806d5de4c48c75c80d1676d4ee7a5a8",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "0f5528491cb1df937dc9425ce26852176ad996dd67b8d0d1b6039440c6a14e41",
+        "count": 1,
+        "sourceHash": "bc165668a59f49bf6b2277d7dc7a084a8a5d0b19c594dd66503e8970f0cf8498",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "a8626798c827902f2581db93593c7bfd733f8a65563c6e470505f3448b5b2afa",
+        "count": 1,
+        "sourceHash": "d559d2b803d90369bcbbe97711a67a904d91b3d8be663a84f44037ddf09529eb",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "5901a75112d74139ccb38118444becd380364d8bafbbaa2bceba16867edffbab",
+        "count": 1,
+        "sourceHash": "b372e8d2e32e7cb4bb77e05cec406ac596c0edab99a8d0c7b85c2817325697e9",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "0af8ffa285a99e6d2e7e80fa5bde3fae144dcd92fd7532bb806d4d11bef2dd29",
+        "count": 1,
+        "sourceHash": "146a895afdb3de6ca124853a22ce0abdf132213132d0c359e55dd0eeec84f986",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "9abb916ec27cec69f63293a2ab1b257650d73663baecd6feb04d5a99607e5411",
+        "count": 1,
+        "sourceHash": "02940690871b642df2294ff2c8dab921cd3b845ef6770bc1ca9f7df97f8c6da8",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "f232fef6816b86393a8a32e2230273201a2b92e4b0429a2f8a76c779bd98ce00",
+        "count": 1,
+        "sourceHash": "f216eeafdf1703fdc3aab308ae0ff1e00f7faa4fc2473f071aaefdc945b4b758",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "98783681513ce6e0bac0beab8e0fbce2a950793492b61f01b126f5f2de975169",
+        "count": 1,
+        "sourceHash": "dc3f60a9bc107a214db72171caa14c15fd5bd2c11618444efa1c4d42460de069",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "942f30849acdebcc290109259ac3b4824e771baeb22458a9e96a827a364e3d5c",
+        "count": 1,
+        "sourceHash": "ee44e7be6dedb4b9a8adf4f00fdc5949202237d611163361fde11cedd1c3e437",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      },
+      {
+        "literalHash": "8e06b2e33abb1ef9e37d53785303b179f10ffee483b2950daea52e37247bab65",
+        "count": 1,
+        "sourceHash": "b0ed0048f86413880a7d2ae8256b277f5c6b4d788b5098a857655303dc2fb779",
+        "from": "src/lib/character-interaction/situation-harness.ts"
+      }
+    ]
+  },
+  "preservedNativeProofs": {
+    "masterBefore": "aec32d619979b4507696f8f63851c179cf8e5bc59324ba6f8cd24c1de61c0405",
+    "masterAfter": "854d8a3be0f2231f76d74b4b2ff6b24d6e92f0a2af55e477aa861446f98172af",
+    "manifests": {
+      "docs/roadmap/internationalization-novel-prompt-manifest.json": {
+        "oldHash": "61794b7d8c93c912d6c6b8c8b6f987a813bde8039307ad13ff2bebf17b9600a1",
+        "newHash": "ee589ed304fd97c8e546342343630fa9781ddf4c8d53e936d255e5ca921aa5a3"
+      },
+      "docs/roadmap/internationalization-builtin-prompt-manifest.json": {
+        "oldHash": "eecb1afd7491163cb0b0dd252c0caee2b852b1f77b61722b945210d6536a1184",
+        "newHash": "6c5bd75241cc7b5fafc5ac7c9c9945a833dbe3f30a5837eef51d8823d398115e"
+      },
+      "docs/roadmap/internationalization-world-rule-source-manifest.json": {
+        "oldHash": "2c068fe4f70d3f1331e64ef7a3913ab9b44edd752c5c3e7a4672b38b3395bf34",
+        "newHash": "1dcabfe29506155c7bd554efcbd1364103e83e36341748dece62516e92a43ecd"
+      }
+    }
+  },
+  "validation": {
+    "englishNativePath": "One stubbed native selector/expression/reviewer generation with no fixed Han in system policy; raw author context/candidate unchanged. Switch to French, restore retained English proof and adopt original candidate; Work/World snapshots unchanged. No real model/fetch/browser.",
+    "legacyChoice": {
+      "baseCommit": "09a639e97",
+      "constructorCases": 29,
+      "proposalCases": 29,
+      "fullMessagesByteIdentical": true,
+      "authorPayloadPreserved": true,
+      "modelCalls": 0
+    },
+    "uniqueVitestCases": 29,
+    "vitestCases": "26 existing+new choice/runtime cases, plus one current registered situation-review resource case and two frozen inquiry byte cases. Re-ran only the one failing flow after fixing input-budget hash metadata; reused other valid cases.",
+    "translationControlNodeCases": 63,
+    "differenceRoutingNodeCases": 181,
+    "types": "Full app plus target test, zero diagnostics; reused after only final manifest pointer changed in the same target resource test.",
+    "lint": "Source/target lint and separate tooling config, zero warnings.",
+    "controlGuard": "Only the possibilityChecks index/reason example natural descriptions may translate; exact field order, enum values, index=0 and reason bound=160 remain. Six negative checks prevent broad relaxation.",
+    "currentRegistry": "AST checks real skill versions and refuses uncovered current producer ranges; current situation review is v19, not v6.",
+    "sourceGate": "Exact evidence-bound review for twelve unchanged moved literals; incremental gate has zero unreviewed additions. It does not accept remaining source roles.",
+    "projection": "Native and both host generated files checked; all six actual readers match the master."
+  },
+  "maintenance": {
+    "source": "i18n/translations.json only",
+    "refresh": [
+      "node scripts/i18n/project-chat-action-instructions.mjs --write",
+      "node scripts/i18n/project-source-projection.mjs --write"
+    ],
+    "futureCheck": "Changed native chat dependencies select the shared English runtime pipeline once; unrelated source edits select the projection check only. All six resource columns remain checked.",
+    "foreignLocalesReady": false,
+    "wholeProjectAccepted": false
+  }
+}

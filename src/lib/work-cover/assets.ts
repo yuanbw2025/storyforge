@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { readVerifiedAgentRunInTransactionV1 } from '../agent/run/event-store'
@@ -22,7 +23,7 @@ export async function uploadWorkCoverAssetV1(input: {
     assertLongformCoverWorkV1(work, scope)
     const draft = await db.workCoverDrafts.get(input.draftId)
     if (!draft || !coverRecordInScopeV1(scope, draft) || draft.workCode !== work.code || !await assertRecordInScope(scope, 'workCoverDrafts', draft, { owner: 'work' })
-      || draft.revision !== input.expectedDraftRevision || draft.expectedWorkUpdatedAt !== work.updatedAt) throw new Error('作品或封面草稿已修改，请重读后上传。')
+      || draft.revision !== input.expectedDraftRevision || draft.expectedWorkUpdatedAt !== work.updatedAt) throw new SfProjectCopyError("/source_3fea086246a73f65ede301d3", '作品或封面草稿已修改，请重读后上传。')
     const asset = await storeWorkCoverOriginalAssetInTransactionV1(scope, prepared, { kind: 'upload' })
     const id = asset.id
     await db.workCoverDrafts.update(input.draftId, { selectedAssetId: id, revision: draft.revision + 1,
@@ -42,7 +43,7 @@ export async function storeWorkCoverOriginalAssetInTransactionV1(
 ): Promise<WorkCoverAssetV1 & { id: number }> {
   const transaction = Dexie.currentTransaction
   if (!transaction?.active || transaction.db !== db || transaction.mode !== 'readwrite'
-    || !['works', 'workCoverAssets', 'mediaBlobObjects'].every(name => transaction.storeNames.includes(name))) throw new Error('封面原图必须在完整的原子资产事务内保存。')
+    || !['works', 'workCoverAssets', 'mediaBlobObjects'].every(name => transaction.storeNames.includes(name))) throw new SfProjectCopyError("/source_f7656a2d3043e1547299aa1d", '封面原图必须在完整的原子资产事务内保存。')
   const work = await db.works.get(scope.workId)
   assertLongformCoverWorkV1(work, scope)
   let refs = '[]', createdAt = Date.now()
@@ -61,11 +62,11 @@ export async function storeWorkCoverOriginalAssetInTransactionV1(
       || !run.contract.executionBindings?.some(binding => binding.skillId === 'inspiration.work-cover-image-v1')
       || !run.events.some(item => item.type === 'model.requested' && item.payload.bindingHash === candidate.routeHash)
       || !artifactRefs.some(ref => ref.artifactKind === 'raw-response' && ref.contentHash === candidate.providerReceiptHash)
-      || !artifactRefs.some(ref => ref.artifactKind === 'tool-result' && ref.contentHash === candidateDescriptorHash)) throw new Error('图片资产缺少同一原运行/原答/候选的完整来源证明。')
+      || !artifactRefs.some(ref => ref.artifactKind === 'tool-result' && ref.contentHash === candidateDescriptorHash)) throw new SfProjectCopyError("/source_186234579861838695e901c3", '图片资产缺少同一原运行/原答/候选的完整来源证明。')
     refs = canonicalStringify(artifactRefs); createdAt = response.createdAt
   }
   if (origin.kind === 'repaired-model') {
-    if (!['workCoverResponseBuffers', 'agentRuns', 'agentRunEvents', 'agentRunArtifacts', 'agentRunCheckpoints'].every(name => transaction.storeNames.includes(name))) throw new Error('本地恢复必须拥有完整结果事务。')
+    if (!['workCoverResponseBuffers', 'agentRuns', 'agentRunEvents', 'agentRunArtifacts', 'agentRunCheckpoints'].every(name => transaction.storeNames.includes(name))) throw new SfProjectCopyError("/source_a704bb22cb3875ba17ad8d6b", '本地恢复必须拥有完整结果事务。')
     const response = await db.workCoverResponseBuffers.where('runId').equals(origin.runId).first()
     const intent = response?.localRepairJson ? JSON.parse(response.localRepairJson) as WorkCoverLocalRepairIntentV1 : null
     const proof = await readVerifiedAgentRunInTransactionV1(scope, origin.materializationRunId)
@@ -78,7 +79,7 @@ export async function storeWorkCoverOriginalAssetInTransactionV1(
       || canonicalStringify(proof.contract) !== canonicalStringify(coverRepairContractV1(scope.projectId, await Dexie.waitFor(coverRepairBindingV1(origin.descriptor))))
       || canonicalStringify(await captureCoverSourceV1(scope, response)) !== canonicalStringify(origin.source)
       || origin.candidate.workCode !== work.code || origin.candidate.blobHash !== image.contentHash
-      || origin.candidate.assetKey !== response.assetKey) throw new Error('本地恢复缺少有效原答与独立零模型运行。')
+      || origin.candidate.assetKey !== response.assetKey) throw new SfProjectCopyError("/source_d70d4cdc4f3bcdd34173c44f", '本地恢复缺少有效原答与独立零模型运行。')
     const events = [...origin.source.ledger.events, ...proof.events]
     const artifactRefs = events.flatMap(event => event.type === 'evidence.artifact.recorded'
       ? [{ artifactKind: event.payload.artifactKind, contentHash: event.payload.contentHash }] : [])
@@ -103,7 +104,7 @@ export async function storeWorkCoverOriginalAssetInTransactionV1(
     // poststate and terminalizes inside this same owning transaction first.
     const evidence = await Dexie.Promise.resolve(origin.finalize(Object.freeze({ ...row, id })))
     const actual = await db.workCoverAssets.get(id)
-    if (canonicalStringify(actual) !== canonicalStringify({ ...row, id })) throw new Error('恢复中的原图记录已变化。')
+    if (canonicalStringify(actual) !== canonicalStringify({ ...row, id })) throw new SfProjectCopyError("/source_4a363d5cceae0ff0cea3b4b7", '恢复中的原图记录已变化。')
     row.repairEvidenceJson = canonicalStringify(evidence)
     assertWorkCoverPortableRowV1('asset', row as unknown as Record<string, unknown>)
     await Dexie.Promise.resolve(assertLiveRepairedCoverAssetV1(scope, row))

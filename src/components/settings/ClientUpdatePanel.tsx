@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
 import { getClientBridge, type ClientBridge, type ClientUpdateState } from '../../lib/platform/client-updates'
+import { useTranslation } from '../../i18n'
+import { clientErrorKey, nativeClientText, type NativeClientKey } from '../../i18n/native-client'
 
 /** Native channels only. No user projects, API keys or manuscripts enter update requests. */
 export default function ClientUpdatePanel({ notice = false }: { notice?: boolean }) {
+  const { lang } = useTranslation()
+  const text = (key: NativeClientKey, params?: Record<string, string | number>) => nativeClientText(lang, key, params)
   const [bridge, setBridge] = useState<ClientBridge>()
   const [state, setState] = useState<ClientUpdateState>()
   const [dismissed, setDismissed] = useState(false)
@@ -30,29 +34,31 @@ export default function ClientUpdatePanel({ notice = false }: { notice?: boolean
         await flushPendingEditsV1()
       }
       setState(await bridge[action]())
-    } catch { setState({ ...state, status: 'error', error: '操作未完成，客户端未更新。请确认编辑已保存后重试。' }) }
+    } catch { setState({ ...state, status: 'error', error: undefined, errorKey: 'actionFailed' }) }
   }
-  return <section aria-label="客户端更新" className={notice
+  const errorKey = clientErrorKey(state.error, state.errorKey)
+  return <section aria-label={text('panelLabel')} className={notice
     ? 'fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-border bg-bg-surface p-4 shadow-xl'
     : 'mb-6 rounded-xl border border-border bg-bg-surface p-4'}>
-    <h3 className="text-sm font-semibold text-text-primary">客户端更新 · {state.currentVersion}</h3>
+    <h3 className="text-sm font-semibold text-text-primary">{text('panelTitle', { version: state.currentVersion })}</h3>
     <p className="my-2 text-xs text-text-secondary" role="status">
-      {state.status === 'idle' && '从项目 GitHub Release 接收正式版本更新。'}
-      {state.status === 'checking' && '正在检查 GitHub 更新…'}
-      {state.status === 'current' && '暂无适用于当前客户端的新版本。'}
-      {state.status === 'available' && `发现新版本 ${state.version}，可以下载更新。`}
-      {state.status === 'downloading' && `正在下载 ${state.version}… ${state.progress ?? 0}%`}
+      {state.status === 'idle' && text('idle')}
+      {state.status === 'checking' && text('checking')}
+      {state.status === 'current' && text('current')}
+      {state.status === 'available' && text('available', { version: state.version ?? '' })}
+      {state.status === 'downloading' && text('downloading', { version: state.version ?? '', progress: state.progress ?? 0 })}
       {state.status === 'downloaded' && (state.updateOutcome === 'busy'
         ? '仍有待保存的编辑或正在执行的操作。请处理完成后再安装更新。'
-        : `${state.version} 已下载并校验。请保存编辑、结束生成任务后安装。`)}
-      {state.status === 'error' && state.error}
+        : text('downloaded', { version: state.version ?? '' }))}
+      {state.status === 'error' && text(errorKey ?? 'unknownError')}
     </p>
     <div className="flex flex-wrap gap-2">
-      <button className="lf-action" disabled={busy} onClick={() => void run('check')}>检查更新</button>
-      {state.status === 'available' && <button className="lf-action" onClick={() => void run('download')}>下载更新</button>}
-      {state.status === 'downloaded' && <button className="lf-action" onClick={() => void run('install')}>安装更新</button>}
-      {notice && <button className="lf-action" onClick={() => setDismissed(true)}>稍后</button>}
+      <button className="lf-action" disabled={busy} onClick={() => void run('check')}>{text('check')}</button>
+      {state.status === 'available' && <button className="lf-action" onClick={() => void run('download')}>{text('downloadUpdate')}</button>}
+      {state.status === 'downloaded' && <button className="lf-action" onClick={() => void run('install')}>{text('installUpdate')}</button>}
+      {notice && <button className="lf-action" onClick={() => setDismissed(true)}>{text('later')}</button>}
     </div>
-    {!notice && <p className="mt-2 text-xs text-text-muted">升级前建议导出完整备份。更新不负责设备间同步；不要卸载或清除应用数据来升级。</p>}
+    {state.status === 'error' && !errorKey && state.error && <details className="mt-2 text-xs text-text-muted"><summary>{text('diagnostics')}</summary><pre className="overflow-auto whitespace-pre-wrap" data-i18n-original-diagnostic="client-update">{state.error}</pre></details>}
+    {!notice && <p className="mt-2 text-xs text-text-muted">{text('backupAdvice')}</p>}
   </section>
 }

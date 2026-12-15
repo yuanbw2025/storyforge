@@ -1,3 +1,7 @@
+import { subscribeLanguage } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
@@ -28,7 +32,7 @@ export interface BrowserPerformanceSampleCollectionV1 {
 }
 
 function abortError(): DOMException {
-  return new DOMException('浏览器性能验收已停止', 'AbortError')
+  return new ProjectCopyAbortError(new ProjectCopyText('/source_bbcb8e9fbec5736f55c165ce', '浏览器性能验收已停止'))
 }
 
 function ensureActive(signal: AbortSignal): void {
@@ -76,7 +80,7 @@ export async function collectBrowserPerformanceSamplesV1(input: {
     || !Number.isFinite(input.latencySampleIntervalMs) || input.latencySampleIntervalMs < 1
     || !Number.isFinite(input.memorySampleIntervalMs) || input.memorySampleIntervalMs < 1
     || !Number.isInteger(input.minimumLatencySamples) || input.minimumLatencySamples < 1) {
-    throw new Error('[product-browser-performance-lab] 采样参数无效')
+    throw new SfProjectCopyError("/source_55e84d6cd60d5563cee98ef2", '[product-browser-performance-lab] 采样参数无效')
   }
   const cachedSceneLatenciesMs: number[] = []
   const choiceInputLatenciesMs: number[] = []
@@ -93,7 +97,7 @@ export async function collectBrowserPerformanceSamplesV1(input: {
     const sample = await input.measureTransition()
     if (!Number.isFinite(sample.sceneLatencyMs) || sample.sceneLatencyMs < 0
       || !Number.isFinite(sample.inputLatencyMs) || sample.inputLatencyMs < 0) {
-      throw new Error('[product-browser-performance-lab] 浏览器延迟样本无效')
+      throw new SfProjectCopyError("/source_c777355db8c67d662e699ecc", '[product-browser-performance-lab] 浏览器延迟样本无效')
     }
     latestSceneLatencyMs = sample.sceneLatencyMs
     latestInputLatencyMs = sample.inputLatencyMs
@@ -109,7 +113,7 @@ export async function collectBrowserPerformanceSamplesV1(input: {
     if (elapsedMs >= nextMemoryAt) {
       latestHeapBytes = await input.readHeapBytes()
       if (!Number.isFinite(latestHeapBytes) || latestHeapBytes < 0) {
-        throw new Error('[product-browser-performance-lab] 浏览器堆内存样本无效')
+        throw new SfProjectCopyError("/source_ed8ee5c37444f10d564c19b5", '[product-browser-performance-lab] 浏览器堆内存样本无效')
       }
       memorySamples.push({ elapsedMs, usedHeapBytes: latestHeapBytes })
       nextMemoryAt += input.memorySampleIntervalMs
@@ -150,7 +154,7 @@ async function readBrowserHeapBytes(): Promise<number> {
   }
   const used = measured.memory?.usedJSHeapSize
   if (!Number.isFinite(used) || Number(used) < 0) {
-    throw new Error('[product-browser-performance-lab] 当前浏览器没有可验证的 JS 堆内存接口')
+    throw new SfProjectCopyError("/source_b680532934bf584d1b130329", '[product-browser-performance-lab] 当前浏览器没有可验证的 JS 堆内存接口')
   }
   return Number(used)
 }
@@ -211,19 +215,19 @@ async function measureInAppBrowserPerformance(input: InAppBrowserPerformanceLabI
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) {
-    throw new Error('[product-browser-performance-lab] Build 不存在或跨 Work')
+    throw new SfProjectCopyError("/source_5f7c08a469d56f974e1de1f7", '[product-browser-performance-lab] Build 不存在或跨 Work')
   }
   if (!['preview-ready', 'release-ready', 'released'].includes(build.status)) {
-    throw new Error('[product-browser-performance-lab] Build 尚未达到浏览器验收状态')
+    throw new SfProjectCopyError("/source_704db7d2bcc55a9b6cbf200d", '[product-browser-performance-lab] Build 尚未达到浏览器验收状态')
   }
   const preview = await verifyProductBuildPreviewManifestV1(build.previewManifestJson)
   if (preview.packageHash !== build.packageHash || preview.previewHash !== build.previewHash) {
-    throw new Error('[product-browser-performance-lab] Preview 与 Build hash 不一致')
+    throw new SfProjectCopyError("/source_12458776902f8ec54cd0d227", '[product-browser-performance-lab] Preview 与 Build hash 不一致')
   }
   const artifacts = await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray()
   for (const artifact of artifacts) {
     if (!await assertRecordInScope(scope, 'productBuildArtifacts', artifact, { owner: 'work' })) {
-      throw new Error('[product-browser-performance-lab] Build Artifact 跨 Work')
+      throw new SfProjectCopyError("/source_0e8d6d8c5bb777e9c5a2d340", '[product-browser-performance-lab] Build Artifact 跨 Work')
     }
   }
   // The long-run stage deliberately decodes the complete catalog so scene
@@ -250,11 +254,10 @@ async function measureInAppBrowserPerformance(input: InAppBrowserPerformanceLabI
   if (input.signal.aborted || catalog.failures.length) {
     resolver.dispose()
     ensureActive(input.signal)
-    throw new Error(`[product-browser-performance-lab] 媒资预加载失败:${catalog.failures
-      .map(row => `${row.assetKey}:${row.reason}`).join(',')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_d0ddb564d66089cc9b2ff3a8", `[product-browser-performance-lab] 媒资预加载失败:${sfErrorP0}`, {p0: sfErrorP0}))(`${(catalog.failures
+      .map(row => `${row.assetKey}:${row.reason}`).join(','))}`)
   }
   const surface = document.createElement('section')
-  surface.setAttribute('aria-label', '当前 Build 浏览器性能采样舞台')
   surface.style.cssText = 'position:relative;overflow:hidden;width:100%;height:180px;border-radius:8px;background:#111827;color:#f8fafc;contain:layout paint style;'
   const visual = document.createElement('div')
   visual.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;'
@@ -262,7 +265,6 @@ async function measureInAppBrowserPerformance(input: InAppBrowserPerformanceLabI
   label.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:3;padding:6px 10px;border-radius:6px;background:rgba(0,0,0,.65);font-size:12px;'
   const button = document.createElement('button')
   button.type = 'button'
-  button.textContent = '基准选择'
   button.style.cssText = 'position:absolute;right:12px;bottom:12px;z-index:4;padding:6px 10px;border-radius:6px;background:#a44b32;color:white;'
   const images = (preview.runtimePackage.presentation?.assets ?? [])
     .filter(asset => asset.mimeType.startsWith('image/') && catalog.urls[asset.assetKey])
@@ -283,17 +285,29 @@ async function measureInAppBrowserPerformance(input: InAppBrowserPerformanceLabI
   }
   const sceneLabels = preview.runtimePackage.narrative.nodes.map(node => node.title)
   let sceneIndex = 0
+  const updateSceneLabel = () => {
+    label.textContent = sceneLabels[sceneIndex % Math.max(1, sceneLabels.length)]
+      ?? getProjectCopy().text('/source_9b786f6033bdc4892eab34e5', { p0: sceneIndex + 1 })
+  }
+  const updateStageLabels = () => {
+    const copy = getProjectCopy()
+    surface.setAttribute('aria-label', copy.text('/source_e62b0c974cd12fbd6880dfcb'))
+    button.textContent = copy.text('/source_598577b4d418741be7c90c6a')
+    if (surface.dataset.sceneIndex !== undefined) updateSceneLabel()
+  }
   const renderScene = () => {
     sceneIndex = (sceneIndex + 1) % Math.max(1, sceneLabels.length, images.length)
     surface.dataset.sceneIndex = String(sceneIndex)
-    label.textContent = sceneLabels[sceneIndex % Math.max(1, sceneLabels.length)] ?? `缓存场景 ${sceneIndex + 1}`
+    updateSceneLabel()
     images.forEach((image, index) => { image.style.opacity = index === sceneIndex % images.length ? '1' : '0' })
   }
   button.addEventListener('click', renderScene)
   visual.append(label, button)
   surface.appendChild(visual)
-  input.host.replaceChildren(surface)
+  const unsubscribe = subscribeLanguage(updateStageLabels)
   try {
+    updateStageLabels()
+    input.host.replaceChildren(surface)
     await withLabAbort(Promise.all(images.map(image => image.decode().catch(() => undefined))), input.signal)
     renderScene()
     const measureTransition = async () => {
@@ -339,6 +353,7 @@ async function measureInAppBrowserPerformance(input: InAppBrowserPerformanceLabI
       ...samples, measuredAt: Date.now(),
     }
   } finally {
+    unsubscribe()
     input.host.replaceChildren()
     resolver.dispose()
   }

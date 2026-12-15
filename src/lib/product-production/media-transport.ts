@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
 import type { AIConfig, ProviderCapabilityRequirementV1 } from '../types'
@@ -139,39 +142,39 @@ interface AuthoredImagePackManifestV1 {
   assets: AuthoredImagePackAssetV1[]
 }
 
-function fail(message: string): never {
-  throw new Error(`[product-media-relay] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_1f8dce90302a042f5c9cb00f", `[product-media-relay] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail(`${label} 字段不符合严格合同`)
+    fail(((sfDetailP0)=>new SfProjectCopyText("/source_7f6cdf3b914ccd9d28f175c7",`${sfDetailP0} 字段不符合严格合同`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   }
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP02)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP02} 必须是对象`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
 function parseAuthoredImagePackManifestV1(value: unknown): AuthoredImagePackManifestV1 {
-  const root = record(value, '作者媒资包清单')
-  exactKeys(root, ['schema', 'version', 'packId', 'title', 'rightsReview', 'assets'], '作者媒资包清单')
+  const root = record(value, new SfProjectCopyText("/source_73f1ab163d57bd0f8c666afa",'作者媒资包清单'))
+  exactKeys(root, ['schema', 'version', 'packId', 'title', 'rightsReview', 'assets'], new SfProjectCopyText("/source_73f1ab163d57bd0f8c666afa",'作者媒资包清单'))
   if (root.schema !== 'storyforge.authored-image-pack' || root.version !== 1
     || !SAFE_ID.test(String(root.packId ?? ''))
     || typeof root.title !== 'string' || root.title.trim().length < 1 || root.title.length > 200
     || root.rightsReview !== 'community-prototype-only'
     || !Array.isArray(root.assets) || root.assets.length < 1 || root.assets.length > 100) {
-    fail('作者媒资包清单无效')
+    fail(new SfProjectCopyText("/source_06a859c222fb9538021423e6",'作者媒资包清单无效'))
   }
   const assets = root.assets.map((raw, index) => {
-    const asset = record(raw, `作者媒资包 assets[${index}]`)
+    const asset = record(raw, ((sfDetailP03)=>new SfProjectCopyText("/source_9db26d7c28b984a4aa6c2f5a",`作者媒资包 assets[${sfDetailP03}]`,{p0:sfDetailP03}))(sfCopyParameter(index)))
     exactKeys(asset, [
       'artifactKey', 'fileName', 'contentHash', 'byteSize', 'mimeType', 'mediaKind',
       'width', 'height', 'title', 'altText', 'license', 'commercialUse', 'source',
-    ], `作者媒资包 assets[${index}]`)
+    ], ((sfDetailP04)=>new SfProjectCopyText("/source_9db26d7c28b984a4aa6c2f5a",`作者媒资包 assets[${sfDetailP04}]`,{p0:sfDetailP04}))(sfCopyParameter(index)))
     if (!SAFE_ID.test(String(asset.artifactKey ?? ''))
       || typeof asset.fileName !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,199}\.png$/.test(asset.fileName)
       || !/^[a-f0-9]{64}$/.test(String(asset.contentHash ?? ''))
@@ -185,12 +188,12 @@ function parseAuthoredImagePackManifestV1(value: unknown): AuthoredImagePackMani
       || typeof asset.license !== 'string' || asset.license.length < 1 || asset.license.length > 200
       || asset.commercialUse !== false
       || typeof asset.source !== 'string' || asset.source.length < 1 || asset.source.length > 300) {
-      fail(`作者媒资包 assets[${index}] 无效`)
+      fail(((sfDetailP05)=>new SfProjectCopyText("/source_8316607d2973edcf3db5e3db",`作者媒资包 assets[${sfDetailP05}] 无效`,{p0:sfDetailP05}))(sfCopyParameter(index)))
     }
     return structuredClone(asset) as unknown as AuthoredImagePackAssetV1
   })
-  if (new Set(assets.map(asset => asset.artifactKey)).size !== assets.length) fail('作者媒资包 artifactKey 重复')
-  if (new Set(assets.map(asset => asset.fileName)).size !== assets.length) fail('作者媒资包 fileName 重复')
+  if (new Set(assets.map(asset => asset.artifactKey)).size !== assets.length) fail(new SfProjectCopyText("/source_2e42e53134bdd8819f3e14f0",'作者媒资包 artifactKey 重复'))
+  if (new Set(assets.map(asset => asset.fileName)).size !== assets.length) fail(new SfProjectCopyText("/source_72b008c94722b676819a7c57",'作者媒资包 fileName 重复'))
   return {
     schema: 'storyforge.authored-image-pack', version: 1,
     packId: String(root.packId), title: String(root.title),
@@ -213,16 +216,16 @@ function authoredPackManifestUrl(input: {
   try {
     base = new URL(input.pageOrigin ?? currentPageOrigin())
     target = new URL(input.manifestUrl, base)
-  } catch { fail('作者媒资包清单 URL 无效') }
+  } catch { fail(new SfProjectCopyText("/source_6fa9229736277031a8b1c076",'作者媒资包清单 URL 无效')) }
   if (target.username || target.password || target.search || target.hash) {
-    fail('作者媒资包清单 URL 不能包含凭据、查询或片段')
+    fail(new SfProjectCopyText("/source_f4e37335a3882c35a53d9cb5",'作者媒资包清单 URL 不能包含凭据、查询或片段'))
   }
-  if (target.origin !== base.origin) fail('作者媒资包清单必须与应用同源')
+  if (target.origin !== base.origin) fail(new SfProjectCopyText("/source_2de524af5e7d09c8e7a37a41",'作者媒资包清单必须与应用同源'))
   const loopback = target.hostname === '127.0.0.1' || target.hostname === 'localhost' || target.hostname === '::1'
   if (target.protocol !== 'https:' && !(input.environment !== 'production' && target.protocol === 'http:' && loopback)) {
-    fail('作者媒资包清单必须使用同源 HTTPS；开发 HTTP 仅允许 loopback')
+    fail(new SfProjectCopyText("/source_84d541aeace9a7d8bb6fbb78",'作者媒资包清单必须使用同源 HTTPS；开发 HTTP 仅允许 loopback'))
   }
-  if (!target.pathname.endsWith('.json')) fail('作者媒资包清单必须是 JSON 文件')
+  if (!target.pathname.endsWith('.json')) fail(new SfProjectCopyText("/source_18bf5fba88c368377025bda8",'作者媒资包清单必须是 JSON 文件'))
   return target
 }
 
@@ -235,15 +238,15 @@ async function readAuthoredImagePackManifestV1(input: {
     method: 'GET', credentials: 'omit', redirect: 'error', cache: 'no-store',
     referrerPolicy: 'no-referrer', signal: input.signal,
   })
-  if (!response.ok) fail(`作者媒资包清单读取失败:${response.status}`)
+  if (!response.ok) fail(((sfDetailP06)=>new SfProjectCopyText("/source_3c1203e124ad4c8043fbeb0e",`作者媒资包清单读取失败:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(response.status)))
   const declared = response.headers.get('content-length')
   if (declared != null && (!Number.isInteger(Number(declared)) || Number(declared) > 1024 * 1024)) {
-    fail('作者媒资包清单大小声明无效')
+    fail(new SfProjectCopyText("/source_2b718b5bf8d7a2536835d1ab",'作者媒资包清单大小声明无效'))
   }
   const text = await response.text()
-  if (new TextEncoder().encode(text).byteLength > 1024 * 1024) fail('作者媒资包清单过大')
+  if (new TextEncoder().encode(text).byteLength > 1024 * 1024) fail(new SfProjectCopyText("/source_75d418e7d8f3b6aab67da501",'作者媒资包清单过大'))
   let parsed: unknown
-  try { parsed = JSON.parse(text) } catch { fail('作者媒资包清单不是合法 JSON') }
+  try { parsed = JSON.parse(text) } catch { fail(new SfProjectCopyText("/source_afe553bbe82226f9af48a1e2",'作者媒资包清单不是合法 JSON')) }
   return parseAuthoredImagePackManifestV1(parsed)
 }
 
@@ -261,13 +264,13 @@ function agnesImageEndpoint(baseUrl: string): URL {
   let root = baseUrl.trim().replace(/\/+$/, '')
   root = root.replace(/\/(?:chat\/completions|images\/generations)$/i, '')
   let endpoint: URL
-  try { endpoint = new URL(`${root}/images/generations`) } catch { fail('Agnes Base URL 无效') }
+  try { endpoint = new URL(`${root}/images/generations`) } catch { fail(new SfProjectCopyText("/source_e853fb217dbaa013783d21af",'Agnes Base URL 无效')) }
   if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
-    fail('Agnes Base URL 不能包含凭据、查询或片段')
+    fail(new SfProjectCopyText("/source_a955f2f193fd549c0b4ee1d0",'Agnes Base URL 不能包含凭据、查询或片段'))
   }
   const loopback = endpoint.hostname === '127.0.0.1' || endpoint.hostname === 'localhost' || endpoint.hostname === '::1'
   if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && loopback)) {
-    fail('Agnes 图片直连必须使用 HTTPS；本地代理仅允许 loopback HTTP')
+    fail(new SfProjectCopyText("/source_4f57d1cfcd8952a0ca33923f",'Agnes 图片直连必须使用 HTTPS；本地代理仅允许 loopback HTTP'))
   }
   return endpoint
 }
@@ -330,8 +333,8 @@ async function readAgnesJson(response: Response, onRawResponse?: Parameters<Medi
   boundedContentLength(response)
   const text = await response.text()
   await onRawResponse?.({ status: response.status, contentType: response.headers.get('content-type'), providerRequestId: responseRequestId(response), text })
-  if (new TextEncoder().encode(text).byteLength > MAX_RELAY_RESPONSE_BYTES) fail('Agnes 图片响应过大')
-  try { return text ? JSON.parse(text) : null } catch { fail('Agnes 图片响应不是合法 JSON') }
+  if (new TextEncoder().encode(text).byteLength > MAX_RELAY_RESPONSE_BYTES) fail(new SfProjectCopyText("/source_9bdb7f25a5f2e6c1a592bcf0",'Agnes 图片响应过大'))
+  try { return text ? JSON.parse(text) : null } catch { fail(new SfProjectCopyText("/source_f1ff719c18ca7a838e2cd422",'Agnes 图片响应不是合法 JSON')) }
 }
 
 function createConfiguredAgnesImageTransportV1(input: {
@@ -345,12 +348,12 @@ function createConfiguredAgnesImageTransportV1(input: {
   const fetcher = input.fetcher ?? DEFAULT_FETCHER
   const validateAssetUrl = (raw: string): URL => {
     let url: URL
-    try { url = new URL(raw) } catch { fail('Agnes 图片 URL 无效') }
+    try { url = new URL(raw) } catch { fail(new SfProjectCopyText("/source_481b030d6fd3f5bd8df0e1ed",'Agnes 图片 URL 无效')) }
     const agnesHost = url.hostname === 'agnes-ai.com' || url.hostname.endsWith('.agnes-ai.com')
       || url.hostname === 'platform-outputs.agnes-ai.space'
     if (url.protocol !== 'https:' || url.username || url.password || url.hash
       || (!agnesHost && url.hostname !== 'storage.googleapis.com')) {
-      fail(`Agnes 图片 URL 不在允许的 HTTPS 存储域:${url.hostname || 'invalid-host'}`)
+      fail(((sfDetailP07)=>new SfProjectCopyText("/source_9046f8de64654748a2f22aa7",`Agnes 图片 URL 不在允许的 HTTPS 存储域:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(url.hostname || 'invalid-host')))
     }
     return url
   }
@@ -361,10 +364,10 @@ function createConfiguredAgnesImageTransportV1(input: {
       if (request.adapterId !== adapterId || request.body.model!==model || !SAFE_ID.test(request.requestId)
         || request.method !== 'POST' || request.endpoint !== '/v1/images/generations'
         || request.allowedDataClasses.some(item => !SAFE_ID.test(item))) {
-        fail('Agnes 图片请求不符合已登记能力合同')
+        fail(new SfProjectCopyText("/source_e72e0b0940ec4e6a431e1cad",'Agnes 图片请求不符合已登记能力合同'))
       }
       if (Object.keys(request.body).some(key => /api[-_]?key|authorization|credential/i.test(key))) {
-        fail('Agnes 图片请求体不能携带凭据字段')
+        fail(new SfProjectCopyText("/source_9b6bad9b9b4f406fd1c54785",'Agnes 图片请求体不能携带凭据字段'))
       }
       const response = await fetcher(endpoint, {
         method: 'POST', mode: 'cors', credentials: 'omit', signal,
@@ -386,24 +389,24 @@ function createConfiguredAgnesImageTransportV1(input: {
     },
     async fetchExternalAsset(asset, signal) {
       if (!Number.isInteger(asset.maximumBytes) || asset.maximumBytes < 1
-        || asset.maximumBytes > MAX_RELAY_RESPONSE_BYTES) fail('Agnes 图片下载上限无效')
+        || asset.maximumBytes > MAX_RELAY_RESPONSE_BYTES) fail(new SfProjectCopyText("/source_2c9d492513aeecf1d68b6403",'Agnes 图片下载上限无效'))
       const url = validateAssetUrl(asset.url)
       const response = await fetcher(url, {
         method: 'GET', mode: 'cors', credentials: 'omit', redirect: 'follow',
         referrerPolicy: 'no-referrer', signal,
       })
-      if (!response.ok) fail(`Agnes 图片下载失败:${response.status}`)
+      if (!response.ok) fail(((sfDetailP08)=>new SfProjectCopyText("/source_bbe81ef27a498adef751a165",`Agnes 图片下载失败:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(response.status)))
       const finalUrl = validateAssetUrl(response.url || url.href)
       void finalUrl
       const declared = response.headers.get('content-length')
       if (declared != null) {
         const length = Number(declared)
         if (!Number.isInteger(length) || length < 1 || length > asset.maximumBytes) {
-          fail('Agnes 图片下载大小声明无效')
+          fail(new SfProjectCopyText("/source_efeb19b3a3fb14db18e407a0",'Agnes 图片下载大小声明无效'))
         }
       }
       const body = await response.arrayBuffer()
-      if (body.byteLength < 1 || body.byteLength > asset.maximumBytes) fail('Agnes 图片下载大小无效')
+      if (body.byteLength < 1 || body.byteLength > asset.maximumBytes) fail(new SfProjectCopyText("/source_66d11686dad4f405f723d816",'Agnes 图片下载大小无效'))
       return body
     },
   }
@@ -417,10 +420,10 @@ interface ConfiguredAgnesImageInput {
   now?: number
 }
 async function resolveConfiguredAgnesImage(input:ConfiguredAgnesImageInput,image25:boolean):Promise<ResolvedProductMediaCapabilityV1>{
-  if (input.requirement.mediaClass !== 'image') fail('Agnes 图片 capability 只能绑定 image requirement')
+  if (input.requirement.mediaClass !== 'image') fail(new SfProjectCopyText("/source_d33e2e1ce495f9dfb1bbc32e",'Agnes 图片 capability 只能绑定 image requirement'))
   const config = configuredAgnesConfig(input.config)
   const readiness = inspectConfiguredAgnesImageCapabilityV1({ projectId: input.projectId, config })
-  if (!readiness.ready) fail(readiness.issue || 'Agnes 图片能力未就绪')
+  if (!readiness.ready) fail(readiness.issue || new SfForwardedCopy("/source_f5d9c219b89ba663862ded5c",'Agnes 图片能力未就绪'))
   const adapterId = image25?'agnes.image-2.5-flash.v1' as const:'agnes.image-2.1-flash.v1' as const
   const model=image25?'agnes-image-2.5-flash' as const:'agnes-image-2.1-flash' as const
   const version=image25?2 as const:1 as const
@@ -445,7 +448,7 @@ async function resolveConfiguredAgnesImage(input:ConfiguredAgnesImageInput,image
     ...body, receiptHash: await hashProductProductionValueV2(body),
   } as ConfiguredAgnesImageBindingReceiptV1|ConfiguredAgnesImageBindingReceiptV2
   if (/api[-_]?key|authorization|bearer/i.test(JSON.stringify(receipt))) {
-    fail('Agnes 图片 binding receipt 含敏感字段')
+    fail(new SfProjectCopyText("/source_44d92599ffa20e874a2f85c3",'Agnes 图片 binding receipt 含敏感字段'))
   }
   return {
     adapter,
@@ -509,31 +512,31 @@ export function createAuthoredImagePackTransportV1(input: {
         || request.method !== 'POST'
         || request.endpoint !== '/v1/storyforge/authored-image-pack/read'
         || request.allowedDataClasses.some(item => !SAFE_ID.test(item))) {
-        fail('作者媒资包请求不符合已登记能力合同')
+        fail(new SfProjectCopyText("/source_020c95bee2b7f4a97240f788",'作者媒资包请求不符合已登记能力合同'))
       }
-      const body = record(request.body, '作者媒资包请求')
-      exactKeys(body, ['artifactKey', 'mediaKind'], '作者媒资包请求')
-      if (!SAFE_ID.test(String(body.artifactKey ?? ''))) fail('作者媒资包 artifactKey 无效')
+      const body = record(request.body, new SfProjectCopyText("/source_b819a757aa3e519c238b5980",'作者媒资包请求'))
+      exactKeys(body, ['artifactKey', 'mediaKind'], new SfProjectCopyText("/source_b819a757aa3e519c238b5980",'作者媒资包请求'))
+      if (!SAFE_ID.test(String(body.artifactKey ?? ''))) fail(new SfProjectCopyText("/source_7443572595e15601fc597f9c",'作者媒资包 artifactKey 无效'))
       const asset = assets.get(String(body.artifactKey))
-      if (!asset) fail(`作者媒资包缺少 Artifact:${String(body.artifactKey)}`)
-      if (body.mediaKind !== asset.mediaKind) fail(`作者媒资包 mediaKind 不匹配:${asset.artifactKey}`)
+      if (!asset) fail(((sfDetailP09)=>new SfProjectCopyText("/source_b0459af909e7871d33baad70",`作者媒资包缺少 Artifact:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(String(body.artifactKey))))
+      if (body.mediaKind !== asset.mediaKind) fail(((sfDetailP010)=>new SfProjectCopyText("/source_2ba6ec0553c4a6f09eb500ed",`作者媒资包 mediaKind 不匹配:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(asset.artifactKey)))
       const assetUrl = new URL(asset.fileName, manifestDirectory)
       if (assetUrl.origin !== input.manifestUrl.origin
         || !assetUrl.pathname.startsWith(manifestDirectory.pathname)
         || assetUrl.pathname.includes('/../')) {
-        fail(`作者媒资包资产路径越界:${asset.artifactKey}`)
+        fail(((sfDetailP011)=>new SfProjectCopyText("/source_c8a13a352bb9f31152f59ce8",`作者媒资包资产路径越界:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(asset.artifactKey)))
       }
       const response = await fetcher(assetUrl, {
         method: 'GET', credentials: 'omit', mode: 'same-origin', redirect: 'error',
         cache: 'no-store', referrerPolicy: 'no-referrer', signal,
       })
-      if (!response.ok) fail(`作者媒资包资产读取失败:${asset.artifactKey}/${response.status}`)
+      if (!response.ok) fail(((sfDetailP012,sfDetailP1)=>new SfProjectCopyText("/source_1042b5f223010495d7deb0cd",`作者媒资包资产读取失败:${sfDetailP012}/${sfDetailP1}`,{p0:sfDetailP012,p1:sfDetailP1}))(sfCopyParameter(asset.artifactKey),sfCopyParameter(response.status)))
       const declared = response.headers.get('content-length')
       if (declared != null && (!Number.isInteger(Number(declared)) || Number(declared) !== asset.byteSize)) {
-        fail(`作者媒资包资产大小声明不一致:${asset.artifactKey}`)
+        fail(((sfDetailP013)=>new SfProjectCopyText("/source_0e8faf17308cb8549c96137f",`作者媒资包资产大小声明不一致:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(asset.artifactKey)))
       }
       const data = await response.arrayBuffer()
-      if (data.byteLength !== asset.byteSize) fail(`作者媒资包资产大小不一致:${asset.artifactKey}`)
+      if (data.byteLength !== asset.byteSize) fail(((sfDetailP014)=>new SfProjectCopyText("/source_a87fdf70881d027d4909f3d5",`作者媒资包资产大小不一致:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(asset.artifactKey)))
       return {
         status: response.status,
         contentType: response.headers.get('content-type'),
@@ -569,9 +572,9 @@ export async function resolveAuthoredImagePackCapabilityV1(input: {
   fetcher?: Fetcher
   now?: number
 }): Promise<ResolvedProductMediaCapabilityV1> {
-  if (input.requirement.mediaClass !== 'image') fail('作者媒资包只能绑定 image requirement')
+  if (input.requirement.mediaClass !== 'image') fail(new SfProjectCopyText("/source_b169b74546fb8b76146e2e39",'作者媒资包只能绑定 image requirement'))
   const manifestUrl = input.manifestUrl ?? configuredAuthoredImagePackUrlV1()
-  if (!manifestUrl) fail('当前部署未绑定作者媒资包')
+  if (!manifestUrl) fail(new SfProjectCopyText("/source_9460d1383ec2b8a4ed1c65ce",'当前部署未绑定作者媒资包'))
   const environment = input.environment
     ?? (import.meta.env.PROD ? 'production' : import.meta.env.MODE === 'test' ? 'test' : 'development')
   const url = authoredPackManifestUrl({ manifestUrl, environment, pageOrigin: input.pageOrigin })
@@ -580,7 +583,7 @@ export async function resolveAuthoredImagePackCapabilityV1(input: {
   const adapterId = 'storyforge.authored-image-pack.v1' as const
   const adapter = resolveProductMediaProviderAdapterV1(adapterId)
   if (!adapter.capability.mediaClasses.includes('image') || adapter.capability.commercialEligible) {
-    fail('作者媒资包 adapter capability 无效')
+    fail(new SfProjectCopyText("/source_17d71cc15e9f6d233242f029",'作者媒资包 adapter capability 无效'))
   }
   const manifestContentHash = await hashProductProductionValueV2(manifest)
   const identity = {
@@ -625,11 +628,11 @@ export async function resolveAuthoredImagePackCapabilityV1(input: {
 
 function relayEndpoint(value: string, environment: 'test' | 'development' | 'production'): URL {
   let base: URL
-  try { base = new URL(value) } catch { fail('Relay URL 无效') }
-  if (base.username || base.password || base.search || base.hash) fail('Relay URL 不能包含凭据、查询或片段')
+  try { base = new URL(value) } catch { fail(new SfProjectCopyText("/source_c572ff3e328f06711f9faf26",'Relay URL 无效')) }
+  if (base.username || base.password || base.search || base.hash) fail(new SfProjectCopyText("/source_9718a6f3d48e35cd8fbfc8b4",'Relay URL 不能包含凭据、查询或片段'))
   const loopback = base.hostname === '127.0.0.1' || base.hostname === 'localhost' || base.hostname === '::1'
   if (base.protocol !== 'https:' && !(environment !== 'production' && base.protocol === 'http:' && loopback)) {
-    fail('生产 Relay 必须使用 HTTPS；开发 HTTP 仅允许 loopback')
+    fail(new SfProjectCopyText("/source_8f103de59b29961103f88b66",'生产 Relay 必须使用 HTTPS；开发 HTTP 仅允许 loopback'))
   }
   base.pathname = `${base.pathname.replace(/\/+$/, '')}/v1/storyforge/game-media/execute`
   return base
@@ -639,13 +642,13 @@ function boundedContentLength(response: Response): void {
   const raw = response.headers.get('content-length')
   if (raw == null) return
   const value = Number(raw)
-  if (!Number.isInteger(value) || value < 0 || value > MAX_RELAY_RESPONSE_BYTES) fail('Relay 响应大小声明无效')
+  if (!Number.isInteger(value) || value < 0 || value > MAX_RELAY_RESPONSE_BYTES) fail(new SfProjectCopyText("/source_55971115e9d0baf8fa6dce67",'Relay 响应大小声明无效'))
 }
 
 function providerRequestId(response: Response): string | null {
   const value = response.headers.get('x-storyforge-provider-request-id')
   if (value == null || value === '') return null
-  if (!SAFE_ID.test(value)) fail('Relay provider request id 无效')
+  if (!SAFE_ID.test(value)) fail(new SfProjectCopyText("/source_ee2a575d4cea22560419a97c",'Relay provider request id 无效'))
   return value
 }
 
@@ -653,19 +656,19 @@ function providerCost(response: Response): number | null {
   const raw = response.headers.get('x-storyforge-provider-cost-usd')
   if (raw == null || raw === '') return null
   const value = Number(raw)
-  if (!Number.isFinite(value) || value < 0 || value > 1_000_000) fail('Relay provider cost 无效')
+  if (!Number.isFinite(value) || value < 0 || value > 1_000_000) fail(new SfProjectCopyText("/source_d9057f769741b7714df4a9f5",'Relay provider cost 无效'))
   return value
 }
 
 function providerUsage(response: Response): unknown {
   const raw = response.headers.get('x-storyforge-provider-usage-b64')
   if (raw == null || raw === '') return null
-  if (raw.length > MAX_USAGE_HEADER_BYTES * 2 || !/^[A-Za-z0-9_-]+={0,2}$/.test(raw)) fail('Relay usage header 无效')
+  if (raw.length > MAX_USAGE_HEADER_BYTES * 2 || !/^[A-Za-z0-9_-]+={0,2}$/.test(raw)) fail(new SfProjectCopyText("/source_28c12f65a68492c00f1f8b2e",'Relay usage header 无效'))
   let binary: string
-  try { binary = atob(raw.replace(/-/g, '+').replace(/_/g, '/')) } catch { fail('Relay usage header 无法解码') }
-  if (binary.length > MAX_USAGE_HEADER_BYTES) fail('Relay usage header 过大')
+  try { binary = atob(raw.replace(/-/g, '+').replace(/_/g, '/')) } catch { fail(new SfProjectCopyText("/source_6743a60e683af470135913cd",'Relay usage header 无法解码')) }
+  if (binary.length > MAX_USAGE_HEADER_BYTES) fail(new SfProjectCopyText("/source_61bfc1e49f505d26f357b54a",'Relay usage header 过大'))
   const bytes = Uint8Array.from(binary, character => character.charCodeAt(0))
-  try { return JSON.parse(new TextDecoder().decode(bytes)) } catch { fail('Relay usage header 不是合法 JSON') }
+  try { return JSON.parse(new TextDecoder().decode(bytes)) } catch { fail(new SfProjectCopyText("/source_e30e97e438f52ce2d7dc26d0",'Relay usage header 不是合法 JSON')) }
 }
 
 
@@ -674,11 +677,11 @@ async function readRelayResponse(response: Response): Promise<Pick<MediaTranspor
   const contentType = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ?? ''
   if (contentType === 'application/json' || contentType.endsWith('+json')) {
     const text = await response.text()
-    if (new TextEncoder().encode(text).byteLength > MAX_RELAY_RESPONSE_BYTES) fail('Relay JSON 响应过大')
-    try { return { body: null, json: text ? JSON.parse(text) : null } } catch { fail('Relay JSON 响应损坏') }
+    if (new TextEncoder().encode(text).byteLength > MAX_RELAY_RESPONSE_BYTES) fail(new SfProjectCopyText("/source_4440675a7c1811da3637bb12",'Relay JSON 响应过大'))
+    try { return { body: null, json: text ? JSON.parse(text) : null } } catch { fail(new SfProjectCopyText("/source_74b2987783014edac94b9512",'Relay JSON 响应损坏')) }
   }
   const body = await response.arrayBuffer()
-  if (body.byteLength > MAX_RELAY_RESPONSE_BYTES) fail('Relay 二进制响应过大')
+  if (body.byteLength > MAX_RELAY_RESPONSE_BYTES) fail(new SfProjectCopyText("/source_92cccece00d37a4a86d31000",'Relay 二进制响应过大'))
   return { body, json: null }
 }
 
@@ -694,7 +697,7 @@ export function createTrustedRelayMediaTransportV1(input: {
     async request(request: RedactedMediaTransportRequestV1, signal: AbortSignal) {
       if (!SAFE_ID.test(request.adapterId) || !SAFE_ID.test(request.requestId)
         || request.method !== 'POST' || !request.endpoint.startsWith('/')
-        || request.allowedDataClasses.some(item => !SAFE_ID.test(item))) fail('Relay 请求不符合去敏合同')
+        || request.allowedDataClasses.some(item => !SAFE_ID.test(item))) fail(new SfProjectCopyText("/source_8668c14141141c9e3be7abff",'Relay 请求不符合去敏合同'))
       const envelope = {
         schema: 'storyforge.media-relay-request', version: 1,
         adapterId: request.adapterId, requestId: request.requestId,
@@ -702,7 +705,7 @@ export function createTrustedRelayMediaTransportV1(input: {
         allowedDataClasses: [...request.allowedDataClasses],
       }
       const serialized = JSON.stringify(envelope)
-      if (/api[-_]?key|authorization|bearer\s|sk-[A-Za-z0-9]/i.test(serialized)) fail('Relay 请求含疑似凭据')
+      if (/api[-_]?key|authorization|bearer\s|sk-[A-Za-z0-9]/i.test(serialized)) fail(new SfProjectCopyText("/source_6c914923fadf65e60e1cf4e0",'Relay 请求含疑似凭据'))
       const response = await fetcher(endpoint, {
         method: 'POST', credentials: 'include', mode: 'cors', signal,
         headers: {
@@ -729,7 +732,7 @@ function adapterIdFor(requirement: ProviderCapabilityRequirementV1): string {
   if (requirement.mediaClass === 'image') return 'openai.gpt-image-2.v1'
   if (requirement.mediaClass === 'music') return 'elevenlabs.music.v2'
   if (requirement.mediaClass === 'sfx') return 'elevenlabs.sound-effects.v2'
-  fail(`Relay 不支持 capability mediaClass:${requirement.mediaClass}`)
+  fail(((sfDetailP015)=>new SfProjectCopyText("/source_f4132571c8a6a2cab7b1084f",`Relay 不支持 capability mediaClass:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(requirement.mediaClass)))
 }
 
 export function configuredMediaRelayUrlV1(): string | null {
@@ -775,12 +778,12 @@ export async function resolveTrustedRelayMediaCapabilityV1(input: {
   now?: number
 }): Promise<ResolvedProductMediaCapabilityV1> {
   const relayUrl = input.relayUrl ?? configuredMediaRelayUrlV1()
-  if (!relayUrl) fail('未配置可信媒资 Relay；生产页不会要求重复填写 provider Key')
+  if (!relayUrl) fail(new SfProjectCopyText("/source_92a91c91f06dbeb77fb483dc",'未配置可信媒资 Relay；生产页不会要求重复填写 provider Key'))
   const environment = input.environment ?? (import.meta.env.PROD ? 'production' : import.meta.env.MODE === 'test' ? 'test' : 'development')
   const adapterId = adapterIdFor(input.requirement)
   const adapter = resolveProductMediaProviderAdapterV1(adapterId)
   if (!adapter.capability.commercialEligible || !adapter.capability.mediaClasses.includes(input.requirement.mediaClass as never)) {
-    fail('adapter capability 与 Brief requirement 不一致')
+    fail(new SfProjectCopyText("/source_6559e5dbe99e5ac7c762eef1",'adapter capability 与 Brief requirement 不一致'))
   }
   const endpoint = relayEndpoint(relayUrl, environment)
   const identity = {

@@ -1,7 +1,10 @@
+import { getLang, type LangCode } from '../../../i18n'
 import type { ChatMessage } from '../../types'
 import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../prompt-engine'
-import type { RunOptions } from './outline-adapter'
+import type { RunOptions as PromptRunOptions } from './outline-adapter'
+
+type RunOptions = PromptRunOptions & { locale?: LangCode }
 
 /**
  * 文风学习(FB-5):把章节样本交给 AI,产出作者文风画像。
@@ -19,7 +22,8 @@ export function buildStyleLearnPrompt(
   },
   options?: RunOptions,
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('style.learn')
+  const locale = options?.locale ?? options?.instructions?.locale ?? getLang()
+  const tpl = usePromptStore.getState().getActive('style.learn', locale)
   const { messages } = renderPrompt(tpl, {
     samples,
     sampleCount,
@@ -27,7 +31,7 @@ export function buildStyleLearnPrompt(
     revisionPairs: advanced?.revisionPairs || '',
     calibrationFeedback: advanced?.calibrationFeedback || '',
     userHint: advanced?.userHint || '',
-  }, options)
+  }, { ...options, locale })
   return messages
 }
 
@@ -41,12 +45,13 @@ export function buildStyleCalibrationPrompt(
   },
   options?: RunOptions,
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('style.calibrate')
+  const locale = options?.locale ?? options?.instructions?.locale ?? getLang()
+  const tpl = usePromptStore.getState().getActive('style.calibrate', locale)
   const { messages } = renderPrompt(tpl, {
     profile: input.profile,
     revisionPairs: input.revisionPairs || '',
     calibrationFeedback: input.calibrationFeedback || '',
     sourceText: input.sourceText,
-  }, options)
+  }, { ...options, locale })
   return messages
 }

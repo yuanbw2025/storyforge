@@ -1,3 +1,7 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText, readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfProjectCopyText, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { type WorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract'
 import { freezeWorldSourcePurposeV1, revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import { listLocalWorldReferenceChoicesV1 } from '../world-engine/reference-cache'
@@ -35,14 +39,14 @@ import { prepareTextOpenWorldNovelSourceSnapshotV1 } from './source-pin'
 
 const HASH = /^[a-f0-9]{64}$/
 
-export class TextOpenWorldCreatorSourceErrorV1 extends Error {
-  constructor(readonly code: string, message: string) {
-    super(`[text-open-world-creator-source:${code}] ${message}`)
+export class TextOpenWorldCreatorSourceErrorV1 extends SfNativeDiagnosticError {
+  constructor(readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[text-open-world-creator-source:${code}] `)
     this.name = 'TextOpenWorldCreatorSourceErrorV1'
   }
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new TextOpenWorldCreatorSourceErrorV1(code, message)
 }
 
@@ -55,18 +59,20 @@ function readinessFromGaps(
 
 function requirementGap(
   requirement: WorldRequirementResolutionV1,
+  locale?: LangCode,
 ): TextOpenWorldCreatorSourceGapV1 | null {
+  const label = worldRequirementLabel(requirement, locale)
   if (!['missing', 'insufficient', 'conflict'].includes(requirement.status)) return null
   const blocking = requirement.level === 'stable-required'
   return {
     code: `world-requirement-${requirement.status}`,
     severity: blocking ? 'blocking' : requirement.level === 'conditional' ? 'warning' : 'recommendation',
-    title: blocking ? `缺少必需来源：${requirement.label}` : `建议补充：${requirement.label}`,
+    title: blocking ? formatProjectCopyText(locale, "/source_add72ec7540852f4c343ef20", `缺少必需来源：${requirement.label}`, {p0: label}) : formatProjectCopyText(locale, "/source_fe32545cbbbdb967697665cd", `建议补充：${requirement.label}`, {p0: label}),
     detail: requirement.status === 'insufficient'
-      ? `当前匹配 ${requirement.availableResourceCount} 项，至少需要 ${requirement.minimumResources} 项。`
+      ? formatProjectCopyText(locale, "/source_3d1b9fca5baff34a73badf97", `当前匹配 ${requirement.availableResourceCount} 项，至少需要 ${requirement.minimumResources} 项。`, {p0: requirement.availableResourceCount, p1: requirement.minimumResources})
       : requirement.status === 'conflict'
-        ? '候选世界中的相关来源存在未解决冲突。'
-        : '候选世界中没有匹配的语义资源。',
+        ? formatProjectCopyText(locale, "/source_0350d5154f9bcdad642cc22f", '候选世界中的相关来源存在未解决冲突。')
+        : formatProjectCopyText(locale, "/source_a45b1fd7c4f26538cda16953", '候选世界中没有匹配的语义资源。'),
     requirementKey: requirement.key,
   }
 }
@@ -119,6 +125,7 @@ function worldResourceCounts(
 
 function capabilityGaps(
   capabilities: TextOpenWorldCreatorWorldSourceCandidateV1['capabilities'],
+  locale?: LangCode,
 ): TextOpenWorldCreatorSourceGapV1[] {
   return capabilities.flatMap(capability => {
     if (capability.status === 'available') return []
@@ -126,11 +133,11 @@ function capabilityGaps(
       code: `world-capability-${capability.status}`,
       severity: capability.status === 'missing' ? 'recommendation' as const : 'warning' as const,
       title: capability.status === 'missing'
-        ? `世界能力缺失：${capability.area}`
-        : `世界能力不完整：${capability.area}`,
+        ? formatProjectCopyText(locale, "/source_00b7f968bb6ebf900c9f75fa", `世界能力缺失：${capability.area}`, {p0: capability.area})
+        : formatProjectCopyText(locale, "/source_898048f2561e41e2ce1b2914", `世界能力不完整：${capability.area}`, {p0: capability.area}),
       detail: capability.status === 'missing'
-        ? '该能力区没有可供文字开放世界生产读取的确认资源。'
-        : `该能力区仍有候选、冲突或省略内容；当前仅有 ${capability.confirmedRowCount} 条确认记录。`,
+        ? formatProjectCopyText(locale, "/source_b594e51502473e0c856ce123", '该能力区没有可供文字开放世界生产读取的确认资源。')
+        : formatProjectCopyText(locale, "/source_5fd5a6c8d606944c794da1a4", `该能力区仍有候选、冲突或省略内容；当前仅有 ${capability.confirmedRowCount} 条确认记录。`, {p0: capability.confirmedRowCount}),
       requirementKey: null,
     }]
   })
@@ -164,7 +171,7 @@ async function inspectWorldCatalogEntryV1(input: {
   if (!sameWorldReference(input.entry.reference, openedReference)
     || catalog.description.identity.releaseHash !== input.entry.reference.releaseHash
     || catalog.description.identity.releaseVersion !== input.entry.reference.releaseVersion) {
-    fail('world-release-drift', 'WorldRelease 目录与打开结果的 ID、Hash 或版本不一致')
+    fail('world-release-drift', new SfProjectCopyText("/source_fb07a18944f26f690014657b",'WorldRelease 目录与打开结果的 ID、Hash 或版本不一致'))
   }
   const requirementPreview = await previewWorldRequirementsV1({
     adapter: TEXT_OPEN_WORLD_REQUIREMENT_ADAPTER_V1,
@@ -230,14 +237,14 @@ export async function inspectTextOpenWorldCreatorWorldSourceV1(input: {
   verifySourcePurpose?: boolean
 }): Promise<TextOpenWorldCreatorWorldSourceCandidateV1> {
   if (!Number.isSafeInteger(input.localReleaseRecordId) || input.localReleaseRecordId < 1) {
-    fail('world-release-id', 'localReleaseRecordId 必须是正整数')
+    fail('world-release-id', new SfProjectCopyText("/source_8c0789b982d1f9ab11a9dbfc",'localReleaseRecordId 必须是正整数'))
   }
-  if (!HASH.test(input.expectedReleaseHash)) fail('world-release-hash', 'expectedReleaseHash 必须是完整 SHA-256')
+  if (!HASH.test(input.expectedReleaseHash)) fail('world-release-hash', new SfProjectCopyText("/source_1cc8e16ba143c1a6573896c7",'expectedReleaseHash 必须是完整 SHA-256'))
   const entries = await listWorldReferenceCatalogV1(input.scope)
   const entry = entries.find(candidate => candidate.reference.localReleaseRecordId === input.localReleaseRecordId)
-  if (!entry) fail('world-release-owner', 'WorldRelease 不属于给定 worldScope')
+  if (!entry) fail('world-release-owner', new SfProjectCopyText("/source_8728b38cc9ea7d3ce4987f12",'WorldRelease 不属于给定 worldScope'))
   if (entry.reference.releaseHash !== input.expectedReleaseHash) {
-    fail('world-release-stale', 'WorldRelease Hash 已变化或候选身份不匹配')
+    fail('world-release-stale', new SfProjectCopyText("/source_b732882ff43f65e1ece0c6c5",'WorldRelease Hash 已变化或候选身份不匹配'))
   }
   const candidate = await inspectWorldCatalogEntryV1({ scope: input.scope, entry })
   if (!input.sourcePurpose) return candidate
@@ -262,7 +269,7 @@ export async function listTextOpenWorldCreatorProtagonistChoicesV1(
   })
   if (catalog.description.identity.releaseHash !== selection.expectedReleaseHash ||
     !sameWorldReference(catalog.description.worldReference, selection.preview.worldReference)) {
-    fail('world-release-drift', '角色目录与已选封存来源不一致')
+    fail('world-release-drift', new SfProjectCopyText("/source_3c9fcab974ec29f5dd4685df",'角色目录与已选封存来源不一致'))
   }
   return catalog.resources
     .filter(item => item.worldSemantic?.area === 'characters' && item.worldSemantic.resourceKind === 'character')
@@ -276,13 +283,13 @@ export async function assertTextOpenWorldCreatorProtagonistSelectionV1(input: {
   resourceKey?: string
 }): Promise<void> {
   if (input.mode === 'author-defined') {
-    if (input.resourceKey !== undefined) fail('protagonist', '原创主角不能携带来源角色')
+    if (input.resourceKey !== undefined) fail('protagonist', new SfProjectCopyText("/source_d20342a8ec034d4e6f1f8b1e",'原创主角不能携带来源角色'))
     return
   }
   if (!input.resourceKey || input.selection.sourceKind !== 'world-release')
-    fail('protagonist', '请明确选择当前封存世界中的主角')
+    fail('protagonist', new SfProjectCopyText("/source_f51492c45bf402a4bd8e9316",'请明确选择当前封存世界中的主角'))
   if (!(await listTextOpenWorldCreatorProtagonistChoicesV1(input.selection)).some(item => item.resourceKey === input.resourceKey))
-    fail('protagonist', '主角不属于当前封存来源的已确认角色')
+    fail('protagonist', new SfProjectCopyText("/source_611d8cb7845f6d694b2ee428",'主角不属于当前封存来源的已确认角色'))
 }
 
 function novelGaps(
@@ -331,7 +338,7 @@ function assertCatalogMatchesSnapshot(input: {
     || input.outlineIds.join(',') !== input.snapshot.outlines.map(outline => outline.id).join(',')
     || input.chapterWords.map(chapter => `${chapter.id}:${chapter.wordCount}`).join(',')
       !== input.snapshot.chapters.map(chapter => `${chapter.id}:${chapter.wordCount}`).join(',')) {
-    fail('novel-source-drift', '小说目录与快照准备期间发生变化，请重新预检')
+    fail('novel-source-drift', new SfProjectCopyText("/source_cddafd8f62ffc03cb241ee34",'小说目录与快照准备期间发生变化，请重新预检'))
   }
 }
 
@@ -384,7 +391,7 @@ export async function inspectTextOpenWorldCreatorNovelSourceV1(input: {
     || adaptationPreview.coverage !== snapshot.coverage
     || adaptationPreview.writtenChapterCount !== snapshot.writtenChapterCount
     || adaptationPreview.totalWordCount !== snapshot.totalWordCount) {
-    fail('novel-source-drift', '小说选择目录与快照准备结果不一致，请重新预检')
+    fail('novel-source-drift', new SfProjectCopyText("/source_13ef693a33a6301f20bb5b23",'小说选择目录与快照准备结果不一致，请重新预检'))
   }
   const gaps = novelGaps(snapshot, adaptationPreview.outlineOnlyUnitCount)
   return {
@@ -410,4 +417,38 @@ export async function inspectTextOpenWorldCreatorSourceV1(input:
   return input.sourceKind === 'world-release'
     ? inspectTextOpenWorldCreatorWorldSourceV1(input)
     : inspectTextOpenWorldCreatorNovelSourceV1(input)
+}
+
+/** Fixed display copy only; source facts, requirement identities and frozen hashes stay canonical. */
+function worldRequirementLabel(requirement: WorldRequirementResolutionV1, locale?: LangCode): string {
+  if (locale === undefined) return requirement.label
+  const copy = readPreparedProjectCopy(locale)
+  switch (requirement.key) {
+    case "author-selected-world-sources": return copy.text("/source_934488bffe69301add9fe7f2")
+    case "world-grounding": return copy.text("/source_762d105c2fdd5ea5f28d4ae8")
+    case "product-cast": return copy.text("/source_fce413bacec5692569c8775f")
+    case "participant-relations": return copy.text("/source_79ec102035d6f37bbac8f912")
+    case "story-continuity": return copy.text("/source_7856b45b877247d8e7983531")
+    case "cross-world-links": return copy.text("/source_0d9f32da3b2558d21683d9a3")
+    case "declared-neutral-dependencies": return copy.text("/source_007eebfb59197609b0649486")
+    case "no-author-manuscript": return copy.text("/source_63d6b2bbf7dc89e1e07ba0bd")
+    case "no-cross-world-runtime": return copy.text("/source_d6981c3c247bdd5933b2b595")
+    default: return requirement.label
+  }
+}
+
+export function presentTextOpenWorldCreatorWorldSourceV1(source: TextOpenWorldCreatorWorldSourceCandidateV1, locale: LangCode): Pick<TextOpenWorldCreatorWorldSourceCandidateV1, 'requirements' | 'gaps'> {
+  const gaps = (language?: LangCode) => [
+    ...source.requirements.flatMap(requirement => { const gap = requirementGap(requirement, language); return gap ? [gap] : [] }),
+    ...capabilityGaps(source.capabilities, language),
+  ]
+  const original = gaps(), native = gaps(locale)
+  return {
+    requirements: source.requirements.map(requirement => ({...requirement, label: worldRequirementLabel(requirement, locale)})),
+    gaps: source.gaps.map(gap => {
+      const index = original.findIndex(known => known.code === gap.code && known.severity === gap.severity
+        && known.requirementKey === gap.requirementKey && known.title === gap.title && known.detail === gap.detail)
+      return index < 0 ? gap : {...gap, title: native[index]!.title, detail: native[index]!.detail}
+    }),
+  }
 }

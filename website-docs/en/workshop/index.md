@@ -2,52 +2,53 @@
 title: Plugins and Workshop
 lastVerified: 2026-10-09
 ---
-# Plugins and Workshop
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="plugins-and-workshop" class="project-doc-anchor" aria-hidden="true"></span>Plugins and Workshop {#插件与创意工坊}
 
-**Add the features you want to your own StoryForge.** A plugin can be a new historical timeline, a writing board, a collection of content cards, or a complete tool with UI, data and AI capabilities. Different works can enable different plugins.
+**Add the features you want to your own forge.** A plugin can be a new historical timeline, a writing board, a set of content cards, or a full-fledged tool with an interface, data, and AI capabilities. Different works can use different plugins.
 
-::: warning Development preview
-These guides cover plugin preview 1.0, API 1 and SDK 0.1. [PR #113](https://github.com/yuanbw2025/storyforge/pull/113) merged on October 9, 2026. Enable the workshop development preview explicitly inside the app. Catalog inclusion and code enablement are separate confirmations; long-term API/SDK compatibility across versions is not promised.
+::: warning Developer preview
+This document covers the plugin 1.0 preview, API 1, and SDK 0.1. [PR #113](https://github.com/yuanbw2025/storyforge/pull/113) was merged on 2026-10-09. Access still requires explicitly enabling the Workshop developer preview in the app. Catalog listing and code activation are confirmed separately. Long-term compatibility across versions is still not guaranteed for the API or SDK.
 :::
 
-## Start here
+## <span id="start-here" class="project-doc-anchor" aria-hidden="true"></span>Start here {#从这里开始}
 
-| Your goal | Next step | Result |
+| Your goal | Next step | What you’ll get |
 | --- | --- | --- |
-| Try an existing feature | [Install and use](./install) | A plugin running in a test work or world |
-| Have an idea but cannot code | [Develop with your AI](./ai) | Instructions, a reference kit and a Skill for a coding assistant |
-| Write the code yourself | [Build your first plugin](./develop) | An independently packaged feature with persistent data |
-| Share your plugin | [Publish and maintain](./publish) | File distribution or a community catalog listing |
-| Resolve errors or missing data | [Troubleshooting and recovery](./troubleshooting) | Steps to diagnose problems while retaining data |
+| Try a feature someone else built | [Install and use](/en/workshop/install) | Use a plugin in a test work or world |
+| You have an idea but don’t know how to code | [Have your own AI develop it](/en/workshop/ai) | Instructions, a resource pack, and a Skill you can give to a coding AI |
+| Write the code yourself | [Develop your first plugin](/en/workshop/develop) | A standalone feature that can save data and be packaged and installed |
+| Share your plugin with others | [Publish and maintain](/en/workshop/publish) | File sharing or a listing in the community directory |
+| Something goes wrong, data is missing, or an upgrade fails | [Troubleshooting and recovery](/en/workshop/troubleshooting) | Steps to preserve your data and pinpoint the problem |
 
-## What can you build today?
+## <span id="what-can-you-build-today" class="project-doc-anchor" aria-hidden="true"></span><span id="what-you-can-do-now" class="project-doc-anchor" aria-hidden="true"></span>What you can do now {#现在能做什么}
 
-These are examples, not a restriction on subject matter. Feasibility depends on the public interfaces your idea requires.
+The examples below illustrate what plugins can do; they do not limit the topics plugins can cover. Whether a particular requirement can be implemented depends on the public interfaces it needs.
 
-| Desired result | Supported approach | Example source folder |
+| What you want to do | How to do it now | Example plugin source directories |
 | --- | --- | --- |
-| Notes, character idea cards or task boards | Custom UI and plugin-owned records in the author workbench | `writing-notes`, `idea-cards` |
-| Alternative historical and story timelines | Add or replace world history or work timeline panels, using official history data | `world-timeline`, `story-board` |
-| Dates supplied by another calendar plugin | Explicit services and exact version dependencies | `calendar`, `world-timeline` |
-| Setting cards or a collection of writing tools | Code-free content packages or bundles that lock dependencies | `prompt-cards`, `writer-bundle` |
-| Custom AI ideas and structured output | Declared tasks, context and output schema; the author starts, edits and confirms | `idea-cards` |
-| Editable plot-generation workflows | Copy a declared flow into the longform node workbench; the author runs it | `plot-flow` |
-| Festival settings used in worlds and derived products | Explicit preview and adoption into world entries, then the existing world-sealing flow | `world-festivals` |
-| Custom tabletop rules | Existing RulePack format, frozen into a product release | `harbor-rules` |
-| Research and external tools | Declared network origins or host-confirmed MCP connections | `research-desk`, `tool-desk` |
+| Add standalone notes, character inspiration cards, or a task board | Build a custom interface and plugin-owned records, and integrate them into the author’s workspace | `writing-notes`, `idea-cards` |
+| Make timelines and story progression more flexible | Add or replace panels for world history and the work’s story progression, reusing the established history data | `world-timeline`, `story-board` |
+| Use another plugin’s calendar for a timeline | Expose a service, declare an exact-version dependency, and combine the plugins | `calendar`, `world-timeline` |
+| Share setting cards or a complete set of writing tools | Use a no-code content pack or a bundle with pinned dependencies | `prompt-cards`, `writer-bundle` |
+| Customize AI brainstorming and structured results | Declare the task, context, and result format; the author starts the task, edits the results, and confirms them | `idea-cards` |
+| Share an editable plot generation workflow | Copy the declared workflow into the Long fiction node workspace so the author can run it there | `plot-flow` |
+| Use festival lore from a plugin in a world and its derivative products | Explicitly preview the lore and confirm its addition to world entries, then use it through the existing world archival workflow | `world-festivals` |
+| Customize tabletop role-playing resolution rules | Use the existing RulePack format and freeze the rules when the product is released | `harbor-rules` |
+| Connect research sources or external tools | Declare network sources or use a host-approved MCP tool connection | `research-desk`, `tool-desk` |
 
-Sources are in `examples/plugins/` and the [AI development kit](./ai). You can describe any of these outcomes to your AI without knowing how to code.
+The source code is in the repository at `examples/plugins/` and is also included in the [AI development kit](/en/workshop/ai). Even if you don’t know how to code, you can describe the effects in the table above to your own AI.
 
-## Choose a package type
+## <span id="choose-a-package-type" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-choose-among-the-three-packages" class="project-doc-anchor" aria-hidden="true"></span>How to choose among the three packages {#三种包怎么选}
 
-- **Feature**: executable code for interactive UI, data processing, AI or external-tool entry points.
-- **Content**: structured records without an executable entry point. It does not automatically create a custom UI or write into official settings.
-- **Bundle**: no executable entry point; locks a set of plugin versions. Dependencies must be downloadable and share the same data owner.
+- **Feature plugins**: Contain code and can provide interactive interfaces, data processing, AI, or access to external tools.
+- **Content packs**: Have no execution entry point and provide structured content records. Do not expect any arbitrary content pack to automatically become a dedicated interface or write directly to official canon.
+- **Bundles**: Have no execution entry point and pin the versions of a set of plugins. Dependencies must be available for download at the same time, and data ownership must be consistent.
 
-## Set realistic expectations
+## <span id="set-realistic-expectations" class="project-doc-anchor" aria-hidden="true"></span><span id="which-expectations-need-to-be-adjusted" class="project-doc-anchor" aria-hidden="true"></span>Which expectations need to be adjusted? {#哪些预期需要调整}
 
-A plugin is not an arbitrary patch to StoryForge source. Dedicated replacement slots currently cover world history and story timelines. Other products offer a common author workbench; this does not expose every editor, button, generation algorithm or game runtime. Request new interfaces through [feature feedback](/en/feedback/feature).
+Plugins are not patches for making arbitrary changes to StoryForge’s source code. The dedicated replacement interfaces currently cover world history and story progression. Other products offer a general-purpose authoring workspace, but that does not mean every editor, button, generation algorithm, or part of the game's runtime logic can be replaced. You can propose new interfaces via [Feature suggestions](/en/feedback/feature).
 
-Ordinary plugins need no Node or Python installation to run. Development requires a development environment; local-program connections may need a separately started bridge. AI and external services may charge fees. Installing a plugin does not automatically call a model.
+Standard plugins do not require Node or Python to run. Developing plugins requires a development environment. Plugins that call local programs may require you to start a separate bridge service. AI and external services may incur charges. Installing a plugin does not automatically start making model calls.
 
-Native UI plugins execute in the same origin as StoryForge. Trust their authors and source. Capability declarations explain intended use but are not a malicious-code sandbox. Disabling or uninstalling retains records; raw records remain readable without the package, while custom interactions require the matching plugin.
+Native UI plugins run on the same origin as StoryForge. Only use plugins whose authors and code sources you trust. Capability declarations help explain what a plugin is for, but do not sandbox malicious code. Disabling or uninstalling a plugin leaves its data intact. Without the plugin, you can view the raw records, but plugin-specific interactions require reinstalling the corresponding version.

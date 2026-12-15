@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { finiteServiceConfigFixtureV1 } from '../helpers/model-capacity-fixture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chat, type ChatResult } from '../../src/lib/ai/client'
@@ -60,6 +61,41 @@ describe('HTTP 200 is not sufficient evidence of a usable model answer', () => {
       vi.stubGlobal('fetch', reply(body))
       expect(await useAIConfigStore.getState().testConnection()).toMatchObject({ ok: false })
     }
+  })
+
+  it('uses the selected language for the probe and can redisplay its status without another request', async () => {
+    const fetch = reply(completion('OK'))
+    vi.stubGlobal('fetch', fetch)
+    try {
+      await changeLanguage('en')
+      const result = await useAIConfigStore.getState().testConnection()
+      expect(JSON.parse(fetch.mock.calls[0][1].body).messages[0].content).toBe('Please reply "Connection successful"')
+      expect(result.message).not.toMatch(/\p{Script=Han}|\/source_|\{p0\}| {2}/u)
+      await changeLanguage('fr')
+      const label = result.detail?.formatNative('fr')
+      expect(label).toContain('connexion')
+      expect(label).not.toBe(result.message)
+      expect(fetch).toHaveBeenCalledTimes(1)
+    } finally { setLang('zh-CN') }
+  })
+
+  it('renders the local endpoint example in each language without resending the probe', async () => {
+    const fetch = vi.fn(async () => new Response('test failure', { status: 400 }))
+    vi.stubGlobal('fetch', fetch)
+    useAIConfigStore.setState({ config: { ...config, provider: 'custom' } })
+    try {
+      await changeLanguage('en')
+      const result = await useAIConfigStore.getState().testConnection()
+      expect(result.statusCode).toBe(400)
+      for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+        await changeLanguage(locale)
+        const message = result.detail?.formatNative(locale)
+        expect(message).toContain('test failure')
+        expect(message).toContain('http://localhost:1234/v1')
+        expect(message).not.toMatch(/\p{Script=Han}|\/source_/u)
+      }
+      expect(fetch).toHaveBeenCalledTimes(1)
+    } finally { setLang('zh-CN') }
   })
 
   it('records successful text diagnostics without retaining the answer', async () => {

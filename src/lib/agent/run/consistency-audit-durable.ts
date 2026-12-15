@@ -1,3 +1,9 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { prepareRegisteredContextLocale, REGISTERED_CONTEXT_SOURCE_HASH } from '../../../i18n/registered-context'
+import { getLang } from '../../../i18n'
+import type { LangCode } from '../../../i18n/catalog'
+import { prepareProseGenerationLocale, PROSE_GENERATION_SOURCE_HASH } from '../../../i18n/prose-generation'
+import { CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } from '../../ai/adapters/consistency-audit-adapter'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { db } from '../../db/schema'
 import type { AIRequestSettingsV1 } from '../../ai/client'
@@ -70,6 +76,7 @@ export interface DurableConsistencyAuditResultV1 {
 }
 
 export interface RunDurableConsistencyAuditInputV1 {
+  locale?: LangCode
   scope: WorkspaceScope
   chapterId: number
   chapterTitle: string
@@ -195,28 +202,28 @@ async function assertCandidateFresh(input: {
 }): Promise<void> {
   const chapter = await db.chapters.get(input.candidate.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('一致性审计候选章节不存在或越过当前 Work。')
+    throw new SfProjectCopyError("/source_bf351eaf1f095ec20e4ec7a9", '一致性审计候选章节不存在或越过当前 Work。')
   }
   if (await hashChapterText(chapter.content ?? '') !== input.candidate.sourceTextHash) {
-    throw new Error('一致性审计候选已过期，正文内容发生变化。')
+    throw new SfProjectCopyError("/source_c3a5995f1f10794930aab2e3", '一致性审计候选已过期，正文内容发生变化。')
   }
   if (input.candidate.context.contentRevisionHash && input.candidate.context.contentRevisionHash !== (
     await captureWorkspaceContentRevisionV1({ scope: input.scope, worldGroupId: input.candidate.worldGroupId })
-  ).vectorHash) throw new Error('一致性审计候选已过期，作品资料发生变化。')
+  ).vectorHash) throw new SfProjectCopyError("/source_36ff70a38cd510a67ef7bf21", '一致性审计候选已过期，作品资料发生变化。')
   const durable = input.candidate.durable
   if (!durable
     || durable.runId !== input.snapshot.run.id
     || durable.stepId !== CONSISTENCY_AUDIT_DURABLE_STEP_ID_V1
     || durable.attempt !== 1
     || durable.candidateHash !== await hashConsistencyAgentCandidateV1(input.candidate)) {
-    throw new Error('一致性审计候选与 durable Run 证据不匹配。')
+    throw new SfProjectCopyError("/source_bff20967a83e071b933d4af6", '一致性审计候选与 durable Run 证据不匹配。')
   }
   const contextEvent = input.snapshot.events.find(event => (
     event.type === 'context.assembled'
     && event.payload.stepId === CONSISTENCY_AUDIT_DURABLE_STEP_ID_V1
     && event.payload.manifestHash === durable.contextManifestHash
   ))
-  if (!contextEvent) throw new Error('一致性审计候选缺少匹配的 ContextManifest。')
+  if (!contextEvent) throw new SfProjectCopyError("/source_40571f2646ed98e0f20905db", '一致性审计候选缺少匹配的 ContextManifest。')
 }
 
 async function resumeFromCheckpoint(
@@ -260,7 +267,7 @@ async function finalizeCandidate(input: {
     step = snapshot.projection.steps[CONSISTENCY_AUDIT_DURABLE_STEP_ID_V1]
   }
   if (step?.candidateHash !== durable.candidateHash) {
-    throw new Error('一致性审计 Run 已存在不同候选，拒绝覆盖。')
+    throw new SfProjectCopyError("/source_5cf6442913d60248b9839ff6", '一致性审计 Run 已存在不同候选，拒绝覆盖。')
   }
   await input.assertMayPersist?.()
   const run = await persistConsistencyAgentCandidate(input.candidate)
@@ -318,7 +325,7 @@ async function finalizeCandidate(input: {
   }
   if (snapshot.projection.state !== 'completed'
     || snapshot.projection.memorySettlement?.state !== 'settled') {
-    throw new Error('一致性审计未形成完整终态与记忆结算。')
+    throw new SfProjectCopyError("/source_aff723f8af78411a2280b9e8", '一致性审计未形成完整终态与记忆结算。')
   }
   return { snapshot, run, candidate: input.candidate, reusedCheckpoint: true }
 }
@@ -391,11 +398,11 @@ async function executeDurableConsistencyAuditV1(
 ): Promise<DurableConsistencyAuditResultV1> {
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('一致性审计章节不存在或越过当前 Work。')
+    throw new SfProjectCopyError("/source_bd33fdcd955a0c28b5b1d711", '一致性审计章节不存在或越过当前 Work。')
   }
   const sourceTextHash = await hashChapterText(normalizeChapterText(input.chapterContent))
   if (await hashChapterText(chapter.content ?? '') !== sourceTextHash) {
-    throw new Error('编辑器正文尚未稳定保存，不能创建一致性审计 Run。')
+    throw new SfProjectCopyError("/source_a0df151d34c379f40fa131ff", '编辑器正文尚未稳定保存，不能创建一致性审计 Run。')
   }
   const contentRevision = await captureWorkspaceContentRevisionV1({ scope: input.scope, worldGroupId: input.worldGroupId })
   const runtimeBindingHash = await hashCanonicalValue({
@@ -405,6 +412,7 @@ async function executeDurableConsistencyAuditV1(
     provider: input.provider?.trim() || 'unknown-provider',
     model: input.model?.trim() || 'unknown-model',
     mode: input.mode,
+    ...(input.locale === 'zh-CN' ? {} : { instructionBinding: { locale: input.locale, sourceHash: PROSE_GENERATION_SOURCE_HASH, registeredContextSourceHash: REGISTERED_CONTEXT_SOURCE_HASH, promptVersion: CONSISTENCY_AUDIT_PROMPT_VERSION_V1 } }),
   })
   const contract = buildConsistencyAuditRunContractV1({
     projectId: input.scope.projectId,
@@ -423,7 +431,7 @@ async function executeDurableConsistencyAuditV1(
       await input.assertMayPersist?.()
       if (!/^[a-f0-9]{64}$/u.test(checkpointed.context?.citationIndexHash ?? '')) {
         await append(input.scope, existing, 'run.cancelled', { reason: 'legacy-consistency-audit-citations-unverified' })
-        throw new Error('旧审计候选未核验引文来源，不能补签；如需新报告，请再次明确开始。')
+        throw new SfProjectCopyError("/source_b8e70debdfa08297c8385989", '旧审计候选未核验引文来源，不能补签；如需新报告，请再次明确开始。')
       }
       return finalizeCandidate({
         scope: input.scope,
@@ -464,6 +472,7 @@ async function executeDurableConsistencyAuditV1(
   let candidate: ConsistencyAgentCandidate
   try {
     candidate = await runConsistencyAgent({
+      locale: input.locale,
       projectId: input.scope.projectId,
       scope: input.scope,
       chapterId: input.chapterId,
@@ -561,7 +570,7 @@ async function executeDurableConsistencyAuditV1(
     }
     throw error
   }
-  if (!manifestHash) throw new Error('一致性审计没有生成 ContextManifest。')
+  if (!manifestHash) throw new SfProjectCopyError("/source_7bb712e956fdee764e2a0835", '一致性审计没有生成 ContextManifest。')
   candidate = { ...candidate, context: { ...candidate.context, contentRevisionHash: contentRevision.vectorHash } }
   const used = input.budget.snapshot()
   snapshot = await append(input.scope, snapshot, 'budget.settled', {
@@ -604,15 +613,23 @@ async function executeDurableConsistencyAuditV1(
 export async function runDurableConsistencyAuditV1(
   input: RunDurableConsistencyAuditInputV1,
 ): Promise<DurableConsistencyAuditResultV1> {
-  input = { ...input, scope: { ...input.scope } }
-  const sourceTextHash = await hashChapterText(input.chapterContent)
-  const key = auditFlightKey(input.scope, input.chapterId, input.mode, sourceTextHash)
+  const locale = input.locale ?? getLang()
+  input = { ...input, locale, scope: { ...input.scope } }
+  // Reserve the first author request synchronously. Locale loading and native
+  // hashing can finish out of order; neither may choose a later click's locale.
+  // This private transient key has the same normalized-text equality as the
+  // persisted hash, and is never stored, logged or used as source authority.
+  const key = auditFlightKey(input.scope, input.chapterId, input.mode, normalizeChapterText(input.chapterContent))
   const existing = AUDIT_IN_FLIGHT.get(key)
   if (existing) return existing.then(async result => {
     await input.onRunPrepared?.(result.snapshot.run.id)
     return result
   })
-  const pending = executeDurableConsistencyAuditV1(input)
+  const pending = (async () => {
+    await prepareProseGenerationLocale(locale)
+    await prepareRegisteredContextLocale(locale)
+    return executeDurableConsistencyAuditV1(input)
+  })()
   AUDIT_IN_FLIGHT.set(key, pending)
   return pending.finally(() => {
     if (AUDIT_IN_FLIGHT.get(key) === pending) AUDIT_IN_FLIGHT.delete(key)

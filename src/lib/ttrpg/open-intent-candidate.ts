@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readInstanceAgentRunV1 } from '../agent/run/event-store'
 import { readProductRuntimeState } from '../product/runtime-core'
 import { parseTtrpgRuntimeStateV2 } from './open-runtime-contract'
@@ -16,7 +17,7 @@ export interface TtrpgOpenIntentCandidateV1 {
 export async function readTtrpgOpenIntentCandidateV1(input: TtrpgOpenCandidateReadV1): Promise<TtrpgOpenIntentCandidateV1 | null> {
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg), call = runtime?.openRun?.coordination.calls.find(c => c.requestKey === input.requestKey)
   const purpose = call ? ttrpgOpenModelPurposeForSkillV1(call.skillId).purpose : 'intent'
-  if (purpose !== 'intent' && purpose !== 'companion') throw new Error('[ttrpg-open-intent] 该请求不是角色/队友意图')
+  if (purpose !== 'intent' && purpose !== 'companion') throw new SfProjectCopyError("/source_746c2cdf0dc9a2dd4e945e67", '[ttrpg-open-intent] 该请求不是角色/队友意图')
   const candidate = await readTtrpgOpenRuntimeCandidateV1(input, purpose)
   return candidate?.schema === 'storyforge.ttrpg-open-intent-candidate' ? candidate : null
 }
@@ -24,11 +25,11 @@ export async function verifyTtrpgOpenIntentCandidateProofV1(input: TtrpgOpenCand
   const candidate = await readTtrpgOpenIntentCandidateV1(input)
   if (!candidate || candidate.candidateHash !== input.candidateHash || !candidate.intent
     || !['ready', 'usable-with-warnings'].includes(candidate.artifact.status)) {
-    throw new Error('[ttrpg-open-intent] 候选需要修订、已受阻或不是本次确认的版本')
+    throw new SfProjectCopyError("/source_614f12d620b179c9b0607e82", '[ttrpg-open-intent] 候选需要修订、已受阻或不是本次确认的版本')
   }
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
-  if (runtime?.openRun?.coordination.calls.find(c => c.requestKey === input.requestKey)?.intentRejection) throw new Error('[ttrpg-open-intent] 此候选已由真人拒绝，不可执行')
+  if (runtime?.openRun?.coordination.calls.find(c => c.requestKey === input.requestKey)?.intentRejection) throw new SfProjectCopyError("/source_30b0ec5dacc9eb7305718f31", '[ttrpg-open-intent] 此候选已由真人拒绝，不可执行')
   const run = await readInstanceAgentRunV1(input.scope, input.runId)
-  if (Object.values(run.projection.steps).some(step => step.candidateHash === input.candidateHash && step.confirmation === 'reject')) throw new Error('[ttrpg-open-intent] 此候选已由真人拒绝，不可执行')
+  if (Object.values(run.projection.steps).some(step => step.candidateHash === input.candidateHash && step.confirmation === 'reject')) throw new SfProjectCopyError("/source_30b0ec5dacc9eb7305718f31", '[ttrpg-open-intent] 此候选已由真人拒绝，不可执行')
   return { candidate, evidence: await verifyTtrpgOpenRuntimeCandidateEvidenceV1(input) }
 }

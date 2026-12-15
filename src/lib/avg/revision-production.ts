@@ -1,3 +1,5 @@
+import { productionCommandError } from '../../i18n/production-command'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Author-edited AVG revisions use the same durable production graph and gates.
  * No model call and no direct mutation of an existing Build or ProductRelease. */
 import { db } from "../db/schema";
@@ -44,7 +46,7 @@ async function inspectAvgRevisionV1(input: AvgRevisionInputV1) {
     !details.brief ||
     details.build.previewHash !== input.expectedPreviewHash
   )
-    throw new Error("制作版本已变化，请刷新后重新编辑");
+    throw new SfProjectCopyError("/source_85bc49632f97b3a736e89ac6", "制作版本已变化，请刷新后重新编辑");
   const base = await verifyProductBuildPreviewManifestV1(
     details.build.previewManifestJson,
   );
@@ -59,23 +61,19 @@ async function inspectAvgRevisionV1(input: AvgRevisionInputV1) {
       JSON.stringify(base.runtimePackage.sourceWorld) ||
     pkg.definition.productKey !== base.runtimePackage.definition.productKey
   )
-    throw new Error("修订不能替换作品身份或来源");
+    throw new SfProjectCopyError("/source_dfead1b3633f94f4a09c7ee5", "修订不能替换作品身份或来源");
   const prior = parseProductProductionBriefV3(details.brief.briefJson);
   const quality = evaluateProductRuntimeProductQualityV1({
     runtimePackage: pkg,
     brief: prior,
   });
-  if (!quality.passed)
-    throw new Error(
-      "修订未通过检查：" +
-        quality.gates
-          .filter((g) => !g.passed)
-          .map((g) => g.gateId)
-          .join("、"),
-    );
+  if (!quality.passed) {
+    const gates = quality.gates.filter((g) => !g.passed).map((g) => g.gateId).join("、");
+    throw new SfProjectCopyError('/source_03e620fb202e7bcb2305a62b', `修订未通过检查：${gates}`, {p0: gates});
+  }
   // Verify every referenced immutable blob belongs to this Work before persisting the revision.
   for (const asset of pkg.presentation?.assets ?? []) {
-    if(!asset.license.trim()||!asset.source.trim())throw new Error(`素材缺少来源或授权说明：${asset.name}`)
+    if(!asset.license.trim()||!asset.source.trim())throw ((sfErrorP03) => new SfProjectCopyError("/source_98c06b2c9f2b9dda06519c17", `素材缺少来源或授权说明：${sfErrorP03}`, {p0: sfErrorP03}))(`${(asset.name)}`)
     const blob = await db.mediaBlobObjects
       .where("contentHash")
       .equals(asset.blobContentHash)
@@ -91,7 +89,7 @@ async function inspectAvgRevisionV1(input: AvgRevisionInputV1) {
         owner: "work",
       }))
     )
-      throw new Error(`素材不可用或不属于当前作品：${asset.name}`);
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_2e2896ac42c2e995eb3b9629", `素材不可用或不属于当前作品：${sfErrorP02}`, {p0: sfErrorP02}))(`${(asset.name)}`);
     await readMediaBlobObjectData({
       scope: input.scope,
       blobObjectId: blob.id,
@@ -130,7 +128,7 @@ export async function prepareAvgRevisionV1(input: AvgRevisionInputV1, authority?
   );
   if (!next.brief || next.brief.revision !== evolved.briefRevision ||
       next.production.stateRevision !== details.production.stateRevision + 1 ||
-      next.build?.previewHash !== input.expectedPreviewHash) throw new Error("修订方案未创建或已变化");
+      next.build?.previewHash !== input.expectedPreviewHash) throw new SfProjectCopyError("/source_ea1c52355dcc9d26f7c68e6f", "修订方案未创建或已变化");
   const brief = parseProductProductionBriefV3({
     ...parseProductProductionBriefV3(next.brief.briefJson),
     avgRevision: {
@@ -170,7 +168,7 @@ export async function prepareAvgRevisionV1(input: AvgRevisionInputV1, authority?
     },
   });
   if (!receipt.ok)
-    throw new Error(String(receipt.result.message ?? receipt.errorCode));
+    throw productionCommandError(receipt);
   return readProductProductionDetailsV1(input.scope, input.productionId, [
     "avg",
   ]);
@@ -189,14 +187,14 @@ export async function runAvgRevisionV1(input: {
   const { brief, details } = input;
   const revision = brief.avgRevision;
   if (!revision || !details.build || !details.brief)
-    throw new Error("缺少 AVG 作者修订方案");
+    throw new SfProjectCopyError("/source_338f61984207a394c0d11032", "缺少 AVG 作者修订方案");
   const pkg = parseProductRuntimePackageV1(revision.runtimePackage);
   const ancestor=details.buildHistory.find(build=>build.packageHash===revision.basePackageHash&&build.buildNumber===details.build!.parentBuildNumber)
-  if(!ancestor)throw new Error('AVG 修订基线与当前版本谱系不一致')
+  if(!ancestor)throw new SfProjectCopyError("/source_0b249218240bbae4b76e84b6", 'AVG 修订基线与当前版本谱系不一致')
   const base=await verifyProductBuildPreviewManifestV1(ancestor.previewManifestJson)
-  if(pkg.definition.productKey!==base.runtimePackage.definition.productKey||pkg.definition.rulesetVersion!==base.runtimePackage.definition.rulesetVersion||JSON.stringify(pkg.definition.enabledCapabilities)!==JSON.stringify(base.runtimePackage.definition.enabledCapabilities))throw new Error('AVG 修订不能更换作品身份或运行能力')
+  if(pkg.definition.productKey!==base.runtimePackage.definition.productKey||pkg.definition.rulesetVersion!==base.runtimePackage.definition.rulesetVersion||JSON.stringify(pkg.definition.enabledCapabilities)!==JSON.stringify(base.runtimePackage.definition.enabledCapabilities))throw new SfProjectCopyError("/source_23a7225815abedbfc486ed6e", 'AVG 修订不能更换作品身份或运行能力')
   const assets = pkg.presentation?.assets ?? [];
-  if(assets.some(asset=>!asset.license.trim()||!asset.source.trim()))throw new Error('修订素材缺少来源或授权说明')
+  if(assets.some(asset=>!asset.license.trim()||!asset.source.trim()))throw new SfProjectCopyError("/source_5f42b441cf7391a44b22d8e3", '修订素材缺少来源或授权说明')
   const mediaKeys = assets.map((_, i) => `avg.media.${i}`);
   const tasks = [
     ...(assets.length
@@ -304,7 +302,7 @@ export async function runAvgRevisionV1(input: {
                 row.projectId === input.scope.projectId,
             )
             .first();
-          if (!blob?.id) throw new Error(`素材丢失：${asset.assetKey}`);
+          if (!blob?.id) throw ((sfErrorP0) => new SfProjectCopyError("/source_72d2d21efc436ec536dafcd4", `素材丢失：${sfErrorP0}`, {p0: sfErrorP0}))(`${(asset.assetKey)}`);
           await readMediaBlobObjectData({
             scope: input.scope,
             blobObjectId: blob.id,
@@ -334,7 +332,7 @@ export async function runAvgRevisionV1(input: {
       return { artifacts, passedGateIds: task.task.acceptanceGateIds, usage };
     }
     if (task.task.kind === "runtime-package") {
-      if (!task.contextText.trim()) throw new Error("缺少冻结世界读取证据");
+      if (!task.contextText.trim()) throw new SfProjectCopyError("/source_93a1902d7e276a53ebae8624", "缺少冻结世界读取证据");
       return {
         artifacts: [
           {
@@ -364,11 +362,10 @@ export async function runAvgRevisionV1(input: {
       runtimePackage: pkg,
       brief,
     });
-    if (!quality.passed)
-      throw new Error(
-        "AVG 修订验收失败：" +
-          JSON.stringify(quality.gates.filter((g) => !g.passed)),
-      );
+    if (!quality.passed) {
+      const gates = JSON.stringify(quality.gates.filter((g) => !g.passed));
+      throw new SfProjectCopyError('/source_899b8bd9d73bb21e6700d261', `AVG 修订验收失败：${gates}`, {p0: gates});
+    }
     const packageHash = await hashProductProductionValueV2(pkg);
     const report: ProductBuildQualityReportV1 = {
       schema: "storyforge.product-build-quality-report",

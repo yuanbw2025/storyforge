@@ -1,0 +1,523 @@
+{
+  "schema": "storyforge.i18n.chunked-outline.v1",
+  "date": "2026-12-12",
+  "baseCommit": "324bbbeed",
+  "sourceFiles": [
+    {
+      "file": "src/lib/outline/chunked-generator.ts",
+      "beforeHash": "eb69c9c6ffea837f2098be6188fcebe198b769903ed52ef96c58dbdb3285c525",
+      "afterHash": "f4bfeb58efdb558dda69d7e271a47896baf02d411811919d3f271e008851e4fc",
+      "bindings": [
+        {
+          "key": "/source_5ff79e073b8277af210995c3",
+          "original": "`\\n\\n【重要】${variationHint}\\n`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_5ff79e073b8277af210995c3\", `\\n\\n【重要】${sfP0}\\n`, {p0: sfP0}))(`${(variationHint)}`)",
+          "sourceHash": "5ff79e073b8277af210995c39f3ab19c981906028beae33d0c890c541c2f97ca"
+        },
+        {
+          "key": "/source_aee88d48c34c077a5e74e594",
+          "original": "`\\n【当前块对应阶段】${options.storyArcStage}\\n你必须在这个框架内设计剧情，建议包含该阶段的关键事件。`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_aee88d48c34c077a5e74e594\", `\\n【当前块对应阶段】${sfP0}\\n你必须在这个框架内设计剧情，建议包含该阶段的关键事件。`, {p0: sfP0}))(`${(options.storyArcStage)}`)",
+          "sourceHash": "aee88d48c34c077a5e74e594f38af6accd6ea5b723c88d794e936552ee83bd0a"
+        },
+        {
+          "key": "/source_60db1e8fcf49d1b734601355",
+          "original": "'\\n你必须在这个框架内设计剧情。'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_60db1e8fcf49d1b734601355\", '\\n你必须在这个框架内设计剧情。')",
+          "sourceHash": "60db1e8fcf49d1b734601355512d0c5ba9859000c93e3b87ec49136a92b1a0a2"
+        },
+        {
+          "key": "/source_ab62f1afa7f13557ce0e9002",
+          "original": "`【必须遵守的故事线框架】\\n${options.storyArcContext}\\n${options.storyArcStage ? `\\n【当前块对应阶段】${options.storyArcStage}\\n你必须在这个框架内设计剧情，建议包含该阶段的关键事件。` : '\\n你必须在这个框架内设计剧情。'}`",
+          "replacement": "((sfP0, sfP1) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_ab62f1afa7f13557ce0e9002\", `【必须遵守的故事线框架】\\n${sfP0}\\n${sfP1}`, {p0: sfP0, p1: sfP1}))(`${(options.storyArcContext)}`, `${(options.storyArcStage ? ((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_aee88d48c34c077a5e74e594\", `\\n【当前块对应阶段】${sfP0}\\n你必须在这个框架内设计剧情，建议包含该阶段的关键事件。`, {p0: sfP0}))(`${(options.storyArcStage)}`) : formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_60db1e8fcf49d1b734601355\", '\\n你必须在这个框架内设计剧情。'))}`)",
+          "sourceHash": "ab62f1afa7f13557ce0e9002e62a8a30cb8c4f30b3771da6be3c536e83113398"
+        },
+        {
+          "key": "/source_9e2830acd945034b1190a0d7",
+          "original": "'⚠️ 没有预设的故事线框架，你可以自由设计剧情走向。'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_9e2830acd945034b1190a0d7\", '⚠️ 没有预设的故事线框架，你可以自由设计剧情走向。')",
+          "sourceHash": "9e2830acd945034b1190a0d7fd8657bee41c08d1212efcb48803761d7d3b7f5c"
+        },
+        {
+          "key": "/source_dd006229edde82909b6e0795",
+          "original": "'重要：你可以返回一个可选的 JSON 对象放在响应末尾，包含 \"compliance\" 字段（对象，含 \"score\"(0-100)、\"coveredEvents\"(数组)、\"missingEvents\"(数组)、\"suggestions\"(数组)）和 \"storyArcStage\"(字符串)，用于说明你的方案与故事线的符合程度。JSON 格式：{\"compliance\": {...}, \"storyArcStage\": \"...\"}'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_dd006229edde82909b6e0795\", '重要：你可以返回一个可选的 JSON 对象放在响应末尾，包含 \"compliance\" 字段（对象，含 \"score\"(0-100)、\"coveredEvents\"(数组)、\"missingEvents\"(数组)、\"suggestions\"(数组)）和 \"storyArcStage\"(字符串)，用于说明你的方案与故事线的符合程度。JSON 格式：{\"compliance\": {...}, \"storyArcStage\": \"...\"}')",
+          "sourceHash": "dd006229edde82909b6e0795d383013b66fceb043b567951759220521689a485"
+        },
+        {
+          "key": "/source_c61873978ac3ac7f8f9b6822",
+          "original": "`你是一位专业的小说结构师。请基于以下信息为「${options.volumeTitle}」设计一个剧情走向方案。\n\n${options.storyArcContext\n  ? `【必须遵守的故事线框架】\\n${options.storyArcContext}\\n${options.storyArcStage ? `\\n【当前块对应阶段】${options.storyArcStage}\\n你必须在这个框架内设计剧情，建议包含该阶段的关键事件。` : '\\n你必须在这个框架内设计剧情。'}`\n  : '⚠️ 没有预设的故事线框架，你可以自由设计剧情走向。'}\n\n卷大纲：${options.volumeSummary}\n\n世界观：${options.worldContext}\n\n角色：${options.characterContext}\n\n世界规则：${options.worldRulesContext}\n\n${options.storyArcContext ? '重要：你可以返回一个可选的 JSON 对象放在响应末尾，包含 \"compliance\" 字段（对象，含 \"score\"(0-100)、\"coveredEvents\"(数组)、\"missingEvents\"(数组)、\"suggestions\"(数组)）和 \"storyArcStage\"(字符串)，用于说明你的方案与故事线的符合程度。JSON 格式：{\"compliance\": {...}, \"storyArcStage\": \"...\"}' : ''}`",
+          "replacement": "((sfP0, sfP1, sfP2, sfP3, sfP4, sfP5, sfP6) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_c61873978ac3ac7f8f9b6822\", `你是一位专业的小说结构师。请基于以下信息为「${sfP0}」设计一个剧情走向方案。\n\n${sfP1}\n\n卷大纲：${sfP2}\n\n世界观：${sfP3}\n\n角色：${sfP4}\n\n世界规则：${sfP5}\n\n${sfP6}`, {p0: sfP0, p1: sfP1, p2: sfP2, p3: sfP3, p4: sfP4, p5: sfP5, p6: sfP6}))(`${(options.volumeTitle)}`, `${(options.storyArcContext\n  ? ((sfP0, sfP1) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_ab62f1afa7f13557ce0e9002\", `【必须遵守的故事线框架】\\n${sfP0}\\n${sfP1}`, {p0: sfP0, p1: sfP1}))(`${(options.storyArcContext)}`, `${(options.storyArcStage ? ((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_aee88d48c34c077a5e74e594\", `\\n【当前块对应阶段】${sfP0}\\n你必须在这个框架内设计剧情，建议包含该阶段的关键事件。`, {p0: sfP0}))(`${(options.storyArcStage)}`) : formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_60db1e8fcf49d1b734601355\", '\\n你必须在这个框架内设计剧情。'))}`)\n  : formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_9e2830acd945034b1190a0d7\", '⚠️ 没有预设的故事线框架，你可以自由设计剧情走向。'))}`, `${(options.volumeSummary)}`, `${(options.worldContext)}`, `${(options.characterContext)}`, `${(options.worldRulesContext)}`, `${(options.storyArcContext ? formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_dd006229edde82909b6e0795\", '重要：你可以返回一个可选的 JSON 对象放在响应末尾，包含 \"compliance\" 字段（对象，含 \"score\"(0-100)、\"coveredEvents\"(数组)、\"missingEvents\"(数组)、\"suggestions\"(数组)）和 \"storyArcStage\"(字符串)，用于说明你的方案与故事线的符合程度。JSON 格式：{\"compliance\": {...}, \"storyArcStage\": \"...\"}') : '')}`)",
+          "sourceHash": "c61873978ac3ac7f8f9b6822386be9e17b8230b8c277b488ed4741b4a1345aee"
+        },
+        {
+          "key": "/source_6fcd29790af4e2c350f16549",
+          "original": "`前一卷概要：${options.previousVolumeSummary}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_6fcd29790af4e2c350f16549\", `前一卷概要：${sfP0}`, {p0: sfP0}))(`${(options.previousVolumeSummary)}`)",
+          "sourceHash": "6fcd29790af4e2c350f165490e70d9da41265341b9bc3e84f2d171fef87696a8"
+        },
+        {
+          "key": "/source_d5deada9bead8c8328851294",
+          "original": "`补充说明：${options.userHint}\\n\\n`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_d5deada9bead8c8328851294\", `补充说明：${sfP0}\\n\\n`, {p0: sfP0}))(`${(options.userHint)}`)",
+          "sourceHash": "d5deada9bead8c8328851294bc8751407d38dd5f1fb81e91f3b5b2d9a4d0e197"
+        },
+        {
+          "key": "/source_f7cf5b5000350c40ede5411d",
+          "original": "`方案 ${choiceIndex + 1}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_f7cf5b5000350c40ede5411d\", `方案 ${sfP0}`, {p0: sfP0}))(`${(choiceIndex + 1)}`)",
+          "sourceHash": "f7cf5b5000350c40ede5411dc12e6200f338b585cc753078b4566c18f73df8a9"
+        },
+        {
+          "key": "/source_c6674213de6df3586676a7df",
+          "original": "'请提供一个与之前完全不同的剧情走向方案，采用截然不同的核心冲突和叙事角度'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_c6674213de6df3586676a7df\", '请提供一个与之前完全不同的剧情走向方案，采用截然不同的核心冲突和叙事角度')",
+          "sourceHash": "c6674213de6df3586676a7dfcdd2f1f0e4b2d5a00e40cc399d4d6e35373677f5"
+        },
+        {
+          "key": "/source_4df17dc1991f5f8c807dd769",
+          "original": "'请换一个思路，聚焦于不同角色的视角和成长轨迹，形成全新的剧情脉络'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_4df17dc1991f5f8c807dd769\", '请换一个思路，聚焦于不同角色的视角和成长轨迹，形成全新的剧情脉络')",
+          "sourceHash": "4df17dc1991f5f8c807dd7698e2bcdb2740dbd8c6c0aa319cd1be9b409dc17c8"
+        },
+        {
+          "key": "/source_6a131a764137c0a1bba554da",
+          "original": "'请重新构思，改变关键事件的排列顺序和侧重点，创造意料之外的转折'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_6a131a764137c0a1bba554da\", '请重新构思，改变关键事件的排列顺序和侧重点，创造意料之外的转折')",
+          "sourceHash": "6a131a764137c0a1bba554da9fcad5a353b4986ab124509fd5fc136c9ac66806"
+        },
+        {
+          "key": "/source_89f7df2ebc3cfe1cada84fea",
+          "original": "'请尝试另一种风格，加强或减弱某类叙事张力（如悬疑、情感、冲突），探索不同的情感基调'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_89f7df2ebc3cfe1cada84fea\", '请尝试另一种风格，加强或减弱某类叙事张力（如悬疑、情感、冲突），探索不同的情感基调')",
+          "sourceHash": "89f7df2ebc3cfe1cada84fea366326b09e84d5b7f40d4105b5df6ce19bd880a4"
+        },
+        {
+          "key": "/source_197a57103d038e89a53a5937",
+          "original": "'请突破常规思维，引入一个全新的关键变量或转折点，使整体走向产生质的变化'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_197a57103d038e89a53a5937\", '请突破常规思维，引入一个全新的关键变量或转折点，使整体走向产生质的变化')",
+          "sourceHash": "197a57103d038e89a53a5937aa8d09ada50bf5b3e849fddce90a042882a4f9f7"
+        },
+        {
+          "key": "/source_4d884b19b4755357781116ea",
+          "original": "`${variationHint}\\n\\n已生成的方案：${previousTitles}。请确保新方案与以上所有方案在核心思路上有显著差异。`",
+          "replacement": "((sfP0, sfP1) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_4d884b19b4755357781116ea\", `${sfP0}\\n\\n已生成的方案：${sfP1}。请确保新方案与以上所有方案在核心思路上有显著差异。`, {p0: sfP0, p1: sfP1}))(`${(variationHint)}`, `${(previousTitles)}`)",
+          "sourceHash": "4d884b19b4755357781116ea2d9e54cf6a18913344122a0bc9a2f341b582ea36"
+        },
+        {
+          "key": "/source_150986f017fde87d50aa1861",
+          "original": "`第${i + 1}块`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_150986f017fde87d50aa1861\", `第${sfP0}块`, {p0: sfP0}))(`${(i + 1)}`)",
+          "sourceHash": "150986f017fde87d50aa18615583e821d72b9a00eebd00dd3b2a1a23654fcf1d"
+        },
+        {
+          "key": "/source_c0d405a565c36b2175a684d7",
+          "original": "`正在为「${blockLabel}」生成剧情走向...`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_c0d405a565c36b2175a684d7\", `正在为「${sfP0}」生成剧情走向...`, {p0: sfP0}))(`${(blockLabel)}`)",
+          "sourceHash": "c0d405a565c36b2175a684d79568861c703830bf373d6eab71d501b8c4dc6b51"
+        },
+        {
+          "key": "/source_d4562597540ac034c31a5bfb",
+          "original": "`请审阅「${blockLabel}」的剧情走向（可收藏或重新生成）`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_d4562597540ac034c31a5bfb\", `请审阅「${sfP0}」的剧情走向（可收藏或重新生成）`, {p0: sfP0}))(`${(blockLabel)}`)",
+          "sourceHash": "d4562597540ac034c31a5bfb20ff8af202a5d066636782a46e1b23f493e6e139"
+        },
+        {
+          "key": "/source_5673d5e10131f7f641c388a5",
+          "original": "`正在生成「${blockLabel}」的 ${block.chapterCount} 章内容...`",
+          "replacement": "((sfP0, sfP1) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_5673d5e10131f7f641c388a5\", `正在生成「${sfP0}」的 ${sfP1} 章内容...`, {p0: sfP0, p1: sfP1}))(`${(blockLabel)}`, `${(block.chapterCount)}`)",
+          "sourceHash": "5673d5e10131f7f641c388a5496a2334693e627fc7f3a8917b827b0b5d101eff"
+        },
+        {
+          "key": "/source_08f309ffd39b5fd5c7a8fb43",
+          "original": "'无'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_08f309ffd39b5fd5c7a8fb43\", '无')",
+          "sourceHash": "484d55613910eb8c0917fe308b499d474115ced993cd002a17d7cc75254330a4"
+        },
+        {
+          "key": "/source_da436c34cada8a27d7dd693b",
+          "original": "`每章计划承载约 ${options.config.wordsPerChapter} 字正文，请据此安排事件密度。\\n作者补充要求：${options.userHint || '无'}\\n你是一位专业的小说章节大纲撰写者。请基于以下信息为「${options.volumeTitle}」的第 ${chapterRange[0] + 1}-${chapterRange[1] + 1} 章生成详细的章节大纲。`",
+          "replacement": "((sfP0, sfP1, sfP2, sfP3, sfP4) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_da436c34cada8a27d7dd693b\", `每章计划承载约 ${sfP0} 字正文，请据此安排事件密度。\\n作者补充要求：${sfP1}\\n你是一位专业的小说章节大纲撰写者。请基于以下信息为「${sfP2}」的第 ${sfP3}-${sfP4} 章生成详细的章节大纲。`, {p0: sfP0, p1: sfP1, p2: sfP2, p3: sfP3, p4: sfP4}))(`${(options.config.wordsPerChapter)}`, `${(options.userHint || formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_08f309ffd39b5fd5c7a8fb43\", '无'))}`, `${(options.volumeTitle)}`, `${(chapterRange[0] + 1)}`, `${(chapterRange[1] + 1)}`)",
+          "sourceHash": "da436c34cada8a27d7dd693bac9659d5b9d5c1830f4007360ab85f7c0726a8d9"
+        },
+        {
+          "key": "/source_6fcd29790af4e2c350f16549",
+          "original": "`前一卷概要：${options.previousVolumeSummary}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_6fcd29790af4e2c350f16549\", `前一卷概要：${sfP0}`, {p0: sfP0}))(`${(options.previousVolumeSummary)}`)",
+          "sourceHash": "6fcd29790af4e2c350f165490e70d9da41265341b9bc3e84f2d171fef87696a8"
+        },
+        {
+          "key": "/source_9ea9abf7add99e336d44cbbb",
+          "original": "`卷大纲：${options.volumeSummary}\\n\\n世界观：${options.worldContext}\\n\\n角色：${options.characterContext}\\n\\n世界规则：${options.worldRulesContext}\\n\\n${narrativeHint}${narrativeHint ? '\\n\\n' : ''}选定的剧情走向方案：\\n${choiceContext}\\n\\n请严格按照以上走向方案，为第 ${chapterRange[0] + 1}-${chapterRange[1] + 1} 章生成 ${chapterCount} 章的详细大纲。严格只返回 JSON 数组，每项包含 title（章节标题）、summary（章节内容摘要），不得附加解释。`",
+          "replacement": "((sfP0, sfP1, sfP2, sfP3, sfP4, sfP5, sfP6, sfP7, sfP8, sfP9) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_9ea9abf7add99e336d44cbbb\", `卷大纲：${sfP0}\\n\\n世界观：${sfP1}\\n\\n角色：${sfP2}\\n\\n世界规则：${sfP3}\\n\\n${sfP4}${sfP5}选定的剧情走向方案：\\n${sfP6}\\n\\n请严格按照以上走向方案，为第 ${sfP7}-${sfP8} 章生成 ${sfP9} 章的详细大纲。严格只返回 JSON 数组，每项包含 title（章节标题）、summary（章节内容摘要），不得附加解释。`, {p0: sfP0, p1: sfP1, p2: sfP2, p3: sfP3, p4: sfP4, p5: sfP5, p6: sfP6, p7: sfP7, p8: sfP8, p9: sfP9}))(`${(options.volumeSummary)}`, `${(options.worldContext)}`, `${(options.characterContext)}`, `${(options.worldRulesContext)}`, `${(narrativeHint)}`, `${(narrativeHint ? '\\n\\n' : '')}`, `${(choiceContext)}`, `${(chapterRange[0] + 1)}`, `${(chapterRange[1] + 1)}`, `${(chapterCount)}`)",
+          "sourceHash": "9ea9abf7add99e336d44cbbbc9ec06e7e34584529ff37c054100bf1685d21b3a"
+        },
+        {
+          "key": "/source_89d3d6cfbdf77121198f23ae",
+          "original": "`方案标题：《${template.title}》`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_89d3d6cfbdf77121198f23ae\", `方案标题：《${sfP0}》`, {p0: sfP0}))(`${(template.title)}`)",
+          "sourceHash": "89d3d6cfbdf77121198f23aeacbd14752c23bae6c5c796ca014daf67feacc4db"
+        },
+        {
+          "key": "/source_8c0f2b77fadd55015cb6115d",
+          "original": "`核心冲突：${template.coreConflict}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_8c0f2b77fadd55015cb6115d\", `核心冲突：${sfP0}`, {p0: sfP0}))(`${(template.coreConflict)}`)",
+          "sourceHash": "8c0f2b77fadd55015cb6115d8c4a0191944896d257ff6504833b573764c1ff37"
+        },
+        {
+          "key": "/source_42070670bda2dd2127463397",
+          "original": "`角色关系变化：${template.characterChange}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_42070670bda2dd2127463397\", `角色关系变化：${sfP0}`, {p0: sfP0}))(`${(template.characterChange)}`)",
+          "sourceHash": "42070670bda2dd212746339737156974e2b00abb43e164e0405057aba24dd20c"
+        },
+        {
+          "key": "/source_5a6254fe2060ef0c232633c7",
+          "original": "`关键事件序列：\\n${template.keyEvents.map((e, i) => `${i + 1}. ${e}`).join('\\n')}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_5a6254fe2060ef0c232633c7\", `关键事件序列：\\n${sfP0}`, {p0: sfP0}))(`${(template.keyEvents.map((e, i) => `${i + 1}. ${e}`).join('\\n'))}`)",
+          "sourceHash": "5a6254fe2060ef0c232633c7da28c400b7ed49056b25ec1925768e6767a4867f"
+        },
+        {
+          "key": "/source_515da320bc918e88cb0597a7",
+          "original": "`主叙事侧重：${template.mainNarrativeTrack}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_515da320bc918e88cb0597a7\", `主叙事侧重：${sfP0}`, {p0: sfP0}))(`${(template.mainNarrativeTrack)}`)",
+          "sourceHash": "515da320bc918e88cb0597a73b94563b71a02fa4822ab4acdb62e41c5b90e7b2"
+        },
+        {
+          "key": "/source_41c00541e5079b1536c41e41",
+          "original": "`目标张力：${template.tension}/10`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_41c00541e5079b1536c41e41\", `目标张力：${sfP0}/10`, {p0: sfP0}))(`${(template.tension)}`)",
+          "sourceHash": "41c00541e5079b1536c41e41ea6d3d699c96e6aae1321207f36da363ee1446c2"
+        },
+        {
+          "key": "/source_41b0072491c5a5152fe04db8",
+          "original": "'AI 未返回符合度评估，建议人工检查'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_41b0072491c5a5152fe04db8\", 'AI 未返回符合度评估，建议人工检查')",
+          "sourceHash": "41b0072491c5a5152fe04db80a0914c1e60a81b197147c624a5a50850d5fa55b"
+        },
+        {
+          "key": "/source_5c1c2278a3c97e4be0dfb43d",
+          "original": "'AI 返回格式异常，建议人工检查'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_5c1c2278a3c97e4be0dfb43d\", 'AI 返回格式异常，建议人工检查')",
+          "sourceHash": "5c1c2278a3c97e4be0dfb43d00a3ac9cc3b781a5358d8e4ac91200086e765304"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/direction-template.ts",
+      "beforeHash": "328a561982ca2163151d8af4ffba8d54a789659885f27f39c02f00e4780cd62b",
+      "afterHash": "89e1582c84da8a4dbe198690c14db0f458d7df54f1edd635b307dd61b4a233f0",
+      "bindings": [
+        {
+          "key": "/source_15cbc371605c794b3254f5ff",
+          "original": "'未命名方案'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_15cbc371605c794b3254f5ff\", '未命名方案')",
+          "sourceHash": "15cbc371605c794b3254f5ff4b2095fc1cd93758e05f1ba6e49f6aeeb77ede9a"
+        },
+        {
+          "key": "/source_e5b7b0f20ff8f6b0af87f867",
+          "original": "`【补充说明】${hint}\\n`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_e5b7b0f20ff8f6b0af87f867\", `【补充说明】${sfP0}\\n`, {p0: sfP0}))(`${(hint)}`)",
+          "sourceHash": "e5b7b0f20ff8f6b0af87f867cc481b58db30fa0f4bac2faf90926e7433f1b47c"
+        },
+        {
+          "key": "/source_17879369d386666ed8c933a2",
+          "original": "`\n【当前块定位】第 ${blockIndex + 1} 块，标题为「${blockLabel}」，章节 ${chapterRange[0] + 1}-${chapterRange[1] + 1}，共 ${blockCount} 章\n\n${hint ? `【补充说明】${hint}\\n` : ''}\n【固定输出格式】请严格使用以下 JSON 格式输出剧情走向方案：\n\n\\`\\`\\`json\n{\n  \"title\": \"方案标题（用《》包裹，如《暗流涌动》）\",\n  \"coreConflict\": \"核心冲突与转折点（50-100字）\",\n  \"characterChange\": \"角色关系变化（50-100字）\",\n  \"keyEvents\": [\"事件1描述\", \"事件2描述\", \"事件3描述\"],\n  \"mainNarrativeTrack\": \"主叙事侧重（如：角色动力轨/危机轨/关系轨/信息轨/环境轨）\",\n  \"tension\": 5\n}\n\\`\\`\\`\n\n【格式要求】\n1. 严格使用 JSON 格式，用 \\`\\`\\`json 和 \\`\\`\\` 包裹\n2. 所有字段必须填写，不允许空值\n3. keyEvents 数组包含 3-5 个关键事件\n4. tension 范围 1-10，表示本块的整体紧张度（1最舒缓，10最紧张）\n5. mainNarrativeTrack 选择：角色动力轨、危机轨、关系轨、信息轨、环境轨\n\n【内容要求】\n- 本方案必须是独立且完整的剧情走向，覆盖整个 ${blockCount} 章\n- 冲突设计要有层次，体现从开篇到收尾的完整弧线\n- 角色变化要具体，不能泛泛而谈\n- 关键事件要具体到能直接作为章纲核心\n`",
+          "replacement": "((sfP0, sfP1, sfP2, sfP3, sfP4, sfP5, sfP6) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_17879369d386666ed8c933a2\", `\n【当前块定位】第 ${sfP0} 块，标题为「${sfP1}」，章节 ${sfP2}-${sfP3}，共 ${sfP4} 章\n\n${sfP5}\n【固定输出格式】请严格使用以下 JSON 格式输出剧情走向方案：\n\n\\`\\`\\`json\n{\n  \"title\": \"方案标题（用《》包裹，如《暗流涌动》）\",\n  \"coreConflict\": \"核心冲突与转折点（50-100字）\",\n  \"characterChange\": \"角色关系变化（50-100字）\",\n  \"keyEvents\": [\"事件1描述\", \"事件2描述\", \"事件3描述\"],\n  \"mainNarrativeTrack\": \"主叙事侧重（如：角色动力轨/危机轨/关系轨/信息轨/环境轨）\",\n  \"tension\": 5\n}\n\\`\\`\\`\n\n【格式要求】\n1. 严格使用 JSON 格式，用 \\`\\`\\`json 和 \\`\\`\\` 包裹\n2. 所有字段必须填写，不允许空值\n3. keyEvents 数组包含 3-5 个关键事件\n4. tension 范围 1-10，表示本块的整体紧张度（1最舒缓，10最紧张）\n5. mainNarrativeTrack 选择：角色动力轨、危机轨、关系轨、信息轨、环境轨\n\n【内容要求】\n- 本方案必须是独立且完整的剧情走向，覆盖整个 ${sfP6} 章\n- 冲突设计要有层次，体现从开篇到收尾的完整弧线\n- 角色变化要具体，不能泛泛而谈\n- 关键事件要具体到能直接作为章纲核心\n`, {p0: sfP0, p1: sfP1, p2: sfP2, p3: sfP3, p4: sfP4, p5: sfP5, p6: sfP6}))(`${(blockIndex + 1)}`, `${(blockLabel)}`, `${(chapterRange[0] + 1)}`, `${(chapterRange[1] + 1)}`, `${(blockCount)}`, `${(hint ? ((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_e5b7b0f20ff8f6b0af87f867\", `【补充说明】${sfP0}\\n`, {p0: sfP0}))(`${(hint)}`) : '')}`, `${(blockCount)}`)",
+          "sourceHash": "17879369d386666ed8c933a247a3232341fa53a82fb8f6c171c90d0fb8239ba2"
+        },
+        {
+          "key": "/source_876e58956f1f022966008557",
+          "original": "'角色动力轨'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_876e58956f1f022966008557\", '角色动力轨')",
+          "sourceHash": "876e58956f1f02296600855752b7ea1ad30f29c812df4b88dd27310fa3430b59"
+        },
+        {
+          "key": "/source_ee3d367080785a2a9efa7756",
+          "original": "'危机轨'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_ee3d367080785a2a9efa7756\", '危机轨')",
+          "sourceHash": "ee3d367080785a2a9efa77568e86e8da37a8dd00ec103f822907c67031224b28"
+        },
+        {
+          "key": "/source_71194b5cfe5150f5cb04499b",
+          "original": "'关系轨'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_71194b5cfe5150f5cb04499b\", '关系轨')",
+          "sourceHash": "71194b5cfe5150f5cb04499bef35d49d6cbf2aef7b0c59818ba002d8083f981b"
+        },
+        {
+          "key": "/source_335e4d9962d85cbc68712e38",
+          "original": "'信息轨'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_335e4d9962d85cbc68712e38\", '信息轨')",
+          "sourceHash": "335e4d9962d85cbc68712e384c05fbed71ca912a071516a2a3b37207a69b4550"
+        },
+        {
+          "key": "/source_99e8ef55bf883b7c8426cdc7",
+          "original": "'环境轨'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_99e8ef55bf883b7c8426cdc7\", '环境轨')",
+          "sourceHash": "99e8ef55bf883b7c8426cdc7048f21513a9a755caa27fec67b7b575b37bbe30f"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/narrative-engine.ts",
+      "beforeHash": "6e397adba4914ce525147194f3bd07502728e76b2a3cc7f6445bdc90eccf280c",
+      "afterHash": "2f791b2bcb792c266372651947f84bf0b53ccd16f0d3327c1d7209ef0dfd14c2",
+      "bindings": [
+        {
+          "key": "/source_eabb43ae654100d16ecc0210",
+          "original": "'角色动力：主角的欲望、成长、内心驱动'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_eabb43ae654100d16ecc0210\", '角色动力：主角的欲望、成长、内心驱动')",
+          "sourceHash": "eabb43ae654100d16ecc021018bc74f934aa0933ed2758a81a60fa77c9d9b992"
+        },
+        {
+          "key": "/source_3db78f8645680d955322b97a",
+          "original": "'外部危机：压迫感、障碍、挑战升级'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_3db78f8645680d955322b97a\", '外部危机：压迫感、障碍、挑战升级')",
+          "sourceHash": "3db78f8645680d955322b97a8e0923fb86c95197bb9655e5843a842c240f8b31"
+        },
+        {
+          "key": "/source_dbd5f5a59faa185a9e89365b",
+          "original": "'角色关系：信任、背叛、结盟等社交变化'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_dbd5f5a59faa185a9e89365b\", '角色关系：信任、背叛、结盟等社交变化')",
+          "sourceHash": "dbd5f5a59faa185a9e89365bcc94ee61dbcb9fd93dce5383202ed99d487d9a4c"
+        },
+        {
+          "key": "/source_65e602c8ee4fc2a84313a980",
+          "original": "'信息揭露：战争迷雾、秘密、真相揭露'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_65e602c8ee4fc2a84313a980\", '信息揭露：战争迷雾、秘密、真相揭露')",
+          "sourceHash": "65e602c8ee4fc2a84313a980e4daa9b9cc7445d11ad3cfad9bdd288b4ec12f06"
+        },
+        {
+          "key": "/source_55d1539833d64704014fef05",
+          "original": "'环境氛围：日常、世界规则、节奏感'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_55d1539833d64704014fef05\", '环境氛围：日常、世界规则、节奏感')",
+          "sourceHash": "55d1539833d64704014fef053615a741399b9bfb182b4fc56d6d4326b6e47912"
+        },
+        {
+          "key": "/source_515da320bc918e88cb0597a7",
+          "original": "`主叙事侧重：${TRACK_DESCRIPTIONS[mainTrack]}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_515da320bc918e88cb0597a7\", `主叙事侧重：${sfP0}`, {p0: sfP0}))(`${(TRACK_DESCRIPTIONS[mainTrack])}`)",
+          "sourceHash": "515da320bc918e88cb0597a73b94563b71a02fa4822ab4acdb62e41c5b90e7b2"
+        },
+        {
+          "key": "/source_a64b15d3a08cbc40f715713f",
+          "original": "`副叙事侧重：${subTracks.map(t => TRACK_DESCRIPTIONS[t]).join('、')}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_a64b15d3a08cbc40f715713f\", `副叙事侧重：${sfP0}`, {p0: sfP0}))(`${(subTracks.map(t => TRACK_DESCRIPTIONS[t]).join('、'))}`)",
+          "sourceHash": "a64b15d3a08cbc40f715713f1123152d29d2fae531d7d7281c8e415d5fcc9e23"
+        },
+        {
+          "key": "/source_df4bd567af49b5e475d933d8",
+          "original": "'紧张'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_df4bd567af49b5e475d933d8\", '紧张')",
+          "sourceHash": "313c224671ff5c9e74635d86763791a1420ed76985ba37c3c270cd9a1c995a28"
+        },
+        {
+          "key": "/source_c7092c51fdcf2f654e49336d",
+          "original": "'中等'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_c7092c51fdcf2f654e49336d\", '中等')",
+          "sourceHash": "c7092c51fdcf2f654e49336dec06c15b81fb1308094933dccdf9011b3fb485cd"
+        },
+        {
+          "key": "/source_0e302b4b333822bb3cf2ef87",
+          "original": "'舒缓'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_0e302b4b333822bb3cf2ef87\", '舒缓')",
+          "sourceHash": "0e302b4b333822bb3cf2ef8799f1d9fa54d69b9d87948547fbc51bfbde491679"
+        },
+        {
+          "key": "/source_3f08ab6f1ed47ab4d20cff0b",
+          "original": "`目标张力：${tension}/10（${tension > 7 ? '紧张' : tension > 4 ? '中等' : '舒缓'}节奏）`",
+          "replacement": "((sfP0, sfP1) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_3f08ab6f1ed47ab4d20cff0b\", `目标张力：${sfP0}/10（${sfP1}节奏）`, {p0: sfP0, p1: sfP1}))(`${(tension)}`, `${(tension > 7 ? formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_df4bd567af49b5e475d933d8\", '紧张') : tension > 4 ? formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_c7092c51fdcf2f654e49336d\", '中等') : formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_0e302b4b333822bb3cf2ef87\", '舒缓'))}`)",
+          "sourceHash": "3f08ab6f1ed47ab4d20cff0b7cb56151a64d0c92014f2864ff29fa80b661c727"
+        },
+        {
+          "key": "/source_68a003e862aa899b1cb5c9a0",
+          "original": "`写作提示：${tensionHint}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_68a003e862aa899b1cb5c9a0\", `写作提示：${sfP0}`, {p0: sfP0}))(`${(tensionHint)}`)",
+          "sourceHash": "68a003e862aa899b1cb5c9a0cb266e99352ab4a06932bfe1bb59bb64f4df149c"
+        },
+        {
+          "key": "/source_d2aff65b6eac71f5afb00ce8",
+          "original": "'本章节应充满冲突和高潮，推动故事达到顶点'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_d2aff65b6eac71f5afb00ce8\", '本章节应充满冲突和高潮，推动故事达到顶点')",
+          "sourceHash": "d2aff65b6eac71f5afb00ce87698db4c5bfe3f93af3b752c1b309e9714e75351"
+        },
+        {
+          "key": "/source_57525abf672c1e92c878c3b2",
+          "original": "'本章节应逐步升级矛盾，增加紧张感'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_57525abf672c1e92c878c3b2\", '本章节应逐步升级矛盾，增加紧张感')",
+          "sourceHash": "57525abf672c1e92c878c3b299cf1374ad24ddba11c1d3b177417341089038a6"
+        },
+        {
+          "key": "/source_be39c9ebc65643dd4a321b2a",
+          "original": "'本章节应保持中等节奏，推进情节发展'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_be39c9ebc65643dd4a321b2a\", '本章节应保持中等节奏，推进情节发展')",
+          "sourceHash": "be39c9ebc65643dd4a321b2a2674f17d1ef144971172593e9d02943df72d96db"
+        },
+        {
+          "key": "/source_bbcbf9af6fce97322fa699b4",
+          "original": "'本章节应注重氛围营造和角色内心描写'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_bbcbf9af6fce97322fa699b4\", '本章节应注重氛围营造和角色内心描写')",
+          "sourceHash": "bbcbf9af6fce97322fa699b47f215f4f6d065f3288a08d3a42c919f6ab8cfa4a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/chunked-session.ts",
+      "beforeHash": "5ca522893f1351a2da97c9d4524507fa1579af1cb49bd48ec08548b6ecb5d139",
+      "afterHash": "7eb60fa6dc99b4aae9c3d0d04d49a850db2b53b1e84af2f5f0d7aa0bfd827322",
+      "bindings": [
+        {
+          "key": "/source_64bfb430e483f97cb9759799",
+          "original": "`精细章纲：${session.volumeTitle} · ${session.blocks.length}/${session.config.blockCount} 块 · ${session.phase}`",
+          "replacement": "((sfP0, sfP1, sfP2, sfP3) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_64bfb430e483f97cb9759799\", `精细章纲：${sfP0} · ${sfP1}/${sfP2} 块 · ${sfP3}`, {p0: sfP0, p1: sfP1, p2: sfP2, p3: sfP3}))(`${(session.volumeTitle)}`, `${(session.blocks.length)}`, `${(session.config.blockCount)}`, `${(session.phase)}`)",
+          "sourceHash": "64bfb430e483f97cb9759799945122aa92f1d33e1917d9ab70c1a2dca7ac7168"
+        },
+        {
+          "key": "/source_18eeca514b15c1e13a0638ea",
+          "original": "`精细章纲 · ${volume.title}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_18eeca514b15c1e13a0638ea\", `精细章纲 · ${sfP0}`, {p0: sfP0}))(`${(volume.title)}`)",
+          "sourceHash": "18eeca514b15c1e13a0638eac0a53c2255e8472d7e11cc1f26c176743c53590e"
+        },
+        {
+          "key": "/source_43dcf85d01af4f0eae38618b",
+          "original": "`按作者选定的走向生成第 ${blockIndex + 1} 块章纲`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_43dcf85d01af4f0eae38618b\", `按作者选定的走向生成第 ${sfP0} 块章纲`, {p0: sfP0}))(`${(blockIndex + 1)}`)",
+          "sourceHash": "43dcf85d01af4f0eae38618b6e924939d0fe8dbb20ba52e397f34460d746e3ba"
+        },
+        {
+          "key": "/source_8c19d11ad523011771e5d6e2",
+          "original": "`使用以下注册上下文创作；前序候选仅用于承接，不得重复输出。\\n${assembled.text}`",
+          "replacement": "((sfP0) => formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_8c19d11ad523011771e5d6e2\", `使用以下注册上下文创作；前序候选仅用于承接，不得重复输出。\\n${sfP0}`, {p0: sfP0}))(`${(assembled.text)}`)",
+          "sourceHash": "8c19d11ad523011771e5d6e2504d2411861acf5a33dd8cd1b1364f8f380cd9ba"
+        },
+        {
+          "key": "/source_37237cc82a46aeb5a547c31a",
+          "original": "'作者停止生成'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_37237cc82a46aeb5a547c31a\", '作者停止生成')",
+          "sourceHash": "37237cc82a46aeb5a547c31a6ba38188cbaf90426887eacb78e72182dd17e4a1"
+        },
+        {
+          "key": "/source_66b29339ebf7e048a81138d3",
+          "original": "'此中间候选已合入最终精细章纲并采纳，不再单独采纳。'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_66b29339ebf7e048a81138d3\", '此中间候选已合入最终精细章纲并采纳，不再单独采纳。')",
+          "sourceHash": "66b29339ebf7e048a81138d38c06282bd1fb3c0380195d94c0d0fb6ce4f70511"
+        },
+        {
+          "key": "/source_8db625dfd2b0084f5dc2b39f",
+          "original": "'作者关闭精细生成任务，保留历史证据。'",
+          "replacement": "formatProjectCopyText(locale === \"zh-CN\" ? undefined : locale, \"/source_8db625dfd2b0084f5dc2b39f\", '作者关闭精细生成任务，保留历史证据。')",
+          "sourceHash": "8db625dfd2b0084f5dc2b39ffc1d1d2fa8b06b5f4bd488eb3a20b2a25628831a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/generation-modes.ts",
+      "beforeHash": "d5f5525783a6a3e8bf6a72bd9597c36d4e103fda8a00b4a9b7471e6ba4a81030",
+      "afterHash": "ffba2e0ef343ba7a7634ff2b74e6f51dd90ecdb523556342ee79d57d735f236a",
+      "bindings": [],
+      "kind": "fixed-block-and-mode-labels"
+    },
+    {
+      "file": "src/components/outline/ChunkedGenerationPanel.tsx",
+      "beforeHash": "9f518ad54ddf9429f8673b24fbe43df2a0339e7eabc19a15c81936776f74467d",
+      "afterHash": "f099f52959505a4d8f828811cdbedc5bb05f75d31407e528948775214fb3ec7e",
+      "bindings": [],
+      "kind": "current-setting-progress-and-block-label-display"
+    },
+    {
+      "file": "src/components/outline/useChunkedGeneration.ts",
+      "bindings": [],
+      "kind": "captured-request-locale",
+      "afterHash": "51ac7e964029dd13551d6e0c36d12eaa70b4edfd53b4327e75dd096de6da9cc7",
+      "beforeHash": "731730253fc44697c5be550bd1e00de904caf1d4e26b082a45d3f134e23e9fe8"
+    }
+  ],
+  "columns": {
+    "keys": 77,
+    "cells": 462,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "missing": 0,
+    "differences": 0,
+    "foreignFixedHan": 0,
+    "changedRuntimeFiles": 30,
+    "retainedRuntimeCells": 101772,
+    "newRuntimeCells": 30,
+    "masterSha256": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "newCompleteRows": 1,
+    "oldMasterCellsPreserved": 468714,
+    "apiCalls": 0
+  },
+  "master": {
+    "baseCommit": "324bbbeed",
+    "masterBefore": "791860494532a267e2a722c343b598008514aac5c564e7fdee8a168e37451f99",
+    "masterAfter": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "oldRowsPreserved": 78119,
+    "oldCellsPreserved": 468714,
+    "newCompleteRows": 1,
+    "newForeignCells": 5,
+    "apiCalls": 0
+  },
+  "nativeProofPreservation": {
+    "masterBefore": "791860494532a267e2a722c343b598008514aac5c564e7fdee8a168e37451f99",
+    "masterAfter": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "manifests": {
+      "docs/roadmap/internationalization-novel-prompt-manifest.json": {
+        "oldHash": "ae3914ec5593e59655492a861ce68fc49a7ae196ac1ec755bc98c3f2e35b7636",
+        "newHash": "58bb6fa104081496f9ef8c53d1320d4061f4dce937a51c00d6eb7dc4778cba3b"
+      },
+      "docs/roadmap/internationalization-builtin-prompt-manifest.json": {
+        "oldHash": "8753bad24583b46d16df40ec629608dd9cf6ef358aa368a7d8140608e9a3ea26",
+        "newHash": "96d44fc83b8a0ce8f25f847c2b63cfcebaa82eded9572ba277d4d3065a46f29c"
+      },
+      "docs/roadmap/internationalization-world-rule-source-manifest.json": {
+        "oldHash": "73af3543e117fad40ddb9ad9993dc3624421f55a5ba49ca407a3a994c8d7d83a",
+        "newHash": "0195a9fc0adae09bc6cc59eae17a9cb9e6ee9ba998bd983a0c03323be0ee496c"
+      }
+    }
+  },
+  "behavior": [
+    "Complete direction and chapter instructions, examples, optional story-arc constraints, variation hints and narrative-engine guidance use the same master table.",
+    "Capture setting before request preparation and retain it across waits; no author-language detection or output-language directive.",
+    "Strict JSON is unchanged; foreign Markdown fallback reads the same translated project heading frames, while absent locale retains legacy interpretation.",
+    "Candidate parser locale is recorded using existing metadata; cold session recovery uses the original parser without resending.",
+    "Project status messages keep their stable copy identity; live and restored block labels read the current setting. Author chapter titles, summaries and other Work/World records remain unchanged."
+  ],
+  "checks": {
+    "newCases": 2,
+    "existingCasesReused": 9,
+    "appAndTargetTypes": 0,
+    "labelHelperTypes": 0,
+    "lintWarnings": 0,
+    "routingCases": 183,
+    "sourceGateUnreviewed": 0,
+    "apiCalls": 0,
+    "foregroundBrowserWindows": 0
+  },
+  "coverage": {
+    "scope": "Seven chunked outline instruction and UI consumers; prior native content preserved with only append-only master hash refreshed; historical full inventory, no full rescan",
+    "summary": {
+      "collectedSourceRows": 62986,
+      "coveredSourceRows": 50663,
+      "unresolvedSourceRows": 12323,
+      "retainedUnusedTranslationRows": 746,
+      "sourceOccurrences": 81299,
+      "boundOccurrences": 63640,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16394,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "wholeProjectAccepted": false
+}

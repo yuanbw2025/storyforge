@@ -1,3 +1,6 @@
+import { serviceMessageFields } from '../../i18n/service-message'
+import { ProjectCopyText as ServiceText } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfProjectCopyText, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import {
   CommercialAuthorityErrorV1,
   type CommercialOrderV1,
@@ -37,17 +40,17 @@ export interface CommercialOperationsGatewayAuditV1 {
   latencyMs: number
 }
 
-function fail(code: string, message: string): never { throw new CommercialAuthorityErrorV1(code, message) }
+function fail(code: string, message: string | SfProjectCopyFragment): never { throw new CommercialAuthorityErrorV1(code, message) }
 
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('protocol', '请求体必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('protocol', new SfProjectCopyText("/source_7e50a9c4f7dcfd7172779c08",'请求体必须是对象'))
   return value as Record<string, unknown>
 }
 
 function fields(value: Record<string, unknown>, required: string[], optional: string[] = []): void {
   const allowed = new Set([...required, ...optional])
   if (required.some(key => !(key in value)) || Object.keys(value).some(key => !allowed.has(key))) {
-    fail('protocol', '请求字段不符合协议')
+    fail('protocol', new SfProjectCopyText("/source_2a6b3f72fe133c734877d49d",'请求字段不符合协议'))
   }
 }
 
@@ -57,9 +60,9 @@ function header(headers: Record<string, string | undefined>, name: string): stri
 
 async function authenticate(identity: CommercialIdentityV1, request: CommercialOperationsGatewayRequestV1): Promise<CommercialPrincipalV1> {
   const match = header(request.headers, 'authorization')?.match(/^Bearer ([^\s]{16,2000})$/)
-  if (!match) fail('unauthorized', '缺少有效 Bearer 凭据')
+  if (!match) fail('unauthorized', new SfProjectCopyText("/source_cfa8741f12a4d03dba9ff6e2",'缺少有效 Bearer 凭据'))
   const principal = await identity.authenticate(match[1])
-  if (!principal) fail('unauthorized', '身份凭据无效或已过期')
+  if (!principal) fail('unauthorized', new SfProjectCopyText("/source_1803c5788372551c25a64994",'身份凭据无效或已过期'))
   return principal
 }
 
@@ -111,15 +114,15 @@ export function createCommercialOperationsGatewayV1(input: {
     let requestId: string | null = null
     let subjectId: string | null = null
     let code = 'ok'
-    let result = response(500, { code: 'internal_error', message: '商业运营服务未产生响应' })
+    let result = response(500, { code: 'internal_error', ...serviceMessageFields(new ServiceText('/source_17cb0b89db5a8984cc9005e4', '商业运营服务未产生响应')) })
     try {
       if (request.method.toUpperCase() !== 'POST') {
-        code = 'method_not_allowed'; result = response(405, { code, message: '只支持 POST' })
+        code = 'method_not_allowed'; result = response(405, { code, ...serviceMessageFields(new ServiceText('/source_52c8035b6ed725350876beca', '只支持 POST')) })
       } else if (!/^application\/json(?:\s*;|$)/i.test(request.contentType)) {
-        code = 'unsupported_media_type'; result = response(415, { code, message: '请求必须使用 application/json' })
+        code = 'unsupported_media_type'; result = response(415, { code, ...serviceMessageFields(new ServiceText('/source_75b5744332c6932a6c62cef5', '请求必须使用 application/json')) })
       } else {
         const encoded = JSON.stringify(request.body)
-        if (encoded === undefined || encoded.length > 96_000) fail('payload_too_large', '请求体超过 96KB')
+        if (encoded === undefined || encoded.length > 96_000) fail('payload_too_large', new SfProjectCopyText("/source_dcd8e111d813d3e06ef2382d",'请求体超过 96KB'))
         const body = record(request.body)
         requestId = typeof body.requestId === 'string' ? body.requestId : null
         subjectId = idFrom(body)
@@ -243,16 +246,16 @@ export function createCommercialOperationsGatewayV1(input: {
               affectedServices: body.affectedServices as string[],
             }))
           } else {
-            code = 'endpoint_not_found'; result = response(404, { code, message: '商业运营端点不存在' })
+            code = 'endpoint_not_found'; result = response(404, { code, ...serviceMessageFields(new ServiceText('/source_12971da9d61952f015b02e84', '商业运营端点不存在')) })
           }
         }
       }
     } catch (error) {
       if (error instanceof CommercialAuthorityErrorV1) {
         code = error.code
-        result = response(statusFor(code), { code, message: error.message.replace(/^\[commercial-authority:[^\]]+\]\s*/, '') })
+        result = response(statusFor(code), { code, ...serviceMessageFields(error.diagnostic, error.message.replace(/^\[commercial-authority:[^\]]+\]\s*/, '')) })
       } else {
-        code = 'internal_error'; result = response(500, { code, message: '商业运营服务发生内部错误' })
+        code = 'internal_error'; result = response(500, { code, ...serviceMessageFields(new ServiceText('/source_63394951506cb5c57292e405', '商业运营服务发生内部错误')) })
       }
     }
     await input.audit?.({

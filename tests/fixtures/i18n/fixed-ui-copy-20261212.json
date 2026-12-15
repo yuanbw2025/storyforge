@@ -1,0 +1,303 @@
+{
+  "schema": "storyforge.i18n.fixed-ui-copy-closure.v1",
+  "date": "2026-12-12",
+  "baseCommit": "ab44d25775f9f3da4804fedd7cd61538d79811be",
+  "scope": {
+    "entry": "Properties help, reference list/detail labels, existing navigation failure toast, save-settings tabs/failure notice, storyline request instructions and new comic-panel default",
+    "lifecycle": "Product UI and built-in instruction display only; existing save barriers, callbacks, requests and ownership unchanged",
+    "owners": "Existing authored references, drafts, panels and saved works retain all author values; only fixed labels and defaults at explicit creation read the current setting",
+    "registries": "No new Context Source, AI writable field, DB table, migration or adoption path; existing copilot skill and comic creation API retained"
+  },
+  "resources": {
+    "keys": 65,
+    "cells": 390,
+    "foreignControlChecks": 325,
+    "changes": [
+      {
+        "file": "src/components/layout/PropertiesPanel.tsx",
+        "addedKeyReads": [
+          "/source_6c4144d9addce6c7447b9682",
+          "/source_0a30a892901e832dcb8fb839",
+          "/source_5204d44be6c084f890fdc46f",
+          "/source_338e7e562dadd5f44a3eeac0",
+          "/source_d6a46897afa83acc4a2219e3",
+          "/source_9222ff7483ba81376a3f9936",
+          "/source_2684bfef4e496b4fcf051a23",
+          "/source_c10c4cc8fb71a911005248a6",
+          "/source_c1a5606b74771ca4893507a2",
+          "/source_5dd2f47a06773096cbe8f005",
+          "/source_12e715d180da5efbe0e5c75f",
+          "/source_ae68cfd23ef8d7cb9ea34756",
+          "/source_9401060cf62b00bd543f4c44",
+          "/source_ca73a9cbe1c02d2943218f87",
+          "/source_9c199f9c7970a6ac37fae8eb",
+          "/source_85292d4ff5e29a18a3898622",
+          "/source_bb58d709f19dedbfee7df2da",
+          "/source_25c8fd04006a748586c201ef",
+          "/source_e090cdaf2d5efd539482e1fa",
+          "/source_d685e5b5b7b8be81e4d7e29d",
+          "/source_c031c1a981fb65feaed5347a",
+          "/source_3506911d60c7a10e59ad4b53",
+          "/source_b2eff15c5c4bb3cfe731be39",
+          "/source_4469fa3369959aeb8b53fd00",
+          "/source_ec2bd704191e4044f3da4d12",
+          "/source_0b8d5fe02654193d867ff6cf",
+          "/source_6e0d70047fcaeaa8657c1e0f",
+          "/source_c90c4baf49713f65f7b04403"
+        ]
+      },
+      {
+        "file": "src/components/project/reference-view.ts",
+        "addedKeyReads": [
+          "/source_1a46a577f406d92cd318ede6",
+          "/source_458113a12520256326c16c89",
+          "/source_cd6e4d84ed8423cd49928bab"
+        ]
+      },
+      {
+        "file": "src/components/project/ReferenceDetailCard.tsx",
+        "addedKeyReads": [
+          "/source_8cf96513736c1f70c9190777",
+          "/source_6c4144d9addce6c7447b9682",
+          "/source_acae74bd42b4e88a0af84292",
+          "/source_dbd2d7ec9164bc7885374631",
+          "/source_0b8d5fe02654193d867ff6cf",
+          "/source_e1ae6a6812a417b1cc5d9341",
+          "/source_7c2de9530df8b5e698ad9d6c",
+          "/source_c10c4cc8fb71a911005248a6",
+          "/source_1cd6a45fc0c01d2321a15204",
+          "/source_5852bb6f9891f29c5d2332c1",
+          "/source_6e30afe724c97a57ddad1761",
+          "/source_c19e3aea4b27311303cec650",
+          "/source_86bd1698c33380e330e27064",
+          "/source_b5dc5087577b341126c8c9c8",
+          "/source_60aa84bb4ccb405283e099ce",
+          "/source_86e680b4050db8a4c104b5cd",
+          "/source_72cc836becb7f86d33f99f7d",
+          "/source_e17b900728b82b05f55d3b41",
+          "/source_e29c6b2a2801e659afab62a6",
+          "/source_dfb26d8e6a117528c2207411",
+          "/source_86bd1698c33380e330e27064"
+        ]
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "addedKeyReads": [
+          "/source_3389f17b79d2ddb6eda6bc15",
+          "/source_3389f17b79d2ddb6eda6bc15",
+          "/source_65176f041d7407252ff68a11",
+          "/source_aa6df2671de988e23698730e",
+          "/source_b996c2e1e5569e425438c261",
+          "/source_e5b4dff9ee45a8f972ca12c0",
+          "/source_9553cb3d7d3f9debc672944a",
+          "/source_9553cb3d7d3f9debc672944a",
+          "/source_9553cb3d7d3f9debc672944a",
+          "/source_9553cb3d7d3f9debc672944a"
+        ]
+      },
+      {
+        "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+        "addedKeyReads": [
+          "/source_452b92c12cff7f33beecbdd0",
+          "/source_c73a6774d91ca0f610a2d634",
+          "/source_a251448a845f061b697a95ef",
+          "/source_5ca4f3850ccc331aaf8a257d",
+          "/source_b2eff15c5c4bb3cfe731be39"
+        ]
+      },
+      {
+        "file": "src/components/outline/StorylineProgressPanel.tsx",
+        "addedKeyReads": [
+          "/source_00e4d5824121dd19d6ada842",
+          "/source_6d0472c2f39b0dcd59d7a17d",
+          "/source_3125f37ec0858b528c479810",
+          "/source_4de887da795151251cc40878",
+          "/source_464b526c439120e1b00aa22a",
+          "/source_07266d3646791613dfcb268c"
+        ]
+      },
+      {
+        "file": "src/components/comic/ComicStudio.tsx",
+        "addedKeyReads": [
+          "/source_6c943fd4f176425deffb727e"
+        ]
+      }
+    ],
+    "masterRows": 78121,
+    "masterChanged": false,
+    "missing": 0,
+    "fixedForeignHan": 0,
+    "wholeProjectAccepted": false
+  },
+  "sourceCoverage": {
+    "scope": "Historical complete census plus exact changed-file inventory; unchanged native evidence hashed and reused",
+    "summary": {
+      "collectedSourceRows": 62987,
+      "coveredSourceRows": 51453,
+      "unresolvedSourceRows": 11534,
+      "retainedUnusedTranslationRows": 782,
+      "sourceOccurrences": 81403,
+      "boundOccurrences": 64743,
+      "retainedOriginalOccurrences": 1285,
+      "unresolvedOccurrences": 15375,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 23,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "checks": {
+    "targetedUiCases": 6,
+    "unaffectedCasesSkipped": 7,
+    "routingCases": 194,
+    "types": {
+      "targetFiles": 11,
+      "sourceDiagnostics": 0,
+      "preExistingFixtureDiagnostics": 7,
+      "remainingFixtureDiagnostics": 7,
+      "newDiagnostics": 0,
+      "baselineIsolated": true
+    },
+    "lint": "zero warnings across changed application and UI test files",
+    "resourceHosts": "six locales passed; foreign readiness stays false",
+    "changedSource": "zero unreviewed additions; not whole-source acceptance",
+    "models": 0,
+    "browserWindows": 0
+  },
+  "sources": [
+    {
+      "path": "src/components/layout/PropertiesPanel.tsx",
+      "sha256": "53cca927a5791ffdbbb402f5efbee9d17ee6c9cdb0cd546d6c275e460ac855b2",
+      "addedKeyReads": [
+        "/source_6c4144d9addce6c7447b9682",
+        "/source_0a30a892901e832dcb8fb839",
+        "/source_5204d44be6c084f890fdc46f",
+        "/source_338e7e562dadd5f44a3eeac0",
+        "/source_d6a46897afa83acc4a2219e3",
+        "/source_9222ff7483ba81376a3f9936",
+        "/source_2684bfef4e496b4fcf051a23",
+        "/source_c10c4cc8fb71a911005248a6",
+        "/source_c1a5606b74771ca4893507a2",
+        "/source_5dd2f47a06773096cbe8f005",
+        "/source_12e715d180da5efbe0e5c75f",
+        "/source_ae68cfd23ef8d7cb9ea34756",
+        "/source_9401060cf62b00bd543f4c44",
+        "/source_ca73a9cbe1c02d2943218f87",
+        "/source_9c199f9c7970a6ac37fae8eb",
+        "/source_85292d4ff5e29a18a3898622",
+        "/source_bb58d709f19dedbfee7df2da",
+        "/source_25c8fd04006a748586c201ef",
+        "/source_e090cdaf2d5efd539482e1fa",
+        "/source_d685e5b5b7b8be81e4d7e29d",
+        "/source_c031c1a981fb65feaed5347a",
+        "/source_3506911d60c7a10e59ad4b53",
+        "/source_b2eff15c5c4bb3cfe731be39",
+        "/source_4469fa3369959aeb8b53fd00",
+        "/source_ec2bd704191e4044f3da4d12",
+        "/source_0b8d5fe02654193d867ff6cf",
+        "/source_6e0d70047fcaeaa8657c1e0f",
+        "/source_c90c4baf49713f65f7b04403"
+      ]
+    },
+    {
+      "path": "src/components/project/reference-view.ts",
+      "sha256": "e9104aa68debba378bc06dc5bd9e02f27df6ce22a62799687b5cf875a1937839",
+      "addedKeyReads": [
+        "/source_1a46a577f406d92cd318ede6",
+        "/source_458113a12520256326c16c89",
+        "/source_cd6e4d84ed8423cd49928bab"
+      ]
+    },
+    {
+      "path": "src/components/project/ReferenceDetailCard.tsx",
+      "sha256": "85e19b495adc7ebdc9d0b053463d22a8fef6c51f00633b49a9477b850ebc4b28",
+      "addedKeyReads": [
+        "/source_8cf96513736c1f70c9190777",
+        "/source_6c4144d9addce6c7447b9682",
+        "/source_acae74bd42b4e88a0af84292",
+        "/source_dbd2d7ec9164bc7885374631",
+        "/source_0b8d5fe02654193d867ff6cf",
+        "/source_e1ae6a6812a417b1cc5d9341",
+        "/source_7c2de9530df8b5e698ad9d6c",
+        "/source_c10c4cc8fb71a911005248a6",
+        "/source_1cd6a45fc0c01d2321a15204",
+        "/source_5852bb6f9891f29c5d2332c1",
+        "/source_6e30afe724c97a57ddad1761",
+        "/source_c19e3aea4b27311303cec650",
+        "/source_86bd1698c33380e330e27064",
+        "/source_b5dc5087577b341126c8c9c8",
+        "/source_60aa84bb4ccb405283e099ce",
+        "/source_86e680b4050db8a4c104b5cd",
+        "/source_72cc836becb7f86d33f99f7d",
+        "/source_e17b900728b82b05f55d3b41",
+        "/source_e29c6b2a2801e659afab62a6",
+        "/source_dfb26d8e6a117528c2207411",
+        "/source_86bd1698c33380e330e27064"
+      ]
+    },
+    {
+      "path": "src/pages/WorkspacePage.tsx",
+      "sha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e",
+      "addedKeyReads": [
+        "/source_3389f17b79d2ddb6eda6bc15",
+        "/source_3389f17b79d2ddb6eda6bc15",
+        "/source_65176f041d7407252ff68a11",
+        "/source_aa6df2671de988e23698730e",
+        "/source_b996c2e1e5569e425438c261",
+        "/source_e5b4dff9ee45a8f972ca12c0",
+        "/source_9553cb3d7d3f9debc672944a",
+        "/source_9553cb3d7d3f9debc672944a",
+        "/source_9553cb3d7d3f9debc672944a",
+        "/source_9553cb3d7d3f9debc672944a"
+      ]
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "sha256": "11cd1e9a53766db55412ecba053ccd73f16100b008a9e818d7a32760d021941a",
+      "addedKeyReads": [
+        "/source_452b92c12cff7f33beecbdd0",
+        "/source_c73a6774d91ca0f610a2d634",
+        "/source_a251448a845f061b697a95ef",
+        "/source_5ca4f3850ccc331aaf8a257d",
+        "/source_b2eff15c5c4bb3cfe731be39"
+      ]
+    },
+    {
+      "path": "src/components/outline/StorylineProgressPanel.tsx",
+      "sha256": "8877217e86c5e6bc38c77f9eb0868ac368d3bd2e3701c4670bfb52b98188974d",
+      "addedKeyReads": [
+        "/source_00e4d5824121dd19d6ada842",
+        "/source_6d0472c2f39b0dcd59d7a17d",
+        "/source_3125f37ec0858b528c479810",
+        "/source_4de887da795151251cc40878",
+        "/source_464b526c439120e1b00aa22a",
+        "/source_07266d3646791613dfcb268c"
+      ]
+    },
+    {
+      "path": "src/components/comic/ComicStudio.tsx",
+      "sha256": "95718f0f72384af3c97a6a88effbe81199e903117294faa78db17b11a2c51695",
+      "addedKeyReads": [
+        "/source_6c943fd4f176425deffb727e"
+      ]
+    }
+  ],
+  "machineIdentityReview": {
+    "path": "tests/fixtures/i18n/fixed-ui-machine-review-20261212.json",
+    "unchangedScopes": 2,
+    "roles": [
+      "MIME protocol parameter",
+      "CSS keyboard-focus selector"
+    ]
+  },
+  "notes": [
+    "Initial fixed-literal edit and hook dependency warnings were corrected before final checks.",
+    "Type harness explicitly compares original source/test roots; seven pre-existing fixture diagnostics remain unchanged.",
+    "Resource maintenance and source classification do not modify saved author fields."
+  ],
+  "wholeProjectAccepted": false,
+  "integratedMain": false
+}

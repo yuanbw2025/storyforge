@@ -169,14 +169,14 @@ const DEAI_SYSTEM = `你是一位文字风格化专家。你的任务是将 AI �
 
 const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
   {
-    scope: 'system', moduleKey: 'history.timeline', promptType: 'generate', name: '内置-历史事件起草',
+    scope: 'system', assetId: 'SF-CORE-history.timeline', moduleKey: 'history.timeline', promptType: 'generate', name: '内置-历史事件起草',
     description: '从零或补充历史事件候选，作者逐项选择后增加，不改已有时间轴。',
     systemPrompt: '依据已确认的世界、历史、纪年及已有事件，提出有前因后果的新事件候选。幻想日期保留原表达；新增前提标注待确认，不伪造考证。',
     userPromptTemplate: '生成方式：{{generationMode}}\n作者要求：{{userHint}}\n已确认历史与世界：\n{{worldContext}}',
     variables: ['generationMode', 'userHint', 'worldContext'], isActive: true,
   },
   {
-    scope: 'system', moduleKey: 'history.overview', promptType: 'generate',
+    scope: 'system', assetId: 'SF-CORE-history.overview', moduleKey: 'history.overview', promptType: 'generate',
     name: '内置-历史总述起草',
     description: '为当前历史字段起草可编辑候选，作者确认后才写入正式设定。',
     systemPrompt: '依照当前已确认世界和事件，组织文明起点、时代转折、因果与当下局势。幻想设想标为待确认，不伪造真实史料。',
@@ -184,7 +184,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
     variables: ['dimension', 'generationMode', 'currentValue', 'worldContext', 'userHint'], isActive: true,
   },
   {
-    scope: 'system', moduleKey: 'history.calendar', promptType: 'generate',
+    scope: 'system', assetId: 'SF-CORE-history.calendar', moduleKey: 'history.calendar', promptType: 'generate',
     name: '内置-纪年体系起草',
     description: '为当前历史字段起草可编辑候选，作者确认后才写入正式设定。',
     systemPrompt: '依照当前历史和幻想前提设计纪元起点、年/月/日表达、跨纪元规则及示例。不默认套地球天文或朝代，不自动换算已有事件。',
@@ -193,42 +193,42 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
   },
 
   {
-    scope: 'system', moduleKey: 'history.keyword-suggestions', promptType: 'generate', name: '内置-历史关键词推荐',
+    scope: 'system', assetId: 'SF-CORE-history.keyword-suggestions', moduleKey: 'history.keyword-suggestions', promptType: 'generate', name: '内置-历史关键词推荐',
     description: '建议不同维度的历史关键词，作者选择后转入独立草稿，不直接写正式设定。',
     systemPrompt: '依据已确认世界、历史、纪年和已有关键词推荐相关新词，解释用途，新增前提标为待确认设想，不替作者编造个人意见。',
     userPromptTemplate: '作者方向：{{userHint}}\n已确认世界与历史：\n{{worldContext}}',
     variables: ['userHint', 'worldContext'], isActive: true,
   },
   {
-    scope: 'system', moduleKey: 'history.keyword-content', promptType: 'generate', name: '内置-历史关键词条目创作',
+    scope: 'system', assetId: 'SF-CORE-history.keyword-content', moduleKey: 'history.keyword-content', promptType: 'generate', name: '内置-历史关键词条目创作',
     description: '仅为作者选中的关键词草稿及字段生成可编辑候选，逐字段确认后加入草稿。',
     systemPrompt: '保留作者已填事实、创作意图和幻想边界。只输出固定草稿身份和本次字段；新增设想需可辨认，创作方向只是待确认建议。禁止改名、自动关联章节、替作者宣称意见或覆盖未选字段。',
     userPromptTemplate: '作者方向：{{userHint}}\n已确认世界与历史：\n{{worldContext}}',
     variables: ['userHint', 'worldContext'], isActive: true,
   },
   {
-    scope: 'system', moduleKey: 'history.keyword-refine', promptType: 'generate', name: '内置-完善正式历史关键词',
+    scope: 'system', assetId: 'SF-CORE-history.keyword-refine', moduleKey: 'history.keyword-refine', promptType: 'generate', name: '内置-完善正式历史关键词',
     description: '仅为原正式关键词所选字段生成候选，作者逐字段确认后更新原条目。',
     systemPrompt: '保留作者已填事实、创作意图和幻想边界。只输出本次所选字段；新增设想需可辨认，创作方向只是待确认建议。禁止改名、自动关联章节、替作者宣称意见或覆盖未选字段。',
     userPromptTemplate: '作者方向：{{userHint}}\n已确认世界与历史：\n{{worldContext}}',
     variables: ['userHint', 'worldContext'], isActive: true,
   },
   {
-    scope: 'system', moduleKey: 'history.overview-calendar', promptType: 'generate', name: '内置-历史总述纪年联合起草',
+    scope: 'system', assetId: 'SF-CORE-history.overview-calendar', moduleKey: 'history.overview-calendar', promptType: 'generate', name: '内置-历史总述纪年联合起草',
     description: '同一份输入起草一致的历史总述与纪年候选，作者分别选择采纳。',
     systemPrompt: '使历史时代转折与纪年起点、跨纪元和年/月/日表达相互一致。保留已确认事实与幻想边界，不默认地球历法；新增前提标为待确认设想，不伪造史料。两份文字分别等待作者选择，不自动改事件日期。',
     userPromptTemplate: '生成方式：{{generationMode}}\n原总述与纪年：{{currentValue}}\n当前正式上下文：\n{{worldContext}}\n作者要求：{{userHint}}',
     variables: ['generationMode', 'currentValue', 'worldContext', 'userHint'], isActive: true,
   },
   {
-    scope: 'system', moduleKey: 'history.event-refine', promptType: 'generate', name: '内置-完善已有历史事件',
+    scope: 'system', assetId: 'SF-CORE-history.event-refine', moduleKey: 'history.event-refine', promptType: 'generate', name: '内置-完善已有历史事件',
     description: '只完善固定原事件及作者明确选择的字段，返回候选后再确认。',
     systemPrompt: '保留已确认事实与幻想边界，只输出本次固定原事件的选定字段候选。保留未选原文；不擅改身份、归属、数字年份、历史分类或关联。新增前提标待确认设想，不将改写当考证通过。',
     userPromptTemplate: '作者要求：{{userHint}}\n已登记完整历史与世界上下文：\n{{worldContext}}',
     variables: ['userHint', 'worldContext'], isActive: true,
   },  // 1. 世界观-单维度生成
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-worldview.dimension',
     moduleKey: 'worldview.dimension',
     promptType: 'generate',
     name: '内置-世界观维度生成',
@@ -260,7 +260,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 2. 角色-完整生成
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-character.generate',
     moduleKey: 'character.generate',
     promptType: 'generate',
     name: '内置-角色完整设计',
@@ -301,7 +301,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 3. 角色-单维度补全
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-character.dimension',
     moduleKey: 'character.dimension',
     promptType: 'dimension',
     name: '内置-角色维度补全',
@@ -323,7 +323,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 4. 大纲-卷级
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-outline.volume',
     moduleKey: 'outline.volume',
     promptType: 'generate',
     name: '内置-卷级大纲生成',
@@ -367,7 +367,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 5. 大纲-章节
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-outline.chapter',
     moduleKey: 'outline.chapter',
     promptType: 'generate',
     name: '内置-章节大纲展开',
@@ -419,7 +419,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 6. 章节-正文生成
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.content',
     moduleKey: 'chapter.content',
     promptType: 'generate',
     name: '内置-长篇连载（默认）',
@@ -482,7 +482,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 7. 章节-续写
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.continue',
     moduleKey: 'chapter.continue',
     promptType: 'continue',
     name: '内置-章节续写',
@@ -518,7 +518,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // NS-1: 章节摘要 + continuity handoff 单次结构化抽取
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.memory',
     moduleKey: 'chapter.memory',
     promptType: 'extract',
     name: '内置-章节连续性记忆',
@@ -585,7 +585,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 8. 章节-润色
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.polish',
     moduleKey: 'chapter.polish',
     promptType: 'edit',
     name: '内置-文本润色',
@@ -606,7 +606,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 9. 章节-扩写
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.expand',
     moduleKey: 'chapter.expand',
     promptType: 'edit',
     name: '内置-文本扩写',
@@ -630,7 +630,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // HARNESS-65.1 章节-缩写
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.condense',
     moduleKey: 'chapter.condense',
     promptType: 'edit',
     name: '内置-文本缩写',
@@ -645,7 +645,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // HARNESS-65.2 章节-改写
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.rewrite',
     moduleKey: 'chapter.rewrite',
     promptType: 'edit',
     name: '内置-保真改写',
@@ -660,7 +660,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // HARNESS-65.3 章节-局部查漏（只读）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.check',
     moduleKey: 'chapter.check',
     promptType: 'diagnose',
     name: '内置-局部正文查漏',
@@ -675,7 +675,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 10. 章节-去 AI 味
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-chapter.de-ai',
     moduleKey: 'chapter.de-ai',
     promptType: 'edit',
     name: '内置-去 AI 味改写',
@@ -693,7 +693,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 11. 伏笔-生成
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-foreshadow.generate',
     moduleKey: 'foreshadow.generate',
     promptType: 'generate',
     name: '内置-伏笔建议',
@@ -729,7 +729,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 11.5 角色关系自动提取（Phase 30.2）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-relation.extract',
     moduleKey: 'relation.extract',
     promptType: 'generate',
     name: '内置-角色关系提取',
@@ -786,7 +786,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 12. 概念地图-SVG
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-geography.concept-map',
     moduleKey: 'geography.concept-map',
     promptType: 'generate',
     name: '内置-概念地图 SVG',
@@ -804,7 +804,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 13. 概念地图-外部图像 prompt（无 system，输出纯字符串）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-geography.image-map-prompt',
     moduleKey: 'geography.image-map-prompt',
     promptType: 'image-prompt',
     name: '内置-地图图像 Prompt',
@@ -817,7 +817,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 14. 故事设计-整体生成（Phase 8）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-story.generate',
     moduleKey: 'story.generate',
     promptType: 'generate',
     name: '内置-故事核心生成',
@@ -853,7 +853,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
   // 15. 创作规则-生成（Phase 8）
   {
-    scope: 'system',
+    scope: 'system', assetId: 'SF-CORE-rules.generate',
     moduleKey: 'rules.generate',
     promptType: 'generate',
     name: '内置-创作规则生成',

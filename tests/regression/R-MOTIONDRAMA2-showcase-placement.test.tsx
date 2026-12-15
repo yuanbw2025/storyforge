@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import MotionDramaShowcase, { MOTION_DRAMA_SHOWCASE } from '../../src/components/motion-drama/MotionDramaShowcase'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true})
 const mounted: Array<{ host: HTMLDivElement; root: ReturnType<typeof createRoot> }> = []
 
 afterEach(async () => {

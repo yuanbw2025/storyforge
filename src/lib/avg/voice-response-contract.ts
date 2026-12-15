@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalStringify } from '../agent/run/hash'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { assertExactRunArtifactBodySafeV1 } from '../memory/evidence-policy'
@@ -7,7 +9,7 @@ import type { AvgRawVoicePayloadV1 } from './voice-raw-contract'
 import { inspectAvgVoiceWaveV1 } from './voice-wave'
 
 const MAX_EVIDENCE_BYTES = 48 * 1024 * 1024
-const fail = (): never => { throw new Error('[avg-voice] 原始配音响应与准确请求、音频或费用证据不一致') }
+const fail = (): never => { throw new SfProjectCopyError("/source_a92eaad1bb7ee757853d1230", '[avg-voice] 原始配音响应与准确请求、音频或费用证据不一致') }
 
 /** Validates the actual saved wire body; flags such as decoderVerified are
  * insufficient. This pure check grants no Run, adoption or voice rights. */
@@ -20,7 +22,7 @@ export async function assertAvgVoiceResponseEvidenceV1(input: { evidence: string
   assertExactRunArtifactBodySafeV1({ artifactKind: 'raw-response', body: value })
   const r = avgRecord(value, ['schema', 'version', 'requestIdentityHash', 'requestBodyHash', 'endpointRouteHash',
     'status', 'contentType', 'providerRequestId', 'usage', 'costUsd', 'omissions', 'bodyComplete', 'observedBytes',
-    'bodyHash', 'hashScope', 'bodyBase64', 'bodyOmitted'], 'voice response evidence')
+    'bodyHash', 'hashScope', 'bodyBase64', 'bodyOmitted'], new SfForwardedCopy("/source_0ec39af0c5d157f30085710b",'voice response evidence'))
   if (canonicalStringify(r) !== evidence || r.schema !== 'storyforge.avg.voice-provider-response' || r.version !== 1
     || r.requestIdentityHash !== raw.request.identityHash || r.requestBodyHash !== raw.request.requestBodyHash
     || r.endpointRouteHash !== raw.request.endpointRouteHash || !Number.isSafeInteger(r.status) || Number(r.status) < 200 || Number(r.status) > 299

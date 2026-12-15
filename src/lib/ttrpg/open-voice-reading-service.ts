@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Review a CPU frontend response against an actual accepted narration. A
  * serialized preview is untrusted evidence, not a model execution capability. */
 import { readTtrpgOpenReviewedVoiceScriptV1, type TtrpgOpenVoiceScriptReviewV1 } from './open-voice-script-service'
@@ -26,7 +28,7 @@ export async function previewTtrpgOpenVoiceReadingV1(request: TtrpgOpenAudioRead
   overrides: TtrpgOpenVoicePronunciationV1[]; decision: 'preview-this-original-voice-reading'; signal?: AbortSignal
 }) {
   const input = owner(request), sourceReview = request.sourceReview, part = structuredClone(request.part), overrides = structuredClone(request.overrides), signal = request.signal
-  p.literal(request.decision,'preview-this-original-voice-reading','explicit CPU reading preview')
+  p.literal(request.decision,'preview-this-original-voice-reading',new SfForwardedCopy2("/source_80d75bfb797894e50f7a33ef",'explicit CPU reading preview'))
   const source = await readTtrpgOpenReviewedVoiceScriptV1({ ...input,review: sourceReview })
   const text = source.script.text.slice(part.textOffset,part.textOffset + part.textLength)
   parseTtrpgOpenVoicePartV1({ ...part,textHash: await sha256Text(text) },source.script.text)
@@ -42,7 +44,7 @@ export async function prepareTtrpgOpenVoiceReadingReviewV1(input: TtrpgOpenAudio
   sourceReview: TtrpgOpenVoiceScriptReviewV1; part: { textOffset: number; textLength: number }
   overrides: TtrpgOpenVoicePronunciationV1[]; preview: unknown; decision: 'review-this-local-voice-reading'
 }): Promise<TtrpgOpenVoiceReadingReviewV1> {
-  p.literal(input.decision, 'review-this-local-voice-reading', 'explicit local reading review')
+  p.literal(input.decision, 'review-this-local-voice-reading', new SfForwardedCopy2("/source_2572b5ad62b5541564c23164",'explicit local reading review'))
   const request = owner(input), source = input.sourceReview, selection = structuredClone(input.part), rawPreview = structuredClone(input.preview), overrides = structuredClone(input.overrides)
   const read = await readTtrpgOpenReviewedVoiceScriptV1({ ...request, review: source })
   const text = read.script.text.slice(selection.textOffset, selection.textOffset + selection.textLength)
@@ -58,9 +60,9 @@ export async function prepareTtrpgOpenVoiceReadingReviewV1(input: TtrpgOpenAudio
 export async function readTtrpgOpenReviewedVoiceReadingV1(input: TtrpgOpenAudioReadInputV1 & { review: TtrpgOpenVoiceReadingReviewV1 }) {
   const request = owner(input), review = input.review, proof = issued.get(review)
   const unchanged = () => !!proof && canonicalStringify(proof.input) === canonicalStringify(request) && proof.body === canonicalStringify(review)
-  if (!proof || !unchanged()) p.fail('请以本人身份重新核对原文与本机读法')
+  if (!proof || !unchanged()) p.fail(new SfForwardedCopy("/source_070f8d4529d81c9ba7cabfa1",'请以本人身份重新核对原文与本机读法'))
   const source = await readTtrpgOpenReviewedVoiceScriptV1({ ...request, review: proof.source })
-  if (!unchanged() || source.scriptHash !== review.scriptHash) p.fail('原文、接收者、身份或朗读审阅已变化')
+  if (!unchanged() || source.scriptHash !== review.scriptHash) p.fail(new SfForwardedCopy("/source_9142eace1f7e9f8429ebfebf",'原文、接收者、身份或朗读审阅已变化'))
   return { ...source, part: structuredClone(review.part), preview: structuredClone(review.preview), previewHash: review.previewHash,
     generationAllowed: false as const, adoptionAllowed: false as const }
 }

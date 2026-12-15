@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RulePackV2,
   TtrpgCampaignContentV2,
@@ -216,7 +218,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-  if (!isRecord(value)) throw new Error(`[ttrpg-open-gates] ${label}必须是对象`)
+  if (!isRecord(value)) throw ((sfErrorP03) => new SfProjectCopyError("/source_d51fc4f8eb451a8504e9ccb5", `[ttrpg-open-gates] ${sfErrorP03}必须是对象`, {p0: sfErrorP03}))(`${(label)}`)
   return value
 }
 
@@ -1134,7 +1136,7 @@ export function assertTtrpgOpenPublicationGatesV1(
     gate.evidence.map(evidence => `${gate.gateId}:${evidence}`))
   const report = { valid: errors.length === 0, gates, errors }
   if (!report.valid) {
-    throw new Error(`[ttrpg-open-gates] ${errors.join('; ')}`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_f32da25ab82e20bc8826ced3", `[ttrpg-open-gates] ${sfErrorP02}`, {p0: sfErrorP02}))(`${(errors.join('; '))}`)
   }
   return report
 }
@@ -1158,7 +1160,7 @@ export function parseTtrpgOpenFailureLogV1(value: unknown): TtrpgOpenFailureLogV
   ], 'openFailureLog')
   const recoveryAttempt = p.integer(row.recoveryAttempt, 'openFailureLog.recoveryAttempt', 0)
   const recoveryMaxAttempts = p.integer(row.recoveryMaxAttempts, 'openFailureLog.recoveryMaxAttempts', 0)
-  if (recoveryAttempt > recoveryMaxAttempts) p.fail('openFailureLog.recoveryAttempt不得超过recoveryMaxAttempts')
+  if (recoveryAttempt > recoveryMaxAttempts) p.fail(new SfForwardedCopy("/source_b42a1ba792b5f2075c5d491a",'openFailureLog.recoveryAttempt不得超过recoveryMaxAttempts'))
   return {
     sessionId: p.integer(row.sessionId, 'openFailureLog.sessionId'),
     atSequence: p.integer(row.atSequence, 'openFailureLog.atSequence'),
@@ -1299,7 +1301,7 @@ export function assertTtrpgOpenStageClosureV1(
 ): TtrpgOpenStageClosureDecisionV1 {
   const result = evaluateTtrpgOpenStageClosureV1(input)
   if (!result.eligible) {
-    throw new Error(`[ttrpg-open-gates] stage-close未满足:${result.evidence.join('; ')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_53525304ea7784eff4812d20", `[ttrpg-open-gates] stage-close未满足:${sfErrorP0}`, {p0: sfErrorP0}))(`${(result.evidence.join('; '))}`)
   }
   return result
 }

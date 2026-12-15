@@ -2,6 +2,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
+import { changeLanguage, getLang } from '../../src/i18n'
+import originals from '../../src/components/examples/originals.json'
 import { db } from '../../src/lib/db/schema'
 import TextGameDevelopmentPage from '../../src/pages/TextGameDevelopmentPage'
 let root: Root | null = null
@@ -24,5 +26,22 @@ it('keeps the empty Creator source boundary and explicit settings entry', async 
     createElement(Route, { path: '/openworld/:pageId', element: createElement(TextGameDevelopmentPage, { openWorld: true }) })))))
   expect(host.querySelector('[data-testid="text-open-world-source-empty"]')).not.toBeNull()
   expect(host.querySelector('[aria-label="创作工作区"]')).not.toBeNull()
+  const button = host.querySelector('.home-actions .lf-action-primary')!
+  const title = originals.titles.salt
+  const original = getLang()
+  try {
+    const captions = new Set<string>()
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      const caption = button.textContent ?? ''
+      expect(caption).toContain(title)
+      if (locale === 'zh-CN') expect(caption).toBe(`先试玩《${title}》`)
+      else expect(caption.replace(title, '')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      captions.add(caption)
+    }
+    expect(captions.size).toBe(6)
+  } finally {
+    await act(async () => { await changeLanguage(original) })
+  }
   expect(await db.productProductions.count()).toBe(0)
 })

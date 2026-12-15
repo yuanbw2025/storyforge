@@ -1,9 +1,12 @@
+import { renderProjectUiMessage } from '../../src/i18n/project-message-state'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { UseAIStreamReturn } from '../../src/hooks/useAIStream'
 import type { AssembleContextResult } from '../../src/lib/registry/types'
 import type { OutlineNode, Project, Work } from '../../src/lib/types'
+import { setLang, changeLanguage } from '../../src/i18n'
+import { OUTLINE_REQUEST_CATALOGS, outlineRequestTranslatorV1 } from '../../src/i18n/outline-request-source'
 import { useOutlineGenerationController } from '../../src/components/outline/useOutlineGenerationController'
 import { resolveOutlineGenerationSourceKeysV2 } from '../../src/lib/outline/harness'
 
@@ -23,7 +26,7 @@ vi.mock('../../src/lib/authoring/content-revision', async importOriginal => ({
   assertWorkspaceContentRevisionFreshV1: vi.fn(async () => undefined),
 }))
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 function node(id: number, type: OutlineNode['type'], parentId: number | null, title: string): OutlineNode {
   return {
@@ -118,7 +121,7 @@ function createAI(operation: string | null = null) {
     reset: vi.fn(),
     restore: vi.fn(),
     setOperation: vi.fn(),
-    start: vi.fn(async () => ''),
+    start: vi.fn<UseAIStreamReturn['start']>(async () => ''),
   } satisfies Pick<
     UseAIStreamReturn,
     'isStreaming' | 'operation' | 'output' | 'reset' | 'restore' | 'setOperation' | 'start'
@@ -164,13 +167,16 @@ afterEach(async () => {
     await act(async () => item.root.unmount())
     item.host.remove()
   }
+  setLang('zh-CN')
+  window.history.replaceState(null, '', '/')
+  vi.unstubAllEnvs()
 })
 
 describe('AUDIT-6 · 大纲生成 controller', () => {
   it('快速切换请求时，旧上下文晚到也不能覆盖新请求', async () => {
     const first = deferred<AssembleContextResult>()
     const second = deferred<AssembleContextResult>()
-    const assembleContext = vi.fn((_worldGroupId: number | null, volumeId?: number | null) => (
+    const assembleContext = vi.fn((_request: unknown, _worldGroupId: number | null, volumeId?: number | null) => (
       volumeId === 1 ? first.promise : second.promise
     ))
     await mount({ assembleContext })
@@ -241,7 +247,7 @@ describe('AUDIT-6 · 大纲生成 controller', () => {
     await act(async () => { await controller.confirm() })
 
     expect(ai.start).not.toHaveBeenCalled()
-    expect(onError).toHaveBeenCalledWith(expect.stringContaining('实际来源集合'))
+    expect(onError.mock.calls.map(([message]) => renderProjectUiMessage(message)())).toContainEqual(expect.stringContaining('实际来源集合'))
   })
 
   it('透明模式先停在最终消息闸门，编辑后才把本次副本交给 AI', async () => {
@@ -266,7 +272,7 @@ describe('AUDIT-6 · 大纲生成 controller', () => {
 
     expect(ai.start).toHaveBeenCalledOnce()
     expect(ai.start.mock.calls[0][0]).toEqual(editedMessages)
-    expect(originalMessages.at(-1)?.content).not.toContain('作者本次补充')
+    expect(originalMessages[originalMessages.length - 1]?.content).not.toContain('作者本次补充')
     expect(controller.pendingRequest).toBeNull()
   })
 
@@ -296,7 +302,7 @@ describe('AUDIT-6 · 大纲生成 controller', () => {
 
     expect(ai.start).not.toHaveBeenCalled()
     expect(ai.reset).toHaveBeenCalledOnce()
-    expect(onError).toHaveBeenCalledWith('准备大纲生成时出错：上下文损坏。')
+    expect(onError.mock.calls.map(([message]) => renderProjectUiMessage(message)())).toContainEqual('准备大纲生成时出错：上下文损坏。')
   })
 
   it('取消预检会使在途结果失效并清空请求状态', async () => {
@@ -318,4 +324,58 @@ describe('AUDIT-6 · 大纲生成 controller', () => {
     })
     expect(controller.preparedContext).toBeNull()
   })
+})
+
+// Shared controller paths run once in English; all six columns are checked by the resource gate.
+it.each(['en'] as const)('%s freezes the actual controller request before asynchronous preparation and later UI switching', async locale => {
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); await changeLanguage(locale)
+  const pending = deferred<AssembleContextResult>(), ai = createAI()
+  const assembleContext = vi.fn(async (_request: unknown, _world: unknown, _node: unknown, _prior: unknown, _language: unknown) => pending.promise)
+  await mount({ ai, assembleContext })
+  await act(async () => {
+    const preparation = controller.prepare({ kind: 'chapters', volumeId: 1 })
+    await vi.waitFor(() => expect(assembleContext).toHaveBeenCalledOnce())
+    await changeLanguage('fr')
+    pending.resolve(assembled('Original world'))
+    await preparation
+  })
+  expect(assembleContext.mock.calls[0][4]).toBe(locale)
+  expect(controller.preparedContext?.instructions?.locale).toBe(locale)
+  await act(async () => controller.confirm())
+  expect(ai.start).toHaveBeenCalledOnce()
+  const text = ai.start.mock.calls[0][0].map(message => message.content).join('\n')
+  expect(text).toContain(outlineRequestTranslatorV1(locale)('chapterMainline'))
+  expect(ai.start.mock.calls[0][4]).toEqual({ beforeModelDispatch: expect.any(Function) })
+})
+
+it.each(['en'] as const)('%s stops a changed prepared instruction at confirmation and shows the current language', async locale => {
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); await changeLanguage(locale)
+  const ai = createAI(), onError = vi.fn(), diagnostic = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  const catalog = OUTLINE_REQUEST_CATALOGS[locale], original = catalog.chapterMainline
+  await mount({ ai, onError })
+  await act(async () => controller.prepare({ kind: 'chapters', volumeId: 1 }))
+  const current = 'fr' as const
+  try {
+    catalog.chapterMainline += ' CHANGED'
+    await changeLanguage(current)
+    await act(async () => controller.confirm())
+    expect(ai.start).not.toHaveBeenCalled()
+    expect(onError.mock.calls.map(([message]) => renderProjectUiMessage(message)())).toContainEqual(outlineRequestTranslatorV1(current)('changed'))
+  } finally { catalog.chapterMainline = original; diagnostic.mockRestore() }
+})
+
+it.each(['en'] as const)('%s uses native final requests for all four actual manual outline targets', async locale => {
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); await changeLanguage(locale)
+  const ai = createAI(), target = { ...node(21, 'chapter', 1, 'Original target'), summary: '', worldGroupId: 11 }
+  await mount({ ai, nodes: [...volumes, target] })
+  const requests = [{ kind: 'volumes' }, { kind: 'single-volume', volumeId: 1 }, { kind: 'chapters', volumeId: 1 }, { kind: 'single-chapter', chapterId: 21 }] as const
+  for (const request of requests) {
+    await act(async () => controller.prepare(request))
+    expect(controller.preparedContext?.instructions?.locale).toBe(locale)
+    await act(async () => controller.confirm())
+    const call = ai.start.mock.calls[ai.start.mock.calls.length - 1], text = call[0].map(message => message.content).join('\n')
+    expect(text).toContain(outlineRequestTranslatorV1(locale)(request.kind === 'volumes' || request.kind === 'single-volume' ? 'volumeHeader' : 'chapterMainline'))
+    if (request.kind === 'single-chapter') expect(text).toContain('Original target')
+  }
+  expect(ai.start).toHaveBeenCalledTimes(4)
 })

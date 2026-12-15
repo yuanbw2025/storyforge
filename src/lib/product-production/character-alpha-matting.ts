@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export const CHARACTER_ALPHA_MATTING_ID_V1 = 'storyforge.character-alpha.edge-connected.v2'
 export const DECLARED_MAGENTA_ALPHA_MATTING_ID_V1 = 'storyforge.character-alpha.declared-magenta.v1'
 export const DECLARED_MAGENTA_PIXEL_LIMIT_V1 = 4 * 1024 * 1024
@@ -65,8 +67,8 @@ function removeTransparentMagentaFringe(data: Uint8ClampedArray, width: number, 
   return removed
 }
 
-function fail(message: string): never {
-  throw new Error(`[product-character-alpha] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_f0ce0bf537e41cb99b17d176", `[product-character-alpha] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function squaredDistance(data: Uint8ClampedArray, offset: number, color: readonly number[]): number {
@@ -129,7 +131,7 @@ function matteCharacterBackdrop(input: RgbaRasterV1, strictReservedMagenta: bool
   const { width, height } = input
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || height < 2
     || width > 10_000 || height > 10_000 || input.data.length !== width * height * 4) {
-    fail('RGBA 栅格无效')
+    fail(new SfProjectCopyText("/source_7842bb2d66c31d06a5dd0009",'RGBA 栅格无效'))
   }
   const data = new Uint8ClampedArray(input.data)
   let transparent = 0
@@ -174,7 +176,7 @@ function matteCharacterBackdrop(input: RgbaRasterV1, strictReservedMagenta: bool
     covered += bucket.count
     if (covered / borders.length >= 0.78) break
   }
-  if (palette.length === 0 || covered / borders.length < 0.45) fail('边缘背景色不稳定，拒绝自动抠图')
+  if (palette.length === 0 || covered / borders.length < 0.45) fail(new SfProjectCopyText("/source_c0543d6e6ccca509ff04e6d0",'边缘背景色不稳定，拒绝自动抠图'))
 
   const maximumDistanceSquared = 34 * 34
   const distanceAt = (pixelIndex: number) => {
@@ -203,7 +205,7 @@ function matteCharacterBackdrop(input: RgbaRasterV1, strictReservedMagenta: bool
   }
   const edgeRemovedPixelRatio = tail / pixelCount
   if (edgeRemovedPixelRatio < 0.05 || edgeRemovedPixelRatio > 0.92) {
-    fail(`自动抠图移除比例异常:${edgeRemovedPixelRatio.toFixed(4)}`)
+    fail(((sfDetailP0)=>new SfProjectCopyText("/source_96cd2ec3c50da27eeedb3275",`自动抠图移除比例异常:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(edgeRemovedPixelRatio.toFixed(4))))
   }
   const edgeRemoved = removed.slice()
   // Agnes can paint thin checker/grid strokes that are detached from the
@@ -220,7 +222,7 @@ function matteCharacterBackdrop(input: RgbaRasterV1, strictReservedMagenta: bool
   }
   const removedPixelRatio = finalRemoved / pixelCount
   if (removedPixelRatio > 0.92) {
-    fail(`自动去网格后主体占比异常:${removedPixelRatio.toFixed(4)}`)
+    fail(((sfDetailP02)=>new SfProjectCopyText("/source_d4fe2fc7dbd313cd66db0b58",`自动去网格后主体占比异常:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(removedPixelRatio.toFixed(4))))
   }
   const opaqueDistance = 34
   const transparentDistance = 20
@@ -248,14 +250,14 @@ export function matteDeclaredMagentaCharacterBackdropV1(input: RgbaRasterV1) {
   const { width, height, data } = input
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || height < 2
     || width > 10_000 || height > 10_000 || width * height > DECLARED_MAGENTA_PIXEL_LIMIT_V1
-    || data.length !== width * height * 4) fail('声明底色加工的 RGBA 栅格或像素上限无效')
+    || data.length !== width * height * 4) fail(new SfProjectCopyText("/source_b5a56b447a4c807b787f4ae7",'声明底色加工的 RGBA 栅格或像素上限无效'))
   for (let offset = 3; offset < data.length; offset += 4) {
-    if (data[offset] !== 255) fail('声明底色加工只接受不透明原图；已有或混合 alpha 须使用明确的其他配方')
+    if (data[offset] !== 255) fail(new SfProjectCopyText("/source_456d19790fefce6da90c7c93",'声明底色加工只接受不透明原图；已有或混合 alpha 须使用明确的其他配方'))
   }
   const borders = borderOffsets(width, height)
   const reservedBorderRatio = borders.filter(offset => isDeclaredMagenta(data, offset)).length / borders.length
   if (reservedBorderRatio < 0.95) {
-    fail(`原图边缘不符合已声明的纯品红保留底色（边缘精确色键覆盖率 ${reservedBorderRatio.toFixed(4)}，要求至少 0.9500）`)
+    fail(((sfDetailP03)=>new SfProjectCopyText("/source_c819900b3c1e7f1f11241b0c",`原图边缘不符合已声明的纯品红保留底色（边缘精确色键覆盖率 ${sfDetailP03}，要求至少 0.9500）`,{p0:sfDetailP03}))(sfCopyParameter(reservedBorderRatio.toFixed(4))))
   }
   const result = matteCharacterBackdrop({ ...input, reservedMagentaBackdrop: true }, true)
   let clearedPixelCount = 0, translucentPixelCount = 0, opaquePixelCount = 0
@@ -265,32 +267,32 @@ export function matteDeclaredMagentaCharacterBackdropV1(input: RgbaRasterV1) {
     else if (alpha === 255) opaquePixelCount += 1
     else translucentPixelCount += 1
   }
-  if (!clearedPixelCount || !opaquePixelCount) fail('声明底色加工缺少实际透明背景或保留主体')
+  if (!clearedPixelCount || !opaquePixelCount) fail(new SfProjectCopyText("/source_14d2e630d3169000295a77f3",'声明底色加工缺少实际透明背景或保留主体'))
   return { ...result, algorithm: DECLARED_MAGENTA_ALPHA_MATTING_ID_V1, reservedBorderRatio,
     clearedPixelCount, translucentPixelCount, opaquePixelCount }
 }
 
 async function canvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => canvas.toBlob(
-    blob => blob ? resolve(blob) : reject(new Error('[product-character-alpha] PNG 编码失败')),
+    blob => blob ? resolve(blob) : reject(new SfProjectCopyError("/source_cd980495dd0c017515a4cae6", '[product-character-alpha] PNG 编码失败')),
     'image/png',
   ))
 }
 
 /** Browser-only governed post-process used before character media is frozen. */
 export async function ensureGeneratedCharacterAlphaV1(data: ArrayBuffer, mimeType: string, reservedMagentaBackdrop = false): Promise<CharacterAlphaMattingResultV1> {
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(mimeType)) fail('输入 MIME 不支持抠图')
-  if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') fail('浏览器图片抠图能力不可用')
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(mimeType)) fail(new SfProjectCopyText("/source_a27738400c761f6928129a9d",'输入 MIME 不支持抠图'))
+  if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') fail(new SfProjectCopyText("/source_b3f28eac22054fff5ffd9218",'浏览器图片抠图能力不可用'))
   const bitmap = await createImageBitmap(new Blob([data], { type: mimeType }))
   try {
     if (bitmap.width < 2 || bitmap.height < 2 || bitmap.width > 10_000 || bitmap.height > 10_000) {
-      fail('解码图片尺寸无效')
+      fail(new SfProjectCopyText("/source_fa964dbcde04c18ba1eeaeff",'解码图片尺寸无效'))
     }
     const canvas = document.createElement('canvas')
     canvas.width = bitmap.width
     canvas.height = bitmap.height
     const context = canvas.getContext('2d', { willReadFrequently: true })
-    if (!context) fail('Canvas 2D 不可用')
+    if (!context) fail(new SfProjectCopyText("/source_00c1d64c8e431b02c4725e4a",'Canvas 2D 不可用'))
     context.drawImage(bitmap, 0, 0)
     const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height)
     const matte = matteEdgeConnectedCharacterBackdropV1({

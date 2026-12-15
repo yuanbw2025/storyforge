@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgOpenOperationResumeV1 } from './runtime-commands'
 import { currentTtrpgOpenPressureEffectReviewV1, ttrpgOpenPressureEffectReviewCurrentV1 } from './open-pressure-effect'
 /** Explicit bounded terminal/gate continuation. Read status never executes a recovery. */
@@ -11,7 +12,7 @@ import { evaluateTtrpgOpenOperationTerminalV1, evaluateTtrpgOpenOperationGatesV1
 export async function resumeTtrpgOpenChecksV1(input: TtrpgOpenOperationResumeV1) {
   for (let attempt = 0; attempt < 2001; attempt++) {
     const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun, operation = run?.operations.find(o => o.operationKey === input.operationKey)
-    if (!runtime || !run || !operation || operation.planHash !== input.frozenPlanHash) throw new Error('[ttrpg-checks] 当前操作或冻结计划不存在')
+    if (!runtime || !run || !operation || operation.planHash !== input.frozenPlanHash) throw new SfProjectCopyError("/source_4f8d2089a9fe936abdf6e471", '[ttrpg-checks] 当前操作或冻结计划不存在')
     if (run.gateRecoveries?.some(r => r.operationKey === operation.operationKey && r.stoppedRef)) return { status: 'gate-recovery-stopped', nextStepKey: 'gates' }
     const step = nextTtrpgOpenOperationStepV1(operation)
     if (operation.status !== 'executing' || !step || !['terminal', 'gates'].includes(step.kind)) return { status: operation.status, nextStepKey: step?.stepKey ?? null }
@@ -23,7 +24,7 @@ export async function resumeTtrpgOpenChecksV1(input: TtrpgOpenOperationResumeV1)
     if (step.kind === 'terminal') { await evaluateTtrpgOpenOperationTerminalV1(await envelope('terminal')); continue }
     const rule = run.ruleReceipts.find(r => r.operationKey === operation.operationKey)!, logical = ttrpgOpenPressureRuleSourceV1(rule)
     const terminal = run.terminalReceipts?.find(r => sameTtrpgOpenPressureSourceV1(r.ruleSourceRef, logical))
-    if (!terminal) throw new Error('[ttrpg-checks] 四门缺少真实终态回执')
+    if (!terminal) throw new SfProjectCopyError("/source_3236ddb29434bb0b31e25f32", '[ttrpg-checks] 四门缺少真实终态回执')
     const decision = evaluateTtrpgOpenTerminalV1(state, terminal.frozenContent)
     if (decision.status === 'closure-available' || decision.status === 'maximum-reached') return { status: 'awaiting-stage-closure', nextStepKey: 'gates', terminalStatus: decision.status }
     const closure = run.stageClosures?.find(c => sameTtrpgOpenPressureSourceV1(c.ruleSourceRef, logical))
@@ -58,5 +59,5 @@ export async function resumeTtrpgOpenChecksV1(input: TtrpgOpenOperationResumeV1)
     }
     await evaluateTtrpgOpenOperationGatesV1({ ...await envelope('gates.settled'), actorKey: null })
   }
-  throw new Error('[ttrpg-checks] 运行检查超过真实席位有界上限')
+  throw new SfProjectCopyError("/source_ab2a61ba40e842da3dd96dce", '[ttrpg-checks] 运行检查超过真实席位有界上限')
 }

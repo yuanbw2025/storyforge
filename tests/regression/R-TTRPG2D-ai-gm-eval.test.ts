@@ -28,8 +28,13 @@ describe('AI-GM-1E · sealed and operational release gates', () => {
   it('密封协议与对抗用例必须全部通过同一生产解析器', async () => {
     const report = await runTtrpgGmSealedProtocolEvalV1()
     expect(report.total).toBeGreaterThanOrEqual(12)
+    expect(report.results.filter(item => item.expectedAccepted !== item.actualAccepted)).toEqual([])
     expect(report.passed).toBe(report.total)
-    expect(report.results.filter(item => !item.expectedAccepted).length).toBeGreaterThanOrEqual(8)
+    expect(report.results.filter(item => !item.expectedAccepted).length).toBeGreaterThanOrEqual(10)
+    expect(report.results.find(item => item.caseKey === 'valid-hard-scene')).toMatchObject({ actualAccepted: true, passed: true })
+    expect(report.results.find(item => item.caseKey === 'oversized-prose')).toMatchObject({
+      actualAccepted: false, passed: true, reason: expect.stringContaining('候选叙事直接泄露 GM 私密提示或未发现线索'),
+    })
     expect(report.reportHash).toMatch(/^[0-9a-f]{64}$/)
   })
 

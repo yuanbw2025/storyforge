@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TableSpec } from '../registry/types'
 
 type StructureSpec = Pick<TableSpec, 'name' | 'exportIdField' | 'tree' | 'exportRemap'>
@@ -24,7 +25,7 @@ function inspectRows(spec: StructureSpec, input: readonly unknown[]) {
   }
   if (errors.length || !spec.tree) return { errors, ordered }
   const parent = spec.exportRemap?.find(ref => ref.selfTree && ref.field === spec.tree!.parentField)
-  if (!spec.exportIdField || !parent) throw new Error(`${spec.name} 的树形便携身份/父引用未登记。`)
+  if (!spec.exportIdField || !parent) throw ((sfErrorP04) => new SfProjectCopyError("/source_7cb290901d4f80d95b6ca148", `${sfErrorP04} 的树形便携身份/父引用未登记。`, {p0: sfErrorP04}))(`${(spec.name)}`)
   const roots: number[] = []
   const sourceIndex = new Map<number, number>()
   const children = new Map<number, number[]>()
@@ -74,9 +75,9 @@ export function inspectPortableTableStructure(spec: StructureSpec, rows: readonl
 }
 
 export function orderPortableTreeRows<T extends Record<string, unknown>>(spec: StructureSpec, rows: T[]): T[] {
-  if (!spec.tree) throw new Error(`${spec.name} 未登记为树表。`)
+  if (!spec.tree) throw ((sfErrorP03) => new SfProjectCopyError("/source_dca82637e567572a4dece9a2", `${sfErrorP03} 未登记为树表。`, {p0: sfErrorP03}))(`${(spec.name)}`)
   const result = inspectRows(spec, rows)
-  if (result.errors.length) throw new Error(`[deriveImport] ${result.errors.join('；')}`)
+  if (result.errors.length) throw ((sfErrorP02) => new SfProjectCopyError("/source_5b4d406735af225e467424d6", `[deriveImport] ${sfErrorP02}`, {p0: sfErrorP02}))(`${(result.errors.join('；'))}`)
   return result.ordered as T[]
 }
 
@@ -92,7 +93,7 @@ export function readPortableOwnerShadowV1(spec: ReferenceSpec, row: Record<strin
   const world = row._worldOwnerExportId
   const work = row._workOwnerExportId
   const instance = row._instanceOwnerExportId
-  const invalid = () => { throw new Error(`${spec.name} owner 缺失或越界：便携归属无效或存在多个 owner。`) }
+  const invalid = () => { throw ((sfErrorP0) => new SfProjectCopyError("/source_3593cf49d82b1b1b9dbe4c0b", `${sfErrorP0} owner 缺失或越界：便携归属无效或存在多个 owner。`, {p0: sfErrorP0}))(`${(spec.name)}`) }
   if (locator.kind === 'field') {
     if (locator.owner === 'world') return isPortableId(world) && work == null && instance == null
       ? { kind: 'world', exportId: world, field: locator.field } : invalid()

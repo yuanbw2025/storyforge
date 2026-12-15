@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertRecordInScope } from '../workspace/scope'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
@@ -18,20 +20,20 @@ import type { AvgHistoricalVisualBoundary } from './visual-history-authority'
 
 const same = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)
 const code = 'task-executor-nonretryable'
-const fail = (): never => { throw new Error('[avg-held-model-auth] 原文字请求、授权拒绝或终态不闭合；保留未知预留') }
+const fail = (): never => { throw new SfProjectCopyError("/source_73ba3ec672c423f3cb307a8f", '[avg-held-model-auth] 原文字请求、授权拒绝或终态不闭合；保留未知预留') }
 
 /** Only the complete AI transport error envelope retained by the failed Run.
  * A cached Build message, an author assertion, partial JSON, a transport loss
  * or a server error cannot establish an authorization rejection. No fee is inferred. */
 function knownRejectionStatus(detail: unknown, allowModelNotFound: boolean): 401 | 403 | 404 {
-  const text = avgText(detail, 'authorization rejection', 1000)
+  const text = avgText(detail, new SfForwardedCopy("/source_94bbf9e9c67fc1ecc922f957",'authorization rejection'), 1000)
   const matched = /^AI API Error \((401|403|404)\): (\{[\s\S]*\})$/.exec(text)
   if (!matched) return fail()
-  const body = avgRecord(JSON.parse(matched[2]), ['error'], 'authorization response')
+  const body = avgRecord(JSON.parse(matched[2]), ['error'], new SfForwardedCopy("/source_f9f63a6bcc1ccf311af7961a",'authorization response'))
   const keys = Object.keys(body.error && typeof body.error === 'object' ? body.error : {})
   if (!keys.includes('message') || keys.some(key => !['message', 'type', 'param', 'code'].includes(key))) return fail()
-  const error = avgRecord(body.error, keys, 'authorization error')
-  avgText(error.message, 'authorization message', 900)
+  const error = avgRecord(body.error, keys, new SfForwardedCopy("/source_a76f226df62771815be59adc",'authorization error'))
+  avgText(error.message, new SfForwardedCopy("/source_ff907ea66bd8ac00b1b2cb72",'authorization message'), 900)
   for (const key of keys.filter(key => key !== 'message')) {
     if (error[key] !== null) avgText(error[key], `authorization ${key}`, 200, true)
   }
@@ -124,24 +126,24 @@ async function readHeldModelRejection(input: HeldModelInput, allowModelNotFound:
     return text
   }
   const sourceText = await exact(sourceEvent), failureText = await exact(failureEvent)
-  const source = avgRecord(JSON.parse(sourceText), ['schema', 'version', 'taskKey', 'targetArtifactKey', 'scopeHash', 'sourceInputHash', 'systemPrompt', 'contextText', 'category', 'maximumOutputTokens', 'binding', 'promptVersion'], 'failed visual model input')
-  const binding = avgRecord(source.binding, ['requirementKey', 'adapterId', 'bindingHash', 'provider', 'model'], 'failed visual model route')
+  const source = avgRecord(JSON.parse(sourceText), ['schema', 'version', 'taskKey', 'targetArtifactKey', 'scopeHash', 'sourceInputHash', 'systemPrompt', 'contextText', 'category', 'maximumOutputTokens', 'binding', 'promptVersion'], new SfForwardedCopy("/source_2d2cc814288757eb0c4a221b",'failed visual model input'))
+  const binding = avgRecord(source.binding, ['requirementKey', 'adapterId', 'bindingHash', 'provider', 'model'], new SfForwardedCopy("/source_8222b7eed8e30d751fb65a4a",'failed visual model route'))
   const target = planning.version === 5 ? avgVisualRoleTargetV5(task, planning.scope) : avgVisualRoleTargetV4(task, planning.scope)
   if (source.schema !== 'storyforge.avg.visual-model-input' || source.version !== (planning.version === 5 ? 2 : 1) || source.taskKey !== task.taskKey
     || source.targetArtifactKey !== target || source.scopeHash !== await hashProductProductionValueV2(planning.scope) || source.sourceInputHash !== planning.scope.sourceInputHash
-    || source.systemPrompt !== (planning.version === 5 ? avgVisualPlanningMethodV5(role.subjectKind) : avgVisualPlanningMethodV1(role.subjectKind))
+    || source.systemPrompt !== (planning.version === 5 ? avgVisualPlanningMethodV5(role.subjectKind,brief.instructionLocale) : avgVisualPlanningMethodV1(role.subjectKind,brief.instructionLocale))
     || source.category !== 'product-production' || source.maximumOutputTokens !== task.budgetReservation.outputTokens || source.promptVersion !== skill.promptVersion
     || binding.requirementKey !== 'avg.visual.planning.text' || binding.bindingHash !== brief.capabilityRequirements.find(c => c.requirementKey === binding.requirementKey)?.capabilityHash
     || request.payload.bindingHash !== await frozenProductProductionTaskExecutionIdentityHashV1(task, child)
     || child.contract.runtimeBindingHash !== await hashAvgHistoricalTaskRuntimeBindingV1({ planHash: build.planHash, task, capabilityBindings: [binding as { requirementKey: string; adapterId: string; bindingHash: string }] }, child)) return fail()
-  const context = avgText(source.contextText, 'failed visual context', 1_000_000), packet = JSON.parse(context.slice(context.indexOf('{'), context.lastIndexOf('}') + 1))
+  const context = avgText(source.contextText, new SfForwardedCopy("/source_6578625bcec23529ecf3ab3c",'failed visual context'), 1_000_000), packet = JSON.parse(context.slice(context.indexOf('{'), context.lastIndexOf('}') + 1))
   if (packet.schema !== 'storyforge.avg.visual-planning-inputs' || packet.version !== planning.version || packet.taskKey !== task.taskKey
     || packet.productionKey !== production.productionKey || packet.buildNumber !== build.buildNumber || packet.planHash !== build.planHash
     || packet.controlEpoch !== plan.controlEpoch || packet.briefHash !== build.briefHash || packet.briefRevision !== row.revision
     || packet.sourcePlanHash !== row.sourcePlanHash || packet.confirmedBriefHash !== row.confirmedBriefHash
     || packet.sourceInputHash !== planning.scope.sourceInputHash || !same(packet.taskBudget, task.budgetReservation)
     || !same(packet.artifacts.map((a: { artifactKey: string }) => a.artifactKey), task.inputArtifactKeys)) return fail()
-  const failure = avgRecord(JSON.parse(failureText), ['schema', 'version', 'taskKey', 'detail'], 'failed visual task')
+  const failure = avgRecord(JSON.parse(failureText), ['schema', 'version', 'taskKey', 'detail'], new SfForwardedCopy("/source_f44968bdc0ef8db88b931416",'failed visual task'))
   if (failure.schema !== 'storyforge.product-task-failure' || failure.version !== 1 || failure.taskKey !== task.taskKey) return fail()
   const status = knownRejectionStatus(failure.detail, allowModelNotFound)
   if (await db.productBuildArtifacts.where('buildId').equals(build.id).filter(a => a.producerRunId === input.runId).count()) return fail()

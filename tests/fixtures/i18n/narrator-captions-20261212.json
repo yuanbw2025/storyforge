@@ -1,0 +1,76 @@
+{
+  "schema": "storyforge.i18n.narrator-captions.v1",
+  "baseCommit": "9385e0917ed991587cc2be089cf9f3f8c0f8111d",
+  "date": "2026-12-12",
+  "scope": "Three fixed narrator captions at both existing UI consumers; no changes to generation, game, adopted media or author input",
+  "sourceFiles": [
+    {
+      "path": "src/lib/ttrpg/narration-listening-preferences.ts",
+      "sha256": "2e5bfbc8356b0c3712d5b14e27baedd66b367e996c3709578e8f85169d1ffce4"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgNarrationListeningSettings.tsx",
+      "sha256": "c8750a89ee9fc6780ef9305b162bdc45bcb3ca2ad046cd457a3edbdbc6875f7c"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
+      "sha256": "e522e233c595e9ef971da8caced68f850e19b07f5c8f388f978f794cd4c020dd"
+    }
+  ],
+  "reviewedMetadataReaders": [
+    "src/components/ttrpg/TtrpgNarrationListeningSettings.tsx",
+    "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
+    "src/lib/ttrpg/narration-listening-preferences.ts"
+  ],
+  "masterAndFixedAudioUnchanged": true,
+  "voiceIdentities": [
+    "qwen.uncle_fu",
+    "qwen.serena",
+    "melo.zh"
+  ],
+  "storedPreferenceShapeUnchanged": true,
+  "apiCalls": 0,
+  "resources": {
+    "keys": [
+      "/source_bc40875a07b21491e8269e15",
+      "/source_fb8d97279510d8d5db6b82ef",
+      "/source_8eac2bc56c740f466be40300"
+    ],
+    "cells": 18,
+    "missing": 0,
+    "differences": 0,
+    "foreignHan": 0,
+    "masterSha256": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b"
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62986,
+    "coveredSourceRows": 50697,
+    "unresolvedSourceRows": 12289,
+    "retainedUnusedTranslationRows": 777,
+    "sourceOccurrences": 81299,
+    "boundOccurrences": 63708,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 16306,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 44,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "checks": {
+    "uniqueRuntimeCases": 8,
+    "runtimeScope": "Six original preference/player cases reused; actual settings and original installed-voice inspection check English then French with retained audio DOM/source/preference and no new provider calls",
+    "routingCases": 185,
+    "sourceTypes": "passed; three final changed source modules, zero diagnostics",
+    "testTypes": "Full legacy test type suite not rerun; runtime assertions passed",
+    "lint": "passed for sources, tests and changed routing tools",
+    "sourceGate": "zero unreviewed additions",
+    "projection": "passed; app and player unchanged",
+    "apiOrModelCalls": 0,
+    "foregroundWindows": 0
+  },
+  "remainingFixedPreviewAudio": 3,
+  "mediaPending": 44,
+  "wholeProjectAccepted": false
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "storyforge.i18n.diagnostic-prefix-review.v1",
+  "file": "src/lib/import/document-parse-durable.ts",
+  "contentHash": "9e3ff362c587f2439ba8653be83c88e40e7540df3ee69bf807e8f33c97afca7a",
+  "literal": "'[document-import-parse] '",
+  "literalHash": "64be3612d6582a00daa4472ed4ba4bc7dee4657f2754f66006f5256baed61853",
+  "count": 1,
+  "category": "machine-contract",
+  "context": "ProjectCopyDiagnosticError constructor argument 1",
+  "reason": "Exact existing document-import-parse diagnostic identity prefix. Native configuration text follows this unchanged prefix; no user label or prose is exempted.",
+  "scope": "Only this precise machine prefix occurrence; all other source remains collected.",
+  "sourceTextHash": "3d9f9fee6f2591fa899ac3402dca54879377c6137e8dfe919fc3fe9aace3fb6f"
+}

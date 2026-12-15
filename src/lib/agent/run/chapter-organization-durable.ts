@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import { hashChapterText } from '../../ai/chapter-memory/text-normalization'
 import type { WorkspaceScope } from '../../types'
@@ -10,6 +11,9 @@ import {
 } from './event-store'
 import { createVerificationReceiptV1 } from './verification-receipt'
 import { hashCanonicalValue } from './hash'
+import { chapterOrganizationPromptBindingV1, type ChapterOrganizationInstructionLanguageV1 } from '../../../i18n/chapter-organization-instructions'
+import { getAgentSkillV1 } from '../skill-registry'
+import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import {
   type ChapterOrganizationCandidate,
   type ChapterOrganizationDurableEvidence,
@@ -83,7 +87,7 @@ export async function hashChapterOrganizationPostStateForContractV2(input: {
   contract: AgentRunSnapshotV1['contract']
 }): Promise<string> {
   if (input.contract.scope.projectId !== input.scope.projectId
-    || !input.contract.scope.chapterIds?.includes(input.chapterId)) throw new Error('整理本章终态核验的章节与合同作用域不匹配。')
+    || !input.contract.scope.chapterIds?.includes(input.chapterId)) throw new SfProjectCopyError("/source_f0c0e2af5f2fc4b9eb604a42", '整理本章终态核验的章节与合同作用域不匹配。')
   const tableNames = [...new Set(input.contract.permissions.writeTargets.map(target => target.table))]
   const entries = await Promise.all(tableNames.map(async tableName => [
     tableName,
@@ -98,6 +102,7 @@ export function buildChapterOrganizationRunContractV1(input: {
   worldGroupId: number | null
   chapterId: number
   runtimeBindingHash: string
+  organizationInstructions?: ChapterOrganizationInstructionLanguageV1
 }) {
   return {
     version: 1 as const,
@@ -113,6 +118,12 @@ export function buildChapterOrganizationRunContractV1(input: {
       writeTargets: CHAPTER_ORGANIZATION_WRITE_TARGETS_CURRENT_V1.map(target => ({ ...target, fields: [...target.fields] })),
     },
     runtimeBindingHash: input.runtimeBindingHash,
+    ...(input.organizationInstructions ? { executionBindings: [{
+      stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1,
+      ...createAgentSkillExecutionBindingV1(getAgentSkillV1('prose.organize.v2', 'prose')),
+      instructionLocale: input.organizationInstructions.locale,
+      promptExecution: chapterOrganizationPromptBindingV1(input.organizationInstructions),
+    }] } : {}),
     budget: {
       maxModelCalls: 1,
       maxToolCalls: 0,
@@ -159,6 +170,7 @@ export async function createChapterOrganizationDurableRunV1(input: {
   scope: WorkspaceScope
   worldGroupId: number | null
   chapterId: number
+  organizationInstructions?: ChapterOrganizationInstructionLanguageV1
 }): Promise<AgentRunSnapshotV1> {
   return createAgentRunV1({
     scope: input.scope,
@@ -167,6 +179,7 @@ export async function createChapterOrganizationDurableRunV1(input: {
       projectId: input.scope.projectId,
       worldGroupId: input.worldGroupId,
       chapterId: input.chapterId,
+      ...(input.organizationInstructions ? { organizationInstructions: input.organizationInstructions } : {}),
       runtimeBindingHash: await hashCanonicalValue({
         schema: 'storyforge.chapter-organization-runtime',
         version: 2,
@@ -202,7 +215,7 @@ export async function beginChapterOrganizationDurableStepV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   if (input.contextManifest.runId !== input.snapshot.run.id
     || input.contextManifest.stepId !== CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1) {
-    throw new Error('整理本章 Context Manifest 与 durable run 不匹配。')
+    throw new SfProjectCopyError("/source_dddab51cea2e8f44925d25d6", '整理本章 Context Manifest 与 durable run 不匹配。')
   }
   let snapshot = await append(input.scope, input.snapshot, 'step.scheduled', {
     stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1,
@@ -233,14 +246,14 @@ export async function recordChapterOrganizationCandidateV1(input: {
 }): Promise<ChapterOrganizationDurableRunV1> {
   const durable = input.candidate.durable
   if (!durable || durable.runId !== input.snapshot.run.id) {
-    throw new Error('整理本章候选缺少匹配的 durable evidence。')
+    throw new SfProjectCopyError("/source_2dc0f940257a3dae8b169752", '整理本章候选缺少匹配的 durable evidence。')
   }
   const existingStep = input.snapshot.projection.steps[durable.stepId]
   if (existingStep?.candidateHash === durable.candidateHash) {
     return { snapshot: input.snapshot, evidence: durable }
   }
   if (!existingStep || existingStep.status !== 'running' || existingStep.attempt !== durable.attempt) {
-    throw new Error('整理本章 durable step 不在可持久化候选的运行状态。')
+    throw new SfProjectCopyError("/source_2d114a1d72c09f35456d779b", '整理本章 durable step 不在可持久化候选的运行状态。')
   }
   const alreadyResponded = input.snapshot.events.some(event => (
     event.type === 'model.responded'
@@ -344,10 +357,10 @@ export async function commitChapterOrganizationDurableAdoptionV1(input: {
   assertCommitAuthority?: Parameters<typeof appendAgentRunEventV1>[0]['assertCommitAuthority']
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash?: string }> {
   const durable = input.candidate.durable
-  if (!durable || durable.runId !== input.runId) throw new Error('整理本章候选 durable evidence 不匹配。')
+  if (!durable || durable.runId !== input.runId) throw new SfProjectCopyError("/source_b6c3df17fb398f3cefa29b9e", '整理本章候选 durable evidence 不匹配。')
   const chapter = await db.chapters.get(input.candidate.chapterId)
   if (!chapter || !await assertRecordInScope(await resolveScopeLike(input.scope), 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('整理本章 durable 采纳的章节不存在或越界。')
+    throw new SfProjectCopyError("/source_94997c4c3e316fd78f7443a8", '整理本章 durable 采纳的章节不存在或越界。')
   }
   if (await hashChapterText(chapter.content ?? '') !== input.candidate.sourceTextHash) {
     await markChapterOrganizationStaleV1({
@@ -356,17 +369,17 @@ export async function commitChapterOrganizationDurableAdoptionV1(input: {
       reason: '正文 hash 已变化；旧整理候选不可提交。',
       assertCommitAuthority: input.assertCommitAuthority,
     })
-    throw new Error('章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
+    throw new SfProjectCopyError("/source_1c626f360e4f6a84003e1f12", '章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
   }
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const step = snapshot.projection.steps[durable.stepId]
   if (!step || !step.candidateHash || step.candidateHash !== durable.candidateHash) {
-    throw new Error('整理本章 durable 候选与运行账本不一致。')
+    throw new SfProjectCopyError("/source_c85d02e5af1b586a79821614", '整理本章 durable 候选与运行账本不一致。')
   }
   if (snapshot.projection.state === 'completed') return { snapshot }
   if (step.status === 'succeeded') return verifyChapterOrganizationDurableRunV1({ ...input, snapshot })
   if (snapshot.projection.state !== 'awaiting_confirmation' && snapshot.projection.state !== 'running') {
-    throw new Error(`整理本章 durable run 当前状态 ${snapshot.projection.state} 不可采纳。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_d9ed82b6261b321936b58ed9", `整理本章 durable run 当前状态 ${sfErrorP0} 不可采纳。`, {p0: sfErrorP0}))(`${(snapshot.projection.state)}`)
   }
   if (snapshot.projection.state === 'awaiting_confirmation') {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
@@ -431,7 +444,7 @@ export async function verifyChapterOrganizationDurableRunV1(input: {
   assertCommitAuthority?: Parameters<typeof appendAgentRunEventV1>[0]['assertCommitAuthority']
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string }> {
   const durable = input.candidate.durable
-  if (!durable || durable.runId !== input.runId) throw new Error('整理本章 durable evidence 不匹配。')
+  if (!durable || durable.runId !== input.runId) throw new SfProjectCopyError("/source_f322bc511defa6aa8b5bd4f2", '整理本章 durable evidence 不匹配。')
   let snapshot = input.snapshot ?? await readAgentRunV1(input.scope, input.runId)
   if (snapshot.projection.state === 'completed' && snapshot.run.terminalReceiptHash) {
     return { snapshot, receiptHash: snapshot.run.terminalReceiptHash }
@@ -453,15 +466,15 @@ export async function verifyChapterOrganizationDurableRunV1(input: {
       }
     })
   if (!step || step.status !== 'succeeded' || !adoption || !adoptionRecord?.id) {
-    throw new Error('整理本章 durable 运行尚未满足终态验证条件。')
+    throw new SfProjectCopyError("/source_bd63d122e91cc3fcee5189c7", '整理本章 durable 运行尚未满足终态验证条件。')
   }
   const chapter = await db.chapters.get(input.candidate.chapterId)
   if (!chapter || await hashChapterText(chapter.content ?? '') !== input.candidate.sourceTextHash) {
-    throw new Error('整理本章 durable 终态验证发现正文已变化。')
+    throw new SfProjectCopyError("/source_2c58dd20c37c5cbdde846d42", '整理本章 durable 终态验证发现正文已变化。')
   }
   const verifierSetVersion = snapshot.contract.verificationPlan.find(plan => plan.kind === 'terminal')?.verifier
   if (verifierSetVersion !== CHAPTER_ORGANIZATION_DURABLE_VERIFIER_SET_V1
-    && verifierSetVersion !== CHAPTER_ORGANIZATION_DURABLE_VERIFIER_SET_V2) throw new Error('不支持的整理本章终态核验版本。')
+    && verifierSetVersion !== CHAPTER_ORGANIZATION_DURABLE_VERIFIER_SET_V2) throw new SfProjectCopyError("/source_9cbf10f1cccd01b313abb4ee", '不支持的整理本章终态核验版本。')
   if (snapshot.projection.state !== 'verifying') {
     snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion }, input.assertCommitAuthority)
   }

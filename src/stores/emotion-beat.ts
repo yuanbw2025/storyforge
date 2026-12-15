@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../i18n/project-copy-value'
 /**
  * 情感节拍卡 Store — 管理章节的情感节拍规划
  */
@@ -93,17 +94,17 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
         if (authority) await authority.assertCurrent()
         const chapter = await db.chapters.get(card.chapterId)
         if (scope.projectId !== card.projectId || !chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' }))
-          throw new Error('情感节拍卡关联章节不属于当前作品')
+          throw new ProjectCopyError('/source_4e829fb9b8555750ab198cf8', '情感节拍卡关联章节不属于当前作品')
         const existing = (await readOwnedRows<DBEmotionBeatCard>(scope, 'emotionBeatCards', { owner: 'work' }))
           .find(row => row.chapterId === card.chapterId)
         let id: number
         if (existing?.id) {
-          if (authority) throw Error('本章已保存情感节拍卡，请读取现有卡后明确修改。')
-          if (await db.emotionBeatCards.update(existing.id, dbCard as any) !== 1) throw Error('情感节拍卡未保存。')
+          if (authority) throw new ProjectCopyError('/source_fd53c0ee152f9a3c0f2ca2ee', '本章已保存情感节拍卡，请读取现有卡后明确修改。')
+          if (await db.emotionBeatCards.update(existing.id, dbCard as any) !== 1) throw new ProjectCopyError('/source_3857bc8fb8698a918ac03edb', '情感节拍卡未保存。')
           id = existing.id
         } else id = await db.emotionBeatCards.add(dbCard as any)
         const actual = await db.emotionBeatCards.get(id) as unknown as DBEmotionBeatCard | undefined
-        if (!actual || !await assertRecordInScope(scope, 'emotionBeatCards', actual, { owner: 'work' })) throw Error('未读到保存的情感节拍卡。')
+        if (!actual || !await assertRecordInScope(scope, 'emotionBeatCards', actual, { owner: 'work' })) throw new ProjectCopyError('/source_77bae2fac2d199b63f31e036', '未读到保存的情感节拍卡。')
         if (authority) await authority.record({ ...actual, id })
         return { actual: { ...actual, id }, existing: Boolean(existing?.id) }
       })
@@ -127,18 +128,18 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
         ...(authority ? [db.outlineNodes, db.chapters, db.worldGroups, db.snapshots] : []),
         ...(authority?.additionalUpdateTables ?? [])), async () => {
         if (authority) {
-          if (Object.keys(data).some(key => key !== 'beats' && key !== 'overallArc')) throw Error('只能保存情感节拍字段。')
+          if (Object.keys(data).some(key => key !== 'beats' && key !== 'overallArc')) throw new ProjectCopyError('/source_521a7ba3119373fdc38ff347', '只能保存情感节拍字段。')
           await authority.assertCurrent()
         }
         const current = await db.emotionBeatCards.get(id)
         if (!current || !await assertRecordInScope(scope, 'emotionBeatCards', current, { owner: 'work' })) {
-          if (authority) throw Error('原情感节拍卡已变化。')
+          if (authority) throw new ProjectCopyError('/source_60ebfeb0991bbe087bd8b409', '原情感节拍卡已变化。')
           return undefined
         }
         const patch: Record<string, unknown> = { ...data, updatedAt: now(), ...(data.beats && { beats: toBeatString(data.beats) }) }
-        if (await db.emotionBeatCards.update(id, patch as any) !== 1) throw Error('情感节拍卡未保存。')
+        if (await db.emotionBeatCards.update(id, patch as any) !== 1) throw new ProjectCopyError('/source_3857bc8fb8698a918ac03edb', '情感节拍卡未保存。')
         const actual = await db.emotionBeatCards.get(id) as unknown as DBEmotionBeatCard | undefined
-        if (!actual || !await assertRecordInScope(scope, 'emotionBeatCards', actual, { owner: 'work' })) throw Error('未读到保存的情感节拍卡。')
+        if (!actual || !await assertRecordInScope(scope, 'emotionBeatCards', actual, { owner: 'work' })) throw new ProjectCopyError('/source_77bae2fac2d199b63f31e036', '未读到保存的情感节拍卡。')
         if (authority) await authority.record({ ...actual, id })
         return fromDB(actual)
       })
@@ -159,7 +160,7 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
         if (authority) await authority.assertCurrent()
         const current = await db.emotionBeatCards.get(id) as unknown as DBEmotionBeatCard | undefined
         if (!current || !await assertRecordInScope(scope, 'emotionBeatCards', current, { owner: 'work' })) {
-          if (authority) throw Error('原情感节拍卡已变化。')
+          if (authority) throw new ProjectCopyError('/source_60ebfeb0991bbe087bd8b409', '原情感节拍卡已变化。')
           return false
         }
         await db.emotionBeatCards.delete(id)

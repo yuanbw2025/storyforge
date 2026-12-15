@@ -1,0 +1,114 @@
+{
+  "schema": "storyforge.i18n.creator-artifact-captions-integration.v1",
+  "baseCommit": "7b305d4d2",
+  "date": "2026-12-11",
+  "product": "text-open-world",
+  "lifecycle": "product-development;S3-readonly-artifact-browser-presentation",
+  "sourceOrigins": 152,
+  "artifactOrigins": 42,
+  "referenceOrigins": 110,
+  "distinctCaptions": 92,
+  "keys": 89,
+  "existingKeys": 88,
+  "newMasterRows": 1,
+  "newSourceCaption": "上一阶段",
+  "locales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "pureResourceReads": 552,
+  "translationControlChecks": 445,
+  "master": {
+    "rows": 77687,
+    "cells": 466122,
+    "sha256": "f32414c29075590a263a3c6989046a5c7e7dc4a88c3abd090ea34da8d06164c5",
+    "unchangedPriorRows": 77686,
+    "addedRows": 1
+  },
+  "runtime": {
+    "files": 48,
+    "addedCells": 72,
+    "changedExistingCells": 0,
+    "removedCells": 0,
+    "appKeys": 54609,
+    "playerKeys": 30237,
+    "cells": 509076
+  },
+  "canonicalSourceDelta": {
+    "base": "7b305d4d2",
+    "unchangedTopLevelFunctionsAndValues": 91,
+    "onlyChangedFunction": "pageTextOpenWorldArtifactGovernanceV1",
+    "snapshotAndAuthorizationBodiesUnchanged": true
+  },
+  "scopeAndOwner": "Same Work-owned production artifacts, same canonical governance projection and snapshot hash. No schema, table, permissions, source reads, generation or adoption changes. The source key and Chinese reference.field remain canonical; only display reads locale resources.",
+  "unknownValuesPreserved": true,
+  "existingWorkRewriting": false,
+  "inputLanguageDetection": false,
+  "proof": "docs/roadmap/internationalization-artifact-captions-manifest.json",
+  "sources": [
+    {
+      "path": "src/lib/open-world/creator-artifact-governance.ts",
+      "sha256": "f84160cacd0df62a6249acf650d3ed113a643ccb0ac02bda1ce8e79dc7fc613f"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+      "sha256": "aa02926554d00e061e6ab2549776691cb1364efeb53a43389c22fc0e9b9841f6"
+    },
+    {
+      "path": "src/i18n/creator-artifact-captions.generated.ts",
+      "sha256": "10424c81890b559253dbaaeda31be565c3bc728c14d68ec6e3e17c106366191d"
+    },
+    {
+      "path": "scripts/i18n/project-artifact-captions.mjs",
+      "sha256": "5caadd64873e77a0c6c6cb477a6167be0a72d3690b04f1a7d95dab8442551770"
+    },
+    {
+      "path": "tests/regression/R-I18N-creator-artifact-captions.test.ts",
+      "sha256": "52e33b38e3ec783e554b9eb82274a022458d03fed8034de6f6f48c545e1416eb"
+    },
+    {
+      "path": "tests/regression/R-OPEN-WORLD5-artifact-browser-ui.test.tsx",
+      "sha256": "f93d2043bca3bb9307bb8985af3c6e7448c3b4c1afcf181d2d520b6ebeba5671"
+    }
+  ],
+  "tests": {
+    "vitestDistinct": 13,
+    "existingUi": 10,
+    "newUi": 1,
+    "pureResource": 2,
+    "nodeGenerator": 2,
+    "nodeAffectedRoute": 1,
+    "appAndAffectedTestTypeErrors": 0,
+    "lintWarnings": 0,
+    "realModelCalls": 0,
+    "foregroundWindows": 0
+  },
+  "verificationNotes": [
+    "All current fixed captions loaded/rendered from six resources; one English actual React UI switched live to German without a new snapshot read or edit preflight. Snapshot JSON, IDs and authored title/body remained exact.",
+    "English search matches displayed native caption and keeps the original source caption and stable locators searchable.",
+    "Initial UI failures were an incorrect no-preflight assertion and three old tests using the superseded Artifact caption/list selector. The real readonly preflight must run for selection; language switching must not repeat it. Tests were corrected to current captions, stable tabpanel list selection and unchanged preflight count. Only failing checks reran; unique passing cases were reused.",
+    "One old test global React act flag lacked its TypeScript declaration; an explicit structural cast retains the same runtime assignment.",
+    "Initial generated reference identity text duplicated Chinese protocol aliases. It now uses the exact original caption hash plus target kind; canonical reference values never change and no source-gate exemption was added.",
+    "Whole table check reports missingTranslations:0,catalogDifferences:0,unboundSourceRows:62556. This existing final binding gate remains red; it has not been weakened."
+  ],
+  "maintenance": {
+    "generator": "scripts/i18n/project-artifact-captions.mjs",
+    "check": "check:i18n:artifact-captions",
+    "oneEditableTable": true,
+    "dailyCheckAndActualDiffRoute": true
+  },
+  "remaining": [
+    "Default entity titles, human display of field/status/kind metadata and diagnostic messages in this browser still need their actual caller closure.",
+    "Other fixed instructions/defaults, full source-role reconciliation, clients/player, 42 media, 875 language-rule markers and whole-project acceptance.",
+    "The full source index remains the declared prior working-copy snapshot; this exact delta is not a new full-project census."
+  ],
+  "wholeProjectAccepted": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false,
+  "released": false
+}

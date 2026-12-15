@@ -1,3 +1,11 @@
+import { useTranslation as useNotificationLanguage } from "../../i18n"
+import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Bell } from 'lucide-react'
 import { isAIConfigReady } from '../../lib/ai/config-readiness'
@@ -76,22 +84,9 @@ import TextOpenWorldExperienceFeedback from './TextOpenWorldExperienceFeedback'
 
 const TextOpenWorldWorldRecordPanel = lazy(() => import('./TextOpenWorldWorldRecordPanel'))
 
-const QUEST_STATUS_LABELS = {
-  revealed: '可接取',
-  accepted: '已接受',
-  active: '进行中',
-  suspended: '等待玩家',
-  completed: '已完成',
-  failed: '已失败',
-  expired: '已过期',
-  abandoned: '已放弃',
-  withdrawn: '已撤回',
-} as const
 
-const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCategoryV1, string> = {
-  player: '角色', inventory: '物品', quest: '任务', world: '世界', relationship: '关系',
-  combat: '战斗', achievement: '成就', 'random-event': '随机事件',
-}
+
+
 
 async function resolveRuntimeAIFailure(error: unknown): Promise<TextOpenWorldRuntimeAIFailureV1> {
   const known = textOpenWorldRuntimeAIPlayerFailureV1(error)
@@ -103,6 +98,27 @@ async function resolveRuntimeAIFailure(error: unknown): Promise<TextOpenWorldRun
 }
 
 export default function TextOpenWorldVNextPlayer() {
+  const notificationLocale = useNotificationLanguage().lang
+
+ const sfDisplayCopy=useSfDisplayCopy()
+const QUEST_STATUS_LABELS = {
+  revealed: sfDisplayCopy.text("/source_ae47da87f93440fc473b609b"),
+  accepted: sfDisplayCopy.text("/source_019d506e3b96ed1df188c17b"),
+  active: sfDisplayCopy.text("/source_dc9591e56d502b436c29bdd2"),
+  suspended: sfDisplayCopy.text("/source_c5bb8da78675fc78188d42c5"),
+  completed: sfDisplayCopy.text("/source_33d8af75535e9295398dd96d"),
+  failed: sfDisplayCopy.text("/source_7e9ef4d39655399e914a443b"),
+  expired: sfDisplayCopy.text("/source_2fe0e3339ac4d1bb337b06c5"),
+  abandoned: sfDisplayCopy.text("/source_b6719689189554a458cc745a"),
+  withdrawn: sfDisplayCopy.text("/source_7c50995dd29c50a32d736c8f"),
+} as const
+const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCategoryV1, string> = {
+  player: sfDisplayCopy.text("/source_1be1b87e201a88ce09544aef"), inventory: sfDisplayCopy.text("/source_ab42f07de8c8c114c5faf0ea"), quest: sfDisplayCopy.text("/source_f63fecd6a525b4704b917704"), world: sfDisplayCopy.text("/source_924a5634fba4c68fd3077293"), relationship: sfDisplayCopy.text("/source_e29c6b2a2801e659afab62a6"),
+  combat: sfDisplayCopy.text("/source_a642a31e11820a4e919881ad"), achievement: sfDisplayCopy.text("/source_100ce3f2ec074c8328e9b438"), 'random-event': sfDisplayCopy.text("/source_f8b3819f8bab0ca828c674cd"),
+}
+
+  const sfProjectCopy = useSfProjectCopy()
+
   const store = useTextOpenWorldPlayerStore()
   const aiConfig = useAIConfigStore(state => state.config)
   const intentAbortController = useRef<AbortController | null>(null)
@@ -137,7 +153,6 @@ export default function TextOpenWorldVNextPlayer() {
   const [liveAnnouncement, setLiveAnnouncement] = useState<{
     sessionId: number
     notificationId: string
-    text: string
   } | null>(null)
   const notificationCursor = useRef<{ sessionId: number; throughSequence: number } | null>(null)
   const questMapRequestCounter = useRef(0)
@@ -248,7 +263,7 @@ export default function TextOpenWorldVNextPlayer() {
           return
         }
         if (resolved.runtimeSourceHash !== mediaSourceHash) {
-          throw new Error('玩家媒资来源与当前存档绑定的不可变运行包不一致')
+          throw new SfProjectCopyError("/source_cb568c68b73a46a09e7baf8a", '玩家媒资来源与当前存档绑定的不可变运行包不一致')
         }
         const result = await resolver.preload({
           assetKeys,
@@ -368,6 +383,7 @@ export default function TextOpenWorldVNextPlayer() {
           sessionId: selectedSessionId,
           projection,
           events: store.events,
+          locale: notificationLocale,
         }),
       }
     } catch {
@@ -376,7 +392,7 @@ export default function TextOpenWorldVNextPlayer() {
       // instead of crashing or guessing a partial notification.
       return { ready: false, entries: [] }
     }
-  }, [projection, projectionSequence, selectedSessionId, store.events])
+  }, [projection, projectionSequence, selectedSessionId, store.events, notificationLocale])
   const notificationsReady = notificationProjection.ready
   const notifications = notificationProjection.entries
   const worldRecordProjectionResult = useMemo(() => {
@@ -390,12 +406,12 @@ export default function TextOpenWorldVNextPlayer() {
           sessionId: selectedSessionId,
           projection,
           events: store.events,
-        }),
+        }, notificationLocale),
       }
     } catch {
       return { ready: false, value: null }
     }
-  }, [projection, projectionSequence, selectedSessionId, store.events])
+  }, [notificationLocale, projection, projectionSequence, selectedSessionId, store.events])
   const worldRecordProjection = worldRecordProjectionResult.value
   const combatProjectionResult = useMemo((): {
     ready: boolean
@@ -407,6 +423,7 @@ export default function TextOpenWorldVNextPlayer() {
       return {
         ready: true,
         value: projectTextOpenWorldPlayerCombatV1({
+          locale: notificationLocale,
           sessionId: selectedSessionId,
           projection,
           events: store.events,
@@ -419,7 +436,7 @@ export default function TextOpenWorldVNextPlayer() {
       // same-Session prefix aligns, combat remains read-only and fail-closed.
       return { ready: false, value: null }
     }
-  }, [projection, projectionSequence, projectedActions, selectedSessionId, store.checkpoints, store.events])
+  }, [notificationLocale, projection, projectionSequence, projectedActions, selectedSessionId, store.checkpoints, store.events])
   const combatProjection = combatProjectionResult.value
   const craftingEconomyProjectionResult = useMemo(() => {
     if (!projection || selectedSessionId == null) return { ready: true, value: null }
@@ -430,12 +447,12 @@ export default function TextOpenWorldVNextPlayer() {
           sessionId: selectedSessionId,
           projection,
           runtimeEventSequence: store.runtimeState.lastSequence,
-        }),
+        }, notificationLocale),
       }
     } catch {
       return { ready: false, value: null }
     }
-  }, [projection, selectedSessionId, store.runtimeState.lastSequence])
+  }, [notificationLocale, projection, selectedSessionId, store.runtimeState.lastSequence])
   const craftingEconomyProjection = craftingEconomyProjectionResult.value
   const endingProjectionResult = useMemo(() => {
     if (!projection) return { ready: true, value: null }
@@ -445,12 +462,12 @@ export default function TextOpenWorldVNextPlayer() {
         value: projectTextOpenWorldPlayerEndingV1({
           projection,
           sessionStatus: session?.status ?? 'active',
-        }),
+        }, notificationLocale),
       }
     } catch {
       return { ready: false, value: null }
     }
-  }, [projection, session?.status])
+  }, [notificationLocale, projection, session?.status])
   const endingProjection = endingProjectionResult.value
   const projectionIssue = !notificationsReady
     || !combatProjectionResult.ready
@@ -573,9 +590,6 @@ export default function TextOpenWorldVNextPlayer() {
       setLiveAnnouncement({
         sessionId: selectedSessionId,
         notificationId: fresh.map(notification => notification.id).join('|'),
-        text: fresh.map(notification => (
-          `${notification.headline}${notification.details[0] ? `：${notification.details[0]}` : ''}`
-        )).join('；'),
       })
     }
   }, [notifications, notificationsReady, projectionSequence, selectedSessionId])
@@ -585,10 +599,10 @@ export default function TextOpenWorldVNextPlayer() {
   const release = session?.productReleaseId == null
     ? null
     : store.releases.find(item => item.release.id === session.productReleaseId)?.release ?? null
-  const runtimeSourceEvidence = session?.runtimeSourceHash?.slice(0, 12) || '证据缺失'
+  const runtimeSourceEvidence = session?.runtimeSourceHash?.slice(0, 12) || sfDisplayCopy.text("/source_36af67f2345a6ea258da4097")
   const sourceLabel = store.selectedSessionSource === 'build-preview'
-    ? `TEXT-OPEN-WORLD vNEXT · BUILD PREVIEW · 非正式发布 · Build ID #${session?.productBuildId ?? '?'} · 包 ${runtimeSourceEvidence}`
-    : `TEXT-OPEN-WORLD vNEXT · PRODUCT RELEASE v${release?.version ?? '?'} · 已固定 · 包 ${runtimeSourceEvidence}`
+    ? sfDisplayCopy.text("/source_8c134b1aeb7f2dea0c7204e7", {p0:(session?.productBuildId ?? '?'),p1:(runtimeSourceEvidence)})
+    : sfDisplayCopy.text("/source_e02c33ff3b7e81e5c60b6457", {p0:(release?.version ?? '?'),p1:(runtimeSourceEvidence)})
   const state = projection.state
   const location = modules.world.locations.find(item => item.key === state.map.currentLocationKey)
   const region = modules.world.regions.find(item => item.key === location?.regionKey)
@@ -616,6 +630,7 @@ export default function TextOpenWorldVNextPlayer() {
     setResultExpressionIssue(null)
     setResultExpressionBusy(true)
     void generateTextOpenWorldRuntimeExpressionV1({
+      locale: notificationLocale,
       scope: liveStore.scope,
       productRuntimeSessionId: liveSessionId,
       receipt,
@@ -669,6 +684,7 @@ export default function TextOpenWorldVNextPlayer() {
     setQuestPackagingBusyInstanceKey(questInstanceKey)
     setQuestPackagingIssue(null)
     void generateTextOpenWorldRuntimeQuestPackagingV1({
+      locale: notificationLocale,
       scope: liveStore.scope,
       productRuntimeSessionId: liveSessionId,
       questInstanceKey,
@@ -749,7 +765,7 @@ export default function TextOpenWorldVNextPlayer() {
           source,
           ...(runtimeIntentAuthorization ? { runtimeIntentAuthorization } : {}),
           ...(expectedBaseSequence == null ? {} : { expectedBaseSequence }),
-          ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig } : {}),
+          ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig, runtimeDirectionLocale: notificationLocale } : {}),
         }))
   }
 
@@ -765,13 +781,14 @@ export default function TextOpenWorldVNextPlayer() {
       || liveSessionId !== selectedSessionId
       || liveProjection.lastEventSequence !== projection.lastEventSequence
       || liveStore.runtimeState.lastSequence !== store.runtimeState.lastSequence) {
-      throw new Error('当前场景已经变化，请重新输入。')
+      throw new SfProjectCopyError("/source_08a9860b52bed3fb75f433b8", '当前场景已经变化，请重新输入。')
     }
     intentAbortController.current?.abort()
     const controller = new AbortController()
     intentAbortController.current = controller
     try {
       const intent = await generateTextOpenWorldRuntimeIntentV1({
+        locale: notificationLocale,
         scope: liveStore.scope,
         productRuntimeSessionId: liveSessionId,
         selectedSceneKey: request.selectedSceneKey,
@@ -787,6 +804,7 @@ export default function TextOpenWorldVNextPlayer() {
       if (!selectedScene?.actor || selectedScene.sourceKind !== 'actor-dialogue') return intent
       try {
         const dialogue = await generateTextOpenWorldRuntimeDialogueV1({
+          locale: notificationLocale,
           scope: liveStore.scope,
           productRuntimeSessionId: liveSessionId,
           selectedSceneKey: request.selectedSceneKey,
@@ -802,7 +820,7 @@ export default function TextOpenWorldVNextPlayer() {
           ?? await resolveRuntimeAIFailure(error)
         return {
           ...intent,
-          dialogue: createTextOpenWorldRuntimeDialogueFallbackV1(selectedScene),
+          dialogue: createTextOpenWorldRuntimeDialogueFallbackV1(selectedScene, notificationLocale),
           runtimeAIFailure,
         }
       }
@@ -824,9 +842,9 @@ export default function TextOpenWorldVNextPlayer() {
       || liveSessionId !== selectedSessionId
       || liveProjection.lastEventSequence !== projection.lastEventSequence
       || liveStore.runtimeState.lastSequence !== store.runtimeState.lastSequence) {
-      throw new Error('当前场景已经变化，请重新形成长期记忆。')
+      throw new SfProjectCopyError("/source_d0ee9b16b0018d3867ee14f7", '当前场景已经变化，请重新形成长期记忆。')
     }
-    if (!isAIConfigReady(aiConfig)) throw new Error('当前没有可用的文字模型配置。')
+    if (!isAIConfigReady(aiConfig)) throw new SfProjectCopyError("/source_102ee77c93fc84ba87444699", '当前没有可用的文字模型配置。')
     memoryAbortController.current?.abort()
     const controller = new AbortController()
     memoryAbortController.current = controller
@@ -846,8 +864,9 @@ export default function TextOpenWorldVNextPlayer() {
     }
     try {
       const { generateAndCommitTextOpenWorldRuntimeMemoryV1 } = await import('../../lib/open-world/runtime-memory')
-      if (!isCurrentMemoryRequest()) throw new Error('记忆请求的存档已切换，未发起新的模型调用。')
+      if (!isCurrentMemoryRequest()) throw new SfProjectCopyError("/source_0b0cadf290e1bfc9d88f8c75", '记忆请求的存档已切换，未发起新的模型调用。')
       const result = await generateAndCommitTextOpenWorldRuntimeMemoryV1({
+        locale: notificationLocale,
         scope: requestScope,
         productRuntimeSessionId: liveSessionId,
         selectedSceneKey: request.selectedSceneKey,
@@ -872,23 +891,21 @@ export default function TextOpenWorldVNextPlayer() {
     }
   }
 
-  const trackedQuestContent = <section className="open-world-game-rail-card" aria-label="当前任务">
-    <small>当前任务</small>
+  const trackedQuestContent = <section className="open-world-game-rail-card" aria-label={sfProjectCopy.text("/source_75db758deaee45a01eb8ad03")}>
+    <small><SfProjectMessage id="/source_75db758deaee45a01eb8ad03" /></small>
     {hud.primaryQuest ? <>
       <strong>{hud.primaryQuest.title}</strong>
       <span>
         {QUEST_STATUS_LABELS[hud.primaryQuest.status]}
         {hud.primaryQuest.currentStage ? ` · ${hud.primaryQuest.currentStage.title}` : ''}
       </span>
-      {hud.primaryQuest.nextRequiredObjective && <p>
-        下一目标：{hud.primaryQuest.nextRequiredObjective.title}
-      </p>}
+      {hud.primaryQuest.nextRequiredObjective && <p><SfProjectMessage id="/source_2b16042cac5db65cdcd75142" params={{p0: (hud.primaryQuest.nextRequiredObjective.title)}} /></p>}
       {hud.primaryQuest.deadline.label && <span className={hud.primaryQuest.deadline.expired ? 'text-danger' : 'text-warning'}>
         {hud.primaryQuest.deadline.label}
       </span>}
-    </> : <p>当前没有主追踪任务</p>}
-    {!!hud.pinnedQuests.length && <div className="open-world-game-pinned-quests" aria-label="钉选任务">
-      <small>钉选</small>
+    </> : <p><SfProjectMessage id="/source_a51ec3f3dae027156efe8e80" /></p>}
+    {!!hud.pinnedQuests.length && <div className="open-world-game-pinned-quests" aria-label={sfProjectCopy.text("/source_0fe8c20e28f59a405ad81e04")}>
+      <small><SfProjectMessage id="/source_01f584caee1cc008b5698269" /></small>
       {hud.pinnedQuests.map(quest => <span key={quest.instanceKey}>
         {quest.title}{quest.deadline.label ? ` · ${quest.deadline.label}` : ''}
       </span>)}
@@ -925,14 +942,14 @@ export default function TextOpenWorldVNextPlayer() {
     if (request.sessionId !== liveSessionId
       || liveProjection == null
       || request.expectedBaseSequence !== liveStore.runtimeState.lastSequence) {
-      throw new Error('制作或交易状态已经变化，请重新选择并确认。')
+      throw new SfProjectCopyError("/source_b3195c93f50bd05b00976521", '制作或交易状态已经变化，请重新选择并确认。')
     }
 
     const liveScreen = projectTextOpenWorldPlayerCraftingEconomyV1({
       sessionId: request.sessionId,
       projection: liveProjection,
       runtimeEventSequence: liveStore.runtimeState.lastSequence,
-    })
+    }, notificationLocale)
     const executable = request.kind === 'craft'
       ? (() => {
           const recipe = liveScreen.crafting.learnedRecipes.find(candidate => (
@@ -959,7 +976,7 @@ export default function TextOpenWorldVNextPlayer() {
             && item.action.targetKey === request.targetKey
             && item.action.itemKey === request.itemKey
         })()
-    if (!executable) throw new Error('制作或交易条件已经变化，请重新选择并确认。')
+    if (!executable) throw new SfProjectCopyError("/source_ec524984a0732aca3d79f299", '制作或交易条件已经变化，请重新选择并确认。')
 
     // Receipt sanitization must compare the committed change with the exact
     // pre-command state, not with the refreshed post-command projection.
@@ -971,7 +988,7 @@ export default function TextOpenWorldVNextPlayer() {
         expectedBaseSequence: request.expectedBaseSequence,
         quantity: request.quantity,
         confirmed: true,
-        ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig } : {}),
+        ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig, runtimeDirectionLocale: notificationLocale } : {}),
         ...(request.kind === 'craft' ? {} : { itemKey: request.itemKey }),
       },
     )
@@ -980,7 +997,7 @@ export default function TextOpenWorldVNextPlayer() {
       runtimeEventSequence: request.expectedBaseSequence,
       request,
       receipt: feedback,
-    })
+    }, notificationLocale)
   }
 
   const combatSurfaceVisible = state.combat != null
@@ -1052,9 +1069,9 @@ export default function TextOpenWorldVNextPlayer() {
       notifications={notifications}
       busy={gameplayLocked}
       fallback={{
-        regionTitle: region?.title ?? '未知区域',
+        regionTitle: region?.title ?? sfDisplayCopy.text("/source_2644d8929be766bae8255c03"),
         locationTitle: location?.title ?? state.map.currentLocationKey,
-        description: location?.description || location?.earlyArrivalDescription || '这里的场景信息仍在展开。',
+        description: location?.description || location?.earlyArrivalDescription || sfDisplayCopy.text("/source_396d1959870b66d01b96d775"),
         playerName: modules.actors.player.identity.name,
       }}
       background={playerMedia?.currentLocationBackground}
@@ -1077,7 +1094,7 @@ export default function TextOpenWorldVNextPlayer() {
   </div>
 
   const questsView = selectedSessionId == null
-    ? <p className="text-xs text-text-muted">任务 Session 尚未就绪。</p>
+    ? <p className="text-xs text-text-muted"><SfProjectMessage id="/source_5052fbcd3218597d87d683a5" /></p>
     : <TextOpenWorldQuestLogPanel
         sessionId={selectedSessionId}
         projection={projection}
@@ -1105,7 +1122,7 @@ export default function TextOpenWorldVNextPlayer() {
       className="rounded border border-border bg-bg-surface p-4 text-xs text-text-muted"
       role="status"
       data-testid="text-open-world-crafting-economy-synchronizing"
-    >制作与交易状态核对中，完成前不会开放操作。</article>}
+    ><SfProjectMessage id="/source_3f042e0fe68881289cd405e5" /></article>}
     <TextOpenWorldInventoryPanel
       sessionKey={sessionKey}
       projection={projection}
@@ -1116,7 +1133,7 @@ export default function TextOpenWorldVNextPlayer() {
         if (action) executeProjectedAction(action, itemKey)
       }}
     />
-    {worldRecordProjection ? <Suspense fallback={<p role="status">正在读取世界记录…</p>}>
+    {worldRecordProjection ? <Suspense fallback={<p role="status"><SfProjectMessage id="/source_91243f7e5edf3da0948db72d" /></p>}>
       <TextOpenWorldWorldRecordPanel
         sessionKey={sessionKey}
         projection={worldRecordProjection}
@@ -1126,7 +1143,7 @@ export default function TextOpenWorldVNextPlayer() {
       className="rounded border border-border bg-bg-surface p-4 text-xs text-text-muted"
       role="status"
       data-testid="text-open-world-world-record-synchronizing"
-    >世界记录正在核对，完成前不会展示不完整或尚未揭示的内容。</article>}
+    ><SfProjectMessage id="/source_923df886e192e113cd4e6682" /></article>}
     {session?.id != null && <TextOpenWorldExperienceFeedback key={session.id} sessionId={session.id}
       scope={{ projectId: session.projectId, worldId: session.worldId, workId: session.workId }} />}
     <TextOpenWorldRuntimeAIStatusPanel
@@ -1163,10 +1180,10 @@ export default function TextOpenWorldVNextPlayer() {
 
   const context = <div className="space-y-3">
     <article className="open-world-game-context-card">
-      <small>地点</small>
+      <small><SfProjectMessage4 id="/source_55b8aaed71d132f626a13a11" /></small>
       <strong>{location?.title ?? state.map.currentLocationKey}</strong>
-      <p>{location?.description || '地点资料尚未展开。'}</p>
-      <span>{region?.title ?? '未知区域'}{region?.theme ? ` · ${region.theme}` : ''}</span>
+      <p>{location?.description || <SfProjectMessage2 id="/source_5db9653d33afbb0b9f72137d" />}</p>
+      <span>{region?.title ?? <SfProjectMessage2 id="/source_2644d8929be766bae8255c03" />}{region?.theme ? ` · ${region.theme}` : ''}</span>
     </article>
     <TextOpenWorldActorsPanel
       runtimePackage={runtimePackage}
@@ -1179,17 +1196,17 @@ export default function TextOpenWorldVNextPlayer() {
       role="status"
       data-testid="text-open-world-media-status"
     >
-      <small>场景媒资</small>
-      <strong>{mediaLoading ? '正在读取不可变媒资' : `${mediaFailures.length} 项已使用文字回退`}</strong>
+      <small><SfProjectMessage id="/source_854d0b484897daf74be772ea" /></small>
+      <strong>{mediaLoading ? <SfProjectMessage2 id="/source_7bc83b5fe4c94a097ec9a71e" /> : <SfProjectMessage2 id="/source_08f1fc7685d417ce9e1a3133" params={{p0: (`${(mediaFailures.length)}`)}} />}</strong>
       <p>{mediaLoading
-        ? '玩法与文字内容保持可用。'
-        : '加载失败不会改变游戏状态；重新打开存档时会再次校验。'}</p>
+        ? <SfProjectMessage2 id="/source_3fc1d3c8c7e0895f20384743" />
+        : <SfProjectMessage2 id="/source_87ef49e537e3d7c15d410940" />}</p>
     </article>}
     {!!notifications.length && <article
       className="open-world-game-context-card open-world-game-notifications"
       data-testid="text-open-world-important-changes"
     >
-      <small><Bell aria-hidden="true" />近期变化</small>
+      <small><SfProjectMessage id="/source_8865f813aa05ed5f8759f60c" params={{p0: (<Bell aria-hidden="true" />)}} /></small>
       <ol>
         {notifications.slice(-3).reverse().map(notification => <li
           key={notification.id}
@@ -1207,13 +1224,13 @@ export default function TextOpenWorldVNextPlayer() {
   const confirmationOverlay = pendingConfirmation && <section
     role="alertdialog"
     aria-modal="true"
-    aria-label="确认高风险行动"
+    aria-label={sfProjectCopy.text("/source_c86a9daf108adaf96c2406b6")}
     className="open-world-game-confirmation"
   >
-    <strong>确认“{pendingConfirmation.label}”</strong>
-    <p>{pendingConfirmation.description} 此操作会写入正式事件记录。</p>
+    <strong><SfProjectMessage id="/source_869c7d32f4a8b43e1e44250f" params={{p0: (pendingConfirmation.label)}} /></strong>
+    <p><SfProjectMessage id="/source_40ef65b9d1dc20cbe355ef01" params={{p0: (pendingConfirmation.description)}} /></p>
     <div>
-      <button type="button" disabled={store.busy} onClick={dismissConfirmation}>取消</button>
+      <button type="button" disabled={store.busy} onClick={dismissConfirmation}><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
       <button
         type="button"
         disabled={gameplayLocked}
@@ -1237,14 +1254,13 @@ export default function TextOpenWorldVNextPlayer() {
               ...(request.runtimeIntentAuthorization
                 ? { runtimeIntentAuthorization: request.runtimeIntentAuthorization }
                 : {}),
-              ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig } : {}),
+              ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig, runtimeDirectionLocale: notificationLocale } : {}),
               expectedBaseSequence: request.baseSequence,
             },
           ))
         }}
       >
-        确认执行
-      </button>
+        <SfProjectMessage id="/source_68a35e2242686dcc4b8f6bdf" /></button>
     </div>
   </section>
 
@@ -1258,7 +1274,9 @@ export default function TextOpenWorldVNextPlayer() {
     >{store.recoveryNotice
         ? <span key={`recovery:${projection.lastEventSequence}`}>{store.recoveryNotice}</span>
         : liveAnnouncement?.sessionId === selectedSessionId
-          ? <span key={liveAnnouncement.notificationId}>{liveAnnouncement.text}</span>
+          ? <span key={liveAnnouncement.notificationId}>{notifications.filter(notification => liveAnnouncement.notificationId.split('|').includes(notification.id)).map(notification => (
+              `${notification.headline}${notification.details[0] ? `：${notification.details[0]}` : ''}`
+            )).join('；')}</span>
           : null}</div>
     <TextOpenWorldGameShell
       sessionKey={sessionKey}
@@ -1269,7 +1287,7 @@ export default function TextOpenWorldVNextPlayer() {
         view: 'map',
       } : null}
       gameTitle={runtimePackage.metadata.title}
-      locationTitle={`${region?.title ?? '未知区域'} · ${location?.title ?? state.map.currentLocationKey}`}
+      locationTitle={`${region?.title ?? sfDisplayCopy.text("/source_2644d8929be766bae8255c03")} · ${location?.title ?? state.map.currentLocationKey}`}
       sourceLabel={sourceLabel}
       tutorial={!endingReached && tutorialAvailabilityReady ? {
         productionKey,
@@ -1299,14 +1317,14 @@ export default function TextOpenWorldVNextPlayer() {
               ?? 'no-session'
             if (request.sessionKey !== liveSessionKey) return null
             if (liveStore.runtimeState.lastSequence !== request.expectedBaseSequence) {
-              throw new Error('地图状态已经变化，请重新选择地点后再出发。')
+              throw new SfProjectCopyError("/source_eed92be1bef887487276aabb", '地图状态已经变化，请重新选择地点后再出发。')
             }
             return liveStore.executeVNextAction(
               request.actionKey,
               request.destinationLocationKey,
               {
                 expectedBaseSequence: request.expectedBaseSequence,
-                ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig } : {}),
+                ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig, runtimeDirectionLocale: notificationLocale } : {}),
               },
             )
           }}
@@ -1317,32 +1335,29 @@ export default function TextOpenWorldVNextPlayer() {
       }}
       context={context}
       status={<>
-        <span><strong>生命</strong>{hud.player.health}/{hud.player.maximumHealth}</span>
-        <span><strong>技能资源</strong>{hud.player.skillResource}/{hud.player.maximumSkillResource}</span>
-        <span><strong>地点</strong>{hud.location.title}</span>
+        <span><strong><SfProjectMessage id="/source_45bc77bc1c58d0449b9b35c5" /></strong>{hud.player.health}/{hud.player.maximumHealth}</span>
+        <span><strong><SfProjectMessage id="/source_a9a673140eec8b10119ffc8f" /></strong>{hud.player.skillResource}/{hud.player.maximumSkillResource}</span>
+        <span><strong><SfProjectMessage4 id="/source_55b8aaed71d132f626a13a11" /></strong>{hud.location.title}</span>
         {state.combat && <span data-testid="text-open-world-combat-status">
-          <strong>战斗</strong>{combatProjection?.phase.statusLabel ?? '记录核对中'}
+          <strong><SfProjectMessage id="/source_a642a31e11820a4e919881ad" /></strong>{combatProjection?.phase.statusLabel ?? <SfProjectMessage2 id="/source_127b513552bbb33d9b671a2f" />}
         </span>}
-        <span data-testid="text-open-world-clock-weather">
-          <strong>世界时间</strong>第 {hud.clockWeather.day} 天 · {hud.clockWeather.timePeriodLabel}
-          {' · '}{hud.clockWeather.weatherLabel} · {hud.clockWeather.weatherDescription}
-        </span>
-        <span><strong>时间线</strong>事件 #{projection.lastEventSequence}</span>
+        <span data-testid="text-open-world-clock-weather"><SfProjectMessage id="/source_f24426a76e9a63b3e4745b35" params={{p0: (<strong><SfProjectMessage id="/source_0b4a4274c354d8b61cb1fea4" /></strong>), p1: (hud.clockWeather.day), p2: (hud.clockWeather.timePeriodLabel), p3: (' · '), p4: (hud.clockWeather.weatherLabel), p5: (hud.clockWeather.weatherDescription)}} /></span>
+        <span><SfProjectMessage id="/source_5a2fb627207b11a7053a0d4e" params={{p0: (<strong><SfProjectMessage4 id="/source_f1241a97b0821a990c660858" /></strong>), p1: (projection.lastEventSequence)}} /></span>
         <span data-testid="text-open-world-journey-status">
-          <strong>旅程</strong>{endingProjection?.phase === 'completed'
-            ? '已完成'
-            : endingProjection?.phase === 'settling' ? '正在收束' : '进行中'}
+          <strong><SfProjectMessage id="/source_5f777b3322e95d7424c19294" /></strong>{endingProjection?.phase === 'completed'
+            ? <SfProjectMessage5 id="/source_33d8af75535e9295398dd96d" />
+            : endingProjection?.phase === 'settling' ? <SfProjectMessage2 id="/source_fa4d725c32585bca7e8f08bd" /> : <SfProjectMessage2 id="/source_dc9591e56d502b436c29bdd2" />}
         </span>
         <span data-testid="text-open-world-runtime-package-hash">
-          <strong>运行包</strong>{runtimeSourceEvidence}
+          <strong><SfProjectMessage id="/source_1cfcdaa84bee0b58608dd919" /></strong>{runtimeSourceEvidence}
         </span>
-        <span><strong>保存状态</strong>{store.busy ? '正在结算' : issue ? '需要处理' : '事件已落盘'}</span>
+        <span><strong><SfProjectMessage id="/source_e98757c9875dfc4e685802ec" /></strong>{store.busy ? <SfProjectMessage2 id="/source_b1f3feae4d9cb552e55ceae4" /> : issue ? <SfProjectMessage5 id="/source_8f991eed63a324ed5cc401fe" /> : <SfProjectMessage2 id="/source_b1dfdd29e4673136768d5a2f" />}</span>
         {store.lastDirectionOutcome && <span data-testid="text-open-world-runtime-direction-status">
-          <strong>叙事导演</strong>{store.lastDirectionOutcome.status === 'adopted'
-            ? 'AI建议已在合法候选闭集中采用'
+          <strong><SfProjectMessage id="/source_bd3763ec834898009f963d33" /></strong>{store.lastDirectionOutcome.status === 'adopted'
+            ? <SfProjectMessage2 id="/source_64ffba6ebfbacb10b290704c" />
             : store.lastDirectionOutcome.status === 'no-bias'
-              ? 'AI本轮不偏置，代码照常选择'
-              : 'AI不可用，已使用确定性选择'}
+              ? <SfProjectMessage2 id="/source_257075c26f3e1c67ab54ceaa" />
+              : <SfProjectMessage2 id="/source_f5d6da91ef85ecd274f0df68" />}
         </span>}
       </>}
       navigationSupplement={trackedQuestContent}

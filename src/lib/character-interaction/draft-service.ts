@@ -1,3 +1,4 @@
+import { CharacterInteractionError } from '../../i18n/character-interaction'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import Dexie, { type Table, type Transaction } from 'dexie';
 import { updateWorkTitle } from "../workspace/works";
@@ -15,10 +16,10 @@ import type { WorldSourcePurposeProofV1 } from '../world-engine/source-purpose-c
 export async function createChatDraftV1(title: string, settings: ChatAuthoringSettings = DEFAULT_CHAT_SETTINGS,
     authority?: { workspaceUid: string; assertCurrent: () => void }) {
     if (!title.trim() || title.length > 200)
-        throw new Error("请填写 1～200 字的 角色聊天 名称");
+        throw new CharacterInteractionError('chatPage115');
     const parsed = parseChatAuthoringSettings(settings);
     if (parsed.version !== 1 && parsed.sourceReview !== null)
-        throw new Error('新作品须选择来源后通过资料检查确认可见范围');
+        throw new CharacterInteractionError('chatPage116');
     return db.transaction("rw", [...workspaceCreationTransactionTablesV1(), db.chatAuthoringDrafts], async () => {
         const created = await createWorkspace({
             workspaceUid: authority?.workspaceUid,
@@ -62,7 +63,7 @@ export async function readChatDraftV1(scopeInput: WorkspaceScope, transaction?: 
         !(await assertRecordInScope(scope, "chatAuthoringDrafts", row, {
             owner: "work",
         })))
-        throw new Error("角色聊天 方案不存在或不属于当前作品");
+        throw new CharacterInteractionError('chatPage117');
     parseChatAuthoringSettings(JSON.parse(row.settingsJson));
     return row;
 }
@@ -109,11 +110,11 @@ export async function saveChatDraftV1(scope: WorkspaceScope, revision: number, s
     assertCurrentProductEntryV1('upper.character-interaction');
     const requested = parseChatAuthoringSettings(settings);
     if (title !== undefined && (!title.trim() || title.length > 200))
-        throw new Error("请填写 1～200 字的作品名称");
+        throw new CharacterInteractionError('chatPage118');
     return db.transaction("rw", scopeTransactionTables(db.chatAuthoringDrafts, ...(authority?.tables ?? [])), transaction => {
         const save = async () => {
             const row = await readChatDraftV1(scope, transaction);
-            if (row.revision !== revision) throw new Error("角色聊天 方案已在其他页面修改，请刷新后再保存");
+            if (row.revision !== revision) throw new CharacterInteractionError('chatPage119');
             const settingsJson = JSON.stringify(prepareChatDraftSettingsV1(parseChatAuthoringSettings(JSON.parse(row.settingsJson)), requested));
             return commitChatDraftV1(scope, {...row, settingsJson, revision: revision + 1, updatedAt: Date.now()}, transaction, authority, title);
         };
@@ -125,14 +126,14 @@ export async function selectChatWorldV1(scope: WorkspaceScope, revision: number,
   assertCurrentProductEntryV1('upper.character-interaction')
     const current = await readChatDraftV1(scope);
     if (current.revision !== revision)
-        throw new Error("角色聊天 方案已变化，请刷新后重新选择世界");
+        throw new CharacterInteractionError('chatPage122');
     let saved: ChatAuthoringDraftV1 | undefined;
     await selectWorldReferenceForProductPurposeV1(scope, releaseId, 'character-interaction', { narrativeProductType: 'character-interaction', sourceDeclarationHash }, {
         tables: [db.chatAuthoringDrafts, ...(authority?.draft.tables ?? [])],
         assertSource: proof => { authority?.assertSource(proof); },
         finalize: async (localId, sourcePurpose, transaction) => {
             const row = await readChatDraftV1(scope, transaction);
-            if (row.revision !== revision) throw new Error("角色聊天 方案已变化，请刷新后重新选择世界");
+            if (row.revision !== revision) throw new CharacterInteractionError('chatPage122');
             const settings = parseChatAuthoringSettings(JSON.parse(row.settingsJson));
             const samePurpose = row.sourcePurpose ? row.sourcePurpose.evidenceHash === sourcePurpose.evidenceHash : sourcePurpose.origin.kind === 'local-author';
             if (row.worldReleaseId !== localId || !samePurpose) {
@@ -154,20 +155,20 @@ export async function selectChatWorldV1(scope: WorkspaceScope, revision: number,
 /** Read-only S2 inspection of exactly the selected frozen roles. */
 export async function loadChatSourceProjectionV1(scope: WorkspaceScope, revision: number) {
     const row = await readChatDraftV1(scope);
-    if (row.revision !== revision) throw new Error('方案已变化，请保存并重新检查资料');
+    if (row.revision !== revision) throw new CharacterInteractionError('chatPage123');
     const settings = parseChatAuthoringSettings(JSON.parse(row.settingsJson));
     const keys = settings.characters.map(c => c.sourceKey);
     const privateCharacters = settings.version === 3 ? settings.privateCharacters ?? [] : [];
     const background = settings.version === 1 ? [] : settings.backgroundResourceKeys ?? [];
     const player = settings.version === 3 && settings.narrative.playerCharacterKey ? [settings.narrative.playerCharacterKey] : [];
     if (!row.worldReleaseId || keys.length + privateCharacters.length === 0 || (settings.mode === 'single' && keys.length + privateCharacters.length !== 1))
-        throw new Error('请先选择冻结世界和参与角色，单角色模式须选择一人');
+        throw new CharacterInteractionError('chatPage124');
     const source = await loadProductProductionConsultationSourceV2({scope, worldReleaseId: row.worldReleaseId, productType: 'character-interaction'});
     const catalog = await loadProductProductionWorldSourceCatalogV2({scope, worldReleaseId: row.worldReleaseId,
         chatPrivateCharacters: privateCharacters, chatSourceReview: true,
         selection: {schema: 'storyforge.product-world-source-selection', version: source.worldReference.version, productType: 'character-interaction',
             worldReferenceHash: source.worldReference.referenceHash, resourceKeys: [...keys, ...player, ...background].sort(), roleBindings: {characters: keys, ...(player.length ? {chatPlayer: player} : {}), ...(background.length ? {chatBackground: background} : {})}}});
-    if (!catalog.chatSourceProjection) throw new Error('角色来源投影未就绪');
+    if (!catalog.chatSourceProjection) throw new CharacterInteractionError('chatPage125');
     return catalog.chatSourceProjection;
 }
 
@@ -177,12 +178,12 @@ export async function confirmChatSourceReviewV1(scope: WorkspaceScope, revision:
   assertCurrentProductEntryV1('upper.character-interaction')
     const snapshot = structuredClone(review);
     const projection = await loadChatSourceProjectionV1(scope, revision);
-    if (projection.projectionHash !== snapshot.projectionHash) throw new Error('来源投影已变化，请重新检查');
+    if (projection.projectionHash !== snapshot.projectionHash) throw new CharacterInteractionError('chatPage126');
     await readChatSourceProjectionViewV1({draft: projection, classifications: snapshot.classifications, viewerKey: 'player'});
     return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts, ...(authority?.tables ?? [])), transaction => {
         const save = async () => {
             const row = await readChatDraftV1(scope, transaction);
-            if (row.revision !== revision) throw new Error('方案已变化，本次资料确认未保存');
+            if (row.revision !== revision) throw new CharacterInteractionError('chatPage127');
             const previous = parseChatAuthoringSettings(JSON.parse(row.settingsJson));
             const settings = parseChatAuthoringSettings({...previous, version: previous.version === 3 ? 3 : 2, sourceReview: snapshot});
             return commitChatDraftV1(scope, {...row, settingsJson: JSON.stringify(settings), revision: revision + 1, updatedAt: Date.now()}, transaction, authority);
@@ -207,7 +208,7 @@ export async function saveChatConversationV1(scope: WorkspaceScope, revision: nu
     return db.transaction("rw", scopeTransactionTables(db.chatAuthoringDrafts), async () => {
         const row = await readChatDraftV1(scope);
         if (row.revision !== revision)
-            throw new Error("方案已变化，候选保留在任务记录中，请重新对照当前方案");
+            throw new CharacterInteractionError('chatPage129');
         const history = JSON.parse(row.conversationJson) as ChatConversationTurnV1[];
         const next = {
             ...row,
@@ -227,7 +228,7 @@ export async function saveChatConversationV1(scope: WorkspaceScope, revision: nu
 export async function archiveChatConversationV1(scope: WorkspaceScope, revision: number) {
   return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts), async () => {
     const row = await readChatDraftV1(scope)
-    if (row.revision !== revision) throw new Error('会谈已变化，请刷新后再开始新会谈')
+    if (row.revision !== revision) throw new CharacterInteractionError('chatPage130')
     const history = JSON.parse(row.conversationJson) as ChatConversationTurnV1[]
     const next = {...row, conversationJson: JSON.stringify(history.map(turn => ({...turn, archived: true}))), revision: revision + 1, updatedAt: Date.now()}
     await db.chatAuthoringDrafts.put(next)

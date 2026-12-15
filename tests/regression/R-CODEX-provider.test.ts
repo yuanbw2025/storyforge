@@ -1,3 +1,6 @@
+import { changeLanguage, getLang } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
+import { formatLog, getLogs } from '../../src/lib/ai/logger'
 import { classifyAgentRunFailureV1 } from '../../src/lib/agent/run/failure-policy'
 import { classifyHarnessFailureV1 } from '../../src/lib/agent/run/harness-failure'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -145,6 +148,26 @@ describe('Codex subscription transport shares the governed client', () => {
     expect(fetchMock.mock.calls.every(([url]) => url.startsWith(CODEX_BASE_URL))).toBe(true)
     expect(JSON.stringify(fetchMock.mock.calls)).not.toContain('must-not-send')
   })
+  it('keeps a local connection error translatable through chat and logs without dispatch', async () => {
+    const original = getLang()
+    const fetchMock = mockBridge('wrong-auth')
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      const error = await chat(messages, config).catch(cause => cause)
+      expect(error.name).toBe('CodexRequestError')
+      expect(error.message).toContain('登录')
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await changeLanguage(locale)
+        const expected = getProjectCopy(locale).text('/source_abdfb1b319f1e145ea633ce9')
+        expect(error.formatNative(locale)).toBe(expected)
+        expect(formatLog(getLogs()[0], locale)).toContain(expected)
+      }
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      expect(fetchMock.mock.calls[0][0]).toMatch(/\/status$/)
+    } finally {
+      await changeLanguage(original)
+    }
+  }, 30000)
   it('wrong authentication and hosted origin fail without submitting a generation', async () => {
     const fetchMock = mockBridge('wrong-auth'); vi.stubGlobal('fetch', fetchMock)
     await expect(collect(streamCodex(messages, 'test'))).rejects.toThrow('登录')

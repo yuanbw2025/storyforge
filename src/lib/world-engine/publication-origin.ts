@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { WorldRevisionOriginV1 } from '../types/world-release'
 import { assertWorldRevisionOriginV1 } from './publication-origin-contract'
 import { verifyWorldReleaseManifestV1, type VerifiedWorldReleaseV1 } from './release-codec'
@@ -72,7 +73,7 @@ export async function preparePortableWorldRevisionOriginsV1(value: Record<string
       continue
     }
     if (claimed !== undefined && !matchesOrigin(claimed, verified.manifest, revision.contentHash as string)) {
-      throw Error('[world-publication-origin] 来源记录与冻结修订不匹配')
+      throw new SfProjectCopyError("/source_5bcccd00bcf9cb371b732ade", '[world-publication-origin] 来源记录与冻结修订不匹配')
     }
     if (claimed?.kind === 'reference-cache') { prepared.set(revision._exportId as number, claimed); continue }
     const world = worlds.find(row => row._exportId === revision._worldExportId)
@@ -95,7 +96,7 @@ export async function preparePortableWorldRevisionOriginsV1(value: Record<string
     }
     const author = completeOwner && completeReleases && completeTree
       && (claimed?.kind === 'author-seal' || verified.manifest.sourceManifest.sourceWorkspaceUid === project.workspaceUid)
-    if (claimed?.kind === 'author-seal' && !author) throw Error('[world-publication-origin] 作者来源缺少完整本地封存 owner 链')
+    if (claimed?.kind === 'author-seal' && !author) throw new SfProjectCopyError("/source_1b29375f936af17c35128bf3", '[world-publication-origin] 作者来源缺少完整本地封存 owner 链')
     if (author) prepared.set(revision._exportId as number, worldRevisionOriginV1('author-seal', verified.manifest, revision.contentHash as string))
   }
   return prepared

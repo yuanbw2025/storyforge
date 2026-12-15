@@ -1,4 +1,7 @@
 import { useCompanionStore } from '../../stores/companion'
+import { useTranslation } from '../../i18n'
+import { displayMasterUI } from '../../i18n/master-ui'
+import type { LangCode } from '../../i18n/catalog'
 import type { VoicePhase } from '../../lib/longform-voice/session'
 
 export const COMPANION_POSES = {
@@ -10,6 +13,9 @@ export const COMPANION_POSES = {
   error: { position: '100% 100%', label: '需要处理' },
 } as const
 export type CompanionPose = keyof typeof COMPANION_POSES
+export function companionPoseLabel(locale: LangCode, pose: CompanionPose): string {
+  return displayMasterUI(locale, 'companionPrefix') + displayMasterUI(locale, `pose_${pose}`)
+}
 export function companionPose(phase: VoicePhase, busy: boolean, pending: boolean, error: boolean): CompanionPose {
   if (phase === 'listening' || phase === 'requesting') return 'listening'
   if (phase === 'speaking') return 'speaking'
@@ -18,12 +24,13 @@ export function companionPose(phase: VoicePhase, busy: boolean, pending: boolean
   return pending ? 'ready' : 'idle'
 }
 export default function CompanionPortrait({ pose, compact = false }: { pose: CompanionPose; compact?: boolean }) {
+  const { lang } = useTranslation()
   const portrait = useCompanionStore((state) => state.preferences.portrait)
   const visible = useCompanionStore((state) => state.preferences.visible)
   if (!visible) return null
   return (
     <span
-      role="img" aria-label={'炉娘 · ' + COMPANION_POSES[pose].label}
+      role="img" aria-label={companionPoseLabel(lang, pose)}
       className={`companion-portrait ${compact ? 'companion-portrait-compact' : ''} ${portrait ? 'companion-portrait-custom' : ''}`}
       data-pose={pose}
       style={{

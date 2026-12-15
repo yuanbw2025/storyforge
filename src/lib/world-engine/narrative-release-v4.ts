@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { initializeNarrativeSha256V1 } from '../narrative-domain/sha256'
 import type { WorldReleaseCompiledV4, WorldReleaseManifestV4, WorldReleaseSemanticContentV4 } from '../types/narrative-release'
 import { NARRATIVE_DOMAIN_COMPILERS_V4 } from '../types/narrative-release'
@@ -35,12 +36,12 @@ const CONTENT_KEYS = ['schema', 'version', 'semanticContract', 'registryVersion'
   'worldName', 'selectedTables', 'records', 'semanticSnapshot', 'sourceManifest', 'narrative'] as const
 
 function object(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) narrativeFail('release-shape', `${label} 必须是对象`)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) narrativeFail('release-shape', ((sfForwardedP0) => new SfForwardedCopy("/source_7cf1621755353d73468f17f0",`${sfForwardedP0} 必须是对象`,{p0:sfForwardedP0}))(sfForwardedParameter(label)))
   return value as Record<string, unknown>
 }
 function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
   if (Object.keys(value).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(value, key))) {
-    narrativeFail('release-exact-keys', `${label} 缺字段或包含未知字段`)
+    narrativeFail('release-exact-keys', ((sfForwardedP02) => new SfForwardedCopy("/source_3a86992c2b6d58cf36ee8e48",`${sfForwardedP02} 缺字段或包含未知字段`,{p0:sfForwardedP02}))(sfForwardedParameter(label)))
   }
 }
 function captureManifest(value: unknown): string | Record<string, unknown> {
@@ -54,10 +55,10 @@ function parse(value: string | Record<string, unknown>): { value: Record<string,
       const split = splitCanonicalNarrativeObjectV1(value, 'narrative', ['semanticRootHash', 'indexDescriptor'])
       if (split) return { value: split.value, semanticRootHash: split.projectionHash, narrativeJson: split.deferredJson }
       const proof = parseCanonicalNarrativeObjectV1(value, ['semanticRootHash', 'indexDescriptor'])
-      if (!proof.matches) narrativeFail('release-noncanonical', 'v4 冻结字节必须使用该版本的规范编码')
+      if (!proof.matches) narrativeFail('release-noncanonical', new SfForwardedCopy("/source_7734129003f9f8b9f109ede3",'v4 冻结字节必须使用该版本的规范编码'))
       return { value: proof.value, semanticRootHash: proof.projectionHash }
     } catch (error) {
-      if (error instanceof SyntaxError) narrativeFail('release-json', '世界封存内容不是合法 JSON')
+      if (error instanceof SyntaxError) narrativeFail('release-json', new SfForwardedCopy("/source_6c4637f83fe95f6ba9bf7837",'世界封存内容不是合法 JSON'))
       throw error
     }
   }
@@ -77,7 +78,7 @@ export function captureFrozenNarrativeSourcesV4(input: {
   semanticSnapshot: WorldSemanticSnapshotV1
   sourceWorkCode?: string | null
 }): NarrativeDomainCaptureV1 {
-  if (!isPublicWorldCode(input.worldCode)) narrativeFail('release-world', 'v4 必须绑定可分享的 World 身份')
+  if (!isPublicWorldCode(input.worldCode)) narrativeFail('release-world', new SfForwardedCopy("/source_437a8230f9d7dcf32ab8c7aa",'v4 必须绑定可分享的 World 身份'))
   assertWorldSemanticSnapshotV1(input.semanticSnapshot)
   const roots = input.semanticSnapshot
   const sourceWorkCode = input.sourceWorkCode ?? null
@@ -85,17 +86,17 @@ export function captureFrozenNarrativeSourcesV4(input: {
     || roots.worlds[0].code !== input.worldCode || roots.worlds[0].identityKind !== 'world-draft'
     || !isWorkCode(roots.works[0].code) || !isWorkspaceUid(roots.project.workspaceUid)
     || roots.project.workspacePurpose !== 'world-engine' || roots.works[0]._worldExportId !== 0) {
-    narrativeFail('release-roots', 'v4 语义根身份、用途或所有权不一致')
+    narrativeFail('release-roots', new SfForwardedCopy("/source_1b8387fbbdbd80042a0295d7",'v4 语义根身份、用途或所有权不一致'))
   }
   if (sourceWorkCode !== null && (!isWorkCode(sourceWorkCode) || sourceWorkCode !== roots.works[0].code)) {
-    narrativeFail('release-lineage', '明确选择的 Work 来源必须与冻结根身份一致')
+    narrativeFail('release-lineage', new SfForwardedCopy("/source_bb2aed2230378be925c2a4b6",'明确选择的 Work 来源必须与冻结根身份一致'))
   }
   const selected = uniqueKeysV1([...input.selectedTables], 'selectedTables')
   const registry = WORLD_SEMANTIC_REGISTRY_V4
   if (canonicalNarrativeJsonV1(selected) !== canonicalNarrativeJsonV1(input.selectedTables)
     || selected.some(table => !registry.tables.some(spec => spec.name === table))
     || canonicalNarrativeJsonV1(Object.keys(input.records).sort(compareUnicodeCodePointsV1)) !== canonicalNarrativeJsonV1(selected)) {
-    narrativeFail('release-selection', '所选领域必须与 v4 注册合同及原始来源精确闭合')
+    narrativeFail('release-selection', new SfForwardedCopy("/source_167eaad629ea1ed9ed36795c",'所选领域必须与 v4 注册合同及原始来源精确闭合'))
   }
   const maps = new Map<string, Map<number, number>>([
     ['worlds', new Map([[0, 1]])], ['works', new Map([[0, 1]])],
@@ -103,7 +104,7 @@ export function captureFrozenNarrativeSourcesV4(input: {
   const rows = new Map<string, NarrativeDomainRowV1[]>()
   for (const spec of registry.tables) {
     const source = input.records[spec.name] ?? []
-    if (!Array.isArray(source)) narrativeFail('release-records', `${spec.name} 原始来源不是数组`)
+    if (!Array.isArray(source)) narrativeFail('release-records', ((sfForwardedP03) => new SfForwardedCopy("/source_9c56e7581383c27eda4bd399",`${sfForwardedP03} 原始来源不是数组`,{p0:sfForwardedP03}))(sfForwardedParameter(spec.name)))
     const ids = new Map<number, number>(), uids = new Set<string>()
     let prior = ''
     for (const [index, raw] of source.entries()) {
@@ -113,22 +114,22 @@ export function captureFrozenNarrativeSourcesV4(input: {
         || (index > 0 && compareUnicodeCodePointsV1(prior, uid) >= 0)
         || (spec.exportIdField && row._exportId !== index)
         || (!spec.exportIdField && '_exportId' in row)
-        || ['id', 'projectId', 'worldId', 'workId', '_instanceOwnerExportId'].some(field => field in row)) narrativeFail('release-source-identity', `${spec.name} 来源身份、排序或 owner 非法`)
+        || ['id', 'projectId', 'worldId', 'workId', '_instanceOwnerExportId'].some(field => field in row)) narrativeFail('release-source-identity', ((sfForwardedP04) => new SfForwardedCopy("/source_f405bcd6a5a07c07d790a56d",`${sfForwardedP04} 来源身份、排序或 owner 非法`,{p0:sfForwardedP04}))(sfForwardedParameter(spec.name)))
       const locator = spec.domainOwner!.locator
       const worldOwned = row._worldOwnerExportId === 0 && !('_workOwnerExportId' in row)
       const workOwned = row._workOwnerExportId === 0 && !('_worldOwnerExportId' in row)
       if ((!worldOwned && !workOwned) || (workOwned && sourceWorkCode === null)
         || (locator.kind === 'field' && (locator.owner === 'world' ? !worldOwned : locator.owner !== 'work' || !workOwned))
         || !['field', 'exclusive-fields'].includes(locator.kind)) {
-        narrativeFail('release-owner', 'Work 来源必须明确选择并绑定来源身份；不能跨 owner 混入世界包')
+        narrativeFail('release-owner', new SfForwardedCopy("/source_adcdb7e6b7b70983faa26fff",'Work 来源必须明确选择并绑定来源身份；不能跨 owner 混入世界包'))
       }
       const policy = spec.worldSemantic!
       if (!isWorldReleaseSourceEligibleV4(spec.name, row)) {
-        narrativeFail('release-authority', '候选来源不能进入已封存 Canon')
+        narrativeFail('release-authority', new SfForwardedCopy("/source_4a1b48c1947acb717f700482",'候选来源不能进入已封存 Canon'))
       }
       for (const field of NARRATIVE_DOMAIN_FIELDS_V1) {
         if (field in row || (`_${field}Portable` in row && !policy.projector?.annotationFields.includes(field))) {
-          narrativeFail('release-annotation', `${spec.name}.${field} 不是该版本登记的便携注释`)
+          narrativeFail('release-annotation', ((sfForwardedP05,sfForwardedP1) => new SfForwardedCopy("/source_0fd42ce7b73a67b266ca52ce",`${sfForwardedP05}.${sfForwardedP1} 不是该版本登记的便携注释`,{p0:sfForwardedP05,p1:sfForwardedP1}))(sfForwardedParameter(spec.name),sfForwardedParameter(field)))
         }
       }
       ids.set(index, index + 1); uids.add(uid.toLowerCase()); prior = uid
@@ -139,7 +140,7 @@ export function captureFrozenNarrativeSourcesV4(input: {
     'portable', [...registry.tables, { name: 'worlds', exportIdField: true }, { name: 'works', exportIdField: true }])
   const mappedArray = (value: unknown, table: string): number[] => {
     if (!Array.isArray(value) || value.some(id => !Number.isSafeInteger(id) || !maps.get(table)?.has(id))) {
-      narrativeFail('release-reference', '嵌套便携引用缺失或越界')
+      narrativeFail('release-reference', new SfForwardedCopy("/source_803df81147cab930ba5e5368",'嵌套便携引用缺失或越界'))
     }
     return value.map(id => maps.get(table)!.get(id)!)
   }
@@ -156,11 +157,11 @@ export function captureFrozenNarrativeSourcesV4(input: {
         row[locator.workField] = raw._workOwnerExportId === 0 ? 1 : null
       }
       for (const ref of spec.exportRemap ?? []) {
-        if (ref.field in raw || !(ref.exportAs in raw)) narrativeFail('release-reference', `${spec.name}.${ref.field} 缺少规范便携引用`)
+        if (ref.field in raw || !(ref.exportAs in raw)) narrativeFail('release-reference', ((sfForwardedP06,sfForwardedP12) => new SfForwardedCopy("/source_82350f02f367ed4944e3ad14",`${sfForwardedP06}.${sfForwardedP12} 缺少规范便携引用`,{p0:sfForwardedP06,p1:sfForwardedP12}))(sfForwardedParameter(spec.name),sfForwardedParameter(ref.field)))
         const portable = raw[ref.exportAs]
-        if (portable === null && (ref.onUnmapped === 'require' || ref.onUnmapped === 'drop')) narrativeFail('release-reference', `${spec.name}.${ref.field} 必填引用缺失`)
+        if (portable === null && (ref.onUnmapped === 'require' || ref.onUnmapped === 'drop')) narrativeFail('release-reference', ((sfForwardedP07,sfForwardedP13) => new SfForwardedCopy("/source_ccb7161bea1ad82e3c98c73a",`${sfForwardedP07}.${sfForwardedP13} 必填引用缺失`,{p0:sfForwardedP07,p1:sfForwardedP13}))(sfForwardedParameter(spec.name),sfForwardedParameter(ref.field)))
         if (portable !== null && (!Number.isSafeInteger(portable) || !maps.get(ref.selfTree ? spec.name : ref.remapVia)?.has(portable as number))) {
-          narrativeFail('release-reference', `${spec.name}.${ref.field} 引用缺失或越界`)
+          narrativeFail('release-reference', ((sfForwardedP08,sfForwardedP14) => new SfForwardedCopy("/source_dbc76f3f84ed6a091e2ad074",`${sfForwardedP08}.${sfForwardedP14} 引用缺失或越界`,{p0:sfForwardedP08,p1:sfForwardedP14}))(sfForwardedParameter(spec.name),sfForwardedParameter(ref.field)))
         }
         row[ref.field] = portable === null ? null : maps.get(ref.selfTree ? spec.name : ref.remapVia)!.get(portable as number)!
         delete row[ref.exportAs]
@@ -171,25 +172,25 @@ export function captureFrozenNarrativeSourcesV4(input: {
           row[ref.field] = remapNarrativeDomainFieldV1(ref.field, raw[ref.exportAs], 'import', maps) as never
           delete row[ref.exportAs]
         } else if (ref.kind === 'id-array') {
-          if (ref.field in raw) narrativeFail('release-reference', '原始本地 ID 数组不能混入便携内容')
+          if (ref.field in raw) narrativeFail('release-reference', new SfForwardedCopy("/source_d9acb0be571674db08caec88",'原始本地 ID 数组不能混入便携内容'))
           const restored = mappedArray(raw[ref.exportAs], ref.remapVia)
           row[ref.field] = ref.storage === 'json-string' ? JSON.stringify(restored) : restored
           delete row[ref.exportAs]
         } else if (ref.kind === 'scene-character-ids') {
           const scenes = raw[ref.field], shadows = raw[ref.exportAs]
-          if (!Array.isArray(scenes) || !Array.isArray(shadows) || shadows.length !== scenes.length) narrativeFail('release-reference', '场景与角色引用数组不闭合')
+          if (!Array.isArray(scenes) || !Array.isArray(shadows) || shadows.length !== scenes.length) narrativeFail('release-reference', new SfForwardedCopy("/source_b31bcf8c051072028cd3823b",'场景与角色引用数组不闭合'))
           row[ref.field] = scenes.map((scene, position) => {
             const original = object(scene, 'scene')
-            if (!Array.isArray(original.characterIds) || original.characterIds.length) narrativeFail('release-reference', '场景不能保留本地角色编号')
+            if (!Array.isArray(original.characterIds) || original.characterIds.length) narrativeFail('release-reference', new SfForwardedCopy("/source_fc000d4f70310d1ac89f370d",'场景不能保留本地角色编号'))
             return { ...original, characterIds: mappedArray(shadows[position], ref.remapVia) }
           })
           delete row[ref.exportAs]
         } else if (ref.kind === 'portals' && ref.field in raw) {
-          if (typeof raw[ref.field] !== 'string') narrativeFail('release-reference', '通道必须是规范便携 JSON')
+          if (typeof raw[ref.field] !== 'string') narrativeFail('release-reference', new SfForwardedCopy("/source_da873d4ab5d0c7abeb4add33",'通道必须是规范便携 JSON'))
           let originals: unknown
-          try { originals = JSON.parse(raw[ref.field] as string) } catch { narrativeFail('release-reference', '通道不是合法 JSON') }
+          try { originals = JSON.parse(raw[ref.field] as string) } catch { narrativeFail('release-reference', new SfForwardedCopy("/source_ea9fcc45413867364b963154",'通道不是合法 JSON')) }
           const portals = parseWorldPortals(raw[ref.field] as string)
-          if (!Array.isArray(originals) || originals.length !== portals.length) narrativeFail('release-reference', '通道原文含非法引用')
+          if (!Array.isArray(originals) || originals.length !== portals.length) narrativeFail('release-reference', new SfForwardedCopy("/source_cff83b5a75b8888f7fcfd2f0",'通道原文含非法引用'))
           const ids = mappedArray(portals.map(portal => portal.targetWorldId), ref.remapVia)
           row[ref.field] = JSON.stringify(portals.map((portal, position) => ({ ...portal, targetWorldId: ids[position] })))
         }
@@ -209,20 +210,20 @@ async function verifyContentSources(content: Omit<WorldReleaseSemanticContentV4,
   exact(object(content, 'content'), CONTENT_KEYS.filter(key => key !== 'narrative'), 'content')
   if (content.schema !== 'storyforge.world-release' || content.version !== 4 || content.semanticContract !== 4
     || content.registryVersion !== 'world-semantic-v4' || !NARRATIVE_DOMAIN_COMPILERS_V4.includes(content.compilerVersion)) {
-    narrativeFail('release-version', '只接受该版本的 v4 世界内容合同')
+    narrativeFail('release-version', new SfForwardedCopy("/source_608b12fb0ac652aeda507aed",'只接受该版本的 v4 世界内容合同'))
   }
   keyV1(content.worldName, 'worldName')
   const { lineage, ...sourceFields } = object(content.sourceManifest, 'sourceManifest')
   const source = objectV1<Omit<WorldReleaseSemanticContentV4['sourceManifest'], 'lineage'>>({
     sourceKind: enumV1(['world-draft']), sourceWorkspaceUid: keyV1, sourceWorldCode: keyV1,
     sourceWorkCode: value => {
-      if (value !== null && !isWorkCode(value)) narrativeFail('release-lineage', 'Work 来源必须是明确的稳定身份')
+      if (value !== null && !isWorkCode(value)) narrativeFail('release-lineage', new SfForwardedCopy("/source_0b96b8fe55c9b3c376e5f311",'Work 来源必须是明确的稳定身份'))
       return value as string | null
     },
   })(sourceFields, 'sourceManifest')
   if ('lineage' in content.sourceManifest) await verifyNarrativeLineageV1(lineage, content.worldCode)
   if (source.sourceWorldCode !== content.worldCode || source.sourceWorkspaceUid !== content.semanticSnapshot.project.workspaceUid
-    || content.semanticSnapshot.worlds[0].name !== content.worldName) narrativeFail('release-source', '封存来源与语义根不一致')
+    || content.semanticSnapshot.worlds[0].name !== content.worldName) narrativeFail('release-source', new SfForwardedCopy("/source_155061fd5ca2df30a2de899f",'封存来源与语义根不一致'))
   const capture = captureFrozenNarrativeSourcesV4({ ...content, sourceWorkCode: source.sourceWorkCode })
   // These rows/arrays were constructed here and remain private to this
   // verification or compilation. Stabilize identities for repeated reference
@@ -246,7 +247,7 @@ async function verifyContent(content: WorldReleaseSemanticContentV4, narrativeJs
     content.sourceManifest.lineage, { immutableIR: true })
   if (narrativeJson === undefined ? !equalNarrativeJsonV1(content.narrative, expected)
     : !matchesCanonicalNarrativeJsonV1(expected, narrativeJson)) {
-    narrativeFail('release-projection', '冻结投影与原文、确认、覆盖或权限不一致')
+    narrativeFail('release-projection', new SfForwardedCopy("/source_25ba418f2d15ba9a80e83a6d",'冻结投影与原文、确认、覆盖或权限不一致'))
   }
   return expected
 }
@@ -305,12 +306,12 @@ export async function verifyWorldReleaseContentV4(input: {
   hashV1(manifest.semanticRootHash, 'semanticRootHash')
   const descriptor = objectV1<WorldReleaseManifestV4['indexDescriptor']>({ inputRootHash: hashV1, recipeVersion: keyV1, indexHash: hashV1 })(manifest.indexDescriptor, 'indexDescriptor')
   if (request.expectedContentHash !== undefined && await (typeof captured === 'string'
-    ? hashNarrativeBytesV1(captured) : hashNarrativeValueV1(manifest)) !== hashV1(request.expectedContentHash, 'expectedContentHash')) narrativeFail('release-hash', '世界内容 hash 不匹配')
-  if (request.expectedWorldCode !== undefined && request.expectedWorldCode !== manifest.worldCode) narrativeFail('release-world', '世界身份与外层绑定不一致')
+    ? hashNarrativeBytesV1(captured) : hashNarrativeValueV1(manifest)) !== hashV1(request.expectedContentHash, 'expectedContentHash')) narrativeFail('release-hash', new SfForwardedCopy("/source_08f21020cfa41020ebdc388b",'世界内容 hash 不匹配'))
+  if (request.expectedWorldCode !== undefined && request.expectedWorldCode !== manifest.worldCode) narrativeFail('release-world', new SfForwardedCopy("/source_7d18f4fc6133c1d962202fab",'世界身份与外层绑定不一致'))
   const verifiedProjection = await verifyContent(contentOf(manifest), decoded.narrativeJson)
   if ((decoded.semanticRootHash ?? await hashNarrativeValueV1(contentOf(manifest))) !== manifest.semanticRootHash
     || descriptor.inputRootHash !== manifest.semanticRootHash) {
-    narrativeFail('release-semantic-root', '原文、IR 和索引输入根不一致')
+    narrativeFail('release-semantic-root', new SfForwardedCopy("/source_b53500f82ec3f71315312710",'原文、IR 和索引输入根不一致'))
   }
   // Only after full source reconstruction and exact byte equality may we
   // decode the deferred value. Return a caller-private mutable object, keeping
@@ -320,7 +321,7 @@ export async function verifyWorldReleaseContentV4(input: {
     return manifest
   }
   if (descriptor.recipeVersion !== NARRATIVE_INDEX_RECIPE_V1) {
-    if (request.mode !== 'source-only') narrativeFail('release-recipe', '索引配方不可用；只能显式读取原始内容')
+    if (request.mode !== 'source-only') narrativeFail('release-recipe', new SfForwardedCopy("/source_e2234b27ca26287a684e2956",'索引配方不可用；只能显式读取原始内容'))
     return { manifest: restoreManifest(), index: null, readiness: 'unavailable' }
   }
   // Use the private, immutable projection just rebuilt and compared above.
@@ -328,6 +329,6 @@ export async function verifyWorldReleaseContentV4(input: {
   const indexInput = { inputRootHash: manifest.semanticRootHash, projection: verifiedProjection,
     predicates: WORLD_SEMANTIC_REGISTRY_V4.predicates, retainIncrementalShards: request.retainIncrementalShards === true }
   const index = request.index === undefined ? await compileNarrativeIndexV1(indexInput) : await verifyNarrativeIndexV1(request.index, indexInput)
-  if (index.indexHash !== descriptor.indexHash) narrativeFail('release-index-hash', '按原配方重建的索引与冻结承诺不同')
+  if (index.indexHash !== descriptor.indexHash) narrativeFail('release-index-hash', new SfForwardedCopy("/source_12dca095675416222f1f5888",'按原配方重建的索引与冻结承诺不同'))
   return { manifest: restoreManifest(), index, readiness: request.index === undefined ? 'rebuilt' : 'ready' }
 }

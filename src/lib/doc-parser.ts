@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from '../i18n/project-copy-value'
 /**
  * 多格式文档文本抽取器
  *
@@ -9,8 +10,8 @@
  */
 // Vite URL import — pdfjs 的 worker 必须走 URL 引入（仅 URL 字符串，不进主包）
 import { parseCsvGridV1, type CsvGridV1 } from './import/csv-grid'
-import { XLSX_MAX_FILE_BYTES_V1 } from './import/xlsx-text'
-import type { DocxStructureV1 } from './import/docx-structure'
+import { XLSX_MAX_FILE_BYTES_V1, XLSX_FORMAT_NOTICE, xlsxFormatMessage } from './import/xlsx-text'
+import { docxStructureMessage, DOCX_STRUCTURE_NOTICE_V1, type DocxStructureV1 } from './import/docx-structure'
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url'
 
 // pdfjs / mammoth 体积大（~870KB）且仅在用户导入文件时才需要，改为动态导入按需加载，
@@ -72,8 +73,33 @@ export const TEXT_LAYER_MIN_TOTAL_UNITS_V1 = 32
  * 不作为空白判定的唯一依据，但会进报告，避免"有文字层却几乎读不到"。 */
 export const TEXT_LAYER_SPARSE_PAGE_UNITS_V1 = 8
 /** 032-L1-a 固定文案：作者侧必须看到的同一句话，不在组件里各写一份。 */
-export const NO_TEXT_LAYER_NOTICE_V1 = '未识别到可复制文本，已保留原件；请另附可复制文本或人工录入'
-export const UNARCHIVED_TEXT_LAYER_NOTICE_V1 = '未识别到可复制文本，可先保留原件；请另附可复制文本或人工录入'
+const noTextLayerMessage = new ProjectCopyText('/source_9f118200bb677c4f24c5224f', '未识别到可复制文本，已保留原件；请另附可复制文本或人工录入')
+export const NO_TEXT_LAYER_NOTICE_V1 = noTextLayerMessage.original
+const unarchivedTextLayerMessage = new ProjectCopyText('/source_e4cf06d226f96a1f4dadece9', '未识别到可复制文本，可先保留原件；请另附可复制文本或人工录入')
+export const UNARCHIVED_TEXT_LAYER_NOTICE_V1 = unarchivedTextLayerMessage.original
+const pdfFormatMessage = new ProjectCopyText('/source_7422021fb5814c221937bc30', 'PDF 仅提取可复制文字；多栏阅读顺序、表格结构、图片和排版请对照原件。扫描页不自动 OCR，不保证逐字保真。')
+const PDF_FORMAT_NOTICE = pdfFormatMessage.original
+const wordNotice = (detail: string) => new ProjectCopyText('/source_9616d1a8924eaca22b920175', `Word 转换提示：${detail}`, { p0: detail })
+const structureNotice = (detail: string) => new ProjectCopyText('/source_8eda5d49239b992585fe79f2', `Word 结构对照未能生成：${detail}。原纯文本未改动，请对照原件。`, { p0: detail })
+const wordPrefix = wordNotice('').original
+const [structurePrefix, structureSuffix] = structureNotice('{p0}').original.split('{p0}')
+
+/** Only parser-generated notices are passed here. Do not translate extracted
+ * document text, filenames or diagnostics supplied by conversion libraries. */
+export function importFormatNotice(notice: string): string | ProjectCopyText {
+  if (notice === PDF_FORMAT_NOTICE) return pdfFormatMessage
+  if (notice === XLSX_FORMAT_NOTICE) return xlsxFormatMessage
+  if (notice === DOCX_STRUCTURE_NOTICE_V1) return docxStructureMessage
+  if (notice.startsWith(wordPrefix)) {
+    const detail = notice.slice(wordPrefix.length)
+    return wordNotice(detail)
+  }
+  if (notice.startsWith(structurePrefix) && notice.endsWith(structureSuffix)) {
+    const detail = notice.slice(structurePrefix.length, -structureSuffix.length)
+    return structureNotice(detail)
+  }
+  return notice
+}
 
 export type ExtractStatusV1 = 'ok' | 'empty'
 export type ExtractWarningV1 =
@@ -127,14 +153,24 @@ export function assessExtractionQualityV1(input: {
 }
 
 /** 报告行：固定文案 + 文件名/大小/页数/状态，四项都来自同一次抽取。 */
-export function textLayerReportLineV1(input: {
+export function textLayerReportMessageV1(input: {
   filename: string; sizeBytes: number; pageCount?: number; status: ExtractStatusV1; archived?: boolean
-}): string {
+}): ProjectCopyText {
   const mb = (input.sizeBytes / 1024 / 1024).toFixed(2)
-  const pages = input.pageCount == null ? '' : ` · ${input.pageCount} 页`
-  const status = input.status === 'empty' ? '无可复制文本' : '可解析'
-  const notice = input.archived === false ? UNARCHIVED_TEXT_LAYER_NOTICE_V1 : NO_TEXT_LAYER_NOTICE_V1
-  return `${notice}（文件 ${input.filename || '未命名'} · ${mb} MB${pages} · 状态 ${status}）`
+  const pages = input.pageCount == null ? '' : new ProjectCopyText('/source_1f125875d036a9406237bc6a', ` · ${input.pageCount} 页`, { p0: input.pageCount })
+  const status = input.status === 'empty' ? new ProjectCopyText('/source_dc4e7be61ca02443356cafe8', '无可复制文本')
+    : new ProjectCopyText('/source_feb067e71dcdf6007e9dc018', '可解析')
+  const name = input.filename || new ProjectCopyText('/source_86bd1698c33380e330e27064', '未命名')
+  const notice = input.archived === false ? unarchivedTextLayerMessage : noTextLayerMessage
+  return new ProjectCopyText('/source_09dc1b196a1c74ae6b5efbe6',
+    `${notice.original}（文件 ${name} · ${mb} MB${pages} · 状态 ${status}）`, {
+      p0: notice,
+      p1: name, p2: mb, p3: pages, p4: status,
+    })
+}
+
+export function textLayerReportLineV1(input: Parameters<typeof textLayerReportMessageV1>[0]): string {
+  return textLayerReportMessageV1(input).original
 }
 
 /** 统一入口：给一个 File，返回提取到的纯文本 */
@@ -143,22 +179,19 @@ export async function extractTextFromFile(file: File, options: { signal?: AbortS
   options.signal?.throwIfAborted()
 
   if (extRaw === 'xls' || extRaw === 'xlsm' || extRaw === 'xlsb') {
-    throw new Error(`.${extRaw} 暂不支持，请在 Excel / WPS 中另存为无宏 .xlsx 后上传；原文件未改动。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_753658f8eb0e4fecc4606c89", `.${sfErrorP02} 暂不支持，请在 Excel / WPS 中另存为无宏 .xlsx 后上传；原文件未改动。`, {p0: sfErrorP02}))(`${(extRaw)}`)
   }
 
   // 明确不支持的
   if ((UNSUPPORTED_EXTS as readonly string[]).includes(extRaw)) {
-    throw new Error(
+    throw new SfProjectCopyError('/source_be5887ce911349a5cec3e098',
       `.${extRaw} 是 Word 97-2003 二进制格式，纯前端无法解析。` +
-      `请用 Word / WPS 另存为 .docx 后再上传。`,
-    )
+      `请用 Word / WPS 另存为 .docx 后再上传。`, { p0: extRaw })
   }
 
   // 不认识的
   if (!(extRaw in FILE_SIZE_LIMITS)) {
-    throw new Error(
-      `不支持的文件格式：.${extRaw}。当前支持：${ACCEPT_ATTR}`,
-    )
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_b90783eb4872d35b957a1b80", `不支持的文件格式：.${sfErrorP0}。当前支持：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(extRaw)}`, `${(ACCEPT_ATTR)}`)
   }
 
   const ext = extRaw as SupportedExt
@@ -166,10 +199,9 @@ export async function extractTextFromFile(file: File, options: { signal?: AbortS
   if (limit !== null && file.size > limit) {
     const limitMB = (limit / 1024 / 1024).toFixed(1)
     const actualMB = (file.size / 1024 / 1024).toFixed(2)
-    throw new Error(
+    throw new SfProjectCopyError('/source_d013b47e65d6168c94d15164',
       `.${ext} 文件最大 ${limitMB} MB，当前 ${actualMB} MB。` +
-      `请先压缩或只截取需要的部分。`,
-    )
+      `请先压缩或只截取需要的部分。`, { p0: ext, p1: limitMB, p2: actualMB })
   }
 
   switch (ext) {
@@ -223,7 +255,7 @@ async function extractPdf(file: File, signal?: AbortSignal): Promise<ExtractResu
     }
     const text = pages.join('\n\n')
     result = { text, rawChars: text.length, pageCount: pdf.numPages,
-      formatNotices: ['PDF 仅提取可复制文字；多栏阅读顺序、表格结构、图片和排版请对照原件。扫描页不自动 OCR，不保证逐字保真。'],
+      formatNotices: [PDF_FORMAT_NOTICE],
       ...assessExtractionQualityV1({ format: 'pdf', text, pages }) }
   } catch (cause) {
     failed = true
@@ -244,9 +276,9 @@ async function extractDocx(file: File, signal?: AbortSignal, includeStructure = 
   const { value, messages = [] } = await mammoth.extractRawText({ arrayBuffer: buf })
   signal?.throwIfAborted()
   const base = { text: value, rawChars: value.length, ...assessExtractionQualityV1({ format: 'docx', text: value }) }
-  const notices = messages.map(message => `Word 转换提示：${message.message}`)
+  const notices = messages.map(message => wordPrefix + message.message)
   if (base.status === 'empty' || !includeStructure) return { ...base, formatNotices: notices }
-  const { projectDocxStructureV1, DOCX_STRUCTURE_NOTICE_V1 } = await import('./import/docx-structure')
+  const { projectDocxStructureV1 } = await import('./import/docx-structure')
   try {
     const converted = await mammoth.convertToHtml({ arrayBuffer: buf }, {
       includeEmbeddedStyleMap: false, ignoreEmptyParagraphs: false, externalFileAccess: false,
@@ -254,11 +286,11 @@ async function extractDocx(file: File, signal?: AbortSignal, includeStructure = 
       convertImage: mammoth.images.imgElement(async () => ({ src: '' })),
     })
     signal?.throwIfAborted()
-    const conversionNotices = [...new Set([...notices, ...converted.messages.map(message => `Word 转换提示：${message.message}`)])]
+    const conversionNotices = [...new Set([...notices, ...converted.messages.map(message => wordPrefix + message.message)])]
     return { ...base, docxStructure: projectDocxStructureV1(converted.value, conversionNotices), formatNotices: [DOCX_STRUCTURE_NOTICE_V1, ...conversionNotices] }
   } catch (cause) {
     signal?.throwIfAborted()
-    const formatNotices = [DOCX_STRUCTURE_NOTICE_V1, ...notices, `Word 结构对照未能生成：${cause instanceof Error ? cause.message : String(cause)}。原纯文本未改动，请对照原件。`]
+    const formatNotices = [DOCX_STRUCTURE_NOTICE_V1, ...notices, structurePrefix + (cause instanceof Error ? cause.message : String(cause)) + structureSuffix]
     return { ...base, docxStructure: { blocks: [], notices: formatNotices }, formatNotices }
   }
 }

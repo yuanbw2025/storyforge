@@ -1,0 +1,43 @@
+{
+  "sectionTitle": "Vorschau des Kapitelkontexts",
+  "purpose": "Zweck des Kontexts",
+  "purposeLabel": "Zweck der Kontextvorschau",
+  "operationGenerate": "Text erzeugen",
+  "operationContinue": "Text fortsetzen",
+  "operationReview": "Grundlagen der Textprüfung",
+  "refresh": "Vorschau aktualisieren",
+  "snapshotHelp": "Leseschnappschuss der gespeicherten Materialien. Die formale Ausführung prüft den Speicherstand und schreibt den Kontext erneut fest.",
+  "reviewHelp": "Hier werden die Grundlagen der Textprüfung angezeigt. Zusätzliche Anweisungen, Prüfart und spezielle Materialien werden beim Start der Prüfung festgelegt.",
+  "failed": "Kontextvorschau fehlgeschlagen: {detail}",
+  "loading": "Kontext des aktuellen Kapitels wird gelesen…",
+  "packetSummary": {
+    "$plural": {
+      "one": "{operation} · {count} Statuskarte gelesen",
+      "other": "{operation} · {count} Statuskarten gelesen"
+    }
+  },
+  "dossierHelp": "Das Konsistenzdossier ist Pflichtlektüre und enthält den bis zur Zeitgrenze dieses Kapitels gültigen Zustand. Die Auswahl der Aufmerksamkeitskarten für die Aufbereitung steuert diese Lesezugriffe nicht.",
+  "sources": "Materialien und Quellen anzeigen",
+  "operationCode": "Operation: {operation}",
+  "packetHashLabel": "Paket-Hash:",
+  "stateSourceIds": "Quell-IDs der Statuskarten: {ids}",
+  "listSeparator": ", ",
+  "none": "Keine",
+  "focusHeading": "Aufmerksamkeitskarten für dieses Kapitel ({matched}/{total})",
+  "collapseFocus": "Aufmerksamkeitskarten einklappen",
+  "expandFocus": "Aufmerksamkeitskarten anzeigen",
+  "focusHelp": "Nur für die manuelle Aufbereitung dieses Kapitels und die Aufbereitung nach der Übernahme. Automatische Zuordnung und Rückgriff auf alle Karten bei fehlenden Treffern folgen den bestehenden Regeln; weitere Karten können manuell hinzugefügt werden.",
+  "cardAria": "Aufmerksamkeitskarte: {name}",
+  "ruleMatched": "Regelzuordnung",
+  "manualExtra": "Manuell hinzugefügt",
+  "loadFailed": "Lesen fehlgeschlagen. Aktualisieren Sie die Vorschau.",
+  "errorSelectChapter": "Wählen Sie zuerst ein Kapitel im aktuellen Werk aus.",
+  "errorWorkMismatch": "Das aktuelle Kapitel gehört nicht zum ausgewählten Werk. Wählen Sie das Kapitel erneut aus.",
+  "errorWorkChanged": "Das Werk wurde gewechselt. Aktualisieren Sie die Vorschau des aktuellen Kapitels.",
+  "reviewRequest": "Geregelten Schreibkontext des aktuellen Kapitels anzeigen",
+  "stateWarning": "{detail} Sie können den Text weiterhin manuell bearbeiten und speichern.",
+  "repairState": "Statusfelder korrigieren",
+  "errorSaveBeforeLeave": "Der Text wurde noch nicht gespeichert. Speichern Sie ihn vor dem Wechsel.",
+  "errorSaveAndLeaveFailed": "Der Text wurde vor dem Wechsel nicht gespeichert. Der aktuelle Text bleibt erhalten.",
+  "candidateUnfinished": "Die Verarbeitung des Textkandidaten ist unvollständig: {detail}"
+}

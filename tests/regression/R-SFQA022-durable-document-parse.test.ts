@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { Blob as NativeBlob } from 'node:buffer'
 import { openImportBlobTextSourceV1 } from '../../src/lib/import/blob-text-source'
 import { registerBlobImportSourceV1, verifyBlobImportSourceV1 } from '../../src/lib/import/frozen-source-recovery'
@@ -57,6 +58,28 @@ const reply = (body: string, finish_reason = 'stop') => new Response(JSON.string
   choices: [{ message: { role: 'assistant', content: body }, finish_reason }],
   usage: { prompt_tokens: 31, completion_tokens: 17, total_tokens: 48 },
 }), { headers: { 'Content-Type': 'application/json' } })
+
+it('uses the selected language throughout the document request while keeping the source verbatim', async () => {
+  const f = await fixture()
+  const post = vi.fn(async (_url: unknown, _init?: RequestInit) => {
+    setLang('zh-CN')
+    return reply(JSON.stringify({ codexCandidates: [{ categoryRef: 'builtin:humEconomy', name: '雾港',
+      evidenceQuote: '雾港守望者', fields: { type: 'Currency', detail: '原文 unchanged' } }] }))
+  })
+  vi.stubGlobal('fetch', post)
+  try {
+    await changeLanguage('en')
+    const parsed = await createDocumentImportChunkCandidateV1(f.input)
+    expect(parsed.result.codexCandidates?.[0]?.fields).toEqual({ type: '货币', detail: '原文 unchanged' })
+    expect(post).toHaveBeenCalledOnce()
+    const request = JSON.parse(String(post.mock.calls[0][1]?.body))
+    const wire: string = request.messages.map((m: { content: string }) => m.content).join('\n')
+    expect(wire).toContain(source)
+    expect(wire).toContain('type(Currency|')
+    expect(wire.split(source).join('')).not.toMatch(/\p{Script=Han}|\/source_[a-f0-9]{24}/u)
+    expect(wire).toMatch(/document|source|text/i)
+  } finally { setLang('zh-CN') }
+}, 15_000)
 
 it('keeps a verified project backup available after clearing an approved import session', async () => {
   const f = await fixture()

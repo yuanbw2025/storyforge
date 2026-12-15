@@ -1,3 +1,6 @@
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
+import { ProjectCopyError } from '../../src/i18n/project-copy-value'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -6,7 +9,7 @@ import AdventureLibrary from '../../src/components/text-game/AdventureLibrary'
 import AdventureProductFrame from '../../src/components/text-game/AdventureProductFrame'
 
 const state = vi.hoisted(() => ({
-  previews: [] as Array<{ buildId: number; title: string; manifest: null; previewHash: string; buildNumber: number; error: string }>,
+  previews: [] as Array<{ buildId: number; title: string; manifest: null; previewHash: string; buildNumber: number; error: string; errorCause?: unknown }>,
   releases: [], sessions: [], completedSessionEndingKeys: {}, busy: false, loading: false,
   load: vi.fn(), start: vi.fn(), startPreview: vi.fn(), select: vi.fn(), worldGroupId: null,
 }))
@@ -28,6 +31,29 @@ async function search(value: string) {
   const input = host.querySelector<HTMLInputElement>('[aria-label="搜索文字冒险"]')!
   await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })) })
 }
+it('switches edition labels and software failures without changing titles or starting a session', async () => {
+  const title = '作者标题 {p0} 😀'
+  const cause = new ProjectCopyError('/source_c88882f183973d451d9d55d3', '请选择可用的文字冒险试玩。')
+  state.previews = [{ buildId: 7, title, manifest: null, previewHash: 'test', buildNumber: 3, error: cause.message, errorCause: cause }]
+  const original = state.previews[0]
+  try {
+    await changeLanguage('en')
+    await library()
+    const item = host.querySelector<HTMLButtonElement>('.adventure-book-grid article button')!
+    expect(item.querySelector('small')?.textContent).toBe('Author playtest #3 · Not yet published')
+    await act(async () => item.click())
+    for (const locale of ['en','fr','de','it','es','zh-CN'] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(host.querySelector('.adventure-edition')?.textContent).toBe(getProjectCopy().text('/source_8948bf31000a171700802356', {p0:3}))
+      expect(host.querySelector('.adventure-feature [role=alert]')?.textContent).toContain(cause.formatNative(locale))
+      expect(host.textContent).toContain(title)
+      expect(state.previews[0]).toBe(original)
+    }
+    expect(state.startPreview).not.toHaveBeenCalled()
+    expect(state.start).not.toHaveBeenCalled()
+  } finally { await act(async () => { await changeLanguage('zh-CN') }) }
+}, 30000)
+
 it('keeps an empty library lightweight without a phantom preview or automatic session start', async () => {
   await library()
   expect(host.querySelector('.adventure-library-empty')?.textContent).toContain('故事正等待启程')

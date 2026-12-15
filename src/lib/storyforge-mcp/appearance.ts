@@ -1,3 +1,4 @@
+import directory from '../../i18n/catalog.json'
 import type { McpAppearanceChange, McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readTtrpgOpenPreviewEnabledV1, saveTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
 import { readTtrpgNarratorVoiceV1, readTtrpgNarrationRateV1, saveTtrpgNarratorVoiceV1, saveTtrpgNarrationRateV1,
@@ -67,7 +68,7 @@ function appearanceValue(state: ReturnType<typeof readDeviceAppearance>, change:
       if (!theme) throw new McpActionError('invalid_input', 'Choose a theme from the connected StoryForge application.')
       return { current: THEME_OPTIONS.find(entry => entry.id === state.theme)?.name ?? state.theme, desired: theme.name, themeId: theme.id }
     }
-    case 'language': return { current: labels[state.language], desired: labels[change.value] }
+    case 'language': return { current: directory[state.language].name, desired: labels[change.value] }
     case 'workspaceOpacity':
       if (state.workspaceOpacity == null) throw new McpActionError('not_available', 'The active theme does not support workspace opacity.')
       return { current: state.workspaceOpacity + '%', desired: change.value === null ? null : change.value + '%' }

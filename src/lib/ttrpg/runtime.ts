@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { stableRuntimeJsonV1 } from "../product/runtime-stable-json";
 import { initialCharacterAttributes } from "./character-mechanical-initialization";
 import { initializeTtrpgOpenMechanicalFactsV1 } from './open-fact-authority';
@@ -371,7 +372,7 @@ function createOpenCompatibilityProjection(input: {
   const entities = input.state.entities;
   for (const binding of campaign.entityBindings) {
     if (entities[binding.bindingKey]) {
-      throw new Error(`[ttrpg-open-runtime] entity binding 已与现有实体冲突: ${binding.bindingKey}`);
+      throw ((sfErrorP010) => new SfProjectCopyError("/source_6ff6ecb1d726dd335b78c62a", `[ttrpg-open-runtime] entity binding 已与现有实体冲突: ${sfErrorP010}`, {p0: sfErrorP010}))(`${(binding.bindingKey)}`);
     }
     const template =
       binding.kind === "actor"
@@ -597,12 +598,12 @@ export function assertInitialTtrpgOpenProductStateV1(input: {
       || runtime.product.campaignKey !== input.content.campaign.campaignKey
       || runtime.branchLineage.ancestors.some(ancestor => ancestor.snapshot.openRun?.coordination.epochs.some(epoch =>
         JSON.stringify(epoch.budget) !== JSON.stringify(ttrpgOpenEpochBudgetForTriggerV1(runtime.epochBudget, epoch.triggerKind, Boolean(epoch.commonOracle || epoch.oracleRuntimeReferencePolicy || epoch.normalizationRuntimeReferencePolicy)))))) {
-      throw new Error("[ttrpg] open 分支必须绑定真实祖先、冻结规则与原运行预算");
+      throw new SfProjectCopyError("/source_f54ed08dcca649f1daa9d5f2", "[ttrpg] open 分支必须绑定真实祖先、冻结规则与原运行预算");
     }
     return;
   }
   if (!runtime || runtime.openRun !== null || runtime.authorization !== null) {
-    throw new Error("[ttrpg] open 初始状态不能携带运行或已完成授权。");
+    throw new SfProjectCopyError("/source_91f777a5416072477eea68f8", "[ttrpg] open 初始状态不能携带运行或已完成授权。");
   }
   const expected = createInitialTtrpgOpenProductStateV1({
     initialState: { ...structuredClone(input.state), entities: {}, ttrpg: null },
@@ -610,7 +611,7 @@ export function assertInitialTtrpgOpenProductStateV1(input: {
   });
   if (stableRuntimeJsonV1(input.state.ttrpg) !== stableRuntimeJsonV1(expected.ttrpg)
     || stableRuntimeJsonV1(input.state.entities) !== stableRuntimeJsonV1(expected.entities)) {
-    throw new Error("[ttrpg] open 初始机械状态/库存/身份必须精确来自冻结内容。");
+    throw new SfProjectCopyError("/source_441639cec03be8f1c3f57165", "[ttrpg] open 初始机械状态/库存/身份必须精确来自冻结内容。");
   }
 }
 
@@ -625,11 +626,11 @@ export function assertInitialTtrpgProductStateV1(input: {
     content: input.content,
   });
   if (!input.state.ttrpg)
-    throw new Error("[ttrpg-runtime] 正式 TTRPG 初始状态缺少跑团投影");
+    throw new SfProjectCopyError("/source_431f954e5e89fda37fd5eadb", "[ttrpg-runtime] 正式 TTRPG 初始状态缺少跑团投影");
   const actualProduct = input.state.ttrpg.product;
   const expectedProduct = expected.ttrpg!.product!;
   if (!actualProduct)
-    throw new Error("[ttrpg-runtime] 正式 TTRPG 产品状态缺失");
+    throw new SfProjectCopyError("/source_eec3346895d01413402bf8fe", "[ttrpg-runtime] 正式 TTRPG 产品状态缺失");
   const mismatches = [
     actualProduct.rulePackContentHash !== expectedProduct.rulePackContentHash
       ? "rule-pack"
@@ -783,9 +784,7 @@ export function assertInitialTtrpgProductStateV1(input: {
       : "",
   ].filter(Boolean);
   if (mismatches.length) {
-    throw new Error(
-      `[ttrpg-runtime] 正式 TTRPG 产品状态没有严格绑定冻结 CampaignPack:${mismatches.join(",")}`,
-    );
+    throw ((sfErrorP09) => new SfProjectCopyError("/source_6f35902785e59a2b1dfe8bce", `[ttrpg-runtime] 正式 TTRPG 产品状态没有严格绑定冻结 CampaignPack:${sfErrorP09}`, {p0: sfErrorP09}))(`${(mismatches.join(","))}`);
   }
   if (actualProduct.inventory) {
     const knownDefinitions = new Set(rulePack.items.map((item) => item.key));
@@ -799,9 +798,7 @@ export function assertInitialTtrpgProductStateV1(input: {
             !actualProduct.inventory?.items[item.containerRef]),
       )
     ) {
-      throw new Error(
-        "[ttrpg-runtime] ItemInstance 引用没有绑定冻结 RulePack 或运行时实体",
-      );
+      throw new SfProjectCopyError("/source_4db90dba1c67ab19cdeebb89", "[ttrpg-runtime] ItemInstance 引用没有绑定冻结 RulePack 或运行时实体");
     }
   }
   for (const template of input.content.campaign.characterTemplates) {
@@ -810,9 +807,7 @@ export function assertInitialTtrpgProductStateV1(input: {
       (item) => item.characterKey === template.characterKey,
     );
     if (customization && template.role !== "player") {
-      throw new Error(
-        `[ttrpg-runtime] NPC 不允许使用玩家角色创建器:${template.characterKey}`,
-      );
+      throw ((sfErrorP08) => new SfProjectCopyError("/source_d3ca9bc215695bc00c26871a", `[ttrpg-runtime] NPC 不允许使用玩家角色创建器:${sfErrorP08}`, {p0: sfErrorP08}))(`${(template.characterKey)}`);
     }
     const baseAttributes = customization?.attributes ?? template.attributes;
     if (customization?.characterSheet) {
@@ -851,16 +846,12 @@ export function assertInitialTtrpgProductStateV1(input: {
           baseAttributes[item.key] > item.maximum,
       )
     ) {
-      throw new Error(
-        `[ttrpg-runtime] 自定义角色属性不符合冻结 RulePack:${template.characterKey}`,
-      );
+      throw ((sfErrorP07) => new SfProjectCopyError("/source_ff868a4e6541754b328b6a14", `[ttrpg-runtime] 自定义角色属性不符合冻结 RulePack:${sfErrorP07}`, {p0: sfErrorP07}))(`${(template.characterKey)}`);
     }
     const progression =
       actualProduct.characterProgression?.[template.characterKey] ?? null;
     if ((template.role === "player") !== (progression != null)) {
-      throw new Error(
-        `[ttrpg-runtime] 角色成长索引与角色类型不一致:${template.characterKey}`,
-      );
+      throw ((sfErrorP06) => new SfProjectCopyError("/source_e9825d3e682710182073e45b", `[ttrpg-runtime] 角色成长索引与角色类型不一致:${sfErrorP06}`, {p0: sfErrorP06}))(`${(template.characterKey)}`);
     }
     if (progression) {
       const frozenProgression = template.characterSheet?.rules.progression;
@@ -882,9 +873,7 @@ export function assertInitialTtrpgProductStateV1(input: {
           (key) => !Object.prototype.hasOwnProperty.call(template.skills, key),
         )
       ) {
-        throw new Error(
-          `[ttrpg-runtime] 角色成长没有绑定冻结车卡:${template.characterKey}`,
-        );
+        throw ((sfErrorP05) => new SfProjectCopyError("/source_607b0742f04eed2dc9bfa409", `[ttrpg-runtime] 角色成长没有绑定冻结车卡:${sfErrorP05}`, {p0: sfErrorP05}))(`${(template.characterKey)}`);
       }
       const expectedCost = (kind: "attribute" | "skill" | "level" | "rank") =>
         kind === "attribute"
@@ -902,9 +891,7 @@ export function assertInitialTtrpgProductStateV1(input: {
           (entry) => entry.cost !== expectedCost(entry.kind),
         )
       ) {
-        throw new Error(
-          `[ttrpg-runtime] 角色成长消费不符合冻结 RulePack:${template.characterKey}`,
-        );
+        throw ((sfErrorP04) => new SfProjectCopyError("/source_16b60b518b714172306d8b74", `[ttrpg-runtime] 角色成长消费不符合冻结 RulePack:${sfErrorP04}`, {p0: sfErrorP04}))(`${(template.characterKey)}`);
       }
       for (const [skillKey, increase] of Object.entries(
         progression.skillIncreases,
@@ -915,9 +902,7 @@ export function assertInitialTtrpgProductStateV1(input: {
           template.skills[skillKey] + increase >
             (rulePack.advancement.maximumSkillValue ?? 10)
         ) {
-          throw new Error(
-            `[ttrpg-runtime] 技能成长越界:${template.characterKey}.${skillKey}`,
-          );
+          throw ((sfErrorP03, sfErrorP1) => new SfProjectCopyError("/source_9f9786bc41d3d9bf3761b4b8", `[ttrpg-runtime] 技能成长越界:${sfErrorP03}.${sfErrorP1}`, {p0: sfErrorP03, p1: sfErrorP1}))(`${(template.characterKey)}`, `${(skillKey)}`);
         }
       }
     }
@@ -941,9 +926,7 @@ export function assertInitialTtrpgProductStateV1(input: {
               : item.maximum),
       )
     ) {
-      throw new Error(
-        `[ttrpg-runtime] 角色成长后属性越界:${template.characterKey}`,
-      );
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_82cb07af8432ac4663775beb", `[ttrpg-runtime] 角色成长后属性越界:${sfErrorP02}`, {p0: sfErrorP02}))(`${(template.characterKey)}`);
     }
     const target = structuredClone(expected.entities[template.characterKey]);
     if (target) {
@@ -1012,9 +995,7 @@ export function assertInitialTtrpgProductStateV1(input: {
       identityMismatch ||
       actual.kind !== target.kind
     ) {
-      throw new Error(
-        `[ttrpg-runtime] 角色初始状态未严格绑定 CampaignPack:${template.characterKey}`,
-      );
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_8379a18628ba458c240d6744", `[ttrpg-runtime] 角色初始状态未严格绑定 CampaignPack:${sfErrorP0}`, {p0: sfErrorP0}))(`${(template.characterKey)}`);
     }
   }
 }

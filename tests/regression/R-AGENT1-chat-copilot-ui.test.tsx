@@ -5,6 +5,7 @@ import type { Project } from '../../src/lib/types'
 import { AgentTeamBudgetTracker, type AgentTeamBudgetEvidence } from '../../src/lib/agent/team-budget'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import * as creativePreview from '../../src/lib/agent/creative-run-preview'
+import { displayMasterUI, masterDomainLabels } from '../../src/i18n/master-ui'
 
 const mocks = vi.hoisted(() => ({
   authorRequest: '',
@@ -74,7 +75,7 @@ vi.mock('../../src/components/agent/useMasterCopilot', () => ({
 
 import ChatCopilotPanel from '../../src/components/agent/ChatCopilotPanel'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const originalPreferences = { agentTeamBudgetProfile: useAIConfigStore.getState().agentTeamBudgetProfile, creativeQualityMode: useAIConfigStore.getState().creativeQualityMode }
 
@@ -132,7 +133,7 @@ describe('AGENT-2 · 单一主 Agent 对话入口', () => {
     expect(host.textContent).not.toContain('灵感反推')
 
     const candidate = host.querySelector<HTMLTextAreaElement>(
-      'textarea[aria-label="世界来源候选内容"]',
+      `textarea[aria-label="${displayMasterUI('zh-CN', 'candidateContentAria', { label: masterDomainLabels('zh-CN')['world-origin'] })}"]`,
     )!
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(
@@ -185,7 +186,7 @@ describe('AGENT-2 · 单一主 Agent 对话入口', () => {
     const preview = host.querySelector('[aria-label="本轮调用预估"]')
     expect(preview?.textContent).toContain('本轮预计 1 份可编辑候选：故事规划')
     expect(preview?.textContent).toContain('通常 2 次模型调用')
-    expect(estimate).toHaveBeenCalledWith({ request: mocks.activeRequest, qualityMode: 'balanced', teamBudgetProfile: 'service-capacity' })
+    expect(estimate).toHaveBeenCalledWith({ request: mocks.activeRequest, qualityMode: 'balanced', teamBudgetProfile: 'service-capacity' }, masterDomainLabels('zh-CN'))
     expect(preview?.textContent).toContain('仅供参考；本轮按服务实际容量执行')
     expect(preview?.textContent).not.toContain('本轮硬上限')
     expect(preview?.textContent).not.toContain('0 次 / 0 tokens')

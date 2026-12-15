@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /** Work-local notes. Persistence stays in the original notes table and writer. */
 import { create } from 'zustand'
 import Dexie from 'dexie'
@@ -19,11 +20,11 @@ interface NoteAuthorUpdateV1 {
   (id: number, data: Partial<Note>, options: { scope: WorkspaceScope; confirmation: LocalSaveIntentV1 }): Promise<LocalSaveAckV1>
 }
 function validatePatch(data: Partial<Note>) {
-  if (Object.keys(data).some(key => !['content', 'chapterId', 'color', 'pinned'].includes(key))) throw new Error('便签修改不能改变原记录身份或归属。')
-  if ('content' in data && typeof data.content !== 'string') throw new Error('便签内容必须是原文。')
-  if ('color' in data && !Object.prototype.hasOwnProperty.call(NOTE_COLORS, data.color!)) throw new Error('便签颜色无效。')
-  if ('pinned' in data && typeof data.pinned !== 'boolean') throw new Error('便签置顶状态无效。')
-  if (data.chapterId != null && (!Number.isSafeInteger(data.chapterId) || data.chapterId < 1)) throw new Error('便签章节无效。')
+  if (Object.keys(data).some(key => !['content', 'chapterId', 'color', 'pinned'].includes(key))) throw new SfProjectCopyError("/source_49fbde4b00c8dc04724ed794", '便签修改不能改变原记录身份或归属。')
+  if ('content' in data && typeof data.content !== 'string') throw new SfProjectCopyError("/source_24cea97107db3a16dcf5bf53", '便签内容必须是原文。')
+  if ('color' in data && !Object.prototype.hasOwnProperty.call(NOTE_COLORS, data.color!)) throw new SfProjectCopyError("/source_f9508d691ba4dad3be57bb3e", '便签颜色无效。')
+  if ('pinned' in data && typeof data.pinned !== 'boolean') throw new SfProjectCopyError("/source_60489cf5ab7a7eccfb4facc2", '便签置顶状态无效。')
+  if (data.chapterId != null && (!Number.isSafeInteger(data.chapterId) || data.chapterId < 1)) throw new SfProjectCopyError("/source_60720d6bdd0779f73854767e", '便签章节无效。')
 }
 interface NoteStore {
   notes: Note[]
@@ -50,31 +51,31 @@ export const useNoteStore = create<NoteStore>((set, get) => ({
         if (request !== readSequence) return
         if (observed === writeRevision) break
       }
-      if (observed !== writeRevision) throw new Error('读取期间便签持续变化，请重新读取。')
+      if (observed !== writeRevision) throw new SfProjectCopyError("/source_1272a2585c2c6f6da32fdf78", '读取期间便签持续变化，请重新读取。')
       if (request === readSequence) set({ notes: sortWorkNotesV1(notes), loading: false, loadedScope: scope })
     } catch (cause) { if (request === readSequence) set({ loading: false }); throw cause }
   },
   addNote: async (projectId, content = '', chapterId, color = 'yellow', frozenScope, authority) => {
     const data = { content, chapterId, color, pinned: false }; validatePatch(data)
     const scope = await resolveScopeLike(frozenScope ? { ...frozenScope } : projectId)
-    if (scope.projectId !== projectId) throw new Error('便签创建作用域不匹配。')
+    if (scope.projectId !== projectId) throw new SfProjectCopyError("/source_561ecfdb2b13eeb25447e864", '便签创建作用域不匹配。')
     const created = await db.transaction('rw', scopeTransactionTables(db.notes, db.chapters, ...(authority?.tables ?? [])), async transaction => {
       const table = transaction.table<Note, number>('notes')
       if (authority) await Dexie.Promise.resolve(authority.before(undefined, transaction))
       await resolveScopeLike(scope)
       if (chapterId != null) {
         const chapter = await transaction.table('chapters').get(chapterId)
-        if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) throw new Error('便签关联章节不属于当前作品')
+        if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) throw new SfProjectCopyError("/source_86b7a9e24096a39afbad4eb6", '便签关联章节不属于当前作品')
       }
       const note = stampNewRecord(scope, 'notes', { projectId, ...data, createdAt: now(), updatedAt: now() } as Note, { owner: 'work' })
       const id = await db.notes.add.bind(table)(note) as number, actual = await table.get(id)
-      if (!actual || !await assertRecordInScope(scope, 'notes', actual, { owner: 'work' }) || Object.entries(data).some(([key, value]) => Reflect.get(actual, key) !== value)) throw new Error('新便签未能精确保存。')
+      if (!actual || !await assertRecordInScope(scope, 'notes', actual, { owner: 'work' }) || Object.entries(data).some(([key, value]) => Reflect.get(actual, key) !== value)) throw new SfProjectCopyError("/source_94a03e8c1a012e37bd3638ab", '新便签未能精确保存。')
       if (authority) await Dexie.Promise.resolve(authority.record(actual, transaction))
       return actual
     })
     writeRevision++
     const actual = await db.notes.get(created.id!)
-    if (!actual || actual.createdAt !== created.createdAt || !await assertRecordInScope(scope, 'notes', actual, { owner: 'work' }) || Object.entries(data).some(([key, value]) => Reflect.get(actual, key) !== value)) throw new Error('新便签尚未确认回读，请重新读取列表后核对，避免重复创建。')
+    if (!actual || actual.createdAt !== created.createdAt || !await assertRecordInScope(scope, 'notes', actual, { owner: 'work' }) || Object.entries(data).some(([key, value]) => Reflect.get(actual, key) !== value)) throw new SfProjectCopyError("/source_999c8f0200b546df8bfb7b5d", '新便签尚未确认回读，请重新读取列表后核对，避免重复创建。')
     if (!get().loadedScope || sameWork(get().loadedScope, scope)) set({ notes: sortWorkNotesV1([actual, ...get().notes.filter(note => note.id !== actual.id)]), loadedScope: scope })
     return actual.id!
   },
@@ -84,33 +85,33 @@ export const useNoteStore = create<NoteStore>((set, get) => ({
     const selected = (async () => {
       if (config?.scope) return resolveScopeLike(config.scope)
       const row = await db.notes.get(id)
-      if (!row) throw new Error('原便签已删除，输入已保留。')
+      if (!row) throw new SfProjectCopyError("/source_35da431c3007e0e99238aa84", '原便签已删除，输入已保留。')
       return resolveScopeLike(row.projectId)
     })()
     void selected.catch(() => undefined)
     return coordinatePendingEditV1({ key: `note:${id}`, persist: async () => {
       validatePatch(data)
       const scope = await selected, confirmation = config?.confirmation, authority = config?.authority
-      if (confirmation && Dexie.currentTransaction) throw new Error('便签保存确认需要独立提交。')
+      if (confirmation && Dexie.currentTransaction) throw new SfProjectCopyError("/source_260931b53638467fd13c0d4d", '便签保存确认需要独立提交。')
       const proof = confirmation ? recordTextSaveRequestV1('notes', id, data, config?.scope, confirmation) : undefined
       const saved = await db.transaction('rw', scopeTransactionTables(db.notes, db.chapters, ...(authority?.tables ?? [])), async transaction => {
         const table = transaction.table<Note, number>('notes'), current = await table.get(id)
         if (authority) await Dexie.Promise.resolve(authority.before(current, transaction))
-        if (!current || !await assertRecordInScope(scope, 'notes', current, { owner: 'work' })) throw new Error('原便签不存在或不属于当前作品，输入已保留。')
+        if (!current || !await assertRecordInScope(scope, 'notes', current, { owner: 'work' })) throw new SfProjectCopyError("/source_a56c5f861843f7c568860d39", '原便签不存在或不属于当前作品，输入已保留。')
         if (data.chapterId != null) {
           const chapter = await transaction.table('chapters').get(data.chapterId)
-          if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) throw new Error('便签关联章节不属于当前作品')
+          if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) throw new SfProjectCopyError("/source_86b7a9e24096a39afbad4eb6", '便签关联章节不属于当前作品')
         }
         if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(current, confirmation, transaction))
-        if (await db.notes.update.bind(table)(id, { ...data, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new Error('便签写入0行，输入已保留。')
+        if (await db.notes.update.bind(table)(id, { ...data, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new SfProjectCopyError("/source_ba00e58298d738dde53de4b1", '便签写入0行，输入已保留。')
         const actual = await table.get(id)
-        if (!actual || actual.createdAt !== current.createdAt || !await assertRecordInScope(scope, 'notes', actual, { owner: 'work' }) || Object.entries(data).some(([key, value]) => Reflect.get(actual, key) !== value)) throw new Error('便签精确保存校验失败，输入已保留。')
+        if (!actual || actual.createdAt !== current.createdAt || !await assertRecordInScope(scope, 'notes', actual, { owner: 'work' }) || Object.entries(data).some(([key, value]) => Reflect.get(actual, key) !== value)) throw new SfProjectCopyError("/source_c3b73931d05a1e3aa0a45975", '便签精确保存校验失败，输入已保留。')
         if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(actual, confirmation, proof.raw))
         if (authority) await Dexie.Promise.resolve(authority.record(actual, transaction))
         return actual
       })
       const revision = ++writeRevision, actual = await db.notes.get(id)
-      if (!actual || actual.createdAt !== saved.createdAt || !await assertRecordInScope(scope, 'notes', actual, { owner: 'work' }) || Object.entries(data).some(([key, value]) => Reflect.get(actual, key) !== value)) throw new Error('便签提交后尚未确认原文，输入已保留。')
+      if (!actual || actual.createdAt !== saved.createdAt || !await assertRecordInScope(scope, 'notes', actual, { owner: 'work' }) || Object.entries(data).some(([key, value]) => Reflect.get(actual, key) !== value)) throw new SfProjectCopyError("/source_e8006ad5052b8f0f6008ebea", '便签提交后尚未确认原文，输入已保留。')
       const ack = confirmation && proof ? await recordTextSaveAckV1(actual, confirmation, proof.raw) : undefined
       if (revision === writeRevision && sameWork(get().loadedScope, scope)) set({ notes: sortWorkNotesV1(get().notes.map(note => note.id === id ? actual : note)) })
       return ack
@@ -126,7 +127,7 @@ export const useNoteStore = create<NoteStore>((set, get) => ({
       const table = transaction.table<Note, number>('notes'), row = await table.get(id)
       if (authority) await Dexie.Promise.resolve(authority.before(row, transaction))
       if (!row) return false
-      if (!await assertRecordInScope(scope, 'notes', row, { owner: 'work' })) throw new Error('便签不属于当前作品。')
+      if (!await assertRecordInScope(scope, 'notes', row, { owner: 'work' })) throw new SfProjectCopyError("/source_cb64419cf869500586e000b8", '便签不属于当前作品。')
       await table.delete(id)
       if (await table.get(id)) throw new Error('便签未能删除。')
       if (authority) await Dexie.Promise.resolve(authority.record(row, transaction))
@@ -138,7 +139,7 @@ export const useNoteStore = create<NoteStore>((set, get) => ({
   },
   togglePin: async (id, explicitScope) => {
     const note = await db.notes.get(id)
-    if (!note) throw new Error('原便签已删除。')
+    if (!note) throw new SfProjectCopyError("/source_0597fc477df6f1e586cf7378", '原便签已删除。')
     await get().updateNote(id, { pinned: !note.pinned }, { scope: explicitScope })
   },
   getChapterNotes: chapterId => get().notes.filter(note => note.chapterId === chapterId),

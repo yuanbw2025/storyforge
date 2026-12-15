@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human read/review surface. Pending confirmations are process-local and cannot be imported or copied. */
 import type { FormalTtrpgCommandEnvelope } from './runtime-commands'
 type CommitAuthority = FormalTtrpgCommandEnvelope['assertCurrentCommit']
@@ -28,9 +31,9 @@ export async function prepareTtrpgOpenIdentityKnowledgeV1(input: TtrpgOpenIdenti
   request: TtrpgOpenIdentityKnowledgeRequestV1; submissionKey: string
 }): Promise<TtrpgOpenIdentityKnowledgeReviewV1> {
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: input.viewerKey } })
-  const request = parseTtrpgOpenIdentityKnowledgeRequestV1(input.request), submissionKey = p.key(input.submissionKey, 'identity review submission')
+  const request = parseTtrpgOpenIdentityKnowledgeRequestV1(input.request), submissionKey = p.key(input.submissionKey, new SfForwardedCopy3("/source_903e4f42001beb9f44f95a09",'identity review submission'))
   request.entityRefs.sort(); request.recipientActorKeys.sort()
-  const source = loaded.runtime.openRun!.knowledge.find(row => row.knowledgeKey === request.sourceKnowledgeKey) ?? p.fail('请先选择本人可读取的实际观察')
+  const source = loaded.runtime.openRun!.knowledge.find(row => row.knowledgeKey === request.sourceKnowledgeKey) ?? p.fail(new SfForwardedCopy("/source_e67359b7b8074a8d328b862d",'请先选择本人可读取的实际观察'))
   const knowledge = createTtrpgOpenIdentityKnowledgeV1({ runtime: loaded.runtime, runtimeSourceHash: loaded.session.runtimeSourceHash, viewerKey: input.viewerKey, request,
     acquisitionRef: { sessionKey: loaded.runtime.sessionKey, sequence: loaded.state.lastSequence + 1 },
     knowledgeKey: await ttrpgOpenScopedKeyV1(loaded.runtime.sessionKey, 'identity-grant', [input.viewerKey, submissionKey]), sourceKnowledgeHash: await hash(source),
@@ -48,9 +51,9 @@ export async function prepareTtrpgOpenIdentityKnowledgeV1(input: TtrpgOpenIdenti
 export async function confirmTtrpgOpenIdentityKnowledgeReviewV1(input: TtrpgOpenIdentityKnowledgeDeskInputV1 & {
   review: TtrpgOpenIdentityKnowledgeReviewV1; decision: 'confirm-these-identities-and-recipients'
 }, assertCurrentCommit?: CommitAuthority) {
-  p.literal(input.decision, 'confirm-these-identities-and-recipients', 'identity explicit confirmation')
+  p.literal(input.decision, 'confirm-these-identities-and-recipients', new SfForwardedCopy2("/source_a34d70eb4b548e3a6008ea79",'identity explicit confirmation'))
   const saved = reviews.get(input.review)
-  if (!saved || saved.body !== stable(input.review) || stable(saved.input) !== stable({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey })) p.fail('请在本人页面重新核对身份与接收者；复制或刷新不恢复待确认权限')
+  if (!saved || saved.body !== stable(input.review) || stable(saved.input) !== stable({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey })) p.fail(new SfForwardedCopy("/source_124ae64479e5097b463d36e4",'请在本人页面重新核对身份与接收者；复制或刷新不恢复待确认权限'))
   return confirmTtrpgOpenIdentityKnowledgeV1({ assertCurrentCommit, sessionId: input.sessionId, viewerKey: input.viewerKey, request: saved.request, submissionKey: saved.submissionKey,
     confirmationHash: saved.confirmationHash, baseSequence: saved.sequence, baseStateHash: saved.stateHash, commandId: 'identity.explicit.confirmation' })
 }

@@ -1,169 +1,284 @@
-# StoryForge · 故事熔炉
+<!-- Generated from README.md and i18n/translations.json; do not edit this language file directly. -->
+<a id="storyforge-·-故事熔炉"></a>
 
-**Write stories. Step inside them.**
+<p align="center">
+  <img src="./public/brand/storyforge-icon.png" alt="StoryForge logo" width="80" />
+</p>
+
+<h1 align="center">StoryForge · The Story Forge</h1>
+
+<p align="center"><strong>Write the story, then step into it.</strong></p>
 
 <!-- readme-languages:start -->
-[简体中文](./README.md) · [English](./README.en.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Italiano](./README.it.md) · [Español](./README.es.md) · [Português](./README.pt.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
+[Simplified Chinese](./README.md) · [English](./README.en.md) · [French](./README.fr.md) · [German](./README.de.md) · [Italian](./README.it.md) · [Spanish](./README.es.md) · [Portuguese](./README.pt.md) · [Japanese](./README.ja.md) · [Korean](./README.ko.md)
 <!-- readme-languages:end -->
 
-**Chinese tutorials & community:** [Bilibili video](https://www.bilibili.com/video/BV1q37j6QExh/) · [Zhihu introduction](https://zhuanlan.zhihu.com/p/2038714210188780594) · **QQ group: 1082374587** · [More community links](#community-and-contributing)
+**Tutorials and community:** [Bilibili video tutorial](https://www.bilibili.com/video/BV1q37j6QExh/) · [Zhihu column](https://zhuanlan.zhihu.com/p/2038714210188780594) · **QQ discussion group: 1082374587** · [More ways to get in touch](#section-b87573b8d1fb68c0)
 
-[Start creating](#quick-start) · [Try Fog Harbor](#try-an-original-story) · [Explore the architecture](#shared-execution-and-data-architecture)
+<p align="center">An open-source, local-first AI tool for creating and experiencing stories. Write long and short fiction and adapt it into screenplays, comics, and material for motion comics. Combine plugins to build your own tools, derive new worlds, and create interactive experiences such as tabletop role-playing sessions.</p>
 
-StoryForge is an open-source, local-first AI narrative creation and experience toolkit. Write long or short fiction, adapt a novel into a screenplay or comic, build reusable worlds, and explore character interaction and playable stories. You choose the workflow and approve AI candidates before they become part of your work.
+<p align="center">
+  <a href="https://storyforge-lab.com/">Official website</a> ·
+  <a href="https://docs.storyforge-lab.com/en/">Official knowledge base</a> ·
+  <a href="https://github.com/yuanbw2025/storyforge/releases/latest">Download the latest release</a> ·
+  <a href="#section-334c20e1a48091b9">Start creating</a> ·
+  <a href="#section-44af4a889131bb95">Experience “Mist Harbor”</a> ·
+  <a href="#section-28fbf09dfe7c9c53">View the technical architecture</a>
+</p>
 
-> Long fiction, short fiction, screenplays, comics, motion-drama preproduction, and the world engine have released entries. Nodes and interactive products are previews. This README is available in nine languages; this does not imply matching coverage in the interface or linked documents. Screenshots and many guides are in Chinese.
+<p align="center">
+  <a href="https://github.com/yuanbw2025/storyforge/stargazers"><img src="https://img.shields.io/github/stars/yuanbw2025/storyforge?style=flat" alt="GitHub Stars" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Local--first-IndexedDB-967453" alt="Local-first with IndexedDB" />
+  <img src="https://img.shields.io/badge/AI-API_or_Local_Codex-32776B" alt="Model API of your choice or local Codex" />
+</p>
 
+> Long fiction, short fiction, screenplays, comics, comic drama assets, and the world engine have standard entry points; nodes and interactive products are available in preview. The README is available in nine languages. Check the interface and linked documentation directly to see which languages they cover.
 
-**Run without a development setup:** [Download the latest portable release](https://github.com/yuanbw2025/storyforge/releases/latest). Extract the ZIP for Windows x64, Apple Silicon/Intel Mac or Linux x64 and launch `Start-StoryForge`. The built app, media and Node.js runtime are included; no npm installation is required. AI requires your own provider, and preview products keep their maturity labels. [Installation guide](https://docs.storyforge-lab.com/en/getting-started/install).
+<a id="section-5114455606b969cc"></a>
+<a id="first-time-here-choose-a-download-method-and-let-a-local-ai-help"></a>
 
-## First time here? Choose a download method and let a local AI help
+## First time here? Choose a download method, then let your local AI help you install
 
-**Choose the way you want to use StoryForge.**
+**StoryForge offers two ways to use it. Choose the one that suits your needs:**
 
-- **Installer or portable package** — download the matching program from the official Release, then install or extract it.
-- **Source code through Git** — convenient for keeping up with updates, reading code, fixing problems or developing features.
+- **Download the client or portable package**: Download the program for your device from the official Release, then install or extract it before use.
+- **Download the source code via Git**: This makes it easy to keep up with project updates and is also useful if you want to inspect the code, fix issues yourself, or develop new features.
 
-A desktop AI Agent such as ByteDance Trae, Tencent WorkBuddy, Alibaba Tongyi Lingma or Google Antigravity can help with installation. For routine installation, checking the app and basic troubleshooting, start with a free version or free allowance. **Fill in your device and folder details, then copy the appropriate prompt below.**
+If you’re not sure how to install it, you can use a desktop AI agent such as ByteDance’s Trae, Tencent’s WorkBuddy, Alibaba’s Tongyi Lingma, or Google Antigravity. For routine installation, checking how things are running, and basic troubleshooting, you can start with a free version or a free usage allowance.
 
-### Option 1 — Clone the repository with Git
+**Choose the appropriate prompt below, fill in your device and folder details, then copy it to the agent.**
 
-> I want to **download the StoryForge source through Git and run it locally**. The repository is https://github.com/yuanbw2025/storyforge and the destination is “[enter your folder path]”. Check my environment, install Git as needed, read the README and development instructions, install the required runtime and dependencies, start the project, and tell me where to open it. **Inspect existing files first and preserve my works, configuration and local changes.** Tell me how to update the project afterward.
+<a id="section-b963b2df79cf0cc2"></a>
+<a id="option-1-—-clone-the-repository-with-git"></a>
 
-### Option 2 — Download an official Release package
+### Method 1: Download the project repository with Git
 
-> I want to **download a packaged StoryForge application from the official Release** for “[Windows, macOS, Linux or Android]” into “[folder path]”. The release page is https://github.com/yuanbw2025/storyforge/releases/latest . Check the latest formal stable release, select the installer or portable package for the target system and processor architecture, verify the supplied checksums, and help me install or extract and launch it. For a phone package, explain how to transfer and install it on the phone. **If StoryForge is already installed, help me back up my works and configuration before updating according to the official instructions.** Explain the available choices if there is no matching package.
+> I want to **download the StoryForge source code with Git and run it locally**. The project repository is https://github.com/yuanbw2025/storyforge and the destination is “enter the path to the folder you created”. Please check my local environment first, install Git if needed, read the project README and development instructions, set up the required runtime and dependencies, start the project, and tell me where to open it. **Check existing files before making any changes, and preserve my works, settings, and local changes.** When you’re done, tell me how to update the project in the future.
 
-**Guides, the knowledge base, and feedback for bugs, feature requests and documentation issues are available in the [official knowledge base](https://docs.storyforge-lab.com/en/).**
+<a id="section-0c41214cbdceab41"></a>
+<a id="option-2-—-download-an-official-release-package"></a>
 
-**Star the repository in the upper-right corner to find it again and follow updates.**
+### Method 2: Download the official release installer or portable package
+
+> I’d like to **download the packaged StoryForge application from an official release** to use on “enter Windows, macOS, Linux, or Android”. The download location is “enter folder path”. The official release page is https://github.com/yuanbw2025/storyforge/releases/latest . Confirm which release is the latest official stable version and choose an installer or portable package that matches the target device’s operating system and processor architecture. After downloading it, verify it against the official verification information and help me install it or extract and launch it. If the package is for a phone, tell me how to transfer it to the phone and install it. **If I already have StoryForge, first guide me through backing up my works and settings, then update it according to the official instructions.** If there’s no package compatible with my device, explain the available options.
+
+**User guide, project knowledge base, and where to report bugs, suggest features, or flag documentation issues:**
+
+[Official StoryForge knowledge base](https://docs.storyforge-lab.com/en/)
+
+**Feel free to click Star in the upper-right corner of the repository to bookmark the project, so you can easily find it later, follow it, and get updates.**
 
 ---
 
-## Important — Use local agents (such as ByteDance’s Trae or Tencent’s WorkBuddy; download from their official websites and sign in to receive a free allowance) to investigate problems and submit feedback
+<a id="section-46b6ede200b47127"></a>
+<a id="important-—-use-local-agents-such-as-bytedance-s-trae-or-tencent-s-workbuddy-download-from-their-official-websites-and-sign-in-to-receive-a-free-allowance-to-investigate-problems-and-submit-feedback"></a>
 
-StoryForge is still in development and **developed and maintained by one person**. With many features, bugs can occur. Feedback is welcome.
+## Important: The project is still in development. Use a local agent to troubleshoot issues and submit feedback. Examples include ByteDance’s Trae and Tencent’s WorkBuddy; download either from its official website and sign in for a free quota.
 
-**A local desktop Agent can help whether you run the Git source or a downloaded client.** If a chapter fails to open, generation or saving fails, or the app exits, ask it to inspect the error and available diagnostics, organize the evidence and submit a bug report directly. **Copy this prompt and describe the problem.**
+StoryForge is still in development and is **developed and maintained by one person**. It has quite a few features, so you’re bound to run into bugs. Bug reports are welcome.
 
-> My StoryForge has a problem: “[describe what happened]”. Check the current version, error messages and relevant diagnostics. Organize reproduction steps, expected and actual results, and relevant logs, then **submit a bug report directly through the project's official feedback entry**. Add evidence to an existing report if the same issue already exists. Remove API keys, account details and private manuscripts before submission, then give me the feedback ID or link. **Preserve my works, configuration and local changes, continue investigating, and propose a repair.**
+**Whether you run StoryForge via Git or use the downloaded client, the local desktop agent can help troubleshoot.** If a chapter won’t open, generation fails, saving behaves unexpectedly, or the app quits, ask the agent to check error messages and available diagnostics, then organize the findings and submit a bug report directly.
 
-The Agent can investigate, organize and submit the report together, giving the maintainer the version, steps and errors needed to address it. For a simple problem, it can also help you repair it while you continue using the app and wait for updates. **Back up before data operations and preserve original files and your works before editing.**
+**Copy the passage below to the agent and fill in what you observed:**
 
-You can also use a local Agent to build features on this project, create your own project, or contribute improvements to StoryForge through a PR.
+> Something went wrong with my StoryForge: “Describe what you’re experiencing.” Please check the current version, the error message, and any relevant diagnostic information. Gather the steps to reproduce the issue, the expected and actual results, and any relevant logs, then **submit a bug report directly through the project’s official feedback channel**. If the same issue has already been reported, add the details to the existing ticket. Remove API keys, account information, and private manuscripts before submitting, then give me the report number or link. **Keep my works, configuration, and local changes intact, and continue investigating to propose a fix.**
+
+The agent can investigate the issue, organize the findings and submit feedback in one go. The version, reproduction steps and error information also help maintainers address the issue faster.
+
+If the issue is fairly simple, you can also ask your local agent to help fix it and keep using the app while you wait for future updates. **Back up your data before processing it, and keep the original files and your own work before making changes.**
+
+If you’d like to develop new features, you’re welcome to use a local agent to build on this project, turn it into a project of your own, or contribute improvements to StoryForge through a PR.
 
 ---
 
-## Official website, preview, and knowledge base
+<a id="section-645c5aebee859beb"></a>
+<a id="official-website-preview-and-knowledge-base"></a>
 
-Start with the website overview, explore the real interface in the isolated preview, then download the source and follow the knowledge base for full creation.
+## Official website, product trial, and official knowledge base
 
-| Entry | Purpose |
+If you’re new to the project, start with the overview on the official website. To see the actual interface, visit the standalone demo page. When you’re ready to start creating, download the latest portable version and configure it using the knowledge base.
+
+| Link | What you can do |
 |---|---|
-| [Website](https://storyforge-lab.com/) | Project introduction, product overview, community Workshop, and contact information |
-| [Project preview](https://storyforge-lab.com/storyforge/) | Browse real screens and examples, create trial copies, and edit manually; API settings, AI generation, and external services are disabled |
-| [Community Workshop](https://storyforge-lab.com/workshop) | Discover plugins and content packs, review authors and dependencies, and download for local import |
-| [Official knowledge base](https://docs.storyforge-lab.com/en/) | Installation, quick start, product workflows, model setup, backups, Prompt methods, plugin development, and troubleshooting |
-| [Updates and development status](https://docs.storyforge-lab.com/en/updates/changelog) | Mainline user changes, unmerged development, and historical review evidence |
+| [Official website](https://storyforge-lab.com/) | Learn about the project and product, visit the Community Workshop, and find contact information |
+| [Project demo](https://storyforge-lab.com/storyforge/) | Explore the actual interface, read examples, and create and manually edit a demo copy; API configuration, AI generation, and external services are disabled |
+| [Community Workshop](https://storyforge-lab.com/workshop) | Discover community plugins and content packs, check their authors, dependencies, and capabilities, then download and import them into the local app |
+| [Official knowledge base](https://docs.storyforge-lab.com/en/) | Find installation instructions, a five-minute quick start, guides to using the product, model configuration, backup and recovery, prompt techniques, plugin development, and troubleshooting |
+| [Updates and development status](https://docs.storyforge-lab.com/en/updates/changelog) | View user-facing changes on the main branch, unmerged development work, and historical verification evidence separately |
 
 [Development status](https://docs.storyforge-lab.com/en/updates/development-status) · [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases)
 
-The knowledge base is available in Chinese and English. Preview data uses separate browser storage; manuscripts do not automatically move between the preview, the full local app, domains, or ports. Releases are fixed snapshots; mainline capabilities, app deployment, and documentation publication are separate states.
+The knowledge base is currently available in Chinese and English. The trial version uses separate browser storage; it does not automatically share manuscripts with the full local version or with other domains or ports. Older releases are fixed historical versions. Check the main branch’s features, the app deployment, and the knowledge base publication separately.
 
-## Recent capabilities and how to use them
+<a id="section-01955288eac37256"></a>
+<a id="recent-capabilities-and-how-to-use-them"></a>
 
-Reviewed against remote main on October 13, 2026. Long fiction, short fiction, screenplays, comics, motion-drama materials, and the world engine have released entries. Nodes and interactive products remain previews; plugin API 1 / SDK 0.1 is a developer preview.
+## Recent features and how to use them
 
-### Motion-drama preproduction: story to shot packages
+The following was checked against remote main on 2026-10-13. Long fiction, short fiction, screenplay, comics, motion comic assets, and the world engine offer production entry points. Nodes and interactive products remain in preview, and plugin API 1 / SDK 0.1 are in developer preview.
 
-Start from an idea or novel and develop a series bible, episode plans, character/costume/location/prop/sound materials, episode scripts, storyboards, and reference frames. Image and motion prompts are separate. Review continuity, rights, and target-tool constraints, then export Seedance, Runway, LTX, or generic adapter packages. Materials and deliveries retain versions; revisions require checking affected shots. Video generation, editing, mixing, and final production happen in external tools. Packages do not guarantee every current third-party plan supports all options.
+<a id="section-3f2180ec270ff361"></a>
+<a id="motion-drama-preproduction-story-to-shot-packages"></a>
 
-[Usage guide](https://docs.storyforge-lab.com/en/features/motion-drama)
+### Motion comic preproduction: from story to shot-by-shot delivery package
 
-### Plugins and Workshop: tools chosen per work
+Start in “Motion Comic Assets” with a single sentence or a novel as source material. Build out a series bible, episode plans, assets for characters, costumes, scenes, props, and sound, then develop each episode’s beats and screenplay, along with storyboards and reference frames. Visual and motion prompts are maintained separately. Quality review checks continuity, asset rights, and the constraints of the target tool before generating an adapter package for Seedance, Runway, LTX, or general-purpose tools. Assets and deliverables retain their versions, and affected shots are checked after revisions. Delivery stops before external video generation. Video generation, editing, dubbing, audio mixing, and final video production must be completed in downstream tools. Adapter packages do not guarantee that current third-party plans support every capability.
 
-Install functional plugins, code-free content packs, or bundles with locked dependencies; enable them per work or world. Twelve reference packs cover notes, cards, calendars, timelines, story boards, node flows, AI tasks, and external tools. Dedicated replacement interfaces currently cover world history and story progression. Explicitly enable the developer preview at `/workshop/discover`, create a separate trial work/world, and confirm trust before enabling. Disabling or uninstalling retains plugin data. Developers can check and pack `.sfplugin` files with the public SDK or use the documented AI instructions and Skill kit. Native UI plugins run on the same origin: trust their authors and code; capability declarations are not a malicious-code sandbox. The public Workshop and local installation manager have distinct roles.
+[Detailed user guide](https://docs.storyforge-lab.com/en/features/motion-drama)
 
-[Usage guide](https://docs.storyforge-lab.com/en/workshop/)
+<a id="section-3946a5a61771d2ee"></a>
+<a id="plugins-and-workshop-tools-chosen-per-work"></a>
 
-### Node preview: connect, revise, and recover
+### Plugins and Workshop: Combine tools for each work
 
-Add or search nodes on the canvas, drag from either input or output ports, select compatible nodes, and reconnect links. Select built-in or personal Prompt templates, bind variables, and attach temperature, output-token, or candidate-count controls. Edits stay with the graph instead of changing the global template. Run to a node processes only its required upstream path. Saved candidate edits and versions use the same longform adoption chain where permitted. Recover saved results after refresh; continuing generation is a separate action. Complete cross-mode acceptance remains ongoing.
+Installable feature plugins, no-code content packs, and bundles with locked dependencies can be enabled per work or world. Twelve reference packs showcase notes, cards, calendars, timelines, plot boards, node-based workflows, custom AI, and external tools. The first dedicated replacement interfaces are for world history and story progression.
 
-[Usage guide](https://docs.storyforge-lab.com/en/features/nodes)
+After opening `/workshop/discover` in the app and explicitly enabling the developer preview, you can first create a standalone work or world to try it out, then confirm that you trust the plugin and want to install it. Disabling or uninstalling the plugin retains its data. Reinstalling the corresponding version restores its dedicated interactions.
 
-### Local Codex and task-specific model configuration
+Developers can use the public SDK to check and package `.sfplugin` files, or give their own AI the instructions and skill materials from the knowledge base to write the plugin. Native UI plugins run on the same origin, so you must trust both the author and the code. A capability declaration is not a sandbox for malicious code. The Workshop on the official website and local installation management in the app serve different purposes.
 
-Alongside cloud APIs and local compatible services such as Ollama or LM Studio, local execution can reuse a signed-in ChatGPT account through Codex app-server. Detect the login, select available models, and assign task presets without entering an API key for this channel. It supports text and structured output, not a purely static hosted app; images, audio, and embeddings need separate configuration. Subscription limits and model permissions apply. Recent-request records help after disconnection; unknown outcomes are not automatically resent or switched to another paid API.
+[Detailed user guide](https://docs.storyforge-lab.com/en/workshop/)
 
-[Usage guide](https://docs.storyforge-lab.com/en/getting-started/model-config)
+<a id="section-a9132ce257411938"></a>
+<a id="node-preview-connect-revise-and-recover"></a>
 
-## Technical characteristics: what each layer does
+### Node preview: Break down, connect, revise, and restore
 
-| Technology or design | Implementation and value |
+Add a node by clicking or dragging it from the node library, or search on the canvas to create one. Drag a connection from an input or output port, select a compatible node, and reconnect after disconnecting. In a generation node, you can choose a built-in or custom prompt template, bind variables, add requirements, and adjust settings such as temperature, output tokens, and candidate count.
+
+Template adjustments are saved with the current graph and do not change the global template. “Run to this node” processes only the target and the necessary upstream nodes; other branches can remain drafts. Once candidate edits and version selections are saved, authorized official nodes write changes back through the same long fiction adoption chain. After refreshing, you can restore saved results first, but continuing generation still requires a separate action. Full cross-mode acceptance testing is ongoing.
+
+[Detailed user guide](https://docs.storyforge-lab.com/en/features/nodes)
+
+<a id="section-2b8268254e27fd65"></a>
+<a id="local-codex-and-task-specific-model-configuration"></a>
+
+### Local Codex and multi-model task configuration
+
+In addition to cloud APIs and compatible services such as Ollama and LM Studio, the local version can use Codex app-server to connect to a ChatGPT account you’re already signed in to. In Settings, you can check your sign-in status, select from the models actually available to you, and assign task presets without entering an API key for this connection. This connection supports only text and structured output and is unavailable in the purely static online version. Images, audio, and embeddings still require separate configuration. Your subscription is subject to model access and usage limits; it does not mean free, unlimited use. After a disconnection, you can check recent requests. Requests with an unknown outcome are not automatically resent, and the app does not automatically switch to another paid API.
+
+[Detailed user guide](https://docs.storyforge-lab.com/en/getting-started/model-config)
+
+<a id="section-ffaac3a963f605b8"></a>
+<a id="technical-characteristics-what-each-layer-does"></a>
+
+## Technical highlights: What problem does each layer solve?
+
+| Technology and design | Implementation and benefits |
 |---|---|
-| React + TypeScript + Vite | Product interfaces, explicit domain types, and separate builds; Zustand manages interaction state, TipTap edits prose, and Three.js renders built-in 3D scenes |
-| Dexie / IndexedDB and lifecycle | Works and saves remain in browser storage; PROJECT_TABLES governs backup, import, deletion, migration, and reference remapping; prose export differs from a full backup |
-| Traceable context and adoption | CONTEXT_SOURCES + assembleContext() register reads; Context Gateway retrieves sources on demand; FIELD_REGISTRY + AdoptionSchema + adopt() govern official writes |
-| Durable Harness and version checks | Skills, Run Contracts, events, checkpoints, candidates, and receipts link task inputs to results; scope/version checks protect adoption and persisted candidates support recovery |
-| Independent products and frozen worlds | Work owns creative content; worlds seal versioned semantics; downstream products read their own SourcePlan and own media, releases, and saves rather than rewriting the source novel |
+| React + TypeScript + Vite | Product UI, explicit domain types, and independent builds; Zustand manages interaction state, TipTap supports body text editing, and Three.js powers the built-in 3D scenes |
+| Dexie and IndexedDB with data lifecycle management | Works and save data are stored locally in the browser; PROJECT_TABLES standardizes table backup, import, deletion, migration, and reference remapping, with distinct roles for body text exports and full backups |
+| Traceable context and adoption | CONTEXT_SOURCES and assembleContext() register read access; the context gateway retrieves material on demand and retains its sources; FIELD_REGISTRY, AdoptionSchema, and adopt() constrain formal writeback |
+| Durable execution framework and version protection | Skills, run contracts, events, checkpoints, candidates, and receipts connect the inputs and results of a single task; scope and version are checked before adoption, and saved candidates can be recovered |
+| Independent products and frozen worlds | The work record owns the work’s content; sealing a world captures semantics that can be versioned. Derived products read according to their own SourcePlan and independently own their media assets, releases, and save data, so a play session cannot rewrite the original work |
 
-See the architecture and evidence below for implementation boundaries. Engineering checks preserve evidence and state; literary quality, character performance, and provider capabilities still require author judgment.
+For the source code entry points and boundaries, see the architecture, product catalog, and regression evidence below. Engineering constraints help preserve the basis for decisions and restore state, but the author still needs to judge the literary effect, character portrayal, and capabilities of third-party models.
 
-**Further reading:** [Motion-drama guide](https://docs.storyforge-lab.com/en/features/motion-drama) · [Workshop installation and development](https://docs.storyforge-lab.com/en/workshop/) · [Node guide](https://docs.storyforge-lab.com/en/features/nodes) · [Model configuration](https://docs.storyforge-lab.com/en/getting-started/model-config) · [Backup and recovery](https://docs.storyforge-lab.com/en/guides/backup-restore) · [Prompt methods](https://docs.storyforge-lab.com/en/prompts/) · [Feedback and support](https://docs.storyforge-lab.com/en/feedback/)
+**Further reading:** [Motion Drama guide](https://docs.storyforge-lab.com/en/features/motion-drama) · [Workshop installation and development](https://docs.storyforge-lab.com/en/workshop/) · [Node guide](https://docs.storyforge-lab.com/en/features/nodes) · [Model configuration](https://docs.storyforge-lab.com/en/getting-started/model-config) · [Backup and restore](https://docs.storyforge-lab.com/en/guides/backup-restore) · [Prompts and creative methods](https://docs.storyforge-lab.com/en/prompts/) · [Feedback and support](https://docs.storyforge-lab.com/en/feedback/)
 
-## Try an original story
+<a id="section-44af4a889131bb95"></a>
+<a id="try-an-original-story"></a>
 
-### Fog Harbor: The Last Light — community TTRPG preview
+## Try a story first
 
-Investigate an old shipwreck with two AI companions, protect your character's secrets and decide how tonight's ships will return. An AI KP hosts the adventure using original 2d6 rules, with seven scenes, six clues and three endings.
+<a id="section-1a5858f95f233788"></a>
 
-![Fog Harbor adventure entry](./docs/assets/readme/ttrpg-current.png)
+### Fog Harbor: Bells of the Lost Tide · A built-in work that requires no API
 
-The game bundle ships with the repository. Configure your own model API to begin; the screenshot shows the actual adventure entry.
+After starting the project, click **Mist Harbor: Bells of the Lost Tide** on the home page or open `/storyforge/play/mist-harbor` on the local site. Choose visual novel or text adventure, then click “Start Story” to play. No model API is required.
 
-**Play loop:** propose an action → resolve rules → read the KP response → inspect clues → save and continue.
+Restored from the original showcase story, this edition includes 18 narrative nodes, 158 beats, three endings, and 17 original assets spanning backgrounds, character sprites, and CG illustrations. In the text adventure, you can look around, talk, and gather evidence. In the visual novel, you can read line by line, choose branches, and save your progress on the stage. Starting for the first time creates a separate Fog Harbor world and product release without changing any existing projects. “Continue Playing” resumes your progress; “Start Over” creates a separate save. A full project backup includes the screenplay, product media assets, and saves.
 
-[Setup and model configuration](#quick-start) · [Player guide](./examples/ttrpg/README.md) · [Production/playthrough evidence](./examples/ttrpg/fog-harbor/production-status.md)
+This is a prewritten work included with the app. It has no model-generated dialogue at runtime and no voice acting. It does not mean the general-purpose text game generation feature is complete. From the work’s page, you can open the world workspace to view the original manuscript. Changes to the manuscript do not automatically update the published game.
+
+<a id="section-c6a10ce14a2aa84f"></a>
+<a id="fog-harbor-the-last-light-—-community-ttrpg-preview"></a>
+
+### Fog Harbor: The Last Light · Community preview of an original tabletop RPG
+
+> Tonight’s homeward voyage, the truth from ten years ago. The last tide lantern is about to go out. You and your companions must investigate an old shipwreck and choose a way forward for those sailing home tonight.
+
+![Tabletop adventures page: where to start Fog Harbor: The Last Light](./website-docs/public/assets/current/en/ttrpg-current.png)
+
+With an AI Keeper running the game, you and your companions investigate an old shipwreck, look for clues, and decide how it ends. The game package comes with the repository. Configure your own model API to get started. The image above shows where to launch the playable demo.
+
+**How play works:** Propose an action → resolve it using the rules → receive the Keeper’s response → review the clues → save and continue.
+
+[Running the app and configuring models](#section-334c20e1a48091b9) · [Player guide](./examples/ttrpg/README.md) · [Actual production and playtest notes](./examples/ttrpg/fog-harbor/production-status.md)
 
 <details>
-<summary>How to play and current scope</summary>
+<summary>How to play and what’s currently available</summary>
 
-Run current `main`, open **TTRPG** (`跑团`) and choose the adventure below the production section. The standalone route `/storyforge/play` also works. The game bundle, cover and included media ship with the repository. Configure your model API, choose a character and start.
+- **Run by an AI Keeper**: play solo with two AI companions, or pass the same device between multiple players.
+- Original **2d6 rules** with investigations, clues, character secrets, and ending choices that come at a cost.
+- 7 scenes, 6 clues, and 3 endings. Pause, refresh and resume, or load a checkpoint.
+- The game package, cover, and bundled media are already in the repository. No need to look for another module.
 
-Play solo with AI companions or use same-device handoff. Progress is local, with resume and checkpoints. Public online multiplayer is not deployed, and same-device secrets are not protected from the device owner. Read the [player guide](./examples/ttrpg/README.md) and [production/playthrough evidence](./examples/ttrpg/fog-harbor/production-status.md).
+**Getting started:** Run the latest main branch → “Tabletop RPG” on the home page → “Tabletop RPG works” below → “Start a new adventure”. You can also open `/storyforge/play` on this site. Configure your own model API, then choose your character and how you want to participate to get started.
+
+This work is a local community preview. Public online multiplayer has not yet been deployed. Passing play between people on the same device does not protect secrets from the device owner either. See the [player guide](./examples/ttrpg/README.md) and the [record of actual production and playtesting](./examples/ttrpg/fog-harbor/production-status.md) for details.
 
 </details>
 
-### Three 3D narrative games in Text open world
+<a id="section-1a0d2bc408a8322a"></a>
+<a id="three-3d-narrative-games-in-text-open-world"></a>
 
-Run a current `main` checkout and open **Text open world → Built-in narrative games (内置叙事游戏)**. These three games have no homepage cards. No API, extra model, or external game engine is required.
+### Three 3D narrative games · Experience them in a text-based open world
 
-| Game | Content | Local path |
+After launching the latest source from `main`, go to **Text-Based Open World → Built-In Narrative Games**. No API, additional model, or external game engine is required. The home page does not show cards for these three games.
+
+| Work | Content | Local path |
 |---|---|---|
-| Tidemark: Between Two Bells (潮痕：两声之间) | A 4–5 minute story with investigation, tools, a sequenced sluice puzzle, and two rescue routes/endings | `/storyforge/play/tidemark-echo` |
-| Tidemark: The Last Lamp (潮痕：最后一盏灯) | Ten chapters of coastal fantasy; over 30,000 Chinese characters of main story, over 500 distinct dialogue lines, four endings | `/storyforge/play/tidemark` |
-| Aphelion: Dock Seven (远日点：第七码头) | Ten chapters of space science fiction, equipment puzzles, side routes, four endings; the same long-story content minimums | `/storyforge/play/aphelion` |
+| Tidemark: Between Two Sounds | About 4–5 minutes; investigation, tools, opening the gates in order, two rescue routes, and an ending | `/storyforge/play/tidemark-echo` |
+| Tidemark: The Last Light | Ten chapters of coastal fantasy, a main storyline of at least 30,000 Chinese characters, at least 500 distinct lines of dialogue, and four endings | `/storyforge/play/tidemark` |
+| Aphelion: Dock Seven | Ten chapters of deep-space science fiction, equipment puzzles, side stories, and four endings; also meets the minimum content requirement for a long-form work | `/storyforge/play/aphelion` |
 
-Start with Between Two Bells. Use WASD/arrow keys or click-to-move, and E to interact; phones have on-screen controls. Settings include text exploration, lighter graphics, and reading modes. An explicit first start prepares independent world and game releases. Saves stay in your browser; new journeys and checkpoint branches retain previous saves, and full project backups can restore progress. Installing npm dependencies requires a connection; the main stories work offline once loaded.
+We recommend starting with “Between Two Sounds.” On desktop, use WASD, the arrow keys, or click to move; press E to interact with what’s nearby. On mobile, use the on-screen buttons. Settings offer text-based exploration, lightweight graphics, and reading options. The first time you explicitly start, a separate world version and game release will be prepared. Progress is saved in the current browser. New journeys and checkpoint branches keep the original save intact, and a full project backup can restore game progress. Installing npm dependencies requires an internet connection. Once loading is complete, you can play the main storyline offline.
 
-The games use frozen scripts without free-form AI dialogue or voice acting, and do not establish completion of general game-generation capabilities. Older Release archives do not automatically receive them; choose a `main` checkout containing this update or a later Release.
+All three works use frozen scripts, with no free-form AI chat or character voice acting. This does not mean that all general-purpose game production capabilities are complete. Older release archives will not automatically receive this content. We recommend downloading the [latest portable version](https://github.com/yuanbw2025/storyforge/releases/latest); you can also run the latest `main`.
 
-## Why StoryForge
+<a id="section-905473a352159370"></a>
+<a id="why-storyforge"></a>
 
-- **Traceable long-form memory.** Original text, facts, summaries and retrieval help recover earlier clues; confirmed chapter changes feed later writing. [Long fiction](#long-fiction-and-nodes)
-- **Dedicated production workflows.** Short fiction has length and completion gates; screenplays retain adaptation evidence; comics separate panels, images and lettering. [Creation products](#short-fiction-screenplays-and-comics)
-- **Author control over AI output.** Formal authoring produces candidates for approval. Harness adds revision protection, execution evidence and recovery. [Architecture and regression evidence](#shared-execution-and-data-architecture)
+## Why choose StoryForge
 
-[Quick start](#quick-start) · [Choose a product](#choose-your-starting-point) · [First session](#your-first-writing-session) · [Worlds and experiences](#worlds-and-interactive-products) · [Models and privacy](#models-storage-and-privacy) · [Community](#community-and-contributing)
+- **Long fiction has a traceable memory.** Original text, facts, summaries, and on-demand retrieval help you rediscover early foreshadowing. Post-chapter organization brings confirmed changes into subsequent writing. [Learn about long fiction](#section-6c687a867b51f1f4)
+- **Each type of work has a dedicated production workflow.** Short fiction has length and finished-draft checks, screenplays retain the basis for adaptation, and comics manage panels, artwork, and lettering separately. [Explore standalone authoring products](#section-0fdaff4e29d42c06)
+- **You control AI generation.** The formal authoring workflow first produces candidates and writes them back only after the author confirms them. Harness provides version protection, execution evidence, and recovery mechanisms. [See the architecture and test evidence](#section-28fbf09dfe7c9c53)
+
+**On this page:** [Quick start](#section-334c20e1a48091b9) · [Choose a product](#section-e66f1d8f253abd43) · [Your first creation](#section-8672f5bebf7c9963) · [Long fiction and nodes](#section-6c687a867b51f1f4) · [Short screenplays and comics](#section-0fdaff4e29d42c06) · [Worlds and interactive experiences](#section-584ea2621d0d15bb) · [Harness](#section-28fbf09dfe7c9c53) · [Models and costs](#section-b3344a94fa0a17e0) · [Backups and privacy](#section-b6e483e47b929ed0) · [Community and support](#section-b87573b8d1fb68c0)
+
+<a id="section-334c20e1a48091b9"></a>
+<a id="quick-start"></a>
 
 ## Quick start
 
-> This introduction describes `main`, checked on October 13, 2026. Long-form writing, short fiction, screenplay adaptation, comic adaptation, motion-drama preproduction, and the world engine have released product entries. Nodes and interactive products are previews. Historical GitHub Releases do not include subsequent changes; the hosted site may lag behind `main`. Use current source for the features shown here. Screenshots are from an isolated local workspace, not an author's private manuscript.
+> **Version note**: This article was checked against main as of 2026-10-13. The existing screenshots still show the teal UI from 2026-09-15. Long fiction, short fiction, screenplays, comics, comic drama assets, and the world engine now have dedicated, officially available entry points. Text adventures and text-based open worlds are still in development. For online services and product-specific capabilities, refer to the descriptions on the relevant pages. Older releases are fixed versions and do not include every feature added to the main branch since then. The live site may lag behind due to deployment timing. To try the new features in this article, use the latest source from the main branch.
 
-Open the [web app](https://yuanbw.vercel.app/storyforge/) or run the source locally. Core local creation does not require a StoryForge account. AI generation uses your own provider credentials; cloud API charges are separate.
+<a id="section-0526f026473214d6"></a>
 
-Use **Node.js 24** and npm, matching CI:
+### Try the project on the official website
+
+[Open the demo on the official site](https://storyforge-lab.com/storyforge/): Explore the real product interface, built-in works, and sample copies, and try editing manually. API configuration, AI generation, and external services are disabled. Demo data is stored in a separate space in the current browser. It isn’t uploaded, and the demo doesn’t read manuscripts or keys from the local version. For your own writing, use the full version below and make your own backups.
+
+Developers can use `npm run build:showcase` to generate a standalone static demo package in `dist-showcase/` for deployment at `/storyforge/`. It shares pages and domain logic with the regular `npm run build` but uses a separate database and storage prefix. Do not substitute the regular build for the official website demo build. Deployment also requires read-only static routes and a CSP; see `docs/WEBSITE-EXPERIENCE.md` in the platform repository.
+
+<a id="section-8f2fd22ffd6cf2de"></a>
+
+### Open online
+
+Visit **[StoryForge Online](https://yuanbw.vercel.app/storyforge/)**. In the current source code, the new teal UI is the official entry point. Each product has its own page for creating and managing works. The “Sample works” section on the home page lets you read and try existing works. Text adventures and text-based open worlds are still marked as in development and not officially released.
+
+Core local writing features don’t require a StoryForge account. To generate content with AI, you’ll need to configure a model service. When you first get started, you can create a work and fill in its settings by hand before connecting AI.
+
+If the online interface differs from the one described here, or if the browser’s cross-origin restrictions affect the model API, use the local method below. The website and the local address have separate browser data, so export a backup before switching.
+
+<a id="section-3929f5867ab6844b"></a>
+
+### Run locally
+
+We recommend **Node.js 24** (to match CI) and npm. You can run from source on Windows, macOS, and Linux.
 
 ```bash
 git clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git
@@ -172,11 +287,15 @@ npm ci
 npm run dev
 ```
 
-On Windows, use Git for Windows and a short folder path. The clone command enables long paths in this repository before checkout. If Git reports `Filename too long` or a fatal checkout error, stop before running npm. Keep the incomplete folder and any local edits; clone into a new folder instead of overwriting files. `npm run dev` now stops before Vite when essential source/configuration files are missing. This check does not certify every file in the checkout. See [Git clone configuration](https://git-scm.com/docs/git-clone#Documentation/git-clone.txt--ckeyvalue).
+On Windows, use Git for Windows and choose a shorter directory path. The clone command above enables long paths for this repository before checkout. If you see `Filename too long` or a fatal checkout error, stop and do not proceed to run npm. Keep the incomplete directory and any local changes it contains, and clone into a new directory to avoid overwriting files. `npm run dev` now refuses to start Vite if essential source files or configuration are missing; this check does not guarantee that all files are intact. See the [Git clone configuration documentation](https://git-scm.com/docs/git-clone#Documentation/git-clone.txt--ckeyvalue).
 
-Open the address printed by Vite, with the `/storyforge/` path. Keep the terminal running while using the app. A downloaded source ZIP needs the same commands after extraction; it is not a desktop installer.
+Open the address shown in the terminal. The application path is `/storyforge/`. The default configuration uses `http://localhost:1111/storyforge/`. If startup fails, check the terminal for errors first. Keep the terminal running while using the application, and press `Ctrl+C` to exit.
 
-On the home page, open the top-right model/settings button (`模型与本地设置`). For API providers, choose a provider, enter your API Key, Base URL and an accessible model, then test the connection. Test a small generation before a large task. A successful connection does not establish task quality, account balance or context capacity. For browser CORS errors, follow the settings panel's local proxy instructions.
+**Don’t want to install a development environment?** Open the [latest release download page](https://github.com/yuanbw2025/storyforge/releases/latest), choose the latest portable ZIP for your computer, extract the entire folder, then launch `Start-StoryForge`. The package includes the current interface, built-in media assets, and Node.js; there are no npm dependencies to install. On Windows, double-click `.cmd`; on Mac, double-click `.command`; on Linux, run `.sh`. See the [installation guide](https://docs.storyforge-lab.com/en/getting-started/install) for detailed steps. To create with AI, configure your own model service. Preview products retain their preview label.
+
+You can also [download the latest source code from main as a ZIP file](https://github.com/yuanbw2025/storyforge/archive/refs/heads/main.zip) without using Git. Extract it, then run `npm ci` and `npm run dev` in the project directory.
+
+[Latest release and downloads](https://github.com/yuanbw2025/storyforge/releases/latest) provides the current portable package; [All previous releases](https://github.com/yuanbw2025/storyforge/releases) keeps older releases available. **The Source code ZIP still contains source code and requires the commands above; do not confuse it with the portable ZIP.**
 
 ### Connect Codex or an IDE to StoryForge
 
@@ -333,152 +452,278 @@ In browsers with directory access, authors can select, change or remove a worksp
 
 Use `storyforge_comic_draft_export` to export the current Comic studio draft as storyboard Markdown or structure JSON. PNG ZIP, WebP ZIP, CBZ and native print HTML require visual QA to pass. The author reviews the filename and format in StoryForge before approving.
 
-## Choose your starting point
+<a id="section-c9d595f176898f8a"></a>
 
-![Current StoryForge product hub](./docs/assets/readme/home-current.png)
+### Connect AI for the first time
 
-| Goal | Entry | Result and maturity |
+1. Click **“Models and Local Settings”** at the top right of the home page, or open **“Settings”** on the left side of the Long fiction workspace.
+2. Choose a provider. For the API channel, enter your own API key, base URL, and model name. The local Codex channel detects your ChatGPT sign-in and lets you select a model without entering a key. The model must be available to call from your account.
+3. Run the connection test to check the configuration, then try a small generation to verify that the task works as expected. A successful connection does not guarantee sufficient balance, sufficient output length, or support for every task capability.
+4. If you encounter a cross-origin error, follow the instructions on the settings page to use the local proxy. Do not put your API key in a work description, a prompt, or public feedback.
+
+See [Models and costs](#section-b3344a94fa0a17e0) below for details.
+
+<a id="section-e66f1d8f253abd43"></a>
+<a id="choose-your-starting-point"></a>
+
+## Start with your goal
+
+![Current StoryForge home page: access to standalone works, the world engine, and interactive experiences](./website-docs/public/assets/current/en/home-current.png)
+
+| What you want to do | Where to start | What you get |
 |---|---|---|
-| Write a novel | Long novel | Settings, characters, outlines, chapters, continuity and revision; current engineering workflow accepted |
-| Finish short fiction | Short novel | Story design, chapter cards, drafting, review, frozen release, Markdown/TXT/JSON export |
-| Adapt a novel into a screenplay | Novel to screenplay | Frozen source, adaptation decisions, beats, scene writing, review, Fountain/FDX/print export |
-| Adapt a novel into a comic | Novel to comic | Pages, panels, visual references, lettering, storyboard/visual releases and PNG/WebP/CBZ/PDF export; visual output depends on supported image services or suitable author assets |
-| Prepare an animated series | Motion-drama materials | Series bible, episodes, materials, storyboards, reference frames, and tool packages; video production remains external |
-| Build a world | World engine | Semantic content, explicit derivation, frozen world versions and read access |
-| Compose a visual workflow | Node authoring | Preview; shares the long-form backend and work data |
-| Play an original adventure | TTRPG → Published adventures | Community preview of *Fog Harbor: The Last Light* |
-| Create interactive experiences | Character chat / Afterstory town / Text games | Preview; each product has its own production and runtime lifecycle |
+| Write a novel, web novel, or story series | Long fiction → Works library → New long fiction | Develop settings, characters, and volume and chapter outlines through to the manuscript, while keeping track of foreshadowing, facts, and character states |
+| Finish a tightly structured story | Short fiction → Works library → New short fiction | Story design, chapter cards, chapter-by-chapter writing, review and editing, and final draft export |
+| Adapt an existing novel into a screenplay | Screenplay → Works library | Source analysis, adaptation planning, scene writing, and export to Fountain or FDX or for print |
+| Adapt an existing novel into comics | Comics → Works library | Page layouts, storyboards, character visuals, images and lettering, and export of the storyboard or visual edition |
+| Prepare video production assets for motion comics or short-form dramas | Motion comic assets → Works library → Motion comic production studio | Series settings, episode scripts, versioned assets, storyboards, reference frames, and input packages for external tools |
+| Build a reusable story world | World engine → My worlds → New world | Standalone setting details, characters, and rules; once confirmed, seal them into a world version that can be referenced |
+| Combine steps in your long fiction workflow freely | Long fiction → Long fiction workspace → Node-based creation | Connect source material and generation actions in a visual node graph, reusing long fiction data and features |
+| Play through part of a ready-made story first | Tabletop role-playing → Works library or Play | Fog Harbor: The Last Light, with an AI Keeper, investigation, companions, secrets, and choices that shape the ending |
+| Create character interactions or text games | Character chat, AI Town, or AVG; text adventures and open worlds are in development | Build your own standalone experience from a sealed world and try each product according to its stage of development |
 
-Novel writing does **not** require the world engine. Long and short fiction may optionally be derived into a world by their author. Screenplays and comics are independent adaptations. A published adventure can be played without creating a world first.
+**If you’re only writing fiction, you don’t need to build a world engine first.** A world can be derived from long or short fiction once the author confirms. Screenplays and comics have their own separate adaptation workflows. You also don’t need to build a world before playing an included tabletop role-playing title.
 
-## Your first writing session
+<a id="section-8672f5bebf7c9963"></a>
+<a id="your-first-writing-session"></a>
 
-1. Open **Long form** (`长篇`) → **Library** (`作品库`) → **New novel** (`新建长篇`) and enter a title. A local folder can be configured here or later in settings.
-2. Use project information, references and writing rules to record your intent. Fill only the settings needed for your story.
-3. Plan the conflict and characters, then create volumes and chapters in the outline. Write manually or edit and approve AI candidates.
-4. Open chapters, develop scene outlines and draft the text. Review before adopting results.
-5. Check changes to facts, character states, relationships and foreshadowing before continuing.
-6. Open **Data management** (`数据管理`) to export Markdown/TXT and a full JSON backup.
+## Your first creation
 
-![Current long-form outline workspace in an isolated demonstration project](./docs/assets/readme/longform-outline-current.png)
+![Long fiction library: Create a work on the product’s own page](./website-docs/public/assets/current/en/longform-create-current.png)
 
-## What the architecture does for your work
+Using long-form as an example, you can complete the first round like this:
 
-Long fiction needs evidence from earlier chapters. Adaptation needs traceable decisions. Comics need readable pages as well as images. Each StoryForge product has a dedicated production model, backed by shared context retrieval, candidate approval, version checks and recoverable execution.
+1. **Create a work**: Open “Long fiction” at the top, click “New long fiction” in the library, and enter a name. You can set the project folder later.
+2. **Describe what you want to write**: Organize your goals, references, and requirements under “Work overview”, “Inspiration and references”, and “Story design” in the long fiction workspace. Fill in only what you need for this work; you don’t have to define everything up front.
+3. **Build the story framework**: Establish the conflict, characters, and motivations in “Story design” and “Character design”, then open “Outline” to arrange volumes and chapters. You can write the outline yourself or ask the AI for suggestions, then revise and confirm them.
+4. **Write the first chapter**: Open “Chapters” and develop the prose from the outline and detailed chapter plan using the generation, continuation, or editing tools. Review each suggestion before deciding whether to accept it.
+5. **Track what changes**: Check how this chapter changes the facts, character states, relationships, and foreshadowing. Confirm what to keep as a basis for the next chapter.
+6. **Take your work with you**: Open “Versions and export” to export the prose as Markdown or TXT and save a full backup as JSON.
+
+The screenshots use the isolated work “Letters from the Lighthouse · UI Demo” to show the current interface as it actually appears. The built-in works you can read are under “Home → Sample Works.”
+
+<a id="section-f12c714325396bed"></a>
+<a id="what-the-architecture-does-for-your-work"></a>
+
+## What else StoryForge does to support your creative work
+
+As a story grows longer, you need to find what you foreshadowed long ago. When a novel becomes a screenplay, conflicts and scenes need to be rearranged. Even a comic with beautiful art still needs the right reading order, dialogue, and continuity. StoryForge has built distinct production workflows for different products around these specific needs, all sharing a traceable, recoverable AI execution framework.
 
 <details>
-<summary>Product mechanisms and practical benefits</summary>
+<summary>Show key design choices and practical benefits for each product</summary>
 
-| Product | Concrete engineering | Practical benefit |
+| Product | Key design features we implemented | Value to users |
 |---|---|---|
-| Long fiction | Original text, structured facts, layered summaries, retrieval and future-impact review | Revisit early clues and track what a new chapter changes |
-| Nodes — preview | Official actions reuse long-form Skills, work data and adoption | Compose smaller steps while retaining the existing manuscript |
-| Short fiction | Dedicated length/chapter constraints, evidence-based review and completion gates | See what remains to draft, revise and finalize |
-| Screenplays | Frozen sources → facts/causality → adaptation decisions → beats/scenes → structured script | Trace creative changes and review fidelity separately from dramatic effect |
-| Comics | Script/page/panel pipeline, visual subjects, explicit reading order and separate lettering | Revise a panel or its dialogue and inspect page readability |
-| Worlds | Versioned semantic snapshots and product-specific source plans | Reuse a known version across multiple works |
-| Interactive previews | Dedicated rules, character knowledge, event histories and runtime state | Preserve consequences and independent playthroughs |
+| Long fiction | Source text, structured facts, layered summaries, and on-demand retrieval; post-chapter organization and analysis of downstream impact | Retrieve evidence from earlier chapters so new chapters carry forward characters, foreshadowing, and main and secondary plotlines; see what a revision affects |
+| Nodes (preview) | Visual nodes are bound to formal Long fiction actions and share the work, memory, and candidate adoption workflow | Break generation into steps, combine intermediate outputs, and continue creating from an existing work |
+| Short fiction | Dedicated length and chapter contracts, chapter-by-chapter confirmation, review backed by source evidence, and final manuscript checks | Take an idea to a short work with a manageable length, issues that can be pinpointed, and versions that can be exported |
+| Screenplay | Freeze the source text and link facts and causal relationships, adaptation decisions, beats, scenes, and structured script text | Find the rationale for each cut or change and assess fidelity to the original separately from dramatic effect |
+| Comics | Staged production from script to panels, visual character profiles, explicit reading order, and a separate lettering layer | Adjust story, visuals, and dialogue separately; redo an individual panel and check whether the whole page reads clearly |
+| World Engine | Semantic snapshots with provenance, immutable world versions, and access tailored to each product’s needs | Reference the same world from multiple works and know exactly which version of the setting each production used |
+| Interactive products (preview) | Separate rules, character knowledge, events, saves, and performance state | Give actions consequences that can be recorded, and give different players and branches independent experiences |
 
-See the [architecture and long-term consistency loop](#shared-execution-and-data-architecture) for diagrams, implementation links and regression evidence.
+The sections below cover these mechanisms, where to access them, and their current limitations for each product. You can also go straight to [Harness architecture and the feedback loop for long-term consistency](#section-28fbf09dfe7c9c53) and verify the implementation against the source code and regression tests.
 
 </details>
 
+<a id="section-6c687a867b51f1f4"></a>
+<a id="long-fiction-and-nodes"></a>
+
 ## Long fiction and nodes
 
-The long-form workspace includes references, world settings, character profiles and relationships, storylines, outlines, chapter editing, foreshadowing, facts, inventories, style learning, prompt templates, usage records and version history.
+<a id="section-8faf3df0b8a9d806"></a>
 
-**Memory has a traceable path back to the manuscript.** Original text provides evidence; facts, relationships, events and storylines hold structured state; chapter/volume/global summaries aid navigation; retrieval finds relevant passages. Context Gateway discovers resources before reading details and records actual sources. Derived indexes and summaries are checked against source hashes, with original-text fallback when indexes are missing or stale. Work scope and chapter boundaries filter retrieval.
+### Writing step by step, from setting to prose
 
-For example, a recurring object late in the novel can lead back to its earlier appearance so the author can check its owner or associated promise. The source record makes the retrieved context inspectable; it does not guarantee perfect recall or literary consistency.
+![Long fiction step by step: setting navigation, volume and chapter structure, and editable outline](./website-docs/public/assets/current/en/longform-outline-current.png)
 
-**New chapters have a follow-up workflow.** Chapter settlement proposes changes to facts, character states, relationships, inventory, timelines, foreshadowing and storylines for author confirmation. Impact analysis identifies future plans needing revision while preserving confirmed history. If you reveal a secret earlier than planned, you can inspect affected future outlines and decide what to change. Version checks block stale candidates from overwriting newer edits.
+The long fiction workspace brings together the material you need to refer to throughout the writing process:
 
-**Node mode exposes smaller building blocks.** Official node actions bind to the same long-form domain Skills and candidate/adoption chain. Authors can arrange intermediate artifacts and generation steps; improvements to a shared action serve both interfaces. Experimental node drafts cannot be adopted into canonical work. Complete cross-mode UI and lifecycle interoperability remains under validation.
-
-Implementation: [narrative retrieval](./src/lib/context-gateway/narrative-retrieval.ts), [chapter settlement](./src/lib/ai/chapter-memory/run-chapter-memory.ts), [long-form and node contract](./docs/products/LONGFORM-AND-NODE.md).
-
-Engineering tests cover 100,000 / 300,000 / 1,000,000-character workloads. These demonstrate storage and retrieval support, not a guarantee of literary quality or consistent million-word manuscripts. Model performance and author review still matter.
-
-## Short fiction, screenplays and comics
-
-### Short fiction: a visible route to completion
-
-The dedicated workflow targets **5,000–25,000 Chinese characters across 3–8 chapters**: confirm the brief and story design, plan chapter cards, draft and approve chapters, review, rewrite and release.
-
-- Completion checks inspect actual manuscript length, chapter structure, missing text and pending candidates, making unfinished work visible.
-- Review issues point to chapters and supporting text. Reviews bind to the manuscript hash; edits require a current review before publication. Rewrites target specific chapters.
-- Blocking issues prevent release. An accepted manuscript becomes a new frozen edition, preserving earlier releases while revision continues. Export Markdown, TXT or JSON.
-
-Implementation: [production and completion gates](./src/lib/short-novel/service.ts), [dedicated durable AI runs](./src/lib/agent/run/short-novel-durable.ts).
-
-### Screenplays: traceable adaptation, structured scenes
-
-The pipeline freezes selected novel sources, then connects facts and causal relationships to adaptation decisions, beats, scene cards and script scenes.
-
-- Source and decision mappings let authors inspect why an event was removed, merged or transformed into a scene.
-- Scenes use an AST, a structured representation of script blocks. Code validates format and renders the same structure to Fountain, FDX or print.
-- Source fidelity and dramatic structure have separate reviews. Revision patches name the scene, issues and expected revision; locked scenes must be unlocked first, and stale patches are blocked.
-- Releases freeze sources, decisions and scenes. Later novel edits do not silently change a published screenplay.
-
-When turning internal monologue into a confrontation, the author can inspect both the retained source information and the resulting dramatic scene. Implementation: [production and targeted revisions](./src/lib/screenplay/production.ts), [release snapshots](./src/lib/screenplay/release.ts), [renderers](./src/lib/screenplay/renderers.ts).
-
-### Comics: script, visual assets and lettering as separate layers
-
-Comic production first develops script beats, page plans and panels, then images and lettering. Authors can assess the visual narrative before spending on image generation.
-
-- Stable page/panel identities and explicit reading order connect layout, shots, actions, dialogue and source evidence. Issues can target one page or panel.
-- Visual subjects give characters, places and props stable identities and selected references. Image candidates record provenance and actual reference-transmission evidence for inspection and selection.
-- Local SVG rendering adds editable bubbles, captions and sound effects above the images. Correcting dialogue does not require regenerating the panel. Checks flag lettering capacity, overlaps and unsafe boundaries; authors still inspect image occlusion.
-- Storyboard and visual releases have distinct completion gates. Visual editions verify selected image bytes and retain strong Blob references so replacing working images does not alone remove old release media. Supported exports include PNG, WebP, CBZ and PDF.
-
-**Current image adapter limit:** the built-in generic OpenAI-compatible adapter sends text only and declares no reference-image, fixed-seed or inpainting capability. The app reports these limits; naming a reference in a prompt is not recorded as transmitting an image. Visual production needs a configured image service or suitable author assets, with human selection and continuity review.
-
-Implementation: [production](./src/lib/comic/production.ts), [media evidence](./src/lib/comic/media-service.ts), [lettering](./src/lib/comic/renderers.ts), [quality gates](./src/lib/comic/qa.ts).
-
-All three have their current engineering workflows implemented on `main`. Provider performance and content quality continue to be evaluated. See the [capability baseline](./docs/roadmap/CAPABILITY-BASELINE.md) for evidence and limits.
-
-## Worlds and interactive products
-
-Create a world directly or explicitly derive one from confirmed long/short fiction. Freeze a version, then configure and start production inside the selected product. Published experiences own their media, save data and private evolution. Later edits to a novel do not automatically synchronize with a derived world, and gameplay does not automatically rewrite the shared world.
-
-**The world engine preserves identity, provenance and immutable versions.** Derivation records the source work, revision, selected range and content hash. Only semantic content is sealed into the world; products own their images and runtime data. Product-specific adapters declare required, optional and forbidden resources and freeze a SourcePlan before production. Progressive `describe / search / read` access records per-run context and a final SourceManifest of actual reads.
-
-An adventure can continue using world version one while its author edits version two. A new experience can explicitly select the newer version. Developers can consume the versioned semantic interface without traversing internal world tables. See the [world resource client](./src/lib/context-gateway/world-release-client.ts) and [world contract](./docs/products/WORLD-ENGINE.md).
-
-Interactive products use dedicated runtime mechanisms. **All remain previews**; implemented mechanisms and complete experience validation are distinct:
-
-| Product | Implemented mechanisms and their purpose | Current limit |
+| Creative stage | Main tools | How they help authors |
 |---|---|---|
-| [TTRPG / AI KP](./src/lib/ttrpg/information-boundary.ts) | Rules, dice/effect resolution, separate KP/player/NPC contexts, recipient-filtered secrets, events and checkpoints give actions inspectable consequences | Fog Harbor has real-model production/playthrough evidence; public online multiplayer is not deployed |
-| [Character chat](./src/lib/character-interaction/runtime.ts) | Frozen profiles, voice rules, scene goals, commitments/secrets/conflicts as memory, and trust/closeness/wariness/respect state preserve conversation consequences | Long-term character quality remains under evaluation |
-| [Afterstory AI town](./src/lib/ai-town/runtime.ts) | Six daily time slots, place access and travel, resident knowledge and memories, relationships, light management and offline-time catch-up organize life after the original ending | 14-day replay validation exists; longitudinal model and non-fixture media quality remain under evaluation |
-| [Text adventure](./src/lib/adventure/runtime.ts) | Action prerequisites, inventory, resources, abilities, quests and code-resolved checks connect progress to available actions | Complete experiences require work-specific validation |
-| [AVG](./src/lib/avg/runtime.ts) | Declarative cues bind story beats to layered backgrounds, actors and audio; asset checks and stage snapshots support presentation recovery | Full audiovisual delivery remains under validation |
-| [Text open world](./src/lib/open-world/runtime.ts) | Regions, travel, resources, faction influence, actor schedules, task cards/templates and time-based regional changes support persistent exploration state | Full production and long-term play remain in development |
+| Ideas and research | Working backward from inspiration, project references, document parsing, research and retrieval library | Turn scattered ideas and references into a basis for later writing |
+| World and setting | World origins, natural and cultural environments, historical timeline, world map, key locations | Manage the setting and spatial relationships within the work |
+| Story and characters | Story design, main plot and subplots, character generation and profiles, relationship network, character-driven storytelling | Connect character motivations, conflicts and plot planning |
+| Outlining and writing | Volume outlines, chapter outlines, detailed outlines, chapter editing, continuation, expansion, rewriting and polishing | Move between the overall plan and chapter-by-chapter writing, adjusting each as needed |
+| Continuity management | Foreshadowing, fact library, state tables, inventory, story timeline, post-chapter review | Track established facts and changes to reduce omissions and contradictions in long fiction |
+| Style and control | Style learning, writing rules, prompt library, context viewer, conversational AI copilot | Define your writing requirements and review and decide what goes into the AI and what comes out |
+| Saving and recovery | Autosave, version history, full backups, local memory workspace | Preserve the work and the creative process for easy backup and continued writing |
 
-Online community and commercial services are later-stage work.
+<a id="section-924ef27efaf6d686"></a>
 
-## Shared execution and data architecture
+### Memory for long fiction: early clues stay grounded, later changes can be traced
 
-### Independent products, shared governed AI execution
+**Build a four-layer reference system to maintain continuity across chapters.** The manuscript retains the original evidence; facts, character relationships, events, and main and side plots are tracked as structured state; chapter, volume, and work-wide summaries help locate information; and the retrieval index finds relevant passages. For generation tasks, Context Gateway checks the catalog first, reads details as needed, and records the sources actually used. Summaries and indexes are checked against fingerprints of the original text. If they are stale or missing, the original text can still be consulted.
 
-Each product owns its domain services and artifacts. **Harness is the execution and validation system around model calls**: it records task contracts, actual inputs, candidates, versions, checkpoints and results, connecting that evidence to the work.
+For example, if an old object reappears in the second half of a work, the retrieval process can locate the earlier passage and read the original text to verify who held it, what was agreed, and when it appeared. Results are also filtered by work and by the chapter’s place in the timeline, reducing the risk of including material from another work or revealing later events too soon. The author can check which supporting passages were found and what is still missing.
+
+**Set up a review and confirmation process for what happens after you finish writing a chapter.** Once the author has accepted the chapter text, the post-chapter review proposes changes to facts, character states, relationships, items, timelines, foreshadowing, and main and side storylines, among other things. The author then confirms the changes. Deviations in main and side storylines and changes to the setting are analyzed for their impact on future chapters: confirmed history remains unchanged, future plans that need adjustment are marked as pending, and the author decides how to revise them.
+
+For example, if you reveal a secret early, you can check which outlines for upcoming chapters and which pieces of foreshadowing need adjusting, then address them one by one. Versions are checked when generating, modifying, and applying changes to the original. If the original text changes while confirmation is pending, the outdated candidate is blocked so it cannot overwrite your latest edits.
+
+Implementation entry points: [Long fiction retrieval](./src/lib/context-gateway/narrative-retrieval.ts), [Post-chapter organization](./src/lib/ai/chapter-memory/run-chapter-memory.ts), and [Long fiction product contract and acceptance boundaries](./docs/products/LONGFORM-AND-NODE.md).
+
+Long fiction has completed validation of the current core engineering pipeline and validation at scales of 100,000, 300,000, and 1,000,000 characters. This confirms that the data and retrieval pipelines have the technical foundation to scale. Actual literary quality, long-range consistency, and costs still depend on the work, the model, and the author’s review and editing. It does not mean “generate a high-quality million-character work in one click.”
+
+<a id="section-2c8c7ee9ed5062ba"></a>
+
+### Writing with nodes: Lay out your long fiction workflow on the canvas
+
+Node mode lets you inspect, break down, and combine intermediate outputs: connect source materials, generation steps, and downstream processing, and check each step’s inputs and outputs. Official node actions are tied to the formal domain Skill for Long fiction and use the same work, context, and mechanism for explicitly accepting candidates. Developers extending nodes follow those same boundaries.
+
+This architecture lets “Standard Steps” and “Freeform Orchestration” share capabilities: authors can build more granular workflows around characters, scenes, or chapters, and both entry points can reuse quality improvements to a formal generation action. Drafts from experimental nodes cannot be adopted directly into the official work.
+
+This is a **preview**. Full interoperability between modes is still being tested. For everyday writing, start with step-by-step mode, then explore node-based workflows once you’re comfortable.
+
+<a id="section-0fdaff4e29d42c06"></a>
+<a id="short-fiction-screenplays-and-comics"></a>
+
+## Short fiction, screenplays, and comics
+
+Each of the three product types has its own entry under “New,” with its own structure for works and its own ways to review and export them.
+
+<a id="section-8725d1357522a2ed"></a>
+<a id="short-fiction-a-visible-route-to-completion"></a>
+
+### Short fiction
+
+Short fiction has a dedicated production workflow for standalone stories of **5,000–25,000 characters in 3–8 chapters**. It covers creative requirements, story design, chapter planning, manuscript writing, whole-story review, and targeted rewriting.
+
+- **Make the length target a completion requirement.** Confirm the writing requirements and story design first, then generate, edit, and explicitly accept each chapter in turn. The completion check reads the actual length of the manuscript text and checks that the chapter cards and manuscript text are complete. It shows the difference from the target character count to help authors manage the length of their short fiction.
+- **Tie editorial feedback to the original text.** Each issue comes with a chapter reference and evidence, and rewrites target specific chapters. The review record is linked to the content fingerprint of this manuscript. Review the manuscript again after changing the text so that an old report does not sign off on a new draft.
+- **Keep a final draft ready to deliver.** Missing chapters, pending candidates, and unresolved serious issues block publication. Once the checks pass, a new frozen version of the work is added. You can keep that version intact while continuing to revise, and export in **Markdown, TXT, or JSON**.
+
+For authors, the workspace continually answers three questions: Which chapter is still missing? What needs revising? Is this version finished? Implementation entry points: [Short fiction production and completion checks](./src/lib/short-novel/service.ts), [Independent AI execution pipeline](./src/lib/agent/run/short-novel-durable.ts).
+
+<a id="section-9661902c51dc1677"></a>
+<a id="screenplays-traceable-adaptation-structured-scenes"></a>
+
+### Adapting a novel into a screenplay
+
+Once you select a source from a local novel, the system freezes the content and scope of this adaptation, then organizes the original text into traceable facts, causal relationships, and adaptation decisions, progressing step by step to story beats, scene cards, and the full scene text.
+
+- **Save adaptation choices as separate records.** Link key facts, character motivations, and causal relationships to the source text, and keep decisions about cuts and changes linked to the beats and scenes that follow. Authors can review the reasoning behind a character merger or an event cut before deciding whether to accept it.
+- **Organize scenes in a structured screenplay.** Scene text uses an AST (abstract syntax tree) to represent screenplay blocks, with scene cards for managing action and dialogue. The format is validated by code, and the same structure can be exported as **Fountain, FDX, or a print version** for further screenwriting work.
+- **Review fidelity and dramatic structure separately.** The source fidelity review and the dramatic structure review record issues separately. Revision patches specify the scene, the issue, and the expected version. Locked scenes must be unlocked first, and outdated revisions cannot be applied directly, so authors can improve one scene at a time while leaving the rest intact.
+
+For example, when turning a novel’s inner monologue into a confrontation, the author can follow the mapping from source to scene to check that the information is still there, then review whether the action, conflict, and pacing work. Publication freezes the source, adaptation decisions, and scenes, so later edits to the novel won’t silently change an exported screenplay.
+
+Implementation entry points: [Screenplay production and targeted revision](./src/lib/screenplay/production.ts), [Version archiving](./src/lib/screenplay/release.ts), and [Format rendering](./src/lib/screenplay/renderers.ts).
+
+<a id="section-854f5bfea3f80f9a"></a>
+<a id="comics-script-visual-assets-and-lettering-as-separate-layers"></a>
+
+### Adapt a novel into a comic
+
+Comics are produced in stages: first, the novel is adapted into a comic script with story beats, a page breakdown, and panels. Then the visual assets and lettering are created. This lets the author check whether the storyboard works for the story before paying for image generation.
+
+- **Encode reading order in the data structure.** Pages and panels have stable identifiers, layouts, and an explicit reading sequence. They store shots, actions, dialogue, and links to sources. The system checks reading order and page and panel structure, then the narrative review checks pacing and how information is conveyed. Issues can be traced to a specific page or panel.
+- **Create visual profiles for characters and scenes.** Characters, locations, and props have stable identities, traits, and selected reference materials. Image candidates record the provider, the request, and evidence of which reference images were actually transmitted. Authors can trace an image’s origin and select or generate a replacement for a panel whose image doesn’t fit.
+- **Produce artwork and text in separate layers.** Image generation requests leave room for dialogue. Speech balloons, captions, and sound effects are rendered in a local SVG lettering layer, so text, fonts, and positions can be edited independently. A typo in the dialogue doesn’t require redrawing the whole panel. The checker flags text capacity, overlap, and boundary issues; authors still need to review whether the artwork is obscured.
+- **Deliver storyboard and visual editions separately.** Each edition has its own completion checks. The visual edition also verifies the selected images and their actual binary content. Published editions retain strong references to image Blobs so that replacing an image in the draft doesn’t cause older editions to lose their media assets. Once the relevant checks pass, you can export to **PNG, WebP, CBZ, or PDF**.
+
+**Current limits of image integration:** The built-in generic OpenAI-compatible image adapter currently sends only text and declares no support for reference images, a fixed seed, or inpainting. The system will flag these limitations. Mentioning a reference image in a prompt does not count as evidence that the image was sent. Visual production requires a separately configured image service or author-provided assets that meet the requirements. Keeping characters visually consistent still requires manual image selection and review.
+
+Implementation entry points: [Comics production](./src/lib/comic/production.ts), [Media assets and generation evidence](./src/lib/comic/media-service.ts), [Local lettering](./src/lib/comic/renderers.ts), [Quality checks for both versions](./src/lib/comic/qa.ts).
+
+The three products above now have complete end-to-end engineering workflows on the main branch. Evaluation of content quality and actual results across providers is ongoing. Consult the product workbench for the specific conditions under which each format applies.
+
+<a id="section-584ea2621d0d15bb"></a>
+<a id="worlds-and-interactive-products"></a>
+
+## Worlds and interactive experiences
+
+The World Engine brings settings, characters, relationships, and rules together in a world you can reference repeatedly. You can build a world from scratch or explicitly derive one from a work of long or short fiction. Once the world is sealed, interactive products use a fixed version of it.
+
+```mermaid
+flowchart LR
+  A[Long fiction] -->|Author chooses to derive a world| W[World draft]
+  B[Short fiction] -->|Author chooses to derive a world| W
+  C[Build a world from scratch] --> W
+  W -->|Confirm and seal| V[World version]
+  V --> P[Configure in a specific product and start production]
+  P --> R[Publish the work and play]
+  N[Source fiction] --> S[Standalone screenplay adaptation]
+  N --> M[Standalone comics adaptation]
+```
+
+The novel is a complete work in its own right; creating a derived world is an optional next step. Later changes to the original work will not automatically sync to the derived world, and game progress will not automatically rewrite the shared world.
+
+<a id="section-599e54d004ec0116"></a>
+
+### World engine: reliably reuse story assets
+
+**We gave worlds their own identities, provenance records, and immutable versions.** When deriving a world from a novel, the app saves the scope of content chosen by the author, the work’s version, and a content fingerprint. When sealing a version, it collects only semantic content such as setting details, characters, and relationships. Each product manages its own images, finished screenplays, and game saves.
+
+**Different products read world data according to their needs.** Tabletop role-playing needs rules and secrets, character chat needs characters and relationships, and a small town needs residents and locations. Each product declares what it must read, what it may read, and what it must not read, and freezes its source plan (SourcePlan) before production starts. It reads incrementally using `describe / search / read`, leaving a record of each read and a final source manifest (SourceManifest). These records link “what was planned for use” to “what was actually used.”
+
+This lets an author publish a tabletop role-playing session using the first version of a world while continuing to edit the setting for the second version. Existing games still reference the first version, while another work can explicitly choose the new one. Developers can also integrate a new narrative product without letting it traverse the world engine’s internal database directly.
+
+Implementation entry points: [world version read interface](./src/lib/context-gateway/world-release-client.ts) and [world engine contract](./docs/products/WORLD-ENGINE.md).
+
+<a id="section-9e0336b565da6a87"></a>
+
+### Interactive products: Build dedicated runtime mechanisms for different experiences
+
+The following mechanisms are now implemented on the main branch. **All products are still in preview.** Acceptance progress is listed separately for the engineering structure and the full product experience.
+
+| Product | Mechanics already implemented | What they enable and current limits |
+|---|---|---|
+| Tabletop role-playing / AI Keeper | Rule packs, dice rolls, and effect resolution; separate contexts for the Keeper, players, and NPCs; secrets filtered by recipient; event logs, checkpoints, and branches | Rulings are backed by evidence, characters act on information they can know, and play can resume after a pause. Mist Harbor has records of actual model-assisted production and playtesting; public online multiplayer has not been deployed |
+| Character chat | Frozen character profiles and voice rules; scene objectives; categorized memories for promises, secrets, conflicts, and more; relationship states such as trust, closeness, wariness, and respect | Conversations can leave memories and relationship changes available for later use, and each session is saved separately. Long-term character behavior still needs ongoing validation |
+| AI epilogue town | Schedules with six time slots, location opening hours, and movement rules; individual knowledge, conversation memories, and relationships for residents; light management gameplay, offline time catch-up, event replay, and checkpoints | Authors can see where characters live after the original ending, who they meet, and what happens. A 14-day replay has been validated; long-term model performance and the quality of non-test media assets are still being evaluated |
+| Text adventure | Action prerequisites, inventory and resources, abilities and states, and quest objectives; checks based on thresholds, chance, or spending resources; effect and reward resolution | Getting a key, spending resources, or completing an objective can change which actions become available. The full experience continues to be validated work by work |
+| AVG | Story beats tied to declarative presentation instructions; separate background, character, and audio layers; media reference validation and stage snapshots | Authors can link a line of dialogue to a character sprite, a background, and sound, and reconstruct the presentation state when restoring. Full audiovisual delivery still needs validation |
+| Text-based open world | Regions and travel routes, resources and faction influence, character schedules, quest cards and templates, time progression, and propagation of regional changes | Exploration and quests can be tied to an evolving regional state. The full production workflow and quality of long-term play are still in development |
+
+Take secrets in a tabletop role-playing session: the system distinguishes facts known to the game master from information the players have already learned, and organizes context for each recipient. State changes allowed by the rules are then written to the save through events. In the town, daily life unfolds according to residents’ schedules and the information available to them. These mechanisms give you a way to check why a character knows something and what changed as a result of an action.
+
+Implementation entry points: [Tabletop RPG information boundaries](./src/lib/ttrpg/information-boundary.ts), [Character interaction](./src/lib/character-interaction/runtime.ts), [Town](./src/lib/ai-town/runtime.ts), [Text adventure](./src/lib/adventure/runtime.ts), [AVG presentation](./src/lib/avg/runtime.ts), and [Open world](./src/lib/open-world/runtime.ts).
+
+<details>
+<summary>View product entry points and maturity levels</summary>
+
+| Product | Experience focus | Current stage |
+|---|---|---|
+| World Engine | Setting editing, independent world identities, explicit derivation by the author, sealed versions and queries | Live entry point; the engineering baseline for semantics and versioning is complete |
+| Tabletop role-playing | Campaign creation, AI game mastering, rules adjudication, clues and saved games | Preview; try *Fog Harbor* first while validation of the full multiplayer experience continues |
+| Character chat | Talk with established characters in a defined world setting, with separate conversations and branches | Preview; acceptance testing continues for long-term memory, character portrayal and the full experience |
+| Epilogue AI Town | Let characters keep living and meeting after the original story ends, developing relationships and new stories | Preview; schedules, relationships, light management and recovery workflows are in place; long-term model performance and media asset quality are still being validated |
+| Text adventure | Advance the plot, rules and endings through actions and choices | Preview; the full workflow is being validated on a title-by-title basis |
+| AVG | Stage the story with text, backgrounds, character sprites and sound | Preview; validation of full audiovisual delivery continues |
+| Text open world | Explore regions, characters and quests and advance the story in separate saved games | Preview; the full production and long-term play experience is still under development |
+
+</details>
+
+Online communities, trading and commercial services across all platforms remain future directions. See the [capability baseline](./docs/roadmap/CAPABILITY-BASELINE.md) for the latest status of each item; the [product catalog](./src/lib/product/product-catalog.ts) controls interface entry points and preview labels.
+
+<a id="section-28fbf09dfe7c9c53"></a>
+<a id="shared-execution-and-data-architecture"></a>
+
+## Shared technical foundation
+
+<a id="section-310adc02bc1ed6d4"></a>
+<a id="independent-products-shared-governed-ai-execution"></a>
+
+### Project Architecture: Independent Product with Shared Governed AI Execution Capabilities
+
+Different products have their own domain services, chapters, scenes, pages and panels, or runtime state. **The Harness is the execution and validation system around model calls**: it records the task’s agreed terms, actual inputs, candidates, versions, checkpoints, and results, then links that evidence to the work’s data.
 
 ```mermaid
 flowchart TB
-  subgraph PRODUCTS["Products · domain services and separate ownership"]
-    L["Long fiction / Nodes"]
-    C["Short fiction / Screenplays / Comics"]
+  subgraph PRODUCTS["Product layer · Each product has its own domain services and owns its data"]
+    L["Long fiction and nodes"]
+    C["Short fiction, screenplays, comics, and motion comic assets"]
     W["World engine"]
-    I["TTRPG / Character chat / AI town / Text games"]
+    I["Tabletop role-playing, character chat, small towns, and text games"]
   end
-  L & C & W & I --> H["Shared Harness · Formal AI tasks<br/>Skill + Run Contract · Budget · Versions · Recovery"]
-  H --> G["Context Gateway / Memory<br/>Registered sources · Retrieval · Original evidence"]
-  H --> M["Model adapters<br/>Candidates and raw responses"]
-  H --> A["Formal authoring adoption<br/>Author approval · Validation · adopt"]
-  H -.-> E["Durable ledger<br/>Events · Checkpoints · Verification receipts"]
-  G -->|"Scoped reads"| D["Local data and files<br/>IndexedDB / File and media storage<br/>PROJECT_TABLES governs lifecycles"]
-  A -->|"Transactional writes and readback"| D
+  L & C & W & I --> H["Shared Harness · Formal AI tasks<br/>Skill + Run Contract · Budget · Version · Recovery"]
+  H --> G["Context Gateway and memory<br/>Source registration · On-demand reads · Traceability to the original text"]
+  H --> M["Model adapter<br/>Generate candidates · Return raw responses"]
+  H --> A["Formal adoption into the creative work<br/>Author confirmation · Validation · adopt"]
+  H -.-> E["Persistent run ledger<br/>Events · Checkpoints · Acceptance receipts"]
+  G -->|"Read within scope"| D["Local data and files<br/>IndexedDB and storage for files and media assets<br/>PROJECT_TABLES governs the lifecycle"]
+  A -->|"Transactional write and read-back"| D
   E --> D
   classDef engine fill:#e8f0fa,stroke:#5279a4,color:#18324f
   classDef author fill:#fff2df,stroke:#b58a45,color:#593b16
@@ -488,22 +733,25 @@ flowchart TB
   class G,D data
 ```
 
-Arrows show dependencies or data access, not execution order. Long and short fiction do not require the world engine. Interactive runtimes use product-specific commands and state machines; each product owns its media and saves. The next diagram follows formal long-fiction authoring.
+The arrows in the diagram indicate dependencies or data access; the modules below the Harness are not arranged in execution order. Long fiction and short fiction are authored independently and do not require the world engine. Interactive runs progress according to product commands and state machines, and each product owns its media assets and saved games. The execution order is illustrated below using the formal long fiction authoring workflow.
 
-### How Harness maintains long-term consistency
+<a id="section-1c89ece64e99e282"></a>
+<a id="how-harness-maintains-long-term-consistency"></a>
 
-Consistency depends on a continuing cycle: **retrieve evidence, approve changes, and make the correct version available to the next task**. Chapter generation, memory settlement, review and future planning each contribute.
+### How the harness maintains long-term consistency
+
+**Long-term consistency depends on an ongoing cycle: the basis for decisions can be traced, changes are confirmed, and the next step reads the correct version.** Generating a chapter is just one run in that cycle. Cross-chapter memory, review, writeback, and planning ahead close the loop.
 
 ```mermaid
 flowchart TB
-  K["Confirmed records<br/>Text / Facts / State / Clues"]
-  K --> R["1. Freeze task and retrieve<br/>Scope, time, versions and deficits"]
-  R --> C["2. Generate and check candidate<br/>Structure, information boundaries<br/>Semantic review when configured"]
-  C --> A["3. Author approval and version check<br/>Adopt → Read back → Receipt"]
-  A --> P["4. Settlement and future impact<br/>Propose changes → Author approval"]
-  P -->|"Update records and indexes for later chapters"| K
-  R -. "Required evidence missing" .-> X["Pause / Reject writeback<br/>Preserve evidence for resolution"]
-  A -. "Source or target is stale" .-> X
+  K["Confirmed material<br/>Source text, facts, states, and foreshadowing"]
+  K --> R["1. Freeze the task and read as needed<br/>Record scope, time, version, and missing information"]
+  R --> C["2. Generate and check the candidate<br/>Structure, information boundaries, and semantic review as needed"]
+  C --> A["3. Author confirmation and version check<br/>Accept → Read back → Issue an acceptance receipt"]
+  A --> P["4. Post-chapter consolidation and future impact<br/>Propose changes → Author confirms"]
+  P -->|"Update material and indexes · For use in later chapters"| K
+  R -. "Insufficient required evidence" .-> X["Pause or refuse to write back<br/>Retain evidence and await resolution"]
+  A -. "The source or target is out of date" .-> X
   classDef engine fill:#e8f0fa,stroke:#5279a4,color:#18324f
   classDef author fill:#fff2df,stroke:#b58a45,color:#593b16
   classDef data fill:#eaf4ee,stroke:#628b73,color:#254a34
@@ -514,68 +762,200 @@ flowchart TB
   class X paused
 ```
 
-Each formal run also persists its ledger and checkpoints. Settlement and future revisions are separate, bounded runs with their own version checks and approvals; the loop can span multiple writing sessions.
+Each formal run also has its own persistent ledger and checkpoints. Post-chapter organization and future revisions are handled by separate, bounded runs, each with its own version checks and confirmation. The loop shown in the diagram can span multiple writing sessions.
 
-| Consistency risk | Implemented control | Inspectable evidence |
+| Consistency issue | How the execution framework and domain mechanisms handle it | Evidence retained for the author |
 |---|---|---|
-| Forgotten early facts or clues | Structured facts, layered summaries and long-tail retrieval lead back to original text; required-source deficits block progress | Context Manifest with sources, hashes, actual reads and missing evidence |
-| Wrong work or premature knowledge | Work/world scope and task time boundaries filter sources; information-boundary checks apply | Source scope and boundary evidence |
-| Author edits while generation is running | Adoption rechecks relevant context and target revisions; stale candidates cannot overwrite newer work | Input versions, stale status and retained output |
-| A saved chapter fails to carry forward | Readback verifies persisted state; settlement connects memory, retrieval and storylines; authors handle future-impact candidates | Adoption events, post-state, linked runs and receipts |
-| Review no longer matches the manuscript | Explicit consistency audits bind to the text hash; edits invalidate old audit evidence | Recoverable audit candidates, sources and findings |
-| Refresh or interruption breaks the process | Verified checkpoints restore saved candidates with version checks; unknown external outcomes are not blindly retried | Run, attempt, checkpoint and terminal records |
+| Early facts or foreshadowing are forgotten | Structured facts, layered summaries, and long-tail retrieval locate evidence, which is then checked against the original text; progress is blocked if required sources are insufficient | The context manifest records sources, content fingerprints, what was actually read, and what was missing |
+| The wrong work is brought in, or later events become known too early | Sources are filtered by work or world scope and the task’s time boundary; information boundaries are also checked | Inspectable source scope and evidence of the boundaries |
+| The author changes the setting during generation | Key context and the target revision are rechecked before adoption; old candidates are marked stale and cannot overwrite the target directly | The input versions bound to each candidate, the reason it became stale, and the original output |
+| The write succeeds, but nothing carries it forward | After `adopt()`, the actual state is read back; post-chapter processing links memory, retrieval, and storylines, while the author handles candidates for future effects | Write-back events, post-state, links to subsequent runs, and acceptance receipts |
+| Review findings lag behind the manuscript | An explicit consistency audit is bound to the prose hash; changes to the prose invalidate the old audit evidence | Recoverable audit candidates, sources used, and issue records |
+| A refresh or interruption breaks the authoring workflow | Resume from a verified checkpoint and recheck versions; saved candidates can be reused, and external requests with unknown outcomes are not blindly resent | run / attempt / checkpoint and records of failure or completion |
 
-For example, chapter 8 establishes who holds a unique token. When chapter 80 needs it, retrieval supplies the original passage and confirmed ownership state. If the author changes ownership while a candidate is awaiting approval, revision checks block direct adoption of the stale result. After the new chapter is accepted, confirmed settlement updates become available to later chapters. This illustrates the mechanism; detecting every implicit contradiction still depends on review and author judgment.
+For example, Chapter 8 establishes that only one person can hold a certain token, and Chapter 80 needs it again. Retrieval provides the original text and the confirmed holder, and the current task records that evidence. If you change who holds the token after a candidate is generated, the version check prevents you from accepting the old candidate as is. Once you accept the new chapter, the change in who holds the token is included in post-chapter processing and, after confirmation, becomes available for later chapters to read. This is an example of how the mechanism works; whether it can catch every implicit contradiction still depends on the quality of the review and the author’s judgment.
 
-### Evidence you can inspect
+<a id="section-597666346ce43792"></a>
+<a id="evidence-you-can-inspect"></a>
 
-These existing regression tests cover concrete promises and failure cases:
+### What evidence can be checked
 
-| Claim | Regression evidence |
+The architecture diagram shows how responsibilities are divided across the code, while regression tests verify specific commitments. The entry points below cover successful paths and failure cases. You can inspect and run them in the repository:
+
+| Guarantee to verify | Source code or regression test |
 |---|---|
-| Distant, middle and recent evidence at 100k / 300k / 1m characters; future/wrong-world isolation | [Long-form scale gate](./tests/regression/R-PHASE4-long-form-scale-gate.test.ts) |
-| Missing required evidence blocks progress; exact edit targets cannot degrade to a prefix | [Gateway execution](./tests/regression/R-CTXG7-gateway-execution.test.ts) |
-| Changed prose or upstream settings block stale adoption | [Prose adoption](./tests/regression/R-HARNESS7-prose-generation-durable.test.ts) |
-| Saved chapter-settlement candidates recover without another model call | [Settlement recovery](./tests/regression/R-HARNESS20-chapter-post-adoption-durable.test.ts) |
-| Text changes invalidate audits; unknown model outcomes do not auto-retry | [Explicit consistency audit](./tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts) |
-| Written history is preserved and upstream changes invalidate future plans | [Future evolution boundaries](./tests/regression/R-FUTURE1-continuous-evolution.test.ts) |
+| At 100,000, 300,000, and 1,000,000 characters, retrieve distant, intermediate, and nearby evidence while isolating future material and material from the wrong world | [Long fiction scale gate](./tests/regression/R-PHASE4-long-form-scale-gate.test.ts) |
+| Stop when required evidence is missing; precise edit targeting must not fall back to truncating the text to a prefix | [Gateway execution and missing-evidence checks](./tests/regression/R-CTXG7-gateway-execution.test.ts) |
+| After the prose or upstream setting details change, an old candidate cannot overwrite the author’s edits | [Prose adoption and versioning counterexamples](./tests/regression/R-HARNESS7-prose-generation-durable.test.ts) |
+| Resume post-chapter candidate processing after an interruption; existing candidates do not require another model call | [Post-chapter organization and recovery](./tests/regression/R-HARNESS20-chapter-post-adoption-durable.test.ts) |
+| Changes to the prose invalidate the consistency audit; do not retry automatically when the result is unknown | [Explicit consistency audit](./tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts) |
+| Already-written history remains stable; upstream changes invalidate old plans for the future | [Boundaries of future evolution](./tests/regression/R-FUTURE1-continuous-evolution.test.ts) |
 
-Implementation: [formal prose runs](./src/lib/agent/run/prose-generation-durable.ts), [verification receipts](./src/lib/agent/run/verification-receipt.ts), [architecture](./docs/ARCHITECTURE.md), [Harness standard](./docs/HARNESS-QUALITY-STANDARD.md).
+Implementation details: [Production prose run](./src/lib/agent/run/prose-generation-durable.ts), [Acceptance receipt structure](./src/lib/agent/run/verification-receipt.ts), [Architecture overview](./docs/ARCHITECTURE.md), [Quality standard for the durable execution framework](./docs/HARNESS-QUALITY-STANDARD.md).
 
-**Scope of assurance:** deterministic code checks versions, scope, structure, state transitions and writeback rules. Semantic review depends on task configuration or explicit author action. Subtext, metaphors, unregistered clues and literary quality still require model and human judgment. Scale fixtures demonstrate engineering behavior, not verified literary consistency across a million-word novel. Recovery covers persisted state; auxiliary and experimental entries retain their explicitly registered limits.
+**Scope of guarantees:** Deterministic code checks versions, scope, structure, state transitions, and write-back rules. Semantic review runs according to task settings or at the author's request; metaphors, subtext, unregistered foreshadowing, and literary effects still require the judgment of the model and the author. Scale tests use engineering fixtures and do not establish that an actual million-character novel achieves literary coherence. Recovery covers persisted state. Auxiliary or experimental entry points operate within their own registered boundaries and do not automatically have access to the full workflow shown in the diagram.
 
-## Models, storage and privacy
+<a id="section-b3344a94fa0a17e0"></a>
+<a id="models-storage-and-privacy"></a>
 
-- Bring your own cloud provider or use a compatible local model service such as Ollama or LM Studio. Provider presets are connection options, not certification that every model works equally well for every product.
-- Cloud generation sends the task's selected context to your configured provider. Local-first does not mean every AI request is offline.
-- Work and saves live in IndexedDB for the current browser profile and origin. Changing browser, hostname or port does not move your data.
-- API Keys last for the current browser session by default. Explicitly choosing “remember on this device” stores them in localStorage.
-- Export a **full JSON backup** before changing devices or clearing browser data. Markdown/TXT exports do not replace full backups; use the product/workspace export paths for media.
-- Local folder access is user-authorized. See the [memory workspace guide](./docs/MEMORY-WORKSPACE-GUIDE.md).
-- Optional GitHub Gist backup uploads full project JSON to your private Gist. It is not end-to-end encrypted storage.
+## Models and costs
 
-## Community and contributing
+StoryForge uses your own model service, and the provider charges the API fees. Open-source code and local data management do not mean that cloud generation is free.
 
-- [Bilibili video guide](https://www.bilibili.com/video/BV1q37j6QExh/) and [Zhihu introduction](https://zhuanlan.zhihu.com/p/2038714210188780594): historical Chinese tutorials; menus may differ from current versions.
-- QQ community: **1082374587**.
-- [Developer's project site](https://yuanbw.vercel.app/) and [GitHub Issues](https://github.com/yuanbw2025/storyforge/issues).
-- [Developer’s Zhihu profile](https://www.zhihu.com/people/dan-ran-xing-yuan-59).
+| Connection method | Options available in Settings |
+|---|---|
+| Cloud text services | DeepSeek, Tongyi Qianwen, Doubao, MiniMax, Zhipu, Wenxin, Kimi, OpenAI, Claude, Gemini, and others |
+| Aggregators and compatible APIs | Presets such as Poe, NVIDIA NIM, and ModelScope, plus a custom Base URL |
+| Local models | Compatible local services such as Ollama and LM Studio |
+| Subscription connection on this device | Codex app-server reuses the local ChatGPT sign-in for text and structured output; subscription limits still apply |
+| Images and other media assets | Configure the appropriate provider in the specific product and verify it separately from text generation |
 
-For bugs, include the app version, browser/OS, steps, expected behavior and actual result. Remove secrets and private writing from screenshots and logs. Stars, tutorials, examples, translations and contributions are welcome.
+These are the current integration options. **Not every model has passed effectiveness tests for every product.** Model names, available quotas, and capabilities depend on your provider account. For the full settings implementation, see [AIConfigPanel](./src/components/settings/AIConfigPanel.tsx).
 
-StoryForge uses React, TypeScript, Vite, Zustand, TipTap and Dexie. Registered context sources, governed adoption and table lifecycle registries support the shared Agent/Harness infrastructure.
+- **Prompts can be viewed and adjusted**: Use the prompt library, creative rules, and additional requirements to control the task.
+- **Context is organized by task**: It is selected from sources such as the work’s setting, characters, outline, main text, and memory. You can inspect both the context and the run evidence.
+- **Costs can be monitored**: Use usage statistics to track calls. Validate with a small task before increasing the length.
+- **Local models depend on your device and the model’s capabilities**: You do not need to purchase any particular cloud service, but complex planning, structured output, and generation speed may vary.
+
+<a id="section-b6e483e47b929ed0"></a>
+
+## Backups and privacy
+
+![Data management: full backup, manuscript export, and local workspace](./website-docs/public/assets/current/en/data-current.png)
+
+| Data and actions | Storage location or destination |
+|---|---|
+| Works, setting material, and local saves | The browser’s IndexedDB for the current site address |
+| Model API key | By default, kept only for the current browser session; written to localStorage only if you explicitly select “Remember on this device” |
+| Cloud AI requests | The content needed for the current task is sent to the model service you configured |
+| Local model requests | Sent to the local service address you configured |
+| JSON backups and manuscript exports | Downloaded to the location you choose; exporting the manuscript is not a substitute for a full backup |
+| Local memory workspace | A folder you authorize; manually review and confirm reads and writes in the interface |
+| Optional GitHub Gist backup | The full project JSON is uploaded to your own private Gist; this is not end-to-end encrypted storage |
+
+**Make a JSON backup after your first writing session.** In the long fiction workspace, open “Data Management → Export / Import → Export JSON”. Before changing computers, domains, or local ports, or clearing browser data, make sure the backup has been saved. The app’s autosave is not the same as cross-device sync.
+
+For local folder setup and recovery, see the [Local memory workspace guide](./docs/MEMORY-WORKSPACE-GUIDE.md). For media assets such as comics, use the full export provided by the corresponding product and workspace. Backing up the text alone is not enough.
+
+<a id="section-45a6d115fdfb29bf"></a>
+
+## Frequently asked questions
+
+**Do I need to know how to code to use it?**
+
+You can open the online version directly. To run locally from source, you’ll need to install Node.js and run a few commands. Most creative work happens in the interface. Menus in older videos may differ from those in the current version; refer to “Your first creation” on this page.
+
+**Why don’t I see the new features shown here after downloading the release?**
+
+Please use the portable ZIP from the [latest release](https://github.com/yuanbw2025/storyforge/releases/latest) whenever possible. Older releases do not receive new features automatically. Each release is pinned to the commit it was published from. Later development is available in the latest source code on main. When sending feedback, please include the release version and commit ID.
+
+**Why does the model connection fail, or why does generation fail even though the test succeeds?**
+
+Check the API Key, account quota, Base URL, model access permissions, and context limits. For cross-origin issues, use a local proxy as directed on the Settings page. A connection test is not the same as an actual creative task. Read the error details first, correct the configuration, and then explicitly choose to continue.
+
+**Why did my work disappear when I switched browsers?**
+
+Local data is tied to a specific browser profile and site address. Data is not shared between `localhost` and `127.0.0.1` or across different ports. Return to the original address to view your data, and use a full backup to migrate it.
+
+**Can I just write novels without using the world engine or the game features?**
+
+Yes. Long fiction, short fiction, and both adaptation products work independently. Worlds and interactive routes are optional features.
+
+**Will the AI automatically overwrite my manuscript or worldbuilding?**
+
+The formal authoring workflow generates proposals first, which the author can edit, accept, or reject. Older proposals affected by changes to their sources are checked to see whether they are out of date. A full backup is still recommended before major changes.
+
+**Can I use it commercially?**
+
+The repository code is licensed under MIT. Model services, third-party assets, rights to the original work, and generated content are each subject to their own terms. The open-source code license does not replace permission to use the original work or assets.
+
+<a id="section-b87573b8d1fb68c0"></a>
+<a id="community-and-contributing"></a>
+
+## Discussion and support
+
+| Resource | Purpose |
+|---|---|
+| [Bilibili project video guide](https://www.bilibili.com/video/BV1q37j6QExh/) | An older video tutorial explaining the step-by-step writing process; use the current interface to find where these features are now |
+| [Project introduction on Zhihu](https://zhuanlan.zhihu.com/p/2038714210188780594) | Overview of earlier features and the approach to writing |
+| [Developer’s Zhihu profile](https://www.zhihu.com/people/dan-ran-xing-yuan-59) | Content about the project and its development |
+| [Xuanxiang · Developer’s project homepage](https://yuanbw.vercel.app/) | Links to StoryForge and other works |
+| **QQ discussion group: 1082374587** | Exchange tips, report problems, and share your work |
+| [GitHub Issues](https://github.com/yuanbw2025/storyforge/issues) | Reproducible issues, feature requests, and suggestions for improvement |
+
+When sending feedback, please include the version you’re using, your browser and operating system, the exact steps you took, and the expected and actual results. For model issues, you can also include the provider and model name. Before sharing screenshots or logs, remove API keys, private source text, and personal information. You’re also welcome to show excerpts of your work that you’re comfortable making public and how you used the app.
+
+If you find this project helpful, feel free to **give it a star, share tutorials, file issues, or contribute**.
+
+<a id="section-f5e8a3b9a264b434"></a>
+
+## For developers
+
+StoryForge uses React, TypeScript, Vite, Zustand, TipTap, and Dexie with IndexedDB. For formal AI tasks, Agent Skill, run contracts, and the durable Harness manage context, candidates, recovery, and author acceptance.
+
+| Engineering entry point | Responsibility |
+|---|---|
+| `CONTEXT_SOURCES` + `assembleContext()` | Which registered sources the AI reads content from |
+| `FIELD_REGISTRY` + `AdoptionSchema` + `adopt()` | How candidates are validated and accepted into the official work |
+| `PROJECT_TABLES` | Data export, import, deletion, scope, and lifecycle |
+
+The world stores only versionable semantic content. Tabletop campaigns, chats, and games reference frozen versions and each maintain their own media assets, publishing data, and runtime data. An individual game does not automatically rewrite the shared world.
 
 ```bash
-npm run ci
-npm run ci:e2e
+npm run ci       # Registry, architecture, documentation, types, coverage, and production build
+npm run ci:e2e   # Browser user journeys in an isolated snapshot
 ```
 
-Read [AGENTS.md](./AGENTS.md), [CONTRIBUTING.md](./CONTRIBUTING.md) and the [collaboration workflow](./docs/COLLAB-WORKFLOW.md) before contributing. Product boundaries are defined in the [project charter](./docs/PROJECT-MASTER-CHARTER.md).
+Build and preview separately:
 
-## Star history and support
+```bash
+npm run build
+npm run preview
+```
+
+We welcome improvements to the product experience, model compatibility, regression tests, documentation, translations, and sample works. Before contributing, read [AGENTS.md](./AGENTS.md), the [Contribution Guide](./CONTRIBUTING.md), and the [Collaboration Workflow](./docs/COLLAB-WORKFLOW.md). Work on a separate branch and submit your changes via a PR.
+
+<details>
+<summary>Architecture, product contracts, and maintenance documentation</summary>
+
+| Document | Purpose |
+|---|---|
+| [Project charter](./docs/PROJECT-MASTER-CHARTER.md) | Product relationships and long-term direction |
+| [Capability baseline](./docs/roadmap/CAPABILITY-BASELINE.md) and [roadmap](./docs/roadmap/README.md) | Current implementation and next steps |
+| [Architecture overview](./docs/ARCHITECTURE.md) | Code, data, and execution architecture |
+| [Data governance](./docs/DATA-GOVERNANCE.md) | The three registries and the data lifecycle |
+| [Harness standard](./docs/HARNESS-QUALITY-STANDARD.md) | Agents, candidates, recovery, and long-horizon context |
+| [Engineering quality standard](./docs/ENGINEERING-QUALITY-STANDARD.md) | Testing, data, and release quality |
+| [Product contracts](./docs/products/README.md) | Boundaries of each standalone product |
+| [AI behavior inventory](./docs/AI-FUNCTIONS-MANUAL.generated.md) | Factual inventory of AI behavior generated from the code |
+| [Documentation authority](./docs/DOCUMENT-AUTHORITY.md) | Current documents and historical archives |
+| [Multilingual UI maintenance](./docs/guides/I18N.md) | Translation and maintenance rules |
+
+</details>
+
+<a id="section-16d1e3ccb1480727"></a>
+<a id="star-history-and-support"></a>
+
+## Favorites trend
 
 [![StoryForge Star History](https://raw.githubusercontent.com/yuanbw2025/storyforge/readme-assets/storyforge-star-history.svg)](https://www.star-history.com/?repos=yuanbw2025%2Fstoryforge&type=date&legend=top-left)
 
-Sponsorship is voluntary and does not change access to features or future updates. It supports model subscriptions and maintenance. See [sponsorship details](./README.md#自愿赞助).
+The chart is generated from GitHub stargazer timestamps and updated every 15 minutes on the separate `readme-assets` branch. See [star-history.yml](./.github/workflows/star-history.yml) for maintenance details.
 
-Code is licensed under [MIT](./LICENSE). Original works, models, third-party media and outputs retain their respective terms. See the [TTRPG SRD license notice](./docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.md) where applicable.
+<a id="section-d24b0ae060826274"></a>
+
+## Voluntary sponsorship
+
+All StoryForge features and future updates are available on the same terms whether or not you sponsor the project. Sponsorship mainly helps cover the developer’s large language model subscriptions and project maintenance costs, and supports continued development.
+
+Thank you for every bit of support. We hope StoryForge helps more people turn the ideas in their heads into finished works, and gives the worlds within those works a life of their own: to be read about, played in, created together, and continually evolved.
+
+<p align="center">
+  <img src="./docs/assets/support/afdian-aloneone.jpeg" alt="QR code to support StoryForge on Afdian" width="420" />
+</p>
+
+<a id="section-310c625425f014d8"></a>
+
+## License
+
+The code is licensed under the [MIT License](./LICENSE). Third-party models, assets, and outputs must comply with their respective licenses. For TTRPG SRD citations, see the [SRD licensing notes](./docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.md).

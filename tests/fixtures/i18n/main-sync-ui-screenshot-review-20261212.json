@@ -1,0 +1,37 @@
+{
+  "schema": "storyforge.i18n.project-ui-screenshot-review.v1",
+  "date": "2026-12-12",
+  "entries": [
+    {
+      "path": "website-docs/public/images/tutorials/longform/one-click-book.png",
+      "sha256": "c43f2f00ce6b4bf88a508bd8e0f838ed885759161d3ead07eff05bc9586510ab",
+      "classification": "project-ui-screenshot-needs-localization",
+      "scope": "localization-discovery-only",
+      "method": "Direct visual inspection of the complete raster image and corresponding project component; no external OCR or model calls.",
+      "reason": "Fixed one-click-book buttons, count summary and length controls; blank sample work, no generated author content.",
+      "nextAction": "Regenerate from the localized actual component for five foreign locales and route each documentation locale to its asset. Do not edit author data or replace protocol identifiers.",
+      "component": {
+        "path": "src/components/agent/LongformDraftPanel.tsx",
+        "sha256": "b55813477862ab132e99515dacf3b94cb1abbbedee110fbb25617e1c96acf63d"
+      },
+      "fixedText": [],
+      "localizedAssetsReady": false
+    },
+    {
+      "path": "website-docs/public/images/tutorials/settings/qwen-retirement-plan.png",
+      "sha256": "caa02cbbef9e4d660aa22a8b32afd33de682e5be859a9e528373c7eb070c21f3",
+      "classification": "project-ui-screenshot-needs-localization",
+      "scope": "localization-discovery-only",
+      "method": "Direct visual inspection of the complete raster image and corresponding project component; no external OCR or model calls.",
+      "reason": "Fixed provider, connection controls and retirement notice; empty API-key input and public provider endpoint, no private configuration.",
+      "nextAction": "Regenerate from the localized actual component for five foreign locales and route each documentation locale to its asset. Do not edit author data or replace protocol identifiers.",
+      "component": {
+        "path": "src/components/settings/AIConfigPanel.tsx",
+        "sha256": "795d9cd20ed66252b620d2cefe7ffeb522ffa7643071c4040babba0812e537f6"
+      },
+      "fixedText": [],
+      "localizedAssetsReady": false
+    }
+  ],
+  "wholeProjectAccepted": false
+}

@@ -1,8 +1,9 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatControlHandoffRecordV1, ChatNarrativeTriggerStateV1} from '../types/chat-narrative'
 import {interactionMessageVisibleTo} from './message-visibility'
 
-function fail(): never {throw new Error('[chat-control-handoff] 交还控制状态或来源不完整')}
+function fail(): never {throw new SfProjectCopyError("/source_21e36f530281eb56c65237bc", '[chat-control-handoff] 交还控制状态或来源不完整')}
 
 /** Validate the persisted control marker without allowing a naked empty
  * waiting trigger to acquire the semantics of the new reviewed result. */

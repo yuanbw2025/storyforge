@@ -1,3 +1,7 @@
+import { useTranslation } from '../../i18n'
+import { worldGroupTranslator, worldGroupFailure as failure, worldGroupNotice as notice, WorldGroupUiError, type WorldGroupIssue } from '../../i18n/world-group'
+import WorldGroupIssueMessage from './WorldGroupIssueMessage'
+import { worldGroupTypeText, worldCandidateFieldText } from './world-group-presentation'
 /**
  * 世界组详情面板 — 编辑单个世界的基础信息和穿越规则
  */
@@ -27,17 +31,9 @@ import { isPortableResourceUidV1 } from '../../lib/context-gateway/resource-uid'
 import { AuthorRecordSaveScopeV1 } from '../shared/AuthorRecordSaveScope'
 import { LocalSaveStatus } from '../shared/InlineEdit'
 
-const TYPE_OPTIONS: { value: WorldGroupType; label: string }[] = [
-  { value: 'primary', label: '主世界' },
-  { value: 'traversal', label: '穿越目标' },
-  { value: 'instance', label: '副本世界' },
-  { value: 'parallel', label: '平行世界' },
-  { value: 'ascension', label: '上界/高维' },
-  { value: 'custom', label: '自定义' },
-]
+const TYPE_OPTIONS = Object.keys(WORLD_GROUP_TYPE_LABELS) as WorldGroupType[]
 
 const EMOJI_OPTIONS = ['🏠', '🔥', '⭐', '🗡️', '🌊', '🏔️', '🌙', '⚡', '🎭', '🐉', '🌸', '💎', '🌍', '☀️', '🌑', '🏰']
-const ADOPTION_RECOVERY_MESSAGE = '上次六字段确认写入尚未完成；请继续原运行完成写入与终验，不会重复调用模型。'
 
 interface Props {
   group: WorldGroup
@@ -55,6 +51,7 @@ function groupForm(group: WorldGroup) {
 }
 
 export default function WorldGroupDetail({ group, onBack }: Props) {
+  const { lang } = useTranslation(), t = worldGroupTranslator(lang)
   const authorScope = useContext(AuthorRecordSaveScopeV1)
   const authorProjectId = authorScope?.projectId, authorWorldId = authorScope?.worldId, authorWorkId = authorScope?.workId
   const proofKey = authorScope ? JSON.stringify([authorProjectId, authorWorldId, authorWorkId, group.id]) : null
@@ -74,8 +71,8 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
   const dirtyRef = useRef(dirty)
   dirtyRef.current = dirty
   const pendingSave = useRef<Promise<void> | null>(null)
-  const [saveError, setSaveError] = useState('')
-  const saveErrorRef = useRef('')
+  const [saveError, setSaveError] = useState<WorldGroupIssue | null>(null)
+  const saveErrorRef = useRef<Error | undefined>(undefined)
   const [saving, setSaving] = useState(false)
   const [scope, setScope] = useState<WorkspaceScope | null>(null)
   const [candidate, setCandidate] = useState<WorldviewExpandCandidateV1 | null>(null)
@@ -83,7 +80,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
   const [unsafeRunId, setUnsafeRunId] = useState<number | null>(null)
   const [resumeAdoption, setResumeAdoption] = useState(false)
   const [expandBusy, setExpandBusy] = useState(false)
-  const [expandError, setExpandError] = useState<string | null>(null)
+  const [expandError, setExpandError] = useState<WorldGroupIssue | null>(null)
   const [expanded, setExpanded] = useState(false)
 
   useBeforeUnload(dirty || saving || composing || Boolean(saveError))
@@ -96,7 +93,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
       await resolveScopeLike(owner)
       const actual = await db.worldGroups.get(group.id!)
       if (!actual || !isPortableResourceUidV1(actual.ragDocumentId, 'world-group') || actual.ragDocumentId !== group.ragDocumentId
-        || !await assertRecordInScope(owner, 'worldGroups', actual, { owner: 'world' })) throw new Error('世界保存尚未确认。')
+        || !await assertRecordInScope(owner, 'worldGroups', actual, { owner: 'world' })) throw new WorldGroupUiError('errorWorldSaveUnconfirmed')
       if (active && revision === proofRevision.current) setConfirmedForm({ key: proofKey, resourceUid: actual.ragDocumentId, value: JSON.stringify(groupForm(actual)) })
     })().catch(() => { if (active && revision === proofRevision.current) setConfirmedForm(null) })
     return () => { active = false }
@@ -140,21 +137,21 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
           setCandidate(recoverable.candidate)
           setRunId(recoverable.snapshot.run.id)
           setResumeAdoption(true)
-          setExpandError(ADOPTION_RECOVERY_MESSAGE)
+          setExpandError(notice('expandRecovery'))
         } else if (!recoverable.safeToResume) {
           setUnsafeRunId(recoverable.snapshot.run.id)
-          setExpandError('上次世界扩写停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。')
+          setExpandError(notice('expandUnknown'))
         }
       }
     })().catch(reason => {
-      if (!cancelled) setExpandError(reason instanceof Error ? reason.message : String(reason))
+      if (!cancelled) setExpandError(failure(reason, 'expandFailed'))
     })
     return () => { cancelled = true }
   }, [group.id, group.projectId])
 
   const handleSave = useCallback(async function saveGroupDraft(retry = false): Promise<void> {
-    if (composingRef.current) throw new Error('输入法仍在组合文字，请完成后保存。')
-    if (saveErrorRef.current && !retry) throw new Error(saveErrorRef.current)
+    if (composingRef.current) throw new WorldGroupUiError('errorCompositionPending')
+    if (saveErrorRef.current && !retry) throw saveErrorRef.current
     if (pendingSave.current) {
       await pendingSave.current
       if (dirtyRef.current) return saveGroupDraft(retry)
@@ -162,10 +159,10 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
     }
     if (!dirtyRef.current) return
     const saveScope = authorScope ?? scope
-    if (!saveScope || !editBase.current.id) throw new Error('世界仍在加载，请稍后保存。')
+    if (!saveScope || !editBase.current.id) throw new WorldGroupUiError('errorWorldLoading')
     const snapshot = formRef.current, baseline = editBase.current, frozenScope = { ...saveScope }, saveKey = proofKey
     const operation = (async () => {
-      setSaving(true); setSaveError(''); saveErrorRef.current = ''
+      setSaving(true); setSaveError(null); saveErrorRef.current = undefined
       try {
         const saved = await coordinatePendingEditV1({ key: `world-group:${baseline.id}`, persist: () => updateGroup(baseline.id!, {
           ...snapshot,
@@ -183,8 +180,8 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
         }
         if (formRef.current === snapshot) dirtyRef.current = false
       } catch (cause) {
-        saveErrorRef.current = cause instanceof Error ? cause.message : String(cause)
-        setSaveError(saveErrorRef.current)
+        saveErrorRef.current = cause instanceof Error ? cause : new Error(String(cause))
+        setSaveError(failure(cause, 'saveFailed'))
         throw cause
       } finally { pendingSave.current = null; setSaving(false) }
     })()
@@ -194,14 +191,14 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
   useEffect(() => registerPendingDraftFlusherV1(handleSave), [handleSave])
   const back = async () => {
     try { await flushPendingEditsV1(); onBack() }
-    catch (cause) { setSaveError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { setSaveError(failure(cause, 'saveFailed')) }
   }
   const hasUnsavedDraft = dirty
 
   const handleAIExpand = async () => {
     if (!scope || !group.id || expandBusy || candidate || unsafeRunId != null) return
     if (hasUnsavedDraft) {
-      setExpandError('世界名称、类型或描述尚未保存；请先保存草稿，再生成可验证候选。')
+      setExpandError(notice('unsavedBeforeExpand'))
       return
     }
     setExpandBusy(true)
@@ -217,7 +214,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
       setRunId(generated.snapshot.run.id)
       setResumeAdoption(false)
     } catch (reason) {
-      setExpandError(reason instanceof Error ? reason.message : String(reason))
+      setExpandError(failure(reason, 'expandFailed'))
       const pending = await readPendingWorldviewExpandCandidateV1({
         scope,
         worldGroupId: group.id,
@@ -235,7 +232,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
           setCandidate(recoverable.candidate)
           setRunId(recoverable.snapshot.run.id)
           setResumeAdoption(true)
-          setExpandError(ADOPTION_RECOVERY_MESSAGE)
+          setExpandError(notice('expandRecovery'))
         } else if (recoverable && !recoverable.safeToResume) {
           setUnsafeRunId(recoverable.snapshot.run.id)
         }
@@ -256,7 +253,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
       setResumeAdoption(false)
       setExpanded(true)
     } catch (reason) {
-      setExpandError(reason instanceof Error ? reason.message : String(reason))
+      setExpandError(failure(reason, 'expandFailed'))
       const recoverable = await readRecoverableWorldviewExpandRunV1({
         scope,
         worldGroupId: group.id,
@@ -265,7 +262,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
         setCandidate(recoverable.candidate)
         setRunId(recoverable.snapshot.run.id)
         setResumeAdoption(true)
-        setExpandError(ADOPTION_RECOVERY_MESSAGE)
+        setExpandError(notice('expandRecovery'))
       }
     } finally {
       setExpandBusy(false)
@@ -282,7 +279,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
       setRunId(null)
       setResumeAdoption(false)
     } catch (reason) {
-      setExpandError(reason instanceof Error ? reason.message : String(reason))
+      setExpandError(failure(reason, 'expandFailed'))
     } finally {
       setExpandBusy(false)
     }
@@ -296,7 +293,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
       setUnsafeRunId(null)
       setExpandError(null)
     } catch (reason) {
-      setExpandError(reason instanceof Error ? reason.message : String(reason))
+      setExpandError(failure(reason, 'expandFailed'))
     } finally {
       setExpandBusy(false)
     }
@@ -309,23 +306,22 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
   return (
     <div className="space-y-5" onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }} onCompositionEndCapture={() => { composingRef.current = false; setComposing(false) }}>
       {/* 返回 + 标题 */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={() => { void back() }}
           className="flex items-center gap-1.5 text-sm text-text-muted hover:text-text-primary transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          返回世界总览
-        </button>
-        <div className="flex items-center gap-2">
+          {t('backToOverview')}</button>
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleAIExpand}
             disabled={expandBusy || !scope || !!candidate || unsafeRunId != null}
-            title="根据描述 + 其他世界，AI 生成本世界的完整世界观"
+            title={t('expandTooltip')}
             className="flex items-center gap-1.5 px-3 py-2 bg-bg-elevated text-text-secondary border border-border rounded-lg hover:text-accent hover:border-accent/50 disabled:opacity-50 transition-colors text-sm"
           >
-            {expandBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : expanded ? <Check className="w-4 h-4 text-green-400" /> : <Sparkles className="w-4 h-4" />}
-            {expandBusy ? '记录可恢复运行...' : expanded ? '已写入世界观' : 'AI 扩写世界观'}
+            {expandBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : expanded ? <Check className="w-4 h-4 text-success" /> : <Sparkles className="w-4 h-4" />}
+            {expandBusy ? t('recordingRun') : expanded ? t('worldviewSaved') : t('expandWorldview')}
           </button>
           <button
             onClick={() => { void handleSave(true).catch(() => undefined) }}
@@ -333,58 +329,56 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
             className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent-hover disabled:opacity-50 transition-colors text-sm font-medium"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            {saving ? '保存中...' : '保存'}
+            {saving ? t('saving') : t('save')}
           </button>
         </div>
       </div>
 
-      {authorScope ? <LocalSaveStatus status={saveStatus} error={saveError} retryLabel="重试保存世界信息" retry={() => { void handleSave(true).catch(() => undefined) }} />
-        : saveError && <p role="alert" className="text-sm text-error">未保存：{saveError}。草稿仍保留，请核对或重试。</p>}
+      {authorScope ? <LocalSaveStatus status={saveStatus} error={saveError ? <WorldGroupIssueMessage issue={saveError} prefix="saveRefused" /> : undefined} retryLabel={t('retryWorldSave')} retry={() => { void handleSave(true).catch(() => undefined) }} />
+        : saveError && <div role="alert" className="text-sm text-error"><WorldGroupIssueMessage issue={saveError} prefix="saveRefused" /></div>}
 
       {expandError && (
-        <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
-          {expandError}
+        <div className="rounded-lg border border-error/20 bg-error/10 p-3 text-sm text-error">
+          <WorldGroupIssueMessage issue={expandError} />
           {unsafeRunId != null && (
             <button type="button" onClick={() => { void handleAbandonExpand() }} disabled={expandBusy}
-              className="ml-3 rounded px-2 py-1 text-xs text-red-300 hover:bg-red-400/10 disabled:opacity-50">
-              放弃未知运行
-            </button>
+              className="ml-3 rounded px-2 py-1 text-xs text-error hover:bg-error/10 disabled:opacity-50">
+              {t('abandonUnknown')}</button>
           )}
         </div>
       )}
 
       {candidate && (
         <div className="rounded-lg border border-accent/20 bg-accent/10 p-3">
-          <div className="mb-1 text-xs text-amber-400">
-            {resumeAdoption ? '六字段采纳等待恢复终验' : '六字段世界观候选尚未写入'}
+          <div className="mb-1 text-xs text-warning">
+            {resumeAdoption ? t('expandAwaitingFinal') : t('expandNotSaved')}
           </div>
           <div className="mb-2 text-sm text-text-primary">
             {candidate.values.worldOrigin.slice(0, 120)}{candidate.values.worldOrigin.length > 120 ? '…' : ''}
           </div>
           <div className="mb-2 text-xs text-text-muted">
             {resumeAdoption
-              ? '继续同一 durable 运行完成正式写入与终验；不会重复调用模型。'
-              : '世界来源、力量体系、地貌、气候、种族和势力共 6 个字段；历史由独立历史模块维护；确认前正式世界观保持原值。'}
+              ? t('expandResumeDescription')
+              : t('expandCandidateDescription')}
           </div>
           <details className="mb-3 rounded border border-accent/20 p-2 text-sm">
-            <summary className="cursor-pointer text-accent">查看全部 6 项候选</summary>
+            <summary className="cursor-pointer text-accent">{t('viewSixCandidates')}</summary>
             <dl className="mt-2 space-y-3">
               {WORLDVIEW_EXPAND_FIELDS_V1.map(field => <div key={field}>
-                <dt className="mb-1 font-medium">{FIELD_BY_TARGET.get('worldviews')?.find(spec => spec.field === field)?.labels?.[0] ?? field}</dt>
+                <dt className="mb-1 font-medium">{worldCandidateFieldText(lang, 'worldviews', field, FIELD_BY_TARGET.get('worldviews')?.find(spec => spec.field === field))}</dt>
                 <dd className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-text-secondary">{candidate.values[field]}</dd>
               </div>)}
             </dl>
           </details>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => { void handleAcceptExpand() }} disabled={expandBusy}
               className="flex items-center gap-1 rounded bg-accent px-2 py-1 text-xs text-white hover:bg-accent-hover disabled:opacity-50">
-              <Check className="h-3 w-3" />{resumeAdoption ? '继续写入与终验' : '确认写入六字段'}
+              <Check className="h-3 w-3" />{resumeAdoption ? t('continueSave') : t('confirmSixFields')}
             </button>
             {!resumeAdoption && (
               <button type="button" onClick={() => { void handleRejectExpand() }} disabled={expandBusy}
                 className="flex items-center gap-1 rounded px-2 py-1 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary disabled:opacity-50">
-                <X className="h-3 w-3" />放弃候选
-              </button>
+                <X className="h-3 w-3" />{t('discardCandidate')}</button>
             )}
           </div>
         </div>
@@ -393,60 +387,65 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
       <div className="pb-4 border-b border-border/40">
         <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
           <span className="text-2xl">{form.icon}</span>
-          {form.name || '未命名世界'}
+          {form.name || t('unnamedWorld')}
         </h2>
         <p className="text-xs text-text-muted mt-0.5">
-          {WORLD_GROUP_TYPE_LABELS[form.type]}
-          {form.plannedChapterCount ? ` · 预计 ${form.plannedChapterCount} 章` : ''}
+          {worldGroupTypeText(lang, form.type)}
+          {form.plannedChapterCount ? t('plannedChapterSummary', { count: form.plannedChapterCount }) : ''}
         </p>
       </div>
 
       {/* 基础信息 */}
       <section className="bg-bg-surface border border-border rounded-lg p-4 space-y-4">
-        <h3 className="text-sm font-semibold text-text-primary">基础信息</h3>
+        <h3 className="text-sm font-semibold text-text-primary">{t('basicInformation')}</h3>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-text-muted mb-1">世界名称</label>
+            <label className="block text-xs text-text-muted mb-1">{t('worldName')}</label>
             <CInput
+              aria-label={t('worldName')}
               value={form.name}
               onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
               className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors"
             />
           </div>
           <div>
-            <label className="block text-xs text-text-muted mb-1">世界类型</label>
+            <label className="block text-xs text-text-muted mb-1">{t('worldType')}</label>
             <select
+              aria-label={t('worldType')}
               value={form.type}
               onChange={e => setForm(f => ({ ...f, type: e.target.value as WorldGroupType }))}
               disabled={isPrimary}
               className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors disabled:opacity-50"
             >
-              {TYPE_OPTIONS.filter(opt => isPrimary || opt.value !== 'primary').map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              {!TYPE_OPTIONS.includes(form.type) && <option value={form.type}>{String(form.type)}</option>}
+              {TYPE_OPTIONS.filter(value => isPrimary || value !== 'primary').map(value => (
+                <option key={value} value={value}>{worldGroupTypeText(lang, value)}</option>
               ))}
             </select>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs text-text-muted mb-1">世界描述</label>
+          <label className="block text-xs text-text-muted mb-1">{t('worldDescription')}</label>
           <CTextarea
-            value={form.description}
+            aria-label={t('worldDescription')}
+              value={form.description}
             onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
             rows={3}
-            placeholder="这个世界的核心特征、氛围、独特之处..."
+            placeholder={t('worldDescriptionPlaceholder')}
             className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors resize-none"
           />
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-start gap-4">
           <div>
-            <label className="block text-xs text-text-muted mb-1">图标</label>
+            <label className="block text-xs text-text-muted mb-1">{t('icon')}</label>
             <div className="flex flex-wrap gap-1">
               {EMOJI_OPTIONS.map(e => (
                 <button
                   key={e}
+                  aria-label={t('iconChoice', { icon: e })}
                   onClick={() => setForm(f => ({ ...f, icon: e }))}
                   className={`w-8 h-8 rounded text-lg flex items-center justify-center transition-colors ${
                     form.icon === e ? 'bg-accent/20 ring-1 ring-accent' : 'hover:bg-bg-hover'
@@ -458,7 +457,7 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
             </div>
           </div>
           <div>
-            <label className="block text-xs text-text-muted mb-1">预计章节数</label>
+            <label className="block text-xs text-text-muted mb-1">{t('plannedChapterCount')}</label>
             <CInput
               type="number"
               min={0}
@@ -474,48 +473,52 @@ export default function WorldGroupDetail({ group, onBack }: Props) {
       {/* 穿越规则（非主世界才显示） */}
       {!isPrimary && (
         <section className="bg-bg-surface border border-border rounded-lg p-4 space-y-4">
-          <h3 className="text-sm font-semibold text-text-primary">🚪 穿越规则</h3>
+          <h3 className="text-sm font-semibold text-text-primary">{t('travelRules')}</h3>
 
           <div>
-            <label className="block text-xs text-text-muted mb-1">进入条件</label>
+            <label className="block text-xs text-text-muted mb-1">{t('entryCondition')}</label>
             <CTextarea
+              aria-label={t('entryCondition')}
               value={form.entryCondition}
               onChange={e => setForm(f => ({ ...f, entryCondition: e.target.value }))}
               rows={2}
-              placeholder="例如：主线触发，主角实力达到斗皇..."
+              placeholder={t('entryPlaceholder')}
               className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-text-muted mb-1">能力限制</label>
+            <label className="block text-xs text-text-muted mb-1">{t('powerRestriction')}</label>
             <CTextarea
+              aria-label={t('powerRestriction')}
               value={form.powerRestriction}
               onChange={e => setForm(f => ({ ...f, powerRestriction: e.target.value }))}
               rows={2}
-              placeholder="例如：修为压制至斗者，仅保留精神力..."
+              placeholder={t('powerPlaceholder')}
               className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-text-muted mb-1">可带走的能力/物品</label>
+            <label className="block text-xs text-text-muted mb-1">{t('takeawayRules')}</label>
             <CTextarea
+              aria-label={t('takeawayRules')}
               value={form.takeawayRules}
               onChange={e => setForm(f => ({ ...f, takeawayRules: e.target.value }))}
               rows={2}
-              placeholder="例如：异火（最多一种）、炼药术..."
+              placeholder={t('takeawayPlaceholder')}
               className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-text-muted mb-1">离开条件</label>
+            <label className="block text-xs text-text-muted mb-1">{t('exitCondition')}</label>
             <CTextarea
+              aria-label={t('exitCondition')}
               value={form.exitCondition}
               onChange={e => setForm(f => ({ ...f, exitCondition: e.target.value }))}
               rows={2}
-              placeholder="例如：完成主线任务后自动返回..."
+              placeholder={t('exitPlaceholder')}
               className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-accent transition-colors resize-none"
             />
           </div>

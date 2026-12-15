@@ -1,14 +1,16 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readAgentRunV1 } from '../agent/run/event-store'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type { ProductBuildRecordV1, ProductProductionPlanV3, WorkspaceScope } from '../types'
 import { isTextOpenWorldBudgetRecoveryFailureV1 } from './creator-budget-recovery-policy'
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-budget-recovery] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_ea5f492f533e8a7070cfa81d", `[text-open-world-budget-recovery] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function object(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('预算证据不是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new SfProjectCopyText("/source_5bcbc84bd407ca34c1ab87e1",'预算证据不是对象'))
   return value as Record<string, unknown>
 }
 
@@ -41,9 +43,9 @@ export async function readTextOpenWorldBudgetFailureV1(input: {
     || failed.status !== 'failed' || failed.errorCode !== failure.code
     || failed.candidateHash !== null || failed.terminalReceiptHash !== null
     || ledger.rootClaim !== null || !Array.isArray(ledger.attempts)
-    || !plan.tasks.some(task => task.taskKey === taskKey)) fail('缺少当前 Build 的派发前预算失败证据')
+    || !plan.tasks.some(task => task.taskKey === taskKey)) fail(new SfProjectCopyText("/source_a7c726795d6020d4f0842e0e",'缺少当前 Build 的派发前预算失败证据'))
   const nonSettled = Object.entries(tasks).filter(([, row]) => object(row).status !== 'settled')
-  if (nonSettled.length !== 1 || nonSettled[0][0] !== taskKey) fail('预算恢复不能包含在途或其他未裁决任务')
+  if (nonSettled.length !== 1 || nonSettled[0][0] !== taskKey) fail(new SfProjectCopyText("/source_6933309e57bbb4fd6cbccff6",'预算恢复不能包含在途或其他未裁决任务'))
   const attempts = ledger.attempts.map(object)
   const currentAttempt = attempts.filter(row => row.runId === failed.runId && row.attempt === failed.attempt)
   if (currentAttempt.length !== 1 || currentAttempt[0].taskKey !== taskKey
@@ -53,7 +55,7 @@ export async function readTextOpenWorldBudgetFailureV1(input: {
     || currentAttempt[0].errorCode !== failure.code
     || Object.values(object(currentAttempt[0].usage)).some(value => value !== 0)
     || canonicalProductProductionJsonV2(failed.usage) !== canonicalProductProductionJsonV2(currentAttempt[0].usage)) {
-    fail('预算失败必须是唯一的零新增用量尝试')
+    fail(new SfProjectCopyText("/source_b8cf621a337f81ce4193b2a1",'预算失败必须是唯一的零新增用量尝试'))
   }
   const [root, child] = await Promise.all([
     readAgentRunV1(input.scope, Number(ledger.rootRunId)),
@@ -65,12 +67,12 @@ export async function readTextOpenWorldBudgetFailureV1(input: {
       || boundary.buildNumber !== build.buildNumber || boundary.controlEpoch !== build.controlEpoch
       || boundary.planHash !== build.planHash || boundary.taskKey !== expectedTask
       || snapshot.run.projectId !== input.scope.projectId || snapshot.run.workId !== input.scope.workId) {
-      fail('预算失败 Run 越界或已经过期')
+      fail(new SfProjectCopyText("/source_07d8b631e109a63cd315987b",'预算失败 Run 越界或已经过期'))
     }
   }
   const starts = child.events.filter(event => event.type === 'step.started'
     && event.payload.stepId === taskKey && event.payload.attempt === failed.attempt)
-  if (starts.length !== 1) fail('预算失败缺少唯一当前尝试边界')
+  if (starts.length !== 1) fail(new SfProjectCopyText("/source_42c69a950574aa8d73324d53",'预算失败缺少唯一当前尝试边界'))
   const startedSequence = starts[0].sequence
   if (!['failed', 'cancelled'].includes(root.run.status) || root.projection.state !== root.run.status
     || root.run.parentRunId !== null || root.run.parentRelation !== null
@@ -86,7 +88,7 @@ export async function readTextOpenWorldBudgetFailureV1(input: {
     // refusal; a dispatch anywhere after its start makes it ineligible.
     || child.events.some(event => event.sequence > startedSequence
       && ['model.requested', 'model.responded', 'candidate.persisted'].includes(event.type))) {
-    fail('预算失败事件不是已停止的派发前拒绝')
+    fail(new SfProjectCopyText("/source_312f288515181d47536f90e9",'预算失败事件不是已停止的派发前拒绝'))
   }
   const completedTaskKeys = plan.tasks.filter(task => object(tasks[task.taskKey] ?? {}).status === 'settled')
     .map(task => task.taskKey)
@@ -94,7 +96,7 @@ export async function readTextOpenWorldBudgetFailureV1(input: {
   if (!completed.size || completed.size >= plan.tasks.length
     || Object.keys(tasks).some(key => !plan.tasks.some(task => task.taskKey === key))
     || plan.tasks.some(task => completed.has(task.taskKey) && task.dependsOn.some(key => !completed.has(key)))) {
-    fail('已完成任务不是冻结 Plan 的完整依赖前缀')
+    fail(new SfProjectCopyText("/source_d72db948145d18a1faaf26fb",'已完成任务不是冻结 Plan 的完整依赖前缀'))
   }
   return {
     completedTaskKeys,

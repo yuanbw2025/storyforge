@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Table } from 'dexie'
 import { db } from '../db/schema'
 import { PROJECT_TABLES } from '../registry/project-tables'
@@ -19,14 +20,14 @@ function parseControlledOpfsPath(path: string): string[] {
   const segments = path.split('/').filter(Boolean)
   if (segments.length < 4 || segments[0] !== 'storyforge' || segments[1] !== 'media' || segments[2] !== 'v1'
     || segments.some(segment => segment === '.' || segment === '..' || !/^[A-Za-z0-9._-]+$/.test(segment))) {
-    throw new Error('[product-production] 非法 OPFS 媒资路径')
+    throw new SfProjectCopyError("/source_99093667461e29aa2db20f23", '[product-production] 非法 OPFS 媒资路径')
   }
   return segments
 }
 
 async function readOpfsData(path: string): Promise<ArrayBuffer> {
   const getDirectory = navigator.storage?.getDirectory
-  if (typeof getDirectory !== 'function') throw new Error('[product-production] 当前浏览器不支持 OPFS')
+  if (typeof getDirectory !== 'function') throw new SfProjectCopyError("/source_7686dd1843145c9aeddd19a8", '[product-production] 当前浏览器不支持 OPFS')
   const segments = parseControlledOpfsPath(path)
   let directory = await getDirectory.call(navigator.storage)
   for (const segment of segments.slice(0, -1)) directory = await directory.getDirectoryHandle(segment)
@@ -36,7 +37,7 @@ async function readOpfsData(path: string): Promise<ArrayBuffer> {
 
 async function writeOpfsData(path: string, data: ArrayBuffer): Promise<void> {
   const getDirectory = navigator.storage?.getDirectory
-  if (typeof getDirectory !== 'function') throw new Error('[product-production] 当前浏览器不支持 OPFS')
+  if (typeof getDirectory !== 'function') throw new SfProjectCopyError("/source_7686dd1843145c9aeddd19a8", '[product-production] 当前浏览器不支持 OPFS')
   const segments = parseControlledOpfsPath(path)
   let directory = await getDirectory.call(navigator.storage)
   for (const segment of segments.slice(0, -1)) {
@@ -55,7 +56,7 @@ async function writeOpfsData(path: string, data: ArrayBuffer): Promise<void> {
 
 async function deleteOpfsData(path: string): Promise<void> {
   const getDirectory = navigator.storage?.getDirectory
-  if (typeof getDirectory !== 'function') throw new Error('[product-production] 当前浏览器不支持 OPFS')
+  if (typeof getDirectory !== 'function') throw new SfProjectCopyError("/source_7686dd1843145c9aeddd19a8", '[product-production] 当前浏览器不支持 OPFS')
   const segments = parseControlledOpfsPath(path)
   let directory = await getDirectory.call(navigator.storage)
   for (const segment of segments.slice(0, -1)) directory = await directory.getDirectoryHandle(segment)
@@ -66,7 +67,7 @@ function normalizeMimeType(value: string, sanitizedSvg = false): string {
   const mimeType = value.trim().toLowerCase()
   if (!MIME_PATTERN.test(mimeType) || (mimeType === 'image/svg+xml' && !sanitizedSvg) || mimeType === 'text/html'
     || mimeType === 'application/javascript') {
-    throw new Error('[product-production] 媒资 MIME 类型无效或不安全')
+    throw new SfProjectCopyError("/source_39106d51365a7c9a0b43596a", '[product-production] 媒资 MIME 类型无效或不安全')
   }
   return mimeType
 }
@@ -77,25 +78,25 @@ async function assertStorageBudget(byteSize: number): Promise<void> {
   const result = await estimate.call(navigator.storage)
   if (typeof result.quota === 'number' && typeof result.usage === 'number'
     && result.quota - result.usage < byteSize) {
-    throw new Error('[product-production] 浏览器存储空间不足')
+    throw new SfProjectCopyError("/source_ffc60e0c9e9c908b82bc63b2", '[product-production] 浏览器存储空间不足')
   }
 }
 
-class MediaBlobIntegrityError extends Error {}
+class MediaBlobIntegrityError extends ProjectCopyDiagnosticError {}
 
 async function readPhysicalMediaBlobObjectData(row: MediaBlobObjectRecordV1): Promise<ArrayBuffer> {
   const data = row.backend === 'indexeddb'
     ? row.data
     : row.opfsPath ? await readOpfsData(row.opfsPath) : null
-  if (!data) throw new Error('[product-production] 共享媒资物理数据缺失')
-  if (data.byteLength !== row.byteSize) throw new MediaBlobIntegrityError('[product-production] 共享媒资大小不匹配')
-  if (await sha256MediaData(data) !== row.contentHash) throw new MediaBlobIntegrityError('[product-production] 共享媒资哈希不匹配')
+  if (!data) throw new SfProjectCopyError("/source_798d1a9a6f9e087189b9e1c8", '[product-production] 共享媒资物理数据缺失')
+  if (data.byteLength !== row.byteSize) throw new MediaBlobIntegrityError(new ProjectCopyText('/source_d637741101ec098c728e43fc', '[product-production] 共享媒资大小不匹配'))
+  if (await sha256MediaData(data) !== row.contentHash) throw new MediaBlobIntegrityError(new ProjectCopyText('/source_9ad4e0ad9135a93c6087aef1', '[product-production] 共享媒资哈希不匹配'))
   return data
 }
 
 /** Registry export and media resolvers remain read-only and require ready bytes. */
 export async function readVerifiedMediaBlobObjectData(row: MediaBlobObjectRecordV1): Promise<ArrayBuffer> {
-  if (row.storageState !== 'ready') throw new Error('[product-production] 共享媒资尚未 ready')
+  if (row.storageState !== 'ready') throw new SfProjectCopyError("/source_24b9c3c73b56cb62df9136a1", '[product-production] 共享媒资尚未 ready')
   return readPhysicalMediaBlobObjectData(row)
 }
 
@@ -133,7 +134,7 @@ async function finishScopedMediaRead(
     const current = before.id == null ? undefined : await db.mediaBlobObjects.get(before.id)
     if (!current || !sameMediaReadVersion(before, current)
       || !await assertRecordInScope(scope, 'mediaBlobObjects', current, { owner: 'work' })) {
-      throw new Error('[product-production] 共享媒资读取期间已变化，请重新读取')
+      throw new SfProjectCopyError("/source_cf390d84592bfa4a98d0b303", '[product-production] 共享媒资读取期间已变化，请重新读取')
     }
     if ((verified && current.storageState === 'corrupt') || (!verified && current.storageState === 'ready')) {
       const now = Date.now()
@@ -153,11 +154,11 @@ async function readScopedMediaBlobObject(
   guard?: MediaBlobCommitGuardV1,
 ): Promise<{ row: MediaBlobObjectRecordV1; data: ArrayBuffer }> {
   if (row.storageState !== 'ready' && row.storageState !== 'corrupt') {
-    throw new Error('[product-production] 共享媒资尚未 ready')
+    throw new SfProjectCopyError("/source_24b9c3c73b56cb62df9136a1", '[product-production] 共享媒资尚未 ready')
   }
   if (row.storageState === 'corrupt' && (row.disposition === 'pending-delete'
     || row.deleteRequestedAt != null || row.deleteReceiptHash != null)) {
-    throw new Error('[product-production] 共享媒资正在删除，不能恢复')
+    throw new SfProjectCopyError("/source_cac9631c266a2b5f367ae6b0", '[product-production] 共享媒资正在删除，不能恢复')
   }
   let data: ArrayBuffer
   try {
@@ -180,11 +181,11 @@ export async function readMediaBlobObjectData(input: {
   const scope = await resolveScope({ scope: input.scope })
   const row = await db.mediaBlobObjects.get(input.blobObjectId)
   if (!row || !await assertRecordInScope(scope, 'mediaBlobObjects', row, { owner: 'work' })) {
-    throw new Error('[product-production] 共享媒资不存在或跨 Work')
+    throw new SfProjectCopyError("/source_0c384fd1a2fdbbcc6acf9d07", '[product-production] 共享媒资不存在或跨 Work')
   }
   if (input.expected && (row.contentHash !== input.expected.contentHash
     || row.byteSize !== input.expected.byteSize || row.mimeType !== input.expected.mimeType)) {
-    throw new Error('[product-production] 共享媒资元数据与冻结引用不匹配')
+    throw new SfProjectCopyError("/source_c5588b0f1e1c055292944b8f", '[product-production] 共享媒资元数据与冻结引用不匹配')
   }
   return (await readScopedMediaBlobObject(scope, row)).data
 }
@@ -238,12 +239,12 @@ export async function putMediaBlobObject(input: {
   const scope = await resolveScope({ scope: input.scope })
   const data = input.data
   if (data.byteLength < 1 || data.byteLength > PRODUCT_MEDIA_OBJECT_MAXIMUM_BYTES) {
-    throw new Error('[product-production] 媒资必须在 1 byte 到 100 MiB 之间')
+    throw new SfProjectCopyError("/source_f47d23d2b5ffaf6e0ef5186d", '[product-production] 媒资必须在 1 byte 到 100 MiB 之间')
   }
   const mimeType = normalizeMimeType(input.mimeType, input.sanitizedSvg)
   const contentHash = await sha256MediaData(data)
   if (input.expectedContentHash != null && input.expectedContentHash !== contentHash) {
-    throw new Error('[product-production] 媒资内容哈希与预期不一致')
+    throw new SfProjectCopyError("/source_210f154a66de20a8bafe2987", '[product-production] 媒资内容哈希与预期不一致')
   }
   await assertStorageBudget(data.byteLength)
 
@@ -252,7 +253,7 @@ export async function putMediaBlobObject(input: {
   if (existing) {
     if (!await assertRecordInScope(scope, 'mediaBlobObjects', existing, { owner: 'work' })
       || existing.mimeType !== mimeType || existing.byteSize !== data.byteLength) {
-      throw new Error('[product-production] 相同 contentHash 的共享媒资元数据冲突')
+      throw new SfProjectCopyError("/source_d853687f10131eecbc2c35e6", '[product-production] 相同 contentHash 的共享媒资元数据冲突')
     }
     return (await readScopedMediaBlobObject(scope, existing, readGuard)).row
   }
@@ -262,7 +263,7 @@ export async function putMediaBlobObject(input: {
     || (input.backend !== 'indexeddb' && data.byteLength > INDEXED_DB_MAXIMUM_BYTES && supportsOpfs)
     ? 'opfs'
     : 'indexeddb'
-  if (input.backend === 'opfs' && !supportsOpfs) throw new Error('[product-production] 当前浏览器不支持 OPFS')
+  if (input.backend === 'opfs' && !supportsOpfs) throw new SfProjectCopyError("/source_7686dd1843145c9aeddd19a8", '[product-production] 当前浏览器不支持 OPFS')
   const opfsPath = backend === 'opfs' ? `storyforge/media/v1/work-${scope.workId}/${contentHash}` : null
   const now = Date.now()
   // IndexedDB stores metadata and bytes in one atomic row. Publishing a
@@ -304,7 +305,7 @@ export async function putMediaBlobObject(input: {
     if (!raced) throw cause
     if (!await assertRecordInScope(scope, 'mediaBlobObjects', raced, { owner: 'work' })
       || raced.mimeType !== mimeType || raced.byteSize !== data.byteLength) {
-      throw new Error('[product-production] 相同 contentHash 的共享媒资元数据冲突')
+      throw new SfProjectCopyError("/source_d853687f10131eecbc2c35e6", '[product-production] 相同 contentHash 的共享媒资元数据冲突')
     }
     return (await readScopedMediaBlobObject(scope, raced, readGuard)).row
   }
@@ -343,10 +344,10 @@ export async function acquireMediaBlobLease(input: {
   const scope = await resolveScope({ scope: input.scope })
   const durationMs = input.durationMs ?? 60_000
   if (!Number.isInteger(durationMs) || durationMs < 1_000 || durationMs > MAXIMUM_LEASE_MS) {
-    throw new Error('[product-production] 媒资 lease 时长无效')
+    throw new SfProjectCopyError("/source_410c1651a69f7d418baf9407", '[product-production] 媒资 lease 时长无效')
   }
   const owner = input.owner?.trim() || crypto.randomUUID()
-  if (owner.length > 200) throw new Error('[product-production] 媒资 lease owner 无效')
+  if (owner.length > 200) throw new SfProjectCopyError("/source_411baa756cad03c50fd57276", '[product-production] 媒资 lease owner 无效')
   // Preview consumers acquire before reading. Revalidate a legacy health
   // marker first; only the unchanged ready-only transaction can grant a lease.
   const candidate = await db.mediaBlobObjects.get(input.blobObjectId)
@@ -357,9 +358,9 @@ export async function acquireMediaBlobLease(input: {
   await db.transaction('rw', db.mediaBlobObjects, async () => {
     const row = await db.mediaBlobObjects.get(input.blobObjectId)
     if (!row || !await assertRecordInScope(scope, 'mediaBlobObjects', row, { owner: 'work' })
-      || row.storageState !== 'ready') throw new Error('[product-production] 媒资不可租用')
+      || row.storageState !== 'ready') throw new SfProjectCopyError("/source_b1075888b0fd95da090d5bdd", '[product-production] 媒资不可租用')
     if (row.leaseOwner && row.leaseOwner !== owner && (row.leaseExpiresAt ?? 0) > Date.now()) {
-      throw new Error('[product-production] 媒资已被其他读取者租用')
+      throw new SfProjectCopyError("/source_b50d7f45aa67c7b1ef555faa", '[product-production] 媒资已被其他读取者租用')
     }
     await db.mediaBlobObjects.update(row.id!, { leaseOwner: owner, leaseExpiresAt: expiresAt, updatedAt: Date.now() })
   })

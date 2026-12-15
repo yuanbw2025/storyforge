@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgPrototypeBuildWriteEnabledV1 } from '../avg/prototype-write-guard'
 import { avgRuntimeStage } from '../avg/executable-module'
 import { classifyAvgAuthorPrototypeBriefV1, assertAvgSoundPrototypeWriteEnabledV1, assertAvgVoicePrototypeWriteEnabledV3, assertAvgVisualPrototypeWriteEnabledV5, avgPrototypeTechnicalQualitySatisfiedV1 } from '../avg/prototype-contract'
@@ -182,20 +184,20 @@ interface VerifiedAdoption extends PreparedProductProductionAdoptionV1 {
   }
 }
 
-function fail(message: string): never {
-  throw new Error(`[product-production-adoption] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP02) => new SfProjectCopyError("/source_54a37430cd7ba653911db479", `[product-production-adoption] ${sfErrorP02}`, {p0: sfErrorP02}))(sfCopyParameter(message))
 }
 
-function object(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 必须是对象`)
+function object(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail(`${label} 字段不符合合同:${actual.join(',')}`)
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_bed33038436238695fbf0a28",`${sfDetailP02} 字段不符合合同:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
@@ -241,19 +243,19 @@ function sameArrayBufferV1(left: ArrayBuffer | null, right: ArrayBuffer | null):
 
 export function parseProductBuildManifestV1(value: string): ProductBuildManifestV1 {
   let raw: unknown
-  try { raw = JSON.parse(value) } catch { fail('Build manifest 不是合法 JSON') }
-  const row = object(raw, 'Build manifest')
+  try { raw = JSON.parse(value) } catch { fail(new SfProjectCopyText("/source_8b36e7457ac5b3154fcd4e1a",'Build manifest 不是合法 JSON')) }
+  const row = object(raw, new SfProjectCopyText("/source_147380a1306e0113c1933066",'Build manifest'))
   exactKeys(row, [
     'schema', 'version', 'productionKey', 'buildNumber', 'briefRevision', 'briefHash', 'planHash',
     'controlEpoch', 'runtimePackageHash', 'artifactReceipts', 'completedGateIds', 'fallbackSummary',
-  ], 'Build manifest')
+  ], new SfProjectCopyText("/source_147380a1306e0113c1933066",'Build manifest'))
   if (row.schema !== 'storyforge.product-build-manifest' || row.version !== 1
     || !Number.isInteger(row.buildNumber) || !Number.isInteger(row.briefRevision)
     || !Number.isInteger(row.controlEpoch) || !isSha256Hash(row.briefHash)
     || !isSha256Hash(row.planHash) || !isSha256Hash(row.runtimePackageHash)
     || typeof row.productionKey !== 'string' || !row.productionKey.trim()
     || !Array.isArray(row.artifactReceipts) || !Array.isArray(row.completedGateIds)
-    || !Array.isArray(row.fallbackSummary)) fail('Build manifest 基础字段无效')
+    || !Array.isArray(row.fallbackSummary)) fail(new SfProjectCopyText("/source_ab22cf10018f16f17b261dc1",'Build manifest 基础字段无效'))
   const artifactReceipts = row.artifactReceipts.map((value, index) => {
     const receipt = object(value, `artifactReceipts[${index}]`)
     exactKeys(receipt, ['artifactKey', 'version', 'contentHash', 'producerReceiptHash'], `artifactReceipts[${index}]`)
@@ -261,7 +263,7 @@ export function parseProductBuildManifestV1(value: string): ProductBuildManifest
       || !Number.isInteger(receipt.version) || Number(receipt.version) < 1
       || !isSha256Hash(receipt.contentHash)
       || (receipt.producerReceiptHash != null && !isSha256Hash(receipt.producerReceiptHash))) {
-      fail(`artifactReceipts[${index}] 无效`)
+      fail(((sfDetailP03)=>new SfProjectCopyText("/source_bba24d969b87e2dfd375ff59",`artifactReceipts[${sfDetailP03}] 无效`,{p0:sfDetailP03}))(sfCopyParameter(index)))
     }
     return {
       artifactKey: receipt.artifactKey,
@@ -274,7 +276,7 @@ export function parseProductBuildManifestV1(value: string): ProductBuildManifest
   const fallbackSummary = row.fallbackSummary.map(value => String(value).trim())
   if (completedGateIds.some(value => !value) || fallbackSummary.some(value => !value)
     || new Set(completedGateIds).size !== completedGateIds.length
-    || new Set(fallbackSummary).size !== fallbackSummary.length) fail('Build manifest 数组无效')
+    || new Set(fallbackSummary).size !== fallbackSummary.length) fail(new SfProjectCopyText("/source_39a66a81ab4f202e22e36196",'Build manifest 数组无效'))
   return {
     schema: 'storyforge.product-build-manifest', version: 1,
     productionKey: row.productionKey.trim(), buildNumber: Number(row.buildNumber),
@@ -348,10 +350,10 @@ async function priorReleaseLineageV1(input: {
 async function inspectAdoption(scope: WorkspaceScope, productionId: number): Promise<VerifiedAdoption> {
   const production = await db.productProductions.get(productionId)
   if (!production || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) {
-    fail('Production 不存在或跨 Work')
+    fail(new SfProjectCopyText("/source_31ae0054cc907674aa9fc54f",'Production 不存在或跨 Work'))
   }
   if (production.status !== 'preview-ready' || production.currentBuildNumber == null
-    || production.currentBriefRevision == null) fail('Production 尚未达到可发布状态')
+    || production.currentBriefRevision == null) fail(new SfProjectCopyText("/source_118d571c7caf05b47220b0e4",'Production 尚未达到可发布状态'))
   const [build, briefRow] = await Promise.all([
     db.productBuilds.where('[productionId+buildNumber]').equals([production.id!, production.currentBuildNumber]).first(),
     db.productProductionBriefs.where('[productionId+revision]').equals([production.id!, production.currentBriefRevision]).first(),
@@ -360,7 +362,7 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
     || !['preview-ready', 'release-ready'].includes(build.status) || briefRow.status !== 'authorized'
     || build.briefRevision !== briefRow.revision || build.briefHash !== briefRow.briefHash
     || build.controlEpoch !== production.controlEpoch || !build.rootTerminalReceiptHash) {
-    fail('Build/Brief/status/epoch 绑定不满足发布条件')
+    fail(new SfProjectCopyText("/source_455162ef4294ba276cef962d",'Build/Brief/status/epoch 绑定不满足发布条件'))
   }
   const creatorDerived = briefRow.briefKind === 'text-open-world-creator-v1'
     ? await (async () => {
@@ -373,7 +375,7 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
         if (authority.production.id !== production.id || authority.build.id !== build.id
           || authority.briefRow.id !== briefRow.id
           || authority.contracts.creatorBrief.briefHash !== briefRow.briefHash) {
-          fail('Creator派生授权与当前Production/Build/Brief不闭合')
+          fail(new SfProjectCopyText("/source_37b6efdf4787026751735685",'Creator派生授权与当前Production/Build/Brief不闭合'))
         }
         return authority
       })()
@@ -381,17 +383,17 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
   const brief = creatorDerived?.contracts.executionBrief
     ?? parseProductProductionBriefV3(briefRow.briefJson)
   if (creatorDerived == null && await hashProductProductionValueV2(brief) !== briefRow.briefHash) {
-    fail('Brief hash 校验失败')
+    fail(new SfProjectCopyText("/source_7311f6462c7e69eb0b249f3a",'Brief hash 校验失败'))
   }
   const preview = await verifyProductBuildPreviewManifest(build.previewManifestJson, { ttrpgProtocol: 2 })
   if (preview.previewHash !== build.previewHash || preview.buildManifestHash !== build.manifestHash
     || preview.packageHash !== build.packageHash || preview.productionKey !== production.productionKey
     || preview.buildNumber !== build.buildNumber || preview.runtimePackage.sourceWorld.contentHash !== brief.source.worldContentHash) {
-    fail('Preview 与 Build/Brief 不闭合')
+    fail(new SfProjectCopyText("/source_62efad3f3ecd1771b793b67c",'Preview 与 Build/Brief 不闭合'))
   }
   const { prototypeKind, usesOriginalSound, usesOriginalVoice } = await assertAvgPrototypeBuildWriteEnabledV1(scope,build.id!,brief)
   const nativePrototype=prototypeKind!==null&&preview.version===2
-  if(preview.version===2&&!nativePrototype)fail('V2 当前只支持已登记的 AVG 作者本地原型发布')
+  if(preview.version===2&&!nativePrototype)fail(new SfProjectCopyText("/source_29ed4592eb8986fa57ab8e13",'V2 当前只支持已登记的 AVG 作者本地原型发布'))
   const mediaRuntimeRequired = (avgRuntimeStage(preview.runtimePackage)?.assets.length??0)>0 || brief.media.requiredMediaKinds.length > 0
   const [browserPerformance, mainRoutePlaythrough, mediaRuntime] = brief.qualityProfile === 'commercial-candidate' || nativePrototype
     ? await Promise.all([
@@ -402,46 +404,46 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
         : Promise.resolve(null),
     ])
     : [null, null, null]
-  if (build.status !== 'release-ready') fail('Build 尚未通过全部发布硬门')
+  if (build.status !== 'release-ready') fail(new SfProjectCopyText("/source_08f13f39b576073f93a33274",'Build 尚未通过全部发布硬门'))
   const plan = parseProductProductionPlanV3(build.planJson, brief, briefRow.briefHash)
   if (await hashProductProductionValueV2(plan) !== build.planHash
-    || plan.buildNumber !== build.buildNumber || plan.controlEpoch !== build.controlEpoch) fail('Plan hash/Build 绑定失败')
+    || plan.buildNumber !== build.buildNumber || plan.controlEpoch !== build.controlEpoch) fail(new SfProjectCopyText("/source_17cdf836769a44f05253ae34",'Plan hash/Build 绑定失败'))
   const manifest = parseProductBuildManifestV1(build.manifestJson)
   if (await hashProductProductionValueV2(manifest) !== build.manifestHash
     || manifest.productionKey !== production.productionKey || manifest.buildNumber !== build.buildNumber
     || manifest.briefRevision !== briefRow.revision || manifest.briefHash !== briefRow.briefHash
     || manifest.planHash !== build.planHash || manifest.controlEpoch !== build.controlEpoch
-    || manifest.runtimePackageHash !== build.packageHash) fail('Build manifest hash/指针校验失败')
+    || manifest.runtimePackageHash !== build.packageHash) fail(new SfProjectCopyText("/source_581bc1ffd95eb1db10b2d963",'Build manifest hash/指针校验失败'))
   const quality = parseProductBuildQualityReportV1(build.qualityReportJson)
   if (await hashProductProductionValueV2(quality) !== build.qualityReportHash
     || quality.buildNumber !== build.buildNumber || quality.packageHash !== build.packageHash
     || !quality.playable || (!quality.releaseReady && !nativePrototype) || quality.hardGateResults.some(gate => !gate.passed)
     || nativePrototype && !avgPrototypeTechnicalQualitySatisfiedV1({brief,runtimePackage:preview.runtimePackage,quality,buildNumber:build.buildNumber,packageHash:build.packageHash})) {
-    fail('Quality report 未通过发布硬门')
+    fail(new SfProjectCopyText("/source_0d4fff1cfbab14dc41491ce5",'Quality report 未通过发布硬门'))
   }
   const hardGates = new Set(quality.hardGateResults.filter(gate => gate.passed).map(gate => gate.gateId))
   if (brief.completionContract.requiredGateIds.some(gate => !hardGates.has(gate))
     || brief.completionContract.requiredGateIds.some(gate => !manifest.completedGateIds.includes(gate))) {
-    fail('Brief 要求的完成门未全部进入质量报告和 Build manifest')
+    fail(new SfProjectCopyText("/source_e1a725096c31426045d1acd5",'Brief 要求的完成门未全部进入质量报告和 Build manifest'))
   }
 
   const artifacts = (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
     .filter(row => row.status === 'accepted' || row.status === 'carried-forward')
     .sort((left, right) => left.artifactKey.localeCompare(right.artifactKey) || left.version - right.version)
   if (!artifacts.length || new Set(artifacts.map(row => row.artifactKey)).size !== artifacts.length
-    || artifacts.some(row => row.controlEpoch !== build.controlEpoch)) fail('Artifact 集合存在重复 key 或旧 epoch')
+    || artifacts.some(row => row.controlEpoch !== build.controlEpoch)) fail(new SfProjectCopyText("/source_1714a17b65054d455529beaa",'Artifact 集合存在重复 key 或旧 epoch'))
   const receipts = artifacts.map(row => ({
     artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash,
     producerReceiptHash: row.producerReceiptHash,
   }))
   if (canonicalProductProductionJsonV2(receipts) !== canonicalProductProductionJsonV2(manifest.artifactReceipts)) {
-    fail('Build manifest 未完整且唯一地覆盖 accepted Artifacts')
+    fail(new SfProjectCopyText("/source_dd0d3f845157c58ea6e16c1a",'Build manifest 未完整且唯一地覆盖 accepted Artifacts'))
   }
   const terminalArtifactKeys = productProductionTerminalArtifactKeysV1(brief.intent.productType)
   const packageArtifact = artifacts.find(row => row.artifactKey === terminalArtifactKeys.runtimePackage)
   const qualityArtifact = artifacts.find(row => row.artifactKey === terminalArtifactKeys.qualityReport)
   if (!packageArtifact || packageArtifact.contentHash !== build.packageHash
-    || !qualityArtifact || qualityArtifact.contentHash !== build.qualityReportHash) fail('Runtime/Quality Artifact 缺失')
+    || !qualityArtifact || qualityArtifact.contentHash !== build.qualityReportHash) fail(new SfProjectCopyText("/source_a9d0c2ba49225cb17453db6c",'Runtime/Quality Artifact 缺失'))
   let rootReceiptVerification = await verifyProductBuildRootTerminalReceiptV1({
     planHash: build.planHash, manifestHash: build.manifestHash, packageHash: build.packageHash,
     qualityReportHash: build.qualityReportHash, controlEpoch: build.controlEpoch,
@@ -452,9 +454,9 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
     await verifyStoredProductBuildRootBudgetEvidenceV1({ scope, build, artifacts })
     rootReceiptVerification = { valid: true, version: 2 }
   }
-  if (!rootReceiptVerification.valid) fail('root terminal receipt 校验失败')
+  if (!rootReceiptVerification.valid) fail(new SfProjectCopyText("/source_6ee560078452b90c3f8995e8",'root terminal receipt 校验失败'))
   if (rootReceiptVerification.version !== 2) {
-    fail('legacy root terminal receipt 仅供只读兼容；正式发布前必须重新生产 v2 Build')
+    fail(new SfProjectCopyText("/source_c8812847c27260160d76472b",'legacy root terminal receipt 仅供只读兼容；正式发布前必须重新生产 v2 Build'))
   }
   // A v2 row seal alone is not sufficient publication authority: every
   // producer/synthetic Run, event stream, checkpoint and carried lineage must
@@ -473,7 +475,7 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
     artifacts.map(row => ({ ...row, id: row.id ?? null })),
   )
   if (terminalVerification.artifactReadSetJson !== activeArtifactRowsJson) {
-    fail('terminal verifier 与发布 Artifact 集合不一致')
+    fail(new SfProjectCopyText("/source_b9c3f95c6f429aee5145ab7e",'terminal verifier 与发布 Artifact 集合不一致'))
   }
   const terminalBlobProofRows = new Map<number, MediaBlobObjectRecordV1 & { id: number }>(
     [...terminalVerification.physicalBlobProofRows].map(([blobId, row]) => [
@@ -507,7 +509,7 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
     || rootBoundary.planHash !== build.planHash || rootBoundary.taskKey !== '$root'
     || rootStep?.status !== 'succeeded' || rootStep.attempt !== 1
     || rootStep.outputHash !== expectedRootOutputHash) {
-    fail('root Run/terminal receipt 不是当前 Build 的完整发布证明')
+    fail(new SfProjectCopyText("/source_03c21ca3e2f30bde47272865",'root Run/terminal receipt 不是当前 Build 的完整发布证明'))
   }
 
   const prior = await priorReleaseLineageV1({
@@ -542,24 +544,24 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
     const pinRows = await readAcceptedTextOpenWorldSourcePinBundleV1({ scope, buildId: build.id! })
     let pinValue: unknown
     try { pinValue = JSON.parse(pinRows.pinArtifact.payloadJson) }
-    catch { fail('Creator SourcePin Artifact JSON损坏') }
+    catch { fail(new SfProjectCopyText("/source_9c906373c6de35ae055df4c5",'Creator SourcePin Artifact JSON损坏')) }
     const sourcePin = await validateTextOpenWorldSourcePinV1(pinValue)
     const sourceManifestArtifact = artifacts.find(row => row.artifactKey === 'text-open-world.source-manifest')
     const integrationArtifact = artifacts.find(row => row.artifactKey === 'text-open-world.integration-report')
     if (!sourceManifestArtifact || !integrationArtifact) {
-      fail('Creator Release缺少SourceManifest或V3 IntegrationReport')
+      fail(new SfProjectCopyText("/source_f0c08311700dc1e9f68dbacf",'Creator Release缺少SourceManifest或V3 IntegrationReport'))
     }
     let sourceManifestValue: unknown
     let integrationValue: unknown
     try {
       sourceManifestValue = JSON.parse(sourceManifestArtifact.payloadJson)
       integrationValue = JSON.parse(integrationArtifact.payloadJson)
-    } catch { fail('Creator Release来源或装配Artifact JSON损坏') }
+    } catch { fail(new SfProjectCopyText("/source_7a326d354246c4f328b38997",'Creator Release来源或装配Artifact JSON损坏')) }
     const creatorSourceManifest = await validateTextOpenWorldSourceManifestForReleaseV1(
       sourcePin,
       sourceManifestValue as TextOpenWorldSourceManifestV1,
     )
-    if (preview.runtimePackage.version !== 1) fail('Creator Release 必须使用 V1 RuntimePackage')
+    if (preview.runtimePackage.version !== 1) fail(new SfProjectCopyText("/source_b378a29db67920bdac516503",'Creator Release 必须使用 V1 RuntimePackage'))
     const integrationReport = await validateTextOpenWorldIntegrationReportV1({
       runtimePackage: parseProductRuntimePackageV1(preview.runtimePackage),
       report: integrationValue as TextOpenWorldIntegrationReportV1,
@@ -567,13 +569,13 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
     })
     if (sourceManifestArtifact.contentHash !== await hashProductProductionValueV2(creatorSourceManifest)
       || integrationArtifact.contentHash !== await hashProductProductionValueV2(integrationReport)) {
-      fail('Creator来源或装配Artifact行Hash不匹配')
+      fail(new SfProjectCopyText("/source_249600d306e5b73aa5b3bbd3",'Creator来源或装配Artifact行Hash不匹配'))
     }
     const qualityWorkspace = await readTextOpenWorldCreatorQualityWorkspaceV1({
       scope, productionId: production.id!, expectedBuildId: build.id!,
     })
     if (!qualityWorkspace.releaseQualityReady || !qualityWorkspace.releaseQualityReceipt) {
-      fail(`Creator Build未通过G5-09发布质量门:${qualityWorkspace.blockers.join('；') || 'unknown'}`)
+      fail(((sfDetailP04)=>new SfProjectCopyText("/source_b9740ade8fb780dfcd4b9f9a",`Creator Build未通过G5-09发布质量门:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(qualityWorkspace.blockers.join('；') || 'unknown')))
     }
     const creatorSourcePlan = creatorDerived.contracts.sourcePlan
     const availability = await verifyTextOpenWorldSourcePinAvailabilityV1({ scope, pin: sourcePin })
@@ -583,17 +585,17 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
       || creatorSourcePlan.expectedSourceBoundaryHash !== sourcePin.sourceBoundaryHash
       || creatorSourceManifest.sourcePinHash !== sourcePin.pinHash
       || integrationReport.sourcePinHash !== sourcePin.pinHash) {
-      fail('Creator SourcePlan/SourcePin/P1/V3来源链不闭合')
+      fail(new SfProjectCopyText("/source_922c52a5dd0faae3573ab4c0",'Creator SourcePlan/SourcePin/P1/V3来源链不闭合'))
     }
     if (availability.kind === 'world-release') {
       worldReleaseId = availability.worldReference.localReleaseRecordId
       if (briefRow.sourceWorldReleaseId !== worldReleaseId
         || availability.worldReference.releaseHash !== creatorSourcePlan.sourceVersionHash) {
-        fail('Creator WorldRelease本地locator与冻结来源不闭合')
+        fail(new SfProjectCopyText("/source_b574c3d5293e55a60cb4c53e",'Creator WorldRelease本地locator与冻结来源不闭合'))
       }
     } else {
       worldReleaseId = null
-      if (briefRow.sourceWorldReleaseId !== null) fail('Creator小说来源不得携带WorldRelease locator')
+      if (briefRow.sourceWorldReleaseId !== null) fail(new SfProjectCopyText("/source_35b9034764571876a93d0c54",'Creator小说来源不得携带WorldRelease locator'))
     }
     worldContentHash = creatorSourcePlan.sourceVersionHash
     const artifactReceipts = creatorReleaseArtifactReceiptsFromRowsV1(artifacts)
@@ -627,7 +629,7 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
     if (sourcePlan.productType !== brief.intent.productType
       || sourcePlan.productInstanceKey !== production.productionKey
       || sourcePlan.worldReference.releaseHash !== brief.source.worldContentHash) {
-      fail('SourcePlan/ConfirmedBrief 与 Production/Brief/WorldRelease 不闭合')
+      fail(new SfProjectCopyText("/source_fa899d3305722e67e7ea969a",'SourcePlan/ConfirmedBrief 与 Production/Brief/WorldRelease 不闭合'))
     }
     await resolveProductSourceReadBoundary(sourcePlan)
     const pointers = await worldContextManifestPointersV1({
@@ -643,15 +645,15 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
       })
       : prior.sourceManifest && prior.sourceManifest.sourcePlanHash === sourcePlan.planHash
         ? await validateProductSourceManifest({ sourceManifest: prior.sourceManifest, sourcePlan })
-        : fail('当前 Build 没有真实世界读取 ContextManifestV3，且不存在可继承的同 SourcePlan 来源清单')
+        : fail(new SfProjectCopyText("/source_b4423790bbb50d95637f8084",'当前 Build 没有真实世界读取 ContextManifestV3，且不存在可继承的同 SourcePlan 来源清单'))
     worldReleaseId = sourcePlan.worldReference.localReleaseRecordId
     worldContentHash = sourcePlan.worldReference.releaseHash
   }
   let compatibilityBody: unknown
   try { compatibilityBody = JSON.parse(build.compatibilityJson) }
-  catch { fail('Build compatibility JSON 损坏') }
+  catch { fail(new SfProjectCopyText("/source_55a729ff4fb6292a12d1667d",'Build compatibility JSON 损坏')) }
   const compatibilityHash = await hashProductProductionValueV2(compatibilityBody)
-  const compatibilityLevel = object(compatibilityBody, 'Build compatibility').level
+  const compatibilityLevel = object(compatibilityBody, new SfProjectCopyText("/source_5de819068e82f2eb3d268bb5",'Build compatibility')).level
   const compatibilityStatus: ProductReleaseLineageV1['compatibility']['status'] = prior.parentRelease == null
     ? 'initial'
     : compatibilityLevel === 'compatible'
@@ -682,35 +684,35 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
     ? await (await import('../avg/assembly-media-rights')).readAvgPrototypeMediaRightsV1({ scope, buildId: build.id!,
       expectedBuildRevision: build.stateRevision, controlEpoch: build.controlEpoch })
     : null
-  if (preview.mediaBindings.length !== runtimeAssets.length) fail('Release-ready Preview 必须绑定全部 RuntimePackage 媒资')
+  if (preview.mediaBindings.length !== runtimeAssets.length) fail(new SfProjectCopyText("/source_96d295749da4cad3c3c00cc9",'Release-ready Preview 必须绑定全部 RuntimePackage 媒资'))
   for (const asset of runtimeAssets) {
     const binding = preview.mediaBindings.find(row => row.assetKey === asset.assetKey)
     const artifact = binding ? artifacts.find(row => row.artifactKey === binding.artifactKey) : null
     if (!binding || !artifact || artifact.blobObjectId == null || artifact.contentHash !== asset.blobContentHash
-      || artifact.mimeType !== asset.mimeType || artifact.byteSize !== asset.byteSize) fail(`媒资 Artifact 绑定无效:${asset.assetKey}`)
+      || artifact.mimeType !== asset.mimeType || artifact.byteSize !== asset.byteSize) fail(((sfDetailP05)=>new SfProjectCopyText("/source_a848ea49d7ce8aeb4e0e339b",`媒资 Artifact 绑定无效:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(asset.assetKey)))
     const rights = object(JSON.parse(artifact.rightsJson), `rights:${artifact.artifactKey}`)
     if(nativePrototype){
       if(avgMediaRights?.get(asset.assetKey)!==canonicalProductProductionJsonV2(rights)
-        ||canonicalProductProductionJsonV2(JSON.parse(artifact.metadataJson))!==canonicalProductProductionJsonV2(asset))fail(`AVG 本地原型媒资缺少准确作者采用及授权声明:${artifact.artifactKey}`)
+        ||canonicalProductProductionJsonV2(JSON.parse(artifact.metadataJson))!==canonicalProductProductionJsonV2(asset))fail(((sfDetailP06)=>new SfProjectCopyText("/source_bdd1207704fa63eab0d254ab",`AVG 本地原型媒资缺少准确作者采用及授权声明:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(artifact.artifactKey)))
     }else if (rights.commercialUse !== true || typeof rights.license !== 'string' || !rights.license.trim()) {
-      fail(`媒资商业权利不完整:${artifact.artifactKey}`)
+      fail(((sfDetailP07)=>new SfProjectCopyText("/source_9ca9c1d09c8fd79fb917764d",`媒资商业权利不完整:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(artifact.artifactKey)))
     }
     const blob = await db.mediaBlobObjects.get(artifact.blobObjectId)
     if (!blob || blob.id == null
       || !await assertRecordInScope(scope, 'mediaBlobObjects', blob, { owner: 'work' })
       || blob.contentHash !== asset.blobContentHash || blob.mimeType !== asset.mimeType
-      || blob.byteSize !== asset.byteSize) fail(`媒资物理对象不匹配:${asset.assetKey}`)
+      || blob.byteSize !== asset.byteSize) fail(((sfDetailP08)=>new SfProjectCopyText("/source_420787c881391c817a983eb1",`媒资物理对象不匹配:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(asset.assetKey)))
     await readVerifiedMediaBlobObjectData(blob)
     const terminalProof = terminalBlobProofRows.get(blob.id)
     if (!terminalProof
       || canonicalProductProductionJsonV2(mediaBlobAuthorityRowV1(terminalProof))
         !== canonicalProductProductionJsonV2(mediaBlobAuthorityRowV1(blob))) {
-      fail(`Runtime 媒资未进入完整 terminal 物理证明:${asset.assetKey}`)
+      fail(((sfDetailP09)=>new SfProjectCopyText("/source_b6897331b19092b1926d9353",`Runtime 媒资未进入完整 terminal 物理证明:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(asset.assetKey)))
     }
     mediaArtifacts.set(asset.assetKey, artifact)
   }
   if (preview.runtimePackage.sourceWorld.contentHash !== worldContentHash) {
-    fail('RuntimePackage来源Hash与正式来源合同不一致')
+    fail(new SfProjectCopyText("/source_8386bb61075b6c37eb5bb39f",'RuntimePackage来源Hash与正式来源合同不一致'))
   }
   if (!creatorReleaseAuthority && sourcePlan && (
     // The frozen Brief is historical input. Its original local locator is
@@ -719,7 +721,7 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
     || sourcePlan.worldReference.releaseHash !== brief.source.worldContentHash
     || sourcePlan.worldReference.releaseHash !== briefRow.sourceWorldContentHash
   )) {
-    fail('WorldReference 来源绑定失败')
+    fail(new SfProjectCopyText("/source_14ff534141c8631b6e0bd424",'WorldReference 来源绑定失败'))
   }
 
   const intent: ProductProductionAdoptionIntentV1 = {
@@ -746,7 +748,7 @@ async function inspectAdoption(scope: WorkspaceScope, productionId: number): Pro
       .filter(row => row.gateId === required.gateId)
       .sort((left, right) => right.createdAt - left.createdAt || (right.id ?? -1) - (left.id ?? -1))[0]
     if (!latest || latest.status !== 'passed' || latest.receiptHash !== required.receiptHash) {
-      fail(`商业质量门在发布快照冻结前已被更新:${required.gateId}`)
+      fail(((sfDetailP010)=>new SfProjectCopyText("/source_2c29a7c94b82e8830fb4bb10",`商业质量门在发布快照冻结前已被更新:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(required.gateId)))
     }
   }
   return {
@@ -808,10 +810,10 @@ export async function prepareCommunityPrototypeProductReleaseV1(input: {
 }> {
   const scope = await resolveScope({ scope: input.scope })
   const verified = await inspectAdoption(scope, input.productionId)
-  if(verified.runtimePackage.version!==1)fail('AVG 本地原型尚未取得社区分发验收')
+  if(verified.runtimePackage.version!==1)fail(new SfProjectCopyText("/source_948a2402ad5498bfba2c6d1b",'AVG 本地原型尚未取得社区分发验收'))
   if (verified.creatorReleaseAuthority || !verified.sourcePlan
     || !verified.confirmedBrief || !verified.sourceManifest) {
-    fail('社区候选包当前只支持共享WorldRelease来源产品')
+    fail(new SfProjectCopyText("/source_789add4ec6fb4f40b025034e",'社区候选包当前只支持共享WorldRelease来源产品'))
   }
   // Preserve this legacy community format's protocol-1 boundary. Normal
   // author publication below explicitly reads the current versioned package.
@@ -900,9 +902,9 @@ async function materializeReleaseMedia(
       if (existing.contentHash !== asset.contentHash || existing.mimeType !== asset.mimeType
         || existing.byteSize !== asset.byteSize || existing.kind !== asset.kind
         || existing.ownerKind !== 'release' || existing.productRuntimeSessionId !== null
-        || existing.productType !== verified.productType) fail(`正式媒资版本冲突:${asset.assetKey}`)
+        || existing.productType !== verified.productType) fail(((sfDetailP011)=>new SfProjectCopyText("/source_ccd57732ae56aeac3a2b6511",`正式媒资版本冲突:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(asset.assetKey)))
       const blob = await db.productMediaBlobs.where('mediaAssetId').equals(existing.id!).first()
-      if (!blob || blob.blobObjectId !== artifact.blobObjectId) fail(`正式媒资二进制绑定冲突:${asset.assetKey}`)
+      if (!blob || blob.blobObjectId !== artifact.blobObjectId) fail(((sfDetailP012)=>new SfProjectCopyText("/source_62dca4fc0e17f9d8353ae885",`正式媒资二进制绑定冲突:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(asset.assetKey)))
       continue
     }
     const row = stampNewRecord(verified.scope, 'productMediaAssets', {
@@ -933,7 +935,7 @@ async function refreshPreparedAdoptionMediaBlobProofsV1(
       || !await assertRecordInScope(verified.scope, 'mediaBlobObjects', current, { owner: 'work' })
       || canonicalProductProductionJsonV2(mediaBlobAuthorityRowV1(current))
         !== canonicalProductProductionJsonV2(mediaBlobAuthorityRowV1(prior))) {
-      fail(`媒资 Blob 在发布物理复验前已变化:${blobId}`)
+      fail(((sfDetailP013)=>new SfProjectCopyText("/source_1b7fce14f0f05e33f5a3edb3",`媒资 Blob 在发布物理复验前已变化:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(blobId)))
     }
     // OPFS I/O cannot be held inside an IndexedDB transaction. Its only writer
     // is the content-addressed object creation path, so verify immediately
@@ -973,7 +975,7 @@ async function assertPreparedAdoptionUnchangedInTransaction(
     || build.qualityReportHash !== verified.intent.qualityReportHash
     || build.rootTerminalReceiptHash !== verified.intent.rootTerminalReceiptHash
     || !brief || brief.briefHash !== verified.intent.briefHash || brief.status !== 'authorized') {
-    fail('adoption intent 在提交前发生变化')
+    fail(new SfProjectCopyText("/source_e72d6640863ff9ce158297a8",'adoption intent 在提交前发生变化'))
   }
   assertTextOpenWorldProductionNewWorkV1(production, brief, '发布新产品版本')
   if (canonicalProductProductionJsonV2({ ...production, id: production.id ?? null })
@@ -982,13 +984,13 @@ async function assertPreparedAdoptionUnchangedInTransaction(
       !== verified.authoritySnapshot.buildRowJson
     || canonicalProductProductionJsonV2({ ...brief, id: brief.id ?? null })
       !== verified.authoritySnapshot.briefRowJson) {
-    fail('Production/Build/Brief 权威行在提交前发生变化')
+    fail(new SfProjectCopyText("/source_a24a152753c39e2599ebc259",'Production/Build/Brief 权威行在提交前发生变化'))
   }
   const accepted = artifacts
     .filter(row => row.status === 'accepted' || row.status === 'carried-forward')
     .sort((left, right) => left.artifactKey.localeCompare(right.artifactKey) || left.version - right.version)
   if (canonicalRowsByIdV1(accepted) !== verified.authoritySnapshot.activeArtifactRowsJson) {
-    fail('Artifact 集合在提交前发生变化')
+    fail(new SfProjectCopyText("/source_4dda1a8c6d8e56fa7f578a37",'Artifact 集合在提交前发生变化'))
   }
   const requiredGateHashes = [
     verified.intent.browserPerformanceReceiptHash,
@@ -996,15 +998,15 @@ async function assertPreparedAdoptionUnchangedInTransaction(
     verified.intent.mediaRuntimeReceiptHash,
   ].filter((value): value is string => value != null)
   const currentGateHashes = new Set(qualityReceipts.map(row => row.receiptHash))
-  if (requiredGateHashes.some(hash => !currentGateHashes.has(hash))) fail('商业质量回执在提交前发生变化')
+  if (requiredGateHashes.some(hash => !currentGateHashes.has(hash))) fail(new SfProjectCopyText("/source_48febc79aa620b6087b0d5a8",'商业质量回执在提交前发生变化'))
   if (canonicalRowsByIdV1(qualityReceipts) !== verified.authoritySnapshot.qualityReceiptRowsJson) {
-    fail('商业质量回执权威行在提交前发生变化')
+    fail(new SfProjectCopyText("/source_3ca2f4a1e8d75223173adb5b",'商业质量回执权威行在提交前发生变化'))
   }
   const currentBlobAuthorityRows: unknown[] = []
   for (const artifact of verified.mediaArtifacts.values()) {
-    if (artifact.blobObjectId == null) fail(`媒资 Artifact 缺少 Blob:${artifact.artifactKey}`)
+    if (artifact.blobObjectId == null) fail(((sfDetailP014)=>new SfProjectCopyText("/source_a89fe47674408075768549a1",`媒资 Artifact 缺少 Blob:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(artifact.artifactKey)))
     if (!commitBlobProofRows.has(artifact.blobObjectId)) {
-      fail(`Runtime 媒资未进入提交期 terminal 证明:${artifact.artifactKey}`)
+      fail(((sfDetailP015)=>new SfProjectCopyText("/source_4c7afdce6ec5eb049e877d83",`Runtime 媒资未进入提交期 terminal 证明:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(artifact.artifactKey)))
     }
   }
   for (const [blobId, expectedProof] of commitBlobProofRows) {
@@ -1014,14 +1016,14 @@ async function assertPreparedAdoptionUnchangedInTransaction(
         !== canonicalProductProductionJsonV2(mediaBlobAuthorityRowV1(expectedProof))
       || (expectedProof.backend === 'indexeddb'
         && !sameArrayBufferV1(expectedProof.data, blob.data))) {
-      fail(`terminal 物理字节在发布事务前发生变化:${blobId}`)
+      fail(((sfDetailP016)=>new SfProjectCopyText("/source_c1194c585c7543dfba72342f",`terminal 物理字节在发布事务前发生变化:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(blobId)))
     }
     currentBlobAuthorityRows.push(mediaBlobAuthorityRowV1(blob))
   }
   if (canonicalProductProductionJsonV2(currentBlobAuthorityRows
     .sort((left, right) => Number((left as { id: number }).id) - Number((right as { id: number }).id)))
       !== verified.authoritySnapshot.mediaBlobRowsJson) {
-    fail('媒资 Blob 权威行在提交前发生变化')
+    fail(new SfProjectCopyText("/source_0331a50089243a34fa1597bc",'媒资 Blob 权威行在提交前发生变化'))
   }
 }
 
@@ -1043,15 +1045,15 @@ export async function publishProductProductionBuild(input: {
   })
   const scope = await resolveScope({ scope: input.scope })
   const command = parseProductProductionCommandV1(input.command)
-  if (command.type !== 'publish') fail('命令类型必须是 publish')
+  if (command.type !== 'publish') fail(new SfProjectCopyText("/source_fff1762c10e6dfec3c527fef",'命令类型必须是 publish'))
   const payloadHash = await hashProductProductionValueV2(command)
   const production = await db.productProductions.get(input.productionId)
-  if (!production || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) fail('Production 不存在或跨 Work')
+  if (!production || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) fail(new SfProjectCopyText("/source_31ae0054cc907674aa9fc54f",'Production 不存在或跨 Work'))
   const replay = await db.productProductionCommands
     .where('[productionId+commandId]').equals([production.id!, command.commandId]).first()
   if (replay) {
-    if (replay.payloadHash !== payloadHash) fail('相同 commandId 的 payload 不同')
-    if (replay.status !== 'succeeded') fail('publish command 尚未成功')
+    if (replay.payloadHash !== payloadHash) fail(new SfProjectCopyText("/source_c1047debce50da00938dbe17",'相同 commandId 的 payload 不同'))
+    if (replay.status !== 'succeeded') fail(new SfProjectCopyText("/source_96bff866adfb84b0724d5984",'publish command 尚未成功'))
     return { ...(JSON.parse(replay.resultJson) as ProductProductionPublishReceiptV1), replayed: true }
   }
   const currentBrief = production.currentBriefRevision == null ? null : await db.productProductionBriefs
@@ -1061,13 +1063,13 @@ export async function publishProductProductionBuild(input: {
   if (command.expectedStateRevision !== prepared.intent.expectedStateRevision
     || command.buildNumber !== prepared.intent.buildNumber
     || command.expectedManifestHash !== prepared.intent.manifestHash
-    || command.adoptionIntentHash !== prepared.adoptionIntentHash) fail('publish command 与 adoption intent 不一致或已过期')
+    || command.adoptionIntentHash !== prepared.adoptionIntentHash) fail(new SfProjectCopyText("/source_7e8715f69de3dc8559f4de8d",'publish command 与 adoption intent 不一致或已过期'))
 
   const creatorBinding = prepared.creatorReleaseAuthority?.sourcePlan.sourceBinding
   const purpose = creatorBinding?.kind === 'world-release' ? 'text-open-world' : prepared.sourcePlan?.productType
   const purposeProof = creatorBinding?.kind === 'world-release' ? creatorBinding.sourcePurpose : prepared.sourcePlan?.sourcePurpose
   const sourceReleaseId = prepared.intent.worldReleaseId
-  if (purpose && sourceReleaseId == null) fail('发布缺少已验证的世界版本定位')
+  if (purpose && sourceReleaseId == null) fail(new SfProjectCopyText("/source_fe584075c4553ec4315ac458",'发布缺少已验证的世界版本定位'))
   const sourcePurposeWitness = purpose && sourceReleaseId != null ? await prepareWorldSourcePurposeCasV1({
     worldReleaseId: sourceReleaseId, expectedProjectId: scope.projectId, expectedWorldId: scope.worldId,
     purpose, proof: purposeProof,
@@ -1076,7 +1078,7 @@ export async function publishProductProductionBuild(input: {
   let creatorAuthorization: TextOpenWorldCreatorReleaseAuthorizationV1 | null = null
   if (prepared.creatorReleaseAuthority) {
     if (!input.creatorReleaseAuthorization || !command.creatorReleaseAuthorizationHash) {
-      fail('Creator双来源发布缺少作者最终发布授权')
+      fail(new SfProjectCopyText("/source_cc443f749e5cf74acda0f8f3",'Creator双来源发布缺少作者最终发布授权'))
     }
     const { validateTextOpenWorldCreatorReleaseAuthorizationV1 } = await import(
       '../open-world/creator-release-contract'
@@ -1093,10 +1095,10 @@ export async function publishProductProductionBuild(input: {
       || creatorAuthorization.releaseQualityReceiptHash
         !== prepared.creatorReleaseAuthority.releaseQuality.receiptHash
       || input.label?.trim() !== creatorAuthorization.releaseLabel) {
-      fail('Creator发布授权与当前adoption intent、质量回执或发布名称不一致')
+      fail(new SfProjectCopyText("/source_ec3ad19c82f28e0f746eb7f6",'Creator发布授权与当前adoption intent、质量回执或发布名称不一致'))
     }
   } else if (input.creatorReleaseAuthorization || command.creatorReleaseAuthorizationHash) {
-    fail('非Creator发布不得携带Creator发布授权')
+    fail(new SfProjectCopyText("/source_83cbac9a6109bf556a08f6c0",'非Creator发布不得携带Creator发布授权'))
   }
 
   // All expensive canonical hashing, browser-receipt replay and physical blob
@@ -1113,7 +1115,7 @@ export async function publishProductProductionBuild(input: {
   let portableSourcePlan: ProductSourcePlan | null = null
   let sourceContracts: ProductReleaseManifestV1['sourceContracts']
   if (prepared.creatorReleaseAuthority && creatorAuthorization) {
-    if (prepared.runtimePackage.version !== 1) fail('Creator Release 必须使用 V1 RuntimePackage')
+    if (prepared.runtimePackage.version !== 1) fail(new SfProjectCopyText("/source_b378a29db67920bdac516503",'Creator Release 必须使用 V1 RuntimePackage'))
     const { createTextOpenWorldCreatorReleaseSourceContractsV1 } = await import(
       '../open-world/creator-release-contract'
     )
@@ -1128,7 +1130,7 @@ export async function publishProductProductionBuild(input: {
     })
   } else {
     if (!prepared.sourcePlan || !prepared.confirmedBrief || !prepared.sourceManifest) {
-      fail('共享WorldRelease发布缺少正式来源合同')
+      fail(new SfProjectCopyText("/source_1d11e49491a707504b73c1f8",'共享WorldRelease发布缺少正式来源合同'))
     }
     portableSourcePlan = await portableProductSourcePlan(prepared.sourcePlan)
     sourceContracts = {
@@ -1137,7 +1139,7 @@ export async function publishProductProductionBuild(input: {
       sourceManifest: prepared.sourceManifest,
     }
   }
-  if(prepared.runtimePackage.version===2&&prepared.creatorReleaseAuthority)fail('AVG V2 不能使用 Creator 来源')
+  if(prepared.runtimePackage.version===2&&prepared.creatorReleaseAuthority)fail(new SfProjectCopyText("/source_a8b8ac3bcf44566fc0f4207b",'AVG V2 不能使用 Creator 来源'))
   const identityShared={schema:'storyforge.product-release' as const,sourceWorldRelease:{contentHash:prepared.runtimePackage.sourceWorld.contentHash},
     packageHash:await hashProductProductionValueV2(prepared.runtimePackage),productionProvenance,sourceContracts}
   const identityBody=prepared.runtimePackage.version===1
@@ -1229,7 +1231,7 @@ export async function publishProductProductionBuild(input: {
       transactionStage = 'claim-command'
       const duplicateCommand = await db.productProductionCommands
         .where('[productionId+commandId]').equals([input.productionId, command.commandId]).first()
-      if (duplicateCommand) fail('publish command 已被并发 claim')
+      if (duplicateCommand) fail(new SfProjectCopyText("/source_b35f405a913147a0cdb18530",'publish command 已被并发 claim'))
       if (verified.usesOriginalSound) assertAvgSoundPrototypeWriteEnabledV1()
       if (verified.usesOriginalVoice) assertAvgVoicePrototypeWriteEnabledV3()
       if (verified.prototypeKind === 'visual-v5') assertAvgVisualPrototypeWriteEnabledV5()
@@ -1250,7 +1252,7 @@ export async function publishProductProductionBuild(input: {
         } catch { return false }
       })
       const expectedReleaseVersion = Math.max(0, ...productionReleases.map(release => release.version)) + 1
-      if (expectedReleaseVersion !== verified.releaseVersion) fail('发布版本在准备与提交之间发生变化')
+      if (expectedReleaseVersion !== verified.releaseVersion) fail(new SfProjectCopyText("/source_7280623535bccc4238f503be",'发布版本在准备与提交之间发生变化'))
       const releaseRow: ProductRelease = {
         projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId,
         productionKey: verified.intent.productionKey,
@@ -1290,6 +1292,6 @@ export async function publishProductProductionBuild(input: {
     })
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : String(cause)
-    throw new Error(`[product-production-adoption:${transactionStage}] ${message}`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_3c8773912aa08673f01c1808", `[product-production-adoption:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(transactionStage)}`, `${(message)}`)
   }
 }

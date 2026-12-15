@@ -1773,8 +1773,8 @@ for (const preparation of [false, true]) test(`${preparation ? '创作定位' : 
     await expect(page.getByText('当前模板：', { exact: true })).toBeVisible()
     await expect(page.getByText('E2E作者激活定位模板', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: /当前模板：/ }).click()
-    await page.getByText('高级：临时修改 Prompt 文字（不写回模板）', { exact: true }).click()
-    await page.locator('details').filter({ hasText: '高级：临时修改 Prompt 文字' }).locator('textarea').first().fill('E2E本轮临时定位指令')
+    await page.getByText('高级：临时修改提示词文字（不写回模板）', { exact: true }).click()
+    await page.locator('details').filter({ hasText: '高级：临时修改提示词文字' }).locator('textarea').first().fill('E2E本轮临时定位指令')
   }
   await page.getByPlaceholder(/随便写点什么/).fill('退潮后城市从海床升起，守灯人听见潮汐钟。')
   await page.getByPlaceholder('碎片标题（可选）').fill('潮汐灯塔')

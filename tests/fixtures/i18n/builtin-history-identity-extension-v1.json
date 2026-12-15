@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "beforeIntegration": "85cef220fd037b186a25745d980e06dd2782b6fe",
+  "upstreamSource": "3e9bc92879efba738ceaac3e01c5c8389f1c843f",
+  "originalManifestFileSHA256": "27ca426feef9ebc4eb216e39c2608a3286a6f550f135440e2f751d9760279c88",
+  "originalIdentities": 243,
+  "originalIdentityArraySHA256": "dbe3b34bfae52a425bac222422d786649e6c37a4a88bc217879019daed27e678",
+  "newHistoryIds": [
+    "SF-CORE-history.timeline",
+    "SF-CORE-history.overview",
+    "SF-CORE-history.calendar",
+    "SF-CORE-history.keyword-suggestions",
+    "SF-CORE-history.keyword-content",
+    "SF-CORE-history.keyword-refine",
+    "SF-CORE-history.overview-calendar",
+    "SF-CORE-history.event-refine"
+  ],
+  "policy": "Old243registryrows retain exact content/order. Eight explicit incomingmain system modules have stable new IDs; exact current compiledcontent hashes are registered without changing any old alias/hash or admitting translateddisplaynames asidentity."
+}

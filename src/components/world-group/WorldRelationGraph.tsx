@@ -1,3 +1,6 @@
+import { useTranslation } from '../../i18n'
+import { worldGroupTranslator, type WorldGroupKey } from '../../i18n/world-group'
+import { worldLinkTypeText } from './world-group-presentation'
 /**
  * 世界关系流向图 — Phase 25.5.4
  * 自适应布局（智能默认 + 手动切换），纯 SVG，不引第三方库。
@@ -10,16 +13,15 @@
  */
 import { useState, useMemo } from 'react'
 import { useWorldGroupStore } from '../../stores/world-group'
-import { WORLD_LINK_TYPE_LABELS } from '../../lib/types/world-group'
 import type { WorldGroup, WorldGroupLink, WorldGroupLinkType } from '../../lib/types'
 
 type LayoutMode = 'flow' | 'radial' | 'ladder' | 'tree'
 
-const LAYOUT_LABELS: Record<LayoutMode, string> = {
-  flow: '横向流程',
-  radial: '中心辐射',
-  ladder: '纵向阶梯',
-  tree: '树状分支',
+const LAYOUT_LABELS: Record<LayoutMode, WorldGroupKey> = {
+  flow: 'layout_flow',
+  radial: 'layout_radial',
+  ladder: 'layout_ladder',
+  tree: 'layout_tree',
 }
 
 /** 连线颜色/样式（按关系类型区分） */
@@ -88,6 +90,7 @@ interface Props {
 }
 
 export default function WorldRelationGraph({ onNodeClick }: Props) {
+  const { lang } = useTranslation(), t = worldGroupTranslator(lang)
   const { groups, links } = useWorldGroupStore()
   const [mode, setMode] = useState<LayoutMode | null>(null)
 
@@ -99,8 +102,8 @@ export default function WorldRelationGraph({ onNodeClick }: Props) {
   return (
     <div className="space-y-2">
       {/* 布局切换 */}
-      <div className="flex items-center gap-1.5">
-        <span className="text-xs text-text-muted">布局</span>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs text-text-muted">{t('layout')}</span>
         {(Object.keys(LAYOUT_LABELS) as LayoutMode[]).map(m => (
           <button
             key={m}
@@ -111,14 +114,15 @@ export default function WorldRelationGraph({ onNodeClick }: Props) {
                 : 'bg-bg-base text-text-secondary border-border hover:border-accent/50'
             }`}
           >
-            {LAYOUT_LABELS[m]}
+            {t(LAYOUT_LABELS[m])}
           </button>
         ))}
       </div>
 
+      <p className="text-xs text-text-muted sm:hidden">{t('graphScrollHint')}</p>
       {/* 画布 */}
-      <div className="border border-border rounded-lg bg-bg-surface overflow-hidden">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ maxHeight: 380 }}>
+      <div className="border border-border rounded-lg bg-bg-surface overflow-x-auto">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('graphTitle')} className="w-full min-w-[600px]" style={{ maxHeight: 380 }}>
           <defs>
             {Object.entries(LINK_STYLE).map(([type, s]) => (
               <marker
@@ -149,6 +153,7 @@ export default function WorldRelationGraph({ onNodeClick }: Props) {
             const mx = (x1 + x2) / 2, my = (y1 + y2) / 2
             return (
               <g key={l.id}>
+                <title>{l.name || worldLinkTypeText(lang, l.linkType)}</title>
                 <line
                   x1={x1} y1={y1} x2={x2} y2={y2}
                   stroke={style.color}
@@ -158,7 +163,7 @@ export default function WorldRelationGraph({ onNodeClick }: Props) {
                   markerEnd={`url(#arrow-${l.linkType})`}
                 />
                 <text x={mx} y={my - 4} textAnchor="middle" className="fill-text-muted" style={{ fontSize: 9 }}>
-                  {l.name || WORLD_LINK_TYPE_LABELS[l.linkType]}
+                  {l.name || worldLinkTypeText(lang, l.linkType)}
                 </text>
               </g>
             )
@@ -175,6 +180,7 @@ export default function WorldRelationGraph({ onNodeClick }: Props) {
                 style={{ cursor: onNodeClick ? 'pointer' : 'default' }}
                 onClick={() => onNodeClick?.(g)}
               >
+                <title>{g.name}</title>
                 <circle
                   r={NODE_R}
                   fill={g.color || '#1f2937'}

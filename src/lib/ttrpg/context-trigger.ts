@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { CONTEXT_SOURCE_BY_KEY } from '../registry/context-sources'
 import * as p from './open-contract-parse'
 import { evaluateTtrpgPredicateV1 } from './predicate'
@@ -57,8 +59,8 @@ const AUDIENCE_RANK: Readonly<Record<TtrpgContextAudienceV1, number>> = {
   'gm-only': 3,
 }
 
-function fail(message: string): never {
-  return p.fail(`[ttrpg-context-trigger] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_6110b7f1c65d119702ff1ee6",`[ttrpg-context-trigger] ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfCopyParameter(message)))
 }
 
 
@@ -84,7 +86,7 @@ function registeredSourceRefs(value: unknown, label: string): string[] {
   const refs = p.keys(value, label, 128, 0)
   for (const sourceKey of refs) {
     if (!CONTEXT_SOURCE_BY_KEY.has(sourceKey)) {
-      fail(`${label}含未登记 sourceKey:${sourceKey}`)
+      fail(((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_062f2e18ecff5e30b29beadc",`${sfDetailP0}含未登记 sourceKey:${sfDetailP1}`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(sourceKey)))
     }
   }
   return refs
@@ -142,7 +144,7 @@ function stateNumber(
     const value = state?.[key]
     if (value === undefined) continue
     if (!Number.isSafeInteger(value) || value < 0 || value > MAX_WORLD_TURNS) {
-      fail(`trigger state ${String(key)} 必须是非负安全整数`)
+      fail(((sfDetailP02)=>new SfProjectCopyText("/source_399aa71ca9854cdb432ce740",`trigger state ${sfDetailP02} 必须是非负安全整数`,{p0:sfDetailP02}))(sfCopyParameter(String(key))))
     }
     return value
   }
@@ -160,7 +162,7 @@ function triggerMatches(
     ? false
     : evaluatePredicate ? evaluatePredicate(trigger.predicate)
     : predicateContext === undefined
-      ? fail(`trigger ${trigger.triggerKey} 求值缺少 predicateContext`)
+      ? fail(((sfDetailP03)=>new SfProjectCopyText("/source_0b52ae3e6fefc2d013563387",`trigger ${sfDetailP03} 求值缺少 predicateContext`,{p0:sfDetailP03}))(sfCopyParameter(trigger.triggerKey)))
       : evaluateTtrpgPredicateV1(trigger.predicate, predicateContext)
   if (trigger.logic === 'always') return { matched: true, matchedBy: 'always' }
   if (trigger.logic === 'text-match') return { matched: textMatched, matchedBy: 'text-match' }
@@ -213,7 +215,7 @@ export function selectTtrpgContextInjectionsV1(
   input: TtrpgContextTriggerSelectionInputV1,
 ): TtrpgContextInjectionV1[] {
   if (!Number.isSafeInteger(input.worldTurn) || input.worldTurn < 0 || input.worldTurn > MAX_WORLD_TURNS) {
-    fail('worldTurn 必须是非负安全整数')
+    fail(new SfProjectCopyText("/source_b6da7b9a469c3b5906528b32",'worldTurn 必须是非负安全整数'))
   }
   const viewer = viewerFor(input)
   const states = stateMap(input)

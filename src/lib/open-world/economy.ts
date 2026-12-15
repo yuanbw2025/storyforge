@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import type {
   TextOpenWorldEffectStateV1,
@@ -17,9 +19,9 @@ type Vendor = TextOpenWorldParsedModulesV1['economy']['vendors'][number]
 type Item = TextOpenWorldParsedModulesV1['items']['items'][number]
 type TransactionKind = TextOpenWorldTransactionAuthorizationV1['transactionKind']
 
-function fail(message: string): never { throw new Error(`[text-open-world-economy] ${message}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_0f497946034661cb2cd6bf3b", `[text-open-world-economy] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function requestedQuantity(value: unknown, maximum: number): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) fail(`交易数量必须是1到${maximum}的安全整数`)
+  if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) fail(((sfDetailP0)=>new SfProjectCopyText("/source_6589a5972cb48fe4d37a4845",`交易数量必须是1到${sfDetailP0}的安全整数`,{p0:sfDetailP0}))(sfCopyParameter(maximum)))
   return Number(value)
 }
 
@@ -46,13 +48,13 @@ function unitPrice(input: {
     ? (numerator + denominator - 1n) / denominator
     : numerator / denominator
   const positive = input.baseValue > 0 && rounded < 1n ? 1n : rounded
-  if (positive > BigInt(Number.MAX_SAFE_INTEGER)) fail('交易单价超过安全整数范围')
+  if (positive > BigInt(Number.MAX_SAFE_INTEGER)) fail(new SfProjectCopyText("/source_f889011788afc0aef14f1f3f",'交易单价超过安全整数范围'))
   return Number(positive)
 }
 
 function totalPrice(unit: number, quantity: number): number {
   const total = BigInt(unit) * BigInt(quantity)
-  if (total > BigInt(Number.MAX_SAFE_INTEGER)) fail('交易总价超过安全整数范围')
+  if (total > BigInt(Number.MAX_SAFE_INTEGER)) fail(new SfProjectCopyText("/source_a2a775d9f6295734dfabc97e",'交易总价超过安全整数范围'))
   return Number(total)
 }
 
@@ -64,7 +66,7 @@ function finiteStock(
   const entry = vendor.inventoryEntries.find(candidate => candidate.itemKey === itemKey)
   if (entry?.stockPolicy === 'unlimited') return null
   const runtime = state.economy.limitedStockQuantitiesByVendorKey[vendor.key]
-  if (entry?.stockPolicy === 'limited') return runtime?.[itemKey] ?? fail(`有限库存运行状态缺失:${vendor.key}:${itemKey}`)
+  if (entry?.stockPolicy === 'limited') return runtime?.[itemKey] ?? fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_f93072bf93c156a403993cb9",`有限库存运行状态缺失:${sfDetailP02}:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(vendor.key),sfCopyParameter(itemKey)))
   return runtime && Object.prototype.hasOwnProperty.call(runtime, itemKey) ? runtime[itemKey] : undefined
 }
 
@@ -80,7 +82,7 @@ function relationshipPrice(
   kind: TransactionKind,
 ) {
   const actor = projectTextOpenWorldRelationshipsV1({ runtimePackage: modules, state, actorKeys: [vendor.actorKey], parsedModules: modules }).actors[0]
-    ?? fail(`商店角色关系投影不存在:${vendor.actorKey}`)
+    ?? fail(((sfDetailP03)=>new SfProjectCopyText("/source_889b59ccd0cb99ce0e08337d",`商店角色关系投影不存在:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(vendor.actorKey)))
   return {
     attitude: actor.attitude,
     vendorMultiplierBasisPoints: kind === 'buy' ? vendor.buyPriceMultiplierBasisPoints : vendor.sellPriceMultiplierBasisPoints,
@@ -196,7 +198,7 @@ export function createTextOpenWorldEconomyCatalogV1(
       ...vendor.inventoryEntries.map(entry => entry.itemKey),
       ...Object.keys(state.economy.limitedStockQuantitiesByVendorKey[vendor.key] ?? {}),
     ])
-    const buy = [...buyItemKeys].sort().map(itemKey => itemProjection(state, vendor, items.get(itemKey) ?? fail(`商店库存物品不存在:${itemKey}`), 'buy', available))
+    const buy = [...buyItemKeys].sort().map(itemKey => itemProjection(state, vendor, items.get(itemKey) ?? fail(((sfDetailP04)=>new SfProjectCopyText("/source_96ee0a101ab1b4cc99aed15a",`商店库存物品不存在:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(itemKey))), 'buy', available))
     const sell = modules.items.items
       .filter(item => item.kind !== 'quest' && vendor.sellCategories.includes(item.kind as never))
       .map(item => itemProjection(state, vendor, item, 'sell', available))
@@ -218,7 +220,7 @@ export function createTextOpenWorldEconomyCatalogV1(
   const project = (input: { state: TextOpenWorldEffectStateV1; vendorKey?: string }) => {
     const selected = input.vendorKey == null
       ? modules.economy.vendors
-      : [vendors.get(input.vendorKey) ?? fail(`商店不存在:${input.vendorKey}`)]
+      : [vendors.get(input.vendorKey) ?? fail(((sfDetailP05)=>new SfProjectCopyText("/source_277f38043874405d6927a58a",`商店不存在:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(input.vendorKey)))]
     return selected.map(vendor => projectVendor(input.state, vendor))
   }
 
@@ -229,17 +231,17 @@ export function createTextOpenWorldEconomyCatalogV1(
     itemKey: string
     quantity: number
   }): TextOpenWorldTransactionAuthorizationV1 => {
-    if (modules.economy.sourceVersion !== 2 || modules.actions.version < 13) fail('旧Economy Release没有正式交易运行合同')
-    const vendor = vendors.get(input.vendorKey) ?? fail(`商店不存在:${input.vendorKey}`)
-    const item = items.get(input.itemKey) ?? fail(`交易物品不存在:${input.itemKey}`)
+    if (modules.economy.sourceVersion !== 2 || modules.actions.version < 13) fail(new SfProjectCopyText("/source_787c7a06094880c1c9d1f941",'旧Economy Release没有正式交易运行合同'))
+    const vendor = vendors.get(input.vendorKey) ?? fail(((sfDetailP06)=>new SfProjectCopyText("/source_277f38043874405d6927a58a",`商店不存在:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(input.vendorKey)))
+    const item = items.get(input.itemKey) ?? fail(((sfDetailP07)=>new SfProjectCopyText("/source_ffc5eea736efe210bcffe236",`交易物品不存在:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(input.itemKey)))
     const quantity = requestedQuantity(input.quantity, modules.economy.rules.maximumTransactionQuantity)
     const vendorProjection = projectVendor(input.state, vendor)
     const candidate = (input.transactionKind === 'buy' ? vendorProjection.buy : vendorProjection.sell)
-      .find(entry => entry.item.key === item.key) ?? fail(`商店不支持该交易:${vendor.key}:${item.key}`)
-    if (!candidate.available || quantity > candidate.maximumQuantity) fail(`交易当前不可执行:${candidate.unavailableReasons.join(',') || `最大数量${candidate.maximumQuantity}`}`)
+      .find(entry => entry.item.key === item.key) ?? fail(((sfDetailP08,sfDetailP12)=>new SfProjectCopyText("/source_59eeae400c7698445bdd84aa",`商店不支持该交易:${sfDetailP08}:${sfDetailP12}`,{p0:sfDetailP08,p1:sfDetailP12}))(sfCopyParameter(vendor.key),sfCopyParameter(item.key)))
+    if (!candidate.available || quantity > candidate.maximumQuantity) fail(((sfDetailP09)=>new SfProjectCopyText("/source_db6dfed950f352b24b4cf047",`交易当前不可执行:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(candidate.unavailableReasons.join(',') || `最大数量${candidate.maximumQuantity}`)))
     const relationship = relationshipPrice(modules, input.state, vendor, input.transactionKind)
     const total = totalPrice(candidate.unitPrice, quantity)
-    if (total > modules.economy.rules.maximumTransactionTotal) fail('交易总价超过单次上限')
+    if (total > modules.economy.rules.maximumTransactionTotal) fail(new SfProjectCopyText("/source_c41a097c6a76effc67ceba32",'交易总价超过单次上限'))
     const beforeStock = finiteStock(input.state, vendor, item.key)
     const beforeCurrency = input.state.inventory.currency
     const beforeItem = inventoryQuantity(modules, input.state, item.key)
@@ -277,7 +279,7 @@ export function createTextOpenWorldEconomyCatalogV1(
       itemKey: input.authorization.itemKey,
       quantity: input.authorization.quantity,
     })
-    if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(input.authorization)) fail('交易授权与当前状态、价格或冻结商店不一致')
+    if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(input.authorization)) fail(new SfProjectCopyText("/source_dad009597467994fae54a9c4",'交易授权与当前状态、价格或冻结商店不一致'))
   }
 
   const applyAuthorization = (input: {
@@ -299,7 +301,7 @@ export function createTextOpenWorldEconomyCatalogV1(
           effectKey: input.effectKey,
           ordinal,
         })
-        if (input.state.inventory.itemInstances[instanceId]) fail(`交易物品实例ID冲突:${instanceId}`)
+        if (input.state.inventory.itemInstances[instanceId]) fail(((sfDetailP010)=>new SfProjectCopyText("/source_964598b03a2274d3af0849f0",`交易物品实例ID冲突:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(instanceId)))
         input.state.inventory.itemInstances[instanceId] = { itemKey: item.key, acquiredByClaimKey: input.claimKey, stateTags: ['new'] }
       }
     } else if (item.stackPolicy === 'stacked') {

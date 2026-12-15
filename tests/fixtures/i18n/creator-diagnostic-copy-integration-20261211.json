@@ -1,0 +1,956 @@
+{
+  "schema": "storyforge.i18n.creator-diagnostic-copy-integration.v1",
+  "baseCommit": "b437ff1af",
+  "date": "2026-12-11",
+  "product": "text-open-world",
+  "lifecycle": "product-development;S3-readonly-projection-and-browser-presentation",
+  "sourceOrigins": 105,
+  "defaultTitleOrigins": 2,
+  "diagnosticOrigins": 103,
+  "keys": 105,
+  "locales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "resourceReads": 630,
+  "translationControlChecks": 525,
+  "sources": [
+    {
+      "file": "src/lib/open-world/creator-artifact-governance.ts",
+      "beforeHash": "f84160cacd0df62a6249acf650d3ed113a643ccb0ac02bda1ce8e79dc7fc613f",
+      "origins": [
+        {
+          "start": 21720,
+          "end": 21726,
+          "line": 571,
+          "key": "/source_3c3633d7ce85fb6b147e217e",
+          "source": "玩家主角",
+          "textHash": "3c3633d7ce85fb6b147e217e6a29c3b1119479b80117b125b16f3bbefb14915d"
+        },
+        {
+          "start": 21861,
+          "end": 21868,
+          "line": 574,
+          "key": "/source_e72c6cbacaf91a64da1b6e6c",
+          "source": "核心故事弧",
+          "textHash": "e72c6cbacaf91a64da1b6e6c09a5aaea28ce9ed197d03ce9ebef79ef575e414e"
+        },
+        {
+          "start": 57342,
+          "end": 57354,
+          "line": 1296,
+          "key": "/source_8d4b2e3250b0d05fe889f792",
+          "source": "生产 Run 不存在",
+          "textHash": "8d4b2e3250b0d05fe889f79284841477e3c1c8a68ed6acc7dc4f2237bb70b763"
+        },
+        {
+          "start": 58104,
+          "end": 58143,
+          "line": 1307,
+          "key": "/source_436dc20daa31890c8f03b36a",
+          "source": "生产 Run/Receipt/Build/epoch/task 谱系不一致",
+          "textHash": "436dc20daa31890c8f03b36ae7040539382d7684265e7b0189c836bea21620b6"
+        },
+        {
+          "start": 58366,
+          "end": 58395,
+          "line": 1312,
+          "key": "/source_fcad4d4955101c8363fae1ce",
+          "source": "Build ledger 缺少必需 rootRunId",
+          "textHash": "fcad4d4955101c8363fae1ce940be965d4b8d45d818374aee598ed36a047e022"
+        },
+        {
+          "start": 58404,
+          "end": 58429,
+          "line": 1313,
+          "key": "/source_25f3c1da66f238cd17c29ece",
+          "source": "生产 Run 不属于当前 Build root",
+          "textHash": "25f3c1da66f238cd17c29eceb0f9daccb9de2aaeaeb944951c9e75ae796d9bc8"
+        },
+        {
+          "start": 58929,
+          "end": 58952,
+          "line": 1322,
+          "key": "/source_6cd2ac41d9fc84a346ffe00a",
+          "source": "生产 Run 的 root 父运行无法闭合",
+          "textHash": "6cd2ac41d9fc84a346ffe00a29520d376c5ad96d1d597af2534f982de1f7c13b"
+        },
+        {
+          "start": 59178,
+          "end": 59217,
+          "line": 1328,
+          "key": "/source_7e31e41f95a31605a1bab979",
+          "source": "已完成 Build 的 root Run 与终端 receipt 无法闭合",
+          "textHash": "7e31e41f95a31605a1bab9794b1886f2dbb743586fdb56b70993ad6179dc0f31"
+        },
+        {
+          "start": 60219,
+          "end": 60270,
+          "line": 1361,
+          "key": "/source_24e6540d325695df32857013",
+          "source": "accepted Artifact 缺少可验证 task-candidate checkpoint",
+          "textHash": "24e6540d325695df328570135feafa8a4bcb76e9eb8203214dc455a2e205b9f7"
+        },
+        {
+          "start": 60433,
+          "end": 60467,
+          "line": 1365,
+          "key": "/source_aa620a3ba6fadd4083af8050",
+          "source": "candidate checkpoint 与 Run 身份不一致",
+          "textHash": "aa620a3ba6fadd4083af80507ebeec2fc82d7a75a7a8bf909eaacbb6d55f93f3"
+        },
+        {
+          "start": 60778,
+          "end": 60821,
+          "line": 1371,
+          "key": "/source_d45007fe7f768da7abb7d5a5",
+          "source": "candidateHash、checkpoint 与 Run step 输出不一致",
+          "textHash": "d45007fe7f768da7abb7d5a528cde1d9d646ef8dfe24584f96d63cef6d353e04"
+        },
+        {
+          "start": 61260,
+          "end": 61301,
+          "line": 1383,
+          "key": "/source_a6b4938d84e636b01fbcfe7f",
+          "source": "task terminal receipt 无法由 checkpoint 重算",
+          "textHash": "a6b4938d84e636b01fbcfe7f5e7b2ccae10f6974b024993d7d3e2f6c7ec9cc8d"
+        },
+        {
+          "start": 61453,
+          "end": 61507,
+          "line": 1387,
+          "key": "/source_86fc03d984a78219e12b4473",
+          "source": "task-candidate 存在重复 Artifact:{p0}",
+          "textHash": "86fc03d984a78219e12b4473369418be6b1d1bed037253b93a9959a8c5560773"
+        },
+        {
+          "start": 62536,
+          "end": 62583,
+          "line": 1416,
+          "key": "/source_b0801300f7722415ae9a4d1d",
+          "source": "candidate checkpoint、receipt 与 Artifact 身份不一致",
+          "textHash": "b0801300f7722415ae9a4d1dbd7d5a1b779aff336450074456fa3a48e833f1ef"
+        },
+        {
+          "start": 62771,
+          "end": 62837,
+          "line": 1420,
+          "key": "/source_78082a9ff4d21134863c03cb",
+          "source": "Artifact payload/metadata/quality/rights/blob 与 checkpoint 候选不一致",
+          "textHash": "78082a9ff4d21134863c03cbb2d352e3e14af38aec4b0e391cb8bb33ef5a7dc5"
+        },
+        {
+          "start": 67003,
+          "end": 67044,
+          "line": 1503,
+          "key": "/source_9728486fde86ffa497d0dcc9",
+          "source": "已完成 Build 的 manifest/quality/hash 指针不闭合",
+          "textHash": "9728486fde86ffa497d0dcc9d26274e4ba0d1f8d7038e92f1e4835e5bfb3861a"
+        },
+        {
+          "start": 67547,
+          "end": 67598,
+          "line": 1515,
+          "key": "/source_20399a2ce073ef0e19a5345d",
+          "source": "已完成 Build 的当前 Artifact 集合与 manifest receipt 集合不一致",
+          "textHash": "20399a2ce073ef0e19a5345d0045b9b38e899667fb7ede6caf7238b8804bc8dd"
+        },
+        {
+          "start": 67999,
+          "end": 68047,
+          "line": 1522,
+          "key": "/source_aaee32bb32e1588fd57e58ff",
+          "source": "已完成 Build 的 package/quality Artifact 指针不唯一或不一致",
+          "textHash": "aaee32bb32e1588fd57e58ff9fd280f4f0432a624b7352f26bc2d2a9f0014c24"
+        },
+        {
+          "start": 68974,
+          "end": 69028,
+          "line": 1541,
+          "key": "/source_a78dc337bf513e14a97c9ec6",
+          "source": "已完成 Build 的 root Run/terminal receipt 不是当前 v2 完整封存证明",
+          "textHash": "a78dc337bf513e14a97c9ec6e772fa11d36db67cdb1ea0896cea972a74920fe6"
+        },
+        {
+          "start": 69764,
+          "end": 69831,
+          "line": 1555,
+          "key": "/source_78e61f85712dd43ff95f389b",
+          "source": "已完成 Build 的 root $join outputHash 无法由 manifest 与 task receipts 重算",
+          "textHash": "78e61f85712dd43ff95f389bd8c4c0e2eaf646af97408fc42ecaf0c50a7f73f4"
+        },
+        {
+          "start": 69885,
+          "end": 69961,
+          "line": 1559,
+          "key": "/source_17ea3294f17a400669180c5f",
+          "source": "已完成 Build 的根证明损坏：{p0}",
+          "textHash": "17ea3294f17a400669180c5f5a7cebf15b2213cabce2f83bcd97d976787e2a64"
+        },
+        {
+          "start": 78152,
+          "end": 78181,
+          "line": 1712,
+          "key": "/source_075d037e6738ddac7d0cb82b",
+          "source": "carried lineage 的 Build 不存在",
+          "textHash": "075d037e6738ddac7d0cb82b004163c0437992d96ee66a54bd9b6f7a6136ae69"
+        },
+        {
+          "start": 78280,
+          "end": 78302,
+          "line": 1714,
+          "key": "/source_71a253b07bf9dd66d46a1efd",
+          "source": "carried lineage 存在循环",
+          "textHash": "71a253b07bf9dd66d46a1efd8b0fa40b526f00d26e9dd4aae79faf01a71f535c"
+        },
+        {
+          "start": 78420,
+          "end": 78463,
+          "line": 1717,
+          "key": "/source_e37788ea7f02d33714c4d412",
+          "source": "accepted lineage 叶不应声明 parentArtifactHash",
+          "textHash": "e37788ea7f02d33714c4d41268fc75fa9c402174ac621b981e572514a7df1cc4"
+        },
+        {
+          "start": 78561,
+          "end": 78598,
+          "line": 1719,
+          "key": "/source_9dcd034672c9cecebac696b0",
+          "source": "accepted lineage 叶缺少 producer proof",
+          "textHash": "9dcd034672c9cecebac696b0eb901926b09fbc5faaea0a99dc2eb70f7bab1518"
+        },
+        {
+          "start": 79469,
+          "end": 79514,
+          "line": 1736,
+          "key": "/source_b18caae2edb8df563e35f2ea",
+          "source": "carriedFrom、parentArtifactHash 与内容 Hash 不闭合",
+          "textHash": "b18caae2edb8df563e35f2ea6704f28c8049ad5bcfe9b12bfe5759bd7915d55b"
+        },
+        {
+          "start": 79621,
+          "end": 79651,
+          "line": 1739,
+          "key": "/source_c39662a1a874b8b59c0a36cd",
+          "source": "carried lineage 中存在尚未重新签发的祖先",
+          "textHash": "c39662a1a874b8b59c0a36cd7ad42010e86b380922ce93cd3b0172860ef8b283"
+        },
+        {
+          "start": 80108,
+          "end": 80134,
+          "line": 1748,
+          "key": "/source_5615ccec2c5ec331ab5d2d10",
+          "source": "carriedFrom Build 缺失或不唯一",
+          "textHash": "5615ccec2c5ec331ab5d2d10e745f9b572f58ffd32607c1c54536dfc3ba1d609"
+        },
+        {
+          "start": 80324,
+          "end": 80348,
+          "line": 1752,
+          "key": "/source_af64641a536e176fb6dcf2fa",
+          "source": "同 Build carry 版本没有严格递减",
+          "textHash": "af64641a536e176fb6dcf2fae4e0fa6bc1013124bec1e5bd9aefac4fb5eba764"
+        },
+        {
+          "start": 80508,
+          "end": 80535,
+          "line": 1755,
+          "key": "/source_6e5529b992c40a40a3522b8d",
+          "source": "跨 Build carry 不是直接父 Build",
+          "textHash": "6e5529b992c40a40a3522b8dba040b0dd6eff6c3d3235edb2220826d6197df20"
+        },
+        {
+          "start": 80817,
+          "end": 80850,
+          "line": 1760,
+          "key": "/source_aa0af29ba30f4cf88c058e27",
+          "source": "carriedFrom 精确父 Artifact 缺失或不唯一",
+          "textHash": "aa0af29ba30f4cf88c058e272dd0afd42abfe047829866277827db687907ddb5"
+        },
+        {
+          "start": 81080,
+          "end": 81116,
+          "line": 1765,
+          "key": "/source_74e28692742ef6f0e4e8e68c",
+          "source": "carried Artifact 与精确父行的作用域或治理内容不一致",
+          "textHash": "74e28692742ef6f0e4e8e68c0f9b9019cfebb5f02eba00528bf2a7b3e948cfbc"
+        },
+        {
+          "start": 81191,
+          "end": 81231,
+          "line": 1768,
+          "key": "/source_c7c3503e69759b94c61faf02",
+          "source": "carriedFrom 父 Artifact 缺少 producer Run",
+          "textHash": "c7c3503e69759b94c61faf0269b082748a1a644edff8128b38881688bc828866"
+        },
+        {
+          "start": 81551,
+          "end": 81595,
+          "line": 1774,
+          "key": "/source_faad6179608c1dcf1a29fbb2",
+          "source": "carriedFrom 父证明无法闭合：{p0}",
+          "textHash": "faad6179608c1dcf1a29fbb26cbc29dde126eaa3f75dea19ed417dfe8785385a"
+        },
+        {
+          "start": 82101,
+          "end": 82137,
+          "line": 1784,
+          "key": "/source_088e55a9d6ca6af7f2c07ca0",
+          "source": "carriedFrom 同 Build 冻结父证明 Hash 不一致",
+          "textHash": "088e55a9d6ca6af7f2c07ca0ef21ceb5e1e68db1ab74898389d6aba435ac93cf"
+        },
+        {
+          "start": 82249,
+          "end": 82284,
+          "line": 1787,
+          "key": "/source_7974361ad64696faba415517",
+          "source": "同 Build carry 父行 epoch/status 不合法",
+          "textHash": "7974361ad64696faba415517b66eba7145481dd2c578a5c8b2f6dd8bc7ce203d"
+        },
+        {
+          "start": 82439,
+          "end": 82473,
+          "line": 1792,
+          "key": "/source_af78567a55d76f0dacc78348",
+          "source": "跨 Build carry 父行不是父 Build 当前有效内容",
+          "textHash": "af78567a55d76f0dacc78348ad4c7e83f0fb458a1cfae02c29c5aa368eba5189"
+        },
+        {
+          "start": 82815,
+          "end": 82844,
+          "line": 1798,
+          "key": "/source_ef2ad1286c6b1da012612ad8",
+          "source": "carriedFrom 预算续建父前缀缺少当前正式证明",
+          "textHash": "ef2ad1286c6b1da012612ad8ccbaf645626a608b47515e6d35d614efc35d3f08"
+        },
+        {
+          "start": 83361,
+          "end": 83397,
+          "line": 1810,
+          "key": "/source_59431336d25a0d6939f6c155",
+          "source": "carriedFrom 跨 Build 封存父证明 Hash 不一致",
+          "textHash": "59431336d25a0d6939f6c1554419d5f1bce82e0538db71887d9d163a9f69b263"
+        },
+        {
+          "start": 83769,
+          "end": 83816,
+          "line": 1820,
+          "key": "/source_e20185ac85346115c16c7343",
+          "source": "carried lineage 超过 {p0} 层安全上限",
+          "textHash": "e20185ac85346115c16c7343aee5f00aac54df46545fc3af87dd95085b8c5bce"
+        },
+        {
+          "start": 84497,
+          "end": 84538,
+          "line": 1841,
+          "key": "/source_7377c31a8e5eaa94b0d560f3",
+          "source": "{p0} 不是对象集合",
+          "textHash": "7377c31a8e5eaa94b0d560f3b7a24dc9f34bd0bdbcab567897b358b6828a4d73"
+        },
+        {
+          "start": 84745,
+          "end": 84783,
+          "line": 1846,
+          "key": "/source_026ed893cafe4b8e243fb9f0",
+          "source": "{p0} 缺少合法稳定 key（索引 {p1}）",
+          "textHash": "026ed893cafe4b8e243fb9f045a16d644c3713637b3096c86b8e6cc4fe062c30"
+        },
+        {
+          "start": 95530,
+          "end": 95565,
+          "line": 2091,
+          "key": "/source_e6c78099c9347280840b2d7e",
+          "source": "当前 epoch 存在多个 active 版本，均不能作为权威内容",
+          "textHash": "e6c78099c9347280840b2d7e04f2afc7b44cffaf7dcc460df8b12bf7520c4281"
+        },
+        {
+          "start": 95705,
+          "end": 95746,
+          "line": 2095,
+          "key": "/source_7be990e551f5129a0bc6d844",
+          "source": "Artifact 不属于当前 Work/Product/Build 精确作用域",
+          "textHash": "7be990e551f5129a0bc6d844cbdfdcbb2993e65e3950e3461f7f7ffb420732e2"
+        },
+        {
+          "start": 95891,
+          "end": 95928,
+          "line": 2099,
+          "key": "/source_917c46fcac0e1fe00bae3abf",
+          "source": "Artifact 没有当前冻结 Plan 的唯一 owner task",
+          "textHash": "917c46fcac0e1fe00bae3abf4da0c6c7c31b6b8cbf3276f15f3ea1eea99d658b"
+        },
+        {
+          "start": 96206,
+          "end": 96231,
+          "line": 2105,
+          "key": "/source_b0c25d8b31ffee648c05282d",
+          "source": "Artifact ID、版本或 Hash 无效",
+          "textHash": "b0c25d8b31ffee648c05282dd64ac03b3572232face7ae1afc5800014d040a9b"
+        },
+        {
+          "start": 96472,
+          "end": 96513,
+          "line": 2111,
+          "key": "/source_41bada72e972e82b477243a5",
+          "source": "复用 Artifact 尚未由当前 epoch 的 task Run 重新签发",
+          "textHash": "41bada72e972e82b477243a5c1be8fd5bf12f4586ebdbf4695239e6b9f1c1809"
+        },
+        {
+          "start": 96524,
+          "end": 96562,
+          "line": 2112,
+          "key": "/source_e078dbb39f0575bd40c84c66",
+          "source": "accepted Artifact 缺少生产 Run 或 receipt",
+          "textHash": "e078dbb39f0575bd40c84c6641ee27ec2f2541b72162f81bc63d2d5765d7bd65"
+        },
+        {
+          "start": 96803,
+          "end": 96847,
+          "line": 2117,
+          "key": "/source_883cc53a0ac01a2d9bc9fd66",
+          "source": "accepted Artifact 不得伪装为 carried lineage 节点",
+          "textHash": "883cc53a0ac01a2d9bc9fd66cdae9c24ba79342f2c3db5c86a1a9611b812cd1a"
+        },
+        {
+          "start": 97050,
+          "end": 97104,
+          "line": 2123,
+          "key": "/source_62c537f1a9d74132f276ff72",
+          "source": "carried-forward Artifact 缺少精确父定位或 parentArtifactHash",
+          "textHash": "62c537f1a9d74132f276ff721a8a887e91bab547236a6b793d3cccbcbe560a4e"
+        },
+        {
+          "start": 97307,
+          "end": 97338,
+          "line": 2129,
+          "key": "/source_41ab21c77b8905ef5670a108",
+          "source": "Artifact key 没有文字开放世界 kind 映射",
+          "textHash": "41ab21c77b8905ef5670a108a9c1056f7481eade2bb8bc36ff51af20041397f5"
+        },
+        {
+          "start": 97441,
+          "end": 97475,
+          "line": 2133,
+          "key": "/source_151a9f424177470c9cd0e225",
+          "source": "Artifact kind 应为 {p0}",
+          "textHash": "151a9f424177470c9cd0e22520971d474d361923fc30d61973415cf75f21e03a"
+        },
+        {
+          "start": 98397,
+          "end": 98437,
+          "line": 2156,
+          "key": "/source_d5c82563c4431027ff3fa341",
+          "source": "Artifact payload 或治理元数据不是合法且可规范化的 JSON",
+          "textHash": "d5c82563c4431027ff3fa3418b067c4ade1812e68785c8fee0b94ad642395454"
+        },
+        {
+          "start": 98825,
+          "end": 98853,
+          "line": 2165,
+          "key": "/source_454fd5d7a292ddcb22b44ea7",
+          "source": "Artifact 或治理元数据不是规范对象 JSON",
+          "textHash": "454fd5d7a292ddcb22b44ea7c6e1fa2a6eb592c0f8a5de500dbc07aa256c5fb4"
+        },
+        {
+          "start": 99291,
+          "end": 99336,
+          "line": 2173,
+          "key": "/source_64d0965ca964f7b9bc0346c9",
+          "source": "Artifact payload 的 {p0} 版本不受支持",
+          "textHash": "64d0965ca964f7b9bc0346c9675312b7649d3129989363fbadba6a071eb0e609"
+        },
+        {
+          "start": 99549,
+          "end": 99597,
+          "line": 2178,
+          "key": "/source_67d3826fda74de38458fdce7",
+          "source": "Artifact productInstanceKey 与当前 Production 不一致",
+          "textHash": "67d3826fda74de38458fdce796c2db876e6f76084609d3d07ae7a889a914e197"
+        },
+        {
+          "start": 99836,
+          "end": 99886,
+          "line": 2183,
+          "key": "/source_aa8a9299a1c53d29014f001b",
+          "source": "非媒资 Artifact 的 byteSize、mimeType 或 mediaKind 不一致",
+          "textHash": "aa8a9299a1c53d29014f001b9467b5647d0810cec78a958e16b7f9a3f7cf77da"
+        },
+        {
+          "start": 100096,
+          "end": 100132,
+          "line": 2188,
+          "key": "/source_af43f275d73be7b3e8777daf",
+          "source": "Artifact payload 与 contentHash 不一致",
+          "textHash": "af43f275d73be7b3e8777dafdb41c566d40d89d1cbb7e24f022e361fe34a7209"
+        },
+        {
+          "start": 100651,
+          "end": 100683,
+          "line": 2198,
+          "key": "/source_e96a85166c9c8ac357a42d04",
+          "source": "媒资 Artifact 的 Blob、作用域或存储状态不一致",
+          "textHash": "e96a85166c9c8ac357a42d0493209850146cd3e56b640dd6ed78361eee6603bc"
+        },
+        {
+          "start": 100808,
+          "end": 100844,
+          "line": 2202,
+          "key": "/source_51ffa50be91566bcd4fc00e9",
+          "source": "媒资 Artifact 的物理数据缺失、大小错误或 Hash 不一致",
+          "textHash": "51ffa50be91566bcd4fc00e92202fa0e522706f1657ea8966b24a57d8d2c4aef"
+        },
+        {
+          "start": 101414,
+          "end": 101454,
+          "line": 2217,
+          "key": "/source_1b73b8d6b8f8fc8cf20862fb",
+          "source": "Artifact 来源证据扫描超过安全上限，不能在未完整验证时进入受治理内容",
+          "textHash": "1b73b8d6b8f8fc8cf20862fb7ba9d7b5817ec4e10278ff05a87bc0708d82af8c"
+        },
+        {
+          "start": 106088,
+          "end": 106127,
+          "line": 2310,
+          "key": "/source_a56bab05a525a842de3d04e7",
+          "source": "同一 task 的当前 epoch 输出不完整或重复，整组不进入受治理内容",
+          "textHash": "a56bab05a525a842de3d04e780248df7a6262aff94a674b5941c442ced54facc"
+        },
+        {
+          "start": 106372,
+          "end": 106411,
+          "line": 2315,
+          "key": "/source_a4df721a525c09e9811c275d",
+          "source": "同一 task 至少一个 sibling 无法验证，整组均不进入受治理内容",
+          "textHash": "a4df721a525c09e9811c275d86a7cfec19b228ba7a2956ddfaa55995f0015c21"
+        },
+        {
+          "start": 106863,
+          "end": 106912,
+          "line": 2323,
+          "key": "/source_f123c3375caad786e9d13e55",
+          "source": "同一 task sibling 的状态、Run、receipt 或 inputHash 不一致",
+          "textHash": "f123c3375caad786e9d13e552b9b7a19d3e861ead269831666f9df5709fea362"
+        },
+        {
+          "start": 107883,
+          "end": 107921,
+          "line": 2344,
+          "key": "/source_4bbbb831676db642a98659f9",
+          "source": "Build task ledger 与 Artifact 生产证明不一致",
+          "textHash": "4bbbb831676db642a98659f9ad3d93cb4a9a16f4283195ce88a2ba685307d376"
+        },
+        {
+          "start": 108696,
+          "end": 108741,
+          "line": 2356,
+          "key": "/source_922336666b8469c1e4904d22",
+          "source": "task-candidate checkpoint 未精确覆盖 Plan 输出与验收门",
+          "textHash": "922336666b8469c1e4904d22e74d6e839f0f121390dbe83393a82a106299c0d7"
+        },
+        {
+          "start": 109114,
+          "end": 109146,
+          "line": 2362,
+          "key": "/source_6f2d0c0934a579807917a90e",
+          "source": "Build ledger candidateHash 不一致",
+          "textHash": "6f2d0c0934a579807917a90ef8ae39e6a78963cde61955108624c4a9acec26a1"
+        },
+        {
+          "start": 109553,
+          "end": 109578,
+          "line": 2372,
+          "key": "/source_8e9be2f1bbf3593500ff03b5",
+          "source": "复用 task 的依赖 receipt 不完整",
+          "textHash": "8e9be2f1bbf3593500ff03b555284b3b9dedfec71228c3c232c8c5cff71074a1"
+        },
+        {
+          "start": 110127,
+          "end": 110171,
+          "line": 2385,
+          "key": "/source_e8171d3b2a5da6a5f5a904be",
+          "source": "复用 task 的 candidate/step/receipt 无法按共享算法重算",
+          "textHash": "e8171d3b2a5da6a5f5a904becc7aefe6fccf29ccf5cae3c10cd57a13b253a1fa"
+        },
+        {
+          "start": 110872,
+          "end": 110945,
+          "line": 2406,
+          "key": "/source_1e1032e1ab63c6d20387436b",
+          "source": "task 证明无法安全验证：{p0}",
+          "textHash": "1e1032e1ab63c6d20387436b1f2a36053cfaaa5f88909e04f40c49ee8105daa6"
+        },
+        {
+          "start": 111847,
+          "end": 111882,
+          "line": 2428,
+          "key": "/source_22781f528f88a7ecfbd98e28",
+          "source": "SourcePin 闭合索引尚未验收，来源单元暂不计入当前有效内容",
+          "textHash": "22781f528f88a7ecfbd98e282b21ae9af187a82a1306901669738a4eaf2fccab"
+        },
+        {
+          "start": 112606,
+          "end": 112632,
+          "line": 2444,
+          "key": "/source_a0056d826107d2fa5e5d5be7",
+          "source": "SourcePin 闭包损坏：{p0}",
+          "textHash": "a0056d826107d2fa5e5d5be75fa9d88a91ac5d5fd84e63a13a4e893173ab7922"
+        },
+        {
+          "start": 112729,
+          "end": 112762,
+          "line": 2446,
+          "key": "/source_9c04910014085b60ec8f41d0",
+          "source": "SourcePinUnit 不能闭合到当前 SourcePin",
+          "textHash": "9c04910014085b60ec8f41d0674c48bc0c63479df3fee3d3904e3de3997d8a71"
+        },
+        {
+          "start": 113362,
+          "end": 113382,
+          "line": 2461,
+          "key": "/source_26078478726a73cff9c5c626",
+          "source": "{p0} 不是合法 Hash",
+          "textHash": "26078478726a73cff9c5c626fb26130df6376cfd83615981d67ff2f45865b70a"
+        },
+        {
+          "start": 113894,
+          "end": 113936,
+          "line": 2471,
+          "key": "/source_441914236cff3f36dc066852",
+          "source": "{p0} 尚未生产，{p1} 暂不能闭合",
+          "textHash": "441914236cff3f36dc06685270410875b725b25b7b125444614c0867b1d683ab"
+        },
+        {
+          "start": 113953,
+          "end": 113997,
+          "line": 2472,
+          "key": "/source_c26f00ac071164413305af3c",
+          "source": "{p0} 当前不可验证，{p1} 暂不能闭合",
+          "textHash": "c26f00ac071164413305af3cb3a1be49ea674145d9e588a78aada4c23a9b2df6"
+        },
+        {
+          "start": 114498,
+          "end": 114537,
+          "line": 2483,
+          "key": "/source_0478b64a37be461368652f68",
+          "source": "{p0} 与当前 {p1} 不一致",
+          "textHash": "0478b64a37be461368652f68c243095de32cb37a6e47269a0b91a6899134ad2e"
+        },
+        {
+          "start": 115475,
+          "end": 115513,
+          "line": 2507,
+          "key": "/source_6230933240636b623f278705",
+          "source": "内容引用了来源 claim，但当前 SourceLedger 尚不可验证",
+          "textHash": "6230933240636b623f2787052fba7590e16d54eeac7fbbbf271baf65fe5a298b"
+        },
+        {
+          "start": 115699,
+          "end": 115752,
+          "line": 2512,
+          "key": "/source_1f7defaf602f39753cbc6051",
+          "source": "有 {p0} 个来源 claim 无法在当前 SourceLedger 解析",
+          "textHash": "1f7defaf602f39753cbc6051b59b434dedde1bbdc588e1cf039cb722ae60c274"
+        },
+        {
+          "start": 116878,
+          "end": 116912,
+          "line": 2533,
+          "key": "/source_fb7b55122a5f16670848ad26",
+          "source": "Plan 只有拓扑相似性，缺少 Creator 冻结启动来源证明",
+          "textHash": "fb7b55122a5f16670848ad26b142d8dff8a75514fa778a228ea4bc30e94d1db5"
+        },
+        {
+          "start": 116931,
+          "end": 116966,
+          "line": 2534,
+          "key": "/source_b635aff20f0b930ee6a8a576",
+          "source": "Artifact 的 owner task 不属于产品内置生产合同",
+          "textHash": "b635aff20f0b930ee6a8a57674849b15e713775a5c580e262417801fa436b587"
+        },
+        {
+          "start": 118232,
+          "end": 118258,
+          "line": 2570,
+          "key": "/source_0c693f0c40c0c5ae87c734a1",
+          "source": "Artifact 实体投影超过治理读取的安全上限",
+          "textHash": "0c693f0c40c0c5ae87c734a1ed01c90ce2834d350a4d974f73446301a024c68f"
+        },
+        {
+          "start": 119199,
+          "end": 119231,
+          "line": 2594,
+          "key": "/source_4ecdeda40bd4e1212c938571",
+          "source": "同一 Artifact 重复定义实体 {p0}",
+          "textHash": "4ecdeda40bd4e1212c9385718918362b1ab1107add3fe46724e79b369d7e580c"
+        },
+        {
+          "start": 120248,
+          "end": 120286,
+          "line": 2612,
+          "key": "/source_d2f714c8b7ebae799b51cb3f",
+          "source": "镜像 Artifact 对实体 {p0} 的权威字段不一致",
+          "textHash": "d2f714c8b7ebae799b51cb3fa8bf2a815287aa6d0217039cc54f501ad863ed7d"
+        },
+        {
+          "start": 120303,
+          "end": 120347,
+          "line": 2613,
+          "key": "/source_2fe6c9607f8cef00855949c6",
+          "source": "多个 Artifact 以相同 authority 定义实体 {p0}",
+          "textHash": "2fe6c9607f8cef00855949c686495a862440c344b9a7eafb7612a48e9d2c0550"
+        },
+        {
+          "start": 123429,
+          "end": 123465,
+          "line": 2674,
+          "key": "/source_ba4612205708d18a46367d91",
+          "source": "全局实体引用扫描已达到安全上限，该 Artifact 未进入内容投影",
+          "textHash": "ba4612205708d18a46367d91334c272361549a2ac90a98fcbaa8f4d9450025d0"
+        },
+        {
+          "start": 123904,
+          "end": 123940,
+          "line": 2684,
+          "key": "/source_51dd67830a35a9388248efe5",
+          "source": "Artifact 实体引用边超过 1,000,000 条全局安全上限",
+          "textHash": "51dd67830a35a9388248efe53853df181684f4d0615b42b1fe1d6947a37c5dcc"
+        },
+        {
+          "start": 126250,
+          "end": 126274,
+          "line": 2724,
+          "key": "/source_24adf24bb4cdc0e8b416f393",
+          "source": "内容含有已应存在但无法解析的稳定 ID 引用",
+          "textHash": "24adf24bb4cdc0e8b416f393e0bdbc60736cb4d4966e58cbf087606d45337e8b"
+        },
+        {
+          "start": 128759,
+          "end": 128801,
+          "line": 2770,
+          "key": "/source_79e94f95c8b08ec490638ea3",
+          "source": "内容引用的 {p0} 已失去生产验证权威",
+          "textHash": "79e94f95c8b08ec490638ea3410f333b0cda4a5ac0de25f84d80553d76525e56"
+        }
+      ],
+      "afterHash": "4104da307083fcc80f9b7be1a5123df4037cb5b7b03f5995f579d421b33d8ae2"
+    },
+    {
+      "file": "src/lib/open-world/production-authority.ts",
+      "beforeHash": "3c5c86f4d3256cef3ad7b7f6ba4f3a995c13ffc49b2354dae19dc513dd6fa1ea",
+      "origins": [
+        {
+          "start": 2515,
+          "end": 2557,
+          "line": 66,
+          "key": "/source_e92c2b01a68da082084fcb84",
+          "source": "lane/kind/Skill/executionMode 与官方任务合同不一致",
+          "textHash": "e92c2b01a68da082084fcb840687b10fcb36202ad1a67a333d50e4d3e9144407"
+        },
+        {
+          "start": 2878,
+          "end": 2940,
+          "line": 72,
+          "key": "/source_c78fc37b26daa70a2c868baa",
+          "source": "receipt/subject lock/priority/retry/failure/reuse 与官方任务合同不一致",
+          "textHash": "c78fc37b26daa70a2c868baa24fc0f8d85a43e5e33088c29da7fb0df8af256df"
+        },
+        {
+          "start": 3061,
+          "end": 3086,
+          "line": 75,
+          "key": "/source_38defc5325a602d27584eb99",
+          "source": "timeout 未闭合到官方任务合同与冻结预算",
+          "textHash": "38defc5325a602d27584eb99309fc5e40895a2cd2fa37dc656c61837dcdc58df"
+        },
+        {
+          "start": 3278,
+          "end": 3312,
+          "line": 79,
+          "key": "/source_4a356d4e5c836a2bc6745815",
+          "source": "缺少官方必需 completion gate 或 gate 重复",
+          "textHash": "4a356d4e5c836a2bc6745815a2b343c9708ab1a8e05ff5482c10f8a04c47825e"
+        },
+        {
+          "start": 3716,
+          "end": 3746,
+          "line": 87,
+          "key": "/source_59359f7113b2f0465fcc3179",
+          "source": "模型并发组、调用/token预算或能力绑定不符合官方合同",
+          "textHash": "59359f7113b2f0465fcc317921f6bf783a47b6f64b58910df48cf2ee5bd5c0fe"
+        },
+        {
+          "start": 4060,
+          "end": 4083,
+          "line": 94,
+          "key": "/source_59be6075efd6c216b20070fd",
+          "source": "确定性任务携带了非官方模型、媒资或能力预算",
+          "textHash": "59be6075efd6c216b20070fd77273afe19316edeba0a5b95173b9244cdbde424"
+        },
+        {
+          "start": 5913,
+          "end": 5951,
+          "line": 130,
+          "key": "/source_cf7f1c9a2e313b4f97162dc1",
+          "source": "媒资任务未闭合到官方 provider、输出、预算、gate 或依赖合同",
+          "textHash": "cf7f1c9a2e313b4f97162dc1bd3786cb0348da68eecfd4ddf3eb90930afb063a"
+        },
+        {
+          "start": 7912,
+          "end": 7938,
+          "line": 165,
+          "key": "/source_1f33009fa384f5a0727891d7",
+          "source": "Plan 不是完整且唯一的官方 P0→QA 拓扑",
+          "textHash": "1f33009fa384f5a0727891d76780a80a85468d16431f6577096757bfa4a8b193"
+        },
+        {
+          "start": 8455,
+          "end": 8482,
+          "line": 176,
+          "key": "/source_2dfd17f78cdbfb214290243f",
+          "source": "P0 SourcePin 输出不是官方连续有界闭包",
+          "textHash": "2dfd17f78cdbfb214290243f6e39d5c643f691717cbd393b0c361a5617d7d48f"
+        },
+        {
+          "start": 8656,
+          "end": 8679,
+          "line": 180,
+          "key": "/source_8ada6e52b35fefd5601dfdc7",
+          "source": "P1 未精确读取 P0 的完整来源单元集合",
+          "textHash": "8ada6e52b35fefd5601dfdc77e4a45cedba8c0bd13c981f7f164d796dd388aa5"
+        },
+        {
+          "start": 9204,
+          "end": 9223,
+          "line": 190,
+          "key": "/source_8540520add84ad0e1278b04b",
+          "source": "V3 未精确汇合官方内容与媒资任务",
+          "textHash": "8540520add84ad0e1278b04bd31f88549354ec508b3e49e336b488fa05213a85"
+        },
+        {
+          "start": 9412,
+          "end": 9418,
+          "line": 195,
+          "key": "/source_1e699500d3f60b8394a80466",
+          "source": "任务缺失",
+          "textHash": "1e699500d3f60b8394a804668bd1b1ab922b3e78557bec752b8a5e197a391efc"
+        },
+        {
+          "start": 10428,
+          "end": 10469,
+          "line": 211,
+          "key": "/source_20a3e81e8c6f512c7f55f28f",
+          "source": "依赖、输入、输出、requirements 或 gate 与官方任务合同不一致",
+          "textHash": "20a3e81e8c6f512c7f55f28f8e31dcaec555a4e04607357ba7d5800ba71478e7"
+        },
+        {
+          "start": 19361,
+          "end": 19381,
+          "line": 409,
+          "key": "/source_7bca0c48aa06c97c44da6c5e",
+          "source": "Creator 生产来源权威无法验证",
+          "textHash": "7bca0c48aa06c97c44da6c5eb47db142549ee1f4e6b8fe8ca7737c915956fde1"
+        },
+        {
+          "start": 22798,
+          "end": 22821,
+          "line": 477,
+          "key": "/source_63ef5244d25c4f435c11c299",
+          "source": "派生 Creator Plan 结构不合法",
+          "textHash": "63ef5244d25c4f435c11c29953d7ae39ca2e59003aedd84cf805680715a93bf7"
+        },
+        {
+          "start": 24799,
+          "end": 24824,
+          "line": 521,
+          "key": "/source_06fb24337b11df7436857451",
+          "source": "Creator 派生 Build 权威无法验证",
+          "textHash": "06fb24337b11df7436857451bcada5cd66eec919418caea3a94ef4b4faa7f020"
+        }
+      ],
+      "afterHash": "c78374c519f645c132206898c7f8dd62c7bd52dbb3f5d0c8bc23cc114d5860cf"
+    }
+  ],
+  "implementationFiles": [
+    {
+      "path": "src/i18n/creator-artifact-messages.ts",
+      "sha256": "50c09ef3c6a0c7e795e4672fea5ca2059fb1427135303dfa9e6d3afcddfaf3c7"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+      "sha256": "4adca27e67d9da53f0ed5ffe7133d06c32efa3dd4762f8767900dcb23320d42e"
+    },
+    {
+      "path": "tests/regression/R-I18N-creator-artifact-messages.test.ts",
+      "sha256": "07dd27b4bd1d32198091abfc166f5054f5948c0ec1f4000befc933f20b9a789a"
+    },
+    {
+      "path": "tests/regression/R-OPEN-WORLD5-official-authority-reference-cascade.test.ts",
+      "sha256": "2774d2e80d81ac89eb13103b7dec2e2350aa587a229fd76dfcb276411a79b744"
+    },
+    {
+      "path": "tests/regression/R-OPEN-WORLD5-artifact-browser-ui.test.tsx",
+      "sha256": "68e5c74a2c9a2379cc2c4284a3a7f88649deb4ad79ad5ee6fc82464f68d1eff2"
+    }
+  ],
+  "resourceEvidence": {
+    "base": "b437ff1af",
+    "masterSha256": "f32414c29075590a263a3c6989046a5c7e7dc4a88c3abd090ea34da8d06164c5",
+    "masterRows": 77687,
+    "masterChangedCells": 0,
+    "runtimeChangedCells": 0,
+    "keys": 105,
+    "translationControls": 525
+  },
+  "canonicalContract": {
+    "publicDtoSchemaUnchanged": true,
+    "canonicalStringFieldsUnchanged": true,
+    "snapshotHashAlgorithmUnchanged": true,
+    "referenceIdentitiesUnchanged": true,
+    "authorityAndReceiptHashFieldsUnchanged": true,
+    "weakPresentationMetadataSerialized": false,
+    "persistedWorkOrArtifactRewriting": false,
+    "newDataTablesOrMigration": false,
+    "authoredTitlesEvenWhenEqualToDefaultsRemainOriginal": true,
+    "unknownEvidenceRemainsOriginal": true
+  },
+  "runtimePresentation": "Fixed message fragments flow only through internal diagnostic carriers. Public evidence and DTO message/title fields remain original strings. WeakMap annotations belong to the current read result and are rendered with the selected locale; they do not enter persisted data, canonical JSON, hashes, edit state, or model retries.",
+  "tests": {
+    "vitestDistinct": 31,
+    "existingDomainProjection": 23,
+    "officialAuthorityCases": 2,
+    "pureResourcesAndMetadata": 3,
+    "actualUiLanguageSwitch": 1,
+    "snapshotCasCases": 2,
+    "nodeAffectedRoute": 1,
+    "appTypeErrors": 0,
+    "affectedTestTypeErrors": 0,
+    "lintWarnings": 0,
+    "realModelCalls": 0,
+    "foregroundWindows": 0
+  },
+  "acceptedEvidence": [
+    "native-tests.log: 27 initially accepted distinct cases; the one resource-case scaffold incorrectly read MessagePart.value and was corrected to the actual .text API.",
+    "resources-final.log: the one corrected pure resource case passed. Other accepted cases were reused.",
+    "ui-final.log: existing actual English UI also renders a tagged software default and diagnostic, then switches to German without snapshot reads or extra edit preflight.",
+    "cas-tests.log: two actual readonly snapshot cases preserve missing-producer diagnosis and reject equal-length Production/Run/event/checkpoint races.",
+    "official-final.log: after correcting two old test type imports and a widened fixture artifact kind, the same official positive case passed; repeated executions are not counted as new cases.",
+    "delivery-types.json: current strict App and all three affected test files have zero diagnostics."
+  ],
+  "formalReadEvidence": "An isolated official Creator P2 task accepts its exact three artifacts under a real frozen plan/root/candidate/receipt chain. English title/diagnostic getters operate on its actual governance read result; private author text is absent, persisted artifact JSON is unchanged and the canonical DTO digest equals snapshotHash.",
+  "bindingProof": "docs/roadmap/internationalization-artifact-captions-manifest.json refreshed for current metadata positions only; its existing reader key set and all runtime translations stay identical.",
+  "remaining": [
+    "Review field/status/kind display and other readonly/model callers that consume canonical metadata; keep protocol identifiers and author content separate from software presentation.",
+    "Full source-role reconciliation and its final binding gate; other fixed instructions/defaults, clients/player, 42 media, 875 language-rule markers and whole-project acceptance.",
+    "The global source index is still the declared prior working-copy snapshot; this exact delta does not claim a new whole-project census."
+  ],
+  "wholeProjectAccepted": false,
+  "foreignLocalesReady": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false,
+  "released": false
+}

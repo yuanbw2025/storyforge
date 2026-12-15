@@ -1,6 +1,8 @@
+import { useProjectCopy as useSfAttributeCopy } from '../../i18n/project-copy-react'
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { textOpenWorldUnsupportedRuntimeIssueV1 } from '../../lib/open-world/player-resilience'
+import { classifyTextOpenWorldPlayerIssueV1, textOpenWorldUnsupportedRuntimeIssueV1 } from '../../lib/open-world/player-resilience'
 import type { Project, WorkspaceScope } from '../../lib/types'
 import { useTextOpenWorldPlayerStore, type TextOpenWorldPlayerState } from '../../stores/text-open-world-player'
 import TextOpenWorldLauncher from './TextOpenWorldLauncher'
@@ -27,6 +29,8 @@ export default function TextOpenWorldPlayer(props: {
   initialSessionId?: number | null
   onSessionSelected?(sessionId: number | null): void
 }) {
+  const sfAttributeCopy = useSfAttributeCopy()
+
   const store = useTextOpenWorldPlayerStore()
   const onSessionSelected = props.onSessionSelected
   const requestKey = `${props.scope.projectId}:${props.scope.worldId}:${props.scope.workId}:${props.worldGroupId}:${props.initialSessionId ?? null}`
@@ -78,8 +82,8 @@ export default function TextOpenWorldPlayer(props: {
     >
       <main className="avg-title-content open-world-launcher-content">
         <Loader2 className="animate-spin" aria-hidden="true" />
-        <h2>正在核对当前旅程</h2>
-        <p>播放器正在读取冻结运行包、事件时间线与存档证据；完成前不会开放任何写入操作。</p>
+        <h2><SfProjectMessage id="/source_05b4e9b72d31099eefceb130" /></h2>
+        <p><SfProjectMessage id="/source_57705afa066f935f7533c4f4" /></p>
       </main>
     </div>
   }
@@ -88,15 +92,16 @@ export default function TextOpenWorldPlayer(props: {
   }
   if (store.runtimeState.textOpenWorld && store.selectedManifest?.textOpenWorldVNext) {
     if (store.selectedManifest.textOpenWorldVNext.sourceManifest.kind === 'novel-source-pin') {
+      const issue = store.issue ?? classifyTextOpenWorldPlayerIssueV1({ error: store.error, surface: 'runtime-load' })
       return <div className="open-world-launcher p-5" data-testid="text-open-world-legacy-novel-readonly">
         <main className="mx-auto max-w-5xl space-y-4 rounded-xl border border-border bg-bg-elevated p-5">
-          <h2 className="text-lg font-semibold">历史小说来源 · 只读存档</h2>
-          <p className="text-sm leading-6">此旅程保留原 SourcePin、不可变发布、存档和事件前缀，可核验与回放。当前不再推进互动、调用模型或创建分支。继续制作须先显式派生世界草稿，检查并封存 WorldRelease，再重新完成产品定向。</p>
-          <p className="text-xs text-text-muted">存档：{store.selectedSession.title} · 已核验事件 {store.runtimeState.lastSequence} 条 · 检查点 {store.checkpoints.length} 个</p>
-          <div className="flex gap-3"><button type="button" onClick={() => void store.select(store.selectedSessionId)} className="rounded border border-border px-3 py-2 text-xs">重新核对原存档</button><button type="button" onClick={() => void store.select(null)} className="rounded border border-border px-3 py-2 text-xs">返回游戏库</button></div>
-          <details open><summary className="cursor-pointer text-sm">已核验的事件前缀</summary><pre className="mt-3 max-h-[60vh] overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(store.events, null, 2)}</pre></details>
-          <details><summary className="cursor-pointer text-sm">原存档检查点</summary><pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(store.checkpoints, null, 2)}</pre></details>
-          {store.error && <p role="alert" className="text-xs text-danger">{store.error}</p>}
+          <h2 className="text-lg font-semibold"><SfProjectMessage id="/source_ad81fd2402b00721ccafa47c" /></h2>
+          <p className="text-sm leading-6"><SfProjectMessage id="/source_68e59fa5ed5c59b0879983da" /></p>
+          <p className="text-xs text-text-muted"><SfProjectMessage id="/source_1428ffd196c5ca854240473b" params={{p0: (store.selectedSession.title), p1: (store.runtimeState.lastSequence), p2: (store.checkpoints.length)}} /></p>
+          <div className="flex gap-3"><button type="button" onClick={() => void store.select(store.selectedSessionId)} className="rounded border border-border px-3 py-2 text-xs"><SfProjectMessage id="/source_45c3b22d7b01d31bb146eadb" /></button><button type="button" onClick={() => void store.select(null)} className="rounded border border-border px-3 py-2 text-xs"><SfProjectMessage id="/source_596a53ed74d56c17902b752a" /></button></div>
+          <details open><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_c584f40bd18fd3bd86ac5c92" /></summary><pre className="mt-3 max-h-[60vh] overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(store.events, null, 2)}</pre></details>
+          <details><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_3794e791ce1c75b6e8298804" /></summary><pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(store.checkpoints, null, 2)}</pre></details>
+          {store.error && issue && <TextOpenWorldPlayerStateNotice issue={issue} compact />}
         </main>
       </div>
     }
@@ -113,7 +118,7 @@ export default function TextOpenWorldPlayer(props: {
       resetKey={`${store.selectedSession.id}:legacy:${store.runtimeState.lastSequence}`}
       onRecover={() => void store.select(store.selectedSessionId)}
       onExit={() => void store.select(null)}
-    ><Suspense fallback={<p role="status">正在读取旧版旅程…</p>}>
+    ><Suspense fallback={<p role="status"><SfProjectMessage id="/source_64c5d059e6df3c02d91c522a" /></p>}>
       <TextOpenWorldLegacyCompatibilityPlayer />
     </Suspense></TextOpenWorldPlayerErrorBoundary>
   }
@@ -124,9 +129,9 @@ export default function TextOpenWorldPlayer(props: {
     <main className="avg-title-content open-world-launcher-content">
       <TextOpenWorldPlayerStateNotice
         issue={textOpenWorldUnsupportedRuntimeIssueV1()}
-        primaryLabel="重新核对存档"
+        primaryLabel={sfAttributeCopy.text("/source_4a45b41924e2a903c783b7bd")}
         onPrimary={() => void store.select(store.selectedSessionId)}
-        secondaryLabel="返回游戏库"
+        secondaryLabel={sfAttributeCopy.text("/source_596a53ed74d56c17902b752a")}
         onSecondary={() => void store.select(null)}
       />
     </main>

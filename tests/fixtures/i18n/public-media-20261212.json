@@ -1,0 +1,445 @@
+{
+  "schema": "storyforge.i18n.public-media-capture.v1",
+  "date": "2026-12-12",
+  "baseCommit": "6a8b3f587a8bc3ab47ea89e2e4a611a19c07b3bc",
+  "scope": "Readonly locale captures of actual UI in one isolated context; original published Work metadata stays original",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "workspaceCreations": 1,
+  "authorDataUnchanged": true,
+  "realModelRequests": 0,
+  "foregroundWindows": 0,
+  "originalWorkMetadata": {
+    "catalog": {
+      "path": "public/games/catalog.json",
+      "sha256": "4f516e0aa66d4476f1b72b7c155b52b1ad92c9d57f0ee466faaf9885051cec0a"
+    },
+    "bundle": {
+      "path": "public/games/fog-harbor/game.json",
+      "sha256": "7f61bebf10826fb42ac8ed1f4ea8d558edc5bc690a6a4dc29e2f11af1f83f799"
+    },
+    "fields": [
+      "title",
+      "tagline",
+      "description",
+      "playerCount"
+    ],
+    "reason": "Published authored Work metadata and immutable distribution content stay original; only project UI is localized."
+  },
+  "layout": {
+    "path": "src/styles/workspace-layout.css",
+    "sha256": "b9fd1ac1220094fc9a7153a13b7e03e0d0a186c228bcd476b0055c63887e5b91",
+    "originalForeignNavWidth": 96,
+    "correctedForeignNavWidth": 176
+  },
+  "pages": [
+    {
+      "path": "website-docs/public/assets/current/en/home-current.png",
+      "locale": "en",
+      "sha256": "ef003c936c5f291d50b7808958b5174b41f0de688a3e760bed1b22592063768c",
+      "bytes": 469439,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/en/longform-create-current.png",
+      "locale": "en",
+      "sha256": "0eaec551f62ffc294f9c1cb9e432b80130050954302534598ccaeac596578302",
+      "bytes": 474714,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": 176,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/en/longform-outline-current.png",
+      "locale": "en",
+      "sha256": "9df394b1c66ab7c95d8db0cabd323929838a1bbc4fa6f4df1624d642f5665fa3",
+      "bytes": 562263,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": 176,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/en/data-current.png",
+      "locale": "en",
+      "sha256": "45b0b50b8bf05703494c55c44b23dfc762df3273322d595106262b13c3dd0a9b",
+      "bytes": 414905,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/en/ttrpg-current.png",
+      "locale": "en",
+      "sha256": "6807ad6fb7f84085c192f14425d5122f6047dbc57958a381c7d93ff84088d3cb",
+      "bytes": 504198,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [
+        {
+          "attribute": "text",
+          "sha256": "be472c6ce411259650c5a56f25b358af00b4416127924a916fb4c3dd2230646f"
+        },
+        {
+          "attribute": "text",
+          "sha256": "9b4a5e381387a8d6e7209746ee52017d4e68868d06ab46eface514f332015b62"
+        },
+        {
+          "attribute": "text",
+          "sha256": "21493a07e74efe80b9c56f81f408960956a279ea1b502e6deeedca35ea4cb7e3"
+        },
+        {
+          "attribute": "text",
+          "sha256": "c5a9b453250dc369b1d1a91e3fd823b52f3d0280deb05d6ae66e6a645878eb72"
+        },
+        {
+          "attribute": "alt",
+          "sha256": "be472c6ce411259650c5a56f25b358af00b4416127924a916fb4c3dd2230646f"
+        }
+      ],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/fr/home-current.png",
+      "locale": "fr",
+      "sha256": "c3a6220cd6d8663241ba383cf0f4515cc23e1b5a3987aa5ec7fa4b19b593a218",
+      "bytes": 480668,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/fr/longform-create-current.png",
+      "locale": "fr",
+      "sha256": "a78257797552ea60eeb79e6811df86ae73f3cb21ea14d62fea74f0ca5d7e258c",
+      "bytes": 494032,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": 176,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/fr/longform-outline-current.png",
+      "locale": "fr",
+      "sha256": "2e163a42d972959df397b24b6ca98ab2345aac15926626bd59ef2082ad6053ca",
+      "bytes": 573910,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": 176,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/fr/data-current.png",
+      "locale": "fr",
+      "sha256": "42475dc9704b3587efc3104acbf27054a1d52eec34a8f66b237473c727072aef",
+      "bytes": 426298,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/fr/ttrpg-current.png",
+      "locale": "fr",
+      "sha256": "9c15d95bfa2534e2b51af15899d4b145aa5ed4cff47e29076bb97acb051dc955",
+      "bytes": 513834,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [
+        {
+          "attribute": "text",
+          "sha256": "be472c6ce411259650c5a56f25b358af00b4416127924a916fb4c3dd2230646f"
+        },
+        {
+          "attribute": "text",
+          "sha256": "9b4a5e381387a8d6e7209746ee52017d4e68868d06ab46eface514f332015b62"
+        },
+        {
+          "attribute": "text",
+          "sha256": "21493a07e74efe80b9c56f81f408960956a279ea1b502e6deeedca35ea4cb7e3"
+        },
+        {
+          "attribute": "text",
+          "sha256": "c5a9b453250dc369b1d1a91e3fd823b52f3d0280deb05d6ae66e6a645878eb72"
+        },
+        {
+          "attribute": "alt",
+          "sha256": "be472c6ce411259650c5a56f25b358af00b4416127924a916fb4c3dd2230646f"
+        }
+      ],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/de/home-current.png",
+      "locale": "de",
+      "sha256": "992b784a668d7986c1e8c293456f427df543fb2cdaaa811d8849aed1e41209d0",
+      "bytes": 477626,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/de/longform-create-current.png",
+      "locale": "de",
+      "sha256": "100f5cb3a838af236de3327345bca0984951c15a6b01bcf868c4eaf89e040ffe",
+      "bytes": 489621,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": 176,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/de/longform-outline-current.png",
+      "locale": "de",
+      "sha256": "2d837cc248829f768cf1f9a9c6f4d87a4e62ac7c3e57f1802b8acc37bb7cf427",
+      "bytes": 591160,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": 176,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/de/data-current.png",
+      "locale": "de",
+      "sha256": "7aadc1ef85b6d97d745ada3cb34e85038cba21d82190e473800d207077c008cc",
+      "bytes": 422581,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/de/ttrpg-current.png",
+      "locale": "de",
+      "sha256": "790788af0424cea109515ca3ef1e74c4ee41d7abead6b94f128c001c0fa756f5",
+      "bytes": 517640,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [
+        {
+          "attribute": "text",
+          "sha256": "be472c6ce411259650c5a56f25b358af00b4416127924a916fb4c3dd2230646f"
+        },
+        {
+          "attribute": "text",
+          "sha256": "9b4a5e381387a8d6e7209746ee52017d4e68868d06ab46eface514f332015b62"
+        },
+        {
+          "attribute": "text",
+          "sha256": "21493a07e74efe80b9c56f81f408960956a279ea1b502e6deeedca35ea4cb7e3"
+        },
+        {
+          "attribute": "text",
+          "sha256": "c5a9b453250dc369b1d1a91e3fd823b52f3d0280deb05d6ae66e6a645878eb72"
+        },
+        {
+          "attribute": "alt",
+          "sha256": "be472c6ce411259650c5a56f25b358af00b4416127924a916fb4c3dd2230646f"
+        }
+      ],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/it/home-current.png",
+      "locale": "it",
+      "sha256": "40eb6f0644ba5d3d14fb40e7cf774597171c1854736d4b36848a83d37cb42185",
+      "bytes": 470253,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/it/longform-create-current.png",
+      "locale": "it",
+      "sha256": "33ea6e86a8281d1edbb9e2b4c7fc3fbcee0ddd194f0f111c40830e5f2b61fad5",
+      "bytes": 483779,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": 176,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/it/longform-outline-current.png",
+      "locale": "it",
+      "sha256": "ee64c023fcad9d2dcc0c0a78ee441235b705a1241bbf237ced9d24f5ed326ecb",
+      "bytes": 578121,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": 176,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/it/data-current.png",
+      "locale": "it",
+      "sha256": "2b5dce2c7700f3f48ce0d5747c6ca234bb80f63d281fd2e284449695ccc52f6f",
+      "bytes": 415171,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/it/ttrpg-current.png",
+      "locale": "it",
+      "sha256": "06fc8cfc18d8c17ac03f888209f75658ab6c9fb885a8b85c440726245da8b850",
+      "bytes": 511199,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [
+        {
+          "attribute": "text",
+          "sha256": "be472c6ce411259650c5a56f25b358af00b4416127924a916fb4c3dd2230646f"
+        },
+        {
+          "attribute": "text",
+          "sha256": "9b4a5e381387a8d6e7209746ee52017d4e68868d06ab46eface514f332015b62"
+        },
+        {
+          "attribute": "text",
+          "sha256": "21493a07e74efe80b9c56f81f408960956a279ea1b502e6deeedca35ea4cb7e3"
+        },
+        {
+          "attribute": "text",
+          "sha256": "c5a9b453250dc369b1d1a91e3fd823b52f3d0280deb05d6ae66e6a645878eb72"
+        },
+        {
+          "attribute": "alt",
+          "sha256": "be472c6ce411259650c5a56f25b358af00b4416127924a916fb4c3dd2230646f"
+        }
+      ],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/es/home-current.png",
+      "locale": "es",
+      "sha256": "b539829faf6904e0721c52c871a0162ddf895e7d5be5fa62d3c5e98df7eccc40",
+      "bytes": 476190,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/es/longform-create-current.png",
+      "locale": "es",
+      "sha256": "7105bd53c5fdfa0142911c5008c54b75c1a28aa96922bbb3dde43648e6711ae3",
+      "bytes": 486616,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": 176,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/es/longform-outline-current.png",
+      "locale": "es",
+      "sha256": "a73a3ff5a42306bc78b4f0aaecf79aae6bc46462e3b2cf5187e51e28d0176e9a",
+      "bytes": 572813,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": 176,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/es/data-current.png",
+      "locale": "es",
+      "sha256": "fb09f5eaddbd3ac94404e147321479149405d187f0268dca39aefcb0d66c00a0",
+      "bytes": 425056,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "path": "website-docs/public/assets/current/es/ttrpg-current.png",
+      "locale": "es",
+      "sha256": "e99e524d75aa49affb235fcbfb127b3b1fdf452b25fab17e434a6de4df69228f",
+      "bytes": 513391,
+      "projectHan": 0,
+      "retainedOriginalWorkTextHashes": [
+        {
+          "attribute": "text",
+          "sha256": "be472c6ce411259650c5a56f25b358af00b4416127924a916fb4c3dd2230646f"
+        },
+        {
+          "attribute": "text",
+          "sha256": "9b4a5e381387a8d6e7209746ee52017d4e68868d06ab46eface514f332015b62"
+        },
+        {
+          "attribute": "text",
+          "sha256": "21493a07e74efe80b9c56f81f408960956a279ea1b502e6deeedca35ea4cb7e3"
+        },
+        {
+          "attribute": "text",
+          "sha256": "c5a9b453250dc369b1d1a91e3fd823b52f3d0280deb05d6ae66e6a645878eb72"
+        },
+        {
+          "attribute": "alt",
+          "sha256": "be472c6ce411259650c5a56f25b358af00b4416127924a916fb4c3dd2230646f"
+        }
+      ],
+      "navWidth": null,
+      "clippedNavigation": [],
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    }
+  ],
+  "wholeProjectAccepted": false
+}

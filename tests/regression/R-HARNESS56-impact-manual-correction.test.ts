@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { db } from '../../src/lib/db/schema'
 import * as events from '../../src/lib/agent/run/event-store'
 import * as receipts from '../../src/lib/agent/run/verification-receipt'
@@ -329,8 +330,13 @@ describe.sequential('R-HARNESS56 · 人工修正完成证明', () => {
     const source = readFileSync('src/pages/WorkspacePage.tsx', 'utf8')
     expect(source).toContain('beginImpactManualCorrectionV1({ scope, handoff: parsed })')
     expect(source).toContain('completeImpactManualCorrectionV1({ scope, handoff: impactHandoff })')
-    expect(source).toContain('验证已保存修正')
-    expect(source).toContain('导航或仅打开记录不会被视为完成')
+    const verify = '/source_2aa3b55ebdd097bbd81656e2'
+    const instructions = '/source_0adb564a783ba7849212723e'
+    expect(source).toContain(`<SfProjectMessage2 id="${verify}"`)
+    expect(source).toContain(`<SfProjectMessage id="${instructions}"`)
+    const copy = projectCopyTranslator('zh-CN')
+    expect(copy.text(verify)).toBe('验证已保存修正')
+    expect(copy.text(instructions)).toContain('导航或仅打开记录不会被视为完成')
     expect(source).toContain("setImpactCorrectionStatus('completed')")
   })
 })

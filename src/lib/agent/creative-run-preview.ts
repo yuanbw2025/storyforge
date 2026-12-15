@@ -47,7 +47,7 @@ export function estimateCreativeRunPreviewV1(input: {
   request: string
   qualityMode: CreativeQualityModeV1
   teamBudgetProfile: AgentTeamBudgetProfile
-}): CreativeRunPreviewV1 {
+}, displayLabels: Readonly<Record<DomainAgentId, string>> = DOMAIN_LABELS): CreativeRunPreviewV1 {
   const requested = [...classifyRequestedDomainIdsV1(input.request)]
   const workflowSelection = selectMasterWorkflowV1(input.request)
   const workflow = getMasterWorkflowV1(workflowSelection)
@@ -73,9 +73,9 @@ export function estimateCreativeRunPreviewV1(input: {
   return {
     version: 1,
     workflowId: workflowSelection.workflowId,
-    artifactLabels: activeDomains.map(domain => DOMAIN_LABELS[domain]),
+    artifactLabels: activeDomains.map(domain => displayLabels[domain]),
     artifactCount: activeDomains.length,
-    deferredArtifactLabels: deferredDomains.map(domain => DOMAIN_LABELS[domain]),
+    deferredArtifactLabels: deferredDomains.map(domain => displayLabels[domain]),
     plannerCalls,
     requiredReviewCalls,
     usualModelCalls: plannerCalls + activeDomains.length + requiredReviewCalls,

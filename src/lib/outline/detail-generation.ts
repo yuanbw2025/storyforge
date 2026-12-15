@@ -1,3 +1,7 @@
+import { getLang } from '../../i18n'
+import { captureDetailSceneInstructionsV1, assertDetailSceneInstructionsCurrentV1, type DetailSceneInstructionsV1 } from '../../i18n/detail-generation'
+import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
+import { DetailUiErrorV1 } from '../../i18n/detail-ui-source'
 import { buildDetailedOutlineAuthoringPromptV1 } from '../agent/detailed-outline-authoring'
 import { createDetailedOutlineCreativeArtifactV1 } from '../agent/detailed-outline-copilot'
 import type { CreativeQualityModeV1 } from '../agent/creative-reliability'
@@ -32,21 +36,21 @@ interface DetailGenerationRequest {
   config: AIConfig
   qualityMode: CreativeQualityModeV1
   signal?: AbortSignal
-  dispatch?: (messages: ChatMessage[]) => Promise<string>
+  instructions?: DetailSceneInstructionsV1
+  dispatch?: (messages: ChatMessage[], beforeModelDispatch: () => Promise<void>) => Promise<string>
   authority?: { onRunPrepared: (runId: number) => Promise<void>; assertMayDispatch: () => Promise<void> }
 }
 
-export function detailedOutlineUserRequest(operation: DetailedOutlineGenerationOperationV1, chapterTitle: string) {
-  return operation === 'scenes'
-    ? `把《${chapterTitle}》拆成可执行场景。`
-    : `完善《${chapterTitle}》的场景、冲突、情绪变化和结尾压力。`
+export function detailedOutlineUserRequest(operation: DetailedOutlineGenerationOperationV1, chapterTitle: string, instructions?: DetailSceneInstructionsV1) {
+  const t = detailGenerationTranslatorV1(instructions?.locale ?? getLang(), instructions?.messages)
+  return t(operation === 'scenes' ? 'requestSceneContext' : 'requestEnhanced', { title: chapterTitle })
 }
 
-async function dispatchDetailedOutline(request: DetailGenerationRequest, messages: ChatMessage[]) {
+async function dispatchDetailedOutline(request: DetailGenerationRequest, messages: ChatMessage[], beforeModelDispatch: () => Promise<void>) {
   const projectId = request.scope.projectId
   const stream = request.operation === 'scenes'
-    ? streamRegisteredAIEntryV1(messages, request.config, { formalEntryId: 'outline.detail.scene', category: 'detail.scene', projectId }, request.signal)
-    : streamRegisteredAIEntryV1(messages, request.config, { formalEntryId: 'outline.detail.enhance', category: 'detail.enhance', projectId }, request.signal)
+    ? streamRegisteredAIEntryV1(messages, request.config, { formalEntryId: 'outline.detail.scene', category: 'detail.scene', projectId }, request.signal, { beforeModelDispatch })
+    : streamRegisteredAIEntryV1(messages, request.config, { formalEntryId: 'outline.detail.enhance', category: 'detail.enhance', projectId }, request.signal, { beforeModelDispatch })
   let output = ''
   for await (const part of stream) output += part
   return output
@@ -55,17 +59,23 @@ async function dispatchDetailedOutline(request: DetailGenerationRequest, message
 export async function runDetailedOutlineGenerationV1(request: DetailGenerationRequest) {
   const { scope, worldGroupId, outlineNodeId, operation, config, authority, chapterTitle, chapterSummary } = request
   const { projectId } = scope
+  const instructions = request.instructions ?? await captureDetailSceneInstructionsV1(getLang())
+  const beforeModelDispatch = async () => {
+    await assertDetailSceneInstructionsCurrentV1(instructions, operation)
+    await authority?.assertMayDispatch()
+  }
   await authority?.assertMayDispatch()
   const contentRevision = await captureWorkspaceContentRevisionV1({ scope, worldGroupId })
   const assembled = await prepareDetailedOutlineGatewayAssemblyV1({
-    projectId, scope, worldGroupId, outlineNodeId, operation, config, signal: request.signal,
-    authorRequest: detailedOutlineUserRequest(operation, chapterTitle),
+    locale: instructions.locale, projectId, scope, worldGroupId, outlineNodeId, operation, config, signal: request.signal,
+    authorRequest: detailedOutlineUserRequest(operation, chapterTitle, instructions),
   })
   await assertWorkspaceContentRevisionFreshV1(contentRevision, { scope, worldGroupId })
   const { messages, narrativeBrief } = buildDetailedOutlineAuthoringPromptV1({
-    operation, chapterTitle, chapterSummary, assembled, currentDetailed: request.currentDetailed,
+    operation, chapterTitle, chapterSummary, assembled, instructions, currentDetailed: request.currentDetailed,
   })
-  let snapshot = await createDetailedOutlineGenerationDurableRunV1({ scope, worldGroupId, outlineNodeId, operation })
+  await assertDetailSceneInstructionsCurrentV1(instructions, operation)
+  let snapshot = await createDetailedOutlineGenerationDurableRunV1({ scope, worldGroupId, outlineNodeId, operation, instructionLocale: instructions.locale })
   await authority?.onRunPrepared(snapshot.run.id)
   const sourceSummaryHash = await hashDetailedOutlineSourceSummaryV1(chapterSummary)
   const begun = await beginDetailedOutlineGenerationGatewayStepV1({
@@ -77,8 +87,8 @@ export async function runDetailedOutlineGenerationV1(request: DetailGenerationRe
   const startedAt = Date.now()
   try {
     await authority?.assertMayDispatch()
-    output = await (request.dispatch ? request.dispatch(messages) : dispatchDetailedOutline(request, messages))
-    if (!output.trim()) throw new Error('模型没有返回可用的细纲内容。')
+    output = await (request.dispatch ? request.dispatch(messages, beforeModelDispatch) : dispatchDetailedOutline(request, messages, beforeModelDispatch))
+    if (!output.trim()) throw new DetailUiErrorV1('errorModelEmpty')
   } catch (error) {
     await failDetailedOutlineGenerationStepV1({
       scope, snapshot, code: output.trim() ? 'invalid_output_contract' : 'empty_or_cancelled_output',

@@ -1,3 +1,4 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import type { NarrativeDomainMetadataV1, NarrativeDomainFieldsV1 } from './narrative-domain'
 /**
  * 全局故事线 — Phase B
@@ -55,45 +56,42 @@ export type StoryStagesInspection =
   | { valid: false; error: string }
 
 /** Validate stored data without coercing, filtering or rewriting author fields. */
-export function inspectStages(stagesJson: string): StoryStagesInspection {
-  try {
-    const parsed: unknown = JSON.parse(stagesJson)
-    if (!Array.isArray(parsed)) return { valid: false, error: '阶段数据必须是 JSON 数组。' }
-    const ids = new Set<string>()
-    for (const [index, stage] of parsed.entries()) {
-      const prefix = `阶段 ${index + 1}`
-      if (stage == null || typeof stage !== 'object' || Array.isArray(stage)) {
-        return { valid: false, error: `${prefix}必须是对象。` }
-      }
-      if (typeof stage.id !== 'string' || !stage.id.trim() || ids.has(stage.id)) {
-        return { valid: false, error: `${prefix}的 ID 必须是非空且不重复的文本。` }
-      }
-      ids.add(stage.id)
-      if (typeof stage.title !== 'string' || typeof stage.description !== 'string') {
-        return { valid: false, error: `${prefix}的标题和描述必须是文本。` }
-      }
-      if (!Array.isArray(stage.keyEvents) || !stage.keyEvents.every((event: unknown) => typeof event === 'string')) {
-        return { valid: false, error: `${prefix}的关键事件必须是文本数组；没有事件时请填写 []。` }
-      }
-      if (stage.turningPoint !== undefined && typeof stage.turningPoint !== 'string') {
-        return { valid: false, error: `${prefix}的转折点必须是文本或省略该字段。` }
-      }
-      for (const field of ['startVolume', 'endVolume'] as const) {
-        if (stage[field] !== undefined && (typeof stage[field] !== 'number' || !Number.isFinite(stage[field]))) {
-          return { valid: false, error: `${prefix}的卷范围必须是数字或省略该字段。` }
-        }
+export function inspectStages(stagesJson: string, t: RegisteredContextTranslator = translateRegisteredContextSource): StoryStagesInspection {
+  let parsed: unknown
+  try { parsed = JSON.parse(stagesJson) } catch { return { valid: false, error: t('stagesInvalidJson') } }
+  if (!Array.isArray(parsed)) return { valid: false, error: t('stagesArray') }
+  const ids = new Set<string>()
+  for (const [index, stage] of parsed.entries()) {
+    const prefix = t('stagePrefix', { index: String(index+1) })
+    if (stage == null || typeof stage !== 'object' || Array.isArray(stage)) {
+      return { valid: false, error: t('stageObject', { prefix }) }
+    }
+    if (typeof stage.id !== 'string' || !stage.id.trim() || ids.has(stage.id)) {
+      return { valid: false, error: t('stageId', { prefix }) }
+    }
+    ids.add(stage.id)
+    if (typeof stage.title !== 'string' || typeof stage.description !== 'string') {
+      return { valid: false, error: t('stageTexts', { prefix }) }
+    }
+    if (!Array.isArray(stage.keyEvents) || !stage.keyEvents.every((event: unknown) => typeof event === 'string')) {
+      return { valid: false, error: t('stageEvents', { prefix }) }
+    }
+    if (stage.turningPoint !== undefined && typeof stage.turningPoint !== 'string') {
+      return { valid: false, error: t('stageTurning', { prefix }) }
+    }
+    for (const field of ['startVolume', 'endVolume'] as const) {
+      if (stage[field] !== undefined && (typeof stage[field] !== 'number' || !Number.isFinite(stage[field]))) {
+        return { valid: false, error: t('stageVolumes', { prefix }) }
       }
     }
-    // Retain IDs and unknown extension fields. This is a read boundary, not a migration.
-    return { valid: true, stages: parsed }
-  } catch {
-    return { valid: false, error: '阶段数据不是有效 JSON。' }
   }
+  // Retain IDs and unknown extension fields. This is a read boundary, not a migration.
+  return { valid: true, stages: parsed }
 }
 
 /** Safe projection for consumers; editing/recovery must distinguish invalid data via inspectStages. */
-export function parseStages(stagesJson: string): StoryStage[] {
-  const result = inspectStages(stagesJson)
+export function parseStages(stagesJson: string, t: RegisteredContextTranslator = translateRegisteredContextSource): StoryStage[] {
+  const result = inspectStages(stagesJson, t)
   return result.valid ? result.stages : []
 }
 
@@ -101,8 +99,8 @@ export function stringifyStages(stages: StoryStage[]): string {
   return JSON.stringify(stages)
 }
 
-export function validateAuthorStoryStagesV1(value: unknown): asserts value is StoryStage[] {
-  if (!Array.isArray(value)) throw new Error('故事阶段必须是完整数组，原始内容已保留。')
+export function validateAuthorStoryStagesV1(value: unknown, t: RegisteredContextTranslator = translateRegisteredContextSource): asserts value is StoryStage[] {
+  if (!Array.isArray(value)) throw new Error(t('authorStagesArray'))
   const ids = new Set<string>()
   for (const item of Array.from(value)) {
     if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id)
@@ -110,15 +108,15 @@ export function validateAuthorStoryStagesV1(value: unknown): asserts value is St
       || Array.from(item.keyEvents).some(event => typeof event !== 'string')
       || (item.turningPoint !== undefined && typeof item.turningPoint !== 'string')
       || [item.startVolume, item.endVolume].some(volume => volume !== undefined && (!Number.isSafeInteger(volume) || volume < 1))
-      || (item.startVolume !== undefined && item.endVolume !== undefined && item.startVolume > item.endVolume)) throw new Error('故事阶段结构异常或标识重复，原始内容已保留。')
+      || (item.startVolume !== undefined && item.endVolume !== undefined && item.startVolume > item.endVolume)) throw new Error(t('authorStagesInvalid'))
     ids.add(item.id)
   }
 }
 
-export function parseAuthorStoryStagesV1(raw: unknown): StoryStage[] {
-  if (typeof raw !== 'string') throw new Error('故事阶段JSON格式异常，原始内容已保留。')
+export function parseAuthorStoryStagesV1(raw: unknown, t: RegisteredContextTranslator = translateRegisteredContextSource): StoryStage[] {
+  if (typeof raw !== 'string') throw new Error(t('authorStagesJsonType'))
   let value: unknown
-  try { value = JSON.parse(raw) } catch { throw new Error('故事阶段JSON损坏，原始内容已保留。') }
-  validateAuthorStoryStagesV1(value)
+  try { value = JSON.parse(raw) } catch { throw new Error(t('authorStagesJsonInvalid')) }
+  validateAuthorStoryStagesV1(value, t)
   return value
 }

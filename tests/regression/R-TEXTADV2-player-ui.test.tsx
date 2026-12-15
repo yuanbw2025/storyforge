@@ -1,6 +1,7 @@
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { changeLanguage, prepareLocale } from '../../src/i18n'
 import AdventureGamePlayer from '../../src/components/text-game/AdventureGamePlayer'
 import { DialogProvider } from '../../src/components/shared/Dialog'
 import {
@@ -18,6 +19,10 @@ import {
 import { createTextAdventureFoundationRuntimePackageV2 } from '../helpers/text-adventure-v2-foundation'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+beforeAll(async () => {
+  for (const locale of ['zh-CN', 'en', 'de'] as const) await prepareLocale(locale)
+}, 20_000)
 
 describe('TEXTADV-2 · 玩家界面纵切面', () => {
   let host: HTMLDivElement
@@ -37,6 +42,61 @@ describe('TEXTADV-2 · 玩家界面纵切面', () => {
     await act(async () => root.unmount())
     host.remove()
     db.close()
+  })
+
+  it('switches an existing console response and quest labels without replaying commands or changing author content', async () => {
+    const oldUrl = location.href
+    history.replaceState(null, '', '/?i18nPreview=1')
+    try {
+      await changeLanguage('en')
+      const owned = await seedCurrentProductWorld('Console language')
+      const sourceCatalog = await loadCurrentProductWorldSourceCatalogV1({scope:owned.scope, worldReleaseId:owned.release.id!, productType:'text-adventure'})
+      const runtimePackage = createTextAdventureFoundationRuntimePackageV2({worldRelease:owned.release as typeof owned.release & {id:number}, sourceCatalog})
+      const place = '作者码头 / Quai {p0}'
+      runtimePackage.adventure!.locations[0].title = place
+      const built = await seedCurrentProductBuild({scope:owned.scope,worldRelease:owned.release as typeof owned.release & {id:number},runtimePackage,title:'Auteur 原标题'})
+      const authorBytes = JSON.stringify(runtimePackage)
+      await act(async () => root.render(createElement(DialogProvider, null, createElement(AdventureGamePlayer, {
+        project:owned.project, scope:owned.scope, worldGroupId:null, initialSessionId:built.session.id!,
+      }))))
+      await act(async () => {
+        await vi.waitFor(() => expect(useAdventureGamePlayerStore.getState()).toMatchObject({loading:false,selectedSessionId:built.session.id!}))
+      })
+      const before = JSON.stringify(useAdventureGamePlayerStore.getState().runtimeState)
+      const command = host.querySelector<HTMLInputElement>('.adventure-command-center form input')!
+      expect(command).toBeTruthy()
+      const submit = async (text: string) => {
+        await act(async () => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(command, text)
+          command.dispatchEvent(new Event('input', {bubbles:true}))
+        })
+        await act(async () => command.form!.dispatchEvent(new Event('submit', {bubbles:true,cancelable:true})))
+      }
+      await submit('help')
+      const response = host.querySelector('.adventure-system-response')!
+      expect(response.textContent).toContain('examine '+place)
+      expect(response.textContent).toContain('“State”, “Backpack”, “Skills”, “Quests”, “Log”, or “Saves”')
+      await act(async () => { await changeLanguage('de') })
+      expect(host.querySelector('.adventure-system-response')).toBe(response)
+      expect(response.textContent).toContain(place+' betrachten')
+      expect(response.textContent).toContain('„Zustand“, „Rucksack“, „Fertigkeiten“, „Aufträge“, „Protokoll“ oder „Spielstände“')
+      await submit('Hilfe')
+      expect(response.textContent).toContain(place+' betrachten')
+      expect(host.querySelector('.adventure-command-center form input')).toBe(command)
+      await submit('Rucksack')
+      expect(response.textContent).not.toContain('背包：')
+      await act(async () => { await changeLanguage('en') })
+      expect(response.textContent).not.toContain('（已装备）')
+      await submit('quests')
+      expect(response.textContent).not.toMatch(/进行中|已完成|可接取/)
+      await act(async () => { await changeLanguage('de') })
+      expect(response.textContent).not.toMatch(/进行中|已完成|可接取/)
+      expect(JSON.stringify(useAdventureGamePlayerStore.getState().runtimeState)).toBe(before)
+      expect(JSON.stringify(runtimePackage)).toBe(authorBytes)
+    } finally {
+      await changeLanguage('zh-CN')
+      history.replaceState(null, '', oldUrl)
+    }
   })
 
   it('真实加载 V2 存档，展示角色、区域、装备，并在重新装载后恢复正式状态', async () => {

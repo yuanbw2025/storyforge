@@ -41,6 +41,10 @@ function args(f: Awaited<ReturnType<typeof seed>>) { return { node: f.repair, in
 
 describe('LFQ9 · 可组合的范围修订节点', () => {
   beforeEach(async () => {
+    vi.stubGlobal('fetch', vi.fn(async (_url: unknown, options?: RequestInit) => {
+      if (options?.method !== 'GET') throw new Error('Unexpected transport in synthetic quality lifecycle test')
+      return new Response('{}', { status: 200 })
+    }))
     const held = new Set<string>()
     Object.defineProperty(navigator, 'locks', { configurable: true, value: { request: async (name: string, _options: unknown, fn: (lock: unknown) => Promise<unknown>) => { if (held.has(name)) return fn(null); held.add(name); try { return await fn({ name }) } finally { held.delete(name) } } } })
     await db.delete(); await db.open(); useAIConfigStore.setState({ config: cfg, taskRoutes: {} })
@@ -54,7 +58,7 @@ describe('LFQ9 · 可组合的范围修订节点', () => {
       return JSON.stringify({ summary: '结尾混入任务说明', strengths: ['金额保留'], issues: [{ dimension: 'voice', confidence: 'suggestion', quote: '正文到此结束。', start: null, end: null, reason: '任务语言混入', suggestion: '保留签字，移除说明' }] })
     })
   })
-  afterEach(() => { useAIConfigStore.setState(old, true); db.close() })
+  afterEach(() => { vi.unstubAllGlobals(); useAIConfigStore.setState(old, true); db.close() })
 
   it('图内复用已审原文，修订和复核各一次；恢复同一候选零模型调用，确认后跨模式回读原格式', async () => {
     const f = await seed(); expect(buildAuthoringExecutionPlan({ graph: f.graph })).toMatchObject({ estimatedAiCalls: 3, estimatedMaxAiCalls: 3 })

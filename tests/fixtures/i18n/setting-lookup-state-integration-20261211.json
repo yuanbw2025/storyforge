@@ -1,0 +1,390 @@
+{
+  "schema": "storyforge.i18n.setting-lookup-state-integration.v1",
+  "baseCommit": "8b714814f9c74a1f24346904459a8ffa00defb4a",
+  "sourceState": "working-copy-content-hashes",
+  "sourceFiles": [
+    {
+      "path": "src/components/editor/SettingLookupPanel.tsx",
+      "previousHash": "64bf0aaad2fa02cc70bcbd5bde63ec2886aab7ed204c0b1d248140b1a45cd713",
+      "sha256": "860dadd45a02d8c3f57b8f3a079ba01cd050c6845ddf9c49ddb1faec64a17810",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/state/StatePanel.tsx",
+      "previousHash": "28c3a5b885457d069a14663c6b669b72ca2f1b4e53d27a13498e24e4bad8a8bc",
+      "sha256": "79c215ebcdc6062c5f63eaa44e59c1cd7a6e512c988a7d593daed2527777e559",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/stores/state-card.ts",
+      "previousHash": "bdc26c3c4ce56f5545104966075885245cd42f1bd6c7099a8c8e65bb9b1c0b85",
+      "sha256": "e53cc85cd8649d10d5a576be67542df99c5cc1562d7fe4844569c24ecb1ab7a8",
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "bindings": [
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 6241,
+      "end": 6318,
+      "line": 107,
+      "key": "/source_1ce8fe4064edb27bccafa4fc",
+      "keyStart": 6264,
+      "keyEnd": 6298,
+      "parameterNames": [],
+      "kind": "project-copy-error",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6300,
+      "legacyEnd": 6317
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 7162,
+      "end": 7253,
+      "line": 129,
+      "key": "/source_1e63d2d67d4fb7fe98b1d04b",
+      "keyStart": 7185,
+      "keyEnd": 7219,
+      "parameterNames": [],
+      "kind": "project-copy-error",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7221,
+      "legacyEnd": 7252
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 8991,
+      "end": 9048,
+      "line": 175,
+      "key": "/source_ba49c0a2cb21e10a2105d257",
+      "keyStart": 9013,
+      "keyEnd": 9047,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 9461,
+      "end": 9606,
+      "line": 182,
+      "key": "/source_6b73ec273990074b6bf91c8e",
+      "keyStart": 9483,
+      "keyEnd": 9517,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 9546,
+      "end": 9603,
+      "line": 182,
+      "key": "/source_4c0b17299f9715d2d714d5a3",
+      "keyStart": 9568,
+      "keyEnd": 9602,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 15828,
+      "end": 15885,
+      "line": 304,
+      "key": "/source_04bb0a1ed38b4ff148d37cd8",
+      "keyStart": 15850,
+      "keyEnd": 15884,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 17800,
+      "end": 17896,
+      "line": 337,
+      "key": "/source_9ddbe9205e7430209945b61d",
+      "keyStart": 17823,
+      "keyEnd": 17857,
+      "parameterNames": [],
+      "kind": "project-copy-error",
+      "binding": "bound-table-lookup",
+      "legacyStart": 17859,
+      "legacyEnd": 17895
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 18145,
+      "end": 18230,
+      "line": 343,
+      "key": "/source_bb0e103dfa0854a4b00a9935",
+      "keyStart": 18168,
+      "keyEnd": 18202,
+      "parameterNames": [],
+      "kind": "project-copy-error",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18204,
+      "legacyEnd": 18229
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 18398,
+      "end": 18492,
+      "line": 346,
+      "key": "/source_7be8f607b4bf19862401b4ec",
+      "keyStart": 18421,
+      "keyEnd": 18455,
+      "parameterNames": [],
+      "kind": "project-copy-error",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18457,
+      "legacyEnd": 18491
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 18722,
+      "end": 18805,
+      "line": 351,
+      "key": "/source_c02f0ee9bcf435270c7266ac",
+      "keyStart": 18745,
+      "keyEnd": 18779,
+      "parameterNames": [],
+      "kind": "project-copy-error",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18781,
+      "legacyEnd": 18804
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 19486,
+      "end": 19561,
+      "line": 364,
+      "key": "/source_03c0cff3b89a871f0f07d753",
+      "keyStart": 19509,
+      "keyEnd": 19543,
+      "parameterNames": [],
+      "kind": "project-copy-error",
+      "binding": "bound-table-lookup",
+      "legacyStart": 19545,
+      "legacyEnd": 19560
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 28273,
+      "end": 28330,
+      "line": 522,
+      "key": "/source_9a6dbcd5859149446567fd83",
+      "keyStart": 28295,
+      "keyEnd": 28329,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 28472,
+      "end": 28529,
+      "line": 525,
+      "key": "/source_9a6dbcd5859149446567fd83",
+      "keyStart": 28494,
+      "keyEnd": 28528,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 28669,
+      "end": 28726,
+      "line": 527,
+      "key": "/source_9a6dbcd5859149446567fd83",
+      "keyStart": 28691,
+      "keyEnd": 28725,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "start": 30960,
+      "end": 31017,
+      "line": 564,
+      "key": "/source_9a6dbcd5859149446567fd83",
+      "keyStart": 30982,
+      "keyEnd": 31016,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    }
+  ],
+  "domainConsumerCalls": [
+    {
+      "file": "src/components/editor/SettingLookupPanel.tsx",
+      "reader": "worldRuleTreePresentation",
+      "start": 1911,
+      "end": 1957
+    },
+    {
+      "file": "src/components/editor/SettingLookupPanel.tsx",
+      "reader": "codexCategoryDisplayName",
+      "start": 5576,
+      "end": 5631
+    },
+    {
+      "file": "src/components/editor/SettingLookupPanel.tsx",
+      "reader": "characterAxesSummary",
+      "start": 5960,
+      "end": 6007
+    },
+    {
+      "file": "src/components/editor/SettingLookupPanel.tsx",
+      "reader": "characterAxesSummary",
+      "start": 6360,
+      "end": 6407
+    },
+    {
+      "file": "src/components/editor/SettingLookupPanel.tsx",
+      "reader": "codexCategoryDisplayName",
+      "start": 9028,
+      "end": 9083
+    },
+    {
+      "file": "src/components/editor/SettingLookupPanel.tsx",
+      "reader": "codexFieldPresentation",
+      "start": 9821,
+      "end": 9885
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "reader": "stateCardCategoryLabel",
+      "start": 9174,
+      "end": 9217
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "reader": "stateCardCategoryLabel",
+      "start": 25759,
+      "end": 25807
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "reader": "characterAxesSummary",
+      "start": 29642,
+      "end": 29684
+    }
+  ],
+  "behaviorSyntax": [
+    {
+      "path": "src/components/editor/SettingLookupPanel.tsx",
+      "originalEffectDependenciesRetained": 2,
+      "originalCallbackDependenciesRetained": 0,
+      "originalScopedDataReadsRetained": 5,
+      "originalBusinessIfConditionsRetained": true
+    },
+    {
+      "path": "src/components/state/StatePanel.tsx",
+      "originalEffectDependenciesRetained": 5,
+      "originalCallbackDependenciesRetained": 2,
+      "originalScopedDataReadsRetained": 1,
+      "originalBusinessIfConditionsRetained": true
+    }
+  ],
+  "newProjectCopyReaders": 15,
+  "uniqueResourceKeys": 12,
+  "sixLocaleReads": 72,
+  "foreignControls": 60,
+  "masterRows": 77683,
+  "masterBytesUnchanged": true,
+  "missingTranslationCells": 0,
+  "sourceChecks": {
+    "files": 3,
+    "newRows": 0,
+    "parseErrors": 0,
+    "uncollectedHanSpans": 0,
+    "oldBindingsRetained": true
+  },
+  "runtime": {
+    "appSourceKeys": 54544,
+    "playerSourceKeys": 30196,
+    "preservedAppCells": 327258,
+    "newAvailabilityKeys": [
+      "/source_4c0b17299f9715d2d714d5a3"
+    ],
+    "newCells": 6,
+    "playerBytesUnchanged": true
+  },
+  "reviewedFilename": {
+    "key": "/source_6b73ec273990074b6bf91c8e",
+    "role": "download-filename",
+    "sourcePath": "src/components/state/StatePanel.tsx",
+    "sha256": "79c215ebcdc6062c5f63eaa44e59c1cd7a6e512c988a7d593daed2527777e559",
+    "extensionAndP0Retained": true,
+    "actualNewDownloadChecked": true
+  },
+  "stateStore": {
+    "exactOriginalReadAndWriteFunctions": 7,
+    "originalContextBodyIdenticalAfterOptionalPresentationRemoval": true,
+    "existingNoArgumentCallsRetainLegacyBytes": true,
+    "onlyUiDownloadUsesNativePresentation": true
+  },
+  "fieldDefault": {
+    "capturedAtExistingEditorInitialization": true,
+    "newRefContainsOnlyFixedProjectDefault": true,
+    "existingDraftFlagsAndSaveGuardsUnchanged": true,
+    "languageSwitchDoesNotRenameOpenOrSavedFields": true
+  },
+  "test": {
+    "path": "tests/regression/R-I18N-setting-lookup-state.test.tsx",
+    "sha256": "317d062cfe6ddad3c990fc69651e4273637a10481978362ebdeaa2a99c62af9e",
+    "strictTestCacheContentMatch": true,
+    "typeOnlyCallbackAnnotationAfterPassingRunHasIdenticalTranspiledBytes": true
+  },
+  "verification": {
+    "newComponentCasesPassed": 3,
+    "selectedExistingDraftCasesPassed": 6,
+    "otherExistingDraftCasesNotRerun": 33,
+    "selectedRoutingCasePassed": 1,
+    "englishSharedPathWithFrenchGermanDisplay": true,
+    "originalAuthorContentQueryFieldsEnumsAndAllIsolatedTablesUnchangedAcrossLanguageSwitch": true,
+    "worldDetailUsesCurrentNativeIdsWithoutRereading": true,
+    "builtinCodexCategoriesFieldLabelsAndSelectLabelsUseExistingSourceWitnesses": true,
+    "unknownCustomNamesFieldsAndValuesRetained": true,
+    "newExportFilenameAndWrappingNativeWithoutRenamingSavedFiles": true,
+    "realNetworkOrModelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false,
+    "changedSourceFinal": "i18n changed-source: 17 paths inspected, 0 unreviewed additions; existing-source and full-product acceptance remain separate."
+  },
+  "localLogHashes": {
+    "ui-test-final.log": "23bf293b02e10ecc192002c41260fece8733eb516aa16854c9b1ca7ce2a7e505",
+    "legacy-test.log": "10014d4230ea6e46bbea880d410d9802f389cf99550d43fe59f69f593a87da65",
+    "routing-test.log": "37355a9e639f5c64ba3d7f52d5bb9c15b91321a687c6bafd9040801500cb4a7a",
+    "app-types-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-types-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resources.log": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5",
+    "changed-source.log": "6c811f676596d3d202786356b405f2924297bcaaa6bc344cc124d92d5bc9f63f",
+    "test-lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "changed-source-final.log": "e4de0334cfaddc5094af189963b2e166912c2cffd113cd08c2bd17d2f5228fdf"
+  },
+  "remaining": [
+    "Other fixed metadata/state/helper copy,complete instruction consumers,clients/player,42media resources,language-sensitive matching rules and final whole-project acceptance remain incomplete.",
+    "Original state field recognition aliases and canonical default AI context remain unchanged;the new optional context presentation is used only by the explicit UI export. Their wider multilingual callers require separate closure.",
+    "Existing catalog projections cover many canonical Chinese definitions;raw index markers are not actual untranslated counts. This proof links only the current consumers and does not pretend to refresh the entire index."
+  ],
+  "delivery": {
+    "branch": "feat/i18n-implementation-20261127",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  },
+  "maintenanceSourceHashes": {
+    "scripts/quality/check-merge-scope.mjs": "a21f562495b42c7f6fc82c8a526b2f222329c0aa8399b1da7e5d988a718b1b0c",
+    "scripts/quality/check-merge-scope.test.mjs": "bc4b654c23d6b18e79a96901e81e71d0d4f56dabd914c393a5db45a637fd135f"
+  }
+}

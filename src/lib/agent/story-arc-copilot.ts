@@ -1,4 +1,12 @@
-import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
+import { creativeIssueSummary } from '../../i18n/creative-issues'
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { assertModelDispatchGuardV1, modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
+import type { LangCode } from '../../i18n/catalog'
+import { captureStoryArcInstructionLanguageV1, restoreStoryArcInstructionsV1, assertCurrentStoryArcInstructionLanguageV1, storyArcInputGuidanceV1, type StoryArcRenderedInstructionsV1 } from '../../i18n/story-arc-generation'
+import { parseStoryArcInstructionLanguageV1, storyArcGenerationTranslatorV1, StoryArcInstructionErrorV1, STORY_ARC_NATIVE_KIND_PATTERNS_V1, type StoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation-source'
 import type { Table, Transaction } from 'dexie'
 import { buildCreativeCallEvidenceV1, checkCreativeRepairAdmissionV1, creativeRepairRefusalIssueV1 } from './creative-execution'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
@@ -90,6 +98,7 @@ export interface StoryArcMutationRequestV1 {
   operation: StoryArcOperationV1
   targetArcId?: number
   stageEvents?: StoryArcStageEventRequestV1
+  instructionLanguage?: StoryArcInstructionLanguageV1
 }
 
 export interface StoryArcModelAuthorityV1 {
@@ -149,6 +158,7 @@ export interface StoryArcCopilotInput {
   routingCategory: string
   generationOverrides?: { temperature?: number; maxTokens?: number }
   signal?: AbortSignal
+  instructionResources?: StoryArcRenderedInstructionsV1
 }
 
 export interface PreparedStoryArcCopilot {
@@ -200,9 +210,9 @@ const MAX_STAGE_DESCRIPTION_CHARS = 2_000
 const MAX_EVENT_CHARS = STORY_ARC_STAGE_EVENT_LIMITS_V1.eventChars
 const MAX_KEY_EVENTS = 5
 
-export class StoryArcCopilotStaleError extends Error {
+export class StoryArcCopilotStaleError extends LocalizedFailure {
   constructor() {
-    super('故事线已在候选生成后发生变化。为避免覆盖或合并到错误版本，请重新生成候选。')
+    super(new FailureMessage('/source_292daa525bc96ad0ca66de25', '故事线已在候选生成后发生变化。为避免覆盖或合并到错误版本，请重新生成候选。'))
     this.name = 'StoryArcCopilotStaleError'
   }
 }
@@ -218,7 +228,7 @@ async function snapshotOf(
   crossingRows: Array<StorylineCrossing & { ragDocumentId?: string }>,
 ): Promise<StoryArcCopilotSnapshot> {
   if (rows.some(row => !inspectStages(row.stages).valid)) {
-    throw new Error('故事线阶段数据格式异常，请先在故事线页面检查并修复，原始数据已保留。')
+    throw new SfProjectCopyError("/source_75c89c28411a4770d2e17224", '故事线阶段数据格式异常，请先在故事线页面检查并修复，原始数据已保留。')
   }
   const ordered = rows
     .map(row => ({
@@ -292,13 +302,27 @@ async function readSnapshotForAtomicAdoption(
 
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的故事线要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_a840a63e5ea021fcb9baa5fe", '请至少输入 2 个字符的故事线要求。')
   return request
 }
 
-export function resolveStoryArcRequestKindV1(request: string): StoryArcRequestKind {
-  const hasMain = /主线/.test(request)
-  const hasSub = /支线|复线/.test(request)
+export function resolveStoryArcRequestKindV1(request: string, locale?: LangCode): StoryArcRequestKind {
+  let hasMain: boolean, hasSub: boolean
+  if (locale === undefined) {
+    hasMain = /主线/.test(request)
+    hasSub = /支线|复线/.test(request)
+  } else {
+    const text = request.replace(STORY_ARC_NATIVE_KIND_PATTERNS_V1.sourceFields, ' ')
+    const denied = Object.entries(STORY_ARC_NATIVE_KIND_PATTERNS_V1).filter(([key]) => key.startsWith('denied')).map(([, pattern]) => pattern)
+    let mentioned = false
+    const affirmative = (pattern: RegExp) => Array.from(text.matchAll(new RegExp(pattern.source, pattern.flags + 'g'))).some(match => {
+      mentioned = true
+      return !denied.some(negative => negative.test(text.slice(0, match.index)))
+    })
+    hasMain = affirmative(STORY_ARC_NATIVE_KIND_PATTERNS_V1.main)
+    hasSub = affirmative(STORY_ARC_NATIVE_KIND_PATTERNS_V1.sub)
+    if (mentioned && !hasMain && !hasSub) throw new StoryArcInstructionErrorV1('errorRequest')
+  }
   if (hasMain && hasSub) return 'mixed'
   if (hasSub) return 'sub'
   return 'main'
@@ -306,39 +330,41 @@ export function resolveStoryArcRequestKindV1(request: string): StoryArcRequestKi
 
 export function parseStoryArcMutationRequestV1(value: unknown): StoryArcMutationRequestV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('故事线操作请求必须是对象。')
+    throw new SfProjectCopyError("/source_ba508c9eaf4087f22dde3409", '故事线操作请求必须是对象。')
   }
   const source = value as Record<string, unknown>
-  const unknown = Object.keys(source).filter(key => key !== 'operation' && key !== 'targetArcId' && key !== 'stageEvents')
-  if (unknown.length) throw new Error(`故事线操作请求包含未知字段：${unknown.join('、')}。`)
+  const unknown = Object.keys(source).filter(key => key !== 'operation' && key !== 'targetArcId' && key !== 'stageEvents' && key !== 'instructionLanguage')
+  if (unknown.length) throw ((sfErrorP018) => new SfProjectCopyError("/source_1d8caf6318c6b453abb70512", `故事线操作请求包含未知字段：${sfErrorP018}。`, {p0: sfErrorP018}))(`${(unknown.join('、'))}`)
   if (!STORY_ARC_OPERATIONS_V1.includes(source.operation as StoryArcOperationV1)) {
-    throw new Error('故事线 operation 无效。')
+    throw new SfProjectCopyError("/source_1fdf1139dbd62fe1c6e49c61", '故事线 operation 无效。')
   }
   const operation = source.operation as StoryArcOperationV1
+  const language = Object.prototype.hasOwnProperty.call(source, 'instructionLanguage')
+    ? { instructionLanguage: parseStoryArcInstructionLanguageV1(source.instructionLanguage) } : {}
   if (operation === 'create') {
-    if (source.targetArcId !== undefined || source.stageEvents !== undefined) throw new Error('新建故事线不得携带 targetArcId 或阶段事件操作。')
-    return { operation }
+    if (source.targetArcId !== undefined || source.stageEvents !== undefined) throw new SfProjectCopyError("/source_90fda56270fded778c26643a", '新建故事线不得携带 targetArcId 或阶段事件操作。')
+    return { operation, ...language }
   }
   if (typeof source.targetArcId !== 'number' || !Number.isInteger(source.targetArcId) || source.targetArcId < 1) {
-    throw new Error(`${operation} 故事线必须固定有效 targetArcId。`)
+    throw ((sfErrorP017) => new SfProjectCopyError("/source_d1ceda21542c17af5f36a362", `${sfErrorP017} 故事线必须固定有效 targetArcId。`, {p0: sfErrorP017}))(`${(operation)}`)
   }
   if (source.stageEvents !== undefined) {
     const request = source.stageEvents as Record<string, unknown>
-    if (!request || typeof request !== 'object' || Array.isArray(request)) throw new Error('阶段事件请求无效。')
-    assertExactKeys(request, ['version', 'kind', 'stageId'], [], '阶段事件请求')
-    if (request.version !== 1 || !['append', 'sort'].includes(String(request.kind)) || (request.kind === 'append' ? operation !== 'expand' : operation !== 'replan')) throw new Error('阶段事件操作与故事线操作不匹配。')
-    if (typeof request.stageId !== 'string' || !request.stageId.trim() || request.stageId.length > 160) throw new Error('阶段事件 stageId 无效。')
-    return { operation, targetArcId: source.targetArcId, stageEvents: { version: 1, kind: request.kind as 'append' | 'sort', stageId: request.stageId } }
+    if (!request || typeof request !== 'object' || Array.isArray(request)) throw new SfProjectCopyError("/source_f4e4f868dee50c2ec0ec79ec", '阶段事件请求无效。')
+    assertExactKeys(request, ['version', 'kind', 'stageId'], [], new SfProjectCopyText("/source_55f7c7ca95129c7f92620727",'阶段事件请求'))
+    if (request.version !== 1 || !['append', 'sort'].includes(String(request.kind)) || (request.kind === 'append' ? operation !== 'expand' : operation !== 'replan')) throw new SfProjectCopyError("/source_347a8033d88ea9e9577c607a", '阶段事件操作与故事线操作不匹配。')
+    if (typeof request.stageId !== 'string' || !request.stageId.trim() || request.stageId.length > 160) throw new SfProjectCopyError("/source_d52e5847d2603e900624cfbe", '阶段事件 stageId 无效。')
+    return { operation, targetArcId: source.targetArcId, stageEvents: { version: 1, kind: request.kind as 'append' | 'sort', stageId: request.stageId }, ...language }
   }
-  return { operation, targetArcId: source.targetArcId }
+  return { operation, targetArcId: source.targetArcId, ...language }
 }
 
 function assertString(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   _maxLength: number,
 ): string {
-  if (typeof value !== 'string' || !value.trim()) throw new Error(`${label} 必须是非空字符串。`)
+  if (typeof value !== 'string' || !value.trim()) throw ((sfErrorP016) => new SfProjectCopyError("/source_d309958a4ee1bba89eced05a", `${sfErrorP016} 必须是非空字符串。`, {p0: sfErrorP016}))(sfCopyParameter(label))
   const result = value.trim()
   return result
 }
@@ -347,24 +373,24 @@ function assertExactKeys(
   value: Record<string, unknown>,
   required: readonly string[],
   optional: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const allowed = new Set([...required, ...optional])
   const unknown = Object.keys(value).filter(key => !allowed.has(key))
-  if (unknown.length) throw new Error(`${label} 包含不允许的字段：${unknown.join('、')}。`)
+  if (unknown.length) throw ((sfErrorP015, sfErrorP14) => new SfProjectCopyError("/source_dc5eb3cf34875a2c5cf6a1a9", `${sfErrorP015} 包含不允许的字段：${sfErrorP14}。`, {p0: sfErrorP015, p1: sfErrorP14}))(sfCopyParameter(label), `${(unknown.join('、'))}`)
   const missing = required.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
-  if (missing.length) throw new Error(`${label} 缺少字段：${missing.join('、')}。`)
+  if (missing.length) throw ((sfErrorP014, sfErrorP13) => new SfProjectCopyError("/source_ba5cfb04047cd4ace4fc8581", `${sfErrorP014} 缺少字段：${sfErrorP13}。`, {p0: sfErrorP014, p1: sfErrorP13}))(sfCopyParameter(label), `${(missing.join('、'))}`)
 }
 
-function parseVolumeNumber(value: unknown, label: string): number | undefined {
+function parseVolumeNumber(value: unknown, label: string | SfProjectCopyFragment): number | undefined {
   if (value === undefined) return undefined
   if (!Number.isInteger(value) || Number(value) < 1 || Number(value) > 10_000) {
-    throw new Error(`${label} 必须是 1-10000 的整数。`)
+    throw ((sfErrorP013) => new SfProjectCopyError("/source_0e18cb37d235b544fbbd2ceb", `${sfErrorP013} 必须是 1-10000 的整数。`, {p0: sfErrorP013}))(sfCopyParameter(label))
   }
   return Number(value)
 }
 
-function parseOptionalString(value: unknown, label: string, maxLength: number): string | undefined {
+function parseOptionalString(value: unknown, label: string | SfProjectCopyFragment, maxLength: number): string | undefined {
   if (value === undefined) return undefined
   // JSON object mode commonly materializes an unfilled optional text control as
   // an empty string. Its documented semantic meaning is absence, so normalize
@@ -374,14 +400,14 @@ function parseOptionalString(value: unknown, label: string, maxLength: number): 
   return assertString(value, label, maxLength)
 }
 
-function parseRetainedOrNewStringV1(value: unknown, label: string, maxLength: number, retained?: string): string {
+function parseRetainedOrNewStringV1(value: unknown, label: string | SfProjectCopyFragment, maxLength: number, retained?: string): string {
   return typeof retained === 'string' && value === retained ? retained : assertString(value, label, maxLength)
 }
 
 function parseStage(value: unknown, arcIndex: number, stageIndex: number, retained?: StoryStage): StoryArcCopilotStageCandidate {
   const label = `故事线候选第 ${arcIndex + 1} 项的第 ${stageIndex + 1} 个阶段`
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error(`${label} 必须是对象。`)
+    throw ((sfErrorP012) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP012} 必须是对象。`, {p0: sfErrorP012}))(`${(label)}`)
   }
   const source = value as Record<string, unknown>
   assertExactKeys(
@@ -392,17 +418,17 @@ function parseStage(value: unknown, arcIndex: number, stageIndex: number, retain
   )
   const stageId = source.stageId === undefined
     ? undefined
-    : parseRetainedOrNewStringV1(source.stageId, `${label}.stageId`, 160, retained?.id)
+    : parseRetainedOrNewStringV1(source.stageId, sfCopyPath(["",".stageId"],[sfCopyParameter(label)]), 160, retained?.id)
   if (
     !Array.isArray(source.keyEvents)
     || source.keyEvents.length < (retained ? 0 : 1)
     || source.keyEvents.length > MAX_KEY_EVENTS + (retained?.keyEvents.length ?? 0)
   ) {
-    throw new Error(`${label}.keyEvents 超出范围；新阶段须有1-${MAX_KEY_EVENTS}项，既有阶段可保留原事件并最多新增${MAX_KEY_EVENTS}项。`)
+    throw ((sfErrorP011, sfErrorP12, sfErrorP2) => new SfProjectCopyError("/source_6cf9b433d798bea57b7c48ba", `${sfErrorP011}.keyEvents 超出范围；新阶段须有1-${sfErrorP12}项，既有阶段可保留原事件并最多新增${sfErrorP2}项。`, {p0: sfErrorP011, p1: sfErrorP12, p2: sfErrorP2}))(`${(label)}`, `${(MAX_KEY_EVENTS)}`, `${(MAX_KEY_EVENTS)}`)
   }
   const keyEvents = source.keyEvents.map((event, eventIndex) => parseRetainedOrNewStringV1(
     event,
-    `${label}.keyEvents[${eventIndex}]`,
+    sfCopyPath(["",".keyEvents[","]"],[sfCopyParameter(label),sfCopyParameter(eventIndex)]),
     MAX_EVENT_CHARS,
     typeof event === 'string' && retained?.keyEvents.includes(event) ? event : undefined,
   ))
@@ -412,24 +438,24 @@ function parseStage(value: unknown, arcIndex: number, stageIndex: number, retain
   for (const event of keyEvents) {
     if ((counts.get(normalizeIdentity(event)) ?? 0) < 2) continue
     const index = remaining.indexOf(event)
-    if (index < 0) throw new Error(`${label}.keyEvents 不得新增重复事件。`)
+    if (index < 0) throw ((sfErrorP010) => new SfProjectCopyError("/source_4026a432b09061caf5b08754", `${sfErrorP010}.keyEvents 不得新增重复事件。`, {p0: sfErrorP010}))(`${(label)}`)
     remaining.splice(index, 1)
   }
-  const startVolume = parseVolumeNumber(source.startVolume, `${label}.startVolume`)
-  const endVolume = parseVolumeNumber(source.endVolume, `${label}.endVolume`)
+  const startVolume = parseVolumeNumber(source.startVolume, sfCopyPath(["",".startVolume"],[sfCopyParameter(label)]))
+  const endVolume = parseVolumeNumber(source.endVolume, sfCopyPath(["",".endVolume"],[sfCopyParameter(label)]))
   const retainedRange = !!retained && startVolume === retained.startVolume && endVolume === retained.endVolume
   if (!retainedRange && (startVolume === undefined) !== (endVolume === undefined)) {
-    throw new Error(`${label} 的卷范围必须同时提供 startVolume 和 endVolume。`)
+    throw ((sfErrorP09) => new SfProjectCopyError("/source_a77a7df42d172d282c1a4871", `${sfErrorP09} 的卷范围必须同时提供 startVolume 和 endVolume。`, {p0: sfErrorP09}))(`${(label)}`)
   }
   if (startVolume !== undefined && endVolume !== undefined && startVolume > endVolume) {
-    throw new Error(`${label} 的卷范围起点不能晚于终点。`)
+    throw ((sfErrorP08) => new SfProjectCopyError("/source_45359cf9e005bb938ca64866", `${sfErrorP08} 的卷范围起点不能晚于终点。`, {p0: sfErrorP08}))(`${(label)}`)
   }
   const turningPoint = retained && source.turningPoint === retained.turningPoint
-    ? retained.turningPoint : parseOptionalString(source.turningPoint, `${label}.turningPoint`, MAX_EVENT_CHARS)
+    ? retained.turningPoint : parseOptionalString(source.turningPoint, sfCopyPath(["",".turningPoint"],[sfCopyParameter(label)]), MAX_EVENT_CHARS)
   return {
     ...(stageId === undefined ? {} : { stageId }),
-    title: parseRetainedOrNewStringV1(source.title, `${label}.title`, MAX_STAGE_TITLE_CHARS, retained?.title),
-    description: parseRetainedOrNewStringV1(source.description, `${label}.description`, MAX_STAGE_DESCRIPTION_CHARS, retained?.description),
+    title: parseRetainedOrNewStringV1(source.title, sfCopyPath(["",".title"],[sfCopyParameter(label)]), MAX_STAGE_TITLE_CHARS, retained?.title),
+    description: parseRetainedOrNewStringV1(source.description, sfCopyPath(["",".description"],[sfCopyParameter(label)]), MAX_STAGE_DESCRIPTION_CHARS, retained?.description),
     keyEvents,
     ...(turningPoint === undefined ? {} : { turningPoint }),
     ...(startVolume === undefined ? {} : { startVolume }),
@@ -443,37 +469,37 @@ function parseStoryArcCandidateRowsV1(
 ): StoryArcCopilotCandidate[] {
   const retainedStages = target ? parseAuthorStoryStagesV1(target.stages) : []
   if (rows.length < 1 || rows.length > MAX_ARCS) {
-    throw new Error(`故事线候选数量必须在 1-${MAX_ARCS} 之间。`)
+    throw ((sfErrorP07) => new SfProjectCopyError("/source_f8bd58b684ce4a212a37045d", `故事线候选数量必须在 1-${sfErrorP07} 之间。`, {p0: sfErrorP07}))(`${(MAX_ARCS)}`)
   }
   const candidates = rows.map((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`故事线候选第 ${index + 1} 项必须是对象。`)
+      throw ((sfErrorP06) => new SfProjectCopyError("/source_cc1607a1bd32994834d00ae1", `故事线候选第 ${sfErrorP06} 项必须是对象。`, {p0: sfErrorP06}))(`${(index + 1)}`)
     }
     const source = value as Record<string, unknown>
-    assertExactKeys(source, ['name', 'type', 'description', 'stages'], [], `故事线候选第 ${index + 1} 项`)
+    assertExactKeys(source, ['name', 'type', 'description', 'stages'], [], ((sfDetailP0)=>new SfProjectCopyText("/source_2e049c26b0b79bf2395d33ad",`故事线候选第 ${sfDetailP0} 项`,{p0:sfDetailP0}))(sfCopyParameter(index + 1)))
     if (source.type !== 'main' && source.type !== 'sub') {
-      throw new Error(`故事线候选第 ${index + 1} 项.type 必须是 main 或 sub。`)
+      throw ((sfErrorP05) => new SfProjectCopyError("/source_6b29f5eb73662f7eef2f7243", `故事线候选第 ${sfErrorP05} 项.type 必须是 main 或 sub。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     }
     const minStages = target ? 0 : format === 'whole-book' ? 1 : 3
     const maxStages = format === 'whole-book' ? Infinity : retainedStages.length + 7
     if (!Array.isArray(source.stages) || source.stages.length < minStages || source.stages.length > maxStages) {
-      if (format === 'whole-book') throw new Error(`故事线候选第 ${index + 1} 项需要至少一个实际阶段。`)
-      throw new Error(`故事线候选第 ${index + 1} 项.stages 超出范围：新故事线须有3-7个阶段，变换可保留既有阶段并最多新增7个。`)
+      if (format === 'whole-book') throw ((sfErrorP019) => new SfProjectCopyError2("/source_f1799e03b6e63137601d1917", `故事线候选第 ${sfErrorP019} 项需要至少一个实际阶段。`, {p0: sfErrorP019}))(`${(index + 1)}`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_22d13caf6360b2107226818c", `故事线候选第 ${sfErrorP04} 项.stages 超出范围：新故事线须有3-7个阶段，变换可保留既有阶段并最多新增7个。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     }
     const stages = source.stages.map((stage, stageIndex) => parseStage(stage, index, stageIndex, retainedStages.find(row => row.id === stage?.stageId)))
-    if (target && stages.filter(stage => stage.stageId === undefined).length > 7) throw new Error('故事线变换每次最多新增7个阶段。')
+    if (target && stages.filter(stage => stage.stageId === undefined).length > 7) throw new SfProjectCopyError("/source_8f0e86985e8c0f5762f01258", '故事线变换每次最多新增7个阶段。')
     const stageNames = stages.map(stage => normalizeIdentity(stage.title))
     if (new Set(stageNames).size !== stageNames.length) {
       const duplicated = stages.filter((_, i) => stageNames.filter(name => name === stageNames[i]).length > 1)
-      if (duplicated.some(stage => !retainedStages.some(row => row.id === stage.stageId && row.title === stage.title))) throw new Error(`故事线候选第 ${index + 1} 项包含新增重复阶段标题。`)
+      if (duplicated.some(stage => !retainedStages.some(row => row.id === stage.stageId && row.title === stage.title))) throw ((sfErrorP03) => new SfProjectCopyError("/source_98c730ef816b43116680b4f4", `故事线候选第 ${sfErrorP03} 项包含新增重复阶段标题。`, {p0: sfErrorP03}))(`${(index + 1)}`)
     }
     const type: StoryArcType = source.type
     return {
-      name: parseRetainedOrNewStringV1(source.name, `故事线候选第 ${index + 1} 项.name`, MAX_NAME_CHARS, target?.name),
+      name: parseRetainedOrNewStringV1(source.name, ((sfDetailP02)=>new SfProjectCopyText("/source_bc27bdb32c09bb9b70d8a049",`故事线候选第 ${sfDetailP02} 项.name`,{p0:sfDetailP02}))(sfCopyParameter(index + 1)), MAX_NAME_CHARS, target?.name),
       type,
       description: parseRetainedOrNewStringV1(
         source.description,
-        `故事线候选第 ${index + 1} 项.description`,
+        ((sfDetailP03)=>new SfProjectCopyText("/source_8a0b851262980df10b12c3cd",`故事线候选第 ${sfDetailP03} 项.description`,{p0:sfDetailP03}))(sfCopyParameter(index + 1)),
         MAX_DESCRIPTION_CHARS,
         target ? target.description ?? '' : undefined,
       ),
@@ -481,7 +507,7 @@ function parseStoryArcCandidateRowsV1(
     }
   })
   const names = candidates.map(candidate => normalizeIdentity(candidate.name))
-  if (new Set(names).size !== names.length) throw new Error('故事线候选包含重复名称。')
+  if (new Set(names).size !== names.length) throw new SfProjectCopyError("/source_9799a5151d36e54df7250a4b", '故事线候选包含重复名称。')
   return candidates
 }
 
@@ -521,9 +547,9 @@ export function parseStoryArcModelResponseV2(raw: string, snapshot?: StoryArcCop
     },
     parse: value => {
       const source = value as Record<string, unknown>
-      assertExactKeys(source, ['storyArcs'], ['assumptions'], '故事线模型响应')
+      assertExactKeys(source, ['storyArcs'], ['assumptions'], new SfProjectCopyText("/source_2a112cfd4e0dcb3a701d5776",'故事线模型响应'))
       if (!Array.isArray(source.storyArcs)) {
-        throw new Error('故事线模型响应.storyArcs 必须是 JSON 数组。')
+        throw new SfProjectCopyError("/source_d8a264a660d8f9d39c8fdcec", '故事线模型响应.storyArcs 必须是 JSON 数组。')
       }
       if (source.assumptions !== undefined) parseStoryArcAssumptionTextsV1(source.assumptions, true)
       return parseStoryArcCandidateRowsV1(source.storyArcs, snapshot && mutation ? readTransformTargetV1(snapshot, mutation) : undefined)
@@ -541,7 +567,7 @@ export function parseStoryArcCandidateDraftForMutationV1(draft: string, snapshot
 function readTransformTargetV1(snapshot: StoryArcCopilotSnapshot, mutation: StoryArcMutationRequestV1): StoryArcSourceRowV1 | undefined {
   if (mutation.operation === 'create') return undefined
   const target = snapshot.arcs?.find(row => row.id === mutation.targetArcId)
-  if (!target) throw new Error('目标故事线不存在或不属于当前作品。')
+  if (!target) throw new SfProjectCopyError("/source_c0b6c31a47571314f7572e0b", '目标故事线不存在或不属于当前作品。')
   parseAuthorStoryStagesV1(target.stages)
   return target
 }
@@ -695,7 +721,7 @@ function parseStoryArcAssumptionTextsV1(
 ): { assumptions: CreativeAssumptionV1[]; issues: CreativeArtifactIssueV1[] } {
   if (value === undefined) return { assumptions: [], issues: [] }
   if (!Array.isArray(value) || value.length > 7) {
-    if (strict) throw new Error('故事线模型响应.assumptions 必须是最多 7 项的字符串数组。')
+    if (strict) throw new SfProjectCopyError("/source_e2896bfe494563fd76b19b96", '故事线模型响应.assumptions 必须是最多 7 项的字符串数组。')
     return {
       assumptions: [],
       issues: [creativeIssue({
@@ -714,7 +740,7 @@ function parseStoryArcAssumptionTextsV1(
   value.forEach((item, index) => {
     const text = typeof item === 'string' ? item.trim() : ''
     if (!text || text.length > 500 || seen.has(text)) {
-      if (strict) throw new Error(`故事线模型响应.assumptions[${index}] 必须是唯一的非空短字符串。`)
+      if (strict) throw ((sfErrorP02) => new SfProjectCopyError("/source_bf94a5dad2e44caf050c5dba", `故事线模型响应.assumptions[${sfErrorP02}] 必须是唯一的非空短字符串。`, {p0: sfErrorP02}))(`${(index)}`)
       issues.push(creativeIssue({
         code: 'story-arc-assumption-item-invalid',
         path: `$.assumptions[${index}]`,
@@ -1006,43 +1032,23 @@ function buildStoryArcRepairMessagesV1(input: {
   mutation: StoryArcMutationRequestV1
   validStageIds: readonly string[]
   snapshot: StoryArcCopilotSnapshot
+  instructions?: StoryArcRenderedInstructionsV1
 }): ChatMessage[] {
+  const locale = input.mutation.instructionLanguage?.locale ?? 'zh-CN'
+  const t = storyArcGenerationTranslatorV1(locale, input.instructions?.messages)
+  const issues = input.issues.map(issue => ({ code: issue.code, path: issue.path }))
   if (input.mutation.stageEvents) {
     const { stage, request } = readStoryArcStageEventTargetV1(input.snapshot, input.mutation)
-    return [{ role: 'system', content: `只修列出的阶段事件结构问题，不重新创作；只返回严格JSON对象keyEvents字符串数组，不返回storyArcs或任何其他字段。${request.kind === 'append' ? `完整保留原事件及顺序，已有事件不计新增上限，新增1—${STORY_ARC_STAGE_EVENT_LIMITS_V1.additionalEvents}个。只修复原响应已有内容，不编造事件或截断合法内容。` : '只能重排原有事件，完整保留原文字与重复次数，不新增、删除、改写。'}` },
-      { role: 'user', content: `原始事件：${JSON.stringify(stage.keyEvents)}\n失败原因：${input.issues.map(issue => issue.message).join('；')}\n原响应：\n${input.raw}` }]
+    return [{ role: 'system', content: t('eventRepairSystem', { rules: request.kind === 'append'
+      ? t('eventRepairAppend', { additionalEvents: STORY_ARC_STAGE_EVENT_LIMITS_V1.additionalEvents })
+        + (input.mutation.instructionLanguage ? '\n' + t('eventRepairAppendLimits', { eventChars: MAX_EVENT_CHARS }) : '') : t('eventRepairSort') }) },
+    { role: 'user', content: t('eventRepairUser', { events: JSON.stringify(stage.keyEvents),
+      issues: locale === 'zh-CN' ? input.issues.map(issue => issue.message).join('；') : JSON.stringify(issues), raw: input.raw }) }]
   }
-  const kindRule = input.kind === 'main'
-    ? 'storyArcs 只能有一项且 type=main。'
-    : input.kind === 'sub'
-      ? 'storyArcs 只能有一项且 type=sub。'
-      : 'storyArcs 必须同时包含至少一项 main 和一项 sub。'
-  return [{
-    role: 'system',
-    content: [
-      '你是结构修复器，只修下面列出的确定性问题，不重新创作故事。',
-      '保留原输出中全部合法名称、描述、事件顺序和事实，不引入新人物、新设定或新因果。',
-      kindRule,
-      input.mutation.operation === 'create'
-        ? '这是新建任务，所有阶段必须省略 stageId。'
-        : `这是 ${input.mutation.operation} 任务；保留或修改的阶段只能使用这些 stageId：${input.validStageIds.join('、')}；新增阶段省略 stageId。`,
-      '只返回严格 JSON 对象，顶层必须有 storyArcs，可保留合法的 assumptions 字符串数组。',
-      '每项严格为 name/type/description/stages；每个阶段必须有 title/description/keyEvents，',
-      'turningPoint/startVolume/endVolume 没有明确内容时直接省略，禁止 null 或占位值。',
-      '不要解释，不要 Markdown。',
-    ].join('\n'),
-  }, {
-    role: 'user',
-    content: [
-      '【只允许修复的问题】',
-      JSON.stringify(input.issues.map(issue => ({
-        code: issue.code,
-        path: issue.path,
-      }))),
-      '【上一次原始输出】',
-      input.raw,
-    ].join('\n'),
-  }]
+  const kindKeys = { main: 'repairKindMain', sub: 'repairKindSub', mixed: 'repairKindMixed' } as const
+  return [{ role: 'system', content: t('repairSystem', { kindRule: t(kindKeys[input.kind]), phaseRule: input.mutation.operation === 'create'
+    ? t('repairCreate') : t('repairTransform', { operation: input.mutation.operation, stageIds: input.validStageIds.join(t('listSeparator')) }) }) },
+  { role: 'user', content: t('repairUser', { issues: JSON.stringify(issues), raw: input.raw }) }]
 }
 
 export async function runStoryArcCreativeReliabilityV1(input: {
@@ -1053,6 +1059,17 @@ export async function runStoryArcCreativeReliabilityV1(input: {
   authorizeModelDispatch?: (config: AIConfig, callIndex: 0 | 1) => Promise<void>
   validate?: (candidates: StoryArcCopilotCandidate[]) => Promise<GenerationGateIssue[]> | GenerationGateIssue[]
 }): Promise<StoryArcCreativeRunResultV1> {
+  const language = input.prepared.input.mutation.instructionLanguage
+  if (language) {
+    const previous = input.assertBeforeModelCall
+    input = { ...input, assertBeforeModelCall: async () => {
+      await previous?.()
+      input.prepared.input.signal?.throwIfAborted()
+      await assertCurrentStoryArcInstructionLanguageV1(language)
+      input.prepared.input.signal?.throwIfAborted()
+    } }
+  }
+  const t = storyArcGenerationTranslatorV1(language?.locale ?? 'zh-CN', input.prepared.input.instructionResources?.messages)
   const policy = resolveCreativeQualityPolicyV1(input.qualityMode)
   const maxOutputTokens = input.prepared.input.generationOverrides?.maxTokens ?? 10_000
   const firstMessages = input.prepared.prepared.messages
@@ -1065,7 +1082,7 @@ export async function runStoryArcCreativeReliabilityV1(input: {
   }
   if (input.assertBeforeModelCall) await input.assertBeforeModelCall()
   const firstReservation = input.budget.reserveCall({
-    label: '故事线编排 Skill',
+    label: t('callGenerate'),
     messages: firstMessages,
     maxOutputTokens,
   })
@@ -1129,9 +1146,10 @@ export async function runStoryArcCreativeReliabilityV1(input: {
       mutation: input.prepared.mutation,
       validStageIds: repairTarget ? parseStages(repairTarget.stages).map(stage => stage.id) : [],
       snapshot: input.prepared.snapshot,
+      instructions: input.prepared.input.instructionResources,
     })
     const reservation = input.budget.reserveCall({
-      label: '故事线编排 Skill（定向修复）',
+      label: t('callRepair'),
       messages: repairMessages,
       maxOutputTokens,
     })
@@ -1237,75 +1255,37 @@ export async function runStoryArcCreativeReliabilityV1(input: {
 }
 
 function buildStoryArcMessages(input: StoryArcCopilotInput): ChatMessage[] {
+  const locale = input.mutation.instructionLanguage?.locale ?? 'zh-CN'
+  const t = storyArcGenerationTranslatorV1(locale, input.instructionResources?.messages)
+  const brief = () => formatNarrativeBriefForPromptV1(input.narrativeBrief, locale, input.instructionResources?.brief)
   if (input.mutation.stageEvents) {
     const { arc, stage, request } = readStoryArcStageEventTargetV1(input.snapshot, input.mutation)
-    return [{ role: 'system', content: `你是StoryForge故事线Agent，本轮仅处理指定阶段的关键事件，不改其他内容。只输出一个严格JSON对象，唯一字段keyEvents为完整事件字符串数组，不返回storyArcs或其他字段。${request.kind === 'append' ? `原样保留全部既有事件及顺序，再新增1—${STORY_ARC_STAGE_EVENT_LIMITS_V1.additionalEvents}个因果递进的计划事件；每个新增事件为非空文本且最多${MAX_EVENT_CHARS}字符，不能重复已有/新增事件。已有事件不计入新增数量上限；不得为凑数量重复或拆碎事件。` : '只按时间和因果重排现有事件，逐字保留每条文字与出现次数；不新增、删除、改写，即使发现文字问题也保留交给作者另行手改。'}计划事件不等于已发生事实，尊重既定能力、代价、信息边界与作者要求。` },
-      { role: 'user', content: [input.inputGuidance, `【冻结故事线与阶段】\n${JSON.stringify({ arcId: arc.id, arcName: arc.name, stageId: stage.id, title: stage.title, description: stage.description, keyEvents: stage.keyEvents, turningPoint: stage.turningPoint })}`, `【作者要求】\n${input.authorRequest}`, formatNarrativeBriefForPromptV1(input.narrativeBrief), `【登记的正式上下文】\n${input.assembled.text || '（暂无）'}`].join('\n\n') }]
+    return [{ role: 'system', content: t('eventSystem', { eventRules: request.kind === 'append'
+      ? t('eventAppendRules', { additionalEvents: STORY_ARC_STAGE_EVENT_LIMITS_V1.additionalEvents, eventChars: MAX_EVENT_CHARS }) : t('eventSortRules') }) },
+    { role: 'user', content: [input.inputGuidance, t('eventTargetSection', { target: JSON.stringify({
+      arcId: arc.id, arcName: arc.name, stageId: stage.id, title: stage.title, description: stage.description,
+      keyEvents: stage.keyEvents, turningPoint: stage.turningPoint,
+    }) }), t('authorSection', { request: input.authorRequest }), brief(),
+    t('eventContextSection', { context: input.assembled.text || t('noEventContext') })].join('\n\n') }]
   }
-  const target = input.mutation.operation === 'create'
-    ? undefined
-    : input.snapshot.arcs?.find(arc => arc.id === input.mutation.targetArcId)
-  const operationInstruction = input.mutation.operation === 'create'
-    ? '本轮创建一条新的故事线候选。'
-    : input.mutation.operation === 'expand'
-      ? '本轮扩写目标故事线：保留已有身份、事实和仍保留阶段的 stageId，在此基础上增加有意义的阶段细节、事件或因果连接。'
-      : input.mutation.operation === 'polish'
-        ? '本轮润色目标故事线：保留已有身份、事实、阶段结构和 stageId，只优化表达、逻辑与衔接。'
-        : input.mutation.operation === 'rewrite'
-          ? '本轮重写目标故事线：保持名称、主/支线身份和已有 stageId 的引用合法性，可以重做内容结构；删除既有阶段时直接省略该 stageId。'
-          : '本轮重规划目标故事线：保持名称和主/支线身份，只调整尚未被已写事实锁定的规划；已有阶段用原 stageId，新阶段省略 stageId。'
-  const kindInstruction = input.kind === 'main'
-    ? '只规划且只输出 1 条故事线；type 必须严格为 main，禁止输出 sub。'
-    : input.kind === 'sub'
-      ? '只规划且只输出 1 条故事线；type 必须严格为 sub，并说明它如何与现有主线交织，禁止输出 main。'
-      : '同时规划至少一条 main 主线和一条 sub 支线，并明确它们的交汇关系。'
-  const supplemental = input.supplementalContext.trim()
-    ? `\n\n【本轮已验证上游候选（尚未采纳，不属于 Canon）】\n${input.supplementalContext.trim()}`
-    : ''
+  const target = input.mutation.operation === 'create' ? undefined : input.snapshot.arcs?.find(arc => arc.id === input.mutation.targetArcId)
+  const operationKeys = { create: 'operationCreate', expand: 'operationExpand', polish: 'operationPolish', rewrite: 'operationRewrite', replan: 'operationReplan' } as const
+  const kindKeys = { main: 'kindMain', sub: 'kindSub', mixed: 'kindMixed' } as const
+  const supplemental = input.supplementalContext.trim() ? t('upstreamSection', { context: input.supplementalContext.trim() }) : ''
   return [{
-    role: 'system' as const,
-    content: `你是 StoryForge 大纲 Agent，当前执行 story-arcs Skill。你的职责是把作者已确认的世界、
-故事核心、角色和既有规划编排为可确认的主线/支线候选，不改写上游事实，也不把规划中的未来信息
-伪装成角色当前已知信息。
-
-硬性要求：
-1. ${kindInstruction}
-2. storyCore.mainPlot/subPlots 是作者意图摘要，本轮输出是其 1:N 可执行投影。只能新增候选，绝不能反向改写故事核心，也不能把一条意图强制覆盖成一条同名故事线。
-3. ${target ? '这是既有故事线变换，不能套用新故事线数量把作者已有阶段或事件截短。保留的阶段使用原 stageId；每次最多新增7个阶段，既有阶段可保留全部原事件并最多增加5项，新阶段须有1—5项事件。原有空白、重复或较长内容可以逐字保留，新增或改写内容仍须非空且有界；新增事件最多400字符，不能新增重复。润色保留阶段结构。不要为填上限重复或拆碎事件。' : '默认生成紧凑但完整的 3-5 个因果递进阶段；每阶段包含标题、一到两句描述和 1-3 个关键事件，每个事件用一句话表达。不要为了填满上限重复、拆碎或扩写同一事件。'}
-4. 每条故事线顶层只能有 name/type/description/stages 四个字段。turningPoint、startVolume、endVolume 只能放在 stages 数组内的阶段对象上，绝不能放在故事线顶层；只有确有卷级依据时才同时填写 startVolume/endVolume，均为从 1 开始的整数。
-5. 已有设定是硬约束；不得改变既定时限、能力、代价、因果或实体身份，也不得为未命名人物擅自命名。设定缺失时只做不与现有事实冲突的候选补全，不声称它已经成为 Canon。
-6. 避免复制已有故事线；支线必须有独立目标，也要说明与主线的因果交汇。
-6.1 作品名“${input.projectName}”只可作为低权重灵感，不是主题命令、概念释义题或既定 Canon；不得为了呼应标题牺牲行动、冲突、选择和状态变化。
-6.2 ${operationInstruction}
-6.3 变换既有故事线时，每个保留或修改的阶段必须逐字回传原 stageId；新增阶段必须省略 stageId，禁止编造 ID。新建故事线时所有阶段都必须省略 stageId。
-6.4 新建故事线或新增阶段时，description 与 keyEvents 必须交代：触发它的正式证据或作者要求、关联角色、开始时点，以及它与既有主线/支线的因果关系。正式上下文没有确认的信息只能列入 assumptions，不得伪造为 Canon。
-7. 只输出一个严格 JSON 对象，不输出 Markdown、解释或额外字段。顶层必须有 storyArcs，可选 assumptions；最小结构严格使用：
-{"storyArcs":[{"name":"名称","type":"main|sub","description":"整体描述","stages":[{"title":"阶段标题","description":"阶段描述","keyEvents":["事件"]}]}]}
-8. 阶段对象内的 turningPoint、startVolume、endVolume 都是可选字段；turningPoint 如填写必须是描述转折的字符串，绝不能写 true/false；startVolume/endVolume 只有在两者都有明确卷级依据时才成对填写整数。没有明确依据就省略，不要输出占位值。
-9. 若你为“开放创作空间”补充了会被下游依赖、但正式上下文没有确认的事实，可增加 assumptions 字符串数组，最多 7 项；不要把故事线本身重复抄入 assumptions。`,
+    role: 'system',
+    content: t('fullSystem', { kindInstruction: t(kindKeys[input.kind]), stageRules: t(target ? 'stageRulesTransform' : 'stageRulesCreate'),
+      projectName: input.projectName, operationInstruction: t(operationKeys[input.mutation.operation]), example: t('example') }),
   }, {
-    role: 'user' as const,
-    content: [
-      input.inputGuidance,
-      `【低权重灵感：作品名】\n${input.projectName}`,
-      ...(target ? [`【目标故事线（Gateway 冻结版本）】\n${JSON.stringify({
-        id: target.id,
-        name: target.name,
-        type: target.type,
-        description: target.description,
-        stages: parseAuthorStoryStagesV1(target.stages).map(stage => ({
-          stageId: stage.id,
-          title: stage.title,
-          description: stage.description,
-          keyEvents: stage.keyEvents,
-          ...(stage.turningPoint === undefined ? {} : { turningPoint: stage.turningPoint }),
-          ...(stage.startVolume === undefined ? {} : { startVolume: stage.startVolume }),
-          ...(stage.endVolume === undefined ? {} : { endVolume: stage.endVolume }),
+    role: 'user', content: [input.inputGuidance, t('titleSection', { title: input.projectName }),
+      ...(target ? [t('targetSection', { target: JSON.stringify({
+        id: target.id, name: target.name, type: target.type, description: target.description,
+        stages: parseAuthorStoryStagesV1(target.stages).map(stage => ({ stageId: stage.id, title: stage.title, description: stage.description,
+          keyEvents: stage.keyEvents, ...(stage.turningPoint === undefined ? {} : { turningPoint: stage.turningPoint }),
+          ...(stage.startVolume === undefined ? {} : { startVolume: stage.startVolume }), ...(stage.endVolume === undefined ? {} : { endVolume: stage.endVolume }),
         })),
-      }, null, 2)}`] : []),
-      `【作者要求】\n${input.authorRequest}${supplemental}`,
-      formatNarrativeBriefForPromptV1(input.narrativeBrief),
-      `【正式上下文】\n${input.assembled.text || '（当前没有已填写的正式上游内容）'}`,
+      }, null, 2) })] : []), t('authorSection', { request: input.authorRequest + supplemental }), brief(),
+      t('contextSection', { context: input.assembled.text || t('noContext') }),
     ].join('\n\n'),
   }]
 }
@@ -1372,7 +1352,7 @@ async function adoptCandidates(input: {
     if (current.serialized !== input.snapshot.serialized) throw new StoryArcCopilotStaleError()
     const issues = candidateIssues(input.candidates, current, 'mixed', mutation)
       .filter(issue => issue.code !== 'story-arc-kind-mismatch')
-    if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+    if (issues.length) throw new LocalizedFailure(creativeIssueSummary(issues))
     const projectionMetadata = storyArcIntentProjectionMetadataV1({
       intent: input.snapshot.storyIntent,
       producerRunId: input.producerRunId,
@@ -1402,7 +1382,7 @@ async function adoptCandidates(input: {
         || result.typeErrors.length
         || result.fkErrors.length
         || result.skipped.length
-      ) throw new Error('故事线变换候选未能原子更新目标记录，已回滚。')
+      ) throw new SfProjectCopyError("/source_7fd0f188c0e35c41b55498c8", '故事线变换候选未能原子更新目标记录，已回滚。')
       if (!mutation.stageEvents) await updateStoryArcStagesLifecycle({
         arcId: target.id,
         stages: stringifyStages(storedStages),
@@ -1431,7 +1411,7 @@ async function adoptCandidates(input: {
       || result.typeErrors.length
       || result.fkErrors.length
       || result.skipped.length
-    ) throw new Error(`故事线候选只写入 ${result.written.length}/${input.candidates.length} 项，已回滚。`)
+    ) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_01cc15126dc1fbc8761c94e6", `故事线候选只写入 ${sfErrorP0}/${sfErrorP1} 项，已回滚。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(result.written.length)}`, `${(input.candidates.length)}`)
     if (authority) {
       const table = transaction.table<StoryArc, number>(db.storyArcs.name)
       const rows = await table.bulkGet(result.written.map(row => row.id))
@@ -1499,6 +1479,7 @@ export function storyArcModelRouteV1(input: { projectId: number; routingCategory
 
 export async function prepareStoryArcCopilot(
   input: {
+    locale?: LangCode
     projectId: number
     scope?: WorkspaceScope
     worldGroupId: number | null
@@ -1517,28 +1498,39 @@ export async function prepareStoryArcCopilot(
   },
   dependencies: StoryArcCopilotDependencies = {},
 ): Promise<PreparedStoryArcCopilot> {
+  const originalMutation = parseStoryArcMutationRequestV1(input.mutationRequest ?? { operation: 'create' })
+  if (originalMutation.instructionLanguage && input.locale !== undefined && input.locale !== originalMutation.instructionLanguage.locale) throw new StoryArcInstructionErrorV1('errorInvalid')
+  input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}), mutationRequest: originalMutation,
+    ...(input.configOverride ? { configOverride: structuredClone(input.configOverride) } : {}),
+    ...(input.generationOverrides ? { generationOverrides: { ...input.generationOverrides } } : {}),
+    ...(input.inheritedAssumptions ? { inheritedAssumptions: structuredClone(input.inheritedAssumptions) } : {}) }
   const request = assertAuthorRequest(input.authorRequest)
+  const locale = originalMutation.instructionLanguage?.locale ?? input.locale ?? 'zh-CN'
+  const requestedLanguage = originalMutation.instructionLanguage ?? (input.locale === undefined ? undefined : await captureStoryArcInstructionLanguageV1(locale))
+  const language = requestedLanguage ? Object.freeze({ ...requestedLanguage }) : undefined
+  const instructionResources = language ? await restoreStoryArcInstructionsV1(language) : undefined
+  const mutation = { ...originalMutation, ...(language ? { instructionLanguage: language } : {}) }
+  const t = storyArcGenerationTranslatorV1(locale, instructionResources?.messages)
   const skill = resolveAgentSkillV1('outline', input.skillId ?? 'outline.story-arcs')
-  if (skill.executionMode !== 'story-arcs') throw new Error('故事线 Copilot 只接受 outline.story-arcs Skill。')
+  if (skill.executionMode !== 'story-arcs') throw new SfProjectCopyError("/source_86785983d1066577cecaf472", '故事线 Copilot 只接受 outline.story-arcs Skill。')
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成故事线。')
+    throw new SfProjectCopyError("/source_0e5a1866f09d5ddc59009e8d", '多世界项目必须先选择一个世界，才能生成故事线。')
   }
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
   const work = await db.works.get(scope.workId)
   if (!work || work.projectId !== input.projectId || work.worldId !== scope.worldId) {
-    throw new Error('当前 Work 不存在或不属于请求作用域。')
+    throw new SfProjectCopyError("/source_90f351385f24ab7aa8fff964", '当前 Work 不存在或不属于请求作用域。')
   }
   const before = await readSnapshot(input.projectId, scope)
-  const mutation = parseStoryArcMutationRequestV1(input.mutationRequest ?? { operation: 'create' })
   const targetArc = mutation.operation === 'create'
     ? undefined
     : before.arcs?.find(arc => arc.id === mutation.targetArcId)
   if (mutation.operation !== 'create' && !targetArc) {
-    throw new Error('目标故事线不存在或不属于当前作品。')
+    throw new SfProjectCopyError("/source_c0b6c31a47571314f7572e0b", '目标故事线不存在或不属于当前作品。')
   }
   if (mutation.stageEvents) readStoryArcStageEventTargetV1(before, mutation)
   const routingCategory = input.routingCategory ?? 'agent.outline.story-arcs'
@@ -1550,6 +1542,7 @@ export async function prepareStoryArcCopilot(
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   const compression = input.contextCompressionRuntime
     ? createAgentContextCompressionSessionV1({
+        locale,
         policy: skill.contextCompression,
         config,
         projectId: input.projectId,
@@ -1561,7 +1554,7 @@ export async function prepareStoryArcCopilot(
     : undefined
   const gatewayRequired = isContextGatewayRequiredForWriteTargetV1(skill, 'storyArcs.name')
   if (gatewayRequired && !scope) {
-    throw new Error('故事线 Gateway required 写入需要完整的当前 WorkspaceScope。')
+    throw new SfProjectCopyError("/source_fccee0d2cb78a3ad648a8acb", '故事线 Gateway required 写入需要完整的当前 WorkspaceScope。')
   }
   const mandatoryIntentResourceKeys = before.storyIntent.ragDocumentId
     ? STORY_INTENT_FIELDS_V1
@@ -1588,7 +1581,7 @@ export async function prepareStoryArcCopilot(
         .flatMap(keys => keys.record ? [keys.record] : [])
     : []
   if (gatewayRequired && targetArc && mandatoryTargetResourceKeys.length === 0) {
-    throw new Error('目标故事线缺少稳定资源身份，不能启动变换候选。')
+    throw new SfProjectCopyError("/source_f667c68f9bca841150aa1ced", '目标故事线缺少稳定资源身份，不能启动变换候选。')
   }
   const mandatoryResourceKeys = [
     ...mandatoryIntentResourceKeys,
@@ -1602,9 +1595,10 @@ export async function prepareStoryArcCopilot(
     modelConfig: config,
         skill,
         scope: scope!,
+        ...(language ? { locale } : {}),
         worldGroupId,
         budgetTokens: Math.min(contextPolicy.maxInputTokens, skill.contextGateway!.maxRetrievedTokens),
-        query: `把故事意图投影为可执行故事线，不得反向覆盖故事核心。\n${request}`,
+        query: t('query', { request }),
         ...(mandatoryResourceKeys.length ? {
           mandatoryResourceKeys,
           mandatoryFullResourceKeys: [
@@ -1627,6 +1621,7 @@ export async function prepareStoryArcCopilot(
   const assembled = contextGatewayExecution
     ? assembleContextGatewayPacketV1(contextGatewayExecution, contextPolicy.maxInputTokens)
     : await assembleContext({
+        ...(language ? { locale } : {}),
         projectId: input.projectId,
         scope,
         worldGroupId,
@@ -1649,11 +1644,12 @@ export async function prepareStoryArcCopilot(
   if (contextGatewayExecution) {
     contextEvidence.inputStateSourceKeys = contextGatewayInputStateSourceKeysV1(skill, contextGatewayExecution)
   }
-  const kind = targetArc?.type ?? resolveStoryArcRequestKindV1(request)
+  const kind = targetArc?.type ?? resolveStoryArcRequestKindV1(request, language?.locale)
   const narrativeBrief = buildNarrativeBriefV1({
     authorRequest: request,
     assembled,
     inheritedAssumptions: input.inheritedAssumptions,
+    ...(instructionResources ? { locale, messages: instructionResources.brief, gateway: contextGatewayExecution } : {}),
   })
   const nodeInput: StoryArcCopilotInput = {
     projectId: input.projectId,
@@ -1662,7 +1658,7 @@ export async function prepareStoryArcCopilot(
     worldGroupId,
     authorRequest: request,
     supplementalContext: input.supplementalContext ?? '',
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: instructionResources ? storyArcInputGuidanceV1(locale, skill, inputState, () => buildAgentSkillInputGuidanceV1(skill, inputState), instructionResources) : buildAgentSkillInputGuidanceV1(skill, inputState),
     kind,
     mutation,
     assembled,
@@ -1672,9 +1668,24 @@ export async function prepareStoryArcCopilot(
     routingCategory,
     generationOverrides: input.generationOverrides,
     signal: input.signal,
+    ...(instructionResources ? { instructionResources } : {}),
   }
   const route = storyArcModelRouteV1({ projectId: input.projectId, routingCategory, generationOverrides: input.generationOverrides })
   const runRaw: PreparedStoryArcCopilot['runRaw'] = async (messages, result = {}, authorize) => {
+    if (language) {
+      const previous = result.beforeModelDispatch
+      result.beforeModelDispatch = async () => { await previous?.(); await assertCurrentStoryArcInstructionLanguageV1(language) }
+      if (dependencies.runAI) {
+        // The injected evaluator has no transport lifecycle. Record only its
+        // local guard boundary so cancellation cannot spend a model reservation.
+        const previousLifecycle = result.requestLifecycle
+        result.requestLifecycle = { phase: 'pre-dispatch', responseStatus: null }
+        delete result.modelDispatchGuardCancelled
+        await assertModelDispatchGuardV1(result, input.signal)
+        if (previousLifecycle) result.requestLifecycle = previousLifecycle
+        else delete result.requestLifecycle
+      }
+    }
     const startedAt = Date.now()
     if (input.modelAuthority) result.beforeModelDispatch = input.modelAuthority.assertMayDispatch
     const resolution = authorize ? resolveRequestConfig(config, route) : undefined
@@ -1707,9 +1718,9 @@ export async function prepareStoryArcCopilot(
     snapshot,
     kind,
     mutation,
-    label: mutation.stageEvents ? (mutation.stageEvents.kind === 'append' ? '追加阶段事件' : '排序阶段事件') : mutation.operation === 'create'
-      ? (kind === 'main' ? '主线故事线' : kind === 'sub' ? '支线故事线' : '主线与支线')
-      : `${mutation.operation === 'expand' ? '扩写' : mutation.operation === 'rewrite' ? '重写' : mutation.operation === 'polish' ? '润色' : '重规划'}故事线`,
+    label: t(mutation.stageEvents ? mutation.stageEvents.kind === 'append' ? 'labelAppend' : 'labelSort' : mutation.operation === 'create'
+      ? kind === 'main' ? 'labelMain' : kind === 'sub' ? 'labelSub' : 'labelMixed'
+      : ({ expand: 'labelExpand', rewrite: 'labelRewrite', polish: 'labelPolish', replan: 'labelReplan' } as const)[mutation.operation]),
     modelIdentity: { provider: config.provider, model: config.model },
     contextGatewayExecution,
     runRaw,
@@ -1720,6 +1731,7 @@ export function createStoryArcCopilotNode(
   input: StoryArcCopilotInput,
   dependencies: StoryArcCopilotDependencies = {},
 ): PreparedStoryArcCopilot['node'] {
+  const language = input.mutation.instructionLanguage ? parseStoryArcInstructionLanguageV1(input.mutation.instructionLanguage) : undefined
   const readCurrent = dependencies.readCurrent ?? (() => readSnapshot(input.projectId, input.scope))
   const saveCandidates = dependencies.saveCandidates ?? (candidates => adoptCandidates({
     projectId: input.projectId,
@@ -1741,7 +1753,7 @@ export function createStoryArcCopilotNode(
       temperature: input.generationOverrides?.temperature ?? 0.55,
     },
     contextOverflowPolicy: 'reject',
-  }, input.signal, undefined, supportsVerifiedJsonObjectResponseV1(input.config.provider)
+  }, input.signal, language ? { beforeModelDispatch: () => assertCurrentStoryArcInstructionLanguageV1(language) } : undefined, supportsVerifiedJsonObjectResponseV1(input.config.provider)
     ? { responseFormat: 'json_object' }
     : undefined))
   const parseCandidateForMutationModel = (raw: string) => input.mutation.stageEvents
@@ -1752,7 +1764,10 @@ export function createStoryArcCopilotNode(
     kind: 'outline.story-arcs',
     editableInput: true,
     assembleInput: buildStoryArcMessages,
-    run: async messages => parseCandidateForMutationModel(await runAI(messages)),
+    run: async messages => {
+      if (language) await assertCurrentStoryArcInstructionLanguageV1(language)
+      return parseCandidateForMutationModel(await runAI(messages))
+    },
     gate: output => {
       const issues = candidateIssues(output, input.snapshot, input.kind, input.mutation)
       return { status: issues.length ? 'blocked' : 'pass', issues }
@@ -1762,7 +1777,7 @@ export function createStoryArcCopilotNode(
       if (current.serialized !== input.snapshot.serialized) throw new StoryArcCopilotStaleError()
       const candidates = input.mutation.stageEvents ? assertStoryArcStageEventCandidatesV1(output, current, input.mutation) : parseStoryArcCandidateDraftForMutationV1(JSON.stringify(output), current, input.mutation)
       const issues = candidateIssues(candidates, current, input.kind, input.mutation)
-      if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+      if (issues.length) throw new LocalizedFailure(creativeIssueSummary(issues))
       return saveCandidates(candidates)
     },
   }

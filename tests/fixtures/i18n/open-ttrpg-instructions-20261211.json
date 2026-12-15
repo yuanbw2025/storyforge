@@ -1,0 +1,3148 @@
+{
+  "schema": "storyforge.i18n.open-ttrpg-instructions-integration.v1",
+  "files": [
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-harness.ts",
+      "sha256": "14e6170dcdb5d41d5105ca3b9b29616f309e85159a5ca6748496f79f5f1b7eac"
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "sha256": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3"
+    },
+    {
+      "path": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "sha256": "b62082dc67eaae2b50c3b5ece42423cb35326abe034ffd2078b6bc97ba613919"
+    },
+    {
+      "path": "src/lib/ttrpg/open-context-selection-evidence.ts",
+      "sha256": "1fc1df2c55c018a813956ec011beaa94ecadbdf9ee7609a8dc6e5153d4fa0276"
+    },
+    {
+      "path": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "sha256": "d748a11a832307816604da251cd338ec124b92b5a62a21b65998be329509dfaf"
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "sha256": "0ccc42799d9960b27e26ca11a744aac3dc1bac7775de73f3a31d9ec1adf2fac2"
+    },
+    {
+      "path": "src/lib/ttrpg/open-production-prompts.ts",
+      "sha256": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a"
+    },
+    {
+      "path": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "sha256": "4eccdeb5f969cfc4efa2945606f5162049d95bcc9e986fa37b25d245450f0291"
+    },
+    {
+      "path": "src/lib/ttrpg/open-runtime-messages.ts",
+      "sha256": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17"
+    },
+    {
+      "path": "src/lib/ttrpg/output-type-documentation.ts",
+      "sha256": "b2357345dcf4a3db53871e77746dd3293e354ec028e5f480ec45f6fea1861fdc"
+    }
+  ],
+  "keys": [
+    "/source_0302ebfe61d906aeb80f5993",
+    "/source_096dd6f2baf69ddba1cb70e0",
+    "/source_099a0332e2e7dc4f38d2ee38",
+    "/source_0b4ee758a98bd660ede48782",
+    "/source_1008736635f2b71ce72d41dc",
+    "/source_11699a54518360d201fbae6a",
+    "/source_123f440195e3a453d31e2c5d",
+    "/source_13141ef53213dd61fb0c1769",
+    "/source_1395119d26b2e2b5b4c534d6",
+    "/source_13a29aef2808c61b3d59eff1",
+    "/source_155a2cfab0e8738589a959f7",
+    "/source_17939cc55ce25773c82ec711",
+    "/source_1bc95a8c34a57a859e328910",
+    "/source_1de75abb6970ea06f30d1bbf",
+    "/source_1ed87bc132da4f3c7b04acce",
+    "/source_1ee0bbec7592f89a55046c37",
+    "/source_22bbc50fdb12ee40d04f12ad",
+    "/source_257d0149a12c6b47b66b486d",
+    "/source_277c457741c38ef638ce7b0f",
+    "/source_27d783f07180b0b2a910268a",
+    "/source_29722d91875e9a1f00d0a0bf",
+    "/source_2d44f4c78af2b83f6342ce6b",
+    "/source_2df4fd54020ea8852479fddd",
+    "/source_3b07eeef2e26819bdc95a806",
+    "/source_3b4086912c47c08b6a69367f",
+    "/source_3c55da88080e863eae933d9f",
+    "/source_449c10f283537797a2515f74",
+    "/source_47070aab06886cac07d15923",
+    "/source_470c300038b79c170f19c10e",
+    "/source_47743e211ff9cd3f169f09e3",
+    "/source_491341401b9898c38fe506b1",
+    "/source_4fce1b3ef7725fa6a2455a7a",
+    "/source_510a2e14360a2f2debb7119b",
+    "/source_52708dd233116ab9cc9569ca",
+    "/source_532a9981b29b2d2b77bc1caa",
+    "/source_53b77ed66b7ddc75b5f97576",
+    "/source_5582ac1513b06b8180c0cc1f",
+    "/source_5791e2b23f1269f2ffb5d0a6",
+    "/source_6064a63839f6fda95fa011b0",
+    "/source_611643a1d69dcea9769de387",
+    "/source_66666d9de28b7e763f3398ff",
+    "/source_666b2da5336e5be47ac61e4f",
+    "/source_68b54c43780a4ec08bec5308",
+    "/source_70b17ff07bef5b525cd5ecb5",
+    "/source_7341693d82af01fb6b41c596",
+    "/source_7404a4ab53aa4555ef39e499",
+    "/source_743ccdc26c771d781a9097e3",
+    "/source_772b1aea9c15dcb0ac5c1fed",
+    "/source_78674f340537d4476ed30cd2",
+    "/source_79b0365523bd9fb7d9c3e481",
+    "/source_7ab78cfe8fdb63c39c3de2d8",
+    "/source_7ae213a21ce24267680334fa",
+    "/source_7b4cb1a8675d455dd6f9cb51",
+    "/source_7cc439767578f6c85a3e5238",
+    "/source_80d3bbcb15d2c8a1388256d9",
+    "/source_8155e68bea339be8a0d94a5f",
+    "/source_8270d563abffb91f80450bd8",
+    "/source_85338df34852166e25b6fbac",
+    "/source_8812ad821d6b7623896c6fdd",
+    "/source_8919c3e09b4a8221cb3f8130",
+    "/source_8934630f3715bac9a0b79580",
+    "/source_8a522b06516078778c223040",
+    "/source_8a92f34c4b8c9734f94893cb",
+    "/source_903793c4bbd7e35bb6c60378",
+    "/source_924f9803b81f7eb6da7999bc",
+    "/source_92d915d35f9cdcbc79b3f77d",
+    "/source_92dbca35e6860dea3b7f5627",
+    "/source_931e9edcfd14aeb5a8be9628",
+    "/source_947d91b0ff80d8ee02ec241c",
+    "/source_9b7ffa8c921023df5a43480c",
+    "/source_9dc087295b198224d4995e19",
+    "/source_a3aeaffd8990ddb50c565f2d",
+    "/source_a4b8ae4c782446e47693a1b0",
+    "/source_a90538cda7559489affc732d",
+    "/source_b37da4fe794de2150481bfc7",
+    "/source_b808930cecaf1595822baad5",
+    "/source_bd104bdebf21c903bf5dd183",
+    "/source_bfff6500cd6a8668ed9e7219",
+    "/source_c27190a5deecb5b241325478",
+    "/source_dc9272c1c5e42d37035c94f0",
+    "/source_dcd2ef61aca37954f9bfdea5",
+    "/source_e10883c4a9f4fd075508eef7",
+    "/source_e2be3f3a8a42b5d1e342a6f1",
+    "/source_e31aab37c04b2d9d2a5f8ac8",
+    "/source_e521bb67b5128a6ccc9c9543",
+    "/source_e9a1e5a3be84d37ed8612ce1",
+    "/source_ed6b5262faa7e420a3e1df45",
+    "/source_f8cd2be6a74156cb9c40f086",
+    "/source_fa2e323ffca5348326a6afd9",
+    "/source_fd1dea91b74234004a8b25b4"
+  ],
+  "bindings": [
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-harness.ts",
+      "fileHash": "14e6170dcdb5d41d5105ca3b9b29616f309e85159a5ca6748496f79f5f1b7eac",
+      "start": 38998,
+      "end": 39084,
+      "line": 439,
+      "keyStart": 39038,
+      "keyEnd": 39072,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 39074,
+      "legacyEnd": 39083,
+      "sourceHash": "611643a1d69dcea9769de3878f33407100fcffbdf703b1de9c2de170a120a79e",
+      "diagnosticSourceHash": "611643a1d69dcea9769de3878f33407100fcffbdf703b1de9c2de170a120a79e",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_611643a1d69dcea9769de387"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 2123,
+      "end": 2259,
+      "line": 33,
+      "keyStart": 2143,
+      "keyEnd": 2177,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2179,
+      "legacyEnd": 2258,
+      "sourceHash": "9dc087295b198224d4995e19d3025dfb405138f0eb2f7180a5f26f3c7052f867",
+      "diagnosticSourceHash": "9dc087295b198224d4995e19d3025dfb405138f0eb2f7180a5f26f3c7052f867",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_9dc087295b198224d4995e19"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 2265,
+      "end": 2481,
+      "line": 34,
+      "keyStart": 2285,
+      "keyEnd": 2319,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2321,
+      "legacyEnd": 2480,
+      "sourceHash": "4fce1b3ef7725fa6a2455a7a6e2bc51ee17f70b276532755c8756fb389fc249f",
+      "diagnosticSourceHash": "4fce1b3ef7725fa6a2455a7a6e2bc51ee17f70b276532755c8756fb389fc249f",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_4fce1b3ef7725fa6a2455a7a"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 2487,
+      "end": 2733,
+      "line": 35,
+      "keyStart": 2507,
+      "keyEnd": 2541,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2543,
+      "legacyEnd": 2671,
+      "sourceHash": "8934630f3715bac9a0b79580ce45c48aa2e664f37ac8a1ebd40f3f0eabaf2294",
+      "diagnosticSourceHash": "8934630f3715bac9a0b79580ce45c48aa2e664f37ac8a1ebd40f3f0eabaf2294",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_8934630f3715bac9a0b79580"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 2739,
+      "end": 2886,
+      "line": 36,
+      "keyStart": 2759,
+      "keyEnd": 2793,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2795,
+      "legacyEnd": 2885,
+      "sourceHash": "491341401b9898c38fe506b17b13225745e2c00ac6d24465c76ad06ea66a9ada",
+      "diagnosticSourceHash": "491341401b9898c38fe506b17b13225745e2c00ac6d24465c76ad06ea66a9ada",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_491341401b9898c38fe506b1"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 2892,
+      "end": 3075,
+      "line": 37,
+      "keyStart": 2912,
+      "keyEnd": 2946,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2948,
+      "legacyEnd": 3074,
+      "sourceHash": "666b2da5336e5be47ac61e4f262bc5a1c34970cbbdffcb0f56a347d452be5dc6",
+      "diagnosticSourceHash": "666b2da5336e5be47ac61e4f262bc5a1c34970cbbdffcb0f56a347d452be5dc6",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_666b2da5336e5be47ac61e4f"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 3081,
+      "end": 3240,
+      "line": 38,
+      "keyStart": 3101,
+      "keyEnd": 3135,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3137,
+      "legacyEnd": 3239,
+      "sourceHash": "510a2e14360a2f2debb7119b9e4e04b0da9cfccadd48f817f51ca7c6638fc100",
+      "diagnosticSourceHash": "510a2e14360a2f2debb7119b9e4e04b0da9cfccadd48f817f51ca7c6638fc100",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_510a2e14360a2f2debb7119b"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 3246,
+      "end": 3584,
+      "line": 39,
+      "keyStart": 3266,
+      "keyEnd": 3300,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3302,
+      "legacyEnd": 3583,
+      "sourceHash": "7cc439767578f6c85a3e5238fc360abd695d4e31aeb5600f24f7f3371a89c468",
+      "diagnosticSourceHash": "7cc439767578f6c85a3e5238fc360abd695d4e31aeb5600f24f7f3371a89c468",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_7cc439767578f6c85a3e5238"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 3590,
+      "end": 3729,
+      "line": 40,
+      "keyStart": 3610,
+      "keyEnd": 3644,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3646,
+      "legacyEnd": 3728,
+      "sourceHash": "5582ac1513b06b8180c0cc1f6976330ff4be9a6bf9e97a012f938edd0c13618e",
+      "diagnosticSourceHash": "5582ac1513b06b8180c0cc1f6976330ff4be9a6bf9e97a012f938edd0c13618e",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_5582ac1513b06b8180c0cc1f"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 3735,
+      "end": 3929,
+      "line": 41,
+      "keyStart": 3755,
+      "keyEnd": 3789,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3791,
+      "legacyEnd": 3928,
+      "sourceHash": "277c457741c38ef638ce7b0f549ac9ed9fb5212ed180f448465dd63283dfcb18",
+      "diagnosticSourceHash": "277c457741c38ef638ce7b0f549ac9ed9fb5212ed180f448465dd63283dfcb18",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_277c457741c38ef638ce7b0f"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 3935,
+      "end": 4182,
+      "line": 42,
+      "keyStart": 3955,
+      "keyEnd": 3989,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3991,
+      "legacyEnd": 4181,
+      "sourceHash": "9b7ffa8c921023df5a43480c464697ce5abfd1e68edc1c2957f81ec073cfb51c",
+      "diagnosticSourceHash": "9b7ffa8c921023df5a43480c464697ce5abfd1e68edc1c2957f81ec073cfb51c",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_9b7ffa8c921023df5a43480c"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 4188,
+      "end": 4437,
+      "line": 43,
+      "keyStart": 4208,
+      "keyEnd": 4242,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4244,
+      "legacyEnd": 4436,
+      "sourceHash": "e9a1e5a3be84d37ed8612ce16b23d5ad86341f5e2bde5b9d4057b5e2d6dc91db",
+      "diagnosticSourceHash": "e9a1e5a3be84d37ed8612ce16b23d5ad86341f5e2bde5b9d4057b5e2d6dc91db",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_e9a1e5a3be84d37ed8612ce1"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 4443,
+      "end": 4703,
+      "line": 44,
+      "keyStart": 4463,
+      "keyEnd": 4497,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4499,
+      "legacyEnd": 4702,
+      "sourceHash": "6064a63839f6fda95fa011b06f96a94b9326cfa8346cd49807a445f9febbdfea",
+      "diagnosticSourceHash": "6064a63839f6fda95fa011b06f96a94b9326cfa8346cd49807a445f9febbdfea",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_6064a63839f6fda95fa011b0"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 4709,
+      "end": 4971,
+      "line": 45,
+      "keyStart": 4729,
+      "keyEnd": 4763,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4765,
+      "legacyEnd": 4970,
+      "sourceHash": "743ccdc26c771d781a9097e334059a513f66d2e686a3b46236d967035a0335d7",
+      "diagnosticSourceHash": "743ccdc26c771d781a9097e334059a513f66d2e686a3b46236d967035a0335d7",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_743ccdc26c771d781a9097e3"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 4977,
+      "end": 5222,
+      "line": 46,
+      "keyStart": 4997,
+      "keyEnd": 5031,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5033,
+      "legacyEnd": 5221,
+      "sourceHash": "7341693d82af01fb6b41c5966f1d957e4270e4cc938475685af677461043222b",
+      "diagnosticSourceHash": "7341693d82af01fb6b41c5966f1d957e4270e4cc938475685af677461043222b",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_7341693d82af01fb6b41c596"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 5228,
+      "end": 5533,
+      "line": 47,
+      "keyStart": 5248,
+      "keyEnd": 5282,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5284,
+      "legacyEnd": 5532,
+      "sourceHash": "92dbca35e6860dea3b7f562794d0a43c4711f6ef9da76291083b768f1d9cba89",
+      "diagnosticSourceHash": "92dbca35e6860dea3b7f562794d0a43c4711f6ef9da76291083b768f1d9cba89",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_92dbca35e6860dea3b7f5627"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 5539,
+      "end": 5620,
+      "line": 48,
+      "keyStart": 5559,
+      "keyEnd": 5593,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5595,
+      "legacyEnd": 5619,
+      "sourceHash": "1de75abb6970ea06f30d1bbf1df609b147dc3578085535e372154bd41c9bff27",
+      "diagnosticSourceHash": "1de75abb6970ea06f30d1bbf1df609b147dc3578085535e372154bd41c9bff27",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_1de75abb6970ea06f30d1bbf"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 5821,
+      "end": 6231,
+      "line": 51,
+      "keyStart": 5841,
+      "keyEnd": 5875,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5877,
+      "legacyEnd": 6175,
+      "sourceHash": "0b4ee758a98bd660ede487824705bae019fc4259338c3a37f652f82ec0811fcd",
+      "diagnosticSourceHash": "0b4ee758a98bd660ede487824705bae019fc4259338c3a37f652f82ec0811fcd",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_0b4ee758a98bd660ede48782"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 6384,
+      "end": 6520,
+      "line": 54,
+      "keyStart": 6404,
+      "keyEnd": 6438,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6440,
+      "legacyEnd": 6482,
+      "sourceHash": "532a9981b29b2d2b77bc1caa09a88fd4ba8f9d72a70a1d104c6ef3ce90c016ea",
+      "diagnosticSourceHash": "532a9981b29b2d2b77bc1caa09a88fd4ba8f9d72a70a1d104c6ef3ce90c016ea",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_532a9981b29b2d2b77bc1caa"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 6526,
+      "end": 6682,
+      "line": 55,
+      "keyStart": 6546,
+      "keyEnd": 6580,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6582,
+      "legacyEnd": 6635,
+      "sourceHash": "5791e2b23f1269f2ffb5d0a6629348d30633977725c1d8d389e6eb424750fb14",
+      "diagnosticSourceHash": "5791e2b23f1269f2ffb5d0a6629348d30633977725c1d8d389e6eb424750fb14",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_5791e2b23f1269f2ffb5d0a6"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 6688,
+      "end": 6829,
+      "line": 56,
+      "keyStart": 6708,
+      "keyEnd": 6742,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6744,
+      "legacyEnd": 6790,
+      "sourceHash": "c27190a5deecb5b24132547827acbcbd79372fb25fdec7474bc661783b8c142f",
+      "diagnosticSourceHash": "c27190a5deecb5b24132547827acbcbd79372fb25fdec7474bc661783b8c142f",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_c27190a5deecb5b241325478"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 6835,
+      "end": 6964,
+      "line": 57,
+      "keyStart": 6855,
+      "keyEnd": 6889,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6891,
+      "legacyEnd": 6936,
+      "sourceHash": "a3aeaffd8990ddb50c565f2d8405b4bdb6c669ce7ea17fac19617727ce9f8bd9",
+      "diagnosticSourceHash": "a3aeaffd8990ddb50c565f2d8405b4bdb6c669ce7ea17fac19617727ce9f8bd9",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_a3aeaffd8990ddb50c565f2d"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "fileHash": "5b9e650f98f14d39a969c31d5a3d2fe8d675f767abdb89819a591788fa9902d3",
+      "start": 6970,
+      "end": 7088,
+      "line": 58,
+      "keyStart": 6990,
+      "keyEnd": 7024,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7026,
+      "legacyEnd": 7061,
+      "sourceHash": "1008736635f2b71ce72d41dc306fd596b4399067c8e86511d9fadee2253f07da",
+      "diagnosticSourceHash": "1008736635f2b71ce72d41dc306fd596b4399067c8e86511d9fadee2253f07da",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_1008736635f2b71ce72d41dc"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "fileHash": "b62082dc67eaae2b50c3b5ece42423cb35326abe034ffd2078b6bc97ba613919",
+      "start": 4782,
+      "end": 4897,
+      "line": 54,
+      "keyStart": 4802,
+      "keyEnd": 4836,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4838,
+      "legacyEnd": 4896,
+      "sourceHash": "fd1dea91b74234004a8b25b495e84b972239e3de1b3c326d8130b5b42fb63481",
+      "diagnosticSourceHash": "fd1dea91b74234004a8b25b495e84b972239e3de1b3c326d8130b5b42fb63481",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_fd1dea91b74234004a8b25b4"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "fileHash": "b62082dc67eaae2b50c3b5ece42423cb35326abe034ffd2078b6bc97ba613919",
+      "start": 4903,
+      "end": 5013,
+      "line": 55,
+      "keyStart": 4923,
+      "keyEnd": 4957,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4959,
+      "legacyEnd": 5012,
+      "sourceHash": "155a2cfab0e8738589a959f7b5c1c527eba937d6aacdf5e41b2b8f92b4f7db40",
+      "diagnosticSourceHash": "155a2cfab0e8738589a959f7b5c1c527eba937d6aacdf5e41b2b8f92b4f7db40",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_155a2cfab0e8738589a959f7"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "fileHash": "b62082dc67eaae2b50c3b5ece42423cb35326abe034ffd2078b6bc97ba613919",
+      "start": 5019,
+      "end": 5167,
+      "line": 56,
+      "keyStart": 5039,
+      "keyEnd": 5073,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5075,
+      "legacyEnd": 5166,
+      "sourceHash": "7b4cb1a8675d455dd6f9cb51ee5618a33618321abda81d9a31b2f666205dd767",
+      "diagnosticSourceHash": "7b4cb1a8675d455dd6f9cb51ee5618a33618321abda81d9a31b2f666205dd767",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_7b4cb1a8675d455dd6f9cb51"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "fileHash": "b62082dc67eaae2b50c3b5ece42423cb35326abe034ffd2078b6bc97ba613919",
+      "start": 5173,
+      "end": 5367,
+      "line": 57,
+      "keyStart": 5193,
+      "keyEnd": 5227,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5229,
+      "legacyEnd": 5366,
+      "sourceHash": "449c10f283537797a2515f748f0728fb52ac1f27887b7a9236311473353f31b7",
+      "diagnosticSourceHash": "449c10f283537797a2515f748f0728fb52ac1f27887b7a9236311473353f31b7",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_449c10f283537797a2515f74"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "fileHash": "b62082dc67eaae2b50c3b5ece42423cb35326abe034ffd2078b6bc97ba613919",
+      "start": 5373,
+      "end": 5497,
+      "line": 58,
+      "keyStart": 5393,
+      "keyEnd": 5427,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5429,
+      "legacyEnd": 5496,
+      "sourceHash": "8155e68bea339be8a0d94a5f02dc0e22b20df31a388ef7670418383680a1a2c6",
+      "diagnosticSourceHash": "8155e68bea339be8a0d94a5f02dc0e22b20df31a388ef7670418383680a1a2c6",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_8155e68bea339be8a0d94a5f"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "fileHash": "b62082dc67eaae2b50c3b5ece42423cb35326abe034ffd2078b6bc97ba613919",
+      "start": 5503,
+      "end": 5628,
+      "line": 59,
+      "keyStart": 5523,
+      "keyEnd": 5557,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5559,
+      "legacyEnd": 5627,
+      "sourceHash": "53b77ed66b7ddc75b5f97576f357e92b81f670b155a11b5ea51736c1a116af87",
+      "diagnosticSourceHash": "53b77ed66b7ddc75b5f97576f357e92b81f670b155a11b5ea51736c1a116af87",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_53b77ed66b7ddc75b5f97576"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "fileHash": "b62082dc67eaae2b50c3b5ece42423cb35326abe034ffd2078b6bc97ba613919",
+      "start": 5673,
+      "end": 5777,
+      "line": 60,
+      "keyStart": 5693,
+      "keyEnd": 5727,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5729,
+      "legacyEnd": 5761,
+      "sourceHash": "096dd6f2baf69ddba1cb70e08f6bf8ef59dd2efa599acb7d36f7e2970f06d52e",
+      "diagnosticSourceHash": "096dd6f2baf69ddba1cb70e08f6bf8ef59dd2efa599acb7d36f7e2970f06d52e",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_096dd6f2baf69ddba1cb70e0"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-selection-evidence.ts",
+      "fileHash": "1fc1df2c55c018a813956ec011beaa94ecadbdf9ee7609a8dc6e5153d4fa0276",
+      "start": 2273,
+      "end": 2366,
+      "line": 30,
+      "keyStart": 2309,
+      "keyEnd": 2343,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-parts",
+      "binding": "bound-table-lookup",
+      "sourceHash": "8a92f34c4b8c9734f94893cb43b6892640bff645ce5f7124a0ad887aaccf2f81",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_8a92f34c4b8c9734f94893cb"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "fileHash": "d748a11a832307816604da251cd338ec124b92b5a62a21b65998be329509dfaf",
+      "start": 2692,
+      "end": 2786,
+      "line": 37,
+      "keyStart": 2712,
+      "keyEnd": 2746,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2748,
+      "legacyEnd": 2785,
+      "sourceHash": "11699a54518360d201fbae6a19f12f1aac1b908f1535d652f8b994041397e10a",
+      "diagnosticSourceHash": "11699a54518360d201fbae6a19f12f1aac1b908f1535d652f8b994041397e10a",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_11699a54518360d201fbae6a"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "fileHash": "d748a11a832307816604da251cd338ec124b92b5a62a21b65998be329509dfaf",
+      "start": 2792,
+      "end": 3004,
+      "line": 38,
+      "keyStart": 2812,
+      "keyEnd": 2846,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 2848,
+      "legacyEnd": 3003,
+      "sourceHash": "1ed87bc132da4f3c7b04acce6febcbd58398ecc14801fc1eb851d8fbde3dc32a",
+      "diagnosticSourceHash": "1ed87bc132da4f3c7b04acce6febcbd58398ecc14801fc1eb851d8fbde3dc32a",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_1ed87bc132da4f3c7b04acce"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "fileHash": "d748a11a832307816604da251cd338ec124b92b5a62a21b65998be329509dfaf",
+      "start": 3010,
+      "end": 3119,
+      "line": 39,
+      "keyStart": 3030,
+      "keyEnd": 3064,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3066,
+      "legacyEnd": 3118,
+      "sourceHash": "47743e211ff9cd3f169f09e38ba5f2da281287be3cca7dcc32bcd604b52997be",
+      "diagnosticSourceHash": "47743e211ff9cd3f169f09e38ba5f2da281287be3cca7dcc32bcd604b52997be",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_47743e211ff9cd3f169f09e3"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "fileHash": "d748a11a832307816604da251cd338ec124b92b5a62a21b65998be329509dfaf",
+      "start": 3125,
+      "end": 3262,
+      "line": 40,
+      "keyStart": 3145,
+      "keyEnd": 3179,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3181,
+      "legacyEnd": 3261,
+      "sourceHash": "a4b8ae4c782446e47693a1b0ed5cc3b2e226e386285f45275c2b135371bdb501",
+      "diagnosticSourceHash": "a4b8ae4c782446e47693a1b0ed5cc3b2e226e386285f45275c2b135371bdb501",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_a4b8ae4c782446e47693a1b0"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "fileHash": "d748a11a832307816604da251cd338ec124b92b5a62a21b65998be329509dfaf",
+      "start": 3268,
+      "end": 3386,
+      "line": 41,
+      "keyStart": 3288,
+      "keyEnd": 3322,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3324,
+      "legacyEnd": 3385,
+      "sourceHash": "123f440195e3a453d31e2c5d884583f488c736dac9f4c00d6b7159138dcd830d",
+      "diagnosticSourceHash": "123f440195e3a453d31e2c5d884583f488c736dac9f4c00d6b7159138dcd830d",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_123f440195e3a453d31e2c5d"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "fileHash": "d748a11a832307816604da251cd338ec124b92b5a62a21b65998be329509dfaf",
+      "start": 3392,
+      "end": 3511,
+      "line": 42,
+      "keyStart": 3412,
+      "keyEnd": 3446,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3448,
+      "legacyEnd": 3510,
+      "sourceHash": "0302ebfe61d906aeb80f5993ab64b9174807a8c67c0c5eec48723f98707d97b7",
+      "diagnosticSourceHash": "0302ebfe61d906aeb80f5993ab64b9174807a8c67c0c5eec48723f98707d97b7",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_0302ebfe61d906aeb80f5993"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-input.ts",
+      "fileHash": "0ccc42799d9960b27e26ca11a744aac3dc1bac7775de73f3a31d9ec1adf2fac2",
+      "start": 6050,
+      "end": 6134,
+      "line": 77,
+      "keyStart": 6070,
+      "keyEnd": 6104,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6106,
+      "legacyEnd": 6133,
+      "sourceHash": "ed6b5262faa7e420a3e1df45aec0413fa87e60346dcdde1efc3c3c9b628d239b",
+      "diagnosticSourceHash": "ed6b5262faa7e420a3e1df45aec0413fa87e60346dcdde1efc3c3c9b628d239b",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_ed6b5262faa7e420a3e1df45"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-input.ts",
+      "fileHash": "0ccc42799d9960b27e26ca11a744aac3dc1bac7775de73f3a31d9ec1adf2fac2",
+      "start": 33986,
+      "end": 34067,
+      "line": 346,
+      "keyStart": 34006,
+      "keyEnd": 34040,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 34042,
+      "legacyEnd": 34066,
+      "sourceHash": "2d44f4c78af2b83f6342ce6bdff6047d672b6b5812979c7413b5003f038e6384",
+      "diagnosticSourceHash": "2d44f4c78af2b83f6342ce6bdff6047d672b6b5812979c7413b5003f038e6384",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_2d44f4c78af2b83f6342ce6b"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-input.ts",
+      "fileHash": "0ccc42799d9960b27e26ca11a744aac3dc1bac7775de73f3a31d9ec1adf2fac2",
+      "start": 34105,
+      "end": 34182,
+      "line": 346,
+      "keyStart": 34125,
+      "keyEnd": 34159,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 34161,
+      "legacyEnd": 34181,
+      "sourceHash": "dcd2ef61aca37954f9bfdea5dfb439d6e8b9afc37be794ec6dae243afc9d124b",
+      "diagnosticSourceHash": "dcd2ef61aca37954f9bfdea5dfb439d6e8b9afc37be794ec6dae243afc9d124b",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_dcd2ef61aca37954f9bfdea5"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-input.ts",
+      "fileHash": "0ccc42799d9960b27e26ca11a744aac3dc1bac7775de73f3a31d9ec1adf2fac2",
+      "start": 34213,
+      "end": 34290,
+      "line": 346,
+      "keyStart": 34233,
+      "keyEnd": 34267,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 34269,
+      "legacyEnd": 34289,
+      "sourceHash": "8270d563abffb91f80450bd802478b41ec287a661d47f7e7d9dae29c530f443f",
+      "diagnosticSourceHash": "8270d563abffb91f80450bd802478b41ec287a661d47f7e7d9dae29c530f443f",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_8270d563abffb91f80450bd8"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-input.ts",
+      "fileHash": "0ccc42799d9960b27e26ca11a744aac3dc1bac7775de73f3a31d9ec1adf2fac2",
+      "start": 34322,
+      "end": 34401,
+      "line": 346,
+      "keyStart": 34342,
+      "keyEnd": 34376,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 34378,
+      "legacyEnd": 34400,
+      "sourceHash": "7ae213a21ce24267680334fac9c41316f7f1b98643cf545ed1cea78717e7ed47",
+      "diagnosticSourceHash": "7ae213a21ce24267680334fac9c41316f7f1b98643cf545ed1cea78717e7ed47",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_7ae213a21ce24267680334fa"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-input.ts",
+      "fileHash": "0ccc42799d9960b27e26ca11a744aac3dc1bac7775de73f3a31d9ec1adf2fac2",
+      "start": 34420,
+      "end": 34495,
+      "line": 346,
+      "keyStart": 34440,
+      "keyEnd": 34474,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 34476,
+      "legacyEnd": 34494,
+      "sourceHash": "947d91b0ff80d8ee02ec241c87690ab42cd9663a59f32dad60c1e074655236c3",
+      "diagnosticSourceHash": "947d91b0ff80d8ee02ec241c87690ab42cd9663a59f32dad60c1e074655236c3",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_947d91b0ff80d8ee02ec241c"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-input.ts",
+      "fileHash": "0ccc42799d9960b27e26ca11a744aac3dc1bac7775de73f3a31d9ec1adf2fac2",
+      "start": 34531,
+      "end": 34615,
+      "line": 346,
+      "keyStart": 34551,
+      "keyEnd": 34585,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 34587,
+      "legacyEnd": 34614,
+      "sourceHash": "2df4fd54020ea8852479fddd81958f5e42616e34210735170aa48d6700e8cc2d",
+      "diagnosticSourceHash": "2df4fd54020ea8852479fddd81958f5e42616e34210735170aa48d6700e8cc2d",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_2df4fd54020ea8852479fddd"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-input.ts",
+      "fileHash": "0ccc42799d9960b27e26ca11a744aac3dc1bac7775de73f3a31d9ec1adf2fac2",
+      "start": 34618,
+      "end": 34691,
+      "line": 346,
+      "keyStart": 34638,
+      "keyEnd": 34672,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 34674,
+      "legacyEnd": 34690,
+      "sourceHash": "1bc95a8c34a57a859e328910a5256476970713db18f37f51535bc87f5c8506ff",
+      "diagnosticSourceHash": "1bc95a8c34a57a859e328910a5256476970713db18f37f51535bc87f5c8506ff",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_1bc95a8c34a57a859e328910"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "fileHash": "4eccdeb5f969cfc4efa2945606f5162049d95bcc9e986fa37b25d245450f0291",
+      "start": 443,
+      "end": 559,
+      "line": 7,
+      "keyStart": 463,
+      "keyEnd": 497,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 499,
+      "legacyEnd": 558,
+      "sourceHash": "78674f340537d4476ed30cd22a7bbdf961a6f5e0ee4262904ec5ab4fa07d2675",
+      "diagnosticSourceHash": "78674f340537d4476ed30cd22a7bbdf961a6f5e0ee4262904ec5ab4fa07d2675",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_78674f340537d4476ed30cd2"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "fileHash": "4eccdeb5f969cfc4efa2945606f5162049d95bcc9e986fa37b25d245450f0291",
+      "start": 565,
+      "end": 730,
+      "line": 8,
+      "keyStart": 585,
+      "keyEnd": 619,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 621,
+      "legacyEnd": 729,
+      "sourceHash": "fa2e323ffca5348326a6afd928479040cefbe7a2eb1db5fd8bf54ed58f89d3da",
+      "diagnosticSourceHash": "fa2e323ffca5348326a6afd928479040cefbe7a2eb1db5fd8bf54ed58f89d3da",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_fa2e323ffca5348326a6afd9"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "fileHash": "4eccdeb5f969cfc4efa2945606f5162049d95bcc9e986fa37b25d245450f0291",
+      "start": 736,
+      "end": 846,
+      "line": 9,
+      "keyStart": 756,
+      "keyEnd": 790,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 792,
+      "legacyEnd": 845,
+      "sourceHash": "3b07eeef2e26819bdc95a80668b3049d6166cb6e0eb6fe855e8bc846aee37bed",
+      "diagnosticSourceHash": "3b07eeef2e26819bdc95a80668b3049d6166cb6e0eb6fe855e8bc846aee37bed",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_3b07eeef2e26819bdc95a806"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "fileHash": "4eccdeb5f969cfc4efa2945606f5162049d95bcc9e986fa37b25d245450f0291",
+      "start": 852,
+      "end": 959,
+      "line": 10,
+      "keyStart": 872,
+      "keyEnd": 906,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 908,
+      "legacyEnd": 958,
+      "sourceHash": "a90538cda7559489affc732ddc163a3e28096108bc4c9223aa8e47216ed21a18",
+      "diagnosticSourceHash": "a90538cda7559489affc732ddc163a3e28096108bc4c9223aa8e47216ed21a18",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_a90538cda7559489affc732d"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "fileHash": "4eccdeb5f969cfc4efa2945606f5162049d95bcc9e986fa37b25d245450f0291",
+      "start": 965,
+      "end": 1083,
+      "line": 11,
+      "keyStart": 985,
+      "keyEnd": 1019,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1021,
+      "legacyEnd": 1082,
+      "sourceHash": "257d0149a12c6b47b66b486d2e0e2f0663bed3f1b4f08ef86c3c2172876f3260",
+      "diagnosticSourceHash": "257d0149a12c6b47b66b486d2e0e2f0663bed3f1b4f08ef86c3c2172876f3260",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_257d0149a12c6b47b66b486d"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "fileHash": "4eccdeb5f969cfc4efa2945606f5162049d95bcc9e986fa37b25d245450f0291",
+      "start": 1128,
+      "end": 1223,
+      "line": 12,
+      "keyStart": 1148,
+      "keyEnd": 1182,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 1184,
+      "legacyEnd": 1208,
+      "sourceHash": "85338df34852166e25b6fbac81bd4e45bb50e911ff3fcf1c8ca98dab5a21f17b",
+      "diagnosticSourceHash": "85338df34852166e25b6fbac81bd4e45bb50e911ff3fcf1c8ca98dab5a21f17b",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_85338df34852166e25b6fbac"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 1411,
+      "end": 1483,
+      "line": 19,
+      "keyStart": 1448,
+      "keyEnd": 1482,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "sourceHash": "68b54c43780a4ec08bec53082b2384d4494a76349e0d829275e6ac751843c459",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_68b54c43780a4ec08bec5308"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 1565,
+      "end": 1637,
+      "line": 21,
+      "keyStart": 1602,
+      "keyEnd": 1636,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "sourceHash": "27d783f07180b0b2a910268a4f0b7b525b18060263fe85b67de0dd2adfcb6a11",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_27d783f07180b0b2a910268a"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 3008,
+      "end": 3146,
+      "line": 36,
+      "keyStart": 3028,
+      "keyEnd": 3062,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3064,
+      "legacyEnd": 3145,
+      "sourceHash": "3c55da88080e863eae933d9ff0dffee0eaa41de1c1dc98b5e68d45f1039e7412",
+      "diagnosticSourceHash": "3c55da88080e863eae933d9ff0dffee0eaa41de1c1dc98b5e68d45f1039e7412",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_3c55da88080e863eae933d9f"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 3152,
+      "end": 3311,
+      "line": 37,
+      "keyStart": 3172,
+      "keyEnd": 3206,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3208,
+      "legacyEnd": 3310,
+      "sourceHash": "70b17ff07bef5b525cd5ecb5264adbaa81f214805a887b0f413746495afbbcd2",
+      "diagnosticSourceHash": "70b17ff07bef5b525cd5ecb5264adbaa81f214805a887b0f413746495afbbcd2",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_70b17ff07bef5b525cd5ecb5"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 3317,
+      "end": 3426,
+      "line": 38,
+      "keyStart": 3337,
+      "keyEnd": 3371,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3373,
+      "legacyEnd": 3425,
+      "sourceHash": "52708dd233116ab9cc9569ca64554530abd602ac592462d5a93f2a738ee92756",
+      "diagnosticSourceHash": "52708dd233116ab9cc9569ca64554530abd602ac592462d5a93f2a738ee92756",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_52708dd233116ab9cc9569ca"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 3432,
+      "end": 3550,
+      "line": 39,
+      "keyStart": 3452,
+      "keyEnd": 3486,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3488,
+      "legacyEnd": 3549,
+      "sourceHash": "1395119d26b2e2b5b4c534d6c87db32030b788aed8e008ec58941682557ddbc0",
+      "diagnosticSourceHash": "1395119d26b2e2b5b4c534d6c87db32030b788aed8e008ec58941682557ddbc0",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_1395119d26b2e2b5b4c534d6"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 3556,
+      "end": 3665,
+      "line": 40,
+      "keyStart": 3576,
+      "keyEnd": 3610,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3612,
+      "legacyEnd": 3664,
+      "sourceHash": "e521bb67b5128a6ccc9c9543aea831bdcaf08110b902a00506d5a4be456ad04c",
+      "diagnosticSourceHash": "e521bb67b5128a6ccc9c9543aea831bdcaf08110b902a00506d5a4be456ad04c",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_e521bb67b5128a6ccc9c9543"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 3718,
+      "end": 3821,
+      "line": 42,
+      "keyStart": 3738,
+      "keyEnd": 3772,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3774,
+      "legacyEnd": 3820,
+      "sourceHash": "3b4086912c47c08b6a69367f52fdde399f4ee7d3700cab063c7319330e1089c6",
+      "diagnosticSourceHash": "3b4086912c47c08b6a69367f52fdde399f4ee7d3700cab063c7319330e1089c6",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_3b4086912c47c08b6a69367f"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 3827,
+      "end": 3981,
+      "line": 43,
+      "keyStart": 3847,
+      "keyEnd": 3881,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3883,
+      "legacyEnd": 3980,
+      "sourceHash": "e10883c4a9f4fd075508eef7f0e4c63a246ba6adbf28d4ca0fd69f9c20059904",
+      "diagnosticSourceHash": "e10883c4a9f4fd075508eef7f0e4c63a246ba6adbf28d4ca0fd69f9c20059904",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_e10883c4a9f4fd075508eef7"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 3987,
+      "end": 4107,
+      "line": 44,
+      "keyStart": 4007,
+      "keyEnd": 4041,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4043,
+      "legacyEnd": 4106,
+      "sourceHash": "f8cd2be6a74156cb9c40f086bb80a3624e9bb65715554a1f913f84d61a98671a",
+      "diagnosticSourceHash": "f8cd2be6a74156cb9c40f086bb80a3624e9bb65715554a1f913f84d61a98671a",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_f8cd2be6a74156cb9c40f086"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 4113,
+      "end": 4222,
+      "line": 45,
+      "keyStart": 4133,
+      "keyEnd": 4167,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4169,
+      "legacyEnd": 4221,
+      "sourceHash": "772b1aea9c15dcb0ac5c1fed4776a996efc1387b079e0ec8b0a56eea67ceecb8",
+      "diagnosticSourceHash": "772b1aea9c15dcb0ac5c1fed4776a996efc1387b079e0ec8b0a56eea67ceecb8",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_772b1aea9c15dcb0ac5c1fed"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 4308,
+      "end": 4471,
+      "line": 46,
+      "keyStart": 4328,
+      "keyEnd": 4362,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4364,
+      "legacyEnd": 4470,
+      "sourceHash": "8a522b06516078778c2230401b2e26d2b7c2a201dcc9903307418b6e98a170dd",
+      "diagnosticSourceHash": "8a522b06516078778c2230401b2e26d2b7c2a201dcc9903307418b6e98a170dd",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_8a522b06516078778c223040"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 4484,
+      "end": 4627,
+      "line": 47,
+      "keyStart": 4504,
+      "keyEnd": 4538,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4540,
+      "legacyEnd": 4586,
+      "sourceHash": "b808930cecaf1595822baad5721bc66b4c8c6c875746bd38cb01def92aefd2da",
+      "diagnosticSourceHash": "b808930cecaf1595822baad5721bc66b4c8c6c875746bd38cb01def92aefd2da",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_b808930cecaf1595822baad5"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 4681,
+      "end": 4781,
+      "line": 49,
+      "keyStart": 4701,
+      "keyEnd": 4735,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4737,
+      "legacyEnd": 4780,
+      "sourceHash": "903793c4bbd7e35bb6c60378ffc844d8740d183911e229ecc621524308ee095c",
+      "diagnosticSourceHash": "903793c4bbd7e35bb6c60378ffc844d8740d183911e229ecc621524308ee095c",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_903793c4bbd7e35bb6c60378"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 4837,
+      "end": 5065,
+      "line": 50,
+      "keyStart": 4857,
+      "keyEnd": 4891,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4893,
+      "legacyEnd": 5064,
+      "sourceHash": "1ee0bbec7592f89a55046c37a6f2b9f518c633853219ddf6d884d437808370c8",
+      "diagnosticSourceHash": "1ee0bbec7592f89a55046c37a6f2b9f518c633853219ddf6d884d437808370c8",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_1ee0bbec7592f89a55046c37"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 5078,
+      "end": 5183,
+      "line": 51,
+      "keyStart": 5098,
+      "keyEnd": 5132,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5134,
+      "legacyEnd": 5182,
+      "sourceHash": "22bbc50fdb12ee40d04f12ad08bbc8bb559612c84f0ef7432665d941fdb07281",
+      "diagnosticSourceHash": "22bbc50fdb12ee40d04f12ad08bbc8bb559612c84f0ef7432665d941fdb07281",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_22bbc50fdb12ee40d04f12ad"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 5269,
+      "end": 5405,
+      "line": 52,
+      "keyStart": 5289,
+      "keyEnd": 5323,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5325,
+      "legacyEnd": 5404,
+      "sourceHash": "470c300038b79c170f19c10e3759b4ca8027e9bd863841a9d5993375c958cf1a",
+      "diagnosticSourceHash": "470c300038b79c170f19c10e3759b4ca8027e9bd863841a9d5993375c958cf1a",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_470c300038b79c170f19c10e"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 5418,
+      "end": 5519,
+      "line": 53,
+      "keyStart": 5438,
+      "keyEnd": 5472,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5474,
+      "legacyEnd": 5518,
+      "sourceHash": "79b0365523bd9fb7d9c3e48137d689e2a2ec0c655e74ce8b3958d5000d27b520",
+      "diagnosticSourceHash": "79b0365523bd9fb7d9c3e48137d689e2a2ec0c655e74ce8b3958d5000d27b520",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_79b0365523bd9fb7d9c3e481"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 5606,
+      "end": 5818,
+      "line": 55,
+      "keyStart": 5626,
+      "keyEnd": 5660,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5662,
+      "legacyEnd": 5817,
+      "sourceHash": "7ab78cfe8fdb63c39c3de2d866a340bfe4f40b50ecfd504a3846a4908ef547fc",
+      "diagnosticSourceHash": "7ab78cfe8fdb63c39c3de2d866a340bfe4f40b50ecfd504a3846a4908ef547fc",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_7ab78cfe8fdb63c39c3de2d8"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 5827,
+      "end": 5994,
+      "line": 56,
+      "keyStart": 5847,
+      "keyEnd": 5881,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5883,
+      "legacyEnd": 5993,
+      "sourceHash": "17939cc55ce25773c82ec7117f5d91f6b17351cc92e98e96a163f3273b436440",
+      "diagnosticSourceHash": "17939cc55ce25773c82ec7117f5d91f6b17351cc92e98e96a163f3273b436440",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_17939cc55ce25773c82ec711"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 6000,
+      "end": 6110,
+      "line": 57,
+      "keyStart": 6020,
+      "keyEnd": 6054,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6056,
+      "legacyEnd": 6109,
+      "sourceHash": "47070aab06886cac07d159232871c6e029da02128b816e695ed91ab8f708a278",
+      "diagnosticSourceHash": "47070aab06886cac07d159232871c6e029da02128b816e695ed91ab8f708a278",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_47070aab06886cac07d15923"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 6166,
+      "end": 6284,
+      "line": 59,
+      "keyStart": 6186,
+      "keyEnd": 6220,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6222,
+      "legacyEnd": 6283,
+      "sourceHash": "931e9edcfd14aeb5a8be9628af2771f9ada7a9ff23c73a7e9cd12ffbbe705ca6",
+      "diagnosticSourceHash": "931e9edcfd14aeb5a8be9628af2771f9ada7a9ff23c73a7e9cd12ffbbe705ca6",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_931e9edcfd14aeb5a8be9628"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 6290,
+      "end": 6446,
+      "line": 60,
+      "keyStart": 6310,
+      "keyEnd": 6344,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6346,
+      "legacyEnd": 6445,
+      "sourceHash": "bd104bdebf21c903bf5dd183c1e620ff5ba5d25201796c0d1563556472860755",
+      "diagnosticSourceHash": "bd104bdebf21c903bf5dd183c1e620ff5ba5d25201796c0d1563556472860755",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_bd104bdebf21c903bf5dd183"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 6490,
+      "end": 6600,
+      "line": 61,
+      "keyStart": 6510,
+      "keyEnd": 6544,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6546,
+      "legacyEnd": 6599,
+      "sourceHash": "8919c3e09b4a8221cb3f8130fece415cd3d28522fb22d9106c6e954f12d8b3c8",
+      "diagnosticSourceHash": "8919c3e09b4a8221cb3f8130fece415cd3d28522fb22d9106c6e954f12d8b3c8",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_8919c3e09b4a8221cb3f8130"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 6613,
+      "end": 6717,
+      "line": 62,
+      "keyStart": 6633,
+      "keyEnd": 6667,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6669,
+      "legacyEnd": 6716,
+      "sourceHash": "13141ef53213dd61fb0c17698974374c2cc8f29fbd8ac94411f75064c05d75df",
+      "diagnosticSourceHash": "13141ef53213dd61fb0c17698974374c2cc8f29fbd8ac94411f75064c05d75df",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_13141ef53213dd61fb0c1769"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 6775,
+      "end": 6879,
+      "line": 64,
+      "keyStart": 6795,
+      "keyEnd": 6829,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6831,
+      "legacyEnd": 6878,
+      "sourceHash": "e2be3f3a8a42b5d1e342a6f19e03366e012729f6a50242c5ff217d72d382c842",
+      "diagnosticSourceHash": "e2be3f3a8a42b5d1e342a6f19e03366e012729f6a50242c5ff217d72d382c842",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_e2be3f3a8a42b5d1e342a6f1"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 6916,
+      "end": 7040,
+      "line": 65,
+      "keyStart": 6936,
+      "keyEnd": 6970,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6972,
+      "legacyEnd": 7039,
+      "sourceHash": "92d915d35f9cdcbc79b3f77da2de6a5f0ab18c90a0cc1c477d2a6e7ea29a80cd",
+      "diagnosticSourceHash": "92d915d35f9cdcbc79b3f77da2de6a5f0ab18c90a0cc1c477d2a6e7ea29a80cd",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_92d915d35f9cdcbc79b3f77d"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 7053,
+      "end": 7160,
+      "line": 66,
+      "keyStart": 7073,
+      "keyEnd": 7107,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7109,
+      "legacyEnd": 7159,
+      "sourceHash": "66666d9de28b7e763f3398ff5afd94d3e7aa531de3e56b7e12b592b0b0f6109c",
+      "diagnosticSourceHash": "66666d9de28b7e763f3398ff5afd94d3e7aa531de3e56b7e12b592b0b0f6109c",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_66666d9de28b7e763f3398ff"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 7166,
+      "end": 7488,
+      "line": 67,
+      "keyStart": 7186,
+      "keyEnd": 7220,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7222,
+      "legacyEnd": 7487,
+      "sourceHash": "13a29aef2808c61b3d59eff1a84c5e9cb54176c2edc9bb82b4cb191e62b50c7b",
+      "diagnosticSourceHash": "13a29aef2808c61b3d59eff1a84c5e9cb54176c2edc9bb82b4cb191e62b50c7b",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_13a29aef2808c61b3d59eff1"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 7494,
+      "end": 7608,
+      "line": 68,
+      "keyStart": 7514,
+      "keyEnd": 7548,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7550,
+      "legacyEnd": 7607,
+      "sourceHash": "7404a4ab53aa4555ef39e49937bbbdd11ced5ea699844db192140f1754c9b68b",
+      "diagnosticSourceHash": "7404a4ab53aa4555ef39e49937bbbdd11ced5ea699844db192140f1754c9b68b",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_7404a4ab53aa4555ef39e499"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 7633,
+      "end": 7726,
+      "line": 70,
+      "keyStart": 7653,
+      "keyEnd": 7687,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7689,
+      "legacyEnd": 7725,
+      "sourceHash": "8812ad821d6b7623896c6fdd2c01e90dc568131e4841529aa9123d0d208358ef",
+      "diagnosticSourceHash": "8812ad821d6b7623896c6fdd2c01e90dc568131e4841529aa9123d0d208358ef",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_8812ad821d6b7623896c6fdd"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 7732,
+      "end": 7829,
+      "line": 71,
+      "keyStart": 7752,
+      "keyEnd": 7786,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7788,
+      "legacyEnd": 7828,
+      "sourceHash": "29722d91875e9a1f00d0a0bfdaa309df89d137fac27a9ff2bb6b97de6da6d7dd",
+      "diagnosticSourceHash": "29722d91875e9a1f00d0a0bfdaa309df89d137fac27a9ff2bb6b97de6da6d7dd",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_29722d91875e9a1f00d0a0bf"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 7835,
+      "end": 7930,
+      "line": 72,
+      "keyStart": 7855,
+      "keyEnd": 7889,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7891,
+      "legacyEnd": 7929,
+      "sourceHash": "80d3bbcb15d2c8a1388256d9200a1e6a8438c0d3026a9652e62e3f829de7b31f",
+      "diagnosticSourceHash": "80d3bbcb15d2c8a1388256d9200a1e6a8438c0d3026a9652e62e3f829de7b31f",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_80d3bbcb15d2c8a1388256d9"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 7936,
+      "end": 8052,
+      "line": 73,
+      "keyStart": 7956,
+      "keyEnd": 7990,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7992,
+      "legacyEnd": 8051,
+      "sourceHash": "bfff6500cd6a8668ed9e7219ce7ecfd8987e3dda9e8a9ecfc5dc9e18bf31c991",
+      "diagnosticSourceHash": "bfff6500cd6a8668ed9e7219ce7ecfd8987e3dda9e8a9ecfc5dc9e18bf31c991",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_bfff6500cd6a8668ed9e7219"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 8135,
+      "end": 8308,
+      "line": 74,
+      "keyStart": 8155,
+      "keyEnd": 8189,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8191,
+      "legacyEnd": 8307,
+      "sourceHash": "924f9803b81f7eb6da7999bce951afa3e67def395aa238446bf1047c5f01bea3",
+      "diagnosticSourceHash": "924f9803b81f7eb6da7999bce951afa3e67def395aa238446bf1047c5f01bea3",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_924f9803b81f7eb6da7999bc"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 8321,
+      "end": 8518,
+      "line": 75,
+      "keyStart": 8341,
+      "keyEnd": 8375,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8377,
+      "legacyEnd": 8517,
+      "sourceHash": "e31aab37c04b2d9d2a5f8ac8e9afc1b9c9969cf9c3d3174a07cd17ff3696743b",
+      "diagnosticSourceHash": "e31aab37c04b2d9d2a5f8ac8e9afc1b9c9969cf9c3d3174a07cd17ff3696743b",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_e31aab37c04b2d9d2a5f8ac8"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 8524,
+      "end": 8622,
+      "line": 76,
+      "keyStart": 8544,
+      "keyEnd": 8578,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8580,
+      "legacyEnd": 8621,
+      "sourceHash": "099a0332e2e7dc4f38d2ee38ffbb88349656ffaa70dab0d8c0a83f464f19adba",
+      "diagnosticSourceHash": "099a0332e2e7dc4f38d2ee38ffbb88349656ffaa70dab0d8c0a83f464f19adba",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_099a0332e2e7dc4f38d2ee38"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 8705,
+      "end": 8890,
+      "line": 77,
+      "keyStart": 8725,
+      "keyEnd": 8759,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8761,
+      "legacyEnd": 8889,
+      "sourceHash": "b37da4fe794de2150481bfc70dcdbbf5a7b03b607cbb5f98b430ae12e1aefd74",
+      "diagnosticSourceHash": "b37da4fe794de2150481bfc70dcdbbf5a7b03b607cbb5f98b430ae12e1aefd74",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_b37da4fe794de2150481bfc7"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 8903,
+      "end": 9146,
+      "line": 78,
+      "keyStart": 8923,
+      "keyEnd": 8957,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8959,
+      "legacyEnd": 9145,
+      "sourceHash": "dc9272c1c5e42d37035c94f042a62bfb9ddd07497f17a7c0bcde201b2feb1724",
+      "diagnosticSourceHash": "dc9272c1c5e42d37035c94f042a62bfb9ddd07497f17a7c0bcde201b2feb1724",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_dc9272c1c5e42d37035c94f0"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "fileHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "start": 9191,
+      "end": 9337,
+      "line": 79,
+      "keyStart": 9211,
+      "keyEnd": 9245,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9247,
+      "legacyEnd": 9300,
+      "sourceHash": "8a92f34c4b8c9734f94893cb43b6892640bff645ce5f7124a0ad887aaccf2f81",
+      "diagnosticSourceHash": "8a92f34c4b8c9734f94893cb43b6892640bff645ce5f7124a0ad887aaccf2f81",
+      "references": [
+        [
+          "domain:project-source",
+          "/source_8a92f34c4b8c9734f94893cb"
+        ]
+      ],
+      "reusedExistingTranslation": true
+    }
+  ],
+  "sourceOrigins": [
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 29,
+      "key": "/source_9dc087295b198224d4995e19",
+      "textHash": "9dc087295b198224d4995e19d3025dfb405138f0eb2f7180a5f26f3c7052f867",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 30,
+      "key": "/source_4fce1b3ef7725fa6a2455a7a",
+      "textHash": "fab4eb1bf0c6e96c7364008e55606199132cdb068ce4795b374b0ee521fcd64b",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 31,
+      "key": "/source_8934630f3715bac9a0b79580",
+      "textHash": "8934630f3715bac9a0b79580ce45c48aa2e664f37ac8a1ebd40f3f0eabaf2294",
+      "params": [
+        "p0"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 32,
+      "key": "/source_491341401b9898c38fe506b1",
+      "textHash": "491341401b9898c38fe506b17b13225745e2c00ac6d24465c76ad06ea66a9ada",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 33,
+      "key": "/source_666b2da5336e5be47ac61e4f",
+      "textHash": "666b2da5336e5be47ac61e4f262bc5a1c34970cbbdffcb0f56a347d452be5dc6",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 34,
+      "key": "/source_510a2e14360a2f2debb7119b",
+      "textHash": "510a2e14360a2f2debb7119b9e4e04b0da9cfccadd48f817f51ca7c6638fc100",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 35,
+      "key": "/source_7cc439767578f6c85a3e5238",
+      "textHash": "7cc439767578f6c85a3e5238fc360abd695d4e31aeb5600f24f7f3371a89c468",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 36,
+      "key": "/source_5582ac1513b06b8180c0cc1f",
+      "textHash": "5582ac1513b06b8180c0cc1f6976330ff4be9a6bf9e97a012f938edd0c13618e",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 37,
+      "key": "/source_277c457741c38ef638ce7b0f",
+      "textHash": "277c457741c38ef638ce7b0f549ac9ed9fb5212ed180f448465dd63283dfcb18",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 38,
+      "key": "/source_9b7ffa8c921023df5a43480c",
+      "textHash": "9b7ffa8c921023df5a43480c464697ce5abfd1e68edc1c2957f81ec073cfb51c",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 39,
+      "key": "/source_e9a1e5a3be84d37ed8612ce1",
+      "textHash": "e9a1e5a3be84d37ed8612ce16b23d5ad86341f5e2bde5b9d4057b5e2d6dc91db",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 40,
+      "key": "/source_6064a63839f6fda95fa011b0",
+      "textHash": "6064a63839f6fda95fa011b06f96a94b9326cfa8346cd49807a445f9febbdfea",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 41,
+      "key": "/source_743ccdc26c771d781a9097e3",
+      "textHash": "743ccdc26c771d781a9097e334059a513f66d2e686a3b46236d967035a0335d7",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 42,
+      "key": "/source_7341693d82af01fb6b41c596",
+      "textHash": "7341693d82af01fb6b41c5966f1d957e4270e4cc938475685af677461043222b",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 43,
+      "key": "/source_92dbca35e6860dea3b7f5627",
+      "textHash": "92dbca35e6860dea3b7f562794d0a43c4711f6ef9da76291083b768f1d9cba89",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 44,
+      "key": "/source_1de75abb6970ea06f30d1bbf",
+      "textHash": "1de75abb6970ea06f30d1bbf1df609b147dc3578085535e372154bd41c9bff27",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 47,
+      "key": "/source_0b4ee758a98bd660ede48782",
+      "textHash": "0b4ee758a98bd660ede487824705bae019fc4259338c3a37f652f82ec0811fcd",
+      "params": [
+        "p0"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 50,
+      "key": "/source_532a9981b29b2d2b77bc1caa",
+      "textHash": "532a9981b29b2d2b77bc1caa09a88fd4ba8f9d72a70a1d104c6ef3ce90c016ea",
+      "params": [
+        "p0"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 51,
+      "key": "/source_5791e2b23f1269f2ffb5d0a6",
+      "textHash": "5791e2b23f1269f2ffb5d0a6629348d30633977725c1d8d389e6eb424750fb14",
+      "params": [
+        "p0"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 52,
+      "key": "/source_c27190a5deecb5b241325478",
+      "textHash": "c27190a5deecb5b24132547827acbcbd79372fb25fdec7474bc661783b8c142f",
+      "params": [
+        "p0"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 53,
+      "key": "/source_a3aeaffd8990ddb50c565f2d",
+      "textHash": "a3aeaffd8990ddb50c565f2d8405b4bdb6c669ce7ea17fac19617727ce9f8bd9",
+      "params": [
+        "p0"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-prompt.ts",
+      "line": 54,
+      "key": "/source_1008736635f2b71ce72d41dc",
+      "textHash": "1008736635f2b71ce72d41dc306fd596b4399067c8e86511d9fadee2253f07da",
+      "params": [
+        "p0"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "line": 5,
+      "key": "/source_78674f340537d4476ed30cd2",
+      "textHash": "78674f340537d4476ed30cd22a7bbdf961a6f5e0ee4262904ec5ab4fa07d2675",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "line": 6,
+      "key": "/source_fa2e323ffca5348326a6afd9",
+      "textHash": "fa2e323ffca5348326a6afd928479040cefbe7a2eb1db5fd8bf54ed58f89d3da",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "line": 7,
+      "key": "/source_3b07eeef2e26819bdc95a806",
+      "textHash": "3b07eeef2e26819bdc95a80668b3049d6166cb6e0eb6fe855e8bc846aee37bed",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "line": 8,
+      "key": "/source_a90538cda7559489affc732d",
+      "textHash": "a90538cda7559489affc732ddc163a3e28096108bc4c9223aa8e47216ed21a18",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "line": 9,
+      "key": "/source_257d0149a12c6b47b66b486d",
+      "textHash": "257d0149a12c6b47b66b486d2e0e2f0663bed3f1b4f08ef86c3c2172876f3260",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-public-situation-prompt.ts",
+      "line": 10,
+      "key": "/source_85338df34852166e25b6fbac",
+      "textHash": "85338df34852166e25b6fbac81bd4e45bb50e911ff3fcf1c8ca98dab5a21f17b",
+      "params": [
+        "p0"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "line": 52,
+      "key": "/source_fd1dea91b74234004a8b25b4",
+      "textHash": "fd1dea91b74234004a8b25b495e84b972239e3de1b3c326d8130b5b42fb63481",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "line": 53,
+      "key": "/source_155a2cfab0e8738589a959f7",
+      "textHash": "155a2cfab0e8738589a959f7b5c1c527eba937d6aacdf5e41b2b8f92b4f7db40",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "line": 54,
+      "key": "/source_7b4cb1a8675d455dd6f9cb51",
+      "textHash": "ce78c299b0f541da60af89614adda863f142c8d50645408db8bf771e788621f6",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "line": 55,
+      "key": "/source_449c10f283537797a2515f74",
+      "textHash": "449c10f283537797a2515f748f0728fb52ac1f27887b7a9236311473353f31b7",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "line": 56,
+      "key": "/source_8155e68bea339be8a0d94a5f",
+      "textHash": "8155e68bea339be8a0d94a5f02dc0e22b20df31a388ef7670418383680a1a2c6",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "line": 57,
+      "key": "/source_53b77ed66b7ddc75b5f97576",
+      "textHash": "53b77ed66b7ddc75b5f97576f357e92b81f670b155a11b5ea51736c1a116af87",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+      "line": 58,
+      "key": "/source_096dd6f2baf69ddba1cb70e0",
+      "textHash": "096dd6f2baf69ddba1cb70e08f6bf8ef59dd2efa599acb7d36f7e2970f06d52e",
+      "params": [
+        "p0"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "line": 35,
+      "key": "/source_11699a54518360d201fbae6a",
+      "textHash": "11699a54518360d201fbae6a19f12f1aac1b908f1535d652f8b994041397e10a",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "line": 36,
+      "key": "/source_1ed87bc132da4f3c7b04acce",
+      "textHash": "072f8dfd8afd606e5bd9fece5bde15d0aa886b8e758d57bc22f8aa49b6a0e2b3",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "line": 37,
+      "key": "/source_47743e211ff9cd3f169f09e3",
+      "textHash": "47743e211ff9cd3f169f09e38ba5f2da281287be3cca7dcc32bcd604b52997be",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "line": 38,
+      "key": "/source_a4b8ae4c782446e47693a1b0",
+      "textHash": "a4b8ae4c782446e47693a1b0ed5cc3b2e226e386285f45275c2b135371bdb501",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "line": 39,
+      "key": "/source_123f440195e3a453d31e2c5d",
+      "textHash": "123f440195e3a453d31e2c5d884583f488c736dac9f4c00d6b7159138dcd830d",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "line": 40,
+      "key": "/source_0302ebfe61d906aeb80f5993",
+      "textHash": "0302ebfe61d906aeb80f5993ab64b9174807a8c67c0c5eec48723f98707d97b7",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 70,
+      "key": "/source_ed6b5262faa7e420a3e1df45",
+      "textHash": "ed6b5262faa7e420a3e1df45aec0413fa87e60346dcdde1efc3c3c9b628d239b",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 307,
+      "key": "/source_3c55da88080e863eae933d9f",
+      "textHash": "3c55da88080e863eae933d9ff0dffee0eaa41de1c1dc98b5e68d45f1039e7412",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 308,
+      "key": "/source_70b17ff07bef5b525cd5ecb5",
+      "textHash": "70b17ff07bef5b525cd5ecb5264adbaa81f214805a887b0f413746495afbbcd2",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 309,
+      "key": "/source_52708dd233116ab9cc9569ca",
+      "textHash": "52708dd233116ab9cc9569ca64554530abd602ac592462d5a93f2a738ee92756",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 310,
+      "key": "/source_1395119d26b2e2b5b4c534d6",
+      "textHash": "1395119d26b2e2b5b4c534d6c87db32030b788aed8e008ec58941682557ddbc0",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 311,
+      "key": "/source_e521bb67b5128a6ccc9c9543",
+      "textHash": "e521bb67b5128a6ccc9c9543aea831bdcaf08110b902a00506d5a4be456ad04c",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 313,
+      "key": "/source_3b4086912c47c08b6a69367f",
+      "textHash": "3b4086912c47c08b6a69367f52fdde399f4ee7d3700cab063c7319330e1089c6",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 314,
+      "key": "/source_e10883c4a9f4fd075508eef7",
+      "textHash": "5ccfd3b91c53beb92e6ff5b85c169c2118e9cc3cb332bc65ce50e0c24a22de62",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 315,
+      "key": "/source_f8cd2be6a74156cb9c40f086",
+      "textHash": "f8cd2be6a74156cb9c40f086bb80a3624e9bb65715554a1f913f84d61a98671a",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 316,
+      "key": "/source_772b1aea9c15dcb0ac5c1fed",
+      "textHash": "772b1aea9c15dcb0ac5c1fed4776a996efc1387b079e0ec8b0a56eea67ceecb8",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 317,
+      "key": "/source_8a522b06516078778c223040",
+      "textHash": "8a522b06516078778c2230401b2e26d2b7c2a201dcc9903307418b6e98a170dd",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 318,
+      "key": "/source_b808930cecaf1595822baad5",
+      "textHash": "b808930cecaf1595822baad5721bc66b4c8c6c875746bd38cb01def92aefd2da",
+      "params": [
+        "p0"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 320,
+      "key": "/source_903793c4bbd7e35bb6c60378",
+      "textHash": "903793c4bbd7e35bb6c60378ffc844d8740d183911e229ecc621524308ee095c",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 321,
+      "key": "/source_1ee0bbec7592f89a55046c37",
+      "textHash": "1ee0bbec7592f89a55046c37a6f2b9f518c633853219ddf6d884d437808370c8",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 322,
+      "key": "/source_22bbc50fdb12ee40d04f12ad",
+      "textHash": "22bbc50fdb12ee40d04f12ad08bbc8bb559612c84f0ef7432665d941fdb07281",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 323,
+      "key": "/source_470c300038b79c170f19c10e",
+      "textHash": "470c300038b79c170f19c10e3759b4ca8027e9bd863841a9d5993375c958cf1a",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 324,
+      "key": "/source_79b0365523bd9fb7d9c3e481",
+      "textHash": "79b0365523bd9fb7d9c3e48137d689e2a2ec0c655e74ce8b3958d5000d27b520",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 326,
+      "key": "/source_7ab78cfe8fdb63c39c3de2d8",
+      "textHash": "fa1f508afd55c034f6019e4c73197c9c5f67a4e6d9a1d63840995cb97b51489c",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 327,
+      "key": "/source_17939cc55ce25773c82ec711",
+      "textHash": "42be81acab77782ee68df1e286a9872bb25715902107043b3310331528c643b6",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 328,
+      "key": "/source_47070aab06886cac07d15923",
+      "textHash": "47070aab06886cac07d159232871c6e029da02128b816e695ed91ab8f708a278",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 330,
+      "key": "/source_931e9edcfd14aeb5a8be9628",
+      "textHash": "931e9edcfd14aeb5a8be9628af2771f9ada7a9ff23c73a7e9cd12ffbbe705ca6",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 331,
+      "key": "/source_bd104bdebf21c903bf5dd183",
+      "textHash": "cbc682d7ca6a795b8df0d7aa08118201d981e233aadf54926153f3abbc800986",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 332,
+      "key": "/source_8919c3e09b4a8221cb3f8130",
+      "textHash": "8919c3e09b4a8221cb3f8130fece415cd3d28522fb22d9106c6e954f12d8b3c8",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 333,
+      "key": "/source_13141ef53213dd61fb0c1769",
+      "textHash": "13141ef53213dd61fb0c17698974374c2cc8f29fbd8ac94411f75064c05d75df",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 335,
+      "key": "/source_e2be3f3a8a42b5d1e342a6f1",
+      "textHash": "e2be3f3a8a42b5d1e342a6f19e03366e012729f6a50242c5ff217d72d382c842",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 336,
+      "key": "/source_92d915d35f9cdcbc79b3f77d",
+      "textHash": "92d915d35f9cdcbc79b3f77da2de6a5f0ab18c90a0cc1c477d2a6e7ea29a80cd",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 337,
+      "key": "/source_66666d9de28b7e763f3398ff",
+      "textHash": "66666d9de28b7e763f3398ff5afd94d3e7aa531de3e56b7e12b592b0b0f6109c",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 338,
+      "key": "/source_13a29aef2808c61b3d59eff1",
+      "textHash": "547a1be2dd40601bf2900f50f5a82966fe9de62512afea68ed5d0546dc833fdb",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 339,
+      "key": "/source_7404a4ab53aa4555ef39e499",
+      "textHash": "7404a4ab53aa4555ef39e49937bbbdd11ced5ea699844db192140f1754c9b68b",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 341,
+      "key": "/source_8812ad821d6b7623896c6fdd",
+      "textHash": "8812ad821d6b7623896c6fdd2c01e90dc568131e4841529aa9123d0d208358ef",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 342,
+      "key": "/source_29722d91875e9a1f00d0a0bf",
+      "textHash": "29722d91875e9a1f00d0a0bfdaa309df89d137fac27a9ff2bb6b97de6da6d7dd",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 343,
+      "key": "/source_80d3bbcb15d2c8a1388256d9",
+      "textHash": "80d3bbcb15d2c8a1388256d9200a1e6a8438c0d3026a9652e62e3f829de7b31f",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 344,
+      "key": "/source_bfff6500cd6a8668ed9e7219",
+      "textHash": "bfff6500cd6a8668ed9e7219ce7ecfd8987e3dda9e8a9ecfc5dc9e18bf31c991",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 345,
+      "key": "/source_924f9803b81f7eb6da7999bc",
+      "textHash": "924f9803b81f7eb6da7999bce951afa3e67def395aa238446bf1047c5f01bea3",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 346,
+      "key": "/source_e31aab37c04b2d9d2a5f8ac8",
+      "textHash": "d5f8877f3e324dda1ad3955cc4873e24a42f3334f33a86197a252ce856c5af42",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 347,
+      "key": "/source_099a0332e2e7dc4f38d2ee38",
+      "textHash": "099a0332e2e7dc4f38d2ee38ffbb88349656ffaa70dab0d8c0a83f464f19adba",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 348,
+      "key": "/source_b37da4fe794de2150481bfc7",
+      "textHash": "b37da4fe794de2150481bfc70dcdbbf5a7b03b607cbb5f98b430ae12e1aefd74",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 349,
+      "key": "/source_dc9272c1c5e42d37035c94f0",
+      "textHash": "dc9272c1c5e42d37035c94f042a62bfb9ddd07497f17a7c0bcde201b2feb1724",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 350,
+      "key": "/source_8a92f34c4b8c9734f94893cb",
+      "textHash": "8a92f34c4b8c9734f94893cb43b6892640bff645ce5f7124a0ad887aaccf2f81",
+      "params": [
+        "p0",
+        "p1"
+      ]
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 378,
+      "key": "/source_2d44f4c78af2b83f6342ce6b",
+      "textHash": "2d44f4c78af2b83f6342ce6bdff6047d672b6b5812979c7413b5003f038e6384",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 378,
+      "key": "/source_dcd2ef61aca37954f9bfdea5",
+      "textHash": "dcd2ef61aca37954f9bfdea5dfb439d6e8b9afc37be794ec6dae243afc9d124b",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 378,
+      "key": "/source_8270d563abffb91f80450bd8",
+      "textHash": "8270d563abffb91f80450bd802478b41ec287a661d47f7e7d9dae29c530f443f",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 378,
+      "key": "/source_7ae213a21ce24267680334fa",
+      "textHash": "7ae213a21ce24267680334fac9c41316f7f1b98643cf545ed1cea78717e7ed47",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 378,
+      "key": "/source_947d91b0ff80d8ee02ec241c",
+      "textHash": "947d91b0ff80d8ee02ec241c87690ab42cd9663a59f32dad60c1e074655236c3",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 378,
+      "key": "/source_2df4fd54020ea8852479fddd",
+      "textHash": "2df4fd54020ea8852479fddd81958f5e42616e34210735170aa48d6700e8cc2d",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-input.ts",
+      "line": 378,
+      "key": "/source_1bc95a8c34a57a859e328910",
+      "textHash": "1bc95a8c34a57a859e328910a5256476970713db18f37f51535bc87f5c8506ff",
+      "params": []
+    },
+    {
+      "path": "src/lib/ttrpg/open-authoring-design-harness.ts",
+      "line": 429,
+      "key": "/source_611643a1d69dcea9769de387",
+      "textHash": "611643a1d69dcea9769de3878f33407100fcffbdf703b1de9c2de170a120a79e",
+      "params": []
+    }
+  ],
+  "translationChecks": 450,
+  "remainingRequiresReview": 49,
+  "wholeProjectAccepted": false,
+  "baselineHead": "b678763a9fba55040ac3ed09b0023aaa4aa1ef68",
+  "masterSha256": "17bf1573fa2ec613a86c043317279b71e84983ed9423dbad28fbd58f8b0bd9cb",
+  "lifecycle": {
+    "product": "ttrpg",
+    "phase": "product-development; S2 author design and S3 instruction presentation",
+    "owners": "Existing author Work/rule/draft and private runtime owners; world and media unchanged",
+    "sources": "Existing registered sources via assembleContext/Context Gateway; no new source or table",
+    "writes": "Original Run/evidence/candidate lifecycle and author-confirmed adoption only"
+  },
+  "canonicalQueries": {
+    "source": "src/lib/ttrpg/open-coordination.ts",
+    "sha256": "80faa04928ed4773f86a9602b299c10142952552e2c22f8f57edd1c81a85f884",
+    "authorityValuesChanged": false,
+    "displayOnlyGetters": [
+      "/source_68b54c43780a4ec08bec5308",
+      "/source_27d783f07180b0b2a910268a"
+    ]
+  },
+  "retainedMovedWitnesses": {
+    "file": "src/lib/ttrpg/open-runtime-messages.ts",
+    "sha256": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+    "literals": [
+      {
+        "key": "/source_3c55da88080e863eae933d9f",
+        "literalHash": "3c55da88080e863eae933d9ff0dffee0eaa41de1c1dc98b5e68d45f1039e7412",
+        "line": 36
+      },
+      {
+        "key": "/source_70b17ff07bef5b525cd5ecb5",
+        "literalHash": "70b17ff07bef5b525cd5ecb5264adbaa81f214805a887b0f413746495afbbcd2",
+        "line": 37
+      },
+      {
+        "key": "/source_52708dd233116ab9cc9569ca",
+        "literalHash": "52708dd233116ab9cc9569ca64554530abd602ac592462d5a93f2a738ee92756",
+        "line": 38
+      },
+      {
+        "key": "/source_1395119d26b2e2b5b4c534d6",
+        "literalHash": "1395119d26b2e2b5b4c534d6c87db32030b788aed8e008ec58941682557ddbc0",
+        "line": 39
+      },
+      {
+        "key": "/source_e521bb67b5128a6ccc9c9543",
+        "literalHash": "e521bb67b5128a6ccc9c9543aea831bdcaf08110b902a00506d5a4be456ad04c",
+        "line": 40
+      },
+      {
+        "key": "/source_3b4086912c47c08b6a69367f",
+        "literalHash": "3b4086912c47c08b6a69367f52fdde399f4ee7d3700cab063c7319330e1089c6",
+        "line": 42
+      },
+      {
+        "key": "/source_e10883c4a9f4fd075508eef7",
+        "literalHash": "5ccfd3b91c53beb92e6ff5b85c169c2118e9cc3cb332bc65ce50e0c24a22de62",
+        "line": 43
+      },
+      {
+        "key": "/source_f8cd2be6a74156cb9c40f086",
+        "literalHash": "f8cd2be6a74156cb9c40f086bb80a3624e9bb65715554a1f913f84d61a98671a",
+        "line": 44
+      },
+      {
+        "key": "/source_772b1aea9c15dcb0ac5c1fed",
+        "literalHash": "772b1aea9c15dcb0ac5c1fed4776a996efc1387b079e0ec8b0a56eea67ceecb8",
+        "line": 45
+      },
+      {
+        "key": "/source_8a522b06516078778c223040",
+        "literalHash": "8a522b06516078778c2230401b2e26d2b7c2a201dcc9903307418b6e98a170dd",
+        "line": 46
+      },
+      {
+        "key": "/source_b808930cecaf1595822baad5",
+        "literalHash": "09d80a57b3532b7a7597454a8804991dc96dd3b2225ff0408528901c7a9fe2ef",
+        "line": 47
+      },
+      {
+        "key": "/source_903793c4bbd7e35bb6c60378",
+        "literalHash": "903793c4bbd7e35bb6c60378ffc844d8740d183911e229ecc621524308ee095c",
+        "line": 49
+      },
+      {
+        "key": "/source_1ee0bbec7592f89a55046c37",
+        "literalHash": "1ee0bbec7592f89a55046c37a6f2b9f518c633853219ddf6d884d437808370c8",
+        "line": 50
+      },
+      {
+        "key": "/source_22bbc50fdb12ee40d04f12ad",
+        "literalHash": "22bbc50fdb12ee40d04f12ad08bbc8bb559612c84f0ef7432665d941fdb07281",
+        "line": 51
+      },
+      {
+        "key": "/source_470c300038b79c170f19c10e",
+        "literalHash": "470c300038b79c170f19c10e3759b4ca8027e9bd863841a9d5993375c958cf1a",
+        "line": 52
+      },
+      {
+        "key": "/source_79b0365523bd9fb7d9c3e481",
+        "literalHash": "79b0365523bd9fb7d9c3e48137d689e2a2ec0c655e74ce8b3958d5000d27b520",
+        "line": 53
+      },
+      {
+        "key": "/source_7ab78cfe8fdb63c39c3de2d8",
+        "literalHash": "fa1f508afd55c034f6019e4c73197c9c5f67a4e6d9a1d63840995cb97b51489c",
+        "line": 55
+      },
+      {
+        "key": "/source_17939cc55ce25773c82ec711",
+        "literalHash": "42be81acab77782ee68df1e286a9872bb25715902107043b3310331528c643b6",
+        "line": 56
+      },
+      {
+        "key": "/source_47070aab06886cac07d15923",
+        "literalHash": "47070aab06886cac07d159232871c6e029da02128b816e695ed91ab8f708a278",
+        "line": 57
+      },
+      {
+        "key": "/source_931e9edcfd14aeb5a8be9628",
+        "literalHash": "931e9edcfd14aeb5a8be9628af2771f9ada7a9ff23c73a7e9cd12ffbbe705ca6",
+        "line": 59
+      },
+      {
+        "key": "/source_bd104bdebf21c903bf5dd183",
+        "literalHash": "cbc682d7ca6a795b8df0d7aa08118201d981e233aadf54926153f3abbc800986",
+        "line": 60
+      },
+      {
+        "key": "/source_8919c3e09b4a8221cb3f8130",
+        "literalHash": "8919c3e09b4a8221cb3f8130fece415cd3d28522fb22d9106c6e954f12d8b3c8",
+        "line": 61
+      },
+      {
+        "key": "/source_13141ef53213dd61fb0c1769",
+        "literalHash": "13141ef53213dd61fb0c17698974374c2cc8f29fbd8ac94411f75064c05d75df",
+        "line": 62
+      },
+      {
+        "key": "/source_e2be3f3a8a42b5d1e342a6f1",
+        "literalHash": "e2be3f3a8a42b5d1e342a6f19e03366e012729f6a50242c5ff217d72d382c842",
+        "line": 64
+      },
+      {
+        "key": "/source_92d915d35f9cdcbc79b3f77d",
+        "literalHash": "92d915d35f9cdcbc79b3f77da2de6a5f0ab18c90a0cc1c477d2a6e7ea29a80cd",
+        "line": 65
+      },
+      {
+        "key": "/source_66666d9de28b7e763f3398ff",
+        "literalHash": "66666d9de28b7e763f3398ff5afd94d3e7aa531de3e56b7e12b592b0b0f6109c",
+        "line": 66
+      },
+      {
+        "key": "/source_13a29aef2808c61b3d59eff1",
+        "literalHash": "547a1be2dd40601bf2900f50f5a82966fe9de62512afea68ed5d0546dc833fdb",
+        "line": 67
+      },
+      {
+        "key": "/source_7404a4ab53aa4555ef39e499",
+        "literalHash": "7404a4ab53aa4555ef39e49937bbbdd11ced5ea699844db192140f1754c9b68b",
+        "line": 68
+      },
+      {
+        "key": "/source_8812ad821d6b7623896c6fdd",
+        "literalHash": "8812ad821d6b7623896c6fdd2c01e90dc568131e4841529aa9123d0d208358ef",
+        "line": 70
+      },
+      {
+        "key": "/source_29722d91875e9a1f00d0a0bf",
+        "literalHash": "29722d91875e9a1f00d0a0bfdaa309df89d137fac27a9ff2bb6b97de6da6d7dd",
+        "line": 71
+      },
+      {
+        "key": "/source_80d3bbcb15d2c8a1388256d9",
+        "literalHash": "80d3bbcb15d2c8a1388256d9200a1e6a8438c0d3026a9652e62e3f829de7b31f",
+        "line": 72
+      },
+      {
+        "key": "/source_bfff6500cd6a8668ed9e7219",
+        "literalHash": "bfff6500cd6a8668ed9e7219ce7ecfd8987e3dda9e8a9ecfc5dc9e18bf31c991",
+        "line": 73
+      },
+      {
+        "key": "/source_924f9803b81f7eb6da7999bc",
+        "literalHash": "924f9803b81f7eb6da7999bce951afa3e67def395aa238446bf1047c5f01bea3",
+        "line": 74
+      },
+      {
+        "key": "/source_e31aab37c04b2d9d2a5f8ac8",
+        "literalHash": "d5f8877f3e324dda1ad3955cc4873e24a42f3334f33a86197a252ce856c5af42",
+        "line": 75
+      },
+      {
+        "key": "/source_099a0332e2e7dc4f38d2ee38",
+        "literalHash": "099a0332e2e7dc4f38d2ee38ffbb88349656ffaa70dab0d8c0a83f464f19adba",
+        "line": 76
+      },
+      {
+        "key": "/source_b37da4fe794de2150481bfc7",
+        "literalHash": "b37da4fe794de2150481bfc70dcdbbf5a7b03b607cbb5f98b430ae12e1aefd74",
+        "line": 77
+      },
+      {
+        "key": "/source_dc9272c1c5e42d37035c94f0",
+        "literalHash": "dc9272c1c5e42d37035c94f042a62bfb9ddd07497f17a7c0bcde201b2feb1724",
+        "line": 78
+      },
+      {
+        "key": "/source_8a92f34c4b8c9734f94893cb",
+        "literalHash": "81dda7a1eee58dab5178db057a1a613eb880bf681f22c5a8fb6caaddb2f45008",
+        "line": 79
+      },
+      {
+        "key": "/source_8a92f34c4b8c9734f94893cb",
+        "literalHash": "f41ac33b5478d68466695f3f4cfb4bb2f74619179f722b3ab4496acd93e12bdf",
+        "line": 79
+      }
+    ]
+  },
+  "resources": {
+    "keys": 90,
+    "reads": 540,
+    "locales": 6,
+    "foreignHanLeaks": 0
+  },
+  "hostProjection": {
+    "appKeys": 54599,
+    "playerKeys": 30219,
+    "cells": 508908,
+    "changedCells": 0,
+    "masterRows": 77686,
+    "masterCells": 466116,
+    "masterChangedCells": 0,
+    "nativeCells": 972
+  },
+  "verification": {
+    "distinctVitestCases": 64,
+    "translationControlChecks": 450,
+    "appTypeErrors": 0,
+    "affectedTestTypeErrors": 0,
+    "preExistingUnchangedTestHelperTypeErrors": 36,
+    "externalModels": 0,
+    "externalNetwork": 0,
+    "foregroundWindows": 0,
+    "builds": 0,
+    "sourceBindingReads": 91,
+    "allNativeRuntimePurposes": 10,
+    "exactOriginalRecoveryAcrossLanguageChange": true,
+    "wholeProjectAccepted": false
+  },
+  "limits": [
+    "This proves complete system instructions and message wrappers for the named entry paths, not every source field in their delivered data.",
+    "49 unrelated or canonical source-role records in these files remain in the global census; protocol identities, type boundaries and historic diagnostic frames need their own dispositions.",
+    "No user input language detection/restriction or rewriting of Works, author files, rules or historical requests. Foreign locale readiness and whole-project acceptance remain false."
+  ]
+}

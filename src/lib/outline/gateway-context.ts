@@ -1,3 +1,6 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { getLang } from '../../i18n'
+import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { prepareModelCapacityV1, modelInputBudgetV1 } from '../ai/model-capacity'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
 import { db } from '../db/schema'
@@ -94,6 +97,7 @@ export function outlineGatewayExecutionFromAssemblyV1(
  * callers only provide the target request and optional explicit batch predecessor.
  */
 export async function prepareOutlineGatewayAssemblyV1(input: {
+  locale?: import('../../i18n/catalog').LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -105,22 +109,26 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
   priorOutlineCandidateText?: string
   signal?: AbortSignal
 }): Promise<OutlineGatewayAssemblyV1> {
+  const locale = input.locale ?? getLang()
+  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
+  const t = registeredContextTranslator(locale)
   input = { ...input, config: await prepareModelCapacityV1(input.config) }
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   await assertOutlineRequestTargetsUnwrittenFutureV1({
     scope,
     worldGroupId: input.worldGroupId,
     request: input.request,
-  })
+  }, t)
   const skill = resolveAgentSkillV1('outline', input.skillId ?? outlineSkillId(input.request))
   if (skill.contextGateway?.rollout !== 'required') {
-    throw new Error(`${skill.id} 尚未进入 required Context Gateway。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_9ed961ce51ff473a2e42eaa6", `${sfErrorP0} 尚未进入 required Context Gateway。`, {p0: sfErrorP0}))(`${(skill.id)}`)
   }
   const policy = resolveAgentContextPolicy(skill.contextTaskKind, input.contextProfile ?? 'full')
   const inputBudget = Math.min(policy.maxInputTokens, skill.contextGateway.maxRetrievedTokens, Math.max(1, modelInputBudgetV1(input.config.modelCapacity!, input.config.maxTokens).inputBudget - 1024))
   const priorText = input.priorOutlineCandidateText?.trim() ?? ''
   const prior = priorText
     ? await assembleContext({
+        locale,
         projectId: input.projectId,
         scope,
         worldGroupId: input.worldGroupId,
@@ -176,7 +184,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     ? null
     : outlines.find(row => row.id === targetParentId && inWorld(row, input.worldGroupId)) ?? null
   if (targetParentId != null && !targetParent?.ragDocumentId) {
-    throw new Error('大纲目标父节点缺少稳定资源身份，不能开始正式生成。')
+    throw new SfProjectCopyError("/source_0695fb3741278177e300a947", '大纲目标父节点缺少稳定资源身份，不能开始正式生成。')
   }
   const parentRecordKeys = targetParent?.ragDocumentId
     ? [`outline-node:${targetParent.ragDocumentId}`]
@@ -191,7 +199,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     ? null
     : outlines.find(row => row.id === targetNodeId && inWorld(row, input.worldGroupId)) ?? null
   if (targetNodeId != null && !targetNode?.ragDocumentId) {
-    throw new Error('大纲定点生成目标缺少稳定资源身份，不能开始正式生成。')
+    throw new SfProjectCopyError("/source_f087ec05c84800a9cb0a3eca", '大纲定点生成目标缺少稳定资源身份，不能开始正式生成。')
   }
   const targetNodeRecordKeys = targetNode?.ragDocumentId
     ? [`outline-node:${targetNode.ragDocumentId}`]
@@ -217,7 +225,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     ? null
     : modules.find(row => row.id === activeModuleId) ?? null
   if (activeModuleId != null && !activeModule?.ragDocumentId) {
-    throw new Error('当前激活叙事蓝图缺少稳定资源身份，不能开始正式生成。')
+    throw new SfProjectCopyError("/source_cc9652826ddbce5ea813c96b", '当前激活叙事蓝图缺少稳定资源身份，不能开始正式生成。')
   }
   const blueprintKeys = activeModule?.ragDocumentId
     ? [
@@ -256,6 +264,7 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     ...intentOriginalKeys,
   ])
   const execution = await executeContextGatewayV1({
+    locale,
     modelConfig: input.config,
     skill,
     scope,
@@ -263,8 +272,8 @@ export async function prepareOutlineGatewayAssemblyV1(input: {
     query: [
       input.authorRequest,
       input.request.kind === 'volumes' || input.request.kind === 'single-volume'
-        ? '规划未写未来卷纲，保持故事意图、主支线阶段、叙事蓝图和已写正文保护边界。'
-        : '把目标卷拆分为未写未来章纲，保持主支线阶段、叙事蓝图和已写正文保护边界。',
+        ? t('gatewayVolumeQuery')
+        : t('gatewayChapterQuery'),
     ].join('\n'),
     budgetTokens: gatewayBudget,
     ...(mandatoryResourceKeys.length ? {

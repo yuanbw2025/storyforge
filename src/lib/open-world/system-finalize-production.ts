@@ -1,3 +1,7 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -117,7 +121,7 @@ export function deriveTextOpenWorldAudioSlotDemandsV1(input: {
 }): TextOpenWorldMediaSlotDemandWithoutNumberV1[] {
   const requestedAudioCount = input.media.musicTrackCount + input.media.sfxCount + input.media.voiceLineCount
   if ((input.audioLevel === 'none') !== (requestedAudioCount === 0)) {
-    fail('PresentationProfile与GameBrief音频档位不一致')
+    fail(new SfProjectCopyText("/source_651d770567bf6800d4c6dc38",'PresentationProfile与GameBrief音频档位不一致'))
   }
   const demands: TextOpenWorldMediaSlotDemandWithoutNumberV1[] = []
   for (let index = 0; index < input.media.musicTrackCount; index += 1) {
@@ -131,7 +135,7 @@ export function deriveTextOpenWorldAudioSlotDemandsV1(input: {
     })
   }
   for (let index = 0; index < input.media.sfxCount; index += 1) {
-    const scene = input.scenes[index % input.scenes.length] ?? fail('音效需求缺少可绑定Scene')
+    const scene = input.scenes[index % input.scenes.length] ?? fail(new SfProjectCopyText("/source_517efd2051ae911caeb439d6",'音效需求缺少可绑定Scene'))
     demands.push({
       key: `media.audio.sfx.${String(index + 1).padStart(3, '0')}`,
       kind: 'sound-effect', subjectKind: 'scene', subjectKey: scene.key,
@@ -142,7 +146,7 @@ export function deriveTextOpenWorldAudioSlotDemandsV1(input: {
     })
   }
   for (let index = 0; index < input.media.voiceLineCount; index += 1) {
-    const actor = input.actors[index % input.actors.length] ?? fail('语音需求缺少可绑定Actor')
+    const actor = input.actors[index % input.actors.length] ?? fail(new SfProjectCopyText("/source_f50214c0496462d10df7eadb",'语音需求缺少可绑定Actor'))
     demands.push({
       key: `media.audio.voice.${String(index + 1).padStart(3, '0')}`,
       kind: 'voice', subjectKind: 'actor', subjectKey: actor.key,
@@ -201,6 +205,7 @@ export interface TextOpenWorldSystemFinalizeModelExecutionV1 {
 }
 
 export type TextOpenWorldSystemFinalizeModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -273,44 +278,44 @@ const UI_MODULES: Record<string, TextOpenWorldRuntimeModuleKeyV1[]> = {
   'system.settings-help': ['presentation'],
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-system-finalize] ${message}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_8b370896bf0f3af991f70e45", `[text-open-world-system-finalize] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort(); const expected = [...keys].sort()
-  if (actual.length !== expected.length || expected.some((key, index) => actual[index] !== key)) fail(`${label}字段不精确:${actual.join(',')}`)
+  if (actual.length !== expected.length || expected.some((key, index) => actual[index] !== key)) fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_6fd80426339873303a06df72",`${sfDetailP02}字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
 }
-function text(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) fail(`${label}整数无效`)
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) fail(((sfDetailP05)=>new SfProjectCopyText("/source_89ab202cea8ea15628272e0b",`${sfDetailP05}整数无效`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return value
 }
 function same(left: unknown, right: unknown): boolean {
   return canonicalProductProductionJsonV2(left) === canonicalProductProductionJsonV2(right)
 }
-async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string): Promise<void> {
+async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string | SfProjectCopyFragment): Promise<void> {
   const actual = value[hashKey]
-  if (!isSha256Hash(actual)) fail(`${label}.${hashKey}无效`)
+  if (!isSha256Hash(actual)) fail(((sfDetailP06,sfDetailP12)=>new SfProjectCopyText("/source_9f36e7d6513fd3816d92804e",`${sfDetailP06}.${sfDetailP12}无效`,{p0:sfDetailP06,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(hashKey)))
   const body = { ...value }; delete body[hashKey]
-  if (await hashProductProductionValueV2(body) !== actual) fail(`${label}内容Hash不匹配`)
+  if (await hashProductProductionValueV2(body) !== actual) fail(((sfDetailP07)=>new SfProjectCopyText("/source_6cbe8749aa848d84a16b0941",`${sfDetailP07}内容Hash不匹配`,{p0:sfDetailP07}))(sfCopyParameter(label)))
 }
 
 async function readP10Artifacts(scope: WorkspaceScope, buildId: number): Promise<{ artifacts: P10Artifacts; rows: ProductBuildArtifactRecordV1[] }> {
   const accepted = await readAcceptedBuildArtifacts({ scope, buildId })
-  const rows = P10_INPUT_SPECS.map(([key]) => accepted.find(row => row.artifactKey === key) ?? fail(`缺少${key}`))
+  const rows = P10_INPUT_SPECS.map(([key]) => accepted.find(row => row.artifactKey === key) ?? fail(((sfDetailP08)=>new SfProjectCopyText("/source_b5d3459f9057091891a70cff",`缺少${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(key))))
   const payload = new Map<string, unknown>()
   for (const [key, schema, hashKey] of P10_INPUT_SPECS) {
     const row = rows.find(item => item.artifactKey === key)!
     const value = record(JSON.parse(row.payloadJson), key)
-    if (value.schema !== schema || value.version !== 1) fail(`${key}身份无效`)
-    if (row.contentHash !== await hashProductProductionValueV2(value)) fail(`${key}记录Hash不匹配`)
+    if (value.schema !== schema || value.version !== 1) fail(((sfDetailP09)=>new SfProjectCopyText("/source_9adedbaec1d565a1706acb3d",`${sfDetailP09}身份无效`,{p0:sfDetailP09}))(sfCopyParameter(key)))
+    if (row.contentHash !== await hashProductProductionValueV2(value)) fail(((sfDetailP010)=>new SfProjectCopyText("/source_17574b9dc173a8a7868d770c",`${sfDetailP010}记录Hash不匹配`,{p0:sfDetailP010}))(sfCopyParameter(key)))
     await assertOwnHash(value, hashKey, key)
     payload.set(key, value)
   }
@@ -334,7 +339,7 @@ async function readP10Artifacts(scope: WorkspaceScope, buildId: number): Promise
     bindings: payload.get('text-open-world.action-bindings') as TextOpenWorldActionBindingsV1,
   }
   const productKeys = Object.values(artifacts).map(item => item.productInstanceKey)
-  if (new Set(productKeys).size !== 1) fail('P10输入跨产品实例')
+  if (new Set(productKeys).size !== 1) fail(new SfProjectCopyText("/source_2b1215b084dd57a16f81f700",'P10输入跨产品实例'))
   const chain = artifacts
   if (chain.experienceContract.gameBriefHash !== chain.gameBrief.gameBriefHash
     || chain.gameplayRuleset.gameBriefHash !== chain.gameBrief.gameBriefHash
@@ -354,7 +359,7 @@ async function readP10Artifacts(scope: WorkspaceScope, buildId: number): Promise
     || chain.scenes.directorDecksHash !== chain.director.directorDecksHash
     || chain.choices.sceneScriptsHash !== chain.scenes.sceneScriptsHash
     || chain.bindings.choiceContractsHash !== chain.choices.choiceContractsHash
-    || chain.bindings.sceneScriptsHash !== chain.scenes.sceneScriptsHash) fail('P10输入Hash链不闭合')
+    || chain.bindings.sceneScriptsHash !== chain.scenes.sceneScriptsHash) fail(new SfProjectCopyText("/source_4cff61e267bc77dca9b04883",'P10输入Hash链不闭合'))
   return { artifacts, rows }
 }
 
@@ -384,7 +389,7 @@ function mediaDemands(artifacts: P10Artifacts): TextOpenWorldMediaSlotDemandV1[]
   }
   for (const location of artifacts.map.locations) {
     const region = artifacts.map.regions.find(candidate => candidate.key === location.regionKey)
-      ?? fail(`地点缺少所属地区:${location.key}`)
+      ?? fail(((sfDetailP011)=>new SfProjectCopyText("/source_78ff3bb0e88b1e7d1d1d5bc4",`地点缺少所属地区:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(location.key)))
     demands.push({
       key: `media.background.${location.key}`, kind: 'scene-background', subjectKind: 'location', subjectKey: location.key,
       title: `${location.title}场景背景`, required: true, productionMode: 'generate-or-import', fallback: 'text-description',
@@ -408,11 +413,11 @@ function mediaDemands(artifacts: P10Artifacts): TextOpenWorldMediaSlotDemandV1[]
     'character-portrait', 'scene-background',
   ].includes(slot.kind)).length
   if (currentVisualCount < targetVisualCount) {
-    if (artifacts.map.locations.length === 0) fail('缺少可承接媒资余量的命名地点')
+    if (artifacts.map.locations.length === 0) fail(new SfProjectCopyText("/source_05602b3574175e51dbd902f3",'缺少可承接媒资余量的命名地点'))
     for (let index = currentVisualCount; index < targetVisualCount; index += 1) {
       const location = artifacts.map.locations[(index - currentVisualCount) % artifacts.map.locations.length]!
       const region = artifacts.map.regions.find(candidate => candidate.key === location.regionKey)
-        ?? fail(`地点缺少所属地区:${location.key}`)
+        ?? fail(((sfDetailP012)=>new SfProjectCopyText("/source_78ff3bb0e88b1e7d1d1d5bc4",`地点缺少所属地区:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(location.key)))
       const variantNumber = Math.floor((index - currentVisualCount) / artifacts.map.locations.length) + 2
       demands.push({
         key: `media.background.${location.key}.variant.${String(variantNumber).padStart(3, '0')}`,
@@ -448,7 +453,7 @@ function mediaDemands(artifacts: P10Artifacts): TextOpenWorldMediaSlotDemandV1[]
     ...requiredPortraits, ...requiredBackgrounds, ...optionalContentVisuals, ...optionalUiVisuals,
   ]
   if (visualPriority.length < artifacts.gameBrief.media.imageCount) {
-    fail(`冻结图片数超过可生产视觉槽:${artifacts.gameBrief.media.imageCount}/${visualPriority.length}`)
+    fail(((sfDetailP013,sfDetailP13)=>new SfProjectCopyText("/source_f49acd3fc10c48f54be34911",`冻结图片数超过可生产视觉槽:${sfDetailP013}/${sfDetailP13}`,{p0:sfDetailP013,p1:sfDetailP13}))(sfCopyParameter(artifacts.gameBrief.media.imageCount),sfCopyParameter(visualPriority.length)))
   }
   const generatedVisualKeys = new Set(
     visualPriority.slice(0, artifacts.gameBrief.media.imageCount).map(slot => slot.key),
@@ -547,9 +552,9 @@ async function buildContext(scope: WorkspaceScope, buildId: number): Promise<Tex
 }
 
 export async function readTextOpenWorldSystemFinalizeInputContextV1(input: AssembleContextInput): Promise<string> {
-  if (!input.scope || !input.productBuildId) fail('缺少scope或productBuildId')
+  if (!input.scope || !input.productBuildId) fail(new SfProjectCopyText("/source_60707e883fa7512eff4cc540",'缺少scope或productBuildId'))
   const build = await db.productBuilds.get(input.productBuildId)
-  if (!build || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail('Build不存在或跨Work')
+  if (!build || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_d98a0be7985fd5f25a75dcd3",'Build不存在或跨Work'))
   return canonicalProductProductionJsonV2(await buildContext(input.scope, build.id!))
 }
 
@@ -559,9 +564,9 @@ async function parseContext(value: string): Promise<TextOpenWorldSystemFinalizeI
   if (row.questLifecycleActionVersion !== undefined) expected.push('questLifecycleActionVersion')
   if (row.knowledgeProgressContract !== undefined) expected.push('knowledgeProgressContract')
   exactKeys(row, expected, 'context')
-  if (row.schema !== 'storyforge.text-open-world-system-finalize-input' || row.version !== 1 || !isSha256Hash(row.contextSelectionHash)) fail('Context身份无效')
+  if (row.schema !== 'storyforge.text-open-world-system-finalize-input' || row.version !== 1 || !isSha256Hash(row.contextSelectionHash)) fail(new SfProjectCopyText("/source_7ae0abd42dc46a8c697bbe5d",'Context身份无效'))
   const body = { ...row }; delete body.contextSelectionHash
-  if (await hashProductProductionValueV2(body) !== row.contextSelectionHash) fail('Context选择Hash不匹配')
+  if (await hashProductProductionValueV2(body) !== row.contextSelectionHash) fail(new SfProjectCopyText("/source_efc339741d1d8f6fbff06ee7",'Context选择Hash不匹配'))
   const context = row as unknown as TextOpenWorldSystemFinalizeInputContextV1
   if (context.questLifecycleActionVersion !== undefined
     && context.questLifecycleActionVersion !== 15
@@ -569,24 +574,24 @@ async function parseContext(value: string): Promise<TextOpenWorldSystemFinalizeI
     && context.questLifecycleActionVersion !== 17
     && context.questLifecycleActionVersion !== 18
     && context.questLifecycleActionVersion !== 19 && context.questLifecycleActionVersion !== 20 && context.questLifecycleActionVersion !== 21) {
-    fail('任务生命周期Action版本无效')
+    fail(new SfProjectCopyText("/source_ed45e643eb5bd34c45cb7443",'任务生命周期Action版本无效'))
   }
   if (context.knowledgeProgressContract !== undefined
-    && context.knowledgeProgressContract !== 'governed-v1') fail('Knowledge生产合同无效')
+    && context.knowledgeProgressContract !== 'governed-v1') fail(new SfProjectCopyText("/source_0a620854d2cac3a9bbd337c6",'Knowledge生产合同无效'))
   if (!context.artifactHashes.every(item => isSha256Hash(item.contentHash) && isSha256Hash(item.payloadHash))
     || context.artifactHashes.length !== P10_INPUT_SPECS.length
-    || !same(context.artifactHashes.map(item => item.artifactKey), P10_INPUT_SPECS.map(item => item[0]))) fail('Context Artifact Hash清单无效')
+    || !same(context.artifactHashes.map(item => item.artifactKey), P10_INPUT_SPECS.map(item => item[0]))) fail(new SfProjectCopyText("/source_ddfd5cd002340129647f9ae3",'Context Artifact Hash清单无效'))
   if (context.presentationProfile.presentationProfileHash !== context.artifactHashes.find(item => item.artifactKey === 'text-open-world.presentation-profile')?.payloadHash
     || context.gameBrief.gameBriefHash !== context.artifactHashes.find(item => item.artifactKey === 'text-open-world.game-brief')?.payloadHash
     || context.experience.experienceContractHash !== context.artifactHashes.find(item => item.artifactKey === 'text-open-world.experience-contract')?.payloadHash
-    || context.gameplayRuleset.gameplayRulesetHash !== context.artifactHashes.find(item => item.artifactKey === 'text-open-world.gameplay-ruleset-skeleton')?.payloadHash) fail('Context关键Hash不一致')
+    || context.gameplayRuleset.gameplayRulesetHash !== context.artifactHashes.find(item => item.artifactKey === 'text-open-world.gameplay-ruleset-skeleton')?.payloadHash) fail(new SfProjectCopyText("/source_a591745055e23232caa1d9fd",'Context关键Hash不一致'))
   return context
 }
 
 function parseDraft(value: unknown, context: TextOpenWorldSystemFinalizeInputContextV1): SystemFinalizeDraftV1 {
   const row = record(value, 'draft')
   exactKeys(row, ['schema', 'version', 'mediaSlots'], 'draft')
-  if (row.schema !== 'storyforge.text-open-world-system-finalize-draft' || row.version !== 1 || !Array.isArray(row.mediaSlots)) fail('draft身份无效')
+  if (row.schema !== 'storyforge.text-open-world-system-finalize-draft' || row.version !== 1 || !Array.isArray(row.mediaSlots)) fail(new SfProjectCopyText("/source_9ac762919437ffbbd8ad0e9f",'draft身份无效'))
   const mediaSlots = row.mediaSlots.map((item, index) => {
     const entry = record(item, `mediaSlots[${index}]`)
     exactKeys(entry, ['slotNumber', 'creativeBrief'], `mediaSlots[${index}]`)
@@ -595,7 +600,7 @@ function parseDraft(value: unknown, context: TextOpenWorldSystemFinalizeInputCon
       creativeBrief: text(entry.creativeBrief, `mediaSlots[${index}].creativeBrief`, 1_000),
     }
   })
-  if (mediaSlots.length !== context.mediaSlotDemands.length || new Set(mediaSlots.map(item => item.slotNumber)).size !== mediaSlots.length) fail('媒资需求必须逐槽完整返回')
+  if (mediaSlots.length !== context.mediaSlotDemands.length || new Set(mediaSlots.map(item => item.slotNumber)).size !== mediaSlots.length) fail(new SfProjectCopyText("/source_b0316a429c4320f69c337793",'媒资需求必须逐槽完整返回'))
   return { mediaSlots: mediaSlots.sort((a, b) => a.slotNumber - b.slotNumber) }
 }
 
@@ -614,7 +619,7 @@ function deriveContentBudget(context: TextOpenWorldSystemFinalizeInputContextV1,
     questMinutes + Math.max(0, variantCount - 1) * Math.ceil(questMinutes * 0.2)
   )
   const templateVariantMinutes = sum(context.director.templates.map(template => {
-    const quest = templateByQuest.get(template.questKey) ?? fail(`模板引用未知Quest:${template.key}`)
+    const quest = templateByQuest.get(template.questKey) ?? fail(((sfDetailP014)=>new SfProjectCopyText("/source_7380691460687a149911c141",`模板引用未知Quest:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(template.key)))
     return authoredTemplateMinutes(quest.estimatedMinutes, template.variantTextRequirementKeys.length)
   }))
   // Governed rumor propagation rows are delivery routes for already-authored
@@ -690,7 +695,7 @@ async function createArtifacts(input: {
   createdAt: number
 }): Promise<TextOpenWorldSystemFinalizeArtifactsV1> {
   const { context, draft, createdAt } = input
-  const hash = (key: TextOpenWorldProductionArtifactKindV1) => context.artifactHashes.find(item => item.artifactKey === key)?.payloadHash ?? fail(`缺少Hash:${key}`)
+  const hash = (key: TextOpenWorldProductionArtifactKindV1) => context.artifactHashes.find(item => item.artifactKey === key)?.payloadHash ?? fail(((sfDetailP015)=>new SfProjectCopyText("/source_bf936017a97689363fd8c57f",`缺少Hash:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(key)))
   const systemBody: Omit<TextOpenWorldSystemConfigsV1, 'systemConfigsHash'> = {
     schema: 'storyforge.text-open-world-system-configs', version: 1, productType: 'text-open-world', productInstanceKey: context.productInstanceKey,
     gameBriefHash: context.gameBrief.gameBriefHash, experienceContractHash: context.experience.experienceContractHash,
@@ -717,7 +722,7 @@ async function createArtifacts(input: {
     })),
     uiConsumers: context.presentationProfile.consumerSlots.map(slot => ({
       key: slot.key,
-      sourceArtifactKeys: [...new Set((UI_MODULES[slot.key] ?? fail(`未知消费槽:${slot.key}`))
+      sourceArtifactKeys: [...new Set((UI_MODULES[slot.key] ?? fail(((sfDetailP016)=>new SfProjectCopyText("/source_0f9631547ce507e1001c8317",`未知消费槽:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(slot.key))))
         .flatMap(moduleKey => moduleSources(context, moduleKey)))],
       requiredRuntimeModuleKeys: UI_MODULES[slot.key]!, status: 'ready' as const,
     })),
@@ -786,10 +791,10 @@ async function createArtifacts(input: {
     + context.gameBrief.media.musicTrackCount + context.gameBrief.media.sfxCount
     + context.gameBrief.media.voiceLineCount
   if (requestedGenerated.length !== expectedGeneratedCount) {
-    fail(`P10生成槽与冻结Plan计数不一致:${requestedGenerated.length}/${expectedGeneratedCount}`)
+    fail(((sfDetailP017,sfDetailP14)=>new SfProjectCopyText("/source_4689029d26e6b13524160f2d",`P10生成槽与冻结Plan计数不一致:${sfDetailP017}/${sfDetailP14}`,{p0:sfDetailP017,p1:sfDetailP14}))(sfCopyParameter(requestedGenerated.length),sfCopyParameter(expectedGeneratedCount)))
   }
   if (!mediaRequirements.productionBudget.fitsAuthorizedMediaCalls) {
-    fail(`P10生成槽超过冻结媒资预算:${mediaRequirements.productionBudget.overflowSlotKeys.join(',')}`)
+    fail(((sfDetailP018)=>new SfProjectCopyText("/source_b593a54c28ac4a49e25c2fd2",`P10生成槽超过冻结媒资预算:${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(mediaRequirements.productionBudget.overflowSlotKeys.join(','))))
   }
   const contentBudget = await deriveContentBudget(context, createdAt)
   return { systemConfigs, mediaRequirements, contentBudget }
@@ -813,7 +818,7 @@ export async function validateTextOpenWorldSystemFinalizeArtifactsV1(input: {
   const { systemConfigs, mediaRequirements, contentBudget } = input.artifacts
   if (systemConfigs.schema !== 'storyforge.text-open-world-system-configs'
     || mediaRequirements.schema !== 'storyforge.text-open-world-media-requirements'
-    || contentBudget.schema !== 'storyforge.text-open-world-content-budget') fail('P10 Artifact身份无效')
+    || contentBudget.schema !== 'storyforge.text-open-world-content-budget') fail(new SfProjectCopyText("/source_8a78ae1efb7f543cfa548d9b",'P10 Artifact身份无效'))
   await assertOwnHash(systemConfigs as unknown as Record<string, unknown>, 'systemConfigsHash', 'SystemConfigs')
   await assertOwnHash(mediaRequirements as unknown as Record<string, unknown>, 'mediaRequirementsHash', 'MediaRequirements')
   await assertOwnHash(contentBudget as unknown as Record<string, unknown>, 'contentBudgetHash', 'ContentBudget')
@@ -821,8 +826,8 @@ export async function validateTextOpenWorldSystemFinalizeArtifactsV1(input: {
   const draft = parseDraft(draftFromArtifacts(input.artifacts), context)
   const expected = await createArtifacts({ context, draft, createdAt: systemConfigs.createdAt })
   if (mediaRequirements.createdAt !== systemConfigs.createdAt || contentBudget.createdAt !== systemConfigs.createdAt
-    || canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(input.artifacts)) fail('P10系统、媒资、预算或Hash被篡改')
-  if (!Object.values(contentBudget.fit).every(Boolean)) fail(`内容时长或地区供给不满足Brief预算:${canonicalProductProductionJsonV2({ inventory: contentBudget.inventory, requested: contentBudget.requested, fit: contentBudget.fit, perRegion: contentBudget.perRegion })}`)
+    || canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(input.artifacts)) fail(new SfProjectCopyText("/source_f030f06d581422406ea5d106",'P10系统、媒资、预算或Hash被篡改'))
+  if (!Object.values(contentBudget.fit).every(Boolean)) fail(((sfDetailP019)=>new SfProjectCopyText("/source_ef92c8f20480908badafaa16",`内容时长或地区供给不满足Brief预算:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(canonicalProductProductionJsonV2({ inventory: contentBudget.inventory, requested: contentBudget.requested, fit: contentBudget.fit, perRegion: contentBudget.perRegion }))))
   return input.artifacts
 }
 
@@ -857,16 +862,16 @@ export async function rebuildTextOpenWorldSystemFinalizeFromAuthorEditableDraftV
   return validateTextOpenWorldSystemFinalizeArtifactsV1({ artifacts, context })
 }
 
-function prompts(context: TextOpenWorldSystemFinalizeInputContextV1) {
+function prompts(context: TextOpenWorldSystemFinalizeInputContextV1, locale?: LangCode) {
   return {
     system: [
-      '你是StoryForge文字开放世界的媒资需求设计师。只能返回JSON。',
-      '系统配置、UI槽、内容时长、运行规则、引用和预算全部由代码生成；你只为已给出的媒资槽写可生产的创意简报。',
-      '不得增删槽、改变required/productionMode/fallback，也不得声称媒资生成成功。简报要忠于对应角色、地区或主题。',
+      sfProductionInstructionText(locale, "/source_31d656d38dcc29dba976f0e0", '你是StoryForge文字开放世界的媒资需求设计师。只能返回JSON。'),
+      sfProductionInstructionText(locale, "/source_68004bec3106c57e122ec087", '系统配置、UI槽、内容时长、运行规则、引用和预算全部由代码生成；你只为已给出的媒资槽写可生产的创意简报。'),
+      sfProductionInstructionText(locale, "/source_cc35149835a2d86471800e38", '不得增删槽、改变required/productionMode/fallback，也不得声称媒资生成成功。简报要忠于对应角色、地区或主题。'),
     ].join('\n'),
     user: [
-      `按mediaSlotDemands顺序输出${context.mediaSlotDemands.length}项mediaSlots，每项仅含slotNumber和creativeBrief。`,
-      '返回：{"schema":"storyforge.text-open-world-system-finalize-draft","version":1,"mediaSlots":[{"slotNumber":1,"creativeBrief":"..."}]}',
+      ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_5ec910ce259b86b5ff12cdd5", `按mediaSlotDemands顺序输出${sfInstructionP0}项mediaSlots，每项仅含slotNumber和creativeBrief。`, {p0:sfInstructionP0}))(`${(context.mediaSlotDemands.length)}`),
+      sfProductionInstructionText(locale, "/source_2f4a16e871a3abfa4f9d8c0e", '返回：{"schema":"storyforge.text-open-world-system-finalize-draft","version":1,"mediaSlots":[{"slotNumber":1,"creativeBrief":"..."}]}'),
     ].join('\n'),
   }
 }
@@ -876,7 +881,7 @@ async function defaultRunner(input: Parameters<TextOpenWorldSystemFinalizeModelR
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: `<system-finalize-input>\n${input.contextText}\n</system-finalize-input>` }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: ((sfInstructionP02) => sfProductionInstructionText(input.instructionLocale, "/source_82b4dfb966c4f4f3e28b1564", `<system-finalize-input>\n${sfInstructionP02}\n</system-finalize-input>`, {p0:sfInstructionP02}))(`${(input.contextText)}`) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -892,20 +897,21 @@ export function createTextOpenWorldSystemFinalizeExecutorV1(options: {
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
-    if (execution.task.taskKey !== 'p10.system-finalize' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail('执行器收到错误任务')
+    if (execution.task.taskKey !== 'p10.system-finalize' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_afe0d2c72bc5929cb5356241",'执行器收到错误任务'))
     const expectedOutputs = ['text-open-world.system-configs', 'text-open-world.media-requirements', 'text-open-world.content-budget']
-    if (!same(execution.task.outputArtifactKeys, expectedOutputs)) fail('P10输出Artifact集合不精确')
-    if (execution.task.capabilityRequirementKeys.length !== 1) fail('P10需要唯一文本capability binding')
+    if (!same(execution.task.outputArtifactKeys, expectedOutputs)) fail(new SfProjectCopyText("/source_52e2e2e968b713d05c7adc6a",'P10输出Artifact集合不精确'))
+    if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_442e81d21413595d3f944058",'P10需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
-    const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey) ?? fail('P10缺少文本capability binding')
-    const context = await parseContext(execution.contextText); const prompt = prompts(context); const started = performance.now()
+    const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey) ?? fail(new SfProjectCopyText("/source_36e5bdf7fb066b58c8b0cb23",'P10缺少文本capability binding'))
+    const context = await parseContext(execution.contextText); const prompt = prompts(context, execution.instructionLocale); const started = performance.now()
     const model = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,
       system: `${prompt.system}\n${prompt.user}`, contextText: execution.contextText,
       maximumOutputTokens: Math.max(1, Math.min(24_000, execution.task.budgetReservation.outputTokens)), signal: execution.signal,
     })
-    if (model.bindingReceipt.capabilityHash !== binding.bindingHash) fail('执行时文本capability与Plan binding不一致')
+    if (model.bindingReceipt.capabilityHash !== binding.bindingHash) fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     const draft = parseDraft(parseProductionModelJsonObjectV1(model.output, 'text-open-world-system-finalize'), context)
     const artifacts = await createArtifacts({ context, draft, createdAt: integer(now(), 'createdAt', 0, Number.MAX_SAFE_INTEGER) })
     await validateTextOpenWorldSystemFinalizeArtifactsV1({ artifacts, context })
@@ -937,19 +943,19 @@ async function parsePreflightInput(rows: ProductBuildArtifactRecordV1[]) {
   ] as const
   const values = new Map<string, Record<string, unknown>>()
   await Promise.all(specs.map(async ([key, schema, hashKey]) => {
-    const row = rows.find(item => item.artifactKey === key) ?? fail(`预检缺少${key}`)
+    const row = rows.find(item => item.artifactKey === key) ?? fail(((sfDetailP020)=>new SfProjectCopyText("/source_3a406b5f0c73b6098b6a5d8d",`预检缺少${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(key)))
     const value = record(JSON.parse(row.payloadJson), key)
-    if (value.schema !== schema || value.version !== 1 || row.contentHash !== await hashProductProductionValueV2(value)) fail(`预检${key}身份或记录Hash无效`)
+    if (value.schema !== schema || value.version !== 1 || row.contentHash !== await hashProductProductionValueV2(value)) fail(((sfDetailP021)=>new SfProjectCopyText("/source_62e4a8e57815862425032709",`预检${sfDetailP021}身份或记录Hash无效`,{p0:sfDetailP021}))(sfCopyParameter(key)))
     await assertOwnHash(value, hashKey, key); values.set(key, value)
   }))
   const quests = values.get('text-open-world.quest-design-documents') as unknown as TextOpenWorldQuestDesignDocumentsV1
   let director: TextOpenWorldDirectorDecksV1 | null = null
   if (quests.governance.knowledgeProgressReady === true) {
     const key = 'text-open-world.director-decks'
-    const row = rows.find(item => item.artifactKey === key) ?? fail(`预检缺少${key}`)
+    const row = rows.find(item => item.artifactKey === key) ?? fail(((sfDetailP022)=>new SfProjectCopyText("/source_3a406b5f0c73b6098b6a5d8d",`预检缺少${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(key)))
     const value = record(JSON.parse(row.payloadJson), key)
     if (value.schema !== 'storyforge.text-open-world-director-decks' || value.version !== 1
-      || row.contentHash !== await hashProductProductionValueV2(value)) fail(`预检${key}身份或记录Hash无效`)
+      || row.contentHash !== await hashProductProductionValueV2(value)) fail(((sfDetailP023)=>new SfProjectCopyText("/source_62e4a8e57815862425032709",`预检${sfDetailP023}身份或记录Hash无效`,{p0:sfDetailP023}))(sfCopyParameter(key)))
     await assertOwnHash(value, 'directorDecksHash', key)
     director = value as unknown as TextOpenWorldDirectorDecksV1
   }
@@ -973,7 +979,7 @@ export async function createTextOpenWorldDeterministicPreflightV1(input: {
   const governedKnowledge = quests.governance.knowledgeProgressReady === true
   if (new Set([system.productInstanceKey, media.productInstanceKey, budget.productInstanceKey, quests.productInstanceKey,
     ...(director ? [director.productInstanceKey] : []),
-    scenes.productInstanceKey, choices.productInstanceKey, bindings.productInstanceKey]).size !== 1) fail('预检输入跨产品')
+    scenes.productInstanceKey, choices.productInstanceKey, bindings.productInstanceKey]).size !== 1) fail(new SfProjectCopyText("/source_f966e8cdbd582d09b82217c6",'预检输入跨产品'))
   if (system.questDesignDocumentsHash !== quests.questDesignDocumentsHash
     || system.actionBindingsHash !== bindings.actionBindingsHash
     || system.sceneScriptsHash !== scenes.sceneScriptsHash
@@ -987,20 +993,20 @@ export async function createTextOpenWorldDeterministicPreflightV1(input: {
     || bindings.sceneScriptsHash !== scenes.sceneScriptsHash
     || bindings.choiceContractsHash !== choices.choiceContractsHash
     || media.presentationProfileHash !== system.presentationProfileHash
-    || budget.questDesignDocumentsHash !== quests.questDesignDocumentsHash) fail('预检输入Hash链不一致')
+    || budget.questDesignDocumentsHash !== quests.questDesignDocumentsHash) fail(new SfProjectCopyText("/source_c23e86b3b02510639aa71af2",'预检输入Hash链不一致'))
   if (governedKnowledge) {
     validateTextOpenWorldKnowledgeProductionClosureV1({
       quests,
-      director: director ?? fail('受治理预检缺少Director'),
+      director: director ?? fail(new SfProjectCopyText("/source_4a3f6c70779fb2c38134d17d",'受治理预检缺少Director')),
       scenes,
     })
   }
   if (!same(system.coverage.requiredRuntimeModuleKeys, TEXT_OPEN_WORLD_RUNTIME_MODULE_KEYS_V1)
     || !same(system.coverage.readyRuntimeModuleKeys, TEXT_OPEN_WORLD_RUNTIME_MODULE_KEYS_V1)
-    || system.coverage.missingRuntimeModuleKeys.length || system.coverage.missingConsumerKeys.length) fail('预检运行模块或消费槽未闭合')
+    || system.coverage.missingRuntimeModuleKeys.length || system.coverage.missingConsumerKeys.length) fail(new SfProjectCopyText("/source_32881dff861ea5d0d40c3a39",'预检运行模块或消费槽未闭合'))
   if (media.coverage.missingRequiredSlotKeys.length
-    || !same(media.coverage.requiredSlotKeys, media.coverage.fallbackReadySlotKeys)) fail('预检必需媒资槽无文字/占位降级')
-  if (!Object.values(budget.fit).every(Boolean)) fail('预检内容预算未闭合')
+    || !same(media.coverage.requiredSlotKeys, media.coverage.fallbackReadySlotKeys)) fail(new SfProjectCopyText("/source_9b0f77ca91d5f207434fd1ac",'预检必需媒资槽无文字/占位降级'))
+  if (!Object.values(budget.fit).every(Boolean)) fail(new SfProjectCopyText("/source_1f3ef980caa399124db6a8bc",'预检内容预算未闭合'))
   const conditionKeys = new Set(quests.conditions.map(item => item.key))
   const effectKeys = new Set(quests.effects.map(item => item.key))
   const actionByKey = new Map(quests.actions.map(item => [item.key, item]))
@@ -1027,13 +1033,13 @@ export async function createTextOpenWorldDeterministicPreflightV1(input: {
   const ending = quests.endingBindings
   const endingScene = scenes.scenes.find(scene => (
     scene.sourceKind === 'quest-resolution' && scene.questKey === ending.finalMainlineQuestKey
-  )) ?? fail('预检缺少最终主线结局场景')
+  )) ?? fail(new SfProjectCopyText("/source_bc34018c00749ddf855af39e",'预检缺少最终主线结局场景'))
   if (!same(quests.coverage.requiredEndingKeys, quests.coverage.boundEndingKeys)
     || !ending.routes.length
     || new Set(ending.routes.map(route => route.endingKey)).size !== ending.routes.length
     || !quests.conditions.some(condition => condition.key === ending.selectionReadyConditionKey
       && same(condition.expression, { op: 'quest-status', questKey: ending.finalMainlineQuestKey, statuses: ['completed'] }))) {
-    fail('预检结局覆盖或最终主线选择条件无效')
+    fail(new SfProjectCopyText("/source_6889f7abe96200b7c7824a88",'预检结局覆盖或最终主线选择条件无效'))
   }
   for (const route of ending.routes) {
     const action = actionByKey.get(route.actionKey)
@@ -1111,23 +1117,23 @@ export async function createTextOpenWorldDeterministicPreflightV1(input: {
       || !inputBinding || !inputBinding.fixedChoiceKeys.includes(routeChoices[0]!.key)
       || inputBinding.naturalLanguage.mode !== 'existing-action-candidate'
       || inputBinding.naturalLanguage.exampleUtterances.length !== 2) {
-      fail(`预检结局没有经过P8F Action、P9 Choice和自然语言绑定闭环:${route.endingKey}`)
+      fail(((sfDetailP024)=>new SfProjectCopyText("/source_58bfc1ed8dd0272b5dc5fa47",`预检结局没有经过P8F Action、P9 Choice和自然语言绑定闭环:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(route.endingKey)))
     }
   }
-  if (unknownConditions.size || unknownEffects.size || unknownActions.size) fail(`预检存在悬空引用 condition=${[...unknownConditions]} effect=${[...unknownEffects]} action=${[...unknownActions]}`)
+  if (unknownConditions.size || unknownEffects.size || unknownActions.size) fail(((sfDetailP025,sfDetailP15,sfDetailP2)=>new SfProjectCopyText("/source_099cae043f0f341298539f27",`预检存在悬空引用 condition=${sfDetailP025} effect=${sfDetailP15} action=${sfDetailP2}`,{p0:sfDetailP025,p1:sfDetailP15,p2:sfDetailP2}))(sfCopyParameter([...unknownConditions]),sfCopyParameter([...unknownEffects]),sfCopyParameter([...unknownActions])))
   const actionModuleVersion = system.runtimeModules.find(module => module.moduleKey === 'actions')?.schemaVersion
-    ?? fail('预检缺少Action模块版本')
+    ?? fail(new SfProjectCopyText("/source_adbe1090ef2242677b0e5fad",'预检缺少Action模块版本'))
   const protectedRevealReady = quests.governance.protectedStoryRevealActionsReady === true
   if ((actionModuleVersion >= 18) !== protectedRevealReady) {
-    fail('预检Action v18与受保护故事揭示治理声明不一致')
+    fail(new SfProjectCopyText("/source_b4bbbbc252814a725dbd2575",'预检Action v18与受保护故事揭示治理声明不一致'))
   }
   if ((actionModuleVersion >= 19) !== (quests.governance.fixedObjectiveFulfillmentReady === true)
     || (quests.fulfillmentSelections !== undefined) !== (quests.governance.fixedObjectiveFulfillmentReady === true)) {
-    fail('预检Action v19与固定目标操作证据声明不一致')
+    fail(new SfProjectCopyText("/source_8cce51c21dffc12120d34d97",'预检Action v19与固定目标操作证据声明不一致'))
   }
   if ((actionModuleVersion >= 20) !== (quests.governance.actionPathEvidenceReady === true)
-    || (quests.fulfillmentSelections?.version === 2) !== (quests.governance.actionPathEvidenceReady === true)) fail('预检Action v20与路径证据合同不一致')
-  if ((actionModuleVersion === 21) !== (quests.mainlineRecognitionContract === 'mainline-faction-recognition-v1')) fail('预检Action v21与主线认可合同不一致')
+    || (quests.fulfillmentSelections?.version === 2) !== (quests.governance.actionPathEvidenceReady === true)) fail(new SfProjectCopyText("/source_044fe63a623c2898a84015b3",'预检Action v20与路径证据合同不一致'))
+  if ((actionModuleVersion === 21) !== (quests.mainlineRecognitionContract === 'mainline-faction-recognition-v1')) fail(new SfProjectCopyText("/source_0825c6eff1b9233ad5f361c4",'预检Action v21与主线认可合同不一致'))
   const unorderedMainline = quests.quests.filter(quest => quest.type === 'mainline')
   let mainline = [...unorderedMainline].sort((a, b) => a.order - b.order)
   const protectedWaitQuests = quests.quests.filter(quest => (
@@ -1140,15 +1146,15 @@ export async function createTextOpenWorldDeterministicPreflightV1(input: {
     for (const quest of protectedWaitQuests.filter(item => item.initialStatus === 'locked')) {
       const prerequisiteKey = quest.prerequisiteConditionKeys.length === 1
         ? quest.prerequisiteConditionKeys[0]!
-        : fail(`预检受保护任务缺少唯一前置条件:${quest.key}`)
+        : fail(((sfDetailP026)=>new SfProjectCopyText("/source_9c5bd52e2f20ea5f0f448a85",`预检受保护任务缺少唯一前置条件:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(quest.key)))
       if (prerequisiteKey !== `condition.unlock.${quest.key}`) {
-        fail(`预检受保护任务前置条件稳定键无效:${quest.key}`)
+        fail(((sfDetailP027)=>new SfProjectCopyText("/source_354e60bfd241dc87469a7c1d",`预检受保护任务前置条件稳定键无效:${sfDetailP027}`,{p0:sfDetailP027}))(sfCopyParameter(quest.key)))
       }
       const prerequisite = quests.conditions.find(condition => condition.key === prerequisiteKey)
       const predecessorKey = prerequisite?.expression.op === 'quest-status'
         && same(prerequisite.expression.statuses, ['completed'])
         ? prerequisite.expression.questKey
-        : fail(`预检受保护任务前置条件不是已完成任务:${quest.key}`)
+        : fail(((sfDetailP028)=>new SfProjectCopyText("/source_f7d016eade71a426c17976e9",`预检受保护任务前置条件不是已完成任务:${sfDetailP028}`,{p0:sfDetailP028}))(sfCopyParameter(quest.key)))
       const action = actionByKey.get(`action.reveal.${quest.key}`)
       const unlockEffect = quests.effects.find(effect => effect.key === `effect.unlock.${quest.key}`)
       const revealEffect = quests.effects.find(effect => effect.key === `effect.reveal.${quest.key}`)
@@ -1167,13 +1173,13 @@ export async function createTextOpenWorldDeterministicPreflightV1(input: {
           key: `effect.reveal.${quest.key}`, operation: 'transition-quest',
           payload: { questKey: quest.key, status: 'revealed', stageKey: null },
         })) {
-        fail(`预检受保护任务揭示Action图无效:${quest.key}`)
+        fail(((sfDetailP029)=>new SfProjectCopyText("/source_2f2123bb6d2f0f5ef2ce65e3",`预检受保护任务揭示Action图无效:${sfDetailP029}`,{p0:sfDetailP029}))(sfCopyParameter(quest.key)))
       }
       revealPredecessorByQuestKey.set(quest.key, predecessorKey)
     }
     const mainlineRoots = unorderedMainline.filter(quest => quest.initialStatus === 'revealed')
     if (mainlineRoots.length !== 1 || mainlineRoots[0]!.prerequisiteConditionKeys.length) {
-      fail('预检主线必须有且只有一个无前置的揭示根节点')
+      fail(new SfProjectCopyText("/source_c688a52cddf898f6f51a3acd",'预检主线必须有且只有一个无前置的揭示根节点'))
     }
     const orderedMainline = [mainlineRoots[0]!]
     while (orderedMainline.length < unorderedMainline.length) {
@@ -1182,25 +1188,25 @@ export async function createTextOpenWorldDeterministicPreflightV1(input: {
         !orderedMainline.some(item => item.key === quest.key)
         && revealPredecessorByQuestKey.get(quest.key) === currentKey
       ))
-      if (next.length !== 1) fail('预检主线揭示链存在断点、分叉或环')
+      if (next.length !== 1) fail(new SfProjectCopyText("/source_ee23c6c997dfdb71da38b4fa",'预检主线揭示链存在断点、分叉或环'))
       orderedMainline.push(next[0]!)
     }
     mainline = orderedMainline
     const mainlineKeys = new Set(mainline.map(quest => quest.key))
     const significantStorylineKeys = [...new Set(protectedWaitQuests
       .filter(quest => quest.type === 'significant')
-      .map(quest => quest.storylineKey ?? fail(`重要任务缺少故事线:${quest.key}`)))]
+      .map(quest => quest.storylineKey ?? fail(((sfDetailP030)=>new SfProjectCopyText("/source_c42d6047123d1180c623df4d",`重要任务缺少故事线:${sfDetailP030}`,{p0:sfDetailP030}))(sfCopyParameter(quest.key)))))]
     for (const storylineKey of significantStorylineKeys) {
       const threadQuests = protectedWaitQuests.filter(quest => quest.type === 'significant'
         && quest.storylineKey === storylineKey)
       const roots = threadQuests.filter(quest => mainlineKeys.has(revealPredecessorByQuestKey.get(quest.key) ?? ''))
-      if (roots.length !== 1) fail(`预检重要故事必须有且只有一个主线窗口根节点:${storylineKey}`)
+      if (roots.length !== 1) fail(((sfDetailP031)=>new SfProjectCopyText("/source_a05ed4c58bb78c4117462c8a",`预检重要故事必须有且只有一个主线窗口根节点:${sfDetailP031}`,{p0:sfDetailP031}))(sfCopyParameter(storylineKey)))
       const ordered = [roots[0]!]
       while (ordered.length < threadQuests.length) {
         const currentKey = ordered[ordered.length - 1]!.key
         const next = threadQuests.filter(quest => !ordered.some(item => item.key === quest.key)
           && revealPredecessorByQuestKey.get(quest.key) === currentKey)
-        if (next.length !== 1) fail(`预检重要故事揭示链存在断点、分叉或环:${storylineKey}`)
+        if (next.length !== 1) fail(((sfDetailP032)=>new SfProjectCopyText("/source_e9129537d84670e76596a61f",`预检重要故事揭示链存在断点、分叉或环:${sfDetailP032}`,{p0:sfDetailP032}))(sfCopyParameter(storylineKey)))
         ordered.push(next[0]!)
       }
     }
@@ -1208,7 +1214,7 @@ export async function createTextOpenWorldDeterministicPreflightV1(input: {
   if (!mainline.length
     || mainline.some(quest => quest.lifecyclePolicy !== 'protected-wait' || quest.timePolicy !== 'waits')
     || mainline[0]!.initialStatus !== 'revealed'
-    || mainline.slice(1).some(quest => quest.initialStatus !== 'locked')) fail('预检主线保护或顺序入口无效')
+    || mainline.slice(1).some(quest => quest.initialStatus !== 'locked')) fail(new SfProjectCopyText("/source_1b66b3a010cd875ca4cf08ed",'预检主线保护或顺序入口无效'))
   const checks: TextOpenWorldDeterministicPreflightV1['checks'] = [
     { key: 'preflight.schema', category: 'schema', status: 'pass', summary: '所有输入Schema与内容Hash有效。', evidenceRefs: [system.systemConfigsHash, quests.questDesignDocumentsHash], targetArtifactKeys: ['text-open-world.system-configs', 'text-open-world.quest-design-documents'] },
     { key: 'preflight.hash-chain', category: 'hash-chain', status: 'pass', summary: 'P10、任务与交互Hash链闭合。', evidenceRefs: [media.mediaRequirementsHash, budget.contentBudgetHash, bindings.actionBindingsHash], targetArtifactKeys: ['text-open-world.media-requirements', 'text-open-world.content-budget', 'text-open-world.action-bindings'] },
@@ -1235,7 +1241,7 @@ export async function createTextOpenWorldDeterministicPreflightV1(input: {
     basisHash: await hashProductProductionValueV2({
       system: system.systemConfigsHash, media: media.mediaRequirementsHash, budget: budget.contentBudgetHash,
       quests: quests.questDesignDocumentsHash,
-      ...(governedKnowledge ? { director: (director ?? fail('受治理预检缺少Director')).directorDecksHash } : {}),
+      ...(governedKnowledge ? { director: (director ?? fail(new SfProjectCopyText("/source_4a3f6c70779fb2c38134d17d",'受治理预检缺少Director'))).directorDecksHash } : {}),
       scenes: scenes.sceneScriptsHash,
       choices: choices.choiceContractsHash, bindings: bindings.actionBindingsHash,
     }),
@@ -1248,10 +1254,10 @@ export async function validateTextOpenWorldDeterministicPreflightV1(input: {
   artifact: TextOpenWorldDeterministicPreflightV1
   rows: ProductBuildArtifactRecordV1[]
 }): Promise<TextOpenWorldDeterministicPreflightV1> {
-  if (input.artifact.schema !== 'storyforge.text-open-world-deterministic-preflight' || input.artifact.version !== 1) fail('预检Artifact身份无效')
+  if (input.artifact.schema !== 'storyforge.text-open-world-deterministic-preflight' || input.artifact.version !== 1) fail(new SfProjectCopyText("/source_231f95228d67db0e243a6bd6",'预检Artifact身份无效'))
   await assertOwnHash(input.artifact as unknown as Record<string, unknown>, 'deterministicPreflightHash', 'DeterministicPreflight')
   const expected = await createTextOpenWorldDeterministicPreflightV1({ rows: input.rows, createdAt: input.artifact.createdAt })
-  if (!same(expected, input.artifact)) fail('预检结果或Hash被篡改')
+  if (!same(expected, input.artifact)) fail(new SfProjectCopyText("/source_cc0afcfd2efeecc4d7c059da",'预检结果或Hash被篡改'))
   return input.artifact
 }
 
@@ -1262,8 +1268,8 @@ export function createTextOpenWorldDeterministicPreflightExecutorV1(options: { n
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
-    if (execution.task.taskKey !== 'v1.deterministic-preflight' || execution.task.executionMode !== 'deterministic' || execution.task.skillId !== null) fail('预检执行器收到错误任务')
-    if (!same(execution.task.outputArtifactKeys, ['text-open-world.deterministic-preflight'])) fail('预检输出不精确')
+    if (execution.task.taskKey !== 'v1.deterministic-preflight' || execution.task.executionMode !== 'deterministic' || execution.task.skillId !== null) fail(new SfProjectCopyText("/source_30d45b0018cd3ee05f7de62e",'预检执行器收到错误任务'))
+    if (!same(execution.task.outputArtifactKeys, ['text-open-world.deterministic-preflight'])) fail(new SfProjectCopyText("/source_06b38b0e1afd093ac59a39e7",'预检输出不精确'))
     const artifact = await createTextOpenWorldDeterministicPreflightV1({ rows: execution.inputArtifacts, createdAt: integer(now(), 'createdAt', 0, Number.MAX_SAFE_INTEGER) })
     await validateTextOpenWorldDeterministicPreflightV1({ artifact, rows: execution.inputArtifacts })
     return {

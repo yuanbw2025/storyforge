@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { type AgentRunOwnerScopeV1 } from './owner-scope'
 import { db } from '../../db/schema'
 import type {
@@ -133,7 +134,7 @@ export async function verifyMasterAgentRunV1(input: {
   maybeInjectHarnessFaultV1('terminal.before-verify')
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   if (!isMasterAgentRunWorkflowKindV1(snapshot.contract.workflowKind)) {
-    throw new Error('终态验证器只接受分步骤主 Agent run')
+    throw new SfProjectCopyError("/source_bac73e97608ee2210c534bf2", '终态验证器只接受分步骤主 Agent run')
   }
   if (snapshot.projection.state === 'completed') {
     return { accepted: true, codes: [], snapshot }
@@ -144,7 +145,7 @@ export async function verifyMasterAgentRunV1(input: {
     return { accepted: false, codes: ['run-not-ready'], snapshot }
   }
   if (snapshot.projection.state !== 'running') {
-    throw new Error(`主 Agent run 当前状态 ${snapshot.projection.state} 不允许终态验证`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_569be2830aee985111bfd6a0", `主 Agent run 当前状态 ${sfErrorP0} 不允许终态验证`, {p0: sfErrorP0}))(`${(snapshot.projection.state)}`)
   }
   const candidateStepIds = snapshot.contract.acceptance
     .filter(item => item.kind === 'output-present')

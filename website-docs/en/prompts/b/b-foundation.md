@@ -1,133 +1,161 @@
-# Foundations of fiction Prompt methodology
-
-::: tip Source and scope
-Translated from the Chinese migration of the original Word Prompt asset. Creative/method material is not the sole runtime template in StoryForge; actual behavior follows the current repository and interface.
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="foundations-of-fiction-prompt-methodology" class="project-doc-anchor" aria-hidden="true"></span><span id="methodological-foundations-for-novel-writing-prompts" class="project-doc-anchor" aria-hidden="true"></span>Methodological Foundations for Novel-Writing Prompts {#小说创作-prompt-方法论基础}
+::: tip Migration source
+This page was migrated from the original Word prompt materials to Markdown, preserving the original structure, terminology, tables, and examples as closely as possible. The prompts here are creative and methodological resources, not the sole runtime template in the current StoryForge code. The current repository and interface determine how the product actually works.
 :::
 
 
-This system covers fiction from inspiration, project definition, planning, and writing through revision and packaging. It does not force one formula on authors. It decomposes complex creative problems into judgeable, executable, revisable tasks while preserving author choice and improving completeness, continuity, and expression.
 
-## 1. Core goals
 
-Fiction is not one-shot text generation. It repeatedly poses questions, makes choices, observes consequences, and revises premises. Five goals guide the system:
+This system of prompts covers the entire novel-writing process, from inspiration, project definition, planning, and drafting through revision and packaging. It does not require authors to follow a particular creative formula. Instead, it breaks complex creative problems into tasks that can be assessed, carried out, and revisited, improving the work’s completeness, coherence, and quality of expression while preserving the author’s freedom to choose.
 
-1. **Turn vague inspiration into a clear story promise:** what the work is about, for whom, and what distinctive experience it offers.
-2. **Build a sustainable story system:** interlock desires, world conditions, conflict pressure, and consequences.
-3. **Support longform development:** manage states, facts, foreshadowing, relationships, and storylines across chapters/volumes.
-4. **Separate diagnosis from rewriting:** confirm problems, then limit revision scope so polishing does not conceal structural flaws.
-5. **Preserve final author authority:** AI supplies candidates, analysis, and comparisons, never silently changing settings, facts, or direction.
+## <span id="_1-core-goals" class="project-doc-anchor" aria-hidden="true"></span><span id="i-core-objectives" class="project-doc-anchor" aria-hidden="true"></span>I. Core objectives {#一、核心目标}
 
-## 2. Eight methodological pillars
+Writing a novel isn’t about generating text in one go. It’s a process of continually asking questions, making choices, observing the consequences, and revising the premises. This system was designed around five goals:
 
-### Story promise
+1.  **Turn a vague inspiration into a clear story promise**: say what the work is about, who it is for, and what unique experience it offers.
 
-Each work needs an identifiable promise: genre experience, central conflict, emotional tone, character change, and ending direction. This is not a slogan, but a common criterion for world, character, structure, and scene design.
+2.  **Build a story system that can keep running**: Make character desires, world conditions, the pressures of conflict, and the consequences of events interlock.
 
-### Causal chains
+3.  **Support ongoing development in long fiction**: Manage character states, changes in facts, foreshadowing, relationships, and storylines across chapters and volumes.
 
-The aim is not “many things happen.” Show who chooses what and why, the consequences, and how those consequences alter subsequent conditions. Major turns need foundations in motivation, known information, and world rules.
+4.  **Separate diagnosis from rewriting**: Confirm the problem first, then define the scope of revision so that polishing individual passages doesn’t hide structural flaws.
 
-### Character drives
+5.  **Always give the author the final say**: AI offers candidates, analysis, and comparisons; it does not quietly change the setting, facts, or creative direction on the author’s behalf.
 
-Characters consist of desires, fears, value conflicts, cognitive limits, and pressured choices. Profiles must become observable behavior, language, relational responses, and costs—not merely personality labels and biographies.
+## <span id="_2-eight-methodological-pillars" class="project-doc-anchor" aria-hidden="true"></span><span id="ii-eight-methodological-pillars" class="project-doc-anchor" aria-hidden="true"></span>II. Eight methodological pillars {#二、八个方法支柱}
 
-### World pressure
+### <span id="story-promise" class="project-doc-anchor" aria-hidden="true"></span>Story promise {#故事承诺}
 
-Worldbuilding creates conditions and consequences. Geography, resources, technology, institutions, class, culture, and supernatural rules must affect what characters can/cannot do, what they pay, and why groups conflict.
+Every work needs a recognizable core promise that encompasses the experience its subject and genre offer, the central conflict, the emotional tone, how the characters change, and the direction of the ending. The story promise is not a marketing slogan; it is the shared standard for judging later decisions about the world, characters, structure, and scenes.
 
-### Information and expectations
+### <span id="causal-chains" class="project-doc-anchor" aria-hidden="true"></span><span id="chain-of-cause-and-effect" class="project-doc-anchor" aria-hidden="true"></span>Chain of cause and effect {#因果链}
 
-Suspense connects what readers know, unanswered questions, mistaken interpretations, and future expectations. Manage both character knowledge and when readers receive clues, form judgments, and reinterpret the story after reveals.
+The point of a plot isn’t to make a lot of things happen. It’s to show who makes a choice and why, what results from that choice, and how that outcome changes the conditions for what comes next. Major turning points must be grounded in character motivations, known information, and the rules of the world.
 
-### Structure and pacing
+### <span id="character-drives" class="project-doc-anchor" aria-hidden="true"></span><span id="character-motivation" class="project-doc-anchor" aria-hidden="true"></span>Character motivation {#人物动力}
 
-Structure arranges promises, escalation, turns, climax, and payoff. Pacing regulates the density of action, reaction, information, relationships, and emotion. Structural models diagnose story function; they do not force identical ratios and beats on every work.
+Characters are shaped by desires, fears, conflicting values, limits on what they can understand, and choices made under pressure. Character design must come through in observable behavior, speech, reactions within relationships, and the costs characters bear, rather than stopping at personality labels and backstory.
 
-### Continuity
+### <span id="world-pressure" class="project-doc-anchor" aria-hidden="true"></span>World pressure {#世界压力}
 
-Longform requires ongoing maintenance of prose facts, character states, inventory ownership, locations, timeline, relationships, foreshadowing, and storylines. Confirmed prose facts outrank old plans. Conflicts need author review, not automatic overwriting.
+The value of worldbuilding lies in creating conditions and consequences. Geography, resources, technology, institutions, social classes, culture, and supernatural rules need to shape what characters can and cannot do, what it costs them, and why different groups come into conflict.
 
-### Layered revision
+### <span id="information-and-expectations" class="project-doc-anchor" aria-hidden="true"></span>Information and Expectations {#信息与期待}
 
-Revise story promise, structural causality, character arcs, information pacing, scene function, viewpoint, dialogue, then language. Higher-level problems affect more content, so diagnose globally before local rewriting and sentence polishing.
+Suspense arises from the interplay between what readers already know, what remains unanswered, what they misinterpret, and what they expect to happen next. When revealing information, consider not only what the characters know, but also when readers get clues, how they draw conclusions, and how a revelation changes the meaning of the story.
 
-## 3. From inspiration to manuscript
+### <span id="structure-and-pacing" class="project-doc-anchor" aria-hidden="true"></span>Structure and Pacing {#结构与节奏}
 
-| Stage | Core question | Main outputs |
-| --- | --- | --- |
-| Inspiration | Which materials are viable creative atoms? | Idea cards, theme clusters, combinations |
-| Positioning | What experience is promised to target readers? | Genre position, reader promise, differentiating mechanism |
-| Story core | What does the protagonist want, what resists them, what does failure mean? | Premise, core conflict, thematic question |
-| World and characters | What conditions force difficult choices? | World causality, character drives, relationship network |
-| Plot engine | How does conflict escalate without coincidence? | Escalation ladder, information matrix, subplot relations |
-| Whole-book structure | How do major changes converge on the ending? | Book skeleton, volume tasks, climax/payoff |
-| Chapters/scenes | What exactly changes here? | Chapter tasks, scene cards, emotional beats |
-| Prose | How does planning become tense narration? | Chapter prose, dialogue, action, narration |
-| Continuity | What new facts/states does this chapter create? | Memory, state diffs, foreshadowing/timeline |
-| Macro revision | What most needs fixing at story level? | Diagnosis, priorities, restructuring route |
-| Language revision | How can expression improve without changing facts? | Targeted rewrite, change notes |
-| Reader validation | Where might readers be confused, lose anticipation, or misjudge? | Reading risks, comprehension path, validation questions |
-| Packaging | How can the work be represented accurately without false promises? | Title, blurb, synopsis, tags, submission materials |
+Structure organizes promises, escalation, turning points, climaxes, and payoffs. Pacing controls how densely actions, reactions, information, relationships, and emotions are placed. Structural models help diagnose how a story works; they do not require every work to follow the same proportions and milestones.
 
-Stages are not irreversible. Character design may expose premise flaws; scenes may reveal insufficient rules; real choices in prose may require later outline changes. Returning upstream preserves the work's vitality.
+### <span id="continuity" class="project-doc-anchor" aria-hidden="true"></span>Continuity {#连续性}
 
-## 4. Longform, short fiction, and serial tracks
+Writing long fiction requires continually tracking facts established in the manuscript, character states, item ownership, locations, timelines, changes in relationships, foreshadowing, and storylines. Confirmed manuscript facts take precedence over older plans. If there is a conflict, ask the author to review it rather than overwriting anything automatically.
 
-### Longform
+### <span id="layered-revision" class="project-doc-anchor" aria-hidden="true"></span>Layered revision {#分层修订}
 
-Manage multistage change. Each volume completes a local task and changes the whole-book situation. The middle must change strategy, relationships, resources, knowledge, or conflict level—not merely add events. Subplots need independent functions and must collide, exchange consequences, or converge at key points.
+Revise in this order: story promise, structural causality, character arcs, pacing of information, scene function, point of view, dialogue, and language. Higher-level issues have a broader impact, so finish assessing the big-picture issues before rewriting individual passages and polishing sentences.
 
-### Short fiction
+## <span id="_3-from-inspiration-to-manuscript" class="project-doc-anchor" aria-hidden="true"></span><span id="_3-workflow-from-inspiration-to-finished-draft" class="project-doc-anchor" aria-hidden="true"></span>3. Workflow from inspiration to finished draft {#三、从灵感到成稿的工作链}
 
-Concentrate and compress. Characters, background, viewpoint, and subplots serve one core change. Enter the crucial situation later; let images, actions, and limited information serve multiple functions. The ending completes the change and leaves an aftereffect consistent with the whole.
+| | | |
+|--------------|----------------------------------------|----------------------------------|
+| **Creative stage** | **Key question** | **Main outputs** |
+| Organizing inspiration | Which material contains genuinely promising building blocks? | Idea cards, theme clusters, possible combinations |
+| Positioning the work | What experience does the work promise its target readers? | Genre positioning, reader promise, features that set the work apart |
+| Story core | What does the protagonist want, what stands in their way, and what would failure mean? | Story premise, central conflict, thematic question |
+| World and characters | What conditions force characters to make difficult choices? | Chains of cause and effect in the world, character motivations, network of relationships |
+| Plot engine | How does the conflict keep escalating without relying on coincidence? | Escalation ladder, information matrix, links between storylines |
+| Whole-book structure | How do major changes unfold gradually and converge in the ending? | Book outline, objectives for each volume, climax and payoffs |
+| Chapter and scene planning | What exactly changes in this chapter and in each scene? | Chapter objectives, scene cards, emotional beats |
+| Drafting the prose | How do you turn the plan into a narrative with tension? | Chapter prose, dialogue, action and narration |
+| Maintaining continuity | What new facts and states did this chapter create? | Chapter memory, state changes, foreshadowing and timeline |
+| Big-picture revision | What most needs to be addressed at the story level? | Diagnostic report, revision priorities, restructuring plan |
+| Language revision | How can you improve the wording without changing the facts? | Targeted rewrites, notes on changes |
+| Reader validation | Where might readers get confused, stop anticipating what comes next, or draw the wrong conclusions? | Reading risks, how understanding evolves, validation questions |
+| Packaging and delivery | How can you present the work accurately without making false promises? | Book title, description, synopsis, tags and submission materials |
 
-### Serials
+The stages do not form an irreversible pipeline. Character design can expose problems in the story premise, writing scenes can reveal gaps in the world's rules, and choices actually made in the manuscript may require revisions to the outline for later sections. Being able to return to earlier stages is essential to keeping the work alive.
 
-Add reading rewards and production management to story structure. Chapters advance long-term conflict while giving interim gains. Breaks arise from unfinished action, judgment, or consequence, not arbitrary cuts. Update rhythm, chapter length, and reward density belong in the work profile.
+## <span id="_4-longform-short-fiction-and-serial-tracks" class="project-doc-anchor" aria-hidden="true"></span><span id="iv-separate-tracks-for-long-fiction-short-fiction-and-serial-fiction" class="project-doc-anchor" aria-hidden="true"></span>IV. Separate tracks for long fiction, short fiction, and serial fiction {#四、长篇、短篇与连载分轨}
 
-## 5. Enabling genre specialties
+### <span id="longform" class="project-doc-anchor" aria-hidden="true"></span><span id="long-fiction" class="project-doc-anchor" aria-hidden="true"></span>Long fiction {#长篇}
 
-Genre rules strengthen the main reading promise; do not load them all indiscriminately.
+Long fiction requires managing changes across multiple stages. Each volume must both accomplish its own objectives and change the situation in the work as a whole. The middle cannot simply add more events: it must change the characters’ strategies, relationships, resources, or understanding, or shift the level of conflict. Parallel storylines must each serve a purpose of their own and, at key points, collide, pass consequences from one to another, or converge toward the ending.
 
-- **Mystery:** solution, evidence chain, grounded misdirection, reader-visible information, fair reveals.
-- **Romance:** relationship axis, mutual attraction, credible resistance, intimacy changes, emotional ending.
-- **Progression:** ability changes, justified gains, resource costs, challenge ladder, new limits.
-- **Historical:** period conditions, institutions, lived texture, history/fiction boundaries.
-- **Science fiction:** constraints of the novum, cascading deductions, effects on institutions and choices.
-- **Fantasy:** rules, costs, culture, myth structures, actual consequences of wonder.
-- **Ensemble:** irreplaceable viewpoints, character weight, complementary information, convergence.
-- **Realism/literary:** daily pressure, subtle change, complexity, open meaning.
-- **Horror:** threat boundaries, managed unknowns, sensory evidence, escalation, lingering fear.
-- **Comedy:** character logic, contrast, fair information in misunderstandings, timing, dignity.
+### <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span>Short fiction {#短篇}
 
-For mixed genres, choose a primary promise and a few supporting genres. Supporting genres enrich but must not override the primary payoff.
+Short fiction emphasizes focus and compression. Characters, setting, point of view, and subplots all serve a single central change. The story usually enters the pivotal situation later, with imagery, action, and limited information each doing several jobs. The ending should complete the central change while leaving a resonance that feels true to the story as a whole.
 
-## 6. Basic structure of a quality Prompt
+### <span id="serials" class="project-doc-anchor" aria-hidden="true"></span><span id="serialization" class="project-doc-anchor" aria-hidden="true"></span>Serialization {#连载}
 
-Every directly usable Prompt needs at least:
+Serial publication adds reader payoffs and production management to story structure. Chapters should both advance long-term conflicts and give readers something rewarding along the way. Breaks should come from an action, a judgment, or a consequence that is still unresolved, rather than from an arbitrary cut. Set the release cadence, chapter length, and payoff frequency in the work’s profile.
 
-1. **Task goal:** the one creative problem this call resolves.
-2. **Input contract:** required material and missing-data behavior.
-3. **Fact priority:** resolving prose, author decisions, project rules, and genre conventions.
-4. **Steps:** what to analyze, compare, then generate.
-5. **Output contract:** fields, order, format, length, and adoptable units.
-6. **Boundaries:** no unsupported invention, unauthorized rewriting, or suggestions disguised as facts.
-7. **Checks:** omissions, contradictions, causality, repetition, format, executability.
+## <span id="_5-enabling-genre-specialties" class="project-doc-anchor" aria-hidden="true"></span><span id="_5-how-to-enable-genre-specific-features" class="project-doc-anchor" aria-hidden="true"></span>5. How to enable genre-specific features {#五、类型专项的启用方式}
 
-A role is a working perspective, not task logic. Adjectives do not replace inputs, steps, outputs, and tests.
+Genre rules reinforce the work’s core promise to readers and should not all be loaded at once without regard to relevance.
 
-## 7. Usage principles
+- **Mystery** focuses on the solution, the chain of evidence, the basis for misdirection, the information available to readers, and whether the reveal is fair.
 
-1. Separate general principles, genre rules, serial strategy, and project rules; author project rules take priority.
-2. Authors confirm diagnoses before revision or writeback.
-3. Do not run concurrent generation tasks that modify the same fact target in one round.
-4. Extract mechanisms from references; do not import original names, proprietary settings, or expression fingerprints.
-5. AI generates candidates, not automatically effective canonical answers.
-6. Check fields, references, conflicts, and ownership before adopting structured results.
-7. Upgrade Prompts based on cross-genre cases, not the impression from one output.
+- **Romance** focuses on the central relationship arc, mutual attraction, believable obstacles, changes in intimacy, and the emotional resolution.
 
-## 8. Value of the methodology
+- **Character progression** focuses on changes in abilities, how upgrades are earned, resource costs, escalating challenges, and new restrictions.
 
-The value is not finding the one correct story for the author. It clarifies why a story works, why characters act, how worlds pressure them, conflicts escalate, information is released, chapters change things, endings pay off, and revision should begin.
+- **Historical fiction** focuses on the conditions of the period, institutional constraints, the texture of everyday life, and the line between historical fact and fiction.
 
-When these questions are explicit, handled stepwise, and checked repeatedly, AI becomes a stable creative assistant rather than an uncontrollable text generator.
+- **Science fiction** focuses on the constraints of a new premise, the chain of consequences it sets off, and its effects on institutions and characters’ choices.
+
+- **Fantasy** focuses on rules, costs, culture, mythic structures, and the practical consequences of wonders.
+
+- **Ensemble narratives** focus on what makes each viewpoint irreplaceable, the weight of each character, how information complements other information, and where narrative threads converge.
+
+- **Realist and literary fiction** focuses on everyday pressures, subtle changes, complex characters, and meanings open to interpretation.
+
+- **Horror** focuses on the bounds of the threat, managing the unknown, sensory evidence, how tension escalates, and lingering dread.
+
+- **Comedy** focuses on character logic, contrasts, fairness in how information is shared around misunderstandings, pacing, and character dignity.
+
+For a work that blends genres, define its primary promise first, then choose a few supporting genres. Supporting genres can enrich the experience, but they must not get in the way of delivering on the main genre’s core promise.
+
+## <span id="_6-basic-structure-of-a-quality-prompt" class="project-doc-anchor" aria-hidden="true"></span><span id="_6-the-basic-structure-of-a-high-quality-prompt" class="project-doc-anchor" aria-hidden="true"></span>6. The basic structure of a high-quality prompt {#六、高质量-prompt-的基本结构}
+
+Each ready-to-use prompt should include at least the following:
+
+1.  **Task objective**: What single creative problem will this task address?
+
+2.  **Input contract**: What materials are required and what to do if they are missing.
+
+3.  **Fact precedence**: How to resolve conflicts among the main text, author decisions, project rules, and genre conventions.
+
+4.  **Execution steps**: What to analyze first, what to compare next, and what to generate last.
+
+5.  **Output contract**: fields, order, format, length, and units eligible for adoption.
+
+6.  **Boundaries**: Do not fill gaps with assumptions, rewrite beyond your authority, or pass off suggestions as facts.
+
+7.  **Self-check criteria**: Check for omissions, contradictions and repetition, and verify cause and effect, formatting and feasibility.
+
+A role only provides a working perspective; it cannot replace the logic of the task. No number of adjectives can replace clear inputs, steps, outputs, and tests.
+
+## <span id="_7-usage-principles" class="project-doc-anchor" aria-hidden="true"></span><span id="_7-principles-of-use" class="project-doc-anchor" aria-hidden="true"></span>7. Principles of use {#七、使用原则}
+
+1.  Manage general principles, genre rules, serialization strategies, and the author’s project rules in separate layers. The author’s project rules take precedence.
+
+2.  The author confirms the diagnostic results before any revision or write-back.
+
+3.  Within a single round, do not run generation tasks in parallel if they would modify the same target fact.
+
+4.  Use reference material only to extract abstract mechanics. Do not carry original names, distinctive setting details, or recognizable phrasing into the finished work.
+
+5.  AI generates proposals, not definitive answers that take effect automatically.
+
+6.  Before adopting any structured result, check its fields, references, conflicts, and ownership.
+
+7.  Base prompt upgrades on performance across examples from different genres, not on the impression a single output makes.
+
+## <span id="_8-value-of-the-methodology" class="project-doc-anchor" aria-hidden="true"></span><span id="_8-methodological-value" class="project-doc-anchor" aria-hidden="true"></span>8. Methodological value {#八、方法论价值}
+
+The value of this framework is not in finding the one right story for the author, but in clarifying the key judgments that come up during writing: why the story works, why the characters act, how the world puts pressure on them, how the conflict escalates, how information is revealed, what a chapter changed, what the ending delivered on, and where revision should begin.
+
+Only when these questions can be stated clearly, addressed step by step, and checked repeatedly can AI become a reliable creative aid for authors rather than a text generator they can’t control.

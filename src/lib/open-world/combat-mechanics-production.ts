@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TextOpenWorldCombatStatModifierV2 } from '../types/text-open-world-effect'
 import type {
   TextOpenWorldProgressionSkillMechanicV2,
@@ -8,8 +10,8 @@ import type { TextOpenWorldProgressionCatalogsV1 } from '../types/text-open-worl
 type CatalogSkill = TextOpenWorldProgressionCatalogsV1['skills'][number]
 type CatalogStatus = TextOpenWorldProgressionCatalogsV1['statuses'][number]
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-combat-mechanics-production] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_3502a5f7bfb434a8de755531", `[text-open-world-combat-mechanics-production] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 function passiveModifier(skill: CatalogSkill): TextOpenWorldCombatStatModifierV2 {
@@ -52,7 +54,7 @@ export function compileTextOpenWorldSkillMechanicV2(input: {
   const { skill, statuses } = input
   if (skill.activation === 'passive') {
     if (skill.target !== 'self' || skill.resourceCost !== 0 || skill.cooldownTurns !== 0) {
-      fail(`被动技能合同无效:${skill.key}`)
+      fail(((sfDetailP0)=>new SfProjectCopyText("/source_982814a3135a5950028ac77e",`被动技能合同无效:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(skill.key)))
     }
     return {
       target: 'self',
@@ -62,7 +64,7 @@ export function compileTextOpenWorldSkillMechanicV2(input: {
   }
 
   if (skill.kind === 'attack') {
-    if (skill.target === 'self') fail(`攻击技能不能以自身为目标:${skill.key}`)
+    if (skill.target === 'self') fail(((sfDetailP02)=>new SfProjectCopyText("/source_05aaffac2c55f0522a2e360a",`攻击技能不能以自身为目标:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(skill.key)))
     return {
       target: skill.target,
       scalingAttribute: skill.scalingAttribute ?? 'power',
@@ -71,7 +73,7 @@ export function compileTextOpenWorldSkillMechanicV2(input: {
   }
 
   if (skill.kind === 'recovery' || skill.kind === 'resource') {
-    if (skill.target !== 'self') fail(`恢复或资源技能只能以自身为目标:${skill.key}`)
+    if (skill.target !== 'self') fail(((sfDetailP03)=>new SfProjectCopyText("/source_e0142b22b4add6446b3d0168",`恢复或资源技能只能以自身为目标:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(skill.key)))
     return {
       target: 'self',
       scalingAttribute: skill.scalingAttribute ?? (skill.kind === 'recovery' ? 'vitality' : 'agility'),
@@ -81,10 +83,10 @@ export function compileTextOpenWorldSkillMechanicV2(input: {
     }
   }
 
-  if (!statuses.length) fail(`状态技能缺少状态目录:${skill.key}`)
+  if (!statuses.length) fail(((sfDetailP04)=>new SfProjectCopyText("/source_0b73e58ab118e4870bd4502a",`状态技能缺少状态目录:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(skill.key)))
   const candidates = statusCandidates(skill, statuses)
   const status = candidates[(Math.max(1, skill.order) - 1) % candidates.length]
-    ?? fail(`状态技能无法绑定状态:${skill.key}`)
+    ?? fail(((sfDetailP05)=>new SfProjectCopyText("/source_68747af495a196347567ff9e",`状态技能无法绑定状态:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(skill.key)))
   return {
     target: skill.target,
     scalingAttribute: null,

@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -33,7 +34,7 @@ async function readCoordination(owner: Owner, chapterId: number) {
   if (card?.beats.some(beat => !beat || typeof beat.emotionTone !== 'string')) {
     throw new McpActionError('conflict', 'Review the saved emotion beat card in StoryForge before applying coordination.')
   }
-  const conflicts = detectOutlineBeatConflicts(detail, card ?? undefined)
+  const conflicts = detectOutlineBeatConflicts(detail, card ?? undefined, getLang())
   const detailRevision = scene.meta.expectedRevision
   const emotionRevision = emotion.summary.expectedRevision
   const summary = {

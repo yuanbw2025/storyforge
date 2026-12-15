@@ -1,0 +1,138 @@
+{
+  "schema": "storyforge.i18n.home-search.v1",
+  "baseCommit": "12c55e62c81a11de5f4387607782a4379cbf1c4f",
+  "status": "home-search-displays-follow-selected-language;whole-project-pending",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "182fcfd18a821c1ffe3aee9b7ec83cd40a4b8baeaea228f43ad4260260ccca07",
+    "rows": 78046,
+    "cells": 468276,
+    "missingTranslations": 0,
+    "byteIdenticalToBase": true
+  },
+  "scope": {
+    "product": "Shared Home search, product engineering",
+    "readers": [
+      "src/lib/home/search.ts",
+      "src/components/home/HomeTools.tsx"
+    ],
+    "setting": "Existing global locale captured at search entry and passed by HomeSearch; requery on locale changes",
+    "projectCopy": [
+      "Missing chapter heading display fallback",
+      "World-setting result suffix",
+      "18 registered worldview field captions",
+      "Display-only object separators"
+    ],
+    "authorContent": "Work/World names, chapter text and worldview values passed unchanged; query retained on language switch",
+    "dataBoundary": "Read-only search; no schema, migrations, registry definitions, adoption, AI requests or stored author fields changed"
+  },
+  "sixColumnCheck": {
+    "keys": 20,
+    "fieldCaptions": 18,
+    "cells": 120,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "missing": 0,
+    "differences": 0,
+    "foreignFixedTextHanCells": 0
+  },
+  "sourceCoverage": {
+    "scope": "Exact two-file source refresh; not a whole-project rescan",
+    "summary": {
+      "collectedSourceRows": 62912,
+      "coveredSourceRows": 50430,
+      "unresolvedSourceRows": 12482,
+      "retainedUnusedTranslationRows": 745,
+      "sourceOccurrences": 80868,
+      "boundOccurrences": 63011,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16592,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "reviewRefresh": {
+    "entries": [
+      {
+        "file": "src/components/home/HomeTools.tsx",
+        "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+        "count": 1,
+        "category": "machine-contract",
+        "unchangedRouteFrames": [
+          "/home/tasks?run={p0}"
+        ]
+      },
+      {
+        "file": "src/components/home/HomeTools.tsx",
+        "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+        "count": 3,
+        "category": "machine-contract",
+        "unchangedRouteFrames": [
+          "/home/data?project={p0}",
+          "/home/data?project={p0}",
+          "/home/data?project={p0}"
+        ]
+      },
+      {
+        "file": "src/components/home/HomeTools.tsx",
+        "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
+        "count": 1,
+        "category": "machine-contract",
+        "unchangedRouteFrames": [
+          "/home/settings?project={p0}"
+        ]
+      },
+      {
+        "file": "src/lib/home/search.ts",
+        "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
+        "count": 1,
+        "category": "machine-contract",
+        "unchangedRouteFrames": [
+          "/home/detail?work={p0}"
+        ]
+      },
+      {
+        "file": "src/lib/home/search.ts",
+        "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
+        "count": 1,
+        "category": "machine-contract",
+        "unchangedRouteFrames": [
+          "/world/basics?project={p0}"
+        ]
+      }
+    ],
+    "uiByteIdenticalAfterRemovingOnlyLanguageThreading": true
+  },
+  "verification": {
+    "actualSearchAndDisplay": {
+      "cases": 2,
+      "result": "passed",
+      "scope": "English search uses setting, indexed field captions and stable routes; actual HomeSearch switches to French while retaining query and exact author data snapshots"
+    },
+    "existingHomeIntegration": {
+      "cases": 8,
+      "result": "passed",
+      "reusedValidResult": true
+    },
+    "initialHarnessCorrections": "Removed unavailable testing-library import and used existing ReactDOM pattern; corrected fixture to existing owner-scoped Worldview reader. No new dependency. Only failed new cases rerun.",
+    "types": "Application plus new targeted test: zero diagnostics",
+    "lint": "Two changed source files and new test: zero warnings",
+    "projection": "App and player --check: no differences",
+    "changedSourceGate": "Six initial paths: zero unreviewed additions; final documentation and fixture checked before commit",
+    "noModelOrApi": true,
+    "noForegroundBrowser": true
+  },
+  "foreignLocalesReady": false,
+  "wholeProjectAccepted": false
+}

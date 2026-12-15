@@ -1,18 +1,19 @@
 ---
-title: Build your first plugin
+title: Develop your first plugin
 lastVerified: 2026-10-09
 ---
-# Build your first plugin
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="build-your-first-plugin" class="project-doc-anchor" aria-hidden="true"></span><span id="develop-your-first-plugin" class="project-doc-anchor" aria-hidden="true"></span>Develop your first plugin {#开发第一个插件}
 
-Goal: build independent chapter-checklist notes for a work, retaining saved content after reload and reinstallation. This teaches the delivery process; substitute any supported idea afterward.
+Goal: Create a standalone “Chapter Review Note” that saves the revision checklist for the current work so it can still be read after a refresh or reinstallation. Use this example to learn the full delivery process, then replace it with any supported requirement of your own.
 
-This guide targets API 1 / SDK 0.1. Read [capabilities](./), then consult the [technical contract](https://github.com/yuanbw2025/storyforge/blob/main/docs/guides/PLUGIN-DEVELOPMENT.md) and local `tools/plugin-sdk/index.d.ts` for exact fields and lifecycle rules. The SDK is not published to npm: do not expect `npm install @storyforge/plugin-sdk` to find an official release.
+Current versions: API 1 and SDK 0.1. Read the [capability overview](/en/workshop/) first. For the full field definitions and lifecycle, consult the authoritative [technical contract](https://github.com/yuanbw2025/storyforge/blob/main/docs/guides/PLUGIN-DEVELOPMENT.md) and the local `tools/plugin-sdk/index.d.ts`. The SDK has not yet been published to npm; do not run `npm install @storyforge/plugin-sdk` expecting to find an official release.
 
-## 1 Prepare the environment
+## <span id="_1-prepare-the-environment" class="project-doc-anchor" aria-hidden="true"></span><span id="_1-set-up-the-development-environment" class="project-doc-anchor" aria-hidden="true"></span>1 Set up the development environment {#_1-准备开发环境}
 
-Use Git, Node.js 24, npm, and an editor or coding AI that can edit files. A chat-only assistant can draft code but cannot complete local packaging and installation checks for you.
+You need Git, Node.js 24, and npm, as well as a code editor or coding AI that can edit files. An AI that can only chat and cannot run commands can help write code, but it cannot package the product or verify the installation for you.
 
-Clone main into a new folder. Do not overwrite or force-switch an existing checkout with unsaved work:
+Get the current main branch in a new directory. In an existing repository, do not overwrite unsaved changes or force a branch switch that would discard them:
 
 ```sh
 git clone --branch main --single-branch https://github.com/yuanbw2025/storyforge.git storyforge-plugin-dev
@@ -20,75 +21,75 @@ cd storyforge-plugin-dev
 npm ci
 ```
 
-This checkout is main; workshop capability remains a development preview. Record `git rev-parse HEAD` and match the host, SDK and reference kit. Do not mix types and implementations from different versions.
+This clones the main branch. Workshop features are still in developer preview. After fetching the code, record the output of `git rev-parse HEAD` to keep the host, SDK, and documentation package aligned. Do not mix types and implementations from different versions.
 
-## 2 Create independent source
+## <span id="_2-create-independent-source" class="project-doc-anchor" aria-hidden="true"></span><span id="_2-create-your-own-source-code-directory" class="project-doc-anchor" aria-hidden="true"></span>2 Create your own source code directory {#_2-创建自己的源码目录}
 
-From the StoryForge repository root:
+Run from the root of the StoryForge repository:
 
 ```sh
 node tools/plugin-sdk/cli.mjs create ../chapter-checklist
 ```
 
-The destination must not exist. It receives `manifest.json`, `src/index.tsx` and a development `package.json`. The CLI uses types and build tools already installed in StoryForge; the minimal example needs no second dependency installation. Keep plugin source separate from the host, optionally in its own Git repository.
+The new directory must not already exist. It contains `manifest.json`, `src/index.tsx`, and `package.json` for development. The CLI will use the types and build tools already installed in the StoryForge repository; the minimal example does not require reinstalling dependencies in the plugin directory. The plugin source is kept separately from the host repository and can have its own Git repository.
 
-## 3 Change identity and UI
+## <span id="_3-change-identity-and-ui" class="project-doc-anchor" aria-hidden="true"></span><span id="_3-edit-identity-and-interface" class="project-doc-anchor" aria-hidden="true"></span>3 Edit identity and interface {#_3-修改身份和界面}
 
-Edit these fields in the new `manifest.json`, **retaining every other template field**:
+Open the new plugin’s `manifest.json`, **leave the other fields in the template unchanged**, and edit these values:
 
 ```json
 {
   "id": "yourname.chapter-checklist",
   "version": "0.1.0",
-  "name": "Chapter checklist notes",
-  "description": "Save chapter revision notes for the current work",
-  "author": "Your name",
+  "name": "Chapter Checklist Note",
+  "description": "Save a chapter revision checklist for the current work",
+  "author": "Your byline",
   "license": "MIT"
 }
 ```
 
-This is a field fragment, not a complete manifest. Replace `yourname` with your lowercase namespace and choose a license you are entitled and willing to use. Keep the ID stable after first publication; increment versions for updates.
+The snippet above shows the fields to change, not the full manifest. Replace `yourname` with your own lowercase English namespace. For `license`, choose a license you have the right to use and are willing to publish under. After the initial release, keep the plugin ID stable and change the version number for upgrades.
 
-Set `views[0].title` to your title. Edit the heading, explanation and placeholder in `src/index.tsx`. Retain the template's loading, saving, error handling and `expectedRevision` logic for the first installable version. Data remains the `text` field in the `note` schema; changing copy does not require a new data shape.
+Change `views[0].title` to “Chapter Review Note”. In `src/index.tsx`, update the panel title, description, and placeholder text. Keep the template’s read, save, and error handling, as well as its handling of `expectedRevision`, and finish an installable version first. The field to save is still `text` in the `note` schema; there’s no need to change the data structure just to update the copy.
 
-**Result**: a named panel for saving checklist text in the current work. It does not automatically inspect or change chapter prose. Additional official content requires a supported SDK reader; do not access private host tables.
+**Effect**: The user sees your title and a checklist input field in the plugin workspace and saves the checklist to the current work. The plugin does not automatically scan or modify chapter text. If you want to read more finalized content, first check whether the SDK provides an interface for it. Do not access the internal database without authorization.
 
-## 4 Check and package
+## <span id="_4-check-and-package" class="project-doc-anchor" aria-hidden="true"></span><span id="_4-checks-and-packaging" class="project-doc-anchor" aria-hidden="true"></span>4 Checks and packaging {#_4-检查与打包}
 
-From the StoryForge repository root:
+Return to the root of the StoryForge repository:
 
 ```sh
 node tools/plugin-sdk/cli.mjs check ../chapter-checklist
 node tools/plugin-sdk/cli.mjs pack ../chapter-checklist ../yourname.chapter-checklist-0.1.0.sfplugin
 ```
 
-`check` validates the manifest, strict types and resulting archive. `pack` checks again, writes the package and prints its SHA-256. This proves static validation, not correct interaction or persistence. Do not simply ZIP TypeScript and rename its extension.
+`check` validates the manifest, strict typing, and the final package; `pack` reruns the checks and outputs the installation package and its SHA-256 checksum. Success means the static checks passed; interactions and data correctness still need to be verified in the next step. Do not manually zip the TypeScript files and then change the archive’s extension.
 
-The package contains an independent JavaScript factory and assets, sharing host React. Import types from `@storyforge/plugin-sdk`; never import private host components, stores, databases or AI modules. Runtime CDN imports are unsupported. Put resources in `assets/` and use `ctx.resources.url()`. For a third-party pure JavaScript library, install and lock it in the plugin folder and verify browser bundling. Installing users do not run npm or Python.
+The package contains a standalone JavaScript factory and resources, and shares the host’s React instance. Import only types from `@storyforge/plugin-sdk`; do not directly import host components, stores, the database, or internal AI. Runtime CDN imports are prohibited. Place resources in `assets/` and access them through `ctx.resources.url()`. If you need a pure JavaScript third-party library, install and lock the dependency in the plugin directory and verify that it can be bundled and run in the browser. Neither npm nor Python runs when the user installs the plugin.
 
-## 5 Verify in an isolated work
+## <span id="_5-verify-in-an-isolated-work" class="project-doc-anchor" aria-hidden="true"></span><span id="_5-installation-and-acceptance-testing-in-a-standalone-work" class="project-doc-anchor" aria-hidden="true"></span>5 Installation and acceptance testing in a standalone work {#_5-在独立作品安装验收}
 
-Run `npm run dev -- --host 127.0.0.1` and use the address printed by the terminal. Create a test work in an isolated browser profile, leaving the author's real workspace untouched.
+Run `npm run dev -- --host 127.0.0.1` in the repository and open the Workshop using the address shown in the terminal. Create a test work in a new browser test profile instead of using the author’s current real project.
 
-Follow [installation](./install), select the current work and enable your package. At minimum:
+Follow the [installation guide](/en/workshop/install) to import the generated `.sfplugin`, select the current work, and enable it. Verify at least the following:
 
-- Save “Clarify motivation in chapter three”; reload and verify. Another work must not see it.
-- Disable and enable; uninstall and reinstall the original package. Records must remain readable.
-- Export a complete backup, import in another isolated environment, verify disabled-by-default state and recover after reinstallation.
-- Edit in two tabs: stale saves should report a conflict instead of silently overwriting.
-- Verify narrow-screen controls, visible errors and safe startup.
+- Enter “Flesh out the motivation in Chapter 3,” save, and refresh. The content is still there, and the entry is not visible in another work.
+- Disable and re-enable it. The content is still there. Uninstall it, reinstall it from the original file, and enable it. The content is readable.
+- Export a full backup and import it into a separate test environment. Confirm that it is disabled by default and that the content is readable after reinstallation.
+- When editing in two tabs at once, saving an outdated version should report a conflict rather than silently overwriting the content.
+- It can be used on a narrow screen; errors are visible; safe startup can bypass loading.
 
-Increment the package version after code edits and test explicit version switching. Schema changes require implemented and verified migration. Never clear browser storage to make upgrades appear successful. Record passed, failed and untested cases before [publishing](./publish).
+After changing the code, bump the package version and rebuild the package, then test by explicitly switching versions. If you change the schema, you must implement and verify a migration; do not clear browser data to work around an upgrade failure. Record what actually passed, what failed, and what was not verified, then [publish](/en/workshop/publish).
 
-## 6 Extend the feature
+## <span id="_6-extend-the-feature" class="project-doc-anchor" aria-hidden="true"></span><span id="_6-extend-your-functionality" class="project-doc-anchor" aria-hidden="true"></span>6 Extend your functionality {#_6-扩展你的功能}
 
-| Need | Interface and rule |
+| Requirement | Interfaces and rules |
 | --- | --- |
-| Own records and complex UI | `ui` + `data`; declared views and schemas; updates carry the last read revision |
-| World or story timeline | `domain.history`, `history` / `story-timeline` slots; one replacement per target |
-| Structured AI candidates | `aiTasks` + `ai.propose`; registered context only, explicit start and confirmation |
-| Reuse another plugin | `provides` / `consumes` + `services`; exact dependencies and matching owner |
-| World entries or tabletop rules | `worldSemantics` / `rulePacks`; explicit adoption or frozen release respectively |
-| External services | `network` / `connectors`; declare destinations/tools, costs and environment |
+| Own data and complex interfaces | `ui` + `data`: the manifest declares views and schemas; updates include the revision that was read |
+| World chronology or story progression | `domain.history`, `history` or `story-timeline` slots; only one replacement per target |
+| Structured AI candidates | `aiTasks` + `ai.propose`: registered context only; the author initiates and confirms |
+| Reuse capabilities across plugins | `provides` or `consumes` + `services`: exact dependency versions and the same owning record |
+| World entries and tabletop role-playing rules | `worldSemantics` or `rulePacks`: explicit adoption for the former and freezing at publication for the latter |
+| External services | `network` or `connectors`: declare origins and tools, and explain network use, costs, and the runtime environment |
 
-Package format, SDK, plugin and record-schema versions have distinct meanings. Archives are limited to 16 MiB compressed, 32 MiB expanded and 256 files. Data uses a bounded schema subset. Consult the contract and types as needed; do not ask AI to guess method signatures.
+The manifest format version, SDK version, plugin version, and record schema version each serve a different purpose and must not be confused. Packages are limited to 16 MiB compressed, 32 MiB unpacked, and 256 files; structured data uses a bounded subset of the schema. Consult the technical conventions and type files as needed for exact rules and interface signatures. Don’t let AI guess at methods that don’t exist.

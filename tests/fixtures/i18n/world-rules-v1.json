@@ -1,0 +1,2531 @@
+{
+  "version": 1,
+  "sourceCommit": "ef5dad549dab22e87c3fa2f38ba7c0ed413ec3e2",
+  "sources": {
+    "src/lib/ai/world-rules-manifest.ts": {
+      "sha256": "279a73c958a7b7a8b46ca63fbda046a920af881b823d646f3f4d9b38f677268b"
+    },
+    "src/lib/types/world-rules.ts": {
+      "sha256": "0466707e83f76e74215d3d117a7471b64ab7c414f3e8b6bd1d449150531d8fb9"
+    },
+    "src/lib/types/history.ts": {
+      "sha256": "490a47edff500a13039b1c2ed191b273ea875d0d42457a7c1922b8f84c6a11e2"
+    },
+    "src/lib/agent/read-sources.ts": {
+      "sha256": "6a24bdc724167706f876feb7243ec4a1d88645a3b96ff3bd5ae173cedc1bfa05"
+    }
+  },
+  "manifestClosureSHA256": "61d6c6ce5cf885af8c91f60b3c55c1b40dafc9ef45f9dd1c5df96dd11cc91a88",
+  "directoryFunctionSHA256": "23208371b057386eaf5cfedb3e6c2e5ba2e50396c5567c9ecb8a7ccc645d707f",
+  "policy": "Exact original metadata declarations and four pure manifest functions independently compiled/executed from Git before editing. Exact original async directory function executes with a declared selected-row read adapter,not a real DB/owner acceptance claim. No gold regenerated from new implementation.",
+  "metadata": {
+    "nodes": [
+      {
+        "id": "era",
+        "label": "时代背景",
+        "icon": "🕰️"
+      },
+      {
+        "id": "era.period",
+        "label": "历史时期",
+        "icon": "📜"
+      },
+      {
+        "id": "era.divergence",
+        "label": "架空起点",
+        "icon": "🦋"
+      },
+      {
+        "id": "era.calendar",
+        "label": "历法时间",
+        "icon": "📅"
+      },
+      {
+        "id": "events",
+        "label": "重大事件",
+        "icon": "⚡"
+      },
+      {
+        "id": "geography",
+        "label": "地理疆域",
+        "icon": "🗺️"
+      },
+      {
+        "id": "geography.admin",
+        "label": "行政区划",
+        "icon": "📐"
+      },
+      {
+        "id": "geography.terrain",
+        "label": "地形地貌",
+        "icon": "⛰️"
+      },
+      {
+        "id": "geography.cities",
+        "label": "城市重镇",
+        "icon": "🏰"
+      },
+      {
+        "id": "geography.water",
+        "label": "水系",
+        "icon": "🌊"
+      },
+      {
+        "id": "geography.roads",
+        "label": "道路交通",
+        "icon": "🛤️"
+      },
+      {
+        "id": "climate",
+        "label": "气候环境",
+        "icon": "🌦️"
+      },
+      {
+        "id": "climate.weather",
+        "label": "气候特征",
+        "icon": "☀️"
+      },
+      {
+        "id": "climate.disaster",
+        "label": "自然灾害",
+        "icon": "🌪️"
+      },
+      {
+        "id": "climate.ecology",
+        "label": "生态物种",
+        "icon": "🌿"
+      },
+      {
+        "id": "politics",
+        "label": "政治制度",
+        "icon": "🏛️"
+      },
+      {
+        "id": "politics.system",
+        "label": "政体形态",
+        "icon": "👑"
+      },
+      {
+        "id": "politics.central",
+        "label": "中央官制",
+        "icon": "📋"
+      },
+      {
+        "id": "politics.local",
+        "label": "地方官制",
+        "icon": "🏠"
+      },
+      {
+        "id": "politics.selection",
+        "label": "选官制度",
+        "icon": "🎓"
+      },
+      {
+        "id": "politics.nobility",
+        "label": "爵位封号",
+        "icon": "🎖️"
+      },
+      {
+        "id": "politics.law",
+        "label": "法律刑罚",
+        "icon": "⚖️"
+      },
+      {
+        "id": "politics.diplomacy",
+        "label": "外交",
+        "icon": "🤝"
+      },
+      {
+        "id": "military",
+        "label": "军事",
+        "icon": "⚔️"
+      },
+      {
+        "id": "military.organization",
+        "label": "军制编制",
+        "icon": "🪖"
+      },
+      {
+        "id": "military.weapons",
+        "label": "武器装备",
+        "icon": "🗡️"
+      },
+      {
+        "id": "military.tactics",
+        "label": "战术战法",
+        "icon": "🗺️"
+      },
+      {
+        "id": "military.fortification",
+        "label": "防御工事",
+        "icon": "🏰"
+      },
+      {
+        "id": "economy",
+        "label": "经济",
+        "icon": "💰"
+      },
+      {
+        "id": "economy.tax",
+        "label": "赋税制度",
+        "icon": "📊"
+      },
+      {
+        "id": "economy.currency",
+        "label": "货币金融",
+        "icon": "🪙"
+      },
+      {
+        "id": "economy.trade",
+        "label": "商业贸易",
+        "icon": "🏪"
+      },
+      {
+        "id": "economy.agriculture",
+        "label": "农业",
+        "icon": "🌾"
+      },
+      {
+        "id": "economy.crafts",
+        "label": "手工业",
+        "icon": "🔨"
+      },
+      {
+        "id": "economy.resources",
+        "label": "资源物产",
+        "icon": "💎"
+      },
+      {
+        "id": "society",
+        "label": "社会结构",
+        "icon": "👥"
+      },
+      {
+        "id": "society.hierarchy",
+        "label": "阶层等级",
+        "icon": "📶"
+      },
+      {
+        "id": "society.clan",
+        "label": "宗族家族",
+        "icon": "🏠"
+      },
+      {
+        "id": "society.gender",
+        "label": "性别秩序",
+        "icon": "⚤"
+      },
+      {
+        "id": "society.servitude",
+        "label": "依附关系",
+        "icon": "🔗"
+      },
+      {
+        "id": "society.organizations",
+        "label": "民间组织",
+        "icon": "🤫"
+      },
+      {
+        "id": "technology",
+        "label": "科技生产力",
+        "icon": "⚙️"
+      },
+      {
+        "id": "technology.engineering",
+        "label": "工程建筑",
+        "icon": "🏗️"
+      },
+      {
+        "id": "technology.medicine",
+        "label": "医药",
+        "icon": "🏥"
+      },
+      {
+        "id": "technology.astronomy",
+        "label": "天文历算",
+        "icon": "🔭"
+      },
+      {
+        "id": "technology.transport",
+        "label": "交通工具",
+        "icon": "🚢"
+      },
+      {
+        "id": "technology.communication",
+        "label": "通信",
+        "icon": "📨"
+      },
+      {
+        "id": "technology.tools",
+        "label": "生产工具",
+        "icon": "🔧"
+      },
+      {
+        "id": "culture",
+        "label": "文化思想",
+        "icon": "📚"
+      },
+      {
+        "id": "culture.philosophy",
+        "label": "主流思想",
+        "icon": "🧠"
+      },
+      {
+        "id": "culture.arts",
+        "label": "文学艺术",
+        "icon": "🎨"
+      },
+      {
+        "id": "culture.education",
+        "label": "教育",
+        "icon": "🎓"
+      },
+      {
+        "id": "religion",
+        "label": "宗教信仰",
+        "icon": "🙏"
+      },
+      {
+        "id": "religion.official",
+        "label": "官方宗教",
+        "icon": "⛪"
+      },
+      {
+        "id": "religion.folk",
+        "label": "民间信仰",
+        "icon": "🏮"
+      },
+      {
+        "id": "religion.funeral",
+        "label": "丧葬祭祀",
+        "icon": "🪦"
+      },
+      {
+        "id": "religion.taboo",
+        "label": "禁忌避讳",
+        "icon": "🚫"
+      },
+      {
+        "id": "ethnicity",
+        "label": "民族族群",
+        "icon": "🌏"
+      },
+      {
+        "id": "ethnicity.main",
+        "label": "主体民族",
+        "icon": "🏘️"
+      },
+      {
+        "id": "ethnicity.neighbors",
+        "label": "周边民族",
+        "icon": "🏕️"
+      },
+      {
+        "id": "ethnicity.interaction",
+        "label": "民族互动",
+        "icon": "🔄"
+      },
+      {
+        "id": "ethnicity.foreign",
+        "label": "外国势力",
+        "icon": "🌐"
+      },
+      {
+        "id": "language",
+        "label": "语言称谓",
+        "icon": "💬"
+      },
+      {
+        "id": "language.spoken",
+        "label": "口语风格",
+        "icon": "🗣️"
+      },
+      {
+        "id": "language.titles",
+        "label": "称谓体系",
+        "icon": "📛"
+      },
+      {
+        "id": "language.written",
+        "label": "书面语",
+        "icon": "✒️"
+      },
+      {
+        "id": "language.taboo",
+        "label": "忌讳用语",
+        "icon": "🤐"
+      },
+      {
+        "id": "daily",
+        "label": "日常生活",
+        "icon": "🍵"
+      },
+      {
+        "id": "daily.food",
+        "label": "饮食",
+        "icon": "🍜"
+      },
+      {
+        "id": "daily.clothing",
+        "label": "服饰",
+        "icon": "👘"
+      },
+      {
+        "id": "daily.housing",
+        "label": "居住",
+        "icon": "🏠"
+      },
+      {
+        "id": "daily.travel",
+        "label": "出行",
+        "icon": "🐎"
+      },
+      {
+        "id": "daily.measures",
+        "label": "度量衡",
+        "icon": "📏"
+      },
+      {
+        "id": "daily.time",
+        "label": "时间观念",
+        "icon": "⏳"
+      },
+      {
+        "id": "daily.entertainment",
+        "label": "娱乐",
+        "icon": "🎲"
+      },
+      {
+        "id": "daily.festivals",
+        "label": "节庆",
+        "icon": "🎊"
+      },
+      {
+        "id": "daily.etiquette",
+        "label": "社交礼仪",
+        "icon": "🎩"
+      },
+      {
+        "id": "supernatural",
+        "label": "力量与超自然",
+        "icon": "✨"
+      },
+      {
+        "id": "supernatural.system",
+        "label": "力量体系",
+        "icon": "🔥"
+      },
+      {
+        "id": "supernatural.beings",
+        "label": "超自然存在",
+        "icon": "👹"
+      },
+      {
+        "id": "supernatural.artifacts",
+        "label": "灵材法器",
+        "icon": "💎"
+      },
+      {
+        "id": "supernatural.impact",
+        "label": "力量与社会",
+        "icon": "⚡"
+      }
+    ],
+    "categories": [
+      [
+        "technology",
+        "器物与科技"
+      ],
+      [
+        "institution",
+        "制度与官职"
+      ],
+      [
+        "culture",
+        "文化与风俗"
+      ],
+      [
+        "economy",
+        "社会与经济"
+      ],
+      [
+        "architecture",
+        "地理与建筑"
+      ]
+    ],
+    "priorities": [
+      [
+        "historical",
+        "史实优先"
+      ],
+      [
+        "balanced",
+        "均衡"
+      ],
+      [
+        "fictional",
+        "架空优先"
+      ]
+    ]
+  },
+  "manifestCases": [
+    {
+      "id": "null-even-with-events",
+      "profile": null,
+      "options": {
+        "timelineEvents": [
+          {
+            "date": "作者历法二十年",
+            "title": "作者史实标题 {value} 😀",
+            "year": 20,
+            "isHistorical": true,
+            "description": "作者现实参照——不是系统核验"
+          },
+          {
+            "date": "作者历法五年",
+            "title": "作者较早标题",
+            "year": 5,
+            "isHistorical": true,
+            "description": ""
+          },
+          {
+            "date": "本作历法八年",
+            "title": "作者虚构过去",
+            "year": 8,
+            "isHistorical": false,
+            "description": "Past fiction,not a future plan"
+          }
+        ],
+        "keywords": [
+          {
+            "category": "technology",
+            "keyword": "作者关键词 technology",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "institution",
+            "keyword": "作者关键词 institution",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "culture",
+            "keyword": "作者关键词 culture",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "economy",
+            "keyword": "作者关键词 economy",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "architecture",
+            "keyword": "作者关键词 architecture",
+            "description": "作者注释 {value} 😀"
+          }
+        ]
+      },
+      "expected": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "empty",
+      "profile": {
+        "id": 1,
+        "projectId": 1,
+        "worldGroupId": null,
+        "entries": {},
+        "customNodes": [],
+        "globalNote": "",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "options": {},
+      "expected": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "all-builtins-priorities-categories",
+      "profile": {
+        "id": 1,
+        "projectId": 1,
+        "worldGroupId": null,
+        "entries": {
+          "era": {
+            "historicalAnchors": "作者现实参照 era {value} 😀",
+            "fictionalAdaptations": "作者架空边界 era <tag>",
+            "priority": "historical"
+          },
+          "era.period": {
+            "historicalAnchors": "作者现实参照 era.period {value} 😀",
+            "fictionalAdaptations": "作者架空边界 era.period <tag>",
+            "priority": "fictional"
+          },
+          "era.divergence": {
+            "historicalAnchors": "作者现实参照 era.divergence {value} 😀",
+            "fictionalAdaptations": "作者架空边界 era.divergence <tag>",
+            "priority": "balanced"
+          },
+          "era.calendar": {
+            "historicalAnchors": "作者现实参照 era.calendar {value} 😀",
+            "fictionalAdaptations": "作者架空边界 era.calendar <tag>",
+            "priority": "historical"
+          },
+          "events": {
+            "historicalAnchors": "作者现实参照 events {value} 😀",
+            "fictionalAdaptations": "作者架空边界 events <tag>",
+            "priority": "fictional"
+          },
+          "geography": {
+            "historicalAnchors": "作者现实参照 geography {value} 😀",
+            "fictionalAdaptations": "作者架空边界 geography <tag>",
+            "priority": "balanced"
+          },
+          "geography.admin": {
+            "historicalAnchors": "作者现实参照 geography.admin {value} 😀",
+            "fictionalAdaptations": "作者架空边界 geography.admin <tag>",
+            "priority": "historical"
+          },
+          "geography.terrain": {
+            "historicalAnchors": "作者现实参照 geography.terrain {value} 😀",
+            "fictionalAdaptations": "作者架空边界 geography.terrain <tag>",
+            "priority": "fictional"
+          },
+          "geography.cities": {
+            "historicalAnchors": "作者现实参照 geography.cities {value} 😀",
+            "fictionalAdaptations": "作者架空边界 geography.cities <tag>",
+            "priority": "balanced"
+          },
+          "geography.water": {
+            "historicalAnchors": "作者现实参照 geography.water {value} 😀",
+            "fictionalAdaptations": "作者架空边界 geography.water <tag>",
+            "priority": "historical"
+          },
+          "geography.roads": {
+            "historicalAnchors": "作者现实参照 geography.roads {value} 😀",
+            "fictionalAdaptations": "作者架空边界 geography.roads <tag>",
+            "priority": "fictional"
+          },
+          "climate": {
+            "historicalAnchors": "作者现实参照 climate {value} 😀",
+            "fictionalAdaptations": "作者架空边界 climate <tag>",
+            "priority": "balanced"
+          },
+          "climate.weather": {
+            "historicalAnchors": "作者现实参照 climate.weather {value} 😀",
+            "fictionalAdaptations": "作者架空边界 climate.weather <tag>",
+            "priority": "historical"
+          },
+          "climate.disaster": {
+            "historicalAnchors": "作者现实参照 climate.disaster {value} 😀",
+            "fictionalAdaptations": "作者架空边界 climate.disaster <tag>",
+            "priority": "fictional"
+          },
+          "climate.ecology": {
+            "historicalAnchors": "作者现实参照 climate.ecology {value} 😀",
+            "fictionalAdaptations": "作者架空边界 climate.ecology <tag>",
+            "priority": "balanced"
+          },
+          "politics": {
+            "historicalAnchors": "作者现实参照 politics {value} 😀",
+            "fictionalAdaptations": "作者架空边界 politics <tag>",
+            "priority": "historical"
+          },
+          "politics.system": {
+            "historicalAnchors": "作者现实参照 politics.system {value} 😀",
+            "fictionalAdaptations": "作者架空边界 politics.system <tag>",
+            "priority": "fictional"
+          },
+          "politics.central": {
+            "historicalAnchors": "作者现实参照 politics.central {value} 😀",
+            "fictionalAdaptations": "作者架空边界 politics.central <tag>",
+            "priority": "balanced"
+          },
+          "politics.local": {
+            "historicalAnchors": "作者现实参照 politics.local {value} 😀",
+            "fictionalAdaptations": "作者架空边界 politics.local <tag>",
+            "priority": "historical"
+          },
+          "politics.selection": {
+            "historicalAnchors": "作者现实参照 politics.selection {value} 😀",
+            "fictionalAdaptations": "作者架空边界 politics.selection <tag>",
+            "priority": "fictional"
+          },
+          "politics.nobility": {
+            "historicalAnchors": "作者现实参照 politics.nobility {value} 😀",
+            "fictionalAdaptations": "作者架空边界 politics.nobility <tag>",
+            "priority": "balanced"
+          },
+          "politics.law": {
+            "historicalAnchors": "作者现实参照 politics.law {value} 😀",
+            "fictionalAdaptations": "作者架空边界 politics.law <tag>",
+            "priority": "historical"
+          },
+          "politics.diplomacy": {
+            "historicalAnchors": "作者现实参照 politics.diplomacy {value} 😀",
+            "fictionalAdaptations": "作者架空边界 politics.diplomacy <tag>",
+            "priority": "fictional"
+          },
+          "military": {
+            "historicalAnchors": "作者现实参照 military {value} 😀",
+            "fictionalAdaptations": "作者架空边界 military <tag>",
+            "priority": "balanced"
+          },
+          "military.organization": {
+            "historicalAnchors": "作者现实参照 military.organization {value} 😀",
+            "fictionalAdaptations": "作者架空边界 military.organization <tag>",
+            "priority": "historical"
+          },
+          "military.weapons": {
+            "historicalAnchors": "作者现实参照 military.weapons {value} 😀",
+            "fictionalAdaptations": "作者架空边界 military.weapons <tag>",
+            "priority": "fictional"
+          },
+          "military.tactics": {
+            "historicalAnchors": "作者现实参照 military.tactics {value} 😀",
+            "fictionalAdaptations": "作者架空边界 military.tactics <tag>",
+            "priority": "balanced"
+          },
+          "military.fortification": {
+            "historicalAnchors": "作者现实参照 military.fortification {value} 😀",
+            "fictionalAdaptations": "作者架空边界 military.fortification <tag>",
+            "priority": "historical"
+          },
+          "economy": {
+            "historicalAnchors": "作者现实参照 economy {value} 😀",
+            "fictionalAdaptations": "作者架空边界 economy <tag>",
+            "priority": "fictional"
+          },
+          "economy.tax": {
+            "historicalAnchors": "作者现实参照 economy.tax {value} 😀",
+            "fictionalAdaptations": "作者架空边界 economy.tax <tag>",
+            "priority": "balanced"
+          },
+          "economy.currency": {
+            "historicalAnchors": "作者现实参照 economy.currency {value} 😀",
+            "fictionalAdaptations": "作者架空边界 economy.currency <tag>",
+            "priority": "historical"
+          },
+          "economy.trade": {
+            "historicalAnchors": "作者现实参照 economy.trade {value} 😀",
+            "fictionalAdaptations": "作者架空边界 economy.trade <tag>",
+            "priority": "fictional"
+          },
+          "economy.agriculture": {
+            "historicalAnchors": "作者现实参照 economy.agriculture {value} 😀",
+            "fictionalAdaptations": "作者架空边界 economy.agriculture <tag>",
+            "priority": "balanced"
+          },
+          "economy.crafts": {
+            "historicalAnchors": "作者现实参照 economy.crafts {value} 😀",
+            "fictionalAdaptations": "作者架空边界 economy.crafts <tag>",
+            "priority": "historical"
+          },
+          "economy.resources": {
+            "historicalAnchors": "作者现实参照 economy.resources {value} 😀",
+            "fictionalAdaptations": "作者架空边界 economy.resources <tag>",
+            "priority": "fictional"
+          },
+          "society": {
+            "historicalAnchors": "作者现实参照 society {value} 😀",
+            "fictionalAdaptations": "作者架空边界 society <tag>",
+            "priority": "balanced"
+          },
+          "society.hierarchy": {
+            "historicalAnchors": "作者现实参照 society.hierarchy {value} 😀",
+            "fictionalAdaptations": "作者架空边界 society.hierarchy <tag>",
+            "priority": "historical"
+          },
+          "society.clan": {
+            "historicalAnchors": "作者现实参照 society.clan {value} 😀",
+            "fictionalAdaptations": "作者架空边界 society.clan <tag>",
+            "priority": "fictional"
+          },
+          "society.gender": {
+            "historicalAnchors": "作者现实参照 society.gender {value} 😀",
+            "fictionalAdaptations": "作者架空边界 society.gender <tag>",
+            "priority": "balanced"
+          },
+          "society.servitude": {
+            "historicalAnchors": "作者现实参照 society.servitude {value} 😀",
+            "fictionalAdaptations": "作者架空边界 society.servitude <tag>",
+            "priority": "historical"
+          },
+          "society.organizations": {
+            "historicalAnchors": "作者现实参照 society.organizations {value} 😀",
+            "fictionalAdaptations": "作者架空边界 society.organizations <tag>",
+            "priority": "fictional"
+          },
+          "technology": {
+            "historicalAnchors": "作者现实参照 technology {value} 😀",
+            "fictionalAdaptations": "作者架空边界 technology <tag>",
+            "priority": "balanced"
+          },
+          "technology.engineering": {
+            "historicalAnchors": "作者现实参照 technology.engineering {value} 😀",
+            "fictionalAdaptations": "作者架空边界 technology.engineering <tag>",
+            "priority": "historical"
+          },
+          "technology.medicine": {
+            "historicalAnchors": "作者现实参照 technology.medicine {value} 😀",
+            "fictionalAdaptations": "作者架空边界 technology.medicine <tag>",
+            "priority": "fictional"
+          },
+          "technology.astronomy": {
+            "historicalAnchors": "作者现实参照 technology.astronomy {value} 😀",
+            "fictionalAdaptations": "作者架空边界 technology.astronomy <tag>",
+            "priority": "balanced"
+          },
+          "technology.transport": {
+            "historicalAnchors": "作者现实参照 technology.transport {value} 😀",
+            "fictionalAdaptations": "作者架空边界 technology.transport <tag>",
+            "priority": "historical"
+          },
+          "technology.communication": {
+            "historicalAnchors": "作者现实参照 technology.communication {value} 😀",
+            "fictionalAdaptations": "作者架空边界 technology.communication <tag>",
+            "priority": "fictional"
+          },
+          "technology.tools": {
+            "historicalAnchors": "作者现实参照 technology.tools {value} 😀",
+            "fictionalAdaptations": "作者架空边界 technology.tools <tag>",
+            "priority": "balanced"
+          },
+          "culture": {
+            "historicalAnchors": "作者现实参照 culture {value} 😀",
+            "fictionalAdaptations": "作者架空边界 culture <tag>",
+            "priority": "historical"
+          },
+          "culture.philosophy": {
+            "historicalAnchors": "作者现实参照 culture.philosophy {value} 😀",
+            "fictionalAdaptations": "作者架空边界 culture.philosophy <tag>",
+            "priority": "fictional"
+          },
+          "culture.arts": {
+            "historicalAnchors": "作者现实参照 culture.arts {value} 😀",
+            "fictionalAdaptations": "作者架空边界 culture.arts <tag>",
+            "priority": "balanced"
+          },
+          "culture.education": {
+            "historicalAnchors": "作者现实参照 culture.education {value} 😀",
+            "fictionalAdaptations": "作者架空边界 culture.education <tag>",
+            "priority": "historical"
+          },
+          "religion": {
+            "historicalAnchors": "作者现实参照 religion {value} 😀",
+            "fictionalAdaptations": "作者架空边界 religion <tag>",
+            "priority": "fictional"
+          },
+          "religion.official": {
+            "historicalAnchors": "作者现实参照 religion.official {value} 😀",
+            "fictionalAdaptations": "作者架空边界 religion.official <tag>",
+            "priority": "balanced"
+          },
+          "religion.folk": {
+            "historicalAnchors": "作者现实参照 religion.folk {value} 😀",
+            "fictionalAdaptations": "作者架空边界 religion.folk <tag>",
+            "priority": "historical"
+          },
+          "religion.funeral": {
+            "historicalAnchors": "作者现实参照 religion.funeral {value} 😀",
+            "fictionalAdaptations": "作者架空边界 religion.funeral <tag>",
+            "priority": "fictional"
+          },
+          "religion.taboo": {
+            "historicalAnchors": "作者现实参照 religion.taboo {value} 😀",
+            "fictionalAdaptations": "作者架空边界 religion.taboo <tag>",
+            "priority": "balanced"
+          },
+          "ethnicity": {
+            "historicalAnchors": "作者现实参照 ethnicity {value} 😀",
+            "fictionalAdaptations": "作者架空边界 ethnicity <tag>",
+            "priority": "historical"
+          },
+          "ethnicity.main": {
+            "historicalAnchors": "作者现实参照 ethnicity.main {value} 😀",
+            "fictionalAdaptations": "作者架空边界 ethnicity.main <tag>",
+            "priority": "fictional"
+          },
+          "ethnicity.neighbors": {
+            "historicalAnchors": "作者现实参照 ethnicity.neighbors {value} 😀",
+            "fictionalAdaptations": "作者架空边界 ethnicity.neighbors <tag>",
+            "priority": "balanced"
+          },
+          "ethnicity.interaction": {
+            "historicalAnchors": "作者现实参照 ethnicity.interaction {value} 😀",
+            "fictionalAdaptations": "作者架空边界 ethnicity.interaction <tag>",
+            "priority": "historical"
+          },
+          "ethnicity.foreign": {
+            "historicalAnchors": "作者现实参照 ethnicity.foreign {value} 😀",
+            "fictionalAdaptations": "作者架空边界 ethnicity.foreign <tag>",
+            "priority": "fictional"
+          },
+          "language": {
+            "historicalAnchors": "作者现实参照 language {value} 😀",
+            "fictionalAdaptations": "作者架空边界 language <tag>",
+            "priority": "balanced"
+          },
+          "language.spoken": {
+            "historicalAnchors": "作者现实参照 language.spoken {value} 😀",
+            "fictionalAdaptations": "作者架空边界 language.spoken <tag>",
+            "priority": "historical"
+          },
+          "language.titles": {
+            "historicalAnchors": "作者现实参照 language.titles {value} 😀",
+            "fictionalAdaptations": "作者架空边界 language.titles <tag>",
+            "priority": "fictional"
+          },
+          "language.written": {
+            "historicalAnchors": "作者现实参照 language.written {value} 😀",
+            "fictionalAdaptations": "作者架空边界 language.written <tag>",
+            "priority": "balanced"
+          },
+          "language.taboo": {
+            "historicalAnchors": "作者现实参照 language.taboo {value} 😀",
+            "fictionalAdaptations": "作者架空边界 language.taboo <tag>",
+            "priority": "historical"
+          },
+          "daily": {
+            "historicalAnchors": "作者现实参照 daily {value} 😀",
+            "fictionalAdaptations": "作者架空边界 daily <tag>",
+            "priority": "fictional"
+          },
+          "daily.food": {
+            "historicalAnchors": "作者现实参照 daily.food {value} 😀",
+            "fictionalAdaptations": "作者架空边界 daily.food <tag>",
+            "priority": "balanced"
+          },
+          "daily.clothing": {
+            "historicalAnchors": "作者现实参照 daily.clothing {value} 😀",
+            "fictionalAdaptations": "作者架空边界 daily.clothing <tag>",
+            "priority": "historical"
+          },
+          "daily.housing": {
+            "historicalAnchors": "作者现实参照 daily.housing {value} 😀",
+            "fictionalAdaptations": "作者架空边界 daily.housing <tag>",
+            "priority": "fictional"
+          },
+          "daily.travel": {
+            "historicalAnchors": "作者现实参照 daily.travel {value} 😀",
+            "fictionalAdaptations": "作者架空边界 daily.travel <tag>",
+            "priority": "balanced"
+          },
+          "daily.measures": {
+            "historicalAnchors": "作者现实参照 daily.measures {value} 😀",
+            "fictionalAdaptations": "作者架空边界 daily.measures <tag>",
+            "priority": "historical"
+          },
+          "daily.time": {
+            "historicalAnchors": "作者现实参照 daily.time {value} 😀",
+            "fictionalAdaptations": "作者架空边界 daily.time <tag>",
+            "priority": "fictional"
+          },
+          "daily.entertainment": {
+            "historicalAnchors": "作者现实参照 daily.entertainment {value} 😀",
+            "fictionalAdaptations": "作者架空边界 daily.entertainment <tag>",
+            "priority": "balanced"
+          },
+          "daily.festivals": {
+            "historicalAnchors": "作者现实参照 daily.festivals {value} 😀",
+            "fictionalAdaptations": "作者架空边界 daily.festivals <tag>",
+            "priority": "historical"
+          },
+          "daily.etiquette": {
+            "historicalAnchors": "作者现实参照 daily.etiquette {value} 😀",
+            "fictionalAdaptations": "作者架空边界 daily.etiquette <tag>",
+            "priority": "fictional"
+          },
+          "supernatural": {
+            "historicalAnchors": "作者现实参照 supernatural {value} 😀",
+            "fictionalAdaptations": "作者架空边界 supernatural <tag>",
+            "priority": "balanced"
+          },
+          "supernatural.system": {
+            "historicalAnchors": "作者现实参照 supernatural.system {value} 😀",
+            "fictionalAdaptations": "作者架空边界 supernatural.system <tag>",
+            "priority": "historical"
+          },
+          "supernatural.beings": {
+            "historicalAnchors": "作者现实参照 supernatural.beings {value} 😀",
+            "fictionalAdaptations": "作者架空边界 supernatural.beings <tag>",
+            "priority": "fictional"
+          },
+          "supernatural.artifacts": {
+            "historicalAnchors": "作者现实参照 supernatural.artifacts {value} 😀",
+            "fictionalAdaptations": "作者架空边界 supernatural.artifacts <tag>",
+            "priority": "balanced"
+          },
+          "supernatural.impact": {
+            "historicalAnchors": "作者现实参照 supernatural.impact {value} 😀",
+            "fictionalAdaptations": "作者架空边界 supernatural.impact <tag>",
+            "priority": "historical"
+          }
+        },
+        "customNodes": [],
+        "globalNote": "  作者全局补充 {note} 😀  ",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "options": {
+        "timelineEvents": [
+          {
+            "date": "作者历法二十年",
+            "title": "作者史实标题 {value} 😀",
+            "year": 20,
+            "isHistorical": true,
+            "description": "作者现实参照——不是系统核验"
+          },
+          {
+            "date": "作者历法五年",
+            "title": "作者较早标题",
+            "year": 5,
+            "isHistorical": true,
+            "description": ""
+          },
+          {
+            "date": "本作历法八年",
+            "title": "作者虚构过去",
+            "year": 8,
+            "isHistorical": false,
+            "description": "Past fiction,not a future plan"
+          }
+        ],
+        "keywords": [
+          {
+            "category": "technology",
+            "keyword": "作者关键词 technology",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "institution",
+            "keyword": "作者关键词 institution",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "culture",
+            "keyword": "作者关键词 culture",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "economy",
+            "keyword": "作者关键词 economy",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "architecture",
+            "keyword": "作者关键词 architecture",
+            "description": "作者注释 {value} 😀"
+          }
+        ]
+      },
+      "expected": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 🕰️ 时代背景\n  🕰️ 时代背景\n    📜 作者选定的现实参照：作者现实参照 era {value} 😀\n    ✨ 架空改造：作者架空边界 era <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  📜 历史时期\n    📜 作者选定的现实参照：作者现实参照 era.period {value} 😀\n    ✨ 架空改造：作者架空边界 era.period <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🦋 架空起点\n    📜 作者选定的现实参照：作者现实参照 era.divergence {value} 😀\n    ✨ 架空改造：作者架空边界 era.divergence <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  📅 历法时间\n    📜 作者选定的现实参照：作者现实参照 era.calendar {value} 😀\n    ✨ 架空改造：作者架空边界 era.calendar <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n\n▸ ⚡ 重大事件\n  ⚡ 重大事件\n    📜 作者选定的现实参照：作者现实参照 events {value} 😀\n    ✨ 架空改造：作者架空边界 events <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n\n▸ 🗺️ 地理疆域\n  🗺️ 地理疆域\n    📜 作者选定的现实参照：作者现实参照 geography {value} 😀\n    ✨ 架空改造：作者架空边界 geography <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  📐 行政区划\n    📜 作者选定的现实参照：作者现实参照 geography.admin {value} 😀\n    ✨ 架空改造：作者架空边界 geography.admin <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  ⛰️ 地形地貌\n    📜 作者选定的现实参照：作者现实参照 geography.terrain {value} 😀\n    ✨ 架空改造：作者架空边界 geography.terrain <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🏰 城市重镇\n    📜 作者选定的现实参照：作者现实参照 geography.cities {value} 😀\n    ✨ 架空改造：作者架空边界 geography.cities <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🌊 水系\n    📜 作者选定的现实参照：作者现实参照 geography.water {value} 😀\n    ✨ 架空改造：作者架空边界 geography.water <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🛤️ 道路交通\n    📜 作者选定的现实参照：作者现实参照 geography.roads {value} 😀\n    ✨ 架空改造：作者架空边界 geography.roads <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n\n▸ 🌦️ 气候环境\n  🌦️ 气候环境\n    📜 作者选定的现实参照：作者现实参照 climate {value} 😀\n    ✨ 架空改造：作者架空边界 climate <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  ☀️ 气候特征\n    📜 作者选定的现实参照：作者现实参照 climate.weather {value} 😀\n    ✨ 架空改造：作者架空边界 climate.weather <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🌪️ 自然灾害\n    📜 作者选定的现实参照：作者现实参照 climate.disaster {value} 😀\n    ✨ 架空改造：作者架空边界 climate.disaster <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🌿 生态物种\n    📜 作者选定的现实参照：作者现实参照 climate.ecology {value} 😀\n    ✨ 架空改造：作者架空边界 climate.ecology <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n▸ 🏛️ 政治制度\n  🏛️ 政治制度\n    📜 作者选定的现实参照：作者现实参照 politics {value} 😀\n    ✨ 架空改造：作者架空边界 politics <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  👑 政体形态\n    📜 作者选定的现实参照：作者现实参照 politics.system {value} 😀\n    ✨ 架空改造：作者架空边界 politics.system <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  📋 中央官制\n    📜 作者选定的现实参照：作者现实参照 politics.central {value} 😀\n    ✨ 架空改造：作者架空边界 politics.central <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🏠 地方官制\n    📜 作者选定的现实参照：作者现实参照 politics.local {value} 😀\n    ✨ 架空改造：作者架空边界 politics.local <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🎓 选官制度\n    📜 作者选定的现实参照：作者现实参照 politics.selection {value} 😀\n    ✨ 架空改造：作者架空边界 politics.selection <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🎖️ 爵位封号\n    📜 作者选定的现实参照：作者现实参照 politics.nobility {value} 😀\n    ✨ 架空改造：作者架空边界 politics.nobility <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  ⚖️ 法律刑罚\n    📜 作者选定的现实参照：作者现实参照 politics.law {value} 😀\n    ✨ 架空改造：作者架空边界 politics.law <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🤝 外交\n    📜 作者选定的现实参照：作者现实参照 politics.diplomacy {value} 😀\n    ✨ 架空改造：作者架空边界 politics.diplomacy <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n\n▸ ⚔️ 军事\n  ⚔️ 军事\n    📜 作者选定的现实参照：作者现实参照 military {value} 😀\n    ✨ 架空改造：作者架空边界 military <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🪖 军制编制\n    📜 作者选定的现实参照：作者现实参照 military.organization {value} 😀\n    ✨ 架空改造：作者架空边界 military.organization <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🗡️ 武器装备\n    📜 作者选定的现实参照：作者现实参照 military.weapons {value} 😀\n    ✨ 架空改造：作者架空边界 military.weapons <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🗺️ 战术战法\n    📜 作者选定的现实参照：作者现实参照 military.tactics {value} 😀\n    ✨ 架空改造：作者架空边界 military.tactics <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🏰 防御工事\n    📜 作者选定的现实参照：作者现实参照 military.fortification {value} 😀\n    ✨ 架空改造：作者架空边界 military.fortification <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n\n▸ 💰 经济\n  💰 经济\n    📜 作者选定的现实参照：作者现实参照 economy {value} 😀\n    ✨ 架空改造：作者架空边界 economy <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  📊 赋税制度\n    📜 作者选定的现实参照：作者现实参照 economy.tax {value} 😀\n    ✨ 架空改造：作者架空边界 economy.tax <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🪙 货币金融\n    📜 作者选定的现实参照：作者现实参照 economy.currency {value} 😀\n    ✨ 架空改造：作者架空边界 economy.currency <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🏪 商业贸易\n    📜 作者选定的现实参照：作者现实参照 economy.trade {value} 😀\n    ✨ 架空改造：作者架空边界 economy.trade <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🌾 农业\n    📜 作者选定的现实参照：作者现实参照 economy.agriculture {value} 😀\n    ✨ 架空改造：作者架空边界 economy.agriculture <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🔨 手工业\n    📜 作者选定的现实参照：作者现实参照 economy.crafts {value} 😀\n    ✨ 架空改造：作者架空边界 economy.crafts <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  💎 资源物产\n    📜 作者选定的现实参照：作者现实参照 economy.resources {value} 😀\n    ✨ 架空改造：作者架空边界 economy.resources <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n\n▸ 👥 社会结构\n  👥 社会结构\n    📜 作者选定的现实参照：作者现实参照 society {value} 😀\n    ✨ 架空改造：作者架空边界 society <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  📶 阶层等级\n    📜 作者选定的现实参照：作者现实参照 society.hierarchy {value} 😀\n    ✨ 架空改造：作者架空边界 society.hierarchy <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🏠 宗族家族\n    📜 作者选定的现实参照：作者现实参照 society.clan {value} 😀\n    ✨ 架空改造：作者架空边界 society.clan <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  ⚤ 性别秩序\n    📜 作者选定的现实参照：作者现实参照 society.gender {value} 😀\n    ✨ 架空改造：作者架空边界 society.gender <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🔗 依附关系\n    📜 作者选定的现实参照：作者现实参照 society.servitude {value} 😀\n    ✨ 架空改造：作者架空边界 society.servitude <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🤫 民间组织\n    📜 作者选定的现实参照：作者现实参照 society.organizations {value} 😀\n    ✨ 架空改造：作者架空边界 society.organizations <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n\n▸ ⚙️ 科技生产力\n  ⚙️ 科技生产力\n    📜 作者选定的现实参照：作者现实参照 technology {value} 😀\n    ✨ 架空改造：作者架空边界 technology <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🏗️ 工程建筑\n    📜 作者选定的现实参照：作者现实参照 technology.engineering {value} 😀\n    ✨ 架空改造：作者架空边界 technology.engineering <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🏥 医药\n    📜 作者选定的现实参照：作者现实参照 technology.medicine {value} 😀\n    ✨ 架空改造：作者架空边界 technology.medicine <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🔭 天文历算\n    📜 作者选定的现实参照：作者现实参照 technology.astronomy {value} 😀\n    ✨ 架空改造：作者架空边界 technology.astronomy <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🚢 交通工具\n    📜 作者选定的现实参照：作者现实参照 technology.transport {value} 😀\n    ✨ 架空改造：作者架空边界 technology.transport <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  📨 通信\n    📜 作者选定的现实参照：作者现实参照 technology.communication {value} 😀\n    ✨ 架空改造：作者架空边界 technology.communication <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🔧 生产工具\n    📜 作者选定的现实参照：作者现实参照 technology.tools {value} 😀\n    ✨ 架空改造：作者架空边界 technology.tools <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n▸ 📚 文化思想\n  📚 文化思想\n    📜 作者选定的现实参照：作者现实参照 culture {value} 😀\n    ✨ 架空改造：作者架空边界 culture <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🧠 主流思想\n    📜 作者选定的现实参照：作者现实参照 culture.philosophy {value} 😀\n    ✨ 架空改造：作者架空边界 culture.philosophy <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🎨 文学艺术\n    📜 作者选定的现实参照：作者现实参照 culture.arts {value} 😀\n    ✨ 架空改造：作者架空边界 culture.arts <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🎓 教育\n    📜 作者选定的现实参照：作者现实参照 culture.education {value} 😀\n    ✨ 架空改造：作者架空边界 culture.education <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n\n▸ 🙏 宗教信仰\n  🙏 宗教信仰\n    📜 作者选定的现实参照：作者现实参照 religion {value} 😀\n    ✨ 架空改造：作者架空边界 religion <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  ⛪ 官方宗教\n    📜 作者选定的现实参照：作者现实参照 religion.official {value} 😀\n    ✨ 架空改造：作者架空边界 religion.official <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🏮 民间信仰\n    📜 作者选定的现实参照：作者现实参照 religion.folk {value} 😀\n    ✨ 架空改造：作者架空边界 religion.folk <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🪦 丧葬祭祀\n    📜 作者选定的现实参照：作者现实参照 religion.funeral {value} 😀\n    ✨ 架空改造：作者架空边界 religion.funeral <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🚫 禁忌避讳\n    📜 作者选定的现实参照：作者现实参照 religion.taboo {value} 😀\n    ✨ 架空改造：作者架空边界 religion.taboo <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n▸ 🌏 民族族群\n  🌏 民族族群\n    📜 作者选定的现实参照：作者现实参照 ethnicity {value} 😀\n    ✨ 架空改造：作者架空边界 ethnicity <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🏘️ 主体民族\n    📜 作者选定的现实参照：作者现实参照 ethnicity.main {value} 😀\n    ✨ 架空改造：作者架空边界 ethnicity.main <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🏕️ 周边民族\n    📜 作者选定的现实参照：作者现实参照 ethnicity.neighbors {value} 😀\n    ✨ 架空改造：作者架空边界 ethnicity.neighbors <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🔄 民族互动\n    📜 作者选定的现实参照：作者现实参照 ethnicity.interaction {value} 😀\n    ✨ 架空改造：作者架空边界 ethnicity.interaction <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🌐 外国势力\n    📜 作者选定的现实参照：作者现实参照 ethnicity.foreign {value} 😀\n    ✨ 架空改造：作者架空边界 ethnicity.foreign <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n\n▸ 💬 语言称谓\n  💬 语言称谓\n    📜 作者选定的现实参照：作者现实参照 language {value} 😀\n    ✨ 架空改造：作者架空边界 language <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🗣️ 口语风格\n    📜 作者选定的现实参照：作者现实参照 language.spoken {value} 😀\n    ✨ 架空改造：作者架空边界 language.spoken <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  📛 称谓体系\n    📜 作者选定的现实参照：作者现实参照 language.titles {value} 😀\n    ✨ 架空改造：作者架空边界 language.titles <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  ✒️ 书面语\n    📜 作者选定的现实参照：作者现实参照 language.written {value} 😀\n    ✨ 架空改造：作者架空边界 language.written <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🤐 忌讳用语\n    📜 作者选定的现实参照：作者现实参照 language.taboo {value} 😀\n    ✨ 架空改造：作者架空边界 language.taboo <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n\n▸ 🍵 日常生活\n  🍵 日常生活\n    📜 作者选定的现实参照：作者现实参照 daily {value} 😀\n    ✨ 架空改造：作者架空边界 daily <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🍜 饮食\n    📜 作者选定的现实参照：作者现实参照 daily.food {value} 😀\n    ✨ 架空改造：作者架空边界 daily.food <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  👘 服饰\n    📜 作者选定的现实参照：作者现实参照 daily.clothing {value} 😀\n    ✨ 架空改造：作者架空边界 daily.clothing <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🏠 居住\n    📜 作者选定的现实参照：作者现实参照 daily.housing {value} 😀\n    ✨ 架空改造：作者架空边界 daily.housing <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🐎 出行\n    📜 作者选定的现实参照：作者现实参照 daily.travel {value} 😀\n    ✨ 架空改造：作者架空边界 daily.travel <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  📏 度量衡\n    📜 作者选定的现实参照：作者现实参照 daily.measures {value} 😀\n    ✨ 架空改造：作者架空边界 daily.measures <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  ⏳ 时间观念\n    📜 作者选定的现实参照：作者现实参照 daily.time {value} 😀\n    ✨ 架空改造：作者架空边界 daily.time <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  🎲 娱乐\n    📜 作者选定的现实参照：作者现实参照 daily.entertainment {value} 😀\n    ✨ 架空改造：作者架空边界 daily.entertainment <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🎊 节庆\n    📜 作者选定的现实参照：作者现实参照 daily.festivals {value} 😀\n    ✨ 架空改造：作者架空边界 daily.festivals <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  🎩 社交礼仪\n    📜 作者选定的现实参照：作者现实参照 daily.etiquette {value} 😀\n    ✨ 架空改造：作者架空边界 daily.etiquette <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n\n▸ ✨ 力量与超自然\n  ✨ 力量与超自然\n    📜 作者选定的现实参照：作者现实参照 supernatural {value} 😀\n    ✨ 架空改造：作者架空边界 supernatural <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  🔥 力量体系\n    📜 作者选定的现实参照：作者现实参照 supernatural.system {value} 😀\n    ✨ 架空改造：作者架空边界 supernatural.system <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n  👹 超自然存在\n    📜 作者选定的现实参照：作者现实参照 supernatural.beings {value} 😀\n    ✨ 架空改造：作者架空边界 supernatural.beings <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n  💎 灵材法器\n    📜 作者选定的现实参照：作者现实参照 supernatural.artifacts {value} 😀\n    ✨ 架空改造：作者架空边界 supernatural.artifacts <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  ⚡ 力量与社会\n    📜 作者选定的现实参照：作者现实参照 supernatural.impact {value} 😀\n    ✨ 架空改造：作者架空边界 supernatural.impact <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n\n【历史锚点 — 作者标记的现实参照，保持本作一致性】\n  ⚓ 作者历法五年：作者较早标题\n  ⚓ 作者历法二十年：作者史实标题 {value} 😀——作者现实参照——不是系统核验\n\n【本作虚构历史条目 — 时序按条目理解，不自动当成未来计划】\n  ✨ 本作历法八年：作者虚构过去——Past fiction,not a future plan\n\n【时代关键词 — 创作中应使用这些时代元素，避免超越时代的物品/制度】\n  · 器物与科技：作者关键词 technology（作者注释 {value} 😀）\n  · 制度与官职：作者关键词 institution（作者注释 {value} 😀）\n  · 文化与风俗：作者关键词 culture（作者注释 {value} 😀）\n  · 社会与经济：作者关键词 economy（作者注释 {value} 😀）\n  · 地理与建筑：作者关键词 architecture（作者注释 {value} 😀）\n\n【全局补充说明】\n作者全局补充 {note} 😀\n\n【冲突裁决原则】\n各维度设定了不同的冲突优先级（史实优先 / 均衡 / 架空优先），请按各维度的标注裁决。未标注的维度默认「均衡」——先核对时间、地区与定义，列出取舍；不能为凑一致编造新史实。\n\n【世界规则结束】",
+      "sha256": "4e74f00d1c36243a7734cb57d7bee27a39ea61e7d8aafe185eac6ba8df6d66ab"
+    },
+    {
+      "id": "only-events-and-keywords",
+      "profile": {
+        "id": 1,
+        "projectId": 1,
+        "worldGroupId": null,
+        "entries": {},
+        "customNodes": [],
+        "globalNote": "",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "options": {
+        "timelineEvents": [
+          {
+            "date": "作者历法二十年",
+            "title": "作者史实标题 {value} 😀",
+            "year": 20,
+            "isHistorical": true,
+            "description": "作者现实参照——不是系统核验"
+          },
+          {
+            "date": "作者历法五年",
+            "title": "作者较早标题",
+            "year": 5,
+            "isHistorical": true,
+            "description": ""
+          },
+          {
+            "date": "本作历法八年",
+            "title": "作者虚构过去",
+            "year": 8,
+            "isHistorical": false,
+            "description": "Past fiction,not a future plan"
+          }
+        ],
+        "keywords": [
+          {
+            "category": "technology",
+            "keyword": "作者关键词 technology",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "institution",
+            "keyword": "作者关键词 institution",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "culture",
+            "keyword": "作者关键词 culture",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "economy",
+            "keyword": "作者关键词 economy",
+            "description": "作者注释 {value} 😀"
+          },
+          {
+            "category": "architecture",
+            "keyword": "作者关键词 architecture",
+            "description": "作者注释 {value} 😀"
+          }
+        ]
+      },
+      "expected": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【历史锚点 — 作者标记的现实参照，保持本作一致性】\n  ⚓ 作者历法五年：作者较早标题\n  ⚓ 作者历法二十年：作者史实标题 {value} 😀——作者现实参照——不是系统核验\n\n【本作虚构历史条目 — 时序按条目理解，不自动当成未来计划】\n  ✨ 本作历法八年：作者虚构过去——Past fiction,not a future plan\n\n【时代关键词 — 创作中应使用这些时代元素，避免超越时代的物品/制度】\n  · 器物与科技：作者关键词 technology（作者注释 {value} 😀）\n  · 制度与官职：作者关键词 institution（作者注释 {value} 😀）\n  · 文化与风俗：作者关键词 culture（作者注释 {value} 😀）\n  · 社会与经济：作者关键词 economy（作者注释 {value} 😀）\n  · 地理与建筑：作者关键词 architecture（作者注释 {value} 😀）\n\n【世界规则结束】",
+      "sha256": "e79941535d971eb9ee6af881b08195ef7b79980db7363b95e6d0b00ba399d795"
+    },
+    {
+      "id": "only-note",
+      "profile": {
+        "id": 1,
+        "projectId": 1,
+        "worldGroupId": null,
+        "entries": {},
+        "customNodes": [],
+        "globalNote": " \n作者单独补充 {note}\n ",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "options": {},
+      "expected": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【全局补充说明】\n作者单独补充 {note}\n\n【世界规则结束】",
+      "sha256": "613bc9ff115b333fe7183bb4d7bf04da8535279a9eb1c32cef849476d896f989"
+    },
+    {
+      "id": "blank-entry-and-note",
+      "profile": {
+        "id": 1,
+        "projectId": 1,
+        "worldGroupId": null,
+        "entries": {
+          "era.period": {
+            "historicalAnchors": "  ",
+            "fictionalAdaptations": "\n",
+            "priority": "historical"
+          }
+        },
+        "customNodes": [],
+        "globalNote": "  ",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "options": {},
+      "expected": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "custom-nested-and-unknown",
+      "profile": {
+        "id": 1,
+        "projectId": 1,
+        "worldGroupId": null,
+        "entries": {
+          "author-child": {
+            "historicalAnchors": "作者现实参照 child {value} 😀",
+            "fictionalAdaptations": "作者架空边界 child <tag>",
+            "priority": "balanced"
+          },
+          "under-builtin": {
+            "historicalAnchors": "作者现实参照 builtin-child {value} 😀",
+            "fictionalAdaptations": "作者架空边界 builtin-child <tag>",
+            "priority": "fictional"
+          },
+          "future.node": {
+            "historicalAnchors": "作者现实参照 unknown {value} 😀",
+            "fictionalAdaptations": "作者架空边界 unknown <tag>",
+            "priority": "historical"
+          }
+        },
+        "customNodes": [
+          {
+            "id": "author-root",
+            "parentId": null,
+            "label": "作者自定义组 {root}",
+            "icon": "📚"
+          },
+          {
+            "id": "author-child",
+            "parentId": "author-root",
+            "label": "作者子节点 {child}",
+            "icon": "🔖"
+          },
+          {
+            "id": "under-builtin",
+            "parentId": "era.period",
+            "label": "作者内置组子项",
+            "icon": "🪶"
+          }
+        ],
+        "globalNote": "",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "options": {
+        "keywords": [
+          {
+            "category": "future-category",
+            "keyword": "作者未来类别词",
+            "description": "Unchanged description"
+          }
+        ]
+      },
+      "expected": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 📚 作者自定义组 {root}\n  🔖 作者子节点 {child}\n    📜 作者选定的现实参照：作者现实参照 child {value} 😀\n    ✨ 架空改造：作者架空边界 child <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n▸ 🕰️ 时代背景\n  🪶 作者内置组子项\n    📜 作者选定的现实参照：作者现实参照 builtin-child {value} 😀\n    ✨ 架空改造：作者架空边界 builtin-child <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n\n▸ 其他\n  future.node\n    📜 作者选定的现实参照：作者现实参照 unknown {value} 😀\n    ✨ 架空改造：作者架空边界 unknown <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n\n【时代关键词 — 创作中应使用这些时代元素，避免超越时代的物品/制度】\n  · future-category：作者未来类别词（Unchanged description）\n\n【冲突裁决原则】\n各维度设定了不同的冲突优先级（史实优先 / 均衡 / 架空优先），请按各维度的标注裁决。未标注的维度默认「均衡」——先核对时间、地区与定义，列出取舍；不能为凑一致编造新史实。\n\n【世界规则结束】",
+      "sha256": "e8ea220e46f472eecd7a00ab904af4196600c88471d23717268095e64d9d5e6e"
+    },
+    {
+      "id": "canonical-group-collision",
+      "profile": {
+        "id": 1,
+        "projectId": 1,
+        "worldGroupId": null,
+        "entries": {
+          "era.period": {
+            "historicalAnchors": "作者现实参照 builtin {value} 😀",
+            "fictionalAdaptations": "作者架空边界 builtin <tag>",
+            "priority": "balanced"
+          },
+          "canonical-duplicate-child": {
+            "historicalAnchors": "作者现实参照 custom {value} 😀",
+            "fictionalAdaptations": "作者架空边界 custom <tag>",
+            "priority": "fictional"
+          }
+        },
+        "customNodes": [
+          {
+            "id": "canonical-duplicate-root",
+            "parentId": null,
+            "label": "时代背景",
+            "icon": "🕰️"
+          },
+          {
+            "id": "canonical-duplicate-child",
+            "parentId": "canonical-duplicate-root",
+            "label": "作者撞名组子项",
+            "icon": "📌"
+          }
+        ],
+        "globalNote": "",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "options": {},
+      "expected": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 🕰️ 时代背景\n  📜 历史时期\n    📜 作者选定的现实参照：作者现实参照 builtin {value} 😀\n    ✨ 架空改造：作者架空边界 builtin <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n  📌 作者撞名组子项\n    📜 作者选定的现实参照：作者现实参照 custom {value} 😀\n    ✨ 架空改造：作者架空边界 custom <tag>\n    当架空设定与现实参照冲突时，按作者的架空选择写作；不把架空说成现实史实\n\n【冲突裁决原则】\n各维度设定了不同的冲突优先级（史实优先 / 均衡 / 架空优先），请按各维度的标注裁决。未标注的维度默认「均衡」——先核对时间、地区与定义，列出取舍；不能为凑一致编造新史实。\n\n【世界规则结束】",
+      "sha256": "41aa5c832b5625e9e5d0e043eab9ce87a8c66a98b9af30dfc66c9812bdc165d6"
+    },
+    {
+      "id": "native-display-group-collision",
+      "profile": {
+        "id": 1,
+        "projectId": 1,
+        "worldGroupId": null,
+        "entries": {
+          "era.period": {
+            "historicalAnchors": "作者现实参照 builtin {value} 😀",
+            "fictionalAdaptations": "作者架空边界 builtin <tag>",
+            "priority": "balanced"
+          },
+          "native-duplicate-child": {
+            "historicalAnchors": "作者现实参照 custom {value} 😀",
+            "fictionalAdaptations": "作者架空边界 custom <tag>",
+            "priority": "historical"
+          }
+        },
+        "customNodes": [
+          {
+            "id": "native-duplicate-root",
+            "parentId": null,
+            "label": "Era",
+            "icon": "🕰️"
+          },
+          {
+            "id": "native-duplicate-child",
+            "parentId": "native-duplicate-root",
+            "label": "作者英文名组子项",
+            "icon": "📌"
+          }
+        ],
+        "globalNote": "",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "options": {},
+      "expected": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 🕰️ 时代背景\n  📜 历史时期\n    📜 作者选定的现实参照：作者现实参照 builtin {value} 😀\n    ✨ 架空改造：作者架空边界 builtin <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n▸ 🕰️ Era\n  📌 作者英文名组子项\n    📜 作者选定的现实参照：作者现实参照 custom {value} 😀\n    ✨ 架空改造：作者架空边界 custom <tag>\n    当架空设定与作者选定的现实参照冲突时，保留现实参照；疑点另列待考，不编来源\n\n【冲突裁决原则】\n各维度设定了不同的冲突优先级（史实优先 / 均衡 / 架空优先），请按各维度的标注裁决。未标注的维度默认「均衡」——先核对时间、地区与定义，列出取舍；不能为凑一致编造新史实。\n\n【世界规则结束】",
+      "sha256": "434b6519aae011ddfac4685155838674eced01f312568b5c8ed4e16b5d4bac1e"
+    },
+    {
+      "id": "long-author-material-not-cut",
+      "profile": {
+        "id": 1,
+        "projectId": 1,
+        "worldGroupId": null,
+        "entries": {
+          "culture.arts": {
+            "historicalAnchors": "作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀",
+            "fictionalAdaptations": "作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>",
+            "priority": "balanced"
+          }
+        },
+        "customNodes": [],
+        "globalNote": "作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "options": {
+        "timelineEvents": [
+          {
+            "date": "作者日期原文",
+            "title": "作者完整事件",
+            "year": 1,
+            "isHistorical": true,
+            "description": "作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件"
+          }
+        ],
+        "keywords": [
+          {
+            "category": "custom",
+            "keyword": "作者关键词",
+            "description": "作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释"
+          }
+        ]
+      },
+      "expected": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【世界规则 — 真实与幻想】\n\n以下是作者选定的现实参照与架空边界，按各维度意图写作；标记不等于系统已经核验。\n\n\n\n▸ 📚 文化思想\n  🎨 文学艺术\n    📜 作者选定的现实参照：作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀作者长参照 {reference} 😀\n    ✨ 架空改造：作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>作者长改造 <tag>\n    先核对时间、地区与定义，再列可选取舍；不为调和而编造共同制度或新史实\n\n【历史锚点 — 作者标记的现实参照，保持本作一致性】\n  ⚓ 作者日期原文：作者完整事件——作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件作者长事件\n\n【时代关键词 — 创作中应使用这些时代元素，避免超越时代的物品/制度】\n  · custom：作者关键词（作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释作者长关键词注释）\n\n【全局补充说明】\n作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明作者长全局说明\n\n【世界规则结束】",
+      "sha256": "2efd72930193264be43919136966ac1f8aee8c814ebdc8a51adc9c8fce0882d8"
+    }
+  ],
+  "directoryCases": [
+    {
+      "id": "missing-scope",
+      "input": {
+        "projectId": 1
+      },
+      "groups": [
+        {
+          "id": 3,
+          "name": "作者世界三 {name}",
+          "type": "traversal",
+          "description": "作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀",
+          "order": 2
+        },
+        {
+          "id": 1,
+          "name": "作者主世界",
+          "type": "primary",
+          "description": "",
+          "order": 0
+        },
+        {
+          "id": 2,
+          "name": "作者世界二",
+          "type": "parallel",
+          "description": "作者平行世界说明",
+          "order": 2
+        }
+      ],
+      "links": [
+        {
+          "fromGroupId": 3,
+          "toGroupId": 999,
+          "linkType": "portal",
+          "name": "作者通道 0"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 1"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 2"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 3"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 4"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 5"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 6"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 7"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 8"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 9"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 10"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 11"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 12"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 13"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 14"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 15"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 16"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 17"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 18"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 19"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 20"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 21"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 22"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 23"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 24"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 25"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 26"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 27"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 28"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 29"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 30"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 31"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 32"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 33"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 34"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 35"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 36"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 37"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 38"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 39"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 40"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 41"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 42"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 43"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 44"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 45"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 46"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 47"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 48"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 49"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 50"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 51"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 52"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 53"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 54"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 55"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 56"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 57"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 58"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 59"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 60"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 61"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 62"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 63"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 64"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 65"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 66"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 67"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 68"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 69"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 70"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 71"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 72"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 73"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 74"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 75"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 76"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 77"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 78"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 79"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 80"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 81"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 82"
+        }
+      ],
+      "expected": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reads": []
+    },
+    {
+      "id": "empty-groups",
+      "input": {
+        "projectId": 1,
+        "scope": {
+          "projectId": 1,
+          "worldId": 2,
+          "workId": 3
+        }
+      },
+      "groups": [],
+      "links": [],
+      "expected": "【世界组】\n单世界项目：默认主世界（worldGroupId=null）",
+      "sha256": "d57eeb07b9dba767f10ae70f8e9226130478fccb4708dcdbba88ef7772df6b05",
+      "reads": [
+        {
+          "scope": {
+            "projectId": 1,
+            "worldId": 2,
+            "workId": 3
+          },
+          "table": "worldGroups",
+          "options": {
+            "owner": "world"
+          }
+        },
+        {
+          "scope": {
+            "projectId": 1,
+            "worldId": 2,
+            "workId": 3
+          },
+          "table": "worldGroupLinks",
+          "options": {
+            "owner": "world"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordered-bounded-originals",
+      "input": {
+        "projectId": 1,
+        "scope": {
+          "projectId": 1,
+          "worldId": 2,
+          "workId": 3
+        }
+      },
+      "groups": [
+        {
+          "id": 3,
+          "name": "作者世界三 {name}",
+          "type": "traversal",
+          "description": "作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀",
+          "order": 2
+        },
+        {
+          "id": 1,
+          "name": "作者主世界",
+          "type": "primary",
+          "description": "",
+          "order": 0
+        },
+        {
+          "id": 2,
+          "name": "作者世界二",
+          "type": "parallel",
+          "description": "作者平行世界说明",
+          "order": 2
+        }
+      ],
+      "links": [
+        {
+          "fromGroupId": 3,
+          "toGroupId": 999,
+          "linkType": "portal",
+          "name": "作者通道 0"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 1"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 2"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 3"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 4"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 5"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 6"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 7"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 8"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 9"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 10"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 11"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 12"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 13"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 14"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 15"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 16"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 17"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 18"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 19"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 20"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 21"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 22"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 23"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 24"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 25"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 26"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 27"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 28"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 29"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 30"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 31"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 32"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 33"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 34"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 35"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 36"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 37"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 38"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 39"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 40"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 41"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 42"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 43"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 44"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 45"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 46"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 47"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 48"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 49"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 50"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 51"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 52"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 53"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 54"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 55"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 56"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 57"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 58"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 59"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 60"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 61"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 62"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 63"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 64"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 65"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 66"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 67"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 68"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 69"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 70"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 71"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 72"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 73"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 74"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 75"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 76"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 77"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 78"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 79"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "custom",
+          "name": "作者通道 80"
+        },
+        {
+          "fromGroupId": 1,
+          "toGroupId": 2,
+          "linkType": "portal",
+          "name": "作者通道 81"
+        },
+        {
+          "fromGroupId": 3,
+          "toGroupId": 2,
+          "linkType": "return",
+          "name": "作者通道 82"
+        }
+      ],
+      "expected": "【世界组】\n- #1 作者主世界｜primary\n- #3 作者世界三 {name}｜traversal：作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} 😀作者说明 {text} \n- #2 作者世界二｜parallel：作者平行世界说明\n【世界连接】\n- 作者世界三 {name} → #999｜portal：作者通道 0\n- 作者主世界 → 作者世界二｜return：作者通道 1\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 2\n- 作者主世界 → 作者世界二｜portal：作者通道 3\n- 作者世界三 {name} → 作者世界二｜return：作者通道 4\n- 作者主世界 → 作者世界二｜custom：作者通道 5\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 6\n- 作者主世界 → 作者世界二｜return：作者通道 7\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 8\n- 作者主世界 → 作者世界二｜portal：作者通道 9\n- 作者世界三 {name} → 作者世界二｜return：作者通道 10\n- 作者主世界 → 作者世界二｜custom：作者通道 11\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 12\n- 作者主世界 → 作者世界二｜return：作者通道 13\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 14\n- 作者主世界 → 作者世界二｜portal：作者通道 15\n- 作者世界三 {name} → 作者世界二｜return：作者通道 16\n- 作者主世界 → 作者世界二｜custom：作者通道 17\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 18\n- 作者主世界 → 作者世界二｜return：作者通道 19\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 20\n- 作者主世界 → 作者世界二｜portal：作者通道 21\n- 作者世界三 {name} → 作者世界二｜return：作者通道 22\n- 作者主世界 → 作者世界二｜custom：作者通道 23\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 24\n- 作者主世界 → 作者世界二｜return：作者通道 25\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 26\n- 作者主世界 → 作者世界二｜portal：作者通道 27\n- 作者世界三 {name} → 作者世界二｜return：作者通道 28\n- 作者主世界 → 作者世界二｜custom：作者通道 29\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 30\n- 作者主世界 → 作者世界二｜return：作者通道 31\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 32\n- 作者主世界 → 作者世界二｜portal：作者通道 33\n- 作者世界三 {name} → 作者世界二｜return：作者通道 34\n- 作者主世界 → 作者世界二｜custom：作者通道 35\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 36\n- 作者主世界 → 作者世界二｜return：作者通道 37\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 38\n- 作者主世界 → 作者世界二｜portal：作者通道 39\n- 作者世界三 {name} → 作者世界二｜return：作者通道 40\n- 作者主世界 → 作者世界二｜custom：作者通道 41\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 42\n- 作者主世界 → 作者世界二｜return：作者通道 43\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 44\n- 作者主世界 → 作者世界二｜portal：作者通道 45\n- 作者世界三 {name} → 作者世界二｜return：作者通道 46\n- 作者主世界 → 作者世界二｜custom：作者通道 47\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 48\n- 作者主世界 → 作者世界二｜return：作者通道 49\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 50\n- 作者主世界 → 作者世界二｜portal：作者通道 51\n- 作者世界三 {name} → 作者世界二｜return：作者通道 52\n- 作者主世界 → 作者世界二｜custom：作者通道 53\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 54\n- 作者主世界 → 作者世界二｜return：作者通道 55\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 56\n- 作者主世界 → 作者世界二｜portal：作者通道 57\n- 作者世界三 {name} → 作者世界二｜return：作者通道 58\n- 作者主世界 → 作者世界二｜custom：作者通道 59\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 60\n- 作者主世界 → 作者世界二｜return：作者通道 61\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 62\n- 作者主世界 → 作者世界二｜portal：作者通道 63\n- 作者世界三 {name} → 作者世界二｜return：作者通道 64\n- 作者主世界 → 作者世界二｜custom：作者通道 65\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 66\n- 作者主世界 → 作者世界二｜return：作者通道 67\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 68\n- 作者主世界 → 作者世界二｜portal：作者通道 69\n- 作者世界三 {name} → 作者世界二｜return：作者通道 70\n- 作者主世界 → 作者世界二｜custom：作者通道 71\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 72\n- 作者主世界 → 作者世界二｜return：作者通道 73\n- 作者世界三 {name} → 作者世界二｜custom：作者通道 74\n- 作者主世界 → 作者世界二｜portal：作者通道 75\n- 作者世界三 {name} → 作者世界二｜return：作者通道 76\n- 作者主世界 → 作者世界二｜custom：作者通道 77\n- 作者世界三 {name} → 作者世界二｜portal：作者通道 78\n- 作者主世界 → 作者世界二｜return：作者通道 79",
+      "sha256": "9fe9bb034cad3d3918aaf7a11d44503725d0881447c08bcc1b4d41131248b018",
+      "reads": [
+        {
+          "scope": {
+            "projectId": 1,
+            "worldId": 2,
+            "workId": 3
+          },
+          "table": "worldGroups",
+          "options": {
+            "owner": "world"
+          }
+        },
+        {
+          "scope": {
+            "projectId": 1,
+            "worldId": 2,
+            "workId": 3
+          },
+          "table": "worldGroupLinks",
+          "options": {
+            "owner": "world"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-id-and-empty-name",
+      "input": {
+        "projectId": 1,
+        "scope": {
+          "projectId": 1,
+          "worldId": 2,
+          "workId": 3
+        }
+      },
+      "groups": [
+        {
+          "name": "作者无id世界",
+          "type": "custom",
+          "description": "作者未知元数据",
+          "order": 0
+        }
+      ],
+      "links": [
+        {
+          "fromGroupId": 999,
+          "toGroupId": 1000,
+          "linkType": "future-link",
+          "name": ""
+        }
+      ],
+      "expected": "【世界组】\n- #? 作者无id世界｜custom：作者未知元数据\n【世界连接】\n- #999 → #1000｜future-link",
+      "sha256": "283e0f61895533ec42d0adb4b0abac30a158971e3b6e193cf9ded0b29a33c203",
+      "reads": [
+        {
+          "scope": {
+            "projectId": 1,
+            "worldId": 2,
+            "workId": 3
+          },
+          "table": "worldGroups",
+          "options": {
+            "owner": "world"
+          }
+        },
+        {
+          "scope": {
+            "projectId": 1,
+            "worldId": 2,
+            "workId": 3
+          },
+          "table": "worldGroupLinks",
+          "options": {
+            "owner": "world"
+          }
+        }
+      ]
+    }
+  ],
+  "legacyScalarCases": [
+    {
+      "id": "opaque-persisted-scalars",
+      "profile": {
+        "id": 1,
+        "projectId": 1,
+        "worldGroupId": null,
+        "entries": {},
+        "customNodes": [],
+        "globalNote": "",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "options": {
+        "timelineEvents": [
+          {
+            "date": 1000,
+            "title": {
+              "raw": "作者对象"
+            },
+            "year": 1,
+            "isHistorical": true,
+            "description": 2000
+          }
+        ],
+        "keywords": [
+          {
+            "category": "future-category",
+            "keyword": 12,
+            "description": 3000
+          }
+        ]
+      },
+      "expected": "【来源与创作边界】现实参照、来源名称与作者史实标记未经过本入口联网核验；模型常识、待考事项与创作提议须分开。作者可明确修改创作方向，变更须另作提议，不能据旧偏好自动否决或静默改写其它定稿。\n\n【历史锚点 — 作者标记的现实参照，保持本作一致性】\n  ⚓ 1000：[object Object]——2000\n\n【时代关键词 — 创作中应使用这些时代元素，避免超越时代的物品/制度】\n  · future-category：12（3000）\n\n【世界规则结束】",
+      "sha256": "202afb051f78cde23719db7fec3e6da443b2418f812c068e710cc79d2801358d"
+    }
+  ]
+}

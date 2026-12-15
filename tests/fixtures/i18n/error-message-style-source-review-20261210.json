@@ -1,0 +1,171 @@
+{
+  "schema": "storyforge.i18n.source-token-revalidation.v1",
+  "baseCommit": "437021469a44927b63b14a0a773a40d18c4f2563",
+  "records": [
+    {
+      "file": "src/components/outline/OutlinePanel.tsx",
+      "contentHash": "3f08f377e69f479f28759e5137263684f1eb7938646b53b1a8381f3f2a4aba23",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 1,
+      "category": "machine-contract",
+      "uses": [
+        {
+          "line": 319,
+          "syntax": "\"string\"",
+          "context": "preserveSfNativeFailure",
+          "importedExport": "preserveProjectUiMessage",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        }
+      ]
+    },
+    {
+      "file": "src/components/retrieval/RagLibraryPanel.tsx",
+      "contentHash": "322ddb9a781bf68f9b03d3d3376e4838fcd7cb2cc8f0e4450e793ba20b0498c0",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 3,
+      "category": "machine-contract",
+      "uses": [
+        {
+          "line": 142,
+          "syntax": "\"string\"",
+          "context": "preserveSfNativeFailure",
+          "importedExport": "preserveProjectUiMessage",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        },
+        {
+          "line": 156,
+          "syntax": "\"string\"",
+          "context": "sfTaggedFailureParameter",
+          "importedExport": "projectUiMessageParameter",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        },
+        {
+          "line": 176,
+          "syntax": "\"string\"",
+          "context": "sfTaggedFailureParameter",
+          "importedExport": "projectUiMessageParameter",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/ImportDocPanel.tsx",
+      "contentHash": "f1f4399f080288a6ce575fb019fe8d747676771ff5208f3da9e859232a67a9aa",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 9,
+      "category": "machine-contract",
+      "uses": [
+        {
+          "line": 194,
+          "syntax": "\"string\"",
+          "context": "preserveSfNativeFailure",
+          "importedExport": "preserveProjectUiMessage",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        },
+        {
+          "line": 462,
+          "syntax": "\"string\"",
+          "context": "sfTaggedFailureParameter",
+          "importedExport": "projectUiMessageParameter",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        },
+        {
+          "line": 475,
+          "syntax": "\"string\"",
+          "context": "preserveSfNativeFailure",
+          "importedExport": "preserveProjectUiMessage",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        },
+        {
+          "line": 565,
+          "syntax": "\"string\"",
+          "context": "preserveSfNativeFailure",
+          "importedExport": "preserveProjectUiMessage",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        },
+        {
+          "line": 582,
+          "syntax": "\"string\"",
+          "context": "sfTaggedFailureParameter",
+          "importedExport": "projectUiMessageParameter",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        },
+        {
+          "line": 603,
+          "syntax": "\"string\"",
+          "context": "preserveSfNativeFailure",
+          "importedExport": "preserveProjectUiMessage",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        },
+        {
+          "line": 628,
+          "syntax": "\"string\"",
+          "context": "sfTaggedFailureParameter",
+          "importedExport": "projectUiMessageParameter",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        },
+        {
+          "line": 672,
+          "syntax": "\"string\"",
+          "context": "sfTaggedFailureParameter",
+          "importedExport": "projectUiMessageParameter",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        },
+        {
+          "line": 726,
+          "syntax": "\"string\"",
+          "context": "sfTaggedFailureParameter",
+          "importedExport": "projectUiMessageParameter",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/VersionHistoryPanel.tsx",
+      "contentHash": "27f084b1f3ddcc99a9fc868f50fee3a18c5ae38442e251bb8fb0adecab062ef2",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 1,
+      "category": "machine-contract",
+      "uses": [
+        {
+          "line": 69,
+          "syntax": "\"string\"",
+          "context": "sfTaggedFailureParameter",
+          "importedExport": "projectUiMessageParameter",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        }
+      ]
+    },
+    {
+      "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+      "contentHash": "f20da0c3d854d17336344878a596a6d589cb027d72229fe3be60d2832a6852bd",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 1,
+      "category": "machine-contract",
+      "uses": [
+        {
+          "line": 199,
+          "syntax": "\"string\"",
+          "context": "preserveSfNativeFailure",
+          "importedExport": "preserveProjectUiMessage",
+          "argument": 2,
+          "role": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy."
+        }
+      ]
+    }
+  ]
+}

@@ -1,12 +1,13 @@
 import type { NarrativeDomainMetadataV1, NarrativeDomainFieldsV1 } from './narrative-domain'
 import type { RagDocumentMetadata } from './rag-library'
 import type { WorkspaceScope, WorldOwnerScope } from './world-ownership'
+import { HistoryGuardErrorV1, historyRecordGuardErrorV1, type HistoryRecordLabelV1 } from '../history/guard-errors'
 
 export type HistoryAuthorScopeV1 = WorldOwnerScope & { workId?: number }
 
 /** Keep signed Work snapshots unchanged; World snapshots never borrow a Work. */
 export function copyHistoryAuthorScopeV1(value: unknown): HistoryAuthorScopeV1 {
-  const scope = historyAuthorRecordV1(value, ['projectId', 'worldId', 'workId'], '作用域')
+  const scope = historyAuthorRecordV1(value, ['projectId', 'worldId', 'workId'], { key: 'scope' })
   return copyHistoryAuthorOriginV1({ version: 1, kind: Object.prototype.hasOwnProperty.call(scope, 'workId') ? 'work' : 'world', scope }).scope
 }
 
@@ -29,23 +30,23 @@ export type HistoryTextPatchV1 =
 export const HISTORY_TEXT_DEFAULTS_V1 = Object.freeze({ overview: '', eraSystem: '', events: '[]' })
 
 /** These parsers copy trusted action inputs before the first asynchronous boundary. */
-export function historyAuthorRecordV1(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+export function historyAuthorRecordV1(value: unknown, keys: readonly string[], label: string | HistoryRecordLabelV1): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
     || Reflect.ownKeys(value).some(key => typeof key !== 'string' || !keys.includes(key))
     || Object.values(Object.getOwnPropertyDescriptors(value)).some(descriptor => !('value' in descriptor))) {
-    throw new Error(`历史作者${label}包含无效字段`)
+    throw historyRecordGuardErrorV1(label)
   }
   return value as Record<string, unknown>
 }
 
 export function copyHistoryAuthorOriginV1(value: unknown): HistoryAuthorOriginV1 {
-  const input = historyAuthorRecordV1(value, ['version', 'kind', 'scope'], '入口')
-  if (input.version !== 1 || (input.kind !== 'world' && input.kind !== 'work')) throw new Error('历史作者入口无效')
+  const input = historyAuthorRecordV1(value, ['version', 'kind', 'scope'], { key: 'origin' })
+  if (input.version !== 1 || (input.kind !== 'world' && input.kind !== 'work')) throw new HistoryGuardErrorV1('originInvalid')
   const scope = historyAuthorRecordV1(input.scope,
-    input.kind === 'work' ? ['projectId', 'worldId', 'workId'] : ['projectId', 'worldId'], '作用域')
+    input.kind === 'work' ? ['projectId', 'worldId', 'workId'] : ['projectId', 'worldId'], { key: 'scope' })
   for (const field of input.kind === 'work' ? ['projectId', 'worldId', 'workId'] : ['projectId', 'worldId']) {
-    if (!Number.isSafeInteger(scope[field]) || (scope[field] as number) < 1) throw new Error('历史作者作用域缺少有效身份')
+    if (!Number.isSafeInteger(scope[field]) || (scope[field] as number) < 1) throw new HistoryGuardErrorV1('scopeIdentityMissing')
   }
   const world = { projectId: scope.projectId as number, worldId: scope.worldId as number }
   return input.kind === 'world'
@@ -54,19 +55,19 @@ export function copyHistoryAuthorOriginV1(value: unknown): HistoryAuthorOriginV1
 }
 
 export function copyHistoryAuthorSelectionV1(value: unknown): HistoryAuthorSelectionV1 {
-  const input = historyAuthorRecordV1(value, ['kind', 'worldGroupId'], '分区')
+  const input = historyAuthorRecordV1(value, ['kind', 'worldGroupId'], { key: 'partition' })
   if (input.kind === 'all' && !Object.prototype.hasOwnProperty.call(input, 'worldGroupId')) return { kind: 'all' }
   if (input.kind !== 'partition' || (input.worldGroupId !== null
     && (!Number.isSafeInteger(input.worldGroupId) || (input.worldGroupId as number) < 1))) {
-    throw new Error('历史作者分区无效；一览不能作为可写默认分区')
+    throw new HistoryGuardErrorV1('selectionInvalid')
   }
   return { kind: 'partition', worldGroupId: input.worldGroupId as number | null }
 }
 
 export function copyHistoryTextPatchV1(value: unknown): HistoryTextPatchV1 {
-  const input = historyAuthorRecordV1(value, ['overview', 'eraSystem'], '文字修改')
+  const input = historyAuthorRecordV1(value, ['overview', 'eraSystem'], { key: 'textPatch' })
   const fields = Object.keys(input)
-  if (!fields.length || fields.some(field => typeof input[field] !== 'string')) throw new Error('历史修改须明确选择总述或纪年文字字段')
+  if (!fields.length || fields.some(field => typeof input[field] !== 'string')) throw new HistoryGuardErrorV1('textFieldsRequired')
   // Empty strings are explicit author clearing, not an empty patch.
   return Object.fromEntries(fields.map(field => [field, input[field]])) as HistoryTextPatchV1
 }

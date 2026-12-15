@@ -1,3 +1,8 @@
+import { ProjectCopyText } from "../../i18n/project-copy-value"
+import { projectUiMessageText, preserveProjectUiMessage, useProjectMessageState } from '../../i18n/project-message-state'
+import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * 场景考证 — Phase 27.2a
  *
@@ -6,6 +11,8 @@
  * 设定校验与情节灵感。
  */
 import { useState, useEffect, useRef } from 'react'
+import { useTranslation } from '../../i18n'
+import { streamUITranslator } from '../../i18n/stream-ui'
 import { ScanSearch, Sparkles, Loader2 } from 'lucide-react'
 import { useWorldGroupStore } from '../../stores/world-group'
 import { selectAIGenerationSession, useAIGenerationSessionStore } from '../../stores/ai-generation-session'
@@ -22,12 +29,20 @@ interface Props {
 }
 
 export default function SceneVerifyPanel({ project }: Props) {
+  const sfProjectCopy3 = useSfProjectCopy3()
+
+  const sfProjectCopy2 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+
+  const { lang } = useTranslation(), streamText = streamUITranslator(lang)
   const activeGroupId = useWorldGroupStore(s => s.activeGroupId)
   const target: SceneVerificationTarget | null = project.id && project.activeWorldId && project.activeWorkId ? {
     scope: { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId },
     worldGroupId: project.enableMultiWorld ? activeGroupId ?? null : null, multiWorld: Boolean(project.enableMultiWorld),
   } : null
   const ai = useAIGenerationSessionStore(selectAIGenerationSession(target ? sceneVerificationSessionKey(target) : undefined))
+  const generationError = ai.error ? projectUiMessageText(ai.error, lang) : null
   const currentRun = target ? currentSceneVerificationRun(target) : null
   const readSources = currentRun?.sourceLabels ?? []
   const stop = () => { if (target) stopSceneVerification(target) }
@@ -41,7 +56,7 @@ export default function SceneVerifyPanel({ project }: Props) {
   const [researchMode, setResearchMode] = useState<'scene' | 'plan' | 'sources'>('scene')
   const [sources, setSources] = useState('')
   const [building, setBuilding] = useState(false)
-  const [researchError, setResearchError] = useState('')
+  const [researchError, setResearchError] = useProjectMessageState('')
   const [hasLegacyDraft, setHasLegacyDraft] = useState(false)
   const [legacyText, setLegacyText] = useState('')
 
@@ -56,7 +71,7 @@ export default function SceneVerifyPanel({ project }: Props) {
         setScene(d.scene || ''); setSceneEra(d.sceneEra || ''); setSceneLocation(d.sceneLocation || ''); setSources(d.sources || ''); if (['scene', 'plan', 'sources'].includes(d.researchMode)) setResearchMode(d.researchMode)
       }
     } catch { /* ignore */ }
-  }, [draftKey, project.id])
+  }, [draftKey, project.id, setResearchError])
   useEffect(() => {
     const t = setTimeout(() => {
       try { localStorage.setItem(draftKey, JSON.stringify({ scene, sceneEra, sceneLocation, sources, researchMode })) } catch { /* ignore */ }
@@ -70,12 +85,16 @@ export default function SceneVerifyPanel({ project }: Props) {
     setBuilding(true)
     setResearchError('')
     try {
-      const prepared = await prepareSceneVerification(target, { sources, scene, sceneEra, sceneLocation, researchMode })
+      const prepared = await prepareSceneVerification(target, { locale: lang, sources, scene, sceneEra, sceneLocation, researchMode })
       if (currentScope.current !== operationScope) return
       setBuilding(false)
-      await runSceneVerification(target, prepared, { operationId: crypto.randomUUID(), description: scene })
+      await runSceneVerification(target, prepared, {
+        operationId: crypto.randomUUID(), description: scene })
     } catch (error) {
-      if (currentScope.current === operationScope) setResearchError(error instanceof Error ? error.message : '研究资料读取失败，请检查后重试。')
+      if (currentScope.current === operationScope) {
+        setResearchError(preserveProjectUiMessage(error, error instanceof Error
+          ? error.message : new ProjectCopyText('/source_ff0aac55394f633bbcf661ac', '研究资料读取失败，请检查后重试。')))
+      }
     } finally {
       if (currentScope.current === operationScope) setBuilding(false)
     }
@@ -87,39 +106,28 @@ export default function SceneVerifyPanel({ project }: Props) {
       <div className="pb-4 border-b border-border/40">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-              <ScanSearch className="w-5 h-5" /> 场景考证
-            </h2>
+            <h2 className="text-xl font-bold text-text-primary flex items-center gap-2"><SfProjectMessage id="/source_d600be941cb9eb1b76365235" params={{p0: (<ScanSearch className="w-5 h-5" />)}} /></h2>
             <p className="text-xs text-text-muted mt-0.5">
-              描述你正在构思的场景，AI 结合本作品的世界观、历史年表与「真实与幻想」规则，给出资料分析、待核实问题与写作建议。本入口不联网检索，模型建议不代表已完成考证。
-            </p>
+              <SfProjectMessage id="/source_4d34cbee1987d7143b60b2cb" /></p>
           </div>
           {project.enableMultiWorld && <WorldGroupSwitcher />}
         </div>
       </div>
 
-      {hasLegacyDraft && <aside className="rounded border border-border p-3 text-xs text-text-muted">
-        发现旧版项目级场景草稿，未标明所属作品。原文保留，可查看后手动复制到当前作品；不会自动交给模型。
-        <button type="button" className="ml-2 text-accent" onClick={() => setLegacyText(localStorage.getItem(`sf-scene-verify-${project.id}`) || '')}>查看旧草稿</button>
-        {legacyText && <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap">{legacyText}</pre>}
-      </aside>}
-      <label className="block text-sm">本轮研究任务
-        <select aria-label="研究任务" value={researchMode} onChange={event => setResearchMode(event.target.value as typeof researchMode)} disabled={building || ai.isStreaming} className="ml-3 rounded border border-border bg-bg-base p-2">
-          <option value="scene">场景与设定分析</option><option value="plan">研究计划</option><option value="sources">已有资料审读</option>
-        </select>
-      </label>
-      <label className="block text-sm">本次资料与出处（可空，保留原文、时间、地区和来源说明）
-        <AutoResizeTextarea aria-label="研究资料" value={sources} onChange={event => setSources(event.target.value)} minRows={3} className="mt-2 w-full rounded border border-border bg-bg-base p-3" />
-      </label>
-      {readSources.length > 0 && <p className="text-xs text-text-muted">本次实际读取：{readSources.join('、')}；未联网核验。</p>}
+      {hasLegacyDraft && <aside className="rounded border border-border p-3 text-xs text-text-muted"><SfProjectMessage id="/source_8eb350c40be004d141f1c9a5" params={{p0: (<button type="button" className="ml-2 text-accent" onClick={() => setLegacyText(localStorage.getItem(`sf-scene-verify-${project.id}`) || '')}><SfProjectMessage id="/source_15bb8eb64796dccf8129eb0b" /></button>), p1: (legacyText && <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap">{legacyText}</pre>)}} /></aside>}
+      <label className="block text-sm"><SfProjectMessage id="/source_d506e98738308789a69a844e" params={{p0: (<select aria-label={sfProjectCopy.text("/source_6042469109e96b639ab1b967")} value={researchMode} onChange={event => setResearchMode(event.target.value as typeof researchMode)} disabled={building || ai.isStreaming} className="ml-3 rounded border border-border bg-bg-base p-2">
+          <option value="scene"><SfProjectMessage id="/source_944e4e8c559d70cc107fb66e" /></option><option value="plan"><SfProjectMessage id="/source_c3542383b6fd453da9c4165e" /></option><option value="sources"><SfProjectMessage id="/source_d47cb6c0d46c205d91a687ca" /></option>
+        </select>)}} /></label>
+      <label className="block text-sm"><SfProjectMessage id="/source_12c598bcd272f38cdd3dca12" params={{p0: (<AutoResizeTextarea aria-label={sfProjectCopy3.text("/source_e7a8dc093f5a7e726c9e04f9")} value={sources} onChange={event => setSources(event.target.value)} minRows={3} className="mt-2 w-full rounded border border-border bg-bg-base p-3" />)}} /></label>
+      {readSources.length > 0 && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_c8e45678f3a453a478bc5134" params={{p0: (readSources.join('、'))}} /></p>}
 
       {/* 场景输入 */}
       <section>
-        <label className="block text-sm font-medium text-text-primary mb-2">当前场景</label>
+        <label className="block text-sm font-medium text-text-primary mb-2"><SfProjectMessage id="/source_60912cb15e307c53f6908a44" /></label>
         <AutoResizeTextarea
           value={scene}
           onChange={e => setScene(e.target.value)}
-          placeholder={'描述你正在写或构思的场景，越具体越好。\n\n例如：主角在宋代汴京的酒楼里，与一名丝绸商人讨价还价，想压低一批江南绸缎的进货价。'}
+          placeholder={sfProjectCopy2.text("/source_ba6e1508461479023dd56bde")}
           className="w-full text-sm bg-bg-base border border-border rounded-lg px-4 py-3 text-text-primary placeholder:text-text-muted resize-none focus:outline-none focus:border-accent"
           minRows={4}
         />
@@ -128,20 +136,20 @@ export default function SceneVerifyPanel({ project }: Props) {
       {/* 时代 / 地点（可选） */}
       <section className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs text-text-muted mb-1">时代/时间背景（可选）</label>
+          <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_751f4f443301b212195a8e36" /></label>
           <CInput
             value={sceneEra}
             onChange={e => setSceneEra(e.target.value)}
-            placeholder="如：北宋仁宗年间 / 穿越后第三年"
+            placeholder={sfProjectCopy.text("/source_5bf4174f1703e4f6af4795ec")}
             className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent"
           />
         </div>
         <div>
-          <label className="block text-xs text-text-muted mb-1">地点（可选）</label>
+          <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_e1d7dac8709b64c5a3ef9493" /></label>
           <CInput
             value={sceneLocation}
             onChange={e => setSceneLocation(e.target.value)}
-            placeholder="如：汴京樊楼 / 斗气大陆乌坦城"
+            placeholder={sfProjectCopy.text("/source_feebcdda1dfa557ca99087e0")}
             className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent"
           />
         </div>
@@ -155,26 +163,26 @@ export default function SceneVerifyPanel({ project }: Props) {
           className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           {building || ai.isStreaming ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-          {building ? '读取设定中...' : ai.isStreaming ? '分析中...' : '生成研究建议'}
+          {building ? <SfProjectMessage2 id="/source_f501d88ce6561d85034115d0" /> : ai.isStreaming ? <SfProjectMessage3 id="/source_41ac1378a6c5f2681825e0a5" /> : <SfProjectMessage2 id="/source_eced9fa2e24c0201353492c1" />}
         </button>
         {ai.isStreaming && (
-          <button onClick={stop} className="text-xs text-text-muted hover:text-red-500 transition-colors">停止</button>
+          <button onClick={stop} className="text-xs text-text-muted hover:text-red-500 transition-colors"><SfProjectMessage3 id="/source_69076ce75184ec551579d5ac" /></button>
         )}
       </div>
 
-      {researchError && researchError !== ai.error && <p role="alert" className="text-sm text-error">{researchError}</p>}
+      {researchError && researchError !== generationError && <p role="alert" className="text-sm text-error">{researchError}</p>}
       {ai.output && currentRun && currentRun.state !== 'running' && currentRun.state !== 'complete' &&
-        <p role="status" className="text-sm text-warning">本次只留下了部分报告。</p>}
+        <p role="status" className="text-sm text-warning"><SfProjectMessage id="/source_cd36120a180400d53daf7a0f" /></p>}
       {/* 只读研究建议，不提供虚假的采纳按钮 */}
       {(ai.output || ai.isStreaming || ai.error) && (
         <AIStreamOutput
           output={ai.output}
           isStreaming={ai.isStreaming}
-          error={ai.error}
+          error={generationError}
           tokenUsage={ai.tokenUsage}
           onStop={stop}
           onRetry={handleVerify}
-          placeholder="研究计划、资料分析与待核实事项会显示在这里..."
+          placeholder={streamText('researchPlaceholder')}
           moduleKey="scene.verify"
         />
       )}

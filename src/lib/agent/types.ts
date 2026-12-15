@@ -4,6 +4,7 @@ import type { AgentContextPolicy } from './context-policy'
 import type { WorkspaceScope } from '../types/world-ownership'
 import type { ContextGatewayToolSessionV1 } from '../context-gateway/tool-session'
 import type { ContextSourceRefV1 } from '../registry/types'
+import type { LangCode } from '../../i18n/catalog'
 
 export type AgentToolRisk = 'read' | 'generate' | 'write'
 
@@ -17,6 +18,8 @@ export interface AgentToolExecutionContext {
   worldGroupId?: number | null
   provider?: AIProvider
   model?: string
+  /** Captured by the host; model tool arguments cannot select a language. */
+  locale?: LangCode
   /** 只由宿主编排层注入；模型工具参数不能覆盖。 */
   contextPolicy?: AgentContextPolicy
   /** Host-only semantic compression hook; model tool arguments cannot supply it. */

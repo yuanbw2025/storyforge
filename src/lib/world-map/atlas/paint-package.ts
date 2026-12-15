@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../../agent/run/hash'
 import type { AtlasGeometry } from './geometry'
 import type { AtlasViewStyle } from './view-style'
@@ -38,5 +39,5 @@ export function assertAtlasPaintPackageV2(value: unknown): asserts value is Atla
     || !v.source || typeof v.source.provider !== 'string' || v.source.provider.length > 80
     || typeof v.source.model !== 'string' || v.source.model.length > 200
     || typeof v.source.promptRevision !== 'string' || v.source.promptRevision.length > 100
-    || !Number.isFinite(v.source.createdAt) || v.source.createdAt < 0) throw Error('增强底图包格式或来源无效。')
+    || !Number.isFinite(v.source.createdAt) || v.source.createdAt < 0) throw new SfProjectCopyError("/source_71bd691d5c05effbaf2fc3c6", '增强底图包格式或来源无效。')
 }

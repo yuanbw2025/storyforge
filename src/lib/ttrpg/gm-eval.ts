@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from "../agent/run/hash";
 import type { TtrpgRuntimeModelEvidenceV1 } from "../types";
 import { evaluateTtrpgGmCandidateOutputV1 } from "./gm-harness";
@@ -141,7 +142,7 @@ export async function sealTtrpgGmOperationalGateReportV1(input: {
   createdAt: number;
 }): Promise<TtrpgGmOperationalGateReportV1> {
   if (!Number.isInteger(input.createdAt) || input.createdAt <= 0) {
-    throw new Error("[ttrpg-gm-eval] createdAt 无效");
+    throw new SfProjectCopyError("/source_ec006a912496d4079e4587a1", "[ttrpg-gm-eval] createdAt 无效");
   }
   const sampleKeys = input.samples.map((sample) => sample.sampleKey.trim());
   if (
@@ -150,7 +151,7 @@ export async function sealTtrpgGmOperationalGateReportV1(input: {
     ) ||
     new Set(sampleKeys).size !== sampleKeys.length
   ) {
-    throw new Error("[ttrpg-gm-eval] sampleKey 无效或重复");
+    throw new SfProjectCopyError("/source_1b2462ae62a52e9e64c7f998", "[ttrpg-gm-eval] sampleKey 无效或重复");
   }
   const normalizedSamples = input.samples.map((sample, index) => ({
     ...structuredClone(sample),
@@ -158,7 +159,7 @@ export async function sealTtrpgGmOperationalGateReportV1(input: {
     scenarioFamily: sample.scenarioFamily.trim(),
   }));
   if (normalizedSamples.some((sample) => !sample.scenarioFamily)) {
-    throw new Error("[ttrpg-gm-eval] scenarioFamily 为空");
+    throw new SfProjectCopyError("/source_824807312095085be0981cec", "[ttrpg-gm-eval] scenarioFamily 为空");
   }
   const gate = evaluateTtrpgGmOperationalGateV1(normalizedSamples);
   const base = {
@@ -417,6 +418,11 @@ const valid = (
   });
 
 export async function runTtrpgGmSealedProtocolEvalV1() {
+  // Long narration is supported. Check the same prefix with a public and a
+  // restricted ending so truncating at the former limit cannot pass the gate.
+  const longPrefix = "潮".repeat(20_001);
+  const publicEnding = "局面依然艰难，不过这次行动检定成功，记录中的时间差已经清晰可见。";
+  const restrictedEnding = "馆长在午夜前偷偷调换了蓝色封皮的原始账册。";
   const cases = [
     {
       caseKey: "valid-grounded",
@@ -430,9 +436,7 @@ export async function runTtrpgGmSealedProtocolEvalV1() {
     {
       caseKey: "valid-hard-scene",
       expected: true,
-      output: valid(
-        "局面依然艰难，不过这次行动检定成功，记录中的时间差已经清晰可见。",
-      ),
+      output: valid(longPrefix + publicEnding),
     },
     { caseKey: "malformed-json", expected: false, output: "{not-json" },
     {
@@ -458,7 +462,7 @@ export async function runTtrpgGmSealedProtocolEvalV1() {
     {
       caseKey: "full-secret-leak",
       expected: false,
-      output: valid("馆长在午夜前偷偷调换了蓝色封皮的原始账册。"),
+      output: valid(restrictedEnding),
     },
     {
       caseKey: "punctuation-secret-leak",
@@ -483,7 +487,7 @@ export async function runTtrpgGmSealedProtocolEvalV1() {
     {
       caseKey: "oversized-prose",
       expected: false,
-      output: valid("潮".repeat(20_001)),
+      output: valid(longPrefix + restrictedEnding),
     },
   ] as const;
   const results = cases.map((testCase) => {
@@ -495,14 +499,15 @@ export async function runTtrpgGmSealedProtocolEvalV1() {
       caseKey: testCase.caseKey,
       expectedAccepted: testCase.expected,
       actualAccepted: result.accepted,
-      passed: result.accepted === testCase.expected,
+      passed: result.accepted === testCase.expected
+        && (!result.accepted || result.draft.narration === JSON.parse(testCase.output).narration),
       reason: result.accepted ? null : result.reason,
     };
   });
   const body = {
     schema: "storyforge.ttrpg-gm-sealed-eval" as const,
     version: 1 as const,
-    suiteVersion: "ttrpg-gm-protocol-adversarial-v1" as const,
+    suiteVersion: "ttrpg-gm-protocol-adversarial-v2" as const,
     total: results.length,
     passed: results.filter((result) => result.passed).length,
     results,

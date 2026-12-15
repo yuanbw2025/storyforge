@@ -1,3 +1,5 @@
+import { copyStateFieldsErrorIdentity, renderStateFieldsErrorIdentity, type StateFieldsErrorIdentity, type StateFieldBaseErrorKey } from '../../i18n/state-card-source'
+import type { MessageParams } from '../../i18n/types'
 /**
  * 状态表 — 跟踪角色/地点/物品/势力的当前状态
  * 每个实体一张状态卡，包含多个字段（key-value）
@@ -47,31 +49,38 @@ export interface StateDiffItem {
 
 /** Invalid data stays in storage until the author explicitly repairs it. */
 export class StateFieldsParseError extends Error {
-  constructor(message: string) {
+  readonly identity?: StateFieldsErrorIdentity
+  constructor(message: string, identity?: StateFieldsErrorIdentity, readonly cause?: unknown) {
     super(message)
     this.name = 'StateFieldsParseError'
+    this.identity = identity ? copyStateFieldsErrorIdentity(identity) : undefined
   }
 }
 
+function failStateField(key: StateFieldBaseErrorKey, params?: MessageParams): never {
+  const identity = copyStateFieldsErrorIdentity({ kind: 'message', key, params })
+  throw new StateFieldsParseError(renderStateFieldsErrorIdentity(identity), identity)
+}
+
 function assertStateFields(value: unknown): asserts value is StateField[] {
-  if (!Array.isArray(value)) throw new StateFieldsParseError('状态字段必须是字段列表。')
+  if (!Array.isArray(value)) failStateField('errorArray')
   for (let index = 0; index < value.length; index++) {
     const field = value[index]
     if (!field || typeof field !== 'object' || Array.isArray(field)) {
-      throw new StateFieldsParseError(`状态字段第${index + 1}项需要包含字段名和文本值。`)
+      failStateField('errorItem', { index: index + 1 })
     }
     if (typeof field.key !== 'string' || typeof field.value !== 'string') {
-      throw new StateFieldsParseError(`状态字段第${index + 1}项的字段名和字段值必须是文本。`)
+      failStateField('errorFieldTypes', { index: index + 1 })
     }
   }
 }
 
 /** Strict reader: never convert malformed records into an apparently empty list. */
 export function parseFields(fieldsJson: unknown): StateField[] {
-  if (typeof fieldsJson !== 'string') throw new StateFieldsParseError('状态字段必须是 JSON 文本。')
+  if (typeof fieldsJson !== 'string') failStateField('errorJSONText')
   let parsed: unknown
   try { parsed = JSON.parse(fieldsJson) }
-  catch { throw new StateFieldsParseError('状态字段不是有效 JSON，请修正后保存。') }
+  catch { failStateField('errorJSONInvalid') }
   assertStateFields(parsed)
   return parsed
 }
@@ -98,8 +107,9 @@ export function readStateCardFields(card: { entityName?: unknown; fields?: unkno
   try { return parseFields(card.fields) }
   catch (error) {
     if (!(error instanceof StateFieldsParseError)) throw error
-    const name = typeof card.entityName === 'string' ? card.entityName : '未命名'
-    throw new StateFieldsParseError(`状态卡「${name}」：${error.message} 请到“状态与物品”修复，原始记录已保留。`)
+    if (!error.identity) throw error
+    const identity: StateFieldsErrorIdentity = { kind: 'card', name: typeof card.entityName === 'string' ? card.entityName : undefined, detail: error.identity }
+    throw new StateFieldsParseError(renderStateFieldsErrorIdentity(identity), identity, error)
   }
 }
 
@@ -117,7 +127,15 @@ export function stateFieldsOriginalText(fields: unknown): string {
   return typeof fields === 'string' ? fields : JSON.stringify(fields, null, 2) ?? ''
 }
 
-export function formatStateCardContext(cards: StateCard[]): string {
+export interface StateContextPresentation {
+  title: string
+  categoryLabels: Readonly<Record<StateCategory, string>>
+}
+export interface StateSelectiveContextPresentation extends StateContextPresentation {
+  selectiveTitle: string
+}
+
+export function formatStateCardContext(cards: StateCard[], presentation?: StateContextPresentation): string {
   if (!cards.length) return ''
   const grouped = new Map<StateCategory, StateCard[]>()
   for (const card of cards) {
@@ -125,16 +143,16 @@ export function formatStateCardContext(cards: StateCard[]): string {
     group.push(card)
     grouped.set(card.category, group)
   }
-  const parts = ['【当前状态表】']
+  const parts = [presentation?.title ?? '【当前状态表】']
   for (const [category, group] of grouped) {
-    parts.push(`\n[${STATE_CATEGORY_LABELS[category]}]`)
+    parts.push(`\n[${(presentation?.categoryLabels ?? STATE_CATEGORY_LABELS)[category]}]`)
     for (const card of group) parts.push(`- ${card.entityName} | ${readStateCardFields(card).map(field => `${field.key}：${field.value}`).join(' | ')}`)
   }
   return parts.join('\n')
 }
 
 /** Apply the native organization focus rules to the current Work’s cards. */
-export function selectStateCardContextV1(cards: StateCard[], referenceText: string, extraIds?: readonly number[]) {
+export function selectStateCardContextV1(cards: StateCard[], referenceText: string, extraIds?: readonly number[], presentation?: StateSelectiveContextPresentation) {
   if (!cards.length) {
     console.log('[StateCard] buildSelectiveStateContext: 无状态卡')
     return { text: '', matchedIds: [], allIds: [] }
@@ -177,7 +195,7 @@ export function selectStateCardContextV1(cards: StateCard[], referenceText: stri
   // 如果匹配为空，回退到全量注入
   if (matched.length === 0) {
     console.log('[StateCard] selectiveContext: 无匹配，回退全量注入', cards.length, '张')
-    return { text: formatStateCardContext(cards), matchedIds: allIds, allIds }
+    return { text: formatStateCardContext(cards, presentation), matchedIds: allIds, allIds }
   }
 
   console.log(`[StateCard] selectiveContext: 匹配 ${matched.length}/${cards.length} 张卡片`)
@@ -189,9 +207,9 @@ export function selectStateCardContextV1(cards: StateCard[], referenceText: stri
     grouped.set(c.category, list)
   }
 
-  const parts: string[] = ['【当前状态表（按需召回）】']
+  const parts: string[] = [presentation?.selectiveTitle ?? '【当前状态表（按需召回）】']
   for (const [cat, catCards] of grouped) {
-    parts.push(`\n[${STATE_CATEGORY_LABELS[cat]}]`)
+    parts.push(`\n[${(presentation?.categoryLabels ?? STATE_CATEGORY_LABELS)[cat]}]`)
     for (const card of catCards) {
       const fields = readStateCardFields(card)
       const fieldStr = fields.map(f => `${f.key}：${f.value}`).join(' | ')

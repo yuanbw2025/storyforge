@@ -1,3 +1,4 @@
+import { DetailUiErrorV1 } from '../../i18n/detail-ui-source'
 import { useCallback, useEffect, useState } from 'react'
 import { useAIStream } from '../../hooks/useAIStream'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -25,6 +26,8 @@ import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinato
 import { prepareDetailedOutlineGatewayAssemblyV1 } from '../../lib/outline/detail-gateway-context'
 import { detailedOutlineUserRequest, runDetailedOutlineGenerationV1 } from '../../lib/outline/detail-generation'
 import { assertDetailedOutlineTargetsUnwrittenFutureV1 } from '../../lib/outline/future-boundary'
+import { getLang } from '../../i18n'
+import { captureDetailSceneInstructionsV1, type DetailSceneInstructionsV1 } from '../../i18n/detail-generation'
 
 interface PendingDetailedOutlineCandidate {
   candidate: DetailedOutlineGenerationCandidateV1
@@ -142,14 +145,17 @@ export function useDetailedOutlineGenerationController(
     scope?: WorkspaceScope,
     contextWorldGroupId: number | null = worldGroupId,
     operation: DetailedOutlineGenerationOperationV1 = 'enhanced',
+    instructions?: DetailSceneInstructionsV1,
   ) => {
+    const captured = instructions ?? await captureDetailSceneInstructionsV1(getLang())
     const assembled = await prepareDetailedOutlineGatewayAssemblyV1({
+      locale: captured.locale,
       projectId,
       scope,
       worldGroupId: contextWorldGroupId,
       outlineNodeId,
       operation,
-      authorRequest: detailedOutlineUserRequest(operation, chapterTitle),
+      authorRequest: detailedOutlineUserRequest(operation, chapterTitle, captured),
       config: aiConfig,
     })
     return {
@@ -165,14 +171,15 @@ export function useDetailedOutlineGenerationController(
     if (outlineNodeId == null || isRecovering || pendingCandidate || finalizingOperation) return
     setFinalizingOperation(operation)
     try {
+      const instructions = await captureDetailSceneInstructionsV1(getLang())
       await flushPendingEditsV1()
       const scope = await resolveScopeLike(projectId)
       const result = await runDetailedOutlineGenerationV1({
         scope, worldGroupId, outlineNodeId, operation, chapterTitle, chapterSummary, currentDetailed,
         config: aiConfig, qualityMode: creativeQualityMode,
-        dispatch: messages => operation === 'scenes'
-          ? ai.start(messages, undefined, { formalEntryId: 'outline.detail.scene', category: 'detail.scene', projectId })
-          : enhanceAI.start(messages, undefined, { formalEntryId: 'outline.detail.enhance', category: 'detail.enhance', projectId }),
+        instructions, dispatch: (messages, beforeModelDispatch) => operation === 'scenes'
+          ? ai.start(messages, undefined, { formalEntryId: 'outline.detail.scene', category: 'detail.scene', projectId }, undefined, { beforeModelDispatch })
+          : enhanceAI.start(messages, undefined, { formalEntryId: 'outline.detail.enhance', category: 'detail.enhance', projectId }, undefined, { beforeModelDispatch }),
       })
       setPendingCandidate({ candidate: result.candidate, eventId: result.eventId })
     } finally {
@@ -203,7 +210,7 @@ export function useDetailedOutlineGenerationController(
     if (!pending || pending.candidate.operation !== operation || outlineNodeId == null) return false
     await flushPendingEditsV1()
     if (pending.candidate.outlineNodeId !== outlineNodeId) {
-      throw new Error('细纲候选已变化，请刷新后重新确认。')
+      throw new DetailUiErrorV1('errorCandidateChanged')
     }
     if (pending.candidate.creativeArtifact && pending.candidate.narrativeBrief) {
       const creativeArtifact = revalidateDetailedOutlineCreativeDraftV1({
@@ -213,7 +220,7 @@ export function useDetailedOutlineGenerationController(
         previousArtifact: pending.candidate.creativeArtifact,
       })
       if (!creativeArtifactCanAdoptV1(creativeArtifact)) {
-        throw new Error('场景细纲仍有结构问题；请编辑 JSON 后再次校验。')
+        throw new DetailUiErrorV1('errorCandidateStructure')
       }
       if (pending.candidate.output !== output) {
         await updateAgentEventCandidate(
@@ -230,7 +237,7 @@ export function useDetailedOutlineGenerationController(
           scope: await resolveScopeLike(projectId),
           outlineNodeId,
         })
-        if (!restored) throw new Error('作者修订后的场景细纲未能恢复。')
+        if (!restored) throw new DetailUiErrorV1('errorCandidateRestore')
         pending = { candidate: restored.candidate, eventId: restored.event.id! }
         setPendingCandidate(pending)
         const restore = operation === 'scenes' ? restoreDetail : restoreEnhanced
@@ -240,7 +247,7 @@ export function useDetailedOutlineGenerationController(
         })
       }
     } else if (pending.candidate.output !== output) {
-      throw new Error('该细纲候选缺少当前修订证据，请关闭后重新生成。')
+      throw new DetailUiErrorV1('errorRevisionEvidence')
     }
     const patch = buildDetailedOutlineCopilotPatchV1({
       raw: output,
@@ -266,7 +273,7 @@ export function useDetailedOutlineGenerationController(
           || result.typeErrors.length
           || result.fkErrors.length
           || result.skipped.length
-        ) throw new Error('细纲候选未能经正式注册表完整写入。')
+        ) throw new DetailUiErrorV1('errorAdoptIncomplete')
       },
       postState: () => db.detailedOutlines.where('outlineNodeId').equals(outlineNodeId).first(),
       postStateMatches: state => detailedOutlinePostStateMatchesPatchV1(state, outlineNodeId, patch),

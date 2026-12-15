@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AnyProductRuntimePackage,
   ProductProductionBriefRecordV1,
@@ -95,28 +96,28 @@ export async function readTextOpenWorldProductionSourceKindV1(input: {
   ])
   const production = await db.productProductions.get(input.productionId)
   if (!production || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) {
-    throw new Error('[text-open-world-source-admission] 当前制作不存在或不属于当前 Work。')
+    throw new SfProjectCopyError("/source_5ab7e50b26b80d6cb130f3a8", '[text-open-world-source-admission] 当前制作不存在或不属于当前 Work。')
   }
   if (production.productType !== 'text-open-world') return 'not-applicable'
   const row = production.currentBriefRevision == null ? null : await db.productProductionBriefs
     .where('[productionId+revision]').equals([production.id!, production.currentBriefRevision]).first()
   if (row?.briefKind !== 'text-open-world-creator-v1') {
-    if (production.creatorSourceKind != null) throw new Error('[text-open-world-source-admission] 缺少可验证的 Creator 来源。')
+    if (production.creatorSourceKind != null) throw new SfProjectCopyError("/source_d4a8a2017accc9cec78d70b8", '[text-open-world-source-admission] 缺少可验证的 Creator 来源。')
     return 'not-applicable'
   }
   if (!await assertRecordInScope(input.scope, 'productProductionBriefs', row, { owner: 'work' })) {
-    throw new Error('[text-open-world-source-admission] Creator Brief 不属于当前 Work。')
+    throw new SfProjectCopyError("/source_296a9d2c5c5aaba974e504dd", '[text-open-world-source-admission] Creator Brief 不属于当前 Work。')
   }
   const brief = await verifyTextOpenWorldCreatorBriefV1(row.briefJson)
   let productionBinding: unknown
   try { productionBinding = JSON.parse(production.creatorSourceBindingJson ?? '') }
-  catch { throw new Error('[text-open-world-source-admission] Creator 来源绑定损坏。') }
+  catch { throw new SfProjectCopyError("/source_e316a8f2c804f02e09b60133", '[text-open-world-source-admission] Creator 来源绑定损坏。') }
   if (row.briefHash !== brief.briefHash || row.sourceBindingHash !== brief.sourceBindingHash
     || row.sourceBindingJson !== canonicalProductProductionJsonV2(brief.sourceBinding)
     || production.creatorSourceBindingHash !== brief.sourceBindingHash
     || canonicalProductProductionJsonV2(productionBinding) !== row.sourceBindingJson
     || production.creatorSourceKind !== brief.sourceBinding.kind || row.sourceKind !== brief.sourceBinding.kind) {
-    throw new Error('[text-open-world-source-admission] Creator 来源与冻结 Brief 证据不一致。')
+    throw new SfProjectCopyError("/source_7d4efb2f86a09ab1586c34ba", '[text-open-world-source-admission] Creator 来源与冻结 Brief 证据不一致。')
   }
   return brief.sourceBinding.kind
 }
@@ -150,7 +151,7 @@ export async function assertTextOpenWorldSessionNewWorkV1(input: {
   if (!session || session.kind !== 'text-open-world'
     || session.projectId !== input.scope.projectId || session.worldId !== input.scope.worldId
     || session.workId !== input.scope.workId) {
-    throw new Error('[text-open-world-source-admission] 运行请求不属于当前文字开放世界实例。')
+    throw new SfProjectCopyError("/source_8e961eef40505004be490cc7", '[text-open-world-source-admission] 运行请求不属于当前文字开放世界实例。')
   }
   const source = await verifyFormalRuntimeSourceV1(session, ['text-open-world'])
   assertTextOpenWorldRuntimeNewWorkV1(source.runtimePackage, input.operation)
@@ -179,19 +180,19 @@ export async function assertTextOpenWorldBuildNewWorkV1(input: {
     || !['producing', 'preview-ready'].includes(production.status)
     || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })
     || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) {
-    throw new Error('[text-open-world-source-admission] 新制作请求缺少当前 Work 的 Production/Build。')
+    throw new SfProjectCopyError("/source_948731feaac1d8dd6863e313", '[text-open-world-source-admission] 新制作请求缺少当前 Work 的 Production/Build。')
   }
   const brief = await db.productProductionBriefs.where('[productionId+revision]')
     .equals([production.id!, build.briefRevision]).first()
   if (!brief || brief.status !== 'authorized' || brief.briefHash !== build.briefHash
     || !await assertRecordInScope(input.scope, 'productProductionBriefs', brief, { owner: 'work' })) {
-    throw new Error('[text-open-world-source-admission] 新制作请求缺少对应的冻结 Brief。')
+    throw new SfProjectCopyError("/source_36836ecee21eeb6d161c5154", '[text-open-world-source-admission] 新制作请求缺少对应的冻结 Brief。')
   }
   assertTextOpenWorldProductionNewWorkV1(production, brief, input.operation)
   if (brief.briefKind === 'text-open-world-creator-v1') {
     const { readTextOpenWorldCreatorBuildNewWorkAuthorityV1 } = await import('./creator-derived-authority')
     const authority = await readTextOpenWorldCreatorBuildNewWorkAuthorityV1({ scope: input.scope,
       buildId: input.buildId, operation: input.operation })
-    if (authority.production.id !== input.productionId) throw new Error('[text-open-world-source-admission] 冻结制作身份不一致。')
+    if (authority.production.id !== input.productionId) throw new SfProjectCopyError("/source_a84419d4367471861a0fe30c", '[text-open-world-source-admission] 冻结制作身份不一致。')
   }
 }

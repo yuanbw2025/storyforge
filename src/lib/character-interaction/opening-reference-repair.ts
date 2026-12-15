@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {canonicalStringify, hashCanonicalValue} from '../agent/run/hash'
 import {sha256Text} from '../ai/chapter-memory/text-normalization'
 import type {ChatNarrativeProductionSourceV1} from './narrative-production'
@@ -35,7 +36,7 @@ export async function applyChatOpeningReferenceRepairV1(input: {
   raw: string; candidate: unknown; source: ChatNarrativeProductionSourceV1; catalog: unknown; repair: ChatOpeningRepairV3
 }) {
   const expected = await planChatOpeningRepairV3(input.raw, input.source, input.catalog, input.repair.error)
-  if (!expected || canonicalStringify(expected) !== canonicalStringify(input.repair)) throw new Error('[chat-opening-repair] 引用修复缺少相同原文、来源与目录')
+  if (!expected || canonicalStringify(expected) !== canonicalStringify(input.repair)) throw new SfProjectCopyError("/source_875749d2be304d3cf445caff", '[chat-opening-repair] 引用修复缺少相同原文、来源与目录')
   if (expected.format === 'full') {
     const {format: _format, catalogHash: _catalogHash, ...legacy} = expected
     return applyChatOpeningRepairPatchV1({...input, repair: {...legacy, version: 2}})

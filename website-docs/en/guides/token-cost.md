@@ -1,66 +1,67 @@
-# Costs, tokens, and saving money
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="costs-tokens-and-saving-money" class="project-doc-anchor" aria-hidden="true"></span><span id="costs-tokens-and-ways-to-save" class="project-doc-anchor" aria-hidden="true"></span>Costs, tokens, and ways to save {#费用、token-与省钱方法}
 
-## Inspect an actual usage record
+## <span id="inspect-an-actual-usage-record" class="project-doc-anchor" aria-hidden="true"></span><span id="check-the-usage-log-yourself" class="project-doc-anchor" aria-hidden="true"></span>Check the usage log yourself {#实际查一次消耗记录}
 
-Open **Longform → General settings → Usage statistics** (the page is titled “Consumption statistics”). Choose the current project or all records, then locate the recent task by time. Check task type, input/output tokens, model and recorded cost. If absent, check the filter and whether the operation actually invoked a model. Reading candidates, copying text or restoring an existing response does not itself create a duplicate call.
+Open “Long fiction → General settings → Usage statistics” (page title: “Consumption statistics”). Choose whether to show only the current project or all records, then find the recent task by time. Check the task type, input and output tokens, model and recorded cost. If you can’t find the task, first check the filter scope and whether a model was actually called. Reviewing a candidate, copying text or restoring an existing original response does not generate a second identical call.
 
-The USD/CNY exchange rate changes display conversion, not provider billing. Missing prices or precise usage cannot establish that a request was free. Preserve time, model and run evidence before comparing the provider bill. “Clear usage records” is irreversible and neither refunds nor cancels remote requests.
+The interface converts between US dollars and Chinese yuan at the configured exchange rate. This only changes the display; it does not reflect the provider’s actual charge. If the price or exact usage is missing, a zero value does not mean the service was free. Keep the timestamps, model details, and run records until you have checked them against the provider’s bill. Do not start investigating charges by selecting “Clear usage history”. Clearing is irreversible and does not refund charges or cancel remote requests.
 
-Reduce the task to a paragraph, chapter or shot and review upstream output before producing downstream material. After stopping, timing out or an unknown outcome, inspect the original task before creating a separately chargeable request.
+To reduce costs, first narrow the task to a paragraph, a chapter, or a shot. Review the output of the previous stage before producing anything in the next. If the task stops, times out, or has an unknown status, check the original task first. Sending a new request may still incur a separate charge.
 
 
-## Check call counts before whole-book production
+## <span id="verify-call-counts-for-the-entire-book-task-first" class="project-doc-anchor" aria-hidden="true"></span>Verify call counts for the entire book task first {#全书任务先核对调用数}
 
-The companion's default whole-book target is one million prose characters across 21 volumes and 334 chapters, estimating 691 model calls. Settings, volume/chapter plans, prose and handoff memories use calls; format repair or expansion can add more. Reduce the goal in length settings and inspect a short sample first. See the [whole-book draft instructions](/en/guides/assistant#one-click-book).
+Lu Nüang's "One-Click Long Form" feature defaults to 1,000,000 characters of main text, 21 volumes, and 334 chapters. The interface estimates 691 model calls; settings, volume and chapter planning, main text, and handoff memory all invoke the model, and format corrections or supplementary writing may increase the count. First reduce your target in "Length Settings" and use short samples to decide whether to continue. See [Full Book First Draft Operation](/en/guides/assistant#one-click-book).
 
-Removing software token-capacity gates can increase input cost by retaining complete material. Reservations are not hard output caps and estimated calls are not invoices. Spending/call authorization, explicit consumption constraints and actual service limits still apply. Recover returned responses without resending; preserve unknown-outcome runs.
+After the software-side Token capacity interception is cancelled, complete materials may lead to higher input costs. Metering reserves are not hard output caps, and estimated calls are not final bills; authorizations for costs and call counts, explicit author consumption constraints, and service actual limits remain in effect. Restoring existing original answers does not resend; if the result is unknown, the original task is retained.
 
-## Which operations may cost money?
+## <span id="which-operations-may-cost-money" class="project-doc-anchor" aria-hidden="true"></span><span id="which-actions-may-incur-charges" class="project-doc-anchor" aria-hidden="true"></span>Which actions may incur charges {#哪些操作可能产生费用}
 
-| Operation | Model cost |
+| Action | Model cost |
 | --- | --- |
-| Manual editing or reading existing prose | No model call required |
-| File differences, synchronization, structural validation, recovery | Local; no AI tokens |
-| AI generation, continuation, extraction, style learning, semantic review | Model calls billed by the provider |
-| Image/audio generation | Billed by the respective service; text tokens alone are insufficient |
-| Deterministic format conversion and existing-asset packaging | Local processing itself needs no model |
+| Manually editing or viewing existing body text | No model call required |
+| Checking file differences, syncing, validating structures, and restoring | Runs locally without using AI tokens |
+| AI generation, continuation, extraction, writing style learning, and semantic review | Calls a model; billed by the provider |
+| Generating images, audio, and similar media | Billed by the corresponding service; text tokens alone do not tell you the cost |
+| Deterministic format conversion and packaging existing assets | The local processing itself does not require a model |
 
-## Understanding tokens
+## <span id="understanding-tokens" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-think-about-tokens" class="project-doc-anchor" aria-hidden="true"></span>How to think about tokens {#token-应该怎样看}
 
-Input includes task requirements and relevant material actually read. Output is generated content. There is no fixed Chinese-character/token conversion valid for every model.
+The input includes the requirements for this task and the relevant materials actually read. The output is the content generated by the model. There is no fixed conversion between Chinese character counts and tokens that applies to every model.
 
-Compare app usage statistics and actual model records with provider bills. Where exact usage or price is missing, estimates are not settled charges. Do not infer current costs from old price tables.
+Check the usage statistics and records of which models were actually used in the app, then compare them with the provider’s bill. If exact usage or pricing is unavailable, do not treat estimates as the amount due. Do not use an old price list to calculate current costs.
 
-## Control costs in this order
+## <span id="control-costs-in-this-order" class="project-doc-anchor" aria-hidden="true"></span><span id="steps-for-controlling-costs" class="project-doc-anchor" aria-hidden="true"></span>Steps for controlling costs {#控制费用的顺序}
 
-1. Test a small task before a chapter or whole story.
-2. Define scope: fixing one dialogue passage need not regenerate a chapter.
-3. Check source correctness and sufficient information to reduce ineffective retries.
-4. Confirm upstream candidates before generating downstream content.
-5. Budget text, images, and audio separately; confirm comic storyboards before images.
-6. On errors, first inspect authentication, balance, rate limits, and network state.
+1. Test the model on a small task before tackling a whole chapter or work.
+2. Define the scope of the changes. Fixing a passage of dialogue doesn’t require regenerating the whole chapter.
+3. Check that the sources are correct and that there’s enough material to avoid unnecessary retries.
+4. Confirm upstream candidates before generating downstream output, so you don’t keep spending on the wrong approach.
+5. Set separate budgets for text, images, and audio, and confirm the storyboard before producing the comic.
+6. If an error occurs, first check authentication, the available balance, rate limits, and the network status.
 
-Formal creative workflows bound repair and retries, but a complete product flow may contain many tasks. This does not mean an entire work makes at most one or two model calls.
+The formal creative workflow sets limits on fixes and retries, but a full product workflow can contain multiple tasks. This does not mean the model can only be called once or twice for the entire work.
 
-## Models and context
+## <span id="models-and-context" class="project-doc-anchor" aria-hidden="true"></span>Models and context {#模型与上下文}
 
-A larger context window does not make every document worth sending. Choose models suited to the task, with accurate chapter goals and confirmed materials. Retrieval helps locate evidence but does not replace author review.
+A larger context window does not mean every piece of material should be sent. Select a model suited to the task, use precise chapter assignments and verified materials; retrieval aids in locating references but cannot replace author verification.
 
-Local models may avoid external per-token bills, but still cost hardware, memory, time, and electricity.
+Local models may not incur external per-token charges, but they still have hardware, memory, time, and electricity costs.
 
-Old WPS prices and experience notes remain in the [historical cost guide](/en/archive/token-cost-2026-07-06) (links to the Chinese original), not as current purchasing advice.
+Model pricing and notes on past experience from the old WPS are kept in the [historical cost guide](/en/archive/token-cost-2026-07-06) and are not current purchasing advice.
 
-Continue: [Model configuration](/en/getting-started/model-config) · [Troubleshooting](/en/guides/troubleshooting).
+Further reading: [Model configuration](/en/getting-started/model-config) · [Troubleshooting](/en/guides/troubleshooting).
 
-## November 27 follow-up: automatic output and image-recovery charges
+## <span id="november-27-follow-up-automatic-output-and-image-recovery-charges" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-addendum-automatic-output-and-image-recovery-costs" class="project-doc-anchor" aria-hidden="true"></span>November 27 addendum: Automatic output and image recovery costs {#_11月27日追加-自动输出与图片恢复费用}
 
-#681 removes old text/count quotas and additional fixed output caps from the shared long-content paths. New requests also ignore old global/preset/per-call API output caps under #695. Actual service capability, consumption authorization, balance and permissions remain. A content-length target in a creative task is distinct from an API output cap. Unknown capacity is not unlimited: the service may reject a complete request. Actual responses supply usage; recovery of a returned chat response reuses its accounting evidence without sending the request again.
+#681 removed the old text and quantity quotas and the additional fixed output cap from the shared long-form content path. Under #695, new requests also ignore the old global, preset and per-request API output caps. Actual service capacity, explicit spending authorization, balances and permissions still apply. A task’s target content length and the API output cap are separate settings. Unknown capacity does not mean unlimited capacity: the service may still reject the full request. Usage is recorded based on the actual response. Restoring a chat reply that was already returned reuses the original accounting information without resending the original request.
 
-One work-cover Generate authorizes at most one image POST. Recover returned image and Recover image from saved raw response process existing results only. Stopping the wait or an unknown outcome does not prove there was no charge. Generate a new image sends another request, with unknown cost. Inspect the original task and candidate before deciding to send again. Based on #681/#685.
+Each use of “Generate” for a work’s cover sends at most one image POST request. “Recover returned image” and “Recover image from saved original response” only process existing results. Stopping the wait or not knowing the result does not prove you weren’t charged. “Generate a new image” sends a separate request, and its cost is unknown. Check the original task and candidate before deciding whether to send another request. Based on #681/#685.
 
 
-## November 25: forecasts, limits and actual usage
+## <span id="november-25-forecasts-limits-and-actual-usage" class="project-doc-anchor" aria-hidden="true"></span><span id="november-25-forecast-cap-and-actual-usage" class="project-doc-anchor" aria-hidden="true"></span>November 25: Forecast, cap, and actual usage {#_11月25日-预测、上限与实际用量}
 
-Team reservations and UI estimates serve accounting/authorization preflight rather than automatically becoming per-dispatch content caps. Actual requests remain subject to explicit author/template limits, Skill/protocol restrictions, balance and service capability. Long tasks can use more tokens; required compression, revisions and steps also incur usage. Range-revision reservations follow frozen contracts and invalid budgets fail explicitly. Automatic settings/removal of old constants mean neither free nor unlimited service. Based on #604/#607/#614/#615.
+Team reserves and estimates shown in the interface are used for accounting and authorization prechecks. They no longer automatically become content limits for each dispatch. Actual requests are still subject to explicit limits set by the author or template, skill or protocol limits, the available balance, and service capacity. Long tasks may use more tokens, and any necessary compression, revisions, or requests split into steps also count toward actual usage. Reserves for scope revisions are allocated under the frozen contract. Invalid budgets cause an explicit failure. Do not interpret “automatic” or the removal of old fixed values as meaning free or unlimited. Based on #604/#607/#614/#615.
 
-StoryForge uses your configured model services. Costs depend on the provider, actual model, and request. The project does not provide a universal free-model allowance.
+StoryForge’s AI uses the model service you configure yourself. Costs depend on the provider, the model actually used, and the request. The project does not provide a standard free model usage allowance.

@@ -1,0 +1,80 @@
+{
+  "zh-CN": {
+    "unavailable": "内容暂不可用，请重试。",
+    "changeFailed": "无法切换语言，当前选择已保留。",
+    "bootstrap": {
+      "reloadOnce": "应用资源加载中断，正在重新加载一次。作品数据已保留。",
+      "showcaseFailed": "无法打开体验空间。请允许本站使用浏览器存储后刷新，或返回官网获取本地版。",
+      "failed": "StoryForge 加载失败，请刷新页面。作品数据没有被清理。",
+      "reload": "重新加载应用",
+      "feedback": "查看故障摘要并反馈",
+      "feedbackWithSummary": "带摘要打开官方反馈表单（不会自动提交）",
+      "feedbackUnavailable": "打开官方反馈表单（诊断摘要暂不可用）"
+    }
+  },
+  "en": {
+    "unavailable": "This content is temporarily unavailable. Please try again.",
+    "changeFailed": "The language could not be changed. Your current selection has been kept.",
+    "bootstrap": {
+      "reloadOnce": "Application resource loading was interrupted. Reloading once. Your work has been preserved.",
+      "showcaseFailed": "The demo could not open. Allow this site to use browser storage and refresh, or return to the official website to download the local app.",
+      "failed": "StoryForge failed to load. Please refresh the page. Your work has not been cleared.",
+      "reload": "Reload application",
+      "feedback": "View failure summary and send feedback",
+      "feedbackWithSummary": "Open the official feedback form with the summary (nothing is submitted automatically)",
+      "feedbackUnavailable": "Open the official feedback form (diagnostic summary temporarily unavailable)"
+    }
+  },
+  "fr": {
+    "unavailable": "Ce contenu est temporairement indisponible. Veuillez réessayer.",
+    "changeFailed": "Impossible de changer de langue. Votre sélection actuelle a été conservée.",
+    "bootstrap": {
+      "reloadOnce": "Le chargement des ressources de l’application a été interrompu. Un seul rechargement est en cours. Vos œuvres ont été conservées.",
+      "showcaseFailed": "Impossible d’ouvrir la démo. Autorisez ce site à utiliser le stockage du navigateur, puis actualisez la page, ou revenez au site officiel pour télécharger l’application locale.",
+      "failed": "Le chargement de StoryForge a échoué. Veuillez actualiser la page. Vos œuvres n’ont pas été effacées.",
+      "reload": "Recharger l’application",
+      "feedback": "Consulter le résumé de l’erreur et donner un avis",
+      "feedbackWithSummary": "Ouvrir le formulaire officiel avec le résumé (aucun envoi automatique)",
+      "feedbackUnavailable": "Ouvrir le formulaire officiel (résumé de diagnostic temporairement indisponible)"
+    }
+  },
+  "de": {
+    "unavailable": "Dieser Inhalt ist vorübergehend nicht verfügbar. Bitte versuchen Sie es erneut.",
+    "changeFailed": "Die Sprache konnte nicht geändert werden. Ihre aktuelle Auswahl wurde beibehalten.",
+    "bootstrap": {
+      "reloadOnce": "Das Laden der Anwendungsressourcen wurde unterbrochen. Die Anwendung wird einmal neu geladen. Ihre Werke wurden beibehalten.",
+      "showcaseFailed": "Die Demo konnte nicht geöffnet werden. Erlauben Sie dieser Website die Nutzung des Browserspeichers und laden Sie die Seite neu, oder laden Sie die lokale Anwendung von der offiziellen Website herunter.",
+      "failed": "StoryForge konnte nicht geladen werden. Bitte laden Sie die Seite neu. Ihre Werke wurden nicht gelöscht.",
+      "reload": "Anwendung neu laden",
+      "feedback": "Fehlerübersicht anzeigen und Rückmeldung geben",
+      "feedbackWithSummary": "Offizielles Feedbackformular mit Übersicht öffnen (keine automatische Übermittlung)",
+      "feedbackUnavailable": "Offizielles Feedbackformular öffnen (Diagnoseübersicht vorübergehend nicht verfügbar)"
+    }
+  },
+  "it": {
+    "unavailable": "Questo contenuto è temporaneamente non disponibile. Riprova.",
+    "changeFailed": "Impossibile cambiare lingua. La selezione attuale è stata mantenuta.",
+    "bootstrap": {
+      "reloadOnce": "Il caricamento delle risorse dell’applicazione è stato interrotto. È in corso un unico ricaricamento. Le tue opere sono state conservate.",
+      "showcaseFailed": "Impossibile aprire la demo. Consenti a questo sito di usare lo spazio di archiviazione del browser e ricarica la pagina, oppure torna al sito ufficiale per scaricare l’applicazione locale.",
+      "failed": "Impossibile caricare StoryForge. Ricarica la pagina. Le tue opere non sono state cancellate.",
+      "reload": "Ricarica l’applicazione",
+      "feedback": "Visualizza il riepilogo dell’errore e invia un riscontro",
+      "feedbackWithSummary": "Apri il modulo ufficiale con il riepilogo (nessun invio automatico)",
+      "feedbackUnavailable": "Apri il modulo ufficiale (riepilogo diagnostico temporaneamente non disponibile)"
+    }
+  },
+  "es": {
+    "unavailable": "Este contenido no está disponible temporalmente. Vuelve a intentarlo.",
+    "changeFailed": "No se pudo cambiar el idioma. Se ha conservado la selección actual.",
+    "bootstrap": {
+      "reloadOnce": "Se interrumpió la carga de los recursos de la aplicación. Se volverá a cargar una vez. Tus obras se han conservado.",
+      "showcaseFailed": "No se pudo abrir la demo. Permite que este sitio use el almacenamiento del navegador y actualiza la página, o vuelve al sitio oficial para descargar la aplicación local.",
+      "failed": "No se pudo cargar StoryForge. Actualiza la página. Tus obras no se han borrado.",
+      "reload": "Volver a cargar la aplicación",
+      "feedback": "Ver el resumen del error y enviar comentarios",
+      "feedbackWithSummary": "Abrir el formulario oficial con el resumen (no se enviará nada automáticamente)",
+      "feedbackUnavailable": "Abrir el formulario oficial (resumen de diagnóstico no disponible temporalmente)"
+    }
+  }
+}

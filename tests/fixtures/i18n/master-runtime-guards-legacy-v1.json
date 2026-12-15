@@ -1,0 +1,37 @@
+{
+  "sourceBase": "86f4182f1d96bf67f61102cb6c6f485d44e13397",
+  "source": "src/components/agent/useMasterCopilot.ts",
+  "sourceSHA256": "6fc5559d50207c7f6bc9985de4082ee7aad13852763c1df6da421b936d2464e6",
+  "guards": [
+    {
+      "kind": "conversationNotReady",
+      "message": "Agent 对话尚未就绪。",
+      "condition": "conversationId == null"
+    },
+    {
+      "kind": "workspaceIdentityMissing",
+      "message": "当前作品尚未完成世界与作品身份初始化，主 Agent 已阻止生成。",
+      "condition": "!workspaceScope"
+    },
+    {
+      "kind": "candidateEditsUnconfirmed",
+      "message": "此候选在字段面板还有未确认的编辑，请先修正或放弃该修改。",
+      "condition": "!visible && visibleCandidateDrafts.has(key)"
+    },
+    {
+      "kind": "savedCandidateMissing",
+      "message": "找不到已保存的候选，未放弃当前输入。",
+      "condition": "!saved"
+    },
+    {
+      "kind": "candidateMissingAfterSync",
+      "message": "待确认候选在同步后不存在。",
+      "condition": "!persistedEvent"
+    },
+    {
+      "kind": "candidateHarnessMissing",
+      "message": "该候选缺少当前 durable Harness 绑定，已退出正式候选队列。",
+      "condition": "!durableCandidate"
+    }
+  ]
+}

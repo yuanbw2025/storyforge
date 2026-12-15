@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Versioned admission delegates all dice/resolution/ability algorithms to shared kernels. */
 import type { ProductRuntimeState, TtrpgRuntimeCheck } from '../types'
 import type { TtrpgOpenRulePlanV1 } from './open-rule-plan'
@@ -11,7 +12,7 @@ export async function resolveTtrpgOpenRuleMechanicalV1(input: {
 }): Promise<TtrpgMechanicalResultV1> {
   const { plan, state, sequence } = input, request = plan.request
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
-  if (!runtime?.openRun) throw new Error('[ttrpg] open mechanical runtime missing')
+  if (!runtime?.openRun) throw new SfProjectCopyError("/source_b12ac7db6e618cb5b4028004", '[ttrpg] open mechanical runtime missing')
   if (request.route === 'existing-action') {
     const action = plan.rulePack.actions.find(action => action.key === request.ruleKey)!
     const skill = (actorKey: string) => ({ skillKey: action.key, skillValue: plan.skillValues[actorKey] ?? 0 })
@@ -44,7 +45,7 @@ export async function resolveTtrpgOpenRuleMechanicalV1(input: {
       nonce: resolved.nonce, proofHash: resolved.proofHash, rulePackContentHash: plan.rulePackContentHash } }
   const resourceChanges = definition.resourceCosts.map(cost => {
     const before = Number(entity.attributes[`resource.${cost.resourceKey}`]), maximum = Number(entity.attributes[`resourceMax.${cost.resourceKey}`])
-    if (!Number.isSafeInteger(before) || !Number.isSafeInteger(maximum) || before < cost.amount) throw new Error('[ttrpg] frozen generic resource cost unavailable')
+    if (!Number.isSafeInteger(before) || !Number.isSafeInteger(maximum) || before < cost.amount) throw new SfProjectCopyError("/source_e59addd9fcc912a98ee177f6", '[ttrpg] frozen generic resource cost unavailable')
     return { entityKey: request.actorKey, resourceKey: cost.resourceKey, before, delta: -cost.amount,
       after: before - cost.amount, maximum, proofHash: null }
   })

@@ -1,0 +1,88 @@
+{
+  "schema": "storyforge.i18n.public-media-integration.v1",
+  "date": "2026-12-12",
+  "baseCommit": "6a8b3f587a8bc3ab47ea89e2e4a611a19c07b3bc",
+  "capture": "tests/fixtures/i18n/public-media-20261212.json",
+  "manifest": "docs/roadmap/internationalization-public-media-manifest.json",
+  "master": {
+    "rows": 78120,
+    "cells": 468720,
+    "sha256": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "unchanged": true
+  },
+  "nativeImages": 25,
+  "canonicalScreenshotsCovered": 9,
+  "singleSharedSetForReadmeAndWebsite": true,
+  "layout": {
+    "foreignSidebarFrom": 96,
+    "foreignSidebarTo": 176,
+    "foreignLabelsWrap": true,
+    "manuscriptsOrInputsRewritten": false
+  },
+  "originalWork": {
+    "publishedCatalogAndImmutableBundleUnchanged": true,
+    "metadataFieldsRetained": 4,
+    "exactReview": "scripts/i18n/source-reviews.json"
+  },
+  "checks": {
+    "nodeCases": 202,
+    "documentAndMediaCases": 15,
+    "routingCases": 187,
+    "oldDocumentTestStatementsPreserved": 19,
+    "unchangedThemeEvidencePinsRefreshed": 5,
+    "toolingLint": "passed; zero warnings",
+    "sourceGate": "i18n changed-source: 77 paths inspected, 0 unreviewed additions; existing-source and full-product acceptance remain separate.",
+    "docsBuild": "passed; 28.42 seconds; chunk-size advisory",
+    "docsLinks": {
+      "htmlPages": 817,
+      "linksAssetsAnchors": 145232
+    },
+    "docsPreview": {
+      "routes": 816,
+      "sharedEnglishPages": 9,
+      "widths": [
+        1440,
+        320
+      ],
+      "allSixLocaleDisplayChecks": true
+    },
+    "builtNativeImageHashes": 25,
+    "readmeNativeReferences": 25,
+    "appAndPlayerResources": "unchanged; projection passed",
+    "developerKit": "original and six native kits passed; bytes unchanged",
+    "modelRequests": 0,
+    "foregroundWindows": 0,
+    "workspaceCreationsForAllCaptures": 1,
+    "authorDataUnchanged": true
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62986,
+    "coveredSourceRows": 50754,
+    "unresolvedSourceRows": 12232,
+    "retainedUnusedTranslationRows": 781,
+    "sourceOccurrences": 81295,
+    "boundOccurrences": 63763,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 16247,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 35,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "wholeProjectAccepted": false,
+  "sourceCoverageScope": "Exact reviewed source increments; historical whole-repository snapshot retained",
+  "cleanup": {
+    "duplicateNativeImagesRemoved": 25,
+    "retainedFinalNativeImages": 25,
+    "releasedReconstructableBytes": 351782744,
+    "releasedBuild": [
+      {
+        "path": "website-docs/.vitepress/dist",
+        "bytes": 339437266
+      }
+    ],
+    "uniqueEvidenceAndUserFilesPreserved": true
+  }
+}

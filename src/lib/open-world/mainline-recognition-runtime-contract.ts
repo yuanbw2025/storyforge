@@ -1,7 +1,8 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 type Row = Record<string, unknown>
 const object = (value: unknown): Row => value && typeof value === 'object' && !Array.isArray(value) ? value as Row : {}
 const keys = (value: unknown): string[] => Array.isArray(value) ? value.filter((key): key is string => typeof key === 'string') : []
-function fail(): never { throw new Error('[text-open-world-mainline-recognition] 运行认可必须归属唯一受保护主线目标，完成真实核验后原子授予一次') }
+function fail(): never { throw new SfProjectCopyError("/source_cc0a95c58c9586701ad92386", '[text-open-world-mainline-recognition] 运行认可必须归属唯一受保护主线目标，完成真实核验后原子授予一次') }
 
 /** Runtime v21 alone admits this bounded suffix. Production separately checks
  * the exact objective/faction source requirements before freezing the package. */

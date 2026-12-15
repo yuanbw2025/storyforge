@@ -1,3 +1,7 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
 import type { ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -69,6 +73,7 @@ export interface TextOpenWorldMapInteractionModelExecutionV1 {
 }
 
 export type TextOpenWorldMapInteractionModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -90,51 +95,51 @@ interface CatalogDraftV1 {
   }>
 }
 
-function fail(message: string): never { throw new Error(`[text-open-world-map-interaction] ${message}`) }
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label}必须是对象`)
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_794b528a2eb855bafc60ef63", `[text-open-world-map-interaction] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort(); const expected = [...keys].sort()
-  if (actual.length !== expected.length || expected.some((key, index) => key !== actual[index])) fail(`${label}字段不精确:${actual.join(',')}`)
+  if (actual.length !== expected.length || expected.some((key, index) => key !== actual[index])) fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_6fd80426339873303a06df72",`${sfDetailP02}字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
 }
-function text(value: unknown, label: string, maximum = 2_000): string {
-  if (typeof value !== 'string') fail(`${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 2_000): string {
+  if (typeof value !== 'string') fail(((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim().normalize('NFC')
-  if (!normalized || normalized.length > maximum) fail(`${label}为空或过长`)
+  if (!normalized || normalized.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_403a0f05f6331beee3ce5a19",`${sfDetailP04}为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
-  if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) fail(`${label}必须是${minimum}到${maximum}之间的整数`)
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
+  if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) fail(((sfDetailP05,sfDetailP12,sfDetailP2)=>new SfProjectCopyText("/source_517e7535b4cf8b9f18b8d611",`${sfDetailP05}必须是${sfDetailP12}到${sfDetailP2}之间的整数`,{p0:sfDetailP05,p1:sfDetailP12,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)))
   return Number(value)
 }
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
-  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(`${label}不在允许闭集`)
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], label: string | SfProjectCopyFragment): T {
+  if (typeof value !== 'string' || !allowed.includes(value as T)) fail(((sfDetailP06)=>new SfProjectCopyText("/source_dccb469b768192b0eb854f95",`${sfDetailP06}不在允许闭集`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   return value as T
 }
 function unique(rows: ProductBuildArtifactRecordV1[], key: string): ProductBuildArtifactRecordV1 {
   const matched = rows.filter(row => row.artifactKey === key && (row.status === 'accepted' || row.status === 'carried-forward'))
-  if (matched.length !== 1) fail(`需要唯一已验收Artifact:${key}`)
+  if (matched.length !== 1) fail(((sfDetailP07)=>new SfProjectCopyText("/source_be48d5009907a9769ab3c7c9",`需要唯一已验收Artifact:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(key)))
   return matched[0]!
 }
 function artifact<T>(row: ProductBuildArtifactRecordV1, key: string): T {
-  if (row.artifactKey !== key || row.kind !== key) fail(`Artifact身份错误:${key}`)
-  try { return JSON.parse(row.payloadJson) as T } catch { return fail(`Artifact JSON损坏:${key}`) }
+  if (row.artifactKey !== key || row.kind !== key) fail(((sfDetailP08)=>new SfProjectCopyText("/source_5e8ef2e4a10523dc4e014d32",`Artifact身份错误:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(key)))
+  try { return JSON.parse(row.payloadJson) as T } catch { return fail(((sfDetailP09)=>new SfProjectCopyText("/source_e00cbb72251a1e215b2ff871",`Artifact JSON损坏:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(key))) }
 }
-async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string): Promise<void> {
+async function assertOwnHash(value: Record<string, unknown>, hashKey: string, label: string | SfProjectCopyFragment): Promise<void> {
   const ownHash = value[hashKey]
-  if (!isSha256Hash(ownHash)) fail(`${label} Hash字段无效`)
+  if (!isSha256Hash(ownHash)) fail(((sfDetailP010)=>new SfProjectCopyText("/source_c933927cb7ea114e38c0c600",`${sfDetailP010} Hash字段无效`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   const body = { ...value }; delete body[hashKey]
-  if (await hashProductProductionValueV2(body) !== ownHash) fail(`${label} Hash不匹配`)
+  if (await hashProductProductionValueV2(body) !== ownHash) fail(((sfDetailP011)=>new SfProjectCopyText("/source_c50946ff4b2b5f961eb74149",`${sfDetailP011} Hash不匹配`,{p0:sfDetailP011}))(sfCopyParameter(label)))
 }
 function same(left: string[], right: string[]): boolean {
   return canonicalProductProductionJsonV2([...left].sort()) === canonicalProductProductionJsonV2([...right].sort())
 }
 
 function questForObjective(quests: QuestConsumerProjectionV1, objectiveKey: string) {
-  const objective = quests.objectives.find(item => item.key === objectiveKey) ?? fail(`未知Objective:${objectiveKey}`)
-  return quests.quests.find(item => item.key === objective.questKey) ?? fail(`Objective缺少Quest:${objectiveKey}`)
+  const objective = quests.objectives.find(item => item.key === objectiveKey) ?? fail(((sfDetailP012)=>new SfProjectCopyText("/source_6cce73f63bfeb425d62e7967",`未知Objective:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(objectiveKey)))
+  return quests.quests.find(item => item.key === objective.questKey) ?? fail(((sfDetailP013)=>new SfProjectCopyText("/source_16122142ab4ab087a45d95c3",`Objective缺少Quest:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(objectiveKey)))
 }
 
 function candidateKinds(functions: TextOpenWorldLocationFunctionV1[]): InteractionKindV1[] {
@@ -154,7 +159,7 @@ function buildDemands(input: {
   const demands: InteractionDemandV1[] = []
   input.manifest.requirements.filter(requirement => requirement.ownerTaskKey === 'p8.catalog.map-interactions').forEach(requirement => {
     if (requirement.kind !== 'location-interaction' || requirement.binding.status !== 'catalog-unbound'
-      || requirement.binding.definitionKeys.length) fail(`地图交互目录收到非法需求:${requirement.key}`)
+      || requirement.binding.definitionKeys.length) fail(((sfDetailP014)=>new SfProjectCopyText("/source_d534ce7651d3632ba806585e",`地图交互目录收到非法需求:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(requirement.key)))
     const plan = input.packs.packs.flatMap(pack => pack.locationPlans).find(item => item.key === requirement.sourceReservationKey)
     const objectiveKeys = requirement.consumerRefs.filter(ref => ref.kind === 'quest-objective').map(ref => ref.consumerKey)
     const quests = objectiveKeys.map(key => questForObjective(input.quests, key))
@@ -174,7 +179,7 @@ function buildDemands(input: {
       })
     }
   })
-  if (demands.length > 120) fail('地图交互需求超过单Build首版上限120')
+  if (demands.length > 120) fail(new SfProjectCopyText("/source_0ba83d9dec495263d948b044",'地图交互需求超过单Build首版上限120'))
   return demands
 }
 
@@ -207,9 +212,9 @@ async function validateUpstream(context: Omit<TextOpenWorldMapInteractionInputCo
     || contentRequirementManifest.questSkeletonsHash !== questSkeletons.questSkeletonsHash
     || regionSkeleton.governance.arrivalStoryTrigger !== 'never-critical-location-only'
     || questSkeletons.quests.some(quest => !quest.arrivalAloneNeverStarts)
-    || unreachableLocations(regionSkeleton).length) fail('Map Interaction上游身份、引用、连通或提前到达边界无效')
+    || unreachableLocations(regionSkeleton).length) fail(new SfProjectCopyText("/source_e98432969d7533f73711855e",'Map Interaction上游身份、引用、连通或提前到达边界无效'))
   const demands = buildDemands({ regionSkeleton, packs: regionNarrativePacks, quests: questSkeletons, manifest: contentRequirementManifest })
-  if (canonicalProductProductionJsonV2(demands) !== canonicalProductProductionJsonV2(context.interactionDemands)) fail('interactionDemands不是上游确定性投影')
+  if (canonicalProductProductionJsonV2(demands) !== canonicalProductProductionJsonV2(context.interactionDemands)) fail(new SfProjectCopyText("/source_54002bfcc8db67f79e78aacc",'interactionDemands不是上游确定性投影'))
 }
 
 async function loadContext(input: { scope: WorkspaceScope; productionId: number; buildId: number }): Promise<TextOpenWorldMapInteractionInputContextV1> {
@@ -217,9 +222,9 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
     db.productProductions.get(input.productionId), db.productBuilds.get(input.buildId), readAcceptedBuildArtifacts({ scope: input.scope, buildId: input.buildId }),
   ])
   if (!production || production.productType !== 'text-open-world'
-    || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) fail('Production不存在、跨Work或类型错误')
+    || !await assertRecordInScope(input.scope, 'productProductions', production, { owner: 'work' })) fail(new SfProjectCopyText("/source_20b37e88b30e27589ed461bf",'Production不存在、跨Work或类型错误'))
   if (!build || build.productionId !== production.id
-    || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail('Build不属于当前Production/Work')
+    || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_403d7d07be76a6a31efc5de6",'Build不属于当前Production/Work'))
   const keys = [
     'text-open-world.region-skeleton', 'text-open-world.region-narrative-packs',
     'text-open-world.quest-skeletons', 'text-open-world.content-requirement-manifest',
@@ -230,7 +235,7 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
   const fullQuestSkeletons = artifact<TextOpenWorldQuestSkeletonsV1>(rowsByKey[keys[2]], keys[2])
   const contentRequirementManifest = artifact<TextOpenWorldContentRequirementManifestV1>(rowsByKey[keys[3]], keys[3])
   const payloads = [regionSkeleton, regionNarrativePacks, fullQuestSkeletons, contentRequirementManifest]
-  for (let index = 0; index < keys.length; index += 1) if (await hashProductProductionValueV2(payloads[index]) !== rowsByKey[keys[index]].contentHash) fail(`Artifact行Hash不匹配:${keys[index]}`)
+  for (let index = 0; index < keys.length; index += 1) if (await hashProductProductionValueV2(payloads[index]) !== rowsByKey[keys[index]].contentHash) fail(((sfDetailP015)=>new SfProjectCopyText("/source_b9da61e79ac71dadf8662531",`Artifact行Hash不匹配:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(keys[index])))
   await assertOwnHash(fullQuestSkeletons as unknown as Record<string, unknown>, 'questSkeletonsHash', 'QuestSkeletons')
   const questSkeletons: QuestConsumerProjectionV1 = {
     productInstanceKey: fullQuestSkeletons.productInstanceKey, questSkeletonsHash: fullQuestSkeletons.questSkeletonsHash,
@@ -252,24 +257,24 @@ async function loadContext(input: { scope: WorkspaceScope; productionId: number;
 }
 
 export async function readTextOpenWorldMapInteractionInputContextV1(input: AssembleContextInput): Promise<string> {
-  if (!input.scope || !Number.isSafeInteger(input.productProductionId) || !Number.isSafeInteger(input.productBuildId)) fail('Context读取缺少scope/production/build selector')
+  if (!input.scope || !Number.isSafeInteger(input.productProductionId) || !Number.isSafeInteger(input.productBuildId)) fail(new SfProjectCopyText("/source_c0b49ecc6b1fbd8757c9ccf2",'Context读取缺少scope/production/build selector'))
   return canonicalProductProductionJsonV2(await loadContext({ scope: input.scope, productionId: input.productProductionId!, buildId: input.productBuildId! }))
 }
 
 async function parseContext(value: string): Promise<TextOpenWorldMapInteractionInputContextV1> {
   let context: TextOpenWorldMapInteractionInputContextV1
-  try { context = JSON.parse(value) as TextOpenWorldMapInteractionInputContextV1 } catch { return fail('Context JSON损坏') }
-  if (context.schema !== 'storyforge.text-open-world-map-interaction-input' || context.version !== 1) fail('Context身份无效')
+  try { context = JSON.parse(value) as TextOpenWorldMapInteractionInputContextV1 } catch { return fail(new SfProjectCopyText("/source_a4a7993371d492fa2bcb3cbe",'Context JSON损坏')) }
+  if (context.schema !== 'storyforge.text-open-world-map-interaction-input' || context.version !== 1) fail(new SfProjectCopyText("/source_7ae0abd42dc46a8c697bbe5d",'Context身份无效'))
   const { contextSelectionHash, ...body } = context; await validateUpstream(body)
-  if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail('Context选择Hash不匹配')
+  if (!isSha256Hash(contextSelectionHash) || await hashProductProductionValueV2(body) !== contextSelectionHash) fail(new SfProjectCopyText("/source_efc339741d1d8f6fbff06ee7",'Context选择Hash不匹配'))
 
   return context
 }
 
 function parseDraft(value: unknown, context: TextOpenWorldMapInteractionInputContextV1): CatalogDraftV1 {
   const root = record(value, 'draft'); exactKeys(root, ['schema', 'version', 'interactions'], 'draft')
-  if (root.schema !== 'storyforge.text-open-world-map-interaction-draft' || root.version !== 1) fail('draft schema/version无效')
-  if (!Array.isArray(root.interactions) || root.interactions.length !== context.interactionDemands.length) fail(`interactions必须与${context.interactionDemands.length}项需求一一对应`)
+  if (root.schema !== 'storyforge.text-open-world-map-interaction-draft' || root.version !== 1) fail(new SfProjectCopyText("/source_2e1053776524519cfa76c83f",'draft schema/version无效'))
+  if (!Array.isArray(root.interactions) || root.interactions.length !== context.interactionDemands.length) fail(((sfDetailP016)=>new SfProjectCopyText("/source_fa74080917a26d903eb52416",`interactions必须与${sfDetailP016}项需求一一对应`,{p0:sfDetailP016}))(sfCopyParameter(context.interactionDemands.length)))
   const interactions = root.interactions.map((value, index) => {
     const row = record(value, `interactions[${index}]`); exactKeys(row, ['demandNumber', 'title', 'description', 'playerPrompt', 'kind', 'locationNumber'], `interactions[${index}]`)
     const demandNumber = integer(row.demandNumber, `interactions[${index}].demandNumber`, 1, context.interactionDemands.length)
@@ -282,7 +287,7 @@ function parseDraft(value: unknown, context: TextOpenWorldMapInteractionInputCon
     }
   })
   if (interactions.some((interaction, index) => interaction.demandNumber !== index + 1)
-    || new Set(interactions.map(interaction => interaction.title.toLocaleLowerCase('zh-CN'))).size !== interactions.length) fail('interactions必须按序覆盖且标题不得重复')
+    || new Set(interactions.map(interaction => interaction.title.toLocaleLowerCase('zh-CN'))).size !== interactions.length) fail(new SfProjectCopyText("/source_06d286f9caba0cdc43f728cb",'interactions必须按序覆盖且标题不得重复'))
   return { interactions }
 }
 
@@ -297,7 +302,7 @@ function mapLayout(regionSkeleton: TextOpenWorldRegionSkeletonV1): TextOpenWorld
       y: locations.length === 1 ? 350 : 90 + Math.round(locationIndex * 520 / (locations.length - 1)),
     }))
   })
-  if (new Set(locationNodes.map(node => `${node.x}:${node.y}`)).size !== locationNodes.length) fail('程序地图节点坐标发生重叠')
+  if (new Set(locationNodes.map(node => `${node.x}:${node.y}`)).size !== locationNodes.length) fail(new SfProjectCopyText("/source_c98af5377a12b8d83d338d12",'程序地图节点坐标发生重叠'))
   return { version: 1, coordinateSystem: 'normalized-1000', width: 1000, height: 700, source: 'deterministic-fallback', locationNodes }
 }
 
@@ -387,7 +392,7 @@ async function createArtifact(input: { context: TextOpenWorldMapInteractionInput
     || !same(body.coverage.requiredLocationInteractionRequirementKeys, body.coverage.coveredLocationInteractionRequirementKeys)
     || !same(body.coverage.protectedQuestKeys, body.coverage.protectedQuestKeysWithArrivalSafeInteractions)
     || body.coverage.unreachableLocationKeys.length
-    || locations.some(location => !location.interactionKeys.length)) fail('地图、地点交互、连通、快旅或提前到达保护没有闭合')
+    || locations.some(location => !location.interactionKeys.length)) fail(new SfProjectCopyText("/source_8da1b0d562760c8c1de50804",'地图、地点交互、连通、快旅或提前到达保护没有闭合'))
   return { ...body, mapInteractionCatalogHash: await hashProductProductionValueV2(body) }
 }
 
@@ -410,12 +415,12 @@ export async function validateTextOpenWorldMapInteractionCatalogV1(input: {
   context: TextOpenWorldMapInteractionInputContextV1
 }): Promise<TextOpenWorldMapInteractionCatalogV1> {
   if (input.artifact.schema !== 'storyforge.text-open-world-map-interaction-catalog' || input.artifact.version !== 1
-    || !isSha256Hash(input.artifact.mapInteractionCatalogHash)) fail('MapInteractionCatalog身份或Hash字段无效')
+    || !isSha256Hash(input.artifact.mapInteractionCatalogHash)) fail(new SfProjectCopyText("/source_bd9a69fa2a5d9f06c3069763",'MapInteractionCatalog身份或Hash字段无效'))
   integer(input.artifact.createdAt, 'createdAt', 0, Number.MAX_SAFE_INTEGER)
   const context = await parseContext(canonicalProductProductionJsonV2(input.context))
   const draft = parseDraft(draftFromArtifact(input.artifact, context), context)
   const rebuilt = await createArtifact({ context, draft, createdAt: input.artifact.createdAt })
-  if (canonicalProductProductionJsonV2(rebuilt) !== canonicalProductProductionJsonV2(input.artifact)) fail('拓扑、坐标、交互、旅行、快旅或提前到达保护被篡改')
+  if (canonicalProductProductionJsonV2(rebuilt) !== canonicalProductProductionJsonV2(input.artifact)) fail(new SfProjectCopyText("/source_2da4cf19c0978a27e23ad3b7",'拓扑、坐标、交互、旅行、快旅或提前到达保护被篡改'))
   return structuredClone(input.artifact)
 }
 
@@ -447,12 +452,12 @@ export async function rebuildTextOpenWorldMapInteractionCatalogFromAuthorEditabl
   return validateTextOpenWorldMapInteractionCatalogV1({ artifact, context })
 }
 
-function systemPrompt(context: TextOpenWorldMapInteractionInputContextV1): string {
+function systemPrompt(context: TextOpenWorldMapInteractionInputContextV1, locale?: LangCode): string {
   return [
-    '你是StoryForge文字开放世界Map Interaction Catalog Designer。地图拓扑、地点、道路、旅行、快旅、SVG坐标、提前到达和任务触发安全全部由代码冻结；你只把每项需求写成与地点生活和任务语境一致的可点击交互。',
-    `interactions共${context.interactionDemands.length}项，必须按demandNumber顺序精确覆盖。kind和locationNumber只能从每项candidateKinds/candidateLocationKeys编号中选择。`,
-    'playerPrompt写成玩家界面可直接点击或理解的短动作。不得新增地区/地点/道路，不得声明到达自动接取/推进任务，不得输出Action、Effect、Condition、Scene、QuestKey、坐标或媒资引用。',
-    '只输出字段精确的JSON：',
+    sfProductionInstructionText(locale, "/source_4f939f34208f181eb0ee1b3e", '你是StoryForge文字开放世界Map Interaction Catalog Designer。地图拓扑、地点、道路、旅行、快旅、SVG坐标、提前到达和任务触发安全全部由代码冻结；你只把每项需求写成与地点生活和任务语境一致的可点击交互。'),
+    ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_299451a220ff0daaed4bc0a4", `interactions共${sfInstructionP0}项，必须按demandNumber顺序精确覆盖。kind和locationNumber只能从每项candidateKinds/candidateLocationKeys编号中选择。`, {p0:sfInstructionP0}))(`${(context.interactionDemands.length)}`),
+    sfProductionInstructionText(locale, "/source_4e98d33ccd8df347b9f146e1", 'playerPrompt写成玩家界面可直接点击或理解的短动作。不得新增地区/地点/道路，不得声明到达自动接取/推进任务，不得输出Action、Effect、Condition、Scene、QuestKey、坐标或媒资引用。'),
+    sfProductionInstructionText(locale, "/source_0012c3f653d9164410da96cd", '只输出字段精确的JSON：'),
     '{"schema":"storyforge.text-open-world-map-interaction-draft","version":1,"interactions":[{"demandNumber":1,"title":"...","description":"...","playerPrompt":"...","kind":"explore","locationNumber":1}]}',
   ].join('\n')
 }
@@ -462,7 +467,7 @@ async function defaultModelRunner(input: Parameters<TextOpenWorldMapInteractionM
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: `以下是已登记并验签的地图交互目录输入：\n<map-interaction-input>\n${input.contextText}\n</map-interaction-input>` }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: ((sfInstructionP02) => sfProductionInstructionText(input.instructionLocale, "/source_8469552b963db0c0d080c388", `以下是已登记并验签的地图交互目录输入：\n<map-interaction-input>\n${sfInstructionP02}\n</map-interaction-input>`, {p0:sfInstructionP02}))(`${(input.contextText)}`) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -478,19 +483,20 @@ export function createTextOpenWorldMapInteractionCatalogExecutorV1(options: {
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
     if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
-    if (execution.task.taskKey !== 'p8.catalog.map-interactions' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail('executor只接受P8 Map Interaction任务')
-    if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(['text-open-world.map-interaction-catalog'])) fail('Map Interaction输出Artifact集合不精确')
-    if (execution.task.capabilityRequirementKeys.length !== 1) fail('Map Interaction需要唯一文本capability binding')
+    if (execution.task.taskKey !== 'p8.catalog.map-interactions' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_463bdaf1a796b61a441185c9",'executor只接受P8 Map Interaction任务'))
+    if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(['text-open-world.map-interaction-catalog'])) fail(new SfProjectCopyText("/source_0e4a22ccd1aee2e90591b83a",'Map Interaction输出Artifact集合不精确'))
+    if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_951a9e4b6a33ead22becd5a9",'Map Interaction需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!; const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
-    if (!binding) fail('Map Interaction缺少文本capability binding')
-    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context); const startedAt = performance.now()
+    if (!binding) fail(new SfProjectCopyText("/source_b3ce51b1e153fbf79b792219",'Map Interaction缺少文本capability binding'))
+    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context, execution.instructionLocale); const startedAt = performance.now()
     const response = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,
       system: prompt, contextText: execution.contextText,
       maximumOutputTokens: Math.max(1, Math.min(28_000, execution.task.budgetReservation.outputTokens)), signal: execution.signal,
     })
-    if (response.bindingReceipt.capabilityHash !== binding.bindingHash) fail('执行时文本capability与Plan binding不一致')
+    if (response.bindingReceipt.capabilityHash !== binding.bindingHash) fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     const draft = parseDraft(parseProductionModelJsonObjectV1(response.output, 'text-open-world-map-interaction'), context)
     const artifact = await validateTextOpenWorldMapInteractionCatalogV1({
       artifact: await createArtifact({ context, draft, createdAt: integer(now(), 'createdAt', 0, Number.MAX_SAFE_INTEGER) }), context,

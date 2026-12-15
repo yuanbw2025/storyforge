@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { PanelLeftClose, PanelLeft } from 'lucide-react'
 import { registerMountedWorkPanelLayout, type WorkPanelLayoutKind } from '../../lib/editor/mounted-panel-layout'
@@ -43,6 +44,8 @@ export default function PanelLayout({
   className = '',
   mobileStack = false,
 }: Props) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [sidebarState, setSidebarState] = useState({ width: defaultWidth, collapsed: false, sequence: 0 })
   const { width: sidebarWidth, collapsed } = sidebarState
   const [dragging, setDragging] = useState(false)
@@ -123,7 +126,7 @@ export default function PanelLayout({
             <button
               onClick={() => changeSidebar({ collapsed: true })}
               className="text-text-muted hover:text-text-primary ml-auto"
-              title="收起侧栏"
+              title={sfProjectCopy.text("/source_bb0b6e36b3ae63825f914a92")}
             >
               <PanelLeftClose className="w-4 h-4" />
             </button>
@@ -152,7 +155,7 @@ export default function PanelLayout({
             <button
               onClick={() => changeSidebar({ collapsed: false })}
               className="pointer-events-auto -ml-px inline-flex items-center gap-1.5 rounded-r-xl border border-l-0 border-border bg-bg-elevated/95 px-2.5 py-2 text-xs font-medium text-text-secondary shadow-theme-md backdrop-blur transition-colors hover:border-accent/60 hover:text-text-primary"
-              title="展开侧栏"
+              title={sfProjectCopy.text("/source_658ff1eade42c4b40bcd23bb")}
             >
               <PanelLeft className="h-4 w-4" />
               {sidebarTitle && <span className="max-w-16 truncate">{sidebarTitle.replace(/^[^\p{L}\p{N}]+/u, '')}</span>}

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgBoolean, avgEnum, avgHash, avgKey, avgKeys, avgList, avgNumber, avgProtocolBody, avgRecord, avgText, avgUnique } from './protocol-validation'
 
 export const AVG_CONSUMER_SLOTS_V1 = {
@@ -60,7 +62,7 @@ export interface AvgRuntimeModuleV1 {
   assistPolicy: 'off'
 }
 function empty(value: unknown, label: string): never[] {
-  if (!Array.isArray(value) || value.length !== 0) throw new Error(`[avg] ${label} 含未就绪能力`)
+  if (!Array.isArray(value) || value.length !== 0) throw ((sfErrorP0) => new SfProjectCopyError("/source_cce1d47958374861011930e9", `[avg] ${sfErrorP0} 含未就绪能力`, {p0: sfErrorP0}))(`${(label)}`)
   return []
 }
 function nullableKey(value: unknown, label: string): string | null {
@@ -74,19 +76,19 @@ export function parseAvgConsumerV1(value: unknown, label = 'consumer'): AvgConsu
   const fallback = avgEnum(row.fallback, ['none','text','silence','omit'] as const, 'fallback')
   const sceneKey = nullableKey(row.sceneKey, 'sceneKey')
   const lineKey = nullableKey(row.lineKey, 'lineKey')
-  if (required && fallback !== 'none') throw new Error('[avg] 必需 consumer 不得隐式降级')
-  if (domain === 'dialogue' && (!lineKey || !sceneKey)) throw new Error('[avg] dialogue consumer 缺少 scene/line')
-  if (domain !== 'dialogue' && lineKey !== null) throw new Error('[avg] 非 dialogue consumer 不得绑定 line')
-  if (domain === 'stage' && !sceneKey) throw new Error('[avg] stage consumer 缺少 scene')
-  if (['marketing','reference'].includes(domain) && required) throw new Error('[avg] 研究/宣传 consumer 不属于 runtime 必需闭包')
+  if (required && fallback !== 'none') throw new SfProjectCopyError("/source_f29ca4ec937904d64e93bbbf", '[avg] 必需 consumer 不得隐式降级')
+  if (domain === 'dialogue' && (!lineKey || !sceneKey)) throw new SfProjectCopyError("/source_99584c074a238355b989be68", '[avg] dialogue consumer 缺少 scene/line')
+  if (domain !== 'dialogue' && lineKey !== null) throw new SfProjectCopyError("/source_efa254edb55a9777b39f55dc", '[avg] 非 dialogue consumer 不得绑定 line')
+  if (domain === 'stage' && !sceneKey) throw new SfProjectCopyError("/source_d69e758963c31a5665d8cacc", '[avg] stage consumer 缺少 scene')
+  if (['marketing','reference'].includes(domain) && required) throw new SfProjectCopyError("/source_f0b66cdbe64faec7c690dad0", '[avg] 研究/宣传 consumer 不属于 runtime 必需闭包')
   const audio = ['bgm','ambience','sfx','voice'].includes(slot)
-  if ((fallback === 'silence' && !audio) || (fallback === 'text' && audio)) throw new Error('[avg] consumer fallback 与用途不符')
+  if ((fallback === 'silence' && !audio) || (fallback === 'text' && audio)) throw new SfProjectCopyError("/source_1ccfe9945546aea83e3d783b", '[avg] consumer fallback 与用途不符')
   return { consumerKey: avgKey(row.consumerKey, 'consumerKey'), domain, slot, subjectKey: avgKey(row.subjectKey, 'subjectKey'),
     sceneKey, lineKey, required, fallback }
 }
 export function parseAvgMediaBindingV1(value: unknown): AvgMediaBindingV1 {
-  const row = avgRecord(avgProtocolBody(value), ['schema','version','bindingKey','requirement','family','consumer','locale','visibility','layout','asset','voice'], 'media binding')
-  if (row.schema !== 'storyforge.avg.media-binding' || row.version !== 1) throw new Error('[avg] binding schema/version 无效')
+  const row = avgRecord(avgProtocolBody(value), ['schema','version','bindingKey','requirement','family','consumer','locale','visibility','layout','asset','voice'], new SfForwardedCopy("/source_f353db098ca59fbb61083db5",'media binding'))
+  if (row.schema !== 'storyforge.avg.media-binding' || row.version !== 1) throw new SfProjectCopyError("/source_fff1c74ca58a2abe95ca152a", '[avg] binding schema/version 无效')
   const requirement = avgRecord(row.requirement, ['key','revision','contentHash'], 'requirement')
   const family = avgRecord(row.family, ['subjectKey','familyKey','variantKey','revision'], 'family')
   const visibility = avgRecord(row.visibility, ['requiredFactKeys','stateKey'], 'visibility')
@@ -94,12 +96,12 @@ export function parseAvgMediaBindingV1(value: unknown): AvgMediaBindingV1 {
   const asset = avgRecord(row.asset, ['key','blobHash','mimeType','adoptionRevision','processingRevision','inputHashes'], 'asset')
   const consumer = parseAvgConsumerV1(row.consumer)
   const subjectKey = avgKey(family.subjectKey, 'subjectKey')
-  if (consumer.subjectKey !== subjectKey) throw new Error('[avg] binding 主体与 consumer 不一致')
+  if (consumer.subjectKey !== subjectKey) throw new SfProjectCopyError("/source_359fbc23487d1efcb669896e", '[avg] binding 主体与 consumer 不一致')
   const mimeType = avgText(asset.mimeType, 'mimeType', 100)
   const audio = ['bgm','ambience','sfx','voice'].includes(consumer.slot)
-  if (!(audio ? ['audio/mpeg','audio/wav','audio/ogg','audio/mp4'] : ['image/png','image/jpeg','image/webp']).includes(mimeType)) throw new Error('[avg] binding MIME 与 consumer 用途不符')
+  if (!(audio ? ['audio/mpeg','audio/wav','audio/ogg','audio/mp4'] : ['image/png','image/jpeg','image/webp']).includes(mimeType)) throw new SfProjectCopyError("/source_2a2d1924e522bc2205e1b554", '[avg] binding MIME 与 consumer 用途不符')
   const rawVoice = row.voice === null ? null : avgRecord(row.voice, ['textHash','performanceHash','durationMs'], 'voice')
-  if ((consumer.domain === 'dialogue' && consumer.slot === 'voice') !== (rawVoice !== null)) throw new Error('[avg] voice binding 必须有准确文本/演法/实际时长')
+  if ((consumer.domain === 'dialogue' && consumer.slot === 'voice') !== (rawVoice !== null)) throw new SfProjectCopyError("/source_a96d3d4dba9def89ceea43b0", '[avg] voice binding 必须有准确文本/演法/实际时长')
   return { schema: 'storyforge.avg.media-binding', version: 1, bindingKey: avgKey(row.bindingKey, 'bindingKey'),
     requirement: { key: avgKey(requirement.key, 'requirementKey'), revision: avgNumber(requirement.revision, 'requirementRevision', 1, 1_000_000), contentHash: avgHash(requirement.contentHash, 'requirementHash') },
     family: { subjectKey, familyKey: avgKey(family.familyKey, 'familyKey'), variantKey: avgKey(family.variantKey, 'variantKey'), revision: avgNumber(family.revision, 'familyRevision', 1, 1_000_000) },
@@ -113,25 +115,25 @@ export function parseAvgMediaBindingV1(value: unknown): AvgMediaBindingV1 {
 }
 export function parseAvgPresentationContentV2(value: unknown): AvgPresentationContentV2 {
   const row = avgRecord(value, ['schema','version','aspectRatio','consumers','cues'], 'presentation V2')
-  if (row.schema !== 'storyforge.avg.presentation' || row.version !== 2) throw new Error('[avg] presentation schema/version 无效')
+  if (row.schema !== 'storyforge.avg.presentation' || row.version !== 2) throw new SfProjectCopyError("/source_7e7386b7ab73775eeeb44556", '[avg] presentation schema/version 无效')
   const consumers = avgUnique(avgList(row.consumers, 'consumers', parseAvgConsumerV1, 10_000), value => value.consumerKey, 'consumers')
-  avgUnique(consumers, value => [value.domain,value.slot,value.subjectKey,value.sceneKey,value.lineKey].join('\u0000'), 'consumer targets')
-  if (consumers.some(value => ['marketing','reference'].includes(value.domain))) throw new Error('[avg] 研究/宣传 consumer 禁止进入 runtime presentation')
+  avgUnique(consumers, value => [value.domain,value.slot,value.subjectKey,value.sceneKey,value.lineKey].join('\u0000'), new SfForwardedCopy("/source_16aa141bf5c34ecb3029e204",'consumer targets'))
+  if (consumers.some(value => ['marketing','reference'].includes(value.domain))) throw new SfProjectCopyError("/source_e06ace4c2fda10de7d776345", '[avg] 研究/宣传 consumer 禁止进入 runtime presentation')
   return { schema: 'storyforge.avg.presentation', version: 2, aspectRatio: avgEnum(row.aspectRatio, ['16:9','4:3'] as const, 'aspectRatio'), consumers, cues: empty(row.cues, 'cues') }
 }
 export function parseAvgRuntimeModuleV1(value: unknown): AvgRuntimeModuleV1 {
   const raw = avgProtocolBody(value)
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)
     || (raw as Record<string, unknown>).schema !== 'storyforge.avg.runtime-module'
-    || (raw as Record<string, unknown>).version !== 1) throw new Error('[avg] 未登记模块 schema/version')
-  const row = avgRecord(raw, ['schema','version','storyMode','capabilities','subjects','lines','stateDefinitions','actions','transitions','presentation','mediaBindings','progressPolicy','assistPolicy'], 'runtime module')
-  if (row.schema !== 'storyforge.avg.runtime-module' || row.version !== 1) throw new Error('[avg] 未登记模块 schema/version')
+    || (raw as Record<string, unknown>).version !== 1) throw new SfProjectCopyError("/source_5e0fae1f58133dd6b3c41df2", '[avg] 未登记模块 schema/version')
+  const row = avgRecord(raw, ['schema','version','storyMode','capabilities','subjects','lines','stateDefinitions','actions','transitions','presentation','mediaBindings','progressPolicy','assistPolicy'], new SfForwardedCopy("/source_b8b2f9237f62008329f202d8",'runtime module'))
+  if (row.schema !== 'storyforge.avg.runtime-module' || row.version !== 1) throw new SfProjectCopyError("/source_5e0fae1f58133dd6b3c41df2", '[avg] 未登记模块 schema/version')
   const capabilities = avgList(row.capabilities, 'capabilities', value => {
     const cap = avgRecord(value, ['name','version','dependsOn'], 'capability')
-    if (cap.name !== 'narrative' || cap.version !== 1) throw new Error('[avg] capability 尚未就绪')
+    if (cap.name !== 'narrative' || cap.version !== 1) throw new SfProjectCopyError("/source_9b930822fbc99d6229ab4d60", '[avg] capability 尚未就绪')
     return { name: 'narrative' as const, version: 1 as const, dependsOn: empty(cap.dependsOn, 'dependsOn') }
   }, 1)
-  if (capabilities.length !== 1) throw new Error('[avg] 缺少 narrative capability')
+  if (capabilities.length !== 1) throw new SfProjectCopyError("/source_2a5838427d722b213d671939", '[avg] 缺少 narrative capability')
   const subjects = avgUnique(avgList(row.subjects, 'subjects', value => {
     const subject = avgRecord(value, ['key','kind','displayName'], 'subject')
     return { key: avgKey(subject.key, 'subjectKey'), kind: avgEnum(subject.kind, ['character','location','item'] as const, 'subject.kind'), displayName: avgText(subject.displayName, 'displayName', 200) }
@@ -144,19 +146,19 @@ export function parseAvgRuntimeModuleV1(value: unknown): AvgRuntimeModuleV1 {
   const subjectsByKey = new Map(subjects.map(subject => [subject.key, subject]))
   const linesByKey = new Map(lines.map(line => [line.lineKey, line]))
   const sceneKeys = new Set(lines.map(line => line.sceneKey))
-  for (const line of lines) if (line.speakerKey && subjectsByKey.get(line.speakerKey)?.kind !== 'character') throw new Error('[avg] line speaker 不在 character 目录')
+  for (const line of lines) if (line.speakerKey && subjectsByKey.get(line.speakerKey)?.kind !== 'character') throw new SfProjectCopyError("/source_0de71c590a58563e987b627e", '[avg] line speaker 不在 character 目录')
   const presentation = parseAvgPresentationContentV2(row.presentation)
   for (const consumer of presentation.consumers) {
     const subject = subjectsByKey.get(consumer.subjectKey)
-    if (!subject) throw new Error('[avg] consumer 主体不存在')
+    if (!subject) throw new SfProjectCopyError("/source_57c17d36efb906177d430c01", '[avg] consumer 主体不存在')
     const expectedKind = ['inventory','evidence'].includes(consumer.domain) ? 'item'
       : consumer.domain === 'dialogue' || consumer.slot === 'actor' ? 'character'
       : consumer.slot === 'background' ? 'location' : null
-    if (expectedKind && subject.kind !== expectedKind) throw new Error('[avg] consumer 主体类型与用途不符')
-    if (consumer.sceneKey && !sceneKeys.has(consumer.sceneKey)) throw new Error('[avg] consumer 场景不存在')
+    if (expectedKind && subject.kind !== expectedKind) throw new SfProjectCopyError("/source_855a4aabe016883a201b2f5b", '[avg] consumer 主体类型与用途不符')
+    if (consumer.sceneKey && !sceneKeys.has(consumer.sceneKey)) throw new SfProjectCopyError("/source_f99a28e984f63c3e9cb3a068", '[avg] consumer 场景不存在')
     const line = consumer.lineKey ? linesByKey.get(consumer.lineKey) : null
     if (consumer.lineKey && (!line || line.sceneKey !== consumer.sceneKey
-      || line.speakerKey !== consumer.subjectKey)) throw new Error('[avg] dialogue consumer 与 line/speaker 不一致')
+      || line.speakerKey !== consumer.subjectKey)) throw new SfProjectCopyError("/source_ee32360f208015d7ae66d820", '[avg] dialogue consumer 与 line/speaker 不一致')
   }
   return { schema: 'storyforge.avg.runtime-module', version: 1, storyMode: avgEnum(row.storyMode, ['linear','branching'] as const, 'storyMode'), capabilities, subjects, lines,
     stateDefinitions: empty(row.stateDefinitions, 'stateDefinitions'), actions: empty(row.actions, 'actions'), transitions: empty(row.transitions, 'transitions'),

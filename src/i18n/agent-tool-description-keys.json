@@ -1,0 +1,476 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "sourceHash": "0d57703695c2190e63463569d8e81f21903922b81e1f29d40232a9165661d937",
+      "key": "/source_9a7e29501c1c2324194e5356",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 32106,
+          "end": 32128
+        },
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 33377,
+          "end": 33399
+        }
+      ]
+    },
+    {
+      "sourceHash": "0e86e32899b4cd216c2fcb75f8800ee1ce5f56a307ac672af09eb352f01a1dd4",
+      "key": "/source_25fa393e8b9d73b77455ea9e",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 31929,
+          "end": 31939
+        },
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 32658,
+          "end": 32668
+        }
+      ]
+    },
+    {
+      "sourceHash": "11e57f68a9b5894592efc77a2cd2145c6a842c0cc4805699f6c4bd39e3938f06",
+      "key": "/source_26e28f7d73078f1384661e2a",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 5116,
+          "end": 5135
+        }
+      ]
+    },
+    {
+      "sourceHash": "1662dc1d47512770e2d210075be96c6f8850ead37c005b0c6046a3b4079a9ca5",
+      "key": "/source_7b22d91990aff8f00b2c996e",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 3828,
+          "end": 3859
+        }
+      ]
+    },
+    {
+      "sourceHash": "2273fd20ec1d5c123c0de725c067db1b8c0109741218f1a40d22678c257af665",
+      "key": "/source_14646a9bf88bc25f88f97156",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 4433,
+          "end": 4467
+        }
+      ]
+    },
+    {
+      "sourceHash": "230664e4d5372f3456af6c2cf4391904aa8bb056190720efb3490ef06f399285",
+      "key": "/source_5e53fa77fec0ceaaabeac8f4",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 3311,
+          "end": 3322
+        }
+      ]
+    },
+    {
+      "sourceHash": "241b4dc0fe6e374691e0991cbeea94618d7201dddf596ed8b34c781a12cc4030",
+      "key": "/source_8eefdd322ae575de5153a085",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 31383,
+          "end": 31490
+        }
+      ]
+    },
+    {
+      "sourceHash": "30f67f4a96209b1c2f28faa046dff6b81f9e4ee067dc29a5fe70a545da9820b9",
+      "key": "/source_c00a21fdf78473a4494d9f68",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 6844,
+          "end": 6851
+        }
+      ]
+    },
+    {
+      "sourceHash": "39c591b3a8ef5edaf35d0965e56dc37b8cf38a2f6d28b950c99b161115b35e62",
+      "key": "/source_4eff8643c9840120103f0a4c",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 5739,
+          "end": 5768
+        }
+      ]
+    },
+    {
+      "sourceHash": "3edacda1df3c3e78a1488356f895cf82b44cd1e13efcdf8281f43df637201ab8",
+      "key": "/source_68636bcc25c1be7d136ba597",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 2807,
+          "end": 2819
+        }
+      ]
+    },
+    {
+      "sourceHash": "43869894db98331d0b83e142484e8b29f1178d68ff07a32cf566f4e03294b56f",
+      "key": "/source_a15abbeeb8a244589ed03b75",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 1580,
+          "end": 1587
+        }
+      ]
+    },
+    {
+      "sourceHash": "45e537ce066a3ab027f1616e1014457e5fc8cb5e81e6769fa2155dac0227c90f",
+      "key": "/source_ee3f3e6ad3ae28a93962768d",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 7004,
+          "end": 7015
+        }
+      ]
+    },
+    {
+      "sourceHash": "5b01ea4dadbda560af1e10ce260eca349f2aa7cf879474f23b676ebb31204cde",
+      "key": "/source_3cd86381851ddcaa5b68b5dc",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 2424,
+          "end": 2447
+        }
+      ]
+    },
+    {
+      "sourceHash": "5be0c4a72f59f9170b40057647523e10dc8053bf2482e7959752639d6e4b88ad",
+      "key": "/source_39061962e7d67aff4b7d1db2",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 4208,
+          "end": 4220
+        },
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 4865,
+          "end": 4877
+        }
+      ]
+    },
+    {
+      "sourceHash": "5f0f0591a3979a160ef5891a10b13a801273be20a05e1b3b633c73c1f862c6f3",
+      "key": "/source_8467e9946113797be46944ab",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 4718,
+          "end": 4740
+        }
+      ]
+    },
+    {
+      "sourceHash": "639fe0739c6ba7f18133fcd25a6e0079262c3284b75964ef984d80404f436a0f",
+      "key": "/source_48197a8f5d7f57bcc5812036",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 5326,
+          "end": 5355
+        }
+      ]
+    },
+    {
+      "sourceHash": "65ed080ea80ad5420977762ebd3cbcf84ddceeb3d5219c5781befadd605a6ea3",
+      "key": "/source_26e930d4fd146c339926527b",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 6927,
+          "end": 6935
+        }
+      ]
+    },
+    {
+      "sourceHash": "6b2d534323107fba0f01ece7d8f46679848cbcbd17b9cf575747e308d1770c24",
+      "key": "/source_6bfd9bae9fe17e376cad6d38",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 6227,
+          "end": 6257
+        }
+      ]
+    },
+    {
+      "sourceHash": "707309988370355b4137b71138b339bda7992bfa7bb8913c18176c994614feb2",
+      "key": "/source_3ad604152f5efd2dba63f55f",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 32026,
+          "end": 32038
+        },
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 33297,
+          "end": 33309
+        }
+      ]
+    },
+    {
+      "sourceHash": "733575bc7c85b0bd735d4e0ae955fdc1496a7dcdbef68c16d22419a7cadad898",
+      "key": "/source_0655cb0f396153be4d0337ed",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 32533,
+          "end": 32549
+        }
+      ]
+    },
+    {
+      "sourceHash": "7c88eff849f991aacb44f75036b9c9fc9c8d3892075c25fb5464483ea7fa7382",
+      "key": "/source_9c3c690f1e0df2d17cb3265e",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 1506,
+          "end": 1515
+        }
+      ]
+    },
+    {
+      "sourceHash": "801850fa19bd6f3d2e050acc62fa2c4a798d28650dcc098e82f45cdc0a7c98f7",
+      "key": "/source_285e4e28d9b175a67f495a93",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 3624,
+          "end": 3648
+        }
+      ]
+    },
+    {
+      "sourceHash": "808bbb91be7bdf56ca193b2f5774fc735cb9d2a56b41ab2e31ceed31d5600bd6",
+      "key": "/source_3a6e428b368fb0ca73e64f9a",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 1942,
+          "end": 1965
+        }
+      ]
+    },
+    {
+      "sourceHash": "899821ab19d039520d9543e3ea33a71422d423d24d801c37429749c2641281b1",
+      "key": "/source_aea29cd25739cd8c39664188",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 34492,
+          "end": 34537
+        }
+      ]
+    },
+    {
+      "sourceHash": "8c18d513fadbdca152d4f59dd42f5b9577c6e7a317cc5a1a7b6e3c3a7481fd3f",
+      "key": "/source_170765bb784b66cbf4705b02",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 31699,
+          "end": 31744
+        }
+      ]
+    },
+    {
+      "sourceHash": "8f9ab9c50595b1af2eba9a6bd55528598fe3f8476f229312154a0e9b25352c80",
+      "key": "/source_851903ee2a417a7592b2c934",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 2647,
+          "end": 2678
+        }
+      ]
+    },
+    {
+      "sourceHash": "96f25f8c59c0f3b5d4987de426234a81cb0b8d6a75d9ee735bfcff390d7d3d71",
+      "key": "/source_fe5793dcd08569338d4c0a86",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 33638,
+          "end": 33709
+        }
+      ]
+    },
+    {
+      "sourceHash": "a483e35f4420e3cda6cd1adb8665d3d0e211b56e21d014a6f4b542154bc7a003",
+      "key": "/source_001fe43e8a4295e2213003cb",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 5488,
+          "end": 5512
+        }
+      ]
+    },
+    {
+      "sourceHash": "a50628e0f65f49d10ef7f6f745ff05e8215aa61565558dc237f3209c78b26c90",
+      "key": "/source_ec8b06bf0ee1362a313a0110",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 4058,
+          "end": 4083
+        }
+      ]
+    },
+    {
+      "sourceHash": "a8e533727163c12ca82de722083d2bbb21b853b1ebccfb0b76dba327015e59c2",
+      "key": "/source_580949924667546bc55ad873",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 1432,
+          "end": 1439
+        }
+      ]
+    },
+    {
+      "sourceHash": "b377d79e160af58eaca857a6e9b1b5f3fdd19b88846da93fcdc0f2425be8f174",
+      "key": "/source_217e9c4567fa8c7223d3573d",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 32749,
+          "end": 32784
+        }
+      ]
+    },
+    {
+      "sourceHash": "b84922cae4599cc1355bea3258582a87d3fe910e9c2b9838974614e99457ada2",
+      "key": "/source_1d91aed668cd21c47b43b310",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 2169,
+          "end": 2195
+        }
+      ]
+    },
+    {
+      "sourceHash": "bec542105e32cdc58d5d801db6abf37565803291d4563d2b6766174a2f3d1308",
+      "key": "/source_df078dae0da29eb882696572",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 5861,
+          "end": 5887
+        }
+      ]
+    },
+    {
+      "sourceHash": "d93aab6d8687ff905e0740eb53bb043c059165f5576d898b37bcee5496017bcb",
+      "key": "/source_a0a97e0d873ef4d1a67462a3",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 6659,
+          "end": 6706
+        }
+      ]
+    },
+    {
+      "sourceHash": "d9f662367c8b552baed64162bf4a32440d8d9901d79941721660ad838879bd64",
+      "key": "/source_7ea7e6506bff0e391ac3c3fb",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 3170,
+          "end": 3186
+        }
+      ]
+    },
+    {
+      "sourceHash": "dac337296f57a99147eec30726d92bb6cdd529ef1e9dd90cd3fd3ec19540955d",
+      "key": "/source_95cc8b3655b7fbdb772b5ef5",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 1732,
+          "end": 1764
+        }
+      ]
+    },
+    {
+      "sourceHash": "defb8508e7176563e1a53df4eba4695cfbee62f220e711596160d6f254ff9841",
+      "key": "/source_c96e0c01acdb872865eecd47",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 6379,
+          "end": 6394
+        }
+      ]
+    },
+    {
+      "sourceHash": "e48b0e7eb30da4cdbe3088b1607fe985c6d18d329d1b384001e16fce0f27b242",
+      "key": "/source_0c655c7178691b9cd5e00914",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 34258,
+          "end": 34331
+        }
+      ]
+    },
+    {
+      "sourceHash": "eaa64695c2cdff413a97b2b9e1d15fe5fc973e1a274185da7f6f37e9d1cc32fc",
+      "key": "/source_926e986efb1de999eeb1a4b7",
+      "origins": [
+        {
+          "file": "src/lib/agent/tool-registry.ts",
+          "start": 2886,
+          "end": 2896
+        }
+      ]
+    },
+    {
+      "sourceHash": "ef0e98e4c9e70c1327d1d3466c240fd424fea76f36a0c0544977ded189966997",
+      "key": "/source_9f8add34ecd65f188514999a",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 32867,
+          "end": 32905
+        }
+      ]
+    },
+    {
+      "sourceHash": "f81e5bc145156d4894968cac54722e3e29a0d92a0c608d4fe66514bd945409c6",
+      "key": "/source_dd6c2c6547dfb5be0fd30895",
+      "origins": [
+        {
+          "file": "src/lib/agent/context-gateway-tools.ts",
+          "start": 32334,
+          "end": 32377
+        }
+      ]
+    }
+  ]
+}

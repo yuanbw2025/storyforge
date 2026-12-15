@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductProductionBriefV3,
   TextOpenWorldCreatorProductionEstimateV1,
@@ -25,7 +26,7 @@ export const TEXT_OPEN_WORLD_PRODUCTION_RESOURCE_PROFILES_V1 = Object.freeze({
 
 export function textOpenWorldProductionResourceProfileV1(profile: TextOpenWorldProductionBudgetProfileV1) {
   if (!Object.prototype.hasOwnProperty.call(TEXT_OPEN_WORLD_PRODUCTION_RESOURCE_PROFILES_V1, profile)) {
-    throw new Error('[text-open-world-production-budget] 未登记的生产预算档位')
+    throw new SfProjectCopyError("/source_4ddda5b16f61e64190dc7e19", '[text-open-world-production-budget] 未登记的生产预算档位')
   }
   return { ...TEXT_OPEN_WORLD_PRODUCTION_RESOURCE_PROFILES_V1[profile] }
 }
@@ -35,7 +36,7 @@ export function textOpenWorldProductionEstimateProfileV1(
 ): TextOpenWorldProductionBudgetProfileV1 {
   if (estimate.version === 1) return 'standard-v1'
   if (estimate.version === 2 && estimate.resourceProfile === 'bounded-repair-v1') return estimate.resourceProfile
-  throw new Error('[text-open-world-production-budget] 生产预算版本或档位无效')
+  throw new SfProjectCopyError("/source_4b94729ab01bee96bc34d75b", '[text-open-world-production-budget] 生产预算版本或档位无效')
 }
 
 /** A formal execution Brief must carry every ceiling from the explicitly

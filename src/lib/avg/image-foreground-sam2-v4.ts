@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   AVG_FOREGROUND_SAM2_CHECKPOINT_SHA256_V4, AVG_FOREGROUND_SAM2_MATTING_ID_V4,
   AVG_FOREGROUND_SAM2_MATTING_METHOD_V4, AVG_FOREGROUND_SAM2_MODEL_REVISION_V4,
@@ -14,13 +16,13 @@ export const AVG_FOREGROUND_SAM2_PREFLIGHT_TIMEOUT_MS_V4 = AVG_SAM2_PREFLIGHT_TI
 
 export function assertAvgSam2ForegroundCapabilityV4(value: unknown) {
   const r = avgRecord(value, ['schema', 'version', 'ready', 'algorithm', 'model', 'modelRevision', 'checkpointSha256',
-    'codeRevision', 'device', 'storage', 'networkInference', 'mattingMethod'], 'SAM 2 local capability')
+    'codeRevision', 'device', 'storage', 'networkInference', 'mattingMethod'], new SfForwardedCopy("/source_b9ed7509d1780534d7dd1181",'SAM 2 local capability'))
   if (r.schema !== 'storyforge.avg.local-foreground-capability' || r.version !== 1 || r.ready !== true
     || r.algorithm !== AVG_FOREGROUND_SAM2_MATTING_ID_V4 || r.model !== 'sam2.1-hiera-tiny'
     || r.modelRevision !== AVG_FOREGROUND_SAM2_MODEL_REVISION_V4 || r.checkpointSha256 !== AVG_FOREGROUND_SAM2_CHECKPOINT_SHA256_V4
     || r.codeRevision !== AVG_FOREGROUND_SAM2_MODEL_REVISION_V4 || r.storage !== 'none' || r.networkInference !== false
     || r.mattingMethod !== AVG_FOREGROUND_SAM2_MATTING_METHOD_V4) {
-    throw new Error('[avg-foreground-sam2] 本机服务能力与冻结模型配方不一致')
+    throw new SfProjectCopyError("/source_5f1edd3364c46a9f5f41bac5", '[avg-foreground-sam2] 本机服务能力与冻结模型配方不一致')
   }
   return { device: avgEnum(r.device, ['cpu', 'mps', 'mps+cpu-fallback'] as const, 'sam2.device') }
 }
@@ -80,7 +82,7 @@ export function parseAvgSam2ForegroundHeadersV4(headers: Headers, input: {
     || values.promptStrategy !== policy.promptStrategy || values.mattingMethod !== policy.mattingMethod
     || values.width !== String(input.width) || values.height !== String(input.height)
     || values.device !== 'cpu' && values.device !== 'mps' && values.device !== 'mps+cpu-fallback') {
-    throw new Error('[avg-foreground-sam2] 本地服务返回的来源、模型、策略或尺寸与冻结配方不一致')
+    throw new SfProjectCopyError("/source_b4ef760dc4761577d25716fe", '[avg-foreground-sam2] 本地服务返回的来源、模型、策略或尺寸与冻结配方不一致')
   }
   const modelScore = readAvgSam2RatioHeader(values.modelScore, 'sam2.modelScore', 0, 1)
   const maskCoverage = readAvgSam2RatioHeader(values.maskCoverage, 'sam2.maskCoverage', 0.001, 0.999)
@@ -114,26 +116,26 @@ export function parseAvgForegroundSam2ObservationV4(value: unknown): AvgForegrou
     'promptSha256', 'modelScore', 'maskCoverage', 'alphaCoverage', 'mattingMethod', 'device', 'clearedPixelCount',
     'translucentPixelCount', 'opaquePixelCount', 'width', 'height', 'policyHash', 'sourcePixelHash', 'alphaPlaneHash', 'cutoutPixelHash',
     'serviceCutoutPixelHash', 'resultPngSha256']
-  const r = avgRecord(value, keys, 'SAM 2 foreground processing observation')
+  const r = avgRecord(value, keys, new SfForwardedCopy("/source_eb1c646df9801802f3f73cd8",'SAM 2 foreground processing observation'))
   if (r.version !== 4 || r.algorithm !== AVG_FOREGROUND_SAM2_MATTING_ID_V4 || r.modelId !== 'sam2.1-hiera-tiny'
     || r.modelRevision !== AVG_FOREGROUND_SAM2_MODEL_REVISION_V4 || r.codeRevision !== AVG_FOREGROUND_SAM2_MODEL_REVISION_V4
     || r.checkpointSha256 !== AVG_FOREGROUND_SAM2_CHECKPOINT_SHA256_V4
     || r.promptStrategy !== AVG_FOREGROUND_SAM2_PROMPT_STRATEGY_V4 || r.mattingMethod !== AVG_FOREGROUND_SAM2_MATTING_METHOD_V4) {
-    throw new Error('[avg-foreground-sam2] 前景观察未使用登记的模型、代码与 alpha 策略')
+    throw new SfProjectCopyError("/source_e1bcb0e89166a8f13e45c42b", '[avg-foreground-sam2] 前景观察未使用登记的模型、代码与 alpha 策略')
   }
   const width = avgNumber(r.width, 'sam2.width', 2, 10000), height = avgNumber(r.height, 'sam2.height', 2, 10000)
   const pixels = width * height
   const clearedPixelCount = avgNumber(r.clearedPixelCount, 'sam2.clearedPixelCount', 1, pixels)
   const translucentPixelCount = avgNumber(r.translucentPixelCount, 'sam2.translucentPixelCount', 0, pixels)
   const opaquePixelCount = avgNumber(r.opaquePixelCount, 'sam2.opaquePixelCount', 1, pixels)
-  if (clearedPixelCount + translucentPixelCount + opaquePixelCount !== pixels) throw new Error('[avg-foreground-sam2] alpha 像素计数未覆盖原图')
+  if (clearedPixelCount + translucentPixelCount + opaquePixelCount !== pixels) throw new SfProjectCopyError("/source_b9c651ad06c8ae4a3ecfce51", '[avg-foreground-sam2] alpha 像素计数未覆盖原图')
   return { version: 4, algorithm: AVG_FOREGROUND_SAM2_MATTING_ID_V4, modelId: 'sam2.1-hiera-tiny',
     modelRevision: AVG_FOREGROUND_SAM2_MODEL_REVISION_V4, checkpointSha256: AVG_FOREGROUND_SAM2_CHECKPOINT_SHA256_V4,
     codeRevision: AVG_FOREGROUND_SAM2_MODEL_REVISION_V4, promptStrategy: AVG_FOREGROUND_SAM2_PROMPT_STRATEGY_V4,
     promptSha256: avgHash(r.promptSha256, 'sam2.promptSha256'), modelScore: avgNumber(r.modelScore, 'sam2.modelScore', 0, 1, false),
     maskCoverage: avgNumber(r.maskCoverage, 'sam2.maskCoverage', 0.001, 0.999, false), alphaCoverage: avgNumber(r.alphaCoverage, 'sam2.alphaCoverage', 0, 1, false),
     mattingMethod: AVG_FOREGROUND_SAM2_MATTING_METHOD_V4,
-    device: r.device === 'cpu' ? 'cpu' : r.device === 'mps' ? 'mps' : r.device === 'mps+cpu-fallback' ? 'mps+cpu-fallback' : (() => { throw new Error('[avg-foreground-sam2] 推理设备无效') })(),
+    device: r.device === 'cpu' ? 'cpu' : r.device === 'mps' ? 'mps' : r.device === 'mps+cpu-fallback' ? 'mps+cpu-fallback' : (() => { throw new SfProjectCopyError("/source_9ef74129a32cafae9993ca51", '[avg-foreground-sam2] 推理设备无效') })(),
     clearedPixelCount, translucentPixelCount, opaquePixelCount, width, height, policyHash: avgHash(r.policyHash, 'sam2.policyHash'),
     sourcePixelHash: avgHash(r.sourcePixelHash, 'sam2.sourcePixelHash'), alphaPlaneHash: avgHash(r.alphaPlaneHash, 'sam2.alphaPlaneHash'),
     cutoutPixelHash: avgHash(r.cutoutPixelHash, 'sam2.cutoutPixelHash'), serviceCutoutPixelHash: avgHash(r.serviceCutoutPixelHash, 'sam2.serviceCutoutPixelHash'),

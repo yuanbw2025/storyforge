@@ -15,6 +15,8 @@ import { db } from '../../src/lib/db/schema'
 import type { AIConfigPreset, Project } from '../../src/lib/types'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import { putCurrentWorkspaceFixtureV1 } from '../helpers/current-workspace'
+import { parsePromptExecutionOptionsV1, resolvePromptExecutionInstructionLocaleV1, verifyPromptExecutionOptionsV1 } from '../../src/lib/agent/prompt-execution'
+import { captureProseInstructionLanguageV1 } from '../../src/i18n/prose-authoring'
 
 const project: Project = {
   id: 73001,
@@ -263,6 +265,9 @@ describe('AGENT-2 · 主 Agent 编排与持久会话', () => {
     }, {
       complete,
     })
+    const frozen = parsePromptExecutionOptionsV1(plan.tasks[0].promptExecution, 'outline.volume')
+    await verifyPromptExecutionOptionsV1(frozen)
+    expect(resolvePromptExecutionInstructionLocaleV1(frozen)).toBe('zh-CN')
     expect(plan.tasks).toEqual([
       {
         id: 'outline-1',
@@ -270,6 +275,7 @@ describe('AGENT-2 · 主 Agent 编排与持久会话', () => {
         skillId: 'outline.volumes',
         instruction: '规划两卷卷纲',
         dependsOn: [],
+        promptExecution: frozen,
       },
     ])
     expect(plan.workflow).toEqual({
@@ -289,6 +295,9 @@ describe('AGENT-2 · 主 Agent 编排与持久会话', () => {
     }, {
       complete,
     })
+    const frozen = parsePromptExecutionOptionsV1(plan.tasks[0].promptExecution, 'outline.volume')
+    await verifyPromptExecutionOptionsV1(frozen)
+    expect(resolvePromptExecutionInstructionLocaleV1(frozen)).toBe('zh-CN')
     expect(plan.tasks).toEqual([
       {
         id: 'outline-1',
@@ -296,6 +305,7 @@ describe('AGENT-2 · 主 Agent 编排与持久会话', () => {
         skillId: 'outline.volumes',
         instruction: '基于已有世界观，用浮空城和守灯人规划两卷卷纲，每卷要有角色变化',
         dependsOn: [],
+        promptExecution: frozen,
       },
     ])
     expect(complete).not.toHaveBeenCalled()
@@ -317,6 +327,7 @@ describe('AGENT-2 · 主 Agent 编排与持久会话', () => {
         skillId: 'prose.continue',
         instruction: '根据已有章纲和世界观，续写第一章正文，保持主角性格',
         dependsOn: [],
+        proseInstructionLanguage: await captureProseInstructionLanguageV1('zh-CN'),
       },
     ])
     expect(complete).not.toHaveBeenCalled()

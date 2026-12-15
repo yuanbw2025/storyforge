@@ -1,3 +1,9 @@
+import { formatProjectCopyText as formatConstitutionText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { constitutionSourceLabels } from '../../i18n/constitution-source-labels'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { CONSTITUTION_CONTEXT_LABEL_KEYS, translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { db } from '../db/schema'
 import type { Table, Transaction } from 'dexie'
 import { canonicalStringify } from '../agent/run/hash'
@@ -117,21 +123,21 @@ export function checkSettingAssertionClashes(
     .map(confirmed => ({ candidate, confirmed }))
 }
 
-export function canonAssertionContextRows(facts: readonly TemporalFact[]) {
-  const heading = '【世界宪法（作者已确认，生成内容不得与之矛盾）】'
+export function canonAssertionContextRows(facts: readonly TemporalFact[], t: RegisteredContextTranslator = translateRegisteredContextSource) {
+  const heading = t('canonHeading')
   const rows = facts.filter(fact =>
     fact.status === 'confirmed'
     && isConstitutionPredicate(fact.predicate)
     && fact.sourceFingerprint != null,
   ).slice(0, 80).map(fact => ({
     fact,
-    text: `- ${fact.subjectName}｜${getFactPredicate(fact.predicate)?.label ?? fact.predicate}：${fact.value}`,
+    text: t('canonRow', { subject: fact.subjectName, predicate: CONSTITUTION_CONTEXT_LABEL_KEYS[fact.predicate] ? t(CONSTITUTION_CONTEXT_LABEL_KEYS[fact.predicate]!) : getFactPredicate(fact.predicate)?.label ?? fact.predicate, value: fact.value }),
   }))
   return { heading, rows }
 }
 
-export function formatCanonAssertionsContext(facts: readonly TemporalFact[]): string {
-  const { heading, rows } = canonAssertionContextRows(facts)
+export function formatCanonAssertionsContext(facts: readonly TemporalFact[], t: RegisteredContextTranslator = translateRegisteredContextSource): string {
+  const { heading, rows } = canonAssertionContextRows(facts, t)
   return rows.length ? [heading, ...rows.map(row => row.text)].join('\n') : ''
 }
 
@@ -157,7 +163,9 @@ export async function listSettingAssertionSources(
   projectId: number,
   worldGroupId?: number | null,
   suppliedScope?: WorkspaceScope,
+  locale?: LangCode,
 ): Promise<SettingAssertionSource[]> {
+  const nativeLabels = locale === undefined ? undefined : constitutionSourceLabels(locale)
   const scope = suppliedScope ?? await resolveReadScopeLike(projectId)
   const [worldviews, powerSystems, cultivationSystems, storyCores, characters] = await Promise.all([
     readOwnedRows<any>(scope, 'worldviews', { owner: 'world' }),
@@ -188,12 +196,15 @@ export async function listSettingAssertionSources(
       for (const fieldSpec of tableSpec.fields) {
         const text = stableText(record[fieldSpec.field])
         if (!text) continue
+        const nativeSpec = nativeLabels?.[tableSpec.table]
+        const nativeField = nativeSpec?.fields[fieldSpec.field]
+        if (nativeLabels && (!nativeSpec || !nativeField)) throw new Error('I18N_CONSTITUTION_SOURCE_FIELD_MISSING')
         sources.push({
           sourceKey: `${tableSpec.table}:${recordId}:${fieldSpec.field}`,
           table: tableSpec.table,
           recordId,
           field: fieldSpec.field,
-          label: `${tableSpec.label} · ${fieldSpec.label}`,
+          label: nativeLabels ? `${nativeSpec!.label} · ${nativeField!}` : `${tableSpec.label} · ${fieldSpec.label}`,
           text,
           worldGroupId: recordWorld ?? worldGroupId ?? null,
           characterId: tableSpec.table === 'characters' ? recordId : null,
@@ -208,6 +219,7 @@ export async function listSettingAssertionSources(
 
 export async function listSettingAssertionSubjects(
   scope: WorkspaceScope,
+  locale?: LangCode,
 ): Promise<SettingAssertionSubjects> {
   const [worldGroups, characters] = await Promise.all([
     readOwnedRows<any>(scope, 'worldGroups', { owner: 'world' }),
@@ -218,7 +230,7 @@ export async function listSettingAssertionSubjects(
     .sort((left, right) => (left.order ?? 0) - (right.order ?? 0) || left.id - right.id)
     .map(item => ({ id: Number(item.id), name: item.name.trim() }))
   return {
-    worldGroups: groupSubjects.length ? groupSubjects : [{ id: null, name: '默认世界' }],
+    worldGroups: groupSubjects.length ? groupSubjects : [{ id: null, name: formatConstitutionText(locale, "/source_81abc248b5603dda24f19d72", '默认世界') }],
     characters: characters
       .filter(item => item.id != null && typeof item.name === 'string' && item.name.trim())
       .sort((left, right) => left.id - right.id)
@@ -233,24 +245,26 @@ export async function listSettingAssertionSubjects(
 export function formatSettingAssertionScanContext(
   sources: readonly SettingAssertionSource[],
   subjects: SettingAssertionSubjects,
+  locale?: LangCode,
 ): string {
   const predicateLines = CANON_ASSERTION_SOURCE_REGISTRY.flatMap(table =>
     table.fields.map(field => `${table.table}.${field.field} => ${field.predicates.join(', ')}`))
   return [
-    '【世界宪法扫描登记边界】',
-    `主题闭集：\n${predicateLines.join('\n')}`,
-    `世界主体：\n${subjects.worldGroups.map(item => `${item.id ?? 'null'} | ${item.name}`).join('\n') || '（无）'}`,
-    `角色主体：\n${subjects.characters.map(item => `${item.id} | ${item.name}`).join('\n') || '（无）'}`,
-    `来源闭集：\n${sources.map(item => `[${item.sourceKey}] ${item.label}\n${item.text}`).join('\n\n') || '（无已登记非空来源）'}`,
+    formatConstitutionText(locale, "/source_24dcb4bd81d5e29ae7608898", '【世界宪法扫描登记边界】'),
+    ((sfConstitutionP0: string) => formatConstitutionText(locale, "/source_40bfaaabe34ae548e65b7b64", `主题闭集：\n${sfConstitutionP0}`, {p0: sfConstitutionP0}))(`${(predicateLines.join('\n'))}`),
+    ((sfConstitutionP0: string) => formatConstitutionText(locale, "/source_874c69720cd375355788b029", `世界主体：\n${sfConstitutionP0}`, {p0: sfConstitutionP0}))(`${(subjects.worldGroups.map(item => `${item.id ?? 'null'} | ${item.name}`).join('\n') || formatConstitutionText(locale, "/source_2a8699b2e007a15725fa5e64", '（无）'))}`),
+    ((sfConstitutionP0: string) => formatConstitutionText(locale, "/source_34e8a4e5eb6b49d4bf7933a2", `角色主体：\n${sfConstitutionP0}`, {p0: sfConstitutionP0}))(`${(subjects.characters.map(item => `${item.id} | ${item.name}`).join('\n') || formatConstitutionText(locale, "/source_2a8699b2e007a15725fa5e64", '（无）'))}`),
+    ((sfConstitutionP0: string) => formatConstitutionText(locale, "/source_39314cc9dbe80ea414505053", `来源闭集：\n${sfConstitutionP0}`, {p0: sfConstitutionP0}))(`${(sources.map(item => `[${item.sourceKey}] ${item.label}\n${item.text}`).join('\n\n') || formatConstitutionText(locale, "/source_a8c81d98140e8561ae2c9faa", '（无已登记非空来源）'))}`),
   ].join('\n\n')
 }
 
-export async function readSettingAssertionScanContext(scope: WorkspaceScope): Promise<string> {
+export async function readSettingAssertionScanContext(scope: WorkspaceScope, locale?: LangCode): Promise<string> {
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   const [sources, subjects] = await Promise.all([
-    listSettingAssertionSources(scope.projectId, undefined, scope),
-    listSettingAssertionSubjects(scope),
+    listSettingAssertionSources(scope.projectId, undefined, scope, locale),
+    listSettingAssertionSubjects(scope, locale),
   ])
-  return formatSettingAssertionScanContext(sources, subjects)
+  return formatSettingAssertionScanContext(sources, subjects, locale)
 }
 
 function parseSettingAssertionCandidates(
@@ -314,34 +328,34 @@ export function parseSettingAssertionCandidatesStrictV1(
   subjects: SettingAssertionSubjects,
 ): ExtractedSettingAssertion[] {
   const input = raw.trim()
-  if (!input) throw new Error('世界宪法抽取候选为空。')
-  if (/^```|```$/.test(input)) throw new Error('世界宪法抽取不得包含 Markdown 代码围栏。')
+  if (!input) throw new SfProjectCopyError("/source_4cf3cd3f13f6551c062833df", '世界宪法抽取候选为空。')
+  if (/^```|```$/.test(input)) throw new SfProjectCopyError("/source_f07392904fc16c77a0176769", '世界宪法抽取不得包含 Markdown 代码围栏。')
   let parsed: unknown
-  try { parsed = JSON.parse(input) } catch { throw new Error('世界宪法抽取不是严格 JSON。') }
+  try { parsed = JSON.parse(input) } catch { throw new SfProjectCopyError("/source_765c03671adf396db2633cc1", '世界宪法抽取不是严格 JSON。') }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)
     || Object.keys(parsed as Record<string, unknown>).length !== 1
     || !Object.prototype.hasOwnProperty.call(parsed, 'assertions')) {
-    throw new Error('世界宪法抽取只允许 assertions 顶层字段。')
+    throw new SfProjectCopyError("/source_d73f224c08bec7790ca8247c", '世界宪法抽取只允许 assertions 顶层字段。')
   }
   const rows = (parsed as { assertions: unknown }).assertions
-  if (!Array.isArray(rows) || rows.length > 80) throw new Error('世界宪法抽取 assertions 必须为 0-80 项数组。')
+  if (!Array.isArray(rows) || rows.length > 80) throw new SfProjectCopyError("/source_d68c75cacbb1514fd0a332b0", '世界宪法抽取 assertions 必须为 0-80 项数组。')
   const expectedKeys = ['subjectType', 'subjectId', 'predicate', 'value', 'sourceKey', 'quote']
   const result: ExtractedSettingAssertion[] = []
   const seen = new Set<string>()
   rows.forEach((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`世界宪法抽取第 ${index + 1} 项必须为 JSON 对象。`)
+      throw ((sfErrorP06) => new SfProjectCopyError("/source_43d1941791db92fba96b03bb", `世界宪法抽取第 ${sfErrorP06} 项必须为 JSON 对象。`, {p0: sfErrorP06}))(`${(index + 1)}`)
     }
     const row = value as Record<string, unknown>
     const actualKeys = Object.keys(row).sort()
     const sortedExpected = [...expectedKeys].sort()
     if (actualKeys.length !== sortedExpected.length || actualKeys.some((key, keyIndex) => key !== sortedExpected[keyIndex])) {
-      throw new Error(`世界宪法抽取第 ${index + 1} 项字段不在闭集。`)
+      throw ((sfErrorP05) => new SfProjectCopyError("/source_41c7f04345fdb92689e237a3", `世界宪法抽取第 ${sfErrorP05} 项字段不在闭集。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     }
     if ((row.subjectType !== 'worldGroup' && row.subjectType !== 'character')
       || (row.subjectId !== null && !Number.isInteger(row.subjectId))
       || !['predicate', 'value', 'sourceKey', 'quote'].every(key => typeof row[key] === 'string' && String(row[key]).trim())) {
-      throw new Error(`世界宪法抽取第 ${index + 1} 项类型或必填值无效。`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_d1eac488f481c932bf854427", `世界宪法抽取第 ${sfErrorP04} 项类型或必填值无效。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     }
     const normalized = {
       subjectType: row.subjectType,
@@ -352,14 +366,14 @@ export function parseSettingAssertionCandidatesStrictV1(
       quote: String(row.quote).trim(),
     }
     if (normalized.value.length > 2_000 || normalized.quote.length > 2_000) {
-      throw new Error(`世界宪法抽取第 ${index + 1} 项超出文本上限。`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_908aa1a18d7fdfdb3e5acdbb", `世界宪法抽取第 ${sfErrorP03} 项超出文本上限。`, {p0: sfErrorP03}))(`${(index + 1)}`)
     }
     const validated = parseSettingAssertionCandidates(
       JSON.stringify({ assertions: [normalized] }),
       sources,
       subjects,
     )
-    if (validated.length !== 1) throw new Error(`世界宪法抽取第 ${index + 1} 项越过主题、来源、主体或逐字证据闭集。`)
+    if (validated.length !== 1) throw ((sfErrorP02) => new SfProjectCopyError("/source_f99af18ee0cce306e28e614e", `世界宪法抽取第 ${sfErrorP02} 项越过主题、来源、主体或逐字证据闭集。`, {p0: sfErrorP02}))(`${(index + 1)}`)
     const key = JSON.stringify([
       validated[0].subjectType,
       validated[0].subjectId,
@@ -367,34 +381,34 @@ export function parseSettingAssertionCandidatesStrictV1(
       normalizeConstitutionValue(validated[0].value),
       validated[0].quote,
     ])
-    if (seen.has(key)) throw new Error(`世界宪法抽取第 ${index + 1} 项重复。`)
+    if (seen.has(key)) throw ((sfErrorP0) => new SfProjectCopyError("/source_aceede4d84dcab7888420567", `世界宪法抽取第 ${sfErrorP0} 项重复。`, {p0: sfErrorP0}))(`${(index + 1)}`)
     seen.add(key)
     result.push(validated[0])
   })
   return result
 }
 
-export function buildSettingAssertionExtractMessagesFromRegisteredContextV1(contextText: string): ChatMessage[] {
+export function buildSettingAssertionExtractMessagesFromRegisteredContextV1(contextText: string, locale?: LangCode): ChatMessage[] {
   return [
     {
       role: 'system',
-      content: '你是世界宪法设定断言抽取器。只能根据登记来源、主题、主体和逐字证据提出候选；不得补写设定、确认 Canon 或输出解释。',
+      content: formatConstitutionText(locale, "/source_8f9bd9f7e323f4636aee30c2", '你是世界宪法设定断言抽取器。只能根据登记来源、主题、主体和逐字证据提出候选；不得补写设定、确认 Canon 或输出解释。'),
     },
     {
       role: 'user',
       content: [
-        contextText || '（登记来源为空）',
-        '只输出严格 JSON 对象：{"assertions":[...]} 。',
-        '每项只允许 subjectType, subjectId, predicate, value, sourceKey, quote 六字段。',
-        'subjectId 必须为登记数字 ID 或 JSON null；quote 必须是对应来源的逐字连续引文。',
-        '无可靠断言时输出 {"assertions":[]}；不得输出 Markdown、前后文或额外字段。',
+        contextText || formatConstitutionText(locale, "/source_578615e58115bafb03da4232", '（登记来源为空）'),
+        formatConstitutionText(locale, "/source_7cf6a402175d6c98663a1e8c", '只输出严格 JSON 对象：{"assertions":[...]} 。'),
+        formatConstitutionText(locale, "/source_94f05ca8868a216099a135a8", '每项只允许 subjectType, subjectId, predicate, value, sourceKey, quote 六字段。'),
+        formatConstitutionText(locale, "/source_f2ea717fe60c493ac8b186ee", 'subjectId 必须为登记数字 ID 或 JSON null；quote 必须是对应来源的逐字连续引文。'),
+        formatConstitutionText(locale, "/source_5901df181eeabe811cfff273", '无可靠断言时输出 {"assertions":[]}；不得输出 Markdown、前后文或额外字段。'),
       ].join('\n\n'),
     },
   ]
 }
 
-export function readSettingAssertionExtractPromptTemplateSnapshotV1(): ChatMessage[] {
-  return buildSettingAssertionExtractMessagesFromRegisteredContextV1('{{REGISTERED_CONTEXT}}')
+export function readSettingAssertionExtractPromptTemplateSnapshotV1(locale?: LangCode): ChatMessage[] {
+  return buildSettingAssertionExtractMessagesFromRegisteredContextV1('{{REGISTERED_CONTEXT}}', locale)
 }
 
 function sourcePatch(source: SettingAssertionSource): Partial<TemporalFact> {
@@ -580,7 +594,7 @@ export async function adoptSettingAssertionCandidatesAtomicV1(args: {
         timestamp: args.timestamp,
       })
       if (result.skipped || result.written !== args.candidates.length) {
-        throw new Error('世界宪法抽取的冻结批次未能完整原子写入。')
+        throw new SfProjectCopyError("/source_4aaf2141ecef4bec71d6f731", '世界宪法抽取的冻结批次未能完整原子写入。')
       }
       return result
     },
@@ -596,7 +610,7 @@ interface SettingAssertionSourceStatusInput {
 
 function settingAssertionStatusTable<T>(table: Table<T, number>, transaction?: Transaction): Table<T, number> {
   if (!transaction) return table
-  if (transaction.db !== db || !transaction.active || !transaction.storeNames.includes(table.name)) throw new Error('Canon 来源状态缺少原生事务')
+  if (transaction.db !== db || !transaction.active || !transaction.storeNames.includes(table.name)) throw new SfProjectCopyError("/source_87a894f0318a3765f8aa46e5", 'Canon 来源状态缺少原生事务')
   return transaction.table<T, number>(table.name)
 }
 
@@ -635,7 +649,7 @@ export async function refreshSettingAssertionSourceStatus(args: SettingAssertion
   for (const { fact, status } of changes) {
     const patch = { status, updatedAt: Date.now() }
     const written = await updateFact(fact.id, patch)
-    if (transaction && (written !== 1 || canonicalStringify(await factTable.get(fact.id)) !== canonicalStringify({ ...fact, ...patch }))) throw new Error('Canon 来源状态后态不匹配，原采纳已回滚。')
+    if (transaction && (written !== 1 || canonicalStringify(await factTable.get(fact.id)) !== canonicalStringify({ ...fact, ...patch }))) throw new SfProjectCopyError('/source_920f600c60e21ffffac78fc1', 'Canon 来源状态后态不匹配，原采纳已回滚。')
   }
   return { touched: changes.length }
 }

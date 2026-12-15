@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductBuildArtifactRecordV1 } from '../types'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -23,15 +24,15 @@ export async function readAvgChosenSoundSource(input: Omit<Parameters<typeof rea
   const captured = structuredClone(input), choice = parseAvgAuthorSoundChoice(captured.choice)
   const build = await db.productBuilds.get(captured.buildId)
   const stored = build ? await db.productProductionBriefs.where('[productionId+revision]').equals([build.productionId, build.briefRevision]).first() : null
-  if (!stored) throw new Error('[avg-sound] 选择缺少准确冻结声音Brief')
+  if (!stored) throw new SfProjectCopyError("/source_8ac720f9b3e5757845299fc7", '[avg-sound] 选择缺少准确冻结声音Brief')
   const brief = parseProductProductionBriefV3(stored.briefJson)
   const needsProcessing = brief.avgAudioProcessing?.entries.some(e => e.domain === 'sound' && e.requirementKey === choice.requirementKey) ?? false
-  if (needsProcessing !== (choice.version === 2)) throw new Error('[avg-audio-process] 声音选择必须绑定本批加工版本，不能回退原音频')
+  if (needsProcessing !== (choice.version === 2)) throw new SfProjectCopyError("/source_6194b121f334131dca9a37fe", '[avg-audio-process] 声音选择必须绑定本批加工版本，不能回退原音频')
   if (choice.version === 1) return { ...await readAvgChosenSoundSourceV1({ ...captured, choice }), processed: undefined }
   const original = await readAvgRawSoundSourceV1({ ...captured, raw: choice.raw })
   const selected = await readAvgCurrentProcessedAudioSourceV1({ scope: captured.scope, buildId: captured.buildId,
     domain: 'sound', requirementKey: choice.requirementKey, raw: choice.raw, processed: choice.processed })
-  if (!same(original.raw, selected.original.row)) throw new Error('[avg-audio-process] 加工声音原件在读取期间已变化')
+  if (!same(original.raw, selected.original.row)) throw new SfProjectCopyError("/source_a191a160316696a1b221e863", '[avg-audio-process] 加工声音原件在读取期间已变化')
   return bindProcessedChoice(choice, original, selected)
 }
 
@@ -45,7 +46,7 @@ async function bindProcessedChoice(choice: ReturnType<typeof parseAvgAuthorSound
   selected: Pick<Awaited<ReturnType<typeof readAvgCurrentProcessedAudioSourceV1>>, 'payload' | 'asset' | 'row' | 'rights' | 'sourceContextHash'>) {
   if (choice.requirementKey !== original.payload.requirement.template.requirementKey || choice.requestIdentityHash !== original.payload.requirement.identityHash
     || choice.processed.recipeHash !== selected.payload.receipt.recipeHash || choice.processed.receiptHash !== selected.payload.receipt.receiptHash
-    || !same(choice.asset, selected.asset) || selected.row.blobObjectId === null) throw new Error('[avg-audio-process] 加工声音选择与原需求、配方、处理回执或衍生字节不一致')
+    || !same(choice.asset, selected.asset) || selected.row.blobObjectId === null) throw new SfProjectCopyError("/source_21b97eb8a4dd13ea024f13e7", '[avg-audio-process] 加工声音选择与原需求、配方、处理回执或衍生字节不一致')
   const validation: AvgSoundChoiceValidationV2 = { ...original.validation, schema: 'storyforge.avg.sound-choice-validation', version: 2,
     choiceHash: await hashProductProductionValueV2(choice), contentHash: selected.asset.contentHash,
     processed: ref(selected.row), processedProducerReceiptHash: selected.row.producerReceiptHash!,

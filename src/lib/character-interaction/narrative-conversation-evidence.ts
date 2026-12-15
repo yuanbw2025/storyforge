@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {assertChatPromiseRequestReviewVersionV1} from './narrative-promise-request'
 import type {CharacterInteractionRuntimeState} from '../types'
 import type {ChatNarrativeActionV1, ChatNarrativeTriggerStateV1} from '../types/chat-narrative'
@@ -40,7 +41,7 @@ export function supportsChatConversationEvidenceV1(version: string | undefined):
 }
 export function assertChatConversationEvidenceReviewVersionV1(actions: readonly ChatNarrativeActionV1[], version: string | undefined): void {
   assertChatPromiseRequestReviewVersionV1(actions, version)
-  if (actions.some(a => !a.evidenceFactKeys.length) && !supportsChatConversationEvidenceV1(version)) throw new Error('[chat-conversation] 旧审查合同不支持无事实引用的对话回应；保留原候选，不自动换约或重发')
+  if (actions.some(a => !a.evidenceFactKeys.length) && !supportsChatConversationEvidenceV1(version)) throw new SfProjectCopyError("/source_59e06bea55068e795c5d9416", '[chat-conversation] 旧审查合同不支持无事实引用的对话回应；保留原候选，不自动换约或重发')
 }
 
 export const CHAT_CONVERSATION_EVIDENCE_ACTION_RULE_V1 = '自然回应也可以有对话依据：本轮首个 player-response 的来源是自己实际可读的最新玩家消息、且本次听众均能看到它时，纯粹的回应、确认听见或留白可用 evidenceFactKeys=[]，不必引用无关世界事实。自己的 goalKey 含已确认 playerPause 时，也可依据该暂停请求与确认在本轮首个 player-response/continue/return 中自然等待；不能由此解除暂停。此类表达只用 speak/pause；有 goalKey 时 waitingForPlayer=true。goalStatus=null，newFacts/disclosures/threadUpdates/goalUpdates/relationshipUpdates/beliefUpdates/commitmentEffects=[]，situationRequest/followupGoal/threadFollowupGoal/resumeGoal=null；nextPossibilities=null 保留原打算，已有打算时不能用[]清空。正文不得增加事实、行动成果、知识披露、关系或猜测，不制造或改动承诺；只是自然重申同一已记录约定时不重复新建承诺。实际新增、改变或完成的事情仍按原规则提供事实依据和全部后果；不能把它藏在没有后果的文本里。没有上述对话或暂停依据的主动行动仍须 evidenceFactKeys。'

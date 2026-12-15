@@ -1,3 +1,7 @@
+import { captureMediaFailure } from '../i18n/product-media-failure'
+import { getProjectCopy } from '../i18n/project-copy-browser'
+import type { LangCode } from '../i18n/catalog'
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyFragment } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { readAdventurePlayerPreviews, type AdventurePreviewItem } from '../lib/adventure/player-previews'
 import { db } from '../lib/db/schema'
@@ -42,10 +46,24 @@ import type {
 } from '../lib/types'
 import { EMPTY_PRODUCT_RUNTIME_STATE } from '../lib/types'
 
+function mediaNotReadyText(locale?: LangCode) {
+  return getProjectCopy(locale).text('/source_aec82cb94e8dc047a48192c5')
+}
+
+class MediaNotReady extends ProjectCopyFragment {
+  constructor() { super(mediaNotReadyText()) }
+  formatNative(locale: LangCode) { return mediaNotReadyText(locale) }
+}
+
+function mediaNotReady(assetKey: string) {
+  return captureMediaFailure(assetKey, new MediaNotReady())
+}
+
 export interface AdventureLibraryItem {
   release: ProductRelease
   manifest: AdventureProductRuntimePackageV1 | null
   error: string
+  errorCause?: unknown
 }
 
 interface AdventurePlayerState {
@@ -71,6 +89,7 @@ interface AdventurePlayerState {
   loading: boolean
   busy: boolean
   error: string
+  errorCause?: unknown
   load(scope: WorkspaceScope, worldGroupId: number | null, openLibrary?: boolean): Promise<void>
   cancelPendingLoad(): void
   select(sessionId: number | null): Promise<void>
@@ -107,7 +126,7 @@ async function readLibrary(scope: WorkspaceScope): Promise<AdventureLibraryItem[
       await assertProductReleaseUnchanged(release.id!)
       return { release, manifest: parseAdventureProductReleaseManifest(release.manifestJson), error: '' }
     } catch (error) {
-      return { release, manifest: null, error: error instanceof Error ? error.message : String(error) }
+      return { release, manifest: null, error: error instanceof Error ? error.message : String(error), errorCause: error }
     }
   }))
 }
@@ -166,7 +185,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
   }
   const playerContext = () => {
     const { scope, selectedSessionId: sessionId, loading } = get()
-    if (!scope || sessionId == null || loading) throw new Error('请先开始或继续一个文字冒险。')
+    if (!scope || sessionId == null || loading) throw new SfProjectCopyError("/source_e374e78869c6f774d275d992", '请先开始或继续一个文字冒险。')
     return { scope: { ...scope }, sessionId, revision: readRevision }
   }
   const isCurrentPlayer = (context: ReturnType<typeof playerContext>) => {
@@ -255,9 +274,9 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
   const run = async <T>(operation: () => Promise<T>): Promise<T> => {
     const operationId = ++operationRevision
     const current = () => operationId === operationRevision
-    set({ busy: true, error: '' })
+    set({ busy: true, error: '', errorCause: undefined })
     try { return await operation() }
-    catch (error) { if (current()) set({ error: error instanceof Error ? error.message : String(error) }); throw error }
+    catch (error) { if (current()) set({ error: error instanceof Error ? error.message : String(error), errorCause: error }); throw error }
     finally { if (current()) set({ busy: false }) }
   }
   return {
@@ -272,7 +291,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const changed = get().scope?.projectId !== scope.projectId || get().scope?.worldId !== scope.worldId
         || get().scope?.workId !== scope.workId || get().worldGroupId !== worldGroupId
       if (changed || openLibrary) get().selectedMediaResolver?.dispose()
-      set({ scope, worldGroupId, loading: true, error: '', ...((changed || openLibrary) ? {
+      set({ scope, worldGroupId, loading: true, error: '', errorCause: undefined, ...((changed || openLibrary) ? {
         events: [], checkpoints: [], recoverableRunIds: [], runtimeState: structuredClone(EMPTY_PRODUCT_RUNTIME_STATE),
         selectedManifest: null, releases: [], previews: [], sessions: [],
         selectedSessionId: null, selectedMediaResolver: null, selectedSourceSessionId: null, selectedBuildNumber: null,
@@ -280,14 +299,14 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
         pendingIntent: null, generatedNarrative: null,
       } : {}) })
       try { await reload(openLibrary ? null : undefined, revision) }
-      catch (error) { if (revision === readRevision) set({ error: error instanceof Error ? error.message : String(error) }) }
+      catch (error) { if (revision === readRevision) set({ error: error instanceof Error ? error.message : String(error), errorCause: error }) }
       finally { if (revision === readRevision) set({ loading: false }) }
     },
     cancelPendingLoad: () => { readRevision += 1; detachPlayerRequests(); set({ loading: false }) },
     select: async sessionId => {
       const revision = ++readRevision
       detachPlayerRequests()
-      set({ loading: true, error: '', pendingIntent: null, generatedNarrative: null })
+      set({ loading: true, error: '', errorCause: undefined, pendingIntent: null, generatedNarrative: null })
       try {
         if (sessionId == null) {
           get().selectedMediaResolver?.dispose()
@@ -299,7 +318,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
         }
         else {
           const scope = get().scope
-          if (!scope) throw new Error('当前 World/Work 尚未就绪。')
+          if (!scope) throw new SfProjectCopyError("/source_4bb572c47db5be357574ce9d", '当前 World/Work 尚未就绪。')
           const resolved = await details(scope, sessionId, {
             sessionId: get().selectedSourceSessionId,
             resolver: get().selectedMediaResolver,
@@ -308,7 +327,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
           publishResolver(resolved)
           set({ selectedSessionId: sessionId, ...resolved })
         }
-      } catch (error) { if (revision === readRevision) set({ error: error instanceof Error ? error.message : String(error) }) }
+      } catch (error) { if (revision === readRevision) set({ error: error instanceof Error ? error.message : String(error), errorCause: error }) }
       finally { if (revision === readRevision) set({ loading: false }) }
     },
     startPreview: buildId => run(async () => {
@@ -316,7 +335,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const scope = get().scope
       const worldGroupId = get().worldGroupId
       const item = get().previews.find(candidate => candidate.buildId === buildId)
-      if (!scope || !item?.manifest || item.error) throw new Error('请选择可用的文字冒险试玩。')
+      if (!scope || !item?.manifest || item.error) throw new SfProjectCopyError("/source_c88882f183973d451d9d55d3", '请选择可用的文字冒险试玩。')
       const { startProductProductionPreviewV1 } = await import('../lib/product-production/service')
       const started = await startProductProductionPreviewV1({
         scope, productionId: item.productionId, worldGroupId,
@@ -329,7 +348,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const revision = readRevision
       const scope = get().scope
       const item = get().releases.find(candidate => candidate.release.id === productReleaseId)
-      if (!scope || !item?.manifest || item.error) throw new Error('请选择可用的文字冒险发布。')
+      if (!scope || !item?.manifest || item.error) throw new SfProjectCopyError("/source_7c044337dfb17dc20263fcba", '请选择可用的文字冒险发布。')
       const session = await createTextAdventureInstance({
         scope, productReleaseId, worldGroupId: get().worldGroupId,
         title: title?.trim() || `${item.manifest.definition.title} · 新冒险`,
@@ -339,7 +358,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
     }),
     act: (actionKey, commandId) => run(async () => {
       const scope = get().scope; const sessionId = get().selectedSessionId
-      if (!scope || sessionId == null) throw new Error('请先开始或继续一个文字冒险。')
+      if (!scope || sessionId == null) throw new SfProjectCopyError("/source_e374e78869c6f774d275d992", '请先开始或继续一个文字冒险。')
       await assertAdventureSession(scope, sessionId)
       const base = await readProductRuntimeStateVersion(sessionId)
       await commitAdventureAction({
@@ -353,7 +372,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
     }),
     allocateSkillPoint: (abilityKey, commandId) => run(async () => {
       const scope = get().scope; const sessionId = get().selectedSessionId
-      if (!scope || sessionId == null) throw new Error('请先开始或继续一个文字冒险。')
+      if (!scope || sessionId == null) throw new SfProjectCopyError("/source_e374e78869c6f774d275d992", '请先开始或继续一个文字冒险。')
       await assertAdventureSession(scope, sessionId)
       const base = await readProductRuntimeStateVersion(sessionId)
       await allocateAdventureSkillPoint({
@@ -377,7 +396,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
           objective: text, aiConfig, signal: controller.signal,
           onRunCreated: runId => { if (current()) set({ generatingRunId: runId }) },
         })
-        if (generated.candidate.kind !== 'adventure-intent-candidate') throw new Error('Harness 返回了错误候选类型。')
+        if (generated.candidate.kind !== 'adventure-intent-candidate') throw new SfProjectCopyError("/source_5d450914582423a8ac2e094b", 'Harness 返回了错误候选类型。')
         if (current()) set({ pendingIntent: generated.candidate })
       } finally {
         if (current()) set({ generatingRunId: null })
@@ -386,7 +405,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
     }),
     adoptPendingIntent: () => run(async () => {
       const context = playerContext(), candidate = get().pendingIntent
-      if (!candidate || candidate.productRuntimeSessionId !== context.sessionId) throw new Error('当前没有属于此存档的待确认自由输入候选。')
+      if (!candidate || candidate.productRuntimeSessionId !== context.sessionId) throw new SfProjectCopyError("/source_cd678cb5cf122f693db15de7", '当前没有属于此存档的待确认自由输入候选。')
       await adoptAdventureRuntimeCandidateV1({ scope: context.scope, runId: candidate.runId,
         expectedProductRuntimeSessionId: context.sessionId })
       await automaticCheckpoint(candidate.productRuntimeSessionId)
@@ -406,7 +425,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const context = playerContext()
       const { scope, sessionId } = context
       const last = get().runtimeState.adventure?.actionHistory.slice(-1)[0]
-      if (!last) throw new Error('没有可以润色的行动结果。')
+      if (!last) throw new SfProjectCopyError("/source_d73b2a6fe4245fe93074df48", '没有可以润色的行动结果。')
       const controller = new AbortController()
       generationAbortController = controller
       const current = () => generationAbortController === controller && isCurrentPlayer(context)
@@ -414,14 +433,14 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       try {
         const generated = await generateAdventureRuntimeCandidateV1({
           scope, productRuntimeSessionId: sessionId, skillId: 'prose.adventure-result-narrator',
-          objective: `润色行动 ${last.actionKey} 的已发生结果，不改变规则事实。`,
+          objective: getProjectCopy().text('/source_2778faf7901d7951d2a3717d', { p0: last.actionKey }),
           aiConfig, signal: controller.signal,
           onRunCreated: runId => { if (current()) set({ generatingRunId: runId }) },
         })
         if (!current()) return
         const adopted = await adoptAdventureRuntimeCandidateV1({ scope, runId: generated.snapshot.run.id,
           expectedProductRuntimeSessionId: sessionId })
-        if (adopted.candidate.kind !== 'adventure-narration-candidate') throw new Error('Harness 返回了错误叙述类型。')
+        if (adopted.candidate.kind !== 'adventure-narration-candidate') throw new SfProjectCopyError("/source_ac84954b1c03bd42146cfcfc", 'Harness 返回了错误叙述类型。')
         if (current()) set({ generatedNarrative: adopted.candidate })
       } finally {
         if (current()) set({ generatingRunId: null })
@@ -441,7 +460,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
     },
     resumeRun: runId => run(async () => {
       const context = playerContext()
-      if (!get().recoverableRunIds.includes(runId)) throw new Error('此运行不属于当前存档的可恢复候选。')
+      if (!get().recoverableRunIds.includes(runId)) throw new SfProjectCopyError("/source_ed40d54cd5269a10cef1a66b", '此运行不属于当前存档的可恢复候选。')
       const adopted = await adoptAdventureRuntimeCandidateV1({ scope: context.scope, runId,
         expectedProductRuntimeSessionId: context.sessionId })
       if (adopted.candidate.kind === 'adventure-intent-candidate') {
@@ -454,7 +473,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
     }),
     choose: choiceKey => run(async () => {
       const scope = get().scope; const sessionId = get().selectedSessionId
-      if (!scope || sessionId == null) throw new Error('请先开始或继续一个文字冒险。')
+      if (!scope || sessionId == null) throw new SfProjectCopyError("/source_e374e78869c6f774d275d992", '请先开始或继续一个文字冒险。')
       await assertAdventureSession(scope, sessionId)
       await commitAdventureNarrativeChoice({
         sessionId,
@@ -467,7 +486,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const resolver = get().selectedMediaResolver
       const assets = get().selectedManifest?.presentation?.assets ?? []
       if (!resolver) return {
-        urls: {}, failures: assets.map(asset => ({ assetKey: asset.assetKey, reason: '可玩媒资解析器未就绪' })),
+        urls: {}, failures: assets.map(asset => mediaNotReady(asset.assetKey)),
       }
       // Full-catalog browser verification must be able to resolve every frozen
       // object. A fixed 64 MiB default can silently omit a late asset even when
@@ -481,7 +500,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const assets = get().selectedManifest?.presentation?.assets ?? []
       const requested = [...new Set(assetKeys)]
       if (!resolver) return {
-        urls: {}, failures: requested.map(assetKey => ({ assetKey, reason: '可玩媒资解析器未就绪' })),
+        urls: {}, failures: requested.map(mediaNotReady),
       }
       const requestedSet = new Set(requested)
       const budget = maximumBytes ?? assets
@@ -492,7 +511,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
     },
     saveCheckpoint: name => run(async () => {
       const scope = get().scope; const sessionId = get().selectedSessionId
-      if (!scope || sessionId == null) throw new Error('请先选择文字冒险。')
+      if (!scope || sessionId == null) throw new SfProjectCopyError("/source_d2d90bdbccf68b6a2db092a6", '请先选择文字冒险。')
       await assertAdventureSession(scope, sessionId)
       await createProductRuntimeCheckpoint({ sessionId, name })
       await refresh()
@@ -500,7 +519,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
     forkCheckpoint: (checkpointId, title) => run(async () => {
       const checkpoint = get().checkpoints.find(item => item.id === checkpointId)
       const parent = get().sessions.find(item => item.id === checkpoint?.sessionId)
-      if (!checkpoint || !parent) throw new Error('检查点不存在。')
+      if (!checkpoint || !parent) throw new SfProjectCopyError("/source_7cb5996e248406d4d1cfcb16", '检查点不存在。')
       const source = await verifyProductRuntimeCheckpoint(checkpointId)
         ? checkpoint
         : (await recoverProductRuntimeCheckpointFromEventsV1(checkpointId)).checkpoint
@@ -512,7 +531,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
     }),
     forkCurrent: title => run(async () => {
       const parent = get().sessions.find(item => item.id === get().selectedSessionId)
-      if (!parent) throw new Error('当前文字冒险存档不存在。')
+      if (!parent) throw new SfProjectCopyError("/source_fb656913ef21b3137e6c5672", '当前文字冒险存档不存在。')
       const child = await branchProductRuntimeSession({
         parentSessionId: parent.id!, throughSequence: get().runtimeState.lastSequence,
         title: title?.trim() || `${parent.title} · 新时间线`,
@@ -521,7 +540,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
     }),
     remove: sessionId => run(async () => {
       const scope = get().scope
-      if (!scope) throw new Error('当前 World/Work 尚未就绪。')
+      if (!scope) throw new SfProjectCopyError("/source_4bb572c47db5be357574ce9d", '当前 World/Work 尚未就绪。')
       await assertAdventureSession(scope, sessionId)
       await deleteProductRuntimeSession(sessionId)
       await reload(get().selectedSessionId === sessionId ? null : undefined)

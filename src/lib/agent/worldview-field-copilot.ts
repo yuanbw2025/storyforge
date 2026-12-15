@@ -1,4 +1,12 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from './finite-budget'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
+import { prepareMasterGenerationLocale } from '../../i18n/master-generation'
+import { prepareWorldFieldGenerationLocale, WorldFieldGenerationErrorV1, worldFieldGenerationTranslator, worldFieldHardSystemV1, worldFieldLabelV1, worldFieldRequestV1 } from '../../i18n/world-field-generation'
+import { buildCoreSkillInputGuidanceV1 } from './core-input-guidance'
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from '../ai/prompt-engine'
 import { worldviewContentTemplateVariablesV1 } from '../creation/worldview-content-skill'
@@ -22,6 +30,7 @@ import {
 } from '../registry/field-registry'
 import type { AdoptResult, AssembleContextResult } from '../registry/types'
 import type { AIConfig, ChatMessage, DivineDesign, NaturalResources, Worldview, PowerSystem } from '../types'
+import type { PromptTemplate } from '../types/prompt'
 import type { WorkspaceScope } from '../types/world-ownership'
 import {
   readOwnedRows,
@@ -42,7 +51,6 @@ import {
 } from './context-policy'
 import type { MasterCandidateModelIdentityV1 } from './master-candidate-semantic-review'
 import {
-  buildAgentSkillInputGuidanceV1,
   resolveAgentSkillInputStateV1,
   resolveAgentSkillV1,
   type AgentSkillId,
@@ -50,6 +58,7 @@ import {
 import { parseStructuredOutputV1, parseStructuredOutputV2 } from './structured-output-pipeline'
 import {
   renderFrozenPromptExecutionV1,
+  resolvePromptExecutionInstructionLocaleV1,
   type PromptExecutionEvidenceV1,
   type PromptExecutionOptionsV1,
 } from './prompt-execution'
@@ -107,6 +116,8 @@ export interface WorldviewFieldCopilotSnapshot {
 }
 
 export interface WorldviewFieldCopilotInput {
+  instructionLocale?: LangCode
+  capturedTemplate?: PromptTemplate
   projectId: number
   projectName: string
   scope?: WorkspaceScope
@@ -165,22 +176,9 @@ export const WORLDVIEW_AGENT_FIELD_CAPABILITIES = new Map(
   WORLDVIEW_GENERATABLE_FIELD_SPECS.map(spec => [spec.field, spec.aiGeneration]),
 ) as ReadonlyMap<WorldviewAgentField, typeof WORLDVIEW_GENERATABLE_FIELD_SPECS[number]['aiGeneration']>
 
-const MODE_INSTRUCTIONS: Record<WorldviewFieldOperationV1, string> = {
-  create: '目标字段为空：创建一份可直接审阅的新设定，不得用“暂无资料”或待办占位交付。',
-  expand: '保留目标字段当前已有事实和方向，在其基础上补足因果、约束与具体性。',
-  rewrite: '允许重写目标字段，但必须遵守其他已确认字段和正式上下文，不得顺手改写它们。',
-  polish: '只优化目标字段的表达、逻辑顺序和可读性，除非作者明确要求，不新增重大设定。',
-}
-
-const FOUNDATION_STATE_INSTRUCTIONS: Record<WorldviewFoundationState, string> = {
-  empty: '世界基座字段均为空。只依据作者要求创建目标字段；若有下游内容，只把它当作反推证据，不得冒充已确认的上游设定。',
-  partial: '世界基座只填写了一部分。锁定所有已填字段，只补充当前目标字段；可以利用故事核心、角色、故事线和大纲反推缺失联系。',
-  complete: '世界基座字段已经完整。目标字段的生成必须严格服从其他已确认字段，只允许执行作者指定的扩写、重写或润色。',
-}
-
-export class WorldviewFieldCopilotStaleError extends Error {
+export class WorldviewFieldCopilotStaleError extends LocalizedFailure {
   constructor() {
-    super('世界基座已在候选生成后发生变化。为避免覆盖作者的新修改，请重新生成候选。')
+    super(new FailureMessage('/source_0e8a3d0085418c642a5982af', '世界基座已在候选生成后发生变化。为避免覆盖作者的新修改，请重新生成候选。'))
     this.name = 'WorldviewFieldCopilotStaleError'
   }
 }
@@ -281,12 +279,12 @@ async function readSnapshot(
 
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的世界基座要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_af0f5aaa90baafcaea002860", '请至少输入 2 个字符的世界基座要求。')
   return request
 }
 
 export function resolveWorldviewAgentFieldV1(request: string): WorldviewAgentField {
-  const explicit = /目标字段\s*=\s*([A-Za-z][A-Za-z0-9]*)\b/.exec(request)?.[1]
+  const explicit = /(?:目标字段|\btargetField)\s*=\s*([A-Za-z][A-Za-z0-9]*)\b/.exec(request)?.[1]
   if (explicit && WORLDVIEW_AGENT_FIELDS.includes(explicit as WorldviewAgentField)) {
     return explicit as WorldviewAgentField
   }
@@ -331,7 +329,7 @@ export function resolveWorldviewFieldOutputBudgetV1(input: {
   requestedMaxTokens?: number
 }): WorldviewFieldOutputBudgetV1 {
   const capability = WORLDVIEW_AGENT_FIELD_CAPABILITIES.get(input.targetField)
-  if (!capability) throw new Error(`世界基座字段 ${input.targetField} 缺少可生成能力声明。`)
+  if (!capability) throw ((sfErrorP015) => new SfProjectCopyError("/source_8077dca715c0448498e430b5", `世界基座字段 ${sfErrorP015} 缺少可生成能力声明。`, {p0: sfErrorP015}))(`${(input.targetField)}`)
   const modelCapTokens = 0
   return { version: 1, source: 'default', requestedTokens: 0,
     effectiveMaxTokens: modelCapTokens, effectiveCapTokens: modelCapTokens, modelCapTokens, authorConfigCapTokens: 0,
@@ -341,7 +339,7 @@ export function resolveWorldviewFieldOutputBudgetV1(input: {
 
 export function parseWorldviewFieldOutputBudgetV1(value: unknown): WorldviewFieldOutputBudgetV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('世界基座输出预算证据无效。')
+    throw new SfProjectCopyError("/source_036110e302ac54ca5c6771c6", '世界基座输出预算证据无效。')
   }
   const source = value as Record<string, unknown>
   const keys = [
@@ -349,16 +347,16 @@ export function parseWorldviewFieldOutputBudgetV1(value: unknown): WorldviewFiel
     'modelCapTokens', 'authorConfigCapTokens', 'schemaCapTokens', 'skillCapTokens',
     'longOutputMode',
   ] as const
-  exactKeys(source, keys, '世界基座输出预算')
+  exactKeys(source, keys, new SfProjectCopyText("/source_8ebca9e9e551905b4baa011f",'世界基座输出预算'))
   if (source.version !== 1
     || !['default', 'author-custom'].includes(String(source.source))
     || !['disabled', 'service-capacity'].includes(String(source.longOutputMode))) {
-    throw new Error('世界基座输出预算版本、来源或长输出模式无效。')
+    throw new SfProjectCopyError("/source_79fb4b019a60fc2252183cec", '世界基座输出预算版本、来源或长输出模式无效。')
   }
   const serviceOnly = source.longOutputMode === 'service-capacity'
   for (const key of keys.slice(2, 9)) {
     if (!Number.isSafeInteger(source[key]) || (source[key] as number) < (serviceOnly ? 0 : 1)) {
-      throw new Error(`世界基座输出预算 ${key} 必须是正整数。`)
+      throw ((sfErrorP014) => new SfProjectCopyError("/source_758dfb66c3b08e6fb6f3972f", `世界基座输出预算 ${sfErrorP014} 必须是正整数。`, {p0: sfErrorP014}))(`${(key)}`)
     }
   }
   if (serviceOnly) {
@@ -366,7 +364,7 @@ export function parseWorldviewFieldOutputBudgetV1(value: unknown): WorldviewFiel
     const cap = caps.length ? Math.min(...caps) : 0
     const requested = source.requestedTokens as number
     if (source.schemaCapTokens !== 0 || source.skillCapTokens !== 0 || source.effectiveCapTokens !== cap
-      || source.effectiveMaxTokens !== (requested > 0 ? Math.min(requested, cap || Infinity) : cap)) throw new Error('世界基座服务容量证据不一致。')
+      || source.effectiveMaxTokens !== (requested > 0 ? Math.min(requested, cap || Infinity) : cap)) throw new SfProjectCopyError("/source_78428570236edcb2b7b3aaa5", '世界基座服务容量证据不一致。')
     return source as unknown as WorldviewFieldOutputBudgetV1
   }
   const cap = Math.min(
@@ -378,16 +376,16 @@ export function parseWorldviewFieldOutputBudgetV1(value: unknown): WorldviewFiel
   if (source.effectiveCapTokens !== cap
     || source.effectiveMaxTokens !== Math.min(source.requestedTokens as number, cap)
     || (source.source === 'author-custom' && (source.requestedTokens as number) > cap)) {
-    throw new Error('世界基座输出预算 effective cap 派生不一致。')
+    throw new SfProjectCopyError("/source_ec0bb35295d1a8bd99c6329d", '世界基座输出预算 effective cap 派生不一致。')
   }
   return source as unknown as WorldviewFieldOutputBudgetV1
 }
 
-function exactKeys(source: Record<string, unknown>, expected: readonly string[], label: string): void {
+function exactKeys(source: Record<string, unknown>, expected: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(source).sort()
   const wanted = [...expected].sort()
   if (actual.length !== wanted.length || actual.some((key, index) => key !== wanted[index])) {
-    throw new Error(`${label}只能包含 ${wanted.join('、')}。`)
+    throw ((sfErrorP013, sfErrorP12) => new SfProjectCopyError("/source_888ae4c0dfa5357852191f00", `${sfErrorP013}只能包含 ${sfErrorP12}。`, {p0: sfErrorP013, p1: sfErrorP12}))(sfCopyParameter(label), `${(wanted.join('、'))}`)
   }
 }
 
@@ -414,18 +412,18 @@ export function parseWorldviewFieldCandidateDraft(draft: string): WorldviewField
         source.temporaryAssumptions === undefined
           ? ['field', 'value']
           : ['field', 'value', 'temporaryAssumptions'],
-        '世界基座候选',
+        new SfProjectCopyText("/source_7cfd98e11cc791eb54054629",'世界基座候选'),
       )
       if (!WORLDVIEW_AGENT_FIELDS.includes(source.field as WorldviewAgentField)) {
-        throw new Error('世界基座候选 field 不在允许范围。')
+        throw new SfProjectCopyError("/source_c612dca20e09b78426efd118", '世界基座候选 field 不在允许范围。')
       }
       const field = source.field as WorldviewAgentField
       const capability = WORLDVIEW_AGENT_FIELD_CAPABILITIES.get(field)
-      if (!capability) throw new Error(`世界基座候选 ${field} 缺少可生成能力声明。`)
+      if (!capability) throw ((sfErrorP012) => new SfProjectCopyError("/source_7d934ff534c5f339b44034c7", `世界基座候选 ${sfErrorP012} 缺少可生成能力声明。`, {p0: sfErrorP012}))(`${(field)}`)
       let temporaryAssumptions: string[] | undefined
       if (source.temporaryAssumptions !== undefined) {
         if (capability.temporaryAssumptions !== 'allowed') {
-          throw new Error(`世界基座候选 ${field} 不允许 temporaryAssumptions。`)
+          throw ((sfErrorP011) => new SfProjectCopyError("/source_58255bb96a36d77b6cc01f1f", `世界基座候选 ${sfErrorP011} 不允许 temporaryAssumptions。`, {p0: sfErrorP011}))(`${(field)}`)
         }
         if (
           !Array.isArray(source.temporaryAssumptions)
@@ -433,26 +431,26 @@ export function parseWorldviewFieldCandidateDraft(draft: string): WorldviewField
           || source.temporaryAssumptions.some(item => (
             typeof item !== 'string' || !item.trim() || item.length > 500
           ))
-        ) throw new Error('temporaryAssumptions 必须是最多 8 条、每条不超过 500 字符的非空文本。')
+        ) throw new SfProjectCopyError("/source_b25a926e445e95a3af8dd86e", 'temporaryAssumptions 必须是最多 8 条、每条不超过 500 字符的非空文本。')
         temporaryAssumptions = [...new Set(source.temporaryAssumptions.map(item => item.trim()))]
       }
       if (field === 'divineDesign') {
         if (!source.value || typeof source.value !== 'object' || Array.isArray(source.value)) {
-          throw new Error('神明与信仰候选 value 必须是对象。')
+          throw new SfProjectCopyError("/source_7d195d00f4128f13cdd39b84", '神明与信仰候选 value 必须是对象。')
         }
         const divine = source.value as Record<string, unknown>
-        exactKeys(divine, ['hasDivinity', 'divineRank', 'divineNames', 'divineRules'], '神明与信仰候选 value')
-        if (typeof divine.hasDivinity !== 'boolean') throw new Error('神明与信仰 hasDivinity 必须是布尔值。')
+        exactKeys(divine, ['hasDivinity', 'divineRank', 'divineNames', 'divineRules'], new SfProjectCopyText("/source_735f9e8eea54745249a8528c",'神明与信仰候选 value'))
+        if (typeof divine.hasDivinity !== 'boolean') throw new SfProjectCopyError("/source_ad96e6de3f272fc7755d675b", '神明与信仰 hasDivinity 必须是布尔值。')
         const divineRank = divine.divineRank
         const divineNames = divine.divineNames
         const divineRules = divine.divineRules
         for (const [key, candidate] of Object.entries({ divineRank, divineNames, divineRules })) {
           if (typeof candidate !== 'string') {
-            throw new Error(`神明与信仰 ${key} 必须是文本。`)
+            throw ((sfErrorP010) => new SfProjectCopyError("/source_6d920e8b3b9e95da0d32e7ab", `神明与信仰 ${sfErrorP010} 必须是文本。`, {p0: sfErrorP010}))(`${(key)}`)
           }
         }
         if (typeof divineRank !== 'string' || typeof divineNames !== 'string' || typeof divineRules !== 'string') {
-          throw new Error('神明与信仰文本字段无效。')
+          throw new SfProjectCopyError("/source_bf7175879f0365e8fda637b7", '神明与信仰文本字段无效。')
         }
         return {
           field,
@@ -467,13 +465,13 @@ export function parseWorldviewFieldCandidateDraft(draft: string): WorldviewField
       }
       if (field === 'naturalResources') {
         if (!source.value || typeof source.value !== 'object' || Array.isArray(source.value)) {
-          throw new Error('自然资源明细候选 value 必须是对象。')
+          throw new SfProjectCopyError("/source_18f1ab6d3da0dd8f79a5a8df", '自然资源明细候选 value 必须是对象。')
         }
         const resources = source.value as Record<string, unknown>
-        exactKeys(resources, ['rareCreatures', 'herbs', 'minerals', 'others'], '自然资源明细候选 value')
+        exactKeys(resources, ['rareCreatures', 'herbs', 'minerals', 'others'], new SfProjectCopyText("/source_5e2a6066d23827245d2a2587",'自然资源明细候选 value'))
         for (const [key, candidate] of Object.entries(resources)) {
           if (typeof candidate !== 'string') {
-            throw new Error(`自然资源明细 ${key} 必须是文本。`)
+            throw ((sfErrorP09) => new SfProjectCopyError("/source_4c64f7bc04bc056cede62e24", `自然资源明细 ${sfErrorP09} 必须是文本。`, {p0: sfErrorP09}))(`${(key)}`)
           }
         }
         return {
@@ -488,7 +486,7 @@ export function parseWorldviewFieldCandidateDraft(draft: string): WorldviewField
         }
       }
       if (typeof source.value !== 'string' || source.value.trim().length < 2) {
-        throw new Error(`世界基座候选 ${field}.value 至少需要 2 个字符。`)
+        throw ((sfErrorP08) => new SfProjectCopyError("/source_94c8978f577906ab80510ea4", `世界基座候选 ${sfErrorP08}.value 至少需要 2 个字符。`, {p0: sfErrorP08}))(`${(field)}`)
       }
       const fieldValue = source.value.trim()
       return {
@@ -523,44 +521,44 @@ export function parseWorldviewFieldCandidateDraftV2(draft: string, options: { pr
         source.temporaryAssumptions === undefined
           ? ['field', 'value']
           : ['field', 'value', 'temporaryAssumptions'],
-        '世界基座候选',
+        new SfProjectCopyText("/source_7cfd98e11cc791eb54054629",'世界基座候选'),
       )
       if (!WORLDVIEW_AGENT_FIELDS.includes(source.field as WorldviewAgentField)) {
-        throw new Error('世界基座候选 field 不在允许范围。')
+        throw new SfProjectCopyError("/source_c612dca20e09b78426efd118", '世界基座候选 field 不在允许范围。')
       }
       const field = source.field as WorldviewAgentField
       const capability = WORLDVIEW_AGENT_FIELD_CAPABILITIES.get(field)
-      if (!capability) throw new Error(`世界基座候选 ${field} 缺少可生成能力声明。`)
+      if (!capability) throw ((sfErrorP07) => new SfProjectCopyError("/source_7d934ff534c5f339b44034c7", `世界基座候选 ${sfErrorP07} 缺少可生成能力声明。`, {p0: sfErrorP07}))(`${(field)}`)
       let temporaryAssumptions: string[] | undefined
       if (source.temporaryAssumptions !== undefined) {
         if (capability.temporaryAssumptions !== 'allowed') {
-          throw new Error(`世界基座候选 ${field} 不允许 temporaryAssumptions。`)
+          throw ((sfErrorP06) => new SfProjectCopyError("/source_58255bb96a36d77b6cc01f1f", `世界基座候选 ${sfErrorP06} 不允许 temporaryAssumptions。`, {p0: sfErrorP06}))(`${(field)}`)
         }
         if (
           !Array.isArray(source.temporaryAssumptions)
           || source.temporaryAssumptions.some(item => (
             typeof item !== 'string' || !item.trim()
           ))
-        ) throw new Error('temporaryAssumptions 必须是非空文本数组。')
+        ) throw new SfProjectCopyError("/source_403bbe1ed3edf299924aa35c", 'temporaryAssumptions 必须是非空文本数组。')
         temporaryAssumptions = [...new Set(source.temporaryAssumptions.map(item => item.trim()))]
       }
       if (field === 'divineDesign') {
         if (!source.value || typeof source.value !== 'object' || Array.isArray(source.value)) {
-          throw new Error('神明与信仰候选 value 必须是对象。')
+          throw new SfProjectCopyError("/source_7d195d00f4128f13cdd39b84", '神明与信仰候选 value 必须是对象。')
         }
         const divine = source.value as Record<string, unknown>
-        exactKeys(divine, ['hasDivinity', 'divineRank', 'divineNames', 'divineRules'], '神明与信仰候选 value')
-        if (typeof divine.hasDivinity !== 'boolean') throw new Error('神明与信仰 hasDivinity 必须是布尔值。')
+        exactKeys(divine, ['hasDivinity', 'divineRank', 'divineNames', 'divineRules'], new SfProjectCopyText("/source_735f9e8eea54745249a8528c",'神明与信仰候选 value'))
+        if (typeof divine.hasDivinity !== 'boolean') throw new SfProjectCopyError("/source_ad96e6de3f272fc7755d675b", '神明与信仰 hasDivinity 必须是布尔值。')
         const divineRank = divine.divineRank
         const divineNames = divine.divineNames
         const divineRules = divine.divineRules
         for (const [key, candidate] of Object.entries({ divineRank, divineNames, divineRules })) {
           if (typeof candidate !== 'string') {
-            throw new Error(`神明与信仰 ${key} 必须是文本。`)
+            throw ((sfErrorP05) => new SfProjectCopyError("/source_6d920e8b3b9e95da0d32e7ab", `神明与信仰 ${sfErrorP05} 必须是文本。`, {p0: sfErrorP05}))(`${(key)}`)
           }
         }
         if (typeof divineRank !== 'string' || typeof divineNames !== 'string' || typeof divineRules !== 'string') {
-          throw new Error('神明与信仰文本字段无效。')
+          throw new SfProjectCopyError("/source_bf7175879f0365e8fda637b7", '神明与信仰文本字段无效。')
         }
         return {
           field,
@@ -575,13 +573,13 @@ export function parseWorldviewFieldCandidateDraftV2(draft: string, options: { pr
       }
       if (field === 'naturalResources') {
         if (!source.value || typeof source.value !== 'object' || Array.isArray(source.value)) {
-          throw new Error('自然资源明细候选 value 必须是对象。')
+          throw new SfProjectCopyError("/source_18f1ab6d3da0dd8f79a5a8df", '自然资源明细候选 value 必须是对象。')
         }
         const resources = source.value as Record<string, unknown>
-        exactKeys(resources, ['rareCreatures', 'herbs', 'minerals', 'others'], '自然资源明细候选 value')
+        exactKeys(resources, ['rareCreatures', 'herbs', 'minerals', 'others'], new SfProjectCopyText("/source_5e2a6066d23827245d2a2587",'自然资源明细候选 value'))
         for (const [key, candidate] of Object.entries(resources)) {
           if (typeof candidate !== 'string') {
-            throw new Error(`自然资源明细 ${key} 必须是文本。`)
+            throw ((sfErrorP04) => new SfProjectCopyError("/source_4c64f7bc04bc056cede62e24", `自然资源明细 ${sfErrorP04} 必须是文本。`, {p0: sfErrorP04}))(`${(key)}`)
           }
         }
         return {
@@ -596,7 +594,7 @@ export function parseWorldviewFieldCandidateDraftV2(draft: string, options: { pr
         }
       }
       if (typeof source.value !== 'string' || !source.value.trim()) {
-        throw new Error(`世界基座候选 ${field}.value 不能为空。`)
+        throw ((sfErrorP03) => new SfProjectCopyError("/source_a523b080ed3085ab3d5e7b0c", `世界基座候选 ${sfErrorP03}.value 不能为空。`, {p0: sfErrorP03}))(`${(field)}`)
       }
       const fieldValue = textValue(source.value)
       return {
@@ -639,68 +637,33 @@ function candidateIssues(
   return issues
 }
 
-function outputContract(field: WorldviewAgentField): string {
-  return field === 'divineDesign'
-    ? '{"field":"divineDesign","value":{"hasDivinity":true,"divineRank":"信仰层级","divineNames":"名号与职司","divineRules":"规则、仪式与禁忌"}}'
-    : field === 'naturalResources'
-      ? '{"field":"naturalResources","value":{"rareCreatures":"珍禽异兽与牲畜","herbs":"灵药与作物","minerals":"矿物与金属","others":"其他特产"},"temporaryAssumptions":["尚未成为正式设定的假设"]}'
-    : field === 'races'
-      ? '{"field":"races","value":"候选正文","temporaryAssumptions":["本轮为补齐空白而采用、尚未成为正式设定的假设"]}'
-    : `{"field":"${field}","value":"候选正文","temporaryAssumptions":["尚未成为正式设定的假设"]}`
-}
-
-function worldviewFieldHardSystem(input: Pick<WorldviewFieldCopilotInput, 'targetField' | 'snapshot' | 'mode' | 'projectName'>, responseContract?: string): string {
+function worldviewFieldHardSystem(input: Pick<WorldviewFieldCopilotInput, 'targetField' | 'snapshot' | 'mode' | 'projectName'>, responseContract?: string, locale: LangCode = 'zh-CN'): string {
   const capability = WORLDVIEW_AGENT_FIELD_CAPABILITIES.get(input.targetField)
-  if (!capability) throw new Error(`世界基座字段 ${input.targetField} 缺少可生成能力声明。`)
-  const dependencies = capability.directDependencies
-    .map(field => `${field}（${WORLDVIEW_AGENT_FIELD_LABELS[field as WorldviewAgentField] ?? field}）`)
-    .join('、')
-  const raceRequirement = input.targetField === 'races'
-    ? `8. 种族与民族正文必须给出可用于故事的具体新设定，至少覆盖：身份/来源、群体差异、生活或组织方式、群体关系或张力。不得输出占位话术、状态说明或概念解释。${
-        input.snapshot.foundationState === 'empty'
-          ? '当前无正式世界内容，可自主创造；采用的临时假设放入 temporaryAssumptions，它们不属于 Canon。'
-          : '已有内容只决定兼容边界，不应让正文围绕同一已知信息打转；要补充真正的新结构。'
-      }`
-    : ''
-  return `你是 StoryForge 世界基座 Agent，当前执行 worldview-field Skill。你只为作者生成一个世界基座字段的可确认候选。
-
-硬性要求：
-1. 本轮目标字段是 ${input.targetField}（${WORLDVIEW_AGENT_FIELD_LABELS[input.targetField]}），只允许生成这个字段。
-2. ${MODE_INSTRUCTIONS[input.mode]}
-3. ${FOUNDATION_STATE_INSTRUCTIONS[input.snapshot.foundationState]}
-4. 世界观、规则、事实、故事核心和其他已确认内容属于正式约束；角色、故事线和大纲属于下游证据，只能在上游缺失时用于反推，不能覆盖已确认的上游设定。
-5. 不得输出对其他字段的顺带修改，也不得把推断冒充已经写入的数据。
-6. 项目名“${input.projectName}”只是低权重灵感，不是世界事实、主题命令或中心概念；除非作者明确要求，不得围绕标题释义或反复复述标题。
-${dependencies ? `7. 当前字段的直接依赖是 ${dependencies}。已填写依赖是约束；缺失依赖只能形成 temporaryAssumptions，不得顺写其它字段。发现潜在冲突时保留目标候选并明确写入临时假设，交给作者重规划。` : '7. 当前字段没有字段级直接依赖；仍须遵守正式上下文。'}
-${raceRequirement}
-
-${input.targetField === 'races' ? '9' : '8'}. 只输出严格 JSON 对象，不输出 Markdown、解释或额外字段：
-${responseContract ?? outputContract(input.targetField)}`
+  if (!capability) throw new WorldFieldGenerationErrorV1('error_capability', { field: input.targetField })
+  return worldFieldHardSystemV1(locale, { field: input.targetField, mode: input.mode,
+    foundationState: input.snapshot.foundationState, projectName: input.projectName,
+    directDependencies: capability.directDependencies, responseContract })
 }
 
 function buildWorldviewFieldMessages(input: WorldviewFieldCopilotInput): ChatMessage[] {
   if (input.frozenPromptMessages) return input.frozenPromptMessages.map(message => ({ ...message }))
+  const locale = input.instructionLocale ?? 'zh-CN', t = worldFieldGenerationTranslator(locale)
   const supplemental = input.supplementalContext.trim()
-    ? `\n\n【本轮已验证上游候选（尚未采纳，不属于 Canon）】\n${input.supplementalContext.trim()}`
-    : ''
-  const template = usePromptStore.getState().getActive('worldview.dimension')
+    ? '\n\n' + t('supplemental', { text: input.supplementalContext.trim() }) : ''
+  const template = input.capturedTemplate ?? usePromptStore.getState().getActive('worldview.dimension', locale)
   const rendered = renderPrompt(template, {
     ...worldviewContentTemplateVariablesV1(input.targetField),
-    projectName: input.projectName, dimension: WORLDVIEW_AGENT_FIELD_LABELS[input.targetField],
+    projectName: input.projectName, dimension: worldFieldLabelV1(locale, input.targetField),
     worldContext: input.assembled.text || '', existingWorldview: input.assembled.text || '', userHint: input.authorRequest,
-  }).messages
+  }, { locale }).messages
   const system = rendered.filter(message => message.role === 'system').map(message => message.content).join('\n\n')
-  return [{
-    role: 'system',
-    content: [system, worldviewFieldHardSystem(input)].filter(Boolean).join('\n\n'),
-  }, {
-    role: 'user',
-    content: [
+  return [{ role: 'system', content: [system, worldviewFieldHardSystem(input, undefined, locale)].filter(Boolean).join('\n\n') }, {
+    role: 'user', content: [
       ...rendered.filter(message => message.role !== 'system').map(message => message.content),
       input.inputGuidance,
-      `【作者要求】\n${input.authorRequest}${supplemental}`,
-      `【低权重灵感：作品名】\n${input.projectName}`,
-      `【正式上下文】\n${input.assembled.text || '（当前没有已填写的正式设定）'}`,
+      t('author_block', { text: input.authorRequest }) + supplemental,
+      t('title_block', { text: input.projectName }),
+      t('formal_block', { text: input.assembled.text || t('empty_setting') }),
     ].join('\n\n'),
   }]
 }
@@ -722,7 +685,7 @@ async function adoptCandidate(input: {
         ? await readWorldviewFieldSnapshotV2(input.projectId, input.worldGroupId, scope)
         : await readSnapshot(input.projectId, input.worldGroupId, scope)
       if (current.serialized !== input.snapshot.serialized) throw new WorldviewFieldCopilotStaleError()
-      if (input.preserveText && current.id == null) throw new Error('精确保留扩写缺少原记录。')
+      if (input.preserveText && current.id == null) throw new SfProjectCopyError("/source_ccb8bdbb440d7a8f52e8ea7f", '精确保留扩写缺少原记录。')
       const issues = candidateIssues(input.candidate, {
         targetField: input.targetField,
         snapshot: current,
@@ -744,11 +707,11 @@ async function adoptCandidate(input: {
         || result.fkErrors.length
         || result.skipped.length
         || !result.written[0]?.fields.includes(input.targetField)
-      ) throw new Error('世界基座候选没有完整通过字段注册表校验，已回滚。')
+      ) throw new SfProjectCopyError("/source_02898951b37da532b1616d81", '世界基座候选没有完整通过字段注册表校验，已回滚。')
       return result
   }
   if (input.transaction) {
-    if (input.protocol !== 2 || !input.transaction.active || input.transaction.mode !== 'readwrite') throw new Error('V2采用需要真实调用方事务。')
+    if (input.protocol !== 2 || !input.transaction.active || input.transaction.mode !== 'readwrite') throw new SfProjectCopyError("/source_88c24ca5e868a2004cffd82c", 'V2采用需要真实调用方事务。')
     return apply(input.transaction)
   }
   return db.transaction('rw', scopeTransactionTables(db.worldviews, db.temporalFacts), async () => apply())
@@ -779,6 +742,7 @@ export function worldviewFieldCandidateMatchesRowV1(
 
 export async function prepareWorldviewFieldCopilot(
   input: {
+    instructionLocale?: LangCode
     projectId: number
     scope?: WorkspaceScope
     worldGroupId: number | null
@@ -796,27 +760,34 @@ export async function prepareWorldviewFieldCopilot(
   dependencies: WorldviewFieldCopilotDependencies = {},
 ): Promise<PreparedWorldviewFieldCopilot> {
   const request = assertAuthorRequest(input.authorRequest)
+  const locale = resolvePromptExecutionInstructionLocaleV1(input.promptExecution, input.instructionLocale)
+  const rawTemplate = input.promptExecution ? undefined : structuredClone(usePromptStore.getState().getActive('worldview.dimension', 'zh-CN'))
+  input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}),
+    ...(input.generationOverrides ? { generationOverrides: { ...input.generationOverrides } } : {}),
+    ...(input.promptExecution ? { promptExecution: structuredClone(input.promptExecution) } : {}) }
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareWorldFieldGenerationLocale(locale), prepareMasterGenerationLocale(locale)])
+  const t = worldFieldGenerationTranslator(locale)
   const skill = resolveAgentSkillV1('world-origin', input.skillId ?? 'world-origin.worldview-field')
   if (skill.executionMode !== 'worldview-field') {
-    throw new Error('世界基座字段 Copilot 只接受 world-origin.worldview-field Skill。')
+    throw new SfProjectCopyError("/source_3a23502bcbf7637667d9c670", '世界基座字段 Copilot 只接受 world-origin.worldview-field Skill。')
   }
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成世界基座。')
+    throw new SfProjectCopyError("/source_001c1815dc29d05229ec47bf", '多世界项目必须先选择一个世界，才能生成世界基座。')
   }
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
   const work = await db.works.get(scope.workId)
-  if (!work || work.projectId !== input.projectId) throw new Error('当前作品不存在。')
+  if (!work || work.projectId !== input.projectId) throw new SfProjectCopyError("/source_bbd013684d6c0b64282461ac", '当前作品不存在。')
   const before = await readSnapshot(input.projectId, worldGroupId, scope)
   const targetField = resolveWorldviewAgentFieldV1(request)
   const capability = WORLDVIEW_AGENT_FIELD_CAPABILITIES.get(targetField)
-  if (!capability) throw new Error(`世界基座字段 ${targetField} 缺少可生成能力声明。`)
+  if (!capability) throw ((sfErrorP02) => new SfProjectCopyError("/source_8077dca715c0448498e430b5", `世界基座字段 ${sfErrorP02} 缺少可生成能力声明。`, {p0: sfErrorP02}))(`${(targetField)}`)
   const requestedMode = resolveWorldviewFieldModeV1(request)
   if (!capability.modes.includes(requestedMode)) {
-    throw new Error(`世界基座字段 ${targetField} 不支持 ${requestedMode} 模式。`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_d9b1c54e1cb0d642047182b0", `世界基座字段 ${sfErrorP0} 不支持 ${sfErrorP1} 模式。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(targetField)}`, `${(requestedMode)}`)
   }
   const routingCategory = input.routingCategory ?? 'agent.world-foundation.worldview-field'
   const config = input.configOverride ?? resolveRequestConfig(
@@ -827,6 +798,7 @@ export async function prepareWorldviewFieldCopilot(
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   const compression = input.contextCompressionRuntime
     ? createAgentContextCompressionSessionV1({
+        locale,
         policy: skill.contextCompression,
         config,
         projectId: input.projectId,
@@ -841,7 +813,7 @@ export async function prepareWorldviewFieldCopilot(
     `worldviews.${targetField}`,
   )
   if (gatewayRequired && !scope) {
-    throw new Error('世界基座 Gateway required 字段需要完整的当前 WorkspaceScope。')
+    throw new SfProjectCopyError("/source_5d8d3b75c5466a0b091cb9a0", '世界基座 Gateway required 字段需要完整的当前 WorkspaceScope。')
   }
   const targetResourceKey = hasMaterial(before.values[targetField])
     && before.ragDocumentId
@@ -856,18 +828,19 @@ export async function prepareWorldviewFieldCopilot(
         && [row.name, row.description, row.levels, row.rules].some(value => value?.trim()))
     : []
   const powerDetailKeys = powerDetails.map(row => {
-    if (!row.ragDocumentId) throw new Error('力量规则明细缺少来源标识，不能安全生成。')
+    if (!row.ragDocumentId) throw new SfProjectCopyError("/source_e7e27d9c627455f29b3df294", '力量规则明细缺少来源标识，不能安全生成。')
     return `worldview-field:${row.ragDocumentId}`
   })
   const contextGatewayExecution = gatewayRequired
     ? await executeContextGatewayV1({
+        locale,
     modelConfig: config,
         skill,
         scope: scope!,
         worldGroupId,
         budgetTokens: Math.min(requireFixedBudgetValueV1(contextPolicy.maxInputTokens), skill.contextGateway!.maxRetrievedTokens),
         query: [
-          `${WORLDVIEW_AGENT_FIELD_LABELS[targetField]} ${resolveWorldviewFieldModeV1(request)}`,
+          worldFieldLabelV1(locale, targetField) + ' ' + resolveWorldviewFieldModeV1(request),
           request,
         ].join('\n'),
         mandatoryResourceKeys: [...(targetResourceKey ? [targetResourceKey] : []), ...powerDetailKeys],
@@ -883,6 +856,7 @@ export async function prepareWorldviewFieldCopilot(
   const assembled = contextGatewayExecution
     ? assembleContextGatewayPacketV1(contextGatewayExecution, requireFixedBudgetValueV1(contextPolicy.maxInputTokens))
     : await assembleContext({
+        locale,
         projectId: input.projectId,
         scope,
         worldGroupId,
@@ -909,13 +883,15 @@ export async function prepareWorldviewFieldCopilot(
     )
   }
   const nodeInput: WorldviewFieldCopilotInput = {
+    instructionLocale: locale,
+    ...(rawTemplate ? { capturedTemplate: resolveBuiltinPrompt(rawTemplate, locale) } : {}),
     projectId: input.projectId,
     projectName: work.title,
     scope,
     worldGroupId,
     authorRequest: request,
     supplementalContext: input.supplementalContext ?? '',
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: buildCoreSkillInputGuidanceV1(skill, inputState, locale),
     targetField,
     mode: resolveWorldviewFieldOperationV1({
       requestedMode,
@@ -935,22 +911,22 @@ export async function prepareWorldviewFieldCopilot(
         ...worldviewContentTemplateVariablesV1(targetField),
         projectName: work.title,
         genres: work.genres.join('/'),
-        dimension: WORLDVIEW_AGENT_FIELD_LABELS[targetField],
-        worldContext: assembled.text || '（当前没有已填写的正式设定）',
+        dimension: worldFieldLabelV1(locale, targetField),
+        worldContext: assembled.text || t('empty_setting'),
         existingWorldview: assembled.text || '',
         currentValue: JSON.stringify(snapshot.values[targetField]),
         generationMode: nodeInput.mode,
         userHint: '',
       },
-      hardSystem: worldviewFieldHardSystem(nodeInput),
+      hardSystem: worldviewFieldHardSystem(nodeInput, undefined, locale),
       authorInstruction: request,
       additionalUserMessages: [
         nodeInput.inputGuidance,
         ...(nodeInput.supplementalContext.trim()
-          ? [`【本轮已验证上游候选（尚未采纳，不属于 Canon）】\n${nodeInput.supplementalContext.trim()}`]
+          ? [t('supplemental', { text: nodeInput.supplementalContext.trim() })]
           : []),
-        `【低权重灵感：作品名】\n${work.title}`,
-        `【Harness 登记的正式上下文】\n${assembled.text || '（当前没有已填写的正式设定）'}`,
+        t('title_block', { text: work.title }),
+        t('registered_block', { text: assembled.text || t('empty_setting') }),
       ],
     })
     const generationOverrides = {
@@ -985,7 +961,7 @@ export async function prepareWorldviewFieldCopilot(
     contextEvidence,
     snapshot,
     targetField,
-    label: WORLDVIEW_AGENT_FIELD_LABELS[targetField],
+    label: worldFieldLabelV1(locale, targetField),
     modelIdentity: { provider: config.provider, model: config.model },
     promptExecutionEvidence: nodeInput.promptExecutionEvidence,
     contextGatewayExecution,
@@ -1048,7 +1024,7 @@ export function createWorldviewFieldCopilotNode(
       await assertCurrent()
     }
     if (result.finishReason === 'length') {
-      throw new Error('模型达到输出上限，本次候选不完整，正式内容未改变。请缩小生成范围，或在 AI 配置中调高输出上限后重新生成。')
+      throw new SfProjectCopyError("/source_8c5e397d56adedd775ed07df", '模型达到输出上限，本次候选不完整，正式内容未改变。请缩小生成范围，或在 AI 配置中调高输出上限后重新生成。')
     }
     return content
   })
@@ -1076,38 +1052,30 @@ export function createWorldviewFieldCopilotNode(
 export function formatWorldviewFieldGenerationRequestV1(input: {
   field: WorldviewAgentField
   mode: FieldGenerationMode
+  locale?: LangCode
   hint?: string
   parameterValues?: Record<string, unknown>
   systemOverride?: string | null
   userOverride?: string | null
 }): string {
-  const parts = [
-    `生成世界基座字段。目标字段=${input.field}；生成模式=${input.mode}。`,
-  ]
-  const hint = (input.hint ?? '').trim()
-  if (hint) parts.push(`作者要求：${hint}`)
-  const request = parts.join('\n')
-  return request
+  return worldFieldRequestV1(input)
 }
 
 /** V2 ordinary author input has no application character quota. Legacy V1 stays unchanged. */
 export function formatWorldviewFieldGenerationRequestV2(input: Parameters<typeof formatWorldviewFieldGenerationRequestV1>[0]): string {
-  const parts = [`生成世界基座字段。目标字段=${input.field}；生成模式=${input.mode}。`]
-  const hint = (input.hint ?? '').trim()
-  if (hint) parts.push(`作者要求：${hint}`)
-  return parts.join('\n')
+  return worldFieldRequestV1(input)
 }
 
 /** New explicit complete reader. Old readers/snapshots/hashes are untouched. */
 export async function readWorldviewFieldSnapshotV2(projectId: number, worldGroupId: number | null, scope: WorkspaceScope): Promise<WorldviewFieldCopilotSnapshot> {
-  if (scope.projectId !== projectId) throw new Error('世界基座来源作用域无效。')
+  if (scope.projectId !== projectId) throw new SfProjectCopyError("/source_7898c90986c3ae1b5c2d1597", '世界基座来源作用域无效。')
   const rows = await readOwnedRows<Worldview>(scope, 'worldviews', { owner: 'world' })
   const matching = rows.filter(row => (row.worldGroupId ?? null) === worldGroupId)
-  if (matching.length > 1) throw new Error('目标世界基线不唯一；不生成或覆盖。')
+  if (matching.length > 1) throw new SfProjectCopyError("/source_6e6173b0f7198d5b4383956a", '目标世界基线不唯一；不生成或覆盖。')
   return snapshotOf(matching[0] ?? null)
 }
-export function worldviewFieldHardSystemV2(input: Pick<WorldviewFieldCopilotInput, 'targetField' | 'snapshot' | 'mode' | 'projectName'>, responseContract?: string): string {
-  return worldviewFieldHardSystem(input, responseContract)
+export function worldviewFieldHardSystemV2(input: Pick<WorldviewFieldCopilotInput, 'targetField' | 'snapshot' | 'mode' | 'projectName'>, responseContract?: string, locale: LangCode = 'zh-CN'): string {
+  return worldviewFieldHardSystem(input, responseContract, locale)
 }
 export async function adoptRestoredWorldviewFieldCandidateV2(input: {
   projectId: number; scope: WorkspaceScope; worldGroupId: number | null

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { situation as parseSituation } from './open-content-situations'
 import { OPEN_FACT_PREDICATES } from './open-contract'
 import type {
@@ -152,8 +154,8 @@ const SITUATION_RESOLUTION_KINDS: readonly TtrpgSituationResolutionKindV1[] = [
 const SITUATION_CAPACITY = 5
 const COOLDOWN_WORLD_TURNS = 3
 
-function fail(message: string): never {
-  throw new Error(`[ttrpg-situation] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP02) => new SfProjectCopyError("/source_da77b70e8555a7a2845fee3b", `[ttrpg-situation] ${sfErrorP02}`, {p0: sfErrorP02}))(sfCopyParameter(message))
 }
 
 function record(value: unknown): Record<string, unknown> {
@@ -162,24 +164,24 @@ function record(value: unknown): Record<string, unknown> {
     : {}
 }
 
-function text(value: unknown, label: string): string {
-  if (typeof value !== 'string' || value.length === 0) return fail(`${label}必须是非空字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || value.length === 0) return fail(((sfDetailP0)=>new SfProjectCopyText("/source_d506cc3951827c3dcaea4465",`${sfDetailP0}必须是非空字符串`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value
 }
 
-function integer(value: unknown, label: string, minimum = 0): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum = 0): number {
   if (!Number.isSafeInteger(value) || Number(value) < minimum) {
-    return fail(`${label}必须是${minimum}以上的安全整数`)
+    return fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_15e280cbcd2733c73656b908",`${sfDetailP02}必须是${sfDetailP1}以上的安全整数`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(minimum)))
   }
   return Number(value)
 }
 
-function uniqueStrings(values: readonly string[], label: string): string[] {
+function uniqueStrings(values: readonly string[], label: string | SfProjectCopyFragment): string[] {
   const result = Array.from(values)
   if (result.some(value => typeof value !== 'string' || value.length === 0)) {
-    return fail(`${label}包含空引用`)
+    return fail(((sfDetailP03)=>new SfProjectCopyText("/source_4ecda4a6545efa175714393a",`${sfDetailP03}包含空引用`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   }
-  if (new Set(result).size !== result.length) return fail(`${label}包含重复引用`)
+  if (new Set(result).size !== result.length) return fail(((sfDetailP04)=>new SfProjectCopyText("/source_ebeaa8b30b7948fd87d05992",`${sfDetailP04}包含重复引用`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return result
 }
 
@@ -218,8 +220,8 @@ function normalizeContext(
   return {
     ...(Array.isArray(source.runtimeEntityReferences) ? { runtimeEntityReferences: source.runtimeEntityReferences.map(value => {
       const row = record(value), kind = row.kind
-      if (kind !== 'actor' && kind !== 'location' && kind !== 'item') return fail('runtime entity reference kind不在闭集')
-      return { entityRef: text(row.entityRef, 'runtime entity reference'), kind }
+      if (kind !== 'actor' && kind !== 'location' && kind !== 'item') return fail(new SfProjectCopyText("/source_292c4c1f0bf8319f68e96074",'runtime entity reference kind不在闭集'))
+      return { entityRef: text(row.entityRef, new SfProjectCopyText("/source_9e7b8f85e490cb3ec396446c",'runtime entity reference')), kind }
     }) } : {}),
     campaignKey: typeof source.campaignKey === 'string' ? source.campaignKey : undefined,
     characterTemplates: Array.isArray(characters) ? characters as TtrpgSituationTemplateContextV1['characterTemplates'] : undefined,
@@ -288,8 +290,8 @@ function canonicalPredicateKeys(context: TtrpgSituationTemplateContextV1): Set<s
   return result
 }
 
-function assertKnown(value: string, known: Set<string>, label: string): void {
-  if (!known.has(value)) fail(`${label}引用未知对象:${value}`)
+function assertKnown(value: string, known: Set<string>, label: string | SfProjectCopyFragment): void {
+  if (!known.has(value)) fail(((sfDetailP05,sfDetailP12)=>new SfProjectCopyText("/source_c0615c31e6be0faae742ab01",`${sfDetailP05}引用未知对象:${sfDetailP12}`,{p0:sfDetailP05,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(value)))
 }
 
 function assertPredicateShape(value: TtrpgPredicateV1, label: string): void {
@@ -303,47 +305,47 @@ function assertPredicateShape(value: TtrpgPredicateV1, label: string): void {
 function parseWorldWhyNowRef(
   value: string,
   context: TtrpgSituationTemplateContextV1,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const body = value.slice('world:'.length)
   const separator = body.lastIndexOf(':')
   if (separator <= 0 || separator === body.length - 1) {
-    return fail(`${label}不是world:<subjectRef>:<predicateKey>`)
+    return fail(((sfDetailP06)=>new SfProjectCopyText("/source_c7213599e2dced3f9635efb2",`${sfDetailP06}不是world:<subjectRef>:<predicateKey>`,{p0:sfDetailP06}))(sfCopyParameter(label)))
   }
   const subjectRef = body.slice(0, separator)
   const predicateKey = body.slice(separator + 1)
   if (!(OPEN_FACT_PREDICATES as readonly string[]).includes(predicateKey)) {
-    return fail(`${label}包含未知谓词:${predicateKey}`)
+    return fail(((sfDetailP07,sfDetailP13)=>new SfProjectCopyText("/source_bbf2f4a13d9db4590536a40c",`${sfDetailP07}包含未知谓词:${sfDetailP13}`,{p0:sfDetailP07,p1:sfDetailP13}))(sfCopyParameter(label),sfCopyParameter(predicateKey)))
   }
   if (!contextHas(context, 'frozenWorldPredicateIndex') && !contextHas(context, 'canonInvariantPredicates')) return
   if (!factSlotKeys(context).has(`${subjectRef}:${predicateKey}`)
     && !canonicalPredicateKeys(context).has(`${subjectRef}:${predicateKey}`)) {
-    return fail(`${label}未命中冻结事实或canon不变量`)
+    return fail(((sfDetailP08)=>new SfProjectCopyText("/source_365968fc08a5cfa547c9e6c3",`${sfDetailP08}未命中冻结事实或canon不变量`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   }
 }
 
 function assertWhyNowRefs(
   refs: readonly string[],
   context: TtrpgSituationTemplateContextV1,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
-  if (refs.length < 2) fail(`${label}必须至少有2条`)
+  if (refs.length < 2) fail(((sfDetailP09)=>new SfProjectCopyText("/source_c2f65e8e5cf43946e4d90c5e",`${sfDetailP09}必须至少有2条`,{p0:sfDetailP09}))(sfCopyParameter(label)))
   const telegraphKeys = new Set((context.fronts ?? []).flatMap(front =>
     front.telegraph.map(telegraph => telegraph.telegraphKey)))
   for (const [index, ref] of refs.entries()) {
     const separator = ref.indexOf(':')
-    if (separator <= 0 || separator === ref.length - 1) fail(`${label}[${index}]格式无效`)
+    if (separator <= 0 || separator === ref.length - 1) fail(((sfDetailP010,sfDetailP14)=>new SfProjectCopyText("/source_d39a018621b437ed3e14fdbc",`${sfDetailP010}[${sfDetailP14}]格式无效`,{p0:sfDetailP010,p1:sfDetailP14}))(sfCopyParameter(label),sfCopyParameter(index)))
     const prefix = ref.slice(0, separator)
     const key = ref.slice(separator + 1)
-    if (prefix === 'world') parseWorldWhyNowRef(ref, context, `${label}[${index}]`)
+    if (prefix === 'world') parseWorldWhyNowRef(ref, context, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
     else if (prefix === 'session') {
-      if (contextHas(context, 'sessionFactKeys')) assertKnown(key, new Set(context.sessionFactKeys), `${label}[${index}]`)
+      if (contextHas(context, 'sessionFactKeys')) assertKnown(key, new Set(context.sessionFactKeys), sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
     } else if (prefix === 'clock') {
-      if (contextHas(context, 'clocks')) assertKnown(key, clockKeys(context), `${label}[${index}]`)
+      if (contextHas(context, 'clocks')) assertKnown(key, clockKeys(context), sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
     } else if (prefix === 'telegraph') {
-      if (contextHas(context, 'fronts')) assertKnown(key, telegraphKeys, `${label}[${index}]`)
+      if (contextHas(context, 'fronts')) assertKnown(key, telegraphKeys, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
     } else {
-      fail(`${label}[${index}]前缀不在闭集`)
+      fail(((sfDetailP011,sfDetailP15)=>new SfProjectCopyText("/source_56d6e2193acb527b4fbb582f",`${sfDetailP011}[${sfDetailP15}]前缀不在闭集`,{p0:sfDetailP011,p1:sfDetailP15}))(sfCopyParameter(label),sfCopyParameter(index)))
     }
   }
 }
@@ -367,16 +369,16 @@ function assertTemplateCrossReferences(
   }
   if (template.driverBinding.kind === 'npc' && contextHas(context, 'characterTemplates')) {
     const driverKey = template.driverBinding.characterKey, character = characters.get(driverKey)
-    if (character ? character.role === 'player' : !context.runtimeEntityReferences?.some(row => row.kind === 'actor' && row.entityRef === driverKey)) fail('S6:npc driver必须引用NPC')
+    if (character ? character.role === 'player' : !context.runtimeEntityReferences?.some(row => row.kind === 'actor' && row.entityRef === driverKey)) fail(new SfProjectCopyText("/source_d10fd956843a83ac15171c34",'S6:npc driver必须引用NPC'))
   }
   if (template.driverBinding.kind === 'front' && contextHas(context, 'fronts')) {
-    assertKnown(template.driverBinding.frontKey, frontKeys(context), 'S6:front driver')
+    assertKnown(template.driverBinding.frontKey, frontKeys(context), new SfProjectCopyText("/source_8e6ec65f90acb655a88fdefa",'S6:front driver'))
   }
   if ((template.driverBinding.kind === 'world-event' || template.driverBinding.kind === 'player-commitment')
     && (contextHas(context, 'frozenWorldPredicateIndex') || contextHas(context, 'campaignKey'))) {
     const knownFacts = factKeys(context)
     if (context.campaignKey) knownFacts.add(context.campaignKey)
-    assertKnown(template.driverBinding.factRef, knownFacts, 'S6:fact driver')
+    assertKnown(template.driverBinding.factRef, knownFacts, new SfProjectCopyText("/source_a923dd597d7d0bce17e14320",'S6:fact driver'))
   }
 
   if (contextHas(context, 'actionKeys')) {
@@ -387,15 +389,15 @@ function assertTemplateCrossReferences(
   if (contextHas(context, 'characterTemplates')) {
     for (const point of template.interventionPoints) {
       if (point.visibleTo === 'private') {
-        for (const actorKey of point.knownByActorKeys) assertKnown(actorKey, new Set(characters.keys()), 'S7: intervention private')
+        for (const actorKey of point.knownByActorKeys) assertKnown(actorKey, new Set(characters.keys()), new SfProjectCopyText("/source_ea5f1a0365dddb246924c574",'S7: intervention private'))
       }
     }
     for (const evidence of template.evidence) {
       if (evidence.audience === 'private') {
-        for (const actorKey of evidence.knownByActorKeys) assertKnown(actorKey, new Set(characters.keys()), 'S7: evidence private')
+        for (const actorKey of evidence.knownByActorKeys) assertKnown(actorKey, new Set(characters.keys()), new SfProjectCopyText("/source_6105c733606f3b41d139a73d",'S7: evidence private'))
       }
       for (const actorKey of evidence.discoveryPolicy.recipientActorKeys) {
-        assertKnown(actorKey, new Set(characters.keys()), 'S7: evidence recipient')
+        assertKnown(actorKey, new Set(characters.keys()), new SfProjectCopyText("/source_996f10f88b10918b3d98c25d",'S7: evidence recipient'))
       }
     }
   }
@@ -425,10 +427,10 @@ function assertTemplateCrossReferences(
     templates.set(template.templateKey, template)
     const allEvidence = Array.from(templates.values()).flatMap(item => item.evidence)
     const clueRefs = allEvidence.map(evidence => evidence.clueRef)
-    if (new Set(clueRefs).size !== clueRefs.length) fail('S10:evidence.clueRef必须在全部局势范围内唯一')
+    if (new Set(clueRefs).size !== clueRefs.length) fail(new SfProjectCopyText("/source_f6af31e9fa77a073c5be1083",'S10:evidence.clueRef必须在全部局势范围内唯一'))
     if (template.consequences.some(consequence =>
       consequence.nextSituationTemplateKey !== null && !situations.has(consequence.nextSituationTemplateKey))) {
-      fail('S8:后果链引用未知局势模板')
+      fail(new SfProjectCopyText("/source_1ade1909888a98316901da39",'S8:后果链引用未知局势模板'))
     }
   }
   if (contextHas(context, 'clocks')) {
@@ -447,7 +449,7 @@ function assertSituationTemplate(
   const parsed = parseSituation(value, 'situationTemplate')
   for (const predicate of parsed.preconditions) assertPredicateShape(predicate, 'S1.preconditions')
   for (const obstacle of parsed.obstacles) assertPredicateShape(obstacle.predicate, `S1.${obstacle.obstacleKey}`)
-  if (!parsed.driverBeliefs.some(belief => belief.factRef !== null)) fail('S2:至少需要一条非空factRef')
+  if (!parsed.driverBeliefs.some(belief => belief.factRef !== null)) fail(new SfProjectCopyText("/source_b07e3457159d3ce4618e114c",'S2:至少需要一条非空factRef'))
   assertWhyNowRefs(parsed.whyNowRefs, context, 'S9.whyNowRefs')
   assertTemplateCrossReferences(parsed, context)
   return parsed
@@ -467,17 +469,17 @@ function instanceValue(value: unknown): TtrpgSituationInstanceV1 {
   const templateKey = text(instance.templateKey, 'instance.templateKey')
   const status = instance.status
   if (status !== 'active' && status !== 'resolved' && status !== 'expired') {
-    return fail('instance.status不在闭集')
+    return fail(new SfProjectCopyText("/source_a3632e59683c5397d99308f4",'instance.status不在闭集'))
   }
   const activationReason = instance.activationReason
   if (activationReason !== 'opening' && activationReason !== 'front-escalation' && activationReason !== 'consequence' && activationReason !== 'session-generation') {
-    return fail('instance.activationReason不在闭集')
+    return fail(new SfProjectCopyText("/source_1a60c0f2d2ffb5236515c977",'instance.activationReason不在闭集'))
   }
   const resolutionKind = instance.resolutionKind === null || instance.resolutionKind === undefined
     ? null
     : instance.resolutionKind
   if (resolutionKind !== null && !(SITUATION_RESOLUTION_KINDS as readonly unknown[]).includes(resolutionKind)) {
-    return fail('instance.resolutionKind不在闭集')
+    return fail(new SfProjectCopyText("/source_90c2af0e07435cfd15062eef",'instance.resolutionKind不在闭集'))
   }
   const activatedAtSequence = integer(instance.activatedAtSequence, 'instance.activatedAtSequence')
   const activatedAtWorldTurn = integer(instance.activatedAtWorldTurn, 'instance.activatedAtWorldTurn')
@@ -537,7 +539,7 @@ function instantiationArguments(
   )
   const reason = isObjectInput ? row.activationReason : activationReasonValue
   if (reason !== 'opening' && reason !== 'front-escalation' && reason !== 'consequence' && reason !== 'session-generation') {
-    return fail('activationReason不在闭集')
+    return fail(new SfProjectCopyText("/source_9b743a33994cfbe17f80bf83",'activationReason不在闭集'))
   }
   return { template, activatedAtSequence, activatedAtWorldTurn, activationReason: reason }
 }
@@ -576,7 +578,7 @@ function progressArguments(input: unknown): {
   const row = record(input)
   if (!Object.prototype.hasOwnProperty.call(row, 'template')
     || !Object.prototype.hasOwnProperty.call(row, 'instance')) {
-    return fail('progress输入必须包含template和instance')
+    return fail(new SfProjectCopyText("/source_e779d5faac29a65ed9fd22c2",'progress输入必须包含template和instance'))
   }
   return {
     template: row.template,
@@ -625,14 +627,14 @@ export function evaluateTtrpgSituationProgressV1(
 ): TtrpgSituationProgressV1 {
   const args = progressArguments(input)
   const template = assertSituationTemplate(args.template)
-  if (args.instance.templateKey !== template.templateKey) fail('progress的templateKey与instance不一致')
-  if (args.instance.status !== 'active') fail('只有active局势可以progress')
+  if (args.instance.templateKey !== template.templateKey) fail(new SfProjectCopyText("/source_173e2deae594438b1c829936",'progress的templateKey与instance不一致'))
+  if (args.instance.status !== 'active') fail(new SfProjectCopyText("/source_4a794b2bde4d96bb9ed6519a",'只有active局势可以progress'))
   const evidenceKeys = new Set(template.evidence.map(evidence => evidence.clueRef))
   const obstacleKeys = new Set(template.obstacles.map(obstacle => obstacle.obstacleKey))
   const requestedEvidence = uniqueStrings(args.discoveredEvidenceRefs, 'discoveredEvidenceRefs')
   const requestedObstacles = uniqueStrings(args.satisfiedObstacleKeys, 'satisfiedObstacleKeys')
-  requestedEvidence.forEach(key => assertKnown(key, evidenceKeys, 'progress evidence'))
-  requestedObstacles.forEach(key => assertKnown(key, obstacleKeys, 'progress obstacle'))
+  requestedEvidence.forEach(key => assertKnown(key, evidenceKeys, new SfProjectCopyText("/source_6a5e2a6b9b4cc78eaa55e6d8",'progress evidence')))
+  requestedObstacles.forEach(key => assertKnown(key, obstacleKeys, new SfProjectCopyText("/source_6fbeab7eff459ff5a45fc8cd",'progress obstacle')))
 
   const evaluatedObstacles = args.predicateContext
     ? template.obstacles
@@ -751,7 +753,7 @@ function gateInputParts(input: unknown): {
 } {
   const row = record(input)
   const context = row.predicateContext ?? row.context
-  if (!context || typeof context !== 'object') return fail('实例门输入缺少predicateContext')
+  if (!context || typeof context !== 'object') return fail(new SfProjectCopyText("/source_ad1efd2702e68e9c70f2b879",'实例门输入缺少predicateContext'))
   const predicateContext = context as TtrpgPredicateEvaluationContextV1
   const state = record(row.situations)
   const activeInput = row.activeInstances
@@ -807,7 +809,7 @@ function runtimeTemplate(value: unknown): TtrpgSituationTemplateV1 {
     || !Array.isArray(template.whyNowRefs)
     || !template.noInterventionOutcome
     || !Array.isArray(template.consequences)) {
-    return fail('实例门输入的template结构不完整')
+    return fail(new SfProjectCopyText("/source_8c47ff9fcb2ad5b6b789c64a",'实例门输入的template结构不完整'))
   }
   return value as TtrpgSituationTemplateV1
 }
@@ -915,7 +917,7 @@ export function assertTtrpgSituationInstanceGatesV1(
     }
   })
   if (failures.length > 0) {
-    throw new Error(`[ttrpg-situation] ${failures.map(failure => `${failure.gate}:${failure.reason}`).join('; ')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_da77b70e8555a7a2845fee3b", `[ttrpg-situation] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(failures.map(failure => `${failure.gate}:${failure.reason}`).join('; '))}`)
   }
   result.passed = true
   return result
@@ -935,7 +937,7 @@ function maintenanceArguments(input: unknown): {
   templateContext: TtrpgSituationTemplateContextV1
 } {
   const row = record(input)
-  if (row.template === undefined || row.instance === undefined) return fail('maintenance输入必须包含template和instance')
+  if (row.template === undefined || row.instance === undefined) return fail(new SfProjectCopyText("/source_0c427b2e85f092c9d4fc1697",'maintenance输入必须包含template和instance'))
   const templatesValue = row.templates ?? row.situationTemplates ?? []
   const templates = Array.isArray(templatesValue)
     ? templatesValue.map(template => assertSituationTemplate(template))
@@ -1066,8 +1068,8 @@ export function evaluateTtrpgSituationMaintenanceV1(
   const args = maintenanceArguments(input)
   const template = assertSituationTemplate(args.template, args.templateContext)
   const instance = args.instance
-  if (instance.templateKey !== template.templateKey) fail('maintenance的templateKey与instance不一致')
-  if (instance.status !== 'active') fail('只有active局势可以maintenance')
+  if (instance.templateKey !== template.templateKey) fail(new SfProjectCopyText("/source_78adb080f8dd9b609d0ced8b",'maintenance的templateKey与instance不一致'))
+  if (instance.status !== 'active') fail(new SfProjectCopyText("/source_593eb723aa6053f804b3aa34",'只有active局势可以maintenance'))
   const allObstaclesSatisfied = args.predicateContext
     ? template.obstacles.every(obstacle => evaluateTtrpgPredicateV1(obstacle.predicate, contextWithSituation(
       args.predicateContext as TtrpgPredicateEvaluationContextV1,
@@ -1080,9 +1082,9 @@ export function evaluateTtrpgSituationMaintenanceV1(
   let resolutionKind: TtrpgSituationResolutionKindV1 | null = null
   if (args.resolutionKind !== null) {
     resolutionKind = args.resolutionKind
-    if (resolutionKind === 'no-intervention' && !due) fail('no-intervention尚未到期')
+    if (resolutionKind === 'no-intervention' && !due) fail(new SfProjectCopyText("/source_e9d6f409f6004540e00934f5",'no-intervention尚未到期'))
     if (resolutionKind === 'intervened' && !allObstaclesSatisfied) {
-      fail('intervened要求全部obstacles predicate满足')
+      fail(new SfProjectCopyText("/source_8fb872bac4b2f276b5d07ac2",'intervened要求全部obstacles predicate满足'))
     }
     transition = resolutionKind === 'no-intervention' ? 'expired' : 'resolved'
   } else if (allObstaclesSatisfied) {

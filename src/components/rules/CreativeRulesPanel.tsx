@@ -2,6 +2,11 @@ import { CTextarea } from '../shared/CompositionInput'
 import { InlineTextarea, LocalSaveStatus } from '../shared/InlineEdit'
 import CandidateMarkdownField from '../agent/CandidateMarkdownField'
 import CandidateSaveFeedback from '../agent/CandidateSaveFeedback'
+import { useTranslation } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
+import { outlineRulesUiTranslator, OutlineRulesUiErrorV1, outlineRulesUiFailureText, outlineRulesFieldLabel, type OutlineRulesUiFailure } from '../../i18n/outline-rules-ui'
+import MasterFailure from '../agent/MasterFailure'
+import { outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Check, Loader2, Microscope, Plus, RotateCcw, Sparkles, Trash2, X } from 'lucide-react'
 import { useCreativeRulesStore } from '../../stores/project-singletons'
@@ -30,11 +35,11 @@ import { hashAdoptFieldValueV1 } from '../../lib/registry/adopt'
 import { registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 
-const POV_OPTIONS: { value: NarrativePOV; label: string; desc: string }[] = [
-  { value: 'first-person', label: '第一人称', desc: '以"我"的视角叙述' },
-  { value: 'third-limited', label: '第三人称有限', desc: '跟随某个角色的视角' },
-  { value: 'third-omniscient', label: '第三人称全知', desc: '上帝视角，可看到所有角色内心' },
-  { value: 'multi-pov', label: '多视角', desc: '在多个角色视角间切换' },
+const povOptions = (u: ReturnType<typeof outlineRulesUiTranslator>): { value: NarrativePOV; label: string; desc: string }[] => [
+  { value: 'first-person', label: u('pov_firstPerson'), desc: u('pov_firstPersonHelp') },
+  { value: 'third-limited', label: u('pov_thirdLimited'), desc: u('pov_thirdLimitedHelp') },
+  { value: 'third-omniscient', label: u('pov_thirdOmniscient'), desc: u('pov_thirdOmniscientHelp') },
+  { value: 'multi-pov', label: u('pov_multi'), desc: u('pov_multiHelp') },
 ]
 
 interface Props {
@@ -48,6 +53,7 @@ export default function CreativeRulesPanel({ project, initialRulesId, confirmedL
 }
 
 function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves = false }: Props) {
+  const { lang } = useTranslation(), t = outlineRulesGenerationTranslator(lang), u = outlineRulesUiTranslator(lang)
   const activeWork = useActiveWork(project)
   const { creativeRules: cachedRules, loadAll, save } = useCreativeRulesStore()
   const scope = useMemo<WorkspaceScope | null>(() => (
@@ -73,11 +79,12 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
   const [elementsDirty, setElementsDirty] = useState(false)
   const elementsDirtyRef = useRef(false)
   const [ready, setReady] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
+  const [saveFailure, setSaveFailure] = useState<OutlineRulesUiFailure | null>(null)
   const [savingElements, setSavingElements] = useState(false)
-  const [elementsError, setElementsError] = useState('')
+  const [elementsFailure, setElementsFailure] = useState<OutlineRulesUiFailure | null>(null)
+  const elementsError = elementsFailure ? outlineRulesUiFailureText(lang, elementsFailure.cause, elementsFailure.fallback) : ''
   const [elementsComposing, setElementsComposing] = useState(false)
-  const elementsComposingRef = useRef(false), elementsErrorRef = useRef('')
+  const elementsComposingRef = useRef(false), elementsErrorRef = useRef<unknown>(null)
   const elementsPending = useRef<Promise<void> | null>(null)
   const elementsBase = useRef<LocalSaveWitnessV1 | null>(null)
   const ownFieldWrites = useRef(new Set<Promise<unknown>>())
@@ -88,7 +95,7 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
   useEffect(() => registerPendingDraftFlusherV1(async () => {
     if (elementsPending.current) await elementsPending.current
     if (elementsDirtyRef.current || elementsComposingRef.current || elementsErrorRef.current)
-      throw new Error(elementsErrorRef.current || '系统文元素尚未保存，请完成输入后点击保存元素。')
+      throw elementsErrorRef.current || new OutlineRulesUiErrorV1('errorElementsUnsaved')
   }), [])
   useInitialRecordTarget(initialRulesId, creativeRules?.id === initialRulesId)
 
@@ -98,7 +105,7 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
     void Promise.all([loadAll(scope), loadRefs(scope.projectId)]).then(() => {
       if (active) setReady(true)
     }).catch(error => {
-      if (active) setSaveError(error instanceof Error ? error.message : '资料加载失败，请重试')
+      if (active) setSaveFailure({ cause: error, fallback: 'errorLoadRules' })
     })
     return () => { active = false }
   }, [scope, loadAll, loadRefs])
@@ -114,7 +121,7 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
       try { setCitedRefIds(JSON.parse(creativeRules.citedReferenceIds || '[]')) } catch { setCitedRefIds([]) }
       if (!elementsDirtyRef.current) {
         try { setElements(creativeRules.systemFictionElements === undefined ? createSystemFictionElementsV1() : parseSystemFictionElementsV1(creativeRules.systemFictionElements)) }
-        catch (error) { setSaveError(error instanceof Error ? error.message : '系统文元素无法读取，原数据已保留') }
+        catch (error) { setSaveFailure({ cause: error, fallback: 'errorReadElements' }) }
       }
     }
   }, [creativeRules])
@@ -125,7 +132,7 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
     void readCreativeRuleSaveWitnessesV1(scope).then(witnesses => {
       if (active) { setLocalWitnesses(witnesses); setWitnessReadComplete(true) }
     }).catch(error => {
-      if (active) { setLocalWitnesses({}); setWitnessReadComplete(true); setSaveError(error instanceof Error ? error.message : '本机保存状态未确认') }
+      if (active) { setLocalWitnesses({}); setWitnessReadComplete(true); setSaveFailure({ cause: error, fallback: 'errorWitness' }) }
     })
     return () => { active = false }
   }, [scope, ready, creativeRules, confirmedLocalSaves])
@@ -153,7 +160,7 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
   }, [])
 
   const commitField = useCallback((data: Record<string, unknown>, intent?: LocalSaveIntentV1) => {
-    if (!scope || !ready) return Promise.reject(new Error('创作规则仍在读取，请稍后保存。'))
+    if (!scope || !ready) return Promise.reject(new OutlineRulesUiErrorV1('errorRulesReading'))
     const preceding = [...ownFieldWrites.current, ...(elementsPending.current ? [elementsPending.current] : [])]
     const operation: Promise<LocalSaveAckV1 | void> = (async () => {
       try {
@@ -169,10 +176,10 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
           // to an already edited sibling field. A live-query echo cannot.
           ownCreatedRecord.current = structuredClone(ack.witness)
         }
-        setSaveError(null)
+        setSaveFailure(null)
         return ack
       } catch (error) {
-        setSaveError(error instanceof Error ? error.message : '保存失败，当前输入已保留')
+        setSaveFailure({ cause: error, fallback: 'errorSave' })
         throw error
       }
     })().finally(() => { ownFieldWrites.current.delete(operation) })
@@ -192,18 +199,18 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
     if (!scope || !ready || elementsComposingRef.current) return Promise.resolve()
     const selectedScope = { ...scope }, snapshot = structuredClone(elements), originalExpected = elementsBase.current
     setSavingElements(true)
-    setElementsError(''); elementsErrorRef.current = ''
+    setElementsFailure(null); elementsErrorRef.current = null
     const operation = (async () => {
       const validated = parseSystemFictionElementsV1(snapshot)
       if (confirmedLocalSaves) {
         let expected = originalExpected
-        if (!expected) throw new Error('尚未确认原系统文元素记录，当前输入已保留。')
+        if (!expected) throw new OutlineRulesUiErrorV1('errorElementsWitness')
         await Promise.all([...ownFieldWrites.current])
         expected = await expectedAfterOwnCreation(expected, selectedScope)
         if (elementsBase.current === originalExpected) elementsBase.current = expected
         const intent: LocalSaveIntentV1 = { kind: 'natural-field-local-save-v1', expected, session: crypto.randomUUID(), generation: 1 }
         const ack = await save({ projectId: selectedScope.projectId, systemFictionElements: validated }, selectedScope, intent)
-        if (!matchingLocalSaveAckV1(ack, intent, JSON.stringify(validated))) throw new Error('未收到相同系统文元素的实际提交凭据，输入已保留。')
+        if (!matchingLocalSaveAckV1(ack, intent, JSON.stringify(validated))) throw new OutlineRulesUiErrorV1('errorElementsReceipt')
         if (expected.recordId === null && expected.resourceUid === null && !expected.present)
           ownCreatedRecord.current = structuredClone(ack.witness)
         elementsBase.current = ack.witness
@@ -211,10 +218,10 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
       } else await save({ projectId: selectedScope.projectId, systemFictionElements: validated }, selectedScope)
       elementsDirtyRef.current = false
       setElementsDirty(false)
-      setSaveError(null)
+      setSaveFailure(null)
     })().catch(error => {
-      elementsErrorRef.current = error instanceof Error ? error.message : '保存失败，当前输入已保留'
-      setElementsError(elementsErrorRef.current); setSaveError(elementsErrorRef.current)
+      elementsErrorRef.current = error instanceof Error ? error : new OutlineRulesUiErrorV1('errorSave', error)
+      setElementsFailure({ cause: elementsErrorRef.current, fallback: 'errorSave' }); setSaveFailure({ cause: elementsErrorRef.current, fallback: 'errorSave' })
     }).finally(() => { elementsPending.current = null; setSavingElements(false) })
     elementsPending.current = operation
     return operation
@@ -232,15 +239,16 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
     || (project.enableMultiWorld === true && activeGroupId == null)
 
   const generateField = async (target: CreativeRulesField) => {
-    const instruction = formatCreativeRulesGenerationRequestV1({ field: target })
+    const locale = lang, instruction = formatCreativeRulesGenerationRequestV1({ field: target }, locale)
     await copilot.submitTargetedRequest(
-      `${instruction} 为“${activeWork?.title ?? '当前作品'}”提供可执行建议。`,
+      t('defaultRulesWork', { instruction, work: activeWork?.title ?? t('currentWork') }),
       {
         id: `creative-rules-${target}`,
         agentId: 'world-origin',
         skillId: 'world-origin.creative-rules',
         instruction,
       },
+      locale,
     )
   }
 
@@ -305,17 +313,16 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
   ) => (
     <div className="mb-6">
       <div className="flex items-center justify-between mb-2">
-        <label className="text-sm font-medium text-text-secondary">{title} ({list.length})</label>
+        <label className="text-sm font-medium text-text-secondary">{title} ({formatNumber(lang, list.length)})</label>
         <button
           onClick={() => handleAddToList(list, setList, field)}
           className="flex items-center gap-1 px-2 py-1 text-xs text-accent hover:bg-accent/10 rounded transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
-          添加
-        </button>
+          {u('add')}</button>
       </div>
       {list.length === 0 ? (
-        <p className="text-text-muted text-xs py-3 text-center border border-dashed border-border rounded-lg">暂无内容</p>
+        <p className="text-text-muted text-xs py-3 text-center border border-dashed border-border rounded-lg">{u('empty')}</p>
       ) : (
         <div className="space-y-1.5">
           {list.map((item, idx) => (
@@ -329,6 +336,7 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
               />
               <button
                 onClick={() => handleRemoveListItem(list, setList, field, idx)}
+                aria-label={u('removeListItem')}
                 className="p-1 text-text-muted hover:text-red-400 transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
@@ -340,17 +348,17 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
     </div>
   )
 
-  if (!ready) return <p role={saveError ? 'alert' : 'status'} className="text-sm text-text-muted">{saveError ?? '正在读取创作规则…'}</p>
+  if (!ready) return saveFailure ? <MasterFailure cause={saveFailure.cause} message={outlineRulesUiFailureText(lang, saveFailure.cause, saveFailure.fallback)} /> : <p role="status" className="text-sm text-text-muted">{u('readingRules')}</p>
 
   return (
     <div
       {...initialRecordTargetAttributes(creativeRules?.id === initialRulesId, creativeRules?.id)}
-      className={`max-w-4xl rounded-xl ${
+      className={`min-w-0 max-w-4xl rounded-xl ${
         creativeRules?.id === initialRulesId ? INITIAL_RECORD_TARGET_CLASS : ''
       }`}
     >
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-text-primary">📐 创作规则</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold text-text-primary">{u('rulesTitle')}</h2>
         {copilot.recoveryAvailable && pendingRulesCandidates.length === 0 && (
           <button
             type="button"
@@ -358,27 +366,23 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
             disabled={copilot.loading || copilot.busy}
             className="flex items-center gap-1.5 px-2.5 py-1.5 border border-border text-text-secondary text-xs rounded disabled:opacity-40 hover:text-accent"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> 恢复未完成生成
-          </button>
+            <RotateCcw className="w-3.5 h-3.5" /> {u('resumeRules')}</button>
         )}
       </div>
 
       {copilot.error && (
-        <p className="mb-4 rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
-          {copilot.error}
-        </p>
+        <MasterFailure className="mb-4 rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error" cause={copilot.errorCause ?? copilot.error} message={outlineRulesUiFailureText(lang, copilot.errorCause ?? copilot.error)} />
       )}
 
-      {saveError && <p role="alert" className="mb-4 rounded border border-error/30 px-3 py-2 text-xs text-error">{saveError}</p>}
+      {saveFailure && <MasterFailure className="mb-4 rounded border border-error/30 px-3 py-2 text-xs text-error" cause={saveFailure.cause} message={outlineRulesUiFailureText(lang, saveFailure.cause, saveFailure.fallback)} />}
 
-      <section aria-label="系统文元素配置" className="mb-6 space-y-3 rounded-lg border border-border p-4">
+      <section aria-label={u('elementsConfig')} className="mb-6 space-y-3 rounded-lg border border-border p-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-text-primary">系统文元素</h3>
+          <h3 className="text-sm font-semibold text-text-primary">{u('elements')}</h3>
           <button type="button" onClick={() => { void generateField('systemFictionElements') }} disabled={generationBlocked} className="flex items-center gap-1 text-xs text-accent disabled:opacity-50">
-            <Sparkles className="h-3 w-3" /> AI 建议
-          </button>
+            <Sparkles className="h-3 w-3" /> {u('suggest')}</button>
         </div>
-        <p className="text-xs text-text-secondary">题材与呈现风格：{activeWork?.genres.join('、') || '在作品概况设置题材'}。文风和氛围使用下方现有字段；不会切换已激活的提示词模板。</p>
+        <p className="text-xs text-text-secondary">{u('genreHint', { genres: activeWork?.genres.join(t('inputSeparator')) || u('setGenres') })}</p>
         <div onCompositionStartCapture={() => { elementsComposingRef.current = true; setElementsComposing(true) }}
           onCompositionEndCapture={() => { elementsComposingRef.current = false; setElementsComposing(false) }}>
           <SystemFictionElementsEditor value={elements} onChange={changeElements} disabled={!ready || savingElements || confirmedLocalSaves && !localWitnesses.systemFictionElements} />
@@ -386,35 +390,33 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
         <div className="flex items-center justify-end gap-3">
           <LocalSaveStatus status={elementsError ? 'failed' : savingElements ? 'saving' : elementsDirty || elementsComposing ? 'dirty'
             : confirmedLocalSaves && localWitnesses.systemFictionElements?.present && localWitnesses.systemFictionElements.value === JSON.stringify(elements) ? 'saved' : 'unconfirmed'}
-            error={elementsError} retryLabel="重试保存系统文元素" retry={() => { void saveElements() }} />
-          <button type="button" onClick={() => { void saveElements() }} disabled={!ready || !elementsDirty || savingElements || elementsComposing} className="rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-50">{savingElements ? '保存中…' : '保存元素'}</button>
+            failure={elementsFailure ? { cause: elementsFailure.cause } : null} retryLabel={u('retryElements')} retry={() => { void saveElements() }} />
+          <button type="button" onClick={() => { void saveElements() }} disabled={!ready || !elementsDirty || savingElements || elementsComposing} className="rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-50">{savingElements ? u('saving') : u('saveElements')}</button>
         </div>
         <CreativeRulesCandidate candidate={candidateFor('systemFictionElements')} copilot={copilot} onAdopt={adoptCandidate} />
       </section>
 
       {hasOtherPendingCandidates && (
         <p className="mb-4 rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-text-secondary">
-          当前世界还有其它待确认候选，请先处理后再生成创作规则。
-        </p>
+          {u('otherRules')}</p>
       )}
 
       {/* 写作风格 */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-1">
-          <label className="text-sm font-medium text-text-secondary">写作风格</label>
+          <label className="text-sm font-medium text-text-secondary">{u('writingStyle')}</label>
           <button
             onClick={() => generateField('writingStyle')}
             disabled={generationBlocked}
             className="flex items-center gap-1 px-2 py-1 text-xs text-accent hover:bg-accent/10 rounded transition-colors disabled:opacity-50"
           >
-            <Sparkles className="w-3 h-3" /> AI 建议
-          </button>
+            <Sparkles className="w-3 h-3" /> {u('suggest')}</button>
         </div>
         <InlineTextarea markdownRead minRows={3}
           localSave={localSaveFor('writingStyle')}
           value={writingStyle}
           onChange={(writingStyle, intent) => commitField({ writingStyle }, intent)}
-          placeholder="描述期望的写作风格，如：简洁凌厉、文笔华丽、幽默诙谐、冷峻写实..."
+          placeholder={u('stylePlaceholder')}
           className="w-full h-24 p-3 bg-bg-surface border border-border rounded-lg text-text-primary text-sm resize-y focus:outline-none focus:border-accent"
         />
         <CreativeRulesCandidate
@@ -426,9 +428,9 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
 
       {/* 叙事视角 */}
       <div className="mb-6">
-        <label className="block text-sm font-medium text-text-secondary mb-2">叙事视角</label>
+        <label className="block text-sm font-medium text-text-secondary mb-2">{u('narrativePOV')}</label>
         <div className="grid grid-cols-2 gap-2">
-          {POV_OPTIONS.map(opt => (
+          {povOptions(u).map(opt => (
             <button
               key={opt.value}
               onClick={() => {
@@ -451,20 +453,19 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
       {/* 基调和氛围 */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-1">
-          <label className="text-sm font-medium text-text-secondary">基调和氛围</label>
+          <label className="text-sm font-medium text-text-secondary">{u('atmosphere')}</label>
           <button
             onClick={() => generateField('atmosphere')}
             disabled={generationBlocked}
             className="flex items-center gap-1 px-2 py-1 text-xs text-accent hover:bg-accent/10 rounded transition-colors disabled:opacity-50"
           >
-            <Sparkles className="w-3 h-3" /> AI 建议
-          </button>
+            <Sparkles className="w-3 h-3" /> {u('suggest')}</button>
         </div>
         <InlineTextarea markdownRead minRows={3}
           localSave={localSaveFor('atmosphere')}
           value={atmosphere}
           onChange={(atmosphere, intent) => commitField({ atmosphere }, intent)}
-          placeholder="描述作品的整体基调和氛围，如：黑暗压抑、热血激昂、温馨治愈..."
+          placeholder={u('atmospherePlaceholder')}
           className="w-full h-20 p-3 bg-bg-surface border border-border rounded-lg text-text-primary text-sm resize-y focus:outline-none focus:border-accent"
         />
         <CreativeRulesCandidate
@@ -475,29 +476,26 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
       </div>
 
       {/* 禁止事项 */}
-      {renderList('禁止事项', '如：不能出现现代用语', prohibitions, setProhibitions, 'prohibitions')}
+      {renderList(u('prohibitions'), u('prohibitionPlaceholder'), prohibitions, setProhibitions, 'prohibitions')}
 
       {/* 一致性规则 */}
-      {renderList('一致性规则', '如：修炼体系必须遵循金木水火土五行', consistencyRules, setConsistencyRules, 'consistencyRules')}
+      {renderList(u('consistencyRules'), u('consistencyPlaceholder'), consistencyRules, setConsistencyRules, 'consistencyRules')}
 
       {/* 引用手法 —— Phase 20 */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
           <label className="text-sm font-medium text-text-secondary flex items-center gap-1.5">
             <Microscope className="w-3.5 h-3.5 text-accent" />
-            引用手法
-          </label>
+            {u('referenceMethods')}</label>
           <span className="text-[10px] text-text-muted">
-            勾选后，AI 写作时会参考这些作品的分析方法论
-          </span>
+            {u('referenceMethodsHelp')}</span>
         </div>
         {(() => {
           const analyzedRefs = references.filter(r => r.analysisStatus === 'done')
           if (analyzedRefs.length === 0) {
             return (
               <p className="text-text-muted text-xs py-3 text-center border border-dashed border-border rounded-lg">
-                暂无已分析的参考作品。请先在「项目参考 → 深度分析」上传文件并完成分析。
-              </p>
+                {u('noReferences')}</p>
             )
           }
           return (
@@ -531,7 +529,7 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
                     </div>
                     {ref.totalChars && (
                       <span className="text-[10px] text-text-muted shrink-0">
-                        {(ref.totalChars / 10000).toFixed(1)}万字
+                        {u('referenceCharacters', { count: ref.totalChars })}
                       </span>
                     )}
                   </button>
@@ -545,20 +543,19 @@ function ScopedCreativeRulesPanel({ project, initialRulesId, confirmedLocalSaves
       {/* 特殊创作要求 */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-1">
-          <label className="text-sm font-medium text-text-secondary">特殊创作要求</label>
+          <label className="text-sm font-medium text-text-secondary">{u('specialRequirements')}</label>
           <button
             onClick={() => generateField('specialRequirements')}
             disabled={generationBlocked}
             className="flex items-center gap-1 px-2 py-1 text-xs text-accent hover:bg-accent/10 rounded transition-colors disabled:opacity-50"
           >
-            <Sparkles className="w-3 h-3" /> AI 建议
-          </button>
+            <Sparkles className="w-3 h-3" /> {u('suggest')}</button>
         </div>
         <InlineTextarea markdownRead minRows={3}
           localSave={localSaveFor('specialRequirements')}
           value={specialRequirements}
           onChange={(specialRequirements, intent) => commitField({ specialRequirements }, intent)}
-          placeholder="其他需要 AI 遵守的特殊创作要求..."
+          placeholder={u('specialPlaceholder')}
           className="w-full h-24 p-3 bg-bg-surface border border-border rounded-lg text-text-primary text-sm resize-y focus:outline-none focus:border-accent"
         />
         <CreativeRulesCandidate
@@ -580,6 +577,9 @@ function CreativeRulesCandidate({
   copilot: ReturnType<typeof useMasterCopilot>
   onAdopt: (candidate: PendingMasterCandidate) => Promise<void>
 }) {
+  const { lang } = useTranslation(), u = outlineRulesUiTranslator(lang)
+  const candidateLabel = outlineRulesFieldLabel(lang, candidate?.payload.creativeRulesField)
+  const [composing, setComposing] = useState(false), composition = useRef(false)
   if (!candidate) return null
   let parsed: ReturnType<typeof parseCreativeRulesCandidateDraftV1> | null = null
   try {
@@ -595,34 +595,34 @@ function CreativeRulesCandidate({
     }, null, 2))
   }
   return (
-    <section className="mt-2 border border-accent/30 bg-bg-surface p-3 rounded-lg">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <span className="text-xs font-semibold text-text-primary">待确认 · {candidate.payload.label}</span>
+    <section className="mt-2 border border-accent/30 bg-bg-surface p-3 rounded-lg" onCompositionStartCapture={() => { composition.current = true; setComposing(true) }} onCompositionEndCapture={() => { composition.current = false; setComposing(false) }}>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+        <span className="text-xs font-semibold text-text-primary">{u('candidateTitle', { label: candidateLabel })}</span>
         <span className="text-[11px] text-text-muted">
           {candidate.payload.contextEvidence
-            ? `约 ${candidate.payload.contextEvidence.estimatedInputTokens.toLocaleString()} tokens`
-            : `${candidate.payload.contextSources.length} 个输入来源`}
+            ? u('candidateTokens', { count: candidate.payload.contextEvidence.estimatedInputTokens })
+            : u('candidateSources', { count: candidate.payload.contextSources.length })}
         </span>
       </div>
       <CandidateSaveFeedback event={candidate.event} scope={copilot.candidateLocalSaveScope}
         draftState={copilot.readCandidateLocalDraftState?.(candidate.event.id!)} busy={copilot.busy}
         onRetry={() => copilot.flushCandidateDraft(candidate.event.id!)}>
       {parsed?.field === 'systemFictionElements' ? (
-        <SystemFictionElementsEditor value={parsed.value} onChange={updateValue} disabled={copilot.busy} label="系统文元素候选" />
+        <SystemFictionElementsEditor value={parsed.value} onChange={updateValue} disabled={copilot.busy} label={u('elementsCandidate')} />
       ) : parsed ? (
         ['writingStyle', 'atmosphere', 'specialRequirements'].includes(parsed.field)
           ? <CandidateMarkdownField key={candidate.event.id} value={parsed.value} disabled={copilot.busy}
               onCommit={() => copilot.flushCandidateDraft(candidate.event.id!)}>
-              <CTextarea aria-label={`${candidate.payload.label}候选内容`} value={parsed.value} disabled={copilot.busy}
+              <CTextarea aria-label={u('candidateContent', { label: candidateLabel })} value={parsed.value} disabled={copilot.busy}
                 onChange={event => updateValue(event.target.value)} className="min-h-28 w-full resize-y text-sm leading-5" />
             </CandidateMarkdownField>
-          : <CTextarea aria-label={`${candidate.payload.label}候选内容`} value={parsed.value} disabled={copilot.busy}
+          : <CTextarea aria-label={u('candidateContent', { label: candidateLabel })} value={parsed.value} disabled={copilot.busy}
               onChange={event => updateValue(event.target.value)} className="min-h-28 w-full resize-y text-sm leading-5" />
       ) : (
         <>
-          <p className="mb-2 text-xs text-error">候选结构已损坏，可修复严格 JSON 后再确认，或直接拒绝。</p>
+          <p className="mb-2 text-xs text-error">{u('candidateCorrupt')}</p>
           <CTextarea
-            aria-label={`${candidate.payload.label}候选原始内容`}
+            aria-label={u('candidateRaw', { label: candidateLabel })}
             value={candidate.event.content}
             disabled={copilot.busy}
             onChange={event => { void copilot.updateCandidate(candidate.event.id!, event.target.value) }}
@@ -636,26 +636,24 @@ function CreativeRulesCandidate({
         lifecycle={candidate.lifecycle}
         promptExecutionEvidence={candidate.payload.promptExecutionEvidence}
       />
-      <div className="mt-3 flex justify-end gap-2">
+      <div className="mt-3 flex flex-wrap justify-end gap-2">
         <button
           type="button"
-          disabled={copilot.busy}
+          disabled={copilot.busy || composing}
           onMouseDown={event => { if (event.button === 0) event.preventDefault() }}
-          onClick={() => { void copilot.rejectCandidate(candidate) }}
+          onClick={() => { if (!composition.current) void copilot.rejectCandidate(candidate) }}
           className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-text-muted hover:bg-bg-hover hover:text-text-primary rounded disabled:opacity-50"
         >
-          <Trash2 className="h-3.5 w-3.5" /> 拒绝
-        </button>
+          <Trash2 className="h-3.5 w-3.5" /> {u('reject')}</button>
         <button
           type="button"
-          disabled={copilot.busy || !parsed}
+          disabled={copilot.busy || !parsed || composing}
           onMouseDown={event => { if (event.button === 0) event.preventDefault() }}
-          onClick={() => { void onAdopt(candidate) }}
+          onClick={() => { if (!composition.current) void onAdopt(candidate) }}
           className="flex items-center gap-1 bg-accent px-3 py-1.5 text-xs text-white hover:opacity-90 rounded disabled:opacity-50"
         >
           {copilot.busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-          确认写入
-        </button>
+          {u('confirmWrite')}</button>
       </div>
     </section>
   )

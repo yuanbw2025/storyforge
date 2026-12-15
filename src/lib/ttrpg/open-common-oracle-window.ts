@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { createAgentRunV1, appendAgentRunEventV1, readInstanceAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { createAgentSkillExecutionBindingV2 } from '../agent/execution-binding'
@@ -32,7 +35,7 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
   maximumInputTokens: number; maximumOutputTokens: number; maximumCostUsd: number;
   basisVersion?: 1 | 2;
 }) {
-  const basisVersion = input.basisVersion === undefined ? 1 : p.integer(input.basisVersion,'common Oracle requested budget version',1,2) as 1 | 2
+  const basisVersion = input.basisVersion === undefined ? 1 : p.integer(input.basisVersion,new SfForwardedCopy("/source_afdb0e50c2fb166fe5247aaa",'common Oracle requested budget version'),1,2) as 1 | 2
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'party' } })
   const { runtime, state, stateHash, authorization, content, source } = loaded, run = runtime.openRun!
   const seat = assertTtrpgOpenHumanHostV1(authorization, input.viewerKey)
@@ -47,22 +50,22 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
       || (basis.runtimeReferencePolicy?.references.snapshotHash ?? null) !== input.snapshotHash || basis.decision !== input.decision
       || stable(basis.modelIdentity) !== stable(input.modelIdentity) || basis.budget.maximumInputTokens !== input.maximumInputTokens
       || basis.budget.maximumOutputTokens !== input.maximumOutputTokens || basis.budget.maximumCostUsd !== input.maximumCostUsd
-      || await hashTtrpgOpenCommonOracleRequestBasisV1(basis) !== epoch!.commonOracle!.basisHash) throw new Error('原共同事实命令属于其他输入、身份或修订，不能挪用其窗口')
+      || await hashTtrpgOpenCommonOracleRequestBasisV1(basis) !== epoch!.commonOracle!.basisHash) throw new SfProjectCopyError("/source_7a92117b885a22961a412500", '原共同事实命令属于其他输入、身份或修订，不能挪用其窗口')
     const originalRun = await db.agentRuns.get(epoch!.commonOracle!.run.runId)
     if (!originalRun || originalRun.projectId !== input.scope.projectId || originalRun.portableRuntimeOriginJson !== undefined || originalRun.productRuntimeSessionId !== input.sessionId
-      || originalRun.contractJson !== epoch!.commonOracle!.run.contractJson || originalRun.contractHash !== epoch!.commonOracle!.run.contractHash) throw new Error('原共同事实 Run 已缺失或仅为导入历史，请重新明确授权新请求')
+      || originalRun.contractJson !== epoch!.commonOracle!.run.contractJson || originalRun.contractHash !== epoch!.commonOracle!.run.contractHash) throw new SfProjectCopyError("/source_3a2502940a535ad34db11e2c", '原共同事实 Run 已缺失或仅为导入历史，请重新明确授权新请求')
     const originalSnapshot = await readInstanceAgentRunV1(input.scope, originalRun.id!)
-    if (originalSnapshot.events.some(row => row.type === 'run.cancelled' && row.payload.reason === 'project-import-nonportable-checkpoint')) throw new Error('共同事实原授权仅为导入历史，请以新操作重新明确授权')
+    if (originalSnapshot.events.some(row => row.type === 'run.cancelled' && row.payload.reason === 'project-import-nonportable-checkpoint')) throw new SfProjectCopyError("/source_80954d9cdc5924605da93317", '共同事实原授权仅为导入历史，请以新操作重新明确授权')
     await loaded.assertCurrent()
     return { sequence: prior.sequence, epochKey: epoch!.epochKey, basisHash: epoch!.commonOracle!.basisHash, runId: originalRun.id!, requestKey: epoch!.commonOracle!.requestKey }
   }
   assertTtrpgOpenCommonOracleEpochAuthorityV1(runtime, input.viewerKey)
   assertTtrpgOpenOracleInterpretationSlotV1(runtime, run.worldTime.worldTurn)
-  if (!content.campaign.runtimePolicy.enabled) throw new Error('冻结作品未允许共同事实请求')
-  if (run.coordination.activeEpochKey || state.lastSequence !== input.baseSequence || stateHash !== input.baseStateHash) throw new Error('共同事实的原窗口或本人已审阅进度已变化，请重新确认')
+  if (!content.campaign.runtimePolicy.enabled) throw new SfProjectCopyError("/source_a6618708b60f4afdca4506e6", '冻结作品未允许共同事实请求')
+  if (run.coordination.activeEpochKey || state.lastSequence !== input.baseSequence || stateHash !== input.baseStateHash) throw new SfProjectCopyError("/source_7dbeb23a923d0458afe57edc", '共同事实的原窗口或本人已审阅进度已变化，请重新确认')
   const actual = await loadTtrpgOpenCommonOracleContextV1({ ...input, actorKey: 'gm' })
   const selected = actual.directory.find(row => stable(row.oracleSourceRef) === stable(input.oracleSourceRef))
-  if (!selected || selected.contentHash !== p.hash(input.oracleInputHash, 'common Oracle selected full input') || selected.snapshotHash !== input.snapshotHash) throw new Error('共同事实的原咨询、实际正文或对象范围已变化，请重新确认')
+  if (!selected || selected.contentHash !== p.hash(input.oracleInputHash, new SfForwardedCopy("/source_e132faab755d0ffd2bfbd4c4",'common Oracle selected full input')) || selected.snapshotHash !== input.snapshotHash) throw new SfProjectCopyError("/source_5e0198b52becc8007d2c8ef3", '共同事实的原咨询、实际正文或对象范围已变化，请重新确认')
   const oracle = run.oracleReceipts!.find(row => stable(row.sourceRef) === stable(selected.oracleSourceRef))!
   const runtimeReferencePolicy = selected.snapshotHash ? await createTtrpgOpenOracleRuntimeReferencePolicyV1({ content, operations: run.entityOperations ?? [], runtimeSourceHash: source.runtimeSourceHash,
     oracle, recipientActorKeys: actual.recipientActorKeys, consumerRef: { sessionKey: runtime.sessionKey, sequence: state.lastSequence + 1 } }) : null
@@ -70,9 +73,9 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
     requester: { viewerKey: seat.viewerKey, seatKey: seat.seatKey, seatRevision: seat.revision }, runtimeReferencePolicy, decision: input.decision,
     modelIdentity: input.modelIdentity, budget: { maximumInputTokens: input.maximumInputTokens, maximumOutputTokens: input.maximumOutputTokens,
       maximumCostUsd: input.maximumCostUsd, maximumCalls: 1, maximumAiActions: 0, perFactHumanReviewRequired: true } })
-  if (((basis.budget.maximumCostUsd > runtime.epochBudget.maximumCostUsd) || (runtime.epochBudget.maximumCalls < 1))) throw new Error('共同事实没有足够且明确的一次请求预算，完整正文不得截断')
+  if (((basis.budget.maximumCostUsd > runtime.epochBudget.maximumCostUsd) || (runtime.epochBudget.maximumCalls < 1))) throw new SfProjectCopyError("/source_40b163887a5736ce9fb02e86", '共同事实没有足够且明确的一次请求预算，完整正文不得截断')
   const skill = getAgentSkillV1(TTRPG_OPEN_COMMON_ORACLE_SKILL_V1)
-  const basisHash = await hashTtrpgOpenCommonOracleRequestBasisV1(basis), authorizationCommandId = p.key(input.commandId, 'common Oracle authorization command')
+  const basisHash = await hashTtrpgOpenCommonOracleRequestBasisV1(basis), authorizationCommandId = p.key(input.commandId, new SfForwardedCopy2("/source_1e2c15ab3009b12e91f1e1f2",'common Oracle authorization command'))
   const inputRevision = await ttrpgOpenCommonOracleInputRevisionV1({ basisHash, authorizationHash: await hashCanonicalValue(authorization), viewerKey: seat.viewerKey, authorizationCommandId })
   const epochKey = await ttrpgOpenScopedKeyV1(runtime.sessionKey, 'epoch', [String(state.lastSequence + 1), inputRevision])
   const identity = await ttrpgOpenCommonOracleCommandIdentityV1(runtime.sessionKey, epochKey)
@@ -80,7 +83,7 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
   const contentBytes = stable(ttrpgOpenCommonOracleAuthorizationInputV1(request)), inputArtifactHash = await sha256Text(contentBytes)
   const objective = ttrpgOpenCommonOracleObjectiveV1(basisHash, authorizationCommandId)
   const original = (await db.agentRuns.where('productRuntimeSessionId').equals(input.sessionId).toArray()).filter(row => readTtrpgOpenCommonOracleObjectiveV1(JSON.parse(row.contractJson).objective)?.authorizationCommandId === authorizationCommandId)
-  if (original.length > 1 || original.some(row => row.portableRuntimeOriginJson !== undefined || JSON.parse(row.contractJson).objective !== objective)) throw new Error('共同事实原准备来自导入或另一输入，须用新操作重新确认')
+  if (original.length > 1 || original.some(row => row.portableRuntimeOriginJson !== undefined || JSON.parse(row.contractJson).objective !== objective)) throw new SfProjectCopyError("/source_1517d91d7c58be68fb130a36", '共同事实原准备来自导入或另一输入，须用新操作重新确认')
   let snapshot: AgentRunSnapshotV1 = original.length ? await readInstanceAgentRunV1(input.scope, original[0].id!) : await createAgentRunV1({ scope: input.scope,
     productRuntimeSessionId: input.sessionId, worldGroupId: null, contract: { version: 3, executionBoundary: 'product-runtime', objective, workflowKind: 'direct-generation',
       scope: { projectId: input.scope.projectId, worldGroupId: null, runtime: { productRuntimeSessionId: input.sessionId, baseSequence: state.lastSequence, stateHash,
@@ -94,7 +97,7 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
       verificationPlan: [{ id: 'common-oracle.terminal', kind: 'terminal', verifier: skill.promptVersion, criterionIds: ['common-oracle.protocol'] }],
       failurePolicy: { onProtocolError: 'fail', onVerificationFailure: 'fail', onStaleInput: 'pause-for-author' } } })
   try {
-    if (['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) throw new Error('共同事实原准备已经终止，不能按旧授权创建替代 Run')
+    if (['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) throw new SfProjectCopyError("/source_62b4d4bb83ca57ea481de1d7", '共同事实原准备已经终止，不能按旧授权创建替代 Run')
     if (!snapshot.projection.steps[TTRPG_OPEN_COMMON_ORACLE_STEP_V1]) snapshot = await appendAgentRunEventV1({ scope: input.scope,
       productRuntimeSessionId: input.sessionId, runId: snapshot.run.id, type: 'step.scheduled', payload: { stepId: TTRPG_OPEN_COMMON_ORACLE_STEP_V1 }, expectedLastSequence: snapshot.projection.lastSequence })
     if (snapshot.projection.steps[TTRPG_OPEN_COMMON_ORACLE_STEP_V1]?.status === 'scheduled') snapshot = await appendAgentRunEventV1({ scope: input.scope,
@@ -103,7 +106,7 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
       productRuntimeSessionId: input.sessionId, runId: snapshot.run.id, stepId: TTRPG_OPEN_COMMON_ORACLE_STEP_V1, attempt: 1, artifactKind: 'source-snapshot', content: contentBytes, expectedLastSequence: snapshot.projection.lastSequence })).snapshot
     const checkpointJson = stable(ttrpgOpenCommonOracleAuthorizationCheckpointV1(request))
     const checkpoints = (await db.agentRunCheckpoints.where('runId').equals(snapshot.run.id).toArray()).filter(row => row.resumePayloadJson === checkpointJson)
-    if (checkpoints.length > 1) throw new Error('共同事实原授权检查点不唯一，不能另造本地执行权')
+    if (checkpoints.length > 1) throw new SfProjectCopyError("/source_6295783c79c37b30ea7a8f1d", '共同事实原授权检查点不唯一，不能另造本地执行权')
     if (!checkpoints.length) snapshot = (await createAgentRunCheckpointV1({ scope: input.scope, productRuntimeSessionId: input.sessionId,
       runId: snapshot.run.id, resumePayload: JSON.parse(checkpointJson), expectedLastSequence: snapshot.projection.lastSequence })).snapshot
     const commonOracle = parseTtrpgOpenCommonOracleAuthorizationV1({ ...request, inputArtifactHash, run: { runId: snapshot.run.id, contractHash: snapshot.run.contractHash, contractJson: snapshot.run.contractJson } })
@@ -123,7 +126,7 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
 
 /** Save the empty-window close first, then terminate only its original local Run. Repeating repairs a return cut. */
 export async function finishTtrpgOpenEmptyCommonOracleWindowV1(input: { scope: WorkspaceScope; sessionId: number; viewerKey: string; epochKey: string; decision: 'close-this-empty-common-oracle-window' }) {
-  if (input.decision !== 'close-this-empty-common-oracle-window') throw new Error('请明确结束本次尚未发送的共同事实窗口')
+  if (input.decision !== 'close-this-empty-common-oracle-window') throw new SfProjectCopyError("/source_8133b8ab64c743117e212414", '请明确结束本次尚未发送的共同事实窗口')
   let own = await readTtrpgOpenEmptyCommonOracleOwnerV1(input)
   if (own.epoch.status === 'active') {
     const current = own.loaded

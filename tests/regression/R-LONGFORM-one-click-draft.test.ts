@@ -1,3 +1,4 @@
+import { changeLanguage, getLang } from '../../src/i18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { appendAgentEvent, getOrCreateAgentConversation } from '../../src/lib/agent/conversations'
 import * as transport from '../../src/lib/agent/formal-ai-entry'
@@ -51,6 +52,36 @@ describe('炉娘一键写长篇初稿', () => {
   let restoreLocks: () => void
   beforeEach(async () => { restoreLocks = installEvalWebLocksFixtureV1(); await db.delete(); await db.open() })
   afterEach(() => { restoreLocks(); vi.restoreAllMocks(); db.close() })
+
+  it('uses the English instructions captured at start for planning and every chapter', async () => {
+    const original = getLang()
+    try {
+      await changeLanguage('en')
+      const target = await fixture()
+      const calls = model([JSON.stringify(plan), first, last])
+      const runId = await createLongformDraftV1(target, options)
+      await changeLanguage('de')
+      await continueLongformDraftV1(target, runId)
+      expect(calls.mock.calls.map(call => call[0])).toEqual(['longform.draft.plan', 'longform.draft.chapter', 'longform.draft.chapter'])
+      const allowed = [options.instruction, '让季禾在停摆的港口收到三天后的求救信。', '停摆的港口',
+        ...plan.flatMap(row => [row.title, row.summary]), first, last].sort((a, b) => b.length - a.length)
+      const requests = calls.mock.calls.map(call => call[4].map(message => message.content).join('\n'))
+      expect(requests[0]).toContain(options.instruction)
+      expect(requests[0]).toContain('plan exactly 2 chapters')
+      expect(requests[1]).toContain('Chapter 1 of 2')
+      expect(requests[2]).toContain('This chapter is the ending.')
+      expect(requests[2]).toContain(first)
+      for (const request of requests) {
+        const fixed = allowed.reduce((text, value) => text.split(value).join(''), request)
+        expect([...new Set(fixed.match(/\p{Script=Han}+/gu))]).toEqual([])
+        expect(fixed).not.toContain('/source_')
+      }
+      expect((await readLongformDraftV1(target, runId)).chapters.map(row => row.text)).toEqual([first, last])
+      expect(await db.chapters.count()).toBe(0)
+    } finally {
+      await changeLanguage(original)
+    }
+  })
 
   it('同时点击只创建一份有授权的初稿', async () => {
     const target = await fixture()

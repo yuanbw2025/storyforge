@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Read-only F13 proposal resources. A resource or scope never grants a model call or entity creation. */
 import type { WorkspaceScope } from '../types'
 import type { ContextResourceDescriptorV1, FrozenResourceScopeV1 } from '../registry/types'
@@ -32,21 +34,21 @@ export function selectTtrpgOpenEntityModelResourcesV1(context: Awaited<ReturnTyp
   const selection = parseTtrpgOpenEntityModelSelectionV1(selectionValue)
   const partition = context.directory.find(d => canonicalStringify(d.sourceRef) === canonicalStringify(selection.oracleSourceRef)
     && canonicalStringify(d.scope) === canonicalStringify(selection.scope))
-  if (!partition || selection.epochInputRevision !== context.epochInputRevision) throw new Error('实体提案须选择本窗口实际原咨询及可读范围。')
+  if (!partition || selection.epochInputRevision !== context.epochInputRevision) throw new SfProjectCopyError("/source_cee8a78995a186e17ba0cca7", '实体提案须选择本窗口实际原咨询及可读范围。')
   const suffixes = ['entity-contract', partition.oracleSuffix,
     ...selection.templateKeys.map(key => partition.templates.find(t => t.templateKey === key)?.suffix),
     ...selection.placementRefs.map(key => partition.placements.find(p => p.entityKey === key)?.suffix)]
-  if (suffixes.some(s => !s)) throw new Error('实体模板或地点/持有人未获本次范围授权。')
+  if (suffixes.some(s => !s)) throw new SfProjectCopyError("/source_dc72318bdc4619277ba31008", '实体模板或地点/持有人未获本次范围授权。')
   const rows = inventory.filter(row => row.sourceKey === TTRPG_OPEN_ENTITY_SOURCE_V1 && suffixes.some(suffix => row.resourceKey.endsWith(`:${suffix}`)))
-  if (rows.length !== suffixes.length) throw new Error('实体提案资料缺少准确完整资源。')
+  if (rows.length !== suffixes.length) throw new SfProjectCopyError("/source_882792887564c2c825e6483d", '实体提案资料缺少准确完整资源。')
   return rows.map(row => ({ ...row, priority: 'must-read' as const }))
 }
 async function entityRead(input: { scope: WorkspaceScope; sessionId: number; actorKey: string }) {
-  if (input.actorKey !== 'gm') throw new Error('实体提案资料需要明确的受限主持视图。')
+  if (input.actorKey !== 'gm') throw new SfProjectCopyError("/source_60fbdb2dc571368f6e464413", '实体提案资料需要明确的受限主持视图。')
   await assertInstanceBinding(input.sessionId, input.scope)
   const initial = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
   const owner = initial?.openRun?.coordination.epochs.find(e => e.epochKey === initial.openRun!.coordination.activeEpochKey)?.viewerKey
-  if (!owner) throw new Error('实体提案资料缺少原真人咨询窗口。')
+  if (!owner) throw new SfProjectCopyError("/source_7d03bea8dfe4c245b6082b02", '实体提案资料缺少原真人咨询窗口。')
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: owner } })
   const { runtime, state, content, authorization: auth } = loaded, run = runtime.openRun!
   const epoch = run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)
@@ -57,10 +59,10 @@ async function entityRead(input: { scope: WorkspaceScope; sessionId: number; act
     || !auth.seats.some(s => s.role === 'gm' && s.consent.aiAdviceAllowed && s.consent.aiIdentityDisclosed)
     || run.stage.status !== 'open' || epoch.manualAction || epoch.hostingDelegation && !epoch.hostingDelegation.stoppedRef
     || run.entityOperations?.some(o => !o.resolution) || run.operations.some(o => ['awaiting-approval', 'executing'].includes(o.status))
-    || runtime.branchLineage?.recoveryTasks.some(t => !['completed', 'withdrawn'].includes(t.status))) throw new Error('当前没有可用于实体提案的原真人咨询窗口。')
+    || runtime.branchLineage?.recoveryTasks.some(t => !['completed', 'withdrawn'].includes(t.status))) throw new SfProjectCopyError("/source_af362fae0b503c9d49237c89", '当前没有可用于实体提案的原真人咨询窗口。')
   // Human-host identity is checked independently; GM model POV is not a human permission.
   if (epoch.authorizationHash !== await hash(auth)
-    || epoch.sessionZeroRevision !== auth.revision) throw new TtrpgOpenReadConflictV1('实体提案的原主持或资料已变化。')
+    || epoch.sessionZeroRevision !== auth.revision) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_c48c749369eda6b8ec038f13",'实体提案的原主持或资料已变化。'))
   await verifyTtrpgOpenOracleJournalV1({ receipts: run.oracleReceipts ?? [], rulePack: content.rulePack.content,
     sessionKey: runtime.sessionKey, seed: loaded.session.seed, ancestors: runtime.branchLineage?.ancestors ?? [] })
   const gm = host.role === 'gm', selected = [...auth.selectedActorKeys].sort(), scopes: TtrpgOpenEntityProposalScopeV1[] = []
@@ -152,11 +154,11 @@ export function createTtrpgOpenEntityContextProviderV1() {
   return createTtrpgOpenRuntimeResourceProviderV1({ sourceKey: TTRPG_OPEN_ENTITY_SOURCE_V1,
     providerVersion: 'ttrpg-open-entity-provider-v1', normalizationVersion: 'ttrpg-open-entity-json-v1', kinds: ['fact', 'reference'],
     catalog: entityCatalog, assertAccess: async (scope, fingerprint) => {
-      if ((await entityCatalog(scope)).fingerprint !== fingerprint) throw new TtrpgOpenReadConflictV1('实体提案资料的权限、来源或进度已变化。')
+      if ((await entityCatalog(scope)).fingerprint !== fingerprint) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_8dedb98c484ced25a676af10",'实体提案资料的权限、来源或进度已变化。'))
     } })
 }
 async function entityCatalog(scope: FrozenResourceScopeV1) {
-  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || scope.runtimeActorKey !== 'gm') throw new Error('实体提案资料需要准确团局及受限主持视图。')
+  if (!scope.productRuntimeSessionId || !scope.worldId || !scope.workId || scope.runtimeActorKey !== 'gm') throw new SfProjectCopyError("/source_558eab5b56ecbf52ab82abd9", '实体提案资料需要准确团局及受限主持视图。')
   try {
     const { loaded, context } = await entityRead({ scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId }, sessionId: scope.productRuntimeSessionId, actorKey: 'gm' })
     const policyHash = await hash({ sourceKey: TTRPG_OPEN_ENTITY_SOURCE_V1, singleOracleAndScope: true, fullIsAtomic: true, originalRead: false })
@@ -165,7 +167,7 @@ async function entityCatalog(scope: FrozenResourceScopeV1) {
       { table: 'productRuntimeSessions', recordId: scope.productRuntimeSessionId, field: 'runtimeHeadStateJson', revision: loaded.state.lastSequence, contentHash: loaded.stateHash }]
     const resources: TtrpgOpenResourceRowV1[] = await Promise.all(context.resources.map(async item => {
       const content = canonicalStringify(item.value), tokenCount = estimateTokens(content)
-      return { content, tokenCount, searchText: item.title, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${loaded.runtime.sessionKey}:gm:${item.suffix}`,
+      return { captionSlot: item.suffix, content, tokenCount, searchText: item.title, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${loaded.runtime.sessionKey}:gm:${item.suffix}`,
         sourceKey: TTRPG_OPEN_ENTITY_SOURCE_V1, kind: item.mandatory ? 'fact' : 'reference', title: item.title,
         shortSummary: item.title, authority: item.suffix.startsWith('entity-template.') ? 'author-canon' : 'confirmed-evidence',
         contentRevision: loaded.state.lastSequence, contentHash: await sha256Text(content),
@@ -177,7 +179,7 @@ async function entityCatalog(scope: FrozenResourceScopeV1) {
     await loaded.assertCurrent()
     return { fingerprint: await hash({ scope, evidence: context.readEvidence, visibilityHash: context.visibilityHash }), resources }
   } catch (cause) {
-    if (cause instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1('实体提案资料的权限、来源或进度已变化。')
-    throw new Error('当前实体提案资料不可读取，请核对本桌授权与原咨询。')
+    if (cause instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_8dedb98c484ced25a676af10",'实体提案资料的权限、来源或进度已变化。'))
+    throw new SfProjectCopyError("/source_813ad05ab0e93a3da0a719f1", '当前实体提案资料不可读取，请核对本桌授权与原咨询。')
   }
 }

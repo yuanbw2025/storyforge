@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { useTranslation } from '../i18n'
+import { displayBackupSafety } from '../i18n/backup-safety'
 
 const activeUnloadWarnings = new Set<(event: BeforeUnloadEvent) => string>()
 
@@ -11,15 +13,17 @@ export function hasActiveBeforeUnloadWarning() {
  * @param enabled 是否启用（有未保存内容时为 true）
  * @param message 提示文字（部分浏览器会忽略自定义文字，显示默认提示）
  */
-export function useBeforeUnload(enabled: boolean, message = '你有未保存的内容，确定要离开吗？') {
+export function useBeforeUnload(enabled: boolean, message?: string) {
+  const { lang } = useTranslation()
+  const displayMessage = message === undefined ? displayBackupSafety(lang, 'unloadDefault') : message
   useEffect(() => {
     if (!enabled) return
 
     const handler = (e: BeforeUnloadEvent) => {
       e.preventDefault()
       // Chrome 需要设置 returnValue
-      e.returnValue = message
-      return message
+      e.returnValue = displayMessage
+      return displayMessage
     }
 
     activeUnloadWarnings.add(handler)
@@ -28,5 +32,5 @@ export function useBeforeUnload(enabled: boolean, message = '你有未保存的�
       activeUnloadWarnings.delete(handler)
       window.removeEventListener('beforeunload', handler)
     }
-  }, [enabled, message])
+  }, [enabled, displayMessage])
 }

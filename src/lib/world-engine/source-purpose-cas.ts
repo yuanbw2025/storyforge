@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { Project, World, WorldDerivationV1, WorldRelease, WorldSourceReceiptV1 } from '../types'
@@ -57,10 +58,10 @@ export async function prepareWorldSourcePurposeCasV1(input: WorldSourcePurposeIn
   input = structuredClone(input)
   const rows = await readPurposeAuthorityRows(input)
   await revalidateWorldSourcePurposeV1(input)
-  if (rows !== await readPurposeAuthorityRows(input)) fail('来源权限在预检期间变化。')
+  if (rows !== await readPurposeAuthorityRows(input)) fail(new ProjectCopyText('/source_ec4000816ba808f0db9f7f63', '来源权限在预检期间变化。'))
   return { input, rows }
 }
 
 export async function assertWorldSourcePurposeCasV1(witness: WorldSourcePurposeCasWitnessV1, transaction?: Transaction) {
-  if (witness.rows !== await readPurposeAuthorityRows(witness.input, transaction)) fail('来源权限在授权提交前变化。')
+  if (witness.rows !== await readPurposeAuthorityRows(witness.input, transaction)) fail(new ProjectCopyText('/source_8351836a9ab2acedc7e3f8e4', '来源权限在授权提交前变化。'))
 }

@@ -1,0 +1,1022 @@
+{
+  "schema": "storyforge.i18n.error-message-boundaries.v1",
+  "baseCommit": "437021469a44927b63b14a0a773a40d18c4f2563",
+  "sourceState": "working-copy-content-hashes",
+  "sourceFiles": [
+    {
+      "path": "src/components/outline/OutlineChapterTree.tsx",
+      "previousHash": "23180350e7bfdb9aef7d397afc44e521946e1ca8541d093a7a84f13c5a68c200",
+      "sha256": "26482186ce7c812b16bef664e6f0f3a8fdf7c9c213d5c23d78f60801f793f6eb",
+      "actualStrictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/outline/OutlinePanel.tsx",
+      "previousHash": "d3b3174dc433344cf17f958674a3824edafa8313d09fb8b6911839a57851fb78",
+      "sha256": "3f08f377e69f479f28759e5137263684f1eb7938646b53b1a8381f3f2a4aba23",
+      "actualStrictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/relations/CharacterRelationPanel.tsx",
+      "previousHash": "76e88a84302972b5ba5fd3ebf6138a125d434e07b4d0be96ba38eb0d9b12de3d",
+      "sha256": "522c21fc3f98abfba9c72b8b6076e759f1a5727496cd1d8ed39ca9f5b5e1b9f0",
+      "actualStrictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/retrieval/RagLibraryPanel.tsx",
+      "previousHash": "e24d5dfff216d05c52038836034ca5e196f73c1a11ca0519781195dcd039a556",
+      "sha256": "322ddb9a781bf68f9b03d3d3376e4838fcd7cb2cc8f0e4450e793ba20b0498c0",
+      "actualStrictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/system/ImportDocPanel.tsx",
+      "previousHash": "d76a02067b8ec3ab8909a48b708b19d10dfc1a595a9ab32bf676a71542a7c85c",
+      "sha256": "f1f4399f080288a6ce575fb019fe8d747676771ff5208f3da9e859232a67a9aa",
+      "actualStrictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/system/VersionHistoryPanel.tsx",
+      "previousHash": "cd46369c8fbbf5f18af96f1390322757a1cdbea9a8f2cd057fc7ff5b2fdea28b",
+      "sha256": "27f084b1f3ddcc99a9fc868f50fee3a18c5ae38442e251bb8fb0adecab062ef2",
+      "actualStrictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/worldview/CultivationSystemsPanel.tsx",
+      "previousHash": "e3758c03424b5279e8098ab87136fa02089a111f93ae0f492531c47af028a75d",
+      "sha256": "f20da0c3d854d17336344878a596a6d589cb027d72229fe3be60d2832a6852bd",
+      "actualStrictAppCacheContentMatch": true
+    }
+  ],
+  "newResourceReaders": 24,
+  "keys": 16,
+  "sixLocaleReads": 96,
+  "translationControls": 80,
+  "directFailureBranches": 16,
+  "alreadyTaggedFailureCaptures": 8,
+  "nestedMessages": 10,
+  "nestedResourceReaders": 19,
+  "ragStatReaders": 5,
+  "masterRows": 77577,
+  "masterUnchanged": true,
+  "runtime": {
+    "preservedCells": 326508,
+    "newCells": 0,
+    "retiredMachineKeys": [
+      {
+        "key": "/source_4fb62348858c2f6fbd6db27f",
+        "source": "idle"
+      },
+      {
+        "key": "/source_6f56e31a90df60fb77def4b3",
+        "source": "bg-bg-elevated text-text-secondary hover:bg-bg-hover hover:text-text-primary"
+      },
+      {
+        "key": "/source_9326092c835f2e4811e4875a",
+        "source": "bg-accent text-white hover:bg-accent-hover"
+      },
+      {
+        "key": "/source_a69eba6473095d79e84da528",
+        "source": "bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30"
+      },
+      {
+        "key": "/source_d30acac2474d549e485144d1",
+        "source": "bg-blue-500/20 text-blue-400 hover:bg-blue-500/30"
+      },
+      {
+        "key": "/source_e72833b0dd9a37c669d6f3ff",
+        "source": "bg-orange-500/20 text-orange-400 hover:bg-orange-500/30"
+      }
+    ],
+    "playerUnchanged": true,
+    "appSourceKeys": 54418,
+    "playerSourceKeys": 30196
+  },
+  "focusedSourceChecks": {
+    "files": 7,
+    "newMasterRows": 0,
+    "parseErrors": 0,
+    "uncollectedHanSpans": 0
+  },
+  "fullSourceSnapshot": {
+    "baselineCommit": "a2f9e0c81054529d09b968ff4ba04eecd60f9e9a",
+    "summary": {
+      "files": 26366,
+      "chineseFiles": 14642,
+      "projectFilesWithOccurrences": 2675,
+      "occurrences": 78486,
+      "newTableRows": 62001,
+      "reusedOccurrences": 44388,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 34774,
+      "boundTableLookupOccurrences": 38365,
+      "boundDocumentProjectionOccurrences": 5347,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 6079,
+      "retainedCodeTokens": 71079,
+      "localeRuleReviewTokens": 875,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5014,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 188,
+      "mediaRequiringLocalizedResources": 42,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 162,
+      "mediaOrArchiveReviewFiles": 202
+    },
+    "currentBatchDelta": 24,
+    "fullSnapshotRefreshed": false
+  },
+  "coercion": {
+    "nestedFrames": 10,
+    "nestedScenarios": 30,
+    "nativeResourceChecks": 150,
+    "directFrames": 16,
+    "directComparisons": 80,
+    "nestedResults": [
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "key": "/source_d45d28c163ced6a213db4364",
+        "mode": "fallback",
+        "coercionTrace": [
+          "skippedReasons"
+        ],
+        "expectedOriginal": "未写入任何卷。原因：与已有卷标题重复。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "key": "/source_d45d28c163ced6a213db4364",
+        "mode": "authored",
+        "coercionTrace": [
+          "skippedReasons"
+        ],
+        "expectedOriginal": "未写入任何卷。原因：Original / 作者 é {p0}。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "key": "/source_d45d28c163ced6a213db4364",
+        "mode": "object-getter",
+        "coercionTrace": [
+          "skippedReasons"
+        ],
+        "expectedOriginal": "未写入任何卷。原因：Original / 作者 é {p0}。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "key": "/source_4ddea29e68a5cfb7c7838f0b",
+        "mode": "fallback",
+        "coercionTrace": [
+          "writtenCount",
+          "writtenCount",
+          "skippedReasons"
+        ],
+        "expectedOriginal": "已写入 1 个卷，另有 4 个被跳过（标题重复）。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "key": "/source_4ddea29e68a5cfb7c7838f0b",
+        "mode": "authored",
+        "coercionTrace": [
+          "writtenCount",
+          "writtenCount",
+          "skippedReasons"
+        ],
+        "expectedOriginal": "已写入 1 个卷，另有 4 个被跳过（Original / 作者 é {p0}）。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "key": "/source_4ddea29e68a5cfb7c7838f0b",
+        "mode": "object-getter",
+        "coercionTrace": [
+          "writtenCount",
+          "writtenCount",
+          "skippedReasons"
+        ],
+        "expectedOriginal": "已写入 1 个卷，另有 4 个被跳过（Original / 作者 é {p0}）。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "key": "/source_23374e45415a2aa8cce006e2",
+        "mode": "fallback",
+        "coercionTrace": [
+          "writtenCount",
+          "writtenCount",
+          "skippedReasons"
+        ],
+        "expectedOriginal": "已写入 1 章，另有 7 章被跳过（标题重复）。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "key": "/source_23374e45415a2aa8cce006e2",
+        "mode": "authored",
+        "coercionTrace": [
+          "writtenCount",
+          "writtenCount",
+          "skippedReasons"
+        ],
+        "expectedOriginal": "已写入 1 章，另有 7 章被跳过（Original / 作者 é {p0}）。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "key": "/source_23374e45415a2aa8cce006e2",
+        "mode": "object-getter",
+        "coercionTrace": [
+          "writtenCount",
+          "writtenCount",
+          "skippedReasons"
+        ],
+        "expectedOriginal": "已写入 1 章，另有 7 章被跳过（Original / 作者 é {p0}）。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_e83a322bce613ddadc008130",
+        "mode": "fallback",
+        "coercionTrace": [],
+        "expectedOriginal": "导入关系失败：未知错误",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_e83a322bce613ddadc008130",
+        "mode": "authored",
+        "coercionTrace": [],
+        "expectedOriginal": "导入关系失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_e83a322bce613ddadc008130",
+        "mode": "object-getter",
+        "coercionTrace": [
+          "message",
+          "string"
+        ],
+        "expectedOriginal": "导入关系失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_9c4f09ba6639c19759380809",
+        "mode": "fallback",
+        "coercionTrace": [],
+        "expectedOriginal": "保存关系失败：未知错误",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_9c4f09ba6639c19759380809",
+        "mode": "authored",
+        "coercionTrace": [],
+        "expectedOriginal": "保存关系失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_9c4f09ba6639c19759380809",
+        "mode": "object-getter",
+        "coercionTrace": [
+          "message",
+          "string"
+        ],
+        "expectedOriginal": "保存关系失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_9c4f09ba6639c19759380809",
+        "mode": "fallback",
+        "coercionTrace": [],
+        "expectedOriginal": "保存关系失败：未知错误",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_9c4f09ba6639c19759380809",
+        "mode": "authored",
+        "coercionTrace": [],
+        "expectedOriginal": "保存关系失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_9c4f09ba6639c19759380809",
+        "mode": "object-getter",
+        "coercionTrace": [
+          "message",
+          "string"
+        ],
+        "expectedOriginal": "保存关系失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_5fedf9bc1c0eacfbb5aa968c",
+        "mode": "fallback",
+        "coercionTrace": [],
+        "expectedOriginal": "删除关系失败：未知错误",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_5fedf9bc1c0eacfbb5aa968c",
+        "mode": "authored",
+        "coercionTrace": [],
+        "expectedOriginal": "删除关系失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/relations/CharacterRelationPanel.tsx",
+        "key": "/source_5fedf9bc1c0eacfbb5aa968c",
+        "mode": "object-getter",
+        "coercionTrace": [
+          "message",
+          "string"
+        ],
+        "expectedOriginal": "删除关系失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "key": "/source_689d7be347a135fb5c512053",
+        "mode": "fallback",
+        "coercionTrace": [],
+        "expectedOriginal": "索引已重建：12 个正文块，6 个叙事摘要。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "key": "/source_689d7be347a135fb5c512053",
+        "mode": "authored",
+        "coercionTrace": [],
+        "expectedOriginal": "索引已重建：12 个正文块，6 个叙事摘要。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "key": "/source_689d7be347a135fb5c512053",
+        "mode": "object-getter",
+        "coercionTrace": [],
+        "expectedOriginal": "索引已重建：12 个正文块，6 个叙事摘要。",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "key": "/source_320776a5fddbea1daced0651",
+        "mode": "fallback",
+        "coercionTrace": [],
+        "expectedOriginal": "复用失败：未知错误",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "key": "/source_320776a5fddbea1daced0651",
+        "mode": "authored",
+        "coercionTrace": [],
+        "expectedOriginal": "复用失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "key": "/source_320776a5fddbea1daced0651",
+        "mode": "object-getter",
+        "coercionTrace": [
+          "message",
+          "string"
+        ],
+        "expectedOriginal": "复用失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "key": "/source_320776a5fddbea1daced0651",
+        "mode": "fallback",
+        "coercionTrace": [],
+        "expectedOriginal": "复用失败：未知错误",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "key": "/source_320776a5fddbea1daced0651",
+        "mode": "authored",
+        "coercionTrace": [],
+        "expectedOriginal": "复用失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "key": "/source_320776a5fddbea1daced0651",
+        "mode": "object-getter",
+        "coercionTrace": [
+          "message",
+          "string"
+        ],
+        "expectedOriginal": "复用失败：Original / 作者 é {p0}",
+        "nativeColumnsChecked": 5
+      }
+    ],
+    "directResults": [
+      {
+        "file": "src/components/outline/OutlineChapterTree.tsx",
+        "line": 245,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlineChapterTree.tsx",
+        "line": 245,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlineChapterTree.tsx",
+        "line": 245,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlineChapterTree.tsx",
+        "line": 245,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlineChapterTree.tsx",
+        "line": 245,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 316,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 316,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 316,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 316,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 316,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 316,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 316,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 316,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 316,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 316,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": "TypeError"
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 577,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 577,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 577,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 577,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/outline/OutlinePanel.tsx",
+        "line": 577,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "line": 137,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "line": 137,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "line": 137,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "line": 137,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "line": 137,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "line": 137,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "line": 137,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "line": 137,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "line": 137,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/retrieval/RagLibraryPanel.tsx",
+        "line": 137,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": "TypeError"
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 190,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 190,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 190,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 190,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 190,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 190,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 190,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 190,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 190,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 190,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": "TypeError"
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 471,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 471,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 471,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 471,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 471,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 471,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 471,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 471,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 471,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 471,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": "TypeError"
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 561,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 561,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 561,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 561,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 561,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 561,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 561,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 561,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 561,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 561,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": "TypeError"
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 599,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 599,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 599,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 599,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 599,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 599,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 599,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 599,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 599,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/system/ImportDocPanel.tsx",
+        "line": 599,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": "TypeError"
+      },
+      {
+        "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+        "line": 198,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+        "line": 198,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+        "line": 198,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+        "line": 198,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+        "line": 198,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+        "line": 198,
+        "kind": "object",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+        "line": 198,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+        "line": 198,
+        "kind": "undefined",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+        "line": 198,
+        "kind": "string",
+        "messageReads": 1,
+        "error": null
+      },
+      {
+        "file": "src/components/worldview/CultivationSystemsPanel.tsx",
+        "line": 198,
+        "kind": "symbol",
+        "messageReads": 1,
+        "error": "TypeError"
+      }
+    ]
+  },
+  "verification": {
+    "actualRagUiCasePassed": true,
+    "englishSharedFlowAndGermanSwitchPassed": true,
+    "authorQueryStatDomAndEntryBytesPreserved": true,
+    "allIsolatedDbTablesUnchanged": true,
+    "backendOperationsMocked": true,
+    "sourceAppTypesPassed": true,
+    "actualTypeCacheSourceHashesMatched": true,
+    "newTestStrictTypesPassed": true,
+    "changedSourceLintPassed": true,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false,
+    "actualComponentOutput": "RUN  v4.1.12 /Users/qinyingying/.codex/worktrees/internationalization-20261127/storyforge\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  19:38:25\n   Duration  4.54s (transform 25.32s, setup 55ms, import 2.17s, tests 1.96s, environment 256ms)",
+    "typeAndLintLogs": {
+      "app": "types-v2.log: exit0",
+      "test": "test-types.log: exit0",
+      "lint": "lint-final.log: exit0"
+    }
+  },
+  "remaining": [
+    "RagLibraryPanel still omits buildRagLibrary locale and does not consume its verified native presentation; wire existing presentation without rewriting authored Canon or policies.",
+    "Durable completion skippedReasons are currently original strings; their program-generated future messages need serializable presentation identity while original receipts remain unchanged.",
+    "Continue remaining fixed metadata/state/helper/instruction/client/player/media/rule and final all-project acceptance."
+  ],
+  "sourceStyleReview": {
+    "proof": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
+    "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b",
+    "files": 5,
+    "positions": 15
+  }
+}

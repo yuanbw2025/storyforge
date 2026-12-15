@@ -1,107 +1,108 @@
-# Troubleshooting
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="troubleshooting" class="project-doc-anchor" aria-hidden="true"></span>Troubleshooting {#故障排查}
 
-## Desktop folder selection does not create a binding
+## <span id="desktop-folder-selection-does-not-create-a-binding" class="project-doc-anchor" aria-hidden="true"></span><span id="the-folder-isn-t-linked-after-selection-in-the-desktop-app" class="project-doc-anchor" aria-hidden="true"></span>The folder isn’t linked after selection in the desktop app {#桌面版选择文件夹后没有绑定}
 
-Record the version, operating system, selected location and error. Retain the existing binding and a complete backup; do not clear app data or automatically move works. The mainline directory-permission fix [#462](https://github.com/yuanbw2025/storyforge/pull/462) displays a folder-permission confirmation for valid requests from the trusted current desktop window. Check the folder and choose Allow, or cancel. Protected locations permit only selecting an ordinary project subfolder or cancelling, without bypassing system protection. Verify the first write in data management after granting permission.
+First, note the version, operating system, selected location, and error message, and keep the original binding and a full backup. Do not clear the app’s data or automatically move works. With the folder permissions fix on the main branch [#462](https://github.com/yuanbw2025/storyforge/pull/462), valid folder requests from the current trusted desktop window show “Project folder permissions.” Check the folder and select “Allow,” or cancel if you do not want to grant access. For protected locations, you can only use “Choose again” to select a regular project subfolder or cancel; system protections are not bypassed. After granting access, you still need to verify the first write in Data Management.
 
-Released v4.0.7 does not include this fix. The original machine's native picker, binding recovery and a subsequent formal client still await acceptance. [#300](https://github.com/yuanbw2025/storyforge/issues/300) and [#458](https://github.com/yuanbw2025/storyforge/issues/458) remain under investigation. Add evidence to the existing issue through the [feedback center](/en/feedback/) instead of creating duplicates.
+The official v4.0.7 release does not include this fix. The directory panel and binding restoration on the original machine still need to be verified, as does the subsequent official client release. Follow-up continues in [#300](https://github.com/yuanbw2025/storyforge/issues/300) and [#458](https://github.com/yuanbw2025/storyforge/issues/458). Please add details to the original ticket through the [Feedback Center](/en/feedback/) instead of opening a duplicate.
 
-## Recent-operation traces and failure summaries
+## <span id="recent-operation-traces-and-failure-summaries" class="project-doc-anchor" aria-hidden="true"></span><span id="recent-activity-and-error-summary" class="project-doc-anchor" aria-hidden="true"></span>Recent activity and error summary {#最近操作轨迹与故障摘要}
 
-Current mainline records up to 20 bounded local page categories, operation codes, and technical error classifications from the last five minutes by default. The former enhanced-diagnostics switch has been removed. An existing explicit opt-out remains authoritative; malformed preferences or storage read failure disable recording. Summaries can include supported native process, reason, and numeric exit-code details. This does not enable automatic failure reporting. See [PR #535](https://github.com/yuanbw2025/storyforge/pull/535).
+By default, the current main branch logs up to 20 local entries from the last 5 minutes, covering page categories, operation codes, and technical error categories. The old enhanced diagnostics toggle has been removed. An existing preference that explicitly disables logging remains in effect. Nothing is logged if the stored value is invalid or cannot be read. Fault summaries may include the native process, reason, and numeric exit code for the applicable platform. This does not enable automatic fault reporting. See [PR #535](https://github.com/yuanbw2025/storyforge/pull/535).
 
-Inspect the preview before sending under the existing failure-reporting choice. Older backends or failed capability negotiation continue with basic summaries. Public feedback links omit extended traces. Traces exclude input text, button labels, work titles, manuscripts, model responses, URLs and keys. See [PR #301](https://github.com/yuanbw2025/storyforge/pull/301) for delivery scope and backend integration status.
+Check the preview first, then choose whether to send it through the existing error reporting flow. Continue using the basic summary if the backend is older or capability negotiation fails. The public feedback link does not include the extended trace. The trace does not record entered text, button text, work titles, manuscripts, model replies, web addresses, or secret keys. See [PR #301](https://github.com/yuanbw2025/storyforge/pull/301) for the scope of delivery and the backend integration status.
 
-## Interrupted resource loading at startup
+## <span id="interrupted-resource-loading-at-startup" class="project-doc-anchor" aria-hidden="true"></span><span id="resource-loading-interrupted-at-startup" class="project-doc-anchor" aria-hidden="true"></span>Resource loading interrupted at startup {#启动时资源加载中断}
 
-Before the application opens, a recognized module or stylesheet load failure may trigger at most one automatic reload. Persistent failure keeps the error and an explicit reload action instead of looping; ordinary errors do not trigger this recovery. Module failures after the app opens still use the save barrier described below and require the author to retry. Recovery neither starts model tasks nor clears work data. The safeguards in [PR #215](https://github.com/yuanbw2025/storyforge/pull/215) do not establish that all native crashes or memory issues are resolved.
+Before the app opens, a recognized module or stylesheet loading failure triggers at most one automatic reload. If the failure persists, the error stays visible with an explicit reload option instead of reloading in a loop. Ordinary errors do not trigger this automatic recovery. Module failures after the app opens are still handled by the save barrier described below. The author must explicitly click to retry; no model tasks are started automatically, and work data is not cleared. The recovery safeguards in [PR #215](https://github.com/yuanbw2025/storyforge/pull/215) do not mean that all crashes or memory issues have been resolved.
 
 
-Record your version, address, product, steps, and full error text first. The checks below prioritize preserving works and candidates.
+First, note the current version, URL, product, steps you took, and full error message. The checks below are ordered to preserve your work and candidates as much as possible.
 
 | Symptom | Check first | Next step |
 | --- | --- | --- |
-| Old works missing | Address, port, browser, and profile changes | Return to the original environment and export a backup |
-| AI authentication/permission error | Key, provider, model permissions | Confirm with the provider; avoid repeated resends |
-| Insufficient balance/rate limit | Credit, concurrency, returned limit message | Wait or resolve account limits before retrying |
-| Connection test passes; generation fails | Model capabilities, input length, output limits | Test a small task; retain error text |
-| Browser cross-origin error | Base URL and proxy configuration | Follow settings guidance for a local proxy |
-| Interrupted/empty output | Run state, model response, network | Check for recoverable results first |
-| Stale candidate cannot be adopted | Source changes while waiting | Check the current version before regenerating/editing |
-| Cannot publish | Missing chapters, pending candidates, serious issues, assets | Resolve the checklist item by item |
-| Cannot choose a disk folder | Browser capability, permissions, environment | Reauthorize or use a workspace package |
-| Old JSON rejected | Backup format and supported window | Preserve the original; read compatibility guidance |
-| UI differs from docs | Tagged release, live deployment, current main | Read version guidance and the changelog |
+| Older works aren’t visible | Whether the address, port, browser, or browser profile has changed | Return to the original environment and export a backup |
+| AI authentication or permission error | API key, provider, and model permissions | Confirm with the provider and avoid sending repeat requests |
+| Insufficient balance or rate limiting | Account quota, concurrency, and the rate-limit message returned | Wait or adjust the account, then try again |
+| Connection test succeeds but generation fails | Model capabilities, input length, and output limits | Test with a small task and keep the error text |
+| Browser reports a cross-origin error | Base URL and proxy configuration | Follow the instructions on the Settings page to use a local proxy |
+| Output is interrupted or empty | Current run status, model response, and network | First check whether there is already a recoverable result |
+| Candidate has expired and cannot be accepted | Whether the source content changed while you were waiting | Check the current version, then regenerate or edit the candidate |
+| Cannot publish | Missing chapters, unaccepted candidates, serious issues, and assets | Work through the checklist item by item |
+| Cannot select a folder on disk | Browser capabilities, permissions, and runtime environment | Grant access again or use a workspace package |
+| Older JSON import is rejected | Backup format and currently supported range | Keep the original and check the compatibility notes |
+| Interface differs from the documentation | Pinned release, online deployment, and current main branch | Check the version notes and changelog |
 
-## Retrying a failed module load
+## <span id="retrying-a-failed-module-load" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-retry-when-a-module-fails-to-load" class="project-doc-anchor" aria-hidden="true"></span>How to retry when a module fails to load {#模块加载失败时怎样重试}
 
-If the error includes `Failed to fetch dynamically imported module`, `Importing a module script failed`, or a CSS preload failure, check the network and address, then choose Retry (重试) on the error page. The app saves pending edits before reloading. Running tasks may be interrupted: inspect the original run and candidates after returning instead of repeatedly generating.
+If the error includes `Failed to fetch dynamically imported module`, `Importing a module script failed`, or a CSS preload failure, first check your connection and the address you’re visiting, then click “Retry” on the error page. The app will save pending edits before reloading the page. Running tasks may be interrupted. When you return, check the original run and its candidates first; don’t click Generate repeatedly.
 
-If it reports that edits could not be saved and the page was not reloaded, keep the page open, resolve the save error, and try again. Do not clear site data or assume a failed save has safely refreshed the app. Other rendering errors can still be retried from the error page.
+If you see “Changes couldn’t be saved; the page wasn’t reloaded,” keep the current page open, resolve the save error, and try again. Don’t clear site data or assume it’s safe to refresh after a failed save. For other rendering errors, retry from the error page.
 
-## Do not start by clearing data
+## <span id="do-not-start-by-clearing-data" class="project-doc-anchor" aria-hidden="true"></span><span id="don-t-start-by-clearing-data" class="project-doc-anchor" aria-hidden="true"></span>Don’t start by clearing data {#不要用清空数据作为第一步}
 
-Reloading, clearing cache, and clearing site data are different operations. Clearing site data may delete the local database. Check backups and the original environment first; do not delete manuscript storage to fix a UI issue.
+Refreshing, clearing the cache, and clearing site data are different actions. Clearing site data may delete the local database. Check the backup and the original environment first. Don’t delete the stored works just to fix the UI.
 
-## A useful bug report
+## <span id="a-useful-bug-report" class="project-doc-anchor" aria-hidden="true"></span><span id="submit-useful-bug-reports" class="project-doc-anchor" aria-hidden="true"></span>Submit useful bug reports {#提交有用的-bug-报告}
 
-Use [Bug report](/en/feedback/bug) with version, OS, browser, module, steps, and expected/actual results. Attach screenshots and sanitized logs if useful; never upload API keys or private manuscripts.
+Use the [bug report](/en/feedback/bug) to provide the version, operating system, browser, module, steps, and expected and actual results. You can attach screenshots and sanitized logs. Do not upload API keys or private drafts.
 
-If reproduction is unreliable, report that it happened once and describe the conditions rather than guessing the cause.
+If you can’t reliably reproduce the issue, it’s more helpful to say that it happened once and describe the conditions at the time than to guess at the cause.
 
-Continue: [Upgrade and compatibility](/en/updates/compatibility).
+Read on: [Upgrades and compatibility](/en/updates/compatibility).
 
-## Problems and failure reports in downloaded builds
+## <span id="problems-and-failure-reports-in-downloaded-builds" class="project-doc-anchor" aria-hidden="true"></span><span id="reporting-issues-and-errors-in-the-downloadable-version" class="project-doc-anchor" aria-hidden="true"></span>Reporting issues and errors in the downloadable version {#下载版的问题与故障反馈}
 
-v4.0.2 provides Home → General settings → Problems and suggestions (问题与建议). Rendering failures and blocked startup also provide feedback without requiring the project database.
+In v4.0.2, go to “Home → General Settings → Issues and Suggestions”. If the page fails to render or startup is blocked, there is also a way to send feedback that does not depend on the project database.
 
-### Submit a problem or suggestion inside the application
+### <span id="submit-a-problem-or-suggestion-inside-the-application" class="project-doc-anchor" aria-hidden="true"></span><span id="report-issues-or-send-suggestions-in-the-app" class="project-doc-anchor" aria-hidden="true"></span>Report issues or send suggestions in the app {#在应用内提交问题或建议}
 
-1. Choose “Report a problem” (报告问题) or “Feature suggestion” (功能建议). A crash is not required: unresponsive buttons, display errors, and requests for improvement can all be reported.
-2. Enter a title and description. For a Bug, optionally add reproduction steps and the expected result. The application includes its version, operating-system category, and client type.
-3. If diagnostics would help, choose “Preview failure summary and give feedback” (查看故障摘要并反馈), inspect it, then select “Attach the redacted error records previewed below” (附带下方预览的脱敏错误记录). This is optional; a report can be sent without error records.
-4. Select “I have checked the content and confirm sending it to the maintainer” (我已检查填写内容，确认发送给维护者), then “Submit feedback” (提交反馈), and wait for the result. In-app feedback enters a private maintainer inbox without automatic publication on GitHub. If submission fails, retain the input and retry as instructed.
+1. Select “Report a problem” or “Suggest a feature.” The app doesn’t have to crash first: you can report unresponsive buttons, display errors, or anything you’d like improved.
+2. Enter a title and describe the issue. For bugs, you can add steps to reproduce the issue and the expected result. The app will include its version, operating system category, and client type.
+3. If you need diagnostic information, first click “View fault summary and send feedback,” review the contents, then select “Include the redacted error logs previewed below.” This is optional; you can submit feedback without error logs.
+4. Select “I’ve reviewed what I entered and confirm that I want to send it to the maintainers,” then click “Submit feedback” and wait for the result. In-app feedback goes to the maintainers’ private inbox and isn’t automatically published on GitHub. If submission fails, your input remains available; follow the prompts to retry.
 
-### Use the fallback web form
+### <span id="use-the-fallback-web-form" class="project-doc-anchor" aria-hidden="true"></span>Use the fallback web form {#使用备用网页表单}
 
-“Give feedback directly” (直接反馈问题) and “Open official feedback form with summary” (带摘要打开官方反馈表单) open the website form. Summary-based feedback in v4.0.1 uses this route too. A browser fragment carries the summary and is removed after import; the form never submits automatically.
+“Report an issue directly” and “Open the official feedback form with a summary” both open the feedback page in your browser. Feedback with a summary in v4.0.1 uses the same route. The summary is passed in the browser’s URL fragment, which is removed after it is read. The form is not submitted automatically.
 
-Add a title, description, and reproduction steps, then inspect Additional information before submitting. **The web form creates a public GitHub Issue**: do not attach manuscripts, credentials, or screenshots you do not want public. You can directly visit [Bug report](/en/feedback/bug) or [Feature request](/en/feedback/feature).
+Add a title, a description of the issue, and steps to reproduce it. Check “Additional information” before submitting. **The web form creates a public GitHub Issue**, so don’t attach manuscripts, credentials, or screenshots you don’t want to make public. You can go directly to [Bug report](/en/feedback/bug) or [Feature request](/en/feedback/feature).
 
-The summary contains only the application build, operating-system/browser family, error types/code locations, and available launcher failure types/timestamps. It excludes error messages, manuscripts, Prompts, API keys, full URLs, disk paths, and database contents.
+The summary contains only the app build number, the operating system and browser categories, the error type and code location, and the type and time of any launcher failure whose details can be read. It does not include error message text, manuscripts, prompts, API keys, full URLs, disk paths, or the entire contents of the database.
 
-The browser retains at most twenty errors from the last seven days, including across refreshes. The summary contains at most the latest five errors and three code locations each. The ordinary clear control is removed; bounded retention and expiry remain. Complete diagnostic JSON remains a separate download in Data and backup and is not automatically uploaded.
+The browser retains at most 20 errors from the last 7 days. The summary can include up to the 5 most recent errors, with up to 3 locations per error. The errors remain viewable after refreshing. The standard panel no longer offers a clear option; internal retention limits and expiration cleanup still apply. The full diagnostics JSON under “Data and Backups” is still downloaded separately and is not uploaded automatically.
 
-When error reporting is enabled, the same native failure is not requeued merely because the local summary rotates or the page refreshes. A new occurrence at a different time remains separate. Turning error reporting off or deleting the records clears the corresponding local deduplication history. This prevents duplicate reports; it does not establish that the native crash itself is fixed.
+If you have opted in to error reporting, the same native crash will not be queued for reporting again just because the local summary rotates or refreshes. New crashes at different times are still recorded separately. Turning off error reporting or performing a deletion clears the corresponding local deduplication records. This improvement addresses duplicate records; it does not mean the cause of native crashes has been fixed.
 
-The portable launcher keeps one recent failure and session state under `.storyforge/diagnostics/` in the user directory. If it cannot start, manually open the official form and optionally attach `last-failure.json`. Port conflicts, permission errors, and catchable process exceptions leave bounded type records. A prior session that did not end normally is marked only as an interruption requiring review. Forced termination, power loss, browser-native crashes, and failures before diagnostics load are not guaranteed to be captured; interruptions are not proof of program crashes. Diagnostics do not replace work backups.
+The portable launcher keeps a record of the latest failure and session status in `.storyforge/diagnostics/` in your home directory. If startup fails, you can manually open the official feedback page and choose to attach `last-failure.json`. Only certain types of issues are recorded, including ports in use, permission errors and process exceptions that can be caught. If the launcher detects on restart that the previous session did not end normally, it only marks it as “Unexpected interruption — needs verification”. Forced termination, power loss, a crash of the browser itself or failure before the diagnostic code loads may go undetected. Not every interruption is an application crash. Diagnostics are not a substitute for backing up your work.
 
-## December 1: Background readability and desktop diagnostics
+## <span id="december-1-background-readability-and-desktop-diagnostics" class="project-doc-anchor" aria-hidden="true"></span><span id="december-1-background-readability-and-desktop-diagnostics-boundaries" class="project-doc-anchor" aria-hidden="true"></span>December 1: Background readability and desktop diagnostics boundaries {#_12月1日-背景可读性与桌面诊断边界}
 
-If a scene reduces readability, set surface opacity to 100% under General settings → Theme appearance or switch themes, without restoring work data. Transparent decoration should not erase home work images, overlay backgrounds or high-contrast formal game tutorials; these boundaries are fixed (#891/#900/#906). See [quick start](/en/getting-started/quick-start) for themes/fonts.
+If the background makes reading difficult, set the panel opacity to 100% in “General Settings → Theme Appearance” or switch back to the original theme. You don’t need to restore any work data. Transparent panels should not hide cover images on the home page, remove overlay background colors, or erase the high-contrast surfaces of the formal gameplay tutorial. These issues have been fixed (#891/#900/#906). For theme and font controls, see [Quick Start](/en/getting-started/quick-start).
 
-Desktop local diagnostic writes retry transient permission/lock failures a bounded number of times. New context, consent withdrawal, exit or a new session invalidates old retries. Collection fields/upload scope do not expand. This repairs operation-record writing, not every user crash cause or historical missing event (#909).
-
-
-## November 29: Handling failed saves and desktop faults
-
-For Unsaved/Save failed, keep the source and page, finish composition, explicitly retry and wait for Saved locally. Blocked navigation protects drafts; do not clear site data to bypass it. Use Edit source from reading mode; selection/double-click is not necessarily editing.
-
-Windows native diagnostics waits briefly for tiny renderer/main clock differences while retaining existing consent, redacted fields, withdrawal and exit handling (#813). This does not establish one cause or a fix for all crashes/missing historical trails. One legal bridge-edge floating-point substep stall in shared built-in 3D navigation is fixed (#867); continue reporting other intermittent stalls with their actual scene.
+Temporary permission or lock conflicts affecting local desktop diagnostic files trigger a limited number of asynchronous retries. A new context, withdrawal of consent, exiting the app, or a new session invalidates earlier retries. Neither the set of fields collected nor the scope of uploads has expanded. This fixes diagnostic operation logging; it does not mean that every cause of user crashes or every previously lost event has been addressed (#909).
 
 
-## November 23: ordinary feedback remains available
+## <span id="november-29-handling-failed-saves-and-desktop-faults" class="project-doc-anchor" aria-hidden="true"></span><span id="november-29-handling-save-failures-and-desktop-issues" class="project-doc-anchor" aria-hidden="true"></span>November 29: Handling Save Failures and Desktop Issues {#_11月29日-保存失败和桌面异常的处理}
 
-Settings removes Creative reliability experience feedback and its scoring/save/export/clear controls. No rescoring or history clearing is required: existing local score records remain untouched and are not read/rewritten when opening settings. Bug reports, feature suggestions, formal quality checks and Harness retain their separate entries/boundaries. Continue providing diagnostics, versions and reproduction steps below. Based on #579.
+If you see “Not saved” or “Save failed,” keep the source text and stay on the current page. Finish composing the Chinese text, then explicitly retry and wait for “Saved on this device.” Page switching is blocked to protect your draft; do not clear site data to bypass the block. In reading mode, use “Edit source.” Selecting text or double-clicking does not start editing.
 
-## November 21: feedback drafts, diagnostics and entry points
+Native Windows diagnostics use a bounded wait for very small differences between the renderer and main process clocks and still follow the existing authorization, field redaction, withdrawal, and exit procedures (#813). This does not establish that all crashes or gaps in historical traces had the same cause and have been resolved. A valid route through a bridge entrance in the shared built-in 3D environment where movement could stall during a floating-point substep has been fixed (#867). Continue reporting other intermittent movement stalls with the details of the scene where they occur. (renderer/main)
 
-Bug and Feature drafts independently retain follow-up choices and unknown requests. Success clears only the current draft; the next feedback starts without follow-up selected. A successful feature submission does not clear another pending bug's diagnostic preview. Retrying preserves the original ID, credential and request content. Based on #550.
 
-See [bug reports](/en/feedback/bug) for My feedback, progress alerts, offline catch-up and stopping follow-up. Explicitly disabled trace preferences remain respected; bounded local diagnostics do not enable automatic reporting. Ordinary settings hide developer logs/Harness tools while retaining connection tests, proxy, feedback and storage. The former onboarding link is now labelled Example library without changing its target. The Ember theme adds matching charcoal/engraved materials without changing work data. Based on #527/#532/#535/#545/#560.
+## <span id="november-23-ordinary-feedback-remains-available" class="project-doc-anchor" aria-hidden="true"></span><span id="november-23-the-standard-feedback-option-remains-available" class="project-doc-anchor" aria-hidden="true"></span>November 23: The standard feedback option remains available {#_11月23日-普通反馈入口保留}
 
-## November 19: feedback forms and screenshot drafts
+Settings no longer includes “Feedback on your experience with writing reliability” or its controls for rating, saving, exporting, and clearing. This is not a request to rate again or erase your history. Existing local ratings remain unchanged; opening Settings neither reads nor modifies them. Bug reports, feature suggestions, formal quality checks, and the execution framework each retain their own entry point and scope. If you encounter a problem, continue to submit it with the issue summary, version, and reproduction steps below. Based on #579.
 
-Problems and suggestions provides complete Bug / Feature forms with screenshot selection/paste, preview and removal. Limits are three images, 2 MiB each and 4 MiB total. Check images for private manuscripts, keys and account data. Cancellation retains the page draft; failure/unknown outcomes retain the ID, text and image bytes. Check the receipt before explicitly retrying; no automatic resend under a new ID. Unsupported older backends block new fields/images rather than reporting success. Based on #488.
+## <span id="november-21-feedback-drafts-diagnostics-and-entry-points" class="project-doc-anchor" aria-hidden="true"></span>November 21: Feedback drafts, diagnostics, and entry points {#_11月21日-反馈草稿、诊断与入口}
 
-The ordinary Clear local error records control is removed; bounded internal retention and expiry continue. Linux abnormal-exit diagnostics retain the exit code without treating normal exits or deliberate termination as crashes. Based on #476/#487. See [compatibility](/en/updates/compatibility) for release scope.
+Bug reports and feature suggestions each retain their own follow-up selection and requests with unknown outcomes in the drafts on this page. A successful submission clears only the current draft, and the next feedback item starts with no follow-up option selected. Successfully submitting a feature suggestion does not clear the diagnostic preview for a separate bug report awaiting confirmation. Returning to retry still uses the original number, credentials, and request content. Based on #550.
+
+For progress notifications, catching up on updates missed while offline, and unfollowing in “My Feedback,” see [Bug reports](/en/feedback/bug). Any existing preference that explicitly disables tracing still applies. Limited local diagnostics are on by default, but are not automatically reported. Standard settings hide development logs and Harness tools. Connection testing, proxy, feedback, and storage remain accessible. The “Getting Started” entry is now called “Sample Works Library” and still leads to the same place. The Forge Embers theme adds matching glowing coal and engraved textures without changing any work data. Based on #527/#532/#535/#545/#560.
+
+## <span id="november-19-feedback-forms-and-screenshot-drafts" class="project-doc-anchor" aria-hidden="true"></span><span id="november-19-feedback-form-and-screenshot-draft" class="project-doc-anchor" aria-hidden="true"></span>November 19: Feedback form and screenshot draft {#_11月19日-反馈表单与截图草稿}
+
+“Issues and suggestions” provides a full form for reporting bugs and suggesting features. You can select or paste screenshots, preview them, and remove them. You can attach up to three screenshots, with a limit of 2 MiB each and 4 MiB in total. Check the screenshots for private drafts, keys, and account information first. Canceling keeps the draft on this page. If submission definitively fails or the outcome is unknown, the reference number, message, and images are retained. Check the receipt first, then have the author explicitly retry. Nothing is automatically resent under a new number. If the old backend does not support the new fields or images, it will block submission. Do not treat a blocked submission as successfully received. Based on #488.
+
+“Clear local error records” has been removed from the standard panel. Internal retention limits and cleanup on expiry still apply. Linux diagnostics now also record abnormal-exit and the exit code for abnormal exits; normal exits and deliberate terminations are not counted indiscriminately as crashes. References: #476/#487. For the versions covered by the official release, see the [compatibility notes](/en/updates/compatibility).

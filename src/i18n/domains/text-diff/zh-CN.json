@@ -1,0 +1,52 @@
+{
+  "updating": "正在更新对比…",
+  "wholeFallback": "{reason}；当前按整段对照，完整原串仍可查看与复制。",
+  "partialCoarse": "部分内容按较粗粒度对照。",
+  "detailUnavailable": "细节对照暂不可用",
+  "workerUnavailable": "后台对照不可用",
+  "workerUnreadable": "无法读取后台对照",
+  "workerTimeout": "对照耗时较长，已停止后台计算",
+  "detailFallbackPreserved": "细节对照暂不可用；完整原串已保留。",
+  "selectionTooLarge": "所选范围过长，请缩小选择或使用整侧复制。",
+  "sameSideSelection": "请在同一列连续选择，或使用整侧复制。",
+  "hiddenSelection": "所选范围包含折叠或未显示内容，请展开或使用整侧复制。",
+  "selectionCopied": "已复制当前列所选原文。",
+  "originalCopied": "已复制完整原文。",
+  "candidateCopied": "已复制完整候选正文。",
+  "copyIncomplete": "复制未完成，请使用同侧文本选择复制。",
+  "selectionChanged": "显示范围已变化，请重新选择或使用整侧复制。",
+  "unchangedContext": "未改上下文",
+  "originalSide": "− 原文",
+  "candidateSide": "+ 候选",
+  "noMatchingText": "对应位置无文本",
+  "denseChanges": "本行变更较密，按段对照",
+  "added": "＋ 新增",
+  "removed": "− 删除",
+  "originalChanged": "− 原文有改动",
+  "candidateChanged": "＋ 候选有改动",
+  "whitespaceChanges": "包含空白或换行变化",
+  "comparisonLabel": "原文与候选精确对照",
+  "changeCount": {
+    "$plural": {
+      "other": "{count} 处变化"
+    }
+  },
+  "previousChange": "上一处",
+  "nextChange": "下一处",
+  "changesOnly": "只看变化",
+  "copyOriginal": "复制原文",
+  "copyCandidate": "复制候选正文",
+  "projectionLimited": "部分较长上下文按原段展示，完整内容未截断。",
+  "originalHeading": "原文（只读）",
+  "candidateHeading": "候选正文（只读对照）",
+  "expandUnchanged": {
+    "$plural": {
+      "other": "展开 {count} 行未改内容"
+    }
+  },
+  "sameTextElsewhere": "同文在{side}另一处 · {index}",
+  "originalName": "原文",
+  "candidateName": "候选",
+  "locateInCandidate": "在候选中定位",
+  "bothEmpty": "两侧内容为空。"
+}

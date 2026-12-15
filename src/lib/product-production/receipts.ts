@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildArtifactRecordV1 } from '../types'
 import { hashProductProductionValueV2, isSha256Hash } from './hash'
 
@@ -20,16 +21,16 @@ export async function projectProductBuildRootTerminalReceiptBodyV2(
 ) {
   if (![input.planHash, input.manifestHash, input.packageHash, input.qualityReportHash].every(isSha256Hash)
     || !Number.isInteger(input.controlEpoch) || input.controlEpoch < 0) {
-    throw new Error('[product-production-receipt] Build terminal 指针无效')
+    throw new SfProjectCopyError("/source_ba7f544e92603c5e2113475c", '[product-production-receipt] Build terminal 指针无效')
   }
   let budgetLedger: unknown
   try { budgetLedger = JSON.parse(input.budgetLedgerJson) } catch {
-    throw new Error('[product-production-receipt] budget ledger 不是合法 JSON')
+    throw new SfProjectCopyError("/source_f69adbfe3695d095dbae4e1c", '[product-production-receipt] budget ledger 不是合法 JSON')
   }
   const orderedArtifacts = [...input.artifacts]
     .sort((left, right) => left.artifactKey.localeCompare(right.artifactKey) || left.version - right.version)
   if (new Set(orderedArtifacts.map(row => row.artifactKey)).size !== orderedArtifacts.length) {
-    throw new Error('[product-production-receipt] Artifact key 不唯一')
+    throw new SfProjectCopyError("/source_8171bdf0ae03c5dd36dad6eb", '[product-production-receipt] Artifact key 不唯一')
   }
   const artifactEnvelopes: Array<{
     artifactKey: string
@@ -81,7 +82,7 @@ export async function projectProductBuildRootTerminalReceiptBodyV2(
     || row.controlEpoch !== input.controlEpoch
     || !isSha256Hash(row.inputHash) || !isSha256Hash(row.contentHash)
     || (row.producerReceiptHash != null && !isSha256Hash(row.producerReceiptHash)))) {
-    throw new Error('[product-production-receipt] Artifact receipt 无效')
+    throw new SfProjectCopyError("/source_c1e361273972134ea8fd5cd1", '[product-production-receipt] Artifact receipt 无效')
   }
   return {
     schema: 'storyforge.product-build-root-terminal-receipt',
@@ -112,11 +113,11 @@ export async function createLegacyProductBuildRootTerminalReceiptV1(
 ): Promise<string> {
   if (![input.planHash, input.manifestHash, input.packageHash, input.qualityReportHash].every(isSha256Hash)
     || !Number.isInteger(input.controlEpoch) || input.controlEpoch < 0) {
-    throw new Error('[product-production-receipt] Build terminal 指针无效')
+    throw new SfProjectCopyError("/source_ba7f544e92603c5e2113475c", '[product-production-receipt] Build terminal 指针无效')
   }
   let budgetLedger: unknown
   try { budgetLedger = JSON.parse(input.budgetLedgerJson) } catch {
-    throw new Error('[product-production-receipt] budget ledger 不是合法 JSON')
+    throw new SfProjectCopyError("/source_f69adbfe3695d095dbae4e1c", '[product-production-receipt] budget ledger 不是合法 JSON')
   }
   const artifactReceipts = [...input.artifacts]
     .sort((left, right) => left.artifactKey.localeCompare(right.artifactKey) || left.version - right.version)
@@ -129,7 +130,7 @@ export async function createLegacyProductBuildRootTerminalReceiptV1(
   if (artifactReceipts.some(row => !row.artifactKey || !Number.isInteger(row.version) || row.version < 1
     || !isSha256Hash(row.contentHash)
     || (row.producerReceiptHash != null && !isSha256Hash(row.producerReceiptHash)))) {
-    throw new Error('[product-production-receipt] legacy Artifact receipt 无效')
+    throw new SfProjectCopyError("/source_b6779ddf94bfe3114b6c2f06", '[product-production-receipt] legacy Artifact receipt 无效')
   }
   return hashProductProductionValueV2({
     schema: 'storyforge.product-build-root-terminal-receipt',

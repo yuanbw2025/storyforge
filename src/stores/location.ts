@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /**
  * Phase 25.3 — 重要地点 Store
  */
@@ -77,7 +78,7 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
     const now = Date.now()
     const existing = await db.importantLocations.get(id)
     if (!existing) {
-      if (repair) throw new Error('地点已删除，原标签修复输入已保留。')
+      if (repair) throw new SfProjectCopyError("/source_7ae1025b2f7044da402050de", '地点已删除，原标签修复输入已保留。')
       return
     }
     const scope = await resolveScopeLike(authority?.scope ?? existing.projectId)
@@ -87,14 +88,14 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
       await authority?.assertCurrent()
       const current = await db.importantLocations.get(id)
       if (!current || !await assertRecordInScope(scope, 'importantLocations', current, { owner: 'world' })) {
-        if (repair) throw new Error('地点已删除或归属改变，原标签修复输入已保留。')
+        if (repair) throw new SfProjectCopyError("/source_f74a334eb649e8753ea3b551", '地点已删除或归属改变，原标签修复输入已保留。')
         return null
       }
-      if (repair && JSON.stringify(current.tags) !== expectedTags) throw new Error('地点标签已被其它页面修改，修复输入已保留，请重新核对。')
+      if (repair && JSON.stringify(current.tags) !== expectedTags) throw new SfProjectCopyError("/source_601307b768e336d1a716e8c8", '地点标签已被其它页面修改，修复输入已保留，请重新核对。')
       const next = { ...current, ...capturedPatch, updatedAt: now }
       if ((capturedPatch.id != null && capturedPatch.id !== id)
         || !await assertRecordInScope(scope, 'importantLocations', next, { owner: 'world' })) {
-        throw new Error('地点身份或归属不能随内容编辑改变。')
+        throw new SfProjectCopyError("/source_5400e72b22fdbf2ea442b53c", '地点身份或归属不能随内容编辑改变。')
       }
       if (Object.prototype.hasOwnProperty.call(capturedPatch, 'parentId')) {
         await assertRegisteredTreeParentV1({ spec: REGISTRY_BY_NAME.get('importantLocations')!, scope, recordId: id, parentId: capturedPatch.parentId })

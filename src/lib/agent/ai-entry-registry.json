@@ -2,6 +2,26 @@
   "version": 2,
   "bindingVersion": 1,
   "scope": "formal-ai-execution-entry",
+  "offlineDevelopment": [
+    {
+      "entryId": "development.i18n.source-translation",
+      "boundary": "development-only",
+      "adoptAllowed": false,
+      "caller": "scripts/i18n/run-source-translation.mjs",
+      "contract": "scripts/i18n/translate-source-table.mjs",
+      "transport": "local-codex-subscription",
+      "reason": "Project-source translation only; no author database access or adoption. Finite explicit batches, no automatic retries; raw responses, failures and execution receipts remain outside the repository."
+    },
+    {
+      "entryId": "development.i18n.configured-source-translation",
+      "boundary": "development-only",
+      "adoptAllowed": false,
+      "caller": "scripts/i18n/run-configured-source-translation.mjs",
+      "contract": "scripts/i18n/translate-source-table.mjs",
+      "transport": "configured-chat-text-v1",
+      "reason": "Project-source fixed-copy translation through an explicitly authorized local profile; no author database or adoption. Finite serial requests, exact cell claims, no automatic retries, immutable external responses and prior-attempt lineage."
+    }
+  ],
   "offlineEvaluations": [
     {"entryId": "eval.reference.service-capacity", "boundary": "eval-only", "adoptAllowed": false, "caller": "scripts/evaluate-reference-capacity.mjs", "contract": "scripts/reference-capacity-contract.mjs", "transport": "configured-chat-text-v1", "reason": "仅原创容量及跨范围联系评测；复用正式分批和分层算法，不读作者数据库、不采纳。容量注入只用于明确标记的压力对照，不冒充真实服务窗口；无隐式重试，完整请求/原答/失败留仓库外。"},
     {"entryId": "eval.longform.preparation-worldview", "boundary": "eval-only", "adoptAllowed": false, "caller": "scripts/evaluate-preparation-worldview.mjs", "contract": "scripts/preparation-worldview-contract.mjs", "transport": "configured-chat-text-v1", "reason": "固定原创世界字段/完整反推/独立世界与历史/类型词条/灵感与定位/规则/文风/研究材料旧新对照与同指令场景消费，最多24次串行；不读作者数据库，不采纳，无重试；传输失败停止，结构失败留样并跳过场景，原文与失败留仓库外。"},

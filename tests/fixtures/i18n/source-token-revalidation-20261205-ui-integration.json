@@ -1,0 +1,488 @@
+{
+  "schema": "storyforge.i18n.current-source-token-revalidation.v1",
+  "baseCommit": "6e6f42a24bef3904300f4133e6fd16479d81e25b",
+  "scope": "Exact existing non-translatable tokens only. No whole-file exemption or change to runtime text, author data or machine identities.",
+  "records": [
+    {
+      "file": "src/components/system/AutoBackupStatusNotice.tsx",
+      "previousSourceHash": "bb97fc608017508daf7904bf7c0aca6304d71fadbc6cd7991494f41921f53327",
+      "sourceHash": "d296b75f03dc4c302c72972156e8f77161744f7ba98a48b3d9b419c4000d71b0",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "source": "/home/data?project={p0}",
+      "count": 1,
+      "positions": [
+        {
+          "start": 3289,
+          "end": 3328,
+          "line": 66,
+          "kind": "concatenation",
+          "context": "navigate",
+          "argument": 0,
+          "parameters": [
+            "owner.projectId"
+          ],
+          "syntax": "'/home/data?project=' + owner.projectId",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/AutoBackupStatusNotice.tsx",
+      "previousSourceHash": "bb97fc608017508daf7904bf7c0aca6304d71fadbc6cd7991494f41921f53327",
+      "sourceHash": "d296b75f03dc4c302c72972156e8f77161744f7ba98a48b3d9b419c4000d71b0",
+      "literalHash": "be11b33c8307b8e2736baf13fb95c014f2856c2ea29563f30b32051eca674138",
+      "source": "/home/data?project=",
+      "count": 1,
+      "positions": [
+        {
+          "start": 5367,
+          "end": 5388,
+          "line": 95,
+          "kind": "string",
+          "context": "BinaryExpression",
+          "argument": null,
+          "parameters": [],
+          "syntax": "'/home/data?project='",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "previousSourceHash": "b921f5ee26bdeb5eb21fc0078e4d0268db5ec3c9792ca19be57a781ea0523875",
+      "sourceHash": "16a15c372bd76b3fa1f6e7bd085577f2f48416ccef8f3fda691215f6f93bb37a",
+      "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
+      "source": "select:not([disabled])",
+      "count": 1,
+      "positions": [
+        {
+          "start": 3080,
+          "end": 3104,
+          "line": 75,
+          "kind": "string",
+          "context": "ArrayLiteralExpression",
+          "argument": null,
+          "parameters": [],
+          "syntax": "'select:not([disabled])'",
+          "role": "CSS selector for existing keyboard focus handling"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "previousSourceHash": "cfafb0eb18b74ac8eb40752f40e9ed9d736285f01361952911b63a1ec1255e2d",
+      "sourceHash": "4be6155bfef92de03f3671ca76373c810af3a9a8c669a1faf2aefc5ad73cff62",
+      "literalHash": "e4330f96345c34428d2ee3d4efb7de5d306220537d688ab3f008aa642b79f5c0",
+      "source": "grid gap-2 text-[10px] text-text-muted",
+      "count": 1,
+      "positions": [
+        {
+          "start": 1426,
+          "end": 1466,
+          "line": 26,
+          "kind": "string",
+          "context": "labelClass",
+          "argument": null,
+          "parameters": [],
+          "syntax": "\"grid gap-2 text-[10px] text-text-muted\"",
+          "role": "Tailwind class list; displayed label text is separate"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/AiTownPage.tsx",
+      "previousSourceHash": "2121918b04d0898b7b30e6d62675de054a39e3b4972765e6405f8aaf1d4fcea7",
+      "sourceHash": "84cb30b84d0693c427a92ba4bce3a0ca3f2594832d0316bbe70fae2b51ccd2af",
+      "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
+      "source": "/town/play?project={p0}&work={p1}",
+      "count": 2,
+      "positions": [
+        {
+          "start": 39413,
+          "end": 39477,
+          "line": 805,
+          "kind": "template",
+          "context": "navigate",
+          "argument": 0,
+          "parameters": [
+            "release.projectId",
+            "release.workId"
+          ],
+          "syntax": "`/town/play?project=${release.projectId}&work=${release.workId}`",
+          "role": "existing route/query protocol, parameters unchanged"
+        },
+        {
+          "start": 59073,
+          "end": 59137,
+          "line": 1154,
+          "kind": "template",
+          "context": "navigate",
+          "argument": 0,
+          "parameters": [
+            "release.projectId",
+            "release.workId"
+          ],
+          "syntax": "`/town/play?project=${release.projectId}&work=${release.workId}`",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/AphelionPage.tsx",
+      "previousSourceHash": "7781782fe608e1b71aa43d154c5e361db41394a16f7a87afe18f796e5675cdf0",
+      "sourceHash": "9123136ca473bcb0ea45dab79a2e412de993dab9eaf1e2bfdf9328e7fb4e440b",
+      "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
+      "source": "M",
+      "count": 1,
+      "positions": [
+        {
+          "start": 14628,
+          "end": 14629,
+          "line": 88,
+          "kind": "jsx-text",
+          "context": null,
+          "argument": null,
+          "parameters": [],
+          "syntax": "M",
+          "role": "existing keyboard shortcut identity"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TidemarkPage.tsx",
+      "previousSourceHash": "6d0f84ffec1195453c52b0650e015c327f9817daca27a3a250e2c6c74108539d",
+      "sourceHash": "d116ef181ce05606d777fbf926c39bb1047e2efeb4d55595828e66d29270ced9",
+      "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
+      "source": "M",
+      "count": 1,
+      "positions": [
+        {
+          "start": 17427,
+          "end": 17428,
+          "line": 163,
+          "kind": "jsx-text",
+          "context": null,
+          "argument": null,
+          "parameters": [],
+          "syntax": "M",
+          "role": "existing keyboard shortcut identity"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/LongformLibraryPage.tsx",
+      "previousSourceHash": "580838f83b7b72dfa9c94a22b0ec7110b784b5ce2f4cfe95ab37ddac8d736bf4",
+      "sourceHash": "4fef22d58e9d32cb7e71a01db060985d2a539b6ef4cabb444ff6ad8dac045895",
+      "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
+      "source": "/home/cover?work={p0}",
+      "count": 2,
+      "positions": [
+        {
+          "start": 16399,
+          "end": 16428,
+          "line": 171,
+          "kind": "template",
+          "context": "open",
+          "argument": 2,
+          "parameters": [
+            "work.id"
+          ],
+          "syntax": "`/home/cover?work=${work.id}`",
+          "role": "existing route/query protocol, parameters unchanged"
+        },
+        {
+          "start": 18112,
+          "end": 18141,
+          "line": 180,
+          "kind": "template",
+          "context": "open",
+          "argument": 2,
+          "parameters": [
+            "work.id"
+          ],
+          "syntax": "`/home/cover?work=${work.id}`",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgCommunityPage.tsx",
+      "previousSourceHash": "51380eedf6dfd6f1b33e515e2a85df32abb700ad188dce1b8c90c18b22cf8543",
+      "sourceHash": "2d1dc83b028d3de9fd00d5bdea14825da597f0d7d23d7692c6ea23b743215e76",
+      "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
+      "source": "/ttrpg/play?project={p0}&work={p1}&session={p2}",
+      "count": 1,
+      "positions": [
+        {
+          "start": 2959,
+          "end": 3045,
+          "line": 45,
+          "kind": "template",
+          "context": "ConditionalExpression",
+          "argument": null,
+          "parameters": [
+            "session.projectId",
+            "session.workId",
+            "sessionId"
+          ],
+          "syntax": "`/ttrpg/play?project=${session.projectId}&work=${session.workId}&session=${sessionId}`",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgSessionPage.tsx",
+      "previousSourceHash": "256ff0909c741e5122629a4320d7ab4fa4c6b9e14ed2471dd2869c16097c7a5f",
+      "sourceHash": "d33296f678fc2a44994242a4f25582637b46107f8c3bf8a02e408f47335eb610",
+      "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
+      "source": "/ttrpg/play?project={p0}&work={p1}&session={p2}",
+      "count": 1,
+      "positions": [
+        {
+          "start": 4578,
+          "end": 4659,
+          "line": 64,
+          "kind": "template",
+          "context": "navigate",
+          "argument": 0,
+          "parameters": [
+            "child.projectId",
+            "child.workId",
+            "child.id"
+          ],
+          "syntax": "`/ttrpg/play?project=${child.projectId}&work=${child.workId}&session=${child.id}`",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "previousSourceHash": "35ca4a3cdfdb1472c81a07114c7d0fed557599999515e63066abb59fbb31944d",
+      "sourceHash": "7db90d1c042408d766a6576bd05cc9b591dd2038ae394231c54a91eb4147137a",
+      "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
+      "source": "/ttrpg/seats?project={p0}&work={p1}",
+      "count": 1,
+      "positions": [
+        {
+          "start": 28519,
+          "end": 28617,
+          "line": 604,
+          "kind": "template",
+          "context": "navigate",
+          "argument": 0,
+          "parameters": [
+            "seatApprovalDraft.owner.projectId",
+            "seatApprovalDraft.owner.workId"
+          ],
+          "syntax": "`/ttrpg/seats?project=${seatApprovalDraft.owner.projectId}&work=${seatApprovalDraft.owner.workId}`",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "previousSourceHash": "35ca4a3cdfdb1472c81a07114c7d0fed557599999515e63066abb59fbb31944d",
+      "sourceHash": "7db90d1c042408d766a6576bd05cc9b591dd2038ae394231c54a91eb4147137a",
+      "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
+      "source": "/ttrpg/vision?format=open",
+      "count": 1,
+      "positions": [
+        {
+          "start": 33258,
+          "end": 33285,
+          "line": 660,
+          "kind": "string",
+          "context": "navigate",
+          "argument": 0,
+          "parameters": [],
+          "syntax": "'/ttrpg/vision?format=open'",
+          "role": "existing route/query protocol, parameters unchanged"
+        }
+      ]
+    }
+  ],
+  "retiredHistoricalReviews": [
+    {
+      "review": {
+        "file": "src/lib/inspiration/direction-choice.ts",
+        "contentHash": "6394091d5afb502a606c958079c0c86c920be69fe59507479dcff7cf27a8d48f",
+        "literalHash": "49726f09c8123a40dbe9916705980fa88cf6cc4711d7780c509e5534bedbe826",
+        "count": 1,
+        "category": "machine-contract",
+        "reason": "The Chinese positioning token is an exact historical choice discriminator inside the legacy structured hint parser. Only the complete trusted pattern is recognized; new native choices preserve stable compare/position-open identities.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+            "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+          },
+          {
+            "path": "tests/regression/R-I18N-inspiration-ui.test.tsx",
+            "sha256": "20e399d9053386db1f64a4ed9784f90b807e981b87edb42878b8d50b3e3fe4eb"
+          },
+          {
+            "path": "tests/regression/R-I18N-inspiration-generation.test.ts",
+            "sha256": "aaf2b0dca0ca8c4d9153ff431954ce05e19e261ec75b6d959675b39aa30c15ad"
+          }
+        ]
+      },
+      "currentSourceHash": "bbe83d992b186baf1980927a11a3bbaacb7f094fbb7009ea0cf461fcae87bf25",
+      "reason": "Historical discriminator no longer exists in the current source. Retired rather than restoring or exempting unrelated current code."
+    },
+    {
+      "review": {
+        "file": "website-docs/updates/development-status.md",
+        "contentHash": "1ec6927f23c9c29000970145af989790c1e075a672409be3b2021bd7953ff170",
+        "literalHash": "f032046b5233b487504a6a0b07d77ce355e6b03f69c157aa41111aadbef2da6d",
+        "count": 1,
+        "category": "localized-public-content",
+        "reason": "Native Chinese development-history section has an exact corresponding English dated section. It records historical local scope, not enabled foreign-language delivery; the remaining four website locales stay open in the full project plan.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+            "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+          },
+          {
+            "path": "website-docs/en/updates/development-status.md",
+            "sha256": "4b524fe5ceeea705be36981421b8ad669295672320313bbe96704f87d6998109"
+          },
+          {
+            "path": "website-docs/.vitepress/check-i18n.mjs",
+            "sha256": "497a95a9d1a8217b429d870def6057aea8d9dbc792f08179a9c20d9f478fa8b4"
+          }
+        ]
+      },
+      "currentSourceHash": "62295c99df1025a3b42e4cfb8701fff4ad886124a26e0ac0ca4cbf2afcd74eec",
+      "reason": "Obsolete English-only dated-section witness. Current Chinese source and five generated language editions are checked by project-documents; this old review must not exempt current prose."
+    },
+    {
+      "review": {
+        "file": "website-docs/updates/development-status.md",
+        "contentHash": "1ec6927f23c9c29000970145af989790c1e075a672409be3b2021bd7953ff170",
+        "literalHash": "8dc5d35496009c68fa8befdb3dff9076f50eb21e2235ff51b930b6d17b30e4ee",
+        "count": 1,
+        "category": "localized-public-content",
+        "reason": "Native Chinese development-history section has an exact corresponding English dated section. It records historical local scope, not enabled foreign-language delivery; the remaining four website locales stay open in the full project plan.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+            "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+          },
+          {
+            "path": "website-docs/en/updates/development-status.md",
+            "sha256": "4b524fe5ceeea705be36981421b8ad669295672320313bbe96704f87d6998109"
+          },
+          {
+            "path": "website-docs/.vitepress/check-i18n.mjs",
+            "sha256": "497a95a9d1a8217b429d870def6057aea8d9dbc792f08179a9c20d9f478fa8b4"
+          }
+        ]
+      },
+      "currentSourceHash": "62295c99df1025a3b42e4cfb8701fff4ad886124a26e0ac0ca4cbf2afcd74eec",
+      "reason": "Obsolete English-only dated-section witness. Current Chinese source and five generated language editions are checked by project-documents; this old review must not exempt current prose."
+    },
+    {
+      "review": {
+        "file": "website-docs/updates/development-status.md",
+        "contentHash": "1ec6927f23c9c29000970145af989790c1e075a672409be3b2021bd7953ff170",
+        "literalHash": "b0fd7e3863d9c19b0a7db7cc63206201026ad5d90c6ee0dc9899efc56dd9597d",
+        "count": 1,
+        "category": "localized-public-content",
+        "reason": "Native Chinese development-history section has an exact corresponding English dated section. It records historical local scope, not enabled foreign-language delivery; the remaining four website locales stay open in the full project plan.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+            "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+          },
+          {
+            "path": "website-docs/en/updates/development-status.md",
+            "sha256": "4b524fe5ceeea705be36981421b8ad669295672320313bbe96704f87d6998109"
+          },
+          {
+            "path": "website-docs/.vitepress/check-i18n.mjs",
+            "sha256": "497a95a9d1a8217b429d870def6057aea8d9dbc792f08179a9c20d9f478fa8b4"
+          }
+        ]
+      },
+      "currentSourceHash": "62295c99df1025a3b42e4cfb8701fff4ad886124a26e0ac0ca4cbf2afcd74eec",
+      "reason": "Obsolete English-only dated-section witness. Current Chinese source and five generated language editions are checked by project-documents; this old review must not exempt current prose."
+    },
+    {
+      "review": {
+        "file": "website-docs/updates/development-status.md",
+        "contentHash": "1ec6927f23c9c29000970145af989790c1e075a672409be3b2021bd7953ff170",
+        "literalHash": "34730b6524a54ebba9a175670084dfc9202eba8232142eef451e3063d98ec699",
+        "count": 1,
+        "category": "localized-public-content",
+        "reason": "Native Chinese development-history section has an exact corresponding English dated section. It records historical local scope, not enabled foreign-language delivery; the remaining four website locales stay open in the full project plan.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+            "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+          },
+          {
+            "path": "website-docs/en/updates/development-status.md",
+            "sha256": "4b524fe5ceeea705be36981421b8ad669295672320313bbe96704f87d6998109"
+          },
+          {
+            "path": "website-docs/.vitepress/check-i18n.mjs",
+            "sha256": "497a95a9d1a8217b429d870def6057aea8d9dbc792f08179a9c20d9f478fa8b4"
+          }
+        ]
+      },
+      "currentSourceHash": "62295c99df1025a3b42e4cfb8701fff4ad886124a26e0ac0ca4cbf2afcd74eec",
+      "reason": "Obsolete English-only dated-section witness. Current Chinese source and five generated language editions are checked by project-documents; this old review must not exempt current prose."
+    },
+    {
+      "review": {
+        "file": "website-docs/updates/development-status.md",
+        "contentHash": "1ec6927f23c9c29000970145af989790c1e075a672409be3b2021bd7953ff170",
+        "literalHash": "381a9a0fbe9ab6bdeea299349900de94c279339f7558ec0fd22478a0b6f4922c",
+        "count": 1,
+        "category": "localized-public-content",
+        "reason": "Native Chinese development-history section has an exact corresponding English dated section. It records historical local scope, not enabled foreign-language delivery; the remaining four website locales stay open in the full project plan.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+            "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+          },
+          {
+            "path": "website-docs/en/updates/development-status.md",
+            "sha256": "4b524fe5ceeea705be36981421b8ad669295672320313bbe96704f87d6998109"
+          },
+          {
+            "path": "website-docs/.vitepress/check-i18n.mjs",
+            "sha256": "497a95a9d1a8217b429d870def6057aea8d9dbc792f08179a9c20d9f478fa8b4"
+          }
+        ]
+      },
+      "currentSourceHash": "62295c99df1025a3b42e4cfb8701fff4ad886124a26e0ac0ca4cbf2afcd74eec",
+      "reason": "Obsolete English-only dated-section witness. Current Chinese source and five generated language editions are checked by project-documents; this old review must not exempt current prose."
+    },
+    {
+      "review": {
+        "file": "website-docs/updates/development-status.md",
+        "contentHash": "1ec6927f23c9c29000970145af989790c1e075a672409be3b2021bd7953ff170",
+        "literalHash": "873ab275eb7ec4c97914088dd5cac9083443d5e89b7a5a60816b09a133fbf671",
+        "count": 1,
+        "category": "localized-public-content",
+        "reason": "Native Chinese development-history section has an exact corresponding English dated section. It records historical local scope, not enabled foreign-language delivery; the remaining four website locales stay open in the full project plan.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+            "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+          },
+          {
+            "path": "website-docs/en/updates/development-status.md",
+            "sha256": "4b524fe5ceeea705be36981421b8ad669295672320313bbe96704f87d6998109"
+          },
+          {
+            "path": "website-docs/.vitepress/check-i18n.mjs",
+            "sha256": "497a95a9d1a8217b429d870def6057aea8d9dbc792f08179a9c20d9f478fa8b4"
+          }
+        ]
+      },
+      "currentSourceHash": "62295c99df1025a3b42e4cfb8701fff4ad886124a26e0ac0ca4cbf2afcd74eec",
+      "reason": "Obsolete English-only dated-section witness. Current Chinese source and five generated language editions are checked by project-documents; this old review must not exempt current prose."
+    }
+  ]
+}

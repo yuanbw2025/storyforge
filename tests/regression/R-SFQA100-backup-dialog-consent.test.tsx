@@ -55,7 +55,15 @@ async function chooseBackup() {
 
 // Load the real export graph before timing user interaction; cold Vite
 // transforms are not evidence that an already authorized download failed.
-beforeAll(async () => { await import('../../src/lib/export/json-export') })
+// Include the export function’s lazy integrity/source/media readers too.
+beforeAll(async () => {
+  await Promise.all([
+    import('../../src/lib/export/json-export'),
+    import('../../src/lib/export/runtime-export-integrity'),
+    import('../../src/lib/world-engine/source-receipt'),
+    import('../../src/lib/work-cover/backup'),
+  ])
+}, 30_000)
 beforeEach(async () => {
   await db.delete(); await db.open()
   setBackupDialogAdapter(null)

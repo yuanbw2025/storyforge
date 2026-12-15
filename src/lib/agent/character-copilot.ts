@@ -1,4 +1,16 @@
+import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
+import { characterDimensionLabel } from '../../i18n/character-authoring'
+import { agentProtocolFailureTextV1 } from '../../i18n/agent-protocol-failure'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
+import { characterAxesSummary, characterUiTranslator, CharacterUiGuardErrorV1 } from '../../i18n/character-ui'
 import { requireFixedBudgetValueV1 } from './finite-budget'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
+import { characterHardSystemV1 } from '../../i18n/core-generation'
+import { usePromptStore } from '../../stores/prompt'
+import { buildCoreSkillInputGuidanceV1 } from './core-input-guidance'
 import type { Table, Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { buildCharacterPrompt } from '../ai/adapters/character-adapter'
@@ -7,9 +19,6 @@ import {
   MORAL_AXES,
   ORDER_AXES,
   ROLE_WEIGHTS,
-  MORAL_AXIS_LABELS,
-  ORDER_AXIS_LABELS,
-  ROLE_WEIGHT_LABELS,
 } from '../character/character-axes'
 import {
   CHARACTER_DIMENSIONS,
@@ -50,7 +59,6 @@ import {
 } from './context-policy'
 import type { AgentContextCompressionRuntimeV1 } from './context-compression'
 import {
-  buildAgentSkillInputGuidanceV1,
   resolveAgentSkillV1,
   type AgentSkillId,
 } from './skill-registry'
@@ -67,6 +75,9 @@ import {
 import type { MasterCandidateModelIdentityV1 } from './master-candidate-semantic-review'
 import { parseStructuredOutputV1 } from './structured-output-pipeline'
 import {
+  freezePromptExecutionOptionsV1,
+  parsePromptExecutionOptionsV1,
+  resolvePromptExecutionInstructionLocaleV1,
   renderFrozenPromptExecutionV1,
   type PromptExecutionEvidenceV1,
   type PromptExecutionOptionsV1,
@@ -92,6 +103,7 @@ export interface CharacterRosterSnapshot {
 }
 
 export interface CharacterCopilotInput {
+  instructionLocale?: LangCode
   projectId: number
   scope?: WorkspaceScope
   projectName: string
@@ -135,16 +147,16 @@ interface CharacterCopilotDependencies {
   saveCharacter?: (candidate: CharacterCopilotCandidate) => Promise<AdoptResult>
 }
 
-export class CharacterCopilotStaleError extends Error {
+export class CharacterCopilotStaleError extends CharacterUiGuardErrorV1 {
   constructor() {
-    super('角色主档已在候选生成后发生变化。为避免基于旧阵容写入，请重新生成候选。')
+    super('errorRosterChanged')
     this.name = 'CharacterCopilotStaleError'
   }
 }
 
-export class CharacterCopilotDuplicateError extends Error {
+export class CharacterCopilotDuplicateError extends CharacterUiGuardErrorV1 {
   constructor(name: string) {
-    super(`当前世界已经存在名为“${name}”的可见角色，请修改候选姓名或拒绝后重新生成。`)
+    super('errorDuplicate', { name })
     this.name = 'CharacterCopilotDuplicateError'
   }
 }
@@ -198,7 +210,7 @@ export async function readCharacterRosterSnapshot(
 
 function assertAuthorRequest(value: string): string {
   const request = value.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的角色要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_75af5f99e5496058843b7261", '请至少输入 2 个字符的角色要求。')
 
   return request
 }
@@ -210,9 +222,9 @@ function stringField(
 ): string {
   const raw = source[field]
   if (raw == null && !options.required) return ''
-  if (typeof raw !== 'string') throw new Error(`角色候选字段 ${field} 必须是字符串。`)
+  if (typeof raw !== 'string') throw ((sfErrorP03) => new SfProjectCopyError("/source_99d6f57be434f957ec368b14", `角色候选字段 ${sfErrorP03} 必须是字符串。`, {p0: sfErrorP03}))(`${(field)}`)
   const value = raw.trim()
-  if (options.required && !value) throw new Error(`角色候选缺少 ${field}。`)
+  if (options.required && !value) throw ((sfErrorP02) => new SfProjectCopyError("/source_1924f5a904a26200697f23db", `角色候选缺少 ${sfErrorP02}。`, {p0: sfErrorP02}))(`${(field)}`)
 
   return value
 }
@@ -233,19 +245,19 @@ export function parseCharacterCandidateDraft(draft: string): CharacterCopilotCan
     parse: value => {
       const source = value as Record<string, unknown>
       const unknown = Object.keys(source).filter(field => !CANDIDATE_FIELD_SET.has(field))
-      if (unknown.length) throw new Error(`角色候选包含不允许的字段：${unknown.join('、')}。`)
+      if (unknown.length) throw ((sfErrorP0) => new SfProjectCopyError("/source_7fcd7cb229ca1b9c91d35578", `角色候选包含不允许的字段：${sfErrorP0}。`, {p0: sfErrorP0}))(`${(unknown.join('、'))}`)
 
       const roleWeight = source.roleWeight
       const moralAxis = source.moralAxis
       const orderAxis = source.orderAxis
       if (!ROLE_WEIGHTS.includes(roleWeight as CharacterRoleWeight)) {
-        throw new Error('roleWeight 只能是 main / secondary / npc / extra。')
+        throw new SfProjectCopyError("/source_c9c13721c7a5d45f88e3182f", 'roleWeight 只能是 main / secondary / npc / extra。')
       }
       if (!MORAL_AXES.includes(moralAxis as CharacterMoralAxis)) {
-        throw new Error('moralAxis 只能是 good / neutral / evil。')
+        throw new SfProjectCopyError("/source_c318eec1a50c0a5744ef6659", 'moralAxis 只能是 good / neutral / evil。')
       }
       if (!ORDER_AXES.includes(orderAxis as CharacterOrderAxis)) {
-        throw new Error('orderAxis 只能是 lawful / neutral / chaotic。')
+        throw new SfProjectCopyError("/source_b629c76fb5ad161f962c76f5", 'orderAxis 只能是 lawful / neutral / chaotic。')
       }
 
       const dimensions = Object.fromEntries(
@@ -273,24 +285,8 @@ export function parseCharacterCandidateDraft(draft: string): CharacterCopilotCan
   })
 }
 
-function structuredOutputContract(): string {
-  const dimensionLines = CHARACTER_DIMENSIONS
-    .map(dimension => `  "${dimension.key}": "${dimension.label}，没有内容时为空字符串"`)
-    .join(',\n')
-  return `本次必须只输出一个完整 JSON 对象，不要输出 Markdown、解释或额外字段：
-{
-  "name": "姓名",
-  "roleWeight": "main | secondary | npc | extra",
-  "moralAxis": "good | neutral | evil",
-  "orderAxis": "lawful | neutral | chaotic",
-  "relationships": "与已有角色的关系描述；不创建关系边",
-${dimensionLines}
-}
-姓名与 shortDescription 必填。所有字段必须是字符串；三轴只能使用上面的英文枚举。`
-}
-
 function characterHardSystem(input: CharacterCopilotInput): string {
-  return `${input.inputGuidance}\n\n${structuredOutputContract()}\n\n权限与作用域：本轮只生成一名新角色候选；不得修改世界观、故事核心、故事线、大纲、物品或任何已有角色。正式上下文是只读约束，候选必须等待作者确认后才可采纳。`
+  return characterHardSystemV1(input.instructionLocale ?? 'zh-CN', input.inputGuidance, CHARACTER_DIMENSIONS)
 }
 
 function buildCharacterCopilotPrompt(input: CharacterCopilotInput) {
@@ -301,6 +297,7 @@ function buildCharacterCopilotPrompt(input: CharacterCopilotInput) {
     input.worldContext,
     input.characterContext,
     input.authorRequest,
+    { locale: input.instructionLocale ?? 'zh-CN' },
   )
   const contract = characterHardSystem(input)
   const systemIndex = messages.findIndex(message => message.role === 'system')
@@ -318,6 +315,7 @@ function buildCharacterCopilotPrompt(input: CharacterCopilotInput) {
 function candidateIssues(
   output: CharacterCopilotCandidate,
   snapshot: CharacterRosterSnapshot,
+  locale?: LangCode,
 ): GenerationGateIssue[] {
   const issues: GenerationGateIssue[] = []
   let parsed: CharacterCopilotCandidate | null = null
@@ -326,19 +324,22 @@ function candidateIssues(
   } catch (error) {
     issues.push({
       code: 'character-invalid-structure',
-      message: error instanceof Error ? error.message : '角色候选结构无效。',
+      message: error instanceof Error
+        ? agentProtocolFailureTextV1(locale, error, error.message)
+        : formatProjectCopyText(locale, '/source_144158060786b68afd17c755', '角色候选结构无效。'),
     })
   }
   if (parsed && snapshot.visibleNames.includes(normalizeName(parsed.name))) {
     issues.push({
       code: 'character-duplicate-name',
-      message: `当前世界已经存在名为“${parsed.name}”的可见角色。`,
+      message: formatProjectCopyText(locale, '/source_a1594ad2a52a85e10c800850', `当前世界已经存在名为“${parsed.name}”的可见角色。`, { p0: parsed.name }),
     })
   }
   return issues
 }
 
 export async function prepareCharacterCopilot(input: {
+  locale?: LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -357,16 +358,23 @@ export async function prepareCharacterCopilot(input: {
   beforeModelDispatch?: () => Promise<void>
   authorizeModelDispatch?: (config: AIConfig) => Promise<void>
 }): Promise<PreparedCharacterCopilot> {
+  const suppliedPrompt = input.promptExecution ? parsePromptExecutionOptionsV1(input.promptExecution, 'character.generate') : undefined
+  const locale = resolvePromptExecutionInstructionLocaleV1(suppliedPrompt, input.locale)
+  const usesFrozenTemplate = Boolean(suppliedPrompt) || input.locale !== undefined || locale !== 'zh-CN'
+  const templateSnapshot = !suppliedPrompt && usesFrozenTemplate && usePromptStore.getState().loaded
+    ? structuredClone(usePromptStore.getState().getActive('character.generate', 'zh-CN')) : undefined
+  await Promise.all([prepareMasterGenerationLocale(locale), prepareBuiltinPromptLocale(locale), prepareProjectCopyLocale(locale)])
+  const t = masterGenerationTranslator(locale)
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
   if (project.enableMultiWorld && input.worldGroupId == null) {
-    throw new Error('多世界项目必须先选择一个世界，才能生成角色。')
+    throw new SfProjectCopyError("/source_76458432e1042ff8c96e58ea", '多世界项目必须先选择一个世界，才能生成角色。')
   }
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
   const work = await db.works.get(scope.workId)
-  if (!work || work.projectId !== input.projectId) throw new Error('当前作品不存在。')
+  if (!work || work.projectId !== input.projectId) throw new SfProjectCopyError("/source_bbd013684d6c0b64282461ac", '当前作品不存在。')
   const beforeRead = await readCharacterRosterSnapshot(input.projectId, worldGroupId, scope)
   const routingCategory = input.routingCategory ?? 'character.generate'
   const config = input.configOverride ?? resolveRequestConfig(
@@ -379,26 +387,23 @@ export async function prepareCharacterCopilot(input: {
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   const gatewayRequired = isContextGatewayRequiredForWriteTargetV1(skill, 'characters.name')
   if (gatewayRequired && !scope) {
-    throw new Error('角色创建 Gateway required 入口需要完整的当前 WorkspaceScope。')
+    throw new SfProjectCopyError("/source_2ac69e4e097b394032746176", '角色创建 Gateway required 入口需要完整的当前 WorkspaceScope。')
   }
   const contextGatewayExecution = gatewayRequired
     ? await executeContextGatewayV1({
+    locale,
     modelConfig: config,
         skill,
         scope: scope!,
         worldGroupId,
         budgetTokens: Math.min(requireFixedBudgetValueV1(contextPolicy.maxInputTokens), skill.contextGateway!.maxRetrievedTokens),
-        query: [
-          '创建一名与现有世界、故事核心、故事线和角色关系兼容但不重复的新角色。',
-          '按任务选择相关种族、地点、力量体系和角色认知证据，不要围绕已有材料复述。',
-          authorRequest,
-        ].join('\n'),
+        query: t('characterGatewayQuery', { request: authorRequest }),
         additionalReadsEnabled: false,
         signal: input.signal,
       })
     : undefined
   if (!contextGatewayExecution) {
-    throw new Error('角色创建正式入口缺少 required Context Gateway。')
+    throw new SfProjectCopyError("/source_54be068ae50574230cfbd651", '角色创建正式入口缺少 required Context Gateway。')
   }
   const assembled = assembleContextGatewayPacketV1(
     contextGatewayExecution,
@@ -413,8 +418,9 @@ export async function prepareCharacterCopilot(input: {
     inputState,
   )
   contextEvidence.inputStateSourceKeys = contextGatewayInputStateSourceKeysV1(skill, contextGatewayExecution)
-  const inputGuidance = buildAgentSkillInputGuidanceV1(skill, inputState)
+  const inputGuidance = buildCoreSkillInputGuidanceV1(skill, inputState, locale)
   const nodeInput: CharacterCopilotInput = {
+    ...(locale === 'zh-CN' ? {} : { instructionLocale: locale }),
     projectId: input.projectId,
     scope,
     projectName: work.title,
@@ -426,7 +432,7 @@ export async function prepareCharacterCopilot(input: {
     worldContext: [
       assembled.text,
       input.supplementalContext?.trim()
-        ? `【本轮上游候选（尚未采纳，不属于 Canon）】\n${input.supplementalContext.trim()}`
+        ? t('characterSupplemental', { text: input.supplementalContext.trim() })
         : '',
     ].filter(Boolean).join('\n\n'),
     characterContext: '',
@@ -439,22 +445,28 @@ export async function prepareCharacterCopilot(input: {
     beforeModelDispatch: input.beforeModelDispatch,
     authorizeModelDispatch: input.authorizeModelDispatch,
   }
-  if (input.promptExecution) {
+  if (usesFrozenTemplate) {
+    if (!suppliedPrompt && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
+    const options = suppliedPrompt ?? await freezePromptExecutionOptionsV1({
+      request: { version: 1, moduleKey: 'character.generate' }, instructionLocale: locale,
+      template: resolveBuiltinPrompt(templateSnapshot ?? usePromptStore.getState().getActive('character.generate', 'zh-CN'), locale),
+    })
     const rendered = await renderFrozenPromptExecutionV1({
-      options: input.promptExecution,
+      locale,
+      options,
       context: {
         projectName: work.title,
         genres: nodeInput.genres,
-        worldContext: nodeInput.worldContext || '（暂无）',
-        existingCharacters: nodeInput.characterContext || '（暂无）',
-        characters: nodeInput.characterContext || '（暂无）',
+        worldContext: nodeInput.worldContext || t('emptyContext'),
+        existingCharacters: nodeInput.characterContext || t('emptyContext'),
+        characters: nodeInput.characterContext || t('emptyContext'),
         userHint: '',
       },
       hardSystem: characterHardSystem(nodeInput),
       authorInstruction: authorRequest,
       additionalUserMessages: [
-        `【Harness 登记的世界与故事上下文】\n${nodeInput.worldContext || '（暂无）'}`,
-        `【Harness 登记的已有角色】\n${nodeInput.characterContext || '（暂无）'}`,
+        t('characterContextWorld', { text: nodeInput.worldContext || t('emptyContext') }),
+        t('characterContextCharacters', { text: nodeInput.characterContext || t('emptyContext') }),
       ],
     })
     // B20a：模板未设输出上限时不得伪造固定 6k；只有作者显式上限进入派发，
@@ -505,18 +517,18 @@ function runCharacterModel(input: CharacterCopilotInput, messages: ChatMessage[]
   const route = characterProfileModelRouteV1(input)
   const meta = { ...route, category: route.category }
   const authorize = input.authorizeModelDispatch
+  const receipt = withModelDispatchCheckV1(result, input.beforeModelDispatch)
   if (authorize) {
     const resolution = resolveRequestConfig(input.config, meta)
-    const evidence = result ?? {}
-    const upstream = evidence.beforeModelDispatch ?? input.beforeModelDispatch
+    const evidence = receipt ?? {}
+    const upstream = evidence.beforeModelDispatch
     evidence.beforeModelDispatch = async () => {
       await upstream?.()
       await authorize(resolution.config)
     }
     return chat(messages, input.config, meta, input.signal, evidence, undefined, resolution)
   }
-  return chat(messages, input.config, meta, input.signal,
-    result ?? (input.beforeModelDispatch ? { beforeModelDispatch: input.beforeModelDispatch } : undefined))
+  return chat(messages, input.config, meta, input.signal, receipt)
 }
 
 /**
@@ -539,7 +551,7 @@ export function createCharacterCopilotNode(
     assembleInput: buildCharacterCopilotPrompt,
     run: async messages => parseCharacterCandidateDraft(await runAI(messages)),
     gate: output => {
-      const issues = candidateIssues(output, input.snapshot)
+      const issues = candidateIssues(output, input.snapshot, input.instructionLocale)
       return { status: issues.length ? 'blocked' : 'pass', issues }
     },
     adopt: async output => {
@@ -559,7 +571,7 @@ export function createCharacterCopilotNode(
         || result.fkErrors.length > 0
         || result.skipped.length > 0
       ) {
-        throw new Error('角色候选未能经正式注册表新增一条完整主档。')
+        throw new SfProjectCopyError("/source_98e23d0f3b9aa4ef06ee5353", '角色候选未能经正式注册表新增一条完整主档。')
       }
       return result
     },
@@ -624,29 +636,25 @@ export function formatCharacterGenerationRequestV1(input: {
   parameterValues?: Record<string, unknown>
   systemOverride?: string | null
   userOverride?: string | null
-}): string {
-  const parts = [
-    '生成一名新角色。只创建角色候选，不修改世界观、故事核心、故事线、大纲、物品或已有角色。',
-  ]
+}, locale: LangCode = 'zh-CN'): string {
+  const t = characterUiTranslator(locale), parts = [t('generation_createBase')]
   const hint = (input.hint ?? '').trim()
-  if (hint) parts.push(`作者要求与本轮维度：${hint}`)
-  const request = parts.join('\n')
-  return request
+  if (hint) parts.push(t('generation_createHint', { hint }))
+  return parts.join('\n')
 }
 
 export function buildCharacterGenerationRequestV1(input: {
   characters: readonly Character[]
   dimensions: ReadonlySet<CharacterDimensionKey>
   hint?: string
-}) {
+}, locale: LangCode = 'zh-CN') {
   const { characters, dimensions, hint } = input
   const counts: Record<CharacterRoleWeight, number> = { main: 0, secondary: 0, npc: 0, extra: 0 }
   for (const character of characters) counts[character.roleWeight]++
-  const roster = `当前阵容：主要 ${counts.main}、次要 ${counts.secondary}、NPC ${counts.npc}、路人 ${counts.extra}`
-  const existing = characters.map(character => `${character.name}（${ROLE_WEIGHT_LABELS[character.roleWeight]} · ${ORDER_AXIS_LABELS[character.orderAxis]}${MORAL_AXIS_LABELS[character.moralAxis]}）`).join('、')
-  const labels = CHARACTER_DIMENSIONS.filter(dimension => dimensions.has(dimension.key)).map(dimension => dimension.label).join('、')
-  const scope = dimensions.size === 0 ? '' : dimensions.size < CHARACTER_DIMENSIONS.length
-    ? `本次只需设计以下维度，其余维度一律留空：${labels}`
-    : `请尽量完整设计以下全部维度（有内容才写，没有的留空，不要编造硬凑）：${labels}`
-  return formatCharacterGenerationRequestV1({ hint: [hint, roster, scope, `已有角色：${existing || '无'}`].filter(Boolean).join('\n') })
+  const t = characterUiTranslator(locale), separator = locale === 'zh-CN' ? '、' : ', '
+  const roster = t('generation_roster', Object.fromEntries(Object.entries(counts).map(([key, value]) => [key, String(value)])))
+  const existing = characters.map(character => t('generation_rosterItem', { name: character.name, axes: characterAxesSummary(locale, character) })).join(separator)
+  const labels = CHARACTER_DIMENSIONS.filter(dimension => dimensions.has(dimension.key)).map(dimension => characterDimensionLabel(locale, dimension.key)).join(separator)
+  const scope = dimensions.size === 0 ? '' : t(dimensions.size < CHARACTER_DIMENSIONS.length ? 'generation_partialDimensions' : 'generation_allDimensions', { labels })
+  return formatCharacterGenerationRequestV1({ hint: [hint, roster, scope, t('generation_existing', { characters: existing || t('generation_none') })].filter(Boolean).join('\n') }, locale)
 }

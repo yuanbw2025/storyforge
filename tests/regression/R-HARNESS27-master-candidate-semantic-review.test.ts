@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { describe, expect, it } from 'vitest'
 import type { AssembleContextResult } from '../../src/lib/registry/types'
 import { createAgentSkillExecutionBindingV1 } from '../../src/lib/agent/execution-binding'
@@ -19,12 +20,11 @@ function assembled(): AssembleContextResult {
   return {
     text: '盐城每夜退潮。居民从未知道海神真名。',
     segments: [{
-      key: 'worldview',
+      layer: 'L0',
       label: '世界观',
       content: '盐城每夜退潮。居民从未知道海神真名。',
       tokens: 18,
-      priority: 100,
-      required: true,
+      trimmable: false,
     }],
     included: ['worldview'],
     omitted: ['powerSystem'],
@@ -113,6 +113,31 @@ describe('R-HARNESS27 · fan-out 叶子证据型语义终验协议', () => {
         reasonCodes: ['explicit-single-domain'],
       },
     })).toThrow('不是主计划可直接执行的生成 Skill')
+  })
+
+  it('localizes the review instructions, including the empty source case, without translating supplied text or wire keys', async () => {
+    const request = 'Una luz {p0} 海'
+    const candidate = 'Una puerta\n{p1} 城'
+    const headers = new Set<string>()
+    try {
+      for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+        await changeLanguage(locale)
+        const [system, user] = buildMasterCandidateSemanticReviewPromptV1({
+          domain: 'inspiration', authorRequest: request, candidateText: candidate,
+          assembled: { ...assembled(), included: [], segments: [], text: '' },
+        })
+        headers.add(system.content.split('\n')[0])
+        expect(system.content).not.toMatch(/\p{Script=Han}|\/source_/u)
+        expect(system.content).toContain('seed-drift')
+        const schema = JSON.parse(system.content.split('\n').find(line => line.startsWith('{"verdict"'))!)
+        expect(schema.findings[0]).toHaveProperty('candidateQuote')
+        expect(schema.findings[0].severity).toBe('blocking|warning|uncertain')
+        expect(user.content).toContain(request)
+        expect(user.content).toContain(candidate)
+        expect(user.content.replace(request, '').replace(candidate, '')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      }
+      expect(headers.size).toBe(5)
+    } finally { setLang('zh-CN') }
   })
 
   it('按领域 Skill 形成独立 review Prompt，不把 reviewer 变成续写入口', () => {

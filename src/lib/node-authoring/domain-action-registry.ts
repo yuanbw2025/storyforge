@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AuthoringNodeTemplate } from './contracts'
 
 export type AuthoringDomainActionIdV1 =
@@ -160,6 +161,6 @@ export function assertOfficialAuthoringGraphUsesFormalActionsV1(input: {
     if (binding?.mode === 'experimental-draft') gaps.push(`${node.templateId}:experimental-draft`)
   }
   if (gaps.length) {
-    throw new Error(`[node-same-source] 官方模板 ${input.templateId} 含未同源节点:${gaps.join('、')}`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_4bab63fb575d56766262efa8", `[node-same-source] 官方模板 ${sfErrorP0} 含未同源节点:${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(input.templateId)}`, `${(gaps.join('、'))}`)
   }
 }

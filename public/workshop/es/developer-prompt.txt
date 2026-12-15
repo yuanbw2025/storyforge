@@ -1,0 +1,20 @@
+Usa el kit de desarrollo storyforge-plugin-author que te he proporcionado para crear un complemento independiente para StoryForge. Explica el resultado en mi idioma.
+
+Mis requisitos (completa los datos):
+- Problema que quiero resolver e interfaz que me gustaría ver:
+- Alcance: una obra concreta, un mundo concreto o por decidir con tu ayuda
+- Qué debe ocurrir cuando el usuario haga clic:
+- Datos que se deben guardar:
+- Si hace falta IA, un sitio web externo o un programa local:
+- Resultado concreto que daría por terminado el trabajo:
+- Mi versión de StoryForge, mi sistema operativo y mi entorno de desarrollo actual (si hay dudas, compruébalo primero):
+
+Lee primero SKILL.md, developer-kit.json y las referencias, guías y ejemplos pertinentes del paquete de documentación, y comprueba las versiones de destino de StoryForge y del SDK. Si no está disponible el paquete, pídeme antes que lo facilite o que localice el repositorio de StoryForge correspondiente. No adivines las interfaces de memoria.
+
+Primero, dime qué requisitos ya admiten las interfaces públicas y cuáles requieren modificar o añadir interfaces. Desarrolla el complemento en un directorio independiente, sin modificar directamente el código privado de StoryForge. Para los detalles de las interfaces, sigue los tipos, los validadores de declaraciones y las convenciones técnicas de la versión correspondiente.
+
+Ejecutar create, check y pack. En una obra de prueba independiente, verificar el funcionamiento, el guardado, la recarga, la desactivación, la desinstalación seguida de la reinstalación, y la copia de seguridad y su restauración. Si intervienen actualizaciones, dependencias, IA o acceso a la red, verificar también los flujos correspondientes. Conservar la obra original y los cambios existentes; no borrar los datos del navegador para resolver problemas. Marcar explícitamente como no verificado todo lo que no se pueda comprobar y mantener los resultados simulados separados de los obtenidos con modelos y servicios reales. (create/check/pack)
+
+En la entrega final, incluye el paquete de instalación .sfplugin y su suma de comprobación SHA-256, el código fuente, las instrucciones de uso, las dependencias de versión, la información sobre costes y requisitos de red, y una lista de lo que se ha verificado y lo que no. Mi autorización solo cubre el desarrollo y la verificación en local. Si hace falta una publicación pública, prepara primero la ficha del catálogo y los materiales de publicación. Antes de publicar, espera a que indique explícitamente el canal y dé mi autorización.
+
+Sigue el archivo SKILL.md de storyforge-plugin-author incluido y ajústate a los tipos de la API y al validador del anfitrión. Crea un paquete independiente que cumpla los requisitos anteriores. Verifícalo con datos de prueba aislados; nunca inventes API ni afirmes que se han superado pruebas que no se han ejecutado. Entrega el paquete instalable, el resumen criptográfico, el código fuente, las instrucciones y resultados de aceptación que reflejen lo que realmente se verificó. Prepara los materiales de publicación, pero no publiques nada sin una indicación explícita por mi parte.

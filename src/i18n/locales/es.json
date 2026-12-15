@@ -1,0 +1,186 @@
+{
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "confirm": "Confirmar",
+    "edit": "Editar",
+    "add": "Añadir",
+    "close": "Cerrar",
+    "loading": "Cargando…",
+    "generating": "Generando…",
+    "generate": "Generar",
+    "export": "Exportar",
+    "import": "Importar",
+    "search": "Buscar",
+    "retry": "Reintentar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "deleteConfirm": "Esta acción no se puede deshacer. ¿Eliminar de todos modos?",
+    "panelLoading": "Cargando el panel…",
+    "back": "Volver",
+    "next": "Siguiente",
+    "showDetails": "Mostrar detalles",
+    "hideDetails": "Ocultar detalles",
+    "unavailable": "Este contenido no está disponible temporalmente. Vuelve a intentarlo.",
+    "itemCount": {
+      "$plural": {
+        "one": "{count} elemento",
+        "other": "{count} elementos"
+      }
+    },
+    "wordCount": {
+      "$plural": {
+        "one": "{count} palabra",
+        "other": "{count} palabras"
+      }
+    },
+    "characterCount": {
+      "$plural": {
+        "one": "{count} carácter",
+        "other": "{count} caracteres"
+      }
+    },
+    "labeledDescription": "{label}: {description}",
+    "factReference": "{p0} · {p1}: {p2}"
+  },
+  "nav": {
+    "info": "Información de la obra",
+    "worldview": "Ambientación",
+    "characters": "Personajes",
+    "outline": "Esquema",
+    "chapters": "Capítulos",
+    "settings": "Ajustes",
+    "home": "Inicio",
+    "worldEngine": "Motor de mundos",
+    "longform": "Narrativa larga",
+    "shortform": "Narrativa breve",
+    "screenplay": "Guion",
+    "comic": "Cómic",
+    "motionDrama": "Materiales para cómics animados",
+    "ttrpg": "Juego de rol de mesa",
+    "characterChat": "Chat con personajes",
+    "aiTown": "Ciudad IA",
+    "textAdventure": "Aventura textual",
+    "avg": "Novela visual",
+    "openWorld": "Mundo abierto textual",
+    "community": "Comunidad",
+    "workshop": "Taller",
+    "nodes": "Creación por nodos",
+    "productNavigation": "Navegación de productos",
+    "pageMenu": "Menú de páginas",
+    "pageNavigation": "Navegación de {title}",
+    "returnHome": "Volver al inicio",
+    "closePageMenu": "Cerrar el menú de la página",
+    "brandTagline": "La forja de historias"
+  },
+  "language": {
+    "heading": "Idioma",
+    "description": "La interfaz, las instrucciones integradas y las tareas nuevas usan el idioma seleccionado.",
+    "select": "Idioma de la aplicación",
+    "preview": "Vista previa de idiomas",
+    "previewNotice": "Esta vista previa de desarrollo aún no incluye todas las pantallas e instrucciones de generación.",
+    "changing": "Cambiando el idioma…",
+    "changeFailed": "No se pudo cambiar el idioma. Se ha conservado la selección actual."
+  },
+  "startup": {
+    "title": "StoryForge no pudo iniciarse",
+    "blocked": "La aplicación no terminó de iniciarse. Revisa la información de diagnóstico y vuelve a intentarlo.",
+    "diagnostics": "Información de diagnóstico original",
+    "reload": "Volver a cargar"
+  },
+  "settings": {
+    "other": "Otros",
+    "examples": "Biblioteca de ejemplos",
+    "examplesDescription": "Lee las obras y los paquetes de preproducción integrados o crea una copia de prueba independiente y una partida guardada.",
+    "browseExamples": "Ver ejemplos",
+    "returnOpenWorld": "Volver a la creación del mundo abierto"
+  },
+  "terms": {
+    "workspace": "Espacio de trabajo",
+    "work": "Obra",
+    "world": "Mundo",
+    "candidate": "Propuesta",
+    "adopt": "Adoptar",
+    "seal": "Sellar",
+    "release": "Versión publicada",
+    "source": "Fuente",
+    "memory": "Memoria"
+  },
+  "promptLibrary": {
+    "identityConflict": "No se ha podido identificar con certeza una plantilla integrada. Se han conservado los datos originales. Recarga la página y revisa las plantillas.",
+    "concurrentChange": "La plantilla se ha modificado en otro editor. No se ha sobrescrito ningún dato. Recarga la página.",
+    "upgradeHistory": "{name} (antes de la actualización)",
+    "authorVersion": "{name} (versión del autor conservada)",
+    "loading": "Cargando la biblioteca de prompts…",
+    "initializationFailed": "No se ha podido cargar la biblioteca de prompts. Se han conservado las plantillas existentes. Vuelve a intentarlo antes de iniciar la generación.",
+    "translationUnavailable": "Esta plantilla integrada aún no tiene una versión completa en el idioma seleccionado ({id}). No se ha enviado ninguna solicitud de generación; se conserva la plantilla original.",
+    "translationUnavailableName": "Versión de idioma no disponible · {id}",
+    "translationLoadFailed": "No se han podido cargar o verificar las plantillas integradas de este idioma. Vuelve a intentarlo; se conservan los originales.",
+    "copyName": "{name} (copia)",
+    "frozenLocaleInvalid": "El idioma de la plantilla guardado en este nodo no es válido. Se conserva la versión original; vuelve a seleccionar la plantilla antes de ejecutar la tarea.",
+    "deleted": "La plantilla se eliminó. Se conservan las ediciones; guárdalas como una plantilla nueva.",
+    "moduleChangedSave": "El módulo cambió en otro lugar. Se conservan las ediciones; vuelve a seleccionar la plantilla y revísala.",
+    "moduleChangedActivate": "El módulo cambió en otro lugar. No se realizó la activación; revisa primero el módulo actual.",
+    "notFound": "No se encontró la plantilla {id}.",
+    "missingModule": "No se encontró una plantilla para el módulo: {module}.",
+    "parameterLabelsInvalid": "Las etiquetas de las opciones del parámetro «{key}» están incompletas o no coinciden con sus valores. Corrígelas antes de generar."
+  },
+  "promptBinding": {
+    "selectKnown": "Selecciona la información confirmada relacionada con «{label}» del contexto compartido del proyecto que aparece a continuación.",
+    "upstreamTitle": "[Resultados de los nodos anteriores del flujo]",
+    "authorInputTitle": "[Aportaciones o correcciones del autor]",
+    "projectContextIntro": "StoryForge ha reunido el siguiente material del proyecto actual. Cada elemento aparece una sola vez; el texto de las variables de la plantilla solo indica en qué información centrarse.",
+    "supplementTitle": "[Instrucciones adicionales para esta tarea]",
+    "sourceNodeTitle": "[Del nodo: {label}]",
+    "routedNodeTitle": "[Del nodo: {label} → {variable}]",
+    "requiredVariables": "Rellena los campos obligatorios: {fields}",
+    "requiredScopes": "Antes de usar esta plantilla, selecciona: {scopes}.",
+    "nodeMissing": "Esta plantilla aún necesita datos o enlaces: {fields}",
+    "invalidTemplate": "Selecciona una plantilla válida. Este nodo no tiene una versión guardada que pueda restaurarse.",
+    "scopes": {
+      "project": "espacio de trabajo",
+      "work": "obra",
+      "world": "mundo",
+      "outline": "esquema",
+      "chapter": "capítulo"
+    }
+  },
+  "promptExamples": {
+    "heading": "[Ejemplos de referencia]",
+    "positiveIntro": "Toma como referencia el siguiente estilo (estos resultados fueron aprobados por el autor):",
+    "positiveTitle": "[Ejemplo positivo {number}]",
+    "negativeIntro": "Evita el siguiente estilo (el autor considera inadecuados estos resultados):",
+    "negativeTitle": "[Ejemplo negativo {number}]"
+  },
+  "promptPreview": {
+    "fieldOriginal": "(Texto original de ejemplo del campo actual)",
+    "bindingExample": "(Ejemplo: {label})"
+  },
+  "dialog": {
+    "confirm": "Confirmar",
+    "acknowledge": "Entendido"
+  },
+  "workflowLibrary": {
+    "loading": "Inicializando la biblioteca de flujos…",
+    "identityConflict": "No se pueden identificar de forma única algunos flujos integrados. Se conservan los originales. Revisa las identidades duplicadas y reinténtalo.",
+    "initializationFailed": "No terminó la inicialización de los flujos. Se conservan los originales. Reinténtalo.",
+    "translationUnavailable": "El flujo integrado {id} no está disponible en este idioma. La operación se detuvo.",
+    "translationUnavailableName": "Traducción del flujo no disponible ({id})",
+    "translationLoadFailed": "No se pudieron cargar o verificar las traducciones de los flujos. Reinténtalo.",
+    "notFound": "No se encontró el flujo {id}."
+  },
+  "selectionEdit": {
+    "polishInstruction": "Mejora el estilo para que la expresión sea más precisa y vívida, conservando los hechos y el significado original.",
+    "previewPolishInstruction": "Mejora el estilo para que la expresión sea más vívida.",
+    "objectiveEdit": "Aplicar {action} a la selección congelada del capítulo actual; sustituir ese intervalo exacto tras la confirmación del autor.",
+    "objectiveCheck": "Revisar la selección congelada del capítulo actual y producir un informe de solo lectura.",
+    "actions": {
+      "polish": "Pulir",
+      "expand": "Ampliar",
+      "condense": "Acortar",
+      "rewrite": "Reescribir",
+      "check": "Revisar"
+    }
+  }
+}

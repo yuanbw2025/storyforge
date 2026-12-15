@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ContextGatewayExecutionV1 } from '../context-gateway/execution'
 import { hashCanonicalValue } from '../agent/run/hash'
 
@@ -65,15 +66,15 @@ export interface LongFormScaleGateArtifactV1 {
 
 function assertInput(input: LongFormScaleGateInputV1): void {
   if (!input.fixtureId.trim() || !/^[a-f0-9]{64}$/.test(input.fixtureSetHash)) {
-    throw new Error('长篇规模门 fixture 身份不合法。')
+    throw new SfProjectCopyError("/source_ad31f6432e4cb745c1d2eebc", '长篇规模门 fixture 身份不合法。')
   }
   if (!LONG_FORM_SCALE_TIERS_V1.includes(input.tierCharacters)) {
-    throw new Error('长篇规模门只接受冻结的 10万/30万/100万字符档位。')
+    throw new SfProjectCopyError("/source_4603c0b8a54e4dd1db7cfa5c", '长篇规模门只接受冻结的 10万/30万/100万字符档位。')
   }
   if (!Number.isSafeInteger(input.manuscriptCharacters) || input.manuscriptCharacters < 0
     || !Number.isSafeInteger(input.chapterCount) || input.chapterCount < 1
     || !Number.isFinite(input.assemblyDurationMs) || input.assemblyDurationMs < 0) {
-    throw new Error('长篇规模门测量值不合法。')
+    throw new SfProjectCopyError("/source_cc56d9d335f92a2ebbe41599", '长篇规模门测量值不合法。')
   }
   if (!input.requiredEvidence.length
     || new Set(input.requiredEvidence.map(item => item.id)).size !== input.requiredEvidence.length
@@ -81,9 +82,9 @@ function assertInput(input: LongFormScaleGateInputV1): void {
       !item.id.trim() || !item.table.trim() || !Number.isSafeInteger(item.recordId)
       || item.recordId < 1 || !item.expectedText
     ))) {
-    throw new Error('长篇规模门必须声明互异且可回链的证据义务。')
+    throw new SfProjectCopyError("/source_a799463730ab00176d7e509e", '长篇规模门必须声明互异且可回链的证据义务。')
   }
-  if (input.forbiddenText.some(item => !item)) throw new Error('禁止泄漏标记不能为空。')
+  if (input.forbiddenText.some(item => !item)) throw new SfProjectCopyError("/source_9dbd54267bd9c708620674cb", '禁止泄漏标记不能为空。')
 }
 
 function passed(id: string, detail: string): LongFormScaleGateCheckV1 {

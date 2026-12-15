@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductProductionBriefV3 } from '../types'
 import type { ResolvedProductMediaCapabilityV1 } from '../product-production/media-transport'
 import { detectProductImageDimensionsV1, type MediaProviderTransportV1, type MediaTransportResponseV1 } from '../product-production/media-adapters'
@@ -58,7 +59,7 @@ export async function avgImageResponseEvidenceV1(response: MediaTransportRespons
       try { assertExactRunArtifactBodySafeV1({ artifactKind: 'raw-response', body: JSON.parse(rawText) }) }
       catch (error) {
         if (!(error instanceof SyntaxError)) throw error
-        if (/["']?(?:authorization|proxy-authorization|cookie|set-cookie|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret)["']?\s*[:=]/i.test(rawText)) throw new Error('unsafe response fields')
+        if (/["']?(?:authorization|proxy-authorization|cookie|set-cookie|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret)["']?\s*[:=]/i.test(rawText)) throw new SfProjectCopyError("/source_967179c958254baeba0762da", 'unsafe response fields')
       }
     }
   } catch { omitted = 'policy' }
@@ -82,10 +83,10 @@ export async function executeAvgMediaImageTaskV2(input: ProductProductionTaskExe
     mediaCalls, costUsd: !mediaCalls ? 0 : typeof response?.costUsd === 'number' && Number.isFinite(response.costUsd) && response.costUsd >= 0 ? response.costUsd : null,
     durationMs: Date.now() - started, storageBytes })
   try {
-    if (!avgMediaProductionEnabledV2()) throw new Error('[avg-media] 实验性图片生产未启用，未发送请求')
+    if (!avgMediaProductionEnabledV2()) throw new SfProjectCopyError("/source_7782debd400c5155d50a1367", '[avg-media] 实验性图片生产未启用，未发送请求')
     const version=options.brief.avgVisualPlanning?.version
-    if (version && !(version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4())) throw new Error('[avg-visual-image] 当前版本图片消费尚未开放，未发送请求')
-    if (options.brief.avgAssembly?.version === 3 && !avgVoiceProductionEnabledV3()) throw new Error('[avg-media] 联合图音生产尚未开放，未发送请求')
+    if (version && !(version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4())) throw new SfProjectCopyError("/source_e0c5a7fd65cbfeed1f45d32a", '[avg-visual-image] 当前版本图片消费尚未开放，未发送请求')
+    if (options.brief.avgAssembly?.version === 3 && !avgVoiceProductionEnabledV3()) throw new SfProjectCopyError("/source_17cb3fbbffc71093b2e2d812", '[avg-media] 联合图音生产尚未开放，未发送请求')
     const brief = options.brief
     const readExecutionSources=version===5?readAvgVisualPlanningExecutionSourcesV5:readAvgVisualPlanningExecutionSourcesV4
     const readCompiled=version===5?readAvgCompiledImageDefinitionV5:readAvgCompiledImageDefinitionV4
@@ -99,17 +100,17 @@ export async function executeAvgMediaImageTaskV2(input: ProductProductionTaskExe
       || input.task.skillId !== (compiled ? version===5?AVG_COMPILED_IMAGE_SKILL_V5:AVG_COMPILED_IMAGE_SKILL_V4 : brief.avgAssembly?.version === 3 ? 'avg.media-request.v1' : 'product-production.media-request.v1') || input.attempt !== 1 || input.task.maxAttempts !== 1
       || input.task.outputArtifactKeys.length !== 1 || input.task.outputArtifactKeys[0] !== avgRawMediaArtifactKeyV1(r.requirementKey)
       || input.task.budgetReservation.mediaCalls !== 1 || input.task.budgetReservation.modelCalls !== 0 || !input.contextText.trim()) {
-      throw new Error('[avg-media] 图片任务不属于准确的冻结 Harness/Skill/单次调用域')
+      throw new SfProjectCopyError("/source_fe468320795c84463aabe99a", '[avg-media] 图片任务不属于准确的冻结 Harness/Skill/单次调用域')
     }
     const source = compiled ? async () => {
       const current = await readExecutionSources(input, brief)
       const fresh = await readCompiled({ scope: input.scope, buildId: input.buildId,
         expectedBuildRevision: current.build.stateRevision, controlEpoch: input.controlEpoch, expectedBrief: brief })
-      if (canonicalProductProductionJsonV2(fresh.definition.compilation) !== canonicalProductProductionJsonV2(compiled.definition.compilation)) throw new Error('[avg-visual-image] 当前编译需求已变化')
+      if (canonicalProductProductionJsonV2(fresh.definition.compilation) !== canonicalProductProductionJsonV2(compiled.definition.compilation)) throw new SfProjectCopyError("/source_de60d45b244eb005a96ef910", '[avg-visual-image] 当前编译需求已变化')
       return fresh.source
     } : () => readAvgImageTaskSourcesV2(input,brief)
     const accepted = await source()
-    if (capability.capabilityHash !== await hashProductProductionValueV2(avgImageReferenceCapabilityV2(assembly.imageBinding.adapterId))) throw new Error('[avg-media] 图片能力快照已变化，请重新准备批次')
+    if (capability.capabilityHash !== await hashProductProductionValueV2(avgImageReferenceCapabilityV2(assembly.imageBinding.adapterId))) throw new SfProjectCopyError("/source_2506d2c1bcf5795edc2cd883", '[avg-media] 图片能力快照已变化，请重新准备批次')
     const resolved = options.mediaCapabilities.get(AVG_IMAGE_CAPABILITY_REQUIREMENT_KEY_V1)
     const binding = input.capabilityBindings.find(b => b.requirementKey === capability.requirementKey)
     if (!resolved || !binding || input.capabilityBindings.length !== 1 || binding.adapterId !== assembly.imageBinding.adapterId
@@ -117,14 +118,14 @@ export async function executeAvgMediaImageTaskV2(input: ProductProductionTaskExe
       || resolved.binding.requirementKey !== binding.requirementKey || resolved.receipt.capabilityHash !== resolved.binding.bindingHash
       || resolved.receipt.requirementKey !== binding.requirementKey || resolved.transport.executionLocation !== 'browser-direct'
       || resolved.transport.rawResponseEvidence !== 'utf8-text-v1') {
-      throw new Error('[avg-media] 图片执行能力与冻结绑定不一致')
+      throw new SfProjectCopyError("/source_1b1de3357d560f38e49a2a35", '[avg-media] 图片执行能力与冻结绑定不一致')
     }
     if (!options.imageEndpointRouteHash || options.imageEndpointRouteHash !== assembly.imageBinding.endpointRouteHash
       || binding.bindingHash !== assembly.imageBinding.bindingHash || binding.bindingHash !== await avgImageRouteBindingHashV2({
         requirementKey: binding.requirementKey, adapterId: binding.adapterId, baseCapabilityHash: resolved.binding.bindingHash, endpointRouteHash: options.imageEndpointRouteHash })) {
-      throw new Error('[avg-media] 图片配置路由已变化，请重新准备并确认制作方案')
+      throw new SfProjectCopyError("/source_36935a452d70fd958a15728f", '[avg-media] 图片配置路由已变化，请重新准备并确认制作方案')
     }
-    const fields={capability,qualityProfile:brief.qualityProfile,requirementKey:r.requirementKey,idempotencyKey:input.idempotencyKey}
+    const fields={capability,instructions:compiled?.definition.instructions,qualityProfile:brief.qualityProfile,requirementKey:r.requirementKey,idempotencyKey:input.idempotencyKey}
     const frozen = compiled ? compiled.definition.version===5
       ?await prepareAvgRawImageRequestFromBatchV2({...fields,batch:compiled.definition.mediaBatch,adapterId:compiled.definition.imageBinding.adapterId})
       :await prepareAvgRawImageRequestFromBatchV1({...fields,batch:compiled.definition.mediaBatch,adapterId:compiled.definition.imageBinding.adapterId})
@@ -137,15 +138,15 @@ export async function executeAvgMediaImageTaskV2(input: ProductProductionTaskExe
       :await createAvgDraftReferenceAdapterV1({scope:input.scope,frozen,inspectReference})
     const estimate = await adapter.estimate(request)
     if (capability.maximumRequestCost !== null && (estimate.estimatedCostUsd === null || estimate.estimatedCostUsd > capability.maximumRequestCost)
-      || brief.productionBudget.maximumCostUsd !== null && estimate.estimatedCostUsd === null) throw new Error('[avg-media] 无法核实当前账号费用，不能执行现金硬上限请求')
+      || brief.productionBudget.maximumCostUsd !== null && estimate.estimatedCostUsd === null) throw new SfProjectCopyError("/source_2f3c90d1a5a9ce214c58898c", '[avg-media] 无法核实当前账号费用，不能执行现金硬上限请求')
     const available = await navigator.storage?.estimate?.()
     if (available?.quota !== undefined && available.usage !== undefined && available.quota - available.usage < input.task.budgetReservation.storageBytes) {
-      throw new Error('[avg-media] 浏览器剩余存储不足以保存本次原图和回执，请释放空间后再开始')
+      throw new SfProjectCopyError("/source_8a1357ec5f8b92cb42034faf", '[avg-media] 浏览器剩余存储不足以保存本次原图和回执，请释放空间后再开始')
     }
     let dispatches = 0, responseRecorded = false, responseEvidenceHash = ''
     const transport: MediaProviderTransportV1 = { executionLocation: resolved.transport.executionLocation,
       request: async (value, signal) => {
-        if (dispatches++ > 0) throw new Error('[avg-media] 单图任务不允许第二次发送')
+        if (dispatches++ > 0) throw new SfProjectCopyError("/source_06e9d8074e1c1439bdc78cbe", '[avg-media] 单图任务不允许第二次发送')
         const received = await resolved.transport.request(value, signal, async raw => {
           const evidence = await avgImageResponseEvidenceV1({ status: raw.status, contentType: raw.contentType, providerRequestId: raw.providerRequestId,
             usage: null, costUsd: null, body: null, json: null }, raw.text)
@@ -155,17 +156,17 @@ export async function executeAvgMediaImageTaskV2(input: ProductProductionTaskExe
           responseRecorded = true
         })
         response = received
-        if (!responseRecorded) throw new Error('[avg-media] 图片传输缺少解析前原始回执')
+        if (!responseRecorded) throw new SfProjectCopyError("/source_74a0bf2ca86ed2dff0c9a392", '[avg-media] 图片传输缺少解析前原始回执')
         return received
       },
       ...(resolved.transport.fetchExternalAsset ? { fetchExternalAsset: resolved.transport.fetchExternalAsset.bind(resolved.transport) } : {}),
     }
     const candidates = await adapter.generate(request, transport, input.signal)
-    if (candidates.length !== 1) throw new Error('[avg-media] 单图任务收到非单一候选')
+    if (candidates.length !== 1) throw new SfProjectCopyError("/source_49b20dc7f3138721981976bc", '[avg-media] 单图任务收到非单一候选')
     const candidate = await adapter.parseAndVerify(candidates[0])
-    if (candidate.byteSize > 32 * 1024 * 1024) throw new Error('[avg-media] 原图超过当前单图字节上限')
+    if (candidate.byteSize > 32 * 1024 * 1024) throw new SfProjectCopyError("/source_149698baed721bd2fc489116", '[avg-media] 原图超过当前单图字节上限')
     const dimensions = detectProductImageDimensionsV1(candidate.data)
-    if (!dimensions) throw new Error('[avg-media] 原图尺寸头无效；原始回执已保留')
+    if (!dimensions) throw new SfProjectCopyError("/source_ec1ffd66cf22f6ee8f72e32f", '[avg-media] 原图尺寸头无效；原始回执已保留')
     if (input.signal.aborted) throw new ProductProductionResultUnknownErrorV1()
     await source()
     if(frozen.version===1)await validateAvgGeneratedReferencesV1(input.scope, frozen.references, r.family)
@@ -181,7 +182,7 @@ export async function executeAvgMediaImageTaskV2(input: ProductProductionTaskExe
       const requirement=compiled.definition.mediaBatch.requirements.find(v=>v.requirementKey===r.requirementKey)!
       payload={...rawBody,version:2,requirement,request:frozen}
     }else if(frozen.version===1)payload={...rawBody,version:1,requirement:parseAvgVisualProductionRequirementV1(r),request:frozen}
-    else throw new Error('[avg-media] 真实编译需求与原图版本不一致')
+    else throw new SfProjectCopyError("/source_7ec79fb0a07dc7a2828d96e3", '[avg-media] 真实编译需求与原图版本不一致')
     const artifact = { artifactKey: avgRawMediaArtifactKeyV1(r.requirementKey), requirementKey: capability.requirementKey, kind: 'image' as const, mediaKind: r.mediaKind,
       payload, metadata: asset, rights: candidate.rights, contentHash: blob.contentHash, blobObjectId: blob.id!, mimeType: blob.mimeType, byteSize: blob.byteSize,
       quality: { received: true, rawResponseRecorded: responseRecorded, responseEvidenceHash, headerVerified: true, contentHashVerified: true, decoderVerified: false,

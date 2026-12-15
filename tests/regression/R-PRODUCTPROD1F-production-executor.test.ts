@@ -1,3 +1,6 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { readTextAdventureDialogueInputsV1, readTextAdventurePlaytestInputsV1, readTextAdventureQualityInputsV1, readTextAdventureSceneScriptInputsV1 } from '../../src/lib/product-production/context'
+import { productProductionText } from '../../src/i18n/product-production'
 import { textRevisionRecoveryPreservesVisualContractV1, verifiedTextRevisionVisualCarryTaskKeysV1 } from '../../src/lib/product-production/text-content-revision-authority'
 import { installReferenceExtensionRules } from '../helpers/extension-rule-pack'
 import { disablePackage, uninstallPackage } from '../../src/lib/extensions/store'
@@ -91,6 +94,7 @@ import {
 import { analyzeTextAdventureRouteQualityV1 } from '../../src/lib/adventure/quality-analysis'
 import {
   compileTextAdventureModuleV2,
+  compileTextAdventureInteractionV1,
   type TextAdventureProductionCompilerInputV1,
   conciseTextAdventureActionLabelV1,
   textAdventureDecisionEchoPresentationV1,
@@ -266,11 +270,12 @@ function decodeVisionPreflightQuadrants(data: ArrayBuffer): string[] {
   })
 }
 
-async function fixture(qualityProfile: 'prototype' | 'commercial-candidate' = 'prototype') {
+async function fixture(qualityProfile: 'prototype' | 'commercial-candidate' = 'prototype', locale?: Parameters<typeof draftProductProductionBriefV3>[0]['locale']) {
   const owned = await seedCurrentProductWorld('formal-executor')
   const release = owned.release
   const suggestions = await suggestProductStartingPoints({ scope: owned.scope, worldReleaseId: release.id! })
   const brief = await draftProductProductionBriefV3({
+    ...(locale ? { locale } : {}),
     scope: owned.scope, worldReleaseId: release.id!, suggestionKey: suggestions.suggestions[0].suggestionKey,
     productType: 'avg', qualityProfile, scale: 'scene', visualLevel: 'key-scenes', audioLevel: 'music-sfx',
     requiredFacts: ['冻结世界事实保持一致'], forbiddenChanges: ['不得写回世界正式表'],
@@ -300,6 +305,7 @@ async function fixture(qualityProfile: 'prototype' | 'commercial-candidate' = 'p
 }
 
 async function fixtureForProduct(productType: ProductionProductKindV1, options?: {
+  locale?: Parameters<typeof draftProductProductionBriefV3>[0]['locale']
   pluginRules?: boolean
   scale?: 'scene' | 'short-arc' | 'chapter'
   visualLevel?: 'none' | 'key-scenes'
@@ -321,6 +327,7 @@ async function fixtureForProduct(productType: ProductionProductKindV1, options?:
   const suggestions = await suggestProductStartingPoints({ scope: owned.scope, worldReleaseId: release.id! })
   const chatCatalog = productType === 'character-interaction' ? await loadProductProductionConsultationSourceV2({scope:owned.scope,worldReleaseId:release.id!}) : null
   const brief = await draftProductProductionBriefV3({
+    ...(options?.locale ? { locale: options.locale } : {}),
     scope: owned.scope, worldReleaseId: release.id!, suggestionKey: suggestions.suggestions[0].suggestionKey,
     productType, qualityProfile: options?.qualityProfile ?? 'prototype', scale: options?.scale ?? 'scene',
     visualLevel: options?.visualLevel ?? (productType === 'text-adventure' ? 'key-scenes' : 'none'), audioLevel: 'none',
@@ -1685,12 +1692,13 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     )).toBe('取得：观潮台：停摆的测潮钟与三枚碎镜 · 贴近观潮台的裂纹镜片…')
   })
 
-  it('决定回响在审查投影与运行编译之间复用同一份玩家可见文案', () => {
-    const echo = textAdventureDecisionEchoPresentationV1({
+  it('决定回响在审查投影与运行编译之间复用同一份玩家可见文案', async () => {
+    const input = {
       decisionPrompt: '是否公开失踪者名单', optionLabel: '先保护仍在岛上的家属',
       optionCost: '你暂时失去公开证词的机会', sceneTitle: '回声议事厅',
       sceneConflict: '守灯人要求你解释为何隐去名单',
-    })
+    }
+    const original = JSON.stringify(input), echo = textAdventureDecisionEchoPresentationV1(input)
     expect(echo).toEqual(expect.objectContaining({
       label: '回响：先保护仍在岛上的家属',
       description: '此前的决定正在改变「回声议事厅」的局面。',
@@ -1698,6 +1706,21 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     }))
     expect(echo.successText).toContain('你先前面对“是否公开失踪者名单”')
     expect(echo.successText).toContain('眼前的冲突“守灯人要求你解释为何隐去名单”')
+    await prepareProjectCopyLocale('en')
+    const native = textAdventureDecisionEchoPresentationV1({ ...input, locale: 'en' })
+    expect(native.label).toContain(input.optionLabel)
+    expect(native.label.replace(input.optionLabel, '')).not.toMatch(/\p{Script=Han}/u)
+    expect(native.failureText).not.toMatch(/\p{Script=Han}/u)
+    expect(native.unavailableText).not.toMatch(/\p{Script=Han}/u)
+    let frame = native.successText
+    for (const value of Object.values(input)) {
+      expect(native.successText).toContain(value)
+      frame = frame.replace(value, '')
+    }
+    expect(frame).not.toMatch(/\p{Script=Han}/u)
+    const authoredText = 'Author 原回响 {keep} / texte libre 😀'
+    expect(textAdventureDecisionEchoPresentationV1({ ...input, locale: 'en', authoredText }).successText).toBe(authoredText)
+    expect(JSON.stringify(input)).toBe(original)
   })
 
   it('失踪导师场景返修只画主角，并把导师限制为遗留物表达', () => {
@@ -3459,8 +3482,9 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
   })
 
   it('商业文字冒险先编译独立视觉圣经，未确认角色锚点时绝不允许开始出图', async () => {
+    await prepareProjectCopyLocale('en')
     const owned = await fixtureForProduct('text-adventure', {
-      scale: 'short-arc', visualLevel: 'key-scenes', qualityProfile: 'commercial-candidate',
+      scale: 'short-arc', visualLevel: 'key-scenes', qualityProfile: 'commercial-candidate', locale: 'en',
     })
     const briefHash = await hashProductProductionValueV2(owned.brief)
     const plan = await createProductProductionPlanV3({ buildNumber: 1, briefHash, brief: owned.brief })
@@ -3525,6 +3549,8 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     let acceptedQuadrants: string[] = []
     const observedImages: Array<{ artifactKey: string; contentHash: string; byteLength: number }> = []
     const runVision: ProductionVisionRunnerV1 = async request => {
+      expect(request.instructionLocale).toBe('en')
+      expect(request.system).not.toMatch(/\p{Script=Han}/u)
       expect(request.images).toHaveLength(1)
       const decodedQuadrants = decodeVisionPreflightQuadrants(request.images[0].data)
       expect(request.images[0].contentHash).toBe(await sha256MediaData(request.images[0].data))
@@ -3583,8 +3609,8 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     expect(playerVisualAnchor.hardConstraints).not.toContain('只属于玩家立绘的测试姿势')
     expect(playerVisualAnchor.hardConstraints).not.toContain('只属于第一位 NPC 的测试道具')
     expect(playerVisualAnchor.hardConstraints).toEqual(expect.arrayContaining([
-      expect.stringContaining('角色身份：'),
-      expect.stringContaining('视觉锚点：'),
+      expect.stringContaining('Character identity:'),
+      expect.stringContaining('Visual anchor:'),
     ]))
     const visualBibleArtifact = await artifact('media.visual-bible', 'visual-bible', visualBiblePayload)
     const preflightExecution = {
@@ -3784,7 +3810,8 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
   })
 
   it('独立 Visual QA Director 实际接收冻结图片 key/hash，并由逐项证据派生审图结论', async () => {
-    const owned = await fixtureForProduct('text-adventure', { visualLevel: 'key-scenes' })
+    await prepareProjectCopyLocale('en')
+    const owned = await fixtureForProduct('text-adventure', { visualLevel: 'key-scenes', locale: 'en' })
     const briefHash = await hashProductProductionValueV2(owned.brief)
     const plan = await createProductProductionPlanV3({ buildNumber: 1, briefHash, brief: owned.brief })
     const plannedTask = plan.tasks.find(item => item.taskKey === 'media.visual-quality-review.batch-1')!
@@ -3832,6 +3859,8 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     const bindingHash = 'd'.repeat(64)
     const seen: Array<{ artifactKey: string; contentHash: string; byteLength: number }> = []
     const runVision: ProductionVisionRunnerV1 = async request => {
+      expect(request.instructionLocale).toBe('en')
+      expect(request.system.startsWith('You are the visual QA director')).toBe(true)
       seen.push(...request.images.map(image => ({
         artifactKey: image.artifactKey, contentHash: image.contentHash, byteLength: image.data.byteLength,
       })))
@@ -3853,7 +3882,6 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
               ? {
                   severity: 'warning', category: 'artifact',
                   detail: '单项问题被 Provider 折叠为对象。',
-                  recommendation: '保留诊断并规范化为数组。',
                 }
               : [],
           })),
@@ -3920,7 +3948,7 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
           reviews: expect.arrayContaining([
             expect.objectContaining({
               artifactKey: imageKeys[0],
-              issues: [expect.objectContaining({ detail: '单项问题被 Provider 折叠为对象。' })],
+              issues: [expect.objectContaining({ detail: '单项问题被 Provider 折叠为对象。', recommendation: 'Fix the issues above and rerun independent visual QA.' })],
             }),
           ]),
         },
@@ -4082,6 +4110,68 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
 describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
+
+  it('keeps the captured language in normalized image prompts, constraints and descriptions', async () => {
+    const languages = ['en', 'fr', 'de', 'it', 'es'] as const
+    await Promise.all(languages.map(locale => prepareProjectCopyLocale(locale)))
+    const { brief } = await fixtureForProduct('text-adventure', {
+      scale: 'short-arc', visualLevel: 'key-scenes', qualityProfile: 'commercial-candidate', locale: 'en',
+    })
+    const authorNote = 'Conserver 原文 {p0} $&'
+    const anchors = ['River', 'Ford', 'Casey'].map((name, ordinal) => ({
+      characterKey: ordinal ? `character.npc.${ordinal}` : 'character.player',
+      sourceResourceKey: null, name, role: ordinal ? 'major-npc' as const : 'player' as const,
+      publicIdentity: 'Navigator', visualAnchor: "O'Brien's blue scarf",
+    }))
+    const captures = new Set<string>()
+    for (const locale of languages) {
+      const job = { ...brief, instructionLocale: locale, intent: { ...brief.intent, forbiddenChanges: [authorNote] } }
+      const slots = textAdventureVisualBlueprintsV1(job.media.imageCount, locale)
+      const requirements = {
+        schema: 'storyforge.product-media-requirements-artifact', version: 2,
+        visual: slots.map((slot, index) => ({
+          artifactKey: `media.visual.${String(index + 1).padStart(3, '0')}`,
+          mediaKind: slot.mediaKind, sceneTag: slot.sceneTag, beatKey: slot.beatKey,
+          prompt: slot.prompt, altText: slot.altText, width: slot.width, height: slot.height,
+          palette: ['#112233', '#445566', '#ddeeff'],
+          characterAnchorRefs: slot.characterOrdinal == null ? [] : [anchors[slot.characterOrdinal].characterKey],
+          hardConstraints: [],
+        })),
+        audio: [],
+      }
+      requirements.visual[3].prompt = "River holds O'Brien's scarf."
+      requirements.visual[5].prompt = "R-19 指针停在「X」位置，表盘刻有潮位刻度"
+      const source = JSON.stringify({ job, anchors, requirements })
+      const result = parseProductMediaRequirementsArtifactV2(requirements, job, anchors)
+      const portrait = result.visual[1]
+      expect(portrait.prompt).toContain(slots[1].prompt)
+      expect(portrait.prompt).toContain(anchors[0].visualAnchor)
+      expect(portrait.altText).toContain(anchors[0].name)
+      expect(portrait.hardConstraints).toContain(authorNote)
+      expect(result.visual[3].prompt).toContain(requirements.visual[3].prompt)
+      const text = JSON.stringify(result.visual).split(authorNote).join('')
+      expect(text).not.toMatch(/\p{Script=Han}|\/source_[a-f0-9]{24}|\{p\d+\}/u)
+      const item = result.visual[5].prompt
+      expect(item).toContain('R-19')
+      expect(item).toContain({
+        en: 'Abstract tide markings encircle the dial',
+        fr: 'Des graduations abstraites figurant les marées entourent le cadran',
+        de: 'Abstrakte Gezeitenmarkierungen umgeben das Zifferblatt',
+        it: 'Tacche astratte che rappresentano le maree circondano il quadrante',
+        es: 'Unas marcas abstractas de marea rodean la esfera',
+      }[locale])
+      captures.add(portrait.prompt)
+      if (locale === 'en') {
+        expect(portrait.prompt).toContain('Depict only the locked character')
+        expect(portrait.hardConstraints).toContain('Character identity: River · player · Navigator')
+        expect(item).toContain('Depict only this one item')
+        expect(item).toContain('The needle deflects to the threshold of the abnormal range')
+        expect(parseProductMediaRequirementsArtifactV2(result, job, anchors, null, 'frozen')).toEqual(result)
+      }
+      expect(JSON.stringify({ job, anchors, requirements })).toBe(source)
+    }
+    expect(captures.size).toBe(languages.length)
+  }, 20_000)
 
   it('文字冒险美术合同覆盖冲突角色描述、绑定场景人物并移除可读物品文字', async () => {
     const owned = await fixtureForProduct('text-adventure', {
@@ -4575,7 +4665,8 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
   }, 30_000)
 
   it('商业候选通过可信中继生成可验证 PNG/MP3，且执行请求与冻结证据不含 API Key', async () => {
-    const owned = await fixture('commercial-candidate')
+    await prepareProjectCopyLocale('en')
+    const owned = await fixture('commercial-candidate', 'en')
     const textRequirement = owned.brief.capabilityRequirements.find(item => item.mediaClass === 'text')!
     const textBindingHash = await hashProductProductionValueV2({ provider: 'existing-global-config' })
     const outputs = modelOutputs(
@@ -4585,8 +4676,12 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       owned.brief.intent.playerRole,
     )
     const runText: ProductionTextRunnerV1 = async request => {
-      const taskKey = Object.keys(outputs).find(key => request.system.includes(`任务=${key}。`)) as keyof typeof outputs
+      const taskKey = Object.keys(outputs).find(key => request.system.includes(productProductionText('en', 'executor441', { p0: key }))) as keyof typeof outputs
       if (!taskKey) throw new Error('unknown formal model task')
+      if (taskKey === 'media.requirements') {
+        expect(request.system).toContain(textAdventureVisualBlueprintsV1(2, 'en')[0].prompt)
+        expect(request.system).not.toContain(textAdventureVisualBlueprintsV1(2)[0].prompt)
+      }
       return {
         output: JSON.stringify(outputs[taskKey]), usage: { inputTokens: 100, outputTokens: 100 },
         bindingReceipt: {
@@ -4600,6 +4695,14 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     }
     const relayCalls: RedactedMediaTransportRequestV1[] = []
     const mediaCapabilities = await relayCapabilities(owned.brief, relayCalls)
+    const imageRequests: Parameters<ResolvedProductMediaCapabilityV1['adapter']['generate']>[0][] = []
+    for (const [key, resolved] of mediaCapabilities) mediaCapabilities.set(key, {
+      ...resolved,
+      adapter: { ...resolved.adapter, async generate(request, transport, signal) {
+        if (request.mediaClass === 'image') imageRequests.push(structuredClone(request))
+        return resolved.adapter.generate(request, transport, signal)
+      } },
+    })
     const capabilityBindings = [
       { requirementKey: textRequirement.requirementKey, adapterId: 'configured-text.v1', bindingHash: textBindingHash },
       ...[...mediaCapabilities.values()].map(item => item.binding),
@@ -4612,15 +4715,23 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       }),
       capabilityBindings,
     })
-    expect(projection.terminal).toBe(true)
+    expect(projection.terminal, JSON.stringify({ projection, build: await db.productBuilds.get(projection.buildId) })).toBe(true)
     expect(relayCalls).toHaveLength(6)
+    expect(imageRequests).toHaveLength(2)
+    expect(imageRequests.every(request => typeof request.negativePrompt === 'string' && !/\p{Script=Han}/u.test(request.negativePrompt))).toBe(true)
     expect(JSON.stringify(relayCalls)).not.toMatch(/api[-_]?key|authorization|bearer\s|sk-/i)
     const characterImageCall = relayCalls.find(call => call.adapterId === 'openai.gpt-image-2.v1'
-      && String(call.body.prompt).includes('冻结角色锚点'))
-    expect(characterImageCall?.body.prompt).toContain('保持角色身份、年龄段与核心视觉特征')
+      && String(call.body.prompt).includes('Frozen character anchors'))
+    const identity = productProductionText('en', 'executor615')
+    const role = productProductionText('en', 'executor616', { p0: owned.brief.intent.playerRole })
+    expect(characterImageCall?.body.prompt).toContain(identity)
+    expect(characterImageCall?.body.prompt).toContain(role)
+    expect(characterImageCall?.body.prompt).toContain(owned.brief.intent.forbiddenChanges[0])
+    expect(characterImageCall?.body.prompt).toContain(outputs['media.requirements'].visual[1].prompt)
+    expect(characterImageCall?.body.prompt).not.toMatch(/保持角色身份、年龄段与核心视觉特征|角色定位：|\/source_[0-9a-f]{24}/u)
     const backgroundImageCall = relayCalls.find(call => call.adapterId === 'openai.gpt-image-2.v1'
-      && !String(call.body.prompt).includes('冻结角色锚点'))
-    expect(backgroundImageCall?.body.prompt).toContain('不得出现任何人物、肖像、人形、倒影、剪影或照片')
+      && !String(call.body.prompt).includes('Frozen character anchors'))
+    expect(backgroundImageCall?.body.prompt).toContain('empty background for a separate standing character')
     const build = (await db.productBuilds.get(projection.buildId))!
     expect(build.status).toBe('preview-ready')
     const media = await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray()
@@ -4644,8 +4755,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       anchorRulesHash: expect.stringMatching(/^[a-f0-9]{64}$/),
       characterAnchorRefs: [firstCharacterAnchor(owned.brief)],
       hardConstraintsApplied: expect.arrayContaining([
-        '不得写回世界正式表', '保持角色身份、年龄段与核心视觉特征',
-        `角色定位：${owned.brief.intent.playerRole}`,
+        ...owned.brief.intent.forbiddenChanges, identity, role,
       ]),
     })
     // The shared blob store deduplicates the four identical fixture audio bytes.
@@ -6163,7 +6273,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     expect(directive).not.toContain('最后输出完整工件')
   })
 
-  it('确定性语言门点名具体字段时只允许字段补丁，不得放开整包重写', () => {
+  it('历史语言门失败记录仍只允许字段补丁，不得放开整包重写', () => {
     const taskKey = 'content.scene-script.act-3.part-1'
     const feedback = JSON.stringify({
       schema: 'storyforge.text-adventure-repair-feedback', version: 1,
@@ -6784,15 +6894,15 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     let sceneLocalizationAttempt = 0
     const sceneLocalizationSystems: string[] = []
     const sceneLocalizationContexts: string[] = []
-    const invalidSceneOutput = structuredClone(outputs['content.scene-script.act-1.part-1']) as {
+    const mixedSceneOutput = structuredClone(outputs['content.scene-script.act-1.part-1']) as {
       scenes: Array<{ beats: Array<{ text: string }> }>
     }
-    invalidSceneOutput.scenes[0].beats[0].text += ' vessels'
-    invalidSceneOutput.scenes[1].beats[7].text += ' seal'
-    const invalidAmbientOutput = structuredClone(outputs['content.adventure-ambient-events']) as {
+    mixedSceneOutput.scenes[0].beats[0].text += ' vessels'
+    mixedSceneOutput.scenes[1].beats[7].text += ' seal'
+    const mixedAmbientOutput = structuredClone(outputs['content.adventure-ambient-events']) as {
       entries: Array<{ stages: Array<{ successText: string }> }>
     }
-    invalidAmbientOutput.entries[2].stages[0].successText += ' descended'
+    mixedAmbientOutput.entries[2].stages[0].successText += ' descended'
     const runText: ProductionTextRunnerV1 = async request => {
       modelCallCount += 1
       const taskKey = Object.keys(outputs).find(key => request.system.includes(`任务=${key}。`))
@@ -6941,9 +7051,9 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
               }
             })()
         : taskKey === 'content.scene-script.act-1.part-1' && sceneLocalizationAttempt === 1
-          ? invalidSceneOutput
+          ? mixedSceneOutput
         : taskKey === 'content.adventure-ambient-events' && ambientEventAttempt === 1
-          ? invalidAmbientOutput
+          ? mixedAmbientOutput
           : outputs[taskKey]
       const outputTokens = taskKey === 'content.adventure-side-quests'
         ? 7_457
@@ -6982,7 +7092,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     const adoptedQuestPart = (await db.productBuildArtifacts.where('buildId').equals(projection.buildId).toArray())
       .find(row => row.artifactKey === 'content.quest-script.main.act-1.single' && row.status === 'accepted')!
     expect(JSON.parse(adoptedQuestPart.payloadJson).mainObjectiveScripts).toEqual(authoredQuestPart.mainObjectiveScripts)
-    expect(sceneScriptSystems).toHaveLength(7)
+    expect(sceneScriptSystems).toHaveLength(6)
     const actOneSceneSystem = sceneScriptSystems.find(system => (
       system.includes('任务=content.scene-script.act-1.part-1')
     ))
@@ -7004,31 +7114,14 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     expect(actOneSceneSystem).toContain('choices 只能作为根对象的数组')
     expect(actOneSceneSystem).toContain('禁止填写角色姓名、称谓、narrator、空字符串或 null')
     expect(actOneSceneSystem).toContain('必须使用 kind=narration 且 speakerKey=null')
-    expect(actOneSceneSystem).toContain('凡出现三个或更多连续拉丁字母')
-    expect(actOneSceneSystem).toContain('sealed、selectively、descended')
+    expect(actOneSceneSystem).not.toContain('凡出现三个或更多连续拉丁字母')
+    expect(actOneSceneSystem).not.toContain('sealed、selectively、descended')
     expect(actOneSceneSystem).toContain('scenes.length 必须精确等于')
-    expect(sceneLocalizationAttempt).toBe(2)
-    expect(sceneLocalizationSystems).toHaveLength(2)
+    expect(sceneLocalizationAttempt).toBe(1)
+    expect(sceneLocalizationSystems).toHaveLength(1)
+    expect(sceneLocalizationContexts).toHaveLength(1)
     expect(sceneLocalizationSystems[0]).not.toContain('强制返修清单=')
-    expect(sceneLocalizationSystems[1]).toContain(
-      '强制返修清单=[{"path":"scenes[0].beats[0].text","tokens":["vessels"]},{"path":"scenes[1].beats[7].text","tokens":["seal"]}]',
-    )
-    expect(sceneLocalizationSystems[1]).toContain('任何匹配 [A-Za-z]{3,} 的 ASCII 词都必须本地化')
-    expect(sceneLocalizationSystems[1]).not.toContain('entries[2].stages[0].successText')
-    const sceneRetryFeedbackSegment = sceneLocalizationContexts[1].split('\n\n').find(segment => (
-      segment.includes('storyforge.text-adventure-repair-feedback')
-    ))
-    expect(sceneRetryFeedbackSegment).toBeDefined()
-    const sceneRetryFeedback = JSON.parse(sceneRetryFeedbackSegment!) as {
-      lastTaskFailures: Array<{ taskKey: string; detail: string }>
-    }
-    expect(sceneRetryFeedback.lastTaskFailures).toContainEqual({
-      taskKey: 'content.scene-script.act-1.part-1', code: 'task-executor-failed', attempt: 1,
-      controlEpoch: 0,
-      detail: '[product-production-executor] '
-        + '文字冒险玩家可见字段混入未本地化外语:'
-        + 'scenes[0].beats[0].text:vessels；scenes[1].beats[7].text:seal',
-    })
+    expect(sceneLocalizationSystems[0]).not.toContain('[A-Za-z]{3,}')
     expect(actThreeSceneSystem).toContain('"endings":["ending.001","ending.002","ending.003"]')
     expect(actThreeSceneSystem).toContain('终幕冻结结局后果逐字清单=')
     expect(actThreeSceneSystem).toContain(
@@ -7071,7 +7164,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     expect(mainQuestSystem).toContain('根对象只能包含 schema、version、bundleKind、quests 四个字段')
     expect(mainQuestSystem).toContain('requiredActionKinds 和 nonPlayerCastKeys 只是冻结输入约束')
     expect(mainQuestSystem).toContain('总数恰好')
-    expect(sceneScriptContexts).toHaveLength(7)
+    expect(sceneScriptContexts).toHaveLength(6)
     const actOneSceneContext = sceneScriptContexts.find(context => (
       context.includes('"taskKey":"content.scene-script.act-1.part-1"')
     ))
@@ -7572,28 +7665,12 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       },
       issues: [],
     })
-    expect(ambientEventAttempt).toBe(2)
-    expect(ambientEventSystems).toHaveLength(2)
+    expect(ambientEventAttempt).toBe(1)
+    expect(ambientEventSystems).toHaveLength(1)
     expect(ambientEventSystems[0]).not.toContain('强制返修清单=')
-    expect(ambientEventSystems[1]).toContain(
-      '强制返修清单=[{"path":"entries[2].stages[0].successText","tokens":["descended"]}]',
-    )
-    expect(ambientEventSystems[1]).toContain('任何匹配 [A-Za-z]{3,} 的 ASCII 词都必须本地化')
-    expect(ambientEventContexts).toHaveLength(2)
+    expect(ambientEventSystems[0]).not.toContain('[A-Za-z]{3,}')
+    expect(ambientEventContexts).toHaveLength(1)
     expect(ambientEventContexts[0]).not.toContain('descended')
-    const ambientRetryFeedbackSegment = ambientEventContexts[1].split('\n\n').find(segment => (
-      segment.includes('storyforge.text-adventure-repair-feedback')
-    ))
-    expect(ambientRetryFeedbackSegment).toBeDefined()
-    const ambientRetryFeedback = JSON.parse(ambientRetryFeedbackSegment!) as {
-      lastTaskFailures: unknown[]
-    }
-    expect(ambientRetryFeedback.lastTaskFailures).toEqual([{
-      taskKey: 'content.adventure-ambient-events', code: 'task-executor-failed', attempt: 1,
-      controlEpoch: 0,
-      detail: '[product-production-executor] '
-        + '文字冒险玩家可见字段混入未本地化外语:entries[2].stages[0].successText:descended',
-    }])
     const plan = JSON.parse(build.planJson) as {
       tasks: Array<{ taskKey: string; budgetReservation: { outputTokens: number } }>
     }
@@ -7615,16 +7692,10 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         usage: expect.objectContaining({ outputTokens: 7_457 }),
       })])
     expect(ledger.attempts.filter(attempt => attempt.taskKey === 'content.adventure-ambient-events'))
-      .toEqual([
-        expect.objectContaining({
-          attempt: 1, outcome: 'failed', usageKnown: true, errorCode: 'task-executor-failed',
-          usage: expect.objectContaining({ outputTokens: 1_703 }),
-        }),
-        expect.objectContaining({
-          attempt: 2, outcome: 'settled', usageKnown: true, errorCode: null,
-          usage: expect.objectContaining({ outputTokens: 2_000 }),
-        }),
-      ])
+      .toEqual([expect.objectContaining({
+        attempt: 1, outcome: 'settled', usageKnown: true, errorCode: null,
+        usage: expect.objectContaining({ outputTokens: 1_703 }),
+      })])
     const sideQuestRows = await db.productBuildArtifacts
       .where('[buildId+artifactKey]').equals([build.id!, 'content.adventure-side-quests']).toArray()
     expect(sideQuestRows).toHaveLength(1)
@@ -7634,8 +7705,14 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     expect(ambientEventRows).toHaveLength(1)
     expect(ambientEventRows[0]).toMatchObject({ status: 'accepted' })
     expect(JSON.parse(ambientEventRows[0].payloadJson))
-      .toEqual(outputs['content.adventure-ambient-events'])
-    expect(ambientEventRows.every(row => !row.payloadJson.includes('descended'))).toBe(true)
+      .toEqual(mixedAmbientOutput)
+    expect(ambientEventRows[0].payloadJson).toContain('descended')
+    const mixedScene = await db.productBuildArtifacts
+      .where('[buildId+artifactKey]').equals([build.id!, 'content.scene-script.act-1.part-1']).first()
+    expect(mixedScene?.status).toBe('accepted')
+    const mixedScenePayload = JSON.parse(mixedScene!.payloadJson) as typeof mixedSceneOutput
+    expect(mixedScenePayload.scenes[0].beats[0].text).toBe(mixedSceneOutput.scenes[0].beats[0].text)
+    expect(mixedScenePayload.scenes[1].beats[7].text).toBe(mixedSceneOutput.scenes[1].beats[7].text)
     const quality = JSON.parse(build.qualityReportJson) as {
       hardGateResults: Array<{ gateId: string; passed: boolean; evidence: string[] }>
     }
@@ -8637,7 +8714,9 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
   it.each([
     'character-interaction', 'ai-town', 'text-adventure', 'avg', 'ttrpg',
   ] as const)('通用生产产品 %s 经过正式生产、可玩 Build Preview 与同包原子发布', async (productType) => {
-    const owned = await fixtureForProduct(productType, { pluginRules: productType === 'ttrpg' })
+    const nativeCompiler = productType === 'ai-town' || productType === 'ttrpg'
+    if (nativeCompiler) await prepareProjectCopyLocale('en')
+    const owned = await fixtureForProduct(productType, { pluginRules: productType === 'ttrpg', ...(nativeCompiler ? { locale: 'en' as const } : {}) })
     const textRequirement = owned.brief.capabilityRequirements.find(item => item.mediaClass === 'text')!
     expect(owned.brief.capabilityRequirements.filter(item => item.mediaClass !== 'text'))
       .toHaveLength(productType === 'text-adventure' ? 1 : 0)
@@ -8678,7 +8757,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       // The split fixture and accepted assembled fixture share these same entries.
     }
     const runText: ProductionTextRunnerV1 = async request => {
-      const taskKey = Object.keys(outputs).find(key => request.system.includes(`任务=${key}。`)) as keyof typeof outputs
+      const taskKey = Object.keys(outputs).find(key => request.system.includes(nativeCompiler ? productProductionText('en', 'executor441', { p0: key }) : `任务=${key}。`)) as keyof typeof outputs
       if (!taskKey) throw new Error(`unknown ${productType} model task`)
       if (productType === 'text-adventure' && [
         'content.scene-script.act-1.part-1', 'content.adventure-quality-review.act-1',
@@ -8773,6 +8852,10 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         offline: { maximumDays: 3 },
       })
       expect(runtimePackage.town?.residents).toHaveLength(4)
+      expect(owned.brief.instructionLocale).toBe('en')
+      expect(runtimePackage.town!.residents.every(resident => resident.schedule.every(slot => !/\p{Script=Han}/u.test(slot.activity)))).toBe(true)
+      expect(JSON.stringify(runtimePackage.town!.economy.resources.map(resource => resource.title))).not.toMatch(/\p{Script=Han}/u)
+      expect(runtimePackage.town!.residents.map(resident => resident.name)).toContain('林舟')
     }
     if (productType === 'text-adventure') {
       expect(runtimePackage.adventure?.version).toBe(2)
@@ -8804,6 +8887,81 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         ambientEvents: payload('content.adventure-ambient-events'),
         sourceCatalog: { artifacts: [{ resourceKey: 'artifact:bell-key', name: '原调音钥匙', description: '冻结来源中的唯一钥匙。' }] },
       } as TextAdventureProductionCompilerInputV1
+      await prepareProjectCopyLocale('en')
+      const originalCompilation = JSON.stringify(compilation)
+      const nativeInput = structuredClone(compilation)
+      nativeInput.brief.instructionLocale = 'en'
+      nativeInput.interaction = compileTextAdventureInteractionV1(nativeInput)
+      const baseline = compileTextAdventureModuleV2(compilation), native = compileTextAdventureModuleV2(nativeInput)
+      expect(native.abilities.find(item => item.key === 'ability.level')!.title).not.toMatch(/\p{Script=Han}/u)
+      expect(native.clock.startLabel).not.toMatch(/\p{Script=Han}/u)
+      expect(native.scenes.map(scene => ({ key: scene.key, title: scene.title })))
+        .toEqual(baseline.scenes.map(scene => ({ key: scene.key, title: scene.title })))
+      expect(native.actions.map(action => ({
+        key: action.key, kind: action.kind, locationKey: action.locationKey, targetKey: action.targetKey,
+        requirements: action.requirements, rule: action.rule, successEffects: action.successEffects,
+        costlySuccessEffects: action.costlySuccessEffects, failureEffects: action.failureEffects,
+        repeatable: action.repeatable, narrativeChoiceKey: action.narrativeChoiceKey, interaction: action.interaction,
+      }))).toEqual(baseline.actions.map(action => ({
+        key: action.key, kind: action.kind, locationKey: action.locationKey, targetKey: action.targetKey,
+        requirements: action.requirements, rule: action.rule, successEffects: action.successEffects,
+        costlySuccessEffects: action.costlySuccessEffects, failureEffects: action.failureEffects,
+        repeatable: action.repeatable, narrativeChoiceKey: action.narrativeChoiceKey, interaction: action.interaction,
+      })))
+      expect(native.initialInventory).toEqual(baseline.initialInventory)
+      const nativeInteractionProfiles = (interaction: TextAdventureProductionCompilerInputV1['interaction']) => interaction.profiles.map(profile => ({
+        participantKey: profile.participantKey, characterKey: profile.characterKey, name: profile.name,
+        roleLabel: profile.roleLabel, initialKnowledge: profile.initialKnowledge, maxMemoryEntries: profile.maxMemoryEntries,
+        dimensions: profile.relationshipDimensions.map(dimension => ({
+          key: dimension.key, minimum: dimension.minimum, maximum: dimension.maximum,
+          initial: dimension.initial, largeChangeThreshold: dimension.largeChangeThreshold,
+        })),
+      }))
+      expect(nativeInteractionProfiles(nativeInput.interaction)).toEqual(nativeInteractionProfiles(compilation.interaction))
+      for (const profile of nativeInput.interaction.profiles) {
+        expect(profile.relationshipDimensions.map(dimension => dimension.label).join(' ')).not.toMatch(/\p{Script=Han}/u)
+        const character = nativeInput.cast.characters.find(row => row.key === profile.characterKey)!
+        expect(profile.name).toBe(character.name)
+        for (const value of [character.voice, character.motivation, ...character.forbiddenKnowledge]) expect(profile.voiceRules).toContain(value)
+      }
+      expect(JSON.stringify(compilation)).toBe(originalCompilation)
+      const nativeQuality = JSON.parse(await readTextAdventureQualityInputsV1({
+        scope: owned.scope, projectId: owned.scope.projectId, productProductionId: owned.productionId,
+        productBuildId: build.id!, productProductionTaskKey: 'content.adventure-quality-review.structure',
+        productArtifactKeys: reviewArtifacts.map(artifact => artifact.artifactKey), locale: 'en',
+      })) as { reviewScope: { coverageRule: string }; locationAuthority: { rule: string };
+        authorityBoundary: { modelMay: string[]; modelMayNot: string[] };
+        graphFacts: { rule: string; echoTextDictionary: string[]; decisionChoiceBindings: Array<{
+        decisionKey: string; options: Array<{ optionKey: string; echoes: Array<{ actionKey: string; labelTextRef: number }> }>
+      }> } }
+      const nativeBinding = nativeQuality.graphFacts.decisionChoiceBindings[0]!.options[0]!.echoes[0]!
+      const nativeAction = native.actions.find(action => action.key === nativeBinding.actionKey)!
+      const nativeLabel = nativeQuality.graphFacts.echoTextDictionary[nativeBinding.labelTextRef]!
+      expect(nativeLabel).toContain(compilation.arcPlan.decisions[0]!.options[0]!.label)
+      expect(nativeAction.label).toBe(conciseTextAdventureActionLabelV1(nativeLabel))
+      for (const rule of [nativeQuality.reviewScope.coverageRule, nativeQuality.locationAuthority.rule,
+        nativeQuality.graphFacts.rule, ...nativeQuality.authorityBoundary.modelMay, ...nativeQuality.authorityBoundary.modelMayNot]) {
+        expect(rule).not.toMatch(/\p{Script=Han}/u)
+      }
+      const readInput = { scope: owned.scope, projectId: owned.scope.projectId, productProductionId: owned.productionId,
+        productBuildId: build.id!, productArtifactKeys: reviewArtifacts.map(artifact => artifact.artifactKey), locale: 'en' as const }
+      const dialogue = JSON.parse(await readTextAdventureDialogueInputsV1({ ...readInput,
+        productProductionTaskKey: 'content.dialogue-pass.act-1' })) as { reviewContract: { rule: string } }
+      expect(dialogue.reviewContract.rule).not.toMatch(/\p{Script=Han}/u)
+      const playtest = JSON.parse(await readTextAdventurePlaytestInputsV1({ ...readInput,
+        productProductionTaskKey: 'qa.playtest-strategy' })) as { authorityBoundary: { prohibition: string } }
+      expect(playtest.authorityBoundary.prohibition).not.toMatch(/\p{Script=Han}/u)
+      const labelFailure = await readTextAdventureSceneScriptInputsV1({ ...readInput, productArtifactKeys: [],
+        productProductionTaskKey: 'content.scene-script.act-1.part-1' }).catch(error => error) as {
+          message: string; formatNative(locale: 'en' | 'fr'): string
+        }
+      const legacyDiagnostic = labelFailure.message
+      expect(legacyDiagnostic).toContain('第 1 幕分场投影')
+      expect(labelFailure.formatNative('en')).not.toMatch(/\p{Script=Han}/u)
+      await prepareProjectCopyLocale('fr')
+      expect(labelFailure.formatNative('fr')).not.toMatch(/\p{Script=Han}/u)
+      expect(labelFailure.formatNative('fr')).not.toBe(labelFailure.formatNative('en'))
+      expect(labelFailure.message).toBe(legacyDiagnostic)
       const echoedOption = compilation.arcPlan.decisions[0].options[0]
       for (const sceneKey of echoedOption.echoSceneKeys) {
         const action = runtimePackage.adventure!.actions.find(action => action.key ===
@@ -8845,6 +9003,19 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         rulePack: { contentHash: owned.brief.ttrpg?.rules.effectiveContentHash },
         campaign: { tags: expect.arrayContaining(['production-campaign-v2']) },
       })
+      expect(owned.brief.instructionLocale).toBe('en')
+      expect(runtimePackage.ttrpg!.campaign.bible.canonInvariants.slice(0, 2).join(' ')).not.toMatch(/\p{Script=Han}/u)
+      expect(runtimePackage.ttrpg!.campaign.visualBible!.style.medium).not.toMatch(/\p{Script=Han}/u)
+      expect(runtimePackage.ttrpg!.campaign.visualBible!.style.medium).toContain('tabletop')
+      for (const actor of runtimePackage.ttrpg!.campaign.characterTemplates) {
+        const identity = actor.characterSheet!.identity
+        expect([identity.pronouns, identity.gender, identity.age, identity.occupation, identity.longTermGoal, identity.voice, ...identity.sampleLines].join(' ')).not.toMatch(/\p{Script=Han}/u)
+        expect(identity.publicKnowledge.every(text => !/\p{Script=Han}/u.test(text.split(actor.name).join('')))).toBe(true)
+        expect(identity.name).toBe(actor.name)
+        expect(identity.background).toBe('曾在港口修理船只，如今寻找失踪的家人。')
+        expect(actor.characterSheet!.gates.ruleLegal).toBe(true)
+      }
+      expect(runtimePackage.ttrpg!.campaign.quests.every(quest => !/\p{Script=Han}/u.test(quest.failureForward))).toBe(true)
       expect(await db.productBuildArtifacts
         .where('[buildId+artifactKey]').equals([build.id!, 'ttrpg.rule-pack']).count()).toBe(1)
       expect(await db.productBuildArtifacts

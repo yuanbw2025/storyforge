@@ -1,3 +1,8 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Check, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
@@ -18,14 +23,14 @@ export default function OutlinePreviewPanel({
 }) {
   const pending = useRef(false)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const handleConfirm = async () => {
     if (pending.current || !canConfirm) return
     pending.current = true
     setSaving(true)
     setError('')
     try { await onConfirm() }
-    catch (cause) { setError(cause instanceof Error ? cause.message : '写入失败，请重试。') }
+    catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_e9012f54be225272ad8ddab2", '写入失败，请重试。'))) }
     finally { pending.current = false; setSaving(false) }
   }
   return (
@@ -34,12 +39,10 @@ export default function OutlinePreviewPanel({
         <span className="text-sm font-medium text-accent">{label}</span>
         <div className="flex gap-2">
           <button onClick={onCancel} disabled={saving}
-            className="flex items-center gap-1 px-2 py-1 text-xs text-text-muted hover:text-text-primary rounded transition-colors">
-            <X className="w-3 h-3" /> 取消
-          </button>
+            className="flex items-center gap-1 px-2 py-1 text-xs text-text-muted hover:text-text-primary rounded transition-colors"><SfProjectMessage id="/source_4ece11a7e5328a4013e6c55b" params={{p0: (<X className="w-3 h-3" />)}} /></button>
           <button onClick={() => { void handleConfirm() }} disabled={!canConfirm || saving}
             className="flex items-center gap-1 px-3 py-1 text-xs bg-accent text-white rounded hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-            <Check className="w-3 h-3" /> {saving ? '正在写入…' : canConfirm ? '确认写入' : (disabledReason ?? '缺少 durable 候选')}
+            <Check className="w-3 h-3" /> {saving ? <SfProjectMessage2 id="/source_df13cc45bd2d4177874be3fc" /> : canConfirm ? <SfProjectMessage3 id="/source_f5b25a2f1e5d6ea20ea51453" /> : (disabledReason ?? <SfProjectMessage2 id="/source_15c463c8fa15260f632e4ea7" />)}
           </button>
         </div>
       </div>

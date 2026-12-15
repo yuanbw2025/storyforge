@@ -1,3 +1,8 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { formatProjectCopyText as sfInstructionText } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, readPreparedProjectCopy } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { registeredSkillInstructionV1, registeredSkillLabelV1 } from '../../i18n/registered-skill-copy.generated'
 import { BOOK_DESIGN_TARGETS, BOOK_PROSE_FIELDS } from '../longform/book-draft-fields'
 import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 import { CONTEXT_SOURCE_BY_KEY } from '../registry/context-sources'
@@ -1506,7 +1511,7 @@ export const AGENT_SKILLS = [
     },
     maxOutputTokens: null,
     writeTargets: [{ table: 'worldviews', fields: WORLDVIEW_GENERATABLE_FIELD_SPECS.map(spec => spec.field) }],
-    // Source/contract review date only; this inert proposal has not run tests.
+    // Source review date; regression results do not claim real-model quality.
     lastVerifiedAt: '2026-11-22', regressionTests: ['R-WORLDVIEW-FIELD-V2'],
   },
   {
@@ -1664,7 +1669,7 @@ export const AGENT_SKILLS = [
     defaultForAgent: true,
     label: '世界基座单字段生成',
     owner: 'world-foundation-agent',
-    promptVersion: 'worldview-field-copilot-v3',
+    promptVersion: 'worldview-field-copilot-v4',
     executionMode: 'worldview-field',
     contextTaskKind: 'agent-world-origin',
     readToolNames: [],
@@ -2448,7 +2453,7 @@ export const AGENT_SKILLS = [
     defaultForAgent: true,
     label: '灵感反推',
     owner: 'inspiration-agent',
-    promptVersion: 'inspiration-copilot-v3',
+    promptVersion: 'inspiration-copilot-v4',
     executionMode: 'reverse',
     contextTaskKind: 'agent-inspiration',
     readToolNames: ['read_inspiration_workspace'],
@@ -2458,8 +2463,8 @@ export const AGENT_SKILLS = [
     contextCompression: INSPIRATION_COMPRESSION_POLICY,
     maxOutputTokens: 8_000,
     writeTargets: [{ table: 'inspirationWorkspaces', fields: ['versions'] }],
-    lastVerifiedAt: '2026-11-20',
-    regressionTests: ['R-AGENT1-chat-copilot-inspiration', 'R-CM1-inspiration-fusion-ui', 'R-HARNESS34-inspiration-entry', 'R-HARNESS34-inspiration-panel-ui', 'R-HARNESS2-master-terminal-verifier', 'R-HARNESS16-semantic-context-compression', 'R-HARNESS18-execution-version-freshness'],
+    lastVerifiedAt: '2026-11-29',
+    regressionTests: ['R-AGENT1-chat-copilot-inspiration', 'R-CM1-inspiration-fusion-ui', 'R-HARNESS34-inspiration-entry', 'R-HARNESS34-inspiration-panel-ui', 'R-HARNESS2-master-terminal-verifier', 'R-HARNESS16-semantic-context-compression', 'R-HARNESS18-execution-version-freshness', 'R-I18N-inspiration-generation', 'R-I18N-inspiration-durable-language'],
   },
   {
     version: 1,
@@ -6379,27 +6384,36 @@ export function resolveAgentSkillInputStateV1(
 export function buildAgentSkillInputGuidanceV1(
   skill: AgentSkillDefinitionV1,
   state: AgentContextInputStateEvidenceV1,
+  presentation?: { locale: LangCode; instruction?: string },
 ): string {
+  const sfInstructionLocale = presentation?.locale
+  if (presentation?.instruction !== undefined && (typeof presentation.instruction !== 'string' || !presentation.instruction.trim())) throw new Error('I18N_INPUT_POLICY_INSTRUCTION_INVALID')
+  const separator = presentation ? readPreparedProjectCopy(presentation.locale).text('/source_855440075fd36db52ef358c3') : '、'
   const policy = skill.inputPolicy.states[state.state]
   if (policy.handling !== state.handling) {
-    throw new Error(`Agent Skill ${skill.id} 输入状态证据与处理策略不一致`)
+    throw ((sfErrorP063) => new SfProjectCopyError("/source_33bfb3d20a535ad2391a916e", `Agent Skill ${sfErrorP063} 输入状态证据与处理策略不一致`, {p0: sfErrorP063}))(`${(skill.id)}`)
   }
-  const available = state.availableSourceKeys.length ? state.availableSourceKeys.join('、') : '无'
-  const missing = state.missingSourceKeys.length ? state.missingSourceKeys.join('、') : '无'
+  const available = state.availableSourceKeys.length ? state.availableSourceKeys.join(separator) : sfInstructionText(sfInstructionLocale,"/source_efa86a355b4287393093029c",'无')
+  const missing = state.missingSourceKeys.length ? state.missingSourceKeys.join(separator) : sfInstructionText(sfInstructionLocale,"/source_efa86a355b4287393093029c",'无')
   const degraded = [...new Set([...state.truncatedSourceKeys, ...state.trimmedSourceKeys])]
   return [
-    `【Skill 输入策略：${state.state} / ${state.handling}】`,
-    policy.instruction,
-    `已有来源：${available}；缺失来源：${missing}。`,
-    ...(degraded.length ? [`受预算影响的来源：${degraded.join('、')}；不得假装已看到其全文。`] : []),
+    ((sfPromptP03,sfPromptP12)=>sfInstructionText(sfInstructionLocale,"/source_f4c9e7d3af819b058d621076",`【Skill 输入策略：${sfPromptP03} / ${sfPromptP12}】`,{p0:sfPromptP03,p1:sfPromptP12}))(`${(state.state)}`,`${(state.handling)}`),
+    presentation ? presentation.instruction ?? registeredSkillInstructionV1(presentation.locale, policy.instruction) : policy.instruction,
+    ((sfPromptP02,sfPromptP1)=>sfInstructionText(sfInstructionLocale,"/source_58a87e3d65a2ea0dac071ddd",`已有来源：${sfPromptP02}；缺失来源：${sfPromptP1}。`,{p0:sfPromptP02,p1:sfPromptP1}))(`${(available)}`,`${(missing)}`),
+    ...(degraded.length ? [((sfPromptP0)=>sfInstructionText(sfInstructionLocale,"/source_d46133953dc1b70cd84cf6f8",`受预算影响的来源：${sfPromptP0}；不得假装已看到其全文。`,{p0:sfPromptP0}))(`${(degraded.join(separator))}`)] : []),
   ].join('\n')
 }
 
-function assertUniqueStringArray(value: unknown, label: string): string[] {
+/** Display only: canonical definitions and frozen execution bindings stay intact. */
+export function getAgentSkillLabelV1(skill: AgentSkillDefinitionV1, locale: LangCode): string {
+  return registeredSkillLabelV1(locale, skill.label)
+}
+
+function assertUniqueStringArray(value: unknown, label: string | SfProjectCopyFragment): string[] {
   if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) {
-    throw new Error(`${label} 必须是字符串数组`)
+    throw ((sfErrorP062) => new SfProjectCopyError("/source_e5af7f28cd64b084bce38f83", `${sfErrorP062} 必须是字符串数组`, {p0: sfErrorP062}))(sfCopyParameter(label))
   }
-  if (new Set(value).size !== value.length) throw new Error(`${label} 不得重复`)
+  if (new Set(value).size !== value.length) throw ((sfErrorP061) => new SfProjectCopyError("/source_af2e07fcd1ac22b98f055c1c", `${sfErrorP061} 不得重复`, {p0: sfErrorP061}))(sfCopyParameter(label))
   return value
 }
 
@@ -6409,41 +6423,41 @@ export function validateAgentSkillContextEvidenceV1(
   evidence: AgentContextEvidence,
 ): void {
   if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) {
-    throw new Error(`Agent Skill ${skill.id} 上下文证据无效`)
+    throw ((sfErrorP060) => new SfProjectCopyError("/source_e49c8c8b1e91a3e2671182b9", `Agent Skill ${sfErrorP060} 上下文证据无效`, {p0: sfErrorP060}))(`${(skill.id)}`)
   }
   if (!AGENT_CONTEXT_PROFILES.includes(evidence.profile)) {
-    throw new Error(`Agent Skill ${skill.id} 上下文档位无效`)
+    throw ((sfErrorP059) => new SfProjectCopyError("/source_eb405d2dbc9a6c5882c4bf5e", `Agent Skill ${sfErrorP059} 上下文档位无效`, {p0: sfErrorP059}))(`${(skill.id)}`)
   }
-  const included = assertUniqueStringArray(evidence.included, '上下文 included')
-  const omitted = assertUniqueStringArray(evidence.omitted, '上下文 omitted')
-  const trimmed = assertUniqueStringArray(evidence.trimmed, '上下文 trimmed')
+  const included = assertUniqueStringArray(evidence.included, new SfProjectCopyText("/source_7b6952bee999d198fc592271",'上下文 included'))
+  const omitted = assertUniqueStringArray(evidence.omitted, new SfProjectCopyText("/source_6f0d8a33d4dd4ae9f8370855",'上下文 omitted'))
+  const trimmed = assertUniqueStringArray(evidence.trimmed, new SfProjectCopyText("/source_3c03a2381109f2ccfb7f1057",'上下文 trimmed'))
   const authorized = new Set(resolveAgentSkillContextSourceKeysV1(skill, {
     includeOptional: true,
     includeGatewayProviders: true,
   }))
   for (const key of [...included, ...omitted, ...trimmed]) {
-    if (!authorized.has(key)) throw new Error(`Agent Skill ${skill.id} 上下文来源越权 ${key}`)
+    if (!authorized.has(key)) throw ((sfErrorP058, sfErrorP131) => new SfProjectCopyError("/source_04f594d8cfe49d2a02c6e41d", `Agent Skill ${sfErrorP058} 上下文来源越权 ${sfErrorP131}`, {p0: sfErrorP058, p1: sfErrorP131}))(`${(skill.id)}`, `${(key)}`)
   }
   if (
     !Number.isInteger(evidence.estimatedInputTokens)
     || evidence.estimatedInputTokens < 0
     || !Number.isInteger(evidence.inputBudgetTokens)
     || evidence.inputBudgetTokens < 1
-  ) throw new Error(`Agent Skill ${skill.id} 上下文 token 证据无效`)
+  ) throw ((sfErrorP057) => new SfProjectCopyError("/source_f3aa71a51545998197c2da79", `Agent Skill ${sfErrorP057} 上下文 token 证据无效`, {p0: sfErrorP057}))(`${(skill.id)}`)
   if (evidence.sourceEvidence) {
     const keys = new Set<string>()
     let deliveredTokens = 0
     for (const source of evidence.sourceEvidence) {
-      if (keys.has(source.key)) throw new Error(`Agent Skill ${skill.id} 来源证据重复 ${source.key}`)
+      if (keys.has(source.key)) throw ((sfErrorP056, sfErrorP130) => new SfProjectCopyError("/source_b5951da2f12c2003ae1e1965", `Agent Skill ${sfErrorP056} 来源证据重复 ${sfErrorP130}`, {p0: sfErrorP056, p1: sfErrorP130}))(`${(skill.id)}`, `${(source.key)}`)
       keys.add(source.key)
-      if (!authorized.has(source.key)) throw new Error(`Agent Skill ${skill.id} 来源证据越权 ${source.key}`)
+      if (!authorized.has(source.key)) throw ((sfErrorP055, sfErrorP129) => new SfProjectCopyError("/source_203a9024f579e8da4bd5261e", `Agent Skill ${sfErrorP055} 来源证据越权 ${sfErrorP129}`, {p0: sfErrorP055, p1: sfErrorP129}))(`${(skill.id)}`, `${(source.key)}`)
       if (
         !Number.isInteger(source.originalTokens)
         || source.originalTokens < 0
         || !Number.isInteger(source.inputTokens)
         || source.inputTokens < 0
         || source.originalTokens < source.inputTokens
-      ) throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} token 证据无效`)
+      ) throw ((sfErrorP054, sfErrorP128) => new SfProjectCopyError("/source_161ebf4cc0f829536d1e9dbc", `Agent Skill ${sfErrorP054} 来源 ${sfErrorP128} token 证据无效`, {p0: sfErrorP054, p1: sfErrorP128}))(`${(skill.id)}`, `${(source.key)}`)
       if (source.originalCharacters !== undefined || source.inputCharacters !== undefined) {
         if (
           !Number.isInteger(source.originalCharacters)
@@ -6452,20 +6466,20 @@ export function validateAgentSkillContextEvidenceV1(
           || source.inputCharacters! < 0
           || source.originalCharacters! < source.inputCharacters!
           || (source.delivery === 'full' && source.originalCharacters !== source.inputCharacters)
-        ) throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} 字符证据无效`)
+        ) throw ((sfErrorP053, sfErrorP127) => new SfProjectCopyError("/source_ce9b9955c6faca5250ef7d82", `Agent Skill ${sfErrorP053} 来源 ${sfErrorP127} 字符证据无效`, {p0: sfErrorP053, p1: sfErrorP127}))(`${(skill.id)}`, `${(source.key)}`)
       }
       if (source.status === 'included') {
         if (!included.includes(source.key) || source.delivery === 'none' || source.inputTokens < 1) {
-          throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} included 证据不一致`)
+          throw ((sfErrorP052, sfErrorP126) => new SfProjectCopyError("/source_33ee20e724b6702967a4462b", `Agent Skill ${sfErrorP052} 来源 ${sfErrorP126} included 证据不一致`, {p0: sfErrorP052, p1: sfErrorP126}))(`${(skill.id)}`, `${(source.key)}`)
         }
         if (source.delivery === 'full' && source.originalTokens !== source.inputTokens) {
-          throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} full 证据不一致`)
+          throw ((sfErrorP051, sfErrorP125) => new SfProjectCopyError("/source_753f3d265ac024d9e7a52535", `Agent Skill ${sfErrorP051} 来源 ${sfErrorP125} full 证据不一致`, {p0: sfErrorP051, p1: sfErrorP125}))(`${(skill.id)}`, `${(source.key)}`)
         }
         if (source.delivery === 'truncated' && source.originalTokens <= source.inputTokens) {
-          throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} truncated 证据不一致`)
+          throw ((sfErrorP050, sfErrorP124) => new SfProjectCopyError("/source_25a7012f34ff02ad752013f3", `Agent Skill ${sfErrorP050} 来源 ${sfErrorP124} truncated 证据不一致`, {p0: sfErrorP050, p1: sfErrorP124}))(`${(skill.id)}`, `${(source.key)}`)
         }
         if (source.delivery === 'compressed' && source.originalTokens <= source.inputTokens) {
-          throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} compressed 证据不一致`)
+          throw ((sfErrorP049, sfErrorP123) => new SfProjectCopyError("/source_9a0caa3c6e696b2ab66c1414", `Agent Skill ${sfErrorP049} 来源 ${sfErrorP123} compressed 证据不一致`, {p0: sfErrorP049, p1: sfErrorP123}))(`${(skill.id)}`, `${(source.key)}`)
         }
         deliveredTokens += source.inputTokens
       } else if (
@@ -6474,7 +6488,7 @@ export function validateAgentSkillContextEvidenceV1(
         || (source.status === 'omitted' && !omitted.includes(source.key))
         || (source.status === 'trimmed' && !trimmed.includes(source.key))
       ) {
-        throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} 未交付证据不一致`)
+        throw ((sfErrorP048, sfErrorP122) => new SfProjectCopyError("/source_3b40b9219765dcd98959244c", `Agent Skill ${sfErrorP048} 来源 ${sfErrorP122} 未交付证据不一致`, {p0: sfErrorP048, p1: sfErrorP122}))(`${(skill.id)}`, `${(source.key)}`)
       }
       if (source.compression) {
         const compression = source.compression
@@ -6495,9 +6509,9 @@ export function validateAgentSkillContextEvidenceV1(
           || !Number.isInteger(compression.coveredAnchorCount)
           || compression.coveredAnchorCount < 0
           || compression.coveredAnchorCount > compression.requiredAnchorCount
-        ) throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} 压缩证据无效`)
+        ) throw ((sfErrorP047, sfErrorP121) => new SfProjectCopyError("/source_d6e55f336af71de57c6b63de", `Agent Skill ${sfErrorP047} 来源 ${sfErrorP121} 压缩证据无效`, {p0: sfErrorP047, p1: sfErrorP121}))(`${(skill.id)}`, `${(source.key)}`)
         if (!skill.contextCompression.sourceKeys.includes(source.key)) {
-          throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} 不允许压缩`)
+          throw ((sfErrorP046, sfErrorP120) => new SfProjectCopyError("/source_cf432a69f8e98a5248b6c267", `Agent Skill ${sfErrorP046} 来源 ${sfErrorP120} 不允许压缩`, {p0: sfErrorP046, p1: sfErrorP120}))(`${(skill.id)}`, `${(source.key)}`)
         }
         if (compression.outcome === 'verified') {
           if (
@@ -6505,7 +6519,7 @@ export function validateAgentSkillContextEvidenceV1(
             || !validHash(compression.artifactHash)
             || compression.coveredAnchorCount !== compression.requiredAnchorCount
             || (source.status === 'included' && source.delivery !== 'compressed')
-          ) throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} 已验证压缩证据不一致`)
+          ) throw ((sfErrorP045, sfErrorP119) => new SfProjectCopyError("/source_1aa13881988ab90e6aee9eb0", `Agent Skill ${sfErrorP045} 来源 ${sfErrorP119} 已验证压缩证据不一致`, {p0: sfErrorP045, p1: sfErrorP119}))(`${(skill.id)}`, `${(source.key)}`)
         } else if (
           compression.outcome !== 'fallback'
           || compression.fallback === 'none'
@@ -6517,13 +6531,13 @@ export function validateAgentSkillContextEvidenceV1(
           || (source.status === 'included'
             && compression.fallback === 'deterministic-truncation'
             && source.delivery !== 'truncated')
-        ) throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} 压缩回退证据不一致`)
+        ) throw ((sfErrorP044, sfErrorP118) => new SfProjectCopyError("/source_5a78dd965c29480bb5bce7bb", `Agent Skill ${sfErrorP044} 来源 ${sfErrorP118} 压缩回退证据不一致`, {p0: sfErrorP044, p1: sfErrorP118}))(`${(skill.id)}`, `${(source.key)}`)
       } else if (source.delivery === 'compressed') {
-        throw new Error(`Agent Skill ${skill.id} 来源 ${source.key} 缺少压缩证据`)
+        throw ((sfErrorP043, sfErrorP117) => new SfProjectCopyError("/source_e2886e7b667d0d98675c069c", `Agent Skill ${sfErrorP043} 来源 ${sfErrorP117} 缺少压缩证据`, {p0: sfErrorP043, p1: sfErrorP117}))(`${(skill.id)}`, `${(source.key)}`)
       }
     }
     if (deliveredTokens !== evidence.estimatedInputTokens) {
-      throw new Error(`Agent Skill ${skill.id} 来源 token 合计与上下文证据不一致`)
+      throw ((sfErrorP042) => new SfProjectCopyError("/source_83afccda03074d07cdd1c8aa", `Agent Skill ${sfErrorP042} 来源 token 合计与上下文证据不一致`, {p0: sfErrorP042}))(`${(skill.id)}`)
     }
   }
   if (evidence.inputState) {
@@ -6531,12 +6545,12 @@ export function validateAgentSkillContextEvidenceV1(
       evidence.inputState.version !== 1
       || !AGENT_CONTEXT_INPUT_STATES.includes(evidence.inputState.state)
       || !AGENT_CONTEXT_INPUT_HANDLINGS.includes(evidence.inputState.handling)
-    ) throw new Error(`Agent Skill ${skill.id} 输入状态证据无效`)
+    ) throw ((sfErrorP041) => new SfProjectCopyError("/source_94feebb8762a5f5dd42c5496", `Agent Skill ${sfErrorP041} 输入状态证据无效`, {p0: sfErrorP041}))(`${(skill.id)}`)
     const inputStateSourceKeys = evidence.inputStateSourceKeys === undefined
       ? undefined
       : assertUniqueStringArray(evidence.inputStateSourceKeys, 'inputStateSourceKeys')
     if (inputStateSourceKeys?.some(key => !skill.inputPolicy.sourceKeys.includes(key))) {
-      throw new Error(`Agent Skill ${skill.id} inputStateSourceKeys 含未登记输入来源`)
+      throw ((sfErrorP040) => new SfProjectCopyError("/source_a72f30a55624e46fa1b47893", `Agent Skill ${sfErrorP040} inputStateSourceKeys 含未登记输入来源`, {p0: sfErrorP040}))(`${(skill.id)}`)
     }
     const expected = resolveAgentSkillInputStateV1(skill, [{
       ...evidence,
@@ -6549,7 +6563,7 @@ export function validateAgentSkillContextEvidenceV1(
       inputBudget: evidence.inputBudgetTokens,
     }])
     if (JSON.stringify(expected) !== JSON.stringify(evidence.inputState)) {
-      throw new Error(`Agent Skill ${skill.id} 输入状态证据与实际来源不一致`)
+      throw ((sfErrorP039) => new SfProjectCopyError("/source_b5c5b78a18932dc70ad509a3", `Agent Skill ${sfErrorP039} 输入状态证据与实际来源不一致`, {p0: sfErrorP039}))(`${(skill.id)}`)
     }
   }
 }
@@ -6564,21 +6578,21 @@ export function assertCodexFullCaptureProfileV2(
   }>,
 ): boolean {
   if (definition.id !== 'world-origin.codex-extract.v2' && definition.requestPolicy !== 'task-request-v2') return false
-  function fail(part: string): never { throw new Error(`Agent Skill ${definition.id} 的 full-capture profile ${part} 无效`) }
+  function fail(part: string | SfProjectCopyFragment): never { throw ((sfErrorP038, sfErrorP116) => new SfProjectCopyError("/source_ee7b7a618c6f610f771e8aaa", `Agent Skill ${sfErrorP038} 的 full-capture profile ${sfErrorP116} 无效`, {p0: sfErrorP038, p1: sfErrorP116}))(`${(definition.id)}`, sfCopyParameter(part)) }
   const exact = (value: unknown, expected: readonly string[]) => Array.isArray(value)
     && value.length === expected.length && value.every((item, index) => item === expected[index])
   if (definition.id !== 'world-origin.codex-extract.v2' || definition.requestPolicy !== 'task-request-v2'
     || definition.agentId !== 'world-origin' || definition.owner !== 'world-foundation-agent'
     || definition.executionMode !== 'codex-extract' || definition.contextTaskKind !== 'agent-world-origin'
-    || definition.defaultForAgent !== false) fail('identity')
-  if (definition.version !== 1 && definition.version !== 2) fail('version')
+    || definition.defaultForAgent !== false) fail(new SfProjectCopyText('/source_689f6a627384c7dcb2dcc148', 'identity'))
+  if (definition.version !== 1 && definition.version !== 2) fail(new SfProjectCopyText("/source_5ca4f3850ccc331aaf8a257d",'version'))
   if (definition.version === 2 && (definition.sourceDefinitionVersion !== 1
     || !Object.prototype.hasOwnProperty.call(definition, 'resolvedToolSourceKeys')
     || !exact(definition.resolvedToolSourceKeys, []))) fail('resolvedToolSourceKeys')
   if (!exact(definition.contextSourceKeys, ['manualText', 'codexExtractionBaseline'])
     || !exact(definition.optionalContextSourceKeys, ['codexExtractionProgressV2'])
     || !exact(definition.inputPolicy?.sourceKeys, ['manualText', 'codexExtractionBaseline'])
-    || !exact(definition.contextCompression?.sourceKeys, ['manualText', 'codexExtractionBaseline', 'codexExtractionProgressV2'])) fail('sources')
+    || !exact(definition.contextCompression?.sourceKeys, ['manualText', 'codexExtractionBaseline', 'codexExtractionProgressV2'])) fail(new SfProjectCopyText("/source_878a52fc5ff6a57d50b7b870",'sources'))
   for (const [state, handling] of [['empty', 'require-upstream'], ['partial', 'require-upstream'], ['complete', 'grounded-transform']] as const) {
     const policy = definition.inputPolicy?.states?.[state]
     if (!policy || policy.handling !== handling || typeof policy.instruction !== 'string'
@@ -6586,7 +6600,7 @@ export function assertCodexFullCaptureProfileV2(
   }
   if (!exact(definition.readToolNames, [])) fail('readToolNames')
   const gateway = definition.contextGateway
-  if (!gateway) fail('Gateway')
+  if (!gateway) fail(new SfProjectCopyText("/source_41ed52921661c7f0d68d9251",'Gateway'))
   const gatewayKeys = ['version', 'rollout', 'requiredWriteTargets', 'providerSourceKeys', 'allowedResourceKinds',
     'allowedDepths', 'maxReadCalls', 'maxRetrievedTokens', 'maxPlanningSteps', 'maxPlanningModelTokens',
     'allowOriginalRead', 'additionalReadToolNames']
@@ -6595,7 +6609,7 @@ export function assertCodexFullCaptureProfileV2(
     || !exact(gateway.providerSourceKeys, []) || !exact(gateway.additionalReadToolNames, [])
     || !exact(gateway.allowedResourceKinds, ['codex-entry'])
     || !exact(gateway.allowedDepths, ['index', 'summary', 'focused', 'full', 'original'])
-    || gateway.allowOriginalRead !== true) fail('Gateway')
+    || gateway.allowOriginalRead !== true) fail(new SfProjectCopyText("/source_41ed52921661c7f0d68d9251",'Gateway'))
   if (!Array.isArray(definition.writeTargets) || definition.writeTargets.length !== 1) fail('writeTargets')
   const target = definition.writeTargets[0]
   if (!target || !exact(Object.keys(target).sort(), ['fields', 'table']) || 'adoptionExtension' in target || target.table !== 'codexEntries'
@@ -6628,11 +6642,11 @@ export function assertWorldviewFullCaptureProfileV2(definition: Parameters<typeo
     || !eq(gate.allowedDepths, ['index','summary','focused','full','original']) || gate.allowOriginalRead !== true
     || !eq(gate.requiredWriteTargets, fields.map(field => `worldviews.${field}`))
     || definition.writeTargets.length !== 1 || definition.writeTargets[0].table !== 'worldviews'
-    || 'adoptionExtension' in definition.writeTargets[0] || !eq(definition.writeTargets[0].fields, fields)) throw new Error('世界基座 V2 完整来源 profile 无效。')
+    || 'adoptionExtension' in definition.writeTargets[0] || !eq(definition.writeTargets[0].fields, fields)) throw new SfProjectCopyError("/source_0007ceef513cfd0a8716636d", '世界基座 V2 完整来源 profile 无效。')
   for (const state of ['empty','partial','complete'] as const) {
     const item = definition.inputPolicy.states[state]
     if (!item || item.handling !== (state === 'complete' ? 'grounded-transform' : 'require-upstream')
-      || typeof item.instruction !== 'string' || !item.instruction.trim() || item.instruction.length > 400) throw new Error('世界基座 V2 输入策略无效。')
+      || typeof item.instruction !== 'string' || !item.instruction.trim() || item.instruction.length > 400) throw new SfProjectCopyError("/source_476fd99389b30ec33447a82e", '世界基座 V2 输入策略无效。')
   }
   return true
 }
@@ -6660,10 +6674,10 @@ export function assertProseTaskProfileV2(definition: Parameters<typeof assertCod
     || !eq(gate.requiredWriteTargets, ['chapters.content', 'chapters.wordCount'])
     || definition.writeTargets.length !== 1 || definition.writeTargets[0].table !== 'chapters'
     || 'adoptionExtension' in definition.writeTargets[0] || !eq(definition.writeTargets[0].fields, ['content', 'wordCount'])) {
-    throw new Error('正文 V2 完整请求 profile 无效。')
+    throw new SfProjectCopyError("/source_28b9ad1292b150429389c8c2", '正文 V2 完整请求 profile 无效。')
   }
   for (const state of ['empty', 'partial', 'complete'] as const) {
-    if (definition.inputPolicy.states[state]?.handling !== PROSE_INPUT_POLICY.states[state].handling) throw new Error('正文 V2 输入权限无效。')
+    if (definition.inputPolicy.states[state]?.handling !== PROSE_INPUT_POLICY.states[state].handling) throw new SfProjectCopyError("/source_441a6017baffd784865e265a", '正文 V2 输入权限无效。')
   }
   return true
 }
@@ -6714,30 +6728,30 @@ export function validateAgentSkillDefinitionsV1(
   const defaultAgents = new Set<RegisteredAgentId>()
   for (const skill of definitions) {
     const fullCapture = assertRegisteredFullCaptureProfileV2(skill)
-    if (skill.version !== 1) throw new Error(`Agent Skill ${skill.id} 版本不受支持`)
-    if (ids.has(skill.id)) throw new Error(`Agent Skill ID 重复：${skill.id}`)
+    if (skill.version !== 1) throw ((sfErrorP037) => new SfProjectCopyError("/source_ed5a251f25a5b2c44279730d", `Agent Skill ${sfErrorP037} 版本不受支持`, {p0: sfErrorP037}))(`${(skill.id)}`)
+    if (ids.has(skill.id)) throw ((sfErrorP036) => new SfProjectCopyError("/source_d8435cb295965fcbb5f7010f", `Agent Skill ID 重复：${sfErrorP036}`, {p0: sfErrorP036}))(`${(skill.id)}`)
     ids.add(skill.id)
     if (skill.defaultForAgent) {
-      if (defaultAgents.has(skill.agentId)) throw new Error(`Agent ${skill.agentId} 存在多个默认 Skill`)
+      if (defaultAgents.has(skill.agentId)) throw ((sfErrorP035) => new SfProjectCopyError("/source_30d8db75e119852545cb751a", `Agent ${sfErrorP035} 存在多个默认 Skill`, {p0: sfErrorP035}))(`${(skill.agentId)}`)
       defaultAgents.add(skill.agentId)
     }
-    if (!skill.owner.trim()) throw new Error(`Agent Skill ${skill.id} 缺少 owner`)
+    if (!skill.owner.trim()) throw ((sfErrorP034) => new SfProjectCopyError("/source_c6b0119155a9594a661cbe9e", `Agent Skill ${sfErrorP034} 缺少 owner`, {p0: sfErrorP034}))(`${(skill.id)}`)
     if (!/^[a-z0-9][a-z0-9.-]*-v\d+$/.test(skill.promptVersion)) {
-      throw new Error(`Agent Skill ${skill.id} 的 promptVersion 无效`)
+      throw ((sfErrorP033) => new SfProjectCopyError("/source_15f7178e555ff890cefe6a03", `Agent Skill ${sfErrorP033} 的 promptVersion 无效`, {p0: sfErrorP033}))(`${(skill.id)}`)
     }
     if (!executionModesByAgent[skill.agentId].has(skill.executionMode)) {
-      throw new Error(`Agent Skill ${skill.id} 的执行模式与 Agent 不匹配`)
+      throw ((sfErrorP032) => new SfProjectCopyError("/source_bf64e614d495e09a7d58daf8", `Agent Skill ${sfErrorP032} 的执行模式与 Agent 不匹配`, {p0: sfErrorP032}))(`${(skill.id)}`)
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(skill.lastVerifiedAt)) {
-      throw new Error(`Agent Skill ${skill.id} 的 lastVerifiedAt 无效`)
+      throw ((sfErrorP031) => new SfProjectCopyError("/source_06bf4fb0c43e14abba605cf5", `Agent Skill ${sfErrorP031} 的 lastVerifiedAt 无效`, {p0: sfErrorP031}))(`${(skill.id)}`)
     }
     if (skill.maxOutputTokens === null ? !['inspiration.reference-summary', 'inspiration.reference-characters', 'inspiration.reference-analysis-private-chunk', 'world-origin.worldview-field.v2', 'prose.generate.v2', 'prose.continue.v2', 'prose.organize.v2', 'prose.memory.v2'].includes(skill.id) : !Number.isInteger(skill.maxOutputTokens) || skill.maxOutputTokens < 1) {
-      throw new Error(`Agent Skill ${skill.id} 的输出预算无效`)
+      throw ((sfErrorP030) => new SfProjectCopyError("/source_1ed0e773eaaa02aee7e06f33", `Agent Skill ${sfErrorP030} 的输出预算无效`, {p0: sfErrorP030}))(`${(skill.id)}`)
     }
-    if (skill.regressionTests.length === 0) throw new Error(`Agent Skill ${skill.id} 缺少回归证据`)
+    if (skill.regressionTests.length === 0) throw ((sfErrorP029) => new SfProjectCopyError("/source_745e0eb62e8806adb48b8f04", `Agent Skill ${sfErrorP029} 缺少回归证据`, {p0: sfErrorP029}))(`${(skill.id)}`)
     for (const toolName of skill.readToolNames) {
       const tool = AGENT_TOOL_BY_NAME.get(toolName)
-      if (!tool || tool.risk !== 'read') throw new Error(`Agent Skill ${skill.id} 引用了未知只读工具 ${toolName}`)
+      if (!tool || tool.risk !== 'read') throw ((sfErrorP028, sfErrorP115) => new SfProjectCopyError("/source_7ffd6a726e0ed8a0a2f2a1ef", `Agent Skill ${sfErrorP028} 引用了未知只读工具 ${sfErrorP115}`, {p0: sfErrorP028, p1: sfErrorP115}))(`${(skill.id)}`, `${(toolName)}`)
     }
     const authorizedSourceKeys = resolveAgentSkillContextSourceKeysV1(skill, {
       includeOptional: true,
@@ -6745,14 +6759,14 @@ export function validateAgentSkillDefinitionsV1(
     })
     for (const sourceKey of authorizedSourceKeys) {
       if (!CONTEXT_SOURCE_BY_KEY.has(sourceKey)) {
-        throw new Error(`Agent Skill ${skill.id} 引用了未登记上下文源 ${sourceKey}`)
+        throw ((sfErrorP027, sfErrorP114) => new SfProjectCopyError("/source_df7ab61522cd209bb382e6cc", `Agent Skill ${sfErrorP027} 引用了未登记上下文源 ${sfErrorP114}`, {p0: sfErrorP027, p1: sfErrorP114}))(`${(skill.id)}`, `${(sourceKey)}`)
       }
     }
     if (!skill.inputPolicy.sourceKeys.length) {
-      throw new Error(`Agent Skill ${skill.id} 缺少输入状态来源`)
+      throw ((sfErrorP026) => new SfProjectCopyError("/source_d3ac8b6a5f00cd67d71f2b66", `Agent Skill ${sfErrorP026} 缺少输入状态来源`, {p0: sfErrorP026}))(`${(skill.id)}`)
     }
     if (new Set(skill.inputPolicy.sourceKeys).size !== skill.inputPolicy.sourceKeys.length) {
-      throw new Error(`Agent Skill ${skill.id} 的输入状态来源重复`)
+      throw ((sfErrorP025) => new SfProjectCopyError("/source_71e2742abd44f51e70e51c1b", `Agent Skill ${sfErrorP025} 的输入状态来源重复`, {p0: sfErrorP025}))(`${(skill.id)}`)
     }
     for (const sourceKey of skill.inputPolicy.sourceKeys) {
       // A required Canon Gateway reads through its frozen provider source and
@@ -6763,26 +6777,26 @@ export function validateAgentSkillDefinitionsV1(
         && skill.contextGateway.providerSourceKeys.includes('ragSelection')
         && CONTEXT_SOURCE_BY_KEY.has(sourceKey)
       if (!authorizedSourceKeys.includes(sourceKey) && !projectedByRequiredGateway) {
-        throw new Error(`Agent Skill ${skill.id} 的输入状态来源未获读取授权 ${sourceKey}`)
+        throw ((sfErrorP024, sfErrorP113) => new SfProjectCopyError("/source_c88dd5c33bf5e764ec3f818f", `Agent Skill ${sfErrorP024} 的输入状态来源未获读取授权 ${sfErrorP113}`, {p0: sfErrorP024, p1: sfErrorP113}))(`${(skill.id)}`, `${(sourceKey)}`)
       }
     }
     for (const state of ['empty', 'partial', 'complete'] as const) {
       const policy = skill.inputPolicy.states[state]
       if (!AGENT_CONTEXT_INPUT_HANDLINGS.includes(policy.handling)) {
-        throw new Error(`Agent Skill ${skill.id} 的 ${state} 输入处理模式无效`)
+        throw ((sfErrorP023, sfErrorP112) => new SfProjectCopyError("/source_2c4519cdf2d95d083c4e90a0", `Agent Skill ${sfErrorP023} 的 ${sfErrorP112} 输入处理模式无效`, {p0: sfErrorP023, p1: sfErrorP112}))(`${(skill.id)}`, `${(state)}`)
       }
       if (!policy.instruction.trim() || policy.instruction.length > 400) {
-        throw new Error(`Agent Skill ${skill.id} 的 ${state} 输入说明无效`)
+        throw ((sfErrorP022, sfErrorP111) => new SfProjectCopyError("/source_0ead0461af2c90cd714df1a1", `Agent Skill ${sfErrorP022} 的 ${sfErrorP111} 输入说明无效`, {p0: sfErrorP022, p1: sfErrorP111}))(`${(skill.id)}`, `${(state)}`)
       }
     }
     const compression = skill.contextCompression
-    if (compression.version !== 1) throw new Error(`Agent Skill ${skill.id} 的压缩策略版本无效`)
+    if (compression.version !== 1) throw ((sfErrorP021) => new SfProjectCopyError("/source_3c56133b2e9c6bc43e9fba7b", `Agent Skill ${sfErrorP021} 的压缩策略版本无效`, {p0: sfErrorP021}))(`${(skill.id)}`)
     if (!compression.sourceKeys.length || new Set(compression.sourceKeys).size !== compression.sourceKeys.length) {
-      throw new Error(`Agent Skill ${skill.id} 的压缩来源无效`)
+      throw ((sfErrorP020) => new SfProjectCopyError("/source_805edc08c772e0619292ed07", `Agent Skill ${sfErrorP020} 的压缩来源无效`, {p0: sfErrorP020}))(`${(skill.id)}`)
     }
     for (const sourceKey of compression.sourceKeys) {
       if (!authorizedSourceKeys.includes(sourceKey)) {
-        throw new Error(`Agent Skill ${skill.id} 的压缩来源未获读取授权 ${sourceKey}`)
+        throw ((sfErrorP019, sfErrorP110) => new SfProjectCopyError("/source_937bc402bb245a96a918b009", `Agent Skill ${sfErrorP019} 的压缩来源未获读取授权 ${sfErrorP110}`, {p0: sfErrorP019, p1: sfErrorP110}))(`${(skill.id)}`, `${(sourceKey)}`)
       }
     }
     for (const [key, value] of Object.entries({
@@ -6794,34 +6808,34 @@ export function validateAgentSkillDefinitionsV1(
       maxFullTextFallbackTokens: compression.maxFullTextFallbackTokens,
     })) {
       if (!Number.isInteger(value) || value < 1) {
-        throw new Error(`Agent Skill ${skill.id} 的压缩策略 ${key} 无效`)
+        throw ((sfErrorP018, sfErrorP19) => new SfProjectCopyError("/source_47557a43b3ab965cc3319671", `Agent Skill ${sfErrorP018} 的压缩策略 ${sfErrorP19} 无效`, {p0: sfErrorP018, p1: sfErrorP19}))(`${(skill.id)}`, `${(key)}`)
       }
     }
     if (!Number.isFinite(compression.maxFullTextBudgetScale) || compression.maxFullTextBudgetScale < 1) {
-      throw new Error(`Agent Skill ${skill.id} 的全文回退比例无效`)
+      throw ((sfErrorP017) => new SfProjectCopyError("/source_95f7812801cf157d70e6d2df", `Agent Skill ${sfErrorP017} 的全文回退比例无效`, {p0: sfErrorP017}))(`${(skill.id)}`)
     }
     const gateway = skill.contextGateway
     if (gateway) {
       if (gateway.version !== 1 || gateway.rollout !== 'required') {
-        throw new Error(`Agent Skill ${skill.id} 的 Context Gateway 版本或 rollout 无效`)
+        throw ((sfErrorP016) => new SfProjectCopyError("/source_100a6e0cf0bf8ed1dbd55aa9", `Agent Skill ${sfErrorP016} 的 Context Gateway 版本或 rollout 无效`, {p0: sfErrorP016}))(`${(skill.id)}`)
       }
       if (!Array.isArray(gateway.providerSourceKeys) || (!fullCapture && !gateway.providerSourceKeys.length)
         || new Set(gateway.providerSourceKeys).size !== gateway.providerSourceKeys.length) {
-        throw new Error(`Agent Skill ${skill.id} 的 Context Gateway provider source 无效`)
+        throw ((sfErrorP015) => new SfProjectCopyError("/source_daf26b577743261efad3a7d7", `Agent Skill ${sfErrorP015} 的 Context Gateway provider source 无效`, {p0: sfErrorP015}))(`${(skill.id)}`)
       }
       for (const sourceKey of gateway.providerSourceKeys) {
         if (!CONTEXT_SOURCE_BY_KEY.get(sourceKey)?.resources) {
-          throw new Error(`Agent Skill ${skill.id} 的 Context Gateway source ${sourceKey} 未挂 Provider`)
+          throw ((sfErrorP014, sfErrorP18) => new SfProjectCopyError("/source_ff127ee435374574c4574c6e", `Agent Skill ${sfErrorP014} 的 Context Gateway source ${sfErrorP18} 未挂 Provider`, {p0: sfErrorP014, p1: sfErrorP18}))(`${(skill.id)}`, `${(sourceKey)}`)
         }
       }
       if (!gateway.allowedResourceKinds.length
         || gateway.allowedResourceKinds.some(kind => !CONTEXT_RESOURCE_KINDS_V1.includes(kind))) {
-        throw new Error(`Agent Skill ${skill.id} 的 Context Gateway resource kind 无效`)
+        throw ((sfErrorP013) => new SfProjectCopyError("/source_3ad41eb9096d9e1e24bdbed8", `Agent Skill ${sfErrorP013} 的 Context Gateway resource kind 无效`, {p0: sfErrorP013}))(`${(skill.id)}`)
       }
       const depths: readonly ContextResourceDepthV1[] = ['index', 'summary', 'focused', 'full', 'original']
       if (!gateway.allowedDepths.length || gateway.allowedDepths.some(depth => !depths.includes(depth))
         || (gateway.allowedDepths.includes('original') && !gateway.allowOriginalRead)) {
-        throw new Error(`Agent Skill ${skill.id} 的 Context Gateway depth 无效`)
+        throw ((sfErrorP012) => new SfProjectCopyError("/source_67b56006c525c3987ff0f15e", `Agent Skill ${sfErrorP012} 的 Context Gateway depth 无效`, {p0: sfErrorP012}))(`${(skill.id)}`)
       }
       for (const [key, value] of Object.entries({
         maxReadCalls: gateway.maxReadCalls,
@@ -6830,45 +6844,45 @@ export function validateAgentSkillDefinitionsV1(
         maxPlanningModelTokens: gateway.maxPlanningModelTokens,
       })) {
         if (!Number.isSafeInteger(value) || value < 1) {
-          throw new Error(`Agent Skill ${skill.id} 的 Context Gateway ${key} 无效`)
+          throw ((sfErrorP011, sfErrorP17) => new SfProjectCopyError("/source_e37409d4d641f6cefc828a98", `Agent Skill ${sfErrorP011} 的 Context Gateway ${sfErrorP17} 无效`, {p0: sfErrorP011, p1: sfErrorP17}))(`${(skill.id)}`, `${(key)}`)
         }
       }
       if (!Array.isArray(gateway.additionalReadToolNames) || (!fullCapture && !gateway.additionalReadToolNames.length)
         || new Set(gateway.additionalReadToolNames).size !== gateway.additionalReadToolNames.length) {
-        throw new Error(`Agent Skill ${skill.id} 的 Context Gateway 追加读取工具无效`)
+        throw ((sfErrorP010) => new SfProjectCopyError("/source_0e7891b0f1a4cbf5a1206a33", `Agent Skill ${sfErrorP010} 的 Context Gateway 追加读取工具无效`, {p0: sfErrorP010}))(`${(skill.id)}`)
       }
       for (const toolName of gateway.additionalReadToolNames) {
         const tool = AGENT_TOOL_BY_NAME.get(toolName)
         if (!tool || tool.risk !== 'read' || ![
           'list_context_catalog', 'search_context', 'query_world_release', 'read_context_resource', 'read_original_evidence',
         ].includes(toolName)) {
-          throw new Error(`Agent Skill ${skill.id} 的 Context Gateway 工具 ${toolName} 未登记`)
+          throw ((sfErrorP09, sfErrorP16) => new SfProjectCopyError("/source_00665aba668778831c711b88", `Agent Skill ${sfErrorP09} 的 Context Gateway 工具 ${sfErrorP16} 未登记`, {p0: sfErrorP09, p1: sfErrorP16}))(`${(skill.id)}`, `${(toolName)}`)
         }
       }
     }
     for (const target of skill.writeTargets) {
       if (!REGISTRY_BY_NAME.has(target.table)) {
-        throw new Error(`Agent Skill ${skill.id} 引用了未登记表 ${target.table}`)
+        throw ((sfErrorP08, sfErrorP15) => new SfProjectCopyError("/source_13c2e396ed25fa84c5f2c3e0", `Agent Skill ${sfErrorP08} 引用了未登记表 ${sfErrorP15}`, {p0: sfErrorP08, p1: sfErrorP15}))(`${(skill.id)}`, `${(target.table)}`)
       }
       const registered = new Set((FIELD_BY_TARGET.get(target.table) ?? []).map(field => field.field))
       const extension = target.adoptionExtension
         ? ADOPTION_EXTENSIONS.find(item => item.id === target.adoptionExtension)
         : undefined
       if (target.adoptionExtension && (!extension || extension.target !== target.table)) {
-        throw new Error(`Agent Skill ${skill.id} 引用了未登记或目标不匹配的采纳扩展 ${target.adoptionExtension}`)
+        throw ((sfErrorP07, sfErrorP14) => new SfProjectCopyError("/source_fff85d6b77bf6aef0ca3c0e2", `Agent Skill ${sfErrorP07} 引用了未登记或目标不匹配的采纳扩展 ${sfErrorP14}`, {p0: sfErrorP07, p1: sfErrorP14}))(`${(skill.id)}`, `${(target.adoptionExtension)}`)
       }
       if (target.fields.length === 0 && !target.adoptionExtension) {
-        throw new Error(`Agent Skill ${skill.id} 的写目标 ${target.table} 未声明字段或采纳扩展`)
+        throw ((sfErrorP06, sfErrorP13) => new SfProjectCopyError("/source_92da5f2746076fc17593d6f3", `Agent Skill ${sfErrorP06} 的写目标 ${sfErrorP13} 未声明字段或采纳扩展`, {p0: sfErrorP06, p1: sfErrorP13}))(`${(skill.id)}`, `${(target.table)}`)
       }
       for (const field of target.fields) {
         if (!registered.has(field)) {
-          throw new Error(`Agent Skill ${skill.id} 引用了未登记写字段 ${target.table}.${field}`)
+          throw ((sfErrorP05, sfErrorP12, sfErrorP2) => new SfProjectCopyError("/source_ab1cefb698ee7f26817a588a", `Agent Skill ${sfErrorP05} 引用了未登记写字段 ${sfErrorP12}.${sfErrorP2}`, {p0: sfErrorP05, p1: sfErrorP12, p2: sfErrorP2}))(`${(skill.id)}`, `${(target.table)}`, `${(field)}`)
         }
       }
     }
   }
   for (const agentId of REGISTERED_AGENT_IDS) {
-    if (!defaultAgents.has(agentId)) throw new Error(`Agent ${agentId} 缺少默认 Skill`)
+    if (!defaultAgents.has(agentId)) throw ((sfErrorP04) => new SfProjectCopyError("/source_56540c5e7cb1ddd6e85db18f", `Agent ${sfErrorP04} 缺少默认 Skill`, {p0: sfErrorP04}))(`${(agentId)}`)
   }
 }
 
@@ -6884,7 +6898,7 @@ export const DEFAULT_AGENT_SKILL_BY_AGENT: ReadonlyMap<RegisteredAgentId, AgentS
 
 export function getDefaultAgentSkillV1(agentId: RegisteredAgentId): AgentSkillDefinitionV1 {
   const skill = DEFAULT_AGENT_SKILL_BY_AGENT.get(agentId)
-  if (!skill) throw new Error(`Agent ${agentId} 缺少默认 Skill`)
+  if (!skill) throw ((sfErrorP03) => new SfProjectCopyError("/source_56540c5e7cb1ddd6e85db18f", `Agent ${sfErrorP03} 缺少默认 Skill`, {p0: sfErrorP03}))(`${(agentId)}`)
   return skill
 }
 
@@ -6893,9 +6907,9 @@ export function getAgentSkillV1(
   expectedAgentId?: RegisteredAgentId,
 ): AgentSkillDefinitionV1 {
   const skill = AGENT_SKILL_BY_ID.get(skillId)
-  if (!skill) throw new Error(`未知 Agent Skill：${skillId}`)
+  if (!skill) throw ((sfErrorP02) => new SfProjectCopyError("/source_dde3b4466a89ae82225eff88", `未知 Agent Skill：${sfErrorP02}`, {p0: sfErrorP02}))(`${(skillId)}`)
   if (expectedAgentId && skill.agentId !== expectedAgentId) {
-    throw new Error(`Agent Skill ${skillId} 不属于 Agent ${expectedAgentId}`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_75f9260db140b54fb8cd9716", `Agent Skill ${sfErrorP0} 不属于 Agent ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(skillId)}`, `${(expectedAgentId)}`)
   }
   return skill
 }

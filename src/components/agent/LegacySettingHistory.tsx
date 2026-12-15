@@ -2,15 +2,20 @@ import { useState } from 'react'
 import { LEGACY_SETTING_HISTORY_KEY, claimLegacySettingHistoryV1, parseLegacySettingHistory } from '../../lib/agent/legacy-setting-history'
 import { useDialog } from '../shared/Dialog'
 import { resolveScope } from '../../lib/workspace/scope'
+import { getLang, useTranslation } from '../../i18n'
+import { masterUITranslator } from '../../i18n/master-ui'
+import MasterFailure from './MasterFailure'
 
 export default function LegacySettingHistory({ projectId, worldGroupId, onClaimed }: { projectId: number; worldGroupId: number | null; onClaimed: () => void }) {
   const dialog = useDialog()
+  const { lang } = useTranslation(), t = masterUITranslator(lang)
   const [opened, setOpened] = useState(false)
   const [raw, setRaw] = useState<string | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<{ cause: unknown; unreadable?: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
   const inspect = () => {
-    try { setRaw(localStorage.getItem(LEGACY_SETTING_HISTORY_KEY)); setOpened(true) } catch { setError('浏览器不允许读取旧历史。') }
+    setError(null)
+    try { setRaw(localStorage.getItem(LEGACY_SETTING_HISTORY_KEY)); setOpened(true) } catch (cause) { setError({ cause, unreadable: true }) }
   }
   const download = () => {
     if (!raw) return
@@ -19,22 +24,22 @@ export default function LegacySettingHistory({ projectId, worldGroupId, onClaime
   }
   const claim = async () => {
     if (!raw || busy) return
-    setBusy(true); setError('')
+    setBusy(true); setError(null)
     try {
       parseLegacySettingHistory(raw)
       const scope = await resolveScope({ projectId })
-      if (!await dialog.confirm({ title: '确认旧历史属于当前作品？', message: '旧版本没有记录作品归属。确认后将复制到当前作品的炉娘对话；原始历史继续保留，不会直接写入设定或正文。', confirmText: '认领并复制', cancelText: '取消', tone: 'info' })) return
+      if (!await dialog.confirm({ title: () => masterUITranslator(getLang())('legacyClaimTitle'), message: () => masterUITranslator(getLang())('legacyClaimHelp'), confirmText: () => masterUITranslator(getLang())('legacyClaimCopy'), cancelText: () => masterUITranslator(getLang())('cancel'), tone: 'info' })) return
       await claimLegacySettingHistoryV1(projectId, worldGroupId, raw, scope)
       onClaimed()
-    } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)) }
+    } catch (cause) { setError({ cause }) }
     finally { setBusy(false) }
   }
   return <div className="space-y-2 text-xs">
-    <button type="button" onClick={inspect} className="text-text-muted underline">查看待认领的旧设定问答历史</button>
+    <button type="button" onClick={inspect} className="text-text-muted underline">{t('legacyInspect')}</button>
     {opened && <div className="rounded border border-border p-3">
-      <p>旧记录未标记所属作品，尚未载入当前创作对话。</p>
-      {raw ? <><pre className="my-2 max-h-48 overflow-auto whitespace-pre-wrap break-all">{raw}</pre><div className="flex gap-3"><button type="button" onClick={download}>导出原始历史</button><button type="button" disabled={busy} onClick={() => void claim()} className="text-accent">确认属于当前作品并认领</button></div></> : <p>没有可认领的旧历史。</p>}
+      <p>{t('legacyUnclaimedHelp')}</p>
+      {raw ? <><pre data-i18n-original-content="legacy-history" className="my-2 max-h-48 overflow-auto whitespace-pre-wrap break-all">{raw}</pre><div className="flex gap-3"><button type="button" onClick={download}>{t('legacyExport')}</button><button type="button" disabled={busy} onClick={() => void claim()} className="text-accent">{t('legacyClaimCurrent')}</button></div></> : <p>{t('legacyNothingToClaim')}</p>}
     </div>}
-    {error && <p role="alert">{error}</p>}
+    {error && <MasterFailure cause={error.cause} message={error.unreadable ? t('legacyUnreadable') : undefined} />}
   </div>
 }

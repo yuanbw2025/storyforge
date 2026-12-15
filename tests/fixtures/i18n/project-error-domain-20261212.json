@@ -1,0 +1,112 @@
+{
+  "schema": "storyforge.i18n.project-error-domain.v1",
+  "date": "2026-12-12",
+  "baseCommit": "6c13a10a1",
+  "sourceFiles": [
+    {
+      "file": "src/i18n/project-copy-value.ts",
+      "beforeHash": "a5f36cef8e0c404c5cedf5508d4d2ceedc01fb94e4e65f87096d7487cf08dea5",
+      "afterHash": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db",
+      "bindings": [],
+      "kind": "known-error-domain-and-locale-preparation"
+    },
+    {
+      "file": "src/i18n/comic-generation.ts",
+      "beforeHash": "1a668724dd385bb2c9c7b872cb4084ead7f1a32bed267175c542e71afa2a7ef4",
+      "afterHash": "6d8c0749b9e6f3dd7602d8a6bf6f74a1cc3f359261ce00ce8fef840108017c5b",
+      "bindings": [],
+      "kind": "known-error-domain-and-locale-preparation"
+    },
+    {
+      "file": "src/i18n/screenplay-generation.ts",
+      "beforeHash": "ccd130d818077f0d8b3e76bc1d7cfcc7ac25cd085ddf9a5fb0badab991ad40a7",
+      "afterHash": "37a14986f61a5c6c45bb4e91150ce86c8156f0856bdf7feaf733a1fe3159c95d",
+      "bindings": [],
+      "kind": "known-error-domain-and-locale-preparation"
+    },
+    {
+      "file": "src/i18n/motion-generation.ts",
+      "beforeHash": "036264fc54d8b5be0ea8577c32c8e77e132ffdec2f188d275d32d23d146759f6",
+      "afterHash": "bf0357c7a2f981cf5d4f73a2e99459addfc154a8347efbe15cd611c676027f33",
+      "bindings": [],
+      "kind": "known-error-domain-and-locale-preparation"
+    }
+  ],
+  "columns": {
+    "keys": 1,
+    "cells": 6,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "missing": 0,
+    "differences": 0,
+    "foreignFixedHan": 0,
+    "changedRuntimeFiles": 0,
+    "retainedRuntimeCells": 0,
+    "newRuntimeCells": 0,
+    "masterSha256": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "masterUnchanged": true,
+    "apiCalls": 0
+  },
+  "nativeProofReuse": {
+    "masterBefore": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "masterAfter": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "manifests": {
+      "docs/roadmap/internationalization-novel-prompt-manifest.json": {
+        "oldHash": "58bb6fa104081496f9ef8c53d1320d4061f4dce937a51c00d6eb7dc4778cba3b",
+        "newHash": "58bb6fa104081496f9ef8c53d1320d4061f4dce937a51c00d6eb7dc4778cba3b"
+      },
+      "docs/roadmap/internationalization-builtin-prompt-manifest.json": {
+        "oldHash": "96d44fc83b8a0ce8f25f847c2b63cfcebaa82eded9572ba277d4d3065a46f29c",
+        "newHash": "96d44fc83b8a0ce8f25f847c2b63cfcebaa82eded9572ba277d4d3065a46f29c"
+      },
+      "docs/roadmap/internationalization-world-rule-source-manifest.json": {
+        "oldHash": "0195a9fc0adae09bc6cc59eae17a9cb9e6ee9ba998bd983a0c03323be0ee496c",
+        "newHash": "0195a9fc0adae09bc6cc59eae17a9cb9e6ee9ba998bd983a0c03323be0ee496c"
+      }
+    }
+  },
+  "behavior": [
+    "ProjectCopyError now implements the existing LocalizedDomainError base; its registered key, immutable parameters, original .message, Error name and JSON behavior are preserved.",
+    "Nine existing failure adapters now render the specific native project message instead of a generic foreign-language failure. The same Error renders again after a setting change; unknown diagnostics remain separate and unchanged.",
+    "Comic, screenplay and motion generation preparation includes the shared copy dependency before native error formatting. No new retry, model call, schema or Work write.",
+    "Two legacy English production checks now use changeLanguage before switching, so they run independently of previously prepared locales; their contract and preservation assertions remain."
+  ],
+  "checks": {
+    "newCases": 2,
+    "sharedNativeCases": 12,
+    "pureCoreAndTransferCases": 7,
+    "selectedEnglishProducerAndImmutableContractCases": 3,
+    "routingCases": 184,
+    "appAndTargetTypes": 0,
+    "lintWarnings": 0,
+    "apiCalls": 0,
+    "foregroundWindows": 0
+  },
+  "coverage": {
+    "scope": "Four shared error and locale preparation modules; no text changed; pinned native proof dependencies verified; historical full inventory, no full rescan",
+    "summary": {
+      "collectedSourceRows": 62986,
+      "coveredSourceRows": 50663,
+      "unresolvedSourceRows": 12323,
+      "retainedUnusedTranslationRows": 746,
+      "sourceOccurrences": 81299,
+      "boundOccurrences": 63640,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16394,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "wholeProjectAccepted": false
+}

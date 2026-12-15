@@ -1,4 +1,5 @@
 import Dexie from 'dexie'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import * as compatibilityModule from '../../src/lib/product-production/compatibility'
 import { resolveProductBuildCompatibilityPackageV1 } from '../../src/lib/product-production/compatibility-baseline'
 import { createLegacyProductBuildRootTerminalReceiptV1, createProductBuildRootTerminalReceiptV1,
@@ -2480,6 +2481,16 @@ describe('R-PRODUCTPROD-1D · durable bounded DAG scheduler', () => {
       expect(feedback.baselineArtifact.contentHash).toBe(cast.contentHash)
       expect(feedback.changedBaselineInputs).toBeUndefined()
     }
+    await prepareProjectCopyLocale('en')
+    const native = JSON.parse(await readTextAdventureRepairFeedbackV1({
+      projectId: f.scope.projectId, scope: f.scope, productProductionId: f.productionId,
+      productBuildId: f.build.id!, productProductionTaskKey: taskKey,
+      productArtifactKeys: ['content.story-bible'], locale: 'en',
+    }))
+    expect(native.instruction).not.toMatch(/\p{Script=Han}/u)
+    expect(native.lastTaskFailures).toEqual(feedback.lastTaskFailures)
+    expect(native.baselineArtifact).toEqual(feedback.baselineArtifact)
+    expect(native.changedBaselineInputs).toEqual(feedback.changedBaselineInputs)
   })
 
   it('同一专业 task 跨多 epoch 失败时，修复上下文与调度投影都保留最新直接因果失败', async () => {
@@ -2714,6 +2725,13 @@ describe('R-PRODUCTPROD-1D · durable bounded DAG scheduler', () => {
     })
     expect(feedback.baselineArtifact.contentHash).not.toBe(baselineHash)
     expect(feedback.baselineArtifact.contentHash).toMatch(/^[a-f0-9]{64}$/)
+    await prepareProjectCopyLocale('en')
+    const native = JSON.parse(await readTextAdventureRepairFeedbackV1({
+      projectId: f.scope.projectId, scope: f.scope, productProductionId: f.productionId,
+      productBuildId: f.build.id!, productProductionTaskKey: taskKey, locale: 'en',
+    })) as typeof feedback
+    expect(native.instruction).not.toMatch(/\p{Script=Han}/u)
+    expect(native.baselineArtifact).toEqual(feedback.baselineArtifact)
   })
 
   it.each(['unchanged', 'stop-keep', 'archive-restore'] as const)(

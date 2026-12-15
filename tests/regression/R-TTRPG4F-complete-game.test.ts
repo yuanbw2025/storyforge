@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentProductWorld, loadCurrentProductWorldSourceCatalogV1 } from '../helpers/current-product-world'
 import { createCurrentTtrpgRuntimePackageFixture } from '../helpers/current-ttrpg-runtime-package'
@@ -13,6 +14,7 @@ import { completeTtrpgSessionZero, readProductRuntimeStateVersion, readProductRu
 import type { ChatMessage, TtrpgProductionSeatV2, WorldRelease } from '../../src/lib/types'
 
 describe('R-TTRPG4F · full mixed-party game rehearsal', () => {
+  beforeAll(() => prepareProjectCopyLocale('en'))
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
   it('真人、两个 AI 队友和 NPC 依次行动，证据解锁、跨场景结局、分支存档与重放保持一致', async () => {
@@ -37,8 +39,10 @@ describe('R-TTRPG4F · full mixed-party game rehearsal', () => {
       selectedCharacterKeys: campaign.characterTemplates.filter(actor => actor.role === 'player').map(actor => actor.characterKey), completedBy: 'test-owner' })
     const modelKinds = new Set<string>()
     const runAI = async (messages: ChatMessage[]) => {
+      expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
       const prompt = messages.map(message => message.content).join('\n')
       const user = messages.find(message => message.role === 'user')!.content
+      expect(user.split('\n')[0]).not.toMatch(/\p{Script=Han}/u)
       if (prompt.includes('storyforge.ttrpg-director-view')) {
         modelKinds.add('director')
         const view = JSON.parse(user.slice(user.indexOf('{"schema":"storyforge.ttrpg-director-view"')))
@@ -71,7 +75,7 @@ describe('R-TTRPG4F · full mixed-party game rehearsal', () => {
     // Three full rounds exercise every seat and all three discoverable clues.
     for (let round = 0; round < 3; round++) {
       for (let step = 0; step < 8; step++) {
-        const cycle = await runTtrpgKpCycleV1({ scope: world.scope, productRuntimeSessionId: sessionId, runAI, maxAiActions: 8 })
+        const cycle = await runTtrpgKpCycleV1({ locale: 'en', scope: world.scope, productRuntimeSessionId: sessionId, runAI, maxAiActions: 8 })
         const state = await readProductRuntimeState(sessionId)
         const projection = createTtrpgViewerProjectionV1({ state, campaign, rulePack, role: 'player', actorKey: human.actorKey,
           participantControllers: Object.fromEntries((await readTtrpgSessionParticipantsV2(sessionId)).filter(seat => seat.actorKey).map(seat => [seat.actorKey!, seat.controller])) })
@@ -90,7 +94,7 @@ describe('R-TTRPG4F · full mixed-party game rehearsal', () => {
         break
       }
     }
-    await runTtrpgKpCycleV1({ scope: world.scope, productRuntimeSessionId: sessionId, runAI, maxAiActions: 8 })
+    await runTtrpgKpCycleV1({ locale: 'en', scope: world.scope, productRuntimeSessionId: sessionId, runAI, maxAiActions: 8 })
     let state = await readProductRuntimeState(sessionId)
     expect(state.ttrpg!.product!.discoveredClues).toHaveLength(3)
     expect(new Set(state.ttrpg!.product!.actionHistory.map(action => action.actorKey)).size).toBe(4)

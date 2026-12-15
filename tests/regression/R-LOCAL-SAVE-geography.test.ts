@@ -1,3 +1,5 @@
+import { changeLanguage, setLang } from '../../src/i18n'
+import { buildConceptMapPrompt, buildImageMapPrompt } from '../../src/lib/ai/adapters/geography-adapter'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { useGeographyStore as store } from '../../src/stores/project-singletons'
@@ -10,6 +12,19 @@ import { stampNewRecord } from '../../src/lib/workspace/scope'
 import * as scopeModule from '../../src/lib/workspace/scope'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 const raw = '  # 地理原文\r\n\r\n🌋 山川与尾空白。  '
+it('localizes map instructions without changing place names or descriptions', async () => {
+  try {
+    await changeLanguage('en')
+    const locations = [{ id: 'port', name: '临渊港', description: '', significance: '', type: 'city' as const, parentId: null, order: 0 }]
+    const concept = buildConceptMapPrompt('', locations).map(message => message.content).join('\n')
+    const image = buildImageMapPrompt('Project', '', locations)
+    for (const prompt of [concept, image]) {
+      expect(prompt).toContain('临渊港')
+      expect(prompt.split('临渊港').join('')).not.toMatch(/\p{Script=Han}|\/source_[a-f0-9]{24}/u)
+    }
+  } finally { setLang('zh-CN') }
+}, 15_000)
+
 const locations = JSON.stringify([{ id: 'port', name: '港口', description: raw, significance: ' 原文  ', type: 'city', parentId: null, order: 0 }])
 beforeEach(async () => {
   resetPendingEditCoordinatorForTestsV1(); await db.delete(); await db.open()

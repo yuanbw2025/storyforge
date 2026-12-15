@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionPlanV3 } from '../types'
 import {
   TEXT_OPEN_WORLD_PRODUCTION_ARTIFACT_DEFINITIONS_V1,
@@ -55,13 +57,13 @@ const CROSS_TRACK_OUTPUTS: Readonly<Record<string, TextOpenWorldResponsibilityTr
   'text-open-world.content-budget': 'game-content',
 }
 
-function fail(message: string): never {
-  throw new Error(`[text-open-world-responsibility] ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_a76a98738e644cb1f0f445ed", `[text-open-world-responsibility] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
 export function textOpenWorldTaskResponsibilityV1(taskKey: string): TextOpenWorldResponsibilityTrackV1 {
   return Object.prototype.hasOwnProperty.call(TASK_TRACKS, taskKey)
-    ? TASK_TRACKS[taskKey] : fail(`未登记任务责任:${taskKey}`)
+    ? TASK_TRACKS[taskKey] : fail(((sfDetailP0)=>new SfProjectCopyText("/source_8b25fde95f71445757df62ab",`未登记任务责任:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(taskKey)))
 }
 
 export function textOpenWorldArtifactResponsibilityV1(artifactKey: string): {
@@ -72,7 +74,7 @@ export function textOpenWorldArtifactResponsibilityV1(artifactKey: string): {
   const kind = textOpenWorldProductionArtifactKindForKeyV1(artifactKey)
   const ownerTaskKey = kind === 'image' ? 'media.visual' : kind === 'audio' ? 'media.audio'
     : TEXT_OPEN_WORLD_PRODUCTION_ARTIFACT_DEFINITIONS_V1.find(item => item.kind === kind)?.ownerTaskKey
-      ?? fail(`未登记产物 owner:${artifactKey}`)
+      ?? fail(((sfDetailP02)=>new SfProjectCopyText("/source_63ed9b87bb3ab6bfbd6295be",`未登记产物 owner:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(artifactKey)))
   return {
     responsibilityTrack: CROSS_TRACK_OUTPUTS[artifactKey] ?? textOpenWorldTaskResponsibilityV1(ownerTaskKey),
     ownerTaskKey, productOwner: 'text-open-world',
@@ -105,11 +107,11 @@ export interface TextOpenWorldResponsibilityMatrixV1 {
 export function createTextOpenWorldResponsibilityMatrixV1(
   plan: ProductProductionPlanV3,
 ): TextOpenWorldResponsibilityMatrixV1 {
-  if (plan.productType !== 'text-open-world') fail('不是文字开放世界计划')
+  if (plan.productType !== 'text-open-world') fail(new SfProjectCopyText("/source_b985605062a9c1f611118d24",'不是文字开放世界计划'))
   const keys = new Set(plan.tasks.map(task => task.taskKey))
   if (keys.size !== plan.tasks.length
     || TEXT_OPEN_WORLD_PRODUCTION_TASK_CONTRACTS_V1.some(task => !keys.has(task.taskKey))) {
-    fail('正式任务集合不完整或重复')
+    fail(new SfProjectCopyText("/source_05d6c858e42e1038ac5be8ce",'正式任务集合不完整或重复'))
   }
   const artifacts: TextOpenWorldResponsibilityMatrixV1['artifacts'] = []
   const tasks = plan.tasks.map(task => {
@@ -119,7 +121,7 @@ export function createTextOpenWorldResponsibilityMatrixV1(
     const outputs = task.outputArtifactKeys.map(artifactKey => {
       const owner = textOpenWorldArtifactResponsibilityV1(artifactKey)
       if (owner.ownerTaskKey !== task.taskKey || artifacts.some(item => item.artifactKey === artifactKey)) {
-        fail(`产物 owner 错配或重复:${artifactKey}`)
+        fail(((sfDetailP03)=>new SfProjectCopyText("/source_d9dacfe1d09a33d2edcd4653",`产物 owner 错配或重复:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(artifactKey)))
       }
       artifacts.push({
         ...owner, artifactKey, assembly,
@@ -128,7 +130,7 @@ export function createTextOpenWorldResponsibilityMatrixV1(
       return owner
     })
     if (definition && definition.outputArtifactKeys.some(key => !task.outputArtifactKeys.includes(key))) {
-      fail(`缺少正式输出:${task.taskKey}`)
+      fail(((sfDetailP04)=>new SfProjectCopyText("/source_59088296dcabbcfd80527c02",`缺少正式输出:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(task.taskKey)))
     }
     return {
       taskKey: task.taskKey, responsibilityTrack,
@@ -145,7 +147,7 @@ export function createTextOpenWorldResponsibilityMatrixV1(
   for (const task of tasks) {
     if (task.dependsOn.some(key => !keys.has(key))
       || task.inputArtifactKeys.some(key => !artifacts.some(item => item.artifactKey === key))) {
-      fail(`输入依赖不闭合:${task.taskKey}`)
+      fail(((sfDetailP05)=>new SfProjectCopyText("/source_bae159501b007819313745ee",`输入依赖不闭合:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(task.taskKey)))
     }
   }
   return { tasks, artifacts }

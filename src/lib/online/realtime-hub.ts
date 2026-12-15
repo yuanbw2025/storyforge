@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { AuthoritativeOnlineRoomV1, OnlineRoomAuthorityError } from './room-authority'
 
 export interface OnlineRoomRealtimeSignalV1 {
@@ -50,7 +52,7 @@ interface SubscriberV1 {
   send(signal: OnlineRoomRealtimeSignalV1): void | Promise<void>
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new OnlineRoomAuthorityError(code, message)
 }
 
@@ -65,7 +67,7 @@ export class OnlineRoomRealtimeHubV1 implements OnlineRoomRealtimeCoordinatorV1 
 
   constructor(private readonly limits: { total: number; perRoom: number } = { total: 2_000, perRoom: 20 }) {
     if (!Number.isInteger(limits.total) || limits.total < 1 || !Number.isInteger(limits.perRoom) || limits.perRoom < 1) {
-      fail('configuration', '实时订阅容量无效')
+      fail('configuration', new SfProjectCopyText("/source_0c6095f8b779ad97ef453510",'实时订阅容量无效'))
     }
   }
 
@@ -76,10 +78,10 @@ export class OnlineRoomRealtimeHubV1 implements OnlineRoomRealtimeCoordinatorV1 
     afterSequence: number
     send(signal: OnlineRoomRealtimeSignalV1): void | Promise<void>
   }): Promise<OnlineRoomRealtimeSubscriptionV1> {
-    if (this.subscribers.size >= this.limits.total) fail('service_unavailable', '实时订阅总容量已满')
+    if (this.subscribers.size >= this.limits.total) fail('service_unavailable', new SfProjectCopyText("/source_0c60a63e60bb5398e5207985",'实时订阅总容量已满'))
     const roomCount = [...this.subscribers.values()].filter(row => row.roomId === input.room.roomId).length
-    if (roomCount >= this.limits.perRoom) fail('service_unavailable', '房间实时订阅容量已满')
-    if (typeof input.send !== 'function') fail('protocol', '实时发送回调无效')
+    if (roomCount >= this.limits.perRoom) fail('service_unavailable', new SfProjectCopyText("/source_198659e04f9796b2a508623b",'房间实时订阅容量已满'))
+    if (typeof input.send !== 'function') fail('protocol', new SfProjectCopyText("/source_f3334eb419336f8d1cb057e0",'实时发送回调无效'))
     const authenticated = await input.room.reconnect({
       memberId: input.memberId,
       authToken: input.authToken,
@@ -106,7 +108,7 @@ export class OnlineRoomRealtimeHubV1 implements OnlineRoomRealtimeCoordinatorV1 
 
   async notify(roomId: string, cursor: number): Promise<void> {
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(roomId)
-      || !Number.isInteger(cursor) || cursor < 0) fail('protocol', '实时游标通知无效')
+      || !Number.isInteger(cursor) || cursor < 0) fail('protocol', new SfProjectCopyText("/source_c3ae66164c1059b931ca7176",'实时游标通知无效'))
     const targets = [...this.subscribers.values()].filter(row => row.roomId === roomId && row.cursor < cursor)
     await Promise.all(targets.map(async subscriber => {
       try {
@@ -131,7 +133,7 @@ export class OnlineRoomRealtimeHubV1 implements OnlineRoomRealtimeCoordinatorV1 
     signal?: AbortSignal
   }): Promise<{ cursor: number; timedOut: boolean }> {
     if (!Number.isInteger(input.timeoutMs) || input.timeoutMs < 100 || input.timeoutMs > 25_000) {
-      fail('protocol', '实时等待 timeoutMs 无效')
+      fail('protocol', new SfProjectCopyText("/source_d6c218a95e22e99b77e58df2",'实时等待 timeoutMs 无效'))
     }
     let subscription: OnlineRoomRealtimeSubscriptionV1 | null = null
     let timer: ReturnType<typeof setTimeout> | null = null
@@ -161,7 +163,7 @@ export class OnlineRoomRealtimeHubV1 implements OnlineRoomRealtimeCoordinatorV1 
       if (settled) return
       settled = true
       cleanup()
-      rejectWait(new OnlineRoomAuthorityError('request_aborted', '实时等待已取消'))
+      rejectWait(new OnlineRoomAuthorityError('request_aborted', new SfForwardedCopy("/source_5379b57c1668f4aaa515235e",'实时等待已取消')))
     }
     if (input.signal?.aborted) onAbort()
     else input.signal?.addEventListener('abort', onAbort, { once: true })
@@ -207,17 +209,17 @@ export class OnlineRoomRealtimeHubV1 implements OnlineRoomRealtimeCoordinatorV1 
 export class FanoutBackedOnlineRoomRealtimeV1 implements OnlineRoomRealtimeCoordinatorV1 {
   constructor(private readonly transport: OnlineRoomRealtimeFanoutTransportV1) {
     if (!transport || typeof transport.publish !== 'function' || typeof transport.waitForCursor !== 'function') {
-      fail('configuration', '外部实时 fanout 配置无效')
+      fail('configuration', new SfProjectCopyText("/source_4246b581e39ae93bc50bb6e5",'外部实时 fanout 配置无效'))
     }
   }
 
   async notify(roomId: string, cursor: number): Promise<void> {
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(roomId)
-      || !Number.isInteger(cursor) || cursor < 0) fail('protocol', '实时游标通知无效')
+      || !Number.isInteger(cursor) || cursor < 0) fail('protocol', new SfProjectCopyText("/source_c3ae66164c1059b931ca7176",'实时游标通知无效'))
     try {
       await this.transport.publish({ protocolVersion: 1, type: 'cursor.advanced', roomId, cursor })
     } catch {
-      fail('service_unavailable', '外部实时 fanout 发布失败')
+      fail('service_unavailable', new SfProjectCopyText("/source_8d08807bba5a28526670b259",'外部实时 fanout 发布失败'))
     }
   }
 
@@ -231,9 +233,9 @@ export class FanoutBackedOnlineRoomRealtimeV1 implements OnlineRoomRealtimeCoord
   }): Promise<{ cursor: number; timedOut: boolean }> {
     if (!Number.isInteger(input.afterSequence) || input.afterSequence < 0
       || !Number.isInteger(input.timeoutMs) || input.timeoutMs < 100 || input.timeoutMs > 25_000) {
-      fail('protocol', '实时等待参数无效')
+      fail('protocol', new SfProjectCopyText("/source_1d965f90484eac5bc866a3e5",'实时等待参数无效'))
     }
-    if (input.signal?.aborted) fail('request_aborted', '实时等待已取消')
+    if (input.signal?.aborted) fail('request_aborted', new SfProjectCopyText("/source_5379b57c1668f4aaa515235e",'实时等待已取消'))
     const authenticated = await input.room.reconnect({
       memberId: input.memberId,
       authToken: input.authToken,
@@ -251,13 +253,13 @@ export class FanoutBackedOnlineRoomRealtimeV1 implements OnlineRoomRealtimeCoord
         signal: input.signal,
       })
     } catch {
-      if (input.signal?.aborted) fail('request_aborted', '实时等待已取消')
-      fail('service_unavailable', '外部实时 fanout 等待失败')
+      if (input.signal?.aborted) fail('request_aborted', new SfProjectCopyText("/source_5379b57c1668f4aaa515235e",'实时等待已取消'))
+      fail('service_unavailable', new SfProjectCopyText("/source_b5eb47e27bc50e7d34d083cf",'外部实时 fanout 等待失败'))
     }
     if (!observed || typeof observed !== 'object' || typeof observed.timedOut !== 'boolean'
       || !Number.isInteger(observed.cursor) || observed.cursor < input.afterSequence
       || (observed.timedOut ? observed.cursor !== input.afterSequence : observed.cursor === input.afterSequence)) {
-      fail('service_unavailable', '外部实时 fanout 返回无效游标')
+      fail('service_unavailable', new SfProjectCopyText("/source_f9a0e93a1ae23c61a7311fba",'外部实时 fanout 返回无效游标'))
     }
     return { cursor: observed.cursor, timedOut: observed.timedOut }
   }

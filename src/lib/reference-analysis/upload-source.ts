@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { openImportBlobTextSourceV1 } from '../import/blob-text-source'
 import type { ReferenceSourceChunkPlanV1, ReferenceSourceReaderV1 } from './source-storage'
 
@@ -10,7 +11,7 @@ export async function planReferenceUploadSourceV1(blob: Blob, options: {
   onProgress?: (readBytes: number, totalBytes: number) => void
 } = {}) {
   const source = await openImportBlobTextSourceV1(blob, options)
-  if (!source.hasText) throw new Error('文件内容为空')
+  if (!source.hasText) throw new SfProjectCopyError("/source_b28abd77b8a029b1093a9e88", '文件内容为空')
   const chunks: ReferenceSourceChunkPlanV1[] = []
   for (let startChar = 0; startChar < source.totalChars;) {
     options.signal?.throwIfAborted()

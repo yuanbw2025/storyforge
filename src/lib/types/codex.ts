@@ -1,5 +1,7 @@
 import type { NarrativeDomainMetadataV1, NarrativeDomainFieldsV1 } from './narrative-domain'
 import type { RagDocumentMetadata } from './rag-library'
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 
 /**
  * Phase 35-a — 词条系统（Codex）数据模型
@@ -163,18 +165,18 @@ function validFieldList(value: unknown): value is CodexFieldDef[] {
     keys.add(field.key); return true
   })
 }
-export function codexCategoryFormatIssueV1(category: Pick<CodexCategory, 'fieldSchema'>): string | null {
-  return validFieldList(codexJSON(category.fieldSchema, [])) ? null : '分类的专属字段格式异常'
+export function codexCategoryFormatIssueV1(category: Pick<CodexCategory, 'fieldSchema'>, locale?: LangCode): string | null {
+  return validFieldList(codexJSON(category.fieldSchema, [])) ? null : formatProjectCopyText(locale, '/source_2f6f432dd89a6561c81914eb', '分类的专属字段格式异常')
 }
-export function codexEntryFormatIssueV1(entry: Pick<CodexEntry, 'name' | 'icon' | 'summary' | 'description' | 'fields' | 'refs' | 'tags'>): string | null {
+export function codexEntryFormatIssueV1(entry: Pick<CodexEntry, 'name' | 'icon' | 'summary' | 'description' | 'fields' | 'refs' | 'tags'>, locale?: LangCode): string | null {
   if (['name', 'summary', 'description'].some(key => typeof entry[key as 'name' | 'summary' | 'description'] !== 'string')
-    || (entry.icon != null && typeof entry.icon !== 'string')) return '基础文本格式异常'
+    || (entry.icon != null && typeof entry.icon !== 'string')) return formatProjectCopyText(locale, '/source_1cc9480b88c485f7c2240150', '基础文本格式异常')
   const fields = codexJSON(entry.fields, {})
-  if (!codexObject(fields) || !Object.values(fields).every(value => typeof value === 'string')) return '专属属性格式异常'
+  if (!codexObject(fields) || !Object.values(fields).every(value => typeof value === 'string')) return formatProjectCopyText(locale, '/source_d8faf26f277407941df5386c', '专属属性格式异常')
   const refs = codexJSON(entry.refs, {})
-  if (!codexObject(refs) || !Object.values(refs).every(value => Array.isArray(value) && value.every(id => Number.isInteger(id) && id > 0))) return '关联词条格式异常'
+  if (!codexObject(refs) || !Object.values(refs).every(value => Array.isArray(value) && value.every(id => Number.isInteger(id) && id > 0))) return formatProjectCopyText(locale, '/source_2a3a5c1198a9fa27833a736f', '关联词条格式异常')
   const tags = codexJSON(entry.tags, [])
-  if (!Array.isArray(tags) || !tags.every(tag => typeof tag === 'string')) return '标签格式异常'
+  if (!Array.isArray(tags) || !tags.every(tag => typeof tag === 'string')) return formatProjectCopyText(locale, '/source_ca04c91d6042e260bd1e9681', '标签格式异常')
   return null
 }
 export function parseFieldSchema(json: string | undefined): CodexFieldDef[] {

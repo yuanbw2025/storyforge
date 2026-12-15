@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Portable evidence of a real frozen-world read; never substitutes a new context read. */
 import { db } from '../db/schema'
 import { hashCanonicalValue, canonicalStringify } from '../agent/run/hash'
@@ -14,20 +15,20 @@ interface PortableWorldContextBindingV1 {
 const HASH = /^[a-f0-9]{64}$/
 async function parseBindings(json: string | undefined): Promise<PortableWorldContextBindingV1[]> {
   if (json === undefined) return []
-  if (typeof json !== 'string' || json.length > 8000000) throw new Error('[world-context-portability] 世界读取证明超过便携预算')
+  if (typeof json !== 'string' || json.length > 8000000) throw new SfProjectCopyError("/source_44dc20853bf09ae9baafbf4e", '[world-context-portability] 世界读取证明超过便携预算')
   const rows: unknown = JSON.parse(json)
-  if (!Array.isArray(rows) || rows.length > 10000) throw new Error('[world-context-portability] 世界读取证明必须有界')
+  if (!Array.isArray(rows) || rows.length > 10000) throw new SfProjectCopyError("/source_ce46a8dddcf7e75c4f4a75a7", '[world-context-portability] 世界读取证明必须有界')
   const result: PortableWorldContextBindingV1[] = []
   for (const row of rows) {
-    if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error('[world-context-portability] 世界读取证明损坏')
+    if (!row || typeof row !== 'object' || Array.isArray(row)) throw new SfProjectCopyError("/source_c97351779f7cc04c4b816548", '[world-context-portability] 世界读取证明损坏')
     const value = row as PortableWorldContextBindingV1
     const keys = ['schema','version','manifestHash','sourceScopeFingerprint','worldReleaseUid','worldReleaseHash','bindingHash'].sort()
     if (Object.keys(value).sort().join() !== keys.join() || value.schema !== 'storyforge.portable-world-context-binding' || value.version !== 1
       || ![value.manifestHash,value.sourceScopeFingerprint,value.worldReleaseHash,value.bindingHash].every(v => typeof v === 'string' && HASH.test(v))
-      || typeof value.worldReleaseUid !== 'string' || !value.worldReleaseUid.trim() || value.worldReleaseUid.length > 512) throw new Error('[world-context-portability] 世界读取证明字段不合法')
+      || typeof value.worldReleaseUid !== 'string' || !value.worldReleaseUid.trim() || value.worldReleaseUid.length > 512) throw new SfProjectCopyError("/source_08b8de8206d579040de2d5ca", '[world-context-portability] 世界读取证明字段不合法')
     const { bindingHash,...body } = value
-    if (bindingHash !== await hashCanonicalValue(body)) throw new Error('[world-context-portability] 世界读取证明 hash 不一致')
-    if (result.some(r => r.manifestHash === value.manifestHash)) throw new Error('[world-context-portability] 世界读取证明重复')
+    if (bindingHash !== await hashCanonicalValue(body)) throw new SfProjectCopyError("/source_77b9c2222a2c06cd69ddfdc2", '[world-context-portability] 世界读取证明 hash 不一致')
+    if (result.some(r => r.manifestHash === value.manifestHash)) throw new SfProjectCopyError("/source_98e9fe9533d180cdf4cfc7ca", '[world-context-portability] 世界读取证明重复')
     result.push(value)
   }
   return result
@@ -72,7 +73,7 @@ export async function freezeTtrpgWorldContextBindingsForExportV1(runId: number):
     if (previous && importedAndReverified(snapshot)) continue
     const refsForWorld = decisions.flatMap(d => d.sourceRefs)
     const ids = new Set(refsForWorld.map(r => r.recordId))
-    if (refsForWorld.some(r => r.table !== 'worldReleases') || ids.size !== 1) throw new Error('[world-context-portability] 世界读取来源不唯一')
+    if (refsForWorld.some(r => r.table !== 'worldReleases') || ids.size !== 1) throw new SfProjectCopyError("/source_81ebc3e6bc903dde06b13fc0", '[world-context-portability] 世界读取来源不唯一')
     const reference = await createWorldReferenceV1(Number(refsForWorld[0].recordId)).catch(error => {
       if (imported && error instanceof WorldReferenceErrorV1 && error.code === 'release-missing') return null
       throw error
@@ -84,12 +85,12 @@ export async function freezeTtrpgWorldContextBindingsForExportV1(runId: number):
     const uid = reference.releaseUid
     if (fingerprint !== manifest.gateway.scopeFingerprint || refsForWorld.some(r => r.revision !== uid)) {
       if (imported) continue
-      throw new Error('[world-context-portability] 原 Context Manifest 与世界版本不闭合')
+      throw new SfProjectCopyError("/source_51ca84fe3cd6d4e114a3f718", '[world-context-portability] 原 Context Manifest 与世界版本不闭合')
     }
     const body = { schema: 'storyforge.portable-world-context-binding' as const,version: 1 as const,manifestHash: manifest.manifestHash,
       sourceScopeFingerprint: fingerprint,worldReleaseUid: uid,worldReleaseHash: reference.releaseHash }
     const binding = { ...body,bindingHash: await hashCanonicalValue(body) }
-    if (previous && previous.bindingHash !== binding.bindingHash) throw new Error('[world-context-portability] 同一读取证明发生漂移')
+    if (previous && previous.bindingHash !== binding.bindingHash) throw new SfProjectCopyError("/source_5b1ba078b4b4a3dac30c115e", '[world-context-portability] 同一读取证明发生漂移')
     if (!previous) bindings.push(binding)
   }
   return bindings.length ? canonicalStringify(bindings.sort((a,b) => a.manifestHash.localeCompare(b.manifestHash))) : undefined

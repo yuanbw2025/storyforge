@@ -16,7 +16,7 @@ describe('R-16: selective state extraction wiring', () => {
     )
 
     expect(body).toContain("readOwnedRows<StateCard>(workspaceScope, 'stateCards', { owner: 'work' })")
-    expect(body).toContain('selectStateCardContextV1(originalStateCards, persisted.plain, extraStateIds).text')
+    expect(body).toContain('selectStateCardContextV1(originalStateCards, persisted.plain, extraStateIds, stateContextPresentationV1(organizationInstructions.locale)).text')
     expect(body).not.toContain('const stateCtx = buildStateContext()')
   })
 

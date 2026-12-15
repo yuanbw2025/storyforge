@@ -3,6 +3,9 @@ import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { createLongform } from './helpers/product-entry'
 
+test.use({ locale: 'zh-CN' })
+
+
 const baseUrl = 'https://one-click-draft.invalid/v1'
 
 for (const short of [false, true]) test(short ? '炉娘保留完整偏短章节，刷新后按实际字数采纳，无额外补写' : '炉娘接受一句话，连续生成全书，刷新后一次采纳设定、大纲和正文', async ({ page }) => {

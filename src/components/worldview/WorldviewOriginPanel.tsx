@@ -1,3 +1,7 @@
+import { useTranslation } from '../../i18n'
+import { worldFieldUiTranslator } from '../../i18n/world-field-ui'
+import { worldOriginPanelFields } from '../../i18n/world-panel-presentation'
+import MasterFailure from '../agent/MasterFailure'
 import { PowerAuthoringWorkspaceV1 } from './PowerAuthoringControls'
 import { useCultivationStore } from '../../stores/cultivation'
 import { inputAreaLayoutV1, worldviewInputAreaFieldV1 } from '../../lib/input-area-layout'
@@ -51,6 +55,8 @@ interface Props {
 
 /** v3 §2.1 — 世界观.世界起源（三个子模块） */
 export default function WorldviewOriginPanel({ project, initialWorldviewId, initialField, onFieldChange, initialPowerTarget, resizableInputs = false, confirmedLocalSaves = false }: Props) {
+  const { lang } = useTranslation(), t=worldFieldUiTranslator(lang)
+  const fields=worldOriginPanelFields(lang)
   const compact = useWorldSettingsLayout()
   const { worldview, saveWorldview, localSaveWitnesses, loading, loadError, loadedScope, activeWorldGroupId } = useWorldviewStore()
   const activeGroupId = useWorldGroupStore(s => s.activeGroupId)
@@ -124,13 +130,11 @@ export default function WorldviewOriginPanel({ project, initialWorldviewId, init
       {!compact && <div className="pb-4 border-b border-border/40">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            🌌 世界起源与核心设定
-          </h2>
+            {t('originTitle')}</h2>
           {project.enableMultiWorld && <WorldGroupSwitcher />}
         </div>
         <p className="text-xs text-text-muted mt-0.5">
-          定义世界的起源、力量体系与信仰体系。如需声明真实与幻想的规则，请前往「⚖️ 真实与幻想」面板。
-        </p>
+          {t('originIntro')}</p>
         <div className="mt-3 max-w-xl">
           <CodexSearchBar scope={authorScope} worldGroupId={targetWorldGroupId}
             categoryKeys={['originPower', 'originDeity']}
@@ -154,7 +158,7 @@ export default function WorldviewOriginPanel({ project, initialWorldviewId, init
 
         {/* ── 右侧：所有字段同时渲染，hidden 控制显示 ── */}
         <div className={compact ? 'lf-world-content' : 'flex-1 min-w-0'}>
-          {compact && <WorldSettingsToolbar title={<>{WORLDVIEW_ORIGIN_FIELDS.find(field => field.key === active)?.icon} {WORLDVIEW_ORIGIN_FIELDS.find(field => field.key === active)?.label}</>}
+          {compact && <WorldSettingsToolbar title={<>{fields.find(field => field.key === active)?.icon} {fields.find(field => field.key === active)?.label}</>}
             actions={project.enableMultiWorld && <WorldGroupSwitcher />}
             search={<CodexSearchBar compact scope={authorScope} worldGroupId={targetWorldGroupId}
               categoryKeys={['originPower', 'originDeity']} onJump={key => setActive(key === 'originDeity' ? 'divine' : 'power')} />}
@@ -163,7 +167,7 @@ export default function WorldviewOriginPanel({ project, initialWorldviewId, init
           <div className={active === 'origin' ? '' : 'hidden'}>
             <TextFieldEditor
               resizableInputs={resizableInputs}
-              field={WORLDVIEW_ORIGIN_FIELDS[0]}
+              field={fields[0]}
               value={worldOrigin}
               localSave={confirmedLocalSaves ? { identity: { ...authorScope, table: 'worldviews', field: 'worldOrigin', worldGroupId: targetWorldGroupId }, witness: localSaveWitnesses.worldOrigin ?? null } : undefined}
               onChange={(v, intent) => {
@@ -189,7 +193,7 @@ export default function WorldviewOriginPanel({ project, initialWorldviewId, init
           <div className={active === 'power' ? '' : 'hidden'}>
             <TextFieldEditor
               resizableInputs={resizableInputs}
-              field={WORLDVIEW_ORIGIN_FIELDS[1]}
+              field={fields[1]}
               value={powerHierarchy}
               localSave={confirmedLocalSaves ? { identity: { ...authorScope, table: 'worldviews', field: 'powerHierarchy', worldGroupId: targetWorldGroupId }, witness: localSaveWitnesses.powerHierarchy ?? null } : undefined}
               onChange={(v, intent) => {
@@ -214,8 +218,8 @@ export default function WorldviewOriginPanel({ project, initialWorldviewId, init
             <CultivationSystemsPanel resizableInputs={resizableInputs} project={project} initialSystemId={initialPowerTarget?.table === 'cultivationSystems' ? initialPowerTarget.recordId : null}/>
             </PowerAuthoringWorkspaceV1>
             <div className="mt-6">
-              <h3 className="text-sm font-semibold text-text-primary mb-1">📚 力量层级 · 具体词条</h3>
-              <p className="text-xs text-text-muted mb-3">在上面写完力量体系「全貌」后，这里把各等级/层级逐条登记，可自定义字段、打重要度星级，并进入 AI 生成上下文。</p>
+              <h3 className="text-sm font-semibold text-text-primary mb-1">{t('powerEntriesTitle')}</h3>
+              <p className="text-xs text-text-muted mb-3">{t('powerEntriesHelp')}</p>
               <CodexPanel
                 project={project}
                 fixedCategoryKeys={['originPower']}
@@ -229,7 +233,7 @@ export default function WorldviewOriginPanel({ project, initialWorldviewId, init
           <div className={active === 'divine' ? '' : 'hidden'}>
             <DivineFieldEditor
               resizableInputs={resizableInputs}
-              field={WORLDVIEW_ORIGIN_FIELDS[2]}
+              field={fields[2]}
               divineDesign={divineDesign}
               localSaveFor={confirmedLocalSaves ? key => ({
                 identity: { ...authorScope, table: 'worldviews', field: `divineDesign.${key}`, worldGroupId: targetWorldGroupId },
@@ -253,8 +257,8 @@ export default function WorldviewOriginPanel({ project, initialWorldviewId, init
               }}
             />
             <div className="mt-6">
-              <h3 className="text-sm font-semibold text-text-primary mb-1">📚 神明信仰 · 具体词条</h3>
-              <p className="text-xs text-text-muted mb-3">在上面写完信仰体系「全貌」后，这里把各神明/信仰逐条登记，可自定义字段、打重要度星级，并进入 AI 生成上下文。</p>
+              <h3 className="text-sm font-semibold text-text-primary mb-1">{t('deityEntriesTitle')}</h3>
+              <p className="text-xs text-text-muted mb-3">{t('deityEntriesHelp')}</p>
               <CodexPanel
                 project={project}
                 fixedCategoryKeys={['originDeity']}
@@ -367,9 +371,10 @@ function DivineFieldEditor({
   onRunningChange: (running: boolean) => void
   onAdopted: (candidate: PendingMasterCandidate) => Promise<void>
 }) {
+  const { lang } = useTranslation(), t=worldFieldUiTranslator(lang)
   const [toggleSaving, setToggleSaving] = useState(false)
   const compact = useWorldSettingsLayout()
-  const [toggleFailure, setToggleFailure] = useState<{ message: string; retry: () => Promise<void> } | null>(null)
+  const [toggleFailure, setToggleFailure] = useState<{ cause: unknown; retry: () => Promise<void> } | null>(null)
   const saveDivinity = async (hasDivinity: boolean, writer = onDivineChange) => {
     setToggleSaving(true)
     try {
@@ -377,7 +382,7 @@ function DivineFieldEditor({
       setToggleFailure(null)
     } catch (cause) {
       setToggleFailure({
-        message: cause instanceof Error ? cause.message : '保存失败',
+        cause,
         retry: () => saveDivinity(hasDivinity, writer),
       })
     } finally { setToggleSaving(false) }
@@ -400,18 +405,18 @@ function DivineFieldEditor({
           onChange={e => { void saveDivinity(e.target.checked) }}
           className="accent-accent"
         />
-        <span className="text-text-secondary">包含神明或宗教信仰设定（神明是否存在可保留未知）</span>
+        <span className="text-text-secondary">{t('divinityToggle')}</span>
       </label>
 
       {toggleFailure && <div className="text-xs text-error">
-        <p role="alert">神明开关未保存：{toggleFailure.message}</p>
-        <button type="button" disabled={toggleSaving} onClick={() => { void toggleFailure.retry() }} className="underline">重试保存</button>
+        <MasterFailure cause={toggleFailure.cause} message={t('divinitySaveFailed')} className="text-xs text-error" />
+        <button type="button" disabled={toggleSaving} onClick={() => { void toggleFailure.retry() }} className="underline">{t('retrySave')}</button>
       </div>}
 
       {divineDesign.hasDivinity && (
         <div className="space-y-0 divide-y divide-border/40">
           <div className="flex gap-4 py-3 first:pt-0">
-            <span className="w-24 shrink-0 text-xs text-text-muted pt-0.5 text-right">信仰层级</span>
+            <span className="w-24 shrink-0 text-xs text-text-muted pt-0.5 text-right">{t('divineLabel_divineRank')}</span>
             <div className="flex-1 min-w-0">
               <InlineTextarea
                 markdownRead
@@ -419,12 +424,12 @@ function DivineFieldEditor({
                 value={divineDesign.divineRank}
                 localSave={localSaveFor?.('divineRank')}
                 onChange={(v, intent) => onDivineChange({ divineRank: v }, intent)}
-                placeholder="例：主神 / 次神 / 半神 / 国教 / 民间信仰 ..."
+                placeholder={t('divineExample_divineRank')}
               />
             </div>
           </div>
           <div className="flex gap-4 py-3">
-            <span className="w-24 shrink-0 text-xs text-text-muted pt-0.5 text-right">名号与职司</span>
+            <span className="w-24 shrink-0 text-xs text-text-muted pt-0.5 text-right">{t('divineLabel_divineNames')}</span>
             <div className="flex-1 min-w-0">
               <InlineTextarea
                 markdownRead
@@ -432,12 +437,12 @@ function DivineFieldEditor({
                 value={divineDesign.divineNames}
                 localSave={localSaveFor?.('divineNames')}
                 onChange={(v, intent) => onDivineChange({ divineNames: v }, intent)}
-                placeholder="例：天帝 · 创世神；关帝信仰；妈祖信仰 ..."
+                placeholder={t('divineExample_divineNames')}
               />
             </div>
           </div>
           <div className="flex gap-4 py-3">
-            <span className="w-24 shrink-0 text-xs text-text-muted pt-0.5 text-right">规则与禁忌</span>
+            <span className="w-24 shrink-0 text-xs text-text-muted pt-0.5 text-right">{t('divineLabel_divineRules')}</span>
             <div className="flex-1 min-w-0">
               <InlineTextarea
                 markdownRead
@@ -445,7 +450,7 @@ function DivineFieldEditor({
                 value={divineDesign.divineRules}
                 localSave={localSaveFor?.('divineRules')}
                 onChange={(v, intent) => onDivineChange({ divineRules: v }, intent)}
-                placeholder="例：不可直接干涉凡间 / 避讳字 / 祭祀风俗 ..."
+                placeholder={t('divineExample_divineRules')}
               />
             </div>
           </div>
@@ -463,7 +468,7 @@ function DivineFieldEditor({
         hasOtherPendingCandidates={hasOtherPendingCandidates}
         onRunningChange={onRunningChange}
         onAdopted={onAdopted}
-        buttonLabel="AI 生成信仰体系"
+
       />
     </div>
   )

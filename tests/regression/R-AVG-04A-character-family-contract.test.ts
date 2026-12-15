@@ -1,3 +1,4 @@
+import { avgImageRequestRequirementV1 } from '../../src/lib/avg/media-instructions'
 import { describe,expect,it } from 'vitest'
 import { avgAuthorWorkspaceFixture } from '../helpers/avg-author-stage-fixture'
 import { composeAvgCharacterFamilyRequirementsV1, hashAvgCharacterFamilyProposalV1, parseAvgCharacterFamilyPlanV1,
@@ -17,6 +18,17 @@ async function batch(){
   return {workspace,base,value:{...base,characterFamily:{proposal,approval}}}
 }
 describe('AVG bounded shared character family contract',()=>{
+  it('localizes only the family wrappers when projecting the original author proposal',async()=>{
+    const {value}=await batch()
+    const p=value.characterFamily.proposal.plan
+    const requirement=value.requirements[0],before=structuredClone(requirement)
+    const image=await avgImageRequestRequirementV1(requirement,p,{locale:'en'})
+    expect(image.prompt).toContain(p.stylePrompt+'\nThis variant: '+p.variants[0].changeDescription)
+    expect(image.references[0].allowedChange).toBe(p.allowedChange+'\nThis variant allows: '+p.variants[0].changeDescription)
+    expect(requirement).toEqual(before)
+    expect(await avgImageRequestRequirementV1(requirement,p)).toEqual(before)
+    await expect(avgImageRequestRequirementV1({...requirement,prompt:'replacement'},p,{locale:'en'})).rejects.toThrow()
+  })
   it('keeps exact shared identity, per-variant target and independent final image choices',async()=>{
     const {workspace,value}=await batch(),parsed=await validateAvgVisualProductionBatchSourceV1(value,workspace)
     expect(parsed.requirements[0]).toMatchObject({family:{subjectKey:'keeper',familyKey:'keeper',variantKey:'neutral',revision:1},consumer:{domain:'stage',slot:'actor',sceneKey:'desk'},triggerBeatKey:'line.desk',alpha:'required',references:[{purpose:'identity',contentHash:'a'.repeat(64)}]})

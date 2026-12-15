@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "sourceCommit": "fae68c113cd3a80eba21c0df30bc92becc3a27bc",
+  "source": "src/lib/ai/context-builder.ts",
+  "sourceSHA256": "ea3840183ad65dd06e9425dc5ceecea0009fcb0fe2641803367a3627cee9e5ee",
+  "functionsSHA256": "f4abe39005458dff6a94485ed51c46a50652ecd36fff620f50e67cf5b34a2bec",
+  "policy": "Independently compile/execute exact original three function bodies from Git before any edits. Do not regenerate from replacement implementation. Original UTF16 slicing/truthiness/empty-divinity/author coercion and data omission are immutable compatibility evidence.",
+  "cases": [
+    {
+      "id": "null",
+      "worldview": null,
+      "storyCore": null,
+      "expected": {
+        "worldview": "",
+        "storyCore": ""
+      },
+      "hashes": {
+        "worldview": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "storyCore": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "empty",
+      "worldview": {},
+      "storyCore": {},
+      "expected": {
+        "worldview": "",
+        "storyCore": ""
+      },
+      "hashes": {
+        "worldview": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "storyCore": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "complete",
+      "worldview": {
+        "worldOrigin": "作者原文 {value} 😀\n*Original markdown*   origin",
+        "powerHierarchy": "作者原文 {value} 😀\n*Original markdown*   power",
+        "divineDesign": {
+          "hasDivinity": true,
+          "divineRank": "作者原文 {value} 😀\n*Original markdown*   ranks",
+          "divineNames": "作者原文 {value} 😀\n*Original markdown*   names",
+          "divineRules": "作者原文 {value} 😀\n*Original markdown*   rules"
+        },
+        "worldStructure": "作者原文 {value} 😀\n*Original markdown*   structure",
+        "worldDimensions": "作者原文 {value} 😀\n*Original markdown*   dimensions",
+        "continentLayout": "作者原文 {value} 😀\n*Original markdown*   continents",
+        "regionDimensions": "作者原文 {value} 😀\n*Original markdown*   regions",
+        "mountainsRivers": "作者原文 {value} 😀\n*Original markdown*   rivers",
+        "climateByRegion": "作者原文 {value} 😀\n*Original markdown*   climate",
+        "naturalResourceOverview": "作者原文 {value} 😀\n*Original markdown*   resources",
+        "naturalResources": {
+          "rareCreatures": "作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  ",
+          "herbs": "作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  ",
+          "minerals": "作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  ",
+          "others": "作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  "
+        },
+        "races": "作者原文 {value} 😀\n*Original markdown*   peoples",
+        "factionLayout": "作者原文 {value} 😀\n*Original markdown*   factions",
+        "politicsOverview": "作者原文 {value} 😀\n*Original markdown*   politics",
+        "economyOverview": "作者原文 {value} 😀\n*Original markdown*   economy",
+        "cultureOverview": "作者原文 {value} 😀\n*Original markdown*   culture",
+        "internalConflicts": "作者原文 {value} 😀\n*Original markdown*   conflicts",
+        "itemDesign": "作者原文 {value} 😀\n*Original markdown*   items",
+        "privateUnknown": "DO_NOT_OUTPUT_UNKNOWN_FIELD",
+        "projectId": 99,
+        "worldGroupId": 123
+      },
+      "storyCore": {
+        "logline": "作者原文 {value} 😀\n*Original markdown*  logline",
+        "concept": "作者原文 {value} 😀\n*Original markdown*  concept",
+        "theme": "作者原文 {value} 😀\n*Original markdown*  theme",
+        "centralConflict": "作者原文 {value} 😀\n*Original markdown*  centralConflict",
+        "plotPattern": "作者原文 {value} 😀\n*Original markdown*  plotPattern",
+        "mainPlot": "作者原文 {value} 😀\n*Original markdown*  mainPlot",
+        "subPlots": "作者原文 {value} 😀\n*Original markdown*  subPlots",
+        "privateUnknown": "DO_NOT_OUTPUT_UNKNOWN_FIELD",
+        "projectId": 99
+      },
+      "expected": {
+        "worldview": "【世界观】\n世界来源：作者原文 {value} 😀\n*Original markdown*   origin\n力量体系概述：作者原文 {value} 😀\n*Original markdown*   power\n神明设定：作者原文 {value} 😀\n*Original markdown*   ranks；作者原文 {value} 😀\n*Original markdown*   names；作者原文 {value} 😀\n*Original markdown*   rules\n世界结构：作者原文 {value} 😀\n*Original markdown*   structure\n世界尺寸：作者原文 {value} 😀\n*Original markdown*   dimensions\n地貌分布：作者原文 {value} 😀\n*Original markdown*   continents\n重镇/区域分布：作者原文 {value} 😀\n*Original markdown*   regions\n山川河流：作者原文 {value} 😀\n*Original markdown*   rivers\n气候环境：作者原文 {value} 😀\n*Original markdown*   climate\n自然资源：作者原文 {value} 😀\n*Original markdown*   resources\n自然物产（珍禽异兽：作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {；灵药草药：作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {；矿石矿料：作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Original markdown*  作者原文 {；其他物产：作者原文 {value} 😀\n*Original markdown*  作者原文 {value} 😀\n*Origin）\n种族民族：作者原文 {value} 😀\n*Original markdown*   peoples\n势力分布：作者原文 {value} 😀\n*Original markdown*   factions\n政治制度：作者原文 {value} 😀\n*Original markdown*   politics\n经济制度：作者原文 {value} 😀\n*Original markdown*   economy\n文化制度：作者原文 {value} 😀\n*Original markdown*   culture\n矛盾冲突：作者原文 {value} 😀\n*Original markdown*   conflicts\n道具设计：作者原文 {value} 😀\n*Original markdown*   items",
+        "storyCore": "【故事核心】\n一句话故事：作者原文 {value} 😀\n*Original markdown*  logline\n故事概念：作者原文 {value} 😀\n*Original markdown*  concept\n主题：作者原文 {value} 😀\n*Original markdown*  theme\n核心冲突：作者原文 {value} 😀\n*Original markdown*  centralConflict\n情节模式：作者原文 {value} 😀\n*Original markdown*  plotPattern\n主线：作者原文 {value} 😀\n*Original markdown*  mainPlot\n复线：作者原文 {value} 😀\n*Original markdown*  subPlots"
+      },
+      "hashes": {
+        "worldview": "ec415fe1822a8881d1f978521313ddedb78ae621f41e11bbf9f4835d169c5a1d",
+        "storyCore": "e054648a46e89b6933c2fcea5d5b98be10d3099b49808fbf373dd81dca30ecd0"
+      }
+    },
+    {
+      "id": "divinity-disabled",
+      "worldview": {
+        "divineDesign": {
+          "hasDivinity": false,
+          "divineRank": "作者原文 {value} 😀\n*Original markdown*   ranks",
+          "divineNames": "作者原文 {value} 😀\n*Original markdown*   names",
+          "divineRules": "作者原文 {value} 😀\n*Original markdown*   rules"
+        }
+      },
+      "storyCore": {
+        "logline": "   ",
+        "theme": "0",
+        "mainPlot": ""
+      },
+      "expected": {
+        "worldview": "",
+        "storyCore": "【故事核心】\n一句话故事：   \n主题：0"
+      },
+      "hashes": {
+        "worldview": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "storyCore": "a4f737d9fa96aabbf1e20414f3fe60f9282552dc952f8d3b23d72f59872fcd39"
+      }
+    },
+    {
+      "id": "divinity-empty-true",
+      "worldview": {
+        "divineDesign": {
+          "hasDivinity": true,
+          "divineRank": "",
+          "divineNames": "",
+          "divineRules": ""
+        }
+      },
+      "storyCore": {
+        "logline": " "
+      },
+      "expected": {
+        "worldview": "【世界观】\n神明设定：",
+        "storyCore": "【故事核心】\n一句话故事： "
+      },
+      "hashes": {
+        "worldview": "cb06eff14388cd3fe3c7187f197bf73b5ad9c7c4f2d00b26ac35c972e17445ce",
+        "storyCore": "1abe6f4a9255e71dd70c5a77213ab7c55cf5179543b5cac1ad6d5be8f7e477f3"
+      }
+    },
+    {
+      "id": "resource-boundaries",
+      "worldview": {
+        "naturalResources": {
+          "rareCreatures": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀Z",
+          "herbs": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbZ",
+          "minerals": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "others": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd😀Z"
+        }
+      },
+      "storyCore": {
+        "concept": "{{key}}<作者原文>\n  "
+      },
+      "expected": {
+        "worldview": "【世界观】\n自然物产（珍禽异兽：aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ud83d；灵药草药：bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb；矿石矿料：cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc；其他物产：ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\ud83d）",
+        "storyCore": "【故事核心】\n故事概念：{{key}}<作者原文>\n  "
+      },
+      "hashes": {
+        "worldview": "da5cdc0caa22c5b313a9dd98649fc0ca3027d258273d9754156cf0514a2b8f27",
+        "storyCore": "18b2f7aa0269a00139e0c772b494627301a9983664c5dc70bed44f7204e8b878"
+      }
+    },
+    {
+      "id": "resources-empty",
+      "worldview": {
+        "naturalResources": {
+          "rareCreatures": "",
+          "herbs": "",
+          "minerals": "",
+          "others": ""
+        },
+        "worldOrigin": " "
+      },
+      "storyCore": {},
+      "expected": {
+        "worldview": "【世界观】\n世界来源： ",
+        "storyCore": ""
+      },
+      "hashes": {
+        "worldview": "06a03ecb630792ffa5c0d03eaf756b25109af02737a04bf3e47cb812d4ba569d",
+        "storyCore": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "odd-persisted-truthiness",
+      "worldview": {
+        "worldOrigin": 0,
+        "powerHierarchy": 12,
+        "climateByRegion": false
+      },
+      "storyCore": {
+        "theme": {
+          "author": "原始对象"
+        },
+        "logline": 0
+      },
+      "expected": {
+        "worldview": "【世界观】\n力量体系概述：12",
+        "storyCore": "【故事核心】\n主题：[object Object]"
+      },
+      "hashes": {
+        "worldview": "4099296166432d1f4fb87e8c0b87edf4c817754d1083f7a5a8cfdbd1e3977a39",
+        "storyCore": "a6971b0ebf2e3ce3d9782687f3b6465dd3e9a52eea0b7e0cc2009d22e590ad22"
+      }
+    }
+  ]
+}

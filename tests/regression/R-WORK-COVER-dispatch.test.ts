@@ -1,3 +1,6 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { preserveProjectUiMessage, projectUiMessageText } from '../../src/i18n/project-message-state'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
@@ -32,6 +35,28 @@ async function prepared(currentConnection = () => connection) {
 }
 
 describe('035 image one-shot dispatch/materialization', () => {
+  it.each([[401, 'not authorized'], [402, 'insufficient quota'], [503, 'HTTP 503']] as const)(
+    'localizes one cover rejection (%i) without resending the image request', async (status, expected) => {
+      const post = vi.fn(async () => new Response('{}', { status }))
+      vi.stubGlobal('fetch', post)
+      const fixture = await prepared()
+      const error: unknown = await submitCoverImageOnceV1(fixture.authorization).catch(reason => reason)
+      if (!(error instanceof Error)) throw new Error('Expected the rejected provider response')
+      const message = preserveProjectUiMessage(error, error.message)
+      for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+        await prepareProjectCopyLocale(locale)
+        const text = projectUiMessageText(message, locale)
+        expect(text.trim()).not.toBe('')
+        if (locale === 'zh-CN') expect(text).toBe(error.message)
+        else expect(text).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+        if (locale === 'en') expect(text).toContain(expected)
+        if (status === 503) expect(text).toContain('503')
+      }
+      expect(post).toHaveBeenCalledTimes(1)
+      expect(await db.workCoverResponseBuffers.toArray()).toMatchObject([{ state: 'failed', errorCode: `image-http-${status}` }])
+    },
+  )
+
   it('retains a late stale candidate for explicit review with a new CAS, without adopting or resending', async () => {
     const post = vi.fn(async () => new Response(payload(), { status: 200 })); vi.stubGlobal('fetch', post)
     const fixture = await prepared(); await submitCoverImageOnceV1(fixture.authorization)
@@ -115,16 +140,20 @@ describe('035 image one-shot dispatch/materialization', () => {
     vi.stubGlobal('fetch', post)
     const fixture = await prepared()
     expect(post).not.toHaveBeenCalled()
+    await changeLanguage('en')
     const get = vi.spyOn(db.chapters, 'get'), where = vi.spyOn(db.chapters, 'where')
     const auth = await prepareCoverRunV1({ scope: fixture.scope, draftId: fixture.draft.id,
       expectedDraftRevision: fixture.draft.revision, connection, currentConnection: () => connection })
     expect(get).not.toHaveBeenCalled(); expect(where).not.toHaveBeenCalled()
     get.mockRestore(); where.mockRestore()
+    setLang('zh-CN')
     await submitCoverImageOnceV1(auth)
     expect(post).toHaveBeenCalledTimes(1)
     const request = JSON.parse(post.mock.calls[0][1]!.body as string)
     expect(request).toMatchObject({ model: 'agnes-image-2.1-flash', size: '1K', ratio: '2:3', return_base64: true })
     expect(Object.keys(request).sort()).toEqual(['model', 'prompt', 'ratio', 'return_base64', 'size'])
+    expect(request.prompt).toMatch(/^Create one book-cover image/)
+    expect(request.prompt).not.toMatch(/封面作品元信息|封面提示词|\/source_/u)
     expect(request.prompt).toContain('海上灯塔')
     await expect(submitCoverImageOnceV1(auth)).rejects.toThrow('不会重复发送')
     expect(post).toHaveBeenCalledTimes(1)

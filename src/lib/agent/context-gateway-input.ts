@@ -1,3 +1,4 @@
+import { registeredContextTranslator, registeredContextSourceLabel } from '../../i18n/registered-context'
 import type { ContextGatewayExecutionV1 } from '../context-gateway/execution'
 import type { AssembleContextResult } from '../registry/types'
 import { resolveAgentSkillInputStateV1, type AgentSkillDefinitionV1 } from './skill-registry'
@@ -35,7 +36,7 @@ export function assembleContextGatewayPacketV1(
   return {
     text: content,
     segments: included.map(key => ({
-      label: execution.session?.providers.find(binding => binding.source.key === key)?.source.label ?? 'Context Gateway 精确选取资料',
+      label: registeredContextSourceLabel(key, execution.session?.locale ?? 'zh-CN', execution.session?.providers.find(binding => binding.source.key === key)?.source.label ?? registeredContextTranslator(execution.session?.locale ?? 'zh-CN')('gatewayAssemblyFallback')),
       layer: 'L0',
       content: bySource.get(key)!.content,
       tokens: bySource.get(key)!.tokenCount,

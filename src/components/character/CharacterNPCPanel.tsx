@@ -1,3 +1,7 @@
+import { useTranslation } from '../../i18n'
+import { characterUiTranslator, characterUiFailureText, characterUiFieldLabel } from '../../i18n/character-ui'
+import type { AuthorSaveFailure } from '../../i18n/author-save'
+import MasterFailure from '../agent/MasterFailure'
 import type { LocalSaveIntentV1 } from '../../lib/authoring/local-save-evidence'
 import { useEffect, useState } from 'react'
 import { Plus, Trash2, ChevronDown, ChevronRight } from 'lucide-react'
@@ -19,10 +23,11 @@ interface Props {
 /** v3 §2.1 — NPC（紧凑列表视图 + 可展开完整设定） */
 export default function CharacterNPCPanel({ project }: Props) {
   const { characters, loading, loadError, loadedScope, loadAll, addCharacter, updateCharacter, deleteCharacter } = useCharacterStore()
-  const [actionError, setActionError] = useState('')
+  const { lang } = useTranslation(), t = characterUiTranslator(lang)
+  const [actionError, setActionError] = useState<AuthorSaveFailure | null>(null)
   const guarded = async (action: () => void | Promise<unknown>) => {
-    try { await flushPendingEditsV1(); await action(); setActionError('') }
-    catch (cause) { setActionError(cause instanceof Error ? cause.message : '角色操作失败，输入已保留。') }
+    try { await flushPendingEditsV1(); await action(); setActionError(null) }
+    catch (cause) { setActionError({ cause }) }
   }
   const activeGroupId = useWorldGroupStore(state => state.activeGroupId)
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
@@ -40,7 +45,7 @@ export default function CharacterNPCPanel({ project }: Props) {
 
   const handleAdd = () => addCharacter({
     projectId: project.id!,
-    name: '新 NPC',
+    name: t('newNpc'),
     roleWeight: 'npc',
     moralAxis: 'neutral',
     orderAxis: 'neutral',
@@ -55,24 +60,24 @@ export default function CharacterNPCPanel({ project }: Props) {
   return (
     <>
     <CharacterReadStatus projectId={project.id!} />
-    {actionError && <p role="alert" className="px-6 text-sm text-error">{actionError}</p>}
+    {actionError && <MasterFailure className="px-6 text-sm text-error" cause={actionError.cause} message={characterUiFailureText(lang, actionError.cause)} />}
     <div inert={loading || Boolean(loadError)} className="max-w-5xl p-6">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-xl font-bold text-text-primary mb-1">🧑‍🤝‍🧑 NPC</h2>
-          <p className="text-sm text-text-muted">非剧情驱动的常驻角色 — 紧凑列表，一眼扫完。</p>
+          <h2 className="text-xl font-bold text-text-primary mb-1">{t('npcTitle')}</h2>
+          <p className="text-sm text-text-muted">{t('npcHelp')}</p>
         </div>
         <button
           onClick={() => { void guarded(handleAdd) }}
           className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm rounded hover:bg-accent-hover"
         >
-          <Plus className="w-4 h-4" /> 新增
+          <Plus className="w-4 h-4" /> {t('add')}
         </button>
       </div>
 
       {list.length === 0 ? (
         <div className="text-center py-12 text-text-muted text-sm">
-          还没有 NPC，点上方「新增」开始。
+          {t('emptyNpcs')}
         </div>
       ) : (
         <div className="bg-bg-surface border border-border rounded-xl divide-y divide-border">
@@ -85,7 +90,7 @@ export default function CharacterNPCPanel({ project }: Props) {
                 <button
                   onClick={() => { void guarded(() => toggle(c.id!)) }}
                   className="p-0.5 text-text-muted hover:text-accent flex-shrink-0"
-                  title={isOpen ? '收起完整设定' : '展开完整设定'}
+                  title={t(isOpen ? 'collapseSettings' : 'expandSettings')}
                 >
                   {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                 </button>
@@ -93,28 +98,28 @@ export default function CharacterNPCPanel({ project }: Props) {
                   value={c.name}
                   character={c} field="name"
                   onCommit={(value, expected, confirmation) => update(c.id!, { name: value }, { name: expected } as Partial<Character>, confirmation)}
-                  dimension={{ label: '姓名', rows: 2 }}
-                  placeholder="姓名"
+                  dimension={{ label: characterUiFieldLabel(lang, 'name'), rows: 2 }}
+                  placeholder={t('name')}
                   className="w-32 flex-shrink-0 px-2 py-1 bg-bg-base border border-border rounded text-sm font-medium text-text-primary focus:outline-none focus:border-accent"
                 />
                 <CharacterDraftField input
                   value={c.location}
                   character={c} field="location"
                   onCommit={(value, expected, confirmation) => update(c.id!, { location: value }, { location: expected } as Partial<Character>, confirmation)}
-                  dimension={{ label: '常驻地点', rows: 2 }}
-                  placeholder="地点"
+                  dimension={{ label: characterUiFieldLabel(lang, 'location'), rows: 2 }}
+                  placeholder={t('locationShort')}
                   className="w-28 flex-shrink-0 px-2 py-1 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                 />
                 <CharacterDraftField input
                   value={c.shortDescription}
                   character={c} field="shortDescription"
                   onCommit={(value, expected, confirmation) => update(c.id!, { shortDescription: value }, { shortDescription: expected } as Partial<Character>, confirmation)}
-                  dimension={{ label: '一句话简介', rows: 2 }}
-                  placeholder="一句话描述（性格/职业/作用）..."
+                  dimension={{ label: characterUiFieldLabel(lang, 'shortDescription'), rows: 2 }}
+                  placeholder={t('npcSummaryPlaceholder')}
                   className="flex-1 px-2 py-1 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                 />
                 {filled > 0 && !isOpen && (
-                  <span className="flex-shrink-0 text-[11px] text-text-muted whitespace-nowrap" title="已有完整设定，点左侧箭头展开">已填 {filled} 项 ▸</span>
+                  <span className="flex-shrink-0 text-[11px] text-text-muted whitespace-nowrap" title={t('filledSettingsHelp')}>{t('filledCount', { count: filled })}</span>
                 )}
                 <CharacterSupplementAction
                   character={c}
@@ -133,7 +138,7 @@ export default function CharacterNPCPanel({ project }: Props) {
                 <button
                   onClick={() => { void guarded(() => deleteCharacter(c.id!)) }}
                   className="p-1 text-text-muted hover:text-error flex-shrink-0"
-                  title="删除"
+                  title={t('delete')}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

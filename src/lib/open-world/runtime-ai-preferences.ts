@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * Browser-local consent for optional runtime model calls. It is scoped to one
  * product family and never enters Release, Session, Event, prompt or exports.
@@ -44,7 +45,7 @@ function storageOrNull(
 
 function productionSegment(productionKey: string): string {
   if (!productionKey || productionKey !== productionKey.trim() || productionKey.length > 256
-    || /[\u0000-\u001f\u007f]/.test(productionKey)) throw new Error('[text-open-world-runtime-ai-preferences] productionKey无效')
+    || /[\u0000-\u001f\u007f]/.test(productionKey)) throw new SfProjectCopyError("/source_033746ae1f5eab98cfb48763", '[text-open-world-runtime-ai-preferences] productionKey无效')
   return encodeURIComponent(productionKey)
 }
 

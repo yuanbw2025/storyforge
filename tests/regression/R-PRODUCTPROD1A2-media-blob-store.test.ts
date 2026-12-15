@@ -1,3 +1,6 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { ProjectCopyDiagnosticError } from '../../src/i18n/project-copy-value'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
@@ -6,6 +9,7 @@ import {
   collectUnreferencedMediaBlobObjects,
   putMediaBlobObject,
   readMediaBlobObjectData,
+  readVerifiedMediaBlobObjectData,
   recoverInterruptedMediaBlobObjects,
   discardUnreferencedMediaBlobObjectsV1,
 } from '../../src/lib/product-production/media-blob-store'
@@ -30,6 +34,28 @@ function bytes(value: string): ArrayBuffer {
 describe('R-PRODUCTPROD-1A2 · shared media blob store', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterAll(() => db.close())
+
+  it('reports read-only media size and hash failures in the active language', async () => {
+    const owner = await workspace('asset validation')
+    const row = await putMediaBlobObject({ scope: owner.scope, data: bytes('asset'), mimeType: 'image/png' })
+    const stored = (await db.mediaBlobObjects.get(row.id!))!
+    const cases = [{ ...stored, byteSize: stored.byteSize + 1 }, { ...stored, contentHash: '0'.repeat(64) }]
+    const messages = []
+    for (const invalid of cases) {
+      const error = await readVerifiedMediaBlobObjectData(invalid).catch((e: unknown) => e)
+      if (!(error instanceof ProjectCopyDiagnosticError)) throw new Error('Missing media diagnostic')
+      messages.push(error)
+    }
+    for (const locale of SUPPORTED_LOCALES) {
+      await prepareProjectCopyLocale(locale)
+      const [size, hash] = messages.map(error => error.formatNative(locale))
+      expect(size).not.toBe(hash)
+      if (locale !== 'zh-CN') expect(size + hash).not.toMatch(/\p{Script=Han}|\/source_/u)
+    }
+    expect(messages[0].message).toContain('大小不匹配')
+    expect(messages[1].message).toContain('哈希不匹配')
+    expect(await db.mediaBlobObjects.get(row.id!)).toEqual(stored)
+  })
 
   it('failed-candidate cleanup retains registry-owned author uploads, then removes only the explicitly unreferenced object',async()=>{
     const owner=await createAvgDraftV1('注册媒体清理隔离探针')

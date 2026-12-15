@@ -1,5 +1,5 @@
-/* global console, process */
-
+import console from 'node:console'
+import process from 'node:process'
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
@@ -82,6 +82,30 @@ const activeDocs = [
   'docs/products/TEXT-OPEN-WORLD-NARRATIVE-BASE-ARCHITECTURE.md',
   'docs/products/TEXT-OPEN-WORLD-SALT-RIDGE-BRIEF.md',
   'docs/roadmap/README.md',
+  'docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md',
+  'docs/roadmap/internationalization-work-matrix.json',
+  'docs/roadmap/internationalization-artifact-captions-manifest.json',
+  'docs/roadmap/internationalization-builtin-prompt-manifest.json',
+  'docs/roadmap/internationalization-novel-prompt-manifest.json',
+  'docs/roadmap/internationalization-player-error-manifest.json',
+  'docs/roadmap/internationalization-preview-catalog-manifest.json',
+  'docs/roadmap/internationalization-readme-manifest.json',
+  'docs/roadmap/internationalization-reference-plugin-manifest.json',
+  'docs/roadmap/internationalization-source-label-manifest.json',
+  'docs/roadmap/internationalization-world-rule-source-manifest.json',
+  'docs/roadmap/internationalization-source-index/ai-context-governance.json',
+  'docs/roadmap/internationalization-source-index/application.json',
+  'docs/roadmap/internationalization-source-index/assets-examples-packages.json',
+  'docs/roadmap/internationalization-source-index/engineering-documents.json',
+  'docs/roadmap/internationalization-source-index/github-and-distribution.json',
+  'docs/roadmap/internationalization-source-index/index.json',
+  'docs/roadmap/internationalization-source-index/language-resources.json',
+  'docs/roadmap/internationalization-source-index/native-clients.json',
+  'docs/roadmap/internationalization-source-index/public-knowledge-base.json',
+  'docs/roadmap/internationalization-source-index/root-and-other.json',
+  'docs/roadmap/internationalization-source-index/tests-and-fixtures.json',
+  'docs/roadmap/internationalization-source-index/tooling-services.json',
+  'docs/roadmap/internationalization-source-index/website-and-preview.json',
   'docs/roadmap/CHARACTER-CHAT-DEVELOPMENT-PLAN.md',
   'docs/roadmap/COMMUNITY-WORKS-LIBRARY-PLAN.md',
   'docs/roadmap/CODEX-PROVIDER.md',

@@ -1,2 +1,5 @@
+import { useSyncExternalStore } from 'react'
 import type {ExtensionContext} from '@storyforge/plugin-sdk'
-export default {activate(ctx:ExtensionContext){function Rules(){return <section><h3>为你的团局选择规则</h3><p>此包提供基于 StoryForge 原创轻量规则的独立版本。请先在工坊选中跑团作品，确认导入后再到跑团制作中选择它。</p><button onClick={()=>ctx.rules.install('harbor')}>检查并导入雾港规则</button></section>}ctx.ui.registerView('rules',Rules)}}
+export default {activate(ctx:ExtensionContext){function Rules(){
+    useSyncExternalStore(ctx.i18n.subscribe, ctx.i18n.getLocale, ctx.i18n.getLocale)
+return <section><h3>{ctx.i18n.text("/source_c3353d890a844806a8ddf7ef")}</h3><p>{ctx.i18n.text("/source_d3b185a91d02cfd75e1816df")}</p><button onClick={()=>ctx.rules.install('harbor')}>{ctx.i18n.text("/source_703406036a273a707d3e9291")}</button></section>}ctx.ui.registerView('rules',Rules)}}

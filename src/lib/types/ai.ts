@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 /** AI 提供商 */
 export type AIProvider =
   | 'codex'
@@ -63,8 +64,8 @@ export interface ChatMessage {
 }
 
 /** Local subscription failures require inspection, never an automatic inference replay. */
-export class CodexRequestError extends Error {
-  constructor(message: string) { super(message); this.name = 'CodexRequestError' }
+export class CodexRequestError extends SfNativeDiagnosticError {
+  constructor(message: string | SfNativeDiagnosticFragment) { super(message); this.name = 'CodexRequestError' }
 }
 
 /** AI 错误 */

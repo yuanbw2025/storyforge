@@ -1,0 +1,152 @@
+{
+  "scope": "chapter-organization-instructions-v1",
+  "entries": [
+    {
+      "key": "/source_04f570e85e7f73e629217b84",
+      "parameters": [],
+      "sourceHash": "8015f7cde128862ee034f06b1f16fc41d963d46ef8654db06a9a6a2a4ec6944e"
+    },
+    {
+      "key": "/source_095876a53b0324aacad30d51",
+      "parameters": [
+        "p0"
+      ],
+      "sourceHash": "b47edbf357ef4189790d32a6f11c8f05a720718a249906703e28085124eb1ead"
+    },
+    {
+      "key": "/source_09c74fed431f696eb53f2f4a",
+      "parameters": [],
+      "sourceHash": "5d7bb40181ff786b828164bbde19e596dd6d12d7d0dcb76bdc09d36947d0fbaf"
+    },
+    {
+      "key": "/source_250ac9805f8b1c3a759b4623",
+      "parameters": [],
+      "sourceHash": "4523618d8f3bbf37dffc80dbe2936892b17f77b7f90323ba89ea42fe63e8066b"
+    },
+    {
+      "key": "/source_265ff79b5baecd268b7ad6da",
+      "parameters": [],
+      "sourceHash": "5533301eceb4d120df71ab2799bb0363b364840bfc92800d891dbff3ba90a0d2"
+    },
+    {
+      "key": "/source_43f69ca6f33ba00d09c4f773",
+      "parameters": [],
+      "sourceHash": "6a8f7141e7c0f78eb5eb33854fafda70933b3b37c2f150381c1ba66a6de6b5f0"
+    },
+    {
+      "key": "/source_44e76d492109b381dab68400",
+      "parameters": [],
+      "sourceHash": "fdda739f24c79e815018e43798ad80160a8a94dcb2277a8813bd26f26c9fb596"
+    },
+    {
+      "key": "/source_45f8ddc6c72282ddd27ac4ca",
+      "parameters": [
+        "p0"
+      ],
+      "sourceHash": "ca1812dab03c0b5c24baca8059ddbd25a6d263d4718a063b70b7f55aabb5218b"
+    },
+    {
+      "key": "/source_47ca7f1dee42a51f9f0f731c",
+      "parameters": [],
+      "sourceHash": "2172296ffc05ae2a15efd8735cdf19c2b1fcc78e63eeea7c12d7ae74f9f7f245"
+    },
+    {
+      "key": "/source_50c2242ba691d23894aeaa87",
+      "parameters": [],
+      "sourceHash": "750ac4753705bae28515ed7741d283e29922da989f75d5ad7b005f902c50005b"
+    },
+    {
+      "key": "/source_5b9d97f8264bc1d647c423d6",
+      "parameters": [],
+      "sourceHash": "ccc61ebc98144a7d60b5b6cc67e945353bfc988cfaa1ec61243fc9687e628804"
+    },
+    {
+      "key": "/source_8357460e4164b33bae2c717a",
+      "parameters": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8"
+      ],
+      "sourceHash": "0c74bd1b1e0698dc23660c530c8aa8848c2d7671f760b5d8b82c5738f93ebee0"
+    },
+    {
+      "key": "/source_8a810947ffa55994ead562c9",
+      "parameters": [],
+      "sourceHash": "1b745fe41a5d116bec016a8412b683235b302f640a8d8555e0dcd0d67e519a88"
+    },
+    {
+      "key": "/source_94d6298bdf7b0c122ab0bc86",
+      "parameters": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9"
+      ],
+      "sourceHash": "7eebd57fc05ff4db896ffe12ada5480bb92f250e4b1690ce7bc408ef233aa4d2"
+    },
+    {
+      "key": "/source_97d1c3a3f41beff5946c6b42",
+      "parameters": [],
+      "sourceHash": "26114f85a094ff0d835fc7ad2a62e78e9a4c073abda7e35f6b52fc21084101d4"
+    },
+    {
+      "key": "/source_b718f1c8ac1120109719652e",
+      "parameters": [],
+      "sourceHash": "e682f2fa0340d1f79fa945c275a299ab71a630974478568ccb6c5746685be9d0"
+    },
+    {
+      "key": "/source_ba49c0a2cb21e10a2105d257",
+      "parameters": [],
+      "sourceHash": "48cb158d9f34aa83e65f695c759b220281c69d5e2213a7772208e391bca90b4f"
+    },
+    {
+      "key": "/source_ba5062e4d8f2d154e05ab06c",
+      "parameters": [],
+      "sourceHash": "b044473a126d627f589d4d6540663d38ac8c9c04ea2612a93cd60b0b1b20db91"
+    },
+    {
+      "key": "/source_cf04866ad0fb26d55f5d726b",
+      "parameters": [],
+      "sourceHash": "b722d5c1fbf20f440acd30307e61551df9a804b21c0b3e235d24313b8062853b"
+    },
+    {
+      "key": "/source_d029aadee6eb2ccdb2bb9aa6",
+      "parameters": [
+        "p0"
+      ],
+      "sourceHash": "a6edcf87f5a5cf132d3634e6ac3a4c388bb38a7b3162a4e341e4ef4cdba38db1"
+    },
+    {
+      "key": "/source_e9477608b29892a38122bac6",
+      "parameters": [],
+      "sourceHash": "3c40eebf36e62f0c07b0d9477e27dabe6cb0b5ec571ce68600e8abcec25ad688"
+    },
+    {
+      "key": "/source_eec94372b732c06c6efc35e3",
+      "parameters": [],
+      "sourceHash": "a472c2e1d3eb2539ada0ffcb9f9c5a2a1bc02643929498e45e43eaf827dec80a"
+    },
+    {
+      "key": "/source_f43141c50f540bca2383ec64",
+      "parameters": [],
+      "sourceHash": "4872d213aefe6a8831b4c34c47f189682c33259221d6302621cff20dfebe4298"
+    },
+    {
+      "key": "/source_fc8b51877b479b830d02c3b8",
+      "parameters": [],
+      "sourceHash": "aa1418725e6675b994de6c8f939c05f4dddd0dea2ddcc61dfa07524751972e74"
+    }
+  ]
+}

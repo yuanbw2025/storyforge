@@ -1,112 +1,113 @@
-# Multiple worlds, locations, and maps
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="multiple-worlds-locations-and-maps" class="project-doc-anchor" aria-hidden="true"></span>Multiple Worlds, Locations, and Maps {#多世界、地点与地图}
 
-## Walkthrough: define places before checking a map
+## <span id="walkthrough-define-places-before-checking-a-map" class="project-doc-anchor" aria-hidden="true"></span><span id="follow-along-create-a-location-first-then-check-the-map" class="project-doc-anchor" aria-hidden="true"></span>Follow along: Create a location first, then check the map {#跟着做-先建地点-再核对地图}
 
-1. Confirm the active world under **Work overview → Multiple worlds**. A single-world story does not need extra worlds just to draw a map.
-2. Under **Locations and maps**, describe places needed for the scene with terrain, adjacency and travel constraints: “The old port is on the east bank at the river mouth; salt fields lie north; the lighthouse is reached along the causeway.” Adjectives such as “grand” do not specify geography.
-3. Check each location’s world and name against the manuscript. Inspect records when names repeat across different planes.
-4. Save settings before using map tools. Configure an image connection if generation requires it. Check rivers, routes, adjacency and scale in the resulting preview; attractive artwork alone does not establish correctness.
-5. A map is a visual reference. Editing it does not automatically revise location entries, travel in prose or a frozen world. Update affected content explicitly, then save and back up.
+1. Confirm the current world under “Work Overview → Multi-World Settings.” If your work has only one world, you don’t need to add more just to make a map.
+2. In “Locations and Maps,” keep the locations you’ll actually use in this chapter up to date. Describe the terrain, what’s nearby, and what determines the route separately. For example: “The old port is on the eastern bank at the river mouth, with salt flats to the north. To reach the lighthouse on foot, you have to cross the causeway.” Don’t just write “grand, mysterious.”
+3. Check which world each location belongs to and whether its name matches the manuscript. If a location with the same name already exists, check the actual records so you don’t mistake cities with the same name on different planes for the same place.
+4. Save your worldbuilding details before opening the map tool. If generating images requires an image connection, set it up in the model configuration first. Once you see the map preview, check the rivers, roads, nearby locations, and scale. Don’t approve a map with incorrect labels just because it looks good.
+5. The map is a visual reference for the work. Changing a map image won’t automatically update location entries, routes in the manuscript, or the frozen world. Update the affected content separately, then save and back it up.
 
-For a shareable world, continue through **Derive world → Review in world engine → Seal**. A map image is not a world version, and a world’s semantic sharing scope is not a bundle of every product image.
+To create a shareable version of the world, continue with “Derive world → Check with the world engine → Seal”. Map images do not replace a world version, and sharing a world does not imply that all images in the product are included.
 
 
-## When multiple worlds help
+## <span id="when-multiple-worlds-help" class="project-doc-anchor" aria-hidden="true"></span><span id="when-are-multiple-worlds-useful" class="project-doc-anchor" aria-hidden="true"></span>When are multiple worlds useful? {#多世界什么时候有用}
 
-If worlds, planes, or eras have different rules, locations, and character affiliations, manage their scopes and passages under Work overview → Multi-world settings (作品概况 → 多世界设置).
+When worlds, planes, or eras have different rules, locations, and character affiliations, you can manage world scopes and passages under “Work overview → Multi-world settings.”
 
-Check the current world before editing a module. Identical character names do not imply the same entity; different worlds' power rules must not be mixed automatically. A cross-world passage is an explicit relationship, not universal interoperability.
+Confirm the current world before editing a specific module. Characters with the same name are not necessarily the same entity, and rules governing powers should not be automatically mixed between worlds. A passage between worlds signals an explicit connection; it does not mean all content can pass freely between them.
 
-## Location library, geography, and maps
+## <span id="location-library-geography-and-maps" class="project-doc-anchor" aria-hidden="true"></span>Location library, geography, and maps {#地点库、地理设定与地图}
 
-Open Worlds and settings → Locations and maps (世界与设定 → 地点与地图) to switch between the location library, geography, world map, city entries, and association preview. Old geography and map links still open their corresponding views. Location entities, geographic trees, and map layouts keep their original data; equal names do not trigger automatic merges. City entries can explicitly link to existing locations, and the preview distinguishes those references from unmapped records.
+In “World & Setting → Locations & Maps”, switch between the location library, geographic setting, world map, city entries, and the data links preview. Old geography or map links still open the corresponding view. Location entities, the geography tree, and map layouts retain their own data; matching names do not trigger an automatic merge. In a city entry, you can select an existing location to explicitly link the two. The links preview helps you check existing references and unmapped data.
 
-| Entry | Main content |
+| Section | Main content |
 | --- | --- |
-| Location library | Identifiable places and their narrative purpose |
-| Geography settings | Environments, regions, and spatial relations |
-| World map | Visual geography and entity positions |
+| Location library | Identifiable places in the story and their narrative uses |
+| Geography | Environments, regions and spatial relationships |
+| World map | Visual representation of the world's geography and the locations of entities |
 
-A map does not replace location descriptions. Plausible travel also depends on distance, transport, rules, and story time.
+A map cannot replace a description of a location. To judge whether a character’s movement makes sense, also consider distance, transportation, rules, and story time.
 
-## After generating a map
+## <span id="after-generating-a-map" class="project-doc-anchor" aria-hidden="true"></span><span id="what-happens-after-you-generate-the-map" class="project-doc-anchor" aria-hidden="true"></span>What happens after you generate the map {#生成地图后发生什么}
 
-Generation produces a candidate first. Preview its configuration, named entities, and spatial relations. Only Confirm this map (确认使用此地图) replaces the official map; discarding the candidate preserves the original.
+Map generation first creates a candidate. You can preview its configuration, named entities, and spatial relationships on the candidate page. The official map is replaced only after you select “Confirm use of this map.” If you discard the candidate, the original map is kept.
 
-Check geography before generation and important locations, adjacency, and connectivity afterward—not just visual appeal. The 3D map remains a Labs feature marked unavailable in the UI.
+Check the geographic data before generating the map. Afterward, check key locations, which areas are adjacent, and how easily they can be reached, not just how good the map looks. The 3D map is still a Labs feature and is marked as unavailable in the interface.
 
-## When to derive a world
+## <span id="when-to-derive-a-world" class="project-doc-anchor" aria-hidden="true"></span><span id="when-to-derive-content-into-the-world-engine" class="project-doc-anchor" aria-hidden="true"></span>When to derive content into the world engine {#何时派生到世界引擎}
 
-To provide confirmed novel settings to other products, use Derive world (派生世界), specify scope, and inspect the result. Both sides are maintained separately afterward; map, character, or rule changes do not automatically synchronize back to the source work.
+When you want to make established setting details from a novel available to other products, use “Derive World,” define the scope, and review the result. After derivation, the two are maintained separately. Changes to maps, characters, or rules do not automatically sync back to the original work.
 
-Related: [World engine](/en/features/world-engine) · [Sealing and references](/en/concepts/versions).
+Related: [World Engine](/en/features/world-engine) · [Archiving and referencing](/en/concepts/versions).
 
-## December 1: Markdown reading for resource overviews
+## <span id="december-1-markdown-reading-for-resource-overviews" class="project-doc-anchor" aria-hidden="true"></span><span id="december-1-reading-an-overview-of-natural-resources-in-markdown" class="project-doc-anchor" aria-hidden="true"></span>December 1: Reading an Overview of Natural Resources in Markdown {#_12月1日-自然资源概述的-markdown-阅读}
 
-Saved overviews in Natural environment → Natural resources now render safe Markdown like the other long fields. Use Edit source and the original save flow before returning to reading. Reading does not rewrite source, line breaks or other resource categories and makes no model call (#904).
-
-
-## November 29: Targeted power rules and growth-path creation
-
-Open World origin → Power system and select the Rule-details record first; identical names do not default to the first record. Overview, rule details, growth paths and legacy level text keep separate provenance. Paths are not children of the selected rule record. Stage diagrams retain stable identities, prerequisite edges, branches and joins (#751/#754/#798).
-
-Field AI actions fix the target for drafting/refinement. Whole-path planning also produces editable candidates, recoverable after saving/reload before explicit adoption. Only authorized fields change; changing page selection cannot redirect an old candidate to another record. Changed sources, deleted targets or failed writes retain candidates and reject overwriting. Review reference impact and confirm before deleting a path rather than rebuilding to bypass errors (#784/#792/#798).
-
-New V2 Expand inserts additions at frozen original line anchors, preserving existing paragraphs, whitespace, CRLF and object switches. Review the complete candidate before adoption. Author edits remain possible; historical tasks recover with their original codec (#706). Geography, places, world groups/relations, rules and deity/resource leaves show save status from actual field commits/readback, with local retry. World-rule errors are no longer displaced by unrelated notices (#707/#709/#745/#749/#756/#763/#809). Ordinary worldview writes, such as toggling deities, reacquire actual field evidence so subsequent child fields remain editable through the original save flow, retaining conflict/cross-world protection (#738).
+The saved overview under “Natural environment → Natural resources” now renders safe Markdown, like the other long fields in the same panel. Make changes via “Edit source”, submit them using the existing save control, then return to reading. Reading does not alter the source text, line breaks, or other categories, or call the model (#904).
 
 
-## November 27 follow-up: Markdown for more setting descriptions
+## <span id="november-29-targeted-power-rules-and-growth-path-creation" class="project-doc-anchor" aria-hidden="true"></span><span id="november-29-focused-writing-on-power-rules-and-progression-paths" class="project-doc-anchor" aria-hidden="true"></span>November 29: Focused writing on power rules and progression paths {#_11月29日-力量规则与成长路径的定点创作}
 
-World-origin, humanity and world-engine long fields, plus resource, story-core, power/cultivation descriptions, character relations and reference key points now use safe Markdown reading with explicit source editing. Codex detailed descriptions and custom fields declared as `longtext` also support reading/editing source. Names, single-line introductions, numbers, enums and JSON retain their original inputs. Reading or switching to source does not call AI. Based on #688/#693/#694.
+Go to “World Origins → Power System” and select “Rule Detail Record” first. If records share a name, the first one won’t be opened for editing by default. The overview, rule details, advancement paths, and legacy tier text each retain their own source. Paths do not belong to the currently selected rule record. The stage diagram uses the original stable stage identities and prerequisite relationships, preserving branches and merges (#751/#754/#798).
 
-Failed reference saves keep editing open; deleted records or records from another work cannot report successful persistence. First saves of world settings/story core preserve full raw text and whitespace and roll back together on failure. Save indicators follow actual persistence support; not every connected field has the same Saved receipt. Finish Chinese composition before leaving; retry failures without clearing the work.
+Use “AI” beside a field to draft or refine the designated target. A plan for the entire path also starts as an editable candidate. Save the candidate to recover it after a refresh, then explicitly accept it. Only authorized fields change. Changing the selection on the page won’t apply the old candidate to the new record. If the source changes, the target is deleted or saving fails, the candidate is retained and the overwrite is refused. Before deleting a path, review the impact on references and confirm the deletion. Don’t rebuild the path to fix errors (#784/#792/#798).
 
-After returning from precise comparison, you can immediately select all and replace. Delayed restoration of the old selection no longer overrides the author's new selection. Without a new action, original cursor/scroll restoration remains. Full copying, raw text and adoption rules remain; this does not establish long-text performance or physical-IME acceptance on all devices. Based on #692.
-
-
-## November 27: maps admit verified empty sources
-
-When geography, codex or location records do not yet exist, sources explicitly confirmed empty by the registered assembler may be omitted rather than mistaken for truncation. Missing nonempty sources, absent empty-source evidence and actual clipping still reject before model dispatch. Inspect material/errors rather than inventing records to bypass messages. Source, candidate and map-save flows remain. Based on #670.
-
-## November 25: exact comparison and complete map sources
-
-Worldview expansion/polish candidates offer Previous/Next change, Copy original/Copy candidate and Locate in candidate. Expand collapsed ranges before selecting, or copy a whole side. Exact comparison uses the frozen adoption baseline. Invalid sources, display limits or computation failures retain full drafts with an explicit fallback rather than truncating formal content. Text differences do not verify facts; development records retain bounded performance evidence rather than treating merge as all-device acceptance. Based on #525.
-
-World expansion/map assembly use evidenced capacity of the actual routed creative model and freeze that budget for recovery. Evidenced small windows are not enlarged by old reference values. Missing or clipped registered map sources stop before the model request. Automatic map output stays automatic; explicit author limits are checked against the contract. Retain settings, candidates and checkpoints before recovery. Based on #610/#647/#649/#650.
-
-## November 23: setting-field length and recovery
-
-World-setting fields admitted to V2 use complete registered sources and support Automatic/task-based, Approximate, Exact or Range length intent. Expansion uses the counting-basis choices shown in the panel. Check actual panel counts rather than model-reported word counts.
-
-When explicit intent is unmet, internal revisions must improve deviation. Complete rounds/the best draft remain with actual round/count indicators, without a fixed revision-count quota. No progress or unknown outcomes retain existing content; unknown requests are not automatically resent. Review/edit unmet drafts before explicit adoption or rejection. Recovery uses the original setting-task identity and preserves raw responses. Received text that failed candidate validation is view-only, not adoptable. Based on #578.
-
-This scope covers setting fields, not a completed redesign of prose, post-chapter work, all products or every source limit. Historical runs/node compatibility remain, as do author confirmation, scope/version and stale checks.
-
-## November 21: saving and reading five natural-world fields
-
-Longform World structure, Territorial dimensions, Landform distribution, Mountains/rivers and Regional climate display actual local-save status. Saved locally appears only after a committed database write and matching readback. New drafts, IME tail events and late acknowledgements cannot falsely signal success; failed saves retain text for retry. Based on #511.
-
-These five fields support safe Markdown reading with View source, Copy source and explicit source editing. Selection, double-click, links and horizontal scrolling remain reading actions. Raw HTML stays literal, images do not load, and code/tables scroll within the panel. Return to reading only after matching save acknowledgement. Other fields, chapter prose and a complete Markdown editor are outside this delivery. Based on #515.
-
-Even when edited state text returns to its original value, external changes retain the conflict decision until explicit reload, replace, conflict-free save or discard; metadata refresh cannot silently close editing. Based on #510.
-
-## November 19: 2D atlas and three visual styles
-
-Choose Sketch map / Illustrated map / Continuous painting in the world map. Sketch uses paper and line symbols; Illustrated offers Chinese or European assets. Existing settings produce a bounded geometry candidate for review and explicit adoption. Styles share the layout without adding geographic facts. Based on #493/#495/#501.
-
-Filter 18 layers, zoom/pan, return to the full map, adjust labels and export the current style as PNG. Lake holes/islands, shared coastlines and roads across water use shared geometry; authors must still review the image.
-
-All three styles offer Procedural rendering or AI art enhancement. Procedural maps require no image API. Enhancement first presents the original and a candidate side by side; it is applied only after you choose “Use this base map”. Mountain and woodland materials are constrained to their existing footprints. The application continues to control coastlines, water, roads, rivers, settlements and labels; mountains and forests remain independently filterable. Review the model's internal details.
-
-Under “Image connection and enhancement candidates”, choose a saved API preset, enter the image model, and select its image protocol and capability. The image connection can differ from the writing connection. Text-only, vision-only and text-to-image-only connections do not enable reference-image repainting. Adapters cover Agnes reference images, OpenAI-compatible image edits and Gemini native Interactions; actual availability depends on the service and account permissions. Each request produces one candidate and may consume the service's quota. Failure or cancellation never automatically resends a request or clears the current map.
-
-Adopted images can be saved in the local viewing cache and restored on refresh or when returning to the same map without generating again. Switching the production method back to procedural rendering retains the saved enhancement. Changes to land, mountains, woods or the seed pause the old enhancement and offer export or regeneration. Renaming labels or editing settlements and roads does not require repainting.
-
-**The local viewing cache is excluded from complete project backups. Export a base-map package before changing devices or clearing browser storage.** A failed save retains the current-session image and offers export. Package import checks terrain, style, image format and dimensions. Legacy whole-image packages remain importable in Continuous painting, but their baked-in natural features cannot be filtered separately. This is not a 3D or game-publication feature.
-
-## November 13: saving, recovery and usage checks
-
-Wait for worldview/geography drafts to save before switching worlds, works or groups. Failures retain the draft and offer retry; another group's successful save does not clear this draft's error. Empty groups do not show the preceding group's locations. Concept-map preview failures can retry local decoding without replacing the original image. World-rule save failures retain their current draft. Sources: [#332](https://github.com/yuanbw2025/storyforge/pull/332), [#367](https://github.com/yuanbw2025/storyforge/pull/367).
+The new V2 “Expand” adds text at line anchors in the frozen source, preserving existing paragraphs, whitespace, CRLF line endings, and object toggles. Review the full candidate before explicitly adopting it. You can still revise the draft yourself, and older tasks are restored using their original codec (#706). For geography, locations, multi-world groups and relationships, rules, and individual deity and resource entries, the save status reflects what is actually submitted and read back for each field. If a save fails, you can retry it in place. Errors in world rule fields are no longer covered up by unrelated notices (#707/#709/#745/#749/#756/#763/#809). After a routine write to the worldbuilding data (such as toggling a deity), the actual field credentials are fetched again. You can then keep editing subfields through the existing save flow, with the original conflict and cross-world safeguards intact (#738).
 
 
-Longform settings serve the current work; independent worlds in the world engine support sealing and reuse. Editing longform settings does not require converting the novel into a separate world.
+## <span id="november-27-follow-up-markdown-for-more-setting-descriptions" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-update-more-setting-descriptions-support-markdown" class="project-doc-anchor" aria-hidden="true"></span>November 27 update: More setting descriptions support Markdown {#_11月27日追加-更多设定说明支持-markdown}
+
+The long fields for the world’s origins, cultures and world engine, as well as resources, the story’s core, explanations of power and cultivation systems, character relationships and key reference points, now support safe Markdown viewing and an explicit source-editing mode. You can also view or edit the source of detailed encyclopedia entry descriptions and custom fields declared as `longtext`. Names, single-line summaries, numbers, enumerations and JSON keep their existing input methods. Viewing content or switching to source mode does not itself call AI. Based on #688/#693/#694.
+
+If saving reference material fails, keep the editing state. Do not report a successful save if the record has been deleted or the user has switched to another work. When saving the world setting and story core for the first time, preserve the full original text, including whitespace, and roll back the entire operation if it fails. For existing saved states, show only what can actually be written. Do not claim that all connected fields have the same “Saved” confirmation. Finish any ongoing Chinese IME composition before exiting. If saving fails, retry first and do not clear the work.
+
+When you return to the editor from the exact comparison, you can immediately select all and replace the text. A delayed restoration of the old selection no longer overrides the author’s new selection. If no new action is taken, the original cursor and scroll positions are still restored. Full-text copying, the original text, and the adoption rules remain unchanged. This does not certify long-text performance on all devices or validate physical input methods. Based on #692.
+
+
+## <span id="november-27-maps-admit-verified-empty-sources" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-maps-allow-confirmed-empty-sources" class="project-doc-anchor" aria-hidden="true"></span>November 27: Maps allow confirmed empty sources {#_11月27日-地图允许已确认的空来源}
+
+When no geography, entry, or location records have been created yet, empty sources that the registration assembler explicitly confirms contain zero characters can be omitted. They are no longer mistaken for truncation and do not block map generation. Missing sources that contain content, lack of evidence that a source is empty, and actual truncation are still rejected before the model request. Check the materials and error message first; there is no need to enter fictitious geography or entries to get past the message. The workflows for saving sources, candidates, and maps remain unchanged. Based on #670.
+
+## <span id="november-25-exact-comparison-and-complete-map-sources" class="project-doc-anchor" aria-hidden="true"></span>November 25: Exact comparison and complete map sources {#_11月25日-精确对照与完整地图来源}
+
+To review changes in a proposed worldbuilding expansion or polish, use “Previous change” or “Next change,” “Copy original” or “Copy candidate text,” and “Locate in candidate.” Expand collapsed sections first, or copy an entire side. The exact comparison is tied to the frozen original used for adoption. If the source is invalid, exceeds the display limits, or the comparison fails to compute, the full draft is kept and a fallback notice is shown; the official content is not truncated. Text differences do not replace fact-checking. See the development log for itemized performance evidence; merge status does not establish long-text performance on every device. Based on #525.
+
+World expansion and map assembly use the verified capacity of the model bound to the actual authoring route, and freeze the budget in the task so it can be rechecked on resume. Older reference values do not inflate a verified small window. If any registered map source is missing or truncation occurs, explicitly stop before requesting the model. Map output set to “Automatic” stays automatic; check any explicit limit set by the author against the contract. Retain the original setting, candidates, and checkpoints, then recover according to the error. Based on #610/#647/#649/#650.
+
+## <span id="november-23-setting-field-length-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="november-23-length-and-recovery-of-individual-setting-fields" class="project-doc-anchor" aria-hidden="true"></span>November 23: Length and recovery of individual setting fields {#_11月23日-设定单字段篇幅与恢复}
+
+Individual worldbuilding fields integrated with V2 use the full registered source. Specify the requirement as “Automatic, based on the task,” “Approximate character count,” “Exact character count,” or “Character count range.” When expanding the text, select an available counting scope in the panel. Verify the count against the actual content in the panel rather than relying on the model’s reported count.
+
+When explicit requirements aren’t met, internal revisions must keep closing the gap. The interface keeps each round in full and the best draft available, shows the actual round and character counts, and does not use a fixed number of revision rounds. If there is no progress or the request is unknown, keep the existing content available; do not automatically resend an unknown request. Review and edit a draft that falls short before explicitly accepting or rejecting it. On recovery, use the originally configured task identity and leave the original response unchanged. Received content that did not pass candidate validation is available for viewing only and is not eligible for acceptance. Based on #578.
+
+This scope covers individual setting fields. It does not mean that the update is complete for the main text, post-chapter organization, all products, or all source restrictions. Older runs and nodes can still be read for compatibility, and author confirmation and scope, version, and expiration checks still apply.
+
+## <span id="november-21-saving-and-reading-five-natural-world-fields" class="project-doc-anchor" aria-hidden="true"></span><span id="november-21-saving-and-reading-the-five-natural-language-fields" class="project-doc-anchor" aria-hidden="true"></span>November 21: Saving and reading the five natural-language fields {#_11月21日-五项自然字段保存与阅读}
+
+In the natural environment section for long fiction, “World structure,” “Territory dimensions,” “Landform distribution,” “Mountains and waterways,” and “Climate and environment” show the actual local save status. “Saved locally” appears only after the database write is committed and the data read back matches. A new draft being typed, a trailing input method event, or a late acknowledgment cannot trigger a false success indication. If saving fails, the content remains available and you can retry. Based on #511.
+
+These five items support safe Markdown reading. You can choose “View source” or “Copy source”, or explicitly switch to editing the source. Selecting text, double-clicking, following links, and scrolling horizontally leave you in reading mode. Raw HTML appears as text, images do not load automatically, and code blocks and tables scroll within the panel. Return to reading only after receiving the matching save confirmation. Other fields, full chapter text, and a full Markdown editor are outside the scope of this delivery. Based on #515.
+
+Even if a state field is changed back to its original text, keep the conflict decision for the session in which it was edited. If an external change occurs, explicitly choose whether to reload, replace, save without conflicts, or discard. Do not close the editor automatically after a single metadata refresh. Based on #510.
+
+## <span id="november-19-2d-atlas-and-three-visual-styles" class="project-doc-anchor" aria-hidden="true"></span><span id="november-19-2d-atlas-and-three-art-styles" class="project-doc-anchor" aria-hidden="true"></span>November 19: 2D atlas and three art styles {#_11月19日-二维图集与三种画风}
+
+On the world map, choose “Sketch map,” “Picture-book map,” or “Continuous painting.” Sketch maps use a paper background and line-drawn symbols. For picture-book maps, choose Chinese- or European-style assets. The map offers a limited set of geometric layouts based on the existing setting. Check the locations and their relationships before confirming which layout to use. All three art styles share the same layout and introduce no new geographic facts. Based on #493/#495/#501.
+
+You can filter 18 layers, zoom and pan, return to the full map, adjust text size, and export a PNG in the current visual style. Lake cutouts, islands within lakes, shared coastlines of adjacent landmasses, and roads that cross water are drawn using the same geometry. The author still needs to review the finished map.
+
+All three art styles offer a choice between “Procedural rendering” and “AI art enhancement.” Procedural rendering does not require an image generation API. Enhancement shows the original and the candidates first, and is applied only after you click “Use this base map.” Mountains and forests are composited within their original boundaries. Coastlines, bodies of water, roads, rivers, towns, and text remain under procedural control. Mountains and forests can still be filtered separately. Details produced within the model still need to be checked.
+
+In “Image Connection and Enhancement Candidates,” select a saved API preset, enter the image model, and select the corresponding image interface and capabilities. The image connection can differ from the writing connection. Connections that only support chat, image viewing, or text-to-image generation won’t enable redrawing from a reference image. Currently supported are Agnes reference images, OpenAI-compatible image editing, and native Gemini Interactions. Actual availability depends on the service and account permissions. One candidate is generated at a time, which may use some of your service quota. If the request fails or you stop waiting, it won’t be resent automatically, and the current map won’t be cleared.
+
+After accepting the enhanced image, you can save it to the local viewing cache. It will be restored when you refresh or return to the same map, with no need to generate it again. You can switch back to the procedural version in the creation mode settings without losing the saved enhanced image. Changing terrain, such as land and sea or mountains and forests, or changing the seed will suspend use of the existing enhanced image. You can still export the old package or generate a new image. Changing only place names, towns, or roads does not require redrawing the map.
+
+**The local viewing cache is not included in a full project backup. Export the base map pack before switching devices or clearing browser data.** If saving fails, the current preview remains available and you’ll be prompted to export it. Importing a base map pack checks the terrain, art style, image format, and dimensions. Older full-image packs can still be imported in continuous painting mode, but mountains and forests are combined in the images and can’t be filtered separately. This feature is not for 3D or game publishing.
+
+## <span id="november-13-saving-recovery-and-usage-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="november-13-checking-saving-restoration-and-use" class="project-doc-anchor" aria-hidden="true"></span>November 13: Checking saving, restoration, and use {#_11月13日-保存、恢复与使用核对}
+
+Before switching worlds, works, or groups, wait for the current worldbuilding or geography draft to finish saving. If saving fails, the original draft is retained and you can retry. Successfully saving another group does not clear the current draft’s save error, and an empty group does not show the previous group’s locations. If the concept map preview fails, you can retry local decoding; the original image remains intact. If saving the world rules fails, the current draft is retained. Based on [#332](https://github.com/yuanbw2025/storyforge/pull/332) and [#367](https://github.com/yuanbw2025/storyforge/pull/367).
+
+
+The worldbuilding in a long fiction work serves that work. Standalone worlds in the World Engine are for archiving and reuse. You don’t need to turn a novel into a standalone world before editing its setting.

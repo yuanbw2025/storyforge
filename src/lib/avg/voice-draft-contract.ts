@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AvgAuthorWorkspaceV1 } from './author-workspace-contract'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { avgKey, avgList, avgProtocolBody, avgRecord } from './protocol-validation'
@@ -20,7 +22,7 @@ export interface AvgVoiceDraftLineV1 {
  */
 export function readAvgVoiceDraftV1(value: unknown) {
   const { packet, payload } = parseAvgVoiceExactStorageV1(value, 'assembly-voice')
-  const r = avgRecord(payload, ['schema', 'version', 'batch', 'protocol', 'binding'], 'voice draft packet')
+  const r = avgRecord(payload, ['schema', 'version', 'batch', 'protocol', 'binding'], new SfForwardedCopy("/source_2a3156d861fdcfffb89859a7",'voice draft packet'))
   return { packet, voice: parseAvgVoiceProductionDeclarationV1({ batch: r.batch, protocol: r.protocol, binding: r.binding }) }
 }
 
@@ -48,12 +50,12 @@ export async function validateAvgVoiceDraftSourcesV1(value: unknown, workspace: 
   })))
   await validateAvgVoiceProductionSourcesV1(result.voice.batch, workspace, scripts)
   const reading = workspace.presentation.reading
-  if (!reading) throw new Error('[avg-voice] 请先明确设置阅读、配音失败与等待策略')
+  if (!reading) throw new SfProjectCopyError("/source_be1101d177379b621f22bfb1", '[avg-voice] 请先明确设置阅读、配音失败与等待策略')
   if (result.voice.batch.requirements.some(r => r.maximumDurationMs >= reading.maximumVoiceWaitMs)) {
-    throw new Error('[avg-voice] 每句音频时长上限必须小于明确的阅读等待上限')
+    throw new SfProjectCopyError("/source_7c0bfcaaafd574399f9741ed", '[avg-voice] 每句音频时长上限必须小于明确的阅读等待上限')
   }
   const imageKeys = new Set(workspace.mediaBatch?.requirements.map(r => r.assetKey) ?? [])
-  if (result.voice.batch.requirements.some(r => imageKeys.has(r.assetKey))) throw new Error('[avg-voice] 图片与配音不能占用同一媒资身份')
+  if (result.voice.batch.requirements.some(r => imageKeys.has(r.assetKey))) throw new SfProjectCopyError("/source_c42b26bcd2b27f0bfb1aeffe", '[avg-voice] 图片与配音不能占用同一媒资身份')
   return result
 }
 
@@ -66,16 +68,16 @@ export async function prepareAvgVoiceDraftV1(input: {
 }) {
   const protocol = parseAvgSpeechProtocolV1(input.protocol), capabilityHash = await hashAvgSpeechProtocolV1(protocol)
   const selections = avgList(input.lines, 'voice draft lines', value => {
-    const row = avgRecord(avgProtocolBody(value), ['requirementKey', 'assetKey', 'sceneKey', 'lineKey', 'presetKey', 'maximumDurationMs', 'performance'], 'voice draft line')
-    return { ...row, requirementKey: avgKey(row.requirementKey, 'voice requirement'), assetKey: avgKey(row.assetKey, 'voice asset'),
-      sceneKey: avgKey(row.sceneKey, 'voice scene'), lineKey: avgKey(row.lineKey, 'voice line'), presetKey: avgKey(row.presetKey, 'voice preset') }
+    const row = avgRecord(avgProtocolBody(value), ['requirementKey', 'assetKey', 'sceneKey', 'lineKey', 'presetKey', 'maximumDurationMs', 'performance'], new SfForwardedCopy("/source_1d3b498b533130008463b925",'voice draft line'))
+    return { ...row, requirementKey: avgKey(row.requirementKey, new SfForwardedCopy("/source_23deebf4ecb593038033a3fe",'voice requirement')), assetKey: avgKey(row.assetKey, new SfForwardedCopy("/source_e00fefaf2a0c6258c14b2ce0",'voice asset')),
+      sceneKey: avgKey(row.sceneKey, new SfForwardedCopy("/source_fadce2c7500b9118f273ee5f",'voice scene')), lineKey: avgKey(row.lineKey, new SfForwardedCopy("/source_2cb2eb14359ac75fda989296",'voice line')), presetKey: avgKey(row.presetKey, new SfForwardedCopy("/source_a9cab5297417e795079a91ee",'voice preset')) }
   }, 8)
   const requirements = await Promise.all(selections.map(async selection => {
     const script = input.workspace.scripts.find(s => s.sceneKey === selection.sceneKey)
     const line = script?.lines.find(l => l.lineKey === selection.lineKey)
     const preset = input.presets.find(p => p.presetKey === selection.presetKey)
-    if (!script || !line) throw new Error('[avg-voice] 所选准确台词不存在于已保存的规范脚本中')
-    if (!preset) throw new Error('[avg-voice] 所选音色预设不存在于本批声明中')
+    if (!script || !line) throw new SfProjectCopyError("/source_e1d1cb900fd99369917a8ff6", '[avg-voice] 所选准确台词不存在于已保存的规范脚本中')
+    if (!preset) throw new SfProjectCopyError("/source_380f7cfeca37add52ce78095", '[avg-voice] 所选音色预设不存在于本批声明中')
     return { ...selection, presetRevision: preset.revision, locale: 'zh-CN', text: line.text, textHash: await hashAvgVoiceTextV1(line.text),
       textRevision: 1, speakerKey: line.speakerKey,
       script: { artifactKey: `avg.content.scene-script.${script.sceneKey}`, version: 1, contentHash: await hashProductProductionValueV2(script) } }

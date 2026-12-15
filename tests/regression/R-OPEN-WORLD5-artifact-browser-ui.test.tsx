@@ -54,8 +54,13 @@ vi.mock('../../src/components/text-game/TextOpenWorldCreatorArtifactEditor', asy
 })
 
 import TextOpenWorldCreatorArtifactBrowser from '../../src/components/text-game/TextOpenWorldCreatorArtifactBrowser'
+import { changeLanguage } from '../../src/i18n'
+import { creatorArtifactLabel } from '../../src/i18n/creator-artifact-captions.generated'
+import { ProjectCopyText } from '../../src/i18n/project-copy-value'
+import { attachCreatorTitleCopy, creatorDiagnosticRecord, creatorDiagnosticMessage, creatorEntityTitle } from '../../src/i18n/creator-artifact-messages'
+import { pageTextOpenWorldArtifactGovernanceV1 } from '../../src/lib/open-world/creator-artifact-governance'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const SCOPE: WorkspaceScope = { projectId: 401, worldId: 402, workId: 403 }
 const HASH_A = 'a'.repeat(64)
@@ -235,7 +240,7 @@ function selectByLabel(host: ParentNode, label: string): HTMLSelectElement {
 }
 
 function listRows(host: ParentNode): HTMLButtonElement[] {
-  const list = host.querySelector('ul[aria-label="内容实体列表"], ul[aria-label="Artifact 列表"]')
+  const list = host.querySelector('[role="tabpanel"] ul[aria-label]')
   return list ? Array.from(list.querySelectorAll<HTMLButtonElement>(':scope > li > button')) : []
 }
 
@@ -277,6 +282,46 @@ describe('Text Open World G5-05 · 受治理内容浏览 UI', () => {
     await act(async () => root.unmount())
     host.remove()
   })
+
+  it('shows English fixed metadata, switches it live to German and searches the displayed caption without changing the snapshot or author text', async () => {
+    const oldUrl = location.href
+    vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1')
+    const author = 'Auteur 作者内容 {p0} 😀'
+    const entity = governedEntity({key:'author.hero',title:author,summary:author})
+    entity.references = [{field:'上一阶段',targetKind:'story-stage',targetKey:'stage.1',targetIdentity:'story-stage:stage.1',status:'resolved'}]
+    entity.referenceCount = 1
+    const softwareTitle = attachCreatorTitleCopy(governedEntity({key:'software-default',title:'玩家主角'}),new ProjectCopyText('/source_3c3633d7ce85fb6b147e217e','玩家主角'))
+    const diagnostic = creatorDiagnosticRecord('artifact.fixture',new ProjectCopyText('/source_8d4b2e3250b0d05fe889f792','生产 Run 不存在'))
+    const artifact = governedArtifact({artifactKey:'text-open-world.source-pin',kind:'text-open-world.source-pin',label:'冻结来源',diagnostics:[diagnostic]})
+    const snapshot = governanceProjection({entities:[entity,softwareTitle],artifacts:[artifact]})
+    const before = JSON.stringify(snapshot)
+    governanceMocks.read.mockResolvedValue(snapshot)
+    try {
+      await act(async () => { await changeLanguage('en') })
+      await act(async () => root.render(createElement(TextOpenWorldCreatorArtifactBrowser,{scope:SCOPE,productionId:71})))
+      await waitFor(() => expect(host.textContent).toContain(author))
+      expect(host.textContent).toContain('Previous stage')
+      await act(async () => host.querySelector<HTMLButtonElement>('[data-open-world-artifact-locator="entity:character:software-default"]')!.click())
+      expect(host.querySelector('[data-testid="text-open-world-creator-entity-detail"]')?.textContent).toContain(creatorEntityTitle('en',softwareTitle))
+      await act(async () => host.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1].click())
+      const english = creatorArtifactLabel('en',artifact.kind,artifact.label)
+      await waitFor(() => expect(host.textContent).toContain(english))
+      expect(host.textContent).toContain(creatorDiagnosticMessage('en',diagnostic))
+      expect(pageTextOpenWorldArtifactGovernanceV1({projection:snapshot,expectedSnapshotHash:snapshot.snapshotHash,mode:'artifacts',query:english,locale:'en'}).artifacts).toEqual([artifact])
+      expect(pageTextOpenWorldArtifactGovernanceV1({projection:snapshot,expectedSnapshotHash:snapshot.snapshotHash,mode:'artifacts',query:artifact.label,locale:'en'}).artifacts).toEqual([artifact])
+      await waitFor(() => expect(editMocks.prepare).toHaveBeenCalledOnce())
+      const preflightCalls = editMocks.prepare.mock.calls.length
+      await act(async () => { await changeLanguage('de') })
+      expect(host.textContent).toContain(creatorArtifactLabel('de',artifact.kind,artifact.label))
+      expect(host.textContent).toContain(creatorDiagnosticMessage('de',diagnostic))
+      expect(governanceMocks.read).toHaveBeenCalledOnce()
+      expect(JSON.stringify(snapshot)).toBe(before)
+      expect(editMocks.prepare).toHaveBeenCalledTimes(preflightCalls)
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+      vi.unstubAllEnvs(); history.replaceState(null, '', oldUrl)
+    }
+  },20000)
 
   it('默认只展示 verified 内容，以稳定 locator 选中详情，并永不渲染受保护正文', async () => {
     const sourceSecret = 'SOURCE_PIN_UNIT_SECRET_BODY'
@@ -330,7 +375,7 @@ describe('Text Open World G5-05 · 受治理内容浏览 UI', () => {
     expect(detail?.textContent).toContain('character:hero')
     expect(heroRow?.getAttribute('aria-current')).toBe('true')
 
-    await act(async () => tab(host, 'Artifact').click())
+    await act(async () => tab(host, '产物').click())
     const sourceRow = host.querySelector<HTMLButtonElement>(
       '[data-open-world-artifact-locator="artifact:artifact.source-unit.11:v3:row11"]',
     )
@@ -355,11 +400,11 @@ describe('Text Open World G5-05 · 受治理内容浏览 UI', () => {
     await act(async () => content.dispatchEvent(new KeyboardEvent('keydown', {
       key: 'ArrowRight', bubbles: true, cancelable: true,
     })))
-    expect(tab(host, 'Artifact').getAttribute('aria-selected')).toBe('true')
-    expect(document.activeElement).toBe(tab(host, 'Artifact'))
+    expect(tab(host, '产物').getAttribute('aria-selected')).toBe('true')
+    expect(document.activeElement).toBe(tab(host, '产物'))
     expect(host.textContent).toContain('角色模块')
 
-    await act(async () => tab(host, 'Artifact').dispatchEvent(new KeyboardEvent('keydown', {
+    await act(async () => tab(host, '产物').dispatchEvent(new KeyboardEvent('keydown', {
       key: 'End', bubbles: true, cancelable: true,
     })))
     expect(tab(host, '诊断').getAttribute('aria-selected')).toBe('true')
@@ -435,7 +480,7 @@ describe('Text Open World G5-05 · 受治理内容浏览 UI', () => {
     expect(entityEditor.dataset.snapshotHash).toBe(HASH_B)
     await waitFor(() => expect(entityEditor.dataset.eligible).toBe('true'))
 
-    await act(async () => tab(host, 'Artifact').click())
+    await act(async () => tab(host, '产物').click())
     const artifactEditor = host.querySelector<HTMLElement>('[data-testid="mock-text-open-world-artifact-editor"]')!
     expect(artifactEditor.dataset.artifactKey).toBe(editable.artifactKey)
     expect(artifactEditor.dataset.entityIdentity).toBe('')

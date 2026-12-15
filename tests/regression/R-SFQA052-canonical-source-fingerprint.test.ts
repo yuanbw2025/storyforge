@@ -1,3 +1,5 @@
+import { changeLanguage, setLang } from '../../src/i18n'
+import type { LangCode } from '../../src/i18n/catalog'
 import { seedModelAllocationFixtureV1 } from '../helpers/model-capacity-fixture'
 import { resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -49,6 +51,7 @@ function node(templateId: string, extra: Record<string, unknown> = {}): Authorin
 
 async function generate(templateId: 'continuity.fact' | 'chapter.organize', options: {
   budget?: number
+  instructionLocale?: LangCode
   duringHttp?: (chapterId: number) => Promise<void>
 } = {}) {
   const f = await seedCurrentWorkspace('052来源指纹')
@@ -81,7 +84,7 @@ async function generate(templateId: 'continuity.fact' | 'chapter.organize', opti
   }, { owner: 'work' })) as number
   const flow = (await db.nodeFlows.get(flowId))! as NodeFlow
   duringHttp = options.duringHttp ? () => options.duringHttp!(chapterId) : undefined
-  const generated = await runAuthoringGraph({ flow, runNodeIds })
+  const generated = await runAuthoringGraph({ flow, runNodeIds, instructionLocale: options.instructionLocale })
   expect(generated.run.status).toBe('completed')
   expect(generated.candidates[target.id].status).toBe('candidate')
   expect(generated.candidates[target.id].domain?.kind).toBe(templateId === 'continuity.fact' ? 'facts' : 'chapter-organization')
@@ -95,6 +98,27 @@ async function generate(templateId: 'continuity.fact' | 'chapter.organize', opti
 function freshness(f: Awaited<ReturnType<typeof generate>>, generated: AuthoringRunUpdate = f.generated) {
   return inspectAuthoringGraphFreshness({ flow: f.flow, scope: f.scope, snapshots: generated.snapshots, candidates: generated.candidates })
 }
+
+it.each(['continuity.fact', 'chapter.organize'] as const)('uses the captured English request for %s and checks it again after a language switch', async templateId => {
+  try {
+    await changeLanguage('fr')
+    const f = await generate(templateId, { instructionLocale: 'en' })
+    const request = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]!.body))
+    const prompt = request.messages.map((message: { content: string }) => message.content).join('\n')
+    expect(prompt).toContain(title)
+    expect(prompt).toContain(fact.quote)
+    const controls = prompt.replaceAll(title, '').replaceAll('阿明在港口拾起铜钥匙，右手被钥匙划伤。', '')
+    expect(controls).not.toMatch(/\p{Script=Han}|\/source_/u)
+    expect(controls).toMatch(/chapter/i)
+    expect(f.generated.snapshots[f.target.id].sourceEvidence?.contextLanguage?.locale).toBe('en')
+    await changeLanguage('de')
+    expect((await freshness(f))[f.target.id]).toMatchObject({ status: 'fresh', reasons: [] })
+    const altered = structuredClone(f.generated)
+    delete altered.snapshots[f.target.id].sourceEvidence!.contextLanguage
+    expect((await freshness(f, altered))[f.target.id].status).toBe('stale')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  } finally { setLang('zh-CN') }
+})
 
 it.each(['continuity.fact', 'chapter.organize'] as const)('unchanged %s uses the same canonical source fingerprint without another model call', async templateId => {
   const f = await generate(templateId)

@@ -1,3 +1,5 @@
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { displayTtrpgOpenContextInspectionV1 } from '../../src/lib/ttrpg/open-context-inspection'
 import { beforeEach, afterEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { readyOpenTtrpgSessionV1, openEnvelopeV1, OPEN_HUMAN_VIEWER } from '../helpers/open-ttrpg-session'
@@ -34,6 +36,18 @@ describe('R-TTRPGOPEN7 retained context inspection', { timeout: 60000 }, () => {
     const trace = await readTtrpgOpenTableContextTraceV1(f.input)
     expect(trace?.generation).toBe('p7'); if (trace?.generation !== 'p7') throw new Error('missing modern receipt')
     expect(trace.inspection.resources).toHaveLength(f.prepared.evidence.contextSelection!.selected.length)
+    const locales = ['zh-CN','en','fr','de','it','es'] as const
+    await Promise.all(locales.map(prepareProjectCopyLocale))
+    const original = JSON.stringify(trace)
+    for (const locale of locales) {
+      const { tiers, ...display } = displayTtrpgOpenContextInspectionV1(trace.inspection, projectCopyTranslator(locale))
+      expect(display.resources.map(row => row.tokens)).toEqual(trace.inspection.resources.map(row => row.tokens))
+      expect(JSON.stringify(display)).not.toMatch(/SECRET-AUTHORED-KEY|SECRET-INJECTION-TEXT|fact:ttrpg-open:/)
+      if (locale === 'zh-CN') expect(display).toEqual(trace.inspection)
+      else expect(JSON.stringify({ tiers, display })).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      if (locale === 'en') expect(display.injections[0].label).toBe('Situation guide 1')
+    }
+    expect(JSON.stringify(trace)).toBe(original)
     expect(trace.inspection.resources.reduce((sum, row) => sum + row.tokens, 0)).toBe(trace.contextTokens)
     expect(trace.inspection.injections).toEqual([{ label: '情境指引 1', reason: '作者设置的固定指引' }])
     expect(trace.inspection.resources.some(row => row.source === '冻结规则与本人状态')).toBe(true)

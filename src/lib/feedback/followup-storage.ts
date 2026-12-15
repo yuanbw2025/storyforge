@@ -1,3 +1,4 @@
+import { FeedbackError, clientFeedbackText } from '../../i18n/client-feedback'
 import { feedbackStoreSchema, type FeedbackRecord, type FeedbackRevocation } from './followup-contract'
 
 export const FEEDBACK_FOLLOWUP_KEY = 'storyforge_feedback_followup_v1'
@@ -14,7 +15,7 @@ export function feedbackSnapshot(): Snapshot {
     rawCache = raw
     const stored = raw ? feedbackStoreSchema.parse(JSON.parse(raw)) : undefined
     snapshot = { entries: stored?.entries ?? [], revocations: stored?.revocations ?? [], error: '' }
-  } catch { rawCache = undefined; if (!snapshot.error) snapshot = { entries: [], revocations: [], error: '本机反馈记录无法读取，原记录未覆盖。请检查浏览器存储。' } }
+  } catch { rawCache = undefined; if (!snapshot.error) snapshot = { entries: [], revocations: [], error: clientFeedbackText('zh-CN', 'storageReadFailed') } }
   return snapshot
 }
 export function subscribeFeedback(listener: () => void) {
@@ -25,7 +26,7 @@ export function subscribeFeedback(listener: () => void) {
 }
 /** The dedicated metadata key never contains works, screenshots or operator credentials. */
 async function changeFeedbackStorage(change: (stored: StoredFeedback) => StoredFeedback) {
-  if (!navigator.locks?.request) throw new Error('当前环境不支持安全保存反馈跟进。可取消接收进展后提交反馈。')
+  if (!navigator.locks?.request) throw new FeedbackError('storageUnsupported')
   await navigator.locks.request('storyforge-feedback-metadata-v1', async () => {
     const raw = localStorage.getItem(FEEDBACK_FOLLOWUP_KEY)
     const stored = raw ? feedbackStoreSchema.parse(JSON.parse(raw)) : { version: 1 as const, entries: [] }
@@ -62,10 +63,10 @@ export async function rememberFeedback(id: string, token: string, title: string)
   await changeFeedback(entries => {
     const current = entries.find(row => row.id === id)
     if (current) {
-      if (current.token !== token) throw new Error('反馈凭据不一致，原记录已保留。')
+      if (current.token !== token) throw new FeedbackError('credentialConflict')
       return entries
     }
-    if (entries.length >= 50) throw new Error('本机反馈记录已满，请先清理已结束的记录。')
+    if (entries.length >= 50) throw new FeedbackError('storageFull')
     return [...entries, { id, token, title, createdAt: Date.now(), state: 'pending', readRevision: 0, notifiedRevision: 0, failures: 0, nextCheckAt: 0 }]
   })
 }

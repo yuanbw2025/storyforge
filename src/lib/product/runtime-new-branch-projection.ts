@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { ProductRuntimeSession, ProductRuntimeState } from '../types'
@@ -31,7 +32,7 @@ export function createNewBranchProjectionAuthorityV1(dependencies: {
       const inserted = transaction && insertedByTransaction.get(transaction)
       const original = expected.id == null ? undefined : inserted?.get(expected.id)
       if (transaction?.mode !== 'readwrite' || !original || expected.id == null) {
-        throw new Error('[runtime-branch] 投影只能在新实例的原创建事务内完成一次')
+        throw new SfProjectCopyError("/source_cf0e403adeb9555bdb13559e", '[runtime-branch] 投影只能在新实例的原创建事务内完成一次')
       }
       inserted!.delete(expected.id)
       const current = await db.productRuntimeSessions.get(expected.id)
@@ -48,13 +49,13 @@ export function createNewBranchProjectionAuthorityV1(dependencies: {
         || stable({ ...current, parentSessionId: original.parentSessionId,
           parentThroughSequence: original.parentThroughSequence }) !== stable(original)
         || current.runtimeHeadSequence !== 0 || dependencies.parseState(stateJson).lastSequence !== 0) {
-        throw new Error('[runtime-branch] 新实例、父切点或初始投影已变化')
+        throw new SfProjectCopyError("/source_dac0e7efb705bef73fb404f9", '[runtime-branch] 新实例、父切点或初始投影已变化')
       }
       const parentHead = await dependencies.readLatestSequence(parent.id!)
-      if (throughSequence > parentHead) throw new Error('[runtime-branch] 父切点超出已保存事件')
+      if (throughSequence > parentHead) throw new SfProjectCopyError("/source_65222af25220071d1f458723", '[runtime-branch] 父切点超出已保存事件')
       const projection = { initialStateJson: stateJson, runtimeHeadStateJson: stateJson,
         runtimeHeadStateHash: await dependencies.hashStateJson(stateJson) }
-      if (await dependencies.update(expected.id, projection) !== 1) throw new Error('[runtime-branch] 新实例已不存在')
+      if (await dependencies.update(expected.id, projection) !== 1) throw new SfProjectCopyError("/source_9804b303b9bcc7d841042272", '[runtime-branch] 新实例已不存在')
       return projection
     },
   }

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductReleaseManifestV1,
   ProductRuntimePackageV1,
@@ -41,11 +42,11 @@ export function isTtrpgRuntimeContentV1(
 
 function object(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error(`${label} 必须是对象`);
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_7cf1621755353d73468f17f0", `${sfErrorP02} 必须是对象`, {p0: sfErrorP02}))(`${(label)}`);
   }
   const row = value as Record<string, unknown>;
   if (Object.keys(row).length !== keys.length || keys.some(key => !Object.prototype.hasOwnProperty.call(row, key))) {
-    throw new Error(`${label} 字段不符合合同`);
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_99065514e30013f69998b782", `${sfErrorP0} 字段不符合合同`, {p0: sfErrorP0}))(`${(label)}`);
   }
   return row;
 }
@@ -68,11 +69,11 @@ function parseTtrpgRuntimeContentUncachedV1(
   const frozen = object(raw.rulePack, ["content", "contentHash"], "ttrpg.rulePack");
   const compatibility = object(raw.compatibility, ["runtimeProtocol", "minimumPlayerVersion"], "ttrpg.compatibility");
   if (!isSha256Hash(frozen.contentHash) || !isSha256Hash(sourceWorldHash)) {
-    throw new Error("跑团来源 hash 无效");
+    throw new SfProjectCopyError("/source_ea524b30a2c8362bf2d49303", "跑团来源 hash 无效");
   }
   const protocol = compatibility.runtimeProtocol;
   if ((protocol !== 1 && protocol !== 2) || compatibility.minimumPlayerVersion !== protocol) {
-    throw new Error("跑团协议版本不匹配");
+    throw new SfProjectCopyError("/source_78244163811304dfa362f9db", "跑团协议版本不匹配");
   }
   assertTtrpgPlayerProtocolV1({
     runtimeProtocol: protocol,
@@ -97,7 +98,7 @@ function parseTtrpgRuntimeContentUncachedV1(
   }
   if (parsed.campaign.sourceWorld.contentHash !== sourceWorldHash ||
       !isSha256Hash(parsed.campaign.sourceWorld.bundleHash)) {
-    throw new Error("跑团战役来源与 RuntimePackage 不一致");
+    throw new SfProjectCopyError("/source_0b21809da911d3aa9834303f", "跑团战役来源与 RuntimePackage 不一致");
   }
   return parsed;
 }
@@ -128,12 +129,12 @@ export async function verifyTtrpgFrozenContentHashesV1(
   content: TtrpgVersionedRuntimeContent,
 ): Promise<void> {
   if (await hashProductProductionValueV2(content.rulePack.content) !== content.rulePack.contentHash) {
-    throw new Error("TTRPG RulePack contentHash 校验失败");
+    throw new SfProjectCopyError("/source_2e0f9e23369dd8de24d10ae2", "TTRPG RulePack contentHash 校验失败");
   }
   if (content.campaign.version === 2) {
     const index = content.campaign.frozenWorldPredicateIndex;
     if (await hashTtrpgFrozenPredicateIndexV1(index) !== index.indexHash) {
-      throw new Error("TTRPG frozen indexHash 校验失败");
+      throw new SfProjectCopyError("/source_d60dd3068dd96850f0c57633", "TTRPG frozen indexHash 校验失败");
     }
   }
 }

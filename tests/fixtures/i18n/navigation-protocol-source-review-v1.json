@@ -1,0 +1,837 @@
+{
+  "schema": "storyforge.i18n.navigation-protocol-source-review.v1",
+  "purpose": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+  "entries": [
+    {
+      "file": "src/components/examples/ExampleLibrary.tsx",
+      "contentHash": "cbd99bd0ee4ef1ead734c4cffff356b8db76c413b85f0d0d8cfcc7078081f675",
+      "literalHash": "e52af402aaaaba89f3350d0d72b1b662f0a5895d4de5f92bcc69e5ffe1880403",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_e52af402aaaaba89f3350d0d",
+      "source": "/short/editor?project={p0}",
+      "ranges": [
+        {
+          "start": 3555,
+          "end": 3599,
+          "line": 51,
+          "kind": "template",
+          "params": [
+            "result.project.id"
+          ],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/components/examples/ExampleLibrary.tsx",
+      "contentHash": "cbd99bd0ee4ef1ead734c4cffff356b8db76c413b85f0d0d8cfcc7078081f675",
+      "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_10bf1d597abf90a92686f4df",
+      "source": "/town/play?project={p0}&work={p1}",
+      "ranges": [
+        {
+          "start": 4600,
+          "end": 4664,
+          "line": 60,
+          "kind": "template",
+          "params": [
+            "release.projectId",
+            "release.workId"
+          ],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/components/extensions/PluginPublicationReview.tsx",
+      "contentHash": "68771c7427e8a459707464a02fcc73d8ba7bf2887e8fcd90e1a26dfb4a340cc4",
+      "literalHash": "ca65e0b683a0f444327cee509b398fce240e10397edb4c662776bcd2285fb96c",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_ca65e0b683a0f444327cee50",
+      "source": "/world/worlds?project={p0}",
+      "ranges": [
+        {
+          "start": 2233,
+          "end": 2283,
+          "line": 11,
+          "kind": "template",
+          "params": [
+            "request.scope.projectId"
+          ],
+          "context": "ConditionalExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/components/extensions/ProductExtensionDock.tsx",
+      "contentHash": "601f78b4939a014ee9291a09546c54a80f50a5360fd0d418b792b004776d254d",
+      "literalHash": "a15bf83a46202a05212bcfa753feebce8b292c002c3b596064082c96ee84cc16",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_a15bf83a46202a05212bcfa7",
+      "source": "/workshop/workbench?project={p0}&work={p1}&owner={p2}",
+      "ranges": [
+        {
+          "start": 1670,
+          "end": 1781,
+          "line": 14,
+          "kind": "template",
+          "params": [
+            "scope.projectId",
+            "scope.workId",
+            "product==='world'?'world':'work'"
+          ],
+          "context": "path"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "contentHash": "32f353b6d24527c3b0c08f12779c1970b619988c74e0fed5ebe99b31a0e7f5a9",
+      "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_deb8e26857179fdf24679c55",
+      "source": "/home/tasks?run={p0}",
+      "ranges": [
+        {
+          "start": 4787,
+          "end": 4814,
+          "line": 27,
+          "kind": "template",
+          "params": [
+            "run.id"
+          ],
+          "context": "open"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "contentHash": "32f353b6d24527c3b0c08f12779c1970b619988c74e0fed5ebe99b31a0e7f5a9",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 3,
+      "category": "machine-contract",
+      "sourceKey": "/source_8150898dd06ae5f12f2897a2",
+      "source": "/home/data?project={p0}",
+      "ranges": [
+        {
+          "start": 5993,
+          "end": 6030,
+          "line": 30,
+          "kind": "template",
+          "params": [
+            "job.projectId"
+          ],
+          "context": "open"
+        },
+        {
+          "start": 8756,
+          "end": 8782,
+          "line": 41,
+          "kind": "template",
+          "params": [
+            "id"
+          ],
+          "context": "open"
+        },
+        {
+          "start": 10497,
+          "end": 10523,
+          "line": 44,
+          "kind": "template",
+          "params": [
+            "id"
+          ],
+          "context": "open"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "contentHash": "32f353b6d24527c3b0c08f12779c1970b619988c74e0fed5ebe99b31a0e7f5a9",
+      "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_a2f524822cc788c380ae5e55",
+      "source": "/home/settings?project={p0}",
+      "ranges": [
+        {
+          "start": 10563,
+          "end": 10601,
+          "line": 44,
+          "kind": "template",
+          "params": [
+            "project.id"
+          ],
+          "context": "open"
+        }
+      ]
+    },
+    {
+      "file": "src/components/motion-drama/MotionDramaStudio.tsx",
+      "contentHash": "0be4ea1564b27a890a20135351655c8561586efda3f3b3add56c48fbaf55fe5d",
+      "literalHash": "a2641b9a8fed9bd271ef7207b7a60b26eeeb50debac382e055ed3d8c0082bda1",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_a2641b9a8fed9bd271ef7207",
+      "source": "/motion/beats?work={p0}",
+      "ranges": [
+        {
+          "start": 44465,
+          "end": 44501,
+          "line": 502,
+          "kind": "template",
+          "params": [
+            "scope.workId"
+          ],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/components/motion-drama/MotionDramaStudio.tsx",
+      "contentHash": "0be4ea1564b27a890a20135351655c8561586efda3f3b3add56c48fbaf55fe5d",
+      "literalHash": "2516d15eebdf803a10e86de174228b5293da4bad0a88c9e4eeb630c683ab16b7",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_2516d15eebdf803a10e86de1",
+      "source": "/motion/source?work={p0}",
+      "ranges": [
+        {
+          "start": 45454,
+          "end": 45491,
+          "line": 505,
+          "kind": "template",
+          "params": [
+            "scope.workId"
+          ],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/AutoBackupStatusNotice.tsx",
+      "contentHash": "c4aa3608792a92f307aea2c036f155e61e9f1e8816922d89b5dc1ad5bc98eb83",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_8150898dd06ae5f12f2897a2",
+      "source": "/home/data?project={p0}",
+      "ranges": [
+        {
+          "start": 2841,
+          "end": 2880,
+          "line": 60,
+          "kind": "concatenation",
+          "params": [
+            "owner.projectId"
+          ],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/AutoBackupStatusNotice.tsx",
+      "contentHash": "c4aa3608792a92f307aea2c036f155e61e9f1e8816922d89b5dc1ad5bc98eb83",
+      "literalHash": "be11b33c8307b8e2736baf13fb95c014f2856c2ea29563f30b32051eca674138",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_be11b33c8307b8e2736baf13",
+      "source": "/home/data?project=",
+      "ranges": [
+        {
+          "start": 4486,
+          "end": 4507,
+          "line": 89,
+          "kind": "string",
+          "params": [],
+          "context": "BinaryExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/components/world-engine/navigation.ts",
+      "contentHash": "a3766e1a142a2ce8eb0497d289f6f687392cfc1ec30c68debe089618a83c214f",
+      "literalHash": "9a23a22d015f14b65b0da69ff06d4ac2a1ab23d62e329ae34f5a6a3f7582ff1b",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_9a23a22d015f14b65b0da69f",
+      "source": "/world/versions?project={p0}",
+      "ranges": [
+        {
+          "start": 2689,
+          "end": 2727,
+          "line": 25,
+          "kind": "template",
+          "params": [
+            "projectId"
+          ],
+          "context": "ReturnStatement"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "096d443394ad06e7eff644baa1a39741fb8299c884082e0ac827157c57cadab8",
+      "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_e9a9e5caa538b3b959094bee",
+      "source": "/home/detail?work={p0}",
+      "ranges": [
+        {
+          "start": 2033,
+          "end": 2060,
+          "line": 24,
+          "kind": "template",
+          "params": [
+            "w.id"
+          ],
+          "context": "ReturnStatement"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/search.ts",
+      "contentHash": "d2b6756760a34eaca37c49aa918ff9d0c9e190031c75349347ebc025133d788c",
+      "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_e9a9e5caa538b3b959094bee",
+      "source": "/home/detail?work={p0}",
+      "ranges": [
+        {
+          "start": 1263,
+          "end": 1290,
+          "line": 14,
+          "kind": "template",
+          "params": [
+            "w.id"
+          ],
+          "context": "path"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/search.ts",
+      "contentHash": "d2b6756760a34eaca37c49aa918ff9d0c9e190031c75349347ebc025133d788c",
+      "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_4e4c146acf05ecb21cd9c105",
+      "source": "/world/basics?project={p0}",
+      "ranges": [
+        {
+          "start": 2736,
+          "end": 2774,
+          "line": 21,
+          "kind": "template",
+          "params": [
+            "w.projectId"
+          ],
+          "context": "path"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/AiTownPage.tsx",
+      "contentHash": "f7263dcebb550d2faf6a4723fa414dcfbbf61ff30538e224c3210863f2a18668",
+      "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
+      "count": 2,
+      "category": "machine-contract",
+      "sourceKey": "/source_10bf1d597abf90a92686f4df",
+      "source": "/town/play?project={p0}&work={p1}",
+      "ranges": [
+        {
+          "start": 35332,
+          "end": 35396,
+          "line": 808,
+          "kind": "template",
+          "params": [
+            "release.projectId",
+            "release.workId"
+          ],
+          "context": "navigate"
+        },
+        {
+          "start": 53745,
+          "end": 53809,
+          "line": 1182,
+          "kind": "template",
+          "params": [
+            "release.projectId",
+            "release.workId"
+          ],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/CharacterChatPage.tsx",
+      "contentHash": "ec6ffee4b559330eedbda00d78a720c4494268c8a667da1e1deacaafdf2e02aa",
+      "literalHash": "f1cfde06c04ccd7648c441a57db9790ebbe3b5c154252503e1c1963e452b11e6",
+      "count": 2,
+      "category": "machine-contract",
+      "sourceKey": "/source_f1cfde06c04ccd7648c441a5",
+      "source": "/chat/vision?project={p0}&work={p1}",
+      "ranges": [
+        {
+          "start": 16841,
+          "end": 16907,
+          "line": 169,
+          "kind": "template",
+          "params": [
+            "c.scope.projectId",
+            "c.scope.workId"
+          ],
+          "context": "navigate"
+        },
+        {
+          "start": 17080,
+          "end": 17146,
+          "line": 169,
+          "kind": "template",
+          "params": [
+            "created.projectId",
+            "created.workId"
+          ],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/CommunityPage.tsx",
+      "contentHash": "05c7b456f5feb2d017bc65269cdf0dd3c42a7ddfe002c03db7d9b4ee9e26acbd",
+      "literalHash": "3148a9da33048bc7b75bfaf1a5f41171317f08b32c3b853f91e48fbe9c1da658",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_3148a9da33048bc7b75bfaf1",
+      "source": "/ttrpg/room?project={p0}&work={p1}&session={p2}",
+      "ranges": [
+        {
+          "start": 3066,
+          "end": 3149,
+          "line": 38,
+          "kind": "template",
+          "params": [
+            "scope.projectId",
+            "scope.workId",
+            "session.id"
+          ],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/CommunityPage.tsx",
+      "contentHash": "05c7b456f5feb2d017bc65269cdf0dd3c42a7ddfe002c03db7d9b4ee9e26acbd",
+      "literalHash": "41493b703c81003d0ea574d172a3ae4d046f5fca9d29f1ac0fbc6c9e1d258ef7",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_41493b703c81003d0ea574d1",
+      "source": "/community/market?project={p0}&work={p1}",
+      "ranges": [
+        {
+          "start": 3778,
+          "end": 3843,
+          "line": 42,
+          "kind": "template",
+          "params": [
+            "row.project.id",
+            "row.work.id"
+          ],
+          "context": "ConditionalExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
+      "count": 2,
+      "category": "machine-contract",
+      "sourceKey": "/source_e9a9e5caa538b3b959094bee",
+      "source": "/home/detail?work={p0}",
+      "ranges": [
+        {
+          "start": 3795,
+          "end": 3829,
+          "line": 30,
+          "kind": "template",
+          "params": [
+            "row.work.id"
+          ],
+          "context": "open"
+        },
+        {
+          "start": 5802,
+          "end": 5841,
+          "line": 37,
+          "kind": "template",
+          "params": [
+            "selected.work.id"
+          ],
+          "context": "open"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
+      "count": 2,
+      "category": "machine-contract",
+      "sourceKey": "/source_c3a8ea3c4220284ecae97f6d",
+      "source": "/home/cover?work={p0}",
+      "ranges": [
+        {
+          "start": 5937,
+          "end": 5975,
+          "line": 37,
+          "kind": "template",
+          "params": [
+            "selected.work.id"
+          ],
+          "context": "open"
+        },
+        {
+          "start": 13394,
+          "end": 13432,
+          "line": 47,
+          "kind": "template",
+          "params": [
+            "selected.work.id"
+          ],
+          "context": "open"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_deb8e26857179fdf24679c55",
+      "source": "/home/tasks?run={p0}",
+      "ranges": [
+        {
+          "start": 8373,
+          "end": 8400,
+          "line": 42,
+          "kind": "template",
+          "params": [
+            "run.id"
+          ],
+          "context": "open"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_4e4c146acf05ecb21cd9c105",
+      "source": "/world/basics?project={p0}",
+      "ranges": [
+        {
+          "start": 9179,
+          "end": 9217,
+          "line": 43,
+          "kind": "template",
+          "params": [
+            "w.projectId"
+          ],
+          "context": "open"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "3d169f552654581519eba62339b3bbb4889d4aa3e0897e01aec3f1045d4a8c6b",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_8150898dd06ae5f12f2897a2",
+      "source": "/home/data?project={p0}",
+      "ranges": [
+        {
+          "start": 13611,
+          "end": 13654,
+          "line": 47,
+          "kind": "template",
+          "params": [
+            "selected.project.id"
+          ],
+          "context": "open"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/LongformLibraryPage.tsx",
+      "contentHash": "5feff7179afe8401f70b142dc09d16f1c3d06b31c670d0bf3eb3d2c7ef41a333",
+      "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
+      "count": 2,
+      "category": "machine-contract",
+      "sourceKey": "/source_c3a8ea3c4220284ecae97f6d",
+      "source": "/home/cover?work={p0}",
+      "ranges": [
+        {
+          "start": 13611,
+          "end": 13640,
+          "line": 159,
+          "kind": "template",
+          "params": [
+            "work.id"
+          ],
+          "context": "open"
+        },
+        {
+          "start": 14870,
+          "end": 14899,
+          "line": 168,
+          "kind": "template",
+          "params": [
+            "work.id"
+          ],
+          "context": "open"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/ShortformPage.tsx",
+      "contentHash": "8b836647a608c84395c8a4fa3dcbbb4fa02a5286a6e7cfe9e1922c08b5955302",
+      "literalHash": "a87118d0c7bf47a98fa03ae1a3ac5ce794682efbc6ad72107a5bdc5105ba35e8",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_a87118d0c7bf47a98fa03ae1",
+      "source": "/short/intent?project={p0}",
+      "ranges": [
+        {
+          "start": 15237,
+          "end": 15266,
+          "line": 151,
+          "kind": "template",
+          "params": [
+            "id"
+          ],
+          "context": "ConditionalExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgCommunityPage.tsx",
+      "contentHash": "b3107059757c19a493948dfa0f165511fc82c7f75d986767bd7720d366c87f04",
+      "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_1a66565f63a5e742ca22db7d",
+      "source": "/ttrpg/play?project={p0}&work={p1}&session={p2}",
+      "ranges": [
+        {
+          "start": 2487,
+          "end": 2573,
+          "line": 39,
+          "kind": "template",
+          "params": [
+            "session.projectId",
+            "session.workId",
+            "sessionId"
+          ],
+          "context": "ConditionalExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "contentHash": "bb4d6095e00418e71eb014e1936cd67aec96e64cf9206b9e361bc44f356b41d7",
+      "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_b59b8c4ce3cd7d29699cd4a2",
+      "source": "/ttrpg/seats?project={p0}&work={p1}",
+      "ranges": [
+        {
+          "start": 26089,
+          "end": 26187,
+          "line": 606,
+          "kind": "template",
+          "params": [
+            "seatApprovalDraft.owner.projectId",
+            "seatApprovalDraft.owner.workId"
+          ],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "contentHash": "bb4d6095e00418e71eb014e1936cd67aec96e64cf9206b9e361bc44f356b41d7",
+      "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_89cbf08fdefb8bf282ede157",
+      "source": "/ttrpg/vision?format=open",
+      "ranges": [
+        {
+          "start": 30091,
+          "end": 30118,
+          "line": 663,
+          "kind": "string",
+          "params": [],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgSessionPage.tsx",
+      "contentHash": "8f70d1e1d2cd9e57577758b4098b564fc432c97df057ae9007106d65f9669420",
+      "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_1a66565f63a5e742ca22db7d",
+      "source": "/ttrpg/play?project={p0}&work={p1}&session={p2}",
+      "ranges": [
+        {
+          "start": 3594,
+          "end": 3675,
+          "line": 56,
+          "kind": "template",
+          "params": [
+            "child.projectId",
+            "child.workId",
+            "child.id"
+          ],
+          "context": "navigate"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkshopPage.tsx",
+      "contentHash": "a47b1efad746b841d490f96dd9abde767721eb2909b7a1c5b5d00d3639439df9",
+      "literalHash": "0ca3eacec5fdfb783bb0b6b9830658e191e0d98ca1bc774de86d0af812324a8d",
+      "count": 2,
+      "category": "machine-contract",
+      "sourceKey": "/source_0ca3eacec5fdfb783bb0b6b9",
+      "source": "/world/history?project={p0}",
+      "ranges": [
+        {
+          "start": 6372,
+          "end": 6402,
+          "line": 70,
+          "kind": "template",
+          "params": [
+            "id"
+          ],
+          "context": "ConditionalExpression"
+        },
+        {
+          "start": 15637,
+          "end": 15674,
+          "line": 84,
+          "kind": "template",
+          "params": [
+            "projectId"
+          ],
+          "context": "ConditionalExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkshopPage.tsx",
+      "contentHash": "a47b1efad746b841d490f96dd9abde767721eb2909b7a1c5b5d00d3639439df9",
+      "literalHash": "33a77419dd8c3bc13f42b2d67ebe5ea17ae264005529190ccf94ec80a45d4f72",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_33a77419dd8c3bc13f42b2d6",
+      "source": "/workshop/workbench?project={p0}&owner=work",
+      "ranges": [
+        {
+          "start": 6405,
+          "end": 6451,
+          "line": 70,
+          "kind": "template",
+          "params": [
+            "id"
+          ],
+          "context": "ConditionalExpression"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/relay-smoke.mjs",
+      "contentHash": "702ed6f833a486fcf864e298d3baf5872ed83423d43b3b502310035b1fa3bf27",
+      "literalHash": "7b57b6fc893cb0f081e4f4653ee79fad4437fd481000d75b604ef1f981fff09d",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_7b57b6fc893cb0f081e4f465",
+      "source": "{p0}/chat/completions?abort=1",
+      "ranges": [
+        {
+          "start": 3668,
+          "end": 3702,
+          "line": 56,
+          "kind": "concatenation",
+          "params": [
+            "base"
+          ],
+          "context": "fetch"
+        }
+      ]
+    },
+    {
+      "file": "scripts/deploy/publish-protected-docs.py",
+      "contentHash": "ec27b4c169caaa0019bd4d491ea7da8f09375327628d658bdd1465ade6e07657",
+      "literalHash": "cd83470d6124bcc49e08a001ca113910ad064af0212bf86c7ffee9319c27bdd2",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_cd83470d6124bcc49e08a001",
+      "source": "/account/start?return=%2F",
+      "ranges": [
+        {
+          "start": 4390,
+          "end": 4417,
+          "line": 114,
+          "kind": "python-string",
+          "params": [],
+          "context": {
+            "parentType": "Compare",
+            "comparison": [
+              "",
+              ""
+            ],
+            "scope": "verify"
+          }
+        }
+      ]
+    },
+    {
+      "file": "scripts/deploy/verify-protected-docs.mjs",
+      "contentHash": "6969bb8d29725649b8ad4e60af598f48b73c9965898241d8486671cf479ce5b2",
+      "literalHash": "b875b345685d7bce5af72fb14ea5897588ef4cd89041cc5bcf7cafaf9519daba",
+      "count": 1,
+      "category": "machine-contract",
+      "sourceKey": "/source_b875b345685d7bce5af72fb1",
+      "source": "/account/start?return={p0}",
+      "ranges": [
+        {
+          "start": 819,
+          "end": 870,
+          "line": 14,
+          "kind": "concatenation",
+          "params": [
+            "encodeURIComponent(path)"
+          ],
+          "context": "assert.equal"
+        }
+      ]
+    }
+  ]
+}

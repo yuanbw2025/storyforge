@@ -1,3 +1,7 @@
+import type { LangCode } from '../../i18n/catalog'
+import { prepareAvgImageInstructionsV1 } from './media-instructions'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   resolveProductMediaProviderAdapterV1,
   type MediaProviderTransportV1, type ProductMediaProviderAdapterV1, type ProductMediaRequestV1,
@@ -13,10 +17,12 @@ import { assertAvgImageRequestV2, type AvgImageRequestV2, type AvgMediaReference
 /** No published image operation lookup exists in this capability. Retain the
  * observed ID and reservation; the shared Harness must never repeat the POST. */
 export class AvgImageOperationUnknownErrorV1 extends ProductProductionResultUnknownErrorV1 {
-  constructor(readonly operationId: string | null) {
+  constructor(readonly operationId: string | null, locale?: LangCode) {
     super()
     this.name = 'AvgImageOperationUnknownErrorV1'
-    this.message = `[avg-media] provider-result-unknown${operationId ? `; operation:${operationId}` : ''}; 当前图片能力无查询协议，禁止自动重发`
+    const operation = operationId ? `; operation:${operationId}` : ''
+    this.message = formatProjectCopyText(locale, '/source_41370b21e2807304130d84b2',
+      `[avg-media] provider-result-unknown${operation}; 当前图片能力无查询协议，禁止自动重发`, { p0: operation })
   }
 }
 
@@ -34,6 +40,7 @@ export async function createAvgReferenceImageAdapterV1(input: {
   readReference(reference: AvgMediaReferenceV1): Promise<ArrayBuffer>
 }): Promise<ProductMediaProviderAdapterV1> {
   const frozen = await assertAvgImageRequestV1(input.frozen)
+  await prepareAvgImageInstructionsV1(frozen.request.instructionLocale)
   return createReferenceAdapter(frozen, input.readReference)
 }
 
@@ -43,7 +50,9 @@ export async function createAvgReferenceImageAdapterV2(input: {
   frozen: AvgImageRequestV2
   readReference(reference: AvgMediaReferenceV2): Promise<ArrayBuffer>
 }): Promise<ProductMediaProviderAdapterV1> {
-  return createReferenceAdapter(await assertAvgImageRequestV2(input.frozen), input.readReference)
+  const frozen = await assertAvgImageRequestV2(input.frozen)
+  await prepareAvgImageInstructionsV1(frozen.request.instructionLocale)
+  return createReferenceAdapter(frozen, input.readReference)
 }
 
 /** Shared exact receipt construction for transport and sealed admission. It
@@ -65,7 +74,7 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
   const expectedRequest: ProductMediaRequestV1 = { ...frozen.request, inputHash: frozen.inputHash }
   const assertRequest = (request: ProductMediaRequestV1) => {
     if (canonicalProductProductionJsonV2(request) !== canonicalProductProductionJsonV2(expectedRequest)) {
-      throw new Error('[avg-media] 执行请求与冻结的参考输入不一致')
+      throw new SfProjectCopyError("/source_0355030f74717fbe46b07cfd", '[avg-media] 执行请求与冻结的参考输入不一致')
     }
   }
   const lineage=avgReferenceTransmissionV1(frozen)
@@ -94,14 +103,17 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
         async request(call, abort) {
           if (dispatched || call.adapterId !== request.adapterId || call.requestId !== request.requestId
             || call.endpoint !== '/v1/images/generations' || call.method !== 'POST') {
-            throw new Error('[avg-media] 请求超出本次单次 dispatch 能力')
+            throw new SfProjectCopyError("/source_b9aeee4d7eab3a147219afd1", '[avg-media] 请求超出本次单次 dispatch 能力')
           }
           if (abort.aborted) throw new DOMException('Aborted', 'AbortError')
           const referenceUses = frozen.references.map((r, i) => ({ image: i + 1, purpose: r.purpose, preserveAndChange: r.allowedChange,
             ...(frozen.version === 2 ? (r as AvgMediaReferenceV2).contentPolicy : {}) }))
-          const instruction = frozen.version === 2
-            ? '\nUse references only for their declared purpose and permittedFeatures. Do not copy excludedFeatures; other visible objects do not become story facts.' : ''
-          const prompt = images.length ? `${String(call.body.prompt)}\nReference inputs in exact order:\n${JSON.stringify(referenceUses)}${instruction}` : call.body.prompt
+          const locale = frozen.request.instructionLocale
+          const instruction = frozen.version === 2 ? formatProjectCopyText(locale, '/source_53f32d1f9d1f9438ec8302fe',
+            '\nUse references only for their declared purpose and permittedFeatures. Do not copy excludedFeatures; other visible objects do not become story facts.') : ''
+          const main = String(call.body.prompt), details = JSON.stringify(referenceUses)
+          const prompt = images.length ? formatProjectCopyText(locale, '/source_149e288ef1490c361da00013',
+            `${main}\nReference inputs in exact order:\n${details}${instruction}`, {p0:main,p1:details,p2:instruction}) : call.body.prompt
           dispatched = true
           let response
           try {
@@ -111,7 +123,7 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
             // No response after dispatch cannot prove that generation or billing
             // did not occur, including a client abort or network timeout.
             if (error instanceof ProductProductionResultUnknownErrorV1) throw error
-            throw new AvgImageOperationUnknownErrorV1(null)
+            throw new AvgImageOperationUnknownErrorV1(null, locale)
           }
           const root = response.json && typeof response.json === 'object' && !Array.isArray(response.json)
             ? response.json as Record<string, unknown> : null
@@ -119,7 +131,7 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
             && (response.status === 202 || !Array.isArray(root?.data) || root.data.length === 0)) {
             const rawId = root?.task_id ?? root?.operation_id ?? response.providerRequestId
             const id = typeof rawId === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(rawId) ? rawId : null
-            throw new AvgImageOperationUnknownErrorV1(id)
+            throw new AvgImageOperationUnknownErrorV1(id, locale)
           }
           return response
         },
@@ -140,7 +152,7 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
         || candidate.providerReceipt.costUsd !== null && (!Number.isFinite(candidate.providerReceipt.costUsd) || candidate.providerReceipt.costUsd < 0)
         || candidate.metadata.providerSize !== frozen.resolutionTier
         || canonicalProductProductionJsonV2(candidate.metadata.avgReferenceTransmission) !== canonicalProductProductionJsonV2(lineage)) {
-        throw new Error('[avg-media] 候选与实际参考传输回执不一致')
+        throw new SfProjectCopyError("/source_70e13954426e2ee287a7975d", '[avg-media] 候选与实际参考传输回执不一致')
       }
       return candidate
     },

@@ -3,8 +3,12 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import SettingsPage from '../../src/components/settings/SettingsPage'
 import type { Project } from '../../src/lib/types'
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
+import ProjectStorageWorkspacePanel from '../../src/components/settings/ProjectStorageWorkspacePanel'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+const originalLocation = location.href
 
 const storageMocks = vi.hoisted(() => ({
   selected: { name: 'D盘小说项目', kind: 'directory' } as FileSystemDirectoryHandle,
@@ -65,6 +69,8 @@ afterEach(async () => {
   storageMocks.clear.mockClear()
   storageMocks.bind.mockClear()
   storageMocks.pick.mockReset().mockResolvedValue(storageMocks.selected)
+  await changeLanguage('zh-CN')
+  history.replaceState(null, '', originalLocation)
 })
 
 describe('MEMORY-STORAGE-1 · 项目存储工作区设置', () => {
@@ -78,6 +84,24 @@ describe('MEMORY-STORAGE-1 · 项目存储工作区设置', () => {
     createdAt: 1,
     updatedAt: 1,
   } as Project
+
+  it('switches the existing storage notice in six languages after one English folder selection, preserving its original name and binding', async () => {
+    history.replaceState(null, '', '/?i18nPreview=1')
+    await changeLanguage('en')
+    const host = await mount(createElement(ProjectStorageWorkspacePanel, { project }))
+    const choose = host.querySelector<HTMLButtonElement>('button')!
+    await act(async () => choose.click())
+    const panel = host.querySelector('[data-testid="project-storage-workspace-settings"]')!
+    for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+      await act(async () => changeLanguage(locale))
+      expect(host.textContent).toContain(getProjectCopy().text('/source_23473de8cf8d3aaff7e82199', { p0: storageMocks.selected.name }))
+      expect(host.querySelector('[data-testid="project-storage-workspace-settings"]')).toBe(panel)
+      expect(host.textContent).toContain(storageMocks.selected.name)
+    }
+    expect(storageMocks.pick).toHaveBeenCalledOnce()
+    expect(storageMocks.bind).toHaveBeenCalledExactlyOnceWith(project, storageMocks.selected)
+    expect(storageMocks.clear).not.toHaveBeenCalled()
+  })
 
   it('设置页为当前项目选择任意文件夹，绑定本身零写盘，并提供人工核对入口', async () => {
     const openDataManagement = vi.fn()

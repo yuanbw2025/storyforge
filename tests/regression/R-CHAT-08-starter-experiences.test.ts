@@ -5,6 +5,7 @@ import {readChatDraftV1, saveChatDraftV1, loadChatSourceProjectionV1} from '../.
 import {parseChatAuthoringSettings} from '../../src/lib/character-interaction/authoring-contract'
 import {exportProjectJSON, importProjectJSON} from '../../src/lib/export/json-export'
 import {deleteWorkspace} from '../../src/lib/workspace/lifecycle'
+import {prepareProjectCopyLocale} from '../../src/i18n/project-copy'
 
 beforeEach(async () => {db.close(); await db.delete(); await db.open()})
 afterEach(() => db.close())
@@ -56,3 +57,31 @@ it('preserves an existing author draft, assigns independent cast to repeated sta
   expect((await db.works.get(restored.workId))!.title).toBe('末班渡轮的空座')
   expect(await readChatDraftV1(second.scope)).toEqual(repeat)
 }, 30_000)
+
+it('creates the complete selected-language starter once and keeps authored saved content intact when another language is previewed', async () => {
+  await prepareProjectCopyLocale('en')
+  const cards = listChatStarterExperiencesV1('en')
+  expect(cards.map(card => card.id)).toEqual(['tidal-light', 'tomorrow-book', 'last-ferry'])
+  expect(cards[0].title).toBe('The Light Before the Tide')
+  for (const card of cards) {
+    const preview = previewChatStarterExperienceV1(card.id, 'en')
+    expect(/\p{Script=Han}/u.test(JSON.stringify(preview))).toBe(false)
+    expect(preview.settings.sourceReview).toBeNull()
+    expect(preview.settings.privateCharacters).toHaveLength(card.id === 'last-ferry' ? 3 : 1)
+  }
+  expect(await db.works.count()).toBe(0)
+  const created = await createChatStarterDraftV1(cards[0].id, 'en')
+  const draft = await readChatDraftV1(created.scope), settings = parseChatAuthoringSettings(JSON.parse(draft.settingsJson))
+  expect(/\p{Script=Han}/u.test(draft.settingsJson)).toBe(false)
+  const original = '作者自由输入 / français / Deutsch / español / {keep} 😀'
+  await saveChatDraftV1(created.scope, draft.revision, {...settings, openingSituation: original}, original)
+  const before = await readChatDraftV1(created.scope), work = await db.works.get(created.scope.workId)
+  await prepareProjectCopyLocale('fr')
+  expect(listChatStarterExperiencesV1('fr')[0].title).toBe('La lumière avant la marée')
+  expect(/\p{Script=Han}/u.test(JSON.stringify(previewChatStarterExperienceV1(cards[0].id, 'fr')))).toBe(false)
+  expect(await readChatDraftV1(created.scope)).toEqual(before)
+  expect(await db.works.get(created.scope.workId)).toEqual(work)
+  expect(JSON.parse(before.settingsJson).openingSituation).toBe(original)
+  expect(await db.agentRuns.count()).toBe(0)
+  expect(await db.productProductions.count()).toBe(0)
+})

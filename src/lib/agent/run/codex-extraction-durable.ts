@@ -1,3 +1,9 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { getLang } from '../../../i18n'
+import type { LangCode } from '../../../i18n/catalog'
+import { codexGenerationTranslator } from '../../../i18n/codex-generation'
+import { captureCodexInstructionLanguageV1, parseCodexInstructionLanguageV1, assertCurrentCodexInstructionLanguageV1, type CodexInstructionLanguageV1 } from './codex-instruction-language'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import type { Transaction } from 'dexie'
 import { chat, type ChatRequestOptions, type ChatResult } from '../../ai/client'
@@ -24,6 +30,7 @@ import type { AssembleContextResult, ContextPacketV1 } from '../../registry/type
 import { readOwnedRows, scopeTransactionTables } from '../../workspace/scope'
 import {
   formatCodexExtractionBaselineV1,
+  codexExtractionCategoryDisplayNameV1,
   readCodexExtractionBaselineV1,
   type CodexExtractionBaselineV1,
   type CodexExtractionEntryV1,
@@ -93,6 +100,7 @@ interface CodexExtractionChunkV1 {
 }
 
 interface CodexExtractionPlanV1 {
+  instructionLanguage?: CodexInstructionLanguageV1
   version: 1
   kind: 'codex-extraction-plan'
   portable: false
@@ -208,9 +216,9 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP09) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP09}字段不在允许闭集。`, {p0: sfErrorP09}))(sfCopyParameter(label))
   }
 }
 
@@ -288,27 +296,30 @@ async function exactAssembly(text: string, label: string, inputBudget: number): 
 
 function normalizeRequest(request: CodexExtractionRequestV1): NormalizedCodexCandidateRequestV1 {
   const operation = request.operation ?? 'extract'
-  if (!['extract', 'enrich'].includes(operation)) throw new Error('Codex 候选操作无效。')
+  if (!['extract', 'enrich'].includes(operation)) throw new SfProjectCopyError("/source_fb76bc30ee8600b97c2a98ee", 'Codex 候选操作无效。')
   const sourceText = request.sourceText.trim()
-  if (!Number.isInteger(request.categoryId) || request.categoryId <= 0) throw new Error('Codex 目标分类无效。')
+  if (!Number.isInteger(request.categoryId) || request.categoryId <= 0) throw new SfProjectCopyError("/source_780da0dc6fb78f5525492bf6", 'Codex 目标分类无效。')
   if (request.worldGroupId !== null && (!Number.isInteger(request.worldGroupId) || request.worldGroupId <= 0)) {
-    throw new Error('Codex 目标世界组无效。')
+    throw new SfProjectCopyError("/source_4a0d9b9374da1d1863983d89", 'Codex 目标世界组无效。')
   }
   const authorRequest = (request.authorRequest ?? '').trim()
-  if (operation === 'extract' && !sourceText) throw new Error('没有可拆分的设定内容。')
-  if (operation === 'enrich' && !authorRequest) throw new Error('请说明希望 AI 补全的方向。')
+  if (operation === 'extract' && !sourceText) throw new SfProjectCopyError("/source_237593e51d97c3e21d96ed24", '没有可拆分的设定内容。')
+  if (operation === 'enrich' && !authorRequest) throw new SfProjectCopyError("/source_c1d2ae55e71f7f448ea077bc", '请说明希望 AI 补全的方向。')
   return { ...request, operation, sourceText, authorRequest, supplementTags: request.supplementTags === true }
 }
 
-async function prepareSources(scope: WorkspaceScope, rawRequest: CodexExtractionRequestV1): Promise<PreparedSourcesV1> {
+async function prepareSources(scope: WorkspaceScope, rawRequest: CodexExtractionRequestV1, instructionLanguage?: CodexInstructionLanguageV1): Promise<PreparedSourcesV1> {
+  if (instructionLanguage) await assertCurrentCodexInstructionLanguageV1(instructionLanguage)
+  const locale = instructionLanguage?.locale ?? 'zh-CN', t = codexGenerationTranslator(locale)
   const request = normalizeRequest(rawRequest)
   const baseline = await readCodexExtractionBaselineV1({
     scope, categoryId: request.categoryId, worldGroupId: request.worldGroupId,
   })
-  if (codexCategoryFormatIssueV1(baseline.category) || baseline.entries.some(entry => codexEntryFormatIssueV1(entry))) throw new Error('词条格式异常，原始数据已保留；请先恢复有效数据再生成。')
+  const categoryName = instructionLanguage ? codexExtractionCategoryDisplayNameV1(locale, baseline.category) : baseline.category.name
+  if (codexCategoryFormatIssueV1(baseline.category) || baseline.entries.some(entry => codexEntryFormatIssueV1(entry))) throw new SfProjectCopyError("/source_9984af166c70c5679de262b9", '词条格式异常，原始数据已保留；请先恢复有效数据再生成。')
   if (!isPortableResourceUidV1(baseline.category.ragDocumentId, 'codex-category')
     || baseline.entries.some(entry => !isPortableResourceUidV1(entry.ragDocumentId, 'codex-entry'))) {
-    throw new Error('Codex 资源缺少有效的 portable resource UID，拒绝继续执行。')
+    throw new SfProjectCopyError("/source_f77802ed0d7959cd939b2a2b", 'Codex 资源缺少有效的 portable resource UID，拒绝继续执行。')
   }
   const mandatoryResourceKeys = [
     `codex-entry:${baseline.category.ragDocumentId}`,
@@ -319,10 +330,10 @@ async function prepareSources(scope: WorkspaceScope, rawRequest: CodexExtraction
     'world-origin',
   )
   const gatewayExecution = await executeContextGatewayV1({
-    skill, scope, worldGroupId: request.worldGroupId,
+    skill, scope, worldGroupId: request.worldGroupId, locale,
     query: request.operation === 'extract'
-      ? `从作者原文抽取 ${baseline.category.name}，只使用目标分类 schema 与同类既有词条做登记约束。`
-      : `${request.authorRequest}\n为 ${baseline.category.name} 补全新的 Codex 候选；检索相关世界、故事、角色与故事线。`,
+      ? t('queryExtract', { name: categoryName })
+      : t('queryEnrich', { request: request.authorRequest, name: categoryName }),
     budgetTokens: skill.contextGateway!.maxRetrievedTokens,
     mandatoryResourceKeys,
     mandatoryFullResourceKeys: mandatoryResourceKeys,
@@ -330,33 +341,33 @@ async function prepareSources(scope: WorkspaceScope, rawRequest: CodexExtraction
     additionalReadsEnabled: false,
   })
   const baselineContext = await exactAssembly(
-    formatCodexExtractionBaselineV1(baseline),
-    'Context Gateway 冻结的 Codex 分类与既有词条基线',
+    formatCodexExtractionBaselineV1(baseline, instructionLanguage?.locale),
+    t('baselineAssemblyLabel'),
     8_000,
   )
   const sourceContext = request.operation === 'extract'
     ? await assembleContext({
         projectId: scope.projectId, scope,
-        sourceKeys: ['manualText'], manualSourceText: request.sourceText,
+        sourceKeys: ['manualText'], manualSourceText: request.sourceText, locale,
         inputBudgetMaxTokens: 100_000,
       })
     : assembleContextGatewayPacketV1(gatewayExecution, skill.contextGateway!.maxRetrievedTokens)
   if (request.operation === 'extract' && !sourceContext.included.includes('manualText')) {
-    throw new Error('Codex 手工来源未进入 Context Gateway。')
+    throw new SfProjectCopyError("/source_9c1fc23c874a5583d6880cc5", 'Codex 手工来源未进入 Context Gateway。')
   }
   if (request.operation === 'enrich' && !sourceContext.text.trim()) {
-    throw new Error('Codex 创意补全需要至少一项已登记世界 Canon。')
+    throw new SfProjectCopyError("/source_f22583470eee1da294eff09b", 'Codex 创意补全需要至少一项已登记世界 Canon。')
   }
   const chunks = request.operation === 'extract' ? splitExtractionText(sourceContext.text) : [sourceContext.text]
-  if (!chunks.length) throw new Error('没有可拆分的设定内容。')
+  if (!chunks.length) throw new SfProjectCopyError("/source_237593e51d97c3e21d96ed24", '没有可拆分的设定内容。')
   if (chunks.length > MAX_MODEL_CALLS) {
-    throw new Error(`当前来源需要 ${chunks.length} 个词条提取分块，超过单次上限 ${MAX_MODEL_CALLS}。`)
+    throw ((sfErrorP08, sfErrorP1) => new SfProjectCopyError("/source_4daba128e52908dde068f6ec", `当前来源需要 ${sfErrorP08} 个词条提取分块，超过单次上限 ${sfErrorP1}。`, {p0: sfErrorP08, p1: sfErrorP1}))(`${(chunks.length)}`, `${(MAX_MODEL_CALLS)}`)
   }
   const promptTemplateHash = await hashCanonicalValue({
     protocolVersion: 'codex-candidate-evidence-v2',
     template: request.operation === 'extract'
-      ? readCodexExtractPromptTemplateSnapshotV1()
-      : readCodexEnrichPromptTemplateSnapshotV1(),
+      ? readCodexExtractPromptTemplateSnapshotV1(locale)
+      : readCodexEnrichPromptTemplateSnapshotV1(locale),
   })
   return {
     promptTemplateHash,
@@ -379,6 +390,7 @@ async function createPlan(input: {
   request: NormalizedCodexCandidateRequestV1
   prepared: PreparedSourcesV1
   requestBinding?: CodexExtractionRequestBindingV1
+  instructionLanguage?: CodexInstructionLanguageV1
 }): Promise<{ snapshot: AgentRunSnapshotV1; plan: CodexExtractionPlanV1 }> {
   let snapshot = input.snapshot
   const baselineManifest = await createContextManifestFromAssemblyV1({
@@ -413,6 +425,7 @@ async function createPlan(input: {
     runId: snapshot.run.id,
     projectId: input.scope.projectId, worldId: input.scope.worldId, workId: input.scope.workId,
     request: normalizeRequest(input.request),
+    ...(input.instructionLanguage ? { instructionLanguage: parseCodexInstructionLanguageV1(input.instructionLanguage) } : {}),
     promptTemplateHash: input.prepared.promptTemplateHash,
     baselineContextManifestHash: baselineManifest.manifestHash,
     baselineContextHash: input.prepared.baselineContextHash,
@@ -430,10 +443,8 @@ async function createPlan(input: {
   return { snapshot, plan: { ...body, planHash: await hashCanonicalValue(body) } }
 }
 
-function contractObjective(categoryId: number, operation: 'extract' | 'enrich' = 'extract'): string {
-  return operation === 'extract'
-    ? `从作者指定内容拆分分类 #${categoryId} 下可确认的 Codex 词条`
-    : `根据已登记世界 Canon 为分类 #${categoryId} 生成可确认的 AI 新建词条建议`
+function contractObjective(categoryId: number, operation: 'extract' | 'enrich' = 'extract', locale: LangCode = 'zh-CN'): string {
+  return codexGenerationTranslator(locale)(operation === 'extract' ? 'objectiveV1Extract' : 'objectiveV1Enrich', { category: categoryId })
 }
 
 function contract(
@@ -443,6 +454,7 @@ function contract(
   maxModelCalls: number,
   operation: 'extract' | 'enrich',
   requestBinding?: CodexExtractionRequestBindingV1,
+  instructionLanguage?: CodexInstructionLanguageV1,
 ) {
   const skill = getAgentSkillV1(
     operation === 'extract' ? 'world-origin.codex-extract' : 'world-origin.codex-enrich',
@@ -450,7 +462,7 @@ function contract(
   )
   return {
     version: 1 as const,
-    objective: contractObjective(categoryId, operation),
+    objective: contractObjective(categoryId, operation, instructionLanguage?.locale),
     workflowKind: 'long-running-resumable' as const,
     scope: { projectId: scope.projectId, worldGroupId },
     permissions: {
@@ -459,7 +471,7 @@ function contract(
         table: target.table, fields: [...target.fields], mode: 'author-confirmed' as const,
       })),
     },
-    executionBindings: [{ stepId: CODEX_EXTRACTION_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill) }],
+    executionBindings: [{ stepId: CODEX_EXTRACTION_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill), ...(instructionLanguage ? { instructionLocale: instructionLanguage.locale } : {}) }],
     ...(requestBinding ? { runtimeBindingHash: requestBinding.bindingHash } : {}),
     budget: {
       ...(requestBinding?.settings.requested.maxTokens === 0 ? { serviceCapacityOnly: true } : {}),
@@ -487,7 +499,7 @@ function contract(
 }
 
 async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Codex 提取计划检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_600d22cc89fb90c1f6814657", 'Codex 提取计划检查点无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, [
     'version', 'kind', 'portable', 'runId', 'projectId', 'worldId', 'workId', 'request',
@@ -495,7 +507,9 @@ async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
     'sourceContextManifestHash', 'sourceContextHash', 'sourceTextHash',
     'gatewaySelectorHash', 'gatewayTraceHash', 'gatewayPacket', 'baseline', 'baselineHash',
     'chunks', 'planHash', ...(Object.prototype.hasOwnProperty.call(row, 'requestBinding') ? ['requestBinding'] : []),
-  ], 'Codex 提取计划 ')
+    ...(Object.prototype.hasOwnProperty.call(row, 'instructionLanguage') ? ['instructionLanguage'] : []),
+  ], new SfProjectCopyText("/source_f5711e316548e17bff54d177",'Codex 提取计划 '))
+  if (Object.prototype.hasOwnProperty.call(row, 'instructionLanguage')) parseCodexInstructionLanguageV1(row.instructionLanguage)
   if (
     row.version !== 1 || row.kind !== 'codex-extraction-plan' || row.portable !== false
     || !Number.isInteger(row.runId) || row.runId <= 0
@@ -511,32 +525,32 @@ async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
     || !row.gatewayPacket || typeof row.gatewayPacket !== 'object' || Array.isArray(row.gatewayPacket)
     || !row.baseline || typeof row.baseline !== 'object' || Array.isArray(row.baseline)
     || !Array.isArray(row.chunks) || row.chunks.length < 1 || row.chunks.length > MAX_MODEL_CALLS
-  ) throw new Error('Codex 提取计划检查点不完整。')
+  ) throw new SfProjectCopyError("/source_5fa5d6e3654ce718a52876ee", 'Codex 提取计划检查点不完整。')
   if (
     row.gatewayPacket.version !== 'context-packet-v1'
     || !isHash(row.gatewayPacket.packetHash)
     || !isHash(row.gatewayPacket.contentHash)
     || !isHash(row.gatewayPacket.policyHash)
-  ) throw new Error('Codex Gateway Packet 检查点无效。')
+  ) throw new SfProjectCopyError("/source_1f84e0000dc5dcfc20f4b3fe", 'Codex Gateway Packet 检查点无效。')
   const { packetHash: gatewayPacketHash, ...gatewayPacketBody } = row.gatewayPacket
   if (await hashCanonicalValue(gatewayPacketBody) !== gatewayPacketHash) {
-    throw new Error('Codex Gateway Packet hash 不匹配。')
+    throw new SfProjectCopyError("/source_9fdbc978fd57693208b64069", 'Codex Gateway Packet hash 不匹配。')
   }
   assertExactKeys(row.request, [
     'categoryId', 'worldGroupId', 'sourceText', 'supplementTags', 'operation', 'authorRequest',
-  ], 'Codex 候选请求 ')
+  ], new SfProjectCopyText("/source_7de86bc3921867b07c08a941",'Codex 候选请求 '))
   const request = normalizeRequest(row.request as CodexExtractionRequestV1)
-  if (!sameValue(request, row.request)) throw new Error('Codex 提取请求未规范化。')
+  if (!sameValue(request, row.request)) throw new SfProjectCopyError("/source_91ef50baf6a44f6caa592872", 'Codex 提取请求未规范化。')
   if (await hashCanonicalValue({ sourceText: request.sourceText }) !== row.sourceTextHash) {
-    throw new Error('Codex 原文来源 hash 不匹配。')
+    throw new SfProjectCopyError("/source_dcb6b7d2a0b7dde5955e1f14", 'Codex 原文来源 hash 不匹配。')
   }
   const baseline = row.baseline as Record<string, unknown>
-  assertExactKeys(baseline, ['category', 'entries'], 'Codex 提取基线 ')
+  assertExactKeys(baseline, ['category', 'entries'], new SfProjectCopyText("/source_1af6ee5edf94ceb607dafdda",'Codex 提取基线 '))
   if (!baseline.category || typeof baseline.category !== 'object' || Array.isArray(baseline.category) || !Array.isArray(baseline.entries)) {
-    throw new Error('Codex 提取基线不完整。')
+    throw new SfProjectCopyError("/source_b30509592e8c1ff4f54b4cb9", 'Codex 提取基线不完整。')
   }
   const category = baseline.category as Record<string, unknown>
-  assertExactKeys(category, ['id', 'ragDocumentId', 'name', 'icon', 'domain', 'builtInKey', 'fieldSchema', 'fields', 'updatedAt'], 'Codex 分类基线 ')
+  assertExactKeys(category, ['id', 'ragDocumentId', 'name', 'icon', 'domain', 'builtInKey', 'fieldSchema', 'fields', 'updatedAt'], new SfProjectCopyText("/source_bf4799267ec0adb5a4702787",'Codex 分类基线 '))
   if (
     category.id !== request.categoryId || !isPortableResourceUidV1(category.ragDocumentId, 'codex-category')
     || typeof category.name !== 'string' || !category.name.trim()
@@ -544,21 +558,21 @@ async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
     || (category.builtInKey !== null && typeof category.builtInKey !== 'string')
     || typeof category.fieldSchema !== 'string' || !Array.isArray(category.fields)
     || !Number.isFinite(category.updatedAt)
-  ) throw new Error('Codex 分类基线无效。')
-  if (codexCategoryFormatIssueV1({ fieldSchema: category.fieldSchema as string })) throw new Error('Codex 分类的专属字段格式异常；原始数据已保留。')
+  ) throw new SfProjectCopyError("/source_8a94b84fa03bae7b7c11ff55", 'Codex 分类基线无效。')
+  if (codexCategoryFormatIssueV1({ fieldSchema: category.fieldSchema as string })) throw new SfProjectCopyError("/source_c1aefc34b91ac3d5b4648ac1", 'Codex 分类的专属字段格式异常；原始数据已保留。')
   const parsedFields = parseFieldSchema(category.fieldSchema as string)
   if (canonicalStringify(parsedFields) !== canonicalStringify(category.fields)) {
-    throw new Error('Codex 分类字段 schema 快照不匹配。')
+    throw new SfProjectCopyError("/source_780d9818ab3ce83773a7a18f", 'Codex 分类字段 schema 快照不匹配。')
   }
   const entries = (baseline.entries as unknown[]).map((item, index) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`Codex 原始词条 ${index + 1} 无效。`)
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw ((sfErrorP07) => new SfProjectCopyError("/source_2c04c7ddc53f7ff28d7aff52", `Codex 原始词条 ${sfErrorP07} 无效。`, {p0: sfErrorP07}))(`${(index + 1)}`)
     const entry = item as Record<string, unknown>
     assertExactKeys(entry, [
       'id', 'ragDocumentId', 'categoryId', 'name', 'icon', 'summary', 'description', 'fields', 'refs', 'tags',
       'importance', 'cultivationSystemId', 'cultivationStageId', 'importantLocationId', 'order',
       'origin', 'sourceEvidenceQuotes', 'sourceContentHash', 'producerRunId', 'producerCandidateHash',
       'worldGroupId', 'worldId', 'createdAt', 'updatedAt',
-    ], 'Codex 原始词条 ')
+    ], new SfProjectCopyText("/source_fbc416836ee1cf06cefab0ed",'Codex 原始词条 '))
     if (
       !Number.isInteger(entry.id) || (entry.id as number) <= 0
       || !isPortableResourceUidV1(entry.ragDocumentId, 'codex-entry')
@@ -573,48 +587,48 @@ async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
       || !Number.isFinite(entry.importance) || !Number.isInteger(entry.order)
       || (entry.worldGroupId ?? null) !== request.worldGroupId || entry.worldId !== row.worldId
       || !Number.isFinite(entry.createdAt) || !Number.isFinite(entry.updatedAt)
-    ) throw new Error(`Codex 原始词条 ${index + 1} 不完整。`)
+    ) throw ((sfErrorP06) => new SfProjectCopyError("/source_e29c0bf910c517659196c8b2", `Codex 原始词条 ${sfErrorP06} 不完整。`, {p0: sfErrorP06}))(`${(index + 1)}`)
     return entry as unknown as CodexExtractionEntryV1
   })
-  if (new Set(entries.map(entry => entry.id)).size !== entries.length) throw new Error('Codex 原始词条 ID 重复。')
+  if (new Set(entries.map(entry => entry.id)).size !== entries.length) throw new SfProjectCopyError("/source_a2f8ce956868b5b04dbed284", 'Codex 原始词条 ID 重复。')
   const typedBaseline = { category: category as unknown as CodexExtractionBaselineV1['category'], entries }
-  if (await hashCanonicalValue(typedBaseline) !== row.baselineHash) throw new Error('Codex 提取基线 hash 不匹配。')
+  if (await hashCanonicalValue(typedBaseline) !== row.baselineHash) throw new SfProjectCopyError("/source_66e13a8c06d20fdd854eed30", 'Codex 提取基线 hash 不匹配。')
   if (Object.prototype.hasOwnProperty.call(row, 'requestBinding')) await parseCodexExtractionRequestBindingV1(row.requestBinding, typedBaseline.category.fields, request)
   const chunks = row.chunks.map((value: unknown, index: number) => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`Codex 提取分块 ${index + 1} 无效。`)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP05) => new SfProjectCopyError("/source_fecb774445f4c829bae76eb3", `Codex 提取分块 ${sfErrorP05} 无效。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     const chunk = value as Record<string, unknown>
-    assertExactKeys(chunk, ['callIndex', 'chunkIndex', 'chunkCount', 'chunkHash'], 'Codex 提取分块 ')
+    assertExactKeys(chunk, ['callIndex', 'chunkIndex', 'chunkCount', 'chunkHash'], new SfProjectCopyText("/source_3a99591ebc25039cc9df4d6b",'Codex 提取分块 '))
     if (chunk.callIndex !== index || chunk.chunkIndex !== index || chunk.chunkCount !== row.chunks.length || !isHash(chunk.chunkHash)) {
-      throw new Error(`Codex 提取分块 ${index + 1} 不完整。`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_984d4bd2abe2449d8ba76401", `Codex 提取分块 ${sfErrorP04} 不完整。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     }
     return chunk as unknown as CodexExtractionChunkV1
   })
   const { planHash, ...body } = row
-  if (await hashCanonicalValue(body) !== planHash) throw new Error('Codex 提取计划 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== planHash) throw new SfProjectCopyError("/source_928da23ee36422447d53d967", 'Codex 提取计划 hash 不匹配。')
   return { ...row, request, baseline: typedBaseline, chunks } as CodexExtractionPlanV1
 }
 
 function parseCallEvidence(value: unknown, index: number): CodexExtractionCallEvidenceV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Codex 提取调用证据无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_18359303b704b9cf8d63419d", 'Codex 提取调用证据无效。')
   const row = value as Record<string, unknown>
-  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], 'Codex 提取调用证据 ')
+  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], new SfProjectCopyText("/source_ed7c29ef320f721ddd89b3a4",'Codex 提取调用证据 '))
   if (row.callIndex !== index || !isHash(row.promptInputHash) || !isHash(row.outputHash) || !isHash(row.discoveredHash)) {
-    throw new Error('Codex 提取调用证据不完整。')
+    throw new SfProjectCopyError("/source_a0322c86c42be271c6e5dabd", 'Codex 提取调用证据不完整。')
   }
   return row as unknown as CodexExtractionCallEvidenceV1
 }
 
 async function parseProgress(value: unknown): Promise<CodexExtractionProgressV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Codex 提取进度检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_15380863cae44603d63dbfa7", 'Codex 提取进度检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], 'Codex 提取进度 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], new SfProjectCopyText("/source_7f2067509ea47e9e8a09b98a",'Codex 提取进度 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'codex-extraction-progress' || row.portable !== false
     || !Number.isInteger(row.nextCallIndex) || row.nextCallIndex < 0 || row.nextCallIndex > plan.chunks.length
     || !Array.isArray(row.found) || !Array.isArray(row.calls) || !isHash(row.progressHash)
     || row.calls.length !== row.nextCallIndex
-  ) throw new Error('Codex 提取进度检查点不完整。')
+  ) throw new SfProjectCopyError("/source_cbb721a3e6f3cf95c0e23078", 'Codex 提取进度检查点不完整。')
   const found = parseCodexEntriesStrictV1(
     JSON.stringify(row.found), plan.baseline.category.fields,
     { operation: plan.request.operation, sourceText: plan.request.sourceText },
@@ -624,23 +638,23 @@ async function parseProgress(value: unknown): Promise<CodexExtractionProgressV1>
     || found.some(entry => plan.baseline.entries.some(original => (
       original.name.toLocaleLowerCase() === entry.name.toLocaleLowerCase()
     )))
-  ) throw new Error('Codex 提取进度候选名称无效。')
+  ) throw new SfProjectCopyError("/source_d4daf2514f5875ad5cc4a35c", 'Codex 提取进度候选名称无效。')
   const calls = row.calls.map(parseCallEvidence)
   const { progressHash, ...body } = row
-  if (await hashCanonicalValue(body) !== progressHash) throw new Error('Codex 提取进度 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== progressHash) throw new SfProjectCopyError("/source_690464581b82dc642bb5914d", 'Codex 提取进度 hash 不匹配。')
   return { ...row, plan, found, calls } as CodexExtractionProgressV1
 }
 
 async function parseCandidate(value: unknown): Promise<CodexExtractionCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Codex 提取候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_8f7be5c8c757328b5f112d56", 'Codex 提取候选检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'entries', 'candidateHash'], 'Codex 提取候选 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'entries', 'candidateHash'], new SfProjectCopyText("/source_ae117a1de78d2e058fed5632",'Codex 提取候选 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'codex-extraction-candidate' || row.portable !== false
     || !Array.isArray(row.calls) || row.calls.length !== plan.chunks.length
     || !Array.isArray(row.entries) || !isHash(row.candidateHash)
-  ) throw new Error('Codex 提取候选检查点不完整。')
+  ) throw new SfProjectCopyError("/source_37dd0afaec332d5a67e0f0e3", 'Codex 提取候选检查点不完整。')
   const calls = row.calls.map(parseCallEvidence)
   const entries = parseCodexEntriesStrictV1(
     JSON.stringify(row.entries), plan.baseline.category.fields,
@@ -652,10 +666,10 @@ async function parseCandidate(value: unknown): Promise<CodexExtractionCandidateV
       original.name.toLocaleLowerCase() === entry.name.toLocaleLowerCase()
     )))
   ) {
-    throw new Error('Codex 提取候选名称重复。')
+    throw new SfProjectCopyError("/source_cfc515bbecbb4325c975b0d8", 'Codex 提取候选名称重复。')
   }
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('Codex 提取候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_0df3065b340019f52f85784a", 'Codex 提取候选 hash 不匹配。')
   return { ...row, plan, calls, entries } as CodexExtractionCandidateV1
 }
 
@@ -665,7 +679,7 @@ async function candidateFromProgress(
   if (
     progress.nextCallIndex !== progress.plan.chunks.length
     || progress.calls.length !== progress.plan.chunks.length
-  ) throw new Error('Codex 提取进度尚未完成，不能重建候选。')
+  ) throw new SfProjectCopyError("/source_835a5b392e060d517ea902b7", 'Codex 提取进度尚未完成，不能重建候选。')
   const body = {
     version: 1 as const, kind: 'codex-extraction-candidate' as const, portable: false as const,
     plan: progress.plan, calls: progress.calls, entries: progress.found,
@@ -679,9 +693,9 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
   intent: CodexExtractionAdoptionIntentV1 | null
 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('Codex 提取运行缺少可验证检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_1f320e8a32904a746f06fbd9", 'Codex 提取运行缺少可验证检查点。')
   const value = checkpoint.resumePayload
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Codex 提取检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_2d0eb99cf724595d65df4daf", 'Codex 提取检查点无效。')
   const kind = (value as Record<string, unknown>).kind
   if (kind === 'codex-extraction-progress') {
     const progress = await parseProgress(value)
@@ -694,7 +708,7 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
       && candidateHash
     ) {
       const candidate = await candidateFromProgress(progress)
-      if (candidate.candidateHash !== candidateHash) throw new Error('Codex 候选事件与完整进度不匹配。')
+      if (candidate.candidateHash !== candidateHash) throw new SfProjectCopyError("/source_455f64b2540730cecb34019e", 'Codex 候选事件与完整进度不匹配。')
       return { progress: null, candidate, intent: null }
     }
     return { progress, candidate: null, intent: null }
@@ -704,13 +718,13 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
     assertCodexPlanRunBinding(checkpoint.snapshot, candidate.plan)
     return { progress: null, candidate, intent: null }
   }
-  if (kind !== 'codex-extraction-adoption-intent') throw new Error('Codex 提取检查点类型无效。')
+  if (kind !== 'codex-extraction-adoption-intent') throw new SfProjectCopyError("/source_9a482e6bb1b894cc99cb48ff", 'Codex 提取检查点类型无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems', 'intentHash'], 'Codex 采纳意图 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems', 'intentHash'], new SfProjectCopyText("/source_45e3406c3fdc38c2a34cfe7e",'Codex 采纳意图 '))
   if (
     row.version !== 1 || row.portable !== false || !Array.isArray(row.selectedIndexes)
     || !Array.isArray(row.formalItems) || !isHash(row.intentHash)
-  ) throw new Error('Codex 采纳意图不完整。')
+  ) throw new SfProjectCopyError("/source_64f972744674acae02e31582", 'Codex 采纳意图不完整。')
   const candidate = await parseCandidate(row.candidate)
   assertCodexPlanRunBinding(checkpoint.snapshot, candidate.plan)
   const emptySelectionIsValid = candidate.entries.length === 0 && row.selectedIndexes.length === 0
@@ -722,28 +736,28 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
       || (position > 0 && row.selectedIndexes[position - 1] >= (index as number))
     ))
     || row.formalItems.length !== row.selectedIndexes.length
-  ) throw new Error('Codex 采纳意图选择无效。')
+  ) throw new SfProjectCopyError("/source_f80558f1a412871bc7d9969c", 'Codex 采纳意图选择无效。')
   const expectedFormalItems = row.selectedIndexes.map((index: number, order: number) => formalItem(
     candidate.entries[index], candidate.plan.baseline.entries.length + order, candidate.plan,
     candidate.candidateHash,
   ))
   if (!row.formalItems.every((item: unknown, index: number) => sameFormalItem(item, expectedFormalItems[index]))) {
-    throw new Error('Codex 采纳意图正式项不匹配。')
+    throw new SfProjectCopyError("/source_8bfedb1846578a84bce73f03", 'Codex 采纳意图正式项不匹配。')
   }
   const { intentHash, ...body } = row
-  if (await hashCanonicalValue(body) !== intentHash) throw new Error('Codex 采纳意图 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== intentHash) throw new SfProjectCopyError("/source_2417ebb692d7a39fab4fa810", 'Codex 采纳意图 hash 不匹配。')
   return { progress: null, candidate, intent: { ...row, candidate, formalItems: expectedFormalItems } as CodexExtractionAdoptionIntentV1 }
 }
 
 async function verifyCurrentPlan(scope: WorkspaceScope, plan: CodexExtractionPlanV1): Promise<PreparedSourcesV1> {
   if (plan.projectId !== scope.projectId || plan.worldId !== scope.worldId || plan.workId !== scope.workId) {
-    throw new Error('Codex 提取计划与当前 World/Work 不匹配。')
+    throw new SfProjectCopyError("/source_76bd7893f50a8e4cda5fc992", 'Codex 提取计划与当前 World/Work 不匹配。')
   }
   let current: PreparedSourcesV1
   try {
-    current = await prepareSources(scope, plan.request)
+    current = await prepareSources(scope, plan.request, plan.instructionLanguage)
   } catch {
-    throw new Error('Codex 来源、分类、schema、既有词条或提示词模板已变化，请重新提取。')
+    throw new SfProjectCopyError("/source_7df10e8b290623a7054ed1d6", 'Codex 来源、分类、schema、既有词条或提示词模板已变化，请重新提取。')
   }
   if (
     current.promptTemplateHash !== plan.promptTemplateHash
@@ -754,7 +768,7 @@ async function verifyCurrentPlan(scope: WorkspaceScope, plan: CodexExtractionPla
     || current.gatewayPacket.packetHash !== plan.gatewayPacket.packetHash
     || current.baselineHash !== plan.baselineHash
     || current.chunks.length !== plan.chunks.length
-  ) throw new Error('Codex 来源、分类、schema、既有词条或提示词模板已变化，请重新提取。')
+  ) throw new SfProjectCopyError("/source_7df10e8b290623a7054ed1d6", 'Codex 来源、分类、schema、既有词条或提示词模板已变化，请重新提取。')
   return current
 }
 
@@ -767,7 +781,12 @@ async function pauseUnsafeRun(scope: WorkspaceScope, snapshot: AgentRunSnapshotV
 
 function assertCodexPlanRunBinding(snapshot: AgentRunSnapshotV1, plan: CodexExtractionPlanV1) {
   if (plan.requestBinding && (plan.runId !== snapshot.run.id || snapshot.contract.runtimeBindingHash !== plan.requestBinding.bindingHash)) {
-    throw new Error('词条拆分的模型绑定与原 RunContract 不一致。')
+    throw new SfProjectCopyError("/source_cf526bd2a8d7f26e9c2144b9", '词条拆分的模型绑定与原 RunContract 不一致。')
+  }
+  if (plan.instructionLanguage) {
+    const skillId = plan.request.operation === 'extract' ? 'world-origin.codex-extract' : 'world-origin.codex-enrich'
+    const binding = snapshot.contract.executionBindings?.find(binding => binding.skillId === skillId)
+    if (binding?.version !== 1 || binding.instructionLocale !== plan.instructionLanguage.locale) throw new Error('CODEX_INSTRUCTION_RUN_BINDING_MISMATCH')
   }
 }
 
@@ -792,7 +811,7 @@ async function continueExtraction(input: CodexDispatchAuthorityV1 & {
     const chunkText = chunkTexts[callIndex]
     if (!chunkText || await hashCanonicalValue(chunkText) !== chunk.chunkHash) {
       snapshot = await pauseUnsafeRun(input.scope, snapshot, 'codex-extraction-chunk-rebind-mismatch')
-      throw new Error('Codex 提取分块无法重绑，Run 已暂停。')
+      throw new SfProjectCopyError("/source_77dbc902e5e4adb4061471aa", 'Codex 提取分块无法重绑，Run 已暂停。')
     }
     const discoveredNames = progress.found.map(entry => entry.name)
     const messages = progress.plan.request.operation === 'extract'
@@ -800,12 +819,14 @@ async function continueExtraction(input: CodexDispatchAuthorityV1 & {
           sourceText: chunkText,
           baselineContext: input.prepared.baselineContext.text,
           categoryBuiltInKey: progress.plan.baseline.category.builtInKey,
+          instructionLocale: progress.plan.instructionLanguage?.locale ?? 'zh-CN',
           discoveredNames,
           supplementTags: progress.plan.request.supplementTags,
         })
       : buildCodexEnrichPromptFromRegisteredContextV1({
           baselineContext: input.prepared.baselineContext.text,
           categoryBuiltInKey: progress.plan.baseline.category.builtInKey,
+          instructionLocale: progress.plan.instructionLanguage?.locale ?? 'zh-CN',
           worldContext: chunkText,
           authorRequest: progress.plan.request.authorRequest,
           supplementTags: progress.plan.request.supplementTags,
@@ -858,7 +879,7 @@ async function continueExtraction(input: CodexDispatchAuthorityV1 & {
     } catch (error) {
       if (requestEvidence) snapshot = (await recordUnavailableCreationResponseV1({ snapshot, request: requestEvidence, result, error })).snapshot
       snapshot = await readAgentRunV1(input.scope, snapshot.run.id)
-      if (['cancelled', 'failed', 'completed'].includes(snapshot.projection.state)) throw new Error('原词条运行已结束，结果未自动采用，不会重新发送。')
+      if (['cancelled', 'failed', 'completed'].includes(snapshot.projection.state)) throw new SfProjectCopyError("/source_668e7cbfd64081619ba18579", '原词条运行已结束，结果未自动采用，不会重新发送。')
       const cause = error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error
       if (cause instanceof CodexExtractionRequestChangedErrorV1) {
         await pauseUnsafeRun(input.scope, snapshot, 'codex-extraction-request-binding-stale')
@@ -876,12 +897,13 @@ async function continueExtraction(input: CodexDispatchAuthorityV1 & {
             : observedStatus === 200 ? 'protocol' : 'deterministic', action: 'fail' })
         await append(input.scope, snapshot, 'run.failed', { code, retryable: false })
         if (cause instanceof CodexExtractionRequestBudgetErrorV1) throw cause
-        throw new Error(observedStatus != null ? `词条拆分收到 HTTP ${observedStatus}，未取得有效候选；已停止本次运行，未自动重发。`
-          : '词条拆分在发送前已停止；请检查输入与模型配置，再明确开始新的提取。')
+        throw observedStatus != null
+          ? new SfProjectCopyError('/source_5ec3a74cb452a5a0b0b57d51', `词条拆分收到 HTTP ${observedStatus}，未取得有效候选；已停止本次运行，未自动重发。`, { p0: observedStatus })
+          : new SfProjectCopyError('/source_36ab396c119522a6be07a8bb', '词条拆分在发送前已停止；请检查输入与模型配置，再明确开始新的提取。')
       }
       await pauseUnsafeRun(input.scope, snapshot, 'codex-extraction-model-outcome-unknown')
       if (input.runAI) throw error
-      throw new Error(`${observedStatus != null ? `词条拆分收到 HTTP ${observedStatus}，但上游结果未知` : '词条拆分请求结果未知'}；原运行与输入已保留，不会自动重发。请先核对原请求。`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_1e3861415bc3975ef2e0da3d", `${sfErrorP03}；原运行与输入已保留，不会自动重发。请先核对原请求。`, {p0: sfErrorP03}))(`${(observedStatus != null ? `词条拆分收到 HTTP ${observedStatus}，但上游结果未知` : '词条拆分请求结果未知')}`)
     }
     const outputHash = await hashCanonicalValue({ raw })
     snapshot = await append(input.scope, snapshot, 'model.responded', {
@@ -895,13 +917,13 @@ async function continueExtraction(input: CodexDispatchAuthorityV1 & {
       })
       if (parsed.some(entry => (
         progress.plan.request.supplementTags ? entry.tags.length < 2 : entry.tags.length !== 0
-      ))) throw new Error('Codex 词条标签数量与冻结补充标签选项不一致。')
+      ))) throw new SfProjectCopyError("/source_ef5336d75960780ef2f40852", 'Codex 词条标签数量与冻结补充标签选项不一致。')
       const knownNames = new Set([
         ...existingNames,
         ...progress.found.map(entry => entry.name.toLocaleLowerCase()),
       ])
       if (parsed.some(entry => knownNames.has(entry.name.toLocaleLowerCase()))) {
-        throw new Error('Codex 模型重复输出已有词条或前置分块候选。')
+        throw new SfProjectCopyError("/source_6860303effd8431bd989ebb0", 'Codex 模型重复输出已有词条或前置分块候选。')
       }
     } catch (error) {
       snapshot = await append(input.scope, snapshot, 'step.failed', {
@@ -911,7 +933,7 @@ async function continueExtraction(input: CodexDispatchAuthorityV1 & {
       })
       await append(input.scope, snapshot, 'run.failed', { code: 'codex-extraction-protocol-failed', retryable: false })
       if (input.runAI) throw error
-      throw new Error('词条拆分输出未通过字段、类型或逐字来源校验；原答已保留，已停止且未重发。')
+      throw new SfProjectCopyError("/source_afb6bffe3ba611fbc45e2284", '词条拆分输出未通过字段、类型或逐字来源校验；原答已保留，已停止且未重发。')
     }
     const found = [...progress.found, ...parsed]
     if (found.length > MAX_CANDIDATES) {
@@ -921,7 +943,7 @@ async function continueExtraction(input: CodexDispatchAuthorityV1 & {
         category: 'protocol', action: 'fail',
       })
       await append(input.scope, snapshot, 'run.failed', { code: 'codex-extraction-candidate-limit', retryable: false })
-      throw new Error(`Codex 候选超过上限 ${MAX_CANDIDATES}。`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_3b7f5254c0e083de03b22fd8", `Codex 候选超过上限 ${sfErrorP02}。`, {p0: sfErrorP02}))(`${(MAX_CANDIDATES)}`)
     }
     const callEvidence: CodexExtractionCallEvidenceV1 = {
       callIndex, promptInputHash, outputHash, discoveredHash: await hashCanonicalValue(parsed),
@@ -960,17 +982,19 @@ export async function generateCodexExtractionCandidateV1(input: CodexDispatchAut
   runAI?: RunAI
   onDurableBoundary?: (boundary: CodexExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CodexExtractionCandidateV1 }> {
+  const locale = getLang()
   const request = normalizeRequest(input.request)
+  const instructionLanguage = await captureCodexInstructionLanguageV1(locale)
   const admit = async () => {
     if (request.operation === 'enrich' && (await readRecoverableCodexExtractionV1({ scope: input.scope,
       categoryId: request.categoryId, worldGroupId: request.worldGroupId, operation: request.operation })
       || await readPendingCodexExtractionCandidateV1({ scope: input.scope, categoryId: request.categoryId,
         worldGroupId: request.worldGroupId, operation: request.operation }))) throw new Error('原词条补全仍未结束。')
-    const prepared = await prepareSources(input.scope, request)
+    const prepared = await prepareSources(input.scope, request, instructionLanguage)
     if (input.expectedContextHash !== undefined && input.expectedContextHash !== prepared.sourceContextHash) {
       throw new Error('已登记的补全上下文变化，请重新确认。')
     }
-    if (!input.aiConfig && !input.runAI) throw new Error('词条拆分缺少 AI 配置。')
+    if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_3f9d2cd5bd7a4f332599d092", '词条拆分缺少 AI 配置。')
     const frozenRequest = input.aiConfig ? await prepareCodexExtractionRequestV1({ config: input.aiConfig,
       fields: prepared.baseline.category.fields, policy: request }) : undefined
     await input.assertDispatchAuthority?.()
@@ -978,12 +1002,12 @@ export async function generateCodexExtractionCandidateV1(input: CodexDispatchAut
     let snapshot = await createAgentRunV1({
       scope: input.scope, worldGroupId: request.worldGroupId,
       contract: contract(
-        input.scope, request.worldGroupId, request.categoryId, prepared.chunks.length, request.operation, frozenRequest?.binding,
+        input.scope, request.worldGroupId, request.categoryId, prepared.chunks.length, request.operation, frozenRequest?.binding, instructionLanguage,
       ),
     })
     snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: CODEX_EXTRACTION_STEP_ID_V1 })
     snapshot = await append(input.scope, snapshot, 'step.started', { stepId: CODEX_EXTRACTION_STEP_ID_V1, attempt: 1 })
-    const created = await createPlan({ scope: input.scope, snapshot, request, prepared, requestBinding: frozenRequest?.binding })
+    const created = await createPlan({ scope: input.scope, snapshot, request, prepared, requestBinding: frozenRequest?.binding, instructionLanguage })
     snapshot = created.snapshot
     const progressBody = {
       version: 1 as const, kind: 'codex-extraction-progress' as const, portable: false as const,
@@ -1072,7 +1096,7 @@ export async function readRecoverableCodexExtractionV1(input: {
     const snapshot = await readAgentRunV1(input.scope, row.id)
     try {
       const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, row.id)
-      if (!checkpoint) throw new Error('缺少 Codex 提取检查点。')
+      if (!checkpoint) throw new SfProjectCopyError("/source_507977c94e60cb639c310eda", '缺少 Codex 提取检查点。')
       const progress = await parseProgress(checkpoint.resumePayload)
       assertCodexPlanRunBinding(checkpoint.snapshot, progress.plan)
       if (input.categoryId != null && progress.plan.request.categoryId !== input.categoryId) continue
@@ -1092,9 +1116,10 @@ export async function readRecoverableCodexExtractionV1(input: {
       // A crash before the first plan checkpoint is not resumable. The frozen
       // category id in the objective still lets the correct panel expose an
       // explicit abandon action without guessing from the active UI state.
-      if (input.categoryId != null && snapshot.contract.objective !== contractObjective(
-        input.categoryId, input.operation ?? (snapshot.contract.objective.includes('AI 新建') ? 'enrich' : 'extract'),
-      )) continue
+      const binding = snapshot.contract.executionBindings?.find(binding => ['world-origin.codex-extract', 'world-origin.codex-enrich'].includes(binding.skillId))
+      const operation = input.operation ?? (binding?.skillId === 'world-origin.codex-enrich' ? 'enrich' : 'extract')
+      if (input.categoryId != null && snapshot.contract.objective !== contractObjective(input.categoryId, operation,
+        binding?.version === 1 ? binding.instructionLocale : undefined)) continue
       if (Object.prototype.hasOwnProperty.call(input, 'worldGroupId')
         && snapshot.contract.scope.worldGroupId !== (input.worldGroupId ?? null)) continue
       return {
@@ -1117,16 +1142,16 @@ export async function resumeCodexExtractionCandidateV1(input: CodexDispatchAutho
   onDurableBoundary?: (boundary: CodexExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CodexExtractionCandidateV1 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
-  if (!checkpoint) throw new Error('Codex 提取运行缺少可恢复检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_e76fb2415d3501b2f0d50a68", 'Codex 提取运行缺少可恢复检查点。')
   if (input.expectedLastSequence != null && input.expectedLastSequence !== checkpoint.snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
   const progress = await parseProgress(checkpoint.resumePayload)
   assertCodexPlanRunBinding(checkpoint.snapshot, progress.plan)
   if (
     checkpoint.snapshot.projection.state !== 'running'
     || checkpoint.snapshot.projection.lastSequence !== checkpoint.checkpoint.throughSequence + 1
-  ) throw new Error('Codex 提取停在模型结果不可判定窗口，不会自动重试。')
+  ) throw new SfProjectCopyError("/source_d936216e7e4ec407c1cc01ca", 'Codex 提取停在模型结果不可判定窗口，不会自动重试。')
   const remainingCalls = progress.nextCallIndex < progress.plan.chunks.length
-  if (remainingCalls && !input.runAI && !progress.plan.requestBinding) throw new Error('旧词条计划未冻结实际模型配置，仅可查看已有证据；请明确开始新的提取，不会重发旧请求。')
+  if (remainingCalls && !input.runAI && !progress.plan.requestBinding) throw new SfProjectCopyError("/source_72208363462ece42f48f372c", '旧词条计划未冻结实际模型配置，仅可查看已有证据；请明确开始新的提取，不会重发旧请求。')
   let frozenRequest: FrozenCodexExtractionRequestV1 | undefined
   if (remainingCalls && input.aiConfig && progress.plan.requestBinding) {
     try {
@@ -1137,7 +1162,7 @@ export async function resumeCodexExtractionCandidateV1(input: CodexDispatchAutho
       throw error
     }
   }
-  if (remainingCalls && !input.runAI && !frozenRequest) throw new Error('词条拆分缺少原模型配置；未发送请求。')
+  if (remainingCalls && !input.runAI && !frozenRequest) throw new SfProjectCopyError("/source_9e28e5988c3ccc6a00e5690d", '词条拆分缺少原模型配置；未发送请求。')
   let prepared: PreparedSourcesV1
   try {
     prepared = await verifyCurrentPlan(input.scope, progress.plan)
@@ -1285,7 +1310,7 @@ async function adoptionFreshness(input: {
 }> {
   let current: PreparedSourcesV1 | null = null
   try {
-    current = await prepareSources(input.scope, input.candidate.plan.request)
+    current = await prepareSources(input.scope, input.candidate.plan.request, input.candidate.plan.instructionLanguage)
   } catch { /* stale */ }
   if (!current) return { fresh: false, baseline: null, selectedRows: [] }
   const candidateUpstreamRefs = input.candidate.plan.gatewayPacket.sourceRefs.filter(ref => (
@@ -1332,9 +1357,9 @@ async function assertAdoptionFresh(input: {
       candidateHash: input.candidate.candidateHash,
       reason: 'codex-extraction-source-or-baseline-changed',
     })
-    throw Object.assign(new Error('Codex 来源、分类、schema、既有词条或正式状态已变化，请重新提取。'), { snapshot })
+    throw Object.assign(new SfProjectCopyError("/source_cfa43132ca9d350881f3e8ad", 'Codex 来源、分类、schema、既有词条或正式状态已变化，请重新提取。'), { snapshot })
   }
-  throw new Error('Codex 提取采纳基线已变化。')
+  throw new SfProjectCopyError("/source_c77557c199df9465854ce159", 'Codex 提取采纳基线已变化。')
 }
 
 async function writeFormalItemsAtomic(
@@ -1351,7 +1376,7 @@ async function writeFormalItemsAtomic(
       worldGroupId: candidate.plan.request.worldGroupId,
     })
     if (canonicalStringify(current) !== canonicalStringify(candidate.plan.baseline)) {
-      throw new Error('Codex 提取 CAS 失败：分类、schema 或既有词条 baseline 已变化。')
+      throw new SfProjectCopyError("/source_32da098472a5aea20b22e40c", 'Codex 提取 CAS 失败：分类、schema 或既有词条 baseline 已变化。')
     }
     const result = await adopt({
       projectId: scope.projectId,
@@ -1364,13 +1389,13 @@ async function writeFormalItemsAtomic(
     if (
       result.written.length !== intent.formalItems.length
       || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length
-    ) throw new Error(`Codex 冻结候选未完整通过注册表校验，事务已回滚：${canonicalStringify({
+    ) throw ((sfErrorP0) => new SfProjectCopyError("/source_f613271c16fd95a8856015ad", `Codex 冻结候选未完整通过注册表校验，事务已回滚：${sfErrorP0}`, {p0: sfErrorP0}))(`${(canonicalStringify({
       written: result.written.length,
       unknown: result.unknown,
       typeErrors: result.typeErrors,
       fkErrors: result.fkErrors,
       skipped: result.skipped,
-    })}`)
+    }))}`)
     await assertCommitAuthority?.(transaction)
   })
 }
@@ -1387,15 +1412,15 @@ export async function adoptCodexExtractionCandidateV1(input: CodexRunOperationAu
   await input.assertCommitAuthority?.()
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate ?? state.intent?.candidate
-  if (!candidate) throw new Error('Codex 候选不在可采纳状态。')
+  if (!candidate) throw new SfProjectCopyError("/source_b9533a8663414190bdd527ca", 'Codex 候选不在可采纳状态。')
   let intent = state.intent
   const indexes = [...new Set(input.selectedIndexes)].sort((left, right) => left - right)
   const emptySelectionIsValid = candidate.entries.length === 0 && indexes.length === 0
   if ((!emptySelectionIsValid && !indexes.length)
     || indexes.some(index => !Number.isInteger(index) || index < 0 || index >= candidate.entries.length)) {
-    throw new Error('请选择有效的 Codex 候选。')
+    throw new SfProjectCopyError("/source_ec8717582d17613ee428de0d", '请选择有效的 Codex 候选。')
   }
-  if (intent && !sameValue(intent.selectedIndexes, indexes)) throw new Error('Codex 采纳选择与冻结意图不一致。')
+  if (intent && !sameValue(intent.selectedIndexes, indexes)) throw new SfProjectCopyError("/source_145b6482112617017ee147c2", 'Codex 采纳选择与冻结意图不一致。')
   const step = snapshot.projection.steps[CODEX_EXTRACTION_STEP_ID_V1]
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
     const freshness = await adoptionFreshness({
@@ -1413,7 +1438,7 @@ export async function adoptCodexExtractionCandidateV1(input: CodexRunOperationAu
         stepId: CODEX_EXTRACTION_STEP_ID_V1, candidateHash: candidate.candidateHash,
         reason: 'codex-extraction-terminal-evidence-stale',
       })
-      throw new Error('Codex 提取完成回执已过期。')
+      throw new SfProjectCopyError("/source_291efcd4bbbaf277d87b5547", 'Codex 提取完成回执已过期。')
     }
     return { snapshot, receiptHash: snapshot.projection.terminalReceiptHash, written: intent.formalItems.length }
   }
@@ -1444,7 +1469,7 @@ export async function adoptCodexExtractionCandidateV1(input: CodexRunOperationAu
     })
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (step?.confirmation !== 'adopt' || !intent) {
-    throw new Error('Codex 候选不在可恢复采纳状态。')
+    throw new SfProjectCopyError("/source_192b745b5dac5c0783427bf0", 'Codex 候选不在可恢复采纳状态。')
   }
 
   let adoptionHash = snapshot.projection.steps[CODEX_EXTRACTION_STEP_ID_V1]?.adoptionHash
@@ -1463,7 +1488,7 @@ export async function adoptCodexExtractionCandidateV1(input: CodexRunOperationAu
     }
     const selectedRows = intent.formalItems.map(item => current.entries.find(row => row.name === item.name))
     if (selectedRows.some((row, index) => !formalMatches(intent!.formalItems[index], row))) {
-      throw new Error('Codex 采纳后正式状态与冻结意图不一致。')
+      throw new SfProjectCopyError("/source_c505ddedd95fdf07dc1d6e79", 'Codex 采纳后正式状态与冻结意图不一致。')
     }
     await input.onDurableBoundary?.('formal.written', snapshot)
     adoptionHash = await hashCanonicalValue({
@@ -1484,7 +1509,7 @@ export async function adoptCodexExtractionCandidateV1(input: CodexRunOperationAu
       stepId: CODEX_EXTRACTION_STEP_ID_V1, candidateHash: candidate.candidateHash,
       reason: 'codex-extraction-source-or-formal-state-changed-before-terminal',
     })
-    throw new Error('Codex 提取上游或正式状态在采纳后、终验前发生变化。')
+    throw new SfProjectCopyError("/source_e08f2241ab7230a3f0ce52e6", 'Codex 提取上游或正式状态在采纳后、终验前发生变化。')
   }
   if (snapshot.projection.steps[CODEX_EXTRACTION_STEP_ID_V1]?.status === 'running') {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
@@ -1529,15 +1554,15 @@ export async function abandonCodexExtractionV1(input: CodexRunOperationAuthority
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
-  if (!isLegacyCodexRunV1(snapshot.run.contractJson)) throw new Error('该运行需要其准确版本的弃用入口。')
+  if (!isLegacyCodexRunV1(snapshot.run.contractJson)) throw new SfProjectCopyError("/source_a7f804a97045937d04fc1140", '该运行需要其准确版本的弃用入口。')
   if (snapshot.projection.state === 'completed' || snapshot.projection.state === 'cancelled' || snapshot.projection.state === 'failed') {
     return snapshot
   }
   const state = await latestState(input.scope, input.runId).catch(() => null)
   if (state?.intent || snapshot.projection.steps[CODEX_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
-    throw new Error('Codex 采纳选择已冻结，不能取消；请沿同一选择继续写入与终验。')
+    throw new SfProjectCopyError("/source_a547004c2aa3bacb823e3dbf", 'Codex 采纳选择已冻结，不能取消；请沿同一选择继续写入与终验。')
   }
-  if (snapshot.projection.state === 'awaiting_confirmation' && !state?.candidate) throw new Error('Codex 候选检查点无效。')
+  if (snapshot.projection.state === 'awaiting_confirmation' && !state?.candidate) throw new SfProjectCopyError("/source_7674e6addc1ced3a71aae966", 'Codex 候选检查点无效。')
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
     agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, ...(input.operationReceipt?.tables ?? [])),
     async transaction => {
@@ -1568,7 +1593,7 @@ async function lookupCodexExtractionV2(input: CodexLookupFilterV2, mode: 'pendin
   const filterGroup = Object.prototype.hasOwnProperty.call(input, 'worldGroupId'), worldGroupId = input.worldGroupId ?? null
   const reportBlocked = options?.onBlockedRun
   if (categoryId !== undefined && (!Number.isSafeInteger(categoryId) || categoryId < 1)
-    || filterGroup && worldGroupId !== null && (!Number.isSafeInteger(worldGroupId) || worldGroupId < 1)) throw new Error('V2查询目标无效。')
+    || filterGroup && worldGroupId !== null && (!Number.isSafeInteger(worldGroupId) || worldGroupId < 1)) throw new SfProjectCopyError("/source_e868997e7f7b56f0e9977a3a", 'V2查询目标无效。')
   const { readCodexExtractionStateV2, inspectCodexExtractionRunForLookupV2, isCodexExtractionLookupCandidateV2 } = await import('./codex-extraction-v2-runtime')
   const rows = (await readOwnedRows<import('../../types/agent-run').AgentRunRecord>(scope, 'agentRuns', { owner: 'work' }))
     .sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
@@ -1586,7 +1611,7 @@ async function lookupCodexExtractionV2(input: CodexLookupFilterV2, mode: 'pendin
     let read: Awaited<ReturnType<typeof readCodexExtractionStateV2>>
     try {
       read = await readCodexExtractionStateV2({ scope, runId: row.id })
-      if (read.materials.root.categoryId !== metadata.target.categoryId || read.materials.root.worldGroupId !== metadata.target.worldGroupId) throw new Error('target changed during readonly lookup')
+      if (read.materials.root.categoryId !== metadata.target.categoryId || read.materials.root.worldGroupId !== metadata.target.worldGroupId) throw new SfProjectCopyError("/source_f5eff4aa6c2f5d5532927b53", 'target changed during readonly lookup')
     } catch { reportBlocked?.(metadata.blockedOnReadFailure); continue }
     const eligible = mode === 'pending' ? Boolean(read.candidate) && ['awaiting_confirmation','running','verifying'].includes(read.snapshot.projection.state)
       : !read.candidate && ['planned','running','paused'].includes(read.snapshot.projection.state)

@@ -1,3 +1,5 @@
+import { preserveProjectUiMessage, type ProjectUiMessage } from '../i18n/project-message-state'
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /** Scoped manual story-arc authoring; AI adoption keeps its registered path. */
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
@@ -39,7 +41,7 @@ interface StoryArcStore {
   activeArcId: number | null
   loading: boolean
   loadedScope: WorkspaceScope | null
-  loadError: string | null
+  loadError: ProjectUiMessage | null
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   setActiveArc: (id: number | null) => void
   addArc: (arc: Omit<StoryArc, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScopeLike, authority?: StoryArcWriteAuthority) => Promise<number>
@@ -58,8 +60,8 @@ let loadSequence = 0, writeRevision = 0
 export function assertStoryArcAuthorFieldsV1(patch: ArcPatch): void {
   for (const [key, value] of Object.entries(patch)) {
     const spec = authorFields.get(key)
-    if (!spec) throw new Error('故事线更新包含身份、归属或未登记的作者字段。')
-    if ((['string', 'longtext'].includes(spec.type) && typeof value !== 'string') || (spec.type === 'enum' && !spec.enums?.includes(value as string))) throw new Error(`故事线 ${key} 格式异常。`)
+    if (!spec) throw new SfProjectCopyError("/source_e550089994920695e803f90c", '故事线更新包含身份、归属或未登记的作者字段。')
+    if ((['string', 'longtext'].includes(spec.type) && typeof value !== 'string') || (spec.type === 'enum' && !spec.enums?.includes(value as string))) throw ((sfErrorP0) => new SfProjectCopyError("/source_7df24c1e6bd9c041c1a9e2b9", `故事线 ${sfErrorP0} 格式异常。`, {p0: sfErrorP0}))(`${(key)}`)
   }
 }
 function stagesOf(row: StoryArc): StoryStage[] { return parseAuthorStoryStagesV1(row.stages) }
@@ -72,7 +74,7 @@ function captureScope(input: WorkspaceScopeLike | undefined, displayed: Workspac
   const promise = selected != null ? resolveScopeLike(typeof selected === 'number' ? selected : { ...selected }) : (async () => {
     const row = await db.storyArcs.get(id)
     const work = row?.workId == null ? undefined : await db.works.get(row.workId)
-    if (!row || !work) throw new Error('故事线已删除或作品归属无效，输入未保存。')
+    if (!row || !work) throw new SfProjectCopyError("/source_cfef6d806a92ccde0ca6f705", '故事线已删除或作品归属无效，输入未保存。')
     return resolveScopeLike({ projectId: row.projectId, worldId: work.worldId, workId: work.id! })
   })()
   void promise.catch(() => undefined)
@@ -80,13 +82,13 @@ function captureScope(input: WorkspaceScopeLike | undefined, displayed: Workspac
 }
 async function ownedRow(scope: WorkspaceScope, id: number): Promise<StoryArc> {
   const row = await db.storyArcs.get(id)
-  if (!row || !await assertRecordInScope(scope, 'storyArcs', row, { owner: 'work' })) throw new Error('故事线已删除或不属于原作品，输入未保存。')
+  if (!row || !await assertRecordInScope(scope, 'storyArcs', row, { owner: 'work' })) throw new SfProjectCopyError("/source_339f079fdb5cfaf837c81158", '故事线已删除或不属于原作品，输入未保存。')
   return validateRow(row)
 }
 async function persistStages(scope: WorkspaceScope, row: StoryArc, stages: StoryStage[]): Promise<StoryArc> {
   validateAuthorStoryStagesV1(stages)
   for (const progress of await db.storylineProgress.where('arcId').equals(row.id!).toArray()) {
-    if (!await assertRecordInScope(scope, 'storylineProgress', progress, { owner: 'work' })) throw new Error('故事线进度引用的作品归属异常，修改未保存。')
+    if (!await assertRecordInScope(scope, 'storylineProgress', progress, { owner: 'work' })) throw new SfProjectCopyError("/source_4f4b4e9b32a7881fc47ba974", '故事线进度引用的作品归属异常，修改未保存。')
   }
   await updateStoryArcStagesLifecycle({ arcId: row.id!, stages: stringifyStages(stages), validStageIds: stages.map(stage => stage.id), expectedStagesJson: row.stages })
   return ownedRow(scope, row.id!)
@@ -95,18 +97,18 @@ async function persistStages(scope: WorkspaceScope, row: StoryArc, stages: Story
 export function previewStoryStageEditV1(row: StoryArc, edit: StoryStageEditV1): StoryStage[] {
   const stages = stagesOf(row)
   if (edit.kind === 'add') {
-    if (stages.some(stage => stage.id === edit.stage.id)) throw new Error('故事阶段标识已存在。')
+    if (stages.some(stage => stage.id === edit.stage.id)) throw new SfProjectCopyError('/source_3082c394002a3dfdbaefb97a', '故事阶段标识已存在。')
     return [...stages, edit.stage]
   }
   const current = stages.find(stage => stage.id === edit.stageId)
-  if (!current) throw new Error('故事阶段已删除，输入未保存。')
+  if (!current) throw new SfProjectCopyError('/source_2ec8b4d5809a105096b31bd4', '故事阶段已删除，输入未保存。')
   if (edit.kind === 'remove') {
-    if (edit.expected && !equal(current, edit.expected)) throw new Error('故事阶段已被修改，删除未执行。')
+    if (edit.expected && !equal(current, edit.expected)) throw new SfProjectCopyError('/source_a0d1d498925d3f328631da54', '故事阶段已被修改，删除未执行。')
     return stages.filter(stage => stage.id !== edit.stageId)
   }
   for (const key of Object.keys(edit.patch)) {
-    if (!stageFields.has(key)) throw new Error('故事阶段包含身份或未知作者字段。')
-    if (edit.expected && Object.prototype.hasOwnProperty.call(edit.expected, key) && !equal(current[key as keyof StoryStage], edit.expected[key as keyof StagePatch])) throw new Error('故事阶段字段已被另一页面修改，输入已保留。')
+    if (!stageFields.has(key)) throw new SfProjectCopyError('/source_ae1cda55740b6dd649b3c029', '故事阶段包含身份或未知作者字段。')
+    if (edit.expected && Object.prototype.hasOwnProperty.call(edit.expected, key) && !equal(current[key as keyof StoryStage], edit.expected[key as keyof StagePatch])) throw new SfProjectCopyError('/source_f958fc4412ccc2ba8042040a', '故事阶段字段已被另一页面修改，输入已保留。')
   }
   return stages.map(stage => stage.id === current.id ? { ...stage, ...edit.patch } : stage)
 }
@@ -134,7 +136,7 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
           if (request !== loadSequence) return
           if (observed === writeRevision) break
         }
-        if (observed !== writeRevision) throw new Error('读取期间故事线持续变化，请重新读取。')
+        if (observed !== writeRevision) throw new SfProjectCopyError("/source_b9b11b058fe79acf84af3eb9", '读取期间故事线持续变化，请重新读取。')
         if (request !== loadSequence) return
         const arcs = rows.map(validateRow)
         const current = get().activeArcId
@@ -142,7 +144,7 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
           activeArcId: arcs.some(arc => arc.id === current) ? current : (arcs.find(arc => arc.type === 'main')?.id ?? arcs[0]?.id ?? null),
           intentAlignmentByArcId: Object.fromEntries(arcs.flatMap(arc => arc.id == null ? [] : [[arc.id, storyArcIntentAlignmentV1(arc, intent)]])) })
       } catch (error) {
-        if (request === loadSequence) set({ loading: false, loadError: error instanceof Error ? error.message : '故事线读取失败。' })
+        if (request === loadSequence) set({ loading: false, loadError: preserveProjectUiMessage(error, error instanceof Error ? error.message : new SfProjectCopyError('/source_d2ae30a72c1421cde423ea1e', '故事线读取失败。')) })
       }
     },
     setActiveArc: id => {
@@ -153,7 +155,7 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
       const data = structuredClone(input)
       const selected = scopeInput ?? get().loadedScope ?? data.projectId
       const scope = await resolveScopeLike(typeof selected === 'number' ? selected : { ...selected })
-      if (data.projectId !== scope.projectId || (data.workId !== undefined && data.workId !== scope.workId)) throw new Error('新故事线不属于指定作品。')
+      if (data.projectId !== scope.projectId || (data.workId !== undefined && data.workId !== scope.workId)) throw new SfProjectCopyError("/source_ad73da05f2d7de31fba3fb8f", '新故事线不属于指定作品。')
       const now = Date.now()
       const row = stampNewRecord(scope, 'storyArcs', { ...data, origin: 'manual', status: 'active', createdAt: now, updatedAt: now }, { owner: 'work' }) as StoryArc
       validateRow(row)
@@ -162,7 +164,7 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
         await authority?.assertCurrent()
         if (data.worldGroupId != null) {
           const group = await db.worldGroups.get(data.worldGroupId)
-          if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) throw new Error('故事线的世界分组已删除或不属于原世界。')
+          if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) throw new SfProjectCopyError("/source_60b75902bf243bbe549b7bc6", '故事线的世界分组已删除或不属于原世界。')
         }
         const inserted = await db.storyArcs.add(row) as number
         if (authority) await Dexie.Promise.resolve(authority.record(await ownedRow(scope, inserted)))
@@ -173,23 +175,23 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
     updateArc: ((id: number, input: ArcPatch, scopeInput?: WorkspaceScopeLike, inputExpected?: ArcPatch, inputConfirmation?: LocalSaveIntentV1, authority?: StoryArcWriteAuthority) => {
       const patch = structuredClone(input)
       const confirmation = inputConfirmation ? structuredClone(inputConfirmation) : undefined
-      if (confirmation && Dexie.currentTransaction) return Promise.reject(new Error('故事线保存确认需要独立提交。'))
+      if (confirmation && Dexie.currentTransaction) return Promise.reject(new SfProjectCopyError("/source_432ca244dd71ebb9c98e25fc", '故事线保存确认需要独立提交。'))
       const cached = get().arcs.find(arc => arc.id === id)
       const expected = structuredClone(inputExpected ?? (cached ? Object.fromEntries(Object.keys(patch).map(key => [key, cached[key as keyof StoryArc]])) : {}))
       const captured = captureScope(scopeInput, get().loadedScope, id)
       return coordinatePendingEditV1({ key: `story-arc:${id}`, persist: async () => {
         const scope = await captured; assertStoryArcAuthorFieldsV1(patch)
         const proof = confirmation ? recordTextSaveRequestV1('storyArcs', id, patch, scope, confirmation) : undefined
-        if (proof?.identity.entryId !== undefined) throw new Error('故事线保存凭据与目标不符。')
+        if (proof?.identity.entryId !== undefined) throw new SfProjectCopyError("/source_212c58e78127fd66ea0ba0fa", '故事线保存凭据与目标不符。')
         let saved = await db.transaction('rw', scopeTransactionTables(db.storyArcs, ...(authority ? authorityTables() : [])), async transaction => {
           const table = transaction.table<StoryArc, number>('storyArcs'), update = db.storyArcs.update.bind(table)
           const row = await ownedRow(scope, id)
           await authority?.assertCurrent()
-          for (const key of Object.keys(patch)) if (Object.prototype.hasOwnProperty.call(expected, key) && !equal(row[key as keyof StoryArc], expected[key as keyof typeof expected])) throw new Error('故事线已被另一页面修改，输入已保留。')
+          for (const key of Object.keys(patch)) if (Object.prototype.hasOwnProperty.call(expected, key) && !equal(row[key as keyof StoryArc], expected[key as keyof typeof expected])) throw new SfProjectCopyError("/source_ea7cf808a9890532b515e7b2", '故事线已被另一页面修改，输入已保留。')
           if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(row, confirmation, transaction))
-          if (await update(id, { ...patch, updatedAt: Math.max(Date.now(), row.updatedAt + 1) }) !== 1) throw new Error('故事线写入0行，输入未保存。')
+          if (await update(id, { ...patch, updatedAt: Math.max(Date.now(), row.updatedAt + 1) }) !== 1) throw new SfProjectCopyError("/source_2d687329cf98524bf5927020", '故事线写入0行，输入未保存。')
           const next = await table.get(id)
-          if (!next || !await assertRecordInScope(scope, 'storyArcs', next, { owner: 'work' })) throw new Error('故事线已删除或不属于原作品，输入未保存。')
+          if (!next || !await assertRecordInScope(scope, 'storyArcs', next, { owner: 'work' })) throw new SfProjectCopyError("/source_339f079fdb5cfaf837c81158", '故事线已删除或不属于原作品，输入未保存。')
           if (authority) await Dexie.Promise.resolve(authority.record(next))
           if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(next, confirmation, proof.raw))
           return validateRow(next)
@@ -212,9 +214,9 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
         await db.transaction('rw', scopeTransactionTables(...transactionTablesForReferenceCascade('storyArcs'), ...(authority ? [db.snapshots] : [])), async () => {
           const row = await ownedRow(scope, id)
           await authority?.assertCurrent()
-          if (expected && !equal(row, expected)) throw new Error('故事线已被另一页面修改，删除未执行；请重新读取后确认。')
+          if (expected && !equal(row, expected)) throw new SfProjectCopyError("/source_ede6f995299e505514ace44c", '故事线已被另一页面修改，删除未执行；请重新读取后确认。')
           await deleteStoryArcLifecycle(id)
-          if (await db.storyArcs.get(id)) throw new Error('故事线删除未生效，原数据已保留。')
+          if (await db.storyArcs.get(id)) throw new SfProjectCopyError("/source_684ff90ac60437d83f5fb612", '故事线删除未生效，原数据已保留。')
           if (authority) await Dexie.Promise.resolve(authority.record(row))
         })
         ++writeRevision
@@ -236,11 +238,11 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
           const row = await ownedRow(scope, id)
           await authority?.assertCurrent()
           if (!inspectStages(row.stages).valid) {
-            if (expectedInput === undefined) throw new Error('原阶段数据格式异常，请先检查原始数据并显式保存修复。')
+            if (expectedInput === undefined) throw new SfProjectCopyError("/source_7b7442474f339cb9c07562ae", '原阶段数据格式异常，请先检查原始数据并显式保存修复。')
             const activeScope = await resolveScopeLike(scope.projectId)
-            if (activeScope.workId !== scope.workId || activeScope.worldId !== scope.worldId) throw new Error('故事线不属于当前作品，修复尚未保存。')
+            if (activeScope.workId !== scope.workId || activeScope.worldId !== scope.worldId) throw new SfProjectCopyError("/source_285cf80b0377d9d062f38855", '故事线不属于当前作品，修复尚未保存。')
           }
-          if (expected !== undefined && row.stages !== expected) throw new Error('故事线阶段已变化，请刷新页面后检查，当前修复尚未保存。')
+          if (expected !== undefined && row.stages !== expected) throw new SfProjectCopyError("/source_984546709615b1ee6a49b193", '故事线阶段已变化，请刷新页面后检查，当前修复尚未保存。')
           const next = await persistStages(scope, row, stages)
           if (authority) await Dexie.Promise.resolve(authority.record(next))
           return next
@@ -251,11 +253,11 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
     editStage: ((id: number, input: StoryStageEditV1, scopeInput?: WorkspaceScopeLike, inputConfirmation?: LocalSaveIntentV1, authority?: StoryArcWriteAuthority) => {
       const edit = structuredClone(input); const captured = captureScope(scopeInput, get().loadedScope, id)
       const confirmation = inputConfirmation ? structuredClone(inputConfirmation) : undefined
-      if (confirmation && Dexie.currentTransaction) return Promise.reject(new Error('故事阶段保存确认需要独立提交。'))
+      if (confirmation && Dexie.currentTransaction) return Promise.reject(new SfProjectCopyError("/source_8a698f7f5ddd54d4021072f9", '故事阶段保存确认需要独立提交。'))
       return coordinatePendingEditV1({ key: `story-arc:${id}`, persist: async () => {
         const scope = await captured
         const proof = confirmation ? recordTextSaveRequestV1('storyArcs', id, edit.kind === 'patch' ? edit.patch : {}, scope, confirmation) : undefined
-        if (proof && (edit.kind !== 'patch' || proof.identity.entryId !== edit.stageId || !proof.identity.field.startsWith('stages.'))) throw new Error('故事阶段保存凭据与目标不符。')
+        if (proof && (edit.kind !== 'patch' || proof.identity.entryId !== edit.stageId || !proof.identity.field.startsWith('stages.'))) throw new SfProjectCopyError("/source_1d21a8b9b70299efd0738d51", '故事阶段保存凭据与目标不符。')
         let saved = await db.transaction('rw', scopeTransactionTables(db.storyArcs, db.storylineProgress, ...(authority ? authorityTables() : [])), async transaction => {
           const row = await ownedRow(scope, id)
           await authority?.assertCurrent()

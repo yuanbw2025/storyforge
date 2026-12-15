@@ -1,0 +1,25 @@
+{
+  "schema": "storyforge.i18n.exact-unchanged-machine-scopes.v1",
+  "baseCommit": "ab44d25775f9f3da4804fedd7cd61538d79811be",
+  "checks": [
+    {
+      "path": "src/components/comic/ComicStudio.tsx",
+      "scope": "downloadText",
+      "literalHash": "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85",
+      "beforeSource": "ce0e3e038f8bf293954ef3f2abc3f1b8392e46f8b9376cf6fed6147324154b00",
+      "afterSource": "95718f0f72384af3c97a6a88effbe81199e903117294faa78db17b11a2c51695",
+      "unchangedScopeHash": "f618fa86a1d2dbb732f11eac284adabe285610078bba93606c35fc146c704604",
+      "role": "MIME protocol parameter, not a UI label or content instruction"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "scope": "CONFIRMATION_FOCUSABLE_SELECTOR",
+      "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
+      "beforeSource": "f14bf3e296b556646f1af8ff3d756ca2b63c5870272ea6a97074367312598aab",
+      "afterSource": "11cd1e9a53766db55412ecba053ccd73f16100b008a9e818d7a32760d021941a",
+      "unchangedScopeHash": "696a29dfb0f07d448de684afa2d432d2a41d5bb19d3eab7a1b1146c727e9cadb",
+      "role": "CSS focus selector for keyboard navigation, not a UI label"
+    }
+  ],
+  "wholeProjectAccepted": false
+}

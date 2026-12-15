@@ -1,0 +1,165 @@
+{
+  "schema": "storyforge.i18n.settings-fixed-copy.v1",
+  "date": "2026-12-13",
+  "baseCommit": "aa3c4b224c19a912cd67cf5c108eeb5961d48bec",
+  "scope": "Existing AI provider and embedding display metadata plus temporary evaluation progress/status/captions. Fixed project text uses the sole master table. No provider, endpoint, credential, persisted preset, transport or evaluation algorithm changes.",
+  "sources": [
+    {
+      "path": "src/components/settings/EmbeddingConfigCard.tsx",
+      "sha256": "116f227ea86b6c371239b44606ae36d3a37c78e6d1417e695d1c1e3f54259f06",
+      "fixedOccurrences": 10,
+      "keys": [
+        "/source_20c614f7d0c9c007d1ce16e4",
+        "/source_7d5a1719bc523836f25ef021",
+        "/source_cdd704686a3b07033537992e",
+        "/source_42a2ce4193780baf54397ff2",
+        "/source_2195ec04d2826db88ddd4bed",
+        "/source_db37d7351d4155f037338d7f",
+        "/source_0a8b32a549347f71bf2f2bdc",
+        "/source_9bf20c146a9473d29f7a42f8"
+      ]
+    },
+    {
+      "path": "src/components/settings/HarnessEvalPanel.tsx",
+      "sha256": "4621a34b7f00c056992643266779a65c6866e39af13f7f5e5dbd9d12614adbc1",
+      "fixedOccurrences": 10,
+      "keys": [
+        "/source_33d8af75535e9295398dd96d",
+        "/source_772d834db49ccda1adb7a8b4",
+        "/source_7250f855d285e020f2f7f1df",
+        "/source_9485ee80516977c631e5dcf0",
+        "/source_329747323c024bb78749c1f1",
+        "/source_509319c255436a6c14b17168",
+        "/source_088bdc642cdfc20976fee0c3",
+        "/source_67abce4539ddca77e601c771"
+      ]
+    },
+    {
+      "path": "src/components/settings/AIConfigPanel.tsx",
+      "sha256": "65e2a1e7675133bdfc22a5a6773408fadbd1c876e0a8c05cccd5eca7a64cdc8f",
+      "fixedOccurrences": 37,
+      "keys": [
+        "/source_b0d972e1018e01717362d4e4",
+        "/source_a8a3fe2556a4bc2426ff6d33",
+        "/source_0648d2111ec0ca3d37d68ea0",
+        "/source_02af65bfcb16c150efd1ec75",
+        "/source_800ee6802e567789a2491f8c",
+        "/source_e461d703b66f57e044af9669",
+        "/source_2ded373c7a8ffdfb3e3f35c8",
+        "/source_d9d819cee1d5c572209b85c0",
+        "/source_b248f2e01881f536176ab4f5",
+        "/source_130651de6e743c85b1bc9161",
+        "/source_3777d3667de2368a491184dc",
+        "/source_a3c92703aa49ffafd652d450",
+        "/source_88f70e4ac297bbd7c0dc7c4d",
+        "/source_f97c0dcb2729b06e4568b2d1",
+        "/source_f6ece80b88d6dfbd2f65dad5",
+        "/source_50bb93158a09be801d111ea1",
+        "/source_6d29958b70b05d738bba4872",
+        "/source_91ebff43086356e587c5c1f8",
+        "/source_3a5bce1a0499a611ba0bf5c4",
+        "/source_83f10a44727fc9299e50b28c",
+        "/source_f203427e79ffe207e9a5dd29",
+        "/source_0615570f9ea136946c5dc08a",
+        "/source_f50aee12e8fa585b6a656bfa",
+        "/source_b839c7d6a5e2269835d90cab",
+        "/source_ebd4a7a175d3039a9d2485be",
+        "/source_f947611ab7bda6f3911289b0",
+        "/source_2132b66406481a331ff69bc2",
+        "/source_048945ffdd45700393876a38",
+        "/source_8abfef571b9c4596bf1698ee",
+        "/source_dd438e88d4fe4727084cc01c",
+        "/source_783e4f73652776b26a251150",
+        "/source_4f2a2aab07bed43e6bd51a35",
+        "/source_4d44e49417b23d1a400514e4",
+        "/source_dd4fd9100e18d92fc6f82c80",
+        "/source_59e3c18441309563006ed10f",
+        "/source_a76fea1004d9bf5d92ceba67",
+        "/source_dd86748bf78fc7f4a4d1f132"
+      ]
+    }
+  ],
+  "fixedOccurrences": 57,
+  "resources": {
+    "keys": 53,
+    "cells": 318,
+    "foreignControlChecks": 265,
+    "issues": 0,
+    "masterRows": 78126,
+    "masterCells": 468756,
+    "masterSha256": "3a5da120ee8949d3b155022b621ea06124f6fcef340c3f9ef3958ca50737e0a0",
+    "unchangedExistingMasterRows": 78126,
+    "unchangedExistingMasterCells": 468756,
+    "appAddedKeys": 0,
+    "appAddedCells": 0,
+    "changedExistingRuntimeCells": 0,
+    "removedRuntimeCells": 0,
+    "playerChangedFiles": 0
+  },
+  "providerOptions": {
+    "directReads": 37,
+    "removedDuplicateDisplayReads": 37,
+    "canonicalModels": 54,
+    "canonicalModelFields": 100,
+    "canonicalModelSourceUnchanged": true,
+    "nativeOutputUnchanged": true,
+    "reviewedConsumerRenewed": true,
+    "providerIdsCorsAndOrderPreserved": true
+  },
+  "embedding": {
+    "presets": 5,
+    "configurationObjectsPreserved": true,
+    "reactKeys": "Stable preset endpoints replace language-dependent labels; switching language retains the button nodes and focus."
+  },
+  "evaluation": {
+    "temporaryProgress": "Existing message-state reader; shared numeric counts and callbacks stay unchanged.",
+    "statuses": "Existing registered completed/failed keys; no outcome or retry-policy changes."
+  },
+  "checks": {
+    "distinctUiCases": 4,
+    "englishSharedCases": 3,
+    "sixLanguageDisplayOnlyCases": 1,
+    "nodeContracts": 5,
+    "typeRoots": 6,
+    "applicationRoots": 3,
+    "newDiagnostics": 0,
+    "lint": "All changed application/test files and the one changed generator: zero warnings",
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "baselineNote": "The first H4 UI check expected an old untranslated checkpoint label. Two affected evaluation UI cases now run in English and assert actual identities, native frames and failure behavior; both pass. Initial result retained.",
+    "typeEvidence": {
+      "productAndTwoChangedUiRoots": {
+        "roots": 5,
+        "beforeDiagnostics": 0,
+        "afterDiagnostics": 0
+      },
+      "additionalExistingEvalUiFixture": {
+        "roots": 1,
+        "beforeDiagnostics": 1,
+        "afterDiagnostics": 0,
+        "newDiagnostics": 0,
+        "resolved": "Existing untyped global act-mode assignment uses the equivalent Reflect.set form; no runtime behavior change."
+      },
+      "productDiagnostics": 0
+    }
+  },
+  "coverage": {
+    "collectedSourceRows": 62992,
+    "coveredSourceRows": 51828,
+    "unresolvedSourceRows": 11164,
+    "retainedUnusedTranslationRows": 786,
+    "sourceOccurrences": 81378,
+    "boundOccurrences": 65657,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 14436,
+    "missingTranslations": 0,
+    "localeRulesPending": 824,
+    "mediaPending": 23,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "wholeProjectRescanned": false,
+  "wholeProjectAccepted": false,
+  "foreignReady": false
+}

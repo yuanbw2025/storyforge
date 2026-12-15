@@ -1,0 +1,38 @@
+{
+  "schema": "storyforge.i18n.original-asset-request-review.v1",
+  "file": "public/companion/README.md",
+  "sha256": "8ef64cd6953914566d575e2b0bae4c4073aef8d9e03932c288a52de1d92fd998",
+  "asset": {
+    "path": "public/companion/moling-atlas.png",
+    "sha256": "b5bc3f6d5c0a4f0633fe18d327758d6157df38185f17104142b418dd84166faa",
+    "width": 1254,
+    "height": 1254,
+    "colorType": 6
+  },
+  "records": [
+    {
+      "key": "/source_bef66e995a0420aac4f6db4c",
+      "start": 345,
+      "end": 2465,
+      "line": 13,
+      "literalHash": "bef66e995a0420aac4f6db4ceeaa88e906fdc868b0e225eadfb403a0d8265eff",
+      "count": 1,
+      "sourceLanguage": "en",
+      "missingCells": 0
+    },
+    {
+      "key": "/source_976813c10fdee517c04838d9",
+      "start": 2479,
+      "end": 3575,
+      "line": 27,
+      "literalHash": "422feaae388bf4eaf1938ea9de84328a86766aeab86c9bb9f92ac3a3b9dd4a6d",
+      "count": 1,
+      "sourceLanguage": "en",
+      "missingCells": 5
+    }
+  ],
+  "purpose": "The two complete original generation/edit requests are immutable artwork provenance, explicitly declared by their own README not to be product Agent prompts or novel-generation instructions. Keep the original English requests exactly; surrounding project explanations, headings, status and UI remain translatable.",
+  "sourceAndAssetModified": false,
+  "visualOrLanguageAcceptanceClaim": false,
+  "providerCalls": 0
+}

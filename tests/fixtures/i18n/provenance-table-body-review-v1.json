@@ -1,0 +1,15 @@
+{
+  "schema": "storyforge.i18n.provenance-table-body-review.v1",
+  "file": "website-docs/updates/development-status.md",
+  "sourceSha256": "62295c99df1025a3b42e4cfb8701fff4ad886124a26e0ac0ca4cbf2afcd74eec",
+  "originalSourceKey": "/source_0d946fd55fe4022318509dec",
+  "headerSha256": "527d21fed34baab42829323e406b48b8f83731a932a4b383f0f64968207b5a2a",
+  "bodySha256": "0df9e0d031398725c1811de3ee032603cb6687d6b206c51f0dd1828aa4240713",
+  "headerHanCharacters": 8,
+  "machineRows": 90,
+  "uniquePrIds": 90,
+  "bodyContainsHan": false,
+  "allRowsAreExactPrLinksCommitHashesAndCodePaths": true,
+  "sourceFileAndRowDataUnchanged": true,
+  "scope": "Only the exact reviewed table body. The complete visible header stays translatable; no arbitrary ASCII table, other prose, changed source version or duplicate-count mismatch is exempt."
+}

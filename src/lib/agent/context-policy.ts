@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AssembleContextSourceEvidence } from '../registry/types'
 
 export const AGENT_CONTEXT_PROFILES = ['lean', 'balanced', 'full'] as const
@@ -229,7 +230,7 @@ export function classifyAgentContextInputStateV1(input: {
   results: readonly ContextEvidenceInput[]
 }): AgentContextInputStateEvidenceV1 {
   const consideredSourceKeys = [...new Set(input.consideredSourceKeys)]
-  if (!consideredSourceKeys.length) throw new Error('Agent Skill 输入状态来源不得为空')
+  if (!consideredSourceKeys.length) throw new SfProjectCopyError("/source_746115f87f84382782d3fe19", 'Agent Skill 输入状态来源不得为空')
   const included = new Set(input.results.flatMap(result => result.included))
   const trimmed = new Set(input.results.flatMap(result => result.trimmed))
   const sourceEvidence = mergeSourceEvidence(input.results) ?? []

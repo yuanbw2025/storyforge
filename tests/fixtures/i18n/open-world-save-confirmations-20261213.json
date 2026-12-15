@@ -1,0 +1,156 @@
+{
+  "schema": "storyforge.i18n.open-world-save-confirmation-review.v1",
+  "date": "2026-12-13",
+  "baseCommit": "b7400705b839a303cbc26f7804abd33ed4fa2efc",
+  "scope": "Fixed captions for restore, delete checkpoint, create branch and delete timeline confirmations. Existing pending confirmation stores React message nodes so a language switch updates the open dialog.",
+  "source": {
+    "path": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+    "beforeSha256": "11cd1e9a53766db55412ecba053ccd73f16100b008a9e818d7a32760d021941a",
+    "sha256": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac"
+  },
+  "test": {
+    "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
+    "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905"
+  },
+  "origins": [
+    {
+      "line": 381,
+      "textHash": "33541524f01da171cf62ba47b16e351717abc7fa2d30efdee982dc51076a4350",
+      "reference": [
+        "domain:project-source",
+        "/source_33541524f01da171cf62ba47"
+      ]
+    },
+    {
+      "line": 382,
+      "textHash": "72871bac65d20bbe85af74afc5076065e2fc50f8238830cb9394428394d13d25",
+      "reference": [
+        "domain:project-source",
+        "/source_72871bac65d20bbe85af74af"
+      ]
+    },
+    {
+      "line": 383,
+      "textHash": "11dbd67d39e2dca9cb890c68ffbfb8fc827f65860b156580b3c6cd3d331013c9",
+      "reference": [
+        "domain:project-source",
+        "/source_11dbd67d39e2dca9cb890c68"
+      ]
+    },
+    {
+      "line": 400,
+      "textHash": "16f62060635a3885ab8de3348bdd792dab09f12751d6b742db12e3efe0d0102f",
+      "reference": [
+        "domain:project-source",
+        "/source_16f62060635a3885ab8de334"
+      ]
+    },
+    {
+      "line": 401,
+      "textHash": "f90232ef2c8d5cad3314bb607590f972affa81ead59b9bd1f9354f815a286b67",
+      "reference": [
+        "domain:project-source",
+        "/source_f90232ef2c8d5cad3314bb60"
+      ]
+    },
+    {
+      "line": 402,
+      "textHash": "a1292824e0ed3caa930794b1a962d22f090973257455db5c7f7f4ab3ff039539",
+      "reference": [
+        "domain:project-source",
+        "/source_a1292824e0ed3caa930794b1"
+      ]
+    },
+    {
+      "line": 427,
+      "textHash": "e549e6732c66fa12d8b0a30c1d0fa1d287e8005d229a0acd9def7431796e5135",
+      "reference": [
+        "domain:project-source",
+        "/source_e549e6732c66fa12d8b0a30c"
+      ]
+    },
+    {
+      "line": 428,
+      "textHash": "1a1b3934cf23384b3b421da6d68db94920cd458cc011559d189b7442207469c3",
+      "reference": [
+        "domain:project-source",
+        "/source_1a1b3934cf23384b3b421da6"
+      ]
+    },
+    {
+      "line": 429,
+      "textHash": "cfcf689d4ceed1bb13d5ce276e8f86bcd42e75e04cb8b7b3c4c9325ad4c5584e",
+      "reference": [
+        "domain:project-source",
+        "/source_cfcf689d4ceed1bb13d5ce27"
+      ]
+    },
+    {
+      "line": 456,
+      "textHash": "7f25fb9b9f2c67a2d8969b96ecaf775a6a7d901d6babe98369650f3489bb047b",
+      "reference": [
+        "domain:project-source",
+        "/source_7f25fb9b9f2c67a2d8969b96"
+      ]
+    },
+    {
+      "line": 457,
+      "textHash": "d59f034b91c3cd7172ef25c52d736d1ef2c3eed378b0c32592a5129c4e8e4320",
+      "reference": [
+        "domain:project-source",
+        "/source_d59f034b91c3cd7172ef25c5"
+      ]
+    },
+    {
+      "line": 457,
+      "textHash": "937601c23321114a57fbebf4c93cf174553e2f2510592361361d45e2a4b77d85",
+      "reference": [
+        "domain:project-source",
+        "/source_937601c23321114a57fbebf4"
+      ]
+    },
+    {
+      "line": 458,
+      "textHash": "7951d2f274bb111986659e284855b571b42383a7b022f5d2d1b0c1f707911091",
+      "reference": [
+        "domain:project-source",
+        "/source_7951d2f274bb111986659e28"
+      ]
+    }
+  ],
+  "fixedReads": 13,
+  "keys": 13,
+  "sixColumnCells": 78,
+  "masterSha256": "1bea124f856e4f19aac9b58889a36b67e893467916f54d8e8ac2ed5c43999e3c",
+  "masterUnchanged": true,
+  "runtimeResourcesUnchanged": true,
+  "authorDataChanged": false,
+  "callbackIdentitiesChanged": false,
+  "checks": {
+    "existingAndNewUiCases": 9,
+    "displayLocales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "commonEnglishOperations": "Continue at original checkpoint ID, delete original checkpoint ID, create branch with existing trim semantics; both current and historical delete warnings displayed without executing delete.",
+    "openDialogIdentityRetained": true,
+    "originalAuthorNamesRetained": true,
+    "scopeTypeRoots": 2,
+    "existingTypeDiagnostics": 2,
+    "finalTypeDiagnostics": 2,
+    "newTypeDiagnostics": 0,
+    "sourceTypeDiagnostics": 0,
+    "lintWarnings": 0,
+    "modelCalls": 0,
+    "browserWindows": 0
+  },
+  "wholeProjectAccepted": false,
+  "retainedCodeContracts": {
+    "scope": "Four focus-query CSS selectors, passed only to querySelectorAll; these are not display text or translation resources.",
+    "count": 4
+  }
+}

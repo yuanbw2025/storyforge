@@ -1,0 +1,18 @@
+{
+  "opening": "Accroche initiale : {text}",
+  "location": "Lieu : {text}",
+  "scene": "Scène {index} : {text}",
+  "ending": "Suspense final : {text}",
+  "title": "Titre : {text}",
+  "outline": "Plan du chapitre : {text}",
+  "empty": "(vide)",
+  "compatHeader": "[Ajout de compatibilité : confrontation du plan au texte]",
+  "compatCurrent": "Plan initial du chapitre et des scènes :\n{text}",
+  "compatNext": "Plan actuel du chapitre suivant :\n{text}",
+  "none": "(aucun)",
+  "compatRule": "Inclure aussi planReconciliation à la racine du JSON initial. Chaque entrée doit contenir des evidenceQuotes copiées mot pour mot du texte.",
+  "changed": "Les instructions figées de mémoire du chapitre ont changé. Aucun appel au modèle n’a été effectué ; recommencez.",
+  "cancelled": "Mémoire du chapitre annulée",
+  "unknownChapter": "Chapitre inconnu",
+  "failed": "L’extraction de la mémoire du chapitre a échoué. Votre texte est conservé. Consultez le diagnostic avant de réessayer."
+}

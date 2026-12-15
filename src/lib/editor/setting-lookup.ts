@@ -1,8 +1,12 @@
 import type { Character, WorkspaceScope, WorldRulesProfile } from '../types'
 import type { CodexEntry, CodexCategory } from '../types/codex'
 import { parseEntryFields } from '../types/codex'
-import { WORLD_RULE_TREE, type WorldRuleNodeDef } from '../types/world-rules'
-import { characterAxesLabel } from '../character/character-axes'
+import type { WorldRuleNodeDef } from '../types/world-rules'
+import type { LangCode } from '../../i18n/catalog'
+import { characterAxesSummary } from '../../i18n/character-ui'
+import { codexCategoryDisplayName } from '../../i18n/codex-ui'
+import { worldRuleTreePresentation } from '../../i18n/world-rules-ui'
+import { editorUiTextV1 } from '../../i18n/editor-ui'
 import { scoreCodexEntry } from '../codex/search'
 import { readOwnedRows } from '../workspace/scope'
 
@@ -30,6 +34,7 @@ export async function readEditorSettingLookup(scope: WorkspaceScope, worldGroupI
 
 export function searchEditorSettingLookup(
   source: Awaited<ReturnType<typeof readEditorSettingLookup>>, query: string, activeTab: EditorSettingLookupTab,
+  locale: LangCode = 'zh-CN',
 ): EditorSettingMatch[] {
   const { codexEntries, codexCategories, characters, worldRulesProfile } = source
   if (!query.trim()) return []
@@ -49,7 +54,7 @@ export function searchEditorSettingLookup(
           id: entry.id!,
           name: entry.name,
           summary: entry.summary,
-          category: category?.name,
+          category: category && codexCategoryDisplayName(locale, category),
           icon: category?.icon,
           score,
           data: entry,
@@ -63,7 +68,7 @@ export function searchEditorSettingLookup(
       const score = scoreCodexEntry(
         char.name,
         char.shortDescription || '',
-        `${characterAxesLabel(char)} ${char.personality || ''} ${char.background || ''}`,
+        `${characterAxesSummary(locale, char)} ${char.personality || ''} ${char.background || ''}`,
         q,
       )
       if (score > 0) {
@@ -71,8 +76,8 @@ export function searchEditorSettingLookup(
           type: 'character',
           id: char.id!,
           name: char.name,
-          summary: char.shortDescription || '暂无简介',
-          category: characterAxesLabel(char),
+          summary: char.shortDescription || editorUiTextV1(locale, 'SettingLookupPanel_5ad78db2'),
+          category: characterAxesSummary(locale, char),
           icon: '👤',
           score,
           data: char,
@@ -97,8 +102,8 @@ export function searchEditorSettingLookup(
             summary: entry
               ? (entry.historicalAnchors || entry.fictionalAdaptations).slice(0, 100) +
                 ((entry.historicalAnchors || entry.fictionalAdaptations).length > 100 ? '...' : '')
-              : '暂无设定',
-            category: parentLabel || '世界规则',
+              : editorUiTextV1(locale, 'SettingLookupPanel_5b44f69c'),
+            category: parentLabel || editorUiTextV1(locale, 'SettingLookupPanel_649f4ef4'),
             icon: node.icon || '📜',
             score,
             data: {
@@ -118,7 +123,7 @@ export function searchEditorSettingLookup(
         }
       }
     }
-    traverseTree(WORLD_RULE_TREE)
+    traverseTree(worldRuleTreePresentation(locale))
   }
 
   return allResults.sort((a, b) => b.score - a.score).slice(0, 20)

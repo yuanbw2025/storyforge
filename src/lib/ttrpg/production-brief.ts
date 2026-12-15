@@ -1,3 +1,7 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText, readPreparedProjectCopy, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { TTRPG_DEFAULT_STARTING_TIER } from "./authoring-settings";
 import { db } from "../db/schema";
 import {
   hashProductProductionValueV2,
@@ -29,18 +33,18 @@ import {
 
 const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
 
-function fail(message: string): never {
-  throw new Error(`[ttrpg-production-brief] ${message}`);
+function fail(message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0) => new SfProjectCopyError("/source_dc57ab887609d0bdca29add5", `[ttrpg-production-brief] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message));
 }
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    fail(`${label} 必须是对象`);
+    fail(((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)));
   return value as Record<string, unknown>;
 }
 function exact(
   value: Record<string, unknown>,
   keys: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const expected = [...keys].sort();
   const actual = Object.keys(value).sort();
@@ -48,33 +52,33 @@ function exact(
     expected.length !== actual.length ||
     expected.some((key, index) => key !== actual[index])
   ) {
-    fail(`${label} 字段不精确:${actual.join(",")}`);
+    fail(((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_2a52cd0a556e5a8ec27b22e8",`${sfDetailP02} 字段不精确:${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(","))));
   }
 }
 function text(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   maximum = 10_000,
   allowEmpty = false,
 ): string {
-  if (typeof value !== "string") fail(`${label} 必须是字符串`);
+  if (typeof value !== "string") fail(((sfDetailP03)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP03} 必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)));
   const parsed = value.trim().normalize("NFC");
   if ((!allowEmpty && !parsed) || parsed.length > maximum)
-    fail(`${label} 为空或过长`);
+    fail(((sfDetailP04)=>new SfProjectCopyText("/source_cf7a17e1a1147277c73b3e4b",`${sfDetailP04} 为空或过长`,{p0:sfDetailP04}))(sfCopyParameter(label)));
   return parsed;
 }
-function key(value: unknown, label: string): string {
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
   const parsed = text(value, label, 200);
-  if (!STABLE_KEY.test(parsed)) fail(`${label} 不是稳定 key`);
+  if (!STABLE_KEY.test(parsed)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_0efe6b06abd8fcb0c703451f",`${sfDetailP05} 不是稳定 key`,{p0:sfDetailP05}))(sfCopyParameter(label)));
   return parsed;
 }
-function bool(value: unknown, label: string): boolean {
-  if (typeof value !== "boolean") fail(`${label} 必须是 boolean`);
+function bool(value: unknown, label: string | SfProjectCopyFragment): boolean {
+  if (typeof value !== "boolean") fail(((sfDetailP06)=>new SfProjectCopyText("/source_ffcc1906c85709f3851d8e6c",`${sfDetailP06} 必须是 boolean`,{p0:sfDetailP06}))(sfCopyParameter(label)));
   return value;
 }
 function integer(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   minimum: number,
   maximum: number,
 ): number {
@@ -83,43 +87,43 @@ function integer(
     Number(value) < minimum ||
     Number(value) > maximum
   ) {
-    fail(`${label} 必须是 ${minimum}～${maximum} 的整数`);
+    fail(((sfDetailP07,sfDetailP12,sfDetailP2)=>new SfProjectCopyText("/source_291dde0c488b798c03946cba",`${sfDetailP07} 必须是 ${sfDetailP12}～${sfDetailP2} 的整数`,{p0:sfDetailP07,p1:sfDetailP12,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)));
   }
   return Number(value);
 }
 function enumValue<T extends string>(
   value: unknown,
   allowed: readonly T[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): T {
   if (typeof value !== "string" || !allowed.includes(value as T))
-    fail(`${label} 枚举无效`);
+    fail(((sfDetailP08)=>new SfProjectCopyText("/source_4cf67ba1216c2dd752c87a4f",`${sfDetailP08} 枚举无效`,{p0:sfDetailP08}))(sfCopyParameter(label)));
   return value as T;
 }
-function texts(value: unknown, label: string, maximumItems = 100): string[] {
+function texts(value: unknown, label: string | SfProjectCopyFragment, maximumItems = 100): string[] {
   if (!Array.isArray(value) || value.length > maximumItems)
-    fail(`${label} 必须是有界数组`);
+    fail(((sfDetailP09)=>new SfProjectCopyText("/source_2da57908d5d3ba4d8c0a323b",`${sfDetailP09} 必须是有界数组`,{p0:sfDetailP09}))(sfCopyParameter(label)));
   const parsed = value.map((item, index) =>
-    text(item, `${label}[${index}]`, 2_000),
+    text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 2_000),
   );
-  if (new Set(parsed).size !== parsed.length) fail(`${label} 不允许重复`);
+  if (new Set(parsed).size !== parsed.length) fail(((sfDetailP010)=>new SfProjectCopyText("/source_6415046bc7bd352d121bb35d",`${sfDetailP010} 不允许重复`,{p0:sfDetailP010}))(sfCopyParameter(label)));
   return parsed;
 }
-function nullableId(value: unknown, label: string): number | null {
+function nullableId(value: unknown, label: string | SfProjectCopyFragment): number | null {
   return value === null
     ? null
     : integer(value, label, 1, Number.MAX_SAFE_INTEGER);
 }
-function nullableWorldResourceKey(value: unknown, label: string): string | null {
+function nullableWorldResourceKey(value: unknown, label: string | SfProjectCopyFragment): string | null {
   if (value === null) return null;
   const resourceKey = text(value, label, 1_000);
   if (!resourceKey.startsWith("world-release:") || /\s/.test(resourceKey))
-    fail(`${label} 不是中立世界资源 key`);
+    fail(((sfDetailP011)=>new SfProjectCopyText("/source_ea72a7e798dd30ecae984c15",`${sfDetailP011} 不是中立世界资源 key`,{p0:sfDetailP011}))(sfCopyParameter(label)));
   return resourceKey;
 }
 function nullableTier(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): TtrpgProductionSeatV2["rankTier"] {
   return value === null
     ? null
@@ -151,41 +155,41 @@ function parseSeat(value: unknown, index: number): TtrpgProductionSeatV2 {
   const characterMode = enumValue(
     row.characterMode,
     ["world-template", "quick-card", "manual", "ai-generated"],
-    `${label}.characterMode`,
+    sfCopyPath(["",".characterMode"],[sfCopyParameter(label)]),
   );
   const sourceCharacterResourceKey = nullableWorldResourceKey(
     row.sourceCharacterResourceKey,
-    `${label}.sourceCharacterResourceKey`,
+    sfCopyPath(["",".sourceCharacterResourceKey"],[sfCopyParameter(label)]),
   );
-  const rankTier = nullableTier(row.rankTier, `${label}.rankTier`);
+  const rankTier = nullableTier(row.rankTier, sfCopyPath(["",".rankTier"],[sfCopyParameter(label)]));
   if (characterMode === "world-template" && sourceCharacterResourceKey === null)
-    fail(`${label} 世界模板缺少世界资源 key`);
+    fail(((sfDetailP012)=>new SfProjectCopyText("/source_ba034d1cadd78d9f75557a65",`${sfDetailP012} 世界模板缺少世界资源 key`,{p0:sfDetailP012}))(sfCopyParameter(label)));
   if (characterMode !== "world-template" && sourceCharacterResourceKey !== null)
-    fail(`${label} 非世界模板不得绑定世界资源 key`);
+    fail(((sfDetailP013)=>new SfProjectCopyText("/source_a2c1fe652bde6210f81113ba",`${sfDetailP013} 非世界模板不得绑定世界资源 key`,{p0:sfDetailP013}))(sfCopyParameter(label)));
   if (characterMode === "quick-card" && rankTier === null)
-    fail(`${label} 快速卡缺少阶位`);
+    fail(((sfDetailP014)=>new SfProjectCopyText("/source_a1e51a88263c9f436c933698",`${sfDetailP014} 快速卡缺少阶位`,{p0:sfDetailP014}))(sfCopyParameter(label)));
   if (characterMode !== "quick-card" && rankTier !== null)
-    fail(`${label} 非快速卡不得声明阶位`);
+    fail(((sfDetailP015)=>new SfProjectCopyText("/source_2d9d19dee88748c548ed8de2",`${sfDetailP015} 非快速卡不得声明阶位`,{p0:sfDetailP015}))(sfCopyParameter(label)));
   return {
-    seatKey: key(row.seatKey, `${label}.seatKey`),
-    label: text(row.label, `${label}.label`, 200),
+    seatKey: key(row.seatKey, sfCopyPath(["",".seatKey"],[sfCopyParameter(label)])),
+    label: text(row.label, sfCopyPath(["",".label"],[sfCopyParameter(label)]), 200),
     controller: enumValue(
       row.controller,
       ["human", "ai", "open"],
-      `${label}.controller`,
+      sfCopyPath(["",".controller"],[sfCopyParameter(label)]),
     ),
-    role: enumValue(row.role, ["player", "assistant-gm"], `${label}.role`),
+    role: enumValue(row.role, ["player", "assistant-gm"], sfCopyPath(["",".role"],[sfCopyParameter(label)])),
     characterMode,
     sourceCharacterResourceKey,
-    characterName: text(row.characterName, `${label}.characterName`, 300, true),
+    characterName: text(row.characterName, sfCopyPath(["",".characterName"],[sfCopyParameter(label)]), 300, true),
     rankTier,
-    privateGoal: text(row.privateGoal, `${label}.privateGoal`, 2_000, true),
+    privateGoal: text(row.privateGoal, sfCopyPath(["",".privateGoal"],[sfCopyParameter(label)]), 2_000, true),
   };
 }
 
 function parseHouseRuleDiff(value: unknown): TtrpgHouseRuleDiffV2[] {
   if (!Array.isArray(value) || value.length > 100)
-    fail("rules.houseRuleDiff 必须是有界数组");
+    fail(new SfProjectCopyText("/source_29f91675e86e7ecdcfa54291","rules.houseRuleDiff 必须是有界数组"));
   return value.map((item, index) => {
     const row = record(item, `rules.houseRuleDiff[${index}]`);
     exact(
@@ -198,7 +202,7 @@ function parseHouseRuleDiff(value: unknown): TtrpgHouseRuleDiffV2[] {
       !["string", "number"].includes(typeof row.after) ||
       typeof row.before !== typeof row.after
     )
-      fail(`rules.houseRuleDiff[${index}] 值类型无效`);
+      fail(((sfDetailP016)=>new SfProjectCopyText("/source_b653082890bd75c6d995d4be",`rules.houseRuleDiff[${sfDetailP016}] 值类型无效`,{p0:sfDetailP016}))(sfCopyParameter(index)));
     return {
       patchKey: key(row.patchKey, `rules.houseRuleDiff[${index}].patchKey`),
       path: text(row.path, `rules.houseRuleDiff[${index}].path`, 300),
@@ -218,7 +222,7 @@ export function parseTtrpgProductionBriefV2(
     try {
       candidate = JSON.parse(candidate);
     } catch {
-      fail("内容不是合法 JSON");
+      fail(new SfProjectCopyText("/source_5504e8d691fd82e9c4a3858f","内容不是合法 JSON"));
     }
   }
   const row = record(candidate, "brief");
@@ -240,7 +244,7 @@ export function parseTtrpgProductionBriefV2(
     ];
   exact(row, rootFields, "brief");
   if (row.schema !== "storyforge.ttrpg-production-brief" || row.version !== 2)
-    fail("schema/version 无效");
+    fail(new SfProjectCopyText("/source_bfa0c1136baa7be790e1f4df","schema/version 无效"));
 
   const campaign = record(row.campaign, "campaign");
   exact(
@@ -289,19 +293,19 @@ export function parseTtrpgProductionBriefV2(
     "rules.rulePackRecordId",
   );
   if ((origin === "saved-rule-pack") !== (rulePackRecordId !== null))
-    fail("saved-rule-pack 与 recordId 不闭合");
+    fail(new SfProjectCopyText("/source_0ac4d7e68c867f227efe7a0b","saved-rule-pack 与 recordId 不闭合"));
   if (
     !isSha256Hash(rules.baseContentHash) ||
     !isSha256Hash(rules.effectiveContentHash)
   )
-    fail("rules hash 无效");
+    fail(new SfProjectCopyText("/source_dd75e3fa61d7c9dada2814a0","rules hash 无效"));
   const houseRuleOverlay =
     rules.houseRuleOverlay === null
       ? null
       : parseTtrpgHouseRuleOverlayV2(rules.houseRuleOverlay);
   const houseRuleDiff = parseHouseRuleDiff(rules.houseRuleDiff);
   if ((houseRuleOverlay === null) !== (houseRuleDiff.length === 0))
-    fail("Overlay 与 diff 不闭合");
+    fail(new SfProjectCopyText("/source_c7d5361a6347ff2a3ec0ed27","Overlay 与 diff 不闭合"));
   if (
     houseRuleOverlay &&
     (houseRuleOverlay.baseContentHash !== rules.baseContentHash ||
@@ -312,10 +316,10 @@ export function parseTtrpgProductionBriefV2(
         (patch, index) => patch.patchKey !== houseRuleDiff[index]?.patchKey,
       ))
   ) {
-    fail("Overlay、基线规则与 diff 不闭合");
+    fail(new SfProjectCopyText("/source_1d1bafde3b5bc4dcb9217d2a","Overlay、基线规则与 diff 不闭合"));
   }
   if (!houseRuleOverlay && rules.baseContentHash !== rules.effectiveContentHash)
-    fail("无村规时 effective hash 必须等于 base hash");
+    fail(new SfProjectCopyText("/source_22b84350beca729c8b592aae","无村规时 effective hash 必须等于 base hash"));
 
   const table = record(row.table, "table");
   exact(
@@ -334,19 +338,19 @@ export function parseTtrpgProductionBriefV2(
     table.seats.length < 1 ||
     table.seats.length > 12
   )
-    fail("table.seats 数量必须是 1～12");
+    fail(new SfProjectCopyText("/source_d9c779309eb853e0ebb0759a","table.seats 数量必须是 1～12"));
   const seats = table.seats.map(parseSeat);
   if (new Set(seats.map((seat) => seat.seatKey)).size !== seats.length)
-    fail("seatKey 重复");
+    fail(new SfProjectCopyText("/source_95c22eabfab983e44f1c00ad","seatKey 重复"));
   const worldSeatIds = seats.flatMap((seat) =>
     seat.sourceCharacterResourceKey == null ? [] : [seat.sourceCharacterResourceKey],
   );
   if (new Set(worldSeatIds).size !== worldSeatIds.length)
-    fail("同一世界角色不能同时绑定多个席位");
+    fail(new SfProjectCopyText("/source_e47325d1d9bc30cadc87579e","同一世界角色不能同时绑定多个席位"));
   if (
     !seats.some((seat) => seat.role === "player" && seat.controller !== "open")
   )
-    fail("至少需要一个已分配玩家席位");
+    fail(new SfProjectCopyText("/source_e615b57dd340b9627986c8c8","至少需要一个已分配玩家席位"));
 
   const characters = record(row.characters, "characters");
   exact(
@@ -370,7 +374,7 @@ export function parseTtrpgProductionBriefV2(
     !allowAiGeneration &&
     seats.some((seat) => seat.characterMode === "ai-generated")
   )
-    fail("AI 车卡被禁用但席位仍请求 AI 生成");
+    fail(new SfProjectCopyText("/source_783b667fc9bd61a69ba361e6","AI 车卡被禁用但席位仍请求 AI 生成"));
 
   const story = record(row.story, "story");
   exact(
@@ -444,7 +448,7 @@ export function parseTtrpgProductionBriefV2(
     "media.backgroundGeneration",
   );
   if (backgroundGeneration !== (generationTiming !== "prebuild"))
-    fail("后台生成开关与 generationTiming 不一致");
+    fail(new SfProjectCopyText("/source_bd859d5b01a7dc789f43228f","后台生成开关与 generationTiming 不一致"));
   const mediaEnabled = [
     "sceneImages",
     "characterPortraits",
@@ -461,7 +465,7 @@ export function parseTtrpgProductionBriefV2(
     10_000,
   );
   if (mediaEnabled !== maximumGeneratedAssets > 0)
-    fail("媒资目标与最大生成数量不闭合");
+    fail(new SfProjectCopyText("/source_345734b59386305f114e5571","媒资目标与最大生成数量不闭合"));
 
   const confirmations = record(row.confirmations, "confirmations");
   exact(
@@ -725,6 +729,7 @@ export interface TtrpgProductionBriefDraftInputV2 {
 }
 
 function defaultSeats(input: {
+  locale?: LangCode;
   playerCount: number;
   selection: ProductWorldSourceSelection;
   defaultMode: TtrpgProductionSeatV2["characterMode"];
@@ -739,17 +744,24 @@ function defaultSeats(input: {
         : input.defaultMode;
     return {
       seatKey: `player.${index + 1}`,
-      label: `玩家 ${index + 1}`,
+      label: formatProjectCopyText(input.locale, "/source_56bf69b86135e7c9b8b057e2", `玩家 ${index + 1}`, { p0: index + 1 }),
       controller: index === 0 ? ("human" as const) : ("ai" as const),
       role: "player" as const,
       characterMode,
       sourceCharacterResourceKey: worldTemplate ? resourceKey : null,
-      characterName: worldTemplate ? `世界角色 ${index + 1}` : "",
+      characterName: worldTemplate ? formatProjectCopyText(input.locale, "/source_f96483bae02dd6383a15d838", `世界角色 ${index + 1}`, { p0: index + 1 }) : "",
       rankTier: characterMode === "quick-card" ? ("C" as const) : null,
       privateGoal: "",
     };
   });
 }
+
+const builtInRuleFactories = {
+  "builtin-storyforge": createStoryForgeRulePackV1,
+  "builtin-rank-lite": createRankLiteRulePackV1,
+  "builtin-d20-fantasy": createD20FantasyRulePackV1,
+  "builtin-d100-investigation": createD100InvestigationRulePackV1,
+};
 
 async function resolveRulePack(input: {
   scope: WorkspaceScope;
@@ -762,14 +774,7 @@ async function resolveRulePack(input: {
 }> {
   const origin = input.rules?.origin ?? "builtin-storyforge";
   if (origin !== "saved-rule-pack") {
-    const base =
-      origin === "builtin-rank-lite"
-        ? createRankLiteRulePackV1()
-        : origin === "builtin-d20-fantasy"
-          ? createD20FantasyRulePackV1()
-          : origin === "builtin-d100-investigation"
-            ? createD100InvestigationRulePackV1()
-            : createStoryForgeRulePackV1();
+    const base = builtInRuleFactories[origin]();
     return {
       origin,
       recordId: null,
@@ -779,19 +784,19 @@ async function resolveRulePack(input: {
   }
   const id = input.rules?.savedRulePackId;
   if (!Number.isInteger(id) || Number(id) < 1)
-    fail("saved-rule-pack 缺少 rulePackRecordId");
+    fail(new SfProjectCopyText("/source_a256ddcf014578a2628bee53","saved-rule-pack 缺少 rulePackRecordId"));
   const scope = await resolveScope({ scope: input.scope });
   const row = await db.ttrpgRulePacks.get(Number(id));
   if (
     !row ||
     !(await assertRecordInScope(scope, "ttrpgRulePacks", row, { owner: "work" }))
   )
-    fail("RulePack 不存在或跨 Work");
-  if (row.status !== "validated") fail("只允许使用 validated RulePack");
+    fail(new SfProjectCopyText("/source_524192515d4f510319ef9f62","RulePack 不存在或跨 Work"));
+  if (row.status !== "validated") fail(new SfProjectCopyText("/source_cbe80b5716aba426eeffbc3a","只允许使用 validated RulePack"));
   const base = parseRulePackV1(row.rulePackJson);
   runRulePackFixturesV1(base);
   const baseHash = await hashProductProductionValueV2(base);
-  if (baseHash !== row.contentHash) fail("保存的 RulePack hash 已漂移");
+  if (baseHash !== row.contentHash) fail(new SfProjectCopyText("/source_9ee54a5edc66a1a6cd5d0f37","保存的 RulePack hash 已漂移"));
   return { origin, recordId: row.id!, base, baseHash };
 }
 
@@ -813,10 +818,10 @@ export async function resolveTtrpgProductionRulePackV2(input: {
     resolved.base.ruleSystemVersion !== brief.rules.ruleSystemVersion ||
     resolved.baseHash !== brief.rules.baseContentHash
   )
-    fail("Brief 的基础 RulePack 已漂移");
+    fail(new SfProjectCopyText("/source_98ef612ba7dd74751348fd8b","Brief 的基础 RulePack 已漂移"));
   if (!brief.rules.houseRuleOverlay) {
     if (brief.rules.effectiveContentHash !== resolved.baseHash)
-      fail("Brief 的有效 RulePack hash 无效");
+      fail(new SfProjectCopyText("/source_9e2e9a7371b1e221550af93e","Brief 的有效 RulePack hash 无效"));
     return resolved.base;
   }
   const applied = await applyTtrpgHouseRuleOverlayV2({
@@ -827,13 +832,50 @@ export async function resolveTtrpgProductionRulePackV2(input: {
     applied.contentHash !== brief.rules.effectiveContentHash ||
     JSON.stringify(applied.diff) !== JSON.stringify(brief.rules.houseRuleDiff)
   ) {
-    fail("Brief 的村规结果已漂移");
+    fail(new SfProjectCopyText("/source_f81a6e8afaf51705a47f068c","Brief 的村规结果已漂移"));
   }
   return applied.rulePack;
 }
 
+/** Verify the canonical pack before projecting built-in labels for the request.
+ * House rules may change mechanics. Saved packs own their own wording. */
+export async function ttrpgProductionContextV2(input: {
+  scope: WorkspaceScope;
+  brief: TtrpgProductionBriefV2;
+  locale?: LangCode;
+}) {
+  const { brief, locale } = input;
+  const pack = await resolveTtrpgProductionRulePackV2(input);
+  const { origin, effectiveContentHash } = brief.rules;
+  const labels = locale && origin !== "saved-rule-pack"
+    ? builtInRuleFactories[origin](locale)
+    : pack;
+  const characters = brief.characters;
+  return {
+    brief: locale && characters.startingLevelOrTier === TTRPG_DEFAULT_STARTING_TIER ? {
+      ...brief,
+      characters: {
+        ...characters,
+        startingLevelOrTier: readPreparedProjectCopy(locale).text("/source_396363381c7092757ccf783e"),
+      },
+    } : brief,
+    rules: {
+      contentHash: effectiveContentHash,
+      attributes: pack.attributes.map(attribute => {
+        const { name, description } = labels.attributes.find(item => item.key === attribute.key)!;
+        return { ...attribute, name, description };
+      }),
+      actions: pack.actions.map(({ key, target }) => {
+        const { name, description } = labels.actions.find(item => item.key === key)!;
+        return { key, name, description, target };
+      }),
+    },
+  };
+}
+
 /** Deterministically compile the nine-step author choices into a frozen contract. */
 export async function compileTtrpgProductionBriefV2(input: {
+  locale?: LangCode;
   scope: WorkspaceScope;
   selection: ProductWorldSourceSelection;
   worldContentHash: string;
@@ -864,8 +906,8 @@ export async function compileTtrpgProductionBriefV2(input: {
       schema: "storyforge.ttrpg-house-rule-overlay",
       version: 2,
       overlayKey: `brief.overlay.${resolved.base.ruleSystemId.replace(/[^A-Za-z0-9._:-]/g, "-")}`,
-      title: draft.rules?.overlayTitle?.trim() || "本团村规",
-      author: "StoryForge 作者",
+      title: draft.rules?.overlayTitle?.trim() || formatProjectCopyText(input.locale, "/source_ac8e47f645ab0e6dc39a008c", "本团村规"),
+      author: formatProjectCopyText(input.locale, "/source_b64eae2d96d100d041fd9022", "StoryForge 作者"),
       baseRuleSystemId: resolved.base.ruleSystemId,
       baseRuleSystemVersion: resolved.base.ruleSystemVersion,
       baseContentHash: resolved.baseHash,
@@ -895,6 +937,7 @@ export async function compileTtrpgProductionBriefV2(input: {
   const seats =
     draft.seats ??
     defaultSeats({
+      locale: input.locale,
       playerCount,
       selection: input.selection,
       defaultMode: defaultCreationMode,
@@ -934,11 +977,12 @@ export async function compileTtrpgProductionBriefV2(input: {
   const campaignTitle = draft.campaign?.title ?? input.title;
   const campaignPremise = draft.campaign?.premise ?? input.premise;
   const campaignBackground = draft.campaign?.background
-    ?? "严格基于冻结 WorldRelease 展开，不把产品生成内容反写为世界 Canon。";
+    ?? formatProjectCopyText(input.locale, "/source_4a5ca13bcfbec0a5658f81d0", "严格基于冻结 WorldRelease 展开，不把产品生成内容反写为世界 Canon。");
   const campaignCoreConflict = draft.campaign?.coreConflict ?? input.premise;
   const campaignStructure = draft.story?.structure ?? "node-based";
   const campaignDesign = draft.campaignDesign ?? (() => {
     const generated = createAuthorGuidedTtrpgCampaignDesignV2({
+      locale: input.locale,
       sourceWorldContentHash: input.worldContentHash,
       title: campaignTitle,
       background: campaignBackground,
@@ -955,20 +999,20 @@ export async function compileTtrpgProductionBriefV2(input: {
     generated.selection.confirmed = confirmed;
     return parseTtrpgCampaignDesignV2(generated);
   })();
-  if (campaignDesign.sourceWorldContentHash !== input.worldContentHash) fail("战役提案来源与冻结世界不一致");
+  if (campaignDesign.sourceWorldContentHash !== input.worldContentHash) fail(new SfProjectCopyText("/source_056fdac8c89103097e0ae38b","战役提案来源与冻结世界不一致"));
   return parseTtrpgProductionBriefV2({
     schema: "storyforge.ttrpg-production-brief",
     version: 2,
     creationMode: draft.creationMode ?? "quick",
     naturalLanguageInstruction:
       draft.naturalLanguageInstruction?.trim() ||
-      `请依据冻结 WorldRelease 制作跑团：${input.premise}`,
+      formatProjectCopyText(input.locale, "/source_0f65ae07f464e9548fe81d58", `请依据冻结 WorldRelease 制作跑团：${input.premise}`, { p0: input.premise }),
     campaign: {
       title: campaignTitle,
       premise: campaignPremise,
       background: campaignBackground,
       coreConflict: campaignCoreConflict,
-      genreTags: draft.campaign?.genreTags ?? ["世界引擎衍生", "角色驱动"],
+      genreTags: draft.campaign?.genreTags ?? [formatProjectCopyText(input.locale, "/source_509a24d30842a1900640ac0f", "世界引擎衍生"), formatProjectCopyText(input.locale, "/source_fcd2bd5d518e2bd3f2fb6c28", "角色驱动")],
       tone: draft.campaign?.tone ?? input.tone,
       difficulty: draft.campaign?.difficulty ?? "standard",
       targetSessions: draft.campaign?.targetSessions ?? targetSessions,
@@ -1014,19 +1058,19 @@ export async function compileTtrpgProductionBriefV2(input: {
           ? "C"
           : resolved.origin === "builtin-d20-fantasy"
             ? "1"
-            : "规则默认"),
+            : TTRPG_DEFAULT_STARTING_TIER),
       requiredProfileFields: draft.characters?.requiredProfileFields ?? [
-        "姓名",
-        "性别",
-        "年龄",
-        "身份",
-        "外观",
-        "动机",
-        "属性",
-        "技能",
-        "资源",
-        "物品",
-        "行动",
+        formatProjectCopyText(input.locale, "/source_3292fa81d190dd156b337b86", "姓名"),
+        formatProjectCopyText(input.locale, "/source_a752a7d8c127ff1554a7ebec", "性别"),
+        formatProjectCopyText(input.locale, "/source_9ee831fcb82d7223cfefbe84", "年龄"),
+        formatProjectCopyText(input.locale, "/source_51126a9c196e1ced015f3f9f", "身份"),
+        formatProjectCopyText(input.locale, "/source_699c751b451adcae1c440b5a", "外观"),
+        formatProjectCopyText(input.locale, "/source_72cc836becb7f86d33f99f7d", "动机"),
+        formatProjectCopyText(input.locale, "/source_86de52d178203799951d818b", "属性"),
+        formatProjectCopyText(input.locale, "/source_99aea2f9131ad6dad0e5f8ee", "技能"),
+        formatProjectCopyText(input.locale, "/source_daa6d02a55bc3de909f27179", "资源"),
+        formatProjectCopyText(input.locale, "/source_ab42f07de8c8c114c5faf0ea", "物品"),
+        formatProjectCopyText(input.locale, "/source_253fb75906c692ba3b0a4ab7", "行动"),
       ],
     },
     story: {
@@ -1055,21 +1099,21 @@ export async function compileTtrpgProductionBriefV2(input: {
     safety: {
       sessionZeroRequired: draft.safety?.sessionZeroRequired ?? true,
       consentChecklist: draft.safety?.consentChecklist ?? [
-        "主题与强度",
-        "角色间冲突",
-        "录制与回放",
-        "AI 参与",
+        formatProjectCopyText(input.locale, "/source_dcae5c347ae6dbbce10d998a", "主题与强度"),
+        formatProjectCopyText(input.locale, "/source_a9c10ac120c3c37830bf1167", "角色间冲突"),
+        formatProjectCopyText(input.locale, "/source_ffd765b63698d044fa5a041b", "录制与回放"),
+        formatProjectCopyText(input.locale, "/source_9f479e9afeeba0d1c07beab7", "AI 参与"),
       ],
       lines: draft.safety?.lines ?? input.contentBoundaries,
       veils: draft.safety?.veils ?? [],
       contentWarnings: draft.safety?.contentWarnings ?? input.contentBoundaries,
-      pauseSignal: draft.safety?.pauseSignal ?? "暂停",
+      pauseSignal: draft.safety?.pauseSignal ?? formatProjectCopyText(input.locale, "/source_c777cab1a27d10d39a4b2d26", "暂停"),
       openDoor: draft.safety?.openDoor ?? true,
     },
     media: {
       visualStyle:
         mediaTargets.visualStyle ??
-        "延续冻结世界的视觉语言，保证角色、场景和物品跨回合一致。",
+        formatProjectCopyText(input.locale, "/source_38fbb337a3e8c8064fe885e2", "延续冻结世界的视觉语言，保证角色、场景和物品跨回合一致。"),
       sceneImages: mediaTargets.sceneImages ?? anyMedia,
       characterPortraits: mediaTargets.characterPortraits ?? anyMedia,
       characterExpressions: mediaTargets.characterExpressions ?? false,

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { AgentHarnessBenchmarkArtifactV1 } from '../../types/agent-run'
 import { createAgentHarnessBenchmarkArtifactV1, parseAgentHarnessBenchmarkArtifactV1, verifyAgentHarnessBenchmarkArtifactV1 } from '../../agent/run/benchmark-artifact'
 import { canonicalStringify, hashCanonicalValue } from '../../agent/run/hash'
@@ -72,13 +74,13 @@ interface RawCase {
 
 function positiveNumber(value: unknown, path: string): number {
   const parsed = readNonNegativeNumber(value, path)
-  if (parsed <= 0) failSchema('invalid_value', path, '必须大于 0')
+  if (parsed <= 0) failSchema('invalid_value', path, new SfForwardedCopy("/source_1f5bee24db41c22d6bd216b0",'必须大于 0'))
   return parsed
 }
 
 function unitNumber(value: unknown, path: string): number {
   const parsed = readNonNegativeNumber(value, path)
-  if (parsed > 1) failSchema('invalid_value', path, '必须在 0 到 1 之间')
+  if (parsed > 1) failSchema('invalid_value', path, new SfForwardedCopy("/source_08052679e8779a661e6244aa",'必须在 0 到 1 之间'))
   return parsed
 }
 
@@ -161,15 +163,15 @@ function parseCaseResult(value: unknown, path: string): AgentHarnessWorkflowCase
   const receipts = parseReceiptHashes(record.receiptHashes, `${path}.receiptHashes`)
   const expectedReceiptCount = readInteger(record.expectedReceiptCount, `${path}.expectedReceiptCount`, { min: 1 })
   if (receipts.length > expectedReceiptCount) {
-    failSchema('invalid_value', `${path}.receiptHashes`, '不得超过预期回执数')
+    failSchema('invalid_value', `${path}.receiptHashes`, new SfForwardedCopy("/source_21eaec3dbf9e74942aea328c",'不得超过预期回执数'))
   }
   const successfulSteps = readInteger(record.successfulSteps, `${path}.successfulSteps`)
   const failedSteps = readInteger(record.failedSteps, `${path}.failedSteps`)
-  if (successfulSteps + failedSteps < 1) failSchema('invalid_value', path, '必须包含至少一个步骤')
+  if (successfulSteps + failedSteps < 1) failSchema('invalid_value', path, new SfForwardedCopy("/source_f7bb8f612748030621e85769",'必须包含至少一个步骤'))
   const completed = readBoolean(record.completed, `${path}.completed`)
-  if (completed && failedSteps > 0) failSchema('invalid_value', path, '完成结果不得包含失败步骤')
+  if (completed && failedSteps > 0) failSchema('invalid_value', path, new SfForwardedCopy("/source_87b59db82ae854c7884402ab",'完成结果不得包含失败步骤'))
   if (completed && successfulSteps !== expectedReceiptCount) {
-    failSchema('invalid_value', path, '完成结果的成功步骤数必须等于预期回执数')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_2f328b4eaf3f89cac94b6896",'完成结果的成功步骤数必须等于预期回执数'))
   }
   return {
     fixtureId: readString(record.fixtureId, `${path}.fixtureId`, { max: 160 }),
@@ -201,7 +203,7 @@ function parseCasePair(value: unknown, path: string): AgentHarnessWorkflowCasePa
   const executionOrder = readArray(record.executionOrder, `${path}.executionOrder`)
     .map((item, index) => readEnum(item, VARIANTS, `${path}.executionOrder[${index}]`))
   if (executionOrder.length !== 2 || new Set(executionOrder).size !== 2) {
-    failSchema('invalid_value', `${path}.executionOrder`, '必须且只能包含两个不同变体')
+    failSchema('invalid_value', `${path}.executionOrder`, new SfForwardedCopy("/source_fc554d4aed18c1246a488beb",'必须且只能包含两个不同变体'))
   }
   return {
     fixtureId: readString(record.fixtureId, `${path}.fixtureId`, { max: 160 }),
@@ -319,7 +321,7 @@ function parseThresholds(value: unknown, path: string): AgentHarnessWorkflowThre
     || thresholds.maximumP95LatencyRatio > baseline.maximumP95LatencyRatio
     || thresholds.maximumTokenMultiplier > baseline.maximumTokenMultiplier
     || thresholds.maximumCostMultiplier > baseline.maximumCostMultiplier
-  if (weaker) failSchema('invalid_value', path, '不得弱于 HARNESS-26 默认发布门')
+  if (weaker) failSchema('invalid_value', path, new SfForwardedCopy("/source_fbec6fcf8084d57efc4915fc",'不得弱于 HARNESS-26 默认发布门'))
   return thresholds
 }
 
@@ -331,7 +333,7 @@ function parseGate(value: unknown, path: string): AgentHarnessWorkflowGateV1 {
     .map((item, index) => readEnum(item, GATE_FAILURES, `${path}.failures[${index}]`))
   assertUnique(failures, `${path}.failures`)
   const passed = readBoolean(record.passed, `${path}.passed`)
-  if (passed !== (failures.length === 0)) failSchema('invalid_value', path, 'passed 与 failures 不一致')
+  if (passed !== (failures.length === 0)) failSchema('invalid_value', path, new SfForwardedCopy("/source_46b58ccedc3cf1e0d0110934",'passed 与 failures 不一致'))
   return { passed, failures }
 }
 
@@ -363,14 +365,14 @@ export function parseAgentHarnessWorkflowPairedRecordV1(value: unknown): AgentHa
     'recordHash',
   ] as const
   assertExactKeys(record, keys, keys, 'pairedRecord')
-  if (record.version !== 1) failSchema('unsupported_version', 'pairedRecord.version', '仅支持版本 1')
+  if (record.version !== 1) failSchema('unsupported_version', 'pairedRecord.version', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   const fixtures = readArray(record.fixtures, 'pairedRecord.fixtures')
     .map((item, index) => parseFixture(item, `pairedRecord.fixtures[${index}]`))
-  if (fixtures.length === 0) failSchema('invalid_value', 'pairedRecord.fixtures', '不得为空')
+  if (fixtures.length === 0) failSchema('invalid_value', 'pairedRecord.fixtures', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(fixtures.map(fixture => fixture.id), 'pairedRecord.fixtures.id')
   const cases = readArray(record.cases, 'pairedRecord.cases')
     .map((item, index) => parseCasePair(item, `pairedRecord.cases[${index}]`))
-  if (cases.length === 0) failSchema('invalid_value', 'pairedRecord.cases', '不得为空')
+  if (cases.length === 0) failSchema('invalid_value', 'pairedRecord.cases', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(cases.map(item => item.fixtureId), 'pairedRecord.cases.fixtureId')
   return {
     version: 1,
@@ -431,7 +433,7 @@ function aggregateVariant(results: readonly AgentHarnessWorkflowCaseResultV1[]):
 export function aggregateAgentHarnessWorkflowPairsV1(
   pairs: readonly AgentHarnessWorkflowCasePairV1[],
 ): AgentHarnessWorkflowAggregateV1 {
-  if (pairs.length === 0) throw new Error('HARNESS-26 配对评测至少需要一个样例')
+  if (pairs.length === 0) throw new SfProjectCopyError("/source_ff5129768e8a98c0802cc5c7", 'HARNESS-26 配对评测至少需要一个样例')
   const sequential = aggregateVariant(pairs.map(pair => pair.sequential))
   const fanOut = aggregateVariant(pairs.map(pair => pair.fanOut))
   const sequentialTokens = sequential.inputTokens + sequential.outputTokens
@@ -531,17 +533,17 @@ function parseExecutionResult(
     result.contentHash !== fixture.contentHash
     || result.inputHash !== fixture.inputHash
     || result.planHash !== fixture.planHash
-  ) failSchema('binding_mismatch', path, '执行结果与冻结 fixture/input/plan 不一致')
+  ) failSchema('binding_mismatch', path, new SfForwardedCopy("/source_ccf342cdb35963929f2eb174",'执行结果与冻结 fixture/input/plan 不一致'))
   if (!executionEquals(result.execution, expectedExecution)) {
-    failSchema('binding_mismatch', `${path}.execution`, '执行结果与冻结生成器版本不一致')
+    failSchema('binding_mismatch', `${path}.execution`, new SfForwardedCopy("/source_7c391fb9a80b217fa3fdb026",'执行结果与冻结生成器版本不一致'))
   }
   if (result.receiptHashes.length > result.expectedReceiptCount) {
-    failSchema('invalid_value', `${path}.receiptHashes`, '不得超过预期回执数')
+    failSchema('invalid_value', `${path}.receiptHashes`, new SfForwardedCopy("/source_21eaec3dbf9e74942aea328c",'不得超过预期回执数'))
   }
-  if (result.successfulSteps + result.failedSteps < 1) failSchema('invalid_value', path, '必须包含至少一个步骤')
-  if (result.completed && result.failedSteps > 0) failSchema('invalid_value', path, '完成结果不得包含失败步骤')
+  if (result.successfulSteps + result.failedSteps < 1) failSchema('invalid_value', path, new SfForwardedCopy("/source_f7bb8f612748030621e85769",'必须包含至少一个步骤'))
+  if (result.completed && result.failedSteps > 0) failSchema('invalid_value', path, new SfForwardedCopy("/source_87b59db82ae854c7884402ab",'完成结果不得包含失败步骤'))
   if (result.completed && result.successfulSteps !== result.expectedReceiptCount) {
-    failSchema('invalid_value', path, '完成结果的成功步骤数必须等于预期回执数')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_2f328b4eaf3f89cac94b6896",'完成结果的成功步骤数必须等于预期回执数'))
   }
   return result
 }
@@ -631,11 +633,11 @@ export async function runAgentHarnessWorkflowPairedEvalV1(input: {
   if (
     execution.generator.provider === execution.verifier.provider
     && execution.generator.model === execution.verifier.model
-  ) throw new Error('HARNESS-26 发布评测要求生成器与评审器使用不同 provider/model 身份')
+  ) throw new SfProjectCopyError("/source_ecc4383bad62415a9c063471", 'HARNESS-26 发布评测要求生成器与评审器使用不同 provider/model 身份')
   const fixtures = input.fixtures.map((fixture, index) => parseFixture(fixture, `fixtures[${index}]`))
-  if (fixtures.length === 0) throw new Error('HARNESS-26 配对评测至少需要一个样例')
+  if (fixtures.length === 0) throw new SfProjectCopyError("/source_ff5129768e8a98c0802cc5c7", 'HARNESS-26 配对评测至少需要一个样例')
   assertUnique(fixtures.map(fixture => fixture.id), 'fixtures.id')
-  if (fixtures.some(fixture => fixture.split !== input.split)) throw new Error('HARNESS-26 fixture split 不一致')
+  if (fixtures.some(fixture => fixture.split !== input.split)) throw new SfProjectCopyError("/source_5cf3a86566c703d64310b501", 'HARNESS-26 fixture split 不一致')
   const thresholds = parseThresholds(input.thresholds ?? H26_WORKFLOW_PAIRED_THRESHOLDS, 'thresholds')
   const codeRevision = readString(input.codeRevision, 'codeRevision', { max: 120 })
   const fixtureSetHash = await hashCanonicalValue(fixtures)
@@ -655,7 +657,7 @@ export async function runAgentHarnessWorkflowPairedEvalV1(input: {
       executions.set(variant, executed)
     }
     if (executions.get('sequential')!.expectedReceiptCount !== executions.get('fan-out')!.expectedReceiptCount) {
-      throw new Error(`HARNESS-26 fixture ${fixture.id} 两个变体的预期回执数不一致`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_149dacd19a17d146b300bd1f", `HARNESS-26 fixture ${sfErrorP0} 两个变体的预期回执数不一致`, {p0: sfErrorP0}))(`${(fixture.id)}`)
     }
     const raw = new Map<AgentHarnessWorkflowVariantV1, RawCase>()
     for (const variant of order) {

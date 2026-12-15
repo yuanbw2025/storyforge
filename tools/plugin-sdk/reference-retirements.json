@@ -1,0 +1,11 @@
+{
+  "schema": "storyforge.reference-retirements.v1",
+  "entries": [
+    {
+      "id": "storyforge.harbor-rules",
+      "version": "1.0.1",
+      "digest": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
+      "reasonCode": "PACKAGE_RULE_VERSION_MISMATCH"
+    }
+  ]
+}

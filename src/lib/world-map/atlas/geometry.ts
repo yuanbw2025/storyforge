@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { collectMapBoundarySegments } from '../engine/boundaries'
 import type { VoronoiMapData } from '../engine/types'
 export type Point = [number, number]
@@ -48,7 +49,7 @@ export function parseAtlasReference(input: unknown): AtlasGeometry {
     !Array.isArray(doc.features) ||
     doc.features.length > 3000
   )
-    throw Error('参考布局的版本、尺寸或要素数量无效。')
+    throw new SfProjectCopyError("/source_43bf0aa8b6716363c4ff4f5c", '参考布局的版本、尺寸或要素数量无效。')
   let count = 0
   let totalLength = 0
   let brushArea = 0
@@ -73,7 +74,7 @@ export function parseAtlasReference(input: unknown): AtlasGeometry {
           p.every((v) => Number.isFinite(v) && Math.abs(v) < 8192),
       )
     )
-      throw Error(`参考布局第 ${index + 1} 项的格式或数量无效（${String(f?.kind)}，${String(f?.name ?? '').slice(0, 120)}，${f?.points?.length ?? 0} 个点）。`)
+      throw ((sfErrorP0, sfErrorP1, sfErrorP2, sfErrorP3) => new SfProjectCopyError("/source_09cebf86e7f8f177bfeec3dc", `参考布局第 ${sfErrorP0} 项的格式或数量无效（${sfErrorP1}，${sfErrorP2}，${sfErrorP3} 个点）。`, {p0: sfErrorP0, p1: sfErrorP1, p2: sfErrorP2, p3: sfErrorP3}))(`${(index + 1)}`, `${(String(f?.kind))}`, `${(String(f?.name ?? '').slice(0, 120))}`, `${(f?.points?.length ?? 0)}`)
     const [firstX, firstY] = f.points[0]
     let minX = firstX,
       minY = firstY,
@@ -89,7 +90,7 @@ export function parseAtlasReference(input: unknown): AtlasGeometry {
       maxY = Math.max(maxY, y)
     }
     if (['wood', 'marsh', 'desert'].includes(f.kind)) brushArea += (maxX - minX) * (maxY - minY)
-    if (totalLength > 120000 || brushArea > 16000000) throw Error('参考布局超出绘制预算。')
+    if (totalLength > 120000 || brushArea > 16000000) throw new SfProjectCopyError("/source_49f4393dd6b4fe389a997d51", '参考布局超出绘制预算。')
     return {
       kind: f.kind,
       name: f.name,
@@ -98,7 +99,7 @@ export function parseAtlasReference(input: unknown): AtlasGeometry {
     }
   })
   if (!features.some((f) => f.kind === 'land' || f.kind === 'realm'))
-    throw Error('参考布局缺少陆地或空间分区轮廓。')
+    throw new SfProjectCopyError("/source_d5f789c42f7f0a97ce2c6908", '参考布局缺少陆地或空间分区轮廓。')
   return { version: 1, ...(doc.cellCoast === true ? { cellCoast: true as const } : {}), width: doc.width, height: doc.height, features }
 }
 

@@ -1,3 +1,8 @@
+import { getProjectCopy as getRemainingCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as RemainingCopyText } from "../../i18n/project-copy-value"
+import { useProjectMessageState as useRemainingMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {
   useCallback,
   useEffect,
@@ -134,11 +139,11 @@ const NAVIGATION: ReadonlyArray<{
   label: string
   icon: LucideIcon
 }> = [
-  { key: 'scene', label: '场景', icon: ScrollText },
-  { key: 'map', label: '地图', icon: Map },
-  { key: 'quests', label: '任务', icon: ListTodo },
-  { key: 'character', label: '角色', icon: UserRound },
-  { key: 'more', label: '更多', icon: CircleEllipsis },
+  { key: 'scene', get label() { return getRemainingCopy().text("/source_f7031b9aa0db417bd1e4073d") }, icon: ScrollText },
+  { key: 'map', get label() { return getRemainingCopy().text("/source_41ab2e0ecbec6674679cf06c") }, icon: Map },
+  { key: 'quests', get label() { return getRemainingCopy().text("/source_f63fecd6a525b4704b917704") }, icon: ListTodo },
+  { key: 'character', get label() { return getRemainingCopy().text("/source_acae74bd42b4e88a0af84292") }, icon: UserRound },
+  { key: 'more', get label() { return getRemainingCopy().text("/source_38844b135cf70dfce3b4fa55") }, icon: CircleEllipsis },
 ]
 
 const VIEW_UI_KEYS: Record<TextOpenWorldGameViewKey, string> = {
@@ -222,6 +227,8 @@ function NavigationButtons(props: {
 }
 
 export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProps) {
+  const sfProjectCopy = useSfProjectCopy()
+
   const [activeView, setActiveView] = useState<TextOpenWorldGameViewKey>('scene')
   const [contextOpen, setContextOpen] = useState(false)
   const [contextDrawerMode, setContextDrawerMode] = useState(() => (
@@ -230,7 +237,7 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
   const [online, setOnline] = useState(() => (
     typeof navigator === 'undefined' || navigator.onLine !== false
   ))
-  const [operationAnnouncement, setOperationAnnouncement] = useState('')
+  const [operationAnnouncement, setOperationAnnouncement] = useRemainingMessageState('')
   const mainRef = useRef<HTMLElement>(null)
   const shellRef = useRef<HTMLElement>(null)
   const contextTriggerRef = useRef<HTMLButtonElement>(null)
@@ -311,9 +318,9 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
   useEffect(() => {
     const wasBusy = previousBusy.current
     previousBusy.current = Boolean(props.busy)
-    if (props.busy) setOperationAnnouncement('正在核对并结算游戏操作。')
-    else if (wasBusy) setOperationAnnouncement(issue ? '操作已经停止，请查看恢复提示。' : '操作已经完成，当前状态已保存。')
-  }, [issue, props.busy])
+    if (props.busy) setOperationAnnouncement(new RemainingCopyText("/source_8a0d9b394c0ef0e9740d834c", '正在核对并结算游戏操作。'))
+    else if (wasBusy) setOperationAnnouncement(issue ? new RemainingCopyText("/source_265836d090150f60bf75abef", '操作已经停止，请查看恢复提示。') : new RemainingCopyText("/source_aca32232d628fdf04b4d009a", '操作已经完成，当前状态已保存。'))
+  }, [issue, props.busy, setOperationAnnouncement])
 
   useEffect(() => {
     if (previousSessionKey.current === props.sessionKey) return
@@ -406,7 +413,7 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
       href={`#${mainId}`}
       className="open-world-game-skip-link"
       onClick={() => queueMicrotask(() => mainRef.current?.focus())}
-    >跳到游戏主要内容</a>
+    ><SfProjectMessage id="/source_e6dce654d88d90c956f601c9" /></a>
     <div
       className="open-world-game-live-announcement"
       role="status"
@@ -420,9 +427,9 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
       inert={backgroundInert}
       aria-hidden={backgroundInert || undefined}
     >
-      <button type="button" className="open-world-game-exit" aria-label="退出游戏" onClick={props.onExit}>
+      <button type="button" className="open-world-game-exit" aria-label={sfProjectCopy.text("/source_dbc0fe120d31d61a6823b1d8")} onClick={props.onExit}>
         <ArrowLeft aria-hidden="true" />
-        <span>退出游戏</span>
+        <span><SfProjectMessage id="/source_dbc0fe120d31d61a6823b1d8" /></span>
       </button>
       <div className="open-world-game-heading">
         <small data-testid="text-open-world-runtime-source">{props.sourceLabel}</small>
@@ -438,21 +445,21 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
           containerRef={shellRef}
           onSelectView={selectView}
         />}
-        <button type="button" aria-label="返回当前场景" onClick={() => selectView('scene')}>
+        <button type="button" aria-label={sfProjectCopy.text("/source_f8b38cea80ac026469408b92")} onClick={() => selectView('scene')}>
           <ChevronLeft aria-hidden="true" />
-          <span>返回场景</span>
+          <span><SfProjectMessage id="/source_12b769ed7538078c23b907b7" /></span>
         </button>
         <button
           ref={contextTriggerRef}
           type="button"
           className="open-world-game-context-trigger"
-          aria-label="打开当前位置上下文"
+          aria-label={sfProjectCopy.text("/source_ca0bcd980ddb7961f45fbd0d")}
           aria-controls="text-open-world-context"
           aria-expanded={contextOpen}
           onClick={() => contextDrawerMode && setContextOpen(true)}
         >
           <PanelRightOpen aria-hidden="true" />
-          <span>上下文</span>
+          <span><SfProjectMessage2 id="/source_9efbd58779b946f10ab03521" /></span>
         </button>
       </div>
     </header>
@@ -464,7 +471,7 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
         inert={backgroundInert}
         aria-hidden={backgroundInert || undefined}
       >
-        <nav aria-label="开放世界主导航">
+        <nav aria-label={sfProjectCopy.text("/source_f8d0594cb9039655a7936370")}>
           <NavigationButtons activeView={activeView} mainId={mainId} onSelect={selectView} />
         </nav>
         {props.navigationSupplement && <div className="open-world-game-navigation-supplement">{props.navigationSupplement}</div>}
@@ -486,14 +493,14 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
           data-testid="text-open-world-offline-status"
         >
           <WifiOff aria-hidden="true" />
-          <span><strong>离线确定性模式</strong>核心玩法与本地存档可继续；需要网络或模型的可选表现暂不可用。</span>
+          <span><SfProjectMessage id="/source_b453f0b912383f9b0fa084c0" params={{p0: (<strong><SfProjectMessage id="/source_efb5d2065235065542e13dc5" /></strong>)}} /></span>
         </section>}
         {issue && <TextOpenWorldPlayerStateNotice
           issue={issue}
           compact
-          primaryLabel={issue.code === 'TOW-PLAYER-UNKNOWN-RESULT' ? '核对并恢复' : '重新核对当前存档'}
+          primaryLabel={issue.code === 'TOW-PLAYER-UNKNOWN-RESULT' ? getRemainingCopy().text("/source_3c85cb5c47216f3800038658") : getRemainingCopy().text("/source_e49d3410468af7f348310093")}
           onPrimary={issue.retryAllowed ? props.onRecover : undefined}
-          secondaryLabel="返回游戏库"
+          secondaryLabel={sfProjectCopy.text("/source_596a53ed74d56c17902b752a")}
           onSecondary={blocked ? props.onExit : undefined}
         />}
         {props.resultSupplement}
@@ -517,7 +524,7 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
       {contextModalOpen && <button
         type="button"
         className="open-world-game-context-backdrop"
-        aria-label="关闭当前位置上下文"
+        aria-label={sfProjectCopy.text("/source_74dfd1819358fea8daf879da")}
         tabIndex={-1}
         onClick={() => closeContext()}
       />}
@@ -528,13 +535,13 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
         data-testid="text-open-world-context-rail"
         role={contextModalOpen ? 'dialog' : undefined}
         aria-modal={contextModalOpen || undefined}
-        aria-label="当前位置上下文"
+        aria-label={sfProjectCopy.text("/source_45e5ebf0ca81e0e7fce130c6")}
         inert={overlayOpen}
         aria-hidden={overlayOpen || undefined}
       >
         <header className="open-world-game-context-drawer-header">
-          <div><small>CONTEXT</small><strong>当前位置上下文</strong></div>
-          <button ref={contextCloseRef} type="button" aria-label="关闭当前位置上下文" onClick={() => closeContext()}>
+          <div><small><SfProjectMessage id="/source_a8bf80b5ebf39d4f55a2a7e0" /></small><strong><SfProjectMessage id="/source_45e5ebf0ca81e0e7fce130c6" /></strong></div>
+          <button ref={contextCloseRef} type="button" aria-label={sfProjectCopy.text("/source_74dfd1819358fea8daf879da")} onClick={() => closeContext()}>
             <X aria-hidden="true" />
           </button>
         </header>
@@ -555,7 +562,7 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
     <nav
       className="open-world-game-mobile-navigation"
       data-testid="text-open-world-mobile-navigation"
-      aria-label="开放世界移动导航"
+      aria-label={sfProjectCopy.text("/source_bc023a3c0863528ea11b086a")}
       inert={backgroundInert}
       aria-hidden={backgroundInert || undefined}
     >

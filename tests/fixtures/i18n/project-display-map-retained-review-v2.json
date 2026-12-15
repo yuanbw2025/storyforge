@@ -1,0 +1,23 @@
+{
+  "schema": "storyforge.i18n.binding-retained-review.v1",
+  "baseCommit": "d31962e57",
+  "scope": "Only unchanged exact literal hash/count witnesses in transformed JSX files; no whole-file exemptions.",
+  "entries": [
+    {
+      "file": "src/pages/WorkshopPage.tsx",
+      "beforeSha256": "959c0272c67dd220e213b307f3209de283924d37d71fac842c27c8d16d0b87e2",
+      "afterSha256": "384f1efad74808f65f1e2ed5e3ccb4552af2e1934cd689de58c74c75c25bbe54",
+      "literalHash": "0ca3eacec5fdfb783bb0b6b9830658e191e0d98ca1bc774de86d0af812324a8d",
+      "count": 2,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/pages/WorkshopPage.tsx",
+      "beforeSha256": "959c0272c67dd220e213b307f3209de283924d37d71fac842c27c8d16d0b87e2",
+      "afterSha256": "384f1efad74808f65f1e2ed5e3ccb4552af2e1934cd689de58c74c75c25bbe54",
+      "literalHash": "33a77419dd8c3bc13f42b2d67ebe5ea17ae264005529190ccf94ec80a45d4f72",
+      "count": 1,
+      "category": "machine-contract"
+    }
+  ]
+}

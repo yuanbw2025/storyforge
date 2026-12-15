@@ -1,10 +1,15 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText } from '../../i18n/product-production'
 import {canonicalStringify, hashCanonicalValue} from '../agent/run/hash'
 import {sha256Text} from '../ai/chapter-memory/text-normalization'
 import {parseChatSituationCandidatesV1, validateChatNarrativeProductionSourceV1, type ChatNarrativeProductionSourceV1} from './narrative-production'
 
 export const CHAT_OPENING_REPAIR_GATE_V1 = 'chat.opening-targeted-repair.v1'
-export const CHAT_OPENING_REPAIR_PROMPT_V1 = `
-若 product-production.repair-feedback 含 automaticOpeningRepair，本次是同一候选的唯一一次定向修复。读取 previous.evidence 中的原始响应和具体错误；只改 repairs 指定的字段为 expectedValue，并在末尾补齐 missingOptions 个不同开场。已有候选的身份、顺序、剧情、目标、知情范围和其他字段必须完整保留。不能删掉来源引用、改成私域事实、扩大知情范围或重新创作已有开场来绕过错误。仍输出完整的原候选 JSON；修复后还须通过完整校验、独立开场审查和作者选择。没有该修复包时正常生成开场。`
+export function chatOpeningRepairPromptV1(locale: LangCode = 'zh-CN'): string {
+  return productProductionText(locale, 'chatOpeningInstruction10')
+}
+export const CHAT_OPENING_REPAIR_PROMPT_V1 = chatOpeningRepairPromptV1()
 
 type ObjectValue = Record<string, unknown>
 function object(value: unknown): value is ObjectValue {
@@ -89,18 +94,18 @@ export async function validateChatOpeningRepairV1(input: {
 }): Promise<void> {
   const expected = await planChatOpeningRepairV1(input.raw, input.source, input.repair.error)
   if (!expected || canonicalStringify(expected) !== canonicalStringify(input.repair)) {
-    throw new Error('[chat-opening-repair] 原候选、冻结来源或修复范围不一致')
+    throw new SfProjectCopyError("/source_7ada15ccf83c1af585a597e4", '[chat-opening-repair] 原候选、冻结来源或修复范围不一致')
   }
   const candidate = input.candidate
   if (!object(candidate) || !Array.isArray(candidate.options)
     || candidate.options.length !== expected.originalOptionCount + expected.missingOptions) {
-    throw new Error('[chat-opening-repair] 修复必须保留原开场并补齐指定数量')
+    throw new SfProjectCopyError("/source_2066e74c14239588f68a6968", '[chat-opening-repair] 修复必须保留原开场并补齐指定数量')
   }
   const original = JSON.parse(input.raw) as ObjectValue
   applyExpectedFields(original, expected.repairs)
   const retained = {...candidate, options: candidate.options.slice(0, expected.originalOptionCount)}
   if (canonicalStringify(retained) !== canonicalStringify(original)) {
-    throw new Error('[chat-opening-repair] 修改了错误路径之外的原候选内容')
+    throw new SfProjectCopyError("/source_4c423e6783214c1c4ca3b553", '[chat-opening-repair] 修改了错误路径之外的原候选内容')
   }
   parseChatSituationCandidatesV1(candidate, input.source)
 }

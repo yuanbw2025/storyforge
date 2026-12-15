@@ -1,3 +1,7 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText } from '../../i18n/product-production'
 import type {ChatNarrativeProductionSourceV1, ChatSituationCandidatesV1} from './narrative-production'
 import {chatOpeningKeyedReviewPromptV1, chatOpeningKeyedReviewSchemaV1, parseChatOpeningKeyedReviewV1} from './opening-review-keyed'
 import {buildChatOpeningReviewReferencesV1} from './opening-review-references'
@@ -6,9 +10,9 @@ import {parseChatOpeningDevelopmentV3} from './opening-development'
 
 export const CHAT_OPENING_REVIEW_PROOF_PRODUCER_V1 = 'chat-opening-review-v13'
 const proofChecks = {'viable-agency': 'agency', 'open-development': 'development'} as const
-function fail(message: string): never {throw new Error(`[chat-opening-proof-citation] ${message}`)}
+function fail(message: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_96f3d4115cd894d1a4e6fbd0", `[chat-opening-proof-citation] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))}
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('需要完整对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new SfProjectCopyText("/source_fa2c90109c3f8dc7fa4dc54b",'需要完整对象'))
   return value as Record<string, unknown>
 }
 const object = (properties: Record<string, unknown>) => ({type: 'object', properties, required: Object.keys(properties), additionalProperties: false})
@@ -69,12 +73,9 @@ export function chatOpeningProofReviewSchemaV1(source: ChatNarrativeProductionSo
   return {...schema, name: 'chat_opening_review_proof_citations_v1'}
 }
 
-export function chatOpeningProofReviewPromptV1(): string {
-  const semantics = chatOpeningKeyedReviewPromptV1().split('\n输出 options 对象')[0]
-  return semantics + `\n本版输出 options 对象，以各候选原 optionKey 为键；值包含 agency、development、checks，两个证明的字段及含义见上文。checks 以五项检查名为键，值包含布尔 passed、具体 reason 和 evidence；不得另填 optionKey/check/hash/version。
-seed-purpose、role-motivation、knowledge-and-player-boundaries 的 evidence 为 [{"refId":"目录编号"}]，选一至四条实际依据，只能引用共同来源或本候选。完整原文在 artifacts；references 的 pointer/start/end 定位 UTF-16 原文摘录，目录不提供判断或新增事实。
-viable-agency.evidence 可选 {"proof":"agency"}，open-development.evidence 可选 {"proof":"development"}，明确引用已填写的证明。系统先验证角色、目标、方向、知情及发展关系，再定位对应方向和各 basisFact 的首个有内容的有界原文摘录；不修正证明、不改变结论。basisFactKeys 须属于该方向的 evidenceFactKeys 且该角色已知，其它相关背景不能冒充已声明依据。
-证明为 null 时，相应检查不通过，evidence 必须用 {"refs":[{"refId":"支持拒绝的原文编号"}]}。也可明确用 refs 引用非 null 证明，但须覆盖方向及全部依据事实；漏项不补齐。两种形状不可混用。不可为结构合规改判、补背景或改来源。原生 Schema 只约束格式；普通 JSON 传输同样遵守上述完整字段。只返回完整 JSON，无围栏、解释或额外字段。`
+export function chatOpeningProofReviewPromptV1(locale: LangCode = 'zh-CN'): string {
+  const semantics = chatOpeningKeyedReviewPromptV1(locale).split(productProductionText(locale, 'chatAdvancedInstruction27'))[0]
+  return semantics + productProductionText(locale, 'chatAdvancedInstruction28')
 }
 
 /** Explicit proof citation is an identity reference, never automatic repair of
@@ -87,14 +88,14 @@ export function parseChatOpeningProofReviewV1(value: unknown, source: ChatNarrat
     for (const [checkKey, proofKey] of Object.entries(proofChecks)) {
       const check = record(checks[checkKey]), evidence = record(check.evidence)
       if (Object.keys(evidence).join(',') === 'refs') {check.evidence = evidence.refs; continue}
-      if (Object.keys(evidence).join(',') !== 'proof' || evidence.proof !== proofKey) fail('必须明确引用本项证明或原文目录，不能补齐缺失证据')
+      if (Object.keys(evidence).join(',') !== 'proof' || evidence.proof !== proofKey) fail(new SfProjectCopyText("/source_7fb373899295ba3f01842d4b",'必须明确引用本项证明或原文目录，不能补齐缺失证据'))
       const agency = parseChatOpeningAgencyV2(option.agency, candidate)
       const proof = proofKey === 'agency' ? agency : parseChatOpeningDevelopmentV3(option.development, candidate, agency)
       const pointers = [`/situation/possibilities/${proof.possibilityIndex}/text`,
         ...proof.basisFactKeys.map(key => `/situation/facts/${candidate.situation.facts.findIndex(fact => fact.factKey === key)}/text`)]
       check.evidence = pointers.map(pointer => {
         const reference = references.find(ref => ref.optionKey === candidate.optionKey && ref.pointer === pointer)
-        if (!reference) fail('证明未绑定已交付的完整原文目录')
+        if (!reference) fail(new SfProjectCopyText("/source_0311c3417433c4bde02189ba",'证明未绑定已交付的完整原文目录'))
         return {refId: reference.refId}
       })
     }

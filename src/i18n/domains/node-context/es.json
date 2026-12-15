@@ -1,0 +1,16 @@
+{
+  "heading": "[{label} | peso {weight}]\n",
+  "entryLabel": "{source} / {title}",
+  "traceMissing": "{key} (el registro de origen o el campo ya no existe)",
+  "traceDisabled": "{label} (fuente desactivada en la biblioteca)",
+  "traceBudget": "{label} (presupuesto de contexto del nodo agotado)",
+  "traceIncluded": "{label} ({tokens} tokens, peso {weight})",
+  "traceTrimmed": "{label} (límite de tokens del campo)",
+  "errorAnnotationMode": "El estado del destino de la anotación solo se puede leer en el modo de lectura exacta de las fuentes originales.",
+  "errorAnnotationSelection": "El destino de la anotación debe estar incluido en las fuentes originales seleccionadas.",
+  "errorInvalid": "El registro de idioma del contexto del nodo no es válido. Inicia explícitamente una nueva ejecución.",
+  "errorChanged": "Los recursos de idioma del contexto de esta ejecución han cambiado. Inicia explícitamente una nueva ejecución.",
+  "sourceMissing": "Las fuentes vinculadas ya no existen: {sources}",
+  "errorPresentation": "El campo localizado no coincide con su fuente original. Se ha detenido la lectura.",
+  "truncationMarker": "\n… (Este campo de origen se ha truncado para ajustarse al presupuesto.)"
+}

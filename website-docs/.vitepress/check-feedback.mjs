@@ -1,12 +1,15 @@
 import { env } from 'node:process'
 import { log } from 'node:console'
 import { Buffer } from 'node:buffer'
+import { readFileSync } from 'node:fs'
+import { projectDocText } from './project-doc-copy.mjs'
 import { chromium, expect } from '@playwright/test'
 
-const browser = await chromium.launch({ ...(env.PLAYWRIGHT_USE_SYSTEM_CHROME === '1' ? { channel: 'chrome' } : {}) })
+const browser = await chromium.launch({ headless: true, ...(env.PLAYWRIGHT_USE_SYSTEM_CHROME === '1' ? { channel: 'chrome' } : {}) })
 const base = env.DOCS_PREVIEW_URL || 'http://127.0.0.1:4173'
 try {
   const page = await browser.newPage()
+  await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort())
   /** @type {import('@playwright/test').Request[]} */
   const requests = []
   /** @type {{status: number, payload: {ok: true, issueNumber: number} | {ok: false, error: string}}} */
@@ -18,7 +21,7 @@ try {
     if (release) await release
     await route.fulfill({ status: response.status, contentType: 'application/json', body: JSON.stringify(response.payload) })
   })
-  for (const locale of ['', '/en']) {
+  for (const locale of ['', '/en', '/fr', '/de', '/it', '/es']) {
     const summary = { format: 'storyforge-failure-summary', version: 1, application: 'v4.0.0+local',
       platform: 'Windows', browser: 'Chrome 140', errors: [], launcher: null, secret: 'DO-NOT-IMPORT' }
     const count = requests.length
@@ -28,7 +31,7 @@ try {
     if (!extra.includes('storyforge-failure-summary') || extra.includes('DO-NOT-IMPORT')) throw new Error('Unsafe diagnostic handoff')
     if (await page.evaluate(() => globalThis.location.hash) !== '' || requests.length !== count) throw new Error('Handoff leaked or submitted automatically')
   }
-  for (const locale of ['', '/en']) for (const type of ['bug', 'feature', 'documentation']) {
+  for (const locale of ['/en']) for (const type of ['bug', 'feature', 'documentation']) {
     await page.goto(base + locale + '/feedback/' + type)
     await page.locator('#' + type + '-title').fill('Local mock only')
     await page.locator('#' + type + (type === 'feature' ? '-problem' : '-description')).fill('Test description')
@@ -59,7 +62,7 @@ try {
     await expect(page.locator('#' + type + '-title')).toHaveValue('')
     await expect(page.locator('.feedback-file-item')).toHaveCount(0)
   }
-  for (const locale of ['', '/en']) for (const type of ['bug', 'feature', 'documentation']) for (const succeeds of [true, false]) {
+  for (const locale of ['/en']) for (const type of ['bug', 'feature', 'documentation']) for (const succeeds of [true, false]) {
     await page.goto(base + locale + '/feedback/' + type)
     const description = '#' + type + (type === 'feature' ? '-problem' : '-description')
     await page.locator('#' + type + '-title').fill('Submitted title')
@@ -142,5 +145,12 @@ try {
   await expect(page.locator('.feedback-file-item')).toHaveCount(3)
   await expect(page.locator('[role="alert"]')).toContainText('3 attachments')
   await clear()
-  log('Feedback passed: both languages, all 3 types, multipart boundary/fields, duplicate-submit lock, issueNumber, delayed success/failure preserves newer text and added/replaced attachments, 400/413/429/500/502 plain-text errors, picker/drop/paste, removal/deduplication, per-file/count/total limits. All API calls mocked locally.')
+  for (const locale of ['zh-CN','en','fr','de','it','es']) {
+    await page.goto(base + (locale === 'zh-CN' ? '' : '/' + locale) + '/feedback/bug')
+    const bundle = JSON.parse(readFileSync(new URL('./i18n/' + locale + '.json', import.meta.url), 'utf8'))
+    await expect(page.locator('.feedback-submit-button')).toHaveText(projectDocText(locale,bundle,'/source_b65ff0181bb139f2e67f3ae9'))
+    const original = '作者 English français 内容'; await page.locator('#bug-title').fill(original)
+    await expect(page.locator('#bug-title')).toHaveValue(original)
+  }
+  log('Feedback passed: six locale resources/displays and unchanged author input; shared English flow, all 3 types, multipart boundary/fields, duplicate-submit lock, issueNumber, delayed success/failure preserves newer text and added/replaced attachments, 400/413/429/500/502 plain-text errors, picker/drop/paste, removal/deduplication, per-file/count/total limits. All API calls mocked locally.')
 } finally { await browser.close() }

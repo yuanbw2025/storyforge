@@ -92,7 +92,7 @@ describe('R-TTRPGOPEN2 scoped rule selection and explicit preparation', () => {
     expect(host.querySelector('[data-testid="ttrpg-open-rule-candidate"]')).not.toBeNull(); expect(saved).not.toHaveBeenCalled()
     const row = record(10, '规则'); library.save.mockResolvedValueOnce(row)
     await act(async () => button('确认并使用这份规则').click())
-    expect(library.save).toHaveBeenLastCalledWith({ scope, rulePack: createStoryForgeOpenRulePackV2(), status: 'validated', immutable: true })
+    expect(library.save).toHaveBeenLastCalledWith({ scope, rulePack: createStoryForgeOpenRulePackV2('zh-CN'), status: 'validated', immutable: true })
     expect(saved).toHaveBeenCalledWith(row); expect(host.querySelector('[data-testid="ttrpg-open-rule-candidate"]')).toBeNull()
   })
   it('preparing the built-in invalidates an earlier pending file without overwriting the visible candidate', async () => {

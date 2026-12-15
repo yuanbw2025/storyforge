@@ -1,4 +1,8 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assembleContext } from '../registry/assemble-context'
+import Dexie from 'dexie'
+import { assertCurrentNodeContextLanguageV1, prepareNodeContextLocaleV1 } from '../../i18n/node-context'
+import { parseNodeContextLanguageV1, type NodeContextLanguageV1 } from '../../i18n/node-context-source'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 import { buildRagLibrary, makeRagEntryKey } from '../retrieval/rag-library'
 import { createRagSelectionTrace, type RagLibraryEntry } from '../types/rag-library'
@@ -21,6 +25,7 @@ import { readFactNodeSource, readOrganizationNodeSource, type AuthoringCanonical
  * module never becomes a second content authority.
  */
 export interface AuthoringSourceEvidenceV1 {
+  contextLanguage?: NodeContextLanguageV1
   included: string[]
   omitted: string[]
   trimmed: string[]
@@ -74,7 +79,7 @@ export function assertAuthoringCanonReceipt(receipt: NonNullable<AuthoringCandid
       || !hash(record.hash) || !Array.isArray(record.fields) || !record.fields.length
       || record.fields.some(field => !allowed.has(field)) || new Set(record.fields).size !== record.fields.length)
     || new Set(receipt.records.map(record => record.documentId)).size !== receipt.records.length) {
-    throw new Error('节点正式采纳回执无效。')
+    throw new SfProjectCopyError("/source_f06f407ea79f5ec032229844", '节点正式采纳回执无效。')
   }
 }
 
@@ -170,7 +175,7 @@ async function resolveChapterScope(node: AuthoringNodeInstance, scope: Workspace
     return (chapterId == null ? chapter.title === title : chapter.id === chapterId && outline?.id != null)
       && (outline?.worldGroupId ?? null) === worldGroupId
   })
-  if (chapterId != null && !match) throw new Error('原节点来源章节已删除或不属于本次作品。')
+  if (chapterId != null && !match) throw new SfProjectCopyError("/source_3da72f08b3d5158b5e00a90f", '原节点来源章节已删除或不属于本次作品。')
   return match?.id == null ? undefined : match
 }
 
@@ -184,7 +189,19 @@ export async function readAuthoringCanonBinding(input: {
   /** Existing domain.chapterId, never a second persisted record reference. */
   chapterId?: number
   canonicalContext?: AuthoringCanonicalChapterContext
+  contextLanguage?: NodeContextLanguageV1
 }): Promise<AuthoringBindingRead> {
+  const language = input.contextLanguage === undefined ? undefined : parseNodeContextLanguageV1(input.contextLanguage)
+  if (language) {
+    input = { ...input, node: structuredClone(input.node), scope: input.scope && { ...input.scope }, contextLanguage: language }
+    if (!Dexie.currentTransaction) await prepareNodeContextLocaleV1(language.locale)
+    assertCurrentNodeContextLanguageV1(language)
+  }
+  input = { ...input, scope: input.scope && { ...input.scope }, ...(language ? { contextLanguage: language } : {}) }
+  const finish = (result: AuthoringBindingRead): AuthoringBindingRead => {
+    if (language) assertCurrentNodeContextLanguageV1(language)
+    return language ? { ...result, contextLanguage: { ...language } } : result
+  }
   const scope = input.scope ?? await resolveScopeLike(input.projectId)
   const canonical = input.canonicalContext
   if (canonical) {
@@ -198,7 +215,7 @@ export async function readAuthoringCanonBinding(input: {
       || typeof canonical.provider !== 'string' || !canonical.provider
       || typeof canonical.model !== 'string' || !canonical.model
       || !Number.isSafeInteger(input.chapterId) || input.chapterId! <= 0) {
-      throw new Error('节点缺少可核验的原来源指纹参数；请明确开始新一轮。')
+      throw new SfProjectCopyError("/source_52bd965ac17ba42543154991", '节点缺少可核验的原来源指纹参数；请明确开始新一轮。')
     }
   }
   const exactKeys = canonical ? [] : exactEntryKeysFor(input.node)
@@ -209,6 +226,7 @@ export async function readAuthoringCanonBinding(input: {
     const missing = exactKeys.filter(key => !byKey.has(key))
     const trace = createRagSelectionTrace()
     const assembled = await assembleContext({
+      ...(language ? { locale: language.locale } : {}),
       projectId: input.projectId,
       scope,
       worldGroupId: input.worldGroupId,
@@ -217,32 +235,35 @@ export async function readAuthoringCanonBinding(input: {
       ragSelectionTrace: trace,
       inputBudgetTokens: input.contextBudget,
     })
-    return {
+    return finish({
       content: assembled.text,
-      sourceHash: fingerprintEntries(entries, exactKeys),
+      sourceHash: language && language.locale !== 'zh-CN'
+        ? hashAuthoringText(`${fingerprintEntries(entries, exactKeys)}:${assembled.text}`) : fingerprintEntries(entries, exactKeys),
       sourceKeys: ['ragSelection'],
       included: trace.included,
       omitted: [...trace.omitted, ...missing],
       trimmed: trace.trimmed,
       missing,
-    }
+    })
   }
 
   const chapter = await resolveChapterScope(input.node, scope, input.worldGroupId, canonical ? input.chapterId : undefined)
   if (canonical && chapter) {
-    const sourceInput = { projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonical }
+    const sourceInput = { projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonical,
+      ...(language ? { contextLanguage: language } : {}) }
     const { assembled, sourceHash } = input.node.templateId === 'chapter.organize'
       ? await readOrganizationNodeSource(sourceInput) : await readFactNodeSource(sourceInput)
-    return { content: assembled.text, sourceHash, sourceKeys, included: assembled.included, omitted: assembled.omitted,
-      trimmed: assembled.trimmed, missing: [] }
+    return finish({ content: assembled.text, sourceHash, sourceKeys, included: assembled.included, omitted: assembled.omitted,
+      trimmed: assembled.trimmed, missing: [] })
   }
   const assembled = await assembleContext({
+    ...(language ? { locale: language.locale } : {}),
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId,
     chapterId: chapter?.id, outlineNodeId: chapter?.outlineNodeId,
     sourceKeys: sourceKeys.length ? sourceKeys : undefined,
     inputBudgetTokens: input.contextBudget,
   })
-  return {
+  return finish({
     content: assembled.text,
     sourceHash: hashAuthoringText(`${sourceKeys.join(',')}:${assembled.text}`),
     sourceKeys,
@@ -250,7 +271,7 @@ export async function readAuthoringCanonBinding(input: {
     omitted: assembled.omitted,
     trimmed: assembled.trimmed,
     missing: [],
-  }
+  })
 }
 
 /**

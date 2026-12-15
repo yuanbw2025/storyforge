@@ -1,3 +1,5 @@
+import { EditorUiErrorV1 } from '../../i18n/editor-ui'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Chapter } from '../types'
 import { db } from '../db/schema'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
@@ -74,7 +76,7 @@ export async function planFindReplaceChangesV1(
     if (!result.count) continue
     const chapter = await readChapter(target.id)
     if (!chapter || chapter.content !== target.content) {
-      throw new Error('正文已变化，请刷新查找结果后重试。')
+      throw new SfProjectCopyError("/source_f590da1ef20d34f834dc4599", '正文已变化，请刷新查找结果后重试。')
     }
     changes.push({ target: 'chapters', id: target.id, label: target.title,
       before: { content: chapter.content, wordCount: chapter.wordCount },
@@ -91,7 +93,7 @@ export async function executeFindReplace(args: ExecuteReplaceArgs): Promise<Exec
     const chapter = await db.chapters.get(id)
     return chapter && await assertRecordInScope(scope, 'chapters', chapter) ? chapter : undefined
   })
-  if (!changes.length) throw new Error('没有可替换的命中')
+  if (!changes.length) throw new EditorUiErrorV1('FindReplacePanel_68a0270e')
   const receipt = await commitAuthorTextChangesV1({ scope, worldGroupId: null, changes,
     createSnapshot: args.createSnapshot, label: args.label })
   const undoPatch: FindReplaceUndoPatch = { label: `${args.label} · 快照 #${receipt.snapshotId}`, receipt,

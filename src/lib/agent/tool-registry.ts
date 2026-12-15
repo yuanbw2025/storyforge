@@ -1,3 +1,7 @@
+import { formatProjectCopyText as formatSfReadOnlyText } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { agentProtocolFailureTextV1 } from '../../i18n/agent-protocol-failure'
 import { db } from '../db/schema'
 import { parseInspirationFragments } from '../inspiration/workspace'
 import { assembleContext } from '../registry/assemble-context'
@@ -252,37 +256,37 @@ function failure(spec: ReadToolSpec, error: string): AgentToolResult {
 
 function positiveInteger(value: unknown, name: string): number | undefined {
   if (value == null) return undefined
-  if (!Number.isInteger(value) || Number(value) <= 0) throw new Error(`${name} 必须是正整数`)
+  if (!Number.isInteger(value) || Number(value) <= 0) throw ((sfErrorP06) => new SfProjectCopyError("/source_297411e126a7e0d1e12ac064", `${sfErrorP06} 必须是正整数`, {p0: sfErrorP06}))(`${(name)}`)
   return Number(value)
 }
 
 function validateArgs(spec: ReadToolSpec, raw: Record<string, unknown>): Record<string, unknown> {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('工具参数必须是对象')
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new SfProjectCopyError("/source_5122dc0ab481cadd4627f2c6", '工具参数必须是对象')
   const keys = Object.keys(raw)
   const unknown = keys.filter(key => !spec.argRules.allowed.includes(key))
-  if (unknown.length) throw new Error(`不允许的参数：${unknown.join(', ')}`)
+  if (unknown.length) throw ((sfErrorP05) => new SfProjectCopyError("/source_45e96d4dd2b3681bcae7bc27", `不允许的参数：${sfErrorP05}`, {p0: sfErrorP05}))(`${(unknown.join(', '))}`)
   const missing = (spec.argRules.required ?? []).filter(key => raw[key] == null)
-  if (missing.length) throw new Error(`缺少必填参数：${missing.join(', ')}`)
+  if (missing.length) throw ((sfErrorP04) => new SfProjectCopyError("/source_228a5a49358fa6e0be2c9dd4", `缺少必填参数：${sfErrorP04}`, {p0: sfErrorP04}))(`${(missing.join(', '))}`)
 
   const args = { ...raw }
   for (const key of ['chapterId', 'outlineNodeId', 'characterId', 'planId']) {
     if (key in args) args[key] = positiveInteger(args[key], key)
   }
   if ('query' in args) {
-    if (typeof args.query !== 'string') throw new Error('query 必须是字符串')
+    if (typeof args.query !== 'string') throw new SfProjectCopyError("/source_192e79db96ac7d3a6e8a8dc5", 'query 必须是字符串')
     const query = args.query.trim()
-    if (query.length < 2 || query.length > 100) throw new Error('query 长度必须为 2-100')
+    if (query.length < 2 || query.length > 100) throw new SfProjectCopyError("/source_d4cac4e770cfc0d3cfab6159", 'query 长度必须为 2-100')
     args.query = query
   }
   if ('limit' in args) {
     const limit = positiveInteger(args.limit, 'limit')
-    if (limit != null && limit > 10) throw new Error('limit 不能大于 10')
+    if (limit != null && limit > 10) throw new SfProjectCopyError("/source_da4f0c643b14d90b07200e78", 'limit 不能大于 10')
     args.limit = limit
   }
   if ('kinds' in args) {
     if (!Array.isArray(args.kinds) || args.kinds.some(kind => (
       typeof kind !== 'string' || !AGENT_SEARCH_KINDS.includes(kind as typeof AGENT_SEARCH_KINDS[number])
-    ))) throw new Error('kinds 含有不支持的数据类型')
+    ))) throw new SfProjectCopyError("/source_6cefb7a073e9afdf53620984", 'kinds 含有不支持的数据类型')
   }
   if ('fragmentIds' in args) {
     if (
@@ -290,12 +294,12 @@ function validateArgs(spec: ReadToolSpec, raw: Record<string, unknown>): Record<
       || args.fragmentIds.length === 0
       || args.fragmentIds.length > 24
       || args.fragmentIds.some(id => typeof id !== 'string' || !id.trim() || id.length > 120)
-    ) throw new Error('fragmentIds 必须包含 1-24 个有效碎片 ID')
+    ) throw new SfProjectCopyError("/source_21118888d058ff1f5723f618", 'fragmentIds 必须包含 1-24 个有效碎片 ID')
     args.fragmentIds = [...new Set(args.fragmentIds.map(id => String(id).trim()))]
   }
-  if ('directionIndex' in args && (!['deepen', 'position-defined'].includes(String(args.mode)) || !Number.isInteger(args.directionIndex) || Number(args.directionIndex) < 1 || Number(args.directionIndex) > 4)) throw new Error('方向序号只能用于深化或明确定位，且须为1—4的整数')
+  if ('directionIndex' in args && (!['deepen', 'position-defined'].includes(String(args.mode)) || !Number.isInteger(args.directionIndex) || Number(args.directionIndex) < 1 || Number(args.directionIndex) > 4)) throw new SfProjectCopyError("/source_20ddf8c7b88059645dff0b24", '方向序号只能用于深化或明确定位，且须为1—4的整数')
   if ('mode' in args && !['single', 'multiworld', 'organize', 'compare', 'deepen', 'position-open', 'position-defined'].includes(String(args.mode))) {
-    throw new Error('mode 必须是有效灵感动作')
+    throw new SfProjectCopyError("/source_61a3ad255bc27060cb2bdb4e", 'mode 必须是有效灵感动作')
   }
   return args
 }
@@ -308,18 +312,18 @@ async function resolveScope(
   const projectId = positiveInteger(context.projectId, 'projectId')!
   const workspaceScope = await resolveReadScope({ projectId, scope: context.scope })
   const project = await db.projects.get(projectId)
-  if (!project) throw new Error('项目不存在')
+  if (!project) throw new SfProjectCopyError("/source_b2667460b6a934fa17995ffb", '项目不存在')
   const fragmentIds = args.fragmentIds as string[] | undefined
   const inspirationMode = args.mode as import('../types/inspiration-workspace').InspirationResultMode | undefined
   if (
     inspirationMode && ['single', 'multiworld'].includes(inspirationMode)
     && inspirationMode !== (project.enableMultiWorld ? 'multiworld' : 'single')
-  ) throw new Error('灵感反推模式与当前项目不一致')
+  ) throw new SfProjectCopyError("/source_fafbc3aa257a2a2258059100", '灵感反推模式与当前项目不一致')
   if (fragmentIds) {
     const workspace = (await readOwnedRows<any>(workspaceScope, 'inspirationWorkspaces', { owner: 'work' }))[0]
     const available = new Set(parseInspirationFragments(workspace?.fragments).map(item => item.id))
     if (fragmentIds.some(fragmentId => !available.has(fragmentId))) {
-      throw new Error('灵感碎片不存在或不属于当前项目')
+      throw new SfProjectCopyError("/source_45e0586442ea6d303b30804b", '灵感碎片不存在或不属于当前项目')
     }
   }
 
@@ -329,13 +333,13 @@ async function resolveScope(
     && context.worldGroupId !== undefined
   let worldGroupId = context.worldGroupId
   if (needsWorld && !explicitWorld) {
-    if (project.enableMultiWorld) throw new Error('多世界项目必须先选择世界组')
+    if (project.enableMultiWorld) throw new SfProjectCopyError("/source_51df3b9c03cf0bca1a5bee2d", '多世界项目必须先选择世界组')
     worldGroupId = null
   }
   if (worldGroupId != null) {
     const group = await db.worldGroups.get(worldGroupId)
     if (!await assertRecordInScope(workspaceScope, 'worldGroups', group, { owner: 'world' })) {
-      throw new Error('世界组不属于当前项目或当前 World')
+      throw new SfProjectCopyError("/source_0d2ea4aa7470f4c1d17134db", '世界组不属于当前项目或当前 World')
     }
   }
 
@@ -350,7 +354,7 @@ async function resolveScope(
     let effectiveWorld: number | null = null
     while (node) {
       if (!await assertRecordInScope(workspaceScope, 'outlineNodes', node, { owner: 'work' })) {
-        throw new Error('大纲节点不属于当前作品')
+        throw new SfProjectCopyError("/source_091712c1bdff3fafef2af2ef", '大纲节点不属于当前作品')
       }
       if (node.worldGroupId != null) {
         effectiveWorld = node.worldGroupId
@@ -361,13 +365,13 @@ async function resolveScope(
       node = await db.outlineNodes.get(node.parentId)
     }
     if (needsWorld && effectiveWorld !== (worldGroupId ?? null)) {
-      throw new Error('大纲或章节不属于当前世界作用域')
+      throw new SfProjectCopyError("/source_1f64a61129d4f22b9a122676", '大纲或章节不属于当前世界作用域')
     }
   }
   if (chapterId != null) {
     const chapter = await db.chapters.get(chapterId)
     if (!chapter || !await assertRecordInScope(workspaceScope, 'chapters', chapter, { owner: 'work' })) {
-      throw new Error('章节不属于当前项目或当前作品')
+      throw new SfProjectCopyError("/source_b987a662dc1a6e3a4ccf7d34", '章节不属于当前项目或当前作品')
     }
     chapterOutlineNodeId = chapter.outlineNodeId
     await assertOutlineWorld(chapter.outlineNodeId)
@@ -375,23 +379,23 @@ async function resolveScope(
   if (outlineNodeId != null) {
     const node = await db.outlineNodes.get(outlineNodeId)
     if (!node || !await assertRecordInScope(workspaceScope, 'outlineNodes', node, { owner: 'work' })) {
-      throw new Error('大纲节点不属于当前作品')
+      throw new SfProjectCopyError("/source_091712c1bdff3fafef2af2ef", '大纲节点不属于当前作品')
     }
     await assertOutlineWorld(outlineNodeId)
   }
   if (chapterOutlineNodeId != null && outlineNodeId != null && chapterOutlineNodeId !== outlineNodeId) {
-    throw new Error('章节与大纲节点边界不一致')
+    throw new SfProjectCopyError("/source_7f79520916c05a494ae1f432", '章节与大纲节点边界不一致')
   }
   if (characterId != null) {
     const character = await db.characters.get(characterId)
     if (!character || !await assertRecordInScope(workspaceScope, 'characters', character, { owner: 'world' })) {
-      throw new Error('角色不属于当前 World')
+      throw new SfProjectCopyError("/source_4591a9c30d43bdba3e0b92e9", '角色不属于当前 World')
     }
     if (
       needsWorld
       && !character.isCrossWorld
       && (character.homeWorldGroupId ?? null) !== (worldGroupId ?? null)
-    ) throw new Error('角色不属于当前世界作用域')
+    ) throw new SfProjectCopyError("/source_f0ec0b7164870f3d47a6a5b8", '角色不属于当前世界作用域')
   }
   if (characterDrivenPlanId != null) {
     const plan = await db.characterDrivenPlans.get(characterDrivenPlanId)
@@ -400,7 +404,7 @@ async function resolveScope(
       'characterDrivenPlans',
       plan,
       { owner: 'work' },
-    )) throw new Error('角色驱动方案不存在或不属于当前作品')
+    )) throw new SfProjectCopyError("/source_d5df89f250670a33c11f16d1", '角色驱动方案不存在或不属于当前作品')
   }
 
   return {
@@ -426,6 +430,7 @@ async function resolveScope(
     ),
     sourceBudgetScale: context.contextPolicy?.sourceBudgetScale,
     sourceTransformer: context.sourceTransformer,
+    ...(context.locale === undefined ? {} : { locale: context.locale }),
   }
 }
 
@@ -434,12 +439,15 @@ async function executeReadTool(
   context: AgentToolExecutionContext,
   rawArgs: Record<string, unknown>,
 ): Promise<AgentToolResult> {
+  const locale = context.locale
+  context = { ...context }
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   try {
     const args = validateArgs(spec, rawArgs)
     const assembled = await assembleContext(await resolveScope(spec, context, args))
     return {
       ok: true,
-      content: assembled.text || '当前作用域内没有可用数据。',
+      content: assembled.text || formatSfReadOnlyText(locale, "/source_2135b821b6ae69723ba974ef", '当前作用域内没有可用数据。'),
       meta: {
         toolName: spec.name,
         sourceKeys: spec.sourceKeys,
@@ -454,14 +462,14 @@ async function executeReadTool(
       },
     }
   } catch (error) {
-    return failure(spec, error instanceof Error ? error.message : '工具执行失败')
+    return failure(spec, agentProtocolFailureTextV1(locale, error, error instanceof Error ? error.message : formatSfReadOnlyText(locale, "/source_bd8394d9a293ccb2b7900d09", '工具执行失败')))
   }
 }
 
 const REGISTERED_SOURCE_READ_TOOLS: readonly AgentToolDefinition[] = READ_TOOL_SPECS.map(spec => {
   for (const sourceKey of spec.sourceKeys) {
     if (!CONTEXT_SOURCE_BY_KEY.has(sourceKey)) {
-      throw new Error(`Agent 工具 ${spec.name} 引用了未注册上下文源：${sourceKey}`)
+      throw ((sfErrorP03, sfErrorP12) => new SfProjectCopyError("/source_5fda1aa1de3f302f3fa0494e", `Agent 工具 ${sfErrorP03} 引用了未注册上下文源：${sfErrorP12}`, {p0: sfErrorP03, p1: sfErrorP12}))(`${(spec.name)}`, `${(sourceKey)}`)
     }
   }
   return {
@@ -482,11 +490,11 @@ export const AGENT_READ_TOOLS: readonly AgentToolDefinition[] = [
 
 const toolNames = new Set<string>()
 for (const tool of AGENT_READ_TOOLS) {
-  if (toolNames.has(tool.name)) throw new Error(`Agent 只读工具重复登记：${tool.name}`)
+  if (toolNames.has(tool.name)) throw ((sfErrorP02) => new SfProjectCopyError("/source_7fc5146dbe218c6d8ebc7d77", `Agent 只读工具重复登记：${sfErrorP02}`, {p0: sfErrorP02}))(`${(tool.name)}`)
   toolNames.add(tool.name)
   for (const sourceKey of tool.sourceKeys) {
     if (!CONTEXT_SOURCE_BY_KEY.has(sourceKey)) {
-      throw new Error(`Agent 工具 ${tool.name} 引用了未注册上下文源：${sourceKey}`)
+      throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_5fda1aa1de3f302f3fa0494e", `Agent 工具 ${sfErrorP0} 引用了未注册上下文源：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(tool.name)}`, `${(sourceKey)}`)
     }
   }
 }
@@ -517,12 +525,14 @@ export async function executeAgentTool(
   context: AgentToolExecutionContext,
   args: Record<string, unknown> = {},
 ): Promise<AgentToolResult> {
+  const locale = context.locale
   const tool = AGENT_TOOL_BY_NAME.get(name)
   if (!tool) {
+    if (locale !== undefined) await prepareProjectCopyLocale(locale)
     return {
       ok: false,
       content: '',
-      error: `未知工具：${name}`,
+      error: ((sfReadOnlyP0: string) => formatSfReadOnlyText(locale, "/source_9a08ad8f5911e2988b47a010", `未知工具：${sfReadOnlyP0}`, {p0: sfReadOnlyP0}))(`${(name)}`),
       meta: emptyMeta(name, [], 0),
     }
   }

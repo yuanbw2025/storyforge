@@ -15,12 +15,13 @@ import {
 import type {
   ProductProductionPlanTaskV3,
   ProductProductionPlanV3,
-  ProductProductionTaskArtifactV1,
-  ProductProductionTaskExecutionResultV1,
   WorkspaceScope,
 } from '../../src/lib/types'
+import type { ProductProductionTaskArtifactV1, ProductProductionTaskExecutionResultV1 } from '../../src/lib/product-production/scheduler'
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { seedAuthorizedTextOpenWorldCreatorBuildV1 } from '../helpers/text-open-world-creator-build'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { creatorEntityTitle, creatorDiagnosticMessage } from '../../src/i18n/creator-artifact-messages'
 
 const ZERO_USAGE = {
   modelCalls: 0,
@@ -429,6 +430,37 @@ describe('R-OPEN-WORLD5 · official Creator authority reference cascade', () => 
     await db.open()
   })
   afterEach(() => db.close())
+
+  it('reads an official default protagonist title and project diagnostics in English while preserving canonical hashes and persisted artifacts', async () => {
+    await prepareProjectCopyLocale('en')
+    const owned=await seedCurrentProductWorld('i18n-official-default-title')
+    const creator=await seedAuthorizedTextOpenWorldCreatorBuildV1({source:{kind:'world-release',scope:owned.scope,localReleaseRecordId:owned.release.id!,expectedReleaseHash:owned.release.contentHash},sessionKey:'i18n-official-default-title'})
+    const build=(await db.productBuilds.get(creator.buildId))!
+    const plan=JSON.parse(build.planJson) as ProductProductionPlanV3
+    const root=await createRootRun({scope:owned.scope,buildId:build.id!,buildNumber:build.buildNumber,controlEpoch:build.controlEpoch,planHash:build.planHash})
+    await db.productBuilds.update(build.id!,{status:'building',stateRevision:build.stateRevision+1,budgetLedgerJson:canonicalProductProductionJsonV2({schema:'storyforge.product-production-budget-ledger',version:2,rootRunId:root.run.id,rootClaim:null,charges:{},reservations:{},tasks:{}})})
+    const task=plan.tasks.find(task=>task.outputArtifactKeys.includes('text-open-world.protagonist-asset'))!
+    const artifactKinds=['text-open-world.game-brief','text-open-world.experience-contract','text-open-world.protagonist-asset'] as const
+    expect(task.outputArtifactKeys).toEqual([...artifactKinds])
+    const artifacts=await Promise.all(artifactKinds.map(async artifactKey=>{
+      const suffix=artifactKey.slice('text-open-world.'.length),hashField=suffix.replace(/-([a-z])/g,(_,letter:string)=>letter.toUpperCase())+'Hash'
+      return {artifactKey,kind:artifactKey,payload:await governedPayload(creator.productionKey,artifactKey,hashField,artifactKey.endsWith('protagonist-asset')?{privateKnowledge:'作者私密原文 {p0}'}:{})}
+    }))
+    await acceptTaskGroup({scope:owned.scope,buildId:build.id!,buildNumber:build.buildNumber,controlEpoch:build.controlEpoch,planHash:build.planHash,rootRunId:root.run.id,task,artifacts})
+    const before=canonicalProductProductionJsonV2(await db.productBuildArtifacts.toArray())
+    const projection=await readTextOpenWorldArtifactGovernanceV1({scope:owned.scope,productionId:creator.productionId})
+    const protagonist=projection.entities.find(entity=>entity.identity==='character:text-open-world.protagonist-asset.root')!
+    expect(protagonist).toBeDefined()
+    expect(protagonist.title).toBe('玩家主角')
+    expect(creatorEntityTitle('en',protagonist)).toBe(projectCopyTranslator('en').text('/source_3c3633d7ce85fb6b147e217e'))
+    expect(JSON.stringify(projection.entities)).not.toContain('作者私密原文')
+    const messages=projection.artifacts.flatMap(artifact=>artifact.diagnostics)
+    expect(messages.length).toBeGreaterThan(0)
+    for(const message of messages)expect(creatorDiagnosticMessage('en',message)).not.toMatch(/\p{Script=Han}/u)
+    const {snapshotHash,...canonical}=projection
+    expect(await hashProductProductionValueV2(canonical)).toBe(snapshotHash)
+    expect(canonicalProductProductionJsonV2(await db.productBuildArtifacts.toArray())).toBe(before)
+  },20000)
 
   it('A→缺失X 在两种 Artifact 顺序下都撤销 A、同包 sibling 与 B 的生产权威', async () => {
     const projections = [

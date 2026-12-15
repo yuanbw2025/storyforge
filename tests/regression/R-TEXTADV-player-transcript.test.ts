@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { projectAdventureTranscript } from '../../src/lib/adventure/player-experience'
 import { db } from '../../src/lib/db/schema'
 import type { AdventureActionHistoryEntry, AdventureProductRuntimePackageV1, ProductRuntimeEvent } from '../../src/lib/types'
@@ -91,7 +92,7 @@ describe('TEXTADV · 行动正文只读取明确绑定的叙事场景', () => {
     expect(blocks.map(block => block.text)).not.toContain('雾潮已经漫过外港石阶，废弃灯塔仍在远处一明一灭。')
   })
 
-  it('检查点分支重置事件序号后，代价归属本次行动，不泄漏到继承的父历史', () => {
+  it('检查点分支重置事件序号后，代价归属本次行动，不泄漏到继承的父历史', async () => {
     const actionKey = 'action.equip.cloak'
     const history = (commandId: string, eventSequence: number): AdventureActionHistoryEntry => ({
       commandId, eventSequence, resultingSequence: eventSequence, actionKey,
@@ -116,5 +117,40 @@ describe('TEXTADV · 行动正文只读取明确绑定的叙事场景', () => {
     expect(projected[1].changes).toEqual([])
     expect(projected[2].changes).toEqual(['法力 -1（9）'])
     expect(projected[3].changes).toEqual(['生命 -1（13）'])
+
+    const authored = 'Pearl 珍珠 {p0}'
+    const source = structuredClone(manifest)
+    const item = source.adventure.items[0]
+    item.title = authored
+    const ledger = [
+      event(1, 'adventure.item.gained', { itemKey: item.key, quantity: 2 }),
+      event(2, 'adventure.item.state-changed', { itemKey: item.key, state: 'equipped' }),
+      event(3, 'adventure.item.state-changed', { itemKey: item.key, state: 'carried' }),
+      event(4, 'adventure.condition.removed', { conditionKey: 'Cold' }),
+      event(5, 'adventure.quest.accepted', { questKey: 'Quest' }),
+      event(6, 'adventure.quest.completed', { questKey: 'Quest' }),
+      event(7, 'adventure.quest.failed', { questKey: 'Other' }),
+      event(8, 'adventure.check.resolved', { evidence: { outcome: 'costly-success', total: 7, difficulty: 6 } }),
+      event(9, 'adventure.action.committed', { commandId: 'child:last', actionKey }, 'child:last'),
+    ]
+    const actions = [history('child:last', 9)]
+    const before = JSON.stringify([source, actions, ledger])
+    const chinese = projectAdventureTranscript(source, actions, ledger)[0]
+    const labels = new Set<string>()
+    for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const entry = projectAdventureTranscript(source, actions, ledger, locale)[0]
+      expect(entry).toEqual({ ...chinese, changes: entry.changes })
+      expect(entry.changes).toHaveLength(8)
+      for (const line of entry.changes.slice(0, 3)) expect(line).toContain(authored)
+      expect(entry.changes.join('').split(authored).join('')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      labels.add(entry.changes[4])
+      if (locale === 'en') expect(entry.changes).toEqual([
+        `Received: ${authored} ×2`, `Equipped: ${authored}`, `Unequipped: ${authored}`, 'Status removed: Cold',
+        'Quest accepted: Quest', 'Quest completed: Quest', 'Quest failed: Other', 'Action check: 7/6 · Success at a cost',
+      ])
+    }
+    expect(labels.size).toBe(5)
+    expect(JSON.stringify([source, actions, ledger])).toBe(before)
   })
 })

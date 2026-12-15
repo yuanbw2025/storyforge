@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { screenplayUiTextV1 } from '../../i18n/screenplay-ui'
 import { useExampleReader } from '../examples/useExampleReader'
 import { useCallback } from 'react'
 import { useState, type CSSProperties } from 'react'
@@ -72,17 +74,21 @@ function downloadFountain(screenplay: ShowcaseScreenplay): void {
 }
 
 export default function ScreenplayShowcase() {
-  const [selected, setSelected] = useState<ShowcaseScreenplay | null>(null)
-  const close = useCallback(() => setSelected(null), [])
-  useExampleReader(Boolean(selected), close)
+  const { lang } = useTranslation()
+  const screenplays = SCREENPLAY_SHOWCASES
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
+  const selected = screenplays.find(item => item.slug === selectedSlug)
+  const setSelected = (item: ShowcaseScreenplay | null) => setSelectedSlug(item?.slug ?? null)
+  const close = useCallback(() => setSelectedSlug(null), [])
+  useExampleReader(Boolean(selectedSlug), close)
 
   return <section className="screenplay-showcase" data-testid="screenplay-showcase" aria-labelledby="screenplay-showcase-title">
     <header className="screenplay-showcase-heading">
-      <div><span>PRODUCED IN STORYFORGE</span><h2 id="screenplay-showcase-title">从小说素材，到可以交付的剧本</h2></div>
-      <p>电影式短片、竖屏连载、古装短剧与群像喜剧。每套样片都有来源小说、专业 Fountain / FDX 和审查证据。</p>
+      <div><span>{screenplayUiTextV1(lang, 'producedInStoryForge')}</span><h2 id="screenplay-showcase-title">{screenplayUiTextV1(lang, 'msg_fd4e7b75ff')}</h2></div>
+      <p>{screenplayUiTextV1(lang, 'msg_a9893f0352')}</p>
     </header>
     <div className="screenplay-showcase-grid">
-      {SCREENPLAY_SHOWCASES.map((screenplay, index) => <article
+      {screenplays.map((screenplay, index) => <article
         className="screenplay-showcase-card"
         key={screenplay.slug}
         style={{ '--screenplay-accent': screenplay.accent } as CSSProperties}
@@ -97,17 +103,16 @@ export default function ScreenplayShowcase() {
           <p>{screenplay.promise}</p>
           <small>{screenplay.format}<b />{screenplay.scale}</small>
         </div>
-        <button type="button" onClick={() => setSelected(screenplay)} aria-label={`查看专业剧本《${screenplay.title}》`}>查看剧本成品<ArrowRight /></button>
+        <button type="button" onClick={() => setSelected(screenplay)} aria-label={screenplayUiTextV1(lang, 'msg_fc501a3206', { p0: String(screenplay.title) })}>{screenplayUiTextV1(lang, 'msg_bf4cdad8c8')}<ArrowRight /></button>
       </article>)}
     </div>
     {selected && <div className="screenplay-showcase-modal" role="dialog" aria-modal="true" aria-labelledby="screenplay-reader-title" onMouseDown={event => { if (event.currentTarget === event.target) setSelected(null) }}>
       <article>
         <header>
-          <div><span>{selected.genre} · {selected.format}</span><h2 id="screenplay-reader-title">《{selected.title}》</h2><small>{selected.scale}</small></div>
-          <div><button type="button" onClick={() => downloadFountain(selected)}><Download />下载 Fountain</button><button type="button" className="icon" aria-label="关闭剧本预览" onClick={() => setSelected(null)}><X /></button></div>
+          <div><span>{selected.genre} · {selected.format}</span><h2 id="screenplay-reader-title">{selected.title}</h2><small>{selected.scale}</small></div>
+          <div><button type="button" onClick={() => downloadFountain(selected)}><Download />{screenplayUiTextV1(lang, 'msg_be2587a89f')}</button><button type="button" className="icon" aria-label={screenplayUiTextV1(lang, 'msg_660747ede0')} onClick={() => setSelected(null)}><X /></button></div>
         </header>
         <div className="screenplay-showcase-reader">
-
           <pre>{selected.fountain}</pre>
         </div>
       </article>

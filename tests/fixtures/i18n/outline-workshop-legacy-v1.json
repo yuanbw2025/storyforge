@@ -1,0 +1,236 @@
+{
+  "input": {
+    "chapterTitle": "Author chapter",
+    "chapterSummary": "Author summary",
+    "assembled": {
+      "text": "SOURCE_FULL",
+      "included": [
+        "chapterOutline",
+        "characters",
+        "characterKnowledge",
+        "heldItems",
+        "canonAssertions"
+      ],
+      "segments": [
+        {
+          "label": "SOURCE",
+          "layer": "L1",
+          "content": "OUTLINE_RAW",
+          "tokens": 1,
+          "trimmable": false
+        },
+        {
+          "label": "SOURCE",
+          "layer": "L1",
+          "content": "CHARACTERS_RAW",
+          "tokens": 1,
+          "trimmable": false
+        },
+        {
+          "label": "SOURCE",
+          "layer": "L1",
+          "content": "KNOWLEDGE_RAW",
+          "tokens": 1,
+          "trimmable": false
+        },
+        {
+          "label": "SOURCE",
+          "layer": "L1",
+          "content": "HELD_RAW",
+          "tokens": 1,
+          "trimmable": false
+        },
+        {
+          "label": "SOURCE",
+          "layer": "L1",
+          "content": "CANON_RAW",
+          "tokens": 1,
+          "trimmable": false
+        }
+      ],
+      "omitted": [],
+      "trimmed": [],
+      "totalInputTokens": 5,
+      "inputBudget": 48000,
+      "overBudgetBeforeTrim": false,
+      "overBudgetAfterTrim": false
+    },
+    "artifacts": {
+      "scan": "SCAN_RAW",
+      "motivation": "MOTIVATION_RAW",
+      "collision": "COLLISION_RAW",
+      "quality": "QUALITY_RAW"
+    },
+    "cognitionCatalog": "COGNITION_RAW",
+    "canonCatalog": "CANON_CATALOG_RAW"
+  },
+  "empty": {
+    "chapterTitle": "Author chapter",
+    "chapterSummary": "",
+    "assembled": {
+      "text": "FALLBACK_RAW",
+      "included": [],
+      "segments": [],
+      "omitted": [],
+      "trimmed": [],
+      "totalInputTokens": 5,
+      "inputBudget": 48000,
+      "overBudgetBeforeTrim": false,
+      "overBudgetAfterTrim": false
+    },
+    "artifacts": {},
+    "cognitionCatalog": "",
+    "canonCatalog": ""
+  },
+  "messages": [
+    {
+      "stage": "scan",
+      "full": [
+        {
+          "role": "system",
+          "content": "你是小说章纲工作坊的“现状扫描”节点。只整理证据和约束，不编造新剧情。\n\n输出简洁 Markdown，必须包含：\n1. 必须承接：上一阶段遗留、已写进度、待推进故事线；\n2. 可用角色及此时状态；\n3. 待处理伏笔/关系/地点；\n4. 硬边界：世界宪法、角色认知、当前持有物；\n5. 信息缺口：证据不足的内容明确写“未知”，不得补全。"
+        },
+        {
+          "role": "user",
+          "content": "【目标章节】Author chapter\n【现有章纲】Author summary\n\n【登记上下文】\nOUTLINE_RAW\n\nCHARACTERS_RAW\n\nCANON_RAW\n\nKNOWLEDGE_RAW\n\nHELD_RAW\n\n请完成现状扫描："
+        }
+      ],
+      "empty": [
+        {
+          "role": "system",
+          "content": "你是小说章纲工作坊的“现状扫描”节点。只整理证据和约束，不编造新剧情。\n\n输出简洁 Markdown，必须包含：\n1. 必须承接：上一阶段遗留、已写进度、待推进故事线；\n2. 可用角色及此时状态；\n3. 待处理伏笔/关系/地点；\n4. 硬边界：世界宪法、角色认知、当前持有物；\n5. 信息缺口：证据不足的内容明确写“未知”，不得补全。"
+        },
+        {
+          "role": "user",
+          "content": "【目标章节】Author chapter\n【现有章纲】暂无\n\n【登记上下文】\nFALLBACK_RAW\n\n请完成现状扫描："
+        }
+      ]
+    },
+    {
+      "stage": "motivation",
+      "full": [
+        {
+          "role": "system",
+          "content": "你是小说章纲工作坊的“动机推演”节点。先问每个人此刻最想要什么，不要直接编事件。\n\n对每位建议出场角色输出：\n- 当前目标；\n- 恐惧或代价；\n- 能采取的行动；\n- 不能知道/误以为的内容；\n- 与章纲目标的张力。\n\n行动必须来自已确认现状，不能让角色开天眼。"
+        },
+        {
+          "role": "user",
+          "content": "【目标章节】Author chapter\n【现有章纲】Author summary\n\n【已确认·现状扫描】\nSCAN_RAW\n\n【角色与认知边界】\nCHARACTERS_RAW\n\nKNOWLEDGE_RAW\n\n请完成动机推演："
+        }
+      ],
+      "empty": [
+        {
+          "role": "system",
+          "content": "你是小说章纲工作坊的“动机推演”节点。先问每个人此刻最想要什么，不要直接编事件。\n\n对每位建议出场角色输出：\n- 当前目标；\n- 恐惧或代价；\n- 能采取的行动；\n- 不能知道/误以为的内容；\n- 与章纲目标的张力。\n\n行动必须来自已确认现状，不能让角色开天眼。"
+        },
+        {
+          "role": "user",
+          "content": "【目标章节】Author chapter\n【现有章纲】暂无\n\n\n\n【角色与认知边界】\n无登记内容\n\n请完成动机推演："
+        }
+      ]
+    },
+    {
+      "stage": "collision",
+      "full": [
+        {
+          "role": "system",
+          "content": "你是小说章纲工作坊的“碰撞预演”节点。情节必须从人物动机相撞产生。\n\n输出 2-3 个候选碰撞方案。每个方案必须包含：\n1. 触发点；\n2. 至少三步反应链（A行动 → B理解 → B行动 → A再反应）；\n3. 不可逆结果与付出的代价；\n4. 章末钩子；\n5. 为什么不是巧合、降智或强行冲突。\n\n优先价值错位冲突，不得新增未登记能力、物品或提前知情。"
+        },
+        {
+          "role": "user",
+          "content": "【目标章节】Author chapter\n【现有章纲】Author summary\n\n【已确认·现状扫描】\nSCAN_RAW\n\n【已确认·动机推演】\nMOTIVATION_RAW\n\n请完成碰撞预演："
+        }
+      ],
+      "empty": [
+        {
+          "role": "system",
+          "content": "你是小说章纲工作坊的“碰撞预演”节点。情节必须从人物动机相撞产生。\n\n输出 2-3 个候选碰撞方案。每个方案必须包含：\n1. 触发点；\n2. 至少三步反应链（A行动 → B理解 → B行动 → A再反应）；\n3. 不可逆结果与付出的代价；\n4. 章末钩子；\n5. 为什么不是巧合、降智或强行冲突。\n\n优先价值错位冲突，不得新增未登记能力、物品或提前知情。"
+        },
+        {
+          "role": "user",
+          "content": "【目标章节】Author chapter\n【现有章纲】暂无\n\n\n\n请完成碰撞预演："
+        }
+      ]
+    },
+    {
+      "stage": "quality",
+      "full": [
+        {
+          "role": "system",
+          "content": "你是小说章纲工作坊的“质量闸门”节点。你提供软性审查和闭集结构化引用；确定性代码会复核引用。\n\n输出严格 JSON，不加代码块：\n{\n  \"advisories\": [{\"category\":\"反派降智|主角开天眼|巧合推进|轻易胜利|强行冲突|信息差滥用|工具人|时间冻结|其它\",\"quote\":\"碰撞方案逐字引文\",\"reason\":\"原因\",\"suggestion\":\"修改建议\"}],\n  \"cognitionReferences\": [{\"characterId\":1,\"knowledgeKey\":\"闭集中的 key\",\"quote\":\"碰撞方案中角色运用或陈述该知识的逐字引文\"}],\n  \"canonClaims\": [{\"factId\":1,\"proposedValue\":\"碰撞方案实际采用的设定值\",\"quote\":\"碰撞方案逐字引文\"}]\n}\n\n规则：\n1. quote 必须逐字来自待审草案；\n2. cognitionReferences 只能选闭集中的 characterId + knowledgeKey，不确定就不输出；\n3. canonClaims 只能选闭集中的 factId，且只在草案明确采用该设定值时输出；\n4. advisories 是软建议，不能伪装成确定性结论；\n5. 没有内容的数组返回 []。"
+        },
+        {
+          "role": "user",
+          "content": "【目标章节】Author chapter\n【现有章纲】Author summary\n\n【待审草案】\n【已确认·现状扫描】\nSCAN_RAW\n\n【已确认·动机推演】\nMOTIVATION_RAW\n\n【已确认·碰撞预演】\nCOLLISION_RAW\n\nCOGNITION_RAW\n\nCANON_CATALOG_RAW\n\n请输出质量审查 JSON："
+        }
+      ],
+      "empty": [
+        {
+          "role": "system",
+          "content": "你是小说章纲工作坊的“质量闸门”节点。你提供软性审查和闭集结构化引用；确定性代码会复核引用。\n\n输出严格 JSON，不加代码块：\n{\n  \"advisories\": [{\"category\":\"反派降智|主角开天眼|巧合推进|轻易胜利|强行冲突|信息差滥用|工具人|时间冻结|其它\",\"quote\":\"碰撞方案逐字引文\",\"reason\":\"原因\",\"suggestion\":\"修改建议\"}],\n  \"cognitionReferences\": [{\"characterId\":1,\"knowledgeKey\":\"闭集中的 key\",\"quote\":\"碰撞方案中角色运用或陈述该知识的逐字引文\"}],\n  \"canonClaims\": [{\"factId\":1,\"proposedValue\":\"碰撞方案实际采用的设定值\",\"quote\":\"碰撞方案逐字引文\"}]\n}\n\n规则：\n1. quote 必须逐字来自待审草案；\n2. cognitionReferences 只能选闭集中的 characterId + knowledgeKey，不确定就不输出；\n3. canonClaims 只能选闭集中的 factId，且只在草案明确采用该设定值时输出；\n4. advisories 是软建议，不能伪装成确定性结论；\n5. 没有内容的数组返回 []。"
+        },
+        {
+          "role": "user",
+          "content": "【目标章节】Author chapter\n【现有章纲】暂无\n\n【待审草案】\n\n\n【角色认知审计闭集】无\n\n【世界宪法闭集】无\n\n请输出质量审查 JSON："
+        }
+      ]
+    },
+    {
+      "stage": "scenes",
+      "full": [
+        {
+          "role": "system",
+          "content": "你是小说章纲工作坊的“场景卡收敛”节点。只使用已确认的工作坊产物，输出可直接采纳的增强细纲。\n\n输出严格 JSON，不加代码块：\n{\n  \"openingHook\":\"开场承接\",\n  \"endingCliffhanger\":\"章末钩子\",\n  \"sceneLocation\":\"主要地点\",\n  \"emotionArc\":\"rising|falling|flat|wave|climax\",\n  \"appearingCharacterIds\":[1,2],\n  \"foreshadowIds\":[1],\n  \"prohibitions\":[\"本章绝对不能写的事项\"],\n  \"scenes\":[{\"title\":\"场景标题\",\"summary\":\"概要\",\"location\":\"地点\",\"conflict\":\"冲突\",\"pace\":\"slow|medium|fast|climax\",\"characterIds\":[1,2],\"estimatedWords\":1200}],\n  \"cognitionReferences\":[{\"characterId\":1,\"knowledgeKey\":\"闭集中的 key\",\"quote\":\"上述 JSON 文本中角色运用或陈述该知识的逐字片段\"}],\n  \"canonClaims\":[{\"factId\":1,\"proposedValue\":\"场景卡实际采用的设定值\",\"quote\":\"上述 JSON 文本中的逐字片段\"}]\n}\n\n要求：\n1. 3-6 个场景，顺序体现已确认反应链和不可逆结果；\n2. characterIds/foreshadowIds 只能使用上下文已有 ID；\n3. prohibitions 必须覆盖提前知情、重复首次获得、设定冲突和节奏前置；\n4. cognitionReferences/canonClaims 只能使用闭集 ID，quote 必须逐字出现在本次 JSON 的场景文字中，不确定就返回空数组；\n5. 不要把质量审查里的被否决方案写回场景卡。"
+        },
+        {
+          "role": "user",
+          "content": "【目标章节】Author chapter\n【现有章纲】Author summary\n\n【已确认·现状扫描】\nSCAN_RAW\n\n【已确认·动机推演】\nMOTIVATION_RAW\n\n【已确认·碰撞预演】\nCOLLISION_RAW\n\n【已确认·质量闸门】\nQUALITY_RAW\n\n【必要登记上下文】\nCHARACTERS_RAW\n\nCANON_RAW\n\nKNOWLEDGE_RAW\n\nHELD_RAW\n\nCOGNITION_RAW\n\nCANON_CATALOG_RAW\n\n请输出最终场景卡 JSON："
+        }
+      ],
+      "empty": [
+        {
+          "role": "system",
+          "content": "你是小说章纲工作坊的“场景卡收敛”节点。只使用已确认的工作坊产物，输出可直接采纳的增强细纲。\n\n输出严格 JSON，不加代码块：\n{\n  \"openingHook\":\"开场承接\",\n  \"endingCliffhanger\":\"章末钩子\",\n  \"sceneLocation\":\"主要地点\",\n  \"emotionArc\":\"rising|falling|flat|wave|climax\",\n  \"appearingCharacterIds\":[1,2],\n  \"foreshadowIds\":[1],\n  \"prohibitions\":[\"本章绝对不能写的事项\"],\n  \"scenes\":[{\"title\":\"场景标题\",\"summary\":\"概要\",\"location\":\"地点\",\"conflict\":\"冲突\",\"pace\":\"slow|medium|fast|climax\",\"characterIds\":[1,2],\"estimatedWords\":1200}],\n  \"cognitionReferences\":[{\"characterId\":1,\"knowledgeKey\":\"闭集中的 key\",\"quote\":\"上述 JSON 文本中角色运用或陈述该知识的逐字片段\"}],\n  \"canonClaims\":[{\"factId\":1,\"proposedValue\":\"场景卡实际采用的设定值\",\"quote\":\"上述 JSON 文本中的逐字片段\"}]\n}\n\n要求：\n1. 3-6 个场景，顺序体现已确认反应链和不可逆结果；\n2. characterIds/foreshadowIds 只能使用上下文已有 ID；\n3. prohibitions 必须覆盖提前知情、重复首次获得、设定冲突和节奏前置；\n4. cognitionReferences/canonClaims 只能使用闭集 ID，quote 必须逐字出现在本次 JSON 的场景文字中，不确定就返回空数组；\n5. 不要把质量审查里的被否决方案写回场景卡。"
+        },
+        {
+          "role": "user",
+          "content": "【目标章节】Author chapter\n【现有章纲】暂无\n\n\n\n【必要登记上下文】\n\n\n【角色认知审计闭集】无\n\n【世界宪法闭集】无\n\n请输出最终场景卡 JSON："
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "scan": {
+      "title": "现状扫描",
+      "description": "找出本章必须承接的状态、伏笔和边界",
+      "calls": 1
+    },
+    "motivation": {
+      "title": "动机推演",
+      "description": "逐角色明确此刻欲望、恐惧与认知限制",
+      "calls": 1
+    },
+    "collision": {
+      "title": "碰撞预演",
+      "description": "让动机自然相撞，形成至少三步反应链",
+      "calls": 1
+    },
+    "quality": {
+      "title": "质量闸门",
+      "description": "软性反套路审查 + 物品/认知/宪法闭集硬查",
+      "calls": 1
+    },
+    "scenes": {
+      "title": "场景卡",
+      "description": "收敛为可采纳场景卡与不可写清单",
+      "calls": 1
+    }
+  },
+  "errors": [
+    "必须先确认“现状扫描”。",
+    "必须先确认“现状扫描”。",
+    "必须先确认“现状扫描”。",
+    "必须先确认“现状扫描”。",
+    "当前节点没有可确认的产物。"
+  ]
+}

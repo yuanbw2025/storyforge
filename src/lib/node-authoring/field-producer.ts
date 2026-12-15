@@ -1,3 +1,8 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { authoringTemplatePresentation } from '../../i18n/node-catalog'
+import type { LangCode } from '../../i18n/catalog'
 import Dexie from 'dexie'
 import {
   chat, resolveRequestConfig, describeResolvedAIRequestSettingsV1,
@@ -29,6 +34,7 @@ import { parseWorldviewFieldCandidateDraft, type WorldviewFieldCopilotCandidate 
 import { parseStoryCoreCandidateDraft, type StoryCoreCopilotCandidate } from '../agent/story-core-copilot'
 import type { ContextManifestV2 } from '../types/agent-run'
 import type { AuthoringBindingRead } from './bindings'
+import { parseNodeContextLanguageV1 } from '../../i18n/node-context-source'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { assertRecordInScope } from '../workspace/scope'
 import type { AuthoringNodeInstance, AuthoringNodeGraph, AuthoringCandidateDomain } from './contracts'
@@ -37,6 +43,7 @@ import { authoringExecutionSubgraph } from './graph'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 
 type FieldProducerInput = {
+  instructionLocale?: LangCode
   scope: WorkspaceScope
   worldGroupId: number | null
   nodeRunId: number
@@ -81,8 +88,8 @@ interface NodeFieldCandidateCheckpointV1 {
 export function executionInput(graph: AuthoringNodeGraph, nodeId: string) {
   const selected = authoringExecutionSubgraph(graph, nodeId)
   return { version: selected.version, edges: selected.edges,
-    nodes: selected.nodes.map(({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled }) =>
-      ({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled })) }
+    nodes: selected.nodes.map(({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled, systemTextV1 }) =>
+      ({ id, templateId, templateVersion, config, binding, inputs, outputs, disabled, ...(systemTextV1?.config?.request ? { systemTextConfig: systemTextV1.config } : {}) })) }
 }
 
 // Keep native persistence causes visible through Node's existing string error
@@ -146,7 +153,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
   } | undefined
 
   async function append<T extends AgentRunEventTypeV1>(type: T, payload: AgentRunEventPayloadByTypeV1[T]) {
-    if (!snapshot) throw new Error('节点生产尚无真实 Run，不能追加运行事件。')
+    if (!snapshot) throw new SfProjectCopyError("/source_aacc7f975a31bdf0c265cff1", '节点生产尚无真实 Run，不能追加运行事件。')
     snapshot = await appendAgentRunEventV1({ scope: fixed.scope, runId: snapshot.run.id,
       type, payload, expectedLastSequence: snapshot.projection.lastSequence })
   }
@@ -157,7 +164,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
     if (!nodeRun || !flow || nodeRun.status !== 'running'
       || !await assertRecordInScope(fixed.scope, 'nodeRuns', nodeRun, { owner: 'work' })
       || !await assertRecordInScope(fixed.scope, 'nodeFlows', flow, { owner: 'work' })) {
-      throw new Error('节点生产必须绑定原作品中真实、仍在执行的 NodeRun 和节点图。')
+      throw new SfProjectCopyError("/source_8d0004dc00bcb5cad8995431", '节点生产必须绑定原作品中真实、仍在执行的 NodeRun 和节点图。')
     }
     const graph = parseAuthoringGraph(nodeRun.graphSnapshotJson)
     const originalNode = graph.nodes.find(node => node.id === fixed.node.id)
@@ -166,7 +173,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
     if (!originalNode || canonicalStringify(executionInput(graph, fixed.node.id))
         !== canonicalStringify(executionInput(captured, fixed.node.id))
       || canonicalStringify(executionInput(graph, fixed.node.id)) !== canonicalStringify(executionInput(currentGraph, fixed.node.id))) {
-      throw new Error('节点生产的原图、节点或当前图已变化，未发送模型请求。')
+      throw new SfProjectCopyError("/source_63fd811355381bbb1c6be0f6", '节点生产的原图、节点或当前图已变化，未发送模型请求。')
     }
     return { nodeRun, flow }
   }
@@ -177,7 +184,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
   ) => {
     // Capture plain request data before the first await; callbacks and signal
     // retain their real identities. No credentials enter persisted evidence.
-    if (invoked) throw new Error('同一节点候选只能发送一次；请读取原 Run 证据。')
+    if (invoked) throw new SfProjectCopyError("/source_02ca4727562ab38e6a852b2f", '同一节点候选只能发送一次；请读取原 Run 证据。')
     invoked = true
     const requestMessages = structuredClone(messages)
     const requestConfig = { ...config }
@@ -197,7 +204,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
       || !Number.isInteger(fixed.variantIndex) || fixed.variantIndex < 0 || fixed.variantIndex >= 8
       || !Number.isFinite(frozenResolution.config.maxTokens)
       || frozenResolution.config.maxTokens < 0) {
-      throw new Error('节点生产的字段、请求、Gateway、候选槽位或输出设置不匹配。')
+      throw new SfProjectCopyError("/source_5aa61c0ed8f7d6acd18e86f5", '节点生产的字段、请求、Gateway、候选槽位或输出设置不匹配。')
     }
     const { nodeRun, flow } = await assertNodeExecutionCurrent()
     const tuple = { nodeRunId: fixed.nodeRunId, nodeProducerNodeId: fixed.node.id,
@@ -206,7 +213,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
       && row.nodeProducerNodeId === tuple.nodeProducerNodeId
       && row.nodeProducerVariantIndex === tuple.nodeProducerVariantIndex
       && row.nodeProducerAttempt === tuple.nodeProducerAttempt).first()
-    if (existing) throw new Error('该候选已有原始运行证据；不能重新发送或创建替代 Run。')
+    if (existing) throw new SfProjectCopyError("/source_edb51afc47a2426d506d57bb", '该候选已有原始运行证据；不能重新发送或创建替代 Run。')
     const binding = await createAgentSkillExecutionBindingV2(skill, {
       writeTargets: [{ table, fields: [fixed.targetField], mode: 'author-confirmed' }],
     })
@@ -217,7 +224,10 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
       nodeProducer: { ...tuple, expectedNodeRunHash: await hashCanonicalValue(nodeRun), expectedFlowHash: await hashCanonicalValue(flow) },
       contract: {
         version: 3, executionBoundary: 'formal', workflowKind: 'direct-generation',
-        objective: `${template.label}：第 ${fixed.variantIndex + 1} 个独立候选`,
+        objective: formatProjectCopyText(fixed.instructionLocale, '/source_0cb4b217d994fe79019544b2', `${template.label}：第 ${fixed.variantIndex + 1} 个独立候选`, {
+          p0: fixed.instructionLocale === undefined ? template.label : authoringTemplatePresentation(fixed.instructionLocale, template.id).label,
+          p1: fixed.variantIndex + 1,
+        }),
         scope: { projectId: fixed.scope.projectId, worldGroupId: fixed.worldGroupId }, runtimeBindingHash,
         permissions: { contextSourceKeys: binding.contextSourceKeys, writeTargets: binding.writeTargets },
         executionBindings: [{ stepId, ...binding, formalEntry }],
@@ -237,7 +247,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
     // createAgentRunV1 accepted/verified the complete binding. Dispatch uses
     // that immutable definition, even if the live registry later changes.
     const acceptedBinding = snapshot.contract.executionBindings?.[0]
-    if (acceptedBinding?.version !== 2) throw new Error('节点生产缺少已验证的冻结 Skill binding。')
+    if (acceptedBinding?.version !== 2) throw new SfProjectCopyError("/source_2ca7b37a7553a348a7257a18", '节点生产缺少已验证的冻结 Skill binding。')
     const frozenSkill = projectFrozenAgentSkillDefinitionV1(acceptedBinding)
     await append('step.scheduled', { stepId })
     await append('step.started', { stepId, attempt: 1 })
@@ -268,7 +278,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
     // transport, generated request ID or borrowed receipt is introduced here.
     const originalPrepared = result.onCodexRequestPrepared
     const onPrepared: NonNullable<typeof originalPrepared> = async ref => {
-      if (!snapshot) throw new Error('本机请求缺少原节点 Run。')
+      if (!snapshot) throw new SfProjectCopyError("/source_fb8345a2d8549eaa75e891e7", '本机请求缺少原节点 Run。')
       const saved = await recordAgentRunArtifactV1({ scope: fixed.scope, runId: snapshot.run.id, stepId, attempt: 1,
         artifactKind: 'tool-result', content: JSON.stringify({ version: 'node-field-codex-request-v1', request: ref }),
         expectedLastSequence: snapshot.projection.lastSequence })
@@ -313,7 +323,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
       snapshot = unavailable.snapshot
       try { await append('run.paused', { reason: 'node-field-model-outcome-unavailable', recoverable: false }) }
       catch (persistenceFailure) {
-        throw Object.assign(new Error('节点模型返回未完成，暂停证据也未能完整保存。'), {
+        throw Object.assign(new SfProjectCopyError("/source_cb1eb6aebf9b2e8c6df837d7", '节点模型返回未完成，暂停证据也未能完整保存。'), {
           cause: unavailable.report, persistenceFailures: [persistenceFailure],
         })
       }
@@ -345,13 +355,13 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
       || candidate.domain.targetField !== fixed.targetField
       || candidate.domain.kind !== (fixed.family === 'worldview' ? 'worldview-field' : 'story-core-field')
       || canonicalStringify(candidate.domain.snapshot) !== canonicalStringify(fixed.targetSnapshot)) {
-      throw new Error('字段候选未绑定原模型返回、原字段或原目标快照。')
+      throw new SfProjectCopyError("/source_765580352868df96a0d79d43", '字段候选未绑定原模型返回、原字段或原目标快照。')
     }
     await assertNodeExecutionCurrent()
     const responses = snapshot.events.filter((event): event is Extract<typeof event, { type: 'evidence.artifact.recorded' }> => (
       event.type === 'evidence.artifact.recorded'
       && event.payload.artifactKind === 'raw-response' && event.payload.stepId === stepId && event.payload.attempt === 1))
-    if (responses.length !== 1) throw new Error('字段候选需要唯一的原 B1 raw-response exact body。')
+    if (responses.length !== 1) throw new SfProjectCopyError("/source_9505fa129a1746fa456247b4", '字段候选需要唯一的原 B1 raw-response exact body。')
     const responseHash = responses[0].payload.contentHash
     const responseBody = await readAgentRunArtifactExactV1({ projectId: fixed.scope.projectId,
       artifactKind: 'raw-response', contentHash: responseHash })
@@ -362,7 +372,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
       || response.contextManifestHash !== completed.baseManifest.manifestHash
       || response.observation?.outcome !== 'returned'
       || canonicalStringify(response.observation.usage ?? null) !== canonicalStringify(completed.usage)) {
-      throw new Error('字段候选的原 raw/request/usage 绑定不一致。')
+      throw new SfProjectCopyError("/source_7f449648cd2e7f6343bd5a8e", '字段候选的原 raw/request/usage 绑定不一致。')
     }
     const output = JSON.stringify(candidate.payload, null, 2)
     const assumptions = 'temporaryAssumptions' in candidate.payload ? candidate.payload.temporaryAssumptions ?? [] : []
@@ -391,7 +401,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
     const recorded = await recordAgentRunArtifactV1({ scope: fixed.scope, runId: snapshot.run.id, stepId, attempt: 1,
       artifactKind: 'tool-result', content: canonicalStringify(body), expectedLastSequence: snapshot.projection.lastSequence })
     snapshot = recorded.snapshot
-    if (recorded.artifact.contentHash !== candidateHash) throw new Error('字段候选正文与准确工件 hash 不一致。')
+    if (recorded.artifact.contentHash !== candidateHash) throw new SfProjectCopyError("/source_7ed076f29739c33b6a1fe9ee", '字段候选正文与准确工件 hash 不一致。')
     const finalized = await finalizeContextGatewayAttemptEvidenceV1({ scope: fixed.scope, runId: snapshot.run.id,
       stepId, attempt: 1, baseManifest: completed.baseManifest, preflight: completed.preflight,
       selector: fixed.gateway.selector, sufficiency: fixed.gateway.sufficiency, retrievalTrace: fixed.gateway.retrievalTrace,
@@ -429,7 +439,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
           }
         }
       } catch (persistenceFailure) {
-        throw retainFailureMessages(Object.assign(new Error('节点候选失败，原始错误与未完成的运行证据均需恢复核对。'), {
+        throw retainFailureMessages(Object.assign(new SfProjectCopyError("/source_20886ec42ca1b8213b76a58b", '节点候选失败，原始错误与未完成的运行证据均需恢复核对。'), {
           cause: error, persistenceFailures: [persistenceFailure],
         }))
       }
@@ -439,8 +449,8 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
   return { runModel, sealCandidate, fail }
 }
 
-export class NodeFieldProducerWitnessConflictErrorV1 extends Error {
-  constructor() { super('原节点候选的作用域、槽位或封存证据无法核验；未改写结果或重新调用模型。') }
+export class NodeFieldProducerWitnessConflictErrorV1 extends LocalizedFailure {
+  constructor() { super(new FailureMessage('/source_b165b81d261e8c49916db78c', '原节点候选的作用域、槽位或封存证据无法核验；未改写结果或重新调用模型。')) }
 }
 
 // This is an ephemeral read/publication witness. Only prefix data is projected
@@ -453,14 +463,14 @@ export async function readNodeFieldProducerPrefixV1(input: {
 }, options: { includeDecided?: boolean } = {}) {
   const scope = { ...input.scope }, expectedRun = structuredClone(input.nodeRun)
   const node = structuredClone(input.node), count = input.requestedCount
-  const failRead = (): never => { throw new Error('原节点候选的作用域、槽位或封存证据无法核验；未改写结果或重新调用模型。') }
+  const failRead = (): never => { throw new SfProjectCopyError("/source_b165b81d261e8c49916db78c", '原节点候选的作用域、槽位或封存证据无法核验；未改写结果或重新调用模型。') }
   const record = (value: unknown): Record<string, unknown> => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return failRead()
     return value as Record<string, unknown>
   }
   const decode = (value: string): unknown => {
     try { return JSON.parse(value) } catch (cause) {
-      throw Object.assign(new Error('原节点候选的准确工件 JSON 无法核验。'), { cause })
+      throw Object.assign(new SfProjectCopyError("/source_3920787b38f25761bbd1f4c8", '原节点候选的准确工件 JSON 无法核验。'), { cause })
     }
   }
   const exactKeys = (value: Record<string, unknown>, keys: readonly string[]) => {
@@ -470,6 +480,9 @@ export async function readNodeFieldProducerPrefixV1(input: {
   if (expectedRun.id == null || scope.workId == null || !Number.isInteger(count) || count < 1 || count > 8
     || !expectedRun.graphSnapshotJson) return failRead()
   const nodeRunId = expectedRun.id
+  const parentPlan = expectedRun.executionPlanJson ? record(decode(expectedRun.executionPlanJson)) : undefined
+  const contextLanguage = parentPlan && Object.prototype.hasOwnProperty.call(parentPlan, 'contextLanguage')
+    ? parseNodeContextLanguageV1(parentPlan.contextLanguage) : undefined
   const flow = await db.nodeFlows.get(expectedRun.flowId)
   if (!flow || !await assertRecordInScope(scope, 'nodeFlows', flow, { owner: 'work' })
     || !await assertRecordInScope(scope, 'nodeRuns', expectedRun, { owner: 'work' })) return failRead()
@@ -584,7 +597,11 @@ export async function readNodeFieldProducerPrefixV1(input: {
     exactKeys(target, ['id', 'ragDocumentId', 'updatedAt', 'values', 'serialized', ...(world ? ['foundationState'] : [])])
     if (world && !['empty', 'partial', 'complete'].includes(String(target.foundationState))) return failRead()
     exactKeys(domain, ['kind', 'targetField', 'snapshot'])
-    exactKeys(source, ['content', 'sourceHash', 'sourceKeys', 'included', 'omitted', 'trimmed', 'missing'])
+    exactKeys(source, ['content', 'sourceHash', 'sourceKeys', 'included', 'omitted', 'trimmed', 'missing',
+      ...(Object.prototype.hasOwnProperty.call(source, 'contextLanguage') ? ['contextLanguage'] : [])])
+    const sourceLanguage = Object.prototype.hasOwnProperty.call(source, 'contextLanguage')
+      ? parseNodeContextLanguageV1(source.contextLanguage) : undefined
+    if (canonicalStringify(sourceLanguage ?? null) !== canonicalStringify(contextLanguage ?? null)) return failRead()
     const payload = world ? parseWorldviewFieldCandidateDraft(JSON.stringify(core.payload)) : parseStoryCoreCandidateDraft(JSON.stringify(core.payload))
     const artifact = parseCreativeArtifactV1(core.artifact)
     if (core.version !== 1 || core.kind !== 'node-field-candidate' || core.portable !== false

@@ -1,3 +1,5 @@
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import {act, createElement} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
@@ -58,6 +60,29 @@ it('cancels without installing and ignores file reads that finish after leaving 
   // reintroduce its preview in the newly selected Work.
   expect(read).toHaveBeenCalledTimes(2)
   expect(host.textContent).toBe('')
+})
+
+it('switches only package labels and integrity notices without changing the verified preview', async () => {
+  const value = preview()
+  value.summary.actors[0].name = value.summary.kind
+  value.existing.push({releaseId: 1, localVersion: 1, releaseHash: value.releaseHash, sameContent: true, summary: null, error: packages.packageIntegrityIssue.original})
+  const unchanged = JSON.stringify(value)
+  const read = vi.spyOn(packages, 'previewChatExperiencePackageV1').mockResolvedValue(value)
+  const install = vi.spyOn(packages, 'installChatExperiencePackageV1')
+  await act(async () => root.render(createElement(ExperiencePackages, {scope, disabled: false, releases: [], onInstalled: vi.fn()})))
+  await upload()
+  try {
+    for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+      await act(async () => { expect(await changeLanguage(locale)).toBe(true) })
+      const copy = getProjectCopy(locale)
+      expect(host.textContent).toContain(copy.text('/source_f9745f42fab109b41af500a5'))
+      expect(host.textContent).toContain(copy.text('/source_d24369edbf9c3fe4c59ab889'))
+      expect(host.textContent).toContain(value.summary.actors[0].name)
+      expect(JSON.stringify(value)).toBe(unchanged)
+    }
+    expect(read).toHaveBeenCalledTimes(1)
+    expect(install).not.toHaveBeenCalled()
+  } finally { await act(async () => { await changeLanguage('zh-CN') }) }
 })
 
 it('does not offer a damaged local copy as an equivalent reinstall', async () => {

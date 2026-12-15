@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, ProjectCopyDiagnosticError as LocalizedConflictError } from '../../i18n/project-copy-value'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { importProjectJSON } from '../export/json-export'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -63,13 +65,13 @@ export interface NovelWorldDerivationPreviewV1 {
   previewHash: string
 }
 
-export class NovelWorldDerivationConflictError extends Error {}
+export class NovelWorldDerivationConflictError extends LocalizedConflictError {}
 
 async function readDerivationSource(scope: WorkspaceScope) {
   const [project, work] = await Promise.all([db.projects.get(scope.projectId), db.works.get(scope.workId)])
   if (!project || !work || work.projectId !== scope.projectId || work.worldId !== scope.worldId
     || project.workspacePurpose !== 'independent-work' || effectiveWorkKind(work) !== 'novel') {
-    throw new Error('请从一部独立长篇或短篇小说派生世界草稿。')
+    throw new SfProjectCopyError('/source_1d9dd82449cf8ffe0a45f27a', '请从一部独立长篇或短篇小说派生世界草稿。')
   }
   return { project, work }
 }
@@ -80,7 +82,7 @@ export async function previewNovelWorldDerivationV1(scope: WorkspaceScope): Prom
   const sourceRevision = await captureWorkspaceContentRevisionV1({ scope: sourceScope, worldGroupId: null })
   const { work: current } = await readDerivationSource(sourceScope)
   if (current.code !== work.code || current.title !== work.title || current.updatedAt !== work.updatedAt) {
-    throw new NovelWorldDerivationConflictError('预览期间源作品已变化，请重新检查。')
+    throw new NovelWorldDerivationConflictError(new SfProjectCopyText('/source_39ae722830ee0c600e5f2137', '预览期间源作品已变化，请重新检查。'))
   }
   const body = {
     sourceScope, workCode: work.code, workTitle: work.title,
@@ -93,13 +95,13 @@ export async function verifyNovelWorldDerivationPreviewV1(input: NovelWorldDeriv
   const preview = structuredClone(input)
   const { previewHash, ...body } = preview
   if (preview.range !== 'all-confirmed-canon' || await hashCanonicalValue(body) !== previewHash) {
-    throw new NovelWorldDerivationConflictError('派生预览或范围已变化，请重新检查全部已确认语义；当前不支持按卷或章节范围派生。')
+    throw new NovelWorldDerivationConflictError(new SfProjectCopyText('/source_c6bc9a3a3c491e1d54eb1ec1', '派生预览或范围已变化，请重新检查全部已确认语义；当前不支持按卷或章节范围派生。'))
   }
   const sourceScope = await resolveScope({ scope: preview.sourceScope })
   const { work } = await readDerivationSource(sourceScope)
   const checked = await verifyWorkspaceContentRevisionV1(preview.sourceRevision, { scope: sourceScope, worldGroupId: null })
   if (work.code !== preview.workCode || work.title !== preview.workTitle || !checked.fresh) {
-    throw new NovelWorldDerivationConflictError('作者预览后源作品已变化，请重新检查后再派生世界草稿。')
+    throw new NovelWorldDerivationConflictError(new SfProjectCopyText('/source_25eb4e786ab3a1a604d7ef91', '作者预览后源作品已变化，请重新检查后再派生世界草稿。'))
   }
   return { sourceScope, sourceRevision: preview.sourceRevision }
 }
@@ -138,7 +140,7 @@ export async function nameDerivedWorldV1(scope: WorkspaceScope, name: string, de
   scope = { ...scope }
   await db.transaction('rw', scopeTransactionTables(), async () => {
     const resolved = await resolveScope({ scope })
-    if ((await db.projects.get(resolved.projectId))?.workspacePurpose !== 'world-engine') throw Error('[derivation] 目标不是独立世界草稿')
+    if ((await db.projects.get(resolved.projectId))?.workspacePurpose !== 'world-engine') throw new SfProjectCopyError("/source_05af42a8b2315a6db5fdfda8", '[derivation] 目标不是独立世界草稿')
     const updatedAt = Date.now()
     await db.projects.update(resolved.projectId, { name, updatedAt })
     await db.worlds.update(resolved.worldId, { name, description, updatedAt })
@@ -159,22 +161,22 @@ export async function deriveNovelToWorld(
 ): Promise<DerivedNovelWorldResult> {
   const { destinationWorkspaceUid, assertCommitAuthority } = input
   const expectedSourceRevision = input.expectedSourceRevision && structuredClone(input.expectedSourceRevision)
-  if (input.formatVersion !== undefined && input.formatVersion !== 3 && input.formatVersion !== 4) throw Error('[derivation] 未知派生封存格式')
+  if (input.formatVersion !== undefined && input.formatVersion !== 3 && input.formatVersion !== 4) throw new SfProjectCopyError("/source_29fef1ba5b4e7f24b34d7a69", '[derivation] 未知派生封存格式')
   if (input.formatVersion === 4) return (await import('./narrative-derivation')).deriveNarrativeNovelToWorldV4(input)
   const sourceScope = await resolveScope({ scope: input.sourceScope })
   const [sourceProject, sourceWork] = await Promise.all([
     db.projects.get(sourceScope.projectId),
     db.works.get(sourceScope.workId),
   ])
-  if (!sourceProject || !sourceWork) throw new Error('[derivation] 源作品不存在')
+  if (!sourceProject || !sourceWork) throw new SfProjectCopyError("/source_f138c28a57b78f675b076d35", '[derivation] 源作品不存在')
   if (sourceProject.workspacePurpose === 'world-engine') {
-    throw new Error('[derivation] 世界引擎不能再次作为独立作品派生')
+    throw new SfProjectCopyError("/source_52834030050bf55b715169b0", '[derivation] 世界引擎不能再次作为独立作品派生')
   }
   if (effectiveWorkKind(sourceWork) !== 'novel') {
-    throw new Error('[derivation] 只有长篇或短篇小说可以派生世界')
+    throw new SfProjectCopyError("/source_1821eafa4cba51a378fd5919", '[derivation] 只有长篇或短篇小说可以派生世界')
   }
   if (!isWorkspaceUid(sourceProject.workspaceUid) || !isWorkCode(sourceWork.code)) {
-    throw new Error('[derivation] 源作品缺少当前架构的稳定工作区或作品身份')
+    throw new SfProjectCopyError("/source_f426e1d135747c999be1b571", '[derivation] 源作品缺少当前架构的稳定工作区或作品身份')
   }
 
   const sourceRevision = await captureWorkspaceContentRevisionV1({
@@ -184,7 +186,7 @@ export async function deriveNovelToWorld(
   if (expectedSourceRevision) {
     const expected = await verifyWorkspaceContentRevisionV1(expectedSourceRevision, { scope: sourceScope, worldGroupId: null })
     if (!expected.fresh || expected.current.vectorHash !== sourceRevision.vectorHash) {
-      throw new NovelWorldDerivationConflictError('[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿')
+      throw new NovelWorldDerivationConflictError(new SfProjectCopyText('/source_10ad4940b8bec9897360439c', '[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿'))
     }
   }
   const snapshot = await buildIndependentWorkWorldSnapshot({
@@ -273,7 +275,7 @@ export async function deriveNovelToWorld(
       } catch (cleanupCause) {
         const primary = cause instanceof Error ? cause.message : String(cause)
         const cleanup = cleanupCause instanceof Error ? cleanupCause.message : String(cleanupCause)
-        throw new Error(`[derivation] 派生失败，且新目标工作区回滚失败：${primary}；回滚：${cleanup}`)
+        throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_a704aa40ead64794a157a9f4", `[derivation] 派生失败，且新目标工作区回滚失败：${sfErrorP0}；回滚：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(primary)}`, `${(cleanup)}`)
       }
     }
     throw cause

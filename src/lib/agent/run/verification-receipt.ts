@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import type {
   AgentRunStepVerificationReceiptV1,
   VerificationCriterionReceiptV1,
@@ -34,7 +35,7 @@ function stepReceiptBody(
 
 function readHashArray(value: unknown, path: string, options: { allowEmpty?: boolean } = {}): string[] {
   const hashes = readArray(value, path).map((item, index) => readHash(item, `${path}[${index}]`))
-  if (!options.allowEmpty && hashes.length === 0) failSchema('invalid_value', path, '不得为空')
+  if (!options.allowEmpty && hashes.length === 0) failSchema('invalid_value', path, new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(hashes, path)
   return hashes
 }
@@ -45,7 +46,7 @@ function parseCriterion(value: unknown, path: string): VerificationCriterionRece
   const evidenceRefs = readArray(record.evidenceRefs, `${path}.evidenceRefs`).map((item, index) => (
     readString(item, `${path}.evidenceRefs[${index}]`, { max: 240 })
   ))
-  if (evidenceRefs.length === 0) failSchema('missing_evidence', `${path}.evidenceRefs`, '不得为空')
+  if (evidenceRefs.length === 0) failSchema('missing_evidence', `${path}.evidenceRefs`, new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(evidenceRefs, `${path}.evidenceRefs`)
   return {
     id: readString(record.id, `${path}.id`, { max: 120 }),
@@ -75,19 +76,19 @@ export function parseVerificationReceiptV1(value: unknown): VerificationReceiptV
   ] as const
   const required = keys.filter(key => key !== 'semanticVerifier' && key !== 'lineage' && key !== 'zeroModelCommit')
   assertExactKeys(record, keys, required, 'receipt')
-  if (record.version !== 1) failSchema('unsupported_version', 'receipt.version', '仅支持版本 1')
+  if (record.version !== 1) failSchema('unsupported_version', 'receipt.version', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   const adoptionEventIds = readArray(record.adoptionEventIds, 'receipt.adoptionEventIds').map((item, index) => (
     readInteger(item, `receipt.adoptionEventIds[${index}]`, { min: 1 })
   ))
   if (new Set(adoptionEventIds).size !== adoptionEventIds.length) {
-    failSchema('duplicate_value', 'receipt.adoptionEventIds', '不得包含重复 ID')
+    failSchema('duplicate_value', 'receipt.adoptionEventIds', new SfForwardedCopy("/source_1aef068f3075d13d9f8c6652",'不得包含重复 ID'))
   }
   const criteria = readArray(record.criteria, 'receipt.criteria')
     .map((item, index) => parseCriterion(item, `receipt.criteria[${index}]`))
-  if (criteria.length === 0) failSchema('invalid_criteria', 'receipt.criteria', '不得为空')
+  if (criteria.length === 0) failSchema('invalid_criteria', 'receipt.criteria', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(criteria.map(item => item.id), 'receipt.criteria')
   if (criteria.some(item => item.status !== 'passed')) {
-    failSchema('failed_criterion', 'receipt.criteria', 'accepted receipt 不得包含 failed 验收项')
+    failSchema('failed_criterion', 'receipt.criteria', new SfForwardedCopy("/source_87b80df3a1b5a2694849ecfc",'accepted receipt 不得包含 failed 验收项'))
   }
   let semanticVerifier: VerificationReceiptV1['semanticVerifier']
   if (record.semanticVerifier !== undefined) {
@@ -133,7 +134,7 @@ export function parseVerificationReceiptV1(value: unknown): VerificationReceiptV
       || contract.permissions.contextSourceKeys.length || contract.permissions.writeTargets.length || contract.executionBindings?.length
       || readArray(record.contextManifestHashes, 'receipt.contextManifestHashes').length
       || readArray(record.candidateHashes, 'receipt.candidateHashes').length || adoptionEventIds.length || semanticVerifier) {
-      failSchema('invalid_zero_model_receipt', 'receipt.zeroModelCommit', '仅零模型、零上下文、零候选/采用的确定性提交可使用此回执')
+      failSchema('invalid_zero_model_receipt', 'receipt.zeroModelCommit', new SfForwardedCopy("/source_29f91ce36bf140bbd3d229a3",'仅零模型、零上下文、零候选/采用的确定性提交可使用此回执'))
     }
     zeroModelCommit = { contractJson, inputArtifactHashes: readHashArray(proof.inputArtifactHashes, 'receipt.zeroModelCommit.inputArtifactHashes') }
   }
@@ -162,7 +163,7 @@ export async function createVerificationReceiptV1(
   const provisional = { ...body, receiptHash: '0'.repeat(64) }
   const parsed = parseVerificationReceiptV1(provisional)
   if (parsed.zeroModelCommit && await hashCanonicalValue(JSON.parse(parsed.zeroModelCommit.contractJson)) !== parsed.contractHash) {
-    failSchema('zero_model_contract_hash', 'receipt.zeroModelCommit', '零模型合同必须与当前回执的原合同 hash 一致')
+    failSchema('zero_model_contract_hash', 'receipt.zeroModelCommit', new SfForwardedCopy("/source_e9936346f37e107ca5390269",'零模型合同必须与当前回执的原合同 hash 一致'))
   }
   return { ...parsed, receiptHash: await hashCanonicalValue(receiptBody(parsed)) }
 }
@@ -191,16 +192,16 @@ export function parseAgentRunStepVerificationReceiptV1(
   ] as const
   assertExactKeys(record, keys, keys, 'stepReceipt')
   if (record.version !== 1) {
-    failSchema('unsupported_version', 'stepReceipt.version', '仅支持版本 1')
+    failSchema('unsupported_version', 'stepReceipt.version', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   }
   const criteria = readArray(record.criteria, 'stepReceipt.criteria')
     .map((item, index) => parseCriterion(item, `stepReceipt.criteria[${index}]`))
   if (criteria.length === 0) {
-    failSchema('invalid_criteria', 'stepReceipt.criteria', '不得为空')
+    failSchema('invalid_criteria', 'stepReceipt.criteria', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   }
   assertUnique(criteria.map(item => item.id), 'stepReceipt.criteria')
   if (criteria.some(item => item.status !== 'passed')) {
-    failSchema('failed_criterion', 'stepReceipt.criteria', 'accepted receipt 不得包含 failed 验收项')
+    failSchema('failed_criterion', 'stepReceipt.criteria', new SfForwardedCopy("/source_87b80df3a1b5a2694849ecfc",'accepted receipt 不得包含 failed 验收项'))
   }
   return {
     version: 1,

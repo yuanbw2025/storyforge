@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { describe, expect, it, vi } from 'vitest'
 import type { AssembleContextResult } from '../../src/lib/registry/types'
 import {
@@ -15,12 +16,11 @@ function assembled(): AssembleContextResult {
   return {
     text: '【章纲】潮门守卫不知道月井密钥。',
     segments: [{
-      key: 'chapterOutline',
+      layer: 'L0',
       label: '章纲',
       content: '潮门守卫不知道月井密钥。',
       tokens: 12,
-      priority: 100,
-      required: true,
+      trimmable: false,
     }],
     included: ['chapterOutline'],
     omitted: [],
@@ -34,6 +34,8 @@ function assembled(): AssembleContextResult {
     }],
     totalInputTokens: 12,
     inputBudget: 16_000,
+    overBudgetBeforeTrim: false,
+    overBudgetAfterTrim: false,
   }
 }
 
@@ -92,6 +94,38 @@ describe('R-HARNESS19 · 正文语义评审与一次定向修订', () => {
       candidateText: result.outputText,
       contextManifestHash: HASH,
     })).toBe(true)
+  })
+
+  it('keeps the same language for review, repair and a second review while preserving quoted evidence', async () => {
+    const requests: string[][] = []
+    await changeLanguage('en')
+    try {
+      const input = options({
+        review: async messages => {
+          requests.push(messages.map(message => message.content))
+          setLang('zh-CN')
+          return requests.length === 1 ? reviewJson('守卫说出了月井密钥。') : reviewJson('守卫只观察月井门。', false)
+        },
+        revise: async messages => {
+          requests.push(messages.map(message => message.content))
+          return '守卫只观察月井门。'
+        },
+      })
+      const result = await runProseSemanticReviewCycleV1(input)
+      expect(result.status).toBe('passed')
+      expect(requests).toHaveLength(3)
+      for (const [system, user] of [requests[0], requests[2]]) {
+        expect(system).not.toMatch(/\p{Script=Han}|\/source_/u)
+        expect(system).toContain('candidateQuote')
+        expect(system).toContain('pov-knowledge-leak')
+        expect(user).toContain('【Chapter】潮门')
+        expect(user).toContain('潮门守卫不知道月井密钥。')
+      }
+      expect(requests[1][0]).toBe('写潮门章节。')
+      expect(requests[1][1]).toBe(input.originalText)
+      expect(requests[1][2]).toContain('Candidate quote: “守卫说出了月井密钥。”')
+      expect(requests[1][2]).toContain('Revision requirements: 改为守卫只观察井门，不说出密钥。')
+    } finally { setLang('zh-CN') }
   })
 
   it('明确且可修订的 blocking 问题只修一次，并对修订稿重新评审', async () => {

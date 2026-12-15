@@ -1,9 +1,15 @@
+import { referenceDimensionLabel } from '../../i18n/reference-dimensions'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { translateRegisteredContextSource, type RegisteredContextTranslator, type RegisteredContextKey } from '../../i18n/registered-context-source'
+import { formatWorldviewBlock, formatStoryCoreBlock } from './world-foundation-context-text'
 import { selectReferenceMethods } from '../reference-analysis/context-selection'
 import type { Worldview, StoryCore, PowerSystem, Character, CreativeRules } from '../types'
 import { formatSystemFictionElementsV1 } from '../prose/system-fiction-contract'
+import type { LangCode } from '../../i18n/catalog'
+import { outlineRulesGenerationTranslator, outlineRulesPovLabel, outlineRulesCharacterDimensionLabel, outlineRulesCharacterAxes } from '../../i18n/outline-rules-generation-source'
 import type { HistoricalKeyword, HistoricalKeywordCategory } from '../types/history'
 import { KEYWORD_CATEGORY_LABELS } from '../types/history'
-import { DIMENSION_LABELS, ANALYSIS_DIMENSIONS } from '../types/reference'
+import { ANALYSIS_DIMENSIONS } from '../types/reference'
 import {
   getActiveReferenceAnalysisRun,
   getReferenceAnalysisRunChunks,
@@ -21,10 +27,10 @@ import {
 import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 
 /** 获取已缓存的上下文快照（如果有） */
-export function getContextMemo(projectId: number): string {
+export function getContextMemo(projectId: number, locale: LangCode = 'zh-CN'): string {
   const memo = loadContextMemo(projectId)
   if (!memo) return ''
-  return `【上下文快照 — 此前故事状态】\n${memo}\n【快照结束】`
+  return readPreparedProjectCopy(locale).text('/source_7f88fd8fe78c2d917ee05380', { p0: memo })
 }
 
 const POV_LABELS: Record<string, string> = {
@@ -36,99 +42,41 @@ const POV_LABELS: Record<string, string> = {
  * 此前创作规则面板填写的内容从不进入任何生成 prompt（仅 citedIds + 题材预设被用），
  * 导致作者填的写作规范喂不进 AI。此函数补齐该缺口。
  */
-export function buildCreativeRulesContext(rules: CreativeRules | null): string {
+export function buildCreativeRulesContext(rules: CreativeRules | null, locale: LangCode = 'zh-CN'): string {
   if (!rules) return ''
   const parts: string[] = []
-  if (rules.writingStyle) parts.push(`写作风格：${rules.writingStyle}`)
+  const t = outlineRulesGenerationTranslator(locale)
+  if (rules.writingStyle) parts.push(t('ctxStyle', { value: rules.writingStyle }))
   const pov = rules.narrativePOV
-  if (pov) parts.push(`叙事视角：${POV_LABELS[pov] || pov}`)
-  if (rules.atmosphere) parts.push(`基调氛围：${rules.atmosphere}`)
-  if (rules.specialRequirements) parts.push(`特殊要求：${rules.specialRequirements}`)
+  if (pov) parts.push(t('ctxPov', { value: locale === 'zh-CN' ? POV_LABELS[pov] || pov : outlineRulesPovLabel(locale, pov) }))
+  if (rules.atmosphere) parts.push(t('ctxAtmosphere', { value: rules.atmosphere }))
+  if (rules.specialRequirements) parts.push(t('ctxSpecial', { value: rules.specialRequirements }))
   try {
     const proh: string[] = JSON.parse(rules.prohibitions || '[]')
-    if (proh.length) parts.push(`禁止事项：${proh.join('；')}`)
+    if (proh.length) parts.push(t('ctxProhibitions', { value: proh.join(t('listSeparator')) }))
   } catch { /* ignore */ }
   try {
     const cons: string[] = JSON.parse(rules.consistencyRules || '[]')
-    if (cons.length) parts.push(`一致性规则：${cons.join('；')}`)
+    if (cons.length) parts.push(t('ctxConsistency', { value: cons.join(t('listSeparator')) }))
   } catch { /* ignore */ }
-  const systemFiction = formatSystemFictionElementsV1(rules.systemFictionElements)
+  const systemFiction = formatSystemFictionElementsV1(rules.systemFictionElements, locale)
   if (systemFiction) parts.push(systemFiction)
   if (!parts.length) return ''
-  return `【创作规则】（务必遵守）\n${parts.join('\n')}`
+  return t('ctxRulesHeader', { body: parts.join('\n') })
 }
 
 // ── 单一事实源：世界观/故事核心/力量体系的字段格式化（单世界与多世界共用，杜绝漂移） ──
 
-/** 格式化当前世界观中由作者维护的自然物产明细。 */
-function formatNaturalResources(nr: Worldview['naturalResources']): string {
-  if (!nr) return ''
-  const parts = [
-    nr.rareCreatures && `珍禽异兽：${nr.rareCreatures}`,
-    nr.herbs && `灵药草药：${nr.herbs}`,
-    nr.minerals && `矿石矿料：${nr.minerals}`,
-    nr.others && `其他物产：${nr.others}`,
-  ].filter(Boolean)
-  return parts.length ? `自然物产（${parts.join('；')}）` : ''
-}
-
-/**
- * 格式化世界观全部字段为【世界观】块。
- * 覆盖所有当前面板可填字段；上下文装配只读取当前规范字段。
- */
-export function formatWorldviewBlock(wv: Worldview | null): string {
-  if (!wv) return ''
-  // 放开字段级硬截断:核心设定完整注入,不再每字段砍成 150-300 字。
-  // 每个上下文源仍有 token 软上限(assembleContext 的 capBySourceBudget),真超模型窗口才软裁。
-  const d = wv.divineDesign
-  const divine = d?.hasDivinity
-    ? `神明设定：${[d.divineRank, d.divineNames, d.divineRules].filter(Boolean).join('；')}`
-    : ''
-  const fields = [
-    wv.worldOrigin && `世界来源：${wv.worldOrigin}`,
-    wv.powerHierarchy && `力量体系概述：${wv.powerHierarchy}`,
-    divine,
-    wv.worldStructure && `世界结构：${wv.worldStructure}`,
-    wv.worldDimensions && `世界尺寸：${wv.worldDimensions}`,
-    wv.continentLayout && `地貌分布：${wv.continentLayout}`,
-    wv.regionDimensions && `重镇/区域分布：${wv.regionDimensions}`,
-    wv.mountainsRivers && `山川河流：${wv.mountainsRivers}`,
-    wv.climateByRegion && `气候环境：${wv.climateByRegion}`,
-    wv.naturalResourceOverview && `自然资源：${wv.naturalResourceOverview}`,
-    formatNaturalResources(wv.naturalResources),
-    wv.races && `种族民族：${wv.races}`,
-    wv.factionLayout && `势力分布：${wv.factionLayout}`,
-    wv.politicsOverview && `政治制度：${wv.politicsOverview}`,
-    wv.economyOverview && `经济制度：${wv.economyOverview}`,
-    wv.cultureOverview && `文化制度：${wv.cultureOverview}`,
-    wv.internalConflicts && `矛盾冲突：${wv.internalConflicts}`,
-    wv.itemDesign && `道具设计：${wv.itemDesign}`,
-  ].filter(Boolean)
-  return fields.length ? `【世界观】\n${fields.join('\n')}` : ''
-}
-
-/** 格式化故事核心为【故事核心】块（全字段）。 */
-export function formatStoryCoreBlock(sc: StoryCore | null): string {
-  if (!sc) return ''
-  const parts = [
-    sc.logline && `一句话故事：${sc.logline}`,
-    sc.concept && `故事概念：${sc.concept}`,
-    sc.theme && `主题：${sc.theme}`,
-    sc.centralConflict && `核心冲突：${sc.centralConflict}`,
-    sc.plotPattern && `情节模式：${sc.plotPattern}`,
-    sc.mainPlot && `主线：${sc.mainPlot}`,
-    sc.subPlots && `复线：${sc.subPlots}`,
-  ].filter(Boolean)
-  return parts.length ? `【故事核心】\n${parts.join('\n')}` : ''
-}
+/** Shared pure projections retain their original public import location. */
+export { formatWorldviewBlock, formatStoryCoreBlock } from './world-foundation-context-text'
 
 /** The origin editor owns both the overview and these structured details.
  * Preserve free-form legacy levels and JSON attributes; never drop rules-only data. */
-export function formatPowerSystemBlock(ps: PowerSystem | null): string {
+export function formatPowerSystemBlock(ps: PowerSystem | null, t: RegisteredContextTranslator = translateRegisteredContextSource): string {
   if (!ps) return ''
   const parts: string[] = []
-  if (ps.name) parts.push(`体系名称：${ps.name}`)
-  if (ps.description) parts.push(`体系描述：${ps.description}`)
+  if (ps.name) parts.push(t('statePowerName', { text: String(ps.name) }))
+  if (ps.description) parts.push(t('statePowerDescription', { text: String(ps.description) }))
   if (ps.levels?.trim()) {
     let levels = ps.levels
     try {
@@ -137,22 +85,22 @@ export function formatPowerSystemBlock(ps: PowerSystem | null): string {
         levels = parsed.map(level => typeof level === 'string' ? level : JSON.stringify(level)).join(' → ')
       }
     } catch { /* Author-entered newline lists are valid text, not failed JSON. */ }
-    if (levels) parts.push(`等级阶梯：${levels}`)
+    if (levels) parts.push(t('statePowerLevels', { text: levels }))
   }
-  if (ps.rules) parts.push(`规则：${ps.rules}`)
-  return parts.length ? `【力量体系·规则明细】\n${parts.join('\n')}` : ''
+  if (ps.rules) parts.push(t('statePowerRules', { text: String(ps.rules) }))
+  return parts.length ? `${t('statePowerHeading')}\n${parts.join('\n')}` : ''
 }
 
 /** 构建世界观上下文摘要（单世界）。 */
-export function buildWorldContext(wv: Worldview | null, sc: StoryCore | null, ps: PowerSystem | null): string {
+export function buildWorldContext(wv: Worldview | null, sc: StoryCore | null, ps: PowerSystem | null, t: RegisteredContextTranslator = translateRegisteredContextSource): string {
   if (!wv && !sc && !ps) return ''
   const parts: string[] = []
 
-  const wvBlock = formatWorldviewBlock(wv)
+  const wvBlock = formatWorldviewBlock(wv, t)
   if (wvBlock) parts.push(wvBlock)
-  const scBlock = formatStoryCoreBlock(sc)
+  const scBlock = formatStoryCoreBlock(sc, t)
   if (scBlock) parts.push(scBlock)
-  const psBlock = formatPowerSystemBlock(ps)
+  const psBlock = formatPowerSystemBlock(ps, t)
   if (psBlock) parts.push(psBlock)
 
   return parts.join('\n\n')
@@ -165,8 +113,9 @@ export function buildWorldContext(wv: Worldview | null, sc: StoryCore | null, ps
  * - 次要角色：一句话描述+关系
  * - NPC/路人：仅名字、戏份与九宫格阵营
  */
-export function buildCharacterContext(characters: Character[]): string {
+export function buildCharacterContext(characters: Character[], locale: LangCode = 'zh-CN'): string {
   if (!characters.length) return ''
+  const t = outlineRulesGenerationTranslator(locale)
   const normalizedCharacters = characters.map(character => ({
     ...character,
     ...normalizeCharacterAxes(character as unknown as Record<string, unknown>),
@@ -176,58 +125,59 @@ export function buildCharacterContext(characters: Character[]): string {
   const supporting = normalizedCharacters.filter(c => c.roleWeight === 'secondary')
   const others = normalizedCharacters.filter(c => c.roleWeight === 'npc' || c.roleWeight === 'extra')
   const axes = (c: Character) =>
-    `${ROLE_WEIGHT_LABELS[c.roleWeight]} · ${ORDER_AXIS_LABELS[c.orderAxis]}${MORAL_AXIS_LABELS[c.moralAxis]}`
+    locale === 'zh-CN' ? `${ROLE_WEIGHT_LABELS[c.roleWeight]} · ${ORDER_AXIS_LABELS[c.orderAxis]}${MORAL_AXIS_LABELS[c.moralAxis]}` : outlineRulesCharacterAxes(locale, c)
 
   const parts: string[] = []
 
   if (core.length) {
-    parts.push('【核心角色（完整信息）】')
+    parts.push(t('charactersCoreHeader'))
     for (const c of core) {
       // 核心角色:从 CHARACTER_DIMENSIONS 单源遍历注入所有已填维度(含 A 扩充的 13 维),
       // 让设计的 价值观/恐惧/目标/弱点… 真正进入生成上下文。relationships 非维度,单列保留。
       // 放开字段硬截断,完整注入(源级 token 软上限仍兜底)。
       const details = [
-        `${c.name}（${axes(c)}）`,
+        t('characterIdentity', { name: c.name, axes: axes(c) }),
         ...CHARACTER_DIMENSIONS.map(d => {
           const v = (c[d.key] as string | undefined)?.trim()
-          return v ? `${d.label}：${v}` : ''
+          return v ? t('characterField', { label: locale === 'zh-CN' ? d.label : outlineRulesCharacterDimensionLabel(locale, d.key), value: v }) : ''
         }),
-        c.relationships?.trim() ? `人物关系：${c.relationships.trim()}` : '',
-      ].filter(Boolean).join('；')
+        c.relationships?.trim() ? t('characterRelationship', { value: c.relationships.trim() }) : '',
+      ].filter(Boolean).join(t('characterDetailsSeparator'))
       parts.push(details)
     }
   }
 
   if (supporting.length) {
-    parts.push('【次要角色（一句话+关系）】')
+    parts.push(t('charactersSupportingHeader'))
     for (const c of supporting) {
-      parts.push(`${c.name}：${c.shortDescription || '（无描述）'}${c.relationships ? `，关系：${c.relationships}` : ''}`)
+      parts.push(t('supportingCharacter', { name: c.name, description: c.shortDescription || t('characterNoDescription'), relationship: c.relationships ? t('supportingRelationship', { value: c.relationships }) : '' }))
     }
   }
 
   if (others.length) {
-    parts.push('【其他角色（仅名字）】')
-    parts.push(others.map(c => `${c.name}（${axes(c)}）`).join('、'))
+    parts.push(t('charactersOthersHeader'))
+    parts.push(others.map(c => t('characterIdentity', { name: c.name, axes: axes(c) })).join(t('characterOthersSeparator')))
   }
 
   return parts.join('\n')
 }
 
 /** Full single-character source for targeted edits; unlike roster context it never downshifts NPC fields. */
-export function buildTargetCharacterContext(character: Character | null): string {
+export function buildTargetCharacterContext(character: Character | null, locale: LangCode = 'zh-CN'): string {
   if (!character) return ''
+  const t = outlineRulesGenerationTranslator(locale)
   const normalized = {
     ...character,
     ...normalizeCharacterAxes(character as unknown as Record<string, unknown>),
   } as Character
-  const axes = `${ROLE_WEIGHT_LABELS[normalized.roleWeight]} · ${ORDER_AXIS_LABELS[normalized.orderAxis]}${MORAL_AXIS_LABELS[normalized.moralAxis]}`
+  const axes = locale === 'zh-CN' ? `${ROLE_WEIGHT_LABELS[normalized.roleWeight]} · ${ORDER_AXIS_LABELS[normalized.orderAxis]}${MORAL_AXIS_LABELS[normalized.moralAxis]}` : outlineRulesCharacterAxes(locale, normalized)
   return [
-    `【本次目标角色】${normalized.name}（${axes}）`,
+    t('targetCharacterHeader', { name: normalized.name, axes }),
     ...CHARACTER_DIMENSIONS.map(dimension => {
       const value = (normalized[dimension.key] as string | undefined)?.trim()
-      return value ? `${dimension.label}：${value}` : `${dimension.label}：（未填写）`
+      return t('characterField', { label: locale === 'zh-CN' ? dimension.label : outlineRulesCharacterDimensionLabel(locale, dimension.key), value: value || t('unfilledDimension') })
     }),
-    normalized.relationships?.trim() ? `人物关系：${normalized.relationships.trim()}` : '人物关系：（未填写）',
+    t('characterRelationship', { value: normalized.relationships?.trim() || t('unfilledDimension') }),
   ].join('\n')
 }
 
@@ -251,7 +201,8 @@ export function filterActiveCharacters(characters: Character[], currentChapterId
  * 构建"引用手法"上下文 —— 从已分析的参考作品中提取方法论注入 AI prompt。
  * 将每个维度的分析结论合并、去重、精简，形成可操作的创作指导。
  */
-export async function buildRefAnalysisContext(refIds: number[]): Promise<string> {
+export async function buildRefAnalysisContext(refIds: number[], locale: LangCode = 'zh-CN'): Promise<string> {
+  const copy = readPreparedProjectCopy(locale)
   if (!refIds.length) return ''
 
   const parts: string[] = []
@@ -279,13 +230,13 @@ export async function buildRefAnalysisContext(refIds: number[]): Promise<string>
     } catch { /* Historical invalid summary: fall back to this run's chunks. */ }
     const byDimension = ANALYSIS_DIMENSIONS.map(dim => {
       const adopted = summary[dim]
-      const header = `【${ref.title} · v${activeRun.version} · ${DIMENSION_LABELS[dim]}】`
-      if (typeof adopted === 'string' && adopted.trim()) return [`${header}\n已采纳综合（分析解释，非原文）：${adopted.trim()}`]
+      const header = `【${ref.title} · v${activeRun.version} · ${referenceDimensionLabel(locale, dim)}】`
+      if (typeof adopted === 'string' && adopted.trim()) return [copy.text('/source_2919eb3fb058cf96d0d8b087', { p0: header, p1: adopted.trim() })]
       return [...chunks].sort((a, b) => a.chunkIndex - b.chunkIndex)
         .flatMap(chunk => {
           const value = chunk[dim]?.trim()
           return value && value !== '本块未涉及'
-            ? [`${header} 块 ${chunk.chunkIndex + 1}${chunk.label ? ` · ${chunk.label}` : ''}\n${value}`]
+            ? [copy.text('/source_538d62718a82341c99276c2c', { p0: header, p1: chunk.chunkIndex + 1, p2: chunk.label ? ` · ${chunk.label}` : '', p3: value })]
             : []
         })
     })
@@ -295,7 +246,7 @@ export async function buildRefAnalysisContext(refIds: number[]): Promise<string>
     }
   }
 
-  return selectReferenceMethods(parts)
+  return selectReferenceMethods(parts, locale)
 }
 
 /** 构建世界观各维度已有内容（用于 AI 生成时做参考） */
@@ -307,7 +258,7 @@ export async function buildRefAnalysisContext(refIds: number[]): Promise<string>
  * 从 DB 读取项目的历史事件和关键词，格式化为 AI 可用的上下文。
  * 完整保留所选世界的历史、纪年和关键词。
  */
-export async function buildHistoricalContext(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<string> {
+export async function buildHistoricalContext(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const parts: string[] = []
   const project = await db.projects.get(projectId)
   const resolved = scope ?? await resolveScope({ projectId })
@@ -322,12 +273,12 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
   const overview = history?.overview?.trim()
   const eraSystem = history?.eraSystem?.trim()
   if (overview) {
-    const block = `【历史总述】\n${overview}`
+    const block = t('stateHistoryOverview', { text: overview })
     parts.push(block)
 
   }
   if (eraSystem) {
-    const block = `【纪年体系】\n${eraSystem}`
+    const block = t('stateHistoryCalendar', { text: eraSystem })
     parts.push(block)
 
   }
@@ -337,11 +288,10 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
     .sort((a, b) => a.year - b.year))
 
   if (events.length > 0) {
-    const eventLines: string[] = ['【历史时间线】']
+    const eventLines: string[] = [t('stateHistoryTimeline')]
     for (const e of events) {
-      const marker = e.isHistorical ? '📜史实' : '✨虚构'
-      const line = `- ${e.date}（${marker}）：${e.title}${e.description ? `——${e.description}` : ''}`
-
+      const marker = t(e.isHistorical ? 'stateHistoryReal' : 'stateHistoryFiction')
+      const line = t('stateHistoryEvent', { date: String(e.date), marker, title: String(e.title), description: e.description ? t('stateHistoryDescription', { text: String(e.description) }) : '' })
       eventLines.push(line)
 
     }
@@ -361,15 +311,16 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
       byCategory.set(kw.category, list)
     }
 
-    const kwLines: string[] = ['【时代关键词——创作中必须使用这些时代元素，禁止超越时代的物品/制度】']
+    const kwLines: string[] = [t('stateHistoryKeywords')]
     for (const [cat, kws] of byCategory) {
       const label = KEYWORD_CATEGORY_LABELS[cat] || cat
+      const nativeLabel = Object.prototype.hasOwnProperty.call(KEYWORD_CATEGORY_LABELS, cat)
+        ? t(`stateHistoryCategory_${cat}` as RegisteredContextKey) : label
       const items = kws.map(k => {
-        const desc = k.description ? `（${k.description}）` : ''
+        const desc = k.description ? t('stateHistoryKeywordDescription', { text: String(k.description) }) : ''
         return `${k.keyword}${desc}`
-      }).join('、')
-      const line = `· ${label}：${items}`
-
+      }).join(t('stateListSeparator'))
+      const line = t('stateHistoryCategoryLine', { label: String(nativeLabel), items })
       kwLines.push(line)
 
     }
@@ -387,14 +338,14 @@ export async function buildHistoricalContext(projectId: number, worldGroupId?: n
  * 导致作者建的地点在 AI 写正文时读不到。此函数补齐。
  * @param worldGroupId 多世界：当前世界（importantLocations 暂无世界字段，按项目全量，预算限制）
  */
-export async function buildLocationContext(projectId: number, scope?: WorkspaceScope): Promise<string> {
+export async function buildLocationContext(projectId: number, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
   const locs = await readOwnedRows<any>(scope ?? await resolveScope({ projectId }), 'importantLocations', { owner: 'world' })
   if (!locs.length) return ''
   const sorted = locs.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
   const lines = sorted.map(l => {
-    const sig = l.significance ? `（${l.significance}）` : ''
-    const desc = l.description ? `：${l.description}` : ''
+    const sig = l.significance ? t('stateLocationSignificance', { text: String(l.significance) }) : ''
+    const desc = l.description ? t('stateLocationDescription', { text: String(l.description) }) : ''
     return `- ${l.name}${sig}${desc}`
   })
-  return `【重要地点】\n${lines.join('\n')}`
+  return t('stateLocationsHeading', { text: lines.join('\n') })
 }

@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import type { DetailedOutline, EmotionBeatCard, ScenePace } from '../types'
 
 export interface ConflictWarning {
@@ -20,24 +22,26 @@ const EMOTION_CONFLICT_MAP: Record<string, string[]> = {
   '热血': ['悲伤', '恐惧', '平静'],
 }
 
-function detectEmotionConflict(
+export function detectOutlineBeatConflicts(
   detailed: DetailedOutline | undefined,
   beatCard: EmotionBeatCard | undefined,
+  locale: LangCode,
 ): ConflictWarning[] {
+  if (!detailed?.scenes.length || !beatCard?.beats.length) return []
   const warnings: ConflictWarning[] = []
-  if (!detailed || !beatCard) return warnings
+  const copy = readPreparedProjectCopy(locale)
 
   const scenesText = detailed.scenes.map(s => s.summary + ' ' + s.conflict).join(' ')
   const beatsText = beatCard.beats.map(b => b.emotionTone + ' ' + b.readerFeeling).join(' ')
 
   for (const [emotion, conflicts] of Object.entries(EMOTION_CONFLICT_MAP)) {
     const hasEmotion = beatsText.includes(emotion)
-    const hasConflict = conflicts.some(c => scenesText.includes(c))
-    if (hasEmotion && hasConflict) {
+    const conflict = conflicts.find(c => scenesText.includes(c))
+    if (hasEmotion && conflict) {
       warnings.push({
         type: 'emotion',
         severity: 'conflict',
-        message: `情感基调冲突：细纲中提到"${conflicts.find(c => scenesText.includes(c))}"，但情感节拍设定为"${emotion}"`,
+        message: copy.text('/source_cdd0d991f6b483c545df24d4', { p0: conflict, p1: emotion }),
       })
     }
   }
@@ -48,8 +52,8 @@ function detectEmotionConflict(
     warnings.push({
       type: 'structure',
       severity: 'warning',
-      message: `结构不匹配：细纲有 ${sceneCount} 个场景，情感节拍有 ${beatCount} 个节拍`,
-      detail: '建议调整为相近数量，便于一一对应',
+      message: copy.text('/source_c1b0c6283c2f3ce37f1e2ac6', { p0: sceneCount, p1: beatCount }),
+      detail: copy.text('/source_a5045b3b812b75105a343536'),
     })
   }
 
@@ -65,22 +69,12 @@ function detectEmotionConflict(
       warnings.push({
         type: 'location',
         severity: 'warning',
-        message: '地点信息不一致：情感节拍中提到的地点与细纲场景地点可能不匹配',
+        message: copy.text('/source_a3b24e6a8dcf6bf0077311db'),
       })
     }
   }
 
   return warnings
-}
-
-export function detectOutlineBeatConflicts(
-  detailed: DetailedOutline | undefined,
-  beatCard: EmotionBeatCard | undefined,
-): ConflictWarning[] {
-  if (!detailed || !beatCard) return []
-  if (detailed.scenes.length === 0 || beatCard.beats.length === 0) return []
-
-  return detectEmotionConflict(detailed, beatCard)
 }
 
 export function adaptOutlineToBeat(

@@ -1,7 +1,12 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import Dexie from 'dexie'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../ai/config-readiness'
+import { getAIConfigRequiredError, isAIConfigReady } from '../../ai/config-readiness'
 import { hashChapterText } from '../../ai/chapter-memory/text-normalization'
 import {
   buildImpactStoryTimelineRegenerationMessagesV1,
@@ -76,6 +81,7 @@ interface ImpactStoryTimelineLineageV1 {
 export interface ImpactStoryTimelineRegenerationCandidateV1 {
   version: 1
   kind: 'impact-story-timeline-regeneration-candidate'
+  instructionLocale?: LangCode
   portable: false
   projectId: number
   worldId: number
@@ -160,10 +166,10 @@ function sameValue(left: unknown, right: unknown): boolean {
   return canonicalStringify(left) === canonicalStringify(right)
 }
 
-function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw new Error(`${label}字段不在允许闭集。`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP05}字段不在允许闭集。`, {p0: sfErrorP05}))(sfCopyParameter(label))
   }
 }
 
@@ -222,7 +228,7 @@ function assertEligibleItem(
     || item.action !== 'review-derived-state' || item.kind !== 'timeline-event'
     || item.table !== 'storyTimelineEvents' || !Number.isInteger(item.recordId)
     || item.nodeId !== `timeline-event:${item.recordId}`) {
-    throw new Error('当前 H57 plan 中不存在可重建的故事年表事件项。')
+    throw new SfProjectCopyError("/source_8f88b6b5d2fec38fd5041005", '当前 H57 plan 中不存在可重建的故事年表事件项。')
   }
   return item
 }
@@ -241,32 +247,34 @@ export async function readImpactStoryTimelineRegenerationReadinessV1(input: {
 }
 
 async function prepareInput(input: {
+  locale: LangCode
   scope: WorkspaceScope
   replan: ImpactPostCorrectionReplanResultV1
   item: ImpactRemediationItemV1
 }): Promise<PreparedInputV1> {
   const source = await db.chapters.get(input.replan.output.sourceChapterId)
   if (!source || !await assertRecordInScope(input.scope, 'chapters', source, { owner: 'work' })) {
-    throw new Error('年表重建的影响来源章节不存在或越界。')
+    throw new SfProjectCopyError("/source_9cafaf5716a9fde02cd729e1", '年表重建的影响来源章节不存在或越界。')
   }
   const target = await db.storyTimelineEvents.get(input.item.recordId!)
   if (!target || !await assertRecordInScope(input.scope, 'storyTimelineEvents', target, { owner: 'work' })) {
-    throw new Error('年表重建的目标事件不存在或越界。')
+    throw new SfProjectCopyError("/source_0bb5c2960622bd668e8fb567", '年表重建的目标事件不存在或越界。')
   }
   if (!Number.isInteger(target.chapterId) || (target.chapterId ?? 0) < 1) {
-    throw new Error('年表重建目标没有有效章节绑定。')
+    throw new SfProjectCopyError("/source_ea307a4571ebd0282ba0c28f", '年表重建目标没有有效章节绑定。')
   }
   const targetChapterId = target.chapterId as number
   const chapter = await db.chapters.get(targetChapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('年表重建目标章节不存在或越界。')
+    throw new SfProjectCopyError("/source_7b6d5ed4943992b2b9f15ad8", '年表重建目标章节不存在或越界。')
   }
   const outline = await db.outlineNodes.get(chapter.outlineNodeId)
   if (!outline || !await assertRecordInScope(input.scope, 'outlineNodes', outline, { owner: 'work' })) {
-    throw new Error('年表重建目标章纲不存在或越界。')
+    throw new SfProjectCopyError("/source_f5559d33fcd364c57f742c5b", '年表重建目标章纲不存在或越界。')
   }
   const baseline = targetBaseline(target as Record<string, any>)
   const assembled = await assembleContext({
+    locale: input.locale,
     projectId: input.scope.projectId,
     scope: input.scope,
     chapterId: baseline.chapterId,
@@ -277,12 +285,13 @@ async function prepareInput(input: {
   for (const key of IMPACT_STORY_TIMELINE_REGENERATION_CONTEXT_SOURCE_KEYS_V1) {
     const evidence = assembled.sourceEvidence?.find(item => item.key === key)
     if (evidence?.status !== 'included' || evidence.delivery !== 'full') {
-      throw new Error(`年表重建关键 Context “${key}”未无损进入模型。`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_39e9982c4811ac0c83a975bd", `年表重建关键 Context “${sfErrorP04}”未无损进入模型。`, {p0: sfErrorP04}))(`${(key)}`)
     }
   }
   const allowedEvidenceRefs = [...new Set(assembled.segments.map(segment => segment.label))]
-  const template = readImpactStoryTimelineRegenerationPromptTemplateV1()
+  const template = readImpactStoryTimelineRegenerationPromptTemplateV1(input.locale)
   const messages = buildImpactStoryTimelineRegenerationMessagesV1({
+    locale: input.locale,
     registeredContext: assembled.text,
     item: input.item,
     target: baseline,
@@ -291,7 +300,7 @@ async function prepareInput(input: {
   })
   const modelInput = messages.map(message => message.content).join('\n')
   const missing = assembled.segments.find(segment => !modelInput.includes(segment.content))
-  if (missing) throw new Error(`年表重建登记来源“${missing.label}”未实际进入模型 Prompt。`)
+  if (missing) throw ((sfErrorP03) => new SfProjectCopyError("/source_64c6d4f7e154e73fd95c5937", `年表重建登记来源“${sfErrorP03}”未实际进入模型 Prompt。`, {p0: sfErrorP03}))(`${(missing.label)}`)
   return {
     worldGroupId: outline.worldGroupId ?? null,
     sourceTextHash: await hashChapterText(source.content ?? ''),
@@ -309,6 +318,7 @@ async function prepareInput(input: {
 }
 
 function contract(input: {
+  locale: LangCode
   scope: WorkspaceScope
   sourceChapterId: number
   targetChapterId: number
@@ -321,7 +331,7 @@ function contract(input: {
   const skill = getAgentSkillV1(IMPACT_STORY_TIMELINE_REGENERATION_SKILL_ID_V1, 'prose')
   return {
     version: 1 as const,
-    objective: `根据 H57 当前影响计划重建故事年表事件 #${input.targetEventId}（依赖 ${input.dependencyProofHash}）`,
+    objective: getProjectCopy(input.locale).text('/source_f40ce91ec266d13b2ce19981', { p0: input.targetEventId, p1: input.dependencyProofHash }),
     workflowKind: 'generate-verify-revise' as const,
     lineage: { parent: {
       runId: input.parent.snapshot.run.id,
@@ -382,25 +392,25 @@ function contract(input: {
 }
 
 function assertItem(value: unknown): asserts value is ImpactRemediationItemV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('年表重建影响项无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_d8e0a264708f8deaf8d9bb50", '年表重建影响项无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['id', 'nodeId', 'kind', 'table', 'recordId', 'action', 'mode', 'reason', 'dependencyNodeIds'], '年表重建影响项 ')
+  exactKeys(row, ['id', 'nodeId', 'kind', 'table', 'recordId', 'action', 'mode', 'reason', 'dependencyNodeIds'], new SfProjectCopyText("/source_8853a8267bf1dd26385652ac",'年表重建影响项 '))
   if (typeof row.id !== 'string' || typeof row.nodeId !== 'string' || row.kind !== 'timeline-event'
     || row.table !== 'storyTimelineEvents' || !Number.isInteger(row.recordId)
     || row.action !== 'review-derived-state' || row.mode !== 'author-confirmed'
     || typeof row.reason !== 'string' || !Array.isArray(row.dependencyNodeIds)
     || row.nodeId !== `timeline-event:${row.recordId}`) {
-    throw new Error('年表重建影响项不完整。')
+    throw new SfProjectCopyError("/source_96132febe164ec0d792579c5", '年表重建影响项不完整。')
   }
 }
 
 function assertTargetBaseline(value: unknown): asserts value is TargetTimelineBaselineV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('年表目标 baseline 无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_bbda810acc3557d499b869b2", '年表目标 baseline 无效。')
   const row = value as Record<string, unknown>
   exactKeys(row, [
     'id', 'title', 'storyTime', 'importance', 'description',
     'chapterId', 'chapterTitle', 'order', 'createdAt',
-  ], '年表目标 baseline ')
+  ], new SfProjectCopyText("/source_493eff9e3468ff363b57f2e5",'年表目标 baseline '))
   if (!Number.isInteger(row.id) || (row.id as number) < 1
     || typeof row.title !== 'string' || !row.title.trim()
     || typeof row.storyTime !== 'string'
@@ -409,14 +419,15 @@ function assertTargetBaseline(value: unknown): asserts value is TargetTimelineBa
     || !Number.isInteger(row.chapterId) || (row.chapterId as number) < 1
     || typeof row.chapterTitle !== 'string'
     || !Number.isInteger(row.order) || !Number.isFinite(row.createdAt)) {
-    throw new Error('年表目标 baseline 不完整。')
+    throw new SfProjectCopyError("/source_e6d848a9329c8e23014b7f9c", '年表目标 baseline 不完整。')
   }
 }
 
 async function parseCandidate(value: unknown): Promise<ImpactStoryTimelineRegenerationCandidateV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('年表重建候选检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_aa172715a9a6c1b01a005ff5", '年表重建候选检查点无效。')
   const row = value as Record<string, any>
   exactKeys(row, [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'worldGroupId',
     'sourceChapterId', 'targetChapterId', 'targetEventId', 'durableRunId',
     'item', 'lineage', 'dependencyProofs', 'dependencyProofHash',
@@ -424,7 +435,7 @@ async function parseCandidate(value: unknown): Promise<ImpactStoryTimelineRegene
     'contextManifestHash', 'contextInputHash', 'sourceContextHash',
     'promptTemplateHash', 'promptHash', 'modelOutputHash', 'allowedEvidenceRefs',
     'result', 'resultHash', 'candidateHash',
-  ], '年表重建候选 ')
+  ], new SfProjectCopyText("/source_a321feb7e830f563742e947e",'年表重建候选 '))
   if (row.version !== 1 || row.kind !== 'impact-story-timeline-regeneration-candidate' || row.portable !== false
     || ![
       row.projectId, row.worldId, row.workId, row.sourceChapterId,
@@ -437,29 +448,29 @@ async function parseCandidate(value: unknown): Promise<ImpactStoryTimelineRegene
       row.promptTemplateHash, row.promptHash, row.modelOutputHash, row.resultHash, row.candidateHash,
     ].every(isHash)
     || !Array.isArray(row.dependencyProofs) || !Array.isArray(row.allowedEvidenceRefs)) {
-    throw new Error('年表重建候选检查点不完整。')
+    throw new SfProjectCopyError("/source_e22b1fa4a9efa57c37467d5a", '年表重建候选检查点不完整。')
   }
   assertItem(row.item)
   assertTargetBaseline(row.targetBaseline)
   row.dependencyProofs.forEach(assertImpactDependencyProofV1)
   if (await hashCanonicalValue(row.dependencyProofs) !== row.dependencyProofHash) {
-    throw new Error('年表重建依赖证明 hash 不匹配。')
+    throw new SfProjectCopyError("/source_50f069a963cf50701916b0c0", '年表重建依赖证明 hash 不匹配。')
   }
-  if (!row.lineage || typeof row.lineage !== 'object' || Array.isArray(row.lineage)) throw new Error('年表重建 lineage 无效。')
-  exactKeys(row.lineage, ['replanRunId', 'replanReceiptHash', 'replanOutputHash', 'planHash', 'graphHash', 'itemId'], '年表重建 lineage ')
+  if (!row.lineage || typeof row.lineage !== 'object' || Array.isArray(row.lineage)) throw new SfProjectCopyError("/source_e7d14c6a436f6ede04635eff", '年表重建 lineage 无效。')
+  exactKeys(row.lineage, ['replanRunId', 'replanReceiptHash', 'replanOutputHash', 'planHash', 'graphHash', 'itemId'], new SfProjectCopyText("/source_0bf84a9ac5315af9e8918a3b",'年表重建 lineage '))
   if (!Number.isInteger(row.lineage.replanRunId)
     || ![row.lineage.replanReceiptHash, row.lineage.replanOutputHash, row.lineage.planHash, row.lineage.graphHash].every(isHash)
     || row.lineage.itemId !== row.item.id || row.targetEventId !== row.item.recordId
     || row.targetBaseline.id !== row.targetEventId || row.targetBaseline.chapterId !== row.targetChapterId
     || await hashCanonicalValue(row.targetBaseline) !== row.targetBaselineHash) {
-    throw new Error('年表重建 lineage 或目标 baseline 不匹配。')
+    throw new SfProjectCopyError("/source_d905c40fd6acc3a6530dcf15", '年表重建 lineage 或目标 baseline 不匹配。')
   }
   const result = parseImpactStoryTimelineRegenerationResultStrictV1(JSON.stringify(row.result), row.allowedEvidenceRefs)
   if (!sameValue(result, row.result) || await hashCanonicalValue(result) !== row.resultHash) {
-    throw new Error('年表重建结果或 hash 不匹配。')
+    throw new SfProjectCopyError("/source_d46c345307cc0aafc434c601", '年表重建结果或 hash 不匹配。')
   }
   const { candidateHash, ...body } = row
-  if (await hashCanonicalValue(body) !== candidateHash) throw new Error('年表重建候选 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_ee642521f063fd333fe63d2a", '年表重建候选 hash 不匹配。')
   return row as ImpactStoryTimelineRegenerationCandidateV1
 }
 
@@ -470,9 +481,9 @@ async function parseState(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'impact-story-timeline-regeneration-adoption-intent') {
     const row = value as Record<string, any>
-    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'formal', 'formalHash', 'intentHash'], '年表重建采纳意图 ')
+    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'formal', 'formalHash', 'intentHash'], new SfProjectCopyText("/source_5a687941cd734ba75b545048",'年表重建采纳意图 '))
     if (row.version !== 1 || row.portable !== false || !row.formal || !isHash(row.formalHash) || !isHash(row.intentHash)) {
-      throw new Error('年表重建采纳意图不完整。')
+      throw new SfProjectCopyError("/source_7d442a684f27e466d5328917", '年表重建采纳意图不完整。')
     }
     const candidate = await parseCandidate(row.candidate)
     const formal = {
@@ -481,10 +492,10 @@ async function parseState(value: unknown): Promise<{
       description: candidate.result.description,
     }
     if (!sameValue(formal, row.formal) || await hashCanonicalValue(formal) !== row.formalHash) {
-      throw new Error('年表重建冻结正式值与候选不匹配。')
+      throw new SfProjectCopyError("/source_cfe8d8f2fa70bee8d732620b", '年表重建冻结正式值与候选不匹配。')
     }
     const { intentHash, ...body } = row
-    if (await hashCanonicalValue(body) !== intentHash) throw new Error('年表重建采纳意图 hash 不匹配。')
+    if (await hashCanonicalValue(body) !== intentHash) throw new SfProjectCopyError("/source_34fa430ef9da0040182ef0b1", '年表重建采纳意图 hash 不匹配。')
     return { candidate, intent: row as ImpactStoryTimelineAdoptionIntentV1 }
   }
   return { candidate: await parseCandidate(value), intent: null }
@@ -492,7 +503,7 @@ async function parseState(value: unknown): Promise<{
 
 async function latestState(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!checkpoint) throw new Error('年表重建运行缺少可信检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_8fe6ccf048c9ca4d131fc1c5", '年表重建运行缺少可信检查点。')
   return parseState(checkpoint.resumePayload)
 }
 
@@ -503,7 +514,7 @@ async function repairCandidateEventIfNeeded(
 ): Promise<AgentRunSnapshotV1> {
   const step = snapshot.projection.steps[IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1]
   if (step?.candidateHash) return snapshot
-  if (step?.status !== 'running') throw new Error('年表重建候选事件无法安全恢复。')
+  if (step?.status !== 'running') throw new SfProjectCopyError("/source_ec972a4d39012cba29d97c6c", '年表重建候选事件无法安全恢复。')
   return append(scope, snapshot, 'candidate.persisted', {
     stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
     attempt: 1,
@@ -531,12 +542,12 @@ function assertCandidateScope(
     || snapshot.contract.lineage.parent.receiptHash !== candidate.lineage.replanReceiptHash
     || snapshot.contract.lineage.parent.artifactHash !== candidate.lineage.replanOutputHash
     || snapshot.contract.executionBindings?.[0]?.stepId !== IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1) {
-    throw new Error('年表重建候选与当前 Work 或 H57 lineage 不匹配。')
+    throw new SfProjectCopyError("/source_7a3ed9d232fa7fc3e1e3f9c6", '年表重建候选与当前 Work 或 H57 lineage 不匹配。')
   }
   const target = snapshot.contract.permissions.writeTargets[0]
   if (snapshot.contract.permissions.writeTargets.length !== 1 || target.table !== 'storyTimelineEvents'
     || !sameValue(target.fields, ['storyTime', 'importance', 'description']) || target.mode !== 'author-confirmed') {
-    throw new Error('年表重建 Run 写权限已损坏。')
+    throw new SfProjectCopyError("/source_f624cfaaf07ea3e20aa98241", '年表重建 Run 写权限已损坏。')
   }
 }
 
@@ -570,7 +581,7 @@ async function currentEvidence(
   }
   let prepared: PreparedInputV1 | null = null
   if (currentReplan && item) {
-    try { prepared = await prepareInput({ scope, replan: currentReplan, item }) } catch { /* stale */ }
+    try { prepared = await prepareInput({ scope, replan: currentReplan, item, locale: candidate.instructionLocale ?? 'zh-CN' }) } catch { /* stale */ }
   }
   const currentTarget = await db.storyTimelineEvents.get(candidate.targetEventId)
   const target = currentTarget && await assertRecordInScope(scope, 'storyTimelineEvents', currentTarget, { owner: 'work' })
@@ -608,8 +619,8 @@ export async function readImpactStoryTimelineRegenerationSourceV1(input: { scope
   const replan = await assertExpectedImpactReplanCurrentV1({ scope: input.scope, expectedReplan: input.expectedReplan })
   const item = assertEligibleItem(replan, input.itemId)
   const readiness = await resolveImpactDependencyReadinessV1({ scope: input.scope, replan, item })
-  if (!readiness.ready) throw new Error(`年表重建依赖未就绪：${readiness.blockers.join('；')}`)
-  const prepared = await prepareInput({ scope: input.scope, replan, item })
+  if (!readiness.ready) throw ((sfErrorP02) => new SfProjectCopyError("/source_e5dccceace0f2385a4c6748c", `年表重建依赖未就绪：${sfErrorP02}`, {p0: sfErrorP02}))(`${(readiness.blockers.join('；'))}`)
+  const prepared = await prepareInput({ scope: input.scope, replan, item, locale: getLang() })
   const sourceRevision = await hashCanonicalValue({ replanHash: replan.output.outputHash, item, dependencyHash: readiness.proofHash,
     sourceTextHash: prepared.sourceTextHash, targetChapterTextHash: prepared.targetChapterTextHash, targetBaselineHash: prepared.targetBaselineHash,
     contextInputHash: prepared.contextInputHash, promptHash: prepared.promptHash })
@@ -630,6 +641,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ImpactStoryTimelineRegenerationCandidateV1 }> {
   const callbackReceiver = input
   const runAI = input.runAI
+  const locale = getLang()
   const onDurableBoundary = input.onDurableBoundary
   input = { ...input, scope: { ...input.scope }, expectedReplan: structuredClone(input.expectedReplan),
     aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined }
@@ -637,7 +649,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
   await input.authority?.assertCommitAuthority()
   const notify = (boundary: ImpactStoryTimelineRegenerationBoundaryV1, current: AgentRunSnapshotV1) =>
     onDurableBoundary?.call(callbackReceiver, boundary, current)
-  if (!input.runAI && !input.aiConfig) throw new Error('年表重建缺少 AI 配置。')
+  if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_cd80e9836f7c468b6e98bb6f", '年表重建缺少 AI 配置。')
   // B50：输出上限取登记 Skill 值（4_000），不再叠加应用自设的 2_000 额度。
   const requestMeta = {
     category: 'story.timeline' as const,
@@ -647,7 +659,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
   }
   if (!input.runAI) {
     const effective = resolveRequestConfig(input.aiConfig!, requestMeta).config
-    if (!isAIConfigReady(effective)) throw new Error(getAIConfigRequiredMessage(effective))
+    if (!isAIConfigReady(effective)) throw getAIConfigRequiredError(effective)
   }
   const { replan, item, readiness, prepared, sourceRevision } = await readImpactStoryTimelineRegenerationSourceV1(input)
   if (input.authority?.sourceRevision !== undefined && input.authority.sourceRevision !== sourceRevision) throw new Error('影响重建所用的原始资料或提示词已变化。')
@@ -661,6 +673,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
     } } }),
     worldGroupId: prepared.worldGroupId,
     contract: contract({
+      locale,
       scope: input.scope,
       sourceChapterId: replan.output.sourceChapterId,
       targetChapterId: prepared.targetBaseline.chapterId,
@@ -718,7 +731,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
     const failed = await recordUnavailableCreationResponseV1({ snapshot, request: requestEvidence.request, result: resultMeta, error })
     try { snapshot = await pauseUnsafeRun(input.scope, failed.snapshot, 'impact-story-timeline-model-outcome-unknown') }
     catch (persistenceFailure) {
-      throw Object.assign(new Error('年表重建请求结果未知，暂停证据未能完整保存。'), {
+      throw Object.assign(new SfProjectCopyError("/source_61b5168ef731228e5bef6bfc", '年表重建请求结果未知，暂停证据未能完整保存。'), {
         cause: failed.report, persistenceFailures: [persistenceFailure],
       })
     }
@@ -735,7 +748,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
   } catch (error) {
     try { snapshot = await pauseUnsafeRun(input.scope, snapshot, 'impact-story-timeline-model-result-uncheckpointed') }
     catch (persistenceFailure) {
-      throw Object.assign(new Error('年表重建结果已留存，暂停证据未能完整保存。'), {
+      throw Object.assign(new SfProjectCopyError("/source_5367ac584cb4bd504620c611", '年表重建结果已留存，暂停证据未能完整保存。'), {
         cause: error, persistenceFailures: [persistenceFailure],
       })
     }
@@ -767,6 +780,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
   const body = {
     version: 1 as const,
     kind: 'impact-story-timeline-regeneration-candidate' as const,
+    instructionLocale: locale,
     portable: false as const,
     projectId: input.scope.projectId,
     worldId: input.scope.worldId,
@@ -891,15 +905,15 @@ async function writeFormalAtomic(
       const target = await targets.get(candidate.targetEventId)
       if (!source || !await assertRecordInScope(scope, 'chapters', source, { owner: 'work' })
         || await hashText(source.content ?? '') !== candidate.sourceTextHash) {
-        throw new Error('年表重建 CAS 失败：影响来源正文已变化。')
+        throw new SfProjectCopyError("/source_b9daef355059119e5f39b75a", '年表重建 CAS 失败：影响来源正文已变化。')
       }
       if (!targetChapter || !await assertRecordInScope(scope, 'chapters', targetChapter, { owner: 'work' })
         || await hashText(targetChapter.content ?? '') !== candidate.targetChapterTextHash) {
-        throw new Error('年表重建 CAS 失败：目标章节正文已变化。')
+        throw new SfProjectCopyError("/source_dd387b6ff7e47a87ac4a0587", '年表重建 CAS 失败：目标章节正文已变化。')
       }
       if (!target || !await assertRecordInScope(scope, 'storyTimelineEvents', target, { owner: 'work' })
         || !sameValue(targetBaseline(target as Record<string, any>), candidate.targetBaseline)) {
-        throw new Error('年表重建 CAS 失败：目标事件已变化。')
+        throw new SfProjectCopyError("/source_6fd08e495531a1bb5d0d8cd8", '年表重建 CAS 失败：目标事件已变化。')
       }
       const result = await adopt({
         projectId: scope.projectId,
@@ -911,7 +925,7 @@ async function writeFormalAtomic(
       }, authority ? { transaction, bindImpactTimelineTransaction: true } : undefined)
       if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
         || result.fkErrors.length || result.skipped.length) {
-        throw new Error(`年表重建未完整通过注册表：${result.skipped[0]?.reason ?? '字段校验失败'}。`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_29931db3c45b967c1f5fc6d8", `年表重建未完整通过注册表：${sfErrorP0}。`, {p0: sfErrorP0}))(`${(result.skipped[0]?.reason ?? '字段校验失败')}`)
       }
       if (authority) await authority.assertCommitAuthority(transaction)
     }
@@ -951,7 +965,7 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
         runId: snapshot.run.id,
         reason: 'impact-story-timeline-terminal-evidence-stale',
       })
-      throw new Error('年表重建完成回执已过期。')
+      throw new SfProjectCopyError("/source_e9fa527c5808bc18738bf7c8", '年表重建完成回执已过期。')
     }
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   }
@@ -963,7 +977,7 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
         candidateHash: candidate.candidateHash,
         reason: 'impact-story-timeline-source-target-context-or-parent-changed',
       })
-      throw new Error('来源、目标、登记 Context、Prompt 或 H57 plan 已变化，请重新生成。')
+      throw new SfProjectCopyError("/source_438fae9608b5bc981d806959", '来源、目标、登记 Context、Prompt 或 H57 plan 已变化，请重新生成。')
     }
     const formal = {
       storyTime: candidate.result.storyTime,
@@ -984,7 +998,7 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
     snapshot = saved.snapshot
     await input.onDurableBoundary?.('intent.checkpoint', snapshot)
   }
-  if (!intent) throw new Error('年表重建缺少冻结采纳意图。')
+  if (!intent) throw new SfProjectCopyError("/source_07f24d2a6a36305701bb8759", '年表重建缺少冻结采纳意图。')
   if (snapshot.projection.steps[IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1]?.confirmation !== 'adopt') {
     snapshot = await appendAuthorized(snapshot, 'confirmation.recorded', {
       stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,
@@ -1005,12 +1019,12 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
   if (!evidence.lineageFresh || !evidence.itemFresh || !evidence.dependencyFresh || !evidence.sourceFresh || !evidence.templateFresh
     || (!evidence.targetPostMatches && (!evidence.contextFresh || !evidence.promptFresh))) {
     await pauseUnsafeRun(input.scope, snapshot, 'impact-story-timeline-source-or-parent-changed-after-confirmation')
-    throw new Error('确认后来源 Context、Prompt 模板或 H57 plan 已变化，正式写入已停止。')
+    throw new SfProjectCopyError("/source_f7b6db94b44dcd41997dc47e", '确认后来源 Context、Prompt 模板或 H57 plan 已变化，正式写入已停止。')
   }
   if (!evidence.targetPostMatches) {
     if (!evidence.targetOriginalFresh) {
       await pauseUnsafeRun(input.scope, snapshot, 'impact-story-timeline-target-diverged')
-      throw new Error('确认后目标事件已变化，正式写入已停止。')
+      throw new SfProjectCopyError("/source_cc60c0e05809063f4e560113", '确认后目标事件已变化，正式写入已停止。')
     }
     await writeFormalAtomic(input.scope, candidate, intent, input.authority)
     await input.onDurableBoundary?.('formal.written', snapshot)
@@ -1046,7 +1060,7 @@ export async function adoptImpactStoryTimelineRegenerationCandidateV1(input: {
   if (!evidence.lineageFresh || !evidence.itemFresh || !evidence.dependencyFresh || !evidence.sourceFresh
     || !evidence.templateFresh || !evidence.targetPostMatches) {
     await pauseUnsafeRun(input.scope, snapshot, 'impact-story-timeline-terminal-evidence-stale')
-    throw new Error('年表重建终验时父计划、来源或正式事件已变化。')
+    throw new SfProjectCopyError("/source_e7a66236a87ded6ba0177ea0", '年表重建终验时父计划、来源或正式事件已变化。')
   }
   const postStateHash = await hashCanonicalValue({
     table: 'storyTimelineEvents',
@@ -1099,7 +1113,7 @@ export async function rejectImpactStoryTimelineRegenerationCandidateV1(input: {
   const rejected = snapshot.events.some(event => event.type === 'confirmation.recorded' && event.payload.decision === 'reject'
     && event.payload.candidateHash === candidate.candidateHash)
   if (intent || (snapshot.projection.state !== 'awaiting_confirmation' && !(snapshot.projection.state === 'running' && rejected))) {
-    throw new Error('年表重建候选不在可拒绝状态。')
+    throw new SfProjectCopyError("/source_0692e4331d50157d6c44fcf5", '年表重建候选不在可拒绝状态。')
   }
   if (!rejected) snapshot = await appendAuthorized(snapshot, 'confirmation.recorded', {
     stepId: IMPACT_STORY_TIMELINE_REGENERATION_STEP_ID_V1,

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { importProjectJSON } from '../export/json-export'
 import { PROJECT_TABLES } from '../registry/project-tables'
 import { db } from '../db/schema'
@@ -85,7 +86,7 @@ function canonicalStringify(value: unknown): string {
 
 async function sha256(value: string): Promise<string> {
   const subtle = globalThis.crypto?.subtle
-  if (!subtle) throw new Error('当前环境不支持分享包完整性校验。')
+  if (!subtle) throw new SfProjectCopyError("/source_08bcd6c4dcfb03a03dd44ac6", '当前环境不支持分享包完整性校验。')
   const digest = await subtle.digest('SHA-256', new TextEncoder().encode(value))
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
 }
@@ -109,7 +110,7 @@ function packageBytes(payload: WorldPackageDigestPayload): string {
 function detachPackage(input: unknown): unknown {
   const bytes = JSON.stringify(input)
   if (typeof bytes !== 'string' || new TextEncoder().encode(bytes).byteLength > WORLD_PACKAGE_MAX_BYTES) {
-    throw new Error(`世界分享包超过 ${WORLD_PACKAGE_MAX_BYTES / 1024 / 1024} MiB 纯语义包预算或不是 JSON。`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_14cb546332c9f8d993d4d243", `世界分享包超过 ${sfErrorP03} MiB 纯语义包预算或不是 JSON。`, {p0: sfErrorP03}))(`${(WORLD_PACKAGE_MAX_BYTES / 1024 / 1024)}`)
   }
   return JSON.parse(bytes)
 }
@@ -120,7 +121,7 @@ async function expandedPackageRelease(pkg: Record<string, unknown>): Promise<Rec
   const components = unpackNarrativeJsonV1(isRecord(packed) && packed.schema === 'storyforge.narrative-pack-gzip'
     ? await decompressNarrativePackV1(packed) : packed)
   if (!isRecord(components) || Object.keys(components).length !== 2 || !('manifest' in components) || !('index' in components)) {
-    throw Error('打包内容必须精确包含完整 manifest 和 index。')
+    throw new SfProjectCopyError("/source_8d540762dc78a756a2c5bd5f", '打包内容必须精确包含完整 manifest 和 index。')
   }
   return { label: pkg.release.label, version: pkg.release.version, contentHash: pkg.release.contentHash, ...components }
 }
@@ -140,17 +141,17 @@ export async function createWorldPackage(
 ): Promise<WorldPackage> {
   options = cloneJson(options)
   const release = await db.worldReleases.get(releaseId)
-  if (!release) throw new Error('发布版本不存在。')
+  if (!release) throw new SfProjectCopyError("/source_ddce30b43bd70177b9755f7b", '发布版本不存在。')
   const verified = JSON.parse(release.manifestJson).version === 4
     ? (await readWorldNarrativeIndexV1({ projectId: release.projectId, worldId: release.worldId, releaseId })).verified
     : await verifyWorldReleaseManifestV1({ manifest: release.manifestJson, expectedContentHash: release.contentHash, expectedWorldCode: release.sourceWorldCode })
   const current = await db.worldReleases.get(releaseId)
-  if (!current || canonicalStringify(current) !== canonicalStringify(release)) throw new Error('生成分享包期间发布记录已变化。')
+  if (!current || canonicalStringify(current) !== canonicalStringify(release)) throw new SfProjectCopyError("/source_b5410ccec292caa854b72b46", '生成分享包期间发布记录已变化。')
   const { guardWorldPackageCreationV1 } = await import('./source-receipt')
   const assertSourceUnchanged = await guardWorldPackageCreationV1(release, verified)
   const releaseManifest = verified.manifest
-  if (verified.version === 4 && !verified.index) throw new Error('v4 分享包必须携带已核对的完整索引。')
-  if (typeof options.authorName !== 'string' || !options.authorName.trim()) throw new Error('请填写作者署名。')
+  if (verified.version === 4 && !verified.index) throw new SfProjectCopyError("/source_04bfb8bd37ee298c5c8f868f", 'v4 分享包必须携带已核对的完整索引。')
+  if (typeof options.authorName !== 'string' || !options.authorName.trim()) throw new SfProjectCopyError("/source_90d946231ae382d2e9e8a730", '请填写作者署名。')
   const manifest: WorldPackageManifest = {
     packageId: `${release.sourceWorldCode}@v${release.version}`,
     sourceWorldCode: release.sourceWorldCode,
@@ -172,7 +173,7 @@ export async function createWorldPackage(
   let withoutIntegrity: WorldPackagePayload = verified.version === 3
     ? { ...shared, packageVersion: 3, release: { ...released, manifest: cloneJson(verified.manifest) } }
     : { ...shared, packageVersion: 4, release: { ...released, manifest: verified.manifest, index: verified.index! } }
-  if (options.transport && verified.version !== 4) throw Error('字典传输只承接完整 v4 世界内容。')
+  if (options.transport && verified.version !== 4) throw new SfProjectCopyError("/source_2b5b1d79b70bd05b00467daa", '字典传输只承接完整 v4 世界内容。')
   if (verified.version === 4 && (options.transport === 'dictionary-v1'
     || new TextEncoder().encode(packageBytes(withoutIntegrity)).length + 128 > WORLD_PACKAGE_MAX_BYTES)) {
     withoutIntegrity = { ...shared, packageVersion: 5, release: { ...released,
@@ -186,7 +187,7 @@ export async function createWorldPackage(
     integrity: { algorithm: 'SHA-256', digest: await sha256(packageBytes(withoutIntegrity)) },
   }
   if (new TextEncoder().encode(canonicalStringify(pkg)).byteLength > WORLD_PACKAGE_MAX_BYTES) {
-    throw new Error(`世界分享包超过 ${WORLD_PACKAGE_MAX_BYTES / 1024 / 1024} MiB 纯语义包预算。`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_97c3d5ec77893f17dd321eae", `世界分享包超过 ${sfErrorP02} MiB 纯语义包预算。`, {p0: sfErrorP02}))(`${(WORLD_PACKAGE_MAX_BYTES / 1024 / 1024)}`)
   }
   await assertSourceUnchanged()
   return pkg
@@ -236,7 +237,7 @@ export async function inspectWorldPackage(input: unknown): Promise<WorldPackageT
         expectedContentHash: release.contentHash,
         expectedWorldCode: manifest?.sourceWorldCode,
       })
-      if (verified.version !== (input.packageVersion === 5 ? 4 : input.packageVersion)) throw new Error('包版本与冻结内容版本不一致。')
+      if (verified.version !== (input.packageVersion === 5 ? 4 : input.packageVersion)) throw new SfProjectCopyError("/source_1f22c6ebf1e0114472aa20bc", '包版本与冻结内容版本不一致。')
       releaseManifest = verified.manifest
     } catch (error) {
       errors.push(error instanceof Error ? error.message : '冻结世界发布无效。')
@@ -284,7 +285,7 @@ export interface CapturedWorldSourceWireV1 {
 const capturedWires = new WeakSet<CapturedWorldSourceWireV1>()
 /** An in-memory preflight marker, never a portable authorization receipt. */
 export function assertCapturedWorldSourceWireV1(value: CapturedWorldSourceWireV1): void {
-  if (!capturedWires.has(value)) throw Error('[world-source-receipt] 必须使用真实 wire 预检结果')
+  if (!capturedWires.has(value)) throw new SfProjectCopyError("/source_385ea0934dbf74a1ff96dca3", '[world-source-receipt] 必须使用真实 wire 预检结果')
 }
 
 /** Capture the actual submitted representation before unpacking. String input
@@ -293,12 +294,12 @@ export function assertCapturedWorldSourceWireV1(value: CapturedWorldSourceWireV1
 export async function captureWorldSourceWireV1(input: unknown): Promise<CapturedWorldSourceWireV1> {
   const wireJson = typeof input === 'string' ? input : JSON.stringify(input)
   if (typeof wireJson !== 'string' || !wireJson.length
-    || new TextEncoder().encode(wireJson).byteLength > WORLD_SOURCE_WIRE_MAX_BYTES) throw Error('原 wire 缺失或超出包预算')
+    || new TextEncoder().encode(wireJson).byteLength > WORLD_SOURCE_WIRE_MAX_BYTES) throw new SfProjectCopyError("/source_c996055e966bb145af2c2f67", '原 wire 缺失或超出包预算')
   const packet: unknown = JSON.parse(wireJson)
   const report = await inspectWorldPackage(packet)
   // Decoder importability is separate from editing/product permission.
   if (!report.valid || !report.importable || !report.manifest || !isRecord(packet) || !isRecord(packet.integrity)) {
-    throw Error(`世界分享包预检失败：${report.errors.join('；')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_2db06fce931a94e75698d3fc", `世界分享包预检失败：${sfErrorP0}`, {p0: sfErrorP0}))(`${(report.errors.join('；'))}`)
   }
   const release = (await expandedPackageRelease(packet))!
   const verified = await verifyWorldReleaseManifestV1({ manifest: release.manifest,
@@ -348,14 +349,14 @@ export async function importWorldPackage(input: unknown, options: {
   return importProjectJSON(materializeWorldReleaseBackupV1(releaseManifest, project), { destinationWorkspaceUid, finalizeInTransaction: async projectId => {
     assertCommitAuthority?.()
     const importedProject = await db.projects.get(projectId)
-    if (!importedProject?.activeWorldId) throw Error('世界包导入后缺少当前 World 指针。')
-    if (await db.worlds.where('code').equals(localWorldCode).count()) throw Error('新世界编号冲突，请重新导入。')
+    if (!importedProject?.activeWorldId) throw new SfProjectCopyError("/source_c9f5cc5b3d739c5de139fcb9", '世界包导入后缺少当前 World 指针。')
+    if (await db.worlds.where('code').equals(localWorldCode).count()) throw new SfProjectCopyError("/source_887952596c8ab416417dc737", '新世界编号冲突，请重新导入。')
     await db.worlds.update(importedProject.activeWorldId, { identityKind: 'world-draft', code: localWorldCode,
       currentVersion: packageManifest.sourceWorldVersion, updatedAt: Date.now() })
     const scope = await Dexie.Promise.resolve(resolveWorkspaceScope(projectId))
     const installed = await installCapturedWorldSourceInTransactionV1(scope, captured)
     const receipt = await db.worldSourceReceipts.get(installed.receiptId)
-    if (!receipt) throw Error('编辑起源回执未写入')
+    if (!receipt) throw new SfProjectCopyError("/source_df3a9dd8f78951bb08e6ebaf", '编辑起源回执未写入')
     await db.worlds.update(scope.worldId, { communityOrigin: { ...structuredClone(captured.declaration), importedAt: receipt.importedAt } })
     await db.worldDerivations.add({ projectId, worldId: scope.worldId,
       sourceWorkspaceUid: releaseManifest.sourceManifest.sourceWorkspaceUid,

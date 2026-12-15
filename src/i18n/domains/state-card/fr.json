@@ -1,0 +1,14 @@
+{
+  "errorJSONText": "Les champs d’état doivent être du texte JSON.",
+  "errorJSONInvalid": "Les champs d’état ne sont pas un JSON valide. Corrigez-les avant d’enregistrer.",
+  "errorArray": "Les champs d’état doivent former une liste de champs.",
+  "errorItem": "L’élément {index} des champs d’état doit contenir un nom de champ et une valeur textuelle.",
+  "errorFieldTypes": "Le nom et la valeur de l’élément {index} des champs d’état doivent être du texte.",
+  "errorCardNamed": "Fiche d’état « {name} » : {detail} Corrigez-la dans « État et objets ». L’enregistrement original est conservé.",
+  "errorCardUnnamed": "Fiche d’état sans nom : {detail} Corrigez-la dans « État et objets ». L’enregistrement original est conservé.",
+  "categoryCharacter": "Personnage",
+  "categoryLocation": "Lieu",
+  "categoryItem": "Objet",
+  "categoryFaction": "Faction",
+  "categoryEvent": "Événement"
+}

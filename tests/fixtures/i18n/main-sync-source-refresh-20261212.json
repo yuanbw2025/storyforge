@@ -1,0 +1,91 @@
+{
+  "schema": "storyforge.i18n.main-sync-source-refresh.v1",
+  "wholeProjectAccepted": false,
+  "fullSnapshot": "fa5bfef9d57b97a819874b4dfc213a2ab552b92e",
+  "fullInventory": "pinned working-copy full scan retained outside repository",
+  "changes": [
+    {
+      "file": "src/lib/agent/run/longform-book-durable.ts",
+      "before": "a0e0850b3669bae652069b365e51f765b2eeb9fc4d15d5b54719e72c02c4131c",
+      "after": "9619c0c5417051eff3717aff65f9bbbf41c54bc71a866f7aa5c97cc6f8004ee6"
+    },
+    {
+      "file": "src/lib/agent/run/longform-book-runner.ts",
+      "before": "466309ec831e1394331764700cb7f7325f37a5ca7f426c48e544025fa1f6011f",
+      "after": "6a4fb099aaae9e8633a4798dfa4621433eaf47b99e794daf37f53290dda37aae"
+    },
+    {
+      "file": "src/lib/agent/run/longform-draft-durable.ts",
+      "before": "31a616d33e64bf7414270b242c8bb7063d260a43993ea81f26ac38de40b1195c",
+      "after": "9c5e72f866b741ce2614fa52e8fec269301d5bb600c3c6855f0ba9b462b6535a"
+    },
+    {
+      "file": "src/lib/agent/run/longform-draft-writing.ts",
+      "before": "3d63c7e291f3cc7713c64774db046b1ec95e3a4dbc156272f290062a401dfeec",
+      "after": "140381fa4f47bdc4dd7ed55efd1980a2defc512026c522e4acb506455d823b6a"
+    }
+  ],
+  "before": {
+    "files": 26618,
+    "chineseFiles": 14698,
+    "projectFilesWithOccurrences": 2702,
+    "occurrences": 79789,
+    "newTableRows": 62260,
+    "reusedOccurrences": 51383,
+    "parseErrorFiles": 0,
+    "bindingReviewOccurrences": 24448,
+    "boundTableLookupOccurrences": 45296,
+    "boundDocumentProjectionOccurrences": 5417,
+    "boundNativePromptProjectionOccurrences": 1972,
+    "boundCanonicalPresentationOccurrences": 1393,
+    "retainedHistoricalOriginalOccurrences": 1263,
+    "sourceRowsNotInMaster": 0,
+    "sourceRowsMissingTranslationCells": 0,
+    "englishSourceOccurrences": 5828,
+    "retainedCodeTokens": 85275,
+    "localeRuleReviewTokens": 874,
+    "uncollectedHanLines": 0,
+    "uncollectedHanSpans": 0,
+    "archiveMembers": 5041,
+    "offlineOcrImages": 158,
+    "offlineOcrImagesWithHan": 61,
+    "classifiedMediaFiles": 190,
+    "mediaRequiringLocalizedResources": 44,
+    "unclassifiedMediaFiles": 0,
+    "reusedSourceReviewFiles": 179,
+    "mediaOrArchiveReviewFiles": 217
+  },
+  "after": {
+    "files": 26618,
+    "chineseFiles": 14698,
+    "projectFilesWithOccurrences": 2702,
+    "occurrences": 79789,
+    "newTableRows": 62260,
+    "reusedOccurrences": 51390,
+    "parseErrorFiles": 0,
+    "bindingReviewOccurrences": 24441,
+    "boundTableLookupOccurrences": 45303,
+    "boundDocumentProjectionOccurrences": 5417,
+    "boundNativePromptProjectionOccurrences": 1972,
+    "boundCanonicalPresentationOccurrences": 1393,
+    "retainedHistoricalOriginalOccurrences": 1263,
+    "sourceRowsNotInMaster": 0,
+    "sourceRowsMissingTranslationCells": 0,
+    "englishSourceOccurrences": 5828,
+    "retainedCodeTokens": 85289,
+    "localeRuleReviewTokens": 874,
+    "uncollectedHanLines": 0,
+    "uncollectedHanSpans": 0,
+    "archiveMembers": 5041,
+    "offlineOcrImages": 158,
+    "offlineOcrImagesWithHan": 61,
+    "classifiedMediaFiles": 190,
+    "mediaRequiringLocalizedResources": 44,
+    "unclassifiedMediaFiles": 0,
+    "reusedSourceReviewFiles": 179,
+    "mediaOrArchiveReviewFiles": 217
+  },
+  "distinctReferencedSourceRows": 62260,
+  "newUntranslatedRows": 0,
+  "localizedMediaStillPending": 44
+}

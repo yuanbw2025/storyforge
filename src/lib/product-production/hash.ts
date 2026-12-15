@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 
 const HASH_PATTERN = /^[0-9a-f]{64}$/
@@ -32,7 +33,7 @@ function compareCodePoints(left: string, right: string): number {
 }
 
 function canonicalNumber(value: number): string {
-  if (!Number.isFinite(value)) throw new Error('[product-production] canonical JSON 不接受 NaN 或 Infinity')
+  if (!Number.isFinite(value)) throw new SfProjectCopyError("/source_79c9ee6649458b8ac596b2b0", '[product-production] canonical JSON 不接受 NaN 或 Infinity')
   if (Object.is(value, -0)) return '0'
   return JSON.stringify(value)
 }
@@ -42,19 +43,19 @@ function canonicalJson(value: unknown, ancestors: Set<object>): string {
   if (typeof value === 'string') return JSON.stringify(value.normalize('NFC'))
   if (typeof value === 'boolean') return value ? 'true' : 'false'
   if (typeof value === 'number') return canonicalNumber(value)
-  if (typeof value === 'undefined') throw new Error('[product-production] canonical JSON 不接受 undefined')
+  if (typeof value === 'undefined') throw new SfProjectCopyError("/source_bef62ad4fc252e47748c1803", '[product-production] canonical JSON 不接受 undefined')
   if (typeof value === 'bigint' || typeof value === 'symbol' || typeof value === 'function') {
-    throw new Error(`[product-production] canonical JSON 不支持 ${typeof value}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_0b50287b9c58c0dc5f1b7ce4", `[product-production] canonical JSON 不支持 ${sfErrorP0}`, {p0: sfErrorP0}))(`${(typeof value)}`)
   }
-  if (!value || typeof value !== 'object') throw new Error('[product-production] canonical JSON 值无效')
-  if (ancestors.has(value)) throw new Error('[product-production] canonical JSON 不接受循环引用')
+  if (!value || typeof value !== 'object') throw new SfProjectCopyError("/source_1ad7b604ad2c33b74b87bf29", '[product-production] canonical JSON 值无效')
+  if (ancestors.has(value)) throw new SfProjectCopyError("/source_b407c397371badcdbd456333", '[product-production] canonical JSON 不接受循环引用')
   ancestors.add(value)
   try {
     if (Array.isArray(value)) {
       const items: string[] = []
       for (let index = 0; index < value.length; index += 1) {
         if (!Object.prototype.hasOwnProperty.call(value, index)) {
-          throw new Error('[product-production] canonical JSON 不接受稀疏数组')
+          throw new SfProjectCopyError("/source_67c2b3dfb3705fe288a422be", '[product-production] canonical JSON 不接受稀疏数组')
         }
         items.push(canonicalJson(value[index], ancestors))
       }
@@ -62,7 +63,7 @@ function canonicalJson(value: unknown, ancestors: Set<object>): string {
     }
     const prototype = Object.getPrototypeOf(value)
     if (prototype !== Object.prototype && prototype !== null) {
-      throw new Error('[product-production] canonical JSON 只接受普通对象')
+      throw new SfProjectCopyError("/source_3b050ec66a7bbbaabfd7a876", '[product-production] canonical JSON 只接受普通对象')
     }
     const record = value as Record<string, unknown>
     const normalizedEntries = Object.keys(record).map(canonicalObjectKey)
@@ -70,12 +71,12 @@ function canonicalJson(value: unknown, ancestors: Set<object>): string {
     // changes at least one key; all changed-key inputs retain the full check.
     if (normalizedEntries.some(entry => entry.original !== entry.normalized)
       && new Set(normalizedEntries.map(entry => entry.normalized)).size !== normalizedEntries.length) {
-      throw new Error('[product-production] NFC 规范化后出现重复对象 key')
+      throw new SfProjectCopyError("/source_73dca6057722069ae740b422", '[product-production] NFC 规范化后出现重复对象 key')
     }
     return `{${normalizedEntries
       .sort((left, right) => compareCodePoints(left.normalized, right.normalized))
       .map(entry => {
-        if (record[entry.original] === undefined) throw new Error('[product-production] canonical JSON 不接受 undefined 字段')
+        if (record[entry.original] === undefined) throw new SfProjectCopyError("/source_d9f0666ef07703dbfb3e0b5c", '[product-production] canonical JSON 不接受 undefined 字段')
         return `${entry.encoded}:${canonicalJson(record[entry.original], ancestors)}`
       })
       .join(',')}}`

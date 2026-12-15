@@ -1,3 +1,5 @@
+import { getLang, changeLanguage } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import {act, createElement} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
@@ -11,6 +13,25 @@ let root: Root, host: HTMLDivElement, api: ReturnType<typeof useChatComposerDraf
 const scope = {projectId: 1, worldId: 2, workId: 3}
 const draft = (text: string, revision: number): ChatComposerDraftV1 => ({version: 1, text, revision, updatedAt: 1})
 function Harness({sessionId = 4}: {sessionId?: number}) {api = useChatComposerDraft(scope, sessionId); return createElement('span', null, api.text)}
+it('rerenders only the warning on a language change without reading or saving again', async () => {
+  const original = getLang()
+  const remote = draft('Autre page {p0}', 3)
+  const input = '原样保留 / unchanged {recipient}'
+  mocks.save.mockRejectedValueOnce(new ChatComposerConflictError(remote))
+  await act(async () => { api.change(input) })
+  try {
+    for (const locale of ['en','fr'] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(api.error).toBe(projectCopyTranslator(locale).text('/source_16dba2671ffa5caed90a0815'))
+      expect(api.error).not.toMatch(/\p{Script=Han}|\/source_/u)
+      expect(api.text).toBe(input)
+      expect(api.conflict).toEqual(remote)
+    }
+    expect(mocks.save).toHaveBeenCalledTimes(1)
+    expect(mocks.read).toHaveBeenCalledTimes(1)
+  } finally { await act(async () => { await changeLanguage(original) }) }
+}, 12_000)
+
 function deferred<T>() {
   let resolve!: (value: T) => void, reject!: (cause: unknown) => void
   const promise = new Promise<T>((yes, no) => {resolve = yes; reject = no})

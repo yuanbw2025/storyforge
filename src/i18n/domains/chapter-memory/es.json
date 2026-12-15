@@ -1,0 +1,18 @@
+{
+  "opening": "Gancho inicial: {text}",
+  "location": "Lugar: {text}",
+  "scene": "Escena {index}: {text}",
+  "ending": "Suspense final: {text}",
+  "title": "Título: {text}",
+  "outline": "Esquema del capítulo: {text}",
+  "empty": "(vacío)",
+  "compatHeader": "[Añadido de compatibilidad: comparación entre plan y texto]",
+  "compatCurrent": "Esquema original del capítulo y sus escenas:\n{text}",
+  "compatNext": "Plan actual del siguiente capítulo:\n{text}",
+  "none": "(ninguno)",
+  "compatRule": "Incluir también planReconciliation en la raíz del JSON original. Cada entrada debe contener evidenceQuotes copiadas literalmente del texto.",
+  "changed": "Las instrucciones congeladas de memoria del capítulo han cambiado. No se ha realizado ninguna llamada al modelo; vuelve a empezar.",
+  "cancelled": "Memoria del capítulo cancelada",
+  "unknownChapter": "Capítulo desconocido",
+  "failed": "No se pudo extraer la memoria del capítulo. El texto se conserva. Revisa el diagnóstico antes de volver a intentarlo."
+}

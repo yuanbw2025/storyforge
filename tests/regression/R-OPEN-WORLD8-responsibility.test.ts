@@ -1,3 +1,6 @@
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { creatorDiagnosticRecord } from '../../src/i18n/creator-artifact-messages'
+import { ProjectCopyText } from '../../src/i18n/project-copy-value'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { parseProductProductionPlanV3 } from '../../src/lib/product-production/plan'
@@ -10,7 +13,7 @@ import {
   textOpenWorldArtifactResponsibilityV1,
   textOpenWorldTaskResponsibilityV1,
 } from '../../src/lib/open-world/responsibility-contract'
-import { projectTextOpenWorldResponsibilitiesV1 } from '../../src/lib/open-world/responsibility-progress'
+import { projectTextOpenWorldResponsibilitiesV1, responsibilityDetails } from '../../src/lib/open-world/responsibility-progress'
 import { textOpenWorldProductionTaskDescendantsV1 } from '../../src/lib/open-world/production-contract'
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { seedAuthorizedTextOpenWorldCreatorBuildV1 } from '../helpers/text-open-world-creator-build'
@@ -62,6 +65,39 @@ function fixture() {
 }
 
 describe('R-OPEN-WORLD8 责任合同与六态', () => {
+  it('localizes pending dependencies, stale tasks, artifacts and nested reasons without rewriting the result', async () => {
+    const input = fixture()
+    const [stale, waiting, completed, blocked] = input.progress.tasks
+    stale.status = 'stale'
+    waiting.status = 'waiting'
+    completed.terminalReceiptHash = null
+    blocked.status = 'blocked'
+    const external = input.progress.tasks.find(task => task.taskKey === 'media.visual')!
+    external.status = 'blocked'
+    external.blocker = 'external · 原始'
+    const [first, second] = input.governance.artifacts
+    first.currentEpoch = false
+    second.health = 'corrupt'
+    const problem = new ProjectCopyText('/source_b5b4769998cf3c88ce0f4ea6', '同一产物存在多个当前有效版本')
+    second.diagnostics.push(creatorDiagnosticRecord('duplicate', problem))
+    const projected = projectTextOpenWorldResponsibilitiesV1(input)
+    const before = JSON.stringify(projected)
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const details = projected.tracks.flatMap(track => [track.staleReasons, track.blockers])
+      const output = details.flatMap(rows => responsibilityDetails(rows, locale))
+      expect(output.join(' ')).toContain(problem.formatNative(locale))
+      expect(output.join(' ')).toContain(external.blocker)
+      for (const key of [stale.taskKey, waiting.taskKey, completed.taskKey, blocked.taskKey, first.artifactKey]) {
+        expect(output.join(' ')).toContain(key)
+      }
+      expect(output).toContain(projectCopyTranslator(locale).text('/source_2b9de388632eb9e7219d18a3', {p0: completed.taskKey}))
+      if (locale === 'zh-CN') expect(output).toEqual(details.flat())
+      else expect(output.join(' ').split(external.blocker).join('')).not.toMatch(/\p{Script=Han}|\/source_/u)
+    }
+    expect(JSON.stringify(projected)).toBe(before)
+  })
+
   it('counts cross-line task usage once and preserves unknown retry costs', () => {
     const input = fixture()
     const usage = { modelCalls: 1, mediaCalls: 0, inputTokens: 40, outputTokens: 20,

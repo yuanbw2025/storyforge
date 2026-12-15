@@ -1,0 +1,52 @@
+{
+  "schema": "storyforge.i18n.player-view-control-identities.v1",
+  "baseCommit": "81ec45c0559db89e9e6a56ccf2e4aca3d5ab3653",
+  "source": {
+    "path": "src/components/text-game/TextOpenWorldQuestLogPanel.tsx",
+    "sha256": "62d2ac025073111bfa0009d7093d8e4a8f6edba1a82065ef75aa5d2ff4253092"
+  },
+  "sourceTests": {
+    "path": "tests/regression/R-I18N-open-world-player-views.test.tsx",
+    "sha256": "6e136dac153b4687969a2d01eeab65f09a4104830b4e9a0e40960ce390838d16"
+  },
+  "controls": [
+    {
+      "name": "selectCategory",
+      "sha256": "56a832bc57ba567d8874b1436094bcc016a7d78c3c3bf654c5b8c15ef2c6cb50",
+      "identicalToBase": true
+    },
+    {
+      "name": "resetFilters",
+      "sha256": "22a931a0a66320f9233e0ba43f3f6210ae6491cbb16093dee0b9da05dc6cb34b",
+      "identicalToBase": true
+    }
+  ],
+  "machineOnly": [
+    {
+      "text": "history",
+      "start": 11992,
+      "end": 12001,
+      "line": 237,
+      "context": "setStatus",
+      "literalHash": "259aa8ef98a8b91de574cd904138ef643240c23080cf24da4793a6f10a43fa9d",
+      "count": 1
+    },
+    {
+      "text": "all",
+      "start": 12108,
+      "end": 12113,
+      "line": 242,
+      "context": "setStatus",
+      "literalHash": "5ef5ef0364b6939c4ca61f34b393f7b368d1be8619647aaf83d5b395919ab629",
+      "count": 1
+    }
+  ],
+  "boundary": "Exact status filter identities only. Visible labels remain table lookups; authors, actions, filter state and original reset behavior are not translated.",
+  "sharedChecks": {
+    "legacyPassed": 39,
+    "nativePurePassed": 1,
+    "nativeUiSwitchPassed": 1,
+    "appTypes": "passed"
+  },
+  "wholeProjectAccepted": false
+}

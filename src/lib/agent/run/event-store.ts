@@ -1,3 +1,7 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../conversation-channel'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
@@ -40,9 +44,9 @@ import { assertRegisteredSourceRunsUnreferencedV1, exactArtifactOwnerTablesV1 } 
 import { readAgentRunNodeProducerTupleV1, readHash } from './schema-utils'
 import { isWorkAgentRunScopeV1, resolveAgentRunOwnerScopeV1, assertWorldHistoryRunContractV1, assertWorldHistoryRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 
-export class AgentRunStoreError extends Error {
-  constructor(public readonly code: string, message: string) {
-    super(`[agent-run:${code}] ${message}`)
+export class AgentRunStoreError extends SfNativeDiagnosticError {
+  constructor(public readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[agent-run:${code}] `)
     this.name = 'AgentRunStoreError'
   }
 }
@@ -134,7 +138,7 @@ export function withAgentRunMutationLockV1<T>(
   })
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new AgentRunStoreError(code, message)
 }
 
@@ -185,30 +189,30 @@ async function assertContractScope(
 ): Promise<void> {
   if (!isWorkAgentRunScopeV1(scope)) {
     if (expectedProductRuntimeSessionId != null || expectedProductBuildId != null
-      || !sameNullableId(contract.scope.worldGroupId, expectedWorldGroupId)) fail('world_scope', 'World Run 不能绑定实例、Build或其他分区')
+      || !sameNullableId(contract.scope.worldGroupId, expectedWorldGroupId)) fail('world_scope', new SfProjectCopyText("/source_34bad88276ae4ca701ca24e9",'World Run 不能绑定实例、Build或其他分区'))
     await assertWorldHistoryRunScopeV1(scope, contract)
     return
   }
-  if (contract.scope.worldId !== undefined) fail('world_scope', 'Work/Instance Run 不能借用 World owner 合同')
+  if (contract.scope.worldId !== undefined) fail('world_scope', new SfProjectCopyText("/source_f35b17eae68bac74ca89a3b1",'Work/Instance Run 不能借用 World owner 合同'))
   if (contract.scope.projectId !== scope.projectId) {
-    fail('contract_scope', 'RunContract.projectId 与 WorkspaceScope 不一致')
+    fail('contract_scope', new SfProjectCopyText("/source_b104d19dfd2ce8afba0e70c1",'RunContract.projectId 与 WorkspaceScope 不一致'))
   }
   if (!sameNullableId(contract.scope.worldGroupId, expectedWorldGroupId)) {
-    fail('contract_scope', 'RunContract.worldGroupId 与运行作用域不一致')
+    fail('contract_scope', new SfProjectCopyText("/source_c128ca3957b7662e3a6620cc",'RunContract.worldGroupId 与运行作用域不一致'))
   }
   if (!sameNullableId(contract.scope.runtime?.productRuntimeSessionId, expectedProductRuntimeSessionId)) {
-    fail('contract_scope', 'RunContract.runtime 与运行 owner 不一致')
+    fail('contract_scope', new SfProjectCopyText("/source_6f01581d58c1ac8044289dca",'RunContract.runtime 与运行 owner 不一致'))
   }
   if (!sameNullableId(contract.scope.productProduction?.productBuildId, expectedProductBuildId)) {
-    fail('contract_scope', 'RunContract.productProduction 与运行 Build owner 不一致')
+    fail('contract_scope', new SfProjectCopyText("/source_0eef797015f168ec55addecb",'RunContract.productProduction 与运行 Build owner 不一致'))
   }
   if (expectedProductRuntimeSessionId != null && expectedProductBuildId != null) {
-    fail('contract_scope', 'Instance-owned 运行不得同时绑定 ProductBuild')
+    fail('contract_scope', new SfProjectCopyText("/source_0779628479d8178f93ccb863",'Instance-owned 运行不得同时绑定 ProductBuild'))
   }
 
   if (expectedProductRuntimeSessionId != null) {
     if ((contract.scope.chapterIds?.length ?? 0) > 0 || (contract.scope.outlineNodeIds?.length ?? 0) > 0) {
-      fail('runtime_authoring_scope', 'Instance-owned 运行不得混入作者章节或大纲作用域')
+      fail('runtime_authoring_scope', new SfProjectCopyText("/source_1d03178613f1fda9a4b5c11e",'Instance-owned 运行不得混入作者章节或大纲作用域'))
     }
     await assertProductRuntimeSessionScope(scope, expectedProductRuntimeSessionId, expectedWorldGroupId)
   }
@@ -216,18 +220,18 @@ async function assertContractScope(
     const build = await db.productBuilds.get(expectedProductBuildId)
     const binding = contract.scope.productProduction
     if (!build || !binding || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) {
-      fail('game_build_scope', 'RunContract 引用了越界或不存在的 ProductBuild')
+      fail('game_build_scope', new SfProjectCopyText("/source_82b6ca7dd493019131dce34d",'RunContract 引用了越界或不存在的 ProductBuild'))
     }
     if (build.buildNumber !== binding.buildNumber || build.controlEpoch !== binding.controlEpoch
       || build.planHash !== binding.planHash) {
-      fail('game_build_stale', 'RunContract 的 Build number/epoch/planHash 已过期')
+      fail('game_build_stale', new SfProjectCopyText("/source_5ac622df96a8bbc36cb69cf1",'RunContract 的 Build number/epoch/planHash 已过期'))
     }
   }
 
   if (expectedWorldGroupId != null) {
     const group = await db.worldGroups.get(expectedWorldGroupId)
     if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
-      fail('world_scope', 'RunContract 引用了不属于当前 World 的世界组')
+      fail('world_scope', new SfProjectCopyText("/source_ffec003abe941668c6c38d6b",'RunContract 引用了不属于当前 World 的世界组'))
     }
   }
 
@@ -246,14 +250,14 @@ async function assertContractScope(
     if (resolvedGroups.has(outlineNodeId)) return resolvedGroups.get(outlineNodeId)!
     let ancestry: ReturnType<typeof resolveCanonicalOutlineAncestry>
     try { ancestry = resolveCanonicalOutlineAncestry(outlineNodeId, outlineById) } catch {
-      fail('outline_ancestry', `大纲节点 ${outlineNodeId} 的父链缺失、循环或越过当前 Work`)
+      fail('outline_ancestry', ((sfDetailP0)=>new SfProjectCopyText("/source_02f0b20e7d66cb12d54ac623",`大纲节点 ${sfDetailP0} 的父链缺失、循环或越过当前 Work`,{p0:sfDetailP0}))(sfCopyParameter(outlineNodeId)))
     }
     for (const ancestor of ancestry.path) {
       const groupId = ancestor.worldGroupId
       if (groupId == null || checkedGroups.has(groupId)) continue
       const group = await db.worldGroups.get(groupId)
       if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
-        fail('outline_ancestor_world_scope', `大纲节点 ${outlineNodeId} 的父链世界组越过当前 World`)
+        fail('outline_ancestor_world_scope', ((sfDetailP02)=>new SfProjectCopyText("/source_db5f0ff6a3956246ccdf5554",`大纲节点 ${sfDetailP02} 的父链世界组越过当前 World`,{p0:sfDetailP02}))(sfCopyParameter(outlineNodeId)))
       }
       checkedGroups.add(groupId)
     }
@@ -264,23 +268,23 @@ async function assertContractScope(
 
   for (const outlineNodeId of contract.scope.outlineNodeIds ?? []) {
     if (!outlineById.has(outlineNodeId)) {
-      fail('outline_scope', `RunContract 引用了越界大纲节点 ${outlineNodeId}`)
+      fail('outline_scope', ((sfDetailP03)=>new SfProjectCopyText("/source_ae520dc85fd453e19ac216fb",`RunContract 引用了越界大纲节点 ${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(outlineNodeId)))
     }
     if (!sameNullableId(await outlineWorldGroup(outlineNodeId), expectedWorldGroupId)) {
-      fail('outline_world_scope', `大纲节点 ${outlineNodeId} 不属于 RunContract 世界组`)
+      fail('outline_world_scope', ((sfDetailP04)=>new SfProjectCopyText("/source_70004915aaa4a1d8a858fbe7",`大纲节点 ${sfDetailP04} 不属于 RunContract 世界组`,{p0:sfDetailP04}))(sfCopyParameter(outlineNodeId)))
     }
   }
 
   for (const chapterId of contract.scope.chapterIds ?? []) {
     const chapter = await db.chapters.get(chapterId)
     if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-      fail('chapter_scope', `RunContract 引用了越界章节 ${chapterId}`)
+      fail('chapter_scope', ((sfDetailP05)=>new SfProjectCopyText("/source_4965306ee40006f4e63130d8",`RunContract 引用了越界章节 ${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(chapterId)))
     }
     if (!outlineById.has(chapter.outlineNodeId)) {
-      fail('chapter_outline_scope', `章节 ${chapterId} 的大纲节点越界或不存在`)
+      fail('chapter_outline_scope', ((sfDetailP06)=>new SfProjectCopyText("/source_6a56cd6f179323c163edcffb",`章节 ${sfDetailP06} 的大纲节点越界或不存在`,{p0:sfDetailP06}))(sfCopyParameter(chapterId)))
     }
     if (!sameNullableId(await outlineWorldGroup(chapter.outlineNodeId), expectedWorldGroupId)) {
-      fail('chapter_world_scope', `章节 ${chapterId} 不属于 RunContract 世界组`)
+      fail('chapter_world_scope', ((sfDetailP07)=>new SfProjectCopyText("/source_35be057166dac26a8890834d",`章节 ${sfDetailP07} 不属于 RunContract 世界组`,{p0:sfDetailP07}))(sfCopyParameter(chapterId)))
     }
   }
 }
@@ -298,7 +302,7 @@ async function assertProductRuntimeSessionScope(
     || session.workId !== scope.workId
     || !sameNullableId(session.worldGroupId, expectedWorldGroupId)
   ) {
-    fail('instance_scope', `运行实例 ${productRuntimeSessionId} 不属于当前 World/Work`)
+    fail('instance_scope', ((sfDetailP08)=>new SfProjectCopyText("/source_57cc51355ce9ae023180a91a",`运行实例 ${sfDetailP08} 不属于当前 World/Work`,{p0:sfDetailP08}))(sfCopyParameter(productRuntimeSessionId)))
   }
 }
 
@@ -311,15 +315,15 @@ export async function assertAgentRunOwnerInScopeV1(
   const hasWork = run.workId != null
   const hasInstance = run.productRuntimeSessionId != null
   const hasWorld = run.worldId != null
-  if (Number(hasWork) + Number(hasInstance) + Number(hasWorld) !== 1) fail('owner', '运行必须且只能绑定一个 World、Work 或运行实例')
+  if (Number(hasWork) + Number(hasInstance) + Number(hasWorld) !== 1) fail('owner', new SfProjectCopyText("/source_5e8b808a19c9eb6b764f5fcf",'运行必须且只能绑定一个 World、Work 或运行实例'))
   if (hasWorld) {
-    if (isWorkAgentRunScopeV1(scope) || !await assertRecordInScope(scope, 'agentRuns', run, { owner: 'world' })) fail('scope', '运行不属于当前 World 作者身份')
+    if (isWorkAgentRunScopeV1(scope) || !await assertRecordInScope(scope, 'agentRuns', run, { owner: 'world' })) fail('scope', new SfProjectCopyText("/source_2b83d5136218dd46e61dccdf",'运行不属于当前 World 作者身份'))
     return
   }
-  if (!isWorkAgentRunScopeV1(scope)) fail('scope', 'World 作者不能读取 Work 或实例 Run')
+  if (!isWorkAgentRunScopeV1(scope)) fail('scope', new SfProjectCopyText("/source_3a5933af38eb7db006cf22bc",'World 作者不能读取 Work 或实例 Run'))
   if (hasWork) {
     if (!await assertRecordInScope(scope, 'agentRuns', run, { owner: 'work' })) {
-      fail('scope', `运行 ${run.id ?? '?'} 不属于当前 Work`)
+      fail('scope', ((sfDetailP09)=>new SfProjectCopyText("/source_257ba56139010df1b4c8ab42",`运行 ${sfDetailP09} 不属于当前 Work`,{p0:sfDetailP09}))(sfCopyParameter(run.id ?? '?')))
     }
     return
   }
@@ -349,11 +353,11 @@ async function assertOptionalConversationScope(
   if (conversationId == null) return
   const conversation = await db.agentConversations.get(conversationId)
   if (!conversation || !(isWorkAgentRunScopeV1(scope) ? await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' }) : await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'world' }))) {
-    fail('conversation_scope', '关联对话不存在或越过当前 Work')
+    fail('conversation_scope', new SfProjectCopyText("/source_f9caa6e99a312b4dd1e5eb19",'关联对话不存在或越过当前 Work'))
   }
-  if (!isWorkAgentRunScopeV1(scope) && conversation.purpose !== WORLD_HISTORY_MASTER_PURPOSE_V1) fail('world_conversation', 'World Run 只接受原历史作者对话')
+  if (!isWorkAgentRunScopeV1(scope) && conversation.purpose !== WORLD_HISTORY_MASTER_PURPOSE_V1) fail('world_conversation', new SfProjectCopyText("/source_b76c02f8a08ed0f6e43b1374",'World Run 只接受原历史作者对话'))
   if (!sameNullableId(conversation.worldGroupId, worldGroupId)) {
-    fail('conversation_world_scope', '关联对话与运行的世界组不一致')
+    fail('conversation_world_scope', new SfProjectCopyText("/source_c0954d9ad69c4d9b820a89d0",'关联对话与运行的世界组不一致'))
   }
 }
 
@@ -362,7 +366,7 @@ function recordToEvent(record: AgentRunEventRecord): AnyAgentRunEventV1 {
   try {
     payload = JSON.parse(record.payloadJson)
   } catch {
-    fail('event_payload_json', `事件 ${record.id ?? '?'} 的 payloadJson 已损坏`)
+    fail('event_payload_json', ((sfDetailP010)=>new SfProjectCopyText("/source_4efd796565bf3658ccd225f9",`事件 ${sfDetailP010} 的 payloadJson 已损坏`,{p0:sfDetailP010}))(sfCopyParameter(record.id ?? '?')))
   }
   return parseAgentRunEventV1({
     version: 1,
@@ -389,13 +393,13 @@ async function verifyContractRecord(run: AgentRunRecord & { id: number }): Promi
   try {
     raw = JSON.parse(run.contractJson)
   } catch {
-    fail('contract_json', '运行契约 JSON 已损坏')
+    fail('contract_json', new SfProjectCopyText("/source_e151ea702c504b1c00d93560",'运行契约 JSON 已损坏'))
   }
   const accepted = await Dexie.waitFor(acceptAgentRunContract(raw))
   const contract = accepted.contract
   const contractHash = accepted.contractHash
   if (contractHash !== run.contractHash || run.contractVersion !== contract.version) {
-    fail('contract_hash', '运行契约哈希或版本不匹配')
+    fail('contract_hash', new SfProjectCopyText("/source_1fa2da956b59c54fe15559ab",'运行契约哈希或版本不匹配'))
   }
   if (
     contract.scope.projectId !== run.projectId
@@ -404,7 +408,7 @@ async function verifyContractRecord(run: AgentRunRecord & { id: number }): Promi
     || !sameNullableId(contract.scope.runtime?.productRuntimeSessionId, run.productRuntimeSessionId)
     || !sameNullableId(contract.scope.productProduction?.productBuildId, run.productBuildId)
   ) {
-    fail('contract_scope', '运行契约内嵌作用域与运行行不一致')
+    fail('contract_scope', new SfProjectCopyText("/source_568d4974218798eb24628595",'运行契约内嵌作用域与运行行不一致'))
   }
   if (run.worldId != null) assertWorldHistoryRunContractV1({ projectId: run.projectId, worldId: run.worldId }, contract)
   const parent = contractParent(contract)
@@ -414,7 +418,7 @@ async function verifyContractRecord(run: AgentRunRecord & { id: number }): Promi
     || !sameNullableText(parent?.receiptHash, run.parentReceiptHash)
     || !sameNullableText(parent?.artifactHash, run.parentArtifactHash)
   ) {
-    fail('contract_lineage', '运行契约父子来源与物化列不一致')
+    fail('contract_lineage', new SfProjectCopyText("/source_c4f99a27be2f23342dde9d28",'运行契约父子来源与物化列不一致'))
   }
   return contract
 }
@@ -434,7 +438,7 @@ async function assertParentRelationForCreationV1(
       || !parent.projection.terminalReceiptHash
       || parent.projection.terminalReceiptHash !== relation.receiptHash
     ) {
-      fail('parent_receipt', '父运行没有匹配的 fresh terminal receipt')
+      fail('parent_receipt', new SfProjectCopyText("/source_e1aebdeee665d1812c717fdd",'父运行没有匹配的 fresh terminal receipt'))
     }
   } else {
     const parentProduction = parent.contract.scope.productProduction
@@ -443,7 +447,7 @@ async function assertParentRelationForCreationV1(
       || parentProduction.taskKey !== '$root'
       || relation.relation !== `task:${childProduction.taskKey}`
       || ['completed', 'failed', 'cancelled', 'recovery_required'].includes(parent.projection.state)) {
-      fail('ownership_relation', '生产任务 ownership 必须绑定同一活动 Build 的 root Run 和 task relation')
+      fail('ownership_relation', new SfProjectCopyText("/source_4d86c357bc1f9f3297d1ad39",'生产任务 ownership 必须绑定同一活动 Build 的 root Run 和 task relation'))
     }
   }
   if (
@@ -452,13 +456,13 @@ async function assertParentRelationForCreationV1(
     || !sameNullableId(parent.run.productRuntimeSessionId, productRuntimeSessionId)
     || !sameNullableId(parent.run.productBuildId, productBuildId)
   ) {
-    fail('parent_scope', '父运行与子运行不属于同一项目/世界/owner 作用域')
+    fail('parent_scope', new SfProjectCopyText("/source_5c77941d2dc6da7dbee71663",'父运行与子运行不属于同一项目/世界/owner 作用域'))
   }
   const existing = await db.agentRuns
     .where('[parentRunId+parentRelation]')
     .equals([relation.runId, relation.relation])
     .first()
-  if (existing) fail('duplicate_child', '同一父运行和关系已经存在子运行')
+  if (existing) fail('duplicate_child', new SfProjectCopyText("/source_4e9fb7d7deba0388bf65a05c",'同一父运行和关系已经存在子运行'))
 }
 
 async function verifyMaterializedProjection(
@@ -467,13 +471,13 @@ async function verifyMaterializedProjection(
 ): Promise<AgentRunProjectionV1> {
   const projection = replayAgentRunEventsV1(events)
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-    fail('event_replay', projection.errors.join('；') || '事件流需要恢复')
+    fail('event_replay', projection.errors.join('；') || new SfForwardedCopy("/source_dd255e5840ed0a6ce51d9333",'事件流需要恢复'))
   }
   let storedBody: unknown
   try {
     storedBody = JSON.parse(run.projectionJson)
   } catch {
-    fail('projection_json', '运行物化投影 JSON 已损坏')
+    fail('projection_json', new SfProjectCopyText("/source_bf1243d0bd1ea5598a13582f",'运行物化投影 JSON 已损坏'))
   }
   // Dexie.waitFor keeps the current IndexedDB transaction alive while WebCrypto
   // resolves. Run the two small hashes sequentially so one transaction never
@@ -481,7 +485,7 @@ async function verifyMaterializedProjection(
   const storedHash = await waitForHash(storedBody)
   const replayHash = await Dexie.waitFor(hashAgentRunProjectionBodyV1(projection))
   if (storedHash !== run.projectionHash || replayHash !== run.projectionHash) {
-    fail('projection_hash', '物化投影与事件重放结果不一致')
+    fail('projection_hash', new SfProjectCopyText("/source_ff3ace4619ad5c47b3636c51",'物化投影与事件重放结果不一致'))
   }
   if (
     run.status !== projection.state
@@ -490,7 +494,7 @@ async function verifyMaterializedProjection(
     || run.lastSequence !== projection.lastSequence
     || (run.terminalReceiptHash ?? null) !== (projection.terminalReceiptHash ?? null)
   ) {
-    fail('projection_columns', '运行物化列与事件投影不一致')
+    fail('projection_columns', new SfProjectCopyText("/source_7c7e36685002133251e7638b",'运行物化列与事件投影不一致'))
   }
   return projection
 }
@@ -526,18 +530,18 @@ export async function readVerifiedAgentRunInTransactionV1(
 ): Promise<AgentRunSnapshotV1> {
   await resolveAgentRunOwnerScopeV1(scope)
   const run = await db.agentRuns.get(runId)
-  if (!run || run.id == null) fail('not_found', `运行 ${runId} 不存在`)
+  if (!run || run.id == null) fail('not_found', ((sfDetailP011)=>new SfProjectCopyText("/source_413b85a165476ee9bcd331af",`运行 ${sfDetailP011} 不存在`,{p0:sfDetailP011}))(sfCopyParameter(runId)))
   if (run.worldId != null) {
-    if (isWorkAgentRunScopeV1(scope) || run.workId != null || run.productRuntimeSessionId != null) fail('owner', 'World Run 必须且只能绑定一个 World owner')
-    if (!await assertRecordInScope(scope, 'agentRuns', run, { owner: 'world' })) fail('scope', '运行不属于当前 World 作者身份')
+    if (isWorkAgentRunScopeV1(scope) || run.workId != null || run.productRuntimeSessionId != null) fail('owner', new SfProjectCopyText("/source_10dcd79f74cb24bdabbbf489",'World Run 必须且只能绑定一个 World owner'))
+    if (!await assertRecordInScope(scope, 'agentRuns', run, { owner: 'world' })) fail('scope', new SfProjectCopyText("/source_2b83d5136218dd46e61dccdf",'运行不属于当前 World 作者身份'))
   } else {
-    if (!isWorkAgentRunScopeV1(scope)) fail('scope', 'World 作者不能读取 Work 或实例 Run')
+    if (!isWorkAgentRunScopeV1(scope)) fail('scope', new SfProjectCopyText("/source_3a5933af38eb7db006cf22bc",'World 作者不能读取 Work 或实例 Run'))
     // Retain the original Work/Instance await sequence inside native callers.
     if (run.workId != null) {
-      if (run.productRuntimeSessionId != null) fail('owner', '运行必须且只能绑定 Work 或运行实例')
-      if (!await assertRecordInScope(scope, 'agentRuns', run, { owner: 'work' })) fail('scope', `运行 ${runId} 不属于当前 Work`)
+      if (run.productRuntimeSessionId != null) fail('owner', new SfProjectCopyText("/source_e410e67ac87a0750da91a80a",'运行必须且只能绑定 Work 或运行实例'))
+      if (!await assertRecordInScope(scope, 'agentRuns', run, { owner: 'work' })) fail('scope', ((sfDetailP012)=>new SfProjectCopyText("/source_257ba56139010df1b4c8ab42",`运行 ${sfDetailP012} 不属于当前 Work`,{p0:sfDetailP012}))(sfCopyParameter(runId)))
     } else {
-      if (run.productRuntimeSessionId == null) fail('owner', '运行必须且只能绑定 Work 或运行实例')
+      if (run.productRuntimeSessionId == null) fail('owner', new SfProjectCopyText("/source_e410e67ac87a0750da91a80a",'运行必须且只能绑定 Work 或运行实例'))
       await assertProductRuntimeSessionScope(scope, run.productRuntimeSessionId, run.worldGroupId ?? null)
     }
   }
@@ -612,11 +616,11 @@ export async function appendPrivilegedAgentRunEventInTransactionV1(
   transaction?: Transaction,
 ): Promise<AgentRunSnapshotV1> {
   if (event.sequence !== snapshot.projection.lastSequence + 1) {
-    fail('sequence_conflict', '追加事件序号已过期')
+    fail('sequence_conflict', new SfProjectCopyText("/source_90e24251105571651c602c71",'追加事件序号已过期'))
   }
   const projection = replayAgentRunEventsV1([...snapshot.events, event])
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-    fail('invalid_transition', projection.errors.join('；') || `无法追加 ${event.type}`)
+    fail('invalid_transition', projection.errors.join('；') || ((sfForwardedP0) => new SfForwardedCopy("/source_62cb83c9a98e1c36c7370440",`无法追加 ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(event.type)))
   }
   if (transaction && (!transaction.active || transaction.db !== db || transaction.mode !== 'readwrite'
     || ['agentRuns', 'agentRunEvents'].some(name => !transaction.storeNames.includes(name)))) {
@@ -675,7 +679,7 @@ export async function appendAgentRunEventWithSettlementInTransactionV1(input: {
     evaluatedAt: input.event.createdAt,
   }))
   if (receipt.state === 'awaiting-confirmation') {
-    fail('memory_settlement_state', 'Harness 终态不能结算为 awaiting-confirmation')
+    fail('memory_settlement_state', new SfProjectCopyText("/source_7b2c94821f95d560f917c15a",'Harness 终态不能结算为 awaiting-confirmation'))
   }
   const artifactIndexHash = await Dexie.waitFor(hashMemoryArtifactIndexV1(receipt.artifactRefs))
   const settlementEvent = parseAgentRunEventV1({
@@ -717,10 +721,10 @@ export async function verifyRecordedMemorySettlementV1(input: {
     ),
   )
   if (events.length === 0) {
-    throw new Error(`[memory-settlement] Run ${input.snapshot.run.id} 缺少当前终态记忆结算事件`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_7ef3c56506cac671ee77f5c6", `[memory-settlement] Run ${sfErrorP04} 缺少当前终态记忆结算事件`, {p0: sfErrorP04}))(`${(input.snapshot.run.id)}`)
   }
   if (events.length !== 1) {
-    throw new Error(`[memory-settlement] Run ${input.snapshot.run.id} 存在重复终态记忆结算事件`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_8f3c5e0d2a66986ef0a9279f", `[memory-settlement] Run ${sfErrorP03} 存在重复终态记忆结算事件`, {p0: sfErrorP03}))(`${(input.snapshot.run.id)}`)
   }
   const event = events[0]!
   const projection = input.snapshot.projection.memorySettlement
@@ -732,7 +736,7 @@ export async function verifyRecordedMemorySettlementV1(input: {
     || projection.artifactIndexHash !== event.payload.artifactIndexHash
     || projection.workspaceDirty !== event.payload.workspaceDirty
     || projection.recordedAt !== event.createdAt) {
-    throw new Error(`[memory-settlement] Run ${input.snapshot.run.id} 的终态记忆结算投影不匹配`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_a63951c0526d5f1973cce651", `[memory-settlement] Run ${sfErrorP02} 的终态记忆结算投影不匹配`, {p0: sfErrorP02}))(`${(input.snapshot.run.id)}`)
   }
   const receipt = await buildMemorySettlementReceiptFromSnapshotV1({
     snapshot: input.snapshot,
@@ -747,7 +751,7 @@ export async function verifyRecordedMemorySettlementV1(input: {
     || artifactIndexHash !== event.payload.artifactIndexHash
     || JSON.stringify(receipt.contextManifestHashes) !== JSON.stringify(event.payload.contextManifestHashes)
     || JSON.stringify(receipt.adoptionHashes) !== JSON.stringify(event.payload.adoptionHashes)) {
-    throw new Error(`[memory-settlement] Run ${input.snapshot.run.id} 的终态记忆结算完整性验证失败`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_824e173ce4a3e09cc3f7641a", `[memory-settlement] Run ${sfErrorP0} 的终态记忆结算完整性验证失败`, {p0: sfErrorP0}))(`${(input.snapshot.run.id)}`)
   }
   return { event, receipt, artifactIndexHash }
 }
@@ -757,7 +761,7 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
   let nodeProducer: CreateAgentRunV1Input['nodeProducer']
   if (origin !== undefined) {
     const tuple = readAgentRunNodeProducerTupleV1(origin as unknown as Record<string, unknown>)
-    if (!tuple || tuple.nodeRunId == null) fail('node_producer_binding', '节点生产创建要求真实存活的 NodeRun')
+    if (!tuple || tuple.nodeRunId == null) fail('node_producer_binding', new SfProjectCopyText("/source_df7a0d2088da651db0449935",'节点生产创建要求真实存活的 NodeRun'))
     nodeProducer = { ...tuple,
       expectedNodeRunHash: readHash(origin.expectedNodeRunHash, 'nodeProducer.expectedNodeRunHash'),
       expectedFlowHash: readHash(origin.expectedFlowHash, 'nodeProducer.expectedFlowHash') }
@@ -768,32 +772,32 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
   const expectedRuntimeSessionHash = input.expectedRuntimeSessionHash
   if (expectedRuntimeSessionHash !== undefined && (typeof expectedRuntimeSessionHash !== 'string'
     || !/^[a-f0-9]{64}$/.test(expectedRuntimeSessionHash) || input.productRuntimeSessionId == null)) {
-    fail('runtime_snapshot_precondition', '实例创建快照要求准确 hash 和 Instance owner')
+    fail('runtime_snapshot_precondition', new SfProjectCopyText("/source_3673c8fb4c8384d80818dfff",'实例创建快照要求准确 hash 和 Instance owner'))
   }
   const accepted = !isWorkAgentRunScopeV1(input.scope) && Dexie.currentTransaction
     ? await Dexie.waitFor(Dexie.ignoreTransaction(() => acceptAgentRunContract(input.contract)))
     : await acceptAgentRunContract(input.contract)
   const worldGroupId = input.worldGroupId ?? null
   if (!sameNullableId(worldGroupId, accepted.contract.scope.worldGroupId)) {
-    fail('contract_scope', '创建参数 worldGroupId 与 RunContract 不一致')
+    fail('contract_scope', new SfProjectCopyText("/source_873c3d25dabb6c08875aa6bd",'创建参数 worldGroupId 与 RunContract 不一致'))
   }
   const conversationId = input.conversationId ?? null
   const productRuntimeSessionId = input.productRuntimeSessionId ?? null
   const productBuildId = input.productBuildId ?? null
   if (!isWorkAgentRunScopeV1(input.scope) && (nodeProducer || productRuntimeSessionId != null || productBuildId != null)) {
-    fail('world_owner', 'World 历史 Run 不能借用节点、实例、Build 或 Work 对话')
+    fail('world_owner', new SfProjectCopyText("/source_ca77c25e95acd9ce6290a8b1",'World 历史 Run 不能借用节点、实例、Build 或 Work 对话'))
   }
   if (nodeProducer && (productRuntimeSessionId != null || productBuildId != null)) {
-    fail('node_producer_owner', '节点生产只允许原 Work owner，不得借用 Instance 或 Build')
+    fail('node_producer_owner', new SfProjectCopyText("/source_f8f64a36872be0b5b81f2c5e",'节点生产只允许原 Work owner，不得借用 Instance 或 Build'))
   }
   if (productRuntimeSessionId != null && conversationId != null) {
-    fail('runtime_conversation', 'Instance-owned 运行不得绑定作者对话')
+    fail('runtime_conversation', new SfProjectCopyText("/source_4c6818834f997e04fcca53f8",'Instance-owned 运行不得绑定作者对话'))
   }
   if (productRuntimeSessionId != null && productBuildId != null) {
-    fail('runtime_game_build', 'Instance-owned 运行不得绑定生产 Build')
+    fail('runtime_game_build', new SfProjectCopyText("/source_c4d6b45afdd17c2b4256cebd",'Instance-owned 运行不得绑定生产 Build'))
   }
   if (productBuildId != null && conversationId != null) {
-    fail('production_conversation', '生产 Build 运行不得绑定作者对话')
+    fail('production_conversation', new SfProjectCopyText("/source_52a8aa52ad9b57e3e653fc00",'生产 Build 运行不得绑定作者对话'))
   }
   const now = input.now ?? Date.now()
 
@@ -815,27 +819,27 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
       await assertContractScope(input.scope, accepted.contract, worldGroupId, productRuntimeSessionId, productBuildId)
       await assertOptionalConversationScope(input.scope, conversationId, worldGroupId)
       if (nodeProducer) {
-        if (!isWorkAgentRunScopeV1(input.scope)) fail('node_producer_owner', '节点生产需要真实 Work')
+        if (!isWorkAgentRunScopeV1(input.scope)) fail('node_producer_owner', new SfProjectCopyText("/source_6dd28cbfc6795ee31cc21055",'节点生产需要真实 Work'))
         await resolveScope({ scope: input.scope })
         if (worldGroupId != null) {
           const group = await db.worldGroups.get(worldGroupId)
           if (!group || !await assertRecordInScope(input.scope, 'worldGroups', group, { owner: 'world' })) {
-            fail('node_producer_world_group', '节点生产世界组不属于原 World')
+            fail('node_producer_world_group', new SfProjectCopyText("/source_65865313be91501342710730",'节点生产世界组不属于原 World'))
           }
         }
         const nodeRun = await db.nodeRuns.get(nodeProducer.nodeRunId!)
         if (!nodeRun || nodeRun.status !== 'running'
           || !await assertRecordInScope(input.scope, 'nodeRuns', nodeRun, { owner: 'work' })) {
-          fail('node_producer_scope', '节点运行不存在、不在执行中或不属于当前 Work')
+          fail('node_producer_scope', new SfProjectCopyText("/source_5bcaf2ee7f25e57898da7086",'节点运行不存在、不在执行中或不属于当前 Work'))
         }
         const flow = await db.nodeFlows.get(nodeRun.flowId)
         if (!flow || !await assertRecordInScope(input.scope, 'nodeFlows', flow, { owner: 'work' })
           || !sameNullableId(flow.worldGroupId, worldGroupId)) {
-          fail('node_producer_flow', '节点图不存在或越过原 Work/世界组')
+          fail('node_producer_flow', new SfProjectCopyText("/source_d3249c45ef85af86d42e0996",'节点图不存在或越过原 Work/世界组'))
         }
         if (await waitForHash(nodeRun) !== nodeProducer.expectedNodeRunHash
           || await waitForHash(flow) !== nodeProducer.expectedFlowHash) {
-          fail('node_producer_snapshot', '节点运行或图快照已变化；未创建新的 Run 或事件')
+          fail('node_producer_snapshot', new SfProjectCopyText("/source_c5d8bb0123a7f40e47387a4f",'节点运行或图快照已变化；未创建新的 Run 或事件'))
         }
         // A single native RW transaction serializes this predicate+insert
         // across tabs. No unregistered index or process-local uniqueness map.
@@ -843,12 +847,12 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
           && row.nodeProducerNodeId === nodeProducer!.nodeProducerNodeId
           && row.nodeProducerVariantIndex === nodeProducer!.nodeProducerVariantIndex
           && row.nodeProducerAttempt === nodeProducer!.nodeProducerAttempt).first()
-        if (duplicate) fail('node_producer_duplicate', '原节点版本/attempt 已有真实 Run；只能读取原证据，不得再次创建发送')
+        if (duplicate) fail('node_producer_duplicate', new SfProjectCopyText("/source_825543953591886c87756b42",'原节点版本/attempt 已有真实 Run；只能读取原证据，不得再次创建发送'))
       }
       if (expectedRuntimeSessionHash !== undefined) {
         const session = await db.productRuntimeSessions.get(productRuntimeSessionId!)
         if (!session || await waitForHash(session) !== expectedRuntimeSessionHash) {
-          fail('runtime_snapshot_stale', '实例快照在创建运行前已变化；未创建新的运行或事件')
+          fail('runtime_snapshot_stale', new SfProjectCopyText("/source_beace729f7ba6990adba96bf",'实例快照在创建运行前已变化；未创建新的运行或事件'))
         }
       }
       await assertParentRelationForCreationV1(input.scope, accepted.contract, productRuntimeSessionId, productBuildId)
@@ -917,7 +921,7 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
       await db.agentRunEvents.bulkAdd([eventRecord(created), eventRecord(acceptedEvent)])
       await persistProjection(runId, projection, now)
       const run = await db.agentRuns.get(runId)
-      if (!run) fail('create_failed', '运行根写入后不可见')
+      if (!run) fail('create_failed', new SfProjectCopyText("/source_49fd2ccf02a296c22cbb9633",'运行根写入后不可见'))
       const snapshot = {
         run: run as AgentRunRecord & { id: number },
         contract: accepted.contract,
@@ -994,7 +998,7 @@ export async function readCurrentAgentRunParentV1(
     if (parent.run.productBuildId !== child.run.productBuildId
       || parent.contract.scope.productProduction?.taskKey !== '$root'
       || ownership.relation !== `task:${child.contract.scope.productProduction?.taskKey ?? ''}`) {
-      fail('ownership_relation', '生产任务 ownership 已损坏或跨 Build')
+      fail('ownership_relation', new SfProjectCopyText("/source_49fd2beb69511af40b4f7fba",'生产任务 ownership 已损坏或跨 Build'))
     }
     return parent
   }
@@ -1004,11 +1008,11 @@ export async function readCurrentAgentRunParentV1(
   if (
     parent.projection.state !== 'completed'
     || parent.projection.terminalReceiptHash !== lineage.receiptHash
-  ) fail('parent_receipt', '父运行 terminal receipt 已缺失、过期或不匹配')
+  ) fail('parent_receipt', new SfProjectCopyText("/source_82c38ea636a49204d59bf794",'父运行 terminal receipt 已缺失、过期或不匹配'))
   if (
     parent.contract.scope.projectId !== child.contract.scope.projectId
     || !sameNullableId(parent.contract.scope.worldGroupId, child.contract.scope.worldGroupId)
-  ) fail('parent_scope', '父运行与子运行作用域不匹配')
+  ) fail('parent_scope', new SfProjectCopyText("/source_dc0b31d2e0465d8796b984f2",'父运行与子运行作用域不匹配'))
   return parent
 }
 
@@ -1050,7 +1054,7 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
   input: AppendAgentRunEventV1Input<T>,
 ): Promise<AgentRunSnapshotV1> {
   if (RESERVED_EVENT_TYPES.has(input.type)) {
-    fail('reserved_event', `${input.type} 只能通过专用运行 API 写入`)
+    fail('reserved_event', ((sfDetailP013)=>new SfProjectCopyText("/source_3f64e0b387f48d3f2044f056",`${sfDetailP013} 只能通过专用运行 API 写入`,{p0:sfDetailP013}))(sfCopyParameter(input.type)))
   }
   const commitTables = input.commitRecord?.tables ?? []
   return withAgentRunMutationLockV1(input.runId, () => db.transaction(
@@ -1076,13 +1080,13 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
       if (
         input.productRuntimeSessionId != null
         && snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId
-      ) fail('runtime_owner', '运行实例 owner 与追加参数不一致')
+      ) fail('runtime_owner', new SfProjectCopyText("/source_91b310a945d9aff4247d4fd3",'运行实例 owner 与追加参数不一致'))
       if (
         input.expectedLastSequence != null
         && input.expectedLastSequence !== snapshot.projection.lastSequence
       ) fail(
         'sequence_conflict',
-        `运行已被其它执行者推进，请刷新后重试（expected=${input.expectedLastSequence}, actual=${snapshot.projection.lastSequence}, event=${input.type}）`,
+        ((sfDetailP014,sfDetailP1,sfDetailP2)=>new SfProjectCopyText("/source_5ee789414040bc6c5074874f",`运行已被其它执行者推进，请刷新后重试（expected=${sfDetailP014}, actual=${sfDetailP1}, event=${sfDetailP2}）`,{p0:sfDetailP014,p1:sfDetailP1,p2:sfDetailP2}))(sfCopyParameter(input.expectedLastSequence),sfCopyParameter(snapshot.projection.lastSequence),sfCopyParameter(input.type)),
       )
       const event = parseAgentRunEventV1({
         version: 1,
@@ -1129,12 +1133,12 @@ export async function appendRuntimeCandidateAdoptedV1(input: {
     async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (snapshot.run.productRuntimeSessionId == null || snapshot.run.workId != null) {
-        fail('runtime_owner', 'runtime.candidate.adopted 只允许写入 Instance-owned 运行')
+        fail('runtime_owner', new SfProjectCopyText("/source_a958d8ca5d688c0fafc7990d",'runtime.candidate.adopted 只允许写入 Instance-owned 运行'))
       }
       if (
         input.expectedLastSequence != null
         && input.expectedLastSequence !== snapshot.projection.lastSequence
-      ) fail('sequence_conflict', '运行已被其它执行者推进，请刷新后重试')
+      ) fail('sequence_conflict', new SfProjectCopyText("/source_c2afadf5427088f7d3d992a0",'运行已被其它执行者推进，请刷新后重试'))
       const event = parseAgentRunEventV1({
         version: 1,
         runId: input.runId,
@@ -1180,19 +1184,19 @@ export async function reviseAgentRunContractV1(input: {
       if (
         input.expectedLastSequence != null
         && input.expectedLastSequence !== snapshot.projection.lastSequence
-      ) fail('sequence_conflict', '运行已被其它执行者推进，请刷新后重试')
+      ) fail('sequence_conflict', new SfProjectCopyText("/source_c2afadf5427088f7d3d992a0",'运行已被其它执行者推进，请刷新后重试'))
       if (canonicalStringify(snapshot.contract.lineage ?? null) !== canonicalStringify(accepted.contract.lineage ?? null)) {
-        fail('lineage_immutable', '运行创建后不得修改父子来源关系')
+        fail('lineage_immutable', new SfProjectCopyText("/source_b0d64d05e559759196779e52",'运行创建后不得修改父子来源关系'))
       }
       if (canonicalStringify(snapshot.contract.ownership ?? null) !== canonicalStringify(accepted.contract.ownership ?? null)) {
-        fail('ownership_immutable', '运行创建后不得修改所有权父子关系')
+        fail('ownership_immutable', new SfProjectCopyText("/source_44ca6301815238f105986081",'运行创建后不得修改所有权父子关系'))
       }
       if (canonicalStringify(snapshot.contract.scope.runtime ?? null) !== canonicalStringify(accepted.contract.scope.runtime ?? null)) {
-        fail('runtime_scope_immutable', '运行创建后不得修改 runtime 输入边界')
+        fail('runtime_scope_immutable', new SfProjectCopyText("/source_eab006dd33fa566e750dc493",'运行创建后不得修改 runtime 输入边界'))
       }
       if (canonicalStringify(snapshot.contract.scope.productProduction ?? null)
         !== canonicalStringify(accepted.contract.scope.productProduction ?? null)) {
-        fail('game_production_scope_immutable', '运行创建后不得修改 productProduction 输入边界')
+        fail('game_production_scope_immutable', new SfProjectCopyText("/source_f9328af611c6005948df0842",'运行创建后不得修改 productProduction 输入边界'))
       }
       await assertContractScope(
         input.scope,

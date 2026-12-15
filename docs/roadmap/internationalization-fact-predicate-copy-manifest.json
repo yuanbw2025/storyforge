@@ -1,0 +1,301 @@
+{
+  "schema": "storyforge.i18n.fact-predicate-native-copy.v1",
+  "locales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "source": {
+    "path": "src/lib/registry/fact-predicate-registry.ts",
+    "sha256": "aa83cef283bb6ed9aaa9646806310d8540c84e8d05535fb37cd94f6e699f082b"
+  },
+  "runtime": {
+    "path": "src/i18n/fact-predicate-copy.ts",
+    "sha256": "234b200122a31813cc5a0781b416fcc64a3dd217fa9e0820796224724172316a"
+  },
+  "entries": [
+    {
+      "coordinate": {
+        "predicate": "location"
+      },
+      "origin": {
+        "start": 531,
+        "end": 537,
+        "line": 16,
+        "textHash": "41150215f92085c28519d1aee917f1eb6d2cdb15040492ef27bb2c6d85a4349f"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_location"
+      ],
+      "key": "/source_64e718504949539c3a39e24c"
+    },
+    {
+      "coordinate": {
+        "predicate": "aliveStatus"
+      },
+      "origin": {
+        "start": 789,
+        "end": 795,
+        "line": 27,
+        "textHash": "b7fa3b24acb575312f4c283bc1bf8395c621179f9dd3fc54256cb881586bdfdc"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_aliveStatus"
+      ],
+      "key": "/source_8f36bf090cc0f54f533f123d"
+    },
+    {
+      "coordinate": {
+        "predicate": "healthStatus"
+      },
+      "origin": {
+        "start": 1405,
+        "end": 1414,
+        "line": 54,
+        "textHash": "9bbdf36637a83edf4691cb335232902394afb30f43236a6e05f59963caede5bc"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_healthStatus"
+      ],
+      "key": "/source_21e811fb02edf89e0035d445"
+    },
+    {
+      "coordinate": {
+        "predicate": "powerStage"
+      },
+      "origin": {
+        "start": 1667,
+        "end": 1676,
+        "line": 65,
+        "textHash": "1a7650cfa03622b5b0df4ef65625114f16bf729892a7566b0e09fe7de49d0830"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_powerStage"
+      ],
+      "key": "/source_532d9f5d201f875cb9ce0a02"
+    },
+    {
+      "coordinate": {
+        "predicate": "goal"
+      },
+      "origin": {
+        "start": 1929,
+        "end": 1938,
+        "line": 76,
+        "textHash": "c151dd150358588b132f1cace95a480f767794275f3bcc877324006456c14094"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_goal"
+      ],
+      "key": "/source_51323f328a34ed5d6b30403b"
+    },
+    {
+      "coordinate": {
+        "predicate": "owns"
+      },
+      "origin": {
+        "start": 2220,
+        "end": 2229,
+        "line": 88,
+        "textHash": "e1d89cd5f78a09a1e849e2f244f580d79fd55258f3c41fe518a3d62ce4aae0cf"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_owns"
+      ],
+      "key": "/source_2e471fc670ab136961bba1a2"
+    },
+    {
+      "coordinate": {
+        "predicate": "knows"
+      },
+      "origin": {
+        "start": 2514,
+        "end": 2521,
+        "line": 100,
+        "textHash": "4c006f29c7e52c5f127d494fcb233ad5d05d92bbb37467c8534ec76763f0ff37"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_knows"
+      ],
+      "key": "/source_6acecbb74cf82faf87b23d05"
+    },
+    {
+      "coordinate": {
+        "predicate": "relation"
+      },
+      "origin": {
+        "start": 2768,
+        "end": 2774,
+        "line": 111,
+        "textHash": "00768fb3f70ce2e7b180bc05e70bf28674a51d7693769e7963f97d1549aa1ea0"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_relation"
+      ],
+      "key": "/source_a55f0fa9010ad40c6a53778f"
+    },
+    {
+      "coordinate": {
+        "predicate": "magicSource"
+      },
+      "origin": {
+        "start": 3128,
+        "end": 3137,
+        "line": 124,
+        "textHash": "0af4763925e42be6e9151843f20486761e1e1dc410d429a0d09bf4e4ad23f743"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_magicSource"
+      ],
+      "key": "/source_ffa2653075bb3a8fd80964fa"
+    },
+    {
+      "coordinate": {
+        "predicate": "creationOrigin"
+      },
+      "origin": {
+        "start": 3410,
+        "end": 3418,
+        "line": 136,
+        "textHash": "56d205fcf1b1e931e623f0ed9282620914c621ddda0cc9dffbbbbb9d184632ba"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_creationOrigin"
+      ],
+      "key": "/source_2e34aa87c84f32aaa4f240b1"
+    },
+    {
+      "coordinate": {
+        "predicate": "deityAuthority"
+      },
+      "origin": {
+        "start": 3690,
+        "end": 3698,
+        "line": 148,
+        "textHash": "ca331831297264cb65fdad41a9187147ba6f7029e32f9b8641a127145135c781"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_deityAuthority"
+      ],
+      "key": "/source_908adef484aec215ef9ed4f4"
+    },
+    {
+      "coordinate": {
+        "predicate": "technologyLevel"
+      },
+      "origin": {
+        "start": 3963,
+        "end": 3969,
+        "line": 160,
+        "textHash": "6b28acac8670188d985528496a0b9b9cd164de26462d8e08c3c6dd0cb12b3017"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_technologyLevel"
+      ],
+      "key": "/source_d27747513a08db1697462b49"
+    },
+    {
+      "coordinate": {
+        "predicate": "powerCeiling"
+      },
+      "origin": {
+        "start": 4239,
+        "end": 4245,
+        "line": 172,
+        "textHash": "756e932704cba513a3e65909a4b14f8a9c546f113d95d335897edae0ed42911d"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_powerCeiling"
+      ],
+      "key": "/source_eda97a6bba0dcd12e3086da9"
+    },
+    {
+      "coordinate": {
+        "predicate": "parentStatus"
+      },
+      "origin": {
+        "start": 4516,
+        "end": 4526,
+        "line": 184,
+        "textHash": "47da5f63dc7304420f6784dc3c568b17d91528cf61ebde4b4794ea5e2737e1cf"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_parentStatus"
+      ],
+      "key": "/source_03feb6d6cbde7a42db5d358e"
+    },
+    {
+      "coordinate": {
+        "predicate": "characterOrigin"
+      },
+      "origin": {
+        "start": 4799,
+        "end": 4807,
+        "line": 196,
+        "textHash": "93d6deade580ca9a1a7911a807b974b4d0690617cb4a998cb99f2c7cae767f61"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_characterOrigin"
+      ],
+      "key": "/source_3772797a5d7ecf20211bcb54"
+    },
+    {
+      "coordinate": {
+        "predicate": "trueIdentity"
+      },
+      "origin": {
+        "start": 5076,
+        "end": 5082,
+        "line": 208,
+        "textHash": "c36f5d7153546cfc1e0c8a70d287f5201036867a458ab4dcef2321445c3d87f7"
+      },
+      "reference": [
+        "domain:canon-context",
+        "/predicate_trueIdentity"
+      ],
+      "key": "/source_e31b7afc09c5e3d716a96914"
+    }
+  ],
+  "consumers": [
+    {
+      "path": "src/i18n/fact-predicate-copy.ts",
+      "sha256": "234b200122a31813cc5a0781b416fcc64a3dd217fa9e0820796224724172316a"
+    },
+    {
+      "path": "src/lib/ai/adapters/fact-extract-adapter.ts",
+      "sha256": "55bbe722c1c6e74dd1969b1a015730ce25ca063fcc1f50fd6d3f89c14eb7959a"
+    },
+    {
+      "path": "src/lib/fact-ledger/human-readable-io.ts",
+      "sha256": "bf7d22dfeed100c2e60a3f8a6dd3385043369bba708bb9a48cb4599b61ee00f0"
+    },
+    {
+      "path": "src/components/facts/FactLibraryPanel.tsx",
+      "sha256": "3b19cafaf20fea952f8b37c895c207a7cf731edc9ed347ea20c7f9d3c9c4ba9e"
+    },
+    {
+      "path": "src/components/facts/WorldConstitutionPanel.tsx",
+      "sha256": "8a782597e3bb9555cde9a2fae5dff31bcea40839e76d6452a7e6f046cc125873"
+    }
+  ],
+  "generatorHash": "7b3d1e2036fea1e1b1f479d9886c60ea2b207867eb1936b9523d909f3dbd4536",
+  "boundary": "Only the sixteen registry-owned display labels. Canonical keys, enums, matching aliases, user values and unrelated source positions are unchanged and not accepted by this proof."
+}

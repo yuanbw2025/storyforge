@@ -2,10 +2,15 @@ import { STORY_CORE_PREVIOUS_SEEDS } from '../lib/ai/story-core-seed-history'
 import { isRetiredPromptModuleKey } from '../lib/types/prompt'
 import { GENRE_PACKS } from '../lib/ai/prompt-seeds-genre-packs'
 import { create } from 'zustand'
+import { getLang, t as i18nText, translate } from '../i18n'
+import { LocalizedMessageError } from '../i18n/message-error'
+import { BuiltinPromptIdentityError } from '../lib/ai/builtin-prompt-identity-error'
 import { db } from '../lib/db/schema'
 import type { PromptTemplate, PromptModuleKey } from '../lib/types/prompt'
 import { SYSTEM_PROMPT_SEEDS } from '../lib/ai/prompt-seeds'
 import { decodePromptTemplateExchange, readPromptTemplateContent } from '../lib/ai/prompt-template-exchange'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../i18n/builtin-prompts'
+import type { LangCode } from '../i18n/catalog'
 import { writeLocalAuthorAsset, type LocalAuthorAssetWrite } from './local-author-asset'
 
 export type PromptTemplateWriteAuthority = LocalAuthorAssetWrite<PromptTemplate>
@@ -15,6 +20,7 @@ interface PromptStore {
   templates: PromptTemplate[]
   genrePack: string
   loaded: boolean
+  initializationIssue: 'identityConflict' | 'initializationFailed' | null
 
   /** 启动时调用一次：从 IndexedDB 加载，若空则注入系统 seed。 */
   init(): Promise<void>
@@ -22,7 +28,8 @@ interface PromptStore {
   /** 同步获取某 moduleKey 当前激活的模板。
    *  正常情况从内存里取；若 store 未初始化或没找到，fallback 到 seed 数组兜底。
    */
-  getActive(key: PromptModuleKey): PromptTemplate
+  getActive(key: PromptModuleKey, locale?: LangCode): PromptTemplate
+  resolveTemplate(template: PromptTemplate, locale?: LangCode): PromptTemplate
 
   /** 保存（新增或更新）一个模板，并刷新 in-memory 列表。 */
   saveTemplate(t: PromptTemplate, options?: PromptWriteOptions): Promise<number>
@@ -43,6 +50,8 @@ interface PromptStore {
   /** 强制重新从 DB 加载。 */
   reload(): Promise<void>
 }
+
+let initializing: Promise<void> | null = null
 
 export function selectedPromptGenre() {
   try { return localStorage.getItem('sf-genre-pack') || 'general' } catch { return 'general' }
@@ -89,138 +98,173 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
   templates: [],
   genrePack: selectedPromptGenre(),
   loaded: false,
+  initializationIssue: null,
 
-  init: async () => {
-    if (get().loaded) return
-    const existing = await db.promptTemplates.toArray()
-    const now = Date.now()
-    const { NOVEL_CONTENT_PROMPT_SEEDS } = await import('../lib/ai/prompt-seeds-novel')
-    const { CRAFT_PROMPT_SEEDS } = await import('../lib/ai/prompt-seeds-craft')
-    const allSystemSeeds = [...SYSTEM_PROMPT_SEEDS, ...NOVEL_CONTENT_PROMPT_SEEDS, ...CRAFT_PROMPT_SEEDS]
-
-    if (existing.length === 0) {
-      // 全新库：注入全部 seed
-      const rows: PromptTemplate[] = allSystemSeeds.map(seed => ({
-        ...seed,
-        createdAt: now,
-        updatedAt: now,
-      }))
-      await db.promptTemplates.bulkAdd(rows)
-    } else {
-      // 已有库：补缺 seed + 更新现有 system seed 的内容（保留用户的 isActive 选择）
-      // Phase 13: 同一 moduleKey 下可能有多套 seed（不同 genre），用 name 作为唯一键
-      const existingSystemMap = new Map(
-        existing.filter(t => t.scope === 'system').map(t => [t.name, t])
-      )
-
-      for (const seed of allSystemSeeds) {
-        const old = existingSystemMap.get(seed.name)
-        if (!old) {
-          // 缺 → 补
-          await db.promptTemplates.add({ ...seed, createdAt: now, updatedAt: now })
-        } else {
-          // 已有 → 用代码里的最新内容刷新（除了 isActive，保留用户的激活选择）
+  init: () => {
+    if (get().loaded) return Promise.resolve()
+    if (initializing) return initializing
+    const work = (async () => {
+      // Snapshot and hashes precede the native transaction. Concurrent author
+      // edits are compared with this snapshot before any replacement is made.
+      const existing = await db.promptTemplates.toArray()
+      const [{ BUILTIN_PROMPT_REGISTRY }, { builtinPromptContentHash, builtinPromptContentSignature },
+        { NOVEL_CONTENT_PROMPT_SEEDS }, { CRAFT_PROMPT_SEEDS }] = await Promise.all([
+        import('../lib/ai/builtin-prompt-registry'), import('../lib/ai/builtin-prompt-content'),
+        import('../lib/ai/prompt-seeds-novel'), import('../lib/ai/prompt-seeds-craft'),
+      ])
+      const seeds = [...SYSTEM_PROMPT_SEEDS, ...NOVEL_CONTENT_PROMPT_SEEDS, ...CRAFT_PROMPT_SEEDS]
+      BUILTIN_PROMPT_REGISTRY.assertSeeds(seeds)
+      const sourceRows = new Map([...existing.filter(row => row.scope === 'system'), ...seeds]
+        .map(row => [builtinPromptContentSignature(row), row] as const))
+      const sourceHashes = new Map(await Promise.all([...sourceRows].map(async ([signature, row]) =>
+        [signature, await builtinPromptContentHash(row)] as const)))
+      const hashOf = (row: PromptTemplate) => sourceHashes.get(builtinPromptContentSignature(row))
+      const prior = BUILTIN_PROMPT_REGISTRY.index(existing, hashOf)
+      const locale = getLang()
+      await prepareBuiltinPromptLocale(locale)
+      const now = Date.now()
+      await db.transaction('rw', db.promptTemplates, async () => {
+        const current = await db.promptTemplates.toArray()
+        const currentById = new Map(current.map(row => [row.id, row]))
+        const sourceById = new Map(seeds.map(seed => [seed.assetId, seed]))
+        for (const [assetId, old] of prior) {
+          const latest = currentById.get(old.id)
+          const source = sourceById.get(assetId)!
+          if (!latest || latest.scope !== 'system' || latest.moduleKey !== source.moduleKey
+            || (JSON.stringify(latest) !== JSON.stringify(old)
+              && builtinPromptContentSignature(latest) !== builtinPromptContentSignature(source))) {
+            throw new LocalizedMessageError(getLang(), 'promptLibrary.concurrentChange')
+          }
+        }
+        // Validate the complete current set before the first write. A second
+        // tab may have already installed the same IDs while imports loaded.
+        const byIdentity = BUILTIN_PROMPT_REGISTRY.index(current, hashOf)
+        for (const seed of seeds) {
+          const old = byIdentity.get(seed.assetId)
+          if (!old) {
+            const isActive = seed.isActive && !current.some(row => row.moduleKey === seed.moduleKey && row.isActive)
+            const row = { ...seed, isActive, createdAt: now, updatedAt: now }
+            const id = await db.promptTemplates.add(row)
+            current.push({ ...row, id })
+            continue
+          }
+          if (builtinPromptContentSignature(old) === builtinPromptContentSignature(seed)) {
+            if (old.assetId !== seed.assetId) await db.promptTemplates.update(old.id!, { assetId: seed.assetId })
+            continue
+          }
+          const snapshot = existing.find(row => row.id === old.id)
+          if (!snapshot) throw new LocalizedMessageError(getLang(), 'promptLibrary.concurrentChange')
           const refreshed: Partial<PromptTemplate> = {
-            name: seed.name,
-            moduleKey: seed.moduleKey,
-            description: seed.description,
-            systemPrompt: seed.systemPrompt,
-            userPromptTemplate: seed.userPromptTemplate,
-            variables: seed.variables,
-            promptType: seed.promptType,
-            modelOverride: seed.modelOverride,
-            isDefault: seed.isDefault,
-            genres: seed.genres,
-            parameters: seed.parameters,
-            examples: seed.examples,
-            lengthMode: seed.lengthMode,
-            continuityMode: seed.continuityMode,
-            assetId: seed.assetId,
-            variableBindings: seed.variableBindings,
-            applicability: seed.applicability,
+            name: seed.name, moduleKey: seed.moduleKey, description: seed.description,
+            systemPrompt: seed.systemPrompt, userPromptTemplate: seed.userPromptTemplate,
+            variables: seed.variables, promptType: seed.promptType, modelOverride: seed.modelOverride,
+            isDefault: seed.isDefault, genres: seed.genres, parameters: seed.parameters,
+            examples: seed.examples, lengthMode: seed.lengthMode, continuityMode: seed.continuityMode,
+            assetId: seed.assetId, variableBindings: seed.variableBindings, applicability: seed.applicability,
             updatedAt: now,
           }
           if (seed.moduleKey === 'codex.extract') {
-            // Archive every overwritten seed-owned field, not just prompt text.
-            // Latest-row comparison makes concurrent init idempotent; a user
-            // edit since our read is a CAS failure, never silently overwritten.
-            const keys = (Object.keys(refreshed) as Array<keyof PromptTemplate>).filter(key => key !== 'updatedAt')
-            const same = (row: PromptTemplate, expected: Partial<PromptTemplate>) => keys.every(key => JSON.stringify(row[key]) === JSON.stringify(expected[key]))
-            await db.transaction('rw', db.promptTemplates, async () => {
-              const latest = await db.promptTemplates.get(old.id!)
-              if (!latest || latest.scope !== 'system' || latest.name !== old.name || latest.moduleKey !== old.moduleKey) throw new Error('拆分模板已变化；原模板保留，请重新载入。')
-              if (same(latest, refreshed)) return
-              if (JSON.stringify(latest) !== JSON.stringify(old)) throw new Error('拆分模板被其他编辑修改；未覆盖，请重新载入。')
-              const { id: _id, ...history } = latest
-              await db.promptTemplates.add({ ...history, scope: 'user', name: `${latest.name}（升级前历史）`, isActive: false })
-              // isActive is intentionally absent: preserve the exact selection.
-              await db.promptTemplates.update(latest.id!, refreshed)
-            })
-          } else if (seed.moduleKey === 'story.generate' && (old.systemPrompt !== seed.systemPrompt || old.userPromptTemplate !== seed.userPromptTemplate)) {
+            // Keep the existing full-field history and inactive-history policy.
+            const { id: _id, ...history } = old
+            await db.promptTemplates.add({ ...history, scope: 'user',
+              name: translate(locale, 'promptLibrary.upgradeHistory', { name: old.name }), isActive: false })
+            await db.promptTemplates.update(old.id!, refreshed)
+          } else if (seed.moduleKey === 'story.generate'
+            && (old.systemPrompt !== seed.systemPrompt || old.userPromptTemplate !== seed.userPromptTemplate)) {
             const previous = STORY_CORE_PREVIOUS_SEEDS[seed.name]
             const authorEdited = !previous || old.systemPrompt !== previous.systemPrompt || old.userPromptTemplate !== previous.userPromptTemplate
               || JSON.stringify(old.parameters) !== JSON.stringify(seed.parameters)
               || JSON.stringify(old.modelOverride) !== JSON.stringify(seed.modelOverride)
               || JSON.stringify(old.examples) !== JSON.stringify(seed.examples)
-            // Preserve the exact prior template as a user-owned version. Edited
-            // built-ins keep their activation; untouched built-ins upgrade in place.
-            await db.transaction('rw', db.promptTemplates, async () => {
-              const latest = await db.promptTemplates.get(old.id!)
-              if (latest?.systemPrompt === seed.systemPrompt && latest.userPromptTemplate === seed.userPromptTemplate) return
-              const { id: _id, ...history } = old
-              await db.promptTemplates.add({ ...history, scope: 'user', name: `${old.name}（${authorEdited ? '保留的作者版本' : '升级前历史'}）`, isActive: authorEdited && old.isActive, updatedAt: now })
-              await db.promptTemplates.update(old.id!, { ...refreshed, ...(authorEdited ? { isActive: false } : {}) })
-            })
+            const { id: _id, ...history } = old
+            await db.promptTemplates.add({ ...history, scope: 'user',
+              name: translate(locale, authorEdited ? 'promptLibrary.authorVersion' : 'promptLibrary.upgradeHistory', { name: old.name }),
+              isActive: authorEdited && old.isActive, updatedAt: now })
+            await db.promptTemplates.update(old.id!, { ...refreshed, ...(authorEdited ? { isActive: false } : {}) })
           } else {
-            await db.promptTemplates.update(old.id!, refreshed)
+            const entry = BUILTIN_PROMPT_REGISTRY.get(seed.assetId)!
+            const sourceHash = hashOf(old)
+            if (sourceHash && entry.knownSourceHashes.includes(sourceHash)) {
+              await db.promptTemplates.update(old.id!, refreshed)
+            } else if (old.assetId !== seed.assetId) {
+              // Unrecognized/author-edited content is never treated as a clean
+              // built-in. Bind identity only; keep every original editable byte.
+              await db.promptTemplates.update(old.id!, { assetId: seed.assetId })
+            }
           }
         }
-      }
-    }
-
-    const reloaded = await db.promptTemplates.toArray()
-    set({ templates: reloaded, genrePack: selectedPromptGenre(), loaded: true })
+      })
+      set({ templates: await db.promptTemplates.toArray(), loaded: true, initializationIssue: null })
+    })().catch(async (error: unknown) => {
+      const issue = error instanceof BuiltinPromptIdentityError ? 'identityConflict' : 'initializationFailed'
+      let retained = get().templates
+      try { retained = await db.promptTemplates.toArray() } catch { /* Keep the last readable originals. */ }
+      set({ templates: retained, genrePack: selectedPromptGenre(), loaded: false, initializationIssue: issue })
+      if (error instanceof BuiltinPromptIdentityError) error.message = i18nText('promptLibrary.identityConflict')
+      throw error
+    })
+    const pending = work.finally(() => { if (initializing === pending) initializing = null })
+    initializing = pending
+    return pending
   },
 
-  getActive: (key: PromptModuleKey): PromptTemplate => {
+  resolveTemplate: (template, locale = getLang()) => {
+    if (initializing && !get().loaded) throw new LocalizedMessageError(locale, 'promptLibrary.loading')
+    const issue = get().initializationIssue
+    if (issue) throw new LocalizedMessageError(locale, `promptLibrary.${issue}`)
+    return resolveBuiltinPrompt(template, locale)
+  },
+
+  getActive: (key: PromptModuleKey, locale = getLang()): PromptTemplate => {
+    if (initializing && !get().loaded) throw new LocalizedMessageError(getLang(), 'promptLibrary.loading')
+    const issue = get().initializationIssue
+    if (issue) throw new LocalizedMessageError(getLang(), `promptLibrary.${issue}`)
     const list = get().templates
     // 优先用户激活的
     const userActive = list.find(t => t.moduleKey === key && t.scope === 'user' && t.isActive)
-    if (userActive) return userActive
+    if (userActive) return get().resolveTemplate(userActive, locale)
     // 其次系统激活的
     const sysActive = list.find(t => t.moduleKey === key && t.scope === 'system' && t.isActive)
-    if (sysActive) return sysActive
+    if (sysActive) return get().resolveTemplate(sysActive, locale)
     // 再次任意同 key 模板
     const any = list.find(t => t.moduleKey === key)
-    if (any) return any
+    if (any) return get().resolveTemplate(any, locale)
     // 最后兜底：seed 数组（store 未初始化时保命用）
     const seed = SYSTEM_PROMPT_SEEDS.find(s => s.moduleKey === key)
     if (seed) {
       const now = Date.now()
-      return { ...seed, createdAt: now, updatedAt: now }
+      return get().resolveTemplate({ ...seed, createdAt: now, updatedAt: now }, locale)
     }
-    throw new Error(`[prompt-store] no template found for moduleKey: ${key}`)
+    throw new LocalizedMessageError(getLang(), 'promptLibrary.missingModule', { module: key })
   },
 
   saveTemplate: async (t: PromptTemplate, options): Promise<number> => {
     const input = structuredClone(t)
     delete input.lastAuthorOperationId
     const content = readPromptTemplateContent(input)
+    const { BUILTIN_PROMPT_REGISTRY } = await import('../lib/ai/builtin-prompt-registry')
     const expectedModuleKey = options?.expectedModuleKey ?? input.moduleKey
     const now = Date.now()
     const receipt = options?.authority ? { lastAuthorOperationId: options.authority.operationId } : {}
     const id = await writeLocalAuthorAsset(db.promptTemplates, options?.authority, async () => {
       if (input.id === undefined) {
+        if (input.scope === 'system' && content.assetId && BUILTIN_PROMPT_REGISTRY.get(content.assetId)) {
+          throw new LocalizedMessageError(getLang(), 'promptLibrary.identityConflict')
+        }
         options?.authority?.assertCurrent(undefined)
         return db.promptTemplates.add({ ...input, ...content, ...receipt, updatedAt: now, createdAt: input.createdAt || now })
       }
       const current = await db.promptTemplates.get(input.id)
-      if (!current) throw new Error('模板已删除，未保存的编辑仍保留；请另存为新模板。')
+      if (!current) throw new LocalizedMessageError(getLang(), 'promptLibrary.deleted')
       if (current.moduleKey !== expectedModuleKey) {
-        throw new Error('模板所属模块已在其他位置改变，未保存的编辑仍保留；请重新选择模板后核对。')
+        throw new LocalizedMessageError(getLang(), 'promptLibrary.moduleChangedSave')
       }
       options?.authority?.assertCurrent(current)
       const moved = current.moduleKey !== content.moduleKey
+      if (current.scope === 'system' && current.assetId && BUILTIN_PROMPT_REGISTRY.get(current.assetId)
+        && (content.assetId !== current.assetId || moved)) {
+        throw new LocalizedMessageError(getLang(), 'promptLibrary.identityConflict')
+      }
       await db.promptTemplates.put({
         ...current, ...content,
         // Content editing cannot restore a stale activation choice. A route
@@ -250,16 +294,19 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
   },
 
   cloneTemplate: async (id: number, newName?: string, authority?: PromptTemplateWriteAuthority): Promise<number> => {
+    const locale = getLang()
+    await prepareBuiltinPromptLocale(locale)
     const newId = await writeLocalAuthorAsset(db.promptTemplates, authority, async () => {
-      const src = await db.promptTemplates.get(id)
-      if (!src) throw new Error(`template ${id} not found`)
-      authority?.assertCurrent(src)
+      const original = await db.promptTemplates.get(id)
+      if (!original) throw new LocalizedMessageError(locale, 'promptLibrary.notFound', { id })
+      authority?.assertCurrent(original)
+      const src = resolveBuiltinPrompt(original, locale)
       const now = Date.now()
       const { id: _id, lastAuthorOperationId: _operation, ...rest } = src
       return db.promptTemplates.add({
         ...rest,
         scope: 'user',
-        name: newName || `${src.name} (副本)`,
+        name: newName || translate(locale, 'promptLibrary.copyName', { name: src.name }),
         parentId: src.id,
         isActive: false,
         lastAuthorOperationId: authority?.operationId,

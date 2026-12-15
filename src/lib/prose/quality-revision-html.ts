@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { htmlToPlainText, plainTextToHtml } from '../utils/html'
 import { applyQualityRevisionPatchesV1, type QualityRevisionPlanV1 } from './quality-revision'
 
@@ -13,9 +14,9 @@ export async function previewQualityRevisionHTMLV1(input: {
   raw: string
   normalize?: (html: string) => string
 }): Promise<{ contentHtml: string; outputText: string; changedSpanIds: string[] }> {
-  if (typeof document === 'undefined') throw new Error('富文本修订需要可用的文档解析环境。')
+  if (typeof document === 'undefined') throw new SfProjectCopyError("/source_96edf8345acd7c9f8a04630c", '富文本修订需要可用的文档解析环境。')
   const originalText = htmlToPlainText(input.sourceHtml)
-  if (input.normalize && input.normalize(input.sourceHtml) !== input.sourceHtml) throw new Error('原稿格式尚未与编辑器同步，请先保存当前正文。')
+  if (input.normalize && input.normalize(input.sourceHtml) !== input.sourceHtml) throw new SfProjectCopyError("/source_24e221a865a40674c10215e6", '原稿格式尚未与编辑器同步，请先保存当前正文。')
   const result = await applyQualityRevisionPatchesV1({ plan: input.plan, originalText, raw: input.raw })
   const root = document.createElement('div')
   root.innerHTML = input.sourceHtml
@@ -43,7 +44,7 @@ export async function previewQualityRevisionHTMLV1(input: {
   }
   while (collapsed.length && !collapsed[0].char.trim()) collapsed.shift()
   while (collapsed.length && !collapsed[collapsed.length - 1].char.trim()) collapsed.pop()
-  if (collapsed.map(unit => unit.char).join('') !== originalText) throw new Error('原稿富文本与评审文字映射不一致，未修改手稿。')
+  if (collapsed.map(unit => unit.char).join('') !== originalText) throw new SfProjectCopyError("/source_7ca5d0ea4ad081910b893388", '原稿富文本与评审文字映射不一致，未修改手稿。')
   const received = input.raw.trim()
   const fence = /^```(?:json)?[\t ]*\r?\n([\s\S]*)\r?\n```$/.exec(received)
   const edits = JSON.parse(fence ? fence[1] : received).edits as { spanId: string; replacement: string }[]
@@ -51,7 +52,7 @@ export async function previewQualityRevisionHTMLV1(input: {
   for (const edit of ordered) {
     const start = collapsed[edit.start]?.start
     const end = collapsed[edit.end - 1]?.end
-    if (!start || !end || !root.contains(start.node) || !root.contains(end.node)) throw new Error('修订文字范围已失效。')
+    if (!start || !end || !root.contains(start.node) || !root.contains(end.node)) throw new SfProjectCopyError("/source_dd2364567485bd8821ccb2a0", '修订文字范围已失效。')
     const range = document.createRange()
     range.setStart(start.node, start.offset)
     range.setEnd(end.node, end.offset)
@@ -69,6 +70,6 @@ export async function previewQualityRevisionHTMLV1(input: {
   // blocks. Compare with the same text projection used for the source, without
   // relaxing the patch scope or changing any unselected visible text.
   const expectedText = htmlToPlainText(plainTextToHtml(result.outputText))
-  if (outputText !== expectedText) throw new Error('富文本预演超出了授权文字范围。')
+  if (outputText !== expectedText) throw new SfProjectCopyError("/source_5ce2467754a9746c1545f774", '富文本预演超出了授权文字范围。')
   return { ...result, contentHtml, outputText }
 }

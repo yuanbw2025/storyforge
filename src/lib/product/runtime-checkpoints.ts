@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import { db } from "../db/schema";
 import { canonicalStringify } from "../agent/run/hash";
 import type { ProductRuntimeCheckpoint, ProductRuntimeCheckpointPurposeV1, ProductRuntimeSession } from "../types";
@@ -18,13 +19,13 @@ export type NormalizedProductRuntimeCheckpointV1 = ProductRuntimeCheckpoint & {
 export function parseProductRuntimeCheckpointV1(
   value: unknown,
 ): NormalizedProductRuntimeCheckpointV1 {
-  if (!isObject(value)) throw new Error("检查点记录必须是对象。");
+  if (!isObject(value)) throw new SfProjectCopyError('/source_3b39db8317abf53d1df769af', "检查点记录必须是对象。");
   const id = value.id === undefined
     ? undefined
-    : assertFiniteInteger(value.id, "检查点 id", 1, Number.MAX_SAFE_INTEGER);
+    : assertFiniteInteger(value.id, new SfProjectCopyText('/source_1f8735a2c608434f626e4e66', "检查点 id"), 1, Number.MAX_SAFE_INTEGER);
   const projectId = assertFiniteInteger(
     value.projectId,
-    "检查点 projectId",
+    new SfProjectCopyText('/source_a75ab8efab0d42298d45032d', "检查点 projectId"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
@@ -32,32 +33,32 @@ export function parseProductRuntimeCheckpointV1(
     ? null
     : assertFiniteInteger(
       value.worldGroupId,
-      "检查点 worldGroupId",
+      new SfProjectCopyText('/source_31fc730bf66ab6455ea490ee', "检查点 worldGroupId"),
       1,
       Number.MAX_SAFE_INTEGER,
     );
   const sessionId = assertFiniteInteger(
     value.sessionId,
-    "检查点 sessionId",
+    new SfProjectCopyText('/source_17274008a731f157cc565c19', "检查点 sessionId"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
   const throughSequence = assertFiniteInteger(
     value.throughSequence,
-    "检查点序号",
+    new SfProjectCopyText('/source_c2b923be867b1b1527b984cb', "检查点序号"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
   if (typeof value.name !== "string" || !value.name.trim() || value.name !== value.name.trim()
     || value.name.length > 200) {
-    throw new Error("检查点名称无效。");
+    throw new SfProjectCopyError('/source_11b8f08682df5f029ec267bd', "检查点名称无效。");
   }
   const normalizedPurpose = normalizeProductRuntimeCheckpointPurposeV1({
     purpose: value.purpose,
     subjectKey: value.subjectKey,
   });
   if (value.subjectKey != null && value.subjectKey !== normalizedPurpose.subjectKey) {
-    throw new Error("检查点对象不是规范字符串。");
+    throw new SfProjectCopyError('/source_1afe3f201ad862d711b0b830', "检查点对象不是规范字符串。");
   }
   let originCommandId: string | undefined;
   if (value.originCommandId !== undefined) {
@@ -65,17 +66,17 @@ export function parseProductRuntimeCheckpointV1(
       throw new Error('检查点命令身份无效。');
     originCommandId = value.originCommandId;
   }
-  if (typeof value.stateJson !== "string") throw new Error("检查点状态正文无效。");
+  if (typeof value.stateJson !== "string") throw new SfProjectCopyError('/source_8ce5a6de35a33bc74dc31d66', "检查点状态正文无效。");
   const state = parseProductRuntimeState(value.stateJson);
   if (state.lastSequence !== throughSequence) {
-    throw new Error("检查点状态序号与 throughSequence 不一致。");
+    throw new SfProjectCopyError('/source_0d7d76932499567d87ef37b7', "检查点状态序号与 throughSequence 不一致。");
   }
   if (typeof value.stateHash !== "string" || !/^[a-f0-9]{64}$/.test(value.stateHash)) {
-    throw new Error("检查点状态 Hash 无效。");
+    throw new SfProjectCopyError('/source_9a28ab7a3cf7c2ba64e10c6f', "检查点状态 Hash 无效。");
   }
   const createdAt = assertFiniteInteger(
     value.createdAt,
-    "检查点创建时间",
+    new SfProjectCopyText('/source_e2197484d7d2cfa5471c8f6b', "检查点创建时间"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
@@ -111,9 +112,9 @@ export async function createProductRuntimeCheckpoint(input: {
   createdAt?: number;
 }, authorization?: ProductRuntimeCheckpointAuthorityV1): Promise<ProductRuntimeCheckpoint> {
   if (!Number.isInteger(input.sessionId) || input.sessionId < 1) {
-    throw new Error("检查点 sessionId 无效。");
+    throw new SfProjectCopyError('/source_0beb08f556d0e462b2942931', "检查点 sessionId 无效。");
   }
-  if (typeof input.name !== "string") throw new Error("检查点名称无效。");
+  if (typeof input.name !== "string") throw new SfProjectCopyError('/source_11b8f08682df5f029ec267bd', "检查点名称无效。");
   const purpose = normalizeProductRuntimeCheckpointPurposeV1(input);
   return db.transaction(
     "rw",
@@ -140,7 +141,7 @@ export async function createProductRuntimeCheckpoint(input: {
         throughSequence < 0 ||
         throughSequence > latest
       ) {
-        throw new Error("检查点序号不在会话事件范围内。");
+        throw new SfProjectCopyError('/source_52e6cccb551305dd4edac7ae', "检查点序号不在会话事件范围内。");
       }
       const state = replayProductRuntimeEvents(
         parseProductRuntimeState(session.initialStateJson),
@@ -148,14 +149,14 @@ export async function createProductRuntimeCheckpoint(input: {
         throughSequence,
       );
       if (state.lastSequence !== throughSequence) {
-        throw new Error("检查点序号不是可重放的会话事件边界。");
+        throw new SfProjectCopyError('/source_1e648096932b5e882ca6b6f8', "检查点序号不是可重放的会话事件边界。");
       }
       const stateJson = JSON.stringify(state);
       const name = input.name.trim() || `检查点 ${throughSequence}`;
-      if (name.length > 200) throw new Error("检查点名称不能超过 200 个字符。");
+      if (name.length > 200) throw new SfProjectCopyError('/source_82c8939719fe27c801fb8dcf', "检查点名称不能超过 200 个字符。");
       const createdAt = input.createdAt ?? Date.now();
       if (!Number.isSafeInteger(createdAt) || createdAt < 0) {
-        throw new Error("检查点创建时间无效。");
+        throw new SfProjectCopyError('/source_b32734a907dc2072838a655d', "检查点创建时间无效。");
       }
       const stateHash = await hashStateJson(stateJson);
       const originCommandId = authorization ? normalizeCommandId(authorization.commandId) : undefined;
@@ -232,24 +233,24 @@ export async function recoverProductRuntimeCheckpointFromEventsV1(
   authorization?: Pick<ProductRuntimeCheckpointAuthorityV1, "commandId" | "assertCurrent"> & { damagedSource: ProductRuntimeCheckpoint },
 ): Promise<RecoveredProductRuntimeCheckpointV1> {
   const damaged = await db.productRuntimeCheckpoints.get(checkpointId);
-  if (!damaged) throw new Error("待恢复的产品运行检查点不存在。");
+  if (!damaged) throw new SfProjectCopyError('/source_0c158079379c26846de9dbc1', "待恢复的产品运行检查点不存在。");
   if (authorization && canonicalStringify(damaged) !== canonicalStringify(authorization.damagedSource)) {
     throw new Error("原损坏检查点已变化，请重新确认恢复。");
   }
   if (await verifyProductRuntimeCheckpoint(checkpointId)) {
-    throw new Error("产品运行检查点完整，无需恢复。");
+    throw new SfProjectCopyError('/source_6044e8f89772dab89584a6af', "产品运行检查点完整，无需恢复。");
   }
   const session = await db.productRuntimeSessions.get(damaged.sessionId);
   if (
     !session ||
     session.projectId !== damaged.projectId ||
     (session.worldGroupId ?? null) !== (damaged.worldGroupId ?? null)
-  ) throw new Error("损坏检查点与产品运行会话作用域不一致。");
+  ) throw new SfProjectCopyError('/source_87c54d7326f99b7f048255f2', "损坏检查点与产品运行会话作用域不一致。");
 
   const events = await readSessionEvents(session);
   const latestSequence = events[events.length - 1]?.sequence ?? 0;
   if (!Number.isInteger(damaged.throughSequence) || damaged.throughSequence < 0 || damaged.throughSequence > latestSequence) {
-    throw new Error("损坏检查点序号超出可恢复事件范围。");
+    throw new SfProjectCopyError('/source_bacd062590febd7bf9cd8fb0', "损坏检查点序号超出可恢复事件范围。");
   }
   const recoveryName = `恢复 #${checkpointId} · ${damaged.name}`.slice(0, 200);
   const candidates = (await db.productRuntimeCheckpoints
@@ -274,7 +275,7 @@ export async function recoverProductRuntimeCheckpointFromEventsV1(
     sessionId: session.id!, throughSequence: damaged.throughSequence, name: recoveryName,
   }, checked);
   if (!await verifyProductRuntimeCheckpoint(checkpoint.id!)) {
-    throw new Error("事件重放生成的恢复检查点未通过完整性复验。");
+    throw new SfProjectCopyError('/source_7c2149900853bb37c0a47b00', "事件重放生成的恢复检查点未通过完整性复验。");
   }
   return { checkpoint, damagedCheckpointId: checkpointId, recoveryBaseCheckpointId };
 }

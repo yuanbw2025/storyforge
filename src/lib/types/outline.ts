@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { NarrativeDomainMetadataV1, NarrativeDomainFieldsV1 } from './narrative-domain'
 import type { RagDocumentMetadata } from './rag-library'
 
@@ -100,7 +101,7 @@ type ChapterNarrativeFieldsV1 = NarrativeDomainMetadataV1 & Pick<NarrativeDomain
 
 /** Validate manuscript storage without trimming text or touching optional legacy fields. */
 export function assertChapterContentV1(value: unknown): asserts value is string {
-  if (typeof value !== 'string') throw new Error('content 必须是正文字符串，空正文请使用空字符串。')
+  if (typeof value !== 'string') throw new SfProjectCopyError("/source_b2e53ed5bfec75cded735384", 'content 必须是正文字符串，空正文请使用空字符串。')
 }
 
 export interface Chapter extends RagDocumentMetadata, ChapterNarrativeFieldsV1 {

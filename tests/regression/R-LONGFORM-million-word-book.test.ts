@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { changeLanguage, getLang } from '../../src/i18n'
+import { readBookRootV1 } from '../../src/lib/agent/run/longform-book-durable'
 import { getOrCreateAgentConversation } from '../../src/lib/agent/conversations'
 import * as transport from '../../src/lib/agent/formal-ai-entry'
 import { adoptLongformBookV1 } from '../../src/lib/agent/run/longform-book-adoption'
@@ -322,5 +324,58 @@ describe('炉娘全书一键写作', () => {
     await adoptLongformBookV1(target, runId, draft.candidateHash!)
     expect(await db.chapters.count()).toBe(2)
     expect(calls).toHaveBeenCalledTimes(7)
+  }, 30_000)
+
+  it('keeps English project instructions across a resumed book run and preserves author text', async () => {
+    const previousLocale = getLang()
+    try {
+      await changeLanguage('en')
+      const target = await bookTarget()
+      const before = await db.works.get(target.scope.workId)
+      const calls = model([...twoChapters])
+      const runId = await createLongformBookV1(target, shortBook)
+      const saved = await readBookRootV1(target, runId)
+      expect(Object.values(saved.setup!.authorization.models).map(row => row.instructionLocale))
+        .toEqual(['en', 'en', 'en', 'en', 'en'])
+      expect(saved.setup!.authorization.brief).toContain(BOOK_IDEA)
+      await changeLanguage('de')
+      await continueLongformBookV1(target, runId)
+      expect(calls).toHaveBeenCalledTimes(7)
+      const requests = calls.mock.calls.map(call => call[4])
+      const foundation = requests[0].find(message => message.role === 'system')!.content
+      expect(foundation).toMatch(/JSON/)
+      expect(foundation).toContain('roleWeight')
+      expect(foundation).not.toMatch(/\p{Script=Han}/u)
+      expect(requests.flat().map(message => message.content).join('\n'))
+        .not.toContain('本次全书任务优先执行这份输出约定')
+      const view = await readLongformBookV1(target, runId)
+      expect(view.state).toBe('review')
+      expect(view.chapters.map(chapter => chapter.text)).toEqual([prologue, finale])
+      expect(await db.works.get(target.scope.workId)).toEqual(before)
+      expect(await db.chapters.count()).toBe(0)
+    } finally {
+      await changeLanguage(previousLocale)
+    }
+  }, 30_000)
+
+  it('renders the pending book caption and unknown-outcome notice in English without extra dispatch', async () => {
+    const previousLocale = getLang()
+    try {
+      await changeLanguage('en')
+      const target = await bookTarget()
+      const calls = model([new Error('fixture transport interruption')])
+      const runId = await createLongformBookV1(target, shortBook)
+      const pending = await readLongformBookV1(target, runId)
+      expect(pending.title).toBeTruthy()
+      expect(pending.title).not.toMatch(/\p{Script=Han}/u)
+      await expect(continueLongformBookV1(target, runId)).rejects.toThrow()
+      const paused = await readLongformBookV1(target, runId)
+      expect(paused.state).toBe('unresolved')
+      expect(paused.notice).toBeTruthy()
+      expect(paused.notice).not.toMatch(/\p{Script=Han}/u)
+      expect(calls).toHaveBeenCalledTimes(1)
+    } finally {
+      await changeLanguage(previousLocale)
+    }
   }, 30_000)
 })

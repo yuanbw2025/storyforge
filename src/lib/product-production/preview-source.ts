@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductRuntimeSourceV1, ResolvedProductRuntimeSourceV1, ProductRuntimeSession, ProductRuntimePackageV1, ProductRuntimePackageV2, VerifiedProductRuntimeSourceEnvelope, WorkspaceScope } from '../types'
 import { assertProductReleaseUnchanged } from '../product/releases'
@@ -25,10 +26,10 @@ export async function productRuntimeSourceForSessionV1(
   if (session.productReleaseId != null) return { kind: 'release', productReleaseId: session.productReleaseId }
   if (session.productBuildId != null) {
     const build = await db.productBuilds.get(session.productBuildId)
-    if (!build?.previewHash) throw new Error('[product-runtime-source] 会话绑定的 Product Build 不存在或尚未冻结')
+    if (!build?.previewHash) throw new SfProjectCopyError("/source_957fd431c1177087f3c25c75", '[product-runtime-source] 会话绑定的 Product Build 不存在或尚未冻结')
     return { kind: 'build', productBuildId: build.id!, expectedPreviewHash: build.previewHash }
   }
-  throw new Error('[product-runtime-source] 会话没有绑定 Product Release 或 Build')
+  throw new SfProjectCopyError("/source_e4e19a3ef04710602140edeb", '[product-runtime-source] 会话没有绑定 Product Release 或 Build')
 }
 
 export function verifyProductRuntimeSessionSourceV1(input: RuntimeSessionSourceInput & { ttrpgProtocol: 2 }): Promise<VersionedVerifiedRuntimeSource>
@@ -93,7 +94,7 @@ export async function verifyProductRuntimeSourceEnvelope(input: {
   if (input.source.kind === 'release') {
     const release = await assertProductReleaseUnchanged(input.source.productReleaseId, input.ttrpgProtocol === 2 ? { ttrpgProtocol: 2 } : undefined)
     if (!await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })) {
-      throw new Error('[product-runtime-source] ProductRelease 不属于当前 Work')
+      throw new SfProjectCopyError("/source_f1aedc5dd01eb4097abc1364", '[product-runtime-source] ProductRelease 不属于当前 Work')
     }
     const parsed = await verifyProductReleaseManifest(release.manifestJson, input.ttrpgProtocol === 2 ? { ttrpgProtocol: 2 } : undefined)
     const runtimePackage = parsed.runtimePackage
@@ -110,10 +111,10 @@ export async function verifyProductRuntimeSourceEnvelope(input: {
 
   const build = await db.productBuilds.get(input.source.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) {
-    throw new Error('[product-runtime-source] ProductBuild 不存在或跨 Work')
+    throw new SfProjectCopyError("/source_98541ab5e06410444240703e", '[product-runtime-source] ProductBuild 不存在或跨 Work')
   }
   if (build.status !== 'preview-ready' && build.status !== 'release-ready' && build.status !== 'released') {
-    throw new Error('[product-runtime-source] ProductBuild 尚未达到可预览状态')
+    throw new SfProjectCopyError("/source_d8c9463b4de90a48785f8176", '[product-runtime-source] ProductBuild 尚未达到可预览状态')
   }
   const [production, brief] = await Promise.all([
     db.productProductions.get(build.productionId),
@@ -123,18 +124,18 @@ export async function verifyProductRuntimeSourceEnvelope(input: {
     || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })
     || !await assertRecordInScope(scope, 'productProductionBriefs', brief, { owner: 'work' })
     || brief.briefHash !== build.briefHash) {
-    throw new Error('[product-runtime-source] Build 的 Production/Brief 绑定损坏')
+    throw new SfProjectCopyError("/source_809d2917ab6a6aec19165e13", '[product-runtime-source] Build 的 Production/Brief 绑定损坏')
   }
   const preview = await verifyProductBuildPreviewManifest(build.previewManifestJson, input.ttrpgProtocol === 2 ? { ttrpgProtocol: 2 } : undefined)
-  if (avgExecutableModule(preview.runtimePackage) && preview.runtimePackage.definition.productKey !== production.productionKey) throw new Error('[product-runtime-source] AVG 产品身份与 Production 不一致')
+  if (avgExecutableModule(preview.runtimePackage) && preview.runtimePackage.definition.productKey !== production.productionKey) throw new SfProjectCopyError("/source_70cdf07b89072d7f2331b896", '[product-runtime-source] AVG 产品身份与 Production 不一致')
   if (preview.previewHash !== input.source.expectedPreviewHash || preview.previewHash !== build.previewHash
     || preview.packageHash !== build.packageHash || preview.buildManifestHash !== build.manifestHash
     || preview.productionKey !== production.productionKey || preview.buildNumber !== build.buildNumber
     || preview.runtimePackage.productType !== production.productType) {
-    throw new Error('[product-runtime-source] Build Preview 指针或 hash 不一致')
+    throw new SfProjectCopyError("/source_3ace19c383381acacec7500f", '[product-runtime-source] Build Preview 指针或 hash 不一致')
   }
   if (preview.runtimePackage.sourceWorld.contentHash !== brief.sourceWorldContentHash) {
-    throw new Error('[product-runtime-source] Build Preview 的冻结世界来源证据损坏')
+    throw new SfProjectCopyError("/source_908aa4fef6b4287e751e4ad0", '[product-runtime-source] Build Preview 的冻结世界来源证据损坏')
   }
   const sourceManifest = await runtimeSourceManifestFromBuildRecordsV1({ build, brief })
   return {

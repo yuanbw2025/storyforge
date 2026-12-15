@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import type { WorkspaceScope } from '../../types'
 import { assembleContext } from '../../registry/assemble-context'
@@ -81,7 +82,7 @@ function isHash(value: unknown): value is string {
 }
 
 async function parseOutput(value: unknown): Promise<ImpactPostCorrectionReplanOutputV1> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('修正后重规划检查点无效。')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_64310cd0b7151b841a88c56f", '修正后重规划检查点无效。')
   const row = value as Record<string, any>
   if (
     row.version !== 1
@@ -100,12 +101,12 @@ async function parseOutput(value: unknown): Promise<ImpactPostCorrectionReplanOu
     || !Array.isArray(row.newItemIds)
     || !isHash(row.contextManifestHash)
     || !isHash(row.outputHash)
-  ) throw new Error('修正后重规划检查点不完整。')
+  ) throw new SfProjectCopyError("/source_871ce8f5bf612f1ffff2739f", '修正后重规划检查点不完整。')
   const { outputHash, ...body } = row
-  if (await hashCanonicalValue(body) !== outputHash) throw new Error('修正后重规划输出 hash 不匹配。')
+  if (await hashCanonicalValue(body) !== outputHash) throw new SfProjectCopyError("/source_167faace0fc4b328010ebea7", '修正后重规划输出 hash 不匹配。')
   const expected = classify(row.previousPlan, row.plan)
   for (const key of ['resolvedItemIds', 'remainingItemIds', 'newItemIds'] as const) {
-    if (JSON.stringify(expected[key]) !== JSON.stringify(row[key])) throw new Error('修正后重规划差异分类已损坏。')
+    if (JSON.stringify(expected[key]) !== JSON.stringify(row[key])) throw new SfProjectCopyError("/source_13e42dc8fa7a5523080dd32b", '修正后重规划差异分类已损坏。')
   }
   return row as ImpactPostCorrectionReplanOutputV1
 }
@@ -172,14 +173,14 @@ async function readExisting(input: {
   })
   if (!snapshot) return null
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, snapshot.run.id)
-  if (!checkpoint) throw new Error('修正后重规划 Run 缺少可信输出检查点。')
+  if (!checkpoint) throw new SfProjectCopyError("/source_9def30c33b046ab9e079e489", '修正后重规划 Run 缺少可信输出检查点。')
   const output = await parseOutput(checkpoint.resumePayload)
   if (
     output.manualCorrectionRunId !== correction.snapshot.run.id
     || output.manualCorrectionReceiptHash !== correction.receiptHash
     || output.targetPostStateHash !== correction.targetPostStateHash
     || output.previousPlan.planHash !== correction.baseline.plan.planHash
-  ) throw new Error('修正后重规划与人工修正完成证明不一致。')
+  ) throw new SfProjectCopyError("/source_52bd25e5d300ae30b43b13fa", '修正后重规划与人工修正完成证明不一致。')
   const targetHash = await hashImpactManualCorrectionTargetV1({ scope: input.scope, target: correction.baseline.target })
   const currentGraph = await buildEditImpactGraphV1(input.scope, output.sourceChapterId)
   const currentPlan = await buildImpactRemediationPlanV1(currentGraph)
@@ -191,10 +192,10 @@ async function readExisting(input: {
         reason: 'impact-post-correction-plan-or-target-changed',
       })
     }
-    throw new Error('修正后重规划已过期；目标或当前影响计划再次变化。')
+    throw new SfProjectCopyError("/source_dc8ab8af934b595dac1a1adc", '修正后重规划已过期；目标或当前影响计划再次变化。')
   }
   if (snapshot.projection.state !== 'completed' || !snapshot.projection.terminalReceiptHash) {
-    throw new Error('修正后重规划 Run 尚未完成。')
+    throw new SfProjectCopyError("/source_9d46f4af2e1f8a3ed50ee86f", '修正后重规划 Run 尚未完成。')
   }
   return { snapshot, output, receiptHash: snapshot.projection.terminalReceiptHash, reused: true }
 }
@@ -256,7 +257,7 @@ export async function executeImpactPostCorrectionReplanV1(input: {
     snapshot.contract.lineage?.parent.runId !== correction.snapshot.run.id
     || snapshot.contract.lineage.parent.receiptHash !== correction.receiptHash
     || snapshot.contract.lineage.parent.artifactHash !== correction.targetPostStateHash
-  ) throw new Error('修正后重规划 partial Run 的父 lineage 已损坏。')
+  ) throw new SfProjectCopyError("/source_4cee58d9a99a2803b7249d38", '修正后重规划 partial Run 的父 lineage 已损坏。')
   const step = snapshot.projection.steps[IMPACT_POST_CORRECTION_REPLAN_STEP_ID_V1]
   if (!step) {
     snapshot = await appendAgentRunEventV1({
@@ -295,7 +296,7 @@ export async function executeImpactPostCorrectionReplanV1(input: {
     && event.payload.stepId === IMPACT_POST_CORRECTION_REPLAN_STEP_ID_V1
   ))
   if (contextEvent?.type === 'context.assembled' && contextEvent.payload.manifestHash !== manifest.manifestHash) {
-    throw new Error('修正后重规划恢复时 Context Manifest 已变化。')
+    throw new SfProjectCopyError("/source_773aba296d70ba2f447ad243", '修正后重规划恢复时 Context Manifest 已变化。')
   }
   if (!contextEvent) {
     snapshot = await appendAgentRunEventV1({
@@ -323,7 +324,7 @@ export async function executeImpactPostCorrectionReplanV1(input: {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, snapshot.run.id)
   if (checkpoint) {
     const persisted = await parseOutput(checkpoint.resumePayload)
-    if (persisted.outputHash !== output.outputHash) throw new Error('修正后重规划恢复输出已与当前状态不一致。')
+    if (persisted.outputHash !== output.outputHash) throw new SfProjectCopyError("/source_00e673750dd414839619dba6", '修正后重规划恢复输出已与当前状态不一致。')
   } else {
     const created = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: output })
     snapshot = created.snapshot
@@ -337,7 +338,7 @@ export async function executeImpactPostCorrectionReplanV1(input: {
     })
     await input.onDurableBoundary?.('step.succeeded', snapshot)
   } else if (currentStep?.outputHash !== output.outputHash) {
-    throw new Error('修正后重规划已成功步骤的 output hash 不匹配。')
+    throw new SfProjectCopyError("/source_c8a18c3f8d45d5b989ede160", '修正后重规划已成功步骤的 output hash 不匹配。')
   }
   if (snapshot.projection.state === 'running') {
     snapshot = await appendAgentRunEventV1({
@@ -347,7 +348,7 @@ export async function executeImpactPostCorrectionReplanV1(input: {
     await input.onDurableBoundary?.('verification.started', snapshot)
   }
   if (snapshot.projection.state !== 'verifying') {
-    throw new Error(`修正后重规划 Run 当前为 ${snapshot.projection.state}，不能签发终态回执。`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_2290be00272c5143a6a0d7d7", `修正后重规划 Run 当前为 ${sfErrorP0}，不能签发终态回执。`, {p0: sfErrorP0}))(`${(snapshot.projection.state)}`)
   }
   await input.assertCommitAuthority?.()
   const receipt = await createVerificationReceiptV1({
@@ -390,7 +391,7 @@ export async function readCurrentImpactPostCorrectionReplanV1(input: {
 }): Promise<ImpactPostCorrectionReplanResultV1 | null> {
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new Error('修正后重规划来源章节不存在或越界。')
+    throw new SfProjectCopyError("/source_e3b2352f2c192dc323e57d34", '修正后重规划来源章节不存在或越界。')
   }
   const rows = await readOwnedRows<AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' })
   const candidates = rows

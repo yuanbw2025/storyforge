@@ -1,3 +1,5 @@
+import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
+import { createConsistencySystemFindingV1 } from '../consistency/finding-messages'
 import type { Chapter, KnowledgeAction, KnowledgeLedgerEntry, OutlineNode } from '../types'
 import Dexie, { type Transaction } from 'dexie'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
@@ -324,10 +326,10 @@ export async function readCognitionAuditSnapshot(
   }
 }
 
-export function formatCognitionCatalog(catalog: CognitionCatalogEntry[]): string {
+export function formatCognitionCatalog(catalog: CognitionCatalogEntry[], options: { heading?: string } = {}): string {
   if (!catalog.length) return ''
   return [
-    '【角色认知审计闭集】',
+    options.heading ?? '【角色认知审计闭集】',
     ...catalog.slice(0, 160).map(item =>
       `- characterId=${item.characterId} | knowledgeKey=${item.knowledgeKey} | ${item.characterName} | ${item.statement}`),
   ].join('\n')
@@ -360,13 +362,13 @@ export function parseCognitionReferences(
   }
 }
 
-export function formatCharacterKnowledgeContext(items: ProjectedKnowledge[]): string {
+export function formatCharacterKnowledgeContext(items: ProjectedKnowledge[], t: RegisteredContextTranslator = translateRegisteredContextSource): string {
   if (!items.length) return ''
   return [
-    '【角色认知边界（只能按角色本人已知内容写作）】',
+    t('knowledgeHeading'),
     ...items.slice(0, 120).map(item => item.state === 'known'
-      ? `- ${item.characterName}知道[${item.knowledgeKey}]：${item.statement}`
-      : `- ${item.characterName}误以为[${item.knowledgeKey}]：${item.belief || '内容未记录'}（真实命题：${item.statement}）`),
+      ? t('knowledgeKnown', { character: item.characterName, key: item.knowledgeKey, statement: item.statement })
+      : t('knowledgeMistaken', { character: item.characterName, key: item.knowledgeKey, belief: item.belief || t('beliefMissing'), statement: item.statement })),
   ].join('\n')
 }
 
@@ -394,22 +396,13 @@ export function checkCognitionBoundary(
     const state = known.get(`${reference.characterId}:${reference.knowledgeKey}`)
     if (state?.state === 'known') continue
     const evidenceEntry = state?.evidence[state.evidence.length - 1]
-    findings.push({
-      category: '角色认知边界',
-      severity: 'hard',
-      quote,
-      evidence: evidenceEntry ? [{
-        sourceType: 'canon',
-        sourceId: evidenceEntry.id ?? 0,
-        quote: state.state === 'mistaken'
-          ? `${state.characterName}误以为：${state.belief || '内容未记录'}`
-          : state.statement,
-      }] : [],
-      reason: state?.state === 'mistaken'
-        ? `“${reference.characterName}”此时对“${state.statement}”仍持错误认知，正文却按真实命题行动或陈述。`
-        : `“${reference.characterName}”在本章开始前没有获知“${reference.knowledgeKey}”，正文出现了提前知情。`,
-      suggestion: '补充此前的获知证据，或把正文改为符合该角色当前认知的信息。',
-    })
+    findings.push(createConsistencySystemFindingV1({
+      severity: 'hard', quote,
+      evidence: evidenceEntry ? [{ sourceType: 'canon', sourceId: evidenceEntry.id ?? 0, quote: '' }] : [],
+    }, state?.state === 'mistaken' ? { kind: 'knowledge-mistaken', params: {
+      characterName: reference.characterName, statement: state.statement, evidenceCharacterName: state.characterName,
+      belief: state.belief || null, hasEvidence: !!evidenceEntry,
+    } } : { kind: 'knowledge-missing', params: { characterName: reference.characterName, knowledgeKey: reference.knowledgeKey } }))
   }
   return findings
 }

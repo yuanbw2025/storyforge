@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { stableRuntimeJsonV1 } from "../product/runtime-stable-json";
 import { hashProductProductionValueV2 } from "../product-production/hash";
 import type {
@@ -47,7 +48,7 @@ const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
 
 function key(value: string, label: string): string {
   const parsed = value.trim();
-  if (!KEY.test(parsed)) throw new Error(`[ttrpg-continuity] ${label} 无效`);
+  if (!KEY.test(parsed)) throw ((sfErrorP02) => new SfProjectCopyError("/source_614688bcdef32009ea15a84a", `[ttrpg-continuity] ${sfErrorP02} 无效`, {p0: sfErrorP02}))(`${(label)}`);
   return parsed;
 }
 
@@ -126,7 +127,7 @@ export async function buildTtrpgContinuationStateV2(input: {
     input.parentSequence < 1 ||
     !/^[0-9a-f]{64}$/.test(input.parentStateHash)
   ) {
-    throw new Error("[ttrpg-continuity] 父战役版本证据无效");
+    throw new SfProjectCopyError("/source_60e8e4d3c27ac957ac247bf5", "[ttrpg-continuity] 父战役版本证据无效");
   }
   const transitionKey = key(input.transitionKey, "transitionKey");
   const approvedBy = key(input.approvedBy, "approvedBy");
@@ -146,9 +147,7 @@ export async function buildTtrpgContinuationStateV2(input: {
     parentProduct.campaignKey !== input.parentCampaign.campaignKey ||
     targetProduct.campaignKey !== input.targetCampaign.campaignKey
   ) {
-    throw new Error(
-      "[ttrpg-continuity] 续团必须从已完成 Session Zero、当前处于会间阶段的冻结战役创建",
-    );
+    throw new SfProjectCopyError("/source_b8bbb0895484d825c74e77e9", "[ttrpg-continuity] 续团必须从已完成 Session Zero、当前处于会间阶段的冻结战役创建");
   }
   const sameContent =
     parentProduct.rulePackContentHash === targetProduct.rulePackContentHash &&
@@ -157,9 +156,7 @@ export async function buildTtrpgContinuationStateV2(input: {
     (input.compatibility === "same-content") !== sameContent ||
     input.compatibility === "breaking"
   ) {
-    throw new Error(
-      "[ttrpg-continuity] same-content 必须精确同包；breaking 迁移必须先人工改造为可执行计划",
-    );
+    throw new SfProjectCopyError("/source_41c225a19ec2981fdd6e1f7a", "[ttrpg-continuity] same-content 必须精确同包；breaking 迁移必须先人工改造为可执行计划");
   }
 
   const state = structuredClone(input.targetInitialState);
@@ -191,11 +188,9 @@ export async function buildTtrpgContinuationStateV2(input: {
       entry.status === "active" && !targetPlayerKeys.has(entry.characterKey),
   );
   if (missingActive.length) {
-    throw new Error(
-      `[ttrpg-continuity] 目标 CampaignPack 缺少活动角色:${missingActive
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_70c8dabf13133218f1bef6ea", `[ttrpg-continuity] 目标 CampaignPack 缺少活动角色:${sfErrorP0}`, {p0: sfErrorP0}))(`${(missingActive
         .map((entry) => entry.characterKey)
-        .join(",")}`,
-    );
+        .join(","))}`);
   }
   const rosterByKey = new Map(
     parentRoster

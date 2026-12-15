@@ -1,7 +1,12 @@
+import type { LangCode } from '../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { codexFieldPresentation } from '../../i18n/codex-fields'
+import { codexCategoryDisplayName } from '../../i18n/codex-ui'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import {
+  BUILTIN_CATEGORIES,
   parseEntryFields,
   parseFieldSchema,
   type CodexCategory,
@@ -20,6 +25,8 @@ export interface CodexImportCategoryOption {
   categoryId: number
   domain: CodexDomain
   label: string
+  /** Only the live review dialog needs the hierarchy. Never added to a model or adoption catalog. */
+  displayPath?: readonly Pick<CodexCategory, 'name' | 'builtInKey'>[]
   fields: CodexFieldDef[]
 }
 
@@ -56,33 +63,36 @@ function stableToken(value: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)
 }
 
-function categoryPath(category: CodexCategory, byId: ReadonlyMap<number, CodexCategory>): string {
-  const parts = [category.name.trim()]
+function categoryPath(category: CodexCategory, byId: ReadonlyMap<number, CodexCategory>) {
+  const parts = [category]
   const visited = new Set<number>()
   let parentId = category.parentId
   while (parentId != null && !visited.has(parentId)) {
     visited.add(parentId)
     const parent = byId.get(parentId)
     if (!parent) break
-    parts.unshift(parent.name.trim())
+    parts.unshift(parent)
     parentId = parent.parentId
   }
-  return parts.filter(Boolean).join(' / ')
+  return parts
 }
 
 export function buildCodexImportCategoryOptions(
   categories: readonly CodexCategory[],
+  locale?: LangCode,
+  includeDisplayPath = false,
 ): CodexImportCategoryOption[] {
   const byId = new Map(
     categories
       .filter((category): category is CodexCategory & { id: number } => category.id != null)
       .map(category => [category.id, category]),
   )
-  return categories
+  const options = categories
     .filter((category): category is CodexCategory & { id: number } => category.id != null)
     .filter(category => !category.hidden)
     .map(category => {
-      const path = categoryPath(category, byId)
+      const parts = categoryPath(category, byId)
+      const path = parts.map(part => part.name.trim()).filter(Boolean).join(' / ')
       const ref = category.builtInKey
         ? `builtin:${category.builtInKey}`
         : `custom:${category.domain}:${stableToken(`${category.domain}:${path}`)}`
@@ -91,24 +101,44 @@ export function buildCodexImportCategoryOptions(
         categoryId: category.id,
         domain: category.domain,
         label: path,
+        ...(includeDisplayPath ? { displayPath: parts.map(({ name, builtInKey }) => ({ name, builtInKey })) } : {}),
         fields: parseFieldSchema(category.fieldSchema),
       }
     })
     .sort((left, right) =>
       left.domain.localeCompare(right.domain) || left.label.localeCompare(right.label, 'zh-CN'))
+  // Custom references and catalog order are derived from the original path.
+  // Only the label in a model-facing catalog uses translated built-in names.
+  if (!locale || locale === 'zh-CN') return options
+  return options.map(option => ({ ...option, label: categoryPath(byId.get(option.categoryId)!, byId)
+    .map(part => codexCategoryDisplayName(locale, part).trim()).filter(Boolean).join(' / ') }))
 }
 
-export function formatCodexImportCatalog(options: readonly Pick<CodexImportCategoryOption, 'ref' | 'label' | 'fields'>[]): string {
+/** Translate only built-in choices on the wire. Custom labels have priority
+ * in case an author adds an option identical to a translated built-in. */
+function importChoiceLabels(ref: string, field: CodexFieldDef, locale?: LangCode): string[] {
+  const values = field.options ?? []
+  if (!locale || locale === 'zh-CN' || !ref.startsWith('builtin:')) return values
+  const seed = BUILTIN_CATEGORIES.find(category => 'builtin:' + category.builtInKey === ref)
+  if (!seed) return values
+  const display = codexFieldPresentation(locale, seed, field)
+  const labels = values.map(value => display.optionLabel(value))
+  return labels.map((label, i) => label === values[i] || (!values.includes(label) && labels.indexOf(label) === labels.lastIndexOf(label))
+    ? label : `${label} [${field.key}:${i}]`)
+}
+
+export function formatCodexImportCatalog(options: readonly Pick<CodexImportCategoryOption, 'ref' | 'label' | 'fields'>[], locale?: LangCode): string {
   return options.map(option => {
     const fields = option.fields
       .filter(field => field.type !== 'ref')
       .map(field => {
         const choices = field.type === 'select' && field.options?.length
-          ? `(${field.options.join('|')})`
+          ? `(${importChoiceLabels(option.ref, field, locale).join('|')})`
           : ''
         return `${field.key}${choices}`
       })
-    return `- ${option.ref}｜${option.label}｜fields:${fields.join(',') || '无'}`
+    const none = () => locale ? readPreparedProjectCopy(locale).text('/source_0193b9e6f777d7fa3d073be9') : '无'
+    return `- ${option.ref}｜${option.label}｜fields:${fields.join(',') || none()}`
   }).join('\n')
 }
 
@@ -118,7 +148,8 @@ function cleanText(value: unknown, _maxLength: number): string {
 
 function normalizeCandidateFields(
   raw: unknown,
-  option: Pick<CodexImportCategoryOption, 'fields'>,
+  option: Pick<CodexImportCategoryOption, 'ref' | 'fields'>,
+  locale?: LangCode,
 ): Record<string, string> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
   const source = raw as Record<string, unknown>
@@ -131,8 +162,11 @@ function normalizeCandidateFields(
     if (!definition || (typeof value !== 'string' && typeof value !== 'number')) continue
     const text = String(value).trim()
     if (!text) continue
-    if (definition.type === 'select' && definition.options?.length
-        && !definition.options.includes(text)) continue
+    if (definition.type === 'select' && definition.options?.length && !definition.options.includes(text)) {
+      const index = importChoiceLabels(option.ref, definition, locale).indexOf(text)
+      if (index >= 0) output[key] = definition.options[index]
+      continue
+    }
     output[key] = text
   }
   return output
@@ -146,6 +180,7 @@ export function normalizeCodexImportCandidates(
   sourceText: string,
   chunkIndex: number,
   options: readonly Pick<CodexImportCategoryOption, 'ref' | 'fields'>[],
+  locale?: LangCode,
 ): CodexImportCandidate[] {
   if (!Array.isArray(raw)) return []
   const byRef = new Map(options.map(option => [option.ref, option]))
@@ -175,7 +210,7 @@ export function normalizeCodexImportCandidates(
       name,
       summary: cleanText(item.summary, 500),
       description: cleanText(item.description, 5000),
-      fields: normalizeCandidateFields(item.fields, option),
+      fields: normalizeCandidateFields(item.fields, option, locale),
       tags,
       confidence,
       evidence: [{ chunkIndex, quote }],
@@ -391,9 +426,9 @@ export async function applyCodexImportCandidates(args: {
 
 export async function loadCodexImportCategoryOptions(
   scopeInput: WorkspaceScopeLike,
-  options: { initialize?: boolean } = {},
+  options: { initialize?: boolean; locale?: LangCode; includeDisplayPath?: boolean } = {},
 ): Promise<CodexImportCategoryOption[]> {
   const scope = await resolveScopeLike(scopeInput)
   if (options.initialize !== false) await useCodexStore.getState().ensureBuiltIns(scope)
-  return buildCodexImportCategoryOptions(await readOwnedRows<CodexCategory>(scope, 'codexCategories', { owner: 'world' }))
+  return buildCodexImportCategoryOptions(await readOwnedRows<CodexCategory>(scope, 'codexCategories', { owner: 'world' }), options.locale, options.includeDisplayPath)
 }

@@ -1,0 +1,400 @@
+{
+  "schema": "storyforge.i18n.exact-machine-identity-source-review.v1",
+  "scope": "Eleven exact code/scaffold identities and thirteen original-language quote-matching terms. All caller uses read. No human prose, user works, input-language detection or runtime behavior changed.",
+  "sources": 24,
+  "occurrences": 24,
+  "groups": [
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "069af863e908e627e1e2c28c64cd9710605566fba39cdc27e6026df9b352ecef",
+      "count": 1,
+      "sourceKey": "/source_069af863e908e627e1e2c28c",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 265,
+          "start": 13625,
+          "end": 13629,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "568f6dca9137594612c20ea33a37b029b7354076bc467f31c92be30a2712fc6d",
+      "count": 1,
+      "sourceKey": "/source_568f6dca9137594612c20ea3",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 265,
+          "start": 13631,
+          "end": 13635,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "d45ce71dd359d0e71e08dcfc2946f92804659f6141180460e366871c95f0bca9",
+      "count": 1,
+      "sourceKey": "/source_d45ce71dd359d0e71e08dcfc",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 265,
+          "start": 13637,
+          "end": 13641,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "45f1364f08aed165934542d80884ffcfbcb991021f5a4ee3f077457b60e9fa80",
+      "count": 1,
+      "sourceKey": "/source_45f1364f08aed165934542d8",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 265,
+          "start": 13643,
+          "end": 13647,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "9231b93fd67f48d7cb959b7928c32787492fe2a15a51c744d39f4ea54657352a",
+      "count": 1,
+      "sourceKey": "/source_9231b93fd67f48d7cb959b79",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 265,
+          "start": 13649,
+          "end": 13653,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "115425d59e4ae5f5c99d237ba80caa277b260d41eb867c3794e58141ca7233de",
+      "count": 1,
+      "sourceKey": "/source_115425d59e4ae5f5c99d237b",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 265,
+          "start": 13655,
+          "end": 13659,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "344be3a7c2d6b561da499e370a1b348ed0ae47e9e5e365728ad65f1605bd4047",
+      "count": 1,
+      "sourceKey": "/source_344be3a7c2d6b561da499e37",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 266,
+          "start": 13663,
+          "end": 13667,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "cf0af76ceb03b3ad85d9591fc6f0f547779e49866b4bce44e9ebe4380bad30d5",
+      "count": 1,
+      "sourceKey": "/source_cf0af76ceb03b3ad85d9591f",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 266,
+          "start": 13669,
+          "end": 13673,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "d25622289ef32c86a55d884b5da82ad774d4f989f53b8ce7105659cd5317a20d",
+      "count": 1,
+      "sourceKey": "/source_d25622289ef32c86a55d884b",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 266,
+          "start": 13675,
+          "end": 13679,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "dd663fa55681eed77d0282766da4b249754e3df4f0e06be3c53a251b07599759",
+      "count": 1,
+      "sourceKey": "/source_dd663fa55681eed77d028276",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 266,
+          "start": 13681,
+          "end": 13685,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "142646ce3064eee65042ab30253e1381d0db3ff94c128987980b38b590b21ee6",
+      "count": 1,
+      "sourceKey": "/source_142646ce3064eee65042ab30",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 266,
+          "start": 13687,
+          "end": 13691,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "55c4fadb327e49a5ff860030e09399f6280924cc2761dd7f5ecfbb395ad1d93b",
+      "count": 1,
+      "sourceKey": "/source_55c4fadb327e49a5ff860030",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 266,
+          "start": 13693,
+          "end": 13697,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-adventure-quality.ts",
+      "contentHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literalHash": "0fd6889156f2fc065f411c2755677719a2e51fd61dabdc0db83d84443a3510d3",
+      "count": 1,
+      "sourceKey": "/source_0fd6889156f2fc065f411c27",
+      "reason": "Original-language kinship lexeme used only by frozen-authority/beat quote matching and RegExp checks. Preserve the exact existing matcher and author source quotes; no visible label or author text is translated by this classification. Locale-sensitive matcher coverage remains a separate integration item.",
+      "uses": [
+        {
+          "line": 266,
+          "start": 13699,
+          "end": 13703,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "759fb85540492b91c48f6a97fa074c1ed223171842a47e59f0a96ebb3e08407c",
+      "literalHash": "e4330f96345c34428d2ee3d4efb7de5d306220537d688ab3f008aa642b79f5c0",
+      "count": 1,
+      "sourceKey": "/source_e4330f96345c34428d2ee3d4",
+      "reason": "Tailwind CSS utility class list assigned to labelClass; not the label content.",
+      "uses": [
+        {
+          "line": 22,
+          "start": 928,
+          "end": 968,
+          "context": "labelClass"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "a3eaaac7b9fa57b068a7197c66ec4ba5a7bbfe22f111d9429504640ba5ef0ac7",
+      "literalHash": "1e36ecd2d61bf7b2d976dfcc87690609fedf8f509c91051718c7d77adacd9030",
+      "count": 1,
+      "sourceKey": "/source_98d8b0d8d9d37c60a8480232",
+      "reason": "Comic export HTML/CSS scaffold with only dynamic locale/title/page slots and no fixed text nodes; nested page alt text is already a separately registered resource.",
+      "uses": [
+        {
+          "line": 242,
+          "start": 20751,
+          "end": 21514,
+          "context": "ReturnStatement"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "83efaa1eda5271ec245464b59b09bc4aee14e0dd61ecdce6803c84b265b0af58",
+      "literalHash": "c1927f66ef8b13ac2db2f170214d368843e86d7be07c1d8a3b8a298c5ed901e4",
+      "count": 1,
+      "sourceKey": "/source_453b792463f6347077e01da5",
+      "reason": "TypeScript interface used as exact schema/type documentation in a model contract; code tokens are not localized prose.",
+      "uses": [
+        {
+          "line": 65,
+          "start": 4071,
+          "end": 4256,
+          "context": "ArrayLiteralExpression"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "83efaa1eda5271ec245464b59b09bc4aee14e0dd61ecdce6803c84b265b0af58",
+      "literalHash": "3553ff293b2211aec9b36fac44b1a4aa9246607d4a5e1beb733b3b551106eee5",
+      "count": 1,
+      "sourceKey": "/source_ae2e3ad3d2b833c825fbb441",
+      "reason": "Exact TypeScript field declaration used for source-type slicing and contract documentation; not a caption.",
+      "uses": [
+        {
+          "line": 80,
+          "start": 5710,
+          "end": 5792,
+          "context": "factField"
+        }
+      ],
+      "reviewedWhitespace": "Collector reviews literal.text.trim(), matching its actual source-review key; untrimmed source bytes and offsets remain evidence."
+    },
+    {
+      "file": "scripts/desktop/diagnostic-fixture.mjs",
+      "contentHash": "fa9ad7d2d67d7502aed192e658344c8d8daac18587f00742cc8550e2db022eed",
+      "literalHash": "829d70014794ce68100b1e390a5f0b240a8b27193135779f58b2d8bf6568d672",
+      "count": 1,
+      "sourceKey": "/source_4f1769d036b7673d78a7a46a",
+      "reason": "Esbuild stdin JavaScript module disables diagnostics for the isolated desktop fixture; executable code, no display copy.",
+      "uses": [
+        {
+          "line": 9,
+          "start": 343,
+          "end": 494,
+          "context": "result.stdin.contents"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/file-system-permissions-smoke.mjs",
+      "contentHash": "065564afdd67455f1860b8097a2c0fd88aa6d31cc78d9d2422862384f6567cac",
+      "literalHash": "cc5f5c2fe13f18045532b8675337b792a3d7570290f4a04576306b777589ec66",
+      "count": 1,
+      "sourceKey": "/source_3e8451c1aa10300d2163e45e",
+      "reason": "Complete generated Electron smoke-test app program. Dynamic paths/HTML are separate parameters; this literal has no visible human labels.",
+      "uses": [
+        {
+          "line": 20,
+          "start": 1590,
+          "end": 2509,
+          "context": "writeFile"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/smoke-package.py",
+      "contentHash": "123dd9f42c4532d6fde0586986ab4c9d47370c22a0da6a63d5319837f39d7adb",
+      "literalHash": "97ddafcffbab9dbf479c238c05bdcdded5f42d2e65dfcf72182db7ec5eadea93",
+      "count": 1,
+      "sourceKey": "/source_f4e1fb2b90e4edc93a943fcc",
+      "reason": "Executable Node module passed to subprocess in package smoke test; type and JSON output keys stay exact.",
+      "uses": [
+        {
+          "line": 31,
+          "start": 1690,
+          "end": 1933,
+          "context": {
+            "parentType": "Assign",
+            "binding": "script"
+          }
+        }
+      ]
+    },
+    {
+      "file": "playwright.config.ts",
+      "contentHash": "a98ad4f3719c5914e045616aa3e936eae899d073279c6e64069239b172ac1505",
+      "literalHash": "c18ab99d4644bdf9282a1121ca3848d0e0caa6c3605a34e8a0e4d9462d806213",
+      "count": 1,
+      "sourceKey": "/source_c18ab99d4644bdf9282a1121",
+      "reason": "Executable Playwright webServer command with its unchanged dynamic port, not a displayed caption.",
+      "uses": [
+        {
+          "line": 43,
+          "start": 1702,
+          "end": 1754,
+          "context": "ConditionalExpression"
+        }
+      ]
+    },
+    {
+      "file": "scripts/preparation-world-entry-evaluation.mjs",
+      "contentHash": "243e353f45413c712925f4b0673cedcc5483f07716f46f4fbd33c5a242777559",
+      "literalHash": "fd010e02bdf8b64fbef35a01751d0eec4d8f0fc41a44933d1cfdef3ef7d2eb5f",
+      "count": 1,
+      "sourceKey": "/source_e9b0c6f8f241ba08e3c54d98",
+      "reason": "Generated Function return expression exposing exact baseline prompt methods; no human copy.",
+      "uses": [
+        {
+          "line": 26,
+          "start": 2059,
+          "end": 2449,
+          "context": "Function"
+        }
+      ]
+    },
+    {
+      "file": "scripts/preparation-world-entry-evaluation.mjs",
+      "contentHash": "243e353f45413c712925f4b0673cedcc5483f07716f46f4fbd33c5a242777559",
+      "literalHash": "895a587011fe25c9116c93ca9b38e2c236d74b32848400c2a9b8aa98e3a44672",
+      "count": 1,
+      "sourceKey": "/source_e1d2bc546f8accccedc9f91f",
+      "reason": "Generated Function return expression exposing parser functions; no human copy.",
+      "uses": [
+        {
+          "line": 32,
+          "start": 3328,
+          "end": 3479,
+          "context": "Function"
+        }
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/prepare.py",
+      "contentHash": "af47e3b8c0407303b03059a936301e9192cabc2384be74937ee20657b2b44f04",
+      "literalHash": "3b74566b0e7236c0592ac9e068802d5c3b96f9ec7e462d77e5d950e8e078815c",
+      "count": 1,
+      "sourceKey": "/source_bc2e95f486f1f060e16dfa3e",
+      "reason": "Complete Python subprocess program for inspecting installed distribution metadata; no UI or explanatory prose.",
+      "uses": [
+        {
+          "line": 24,
+          "start": 495,
+          "end": 769,
+          "context": {
+            "parentType": "Assign",
+            "binding": "code",
+            "scope": "inspect_packages"
+          }
+        }
+      ]
+    }
+  ]
+}

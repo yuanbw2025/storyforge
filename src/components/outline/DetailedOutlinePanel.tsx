@@ -1,7 +1,12 @@
+import { isKnownAuthorSaveFailure } from '../../i18n/author-save'
+import { getLang, useTranslation } from '../../i18n'
+import { detailUiTranslator, DetailUiErrorV1 } from '../../i18n/detail-ui-source'
+import { detailEmotionLabel, detailUiFailureText, detailUiToastFailure, detailUiText, type DetailUiFailure } from '../../i18n/detail-ui'
+import MasterFailure from '../agent/MasterFailure'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Plus, Sparkles, Wand2, AlertTriangle } from 'lucide-react'
 import { useOutlineStore } from '../../stores/outline'
-import { useDetailedOutlineStore } from '../../stores/detailed-outline'
+import { DetailedOutlineReviewError, useDetailedOutlineStore } from '../../stores/detailed-outline'
 import { useCharacterStore } from '../../stores/character'
 import { useForeshadowStore } from '../../stores/foreshadow'
 import { normalizeParsedScenes, parseEnhancedDetailResult } from '../../lib/ai/adapters/detail-scene-adapter'
@@ -50,14 +55,6 @@ interface Props {
   onOpenOutline?: (nodeId: number) => void
 }
 
-const EMOTION_LABELS: Record<EmotionArc, string> = {
-  rising:  '📈 升温',
-  falling: '📉 降温',
-  flat:    '➡️ 平稳',
-  wave:    '🌊 波动',
-  climax:  '⚡ 高潮',
-}
-
 export function filterExistingIds(ids: number[], validIds: Set<number>): number[] {
   return [...new Set(ids.filter(id => validIds.has(id)))]
 }
@@ -68,6 +65,7 @@ export default function DetailedOutlinePanel(props: Props) {
 }
 
 function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onOpenOutline }: Props) {
+  const { lang } = useTranslation(), u = detailUiTranslator(lang)
   const toast = useToast()
   const scope = useMemo<WorkspaceScope>(() => ({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }), [project.id, project.activeWorldId, project.activeWorkId])
   const { nodes: cachedNodes, loadAll: loadOutline } = useOutlineStore()
@@ -79,27 +77,29 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
   const [selectedNodeId, setSelectedNodeId] = useState<number | null>(initialNodeId ?? null)
   const [pendingBatchCandidate, setPendingBatchCandidate] = useState<DetailedOutlineBatchCandidateV1 | null>(null)
   const [ready, setReady] = useState(false)
-  const [loadError, setLoadError] = useState<string | null>(null)
+  const [loadFailure, setLoadFailure] = useState<DetailUiFailure | null>(null)
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [pendingNodeIds, setPendingNodeIds] = useState<ReadonlySet<number>>(new Set())
-  const [pendingReadError, setPendingReadError] = useState<string | null>(null)
+  const [pendingReadFailure, setPendingReadFailure] = useState<DetailUiFailure | null>(null)
   const batchDecisionRef = useRef<((decision: 'adopt' | 'reject' | 'pause') => void) | null>(null)
 
   useEffect(() => {
     let active = true
-    setReady(false); setLoadError(null)
+    setReady(false); setLoadFailure(null)
     void Promise.all([loadOutline(scope), loadDetailed(scope), loadForeshadows(scope), loadCharacters(scope)]).then(() => {
-      const failure = useOutlineStore.getState().loadError || useDetailedOutlineStore.getState().loadError || useCharacterStore.getState().loadError
-      if (failure) throw new Error(failure)
+      const outlineState = useOutlineStore.getState(), detailState = useDetailedOutlineStore.getState(), characterState = useCharacterStore.getState()
+      if (outlineState.loadError) throw outlineState.loadErrorCause ?? new Error(outlineState.loadError)
+      if (detailState.loadError) throw detailState.loadFailure ?? new Error(detailState.loadError)
+      if (characterState.loadError) throw characterState.loadFailure?.cause ?? new Error(characterState.loadError)
       if (active) setReady(true)
-    }).catch(error => { if (active) setLoadError(error instanceof Error ? error.message : '细纲资料读取失败') })
+    }).catch(error => { if (active) setLoadFailure({ cause: error, fallback: 'errorLoadDetails' }) })
     return () => { active = false }
   }, [scope, loadOutline, loadDetailed, loadForeshadows, loadCharacters, loadAttempt])
 
   useEffect(() => {
     const subscription = liveQuery(() => readPendingDetailedOutlineNodeIdsV1(scope)).subscribe({
-      next: ids => { setPendingNodeIds(ids); setPendingReadError(null) },
-      error: error => setPendingReadError(error instanceof Error ? error.message : '待确认候选状态无法读取'),
+      next: ids => { setPendingNodeIds(ids); setPendingReadFailure(null) },
+      error: error => setPendingReadFailure({ cause: error, fallback: 'errorPendingRead' }),
     })
     return () => subscription.unsubscribe()
   }, [scope])
@@ -130,7 +130,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
   const reloadDetailed = useCallback(async () => {
     await loadDetailed(scope)
     const failure = useDetailedOutlineStore.getState().loadError
-    if (failure) throw new Error(failure)
+    if (failure) throw useDetailedOutlineStore.getState().loadFailure ?? new Error(failure)
   }, [loadDetailed, scope])
   const detailGeneration = useDetailedOutlineGenerationController({
     projectId: project.id!,
@@ -182,7 +182,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
   }, [clearPendingCandidate, scope, restoreEnhanced])
 
   const ensureDetailed = async () => {
-    if (!ready || !currentChapter) throw new Error('当前作品的章纲尚未就绪')
+    if (!ready || !currentChapter) throw new DetailUiErrorV1('errorChapterNotReady')
     return await getOrCreate(scope, currentChapter.id!)
   }
 
@@ -192,7 +192,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
     if (!dt) return
     const newScene: DetailedScene = {
       sceneId: nanoid(),
-      title: '新场景', summary: '',
+      title: u('newScene'), summary: '',
       characterIds: [], location: '', conflict: '',
       pace: 'medium', estimatedWords: 0, notes: '',
     }
@@ -201,13 +201,13 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
 
   const localSave = useAuthorRecordSavesV1('detailedOutlines', currentDetailed)
   const updateScene = async (sceneId: string, patch: Partial<DetailedScene>, expected?: Partial<DetailedScene>, confirmation?: LocalSaveIntentV1) => {
-    if (!ready || !currentDetailed || !currentChapter) throw new Error('当前作品的细纲尚未就绪')
+    if (!ready || !currentDetailed || !currentChapter) throw new DetailUiErrorV1('errorDetailNotReady')
     return confirmation ? editScene(currentDetailed.id!, { kind: 'patch', sceneId, patch, expected }, scope, currentChapter.summary, confirmation)
       : editScene(currentDetailed.id!, { kind: 'patch', sceneId, patch, expected }, scope, currentChapter.summary)
   }
 
   const deleteScene = async (sceneId: string) => {
-    if (!ready || !currentDetailed || !currentChapter) throw new Error('当前作品的细纲尚未就绪')
+    if (!ready || !currentDetailed || !currentChapter) throw new DetailUiErrorV1('errorDetailNotReady')
     await editScene(currentDetailed.id!, { kind: 'remove', sceneId }, scope, currentChapter.summary)
   }
 
@@ -216,7 +216,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
     try {
       await generateScenes()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '场景细纲生成失败，请重试。')
+      toast.error(detailUiToastFailure(error, 'errorGenerateScenes'))
     }
   }
 
@@ -226,7 +226,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
     try {
       await generateEnhanced()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '增强细纲生成失败，请重试。')
+      toast.error(detailUiToastFailure(error, 'errorGenerateEnhanced'))
     }
   }
 
@@ -234,10 +234,11 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
     operation: DetailedOutlineGenerationOperationV1,
     text: string,
   ) => {
+    const pauseReason = detailUiTranslator(lang)('batchRecoveredPause')
     const batchPending = pendingBatchCandidate
     if (batchPending) {
       if (operation !== 'enhanced' || !currentChapter?.id || batchPending.outlineNodeId !== currentChapter.id || batchPending.output !== text) {
-        toast.error('批量细纲候选已变化，请刷新后重新确认。')
+        toast.error(detailUiToastFailure(new DetailUiErrorV1('errorBatchChanged')))
         return
       }
       const decide = batchDecisionRef.current
@@ -250,7 +251,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
       }
       const parsed = parseEnhancedDetailResult(text)
       if (!parsed?.scenes?.length) {
-        toast.error('解析恢复的批量细纲候选失败，请重新运行批量任务。')
+        toast.error(detailUiToastFailure(new DetailUiErrorV1('errorBatchParse')))
         return
       }
       const patch: Partial<DetailedOutline> = {
@@ -274,7 +275,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
           adopt: async () => {
             const result = await adoptDetailedPatch(currentChapter.id!, patch, scope)
             if (!result.written.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
-              throw new Error('恢复的批量细纲候选未能经正式注册表完整写入。')
+              throw new DetailUiErrorV1('errorRecoveredWrite')
             }
           },
           postState: async () => {
@@ -305,25 +306,25 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
           await pauseDetailedOutlineBatchRunV1({
             scope,
             snapshot: committed,
-            reason: '刷新后恢复的批量候选已采纳；其余章节将在下次批量运行中继续。',
+            reason: pauseReason,
           })
         }
         setPendingBatchCandidate(null)
         enhanceAI.reset()
         await loadDetailed(project.id!)
-        toast.success('已采纳恢复的批量细纲候选')
+        toast.success({ render: detailUiText('adoptRecoveredSuccess') })
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : '批量细纲候选采纳失败，请重试。')
+        toast.error(detailUiToastFailure(error, 'errorAdoptBatch'))
       }
       return
     }
     try {
       const accepted = await acceptCandidate(operation, text)
-      if (accepted) toast.success(operation === 'scenes' ? '已采纳场景细纲' : '已采纳增强细纲')
+      if (accepted) toast.success({ render: detailUiText(operation === 'scenes' ? 'adoptScenesSuccess' : 'adoptEnhancedSuccess') })
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '细纲采纳失败，请重试。')
+      toast.error(detailUiToastFailure(error, 'errorAdoptDetails'))
     }
-  }, [acceptCandidate, adoptDetailedPatch, currentChapter, enhanceAI, loadDetailed, pendingBatchCandidate, project.id, toast, validCharacterIds, validForeshadowIds])
+  }, [acceptCandidate, adoptDetailedPatch, currentChapter, enhanceAI, loadDetailed, pendingBatchCandidate, project.id, toast, validCharacterIds, validForeshadowIds, lang])
 
   const handleDismissDetailed = useCallback(async (operation: DetailedOutlineGenerationOperationV1) => {
     try {
@@ -350,7 +351,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
       }
       await dismissCandidate(operation)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '拒绝细纲失败，请重试')
+      toast.error(detailUiToastFailure(error, 'errorReject'))
     }
   }, [dismissCandidate, enhanceAI, pendingBatchCandidate, project.id, toast])
 
@@ -366,7 +367,8 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
         previousSummary: currentDetailed.lastUsedSummary, summary: currentChapter.summary || '',
       })
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '细纲复核未保存，请重新核对。')
+      toast.error(detailUiToastFailure(isKnownAuthorSaveFailure(error)
+        ? error : new DetailedOutlineReviewError('reviewFailed', error)))
     }
   }, [currentDetailed, currentChapter, acknowledgeSummary, scope, toast])
 
@@ -384,9 +386,10 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
   }, [])
 
   const handleBatchDetail = useCallback(async () => {
+    const instructionLocale = getLang()
     if (batchProgress) return // 已在运行
-    const readFailure = loadError || useDetailedOutlineStore.getState().loadError
-    if (!ready || readFailure) { toast.error(readFailure || '细纲资料尚未就绪，请先读取完成。'); return }
+    const readFailure = loadFailure?.cause ?? useDetailedOutlineStore.getState().loadFailure ?? useDetailedOutlineStore.getState().loadError
+    if (!ready || loadFailure || useDetailedOutlineStore.getState().loadError) { toast.error(detailUiToastFailure(readFailure, 'errorBatchNotReady')); return }
     const ac = new AbortController()
     batchAbortRef.current = ac
 
@@ -394,6 +397,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
       await flushPendingEditsV1()
       const frozenScope = await resolveScopeLike(scope)
       const result = await batchGenerateDetails({
+        locale: instructionLocale,
         chapters: chapterNodes,
         existingDetails: detailedOutlines,
         scope: frozenScope,
@@ -410,7 +414,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
         onSave: async (outlineNodeId, data) => {
           const adoption = await adoptDetailedPatch(outlineNodeId, data, scope)
           if (!adoption.written.length || adoption.typeErrors.length || adoption.fkErrors.length || adoption.skipped.length) {
-            throw new Error('批量细纲候选未能经正式注册表完整写入。')
+            throw new DetailUiErrorV1('errorBatchWrite')
           }
         },
         onPostState: async outlineNodeId => {
@@ -431,7 +435,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
       // 3 秒后清除进度信息
       setTimeout(() => setBatchProgress(null), 3000)
     }
-  }, [adoptDetailedPatch, batchProgress, chapterNodes, clearPendingCandidate, detailedOutlines, loadDetailed, scope, restoreEnhanced, ready, loadError, toast])
+  }, [adoptDetailedPatch, batchProgress, chapterNodes, clearPendingCandidate, detailedOutlines, loadDetailed, scope, restoreEnhanced, ready, loadFailure, toast])
 
   const handleBatchStop = useCallback(() => {
     batchAbortRef.current?.abort()
@@ -449,10 +453,10 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
         detailedOutlines={detailedOutlines}
         selectedNodeId={selectedNodeId}
         batchProgress={batchProgress}
-        onSelect={nodeId => { void flushPendingEditsV1().then(() => setSelectedNodeId(nodeId)).catch(error => toast.error(error instanceof Error ? error.message : '保存失败，已阻止切章')) }}
+        onSelect={nodeId => { void flushPendingEditsV1().then(() => setSelectedNodeId(nodeId)).catch(error => toast.error(detailUiToastFailure(error, 'errorSaveSelect'))) }}
         pendingNodeIds={new Set([...pendingNodeIds, ...[pendingDetailedCandidate?.candidate.outlineNodeId, pendingBatchCandidate?.outlineNodeId].filter((id): id is number => id != null)])}
-        pendingStateUnknown={pendingReadError != null}
-        onBatchStart={() => { void handleBatchDetail() }}
+        pendingStateUnknown={pendingReadFailure != null}
+        onBatchStart={() => { void handleBatchDetail().catch(error => toast.error(detailUiToastFailure(error))) }}
         onBatchStop={handleBatchStop}
       />
 
@@ -463,10 +467,10 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
           currentChapter?.id === initialNodeId ? INITIAL_RECORD_TARGET_CLASS : ''
         }`}
       >
-        {pendingReadError && <p role="alert" className="mb-3 text-xs text-error">待确认候选状态无法核对：{pendingReadError}</p>}
-        {loadError ? <div role="alert" className="text-error">{loadError}<button type="button" className="ml-2 underline" onClick={() => setLoadAttempt(value => value + 1)}>重新读取细纲</button></div> : !ready ? <p role="status">正在读取本作品细纲…</p> : !currentChapter ? (
+        {pendingReadFailure && <MasterFailure className="mb-3 text-xs text-error" cause={pendingReadFailure.cause} message={detailUiFailureText(lang, pendingReadFailure.cause, pendingReadFailure.fallback)} />}
+        {loadFailure ? <MasterFailure className="text-error" cause={loadFailure.cause} message={detailUiFailureText(lang, loadFailure.cause, loadFailure.fallback)}><button type="button" className="ml-2 underline" onClick={() => setLoadAttempt(value => value + 1)}>{u('retryDetails')}</button></MasterFailure> : !ready ? <p role="status">{u('loadingDetails')}</p> : !currentChapter ? (
           <div className="h-full flex items-center justify-center text-text-muted text-sm">
-            从左侧选一个章节开始编辑细纲。
+            {u('chooseChapter')}
           </div>
         ) : (
           <>
@@ -474,15 +478,15 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
             <div className="mb-4">
               <h2 className="text-xl font-bold text-text-primary mb-1">📝 {currentChapter.title}</h2>
               <p className="text-sm text-text-muted">
-                {currentChapter.summary || '（章节大纲未填写）'}
+                {currentChapter.summary || u('noChapterSummary')}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                {onOpenOutline && <button type="button" className="text-xs text-accent" onClick={() => onOpenOutline(currentChapter.id!)}>查看本章章纲</button>}
-                {onOpenChapter && <button type="button" className="text-xs text-accent" onClick={() => onOpenChapter(currentChapter.id!)}>写本章正文</button>}
+                {onOpenOutline && <button type="button" className="text-xs text-accent" onClick={() => onOpenOutline(currentChapter.id!)}>{u('viewOutline')}</button>}
+                {onOpenChapter && <button type="button" className="text-xs text-accent" onClick={() => onOpenChapter(currentChapter.id!)}>{u('writeChapter')}</button>}
               </div>
               {currentDetailed && currentDetailed.scenes.length > 0 && (
                 <p className="text-xs text-text-muted mt-1">
-                  {currentDetailed.scenes.length} 个场景 · 估算 {totalWords.toLocaleString()} 字
+                  {u('sceneCount', { count: currentDetailed.scenes.length })}{u('separator')}{u('lengthEstimated', { count: totalWords })}
                 </p>
               )}
             </div>
@@ -492,16 +496,16 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
               <div className="mb-3 flex items-start gap-2 bg-warning/10 border border-warning/30 rounded-lg px-3 py-2">
                 <AlertTriangle className="w-4 h-4 text-warning flex-shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-warning">大纲已变更</p>
+                  <p className="text-xs font-medium text-warning">{u('staleTitle')}</p>
                   <p className="text-[11px] text-text-muted mt-0.5">
-                    本章大纲摘要在生成细纲后发生了修改，当前细纲可能与大纲不一致。建议重新生成或手动调整。
+                    {u('staleHelp')}
                   </p>
                 </div>
                 <button
-                  onClick={() => { void markSynced() }}
+                  onClick={() => { void markSynced().catch(error => toast.error(detailUiToastFailure(error))) }}
                   className="flex-shrink-0 text-[11px] px-2 py-0.5 rounded bg-warning/20 text-warning hover:bg-warning/30"
                 >
-                  我已复核
+                  {u('reviewed')}
                 </button>
               </div>
             )}
@@ -509,24 +513,24 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
             {/* 操作栏 */}
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <button
-                onClick={() => { void addScene().catch(error => toast.error(error instanceof Error ? error.message : '场景添加失败')) }}
+                onClick={() => { void addScene().catch(error => toast.error(detailUiToastFailure(error, 'errorAdd'))) }}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm rounded hover:bg-accent-hover"
               >
-                <Plus className="w-4 h-4" /> 添加场景
+                <Plus className="w-4 h-4" /> {u('addScene')}
               </button>
               <button
                 onClick={handleAIGenerate}
                 disabled={isRecovering || !!finalizingOperation || ai.isStreaming || enhanceAI.isStreaming || !!pendingDetailedCandidate || !!pendingBatchCandidate}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-accent/10 text-accent text-sm rounded hover:bg-accent/20 disabled:opacity-50"
               >
-                <Sparkles className="w-4 h-4" /> AI 一键拆场景
+                <Sparkles className="w-4 h-4" /> {u('generateScenes')}
               </button>
               <button
                 onClick={handleEnhancedGenerate}
                 disabled={isRecovering || !!finalizingOperation || ai.isStreaming || enhanceAI.isStreaming || !!pendingDetailedCandidate || !!pendingBatchCandidate}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-success/10 text-success text-sm rounded hover:bg-success/20 disabled:opacity-50"
               >
-                <Wand2 className="w-4 h-4" /> 完善细纲
+                <Wand2 className="w-4 h-4" /> {u('enhance')}
               </button>
             </div>
 
@@ -588,16 +592,16 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
               || currentDetailed.prohibitions?.length
             ) && (
               <div className="mb-4 bg-bg-surface border border-border rounded-xl p-3 space-y-2">
-                <h3 className="text-xs font-semibold text-text-muted uppercase tracking-wide">章节细纲增强信息</h3>
+                <h3 className="text-xs font-semibold text-text-muted uppercase tracking-wide">{u('enhancedInfo')}</h3>
                 {currentDetailed.openingHook && (
                   <div>
-                    <span className="text-[10px] text-text-muted">🔗 开头衔接</span>
+                    <span className="text-[10px] text-text-muted">{u('openingHook')}</span>
                     <p className="text-xs text-text-primary mt-0.5">{currentDetailed.openingHook}</p>
                   </div>
                 )}
                 {currentDetailed.endingCliffhanger && (
                   <div>
-                    <span className="text-[10px] text-text-muted">🎣 结尾悬念</span>
+                    <span className="text-[10px] text-text-muted">{u('endingCliffhanger')}</span>
                     <p className="text-xs text-text-primary mt-0.5">{currentDetailed.endingCliffhanger}</p>
                   </div>
                 )}
@@ -606,22 +610,22 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
                     <span className="text-text-secondary">📍 {currentDetailed.sceneLocation}</span>
                   )}
                   {currentDetailed.emotionArc && (
-                    <span className="text-text-secondary">{EMOTION_LABELS[currentDetailed.emotionArc] || currentDetailed.emotionArc}</span>
+                    <span className="text-text-secondary">{detailEmotionLabel(lang, currentDetailed.emotionArc)}</span>
                   )}
                   {currentDetailed.appearingCharacterIds && currentDetailed.appearingCharacterIds.length > 0 && (
                     <span className="text-text-secondary">
-                      👥 {currentDetailed.appearingCharacterIds.length} 个角色
+                      {u('characterCount', { count: currentDetailed.appearingCharacterIds.length })}
                     </span>
                   )}
                   {currentDetailed.foreshadowIds && currentDetailed.foreshadowIds.length > 0 && (
                     <span className="text-text-secondary">
-                      🔮 {currentDetailed.foreshadowIds.length} 个伏笔
+                      {u('foreshadowCount', { count: currentDetailed.foreshadowIds.length })}
                     </span>
                   )}
                 </div>
                 {currentDetailed.prohibitions && currentDetailed.prohibitions.length > 0 && (
                   <div className="border-t border-border pt-2">
-                    <span className="text-[10px] text-warning">⛔ 不可写清单</span>
+                    <span className="text-[10px] text-warning">{u('prohibitions')}</span>
                     <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-text-secondary">
                       {currentDetailed.prohibitions.map((item, index) => (
                         <li key={`${item}-${index}`}>{item}</li>
@@ -635,7 +639,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
             {/* 场景列表 */}
             {!currentDetailed || currentDetailed.scenes.length === 0 ? (
               <div className="text-center py-12 text-text-muted text-sm">
-                还没有场景。点「添加场景」或「AI 一键拆场景」开始。
+                {u('emptyFull')}
               </div>
             ) : (
               <div className="space-y-3">

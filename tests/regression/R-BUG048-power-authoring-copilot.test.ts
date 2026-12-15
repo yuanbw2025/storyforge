@@ -14,6 +14,7 @@ import { getOrCreateAgentConversation, updateAgentEventCandidate } from '../../s
 import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { powerRemovalImpactHashV1 } from '../../src/lib/cultivation/power-authoring-adoption'
+import { capturePowerInstructionLanguageV1 } from '../../src/i18n/power-authoring'
 
 beforeEach(async () => { await db.delete(); await db.open() })
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); db.close() })
@@ -45,7 +46,7 @@ it('freezes a closed exact target and refuses other Skills carrying the request'
   for (const invalid of [{ ...f.request, scope: f.scope }, { ...f.request, allocatedStageIds: ['forbidden'] },
     { ...f.request, target: { ...f.request.target, stageField: 'ownerId' } }, { ...f.request, target: { ...f.request.target, recordId: 0 } }]) expect(() => parsePowerAuthoringRequestV1(invalid)).toThrow()
   const plan = await createMasterAgentPlan({ projectId: f.scope.projectId, scope: f.scope, worldGroupId: null, request: '定点力量生成', pinnedTask: { agentId: 'world-origin', skillId: 'world-origin.power-authoring', instruction: '定点生成', powerAuthoringRequest: f.request } })
-  expect(parseMasterAgentPlanV1(plan).tasks[0].powerAuthoringRequest).toEqual(f.request)
+  expect(parseMasterAgentPlanV1(plan).tasks[0].powerAuthoringRequest).toEqual({ ...f.request, instructionLanguage: await capturePowerInstructionLanguageV1('zh-CN') })
   expect(() => parseMasterAgentPlanV1({ ...plan, tasks: [{ ...plan.tasks[0], skillId: 'world-origin.worldview-field' }] })).toThrow('powerAuthoringRequest')
   expect(() => parseMasterAgentPlanV1({ ...plan, tasks: [{ ...plan.tasks[0], powerAuthoringRequest: undefined }] })).toThrow()
 })

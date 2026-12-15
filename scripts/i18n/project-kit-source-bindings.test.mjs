@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {bindCheckedKitSources} from './project-kit-source-bindings.mjs'
+
+const hash='a'.repeat(64),proofHash='b'.repeat(64)
+const prefix='public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/'
+const reference=['domain:project-source','/source_'+'c'.repeat(24)]
+function fixture(){
+  const plans=[{path:prefix+'SKILL.md',sha256:hash,bindings:[{start:4,end:20,references:[reference]}],retained:[],
+    localeHashes:Object.fromEntries(['zh-CN','en','fr','de','it','es'].map(locale=>[locale,proofHash]))}]
+  const files=[{path:plans[0].path,sha256:hash,occurrences:[
+    {start:4,end:20,references:[reference],binding:'requires-review'},
+    {start:30,end:42,references:[reference],binding:'requires-review'},
+  ]}]
+  return{plans,files}
+}
+test('links an exact packaged source span to all six editions without exempting equal text elsewhere',()=>{
+  const f=fixture(),other=structuredClone(f.files[0].occurrences[1])
+  const result=bindCheckedKitSources(f.files,f.plans,proofHash)
+  assert.equal(result.verifiedOrigins,1);assert.equal(result.canonicalBindings,1)
+  assert.equal(result.scope.wholeProjectAccepted,false)
+  assert.deepEqual(f.files[0].occurrences[1],other)
+  const checked=structuredClone(f.files)
+  assert.equal(bindCheckedKitSources(f.files,f.plans,proofHash).canonicalBindings,1)
+  assert.deepEqual(f.files,checked)
+  f.files[0].occurrences[0].canonicalProjection.role='unreviewed'
+  assert.throws(()=>bindCheckedKitSources(f.files,f.plans,proofHash),/KIT_SOURCE_BINDING_INVALID/)
+})
+test('uses exact JSON pointers and preserves the original reference identity',()=>{
+  const f=fixture();f.plans[0].bindings=[{pointer:'/name',references:[reference]}]
+  f.files[0].occurrences[0]={pointer:'/name',references:[reference],binding:'requires-owner-review'}
+  assert.equal(bindCheckedKitSources(f.files,f.plans,proofHash).canonicalBindings,1)
+  assert.deepEqual(f.files[0].occurrences[0].references,[reference])
+})
+test('retains only an explicitly witnessed protocol URL template, never a whole file',()=>{
+  const f=fixture(),source='`https://example.test/${query}`';f.plans[0].bindings=[]
+  f.files[0].occurrences[0].end=4+source.length
+  f.files[0].occurrences[1].start=60;f.files[0].occurrences[1].end=74
+  f.plans[0].retained=[{start:4,end:4+source.length,reason:'protocol-url-template',source}]
+  const result=bindCheckedKitSources(f.files,f.plans,proofHash)
+  assert.equal(result.canonicalBindings,0);assert.equal(result.retainedBindings,1)
+  assert.equal(f.files[0].occurrences[0].binding,'retained-protocol-template')
+  assert.equal(f.files[0].occurrences[1].binding,'requires-review')
+  const g=fixture();g.plans[0].bindings=[];g.plans[0].retained=[{start:4,end:20,reason:'protocol-url-template',source:'`Ordinary instructions`'}]
+  assert.throws(()=>bindCheckedKitSources(g.files,g.plans,proofHash),/KIT_SOURCE_BINDING_INVALID/)
+})
+test('rejects stale sources, changed references, duplicate locators, missing locale bytes and escaping paths',()=>{
+  for(const change of[
+    f=>{f.files[0].sha256=proofHash},
+    f=>{f.files[0].occurrences[0].references=[['domain:other','/caption']]},
+    f=>{f.plans.push(structuredClone(f.plans[0]))},
+    f=>{f.plans[0].bindings.push(structuredClone(f.plans[0].bindings[0]))},
+    f=>{delete f.plans[0].localeHashes.fr},
+    f=>{f.plans[0].localeHashes.fr='invalid'},
+    f=>{f.plans[0].path=prefix+'../outside.md'},
+    f=>{f.plans[0].bindings[0].end=3},
+  ]){const f=fixture();change(f);assert.throws(()=>bindCheckedKitSources(f.files,f.plans,proofHash),/KIT_SOURCE_BINDING_INVALID/)}
+})
+test('keeps unrelated archives and existing readers outside its claimed origins',()=>{
+  const f=fixture();f.files[0].path='public/other.zip!/SKILL.md'
+  assert.equal(bindCheckedKitSources(f.files,f.plans,proofHash).canonicalBindings,0)
+  const g=fixture();g.files[0].occurrences[0].binding='bound-table-lookup'
+  assert.equal(bindCheckedKitSources(g.files,g.plans,proofHash).canonicalBindings,0)
+})
+
+test('recognizes the checked website download mirror with the same exact source requirement',()=>{
+  const f=fixture(),mirror='website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md'
+  f.plans[0].path=mirror;f.files[0].path=mirror
+  assert.equal(bindCheckedKitSources(f.files,f.plans,proofHash).canonicalBindings,1)
+  f.files[0].sha256=proofHash
+  assert.throws(()=>bindCheckedKitSources(f.files,f.plans,proofHash),/KIT_SOURCE_BINDING_INVALID/)
+})

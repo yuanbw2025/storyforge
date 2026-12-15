@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Explicit close is durable before terminal cleanup; neither step renews a model allowance. */
 import type { WorkspaceScope } from '../types'
 import { assertTtrpgOpenSituationRequesterV1 } from './open-generated-situation-candidate'
@@ -10,7 +11,7 @@ type Input = { scope: WorkspaceScope; sessionId: number; viewerKey: string; epoc
 async function owned(input: Input) {
   const loaded = await assertTtrpgOpenSituationRequesterV1(input), run = loaded.runtime.openRun!
   const epoch = run.coordination.epochs.find(row => row.epochKey === (input.epochKey ?? run.coordination.activeEpochKey))
-  if (!epoch?.publicSituation || epoch.triggerKind !== 'request-public-situation' || epoch.viewerKey !== input.viewerKey) throw new Error('没有本人可结束的共同局势窗口')
+  if (!epoch?.publicSituation || epoch.triggerKind !== 'request-public-situation' || epoch.viewerKey !== input.viewerKey) throw new SfProjectCopyError("/source_f51f76ce65f6fc1450e6b4bd", '没有本人可结束的共同局势窗口')
   const grant = epoch.publicSituation, call = run.coordination.calls.find(row => row.requestKey === grant.basis.requestKey)
   let original: Awaited<ReturnType<typeof readInstanceAgentRunV1>> | undefined
   try { original = await readInstanceAgentRunV1(input.scope, grant.run.runId) } catch { /* A deleted original never acquires a replacement. */ }
@@ -26,7 +27,7 @@ export async function finishTtrpgOpenPublicSituationDraftV1(input: Input) {
     const historical = f.original ? null : await (await import('./open-run-portability')).readTtrpgOpenImportedCallOwnerV1({
       ...input, requestKey: f.grant.basis.requestKey })
     const runId = f.original?.run.id ?? historical?.runId
-    if (!runId) throw new Error('原未发送请求缺少准确历史证明，不能替换原 Run 或猜测零费用')
+    if (!runId) throw new SfProjectCopyError("/source_844b3b144085c2eb186f59c4", '原未发送请求缺少准确历史证明，不能替换原 Run 或猜测零费用')
     await cancelTtrpgOpenPreparedRequestV1({ ...input, runId, requestKey: f.grant.basis.requestKey })
   }
   if (f.epoch.status === 'active') {
@@ -39,7 +40,7 @@ export async function finishTtrpgOpenPublicSituationDraftV1(input: Input) {
 }
 export async function reconcileTtrpgOpenStoppedPublicSituationV1(input: Input & { epochKey: string }) {
   const f = await owned(input)
-  if (f.epoch.status !== 'closed' || !f.epoch.closedRef) throw new Error('共同局势结束决定尚未保存')
+  if (f.epoch.status !== 'closed' || !f.epoch.closedRef) throw new SfProjectCopyError("/source_3a1d1aedc6335ed446e4bfb5", '共同局势结束决定尚未保存')
   if (!f.original || f.run.situationReceipts?.some(row => row.model.requestKey === f.grant.basis.requestKey
     && row.model.runContractHash === f.grant.run.contractHash)) return // Domain adoption wins its race with close.
   for (let attempt = 0; attempt < 8; attempt++) {

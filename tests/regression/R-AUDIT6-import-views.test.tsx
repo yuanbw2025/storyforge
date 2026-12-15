@@ -1,3 +1,13 @@
+import { buildCodexImportCategoryOptions } from '../../src/lib/import/codex-classification'
+import { codexCategoryDisplayName } from '../../src/i18n/codex-ui'
+import { codexFieldPresentation } from '../../src/i18n/codex-fields'
+import { buildFinalReport } from '../../src/lib/import/unified-merge'
+import { importedReferenceDataV1 } from '../../src/stores/reference'
+import { changeLanguage } from '../../src/i18n'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { useImportStatusStore } from '../../src/stores/import-status'
+import ImportStatusBar from '../../src/components/system/import/ImportStatusBar'
+import ImportReportModal from '../../src/components/system/import/ImportReportModal'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -7,7 +17,7 @@ import CodexImportReviewModal from '../../src/components/system/import/CodexImpo
 import useImportDocumentPreparation from '../../src/components/system/import/useImportDocumentPreparation'
 import type { ImportSession } from '../../src/lib/types/import-session'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const mounted: Array<{ host: HTMLDivElement; root: ReturnType<typeof createRoot> }> = []
 
@@ -147,6 +157,36 @@ describe('AUDIT-6 · 文档导入视图', () => {
     expect(onApplyReference).toHaveBeenCalledWith('deep')
   })
 
+  it('switches built-in import captions without reassigning categories or editing custom names and evidence', async () => {
+    const scale = { key: 'scale', label: '规模人口', type: 'text' as const }
+    const city = { id: 1, projectId: 1, domain: 'humanity' as const, name: '城池重镇', builtInKey: 'city' as const,
+      parentId: null, fieldSchema: JSON.stringify([scale]), order: 1, createdAt: 1, updatedAt: 1 }
+    const custom = { ...city, id: 2, name: '港城 / Port', parentId: 1, builtInKey: undefined, fieldSchema: '[]' }
+    const input = [city, custom]
+    const categories = buildCodexImportCategoryOptions(input, undefined, true)
+    const fixed = buildCodexImportCategoryOptions(input)
+    expect(categories.map(({ displayPath: _path, ...rest }) => rest)).toEqual(fixed)
+    const candidate = { categoryRef: 'builtin:city', name: '城池重镇', summary: '中文 {p1}', description: '', fields: { scale: 'City' },
+      tags: [], confidence: 0.8, evidence: [{ chunkIndex: 0, quote: '引用原文' }] }
+    const onConfirm = vi.fn().mockResolvedValue(undefined)
+    const host = await mount(createElement(CodexImportReviewModal, { filename: 'User.md', categories, candidates: [candidate], onConfirm, onCancel: vi.fn() }))
+    const select = host.querySelector('select')!
+    try {
+      for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        const parent = codexCategoryDisplayName(locale, city)
+        expect(select.textContent).toContain(parent + ' / ' + custom.name)
+        expect(select.textContent).not.toContain(city.name)
+        expect(host.textContent).toContain(codexFieldPresentation(locale, city, scale).label)
+        expect(host.querySelector('select')).toBe(select)
+        expect(select.value).toBe(candidate.categoryRef)
+        expect(host.querySelector('input')?.value).toBe(candidate.name)
+        expect(host.textContent).toContain('引用原文')
+      }
+      expect(onConfirm).not.toHaveBeenCalled()
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
+  }, 15000)
+
   it('词条候选审查允许取消、改名和改分类，确认时只交回选中项', async () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined)
     const host = await mount(createElement(CodexImportReviewModal, {
@@ -210,6 +250,65 @@ describe('AUDIT-6 · 文档导入视图', () => {
     expect(onConfirm.mock.calls[0][0][0].name).toBe('新临渊城')
     expect(host.textContent).toContain('逐字证据')
   })
+
+  it('updates a running import and its usage report without replacing the filename or restarting the import', async () => {
+    const locales = ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const
+    await Promise.all(locales.map(locale => prepareProjectCopyLocale(locale)))
+    const filename = '原稿 {p0}.md'
+    const store = useImportStatusStore
+    const evidence = { state: 'failed', raw: null, candidate: null,
+      observation: { usage: { inputTokens: 125, outputTokens: 53, totalTokens: 178 } }
+    } as React.ComponentProps<typeof ImportReportModal>['evidence']
+    store.setState({phase: 'running', filename, finishedChunks: 1, failedChunks: 1, totalChunks: 4})
+    const before = store.getState()
+    const status = await mount(<ImportStatusBar />)
+    const retry = vi.fn()
+    const completed = { ...session, id: 12, filename, chunks: [
+      confirmedChunk,
+      { ...confirmedChunk, index: 1, status: 'failed' as const, durableParse: undefined },
+      { ...confirmedChunk, index: 2, status: 'failed' as const, durableParse: undefined,
+        label: 'Chapter {p1}', errorMessage: 'Provider {p2} $&' },
+    ], finalReport: '' }
+    completed.finalReport = buildFinalReport(completed)
+    const saved = JSON.stringify(completed)
+    const report = await mount(<ImportReportModal session={completed} evidence={evidence}
+      onClose={vi.fn()} onRetryFailed={retry} onDiscard={vi.fn()} />)
+    try {
+      for (const lang of locales) {
+        await act(async () => { await changeLanguage(lang) })
+        expect(status.textContent).toContain(filename)
+        expect(status.textContent).toContain('2/4')
+        expect(status.textContent).toContain('50')
+        expect(report.textContent).toContain('178')
+        const summary = report.querySelector('pre')?.textContent
+        expect(summary).toContain(filename)
+        expect(summary).toContain('Chapter {p1}')
+        expect(summary).toContain('Provider {p2} $&')
+        expect(summary).toContain(completed.totalChars.toLocaleString(lang))
+        const note = importedReferenceDataV1(completed, 'quick').note!
+        expect(note).toContain(filename)
+        expect(note).toContain(completed.totalChars.toLocaleString(lang))
+        if (lang !== 'zh-CN') expect(note.replace(filename, '')).not.toMatch(/\p{Script=Han}|\/source_/u)
+        expect(JSON.stringify(completed)).toBe(saved)
+        if (lang !== 'zh-CN') {
+          for (const element of [status, report]) {
+            expect(element.textContent?.split(filename).join('')).not.toMatch(/\p{Script=Han}|\/source_/u)
+          }
+        }
+        if (lang === 'en') {
+          expect(status.textContent).toContain('Parsing 2/4 (50%)')
+          expect(report.textContent).toContain('Recorded token usage: input 125, output 53, total 178.')
+          expect(summary).toContain('Task report: ' + filename)
+          expect(summary).toContain('Unknown cause')
+          expect(note).toBe(`Imported from “${filename}” · Character count: 12,345`)
+        }
+      }
+      expect(store.getState()).toBe(before)
+      expect(retry).not.toHaveBeenCalled()
+    } finally {
+      await act(async () => { store.getState().reset(); await changeLanguage('zh-CN') })
+    }
+  }, 20_000)
 
   it('流水线控制栏按 phase 显示暂停、恢复和取消命令', async () => {
     const onPause = vi.fn()

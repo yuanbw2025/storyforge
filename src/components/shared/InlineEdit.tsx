@@ -1,3 +1,9 @@
+import { useTranslation } from '../../i18n'
+import { displayLocalSave } from '../../i18n/local-save'
+import { displayInlineEditor } from '../../i18n/inline-editor'
+import { authorSaveFailureText, authorSaveOriginalDiagnostic, type AuthorSaveFailure } from '../../i18n/author-save'
+import { AuthorSaveGuardErrorV1 } from '../../lib/authoring/save-errors'
+import type { ReactNode } from 'react'
 /** 行内作者编辑：失焦保存，失败保留输入，切页等待同一次写入。 */
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
@@ -17,7 +23,7 @@ function useInlineDraft(value: string, onChange: InlineSave, readable = true, lo
   const [draft, setDraft] = useState(value)
   const [baseline, setBaseline] = useState(value)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [failure, setFailure] = useState<AuthorSaveFailure | null>(null)
   const [dirty, setDirty] = useState(false)
   const [confirmed, setConfirmed] = useState<LocalSaveWitnessV1 | null>(null)
   const contractRef = useRef(localSave)
@@ -34,7 +40,7 @@ function useInlineDraft(value: string, onChange: InlineSave, readable = true, lo
   const latestSaveRef = useRef(onChange)
   const editSaveRef = useRef(onChange)
   const savingRef = useRef<Promise<void> | null>(null)
-  const errorRef = useRef('')
+  const errorRef = useRef<AuthorSaveFailure | null>(null)
   const readableRef = useRef(readable)
   readableRef.current = readable
   latestValueRef.current = value
@@ -56,7 +62,7 @@ function useInlineDraft(value: string, onChange: InlineSave, readable = true, lo
       return matches(witness) ? witness! : null
     })
   }, [value, localSave])
-  useBeforeUnload(saving || (editing && (draft !== baseline || Boolean(error))))
+  useBeforeUnload(saving || (editing && (draft !== baseline || Boolean(failure))))
 
   const begin = useCallback(() => {
     draftRef.current = latestValueRef.current
@@ -70,8 +76,8 @@ function useInlineDraft(value: string, onChange: InlineSave, readable = true, lo
     editingRef.current = true
     setDraft(draftRef.current)
     setBaseline(baselineRef.current)
-    errorRef.current = ''
-    setError('')
+    errorRef.current = null
+    setFailure(null)
     setEditing(true)
   }, [])
   const change = (next: string) => {
@@ -81,8 +87,8 @@ function useInlineDraft(value: string, onChange: InlineSave, readable = true, lo
   const commit = useCallback((): Promise<void> => {
     if (savingRef.current) return savingRef.current.then(() => commit())
     if (!editingRef.current) return Promise.resolve()
-    if (!readableRef.current) return Promise.reject(new Error('原始字段格式异常，已保留输入；请先恢复字段后再保存。'))
-    if (composingRef.current) return Promise.reject(new Error('输入法仍在组合文字，请完成输入后再保存。'))
+    if (!readableRef.current) return Promise.reject(new AuthorSaveGuardErrorV1('inlineUnreadable'))
+    if (composingRef.current) return Promise.reject(new AuthorSaveGuardErrorV1('inlineComposing'))
     const text = draftRef.current
     if (text === baselineRef.current && !errorRef.current && (!editContractRef.current || generationRef.current === 0)) {
       editingRef.current = false
@@ -99,19 +105,19 @@ function useInlineDraft(value: string, onChange: InlineSave, readable = true, lo
       kind: 'natural-field-local-save-v1', expected, session: sessionRef.current, generation,
     } : undefined
     setSaving(true)
-    errorRef.current = ''
-    setError('')
+    errorRef.current = null
+    setFailure(null)
     const operation = Promise.resolve().then(() => {
       if (contract && (!intent || !contractRef.current
         || localSaveIdentityKeyV1(contract.identity) !== localSaveIdentityKeyV1(contractRef.current.identity))) {
-        throw new Error('尚未取得当前字段的数据库凭据，已保留草稿；请重新读取。')
+        throw new AuthorSaveGuardErrorV1('inlineMissingWitness')
       }
       return intent ? save(text, intent) : save(text)
     }).then(ack => {
       if (contract) {
         if (!intent || !matchingLocalSaveAckV1(ack, intent, text) || !contractRef.current
           || localSaveIdentityKeyV1(contract.identity) !== localSaveIdentityKeyV1(contractRef.current.identity)) {
-          throw new Error('没有匹配当前编辑的本机保存凭据，已保留草稿。')
+          throw new AuthorSaveGuardErrorV1('inlineMismatchedWitness')
         }
         expectedRef.current = ack.witness
         if (generationRef.current === generation && draftRef.current === text) setConfirmed(ack.witness)
@@ -120,9 +126,9 @@ function useInlineDraft(value: string, onChange: InlineSave, readable = true, lo
       setBaseline(text)
       if (draftRef.current === text && generationRef.current === generation) { editingRef.current = false; setEditing(false); setDirty(false) }
     }).catch(cause => {
-      const message = cause instanceof Error ? cause.message : '保存失败，请重试。'
-      errorRef.current = message
-      setError(message)
+      const failure = { cause }
+      errorRef.current = failure
+      setFailure(failure)
       editingRef.current = true
       setEditing(true)
       throw cause
@@ -152,28 +158,37 @@ function useInlineDraft(value: string, onChange: InlineSave, readable = true, lo
   const saveFromEvent = () => { void commit().catch(() => undefined) }
   const saved = !dirty && confirmed?.present && confirmed.recordId != null && confirmed.value === (editing ? draft : value)
     && localSave != null && localSaveIdentityKeyV1(confirmed.identity) === localSaveIdentityKeyV1(localSave.identity)
-  return { editing, draft, saving, error, begin, change, cancel, commit, saveFromEvent, composingRef,
-    localStatus: error ? 'failed' : saving ? 'saving' : dirty ? 'dirty' : saved ? 'saved' : 'unconfirmed' }
+  return { editing, draft, saving, failure, begin, change, cancel, commit, saveFromEvent, composingRef,
+    localStatus: failure ? 'failed' : saving ? 'saving' : dirty ? 'dirty' : saved ? 'saved' : 'unconfirmed' }
 }
 
 function InvalidInlineValue({ value, draft }: { value: unknown; draft?: string }) {
-  let raw: string
+  const { lang } = useTranslation(), t = (key: Parameters<typeof displayInlineEditor>[1]) => displayInlineEditor(lang, key)
+  let raw: string | undefined
   try { raw = JSON.stringify(value, null, 2) ?? String(value) }
-  catch { raw = '原值不能直接展示。请先通过“版本与导出 → 导出与备份”保留完整项目副本。' }
+  catch { /* The original value stays with its owner; no replacement is written. */ }
   return <div role="alert" className="space-y-2 rounded border border-error/30 bg-error/5 p-3 text-xs text-text-secondary">
-    <p className="text-error">字段内容格式异常，应为文本。原始数据已保留，未自动覆盖。</p>
-    <details><summary className="cursor-pointer">查看原始字段内容</summary><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all">{raw}</pre></details>
-    {draft !== undefined && <div><p>未保存的输入仍保留在当前页：</p><pre className="whitespace-pre-wrap break-all">{draft}</pre></div>}
-    <p>请先从“版本与导出 → 导出与备份”保存完整项目副本，再恢复异常字段。</p>
+    <p className="text-error">{t('invalidValue')}</p>
+    <details><summary className="cursor-pointer">{t('viewOriginalValue')}</summary>{raw === undefined ? <p>{t('unprintableValue')}</p> : <pre data-i18n-original-value="inline-editor" className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all">{raw}</pre>}</details>
+    {draft !== undefined && <div><p>{t('retainedDraft')}</p><pre data-i18n-original-draft="inline-editor" className="whitespace-pre-wrap break-all">{draft}</pre></div>}
+    <p>{t('backupBeforeRepair')}</p>
   </div>
 }
 
-function InlineSaveStatus({ error, saving, retry }: { error: string; saving: boolean; retry: () => void }) {
+function InlineFailure({ failure }: { failure: AuthorSaveFailure }) {
+  const { lang } = useTranslation(), diagnostic = authorSaveOriginalDiagnostic(failure.cause)
   return <>
-    {saving && <span role="status" className="mt-1 block text-xs text-text-muted">正在保存…</span>}
-    {error && <div className="mt-1 text-xs text-error">
-      <p role="alert">未保存：{error} 输入已保留。</p>
-      <button type="button" onClick={retry} className="mt-1 underline" disabled={saving}>重试保存</button>
+    <p role="alert">{displayInlineEditor(lang, 'notSaved', { reason: authorSaveFailureText(lang, failure.cause, 'saveIncomplete') })}</p>
+    {diagnostic !== undefined && <details><summary>{displayLocalSave(lang, 'originalDiagnostic')}</summary><pre data-i18n-original-diagnostic="inline-editor" className="whitespace-pre-wrap break-words">{diagnostic}</pre></details>}
+  </>
+}
+function InlineSaveStatus({ failure, saving, retry }: { failure: AuthorSaveFailure | null; saving: boolean; retry: () => void }) {
+  const { lang } = useTranslation()
+  return <>
+    {saving && <span role="status" className="mt-1 block text-xs text-text-muted">{displayInlineEditor(lang, 'saving')}</span>}
+    {failure && <div className="mt-1 text-xs text-error">
+      <InlineFailure failure={failure} />
+      <button type="button" onClick={retry} className="mt-1 underline" disabled={saving}>{displayInlineEditor(lang, 'retrySave')}</button>
     </div>}
   </>
 }
@@ -181,6 +196,7 @@ function InlineSaveStatus({ error, saving, retry }: { error: string; saving: boo
 export function InlineInput({ value, onChange, placeholder, className, prefix, suffix, localSave, label }: {
   value: string; onChange: InlineSave; placeholder?: string; className?: string; prefix?: string; suffix?: string; localSave?: LocalSaveContractV1; label?: string
 }) {
+  const { lang } = useTranslation()
   const readable = value == null || typeof value === 'string'
   const editor = useInlineDraft(typeof value === 'string' ? value : '', onChange, readable, localSave)
   if (!readable) return <InvalidInlineValue value={value} draft={editor.editing ? editor.draft : undefined} />
@@ -195,18 +211,19 @@ export function InlineInput({ value, onChange, placeholder, className, prefix, s
         if (event.key === 'Enter') { event.preventDefault(); editor.saveFromEvent() }
       }} placeholder={placeholder} autoFocus
       className={`bg-transparent border-b border-accent/50 outline-none w-full ${className || ''}`} />
-    {localSave ? <LocalSaveStatus status={editor.localStatus} error={editor.error} retry={editor.saveFromEvent} retryLabel={label ? `重试保存${label}` : undefined} />
-      : <InlineSaveStatus error={editor.error} saving={editor.saving} retry={editor.saveFromEvent} />}
+    {localSave ? <LocalSaveStatus status={editor.localStatus} failure={editor.failure} retry={editor.saveFromEvent} retryLabel={label ? displayInlineEditor(lang, 'retryNamed', { label }) : undefined} />
+      : <InlineSaveStatus failure={editor.failure} saving={editor.saving} retry={editor.saveFromEvent} />}
   </div>
   const readView = <div onClick={editor.begin} className={`cursor-text min-h-[1.2em] ${className || ''} ${value ? '' : 'opacity-40'}`}>
-    {value ? <>{prefix}{value}{suffix}</> : placeholder || '点击编辑…'}
+    {value ? <>{prefix}{value}{suffix}</> : placeholder || displayInlineEditor(lang, 'clickToEdit')}
   </div>
-  return localSave ? <div className="min-w-0">{readView}<LocalSaveStatus status={editor.localStatus} error={editor.error} retry={editor.saveFromEvent} /></div> : readView
+  return localSave ? <div className="min-w-0">{readView}<LocalSaveStatus status={editor.localStatus} failure={editor.failure} retry={editor.saveFromEvent} /></div> : readView
 }
 
 export function InlineTextarea({ value, onChange, placeholder, className, minRows = 2, maxRows = 16, inputAreaLayout, localSave, markdownRead = false }: {
   value: string; onChange: InlineSave; placeholder?: string; className?: string; minRows?: number; maxRows?: number; inputAreaLayout?: InputAreaLayoutOptionsV1; localSave?: LocalSaveContractV1; markdownRead?: boolean
 }) {
+  const { lang } = useTranslation()
   const readable = value == null || typeof value === 'string'
   const editor = useInlineDraft(typeof value === 'string' ? value : '', onChange, readable, localSave)
   // Re-renders of the same acknowledged field must not cancel ReadView's
@@ -247,8 +264,8 @@ export function InlineTextarea({ value, onChange, placeholder, className, minRow
     {inputAreaLayout?.enabled === true ? <ResizableInputArea options={inputAreaLayout} autoHeight={{ value: editor.draft, minRows, maxRows }} onExternalLeave={editor.saveFromEvent}>
       {renderTextarea}
     </ResizableInputArea> : renderTextarea()}
-    {localSave ? <LocalSaveStatus status={editor.localStatus} error={editor.error} retry={editor.saveFromEvent} />
-      : <InlineSaveStatus error={editor.error} saving={editor.saving} retry={editor.saveFromEvent} />}
+    {localSave ? <LocalSaveStatus status={editor.localStatus} failure={editor.failure} retry={editor.saveFromEvent} />
+      : <InlineSaveStatus failure={editor.failure} saving={editor.saving} retry={editor.saveFromEvent} />}
   </div>
   // Reading is presentation only. Explicit consumers may use the verified
   // domain writer without opting into Natural's separate saved-status contract.
@@ -257,16 +274,17 @@ export function InlineTextarea({ value, onChange, placeholder, className, minRow
         key={localSave ? localSaveIdentityKeyV1(localSave.identity) : undefined} value={value} sourceField={localSave?.identity}
         onRequestEdit={requestMarkdownEdit} readEditor={() => editorRoot.current?.querySelector('textarea') ?? null} /></div>
     : <div onClick={editor.begin} className={`text-sm cursor-text py-0.5 ${value ? 'text-text-primary leading-relaxed whitespace-pre-wrap' : 'text-text-muted/40'}`}>
-    {value || placeholder || '点击编辑…'}
+    {value || placeholder || displayInlineEditor(lang, 'clickToEdit')}
   </div>
-  return localSave ? <div className="min-w-0">{readView}<LocalSaveStatus status={editor.localStatus} error={editor.error} retry={editor.saveFromEvent} /></div> : readView
+  return localSave ? <div className="min-w-0">{readView}<LocalSaveStatus status={editor.localStatus} failure={editor.failure} retry={editor.saveFromEvent} /></div> : readView
 }
 
-export function LocalSaveStatus({ status, error, retry, retryLabel }: { status: string; error: string; retry: () => void; retryLabel?: string }) {
-  const label = status === 'saved' ? '已保存到本机' : status === 'saving' ? '正在保存' : status === 'dirty' ? '未保存'
-    : status === 'failed' ? '保存失败' : '未确认'
+export function LocalSaveStatus({ status, error, failure, retry, retryLabel }: { status: string; error?: ReactNode; failure?: AuthorSaveFailure | null; retry: () => void; retryLabel?: string }) {
+  const { lang } = useTranslation(), text = (key: Parameters<typeof displayLocalSave>[1]) => displayLocalSave(lang, key)
+  const label = text(status === 'saved' ? 'saved' : status === 'saving' ? 'saving' : status === 'dirty' ? 'dirty' : status === 'failed' ? 'failed' : 'unconfirmed')
+  const original = typeof error === 'string' && error.length ? error : undefined
   return <div role="status" data-local-save-status={status} className="min-h-5 mt-1 text-xs text-text-muted"
-    title={error || '已保存到本机表示数据库已确认；在同一浏览器、同一站点重开可保留。云同步和外部备份需分别完成。'}>
-    {label}{status === 'failed' && <> · <button type="button" onClick={retry} aria-label={retryLabel} className="underline">重试</button><span role="alert" className="ml-1">{error}</span></>}
+    title={lang === 'zh-CN' && original ? original : text('help')}>
+    {label}{status === 'failed' && <> · <button type="button" onClick={retry} aria-label={retryLabel} className="underline">{text('retry')}</button>{failure ? <div className="ml-1"><InlineFailure failure={failure} /></div> : <div role="alert" className="ml-1">{original && lang !== 'zh-CN' ? <><span>{text('failedHelp')}</span><details><summary>{text('originalDiagnostic')}</summary><pre className="whitespace-pre-wrap break-words" data-i18n-origin="original-diagnostic">{original}</pre></details></> : error}</div>}</>}
   </div>
 }

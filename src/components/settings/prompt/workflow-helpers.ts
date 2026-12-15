@@ -4,12 +4,14 @@
  * 从 PromptWorkflowsPanel.tsx 抽出的无 React 依赖的部分：
  * - 模块键列表 / 保存目标预设
  * - SaveTarget ↔ select value 的互转
- * - saveTarget 的中文展示
+ * - saveTarget 的当前语言展示
  *
- * 对 UI 组件不做任何行为改变。
+ * 保存目标的协议值不随语言改变。
  */
 
+import { translateWorkflowUi, type WorkflowUiKey } from '../../../i18n/workflow-ui'
 import type { SaveTarget } from '../../../lib/types/workflow'
+import type { LangCode } from '../../../i18n/catalog'
 export { assembleWorkflowStepVars } from '../../../lib/workflow/step-variables'
 
 /** WorkflowEditor 下拉选项使用的模块键列表（与 prompt-seeds 的 system moduleKey 保持一致） */
@@ -31,20 +33,20 @@ export const ALL_MODULE_KEYS_FOR_WORKFLOW = [
 
 /** WorkflowEditor "自动保存目标" 下拉预设 */
 export const SAVE_TARGET_PRESETS = [
-  { label: '不自动保存（仅复制）', value: '' },
-  { label: '世界观.世界起源', value: 'worldview-field:worldOrigin' },
-  { label: '世界观.力量体系', value: 'worldview-field:powerHierarchy' },
-  { label: '世界观.世界观摘要', value: 'worldview-field:summary' },
-  { label: '故事.一句话故事', value: 'storyCore-field:logline' },
-  { label: '故事.故事概念', value: 'storyCore-field:concept' },
-  { label: '故事.主题', value: 'storyCore-field:theme' },
-  { label: '故事.核心冲突', value: 'storyCore-field:centralConflict' },
-  { label: '故事.故事主线', value: 'storyCore-field:mainPlot' },
-  { label: '创作规则.写作风格', value: 'creativeRules-field:writingStyle' },
-  { label: '创作规则.基调氛围', value: 'creativeRules-field:atmosphere' },
-  { label: '⚡ 批量创建：角色库（要求 AI 输出 JSON 数组）', value: 'create-characters:_' },
-  { label: '⚡ 批量创建：大纲节点（要求 AI 输出 JSON 数组）', value: 'create-outline-nodes:_' },
-  { label: '⚡ 批量创建：伏笔（要求 AI 输出 JSON 数组）', value: 'create-foreshadows:_' },
+  { value: '' },
+  { value: 'worldview-field:worldOrigin' },
+  { value: 'worldview-field:powerHierarchy' },
+  { value: 'worldview-field:summary' },
+  { value: 'storyCore-field:logline' },
+  { value: 'storyCore-field:concept' },
+  { value: 'storyCore-field:theme' },
+  { value: 'storyCore-field:centralConflict' },
+  { value: 'storyCore-field:mainPlot' },
+  { value: 'creativeRules-field:writingStyle' },
+  { value: 'creativeRules-field:atmosphere' },
+  { value: 'create-characters:_' },
+  { value: 'create-outline-nodes:_' },
+  { value: 'create-foreshadows:_' },
 ] as const
 
 /** SaveTarget 转 select value 字符串（`type:field` 或 `type:_`） */
@@ -78,24 +80,26 @@ export function valueToSaveTarget(v: string): SaveTarget | undefined {
   }
 }
 
-/** 字段 key → 中文标签的映射，供 targetLabel 使用 */
-const SAVE_TARGET_FIELD_LABELS: Record<string, string> = {
-  worldOrigin: '世界起源', powerHierarchy: '力量体系',
-  summary: '世界观摘要',
-  logline: '一句话故事', concept: '故事概念', theme: '主题',
-  centralConflict: '核心冲突', mainPlot: '故事主线',
-  writingStyle: '写作风格', atmosphere: '基调氛围',
+/** Display labels are resolved without changing canonical target fields. */
+const SAVE_TARGET_FIELD_LABELS: Record<string, WorkflowUiKey> = {
+  worldOrigin: 'field_worldOrigin', powerHierarchy: 'field_powerHierarchy', summary: 'field_summary',
+  logline: 'field_logline', concept: 'field_concept', theme: 'field_theme', centralConflict: 'field_centralConflict',
+  mainPlot: 'field_mainPlot', writingStyle: 'field_writingStyle', atmosphere: 'field_atmosphere',
 }
-
-/** 把 SaveTarget 格式化成运行时 UI 里展示的中文标签 */
-export function targetLabel(target: SaveTarget): string {
-  if (target.type === 'create-characters') return '角色库（批量创建）'
-  if (target.type === 'create-outline-nodes') return '大纲（批量创建）'
-  if (target.type === 'create-foreshadows') return '伏笔库（批量创建）'
+export function targetLabel(target: SaveTarget, locale: LangCode = 'zh-CN'): string {
+  if (target.type === 'create-characters') return translateWorkflowUi(locale, 'target_characters')
+  if (target.type === 'create-outline-nodes') return translateWorkflowUi(locale, 'target_outlines')
+  if (target.type === 'create-foreshadows') return translateWorkflowUi(locale, 'target_foreshadows')
   const field = (target as { field?: string }).field || ''
-  const label = SAVE_TARGET_FIELD_LABELS[field] || field
-  if (target.type === 'worldview-field') return `世界观.${label}`
-  if (target.type === 'storyCore-field') return `故事.${label}`
-  if (target.type === 'creativeRules-field') return `创作规则.${label}`
+  const label = SAVE_TARGET_FIELD_LABELS[field] ? translateWorkflowUi(locale, SAVE_TARGET_FIELD_LABELS[field]) : field
+  if (target.type === 'worldview-field') return translateWorkflowUi(locale, 'target_worldview', { field: label })
+  if (target.type === 'storyCore-field') return translateWorkflowUi(locale, 'target_story', { field: label })
+  if (target.type === 'creativeRules-field') return translateWorkflowUi(locale, 'target_rules', { field: label })
   return ''
+}
+export function saveTargetPresetLabel(value: string, locale: LangCode): string {
+  const target = valueToSaveTarget(value)
+  if (!target) return translateWorkflowUi(locale, 'target_none')
+  const label = targetLabel(target, locale)
+  return target.type.startsWith('create-') ? translateWorkflowUi(locale, 'batchRequirement', { target: label }) : label
 }

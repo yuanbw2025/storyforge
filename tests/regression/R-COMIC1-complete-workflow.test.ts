@@ -1,10 +1,14 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { claimComicImageRequestV1, readComicImageSubmissionV1 } from '../../src/lib/comic/image-request-guard'
+import { comicImageTextV1 } from '../../src/i18n/comic-image'
+import { generateComicSubjectCandidatesV1 } from '../../src/lib/comic/media-service'
 import { sha256BinaryV1 } from '../../src/lib/media/blob-store'
 import { encodeFixtureRasterV1, installRasterDecoderForVitestV1 } from '../helpers/raster-decoder-vitest'
 import { CURRENT_BACKUP_VERSION } from '../../src/lib/export/backup-trust'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
-import { stampNewRecord } from '../../src/lib/workspace/scope'
+import { readOwnedRows, stampNewRecord } from '../../src/lib/workspace/scope'
 import {
   confirmAdaptationBrief,
   confirmAdaptationPlan,
@@ -15,7 +19,7 @@ import {
   saveAdaptationPlanDraft,
   startAdaptationProduction,
 } from '../../src/lib/adaptation/source-manifest'
-import type { AdaptationBriefV1, AdaptationPlanV1, ComicTargetSpecV1, MediaRightsV1 } from '../../src/lib/types'
+import type { AdaptationBriefV1, AdaptationPlanV1, ComicTargetSpecV1, MediaRightsV1, Chapter } from '../../src/lib/types'
 import {
   createComicPage,
   listComicPages,
@@ -28,6 +32,7 @@ import {
 } from '../../src/lib/comic/service'
 import {
   commitUploadedComicAssetV1,
+  compileComicPanelImagePromptV2,
   compileComicSubjectReferencePromptV2,
   generateComicPanelCandidatesV1,
   readComicAssetDataUrlV1,
@@ -65,7 +70,7 @@ function rights(source: MediaRightsV1['source']): MediaRightsV1 {
 
 async function fixture() {
   const source = await createWorkspace({ name: '漫画来源', genres: ['other'], status: 'drafting', description: '暴雨旧站', targetWordCount: 10_000, enableMultiWorld: false }, { kind: 'novel', novelProfile: 'short' })
-  const chapter = await db.chapters.where('projectId').equals(source.scope.projectId).filter(row => row.workId === source.scope.workId).first()
+  const chapter = (await readOwnedRows<Chapter>(source.scope,'chapters',{owner:'work'}))[0]
   await db.chapters.update(chapter!.id!, { content: '<p>暴雨中，林岚走进旧车站，末班车迟迟未到。</p>', summary: '进入旧站', updatedAt: Date.now() })
   const created = await createAdaptation({ sourceScope: source.scope, sourceWorkId: source.scope.workId, title: '旧站漫画', sourceSelection: { mode: 'entire-work' }, medium: 'comic', targetSpec })
   const unit = (await listActiveSourceUnits(created.adaptation.id!)).find(row => row.sourceKind === 'chapter')!
@@ -91,6 +96,39 @@ function pageDraft(unitId: number, key = 'page-1') {
 describe('COMIC-1/2 · complete comic production workflow', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => { vi.unstubAllGlobals(); db.close() })
+
+  it('legacy and native image claims reject malformed, archived, duplicate and foreign-owner evidence',async()=>{
+    const item=await fixture(),logical='a'.repeat(64),actual='b'.repeat(64)
+    await claimComicImageRequestV1(item.scope,logical)
+    expect(await readComicImageSubmissionV1(item.scope,logical)).toBe(logical)
+    const conversation=(await db.agentConversations.toArray()).find(c=>c.purpose==='comic-image-submission:'+logical)!
+    const event=(await db.agentEvents.where('conversationId').equals(conversation.id!).toArray())[0],record=JSON.parse(event.content)
+    await db.agentEvents.update(event.id!,{content:JSON.stringify({...record,actualRequestHash:actual})})
+    expect(await readComicImageSubmissionV1(item.scope,logical)).toBe(actual)
+    for(const invalid of ['broken JSON',JSON.stringify({...record,extra:true}),JSON.stringify({...record,actualRequestHash:null}),JSON.stringify({...record,version:2}),JSON.stringify({...record,status:'complete'}),JSON.stringify({...record,submittedAt:.5}),JSON.stringify({...record,requestHash:'c'.repeat(64)})]){
+      await db.agentEvents.update(event.id!,{content:invalid});await expect(readComicImageSubmissionV1(item.scope,logical)).rejects.toThrow()
+    }
+    await db.agentEvents.put(event)
+    await db.agentConversations.update(conversation.id!,{status:'archived'});await expect(readComicImageSubmissionV1(item.scope,logical)).rejects.toThrow();await db.agentConversations.put(conversation)
+    await db.agentEvents.update(event.id!,{workId:item.scope.workId+100});await expect(readComicImageSubmissionV1(item.scope,logical)).rejects.toThrow();await db.agentEvents.put(event)
+    await db.agentConversations.add({...conversation,id:undefined});await expect(readComicImageSubmissionV1(item.scope,logical)).rejects.toThrow()
+  })
+
+  it('only the actual new image request is size-limited; cross-language reuse never resends an oversized translation',async()=>{
+    const item=await fixture(),page=await createComicPage(item.scope,pageDraft(item.unit.id!))
+    let panel={...page.panels[0],action:'X'.repeat(4000),visualPrompt:'X'}
+    const base=compileComicPanelImagePromptV2({root:item.root,pagePanels:page.panels,panel,subjects:[]})
+    panel=await updateComicPanel({scope:item.scope,panelId:panel.id!,expectedRevision:panel.revision,patch:{action:panel.action,visualPrompt:'X'.repeat(16001-base.length+1)}})
+    expect(()=>compileComicPanelImagePromptV2({root:item.root,pagePanels:page.panels,panel,subjects:[]})).toThrow('超过')
+    expect(compileComicPanelImagePromptV2({root:item.root,pagePanels:page.panels,panel,subjects:[],locale:'zh-CN'}).length).toBeLessThanOrEqual(16000)
+    const response=()=>new Response(JSON.stringify({id:'boundary',data:[{b64_json:base64(pngBytes())},{b64_json:base64(pngBytes())}]}),{status:200,headers:{'content-type':'application/json'}})
+    const transport=vi.fn().mockImplementation(async()=>response());vi.stubGlobal('fetch',transport)
+    const input={scope:item.scope,panelId:panel.id!,expectedPanelRevision:panel.revision,aiConfig:{provider:'openai' as const,baseUrl:'https://api.example.test/v1',apiKey:'fixture',model:'image-test',temperature:.7,maxTokens:1000},count:2 as const,rights:rights('provider-generated')}
+    const first=await generateComicPanelCandidatesV1({...input,locale:'zh-CN'})
+    expect(await generateComicPanelCandidatesV1({...input,locale:'en'})).toMatchObject({reused:true,requestHash:first.requestHash,assets:first.assets})
+    await expect(generateComicPanelCandidatesV1({...input,locale:'en',regenerateNonce:'explicit-new-request'})).rejects.toThrow('超过')
+    expect(transport).toHaveBeenCalledTimes(1)
+  })
 
   it('页格创建原子校验重叠，并支持拆格、合格与跨页移动', async () => {
     const item = await fixture()
@@ -202,6 +240,35 @@ describe('COMIC-1/2 · complete comic production workflow', () => {
     await removeComicMediaAssetV1({ scope: item.scope, assetKey: first.assets[0].stableKey, clearReferences: true })
     expect(await db.mediaBlobObjects.count()).toBe(0)
   })
+
+
+  it.each(SUPPORTED_LOCALES)('%s: native panel and reference transport, cold cross-language reuse, unknown outcome and explicit restart',async locale=>{
+    const item=await fixture(),created=await createComicPage(item.scope,pageDraft(item.unit.id!)),panel=created.panels[0]
+    const subject=await saveComicVisualSubject({scope:item.scope,draft:{stableKey:'native-prop',kind:'prop',characterId:null,locationRefKey:null,label:'Author prop 作者道具',design:{...EMPTY_DESIGN,description:'Author design 作者设定'},sourceUnitIds:[item.unit.id!],status:'reviewed'}})
+    const aiConfig={provider:'openai' as const,baseUrl:'https://api.example.test/v1',apiKey:'test-only',model:'image-test',temperature:.7,maxTokens:1000}
+    const body=()=>new Response(JSON.stringify({id:'native-request',data:[{b64_json:base64(pngBytes())},{b64_json:base64(pngBytes())}]}),{status:200,headers:{'content-type':'application/json'}})
+    const transport=vi.fn().mockImplementation(async()=>body());vi.stubGlobal('fetch',transport)
+    const common={scope:item.scope,aiConfig,count:2 as const,rights:rights('provider-generated')}
+    const requestPanel=(language:typeof locale,regenerateNonce?:string)=>generateComicPanelCandidatesV1({...common,locale:language,panelId:panel.id!,expectedPanelRevision:panel.revision,regenerateNonce})
+    const requestSubject=(language:typeof locale)=>generateComicSubjectCandidatesV1({...common,locale:language,subjectId:subject.id!,expectedSubjectRevision:subject.revision})
+    const first=await requestPanel(locale),reference=await requestSubject(locale)
+    expect(first.reused).toBe(false);expect(reference.reused).toBe(false)
+    const requests=transport.mock.calls.map(call=>JSON.parse(String(call[1].body)))
+    expect(requests[0].prompt).toContain(comicImageTextV1(locale,'msg_054dc42203'));expect(requests[0].prompt).toContain(panel.action)
+    expect(requests[1].prompt).toContain(comicImageTextV1(locale,'msg_caafd15b35'));expect(requests[1].prompt).toContain(subject.design.description)
+    db.close();await db.open()
+    for(const other of SUPPORTED_LOCALES){expect(await requestPanel(other)).toMatchObject({reused:true,requestHash:first.requestHash,assets:first.assets});expect(await requestSubject(other)).toMatchObject({reused:true,requestHash:reference.requestHash,assets:reference.assets})}
+    expect(transport).toHaveBeenCalledTimes(2)
+    transport.mockRejectedValueOnce(new Error('unknown-image-outcome'))
+    await expect(requestPanel(locale,'unknown')).rejects.toThrow('unknown-image-outcome')
+    db.close();await db.open()
+    await expect(requestPanel(locale==='fr'?'de':'fr','unknown')).rejects.toThrow('不会自动重发')
+    expect(transport).toHaveBeenCalledTimes(3)
+    await requestPanel(locale,'author-confirmed-new-request');expect(transport).toHaveBeenCalledTimes(4)
+    await db.comicMediaAssets.update(first.assets[0].id!,{disposition:'rejected'})
+    await expect(requestPanel(locale==='fr'?'es':'fr')).rejects.toThrow('不完整')
+    expect(transport).toHaveBeenCalledTimes(4)
+  },30000)
 
   it('上传、SVG 排字渲染与 v9 完整备份往返保留选片、rights 和 Blob hash', async () => {
     const item = await fixture(); const created = await createComicPage(item.scope, pageDraft(item.unit.id!)); let panel = created.panels[0]

@@ -1,0 +1,160 @@
+{
+  "schema": "storyforge.i18n.scene-revision-locale.v1",
+  "date": "2026-12-11",
+  "baseCommit": "028f2fac6445bc9d8fecbdc8d327059f2bd351f6",
+  "scope": {
+    "product": "text-open-world",
+    "lifecycle": "product-development",
+    "stage": "S3 author revision read-only UI and software-generated action examples",
+    "entry": "Application setting -> existing scene revision read API -> public material projection",
+    "owner": "Original author Context, Work, source, candidates, adoption and media ownership remain unchanged. No migration or new table.",
+    "language": "Use the current UI setting for revision display; use existing frozen execution.instructionLocale for newly produced software fallback examples. Author drafts, titles, tone guides, names and original response bytes remain raw."
+  },
+  "bindings": {
+    "fixedReads": 7,
+    "keys": [
+      "/source_ec4c71c04b551f05cf100efb",
+      "/source_a48f366fca41a9cd93b4efee",
+      "/source_5e4452779ffec06991d9752e",
+      "/source_94b70b7dc118b2482883c8dd",
+      "/source_3f2a051c29b6d0300dd0e5b9",
+      "/source_5568abf54fee73e0ebc4ad37"
+    ],
+    "origins": [
+      {
+        "key": "/source_ec4c71c04b551f05cf100efb",
+        "line": 1627,
+        "start": 106090,
+        "end": 106229
+      },
+      {
+        "key": "/source_a48f366fca41a9cd93b4efee",
+        "line": 1628,
+        "start": 106246,
+        "end": 106382
+      },
+      {
+        "key": "/source_5e4452779ffec06991d9752e",
+        "line": 1629,
+        "start": 106408,
+        "end": 106541
+      },
+      {
+        "key": "/source_94b70b7dc118b2482883c8dd",
+        "line": 2427,
+        "start": 171821,
+        "end": 171900
+      },
+      {
+        "key": "/source_3f2a051c29b6d0300dd0e5b9",
+        "line": 2432,
+        "start": 172065,
+        "end": 172241
+      },
+      {
+        "key": "/source_94b70b7dc118b2482883c8dd",
+        "line": 2442,
+        "start": 172848,
+        "end": 172927
+      },
+      {
+        "key": "/source_5568abf54fee73e0ebc4ad37",
+        "line": 2447,
+        "start": 173063,
+        "end": 173161
+      }
+    ],
+    "otherModuleStatementsUnchanged": 121,
+    "changedFunctions": [
+      "projectTextOpenWorldSceneScriptsRepairCandidatesV1",
+      "deterministicActionUtterances",
+      "createTextOpenWorldSceneScriptsExecutorV1"
+    ],
+    "legacy": "Omitted locale and explicit zh-CN default examples retain original content; there is no rewrite of stored candidates or Works."
+  },
+  "ui": {
+    "usesExistingPageState": true,
+    "presentationLocale": "Transient read-only page metadata only; not Work fields or edit tracking",
+    "onSwitch": "One read of the same page with its original context hash and owner/Build/epoch checks",
+    "race": "Cancelled language requests cannot replace the newer display; old-language rows are hidden during refresh",
+    "writes": "No retry, generation, adoption or data write occurs on a locale switch; author textarea stays exact"
+  },
+  "resources": {
+    "keys": [
+      "/source_ec4c71c04b551f05cf100efb",
+      "/source_a48f366fca41a9cd93b4efee",
+      "/source_5e4452779ffec06991d9752e",
+      "/source_94b70b7dc118b2482883c8dd",
+      "/source_3f2a051c29b6d0300dd0e5b9",
+      "/source_5568abf54fee73e0ebc4ad37"
+    ],
+    "reads": 36,
+    "controls": 30,
+    "failures": [],
+    "masterSha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+    "masterChangedCells": 0,
+    "runtimeChangedCells": 0,
+    "masterAndRuntimeDiff": "none"
+  },
+  "sources": [
+    {
+      "file": "src/components/product/ProductProductionStudio.tsx",
+      "beforeHash": "c90748d50b0955dcc7fd0f0ac2750f32791c4f944f75110d70d5f62b63646f9a",
+      "afterHash": "d5ef849fb41eeb20c74f38f155a39a25de1ee711295047ef57d29b88bfdf6b41"
+    },
+    {
+      "file": "src/lib/open-world/catalog-author-repair.ts",
+      "beforeHash": "1c5aede9eef936207a553a9cf6eaad7680124bba1745166d71a8eae3a027bade",
+      "afterHash": "50e983c8149dcb900c65b4f2a8c46b7bce8b11524725d637d01404fb6cccd376"
+    },
+    {
+      "file": "src/lib/open-world/scene-scripts-production.ts",
+      "beforeHash": "615e1d8b75d86dfb70c32ddd0eea402ae50e110b984ebd5740175ba3ef39a1bc",
+      "afterHash": "84131af3a684674324646890d4cdd89f105fbdf71d6a7c69e4c14c901d27a711"
+    }
+  ],
+  "checks": {
+    "distinctVitest": 2,
+    "pureProjectionAndLegacyAggregate": 1,
+    "actualUiLocaleRaceAndAuthorDraft": 1,
+    "nodeAffectedRoute": 1,
+    "resourceReads": 36,
+    "sourceTranslationControls": 30,
+    "lintWarnings": 0,
+    "sourceUnreviewedAddedLiterals": 0,
+    "strictTypes": {
+      "rootFiles": 3118,
+      "appDiagnostics": 0,
+      "currentExtendedTestDiagnostics": 16,
+      "originalBaselineDiagnostics": 16,
+      "addedDiagnostics": 0,
+      "wholeTestTypesPassed": false,
+      "note": "16 original UI test type diagnostics remain; do not report full test types passing. Combined-program comparison hit the Node heap; separate one-program original-source baseline confirmed no additions."
+    },
+    "initialFailure": "UI language test first omitted the explicit i18nPreview=1 test URL; corrected only its setup and reran only that failed case. No readiness gate or assertion was weakened.",
+    "reused": "English/legacy projection and UI tests counted once each; only the adjusted Chinese compatibility branch was retested. No per-language production, external request, real model or foreground window."
+  },
+  "evidence": {
+    "privateDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261211-scene-repair-locale-v1",
+    "files": [
+      "tests.log",
+      "ui-tests-corrected.log",
+      "projection-tests-final.log",
+      "resources.json",
+      "lint.log",
+      "projection-lint-final.log",
+      "ui-lint-final.log",
+      "tooling-lint.log",
+      "source-delta.log",
+      "route.log",
+      "typecheck.log",
+      "type-baseline.json",
+      "type-baseline.log"
+    ]
+  },
+  "remaining": [
+    "Whole-project source roles, other defaults/full instructions, clients/player, media and language rules are unfinished.",
+    "No full source census rerun. Current exact hashes are recorded here; no pending roles are removed.",
+    "Final source-row gate and foreign ready:false remain. No push, merge, deployment or release."
+  ]
+}

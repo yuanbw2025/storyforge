@@ -1,3 +1,5 @@
+import { changeLanguage } from "../../src/i18n";
+import { getProjectCopy } from "../../src/i18n/project-copy-browser";
 import { beforeEach, afterEach, it, expect } from "vitest";
 import { db } from "../../src/lib/db/schema";
 import {
@@ -66,47 +68,59 @@ it("persists an independent pre-world draft, rejects stale/cross-work writes and
   expect(await db.worldReleases.get(world.worldReleaseId)).toEqual(original);
 });
 it("compiles the saved nine-step configuration into a governed draft without starting a Build", async () => {
-  const settings = defaultTtrpgSettings();
-  settings.wizard.confirmAll = true;
-  settings.wizard.coreConflict = "无法投递的信";
-  settings.openingSituation = "在旧邮局找出寄信人";
-  settings.wizard.maximumGeneratedAssets = 0;
-  for (const key of [
-    "sceneImages",
-    "characterPortraits",
-    "characterExpressions",
-    "itemIcons",
-    "handouts",
-    "maps",
-    "tokens",
-  ] as const)
-    settings.wizard[key] = false;
-  const made = await createTtrpgDraft("邮局调查", settings);
-  await expect(prepareTtrpgBrief(made.scope, 0)).rejects.toThrow("世界引擎");
-  const world = await createMistHarborWorld();
-  const draft = await selectTtrpgWorld(made.scope, 0, world.worldReleaseId);
-  const id = await prepareTtrpgBrief(made.scope, draft.revision);
-  const prepared = await readTtrpgDraft(made.scope);
-  expect(prepared.productionId).toBe(id);
-  expect(prepared.preparedRevision).toBe(prepared.revision);
-  expect(await db.productBuilds.count()).toBe(0);
-  const brief = await db.productProductionBriefs
-    .where("productionId")
-    .equals(id)
-    .first();
-  expect(JSON.parse(brief!.briefJson).ttrpg.campaign.coreConflict).toBe(
-    "无法投递的信",
-  );
-  const changed = await saveTtrpgDraft(
-    made.scope,
-    prepared.revision,
-    { ...settings, openingSituation: "新的开场" },
-    "邮局调查",
-  );
-  expect(changed.preparedRevision).toBeNull();
-  expect(await prepareTtrpgBrief(made.scope, changed.revision)).toBe(id);
-  expect(await db.productBuilds.count()).toBe(0);
-});
+  const oldUrl = location.href;
+  history.replaceState(null, "", "/?i18nPreview=1");
+  await changeLanguage("en");
+  try {
+    const settings = defaultTtrpgSettings("en");
+    settings.wizard.confirmAll = true;
+    settings.wizard.coreConflict = "无法投递的信";
+    settings.openingSituation = "在旧邮局找出寄信人";
+    settings.wizard.maximumGeneratedAssets = 0;
+    for (const key of [
+      "sceneImages",
+      "characterPortraits",
+      "characterExpressions",
+      "itemIcons",
+      "handouts",
+      "maps",
+      "tokens",
+    ] as const)
+      settings.wizard[key] = false;
+    const made = await createTtrpgDraft("邮局调查", settings);
+    await expect(prepareTtrpgBrief(made.scope, 0, undefined, "en")).rejects.toThrow("世界引擎");
+    const world = await createMistHarborWorld();
+    const draft = await selectTtrpgWorld(made.scope, 0, world.worldReleaseId);
+    const id = await prepareTtrpgBrief(made.scope, draft.revision, undefined, "en");
+    const prepared = await readTtrpgDraft(made.scope);
+    expect(prepared.productionId).toBe(id);
+    expect(prepared.preparedRevision).toBe(prepared.revision);
+    expect(await db.productBuilds.count()).toBe(0);
+    const brief = await db.productProductionBriefs
+      .where("productionId")
+      .equals(id)
+      .first();
+    const native = JSON.parse(brief!.briefJson);
+    expect(native.ttrpg.naturalLanguageInstruction).toBe(getProjectCopy().text("/source_d7e03be57b8782e2e0714476", { p0: settings.openingSituation }));
+    expect(native.intent.playerRole).toBe(getProjectCopy().text("/source_f866bb15e740dbc0cf6547e4"));
+    expect(native.ttrpg.campaign.background).toBe(getProjectCopy().text("/source_80c8f72fb7c3419a855bec51"));
+    expect(JSON.parse(brief!.briefJson).ttrpg.campaign.coreConflict).toBe(
+      "无法投递的信",
+    );
+    const changed = await saveTtrpgDraft(
+      made.scope,
+      prepared.revision,
+      { ...settings, openingSituation: "新的开场" },
+      "邮局调查",
+    );
+    expect(changed.preparedRevision).toBeNull();
+    expect(await prepareTtrpgBrief(made.scope, changed.revision, undefined, "en")).toBe(id);
+    expect(await db.productBuilds.count()).toBe(0);
+  } finally {
+    await changeLanguage("zh-CN");
+    history.replaceState(null, "", oldUrl);
+  }
+}, 20000);
 it("rejects a tampered world while preserving the prior choice", async () => {
   const made = await createTtrpgDraft("反例");
   const world = await createMistHarborWorld();

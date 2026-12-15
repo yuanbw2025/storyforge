@@ -1,0 +1,607 @@
+{
+  "schema": "storyforge.i18n.public-document-media.v1",
+  "locales": [
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "captureProof": {
+    "path": "tests/fixtures/i18n/public-media-20261212.json",
+    "sha256": "70fe39ec803dc3d940da97ce84a5ece14a7eceb71e939ee7a72cee4d803537a0"
+  },
+  "assets": [
+    {
+      "id": "home-current",
+      "sources": [
+        {
+          "path": "docs/assets/readme/home-current.png",
+          "sha256": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3"
+        },
+        {
+          "path": "website-docs/public/assets/current/home-current.png",
+          "sha256": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/assets/current/en/home-current.png",
+          "sha256": "ef003c936c5f291d50b7808958b5174b41f0de688a3e760bed1b22592063768c"
+        },
+        "fr": {
+          "path": "website-docs/public/assets/current/fr/home-current.png",
+          "sha256": "c3a6220cd6d8663241ba383cf0f4515cc23e1b5a3987aa5ec7fa4b19b593a218"
+        },
+        "de": {
+          "path": "website-docs/public/assets/current/de/home-current.png",
+          "sha256": "992b784a668d7986c1e8c293456f427df543fb2cdaaa811d8849aed1e41209d0"
+        },
+        "it": {
+          "path": "website-docs/public/assets/current/it/home-current.png",
+          "sha256": "40eb6f0644ba5d3d14fb40e7cf774597171c1854736d4b36848a83d37cb42185"
+        },
+        "es": {
+          "path": "website-docs/public/assets/current/es/home-current.png",
+          "sha256": "b539829faf6904e0721c52c871a0162ddf895e7d5be5fa62d3c5e98df7eccc40"
+        }
+      }
+    },
+    {
+      "id": "longform-create-current",
+      "sources": [
+        {
+          "path": "docs/assets/readme/longform-create-current.png",
+          "sha256": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1"
+        },
+        {
+          "path": "website-docs/public/assets/current/longform-create-current.png",
+          "sha256": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/assets/current/en/longform-create-current.png",
+          "sha256": "0eaec551f62ffc294f9c1cb9e432b80130050954302534598ccaeac596578302"
+        },
+        "fr": {
+          "path": "website-docs/public/assets/current/fr/longform-create-current.png",
+          "sha256": "a78257797552ea60eeb79e6811df86ae73f3cb21ea14d62fea74f0ca5d7e258c"
+        },
+        "de": {
+          "path": "website-docs/public/assets/current/de/longform-create-current.png",
+          "sha256": "100f5cb3a838af236de3327345bca0984951c15a6b01bcf868c4eaf89e040ffe"
+        },
+        "it": {
+          "path": "website-docs/public/assets/current/it/longform-create-current.png",
+          "sha256": "33ea6e86a8281d1edbb9e2b4c7fc3fbcee0ddd194f0f111c40830e5f2b61fad5"
+        },
+        "es": {
+          "path": "website-docs/public/assets/current/es/longform-create-current.png",
+          "sha256": "7105bd53c5fdfa0142911c5008c54b75c1a28aa96922bbb3dde43648e6711ae3"
+        }
+      }
+    },
+    {
+      "id": "longform-outline-current",
+      "sources": [
+        {
+          "path": "docs/assets/readme/longform-outline-current.png",
+          "sha256": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2"
+        },
+        {
+          "path": "website-docs/public/assets/current/longform-outline-current.png",
+          "sha256": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/assets/current/en/longform-outline-current.png",
+          "sha256": "9df394b1c66ab7c95d8db0cabd323929838a1bbc4fa6f4df1624d642f5665fa3"
+        },
+        "fr": {
+          "path": "website-docs/public/assets/current/fr/longform-outline-current.png",
+          "sha256": "2e163a42d972959df397b24b6ca98ab2345aac15926626bd59ef2082ad6053ca"
+        },
+        "de": {
+          "path": "website-docs/public/assets/current/de/longform-outline-current.png",
+          "sha256": "2d837cc248829f768cf1f9a9c6f4d87a4e62ac7c3e57f1802b8acc37bb7cf427"
+        },
+        "it": {
+          "path": "website-docs/public/assets/current/it/longform-outline-current.png",
+          "sha256": "ee64c023fcad9d2dcc0c0a78ee441235b705a1241bbf237ced9d24f5ed326ecb"
+        },
+        "es": {
+          "path": "website-docs/public/assets/current/es/longform-outline-current.png",
+          "sha256": "a73a3ff5a42306bc78b4f0aaecf79aae6bc46462e3b2cf5187e51e28d0176e9a"
+        }
+      }
+    },
+    {
+      "id": "data-current",
+      "sources": [
+        {
+          "path": "docs/assets/readme/data-current.png",
+          "sha256": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc"
+        },
+        {
+          "path": "website-docs/public/assets/current/data-current.png",
+          "sha256": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/assets/current/en/data-current.png",
+          "sha256": "45b0b50b8bf05703494c55c44b23dfc762df3273322d595106262b13c3dd0a9b"
+        },
+        "fr": {
+          "path": "website-docs/public/assets/current/fr/data-current.png",
+          "sha256": "42475dc9704b3587efc3104acbf27054a1d52eec34a8f66b237473c727072aef"
+        },
+        "de": {
+          "path": "website-docs/public/assets/current/de/data-current.png",
+          "sha256": "7aadc1ef85b6d97d745ada3cb34e85038cba21d82190e473800d207077c008cc"
+        },
+        "it": {
+          "path": "website-docs/public/assets/current/it/data-current.png",
+          "sha256": "2b5dce2c7700f3f48ce0d5747c6ca234bb80f63d281fd2e284449695ccc52f6f"
+        },
+        "es": {
+          "path": "website-docs/public/assets/current/es/data-current.png",
+          "sha256": "fb09f5eaddbd3ac94404e147321479149405d187f0268dca39aefcb0d66c00a0"
+        }
+      }
+    },
+    {
+      "id": "ttrpg-current",
+      "sources": [
+        {
+          "path": "docs/assets/readme/ttrpg-current.png",
+          "sha256": "6a19b17d88704f5cd869614b291a20d62006e65208606289a80445f5736e7b8e"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/assets/current/en/ttrpg-current.png",
+          "sha256": "6807ad6fb7f84085c192f14425d5122f6047dbc57958a381c7d93ff84088d3cb"
+        },
+        "fr": {
+          "path": "website-docs/public/assets/current/fr/ttrpg-current.png",
+          "sha256": "9c15d95bfa2534e2b51af15899d4b145aa5ed4cff47e29076bb97acb051dc955"
+        },
+        "de": {
+          "path": "website-docs/public/assets/current/de/ttrpg-current.png",
+          "sha256": "790788af0424cea109515ca3ef1e74c4ee41d7abead6b94f128c001c0fa756f5"
+        },
+        "it": {
+          "path": "website-docs/public/assets/current/it/ttrpg-current.png",
+          "sha256": "06fc8cfc18d8c17ac03f888209f75658ab6c9fb885a8b85c440726245da8b850"
+        },
+        "es": {
+          "path": "website-docs/public/assets/current/es/ttrpg-current.png",
+          "sha256": "e99e524d75aa49affb235fcbfb127b3b1fdf452b25fab17e434a6de4df69228f"
+        }
+      }
+    },
+    {
+      "id": "openworld-source",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/openworld-source.webp",
+          "sha256": "490a70f4c643e9967e1271448ef114ea3d62bd089c91b5ad5412dc683216114a"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
+        "sha256": "dc28306d400acc007d52f2c1312ab0e98556b1ed437008e29e4fc80e98232a5c"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/openworld-source.png",
+          "sha256": "072b7e841bac892729b62d994c8a15bf71ac19a8181fd14e58ce308475f03c72"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/openworld-source.png",
+          "sha256": "31e7a3143d7cdb72487a57711e76491b243ffb89b2867673952f48138bc9f45e"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/openworld-source.png",
+          "sha256": "2e0b2dcd71f8427eca8fafd66f3064dcad8d1fdbc3491c3932979f0dfff26712"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/openworld-source.png",
+          "sha256": "9d0e9a4778680f12aca32842f6ced780bf49f668be155e8abfab811594d93ca9"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/openworld-source.png",
+          "sha256": "0f659489a0c2c9901e35f794a20b3d943794212a6f81e10ae24515535db017a8"
+        }
+      }
+    },
+    {
+      "id": "openworld-brief",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/openworld-brief.webp",
+          "sha256": "70c5159f01af75d8b98a43bb812c65a3b5d144d24d74b14cce3cf59436057bbe"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
+        "sha256": "dc28306d400acc007d52f2c1312ab0e98556b1ed437008e29e4fc80e98232a5c"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/openworld-brief.png",
+          "sha256": "66d4728acf1f531314b35965bdab184556f33af3306eda4fde3ebf9a908235cf"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/openworld-brief.png",
+          "sha256": "24dab8f01c4b45ff197ea8617fab0c1845861a8b56c84719052215421d6574e6"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/openworld-brief.png",
+          "sha256": "62db6ac6cebe99c35296ea9095146d93d05d1dfa898e3ca42e0d568ccaf352fe"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/openworld-brief.png",
+          "sha256": "b09548a23bdd7710e83667801400232218256ae3844022d8352adc43d6c2c489"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/openworld-brief.png",
+          "sha256": "8cca2de8e55f6f85a599cc4dfd40fca17edc9bf8ca2e0db0d5c055a86d4ead95"
+        }
+      }
+    },
+    {
+      "id": "openworld-scale",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/openworld-scale.webp",
+          "sha256": "6faad5f493564fc6148998179f1d435ba90dce1806d43a518532f1428272da7b"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
+        "sha256": "dc28306d400acc007d52f2c1312ab0e98556b1ed437008e29e4fc80e98232a5c"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/openworld-scale.png",
+          "sha256": "fbe217aea16eb89a5d32d9e54c32f13685b691e7510901694b56d9451f913bbe"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/openworld-scale.png",
+          "sha256": "43723df9c5e5c66ec5d1f47f52e9c7a599ba4f82b07a401d9eaff7e21c5994b6"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/openworld-scale.png",
+          "sha256": "3bbeb261b51e7f92775d80a55718425dd86a1c5e94630e4bd4d346a6d18790b7"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/openworld-scale.png",
+          "sha256": "5bb1d714499137de32e96d0971da22dc77ed2cdc021ba0e682ceb476a23d0876"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/openworld-scale.png",
+          "sha256": "24c8546c2c794e5ba8ecb5e95ed21c5b61383c6f949abdc5fba500f43f90e78e"
+        }
+      }
+    },
+    {
+      "id": "openworld-confirmation",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/openworld-confirmation.webp",
+          "sha256": "a223d3d20cc9822662c1a36a7e505bade38db330b6047427b1fcb1198d415596"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
+        "sha256": "dc28306d400acc007d52f2c1312ab0e98556b1ed437008e29e4fc80e98232a5c"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/openworld-confirmation.png",
+          "sha256": "d4eef32bf0df50c97ea5318919d96b4bc6ddb3b193d6648c8cdea6177757a4ad"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/openworld-confirmation.png",
+          "sha256": "ae4b683e034097dcab7ea127a066b0a2359c6a38f51b84f23edb76e6a77ac616"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/openworld-confirmation.png",
+          "sha256": "1bc27c3c8de962487cc7c2e0a2b3704dc8c1c1ed79f7aaf34cc580937bb6ae7e"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/openworld-confirmation.png",
+          "sha256": "2079f8669033ab3a2e914a6d5c922e37d6ce2e7069286ae406b08caba4e462df"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/openworld-confirmation.png",
+          "sha256": "76edf3537a8bd04361ee1500e383a8d81fd4e732555ae20b790d38df022f3b88"
+        }
+      }
+    },
+    {
+      "id": "openworld-model-budget",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/openworld-model-budget.webp",
+          "sha256": "e46dd9787a97dfc7d48a115439afc33c55f5bb4c437469f43ea677cb124c118c"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
+        "sha256": "dc28306d400acc007d52f2c1312ab0e98556b1ed437008e29e4fc80e98232a5c"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/openworld-model-budget.png",
+          "sha256": "2904b3f45bc4c62ad040e68bb80ea7776616a5e2400a4e9b58d3a1dfbde600b8"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/openworld-model-budget.png",
+          "sha256": "0510f4e9fa34e646e1f121c7ae519db6e307f3ac2b27123076a0c0b45876ce86"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/openworld-model-budget.png",
+          "sha256": "0b6900272d4f329c9e0e71214c11b18a2c0426625a3c9bf8f81294b91ce1458d"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/openworld-model-budget.png",
+          "sha256": "f43613becbb1e642c382c4d3b02364503519a30c6175e0738f5c5b178dc5b6f2"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/openworld-model-budget.png",
+          "sha256": "3e2c575b07b88599709582d13ff7571775fbd4e88db9d10f57f456ceeac25d29"
+        }
+      }
+    },
+    {
+      "id": "ttrpg-library",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/ttrpg-library.webp",
+          "sha256": "7e569a4e0d30d43cb8c605d0282b8909f97bddf94fa56621a33100637b4a6ca9"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+        "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-library.png",
+          "sha256": "d8f2bd40f2f36f4b76336c708852181d14d8147b18ec4484366ad7bd51fe7dd9"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-library.png",
+          "sha256": "139993ea9486ba003d554f160a7b368b2e061181c89d7cf38e363ecc7e1919a6"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-library.png",
+          "sha256": "bc30a7f52209b5918a70e355f01dfb40eaf28f09c6e215aef240a73ee9986dc6"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-library.png",
+          "sha256": "bae10ae1089431803228d53b9af6179a6671abfc69f80b167c92592a3330e54c"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-library.png",
+          "sha256": "2e81712016b179f050c368f0f1db42727af0a8558aa09d2fdf6b6f2d148a292d"
+        }
+      }
+    },
+    {
+      "id": "ttrpg-world-selection",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/ttrpg-world-selection.webp",
+          "sha256": "fb77535f6bdc27d26f496ce8befcc739b69a8c2c76ddf168c526e976f6739900"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+        "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-world-selection.png",
+          "sha256": "bff3179393c610f426ba21e3fbe6d2e48e7241b4ea916a13aa2357fb8e1d563a"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-world-selection.png",
+          "sha256": "8657dfa51f9dc5e459dc5e476d20707de839f02285bcecd011fe898fe696c50d"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-world-selection.png",
+          "sha256": "03c6d78baa95154d11cec149235c6e8898358b8cbfa76a9ba9567ae6a857d937"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-world-selection.png",
+          "sha256": "8b695a4495df636de7b8a73c35769dc30f4de7548172fa705827958d13017fc9"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-world-selection.png",
+          "sha256": "66b61c812a2e63e61c5862c10fca05484405b484a6c09e88a7c0ea898743bd06"
+        }
+      }
+    },
+    {
+      "id": "ttrpg-vision",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/ttrpg-vision.webp",
+          "sha256": "b73c494e5184f459f398bf84a6f092a667615c023e614253f091eb90d2a6c4b2"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+        "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-vision.png",
+          "sha256": "4efe448f5b3c0b6d5db592c7b2f402043fdcb1b57065b60aa108430a91f4337a"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-vision.png",
+          "sha256": "7af13543f308c0a154779d81fead02c03a737713cfdf6365e5a32ce4524db18f"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-vision.png",
+          "sha256": "2a320ce63ae7f8608acdc7ac2671176b62f409a52fab27ba39ee5b509b85537f"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-vision.png",
+          "sha256": "cca56026cc13ecc0855706d5e24d101de3081f9d3839ceba3b83cb9d7e203f42"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-vision.png",
+          "sha256": "1e02098c956e29bc15cd22ee64a00233ee2d98d486ab014a5f44df5fc58f168d"
+        }
+      }
+    },
+    {
+      "id": "ttrpg-rules",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/ttrpg-rules.webp",
+          "sha256": "f65acb3d7031788c87c62dcb6dd474190d6739a26faba4603d8567aba3dfd24f"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+        "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-rules.png",
+          "sha256": "397061eb4082567f5606a5b83f7058303ebdb97a37c64c0cde4ed73951f3e525"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-rules.png",
+          "sha256": "7ae65998b9fa6044ed25964d5253c706b61a0d7c8f3bae40e5a4c12998e83bc4"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-rules.png",
+          "sha256": "c17b7281ff5ab6f8237f9f52ebc1c47f68b7baa03b1a186bd3d1fcb6aa9bfeb4"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-rules.png",
+          "sha256": "ab20324ea740de80e59216e6f160fb5a28cf9c1517fdfdec58edc4a94911605c"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-rules.png",
+          "sha256": "0c680e7a6eec4e4313d70eaa532ecfe5dd8f88b71d87b7d68aa3f1a841516db9"
+        }
+      }
+    },
+    {
+      "id": "ttrpg-seats",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/ttrpg-seats.webp",
+          "sha256": "aaae939f29ce9b257927180f428d1ab5b2f32b74368ad861400c4d035a111fe0"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+        "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-seats.png",
+          "sha256": "bcdaca4cc6078da474819ba3ce6b05db019ffb444cce0c3c363b02111710e578"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-seats.png",
+          "sha256": "580083824b43c0712ab657285e1ba6ead2f6f81f2a48f3bf38c932ad8d043337"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-seats.png",
+          "sha256": "71d550585e59272546d3f2e8a996a7de1a6f1d2b4e91ca77efd3873c4fcc7ca6"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-seats.png",
+          "sha256": "5aeff30f550f9caa124192b2d92efde26959821aaacfe322fb7e81fcb382a023"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-seats.png",
+          "sha256": "c5fa612e637123ebd4c32b414cfd1e385f2e75aac08410f251759c0907fc0514"
+        }
+      }
+    },
+    {
+      "id": "ttrpg-plan-confirmation",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/ttrpg-plan-confirmation.webp",
+          "sha256": "84593956faf18e88ea62e4f0b9aea0dac5d6639c7b684609687ec18a146f4544"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+        "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-plan-confirmation.png",
+          "sha256": "65e596af143c2efe98d0cfd5f4e00c0cce81ea633d19f63f70b31c28d75fa87a"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-plan-confirmation.png",
+          "sha256": "404400726f7b4b60fae20f448dfbb8770fe0e34ad01a5fd70084d1a164ec8eb6"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-plan-confirmation.png",
+          "sha256": "e98a56a137ba39cf519e8fa4d2be69b5360c61590bc2a262af80e514a74ef463"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-plan-confirmation.png",
+          "sha256": "4c22ed329c9166d57b26a1fd72aee01b8eef43687dc84f896da9055a30102502"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-plan-confirmation.png",
+          "sha256": "d450ed9300f885960fe72ae05a34f5bc9fd183c6b920b8c0316925be22e51c08"
+        }
+      }
+    },
+    {
+      "id": "shared-world-release",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/shared-world-release.webp",
+          "sha256": "8b5b02d3980c5f8dd9ff8281e6207d66ce64ae457987d378e9ebe58de35b0e1e"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+        "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/shared-world-release.png",
+          "sha256": "f994836bbaa3f2626a2f2a5d8627e6b941cd5d0010a6170863ce533177f62e07"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/shared-world-release.png",
+          "sha256": "518f9ed7b5ba6757613df62ae7b162dcca8247f9834bfd93a0506cabc0433677"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/shared-world-release.png",
+          "sha256": "5c276ad9ec00466b58cb1b48d7f1558d0ae2b9f6d6fd3e85c2ce85ed7d16de49"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/shared-world-release.png",
+          "sha256": "87127bf9d1ebcfa7fd4be16cef2f24e39d2364f1783c7d9c435b7a65010328c4"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/shared-world-release.png",
+          "sha256": "940ae5a6b229f8b12607c7575199912bf97621babdefc14abdccf7bf1045241b"
+        }
+      }
+    }
+  ]
+}

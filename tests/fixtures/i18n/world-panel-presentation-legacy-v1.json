@@ -1,0 +1,158 @@
+{
+  "sourceBase": "d857f523c3b0179086461b31f1b295d47ed377c4",
+  "sources": [
+    {
+      "path": "src/components/worldview/WorldviewOriginPanel.tsx",
+      "sha256": "c0cde7e938fa5b5a1bc1a78f81ed4e7f39f465a4ad859175764012cbadf6d0ad"
+    },
+    {
+      "path": "src/components/worldview/WorldviewOriginSidebar.tsx",
+      "sha256": "1a3490696d4ebd07cc746feef7db26cf2f33eab5d7f4aee09f4f7878b090f7f5"
+    },
+    {
+      "path": "src/components/worldview/WorldviewNaturalPanel.tsx",
+      "sha256": "892385a63e66cb16518d646a10dd056d6a29047170a8a65a998de9ba58e2ecc5"
+    },
+    {
+      "path": "src/components/worldview/WorldviewHumanityPanel.tsx",
+      "sha256": "4543835484b7dc4d2331c9fee8c64c7bb501892ebe91f162216b20a7d4c42b0c"
+    },
+    {
+      "path": "src/components/codex/CodexSearchBar.tsx",
+      "sha256": "97e700dac6ebc8deedfa04c0f99e42c33cf00427065a54040b43d1fbf96a5bc5"
+    }
+  ],
+  "origin": [
+    {
+      "key": "origin",
+      "label": "世界来源",
+      "icon": "🌌",
+      "desc": "创世神话 / 历史时期 / 文明起源……世界从何而来？"
+    },
+    {
+      "key": "power",
+      "label": "力量体系",
+      "icon": "⚡",
+      "desc": "修真等级 / 社会等级 / 科技层级……力量如何分层、怎么晋升？"
+    },
+    {
+      "key": "divine",
+      "label": "神明与信仰",
+      "icon": "🌟",
+      "desc": "是否存在神明或宗教？神明 / 信仰的层级、名号、规则与限制。"
+    }
+  ],
+  "natural": [
+    {
+      "key": "worldStructure",
+      "emoji": "🌐",
+      "label": "世界结构",
+      "desc": "世界的物理层级——星球 / 大陆 / 行政区划 / 平行空间等"
+    },
+    {
+      "key": "worldDimensions",
+      "emoji": "📐",
+      "label": "疆域尺寸",
+      "desc": "世界整体大小、核心区域的疆域范围"
+    },
+    {
+      "key": "continentLayout",
+      "emoji": "🗺",
+      "label": "地貌分布",
+      "desc": "主要大陆 / 山脉 / 平原 / 盆地的分布与地形特征"
+    },
+    {
+      "key": "mountainsRivers",
+      "emoji": "⛰",
+      "label": "山川水系",
+      "desc": "重要山脉、河流、湖泊、运河与水路"
+    },
+    {
+      "key": "climateByRegion",
+      "emoji": "🌦",
+      "label": "气候环境",
+      "desc": "不同区域的气候类型、季节特征与自然灾害"
+    }
+  ],
+  "humanity": [
+    {
+      "key": "races",
+      "field": "races",
+      "emoji": "🧬",
+      "label": "种族与民族",
+      "description": "不同种族 / 民族的特征、能力、历史与关系"
+    },
+    {
+      "key": "factions",
+      "field": "factionLayout",
+      "emoji": "⚔",
+      "label": "势力分布",
+      "description": "主要势力（门派 / 朝廷 / 商会 / 党派……）的格局和敌友关系"
+    },
+    {
+      "key": "cities",
+      "field": "regionDimensions",
+      "emoji": "🏰",
+      "label": "城池重镇",
+      "description": "核心城市、军事重镇、商业都会的分布与格局"
+    },
+    {
+      "key": "politics",
+      "field": "politicsOverview",
+      "emoji": "🏛",
+      "label": "政治制度",
+      "description": "政体、官制、法律、军事、外交、权力主体与阶层结构"
+    },
+    {
+      "key": "economy",
+      "field": "economyOverview",
+      "emoji": "💰",
+      "label": "经济制度",
+      "description": "货币、税赋、贸易、产业、资源分配与主要经济参与者"
+    },
+    {
+      "key": "culture",
+      "field": "cultureOverview",
+      "emoji": "🎭",
+      "label": "文化制度",
+      "description": "语言、宗教、教育、礼仪、节庆、艺术、习俗与禁忌"
+    },
+    {
+      "key": "conflicts",
+      "field": "internalConflicts",
+      "emoji": "🔥",
+      "label": "矛盾冲突",
+      "description": "社会内在矛盾 / 阶级冲突 / 个体与集体冲突 / 与外部世界的张力"
+    },
+    {
+      "key": "items",
+      "field": "itemDesign",
+      "emoji": "🗡",
+      "label": "道具与器物",
+      "description": "武器 / 法器 / 工具 / 科技装备……物品的来源、品级、规则",
+      "hint": "这里写物品体系概述；具体道具在下方「📚 道具与器物 · 具体词条」逐条管理，主角实际获得与消耗的物品由创作区「🎒 物品栏」追踪。"
+    }
+  ],
+  "resources": [
+    {
+      "key": "rareCreatures",
+      "label": "🦅 珍禽异兽 / 牲畜",
+      "placeholder": "例：玄龟 / 火凤 / 战马 / 耕牛 ..."
+    },
+    {
+      "key": "herbs",
+      "label": "🌿 灵药 / 粮食作物",
+      "placeholder": "例：千年雪莲 / 灵参 / 稻麦 ..."
+    },
+    {
+      "key": "minerals",
+      "label": "💎 矿石 / 金属",
+      "placeholder": "例：玄铁 / 灵石 / 盐铁矿 ..."
+    },
+    {
+      "key": "others",
+      "label": "✨ 其他特产",
+      "placeholder": "例：神木 / 蜀锦 / 茶叶 ..."
+    }
+  ]
+}

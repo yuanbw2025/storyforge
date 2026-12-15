@@ -1,4 +1,6 @@
 import { isInspirationPreparationMode } from './preparation'
+import type { LangCode } from '../../i18n/catalog'
+import { registeredContextTranslator } from '../../i18n/registered-context'
 import type {
   InspirationFragment,
   InspirationResultMode,
@@ -170,19 +172,21 @@ export function latestInspirationVersion(
 }
 
 export function buildInspirationFusionInput(input: {
+  locale?: LangCode
   fragments: InspirationFragment[]
   selectedIds: ReadonlySet<string>
   previousVersion?: InspirationVersion | null
   completeInput?: boolean
   comparisonVersion?: InspirationVersion | null
 }): string {
+  const t = registeredContextTranslator(input.locale ?? 'zh-CN')
   const selected = input.fragments
     .filter(fragment => input.selectedIds.has(fragment.id))
     .sort((a, b) => a.createdAt - b.createdAt)
 
-  const parts: string[] = ['【本次参与融合的灵感碎片】']
+  const parts: string[] = [t('inspirationFusionHeader')]
   for (const [index, fragment] of selected.entries()) {
-    const label = fragment.label || `碎片 ${index + 1}`
+    const label = fragment.label || t('inspirationFragmentLabel', { index: index + 1 })
     const block = `\n[I-${index + 1}｜${fragment.sourceKind}｜${label}]\n${fragment.text}`
     parts.push(block)
   }
@@ -191,12 +195,12 @@ export function buildInspirationFusionInput(input: {
   if (input.previousVersion) {
     const previous = input.previousVersion.resultJson
     parts.push(
-      input.completeInput ? '\n【上一版已确认准备材料（不等于正式世界/人物事实）】' : '\n【上一版已确认框架】',
+      t(input.completeInput ? 'inspirationPreviousPreparation' : 'inspirationPreviousFramework'),
       previous,
-      '\n【增量融合要求】保留未被新碎片否定的有效内容；明确吸收新增内容并解决冲突。不要简单覆盖，也不要重复堆砌。输出仍须严格遵守原 JSON 结构。',
+      t('inspirationIncrementalInstruction'),
     )
   }
-  if (input.comparisonVersion) parts.push(`\n【最近已确认的方向比较·版本${input.comparisonVersion.id}】以下仍是备选方向，只能采用作者本轮明确选择的方向，不自动全部混合：`, input.comparisonVersion.resultJson)
+  if (input.comparisonVersion) parts.push(t('inspirationComparisonHeader', { id: input.comparisonVersion.id }), input.comparisonVersion.resultJson)
   return parts.join('\n')
 }
 

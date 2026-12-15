@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
 import type { NarrativeRecordV1, TypedValueV1 } from '../types/narrative-ir'
 import type { NarrativeTimeV1 } from '../types/narrative-time'
@@ -27,19 +29,19 @@ const lexical = (text: string) => text.replace(/[A-Z]/g, char => char.toLowerCas
 const predicateLabel = (key: string) => WORLD_SEMANTIC_REGISTRY_V4.predicates.find(predicate => predicate.key === key)?.label ?? '属性'
 
 function assertGrant(query: WorldQueryV1, grant: WorldQueryGrantV1, reference: WorldReferenceV2): void {
-  if (grant.purpose === 'product-preparation' && query.evidenceDepth !== 'metadata') worldQueryFailV1('depth', '产品定向目录不能作为正式生产原文授权')
+  if (grant.purpose === 'product-preparation' && query.evidenceDepth !== 'metadata') worldQueryFailV1('depth', new SfForwardedCopy("/source_b1d042d12410392662adf3ff",'产品定向目录不能作为正式生产原文授权'))
   if (query.worldReference.referenceHash !== reference.referenceHash || query.worldReference.releaseHash !== reference.releaseHash
     || grant.releaseReferenceHash !== reference.referenceHash || query.sourcePlanHash !== grant.sourcePlanHash
     || !grant.views.includes(query.view) || !same(query.perspective, grant.perspective)
     || query.branch.kind === 'canon' && query.branch.key !== grant.branchKey) {
-    worldQueryFailV1('access-unavailable', '请求的版本、视角或用途不可用')
+    worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_f35f689ec29d3260ca078448",'请求的版本、视角或用途不可用'))
   }
   const portable = ({ localReleaseRecordId: _locator, ...body }: WorldQueryV1['worldReference']) => body
-  if (!same(portable(query.worldReference), portable(reference))) worldQueryFailV1('reference', '冻结来源身份不一致')
+  if (!same(portable(query.worldReference), portable(reference))) worldQueryFailV1('reference', new SfForwardedCopy("/source_43fd1c4755cc516af3a373c8",'冻结来源身份不一致'))
   if (query.budget.maxRecords > grant.maxRecords
-    || query.budget.maxEvidenceBytes > grant.maxEvidenceBytes) worldQueryFailV1('budget', '查询超过冻结读取授权预算')
+    || query.budget.maxEvidenceBytes > grant.maxEvidenceBytes) worldQueryFailV1('budget', new SfForwardedCopy("/source_197f0e1fa1fc10e9b0451bf7",'查询超过冻结读取授权预算'))
   if (query.time?.axis === 'disclosed' && grant.perspective.kind !== 'author'
-    && !grant.audienceKeys.includes(query.time.audienceKey!)) worldQueryFailV1('access-unavailable', '请求的版本、视角或用途不可用')
+    && !grant.audienceKeys.includes(query.time.audienceKey!)) worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_f35f689ec29d3260ca078448",'请求的版本、视角或用途不可用'))
 }
 
 function decodeCursor(value: string | null, queryHash: string, viewFingerprint: string): number {
@@ -48,9 +50,9 @@ function decodeCursor(value: string | null, queryHash: string, viewFingerprint: 
     const cursor = JSON.parse(decodeURIComponent(value)) as QueryCursorV1
     if (Object.keys(cursor).sort().join(',') !== 'offset,queryHash,sortVersion,version,viewFingerprint'
       || cursor.version !== 1 || !Number.isSafeInteger(cursor.offset) || cursor.offset < 0
-      || cursor.queryHash !== queryHash || cursor.viewFingerprint !== viewFingerprint || cursor.sortVersion !== WORLD_QUERY_SORT_VERSION_V1) throw Error('cursor')
+      || cursor.queryHash !== queryHash || cursor.viewFingerprint !== viewFingerprint || cursor.sortVersion !== WORLD_QUERY_SORT_VERSION_V1) throw new SfProjectCopyError("/source_46a4eebd20d881ecfc0ecb54", 'cursor')
     return cursor.offset
-  } catch { return worldQueryFailV1('cursor', '查询游标与版本、条件、授权或预算不一致') }
+  } catch { return worldQueryFailV1('cursor', new SfForwardedCopy("/source_479f08ee2748bad993b48a62",'查询游标与版本、条件、授权或预算不一致')) }
 }
 
 function recordLabel(record: NarrativeRecordV1, atom: NonNullable<WorldQueryItemV1['atom']>, records: Map<string, NarrativeRecordV1>): string {
@@ -90,9 +92,9 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
   const knowledgeProjectionVersion = reference.manifestIdentity.compilerVersion === 'narrative-domain-v2' ? 2 : 1
   const authorSourceTitles = new Map(input.authorSourceTitles)
   if (index.indexHash !== reference.indexIdentity.indexHash || index.inputRootHash !== reference.indexIdentity.inputRootHash
-    || index.recipeVersion !== reference.indexIdentity.recipeVersion) worldQueryFailV1('index', '查询索引与冻结引用不一致')
+    || index.recipeVersion !== reference.indexIdentity.recipeVersion) worldQueryFailV1('index', new SfForwardedCopy("/source_ea4fd90183fc11d6855d8de5",'查询索引与冻结引用不一致'))
   const byId = new Map(projection.bundle.records.map(record => [record.semanticId, record]))
-  const records = index.indexes.recordKeys.map(key => byId.get(key) ?? worldQueryFailV1('index', '查询索引未闭合'))
+  const records = index.indexes.recordKeys.map(key => byId.get(key) ?? worldQueryFailV1('index', new SfForwardedCopy("/source_032adfc585bfd6c3a3666dd4",'查询索引未闭合')))
   const positions = new Map(records.map((record, position) => [record.semanticId, position]))
   const evidence = new Map(projection.bundle.evidence.map(span => [span.evidenceId, span]))
   const sourceKey = (source: { sourceResourceKey: string; fieldPointer: string; sourceRevision: string }) =>
@@ -154,16 +156,16 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
     if (grant.perspective.kind === 'character') {
       const holder = positions.get(grant.perspective.characterKey), record = holder === undefined ? undefined : records[holder]
       if (holder === undefined || !visible.has(holder) || record?.kind !== 'entity' || record.payload.entityType !== 'character') {
-        worldQueryFailV1('access-unavailable', '请求的角色视角不可用')
+        worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_e81dcbcfaf295f9acd7e7b65",'请求的角色视角不可用'))
       }
     }
     if (exactReadSemanticId !== undefined && (!positions.has(exactReadSemanticId) || !visible.has(positions.get(exactReadSemanticId)!))) {
-      worldQueryFailV1('access-unavailable', '请求的资源身份不可用')
+      worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_6520089d545c6394904aa0e3",'请求的资源身份不可用'))
     }
     const resolveFacet = (keys: string[], kind: 'entity' | 'thread') => keys.map(key => {
       const position = positions.get(key)
       if (position === undefined || !visible.has(position) || (kind === 'entity' ? records[position].kind !== 'entity' : !threads.has(position))) {
-        worldQueryFailV1('access-unavailable', '请求的资源身份不可用')
+        worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_6520089d545c6394904aa0e3",'请求的资源身份不可用'))
       }
       return position
     })
@@ -176,11 +178,11 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
     for (const position of visible) for (const id of recordProofs.get(position)!) {
       if (spanText.has(id)) continue
       const span = evidence.get(id)
-      if (!span) worldQueryFailV1('evidence', '冻结证据不完整')
+      if (!span) worldQueryFailV1('evidence', new SfForwardedCopy("/source_71324a2fee826328b6d07700",'冻结证据不完整'))
       const touched = (chunks.get(sourceKey(span)) ?? []).filter(chunk => chunk.start < span.end && chunk.end > span.start)
       if (!touched.length || touched.some(chunk => !permittedChunks.has(chunk))) continue
       const source = sources.get(sourceKey(span))
-      if (!source || span.end > source.length) worldQueryFailV1('evidence', '冻结证据范围无效')
+      if (!source || span.end > source.length) worldQueryFailV1('evidence', new SfForwardedCopy("/source_af5636335ef4a27e3bad1eb7",'冻结证据范围无效'))
       spanText.set(id, new TextDecoder('utf-8', { fatal: true }).decode(source.slice(span.start, span.end)))
     }
     const text = query.text === null ? null : lexical(query.text)
@@ -258,7 +260,7 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
     const candidates = [...expanded].sort((a, b) => {
       return titleScores.get(b)! - titleScores.get(a)! || compareUnicodeCodePointsV1(records[a].semanticId, records[b].semanticId)
     })
-    if (offset > candidates.length) worldQueryFailV1('cursor', '查询游标超出可读取集合')
+    if (offset > candidates.length) worldQueryFailV1('cursor', new SfForwardedCopy("/source_fb0f84b2472225159a4aae3b",'查询游标超出可读取集合'))
     let nextOffset = offset
     for (let at = offset; at < candidates.length; at++) {
       const position = candidates[at], record = records[position], closure = new Set<number>([position]), pending = [position]

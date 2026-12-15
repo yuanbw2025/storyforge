@@ -1,0 +1,635 @@
+{
+  "sourceBase": "b672afd6b750205e061395ae3e3502a9408fe94c",
+  "source": "src/lib/agent/harness-evidence.ts",
+  "sha256": "7e8cf5b1a5e2258a1a53cd23d2a7bd1171a7c5d5a16107595049007f472807b0",
+  "cases": [
+    {
+      "name": "empty",
+      "input": {},
+      "result": {
+        "version": 1,
+        "runId": null,
+        "candidateEventId": null,
+        "stages": [
+          {
+            "id": "author-edits-saved",
+            "label": "作者编辑已保存",
+            "status": "unavailable",
+            "detail": "旧候选没有保存屏障证据"
+          },
+          {
+            "id": "context-frozen",
+            "label": "上下文已冻结",
+            "status": "unavailable",
+            "detail": "旧候选没有 Context Manifest"
+          },
+          {
+            "id": "candidate-persisted",
+            "label": "候选已持久化",
+            "status": "unavailable",
+            "detail": "缺少候选事件或候选哈希"
+          },
+          {
+            "id": "adoptable",
+            "label": "候选可采纳",
+            "status": "unavailable",
+            "detail": "缺少完整前置证据"
+          },
+          {
+            "id": "terminal-verified",
+            "label": "终态已验证",
+            "status": "pending",
+            "detail": "采纳后由确定性终态验证器签发回执"
+          }
+        ]
+      }
+    },
+    {
+      "name": "complete",
+      "input": {
+        "runId": 7,
+        "candidateEventId": 11,
+        "contentRevision": {
+          "version": 1,
+          "entries": [],
+          "vectorHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextEvidence": {
+          "profile": "balanced",
+          "included": [
+            "worldview"
+          ],
+          "omitted": [],
+          "trimmed": [],
+          "estimatedInputTokens": 1200,
+          "inputBudgetTokens": 16000
+        }
+      },
+      "result": {
+        "version": 1,
+        "runId": 7,
+        "candidateEventId": 11,
+        "contentRevisionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextEvidence": {
+          "profile": "balanced",
+          "included": [
+            "worldview"
+          ],
+          "omitted": [],
+          "trimmed": [],
+          "estimatedInputTokens": 1200,
+          "inputBudgetTokens": 16000
+        },
+        "stages": [
+          {
+            "id": "author-edits-saved",
+            "label": "作者编辑已保存",
+            "status": "passed",
+            "detail": "内容修订向量已冻结"
+          },
+          {
+            "id": "context-frozen",
+            "label": "上下文已冻结",
+            "status": "passed",
+            "detail": "Context Manifest 已绑定"
+          },
+          {
+            "id": "candidate-persisted",
+            "label": "候选已持久化",
+            "status": "passed",
+            "detail": "候选事件 #11"
+          },
+          {
+            "id": "adoptable",
+            "label": "候选可采纳",
+            "status": "passed",
+            "detail": "等待作者确认"
+          },
+          {
+            "id": "terminal-verified",
+            "label": "终态已验证",
+            "status": "pending",
+            "detail": "采纳后由确定性终态验证器签发回执"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reliability-blocked",
+      "input": {
+        "runId": 7,
+        "candidateEventId": 11,
+        "contentRevision": {
+          "version": 1,
+          "entries": [],
+          "vectorHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextEvidence": {
+          "profile": "balanced",
+          "included": [
+            "worldview"
+          ],
+          "omitted": [],
+          "trimmed": [],
+          "estimatedInputTokens": 1200,
+          "inputBudgetTokens": 16000
+        },
+        "blockedReason": "创作可靠性门禁尚未通过"
+      },
+      "result": {
+        "version": 1,
+        "runId": 7,
+        "candidateEventId": 11,
+        "contentRevisionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextEvidence": {
+          "profile": "balanced",
+          "included": [
+            "worldview"
+          ],
+          "omitted": [],
+          "trimmed": [],
+          "estimatedInputTokens": 1200,
+          "inputBudgetTokens": 16000
+        },
+        "stages": [
+          {
+            "id": "author-edits-saved",
+            "label": "作者编辑已保存",
+            "status": "passed",
+            "detail": "内容修订向量已冻结"
+          },
+          {
+            "id": "context-frozen",
+            "label": "上下文已冻结",
+            "status": "passed",
+            "detail": "Context Manifest 已绑定"
+          },
+          {
+            "id": "candidate-persisted",
+            "label": "候选已持久化",
+            "status": "passed",
+            "detail": "候选事件 #11"
+          },
+          {
+            "id": "adoptable",
+            "label": "候选可采纳",
+            "status": "blocked",
+            "detail": "创作可靠性门禁尚未通过"
+          },
+          {
+            "id": "terminal-verified",
+            "label": "终态已验证",
+            "status": "pending",
+            "detail": "采纳后由确定性终态验证器签发回执"
+          }
+        ]
+      }
+    },
+    {
+      "name": "settled",
+      "input": {
+        "pending": {
+          "version": 1,
+          "runId": 7,
+          "candidateEventId": 11,
+          "contentRevisionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "contextEvidence": {
+            "profile": "balanced",
+            "included": [
+              "worldview"
+            ],
+            "omitted": [],
+            "trimmed": [],
+            "estimatedInputTokens": 1200,
+            "inputBudgetTokens": 16000
+          },
+          "stages": [
+            {
+              "id": "author-edits-saved",
+              "label": "作者编辑已保存",
+              "status": "passed",
+              "detail": "内容修订向量已冻结"
+            },
+            {
+              "id": "context-frozen",
+              "label": "上下文已冻结",
+              "status": "passed",
+              "detail": "Context Manifest 已绑定"
+            },
+            {
+              "id": "candidate-persisted",
+              "label": "候选已持久化",
+              "status": "passed",
+              "detail": "候选事件 #11"
+            },
+            {
+              "id": "adoptable",
+              "label": "候选可采纳",
+              "status": "passed",
+              "detail": "等待作者确认"
+            },
+            {
+              "id": "terminal-verified",
+              "label": "终态已验证",
+              "status": "pending",
+              "detail": "采纳后由确定性终态验证器签发回执"
+            }
+          ]
+        },
+        "adoptionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "terminal": "passed",
+        "terminalDetail": "确定性终验已签发回执",
+        "terminalReceiptHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "result": {
+        "version": 1,
+        "runId": 7,
+        "candidateEventId": 11,
+        "contentRevisionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextEvidence": {
+          "profile": "balanced",
+          "included": [
+            "worldview"
+          ],
+          "omitted": [],
+          "trimmed": [],
+          "estimatedInputTokens": 1200,
+          "inputBudgetTokens": 16000
+        },
+        "stages": [
+          {
+            "id": "author-edits-saved",
+            "label": "作者编辑已保存",
+            "status": "passed",
+            "detail": "内容修订向量已冻结"
+          },
+          {
+            "id": "context-frozen",
+            "label": "上下文已冻结",
+            "status": "passed",
+            "detail": "Context Manifest 已绑定"
+          },
+          {
+            "id": "candidate-persisted",
+            "label": "候选已持久化",
+            "status": "passed",
+            "detail": "候选事件 #11"
+          },
+          {
+            "id": "adoptable",
+            "label": "候选可采纳",
+            "status": "passed",
+            "detail": "作者确认且正式采纳已提交"
+          },
+          {
+            "id": "terminal-verified",
+            "label": "终态已验证",
+            "status": "passed",
+            "detail": "确定性终验已签发回执"
+          }
+        ],
+        "adoptionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "terminalReceiptHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "waiting",
+      "input": {
+        "pending": {
+          "version": 1,
+          "runId": 7,
+          "candidateEventId": 11,
+          "contentRevisionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "contextEvidence": {
+            "profile": "balanced",
+            "included": [
+              "worldview"
+            ],
+            "omitted": [],
+            "trimmed": [],
+            "estimatedInputTokens": 1200,
+            "inputBudgetTokens": 16000
+          },
+          "stages": [
+            {
+              "id": "author-edits-saved",
+              "label": "作者编辑已保存",
+              "status": "passed",
+              "detail": "内容修订向量已冻结"
+            },
+            {
+              "id": "context-frozen",
+              "label": "上下文已冻结",
+              "status": "passed",
+              "detail": "Context Manifest 已绑定"
+            },
+            {
+              "id": "candidate-persisted",
+              "label": "候选已持久化",
+              "status": "passed",
+              "detail": "候选事件 #11"
+            },
+            {
+              "id": "adoptable",
+              "label": "候选可采纳",
+              "status": "passed",
+              "detail": "等待作者确认"
+            },
+            {
+              "id": "terminal-verified",
+              "label": "终态已验证",
+              "status": "pending",
+              "detail": "采纳后由确定性终态验证器签发回执"
+            }
+          ]
+        },
+        "adoptionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "terminal": "pending",
+        "terminalDetail": "等待本轮其余候选完成确认"
+      },
+      "result": {
+        "version": 1,
+        "runId": 7,
+        "candidateEventId": 11,
+        "contentRevisionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextEvidence": {
+          "profile": "balanced",
+          "included": [
+            "worldview"
+          ],
+          "omitted": [],
+          "trimmed": [],
+          "estimatedInputTokens": 1200,
+          "inputBudgetTokens": 16000
+        },
+        "stages": [
+          {
+            "id": "author-edits-saved",
+            "label": "作者编辑已保存",
+            "status": "passed",
+            "detail": "内容修订向量已冻结"
+          },
+          {
+            "id": "context-frozen",
+            "label": "上下文已冻结",
+            "status": "passed",
+            "detail": "Context Manifest 已绑定"
+          },
+          {
+            "id": "candidate-persisted",
+            "label": "候选已持久化",
+            "status": "passed",
+            "detail": "候选事件 #11"
+          },
+          {
+            "id": "adoptable",
+            "label": "候选可采纳",
+            "status": "passed",
+            "detail": "作者确认且正式采纳已提交"
+          },
+          {
+            "id": "terminal-verified",
+            "label": "终态已验证",
+            "status": "pending",
+            "detail": "等待本轮其余候选完成确认"
+          }
+        ],
+        "adoptionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "blocked",
+      "input": {
+        "pending": {
+          "version": 1,
+          "runId": 7,
+          "candidateEventId": 11,
+          "contentRevisionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "contextEvidence": {
+            "profile": "balanced",
+            "included": [
+              "worldview"
+            ],
+            "omitted": [],
+            "trimmed": [],
+            "estimatedInputTokens": 1200,
+            "inputBudgetTokens": 16000
+          },
+          "stages": [
+            {
+              "id": "author-edits-saved",
+              "label": "作者编辑已保存",
+              "status": "passed",
+              "detail": "内容修订向量已冻结"
+            },
+            {
+              "id": "context-frozen",
+              "label": "上下文已冻结",
+              "status": "passed",
+              "detail": "Context Manifest 已绑定"
+            },
+            {
+              "id": "candidate-persisted",
+              "label": "候选已持久化",
+              "status": "passed",
+              "detail": "候选事件 #11"
+            },
+            {
+              "id": "adoptable",
+              "label": "候选可采纳",
+              "status": "passed",
+              "detail": "等待作者确认"
+            },
+            {
+              "id": "terminal-verified",
+              "label": "终态已验证",
+              "status": "pending",
+              "detail": "采纳后由确定性终态验证器签发回执"
+            }
+          ]
+        },
+        "adoptionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "terminal": "blocked",
+        "terminalDetail": "终验阻断：scope-changed、candidate-missing"
+      },
+      "result": {
+        "version": 1,
+        "runId": 7,
+        "candidateEventId": 11,
+        "contentRevisionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextEvidence": {
+          "profile": "balanced",
+          "included": [
+            "worldview"
+          ],
+          "omitted": [],
+          "trimmed": [],
+          "estimatedInputTokens": 1200,
+          "inputBudgetTokens": 16000
+        },
+        "stages": [
+          {
+            "id": "author-edits-saved",
+            "label": "作者编辑已保存",
+            "status": "passed",
+            "detail": "内容修订向量已冻结"
+          },
+          {
+            "id": "context-frozen",
+            "label": "上下文已冻结",
+            "status": "passed",
+            "detail": "Context Manifest 已绑定"
+          },
+          {
+            "id": "candidate-persisted",
+            "label": "候选已持久化",
+            "status": "passed",
+            "detail": "候选事件 #11"
+          },
+          {
+            "id": "adoptable",
+            "label": "候选可采纳",
+            "status": "passed",
+            "detail": "作者确认且正式采纳已提交"
+          },
+          {
+            "id": "terminal-verified",
+            "label": "终态已验证",
+            "status": "blocked",
+            "detail": "终验阻断：scope-changed、candidate-missing"
+          }
+        ],
+        "adoptionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "external-detail",
+      "input": {
+        "pending": {
+          "version": 1,
+          "runId": 7,
+          "candidateEventId": 11,
+          "contentRevisionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "contextEvidence": {
+            "profile": "balanced",
+            "included": [
+              "worldview"
+            ],
+            "omitted": [],
+            "trimmed": [],
+            "estimatedInputTokens": 1200,
+            "inputBudgetTokens": 16000
+          },
+          "stages": [
+            {
+              "id": "author-edits-saved",
+              "label": "作者编辑已保存",
+              "status": "passed",
+              "detail": "内容修订向量已冻结"
+            },
+            {
+              "id": "context-frozen",
+              "label": "上下文已冻结",
+              "status": "passed",
+              "detail": "Context Manifest 已绑定"
+            },
+            {
+              "id": "candidate-persisted",
+              "label": "候选已持久化",
+              "status": "passed",
+              "detail": "候选事件 #11"
+            },
+            {
+              "id": "adoptable",
+              "label": "候选可采纳",
+              "status": "passed",
+              "detail": "等待作者确认"
+            },
+            {
+              "id": "terminal-verified",
+              "label": "终态已验证",
+              "status": "pending",
+              "detail": "采纳后由确定性终态验证器签发回执"
+            }
+          ]
+        },
+        "adoptionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "terminal": "blocked",
+        "terminalDetail": "External 原始诊断 {value}"
+      },
+      "result": {
+        "version": 1,
+        "runId": 7,
+        "candidateEventId": 11,
+        "contentRevisionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextManifestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contextEvidence": {
+          "profile": "balanced",
+          "included": [
+            "worldview"
+          ],
+          "omitted": [],
+          "trimmed": [],
+          "estimatedInputTokens": 1200,
+          "inputBudgetTokens": 16000
+        },
+        "stages": [
+          {
+            "id": "author-edits-saved",
+            "label": "作者编辑已保存",
+            "status": "passed",
+            "detail": "内容修订向量已冻结"
+          },
+          {
+            "id": "context-frozen",
+            "label": "上下文已冻结",
+            "status": "passed",
+            "detail": "Context Manifest 已绑定"
+          },
+          {
+            "id": "candidate-persisted",
+            "label": "候选已持久化",
+            "status": "passed",
+            "detail": "候选事件 #11"
+          },
+          {
+            "id": "adoptable",
+            "label": "候选可采纳",
+            "status": "passed",
+            "detail": "作者确认且正式采纳已提交"
+          },
+          {
+            "id": "terminal-verified",
+            "label": "终态已验证",
+            "status": "blocked",
+            "detail": "External 原始诊断 {value}"
+          }
+        ],
+        "adoptionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ]
+}

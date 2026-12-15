@@ -3,6 +3,8 @@
  * 支持风格预设、图层显隐、省份、道路
  */
 
+import type { LangCode } from '../../../i18n/catalog'
+import { formatProjectCopyText } from '../../../i18n/project-copy-value'
 import { collectMapBoundarySegments } from './boundaries'
 import type { VoronoiMapData, LayerVisibility, BiomeOverride, MapStylePreset } from './types'
 import { BIOMES } from './climate'
@@ -10,6 +12,7 @@ import { getStyleConfig, type StyleConfig } from './style-presets'
 
 /** 渲染选项 */
 export interface RenderOptions {
+  locale?: LangCode
   /** 像素缩放倍率（默认 1） */
   scale?: number
   /** 比例尺：1 像素代表多少公里 */
@@ -82,7 +85,7 @@ export function renderMap(
   if (layers.burgIcons) drawBurgs(ctx, data, style)
   if (layers.burgLabels) drawBurgLabels(ctx, data, style)
   if (layers.burgLabels) drawSpatialLabels(ctx, data, style)
-  if (layers.scaleBar) drawScaleBar(ctx, width, height, kmPerPixel, style)
+  if (layers.scaleBar) drawScaleBar(ctx, width, height, kmPerPixel, style, opts.locale)
   if (layers.vignette) drawVignette(ctx, width, height, style)
 
   // 风格叠加滤镜
@@ -484,7 +487,7 @@ function stateLabelFactor(tier: VoronoiMapData['states'][number]['scaleTier']): 
 
 function drawScaleBar(
   ctx: CanvasRenderingContext2D, w: number, h: number,
-  kmPerPixel: number, style: StyleConfig,
+  kmPerPixel: number, style: StyleConfig, locale?: LangCode,
 ): void {
   const targetBarPx = 120
   const targetKm = targetBarPx * kmPerPixel
@@ -525,7 +528,9 @@ function drawScaleBar(
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
   ctx.fillStyle = style.scaleBarColor
-  const label = barKm >= 1000 ? `${barKm / 1000}千公里` : `${barKm}公里`
+  const label = barKm >= 1000
+    ? formatProjectCopyText(locale, '/source_6cdc049508342e858dd8b70c', `${barKm / 1000}千公里`, { p0: barKm / 1000 })
+    : formatProjectCopyText(locale, '/source_467b2b76c5db58a60774fbfd', `${barKm}公里`, { p0: barKm })
   ctx.fillText(label, x + barPx / 2, y + 3)
 }
 

@@ -1,0 +1,647 @@
+{
+  "schema": "storyforge.i18n.chapter-organization-instructions-integration.v1",
+  "baseCommit": "7d0808a41c568f544962d983b6be0570e7c6f046",
+  "sourceState": "working-copy-content-hashes",
+  "sourceFiles": [
+    {
+      "path": "src/components/editor/ChapterEditor.tsx",
+      "previousHash": "ff755199dfcdff7a7f9053d501639ae0d3236b7a7ac51629521ebaaa82a3c1fb",
+      "sha256": "4b18ebb7e000e591a6664011b9355cec6be244275b37e82a77a811c9f2d77a83",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/state/StateCardRepair.tsx",
+      "previousHash": "12ad8c7fe07a476c129b3b8c02e6b340dc56e3163e820be89f7318de28f8c2a4",
+      "sha256": "86de754f08567b6bdb5afeee3ead633f1a41b33d29738951ef99d8831c351052",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/i18n/chapter-organization-instructions.ts",
+      "previousHash": null,
+      "sha256": "910e88308b20314a139c1af45a468b3b87ba2f250da583ba0f3f25fc5488544d",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/i18n/state-context.ts",
+      "previousHash": null,
+      "sha256": "a12f6df81557cb733fea26a3758f044eb7840721039e3108b5f85f154b8db10f",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/i18n/state-card.ts",
+      "previousHash": "2ebc04296174b126c66ea2bcb7cb474155415e4fc540879ee5ba15fe33ff9084",
+      "sha256": "662f4106913fbb3a10974f49286cae7d981546b82e3f434202c97d495049b9fe",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/chapter-organization.ts",
+      "previousHash": "2982dbeda9ea532e737e5c2f7eed2352c0e6059f323997d3a2603d1710df011d",
+      "sha256": "9217d429ddd7cc3d0474cb24ed239c4f92b3f87cd1dc67d03b411af958ebc460",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/run/chapter-organization-durable.ts",
+      "previousHash": "8e75500c5180c8a579ce846b2e514f1a0c1e5e03fcd470393bda54d3a6146a87",
+      "sha256": "fe2c927a22b67be6e0ebd52a1077811fd5962aa3290b35e3e8364bfa1aa2f96f",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/run/chapter-post-adoption-durable.ts",
+      "previousHash": "6389f6c8c66424a2aba72bcba07e7b970d5d071e60ae5f3fe47e5f8724cf3a26",
+      "sha256": "e8107267b3c146e6033f3abff20a676633d535b09842132254f6813405c797ec",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/ai/adapters/state-extract-adapter.ts",
+      "previousHash": "9889f1d84e665dc1b51b9a36721d1f7e69afec502f631fb28f44f85de36b4db7",
+      "sha256": "481063e6c83834387239c7ad2d14f2206bbede337d41a360c6a7555f95dd85bf",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/prose/post-adoption-runner.ts",
+      "previousHash": "793609dd0091022b0927b29453410586dd7b846f7c90bdf1aabfe9e384cc196b",
+      "sha256": "777b1973092d2e6af2439d62fc7986c192b79511efcebb1aa0c8758464a00433",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/stores/state-card.ts",
+      "previousHash": "e53cc85cd8649d10d5a576be67542df99c5cc1562d7fe4844569c24ecb1ab7a8",
+      "sha256": "e323a477a452576622a460830f1e722c6f87919871931d65cc2cfcaa5070bd37",
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "bindings": [
+    {
+      "file": "src/i18n/state-context.ts",
+      "start": 620,
+      "end": 665,
+      "line": 12,
+      "key": "/source_ba49c0a2cb21e10a2105d257",
+      "keyStart": 630,
+      "keyEnd": 664,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/i18n/state-context.ts",
+      "start": 687,
+      "end": 732,
+      "line": 13,
+      "key": "/source_44e76d492109b381dab68400",
+      "keyStart": 697,
+      "keyEnd": 731,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup"
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 9810,
+      "end": 9890,
+      "line": 299,
+      "key": "/source_cf04866ad0fb26d55f5d726b",
+      "keyStart": 9851,
+      "keyEnd": 9885,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9886,
+      "legacyEnd": 9889
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 9895,
+      "end": 9975,
+      "line": 299,
+      "key": "/source_f43141c50f540bca2383ec64",
+      "keyStart": 9936,
+      "keyEnd": 9970,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9971,
+      "legacyEnd": 9974
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 10804,
+      "end": 10884,
+      "line": 319,
+      "key": "/source_f43141c50f540bca2383ec64",
+      "keyStart": 10845,
+      "keyEnd": 10879,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10880,
+      "legacyEnd": 10883
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 11051,
+      "end": 11131,
+      "line": 320,
+      "key": "/source_f43141c50f540bca2383ec64",
+      "keyStart": 11092,
+      "keyEnd": 11126,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11127,
+      "legacyEnd": 11130
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 11384,
+      "end": 11464,
+      "line": 322,
+      "key": "/source_f43141c50f540bca2383ec64",
+      "keyStart": 11425,
+      "keyEnd": 11459,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11460,
+      "legacyEnd": 11463
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 11691,
+      "end": 11771,
+      "line": 324,
+      "key": "/source_f43141c50f540bca2383ec64",
+      "keyStart": 11732,
+      "keyEnd": 11766,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11767,
+      "legacyEnd": 11770
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 11964,
+      "end": 12063,
+      "line": 327,
+      "key": "/source_b718f1c8ac1120109719652e",
+      "keyStart": 12005,
+      "keyEnd": 12039,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12040,
+      "legacyEnd": 12062
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 12124,
+      "end": 12217,
+      "line": 328,
+      "key": "/source_43f69ca6f33ba00d09c4f773",
+      "keyStart": 12165,
+      "keyEnd": 12199,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12200,
+      "legacyEnd": 12216
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 12312,
+      "end": 12395,
+      "line": 329,
+      "key": "/source_ba5062e4d8f2d154e05ab06c",
+      "keyStart": 12353,
+      "keyEnd": 12387,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12388,
+      "legacyEnd": 12394
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 12526,
+      "end": 12607,
+      "line": 330,
+      "key": "/source_47ca7f1dee42a51f9f0f731c",
+      "keyStart": 12567,
+      "keyEnd": 12601,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12602,
+      "legacyEnd": 12606
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 12635,
+      "end": 12721,
+      "line": 330,
+      "key": "/source_250ac9805f8b1c3a759b4623",
+      "keyStart": 12676,
+      "keyEnd": 12710,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12711,
+      "legacyEnd": 12720
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 12908,
+      "end": 12989,
+      "line": 331,
+      "key": "/source_97d1c3a3f41beff5946c6b42",
+      "keyStart": 12949,
+      "keyEnd": 12983,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12984,
+      "legacyEnd": 12988
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 13004,
+      "end": 13095,
+      "line": 331,
+      "key": "/source_04f570e85e7f73e629217b84",
+      "keyStart": 13045,
+      "keyEnd": 13079,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 13080,
+      "legacyEnd": 13094
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 13407,
+      "end": 13492,
+      "line": 333,
+      "key": "/source_eec94372b732c06c6efc35e3",
+      "keyStart": 13448,
+      "keyEnd": 13482,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 13483,
+      "legacyEnd": 13491
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 13578,
+      "end": 13720,
+      "line": 335,
+      "key": "/source_5b9d97f8264bc1d647c423d6",
+      "keyStart": 13619,
+      "keyEnd": 13653,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 13654,
+      "legacyEnd": 13719
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 13742,
+      "end": 13861,
+      "line": 335,
+      "key": "/source_45f8ddc6c72282ddd27ac4ca",
+      "keyStart": 13783,
+      "keyEnd": 13817,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 13818,
+      "legacyEnd": 13847
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 13938,
+      "end": 14046,
+      "line": 336,
+      "key": "/source_8a810947ffa55994ead562c9",
+      "keyStart": 13979,
+      "keyEnd": 14013,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 14014,
+      "legacyEnd": 14045
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 14089,
+      "end": 14216,
+      "line": 337,
+      "key": "/source_fc8b51877b479b830d02c3b8",
+      "keyStart": 14130,
+      "keyEnd": 14164,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 14165,
+      "legacyEnd": 14215
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 14523,
+      "end": 14606,
+      "line": 343,
+      "key": "/source_50c2242ba691d23894aeaa87",
+      "keyStart": 14564,
+      "keyEnd": 14598,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 14599,
+      "legacyEnd": 14605
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 14697,
+      "end": 14780,
+      "line": 343,
+      "key": "/source_ba5062e4d8f2d154e05ab06c",
+      "keyStart": 14738,
+      "keyEnd": 14772,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 14773,
+      "legacyEnd": 14779
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 14902,
+      "end": 15087,
+      "line": 347,
+      "key": "/source_d029aadee6eb2ccdb2bb9aa6",
+      "keyStart": 14943,
+      "keyEnd": 14977,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 14978,
+      "legacyEnd": 15073
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 15148,
+      "end": 15303,
+      "line": 348,
+      "key": "/source_265ff79b5baecd268b7ad6da",
+      "keyStart": 15189,
+      "keyEnd": 15223,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 15224,
+      "legacyEnd": 15302
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 15480,
+      "end": 17020,
+      "line": 349,
+      "key": "/source_8357460e4164b33bae2c717a",
+      "keyStart": 15521,
+      "keyEnd": 15555,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 15556,
+      "legacyEnd": 16918
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 17432,
+      "end": 17819,
+      "line": 372,
+      "key": "/source_94d6298bdf7b0c122ab0bc86",
+      "keyStart": 17473,
+      "keyEnd": 17507,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 17508,
+      "legacyEnd": 17706
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 17894,
+      "end": 17974,
+      "line": 396,
+      "key": "/source_f43141c50f540bca2383ec64",
+      "keyStart": 17935,
+      "keyEnd": 17969,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 17970,
+      "legacyEnd": 17973
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 18131,
+      "end": 18214,
+      "line": 396,
+      "key": "/source_09c74fed431f696eb53f2f4a",
+      "keyStart": 18172,
+      "keyEnd": 18206,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18207,
+      "legacyEnd": 18213
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 18405,
+      "end": 18528,
+      "line": 396,
+      "key": "/source_095876a53b0324aacad30d51",
+      "keyStart": 18446,
+      "keyEnd": 18480,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 18481,
+      "legacyEnd": 18514
+    },
+    {
+      "file": "src/lib/agent/chapter-organization.ts",
+      "start": 22455,
+      "end": 22538,
+      "line": 490,
+      "key": "/source_e9477608b29892a38122bac6",
+      "keyStart": 22496,
+      "keyEnd": 22530,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 22531,
+      "legacyEnd": 22537
+    }
+  ],
+  "newProjectCopyReaders": 30,
+  "uniqueResourceKeys": 24,
+  "sixLocaleReads": 144,
+  "foreignControls": 120,
+  "masterRows": 77683,
+  "masterBytesUnchanged": true,
+  "missingTranslationCells": 0,
+  "sourceChecks": {
+    "files": 11,
+    "newRows": 0,
+    "parseErrors": 0,
+    "uncollectedHanSpans": 0,
+    "oldBindingsRetained": true
+  },
+  "runtime": {
+    "appSourceKeys": 54547,
+    "playerSourceKeys": 30196,
+    "preservedAppCells": 327264,
+    "newAvailabilityKeys": [
+      "/source_47ca7f1dee42a51f9f0f731c",
+      "/source_cf04866ad0fb26d55f5d726b",
+      "/source_f43141c50f540bca2383ec64"
+    ],
+    "newCells": 18,
+    "playerBytesUnchanged": true
+  },
+  "legacy": {
+    "independentlyCompiledFixture": "tests/fixtures/i18n/chapter-organization-legacy-v4.json",
+    "fixtureSha256": "b84c7a153743b2ea4891bbbb821055edc6cea0f6475930a454b48d71025f94d5",
+    "originalBuilderSourceHash": "2982dbeda9ea532e737e5c2f7eed2352c0e6059f323997d3a2603d1710df011d",
+    "cases": 6,
+    "chineseAndAbsentInstructionsMatchOriginalBytes": true,
+    "oldNoLanguageContractComparedWithExplicitReviewedV24ToV25ToolPairOnly": true,
+    "originalToolSchemaAndFailureClassifierBytesUnchanged": true,
+    "retiredStateOnlyBuilderHadNoRuntimeCaller": true,
+    "stateParserBytesUnchanged": true,
+    "originalStoreFunctions": 7,
+    "selectiveMatcherIdenticalAfterOptionalPresentationRemoval": true
+  },
+  "languageBinding": {
+    "selectedAtOriginalUserAction": true,
+    "manualAndPostAdoptionShareExistingBuilder": true,
+    "contextGatewayUsesCapturedLocale": true,
+    "existingExecutionBindingSchema": true,
+    "noNewTablesSchemasOrAuthorSettings": true,
+    "resourceScopeKeys": 24,
+    "resourceManifestGeneratedFromActualConsumersAndMaster": true,
+    "missingOrPartialMetadataRejectedExceptBothAbsentHistoricalProtocol": true,
+    "resourceDriftNonretryableAndZeroDispatch": true
+  },
+  "tests": [
+    {
+      "path": "tests/regression/R-I18N-chapter-organization-instructions.test.ts",
+      "sha256": "bd69664060f93277ff8e1e1df8d66b9b3cbe5bf37aef732501d2a2f69f674fb7",
+      "strictTestCacheContentMatch": true
+    },
+    {
+      "path": "tests/regression/R-I18N-chapter-organization-run.test.ts",
+      "sha256": "c302b61e4fd07ff84983969af24ffd8b97580ea101861493496eb02f7fb3a27d",
+      "strictTestCacheContentMatch": true
+    },
+    {
+      "path": "tests/regression/R-I18N-state-repair-ui.test.tsx",
+      "sha256": "801e49c52057d279198166b2d5afc037d79c996bc0ef71f027e044c8f5381b16",
+      "strictTestCacheContentMatch": true
+    },
+    {
+      "path": "tests/regression/R-16-selective-state-extraction.test.ts",
+      "sha256": "4338d9affb91d164e5846fad441db5a06a5cab5f81ae0b6b90299fe38c83503a",
+      "strictTestCacheContentMatch": true
+    },
+    {
+      "path": "tests/regression/R-I18N-chapter-memory-runtime.test.ts",
+      "sha256": "4e3ed50d1838539c9b56e9a2570897d6276c52ae09e970f973f3ace6ebedcaa3",
+      "strictTestCacheContentMatch": true
+    }
+  ],
+  "verification": {
+    "promptRepairParserAndStaticCasesPassed": 23,
+    "distinctNativeFormalRunCasesPassed": 2,
+    "selectedOldRequestContractCasePassed": 1,
+    "totalUniqueVitestCasesPassed": 26,
+    "registryNodeCasesPassed": 4,
+    "selectedRoutingCasesPassed": 1,
+    "nativeFormalPositiveSyntheticRequests": 1,
+    "nativeResourceDriftRequests": 0,
+    "authorTablesUnchangedAndCandidateAwaitingConfirmation": true,
+    "uiRepairKeepsOriginalDraftAndSaveAuthority": true,
+    "sixLanguageInstructionsAndExamplesWithoutHanOnAsciiInputs": true,
+    "mixedLanguageAuthorContentRetained": true,
+    "actualFailuresAndCorrections": [
+      "Positive runtime initially asserted JSON mode for an unknown synthetic model;existing default is undefined. Only that case rerun after correcting assertion;negative drift result reused.",
+      "Old memory fixture retained v24 quota tool identity;test explicitly accepts only reviewed v25-no-token-quotas pair from existing history and preserves original fixture.",
+      "Independent old-module contract capture failed at missing Node localStorage before writing;not rerun. Original request fixture capture succeeded;incidental broad Vite scan disabled subsequently."
+    ],
+    "realNetworkOrModelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false
+  },
+  "localLogHashes": {
+    "app-types-current.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-types-current.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "changed-source.log": "7cd9f909265732545dd5d777b758b805b78c33d77d6c57ad85544f64ea06cecc",
+    "routing-test-final.log": "3c4e72286d2f9483499514482d037e9b962efb7aa034136f6ddcf4c93550f7c5",
+    "resources.log": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5",
+    "instruction-scope-check.log": "2918748a237238b58e9766c8e5ae1edc4d1885adc97623d346d2968c22bbca33",
+    "prompt-repair-tests.log": "d691822790566eba801048f1449ce61364244a2da7b3f82289b422719c84b164",
+    "native-run-tests.log": "b60fea4c366e0648ec3bb5c2316541ec0fcc6ff793cd01ea592249362ac461dc",
+    "native-run-positive-final.log": "de8db1f79d72637b935b9d49b16b88b304e8d7e6215d0082f754e69e678982c0",
+    "legacy-contract-test.log": "e5071d37ffbb0a0f79ef01ff5c477fce9c363467ba7ba2d103d8d09fc79f195f",
+    "legacy-contract-test-final.log": "92e1b99724532d4917bdc2c95ef15736b8ffacab7b199bc1f89b70e29149919d",
+    "registry-check.log": "ebd7f741cffa7366beca6c85b84d8bb384221a85281cf112fbfbe5aab17576b3",
+    "registry-node-test.log": "60ced7b4aaf9f2b49eae897e2def3386fe6f7edbf5f0fe3fcee38b8446b57920",
+    "capture-contract.log": "19cdaa2ef171d32ab9fda7365e8271153ced15b882e516e293b1c74b6bf3dd52"
+  },
+  "remaining": [
+    "Other fixed metadata/helper/full instruction consumers,clients/player,42media resources,language-sensitive matching rules and final whole-project acceptance remain incomplete.",
+    "Existing post-adoption generic error callbacks and other context callers require further native display closure;this batch covers chapter organization instructions and typed resource-drift failure.",
+    "Last full index remains an older snapshot;current30direct consumers are a separate precise delta,not a remaining defect count or whole-project percentage."
+  ],
+  "delivery": {
+    "branch": "feat/i18n-implementation-20261127",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  }
+}

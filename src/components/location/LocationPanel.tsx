@@ -1,3 +1,14 @@
+import { locationTagLabel } from '../../i18n/location-tags'
+import { useTranslation } from '../../i18n'
+import { getProjectCopy as getReadinessUiCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyText as ReadinessUiText } from '../../i18n/project-copy-value'
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
  * Phase 25.3 — 重要地点面板
  * 树状图 / 列表双视图 + 多标签组合 + 树状父子层级
@@ -17,7 +28,7 @@ import { LocationTagsParseError, readLocationRecordTagsV1, readLocationTagsV1 } 
 import { saveFile } from '../../lib/platform/save-file'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../../lib/ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
 import type { ExtractedLocation } from '../../lib/ai/adapters/structured-extract-adapter'
 import ExtractionReviewPanel from '../shared/ExtractionReviewPanel'
 import { assertRecordInScope, resolveScopeLike } from '../../lib/workspace/scope'
@@ -43,19 +54,22 @@ function rawTagText(value: unknown): string {
 
 function LocationTagRepair({ location, issue, onRepair, onReload }: {
   location: ImportantLocation
-  issue: string
+  issue: LocationTagsParseError
   onRepair: (tags: string, expectedTags: unknown) => Promise<void>
   onReload: () => Promise<ImportantLocation>
 }) {
+  const { lang } = useTranslation()
+  const sfProjectCopy2 = useSfProjectCopy2()
+
   const [original, setOriginal] = useState<unknown>(() => structuredClone(location.tags))
-  const [loadedIssue, setLoadedIssue] = useState(issue)
+  const [loadedIssue, setLoadedIssue] = useState<LocationTagsParseError | null>(issue)
   const [draft, setDraft] = useState(() => rawTagText(location.tags))
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const [busy, setBusy] = useState(false)
   const repair = async () => {
     setError(''); setBusy(true)
     try { readLocationTagsV1(draft); await onRepair(draft, original) }
-    catch (cause) { setError(cause instanceof Error ? cause.message : '标签修复未保存，输入已保留。') }
+    catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_1d836e309d895e278bc4ee6b", '标签修复未保存，输入已保留。'))) }
     finally { setBusy(false) }
   }
   const exportOriginal = async () => {
@@ -64,40 +78,41 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
       await saveFile(new Blob([JSON.stringify({ locationId: location.id, field: 'tags',
         storedType: typeof original, value: original }, null, 2)], { type: 'application/json' }),
       `storyforge-location-${location.id}-tags-original.json`)
-    } catch (cause) { setError(cause instanceof Error ? cause.message : '原值导出失败，记录仍已保留。') }
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_b880a033f35ce345792447bf", '原值导出失败，记录仍已保留。'))) }
   }
   const reloadOriginal = async () => {
     setError(''); setBusy(true)
     try {
       const current = await onReload()
       setOriginal(structuredClone(current.tags)); setDraft(rawTagText(current.tags))
-      try { readLocationRecordTagsV1(current); setLoadedIssue('') }
+      try { readLocationRecordTagsV1(current); setLoadedIssue(null) }
       catch (cause) {
         if (!(cause instanceof LocationTagsParseError)) throw cause
-        setLoadedIssue(cause.message)
+        setLoadedIssue(cause)
       }
-    } catch (cause) { setError(cause instanceof Error ? cause.message : '原值重读失败，修复输入已保留。') }
+    } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_ec1352c7b42dd1156eabd00d", '原值重读失败，修复输入已保留。'))) }
     finally { setBusy(false) }
   }
   return <div role="alert" className="mb-3 space-y-2 rounded border border-warning/50 bg-bg-surface p-3 text-sm">
-    <p>{location.name}（#{location.id}）{loadedIssue ? `标签异常：${loadedIssue}` : '载入的标签已符合结构，请确认后保存。'} 原记录与正文已保留。</p>
-    <label className="block text-xs">载入时原值
-      <textarea aria-label={`${location.name}标签原值`} readOnly value={rawTagText(original)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />
-    </label>
-    <label className="block text-xs">修复标签（JSON 数组，例如 ["港口"] 或 []）
-      <textarea aria-label={`修复${location.name}标签`} value={draft} disabled={busy}
-        onChange={event => setDraft(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />
-    </label>
+    <p><SfProjectMessage id="/source_acb7572dbfccddaf4980feba" params={{p0: (location.name), p1: (location.id), p2: (loadedIssue ? getSfHelperCopy().text("/source_ffa9d02a74a650b6021780ea",{p0: loadedIssue.formatNative(lang)}) : getSfHelperCopy().text("/source_41c95c095e60e638c48b65d2"))}} /></p>
+    <label className="block text-xs"><SfProjectMessage id="/source_7528d4bd71ce9d79ff59267a" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_7d937e464f90c3443ba2b1c0", {p0: (`${(location.name)}`)})} readOnly value={rawTagText(original)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
+    <label className="block text-xs"><SfProjectMessage id="/source_abb6380a693c4c1a0a3226ab" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_a6f936aebfbfc898bca7cdaf", {p0: (`${(location.name)}`)})} value={draft} disabled={busy}
+        onChange={event => setDraft(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
     {error && <p className="text-warning">{error}</p>}
     <div className="flex gap-3 text-xs">
-      <button type="button" disabled={busy} onClick={() => { void repair() }}>{busy ? '正在保存修复…' : '保存标签修复'}</button>
-      <button type="button" disabled={busy} onClick={() => { void exportOriginal() }}>导出标签原值</button>
-      <button type="button" disabled={busy} onClick={() => { void reloadOriginal() }}>重新载入当前原值</button>
+      <button type="button" disabled={busy} onClick={() => { void repair() }}>{busy ? <SfProjectMessage2 id="/source_eb333e74cbeddcff0d061488" /> : <SfProjectMessage2 id="/source_96916ae0385a731e489e68f3" />}</button>
+      <button type="button" disabled={busy} onClick={() => { void exportOriginal() }}><SfProjectMessage id="/source_bb2d06d4ab959efadacec9e1" /></button>
+      <button type="button" disabled={busy} onClick={() => { void reloadOriginal() }}><SfProjectMessage id="/source_9eaa841100f64543224f6275" /></button>
     </div>
   </div>
 }
 
 export default function LocationPanel({ project }: Props) {
+  const { lang } = useTranslation()
+  const sfProjectCopy3 = useSfProjectCopy2()
+
+  const sfProjectCopy = useSfProjectCopy()
+
   const {
     locations, loading, loadAll,
     addLocation, updateLocation, deleteLocation,
@@ -108,12 +123,12 @@ export default function LocationPanel({ project }: Props) {
   const [view, setView] = useState<'tree' | 'list'>('tree')
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
-  const [editError, setEditError] = useState<string | null>(null)
+  const [editError, setEditError] = useSfProjectMessageState('')
   const viewScopeKey = `${project.id}:${project.activeWorldId}:${project.activeWorkId}`
   const viewScopeKeyRef = useRef(viewScopeKey)
   viewScopeKeyRef.current = viewScopeKey
   const [extracting, setExtracting] = useState(false)
-  const [extractError, setExtractError] = useState<string | null>(null)
+  const [extractError, setExtractError] = useSfProjectMessageState('')
   const [extractRunId, setExtractRunId] = useState<number | null>(null)
   const [candidateAction, setCandidateAction] = useState<'adopt' | 'abandon' | null>(null)
   const [recoverable, setRecoverable] = useState<{
@@ -157,10 +172,10 @@ export default function LocationPanel({ project }: Props) {
         })
       }
     }).catch(error => {
-      if (active) setExtractError(error instanceof Error ? error.message : '地点提取运行恢复失败')
+      if (active) setExtractError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_03623df3282bb91bbc0f2db7", '地点提取运行恢复失败')))
     })
     return () => { active = false }
-  }, [project.id])
+  }, [project.id, setExtractError])
 
   const tree = getTree()
   const listRows: Array<{ location: LocationTreeNode; depth: number }> = []
@@ -177,22 +192,22 @@ export default function LocationPanel({ project }: Props) {
     try { readLocationRecordTagsV1(location); return [] }
     catch (error) {
       if (!(error instanceof LocationTagsParseError)) throw error
-      return [{ location, issue: error.message }]
+      return [{ location, issue: error }]
     }
   }), [locations])
 
-  useEffect(() => { setEditError(null) }, [viewScopeKey])
+  useEffect(() => { setEditError('') }, [viewScopeKey, setEditError])
 
   const edit = useCallback(async (operation: () => Promise<void>) => {
     const capturedScopeKey = viewScopeKey
-    setEditError(null)
+    setEditError('')
     try { await operation() }
     catch (error) {
       if (viewScopeKeyRef.current === capturedScopeKey) {
-        setEditError(error instanceof Error ? error.message : '地点修改未完成，请重试。')
+        setEditError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_972a2e7eeddb56f245f7b4cd", '地点修改未完成，请重试。')))
       }
     }
-  }, [viewScopeKey])
+  }, [viewScopeKey, setEditError])
 
   const handleUpdate = useCallback((id: number, patch: Partial<ImportantLocation>) => {
     void edit(() => updateLocation(id, patch))
@@ -202,7 +217,7 @@ export default function LocationPanel({ project }: Props) {
     await edit(async () => {
       const id = await addLocation({
       projectId: project.id!,
-      name: '新地点',
+      name: getReadinessUiCopy().text("/source_89fa1a396d5bf0b997c13371"),
       tags: '[]',
       description: '',
       significance: '',
@@ -238,11 +253,11 @@ export default function LocationPanel({ project }: Props) {
   const handleExtractLocations = async () => {
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'location.extract' }).config
     if (!isAIConfigReady(effectiveConfig)) {
-      setExtractError(getAIConfigRequiredMessage(effectiveConfig))
+      setExtractError(getAIConfigRequiredCopy(effectiveConfig))
       return
     }
     setExtracting(true)
-    setExtractError(null)
+    setExtractError('')
     setExtractRunId(null)
     setCandidates([])
     try {
@@ -254,7 +269,7 @@ export default function LocationPanel({ project }: Props) {
       setCandidates(generated.candidate.locations)
       setSelectedCandidates(new Set(generated.candidate.locations.map((_, index) => index)))
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '地点提取失败')
+      setExtractError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_52fc314347c7e4a1299db070", '地点提取失败')))
       try {
         const recovery = await readRecoverableLocationExtractionV1({ scope: await resolveScopeLike(project.id!) })
         setRecoverable(recovery ? {
@@ -273,11 +288,11 @@ export default function LocationPanel({ project }: Props) {
     if (!recoverable?.safeToResume) return
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'location.extract' }).config
     if (!isAIConfigReady(effectiveConfig)) {
-      setExtractError(getAIConfigRequiredMessage(effectiveConfig))
+      setExtractError(getAIConfigRequiredCopy(effectiveConfig))
       return
     }
     setExtracting(true)
-    setExtractError(null)
+    setExtractError('')
     try {
       const generated = await resumeLocationExtractionCandidateV1({
         scope: await resolveScopeLike(project.id!), runId: recoverable.runId, aiConfig,
@@ -287,7 +302,7 @@ export default function LocationPanel({ project }: Props) {
       setCandidates(generated.candidate.locations)
       setSelectedCandidates(new Set(generated.candidate.locations.map((_, index) => index)))
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '继续地点提取失败')
+      setExtractError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_fb214041294b8b509eb5229a", '继续地点提取失败')))
       try {
         const recovery = await readRecoverableLocationExtractionV1({ scope: await resolveScopeLike(project.id!) })
         setRecoverable(recovery ? {
@@ -305,7 +320,7 @@ export default function LocationPanel({ project }: Props) {
   const handleAdoptLocations = async () => {
     if (extractRunId == null || candidateAction) return
     setCandidateAction('adopt')
-    setExtractError(null)
+    setExtractError('')
     try {
       const scope = await resolveScopeLike(project.id!)
       await adoptLocationExtractionCandidateV1({
@@ -316,7 +331,7 @@ export default function LocationPanel({ project }: Props) {
       setSelectedCandidates(new Set())
       setExtractRunId(null)
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '地点采纳与终验失败')
+      setExtractError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_95cfa8e0ce3f7f3aef77f6f1", '地点采纳与终验失败')))
     } finally {
       setCandidateAction(null)
     }
@@ -328,11 +343,11 @@ export default function LocationPanel({ project }: Props) {
     if (runId == null) {
       setCandidates([])
       setSelectedCandidates(new Set())
-      setExtractError(null)
+      setExtractError('')
       return
     }
     setCandidateAction('abandon')
-    setExtractError(null)
+    setExtractError('')
     try {
       await abandonLocationExtractionV1({ scope: await resolveScopeLike(project.id!), runId })
       setCandidates([])
@@ -340,7 +355,7 @@ export default function LocationPanel({ project }: Props) {
       setExtractRunId(null)
       setRecoverable(null)
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '放弃地点提取运行失败')
+      setExtractError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_c31a601abae260b6a79e3306", '放弃地点提取运行失败')))
     } finally {
       setCandidateAction(null)
     }
@@ -379,9 +394,9 @@ export default function LocationPanel({ project }: Props) {
                 <span
                   key={tag}
                   className="text-[10px] px-1.5 py-0.5 bg-bg-elevated text-text-muted rounded"
-                  title={tag}
+                  title={locationTagLabel(lang, tag)}
                 >
-                  {TAG_EMOJI[tag] || '📍'} {tag}
+                  {TAG_EMOJI[tag] || '📍'} {locationTagLabel(lang, tag)}
                 </span>
               ))}
               {tags.length > 3 && (
@@ -389,9 +404,7 @@ export default function LocationPanel({ project }: Props) {
               )}
             </div>
             {children.length > 0 && (
-              <span className="text-[10px] text-text-muted bg-bg-elevated px-1.5 py-0.5 rounded shrink-0">
-                {children.length} 子地点
-              </span>
+              <span className="text-[10px] text-text-muted bg-bg-elevated px-1.5 py-0.5 rounded shrink-0"><SfProjectMessage id="/source_ffbe65c029f9ac78e08a4280" params={{p0: (children.length)}} /></span>
             )}
           </button>
 
@@ -401,7 +414,7 @@ export default function LocationPanel({ project }: Props) {
               {/* 名称 + 父地点 */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-text-muted mb-1">名称</label>
+                  <label className="block text-xs text-text-muted mb-1"><SfProjectMessage3 id="/source_f28f5f1437ab025bf0720afa" /></label>
                   <input
                     value={loc.name}
                     onChange={e => handleUpdate(loc.id!, { name: e.target.value })}
@@ -409,15 +422,15 @@ export default function LocationPanel({ project }: Props) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-text-muted mb-1">上级地点</label>
+                  <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_ff88dba6f827a1a4054e3f6e" /></label>
                   <select
                     value={loc.parentId ?? ''}
-                    aria-label={`设置${loc.name}的上级地点`}
+                    aria-label={sfProjectCopy3.text("/source_a1392e29c8ce60378aaef07b", {p0: (`${(loc.name)}`)})}
                     onChange={e => handleUpdate(loc.id!, { parentId: e.target.value ? Number(e.target.value) : null })}
                     className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                   >
-                    <option value="">（顶级）</option>
-                    {invalidCurrentParent && <option value={loc.parentId!} disabled>当前上级关系异常，请重新选择</option>}
+                    <option value=""><SfProjectMessage id="/source_2c5c8a8d2fcbde8ea51b810e" /></option>
+                    {invalidCurrentParent && <option value={loc.parentId!} disabled><SfProjectMessage id="/source_29efcfc7c006c5a058751100" /></option>}
                     {locations
                       .filter(l => l.id != null && !excludedParents.has(l.id))
                       .map(l => (
@@ -429,8 +442,8 @@ export default function LocationPanel({ project }: Props) {
 
               {/* 标签 */}
               <div>
-                <label className="block text-xs text-text-muted mb-1">地点标签（可多选组合）</label>
-                {damagedTags.some(row => row.location.id === loc.id) ? <p className="text-xs text-warning">标签原值异常，请使用页面上方的修复输入。</p> : <LocationTagPicker
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_1816fc8ff4403779ac0b4940" /></label>
+                {damagedTags.some(row => row.location.id === loc.id) ? <p className="text-xs text-warning"><SfProjectMessage id="/source_e01ceb9b13b2b5713308a4f3" /></p> : <LocationTagPicker
                   selected={tags}
                   onChange={newTags => handleUpdateTags(loc.id!, newTags)}
                 />}
@@ -438,22 +451,22 @@ export default function LocationPanel({ project }: Props) {
 
               {/* 描述 */}
               <div>
-                <label className="block text-xs text-text-muted mb-1">描述</label>
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_dc2ba467fc7ac96247845dff" /></label>
                 <textarea
                   value={loc.description}
                   onChange={e => handleUpdate(loc.id!, { description: e.target.value })}
-                  placeholder="地点的详细描述、外观、氛围…"
+                  placeholder={sfProjectCopy.text("/source_45bb14e74241a65144d1406d")}
                   className="w-full h-20 p-2 bg-bg-base border border-border rounded text-sm text-text-primary resize-y focus:outline-none focus:border-accent"
                 />
               </div>
 
               {/* 剧情重要性 */}
               <div>
-                <label className="block text-xs text-text-muted mb-1">剧情重要性</label>
+                <label className="block text-xs text-text-muted mb-1"><SfProjectMessage id="/source_f26f54dbf91ab4a7466e5a98" /></label>
                 <textarea
                   value={loc.significance}
                   onChange={e => handleUpdate(loc.id!, { significance: e.target.value })}
-                  placeholder="此地点在故事中的作用、关键事件、与角色的关联…"
+                  placeholder={sfProjectCopy.text("/source_8d4b7fde08ce60b972ea23e6")}
                   className="w-full h-16 p-2 bg-bg-base border border-border rounded text-sm text-text-primary resize-y focus:outline-none focus:border-accent"
                 />
               </div>
@@ -463,34 +476,26 @@ export default function LocationPanel({ project }: Props) {
                 <button
                   onClick={() => handleAdd(loc.id!)}
                   className="flex items-center gap-1 px-3 py-1.5 text-accent hover:bg-accent/10 text-xs rounded transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  添加子地点
-                </button>
+                ><SfProjectMessage id="/source_7dc1dd457dc84d8eba9a8f44" params={{p0: (<Plus className="w-3.5 h-3.5" />)}} /></button>
                 {isConfirmingDelete ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-red-400">确认删除？子地点也会一并删除</span>
+                    <span className="text-xs text-red-400"><SfProjectMessage id="/source_6341f253752e9177f4337d8d" /></span>
                     <button
                       onClick={() => handleDelete(loc.id!)}
                       className="px-2 py-1 text-xs text-white bg-red-500 rounded hover:bg-red-600 transition-colors"
                     >
-                      确认
-                    </button>
+                      <SfProjectMessage3 id="/source_5763cd46e453a870bd3d71d6" /></button>
                     <button
                       onClick={() => setConfirmDeleteId(null)}
                       className="px-2 py-1 text-xs text-text-muted hover:text-text-primary transition-colors"
                     >
-                      取消
-                    </button>
+                      <SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button>
                   </div>
                 ) : (
                   <button
                     onClick={() => setConfirmDeleteId(loc.id!)}
                     className="flex items-center gap-1 px-3 py-1.5 text-red-400 hover:bg-red-500/10 text-xs rounded transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    删除地点
-                  </button>
+                  ><SfProjectMessage id="/source_35c5d298fe5c560f2b0c536a" params={{p0: (<Trash2 className="w-3.5 h-3.5" />)}} /></button>
                 )}
               </div>
             </div>
@@ -512,13 +517,10 @@ export default function LocationPanel({ project }: Props) {
 
   return (
     <div className="max-w-4xl">
-      <h2 className="text-xl font-bold text-text-primary mb-1">📍 重要地点</h2>
+      <h2 className="text-xl font-bold text-text-primary mb-1"><SfProjectMessage id="/source_1503904e4bb4990efa9c080b" /></h2>
       <p className="text-sm text-text-muted mb-4">
-        管理故事中的重要场景地点，支持标签组合与树状层级
-      </p>
-      {issueCount > 0 && <p role="status" className="mb-3 rounded border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-text-secondary">
-        有 {issueCount} 个地点的上级关系异常。原记录已保留，请在列表中选择有效上级或设为顶级；修复后再删除。
-      </p>}
+        <SfProjectMessage id="/source_ac6a27e4fee2b44bc38906cd" /></p>
+      {issueCount > 0 && <p role="status" className="mb-3 rounded border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-text-secondary"><SfProjectMessage id="/source_b24426838a8d5ede3f485a2c" params={{p0: (issueCount)}} /></p>}
       {editError && <p role="alert" className="mb-3 text-sm text-red-400">{editError}</p>}
       {damagedTags.map(({ location, issue }) => <LocationTagRepair key={`${viewScopeKey}:${location.id}`}
         location={location} issue={issue} onRepair={(tags, expectedTags) => updateLocation(location.id!, { tags }, { expectedTags })}
@@ -526,16 +528,14 @@ export default function LocationPanel({ project }: Props) {
           const scope = await resolveScopeLike(project.id!)
           const current = await db.importantLocations.get(location.id!)
           if (viewScopeKeyRef.current !== viewScopeKey || !current
-            || !await assertRecordInScope(scope, 'importantLocations', current, { owner: 'world' })) throw new Error('地点已删除或当前世界已切换，原修复输入仍已保留。')
-          if (viewScopeKeyRef.current !== viewScopeKey) throw new Error('当前世界已切换，原修复输入仍已保留。')
+            || !await assertRecordInScope(scope, 'importantLocations', current, { owner: 'world' })) throw new SfProjectCopyError("/source_0d86fe09375790bd3443a72f", '地点已删除或当前世界已切换，原修复输入仍已保留。')
+          if (viewScopeKeyRef.current !== viewScopeKey) throw new SfProjectCopyError("/source_7f2a187df9fa0587a825c725", '当前世界已切换，原修复输入仍已保留。')
           return current
         }} />)}
 
       {/* 工具栏 */}
       <div className="mb-4 flex items-center justify-between flex-wrap gap-2">
-        <div className="text-sm text-text-secondary">
-          共 <span className="text-text-primary font-medium">{locations.length}</span> 个地点
-        </div>
+        <div className="text-sm text-text-secondary"><SfProjectMessage id="/source_55d7c2d2bd02a0734a2c16db" params={{p0: (<span className="text-text-primary font-medium">{locations.length}</span>)}} /></div>
         <div className="flex items-center gap-2">
           {/* 视图切换 */}
           <div className="flex bg-bg-elevated rounded-lg p-0.5">
@@ -544,32 +544,25 @@ export default function LocationPanel({ project }: Props) {
               className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
                 view === 'tree' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
-            >
-              <GitBranch className="w-3.5 h-3.5" /> 树状图
-            </button>
+            ><SfProjectMessage id="/source_c7a50f3d149e14fb7791b110" params={{p0: (<GitBranch className="w-3.5 h-3.5" />)}} /></button>
             <button
               onClick={() => setView('list')}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
                 view === 'list' ? 'bg-accent text-white' : 'text-text-muted hover:text-text-primary'
               }`}
-            >
-              <List className="w-3.5 h-3.5" /> 列表
-            </button>
+            ><SfProjectMessage id="/source_c5aa99edfac338adac49adae" params={{p0: (<List className="w-3.5 h-3.5" />)}} /></button>
           </div>
           <button
             onClick={() => handleAdd(null)}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm rounded-md hover:bg-accent-hover transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            添加地点
-          </button>
+          ><SfProjectMessage id="/source_c7d802c1fdb033ce5f19bf26" params={{p0: (<Plus className="w-4 h-4" />)}} /></button>
           <button
             onClick={handleExtractLocations}
             disabled={extracting || candidateAction != null || extractRunId != null || recoverable != null}
             className="flex items-center gap-1.5 px-3 py-1.5 border border-accent/30 bg-accent/5 text-accent text-sm rounded-md hover:bg-accent/10 disabled:opacity-50 transition-colors"
           >
             {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            {extracting ? '正在分析正文…' : 'AI 从正文提取'}
+            {extracting ? <SfProjectMessage2 id="/source_36319fedcc837308386c5222" /> : <SfProjectMessage2 id="/source_5ce5b7a0f86130cd6c615741" />}
           </button>
         </div>
       </div>
@@ -580,12 +573,12 @@ export default function LocationPanel({ project }: Props) {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <div>
               <div className="font-medium">
-                {recoverable.safeToResume ? '发现未完成的地点提取' : '上次调用的模型结果无法判定'}
+                {recoverable.safeToResume ? <SfProjectMessage2 id="/source_cf3c33bb7f4fab6aa596a1ec" /> : <SfProjectMessage2 id="/source_ffcf1e75cf8f49e8407b7815" />}
               </div>
               <p className="mt-0.5 text-xs text-text-muted">
                 {recoverable.safeToResume
-                  ? `已完成 ${recoverable.nextCallIndex}/${recoverable.totalCalls} 个分块；继续时不会重复调用已完成分块。`
-                  : '为防止重复计费或重复候选，不会自动重试；请放弃这次运行后重新提取。'}
+                  ? <SfProjectMessage2 id="/source_15e7e63889de21763208c90c" params={{p0: (`${(recoverable.nextCallIndex)}`), p1: (`${(recoverable.totalCalls)}`)}} />
+                  : <SfProjectMessage2 id="/source_8aa8a5bb07393dbb04dfe2fe" />}
               </p>
             </div>
           </div>
@@ -596,19 +589,16 @@ export default function LocationPanel({ project }: Props) {
               disabled={extracting || candidateAction != null}
               className="px-3 py-1.5 text-xs text-text-muted hover:text-text-primary disabled:opacity-40"
             >
-              {candidateAction === 'abandon' ? '正在放弃…' : '放弃这次运行'}
+              {candidateAction === 'abandon' ? <SfProjectMessage2 id="/source_1d7303ea3ce1416c84f44541" /> : <SfProjectMessage2 id="/source_9bc414b83bc70599d1295f0e" />}
             </button>
             {recoverable.safeToResume && (
               <button
                 onClick={handleResumeExtraction}
                 disabled={extracting || candidateAction != null}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"
-              >
-                {extracting
+              ><SfProjectMessage id="/source_57156f0b544a9a2ee50f36d8" params={{p0: (extracting
                   ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  : <RotateCcw className="h-3.5 w-3.5" />}
-                继续提取
-              </button>
+                  : <RotateCcw className="h-3.5 w-3.5" />)}} /></button>
             )}
           </div>
         </div>
@@ -616,7 +606,7 @@ export default function LocationPanel({ project }: Props) {
 
       {(extracting || (extractError && !recoverable) || extractRunId != null || candidates.length > 0) && (
         <ExtractionReviewPanel
-          title="地点候选"
+          title={sfProjectCopy.text("/source_b7270cab0a2ec7e2733f00b6")}
           items={candidates}
           selected={selectedCandidates}
           loading={extracting}
@@ -635,7 +625,7 @@ export default function LocationPanel({ project }: Props) {
               <div className="font-medium text-sm text-text-primary">{item.name}</div>
               <p className="text-xs text-text-muted mt-0.5">{item.significance || item.description}</p>
               <div className="mt-1 flex flex-wrap gap-1">
-                {item.tags.map(tag => <span key={tag} className="px-1.5 py-0.5 rounded bg-bg-elevated text-[10px] text-text-muted">{TAG_EMOJI[tag]} {tag}</span>)}
+                {item.tags.map(tag => <span key={tag} className="px-1.5 py-0.5 rounded bg-bg-elevated text-[10px] text-text-muted">{TAG_EMOJI[tag]} {locationTagLabel(lang, tag)}</span>)}
               </div>
             </div>
           )}
@@ -653,7 +643,7 @@ export default function LocationPanel({ project }: Props) {
             }}
           />
           {locations.length > 0 && (
-            <p className="text-xs text-text-muted mt-2 text-center">点击节点可跳转到列表编辑</p>
+            <p className="text-xs text-text-muted mt-2 text-center"><SfProjectMessage id="/source_c241ac06fed8e5a5292acb1a" /></p>
           )}
         </div>
       )}
@@ -664,14 +654,11 @@ export default function LocationPanel({ project }: Props) {
           {locations.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-text-muted">
               <MapPin className="w-12 h-12 mb-3 opacity-30" />
-              <p className="text-sm mb-3">暂无地点</p>
+              <p className="text-sm mb-3"><SfProjectMessage id="/source_f3093e5a96c26f47a1fc28b9" /></p>
               <button
                 onClick={() => handleAdd(null)}
                 className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white text-sm rounded-md hover:bg-accent-hover transition-colors"
-              >
-                <Plus className="w-4 h-4" />
-                添加第一个地点
-              </button>
+              ><SfProjectMessage id="/source_a79e520bce26748385a1bbc3" params={{p0: (<Plus className="w-4 h-4" />)}} /></button>
             </div>
           ) : (
             listRows.map(({ location, depth }) => renderListItem(location, depth))

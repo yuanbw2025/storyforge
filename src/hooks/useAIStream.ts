@@ -1,11 +1,14 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
+import { useTranslation } from '../i18n'
+import { ProjectCopyText } from '../i18n/project-copy-value'
+import { preserveProjectUiMessage, renderProjectUiMessage, type ProjectUiMessage } from '../i18n/project-message-state'
 import { resolveRequestConfig, type StreamResult, type AIRequestConfigResolution } from '../lib/ai/client'
 import {
   streamRegisteredAIEntryV1,
   type FormalAICallMetaV1,
   type PreparedChapterStreamV2,
 } from '../lib/agent/formal-ai-entry'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../lib/ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../lib/ai/config-readiness'
 import { useAIConfigStore } from '../stores/ai-config'
 import {
   type AIGenerationSession,
@@ -52,9 +55,10 @@ const sharedAbortControllers = new Map<string, AbortController>()
  * 一级标签切换导致组件卸载时，生成仍继续，重新挂载可恢复输出。
  */
 export function useAIStream(sessionKey?: string): UseAIStreamReturn {
+  useTranslation()
   const [output, setOutput] = useState('')
   const [isStreaming, setIsStreaming] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ProjectUiMessage | null>(null)
   const [tokenUsage, setTokenUsage] = useState<TokenUsage | null>(null)
   const [operation, setLocalOperation] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -62,7 +66,8 @@ export function useAIStream(sessionKey?: string): UseAIStreamReturn {
 
   const currentOutput = sessionKey ? sharedSession.output : output
   const currentIsStreaming = sessionKey ? sharedSession.isStreaming : isStreaming
-  const currentError = sessionKey ? sharedSession.error : error
+  const errorMessage = sessionKey ? sharedSession.error : error
+  const currentError = errorMessage === null ? null : renderProjectUiMessage(errorMessage)()
   const currentTokenUsage = sessionKey ? sharedSession.tokenUsage : tokenUsage
   const currentOperation = sessionKey ? sharedSession.operation : operation
 
@@ -153,7 +158,7 @@ export function useAIStream(sessionKey?: string): UseAIStreamReturn {
     const effectiveConfig = (frozenResolution ?? resolveRequestConfig(config, meta)).config
 
     if (!isAIConfigReady(effectiveConfig)) {
-      const errMsg = getAIConfigRequiredMessage(effectiveConfig)
+      const errMsg = getAIConfigRequiredCopy(effectiveConfig)
       console.warn('[AI] 未配置可用 AI 服务，provider:', effectiveConfig.provider)
       if (sessionKey) {
         patchShared({ error: errMsg, isStreaming: false })
@@ -207,7 +212,7 @@ export function useAIStream(sessionKey?: string): UseAIStreamReturn {
       if ((err as Error).name === 'AbortError') {
         // 用户主动停止，不算错误
       } else if (!controller.signal.aborted && ownsRequest()) {
-        const errMsg = err instanceof Error ? err.message : '未知错误'
+        const errMsg = preserveProjectUiMessage(err, err instanceof Error ? err.message : new ProjectCopyText('/source_13a46616e16fe5e684349b20', '未知错误'))
         if (sessionKey) patchShared({ error: errMsg })
         else setError(errMsg)
       }

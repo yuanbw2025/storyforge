@@ -1,4 +1,11 @@
-import {CHAT_OPENING_CHECK_LABELS} from '../../lib/character-interaction/situation-production-review'
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { chatOpeningCheckLabels } from '../../i18n/chat-creation-labels'
+import { productProductionText } from '../../i18n/product-production'
+import { projectUiFailure, projectUiMessageText } from '../../i18n/project-message-state'
 import {readChatBuildOpeningChoicesV1} from '../../lib/character-interaction/author-build'
 import {useMemo} from 'react'
 import type {ProductProductionReviewArtifactV1} from '../../lib/product-production/service'
@@ -9,31 +16,34 @@ export default function SituationSelection({artifacts, disabled, onSelect, planJ
   artifacts: ProductProductionReviewArtifactV1[]; disabled: boolean; planJson?: string
   onSelect: (selection: {candidatesHash: string; sourceHash: string; selectedOptionKey: string}) => void
 }) {
+  const { lang } = useSfHelperLocale()
+  const checkLabels = chatOpeningCheckLabels(lang)
+
   const parsed = useMemo(() => {
     try {
       return {...readChatBuildOpeningChoicesV1(artifacts, planJson), error: null}
-    } catch (e) {return {error: e instanceof Error ? e.message : String(e)}}
+    } catch (e) {return {error: projectUiFailure(e)}}
   }, [artifacts, planJson])
-  if (parsed.error !== null) return <p role="alert" className="mt-3 text-xs text-error">{parsed.error}</p>
+  if (parsed.error !== null) return <p role="alert" className="mt-3 text-xs text-error">{projectUiMessageText(parsed.error, lang)}</p>
   const name = (key: string) => key === 'player' ? parsed.content.settings.narrative.personaName : parsed.content.participants.find(p => p.participantKey === key)?.name ?? key
   return <section className="mt-3 rounded border border-accent/40 bg-accent/5 p-4 text-xs" data-testid="chat-situation-selection">
-    <h3 className="font-semibold">选择故事开始的局面</h3>
-    <p className="mt-2 text-text-muted">比较背景、角色想做的事和待解决的问题。选定后，角色会在这个局面中行动，你仍可拒绝、改道或休息。这里的可能方向不会锁定未来剧情。</p>
-    <p className="mt-2 text-text-muted">{parsed.review ? '每个开场已按人物动机、可推进路径和选择边界审查。审查是生成辅助，不代表真人体验验收；未通过的开场不可直接选用。若全部不合适，可取消本次制作，调整设定后重新授权。' : '这是历史制作，尚无开场叙事审查记录。'}</p>
+    <h3 className="font-semibold"><SfProjectMessage id="/source_50acddcee5f35e9b1c24a86e" /></h3>
+    <p className="mt-2 text-text-muted"><SfProjectMessage id="/source_e199628a304ae6a8d9c32698" /></p>
+    <p className="mt-2 text-text-muted">{parsed.review ? <SfProjectMessage2 id="/source_3609683fedd9960cb1ec8d8d" /> : <SfProjectMessage2 id="/source_10593b18bac867cad04544f8" />}</p>
     <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{parsed.options.map(option => {const review = parsed.review?.options.find(row => row.optionKey === option.optionKey); return <article key={option.optionKey} className="rounded border border-border bg-bg-base p-3">
       <h4 className="font-semibold">{option.title}</h4><p className="mt-2">{option.pitch}</p>
       <p className="mt-2 text-text-muted">{option.situation.location} · {option.situation.timeLabel}</p>
-      <ul className="mt-3 space-y-2">{option.situation.goals.map(goal => <li key={goal.goalKey}><strong>{name(goal.actorKey)}</strong>想要{goal.desire}；顾虑是{goal.concern}；边界是{goal.boundary}。</li>)}</ul>
-      <ul className="mt-3 space-y-1">{option.situation.threads.map(thread => <li key={thread.threadKey}>{thread.question}<span className="block text-text-muted">收束条件：{thread.closureSignals.join('；')}</span></li>)}</ul>
-      {review?.agency && <div className="mt-3 rounded border border-border p-2" data-testid="chat-opening-agency"><p className="font-medium">{name(review.agency.actorKey)}的{review.agency.mode === 'wait' ? '等待依据' : '可行动机会'}</p><p className="mt-1">{option.situation.possibilities[review.agency.possibilityIndex].text}</p><p className="mt-1">可能带来的变化：{review.agency.expectedChange}</p><p className="mt-1 text-text-muted">仍需核实：{review.agency.unresolved}</p></div>}
-      {review?.development && <div className="mt-3 rounded border border-border p-2" data-testid="chat-opening-development"><p className="font-medium">这段局面如何发展</p><p className="mt-1">{option.situation.possibilities[review.development.possibilityIndex].text}</p><p className="mt-1">{review.development.expectedChange}</p><p className="mt-1 text-text-muted">仍待决定或核实：{review.development.unresolved}</p></div>}
-      {parsed.review && <div className="mt-3 space-y-2" data-testid="chat-opening-review">{parsed.review.options.find(row => row.optionKey === option.optionKey)!.checks.map(check => <details key={check.check} className={check.passed ? 'text-text-muted' : 'text-error'}><summary>{check.passed ? '通过' : '需调整'}：{CHAT_OPENING_CHECK_LABELS[check.check]}</summary><p className="mt-1">{check.reason}</p>{check.evidence.map((evidence, i) => <blockquote className="mt-1 border-l border-border pl-2" key={i}>{evidence.quote}</blockquote>)}</details>)}</div>}
-      <details className="mt-3"><summary className="cursor-pointer">查看完整背景与角色视角（作者可见）</summary>
-        <ul className="mt-2 space-y-2">{option.situation.facts.map(fact => <li key={fact.factKey}>{fact.text}<span className="block text-text-muted">知情者：{fact.audienceKeys.length ? fact.audienceKeys.map(name).join('、') : '暂时无人知情'}</span>{fact.discovery && <div className="mt-1 rounded border border-border p-2" data-testid="chat-discovery-rule"><p>可由 {fact.discovery.actorKeys.map(name).join('、')} 调查发现</p><p>发现条件：{fact.discovery.condition}</p><p className="text-text-muted">必要前提：{fact.discovery.prerequisiteFactKeys.map(key => option.situation.facts.find(f => f.factKey === key)?.text ?? key).join('；')}</p><p className="text-text-muted">选定此开场即确认这些条件。发现仅让调查角色获知；其他人需实际获知后才能使用。</p></div>}</li>)}</ul>
-        {option.situation.beliefs.map(b => <p className="mt-2" key={b.beliefKey}>{name(b.actorKey)}目前相信：{b.text}</p>)}
-        {option.situation.possibilities.map((p, i) => <p className="mt-2 text-text-muted" key={`${p.actorKey}-${i}`}>{name(p.actorKey)}可能尝试：{p.text}</p>)}
+      <ul className="mt-3 space-y-2">{option.situation.goals.map(goal => <li key={goal.goalKey}><SfProjectMessage id="/source_9924437a818b592344343ca7" params={{p0: (<strong>{name(goal.actorKey)}</strong>), p1: (goal.desire), p2: (goal.concern), p3: (goal.boundary)}} /></li>)}</ul>
+      <ul className="mt-3 space-y-1">{option.situation.threads.map(thread => <li key={thread.threadKey}>{thread.question}<span className="block text-text-muted"><SfProjectMessage id="/source_e7d2738a1858606fe4772084" params={{p0: (thread.closureSignals.join('；'))}} /></span></li>)}</ul>
+      {review?.agency && <div className="mt-3 rounded border border-border p-2" data-testid="chat-opening-agency"><p className="font-medium"><SfProjectMessage id="/source_73338fe506069ce531119f10" params={{p0: (name(review.agency.actorKey)), p1: (review.agency.mode === 'wait' ? getSfHelperCopy().text("/source_4e419c234397a11ae8ecbf78") : getSfHelperCopy().text("/source_96ae237f84623eaf559eb32f"))}} /></p><p className="mt-1">{option.situation.possibilities[review.agency.possibilityIndex].text}</p><p className="mt-1"><SfProjectMessage id="/source_71bda6b3316297cd72fcf953" params={{p0: (review.agency.expectedChange)}} /></p><p className="mt-1 text-text-muted"><SfProjectMessage id="/source_1b5294f1eef1d800116873ae" params={{p0: (review.agency.unresolved)}} /></p></div>}
+      {review?.development && <div className="mt-3 rounded border border-border p-2" data-testid="chat-opening-development"><p className="font-medium"><SfProjectMessage id="/source_c19455549f92311435c0942d" /></p><p className="mt-1">{option.situation.possibilities[review.development.possibilityIndex].text}</p><p className="mt-1">{review.development.expectedChange}</p><p className="mt-1 text-text-muted"><SfProjectMessage id="/source_eaeaa108e03f7e747f49ed09" params={{p0: (review.development.unresolved)}} /></p></div>}
+      {parsed.review && <div className="mt-3 space-y-2" data-testid="chat-opening-review">{parsed.review.options.find(row => row.optionKey === option.optionKey)!.checks.map(check => <details key={check.check} className={check.passed ? 'text-text-muted' : 'text-error'}><summary>{check.passed ? <SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /> : <SfProjectMessage2 id="/source_aa5d43168e37415df41d0376" />}{productProductionText(lang, 'labelSeparator')}{checkLabels[check.check]}</summary><p className="mt-1">{check.reason}</p>{check.evidence.map((evidence, i) => <blockquote className="mt-1 border-l border-border pl-2" key={i}>{evidence.quote}</blockquote>)}</details>)}</div>}
+      <details className="mt-3"><summary className="cursor-pointer"><SfProjectMessage id="/source_ef15a47b306089aef5bd55d4" /></summary>
+        <ul className="mt-2 space-y-2">{option.situation.facts.map(fact => <li key={fact.factKey}>{fact.text}<span className="block text-text-muted"><SfProjectMessage id="/source_69a1ed44ef7f7f581e6e65a7" params={{p0: (fact.audienceKeys.length ? fact.audienceKeys.map(name).join(productProductionText(lang, 'listSeparator')) : getSfHelperCopy().text("/source_945f825957ae8a5052c74fa7"))}} /></span>{fact.discovery && <div className="mt-1 rounded border border-border p-2" data-testid="chat-discovery-rule"><p><SfProjectMessage id="/source_91108180e2e75ac31eef7250" params={{p0: (fact.discovery.actorKeys.map(name).join(productProductionText(lang, 'listSeparator')))}} /></p><p><SfProjectMessage id="/source_539bb9790c68a8837e9a71b1" params={{p0: (fact.discovery.condition)}} /></p><p className="text-text-muted"><SfProjectMessage id="/source_45c1a5abe67974296a8938b4" params={{p0: (fact.discovery.prerequisiteFactKeys.map(key => option.situation.facts.find(f => f.factKey === key)?.text ?? key).join('；'))}} /></p><p className="text-text-muted"><SfProjectMessage id="/source_7dd6722400e85b5e7baaf086" /></p></div>}</li>)}</ul>
+        {option.situation.beliefs.map(b => <p className="mt-2" key={b.beliefKey}><SfProjectMessage id="/source_9429b84a1e4278bc426493f9" params={{p0: (name(b.actorKey)), p1: (b.text)}} /></p>)}
+        {option.situation.possibilities.map((p, i) => <p className="mt-2 text-text-muted" key={`${p.actorKey}-${i}`}><SfProjectMessage id="/source_9266fa65ffa6c7bfbeb667b8" params={{p0: (name(p.actorKey)), p1: (p.text)}} /></p>)}
       </details>
-      <button className="mt-4 rounded bg-accent px-3 py-2 text-white disabled:opacity-40" disabled={disabled || !!parsed.review?.options.find(row => row.optionKey === option.optionKey)?.checks.some(check => !check.passed)} onClick={() => onSelect({candidatesHash: parsed.candidatesHash, sourceHash: parsed.sourceHash, selectedOptionKey: option.optionKey})}>选择「{option.title}」并继续</button>
+      <button className="mt-4 rounded bg-accent px-3 py-2 text-white disabled:opacity-40" disabled={disabled || !!parsed.review?.options.find(row => row.optionKey === option.optionKey)?.checks.some(check => !check.passed)} onClick={() => onSelect({candidatesHash: parsed.candidatesHash, sourceHash: parsed.sourceHash, selectedOptionKey: option.optionKey})}><SfProjectMessage id="/source_9012447e63deaef3f2fbf670" params={{p0: (option.title)}} /></button>
     </article>})}</div>
   </section>
 }

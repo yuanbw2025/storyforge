@@ -1,3 +1,8 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
+import { locationType } from './geography-adapter'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 /**
  * Voronoi 地图 AI 适配器
  * AI 分析世界观设定 → 生成 MapGenConfig 参数（含地形模板 + 命名风格） → 引擎生成地图
@@ -51,9 +56,15 @@ const MAP_NUMBER_LIMITS = {
   mapWidthKm: [1, 1_000_000, false],
   distanceValue: [0.001, 10_000_000, false],
 } as const
-const MAP_NUMBER_GUIDANCE = Object.entries(MAP_NUMBER_LIMITS).map(([field, [min, max, integer]]) =>
-  `- ${field}：${integer ? '整数' : '数字'}，范围 ${min} 至 ${max}（含端点）`,
-).join('\n')
+function mapNumberGuidance(locale: LangCode) {
+  const copy = getProjectCopy(locale)
+  return Object.entries(MAP_NUMBER_LIMITS).map(([field, [min, max, integer]]) => {
+    const p1 = String(min), p2 = String(max)
+    return integer
+      ? copy.text('/source_c43b973990a6631d619f98f4', { p0: field, p1, p2 })
+      : copy.text('/source_b482d506aa8868328662e604', { p0: field, p1, p2 })
+  }).join('\n')
+}
 
 export const VORONOI_MAP_PROMPT_VERSION_V1 = 'world-map-config-v1' as const
 
@@ -66,169 +77,60 @@ export function buildVoronoiMapPrompt(
   locations: Location[],
   /** 自然/人文词条上下文（用户逐条登记的具体山川/势力/城池等），由 buildCodexContext 提供 */
   codexContext = '',
+  locale: LangCode = getLang(),
 ): ChatMessage[] {
+  const copy = getProjectCopy(locale)
   // 拼接世界观上下文 —— 读全用户已填的一切相关内容,一项不漏
   const contextParts: string[] = []
 
   if (worldview?.worldStructure)
-    contextParts.push(`【世界结构】${worldview.worldStructure}`)
+    contextParts.push(copy.text('/source_dcb7f5f5c049dddf809f91a9', { p0: worldview.worldStructure }))
   if (worldview?.worldDimensions)
-    contextParts.push(`【世界尺寸/疆域】${worldview.worldDimensions}`)
+    contextParts.push(copy.text('/source_e0458ddd9d0abf6dfc7b94d9', { p0: worldview.worldDimensions }))
   if (worldview?.continentLayout)
-    contextParts.push(`【地貌/大陆分布】${worldview.continentLayout}`)
+    contextParts.push(copy.text('/source_4e130558138ef7ce1d49f5ed', { p0: worldview.continentLayout }))
   if (worldview?.mountainsRivers)
-    contextParts.push(`【山川水系】${worldview.mountainsRivers}`)
+    contextParts.push(copy.text('/source_f0ec7b17ad1f4c5e43a73c5b', { p0: worldview.mountainsRivers }))
   if (worldview?.climateByRegion)
-    contextParts.push(`【气候环境】${worldview.climateByRegion}`)
+    contextParts.push(copy.text('/source_aa44e8e1a3afb53bbd96f598', { p0: worldview.climateByRegion }))
   if (worldview?.naturalResourceOverview)
-    contextParts.push(`【自然资源】${worldview.naturalResourceOverview}`)
+    contextParts.push(copy.text('/source_78b332139aeaca4bbf6da5cc', { p0: worldview.naturalResourceOverview }))
   if (worldview?.factionLayout)
-    contextParts.push(`【势力分布】${worldview.factionLayout}`)
+    contextParts.push(copy.text('/source_a8b347bd406108ff043906ff', { p0: worldview.factionLayout }))
   if (worldview?.regionDimensions)
-    contextParts.push(`【城池重镇】${worldview.regionDimensions}`)
+    contextParts.push(copy.text('/source_e61c2aeb134123669ee74c27', { p0: worldview.regionDimensions }))
   if (worldview?.races)
-    contextParts.push(`【种族设定】${worldview.races}`)
+    contextParts.push(copy.text('/source_73a6774056fabc84b0c856e3', { p0: worldview.races }))
   if (worldview?.politicsOverview)
-    contextParts.push(`【政治制度】${worldview.politicsOverview}`)
+    contextParts.push(copy.text('/source_ba18bc79ebd65cca67f3d29d', { p0: worldview.politicsOverview }))
   if (worldview?.economyOverview)
-    contextParts.push(`【经济制度】${worldview.economyOverview}`)
+    contextParts.push(copy.text('/source_59b58486e5d247f07faa7291', { p0: worldview.economyOverview }))
   if (worldview?.cultureOverview)
-    contextParts.push(`【文化制度】${worldview.cultureOverview}`)
+    contextParts.push(copy.text('/source_76100de0f6f688f3726e88b0', { p0: worldview.cultureOverview }))
   if (overview)
-    contextParts.push(`【地理总述】${overview}`)
+    contextParts.push(copy.text('/source_0786d73e489d5f0a7755cbca', { p0: overview }))
   if (codexContext && codexContext.trim())
-    contextParts.push(`【已登记词条（具体山川/势力/城池等，名字务必采用）】\n${codexContext.trim()}`)
+    contextParts.push(copy.text('/source_9d244a1efb66243b5b7edaf6', { p0: codexContext.trim() }))
 
   const locationList = locations.length > 0
     ? locations
-        .map(l => `- ${l.name}（${l.type}）：${l.description || '无描述'}`)
+        .map(l => {
+          const kind = locationType(copy, l.type)
+          const description = l.description || copy.text('/source_cb8266069d0c544590526d08')
+          return locale === 'zh-CN' ? `- ${l.name}（${kind}）：${description}` : `- ${l.name} (${kind}): ${description}`
+        })
         .join('\n')
     : ''
 
   const worldContext = contextParts.length > 0
     ? contextParts.join('\n')
-    : '（用户未填写世界观描述，请生成一个中文古风奇幻世界）'
+    : copy.text('/source_f44a73f97b9347253d61c0ad')
 
-  const systemPrompt = `你是一位奇幻世界地图参数设计师。你需要根据用户的世界观文字描述，输出一组地图生成引擎的配置参数（JSON），引擎会用 Voronoi 细分算法自动生成完整的地形、河流、生态群落和城市。
+  const systemPrompt = copy.text('/source_ecdb815b20477ac3126442ad', {
+    p0: mapNumberGuidance(locale), p1: String(MAP_NUMBER_LIMITS.stateCount[0]),
+  })
 
-**你的任务**：
-分析用户的世界设定文字，将其转化为以下参数。你不需要指定具体的坐标或多边形——本地约束求解器会计算坐标，引擎会自动生成地形。你只需要控制宏观参数、命名和定性空间关系。
-
-**严格要求**：
-1. 返回**纯 JSON**，不要用 markdown 包裹，不要添加解释文字
-2. JSON 必须能被 JSON.parse() 直接解析
-3. 必须遵守以下引擎数值范围。说明中带证据的可选字段仅在资料支持时输出。
-
-${MAP_NUMBER_GUIDANCE}
-
-**参数说明**：
-{
-  "seed": "随机种子字符串",
-  "mapName": "世界名称",
-  "pointCount": 10000,
-  "landRatio": 0.45,
-  "continentCount": 2,
-  "stateCount": 8,
-  "burgDensity": 0.5,
-  "temperatureShift": 0,
-  "precipitationFactor": 1.0,
-
-  "heightmapTemplate": "continents",
-  // 地形模板，从以下选一个：
-  // "continents"    — 多大陆（默认，多块独立大陆+海洋）
-  // "pangea"        — 盘古大陆（一整块超级大陆）
-  // "archipelago"   — 群岛（大量分散小岛）
-  // "volcano"       — 火山岛（中心高峰的单体岛屿）
-  // "isthmus"       — 地峡（两块大陆以窄桥相连）
-  // "peninsula"     — 半岛（从大陆延伸出的狭长半岛）
-  // "mediterranean" — 内海/地中海（大陆环绕中心海域）
-  // "atoll"         — 环礁（环状珊瑚岛链）
-  // "shattered"     — 碎裂大陆（原本一体后来碎裂）
-  // "highland"      — 高原（大面积平坦高地+边缘山脉）
-
-  "namingStyle": "chinese",
-  // 命名风格，从以下选一个：
-  // "chinese"     — 中文古风（修仙/武侠/东方奇幻）
-  // "japanese"    — 日式和风（和风/忍者/阴阳师）
-  // "european"    — 欧洲中世纪（骑士/城堡/剑与魔法）
-  // "arabic"      — 阿拉伯/沙漠（一千零一夜风格）
-  // "highFantasy" — 高魔奇幻（精灵/矮人/龙）
-  // "darkFantasy" — 暗黑奇幻（末世/亡灵/恐怖）
-
-  "stateNames": ["国家1", "国家2", ...],
-  "burgNames":  ["首都1", "首都2", ..., "城镇1", "城镇2", ...],
-  "riverNames": ["河流1", "河流2", ...],
-  "mapWidthKm": 3000,
-  "mapWidthEvidenceQuote": "东西横跨三千公里",
-  "spatialEntities": [
-    {
-      "name": "天南帝国",
-      "kind": "state",
-      "scaleTier": "empire",
-      "capitalName": "天南城",
-      "source": "explicit",
-      "evidenceQuote": "天南帝国以天南城为都"
-    },
-    {
-      "name": "落雁镇",
-      "kind": "settlement",
-      "scaleTier": "town",
-      "source": "explicit",
-      "evidenceQuote": "边陲·落雁镇"
-    },
-    {
-      "name": "天南城",
-      "kind": "settlement",
-      "scaleTier": "metropolis",
-      "source": "explicit",
-      "evidenceQuote": "天南城"
-    }
-  ],
-  "spatialRelations": [
-    {
-      "from": "落雁镇",
-      "to": "天南城",
-      "direction": "north-west",
-      "distanceTier": "far",
-      "distanceValue": 100,
-      "distanceUnit": "li",
-      "source": "explicit",
-      "evidenceQuote": "落雁镇在天南城西北百里"
-    }
-  ]
-}
-
-**空间约束枚举**：
-- kind 只能是 state / settlement / fortress / mountain / river / region / landmark
-- scaleTier 可省略，只能是 supercontinent / empire / kingdom / province / metropolis / city / town / village / fortress / landmark。仅在资料明确给出其中一种规模时使用。河流、海湾等只有类别的实体省略 scaleTier，不能把 kind 或地貌名称当作 scaleTier。
-- direction 表示 from 位于 to 的哪个方向，只能是 north / north-east / east / south-east / south / south-west / west / north-west
-- distanceTier 只能是 adjacent / near / medium / far / very-far
-- distanceUnit 只能是 km（公里）/ li（里）/ day（日程）/ month（月程）
-
-**【铁律 · 必须尊重用户已设定的内容】**：
-- 用户在上文写明的**势力 / 国家名**，必须原样放进 stateNames；写明的**城池 / 重镇 / 重要地点名**（含「城池重镇」「已登记词条」「已设定地点」里的），必须原样放进 burgNames；写明的**山川 / 河流名**（含「山川水系」「词条」里的），必须原样放进 riverNames。**一个都不许漏、不许改名。**
-- **数量以用户为准**：stateCount 在允许范围内按已登记势力的数量填写。少于 ${MAP_NUMBER_LIMITS.stateCount[0]} 个时，保留已有名称，补足程序地图需要的显示项，补充的空间实体用 source="inferred"。超出显示上限的名称仍保留在 spatialEntities。stateNames 和 burgNames 的条目数均不得少于 stateCount，城池优先保留原有名称。
-- 用户没给、但地图需要的元素（还缺多少城镇名、地形走向、温湿度档、大陆数等），你**在不与用户已给内容冲突的前提下合理补全**——这是补全，不是覆盖。
-- 用户明确写出的国家、聚落、要塞、山脉、河流、区域和地标放入 spatialEntities；明确写出的相对方位、远近或里程放入 spatialRelations。关系两端必须先出现在 spatialEntities 中。
-- source="explicit" 时 evidenceQuote 必须是下方用户资料里可以逐字搜索到的连续原文，保留原标点和空格，不得改写、拼接或伪造。没有逐字证据时标记 source="inferred"，直接省略 evidenceQuote 键。
-- 一条空间关系至少提供 direction、distanceTier 或成对的 distanceValue 与 distanceUnit。只有归属或流入关系而没有可填写的方向或距离时，将地点保留在实体列表中，省略该关系。没有值的可选属性直接省略，不能填 null 或空字符串。没有空间实体或空间关系时，对应数组填 []。
-- 用户明确提供世界/疆域横向尺寸时才输出 mapWidthKm，并同时给出逐字 mapWidthEvidenceQuote；不要把面积、人口或你的推测当成横向尺寸。
-- 不要输出 x/y、经纬度、数据库 ID 或多边形；不要为了凑关系而覆盖用户设定。冲突关系都保留给本地诊断。
-
-**参数设计指导**：
-- **遵循历史地理学 · 人地互动常识**：城镇 / 国家依水土而聚——大河流域、海岸、河口、绿洲、平原、交通要冲（渡口 / 关隘 / 港口 / 商路）与矿盐良田是人口与城池密集区；沙漠、极地、高山、密林地广人稀。据此推断：① burgDensity（水土丰美的世界设高，荒漠极地世界设低）；② stateCount 与国界——大山脉 / 宽河 / 沙海是天然疆界，国家依地形分块而非均分；③ 生态配色随气候带。整体让"哪里该有城、哪里该荒、国界沿何处"符合地理逻辑，避免把城镇均匀撒满或撒进不毛之地。
-- 根据世界观风格选择 heightmapTemplate：比如"诸岛"用 archipelago，"一块大陆"用 pangea，"高原"用 highland
-- 根据世界观文化氛围选择 namingStyle：中式修仙/武侠 → chinese；和风 → japanese；西方奇幻 → european 或 highFantasy
-- 如果世界观提到"北方寒冷"，设 temperatureShift 为负值；"干旱沙漠"，设 precipitationFactor < 0.6；"群岛"，设 landRatio=0.25-0.35 + heightmapTemplate="archipelago"
-- burgNames 的前 stateCount 个会作为首都名，之后的作为普通城镇名；burgNames 长度至少为 stateCount 的 2-3 倍
-- 补全的名字（用户没给的）必须符合所选 namingStyle 风格`
-
-  const userPrompt = `请根据以下世界观描述，设计地图生成参数 JSON：
-
-${worldContext}
-${locationList ? `\n已设定的地点：\n${locationList}` : ''}
-
-请输出纯 JSON 格式的地图参数。`
+  const userPrompt = copy.text('/source_2a0357e8f3fbf76240022e7e', { p0: worldContext, p1: locationList ? copy.text('/source_ae46c387e3af351bd98a3c17', { p0: locationList }) : '' })
 
   return [
     { role: 'system', content: systemPrompt },
@@ -242,17 +144,19 @@ ${locationList ? `\n已设定的地点：\n${locationList}` : ''}
 export function buildVoronoiMapPromptFromRegisteredContextV1(
   contextText: string,
   targetNodeName: string,
+  locale: LangCode = getLang(),
 ): ChatMessage[] {
-  const messages = buildVoronoiMapPrompt(null, '', [], '')
+  const copy = getProjectCopy(locale)
+  const messages = buildVoronoiMapPrompt(null, '', [], '', locale)
   messages[1] = {
     role: 'user',
-    content: `请根据以下经过登记的当前世界资料，为目标世界“${targetNodeName}”设计地图生成参数 JSON。\n\n${contextText || '（当前登记来源均为空，请生成最小可用地图。）'}\n\nmapName 必须填写目标世界名称“${targetNodeName}”。请输出纯 JSON 格式的地图参数。`,
+    content: copy.text('/source_2cc6878675a22c455e9788ac', { p0: targetNodeName, p1: contextText || copy.text('/source_3926f29ad24ab6c06335f9af'), p2: targetNodeName }),
   }
   return messages
 }
 
-export function readVoronoiMapPromptTemplateSnapshotV1(): ChatMessage[] {
-  return buildVoronoiMapPromptFromRegisteredContextV1('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}')
+export function readVoronoiMapPromptTemplateSnapshotV1(locale: LangCode = getLang()): ChatMessage[] {
+  return buildVoronoiMapPromptFromRegisteredContextV1('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}', locale)
 }
 
 const STRICT_TOP_LEVEL_KEYS = [
@@ -272,34 +176,34 @@ function assertExactObjectKeys(
   value: unknown,
   allowed: readonly string[],
   required: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): asserts value is Record<string, unknown> {
-  if (!isRecord(value)) throw new Error(`${label}必须是对象。`)
+  if (!isRecord(value)) throw ((sfErrorP013) => new SfProjectCopyError("/source_0d85470a09df3b24681890a1", `${sfErrorP013}必须是对象。`, {p0: sfErrorP013}))(sfCopyParameter(label))
   const keys = Object.keys(value)
   const unknown = keys.find(key => !allowed.includes(key))
   const missing = required.find(key => !Object.prototype.hasOwnProperty.call(value, key))
-  if (unknown) throw new Error(`${label}包含未允许字段 ${unknown}。`)
-  if (missing) throw new Error(`${label}缺少字段 ${missing}。`)
+  if (unknown) throw ((sfErrorP012, sfErrorP15) => new SfProjectCopyError("/source_9debfccf52c15e9d740bcd24", `${sfErrorP012}包含未允许字段 ${sfErrorP15}。`, {p0: sfErrorP012, p1: sfErrorP15}))(sfCopyParameter(label), `${(unknown)}`)
+  if (missing) throw ((sfErrorP011, sfErrorP14) => new SfProjectCopyError("/source_88fb63c157787f8361a20983", `${sfErrorP011}缺少字段 ${sfErrorP14}。`, {p0: sfErrorP011, p1: sfErrorP14}))(sfCopyParameter(label), `${(missing)}`)
 }
 
-function strictNumber(value: unknown, label: string, min: number, max: number, integer = false): number {
+function strictNumber(value: unknown, label: string | SfProjectCopyFragment, min: number, max: number, integer = false): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
-    throw new Error(`${label}超出允许范围。`)
+    throw ((sfErrorP010) => new SfProjectCopyError("/source_cd8970f303ec50c78269cfdc", `${sfErrorP010}超出允许范围。`, {p0: sfErrorP010}))(sfCopyParameter(label))
   }
   return value
 }
 
-function strictText(value: unknown, label: string, max = 100): string {
+function strictText(value: unknown, label: string | SfProjectCopyFragment, max = 100): string {
   if (typeof value !== 'string' || value.trim().length < 1 || value.trim().length > max) {
-    throw new Error(`${label}必须是 1～${max} 字符的非空字符串。`)
+    throw ((sfErrorP09, sfErrorP13) => new SfProjectCopyError("/source_28e505b03ab6b8d704ea15dc", `${sfErrorP09}必须是 1～${sfErrorP13} 字符的非空字符串。`, {p0: sfErrorP09, p1: sfErrorP13}))(sfCopyParameter(label), `${(max)}`)
   }
   return value.trim()
 }
 
-function strictNames(value: unknown, label: string, max: number): string[] {
-  if (!Array.isArray(value) || value.length > max) throw new Error(`${label}必须是不超过 ${max} 项的数组。`)
-  const names = value.map((item, index) => strictText(item, `${label}[${index}]`))
-  if (new Set(names).size !== names.length) throw new Error(`${label}不得包含重名。`)
+function strictNames(value: unknown, label: string | SfProjectCopyFragment, max: number): string[] {
+  if (!Array.isArray(value) || value.length > max) throw ((sfErrorP08, sfErrorP12) => new SfProjectCopyError("/source_2d36952af7efadb07ff15485", `${sfErrorP08}必须是不超过 ${sfErrorP12} 项的数组。`, {p0: sfErrorP08, p1: sfErrorP12}))(sfCopyParameter(label), `${(max)}`)
+  const names = value.map((item, index) => strictText(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])))
+  if (new Set(names).size !== names.length) throw ((sfErrorP07) => new SfProjectCopyError("/source_d0b76b2bb18ab52a4bdcca53", `${sfErrorP07}不得包含重名。`, {p0: sfErrorP07}))(sfCopyParameter(label))
   return names
 }
 
@@ -307,22 +211,22 @@ function strictNames(value: unknown, label: string, max: number): string[] {
 export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenConfig {
   const cleaned = raw.trim()
   if (cleaned.startsWith('```') || cleaned.endsWith('```')) {
-    throw new Error('地图配置必须是纯 JSON，不得包含 Markdown 代码围栏。')
+    throw new SfProjectCopyError("/source_d803a1704269baa548267900", '地图配置必须是纯 JSON，不得包含 Markdown 代码围栏。')
   }
   const parsed: unknown = JSON.parse(cleaned)
-  assertExactObjectKeys(parsed, STRICT_TOP_LEVEL_KEYS, STRICT_REQUIRED_KEYS, '地图配置')
+  assertExactObjectKeys(parsed, STRICT_TOP_LEVEL_KEYS, STRICT_REQUIRED_KEYS, new SfProjectCopyText("/source_5a3328deca01c23c51bde681",'地图配置'))
 
   const stateCount = strictNumber(parsed.stateCount, 'stateCount', ...MAP_NUMBER_LIMITS.stateCount)
   const stateNames = strictNames(parsed.stateNames, 'stateNames', MAP_NUMBER_LIMITS.stateCount[1])
   const burgNames = strictNames(parsed.burgNames, 'burgNames', 100)
   const riverNames = strictNames(parsed.riverNames, 'riverNames', 100)
-  if (stateNames.length < stateCount) throw new Error('stateNames 数量不得少于 stateCount。')
-  if (burgNames.length < stateCount) throw new Error('burgNames 数量不得少于 stateCount。')
-  if (!isAllowed(parsed.heightmapTemplate, VALID_TEMPLATES)) throw new Error('heightmapTemplate 不在闭集。')
-  if (!isAllowed(parsed.namingStyle, VALID_NAMING)) throw new Error('namingStyle 不在闭集。')
+  if (stateNames.length < stateCount) throw new SfProjectCopyError("/source_6cb6d59ce4b09cc93aa99c90", 'stateNames 数量不得少于 stateCount。')
+  if (burgNames.length < stateCount) throw new SfProjectCopyError("/source_47cec88cf85386c7c74d31af", 'burgNames 数量不得少于 stateCount。')
+  if (!isAllowed(parsed.heightmapTemplate, VALID_TEMPLATES)) throw new SfProjectCopyError("/source_c47d2cccbb4dec66202df645", 'heightmapTemplate 不在闭集。')
+  if (!isAllowed(parsed.namingStyle, VALID_NAMING)) throw new SfProjectCopyError("/source_14729c78b855296d71bcf27b", 'namingStyle 不在闭集。')
 
   if (!Array.isArray(parsed.spatialEntities) || parsed.spatialEntities.length > 120) {
-    throw new Error('spatialEntities 必须是不超过 120 项的数组。')
+    throw new SfProjectCopyError("/source_1f8aaebdb53adbccfe2ed72e", 'spatialEntities 必须是不超过 120 项的数组。')
   }
   const entityNames = new Set<string>()
   const spatialEntities = parsed.spatialEntities.map((value, index): MapSpatialEntity => {
@@ -333,19 +237,19 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
       `spatialEntities[${index}]`,
     )
     const name = strictText(value.name, `spatialEntities[${index}].name`)
-    if (entityNames.has(name)) throw new Error(`spatialEntities 出现重复实体 ${name}。`)
+    if (entityNames.has(name)) throw ((sfErrorP06) => new SfProjectCopyError("/source_74e42d66b2fc919414d31fa8", `spatialEntities 出现重复实体 ${sfErrorP06}。`, {p0: sfErrorP06}))(`${(name)}`)
     entityNames.add(name)
-    if (!isAllowed(value.kind, VALID_ENTITY_KINDS)) throw new Error(`spatialEntities[${index}].kind 不在闭集。`)
+    if (!isAllowed(value.kind, VALID_ENTITY_KINDS)) throw ((sfErrorP05) => new SfProjectCopyError("/source_bee40e111326524563fa34cc", `spatialEntities[${sfErrorP05}].kind 不在闭集。`, {p0: sfErrorP05}))(`${(index)}`)
     if (value.scaleTier !== undefined && !isAllowed(value.scaleTier, VALID_SCALE_TIERS)) {
-      throw new Error(`spatialEntities[${index}].scaleTier 不在闭集。`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_78cdf9957b328b4799e62146", `spatialEntities[${sfErrorP04}].scaleTier 不在闭集。`, {p0: sfErrorP04}))(`${(index)}`)
     }
-    if (value.capitalName !== undefined && value.kind !== 'state') throw new Error('只有 state 实体可声明 capitalName。')
-    if (value.source !== 'explicit' && value.source !== 'inferred') throw new Error('实体 source 不在闭集。')
-    const evidenceQuote = value.evidenceQuote === undefined ? undefined : strictText(value.evidenceQuote, '实体 evidenceQuote', 300)
+    if (value.capitalName !== undefined && value.kind !== 'state') throw new SfProjectCopyError("/source_a0a1c500881033925903917f", '只有 state 实体可声明 capitalName。')
+    if (value.source !== 'explicit' && value.source !== 'inferred') throw new SfProjectCopyError("/source_2b7f40bc7edee8301d2197d7", '实体 source 不在闭集。')
+    const evidenceQuote = value.evidenceQuote === undefined ? undefined : strictText(value.evidenceQuote, new SfProjectCopyText("/source_e0e62a909cb3a48ae8d23b33",'实体 evidenceQuote'), 300)
     if (value.source === 'explicit' && (!evidenceQuote || !hasExactEvidence(sourceText, evidenceQuote))) {
-      throw new Error(`实体 ${name} 的 explicit 证据不是登记来源逐字引文。`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_a085c4db0146b23956db6a8d", `实体 ${sfErrorP03} 的 explicit 证据不是登记来源逐字引文。`, {p0: sfErrorP03}))(`${(name)}`)
     }
-    if (value.source === 'inferred' && evidenceQuote !== undefined) throw new Error(`推断实体 ${name} 不得伪装逐字证据。`)
+    if (value.source === 'inferred' && evidenceQuote !== undefined) throw ((sfErrorP02) => new SfProjectCopyError("/source_2b1589bb23673f6ac9166035", `推断实体 ${sfErrorP02} 不得伪装逐字证据。`, {p0: sfErrorP02}))(`${(name)}`)
     return {
       name,
       kind: value.kind,
@@ -357,7 +261,7 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
   })
 
   if (!Array.isArray(parsed.spatialRelations) || parsed.spatialRelations.length > 240) {
-    throw new Error('spatialRelations 必须是不超过 240 项的数组。')
+    throw new SfProjectCopyError("/source_7487503265eb732fa0da3cb8", 'spatialRelations 必须是不超过 240 项的数组。')
   }
   const spatialRelations = parsed.spatialRelations.map((value, index): MapSpatialRelation => {
     assertExactObjectKeys(
@@ -368,25 +272,25 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
     )
     const from = strictText(value.from, 'relation.from')
     const to = strictText(value.to, 'relation.to')
-    if (from === to || !entityNames.has(from) || !entityNames.has(to)) throw new Error('空间关系端点必须是两个不同的登记实体。')
-    if (value.direction !== undefined && !isAllowed(value.direction, VALID_DIRECTIONS)) throw new Error('relation.direction 不在闭集。')
-    if (value.distanceTier !== undefined && !isAllowed(value.distanceTier, VALID_DISTANCE_TIERS)) throw new Error('relation.distanceTier 不在闭集。')
+    if (from === to || !entityNames.has(from) || !entityNames.has(to)) throw new SfProjectCopyError("/source_38dde306cf9a8a7d484c213a", '空间关系端点必须是两个不同的登记实体。')
+    if (value.direction !== undefined && !isAllowed(value.direction, VALID_DIRECTIONS)) throw new SfProjectCopyError("/source_17324f8b76cc08e8099b7829", 'relation.direction 不在闭集。')
+    if (value.distanceTier !== undefined && !isAllowed(value.distanceTier, VALID_DISTANCE_TIERS)) throw new SfProjectCopyError("/source_f7af28c217e17c877f67b59b", 'relation.distanceTier 不在闭集。')
     const hasDistance = value.distanceValue !== undefined || value.distanceUnit !== undefined
     if (hasDistance && (value.distanceValue === undefined || !isAllowed(value.distanceUnit, VALID_DISTANCE_UNITS))) {
-      throw new Error('distanceValue 与 distanceUnit 必须成对出现。')
+      throw new SfProjectCopyError("/source_e54bf503370211297fc56b32", 'distanceValue 与 distanceUnit 必须成对出现。')
     }
     const distanceValue = value.distanceValue === undefined
       ? undefined
       : strictNumber(value.distanceValue, 'relation.distanceValue', ...MAP_NUMBER_LIMITS.distanceValue)
     if (value.direction === undefined && value.distanceTier === undefined && distanceValue === undefined) {
-      throw new Error('空间关系至少需要方向、距离档或精确距离之一。')
+      throw new SfProjectCopyError("/source_e31af49dd86785316787499e", '空间关系至少需要方向、距离档或精确距离之一。')
     }
-    if (value.source !== 'explicit' && value.source !== 'inferred') throw new Error('关系 source 不在闭集。')
-    const evidenceQuote = value.evidenceQuote === undefined ? undefined : strictText(value.evidenceQuote, '关系 evidenceQuote', 300)
+    if (value.source !== 'explicit' && value.source !== 'inferred') throw new SfProjectCopyError("/source_d74d7a3a52ddf7d86251067e", '关系 source 不在闭集。')
+    const evidenceQuote = value.evidenceQuote === undefined ? undefined : strictText(value.evidenceQuote, new SfProjectCopyText("/source_1bcac33536427867c627fb5d",'关系 evidenceQuote'), 300)
     if (value.source === 'explicit' && (!evidenceQuote || !hasExactEvidence(sourceText, evidenceQuote))) {
-      throw new Error(`${from}→${to} 的 explicit 证据不是登记来源逐字引文。`)
+      throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_a7d056b3d2ba312d5d6c7e5f", `${sfErrorP0}→${sfErrorP1} 的 explicit 证据不是登记来源逐字引文。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(from)}`, `${(to)}`)
     }
-    if (value.source === 'inferred' && evidenceQuote !== undefined) throw new Error('推断关系不得伪装逐字证据。')
+    if (value.source === 'inferred' && evidenceQuote !== undefined) throw new SfProjectCopyError("/source_ceb56421e91199ae8cf3b753", '推断关系不得伪装逐字证据。')
     return {
       from,
       to,
@@ -400,16 +304,16 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
 
   const hasMapWidth = parsed.mapWidthKm !== undefined || parsed.mapWidthEvidenceQuote !== undefined
   if (hasMapWidth && (parsed.mapWidthKm === undefined || parsed.mapWidthEvidenceQuote === undefined)) {
-    throw new Error('mapWidthKm 与 mapWidthEvidenceQuote 必须成对出现。')
+    throw new SfProjectCopyError("/source_decbb6f4bcfac2ac4f73ba4d", 'mapWidthKm 与 mapWidthEvidenceQuote 必须成对出现。')
   }
   const mapWidthEvidenceQuote = parsed.mapWidthEvidenceQuote === undefined
     ? undefined
     : strictText(parsed.mapWidthEvidenceQuote, 'mapWidthEvidenceQuote', 300)
   if (mapWidthEvidenceQuote && !/[0-9０-９一二三四五六七八九十百千万亿两〇零][0-9０-９一二三四五六七八九十百千万亿两〇零.,，．]*\s*(?:公里|千米|里|英里|kilomet(?:er|re)s?|km|miles?)/i.test(mapWidthEvidenceQuote)) {
-    throw new Error('地图横向尺寸的证据必须包含明确的距离数值和单位。')
+    throw new SfProjectCopyError("/source_4a937f9022da6c51fb8d8b38", '地图横向尺寸的证据必须包含明确的距离数值和单位。')
   }
   if (mapWidthEvidenceQuote && !hasExactEvidence(sourceText, mapWidthEvidenceQuote)) {
-    throw new Error('mapWidthEvidenceQuote 不是登记来源逐字引文。')
+    throw new SfProjectCopyError("/source_08b55911b484ecefa228c787", 'mapWidthEvidenceQuote 不是登记来源逐字引文。')
   }
 
   return {

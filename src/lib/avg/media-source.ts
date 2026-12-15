@@ -1,3 +1,7 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { parseAvgAuthorWorkspaceV1, type AvgAuthorWorkspaceV1 } from './author-workspace-contract'
 import { parseAvgVisualProductionBatchV1, type AvgVisualProductionBatchV1, type AvgVisualProductionRequirementV1 } from './media-production-contract'
@@ -21,7 +25,7 @@ export function normalizeAvgMediaSourceInputV1(value: AvgMediaSourceInputV1) {
   const scenes = new Set(source.systemPlan.scenes.map(s => s.key)), characters = new Set(source.systemPlan.characters.map(c => c.key))
   for (const script of source.scripts) {
     if (!scenes.has(script.sceneKey) || script.lines.some(line => line.speakerKey !== null && !characters.has(line.speakerKey))) {
-      throw new Error('[avg-media] 媒资来源脚本引用未知场景或人物')
+      throw new SfProjectCopyError("/source_8a146a89382ddb1711cfe6a5", '[avg-media] 媒资来源脚本引用未知场景或人物')
     }
   }
   return { schema: 'storyforge.avg.media-source-input' as const, version: 1 as const, systemPlan: source.systemPlan,
@@ -38,14 +42,14 @@ export async function hashAvgMediaSourceInputV1(input: AvgMediaSourceInputV1): P
 export async function validateAvgVisualProductionBatchSourceV1(value: unknown, input: AvgMediaSourceInputV1): Promise<AvgVisualProductionBatchV1> {
   const batch = parseAvgVisualProductionBatchV1(value), source = normalizeAvgMediaSourceInputV1(input)
   if (batch.aspectRatio !== source.aspectRatio || batch.sourceInputHash !== await hashProductProductionValueV2(source)) {
-    throw new Error('[avg-media] 系统、文本或画幅已变化，请重新冻结媒资需求')
+    throw new SfProjectCopyError("/source_0e4cf7b1eac1c496ae3cb49f", '[avg-media] 系统、文本或画幅已变化，请重新冻结媒资需求')
   }
   const plan = source.systemPlan
   if(batch.characterFamily){
     const {proposal}=batch.characterFamily,{proposalHash,...body}=proposal
     if(proposalHash!==await hashAvgCharacterFamilyProposalV1(body)||proposal.sourceInputHash!==batch.sourceInputHash
       ||!plan.characters.some(character=>character.key===proposal.plan.subjectKey)
-      ||canonicalProductProductionJsonV2(composeAvgCharacterFamilyRequirementsV1(proposal.plan))!==canonicalProductProductionJsonV2(batch.requirements))throw new Error('[avg-family] 家族提案、授权或准确变体需求已变化，请重新核对')
+      ||canonicalProductProductionJsonV2(composeAvgCharacterFamilyRequirementsV1(proposal.plan))!==canonicalProductProductionJsonV2(batch.requirements))throw new SfProjectCopyError("/source_b1dcb8ccbd6d89cd85c6c2bd", '[avg-family] 家族提案、授权或准确变体需求已变化，请重新核对')
   }
   assertAvgVisualRequirementSourceConsumersV1(batch.requirements,source)
   return batch
@@ -60,21 +64,21 @@ export function assertAvgVisualRequirementSourceConsumersV1(requirements:Pick<Av
       const scene = plan.scenes.find(s => s.key === c.sceneKey), script = source.scripts.find(s => s.sceneKey === c.sceneKey)
       // The current script codec requires beatKey === lineKey, and the
       // executable module uses that canonical line identity as its Cue clock.
-      if (!scene || !script?.lines.some(line => line.lineKey === r.triggerBeatKey)) throw new Error('[avg-media] 演出消费缺少准确场景和触发拍')
+      if (!scene || !script?.lines.some(line => line.lineKey === r.triggerBeatKey)) throw new SfProjectCopyError("/source_ba3a3b3475d33efbcbca7616", '[avg-media] 演出消费缺少准确场景和触发拍')
       if (c.slot === 'actor' ? !plan.characters.some(p => p.key === c.subjectKey) : c.subjectKey !== scene.key) {
-        throw new Error('[avg-media] 演出消费主体与人物或场景不一致')
+        throw new SfProjectCopyError("/source_19f0bb72684d4030dfaa2b40", '[avg-media] 演出消费主体与人物或场景不一致')
       }
     } else if (c.domain === 'inventory' || c.domain === 'evidence') {
       const item = plan.version === 2 ? plan.inventory.items.find(i => i.key === c.subjectKey) : undefined
       if (!item || r.itemVariantKey !== null && !item.variants.some(v => v.key === r.itemVariantKey)) {
-        throw new Error('[avg-media] 物件消费缺少准确物件或显示变体；不能用玩法状态代替')
+        throw new SfProjectCopyError("/source_bb555a30fc17a23cf40f35af", '[avg-media] 物件消费缺少准确物件或显示变体；不能用玩法状态代替')
       }
     } else if (c.domain === 'reference') {
       if (!plan.characters.some(p => p.key === c.subjectKey) && !plan.scenes.some(s => s.key === c.subjectKey)
         && !(plan.version === 2 && plan.inventory.items.some(i => i.key === c.subjectKey))) {
-        throw new Error('[avg-media] 参考图主体未在当前系统声明')
+        throw new SfProjectCopyError("/source_63e784d3ff23857b84a6aabb", '[avg-media] 参考图主体未在当前系统声明')
       }
-    } else throw new Error('[avg-media] 未实现的图像消费域')
+    } else throw new SfProjectCopyError("/source_d2c56dbc1a3102aae700b3da", '[avg-media] 未实现的图像消费域')
   }
 }
 
@@ -86,7 +90,7 @@ export function assertAvgMediaConsumerDeclarationsV1(batch: {requirements:Pick<A
     const item = plan.version === 2 ? plan.inventory.items.find(item => item.key === r.consumer.subjectKey) : undefined
     const view = r.itemVariantKey === null ? item : item?.variants.find(view => view.key === r.itemVariantKey)
     if (!view || (r.consumer.domain === 'inventory' ? view.iconAssetKey : view.detailAssetKey) !== r.assetKey) {
-      throw new Error('[avg-media] 请在生成前确认准确物件显示槽的图片声明，再冻结需求')
+      throw new SfProjectCopyError("/source_1e0987fc3c947641692d725a", '[avg-media] 请在生成前确认准确物件显示槽的图片声明，再冻结需求')
     }
   }
 }
@@ -114,7 +118,7 @@ async function validatePlanningScopeSource(scope: AvgVisualPlanningScopeV1, sour
   assertAvgMediaConsumerDeclarationsV1(skeleton, source.systemPlan)
   for (const t of scope.templates) {
     if (!hasAvgVisualPlanningSubjectV1(source.systemPlan, t.subjectKind, t.parameters.family.subjectKey)) {
-      throw new Error('[avg-visual-plan] 策划主体种类与准确系统来源不一致')
+      throw new SfProjectCopyError("/source_5f21ef8ca16d8a3463b7cae8", '[avg-visual-plan] 策划主体种类与准确系统来源不一致')
     }
   }
 }
@@ -130,23 +134,42 @@ export async function freezeAvgVisualPlanningScopeV1(value: Omit<AvgVisualPlanni
   return scope
 }
 
+/** The immutable compiler uses the original representation. The image request
+ * uses these same verified fields and the language captured at Start. */
+export function avgPlannedImagePromptV1(style: AvgVisualBibleV1['style'], subject: AvgVisualBibleV1['subjects'][number],
+  brief: AvgMediaBriefV1, output: AvgMediaBriefV1['outputs'][number], locale?: LangCode) {
+  const separator = !locale || locale === 'zh-CN' ? '；' : '; '
+  const palette = style.palette.join(separator)
+  const allowed = subject.allowedChanges.join(separator)
+  return [
+    formatProjectCopyText(locale, '/source_8272ccffd1e635e36bf8a1ef', `媒介：${style.medium}`, {p0:style.medium}),
+    formatProjectCopyText(locale, '/source_4fb7ae983f692a1cf10d50bc', `绘制：${style.rendering}`, {p0:style.rendering}),
+    formatProjectCopyText(locale, '/source_6b6e7eaa71aeca63a506bc24', `配色：${palette}`, {p0:palette}),
+    formatProjectCopyText(locale, '/source_3d102d11409ba8b525f3a588', `光照：${style.lighting}`, {p0:style.lighting}),
+    formatProjectCopyText(locale, '/source_dfb99b6c6e2210e9e5bce0e2', `构图：${style.composition}`, {p0:style.composition}),
+    formatProjectCopyText(locale, '/source_706e333b469f31e1152bc606', `本主体制作意图：${brief.designIntent}`, {p0:brief.designIntent}),
+    formatProjectCopyText(locale, '/source_91e54a7f91a445a8368b6f45', `基准允许变化：${allowed}`, {p0:allowed}),
+    output.prompt,
+  ].join('\n')
+}
+
 /** Same semantic composer for each exact reference contract; no grants or source facts are invented. */
 export function composeAvgVisualPlanningRequirementsV1<R>(scope:Pick<AvgVisualPlanningScopeV1,'templates'>&{referenceCatalog:Array<{referenceKey:string;reference:R}>},bible:AvgVisualBibleV1,briefs:AvgMediaBriefV1[],sourcePlan:AvgSystemPlan){
   const subjects = new Map(scope.templates.map(t => [t.parameters.family.subjectKey, t.subjectKind]))
   // Reuse an existing Work-wide direction in a smaller next batch. Other
   // declared subjects neither create image tasks nor acquire reference grants.
   if (bible.subjects.some(s => !hasAvgVisualPlanningSubjectV1(sourcePlan, s.subjectKind, s.subjectKey))) {
-    throw new Error('[avg-visual-plan] 视觉基准含当前系统未声明的主体')
+    throw new SfProjectCopyError("/source_f10eed911d8af0bdf00803f4", '[avg-visual-plan] 视觉基准含当前系统未声明的主体')
   }
   if ([...subjects].some(([key, kind]) => !bible.subjects.some(s => s.subjectKey === key && s.subjectKind === kind))
     || subjects.size !== briefs.length
     || briefs.some(b => subjects.get(b.subjectKey) !== b.subjectKind)) {
-    throw new Error('[avg-visual-plan] 视觉基准或媒资方案未准确覆盖冻结主体')
+    throw new SfProjectCopyError("/source_d8f144dd7188d069e8be3d77", '[avg-visual-plan] 视觉基准或媒资方案未准确覆盖冻结主体')
   }
   for (const brief of briefs) {
     const expected = scope.templates.filter(t => t.parameters.family.subjectKey === brief.subjectKey).map(t => t.parameters.requirementKey)
     if (expected.length !== brief.outputs.length || brief.outputs.some(o => !expected.includes(o.requirementKey))) {
-      throw new Error('[avg-visual-plan] 主体方案遗漏、重复或扩大了冻结图片需求')
+      throw new SfProjectCopyError("/source_6c6b3e63d708b5899e4571ea", '[avg-visual-plan] 主体方案遗漏、重复或扩大了冻结图片需求')
     }
   }
   return scope.templates.map(t => {
@@ -155,13 +178,11 @@ export function composeAvgVisualPlanningRequirementsV1<R>(scope:Pick<AvgVisualPl
     const output = brief.outputs.find(o => o.requirementKey === t.parameters.requirementKey)!
     if (output.referenceKeys.some(key => !t.allowedReferenceKeys.includes(key))
       || t.requiredReferenceKeys.some(key => !output.referenceKeys.includes(key))) {
-      throw new Error('[avg-visual-plan] 方案丢弃必需参考或扩大本项参考权限')
+      throw new SfProjectCopyError("/source_9f1da0f614e6f6030f64e35a", '[avg-visual-plan] 方案丢弃必需参考或扩大本项参考权限')
     }
     const references = output.referenceKeys.map(key => scope.referenceCatalog.find(entry => entry.referenceKey === key)!.reference)
     const style = bible.style
-    return { ...t.parameters, prompt: [`媒介：${style.medium}`, `绘制：${style.rendering}`, `配色：${style.palette.join('；')}`,
-      `光照：${style.lighting}`, `构图：${style.composition}`, `本主体制作意图：${brief.designIntent}`,
-      `基准允许变化：${subject.allowedChanges.join('；')}`, output.prompt].join('\n'), negativePrompt: output.negativePrompt,
+    return { ...t.parameters, prompt: avgPlannedImagePromptV1(style, subject, brief, output), negativePrompt: output.negativePrompt,
       invariants: [...new Set([...t.requiredDetails, ...subject.identityInvariants, ...output.invariants])],
       forbiddenDepictions: [...new Set([...t.forbiddenDepictions, ...subject.forbiddenDepictions, ...output.forbiddenDepictions])], references }
   })
@@ -185,7 +206,7 @@ export async function compileAvgVisualPlanningProposalV1(input: {
 }) {
   const source = structuredClone(input.source), scope = parseAvgVisualPlanningScopeV1(input.scope)
   const bible = parseAvgVisualBibleV1(input.visualBible)
-  const briefs = avgUnique(avgList(input.mediaBriefs, 'media briefs', parseAvgMediaBriefV1, 8), b => b.subjectKey, 'media briefs')
+  const briefs = avgUnique(avgList(input.mediaBriefs, 'media briefs', parseAvgMediaBriefV1, 8), b => b.subjectKey, new SfForwardedCopy("/source_8036166fadbf7e6199c2d9f0",'media briefs'))
   await validatePlanningScopeSource(scope, source)
   const requirements=composeAvgVisualPlanningRequirementsV1(scope,bible,briefs,source.systemPlan)
   // Existing batch checks own concrete byte limits, reference order/purpose,
@@ -204,10 +225,14 @@ export async function compileAvgVisualPlanningProposalV1(input: {
  * packet still cannot change a consumer, permission or adopted semantic input.
  * Work/Build/Run/adoption authority must be checked by the future caller. */
 export async function assertAvgVisualPlanningProposalV1(value: unknown, input: Parameters<typeof compileAvgVisualPlanningProposalV1>[0]) {
-  const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'batch', 'inputHashes', 'batchHash'], 'visual planning proposal')
+  const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'batch', 'inputHashes', 'batchHash'], new SfForwardedCopy("/source_c21b14712e9ca2b548d82f41",'visual planning proposal'))
   const expected = await compileAvgVisualPlanningProposalV1(input)
   if (canonicalProductProductionJsonV2(row) !== canonicalProductProductionJsonV2(expected)) {
-    throw new Error('[avg-visual-plan] 策划提案、语义输入或冻结范围已变化')
+    rejectChangedAvgVisualSourceV1()
   }
   return expected
+}
+
+export function rejectChangedAvgVisualSourceV1(): never {
+  throw new SfProjectCopyError("/source_8222eef82d13d53f03e4f6d1", '[avg-visual-plan] 策划提案、语义输入或冻结范围已变化')
 }

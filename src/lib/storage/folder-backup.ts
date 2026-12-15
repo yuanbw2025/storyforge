@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 本地文件夹备份/恢复（FB-11 数据持久层）
  *
@@ -91,7 +92,7 @@ export async function ensureFolderPermission(
 
 /** 名称保留在快照内作为标签；文件身份不随改名或非法字符规范化变化。 */
 export function backupFilename(workspaceUid: string): string {
-  if (!isWorkspaceUid(workspaceUid)) throw new Error('工作区缺少有效的稳定身份，未写入快照。')
+  if (!isWorkspaceUid(workspaceUid)) throw new SfProjectCopyError("/source_1bed8dd99e638b4e9f0600e0", '工作区缺少有效的稳定身份，未写入快照。')
   // Legacy titles could never contain %. Fixed-width ASCII hex also keeps
   // case-distinct valid workspace IDs separate on case-insensitive volumes.
   const encoded = Array.from(workspaceUid, ch => ch.charCodeAt(0).toString(16)).join('')
@@ -118,10 +119,10 @@ export async function readProjectFolderSnapshot(handle: FileSystemDirectoryHandl
 function assertSnapshotOwner(text: string, workspaceUid: string): void {
   let existing: unknown
   try { existing = JSON.parse(text) }
-  catch { throw new Error('现有快照无法解析，已保留原文件，请先另存或恢复。') }
-  if (!inspectProjectBackup(existing).valid) throw new Error('现有快照格式异常，已保留原文件，请先另存或恢复。')
+  catch { throw new SfProjectCopyError("/source_38d2a4e3ba4e8367a2866467", '现有快照无法解析，已保留原文件，请先另存或恢复。') }
+  if (!inspectProjectBackup(existing).valid) throw new SfProjectCopyError("/source_d23c37e63b60178c879a2a0a", '现有快照格式异常，已保留原文件，请先另存或恢复。')
   if ((existing as ProjectExportData).project.workspaceUid !== workspaceUid) {
-    throw new Error('现有快照属于其他工作区，已阻止覆盖。')
+    throw new SfProjectCopyError("/source_36ead1e297388b8fbae34509", '现有快照属于其他工作区，已阻止覆盖。')
   }
 }
 
@@ -139,7 +140,7 @@ export async function writeProjectSnapshotToFolder(
   if (!project) return false
   const filename = backupFilename(project.workspaceUid)
   const data = await exportProjectJSON(projectId)
-  if (data.project.workspaceUid !== project.workspaceUid) throw new Error('工作区身份已变化，请重新保存快照。')
+  if (data.project.workspaceUid !== project.workspaceUid) throw new SfProjectCopyError("/source_92852e55dfc915e8bc51cb65", '工作区身份已变化，请重新保存快照。')
   const payload = JSON.stringify(data, null, 2)
   const originalFile = await readSnapshotFile(handle, filename)
   const original = originalFile ? await originalFile.text() : null
@@ -155,7 +156,7 @@ export async function writeProjectSnapshotToFolder(
   const expected = original ?? ''
   const assertUnchanged = async () => {
     if (await (await fileHandle.getFile()).text() !== expected) {
-      throw new Error('快照已变化，已停止覆盖，请重新核对文件。')
+      throw new SfProjectCopyError("/source_8999a05a2ac3c3e331ce5702", '快照已变化，已停止覆盖，请重新核对文件。')
     }
   }
   try {

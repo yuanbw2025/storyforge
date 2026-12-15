@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "consumers": [
+    {
+      "path": "src/lib/import/codex-classification.ts",
+      "sha256": "3e5ed9259cb156f51c8c6ca2b12ed77bdd0c487b1f6913985d6071e06b20849c",
+      "role": "Import prompts localize built-in choices and preserve stored values and references. Only the review UI requests the original category path to update labels on a language change."
+    },
+    {
+      "path": "src/stores/codex.ts",
+      "sha256": "a2d516eb8ced900425bd9c943a4585666ca23b489664e0c1dac41c55f035370c",
+      "role": "canonical seed identity and source schema; no translated writes"
+    },
+    {
+      "path": "src/i18n/codex-fields.ts",
+      "sha256": "af953f697424ee30ecf7191545d6373b46863188e94d0fdcbba3d763dde1c5dc",
+      "role": "native field, placeholder and option captions; author properties preserved"
+    },
+    {
+      "path": "src/i18n/codex-ui.ts",
+      "sha256": "37903eb4b9bedbe72928f851149c418de52e68b14e45b4b9047355d850c652f5",
+      "role": "native built-in category/domain names; author names preserved"
+    },
+    {
+      "path": "src/i18n/work-info.ts",
+      "sha256": "e5876c8e55d095a9d70b5830fd5f6239f0da3a3bd47b28b7985d97b5f26b0198",
+      "role": "native status and genre/group captions; stable source values"
+    },
+    {
+      "path": "src/lib/codex/extraction.ts",
+      "sha256": "faf6a771ad96084498a2006e5ff57b07832ad21869571e40e2e8788e8cf561c2",
+      "role": "native presentation separated from canonical extraction values"
+    },
+    {
+      "path": "src/lib/context-gateway/canon-provider.ts",
+      "sha256": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "role": "native read-only presentation and unchanged canonical source identity"
+    },
+    {
+      "path": "src/i18n/work-intent.ts",
+      "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
+      "role": "native genre presentation and original author context"
+    },
+    {
+      "path": "src/components/codex/CodexCategoryFieldsEditor.tsx",
+      "sha256": "7ec5c09a99b6857641085e071096c013a3d6f21cf1f19b48cddb8d85267f6e25",
+      "role": "current-language format diagnostics and native field labels; original schema retained"
+    },
+    {
+      "path": "src/components/codex/CodexEntryDetail.tsx",
+      "sha256": "e30c16ccc819ec70b866969b4aa2fb4d9735875fa78f5d45752aeee9f60ff730",
+      "role": "current-language format diagnostics and native field labels; original entry retained"
+    },
+    {
+      "path": "src/lib/types/index.ts",
+      "sha256": "c30a958d78648a6c14c225d5eee443182c1f232a0f4b44c5c3ca5ce7efac3446",
+      "role": "canonical metadata/type reexports; concrete value readers are independently reviewed"
+    },
+    {
+      "path": "src/lib/storyforge-mcp/codex-categories.ts",
+      "sha256": "1b99baefa6102f4448fe7a2b8aa6d954aa140910997346896bec6c7fccfe314e",
+      "role": "MCP verifies the original built-in category identity and schema before allowing a change."
+    },
+    {
+      "path": "src/lib/storyforge-mcp/codex.ts",
+      "sha256": "00d23b2686c2fe6b75e27a7239cb1e96be75ab1ce797a50109b1843676065cec",
+      "role": "MCP compares canonical categories when resolving a permitted record in its original workspace."
+    },
+    {
+      "path": "src/lib/storyforge-mcp/work-info.ts",
+      "sha256": "d003f830edea7ef1e9ed5eb002751a0038d6ea7e402b94c12139d8da6a66b09c",
+      "role": "MCP reads canonical genre options to verify the existing work record and action fields."
+    }
+  ]
+}

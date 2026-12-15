@@ -1,0 +1,11 @@
+{
+  "schema": "storyforge.i18n.retained-route.v1",
+  "file": "src/pages/ShortformPage.tsx",
+  "beforeSha256": "95319699b1f0d72d4cdb57a3d1be416c49cf42faf821d9b7a31b005f927d5cb2",
+  "afterSha256": "fa4e241ef3ae9846900ed2bd507798bc4167648a52c8f00c256a051930e7d267",
+  "literal": "`/short/intent?project=${id}`",
+  "literalHash": "a87118d0c7bf47a98fa03ae1a3ac5ce794682efbc6ad72107a5bdc5105ba35e8",
+  "count": 1,
+  "category": "machine-contract",
+  "reason": "The exact short-story route and query parameter are unchanged executable navigation syntax. Display labels read the sole master. No routing, author input or saved content change."
+}

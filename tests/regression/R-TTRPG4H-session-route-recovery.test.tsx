@@ -1,3 +1,5 @@
+import { changeLanguage } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useSearchParams } from 'react-router'
@@ -73,6 +75,16 @@ describe('R-TTRPG4H · session route and checkpoint recovery', () => {
     mocks.verify.mockResolvedValueOnce(false)
     await click('离港之前')
     expect(host.textContent).toContain('存档校验失败')
+    try {
+      for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        const alert = host.querySelector('[role="alert"]')
+        expect(alert?.querySelector('p')?.textContent).toBe(projectCopyTranslator(locale).text('/source_ce64d52fdeca7ae57a473dbe'))
+        expect(alert?.textContent).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+        expect(host.querySelector('[data-session="1"]')?.textContent).toContain('冒险 1')
+      }
+      expect(mocks.verify).toHaveBeenCalledOnce()
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
     expect(host.querySelector('[data-session="1"]')).not.toBeNull()
     expect(mocks.branch).not.toHaveBeenCalled()
     await click('返回当前冒险')

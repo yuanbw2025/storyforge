@@ -1,0 +1,39 @@
+{
+  "schema": "storyforge.i18n.fixed-matcher-source-review.v1",
+  "file": "src/lib/product-production/text-adventure-quality.ts",
+  "sha256": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+  "function": "textAdventureQualityReviewFactualContradictionV1",
+  "records": [
+    {
+      "name": "absenceBefore",
+      "sourceHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literal": "(?:缺少|没有|不存在|未(?:设置|提供|建立|连接|生成)|无(?:任何)?|missing|lacks?|has\\s+no|no)",
+      "literalHash": "625feaf502a3d40ba03accef29c2f83006a630da836f3f275f62063e24438008",
+      "count": 1,
+      "line": 830,
+      "regexpOnlyReferences": 6
+    },
+    {
+      "name": "outgoingTerm",
+      "sourceHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literal": "(?:出边|出站边|向外(?:选择|连接)|outgoing(?:\\s+(?:choice|edge))?|通往[^\\n]{0,60}(?:选择|choice|edge))",
+      "literalHash": "3b67954e8207d38b7786edfe3143044b204a0554298de9c7e66ce1711d032be3",
+      "count": 1,
+      "line": 831,
+      "regexpOnlyReferences": 2
+    },
+    {
+      "name": "incomingTerm",
+      "sourceHash": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "literal": "(?:入边|入站边|进入[^\\n]{0,30}(?:选择|连接)|incoming(?:\\s+(?:choice|edge))?)",
+      "literalHash": "d3c4b5189dd1770caf3cd38f4d5573bc972cd05f94606b94cf06f7ad4d9e0db1",
+      "count": 1,
+      "line": 832,
+      "regexpOnlyReferences": 2
+    }
+  ],
+  "purpose": "Regex source fragments used solely to detect claims in reviewer output, never displayed, saved as author content, or sent as a generation instruction.",
+  "remainingLanguageWork": "Current matcher covers Chinese/English. Review all six target languages during uniform integration together with the existing locale-sensitive matcher inventory; classification alone is not acceptance.",
+  "sourceModified": false,
+  "providerCalls": 0
+}

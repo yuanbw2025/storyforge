@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isHtml } from '../utils/html'
 import { canExportAuthoringHtmlV1, parseAuthoringHtmlV1, splitAuthoringHtmlV1, authoringSchemaV1 } from './authoring-html-blocks'
 import { escapeAuthoringMarkdownTextV1, projectAuthoringPmV1 } from './authoring-markdown-projection'
@@ -16,12 +17,12 @@ export function serializeAuthoringMarkdownExportV1(html: string): { markdown: st
     return { markdown: lines.map(line => line ? escapeAuthoringMarkdownTextV1(line) : '<p></p>').join('\n\n'), containsHtml: lines.some(line => !line) }
   }
   const framing = splitAuthoringHtmlV1(html)
-  if (!framing.framed) throw new Error('旧 HTML 的结构无法安全表示为 Markdown；原稿未改变，请改用 TXT 或完整项目备份。')
+  if (!framing.framed) throw new SfProjectCopyError("/source_cd64b60428eb487e6cd3220c", '旧 HTML 的结构无法安全表示为 Markdown；原稿未改变，请改用 TXT 或完整项目备份。')
   let containsHtml = false
   const parts: string[] = []
   let run: { from: number; to: number; source: string; doc: ProseMirrorNode }[] = []
   const appendHtml = (source: string) => {
-    if (!canExportAuthoringHtmlV1(source)) throw new Error('旧格式包含不能安全导出的 HTML；原稿未改变，请改用 TXT 或完整项目备份。')
+    if (!canExportAuthoringHtmlV1(source)) throw new SfProjectCopyError("/source_d0b3f0595e6ea1bb6c0a7a35", '旧格式包含不能安全导出的 HTML；原稿未改变，请改用 TXT 或完整项目备份。')
     parts.push(source); containsHtml = true
   }
   const flushStandard = () => {

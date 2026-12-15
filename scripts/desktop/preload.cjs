@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('storyforgeClient', Object.freeze({
+  getLanguage: () => ipcRenderer.invoke('client-language:get'),
+  setLanguage: (/** @type {{locale:string}} */ value) => ipcRenderer.invoke('client-language:set', value),
   mcp: /** @param {unknown} message */ message => ipcRenderer.invoke('storyforge-mcp:window', message),
   http: Object.freeze({
     getCapabilities: () => ipcRenderer.invoke('client-http:capabilities'),

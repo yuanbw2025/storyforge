@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { NodeFlow, WorkspaceScope, Worldview, StoryCore } from '../types'
@@ -44,13 +46,13 @@ export interface NodeFieldAdoptionInputV1 {
   assertCommitAuthority?: () => Promise<void>
 }
 
-function fail(message: string): never { throw new Error(`节点字段采纳未完成：${message}；保留原稿和原始证据，不重新调用模型。`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_bac62566c6e0747b6b5d43eb", `节点字段采纳未完成：${sfErrorP0}；保留原稿和原始证据，不重新调用模型。`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function assertOutsideTransaction() {
-  if (Dexie.currentTransaction) return fail('正式入口不能包在另一个数据库事务中')
+  if (Dexie.currentTransaction) return fail(new SfProjectCopyText("/source_94924cdfa957a8138a74091f",'正式入口不能包在另一个数据库事务中'))
 }
 function same(left: unknown, right: unknown): boolean { return canonicalStringify(left) === canonicalStringify(right) }
 function object(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return fail('记录结构无法核验')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return fail(new SfProjectCopyText("/source_79fc52bd05a113a6e9b522f8",'记录结构无法核验'))
   return value as Record<string, unknown>
 }
 function parseObject(text: string): Record<string, unknown> { return object(JSON.parse(text)) }
@@ -61,27 +63,27 @@ async function frame(input: NodeFieldAdoptionInputV1, allowAdopted = false) {
   const run = await db.nodeRuns.get(input.runId)
   if (!flow || !run || run.flowId !== flow.id || run.status === 'running'
     || !await assertRecordInScope(scope, 'nodeFlows', flow, { owner: 'work' })
-    || !await assertRecordInScope(scope, 'nodeRuns', run, { owner: 'work' })) return fail('原作品或运行不匹配')
+    || !await assertRecordInScope(scope, 'nodeRuns', run, { owner: 'work' })) return fail(new SfProjectCopyText("/source_134153f84f407b87a476dfb8",'原作品或运行不匹配'))
   const graph = parseAuthoringGraph(flow.graphJson), original = parseAuthoringGraph(run.graphSnapshotJson)
   const node = original.nodes.find(value => value.id === input.nodeId)
   if (!node || !same(executionInput(original, node.id), executionInput(graph, node.id))
-    || !same(executionInput(graph, node.id), executionInput(parseAuthoringGraph(input.flow.graphJson), node.id))) return fail('执行图已变化')
+    || !same(executionInput(graph, node.id), executionInput(parseAuthoringGraph(input.flow.graphJson), node.id))) return fail(new SfProjectCopyText("/source_484c71e99ddbf1e6676043a3",'执行图已变化'))
   const snapshots = parseObject(run.inputSnapshotsJson), candidates = parseObject(run.nodeResultsJson)
   const source = object(snapshots[node.id]), raw = object(candidates[node.id])
   if (!Array.isArray(source.inputs) || !raw.signature || typeof raw.output !== 'string'
     || raw.nodeId !== node.id || !Number.isInteger(input.selectedVariantIndex)
     || input.selectedVariantIndex < 0 || (raw.selectedVariantIndex ?? 0) !== input.selectedVariantIndex
     || raw.output !== input.draft || !['draft', 'candidate', 'blocked', ...(allowAdopted ? ['adopted'] : [])].includes(String(raw.status))
-    || (raw.status === 'blocked' && raw.authorEditedAfterArtifact !== true)) return fail('选择、编辑稿或原签名不匹配')
+    || (raw.status === 'blocked' && raw.authorEditedAfterArtifact !== true)) return fail(new SfProjectCopyText("/source_39dda77d674b6d43dce2e776",'选择、编辑稿或原签名不匹配'))
   const read = await readNodeFieldProducerPrefixV1({ scope, nodeRun: run, node,
     requestedCount: readNodeFieldCandidateCountV1(node, source.inputs as AuthoringInputEnvelope[]) }, { includeDecided: true })
   const selected = read.sealedSlots.find(value => value.variantIndex === input.selectedVariantIndex)
   if (!read.prefix || !selected || !same(raw.variants, read.prefix.variants)
-    || !same(raw.creativeArtifacts, read.prefix.creativeArtifacts) || !same(raw.domain, read.prefix.domain)) return fail('原候选或版本集合无法核验')
+    || !same(raw.creativeArtifacts, read.prefix.creativeArtifacts) || !same(raw.domain, read.prefix.domain)) return fail(new SfProjectCopyText("/source_0f6ed67fbe560cc83986f93c",'原候选或版本集合无法核验'))
   const candidate = raw as unknown as AuthoringCandidate
   if (candidate.signature!.executorVersion !== 'FLOW-3B.2'
     || candidate.signature!.sourceHash !== selected.core.sourceBinding.sourceHash
-    || source.sourceHash !== selected.core.sourceBinding.sourceHash) return fail('原来源签名无法核验')
+    || source.sourceHash !== selected.core.sourceBinding.sourceHash) return fail(new SfProjectCopyText("/source_88785e1913bece7291f59b73",'原来源签名无法核验'))
   return { input, scope, flow, run, graph, node, snapshots, candidates, candidate, read, selected }
 }
 type Frame = Awaited<ReturnType<typeof frame>>
@@ -105,9 +107,9 @@ async function targetRow(f: Frame, original: boolean) {
   const table = target(f), world = table === 'worldviews'
   const rows = await readOwnedRows<Record<string, unknown>>(f.scope, table, { owner: world ? 'world' : 'work' })
   const selected = world ? rows.filter(row => (row.worldGroupId ?? null) === (f.flow.worldGroupId ?? null)) : rows
-  if (selected.length > 1) return fail('正式目标存在歧义')
+  if (selected.length > 1) return fail(new SfProjectCopyText("/source_5d64b7edcd24ea4ebb5a6417",'正式目标存在歧义'))
   const row = selected[0] ?? null
-  if (original && (row?.id ?? null) !== f.selected.core.domain.snapshot.id) return fail('原目标与正式单值目标不一致')
+  if (original && (row?.id ?? null) !== f.selected.core.domain.snapshot.id) return fail(new SfProjectCopyText("/source_1475c97af6338a7ed4725817",'原目标与正式单值目标不一致'))
   return row
 }
 
@@ -118,10 +120,10 @@ async function assertFresh(f: Frame) {
   const freshness = await inspectAuthoringGraphFreshness({ flow: f.flow, scope: f.scope,
     snapshots: f.snapshots as Parameters<typeof inspectAuthoringGraphFreshness>[0]['snapshots'],
     candidates: candidates as Parameters<typeof inspectAuthoringGraphFreshness>[0]['candidates'] })
-  if (freshness[f.node.id]?.status !== 'fresh') return fail('来源、配置或上游已过期')
+  if (freshness[f.node.id]?.status !== 'fresh') return fail(new SfProjectCopyText("/source_0e306e723ba6ba8f4045d811",'来源、配置或上游已过期'))
   const current = await readAuthoringTargetFingerprint({ node: f.node, scope: f.scope,
     projectId: f.scope.projectId, worldGroupId: f.flow.worldGroupId ?? null })
-  if (f.candidate.signature!.targetHash && (!current || current.ambiguous || current.hash !== f.candidate.signature!.targetHash)) return fail('正式目标已变化')
+  if (f.candidate.signature!.targetHash && (!current || current.ambiguous || current.hash !== f.candidate.signature!.targetHash)) return fail(new SfProjectCopyText("/source_d2f8be8dbb65e52065d35918",'正式目标已变化'))
   await targetRow(f, true)
 }
 
@@ -154,29 +156,29 @@ async function intent(f: Frame, parsed: Payload, effectiveCandidateHash: string)
 function exactTool(f: Frame, slot: Slot, hash: string, expected: unknown) {
   const body = f.read.readExactBodyForRun(slot.snapshot.run.id, { artifactKind: 'tool-result',
     contentHash: hash, stepId: STEP, attempt: 1 })
-  if (body !== canonicalStringify(expected)) return fail('工具工件正文不匹配')
+  if (body !== canonicalStringify(expected)) return fail(new SfProjectCopyText("/source_a4a1d6a45f55063b812a1925",'工具工件正文不匹配'))
 }
 
 async function existingIntent(f: Frame, parsed: Payload) {
   const starts = f.read.producerSnapshots.flatMap(snapshot => snapshot.events.filter(event => event.type === 'adoption.started'
     && event.payload.stepId === STEP).map(event => ({ snapshot, event })))
   if (!starts.length) return null
-  if (starts.length !== 1 || starts[0].snapshot.run.id !== f.selected.snapshot.run.id) return fail('本轮已有另一最终选择')
+  if (starts.length !== 1 || starts[0].snapshot.run.id !== f.selected.snapshot.run.id) return fail(new SfProjectCopyText("/source_53c5a8aea41e80feb9a65009",'本轮已有另一最终选择'))
   const event = starts[0].event
   if (event.type !== 'adoption.started' || !event.payload.intentHash
     || event.payload.candidateHash !== f.selected.effectiveCandidateHash
-    || f.selected.snapshot.projection.steps[STEP]?.confirmation !== 'adopt') return fail('首次确认链无法核验')
+    || f.selected.snapshot.projection.steps[STEP]?.confirmation !== 'adopt') return fail(new SfProjectCopyText("/source_dbcbd4ffba5a6eee913a8136",'首次确认链无法核验'))
   const revisions = f.selected.snapshot.events.filter(item => item.type === 'candidate.revised' && item.payload.stepId === STEP)
   const edited = f.input.draft !== f.selected.core.artifact.editableText
-  if (revisions.length !== (edited ? 1 : 0)) return fail('作者修订链无法核验')
+  if (revisions.length !== (edited ? 1 : 0)) return fail(new SfProjectCopyText("/source_4bb24426541fcc1167bbf0a3",'作者修订链无法核验'))
   if (edited) {
     const body = await revision(f, parsed), hash = await hashCanonicalValue(body), changed = revisions[0]
     if (changed.type !== 'candidate.revised' || changed.payload.previousCandidateHash !== f.selected.checkpoint.candidateHash
-      || changed.payload.candidateHash !== hash || hash !== f.selected.effectiveCandidateHash) return fail('作者修订 hash 不匹配')
+      || changed.payload.candidateHash !== hash || hash !== f.selected.effectiveCandidateHash) return fail(new SfProjectCopyText("/source_3423810685a980026a6d94f8",'作者修订 hash 不匹配'))
     await exactTool(f, f.selected, hash, body)
   }
   const body = await intent(f, parsed, f.selected.effectiveCandidateHash)
-  if (await hashCanonicalValue(body) !== event.payload.intentHash) return fail('最终选择或编辑稿与首次意图不一致')
+  if (await hashCanonicalValue(body) !== event.payload.intentHash) return fail(new SfProjectCopyText("/source_3c56cc994a97446bc1f71dff",'最终选择或编辑稿与首次意图不一致'))
   await exactTool(f, f.selected, event.payload.intentHash, body)
   return { body, intentHash: event.payload.intentHash }
 }
@@ -214,7 +216,7 @@ export async function confirmNodeFieldAdoptionIntentV1(input: NodeFieldAdoptionI
   const previous = await existingIntent(f, parsed)
   if (previous) return { intentHash: previous.intentHash, snapshot: f.selected.snapshot, created: false }
   if (f.selected.snapshot.projection.state !== 'awaiting_confirmation'
-    || f.selected.effectiveCandidateHash !== f.selected.checkpoint.candidateHash) return fail('候选不在首次确认状态')
+    || f.selected.effectiveCandidateHash !== f.selected.checkpoint.candidateHash) return fail(new SfProjectCopyText("/source_f6d4ed7f24bf79b84c2d9af9",'候选不在首次确认状态'))
   await assertFresh(f)
   const edited = input.draft !== f.selected.core.artifact.editableText
   const revised = edited ? await revision(f, parsed) : null
@@ -227,13 +229,13 @@ export async function confirmNodeFieldAdoptionIntentV1(input: NodeFieldAdoptionI
   f = await frame(input); parsed = payload(f)
   const concurrent = await existingIntent(f, parsed)
   if (concurrent) return { intentHash: concurrent.intentHash, snapshot: f.selected.snapshot, created: false }
-  if (!same(body, await intent(f, parsed, effectiveHash))) return fail('准备期间的原依据已变化')
+  if (!same(body, await intent(f, parsed, effectiveHash))) return fail(new SfProjectCopyText("/source_9bb86e4abeb010e1ee16c83f",'准备期间的原依据已变化'))
   await assertFresh(f)
   try { return await withAgentRunMutationLockV1(f.selected.snapshot.run.id, () => db.transaction('rw', tables(f, parsed), async () => {
     await input.assertCommitAuthority?.()
     await f.read.assertCurrent()
     let snapshot = await readVerifiedAgentRunInTransactionV1(f.scope, f.selected.snapshot.run.id)
-    if (snapshot.projection.state !== 'awaiting_confirmation') return fail('确认状态已变化')
+    if (snapshot.projection.state !== 'awaiting_confirmation') return fail(new SfProjectCopyText("/source_f9e6c82244a876ebbe058740",'确认状态已变化'))
     if (revised) snapshot = await append(f, snapshot, 'candidate.revised', { stepId: STEP, attempt: 1,
       previousCandidateHash: f.selected.checkpoint.candidateHash, candidateHash: effectiveHash })
     snapshot = await append(f, snapshot, 'confirmation.recorded', { stepId: STEP, candidateHash: effectiveHash, decision: 'adopt' })
@@ -253,11 +255,11 @@ export async function confirmNodeFieldAdoptionIntentV1(input: NodeFieldAdoptionI
 
 async function proof(f: Frame, parsed: Payload, intentHash: string) {
   const row = await targetRow(f, false)
-  if (!row || typeof row.id !== 'number' || typeof row.ragDocumentId !== 'string' || typeof row.updatedAt !== 'number') return fail('正式写入的目标身份无法核验')
+  if (!row || typeof row.id !== 'number' || typeof row.ragDocumentId !== 'string' || typeof row.updatedAt !== 'number') return fail(new SfProjectCopyText("/source_583143f4ba4e23bfeb9d33cc",'正式写入的目标身份无法核验'))
   const matches = target(f) === 'worldviews'
     ? worldviewFieldCandidateMatchesRowV1(parsed as ReturnType<typeof parseWorldviewFieldCandidateDraft>, row as unknown as Worldview)
     : storyCoreCandidateMatchesRowV1(parsed as ReturnType<typeof parseStoryCoreCandidateDraft>, row as unknown as StoryCore)
-  if (!matches) return fail('正式目标与冻结编辑稿不一致')
+  if (!matches) return fail(new SfProjectCopyText("/source_6ca8ff84de401dd0fca2a2d3",'正式目标与冻结编辑稿不一致'))
   const canonReceipt: NonNullable<AuthoringCandidate['canonReceipt']> = { version: 1, target: target(f),
     outputHash: hashAuthoringText(f.input.draft), connectionsHash: authoringConnectionsHash(f.graph, f.node.id),
     records: [{ documentId: row.ragDocumentId, fields: [parsed.field], hash: receiptRecordHash(row, [parsed.field]) }] }
@@ -284,10 +286,10 @@ async function readProofFrame(f: Frame, parsed: Payload, selected: Awaited<Retur
     if (!selected) return { state: 'unconfirmed' as const }
     const events = f.selected.snapshot.events.filter(event => event.type === 'adoption.committed' && event.payload.stepId === STEP)
     if (!events.length) return { state: 'intent-only' as const, intentHash: selected.intentHash }
-    if (events.length !== 1 || events[0].type !== 'adoption.committed') return fail('业务写入凭据不唯一')
+    if (events.length !== 1 || events[0].type !== 'adoption.committed') return fail(new SfProjectCopyText("/source_b1733540d61547815dde9fb0",'业务写入凭据不唯一'))
     const post = await proof(f, parsed, selected.intentHash)
     const adoptionHash = await Dexie.waitFor(Dexie.ignoreTransaction(() => hashCanonicalValue(post.body)))
-    if (events[0].payload.candidateHash !== f.selected.effectiveCandidateHash || events[0].payload.adoptionHash !== adoptionHash) return fail('当前值没有本次原生写入的归属证明')
+    if (events[0].payload.candidateHash !== f.selected.effectiveCandidateHash || events[0].payload.adoptionHash !== adoptionHash) return fail(new SfProjectCopyText("/source_1dbd34a03dad60c895dac903",'当前值没有本次原生写入的归属证明'))
     return { state: 'committed' as const, intentHash: selected.intentHash, adoptionHash,
       snapshot: f.selected.snapshot, canonReceipt: post.canonReceipt, postState: post.body.postState,
       proofBody: post.body }
@@ -300,19 +302,19 @@ export async function prepareNodeFieldAdoptionCompletionV1(input: NodeFieldAdopt
   assertOutsideTransaction()
   const f = await frame(input, true), parsed = payload(f), selected = await existingIntent(f, parsed)
   const committed = await readProofFrame(f, parsed, selected)
-  if (!selected || committed.state !== 'committed') return fail('没有本次实际业务写入的凭据')
+  if (!selected || committed.state !== 'committed') return fail(new SfProjectCopyText("/source_fbac1ea46ef4040acb076244",'没有本次实际业务写入的凭据'))
   const original = f.selected.snapshot
   const accepted = original.events.filter(event => event.type === 'verification.accepted')
   const completed = original.projection.state === 'completed'
   if (accepted.length !== (completed ? 1 : 0)
-    || !['running', 'verifying', 'completed'].includes(original.projection.state)) return fail('终验状态无法核验')
+    || !['running', 'verifying', 'completed'].includes(original.projection.state)) return fail(new SfProjectCopyText("/source_4d5439fd0d114056c732fd31",'终验状态无法核验'))
   const starts = original.events.filter(event => event.type === 'verification.started')
   const succeeded = original.events.filter(event => event.type === 'step.succeeded' && event.payload.stepId === STEP)
   if (starts.length > 1 || starts.some(event => event.type !== 'verification.started'
     || event.payload.verifierSetVersion !== 'node-field-terminal-v1')
     || succeeded.length > 1 || succeeded.some(event => event.type !== 'step.succeeded'
       || event.payload.attempt !== 1 || event.payload.outputHash !== committed.adoptionHash)
-    || (original.projection.state !== 'running' && (starts.length !== 1 || succeeded.length !== 1))) return fail('原终验步骤与实际写入不匹配')
+    || (original.projection.state !== 'running' && (starts.length !== 1 || succeeded.length !== 1))) return fail(new SfProjectCopyText("/source_7226127325c4fef010454c70",'原终验步骤与实际写入不匹配'))
   const acceptedAt = completed ? accepted[0].createdAt : Date.now()
   const postStateHash = await hashCanonicalValue(committed.postState)
   const receipt = await createVerificationReceiptV1({
@@ -328,14 +330,14 @@ export async function prepareNodeFieldAdoptionCompletionV1(input: NodeFieldAdopt
   })
   if (completed && (accepted[0].type !== 'verification.accepted'
     || accepted[0].payload.receiptHash !== receipt.receiptHash
-    || original.projection.terminalReceiptHash !== receipt.receiptHash)) return fail('原终验回执与本次真实依据不匹配')
+    || original.projection.terminalReceiptHash !== receipt.receiptHash)) return fail(new SfProjectCopyText("/source_5f0460a16e112365c594f7c2",'原终验回执与本次真实依据不匹配'))
   const expectedPost = { body: committed.proofBody, canonReceipt: committed.canonReceipt }
   return {
     tables: tables(f, parsed), runId: original.run.id, completed,
     canonReceipt: committed.canonReceipt, receipt,
     commitInTransaction: async () => {
       await f.read.assertCurrent()
-      if (!same(await proof(f, parsed, selected.intentHash), expectedPost)) return fail('终验期间正式目标已变化')
+      if (!same(await proof(f, parsed, selected.intentHash), expectedPost)) return fail(new SfProjectCopyText("/source_989dcc4294ad5c3d8ee81a74",'终验期间正式目标已变化'))
       let snapshot = await readVerifiedAgentRunInTransactionV1(f.scope, original.run.id)
       if (completed) return snapshot
       if (snapshot.projection.steps[STEP]?.status === 'running') snapshot = await append(f, snapshot,
@@ -352,15 +354,15 @@ export async function commitNodeFieldBusinessV1(input: NodeFieldAdoptionInputV1)
   assertOutsideTransaction()
   const known = await readNodeFieldAdoptionProofV1(input)
   if (known.state === 'committed') return { ...known, result: null, writtenNow: false }
-  if (known.state !== 'intent-only') return fail('尚未记录作者首次确认')
+  if (known.state !== 'intent-only') return fail(new SfProjectCopyText("/source_066bddbeedc9a87cea1c6588",'尚未记录作者首次确认'))
   const f = await frame(input), parsed = payload(f), selected = await existingIntent(f, parsed)
-  if (!selected || selected.intentHash !== known.intentHash) return fail('首次意图已变化')
+  if (!selected || selected.intentHash !== known.intentHash) return fail(new SfProjectCopyText("/source_75a091cf251de8d6d966f4ea",'首次意图已变化'))
   await assertFresh(f)
   try { return await withAgentRunMutationLockV1(f.selected.snapshot.run.id, () => db.transaction('rw', tables(f, parsed), async () => {
     await input.assertCommitAuthority?.()
     await f.read.assertCurrent()
     const snapshot = await readVerifiedAgentRunInTransactionV1(f.scope, f.selected.snapshot.run.id)
-    if (snapshot.projection.steps[STEP]?.confirmation !== 'adopt' || snapshot.projection.steps[STEP]?.adoptionHash) return fail('业务状态已变化')
+    if (snapshot.projection.steps[STEP]?.confirmation !== 'adopt' || snapshot.projection.steps[STEP]?.adoptionHash) return fail(new SfProjectCopyText("/source_9add988a45c8315adc53fcf3",'业务状态已变化'))
     await targetRow(f, true)
     const beforeIds = new Set((await readAuthoringReceiptRows(f.scope, target(f)))
       .flatMap(row => typeof row.id === 'number' ? [row.id] : []))
@@ -372,12 +374,12 @@ export async function commitNodeFieldBusinessV1(input: NodeFieldAdoptionInputV1)
       : await adoptRestoredStoryCoreCandidate({ projectId: f.scope.projectId, scope: f.scope,
         snapshot: domain.snapshot, targetField: domain.targetField as StoryCoreField, draft: input.draft })
     if (result.written.length !== 1 || !same(result.written[0].fields, [parsed.field])
-      || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) return fail('原 adopter 未完整写入')
+      || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) return fail(new SfProjectCopyText("/source_3d8dd8d853948916e485419f",'原 adopter 未完整写入'))
     const post = await proof(f, parsed, selected.intentHash)
-    if (result.written[0].id !== post.body.postState.id) return fail('原 adopter 写入身份不匹配')
+    if (result.written[0].id !== post.body.postState.id) return fail(new SfProjectCopyText("/source_1897e05200652128a593b6af",'原 adopter 写入身份不匹配'))
     const actualReceipt = await captureAuthoringCanonReceipt({ scope: f.scope, target: target(f),
       beforeIds, result, output: input.draft, graph: f.graph, nodeId: f.node.id })
-    if (!actualReceipt || !same(actualReceipt, post.canonReceipt)) return fail('原节点采纳回执投影不匹配')
+    if (!actualReceipt || !same(actualReceipt, post.canonReceipt)) return fail(new SfProjectCopyText("/source_e4d9faf9f6b2dcd6f0ee87d5",'原节点采纳回执投影不匹配'))
     // Only this pure hash is awaited here; child DB operations stay in their
     // original Dexie zone and all child stores are subsets of the parent.
     const adoptionHash = await Dexie.waitFor(Dexie.ignoreTransaction(() => hashCanonicalValue(post.body)))

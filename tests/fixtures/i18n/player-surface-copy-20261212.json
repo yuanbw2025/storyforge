@@ -1,0 +1,564 @@
+{
+  "schema": "storyforge.i18n.player-surface-copy.v1",
+  "date": "2026-12-12",
+  "baseCommit": "f3809e8d45249e47baacda4f5006f359ccf05fca",
+  "scope": {
+    "product": "text open world player displays",
+    "lifecycle": "product development",
+    "worldStage": "S3 read-only presentation of existing product state and decisions",
+    "dataOwner": "Existing Work and product session/event owners; unchanged",
+    "authorContentOrActiveInputRewritten": false,
+    "workLanguageSettingAdded": false,
+    "inputLanguageDetectionAdded": false,
+    "formalModelCalls": 0,
+    "retriesOrAuthoritiesChanged": false,
+    "rawClassifiers": [
+      {
+        "path": "src/lib/open-world/player-resilience.ts",
+        "sha256": "4450321c0d0591319acd7b53a192278c57c23ef64f6bcb3a5fc6e004ac16c9fc",
+        "bytesEqualBase": true
+      },
+      {
+        "path": "src/lib/open-world/runtime-ai-resilience.ts",
+        "sha256": "71c3a935c73bd9e8227e66c85cb7b54e539d52a9ccc57301d00416b8b90416a6",
+        "bytesEqualBase": true
+      }
+    ]
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "7f0d185c20f09a36009b1e00cc611607a69b5175a2c5253052aece967964ff73",
+    "rows": 78031,
+    "languageCells": 468186,
+    "oldCellsModified": 0,
+    "addedRows": 0,
+    "distinctReferencedSourceKeys": 62267,
+    "missingMasterRows": 0,
+    "missingLanguageCells": 0
+  },
+  "integration": {
+    "sourceRolesResolved": 101,
+    "sceneMapStatusRoles": 42,
+    "sceneMapStatusKeys": 40,
+    "sourceBindings": [
+      {
+        "path": "src/components/text-game/TextOpenWorldVNextPlayer.tsx",
+        "beforeHash": "c060a948fe71ac3629160c070d08f864c54af0de1aba5c621d489a7029b13b55",
+        "positionsFromBaseCommit": true,
+        "currentHash": "6ad1f7f870a1ff348687c33b4dbda45ba71428680c1c7ac3d75292cd278dd914",
+        "bindings": [
+          {
+            "line": 108,
+            "key": "/source_33d8af75535e9295398dd96d",
+            "reference": [
+              "domain:product-production",
+              "/completed36"
+            ],
+            "mode": "text",
+            "context": "QUEST_STATUS_LABELS.completed"
+          },
+          {
+            "line": 115,
+            "key": "/source_1be1b87e201a88ce09544aef",
+            "reference": [
+              "domain:canon-context",
+              "/table_characters"
+            ],
+            "mode": "text",
+            "context": "NOTIFICATION_CATEGORY_LABELS.player"
+          },
+          {
+            "line": 115,
+            "key": "/source_ab42f07de8c8c114c5faf0ea",
+            "reference": [
+              "domain:product-production",
+              "/production592"
+            ],
+            "mode": "text",
+            "context": "NOTIFICATION_CATEGORY_LABELS.inventory"
+          },
+          {
+            "line": 115,
+            "key": "/source_f63fecd6a525b4704b917704",
+            "reference": [
+              "domain:product-production",
+              "/production599"
+            ],
+            "mode": "text",
+            "context": "NOTIFICATION_CATEGORY_LABELS.quest"
+          },
+          {
+            "line": 115,
+            "key": "/source_924a5634fba4c68fd3077293",
+            "reference": [
+              "core",
+              "/terms/world"
+            ],
+            "mode": "text",
+            "context": "NOTIFICATION_CATEGORY_LABELS.world"
+          },
+          {
+            "line": 115,
+            "key": "/source_e29c6b2a2801e659afab62a6",
+            "reference": [
+              "domain:canon-context",
+              "/field_characters_relationships"
+            ],
+            "mode": "text",
+            "context": "NOTIFICATION_CATEGORY_LABELS.relationship"
+          },
+          {
+            "line": 600,
+            "key": "/source_36af67f2345a6ea258da4097",
+            "mode": "text",
+            "context": "BinaryExpression"
+          },
+          {
+            "line": 602,
+            "key": "/source_8c134b1aeb7f2dea0c7204e7",
+            "mode": "text",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 603,
+            "key": "/source_e02c33ff3b7e81e5c60b6457",
+            "mode": "text",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 1081,
+            "key": "/source_2644d8929be766bae8255c03",
+            "mode": "text",
+            "context": "BinaryExpression"
+          },
+          {
+            "line": 1083,
+            "key": "/source_396d1959870b66d01b96d775",
+            "mode": "text",
+            "context": "BinaryExpression"
+          },
+          {
+            "line": 1299,
+            "key": "/source_2644d8929be766bae8255c03",
+            "mode": "text",
+            "context": "BinaryExpression"
+          }
+        ]
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
+        "beforeHash": "7c70309ff88d26ffe2f857ff979fd27f683e1afe1bb9f35b5c9ded4c1a086a8d",
+        "positionsFromBaseCommit": true,
+        "currentHash": "dc3171d9f0f1369ac62d57d398667b04b20cd7e24ab731f6db0d83c89b1e4989",
+        "bindings": [
+          {
+            "line": 139,
+            "key": "/source_a19effe16d810ba4783cae25",
+            "mode": "value",
+            "context": "error"
+          },
+          {
+            "line": 142,
+            "key": "/source_4c228bf7fd5520c1f28931c3",
+            "mode": "value",
+            "context": "error"
+          },
+          {
+            "line": 329,
+            "key": "/source_72bef6b11f54a1f50edd8fdb",
+            "mode": "value",
+            "context": "execute.message"
+          },
+          {
+            "line": 336,
+            "key": "/source_5eac7a1d24f743a3625b3345",
+            "mode": "value",
+            "context": "target.error"
+          },
+          {
+            "line": 339,
+            "key": "/source_4ffb28a89f238cf317e7e614",
+            "mode": "value",
+            "context": "target.error"
+          },
+          {
+            "line": 348,
+            "key": "/source_114243b87441d7a6dc3d819e",
+            "mode": "value",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 350,
+            "key": "/source_7e20560a68451e5de232e09f",
+            "mode": "value",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 351,
+            "key": "/source_452dc0e7a6dac855109a5a98",
+            "mode": "value",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 387,
+            "key": "/source_ef08c2cd7b180cff32b281dd",
+            "mode": "value",
+            "context": "submitNaturalInput.message"
+          },
+          {
+            "line": 396,
+            "key": "/source_3e915f16c2a57a0a6d5ab4d8",
+            "mode": "value",
+            "context": "submitNaturalInput.message"
+          },
+          {
+            "line": 396,
+            "key": "/source_ca3d9ac301cf3687d7c30465",
+            "mode": "value",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 403,
+            "key": "/source_0a79ab87eb5bc7c77f2f5332",
+            "mode": "value",
+            "context": "submitNaturalInput.message"
+          },
+          {
+            "line": 435,
+            "key": "/source_89972b9753567db823424f0a",
+            "mode": "value",
+            "context": "submitNaturalInput.message"
+          },
+          {
+            "line": 463,
+            "key": "/source_c35470e69b00899e7e8f24ac",
+            "mode": "value",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 476,
+            "key": "/source_4f05f6a7d13a4fc3c6f6132f",
+            "mode": "value",
+            "context": "BinaryExpression"
+          },
+          {
+            "line": 479,
+            "key": "/source_9984ff240204d9cd7bc70ab8",
+            "mode": "value",
+            "context": "submitNaturalInput.message"
+          },
+          {
+            "line": 479,
+            "key": "/source_ca3d9ac301cf3687d7c30465",
+            "mode": "value",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 488,
+            "key": "/source_0cef055fad9a9bcac7fdb3a1",
+            "mode": "value",
+            "context": "submitNaturalInput.message"
+          },
+          {
+            "line": 488,
+            "key": "/source_ff3ed2f4740f519892fbf0af",
+            "mode": "value",
+            "context": "BinaryExpression"
+          },
+          {
+            "line": 488,
+            "key": "/source_5a4ff6793a7571d253ca2e4b",
+            "mode": "value",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 502,
+            "key": "/source_cf8c8a72bfead41c89b90082",
+            "mode": "value",
+            "context": "setMemoryNotice"
+          },
+          {
+            "line": 524,
+            "key": "/source_b4781ac8847cbb305d69964c",
+            "mode": "value",
+            "context": "setMemoryNotice"
+          },
+          {
+            "line": 529,
+            "key": "/source_6b4f2e5cc827cd545b2ed0f0",
+            "mode": "value",
+            "context": "setMemoryNotice"
+          },
+          {
+            "line": 529,
+            "key": "/source_0aafca79f27e3636c02248c4",
+            "mode": "value",
+            "context": "BinaryExpression"
+          },
+          {
+            "line": 640,
+            "key": "/source_f7b59c88adc09f3246a2686c",
+            "mode": "text",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 640,
+            "key": "/source_6bbd3879c9d1954251706ab2",
+            "mode": "text",
+            "context": "ConditionalExpression"
+          }
+        ]
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
+        "beforeHash": "50b67ef81d91ef2c7c37242a31aaba1c3932ff6bf633db956a991abca7d3bf4c",
+        "positionsFromBaseCommit": true,
+        "currentHash": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf",
+        "bindings": [
+          {
+            "line": 87,
+            "key": "/source_6db29e21faed0210d1f14676",
+            "mode": "value",
+            "context": "BinaryExpression"
+          },
+          {
+            "line": 192,
+            "key": "/source_42388957830be762a64b9761",
+            "reference": [
+              "domain:prompt-library",
+              "/group_story"
+            ],
+            "mode": "text",
+            "context": "FUNCTION_LABELS.narrative"
+          },
+          {
+            "line": 324,
+            "key": "/source_e7475b2fe30396eaa759ca01",
+            "mode": "value",
+            "context": "ConditionalExpression"
+          },
+          {
+            "line": 356,
+            "key": "/source_eed92be1bef887487276aabb",
+            "mode": "text",
+            "context": "ConditionalExpression"
+          }
+        ]
+      }
+    ],
+    "fixedIssueAndFailureOrigins": 59,
+    "issueOrigins": 29,
+    "aiFailureOrigins": 30,
+    "staticNativeMappings": 61,
+    "nativeTableReadPositions": 62,
+    "fieldManifest": "docs/roadmap/internationalization-player-error-manifest.json",
+    "fieldManifestSha256": "4594e0fe8a3561b63b768361dfdc3acf39a3000b5391b658487f69ea95422f8e",
+    "runtime": {
+      "path": "src/i18n/open-world-player-errors.generated.ts",
+      "sha256": "20eede2aec194c0699d733c2b831534804e94f42ca3519d02d05a865ec7a983c"
+    },
+    "softwareLanguage": "Existing single current setting; fixed notices retain their key through display switches.",
+    "rawEvidence": "Canonical source decisions, error normalization, receipt bytes, fingerprints, charge flags and retry permission remain original.",
+    "unknownDiagnostics": "Only exact owned code/field/value identities select resources. The HTTP template also checks its complete source frame and captured status; unknown diagnostics remain verbatim.",
+    "machineSelectors": "Exact imported field-reader symbols, allowed field values and argument positions only; shadowed, optional, spread, wrong-module and type-only calls cannot hide human text.",
+    "appKeys": 54848,
+    "playerKeys": 30247,
+    "runtimeCells": 510570,
+    "resourceChange": "One existing Story alias becomes available; one now-unused mixed resource/verb frame is pruned from generated App shards. Both master rows remain. Player resources and readiness bytes unchanged."
+  },
+  "checks": {
+    "distinctFocusedVitestCasesPassed": 9,
+    "scope": "One English shared scene boundary and one existing map receipt projected through English/French switches, two existing scene/action boundary cases, three native error cases and two existing issue UI cases. These are presentation checks, not whole-player acceptance.",
+    "distinctCanonicalNodeCasesPassed": 11,
+    "distinctSourceRoleNodeCasesPassed": 9,
+    "distinctCollectorAndBindingNodeCasesPassed": 38,
+    "distinctRoutingNodeCasesPassed": 2,
+    "sceneMapResourceControls": 240,
+    "sceneMapResourceReads": 240,
+    "declaredErrorFieldControls": 354,
+    "declaredErrorFieldNativeFormats": 354,
+    "sixLocalesLoadedForNativeErrorChecks": true,
+    "fullAppTypeErrors": 0,
+    "finalChangedSourceAndTestSemanticErrors": 0,
+    "lintWarnings": 0,
+    "newHardcodedProductLiterals": 0,
+    "sourceGateIssues": 0,
+    "canonicalProjectionCurrent": true,
+    "resourceProjectionAndCatalogChecks": true,
+    "foregroundWindows": 0,
+    "realProductModelCalls": 0,
+    "translationApiCalls": 0,
+    "perLanguageBusinessReplays": 0,
+    "initialColdResourceTimeouts": 2,
+    "coldResourceCorrection": "Prepare the same local language assets once in beforeAll. Original5s test case limits and all assertions retained; only the two failed cases rerun. Later HTTP unknown-original guard reruns its one changed case, not the already-passed shared flows."
+  },
+  "sourceIndex": {
+    "fullSnapshotHead": "fa5bfef9d57b97a819874b4dfc213a2ab552b92e",
+    "fullInventoryRescanned": false,
+    "newGeneratedReader": "src/i18n/open-world-player-errors.generated.ts",
+    "before": {
+      "files": 26618,
+      "chineseFiles": 14698,
+      "projectFilesWithOccurrences": 2702,
+      "occurrences": 79786,
+      "newTableRows": 62260,
+      "reusedOccurrences": 51489,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 23360,
+      "boundTableLookupOccurrences": 45405,
+      "boundDocumentProjectionOccurrences": 5417,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 2367,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5828,
+      "retainedCodeTokens": 85493,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 190,
+      "mediaRequiringLocalizedResources": 44,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 179,
+      "mediaOrArchiveReviewFiles": 217
+    },
+    "after": {
+      "files": 26618,
+      "chineseFiles": 14698,
+      "projectFilesWithOccurrences": 2703,
+      "occurrences": 79848,
+      "newTableRows": 62260,
+      "reusedOccurrences": 51586,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 23259,
+      "boundTableLookupOccurrences": 45509,
+      "boundDocumentProjectionOccurrences": 5417,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 2426,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5828,
+      "retainedCodeTokens": 85632,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 190,
+      "mediaRequiringLocalizedResources": 44,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 179,
+      "mediaOrArchiveReviewFiles": 217
+    },
+    "scope": "Seven exact current presentation sources plus59 canonical original positions, using source/consumer bytes and the generated native manifest. Original full-inventory header retained; no new full scan is claimed."
+  },
+  "maintenance": {
+    "masterOnly": true,
+    "generation": "npm run i18n:generate",
+    "targetedCheck": "npm run check:i18n:player-errors",
+    "regularGate": "npm run check:i18n includes the canonical source checker; the shared player generator runs once per check.",
+    "changedScopeTestsRouted": true,
+    "foreignLocalesReady": false,
+    "finalMasterGate": "62897 source rows remain reported by the unfinished whole-project binding gate."
+  },
+  "sourceFiles": [
+    {
+      "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+      "sha256": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
+      "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
+      "sha256": "9b8d501bac3352544ae7821bd61d21b6ae782ecf8849e36cedffde2f656288b9"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",
+      "sha256": "8eac02b5d93ec56124425ee74d5101ad81396df1be19fdd1c6e909bf33efa895"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
+      "sha256": "dc3171d9f0f1369ac62d57d398667b04b20cd7e24ab731f6db0d83c89b1e4989"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldVNextPlayer.tsx",
+      "sha256": "6ad1f7f870a1ff348687c33b4dbda45ba71428680c1c7ac3d75292cd278dd914"
+    },
+    {
+      "path": "src/i18n/open-world-player-errors.generated.ts",
+      "sha256": "20eede2aec194c0699d733c2b831534804e94f42ca3519d02d05a865ec7a983c"
+    },
+    {
+      "path": "scripts/i18n/project-player-error-copy.mjs",
+      "sha256": "d6fcb3268bcc114799555383e4db5a2dc2f2a557c79a0cc7958d3c3bf19679ae"
+    },
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.mjs",
+      "sha256": "5d5cab64741185cc66b225f04de5a7e43793593ac8b371fa88cd168b4e55fd1e"
+    },
+    {
+      "path": "scripts/i18n/source-code-roles.mjs",
+      "sha256": "4182ba98f9788f712f194c8e7a449dd619b9f49912ecd7659049db9dbfefc127"
+    },
+    {
+      "path": "scripts/i18n/collect-source-text.mjs",
+      "sha256": "e3f8c6fc2d9758241cfeab6e260d36f666c52e4e40d58569dce6bb24512ec03c"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "c966748a433496768700198a1bfb12d3ac2a0b67f0acb19526fa1d4ffed266fb"
+    },
+    {
+      "path": "package.json",
+      "sha256": "dbc1ef54d725c89082fcd6b623be00a273cc3ecf78465da4dafd79fcbd2955bf"
+    },
+    {
+      "path": "tests/regression/R-I18N-open-world-player-surfaces.test.tsx",
+      "sha256": "db93c632c155e753f26106fa68a78960a4aed7951cd797f9d590fd1c9c8ba412"
+    },
+    {
+      "path": "tests/regression/R-I18N-open-world-player-errors.test.tsx",
+      "sha256": "bea41c521035afc5a5b7bc3acc87a13814d34329d67a1d83e7f81c2705456664"
+    },
+    {
+      "path": "tests/regression/R-OPEN-WORLD4-player-map-ui.test.tsx",
+      "sha256": "7e620d58fd85c877c6731e307ef43fb3b6cfd3820017b3cea8b86d60bddd0813"
+    },
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.test.mjs",
+      "sha256": "db4e2ef86c124ec1271789f1492c9c01818db54ee880dc721e1194a37f211aa5"
+    },
+    {
+      "path": "scripts/i18n/source-code-roles.test.mjs",
+      "sha256": "bee87e52d86e96d71d30868222a328922c23de2087e85b77ca3793645cf1ffc6"
+    },
+    {
+      "path": "scripts/i18n/collect-source-text.test.mjs",
+      "sha256": "335f39b35fcbad5b0f6808c4d654b7458b0fc32849088d68bf0e3798aab0d5d9"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.test.mjs",
+      "sha256": "a4c65243e7840d74408218d0e85ce5af3badff0f50746e1487c52afecd102ced"
+    }
+  ],
+  "cleanup": {
+    "removedOwnedUnusedDryPlanBytes": 54324,
+    "unusedDryPlanApplied": false,
+    "newBuildArtifacts": 0,
+    "retained": "Compact before-images, translation-key map and verification logs; shared dependencies/caches, current changes, branches/worktree and other chats preserved."
+  },
+  "knownRemaining": [
+    "Other project page/default/full-instruction/client/player readers and machine roles remain unfinished.",
+    "44 project media items and874 language-sensitive markers remain pending.",
+    "No push, main merge, deployment or release."
+  ],
+  "wholeProjectAccepted": false
+}

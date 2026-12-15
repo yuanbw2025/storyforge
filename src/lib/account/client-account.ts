@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { clientMetadata } from '../feedback/client-support'
 import { IS_MODEL_DISABLED_BUILD } from '../showcase/policy'
 
@@ -6,7 +7,7 @@ export function clientAccountOrigin(): string {
   const configured = import.meta.env.VITE_STORYFORGE_ACCOUNTS_URL || 'https://accounts.storyforge-lab.com'
   const url = new URL(configured)
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') {
-    throw new Error('Invalid account service address')
+    throw new SfProjectCopyError("/source_25488ac9c724517193d537d5", 'Invalid account service address')
   }
   return url.origin
 }

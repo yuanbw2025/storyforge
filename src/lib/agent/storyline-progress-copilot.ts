@@ -1,3 +1,10 @@
+import { formatProjectCopyText as sfInstructionText2 } from "../../i18n/project-copy-value"
+import { formatProjectCopyText as sfInstructionText } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { assertCurrentStorylineInstructionLanguageV1, parseStorylineInstructionLanguageV1, storylinePolicyInstructionV1, type StorylineInstructionLanguageV1 } from '../../i18n/storyline-generation'
+import { prepareRegisteredContextLocale } from '../../i18n/registered-context'
+import { LocalizedDomainError } from '../../i18n/domain-error'
+import { sharedErrorCopy } from '../../i18n/shared-error-copy'
 import type { Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
@@ -80,6 +87,7 @@ interface StorylineProgressCopilotInputV1 {
   routingCategory: string
   generationOverrides?: { temperature?: number; maxTokens?: number }
   signal?: AbortSignal
+  instructionLanguage?: StorylineInstructionLanguageV1
 }
 
 export interface PreparedStorylineProgressCopilotV1 {
@@ -106,11 +114,12 @@ interface StorylineProgressCopilotDependenciesV1 {
   adoptOutput?: (candidate: StorylineAnalysisCandidates) => Promise<AdoptResult>
 }
 
-export class StorylineProgressCopilotStaleError extends Error {
+export class StorylineProgressCopilotStaleError extends LocalizedDomainError {
   constructor() {
     super('目标章节或故事线状态已在候选生成后发生变化，请重新映射。')
     this.name = 'StorylineProgressCopilotStaleError'
   }
+  formatNative(locale: import('../../i18n/catalog').LangCode): string { return sharedErrorCopy(locale, '/source_d789b319838484472ec58ae5') }
 }
 
 function arcBoundaries(rows: StoryArc[]): StorylineProgressCopilotSnapshotV1['arcs'] {
@@ -143,11 +152,11 @@ export async function readStorylineProgressTargetV1(
     read<StorylineCrossing>('storylineCrossings'),
   ])
   const chapter = chapters.find(row => row.id === chapterId)
-  if (!chapter) throw new Error('目标章节不存在或不属于当前作品。')
+  if (!chapter) throw new SfProjectCopyError("/source_11dccbbb25c52ff4128aec49", '目标章节不存在或不属于当前作品。')
   const chapterContent = htmlToPlainText(chapter.content || '').trim()
-  if (!chapterContent) throw new Error('目标章节没有可映射的正文。')
+  if (!chapterContent) throw new SfProjectCopyError("/source_8146223815663ae1eed3a7d6", '目标章节没有可映射的正文。')
   const boundaries = arcBoundaries(arcs)
-  if (!boundaries.length) throw new Error('当前作品尚未登记故事线。')
+  if (!boundaries.length) throw new SfProjectCopyError("/source_4db92837249ac0da9f9af8a0", '当前作品尚未登记故事线。')
   const chapterContentHash = hashCanonicalValueInTransactionV1(chapterContent)
   const chapterUpdatedAt = chapter.updatedAt ?? null
   const serialized = JSON.stringify({
@@ -184,7 +193,7 @@ function parseCandidateDraft(
     parse: value => {
       const source = value as Record<string, unknown>
       if (!Array.isArray(source.progress) || !Array.isArray(source.crossings) || !Array.isArray(source.newArcs)) {
-        throw new Error('故事线进度候选的三个字段都必须是数组。')
+        throw new SfProjectCopyError("/source_2a562018960b85754ec18a0f", '故事线进度候选的三个字段都必须是数组。')
       }
       const normalized = parseStorylineProgressResult({
         raw: JSON.stringify(resolveStorylineModelEvidenceV1(source, input.chapterContent)),
@@ -195,9 +204,9 @@ function parseCandidateDraft(
         source.progress.length !== normalized.progress.length
         || source.crossings.length !== normalized.crossings.length
         || source.newArcs.length !== normalized.newArcs.length
-      ) throw new Error('候选没有通过故事线闭集或正文逐字证据校验。')
+      ) throw new SfProjectCopyError("/source_4b93ca96d1870d4ed6da6216", '候选没有通过故事线闭集或正文逐字证据校验。')
       if (normalized.progress.length + normalized.crossings.length + normalized.newArcs.length === 0) {
-        throw new Error('本章没有足够证据映射到故事线。')
+        throw new SfProjectCopyError("/source_52a80959c4e4c7fe51902f26", '本章没有足够证据映射到故事线。')
       }
       return normalized
     },
@@ -206,8 +215,9 @@ function parseCandidateDraft(
 
 function candidateIssues(
   candidate: StorylineAnalysisCandidates,
-  input: Pick<StorylineProgressCopilotInputV1, 'chapterContent' | 'snapshot'>,
+  input: Pick<StorylineProgressCopilotInputV1, 'chapterContent' | 'snapshot' | 'instructionLanguage'>,
 ): GenerationGateIssue[] {
+  const sfInstructionLocale = input.instructionLanguage?.locale
   try {
     validateCanonicalStorylineCandidateV1({
       candidate,
@@ -218,31 +228,32 @@ function candidateIssues(
   } catch (error) {
     return [{
       code: 'storyline-progress-invalid',
-      message: error instanceof Error ? error.message : '故事线进度候选无效。',
+      message: error instanceof Error ? sfInstructionLocale && error instanceof LocalizedDomainError ? error.formatNative(sfInstructionLocale) : error.message : sfInstructionText2(sfInstructionLocale,"/source_9b141a1ae4c62b81bf0524a8",'故事线进度候选无效。'),
     }]
   }
 }
 
 function buildMessages(input: StorylineProgressCopilotInputV1): ChatMessage[] {
+  const sfInstructionLocale = input.instructionLanguage?.locale
   const supplemental = input.supplementalContext.trim()
-    ? `\n\n【本轮已验证上游候选（尚未采纳，不属于 Canon）】\n${input.supplementalContext.trim()}`
+    ? ((sfPromptP04)=>sfInstructionText(sfInstructionLocale,"/source_5ea165a06de934edd21b5e72",`\n\n【本轮已验证上游候选（尚未采纳，不属于 Canon）】\n${sfPromptP04}`,{p0:sfPromptP04}))(`${(input.supplementalContext.trim())}`)
     : ''
   // Frozen write-target bindings and chapter body are derived from the same
   // registered storyArcs/chapterContent snapshot that adoption validates.
-  const [contract, targetInput] = buildStorylineProgressPrompt({ chapterTitle: input.chapterTitle, chapterContent: input.chapterContent, arcs: input.snapshot.arcs, evidenceAnchors: storylineEvidenceAnchorsV1(input.chapterContent).map(({ anchorId, quote }) => ({ anchorId, quote })) })
+  const [contract, targetInput] = buildStorylineProgressPrompt({ chapterTitle: input.chapterTitle, chapterContent: input.chapterContent, arcs: input.snapshot.arcs, evidenceAnchors: storylineEvidenceAnchorsV1(input.chapterContent).map(({ anchorId, quote }) => ({ anchorId, quote })), instructionLocale: sfInstructionLocale })
   return [
     {
       role: 'system',
-      content: `你是StoryForge大纲Agent，当前执行storyline-progress Skill，形成作者确认候选，不改写正文或自动改变故事线规划。\n${contract.content}`,
+      content: ((sfPromptP03)=>sfInstructionText(sfInstructionLocale,"/source_aa29fbddf9f633fb373a4466",`你是StoryForge大纲Agent，当前执行storyline-progress Skill，形成作者确认候选，不改写正文或自动改变故事线规划。\n${sfPromptP03}`,{p0:sfPromptP03}))(`${(contract.content)}`),
     },
     {
       role: 'user',
       content: [
         input.inputGuidance,
         targetInput.content,
-        `【作者要求】\n${input.authorRequest}${supplemental}`,
-        `【正式上下文】\n${input.assembled.text || '（当前没有可用的正式上下文）'}`,
-        '请只输出本章有逐字证据支持的故事线映射 JSON。',
+        ((sfPromptP02,sfPromptP1)=>sfInstructionText(sfInstructionLocale,"/source_c45618507eb38b672138b5f4",`【作者要求】\n${sfPromptP02}${sfPromptP1}`,{p0:sfPromptP02,p1:sfPromptP1}))(`${(input.authorRequest)}`,`${(supplemental)}`),
+        ((sfPromptP0)=>sfInstructionText(sfInstructionLocale,"/source_7d931806d3856158d4452e44",`【正式上下文】\n${sfPromptP0}`,{p0:sfPromptP0}))(`${(input.assembled.text || sfInstructionText(sfInstructionLocale,"/source_8e5e683b4afb0a84b684e3c7",'（当前没有可用的正式上下文）'))}`),
+        sfInstructionText(sfInstructionLocale,"/source_19f1411e175c56e01dbac95e",'请只输出本章有逐字证据支持的故事线映射 JSON。'),
       ].join('\n\n'),
     },
   ]
@@ -257,7 +268,7 @@ async function readChapterContent(
   const row = (await readOwnedRows<Chapter>(resolved, 'chapters', { owner: 'work' }))
     .find(chapter => chapter.id === chapterId)
   const content = htmlToPlainText(row?.content || '').trim()
-  if (!content) throw new Error('目标章节没有可映射的正文。')
+  if (!content) throw new SfProjectCopyError("/source_8146223815663ae1eed3a7d6", '目标章节没有可映射的正文。')
   return content
 }
 
@@ -276,18 +287,25 @@ export async function prepareStorylineProgressCopilotV1(
     generationOverrides?: { temperature?: number; maxTokens?: number }
     contextCompressionRuntime?: AgentContextCompressionRuntimeV1
     signal?: AbortSignal
+    instructionLanguage?: StorylineInstructionLanguageV1
   },
   dependencies: StorylineProgressCopilotDependenciesV1 = {},
 ): Promise<PreparedStorylineProgressCopilotV1> {
+  const instructionLanguage = input.instructionLanguage === undefined ? undefined : parseStorylineInstructionLanguageV1(input.instructionLanguage)
+  const sfInstructionLocale = instructionLanguage?.locale
+  if (instructionLanguage) {
+    await assertCurrentStorylineInstructionLanguageV1(instructionLanguage)
+    await prepareRegisteredContextLocale(instructionLanguage.locale)
+  }
   const request = input.authorRequest.trim()
-  if (request.length < 2) throw new Error('请至少输入 2 个字符的故事线映射要求。')
+  if (request.length < 2) throw new SfProjectCopyError("/source_b040e35f462e3498df8a905b", '请至少输入 2 个字符的故事线映射要求。')
   const skill = resolveAgentSkillV1('outline', input.skillId ?? 'outline.storyline-progress')
   if (skill.executionMode !== 'storyline-progress') {
-    throw new Error('故事线进度 Copilot 只接受 outline.storyline-progress Skill。')
+    throw new SfProjectCopyError("/source_fbcdd13b37c6f5c04d1fc2bf", '故事线进度 Copilot 只接受 outline.storyline-progress Skill。')
   }
   const project = await db.projects.get(input.projectId)
-  if (!project) throw new Error('项目不存在。')
-  if (project.enableMultiWorld && input.worldGroupId == null) throw new Error('多世界项目必须先选择一个世界。')
+  if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
+  if (project.enableMultiWorld && input.worldGroupId == null) throw new SfProjectCopyError("/source_68cc45d66e1abfd127c0f962", '多世界项目必须先选择一个世界。')
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
@@ -301,6 +319,7 @@ export async function prepareStorylineProgressCopilotV1(
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   const compression = input.contextCompressionRuntime
     ? createAgentContextCompressionSessionV1({
+        locale: sfInstructionLocale ?? 'zh-CN',
         policy: skill.contextCompression,
         config,
         projectId: input.projectId,
@@ -311,6 +330,7 @@ export async function prepareStorylineProgressCopilotV1(
       })
     : undefined
   const assembled = await assembleContext({
+    ...(instructionLanguage ? { locale: instructionLanguage.locale } : {}),
     projectId: input.projectId,
     scope,
     worldGroupId,
@@ -338,13 +358,16 @@ export async function prepareStorylineProgressCopilotV1(
     chapterContent,
     authorRequest: request,
     supplementalContext: input.supplementalContext ?? '',
-    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
+    inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState, instructionLanguage ? {
+      locale: instructionLanguage.locale, instruction: await storylinePolicyInstructionV1(skill, inputState, instructionLanguage.locale),
+    } : undefined),
     assembled,
     snapshot,
     config,
     routingCategory,
     generationOverrides: input.generationOverrides,
     signal: input.signal,
+    ...(instructionLanguage ? { instructionLanguage } : {}),
   }
   const runAI = dependencies.runAI ?? dependencies.observeModel?.(
     (messages, result) => callStorylineProgressModel(nodeInput, messages, result), contextEvidence,
@@ -358,7 +381,7 @@ export async function prepareStorylineProgressCopilotV1(
     contextEvidence,
     snapshot,
     chapterId: input.chapterId,
-    label: `映射章节“${chapter.title}”的故事线进度`,
+    label: ((sfPromptP05)=>sfInstructionText2(sfInstructionLocale,"/source_9a69cefc2a5dbc8efabd7884",`映射章节“${sfPromptP05}”的故事线进度`,{p0:sfPromptP05}))(`${(chapter.title)}`),
     modelIdentity: { provider: config.provider, model: config.model },
   }
 }
@@ -433,7 +456,7 @@ export function parseStorylineProgressCandidateDraftV1(draft: string): Storyline
     parse: value => {
       const raw = value as Record<string, unknown>
       if (!Array.isArray(raw.progress) || !Array.isArray(raw.crossings) || !Array.isArray(raw.newArcs)) {
-        throw new Error('故事线进度候选缺少三个数组字段。')
+        throw new SfProjectCopyError("/source_995895ce74bd608646816855", '故事线进度候选缺少三个数组字段。')
       }
       return parseCanonicalStorylineCandidateV1(raw)
     },

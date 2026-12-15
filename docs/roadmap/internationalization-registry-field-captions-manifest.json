@@ -1,0 +1,2817 @@
+{
+  "schema": "storyforge.i18n.registry-field-captions.v1",
+  "source": {
+    "path": "src/lib/registry/field-registry.ts",
+    "sha256": "2aa2644bae1fb303d6054a96b4b602e859e21d1ed00832db206d1306cacfc77c"
+  },
+  "runtime": {
+    "path": "src/i18n/registered-field-captions.ts",
+    "sha256": "e203bb8538e546a5a8cadb36bc8b2c6911aaa5ce5f9c6046aa4c1317996182e6"
+  },
+  "generatorHash": "1b668bf279fed1e7e8429933e022bc64bfc5131310733b87cff47da4ee0131df",
+  "locales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "entries": [
+    {
+      "target": "worldviews",
+      "field": "worldOrigin",
+      "key": "/source_c3ad043725064e47ed8a95ee",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_worldOrigin"
+      ],
+      "origin": {
+        "start": 2656,
+        "end": 2662,
+        "line": 65,
+        "textHash": "7c2de9530df8b5e698ad9d6ccbed98c8e7010c583d8e60650a847d6e0d081060"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "powerHierarchy",
+      "key": "/source_8eecc89015d00ec9c0b5522c",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_powerHierarchy"
+      ],
+      "origin": {
+        "start": 3029,
+        "end": 3035,
+        "line": 69,
+        "textHash": "079ea7b7d2299e698a9e5c0555c2ebfdb69b4889629fbc7eff8a9c68cae5f8a2"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "divineDesign",
+      "key": "/source_6c5a9a9693bb2245e6043e08",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_divineDesign"
+      ],
+      "origin": {
+        "start": 3403,
+        "end": 3409,
+        "line": 73,
+        "textHash": "23aa2ca13c8dd792858376bcda589b2d978a427a110f38ae33d7c2c99ca7dbe4"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "worldStructure",
+      "key": "/source_7a7207bc4944699e5efe2e56",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_worldStructure"
+      ],
+      "origin": {
+        "start": 3796,
+        "end": 3802,
+        "line": 77,
+        "textHash": "0a4e4147fddac7d006fdf1948a47dcdcfce1a93022baef45bfdecfc489aaa8b8"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "worldDimensions",
+      "key": "/source_d3d2d4db39bd7d642785bb13",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_worldDimensions"
+      ],
+      "origin": {
+        "start": 4175,
+        "end": 4181,
+        "line": 81,
+        "textHash": "d8357aeec97fdecb093c16826f483f71e81f22f86bda70845eeb579689b42ce0"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "continentLayout",
+      "key": "/source_621aa8f286863753833c9b58",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_continentLayout"
+      ],
+      "origin": {
+        "start": 4557,
+        "end": 4563,
+        "line": 85,
+        "textHash": "e57ef6488728691a92cfad15aee7b37bd140048f919ee4d2be9e93c1be2a03ad"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "regionDimensions",
+      "key": "/source_d5fb2675432b62f625c463e8",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_regionDimensions"
+      ],
+      "origin": {
+        "start": 4967,
+        "end": 4973,
+        "line": 89,
+        "textHash": "9cf8e8c2ac7466f9fd9b19c66e981189d1003ed8edc10cd91dc9c139e5f371d4"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "mountainsRivers",
+      "key": "/source_2d5a90ec3b7874ffc08517c8",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_mountainsRivers"
+      ],
+      "origin": {
+        "start": 5369,
+        "end": 5375,
+        "line": 93,
+        "textHash": "a6650497f4041f043ef8965e39473f0ae9dbf24392f35a9f6052c3eaebc5584b"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "climateByRegion",
+      "key": "/source_006b90b484b3822573021d80",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_climateByRegion"
+      ],
+      "origin": {
+        "start": 5771,
+        "end": 5775,
+        "line": 97,
+        "textHash": "b30795261d7115315356f282c32ac83d343a859b7fe21a7c502055b4e1e92438"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "naturalResourceOverview",
+      "key": "/source_b5827f65a1bb96a58992aa70",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_naturalResourceOverview"
+      ],
+      "origin": {
+        "start": 6179,
+        "end": 6187,
+        "line": 101,
+        "textHash": "5e0aa6b9269203538eb4ede86f5b4aab5590c4e9df702623d0cc64c73cb7d881"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "naturalResources",
+      "key": "/source_c698591a6ac240de2384a254",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_naturalResources"
+      ],
+      "origin": {
+        "start": 6613,
+        "end": 6619,
+        "line": 105,
+        "textHash": "7f7395991f4031dd4453e209ba034fa03704d44fc89ad8703ef91ec09ac33b07"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "races",
+      "key": "/source_b7aab8d71c41a5c978ed61cb",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_races"
+      ],
+      "origin": {
+        "start": 7038,
+        "end": 7042,
+        "line": 109,
+        "textHash": "b49377b38c6c0abfeb9109568d8b7b7e8d58b20b027fd6c3ea5849d96625a6e7"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "factionLayout",
+      "key": "/source_1cd6a45fc0c01d2321a15204",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_factionLayout"
+      ],
+      "origin": {
+        "start": 7479,
+        "end": 7485,
+        "line": 113,
+        "textHash": "076d9c4d3e3829e33e16028f3a01488bdbae313fae5b12aa8e40018aae913ab0"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "politicsOverview",
+      "key": "/source_f839fec02a909cff70f67807",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_politicsOverview"
+      ],
+      "origin": {
+        "start": 7891,
+        "end": 7897,
+        "line": 117,
+        "textHash": "ce0821bd21732abe75c03d1373764c2d2c2eae2aacfa0b9b09da20256950235f"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "economyOverview",
+      "key": "/source_8c902efb12bfa186679e5e2e",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_economyOverview"
+      ],
+      "origin": {
+        "start": 8311,
+        "end": 8317,
+        "line": 121,
+        "textHash": "2062a6b3a70839ce834d65e9415566961e723f10fab88bfd56edaa6fc6b631b8"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "cultureOverview",
+      "key": "/source_cdfc2263414aa6443176b6eb",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_cultureOverview"
+      ],
+      "origin": {
+        "start": 8749,
+        "end": 8755,
+        "line": 125,
+        "textHash": "801d1a164c7cd758b47eda0028efefd77b66b830f98fb3efe4819dfa72bbdc05"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "internalConflicts",
+      "key": "/source_40eb2e1667210c40bb89e679",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_internalConflicts"
+      ],
+      "origin": {
+        "start": 9189,
+        "end": 9195,
+        "line": 129,
+        "textHash": "6206347406a8617a559d7abc1776bd7b517f8ed4cbe95e5d6faadc727ad7b2b7"
+      }
+    },
+    {
+      "target": "worldviews",
+      "field": "itemDesign",
+      "key": "/source_3209824be3c819f341fc6fa5",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldviews_itemDesign"
+      ],
+      "origin": {
+        "start": 9632,
+        "end": 9638,
+        "line": 133,
+        "textHash": "b15db0f53017ac5a8f7f4ca8923ffd58f7fcffe96c82e5fd3db1a29407694e1e"
+      }
+    },
+    {
+      "target": "storyCores",
+      "field": "logline",
+      "key": "/source_f863968b6dcf07e9649d2979",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyCores_logline"
+      ],
+      "origin": {
+        "start": 10331,
+        "end": 10338,
+        "line": 143,
+        "textHash": "2220060bb9489651e249cb8b28181be356e00fc1330ac626f07228195e46013f"
+      }
+    },
+    {
+      "target": "storyCores",
+      "field": "concept",
+      "key": "/source_1de956e1ca3a088d97fd50e2",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyCores_concept"
+      ],
+      "origin": {
+        "start": 10728,
+        "end": 10734,
+        "line": 147,
+        "textHash": "ad74296244652b230490b2339e7d2e140c8519ef3d338f29832ed93b358e5a94"
+      }
+    },
+    {
+      "target": "storyCores",
+      "field": "theme",
+      "key": "/source_6bb667553a5d44d757534567",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyCores_theme"
+      ],
+      "origin": {
+        "start": 11081,
+        "end": 11085,
+        "line": 151,
+        "textHash": "788db1cfec2a3db586e72037c22ed21d09b3a370adc6212f896956a729e59cd3"
+      }
+    },
+    {
+      "target": "storyCores",
+      "field": "centralConflict",
+      "key": "/source_9b9dc0eeb3044f517839ce18",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyCores_centralConflict"
+      ],
+      "origin": {
+        "start": 11451,
+        "end": 11457,
+        "line": 155,
+        "textHash": "7d3dd37eb4e4ca9e9fa23b7b0bf5d16fc62aa1075d458da48d81aa76d7e2b3ab"
+      }
+    },
+    {
+      "target": "storyCores",
+      "field": "plotPattern",
+      "key": "/source_ffdb011e665cf531ea5a4f0e",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyCores_plotPattern"
+      ],
+      "origin": {
+        "start": 11828,
+        "end": 11834,
+        "line": 159,
+        "textHash": "cda94dafa7f233d6a87073f0fd70dec8f113e0a062ff100dbb05dc6fbf926d0c"
+      }
+    },
+    {
+      "target": "storyCores",
+      "field": "mainPlot",
+      "key": "/source_72c81628ea65e86f91939510",
+      "reference": [
+        "domain:inspiration-ui",
+        "/mainPlot"
+      ],
+      "origin": {
+        "start": 12201,
+        "end": 12205,
+        "line": 163,
+        "textHash": "1818ae38b92e6bda66ee0d7207254bc5ced4133a54a259cba1aa5ed7114bfffc"
+      }
+    },
+    {
+      "target": "storyCores",
+      "field": "subPlots",
+      "key": "/source_c5537fbcb25230afb47179d6",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyCores_subPlots"
+      ],
+      "origin": {
+        "start": 12597,
+        "end": 12601,
+        "line": 167,
+        "textHash": "9af6880508eff840971d7e4c5f223932cc12c00c02dc235a6f13999d17d25ae8"
+      }
+    },
+    {
+      "target": "worldGroups",
+      "field": "name",
+      "key": "/source_f3db48c3a17489291b08dd21",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldGroups_name"
+      ],
+      "origin": {
+        "start": 24109,
+        "end": 24115,
+        "line": 391,
+        "textHash": "6a65ef8988bc13722f89b6b33a9f0d1c7732c0120b7eddd23a94b7d4c73a6651"
+      }
+    },
+    {
+      "target": "worldGroups",
+      "field": "description",
+      "key": "/source_13e3a182cc3e0bb5e3b2fd30",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldGroups_description"
+      ],
+      "origin": {
+        "start": 24261,
+        "end": 24267,
+        "line": 393,
+        "textHash": "b65eec7557548367ede09dbc0cc53603196a1bdfd909ecf2c159c720cccde630"
+      }
+    },
+    {
+      "target": "worldGroups",
+      "field": "icon",
+      "key": "/source_0aeefe3271c370aa2bdabcb5",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldGroups_icon"
+      ],
+      "origin": {
+        "start": 24302,
+        "end": 24308,
+        "line": 394,
+        "textHash": "683cee34c935c6ee757edc98285bc257cfdf78b0c4c32df7e34bdf822d7a2146"
+      }
+    },
+    {
+      "target": "worldGroups",
+      "field": "order",
+      "key": "/source_6fcc8ccf6bdfa82e537b37ce",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldGroups_order"
+      ],
+      "origin": {
+        "start": 24343,
+        "end": 24349,
+        "line": 395,
+        "textHash": "5682c67994bfefbc8627f140536630dae0047c7e514c94f26736b3deaf0d8352"
+      }
+    },
+    {
+      "target": "worldGroups",
+      "field": "entryCondition",
+      "key": "/source_81e49bb32f1795dad3cef392",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldGroups_entryCondition"
+      ],
+      "origin": {
+        "start": 24398,
+        "end": 24404,
+        "line": 396,
+        "textHash": "0af55d00e6b413f2c6ad3f4d49c9dfdb0fab2a18ce391ec000d83a9adbbae74d"
+      }
+    },
+    {
+      "target": "worldGroups",
+      "field": "exitCondition",
+      "key": "/source_3e064ed5948c0eb94a8b8742",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldGroups_exitCondition"
+      ],
+      "origin": {
+        "start": 24452,
+        "end": 24458,
+        "line": 397,
+        "textHash": "471b1f29e9079a5969100fbab2ed309128b41947c6033b7f0ba9d3b2b7d804ea"
+      }
+    },
+    {
+      "target": "worldGroups",
+      "field": "powerRestriction",
+      "key": "/source_876345bfbfcd25a67146802d",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldGroups_powerRestriction"
+      ],
+      "origin": {
+        "start": 24509,
+        "end": 24515,
+        "line": 398,
+        "textHash": "2222bde73771b5a5f119ddb8609a59e0a84a55133561a90071c4db9e46e50101"
+      }
+    },
+    {
+      "target": "worldGroups",
+      "field": "takeawayRules",
+      "key": "/source_a11956b261e9e96632a173a4",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldGroups_takeawayRules"
+      ],
+      "origin": {
+        "start": 24563,
+        "end": 24569,
+        "line": 399,
+        "textHash": "c3dc8a5ec55e49866bd65530c2091a1e585ca168af7ebf0d42409cc0896e82b8"
+      }
+    },
+    {
+      "target": "worldGroups",
+      "field": "plannedChapterCount",
+      "key": "/source_39b51e214139e480b6487268",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldGroups_plannedChapterCount"
+      ],
+      "origin": {
+        "start": 24618,
+        "end": 24625,
+        "line": 400,
+        "textHash": "b5408e5192ad72b43a19643502381172fd2fc5ff039bfe7021de60396626505b"
+      }
+    },
+    {
+      "target": "worldRulesProfiles",
+      "field": "entries",
+      "key": "/source_1900b0cd5d23a99edd4b57c4",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldRulesProfiles_entries"
+      ],
+      "origin": {
+        "start": 24865,
+        "end": 24873,
+        "line": 408,
+        "textHash": "fb670775438d871289148f0128981e4cfcb4d7b72d2f95d0850c2f89737938ab"
+      }
+    },
+    {
+      "target": "worldRulesProfiles",
+      "field": "customNodes",
+      "key": "/source_b06f58be46ffe500967966fb",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldRulesProfiles_customNodes"
+      ],
+      "origin": {
+        "start": 24921,
+        "end": 24932,
+        "line": 409,
+        "textHash": "040b34d395b7d3cec0f14bfa2b012d24b526b7d32a1437bf39b9b74a1ac00bd0"
+      }
+    },
+    {
+      "target": "worldRulesProfiles",
+      "field": "globalNote",
+      "key": "/source_a4f688090e1211eb151ded1b",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldRulesProfiles_globalNote"
+      ],
+      "origin": {
+        "start": 24984,
+        "end": 24992,
+        "line": 410,
+        "textHash": "923638e42263b8ea5f587ddcd48cea73e3ee9f0f72f014f364b23e442b2e9b19"
+      }
+    },
+    {
+      "target": "geographies",
+      "field": "overview",
+      "key": "/source_401d6d5693520ff454a384be",
+      "reference": [
+        "domain:canon-context",
+        "/field_geographies_overview"
+      ],
+      "origin": {
+        "start": 25036,
+        "end": 25042,
+        "line": 412,
+        "textHash": "74d2d8023c1272e931783032841282eb783bd61f217a533be21588dad77e7677"
+      }
+    },
+    {
+      "target": "geographies",
+      "field": "locations",
+      "key": "/source_0fa67b9e5ee51c80d733701f",
+      "reference": [
+        "domain:canon-context",
+        "/field_geographies_locations"
+      ],
+      "origin": {
+        "start": 25082,
+        "end": 25088,
+        "line": 413,
+        "textHash": "2649432aba0e598c710a36ad99d702f95a22d2efea073b8c4e9baf945d8d1d44"
+      }
+    },
+    {
+      "target": "geographies",
+      "field": "worldMapData",
+      "key": "/source_bbcbb5dea7b0b38e6995d602",
+      "reference": [
+        "domain:canon-context",
+        "/field_geographies_worldMapData"
+      ],
+      "origin": {
+        "start": 25131,
+        "end": 25139,
+        "line": 414,
+        "textHash": "e6c6f0beec96f61241ab09d23775a5e72024afae1d5ee51257ba402fff9942d7"
+      }
+    },
+    {
+      "target": "histories",
+      "field": "overview",
+      "key": "/source_8f26d01fca2c0ea1358c7706",
+      "reference": [
+        "domain:canon-context",
+        "/field_histories_overview"
+      ],
+      "origin": {
+        "start": 25181,
+        "end": 25187,
+        "line": 416,
+        "textHash": "2ae572e2dc09bf59fa0eda15fe7585dc2f9adb3cd3ac1c82a4b9fa84738b2d2b"
+      }
+    },
+    {
+      "target": "histories",
+      "field": "eraSystem",
+      "key": "/source_2dfe96f926f15a717a69b033",
+      "reference": [
+        "domain:canon-context",
+        "/field_histories_eraSystem"
+      ],
+      "origin": {
+        "start": 25229,
+        "end": 25235,
+        "line": 417,
+        "textHash": "fd32d8e53ab1125bc06c86933b452c3613243dceefba0834fc78b063e34ac970"
+      }
+    },
+    {
+      "target": "histories",
+      "field": "events",
+      "key": "/source_b1f91f2300921dd67ca3029f",
+      "reference": [
+        "domain:canon-context",
+        "/field_histories_events"
+      ],
+      "origin": {
+        "start": 25270,
+        "end": 25276,
+        "line": 418,
+        "textHash": "067f23de7f39ce3a020f5ccd00b51bafdee8df4d5e8041e346accd7be9d3fbba"
+      }
+    },
+    {
+      "target": "powerSystems",
+      "field": "name",
+      "key": "/source_f562a642812c5a18d79d51b5",
+      "reference": [
+        "domain:canon-context",
+        "/field_powerSystems_name"
+      ],
+      "origin": {
+        "start": 25313,
+        "end": 25321,
+        "line": 420,
+        "textHash": "4ab865502b15f1c0669e4dae33bb211e20d060cc33c3fd8edb82f3b1deb7769c"
+      }
+    },
+    {
+      "target": "powerSystems",
+      "field": "description",
+      "key": "/source_5b874b79d6cdb8034574a471",
+      "reference": [
+        "domain:canon-context",
+        "/field_powerSystems_description"
+      ],
+      "origin": {
+        "start": 25368,
+        "end": 25376,
+        "line": 421,
+        "textHash": "63e2db12572dcdb0b7df1910e0d5ae98438b0b1849778f93a9fcb5676a8fb7ae"
+      }
+    },
+    {
+      "target": "powerSystems",
+      "field": "levels",
+      "key": "/source_514aae16c0433672d03b032b",
+      "reference": [
+        "domain:canon-context",
+        "/field_powerSystems_levels"
+      ],
+      "origin": {
+        "start": 25414,
+        "end": 25420,
+        "line": 422,
+        "textHash": "bf273453e952aec825316109fc6107188b9e043a9217359d1bfd57d11898d1cd"
+      }
+    },
+    {
+      "target": "powerSystems",
+      "field": "rules",
+      "key": "/source_ab3530d2616fc5d6d72e31e4",
+      "reference": [
+        "domain:canon-context",
+        "/field_powerSystems_rules"
+      ],
+      "origin": {
+        "start": 25461,
+        "end": 25469,
+        "line": 423,
+        "textHash": "e320cfbcde59af9e256a6678e93f5e92332351f99c31fc0611d70b9b9c58923f"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "name",
+      "key": "/source_3292fa81d190dd156b337b86",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_name"
+      ],
+      "origin": {
+        "start": 25600,
+        "end": 25604,
+        "line": 429,
+        "textHash": "50b5b1d2abefbca67243017fe7ccbc794bdc226218465c24e3d7a1793fb76965"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "roleWeight",
+      "key": "/source_f5074ad9cc76c4ca9d1a41d3",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_roleWeight"
+      ],
+      "origin": {
+        "start": 25714,
+        "end": 25718,
+        "line": 434,
+        "textHash": "d10b36309d7783c29815535192d23f217ffa2a3963629e3abbc8684a21e48f29"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "moralAxis",
+      "key": "/source_c4fdc6d95b4d150c8bf89411",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_moralAxis"
+      ],
+      "origin": {
+        "start": 25830,
+        "end": 25835,
+        "line": 440,
+        "textHash": "6521699c26f5725281f8c7b401ce41282f604ec733251682474ab4d1f0ad7f21"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "orderAxis",
+      "key": "/source_f0cc7a7765a894d3ad720f9e",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_orderAxis"
+      ],
+      "origin": {
+        "start": 25943,
+        "end": 25948,
+        "line": 446,
+        "textHash": "0a32ab23a4d347bad6ae3c065cc6b82b83ee0918289b918c093486dd7b404e0d"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "shortDescription",
+      "key": "/source_188a5aab40ff7a09a0ed994a",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_shortDescription"
+      ],
+      "origin": {
+        "start": 26011,
+        "end": 26015,
+        "line": 448,
+        "textHash": "8131eafd02396e6a2482d37b443ac68fb23c198062ed4d7e46c3ec5b5a61928c"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "appearance",
+      "key": "/source_b5dc5087577b341126c8c9c8",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_appearance"
+      ],
+      "origin": {
+        "start": 26068,
+        "end": 26072,
+        "line": 449,
+        "textHash": "c1508818118e1b0e32db0e7323c01bbe302ff52a99fddfcb46daf6856fd718aa"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "personality",
+      "key": "/source_60aa84bb4ccb405283e099ce",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_personality"
+      ],
+      "origin": {
+        "start": 26117,
+        "end": 26121,
+        "line": 450,
+        "textHash": "eac170cddbc4dccad418bfa144a6c5ede5a8c9551ed7555949c1e7b651da0f5d"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "background",
+      "key": "/source_86e680b4050db8a4c104b5cd",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_background"
+      ],
+      "origin": {
+        "start": 26165,
+        "end": 26169,
+        "line": 451,
+        "textHash": "f4b669c55756180ee9457b358a5132c298359a5dd46896e00a2aab9cb86b74e2"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "motivation",
+      "key": "/source_72cc836becb7f86d33f99f7d",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_motivation"
+      ],
+      "origin": {
+        "start": 26213,
+        "end": 26217,
+        "line": 452,
+        "textHash": "2ba2ba095d3a801005bebcc8a3f652237c3984b19caa139e7b216c9bec928784"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "abilities",
+      "key": "/source_e17b900728b82b05f55d3b41",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_abilities"
+      ],
+      "origin": {
+        "start": 26260,
+        "end": 26264,
+        "line": 453,
+        "textHash": "5c5374dd958bcb79c1fe83a1b7a6c25df36603eec36f15f180a916af2022cee1"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "relationships",
+      "key": "/source_e29c6b2a2801e659afab62a6",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_relationships"
+      ],
+      "origin": {
+        "start": 26311,
+        "end": 26315,
+        "line": 454,
+        "textHash": "253aaff19a3946210734a03d3915257033c5760ccfbfd54d0d6d639aca83d81c"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "arc",
+      "key": "/source_54249eba551b2cd14ba1101f",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_arc"
+      ],
+      "origin": {
+        "start": 26352,
+        "end": 26358,
+        "line": 455,
+        "textHash": "5e8b2a5a81fda65bf03d3e06833369020345f84037fcd50cdd838f6aaa9cf623"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "identity",
+      "key": "/source_51126a9c196e1ced015f3f9f",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_identity"
+      ],
+      "origin": {
+        "start": 26467,
+        "end": 26471,
+        "line": 457,
+        "textHash": "2a9c9e9976421a9d9726f1a073ac37adf9b384a1294f1673064072734bb36fae"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "profile",
+      "key": "/source_bd2113c24198a2531c1780ca",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_profile"
+      ],
+      "origin": {
+        "start": 26528,
+        "end": 26534,
+        "line": 458,
+        "textHash": "19608df2b81c59934ff77a65d4d4b12694b215842fe0498540055f32e70a5476"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "values",
+      "key": "/source_081800f0adaad9b4380868ea",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_values"
+      ],
+      "origin": {
+        "start": 26600,
+        "end": 26605,
+        "line": 459,
+        "textHash": "be61c8092b39635d25c994bac028ee46328280124eeca99326786c01965fd14e"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "strengths",
+      "key": "/source_b55a2a86ef67e801436e6905",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_strengths"
+      ],
+      "origin": {
+        "start": 26654,
+        "end": 26658,
+        "line": 460,
+        "textHash": "99d257a99add7d53fe304ec200833b8b6824aa500c480b84e21a32cab1095825"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "weaknesses",
+      "key": "/source_488d29e65ded7fd520a5ee4f",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_weaknesses"
+      ],
+      "origin": {
+        "start": 26708,
+        "end": 26712,
+        "line": 461,
+        "textHash": "99c9f1671687b332cc57c2abb8dd80fee6d39222a033fd9978521a18029c29ec"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "fears",
+      "key": "/source_be13f663bcd861c157ee2102",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_fears"
+      ],
+      "origin": {
+        "start": 26765,
+        "end": 26769,
+        "line": 462,
+        "textHash": "aa23878467ce0d30be7987ea0019848f28280434dda6d84c0bbb0999e6aadda9"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "goals",
+      "key": "/source_f5b7125eeea90e2cde0d13f0",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_goals"
+      ],
+      "origin": {
+        "start": 26820,
+        "end": 26824,
+        "line": 463,
+        "textHash": "57060c88a36bf3d073db72f91153d060b56ca2ee56d1b0291c8e2794cc998865"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "innerConflict",
+      "key": "/source_c8a5f1a39a51f9e35b3e34fa",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_innerConflict"
+      ],
+      "origin": {
+        "start": 26887,
+        "end": 26893,
+        "line": 464,
+        "textHash": "3530551e4d823e4b659c58e07e58e2ca5bfeafc2f63fa561bc70d1fd1c6bea82"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "keyEvents",
+      "key": "/source_35c10d20222b25aa19c8a1fa",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_keyEvents"
+      ],
+      "origin": {
+        "start": 26944,
+        "end": 26950,
+        "line": 465,
+        "textHash": "aca0a1f9c861638e09f8fb802b46fbd8e41e6842c5c01683a80befc5cba88b10"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "powerLevel",
+      "key": "/source_ae788e559e33244e9770543b",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_powerLevel"
+      ],
+      "origin": {
+        "start": 27006,
+        "end": 27012,
+        "line": 466,
+        "textHash": "9b48f6d2d07542b5b62fa0cda4e1375c33c53671af600c56479af4ee0638ac33"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "speechStyle",
+      "key": "/source_b13a9aad365bc021edd9135f",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_speechStyle"
+      ],
+      "origin": {
+        "start": 27075,
+        "end": 27081,
+        "line": 467,
+        "textHash": "b2bb24480db4c1e80db8ab77ca4d510c006fc9154ec6c2f223715e25b214c278"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "habits",
+      "key": "/source_e282ebcdf740840e8451c33a",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_habits"
+      ],
+      "origin": {
+        "start": 27136,
+        "end": 27140,
+        "line": 468,
+        "textHash": "9c6f7c9b854ab80236383be046802c2f7d8c261995d0b7425e3fecb64ebaafc6"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "signatureItem",
+      "key": "/source_f18e111aaa6332a0213e1093",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_signatureItem"
+      ],
+      "origin": {
+        "start": 27196,
+        "end": 27203,
+        "line": 469,
+        "textHash": "f76fb97d4a8373abc6be1af2076badc0f012049f02a45d1dd7e039aa0f1322f9"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "location",
+      "key": "/source_fc1919a07b3ebcfec55e204c",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_location"
+      ],
+      "origin": {
+        "start": 27256,
+        "end": 27262,
+        "line": 470,
+        "textHash": "1e302bb60d3c7eb7964102c380d9f95cbbe9e465cceb5836ac5a8a27f8079362"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "firstAppearance",
+      "key": "/source_715d1ce303c6854c06849506",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_firstAppearance"
+      ],
+      "origin": {
+        "start": 27307,
+        "end": 27313,
+        "line": 471,
+        "textHash": "8d0532535c4e6824d6fd3c70929489b76900b7b0e9bd08a8dc51a09b72f677a4"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "storyRole",
+      "key": "/source_091dd4814274c985a17c18d7",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_storyRole"
+      ],
+      "origin": {
+        "start": 27356,
+        "end": 27360,
+        "line": 472,
+        "textHash": "40f6d6bab7e54cc462bb504e333949b1c44fa11d19b4492d386d660135de43ee"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "ending",
+      "key": "/source_f955456add406388fefd05dd",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_ending"
+      ],
+      "origin": {
+        "start": 27408,
+        "end": 27412,
+        "line": 473,
+        "textHash": "7fc75ed74b81af81a983b948b2f5b5ca1d77929a54cef56d413f6f7af95cbc38"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "homeWorldGroupId",
+      "key": "/source_d7f51d31113c046fcf61aa99",
+      "reference": [
+        "domain:project-source",
+        "/source_d7f51d31113c046fcf61aa99"
+      ],
+      "origin": {
+        "start": 27934,
+        "end": 27942,
+        "line": 483,
+        "textHash": "d7f51d31113c046fcf61aa998ca23a4fa5f4053b6e751e47e6c265f098945372"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "raceEntryId",
+      "key": "/source_117b93453bbe6276be4a0375",
+      "reference": [
+        "domain:project-source",
+        "/source_117b93453bbe6276be4a0375"
+      ],
+      "origin": {
+        "start": 28020,
+        "end": 28028,
+        "line": 485,
+        "textHash": "117b93453bbe6276be4a0375998bab30f54ceca66391c084267b859059fd65e7"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "cultivationSystemId",
+      "key": "/source_9ed4b793836e447ae84011ba",
+      "reference": [
+        "domain:project-source",
+        "/source_9ed4b793836e447ae84011ba"
+      ],
+      "origin": {
+        "start": 28076,
+        "end": 28084,
+        "line": 486,
+        "textHash": "9ed4b793836e447ae84011ba30b62adb136594603fcbbf8e57ff1039c366101d"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "powerSystemId",
+      "key": "/source_9ea0eecb6f14c86e1a31aafe",
+      "reference": [
+        "domain:project-source",
+        "/source_9ea0eecb6f14c86e1a31aafe"
+      ],
+      "origin": {
+        "start": 28136,
+        "end": 28144,
+        "line": 487,
+        "textHash": "9ea0eecb6f14c86e1a31aafe3209e4029c1c2af9a5eb57b220f929ae1aa2c03e"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "cultivationStageId",
+      "key": "/source_09c8553505718c105727f015",
+      "reference": [
+        "domain:project-source",
+        "/source_09c8553505718c105727f015"
+      ],
+      "origin": {
+        "start": 28192,
+        "end": 28198,
+        "line": 488,
+        "textHash": "09c8553505718c105727f0152080e8815000664e7c0ae6b9173b1f5a21fb1429"
+      }
+    },
+    {
+      "target": "characters",
+      "field": "importantLocationId",
+      "key": "/source_7b8d999a06664d617f7bd3b4",
+      "reference": [
+        "domain:project-source",
+        "/source_7b8d999a06664d617f7bd3b4"
+      ],
+      "origin": {
+        "start": 28256,
+        "end": 28264,
+        "line": 489,
+        "textHash": "7b8d999a06664d617f7bd3b4f7d2e4091012682ca5e5da3a1fe4c68adaaa7ec5"
+      }
+    },
+    {
+      "target": "characterRelations",
+      "field": "fromCharacterId",
+      "key": "/source_30aada25c1cc3795e16c6a17",
+      "reference": [
+        "domain:project-source",
+        "/source_30aada25c1cc3795e16c6a17"
+      ],
+      "origin": {
+        "start": 28378,
+        "end": 28386,
+        "line": 492,
+        "textHash": "30aada25c1cc3795e16c6a172142182c7b823575a409ac751e443e786a86b102"
+      }
+    },
+    {
+      "target": "characterRelations",
+      "field": "toCharacterId",
+      "key": "/source_63e50c041df80b9d92c0e54d",
+      "reference": [
+        "domain:project-source",
+        "/source_63e50c041df80b9d92c0e54d"
+      ],
+      "origin": {
+        "start": 28436,
+        "end": 28444,
+        "line": 493,
+        "textHash": "63e50c041df80b9d92c0e54daafc2dc5a14282e1a0b6af723cd06b7be6faac7d"
+      }
+    },
+    {
+      "target": "characterRelations",
+      "field": "label",
+      "key": "/source_c28576200c340e234bc01924",
+      "reference": [
+        "domain:canon-context",
+        "/field_characterRelations_label"
+      ],
+      "origin": {
+        "start": 28659,
+        "end": 28664,
+        "line": 499,
+        "textHash": "0e3eac392c057fcf23d3ff5abe3b0f25e389137c3b370a5f5553f94e1396f358"
+      }
+    },
+    {
+      "target": "characterRelations",
+      "field": "description",
+      "key": "/source_d581ab2b574796d5b25e52c8",
+      "reference": [
+        "domain:canon-context",
+        "/field_characterRelations_description"
+      ],
+      "origin": {
+        "start": 28717,
+        "end": 28723,
+        "line": 500,
+        "textHash": "3f379e38f98b9c6865c4c38c1b2d9942c2664863d6b3e09ae7afd67a172e9bf2"
+      }
+    },
+    {
+      "target": "characterRelations",
+      "field": "isBidirectional",
+      "key": "/source_6921060169441efbcbda1430",
+      "reference": [
+        "domain:canon-context",
+        "/field_characterRelations_isBidirectional"
+      ],
+      "origin": {
+        "start": 28776,
+        "end": 28782,
+        "line": 501,
+        "textHash": "e3fda290c854aebe0b74a61d147f0cffe09673deaffce6837267357138d71f46"
+      }
+    },
+    {
+      "target": "creativeRules",
+      "field": "writingStyle",
+      "key": "/source_efab0bd64b2f81ad67347b69",
+      "reference": [
+        "domain:canon-context",
+        "/field_creativeRules_writingStyle"
+      ],
+      "origin": {
+        "start": 28851,
+        "end": 28855,
+        "line": 504,
+        "textHash": "03ef836589dac38863d7dc6f591211996f5773f4ae00a43d38312307cb8c2d4c"
+      }
+    },
+    {
+      "target": "creativeRules",
+      "field": "atmosphere",
+      "key": "/source_7d10856a42c73acc4687fea5",
+      "reference": [
+        "domain:canon-context",
+        "/field_creativeRules_atmosphere"
+      ],
+      "origin": {
+        "start": 29056,
+        "end": 29060,
+        "line": 511,
+        "textHash": "d443c8fcab04c74df7ca152c9a91796d42bffbc91ff9e8d98b14b8a0f5f6d815"
+      }
+    },
+    {
+      "target": "creativeRules",
+      "field": "prohibitions",
+      "key": "/source_bea6d40584bbf3afa6dcc6b6",
+      "reference": [
+        "domain:canon-context",
+        "/field_creativeRules_prohibitions"
+      ],
+      "origin": {
+        "start": 29111,
+        "end": 29117,
+        "line": 512,
+        "textHash": "a1873fdbcbdaa338803bbbd749b31efe29bf3e904a75f3601f36823cba5c2d0f"
+      }
+    },
+    {
+      "target": "creativeRules",
+      "field": "consistencyRules",
+      "key": "/source_6a25db32d67811561b7b0ef1",
+      "reference": [
+        "domain:canon-context",
+        "/field_creativeRules_consistencyRules"
+      ],
+      "origin": {
+        "start": 29166,
+        "end": 29173,
+        "line": 513,
+        "textHash": "3e1b9afd89f0b8baf5e3461d7fa9f74c80267674e92c29e028617eb8d6ddfa83"
+      }
+    },
+    {
+      "target": "creativeRules",
+      "field": "specialRequirements",
+      "key": "/source_cbfdbf58ca59dfb3182cade7",
+      "reference": [
+        "domain:canon-context",
+        "/field_creativeRules_specialRequirements"
+      ],
+      "origin": {
+        "start": 29229,
+        "end": 29235,
+        "line": 514,
+        "textHash": "6d06b6f139c11e1b7ee0e0538f8550ab4bb7221ecbb1eb7991aefe86c4d454f4"
+      }
+    },
+    {
+      "target": "creativeRules",
+      "field": "systemFictionElements",
+      "key": "/source_4286d91a63469cb77ff87515",
+      "reference": [
+        "domain:canon-context",
+        "/field_creativeRules_systemFictionElements"
+      ],
+      "origin": {
+        "start": 29296,
+        "end": 29303,
+        "line": 515,
+        "textHash": "7b80f8f179ca13a61fdb96a1c25cc4e3ecafb7ef11da8b7ff4fc00ec37f5d3bc"
+      }
+    },
+    {
+      "target": "outlineNodes",
+      "field": "title",
+      "key": "/source_58c9fb8a4fb0c12080ec41fd",
+      "reference": [
+        "domain:canon-context",
+        "/field_outlineNodes_title"
+      ],
+      "origin": {
+        "start": 29590,
+        "end": 29594,
+        "line": 521,
+        "textHash": "c3405f8c7d9d392aa3e2d073d5793bce795353c5f7ef0d27f3d6c1c8d2832681"
+      }
+    },
+    {
+      "target": "outlineNodes",
+      "field": "summary",
+      "key": "/source_be838a7279e04c92e00203cb",
+      "reference": [
+        "domain:canon-context",
+        "/field_outlineNodes_summary"
+      ],
+      "origin": {
+        "start": 29637,
+        "end": 29641,
+        "line": 522,
+        "textHash": "21c04b2eeeb431f7722c4c144f95567e3bae94de9c743472072c84745d24367a"
+      }
+    },
+    {
+      "target": "outlineNodes",
+      "field": "type",
+      "key": "/source_834755ddc414ae2594090f72",
+      "reference": [
+        "domain:canon-context",
+        "/field_outlineNodes_type"
+      ],
+      "origin": {
+        "start": 29728,
+        "end": 29734,
+        "line": 523,
+        "textHash": "ed80c95c8bcd5151b04924e5d127978cd3ef9c9c7bfda2e20b8c170c2275bac8"
+      }
+    },
+    {
+      "target": "chapters",
+      "field": "title",
+      "key": "/source_ec979d0ea0239265c896b373",
+      "reference": [
+        "domain:canon-context",
+        "/field_chapters_title"
+      ],
+      "origin": {
+        "start": 29874,
+        "end": 29878,
+        "line": 528,
+        "textHash": "c3405f8c7d9d392aa3e2d073d5793bce795353c5f7ef0d27f3d6c1c8d2832681"
+      }
+    },
+    {
+      "target": "chapters",
+      "field": "content",
+      "key": "/source_08fd0105a8967480038ce3c0",
+      "reference": [
+        "domain:canon-context",
+        "/field_chapters_content"
+      ],
+      "origin": {
+        "start": 29922,
+        "end": 29926,
+        "line": 529,
+        "textHash": "d661c3d96d53ebc0ca8a55aae24b5df4a4d1bf28d37337b982fe8ebf54846eeb"
+      }
+    },
+    {
+      "target": "chapters",
+      "field": "summary",
+      "key": "/source_066f1913c79332aca64a4f0d",
+      "reference": [
+        "domain:canon-context",
+        "/field_chapters_summary"
+      ],
+      "origin": {
+        "start": 30001,
+        "end": 30007,
+        "line": 530,
+        "textHash": "edb0ff72d26a74d0e7a3eacf83f0bd2b90ba3b6783e34866b8a664b959891eeb"
+      }
+    },
+    {
+      "target": "chapters",
+      "field": "continuityHandoff",
+      "key": "/source_1dcc70911955ae49e217d7b0",
+      "reference": [
+        "domain:canon-context",
+        "/field_chapters_continuityHandoff"
+      ],
+      "origin": {
+        "start": 30054,
+        "end": 30062,
+        "line": 531,
+        "textHash": "7514a88d2aa9dcfac8c823afe1dcd73018aee91c31564eb63b8cc486c14b0ecb"
+      }
+    },
+    {
+      "target": "chapters",
+      "field": "planReconciliation",
+      "key": "/source_ea5b4605b3d63a01116ae9d5",
+      "reference": [
+        "domain:canon-context",
+        "/field_chapters_planReconciliation"
+      ],
+      "origin": {
+        "start": 30119,
+        "end": 30127,
+        "line": 532,
+        "textHash": "4f0f4fa857c23ee93edb9df8e61ba9cc7694d8fce381f24b251c2952b3645814"
+      }
+    },
+    {
+      "target": "chapters",
+      "field": "status",
+      "key": "/source_47f5a20ff69328f1af1dd3f1",
+      "reference": [
+        "domain:canon-context",
+        "/field_chapters_status"
+      ],
+      "origin": {
+        "start": 30400,
+        "end": 30404,
+        "line": 537,
+        "textHash": "6320b4a8722a851fb99566e4eac1cfd4b93bc684b3a33d9f5cae37a116b8c734"
+      }
+    },
+    {
+      "target": "chapters",
+      "field": "perspectiveCharacterId",
+      "key": "/source_467688b62ec4c148346b9891",
+      "reference": [
+        "domain:editor-ui",
+        "/ChapterEditorToolbar_09495367"
+      ],
+      "origin": {
+        "start": 30481,
+        "end": 30489,
+        "line": 539,
+        "textHash": "09495367511fe868c2b28e3753a418dfaaa43bab2b2deed185a623298329f400"
+      }
+    },
+    {
+      "target": "chapters",
+      "field": "notes",
+      "key": "/source_8d17cba7d520ec8645824568",
+      "reference": [
+        "domain:canon-context",
+        "/field_chapters_notes"
+      ],
+      "origin": {
+        "start": 30526,
+        "end": 30530,
+        "line": 540,
+        "textHash": "b778e307964fb978f7deb01a76dcfb63f3c97b8ee695d9804e278dfc1dd4f016"
+      }
+    },
+    {
+      "target": "detailedOutlines",
+      "field": "scenes",
+      "key": "/source_6e1e0b965917f024ddab63a7",
+      "reference": [
+        "domain:canon-context",
+        "/field_detailedOutlines_scenes"
+      ],
+      "origin": {
+        "start": 30708,
+        "end": 30712,
+        "line": 544,
+        "textHash": "7f72f06a88779b5a006749b25767cd11395e7e3ae869db274637b7f051ca7774"
+      }
+    },
+    {
+      "target": "foreshadows",
+      "field": "name",
+      "key": "/source_b8443c87eb225bae9b6d6482",
+      "reference": [
+        "domain:canon-context",
+        "/field_foreshadows_name"
+      ],
+      "origin": {
+        "start": 31517,
+        "end": 31522,
+        "line": 562,
+        "textHash": "90cdab9c59246fbe61303114ef006c093fac8dc483028fa1bd01a8dbcddcd584"
+      }
+    },
+    {
+      "target": "foreshadows",
+      "field": "description",
+      "key": "/source_9596c5980bd0121e52581614",
+      "reference": [
+        "domain:canon-context",
+        "/field_foreshadows_description"
+      ],
+      "origin": {
+        "start": 31818,
+        "end": 31822,
+        "line": 565,
+        "textHash": "dc2ba467fc7ac96247845dffd59b5ee8c479e039e398c07e39b293f81a21c040"
+      }
+    },
+    {
+      "target": "foreshadows",
+      "field": "notes",
+      "key": "/source_2c86beb0a7a8784d27803809",
+      "reference": [
+        "domain:canon-context",
+        "/field_foreshadows_notes"
+      ],
+      "origin": {
+        "start": 31985,
+        "end": 31989,
+        "line": 569,
+        "textHash": "daede9881787abe74c94e686be78a4eabc85a09688433027ea55ac583919bc1e"
+      }
+    },
+    {
+      "target": "storyArcs",
+      "field": "name",
+      "key": "/source_535b7f15dda1511135283a2d",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyArcs_name"
+      ],
+      "origin": {
+        "start": 32231,
+        "end": 32237,
+        "line": 575,
+        "textHash": "b19f1f21ed6ef98026aa21b0beb91b5566f08ccbd9d5f46a39537f49c63d4cb7"
+      }
+    },
+    {
+      "target": "storyArcs",
+      "field": "stages",
+      "key": "/source_159f7364609c6a51773b3617",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyArcs_stages"
+      ],
+      "origin": {
+        "start": 32325,
+        "end": 32329,
+        "line": 577,
+        "textHash": "59eb8d03efea005720fdae40892c6af870d97447c154cea57be5dc99a5e69f0a"
+      }
+    },
+    {
+      "target": "storyArcs",
+      "field": "description",
+      "key": "/source_69716e8192f2d953cf2b7f72",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyArcs_description"
+      ],
+      "origin": {
+        "start": 32373,
+        "end": 32377,
+        "line": 578,
+        "textHash": "dc2ba467fc7ac96247845dffd59b5ee8c479e039e398c07e39b293f81a21c040"
+      }
+    },
+    {
+      "target": "storylineProgress",
+      "field": "arcId",
+      "key": "/source_fdca5895b680dc01d68bb3e9",
+      "reference": [
+        "domain:project-source",
+        "/source_fdca5895b680dc01d68bb3e9"
+      ],
+      "origin": {
+        "start": 32834,
+        "end": 32841,
+        "line": 589,
+        "textHash": "fdca5895b680dc01d68bb3e9c7b7d257e160b2c414158d831764cd79be3707a7"
+      }
+    },
+    {
+      "target": "storylineProgress",
+      "field": "currentStageId",
+      "key": "/source_1f8afebfcc863c2e991544c8",
+      "reference": [
+        "domain:project-source",
+        "/source_1f8afebfcc863c2e991544c8"
+      ],
+      "origin": {
+        "start": 32892,
+        "end": 32900,
+        "line": 590,
+        "textHash": "1f8afebfcc863c2e991544c86c3e8fbdacbc695a0131c628d0674397c381f5ac"
+      }
+    },
+    {
+      "target": "storylineProgress",
+      "field": "progressNote",
+      "key": "/source_7a485c083fa927377319043a",
+      "reference": [
+        "domain:canon-context",
+        "/field_storylineProgress_progressNote"
+      ],
+      "origin": {
+        "start": 33057,
+        "end": 33063,
+        "line": 592,
+        "textHash": "5ab90679d33dcbd69c30d4453ebb8cdf2850a557b422136cb0fb57b4bded1d49"
+      }
+    },
+    {
+      "target": "storylineProgress",
+      "field": "lastActiveChapterId",
+      "key": "/source_7a12a2d34ca58ea841b6836e",
+      "reference": [
+        "domain:project-source",
+        "/source_7a12a2d34ca58ea841b6836e"
+      ],
+      "origin": {
+        "start": 33118,
+        "end": 33128,
+        "line": 593,
+        "textHash": "7a12a2d34ca58ea841b6836e6ff017f34ce84de7b783fa303ce200649fe32f33"
+      }
+    },
+    {
+      "target": "storylineProgress",
+      "field": "lastActiveChapterTitle",
+      "key": "/source_e10dfd6c610e1396e9540b14",
+      "reference": [
+        "domain:canon-context",
+        "/field_storylineProgress_lastActiveChapterTitle"
+      ],
+      "origin": {
+        "start": 33187,
+        "end": 33195,
+        "line": 594,
+        "textHash": "c8cb3e9ff7ebd447dc9d6618856d8c1bab92a1b10a7496db59652bc0b72375d3"
+      }
+    },
+    {
+      "target": "storylineProgress",
+      "field": "involvedEntities",
+      "key": "/source_4e1c0d449ab65980bddb6dc4",
+      "reference": [
+        "domain:canon-context",
+        "/field_storylineProgress_involvedEntities"
+      ],
+      "origin": {
+        "start": 33248,
+        "end": 33254,
+        "line": 595,
+        "textHash": "438d417d6750d9ff6bccd6cd5c1baeba21e15cc6daae597861c6d644a59e0020"
+      }
+    },
+    {
+      "target": "storylineProgress",
+      "field": "evidenceQuote",
+      "key": "/source_75d8775ff78484efe28e1160",
+      "reference": [
+        "domain:canon-context",
+        "/field_storylineProgress_evidenceQuote"
+      ],
+      "origin": {
+        "start": 33308,
+        "end": 33314,
+        "line": 596,
+        "textHash": "54f0595baf465f60f64fb8792c12705c9fb7c87e346719a382eb0ed760bf583a"
+      }
+    },
+    {
+      "target": "storylineCrossings",
+      "field": "arcIdA",
+      "key": "/source_3dc0657fdd43c44a9ce76047",
+      "reference": [
+        "domain:canon-context",
+        "/field_storylineCrossings_arcIdA"
+      ],
+      "origin": {
+        "start": 33358,
+        "end": 33364,
+        "line": 598,
+        "textHash": "f256b4de98e06c496cdd02cacf979b6ed36c47770a018a9b5a25ee295638412f"
+      }
+    },
+    {
+      "target": "storylineCrossings",
+      "field": "arcIdB",
+      "key": "/source_b82a4a0c5673e5f2395cdd7c",
+      "reference": [
+        "domain:canon-context",
+        "/field_storylineCrossings_arcIdB"
+      ],
+      "origin": {
+        "start": 33407,
+        "end": 33413,
+        "line": 599,
+        "textHash": "4061b55c3f9367e525c2532e2de6d7a6769e926eb42089628647d0236f2d6aa3"
+      }
+    },
+    {
+      "target": "storylineCrossings",
+      "field": "chapterId",
+      "key": "/source_7d129b2bf00c5beb9bbb0250",
+      "reference": [
+        "domain:project-source",
+        "/source_7d129b2bf00c5beb9bbb0250"
+      ],
+      "origin": {
+        "start": 33459,
+        "end": 33465,
+        "line": 600,
+        "textHash": "7d129b2bf00c5beb9bbb02500f5143924b08bcd204683e22a7dc1521cdc586d3"
+      }
+    },
+    {
+      "target": "storylineCrossings",
+      "field": "chapterTitle",
+      "key": "/source_394fbf90fd4c8921afacb5b1",
+      "reference": [
+        "domain:canon-context",
+        "/field_storylineCrossings_chapterTitle"
+      ],
+      "origin": {
+        "start": 33515,
+        "end": 33521,
+        "line": 601,
+        "textHash": "b260439872218651f3e76b6d8d2cb3f31d2f02a6b03dc9195fcebcfd87183730"
+      }
+    },
+    {
+      "target": "storylineCrossings",
+      "field": "note",
+      "key": "/source_d6974179d2849081d0e11642",
+      "reference": [
+        "domain:canon-context",
+        "/field_storylineCrossings_note"
+      ],
+      "origin": {
+        "start": 33567,
+        "end": 33573,
+        "line": 602,
+        "textHash": "cfa5845f13ab2e6f3e085a6ca525e5edb7c0515379c3c67402bf466917a83fd0"
+      }
+    },
+    {
+      "target": "storylineCrossings",
+      "field": "evidenceQuote",
+      "key": "/source_3c234b3b7681606b0c320f97",
+      "reference": [
+        "domain:canon-context",
+        "/field_storylineCrossings_evidenceQuote"
+      ],
+      "origin": {
+        "start": 33628,
+        "end": 33634,
+        "line": 603,
+        "textHash": "54f0595baf465f60f64fb8792c12705c9fb7c87e346719a382eb0ed760bf583a"
+      }
+    },
+    {
+      "target": "codexCategories",
+      "field": "name",
+      "key": "/source_36cb2c92967785a76947e072",
+      "reference": [
+        "domain:canon-context",
+        "/field_codexCategories_name"
+      ],
+      "origin": {
+        "start": 33685,
+        "end": 33690,
+        "line": 606,
+        "textHash": "faa78217d529b94b864444e782e2dc43717141a719d4c19c6d2bca1e01336dfd"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "name",
+      "key": "/source_de7ffd271115dbde61984de1",
+      "reference": [
+        "domain:canon-context",
+        "/field_codexEntries_name"
+      ],
+      "origin": {
+        "start": 34034,
+        "end": 34039,
+        "line": 615,
+        "textHash": "4b0e6715598394df7078353897efdc5e5cef7f736834610ee46ea39a26a4c33b"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "summary",
+      "key": "/source_3df03095947f57b017c59512",
+      "reference": [
+        "domain:canon-context",
+        "/field_codexEntries_summary"
+      ],
+      "origin": {
+        "start": 34151,
+        "end": 34155,
+        "line": 618,
+        "textHash": "8131eafd02396e6a2482d37b443ac68fb23c198062ed4d7e46c3ec5b5a61928c"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "description",
+      "key": "/source_9d1357dc08522d36a92fa556",
+      "reference": [
+        "domain:canon-context",
+        "/field_codexEntries_description"
+      ],
+      "origin": {
+        "start": 34202,
+        "end": 34206,
+        "line": 619,
+        "textHash": "dc2ba467fc7ac96247845dffd59b5ee8c479e039e398c07e39b293f81a21c040"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "fields",
+      "key": "/source_a777b656658a4234c065edb2",
+      "reference": [
+        "domain:canon-context",
+        "/field_codexEntries_fields"
+      ],
+      "origin": {
+        "start": 34244,
+        "end": 34248,
+        "line": 620,
+        "textHash": "49ecd0e342d6d23bd00d67094e2ad0e9859dd17d7337b809300a7c912ccea764"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "refs",
+      "key": "/source_b23b401bb2bcfbf3c05f0073",
+      "reference": [
+        "domain:canon-context",
+        "/field_codexEntries_refs"
+      ],
+      "origin": {
+        "start": 34284,
+        "end": 34288,
+        "line": 621,
+        "textHash": "e0ec651f0dae7cf3bdab45774422aa806f2d5ac54462e6f4e44c9899cf878436"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "tags",
+      "key": "/source_2b4bd65d952f970cb76e282e",
+      "reference": [
+        "domain:canon-context",
+        "/field_codexEntries_tags"
+      ],
+      "origin": {
+        "start": 34324,
+        "end": 34328,
+        "line": 622,
+        "textHash": "1d0fd5f9336d9103b3ed62c663b44b847af5d14203b2259ddf35507659de5908"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "importance",
+      "key": "/source_b220f9ab0608c4134d0e5b12",
+      "reference": [
+        "domain:canon-context",
+        "/field_codexEntries_importance"
+      ],
+      "origin": {
+        "start": 34369,
+        "end": 34374,
+        "line": 623,
+        "textHash": "86bd937524c6ec990b33bfead962467662818e4848ad4ab8db6c53cb4e96d910"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "cultivationSystemId",
+      "key": "/source_9ed4b793836e447ae84011ba",
+      "reference": [
+        "domain:project-source",
+        "/source_9ed4b793836e447ae84011ba"
+      ],
+      "origin": {
+        "start": 34424,
+        "end": 34432,
+        "line": 624,
+        "textHash": "9ed4b793836e447ae84011ba30b62adb136594603fcbbf8e57ff1039c366101d"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "cultivationStageId",
+      "key": "/source_09c8553505718c105727f015",
+      "reference": [
+        "domain:project-source",
+        "/source_09c8553505718c105727f015"
+      ],
+      "origin": {
+        "start": 34482,
+        "end": 34488,
+        "line": 625,
+        "textHash": "09c8553505718c105727f0152080e8815000664e7c0ae6b9173b1f5a21fb1429"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "importantLocationId",
+      "key": "/source_7b8d999a06664d617f7bd3b4",
+      "reference": [
+        "domain:project-source",
+        "/source_7b8d999a06664d617f7bd3b4"
+      ],
+      "origin": {
+        "start": 34548,
+        "end": 34556,
+        "line": 626,
+        "textHash": "7b8d999a06664d617f7bd3b4f7d2e4091012682ca5e5da3a1fe4c68adaaa7ec5"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "sourceEvidenceQuotes",
+      "key": "/source_fa112d8dbaada9d02b520810",
+      "reference": [
+        "domain:canon-context",
+        "/field_codexEntries_sourceEvidenceQuotes"
+      ],
+      "origin": {
+        "start": 34729,
+        "end": 34737,
+        "line": 628,
+        "textHash": "06a3544c38f3a89a56614cef051beef5d49a556c7178de52d5024870499da869"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "sourceContentHash",
+      "key": "/source_a0282103b6685383304ead1b",
+      "reference": [
+        "domain:project-source",
+        "/source_a0282103b6685383304ead1b"
+      ],
+      "origin": {
+        "start": 34786,
+        "end": 34794,
+        "line": 629,
+        "textHash": "a0282103b6685383304ead1bb3ead82a045827afd7c01b5ec1016ed08bda926b"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "producerRunId",
+      "key": "/source_2f064d87770e59f8feef1f9d",
+      "reference": [
+        "domain:project-source",
+        "/source_2f064d87770e59f8feef1f9d"
+      ],
+      "origin": {
+        "start": 34838,
+        "end": 34846,
+        "line": 630,
+        "textHash": "2f064d87770e59f8feef1f9d3ca0773a1dd7d692e42f60ba7ea75d9d9b6f767b"
+      }
+    },
+    {
+      "target": "codexEntries",
+      "field": "producerCandidateHash",
+      "key": "/source_68b9ef73726f8014d31f9d27",
+      "reference": [
+        "domain:project-source",
+        "/source_68b9ef73726f8014d31f9d27"
+      ],
+      "origin": {
+        "start": 34899,
+        "end": 34907,
+        "line": 631,
+        "textHash": "68b9ef73726f8014d31f9d27e6554328e758d82d22e9f8fe74cd8cb46fd12053"
+      }
+    },
+    {
+      "target": "cultivationSystems",
+      "field": "name",
+      "key": "/source_f69e96101b80ccdea0648969",
+      "reference": [
+        "domain:canon-context",
+        "/field_cultivationSystems_name"
+      ],
+      "origin": {
+        "start": 35064,
+        "end": 35069,
+        "line": 636,
+        "textHash": "be4ec47e2019656db0c7732c78998e71ba3eeedaa1f2a53dd2dc2a94c4196191"
+      }
+    },
+    {
+      "target": "cultivationSystems",
+      "field": "description",
+      "key": "/source_8b06acc46906b2b9356ad8fb",
+      "reference": [
+        "domain:canon-context",
+        "/field_cultivationSystems_description"
+      ],
+      "origin": {
+        "start": 35130,
+        "end": 35136,
+        "line": 637,
+        "textHash": "449dac9d9570ab010c6e201cf3fefc8113a7399b7a852344919ffd015a54adb0"
+      }
+    },
+    {
+      "target": "cultivationSystems",
+      "field": "stages",
+      "key": "/source_41b1da2543280b3b67d507d0",
+      "reference": [
+        "domain:canon-context",
+        "/field_cultivationSystems_stages"
+      ],
+      "origin": {
+        "start": 35180,
+        "end": 35186,
+        "line": 638,
+        "textHash": "94c53e6e92673b76a660f8e3a730e1a0e3cd946b60a06c558767765063516e6d"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "characterId",
+      "key": "/source_74008251cbf6fefe3c186b62",
+      "reference": [
+        "domain:project-source",
+        "/source_74008251cbf6fefe3c186b62"
+      ],
+      "origin": {
+        "start": 35379,
+        "end": 35385,
+        "line": 643,
+        "textHash": "74008251cbf6fefe3c186b6297e557c1da7ed490086087f7ce610ec091e8537a"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "characterName",
+      "key": "/source_158f12c5592c3728ff5e9ea1",
+      "reference": [
+        "domain:canon-context",
+        "/field_cultivationProgress_characterName"
+      ],
+      "origin": {
+        "start": 35437,
+        "end": 35442,
+        "line": 644,
+        "textHash": "c0362bdb5965af3f089b8b58176f57323b49df8473fce270a0f9ca1ac128a05c"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "cultivationSystemId",
+      "key": "/source_9ed4b793836e447ae84011ba",
+      "reference": [
+        "domain:project-source",
+        "/source_9ed4b793836e447ae84011ba"
+      ],
+      "origin": {
+        "start": 35499,
+        "end": 35507,
+        "line": 645,
+        "textHash": "9ed4b793836e447ae84011ba30b62adb136594603fcbbf8e57ff1039c366101d"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "cultivationSystemName",
+      "key": "/source_581641c12ca128abf5ac4fee",
+      "reference": [
+        "domain:canon-context",
+        "/field_cultivationProgress_cultivationSystemName"
+      ],
+      "origin": {
+        "start": 35567,
+        "end": 35574,
+        "line": 646,
+        "textHash": "50a2095348227f2d08aa49484d9369558abd6e9a540ea7dc2f0b6509d93ad5ad"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "stageId",
+      "key": "/source_09c8553505718c105727f015",
+      "reference": [
+        "domain:project-source",
+        "/source_09c8553505718c105727f015"
+      ],
+      "origin": {
+        "start": 35620,
+        "end": 35626,
+        "line": 647,
+        "textHash": "09c8553505718c105727f0152080e8815000664e7c0ae6b9173b1f5a21fb1429"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "stageName",
+      "key": "/source_8f83ba30a26528f46e194b8a",
+      "reference": [
+        "domain:canon-context",
+        "/field_cultivationProgress_stageName"
+      ],
+      "origin": {
+        "start": 35674,
+        "end": 35679,
+        "line": 648,
+        "textHash": "a912e90a8e0c05bf9cd10455687a8945371eb4952e5fb7d22ced14d4873f9c3a"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "sourceChapterId",
+      "key": "/source_e0fa4fd0923e7f2869b9d536",
+      "reference": [
+        "domain:project-source",
+        "/source_e0fa4fd0923e7f2869b9d536"
+      ],
+      "origin": {
+        "start": 35827,
+        "end": 35835,
+        "line": 650,
+        "textHash": "e0fa4fd0923e7f2869b9d536001573a1011b28998b0a48f5890187a6890e9227"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "sourceChapterTitle",
+      "key": "/source_ab49a7d391a5b87136607dbe",
+      "reference": [
+        "domain:canon-context",
+        "/field_cultivationProgress_sourceChapterTitle"
+      ],
+      "origin": {
+        "start": 35892,
+        "end": 35898,
+        "line": 651,
+        "textHash": "edb5b4f852fdc5c189b23531c74b96f1c1cc6be9b8993a2c76b8d753acbf3f7b"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "sourceQuote",
+      "key": "/source_9fe6e30af7d2efe5350bedfb",
+      "reference": [
+        "domain:canon-context",
+        "/field_cultivationProgress_sourceQuote"
+      ],
+      "origin": {
+        "start": 35952,
+        "end": 35958,
+        "line": 652,
+        "textHash": "54f0595baf465f60f64fb8792c12705c9fb7c87e346719a382eb0ed760bf583a"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "sourceOffset",
+      "key": "/source_74f39f9a15970e2e590ecdd4",
+      "reference": [
+        "domain:canon-context",
+        "/field_cultivationProgress_sourceOffset"
+      ],
+      "origin": {
+        "start": 36016,
+        "end": 36022,
+        "line": 653,
+        "textHash": "15139b6950b8be4356fbfda6019ca585a404cd491c80acb89456ef8bdd2a0bed"
+      }
+    },
+    {
+      "target": "cultivationProgress",
+      "field": "trigger",
+      "key": "/source_0e3031c104904210f3e52656",
+      "reference": [
+        "domain:canon-context",
+        "/field_cultivationProgress_trigger"
+      ],
+      "origin": {
+        "start": 36072,
+        "end": 36078,
+        "line": 654,
+        "textHash": "ad790a7c13c9641308f640e0a751f614b6054b66e0cab7cda1233e1bd9f5942e"
+      }
+    },
+    {
+      "target": "importantLocations",
+      "field": "name",
+      "key": "/source_11bde95169610a2d4bd2cf76",
+      "reference": [
+        "domain:canon-context",
+        "/field_importantLocations_name"
+      ],
+      "origin": {
+        "start": 36276,
+        "end": 36281,
+        "line": 658,
+        "textHash": "3e1cc0c5cc4a29f5392b2320d7303a814467d473458430e008f3f432db29e2da"
+      }
+    },
+    {
+      "target": "importantLocations",
+      "field": "tags",
+      "key": "/source_4069b4b492ca74f9a1afe453",
+      "reference": [
+        "domain:canon-context",
+        "/field_importantLocations_tags"
+      ],
+      "origin": {
+        "start": 36328,
+        "end": 36334,
+        "line": 659,
+        "textHash": "312a135ef39a133de8023e0d3853e36ca2dd76794b70640aae8c8bbcc6f9bc80"
+      }
+    },
+    {
+      "target": "importantLocations",
+      "field": "description",
+      "key": "/source_f0f0b7e2538323600c926ab4",
+      "reference": [
+        "domain:canon-context",
+        "/field_importantLocations_description"
+      ],
+      "origin": {
+        "start": 36512,
+        "end": 36518,
+        "line": 663,
+        "textHash": "4e3a614b089e65fcd658c5ec6b065d2cbadc45717070daadabcbda5ad6c1ae33"
+      }
+    },
+    {
+      "target": "importantLocations",
+      "field": "significance",
+      "key": "/source_3a7b720695b301893e757a86",
+      "reference": [
+        "domain:canon-context",
+        "/field_importantLocations_significance"
+      ],
+      "origin": {
+        "start": 36572,
+        "end": 36579,
+        "line": 664,
+        "textHash": "f26f54dbf91ab4a7466e5a983885fa4879d73a08b0dc37eb989d20b235b93dd1"
+      }
+    },
+    {
+      "target": "worldNodes",
+      "field": "mapConfigJSON",
+      "key": "/source_5a3328deca01c23c51bde681",
+      "reference": [
+        "domain:canon-context",
+        "/field_worldNodes_mapConfigJSON"
+      ],
+      "origin": {
+        "start": 36786,
+        "end": 36792,
+        "line": 669,
+        "textHash": "2a0faa5834f818e0700a39ff1e9a6454e76c6844e32b1a4bd577af048ecff4f6"
+      }
+    },
+    {
+      "target": "itemLedger",
+      "field": "itemName",
+      "key": "/source_a89d97fd6f292a4cda28487e",
+      "reference": [
+        "domain:canon-context",
+        "/field_itemLedger_itemName"
+      ],
+      "origin": {
+        "start": 36831,
+        "end": 36836,
+        "line": 671,
+        "textHash": "e58ba0818a8c6739e62e62dce507cb08dace9834b243667cf55c4fdabf08c301"
+      }
+    },
+    {
+      "target": "itemLedger",
+      "field": "quantity",
+      "key": "/source_ab02e9cd794da934039fbc36",
+      "reference": [
+        "domain:canon-context",
+        "/field_itemLedger_quantity"
+      ],
+      "origin": {
+        "start": 36933,
+        "end": 36937,
+        "line": 673,
+        "textHash": "5e29d121dda011c50d1a2d539dde959645ab8f53aa813d3864d957100329f39e"
+      }
+    },
+    {
+      "target": "itemLedger",
+      "field": "heldByName",
+      "key": "/source_c4cfd16e67dcd9f4f8bf40e9",
+      "reference": [
+        "domain:canon-context",
+        "/field_itemLedger_heldByName"
+      ],
+      "origin": {
+        "start": 36977,
+        "end": 36982,
+        "line": 674,
+        "textHash": "b2bd2ee5fb35bd135eaa053e12cbfe22a024be180c12dfdd300cf072a845281c"
+      }
+    },
+    {
+      "target": "itemLedger",
+      "field": "characterId",
+      "key": "/source_74008251cbf6fefe3c186b62",
+      "reference": [
+        "domain:project-source",
+        "/source_74008251cbf6fefe3c186b62"
+      ],
+      "origin": {
+        "start": 37043,
+        "end": 37049,
+        "line": 675,
+        "textHash": "74008251cbf6fefe3c186b6297e557c1da7ed490086087f7ce610ec091e8537a"
+      }
+    },
+    {
+      "target": "itemLedger",
+      "field": "chapterTitle",
+      "key": "/source_259aab3af9175b0a06bea0fb",
+      "reference": [
+        "domain:canon-context",
+        "/field_itemLedger_chapterTitle"
+      ],
+      "origin": {
+        "start": 37133,
+        "end": 37139,
+        "line": 677,
+        "textHash": "b260439872218651f3e76b6d8d2cb3f31d2f02a6b03dc9195fcebcfd87183730"
+      }
+    },
+    {
+      "target": "itemLedger",
+      "field": "note",
+      "key": "/source_2eb7cc2180b280e46b6da9b8",
+      "reference": [
+        "domain:canon-context",
+        "/field_itemLedger_note"
+      ],
+      "origin": {
+        "start": 37177,
+        "end": 37181,
+        "line": 678,
+        "textHash": "daede9881787abe74c94e686be78a4eabc85a09688433027ea55ac583919bc1e"
+      }
+    },
+    {
+      "target": "knowledgeLedger",
+      "field": "characterId",
+      "key": "/source_74008251cbf6fefe3c186b62",
+      "reference": [
+        "domain:project-source",
+        "/source_74008251cbf6fefe3c186b62"
+      ],
+      "origin": {
+        "start": 37297,
+        "end": 37303,
+        "line": 682,
+        "textHash": "74008251cbf6fefe3c186b6297e557c1da7ed490086087f7ce610ec091e8537a"
+      }
+    },
+    {
+      "target": "knowledgeLedger",
+      "field": "characterName",
+      "key": "/source_a5c254af844ea143f0adf392",
+      "reference": [
+        "domain:canon-context",
+        "/field_knowledgeLedger_characterName"
+      ],
+      "origin": {
+        "start": 37351,
+        "end": 37356,
+        "line": 683,
+        "textHash": "c0362bdb5965af3f089b8b58176f57323b49df8473fce270a0f9ca1ac128a05c"
+      }
+    },
+    {
+      "target": "knowledgeLedger",
+      "field": "knowledgeKey",
+      "key": "/source_8297b51178dfc98647006d87",
+      "reference": [
+        "domain:canon-context",
+        "/field_knowledgeLedger_knowledgeKey"
+      ],
+      "origin": {
+        "start": 37403,
+        "end": 37410,
+        "line": 684,
+        "textHash": "381c0241d03dda6791b5b9b3b6bea7304d04b95556dbb32e624dce90d96afa2f"
+      }
+    },
+    {
+      "target": "knowledgeLedger",
+      "field": "statement",
+      "key": "/source_b81656adbd62b73a441e88bf",
+      "reference": [
+        "domain:canon-context",
+        "/field_knowledgeLedger_statement"
+      ],
+      "origin": {
+        "start": 37465,
+        "end": 37471,
+        "line": 685,
+        "textHash": "cbb098afbb798821bddc9d2d1d08f044e2ee36ae79d66ee256290ff6e741a21e"
+      }
+    },
+    {
+      "target": "knowledgeLedger",
+      "field": "factId",
+      "key": "/source_f73ca590721a329a1422a484",
+      "reference": [
+        "domain:project-source",
+        "/source_f73ca590721a329a1422a484"
+      ],
+      "origin": {
+        "start": 37519,
+        "end": 37527,
+        "line": 686,
+        "textHash": "f73ca590721a329a1422a4846a8ae69671fcfa0a3c33d9ce8cdfc9ddd83b75e4"
+      }
+    },
+    {
+      "target": "knowledgeLedger",
+      "field": "belief",
+      "key": "/source_a78242769cfd5b4a3f17cc68",
+      "reference": [
+        "domain:canon-context",
+        "/field_knowledgeLedger_belief"
+      ],
+      "origin": {
+        "start": 37660,
+        "end": 37666,
+        "line": 688,
+        "textHash": "929e923564f2f5e26d6414f6dbc36582a5f9b328c0ac91d8f76d8437fbc941f7"
+      }
+    },
+    {
+      "target": "knowledgeLedger",
+      "field": "sourceChapterId",
+      "key": "/source_e0fa4fd0923e7f2869b9d536",
+      "reference": [
+        "domain:project-source",
+        "/source_e0fa4fd0923e7f2869b9d536"
+      ],
+      "origin": {
+        "start": 37804,
+        "end": 37812,
+        "line": 690,
+        "textHash": "e0fa4fd0923e7f2869b9d536001573a1011b28998b0a48f5890187a6890e9227"
+      }
+    },
+    {
+      "target": "knowledgeLedger",
+      "field": "sourceQuote",
+      "key": "/source_86181b66b25b21eeb1a549e5",
+      "reference": [
+        "domain:canon-context",
+        "/field_knowledgeLedger_sourceQuote"
+      ],
+      "origin": {
+        "start": 37862,
+        "end": 37868,
+        "line": 691,
+        "textHash": "102964bb87612884613e765d8b55a9e742769ae1381196e5a22bd9215255fa26"
+      }
+    },
+    {
+      "target": "storyTimelineEvents",
+      "field": "title",
+      "key": "/source_ff0a9e4b90dc2e4c15dd5f9f",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyTimelineEvents_title"
+      ],
+      "origin": {
+        "start": 38038,
+        "end": 38044,
+        "line": 694,
+        "textHash": "ee1099ddf29ba33c3230ba6ccf8032f7a53f5ad519b2ee14301122aad4bf73d8"
+      }
+    },
+    {
+      "target": "storyTimelineEvents",
+      "field": "storyTime",
+      "key": "/source_fb3870582a7dd23d392ebbb6",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyTimelineEvents_storyTime"
+      ],
+      "origin": {
+        "start": 38092,
+        "end": 38098,
+        "line": 695,
+        "textHash": "788e7ac6dc84f8f0f69bd6eb7a7a46984d42399b352843a1d4606f22208874d4"
+      }
+    },
+    {
+      "target": "storyTimelineEvents",
+      "field": "importance",
+      "key": "/source_c3c733b492e959bae121a519",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyTimelineEvents_importance"
+      ],
+      "origin": {
+        "start": 38146,
+        "end": 38151,
+        "line": 696,
+        "textHash": "86bd937524c6ec990b33bfead962467662818e4848ad4ab8db6c53cb4e96d910"
+      }
+    },
+    {
+      "target": "storyTimelineEvents",
+      "field": "description",
+      "key": "/source_d3c78e15db5e5550fb8353bf",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyTimelineEvents_description"
+      ],
+      "origin": {
+        "start": 38205,
+        "end": 38211,
+        "line": 697,
+        "textHash": "8b2faf49614fd16538c34d8b8013efded4d3fb6cac4d4c00e1ede0e992304440"
+      }
+    },
+    {
+      "target": "storyTimelineEvents",
+      "field": "chapterTitle",
+      "key": "/source_b4e5b130af86cdf885f7136e",
+      "reference": [
+        "domain:canon-context",
+        "/field_storyTimelineEvents_chapterTitle"
+      ],
+      "origin": {
+        "start": 38305,
+        "end": 38311,
+        "line": 699,
+        "textHash": "b260439872218651f3e76b6d8d2cb3f31d2f02a6b03dc9195fcebcfd87183730"
+      }
+    },
+    {
+      "target": "historicalTimelineEvents",
+      "field": "title",
+      "key": "/source_f3a4b9ef0391b8c0eb06bcc3",
+      "reference": [
+        "domain:canon-context",
+        "/field_historicalTimelineEvents_title"
+      ],
+      "origin": {
+        "start": 42320,
+        "end": 42328,
+        "line": 775,
+        "textHash": "9ca1d5669625ca862c0ab9f45ad3c6b0dbba094be096f6d3db03c54726a18b27"
+      }
+    },
+    {
+      "target": "historicalTimelineEvents",
+      "field": "era",
+      "key": "/source_6203e4fe607f92a66245d6ce",
+      "reference": [
+        "domain:canon-context",
+        "/field_historicalTimelineEvents_era"
+      ],
+      "origin": {
+        "start": 42375,
+        "end": 42383,
+        "line": 776,
+        "textHash": "cd09249c21a39af81002fba349ad178fedbdf7a89f0290679d930f30102e2feb"
+      }
+    },
+    {
+      "target": "historicalTimelineEvents",
+      "field": "date",
+      "key": "/source_255404c51c01eac3b2c42ce4",
+      "reference": [
+        "domain:canon-context",
+        "/field_historicalTimelineEvents_date"
+      ],
+      "origin": {
+        "start": 42431,
+        "end": 42441,
+        "line": 777,
+        "textHash": "a9a2ba9c61db643fa2438c6780c03169712e7fcc98659ca3d65b8eb640655eb1"
+      }
+    },
+    {
+      "target": "historicalTimelineEvents",
+      "field": "description",
+      "key": "/source_2ceedbce6783f5b934aa6f5b",
+      "reference": [
+        "domain:canon-context",
+        "/field_historicalTimelineEvents_description"
+      ],
+      "origin": {
+        "start": 42500,
+        "end": 42508,
+        "line": 778,
+        "textHash": "bd7d0c76f1d7516d9c61f2c396946858481ad6a9f4a9cf0abb4104a8af066b3b"
+      }
+    },
+    {
+      "target": "historicalTimelineEvents",
+      "field": "impact",
+      "key": "/source_bb38c5d4cbb923f34f006fa0",
+      "reference": [
+        "domain:canon-context",
+        "/field_historicalTimelineEvents_impact"
+      ],
+      "origin": {
+        "start": 42562,
+        "end": 42570,
+        "line": 779,
+        "textHash": "5eaf43e40c6b04138ce3078065fa0bb5fd06feb05845c5d0cba5cd8652767373"
+      }
+    },
+    {
+      "target": "stateCards",
+      "field": "entityName",
+      "key": "/source_064a99ca86d820469877b5f2",
+      "reference": [
+        "domain:canon-context",
+        "/field_stateCards_entityName"
+      ],
+      "origin": {
+        "start": 46134,
+        "end": 46139,
+        "line": 832,
+        "textHash": "c0362bdb5965af3f089b8b58176f57323b49df8473fce270a0f9ca1ac128a05c"
+      }
+    },
+    {
+      "target": "stateCards",
+      "field": "fields",
+      "key": "/source_838678ab4fc1b9212696d8fa",
+      "reference": [
+        "domain:canon-context",
+        "/field_stateCards_fields"
+      ],
+      "origin": {
+        "start": 46187,
+        "end": 46193,
+        "line": 833,
+        "textHash": "b811c764409c858354672bf75cc64495f36ab854d8a007b56743508d849b5e68"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "path": "src/i18n/registered-field-captions.ts",
+      "sha256": "e203bb8538e546a5a8cadb36bc8b2c6911aaa5ce5f9c6046aa4c1317996182e6"
+    },
+    {
+      "path": "src/components/editor/RegisteredTextReplacePanel.tsx",
+      "sha256": "eb23df04448f38b53ab127ff8b642a9b3db7630ec05be276f96b9bc486b714c3"
+    },
+    {
+      "path": "src/lib/editor/registered-text-replacement.ts",
+      "sha256": "76369e1c7e101820eeb3bd02bb6efcffc03597f69ef7984a4ce4fb752f0c3455"
+    },
+    {
+      "path": "src/components/world-engine/WorldResourceBrowser.tsx",
+      "sha256": "7a60074bce30399c5f1c028f6a60b5626f2f00d0e23ced65fa83ff7c143b251e"
+    },
+    {
+      "path": "src/components/agent/LongformDraftPanel.tsx",
+      "sha256": "d62ccf6cff991cda60355ea5c22d2d995ffeb17f64d386ddfc1cef4ace714d46"
+    },
+    {
+      "path": "src/lib/home/search.ts",
+      "sha256": "6192077fee02bcfdefd607a4dda6614f489ffc1d326d4e3baeea0c36501a35dc"
+    }
+  ],
+  "retainedMachineAliases": [
+    {
+      "target": "creativeRules",
+      "field": "narrativePOV",
+      "sourceHash": "7da1abfc7f2c2b447d3b037a1e1d6bf53099d82905d8c0a6ef6c22d70202f4c9",
+      "retained": "machine-alias"
+    }
+  ],
+  "wholeProjectAccepted": false
+}

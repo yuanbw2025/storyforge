@@ -99,6 +99,7 @@ async function creatorSelection(source: CreatorSourceForTestV1): Promise<TextOpe
  * Start transaction so SourcePin tests do not need to run the production queue.
  */
 export async function seedAuthorizedTextOpenWorldCreatorBuildV1(input: {
+  instructionLocale?: import('../../src/i18n/catalog').LangCode
   source: CreatorSourceForTestV1
   sessionKey: string
   briefDraft?: Partial<Pick<TextOpenWorldCreatorBriefDraftV1,
@@ -158,6 +159,7 @@ export async function seedAuthorizedTextOpenWorldCreatorBuildV1(input: {
     confirmedAt: baseTime + 2,
   })
   const startInput = {
+    ...(input.instructionLocale === undefined ? {} : { instructionLocale: input.instructionLocale }),
     scope: confirmed.scope,
     productionId: confirmed.production.id,
     briefRevision: brief.revision,

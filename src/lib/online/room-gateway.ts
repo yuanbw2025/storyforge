@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import {
   AuthoritativeOnlineRoomV1,
   OnlineRoomAuthorityError,
@@ -91,7 +93,7 @@ function exactKeys(
   );
 }
 
-function protocolError(message: string) {
+function protocolError(message: string | SfProjectCopyFragment) {
   return new OnlineRoomAuthorityError("protocol", message);
 }
 
@@ -125,7 +127,7 @@ function roomIdFrom(value: Record<string, unknown>): string {
     typeof value.roomId !== "string" ||
     !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(value.roomId)
   ) {
-    throw protocolError("roomId 无效");
+    throw protocolError(new SfProjectCopyText("/source_57383c22cc3a8586413227bc","roomId 无效"));
   }
   return value.roomId;
 }
@@ -141,14 +143,14 @@ function memberCredentials(value: Record<string, unknown>): {
     !value.memberId.trim() ||
     value.memberId.length > 200
   ) {
-    throw protocolError("memberId 无效");
+    throw protocolError(new SfProjectCopyText("/source_7e3621f90522a745c8dedb09","memberId 无效"));
   }
   if (
     typeof value.authToken !== "string" ||
     !value.authToken.trim() ||
     value.authToken.length > 500
   ) {
-    throw protocolError("authToken 无效");
+    throw protocolError(new SfProjectCopyText("/source_bda411e48bb43e9d455fa472","authToken 无效"));
   }
   return { roomId, memberId: value.memberId, authToken: value.authToken };
 }
@@ -244,11 +246,11 @@ export function createOnlineRoomGatewayV1(input: {
         if (encoded === undefined || encoded.length > 96_000) {
           throw new OnlineRoomAuthorityError(
             "payload_too_large",
-            "请求体超过 96KB",
+            new SfForwardedCopy("/source_dcd8e111d813d3e06ef2382d","请求体超过 96KB"),
           );
         }
         const body = record(request.body);
-        if (!body) throw protocolError("请求体必须是对象");
+        if (!body) throw protocolError(new SfProjectCopyText("/source_7e50a9c4f7dcfd7172779c08","请求体必须是对象"));
         roomId = typeof body.roomId === "string" ? body.roomId : null;
         memberId = typeof body.memberId === "string" ? body.memberId : null;
         requestId = typeof body.requestId === "string" ? body.requestId : null;
@@ -289,7 +291,7 @@ export function createOnlineRoomGatewayV1(input: {
             !body.gmDisplayName.trim() ||
             body.gmDisplayName.length > 100
           ) {
-            throw protocolError("创建房间请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_7401b480e1932c9658d1b6f0","创建房间请求字段不符合协议"));
           }
         } else if (request.path === "/v1/rooms/invites") {
           managementReview = readManagementReview(body);
@@ -313,7 +315,7 @@ export function createOnlineRoomGatewayV1(input: {
             !Number.isInteger(body.expiresAt) ||
             !Number.isInteger(body.maximumUses)
           ) {
-            throw protocolError("房间邀请请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_c68c8901529978a1c675533e","房间邀请请求字段不符合协议"));
           }
           memberId = body.gmMemberId;
         } else if (request.path === '/v1/rooms/invites/receipt') {
@@ -336,7 +338,7 @@ export function createOnlineRoomGatewayV1(input: {
             !body.displayName.trim() ||
             body.displayName.length > 100
           ) {
-            throw protocolError("加入房间请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_f5d27060d21ba18ce2c050b7","加入房间请求字段不符合协议"));
           }
         } else if (request.path === "/v1/rooms/join-account") {
           seatSetup = readSeatSetup(body, 'join');
@@ -362,7 +364,7 @@ export function createOnlineRoomGatewayV1(input: {
             !body.displayName.trim() ||
             body.displayName.length > 100
           ) {
-            throw protocolError("账号加入房间请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_4f5525259ecff3e77858ff76","账号加入房间请求字段不符合协议"));
           }
         } else if (request.path === "/v1/rooms/session") {
           seatSetup = readSeatSetup(body, 'resume');
@@ -378,7 +380,7 @@ export function createOnlineRoomGatewayV1(input: {
             !body.memberAccessToken.trim() ||
             body.memberAccessToken.length > 2_000
           ) {
-            throw protocolError("账号恢复房间请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_c6a1b8cbb378804aa74af58c","账号恢复房间请求字段不符合协议"));
           }
         } else if (request.path === '/v1/rooms/session/receipt') {
           seatSetup = readSeatSetup(body);
@@ -405,7 +407,7 @@ export function createOnlineRoomGatewayV1(input: {
             ]) ||
             body.protocolVersion !== 1
           )
-            throw protocolError("命令请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_dea7a09b9094aa2e58e965c2","命令请求字段不符合协议"));
         } else if (request.path === "/v1/rooms/reconnect") {
           if (
             !exactKeys(body, [
@@ -418,7 +420,7 @@ export function createOnlineRoomGatewayV1(input: {
             body.protocolVersion !== 1 ||
             !Number.isInteger(body.afterSequence)
           ) {
-            throw protocolError("重连请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_107766244f7a98bdfda454ba","重连请求字段不符合协议"));
           }
           memberCredentials(body);
         } else if (request.path === "/v1/rooms/wait") {
@@ -436,7 +438,7 @@ export function createOnlineRoomGatewayV1(input: {
             Number(body.afterSequence) < 0 ||
             !Number.isInteger(body.timeoutMs)
           ) {
-            throw protocolError("实时等待请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_55505530ca257d2eb38038fa","实时等待请求字段不符合协议"));
           }
           memberCredentials(body);
         } else if (request.path === "/v1/rooms/disconnect") {
@@ -449,7 +451,7 @@ export function createOnlineRoomGatewayV1(input: {
             ]) ||
             body.protocolVersion !== 1
           ) {
-            throw protocolError("断线请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_ea4c3c741621b879def1d0ac","断线请求字段不符合协议"));
           }
           memberCredentials(body);
         } else if (request.path === "/v1/rooms/members") {
@@ -463,7 +465,7 @@ export function createOnlineRoomGatewayV1(input: {
             ]) ||
             body.protocolVersion !== 1
           ) {
-            throw protocolError("成员列表请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_ad04f572374fe2463ba576e3","成员列表请求字段不符合协议"));
           }
           memberCredentials(body);
         } else if (request.path === "/v1/rooms/gm-transfer") {
@@ -484,7 +486,7 @@ export function createOnlineRoomGatewayV1(input: {
             typeof body.targetMemberId !== "string" ||
             !Number.isInteger(body.expiresAt)
           ) {
-            throw protocolError("主持移交请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_3bf2210266b40c9890289ffb","主持移交请求字段不符合协议"));
           }
           memberId = body.gmMemberId;
         } else if (request.path === "/v1/rooms/gm-transfer/accept") {
@@ -501,7 +503,7 @@ export function createOnlineRoomGatewayV1(input: {
             body.protocolVersion !== 1 ||
             typeof body.transferId !== "string"
           ) {
-            throw protocolError("主持移交确认请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_813521a05df2f685907a9203","主持移交确认请求字段不符合协议"));
           }
           memberCredentials(body);
         } else if (request.path === "/v1/rooms/gm-transfer/cancel") {
@@ -520,7 +522,7 @@ export function createOnlineRoomGatewayV1(input: {
             typeof body.gmAuthToken !== "string" ||
             typeof body.transferId !== "string"
           ) {
-            throw protocolError("主持移交取消请求字段不符合协议");
+            throw protocolError(new SfProjectCopyText("/source_b3883d941f9366acbf67b325","主持移交取消请求字段不符合协议"));
           }
           memberId = body.gmMemberId;
         } else {
@@ -537,7 +539,7 @@ export function createOnlineRoomGatewayV1(input: {
             if (!input.rooms.create)
               throw new OnlineRoomAuthorityError(
                 "service_unavailable",
-                "当前部署未配置房间创建服务",
+                new SfForwardedCopy("/source_030c08ba627487330db01ea0","当前部署未配置房间创建服务"),
               );
             const created = await input.rooms.create({
               requestId: String(body.requestId),
@@ -561,7 +563,7 @@ export function createOnlineRoomGatewayV1(input: {
             if (!input.rooms.joinAuthenticated) {
               throw new OnlineRoomAuthorityError(
                 "service_unavailable",
-                "当前部署未配置账号席位服务",
+                new SfForwardedCopy("/source_6f671b2b849dfe91260e54c8","当前部署未配置账号席位服务"),
               );
             }
             const joined = await input.rooms.joinAuthenticated({
@@ -582,7 +584,7 @@ export function createOnlineRoomGatewayV1(input: {
             if (!input.rooms.resumeAuthenticated) {
               throw new OnlineRoomAuthorityError(
                 "service_unavailable",
-                "当前部署未配置账号席位恢复服务",
+                new SfForwardedCopy("/source_c1a9116e0e208ad17734029a","当前部署未配置账号席位恢复服务"),
               );
             }
             const resumed = await input.rooms.resumeAuthenticated({
@@ -600,7 +602,7 @@ export function createOnlineRoomGatewayV1(input: {
             if (!room)
               throw new OnlineRoomAuthorityError(
                 "room_not_found",
-                "在线房间不存在",
+                new SfForwardedCopy("/source_102c568095aed73b0ba1b83e","在线房间不存在"),
               );
             if (managementReview) requestId = managementReview.requestId;
             if (request.path === "/v1/rooms/invites") {
@@ -666,7 +668,7 @@ export function createOnlineRoomGatewayV1(input: {
               if (!input.realtime) {
                 throw new OnlineRoomAuthorityError(
                   "service_unavailable",
-                  "当前部署未配置实时房间服务",
+                  new SfForwardedCopy("/source_1b0909339476e3d2d0d48f59","当前部署未配置实时房间服务"),
                 );
               }
               const credentials = memberCredentials(body);

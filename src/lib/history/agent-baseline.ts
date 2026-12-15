@@ -1,15 +1,14 @@
+import { HistoryGuardErrorV1 } from './guard-errors'
 import type { HistoryAuthorScopeV1 } from '../types/history'
 import type {
-  HistoricalEra,
   HistoricalKeyword,
-  HistoricalKeywordCategory,
   HistoricalTimelineEvent,
   History,
 
 } from '../types'
-import { HISTORICAL_ERA_LABELS, KEYWORD_CATEGORY_LABELS } from '../types/history'
 import { readOwnedRows } from '../workspace/scope'
-import { formatHistoricalYear } from './year'
+import { translateHistoryAnalysisSource, historyAnalysisEra, historyAnalysisCategory, historyAnalysisYear, type HistoryAnalysisTranslator } from '../../i18n/history-analysis-source'
+import type { LangCode } from '../../i18n/catalog'
 
 export type HistoryAgentModeV1 = 'consult' | 'storm'
 export type HistoryAgentTargetKindV1 = 'event' | 'keyword'
@@ -97,7 +96,7 @@ function text(value: unknown): string {
 
 function ownerWorldId(row: Record<string, unknown>): number {
   const worldId = Number(row.worldId)
-  if (!Number.isInteger(worldId) || worldId <= 0) throw new Error('历史 Agent 目标缺少有效 World owner。')
+  if (!Number.isInteger(worldId) || worldId <= 0) throw new HistoryGuardErrorV1('analysisTargetOwner')
   return worldId
 }
 
@@ -179,7 +178,7 @@ export async function readHistoryAgentBaselineV1(input: {
   targetKind: HistoryAgentTargetKindV1
   targetId: number
 }): Promise<HistoryAgentBaselineV1> {
-  if (!Number.isInteger(input.targetId) || input.targetId <= 0) throw new Error('历史 Agent 目标 ID 无效。')
+  if (!Number.isInteger(input.targetId) || input.targetId <= 0) throw new HistoryGuardErrorV1('analysisTargetId')
   const [histories, targets] = await Promise.all([
     readOwnedRows<History>(input.scope, 'histories', { owner: 'world' }),
     input.targetKind === 'event'
@@ -188,7 +187,7 @@ export async function readHistoryAgentBaselineV1(input: {
   ])
   const history = histories.find(row => row.id != null && sameWorldGroup(row, input.worldGroupId)) ?? null
   const target = targets.find(row => row.id === input.targetId && sameWorldGroup(row, input.worldGroupId))
-  if (!target?.id) throw new Error('历史 Agent 目标不存在、不属于当前 World 或世界组不匹配。')
+  if (!target?.id) throw new HistoryGuardErrorV1('analysisTargetMissing')
   return {
     version: 1,
     mode: input.mode,
@@ -200,57 +199,54 @@ export async function readHistoryAgentBaselineV1(input: {
   }
 }
 
-function eventMeta(item: HistoryAgentEventSnapshotV1, mode: HistoryAgentModeV1): string[] {
-  const era = HISTORICAL_ERA_LABELS[item.era as HistoricalEra] || item.era
+function eventMeta(item: HistoryAgentEventSnapshotV1, mode: HistoryAgentModeV1, t: HistoryAnalysisTranslator): string[] {
   return [
-    `标题：${item.title}`,
-    `历史时期：${era}`,
-    `数字化年份：${item.year === null ? '未指定' : item.year} (${formatHistoricalYear(item.year)})`,
-    `时间描述：${item.date || '未填写'}`,
-    `具体时间范围：${item.customTimeRange || '未填写'}`,
-    `地理位置：${item.location || '未填写'}`,
-    `作者标记：${item.isHistorical ? '真实史实' : '虚构 / 架空'}`,
-    ...(mode === 'consult' ? [`现有史料来源：${item.source || '无'}`] : []),
+    t('title', { value: item.title }),
+    t('era', { value: historyAnalysisEra(item.era, t) }),
+    t('numericYear', { value: item.year === null ? t('unspecified') : String(item.year), display: historyAnalysisYear(item.year, t) }),
+    t('date', { value: item.date || t('missing') }),
+    t('range', { value: item.customTimeRange || t('missing') }),
+    t('location', { value: item.location || t('missing') }),
+    t('marker', { value: t(item.isHistorical ? 'factual' : 'fictional') }),
+    ...(mode === 'consult' ? [t('source', { value: item.source || t('none') })] : []),
   ]
 }
 
-function keywordMeta(item: HistoryAgentKeywordSnapshotV1): string[] {
-  const era = HISTORICAL_ERA_LABELS[item.era as HistoricalEra] || item.era
-  const category = KEYWORD_CATEGORY_LABELS[item.category as HistoricalKeywordCategory] || item.category
+function keywordMeta(item: HistoryAgentKeywordSnapshotV1, t: HistoryAnalysisTranslator): string[] {
   return [
-    `关键词：${item.keyword}`,
-    `分类：${category}`,
-    `适用历史时期：${era}`,
-    `具体时间范围：${item.customTimeRange || '未填写'}`,
-    `地理位置：${item.location || '未填写'}`,
+    t('keyword', { value: item.keyword }),
+    t('category', { value: historyAnalysisCategory(item.category, t) }),
+    t('applicableEra', { value: historyAnalysisEra(item.era, t) }),
+    t('range', { value: item.customTimeRange || t('missing') }),
+    t('location', { value: item.location || t('missing') }),
   ]
 }
 
 /** This is the exact registered text delivered to the model. Saved AI outputs are deliberately excluded. */
-export function formatHistoryAgentBaselineV1(baseline: HistoryAgentBaselineV1): string {
+export function formatHistoryAgentBaselineV1(baseline: HistoryAgentBaselineV1, t: HistoryAnalysisTranslator = translateHistoryAnalysisSource): string {
   const item = baseline.target.item
   const instruction = baseline.mode === 'consult'
     ? item.consultPrompt
     : item.stormPrompt
   return [
-    '【历史 Agent 正式输入基线】',
-    `任务：${baseline.mode === 'consult' ? '历史考据' : '历史向头脑风暴'}`,
-    `目标类型：${baseline.target.kind === 'event' ? '历史事件' : '历史关键词'}`,
+    t('baselineHeading'),
+    t('task', { value: t(baseline.mode === 'consult' ? 'modeConsult' : 'modeStorm') }),
+    t('targetType', { value: t(baseline.target.kind === 'event' ? 'kindEvent' : 'kindKeyword') }),
     '',
-    '【历史总述】',
-    baseline.history?.overview || '未填写',
-    '【纪年体系】',
-    baseline.history?.eraSystem || '未填写',
+    t('overviewHeading'),
+    baseline.history?.overview || t('missing'),
+    t('calendarHeading'),
+    baseline.history?.eraSystem || t('missing'),
     '',
-    '【目标条目元信息】',
-    ...(baseline.target.kind === 'event' ? eventMeta(baseline.target.item, baseline.mode) : keywordMeta(baseline.target.item)),
+    t('metadataHeading'),
+    ...(baseline.target.kind === 'event' ? eventMeta(baseline.target.item, baseline.mode, t) : keywordMeta(baseline.target.item, t)),
     '',
-    '【条目定稿】',
-    item.description || '未填写',
-    '【概念与创作思路】',
-    item.conceptNote || '未填写',
-    `【作者给${baseline.mode === 'consult' ? '考据' : '头脑风暴'} Agent 的补充说明】`,
-    instruction || '未填写',
+    t('finalHeading'),
+    item.description || t('missing'),
+    t('conceptHeading'),
+    item.conceptNote || t('missing'),
+    t(baseline.mode === 'consult' ? 'consultInstructionHeading' : 'stormInstructionHeading'),
+    instruction || t('missing'),
   ].join('\n')
 }
 
@@ -260,6 +256,11 @@ export async function readHistoryAgentBaselineContextV1(input: {
   mode: HistoryAgentModeV1
   targetKind: HistoryAgentTargetKindV1
   targetId: number
+  locale?: LangCode
 }): Promise<string> {
-  return formatHistoryAgentBaselineV1(await readHistoryAgentBaselineV1(input))
+  const locale = input.locale ?? 'zh-CN'
+  if (locale === 'zh-CN') return formatHistoryAgentBaselineV1(await readHistoryAgentBaselineV1(input))
+  const { prepareHistoryAnalysisLocale, historyAnalysisTranslator } = await import('../../i18n/history-analysis')
+  await prepareHistoryAnalysisLocale(locale)
+  return formatHistoryAgentBaselineV1(await readHistoryAgentBaselineV1(input), historyAnalysisTranslator(locale))
 }

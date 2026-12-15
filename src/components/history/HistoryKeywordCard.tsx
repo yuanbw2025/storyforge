@@ -1,3 +1,4 @@
+import { useProjectCopy } from '../../i18n/project-copy-react'
 import { inputAreaLayoutV1 } from '../../lib/input-area-layout'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import type {
@@ -6,7 +7,8 @@ import type {
   HistoricalKeyword,
   HistoricalKeywordCategory,
 } from '../../lib/types'
-import { HISTORICAL_ERA_LABELS, KEYWORD_CATEGORY_LABELS } from '../../lib/types/history'
+import { useTranslation } from '../../i18n'
+import { historyUITranslator, historyEraLabel, historyCategoryLabel, historyEraOptions, historyCategoryOptions } from '../../i18n/history-ui'
 import { CInput, CTextarea } from '../shared/CompositionInput'
 import HistoryAgentWorkspace, { type HistoryAgentViewState } from './HistoryAgentWorkspace'
 import HistoryChapterPicker from './HistoryChapterPicker'
@@ -62,8 +64,9 @@ export default function HistoryKeywordCard({
   onRetryConsult,
   onRetryStorm,
 }: Props) {
-  const eraLabel = HISTORICAL_ERA_LABELS[keyword.era as HistoricalEra] || keyword.era
-  const categoryLabel = KEYWORD_CATEGORY_LABELS[keyword.category] || keyword.category
+  const { lang } = useTranslation(), t = historyUITranslator(lang)
+  const copy = useProjectCopy()
+  const eraLabel = historyEraLabel(lang, keyword.era), categoryLabel = historyCategoryLabel(lang, keyword.category)
 
   return (
     <div className={`rounded-xl border bg-bg-surface transition-all ${
@@ -100,7 +103,7 @@ export default function HistoryKeywordCard({
           {canEdit && keyword.id != null && <HistoryKeywordRefineButtonV1 id={keyword.id} title={keyword.keyword}/>}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] text-text-muted mb-1">关键词名称</label>
+              <label className="block text-[11px] text-text-muted mb-1">{t('keywordName')}</label>
               <CInput
                 value={keyword.keyword}
                 onChange={event => onChange({ keyword: event.target.value })}
@@ -108,27 +111,27 @@ export default function HistoryKeywordCard({
               />
             </div>
             <div>
-              <label className="block text-[11px] text-text-muted mb-1">分类</label>
+              <label className="block text-[11px] text-text-muted mb-1">{t('categoryLabel')}</label>
               <select
-                aria-label="关键词分类"
+                aria-label={t('keywordCategory')}
                 value={keyword.category}
                 onChange={event => onChange({ category: event.target.value as HistoricalKeywordCategory })}
                 className="w-full px-2 py-1.5 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
               >
-                {Object.entries(KEYWORD_CATEGORY_LABELS).map(([key, label]) => (
+                {historyCategoryOptions(lang).map(([key, label]) => (
                   <option key={key} value={key}>{label}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-[11px] text-text-muted mb-1">适用历史时期</label>
+              <label className="block text-[11px] text-text-muted mb-1">{t('applicablePeriod')}</label>
               <select
-                aria-label="适用历史时期"
+                aria-label={t('applicablePeriod')}
                 value={keyword.era}
                 onChange={event => onChange({ era: event.target.value as HistoricalEra })}
                 className="w-full px-2 py-1.5 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
               >
-                {Object.entries(HISTORICAL_ERA_LABELS).map(([key, label]) => (
+                {historyEraOptions(lang).map(([key, label]) => (
                   <option key={key} value={key}>{label}</option>
                 ))}
               </select>
@@ -137,20 +140,20 @@ export default function HistoryKeywordCard({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] text-text-muted mb-1">具体时间范围/区间 (可选)</label>
+              <label className="block text-[11px] text-text-muted mb-1">{t('timeRangeOptional')}</label>
               <CInput
                 value={keyword.customTimeRange || ''}
                 onChange={event => onChange({ customTimeRange: event.target.value })}
-                placeholder="如：公元712年-756年、18世纪中叶"
+                placeholder={t('timeRangeExample')}
                 className="w-full px-2.5 py-1.5 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
               />
             </div>
             <div>
-              <label className="block text-[11px] text-text-muted mb-1">地理位置/范围 (可选)</label>
+              <label className="block text-[11px] text-text-muted mb-1">{t('locationOptional')}</label>
               <CInput
                 value={keyword.location || ''}
                 onChange={event => onChange({ location: event.target.value })}
-                placeholder="如：江南地区、君士坦丁堡、中原"
+                placeholder={t('locationExample')}
                 className="w-full px-2.5 py-1.5 bg-bg-base border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-accent"
               />
             </div>
@@ -158,20 +161,20 @@ export default function HistoryKeywordCard({
 
           <div>
             <label className="block text-[11px] text-text-muted mb-1">
-              📒 条目定稿（写作时会进入小说上下文；考据 / 风暴 agent 会读取作为核验或发散对象，但<span className="text-amber-500">不会直接覆盖</span>）
+              {t('finalEntryBefore')}<span className="text-amber-500">{t('finalEntryProtected')}</span>{t('finalEntryAfter')}
             </label>
             {canEdit ? <InlineTextarea markdownRead minRows={3}
               inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'history.keyword.description')}
               value={keyword.description}
               localSave={localSaves?.description}
                 onChange={(description, intent) => intent ? onChange({ description }, intent) : onChange({ description })}
-              placeholder="作者打磨好的最终条目内容，将作为 AI 写作的历史细节注入。例如：『飞钱：唐宪宗时期出现的汇兑凭证，由邸店或商号代为兑付。』"
+              placeholder={t('keywordEntryExample')}
               className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-            /> : <MarkdownReadView value={keyword.description} label={`${keyword.keyword} · 条目定稿`} sourceField={localSaves?.description?.identity} readOnly />}
+            /> : <MarkdownReadView value={keyword.description} label={copy.text('/source_9ada026d68ba2aa84aefa54e', { p0: keyword.keyword })} sourceField={localSaves?.description?.identity} readOnly />}
           </div>
 
           <div>
-            <label className="block text-[11px] text-text-muted mb-1">关联章节</label>
+            <label className="block text-[11px] text-text-muted mb-1">{t('linkedChapters')}</label>
             <HistoryChapterPicker
               chapters={chapters}
               relatedChapterIds={keyword.relatedChapterIds}
@@ -182,40 +185,40 @@ export default function HistoryKeywordCard({
 
           <div>
             <label className="block text-[11px] text-text-muted mb-1">
-              🧭 概念与创作思路（提交给 AI 之前的初步设定；得到 agent 反馈后可在此处修正）
+              {t('conceptDirectionHelp')}
             </label>
             {canEdit ? <InlineTextarea markdownRead minRows={3}
               inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'history.keyword.conceptNote')}
               value={keyword.conceptNote || ''}
               localSave={localSaves?.conceptNote}
                 onChange={(conceptNote, intent) => intent ? onChange({ conceptNote }, intent) : onChange({ conceptNote })}
-              placeholder="描述你想为这个关键词达到的效果、能接受的艺术改造或架空范围。例如：『允许把飞钱的普及度写得比真实高一些；想要市井使用场景。』"
+              placeholder={t('keywordDirectionExample')}
               className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-            /> : <MarkdownReadView value={keyword.conceptNote ?? ''} label={`${keyword.keyword} · 概念备注`} sourceField={localSaves?.conceptNote?.identity} readOnly />}
+            /> : <MarkdownReadView value={keyword.conceptNote ?? ''} label={copy.text('/source_ac7469c8dcb7a60b512a1e21', { p0: keyword.keyword })} sourceField={localSaves?.conceptNote?.identity} readOnly />}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] text-text-muted mb-1">
-                📝 给「历史考据 agent」的补充说明
+                {t('consultInstructionsLabel')}
               </label>
               <CTextarea
                 inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'history.keyword.consultPrompt')}
                 value={keyword.consultPrompt || ''}
                 onChange={event => onChange({ consultPrompt: event.target.value })}
-                placeholder="例：本作允许把飞钱写得普及度更高；请重点检查兑付流程和涉事衙门称谓。"
+                placeholder={t('keywordConsultExample')}
                 className="w-full h-20 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
               />
             </div>
             <div>
               <label className="block text-[11px] text-text-muted mb-1">
-                💡 给「头脑风暴 agent」的补充说明
+                {t('stormInstructionsLabel')}
               </label>
               <CTextarea
                 inputAreaLayout={inputAreaLayoutV1(resizableInputs, 'history.keyword.stormPrompt')}
                 value={keyword.stormPrompt || ''}
                 onChange={event => onChange({ stormPrompt: event.target.value })}
-                placeholder="例：重点发散市井使用场景与可能的诈骗冲突。"
+                placeholder={t('keywordStormExample')}
                 className="w-full h-20 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
               />
             </div>
@@ -229,9 +232,9 @@ export default function HistoryKeywordCard({
             stormAI={stormAI}
             savedConsult={keyword.aiConsult}
             savedStorm={keyword.aiBrainstorm}
-            savedStormLabel="AI 时代细节库"
+            savedStormLabel={t('savedPeriodDetails')}
             savedStormMaxHeight="80"
-            deleteLabel="删除关键词"
+            deleteLabel={t('deleteKeyword')}
             onConsult={onConsult}
             onStorm={onStorm}
             onDelete={onDelete}

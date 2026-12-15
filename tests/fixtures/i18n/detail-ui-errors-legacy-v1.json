@@ -1,0 +1,187 @@
+{
+  "sourceCommit": "9fe0be11bc22179a98cd621b70ed3888069ad484",
+  "method": "Extracted owned diagnostics from immutable base source copies captured before UI migration; the two field templates are evaluated with the explicit protocol field scenes.",
+  "entries": [
+    {
+      "file": "src/components/outline/ScenePanel.tsx",
+      "line": 114,
+      "message": "当前作品的场景细纲尚未就绪"
+    },
+    {
+      "file": "src/components/outline/ScenePanel.tsx",
+      "line": 119,
+      "message": "当前作品的场景细纲尚未就绪"
+    },
+    {
+      "file": "src/components/outline/DetailedOutlinePanel.tsx",
+      "line": 184,
+      "message": "当前作品的章纲尚未就绪"
+    },
+    {
+      "file": "src/components/outline/DetailedOutlinePanel.tsx",
+      "line": 203,
+      "message": "当前作品的细纲尚未就绪"
+    },
+    {
+      "file": "src/components/outline/DetailedOutlinePanel.tsx",
+      "line": 209,
+      "message": "当前作品的细纲尚未就绪"
+    },
+    {
+      "file": "src/components/outline/DetailedOutlinePanel.tsx",
+      "line": 276,
+      "message": "恢复的批量细纲候选未能经正式注册表完整写入。"
+    },
+    {
+      "file": "src/components/outline/DetailedOutlinePanel.tsx",
+      "line": 413,
+      "message": "批量细纲候选未能经正式注册表完整写入。"
+    },
+    {
+      "file": "src/components/outline/useDetailedOutlineGenerationController.ts",
+      "line": 319,
+      "message": "细纲候选已变化，请刷新后重新确认。"
+    },
+    {
+      "file": "src/components/outline/useDetailedOutlineGenerationController.ts",
+      "line": 329,
+      "message": "场景细纲仍有结构问题；请编辑 JSON 后再次校验。"
+    },
+    {
+      "file": "src/components/outline/useDetailedOutlineGenerationController.ts",
+      "line": 346,
+      "message": "作者修订后的场景细纲未能恢复。"
+    },
+    {
+      "file": "src/components/outline/useDetailedOutlineGenerationController.ts",
+      "line": 356,
+      "message": "该细纲候选缺少当前修订证据，请关闭后重新生成。"
+    },
+    {
+      "file": "src/components/outline/useDetailedOutlineGenerationController.ts",
+      "line": 382,
+      "message": "细纲候选未能经正式注册表完整写入。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 47,
+      "message": "细纲已删除或作品归属无效，输入未保存。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 56,
+      "message": "细纲更新包含身份、归属或未登记的作者字段。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 59,
+      "message": "细纲 scenes 格式异常。",
+      "params": {
+        "field": "scenes"
+      }
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 62,
+      "message": "细纲 scenes 必须是有效标识数组。",
+      "params": {
+        "field": "scenes"
+      }
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 63,
+      "message": "细纲不可写清单必须是文本数组。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 73,
+      "message": "细纲已删除或不属于指定作品，输入未保存。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 75,
+      "message": "细纲章纲目标已删除或不属于原作品。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 81,
+      "message": "细纲引用的角色已删除或不属于当前世界。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 85,
+      "message": "细纲引用的伏笔已删除或不属于当前作品。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 113,
+      "message": "读取期间细纲持续变化，请重新读取。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 114,
+      "message": "同一章纲存在多个细纲记录，原数据已保留，请先核对恢复。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 125,
+      "message": "细纲必须关联原作品中的有效章纲。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 127,
+      "message": "同一章纲存在多个细纲记录，原数据已保留。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 146,
+      "message": "细纲字段已被其他页面修改，输入已保留，请核对后保存。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 149,
+      "message": "细纲已删除，输入未保存。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 158,
+      "message": "场景保存确认需要独立提交。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 161,
+      "message": "章纲摘要必须是文本。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 164,
+      "message": "场景保存凭据与目标不符。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 175,
+      "message": "场景已变化或删除，编辑未写入。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 177,
+      "message": "场景编辑不能改变稳定标识。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 178,
+      "message": "场景编辑包含稳定标识或未登记字段。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 179,
+      "message": "场景字段已被其他页面修改，输入已保留，请核对后保存。"
+    },
+    {
+      "file": "src/stores/detailed-outline.ts",
+      "line": 186,
+      "message": "细纲已删除，场景编辑未写入。"
+    }
+  ]
+}

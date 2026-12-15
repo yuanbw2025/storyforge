@@ -1,4 +1,6 @@
 import { act, createElement } from 'react'
+import { changeLanguage, getLang } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import TextOpenWorldCreatorStudio from '../../src/components/text-game/TextOpenWorldCreatorStudio'
@@ -12,7 +14,8 @@ import type {
   WorkspaceScope,
 } from '../../src/lib/types'
 
-vi.mock('../../src/lib/open-world/creator-source', () => ({
+vi.mock('../../src/lib/open-world/creator-source', async importOriginal => ({
+  ...await importOriginal<typeof import('../../src/lib/open-world/creator-source')>(),
   inspectTextOpenWorldCreatorWorldSourceV1: vi.fn(),
   listTextOpenWorldCreatorWorldSourcesV1: vi.fn(),
 }))
@@ -458,6 +461,50 @@ describe('TOW-G5-01 · 创作者双来源 UI', () => {
     expect(inspectWorld).not.toHaveBeenCalled()
     expect(button(host, '继续到主 Agent 会谈').disabled).toBe(true)
   })
+
+  it('updates held verification failures in place without rereading sources or modifying unknown diagnostics', async () => {
+    const original = getLang()
+    const error = () => host.querySelector('[data-testid="creator-source-error"]')?.textContent
+    try {
+      await changeLanguage('en')
+      listWorld.mockRejectedValueOnce(undefined)
+      await act(async () => root.render(createElement(TextOpenWorldCreatorStudio, { worldScope })))
+      await waitFor(() => expect(error()).toBe(projectCopyTranslator('en').text('/source_b3c524a0200b958cb0cebd6f')))
+      await act(async () => { await changeLanguage('fr') })
+      expect(error()).toBe(projectCopyTranslator('fr').text('/source_b3c524a0200b958cb0cebd6f'))
+      expect(listWorld).toHaveBeenCalledTimes(1)
+
+      await act(async () => root.render(createElement(TextOpenWorldCreatorStudio, { worldScope, worldGroupId: 17 })))
+      const select = () => host.querySelector<HTMLButtonElement>('[role="radio"]')!.click()
+      inspectWorld.mockRejectedValueOnce(new Error(' '))
+      await act(async () => select())
+      await waitFor(() => expect(error()).toBe(projectCopyTranslator('fr').text('/source_002984eb677517c4ab4c9bd2')))
+      await act(async () => { await changeLanguage('de') })
+      expect(error()).toBe(projectCopyTranslator('de').text('/source_002984eb677517c4ab4c9bd2'))
+      expect(inspectWorld).toHaveBeenCalledTimes(1)
+      const diagnostic = '未知 {raw} ' + 'a'.repeat(410)
+      inspectWorld.mockRejectedValueOnce(new Error('[internal] ' + diagnostic))
+      await act(async () => select())
+      await waitFor(() => expect(error()).toBe(diagnostic.slice(0, 300)))
+      await act(async () => { await changeLanguage('es') })
+      expect(error()).toBe(diagnostic.slice(0, 300))
+
+      await act(async () => root.render(createElement(TextOpenWorldCreatorStudio, {
+        worldScope,
+        initialSource: {
+          schema: 'storyforge.product-production-handoff', version: 1, productType: 'avg',
+          worldReleaseId: 71, worldContentHash: WORLD_HASH,
+        },
+      })))
+      await waitFor(() => expect(error()).toBe(projectCopyTranslator('es').text('/source_00190e91af056e58239b81e6')))
+      await act(async () => { await changeLanguage('it') })
+      expect(error()).toBe(projectCopyTranslator('it').text('/source_00190e91af056e58239b81e6'))
+      expect(listWorld).toHaveBeenCalledTimes(2)
+      expect(inspectWorld).toHaveBeenCalledTimes(2)
+    } finally {
+      await act(async () => { await changeLanguage(original) })
+    }
+  }, 20_000)
 
   it('实现可访问 tab 键盘语义，且未接 G5-02 时继续按钮保持禁用', async () => {
     await act(async () => root.render(createElement(TextOpenWorldCreatorStudio, {

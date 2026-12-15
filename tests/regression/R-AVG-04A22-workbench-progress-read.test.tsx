@@ -5,6 +5,8 @@ import { db } from '../../src/lib/db/schema'
 import AssemblyWorkbench from '../../src/components/avg/AssemblyWorkbench'
 import * as service from '../../src/lib/avg/assembly-service'
 import { prepareNativeAvgAssembly } from '../helpers/avg-production-assembly-fixture'
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 
 // Parent UI timing only. This child supplies an explicit controlled callback;
 // no Build, producer result, author adoption or provider evidence is fabricated.
@@ -41,6 +43,39 @@ async function setup(){
 }
 const progress=(container:HTMLElement)=>container.querySelector('[aria-label="制作进度读取状态"]')
 describe('AVG workbench background progress read ownership',()=>{
+  it('renders completed fixed feedback in the selected language and switches it without repeating production or reads',async()=>{
+    const oldUrl=location.href;history.replaceState(null,'','/')
+    try{
+      await changeLanguage('zh-CN')
+      const f=await setup(),original=JSON.stringify(f.view)
+      await act(async()=>{await changeLanguage('en')})
+      const preset = f.container.querySelector<HTMLOptionElement>('option[value="evidence"]')!
+      expect(preset.textContent).toBe('Choices, knowledge, and items')
+      expect(preset.value).toBe('evidence')
+      const modules = f.container.querySelector('section[aria-label="' + getProjectCopy().text('/source_25c6412c9bd29c4f795c47e2') + '"]')!
+      expect(modules.textContent).toContain('Dialogue and choices')
+      expect(modules.textContent).not.toMatch(/对话与选择|物品|消息与手机|\/source_/u)
+      expect(f.read).toHaveBeenCalledTimes(1);expect(f.generate).toHaveBeenCalledTimes(1)
+      // This scheduler result is UI timing input only, as in the original
+      // progress test; it creates no Build, candidate or producer evidence.
+      const result:Awaited<ReturnType<typeof service.runAvgAssemblyV1>>={productionId:f.owner.productionId,buildId:0,buildNumber:0,
+        buildStatus:'building',controlEpoch:0,planHash:'',rootRunId:null,terminal:false,tasks:[],
+        budget:{usage:{modelCalls:0,mediaCalls:0,inputTokens:0,outputTokens:0,costUsd:0,durationMs:0,storageBytes:0},limits:JSON.parse(f.owner.details.brief!.briefJson).productionBudget}}
+      await act(async()=>f.operation.resolve(result))
+      const notice=f.container.querySelector<HTMLParagraphElement>('p[role="status"]')!
+      expect(notice).not.toBeNull()
+      expect(notice.textContent).toBe(getProjectCopy().text('/source_a6e883e0573db22e370cd2d2'))
+      expect(notice.textContent).not.toMatch(/\p{Script=Han}/u)
+      const english=notice.textContent
+      expect(f.read).toHaveBeenCalledTimes(2)
+      await act(async()=>{await changeLanguage('de')})
+      expect(f.container.querySelector('p[role="status"]')).toBe(notice)
+      expect(notice.textContent).toBe(getProjectCopy().text('/source_a6e883e0573db22e370cd2d2'))
+      expect(notice.textContent).not.toBe(english)
+      expect(f.read).toHaveBeenCalledTimes(2);expect(f.generate).toHaveBeenCalledTimes(1)
+      expect(JSON.stringify(f.view)).toBe(original);expect(fetch).not.toHaveBeenCalled()
+    }finally{await act(async()=>{await changeLanguage('zh-CN')});history.replaceState(null,'',oldUrl)}
+  },20_000)
   it('keeps a rejected progress snapshot visible until a verified read succeeds, without turning it into an action error',async()=>{
     const f=await setup()
     f.read.mockRejectedValueOnce(new Error('[product-production-artifact] 已采用输入在读取期间已变化'))

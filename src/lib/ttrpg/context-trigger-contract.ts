@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Pure authored trigger definition, shared by runtime selection and immutable product contracts. */
 import type { TtrpgOpenAudience, TtrpgPredicateV1 } from './open-contract'
 import * as p from './open-contract-parse'
@@ -5,7 +7,7 @@ import { parseTtrpgPredicateV1 } from './predicate'
 const LOGICS = ['text-match', 'predicate', 'both', 'always'] as const
 const AUDIENCES = ['gm-only', 'party', 'private', 'public'] as const
 const MAX_WORLD_TURNS = 1_000_000
-const fail = (message: string): never => p.fail(`[ttrpg-context-trigger] ${message}`)
+const fail = (message: string | SfProjectCopyFragment): never => p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_6110b7f1c65d119702ff1ee6",`[ttrpg-context-trigger] ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfCopyParameter(message)))
 export const TTRPG_CONTEXT_TEXT_NORMALIZATION_V1 = 'nfkc-unicode-lowercase-whitespace-v1' as const
 export function normalizeTtrpgContextTextV1(value: string): string {
   return value.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim()
@@ -31,7 +33,7 @@ export interface TtrpgContextTriggerV1 {
   sourceRefs: string[]
 }
 
-function parseTiming(value: unknown, label: string): TtrpgContextTriggerV1['timing'] {
+function parseTiming(value: unknown, label: string | SfProjectCopyFragment): TtrpgContextTriggerV1['timing'] {
   const row = p.record(value, ['stickyWorldTurns', 'cooldownWorldTurns', 'delayWorldTurns'], label)
   return {
     stickyWorldTurns: p.integer(row.stickyWorldTurns, `${label}.stickyWorldTurns`, 0, MAX_WORLD_TURNS),
@@ -59,19 +61,19 @@ export function parseTtrpgContextTriggerDefinitionV1(value: unknown): TtrpgConte
   const sourceRefs = p.keys(row.sourceRefs, 'contextTrigger.sourceRefs', 128, 0)
 
   if (logic === 'text-match' && (uniquePatterns.length === 0 || predicate !== null)) {
-    fail('text-match 必须有 textPatterns 且 predicate 必须为 null')
+    fail(new SfProjectCopyText("/source_b1f565ba9bf93813bb7f9b55",'text-match 必须有 textPatterns 且 predicate 必须为 null'))
   }
   if (logic === 'predicate' && (uniquePatterns.length !== 0 || predicate === null)) {
-    fail('predicate 必须只有 predicate 且 textPatterns 必须为空')
+    fail(new SfProjectCopyText("/source_49508a0c086360fbcfa61886",'predicate 必须只有 predicate 且 textPatterns 必须为空'))
   }
   if (logic === 'both' && (uniquePatterns.length === 0 || predicate === null)) {
-    fail('both 必须同时有 textPatterns 与 predicate')
+    fail(new SfProjectCopyText("/source_265e42f8fe9c5bf60e399703",'both 必须同时有 textPatterns 与 predicate'))
   }
   if (logic === 'always' && (uniquePatterns.length !== 0 || predicate !== null)) {
-    fail('always 不得携带 textPatterns 或 predicate')
+    fail(new SfProjectCopyText("/source_4a6d143e3ede3ea2c1d1ea61",'always 不得携带 textPatterns 或 predicate'))
   }
   if (audience === 'private' && knownByActorKeys.length === 0) {
-    fail('private trigger 必须有 knownByActorKeys')
+    fail(new SfProjectCopyText("/source_50bcf5d50170e88e29dda176",'private trigger 必须有 knownByActorKeys'))
   }
 
   return {

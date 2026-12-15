@@ -93,6 +93,8 @@ export interface PromptWorkflowGraph {
 export interface PromptWorkflow {
   id?: number
   scope: 'system' | 'user'
+  /** Built-in identity; user clones/imports retain provenance without system authority. */
+  assetId?: string
   name: string
   description: string
   /** 适用题材标签（与 PromptTemplate.genres 对齐） */

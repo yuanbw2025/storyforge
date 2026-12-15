@@ -1,3 +1,8 @@
+import { editorDialogNoticeV1, editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
+import { editorUiStateTextV1, type EditorUiStateV1 } from '../../i18n/editor-ui'
+import { editorUiTextV1 } from '../../i18n/editor-ui'
+
+import { getLang, useTranslation } from '../../i18n'
 import { CInput } from '../../components/shared/CompositionInput'
 /**
  * 情感节拍卡组件 — 嵌入 ChapterEditor，在写作前/中展示和编辑情感节奏规划
@@ -11,13 +16,7 @@ import { prepareAuthoredEmotionBeats } from '../../lib/types/emotion-beat'
 import { useDialog } from '../shared/Dialog'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveScopeLike } from '../../lib/workspace/scope'
-import {
-  adoptEmotionBeatCandidateV1,
-  generateEmotionBeatCandidateV1,
-  readPendingEmotionBeatCandidateV1,
-  rejectEmotionBeatCandidateV1,
-  type EmotionBeatCandidateV1,
-} from '../../lib/agent/run/emotion-beat-durable'
+import { adoptEmotionBeatCandidateV1, generateEmotionBeatCandidateV1, readPendingEmotionBeatCandidateV1, rejectEmotionBeatCandidateV1, type EmotionBeatCandidateV1 } from '../../lib/agent/run/emotion-beat-durable'
 
 interface Props {
   projectId: number
@@ -48,6 +47,8 @@ function getToneColor(tone: string): string {
 export default function EmotionBeatCard({
   projectId, chapterId, chapterTitle, worldGroupId,
 }: Props) {
+  useTranslation()
+
   const dialog = useDialog()
   const { getByChapter, saveCard, updateCard, deleteCard, loadAll } = useEmotionBeatStore()
   const [expanded, setExpanded] = useState(false)
@@ -56,7 +57,8 @@ export default function EmotionBeatCard({
   const [editArc, setEditArc] = useState('')
   const aiConfig = useAIConfigStore(state => state.config)
   const [generating, setGenerating] = useState(false)
-  const [generationError, setGenerationError] = useState('')
+  const [generationErrorNotice, setGenerationError] = useState<EditorUiStateV1>('')
+  const generationError = editorUiStateTextV1(getLang(), generationErrorNotice)
   const [candidateRunId, setCandidateRunId] = useState<number | null>(null)
   const [candidate, setCandidate] = useState<EmotionBeatCandidateV1 | null>(null)
   const [candidateAction, setCandidateAction] = useState<'accept' | 'reject' | null>(null)
@@ -78,11 +80,13 @@ export default function EmotionBeatCard({
         setCandidate(recovered.candidate)
         setExpanded(true)
       })
-      .catch(error => { if (active) setGenerationError(error instanceof Error ? error.message : '候选恢复失败') })
+      .catch(error => { if (active) setGenerationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('EmotionBeatCard_216ff3b8')) })
     return () => { active = false }
   }, [chapterId, projectId, worldGroupId])
 
   const handleGenerate = async () => {
+
+
     setExpanded(true)
     setGenerating(true)
     setGenerationError('')
@@ -95,13 +99,15 @@ export default function EmotionBeatCard({
       setCandidate(generated.candidate)
       setExpanded(true)
     } catch (err) {
-      setGenerationError(err instanceof Error ? err.message : '情感节拍生成失败')
+      setGenerationError(err instanceof Error ? editorFailureNoticeV1(err) : editorNoticeV1('EmotionBeatCard_3bad58e9'))
     } finally {
       setGenerating(false)
     }
   }
 
   const handleAcceptCandidate = async () => {
+
+
     if (candidateRunId == null || candidateAction) return
     setCandidateAction('accept')
     try {
@@ -112,20 +118,22 @@ export default function EmotionBeatCard({
       setCandidateRunId(null)
       setGenerationError('')
     } catch (error) {
-      setGenerationError(error instanceof Error ? error.message : '情感节拍采纳失败')
+      setGenerationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('EmotionBeatCard_cafd8c06'))
     } finally {
       setCandidateAction(null)
     }
   }
 
   const handleRejectCandidate = async () => {
+
+
     if (candidateAction) return
     setCandidateAction('reject')
     if (candidateRunId != null) {
       try {
         await rejectEmotionBeatCandidateV1({ scope: await resolveScopeLike(projectId), runId: candidateRunId })
       } catch (error) {
-        setGenerationError(error instanceof Error ? error.message : '情感节拍拒绝失败')
+        setGenerationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('EmotionBeatCard_b01e32a5'))
         setCandidateAction(null)
         return
       }
@@ -159,18 +167,20 @@ export default function EmotionBeatCard({
       }
       setEditing(false)
       setExpanded(true)
-      console.log('[EmotionBeat] 手动编辑已保存')
+      console.log(editorUiTextV1('en', 'EmotionBeatCard_6570b7bd'))
     } catch (err) {
-      console.error('[EmotionBeat] 保存失败:', err)
+      console.error(editorUiTextV1('en', 'EmotionBeatCard_c875e5e7'), err)
     }
   }
 
   const handleDelete = async () => {
+
+
     if (!card?.id) return
     const ok = await dialog.confirm({
-      title: '删除本章的情感节拍卡？',
-      message: '此操作不可恢复。',
-      confirmText: '删除',
+      title: editorDialogNoticeV1(editorNoticeV1('EmotionBeatCard_d8fc22c1'), getLang),
+      message: editorDialogNoticeV1(editorNoticeV1('EmotionBeatCard_1b76ebaf'), getLang),
+      confirmText: editorDialogNoticeV1(editorNoticeV1('EmotionBeatCard_2f9daa82'), getLang),
       tone: 'danger',
     })
     if (!ok) return
@@ -178,9 +188,9 @@ export default function EmotionBeatCard({
       await deleteCard(card.id)
       setExpanded(false)
       setEditing(false)
-      console.log('[EmotionBeat] 节拍卡已删除')
+      console.log(editorUiTextV1('en', 'EmotionBeatCard_f11cbe80'))
     } catch (err) {
-      console.error('[EmotionBeat] 删除失败:', err)
+      console.error(editorUiTextV1('en', 'EmotionBeatCard_64d51363'), err)
     }
   }
 
@@ -208,7 +218,7 @@ export default function EmotionBeatCard({
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-colors bg-pink-500/10 text-pink-400 hover:bg-pink-500/20 disabled:opacity-50"
         >
           <Heart className="w-3.5 h-3.5" />
-          {generating ? '生成中...' : card ? `情感节拍（${card.beats.length}拍）` : '生成情感节拍'}
+          {generating ? editorUiTextV1(getLang(), 'EmotionBeatCard_51d3629e') : card ? editorUiTextV1(getLang(), 'EmotionBeatCard_fa9281d7', { p0: String(card.beats.length) }) : editorUiTextV1(getLang(), 'EmotionBeatCard_3449d7ba')}
         </button>
         {card && (
           <span className="text-[10px] text-text-muted">{card.overallArc.slice(0, 40)}{card.overallArc.length > 40 ? '...' : ''}</span>
@@ -224,19 +234,18 @@ export default function EmotionBeatCard({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Heart className="w-4 h-4 text-pink-400" />
-            <span className="font-semibold text-sm text-text-primary">编辑情感节拍</span>
+            <span className="font-semibold text-sm text-text-primary">{editorUiTextV1(getLang(), 'EmotionBeatCard_57c44344')}</span>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => setEditing(false)} className="text-xs text-text-muted hover:text-text-primary">取消</button>
+            <button onClick={() => setEditing(false)} className="text-xs text-text-muted hover:text-text-primary">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_2cd0f3be')}</button>
             <button onClick={handleSaveEdit}
               className="flex items-center gap-1 px-2 py-1 text-xs bg-accent text-white rounded hover:bg-accent-hover">
-              <Save className="w-3 h-3" /> 保存
-            </button>
+              <Save className="w-3 h-3" /> {editorUiTextV1(getLang(), 'ChapterEditorHeader_a3030bf8')}</button>
           </div>
         </div>
 
         <CInput value={editArc} onChange={e => setEditArc(e.target.value)}
-          placeholder="整章情感概述..."
+          placeholder={editorUiTextV1(getLang(), 'EmotionBeatCard_db6c76bf')}
           className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-xs text-text-primary" />
 
         {editBeats.map((beat, idx) => (
@@ -244,26 +253,25 @@ export default function EmotionBeatCard({
             <div className="flex items-center gap-2">
               <span className="text-xs text-text-muted w-6 text-right">{idx + 1}.</span>
               <CInput value={beat.label} onChange={e => updateBeat(idx, 'label', e.target.value)}
-                placeholder="节拍名" className="flex-1 px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary font-medium" />
+                placeholder={editorUiTextV1(getLang(), 'EmotionBeatCard_f3efa873')} className="flex-1 px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary font-medium" />
               <CInput value={beat.emotionTone} onChange={e => updateBeat(idx, 'emotionTone', e.target.value)}
-                placeholder="情感基调" className="w-24 px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary" />
+                placeholder={editorUiTextV1(getLang(), 'EmotionBeatCard_ad577e26')} className="w-24 px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary" />
               <button onClick={() => removeBeat(idx)} className="p-0.5 text-text-muted hover:text-error">
                 <X className="w-3 h-3" />
               </button>
             </div>
             <div className="ml-8 grid grid-cols-1 gap-1.5">
               <CInput value={beat.sceneGoal} onChange={e => updateBeat(idx, 'sceneGoal', e.target.value)}
-                placeholder="场景目标" className="px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary" />
+                placeholder={editorUiTextV1(getLang(), 'EmotionBeatCard_f3328393')} className="px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary" />
               <CInput value={beat.readerFeeling} onChange={e => updateBeat(idx, 'readerFeeling', e.target.value)}
-                placeholder="期望读者感受" className="px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary" />
+                placeholder={editorUiTextV1(getLang(), 'EmotionBeatCard_1a9ac800')} className="px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary" />
               <CInput value={beat.characterGrowth} onChange={e => updateBeat(idx, 'characterGrowth', e.target.value)}
-                placeholder="角色变化/成长" className="px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary" />
+                placeholder={editorUiTextV1(getLang(), 'EmotionBeatCard_8cf48604')} className="px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary" />
             </div>
           </div>
         ))}
         <button onClick={addBeat} className="text-xs text-accent hover:text-accent-hover">
-          <Plus className="w-3 h-3 inline mr-1" />添加节拍
-        </button>
+          <Plus className="w-3 h-3 inline mr-1" />{editorUiTextV1(getLang(), 'EmotionBeatCard_75cf1c58')}</button>
       </div>
     )
   }
@@ -274,21 +282,21 @@ export default function EmotionBeatCard({
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Heart className="w-4 h-4 text-pink-400" />
-          <span className="font-semibold text-sm text-text-primary">情感节拍</span>
-          {card && <span className="text-[10px] text-text-muted">（{card.beats.length}拍 · {card.source === 'ai' ? 'AI生成' : '手动'}）</span>}
+          <span className="font-semibold text-sm text-text-primary">{editorUiTextV1(getLang(), 'EmotionBeatCard_0c132d3d')}</span>
+          {card && <span className="text-[10px] text-text-muted">（{card.beats.length}{editorUiTextV1(getLang(), 'EmotionBeatCard_6a24c9d7')}{card.source === 'ai' ? editorUiTextV1(getLang(), 'EmotionBeatCard_a5b9216a') : editorUiTextV1(getLang(), 'EmotionBeatCard_962f41ef')}）</span>}
         </div>
         <div className="flex items-center gap-1.5">
           <button onClick={handleGenerate} disabled={generating || candidateRunId != null}
-            title="重新生成"
+            title={editorUiTextV1(getLang(), 'EmotionBeatCard_3221a042')}
             className="p-1 text-text-muted hover:text-accent transition-colors disabled:opacity-50">
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
-          <button onClick={handleStartEdit} title="编辑"
+          <button onClick={handleStartEdit} title={editorUiTextV1(getLang(), 'EmotionBeatCard_05183656')}
             className="p-1 text-text-muted hover:text-accent transition-colors">
             <Edit3 className="w-3.5 h-3.5" />
           </button>
           {card?.id && (
-            <button onClick={handleDelete} title="删除"
+            <button onClick={handleDelete} title={editorUiTextV1(getLang(), 'EmotionBeatCard_2f9daa82')}
               className="p-1 text-text-muted hover:text-error transition-colors">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -306,15 +314,15 @@ export default function EmotionBeatCard({
         <div className="mb-3 rounded-lg border border-pink-500/30 bg-pink-500/5 p-3">
           <div className="mb-2 flex items-center justify-between gap-3">
             <div>
-              <div className="text-xs font-semibold text-pink-300">AI 候选 · 尚未写入正式节拍卡</div>
+              <div className="text-xs font-semibold text-pink-300">{editorUiTextV1(getLang(), 'EmotionBeatCard_595c935b')}</div>
               <p className="mt-1 text-xs text-text-secondary">{candidate.overallArc}</p>
             </div>
             <div className="flex shrink-0 gap-2">
               <button disabled={candidateAction != null} onClick={() => { void handleRejectCandidate() }} className="px-2 py-1 text-xs text-text-muted hover:text-text-primary disabled:opacity-50">
-                {candidateAction === 'reject' ? '拒绝中…' : '拒绝'}
+                {candidateAction === 'reject' ? editorUiTextV1(getLang(), 'EmotionBeatCard_c7b1c2c1') : editorUiTextV1(getLang(), 'EmotionBeatCard_136de7a8')}
               </button>
               <button disabled={candidateAction != null} onClick={() => { void handleAcceptCandidate() }} className="rounded bg-accent px-2 py-1 text-xs text-white hover:bg-accent-hover disabled:opacity-50">
-                {candidateAction === 'accept' ? '写入中…' : '确认写入'}
+                {candidateAction === 'accept' ? editorUiTextV1(getLang(), 'ChapterEditor_a5969ce3') : editorUiTextV1(getLang(), 'EmotionBeatCard_545ef9fb')}
               </button>
             </div>
           </div>
@@ -361,8 +369,7 @@ export default function EmotionBeatCard({
 
       {generating && (
         <p className="text-xs text-text-muted mt-2 animate-pulse">
-          <Sparkles className="w-3 h-3 inline mr-1" />正在生成情感节拍...
-        </p>
+          <Sparkles className="w-3 h-3 inline mr-1" />{editorUiTextV1(getLang(), 'EmotionBeatCard_b9f1b88b')}</p>
       )}
     </div>
   )

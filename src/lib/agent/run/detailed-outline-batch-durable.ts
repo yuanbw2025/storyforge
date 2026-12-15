@@ -1,3 +1,6 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import type { LangCode } from '../../../i18n/catalog'
+import { detailGenerationTranslatorV1 } from '../../../i18n/detail-generation-source'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type { AgentConversation, AgentEvent, ChatMessage, WorkspaceScope } from '../../types'
@@ -154,17 +157,18 @@ export async function hashDetailedOutlineBatchCandidateV1(
 }
 
 export function buildDetailedOutlineBatchRunContractV1(input: {
+  instructionLocale?: LangCode
   projectId: number
   worldGroupId: number | null
   outlineNodeIds: number[]
   formalEntry?: AgentRunFormalAIEntryBindingV1
 }) {
   const ids = [...new Set(input.outlineNodeIds)]
-  if (!ids.length) throw new Error('批量细纲任务至少需要一个章节。')
+  if (!ids.length) throw new SfProjectCopyError("/source_982db05c5ec9abd845c4fd7c", '批量细纲任务至少需要一个章节。')
   const skill = getAgentSkillV1('outline.details', 'outline')
   return {
     version: 1 as const,
-    objective: `批量生成 ${ids.length} 个章节的细纲候选，并逐章等待作者确认`,
+    objective: detailGenerationTranslatorV1(input.instructionLocale ?? 'zh-CN')('objectiveBatch', { count: String(ids.length) }),
     workflowKind: 'long-running-resumable' as const,
     scope: {
       projectId: input.projectId,
@@ -183,6 +187,7 @@ export function buildDetailedOutlineBatchRunContractV1(input: {
     executionBindings: ids.map(outlineNodeId => ({
       stepId: detailedOutlineBatchStepIdV1(outlineNodeId),
       ...createAgentSkillExecutionBindingV1(skill),
+      ...(input.instructionLocale ? { instructionLocale: input.instructionLocale } : {}),
       ...(input.formalEntry ? { formalEntry: input.formalEntry } : {}),
     })),
     budget: {
@@ -220,6 +225,7 @@ export function buildDetailedOutlineBatchRunContractV1(input: {
 
 /** Formal batch DETAIL-1 contract freezes the same V2 Skill/Gateway snapshot per chapter step. */
 export async function buildDetailedOutlineBatchRunContractV3(input: {
+  instructionLocale?: LangCode
   projectId: number
   worldGroupId: number | null
   outlineNodeIds: number[]
@@ -248,12 +254,14 @@ export async function buildDetailedOutlineBatchRunContractV3(input: {
     executionBindings: ids.map(outlineNodeId => ({
       stepId: detailedOutlineBatchStepIdV1(outlineNodeId),
       ...binding,
+      ...(input.instructionLocale ? { instructionLocale: input.instructionLocale } : {}),
       formalEntry: input.formalEntry,
     })),
   }
 }
 
 export async function createDetailedOutlineBatchDurableRunV1(input: {
+  instructionLocale?: LangCode
   scope: WorkspaceScope
   worldGroupId: number | null
   outlineNodeIds: number[]
@@ -266,7 +274,7 @@ export async function createDetailedOutlineBatchDurableRunV1(input: {
     projectId: input.scope.projectId,
     worldGroupId: input.worldGroupId,
     purpose: DETAILED_OUTLINE_BATCH_GENERATION_CONVERSATION_PURPOSE_V1,
-    title: '批量细纲生成记录',
+    title: detailGenerationTranslatorV1(input.instructionLocale ?? 'zh-CN')('batchConversation'),
     scope: input.scope,
     assertCommitAuthority: input.authority?.assertCommitAuthority,
   })
@@ -288,6 +296,7 @@ export async function createDetailedOutlineBatchDurableRunV1(input: {
       },
     } }),
     contract: await buildDetailedOutlineBatchRunContractV3({
+      ...(input.instructionLocale ? { instructionLocale: input.instructionLocale } : {}),
       projectId: input.scope.projectId,
       worldGroupId: input.worldGroupId,
       outlineNodeIds: input.outlineNodeIds,
@@ -303,13 +312,13 @@ function assertDetailedOutlineBatchExecutionBindingV1(
   if (!snapshot.contract.executionBindings) return
   const stepId = detailedOutlineBatchStepIdV1(outlineNodeId)
   const binding = snapshot.contract.executionBindings.find(item => item.stepId === stepId)
-  if (!binding) throw new Error(`批量细纲 RunContract 缺少 ${stepId} 执行绑定。`)
-  const { stepId: _stepId, formalEntry: _formalEntry, ...skillBinding } = binding
+  if (!binding) throw ((sfErrorP02) => new SfProjectCopyError("/source_dc7690a75e343efb62a08e34", `批量细纲 RunContract 缺少 ${sfErrorP02} 执行绑定。`, {p0: sfErrorP02}))(`${(stepId)}`)
+  const { stepId: _stepId, formalEntry: _formalEntry, instructionLocale: _instructionLocale, ...skillBinding } = binding
   if (skillBinding.version === 2) {
     if (skillBinding.skillId !== 'outline.details'
       || !skillBinding.contextSourceKeys.includes('ragSelection')
       || !skillBinding.writeTargets.some(target => target.table === 'detailedOutlines')) {
-      throw new Error('批量细纲 V2 Skill 执行绑定与 required Gateway/写目标不匹配。')
+      throw new SfProjectCopyError("/source_bb33eb31cc34e71553d95ff4", '批量细纲 V2 Skill 执行绑定与 required Gateway/写目标不匹配。')
     }
     return
   }
@@ -344,7 +353,7 @@ export async function beginDetailedOutlineBatchStepV1(input: {
   const stepId = detailedOutlineBatchStepIdV1(input.binding.outlineNodeId)
   if (input.contextManifest.runId !== input.snapshot.run.id
     || input.contextManifest.stepId !== stepId) {
-    throw new Error('批量细纲 Context Manifest 与 durable run 不匹配。')
+    throw new SfProjectCopyError("/source_fe8f9a2d26b1793c689df4d7", '批量细纲 Context Manifest 与 durable run 不匹配。')
   }
   let next = await append(input.scope, input.snapshot, 'step.scheduled', { stepId })
   next = await append(input.scope, next, 'step.started', { stepId, attempt: 1 })
@@ -383,20 +392,20 @@ export async function beginDetailedOutlineBatchGatewayStepV1(input: {
   const frozenSkillBinding = input.snapshot.contract.executionBindings
     ?.find(item => item.stepId === detailedOutlineBatchStepIdV1(input.outlineNodeId))
   if (frozenSkillBinding?.version === 2) {
-    const { stepId: _stepId, formalEntry: _formalEntry, ...skillBinding } = frozenSkillBinding
+    const { stepId: _stepId, formalEntry: _formalEntry, instructionLocale: _instructionLocale, ...skillBinding } = frozenSkillBinding
     await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, '批量细纲 required Gateway binding')
   }
   const execution = detailedOutlineGatewayExecutionFromAssemblyV1(input.assembled)
-  if (!execution) throw new Error('正式批量细纲缺少 required Context Gateway 执行结果。')
+  if (!execution) throw new SfProjectCopyError("/source_3926100a486eb9ec2a390562", '正式批量细纲缺少 required Context Gateway 执行结果。')
   const stepId = detailedOutlineBatchStepIdV1(input.outlineNodeId)
   const formalEntry = input.snapshot.contract.executionBindings
     ?.find(item => item.stepId === stepId)?.formalEntry
-  if (!formalEntry) throw new Error('批量细纲 RunContract 缺少 FormalAIEntry snapshot。')
+  if (!formalEntry) throw new SfProjectCopyError("/source_9743154b8062539f97badc1c", '批量细纲 RunContract 缺少 FormalAIEntry snapshot。')
   const entry = await assertFormalAIEntrySnapshotIntegrityV1(formalEntry)
   if (entry.entryId !== DETAILED_OUTLINE_BATCH_FORMAL_ENTRY_ID_V1
     || entry.skillId !== 'outline.details' || !entry.adoptAllowed
     || !entry.adoptionTargets.includes('detailedOutlines')) {
-    throw new Error('批量细纲 FormalAIEntry 与 Skill/采纳目标不匹配。')
+    throw new SfProjectCopyError("/source_c6a5f1408b9c16b63adfff67", '批量细纲 FormalAIEntry 与 Skill/采纳目标不匹配。')
   }
   const manifestV1 = await detailedOutlineBatchManifestV1({
     runId: input.snapshot.run.id,
@@ -468,7 +477,7 @@ export async function recordDetailedOutlineBatchModelOutputV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   const stepId = detailedOutlineBatchStepIdV1(input.outlineNodeId)
   const step = input.snapshot.projection.steps[stepId]
-  if (!step || step.status !== 'running') throw new Error('批量细纲步骤不在模型响应状态。')
+  if (!step || step.status !== 'running') throw new SfProjectCopyError("/source_f2b77451c5cbc12c143c585f", '批量细纲步骤不在模型响应状态。')
   return append(input.scope, input.snapshot, 'model.responded', {
     stepId,
     attempt: step.attempt,
@@ -545,11 +554,11 @@ export async function persistDetailedOutlineBatchCandidateV1(input: {
     || input.candidate.workspaceScope.projectId !== input.scope.projectId
     || input.candidate.workspaceScope.worldId !== input.scope.worldId
     || input.candidate.workspaceScope.workId !== input.scope.workId) {
-    throw new Error('批量细纲候选 WorkspaceScope 不匹配。')
+    throw new SfProjectCopyError("/source_57a57bf31d969f52d98bfac3", '批量细纲候选 WorkspaceScope 不匹配。')
   }
   const outline = await db.outlineNodes.get(input.candidate.outlineNodeId)
   if (!outline || !await assertRecordInScope(input.scope, 'outlineNodes', outline, { owner: 'work' })) {
-    throw new Error('批量细纲候选的大纲节点不存在或越界。')
+    throw new SfProjectCopyError("/source_ab60ebf6a27709b935ed05c8", '批量细纲候选的大纲节点不存在或越界。')
   }
   const conversation = await getOrCreateAgentConversation({
     projectId: input.scope.projectId,
@@ -558,7 +567,7 @@ export async function persistDetailedOutlineBatchCandidateV1(input: {
     title: '批量细纲生成记录',
     scope: input.scope,
   })
-  if (conversation.id == null) throw new Error('批量细纲候选对话缺少持久化 ID。')
+  if (conversation.id == null) throw new SfProjectCopyError("/source_11ecdbfe4be560c80d4243cd", '批量细纲候选对话缺少持久化 ID。')
   const event = await appendAgentEvent({
     projectId: input.scope.projectId,
     conversationId: conversation.id,
@@ -602,10 +611,10 @@ export async function recordDetailedOutlineBatchCandidateV1(input: {
     || !step
     || step.status !== 'running'
     || step.attempt !== input.candidate.durable.attempt) {
-    throw new Error('批量细纲候选 durable evidence 不匹配。')
+    throw new SfProjectCopyError("/source_08eb4a5cf58bcdac223e6346", '批量细纲候选 durable evidence 不匹配。')
   }
   if (await hashDetailedOutlineBatchCandidateV1(input.candidate) !== input.candidate.durable.candidateHash) {
-    throw new Error('批量细纲候选 hash 不匹配。')
+    throw new SfProjectCopyError("/source_e93e10fc586702542a84010d", '批量细纲候选 hash 不匹配。')
   }
   const responded = input.snapshot.events.some(event => (
     event.type === 'model.responded'
@@ -769,7 +778,7 @@ export async function rejectDetailedOutlineBatchCandidateV1(input: {
   if (input.proof && snapshot.projection.lastSequence !== input.proof.expectedLastSequence) throw new Error('批量细纲运行已推进，请重新核对。')
   const step = snapshot.projection.steps[input.candidate.stepId]
   if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash) {
-    throw new Error('批量细纲候选当前不等待作者确认。')
+    throw new SfProjectCopyError("/source_0734e7801e7720e93fa17204", '批量细纲候选当前不等待作者确认。')
   }
   await input.proof?.assertCommitAuthority()
   snapshot = await resumeBatchCandidateDecision(input.scope, snapshot)
@@ -812,13 +821,13 @@ export async function commitDetailedOutlineBatchCandidateV1(input: {
   if (input.output !== input.candidate.output
     || await hashCanonicalValue(input.output) !== input.candidate.outputHash
     || await hashDetailedOutlineBatchCandidateV1(input.candidate) !== input.candidate.durable.candidateHash) {
-    throw new Error('批量细纲候选已变化或 hash 校验失败。')
+    throw new SfProjectCopyError("/source_62bb595068b975ebbb9ec464", '批量细纲候选已变化或 hash 校验失败。')
   }
   const beforeDecision = await readAgentRunV1(input.scope, input.runId)
   if (input.proof && beforeDecision.projection.lastSequence !== input.proof.expectedLastSequence) throw new Error('批量细纲运行已推进，请重新核对。')
   const pendingStep = beforeDecision.projection.steps[input.candidate.stepId]
   if (!pendingStep || pendingStep.status !== 'awaiting_confirmation' || pendingStep.candidateHash !== input.candidate.durable.candidateHash) {
-    throw new Error('批量细纲候选不在等待作者确认状态。')
+    throw new SfProjectCopyError("/source_7680c39f29c63f705cb63a51", '批量细纲候选不在等待作者确认状态。')
   }
   await input.proof?.assertCommitAuthority()
   await resumeBatchCandidateDecision(input.scope, beforeDecision)
@@ -832,7 +841,7 @@ export async function commitDetailedOutlineBatchCandidateV1(input: {
         reason: 'source_changed',
       })
     }
-    throw new Error('章节大纲已变化，批量细纲候选已过期。')
+    throw new SfProjectCopyError("/source_c9e01fdff51c73222388764d", '章节大纲已变化，批量细纲候选已过期。')
   }
   if (input.candidate.gatewayEvidenceVersion === 3) {
     await assertContextGatewayCandidateAdoptableV1({
@@ -850,7 +859,7 @@ export async function commitDetailedOutlineBatchCandidateV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const step = snapshot.projection.steps[input.candidate.stepId]
   if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash) {
-    throw new Error('批量细纲候选不在等待作者确认状态。')
+    throw new SfProjectCopyError("/source_7680c39f29c63f705cb63a51", '批量细纲候选不在等待作者确认状态。')
   }
   if (input.proof) {
     const { scope, candidate, proof } = input
@@ -896,9 +905,9 @@ export async function commitDetailedOutlineBatchCandidateV1(input: {
   try {
     await input.adopt()
     const postState = await input.postState()
-    if (postState == null) throw new Error('批量细纲采纳后正式数据不存在。')
+    if (postState == null) throw new SfProjectCopyError("/source_16b440fea9e466c41702f012", '批量细纲采纳后正式数据不存在。')
     if (input.postStateMatches && !input.postStateMatches(postState)) {
-      throw new Error('批量细纲采纳后的正式数据与作者确认候选不一致。')
+      throw new SfProjectCopyError("/source_84b30594c280e31bbb328ff8", '批量细纲采纳后的正式数据与作者确认候选不一致。')
     }
     const postStateHash = await hashCanonicalValue(postState)
     snapshot = await append(input.scope, snapshot, 'adoption.committed', {
@@ -930,13 +939,13 @@ export async function verifyDetailedOutlineBatchRunV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const expectedIds = snapshot.contract.scope.outlineNodeIds ?? []
   if (expectedIds.some(id => snapshot.projection.steps[detailedOutlineBatchStepIdV1(id)]?.status !== 'succeeded')) {
-    throw new Error('批量细纲任务仍有未完成章节，不能终态验证。')
+    throw new SfProjectCopyError("/source_745c9e4badf70fd7f2264b59", '批量细纲任务仍有未完成章节，不能终态验证。')
   }
   const candidateByOutline = new Map(input.candidates.map(candidate => [candidate.outlineNodeId, candidate]))
   if (input.candidates.length !== expectedIds.length
     || candidateByOutline.size !== expectedIds.length
     || input.postStates.length !== expectedIds.length) {
-    throw new Error('批量细纲任务缺少候选或正式后状态证据。')
+    throw new SfProjectCopyError("/source_59ad220f619c8f3fca7dcfc5", '批量细纲任务缺少候选或正式后状态证据。')
   }
   for (const outlineNodeId of expectedIds) {
     const candidate = candidateByOutline.get(outlineNodeId)
@@ -944,7 +953,7 @@ export async function verifyDetailedOutlineBatchRunV1(input: {
       || candidate.runId !== input.runId
       || candidate.stepId !== detailedOutlineBatchStepIdV1(outlineNodeId)
       || await hashDetailedOutlineBatchCandidateV1(candidate) !== candidate.durable.candidateHash) {
-      throw new Error(`批量细纲章节 ${outlineNodeId} 的候选证据无效。`)
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_15aec33e022deddff1d40b33", `批量细纲章节 ${sfErrorP0} 的候选证据无效。`, {p0: sfErrorP0}))(`${(outlineNodeId)}`)
     }
   }
   snapshot = await append(input.scope, snapshot, 'verification.started', {
@@ -954,7 +963,7 @@ export async function verifyDetailedOutlineBatchRunV1(input: {
   const adoptionEventIds = runEvents
     .filter(event => event.type === 'adoption.committed' && event.id != null)
     .map(event => event.id!)
-  if (adoptionEventIds.length !== expectedIds.length) throw new Error('批量细纲缺少逐章采纳事件证据。')
+  if (adoptionEventIds.length !== expectedIds.length) throw new SfProjectCopyError("/source_e372d71c8450bba88eba5e6e", '批量细纲缺少逐章采纳事件证据。')
   const postStateHash = await hashCanonicalValue(input.postStates)
   const receipt = await createVerificationReceiptV1({
     version: 1,

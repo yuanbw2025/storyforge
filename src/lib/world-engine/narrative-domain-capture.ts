@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { PROJECT_TABLES } from '../registry/project-tables'
@@ -36,7 +37,7 @@ function isWorldOwned(rows: ReadonlyMap<string, NarrativeDomainRowV1[]>, table: 
   if (locator.kind === 'exclusive-fields') return row[locator.worldField] != null && row[locator.workField] == null
   if (locator.kind !== 'parent') return false
   const key = `${table}:${row.id}`
-  if (visited.has(key)) narrativeFail('owner-cycle', '来源 owner 存在循环')
+  if (visited.has(key)) narrativeFail('owner-cycle', new SfForwardedCopy("/source_3b164adbb28487570476d674",'来源 owner 存在循环'))
   visited.add(key)
   const parent = rows.get(locator.table)?.find(item => item.id === row[locator.field])
   return !!parent && isWorldOwned(rows, locator.table, parent, registry, visited)
@@ -53,7 +54,7 @@ export async function captureNarrativeDomainInTransactionV1(input: {
   const world = (await db.worlds.get(scope.worldId))!, work = (await db.works.get(scope.workId))!
   if (owner.kind === 'work' ? owner.workCode !== work.code
     : owner.worldCode !== world.code || (owner.sourceWorkCode !== null && owner.sourceWorkCode !== work.code)) {
-    narrativeFail('owner', '领域投影 owner/来源作品与当前作用域不一致')
+    narrativeFail('owner', new SfForwardedCopy("/source_203c6088cd680fc4d8ee45eb",'领域投影 owner/来源作品与当前作用域不一致'))
   }
   const specs = PROJECT_TABLES.filter(spec => spec.worldSemantic)
   const captures = await Dexie.Promise.all(specs.map(spec => spec.table.where('projectId').equals(scope.projectId).toArray()
@@ -99,11 +100,11 @@ export function resolveNarrativeDomainGroupV1(capture: NarrativeDomainCaptureV1,
   if (spec.resourceIdentity?.narrativeEntityType === 'world-group') return row
   const field = spec.homeWorldScoped ? 'homeWorldGroupId' : spec.worldScoped ? 'worldGroupId' : null
   if ((row.worldGroupId != null && field !== 'worldGroupId') || (row.homeWorldGroupId != null && field !== 'homeWorldGroupId')) {
-    narrativeFail('domain-field', `${table} 子世界字段未由注册表声明`)
+    narrativeFail('domain-field', ((sfForwardedP0) => new SfForwardedCopy("/source_a671eb1d0d06bc71ecd9ec53",`${sfForwardedP0} 子世界字段未由注册表声明`,{p0:sfForwardedP0}))(sfForwardedParameter(table)))
   }
   if (!field || row[field] == null) return null
   const group = capture.rows.get('worldGroups')?.find(item => item.id === row[field])
-  if (!group || typeof group.ragDocumentId !== 'string') narrativeFail('source-uid', '所属子世界缺少同作用域稳定身份')
+  if (!group || typeof group.ragDocumentId !== 'string') narrativeFail('source-uid', new SfForwardedCopy("/source_bb2c7f90d59854d12cd0a2d4",'所属子世界缺少同作用域稳定身份'))
   return group
 }
 
@@ -112,7 +113,7 @@ export function resolveNarrativeDomainGroupV1(capture: NarrativeDomainCaptureV1,
  * candidate confidence cannot invalidate or grant semantic authority. */
 export async function hashNarrativeDomainSourceV1(capture: NarrativeDomainCaptureV1, table: string, row: NarrativeDomainRowV1): Promise<string> {
   const spec = narrativeDomainTableV1(capture.registry, table), projector = spec.worldSemantic?.projector
-  if (!projector || !spec.resourceIdentity) narrativeFail('projector', `${table} 未登记叙事投影`)
+  if (!projector || !spec.resourceIdentity) narrativeFail('projector', ((sfForwardedP02) => new SfForwardedCopy("/source_92eac63a520389949cf223bb",`${sfForwardedP02} 未登记叙事投影`,{p0:sfForwardedP02}))(sfForwardedParameter(table)))
   const business: Record<string, unknown> = {}
   for (const field of projector.sourceFields) {
     const foreignKey = spec.exportRemap?.find(remap => remap.field === field)
@@ -126,13 +127,13 @@ export async function hashNarrativeDomainSourceV1(capture: NarrativeDomainCaptur
       if (targetSpec.resourceIdentity) business[field] = { sourceUid: target?.[targetSpec.resourceIdentity.field] ?? null }
       // Structural chapters/outline coordinates also have resource identity.
       // Never introduce a numeric fallback into a portable revision.
-      else narrativeFail('source-uid', `${table}.${field} 目标没有稳定资源身份`)
+      else narrativeFail('source-uid', ((sfForwardedP03,sfForwardedP1) => new SfForwardedCopy("/source_e64a5facc720682c59e120a1",`${sfForwardedP03}.${sfForwardedP1} 目标没有稳定资源身份`,{p0:sfForwardedP03,p1:sfForwardedP1}))(sfForwardedParameter(table),sfForwardedParameter(field)))
     } else business[field] = row[field]
   }
   const annotations: Record<string, unknown> = {}
   for (const field of NARRATIVE_DOMAIN_FIELDS_V1) {
     if (row[field] === undefined) continue
-    if (!projector.annotationFields.includes(field)) narrativeFail('domain-field', `${table}.${field} 未登记`)
+    if (!projector.annotationFields.includes(field)) narrativeFail('domain-field', ((sfForwardedP04,sfForwardedP12) => new SfForwardedCopy("/source_4be07d44b4bf1839f347b81c",`${sfForwardedP04}.${sfForwardedP12} 未登记`,{p0:sfForwardedP04,p1:sfForwardedP12}))(sfForwardedParameter(table),sfForwardedParameter(field)))
     if (field === 'narrativeAuthorityV1') {
       parseNarrativeDomainFieldV1(field, row[field])
       continue

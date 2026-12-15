@@ -1,3 +1,8 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { attachTtrpgFactDeskPresentation, ttrpgFactPredicateCopy, ttrpgFactScalarCopy, ttrpgFactReferenceCopy } from '../../i18n/ttrpg-fact-copy'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Current human-GM adapter. Reading never sends, starts a window, confirms facts or repairs a receipt. */
 import { loadTtrpgOpenFactDeskOwnerV1, type TtrpgOpenFactDeskInputV1 } from './open-fact-desk'
@@ -72,7 +77,7 @@ async function sources(loaded: Loaded, purpose: Purpose, name: (key: string) => 
       try { policy = await createTtrpgOpenNormalizationRuntimeReferencePolicyV1({ content, runtime, runtimeSourceHash: loaded.source.runtimeSourceHash, reviewSourceRef: review.sourceRef, consumerRef }) }
       catch { unavailableSources++; continue }
       const oracle = origin?.oracleReceipts?.find(row => stable(row.sourceRef) === stable(review.oracleSourceRef))
-      if (!oracle) throw new Error('原已接受解释缺少实际咨询，不能列为模型归一来源。')
+      if (!oracle) throw new SfProjectCopyError("/source_e6e095459e9fd80e7d23d7a3", '原已接受解释缺少实际咨询，不能列为模型归一来源。')
       catalog.push({ oracleSourceRef: oracle.sourceRef, question: oracle.resolution.outcome.question, audience: oracle.audience,
         snapshotHash: policy.oraclePolicy.references.snapshotHash, recipients: policy.recipientActorKeys.map(name),
         entities: policy.oraclePolicy.references.references.map(row => ({ name: name(row.entityRef), kind: row.kind, audience: row.audience, recipients: row.recipientActorKeys.map(name) })),
@@ -128,20 +133,27 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
   }
   let modelIdentity: { provider: string; model: string } | null = null
   if (read && call) {
-    const rendered = p.object(p.json(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'rendered-request', contentHash: call.requestHash })), 'original Oracle request')
-    const model = p.record(rendered.modelIdentity, ['provider', 'model'], 'original Oracle model')
-    modelIdentity = { provider: p.text(model.provider, 'original provider', 64), model: p.text(model.model, 'original model', 200) }
+    const rendered = p.object(p.json(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'rendered-request', contentHash: call.requestHash })), new SfForwardedCopy2("/source_1e429a69a5d7ca6c26af76b7",'original Oracle request'))
+    const model = p.record(rendered.modelIdentity, ['provider', 'model'], new SfForwardedCopy2("/source_9d8cf4dbf203002ca2f0917a",'original Oracle model'))
+    modelIdentity = { provider: p.text(model.provider, new SfForwardedCopy2("/source_fae72055530860e7fe031190",'original provider'), 64), model: p.text(model.model, new SfForwardedCopy2("/source_ceb82430d67f8111a77c14d9",'original model'), 200) }
   }
   let unavailable = ''
+  let unavailableCopy: Error | ProjectCopyText | null = null
   try {
-    if (!content.campaign.runtimePolicy.enabled) throw new Error('冻结作品尚未启用模型咨询。')
+    if (!content.campaign.runtimePolicy.enabled) throw new SfProjectCopyError("/source_66f9303b9591c9ae984d2702", '冻结作品尚未启用模型咨询。')
     assertTtrpgOpenOracleRuntimeEpochAuthorityV1(runtime, input.viewerKey)
     if (purpose === 'oracle') assertTtrpgOpenOracleInterpretationSlotV1(runtime, run.worldTime.worldTurn)
     else assertTtrpgOpenSupportSlotV1(runtime, run.worldTime.worldTurn)
-    if (epoch) throw new Error('请先处理并结束原咨询、行动或拟定窗口。')
-  } catch (error) { unavailable = error instanceof Error ? error.message : '当前不能发起模型事实咨询。' }
+    if (epoch) throw new SfProjectCopyError("/source_1745206be5a7375481b0d64d", '请先处理并结束原咨询、行动或拟定窗口。')
+  } catch (error) {
+    unavailable = error instanceof Error ? error.message : '当前不能发起模型事实咨询。'
+    unavailableCopy = error instanceof Error ? error : new ProjectCopyText("/source_2993c39f67dd3b5ef2a4eb8f",'当前不能发起模型事实咨询。')
+  }
   const { catalog, unavailableSources } = unavailable ? { catalog: [] as CatalogRow[], unavailableSources: 0 } : await sources(loaded, purpose, name)
-  if (!catalog.length && !unavailable) unavailable = purpose === 'oracle' ? '原咨询没有符合本次范围的已创建对象；可先使用人工事实面板。' : '没有可在当前准确范围内整理的已接受实例解释；原决定保持。'
+  if (!catalog.length && !unavailable) {
+    unavailableCopy = purpose === 'oracle' ? new ProjectCopyText("/source_ccf64f1677a660fdc0c335b4",'原咨询没有符合本次范围的已创建对象；可先使用人工事实面板。') : new ProjectCopyText("/source_3687750c7ce9e551549c76ac",'没有可在当前准确范围内整理的已接受实例解释；原决定保持。')
+    unavailable = unavailableCopy.original
+  }
   const budget = epoch ? ttrpgOpenCallBudgetV1(epoch, run.coordination.calls) : null
   const originalCalls = epoch && run.coordination.calls.filter(row => row.authorizationEpochKey === epoch.epochKey)
   const reviewedTerminal = Boolean(committed && snapshot && (review?.interpretationDecision === 'reject' ? snapshot.projection.state === 'failed' : snapshot.projection.state === 'completed'))
@@ -151,15 +163,21 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
     const entry = run.factLedger?.entries.find(row => row.fact.factKey === key), frozen = content.campaign.frozenWorldPredicateIndex.entries.find(row => row.factKey === key)
     return entry?.fact.detail ?? (frozen ? name(frozen.subjectRef) + ' · ' + TTRPG_FACT_PREDICATE_LABELS_V1[frozen.predicateKey] + '：' + ttrpgOpenFactScalarLabelV1(frozen.canonicalValue) : '原实际来源')
   }
+  const nameCopy = (key: string) => key === 'gm' ? new ProjectCopyText("/source_1561e3b8c8fd136785b0c1a3","主持") : loaded.state.entities[key]?.name ?? new ProjectCopyText("/source_3423fd54aebe768c61583c8e","原已授权对象")
+  const sourceCopy = (key: string) => {
+    const entry = run.factLedger?.entries.find(row => row.fact.factKey === key), frozen = content.campaign.frozenWorldPredicateIndex.entries.find(row => row.factKey === key)
+    return entry?.fact.detail ?? (frozen ? ttrpgFactReferenceCopy(nameCopy(frozen.subjectRef), frozen.predicateKey, frozen.canonicalValue) : new ProjectCopyText("/source_c160eef18c565bca6adab153",'原实际来源'))
+  }
+  const oracleQuestion = call ? (purpose === 'oracle' ? run : sourceRun(runtime, call.supportSlot!.sourceRef))?.oracleReceipts?.find(row => stable(row.sourceRef) === stable(scopeOf(call, purpose)!.oracleSourceRef))?.resolution.outcome.question : undefined
   await loaded.assertCurrent()
-  return { ...(purpose === 'normalization' ? { unavailableSources } : {}), sequence: loaded.state.lastSequence, catalog, canRequest: !unavailable && catalog.length > 0, unavailable,
+  const view = { ...(purpose === 'normalization' ? { unavailableSources } : {}), sequence: loaded.state.lastSequence, catalog, canRequest: !unavailable && catalog.length > 0, unavailable,
     maximumCostUsd: frozenTtrpgOpenEpochBudgetV1(content.campaign).maximumCostUsd,
     closeWindowEpochKey: closeWindow ? epoch.epochKey : null,
     requests: own.map(row => ({ requestKey: row.requestKey, status: row.status, audience: scopeOf(row, purpose)!.audience })),
     request: call ? { requestKey: call.requestKey, status: call.status, local: Boolean(read), modelIdentity, currentWindow, observed, committed, committedHash,
       ...(acceptedSource ? { source: { interpretation: acceptedSource.interpretation, discarded: discardedDecisions(acceptedSource),
         audience: acceptedSource.audience, recipients: call.supportSlot!.runtimeReferencePolicy!.recipientActorKeys.map(name) } } : {}),
-      oracle: (purpose === 'oracle' ? run : sourceRun(runtime, call.supportSlot!.sourceRef))?.oracleReceipts?.find(row => stable(row.sourceRef) === stable(scopeOf(call, purpose)!.oracleSourceRef))?.resolution.outcome.question ?? '原已保存咨询',
+      oracle: oracleQuestion ?? '原已保存咨询',
       canResume: Boolean(read && active && currentWindow && modelConsent && running && call.status === 'prepared'),
       canReview: Boolean(read && active && currentWindow && modelConsent && running && fresh && !committed && candidate?.facts !== null && candidate?.interpretation
         && ['ready', 'usable-with-warnings'].includes(candidate.artifact.status) && !budget?.pending && !budget?.blockedByUnknown),
@@ -174,15 +192,23 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
           supersedes: row.supersedes ? sourceLabel(row.supersedes) : null, supersedeReason: row.supersedeReason })) ?? null } : null,
       review: review ? { interpretationDecision: review.interpretationDecision, interpretationReason: review.interpretationReason, choices: review.choices,
         adoptedCount: review.adoptedFactKeys.length } : null } : null }
+  return attachTtrpgFactDeskPresentation(view, {
+    unavailable: unavailableCopy,
+    request: call ? {
+      oracle: oracleQuestion ?? new ProjectCopyText("/source_0b45b2ef8c7cf7a0a7470f2c",'原已保存咨询'),
+      facts: candidate?.facts?.map(row => ({ predicate: ttrpgFactPredicateCopy(row.predicateKey), value: ttrpgFactScalarCopy(row.canonicalValue),
+        sources: row.sourceFactRefs.map(sourceCopy), supersedes: row.supersedes ? sourceCopy(row.supersedes) : null })) ?? null,
+    } : null,
+  })
 }
 async function original(input: Input & { requestKey: string }, purpose: Purpose) {
   const page = await readModelDesk(input, purpose), request = page?.request
-  if (!request?.local || request.requestKey !== input.requestKey) throw new Error('原本地实例事实请求不存在；历史记录不恢复发送或确认权限。')
+  if (!request?.local || request.requestKey !== input.requestKey) throw new SfProjectCopyError("/source_e4d996a92c9cc87f8fb8d49f", '原本地实例事实请求不存在；历史记录不恢复发送或确认权限。')
   const loaded = await loadTtrpgOpenFactDeskOwnerV1(input)
-  if (!loaded) throw new Error('仅当前本人真人 GM 可以处理原实例事实请求。')
+  if (!loaded) throw new SfProjectCopyError("/source_a35ddd71cd79d8623d6d5832", '仅当前本人真人 GM 可以处理原实例事实请求。')
   const call = loaded.runtime.openRun!.coordination.calls.find(row => row.requestKey === input.requestKey)!
   const owner = await readTtrpgOpenOriginalLocalCallRunV1({ ...input, call })
-  if (!owner) throw new Error('原 Run 不存在，不创建替代请求。')
+  if (!owner) throw new SfProjectCopyError("/source_b1f9b4ea647202418bfc1033", '原 Run 不存在，不创建替代请求。')
   await loaded.assertCurrent()
   return { page: page!, request, call, read: { ...input, runId: owner.run.id! } }
 }
@@ -194,15 +220,15 @@ export async function requestTtrpgOpenOracleModelDeskV1(input: OracleRequest) { 
 export async function requestTtrpgOpenNormalizationModelDeskV1(input: NormalizationRequest) { return requestModelDesk({ ...input, purpose: 'normalization' }) }
 async function requestModelDesk(input: OracleRequest & { purpose: 'oracle' } | NormalizationRequest & { purpose: 'normalization' }) {
   const expected = input.purpose === 'oracle' ? 'request-this-oracle-instance-candidate' : 'request-this-normalization-instance-candidate'
-  if (input.decision !== expected || !/^[A-Za-z0-9._-]{1,96}$/.test(input.submissionKey)) throw new Error('请明确选择原咨询、对象范围和一次请求的预留上限。')
-  if (!input.aiConfig && !input.runAI) throw new Error('请先配置本次模型。')
+  if (input.decision !== expected || !/^[A-Za-z0-9._-]{1,96}$/.test(input.submissionKey)) throw new SfProjectCopyError("/source_82ff56ae57fdd7ee45454c73", '请明确选择原咨询、对象范围和一次请求的预留上限。')
+  if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_bfbc80bee9c22816c8712416", '请先配置本次模型。')
   const page = await readModelDesk(input, input.purpose)
   const selection = page?.catalog.find(row => row.snapshotHash === input.snapshotHash && (input.purpose === 'oracle'
     ? stable(row.oracleSourceRef) === stable(input.oracleSourceRef) : stable(row.reviewSourceRef) === stable(input.reviewSourceRef) && row.reviewHash === input.reviewHash))
-  const cost = p.number(input.maximumCostUsd, '本次实例事实预留上限', 0, 1000)
-  if (!page?.canRequest || page.sequence !== input.expectedSequence || !selection || cost > page.maximumCostUsd) throw new Error('原咨询、对象范围或进度已变化，请重新读取并确认。')
+  const cost = p.number(input.maximumCostUsd, new SfForwardedCopy2("/source_befd0d7afc849891cfadfcca",'本次实例事实预留上限'), 0, 1000)
+  if (!page?.canRequest || page.sequence !== input.expectedSequence || !selection || cost > page.maximumCostUsd) throw new SfProjectCopyError("/source_7e769b3af7a4e4546ed44634", '原咨询、对象范围或进度已变化，请重新读取并确认。')
   const loaded = await loadTtrpgOpenFactDeskOwnerV1(input)
-  if (!loaded || loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1('准备实例事实咨询期间进度已变化。')
+  if (!loaded || loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_77221627cbf180a917878510",'准备实例事实咨询期间进度已变化。'))
   const consumerRef = { sessionKey: loaded.runtime.sessionKey, sequence: loaded.state.lastSequence + 1 }
   const window = { sessionId: input.sessionId, commandId: input.purpose + '.model.desk.start.' + input.submissionKey, baseSequence: loaded.state.lastSequence,
     baseStateHash: loaded.stateHash, viewerKey: input.viewerKey, triggerKind: 'continue-host' as const }
@@ -232,16 +258,16 @@ export async function resumeTtrpgOpenOracleModelDeskV1(input: Input & Transport 
 export async function resumeTtrpgOpenNormalizationModelDeskV1(input: Input & Transport & { requestKey: string }) { return resumeModelDesk(input, 'normalization') }
 async function resumeModelDesk(input: Input & Transport & { requestKey: string }, purpose: Purpose) {
   const f = await original(input, purpose)
-  if (!f.request.canResume) throw new Error('原请求当前不能继续发送，请读取原状态与模型。')
+  if (!f.request.canResume) throw new SfProjectCopyError("/source_1377280d5c3a7bc9dd7c45fb", '原请求当前不能继续发送，请读取原状态与模型。')
   return (purpose === 'oracle' ? executeTtrpgOpenOracleRequestV1 : executeTtrpgOpenFactNormalizationRequestV1)({ ...input, ...f.read })
 }
 type ReviewInput = Input & { requestKey: string; candidateHash: string; interpretationDecision: 'accept' | 'reject'; interpretationReason: string | null; choices: TtrpgOpenOracleReviewChoiceV1[] }
 export async function reviewTtrpgOpenOracleModelDeskV1(input: ReviewInput & { decision: 'reviewed-this-original-oracle-candidate' }) { return reviewModelDesk(input, 'oracle') }
 export async function reviewTtrpgOpenNormalizationModelDeskV1(input: ReviewInput & { decision: 'reviewed-this-original-normalization-candidate' }) { return reviewModelDesk(input, 'normalization') }
 async function reviewModelDesk(input: ReviewInput & { decision: 'reviewed-this-original-oracle-candidate' | 'reviewed-this-original-normalization-candidate' }, purpose: Purpose) {
-  if (input.decision !== (purpose === 'oracle' ? 'reviewed-this-original-oracle-candidate' : 'reviewed-this-original-normalization-candidate')) throw new Error('请明确审阅原解释和每一项事实提案。')
+  if (input.decision !== (purpose === 'oracle' ? 'reviewed-this-original-oracle-candidate' : 'reviewed-this-original-normalization-candidate')) throw new SfProjectCopyError("/source_8ac8cb9952dcad6ea74bde13", '请明确审阅原解释和每一项事实提案。')
   const f = await original(input, purpose)
-  if (!f.request.canReview && !f.request.committed || (f.request.candidate?.candidateHash ?? f.request.committedHash) !== input.candidateHash) throw new Error('原候选已变化、不能确认或已不在本次窗口。')
+  if (!f.request.canReview && !f.request.committed || (f.request.candidate?.candidateHash ?? f.request.committedHash) !== input.candidateHash) throw new SfProjectCopyError("/source_a205163aa315290b458f3f59", '原候选已变化、不能确认或已不在本次窗口。')
   return reviewTtrpgOpenOracleCandidateV1({ ...input, ...f.read, ...await envelope(input.sessionId, purpose + '.model.desk.review') })
 }
 export async function repairTtrpgOpenOracleModelDeskV1(input: Input & { requestKey: string }) {
@@ -253,18 +279,18 @@ async function repairModelDesk(input: Input & { requestKey: string }, purpose: P
   if (f.request.canRepairReview) return reconcileTtrpgOpenOracleFactRunV1({ ...f.read, candidateHash: f.request.committedHash! })
   if (f.request.canRepairStop) return (purpose === 'oracle' ? reconcileTtrpgOpenStoppedOracleInstanceV1 : reconcileTtrpgOpenStoppedNormalizationInstanceV1)(f.read)
   if (f.request.canRepairResponse) return (purpose === 'oracle' ? repairTtrpgOpenOracleInstanceResponseReceiptV1 : repairTtrpgOpenNormalizationInstanceResponseReceiptV1)(f.read)
-  throw new Error('本原请求没有需要补齐的回执。')
+  throw new SfProjectCopyError("/source_b193307ce85b096da03082bf", '本原请求没有需要补齐的回执。')
 }
 export async function finishTtrpgOpenOracleModelDeskV1(input: Input & { requestKey: string; decision: 'discard-this-oracle-instance-request-and-close-window' }) {
   return finishModelDesk(input, 'oracle')
 }
 export async function finishTtrpgOpenNormalizationModelDeskV1(input: Input & { requestKey: string; decision: 'discard-this-normalization-instance-request-and-close-window' }) { return finishModelDesk(input, 'normalization') }
 async function finishModelDesk(input: Input & { requestKey: string; decision: 'discard-this-oracle-instance-request-and-close-window' | 'discard-this-normalization-instance-request-and-close-window' }, purpose: Purpose) {
-  if (input.decision !== (purpose === 'oracle' ? 'discard-this-oracle-instance-request-and-close-window' : 'discard-this-normalization-instance-request-and-close-window')) throw new Error('请明确放弃本次候选并结束原窗口，保留回答和费用。')
+  if (input.decision !== (purpose === 'oracle' ? 'discard-this-oracle-instance-request-and-close-window' : 'discard-this-normalization-instance-request-and-close-window')) throw new SfProjectCopyError("/source_b2a125e27f178b8bdc46ce1e", '请明确放弃本次候选并结束原窗口，保留回答和费用。')
   let f = await original(input, purpose)
-  if (f.request.committed) throw new Error('原候选已确认或拒绝，请核对原审阅回执后结束，不能改记为放弃。')
+  if (f.request.committed) throw new SfProjectCopyError("/source_ad9449973fc90b35cf08c47b", '原候选已确认或拒绝，请核对原审阅回执后结束，不能改记为放弃。')
   if (f.request.canRepairStop) return (purpose === 'oracle' ? reconcileTtrpgOpenStoppedOracleInstanceV1 : reconcileTtrpgOpenStoppedNormalizationInstanceV1)(f.read)
-  if (!f.request.canFinish) throw new Error('原窗口已结束；请保留已有记录。')
+  if (!f.request.canFinish) throw new SfProjectCopyError("/source_21a327389d73bfceccef367e", '原窗口已结束；请保留已有记录。')
   if (f.call.status === 'dispatched' && f.request.observed) { await (purpose === 'oracle' ? repairTtrpgOpenOracleInstanceResponseReceiptV1 : repairTtrpgOpenNormalizationInstanceResponseReceiptV1)(f.read); f = await original(input, purpose) }
   if (f.call.status === 'dispatched') return (purpose === 'oracle' ? abandonTtrpgOpenOracleInstanceWaitV1 : abandonTtrpgOpenNormalizationInstanceWaitV1)({ ...f.read, decision: 'abandon-wait-as-unknown' })
   return purpose === 'oracle' ? finishTtrpgOpenOracleInstanceDraftV1({ ...f.read, decision: 'discard-this-oracle-instance-request-and-close-window' })
@@ -276,7 +302,7 @@ export async function closeTtrpgOpenOracleModelWindowDeskV1(input: Input & { epo
 export async function closeTtrpgOpenNormalizationModelWindowDeskV1(input: Input & { epochKey: string; decision: 'close-this-original-normalization-window' }) { return closeModelWindow(input, 'normalization') }
 async function closeModelWindow(input: Input & { epochKey: string; decision: 'close-this-original-oracle-window' | 'close-this-original-normalization-window' }, purpose: Purpose) {
   const page = await readModelDesk(input, purpose)
-  if (input.decision !== (purpose === 'oracle' ? 'close-this-original-oracle-window' : 'close-this-original-normalization-window') || page?.closeWindowEpochKey !== input.epochKey) throw new Error('请先处理原请求及终验，再明确结束本人的原窗口。')
+  if (input.decision !== (purpose === 'oracle' ? 'close-this-original-oracle-window' : 'close-this-original-normalization-window') || page?.closeWindowEpochKey !== input.epochKey) throw new SfProjectCopyError("/source_daf270eda3910c969763cd7c", '请先处理原请求及终验，再明确结束本人的原窗口。')
   return closeTtrpgOpenEpochV1({ assertCurrentCommit: input.assertCurrentCommit, ...await envelope(input.sessionId, purpose + '.model.window.close.' + input.epochKey), viewerKey: input.viewerKey,
     epochKey: input.epochKey, reason: '真人明确结束本次实例事实窗口；原咨询、回答、审阅、费用和确认事实保留。' })
 }

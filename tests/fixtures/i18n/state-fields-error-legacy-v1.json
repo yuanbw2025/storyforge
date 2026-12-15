@@ -1,0 +1,765 @@
+{
+  "sourceCommit": "91ca0cf2ada2e4a1a9fd0072ddda731c0182a4ce",
+  "cases": [
+    {
+      "index": 0,
+      "input": {
+        "value": null
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段必须是 JSON 文本。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段必须是 JSON 文本。"
+      }
+    },
+    {
+      "index": 0,
+      "input": {
+        "value": null
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段必须是 JSON 文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 0,
+      "input": {
+        "value": null
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段必须是 JSON 文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 0,
+      "input": {
+        "value": null
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段必须是 JSON 文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 1,
+      "input": {
+        "undefined": true
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段必须是 JSON 文本。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段必须是 JSON 文本。"
+      }
+    },
+    {
+      "index": 1,
+      "input": {
+        "undefined": true
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段必须是 JSON 文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 1,
+      "input": {
+        "undefined": true
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段必须是 JSON 文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 1,
+      "input": {
+        "undefined": true
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段必须是 JSON 文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 2,
+      "input": {
+        "value": 7
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段必须是 JSON 文本。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段必须是 JSON 文本。"
+      }
+    },
+    {
+      "index": 2,
+      "input": {
+        "value": 7
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段必须是 JSON 文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 2,
+      "input": {
+        "value": 7
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段必须是 JSON 文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 2,
+      "input": {
+        "value": 7
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段必须是 JSON 文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 3,
+      "input": {
+        "value": ""
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段不是有效 JSON，请修正后保存。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段不是有效 JSON，请修正后保存。"
+      }
+    },
+    {
+      "index": 3,
+      "input": {
+        "value": ""
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段不是有效 JSON，请修正后保存。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 3,
+      "input": {
+        "value": ""
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段不是有效 JSON，请修正后保存。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 3,
+      "input": {
+        "value": ""
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段不是有效 JSON，请修正后保存。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 4,
+      "input": {
+        "value": "{"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段不是有效 JSON，请修正后保存。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段不是有效 JSON，请修正后保存。"
+      }
+    },
+    {
+      "index": 4,
+      "input": {
+        "value": "{"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段不是有效 JSON，请修正后保存。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 4,
+      "input": {
+        "value": "{"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段不是有效 JSON，请修正后保存。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 4,
+      "input": {
+        "value": "{"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段不是有效 JSON，请修正后保存。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 5,
+      "input": {
+        "value": "{}"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段必须是字段列表。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段必须是字段列表。"
+      }
+    },
+    {
+      "index": 5,
+      "input": {
+        "value": "{}"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段必须是字段列表。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 5,
+      "input": {
+        "value": "{}"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段必须是字段列表。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 5,
+      "input": {
+        "value": "{}"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段必须是字段列表。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 6,
+      "input": {
+        "value": "null"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段必须是字段列表。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段必须是字段列表。"
+      }
+    },
+    {
+      "index": 6,
+      "input": {
+        "value": "null"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段必须是字段列表。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 6,
+      "input": {
+        "value": "null"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段必须是字段列表。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 6,
+      "input": {
+        "value": "null"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段必须是字段列表。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 7,
+      "input": {
+        "value": "7"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段必须是字段列表。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段必须是字段列表。"
+      }
+    },
+    {
+      "index": 7,
+      "input": {
+        "value": "7"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段必须是字段列表。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 7,
+      "input": {
+        "value": "7"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段必须是字段列表。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 7,
+      "input": {
+        "value": "7"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段必须是字段列表。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 8,
+      "input": {
+        "value": "[null]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第1项需要包含字段名和文本值。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第1项需要包含字段名和文本值。"
+      }
+    },
+    {
+      "index": 8,
+      "input": {
+        "value": "[null]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第1项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 8,
+      "input": {
+        "value": "[null]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第1项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 8,
+      "input": {
+        "value": "[null]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第1项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 9,
+      "input": {
+        "value": "[{}]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第1项的字段名和字段值必须是文本。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第1项的字段名和字段值必须是文本。"
+      }
+    },
+    {
+      "index": 9,
+      "input": {
+        "value": "[{}]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 9,
+      "input": {
+        "value": "[{}]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 9,
+      "input": {
+        "value": "[{}]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 10,
+      "input": {
+        "value": "[[]]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第1项需要包含字段名和文本值。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第1项需要包含字段名和文本值。"
+      }
+    },
+    {
+      "index": 10,
+      "input": {
+        "value": "[[]]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第1项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 10,
+      "input": {
+        "value": "[[]]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第1项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 10,
+      "input": {
+        "value": "[[]]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第1项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 11,
+      "input": {
+        "value": "[false]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第1项需要包含字段名和文本值。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第1项需要包含字段名和文本值。"
+      }
+    },
+    {
+      "index": 11,
+      "input": {
+        "value": "[false]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第1项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 11,
+      "input": {
+        "value": "[false]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第1项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 11,
+      "input": {
+        "value": "[false]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第1项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 12,
+      "input": {
+        "value": "[{\"key\":\"位置\"}]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第1项的字段名和字段值必须是文本。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第1项的字段名和字段值必须是文本。"
+      }
+    },
+    {
+      "index": 12,
+      "input": {
+        "value": "[{\"key\":\"位置\"}]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 12,
+      "input": {
+        "value": "[{\"key\":\"位置\"}]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 12,
+      "input": {
+        "value": "[{\"key\":\"位置\"}]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 13,
+      "input": {
+        "value": "[{\"key\":null,\"value\":\"山门\"}]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第1项的字段名和字段值必须是文本。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第1项的字段名和字段值必须是文本。"
+      }
+    },
+    {
+      "index": 13,
+      "input": {
+        "value": "[{\"key\":null,\"value\":\"山门\"}]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 13,
+      "input": {
+        "value": "[{\"key\":null,\"value\":\"山门\"}]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 13,
+      "input": {
+        "value": "[{\"key\":null,\"value\":\"山门\"}]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 14,
+      "input": {
+        "value": "[{\"key\":7,\"value\":\"山门\"}]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第1项的字段名和字段值必须是文本。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第1项的字段名和字段值必须是文本。"
+      }
+    },
+    {
+      "index": 14,
+      "input": {
+        "value": "[{\"key\":7,\"value\":\"山门\"}]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 14,
+      "input": {
+        "value": "[{\"key\":7,\"value\":\"山门\"}]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 14,
+      "input": {
+        "value": "[{\"key\":7,\"value\":\"山门\"}]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 15,
+      "input": {
+        "value": "[{\"key\":\"private-key\",\"value\":null}]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第1项的字段名和字段值必须是文本。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第1项的字段名和字段值必须是文本。"
+      }
+    },
+    {
+      "index": 15,
+      "input": {
+        "value": "[{\"key\":\"private-key\",\"value\":null}]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 15,
+      "input": {
+        "value": "[{\"key\":\"private-key\",\"value\":null}]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 15,
+      "input": {
+        "value": "[{\"key\":\"private-key\",\"value\":null}]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 16,
+      "input": {
+        "value": "[{\"key\":\"位置\",\"value\":7}]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第1项的字段名和字段值必须是文本。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第1项的字段名和字段值必须是文本。"
+      }
+    },
+    {
+      "index": 16,
+      "input": {
+        "value": "[{\"key\":\"位置\",\"value\":7}]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 16,
+      "input": {
+        "value": "[{\"key\":\"位置\",\"value\":7}]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 16,
+      "input": {
+        "value": "[{\"key\":\"位置\",\"value\":7}]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 17,
+      "input": {
+        "value": "[{\"key\":\"位置\",\"value\":{}}]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第1项的字段名和字段值必须是文本。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第1项的字段名和字段值必须是文本。"
+      }
+    },
+    {
+      "index": 17,
+      "input": {
+        "value": "[{\"key\":\"位置\",\"value\":{}}]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 17,
+      "input": {
+        "value": "[{\"key\":\"位置\",\"value\":{}}]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 17,
+      "input": {
+        "value": "[{\"key\":\"位置\",\"value\":{}}]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第1项的字段名和字段值必须是文本。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 18,
+      "input": {
+        "value": "[{\"key\":\"private-key\",\"value\":\"private-value\"},null]"
+      },
+      "mode": "parse",
+      "name": "StateFieldsParseError",
+      "message": "状态字段第2项需要包含字段名和文本值。",
+      "inspection": {
+        "ok": false,
+        "error": "状态字段第2项需要包含字段名和文本值。"
+      }
+    },
+    {
+      "index": 18,
+      "input": {
+        "value": "[{\"key\":\"private-key\",\"value\":\"private-value\"},null]"
+      },
+      "mode": "named",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「作者 {name} <tag> 😀」：状态字段第2项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 18,
+      "input": {
+        "value": "[{\"key\":\"private-key\",\"value\":\"private-value\"},null]"
+      },
+      "mode": "unnamed",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「未命名」：状态字段第2项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    },
+    {
+      "index": 18,
+      "input": {
+        "value": "[{\"key\":\"private-key\",\"value\":\"private-value\"},null]"
+      },
+      "mode": "empty-name",
+      "name": "StateFieldsParseError",
+      "message": "状态卡「」：状态字段第2项需要包含字段名和文本值。 请到“状态与物品”修复，原始记录已保留。"
+    }
+  ]
+}

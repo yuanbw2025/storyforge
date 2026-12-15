@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { Work } from '../types'
@@ -120,9 +121,9 @@ export async function visitRegisteredArrayReferenceRemovalV1(sourceTableName: st
         let values: unknown = current
         if (typeof current === 'string') {
           try { values = JSON.parse(current) }
-          catch { throw new Error(`引用清理遇到损坏的 ${holder.name}.${ref.field}；删除已取消，原数据保留。`) }
+          catch { throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_43936c5964f1ca8cb17f51ca", `引用清理遇到损坏的 ${sfErrorP02}.${sfErrorP12}；删除已取消，原数据保留。`, {p0: sfErrorP02, p1: sfErrorP12}))(`${(holder.name)}`, `${(ref.field)}`) }
         }
-        if (!Array.isArray(values)) throw new Error(`引用清理遇到无效的 ${holder.name}.${ref.field}；删除已取消，原数据保留。`)
+        if (!Array.isArray(values)) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_35311ce611ced9af8d73d931", `引用清理遇到无效的 ${sfErrorP0}.${sfErrorP1}；删除已取消，原数据保留。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(holder.name)}`, `${(ref.field)}`)
         if (ref.itemField) {
           const field = ref.itemField
           let changed = false

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AiTownBriefSettingsV1 } from '../types/ai-town';
 export const DEFAULT_AI_TOWN_SETTINGS: AiTownBriefSettingsV1 = {
   playerRole: 'new-resident', playerName: '新居民', homeConcept: '一间靠近公共空间、可安全休息的小屋',
@@ -16,7 +17,7 @@ export interface AiTownAuthoringDraftV1 {
  conversationJson:string;createdAt:number;updatedAt:number;
 }
 export function parseAiTownSettings(value:unknown):AiTownAuthoringSettingsV1 {
- const fail=()=>{throw new Error('小镇方案字段或取值无效')};
+ const fail=()=>{throw new SfProjectCopyError("/source_3ce5437ec8fa4770fcfe1699", '小镇方案字段或取值无效')};
  if(!value||typeof value!=='object'||Array.isArray(value))return fail();
  const s=value as AiTownAuthoringSettingsV1;
  if(Object.keys(s).sort().join()!=='openingSituation,qualityProfile,town'||typeof s.openingSituation!=='string'||s.openingSituation.length>2000||!['prototype','internal','commercial-candidate'].includes(s.qualityProfile))return fail();

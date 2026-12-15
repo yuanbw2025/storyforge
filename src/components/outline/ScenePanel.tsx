@@ -1,3 +1,8 @@
+import { workshopAdoptionFailureCauseV1 } from '../../i18n/outline-workshop-ui'
+import { useTranslation } from '../../i18n'
+import { detailUiTranslator, DetailUiErrorV1 } from '../../i18n/detail-ui-source'
+import { detailUiFailureText, detailUiToastFailure, detailUiText, type DetailUiFailure } from '../../i18n/detail-ui'
+import MasterFailure from '../agent/MasterFailure'
 /**
  * 场景拆分面板 — 从 DetailedOutlinePanel 提取，可嵌入章节编辑页
  *
@@ -29,6 +34,7 @@ interface Props {
 }
 
 export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapterSummary }: Props) {
+  const { lang } = useTranslation(), u = detailUiTranslator(lang)
   const projectId = project.id!
   const scope = useMemo<WorkspaceScope>(() => ({ projectId, worldId: project.activeWorldId!, workId: project.activeWorkId! }), [projectId, project.activeWorldId, project.activeWorkId])
   const { detailedOutlines, loadAll, getOrCreate, editScene } = useDetailedOutlineStore()
@@ -39,17 +45,18 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
   const [expanded, setExpanded] = useState(false)
   const [showWorkshop, setShowWorkshop] = useState(false)
   const [loaded, setLoaded] = useState(false)
-  const [loadError, setLoadError] = useState('')
+  const [loadFailure, setLoadFailure] = useState<DetailUiFailure | null>(null)
   const [loadAttempt, setLoadAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
-    setLoaded(false); setLoadError('')
+    setLoaded(false); setLoadFailure(null)
     void Promise.all([loadAll(scope), loadCharacters(scope), loadForeshadows(scope)]).then(() => {
-      const failure = useDetailedOutlineStore.getState().loadError || useCharacterStore.getState().loadError
-      if (failure) throw new Error(failure)
+      const detailState = useDetailedOutlineStore.getState(), characterState = useCharacterStore.getState()
+      if (detailState.loadError) throw detailState.loadFailure ?? new Error(detailState.loadError)
+      if (characterState.loadError) throw characterState.loadFailure?.cause ?? new Error(characterState.loadError)
       if (active) setLoaded(true)
-    }).catch(error => { if (active) setLoadError(error instanceof Error ? error.message : '场景资料读取失败') })
+    }).catch(error => { if (active) setLoadFailure({ cause: error, fallback: 'errorLoadScenes' }) })
     return () => { active = false }
   }, [loadAll, loadCharacters, loadForeshadows, scope, loadAttempt])
   useEffect(() => { setShowWorkshop(false) }, [outlineNodeId])
@@ -69,13 +76,13 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
   const reloadDetailed = useCallback(async () => {
     await loadAll(scope)
     const failure = useDetailedOutlineStore.getState().loadError
-    if (failure) throw new Error(failure)
+    if (failure) throw useDetailedOutlineStore.getState().loadFailure ?? new Error(failure)
   }, [loadAll, scope])
   const setWorkshopOpen = useCallback((open: boolean) => {
     if (open) setExpanded(true)
     setShowWorkshop(open)
   }, [])
-  const workshopAvailable = loaded && !loadError && Boolean(chapterNode)
+  const workshopAvailable = loaded && !loadFailure && Boolean(chapterNode)
   useLayoutEffect(() => {
     if (!workshopAvailable) return
     return registerOutlineWorkshopView({ scope, nodeId: outlineNodeId, instanceId: nanoid(), setOpen: setWorkshopOpen,
@@ -113,7 +120,7 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
     if (!dt) return
     const newScene: DetailedScene = {
       sceneId: nanoid(),
-      title: '新场景', summary: '',
+      title: u('newScene'), summary: '',
       characterIds: [], location: '', conflict: '',
       pace: 'medium', estimatedWords: 0, notes: '',
     }
@@ -122,12 +129,12 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
   }
 
   const updateScene = async (sceneId: string, patch: Partial<DetailedScene>, expected?: Partial<DetailedScene>) => {
-    if (!detailed) throw new Error('当前作品的场景细纲尚未就绪')
+    if (!detailed) throw new DetailUiErrorV1('errorSceneNotReady')
     await editScene(detailed.id!, { kind: 'patch', sceneId, patch, expected }, scope, chapterSummary)
   }
 
   const deleteScene = async (sceneId: string) => {
-    if (!detailed) throw new Error('当前作品的场景细纲尚未就绪')
+    if (!detailed) throw new DetailUiErrorV1('errorSceneNotReady')
     await editScene(detailed.id!, { kind: 'remove', sceneId }, scope, chapterSummary)
   }
 
@@ -136,7 +143,7 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
       setExpanded(true)
       await generateScenes()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '场景细纲生成失败，请重试。')
+      toast.error(detailUiToastFailure(error, 'errorGenerateScenes'))
     }
   }
 
@@ -145,7 +152,7 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
       setExpanded(true)
       await generateEnhanced()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '增强细纲生成失败，请重试。')
+      toast.error(detailUiToastFailure(error, 'errorGenerateEnhanced'))
     }
   }
 
@@ -166,16 +173,16 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
       ),
     })
     if (!result.ok) {
-      toast.error(`采纳失败：${result.reason}`)
+      toast.error(detailUiToastFailure(workshopAdoptionFailureCauseV1(result), 'errorWorkshopAdopt'))
       return false
     }
     await loadAll(projectId)
-    toast.success(`已采纳 ${result.sceneCount} 个场景和 ${result.prohibitionCount} 条不可写约束`)
+    toast.success({ render: detailUiText('adoptWorkshopSuccess', { scenes: result.sceneCount, prohibitions: result.prohibitionCount }) })
     return true
   }
 
-  if (loadError) return <div role="alert" className="text-xs text-error">{loadError}<button type="button" className="ml-2 underline" onClick={() => setLoadAttempt(value => value + 1)}>重新读取场景</button></div>
-  if (!loaded) return <p role="status" className="text-xs text-text-muted">正在读取本作品场景…</p>
+  if (loadFailure) return <MasterFailure className="text-xs text-error" cause={loadFailure.cause} message={detailUiFailureText(lang, loadFailure.cause, loadFailure.fallback)}><button type="button" className="ml-2 underline" onClick={() => setLoadAttempt(value => value + 1)}>{u('retryScenes')}</button></MasterFailure>
+  if (!loaded) return <p role="status" className="text-xs text-text-muted">{u('loadingScenes')}</p>
   return (
     <div className="border border-border rounded-lg overflow-hidden">
       {/* 折叠头 */}
@@ -184,20 +191,20 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
         className="w-full flex items-center gap-2 px-3 py-2 bg-bg-elevated hover:bg-bg-hover transition-colors text-left"
       >
         {expanded ? <ChevronDown className="w-4 h-4 text-text-muted" /> : <ChevronRight className="w-4 h-4 text-text-muted" />}
-        <span className="text-sm font-medium text-text-primary">场景细纲</span>
+        <span className="text-sm font-medium text-text-primary">{u('title')}</span>
         {hasScenes && (
           <span className="text-xs text-text-muted">
-            {scenes.length} 个场景 · 约 {totalWords.toLocaleString()} 字
+            {u('sceneCount', { count: scenes.length })}{u('separator')}{u('lengthApprox', { count: totalWords })}
           </span>
         )}
         <div className="flex-1" />
-        <span onClick={e => { e.stopPropagation(); addScene() }}
-          className="p-1 text-text-muted hover:text-accent rounded" title="添加场景">
+        <span onClick={e => { e.stopPropagation(); void addScene().catch(error => toast.error(detailUiToastFailure(error, 'errorAdd'))) }}
+          className="p-1 text-text-muted hover:text-accent rounded" title={u('addScene')}>
           <Plus className="w-3.5 h-3.5" />
         </span>
         <span onClick={e => { e.stopPropagation(); handleAIGenerate() }}
           className={`p-1 text-text-muted hover:text-accent rounded ${isRecovering || finalizingOperation || ai.isStreaming || enhanceAI.isStreaming || pendingCandidate ? 'opacity-50 pointer-events-none' : ''}`}
-          title="AI 一键拆场景">
+          title={u('generateScenes')}>
           <Sparkles className="w-3.5 h-3.5" />
         </span>
         <span
@@ -206,7 +213,7 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
             setWorkshopOpen(!showWorkshop)
           }}
           className="p-1 text-text-muted hover:text-purple-500 rounded"
-          title="五阶段章纲工坊"
+          title={u('workshop')}
         >
           <Wand2 className="w-3.5 h-3.5" />
         </span>
@@ -230,8 +237,8 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
 
           {detailed?.prohibitions && detailed.prohibitions.length > 0 && (
             <div className="rounded border border-warning/30 bg-warning/10 p-2 text-[11px] text-text-secondary">
-              <span className="font-medium text-warning">不可写清单：</span>
-              {detailed.prohibitions.join('；')}
+              <span className="font-medium text-warning">{u('prohibitionsPrefix')}</span>
+              {detailed.prohibitions.join(u('listSeparator'))}
             </div>
           )}
           {/* AI 输出 */}
@@ -243,14 +250,14 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
                 onStop={ai.stop}
                 onAccept={pendingCandidate?.candidate.operation === 'scenes' ? async (text) => {
                   try {
-                    if (await acceptCandidate('scenes', text)) toast.success('已采纳场景细纲')
+                    if (await acceptCandidate('scenes', text)) toast.success({ render: detailUiText('adoptScenesSuccess') })
                   } catch (err) {
                     console.error('[ScenePanel] 采纳失败:', err)
-                    toast.error(err instanceof Error ? err.message : '采纳场景失败，请重试')
+                    toast.error(detailUiToastFailure(err, 'errorAdoptScenes'))
                   }
                 } : undefined}
                 onDismiss={pendingCandidate?.candidate.operation === 'scenes'
-                  ? () => { void dismissCandidate('scenes').catch(error => { toast.error(error instanceof Error ? error.message : '拒绝细纲失败，请重试') }) }
+                  ? () => { void dismissCandidate('scenes').catch(error => { toast.error(detailUiToastFailure(error, 'errorReject')) }) }
                   : undefined}
                 onRetry={handleAIGenerate}
               />
@@ -276,13 +283,13 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
                 onStop={enhanceAI.stop}
                 onAccept={pendingCandidate?.candidate.operation === 'enhanced' ? async text => {
                   try {
-                    if (await acceptCandidate('enhanced', text)) toast.success('已采纳增强细纲')
+                    if (await acceptCandidate('enhanced', text)) toast.success({ render: detailUiText('adoptEnhancedSuccess') })
                   } catch (error) {
-                    toast.error(error instanceof Error ? error.message : '采纳增强细纲失败，请重试')
+                    toast.error(detailUiToastFailure(error, 'errorAdoptEnhanced'))
                   }
                 } : undefined}
                 onDismiss={pendingCandidate?.candidate.operation === 'enhanced'
-                  ? () => { void dismissCandidate('enhanced').catch(error => { toast.error(error instanceof Error ? error.message : '拒绝细纲失败，请重试') }) }
+                  ? () => { void dismissCandidate('enhanced').catch(error => { toast.error(detailUiToastFailure(error, 'errorReject')) }) }
                   : undefined}
                 onRetry={handleEnhancedGenerate}
               />
@@ -299,7 +306,7 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
           {/* 场景列表 */}
           {scenes.length === 0 ? (
             <div className="text-center py-6 text-text-muted text-xs">
-              还没有场景。点「+」或「✨」开始。
+              {u('emptyQuick')}
             </div>
           ) : (
             scenes.map((scene, index) => (

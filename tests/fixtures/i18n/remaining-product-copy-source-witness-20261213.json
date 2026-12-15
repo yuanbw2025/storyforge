@@ -1,0 +1,543 @@
+{
+  "schema": "StoryForge.i18n.remaining-product-copy-source-witness.v1",
+  "baseCommit": "c7058902942818912efdbea07023bca6bc20ed86",
+  "scope": "Only fixed project UI/defaults, direct locale subscriptions, and three ephemeral feedback states. Independent reconstruction from the actual old source matches current source byte for byte. Underlying actions, protocol values, user values and saved content handling are unchanged.",
+  "files": [
+    {
+      "path": "src/pages/AiTownPage.tsx",
+      "beforeSha256": "d56c72c289357d62ac21a9369f51b0e16e13bdfaf174e64f8f61bf8911e55d5f",
+      "afterSha256": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839",
+      "fixedOccurrences": 11,
+      "keys": [
+        "/source_e10e59d5d56c136e88b4fd94",
+        "/source_1101a0aa1807d0d0a5883412",
+        "/source_cbe6f4eaa2718bf8295525b9",
+        "/source_2a031ca1f3c959c9daecb639",
+        "/source_6f91bb13f450f9ef99dbdc02",
+        "/source_55b8aaed71d132f626a13a11",
+        "/source_ab42f07de8c8c114c5faf0ea",
+        "/source_d9b0425b985b71f443eaef59",
+        "/source_e8968d4c3efe641c08dc456a",
+        "/source_4e29953d0fcc6c7b69d144ab"
+      ]
+    },
+    {
+      "path": "src/pages/AvgPage.tsx",
+      "beforeSha256": "2642403c0a0e8fda60d6c25223e11cc014221477bab2839f9c90f175ffec46ed",
+      "afterSha256": "2fad7a8b2eacc863059d973470013e582789c373909763ef91e466c4f4bafd45",
+      "fixedOccurrences": 9,
+      "keys": [
+        "/source_4e615a5fd70ac06b0253db4e",
+        "/source_b49a9a91057b5e3b49e8f867",
+        "/source_1a5de1b1f34cc638f5fc36b0",
+        "/source_771ae9472b38171556142dbb",
+        "/source_2db45a79cffeb27ba9a8a989",
+        "/source_7b6651a6a660a33073098d3c",
+        "/source_ffc7d6caba7255bab51188fa",
+        "/source_921b2598217edd3e64c5fe73"
+      ]
+    },
+    {
+      "path": "src/pages/WorkspacePage.tsx",
+      "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e",
+      "afterSha256": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "fixedOccurrences": 3,
+      "keys": [
+        "/source_5919067f6134dd6de025adbd",
+        "/source_a323c62c3f5dee22f315b094",
+        "/source_fe6cc8eb3e2959ac9f865571"
+      ]
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldGameShell.tsx",
+      "beforeSha256": "0cdc3a2946ff1125484d627faae48dd606f2ff2f34ed9678563156fb5a64d95f",
+      "afterSha256": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+      "fixedOccurrences": 10,
+      "keys": [
+        "/source_f7031b9aa0db417bd1e4073d",
+        "/source_41ab2e0ecbec6674679cf06c",
+        "/source_f63fecd6a525b4704b917704",
+        "/source_acae74bd42b4e88a0af84292",
+        "/source_38844b135cf70dfce3b4fa55",
+        "/source_8a0d9b394c0ef0e9740d834c",
+        "/source_265836d090150f60bf75abef",
+        "/source_aca32232d628fdf04b4d009a",
+        "/source_3c85cb5c47216f3800038658",
+        "/source_e49d3410468af7f348310093"
+      ]
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+      "beforeSha256": "4adca27e67d9da53f0ed5ffe7133d06c32efa3dd4762f8767900dcb23320d42e",
+      "afterSha256": "cfe0a56fa5c9600d2fb50ce356002b94393cf7fd27d8739468c12f8fe6b584cb",
+      "fixedOccurrences": 8,
+      "keys": [
+        "/source_67fd0b4293749ac098a44c89",
+        "/source_ae0d56611636a48335d3d9f1",
+        "/source_f1e4593f53dd50d02950855f",
+        "/source_f2f6df6e70db09648e8499ad",
+        "/source_1fc2f1575a1e769c2d7babda",
+        "/source_972f9ee0507b30cd5e0e2c03",
+        "/source_c27966f0bbe403af7dfbaeb5",
+        "/source_0597d2ad1d48c074d64c4515"
+      ]
+    },
+    {
+      "path": "src/components/avg/RegionCompositeImageEditor.tsx",
+      "beforeSha256": "19146e2a031cfd86357b079abe8232415e8ae224db322148ad6d623d41487ad1",
+      "afterSha256": "e003d5ebdefc9bbf26a196d4e0beb72dcfaa2f9436b6104f7fbb40e8ffa9fcac",
+      "fixedOccurrences": 4,
+      "keys": [
+        "/source_6a24b14f33c72be4faf4fe51",
+        "/source_6f2a4a02e60e067ca778869a",
+        "/source_45ed3d2347f6c9e6b56123df",
+        "/source_6d6656a21414a8d3ca738faa"
+      ]
+    },
+    {
+      "path": "src/components/avg/RegionCompositeRecipeEditor.tsx",
+      "beforeSha256": "402a77947c27543b05e68b0286da4e5ce3366664939462531b83bab1fa0169e3",
+      "afterSha256": "d7148dcddabe9cda20aeddb4ad6f6d0cc062b8db3ef7e7f25027e03122745bb9",
+      "fixedOccurrences": 2,
+      "keys": [
+        "/source_4009b40e0dc0e4b58888e5cc",
+        "/source_a6ffc5622b8c776481df9360"
+      ]
+    },
+    {
+      "path": "src/components/outline/OutlineGenerationResultPanel.tsx",
+      "beforeSha256": "b7ff7121d611aa76bfa328b2ec071f8b580711b40e42a66147fbea7556bdb58e",
+      "afterSha256": "7e05e4880173990407ad9b461a3f82092db90c7a64966a81c45ff07840df215c",
+      "fixedOccurrences": 6,
+      "keys": [
+        "/source_6bb456d40a13c9828c8a7637",
+        "/source_60c962927946e828b199be7a",
+        "/source_20f8e5ca6d57f7d517b99cef",
+        "/source_55b0c91a8c67a4f4e57a6fb3",
+        "/source_e00543372a72dcd0268255bb"
+      ]
+    },
+    {
+      "path": "src/components/system/import/ImportConfirmModal.tsx",
+      "beforeSha256": "39fb0c24bbe9929d57f9cda12aafe0e1e72613a0b8ea4c18a3b234c69164031d",
+      "afterSha256": "6428b28fccd46c8f8c10ae8b1fb113dd9aa958b584e467693719f077b63f2adb",
+      "fixedOccurrences": 5,
+      "keys": [
+        "/source_afe4dcc38d937da6de66cfce",
+        "/source_b5fae5eb1e247e20bd68f25d",
+        "/source_3dcc84e67ba6f852f04612dd",
+        "/source_f81b985bcd96dfe743a208ec",
+        "/source_418e1c49705e446d166f32fc"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenAuthoringEditor.tsx",
+      "beforeSha256": "cdd12c557503b6db185899db1f4470819c04c39f5627df2ad34685483e81fd07",
+      "afterSha256": "c530c2c16d9e96eee81ac087bb4c26048db013e218b677bb4d5f6308b35d3555",
+      "fixedOccurrences": 6,
+      "keys": [
+        "/source_45a03473b2363e82350bf9e9",
+        "/source_262560b178e142830fec0132",
+        "/source_9a535bb846e331e91e040206",
+        "/source_d4fdedf607e6d20b0440f2c1",
+        "/source_ed44a27e0c6ccdc11efa59bc",
+        "/source_2dfcc300f7b457321c0f800d"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOnlineRoomPanel.tsx",
+      "beforeSha256": "1ef10bad2d93388c025577d0f32582cda9307087321ced763381953c7c526b67",
+      "afterSha256": "61008425cc6d734a018fa29fa2b71b8c9ef8be8cfb45dcc6dc1c77ad9e96d110",
+      "fixedOccurrences": 3,
+      "keys": [
+        "/source_12516c33c9eca7ed66798073",
+        "/source_45705e112e9baf83fd0b76a4",
+        "/source_3ebeba231fb45fc148dbd23a"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgPlayTable.tsx",
+      "beforeSha256": "46a951a7dbeb6f4e8a0c3ebe83a4bd5702715098246a1163d5d981e10f5c440d",
+      "afterSha256": "99835baa21fef270078d73ca9ffae25fda04effcd448739efdd89f07d3c15050",
+      "fixedOccurrences": 6,
+      "keys": [
+        "/source_12208880564179c31e9b2819",
+        "/source_f7031b9aa0db417bd1e4073d",
+        "/source_30a7fab97ab72121ae5712fd",
+        "/source_d170a290a7103b06910fbb8e",
+        "/source_c79e8435b942cd5f0458ba78",
+        "/source_5777b722dc1009e9fd15a675"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenHostTable.tsx",
+      "beforeSha256": "c24983725f927f14d6a864898eacf1f490a25d7afa76d0d669e3959a266bef00",
+      "afterSha256": "f3e01c04af46abc48ca949030bad05487ac2def862c03ee2042fd68bd7e24dfa",
+      "fixedOccurrences": 5,
+      "keys": [
+        "/source_1a6e1096b495b50d4e45157e",
+        "/source_07fa43b46d4397861ea13f5a",
+        "/source_9572d23bb62bb7fe38e805ee",
+        "/source_8b982f64d0bb89906f2f02b3",
+        "/source_f6d42bb982b81577676a7092"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "beforeSha256": "46cd82fffaf280c2edc1bc200bc0a0b0008f6f79f11942012ecfd90ae62c3695",
+      "afterSha256": "39cdb7caa934e01ab9b150d801ca367f821cba1457e3b0b93f0084f1a9f46349",
+      "fixedOccurrences": 5,
+      "keys": [
+        "/source_f60d3dde5655ce726d252a1b",
+        "/source_7d654ab06ea49d32ab945fed",
+        "/source_e0633c60d71550b4f440b40e",
+        "/source_7e8922cc0f6fc0aa4a6e9d7d",
+        "/source_9d37250106d50dbceb6051c5"
+      ]
+    },
+    {
+      "path": "src/components/text-game/AvgGamePlayer.tsx",
+      "beforeSha256": "862060d894a335c4abd493143aede80698ed0d29f3a122d892868532ff2b94b9",
+      "afterSha256": "023d96f9fc7035261da066749c146d5814d1c9de0d1650cac3d600353eda590d",
+      "fixedOccurrences": 8,
+      "keys": [
+        "/source_dac7876083ddd5574db9e56d",
+        "/source_72ac0f329decc48ecf0fff76",
+        "/source_50561faf3f5f0fbab3d0b9da",
+        "/source_ddb3bf0b2a687927e8d86858",
+        "/source_5e9d80d0e3c3953a8a5bc76a",
+        "/source_41318cd30bbc3cc22ed43940",
+        "/source_f7031b9aa0db417bd1e4073d",
+        "/source_99ddd128a7cdd644f482cd6a"
+      ]
+    }
+  ],
+  "wholeProjectAccepted": false,
+  "retainedMachineTokens": {
+    "scope": "Exact CSS selectors, keyboard keys, enum filters, loader IDs, client navigation paths and computed preference-property names. Actual old/current AST kind/context/argument/parameter signatures and occurrence counts are identical. No product prose or default wording is exempted.",
+    "occurrences": 21,
+    "records": [
+      {
+        "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+        "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+        "literalHash": "cdad4f9fc6ff46b914baaef1e59b8ceec7f56b33dbcd6cf4012477bf630eaccd",
+        "count": 1,
+        "text": "button:not([disabled])",
+        "contexts": [
+          {
+            "line": 100,
+            "context": "ArrayLiteralExpression",
+            "params": []
+          }
+        ],
+        "beforeSha256": "0cdc3a2946ff1125484d627faae48dd606f2ff2f34ed9678563156fb5a64d95f"
+      },
+      {
+        "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+        "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+        "literalHash": "757ed40253fd14b80f0c3bb0546028dc30f9350ee8fb37f4edf6d5d6200c2666",
+        "count": 1,
+        "text": "input:not([disabled])",
+        "contexts": [
+          {
+            "line": 101,
+            "context": "ArrayLiteralExpression",
+            "params": []
+          }
+        ],
+        "beforeSha256": "0cdc3a2946ff1125484d627faae48dd606f2ff2f34ed9678563156fb5a64d95f"
+      },
+      {
+        "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+        "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+        "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
+        "count": 1,
+        "text": "select:not([disabled])",
+        "contexts": [
+          {
+            "line": 102,
+            "context": "ArrayLiteralExpression",
+            "params": []
+          }
+        ],
+        "beforeSha256": "0cdc3a2946ff1125484d627faae48dd606f2ff2f34ed9678563156fb5a64d95f"
+      },
+      {
+        "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+        "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+        "literalHash": "defbd30f4f7922c2feff1db0b3e13ae200556771c9bf14e81c7257c9cfcddb4f",
+        "count": 1,
+        "text": "textarea:not([disabled])",
+        "contexts": [
+          {
+            "line": 103,
+            "context": "ArrayLiteralExpression",
+            "params": []
+          }
+        ],
+        "beforeSha256": "0cdc3a2946ff1125484d627faae48dd606f2ff2f34ed9678563156fb5a64d95f"
+      },
+      {
+        "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+        "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+        "literalHash": "3a78695388b38b5cceefaf6796b0137877514593543b91af2752d5a17e3d736c",
+        "count": 1,
+        "text": "Home",
+        "contexts": [
+          {
+            "line": 212,
+            "context": "ArrayLiteralExpression",
+            "params": []
+          }
+        ],
+        "beforeSha256": "0cdc3a2946ff1125484d627faae48dd606f2ff2f34ed9678563156fb5a64d95f"
+      },
+      {
+        "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+        "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+        "literalHash": "f4db1e48476f60753980b10d66219042b3a3d9c65c9cc77a53d81b88fd869c64",
+        "count": 1,
+        "text": "End",
+        "contexts": [
+          {
+            "line": 212,
+            "context": "ArrayLiteralExpression",
+            "params": []
+          }
+        ],
+        "beforeSha256": "0cdc3a2946ff1125484d627faae48dd606f2ff2f34ed9678563156fb5a64d95f"
+      },
+      {
+        "file": "src/pages/AiTownPage.tsx",
+        "contentHash": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839",
+        "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
+        "count": 2,
+        "text": "/town/play?project={p0}&work={p1}",
+        "contexts": [
+          {
+            "line": 807,
+            "context": "navigate",
+            "argument": 0,
+            "params": [
+              "release.projectId",
+              "release.workId"
+            ]
+          },
+          {
+            "line": 1156,
+            "context": "navigate",
+            "argument": 0,
+            "params": [
+              "release.projectId",
+              "release.workId"
+            ]
+          }
+        ],
+        "beforeSha256": "d56c72c289357d62ac21a9369f51b0e16e13bdfaf174e64f8f61bf8911e55d5f"
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+        "literalHash": "cefd8a1f49c92c7a00e1d5ed6c67d82cd016fb2ef31ec3c134cccaf75c630cfd",
+        "count": 1,
+        "text": "worldview",
+        "contexts": [
+          {
+            "line": 309,
+            "context": "loaders.name",
+            "params": []
+          }
+        ],
+        "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+        "literalHash": "4bcef3de76eaf574c6bac3fc98f364793a73aa3e31fe45a7d1dcc0239ed2a5c4",
+        "count": 1,
+        "text": "character",
+        "contexts": [
+          {
+            "line": 310,
+            "context": "loaders.name",
+            "params": []
+          }
+        ],
+        "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+        "literalHash": "318678825324247b8176d59f83c30bd94d23d2e3ac5cd4a743b0683ee58b88cd",
+        "count": 1,
+        "text": "outline",
+        "contexts": [
+          {
+            "line": 311,
+            "context": "loaders.name",
+            "params": []
+          }
+        ],
+        "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+        "literalHash": "667b9327cc0b3ab64f0bea63ff617f1a7e3d085854965f76f502a02ebc62f075",
+        "count": 1,
+        "text": "chapter",
+        "contexts": [
+          {
+            "line": 312,
+            "context": "loaders.name",
+            "params": []
+          }
+        ],
+        "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+        "literalHash": "1dc6a5021e62a78d5c0775d702a80fc8f492939d3d098850c7c3de55513d87b4",
+        "count": 1,
+        "text": "foreshadow",
+        "contexts": [
+          {
+            "line": 313,
+            "context": "loaders.name",
+            "params": []
+          }
+        ],
+        "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+        "literalHash": "bf8e5ca0b2d5abd3393eb6d13e8bdfc8934628e0110dfb67071d2fb819928f0c",
+        "count": 1,
+        "text": "geography",
+        "contexts": [
+          {
+            "line": 314,
+            "context": "loaders.name",
+            "params": []
+          }
+        ],
+        "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+        "literalHash": "259aa8ef98a8b91de574cd904138ef643240c23080cf24da4793a6f10a43fa9d",
+        "count": 1,
+        "text": "history",
+        "contexts": [
+          {
+            "line": 315,
+            "context": "loaders.name",
+            "params": []
+          }
+        ],
+        "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+        "literalHash": "52367a6622b19f08825e915fad80c542ad4f4c34dbcebad9f5007994b3e39208",
+        "count": 1,
+        "text": "reference",
+        "contexts": [
+          {
+            "line": 318,
+            "context": "loaders.name",
+            "params": []
+          }
+        ],
+        "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+        "literalHash": "e6eaea18e885e1078829b56df34896be5ab51439e8f0ba00cb1624b2c572c10e",
+        "count": 1,
+        "text": "location",
+        "contexts": [
+          {
+            "line": 320,
+            "context": "loaders.name",
+            "params": []
+          }
+        ],
+        "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+      },
+      {
+        "file": "src/pages/WorkspacePage.tsx",
+        "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+        "literalHash": "8e35f8a5be32f314b4b73bc838f7b82859b5a55d0dd5f9114bf4fbc4efc52424",
+        "count": 1,
+        "text": "/{p0}/library?project={p1}&work={p2}",
+        "contexts": [
+          {
+            "line": 662,
+            "context": "ConditionalExpression",
+            "params": [
+              "product",
+              "project.id",
+              "activeWork?.id"
+            ]
+          }
+        ],
+        "beforeSha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+      },
+      {
+        "file": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+        "contentHash": "cfe0a56fa5c9600d2fb50ce356002b94393cf7fd27d8739468c12f8fe6b584cb",
+        "literalHash": "1c34f88707b55e6104c4eb20e71ffa3d33e414b71ef689a15fad0640d0ac58cb",
+        "count": 1,
+        "text": "verified",
+        "contexts": [
+          {
+            "line": 319,
+            "context": "setStatus",
+            "argument": 0,
+            "params": []
+          }
+        ],
+        "beforeSha256": "4adca27e67d9da53f0ed5ffe7133d06c32efa3dd4762f8767900dcb23320d42e"
+      },
+      {
+        "file": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+        "contentHash": "cfe0a56fa5c9600d2fb50ce356002b94393cf7fd27d8739468c12f8fe6b584cb",
+        "literalHash": "5ef5ef0364b6939c4ca61f34b393f7b368d1be8619647aaf83d5b395919ab629",
+        "count": 1,
+        "text": "all",
+        "contexts": [
+          {
+            "line": 330,
+            "context": "setStatus",
+            "argument": 0,
+            "params": []
+          }
+        ],
+        "beforeSha256": "4adca27e67d9da53f0ed5ffe7133d06c32efa3dd4762f8767900dcb23320d42e"
+      },
+      {
+        "file": "src/components/text-game/AvgGamePlayer.tsx",
+        "contentHash": "023d96f9fc7035261da066749c146d5814d1c9de0d1650cac3d600353eda590d",
+        "literalHash": "17f79c61913e5a63585b9b87bc57649c764b17052659c28ce2abce9476825c76",
+        "count": 1,
+        "text": "{p0}Volume",
+        "contexts": [
+          {
+            "line": 429,
+            "context": "ElementAccessExpression",
+            "params": [
+              "audio.channel"
+            ]
+          }
+        ],
+        "beforeSha256": "862060d894a335c4abd493143aede80698ed0d29f3a122d892868532ff2b94b9"
+      }
+    ]
+  }
+}

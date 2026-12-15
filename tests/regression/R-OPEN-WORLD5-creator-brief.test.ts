@@ -7,7 +7,10 @@ import {
   recoverLatestTextOpenWorldCreatorBriefSessionV1,
   recoverTextOpenWorldCreatorBriefSessionByIdentityV1,
   startTextOpenWorldCreatorBriefSessionV1,
+  saveTextOpenWorldCreatorBriefDraftV1,
+  createDefaultTextOpenWorldCreatorBriefDraftV1,
 } from '../../src/lib/open-world/creator-brief'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import {
   parseTextOpenWorldCreatorSourceLocatorV1,
   textOpenWorldCreatorLocatorFromBriefRowV1,
@@ -67,6 +70,28 @@ async function worldSelection(
 describe('R-OPEN-WORLD5 · Creator Brief 会谈、确认与持久化', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterAll(() => db.close())
+
+  it('initializes the complete brief in the selected language and preserves saved author text on recovery in another language', async () => {
+    await prepareProjectCopyLocale('en')
+    const owned = await seedCurrentProductWorld('Atlas')
+    const selection = await worldSelection(owned)
+    const started = await startTextOpenWorldCreatorBriefSessionV1({selection, sessionKey: 'localized', locale: 'en'})
+    expect(started.draft.gameTitle).toBe('Atlas Open World')
+    expect(/\p{Script=Han}/u.test(JSON.stringify(started.draft))).toBe(false)
+    expect(started.conversation.title).toContain('Open-world conversation')
+    const authorText = '作者原文 / français / Deutsch / español / {keep} 😀'
+    const saved = await saveTextOpenWorldCreatorBriefDraftV1({session: started, draft: {...started.draft, gameTitle: authorText, coreGoal: authorText}})
+    const before = await db.works.get(owned.scope.workId)
+    await prepareProjectCopyLocale('fr')
+    const recovered = await startTextOpenWorldCreatorBriefSessionV1({selection, sessionKey: 'localized', locale: 'fr'})
+    expect(recovered.conversation.id).toBe(started.conversation.id)
+    expect(recovered.draft).toEqual(saved.draft)
+    expect(await db.works.get(owned.scope.workId)).toEqual(before)
+    const fresh = createDefaultTextOpenWorldCreatorBriefDraftV1(selection, 'fr')
+    expect(fresh.playerRole).not.toBe(started.draft.playerRole)
+    expect(/\p{Script=Han}/u.test(JSON.stringify(fresh))).toBe(false)
+    expect(await emptyDownstreamCounts()).toEqual({builds: 0, artifacts: 0, releases: 0, runtimeSessions: 0})
+  })
 
   it('把世界来源的人工确认写入统一 Brief 生命周期，保存完成 Run/receipt，刷新可恢复且不越权启动生产', async () => {
     const owned = await seedCurrentProductWorld(`TOW G5 Brief 世界 ${crypto.randomUUID()}`)

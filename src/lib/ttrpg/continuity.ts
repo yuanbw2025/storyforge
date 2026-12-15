@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isTtrpgRuntimeContentV1, isTtrpgRuntimeContentV2 } from './content-version'
 import { buildTtrpgOpenReleaseContinuationV1, type TtrpgOpenContinuationRequestV1 } from './open-release-continuation'
 import { createProductInitialStateV1, createProductRuntimeInstance } from '../product/runtime-instances'
@@ -40,7 +41,7 @@ async function verifiedTtrpgSource(
     playable.runtimePackage.productType !== "ttrpg" ||
     !playable.runtimePackage.ttrpg
   )
-    throw new Error("[ttrpg-continuity] ProductRelease 不是正式 TTRPG 发布");
+    throw new SfProjectCopyError("/source_4251120c86308efc9b1313eb", "[ttrpg-continuity] ProductRelease 不是正式 TTRPG 发布");
   return playable;
 }
 
@@ -64,9 +65,7 @@ export async function previewTtrpgContinuationV2(input: {
     parent.workId !== scope.workId ||
     parent.productReleaseId == null
   ) {
-    throw new Error(
-      "[ttrpg-continuity] 父 TTRPG Instance 不存在或不在当前 Work",
-    );
+    throw new SfProjectCopyError("/source_97fc1042bea0f3bfc10d4a9c", "[ttrpg-continuity] 父 TTRPG Instance 不存在或不在当前 Work");
   }
   const [parentPlayable, targetPlayable, parentState] = await Promise.all([
     verifiedTtrpgSource(scope, parent.productReleaseId),
@@ -74,7 +73,7 @@ export async function previewTtrpgContinuationV2(input: {
     readProductRuntimeState(parent.id!),
   ]);
   const parentContent = parentPlayable.runtimePackage.ttrpg!, targetContent = targetPlayable.runtimePackage.ttrpg!;
-  if (!isTtrpgRuntimeContentV1(parentContent) || !isTtrpgRuntimeContentV1(targetContent)) throw new Error('scripted 续团预览仅接受协议 1');
+  if (!isTtrpgRuntimeContentV1(parentContent) || !isTtrpgRuntimeContentV1(targetContent)) throw new SfProjectCopyError("/source_9e3c0916f1f103766027244b", 'scripted 续团预览仅接受协议 1');
   const targetInitialState = createInitialTtrpgProductStateV1({
     initialState: structuredClone(EMPTY_PRODUCT_RUNTIME_STATE),
     content: targetContent,
@@ -123,7 +122,7 @@ export async function createTtrpgContinuationFromPlanV2(input: {
     input.plan.schema !== "storyforge.ttrpg-continuation-plan" ||
     input.plan.version !== 2
   ) {
-    throw new Error("[ttrpg-continuity] 续团计划格式无效");
+    throw new SfProjectCopyError("/source_26e41f0ce996256330533fbf", "[ttrpg-continuity] 续团计划格式无效");
   }
   return createContinuedTtrpgRuntimeInstanceV2({
     scope: input.scope,
@@ -151,13 +150,13 @@ export async function previewTtrpgOpenContinuationV1(input: {
 }) {
   const scope = await resolveScope({ scope: input.scope }), parent = await db.productRuntimeSessions.get(input.parentSessionId);
   if (!parent || parent.kind !== 'ttrpg' || parent.status !== 'active' || parent.projectId !== scope.projectId || parent.worldId !== scope.worldId
-    || parent.workId !== scope.workId || parent.productReleaseId == null || parent.productReleaseId === input.targetProductReleaseId) throw new Error('请从同一作品选择不同的正式发布用于续团');
+    || parent.workId !== scope.workId || parent.productReleaseId == null || parent.productReleaseId === input.targetProductReleaseId) throw new SfProjectCopyError("/source_efabd292d873af69a81c8683", '请从同一作品选择不同的正式发布用于续团');
   const [from, to, state, events, participants] = await Promise.all([
     verifiedTtrpgSource(scope, parent.productReleaseId, 2), verifiedTtrpgSource(scope, input.targetProductReleaseId, 2),
     readProductRuntimeState(parent.id!), db.productRuntimeEvents.where('sessionId').equals(parent.id!).sortBy('sequence'), readTtrpgSessionParticipantsV2(parent.id!),
   ]);
   const parentContent = from.runtimePackage.ttrpg!, targetContent = to.runtimePackage.ttrpg!, authorization = parseTtrpgRuntimeStateV2(state.ttrpg)?.authorization;
-  if (!authorization || !isTtrpgRuntimeContentV2(parentContent) || !isTtrpgRuntimeContentV2(targetContent)) throw new Error('开放续团需要原团局权限和协议 2 发布');
+  if (!authorization || !isTtrpgRuntimeContentV2(parentContent) || !isTtrpgRuntimeContentV2(targetContent)) throw new SfProjectCopyError("/source_4fd3fa6b75d295a5981dd0d1", '开放续团需要原团局权限和协议 2 发布');
   assertTtrpgOpenAuthorizationCurrentV1({ authorization, participants, viewerKey: input.approvedBy });
   const stateHash = await hashProductRuntimeStateV1(state);
   const { plan } = await buildTtrpgOpenReleaseContinuationV1({ ...input, parent, parentState: state, parentStateHash: stateHash, events,

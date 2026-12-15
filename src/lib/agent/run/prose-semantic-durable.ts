@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { ChatMessage, WorkspaceScope } from '../../types'
 import type { AssembleContextResult } from '../../registry/types'
 import { estimateTokens } from '../../ai/context-budget'
@@ -68,7 +69,7 @@ export async function runDurableProseSemanticReviewV1(input: {
   const reviewerSkill = getAgentSkillV1('prose.review', 'prose')
   const revisionSkill = getAgentSkillV1('prose.revise', 'prose')
   if (reviewerSkill.promptVersion !== PROSE_SEMANTIC_REVIEW_PROMPT_VERSION_V1) {
-    throw new Error('prose.review Skill promptVersion 与语义审查协议不一致')
+    throw new SfProjectCopyError("/source_dbf98e6dda41fe5876ab835d", 'prose.review Skill promptVersion 与语义审查协议不一致')
   }
   const optionalContextActivations: [] = []
   const reviewerBinding = input.snapshot.contract.version !== 1
@@ -203,7 +204,7 @@ export async function runDurableProseSemanticReviewV1(input: {
           snapshot = prepared.snapshot
           activeRequest = prepared.request
         } else if (event.state === 'responded') {
-          if (!activeRequest) throw new Error('正文语义响应缺少原始请求证据。')
+          if (!activeRequest) throw new SfProjectCopyError("/source_e0978c658cba3c4a1b1e82f3", '正文语义响应缺少原始请求证据。')
           snapshot = await recordProseSemanticModelOutputV1({
             scope,
             snapshot,
@@ -216,7 +217,7 @@ export async function runDurableProseSemanticReviewV1(input: {
             usedTokens: event.estimatedInputTokens + estimateTokens(event.output),
           })
         } else {
-          if (!activeRequest) throw new Error('正文语义请求失败时缺少原始请求证据。')
+          if (!activeRequest) throw new SfProjectCopyError("/source_b1397c030fba2b42d063e192", '正文语义请求失败时缺少原始请求证据。')
           const failed = await recordUnavailableCreationResponseV1({
             snapshot, request: activeRequest, result: event.result, error: event.error,
           })
@@ -258,7 +259,7 @@ export async function runDurableProseSemanticReviewV1(input: {
         // sibling evidence write failed. Use its real prefix, never retry it.
         snapshot = await readAgentRunV1(scope, runId)
         if (snapshot.projection.generation !== generation || snapshot.projection.contractHash !== contractHash) {
-          throw new Error('正文语义失败证据不能写入已变化的运行代际或合同。')
+          throw new SfProjectCopyError("/source_165ed9f04ea0ff5e4eb5ecdb", '正文语义失败证据不能写入已变化的运行代际或合同。')
         }
         snapshot = await failProseSemanticStepV1({
           scope,
@@ -268,7 +269,7 @@ export async function runDurableProseSemanticReviewV1(input: {
         })
         publish()
       } catch (persistenceFailure) {
-        throw Object.assign(new Error('正文语义步骤已停止，失败证据未能完整保存。'), {
+        throw Object.assign(new SfProjectCopyError("/source_f470d529880fe5ac72f75e5f", '正文语义步骤已停止，失败证据未能完整保存。'), {
           cause: error, persistenceFailures: [persistenceFailure],
         })
       }

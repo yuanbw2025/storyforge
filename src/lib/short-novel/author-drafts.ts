@@ -1,3 +1,5 @@
+import { shortNovelTranslatorV1 } from '../../i18n/short-novel'
+import type { LangCode } from '../../i18n/catalog'
 import { getOrCreateAgentConversation, readAgentEvents } from '../agent/conversations'
 import { readActiveAgentConversationV1 } from '../agent/conversation-channel'
 import { writeWorkAuthorDraftEventV1 } from '../authoring/work-author-drafts'
@@ -14,12 +16,12 @@ export const shortNovelGenerationWorkbenchStageV1 = {
 } as const satisfies Record<ShortNovelArtifactKindV1, ShortNovelWorkbenchStageV1>
 
 export function shortNovelInitialWorkbenchTextV1(stage: ShortNovelWorkbenchStageV1,
-  production: ShortNovelProductionV1, snapshot: ShortNovelManuscriptSnapshotV1) {
+  production: ShortNovelProductionV1, snapshot: ShortNovelManuscriptSnapshotV1, locale: LangCode = 'zh-CN') {
   switch (stage) {
     case 'brief':
       return JSON.stringify(production.brief ?? {
         version: 1, premise: snapshot.work.description || '', coreChange: '', dominantEmotion: '',
-        pointOfView: 'third-limited', tense: 'past', audience: '中文类型小说读者', storyPromise: '', mustKeep: [], forbidden: [],
+        pointOfView: 'third-limited', tense: 'past', audience: shortNovelTranslatorV1(locale)('defaultAudience'), storyPromise: '', mustKeep: [], forbidden: [],
         targetWordCount: snapshot.work.targetWordCount, chapterCount: snapshot.chapters.length,
       }, null, 2)
     case 'design':
@@ -43,9 +45,9 @@ export function parseShortNovelWorkbenchDraftV1(content: string) {
   return { text: draft.text, instruction: instruction ?? '' }
 }
 
-export function shortNovelGenerationInstructionV1(kind: ShortNovelArtifactKindV1, instruction: string, text: string) {
+export function shortNovelGenerationInstructionV1(kind: ShortNovelArtifactKindV1, instruction: string, text: string, locale: LangCode = 'zh-CN') {
   const form = ['brief', 'story-design', 'scene-plan'].includes(kind)
-    ? '作者正在编辑的未确认草稿（请保留已填需求，补全空缺）：\n' + text : ''
+    ? shortNovelTranslatorV1(locale)('authorUnconfirmedDraft', { p0: text }) : ''
   return [instruction, form].filter(Boolean).join('\n\n')
 }
 
@@ -78,13 +80,13 @@ export function shortNovelCandidateDraftKeyV1(candidate: { modelOutputHash: stri
   return `candidate:${candidate.modelOutputHash}:${candidate.productionRevision}`
 }
 
-export function shortNovelAuthorDraftChannelV1(key: string) {
-  return { purpose: 'short-author-draft:' + key, title: '短篇编辑草稿' }
+export function shortNovelAuthorDraftChannelV1(key: string, locale: LangCode = 'zh-CN') {
+  return { purpose: 'short-author-draft:' + key, title: shortNovelTranslatorV1(locale)('draft_readShortAuthorDraft_d5a4f9') }
 }
 
 /** Author working text, never confirmed Canon; reuses registered Work-owned event lifecycle. */
-export async function readShortAuthorDraft(scope: WorkspaceScope, key: string, existingOnly = false): Promise<string | null> {
-  const channel = shortNovelAuthorDraftChannelV1(key)
+export async function readShortAuthorDraft(scope: WorkspaceScope, key: string, existingOnly = false, locale: LangCode = 'zh-CN'): Promise<string | null> {
+  const channel = shortNovelAuthorDraftChannelV1(key, locale)
   const conversation = existingOnly
     ? await readActiveAgentConversationV1(scope, channel.purpose, null)
     : await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId: null, ...channel })
@@ -92,6 +94,6 @@ export async function readShortAuthorDraft(scope: WorkspaceScope, key: string, e
   const rows = await readAgentEvents(conversation.id, scope)
   return rows.length ? rows[rows.length-1].content : null
 }
-export async function saveShortAuthorDraft(scope: WorkspaceScope, key: string, content: string) {
-  await writeWorkAuthorDraftEventV1(scope, shortNovelAuthorDraftChannelV1(key), content)
+export async function saveShortAuthorDraft(scope: WorkspaceScope, key: string, content: string, locale: LangCode = 'zh-CN') {
+  await writeWorkAuthorDraftEventV1(scope, shortNovelAuthorDraftChannelV1(key, locale), content)
 }

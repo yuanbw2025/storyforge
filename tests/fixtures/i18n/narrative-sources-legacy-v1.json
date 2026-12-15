@@ -1,0 +1,728 @@
+{
+  "sourceCommit": "9be0917f6",
+  "segmentHashAlgorithm": "sha256-utf8",
+  "cases": [
+    {
+      "mode": "full",
+      "segments": [
+        {
+          "key": "retrievedPassages",
+          "label": "相关前文召回(NS-5 混合检索)",
+          "content": "【层级叙事摘要（章→卷→全书，派生记忆；只含已验证节点）】\n【全书截至本章】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#6：Original stored derived memory {summary}\n【本卷截至本章：Current volume】\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#6：Original stored derived memory {summary}\n【当前章之前的摘要节点】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#6：Original stored derived memory {summary}\n\n【相关前文召回（防止远距离细节/伏笔矛盾，仅供参考）】\n\n〖Original fallback chapter〗Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀\n\n〖〗Alice observes an original event.",
+          "hash": "f76745fa054ca31b7438fd743e1fccf7a79e595583088155870940afdee81ae9"
+        },
+        {
+          "key": "characterPassages",
+          "label": "该角色的正文表现",
+          "content": "【「Alice」在正文中的真实表现（补全须符合，勿编造与正文矛盾的设定）】\n\n〖Future original〗Alice FUTURE_BODY_SECRET.\n\n〖〗Alice observes an original event.\n\n〖Original fallback chapter〗Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀",
+          "hash": "167a0ccea361a5bf96c04e881ee0332e080d2fcc57bdb8275a9e00903e63247b"
+        },
+        {
+          "key": "storyTimeline",
+          "label": "故事年表",
+          "content": "【故事年表证据】\n#1 Original hour · Original event 0（Earlier original）\n#2 Original event 1（Earlier original）\n#3 Original dawn · Original target event 😀：Original {event}（）\n#4 Original no-reference event（章节#?）",
+          "hash": "a3c6ea0b25bcf274ec407d54e60e72b2add020b988dc53a96f68fb7ca7c2859f"
+        },
+        {
+          "key": "storyTimelineTarget",
+          "label": "目标故事年表事件",
+          "content": "【目标故事年表事件】\n#3 Original target event 😀\n故事时间：Original dawn\n重要度：0\n描述：Original {event}\n章节：#1 \n章内顺序：2",
+          "hash": "033aa958cf2ac7fb498667ded6d4506a9d7728a3cdb3b3f6a556061ab4856441"
+        },
+        {
+          "key": "characterRelations",
+          "label": "角色关系",
+          "content": "【角色关系证据】\n#1 Alice → Béatrice：Original bond（Original {relation} 😀）\n#3 Alice → Cross actor：Original cross-world bond",
+          "hash": "5254ca84a904710a253b2e52346f5abae04b57c26ab95c90f89f72f1f027fb56"
+        },
+        {
+          "key": "storyArcs",
+          "label": "故事线",
+          "content": "【全局故事线】\n⚠️ 注意：若与\"故事核心\"冲突，以\"故事核心\"为准。\n\n[主线] Original arc 0：Original arc description\n  1. Original stage 😀：Original stage description | 关键事件：Original event A → Original event B | ⚡ 转折点：Original turn | 卷范围：1～2\n  2. Original second stage： | 卷范围：3～未指定\n\n[支线] Original arc 1\n  1. Original stage 😀：Original stage description | 关键事件：Original event A → Original event B | ⚡ 转折点：Original turn | 卷范围：1～2\n  2. Original second stage： | 卷范围：3～未指定\n\n[主线] Original arc 2\n  1. Original stage 😀：Original stage description | 关键事件：Original event A → Original event B | ⚡ 转折点：Original turn | 卷范围：1～2\n  2. Original second stage： | 卷范围：3～未指定\n\n[支线] Original arc 3\n  1. Original stage 😀：Original stage description | 关键事件：Original event A → Original event B | ⚡ 转折点：Original turn | 卷范围：1～2\n  2. Original second stage： | 卷范围：3～未指定\n\n[主线] Original arc 4\n  1. Original stage 😀：Original stage description | 关键事件：Original event A → Original event B | ⚡ 转折点：Original turn | 卷范围：1～2\n  2. Original second stage： | 卷范围：3～未指定",
+          "hash": "8562fa57e0000044650d1be3229554bb7cd3de3565fb2e54b0faca77f455d024"
+        },
+        {
+          "key": "storylineProgress",
+          "label": "作者确认的故事线进度与交汇",
+          "content": "【作者确认的故事线当前进度】\n- Original arc 0：dormant / Original stage 😀；Original progress 0；涉及：Alice、Original key（最近：Earlier original）\n- Original arc 1：active；Original progress 1\n- Original arc 2：climax；Original progress 2\n- Original arc 3：resolved；Original progress 3\n- Original arc 4：abandoned；Original progress 4\n【作者确认的故事线交汇】\n- Original arc 0 × Original arc 1 @ Earlier original：Original crossing",
+          "hash": "f7afefdea132dd9db9d88deb2ac84906edf28fdfda7cdb2f4593c41d521b4f5e"
+        },
+        {
+          "key": "foreshadows",
+          "label": "伏笔状态",
+          "content": "【当前章节伏笔任务】\n- [埋设] \"Original clue 0\"（契诃夫之枪，当前状态：planned）：Original clue description；备注：Original {note} 😀；重要度：0/10。本章应自然埋下这个线索，不要提前解释答案。\n- [呼应] \"Original clue 0\"（契诃夫之枪，当前状态：planned）：Original clue description；备注：Original {note} 😀；重要度：0/10。本章应侧面提及或制造读者回忆，但仍保持悬念。\n- [回收] \"Original clue 0\"（契诃夫之枪，当前状态：planned）：Original clue description；备注：Original {note} 😀；重要度：0/10。本章应揭示、兑现或明确推进这个伏笔，避免只重复提示。\n- [埋设] \"Original clue 5\"（环境伏笔，当前状态：echoed）：Original clue description；重要度：5/10。本章应自然埋下这个线索，不要提前解释答案。\n- [回收] \"Original clue 7\"（红鲱鱼，当前状态：planted）：Original clue description；重要度：7/10。本章应揭示、兑现或明确推进这个伏笔，避免只重复提示。\n- [呼应] \"Original clue 8\"（平行伏笔，当前状态：echoed）：Original clue description；重要度：8/10。本章应侧面提及或制造读者回忆，但仍保持悬念。\n- [逾期提醒] \"Original clue 1\"（预言暗示，当前状态：planted）：Original clue description；重要度：1/10。预期回收点已过（Earlier original），如不回收请在本章给出延后理由或补充线索。\n\n【临近回收提醒】\n- \"Original clue 2\"：预计在 Future original 回收，当前章节可酌情预热。\n- \"Original clue 4\"：预计在 Future original 回收，当前章节可酌情预热。\n- \"Original clue 5\"：预计在 Future original 回收，当前章节可酌情预热。\n- \"Original clue 6\"：预计在 Future original 回收，当前章节可酌情预热。\n- \"Original clue 8\"：预计在 Future original 回收，当前章节可酌情预热。",
+          "hash": "7c330a2c1d1fa00faad875e68f33597cef6073e8139f282dd990ba24eb2271e1"
+        }
+      ],
+      "globalForeshadows": "【伏笔状态】\n- \"Original clue 0\"（契诃夫之枪，当前状态：planned）：Original clue description；备注：Original {note} 😀；重要度：0/10（埋设：Current {title}；呼应：Current {title}；回收：Current {title}；预期回收：Future original）\n- \"Original clue 1\"（预言暗示，当前状态：planted）：Original clue description；重要度：1/10（埋设：Earlier original；预期回收：Earlier original）\n- \"Original clue 2\"（象征伏笔，当前状态：echoed）：Original clue description；重要度：2/10（埋设：Earlier original；预期回收：Future original）\n- \"Original clue 3\"（角色伏笔，当前状态：planned）：Original clue description；重要度：3/10（埋设：Earlier original；预期回收：章节#999999（引用可能已失效））\n- \"Original clue 4\"（对话伏笔，当前状态：planted）：Original clue description；重要度：4/10（埋设：Earlier original；预期回收：Future original）\n- \"Original clue 5\"（环境伏笔，当前状态：echoed）：Original clue description；重要度：5/10（埋设：Current {title}；预期回收：Future original）\n- \"Original clue 6\"（时间线伏笔，当前状态：planned）：Original clue description；重要度：6/10（埋设：Earlier original；预期回收：Future original）\n- \"Original clue 7\"（红鲱鱼，当前状态：planted）：Original clue description；重要度：7/10（埋设：Earlier original；预期回收：Current {title}）\n- \"Original clue 8\"（平行伏笔，当前状态：echoed）：Original clue description；重要度：8/10（埋设：Earlier original；呼应：Current {title}；预期回收：Future original）",
+      "allRelations": "【角色关系证据】\n#1 Alice → Béatrice：Original bond（Original {relation} 😀）\n#2 Alice → Other actor：EXCLUDED_OTHER_WORLD_RELATION\n#3 Alice → Cross actor：Original cross-world bond\n#4 Alice → 角色#999999：Original missing actor bond",
+      "summary": "【层级叙事摘要（章→卷→全书，派生记忆；只含已验证节点）】\n【全书截至本章】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#6：Original stored derived memory {summary}\n【本卷截至本章：Current volume】\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#6：Original stored derived memory {summary}\n【当前章之前的摘要节点】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#6：Original stored derived memory {summary}",
+      "cache": [
+        {
+          "level": "chapter",
+          "sourceChapterId": 1,
+          "sourceOutlineNodeId": 4,
+          "title": "Earlier original",
+          "summary": "Earlier original summary.",
+          "sourceHash": "5ee8214db35c84cbdd8e62ca4311b123751b4c559b0747e82d82b89ffbc8648c",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 2,
+          "sourceOutlineNodeId": 5,
+          "title": "Prior original 😀",
+          "summary": "Prior original summary.",
+          "sourceHash": "473fcc03b0d7ba5629d1da26298f870fd389ed1540bd1371ead3e390a3689dbb",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 5,
+          "sourceOutlineNodeId": 8,
+          "title": "Original fallback chapter",
+          "summary": "Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…",
+          "sourceHash": "e6e53e6d9976c9ff86ddd1eac76feac7c07e95df49673194064c1157a8413baa",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 6,
+          "sourceOutlineNodeId": 9,
+          "title": "章节#6",
+          "summary": "Original stored derived memory {summary}",
+          "sourceHash": "c89aa4d0f135051e0363582fe6e9603e1714ba1b67e4bd2bbd815378839c1246",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 3,
+          "sourceOutlineNodeId": 6,
+          "title": "Current {title}",
+          "summary": "Alice meets Béatrice\n正文摘录：Current original body.",
+          "sourceHash": "ae5458f42198112122536c6ffb7ac1ce978ae5074ce540698c01de446e0d3561",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 7,
+          "sourceOutlineNodeId": 7,
+          "title": "Next original",
+          "summary": "正文摘录：Alice FUTURE_BODY_SECRET.",
+          "sourceHash": "0391643d022a2268d9a3fc04a35d2c124bc284a6ff32020e31e27dd1143add9e",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 4,
+          "sourceOutlineNodeId": null,
+          "title": "Future original",
+          "summary": "正文摘录：Future original body.",
+          "sourceHash": "3777bad464257061d7321d4f6ac1b2fae611bc5881ad8612be94bf43ceae2e8c",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": 1,
+          "title": "Early volume",
+          "summary": "- Earlier original：Earlier original summary.",
+          "sourceHash": "81c51423cdd4a420fb87053ad2d0f2a3c604964479cfd85d94b5257232eea02b",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": 2,
+          "title": "Middle volume",
+          "summary": "- Prior original 😀：Prior original summary.",
+          "sourceHash": "6373b6c2346f6acd564690495d86f86d16f4f3004f0479dfbc3553364629680e",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": 3,
+          "title": "Current volume",
+          "summary": "- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#6：Original stored derived memory {summary}\n- Current {title}：Alice meets Béatrice\n正文摘录：Current original body.\n- Next original：正文摘录：Alice FUTURE_BODY_SECRET.",
+          "sourceHash": "b58fccfc2ed1b263fe4d6771006bc196f4bba6f20ed3b299fccfe300625e39c5",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": null,
+          "title": "未分卷章节",
+          "summary": "- Future original：正文摘录：Future original body.",
+          "sourceHash": "bf79f121c8a990f2d0fa5fa178340a406ab1158ea663f785c3acb467abd6c683",
+          "status": "verified"
+        },
+        {
+          "level": "book",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": null,
+          "title": "全书叙事摘要",
+          "summary": "- Early volume：- Earlier original：Earlier original summary.\n- Middle volume：- Prior original 😀：Prior original summary.\n- Current volume：- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#6：Original stored derived memory {summary}\n- Current {title}：Alice meets Béatrice\n正文摘录：Current original body.\n- Next original：正文摘录：Alice FUTURE_BODY_SECRET.\n- 未分卷章节：- Future original：正文摘录：Future original body.",
+          "sourceHash": "fa3e0db799802f592b700d6bab2d1cb049bad6c53bb7da3819ef8e873233f84c",
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "mode": "caps",
+      "segments": [
+        {
+          "key": "retrievedPassages",
+          "label": "相关前文召回(NS-5 混合检索)",
+          "content": "【层级叙事摘要（章→卷→全书，派生记忆；只含已验证节点）】\n【全书截至本章】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice…\n【本卷截至本章：Current volume】\n- Original fallback chapter：Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice origin…\n【当前章之前的摘要节点】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#6：Original stored derived memory {summary}\n\n【相关前文召回（防止远距离细节/伏笔矛盾，仅供参考）】\n\n〖Original fallback chapter〗Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀\n\n〖〗Alice observes an original event.",
+          "hash": "60d4d01c74d7b18c9a8cccbdd8795238353577cb6a3f54a38c6206c3fde2ce6d"
+        },
+        {
+          "key": "characterPassages",
+          "label": "该角色的正文表现",
+          "content": "【「Alice」在正文中的真实表现（补全须符合，勿编造与正文矛盾的设定）】\n\n〖Future original〗Alice FUTURE_BODY_SECRET.\n\n〖〗Alice observes an original event.\n\n〖Original fallback chapter〗Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀",
+          "hash": "167a0ccea361a5bf96c04e881ee0332e080d2fcc57bdb8275a9e00903e63247b"
+        },
+        {
+          "key": "storyTimeline",
+          "label": "故事年表",
+          "content": "【故事年表证据】\n#10 Original cap event 5（章节#?）\n#11 Original cap event 6（章节#?）\n#12 Original cap event 7（章节#?）\n#13 Original cap event 8（章节#?）\n#14 Original cap event 9（章节#?）\n#15 Original cap event 10（章节#?）\n#16 Original cap event 11（章节#?）\n#17 Original cap event 12（章节#?）\n#18 Original cap event 13（章节#?）\n#19 Original cap event 14（章节#?）\n#20 Original cap event 15（章节#?）\n#21 Original cap event 16（章节#?）\n#22 Original cap event 17（章节#?）\n#23 Original cap event 18（章节#?）\n#24 Original cap event 19（章节#?）\n#25 Original cap event 20（章节#?）\n#26 Original cap event 21（章节#?）\n#27 Original cap event 22（章节#?）\n#28 Original cap event 23（章节#?）\n#29 Original cap event 24（章节#?）\n#30 Original cap event 25（章节#?）\n#31 Original cap event 26（章节#?）\n#32 Original cap event 27（章节#?）\n#33 Original cap event 28（章节#?）\n#34 Original cap event 29（章节#?）\n#35 Original cap event 30（章节#?）\n#36 Original cap event 31（章节#?）\n#37 Original cap event 32（章节#?）\n#38 Original cap event 33（章节#?）\n#39 Original cap event 34（章节#?）\n#40 Original cap event 35（章节#?）\n#41 Original cap event 36（章节#?）\n#42 Original cap event 37（章节#?）\n#43 Original cap event 38（章节#?）\n#44 Original cap event 39（章节#?）\n#45 Original cap event 40（章节#?）\n#46 Original cap event 41（章节#?）\n#47 Original cap event 42（章节#?）\n#48 Original cap event 43（章节#?）\n#49 Original cap event 44（章节#?）\n#50 Original cap event 45（章节#?）\n#51 Original cap event 46（章节#?）\n#52 Original cap event 47（章节#?）\n#53 Original cap event 48（章节#?）\n#54 Original cap event 49（章节#?）\n#55 Original cap event 50（章节#?）\n#56 Original cap event 51（章节#?）\n#57 Original cap event 52（章节#?）\n#58 Original cap event 53（章节#?）\n#59 Original cap event 54（章节#?）\n#60 Original cap event 55（章节#?）\n#61 Original cap event 56（章节#?）\n#62 Original cap event 57（章节#?）\n#63 Original cap event 58（章节#?）\n#64 Original cap event 59（章节#?）\n#65 Original cap event 60（章节#?）\n#66 Original cap event 61（章节#?）\n#67 Original cap event 62（章节#?）\n#68 Original cap event 63（章节#?）\n#69 Original cap event 64（章节#?）\n#70 Original cap event 65（章节#?）\n#71 Original cap event 66（章节#?）\n#72 Original cap event 67（章节#?）\n#73 Original cap event 68（章节#?）\n#74 Original cap event 69（章节#?）\n#75 Original cap event 70（章节#?）\n#76 Original cap event 71（章节#?）\n#77 Original cap event 72（章节#?）\n#78 Original cap event 73（章节#?）\n#79 Original cap event 74（章节#?）\n#80 Original cap event 75（章节#?）\n#81 Original cap event 76（章节#?）\n#82 Original cap event 77（章节#?）\n#83 Original cap event 78（章节#?）\n#84 Original cap event 79（章节#?）\n#85 Original cap event 80（章节#?）\n#86 Original cap event 81（章节#?）\n#87 Original cap event 82（章节#?）\n#88 Original cap event 83（章节#?）\n#89 Original cap event 84（章节#?）\n#90 Original cap event 85（章节#?）\n#91 Original cap event 86（章节#?）\n#92 Original cap event 87（章节#?）\n#93 Original cap event 88（章节#?）\n#94 Original cap event 89（章节#?）\n#95 Original cap event 90（章节#?）\n#96 Original cap event 91（章节#?）\n#97 Original cap event 92（章节#?）\n#98 Original cap event 93（章节#?）\n#99 Original cap event 94（章节#?）\n#100 Original cap event 95（章节#?）\n#101 Original cap event 96（章节#?）\n#102 Original cap event 97（章节#?）\n#103 Original cap event 98（章节#?）\n#104 Original cap event 99（章节#?）\n#105 Original cap event 100（章节#?）\n#106 Original cap event 101（章节#?）\n#107 Original cap event 102（章节#?）\n#108 Original cap event 103（章节#?）\n#109 Original cap event 104（章节#?）\n#110 Original cap event 105（章节#?）\n#111 Original cap event 106（章节#?）\n#112 Original cap event 107（章节#?）\n#113 Original cap event 108（章节#?）\n#114 Original cap event 109（章节#?）\n#115 Original cap event 110（章节#?）\n#116 Original cap event 111（章节#?）\n#117 Original cap event 112（章节#?）\n#118 Original cap event 113（章节#?）\n#119 Original cap event 114（章节#?）\n#120 Original cap event 115（章节#?）\n#121 Original cap event 116（章节#?）\n#122 Original cap event 117（章节#?）\n#123 Original cap event 118（章节#?）\n#124 Original cap event 119（章节#?）\n#125 Original cap event 120（章节#?）\n#126 Original cap event 121（章节#?）\n#127 Original cap event 122（章节#?）\n#128 Original cap event 123（章节#?）\n#129 Original cap event 124（章节#?）",
+          "hash": "7852b651edd917236095d2b7bb33731c9ef367756ee75f9ff69134daba7893b4"
+        },
+        {
+          "key": "storyTimelineTarget",
+          "label": "目标故事年表事件",
+          "content": "【目标故事年表事件】\n#3 Original target event 😀\n故事时间：Original dawn\n重要度：0\n描述：Original {event}\n章节：#1 \n章内顺序：2",
+          "hash": "033aa958cf2ac7fb498667ded6d4506a9d7728a3cdb3b3f6a556061ab4856441"
+        },
+        {
+          "key": "characterRelations",
+          "label": "角色关系",
+          "content": "【角色关系证据】\n#1 Alice → Béatrice：Original bond（Original {relation} 😀）\n#3 Alice → Cross actor：Original cross-world bond\n#5 Alice → Béatrice：Original cap bond 0\n#6 Alice → Béatrice：Original cap bond 1\n#7 Alice → Béatrice：Original cap bond 2\n#8 Alice → Béatrice：Original cap bond 3\n#9 Alice → Béatrice：Original cap bond 4\n#10 Alice → Béatrice：Original cap bond 5\n#11 Alice → Béatrice：Original cap bond 6\n#12 Alice → Béatrice：Original cap bond 7\n#13 Alice → Béatrice：Original cap bond 8\n#14 Alice → Béatrice：Original cap bond 9\n#15 Alice → Béatrice：Original cap bond 10\n#16 Alice → Béatrice：Original cap bond 11\n#17 Alice → Béatrice：Original cap bond 12\n#18 Alice → Béatrice：Original cap bond 13\n#19 Alice → Béatrice：Original cap bond 14\n#20 Alice → Béatrice：Original cap bond 15\n#21 Alice → Béatrice：Original cap bond 16\n#22 Alice → Béatrice：Original cap bond 17\n#23 Alice → Béatrice：Original cap bond 18\n#24 Alice → Béatrice：Original cap bond 19\n#25 Alice → Béatrice：Original cap bond 20\n#26 Alice → Béatrice：Original cap bond 21\n#27 Alice → Béatrice：Original cap bond 22\n#28 Alice → Béatrice：Original cap bond 23\n#29 Alice → Béatrice：Original cap bond 24\n#30 Alice → Béatrice：Original cap bond 25\n#31 Alice → Béatrice：Original cap bond 26\n#32 Alice → Béatrice：Original cap bond 27\n#33 Alice → Béatrice：Original cap bond 28\n#34 Alice → Béatrice：Original cap bond 29\n#35 Alice → Béatrice：Original cap bond 30\n#36 Alice → Béatrice：Original cap bond 31\n#37 Alice → Béatrice：Original cap bond 32\n#38 Alice → Béatrice：Original cap bond 33\n#39 Alice → Béatrice：Original cap bond 34\n#40 Alice → Béatrice：Original cap bond 35\n#41 Alice → Béatrice：Original cap bond 36\n#42 Alice → Béatrice：Original cap bond 37\n#43 Alice → Béatrice：Original cap bond 38\n#44 Alice → Béatrice：Original cap bond 39\n#45 Alice → Béatrice：Original cap bond 40\n#46 Alice → Béatrice：Original cap bond 41\n#47 Alice → Béatrice：Original cap bond 42\n#48 Alice → Béatrice：Original cap bond 43\n#49 Alice → Béatrice：Original cap bond 44\n#50 Alice → Béatrice：Original cap bond 45\n#51 Alice → Béatrice：Original cap bond 46\n#52 Alice → Béatrice：Original cap bond 47\n#53 Alice → Béatrice：Original cap bond 48\n#54 Alice → Béatrice：Original cap bond 49\n#55 Alice → Béatrice：Original cap bond 50\n#56 Alice → Béatrice：Original cap bond 51\n#57 Alice → Béatrice：Original cap bond 52\n#58 Alice → Béatrice：Original cap bond 53\n#59 Alice → Béatrice：Original cap bond 54\n#60 Alice → Béatrice：Original cap bond 55\n#61 Alice → Béatrice：Original cap bond 56\n#62 Alice → Béatrice：Original cap bond 57\n#63 Alice → Béatrice：Original cap bond 58\n#64 Alice → Béatrice：Original cap bond 59\n#65 Alice → Béatrice：Original cap bond 60\n#66 Alice → Béatrice：Original cap bond 61\n#67 Alice → Béatrice：Original cap bond 62\n#68 Alice → Béatrice：Original cap bond 63\n#69 Alice → Béatrice：Original cap bond 64\n#70 Alice → Béatrice：Original cap bond 65\n#71 Alice → Béatrice：Original cap bond 66\n#72 Alice → Béatrice：Original cap bond 67\n#73 Alice → Béatrice：Original cap bond 68\n#74 Alice → Béatrice：Original cap bond 69\n#75 Alice → Béatrice：Original cap bond 70\n#76 Alice → Béatrice：Original cap bond 71\n#77 Alice → Béatrice：Original cap bond 72\n#78 Alice → Béatrice：Original cap bond 73\n#79 Alice → Béatrice：Original cap bond 74\n#80 Alice → Béatrice：Original cap bond 75\n#81 Alice → Béatrice：Original cap bond 76\n#82 Alice → Béatrice：Original cap bond 77\n#83 Alice → Béatrice：Original cap bond 78\n#84 Alice → Béatrice：Original cap bond 79\n#85 Alice → Béatrice：Original cap bond 80\n#86 Alice → Béatrice：Original cap bond 81\n#87 Alice → Béatrice：Original cap bond 82\n#88 Alice → Béatrice：Original cap bond 83\n#89 Alice → Béatrice：Original cap bond 84\n#90 Alice → Béatrice：Original cap bond 85\n#91 Alice → Béatrice：Original cap bond 86\n#92 Alice → Béatrice：Original cap bond 87\n#93 Alice → Béatrice：Original cap bond 88\n#94 Alice → Béatrice：Original cap bond 89\n#95 Alice → Béatrice：Original cap bond 90\n#96 Alice → Béatrice：Original cap bond 91\n#97 Alice → Béatrice：Original cap bond 92\n#98 Alice → Béatrice：Original cap bond 93\n#99 Alice → Béatrice：Original cap bond 94\n#100 Alice → Béatrice：Original cap bond 95\n#101 Alice → Béatrice：Original cap bond 96\n#102 Alice → Béatrice：Original cap bond 97\n#103 Alice → Béatrice：Original cap bond 98\n#104 Alice → Béatrice：Original cap bond 99\n#105 Alice → Béatrice：Original cap bond 100\n#106 Alice → Béatrice：Original cap bond 101\n#107 Alice → Béatrice：Original cap bond 102\n#108 Alice → Béatrice：Original cap bond 103\n#109 Alice → Béatrice：Original cap bond 104\n#110 Alice → Béatrice：Original cap bond 105\n#111 Alice → Béatrice：Original cap bond 106\n#112 Alice → Béatrice：Original cap bond 107\n#113 Alice → Béatrice：Original cap bond 108\n#114 Alice → Béatrice：Original cap bond 109\n#115 Alice → Béatrice：Original cap bond 110\n#116 Alice → Béatrice：Original cap bond 111\n#117 Alice → Béatrice：Original cap bond 112\n#118 Alice → Béatrice：Original cap bond 113\n#119 Alice → Béatrice：Original cap bond 114\n#120 Alice → Béatrice：Original cap bond 115\n#121 Alice → Béatrice：Original cap bond 116\n#122 Alice → Béatrice：Original cap bond 117\n#123 Alice → Béatrice：Original cap bond 118\n#124 Alice → Béatrice：Original cap bond 119\n#125 Alice → Béatrice：Original cap bond 120\n#126 Alice → Béatrice：Original cap bond 121\n#127 Alice → Béatrice：Original cap bond 122\n#128 Alice → Béatrice：Original cap bond 123\n#129 Alice → Béatrice：Original cap bond 124\n#130 Alice → Béatrice：Original cap bond 125\n#131 Alice → Béatrice：Original cap bond 126\n#132 Alice → Béatrice：Original cap bond 127\n#133 Alice → Béatrice：Original cap bond 128\n#134 Alice → Béatrice：Original cap bond 129\n#135 Alice → Béatrice：Original cap bond 130\n#136 Alice → Béatrice：Original cap bond 131\n#137 Alice → Béatrice：Original cap bond 132\n#138 Alice → Béatrice：Original cap bond 133\n#139 Alice → Béatrice：Original cap bond 134\n#140 Alice → Béatrice：Original cap bond 135\n#141 Alice → Béatrice：Original cap bond 136\n#142 Alice → Béatrice：Original cap bond 137\n#143 Alice → Béatrice：Original cap bond 138\n#144 Alice → Béatrice：Original cap bond 139\n#145 Alice → Béatrice：Original cap bond 140\n#146 Alice → Béatrice：Original cap bond 141\n#147 Alice → Béatrice：Original cap bond 142\n#148 Alice → Béatrice：Original cap bond 143\n#149 Alice → Béatrice：Original cap bond 144\n#150 Alice → Béatrice：Original cap bond 145\n#151 Alice → Béatrice：Original cap bond 146\n#152 Alice → Béatrice：Original cap bond 147\n#153 Alice → Béatrice：Original cap bond 148\n#154 Alice → Béatrice：Original cap bond 149\n#155 Alice → Béatrice：Original cap bond 150\n#156 Alice → Béatrice：Original cap bond 151\n#157 Alice → Béatrice：Original cap bond 152\n#158 Alice → Béatrice：Original cap bond 153\n#159 Alice → Béatrice：Original cap bond 154\n#160 Alice → Béatrice：Original cap bond 155\n#161 Alice → Béatrice：Original cap bond 156\n#162 Alice → Béatrice：Original cap bond 157",
+          "hash": "a55f41791fccb22c53a759530869f17c3ac9e12c1e90fcf1a1c602efa484dcf0"
+        },
+        {
+          "key": "storyArcs",
+          "label": "故事线",
+          "content": "【全局故事线】\n⚠️ 注意：若与\"故事核心\"冲突，以\"故事核心\"为准。\n\n[主线] Original arc 0：Original arc description\n  1. Original stage 😀：Original stage description | 关键事件：Original event A → Original event B | ⚡ 转折点：Original turn | 卷范围：1～2\n  2. Original second stage： | 卷范围：3～未指定\n\n[支线] Original arc 1\n  1. Original stage 😀：Original stage description | 关键事件：Original event A → Original event B | ⚡ 转折点：Original turn | 卷范围：1～2\n  2. Original second stage： | 卷范围：3～未指定\n\n[主线] Original arc 2\n  1. Original stage 😀：Original stage description | 关键事件：Original event A → Original event B | ⚡ 转折点：Original turn | 卷范围：1～2\n  2. Original second stage： | 卷范围：3～未指定\n\n[支线] Original arc 3\n  1. Original stage 😀：Original stage description | 关键事件：Original event A → Original event B | ⚡ 转折点：Original turn | 卷范围：1～2\n  2. Original second stage： | 卷范围：3～未指定\n\n[主线] Original arc 4\n  1. Original stage 😀：Original stage description | 关键事件：Original event A → Original event B | ⚡ 转折点：Original turn | 卷范围：1～2\n  2. Original second stage： | 卷范围：3～未指定",
+          "hash": "8562fa57e0000044650d1be3229554bb7cd3de3565fb2e54b0faca77f455d024"
+        },
+        {
+          "key": "storylineProgress",
+          "label": "作者确认的故事线进度与交汇",
+          "content": "【作者确认的故事线当前进度】\n- Original arc 0：dormant / Original stage 😀；Original progress 0；涉及：Alice、Original key（最近：Earlier original）\n- Original arc 1：active；Original progress 1\n- Original arc 2：climax；Original progress 2\n- Original arc 3：resolved；Original progress 3\n- Original arc 4：abandoned；Original progress 4\n【作者确认的故事线交汇】\n- Original arc 0 × Original arc 1：Original cap crossing 5\n- Original arc 0 × Original arc 1：Original cap crossing 6\n- Original arc 0 × Original arc 1：Original cap crossing 7\n- Original arc 0 × Original arc 1：Original cap crossing 8\n- Original arc 0 × Original arc 1：Original cap crossing 9\n- Original arc 0 × Original arc 1：Original cap crossing 10\n- Original arc 0 × Original arc 1：Original cap crossing 11\n- Original arc 0 × Original arc 1：Original cap crossing 12\n- Original arc 0 × Original arc 1：Original cap crossing 13\n- Original arc 0 × Original arc 1：Original cap crossing 14\n- Original arc 0 × Original arc 1：Original cap crossing 15\n- Original arc 0 × Original arc 1：Original cap crossing 16\n- Original arc 0 × Original arc 1：Original cap crossing 17\n- Original arc 0 × Original arc 1：Original cap crossing 18\n- Original arc 0 × Original arc 1：Original cap crossing 19\n- Original arc 0 × Original arc 1：Original cap crossing 20\n- Original arc 0 × Original arc 1：Original cap crossing 21\n- Original arc 0 × Original arc 1：Original cap crossing 22\n- Original arc 0 × Original arc 1：Original cap crossing 23\n- Original arc 0 × Original arc 1：Original cap crossing 24\n- Original arc 0 × Original arc 1：Original cap crossing 25\n- Original arc 0 × Original arc 1：Original cap crossing 26\n- Original arc 0 × Original arc 1：Original cap crossing 27\n- Original arc 0 × Original arc 1：Original cap crossing 28\n- Original arc 0 × Original arc 1：Original cap crossing 29\n- Original arc 0 × Original arc 1：Original cap crossing 30\n- Original arc 0 × Original arc 1：Original cap crossing 31\n- Original arc 0 × Original arc 1：Original cap crossing 32\n- Original arc 0 × Original arc 1：Original cap crossing 33\n- Original arc 0 × Original arc 1：Original cap crossing 34\n- Original arc 0 × Original arc 1：Original cap crossing 35\n- Original arc 0 × Original arc 1：Original cap crossing 36\n- Original arc 0 × Original arc 1：Original cap crossing 37\n- Original arc 0 × Original arc 1：Original cap crossing 38\n- Original arc 0 × Original arc 1：Original cap crossing 39\n- Original arc 0 × Original arc 1：Original cap crossing 40\n- Original arc 0 × Original arc 1：Original cap crossing 41\n- Original arc 0 × Original arc 1：Original cap crossing 42\n- Original arc 0 × Original arc 1：Original cap crossing 43\n- Original arc 0 × Original arc 1：Original cap crossing 44",
+          "hash": "36ed9bd7f8ddf5dc86ad8987c6842d8d865cf764335d7e16b16dff247a7227ac"
+        },
+        {
+          "key": "foreshadows",
+          "label": "伏笔状态",
+          "content": "【当前章节伏笔任务】\n- [埋设] \"Original clue 0\"（契诃夫之枪，当前状态：planned）：Original clue description；备注：Original {note} 😀；重要度：0/10。本章应自然埋下这个线索，不要提前解释答案。\n- [呼应] \"Original clue 0\"（契诃夫之枪，当前状态：planned）：Original clue description；备注：Original {note} 😀；重要度：0/10。本章应侧面提及或制造读者回忆，但仍保持悬念。\n- [回收] \"Original clue 0\"（契诃夫之枪，当前状态：planned）：Original clue description；备注：Original {note} 😀；重要度：0/10。本章应揭示、兑现或明确推进这个伏笔，避免只重复提示。\n- [埋设] \"Original clue 5\"（环境伏笔，当前状态：echoed）：Original clue description；重要度：5/10。本章应自然埋下这个线索，不要提前解释答案。\n- [回收] \"Original clue 7\"（红鲱鱼，当前状态：planted）：Original clue description；重要度：7/10。本章应揭示、兑现或明确推进这个伏笔，避免只重复提示。\n- [呼应] \"Original clue 8\"（平行伏笔，当前状态：echoed）：Original clue description；重要度：8/10。本章应侧面提及或制造读者回忆，但仍保持悬念。\n- [埋设] \"Original cap clue 0\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 1\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 2\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 3\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 4\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 5\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 6\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 7\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 8\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 9\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 10\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 11\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 12\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 13\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 14\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 15\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 16\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 17\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 18\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 19\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 20\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 21\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 22\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 23\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 24\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 25\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 26\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 27\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 28\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 29\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 30\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 31\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 32\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 33\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 34\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 35\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 36\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 37\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 38\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [埋设] \"Original cap clue 39\"（象征伏笔，当前状态：planned）。本章应自然埋下这个线索，不要提前解释答案。\n- [逾期提醒] \"Original clue 1\"（预言暗示，当前状态：planted）：Original clue description；重要度：1/10。预期回收点已过（Earlier original），如不回收请在本章给出延后理由或补充线索。\n\n【临近回收提醒】\n- \"Original clue 2\"：预计在 Future original 回收，当前章节可酌情预热。\n- \"Original clue 4\"：预计在 Future original 回收，当前章节可酌情预热。\n- \"Original clue 5\"：预计在 Future original 回收，当前章节可酌情预热。\n- \"Original clue 6\"：预计在 Future original 回收，当前章节可酌情预热。\n- \"Original clue 8\"：预计在 Future original 回收，当前章节可酌情预热。",
+          "hash": "8a78f2bd85ebcb8a6997bb475deb0d3971034afd6a581ea45819cd096928bf03"
+        }
+      ],
+      "globalForeshadows": "【伏笔状态】\n- \"Original clue 0\"（契诃夫之枪，当前状态：planned）：Original clue description；备注：Original {note} 😀；重要度：0/10（埋设：Current {title}；呼应：Current {title}；回收：Current {title}；预期回收：Future original）\n- \"Original clue 1\"（预言暗示，当前状态：planted）：Original clue description；重要度：1/10（埋设：Earlier original；预期回收：Earlier original）\n- \"Original clue 2\"（象征伏笔，当前状态：echoed）：Original clue description；重要度：2/10（埋设：Earlier original；预期回收：Future original）\n- \"Original clue 3\"（角色伏笔，当前状态：planned）：Original clue description；重要度：3/10（埋设：Earlier original；预期回收：章节#999999（引用可能已失效））\n- \"Original clue 4\"（对话伏笔，当前状态：planted）：Original clue description；重要度：4/10（埋设：Earlier original；预期回收：Future original）\n- \"Original clue 5\"（环境伏笔，当前状态：echoed）：Original clue description；重要度：5/10（埋设：Current {title}；预期回收：Future original）\n- \"Original clue 6\"（时间线伏笔，当前状态：planned）：Original clue description；重要度：6/10（埋设：Earlier original；预期回收：Future original）\n- \"Original clue 7\"（红鲱鱼，当前状态：planted）：Original clue description；重要度：7/10（埋设：Earlier original；预期回收：Current {title}）\n- \"Original clue 8\"（平行伏笔，当前状态：echoed）：Original clue description；重要度：8/10（埋设：Earlier original；呼应：Current {title}；预期回收：Future original）\n- \"Original cap clue 0\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 1\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 2\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 3\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 4\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 5\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 6\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 7\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 8\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 9\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 10\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 11\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 12\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 13\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 14\"（象征伏笔，当前状态：planned）（埋设：Current {title}）\n- \"Original cap clue 15\"（象征伏笔，当前状态：planned）（埋设：Current {title}）",
+      "allRelations": "【角色关系证据】\n#1 Alice → Béatrice：Original bond（Original {relation} 😀）\n#2 Alice → Other actor：EXCLUDED_OTHER_WORLD_RELATION\n#3 Alice → Cross actor：Original cross-world bond\n#4 Alice → 角色#999999：Original missing actor bond\n#5 Alice → Béatrice：Original cap bond 0\n#6 Alice → Béatrice：Original cap bond 1\n#7 Alice → Béatrice：Original cap bond 2\n#8 Alice → Béatrice：Original cap bond 3\n#9 Alice → Béatrice：Original cap bond 4\n#10 Alice → Béatrice：Original cap bond 5\n#11 Alice → Béatrice：Original cap bond 6\n#12 Alice → Béatrice：Original cap bond 7\n#13 Alice → Béatrice：Original cap bond 8\n#14 Alice → Béatrice：Original cap bond 9\n#15 Alice → Béatrice：Original cap bond 10\n#16 Alice → Béatrice：Original cap bond 11\n#17 Alice → Béatrice：Original cap bond 12\n#18 Alice → Béatrice：Original cap bond 13\n#19 Alice → Béatrice：Original cap bond 14\n#20 Alice → Béatrice：Original cap bond 15\n#21 Alice → Béatrice：Original cap bond 16\n#22 Alice → Béatrice：Original cap bond 17\n#23 Alice → Béatrice：Original cap bond 18\n#24 Alice → Béatrice：Original cap bond 19\n#25 Alice → Béatrice：Original cap bond 20\n#26 Alice → Béatrice：Original cap bond 21\n#27 Alice → Béatrice：Original cap bond 22\n#28 Alice → Béatrice：Original cap bond 23\n#29 Alice → Béatrice：Original cap bond 24\n#30 Alice → Béatrice：Original cap bond 25\n#31 Alice → Béatrice：Original cap bond 26\n#32 Alice → Béatrice：Original cap bond 27\n#33 Alice → Béatrice：Original cap bond 28\n#34 Alice → Béatrice：Original cap bond 29\n#35 Alice → Béatrice：Original cap bond 30\n#36 Alice → Béatrice：Original cap bond 31\n#37 Alice → Béatrice：Original cap bond 32\n#38 Alice → Béatrice：Original cap bond 33\n#39 Alice → Béatrice：Original cap bond 34\n#40 Alice → Béatrice：Original cap bond 35\n#41 Alice → Béatrice：Original cap bond 36\n#42 Alice → Béatrice：Original cap bond 37\n#43 Alice → Béatrice：Original cap bond 38\n#44 Alice → Béatrice：Original cap bond 39\n#45 Alice → Béatrice：Original cap bond 40\n#46 Alice → Béatrice：Original cap bond 41\n#47 Alice → Béatrice：Original cap bond 42\n#48 Alice → Béatrice：Original cap bond 43\n#49 Alice → Béatrice：Original cap bond 44\n#50 Alice → Béatrice：Original cap bond 45\n#51 Alice → Béatrice：Original cap bond 46\n#52 Alice → Béatrice：Original cap bond 47\n#53 Alice → Béatrice：Original cap bond 48\n#54 Alice → Béatrice：Original cap bond 49\n#55 Alice → Béatrice：Original cap bond 50\n#56 Alice → Béatrice：Original cap bond 51\n#57 Alice → Béatrice：Original cap bond 52\n#58 Alice → Béatrice：Original cap bond 53\n#59 Alice → Béatrice：Original cap bond 54\n#60 Alice → Béatrice：Original cap bond 55\n#61 Alice → Béatrice：Original cap bond 56\n#62 Alice → Béatrice：Original cap bond 57\n#63 Alice → Béatrice：Original cap bond 58\n#64 Alice → Béatrice：Original cap bond 59\n#65 Alice → Béatrice：Original cap bond 60\n#66 Alice → Béatrice：Original cap bond 61\n#67 Alice → Béatrice：Original cap bond 62\n#68 Alice → Béatrice：Original cap bond 63\n#69 Alice → Béatrice：Original cap bond 64\n#70 Alice → Béatrice：Original cap bond 65\n#71 Alice → Béatrice：Original cap bond 66\n#72 Alice → Béatrice：Original cap bond 67\n#73 Alice → Béatrice：Original cap bond 68\n#74 Alice → Béatrice：Original cap bond 69\n#75 Alice → Béatrice：Original cap bond 70\n#76 Alice → Béatrice：Original cap bond 71\n#77 Alice → Béatrice：Original cap bond 72\n#78 Alice → Béatrice：Original cap bond 73\n#79 Alice → Béatrice：Original cap bond 74\n#80 Alice → Béatrice：Original cap bond 75\n#81 Alice → Béatrice：Original cap bond 76\n#82 Alice → Béatrice：Original cap bond 77\n#83 Alice → Béatrice：Original cap bond 78\n#84 Alice → Béatrice：Original cap bond 79\n#85 Alice → Béatrice：Original cap bond 80\n#86 Alice → Béatrice：Original cap bond 81\n#87 Alice → Béatrice：Original cap bond 82\n#88 Alice → Béatrice：Original cap bond 83\n#89 Alice → Béatrice：Original cap bond 84\n#90 Alice → Béatrice：Original cap bond 85\n#91 Alice → Béatrice：Original cap bond 86\n#92 Alice → Béatrice：Original cap bond 87\n#93 Alice → Béatrice：Original cap bond 88\n#94 Alice → Béatrice：Original cap bond 89\n#95 Alice → Béatrice：Original cap bond 90\n#96 Alice → Béatrice：Original cap bond 91\n#97 Alice → Béatrice：Original cap bond 92\n#98 Alice → Béatrice：Original cap bond 93\n#99 Alice → Béatrice：Original cap bond 94\n#100 Alice → Béatrice：Original cap bond 95\n#101 Alice → Béatrice：Original cap bond 96\n#102 Alice → Béatrice：Original cap bond 97\n#103 Alice → Béatrice：Original cap bond 98\n#104 Alice → Béatrice：Original cap bond 99\n#105 Alice → Béatrice：Original cap bond 100\n#106 Alice → Béatrice：Original cap bond 101\n#107 Alice → Béatrice：Original cap bond 102\n#108 Alice → Béatrice：Original cap bond 103\n#109 Alice → Béatrice：Original cap bond 104\n#110 Alice → Béatrice：Original cap bond 105\n#111 Alice → Béatrice：Original cap bond 106\n#112 Alice → Béatrice：Original cap bond 107\n#113 Alice → Béatrice：Original cap bond 108\n#114 Alice → Béatrice：Original cap bond 109\n#115 Alice → Béatrice：Original cap bond 110\n#116 Alice → Béatrice：Original cap bond 111\n#117 Alice → Béatrice：Original cap bond 112\n#118 Alice → Béatrice：Original cap bond 113\n#119 Alice → Béatrice：Original cap bond 114\n#120 Alice → Béatrice：Original cap bond 115\n#121 Alice → Béatrice：Original cap bond 116\n#122 Alice → Béatrice：Original cap bond 117\n#123 Alice → Béatrice：Original cap bond 118\n#124 Alice → Béatrice：Original cap bond 119\n#125 Alice → Béatrice：Original cap bond 120\n#126 Alice → Béatrice：Original cap bond 121\n#127 Alice → Béatrice：Original cap bond 122\n#128 Alice → Béatrice：Original cap bond 123\n#129 Alice → Béatrice：Original cap bond 124\n#130 Alice → Béatrice：Original cap bond 125\n#131 Alice → Béatrice：Original cap bond 126\n#132 Alice → Béatrice：Original cap bond 127\n#133 Alice → Béatrice：Original cap bond 128\n#134 Alice → Béatrice：Original cap bond 129\n#135 Alice → Béatrice：Original cap bond 130\n#136 Alice → Béatrice：Original cap bond 131\n#137 Alice → Béatrice：Original cap bond 132\n#138 Alice → Béatrice：Original cap bond 133\n#139 Alice → Béatrice：Original cap bond 134\n#140 Alice → Béatrice：Original cap bond 135\n#141 Alice → Béatrice：Original cap bond 136\n#142 Alice → Béatrice：Original cap bond 137\n#143 Alice → Béatrice：Original cap bond 138\n#144 Alice → Béatrice：Original cap bond 139\n#145 Alice → Béatrice：Original cap bond 140\n#146 Alice → Béatrice：Original cap bond 141\n#147 Alice → Béatrice：Original cap bond 142\n#148 Alice → Béatrice：Original cap bond 143\n#149 Alice → Béatrice：Original cap bond 144\n#150 Alice → Béatrice：Original cap bond 145\n#151 Alice → Béatrice：Original cap bond 146\n#152 Alice → Béatrice：Original cap bond 147\n#153 Alice → Béatrice：Original cap bond 148\n#154 Alice → Béatrice：Original cap bond 149\n#155 Alice → Béatrice：Original cap bond 150\n#156 Alice → Béatrice：Original cap bond 151\n#157 Alice → Béatrice：Original cap bond 152\n#158 Alice → Béatrice：Original cap bond 153\n#159 Alice → Béatrice：Original cap bond 154\n#160 Alice → Béatrice：Original cap bond 155",
+      "summary": "【层级叙事摘要（章→卷→全书，派生记忆；只含已验证节点）】\n【全书截至本章】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice…\n【本卷截至本章：Current volume】\n- Original fallback chapter：Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice origin…\n【当前章之前的摘要节点】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#6：Original stored derived memory {summary}",
+      "cache": [
+        {
+          "level": "chapter",
+          "sourceChapterId": 1,
+          "sourceOutlineNodeId": 4,
+          "title": "Earlier original",
+          "summary": "Earlier original summary.",
+          "sourceHash": "5ee8214db35c84cbdd8e62ca4311b123751b4c559b0747e82d82b89ffbc8648c",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 2,
+          "sourceOutlineNodeId": 5,
+          "title": "Prior original 😀",
+          "summary": "Prior original summary.",
+          "sourceHash": "473fcc03b0d7ba5629d1da26298f870fd389ed1540bd1371ead3e390a3689dbb",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 5,
+          "sourceOutlineNodeId": 8,
+          "title": "Original fallback chapter",
+          "summary": "Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…",
+          "sourceHash": "e6e53e6d9976c9ff86ddd1eac76feac7c07e95df49673194064c1157a8413baa",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 6,
+          "sourceOutlineNodeId": 9,
+          "title": "章节#6",
+          "summary": "Original stored derived memory {summary}",
+          "sourceHash": "c89aa4d0f135051e0363582fe6e9603e1714ba1b67e4bd2bbd815378839c1246",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 3,
+          "sourceOutlineNodeId": 6,
+          "title": "Current {title}",
+          "summary": "Alice meets Béatrice\n正文摘录：Current original body.",
+          "sourceHash": "ae5458f42198112122536c6ffb7ac1ce978ae5074ce540698c01de446e0d3561",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 7,
+          "sourceOutlineNodeId": 7,
+          "title": "Next original",
+          "summary": "正文摘录：Alice FUTURE_BODY_SECRET.",
+          "sourceHash": "0391643d022a2268d9a3fc04a35d2c124bc284a6ff32020e31e27dd1143add9e",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 4,
+          "sourceOutlineNodeId": null,
+          "title": "Future original",
+          "summary": "正文摘录：Future original body.",
+          "sourceHash": "3777bad464257061d7321d4f6ac1b2fae611bc5881ad8612be94bf43ceae2e8c",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": 1,
+          "title": "Early volume",
+          "summary": "- Earlier original：Earlier original summary.",
+          "sourceHash": "81c51423cdd4a420fb87053ad2d0f2a3c604964479cfd85d94b5257232eea02b",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": 2,
+          "title": "Middle volume",
+          "summary": "- Prior original 😀：Prior original summary.",
+          "sourceHash": "6373b6c2346f6acd564690495d86f86d16f4f3004f0479dfbc3553364629680e",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": 3,
+          "title": "Current volume",
+          "summary": "- Original fallback chapter：Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice origin…",
+          "sourceHash": "385369f8aa1b8d2c7323a424ddbfbdd78e3bcfba552c998acf49bcf4698ab8c7",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": null,
+          "title": "未分卷章节",
+          "summary": "- Future original：正文摘录：Future original body.",
+          "sourceHash": "bf79f121c8a990f2d0fa5fa178340a406ab1158ea663f785c3acb467abd6c683",
+          "status": "verified"
+        },
+        {
+          "level": "book",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": null,
+          "title": "全书叙事摘要",
+          "summary": "- Early volume：- Earlier original：Earlier original summary.\n- Middle volume：- Prior original 😀：Prior original summary.\n- Current volume：- Original fallback chapter：Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice original plan Alice origin…\n- 未分卷章节：- Future original：正文摘录：Future original body.",
+          "sourceHash": "7591d03b746e17c49d14b5f319832b222a1de57c8a6f30103821ce5538ede746",
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "mode": "empty",
+      "segments": [
+        {
+          "key": "retrievedPassages",
+          "label": "相关前文召回(NS-5 混合检索)",
+          "content": "【层级叙事摘要（章→卷→全书，派生记忆；只含已验证节点）】\n【全书截至本章】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#5：Original stored derived memory {summary}\n【本卷截至本章：Current volume】\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#5：Original stored derived memory {summary}\n【当前章之前的摘要节点】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#5：Original stored derived memory {summary}",
+          "hash": "27f4f818b5a0104a5aba186f45dd683fa825ea514e57bd5f6058117fe4d1de73"
+        },
+        {
+          "key": "characterPassages",
+          "label": "该角色的正文表现",
+          "content": "【「Alice」在正文中的真实表现（补全须符合，勿编造与正文矛盾的设定）】\n\n〖Future original〗Alice FUTURE_BODY_SECRET.\n\n〖〗Alice observes an original event.\n\n〖Original fallback chapter〗Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀",
+          "hash": "167a0ccea361a5bf96c04e881ee0332e080d2fcc57bdb8275a9e00903e63247b"
+        },
+        {
+          "key": "storyTimeline",
+          "label": "故事年表",
+          "content": "",
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "key": "storyTimelineTarget",
+          "label": "目标故事年表事件",
+          "content": "",
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "key": "characterRelations",
+          "label": "角色关系",
+          "content": "",
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "key": "storyArcs",
+          "label": "故事线",
+          "content": "",
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "key": "storylineProgress",
+          "label": "作者确认的故事线进度与交汇",
+          "content": "",
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "key": "foreshadows",
+          "label": "伏笔状态",
+          "content": "",
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "globalForeshadows": "",
+      "allRelations": "",
+      "summary": "【层级叙事摘要（章→卷→全书，派生记忆；只含已验证节点）】\n【全书截至本章】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#5：Original stored derived memory {summary}\n【本卷截至本章：Current volume】\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#5：Original stored derived memory {summary}\n【当前章之前的摘要节点】\n- Earlier original：Earlier original summary.\n- Prior original 😀：Prior original summary.\n- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#5：Original stored derived memory {summary}",
+      "cache": [
+        {
+          "level": "chapter",
+          "sourceChapterId": 1,
+          "sourceOutlineNodeId": 4,
+          "title": "Earlier original",
+          "summary": "Earlier original summary.",
+          "sourceHash": "5ee8214db35c84cbdd8e62ca4311b123751b4c559b0747e82d82b89ffbc8648c",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 2,
+          "sourceOutlineNodeId": 5,
+          "title": "Prior original 😀",
+          "summary": "Prior original summary.",
+          "sourceHash": "473fcc03b0d7ba5629d1da26298f870fd389ed1540bd1371ead3e390a3689dbb",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 4,
+          "sourceOutlineNodeId": 8,
+          "title": "Original fallback chapter",
+          "summary": "Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…",
+          "sourceHash": "e6e53e6d9976c9ff86ddd1eac76feac7c07e95df49673194064c1157a8413baa",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 5,
+          "sourceOutlineNodeId": 9,
+          "title": "章节#5",
+          "summary": "Original stored derived memory {summary}",
+          "sourceHash": "c89aa4d0f135051e0363582fe6e9603e1714ba1b67e4bd2bbd815378839c1246",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 3,
+          "sourceOutlineNodeId": 6,
+          "title": "Current {title}",
+          "summary": "正文摘录：Current original body.",
+          "sourceHash": "ae5458f42198112122536c6ffb7ac1ce978ae5074ce540698c01de446e0d3561",
+          "status": "verified"
+        },
+        {
+          "level": "chapter",
+          "sourceChapterId": 6,
+          "sourceOutlineNodeId": 7,
+          "title": "Next original",
+          "summary": "正文摘录：Alice FUTURE_BODY_SECRET.",
+          "sourceHash": "0391643d022a2268d9a3fc04a35d2c124bc284a6ff32020e31e27dd1143add9e",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": 1,
+          "title": "Early volume",
+          "summary": "- Earlier original：Earlier original summary.",
+          "sourceHash": "81c51423cdd4a420fb87053ad2d0f2a3c604964479cfd85d94b5257232eea02b",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": 2,
+          "title": "Middle volume",
+          "summary": "- Prior original 😀：Prior original summary.",
+          "sourceHash": "6373b6c2346f6acd564690495d86f86d16f4f3004f0479dfbc3553364629680e",
+          "status": "verified"
+        },
+        {
+          "level": "volume",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": 3,
+          "title": "Current volume",
+          "summary": "- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#5：Original stored derived memory {summary}\n- Current {title}：正文摘录：Current original body.\n- Next original：正文摘录：Alice FUTURE_BODY_SECRET.",
+          "sourceHash": "50bf5424622dc067e777f9f32cb7af3927b511ae79445421d11329f7ca56be78",
+          "status": "verified"
+        },
+        {
+          "level": "book",
+          "sourceChapterId": null,
+          "sourceOutlineNodeId": null,
+          "title": "全书叙事摘要",
+          "summary": "- Early volume：- Earlier original：Earlier original summary.\n- Middle volume：- Prior original 😀：Prior original summary.\n- Current volume：- Original fallback chapter：Original fallback plan\n正文摘录：Alice keeps the original key. Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Original body 😀 Ori…\n- 章节#5：Original stored derived memory {summary}\n- Current {title}：正文摘录：Current original body.\n- Next original：正文摘录：Alice FUTURE_BODY_SECRET.",
+          "sourceHash": "aa745de1d0ad4344a59967afff673a10f956ea086316fa99cc142a912f1a98ca",
+          "status": "verified"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "value": "{",
+      "inspection": {
+        "valid": false,
+        "error": "阶段数据不是有效 JSON。"
+      },
+      "strict": "故事阶段JSON损坏，原始内容已保留。"
+    },
+    {
+      "value": "{}",
+      "inspection": {
+        "valid": false,
+        "error": "阶段数据必须是 JSON 数组。"
+      },
+      "strict": "故事阶段必须是完整数组，原始内容已保留。"
+    },
+    {
+      "value": "[null]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1必须是对象。"
+      },
+      "strict": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "value": "[{\"id\":\"original\",\"title\":\"Original\",\"description\":\"\",\"keyEvents\":[]},{\"id\":\"original\",\"title\":\"Original\",\"description\":\"\",\"keyEvents\":[]}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 2的 ID 必须是非空且不重复的文本。"
+      },
+      "strict": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "value": "[{\"id\":\"original\",\"title\":1,\"description\":\"\",\"keyEvents\":[]}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的标题和描述必须是文本。"
+      },
+      "strict": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "value": "[{\"id\":\"original\",\"title\":\"Original\",\"description\":\"\",\"keyEvents\":[1]}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的关键事件必须是文本数组；没有事件时请填写 []。"
+      },
+      "strict": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "value": "[{\"id\":\"original\",\"title\":\"Original\",\"description\":\"\",\"keyEvents\":[],\"turningPoint\":1}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的转折点必须是文本或省略该字段。"
+      },
+      "strict": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "value": "[{\"id\":\"original\",\"title\":\"Original\",\"description\":\"\",\"keyEvents\":[],\"startVolume\":\"1\"}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的卷范围必须是数字或省略该字段。"
+      },
+      "strict": "故事阶段结构异常或标识重复，原始内容已保留。"
+    }
+  ],
+  "parserSourceSHA256": "69d0f5d5f6c880291800af2d768f9d9a4ae99cdecfd73d6f272398f1ac038baa",
+  "parserCases": [
+    {
+      "index": 0,
+      "raw": null,
+      "inspection": {
+        "valid": false,
+        "error": "阶段数据必须是 JSON 数组。"
+      },
+      "authorError": "故事阶段JSON格式异常，原始内容已保留。"
+    },
+    {
+      "index": 1,
+      "raw": "not-json",
+      "inspection": {
+        "valid": false,
+        "error": "阶段数据不是有效 JSON。"
+      },
+      "authorError": "故事阶段JSON损坏，原始内容已保留。"
+    },
+    {
+      "index": 2,
+      "raw": "{}",
+      "inspection": {
+        "valid": false,
+        "error": "阶段数据必须是 JSON 数组。"
+      },
+      "authorError": "故事阶段必须是完整数组，原始内容已保留。"
+    },
+    {
+      "index": 3,
+      "raw": "[null]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1必须是对象。"
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 4,
+      "raw": "[{\"id\":\"\",\"title\":\"Original stage\",\"description\":\"Original description\",\"keyEvents\":[]}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的 ID 必须是非空且不重复的文本。"
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 5,
+      "raw": "[{\"id\":\"stage-original\",\"title\":\"Original stage\",\"description\":\"Original description\",\"keyEvents\":[]},{\"id\":\"stage-original\",\"title\":\"Original stage\",\"description\":\"Original description\",\"keyEvents\":[]}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 2的 ID 必须是非空且不重复的文本。"
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 6,
+      "raw": "[{\"id\":\"stage-original\",\"title\":1,\"description\":\"Original description\",\"keyEvents\":[]}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的标题和描述必须是文本。"
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 7,
+      "raw": "[{\"id\":\"stage-original\",\"title\":\"Original stage\",\"description\":null,\"keyEvents\":[]}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的标题和描述必须是文本。"
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 8,
+      "raw": "[{\"id\":\"stage-original\",\"title\":\"Original stage\",\"description\":\"Original description\",\"keyEvents\":\"bad\"}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的关键事件必须是文本数组；没有事件时请填写 []。"
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 9,
+      "raw": "[{\"id\":\"stage-original\",\"title\":\"Original stage\",\"description\":\"Original description\",\"keyEvents\":[1]}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的关键事件必须是文本数组；没有事件时请填写 []。"
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 10,
+      "raw": "[{\"id\":\"stage-original\",\"title\":\"Original stage\",\"description\":\"Original description\",\"keyEvents\":[],\"turningPoint\":1}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的转折点必须是文本或省略该字段。"
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 11,
+      "raw": "[{\"id\":\"stage-original\",\"title\":\"Original stage\",\"description\":\"Original description\",\"keyEvents\":[],\"startVolume\":\"1\"}]",
+      "inspection": {
+        "valid": false,
+        "error": "阶段 1的卷范围必须是数字或省略该字段。"
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 12,
+      "raw": "[{\"id\":\"stage-original\",\"title\":\"Original stage\",\"description\":\"Original description\",\"keyEvents\":[],\"endVolume\":0}]",
+      "inspection": {
+        "valid": true,
+        "stages": [
+          {
+            "id": "stage-original",
+            "title": "Original stage",
+            "description": "Original description",
+            "keyEvents": [],
+            "endVolume": 0
+          }
+        ]
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 13,
+      "raw": "[{\"id\":\"stage-original\",\"title\":\"Original stage\",\"description\":\"Original description\",\"keyEvents\":[],\"startVolume\":3,\"endVolume\":1}]",
+      "inspection": {
+        "valid": true,
+        "stages": [
+          {
+            "id": "stage-original",
+            "title": "Original stage",
+            "description": "Original description",
+            "keyEvents": [],
+            "startVolume": 3,
+            "endVolume": 1
+          }
+        ]
+      },
+      "authorError": "故事阶段结构异常或标识重复，原始内容已保留。"
+    },
+    {
+      "index": 14,
+      "raw": "[{\"id\":\"stage-original\",\"title\":\"Original stage\",\"description\":\"Original description\",\"keyEvents\":[],\"extension\":{\"raw\":\"Original {value}\"}}]",
+      "inspection": {
+        "valid": true,
+        "stages": [
+          {
+            "id": "stage-original",
+            "title": "Original stage",
+            "description": "Original description",
+            "keyEvents": [],
+            "extension": {
+              "raw": "Original {value}"
+            }
+          }
+        ]
+      },
+      "authorError": "",
+      "authorResult": [
+        {
+          "id": "stage-original",
+          "title": "Original stage",
+          "description": "Original description",
+          "keyEvents": [],
+          "extension": {
+            "raw": "Original {value}"
+          }
+        }
+      ]
+    }
+  ]
+}

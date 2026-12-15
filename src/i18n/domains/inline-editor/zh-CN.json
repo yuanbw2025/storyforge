@@ -1,0 +1,12 @@
+{
+  "invalidValue": "字段内容格式异常，应为文本。原始数据已保留，未自动覆盖。",
+  "viewOriginalValue": "查看原始字段内容",
+  "unprintableValue": "原值不能直接展示。请先导出完整备份，再恢复异常字段。",
+  "retainedDraft": "未保存的输入仍保留在当前页：",
+  "backupBeforeRepair": "请先导出完整备份，再恢复异常字段。",
+  "saving": "正在保存…",
+  "notSaved": "未保存：{reason} 输入已保留。",
+  "retrySave": "重试保存",
+  "clickToEdit": "点击编辑…",
+  "retryNamed": "重试保存{label}"
+}

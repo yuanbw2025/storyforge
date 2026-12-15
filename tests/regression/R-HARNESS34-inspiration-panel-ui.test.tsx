@@ -2,7 +2,8 @@ import { INSPIRATION_PREPARATION_MODES, INSPIRATION_PREPARATION_LABELS, INSPIRAT
 import { usePromptStore } from '../../src/stores/prompt'
 import { INSPIRATION_PREPARATION_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-preparation'
 import { ToastProvider } from '../../src/components/shared/Toast'
-import { act, createElement } from 'react'
+import { act, createElement, type ComponentProps } from 'react'
+import type PromptRunPanel from '../../src/components/shared/PromptRunPanel'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '../../src/lib/types'
@@ -22,7 +23,12 @@ vi.mock('../../src/hooks/useIncrementalInspiration', () => ({
 vi.mock('../../src/hooks/useInspirationPromptConfig', () => ({
   useInspirationPromptConfig: (_project: unknown, module: string | null) => ({
     enabled: module !== null, ready: true, unapplied: false, parameters: {}, system: null, user: null,
-    configuration: { template: null, error: '', onRetry: async () => undefined },
+    configuration: {
+      template: null, mode: 'follow-default', choices: [], loading: false, saving: false, error: '',
+      onSelect: async () => undefined, onFollowDefault: async () => undefined,
+      onSaveAs: async () => undefined, onRetry: async () => undefined,
+      onTemperatureChange: async () => undefined,
+    } satisfies NonNullable<ComponentProps<typeof PromptRunPanel>['configuration']>,
     prepareRequest: async () => ({ version: 1, moduleKey: module, selection: { templateHash: 'visible-selected-version' } }),
   }),
 }))
@@ -111,7 +117,7 @@ function createFusionState() {
     inspiration: '',
     setInspiration: vi.fn(),
     userHint: '',
-    setUserHint: vi.fn(),
+    setUserHint: vi.fn(), selectDirectionChoice: vi.fn(), clearDirectionChoice: vi.fn(), directionChoice: null,
     result: null,
     mwResult: null,
     mwAdopted: false,
@@ -137,7 +143,11 @@ function createFusionState() {
 }
 
 beforeEach(() => {
-  usePromptStore.setState({ templates: INSPIRATION_PREPARATION_PROMPT_SEEDS.map((seed, i) => ({ ...seed, id: i + 700, createdAt: 1, updatedAt: 1 })) })
+  usePromptStore.setState({
+    loaded: true,
+    initializationIssue: null,
+    templates: INSPIRATION_PREPARATION_PROMPT_SEEDS.map((seed, i) => ({ ...seed, id: i + 700, createdAt: 1, updatedAt: 1 })),
+  })
   mocks.fusion = createFusionState()
 })
 
@@ -171,7 +181,7 @@ describe('R-HARNESS34 · 分步骤灵感面板接入 inspiration.reverse Skill',
     })
     const generate = [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === INSPIRATION_PREPARATION_LABELS[mode])!
     await act(async () => generate.click())
-    expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({ moduleKey: INSPIRATION_PREPARATION_MODULES[mode], systemOverride: '本轮可见System修改', userOverride: '本轮可见User修改' }))
+    expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({ moduleKey: INSPIRATION_PREPARATION_MODULES[mode], systemOverride: '本轮可见System修改', userOverride: '本轮可见User修改' }), 'zh-CN')
     expect(usePromptStore.getState().getActive(INSPIRATION_PREPARATION_MODULES[mode]).systemPrompt).toBe(before)
   })
 
@@ -184,7 +194,7 @@ describe('R-HARNESS34 · 分步骤灵感面板接入 inspiration.reverse Skill',
     expect(mocks.generate).toHaveBeenCalledOnce()
     expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({
       moduleKey: 'inspiration.reverse', selection: { templateHash: 'visible-selected-version' },
-    }))
+    }), 'zh-CN')
   })
 
   it('刷新恢复的候选可编辑、拒绝和确认', async () => {
@@ -250,9 +260,9 @@ describe('R-HARNESS34 · 分步骤灵感面板接入 inspiration.reverse Skill',
     expect(host.textContent).toContain('创作定位·方向未定')
     const buttons = [...host.querySelectorAll<HTMLButtonElement>('button')].filter(button => button.textContent?.includes('采用此定位继续深化'))
     await act(async () => buttons[1].click())
-    expect(mocks.fusion.setAction).toHaveBeenCalledWith('position-defined')
-    expect(mocks.fusion.setUserHint).toHaveBeenCalledWith(expect.stringContaining('灵感方向选择=2'))
-    expect(mocks.fusion.setUserHint).toHaveBeenCalledWith(expect.stringContaining('3万字一次成稿，不写大阴谋。'))
+    expect(mocks.fusion.selectDirectionChoice).toHaveBeenCalledWith({ kind: 'position-open', index: 2, title: '关系与归客' })
+    expect(mocks.fusion.setUserHint).not.toHaveBeenCalled()
+    expect(mocks.fusion.userHint).toBe('3万字一次成稿，不写大阴谋。')
   })
 
 })

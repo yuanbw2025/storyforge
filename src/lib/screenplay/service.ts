@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { screenplayUiTextV1 } from '../../i18n/screenplay-ui-text'
+import { ScreenplayMessageErrorV1 } from '../../i18n/screenplay-diagnostics'
 import { nanoid } from 'nanoid'
 import { db } from '../db/schema'
 import type { AdaptationProject, ScreenplayBlock, ScreenplayScene, ScreenplaySceneStatus, WorkspaceScope } from '../types'
@@ -28,9 +31,9 @@ async function requireScreenplay(scopeInput: WorkspaceScope, requireEditable = f
     db.works.get(scope.workId),
     db.adaptationProjects.where('workId').equals(scope.workId).first(),
   ])
-  if (!work || effectiveWorkKind(work) !== 'screenplay' || !adaptation || adaptation.medium !== 'screenplay') throw new Error('[screenplay] 当前 Work 不是有效剧本改编')
-  if (adaptation.projectId !== scope.projectId || adaptation.worldId !== scope.worldId) throw new Error('[screenplay] 改编根越过当前 scope')
-  if (requireEditable && adaptation.status === 'complete') throw new Error('[screenplay] 剧本已正式完稿；请先重新打开审校')
+  if (!work || effectiveWorkKind(work) !== 'screenplay' || !adaptation || adaptation.medium !== 'screenplay') throw new ScreenplayMessageErrorV1('msg_0cf03e92e0')
+  if (adaptation.projectId !== scope.projectId || adaptation.worldId !== scope.worldId) throw new ScreenplayMessageErrorV1('msg_76723af921')
+  if (requireEditable && adaptation.status === 'complete') throw new ScreenplayMessageErrorV1('msg_cf83292672')
   return { scope, adaptation }
 }
 
@@ -51,13 +54,13 @@ export async function listScreenplayScenes(scopeInput: WorkspaceScope): Promise<
 export async function createScreenplayScene(scopeInput: WorkspaceScope, draft: ScreenplaySceneDraftV1): Promise<ScreenplayScene> {
   const { scope, adaptation } = await requireScreenplay(scopeInput, true)
   const freshness = await inspectAdaptationFreshness(adaptation.id!)
-  if (freshness.status !== 'unchanged') throw new Error('[screenplay] 来源已变化或缺失；可编辑旧场景，但不能创建新正式场景')
-  if (!['producing', 'review'].includes(adaptation.status)) throw new Error('[screenplay] 请先确认 Brief/Plan 并开始剧本生产')
+  if (freshness.status !== 'unchanged') throw new ScreenplayMessageErrorV1('msg_5867c3890c')
+  if (!['producing', 'review'].includes(adaptation.status)) throw new ScreenplayMessageErrorV1('msg_0d2d752ed8')
   const deps = await validationDependencies(adaptation, adaptation.activeSourceManifestVersion)
   const now = Date.now()
   return db.transaction('rw', scopeTransactionTables(db.screenplayScenes, db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings), async () => {
     const current = await db.adaptationProjects.get(adaptation.id!)
-    if (!current || current.revision !== adaptation.revision || current.activeSourceManifestHash !== adaptation.activeSourceManifestHash) throw new Error('[screenplay] 改编计划已变化，请刷新')
+    if (!current || current.revision !== adaptation.revision || current.activeSourceManifestHash !== adaptation.activeSourceManifestHash) throw new ScreenplayMessageErrorV1('msg_ff137337cd')
     const existing = await db.screenplayScenes.where('adaptationProjectId').equals(adaptation.id!).toArray()
     const scene: ScreenplayScene = stampNewRecord(scope, 'screenplayScenes', {
       projectId: scope.projectId,
@@ -84,8 +87,8 @@ export async function createScreenplayScene(scopeInput: WorkspaceScope, draft: S
       updatedAt: now,
     }, { owner: 'work' })
     assertValidScreenplaySceneV1({ scene, adaptation: current, ...deps })
-    if (existing.some(row => row.stableKey === scene.stableKey)) throw new Error('[screenplay] 场景 stableKey 重复')
-    if (existing.some(row => row.episodeNumber === scene.episodeNumber && row.sceneNumber === scene.sceneNumber)) throw new Error('[screenplay] 同集场景号重复')
+    if (existing.some(row => row.stableKey === scene.stableKey)) throw new ScreenplayMessageErrorV1('msg_3611faa6df')
+    if (existing.some(row => row.episodeNumber === scene.episodeNumber && row.sceneNumber === scene.sceneNumber)) throw new ScreenplayMessageErrorV1('msg_1f22b54e6a')
     const id = await db.screenplayScenes.add(scene) as number
     return { ...scene, id }
   })
@@ -103,9 +106,9 @@ export async function updateScreenplayScene(input: {
     ...(input.recordUpdate ? [db.snapshots] : [])), async () => {
     await requireScreenplay(input.scope, true)
     const scene = await db.screenplayScenes.get(input.sceneId)
-    if (!scene || !await assertRecordInScope(scope, 'screenplayScenes', scene, { owner: 'work' }) || scene.adaptationProjectId !== adaptation.id) throw new Error('[screenplay] 场景不存在或越界')
-    if (scene.revision !== input.expectedRevision) throw new Error('[screenplay] 场景已变化，请刷新')
-    if (scene.status === 'locked' && input.patch.status !== 'draft') throw new Error('[screenplay] 锁定场景必须先解锁')
+    if (!scene || !await assertRecordInScope(scope, 'screenplayScenes', scene, { owner: 'work' }) || scene.adaptationProjectId !== adaptation.id) throw new ScreenplayMessageErrorV1('msg_275fef20e1')
+    if (scene.revision !== input.expectedRevision) throw new ScreenplayMessageErrorV1('msg_0d1c455721')
+    if (scene.status === 'locked' && input.patch.status !== 'draft') throw new ScreenplayMessageErrorV1('msg_1864d936f5')
     const nextRevision = scene.revision + 1
     const changesContent = Object.keys(input.patch).some(key => key !== 'status')
     const next: ScreenplayScene = {
@@ -122,7 +125,7 @@ export async function updateScreenplayScene(input: {
     const deps = await validationDependencies(adaptation, next.sourceReviewManifestVersion)
     assertValidScreenplaySceneV1({ scene: next, adaptation, ...deps })
     const collisions = await db.screenplayScenes.where('[adaptationProjectId+episodeNumber+sceneNumber]').equals([adaptation.id!, next.episodeNumber, next.sceneNumber]).toArray()
-    if (collisions.some(row => row.id !== scene.id)) throw new Error('[screenplay] 同集场景号重复')
+    if (collisions.some(row => row.id !== scene.id)) throw new ScreenplayMessageErrorV1('msg_1f22b54e6a')
     await db.screenplayScenes.put(next)
     await input.recordUpdate?.(next)
     return next
@@ -138,19 +141,19 @@ export async function deleteScreenplayScene(input: { scope: WorkspaceScope; scen
   await db.transaction('rw', scopeTransactionTables(db.screenplayScenes, db.adaptationProjects), async () => {
     await requireScreenplay(input.scope, true)
     const scene = await db.screenplayScenes.get(input.sceneId)
-    if (!scene || !await assertRecordInScope(scope, 'screenplayScenes', scene, { owner: 'work' }) || scene.adaptationProjectId !== adaptation.id) throw new Error('[screenplay] 场景不存在或越界')
-    if (scene.status === 'locked') throw new Error('[screenplay] 锁定场景必须先解锁才能删除')
+    if (!scene || !await assertRecordInScope(scope, 'screenplayScenes', scene, { owner: 'work' }) || scene.adaptationProjectId !== adaptation.id) throw new ScreenplayMessageErrorV1('msg_275fef20e1')
+    if (scene.status === 'locked') throw new ScreenplayMessageErrorV1('msg_e3482804b2')
     await db.screenplayScenes.delete(scene.id!)
   })
 }
 
 export async function reorderScreenplayScenes(input: { scope: WorkspaceScope; orderedSceneIds: number[] }): Promise<ScreenplayScene[]> {
   const { adaptation } = await requireScreenplay(input.scope, true)
-  if (new Set(input.orderedSceneIds).size !== input.orderedSceneIds.length) throw new Error('[screenplay] 排序包含重复场景')
+  if (new Set(input.orderedSceneIds).size !== input.orderedSceneIds.length) throw new ScreenplayMessageErrorV1('msg_85c4b7c571')
   return db.transaction('rw', scopeTransactionTables(db.screenplayScenes, db.adaptationProjects), async () => {
     await requireScreenplay(input.scope, true)
     const rows = await db.screenplayScenes.where('adaptationProjectId').equals(adaptation.id!).toArray()
-    if (rows.length !== input.orderedSceneIds.length || rows.some(row => !input.orderedSceneIds.includes(row.id!))) throw new Error('[screenplay] 排序必须覆盖全部场景')
+    if (rows.length !== input.orderedSceneIds.length || rows.some(row => !input.orderedSceneIds.includes(row.id!))) throw new ScreenplayMessageErrorV1('msg_094cb04f92')
     const byId = new Map(rows.map(row => [row.id!, row]))
     const now = Date.now()
     const ordered = input.orderedSceneIds.map((id, order) => ({ ...byId.get(id)!, order, revision: byId.get(id)!.revision + 1, updatedAt: now }))
@@ -204,18 +207,18 @@ async function copySceneCard(scope: WorkspaceScope, original: ScreenplayScene, n
   }
 }
 
-export async function duplicateScreenplayScene(input: { scope: WorkspaceScope; sceneId: number }): Promise<ScreenplayScene> {
+export async function duplicateScreenplayScene(input: { scope: WorkspaceScope; sceneId: number; locale?: LangCode }): Promise<ScreenplayScene> {
   return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
     const scenes = await listScreenplayScenes(input.scope)
     const scene = scenes.find(row => row.id === input.sceneId)
-    if (!scene) throw new Error('[screenplay] 场景不存在或越界')
+    if (!scene) throw new ScreenplayMessageErrorV1('msg_275fef20e1')
     const episodeScenes = scenes.filter(row => row.episodeNumber === scene.episodeNumber)
     const copy = await createScreenplayScene(input.scope, {
       ...scene,
       stableKey: undefined,
       sceneNumber: Math.max(0, ...episodeScenes.map(row => row.sceneNumber)) + 1,
       order: scenes.length,
-      summary: `${scene.summary}（副本）`,
+      summary: screenplayUiTextV1(input.locale??'zh-CN','copySummary',{p0:scene.summary}),
       blocks: scene.blocks.map(block => ({ ...block, id: `block_${nanoid(12)}` })),
       status: scene.status === 'locked' ? 'draft' : scene.status,
     })
@@ -224,20 +227,20 @@ export async function duplicateScreenplayScene(input: { scope: WorkspaceScope; s
   })
 }
 
-export async function splitScreenplayScene(input: { scope: WorkspaceScope; sceneId: number; blockIndex: number; expectedRevision: number }): Promise<[ScreenplayScene, ScreenplayScene]> {
+export async function splitScreenplayScene(input: { scope: WorkspaceScope; sceneId: number; blockIndex: number; expectedRevision: number; locale?: LangCode }): Promise<[ScreenplayScene, ScreenplayScene]> {
   return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
     const scenes = await listScreenplayScenes(input.scope)
     const scene = scenes.find(row => row.id === input.sceneId)
-    if (!scene || scene.revision !== input.expectedRevision) throw new Error('[screenplay] 场景不存在或已变化')
-    if (scene.status === 'locked') throw new Error('[screenplay] 锁定场景必须先解锁')
-    if (!Number.isInteger(input.blockIndex) || input.blockIndex < 1 || input.blockIndex >= scene.blocks.length) throw new Error('[screenplay] 拆分位置非法')
+    if (!scene || scene.revision !== input.expectedRevision) throw new ScreenplayMessageErrorV1('msg_8da5a87cb7')
+    if (scene.status === 'locked') throw new ScreenplayMessageErrorV1('msg_1864d936f5')
+    if (!Number.isInteger(input.blockIndex) || input.blockIndex < 1 || input.blockIndex >= scene.blocks.length) throw new ScreenplayMessageErrorV1('msg_917422d065')
     const first = await updateScreenplayScene({ scope: input.scope, sceneId: scene.id!, expectedRevision: scene.revision, patch: { blocks: scene.blocks.slice(0, input.blockIndex), estimatedSeconds: Math.max(1, Math.round(scene.estimatedSeconds * input.blockIndex / scene.blocks.length)) } })
     const second = await createScreenplayScene(input.scope, {
       ...scene,
       stableKey: undefined,
       sceneNumber: Math.max(0, ...scenes.filter(row => row.episodeNumber === scene.episodeNumber).map(row => row.sceneNumber)) + 1,
       order: scenes.length,
-      summary: `${scene.summary}（续）`,
+      summary: screenplayUiTextV1(input.locale??'zh-CN','continuedSummary',{p0:scene.summary}),
       estimatedSeconds: Math.max(1, scene.estimatedSeconds - first.estimatedSeconds),
       blocks: scene.blocks.slice(input.blockIndex),
       status: 'draft',
@@ -257,16 +260,16 @@ export async function mergeScreenplayScenes(input: { scope: WorkspaceScope; firs
     const rows = await db.screenplayScenes.where('adaptationProjectId').equals(adaptation.id!).sortBy('order')
     const firstIndex = rows.findIndex(row => row.id === input.firstSceneId)
     const secondIndex = rows.findIndex(row => row.id === input.secondSceneId)
-    if (firstIndex < 0 || secondIndex !== firstIndex + 1) throw new Error('[screenplay] 只能合并相邻场景')
+    if (firstIndex < 0 || secondIndex !== firstIndex + 1) throw new ScreenplayMessageErrorV1('msg_24997539f8')
     const first = rows[firstIndex]
     const second = rows[secondIndex]
-    if (first.revision !== input.expectedFirstRevision || second.revision !== input.expectedSecondRevision) throw new Error('[screenplay] 待合并场景已变化')
-    if (first.status === 'locked' || second.status === 'locked') throw new Error('[screenplay] 锁定场景必须先解锁')
-    if (first.episodeNumber !== second.episodeNumber || first.planSectionKey !== second.planSectionKey) throw new Error('[screenplay] 只能合并同集、同计划段场景')
+    if (first.revision !== input.expectedFirstRevision || second.revision !== input.expectedSecondRevision) throw new ScreenplayMessageErrorV1('msg_1933d63b09')
+    if (first.status === 'locked' || second.status === 'locked') throw new ScreenplayMessageErrorV1('msg_1864d936f5')
+    if (first.episodeNumber !== second.episodeNumber || first.planSectionKey !== second.planSectionKey) throw new ScreenplayMessageErrorV1('msg_958d2c0a2e')
     const cards = await db.screenplaySceneCards.where('[adaptationProjectId+manifestVersion]').equals([adaptation.id!, adaptation.activeSourceManifestVersion]).toArray()
     const firstCard = cards.find(card => card.stableKey === first.stableKey)
     const secondCard = cards.find(card => card.stableKey === second.stableKey)
-    if (firstCard && secondCard && firstCard.beatKey !== secondCard.beatKey) throw new Error('[screenplay] 不同节拍的场次请先在场次规划中调整归属，再合并')
+    if (firstCard && secondCard && firstCard.beatKey !== secondCard.beatKey) throw new ScreenplayMessageErrorV1('msg_5ccd8e37ec')
     const blockIds = new Set(first.blocks.map(block => block.id))
     const appendedBlocks = second.blocks.map(block => blockIds.has(block.id) ? { ...block, id: `block_${nanoid(12)}` } : block)
     const next: ScreenplayScene = {

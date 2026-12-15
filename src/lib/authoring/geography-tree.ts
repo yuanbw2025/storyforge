@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import type { Location } from '../types'
 import { nanoid } from '../utils/id'
 
@@ -5,9 +6,9 @@ type LocationFields = Pick<Location, 'name' | 'type' | 'description' | 'signific
 
 export function parseGeographyLocationsV1(raw: string): Location[] {
   let rows: unknown
-  try { rows = JSON.parse(raw) } catch { throw new Error('地点原文格式异常，输入已保留。') }
+  try { rows = JSON.parse(raw) } catch { throw new SfProjectCopyError('/source_3a70770932af4dc834af6762', '地点原文格式异常，输入已保留。') }
   if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== 'object' || typeof row.id !== 'string' || typeof row.name !== 'string')
-    || new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('地点记录格式异常，输入已保留。')
+    || new Set(rows.map(row => row.id)).size !== rows.length) throw new SfProjectCopyError('/source_1f0dfd8e09ef890a3b6d256c', '地点记录格式异常，输入已保留。')
   return rows
 }
 

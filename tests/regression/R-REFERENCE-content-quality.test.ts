@@ -1,9 +1,26 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { describe, it, expect } from 'vitest'
 import { selectReferenceMethods, spreadReferenceItems } from '../../src/lib/reference-analysis/context-selection'
 import { mergeAnalysisResults } from '../../src/lib/reference-analysis/merge-analysis'
 import { referenceChunkMessages } from '../../src/lib/reference-analysis/chunk-prompt'
 
 describe('reference whole evidence selection', () => {
+  it('renders the complete reading protocol and reference guidance in English, keeping the supplied material', async () => {
+    try {
+      await changeLanguage('en')
+      const sample = '英文中的原样证据 {p0}'
+      const messages = referenceChunkMessages({ runId: 1, ref: { title: 'Example', type: 'historical' } as any,
+        depth: 'deep', maxTokens: 8192, totalChunks: 1,
+        chunk: { index: 0, startChar: 0, endChar: sample.length, charCount: sample.length, text: sample } })
+      const wire = messages.map(message => message.content).join('\n')
+      expect(wire).toContain('rawExcerpt')
+      expect(wire).toContain('historicalContext')
+      for (const output of [wire, selectReferenceMethods([sample], 'en')]) {
+        expect(output).toContain(sample)
+        expect(output.replace(sample, '')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      }
+    } finally { setLang('zh-CN') }
+  }, 15_000)
   it('reports the actual source character range rather than inventing chapter locations', () => {
     const messages = referenceChunkMessages({ runId: 1, ref: { title: '残页', type: 'story' } as any,
       depth: 'deep', maxTokens: 8192, totalChunks: 3,

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type {
   RuleActionDefinitionV1,
   TtrpgCharacterTemplateV1,
@@ -137,8 +139,8 @@ export interface TtrpgOpenIntentRouteRequestV1 {
   state?: TtrpgOpenIntentRoutingSnapshotV1
 }
 
-function fail(message: string): never {
-  return p.fail(`open-intent: ${message}`)
+function fail(message: string | SfProjectCopyFragment): never {
+  return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_9927cd9d93e42f850ef0f634",`open-intent: ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfCopyParameter(message)))
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -151,7 +153,7 @@ function parseSource(value: unknown, label: string): TtrpgOpenIntentV1['source']
   if (source.startsWith('companion:')) {
     return `companion:${p.key(source.slice('companion:'.length), `${label}.actorKey`)}`
   }
-  return p.fail(`${label}: source 无效`)
+  return p.fail(((sfForwardedP02) => new SfForwardedCopy("/source_f6c986e85495a5e85fbce089",`${sfForwardedP02}: source 无效`,{p0:sfForwardedP02}))(sfForwardedParameter(label)))
 }
 
 export function parseTtrpgOpenIntentV1(value: unknown): TtrpgOpenIntentV1 {
@@ -238,13 +240,13 @@ type EffectLike = TtrpgOpenEffectPrimitiveV1 | RuleActionDefinitionV1['effects']
 
 function toActorRecords(snapshot: TtrpgOpenIntentRoutingSnapshotV1): ActorRecord[] {
   const source = snapshot.characterTemplates ?? snapshot.actors ?? snapshot.campaign?.characterTemplates
-  if (!source || !Array.isArray(source)) return fail('routing snapshot 缺少角色集合')
+  if (!source || !Array.isArray(source)) return fail(new SfProjectCopyText("/source_cf3bd5cf51795f92cbd6379c",'routing snapshot 缺少角色集合'))
   return source.map(item => item as ActorRecord)
 }
 
 function toCompanionPolicy(snapshot: TtrpgOpenIntentRoutingSnapshotV1): TtrpgOpenCompanionPolicyV1 {
   const value = snapshot.companionPolicy ?? snapshot.campaign?.companionPolicy
-  if (!value) return fail('routing snapshot 缺少 companionPolicy')
+  if (!value) return fail(new SfProjectCopyText("/source_5cb50678747abe783ac79cad",'routing snapshot 缺少 companionPolicy'))
   return parseCompanionPolicy(value, 'routing.companionPolicy')
 }
 
@@ -828,11 +830,11 @@ export function routeTtrpgOpenIntentV1(
     return routeWithSnapshot(parseTtrpgOpenIntentV1(intentOrRequest), maybeSnapshot)
   }
   if (!isRecord(intentOrRequest) || !('intent' in intentOrRequest)) {
-    return fail('route 必须接收 intent + snapshot，或分别接收两个参数')
+    return fail(new SfProjectCopyText("/source_b4fe8e4a1abd055fc2dbb580",'route 必须接收 intent + snapshot，或分别接收两个参数'))
   }
   const request = intentOrRequest as unknown as TtrpgOpenIntentRouteRequestV1
   const snapshot = request.snapshot ?? request.state
-  if (!snapshot) return fail('route 缺少只读状态快照')
+  if (!snapshot) return fail(new SfProjectCopyText("/source_aaaabbfa6509a1cbd5e7b7ee",'route 缺少只读状态快照'))
   return routeWithSnapshot(parseTtrpgOpenIntentV1(request.intent), snapshot)
 }
 

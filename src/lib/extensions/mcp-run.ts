@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { resultFromTaskOutcome, type SerializedTaskReference } from '@modelcontextprotocol/ext-tasks/client'
 import { CfWorkerJsonSchemaValidator } from '@modelcontextprotocol/client/validators/cf-worker'
@@ -40,16 +41,16 @@ function eventInTransaction<T extends AgentRunEventTypeV1>(run: AgentRunSnapshot
 }
 
 export async function previewExtensionTool(request: ExtensionReviewRequest) {
-  if (safeStartup()) throw new Error('工坊安全模式下不能执行外部工具')
+  if (safeStartup()) throw new SfProjectCopyError('/source_bed1d80a7369b48c572aa183', '工坊安全模式下不能执行外部工具')
   const profile = await db.extensionProfiles.get(request.profileId ?? -1)
-  if (!profile || request.kind !== 'tool' || profile.pluginId !== request.pluginId || profile.digest !== request.digest || !matchesExtensionScope(profile, request.scope)) throw new Error('工具请求作用域或插件版本已改变')
+  if (!profile || request.kind !== 'tool' || profile.pluginId !== request.pluginId || profile.digest !== request.digest || !matchesExtensionScope(profile, request.scope)) throw new SfProjectCopyError("/source_47291f728b86991cff980dac", '工具请求作用域或插件版本已改变')
   await checkActiveProfile(profile)
   const contract = await db.extensionContracts.where('profileId').equals(profile.id!).filter(row => row.digest === profile.digest).first()
   const manifest = parseManifest(contract?.manifest), connector = manifest.connectors?.find(item => item.id === request.connectorId)
-  if (!manifest.permissions.includes('mcp') || !connector || !request.tool || !connector.tools.includes(request.tool) || !isObject(request.toolInput)) throw new Error('工具未声明')
+  if (!manifest.permissions.includes('mcp') || !connector || !request.tool || !connector.tools.includes(request.tool) || !isObject(request.toolInput)) throw new SfProjectCopyError("/source_f83dcb3c54fcccbac7b7a948", '工具未声明')
   assertSeparateExtensionMcpEndpoint(connector.url, request.tool)
   assertJson(request.toolInput)
-  if (JSON.stringify(request.toolInput).length > 100000) throw new Error('工具参数超过 100 KB')
+  if (JSON.stringify(request.toolInput).length > 100000) throw new SfProjectCopyError("/source_8449fb01b6d3a3075041135b", '工具参数超过 100 KB')
   const checkpoint: ExtensionToolCheckpoint = { kind: 'extension-mcp', version: 1, portable: false, scope: await domainScope(profile),
     pluginId: manifest.id, digest: profile.digest, connector, tool: request.tool, input: structuredClone(request.toolInput) as Record<string, Json>,
     binding: { scope: scopeOf(profile), owner: manifest.owner, profileId: profile.id!, revision: profile.revision,
@@ -59,12 +60,12 @@ export async function previewExtensionTool(request: ExtensionReviewRequest) {
 }
 async function finish(previous: AgentRunSnapshotV1, checkpoint: ExtensionToolCheckpoint, result: unknown) {
   assertJson(result)
-  if (JSON.stringify(result).length > 1_000_000) throw new Error('工具结果超过 1 MB，未采纳为作品内容')
+  if (JSON.stringify(result).length > 1_000_000) throw new SfProjectCopyError("/source_5a7a4e64dc8eb3189551abbd", '工具结果超过 1 MB，未采纳为作品内容')
   const { scope } = checkpoint, resultHash = await hashCanonicalValue(result)
   return db.transaction('rw', agentRunScopeTransactionTablesV1(previous.run.id, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async () => {
     let run = await readVerifiedAgentRunInTransactionV1(scope, previous.run.id)
     if (run.projection.state === 'completed') return run
-    if (run.projection.lastSequence !== previous.projection.lastSequence) throw new Error('工具记录已由其他窗口推进，请刷新')
+    if (run.projection.lastSequence !== previous.projection.lastSequence) throw new SfProjectCopyError("/source_36438a63ce813a0cf22d452b", '工具记录已由其他窗口推进，请刷新')
     const append = async <T extends AgentRunEventTypeV1>(type: T, payload: AgentRunEventPayloadByTypeV1[T]) => {
       run = await eventInTransaction(run, type, payload)
     }
@@ -85,14 +86,14 @@ async function finish(previous: AgentRunSnapshotV1, checkpoint: ExtensionToolChe
 export async function executeExtensionTool(request: ExtensionReviewRequest, expectedHash: string, connection: McpConnection,
   signal?: AbortSignal, boundary?: ExtensionToolRunBoundary) {
   const preview = await previewExtensionTool(request)
-  if (preview.hash !== expectedHash) throw new Error('工具预览已变化，请重新确认')
+  if (preview.hash !== expectedHash) throw new SfProjectCopyError("/source_8b89cd788b7b71837fc02a12", '工具预览已变化，请重新确认')
   const checkpoint = preview.checkpoint, { scope } = checkpoint
-  if (connection.connector.url !== checkpoint.connector.url || connection.connector.protocol !== checkpoint.connector.protocol) throw new Error('工具连接与已确认地址不一致')
+  if (connection.connector.url !== checkpoint.connector.url || connection.connector.protocol !== checkpoint.connector.protocol) throw new SfProjectCopyError("/source_d8b931aa4e7d7dc1b625be49", '工具连接与已确认地址不一致')
   const tool = connection.tools.find(item => item.name === checkpoint.tool)
-  if (!tool) throw new Error('服务未提供清单中声明的工具')
+  if (!tool) throw new SfProjectCopyError("/source_0d74bf92af9eed732dccfa11", '服务未提供清单中声明的工具')
   const validator = new CfWorkerJsonSchemaValidator()
   const validate = validator.getValidator(tool.inputSchema as Parameters<typeof validator.getValidator>[0])
-  if (!validate(checkpoint.input).valid) throw new Error('参数不符合服务声明的输入格式')
+  if (!validate(checkpoint.input).valid) throw new SfProjectCopyError("/source_f51a94a99cea415b7ed398ab", '参数不符合服务声明的输入格式')
   let run = await createAgentRunV1({ scope, contract: {
     version: 1, objective: `外部工具 ${checkpoint.pluginId}：${checkpoint.tool}`, workflowKind: 'plan-execute', scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: { contextSourceKeys: [], writeTargets: [] }, runtimeBindingHash: preview.hash,
@@ -133,7 +134,7 @@ export async function executeExtensionTool(request: ExtensionReviewRequest, expe
 export async function runReviewedExtensionTool(request: ExtensionReviewRequest, expectedHash: string,
   options: { token?: string; signal?: AbortSignal }, boundary?: ExtensionToolRunBoundary) {
   const preview = await previewExtensionTool(request)
-  if (preview.hash !== expectedHash) throw new Error('工具预览已变化，请重新确认')
+  if (preview.hash !== expectedHash) throw new SfProjectCopyError('/source_8b89cd788b7b71837fc02a12', '工具预览已变化，请重新确认')
   await boundary?.assertCurrent()
   const connection = await connectExtensionMcp(preview.checkpoint.connector, options)
   try { return await executeExtensionTool(request, expectedHash, connection, options.signal, boundary) }
@@ -142,7 +143,7 @@ export async function runReviewedExtensionTool(request: ExtensionReviewRequest, 
 
 export async function readExtensionToolRun(scope: WorkspaceScope, runId: number) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  if (!saved || !isObject(saved.resumePayload) || saved.resumePayload.kind !== 'extension-mcp') throw new Error('工具检查点不存在')
+  if (!saved || !isObject(saved.resumePayload) || saved.resumePayload.kind !== 'extension-mcp') throw new SfProjectCopyError("/source_5ef32c39b4b08ac1cd2eb56d", '工具检查点不存在')
   const value = saved.resumePayload as unknown as ExtensionToolCheckpoint
   const historicalOnly = isExtensionHistoryCopy(saved.snapshot, scope, value.scope)
   return { snapshot: saved.snapshot, checkpoint: value, historicalOnly, checkpointHash: saved.checkpoint.checkpointHash }
@@ -154,10 +155,10 @@ export function formatExtensionToolResult(result: Json) {
 /** Query/cancel an existing remote ID; never replays the original tools/call. */
 export async function refreshExtensionToolRun(scope: WorkspaceScope, runId: number, connection: McpConnection, cancel = false, signal?: AbortSignal) {
   const saved = await readExtensionToolRun(scope, runId), value = saved.checkpoint
-  if (saved.historicalOnly) throw new Error('导入的历史副本只能查看，不能查询或取消原作品的外部任务')
+  if (saved.historicalOnly) throw new SfProjectCopyError("/source_598d0a0b037ec9075e0679e1", '导入的历史副本只能查看，不能查询或取消原作品的外部任务')
   let run = saved.snapshot
   if (['completed','cancelled','failed'].includes(run.projection.state)) return run
-  if (!value.reference || value.reference.endpointId !== connection.tasks.endpointId) throw new Error('没有可查询的任务标识或连接不匹配；不会重发原始调用')
+  if (!value.reference || value.reference.endpointId !== connection.tasks.endpointId) throw new SfProjectCopyError("/source_a4e196e7634cca0a0f93dabc", '没有可查询的任务标识或连接不匹配；不会重发原始调用')
   assertSeparateExtensionMcpEndpoint(value.connector.url, value.tool)
   signal?.throwIfAborted()
   const controller = connection.tasks.task(value.reference.taskId, { requestTimeoutMs: 30000 })

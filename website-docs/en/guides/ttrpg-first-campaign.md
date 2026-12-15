@@ -1,152 +1,153 @@
-# Make and play your first TTRPG campaign
+<!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
+# <span id="make-and-play-your-first-ttrpg-campaign" class="project-doc-anchor" aria-hidden="true"></span><span id="prepare-and-run-your-first-tabletop-rpg-session-from-start-to-finish" class="project-doc-anchor" aria-hidden="true"></span>Prepare and run your first tabletop RPG session from start to finish {#制作并跑完第一次跑团}
 
-Screenshots were captured in the actual local app on 2 December 2026, using an isolated fictional workspace and bundled games. The UI shown is Simplified Chinese; captions identify the controls. Click an image for full size. Author forms, preflight checks and bundled player sessions are labeled separately. Model endpoint information is redacted where shown.
+The screenshots below were taken on December 2, 2026, in the actual local development build, using an isolated fictional demo workspace and built-in works. Click an image to enlarge it and use the captions to find the corresponding buttons. The author’s plan, preflight checks, and play in the built-in works are labeled separately. Connection domain names have been masked.
 
-This tutorial takes your own world through campaign planning, production review, publication, a first action and session continuation. **TTRPG is currently a preview.** Start with a short campaign and a clear objective before expanding. To try an existing adventure first, choose one in the library and read the [examples guide](/en/guides/examples); its progress is separate from your authored campaign.
+This tutorial starts with your own world and takes you through campaign planning, production review, publication, the first round of actions, and resuming play, in that order. **Tabletop play is currently in preview**; start with a short campaign with few locations and a clear goal before expanding it. If you just want to try it out, choose a built-in adventure from the library and read the [example guide](/en/guides/examples) first. Progress in built-in works is separate from progress in campaigns you create.
 
-## What you will make
+## <span id="what-you-will-make" class="project-doc-anchor" aria-hidden="true"></span><span id="what-to-do-this-time" class="project-doc-anchor" aria-hidden="true"></span>What to do this time {#这次要做什么}
 
-Our **sample author input**, not a bundled module, is “investigate why the harbor warehouse lights went out.” The player is a night watch officer who knows the warehouse keeper. Within one night, discover the cause and choose between repairing the light and evacuating people first. Prepare the harbor, warehouse, keeper and blackout background; a complete world history is unnecessary.
+The example below, “Investigate why the lights went out at the harbor warehouse,” is an **example of author input**, not a module included with the system. The player is a night watchman who knows the warehouse manager. They have one night to find out what happened and decide whether to fix the lights or evacuate first. Start by preparing the harbor, the warehouse, the manager, and the background to the outage. There’s no need to write the world’s entire history first.
 
-You should finish with four kinds of records: a saved production plan, a checked campaign release, an actual session and progress you can reopen. Ideas discussed in chat do not automatically become campaign facts. Editing a plan does not alter a published release.
+When you’re done, you should have four kinds of records: a saved production plan, a campaign version that has passed the checks, a play session that actually took place, and progress you can reopen. Ideas discussed in chat don’t automatically become campaign facts, and editing the production plan won’t change a published version.
 
-## 1. Prepare the source, model and backup
+## <span id="_1-prepare-the-source-model-and-backup" class="project-doc-anchor" aria-hidden="true"></span><span id="_1-prepare-sources-models-and-backups" class="project-doc-anchor" aria-hidden="true"></span>1. Prepare sources, models, and backups {#_1-准备来源、模型和备份}
 
-1. In **World Engine → My worlds**, review characters, locations and rules. If starting with a novel, explicitly derive a world draft and inspect it first; the original novel remains independently maintained.
-2. Under **Versions and sealing**, seal the version for this campaign and note its name and version. A world draft permits planning, but not formal production.
-3. Configure the text model and task routing in [model settings](/en/getting-started/model-config). AI production, AI game mastering and open-mode requests may cost money. A supplied no-API example does not make your own campaign model-free.
-4. Download a [complete backup](/en/guides/backup-restore). Local saving, publishing a game and saving a backup file are separate operations.
+1. Go to “World Engine → My Worlds” to check the characters, locations, and rules. If you’re starting from a novel, the author must first explicitly derive a world draft from it, then review the draft. The original novel continues to be maintained separately.
+2. In the world’s “Versions and freezing” section, freeze the version you will use and note its name and version number. If you only have a world draft, you can plan the campaign, but you cannot start formal production.
+3. In [Model Settings](/en/getting-started/model-config), configure a text model and check task routing. Model calls in AI production, by the AI Keeper, and in open mode may incur charges. The ready-made example that uses no API doesn’t mean your own campaign can run without a model.
+4. First, download a [full backup](/en/guides/backup-restore). Saving locally, publishing the game, and backing it up to a file are three separate actions.
 
-[![In Versions and sealing, freeze a revision and publish its world version, then hand it to a product on the right. This has not produced a game.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![In “Versions and Archiving,” first freeze the revision and publish a version of the world, then hand it off to a specific product from the right-hand side. This step does not create a game yet.](/images/tutorials/en/interactive/shared-world-release.png)](/images/tutorials/en/interactive/shared-world-release.png)
 
-*Figure 1: In Versions and sealing, freeze a revision and publish its world version, then hand it to a product on the right. This has not produced a game.*
+*Figure 1: In “Versions and archiving,” first freeze the revision and publish a world version, then hand it off to a specific product from the panel on the right. No game has been made at this point.*
 
-## 2. Create a campaign and select the exact world
+## <span id="_2-create-a-campaign-and-select-the-exact-world" class="project-doc-anchor" aria-hidden="true"></span>2. Create a campaign and select the exact world {#_2-新建战役并选择准确世界}
 
-Open **TTRPG → Library**, choose **New campaign** and enter its name. On the **World Engine** page, select the sealed version and inspect the resources this campaign may read. Resolve missing required characters or locations first.
+Go to “Tabletop RPG → Work Library,” click “New Campaign,” and enter a campaign name. On the “World Engine” page, select the version you just sealed and check which resources it allows this campaign to read. If any required characters or locations are missing, fill the gaps in the source material first.
 
-You can also hand the sealed version to TTRPG from the world page and select it in the source page. Selecting it creates a campaign draft; continue that draft in Workbench rather than creating a duplicate.
+You can also click “Send to tabletop play” on the world version page, then click “Select this version” on the source page. This creates a campaign draft. Then go to the “Workbench” to continue without creating another draft.
 
-Use the ordinary campaign route for your first attempt. **New open TTRPG (preview)** is a separate experimental route, not a way to reveal more buttons. Ordinary and open campaigns use different rule-pack, production and runtime paths; do not mix their formats.
+For your first time, just follow the standard campaign workflow. **“Create an open tabletop RPG session (preview)” is a separate experimental workflow**; don’t open it just to see more buttons. Standard campaigns and open mode use different rule packs and different ways of creating and running games, so they can’t be mixed.
 
-**Checkpoint:** the selected campaign is your new record, and the source is the exact sealed version—not a similarly named world draft or another work’s record.
+**Checkpoint:** The campaign shown at the top is the one just created. Its source is a specific sealed version, not a world draft with the same name or a record from another work.
 
-[![In Library, use New campaign (新建战役), or Continue production (继续制作) for an existing draft. The open-trial switch is separate.](/images/tutorials/interactive/ttrpg-library.webp)](/images/tutorials/interactive/ttrpg-library.webp)
+[![In the “Works Library,” click “New Campaign.” If you already have a draft, click “Continue Building.” The Open Table switch is separate from regular campaigns.](/images/tutorials/en/interactive/ttrpg-library.png)](/images/tutorials/en/interactive/ttrpg-library.png)
 
-*Figure 2: In Library, use New campaign (新建战役), or Continue production (继续制作) for an existing draft. The open-trial switch is separate.*
+*Figure 2: In the Works Library, click “New campaign”; if you already have a draft, click “Continue production.” The open tabletop RPG toggle is separate from standard campaigns.*
 
 
-[![Verify world name/version on the source page, choose Select this version (选择此版本), then enter Workbench.](/images/tutorials/interactive/ttrpg-world-selection.webp)](/images/tutorials/interactive/ttrpg-world-selection.webp)
+[![On the source page, verify the world name and version, click “Select this version”, then enter the production workspace.](/images/tutorials/en/interactive/ttrpg-world-selection.png)](/images/tutorials/en/interactive/ttrpg-world-selection.png)
 
-*Figure 3: Verify world name/version on the source page, choose Select this version (选择此版本), then enter Workbench.*
+*Figure 3: On the source page, verify the world name and version, click “Select this version,” then open the production workspace.*
 
-## 3. Save the production plan page by page
+## <span id="_3-save-the-production-plan-page-by-page" class="project-doc-anchor" aria-hidden="true"></span><span id="_3-save-the-production-plan-one-page-at-a-time" class="project-doc-anchor" aria-hidden="true"></span>3. Save the production plan one page at a time {#_3-逐页保存制作方案}
 
-In **Workbench**, complete the pages below. These examples keep scope manageable; they do not guarantee acceptable content from one model request.
+Open the Production Desk and fill it out in the order below. The examples in the table show how to narrow the scope of a task; they don’t guarantee that the AI will generate acceptable content on the first try.
 
-1. **Campaign vision:** One night investigating the blackout, emphasizing investigation and negotiation, with leads after failure. Check before saving: Player identity, opening location and objective.
+1. **Campaign vision:** “Find out in one night why the lights went out, focusing on investigation and negotiation, with further clues available even after failure.” Before saving, check who the players are, where the opening takes place, and what the goal is.
 
-[![Fill opening objective and player identity in Campaign vision. Save production plan (保存制作方案) saves configuration.](/images/tutorials/interactive/ttrpg-vision.webp)](/images/tutorials/interactive/ttrpg-vision.webp)
+[![Enter the opening objective and player identities in “Campaign Vision.” “Save Production Plan” at the bottom saves only the configuration.](/images/tutorials/en/interactive/ttrpg-vision.png)](/images/tutorials/en/interactive/ttrpg-vision.png)
 
-*Figure 4: Fill opening objective and player identity in Campaign vision. Save production plan (保存制作方案) saves configuration.*
+*Figure 4: Enter the opening objective and player identities under “Campaign Vision.” “Save Production Plan” at the bottom saves only the configuration.*
 
 
-2. **Rules and house rules:** A suitable rule set offered by the UI; initially keep default house rules. Check before saving: Checks, resources and advancement come from the selected rules, not invented prose.
+2. **Rules and house rules:** Choose rules that are offered in the interface and suit your group. Keep the default house rules the first time. Before saving, check that checks, resources, and advancement come from the selected rules. Descriptive text cannot create new rules.
 
-[![Choose Base rules (基础规则) here; house-rule changes have their own whitelist. Keep defaults for a first attempt.](/images/tutorials/interactive/ttrpg-rules.webp)](/images/tutorials/interactive/ttrpg-rules.webp)
+[![Choose the “Basic Rules” here. Village rules have a separate allowlist. You can keep the defaults the first time.](/images/tutorials/en/interactive/ttrpg-rules.png)](/images/tutorials/en/interactive/ttrpg-rules.png)
 
-*Figure 5: Choose Base rules (基础规则) here; house-rule changes have their own whitelist. Keep defaults for a first attempt.*
+*Figure 5: Choose the “Basic Rules” here. Village rules have a separate allowlist. You can keep the default the first time.*
 
 
-3. **Host and seats:** AI GM, human GM or hybrid host, plus actual player seats. Check before saving: Which seats are human or AI and who controls each character.
+3. **Keeper and seats:** Specify whether the table is run by an AI Keeper, a human Keeper, or a mix of both, and configure the actual player seats. Before saving, check which players are human, which are AI, and who owns each corresponding character.
 
-[![In Host and seats (主持与席位), choose the host and inspect each human/AI seat, character source and private goal.](/images/tutorials/interactive/ttrpg-seats.webp)](/images/tutorials/interactive/ttrpg-seats.webp)
+[![In “Game Master and Seats,” choose how the game is run, then check each human or AI seat, its character source, and its private objectives.](/images/tutorials/en/interactive/ttrpg-seats.png)](/images/tutorials/en/interactive/ttrpg-seats.png)
 
-*Figure 6: In Host and seats (主持与席位), choose the host and inspect each human/AI seat, character source and private goal.*
+*Figure 6: In “Game Master and Seats,” choose how the game is run, then check each human or AI seat, the character source, and the private objectives.*
 
 
-4. **Character creation:** An applicable world template, quick sheet, manual sheet or AI-generated sheet. Check before saving: Stats, skills and equipment match the rules, beyond the character biography.
+4. **Character creation method:** Choose the method that fits: a character template from the world, a quick sheet, manual character creation, or AI generation. Before saving, check that the attributes, skills, and equipment match the selected rules. Don’t just read the character bio.
 
-5. **Story structure:** A short structure with investigation, conflict and closure. Check before saving: Open play still needs purpose and bounded content.
+5. **Plot structure:** Start by choosing a short, clear structure and planning the investigation, conflict, and resolution. Before saving, check that you haven’t taken “open” to mean aimless or unlimited in scope.
 
-6. **Information and consensus:** Secrets, hidden-roll agreements, content boundaries and pause conditions. Check before saving: GM-only truth is not distributed to every character.
+6. **Information and agreements:** Spell out the secrets, conventions for hidden rolls, content boundaries, and conditions for pausing. Before saving, check that a truth known only to the KP isn’t also shared with every character.
 
-7. **Media plan:** Decide whether maps, handbooks and audio are needed; use authorized assets. Check before saving: Actual availability, rights and audience; planned assets are not completed assets.
+7. **Media plan:** First decide whether you need maps, handouts and sound. Use material you have the right to use. Before saving, check that the assets exist and that the permissions and audience are correct. Don’t count assets that haven’t been generated as complete.
 
-If you need help organizing the plan, use **Plan consultation**, compare suggestions, then revise the form. At **Confirm production plan**, review and **Save production plan**, then generate or compare the review plan as prompted.
+If you’re not sure how to organize the plan, share the vision above in “Plan Discussion,” compare the suggestions, then return to the form to revise it. Finally, go to “Confirm Production Plan” to check it and click “Save Production Plan,” then follow the on-page instructions to generate and compare the review plans.
 
-**Saving configuration, saving a review plan and starting production are separate actions.** After configuration changes, the old review plan remains old. If configuration is marked changed, update the plan before starting.
+**Saving the configuration, saving the plan for review, and actually starting production are separate actions.** Changing the configuration does not automatically replace the old review plan with a new one. If you see “Configuration changed,” update the plan before starting production.
 
-[![The confirmation page summarizes rules, seats, story and media. Review rights/boundaries, save, then generate/update the review plan.](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)
+[![The confirmation page summarizes the rules, seats, plot, and media assets. Read through the rights and boundaries, then save before generating or updating the review plan.](/images/tutorials/en/interactive/ttrpg-plan-confirmation.png)](/images/tutorials/en/interactive/ttrpg-plan-confirmation.png)
 
-*Figure 7: The confirmation page summarizes rules, seats, story and media. Review rights/boundaries, save, then generate/update the review plan.*
+*Figure 7: The confirmation page summarizes the rules, seats, plot, and media assets. Read the rights and boundaries, then save before generating or updating the review plan.*
 
-## 4. Start explicitly and inspect actual outputs
+## <span id="_4-start-explicitly-and-inspect-actual-outputs" class="project-doc-anchor" aria-hidden="true"></span><span id="_4-start-explicitly-and-check-the-actual-output" class="project-doc-anchor" aria-hidden="true"></span>4. Start explicitly and check the actual output {#_4-明确开始-检查实际产物}
 
-1. In **Production workflow**, check the plan, reading scope, model, scale and budget. Complete the required authorization and explicitly start. Consultation or browsing does not authorize the entire production run.
-2. Inspect tasks and items waiting for author action. Open the actual text or data before confirming a candidate; a green task list is insufficient.
-3. Under **Campaign and scenes**, check the opening, actionable objectives, location transitions and progression after failure. In our example: why can the officer enter the warehouse, what can they investigate first, and what remains possible after failed negotiation?
-4. Under **Character sheets**, check seats, identities, stats and resources. Inspect actual media and audience restrictions in **Maps and handbooks** and **Asset management**.
-5. Resolve current-version omissions in **Check and playtest**. After changing rules, characters or scenes, recheck affected content before publication.
+1. In “Production workflow”, check the current proposal, read scope, model, scale and budget. Grant the authorization requested on the page, then explicitly start production. Chatting or browsing pages does not authorize an entire production round on your behalf.
+2. Review the actual tasks and the items awaiting author action. When a candidate needs review, open the text or data and check it before confirming. A green indicator in the task list is not enough.
+3. In “Campaigns and scenes”, check the opening, actionable objectives, connections between locations and how play continues after failure. In the example, you should be able to explain why the night watch can reach the warehouse, what they can investigate first and what they can still do if negotiations fail.
+4. In “Character sheets”, check the seats, character identities, attributes and resources. In “Maps and handbooks” and “Asset management”, check the actual media assets and who can see them.
+5. In “Checks and playtesting”, address anything missing from the current version. After changing rules, characters or scenes, recheck the affected content before proceeding with release.
 
-On model failure, preserve the original task and candidates. Identify whether it needs author revision, configuration, budget or continuation. For unknown results, inspect the original run first instead of repeatedly creating campaigns or resubmitting the same request.
+If the model fails, keep the original task and the candidate. Check whether the author needs to make revisions, whether more configuration or budget is needed, or whether to continue the original task. If the outcome is unknown, check the original run record first. Do not repeatedly start new campaigns or resubmit the call for the same round.
 
-## 5. Publish, then enter your session
+## <span id="_5-publish-then-enter-your-session" class="project-doc-anchor" aria-hidden="true"></span><span id="_5-publish-before-entering-your-own-game-session" class="project-doc-anchor" aria-hidden="true"></span>5. Publish before entering your own game session {#_5-发布后再进入自己的团局}
 
-In **Release and versions**, inspect checks and publication requirements, then publish explicitly once eligible. Publication freezes this campaign’s content. Later edits create new production/release versions; do not overwrite a release to change player progress.
+In “Publishing and Versions,” review the current check results and publishing requirements. Once the requirements are met, explicitly publish the campaign. Publishing freezes the campaign content for this version. Later edits should produce a new production or release version; don’t overwrite an old version to change player progress.
 
-Open **Play → TTRPG tabletop**, select that release and create or enter a session as prompted. Verify your controlled seat and character. Before play, review rules, initial state and information boundaries. Library entries, production versions, sessions and progress are separate records; entering another session is not resuming the original.
+Next, enter “Play → Tabletop RPG Desktop”, select that version per the page prompts, create or join a session, and verify the seats and characters you control. Before starting, reconfirm the rules, character initial states, and information boundaries. The library, production version, sessions, and player progress are saved separately; entering another session does not continue the original one.
 
-An **Online room** page does not establish public multiplayer availability. Public deployment remains limited; use the local session route actually available.
+The presence of an “Online Rooms” page does not mean the public online multiplayer service is live. Public multiplayer deployment is still limited, so for now use the available option for local group play.
 
-[![Pre-session character selection in the bundled Mist Harbor TTRPG. This is an existing game, not a production result for the tutorial draft.](/images/tutorials/interactive/ttrpg-session-zero.webp)](/images/tutorials/interactive/ttrpg-session-zero.webp)
+[![The character selection screen before a session of the built-in Fog Harbor: The Last Light. This shows a ready-made work, not the result of producing the sample draft above.](/images/tutorials/interactive/ttrpg-session-zero.webp)](/images/tutorials/interactive/ttrpg-session-zero.webp)
 
-*Figure 8: Pre-session character selection in the bundled Mist Harbor TTRPG. This is an existing game, not a production result for the tutorial draft.*
+*Figure 8: The character selection screen before starting a session of the built-in Fog Harbor: The Last Light. This shows a ready-made work, not the result of creating the demo draft above.*
 
 
-[![The same bundled adventure’s Session agreements (开团约定). Read boundaries/AI authorization before starting; AI hosting has not been authorized in this image.](/images/tutorials/interactive/ttrpg-consensus.webp)](/images/tutorials/interactive/ttrpg-consensus.webp)
+[![The “session agreement” for the same built-in adventure. Read the content boundaries and AI permissions before deciding whether to start. In the image, the AI is not authorized to run the game.](/images/tutorials/interactive/ttrpg-consensus.webp)](/images/tutorials/interactive/ttrpg-consensus.webp)
 
-*Figure 9: The same bundled adventure’s Session agreements (开团约定). Read boundaries/AI authorization before starting; AI hosting has not been authorized in this image.*
+*Figure 9: The “Session Agreement” for the same built-in adventure. Read the content boundaries and AI permissions before deciding whether to start. The image shows that the AI has not been authorized to act as game master.*
 
-## 6. Complete a real first action
+## <span id="_6-complete-a-real-first-action" class="project-doc-anchor" aria-hidden="true"></span><span id="_6-complete-the-first-round-of-actions-yourself" class="project-doc-anchor" aria-hidden="true"></span>6. Complete the first round of actions yourself {#_6-亲手完成第一轮行动}
 
-Do not write “I have already found the culprit.” Try:
+Don’t enter “I’ve already found the mastermind.” Try entering:
 
-> I want to inspect the warehouse lock for fresh scratches, observing before breaking in. If a tool is needed, check whether I have it first.
+> I want to check the warehouse keyhole for fresh scratches. I’ll look first, without forcing the door. If I need a tool, I’ll first check whether I have one on me.
 
-This specifies **goal, method, target and limits**. Then follow the current mode:
+This sentence specifies the **goal, method, target, and constraints**. Then proceed according to the current mode:
 
-1. Answer clarification with missing targets, methods or resources.
-2. Review proposed intent, risk or pending actions. Confirm or reject after checking meaning and cost. Ordinary and open campaigns may present different controls.
-3. Inspect actual rule adjudication, rolls/results, resource changes and narration. If the AI says you received a key, actual inventory/events must support that outcome.
-4. Check state under **Characters, items and rules** and **Tabletop and maps**. A character may use knowledge it actually received, not GM-only truth.
-5. Take another legal action and verify that the previous turn’s changes persisted.
+1. If clarification is needed, specify the target, method, or resources.
+2. When an intent, a risk, or an action awaiting confirmation is shown, check that it still reflects what you mean and what it will cost before confirming or rejecting it. Standard campaigns and open mode may display different controls.
+3. Check the actual rules adjudication, dice roll or outcome, resource changes, and narration. If the AI says “You get the key,” there must still be a corresponding result in the actual items or events.
+4. Check the state in “Characters, Items, and Rules” and “Tabletop and Map.” Only information the character actually obtained is available to them later. Do not treat facts known to the Keeper as player knowledge.
+5. Take a different action allowed by the rules and advance one more round to confirm that the previous round’s changes are still in effect.
 
-## 7. Stop and resume the original progress
+## <span id="_7-stop-and-resume-the-original-progress" class="project-doc-anchor" aria-hidden="true"></span><span id="_7-pick-up-where-you-left-off" class="project-doc-anchor" aria-hidden="true"></span>7. Pick up where you left off {#_7-停下后从原进度继续}
 
-Wait for hosting to finish, or use the provided stop control. Find the original session under **Sessions and continuation** and preserve progress through its save controls. Leave, reopen the same record and check scene, character, inventory and known clues.
+Wait for the current game-master turn to end, or use the stop control on the page. Then find the original game under “Games and Continuations” and use the save option to keep your progress. After leaving, reopen the same record and check the current scene, characters, items, and known clues.
 
-If loading requires the current hosting turn to finish, resolve it first; do not load and submit new actions simultaneously. After timeout, inspect whether the original action settled. Do not resubmit a settled action; resolve unknown requests through the original recovery path. Preserve the original session when selecting a newer release: a new version does not guarantee compatible continuation.
+If the page asks you to wait for the game master to finish before loading a save, deal with the current turn first. Don’t start a new action and load a save at the same time. After a timeout, first check whether the original turn has already been resolved. Don’t resubmit a resolved action. If the outcome of a call is unknown, use the original recovery entry point first. Keep the original campaign when switching releases. A new release does not guarantee that you can resume from an old save without restrictions.
 
-## Try open TTRPG through its own route
+## <span id="try-open-ttrpg-through-its-own-route" class="project-doc-anchor" aria-hidden="true"></span><span id="want-to-try-an-open-campaign-follow-this-path-instead" class="project-doc-anchor" aria-hidden="true"></span>Want to try an open campaign? Follow this path instead. {#想试开放跑团-再走这条路线}
 
-1. In the library, enable **Open TTRPG trial (experimental)**, then choose **New open TTRPG (preview)**. The switch is saved only in this browser.
-2. Save the work first. Prepare its open rule pack under **Rules and house rules**, inspect a built-in rule preview or imported rule file, and confirm use. Do not substitute an ordinary campaign’s old-format rule pack.
-3. Save and review the plan, then authorize production separately. When paused for source facts or character attributes, inspect facts, knowledge audiences and complete sheets individually. Checkbox edits remain a page draft until **Continue production with corrections** submits them.
-4. Complete your checks, publication and session setup. Try a natural-language action beyond fixed buttons, checking clarification, approval, adjudication and persistence into the next turn.
-5. For narration, actually listen in **Narration audition and selection** before adoption. Audio failure is not a reason to delete a session. Local Qwen voice requires suitable prepared hardware and services; do not assume every computer provides it.
+1. In the library, check “Enable open tabletop RPG trial (experimental)”, then click “New open tabletop RPG (preview)”. This setting is saved only in the current browser.
+2. Save the work first. Under “Rules and house rules”, prepare this work’s open-play rules package. Review the built-in rules preview or import a rules file, then confirm its use. Do not substitute an old-format rules package from a regular campaign.
+3. Save and review the production plan, then separately authorize production to start. If production pauses for review of source facts or character attributes, inspect each fact, which characters know it, and the full character sheets. Checking boxes only drafts your selections on this page; click “Continue production with corrections” to submit them.
+4. Complete your own checks, publish and start a session. Then describe an action in natural language instead of using a button, and check clarification, approval, resolution and whether facts carry over to the next round.
+5. If using narration, listen to a sample under “Preview and select narration” before accepting it. Do not delete the session to resolve a voice failure. Local Qwen voice generation requires suitable equipment and services set up in advance; do not assume every computer has them.
 
-An open preview, one short session and a real run of more than 30 turns are distinct evidence. Enabling the trial does not complete long-session, voice-quality or public-multiplayer acceptance.
+An open preview, a single short session, and acceptance testing with a long play session of at least 30 consecutive rounds are distinct forms of evidence. Opening the trial does not mean that the long-term experience, actual voice quality, and public multiplayer are all complete.
 
-## When something blocks progress
+## <span id="when-something-blocks-progress" class="project-doc-anchor" aria-hidden="true"></span><span id="what-to-check-first-if-you-get-stuck" class="project-doc-anchor" aria-hidden="true"></span>What to check first if you get stuck {#卡住时先查哪里}
 
-| Symptom | Check and resolve |
+| Symptom | Check and resolution |
 | --- | --- |
-| Planning works but starting does not | Sealed world, source gaps, rules, author confirmations and budget |
-| Configuration changed but review did not | Save and update the review plan before starting |
-| Biography exists but no playable character | Character-creation policy, rule mapping, seat and actual sheet |
-| Narration says success but state is unchanged | Actual action, adjudication and events; do not edit saves to award rewards |
-| Interrupted request has uncertain cost or settlement | Preserve the run and inspect status/recovery before retrying |
-| Audio or multiplayer unavailable | Check device, services and deployment separately; preserve text and session |
+| You can fill in the plan but cannot start | Check the sealed world, missing source material, rules, author confirmation and current budget |
+| The configuration changed but the review is still outdated | Return to the confirmation page, save and update the plan for review; do not start using the old summary |
+| Character biographies exist but there are no playable characters | Check the character creation policy, rule mapping, player seats and actual character sheets |
+| Narration succeeded but the state did not change | Check the actual actions, rule results and events; do not edit saves manually to add rewards |
+| After an interruption, billing or settlement is uncertain | Keep the original run; check its status and recovery guidance first, and do not resend blindly |
+| Audio or online play is unavailable | Check device, service and deployment restrictions separately; keep the text and game session |
 
-**Completion checklist:** identify the source version; save and explicitly start the plan; inspect outputs; locate your release; complete at least one adjudicated action; leave and resume the original session. See the [TTRPG overview](/en/features/interactive/ttrpg) for current capabilities and history.
+**Completion checklist:** You can identify the source version; the plan has been saved and the start has been made explicit; you’ve viewed the outputs; you can find your published version; you’ve actually completed at least one round of adjudication; and you can resume the same game after leaving. See the [tabletop RPG overview](/en/features/interactive/ttrpg) for the full feature list and version history.

@@ -1,3 +1,5 @@
+import { ProjectCopyError as SfMainConcatError } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { contentRevisionTableSpecsV1 } from '../../authoring/content-revision'
 import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
@@ -26,7 +28,7 @@ async function writeBookRow(target: LongformDraftTarget, input: Pick<AdoptInput,
   const id = result.written[0]?.id
   if (id == null || result.written.length !== 1 || result.unknown.length || result.skipped.length || result.fkErrors.length || result.typeErrors.length) {
     const detail = result.skipped[0]?.reason ?? result.typeErrors[0]?.got ?? result.unknown.join('、')
-    throw new Error('全书采纳未能保存 ' + input.target + '，已回滚。' + (detail ? ' ' + detail : ''))
+    throw ((sfMainDiagP0,sfMainDiagP1)=>new SfMainConcatError("/source_a3115e364a9b77243c2a1694", `全书采纳未能保存 ${sfMainDiagP0}，已回滚。${sfMainDiagP1}`, {p0:sfMainDiagP0,p1:sfMainDiagP1}))(`${(input.target)}`,`${((detail ? ' ' + detail : ''))}`)
   }
   return id
 }
@@ -44,7 +46,7 @@ async function fillMissingFields(
   const row = await db[table].get(id)
   if (!row || !await assertRecordInScope(target.scope, table, row, { owner: isStory ? 'work' : 'world' })
     || Object.entries(data).some(([field, value]) => JSON.stringify((row as unknown as Record<string, unknown>)[field]) !== JSON.stringify(value))) {
-    throw new Error('全书设定的正式写入未通过回读。')
+    throw new SfProjectCopyError("/source_a40c19e1e38b2630b5672366", '全书设定的正式写入未通过回读。')
   }
   return row
 }
@@ -61,16 +63,16 @@ export async function adoptLongformBookV1(target: LongformDraftTarget, runId: nu
     await flushPendingEditsV1()
     const { scope } = target
     const { root, setup } = await readBookRootV1(target, runId)
-    if (!setup?.local) throw new Error('该历史全书初稿没有本机采纳授权。')
+    if (!setup?.local) throw new SfProjectCopyError("/source_36bf0dd20ff4a1b0bbb5e6b4", '该历史全书初稿没有本机采纳授权。')
     const content = await readBookContentV1(target, root, setup)
     const last = content.volumes[content.volumes.length - 1]?.snapshot
     const candidate = last?.projection.steps[BOOK_REVIEW_STEP]?.candidateHash
-    if (!last || isImportedDraft(last) || !candidate || candidate !== visibleHash) throw new Error('请重新打开全书初稿并核对后采纳。')
+    if (!last || isImportedDraft(last) || !candidate || candidate !== visibleHash) throw new SfProjectCopyError("/source_5fddf3ad3449f0c9c0ead1a8", '请重新打开全书初稿并核对后采纳。')
     if (authority && await bookRevisionV1(root, last) !== authority.expectedRevision) throw new Error('全书初稿状态已改变，请刷新。')
     if (last.projection.state === 'completed') return
-    if (last.projection.state !== 'awaiting_confirmation' || !content.design.foundation) throw new Error('全书初稿当前无法采纳。')
+    if (last.projection.state !== 'awaiting_confirmation' || !content.design.foundation) throw new SfProjectCopyError("/source_fbfd3275347f952d4f0ffdd6", '全书初稿当前无法采纳。')
     const proof = await certifyBookContentV1(content, setup)
-    if (candidate !== proof.hash) throw new Error('全书候选已变化，请重新核对。')
+    if (candidate !== proof.hash) throw new SfProjectCopyError("/source_90670715c9f6fd976359eb86", '全书候选已变化，请重新核对。')
     const { authorization } = setup
     const { foundation } = content.design
     const intentHash = await hashCanonicalValue({ candidate, runId, targetWords: authorization.targetWords, scope })
@@ -83,14 +85,14 @@ export async function adoptLongformBookV1(target: LongformDraftTarget, runId: nu
     ), async transaction => {
       await authority?.assertAuthority(transaction)
       let current = await readVerifiedAgentRunInTransactionV1(scope, last.run.id)
-      if (current.projection.lastSequence !== last.projection.lastSequence) throw new Error('全书初稿状态已改变，请刷新。')
+      if (current.projection.lastSequence !== last.projection.lastSequence) throw new SfProjectCopyError("/source_99ef30f88719e91b651a6cca", '全书初稿状态已改变，请刷新。')
       await assertBookFreshV1(target, authorization)
       current = await appendLongformDraftEventInTransactionV1(target, current, 'confirmation.recorded',
         { stepId: BOOK_REVIEW_STEP, candidateHash: candidate, decision: 'adopt' })
       current = await appendLongformDraftEventInTransactionV1(target, current, 'adoption.started',
         { stepId: BOOK_REVIEW_STEP, candidateHash: candidate, intentHash })
       const work = await db.works.get(scope.workId)
-      if (!work) throw new Error('原作品已失效。')
+      if (!work) throw new SfProjectCopyError("/source_753eba1d21d683d43f795ccc", '原作品已失效。')
       const workPatch = {
         ...(!work.title.trim() ? { title: foundation.title } : {}),
         ...(!work.description?.trim() ? { description: foundation.storyCore.logline } : {}),
@@ -146,7 +148,7 @@ export async function adoptLongformBookV1(target: LongformDraftTarget, runId: nu
         } })
         const savedVolume = await db.outlineNodes.get(volumeId)
         if (!savedVolume || savedVolume.workId !== scope.workId || (savedVolume.worldGroupId ?? null) !== target.worldGroupId
-          || savedVolume.summary !== volumePlan.summary || savedVolume.order !== volumeStart + index) throw new Error('新卷保存未通过回读。')
+          || savedVolume.summary !== volumePlan.summary || savedVolume.order !== volumeStart + index) throw new SfProjectCopyError("/source_0f122da18609799d08af5270", '新卷保存未通过回读。')
         const chapters = []
         for (const [order, draft] of volume.written.entries()) {
           const { title, summary } = draft.plan
@@ -181,13 +183,13 @@ export async function adoptLongformBookV1(target: LongformDraftTarget, runId: nu
             || chapter.status !== 'draft' || chapter.order !== chapterOrder || chapter.wordCount !== draft.words
             || chapter.summary !== draft.memory.summary || chapter.continuityHandoff?.sourceTextHash !== handoff.sourceTextHash
             || countWords(htmlToPlainText(chapter.content)) !== draft.words
-            || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) throw new Error('正式卷章、细纲或正文未通过回读。')
+            || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) throw new SfProjectCopyError("/source_9c782d169c8a63c271fbe980", '正式卷章、细纲或正文未通过回读。')
           wordCount += chapter.wordCount
           chapters.push({ outline, detail, chapter })
         }
         volumes.push({ volume: savedVolume, chapters })
       }
-      if (wordCount !== proof.wordCount) throw new Error('正式稿字数与全书候选不匹配。')
+      if (wordCount !== proof.wordCount) throw new SfProjectCopyError("/source_24a67b2eacf7d20a9185f273", '正式稿字数与全书候选不匹配。')
       const postStateHash = await Dexie.waitFor(hashCanonicalValue({
         wordCount, work: await db.works.get(scope.workId), world, history, story, characterIds: [...characterIds], arcIds, volumes,
       }))

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {assertChatConversationEvidenceReviewVersionV1} from './narrative-conversation-evidence'
 import {normalizeChatReviewResponseV1} from './review-normalization'
 import {assertChatThreadFollowupReviewVersionV1} from './narrative-thread-followup'
@@ -75,13 +76,13 @@ export async function readChatActionRevisionSourceV1(input: {
 /** The revised action keeps the expression and its agency boundary unchanged.
  * Full deterministic and semantic checks still apply to every consequence. */
 export function assertChatActionRevisionExpressionV1(source: ChatActionRevisionSourceV1, action: ChatNarrativeActionV1) {
-  if (canonicalStringify(source.action.followupGoal ?? null) !== canonicalStringify(action.followupGoal ?? null)) throw new Error('[chat-revision] 后果修订不能更换原表达承接的新目标与请求依据')
-  if (canonicalStringify(source.action.threadFollowupGoal ?? null) !== canonicalStringify(action.threadFollowupGoal ?? null)) throw new Error('[chat-revision] 后果修订不能更换原表达接续的事项与目标')
-  if (canonicalStringify(source.action.promiseRequest ?? null) !== canonicalStringify(action.promiseRequest ?? null)) throw new Error('[chat-revision] 后果修订不能更换原约定的玩家请求依据')
-  if (canonicalStringify(source.action.sceneTransition ?? null) !== canonicalStringify(action.sceneTransition ?? null)) throw new Error('[chat-revision] 后果修订不能更换转场授权与到达依据')
-  if (canonicalStringify(source.action.pauseGoal ?? null) !== canonicalStringify(action.pauseGoal ?? null)) throw new Error('[chat-revision] 后果修订不能更换已有目标暂停的玩家请求依据')
-  if (canonicalStringify(source.action.resumeGoal ?? null) !== canonicalStringify(action.resumeGoal ?? null)) throw new Error('[chat-revision] 后果修订不能更换恢复玩家暂停的依据')
+  if (canonicalStringify(source.action.followupGoal ?? null) !== canonicalStringify(action.followupGoal ?? null)) throw new SfProjectCopyError("/source_6ec6441f49ff0eb3f92f8c65", '[chat-revision] 后果修订不能更换原表达承接的新目标与请求依据')
+  if (canonicalStringify(source.action.threadFollowupGoal ?? null) !== canonicalStringify(action.threadFollowupGoal ?? null)) throw new SfProjectCopyError("/source_907c3539590763ad3d4fa4e2", '[chat-revision] 后果修订不能更换原表达接续的事项与目标')
+  if (canonicalStringify(source.action.promiseRequest ?? null) !== canonicalStringify(action.promiseRequest ?? null)) throw new SfProjectCopyError("/source_35eafeb7a410ad1291d9b456", '[chat-revision] 后果修订不能更换原约定的玩家请求依据')
+  if (canonicalStringify(source.action.sceneTransition ?? null) !== canonicalStringify(action.sceneTransition ?? null)) throw new SfProjectCopyError("/source_ddd638f12cf80e1dd6b0ba81", '[chat-revision] 后果修订不能更换转场授权与到达依据')
+  if (canonicalStringify(source.action.pauseGoal ?? null) !== canonicalStringify(action.pauseGoal ?? null)) throw new SfProjectCopyError("/source_9362351774f64d41a11266cf", '[chat-revision] 后果修订不能更换已有目标暂停的玩家请求依据')
+  if (canonicalStringify(source.action.resumeGoal ?? null) !== canonicalStringify(action.resumeGoal ?? null)) throw new SfProjectCopyError("/source_13626bf90b9d97bb89ba6ad4", '[chat-revision] 后果修订不能更换恢复玩家暂停的依据')
   for (const key of ['kind', 'text', 'goalKey', 'audienceKeys', 'waitingForPlayer'] as const) {
-    if (canonicalStringify(source.action[key]) !== canonicalStringify(action[key])) throw new Error('[chat-revision] 修订不能改变原表达、行动角色目标或玩家选择边界')
+    if (canonicalStringify(source.action[key]) !== canonicalStringify(action[key])) throw new SfProjectCopyError("/source_a4aa546d5c55342661dcc742", '[chat-revision] 修订不能改变原表达、行动角色目标或玩家选择边界')
   }
 }

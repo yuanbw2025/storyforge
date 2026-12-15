@@ -1,0 +1,20 @@
+{
+  "imageAlt": "[Bild: {alt}]",
+  "imageNoDescription": "Keine Beschreibung",
+  "taskDone": "Erledigt",
+  "taskNotDone": "Nicht erledigt",
+  "copySuccess": "Quelltext kopiert",
+  "copyFailure": "Kopieren fehlgeschlagen. Zeigen Sie den Quelltext an und markieren Sie ihn zum Kopieren.",
+  "returnRead": "Zurück zum Lesen",
+  "viewSource": "Quelltext anzeigen",
+  "copySource": "Quelltext kopieren",
+  "editSource": "Quelltext bearbeiten",
+  "candidate": "Vorschlag",
+  "workDescription": "Werkbeschreibung",
+  "errorComposing": "Die Texteingabe wird noch zusammengesetzt. Schließen Sie sie vor dem Speichern ab: {label}.",
+  "syncFailed": "Der Entwurf konnte nicht synchronisiert werden ({label}). Versuchen Sie es erneut.",
+  "syncing": "Entwurf wird synchronisiert ({label})…",
+  "unsaved": "Nicht gespeichert: {detail} Ihre Eingabe wurde beibehalten.",
+  "retrySync": "Synchronisierung erneut versuchen ({label})",
+  "saveThenRead": "Speichern und lesen"
+}

@@ -1,0 +1,34 @@
+{
+  "messages": {
+    "zh-CN": {
+      "/source_35b2348063a3993ad1fc37d1": "唯一一次结构化输出修复仍未通过；已停止自动调用并保留原始证据。",
+      "/source_914d54b044b36ee8cfa80a04": "结构化输出无效。",
+      "/source_d789b319838484472ec58ae5": "目标章节或故事线状态已在候选生成后发生变化，请重新映射。"
+    },
+    "en": {
+      "/source_35b2348063a3993ad1fc37d1": "The single attempt to repair the structured output still failed validation. Automatic calls have stopped, and the original evidence has been retained.",
+      "/source_914d54b044b36ee8cfa80a04": "Invalid structured output.",
+      "/source_d789b319838484472ec58ae5": "The state of the target chapter or storyline has changed since the candidate was generated. Please map it again."
+    },
+    "fr": {
+      "/source_35b2348063a3993ad1fc37d1": "L’unique tentative de réparation de la sortie structurée n’a toujours pas passé la validation. Les appels automatiques ont cessé et les éléments de preuve d’origine ont été conservés.",
+      "/source_914d54b044b36ee8cfa80a04": "Sortie structurée non valide.",
+      "/source_d789b319838484472ec58ae5": "L’état du chapitre ou du fil narratif cible a changé depuis la génération de la proposition. Veuillez refaire la mise en correspondance."
+    },
+    "de": {
+      "/source_35b2348063a3993ad1fc37d1": "Auch nach dem einzigen Reparaturversuch hat die strukturierte Ausgabe die Prüfung nicht bestanden. Automatische Aufrufe wurden gestoppt und die ursprünglichen Belege beibehalten.",
+      "/source_914d54b044b36ee8cfa80a04": "Ungültige strukturierte Ausgabe.",
+      "/source_d789b319838484472ec58ae5": "Der Status des Zielkapitels oder des Handlungsstrangs hat sich seit der Erstellung des Vorschlags geändert. Bitte ordne den Vorschlag erneut zu."
+    },
+    "it": {
+      "/source_35b2348063a3993ad1fc37d1": "Anche dopo l’unico tentativo di correzione, l’output strutturato non ha superato la convalida. Le chiamate automatiche sono state interrotte e le evidenze originali conservate.",
+      "/source_914d54b044b36ee8cfa80a04": "Output strutturato non valido.",
+      "/source_d789b319838484472ec58ae5": "Lo stato del capitolo o della linea narrativa di destinazione è cambiato dopo la generazione della proposta. Ripeti la mappatura."
+    },
+    "es": {
+      "/source_35b2348063a3993ad1fc37d1": "La salida estructurada siguió sin superar la validación tras el único intento de reparación. Se han detenido las llamadas automáticas y se han conservado las pruebas originales.",
+      "/source_914d54b044b36ee8cfa80a04": "Salida estructurada no válida.",
+      "/source_d789b319838484472ec58ae5": "El estado del capítulo o del hilo narrativo de destino ha cambiado desde que se generó la propuesta. Vuelve a establecer la correspondencia."
+    }
+  }
+}

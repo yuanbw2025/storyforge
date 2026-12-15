@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import {
@@ -46,7 +49,7 @@ import {
 
 const COMMAND_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 
-function fail(message: string): never { throw new Error(`[text-open-world-action-executor] ${message}`) }
+function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_562836ad453cc5863066af16", `[text-open-world-action-executor] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 /** Explicit release gate: Combat v2 has no frozen reward contract; v3/v4 do. */
 export function supportsTextOpenWorldAutomaticCombatRewardV1(combatSourceVersion: number | undefined): boolean {
   return combatSourceVersion === 3 || combatSourceVersion === 4
@@ -61,27 +64,28 @@ function combatTransitionIntentFrom(envelope: TextOpenWorldCommandEnvelopeV1): T
   const allowed: TextOpenWorldCombatTransitionIntentV1[] = [
     'begin-round', 'begin-turn', 'complete-turn', 'advance-turn', 'finish-victory', 'finish-defeat', 'finish-escaped',
   ]
-  if (typeof value !== 'string' || !allowed.includes(value as TextOpenWorldCombatTransitionIntentV1)) fail('战斗阶段命令缺少合法transition intent')
+  if (typeof value !== 'string' || !allowed.includes(value as TextOpenWorldCombatTransitionIntentV1)) fail(new SfProjectCopyText("/source_1586ff50a101f4b101c3d740",'战斗阶段命令缺少合法transition intent'))
   return value as TextOpenWorldCombatTransitionIntentV1
 }
 function actionQuantityFrom(envelope: TextOpenWorldCommandEnvelopeV1): number {
   const value = envelope.payload.quantity
-  if (!Number.isSafeInteger(value) || Number(value) < 1) fail('命令缺少合法quantity')
+  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(new SfProjectCopyText("/source_9cadc7f6ca16c05df003e269",'命令缺少合法quantity'))
   return Number(value)
 }
 function itemKeyFrom(envelope: TextOpenWorldCommandEnvelopeV1): string {
   const value = envelope.payload.itemKey
-  if (typeof value !== 'string') fail('交易命令缺少合法itemKey')
+  if (typeof value !== 'string') fail(new SfProjectCopyText("/source_a79cb5621562f74afe6c4ef1",'交易命令缺少合法itemKey'))
   return value
 }
 function directorTriggerFrom(envelope: TextOpenWorldCommandEnvelopeV1): TextOpenWorldDirectorTriggerV1 {
   const value = envelope.payload.directorTrigger
   const allowed: TextOpenWorldDirectorTriggerV1[] = ['arrival', 'explore', 'talk', 'rest', 'quest-complete', 'time-batch', 'activity']
-  if (typeof value !== 'string' || !allowed.includes(value as TextOpenWorldDirectorTriggerV1)) fail('Director命令缺少合法触发类型')
+  if (typeof value !== 'string' || !allowed.includes(value as TextOpenWorldDirectorTriggerV1)) fail(new SfProjectCopyText("/source_9249294b114cf2645c22ca32",'Director命令缺少合法触发类型'))
   return value as TextOpenWorldDirectorTriggerV1
 }
 
 interface RuntimeDirectionSettlementOptionsV1 {
+  locale?: LangCode
   aiConfig?: AIConfig
   runAI?: TextOpenWorldRuntimeDirectionRunAIV1
   onOutcome?: (outcome: TextOpenWorldRuntimeDirectionOutcomeV1) => void | Promise<void>
@@ -105,13 +109,13 @@ async function settleAcceptedCommand(
     return readTextOpenWorldFeedbackV1({ sessionId: envelope.sessionId, commandId: envelope.commandId })
   }
   const action = createTextOpenWorldActionRegistryV1(projection.runtimePackage).get(envelope.actionKey)
-    ?? fail(`Release不存在Action:${envelope.actionKey}`)
+    ?? fail(((sfDetailP0)=>new SfProjectCopyText("/source_a65a18ea377afe3f53c91f0c",`Release不存在Action:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(envelope.actionKey)))
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
   if (action.action.category === 'claim-reward') {
-    const instanceKey = targetFrom(envelope) ?? fail('领取奖励Action缺少任务实例目标')
-    const instance = projection.state.quests.instancesByKey[instanceKey] ?? fail('领取奖励任务实例不存在')
-    const definition = modules.quests.quests.find(item => item.key === instance.definitionKey) ?? fail('领取奖励任务定义不存在')
-    if (definition.claimActionKey !== action.action.key || !definition.rewardContractKey) fail('领取奖励Action与任务定义不一致')
+    const instanceKey = targetFrom(envelope) ?? fail(new SfProjectCopyText("/source_11ab098fa667a65ea0198750",'领取奖励Action缺少任务实例目标'))
+    const instance = projection.state.quests.instancesByKey[instanceKey] ?? fail(new SfProjectCopyText("/source_a4e106770965d86c18e7e7ed",'领取奖励任务实例不存在'))
+    const definition = modules.quests.quests.find(item => item.key === instance.definitionKey) ?? fail(new SfProjectCopyText("/source_6d907cfa370a9fef2fe3ddfb",'领取奖励任务定义不存在'))
+    if (definition.claimActionKey !== action.action.key || !definition.rewardContractKey) fail(new SfProjectCopyText("/source_1da61a8e66e42635ee5ab4cc",'领取奖励Action与任务定义不一致'))
     return executeTextOpenWorldPendingRewardV1({
       sessionId: envelope.sessionId,
       commandId: envelope.commandId,
@@ -121,12 +125,12 @@ async function settleAcceptedCommand(
     }, authority)
   }
   if (action.action.category === 'combat-reward-action') {
-    const encounterKey = targetFrom(envelope) ?? fail('战斗奖励Action缺少遭遇目标')
+    const encounterKey = targetFrom(envelope) ?? fail(new SfProjectCopyText("/source_d9c64054329d232b4bd560d6",'战斗奖励Action缺少遭遇目标'))
     const combat = projection.state.combat
     if (!combat || !('version' in combat) || combat.status !== 'victory' || combat.phase !== 'terminal'
-      || combat.encounterKey !== encounterKey) fail('战斗奖励只能在对应胜利终态结算')
-    const encounter = modules.combat.encounters.find(item => item.key === encounterKey) ?? fail('战斗奖励遭遇不存在')
-    const rewardKey = encounter.rewardContractKey ?? fail('胜利遭遇缺少RewardContract')
+      || combat.encounterKey !== encounterKey) fail(new SfProjectCopyText("/source_1dd41df8cb4eb19ce00511d2",'战斗奖励只能在对应胜利终态结算'))
+    const encounter = modules.combat.encounters.find(item => item.key === encounterKey) ?? fail(new SfProjectCopyText("/source_3c8aca727bef43cb9c7fcab7",'战斗奖励遭遇不存在'))
+    const rewardKey = encounter.rewardContractKey ?? fail(new SfProjectCopyText("/source_bbe03a082c6a9aed4ab397dc",'胜利遭遇缺少RewardContract'))
     return executeTextOpenWorldPendingRewardV1({
       sessionId: envelope.sessionId,
       commandId: envelope.commandId,
@@ -138,7 +142,7 @@ async function settleAcceptedCommand(
   const crimeResolution = ['steal', 'deceive', 'crime'].includes(action.action.category)
     ? createTextOpenWorldCrimeCatalogV1(projection.runtimePackage, modules).prepare({
         actionKey: action.action.key,
-        targetActorKey: targetFrom(envelope) ?? fail('犯罪Action缺少Actor目标'),
+        targetActorKey: targetFrom(envelope) ?? fail(new SfProjectCopyText("/source_85b887cc3af866dd9bd94bcb",'犯罪Action缺少Actor目标')),
         state: projection.state,
         conditionResults: deriveTextOpenWorldContextsV1(projection).action.conditionResults,
       })
@@ -167,7 +171,7 @@ async function settleAcceptedCommand(
     .filter((effect): effect is Extract<TextOpenWorldEffectDefinitionV1, { operation: 'perform-transaction' }> => effect.operation === 'perform-transaction')
   const directorEffects = effectKeys.map(effectKey => modules.actions.effects.find(effect => effect.key === effectKey)!)
     .filter((effect): effect is Extract<TextOpenWorldEffectDefinitionV1, { operation: 'settle-director' }> => effect.operation === 'settle-director')
-  if ([questTransitions.length > 0, objectiveEffects.length > 0, trackingEffects.length > 0, fastTravelEffects.length > 0, weatherEffects.length > 0, actorScheduleEffects.length > 0, combatSettlementEffects.length > 0, combatActionEffects.length > 0, craftingEffects.length > 0, transactionEffects.length > 0, directorEffects.length > 0].filter(Boolean).length > 1) fail('同一Action不能混合任务迁移、Objective、追踪、快速旅行、天气、角色日程、战斗阶段、战斗行动、制作、交易或Director状态')
+  if ([questTransitions.length > 0, objectiveEffects.length > 0, trackingEffects.length > 0, fastTravelEffects.length > 0, weatherEffects.length > 0, actorScheduleEffects.length > 0, combatSettlementEffects.length > 0, combatActionEffects.length > 0, craftingEffects.length > 0, transactionEffects.length > 0, directorEffects.length > 0].filter(Boolean).length > 1) fail(new SfProjectCopyText("/source_19da02abd22ad0a61dd17250",'同一Action不能混合任务迁移、Objective、追踪、快速旅行、天气、角色日程、战斗阶段、战斗行动、制作、交易或Director状态'))
   let randomRequests: TextOpenWorldRandomRequestV1[] = []
   let randomEvidence: TextOpenWorldRandomEvidenceV1[] = []
   const conditionResults = Object.fromEntries(Object.entries(deriveTextOpenWorldContextsV1(projection).action.conditionResults)
@@ -192,8 +196,8 @@ async function settleAcceptedCommand(
   } : null
   if (weatherEffects.length === 1 || combatActionInput || directorInput) {
     const session = await db.productRuntimeSessions.get(envelope.sessionId)
-    if (!session || session.kind !== 'text-open-world') fail('随机结算Session不存在')
-    const commandSequence = projection.protocol.pendingCommandSequence ?? fail('随机结算命令缺少序号')
+    if (!session || session.kind !== 'text-open-world') fail(new SfProjectCopyText("/source_b0848d8acdb0512d1b6aec0e",'随机结算Session不存在'))
+    const commandSequence = projection.protocol.pendingCommandSequence ?? fail(new SfProjectCopyText("/source_f45c892736ab636bc6113826",'随机结算命令缺少序号'))
     randomRequests = weatherEffects.length === 1
       ? createTextOpenWorldWeatherCatalogV1(projection.runtimePackage, modules).prepare({ state: projection.state })
       : combatActionInput
@@ -231,9 +235,10 @@ async function settleAcceptedCommand(
       try {
         const session = await db.productRuntimeSessions.get(envelope.sessionId)
         if (!session || session.kind !== 'text-open-world' || session.worldId == null || session.workId == null) {
-          fail('Director AI建议Session缺少完整作用域')
+          fail(new SfProjectCopyText("/source_700fe5076ed52928d70eec5e",'Director AI建议Session缺少完整作用域'))
         }
         const resolution = await generateTextOpenWorldRuntimeDirectionV1({
+          locale: runtimeDirection.locale,
           scope: { projectId: session.projectId, worldId: session.worldId, workId: session.workId },
           productRuntimeSessionId: envelope.sessionId,
           trigger: directorInput!.trigger,
@@ -278,19 +283,19 @@ async function settleAcceptedCommand(
   const authorization: TextOpenWorldEffectPlanV1['authorization'] = crimeResolution?.authorization
     ?? (questTransitions.length
       ? createTextOpenWorldQuestTransitionCatalogV1(projection.runtimePackage).prepare({
-        instanceKey: targetFrom(envelope) ?? fail('任务状态Action缺少实例目标'),
+        instanceKey: targetFrom(envelope) ?? fail(new SfProjectCopyText("/source_12ec834fa98b7dac39837841",'任务状态Action缺少实例目标')),
         state: projection.state,
         transitions: questTransitions.map(effect => ({ toStatus: effect.payload.status, stageKey: effect.payload.stageKey })),
       })
     : objectiveEffects.length === 1
       ? createTextOpenWorldObjectiveCatalogV1(projection.runtimePackage).prepare({
-          instanceKey: targetFrom(envelope) ?? fail('Objective Action缺少任务实例目标'),
+          instanceKey: targetFrom(envelope) ?? fail(new SfProjectCopyText("/source_cc567b2543f4f1ec1430c0af",'Objective Action缺少任务实例目标')),
           objectiveKey: objectiveEffects[0].payload.objectiveKey,
           state: projection.state,
         })
       : trackingEffects.length === 1
         ? createTextOpenWorldQuestTrackingCatalogV1(projection.runtimePackage).prepare({
-            instanceKey: targetFrom(envelope) ?? fail('任务追踪Action缺少任务实例目标'),
+            instanceKey: targetFrom(envelope) ?? fail(new SfProjectCopyText("/source_b43bd16a41acbafa47cce807",'任务追踪Action缺少任务实例目标')),
             state: projection.state,
             operation: trackingEffects[0].operation === 'track-quest' ? 'track' : 'untrack',
             slot: trackingEffects[0].payload.slot,
@@ -299,7 +304,7 @@ async function settleAcceptedCommand(
           ? createTextOpenWorldFastTravelCatalogV1(projection.runtimePackage, modules).prepare({
               state: projection.state,
               effect: fastTravelEffects[0],
-              destinationLocationKey: targetFrom(envelope) ?? fail('快速旅行Action缺少地点目标'),
+              destinationLocationKey: targetFrom(envelope) ?? fail(new SfProjectCopyText("/source_0cc07ada4bcd539b3a7be951",'快速旅行Action缺少地点目标')),
             })
           : weatherEffects.length === 1
             ? createTextOpenWorldWeatherCatalogV1(projection.runtimePackage, modules).resolve({ state: projection.state, evidence: randomEvidence })
@@ -374,6 +379,7 @@ type ExecuteTextOpenWorldActionInputV1 = {
   /** Ephemeral local Run handle; only its portable evidence projection enters the command. */
   runtimeIntentAuthorization?: TextOpenWorldRuntimeIntentAuthorizationV1
   /** Optional BYOK adviser for the automatic Director follow-up; never enters the command payload. */
+  runtimeDirectionLocale?: LangCode
   runtimeDirectionAIConfig?: AIConfig
   /** Test/host injection for one model request; never enters durable runtime state. */
   runtimeDirectionRunAI?: TextOpenWorldRuntimeDirectionRunAIV1
@@ -393,35 +399,35 @@ async function executeTextOpenWorldActionAsV1(
   actorKey: 'player' | 'system',
   systemCategory?: 'quest-action' | 'weather-action' | 'actor-schedule-action' | 'actor-state-action' | 'combat-state-action' | 'combat-enemy-skill' | 'combat-reward-action' | 'director-action',
 ): Promise<TextOpenWorldFeedbackReceiptV1> {
-  if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail('sessionId无效')
+  if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail(new SfProjectCopyText("/source_613d8c43bffb3278fe49ea05",'sessionId无效'))
   if (input.expectedBaseSequence != null
     && (!Number.isSafeInteger(input.expectedBaseSequence) || input.expectedBaseSequence < 0)) {
-    fail('expectedBaseSequence无效')
+    fail(new SfProjectCopyText("/source_d3cf2aa3ca2c9129cd407320",'expectedBaseSequence无效'))
   }
   const commandId = input.commandId ?? newCommandId()
-  if (!COMMAND_ID.test(commandId)) fail('commandId无效')
+  if (!COMMAND_ID.test(commandId)) fail(new SfProjectCopyText("/source_e4cfa2a23d46820b976c14d7",'commandId无效'))
   const targetKey = input.targetKey ?? null
   const source = input.source ?? 'system-action'
   const runtimeIntent = input.runtimeIntentAuthorization == null
     ? null
     : await projectTextOpenWorldRuntimeIntentEvidenceV1(input.runtimeIntentAuthorization)
   if (runtimeIntent && (source !== 'mapped-intent' || actorKey !== 'player' || systemCategory != null)) {
-    fail('AI意图授权只能用于玩家mapped-intent行动')
+    fail(new SfProjectCopyText("/source_9ce7cf8752b0549800637a01",'AI意图授权只能用于玩家mapped-intent行动'))
   }
   const hasCombatTransitionIntent = input.combatTransitionIntent != null
-  if (hasCombatTransitionIntent !== (systemCategory === 'combat-state-action')) fail('战斗阶段intent只能由战斗系统Action提交')
+  if (hasCombatTransitionIntent !== (systemCategory === 'combat-state-action')) fail(new SfProjectCopyText("/source_fa47314a739daf1e2f7122d9",'战斗阶段intent只能由战斗系统Action提交'))
   if (hasCombatTransitionIntent) {
     const allowed: TextOpenWorldCombatTransitionIntentV1[] = [
       'begin-round', 'begin-turn', 'complete-turn', 'advance-turn', 'finish-victory', 'finish-defeat', 'finish-escaped',
     ]
-    if (!allowed.includes(input.combatTransitionIntent!)) fail('战斗阶段命令缺少合法transition intent')
+    if (!allowed.includes(input.combatTransitionIntent!)) fail(new SfProjectCopyText("/source_1586ff50a101f4b101c3d740",'战斗阶段命令缺少合法transition intent'))
   }
   const hasDirectorTrigger = input.directorTrigger != null
-  if (hasDirectorTrigger !== (systemCategory === 'director-action')) fail('Director触发只能由Director系统Action提交')
-  if (input.runtimeDirection != null && systemCategory !== 'director-action') fail('Director AI建议只能用于Director系统Action')
-  if (input.systemCauseCommandId != null && !COMMAND_ID.test(input.systemCauseCommandId)) fail('系统后续工作causeCommandId无效')
+  if (hasDirectorTrigger !== (systemCategory === 'director-action')) fail(new SfProjectCopyText("/source_675c74e33feefb13e6f331df",'Director触发只能由Director系统Action提交'))
+  if (input.runtimeDirection != null && systemCategory !== 'director-action') fail(new SfProjectCopyText("/source_e7c3d72316223cdaf077d53f",'Director AI建议只能用于Director系统Action'))
+  if (input.systemCauseCommandId != null && !COMMAND_ID.test(input.systemCauseCommandId)) fail(new SfProjectCopyText("/source_9630d8c9cb656e4fdbc237cb",'系统后续工作causeCommandId无效'))
   if (input.systemCauseCommandId != null && (actorKey !== 'system' || (systemCategory !== 'quest-action' && systemCategory !== 'director-action'))) {
-    fail('系统后续工作causeCommandId只能由任务或Director系统Action提交')
+    fail(new SfProjectCopyText("/source_68cfdbfa736a4fb11d3f671b",'系统后续工作causeCommandId只能由任务或Director系统Action提交'))
   }
   const commandPayload: Record<string, unknown> = {
     ...(targetKey == null ? {} : { targetKey }),
@@ -438,18 +444,18 @@ async function executeTextOpenWorldActionAsV1(
     if (prior.envelope.actionKey !== input.actionKey
       || canonicalProductProductionJsonV2(prior.envelope.payload) !== canonicalProductProductionJsonV2(commandPayload)
       || prior.envelope.source !== source
-      || prior.envelope.actorKey !== actorKey) fail('相同commandId对应另一项Action请求')
+      || prior.envelope.actorKey !== actorKey) fail(new SfProjectCopyText("/source_031f4f4ea12abcc6bd914627",'相同commandId对应另一项Action请求'))
     const feedback = await readTextOpenWorldFeedbackV1({ sessionId: input.sessionId, commandId })
     // A durable pending command is recovered without another model request.
     return feedback.phase === 'terminal' ? feedback : settleAcceptedCommand(prior.envelope)
   }
 
   const session = await db.productRuntimeSessions.get(input.sessionId)
-  if (!session || session.kind !== 'text-open-world') fail('文字开放世界Session不存在')
+  if (!session || session.kind !== 'text-open-world') fail(new SfProjectCopyText("/source_2d1a429161f7cd905434072c",'文字开放世界Session不存在'))
   const binding = await verifyTextOpenWorldVNextSessionBindingV1(session)
   const state = await readProductRuntimeState(input.sessionId)
   if (input.expectedBaseSequence != null && state.lastSequence !== input.expectedBaseSequence) {
-    fail('确认基线已变化，请刷新当前状态后重新确认')
+    fail(new SfProjectCopyText("/source_324f1a926aba0f5cfd5e0f43",'确认基线已变化，请刷新当前状态后重新确认'))
   }
   const baseStateHash = await hashProductRuntimeStateV1(state)
   if (input.expectedBaseStateHash != null && input.expectedBaseStateHash !== baseStateHash) {
@@ -462,8 +468,8 @@ async function executeTextOpenWorldActionAsV1(
     await verifyTextOpenWorldRuntimeIntentAuthorizationV1({
       scope: {
         projectId: session.projectId,
-        worldId: session.worldId ?? fail('AI意图Session缺少worldId'),
-        workId: session.workId ?? fail('AI意图Session缺少workId'),
+        worldId: session.worldId ?? fail(new SfProjectCopyText("/source_4e1f00802d08655d03bb94a4",'AI意图Session缺少worldId')),
+        workId: session.workId ?? fail(new SfProjectCopyText("/source_930c9e81f54da50eeaed4690",'AI意图Session缺少workId')),
       },
       productRuntimeSessionId: input.sessionId,
       actionKey: input.actionKey,
@@ -472,13 +478,13 @@ async function executeTextOpenWorldActionAsV1(
     })
   }
   if (input.systemCauseCommandId != null) {
-    if (modules.actions.version < 17) fail('Action v17以前不能写入系统后续工作causeCommandId')
+    if (modules.actions.version < 17) fail(new SfProjectCopyText("/source_8a8937cc21a41d40883b6fb7",'Action v17以前不能写入系统后续工作causeCommandId'))
     const cause = await assertTerminalPlayerCauseV1(input.sessionId, input.systemCauseCommandId, modules)
     if (systemCategory === 'director-action') {
       const causeAction = modules.actions.actions.find(action => action.key === cause.envelope.actionKey)
-        ?? fail(`Director系统后续工作cause Action不存在:${cause.envelope.actionKey}`)
+        ?? fail(((sfDetailP02)=>new SfProjectCopyText("/source_2a4e8b1282b54cb3a7a6c5ce",`Director系统后续工作cause Action不存在:${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(cause.envelope.actionKey)))
       if (input.directorTrigger !== directorTriggerForActionCategory(causeAction.category)) {
-        fail(`Director系统后续工作触发与玩家cause不一致:${input.systemCauseCommandId}`)
+        fail(((sfDetailP03)=>new SfProjectCopyText("/source_2707d2b58c9ab4fc5b4ffcb6",`Director系统后续工作触发与玩家cause不一致:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(input.systemCauseCommandId)))
       }
     }
   }
@@ -492,7 +498,7 @@ async function executeTextOpenWorldActionAsV1(
   }
   const availability = registry.project(actionContext)
     .find(item => item.action.key === input.actionKey)
-    ?? fail(`Release不存在Action:${input.actionKey}`)
+    ?? fail(((sfDetailP04)=>new SfProjectCopyText("/source_a65a18ea377afe3f53c91f0c",`Release不存在Action:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(input.actionKey)))
   if (!availability.available || (availability.confirmationRequired && !input.confirmed)) {
     return createTextOpenWorldPreflightFeedbackV1({
       sessionId: input.sessionId,
@@ -503,37 +509,37 @@ async function executeTextOpenWorldActionAsV1(
     })
   }
   if (availability.confirmationRequired && input.expectedBaseSequence == null) {
-    fail('高风险确认缺少原始Session事件基线')
+    fail(new SfProjectCopyText("/source_1ed0a3332b6d5213414ff1df",'高风险确认缺少原始Session事件基线'))
   }
   const resolved = registry.resolve({ actionKey: input.actionKey, targetKey, context: actionContext })
-  if (actorKey === 'system' && resolved.entry.action.category !== systemCategory) fail('系统入口只能执行指定类别的受治理系统Action')
+  if (actorKey === 'system' && resolved.entry.action.category !== systemCategory) fail(new SfProjectCopyText("/source_f538581fd0f1e0861697c2ae",'系统入口只能执行指定类别的受治理系统Action'))
   if (resolved.entry.action.category === 'craft') {
-    if (!Number.isSafeInteger(input.quantity) || Number(input.quantity) < 1) fail('制作Action必须提交正整数quantity')
-    if (input.itemKey != null) fail('制作Action不能提交交易itemKey')
+    if (!Number.isSafeInteger(input.quantity) || Number(input.quantity) < 1) fail(new SfProjectCopyText("/source_4960520b97975c570b5769ee",'制作Action必须提交正整数quantity'))
+    if (input.itemKey != null) fail(new SfProjectCopyText("/source_96aa70c5eb3d27e1b5e5c2ed",'制作Action不能提交交易itemKey'))
     createTextOpenWorldCraftingCatalogV1(projection.runtimePackage).prepare({
       state: projection.state,
-      recipeKey: targetKey ?? fail('制作Action缺少配方目标'),
+      recipeKey: targetKey ?? fail(new SfProjectCopyText("/source_5dfb3830075c29ce70aeae42",'制作Action缺少配方目标')),
       quantity: Number(input.quantity),
       locationKey: projection.state.map.currentLocationKey,
     })
   } else if (resolved.entry.action.category === 'buy' || resolved.entry.action.category === 'sell') {
-    if (!Number.isSafeInteger(input.quantity) || Number(input.quantity) < 1 || typeof input.itemKey !== 'string') fail('交易Action必须提交itemKey和正整数quantity')
+    if (!Number.isSafeInteger(input.quantity) || Number(input.quantity) < 1 || typeof input.itemKey !== 'string') fail(new SfProjectCopyText("/source_34d3b7f1b84247e144a137d2",'交易Action必须提交itemKey和正整数quantity'))
     createTextOpenWorldEconomyCatalogV1(projection.runtimePackage).prepare({
       state: projection.state,
       transactionKind: resolved.entry.action.category,
-      vendorKey: targetKey ?? fail('交易Action缺少商店目标'),
+      vendorKey: targetKey ?? fail(new SfProjectCopyText("/source_93ceccd7ef2796cec2129180",'交易Action缺少商店目标')),
       itemKey: input.itemKey,
       quantity: Number(input.quantity),
     })
-  } else if (input.quantity != null || input.itemKey != null) fail('非制作或交易Action不能提交quantity/itemKey')
+  } else if (input.quantity != null || input.itemKey != null) fail(new SfProjectCopyText("/source_29cacbac9a3d8c1ceb91f3ec",'非制作或交易Action不能提交quantity/itemKey'))
   let prepareCombatRetry: (() => ReturnType<typeof ensureTextOpenWorldCombatRetryCheckpointV1>) | undefined
   if (resolved.entry.action.category === 'start-combat') {
     const startEffects = resolved.entry.action.successEffectKeys
       .map(effectKey => modules.actions.effects.find(effect => effect.key === effectKey)!)
       .filter(effect => effect.operation === 'start-combat' || effect.operation === 'initialize-combat')
-    if (startEffects.length !== 1) fail('start-combat Action必须且只能绑定一个开始战斗Effect')
+    if (startEffects.length !== 1) fail(new SfProjectCopyText("/source_c8f5defb162e9537f3584a6b",'start-combat Action必须且只能绑定一个开始战斗Effect'))
     const encounterKey = (startEffects[0] as { payload: { encounterKey: string } }).payload.encounterKey
-    if (targetKey !== encounterKey) fail('start-combat Action目标与Effect遭遇不一致')
+    if (targetKey !== encounterKey) fail(new SfProjectCopyText("/source_008edecd58d0f92443499a5b",'start-combat Action目标与Effect遭遇不一致'))
     prepareCombatRetry = () => ensureTextOpenWorldCombatRetryCheckpointV1({ sessionId: input.sessionId, encounterKey, throughSequence: state.lastSequence })
     if (!input.assertCommitAuthority) await prepareCombatRetry()
   }
@@ -581,7 +587,7 @@ async function durableQuestFollowUpCommandIdV1(input: {
 }
 
 function parseDurableEventPayloadV1(payloadJson: string, sequence: number): unknown {
-  try { return JSON.parse(payloadJson) } catch { fail(`事件${sequence} payload不是合法JSON`) }
+  try { return JSON.parse(payloadJson) } catch { fail(((sfDetailP05)=>new SfProjectCopyText("/source_b0f074163a85c0b2aa97e3d7",`事件${sfDetailP05} payload不是合法JSON`,{p0:sfDetailP05}))(sfCopyParameter(sequence))) }
 }
 
 /**
@@ -607,9 +613,9 @@ async function readDurableFollowUpLedgerV1(
         || payload.envelope.commandId !== event.commandId
         || payload.envelope.actorKey !== event.actorKey
         || payload.resultingSequence !== event.sequence) {
-        fail(`系统后续工作命令索引字段不一致:${event.sequence}`)
+        fail(((sfDetailP06)=>new SfProjectCopyText("/source_9ceec12d58a34bc72b69772f",`系统后续工作命令索引字段不一致:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(event.sequence)))
       }
-      if (commandsById.has(payload.envelope.commandId)) fail(`系统后续工作命令重复:${payload.envelope.commandId}`)
+      if (commandsById.has(payload.envelope.commandId)) fail(((sfDetailP07)=>new SfProjectCopyText("/source_35f1d14f81862eaa859716c1",`系统后续工作命令重复:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(payload.envelope.commandId)))
       commandsById.set(payload.envelope.commandId, {
         envelope: payload.envelope,
         sequence: event.sequence,
@@ -619,9 +625,9 @@ async function readDurableFollowUpLedgerV1(
     }
     if (event.type !== 'text-open-world.effects.applied') continue
     const payload = parseTextOpenWorldEffectsAppliedEventPayloadV1(parseDurableEventPayloadV1(event.payloadJson, event.sequence))
-    const command = commandsById.get(payload.commandId) ?? fail(`Effect没有对应Command:${payload.commandId}`)
+    const command = commandsById.get(payload.commandId) ?? fail(((sfDetailP08)=>new SfProjectCopyText("/source_8919def50919fec53e081bba",`Effect没有对应Command:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(payload.commandId)))
     if (command.terminalOutcome != null || payload.commandSequence !== command.sequence) {
-      fail(`Effect与Command终态不一致:${payload.commandId}`)
+      fail(((sfDetailP09)=>new SfProjectCopyText("/source_14fb8c7fffee9449df92503b",`Effect与Command终态不一致:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(payload.commandId)))
     }
     command.terminalOutcome = payload.outcome
   }
@@ -637,19 +643,19 @@ async function readDurableFollowUpLedgerV1(
     const cause = commandsById.get(causeCommandId)
     if (!cause || cause.envelope.actorKey !== 'player' || cause.terminalOutcome !== 'success'
       || cause.sequence >= command.sequence) {
-      fail(`系统后续工作引用的玩家cause无效:${causeCommandId}`)
+      fail(((sfDetailP010)=>new SfProjectCopyText("/source_9b036e3fd964dfdf3d97c64d",`系统后续工作引用的玩家cause无效:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(causeCommandId)))
     }
     const causeAction = modules.actions.actions.find(action => action.key === cause.envelope.actionKey)
-      ?? fail(`系统后续工作cause Action不存在:${cause.envelope.actionKey}`)
+      ?? fail(((sfDetailP011)=>new SfProjectCopyText("/source_bf6d0197e3bc473c964cef0a",`系统后续工作cause Action不存在:${sfDetailP011}`,{p0:sfDetailP011}))(sfCopyParameter(cause.envelope.actionKey)))
     const trigger = directorTriggerForActionCategory(causeAction.category)
     if (command.envelope.payload.directorTrigger !== trigger
       || command.envelope.commandId !== await durableDirectorMarkerCommandIdV1({
         causeCommandId,
         causeActionKey: cause.envelope.actionKey,
         trigger,
-        systemActionKey: directorActionKey ?? fail('Action v17 Director marker缺少系统Action'),
+        systemActionKey: directorActionKey ?? fail(new SfProjectCopyText("/source_d562006582d46f973ce58005",'Action v17 Director marker缺少系统Action')),
       })) {
-      fail(`系统后续工作完成标记与玩家cause不一致:${causeCommandId}`)
+      fail(((sfDetailP012)=>new SfProjectCopyText("/source_259af718a8c956ef4de5eb37",`系统后续工作完成标记与玩家cause不一致:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(causeCommandId)))
     }
     completedPlayerCauseSequence = Math.max(completedPlayerCauseSequence, cause.sequence)
   }
@@ -664,7 +670,7 @@ async function assertTerminalPlayerCauseV1(
   const { commandsById } = await readDurableFollowUpLedgerV1(sessionId, modules)
   const cause = commandsById.get(causeCommandId)
   if (!cause || cause.envelope.actorKey !== 'player' || cause.terminalOutcome !== 'success') {
-    fail(`系统后续工作cause不是成功的玩家命令:${causeCommandId}`)
+    fail(((sfDetailP013)=>new SfProjectCopyText("/source_83834ba678e98d1f09fd58c8",`系统后续工作cause不是成功的玩家命令:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(causeCommandId)))
   }
   return cause
 }
@@ -704,11 +710,11 @@ function hasUnclaimedFinalMainlineRewardV1(
       && scene.actionKeys.some(actionKey => endingActionKeys.includes(actionKey)))
     .map(scene => scene.questKey!))]
   if (modules.actions.version >= 18 && (endingActionKeys.length !== 1 || finalQuestKeys.length !== 1)) {
-    fail('已抵达结局缺少唯一可核验的主线收束绑定')
+    fail(new SfProjectCopyText("/source_916da151dc7f03753c754448",'已抵达结局缺少唯一可核验的主线收束绑定'))
   }
   if (finalQuestKeys.length !== 1) return false
   const quest = modules.quests.quests.find(candidate => candidate.key === finalQuestKeys[0])
-    ?? fail('结局主线收束任务不存在')
+    ?? fail(new SfProjectCopyText("/source_929c1c8eb9bc7a5738456abf",'结局主线收束任务不存在'))
   if (quest.type !== 'mainline' || quest.rewardContractKey == null) return false
   return Object.values(projection.state.quests.instancesByKey).some(instance => (
     instance.definitionKey === quest.key
@@ -723,9 +729,9 @@ function hasUnclaimedFinalMainlineRewardV1(
  * durable system follow-up remain the authority and must already be settled.
  */
 export async function reconcileTextOpenWorldSessionCompletionV1(sessionId: number): Promise<boolean> {
-  if (!Number.isSafeInteger(sessionId) || sessionId < 1) fail('sessionId无效')
+  if (!Number.isSafeInteger(sessionId) || sessionId < 1) fail(new SfProjectCopyText("/source_613d8c43bffb3278fe49ea05",'sessionId无效'))
   const previewSession = await db.productRuntimeSessions.get(sessionId)
-  if (!previewSession || previewSession.kind !== 'text-open-world') fail('文字开放世界Session不存在')
+  if (!previewSession || previewSession.kind !== 'text-open-world') fail(new SfProjectCopyText("/source_2d1a429161f7cd905434072c",'文字开放世界Session不存在'))
   const binding = await verifyTextOpenWorldVNextSessionBindingV1(previewSession)
   const runtime = await readProductRuntimeState(sessionId)
   const projection = parseTextOpenWorldSessionProjectionV1(runtime.textOpenWorld)
@@ -741,7 +747,7 @@ export async function reconcileTextOpenWorldSessionCompletionV1(sessionId: numbe
     && unsettledPlayerCause == null
 
   if (previewSession.status === 'completed') {
-    if (!terminalReady) fail('已完成Session与规范结局状态不一致')
+    if (!terminalReady) fail(new SfProjectCopyText("/source_5a0cac933155b2a3fd5ec87b",'已完成Session与规范结局状态不一致'))
     return true
   }
   if (previewSession.status !== 'active' || !terminalReady) return false
@@ -765,7 +771,7 @@ async function completedLinkedQuestActionCountV1(
   const { commandsById } = await readDurableFollowUpLedgerV1(sessionId, modules)
   const cause = commandsById.get(causeCommandId)
   if (!cause || cause.envelope.actorKey !== 'player' || cause.terminalOutcome !== 'success') {
-    fail(`任务系统后续工作cause无效:${causeCommandId}`)
+    fail(((sfDetailP014)=>new SfProjectCopyText("/source_a033bb7271f6e09c597b4bd2",`任务系统后续工作cause无效:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(causeCommandId)))
   }
   const linked = [...commandsById.values()].filter(command => command.terminalOutcome === 'success'
     && command.envelope.actorKey === 'system'
@@ -777,7 +783,7 @@ async function completedLinkedQuestActionCountV1(
     if (command.sequence <= cause.sequence || typeof targetKey !== 'string'
       || command.envelope.commandId !== await durableQuestFollowUpCommandIdV1({
         causeCommandId, index, actionKey: command.envelope.actionKey, targetKey,
-      })) fail(`任务系统后续工作标记与玩家cause不一致:${command.envelope.commandId}`)
+      })) fail(((sfDetailP015)=>new SfProjectCopyText("/source_682f87d0f1a81be5722eef63",`任务系统后续工作标记与玩家cause不一致:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(command.envelope.commandId)))
   }
   return linked.length
 }
@@ -786,7 +792,7 @@ export function textOpenWorldQuestSettlementLimitV1(actionVersion: number, quest
   if (!Number.isSafeInteger(actionVersion) || actionVersion < 1
     || !Number.isSafeInteger(questInstanceCount) || questInstanceCount < 0
     || questInstanceCount > Math.floor((Number.MAX_SAFE_INTEGER - 8) / 2)) {
-    fail('任务系统结算上限输入无效')
+    fail(new SfProjectCopyText("/source_bd9257ae743754251e5a64c0",'任务系统结算上限输入无效'))
   }
   return actionVersion >= 18 ? Math.max(32, questInstanceCount * 2 + 8) : 32
 }
@@ -828,14 +834,14 @@ async function settleReadyQuestSystemActionsV1(sessionId: number, causeCommandId
       const pendingActionKey = projection.protocol.pendingActionKey
       const pendingTargetKey = projection.protocol.pendingTargetKey
       if (projection.protocol.pendingActorKey !== 'system' || !pendingActionKey || !pendingTargetKey || !settlementActionKeys.has(pendingActionKey)) {
-        fail('任务系统结算器发现不属于自身的待结算命令')
+        fail(new SfProjectCopyText("/source_c7554fd64dca701c2c1533e2",'任务系统结算器发现不属于自身的待结算命令'))
       }
       const feedback = await executeTextOpenWorldActionAsV1({
         sessionId, actionKey: pendingActionKey, targetKey: pendingTargetKey,
         commandId: projection.protocol.pendingCommandId, source: 'system-action',
         ...(modern ? { systemCauseCommandId: causeCommandId } : {}),
       }, 'system', 'quest-action')
-      if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(`Stage待结算命令未成功:${pendingActionKey}:${pendingTargetKey}`)
+      if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(((sfDetailP016,sfDetailP1)=>new SfProjectCopyText("/source_cfe7b7f5ddef1b3e8b2012cb",`Stage待结算命令未成功:${sfDetailP016}:${sfDetailP1}`,{p0:sfDetailP016,p1:sfDetailP1}))(sfCopyParameter(pendingActionKey),sfCopyParameter(pendingTargetKey)))
       continue
     }
     const context = deriveTextOpenWorldContextsV1(projection).action
@@ -857,9 +863,9 @@ async function settleReadyQuestSystemActionsV1(sessionId: number, causeCommandId
       commandId, source: 'system-action',
       ...(modern ? { systemCauseCommandId: causeCommandId } : {}),
     }, 'system', 'quest-action')
-    if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(`Stage系统结算未成功:${next.actionKey}:${next.targetKey}`)
+    if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(((sfDetailP017,sfDetailP12)=>new SfProjectCopyText("/source_652ec92201adeb9c13ffd869",`Stage系统结算未成功:${sfDetailP017}:${sfDetailP12}`,{p0:sfDetailP017,p1:sfDetailP12}))(sfCopyParameter(next.actionKey),sfCopyParameter(next.targetKey)))
   }
-  fail(`单次玩家行动触发的任务系统结算超过${settlementLimit}步`)
+  fail(((sfDetailP018)=>new SfProjectCopyText("/source_e3bc1998d47836b15f3f2878",`单次玩家行动触发的任务系统结算超过${sfDetailP018}步`,{p0:sfDetailP018}))(sfCopyParameter(settlementLimit)))
 }
 
 async function settleWeatherForCurrentEpochV1(sessionId: number): Promise<void> {
@@ -870,14 +876,14 @@ async function settleWeatherForCurrentEpochV1(sessionId: number): Promise<void> 
   if (timeWeather.version < 2 || modules.actions.version < 5) return
   const currentEpoch = Math.floor(projection.state.time.worldMinute / timeWeather.weatherUpdateIntervalMinutes)
   if (currentEpoch <= projection.state.time.lastWeatherSettlementEpoch) return
-  const weatherAction = modules.actions.actions.find(action => action.category === 'weather-action') ?? fail('新版时间天气模块缺少天气结算Action')
+  const weatherAction = modules.actions.actions.find(action => action.category === 'weather-action') ?? fail(new SfProjectCopyText("/source_37692de2cb61a98f15a4bf21",'新版时间天气模块缺少天气结算Action'))
   const feedback = await executeTextOpenWorldActionAsV1({
     sessionId,
     actionKey: weatherAction.key,
     commandId: `command.system-weather.epoch.${currentEpoch}`,
     source: 'system-action',
   }, 'system', 'weather-action')
-  if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(`天气系统结算未成功:${currentEpoch}`)
+  if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(((sfDetailP019)=>new SfProjectCopyText("/source_574a0095638dcdc2dfffb98e",`天气系统结算未成功:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(currentEpoch)))
 }
 
 async function settleActorSchedulesForCurrentPeriodV1(sessionId: number): Promise<void> {
@@ -888,14 +894,14 @@ async function settleActorSchedulesForCurrentPeriodV1(sessionId: number): Promis
   const actorSchedules = createTextOpenWorldActorScheduleCatalogV1(projection.runtimePackage, modules)
   const currentPeriod = actorSchedules.currentPeriod(projection.state.time.worldMinute)
   if (currentPeriod.settlementWorldMinute <= projection.state.time.lastActorScheduleSettlementWorldMinute) return
-  const action = modules.actions.actions.find(item => item.category === 'actor-schedule-action') ?? fail('新版角色模块缺少角色日程结算Action')
+  const action = modules.actions.actions.find(item => item.category === 'actor-schedule-action') ?? fail(new SfProjectCopyText("/source_0b65b0646753c72a6dfe1ec0",'新版角色模块缺少角色日程结算Action'))
   const feedback = await executeTextOpenWorldActionAsV1({
     sessionId,
     actionKey: action.key,
     commandId: `command.system-actor-schedule.period.${currentPeriod.settlementWorldMinute}`,
     source: 'system-action',
   }, 'system', 'actor-schedule-action')
-  if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(`角色日程系统结算未成功:${currentPeriod.settlementWorldMinute}`)
+  if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(((sfDetailP020)=>new SfProjectCopyText("/source_c68d742211ab5e3c6c60a5d1",`角色日程系统结算未成功:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(currentPeriod.settlementWorldMinute)))
 }
 
 function directorTriggerForActionCategory(category: string): TextOpenWorldDirectorTriggerV1 {
@@ -917,10 +923,10 @@ async function settleDirectorAfterActionV1(
   const projection = parseTextOpenWorldSessionProjectionV1(runtime.textOpenWorld)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
   if (modules.actions.version < 14 || modules.director.sourceVersion < 2 || !modules.director.rules.systemActionKey) {
-    if (modules.actions.version >= 17) fail('Action v17缺少可作为系统后续工作完成标记的Director系统Action')
+    if (modules.actions.version >= 17) fail(new SfProjectCopyText("/source_f22324285a90dcb06d1cf655",'Action v17缺少可作为系统后续工作完成标记的Director系统Action'))
     return
   }
-  const action = modules.actions.actions.find(item => item.key === causeActionKey) ?? fail(`Director触发来源Action不存在:${causeActionKey}`)
+  const action = modules.actions.actions.find(item => item.key === causeActionKey) ?? fail(((sfDetailP021)=>new SfProjectCopyText("/source_74a3a350a7df5dbdbc7a9aa6",`Director触发来源Action不存在:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(causeActionKey)))
   const trigger = directorTriggerForActionCategory(action.category)
   const conditionResults = Object.fromEntries(Object.entries(deriveTextOpenWorldContextsV1(projection).action.conditionResults)
     .map(([key, result]) => [key, result.satisfied]))
@@ -945,7 +951,7 @@ async function settleDirectorAfterActionV1(
     ...(modern ? { systemCauseCommandId: causeCommandId } : {}),
     ...(runtimeDirection ? { runtimeDirection } : {}),
   }, 'system', 'director-action')
-  if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(`Director系统结算未成功:${trigger}`)
+  if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(((sfDetailP022)=>new SfProjectCopyText("/source_dfff4254cdb4d6ef1379f43c",`Director系统结算未成功:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(trigger)))
 }
 
 type RecoveredPendingCommandV1 = {
@@ -964,7 +970,7 @@ interface PendingRecoveryAuthorityV1 extends TextOpenWorldOutcomeAuthorityV1 { c
  */
 async function recoverPendingCommandV1(sessionId: number, authority?: PendingRecoveryAuthorityV1): Promise<RecoveredPendingCommandV1 | null> {
   const session = await db.productRuntimeSessions.get(sessionId)
-  if (!session || session.kind !== 'text-open-world') fail('文字开放世界Session不存在')
+  if (!session || session.kind !== 'text-open-world') fail(new SfProjectCopyText("/source_2d1a429161f7cd905434072c",'文字开放世界Session不存在'))
   const runtime = await readProductRuntimeState(sessionId)
   const projection = parseTextOpenWorldSessionProjectionV1(runtime.textOpenWorld)
   const commandId = projection.protocol.pendingCommandId
@@ -972,21 +978,21 @@ async function recoverPendingCommandV1(sessionId: number, authority?: PendingRec
     || await hashProductRuntimeStateV1(runtime) !== authority.expectedHeadHash)) fail('已核对的待结算命令或存档头已变化')
   if (!commandId) return null
   if (session.runtimeHeadSequence > runtime.lastSequence) {
-    fail(`待结算命令事件流与缓存头不一致:${commandId}`)
+    fail(((sfDetailP023)=>new SfProjectCopyText("/source_2c853696589e56c8d9585a05",`待结算命令事件流与缓存头不一致:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(commandId)))
   }
-  const commandSequence = projection.protocol.pendingCommandSequence ?? fail('待结算命令缺少序号')
+  const commandSequence = projection.protocol.pendingCommandSequence ?? fail(new SfProjectCopyText("/source_24e8ae14a488d2edc9448848",'待结算命令缺少序号'))
   const actionKey = projection.protocol.pendingActionKey
-  if (!actionKey) fail('待结算命令缺少Action')
+  if (!actionKey) fail(new SfProjectCopyText("/source_e720d7d8f3b8a77535d57b28",'待结算命令缺少Action'))
   const actorKey = projection.protocol.pendingActorKey
-  if (actorKey !== 'player' && actorKey !== 'system') fail('待结算命令缺少合法Actor')
+  if (actorKey !== 'player' && actorKey !== 'system') fail(new SfProjectCopyText("/source_892ea0f7809fe2ed8a2af6a5",'待结算命令缺少合法Actor'))
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
-  const action = modules.actions.actions.find(item => item.key === actionKey) ?? fail(`待结算Action不存在:${actionKey}`)
+  const action = modules.actions.actions.find(item => item.key === actionKey) ?? fail(((sfDetailP024)=>new SfProjectCopyText("/source_6a61b642853b2632fd6ef7c3",`待结算Action不存在:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(actionKey)))
   const status = await getTextOpenWorldCommandStatusV1({ sessionId, commandId })
-  if (status.status !== 'committed') fail(`待结算命令不存在:${commandId}`)
+  if (status.status !== 'committed') fail(((sfDetailP025)=>new SfProjectCopyText("/source_fc4526ec4ae623d573344017",`待结算命令不存在:${sfDetailP025}`,{p0:sfDetailP025}))(sfCopyParameter(commandId)))
   if (authority && status.receipt.requestFingerprint !== authority.requestFingerprint) fail('已核对的原命令回执已变化')
   const envelope = status.envelope
   if (await fingerprintTextOpenWorldCommandV1(envelope) !== status.receipt.requestFingerprint) {
-    fail(`待结算命令指纹与原回执不一致:${commandId}`)
+    fail(((sfDetailP026)=>new SfProjectCopyText("/source_696684822a5f8b2ec69a1eef",`待结算命令指纹与原回执不一致:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(commandId)))
   }
   const { readVerifiedPendingRuntimeIntentV1 } = await import('./runtime-intent-recovery')
   const runtimeIntent = await readVerifiedPendingRuntimeIntentV1(envelope, modules, targetFrom(envelope))
@@ -995,7 +1001,7 @@ async function recoverPendingCommandV1(sessionId: number, authority?: PendingRec
     if (typeof systemCauseCommandId !== 'string' || !COMMAND_ID.test(systemCauseCommandId)
       || actorKey !== 'system' || modules.actions.version < 17
       || (action.category !== 'quest-action' && action.category !== 'director-action')) {
-      fail(`待结算命令系统cause不合法:${commandId}`)
+      fail(((sfDetailP027)=>new SfProjectCopyText("/source_44f63f43ed9f318db4c99a2e",`待结算命令系统cause不合法:${sfDetailP027}`,{p0:sfDetailP027}))(sfCopyParameter(commandId)))
     }
     await assertTerminalPlayerCauseV1(sessionId, systemCauseCommandId, modules)
   }
@@ -1019,26 +1025,26 @@ async function recoverPendingCommandV1(sessionId: number, authority?: PendingRec
     || envelope.actorKey !== actorKey
     || envelope.baseSequence + 1 !== commandSequence
     || canonicalProductProductionJsonV2(envelope.payload) !== canonicalProductProductionJsonV2(expectedPayload)) {
-    fail(`待结算命令包络与投影不一致:${commandId}`)
+    fail(((sfDetailP028)=>new SfProjectCopyText("/source_7044a6d1f921463123a25ae8",`待结算命令包络与投影不一致:${sfDetailP028}`,{p0:sfDetailP028}))(sfCopyParameter(commandId)))
   }
-  if (action.actorScope !== actorKey) fail(`待结算命令Actor与Action不一致:${commandId}`)
-  if (actorKey === 'system' && envelope.source !== 'system-action') fail(`系统待结算命令来源不合法:${commandId}`)
+  if (action.actorScope !== actorKey) fail(((sfDetailP029)=>new SfProjectCopyText("/source_d682f6852f590fbf7dc82ff9",`待结算命令Actor与Action不一致:${sfDetailP029}`,{p0:sfDetailP029}))(sfCopyParameter(commandId)))
+  if (actorKey === 'system' && envelope.source !== 'system-action') fail(((sfDetailP030)=>new SfProjectCopyText("/source_5e31db857a1055a578816e90",`系统待结算命令来源不合法:${sfDetailP030}`,{p0:sfDetailP030}))(sfCopyParameter(commandId)))
   if ((action.category === 'combat-state-action') !== (projection.protocol.pendingCombatTransitionIntent != null)) {
-    fail(`战斗待结算命令缺少或错误携带transition intent:${commandId}`)
+    fail(((sfDetailP031)=>new SfProjectCopyText("/source_5ed2df7de304775fde659b97",`战斗待结算命令缺少或错误携带transition intent:${sfDetailP031}`,{p0:sfDetailP031}))(sfCopyParameter(commandId)))
   }
   if ((action.category === 'director-action') !== (projection.protocol.pendingDirectorTrigger != null)) {
-    fail(`Director待结算命令缺少或错误携带触发类型:${commandId}`)
+    fail(((sfDetailP032)=>new SfProjectCopyText("/source_b0f269f08d477b5dd8611502",`Director待结算命令缺少或错误携带触发类型:${sfDetailP032}`,{p0:sfDetailP032}))(sfCopyParameter(commandId)))
   }
   const expectsQuantity = action.category === 'craft' || action.category === 'buy' || action.category === 'sell'
   const expectsItemKey = action.category === 'buy' || action.category === 'sell'
   if (expectsQuantity !== (projection.protocol.pendingActionQuantity != null)
     || expectsItemKey !== (projection.protocol.pendingActionItemKey != null)) {
-    fail(`制作或交易待结算命令参数不完整:${commandId}`)
+    fail(((sfDetailP033)=>new SfProjectCopyText("/source_2d8ff444a06bba6f5abf063e",`制作或交易待结算命令参数不完整:${sfDetailP033}`,{p0:sfDetailP033}))(sfCopyParameter(commandId)))
   }
   await authority?.assertMaySettle(session)
   const feedback = await settleAcceptedCommand(status.envelope, undefined, authority)
-  if (feedback.phase !== 'terminal' || !feedback.outcomeCommitted) fail(`待结算命令恢复失败:${commandId}`)
-  if (actorKey === 'system' && feedback.status !== 'succeeded') fail(`系统待结算命令恢复为非成功终态:${commandId}`)
+  if (feedback.phase !== 'terminal' || !feedback.outcomeCommitted) fail(((sfDetailP034)=>new SfProjectCopyText("/source_6436b92f5ec474e32da7da35",`待结算命令恢复失败:${sfDetailP034}`,{p0:sfDetailP034}))(sfCopyParameter(commandId)))
+  if (actorKey === 'system' && feedback.status !== 'succeeded') fail(((sfDetailP035)=>new SfProjectCopyText("/source_ec5d480090c934bb792bb681",`系统待结算命令恢复为非成功终态:${sfDetailP035}`,{p0:sfDetailP035}))(sfCopyParameter(commandId)))
   return { envelope, feedback }
 }
 
@@ -1051,20 +1057,20 @@ async function settleCombatSystemTransitionsV1(sessionId: number): Promise<void>
     const stateMachine = createTextOpenWorldCombatStateMachineV1(projection.runtimePackage, modules)
     const combat = projection.state.combat
     if (!combat) return
-    if (!('version' in combat)) fail('新版战斗阶段缺少Combat v2投影')
+    if (!('version' in combat)) fail(new SfProjectCopyText("/source_4a361c8b52a8cde87acc5c3c",'新版战斗阶段缺少Combat v2投影'))
     if (combat.status === 'victory' && modules.actions.version >= 11
       && supportsTextOpenWorldAutomaticCombatRewardV1(modules.combat.sourceVersion)) {
-      const encounter = modules.combat.encounters.find(item => item.key === combat.encounterKey) ?? fail('胜利战斗遭遇不存在')
-      const rewardKey = encounter.rewardContractKey ?? fail('胜利战斗缺少RewardContract')
+      const encounter = modules.combat.encounters.find(item => item.key === combat.encounterKey) ?? fail(new SfProjectCopyText("/source_1402b0c7e3ac20875235f617",'胜利战斗遭遇不存在'))
+      const rewardKey = encounter.rewardContractKey ?? fail(new SfProjectCopyText("/source_41145dc6818e7ff7a98e0d87",'胜利战斗缺少RewardContract'))
       const claimKey = `claim.reward.${rewardKey}.${combat.instanceKey}`
       if (projection.state.appliedClaimKeys.includes(claimKey)) return
-      const rewardAction = modules.actions.actions.find(item => item.category === 'combat-reward-action') ?? fail('新版战斗缺少胜利奖励Action')
+      const rewardAction = modules.actions.actions.find(item => item.category === 'combat-reward-action') ?? fail(new SfProjectCopyText("/source_cbcfdbd579d938c18ad6f978",'新版战斗缺少胜利奖励Action'))
       const commandHash = await hashProductProductionValueV2({ instanceKey: combat.instanceKey, encounterKey: combat.encounterKey, rewardKey })
       const feedback = await executeTextOpenWorldActionAsV1({
         sessionId, actionKey: rewardAction.key, targetKey: combat.encounterKey,
         commandId: `command.system-combat-reward.${commandHash}`, source: 'system-action',
       }, 'system', 'combat-reward-action')
-      if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(`战斗胜利奖励未成功:${rewardKey}`)
+      if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(((sfDetailP036)=>new SfProjectCopyText("/source_6daa961925363e9b75cef438",`战斗胜利奖励未成功:${sfDetailP036}`,{p0:sfDetailP036}))(sfCopyParameter(rewardKey)))
       continue
     }
     if (combat.status !== 'active') return
@@ -1072,7 +1078,7 @@ async function settleCombatSystemTransitionsV1(sessionId: number): Promise<void>
     if (!intent) {
       if (modules.actions.version < 10 || combat.status !== 'active' || combat.phase !== 'actor-turn' || combat.activeCombatantKey === 'player') return
       const next = createTextOpenWorldCombatActionCatalogV1(projection.runtimePackage, modules).nextEnemyAction(projection.state)
-        ?? fail('敌人回合缺少冻结策略Action')
+        ?? fail(new SfProjectCopyText("/source_ebfca67071d7ab58dac14cb3",'敌人回合缺少冻结策略Action'))
       const commandHash = await hashProductProductionValueV2({
         instanceKey: combat.instanceKey, phase: combat.phase, round: combat.round,
         turnIndex: combat.turnIndex, activeCombatantKey: combat.activeCombatantKey, actionKey: next.actionKey,
@@ -1081,10 +1087,10 @@ async function settleCombatSystemTransitionsV1(sessionId: number): Promise<void>
         sessionId, actionKey: next.actionKey, targetKey: next.targetKey,
         commandId: `command.system-combat-action.${commandHash}`, source: 'system-action',
       }, 'system', 'combat-enemy-skill')
-      if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(`敌人战斗Action未成功:${next.actionKey}`)
+      if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(((sfDetailP037)=>new SfProjectCopyText("/source_cd1da8194fa23a7b4139e5c8",`敌人战斗Action未成功:${sfDetailP037}`,{p0:sfDetailP037}))(sfCopyParameter(next.actionKey)))
       continue
     }
-    const action = modules.actions.actions.find(item => item.category === 'combat-state-action') ?? fail('新版战斗缺少阶段结算Action')
+    const action = modules.actions.actions.find(item => item.category === 'combat-state-action') ?? fail(new SfProjectCopyText("/source_9a52df2538a3508c00f07014",'新版战斗缺少阶段结算Action'))
     const commandHash = await hashProductProductionValueV2({
       instanceKey: combat.instanceKey,
       phase: combat.phase,
@@ -1100,9 +1106,9 @@ async function settleCombatSystemTransitionsV1(sessionId: number): Promise<void>
       commandId: `command.system-combat.${commandHash}`,
       source: 'system-action',
     }, 'system', 'combat-state-action')
-    if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(`战斗阶段系统结算未成功:${intent}`)
+    if (feedback.phase !== 'terminal' || feedback.status !== 'succeeded') fail(((sfDetailP038)=>new SfProjectCopyText("/source_0e5dc32c74702d2cffee4238",`战斗阶段系统结算未成功:${sfDetailP038}`,{p0:sfDetailP038}))(sfCopyParameter(intent)))
   }
-  fail('单次行动触发的战斗阶段结算超过32步')
+  fail(new SfProjectCopyText("/source_6e31258fb8243bc24e76968b",'单次行动触发的战斗阶段结算超过32步'))
 }
 
 /**
@@ -1113,7 +1119,7 @@ async function settleCombatSystemTransitionsV1(sessionId: number): Promise<void>
  */
 export async function resumeTextOpenWorldSystemWorkV1(sessionId: number, authority?: PendingRecoveryAuthorityV1): Promise<TextOpenWorldFeedbackReceiptV1 | null> {
   const session = await db.productRuntimeSessions.get(sessionId)
-  if (!session || session.kind !== 'text-open-world') fail('文字开放世界Session不存在')
+  if (!session || session.kind !== 'text-open-world') fail(new SfProjectCopyText("/source_2d1a429161f7cd905434072c",'文字开放世界Session不存在'))
   if (session.status !== 'active') {
     if (authority) fail('已核对的存档已无法续接待结算命令')
     if (session.status === 'completed') await reconcileTextOpenWorldSessionCompletionV1(sessionId)
@@ -1171,6 +1177,7 @@ export async function executeTextOpenWorldActionV1(input: ExecuteTextOpenWorldAc
     await settleActorSchedulesForCurrentPeriodV1(input.sessionId)
     await settleReadyQuestSystemActionsV1(input.sessionId, feedback.commandId)
     await settleDirectorAfterActionV1(input.sessionId, feedback.commandId, input.actionKey, {
+      locale: input.runtimeDirectionLocale,
       aiConfig: input.runtimeDirectionAIConfig,
       runAI: input.runtimeDirectionRunAI,
       onOutcome: input.onRuntimeDirectionOutcome,

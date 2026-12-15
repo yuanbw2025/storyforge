@@ -1,3 +1,4 @@
+import { ComicMessageErrorV1 } from '../../i18n/comic-diagnostics'
 import { db } from '../db/schema'
 import { mediaBlobDataUrlV1, readVerifiedMediaBlobV1 } from '../media/blob-store'
 import { readComicReleaseManifestV1 } from './release'
@@ -10,9 +11,9 @@ export async function readComicReleaseBookV1(scope: WorkspaceScope, releaseId: n
   const urls: Record<string,string> = {}
   for (const asset of manifest.assets) {
     const pin = pins.find(p => p.assetKey === asset.stableKey)
-    if (!pin || pin.projectId !== scope.projectId || pin.worldId !== scope.worldId || pin.workId !== scope.workId || pin.contentHash !== asset.contentHash) throw new Error('发布版本的图片引用缺失或不匹配')
+    if (!pin || pin.projectId !== scope.projectId || pin.worldId !== scope.worldId || pin.workId !== scope.workId || pin.contentHash !== asset.contentHash) throw new ComicMessageErrorV1('msg_f7a2dd3cb4')
     const blob = await readVerifiedMediaBlobV1({scope,blobObjectId:pin.blobObjectId})
-    if (blob.contentHash !== asset.contentHash) throw new Error('发布版本的图片校验失败')
+    if (blob.contentHash !== asset.contentHash) throw new ComicMessageErrorV1('msg_ae352c342f')
     urls[String(asset.stableKey)] = await mediaBlobDataUrlV1({scope,blobObjectId:pin.blobObjectId})
   }
   const book: ComicBookRenderV1 = {title:manifest.work.title,targetSpec:manifest.adaptation.targetSpec,pages:manifest.pages.map((p,index) => {

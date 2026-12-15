@@ -1,3 +1,5 @@
+import { changeLanguage, getLang } from '../../src/i18n'
+import { buildTextOpenWorldCreatorArtifactEditMessagesV1 } from '../../src/lib/ai/adapters/text-open-world-creator-artifact-edit-adapter'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createAgentRunV1, appendAgentRunEventV1, readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { FORMAL_AI_ENTRY_BY_ID_V1 } from '../../src/lib/agent/formal-ai-entry'
@@ -893,6 +895,48 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
     expect(formalAIRuntime.execute).not.toHaveBeenCalled()
     expect(await businessRows(fixture)).toEqual(before)
   })
+
+  it('uses the selected instructions once and verifies the frozen edit after a language switch', async () => {
+    const original = getLang()
+    const fixture = await seedHarnessFixture()
+    const authorInstruction = '保留 {p0} / café\nkeep my text'
+    const runAI = vi.fn(async (messages: Array<{ role: string; content: string }>) => {
+      const [system, user] = messages
+      expect(system.content).toContain('You are the governed editor')
+      expect(system.content).not.toMatch(/\p{Script=Han}|\/source_|\{p0\}/u)
+      expect(user.content).toContain('<author-instruction>\n' + authorInstruction + '\n</author-instruction>')
+      expect(user.content.split('<registered-edit-context>')[0]).toContain('registered context')
+      await changeLanguage('fr')
+      return modelOutput(fixture)
+    })
+    try {
+      await changeLanguage('en')
+      const state = await generateTextOpenWorldCreatorArtifactEditCandidateV1({
+        selection: fixture.selection, mode: 'agent', authorInstruction, runAI,
+        modelIdentity: { provider: 'fixture', model: 'fixture-model' },
+      })
+      expect(state.snapshot.contract.executionBindings?.[0]?.instructionLocale).toBe('en')
+      const restored = await readLatestTextOpenWorldCreatorArtifactEditStateV1(fixture.selection)
+      expect(restored).toMatchObject({ snapshot: { run: { id: state.snapshot.run.id } }, candidate: { mode: 'agent' } })
+      expect(runAI).toHaveBeenCalledTimes(1)
+      const systems = new Set<string>()
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await changeLanguage(locale)
+        const [system, user] = buildTextOpenWorldCreatorArtifactEditMessagesV1({
+          instructionLocale: locale, registeredContext: '原样 {{ctx}}', authorInstruction,
+        })
+        expect(user.content).toContain('原样 {{ctx}}')
+        expect(user.content).toContain(authorInstruction)
+        const example = system.content.split('\n').find(line => line.startsWith('{"schema"'))!
+        expect(JSON.parse(example).operations[0].op).toBe('replace')
+        expect(system.content).not.toMatch(/\/source_|\{p0\}/)
+        systems.add(system.content)
+      }
+      expect(systems.size).toBe(6)
+    } finally {
+      await changeLanguage(original)
+    }
+  }, 30000)
 
   it('Agent 模式只调用一次模型，并按 Context、request、result、response 顺序留精确证据', async () => {
     const fixture = await seedHarnessFixture('world-engine')

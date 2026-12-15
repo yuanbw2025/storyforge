@@ -1,3 +1,4 @@
+import { ComicMessageErrorV1 } from '../../i18n/comic-diagnostics'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { ComicPage, WorkspaceScope } from '../types'
@@ -13,7 +14,7 @@ export async function readComicRemovalPagesV1(scopeInput: WorkspaceScope, adapta
   const table = transaction?.table<ComicPage, number>(db.comicPages.name) ?? db.comicPages
   const pages = await table.where('adaptationProjectId').equals(adaptationProjectId).toArray()
   for (const page of pages) {
-    if (!await assertRecordInScope(scope, 'comicPages', page, { owner: 'work' })) throw new Error('[media] 漫画页越过当前作品作用域')
+    if (!await assertRecordInScope(scope, 'comicPages', page, { owner: 'work' })) throw new ComicMessageErrorV1('msg_1a58d8ceb6')
   }
   return new Map(pages.map(page => [page.id!, page]))
 }
@@ -32,14 +33,14 @@ export async function inspectComicMediaRemovalV1(input: Omit<ComicMediaRemovalIn
   if (!keys.size) return { assets: [], originals: [], panels: [], subjects: [], references: [], locked: false }
   const table = <T>(store: Table<T, number>) => transaction.table<T, number>(store.name)
   const assets = await table(db.comicMediaAssets).where('workId').equals(scope.workId).filter(row => keys.has(row.stableKey)).toArray()
-  if (assets.length !== keys.size) throw new Error('[media] asset 不存在或身份重复')
+  if (assets.length !== keys.size) throw new ComicMessageErrorV1('msg_e4de0b599b')
   const originals: { assetKey: string; blobObjectId: number; contentHash: string; mimeType: string }[] = []
   for (const asset of assets) {
     const blob = await table(db.mediaBlobObjects).get(asset.blobObjectId)
     if (asset.adaptationProjectId !== adaptationProjectId
       || !await assertRecordInScope(scope, 'comicMediaAssets', asset, { owner: 'work' })
       || !blob || !await assertRecordInScope(scope, 'mediaBlobObjects', blob, { owner: 'work' })) {
-      throw new Error('[media] 图片或 Blob 不属于当前漫画')
+      throw new ComicMessageErrorV1('msg_95f76bba73')
     }
     originals.push({ assetKey: asset.stableKey, blobObjectId: asset.blobObjectId, contentHash: blob.contentHash, mimeType: blob.mimeType })
   }
@@ -53,7 +54,7 @@ export async function inspectComicMediaRemovalV1(input: Omit<ComicMediaRemovalIn
     ['comicPanels', panels], ['comicVisualSubjects', subjects], ['comicMediaAssets', references],
   ] as const) {
     for (const row of rows) {
-      if (!await assertRecordInScope(scope, table, row, { owner: 'work' })) throw new Error('[media] 图片引用越过当前漫画作用域')
+      if (!await assertRecordInScope(scope, table, row, { owner: 'work' })) throw new ComicMessageErrorV1('msg_07acb0297c')
     }
   }
   const locked = panels.some(row => row.status === 'locked' || pages.get(row.pageId)?.status === 'locked') || subjects.some(row => row.status === 'locked')

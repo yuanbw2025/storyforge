@@ -1,3 +1,7 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
+import { getLang, setLang } from '../../src/i18n'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { translateProseGeneration } from '../../src/i18n/prose-generation'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
@@ -12,6 +16,8 @@ import { isProseGenerationCandidateCurrentV1 } from '../../src/lib/agent/run/pro
 import { createAgentRunV1, appendAgentRunEventV1, readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import * as protection from '../../src/lib/prose/quality-revision'
 import { verifyQualityRevisionEvidenceV1 } from '../../src/lib/prose/quality-revision-evidence'
+
+prepareLanguageSwitches()
 
 const old = useAIConfigStore.getState()
 // These cases verify multi-transaction durability, not latency. Keep a bounded
@@ -37,6 +43,10 @@ function input(f: Awaited<ReturnType<typeof seed>>) {
 
 describe('LFQ8 · 同一正文候选的范围修订与采纳', () => {
   beforeEach(async () => {
+    vi.stubGlobal('fetch', vi.fn(async (_url: unknown, options?: RequestInit) => {
+      if (options?.method !== 'GET') throw new Error('Unexpected transport in synthetic quality lifecycle test')
+      return new Response('{}', { status: 200 })
+    }))
     const held = new Set<string>()
     Object.defineProperty(navigator, 'locks', { configurable: true, value: { request: async (name: string, _options: unknown, fn: (lock: unknown) => Promise<unknown>) => {
       if (held.has(name)) return fn(null)
@@ -44,7 +54,56 @@ describe('LFQ8 · 同一正文候选的范围修订与采纳', () => {
     } } })
     await db.delete(); await db.open(); useAIConfigStore.setState({ config: { ...old.config, provider: 'ollama', model: 'quality-scope', contextWindow: 128000, maxTokens: 4000 } })
   })
-  afterEach(() => { vi.restoreAllMocks(); useAIConfigStore.setState(old, true); db.close() })
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); useAIConfigStore.setState(old, true); db.close() })
+
+  it.each(SUPPORTED_LOCALES)('%s captures one language for revision and recheck, preserves originals and restores exact foreign evidence', async locale => {
+    const originalURL = window.location.href
+    vi.stubEnv('DEV', true)
+    window.history.replaceState(null, '', '/?i18nPreview=1')
+    setLang(locale)
+    try {
+      const f = await seed()
+      expect(f.review.messages[0].content).toContain(translateProseGeneration(locale, 'sceneReview'))
+      const other = locale === 'de' ? 'fr' : 'de'
+      f.revise.mockImplementationOnce(async (_messages, _resolution, result) => {
+        setLang(other)
+        result.completion = 'complete'; result.finishReason = 'stop'
+        return JSON.stringify({ edits: [{ spanId: 'p2.1', replacement: '陈禾签下名字。' }] })
+      })
+      const result = await runQualityRevisionV1(input(f))
+      expect(getLang()).toBe(other)
+      expect(f.revise).toHaveBeenCalledTimes(1)
+      expect(f.recheck).toHaveBeenCalledTimes(1)
+      const writer = f.revise.mock.calls[0][0] as { content: string }[]
+      const checker = f.recheck.mock.calls[0][0] as { content: string }[]
+      expect(writer[0].content).toContain(translateProseGeneration(locale, 'sceneRevision'))
+      expect(checker[0].content).toContain(translateProseGeneration(locale, 'sceneRecheck'))
+      if (locale !== 'zh-CN') expect(writer[0].content + checker[0].content).not.toMatch(/\p{Script=Han}/u)
+      expect(writer[1].content).toContain('陈禾签下名字，正文到此结束。')
+      expect(result.candidate?.qualityRevision?.recheck.promptVersion).toBe('quality-revision-recheck-v10')
+      expect(result.candidate?.qualityRevision?.recheck.review.reviewer.promptVersion).toBe('whole-chapter-quality-review-v12')
+      const snapshot = await readAgentRunV1(f.scope, result.runId)
+      setLang('zh-CN')
+      expect(await readAgentRunV1(f.scope, result.runId)).toEqual(snapshot)
+      const restored = await readLatestQualityRevisionV1({ scope: f.scope, chapterId: f.chapterId })
+      expect(restored?.candidate?.durable.candidateHash).toBe(result.candidate?.durable.candidateHash)
+      expect(await isProseGenerationCandidateCurrentV1(restored!.candidate!)).toBe(true)
+      const backup = await exportProjectJSON(f.scope.projectId)
+      const importedId = await importProjectJSON(backup)
+      const importedScope = await resolveScope({ projectId: importedId })
+      const chapter = await db.chapters.where('projectId').equals(importedId).first()
+      expect(await readLatestQualityRevisionV1({ scope: importedScope, chapterId: chapter!.id! })).toBeNull()
+      expect((await db.agentRunArtifacts.where('projectId').equals(importedId).toArray()).some(row => row.content?.includes('quality-revision-response-v1'))).toBe(true)
+      await cascadeDeleteProject(importedId)
+      expect((await db.chapters.get(f.chapterId))!.content).toBe(f.sourceHtml)
+      await rejectQualityRevisionV1({ scope: f.scope, candidate: restored!.candidate! })
+      expect((await db.chapters.get(f.chapterId))!.content).toBe(f.sourceHtml)
+    } finally {
+      setLang('zh-CN')
+      window.history.replaceState(null, '', originalURL)
+      vi.unstubAllEnvs()
+    }
+  }, DURABLE_TEST_TIMEOUT)
 
   async function incomplete() {
     const f = await seed(); const result = await runQualityRevisionV1(input(f))

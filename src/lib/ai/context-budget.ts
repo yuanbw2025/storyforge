@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ModelCapacityFactsV2 } from '../types/agent-run'
 import { getModelCapacityV1, modelInputBudgetV1, type ModelCapacityV1 } from './model-capacity'
 /**
@@ -315,7 +316,7 @@ export function assessCompleteRequestCapacityV2(input: {
   if (!Number.isSafeInteger(measurement.tokens) || measurement.tokens < 0 || !measurement.method || !measurement.version
     || !['exact', 'estimate'].includes(measurement.reliability)
     || !(wireOutputTokens === null || Number.isSafeInteger(wireOutputTokens) && wireOutputTokens > 0)) {
-    throw new Error('完整请求计量无效。')
+    throw new SfProjectCopyError("/source_e86c7cd9d1cca68ff798558d", '完整请求计量无效。')
   }
   void now
   return { decision: 'uncertain', reason: 'provider-managed' }

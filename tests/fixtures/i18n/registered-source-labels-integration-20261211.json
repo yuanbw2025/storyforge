@@ -1,0 +1,77 @@
+{
+  "schema": "storyforge.i18n.registered-source-labels-integration.v1",
+  "baseCommit": "dd5011690",
+  "date": "2026-12-11",
+  "scope": "shared product-development; registered context label presentation only",
+  "labels": 181,
+  "existingReadersPreserved": 51,
+  "newReaders": 130,
+  "locales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "resourceLabelReads": 1086,
+  "table": {
+    "path": "i18n/translations.json",
+    "sha256": "17bf1573fa2ec613a86c043317279b71e84983ed9423dbad28fbd58f8b0bd9cb",
+    "changedCells": 0
+  },
+  "runtime": {
+    "files": 84,
+    "additions": 96,
+    "changedExistingCells": 0,
+    "removedCells": 0,
+    "appKeys": 54607,
+    "playerKeys": 30227,
+    "runtimeCells": 509004
+  },
+  "registryDefinitionsUnchanged": true,
+  "registeredSourcesExecutedByGenerator": false,
+  "unknownExternalLabelsPreserved": true,
+  "knownChangedLabelsRejected": true,
+  "sources": [
+    {
+      "path": "src/i18n/registered-context.ts",
+      "sha256": "bec9a01d8681ab2c304638b2d60f2a29bb7e952712263345dcdb025d22258d2b"
+    },
+    {
+      "path": "src/i18n/registered-source-labels.generated.ts",
+      "sha256": "fc1e2808f904694ef3ce4cbb964e40cc8da1cea6ce4ad0f0909a8c67f7168859"
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "sha256": "f516782c9a1a5a4c12612d7879429cbda6724ccd0f399f9d644d395f69e84a0f"
+    },
+    {
+      "path": "src/lib/context-gateway/execution.ts",
+      "sha256": "fd8bf85525aa7b230b4404257269435abdd41140e3cf35b06c7f4598ab58b1ce"
+    },
+    {
+      "path": "scripts/i18n/registered-source-labels.mjs",
+      "sha256": "80e2e699e392cc09558874a47861f6ac43adba47e5ea82c059acd2d9b4edf0e5"
+    }
+  ],
+  "bindingsManifest": "docs/roadmap/internationalization-source-label-manifest.json",
+  "tests": {
+    "vitestDistinct": 3,
+    "nodeGenerator": 3,
+    "nodeAffectedRoute": 1,
+    "appTypeErrors": 0,
+    "affectedTestTypeErrors": 0,
+    "lintWarnings": 0,
+    "models": 0,
+    "network": 0,
+    "foregroundWindows": 0
+  },
+  "verificationNotes": [
+    "Two pure Vitest checks reuse their original passing results; only the English assembly case reran after fixing test setup to use the actual changeLanguage API. Initial setup failures are retained in private logs.",
+    "English assembled label uses the captured locale after a mid-read switch to German; mixed-language author body and persisted Work remain exact. No per-language authoring/generation/publishing executions.",
+    "Master and CONTEXT_SOURCES definitions are byte-identical. Existing runtime values are unchanged; 96 cells are availability additions from eight already-translated master keys in each host."
+  ],
+  "wholeProjectAccepted": false,
+  "remaining": "Full source-role reconciliation; other fixed instructions/defaults, clients/player, 42 media, 875 language-rule markers and whole-project acceptance. No push, merge, deployment or release."
+}

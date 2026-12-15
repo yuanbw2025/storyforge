@@ -1,3 +1,14 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { shortNovelDefaultTitleV1 } from '../../lib/short-novel/defaults'
+import { shortNovelCardForLocaleV1, shortNovelModelCardV1 } from '../../i18n/short-novel'
+import { editorDialogNoticeV1, editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
+import { editorJoinNoticeV1, editorUiStateTextV1, EditorUiNoticeErrorV1, type EditorUiStateV1 } from '../../i18n/editor-ui'
+import { editorUiTextV1, editorFailureTextV1, editorConfigRequiredTextV1, EditorUiErrorV1 } from '../../i18n/editor-ui'
+import { captureProseInstructionLanguageV1, restoreProseInstructionsV1 } from '../../i18n/prose-authoring'
+import { captureChapterOrganizationInstructionsV1 } from '../../i18n/chapter-organization-instructions'
+import { stateContextPresentationV1 } from '../../i18n/state-context'
+import type { ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
+import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from '../../lib/agent/information-boundary-language'
 import { formatStateCardContext, readStateCardFields, selectStateCardContextV1, StateFieldsParseError,
   type StateCard } from '../../lib/types/state-card'
 import { prepareChapterPostAdoptionV1, runChapterPostAdoptionV1, type ChapterPostAdoptionTaskV1 } from '../../lib/prose/post-adoption-runner'
@@ -18,17 +29,18 @@ import { assertChapterEditorSavedV1, buildChapterStatusPatchV1, createChapterEdi
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { buildChapterTaskRequestV2, buildPolishPrompt, buildExpandPrompt, buildDeAIPrompt } from '../../lib/ai/adapters/chapter-adapter'
 import AuthorLengthControl from '../shared/AuthorLengthControl'
-import { AUTOMATIC_AUTHOR_LENGTH_V1, describeTaskLengthPlanV1, resolveTaskLengthPlanV1, type AuthorLengthControlValueV1 } from '../../lib/ai/author-length-intent'
+import { describeProseLengthPlan } from '../../i18n/prose-generation'
+import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveTaskLengthPlanV1, type AuthorLengthControlValueV1 } from '../../lib/ai/author-length-intent'
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
 import { PROSE_MAX_EXTRA_CALLS_V2, runProseLengthTaskV2, publishProseLengthTaskCandidateV2, readProseLengthTaskV2,
   findLatestProseLengthTaskV2, isProseLengthTaskExecutingV2, stopProseLengthTaskV2, endProseLengthTaskV2,
   type ProseLengthTaskResultV2 } from '../../lib/agent/run/prose-length-task-v2'
 import { propagateChapterEditStale, type EditImpactGraphV1 } from '../../lib/consistency/impact-analysis'
-import type { ImpactRemediationPlanV1 } from '../../lib/consistency/impact-remediation-plan'
+import type {
+  ImpactRemediationPlanV1} from '../../lib/consistency/impact-remediation-plan'
 import {
   buildImpactHandoffUrlV2,
-  buildImpactHandoffV2,
-} from '../../lib/consistency/impact-handoff'
+  buildImpactHandoffV2} from '../../lib/consistency/impact-handoff'
 import { runChapterMemoryTask } from '../../lib/ai/chapter-memory/run-chapter-memory'
 import { chapterReconciliationForeshadowDraftV1, isPlanReconciliationReviewCurrent, saveChapterPlanReconciliationReview } from '../../lib/ai/chapter-memory/plan-reconciliation'
 import { findNextCanonicalChapter, findPreviousCanonicalChapter } from '../../lib/ai/chapter-memory/canonical-chapter-sequence'
@@ -38,7 +50,7 @@ import { executeRegisteredAIEntryV1 } from '../../lib/agent/formal-ai-entry'
 import { chapterOrganizationRequestOptionsV1, CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4 } from '../../lib/agent/chapter-organization-model'
 import { recordAgentRunArtifactV1 } from '../../lib/memory/artifact-store'
 import { saveChapterOrganizationSelectionV1 } from '../../lib/agent/chapter-organization-selection'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { isAIConfigReady } from '../../lib/ai/config-readiness'
 import { db } from '../../lib/db/schema'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { LongformMarkdownSessionV1, buildLongformMarkdownIdentityV1, longformMarkdownMountKeyV1, type LongformMarkdownEditorModeV1 } from '../../lib/editor/longform-markdown-session'
@@ -50,37 +62,25 @@ import { prepareProseGatewayAssemblyV1, type ProseGatewayAssemblyV1 } from '../.
 import { editorChapterWorldGroup, resolveChapterDisplayMeta } from '../../lib/outline/chapter-display'
 import { isChapterPerspectiveCharacter } from '../../lib/chapters/perspective'
 import { pickBestChapterForOutline } from '../../lib/chapters/selectors'
-import {
-  buildFutureEvolutionPlanV1,
-  type FutureEvolutionPlanV1,
-} from '../../lib/outline/future-evolution'
+import { buildFutureEvolutionPlanV1, type FutureEvolutionPlanV1 } from '../../lib/outline/future-evolution'
 import { useCreativeRulesStore } from '../../stores/project-singletons'
 import { useStoryArcStore } from '../../stores/story-arc'
 import { useForeshadowStore } from '../../stores/foreshadow'
-import {
-  countWords,
-  htmlToPlainText,
-  normalizeProseForEditorV1,
-  plainTextToHtml,
-} from '../../lib/utils/html'
+import { countWords, htmlToPlainText, normalizeProseForEditorV1, plainTextToHtml } from '../../lib/utils/html'
 import AIStreamOutput from '../shared/AIStreamOutput'
 import ChapterPostAdoptionSettingsPanel from './ChapterPostAdoptionSettingsPanel'
 import { useDialog } from '../shared/Dialog'
 import { useReviewResultStore } from '../../stores/review-result'
 import { useAIConfigStore } from '../../stores/ai-config'
-import {
-  prepareGenerationNode,
-  type PreparedGenerationNode,
-} from '../../lib/generation/generation-node'
-import {
-  createChapterGenerationNode,
-  type ChapterGenerationCategory,
-  type ChapterGenerationOperation,
-} from '../../lib/generation/chapter-generation-node'
+import { prepareGenerationNode, type PreparedGenerationNode } from '../../lib/generation/generation-node'
+import { createChapterGenerationNode, type ChapterGenerationCategory, type ChapterGenerationOperation } from '../../lib/generation/chapter-generation-node'
 import RichEditor, { type RichEditorHandle } from './RichEditor'
 import EmotionBeatCard from './EmotionBeatCard'
 import CoordinationView from './CoordinationView'
 import FloatingToolbar from './FloatingToolbar'
+import { getLang, translate, useTranslation } from '../../i18n'
+import { chapterMemoryTextV1 } from '../../i18n/chapter-memory-source'
+import { displayContextPreview, displayContextPreviewFailure, contextPreviewOriginalDiagnostic, ContextPreviewError, type ContextPreviewKey, type ContextPreviewFailureNotice } from '../../i18n/context-preview'
 import ChapterEditorHeader from './ChapterEditorHeader'
 import ChapterMemoryPanel from './ChapterMemoryPanel'
 import ChapterContextPreview from './ChapterContextPreview'
@@ -99,146 +99,36 @@ import type {
   ChapterStatus,
   Project,
   StateDiffItem,
-  WorkspaceScope,
-} from '../../lib/types'
+  WorkspaceScope} from '../../lib/types'
 import { assertAgentSkillBindingMatchesAssemblyV2 } from '../../lib/agent/execution-binding'
-import {
-  adoptChapterOrganizationSelection,
-  isChapterOrganizationCurrent,
-  persistChapterOrganizationCandidate,
-  readLatestChapterOrganizationRun,
-  runChapterOrganization,
-  type ChapterOrganizationRun,
-  type ChapterOrganizationSelection,
-} from '../../lib/agent/chapter-organization'
-import {
-  beginChapterOrganizationDurableStepV1,
-  commitChapterOrganizationDurableAdoptionV1,
-  createChapterOrganizationDurableRunV1,
-  failChapterOrganizationDurableStepV1,
-  stopChapterOrganizationDurableRunV1,
-  hashChapterOrganizationCandidateV1,
-  markChapterOrganizationStaleV1,
-  recordChapterOrganizationCandidateV1,
-  recoverChapterOrganizationCandidateV1,
-  CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1,
-  CHAPTER_ORGANIZATION_SOURCE_KEYS_V1,
-} from '../../lib/agent/run/chapter-organization-durable'
-import {
-  commitChapterTransitionStateAdoptionV1,
-  isChapterTransitionCandidateCurrentV1,
-  readLatestChapterTransitionCandidateV1,
-  recoverChapterTransitionCandidateV1,
-  verifyChapterTransitionRunV1,
-  type ChapterTransitionCandidateV1,
-} from '../../lib/agent/run/chapter-transition-durable'
-import {
-  authorizeChapterPostAdoptionV1,
-  beginChapterPostAdoptionOrganizationAdoptionV1,
-  chapterPostAdoptionChainStateV1,
-  commitChapterPostAdoptionOrganizationV1,
-  markChapterPostAdoptionOrganizationStaleV1,
-  rejectChapterPostAdoptionOrganizationAdoptionV1,
-  recoverChapterPostAdoptionOrganizationV1,
-  recoverChapterPostAdoptionConsistencyV1,
-  rejectChapterPostAdoptionAuthorizationV1,
-  readChapterPostAdoptionChainStatusV1,
-  readLatestChapterPostAdoptionRunV1,
-  verifyChapterPostAdoptionRunV1,
-  CHAPTER_POST_ADOPTION_STEP_IDS_V1,
-  type ChapterPostAdoptionDurableEvidenceV1,
-  type ChapterPostAdoptionChainStateV1,
-} from '../../lib/agent/run/chapter-post-adoption-durable'
+import { adoptChapterOrganizationSelection, isChapterOrganizationCurrent, persistChapterOrganizationCandidate, readLatestChapterOrganizationRun, runChapterOrganization, type ChapterOrganizationRun, type ChapterOrganizationSelection } from '../../lib/agent/chapter-organization'
+import { beginChapterOrganizationDurableStepV1, commitChapterOrganizationDurableAdoptionV1, createChapterOrganizationDurableRunV1, failChapterOrganizationDurableStepV1,
+  stopChapterOrganizationDurableRunV1, hashChapterOrganizationCandidateV1, markChapterOrganizationStaleV1, recordChapterOrganizationCandidateV1, recoverChapterOrganizationCandidateV1, CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, CHAPTER_ORGANIZATION_SOURCE_KEYS_V1 } from '../../lib/agent/run/chapter-organization-durable'
+import { commitChapterTransitionStateAdoptionV1, isChapterTransitionCandidateCurrentV1, readLatestChapterTransitionCandidateV1, recoverChapterTransitionCandidateV1, verifyChapterTransitionRunV1, type ChapterTransitionCandidateV1 } from '../../lib/agent/run/chapter-transition-durable'
+import { authorizeChapterPostAdoptionV1, beginChapterPostAdoptionOrganizationAdoptionV1, chapterPostAdoptionChainStateV1, commitChapterPostAdoptionOrganizationV1, markChapterPostAdoptionOrganizationStaleV1, rejectChapterPostAdoptionOrganizationAdoptionV1, recoverChapterPostAdoptionOrganizationV1, recoverChapterPostAdoptionConsistencyV1, rejectChapterPostAdoptionAuthorizationV1, readChapterPostAdoptionChainStatusV1, readLatestChapterPostAdoptionRunV1, verifyChapterPostAdoptionRunV1, CHAPTER_POST_ADOPTION_STEP_IDS_V1, type ChapterPostAdoptionDurableEvidenceV1, type ChapterPostAdoptionChainStateV1 } from '../../lib/agent/run/chapter-post-adoption-durable'
 import { createContextManifestFromAssemblyV1 } from '../../lib/agent/run/context-manifest'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../../lib/agent/run/event-store'
 import { buildChapterPostAdoptionResumePlanV1 } from '../../lib/agent/run/chapter-post-adoption-resume'
 import { hashChapterText } from '../../lib/ai/chapter-memory/text-normalization'
 import { flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
-import {
-  assertWorkspaceContentRevisionFreshV1,
-  captureWorkspaceContentRevisionV1,
-  type WorkspaceContentRevisionVectorV1,
-} from '../../lib/authoring/content-revision'
-import {
-  adoptImpactPatchCandidateV1,
-  createImpactPatchCandidateV1,
-  readLatestImpactPatchCandidateV1,
-  rejectImpactPatchCandidateV1,
-  type ImpactPatchCandidateV1,
-} from '../../lib/agent/run/impact-patch-durable'
+import { assertWorkspaceContentRevisionFreshV1, captureWorkspaceContentRevisionV1, type WorkspaceContentRevisionVectorV1 } from '../../lib/authoring/content-revision'
+import { adoptImpactPatchCandidateV1, createImpactPatchCandidateV1, readLatestImpactPatchCandidateV1, rejectImpactPatchCandidateV1, type ImpactPatchCandidateV1 } from '../../lib/agent/run/impact-patch-durable'
 import { executeImpactRemediationV1 } from '../../lib/agent/run/impact-remediation-durable'
 import { executeImpactPostCorrectionRemediationV1 } from '../../lib/agent/run/impact-post-correction-remediation-durable'
-import {
-  readImpactDownstreamScheduleV1,
-  type ImpactDownstreamScheduleV1,
-} from '../../lib/agent/run/impact-downstream-schedule'
-import {
-  executeImpactAuthorReviewV1,
-  readChapterImpactPlanV1,
-  readCurrentImpactAuthorReviewStateV1,
-  readImpactAuthorReviewsV1,
-  type ImpactAuthorReviewRecordV1,
-  type ImpactReviewDecisionV1,
-} from '../../lib/agent/run/impact-review-durable'
+import { readImpactDownstreamScheduleV1, type ImpactDownstreamScheduleV1 } from '../../lib/agent/run/impact-downstream-schedule'
+import { executeImpactAuthorReviewV1, readChapterImpactPlanV1,
+  readCurrentImpactAuthorReviewStateV1, readImpactAuthorReviewsV1, type ImpactAuthorReviewRecordV1, type ImpactReviewDecisionV1 } from '../../lib/agent/run/impact-review-durable'
 import { replanImpactRemediationV1 } from '../../lib/consistency/impact-remediation-replan'
-import {
-  readCurrentImpactPostCorrectionReplanV1,
-  type ImpactPostCorrectionReplanResultV1,
-} from '../../lib/agent/run/impact-post-correction-replan-durable'
-import {
-  adoptImpactOutlineRegenerationCandidateV1,
-  generateImpactOutlineRegenerationCandidateV1,
-  readCompletedImpactOutlineRegenerationsV1,
-  readPendingImpactOutlineRegenerationCandidateV1,
-  rejectImpactOutlineRegenerationCandidateV1,
-  type ImpactOutlineRegenerationCandidateV1,
-} from '../../lib/agent/run/impact-outline-regeneration-durable'
-import {
-  adoptImpactStoryTimelineRegenerationCandidateV1,
-  generateImpactStoryTimelineRegenerationCandidateV1,
-  readCompletedImpactStoryTimelineRegenerationsV1,
-  readPendingImpactStoryTimelineRegenerationCandidateV1,
-  rejectImpactStoryTimelineRegenerationCandidateV1,
-  type ImpactStoryTimelineRegenerationCandidateV1,
-} from '../../lib/agent/run/impact-story-timeline-regeneration-durable'
+import { readCurrentImpactPostCorrectionReplanV1, type ImpactPostCorrectionReplanResultV1 } from '../../lib/agent/run/impact-post-correction-replan-durable'
+import { adoptImpactOutlineRegenerationCandidateV1, generateImpactOutlineRegenerationCandidateV1, readCompletedImpactOutlineRegenerationsV1, readPendingImpactOutlineRegenerationCandidateV1, rejectImpactOutlineRegenerationCandidateV1, type ImpactOutlineRegenerationCandidateV1 } from '../../lib/agent/run/impact-outline-regeneration-durable'
+import { adoptImpactStoryTimelineRegenerationCandidateV1, generateImpactStoryTimelineRegenerationCandidateV1, readCompletedImpactStoryTimelineRegenerationsV1, readPendingImpactStoryTimelineRegenerationCandidateV1, rejectImpactStoryTimelineRegenerationCandidateV1, type ImpactStoryTimelineRegenerationCandidateV1 } from '../../lib/agent/run/impact-story-timeline-regeneration-durable'
 import { assertRecordInScope, readOwnedRows, resolveScopeLike } from '../../lib/workspace/scope'
-import {
-  resolveWorkPostAdoptionSettingsV1,
-  updateWorkPostAdoptionSettingsV1,
-  type ResolvedPostAdoptionSettingsV1,
-} from '../../lib/prose/post-adoption-policy'
-import {
-  commitProseGenerationAdoptionV1,
-  isProseGenerationCandidateCurrentV1,
-  markProseGenerationStaleV1,
-  reviseProseGenerationCandidateV1,
-  readLatestProseGenerationCandidateV1,
-  rejectProseGenerationCandidateV1,
-  recoverProseGenerationCandidateV1,
-  readLatestInterruptedProseGenerationV1,
-  readProseGenerationObservedUsageV1,
-  resolveProseGenerationExecutionBindingV2,
-  type ProseGenerationCandidateV1,
-} from '../../lib/agent/run/prose-generation-durable'
+import { resolveWorkPostAdoptionSettingsV1, updateWorkPostAdoptionSettingsV1, type ResolvedPostAdoptionSettingsV1 } from '../../lib/prose/post-adoption-policy'
+import { commitProseGenerationAdoptionV1, isProseGenerationCandidateCurrentV1, markProseGenerationStaleV1, reviseProseGenerationCandidateV1, readLatestProseGenerationCandidateV1, rejectProseGenerationCandidateV1, recoverProseGenerationCandidateV1, readLatestInterruptedProseGenerationV1, readProseGenerationObservedUsageV1, resolveProseGenerationExecutionBindingV2, type ProseGenerationCandidateV1 } from '../../lib/agent/run/prose-generation-durable'
 import { AgentTeamBudgetTracker } from '../../lib/agent/team-budget'
-import {
-  isConsistencyAgentCurrent,
-  persistConsistencyAgentCandidate,
-  readLatestConsistencyAgentRun,
-  runBackgroundConsistencyAgent,
-  toConsistencyAuditResult,
-  type ConsistencyAgentRun,
-} from '../../lib/agent/consistency-agent'
-import {
-  CONSISTENCY_AUDIT_DURABLE_STEP_ID_V1,
-  refreshDurableConsistencyAuditFreshnessV1,
-} from '../../lib/agent/run/consistency-audit-durable'
-import {
-  buildChapterInformationBoundaryV1,
-  buildInformationBoundaryInstructionV1,
-  validateProseInformationBoundaryV1,
-  type InformationBoundaryManifestV1,
-} from '../../lib/agent/information-boundary'
+import { isConsistencyAgentCurrent, persistConsistencyAgentCandidate, readLatestConsistencyAgentRun, runBackgroundConsistencyAgent, toConsistencyAuditResult, type ConsistencyAgentRun } from '../../lib/agent/consistency-agent'
+import { CONSISTENCY_AUDIT_DURABLE_STEP_ID_V1, refreshDurableConsistencyAuditFreshnessV1 } from '../../lib/agent/run/consistency-audit-durable'
+import { buildChapterInformationBoundaryV1, buildInformationBoundaryInstructionV1, validateProseInformationBoundaryV1, type InformationBoundaryManifestV1 } from '../../lib/agent/information-boundary'
 
 const StateDiffModal = lazy(() => import('../state/StateDiffModal'))
 const OutlinePreview = lazy(() => import('../outline/OutlinePreview'))
@@ -249,13 +139,16 @@ const SettingLookupPanel = lazy(() => import('./SettingLookupPanel'))
 const ChapterOrganizationModal = lazy(() => import('./ChapterOrganizationModal'))
 
 function LazyPanelFallback() {
-  return <div className="rounded-lg border border-border bg-bg-surface p-4 text-sm text-text-muted">面板加载中...</div>
+  useTranslation()
+
+  return <div className="rounded-lg border border-border bg-bg-surface p-4 text-sm text-text-muted">{editorUiTextV1(getLang(), 'ChapterEditor_d278cf23')}</div>
 }
 
 /** 生成任务类型(原 memory-builder 三层记忆已被 assembleContext 取代,此类型仅用于调试日志标签) */
 type MemoryTaskType = 'write' | 'plan' | 'review'
 
 interface PendingChapterGeneration {
+  instructionLanguage: ProseInstructionLanguageV1
   lengthPlan: TaskLengthPlanV1
   generationOverrides?: { temperature?: number; maxTokens?: number }
   operation: ChapterGenerationOperation
@@ -275,6 +168,8 @@ interface Props {
 const emptyStateCards: StateCard[] = []
 
 export default function ChapterEditor({ project, outlineNodeId }: Props) {
+  const { lang } = useTranslation()
+  const previewText = (key: ContextPreviewKey, params?: import('../../i18n/types').MessageParams) => displayContextPreview(lang, key, params)
   const navigate = useNavigate()
   const {
     chapters,
@@ -307,13 +202,15 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [plainText, setPlainText] = useState('')
   const [savedContent, setSavedContent] = useState('')
   const [manualSaving, setManualSaving] = useState(false)
-  const [manualSaveError, setManualSaveError] = useState('')
+  const [manualSaveFailure, setManualSaveError] = useState<string | ContextPreviewFailureNotice>('')
+  const manualSaveError = typeof manualSaveFailure === 'string' ? editorUiStateTextV1(lang, manualSaveFailure) : displayContextPreviewFailure(lang, manualSaveFailure.cause)
   const statusSaveSequence = useRef(0)
   const [hasPendingChapterDrafts, setHasPendingChapterDrafts] = useState(false)
   // R8 生产挂载：仅已解析准入的独立长篇开放 Markdown 实时预览/源码模式。
   const activeWork = useActiveWork(project)
   const [markdownMode, setMarkdownMode] = useState<LongformMarkdownEditorModeV1>('richtext')
-  const [markdownError, setMarkdownError] = useState('')
+  const [markdownErrorNotice, setMarkdownError] = useState<EditorUiStateV1>('')
+  const markdownError = editorUiStateTextV1(getLang(), markdownErrorNotice)
   const [markdownSwitching, setMarkdownSwitching] = useState(false)
   const markdownTransitionRef = useRef(false)
   const markdownHostRef = useRef<HTMLDivElement | null>(null)
@@ -338,7 +235,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     const projectId = project.id
     chapterDraftsRef.current = createChapterEditorDraftBufferV1(async draft => {
       const before = await db.chapters.get(draft.chapterId)
-      if (!before || before.projectId !== projectId) throw new Error('原章节已不存在或不属于当前作品；修改仍保留在编辑器中。')
+      if (!before || before.projectId !== projectId) throw new EditorUiErrorV1('ChapterEditor_618377e8')
       const wordCount = countWords(draft.plainText)
       if (shouldPersistChapterEditorContentV1(before, draft.html, wordCount)) {
         await updateChapter(draft.chapterId, { content: draft.html, wordCount })
@@ -350,12 +247,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
   const chapterDrafts = chapterDraftsRef.current
   const flushChapterDrafts = useCallback(async () => {
+
+
     try {
       await chapterDrafts.flush()
       setHasPendingChapterDrafts(chapterDrafts.hasPending())
     }
     catch (error) {
-      setManualSaveError(error instanceof Error ? error.message : '正文保存失败；修改已保留。')
+      setManualSaveError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_470975d0')) })
       throw error
     }
   }, [chapterDrafts])
@@ -390,14 +289,16 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       basis, control: { ...authorLength, basis }, instruction: customInstruction,
       arrangement: { version: 1, basis: 'confirmed-outline', sourceKeys: ['ragSelection'] } })
   }
-  const [impactInfo, setImpactInfo] = useState<string | null>(null)
+  const [impactInfoNotice, setImpactInfo] = useState<EditorUiStateV1>(null)
+  const impactInfo = editorUiStateTextV1(getLang(), impactInfoNotice)
   const [analyzingImpact, setAnalyzingImpact] = useState(false)
   const [impactGraph, setImpactGraph] = useState<EditImpactGraphV1 | null>(null)
   const [impactRemediationPlan, setImpactRemediationPlan] = useState<ImpactRemediationPlanV1 | null>(null)
   const [futureEvolutionPlan, setFutureEvolutionPlan] = useState<FutureEvolutionPlanV1 | null>(null)
   const [impactRemediationBusy, setImpactRemediationBusy] = useState(false)
   const [impactRemediationReceipt, setImpactRemediationReceipt] = useState<string | null>(null)
-  const [impactRemediationError, setImpactRemediationError] = useState('')
+  const [impactRemediationErrorNotice, setImpactRemediationError] = useState<EditorUiStateV1>('')
+  const impactRemediationError = editorUiStateTextV1(getLang(), impactRemediationErrorNotice)
   const [impactPostCorrectionReplan, setImpactPostCorrectionReplan] = useState<ImpactPostCorrectionReplanResultV1 | null>(null)
   const [impactDownstreamSchedule, setImpactDownstreamSchedule] = useState<ImpactDownstreamScheduleV1 | null>(null)
   const [impactReviewItemId, setImpactReviewItemId] = useState<string | null>(null)
@@ -405,34 +306,39 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [impactReviewNote, setImpactReviewNote] = useState('')
   const [impactReviewBusy, setImpactReviewBusy] = useState(false)
   const [impactReviewReceipt, setImpactReviewReceipt] = useState<string | null>(null)
-  const [impactReviewError, setImpactReviewError] = useState('')
+  const [impactReviewErrorNotice, setImpactReviewError] = useState<EditorUiStateV1>('')
+  const impactReviewError = editorUiStateTextV1(getLang(), impactReviewErrorNotice)
   const [impactReviewRecords, setImpactReviewRecords] = useState<ImpactAuthorReviewRecordV1[]>([])
   const [impactPatchTargetId, setImpactPatchTargetId] = useState<number | null>(null)
   const [impactPatchSummary, setImpactPatchSummary] = useState('')
   const [impactPatchReason, setImpactPatchReason] = useState('')
   const [impactPatchCandidate, setImpactPatchCandidate] = useState<ImpactPatchCandidateV1 | null>(null)
   const [impactPatchBusy, setImpactPatchBusy] = useState(false)
-  const [impactPatchError, setImpactPatchError] = useState('')
+  const [impactPatchErrorNotice, setImpactPatchError] = useState<EditorUiStateV1>('')
+  const impactPatchError = editorUiStateTextV1(getLang(), impactPatchErrorNotice)
   const [impactOutlineRegenerationItemId, setImpactOutlineRegenerationItemId] = useState<string | null>(null)
   const [impactOutlineRegenerationCandidate, setImpactOutlineRegenerationCandidate] = useState<ImpactOutlineRegenerationCandidateV1 | null>(null)
   const [impactOutlineRegenerationRecovering, setImpactOutlineRegenerationRecovering] = useState(false)
   const [impactOutlineRegenerationBusy, setImpactOutlineRegenerationBusy] = useState(false)
   const [impactOutlineRegenerationReceipt, setImpactOutlineRegenerationReceipt] = useState<string | null>(null)
-  const [impactOutlineRegenerationError, setImpactOutlineRegenerationError] = useState('')
+  const [impactOutlineRegenerationErrorNotice, setImpactOutlineRegenerationError] = useState<EditorUiStateV1>('')
+  const impactOutlineRegenerationError = editorUiStateTextV1(getLang(), impactOutlineRegenerationErrorNotice)
   const [impactStoryTimelineRegenerationItemId, setImpactStoryTimelineRegenerationItemId] = useState<string | null>(null)
   const [impactStoryTimelineRegenerationCandidate, setImpactStoryTimelineRegenerationCandidate] = useState<ImpactStoryTimelineRegenerationCandidateV1 | null>(null)
   const [impactStoryTimelineRegenerationRecovering, setImpactStoryTimelineRegenerationRecovering] = useState(false)
   const [impactStoryTimelineRegenerationBusy, setImpactStoryTimelineRegenerationBusy] = useState(false)
   const [impactStoryTimelineRegenerationReceipt, setImpactStoryTimelineRegenerationReceipt] = useState<string | null>(null)
-  const [impactStoryTimelineRegenerationError, setImpactStoryTimelineRegenerationError] = useState('')
+  const [impactStoryTimelineRegenerationErrorNotice, setImpactStoryTimelineRegenerationError] = useState<EditorUiStateV1>('')
+  const impactStoryTimelineRegenerationError = editorUiStateTextV1(getLang(), impactStoryTimelineRegenerationErrorNotice)
   const [pendingDiffs, setPendingDiffs] = useState<StateDiffItem[] | null>(null)
-  const stateCardIssue = useMemo(() => {
-    try { stateCards.forEach(readStateCardFields); return '' }
+  const stateCardFailure = useMemo(() => {
+    try { stateCards.forEach(readStateCardFields); return undefined }
     catch (error) {
       if (!(error instanceof StateFieldsParseError)) throw error
-      return error.message
+      return error
     }
   }, [stateCards])
+  const stateCardIssue = stateCardFailure ? displayContextPreviewFailure(lang, stateCardFailure) : ''
 
   // Organization focus belongs to the selected chapter, including its Work.
   const extraStateTarget = `${project.id}:${project.activeWorldId}:${project.activeWorkId}:${currentChapter?.id}`
@@ -466,12 +372,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [transparentMode, setTransparentMode] = useState(false)
   const [pendingGeneration, setPendingGeneration] = useState<PendingChapterGeneration | null>(null)
   const [proseCandidate, setProseCandidate] = useState<ProseGenerationCandidateV1 | null>(null)
-  const [proseGenerationError, setProseGenerationError] = useState('')
+  const [proseGenerationFailure, setProseGenerationError] = useState<string | ContextPreviewFailureNotice>('')
+  const proseGenerationError = typeof proseGenerationFailure === 'string' ? editorUiStateTextV1(lang, proseGenerationFailure) : displayContextPreviewFailure(lang, proseGenerationFailure.cause)
   const [planReconciliationCurrent, setPlanReconciliationCurrent] = useState(false)
   const [organizationRun, setOrganizationRun] = useState<ChapterOrganizationRun | null>(null)
   const [organizationCurrent, setOrganizationCurrent] = useState(false)
   const [organizingChapter, setOrganizingChapter] = useState(false)
-  const [organizationError, setOrganizationError] = useState('')
+  const [organizationErrorNotice, setOrganizationError] = useState<EditorUiStateV1>('')
+  const organizationError = editorUiStateTextV1(getLang(), organizationErrorNotice)
   const [showOrganization, setShowOrganization] = useState(false)
   const [transitionCandidate, setTransitionCandidate] = useState<ChapterTransitionCandidateV1 | null>(null)
   const [transitionRunId, setTransitionRunId] = useState<number | null>(null)
@@ -483,7 +391,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     return resolveWorkPostAdoptionSettingsV1(activeWork)
   }, [activeWork, project.id, project.activeWorldId, project.activeWorkId])
   const [postAdoptionInvalidation, setPostAdoptionInvalidation] = useState<{ deletedChunks: number; staleSummaries: number; demotedFacts: number } | null>(null)
-  const [transitionError, setTransitionError] = useState('')
+  const [transitionErrorNotice, setTransitionError] = useState<EditorUiStateV1>('')
+  const transitionError = editorUiStateTextV1(getLang(), transitionErrorNotice)
   const [consistencyRun, setConsistencyRun] = useState<ConsistencyAgentRun | null>(null)
   const [consistencyCurrent, setConsistencyCurrent] = useState(false)
   const aiConfig = useAIConfigStore(s => s.config)
@@ -508,7 +417,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             && chapterPostAdoptionChainStateV1(snapshot) === 'downstream-skipped') updatePostAdoptionSnapshot(snapshot)
         }).catch(error => {
           if (active && matchesProseView(scope, chapterId)) {
-            setTransitionError(error instanceof Error ? error.message : '读取章后跳过回执失败')
+            setTransitionError(editorFailureNoticeV1(error instanceof Error ? error : new ProjectCopyError('/source_7bca4c005fe1de9ab77efce0', '读取章后跳过回执失败')))
           }
         })
       },
@@ -562,27 +471,29 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setImpactStoryTimelineRegenerationError('')
     if (!currentChapter?.id) return () => { active = false }
     void (async () => {
+    const ownedRequestLocale = getLang()
+
       const scope = await resolveScopeLike(project.id!)
       const [candidate, reviewState, postCorrectionState] = await Promise.all([
         readLatestImpactPatchCandidateV1({
           scope,
           sourceChapterId: currentChapter.id!,
         }).catch(error => {
-          console.warn('[ImpactPatch] durable candidate 恢复失败:', error)
+          console.warn(editorUiTextV1('en', 'ChapterEditor_3332cfd9'), error)
           return null
         }),
         readCurrentImpactAuthorReviewStateV1({
           scope,
           chapterId: currentChapter.id!,
         }).catch(error => {
-          console.warn('[ImpactReview] durable review 恢复失败:', error)
+          console.warn(editorUiTextV1('en', 'ChapterEditor_d8ef9451'), error)
           return null
         }),
         readCurrentImpactPostCorrectionReplanV1({
           scope,
           chapterId: currentChapter.id!,
         }).catch(error => {
-          console.warn('[ImpactReplan] 修正后重规划恢复失败:', error)
+          console.warn(editorUiTextV1('en', 'ChapterEditor_1300bd3c'), error)
           return null
         }),
       ])
@@ -593,8 +504,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           scope,
           expectedReplan: postCorrectionState,
         }).catch(error => {
-          console.warn('[ImpactSchedule] 下游调度恢复失败:', error)
-          scheduleRecoveryError = error instanceof Error ? error.message : 'H57 下游调度证据无法恢复。'
+          console.warn(editorUiTextV1('en', 'ChapterEditor_49005102'), error)
+          scheduleRecoveryError = error instanceof Error ? editorFailureTextV1(ownedRequestLocale, error) : editorUiTextV1(ownedRequestLocale, 'ChapterEditor_26cc86a9')
           return null
         })
         const [
@@ -608,35 +519,35 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             scope,
             sourceChapterId: currentChapter.id!,
           }).catch(error => {
-            console.warn('[ImpactOutlineRegeneration] durable candidate 恢复失败:', error)
+            console.warn(editorUiTextV1('en', 'ChapterEditor_5d5147e1'), error)
             return null
           }),
           readCompletedImpactOutlineRegenerationsV1({
             scope,
             sourceChapterId: currentChapter.id!,
           }).catch(error => {
-            console.warn('[ImpactOutlineRegeneration] terminal receipt 恢复失败:', error)
+            console.warn(editorUiTextV1('en', 'ChapterEditor_e719d2fc'), error)
             return []
           }),
           readPendingImpactStoryTimelineRegenerationCandidateV1({
             scope,
             sourceChapterId: currentChapter.id!,
           }).catch(error => {
-            console.warn('[ImpactStoryTimelineRegeneration] durable candidate 恢复失败:', error)
+            console.warn(editorUiTextV1('en', 'ChapterEditor_8fbc775c'), error)
             return null
           }),
           readCompletedImpactStoryTimelineRegenerationsV1({
             scope,
             sourceChapterId: currentChapter.id!,
           }).catch(error => {
-            console.warn('[ImpactStoryTimelineRegeneration] terminal receipt 恢复失败:', error)
+            console.warn(editorUiTextV1('en', 'ChapterEditor_53f68af6'), error)
             return []
           }),
           readImpactAuthorReviewsV1({
             scope,
             plan: postCorrectionState.output.plan,
           }).catch(error => {
-            console.warn('[ImpactOutlineRegeneration] 依赖复核恢复失败:', error)
+            console.warn(editorUiTextV1('en', 'ChapterEditor_ba716ad6'), error)
             return []
           }),
         ])
@@ -663,7 +574,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         setImpactPostCorrectionReplan(postCorrectionState)
         setImpactDownstreamSchedule(downstreamSchedule)
         if (!downstreamSchedule) {
-          setImpactRemediationError(scheduleRecoveryError || 'H57 下游调度证据无法恢复；生成式入口已停止，请刷新计划后重试。')
+          setImpactRemediationError(scheduleRecoveryError || editorNoticeV1('ChapterEditor_4b2346c0'))
         }
         setImpactGraph(postCorrectionState.output.graph)
         setImpactRemediationPlan(postCorrectionState.output.plan)
@@ -692,15 +603,15 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         setImpactInfo(
           pendingTimelineRegeneration
             ? pendingTimelineRegeneration.recovering
-              ? '已恢复作者确认的年表重建意图；请继续完成原任务，不会重新调用模型。'
-              : '已恢复一条 H57 故事年表重建候选；确认前不会修改正式事件。'
+              ? editorNoticeV1('ChapterEditor_fd51483f')
+              : editorNoticeV1('ChapterEditor_0b0a19ad')
             : pendingRegeneration
             ? pendingRegeneration.recovering
-              ? '已恢复作者确认的章纲重建意图；请继续完成原任务，不会重新调用模型。'
-              : '已恢复一条 H57 生成式后续章纲候选；确认前不会修改正式摘要。'
+              ? editorNoticeV1('ChapterEditor_2549c499')
+              : editorNoticeV1('ChapterEditor_48ff767a')
             : blockedRegenerationItem && firstReviewDependency
-              ? `H57 生成式目标仍等待直接依赖复核：${firstReviewDependency.reason}`
-            : `已恢复人工修正后的当前计划：已解决 ${postCorrectionState.output.resolvedItemIds.length} 项、仍需处理 ${postCorrectionState.output.remainingItemIds.length} 项、新增 ${postCorrectionState.output.newItemIds.length} 项。`,
+              ? editorNoticeV1('ChapterEditor_ad93c8c1', { p0: String(firstReviewDependency.reason) })
+            : editorNoticeV1('ChapterEditor_058a6f10', { p0: String(postCorrectionState.output.resolvedItemIds.length), p1: String(postCorrectionState.output.remainingItemIds.length), p2: String(postCorrectionState.output.newItemIds.length) }),
         )
       } else if (reviewState) {
         const selectedReview = reviewState.reviews.find(record => record.output.decision === 'needs-manual-action')
@@ -712,17 +623,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         setImpactReviewDecision(selectedReview.output.decision)
         setImpactReviewNote(selectedReview.output.note)
         setImpactReviewReceipt(selectedReview.receiptHash)
-        setImpactInfo(`已从 Run 账本恢复 ${reviewState.reviews.length} 项当前作者复核；正式数据未改变。`)
+        setImpactInfo(editorNoticeV1('ChapterEditor_b8b5a9e2', { p0: String(reviewState.reviews.length) }))
       }
       if (candidate) {
         setImpactPatchCandidate(candidate)
         setImpactPatchTargetId(candidate.proposal.recordId)
         setImpactPatchSummary(candidate.proposal.fields.summary)
         setImpactPatchReason(candidate.proposal.reason)
-        setImpactInfo('发现一条待作者确认的影响修订候选；确认前不会改动正式大纲。')
+        setImpactInfo(editorNoticeV1('ChapterEditor_4351444d'))
       }
     })().catch(error => {
-      if (active) console.warn('[ImpactRecovery] 影响状态恢复失败:', error)
+      if (active) console.warn(editorUiTextV1('en', 'ChapterEditor_2133b97a'), error)
     })
     return () => { active = false }
   }, [currentChapter?.id, currentChapter?.outlineNodeId, project.id])
@@ -768,6 +679,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setProseCandidate(null)
     proseCandidateRef.current = null
     void (async () => {
+
+
       const scope = await resolveScopeLike(project.id!)
       const candidate = await readLatestProseGenerationCandidateV1({
         scope,
@@ -802,7 +715,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         } catch (error) {
           if (active && matchesProseView(scope, chapterId)) {
             setProseTaskProgress({ scope, runId: taskRunId, rounds: 0, words: 0, status: 'verify-failed' })
-            setProseGenerationError(error instanceof Error ? error.message : '原正文运行需要核对；没有重新请求。')
+            setProseGenerationError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_e375dac1')) })
           }
         }
         return
@@ -812,7 +725,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       if (active && editorChapterIdRef.current === chapterId && interrupted) restoreAI({ output: interrupted.outputText,
         operation: interrupted.operation, error: interrupted.message, tokenUsage: interrupted.observedUsage ?? null })
     })().catch(error => {
-      if (active) console.warn('[ProseGeneration] durable candidate 恢复失败:', error)
+      if (active) console.warn(editorUiTextV1('en', 'ChapterEditor_ce0868fb'), error)
     })
     return () => { active = false }
   }, [currentChapter?.id, project.id, project.activeWorldId, project.activeWorkId, restoreAI, displayProseTaskResult, matchesProseView, ai.isStreaming, ai.operation])
@@ -870,7 +783,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             },
           })
         } catch (error) {
-          console.warn('[ChapterPostAdoption] 恢复 durable 候选证据失败:', error)
+          console.warn(editorUiTextV1('en', 'ChapterEditor_471150f4'), error)
         }
       } else if (run?.candidate.durable) {
         try {
@@ -879,7 +792,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             candidate: run.candidate,
           })
         } catch (error) {
-          console.warn('[ChapterOrganization] 恢复 durable 候选证据失败:', error)
+          console.warn(editorUiTextV1('en', 'ChapterEditor_774e61a8'), error)
         }
       }
       const current = run ? await isChapterOrganizationCurrent(run.candidate) : false
@@ -896,7 +809,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         setPostAdoptionChainState(chapterPostAdoptionChainStateV1(postAdoptionSnapshot))
       }
     })().catch(error => {
-      if (active) setOrganizationError(error instanceof Error ? error.message : '读取整理记录失败')
+      if (active) setOrganizationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_13d40c6e'))
     })
     return () => { active = false }
   }, [currentChapter?.id, project.id])
@@ -923,7 +836,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setTransitionRunId(recovered.durable.runId)
       setPendingDiffs(recovered.stateDiffs)
     })().catch(error => {
-      if (active) setTransitionError(error instanceof Error ? error.message : '读取章节后处理记录失败')
+      if (active) setTransitionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_ba26c479'))
     })
     return () => { active = false }
   }, [currentChapter?.id, project.id])
@@ -979,7 +892,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         )
       }
     })().catch(error => {
-      if (active) setTransitionError(error instanceof Error ? error.message : '一致性记录恢复失败')
+      if (active) setTransitionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_651011ba'))
     })
     return () => { active = false }
   }, [currentChapter?.id, project.id])
@@ -1025,11 +938,11 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const persistCurrentEditorContent = useCallback(async (): Promise<{ html: string; plain: string; wordCount: number } | null> => {
     const chapter = currentChapter as ChapterEditorRecordV1 | null, owner = proseViewOwnerRef.current
     if (!chapter?.id) return null
-    if (chapter.projectId !== owner.projectId || chapter.workId !== owner.workId) throw new Error('章节不属于当前作品；修改仍保留，未确认保存。')
+    if (chapter.projectId !== owner.projectId || chapter.workId !== owner.workId) throw new EditorUiErrorV1('ChapterEditor_633146d9')
     const ownsView = () => editorChapterIdRef.current === chapter.id && proseViewOwnerRef.current.projectId === owner.projectId
       && proseViewOwnerRef.current.worldId === owner.worldId && proseViewOwnerRef.current.workId === owner.workId
     await flushChapterDrafts()
-    if (!ownsView()) throw new Error('章节已切换；原稿仍保留，未将当前编辑器写入旧章节。')
+    if (!ownsView()) throw new EditorUiErrorV1('ChapterEditor_7985173a')
     const { html, plain, wordCount: wc } = readActiveEditorContent()
     if (shouldPersistChapterEditorContentV1(chapter, html, wc)) {
       await updateChapter(chapter.id, { content: html, wordCount: wc })
@@ -1045,6 +958,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }, [currentChapter, updateChapter, flushChapterDrafts, readActiveEditorContent])
 
   const handleManualSave = useCallback(async () => {
+
+
     if (manualSaving) return
     const chapterId = editorChapterIdRef.current
     setManualSaving(true)
@@ -1052,19 +967,21 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     try {
       await persistCurrentEditorContent()
     } catch (error) {
-      if (editorChapterIdRef.current === chapterId) setManualSaveError(error instanceof Error ? error.message : String(error))
+      if (editorChapterIdRef.current === chapterId) setManualSaveError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorFailureNoticeV1(error)) })
     } finally {
       setManualSaving(false)
     }
   }, [manualSaving, persistCurrentEditorContent])
 
   const handleStatusChange = useCallback(async (status: ChapterStatus) => {
+
+
     const chapter = currentChapter as ChapterEditorRecordV1 | null, owner = proseViewOwnerRef.current
     if (!chapter?.id) return
     const sequence = ++statusSaveSequence.current
     if (owner.projectId == null || owner.worldId == null || owner.workId == null
       || chapter.projectId !== owner.projectId || chapter.workId !== owner.workId) {
-      setManualSaveError('章节不属于当前作品；修改仍保留，未更改状态。')
+      setManualSaveError({ cause: new EditorUiNoticeErrorV1(editorNoticeV1('ChapterEditor_9e4762ca')) })
       return
     }
     const scope = { projectId: owner.projectId, worldId: owner.worldId, workId: owner.workId }
@@ -1073,7 +990,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setManualSaveError('')
     try {
       await flushChapterDrafts()
-      if (!ownsView()) throw new Error('章节已切换；原稿仍保留，未更改旧章节状态。')
+      if (!ownsView()) throw new EditorUiErrorV1('ChapterEditor_15de19f8')
       const { html, plain, wordCount: wc } = readActiveEditorContent()
       const patch = buildChapterStatusPatchV1(html, wc, status)
       await updateChapter(chapter.id, patch, { scope, changeStatus: true })
@@ -1086,7 +1003,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         setSavedContent(html)
       }
     } catch (error) {
-      if (ownsView() && sequence === statusSaveSequence.current) setManualSaveError(error instanceof Error ? error.message : String(error))
+      if (ownsView() && sequence === statusSaveSequence.current) setManualSaveError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorFailureNoticeV1(error)) })
     }
   }, [currentChapter, updateChapter, flushChapterDrafts, readActiveEditorContent])
 
@@ -1116,7 +1033,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setContent(html)
       setPlainText(pending?.plainText ?? htmlToPlainText(html))
     }).catch(error => {
-      if (active) setManualSaveError(error instanceof Error ? error.message : '正文读取失败；编辑器内容已保留。')
+      if (active) setManualSaveError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_a717bbb6')) })
     })
     return () => { active = false }
   }, [currentChapter, chapterDrafts, project.id])
@@ -1160,7 +1077,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       try {
         await flushChapterDrafts()
       } catch (error) {
-        if (isCurrent()) setMarkdownError(error instanceof Error ? error.message : '草稿尚未保存成功，已停留当前模式。')
+        if (isCurrent()) setMarkdownError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_f259580c'))
         return 'save_failed'
       }
       if (!isCurrent()) return 'conflict'
@@ -1196,7 +1113,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     const scope = editorWorkspaceScope
     const chapterId = currentChapter.id
     const chapterUid = currentChapter.ragDocumentId
-    if (!scope || !chapterUid) { setMarkdownError('章节稳定身份不可用，Markdown 模式未开启。'); return }
+    if (!scope || !chapterUid) { setMarkdownError(editorNoticeV1('ChapterEditor_75e49627')); return }
     const mountKey = longformMarkdownMountKeyV1({ scope, chapterId })
     if (markdownMountKeyRef.current === mountKey && markdownSessionRef.current) return
     const baselineHtml = chapterDrafts.read(chapterId)?.html ?? currentChapter.content ?? ''
@@ -1207,15 +1124,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         html: baselineHtml,
         parent: host,
         onHtmlChange: (html, plainText) => stageEditorDraft(html, plainText),
-        onError: error => setMarkdownError(error.message),
+        onError: error => setMarkdownError(editorFailureNoticeV1(error)),
         onRichText: () => { void switchMarkdownMode('richtext') },
         onLargePaste: pending => { pendingPasteRef.current = pending; setPendingPaste(pending) },
-        placeholder: '开始写作…',
         entityReferences: entityReferencesRef.current,
       })
       session.setDisplayMode(markdownModeRef.current === 'source' ? 'source' : 'preview')
     } catch (error) {
-      setMarkdownError(error instanceof Error ? error.message : 'Markdown 会话建立失败；已保留富文本。')
+      setMarkdownError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_5e2b01c5'))
       return
     }
     markdownSessionRef.current = session
@@ -1237,7 +1153,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     try {
       session.setDisplayMode(markdownMode === 'source' ? 'source' : 'preview')
     } catch (error) {
-      setMarkdownError(error instanceof Error ? error.message : '切换显示失败，当前草稿已保留。')
+      setMarkdownError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_cd187e74'))
     }
   }, [markdownMode, markdownCmActive])
 
@@ -1258,12 +1174,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     try {
       sessionHtml = session.getHtml()
     } catch (error) {
-      setMarkdownError(error instanceof Error ? error.message : '当前 Markdown 草稿尚不能核对，外部内容未同步。')
+      setMarkdownError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_67e68fc7'))
       return
     }
     if (incoming === sessionHtml) return
     let cancelled = false
     void (async () => {
+
+
       try {
         const committed = await db.chapters.get(chapterId)
         if (cancelled) return
@@ -1285,10 +1203,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         setPlainText(htmlToPlainText(committed.content))
         setSavedContent(committed.content)
         setMarkdownError('')
-        setImpactInfo('正文已在其它入口更新，Markdown 会话已同步；此次同步可撤销。')
+        setImpactInfo(editorNoticeV1('ChapterEditor_0b1604a4'))
       } catch (error) {
         // 回执缺失、版本/基线不符或正在组合输入：作者草稿原样保留，只提示。
-        setMarkdownError(error instanceof Error ? error.message : '外部内容未能同步到 Markdown 会话，作者草稿已保留。')
+        setMarkdownError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_7d0500bd'))
       }
     })()
     return () => { cancelled = true }
@@ -1306,6 +1224,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
   /** 确认：把已预演的粘贴作为单事务写入，并进入既有草稿缓冲。 */
   const confirmLargePaste = useCallback(async () => {
+
+
     const pending = pendingPasteRef.current
     const session = markdownSessionRef.current
     if (!pending || !session || pasteBusy) return
@@ -1316,7 +1236,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setMarkdownError('')
     } catch (error) {
       pending.cancel()
-      setMarkdownError(error instanceof Error ? error.message : '粘贴未能写入，原稿与草稿已保留。')
+      setMarkdownError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_3596e570'))
     } finally {
       pendingPasteRef.current = null
       setPendingPaste(null)
@@ -1434,10 +1354,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       return [{
         itemId: scheduleItem.itemId,
         id: scheduleItem.recordId,
-        title: graphNode?.label ?? `年表事件 #${scheduleItem.recordId}`,
+        title: graphNode?.label ?? editorUiTextV1(lang, 'ChapterEditor_70dea206', { p0: String(scheduleItem.recordId) }),
       }]
     })
-  }, [impactDownstreamSchedule, impactPostCorrectionReplan])
+  }, [impactDownstreamSchedule, impactPostCorrectionReplan, lang])
 
   const refreshImpactDownstreamSchedule = useCallback(async (
     expectedReplan: ImpactPostCorrectionReplanResultV1 | null = impactPostCorrectionReplan,
@@ -1463,6 +1383,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (!chapterId || !savedPlain) return () => { active = false }
     const timer = setTimeout(() => {
       void (async () => {
+    const ownedRequestLocale = getLang()
+
         if (consistencyRunRef.current) {
           const candidate = consistencyRunRef.current.candidate
           const current = candidate.durable?.stepId === CONSISTENCY_AUDIT_DURABLE_STEP_ID_V1
@@ -1480,7 +1402,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         const candidate = await runBackgroundConsistencyAgent({
           projectId: project.id!,
           chapterId,
-          chapterTitle: outlineNode?.title || currentChapter.title || '未知章节',
+          chapterTitle: outlineNode?.title || currentChapter.title || editorUiTextV1(ownedRequestLocale, 'ChapterEditor_5a046d87'),
           worldGroupId: chapterWorldGroupId ?? null,
           chapterContent: savedContent,
           budget,
@@ -1495,7 +1417,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           toConsistencyAuditResult(candidate),
         )
       })().catch(error => {
-        console.error('[ConsistencyAgent] 后台确定性检查失败:', error)
+        console.error(editorUiTextV1('en', 'ChapterEditor_a9f82869'), error)
       })
     }, 350)
     return () => {
@@ -1532,33 +1454,36 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const perspectiveCharacterId = perspectiveCharacters.some(
     character => character.id === currentChapter?.perspectiveCharacterId,
   ) ? currentChapter?.perspectiveCharacterId ?? null : null
-  const [worldCtx, setWorldCtx] = useState('')
+  const reviewContextTarget = JSON.stringify([lang, project.id, project.activeWorldId, project.activeWorkId, currentChapter?.id, outlineNode?.id, chapterWorldGroupId])
+  const [worldContextSnapshot, setWorldContextSnapshot] = useState<{ target: string; text: string } | null>(null)
+  const worldCtx = worldContextSnapshot?.target === reviewContextTarget ? worldContextSnapshot.text : ''
   const [charCtx, setCharCtx] = useState('')
   useEffect(() => {
     let cancelled = false
     if (!currentChapter?.id || !outlineNode?.id) {
-      setWorldCtx('')
+      setWorldContextSnapshot(null)
       setCharCtx('')
       return () => { cancelled = true }
     }
     void prepareProseGatewayAssemblyV1({
+      locale: lang,
       projectId: project.id!,
       worldGroupId: chapterWorldGroupId ?? null,
       chapterId: currentChapter.id,
       outlineNodeId: outlineNode.id,
       operation: 'review',
-      authorRequest: '预览当前章节受控创作上下文',
+      authorRequest: displayContextPreview(lang, 'reviewRequest'),
       perspectiveCharacterId,
       config: aiConfig,
     }).then(assembled => {
       if (cancelled) return
-      setWorldCtx(assembled.text)
+      setWorldContextSnapshot({ target: reviewContextTarget, text: assembled.text })
       setCharCtx('')
     }).catch(() => {
-      if (!cancelled) { setWorldCtx(''); setCharCtx('') }
+      if (!cancelled) { setWorldContextSnapshot(null); setCharCtx('') }
     })
     return () => { cancelled = true }
-  }, [project.id, chapterWorldGroupId, outlineNode?.id, currentChapter?.id, aiConfig, perspectiveCharacterId])
+  }, [reviewContextTarget, lang, project.id, chapterWorldGroupId, outlineNode?.id, currentChapter?.id, aiConfig, perspectiveCharacterId])
 
   const [contextPreviewOperation, setContextPreviewOperation] = useState<ChapterContextPreviewOperation>('generate')
   const [contextPreviewRefresh, setContextPreviewRefresh] = useState(0)
@@ -1568,6 +1493,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     let citedIds: number[] = []
     try { citedIds = JSON.parse(creativeRules?.citedReferenceIds || '[]') } catch { /* same as generation */ }
     return {
+      locale: lang,
       projectId: project.id,
       worldId: project.activeWorldId,
       workId: project.activeWorkId,
@@ -1579,42 +1505,42 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       citedReferenceIds: citedIds,
       perspectiveCharacterId,
       config: aiConfig,
-      stateCardIssue,
+      stateCardFailure,
       // Changes to loaded state cards invalidate the displayed snapshot too.
       stateCards,
     }
-  }, [project.id, project.activeWorldId, project.activeWorkId,
+  }, [lang, project.id, project.activeWorldId, project.activeWorkId,
     currentChapter?.id, outlineNode?.id, chapterWorldGroupId, customInstruction,
     outlineNode?.title, outlineNode?.summary, plainText, creativeRules?.citedReferenceIds, perspectiveCharacterId,
-    aiConfig, stateCardIssue, stateCards])
+    aiConfig, stateCardFailure, stateCards])
   const [contextPreviewResult, setContextPreviewResult] = useState<{
     input: typeof contextPreviewInput
     operation: ChapterContextPreviewOperation
     assembly?: ProseGatewayAssemblyV1
-    error?: string
+    error?: ContextPreviewFailureNotice
   } | null>(null)
   const readContextPreview = useCallback<ReadChapterContextPreview>(async (operation, signal) => {
     const input = contextPreviewInput
     signal.throwIfAborted()
-    if (input.stateCardIssue) throw new Error(input.stateCardIssue)
-    if (!input.projectId || !input.chapterId || !input.outlineNodeId) throw new Error('请先选择当前作品的章节。')
+    if (input.stateCardFailure) throw input.stateCardFailure
+    if (!input.projectId || !input.chapterId || !input.outlineNodeId) throw new ContextPreviewError('errorSelectChapter')
     const scope = await resolveScopeLike(input.projectId)
     const matchesScope = (value: WorkspaceScope) => value.projectId === input.projectId
       && value.worldId === input.worldId && value.workId === input.workId
     const chapter = await db.chapters.get(input.chapterId)
     if (!matchesScope(scope) || chapter?.outlineNodeId !== input.outlineNodeId
       || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
-      throw new Error('当前章节与所选作品不一致，请重新选择章节。')
+      throw new ContextPreviewError('errorWorkMismatch')
     }
     const assembly = await prepareProseGatewayAssemblyV1({
-      projectId: scope.projectId, scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId,
+      locale: input.locale, projectId: scope.projectId, scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId,
       worldGroupId: input.worldGroupId, operation,
-      authorRequest: operation === 'review' ? '预览当前章节受控创作上下文' : input.authorRequest,
+      authorRequest: operation === 'review' ? displayContextPreview(input.locale, 'reviewRequest') : input.authorRequest,
       citedReferenceIds: operation === 'review' ? undefined : input.citedReferenceIds,
       perspectiveCharacterId: input.perspectiveCharacterId, config: input.config, signal,
       ...(operation === 'review' ? {} : { taskRequestV2: true as const }),
     })
-    if (!matchesScope(await resolveScopeLike(input.projectId))) throw new Error('作品已切换，请刷新当前章节预览。')
+    if (!matchesScope(await resolveScopeLike(input.projectId))) throw new ContextPreviewError('errorWorkChanged')
     signal.throwIfAborted()
     return assembly
   }, [contextPreviewInput])
@@ -1635,7 +1561,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       void readContextPreview(operation, controller.signal).then(assembly => {
         if (active) setContextPreviewResult({ input, operation, assembly })
       }).catch(error => {
-        if (active) setContextPreviewResult({ input, operation, error: error instanceof Error ? error.message : '读取失败，请刷新预览。' })
+        if (active) setContextPreviewResult({ input, operation, error: { cause: error } })
       })
     }, 150)
     return () => { active = false; controller.abort(); window.clearTimeout(timer) }
@@ -1652,9 +1578,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (currentChapter?.title) refParts.push(currentChapter.title)
     if (plainText) refParts.push(plainText.slice(-2000))
     const ref = refParts.join(' ')
-    return ref.trim() ? selectStateCardContextV1(stateCards, ref, extraStateIds)
-      : { text: formatStateCardContext(stateCards), matchedIds: stateCards.map(c => c.id!), allIds: stateCards.map(c => c.id!) }
-  }, [stateCardIssue, stateCards, outlineNode?.title, outlineNode?.summary, currentChapter?.title, plainText, extraStateIds])
+    return ref.trim() ? selectStateCardContextV1(stateCards, ref, extraStateIds, stateContextPresentationV1(lang))
+      : { text: formatStateCardContext(stateCards, stateContextPresentationV1(lang)), matchedIds: stateCards.map(c => c.id!), allIds: stateCards.map(c => c.id!) }
+  }, [lang, stateCardIssue, stateCards, outlineNode?.title, outlineNode?.summary, currentChapter?.title, plainText, extraStateIds])
   const organizationFocusCards: ChapterOrganizationFocusCard[] | null = useMemo(() => stateCardsReady
     ? stateCards.flatMap(card => card.id == null ? [] : [{ id: card.id, entityName: card.entityName, category: card.category,
       selection: extraStateIds.includes(card.id) ? 'manual' : selectiveState.matchedIds.includes(card.id) ? 'matched' : 'available' }])
@@ -1676,9 +1602,11 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleOpenComparePolish = async () => {
+
+
     const saved = await persistCurrentEditorContent()
     if (!saved?.plain.trim()) {
-      await dialog.alert({ title: '暂无正文可供对照', message: '请先写入或生成本章正文，再打开对照润色。' })
+      await dialog.alert({ title: editorDialogNoticeV1(editorNoticeV1('ChapterEditor_22c6cb04'), getLang), message: editorDialogNoticeV1(editorNoticeV1('ChapterEditor_55d789da'), getLang) })
       return
     }
     setCompareSourceHtml(saved.html)
@@ -1689,6 +1617,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const buildFullWorldCtx = async (
     operation: 'generate' | 'continue',
     taskType: MemoryTaskType = 'write',
+    locale = getLang(),
   ) => {
     // 引用手法注入（Phase 20）
     let citedIds: number[] = []
@@ -1700,22 +1629,23 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       operation,
       perspectiveCharacterId,
     })
-    if (!currentChapter?.id || !outlineNode?.id) throw new Error('正文生成缺少目标章节或章纲。')
+    if (!currentChapter?.id || !outlineNode?.id) throw new EditorUiErrorV1('ChapterEditor_baec1386')
     const assembled = await prepareProseGatewayAssemblyV1({
+      locale,
       projectId: project.id!,
       worldGroupId: chapterWorldGroupId ?? null,
       chapterId: currentChapter.id,
       outlineNodeId: outlineNode.id,
       operation,
       taskRequestV2: true,
-      authorRequest: [customInstruction.trim(), outlineNode.title, outlineNode.summary, plainText.slice(-2_000)]
+      authorRequest: [customInstruction.trim(), outlineNode.title, activeWork?.novelProfile === 'short' ? shortNovelModelCardV1(locale, outlineNode.summary) : outlineNode.summary, plainText.slice(-2_000)]
         .filter(Boolean).join('\n'),
       perspectiveCharacterId,
       citedReferenceIds: citedIds,
       config: aiConfig,
     })
 
-    console.log(`[ContextGateway] ${taskType} 模式 — path:${assembled.contextGatewayExecution.path} selected:${assembled.contextGatewayExecution.retrievalTrace.mandatory.length + assembled.contextGatewayExecution.retrievalTrace.autoSelected.length} tokens:${assembled.totalInputTokens}`)
+    console.log(editorUiTextV1('en', 'ChapterEditor_d2bc537a', { p0: String(taskType), p1: String(assembled.contextGatewayExecution.path), p2: String(assembled.contextGatewayExecution.retrievalTrace.mandatory.length + assembled.contextGatewayExecution.retrievalTrace.autoSelected.length), p3: String(assembled.totalInputTokens) }))
 
     return { text: assembled.text, segments: assembled.segments, assembled, generationBinding }
   }
@@ -1741,6 +1671,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
 
   const runDurableChapterGeneration = async (input: {
+    instructionLanguage: ProseInstructionLanguageV1
     operation: ChapterGenerationOperation
     category: ChapterGenerationCategory
     prepared: PreparedGenerationNode
@@ -1752,14 +1683,16 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     lengthPlan: TaskLengthPlanV1
     generationOverrides?: { temperature?: number; maxTokens?: number }
   }): Promise<void> => {
+    const ownedRequestLocale = getLang()
+
     if (!currentChapter?.id || !input.assembled || !('contextGatewayExecution' in input.assembled)) {
-      throw new Error('正文生成缺少真实章节或冻结 Gateway 资料。')
+      throw new EditorUiErrorV1('ChapterEditor_66563013')
     }
     // This pre-render binding checks source keys only. The formal V4 binding is
     // created by the task runner after the final request has been prepared.
-    assertAgentSkillBindingMatchesAssemblyV2(input.generationBinding, input.assembled, '正文生成')
+    assertAgentSkillBindingMatchesAssemblyV2(input.generationBinding, input.assembled, editorUiTextV1(ownedRequestLocale, 'ChapterEditor_6b1f14b0'))
     const chapterId = currentChapter.id
-    if (proseTaskRef.current?.chapterId === chapterId) throw new Error('本章正文任务仍在执行。')
+    if (proseTaskRef.current?.chapterId === chapterId) throw new EditorUiErrorV1('ChapterEditor_3736d6a5')
     const scope = await resolveScopeLike(project.id!)
     const own = { controller: new AbortController(), chapterId }
     proseTaskRef.current = own
@@ -1769,15 +1702,15 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     try {
       const previous = proseCandidateRef.current
       if (previous && await isProseGenerationCandidateCurrentV1(previous)) await markProseGenerationStaleV1({
-        scope, runId: previous.durable.runId, reason: '作者明确开始新的正文任务；旧稿仍保留。',
+        scope, runId: previous.durable.runId, reason: editorUiTextV1(ownedRequestLocale, 'ChapterEditor_81e558d5'),
       })
       setProseCandidate(null); proseCandidateRef.current = null
       const result = await runProseLengthTaskV2({ scope, ai, signal: own.controller.signal,
-        task: { chapterId, chapterTitle: outlineNode?.title || currentChapter.title || '未命名章节',
+        task: { chapterId, chapterTitle: outlineNode?.title || currentChapter.title || editorUiTextV1(ownedRequestLocale, 'ChapterEditor_789acc71'),
           worldGroupId: chapterWorldGroupId ?? null, operation: input.operation,
           messages: input.messages ?? input.prepared.messages, assembled: input.assembled as ProseGatewayAssemblyV1,
           lengthPlan: input.lengthPlan, autoReviseLength, contentRevision: input.contentRevision, informationBoundary: input.informationBoundary,
-          temperature: input.generationOverrides?.temperature, perspectiveFromChapter: true },
+          temperature: input.generationOverrides?.temperature, perspectiveFromChapter: true, instructionLanguage: input.instructionLanguage },
         onProgress: progress => { if (matchesProseView(scope, chapterId) && proseTaskRef.current === own) setProseTaskProgress({ ...progress, scope }) },
       })
       await displayProseTaskResult(scope, result)
@@ -1794,11 +1727,13 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     ai.stop()
   }
   const resumeStoredProseTask = async () => {
+
+
     if (!proseTaskProgress || !currentChapter?.id) return
     const { scope, runId } = proseTaskProgress
     let stored: Awaited<ReturnType<typeof readProseLengthTaskV2>>
     try { stored = await readProseLengthTaskV2(scope, runId) }
-    catch (error) { setProseGenerationError(error instanceof Error ? error.message : '原运行不能恢复；没有重新请求。'); return }
+    catch (error) { setProseGenerationError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_5bb7f2f9')) }); return }
     const own = { controller: new AbortController(), chapterId: currentChapter.id }
     proseTaskRef.current = own; setProseTaskBusy(true); setProseGenerationError('')
     ai.setOperation('prose-task.' + stored.root.operation)
@@ -1806,10 +1741,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       const result = await runProseLengthTaskV2({ scope, runId, ai, signal: own.controller.signal,
         onProgress: progress => { if (matchesProseView(scope, own.chapterId)) setProseTaskProgress({ ...progress, scope }) } })
       await displayProseTaskResult(scope, result)
-    } catch (error) { setProseGenerationError(error instanceof Error ? error.message : '原任务恢复未完成；原件保留。') }
+    } catch (error) { setProseGenerationError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_db59f711')) }) }
     finally { ai.setOperation(stored.root.operation); if (proseTaskRef.current === own) { proseTaskRef.current = null; setProseTaskBusy(false) } }
   }
   const endStoredProseTask = async () => {
+
+
     const scope = proseTaskRecord?.root.scope ?? proseTaskProgress?.scope
     const runId = proseTaskRecord?.runId ?? proseTaskProgress?.runId
     if (!scope || !runId) return
@@ -1818,8 +1755,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       const snapshot = await endProseLengthTaskV2({ scope, runId, expectedLastSequence: latest.projection.lastSequence })
       if (proseTaskRecord) setProseTaskRecord({ ...proseTaskRecord, snapshot })
       else setProseTaskProgress(null)
-      setProseGenerationError('原任务已明确结束，原答保留；现在可以明确开始新任务。')
-    } catch (error) { setProseGenerationError(error instanceof Error ? error.message : '原任务未能结束；没有重新请求。') }
+      setProseGenerationError({ cause: new EditorUiNoticeErrorV1(editorNoticeV1('ChapterEditor_89118c8c')) })
+    } catch (error) { setProseGenerationError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_b670bfd1')) }) }
   }
 
   const runPreparedChapterGeneration = (
@@ -1833,9 +1770,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     contentRevision?: WorkspaceContentRevisionVectorV1,
     generationOverrides?: { temperature?: number; maxTokens?: number },
     lengthPlan?: TaskLengthPlanV1,
+    instructionLanguage?: ProseInstructionLanguageV1,
   ) => {
-    if (!informationBoundary || !generationBinding || !contentRevision || !lengthPlan) {
-      setProseGenerationError('正文生成缺少 Skill 或信息边界快照，已阻止模型调用。')
+    if (!informationBoundary || !generationBinding || !contentRevision || !lengthPlan || !instructionLanguage) {
+      setProseGenerationError({ cause: new EditorUiNoticeErrorV1(editorNoticeV1('ChapterEditor_a6da8c6c')) })
       return
     }
     ai.setOperation(operation)
@@ -1847,10 +1785,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       assembled,
       generationBinding,
       informationBoundary,
-      contentRevision, generationOverrides, lengthPlan,
+      contentRevision, generationOverrides, lengthPlan, instructionLanguage,
     }).catch(error => {
-      console.error('[ChapterEditor] 生成节点执行失败:', error)
-      setProseGenerationError(error instanceof Error ? error.message : '正文生成执行失败。')
+      console.error(editorUiTextV1('en', 'ChapterEditor_85f9d3c9'), error)
+      setProseGenerationError({ cause: error })
     })
   }
 
@@ -1864,8 +1802,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     contentRevision: WorkspaceContentRevisionVectorV1,
     generationOverrides?: { temperature?: number; maxTokens?: number },
     lengthPlan?: TaskLengthPlanV1,
+    instructionLanguage?: ProseInstructionLanguageV1,
   ) => {
-    if (!lengthPlan) { setProseGenerationError('正文任务缺少冻结篇幅计划。'); return }
+    if (!lengthPlan || !instructionLanguage) { setProseGenerationError({ cause: new EditorUiNoticeErrorV1(editorNoticeV1('ChapterEditor_82b0e6e5')) }); return }
     const node = chapterGenerationNode(operation, category, informationBoundary, generationOverrides)
     const prepared = prepareGenerationNode(node, messages)
     if (transparentMode) {
@@ -1877,7 +1816,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         assembled,
         generationBinding,
         informationBoundary,
-        contentRevision, generationOverrides, lengthPlan,
+        contentRevision, generationOverrides, lengthPlan, instructionLanguage,
       })
       return
     }
@@ -1890,19 +1829,24 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       assembled,
       generationBinding,
       informationBoundary,
-      contentRevision, generationOverrides, lengthPlan,
+      contentRevision, generationOverrides, lengthPlan, instructionLanguage,
     )
   }
 
   const handleGenerate = async () => {
-    if (proseTaskBusy || proseTaskProgress && !proseCandidate && (!proseTaskRecord || !['completed', 'cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state))) { setProseGenerationError('请先核对、恢复或明确结束本章原任务。'); return }
-    if (stateCardIssue) { setProseGenerationError(stateCardIssue); return }
+
+
+    const locale = getLang()
+    if (proseTaskBusy || proseTaskProgress && !proseCandidate && (!proseTaskRecord || !['completed', 'cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state))) { setProseGenerationError({ cause: new EditorUiNoticeErrorV1(editorNoticeV1('ChapterEditor_b6506d21')) }); return }
+    if (stateCardFailure) { setProseGenerationError({ cause: stateCardFailure }); return }
     if (!outlineNode) return
     setProseGenerationError('')
+    let instructionLanguage: ProseInstructionLanguageV1
     try {
+      instructionLanguage = await captureProseInstructionLanguageV1(locale)
       await flushPendingEditsV1()
     } catch (error) {
-      setProseGenerationError(error instanceof Error ? error.message : '作者编辑保存失败，已阻止正式生成。')
+      setProseGenerationError({ cause: error })
       return
     }
     try {
@@ -1918,7 +1862,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         text: fullCtx,
         assembled,
         generationBinding,
-      } = await buildFullWorldCtx('generate', 'write')
+      } = await buildFullWorldCtx('generate', 'write', locale)
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
         scope,
         worldGroupId: chapterWorldGroupId ?? null,
@@ -1929,11 +1873,15 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         outlineNodeId: outlineNode.id!,
         worldGroupId: chapterWorldGroupId ?? null,
         perspectiveCharacterId,
+        analysisProtocol: MULTILINGUAL_PROSE_BOUNDARY_V1,
       })
+      const instructions = await restoreProseInstructionsV1(instructionLanguage)
       const promptRequest = buildChapterTaskRequestV2({
-        operation: 'generate', lengthPlan, chapterTitle: outlineNode.title, chapterSummary: outlineNode.summary,
+        template: instructions.templates[0],
+        operation: 'generate', locale, lengthPlan, chapterTitle: activeWork?.novelProfile === 'short' ? shortNovelDefaultTitleV1(locale, activeWork, outlineNode, chapterDisplay?.ordinal ?? outlineNode.order + 1, Boolean(plainText.trim())) : outlineNode.title,
+        chapterSummary: activeWork?.novelProfile === 'short' ? shortNovelModelCardV1(locale, outlineNode.summary) : outlineNode.summary,
         gatewayContext: fullCtx,
-        userHint: [buildInformationBoundaryInstructionV1(informationBoundary), customInstruction.trim()].filter(Boolean).join('\n'),
+        userHint: [buildInformationBoundaryInstructionV1(informationBoundary, locale), customInstruction.trim()].filter(Boolean).join('\n'),
       })
 
       const messages = promptRequest.messages
@@ -1944,22 +1892,27 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         assembled,
         generationBinding,
         informationBoundary,
-        contentRevision, promptRequest.modelOverride, lengthPlan,
+        contentRevision, promptRequest.modelOverride, lengthPlan, instructionLanguage,
       )
     } catch (error) {
-      setProseGenerationError(error instanceof Error ? error.message : '正文生成准备失败。')
+      setProseGenerationError({ cause: error })
     }
   }
 
   const handleContinue = async () => {
-    if (proseTaskBusy || proseTaskProgress && !proseCandidate && (!proseTaskRecord || !['completed', 'cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state))) { setProseGenerationError('请先核对、恢复或明确结束本章原任务。'); return }
-    if (stateCardIssue) { setProseGenerationError(stateCardIssue); return }
+
+
+    const locale = getLang()
+    if (proseTaskBusy || proseTaskProgress && !proseCandidate && (!proseTaskRecord || !['completed', 'cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state))) { setProseGenerationError({ cause: new EditorUiNoticeErrorV1(editorNoticeV1('ChapterEditor_b6506d21')) }); return }
+    if (stateCardFailure) { setProseGenerationError({ cause: stateCardFailure }); return }
     if (!plainText || !outlineNode) return
     setProseGenerationError('')
+    let instructionLanguage: ProseInstructionLanguageV1
     try {
+      instructionLanguage = await captureProseInstructionLanguageV1(locale)
       await flushPendingEditsV1()
     } catch (error) {
-      setProseGenerationError(error instanceof Error ? error.message : '作者编辑保存失败，已阻止正式续写。')
+      setProseGenerationError({ cause: error })
       return
     }
     try {
@@ -1975,7 +1928,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         text: fullCtx,
         assembled,
         generationBinding,
-      } = await buildFullWorldCtx('continue', 'write')
+      } = await buildFullWorldCtx('continue', 'write', locale)
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
         scope,
         worldGroupId: chapterWorldGroupId ?? null,
@@ -1986,11 +1939,15 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         outlineNodeId: outlineNode.id!,
         worldGroupId: chapterWorldGroupId ?? null,
         perspectiveCharacterId,
+        analysisProtocol: MULTILINGUAL_PROSE_BOUNDARY_V1,
       })
+      const instructions = await restoreProseInstructionsV1(instructionLanguage)
       const promptRequest = buildChapterTaskRequestV2({
-        operation: 'continue', lengthPlan, chapterTitle: outlineNode.title, chapterSummary: outlineNode.summary,
+        template: instructions.templates[1],
+        operation: 'continue', locale, lengthPlan, chapterTitle: activeWork?.novelProfile === 'short' ? shortNovelDefaultTitleV1(locale, activeWork, outlineNode, chapterDisplay?.ordinal ?? outlineNode.order + 1, Boolean(plainText.trim())) : outlineNode.title,
+        chapterSummary: activeWork?.novelProfile === 'short' ? shortNovelModelCardV1(locale, outlineNode.summary) : outlineNode.summary,
         gatewayContext: fullCtx, existingContent: plainText,
-        userHint: [buildInformationBoundaryInstructionV1(informationBoundary), customInstruction.trim()].filter(Boolean).join('\n'),
+        userHint: [buildInformationBoundaryInstructionV1(informationBoundary, locale), customInstruction.trim()].filter(Boolean).join('\n'),
       })
       prepareOrRunChapterGeneration(
         'continue',
@@ -1999,17 +1956,18 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         assembled,
         generationBinding,
         informationBoundary,
-        contentRevision, promptRequest.modelOverride, lengthPlan,
+        contentRevision, promptRequest.modelOverride, lengthPlan, instructionLanguage,
       )
     } catch (error) {
-      setProseGenerationError(error instanceof Error ? error.message : '正文续写准备失败。')
+      setProseGenerationError({ cause: error })
     }
   }
 
   const handlePolish = () => {
     const selected = editorRef.current?.getSelectedText() || plainText.slice(-1000)
     if (!selected) return
-    const messages = buildPolishPrompt(selected, customInstruction || '优化文笔，使表达更生动')
+    const locale = getLang()
+    const messages = buildPolishPrompt(selected, customInstruction || translate(locale, 'selectionEdit.previewPolishInstruction'), { locale })
     ai.setOperation('polish')
     ai.start(messages, undefined, {
       formalEntryId: 'prose.selection.polish', category: 'chapter.polish', projectId: project.id!,
@@ -2019,7 +1977,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const handleExpand = () => {
     const selected = editorRef.current?.getSelectedText() || plainText.slice(-500)
     if (!selected) return
-    const messages = buildExpandPrompt(selected, customInstruction.trim() || undefined)
+    const locale = getLang()
+    const messages = buildExpandPrompt(selected, customInstruction.trim() || undefined, { locale })
     ai.setOperation('expand')
     ai.start(messages, undefined, {
       formalEntryId: 'prose.selection.expand', category: 'chapter.expand', projectId: project.id!,
@@ -2027,6 +1986,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleDeAI = async () => {
+
+
     // 有选区只去味选区；没选区则对【整章正文】去味（不再只取末尾 1000 字 → 修字数缩水 bug G4）
     const selected = editorRef.current?.getSelectedText()
     const isFull = !selected
@@ -2034,11 +1995,11 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (!target) return
     // G1：点击先确认，避免误触烧 token
     const ok = await dialog.confirm({
-      title: '去 AI 味改写？',
-      message: isFull
-        ? `将对整章正文（约 ${countWords(target)} 字）做去 AI 味改写，篇幅与原文保持相近。改写结果会先预览，确认后才替换原文。`
-        : '将对选中的文字做去 AI 味改写。改写结果会先预览，确认后才替换。',
-      confirmText: '开始改写',
+      title: editorDialogNoticeV1(editorNoticeV1('ChapterEditor_d9cde5a9'), getLang),
+      message: editorDialogNoticeV1(isFull
+        ? editorNoticeV1('ChapterEditor_80ec2a5c', { p0: String(countWords(target)) })
+        : editorNoticeV1('ChapterEditor_e310ed1a'), getLang),
+      confirmText: editorDialogNoticeV1(editorNoticeV1('ChapterEditor_2aa25f90'), getLang),
     })
     if (!ok) return
     const messages = buildDeAIPrompt(target)
@@ -2049,7 +2010,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleRunChapterOrganization = async (force = false, control?: ChapterOrganizationControl) => {
-    if (stateCardIssue) { setProseGenerationError(stateCardIssue); return null }
+    const ownedRequestLocale = getLang()
+
+    if (stateCardFailure) { setProseGenerationError({ cause: stateCardFailure }); return null }
     if (!currentChapter?.id || !plainText.trim()) return null
     if (organizingChapter || organizationAbortRef.current) {
       if (control) return null
@@ -2092,23 +2055,26 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       const organizationOptions = chapterOrganizationRequestOptionsV1(effectiveConfig)
       const organizationRequestSettings = describeResolvedAIRequestSettingsV1(organizationResolution, false, organizationOptions)
       if (!isAIConfigReady(effectiveConfig)) {
-        const message = getAIConfigRequiredMessage(effectiveConfig)
+        const message = editorConfigRequiredTextV1(ownedRequestLocale, effectiveConfig)
         if (control) throw new Error(message)
         setOrganizationError(message)
-        await dialog.alert({ title: '无法整理本章', message })
+        await dialog.alert({ title: editorUiTextV1(ownedRequestLocale, 'ChapterEditor_888b2060'), message })
         return null
       }
       const persisted = control ? readActiveEditorContent() : await persistCurrentEditorContent()
       if (!persisted) return null
       await control?.beforeModelDispatch(effectiveConfig, persisted.html)
       signal.throwIfAborted()
+      const organizationInstructions = await captureChapterOrganizationInstructionsV1(ownedRequestLocale)
       durableSnapshot = await createChapterOrganizationDurableRunV1({
         scope: workspaceScope,
         worldGroupId: chapterWorldGroupId ?? null,
         chapterId: currentChapter.id,
+        organizationInstructions,
       })
       await control?.onRunPrepared(durableSnapshot.run.id, 'created')
       const assembled = await assembleContext({
+        locale: organizationInstructions.locale,
         projectId: project.id!,
         scope: workspaceScope,
         worldGroupId: chapterWorldGroupId ?? null,
@@ -2162,16 +2128,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         scopedCharacterIds.has(relation.fromCharacterId)
         && scopedCharacterIds.has(relation.toCharacterId)
       ))
-      const chapterTitle = outlineNode?.title || currentChapter.title || '未知章节'
+      const chapterTitle = outlineNode?.title || currentChapter.title || editorUiTextV1(ownedRequestLocale, 'ChapterEditor_5a046d87')
       const budget = new AgentTeamBudgetTracker(useAIConfigStore.getState().agentTeamBudgetProfile)
       const candidate = await runChapterOrganization({
+        instructions: organizationInstructions,
         projectId: project.id!,
         strictModelOutput: true,
         chapterId: currentChapter.id,
         chapterTitle,
         worldGroupId: chapterWorldGroupId ?? null,
         chapterContent: persisted.html,
-        stateContext: selectStateCardContextV1(originalStateCards, persisted.plain, extraStateIds).text,
+        stateContext: selectStateCardContextV1(originalStateCards, persisted.plain, extraStateIds, stateContextPresentationV1(organizationInstructions.locale)).text,
         characters: scopedCharacters,
         knownItemNames: itemEntries.map(entry => entry.itemName),
         existingRelations,
@@ -2181,7 +2148,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         contextSnapshot: organizationContextSnapshot,
         budget,
         call: async messages => {
-          if (!durableSnapshot) throw new Error('整理本章缺少有效的运行记录。')
+          if (!durableSnapshot) throw new EditorUiErrorV1('ChapterEditor_20139ef2')
           const rendered = await recordAgentRunArtifactV1({ scope: workspaceScope, runId: durableSnapshot.run.id, stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, attempt: 1, expectedLastSequence: durableSnapshot.projection.lastSequence, artifactKind: 'rendered-request', content: JSON.stringify({ promptVersion: CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4, messages, requestSettings: organizationRequestSettings }) })
           durableSnapshot = rendered.snapshot
           transport = control && { beforeModelDispatch: () => control.beforeModelDispatch(effectiveConfig, persisted.html) }
@@ -2228,10 +2195,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
               modelDispatchEntered: phase === 'request-dispatched' || phase === 'response-observed' })
           } else {
             await failChapterOrganizationDurableStepV1({ scope, snapshot: durableSnapshot,
-              code: error instanceof Error ? error.message : 'chapter_organization_failed', retryable: true })
+              code: error instanceof Error ? editorFailureTextV1(ownedRequestLocale, error) : 'chapter_organization_failed', retryable: true })
           }
         } catch (traceError) {
-          console.warn('[ChapterOrganization] durable 失败证据写入失败:', traceError)
+          console.warn(editorUiTextV1('en', 'ChapterEditor_003e328f'), traceError)
         }
       }
       if (control) {
@@ -2240,9 +2207,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         throw error
       }
       if (!signal.aborted) {
-        const message = error instanceof Error ? error.message : '整理本章失败'
+        const message = error instanceof Error ? editorFailureTextV1(ownedRequestLocale, error) : editorUiTextV1(ownedRequestLocale, 'ChapterEditor_a2a0ce12')
         setOrganizationError(message)
-        await dialog.alert({ title: '整理本章失败', message })
+        await dialog.alert({ title: editorDialogNoticeV1(editorNoticeV1('ChapterEditor_a2a0ce12'), getLang), message })
       }
       return null
     } finally {
@@ -2263,6 +2230,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   })
 
   const handleApplyChapterOrganization = async (selection: ChapterOrganizationSelection) => {
+    const ownedRequestLocale = getLang()
+
     if (!organizationRun || organizingChapter) return
     setOrganizingChapter(true)
     setOrganizationError('')
@@ -2312,7 +2281,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             updatePostAdoptionSnapshot(verified.snapshot)
           } catch (verificationError) {
             // 其它后处理步骤可能仍在运行；终态验证会在最后一步完成后重试。
-            console.info('[ChapterPostAdoption] 七域采纳后暂不能签发终态回执:', verificationError)
+            console.info(editorUiTextV1('en', 'ChapterEditor_187ec288'), verificationError)
             try {
               updatePostAdoptionSnapshot(await readAgentRunV1(workspaceScope, snapshot.run.id))
             } catch {
@@ -2329,7 +2298,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         }
       }
     } catch (error) {
-      setOrganizationError(error instanceof Error ? error.message : '写入整理结果失败')
+      setOrganizationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_30f9331c'))
       if (postAdoptionSnapshot && durableCandidate && await isChapterOrganizationCurrent(organizationRun.candidate)) {
         try {
           const rejected = await rejectChapterPostAdoptionOrganizationAdoptionV1({
@@ -2340,7 +2309,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           })
           updatePostAdoptionSnapshot(rejected)
         } catch (traceError) {
-          console.warn('[ChapterPostAdoption] 部分采纳失败证据写入失败:', traceError)
+          console.warn(editorUiTextV1('en', 'ChapterEditor_2c3c8fcd'), traceError)
         }
       }
       if (organizationRun) {
@@ -2354,17 +2323,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
                 scope: staleScope,
                 runId: organizationRun.candidate.durable.runId,
                 candidateHash: organizationRun.candidate.durable.candidateHash,
-                reason: '正文已变化；作者确认前的七域交接候选已失效。',
+                reason: editorUiTextV1(ownedRequestLocale, 'ChapterEditor_b22cc340'),
               })
             } else {
               await markChapterOrganizationStaleV1({
                 scope: staleScope,
                 runId: organizationRun.candidate.durable.runId,
-                reason: '正文已变化；作者确认前的整理候选已失效。',
+                reason: editorUiTextV1(ownedRequestLocale, 'ChapterEditor_9174f9f0'),
               })
             }
           } catch (traceError) {
-            console.warn('[ChapterOrganization] stale 证据写入失败:', traceError)
+            console.warn(editorUiTextV1('en', 'ChapterEditor_5ba116f7'), traceError)
           }
         }
       }
@@ -2376,6 +2345,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   // NS-6：改了历史章后，传播 stale（证据失效的确认事实标记为 stale）+ 列出受影响后续章，交作者复核。
   // 只读·只提示·不自动改任何正文；不删事实、不动 locked。
   const handleEditImpact = async () => {
+
+
     if (!currentChapter?.id || !project.id) return
     setAnalyzingImpact(true)
     try {
@@ -2426,18 +2397,18 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       ))
       setImpactPatchTargetId(firstTarget?.recordId ?? null)
       const parts = [
-        `影响图已生成：${graph.nodes.length} 个节点、${graph.edges.length} 条边`,
-        `源自本章事实 ${graph.nodes.filter(node => node.kind === 'fact').length} 条`,
-        demotedFacts > 0 ? `其中 ${demotedFacts} 条证据已失效→标记 stale 待复核` : '证据均仍成立',
-        `建议复核后续 ${graph.downstreamChapterIds.length} 章、${graph.nodes.filter(node => node.kind === 'summary').length} 个摘要节点`,
-        `治理计划 ${remediationPlan.counts.deterministic} 项可确定性重建、${remediationPlan.counts.authorConfirmed} 项须作者确认`,
-        `未来边界保护 ${futurePlan.frontier.protectedOutlineNodeIds.length} 章、允许继续规划 ${futurePlan.frontier.futureOutlineNodeIds.length} 章`,
-        `证据指纹 ${graph.graphHash.slice(0, 12)}`,
+        editorNoticeV1('ChapterEditor_eb60a849', { p0: String(graph.nodes.length), p1: String(graph.edges.length) }),
+        editorNoticeV1('ChapterEditor_83fb6c1d', { p0: String(graph.nodes.filter(node => node.kind === 'fact').length) }),
+        demotedFacts > 0 ? editorNoticeV1('ChapterEditor_429fb545', { p0: String(demotedFacts) }) : editorNoticeV1('ChapterEditor_0172cdf5'),
+        editorNoticeV1('ChapterEditor_2ed06db7', { p0: String(graph.downstreamChapterIds.length), p1: String(graph.nodes.filter(node => node.kind === 'summary').length) }),
+        editorNoticeV1('ChapterEditor_47d5ffb4', { p0: String(remediationPlan.counts.deterministic), p1: String(remediationPlan.counts.authorConfirmed) }),
+        editorNoticeV1('ChapterEditor_9d915b6f', { p0: String(futurePlan.frontier.protectedOutlineNodeIds.length), p1: String(futurePlan.frontier.futureOutlineNodeIds.length) }),
+        editorNoticeV1('ChapterEditor_8e0b363c', { p0: String(graph.graphHash.slice(0, 12)) }),
       ]
-      setImpactInfo(parts.join('；'))
+      setImpactInfo(editorJoinNoticeV1(parts, '；'))
     } catch (err) {
-      console.error('[EditImpact] 失败:', err)
-      setImpactInfo('影响分析失败，请重试')
+      console.error(editorUiTextV1('en', 'ChapterEditor_f3e0d5a6'), err)
+      setImpactInfo(editorNoticeV1('ChapterEditor_a05eb4a3'))
     } finally {
       setAnalyzingImpact(false)
     }
@@ -2445,9 +2416,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
   const handleDismissImpact = () => {
     if (impactPatchCandidate || impactOutlineRegenerationCandidate || impactStoryTimelineRegenerationCandidate) {
-      if (impactPatchCandidate) setImpactPatchError('请先确认或放弃当前影响修订候选。')
-      if (impactOutlineRegenerationCandidate) setImpactOutlineRegenerationError('请先确认或放弃当前生成式重建候选。')
-      if (impactStoryTimelineRegenerationCandidate) setImpactStoryTimelineRegenerationError('请先确认或放弃当前年表重建候选。')
+      if (impactPatchCandidate) setImpactPatchError(editorNoticeV1('ChapterEditor_9d556502'))
+      if (impactOutlineRegenerationCandidate) setImpactOutlineRegenerationError(editorNoticeV1('ChapterEditor_456930fd'))
+      if (impactStoryTimelineRegenerationCandidate) setImpactStoryTimelineRegenerationError(editorNoticeV1('ChapterEditor_2c39fee1'))
       return
     }
     setImpactInfo(null)
@@ -2481,6 +2452,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleCreateImpactPatch = async () => {
+
+
     if (!currentChapter?.id || !impactPatchTargetId || !impactPatchSummary.trim() || !impactPatchReason.trim()) return
     setImpactPatchBusy(true)
     setImpactPatchError('')
@@ -2499,15 +2472,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         },
       })
       setImpactPatchCandidate(created.candidate)
-      setImpactInfo('影响修订候选已保存；请确认后才会写入后续大纲摘要。')
+      setImpactInfo(editorNoticeV1('ChapterEditor_6bb987c4'))
     } catch (error) {
-      setImpactPatchError(error instanceof Error ? error.message : '影响修订候选创建失败')
+      setImpactPatchError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_6d926f6e'))
     } finally {
       setImpactPatchBusy(false)
     }
   }
 
   const handleGenerateImpactOutlineRegeneration = async () => {
+
+
     const expectedReplan = impactPostCorrectionReplan
     const itemId = impactOutlineRegenerationItemId
     if (!expectedReplan || !itemId || impactOutlineRegenerationCandidate
@@ -2525,15 +2500,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setImpactOutlineRegenerationRecovering(false)
       setImpactOutlineRegenerationReceipt(null)
       await refreshImpactDownstreamSchedule(expectedReplan)
-      setImpactInfo('H57 生成式后续章纲候选已持久化；作者确认前正式摘要保持不变。')
+      setImpactInfo(editorNoticeV1('ChapterEditor_5bcede14'))
     } catch (error) {
-      setImpactOutlineRegenerationError(error instanceof Error ? error.message : '生成式后续章纲重建失败')
+      setImpactOutlineRegenerationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_ae67f0b5'))
     } finally {
       setImpactOutlineRegenerationBusy(false)
     }
   }
 
   const handleConfirmImpactOutlineRegeneration = async () => {
+
+
     const candidate = impactOutlineRegenerationCandidate
     if (!candidate) return
     setImpactOutlineRegenerationBusy(true)
@@ -2554,15 +2531,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setImpactOutlineRegenerationReceipt(result.receiptHash)
       setImpactOutlineRegenerationItemId(null)
       await refreshImpactDownstreamSchedule()
-      setImpactInfo(`后续章纲摘要已由作者确认写入；终态回执 ${result.receiptHash.slice(0, 12)}。`)
+      setImpactInfo(editorNoticeV1('ChapterEditor_a87ccdab', { p0: String(result.receiptHash.slice(0, 12)) }))
     } catch (error) {
-      setImpactOutlineRegenerationError(error instanceof Error ? error.message : '生成式后续章纲采纳失败')
+      setImpactOutlineRegenerationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_7f76ad58'))
     } finally {
       setImpactOutlineRegenerationBusy(false)
     }
   }
 
   const handleRejectImpactOutlineRegeneration = async () => {
+
+
     const candidate = impactOutlineRegenerationCandidate
     if (!candidate || impactOutlineRegenerationRecovering) return
     setImpactOutlineRegenerationBusy(true)
@@ -2575,15 +2554,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setImpactOutlineRegenerationCandidate(null)
       setImpactOutlineRegenerationRecovering(false)
       await refreshImpactDownstreamSchedule()
-      setImpactInfo('生成式后续章纲候选已放弃，正式摘要未改变。')
+      setImpactInfo(editorNoticeV1('ChapterEditor_569b72f4'))
     } catch (error) {
-      setImpactOutlineRegenerationError(error instanceof Error ? error.message : '生成式后续章纲候选拒绝失败')
+      setImpactOutlineRegenerationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_0161e3b9'))
     } finally {
       setImpactOutlineRegenerationBusy(false)
     }
   }
 
   const handleGenerateImpactStoryTimelineRegeneration = async () => {
+
+
     const expectedReplan = impactPostCorrectionReplan
     const itemId = impactStoryTimelineRegenerationItemId
     if (!expectedReplan || !itemId || impactStoryTimelineRegenerationCandidate
@@ -2601,15 +2582,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setImpactStoryTimelineRegenerationRecovering(false)
       setImpactStoryTimelineRegenerationReceipt(null)
       await refreshImpactDownstreamSchedule(expectedReplan)
-      setImpactInfo('H57 故事年表重建候选已持久化；作者确认前正式事件保持不变。')
+      setImpactInfo(editorNoticeV1('ChapterEditor_2c7e84aa'))
     } catch (error) {
-      setImpactStoryTimelineRegenerationError(error instanceof Error ? error.message : '故事年表重建失败')
+      setImpactStoryTimelineRegenerationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_8a01b036'))
     } finally {
       setImpactStoryTimelineRegenerationBusy(false)
     }
   }
 
   const handleConfirmImpactStoryTimelineRegeneration = async () => {
+
+
     const candidate = impactStoryTimelineRegenerationCandidate
     if (!candidate) return
     setImpactStoryTimelineRegenerationBusy(true)
@@ -2629,15 +2612,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setImpactStoryTimelineRegenerationReceipt(result.receiptHash)
       setImpactStoryTimelineRegenerationItemId(null)
       await refreshImpactDownstreamSchedule()
-      setImpactInfo(`故事年表事件已由作者确认写入；终态回执 ${result.receiptHash.slice(0, 12)}。`)
+      setImpactInfo(editorNoticeV1('ChapterEditor_7f80dbe6', { p0: String(result.receiptHash.slice(0, 12)) }))
     } catch (error) {
-      setImpactStoryTimelineRegenerationError(error instanceof Error ? error.message : '故事年表重建采纳失败')
+      setImpactStoryTimelineRegenerationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_918a0b23'))
     } finally {
       setImpactStoryTimelineRegenerationBusy(false)
     }
   }
 
   const handleRejectImpactStoryTimelineRegeneration = async () => {
+
+
     const candidate = impactStoryTimelineRegenerationCandidate
     if (!candidate || impactStoryTimelineRegenerationRecovering) return
     setImpactStoryTimelineRegenerationBusy(true)
@@ -2650,15 +2635,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setImpactStoryTimelineRegenerationCandidate(null)
       setImpactStoryTimelineRegenerationRecovering(false)
       await refreshImpactDownstreamSchedule()
-      setImpactInfo('故事年表重建候选已放弃，正式事件未改变。')
+      setImpactInfo(editorNoticeV1('ChapterEditor_232734b5'))
     } catch (error) {
-      setImpactStoryTimelineRegenerationError(error instanceof Error ? error.message : '故事年表重建候选拒绝失败')
+      setImpactStoryTimelineRegenerationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_4418c4a5'))
     } finally {
       setImpactStoryTimelineRegenerationBusy(false)
     }
   }
 
   const handleRunImpactRemediation = async () => {
+
+
     const plan = impactRemediationPlan
     if (!plan || !currentChapter?.id || !project.id || plan.counts.deterministic === 0) return
     setImpactRemediationBusy(true)
@@ -2683,16 +2670,18 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setImpactRemediationReceipt(result.receiptHash)
       if (currentPostCorrection) await refreshImpactDownstreamSchedule(currentPostCorrection)
       setImpactInfo(result.reused
-        ? `确定性影响重建已复用终态 Run；回执 ${result.receiptHash.slice(0, 12)}。`
-        : `确定性影响重建已完成；检索块 ${result.output.retrieval.count} 条，摘要层级已重建；回执 ${result.receiptHash.slice(0, 12)}。`)
+        ? editorNoticeV1('ChapterEditor_9ce16b97', { p0: String(result.receiptHash.slice(0, 12)) })
+        : editorNoticeV1('ChapterEditor_2c702b67', { p0: String(result.output.retrieval.count), p1: String(result.receiptHash.slice(0, 12)) }))
     } catch (error) {
-      setImpactRemediationError(error instanceof Error ? error.message : '确定性影响重建失败')
+      setImpactRemediationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_e7b7102d'))
     } finally {
       setImpactRemediationBusy(false)
     }
   }
 
   const handleReplanImpactRemediation = async () => {
+
+
     const previousPlan = impactRemediationPlan
     if (!previousPlan || impactRemediationBusy) return
     setImpactRemediationBusy(true)
@@ -2731,16 +2720,18 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setImpactStoryTimelineRegenerationReceipt(null)
       setImpactStoryTimelineRegenerationError('')
       setImpactInfo(result.changed
-        ? `影响处理计划已刷新；旧计划 ${previousPlan.planHash.slice(0, 12)} 保留为历史证据，新计划 ${result.plan.planHash.slice(0, 12)} 已绑定当前正文。`
-        : `影响处理计划与当前正文一致，无需变更；计划 ${result.plan.planHash.slice(0, 12)}。`)
+        ? editorNoticeV1('ChapterEditor_b3bfd29e', { p0: String(previousPlan.planHash.slice(0, 12)), p1: String(result.plan.planHash.slice(0, 12)) })
+        : editorNoticeV1('ChapterEditor_37d1cdde', { p0: String(result.plan.planHash.slice(0, 12)) }))
     } catch (error) {
-      setImpactRemediationError(error instanceof Error ? error.message : '影响处理计划刷新失败')
+      setImpactRemediationError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_55bc540d'))
     } finally {
       setImpactRemediationBusy(false)
     }
   }
 
   const handleExecuteImpactReview = async () => {
+
+
     const plan = impactRemediationPlan
     const itemId = impactReviewItemId
     if (!plan || !itemId || !currentChapter?.id || !project.id || impactReviewNote.trim().length < 2) return
@@ -2767,10 +2758,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         await refreshImpactDownstreamSchedule(impactPostCorrectionReplan)
       }
       setImpactInfo(result.reused
-        ? `作者复核记录已复用；正式数据未改变。回执 ${result.receiptHash.slice(0, 12)}。`
-        : `作者复核已记录；正式数据未改变。回执 ${result.receiptHash.slice(0, 12)}。`)
+        ? editorNoticeV1('ChapterEditor_208ca20f', { p0: String(result.receiptHash.slice(0, 12)) })
+        : editorNoticeV1('ChapterEditor_bf581a10', { p0: String(result.receiptHash.slice(0, 12)) }))
     } catch (error) {
-      setImpactReviewError(error instanceof Error ? error.message : '作者复核记录失败')
+      setImpactReviewError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_8d494652'))
     } finally {
       setImpactReviewBusy(false)
     }
@@ -2791,7 +2782,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (!plan || !itemId || !currentChapter?.id || !project.id) return
     const record = impactReviewRecords.find(candidate => candidate.output.itemId === itemId)
     if (record?.output.decision !== 'needs-manual-action') {
-      setImpactReviewError('只有已记录为“需人工处理”的影响项可以打开人工入口。')
+      setImpactReviewError(editorNoticeV1('ChapterEditor_495d2fdc'))
       return
     }
     try {
@@ -2805,11 +2796,13 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       })
       navigate(buildImpactHandoffUrlV2(project.id, handoff))
     } catch (error) {
-      setImpactReviewError(error instanceof Error ? error.message : '人工入口交接失败')
+      setImpactReviewError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_31427cd9'))
     }
   }
 
   const handleConfirmImpactPatch = async () => {
+
+
     const candidate = impactPatchCandidate
     if (!candidate) return
     setImpactPatchBusy(true)
@@ -2828,15 +2821,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setImpactPatchTargetId(null)
       setImpactPatchSummary('')
       setImpactPatchReason('')
-      setImpactInfo(`影响修订已写入大纲摘要；终态回执 ${result.receiptHash.slice(0, 12)}。`)
+      setImpactInfo(editorNoticeV1('ChapterEditor_66a9ff7d', { p0: String(result.receiptHash.slice(0, 12)) }))
     } catch (error) {
-      setImpactPatchError(error instanceof Error ? error.message : '影响修订写回失败')
+      setImpactPatchError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_a0f2ced7'))
     } finally {
       setImpactPatchBusy(false)
     }
   }
 
   const handleRejectImpactPatch = async () => {
+
+
     const candidate = impactPatchCandidate
     if (!candidate) return
     setImpactPatchBusy(true)
@@ -2847,23 +2842,25 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setImpactPatchCandidate(null)
       setImpactPatchSummary('')
       setImpactPatchReason('')
-      setImpactInfo('影响修订候选已放弃，正式大纲未改变。')
+      setImpactInfo(editorNoticeV1('ChapterEditor_b1b84104'))
     } catch (error) {
-      setImpactPatchError(error instanceof Error ? error.message : '影响修订拒绝失败')
+      setImpactPatchError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_3eec7411'))
     } finally {
       setImpactPatchBusy(false)
     }
   }
 
   const handleAcceptDiffs = async (accepted: StateDiffItem[]) => {
+
+
     let succeeded = false
     try {
       const pendingCandidate = transitionCandidateRef.current
       if (pendingCandidate && !await isChapterTransitionCandidateCurrentV1(pendingCandidate)) {
-        throw new Error('章节正文已变化，这批状态候选已过期；请重新生成。')
+        throw new EditorUiErrorV1('ChapterEditor_040e61b1')
       }
       await applyDiffs(project.id!, accepted, currentChapter?.id)
-      console.log(`[StateExtract] ${accepted.length} 条变更已写入状态表`)
+      console.log(editorUiTextV1('en', 'ChapterEditor_3083ebe9', { p0: String(accepted.length) }))
       const candidate = transitionCandidateRef.current
       if (candidate && candidate.chapterId === currentChapter?.id && transitionRunId != null) {
         const scope = await resolveScopeLike(project.id!)
@@ -2878,15 +2875,15 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           await verifyChapterTransitionRunV1({ scope, runId: transitionRunId })
         } catch (verificationError) {
           // Memory may still be running; the later post-step completion retries verification.
-          console.info('[ChapterTransition] 状态采纳后暂不能签发终态回执:', verificationError)
+          console.info(editorUiTextV1('en', 'ChapterEditor_f3d28a44'), verificationError)
         }
         setTransitionCandidate(null)
         transitionCandidateRef.current = null
       }
       succeeded = true
     } catch (err) {
-      console.error('[StateExtract] 写入状态表失败:', err)
-      setTransitionError(err instanceof Error ? err.message : '状态候选写入失败')
+      console.error(editorUiTextV1('en', 'ChapterEditor_992e2ccb'), err)
+      setTransitionError(err instanceof Error ? editorFailureNoticeV1(err) : editorNoticeV1('ChapterEditor_d46d2724'))
     }
     if (succeeded) setPendingDiffs(null)
     stateAI.reset()
@@ -2894,32 +2891,35 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
   // ── NS-1: 单次生成 summary + continuity handoff ──
   const handleChapterMemory = async (task: {
+    instructionLocale?: import('../../i18n/catalog').LangCode
     chapterId: number
     chapterTitle: string
     chapterContent: string
   }): Promise<'written' | 'stale' | 'parse-error' | 'failed'> => {
+    const instructionLocale = task.instructionLocale ?? getLang()
     setAutoProcessing('memory')
     try {
-      console.log('[ChapterMemory] 开始统一抽取:', task.chapterTitle)
+      console.log(editorUiTextV1('en', 'ChapterEditor_8c4676a5'), task.chapterTitle)
       const result = await runChapterMemoryTask({
         projectId: project.id!,
         ...task,
-        call: messages => executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig, {
+        instructionLocale,
+        call: (messages, beforeModelDispatch) => executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig, {
           category: 'chapter.memory',
           projectId: project.id!,
-        }, undefined, undefined, { responseFormat: 'json_object' }),
+        }, undefined, beforeModelDispatch ? { beforeModelDispatch } : undefined, { responseFormat: 'json_object' }),
       })
       if (result.status === 'written') {
         await refreshChapter(task.chapterId)
-        console.log('[ChapterMemory] summary + handoff 已原子写回')
+        console.log(editorUiTextV1('en', 'ChapterEditor_264a7bd2'))
       } else if (result.status === 'stale') {
-        console.warn('[ChapterMemory] 正文已变化，旧任务结果已丢弃')
+        console.warn(editorUiTextV1('en', 'ChapterEditor_6e771203'))
       } else {
-        console.error('[ChapterMemory] 结构化输出解析失败，保留真实 tail 降级')
+        console.error(editorUiTextV1('en', 'ChapterEditor_6797e71e'))
       }
       return result.status
     } catch (err) {
-      console.error('[ChapterMemory] 统一抽取失败，保留真实 tail 降级:', err)
+      console.error(editorUiTextV1('en', 'ChapterEditor_f18b4989'), err)
       return 'failed'
     } finally {
       setAutoProcessing('idle')
@@ -2928,11 +2928,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
   const handleManualMemory = async () => {
     if (!currentChapter?.id || !plainText.trim() || autoProcessing === 'memory') return
+    const instructionLocale = getLang()
     const chapterId = currentChapter.id
-    const chapterTitle = outlineNode?.title || currentChapter.title || '未知章节'
+    const chapterTitle = outlineNode?.title || currentChapter.title || chapterMemoryTextV1(instructionLocale, 'unknownChapter')
     const persisted = await persistCurrentEditorContent()
     if (!persisted) return
-    await handleChapterMemory({ chapterId, chapterTitle, chapterContent: persisted.html })
+    await handleChapterMemory({ instructionLocale, chapterId, chapterTitle, chapterContent: persisted.html })
   }
 
   const handleSaveReconciliation = async (actions: ReconciliationActionMap) => {
@@ -2940,7 +2941,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     const owner = useOutlineStore.getState().loadedScope
     if (!chapter?.id || !chapter.planReconciliation || !outlineNode?.id || !owner
       || owner.projectId !== chapter.projectId || !('workId' in chapter) || chapter.workId !== owner.workId) {
-      throw new Error('原章节或章纲归属已变化，对账未保存。')
+      throw new EditorUiErrorV1('ChapterEditor_d7cfce06')
     }
     const scope = { ...owner }
     const saved = await saveChapterPlanReconciliationReview({
@@ -2955,9 +2956,11 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleForeshadowReconciliation = async (item: { section: string; index: number; text: string }) => {
+    const ownedRequestLocale = getLang()
+
     try {
       const foreshadowStore = useForeshadowStore.getState()
-      await foreshadowStore.addForeshadow(chapterReconciliationForeshadowDraftV1(project.id!, currentChapter?.id ?? null, item))
+      await foreshadowStore.addForeshadow(chapterReconciliationForeshadowDraftV1(project.id!, currentChapter?.id ?? null, item, ownedRequestLocale))
 
       console.log('[Reconciliation] Added foreshadow:', item.text)
     } catch (err) {
@@ -3014,6 +3017,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleAuthorizePostAdoption = async () => {
+    const ownedRequestLocale = getLang()
+
     if (!currentChapter?.id || postAdoptionRunId == null || organizingChapter) return
     try {
       const scope = await resolveScopeLike(project.id!)
@@ -3022,17 +3027,19 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       updatePostAdoptionSnapshot(snapshot)
       await handleAutoPostGenerate({
         chapterId: currentChapter.id,
-        chapterTitle: outlineNode?.title || currentChapter.title || '未知章节',
+        chapterTitle: outlineNode?.title || currentChapter.title || editorUiTextV1(ownedRequestLocale, 'ChapterEditor_5a046d87'),
         chapterContent: currentChapter.content ?? content,
         chapterPlainText: htmlToPlainText(currentChapter.content ?? content),
         resumeRunId: snapshot.run.id,
       })
     } catch (error) {
-      setTransitionError(error instanceof Error ? error.message : '章后建议授权失败')
+      setTransitionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_8c785577'))
     }
   }
 
   const handleRejectPostAdoption = async () => {
+
+
     if (postAdoptionRunId == null) return
     try {
       const scope = await resolveScopeLike(project.id!)
@@ -3043,26 +3050,28 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       updatePostAdoptionSnapshot(snapshot)
       setTransitionError('')
     } catch (error) {
-      setTransitionError(error instanceof Error ? error.message : '章后建议拒绝失败')
+      setTransitionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_4253636d'))
     }
   }
 
   const persistPostAdoptionSettings = async (settings: ResolvedPostAdoptionSettingsV1, expected: ResolvedPostAdoptionSettingsV1) => {
+
+
     try {
       const scope = editorWorkspaceScope
       if (!scope || scope.projectId !== project.id || scope.worldId !== project.activeWorldId || scope.workId !== project.activeWorkId) {
-        throw new Error('当前作品已变化，请重新打开章后策略。')
+        throw new ProjectCopyError('/source_8bfbfd2489aecc1e181b9ce1', '当前作品已变化，请重新打开章后策略。')
       }
       await updateWorkPostAdoptionSettingsV1({ scope, settings, expected })
       setTransitionError('')
     } catch (error) {
-      setTransitionError(error instanceof Error ? error.message : '章后策略保存失败')
+      setTransitionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_90a3ece7'))
     }
   }
 
   const handleResumePostAdoption = () => {
     if (!currentChapter?.id || postAdoptionRunId == null || organizingChapter) return
-    const chapterTitle = outlineNode?.title || currentChapter.title || '未知章节'
+    const chapterTitle = outlineNode?.title || currentChapter.title || editorUiTextV1(getLang(), 'ChapterEditor_5a046d87')
     void handleAutoPostGenerate({
       chapterId: currentChapter.id,
       chapterTitle,
@@ -3070,11 +3079,13 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       chapterPlainText: htmlToPlainText(currentChapter.content ?? content),
       resumeRunId: postAdoptionRunId,
     }).catch(error => {
-      setTransitionError(error instanceof Error ? error.message : '章节后处理恢复失败')
+      setTransitionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_15cce537'))
     })
   }
 
   const handleKeepSeparatedProse = async () => {
+
+
     const candidate = proseCandidate
     const output = ai.output
     const frame = observeSeparatedProseFrameV1(output)
@@ -3082,17 +3093,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     try {
       await handleSaveProseCandidateDraft(output.slice(frame.afterSeparator).trim())
     } catch (error) {
-      if (editorChapterIdRef.current === candidate.chapterId && proseCandidateRef.current?.durable.runId === candidate.durable.runId) setProseGenerationError(error instanceof Error ? error.message : '原正文用量证据无法读取，候选仍已保留。')
+      if (editorChapterIdRef.current === candidate.chapterId && proseCandidateRef.current?.durable.runId === candidate.durable.runId) setProseGenerationError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_6bd05242')) })
     }
   }
 
   const handleSaveProseCandidateDraft = async (text: string) => {
     const candidate = proseCandidate
-    if (!candidate || candidate.semanticReview) throw new Error('当前结果不能保存为正文候选，请重新打开对应章节。')
+    if (!candidate || candidate.semanticReview) throw new EditorUiErrorV1('ChapterEditor_c111be8c')
     const expectedChapterId = candidate.chapterId
     const scope = await resolveScopeLike(project.id!)
     const tokenUsage = await readProseGenerationObservedUsageV1({ scope, runId: candidate.durable.runId, attempt: candidate.durable.attempt })
-    if (editorChapterIdRef.current !== expectedChapterId || proseCandidateRef.current?.durable.runId !== candidate.durable.runId) throw new Error('章节已切换，原候选与用量仍保留在原运行。')
+    if (editorChapterIdRef.current !== expectedChapterId || proseCandidateRef.current?.durable.runId !== candidate.durable.runId) throw new EditorUiErrorV1('ChapterEditor_b06a91b1')
     const revised = await reviseProseGenerationCandidateV1({ scope, candidate, outputText: text })
     if (editorChapterIdRef.current !== expectedChapterId || proseCandidateRef.current?.durable.runId !== candidate.durable.runId) return
     setProseCandidate(revised)
@@ -3101,23 +3112,25 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleAcceptAI = async (text: string) => {
+    const ownedRequestLocale = getLang()
+
     if (ai.operation === 'revise-full') {
-      await dialog.alert({ title: '旧修订预览只读', message: '请从质量审校重新选择问题与可改范围。旧报告输出不能直接写回当前章节。' })
+      await dialog.alert({ title: editorDialogNoticeV1(editorNoticeV1('ChapterEditor_96a0852f'), getLang), message: editorDialogNoticeV1(editorNoticeV1('ChapterEditor_5696e8cb'), getLang) })
       return
     }
     const proseSession = markdownCmActive ? markdownSessionRef.current : null
     const generatedOperation = ai.operation === 'generate' || ai.operation === 'continue'
     if (!currentChapter?.id || (!editorRef.current && !(proseSession && generatedOperation))) return
     const acceptedChapterId = currentChapter.id
-    const acceptedChapterTitle = outlineNode?.title || currentChapter.title || '未知章节'
+    const acceptedChapterTitle = outlineNode?.title || currentChapter.title || editorUiTextV1(ownedRequestLocale, 'ChapterEditor_5a046d87')
     const aiAction = ai.operation
     if (
       (aiAction === 'polish' || aiAction === 'expand' || aiAction === 'deai')
       && !editorRef.current?.getSelectedText()
     ) {
       await dialog.alert({
-        title: '请重新选中原文',
-        message: '切换页面后原选区无法安全恢复。请在正文中重新选中要替换的文字，再点击“采纳”。生成结果会继续保留。',
+        title: editorDialogNoticeV1(editorNoticeV1('ChapterEditor_79b84e85'), getLang),
+        message: editorDialogNoticeV1(editorNoticeV1('ChapterEditor_180d2ad2'), getLang),
       })
       return
     }
@@ -3180,7 +3193,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             artifactHash: durableCandidate.expectedContentHash,
           },
         }).catch(error => {
-          setTransitionError(error instanceof Error ? error.message : '章节后处理启动失败')
+          setTransitionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_180f6f12'))
         })
       } catch (error) {
         if (aiAction === 'continue' && !proseSession) {
@@ -3188,15 +3201,15 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           setContent(beforeHtml)
           setPlainText(editorRef.current!.getPlainText())
         }
-        setTransitionError(error instanceof Error ? error.message : '正文候选采纳失败')
+        setTransitionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_03621073'))
       }
       return
     }
     if (shouldAutoProcess) {
       await dialog.alert({
-        title: '正文候选不可采纳',
-        message: proseGenerationError
-          || '本次输出没有通过 durable 候选与信息边界校验。请关闭后重试，作者原稿未被修改。',
+        title: editorDialogNoticeV1(editorNoticeV1('ChapterEditor_f80e784a'), getLang),
+        message: editorDialogNoticeV1(proseGenerationError
+          || editorNoticeV1('ChapterEditor_f4265210'), getLang),
       })
       return
     }
@@ -3217,6 +3230,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleDismissAI = async () => {
+
+
     const candidate = proseCandidateRef.current
     if (candidate) {
       try {
@@ -3230,7 +3245,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         proseSnapshotRef.current = snapshot
       } catch (error) {
         if (proseCandidateRef.current === candidate) {
-          setProseGenerationError(`未能保存拒绝决定，候选已保留，请重试。${error instanceof Error ? ` ${error.message}` : ''}`)
+          setProseGenerationError({ cause: new EditorUiNoticeErrorV1(editorNoticeV1('ChapterEditor_4a97523e', { p0: error instanceof Error ? ` ${editorFailureNoticeV1(error)}` : '' })) })
         }
         return
       }
@@ -3247,27 +3262,26 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       const node = nodes.find(n => n.id === outlineNodeId)
       return (
         <div className="max-w-4xl flex flex-col items-center justify-center h-64 gap-3">
-          <p className="text-text-muted text-sm">章节「{node?.title}」还没有正文</p>
+          <p className="text-text-muted text-sm">{editorUiTextV1(getLang(), 'ChapterEditor_8151dea7')}{node?.title}{editorUiTextV1(getLang(), 'ChapterEditor_b58642cc')}</p>
           <button onClick={handleCreateFromOutline}
             className="px-4 py-2 bg-accent text-white text-sm rounded-md hover:bg-accent-hover transition-colors">
-            创建章节并开始写作
-          </button>
+            {editorUiTextV1(getLang(), 'ChapterEditor_2a8b8862')}</button>
         </div>
       )
     }
     return (
       <div className="max-w-4xl">
-        <h2 className="text-xl font-bold text-text-primary mb-4">✍️ 写作</h2>
+        <h2 className="text-xl font-bold text-text-primary mb-4">{editorUiTextV1(getLang(), 'ChapterEditor_394cd57d')}</h2>
         <div className="space-y-1">
           {chapters.map(ch => (
             <button key={ch.id} onClick={() => selectChapter(ch.id!)}
               className="w-full text-left px-3 py-2 rounded-md text-sm bg-bg-surface hover:bg-bg-hover text-text-secondary transition-colors">
               <span className="text-text-primary">{ch.title}</span>
-              <span className="ml-2 text-text-muted text-xs">{ch.wordCount} 字</span>
+              <span className="ml-2 text-text-muted text-xs">{ch.wordCount} {editorUiTextV1(getLang(), 'ChapterEditor_c55038b2')}</span>
             </button>
           ))}
           {chapters.length === 0 && (
-            <p className="text-text-muted text-sm text-center py-12">请先在「大纲」中创建章节，然后点击写作图标进入编辑</p>
+            <p className="text-text-muted text-sm text-center py-12">{editorUiTextV1(getLang(), 'ChapterEditor_0c29a7ae')}</p>
           )}
         </div>
       </div>
@@ -3279,7 +3293,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       {/* 窄屏工具栏随正文滚动，避免高度超过可视区时遮住候选操作；桌面仍固定。 */}
       <div className="border-b border-border bg-bg-base md:sticky md:top-0 md:z-20">
         <ChapterEditorHeader
-          title={chapterDisplay?.title ?? currentChapter.title}
+          title={activeWork?.novelProfile === 'short' && outlineNode ? shortNovelDefaultTitleV1(getLang(), activeWork, outlineNode, chapterDisplay?.ordinal ?? outlineNode.order + 1, Boolean(plainText.trim())) : chapterDisplay?.title ?? currentChapter.title}
           wordCount={wordCount}
           status={currentChapter.status}
           showContext={showContext}
@@ -3295,15 +3309,16 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         />
 
       {stateCardIssue && <div data-testid="state-card-data-warning" role="alert" className="m-3 rounded-lg border border-warning/50 bg-bg-surface p-3 text-sm">
-        <p>{stateCardIssue} 正文仍可手工编辑和保存。</p>
+        <p>{previewText('stateWarning', { detail: stateCardIssue })}</p>
         <button type="button" className="mt-2 text-accent" onClick={() => {
           void (async () => {
             await flushPendingEditsV1()
             const saved = await persistCurrentEditorContent()
-            if (!saved) throw new Error('正文尚未保存，请保存后再切换。')
+            if (!saved) throw new ContextPreviewError('errorSaveBeforeLeave')
             navigate(`/workspace/${project.id}?module=state-table`)
-          })().catch(error => setManualSaveError(error instanceof Error ? error.message : '切换前未保存，已保留当前正文。'))
-        }}>修复状态字段</button>
+          })().catch(cause => setManualSaveError({ cause: cause instanceof ContextPreviewError ? cause : new ContextPreviewError('errorSaveAndLeaveFailed', undefined, cause) }))
+        }}>{previewText('repairState')}</button>
+        {typeof manualSaveFailure !== 'string' && contextPreviewOriginalDiagnostic(manualSaveFailure.cause) && <details><summary>{translate(lang, 'startup.diagnostics')}</summary><pre className="whitespace-pre-wrap break-words" data-i18n-origin="original-diagnostic">{contextPreviewOriginalDiagnostic(manualSaveFailure.cause)}</pre></details>}
       </div>}
 
       {showContext && (
@@ -3324,12 +3339,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
       {compareSourceHtml == null && currentChapter?.id && <div className="rounded-lg border border-border bg-bg-surface p-3">
         <AuthorLengthControl value={authorLength} onChange={setAuthorLength} disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)}
-          basis={activeLengthPlan?.basis ?? 'final-text'} plan={activeLengthPlan} />
-        <p className="mt-1 text-xs text-text-muted">生成统计本次完整正文。续写只统计新增片段。字数偏差不影响完整稿采纳。</p>
+          basis={activeLengthPlan?.basis ?? 'final-text'} plan={activeLengthPlan} chapterCounting />
+        <p className="mt-1 text-xs text-text-muted">{editorUiTextV1(lang, 'editorLengthAdoptionNotice')}</p>
         <label className="mt-2 flex items-center gap-2 text-xs text-text-secondary">
           <input type="checkbox" checked={autoReviseLength} onChange={event => setAutoReviseLength(event.target.checked)}
             disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)} />
-          本次允许自动调整篇幅或续接截断内容（最多追加 {PROSE_MAX_EXTRA_CALLS_V2} 次请求，可能额外计费）
+          {editorUiTextV1(lang, 'editorAllowLengthRevision', { p0: PROSE_MAX_EXTRA_CALLS_V2 })}
         </label>
       </div>}
       {/* AI 工具栏 */}
@@ -3422,20 +3437,20 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           onToggleOutlinePreview={() => {
             if (!showOutlinePreview) { setShowOutlinePreview(true); return }
             void flushPendingEditsV1().then(() => setShowOutlinePreview(false))
-              .catch(cause => setManualSaveError(cause instanceof Error ? cause.message : '章节摘要尚未保存，输入已保留。'))
+              .catch(cause => setManualSaveError({ cause: new EditorUiNoticeErrorV1(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('ChapterEditor_11711280')) }))
           }}
           onToggleReviewPanel={() => setShowReviewPanel(!showReviewPanel)}
           onToggleNotePanel={() => {
             if (!showNotePanel) { setShowNotePanel(true); return }
             void flushPendingEditsV1().then(() => setShowNotePanel(false))
-              .catch(cause => setManualSaveError(cause instanceof Error ? cause.message : '便签尚未保存，输入已保留。'))
+              .catch(cause => setManualSaveError({ cause: new EditorUiNoticeErrorV1(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('ChapterEditor_8c3f1208')) }))
           }}
           onToggleSettingsLookup={() => setShowSettingsLookup(!showSettingsLookup)}
           onCustomInstructionChange={setCustomInstruction}
           onPerspectiveCharacterChange={characterId => {
             if (currentChapter.id) void updateChapter(currentChapter.id, {
               perspectiveCharacterId: characterId,
-            }).catch(error => { if (editorChapterIdRef.current === currentChapter.id) setManualSaveError(error instanceof Error ? error.message : String(error)) })
+            }).catch(error => { if (editorChapterIdRef.current === currentChapter.id) setManualSaveError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorFailureNoticeV1(error)) }) })
           }}
         />
       )}
@@ -3447,9 +3462,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           <div className="flex items-start gap-3">
             <span className="mt-1 text-accent">☰</span>
             <div>
-              <p className="text-xs font-semibold text-text-secondary">本章目标 · {outlineNode.title}</p>
+              <p className="text-xs font-semibold text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_b69e95e9')}{outlineNode.title}</p>
               <p className="mt-1 text-sm leading-7 text-text-secondary">
-                {outlineNode.summary || '暂无章纲摘要。'}
+                {(activeWork?.novelProfile === 'short' ? shortNovelCardForLocaleV1(getLang(), outlineNode.summary) : outlineNode.summary) || editorUiTextV1(getLang(), 'ChapterEditor_3c1d2932')}
               </p>
             </div>
           </div>
@@ -3587,8 +3602,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       {/* Phase 21.3: 上下文预算条 */}
       <details className="mb-2 rounded-lg border border-border bg-bg-surface/60 px-3 py-2 text-xs">
         <summary className="cursor-pointer text-text-secondary hover:text-text-primary">
-          AI 生成高级选项
-          {transparentMode && <span className="ml-2 text-accent">透明模式已开启</span>}
+          {editorUiTextV1(getLang(), 'ChapterEditor_238382a0')}{transparentMode && <span className="ml-2 text-accent">{editorUiTextV1(getLang(), 'ChapterEditor_7a2eae00')}</span>}
         </summary>
         <label className="mt-2 flex cursor-pointer items-start gap-2 border-t border-border pt-2">
           <input
@@ -3601,10 +3615,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             className="mt-0.5 accent-accent"
           />
           <span>
-            <span className="font-medium text-text-secondary">发送前预览最终提示词</span>
+            <span className="font-medium text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_8db06dc7')}</span>
             <span className="ml-2 text-[10px] text-text-muted">
-              默认关闭；开启后可临时编辑拼接后的真实消息，不写回模板或作品资料。
-            </span>
+              {editorUiTextV1(getLang(), 'ChapterEditor_1aef2d76')}</span>
           </span>
         </label>
       </details>
@@ -3614,7 +3627,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           <PromptPreviewGate
             messages={pendingGeneration.prepared.messages}
             contextEvidence={pendingGeneration.assembled}
-            backLabel="取消本次预览"
+            backAction="cancel"
             onBack={() => setPendingGeneration(null)}
             onConfirm={messages => {
               const pending = pendingGeneration
@@ -3630,6 +3643,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
                 pending.contentRevision,
                 pending.generationOverrides,
                 pending.lengthPlan,
+                pending.instructionLanguage,
               )
             }}
           />
@@ -3637,29 +3651,29 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       )}
 
       {proseTaskProgress && <div role="status" className="mb-3 rounded border border-border p-3 text-xs">
-        正文任务 #{proseTaskProgress.runId}：{proseTaskProgress.status === 'verify-failed' ? '原运行证据需核对，没有重新请求。' : <>已保存 {proseTaskProgress.rounds} 轮稿，当前计入 {proseTaskProgress.words} 字。</>}
-        {proseTaskBusy ? <button type="button" className="ml-2 text-accent" onClick={stopCurrentProseTask}>停止并保留原稿</button>
+        {editorUiTextV1(getLang(), 'ChapterEditor_5931a823')}{proseTaskProgress.runId}：{proseTaskProgress.status === 'verify-failed' ? editorUiTextV1(getLang(), 'ChapterEditor_8f0c121a') : <>{editorUiTextV1(getLang(), 'ChapterEditor_1bd91a7d')}{proseTaskProgress.rounds} {editorUiTextV1(getLang(), 'ChapterEditor_4a2d4117')}{proseTaskProgress.words} {editorUiTextV1(getLang(), 'ChapterEditor_e77d83df')}</>}
+        {proseTaskBusy ? <button type="button" className="ml-2 text-accent" onClick={stopCurrentProseTask}>{editorUiTextV1(getLang(), 'ChapterEditor_7c2fc9c0')}</button>
           : !proseCandidate && !proseTaskRecord && <>
-            <button type="button" className="ml-2 text-accent" onClick={() => { void resumeStoredProseTask() }}>核对并恢复原任务</button>
-            <button type="button" className="ml-2 text-text-secondary" onClick={() => { void endStoredProseTask() }}>结束原任务并保留记录</button>
+            <button type="button" className="ml-2 text-accent" onClick={() => { void resumeStoredProseTask() }}>{editorUiTextV1(getLang(), 'ChapterEditor_e08925f2')}</button>
+            <button type="button" className="ml-2 text-text-secondary" onClick={() => { void endStoredProseTask() }}>{editorUiTextV1(getLang(), 'ChapterEditor_e288836b')}</button>
           </>}
       </div>}
       {proseTaskRecord && <div role="status" className="mb-3 rounded border border-warning/30 bg-warning/5 p-3 text-xs">
-        <p>以下只读原答不是可采纳候选：{proseTaskRecord.reason}</p>
+        <p>{editorUiTextV1(getLang(), 'ChapterEditor_40bceef6')}{proseTaskRecord.reason}</p>
         {!['completed', 'cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state)
-          && <button type="button" className="mt-2 text-accent" onClick={() => { void endStoredProseTask() }}>结束未完成任务并保留原答</button>}
+          && <button type="button" className="mt-2 text-accent" onClick={() => { void endStoredProseTask() }}>{editorUiTextV1(getLang(), 'ChapterEditor_dd4e36c2')}</button>}
       </div>}
       {proseGenerationError && (
         <div className="mb-3 rounded-lg border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
-          正文候选处理未完成：{proseGenerationError}
+          {previewText('candidateUnfinished', { detail: proseGenerationError })}
         </div>
       )}
 
       {proseCandidate && (
         <div data-testid="prose-explicit-review-notice" className="mb-3 border-l-2 border-l-accent bg-accent/5 px-3 py-2 text-xs text-text-secondary">
           {proseCandidate.taskLengthV2
-            ? '正文按本次篇幅要求生成，原答保留。请核对内容和事实后再采纳。'
-            : '本次正文只调用模型生成一次，没有自动追加语义评审或整章重写。需要深度评审时，再从原评审入口明确发起。'}
+            ? editorUiTextV1(lang, 'editorLengthReview')
+            : editorUiTextV1(getLang(), 'ChapterEditor_0eaa628c')}
         </div>
       )}
 
@@ -3667,17 +3681,19 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         <div className="mb-3">
           {!ai.isStreaming && proseCandidate && (ai.operation === 'generate' || ai.operation === 'continue') && observeSeparatedProseFrameV1(ai.output) && <div role="alert" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs text-text-secondary">
             <p>{observeSeparatedProseFrameV1(ai.output)!.message}</p>
-            <button type="button" className="mt-2 rounded border border-border px-2 py-1" onClick={() => { void handleKeepSeparatedProse() }}>保留分隔后的正文供核对</button>
+            <button type="button" className="mt-2 rounded border border-border px-2 py-1" onClick={() => { void handleKeepSeparatedProse() }}>{editorUiTextV1(getLang(), 'ChapterEditor_e7d553c0')}</button>
           </div>}
           {proseCandidate?.taskLengthV2 && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs">
-            {describeTaskLengthPlanV1(proseCandidate.taskLengthV2.lengthPlan)}
-            实测计入 {proseCandidate.taskLengthV2.observation.measuredWords} 字。{proseCandidate.taskLengthV2.reason}
+            {describeProseLengthPlan(lang, proseCandidate.taskLengthV2.lengthPlan)}{' '}
+            {editorUiTextV1(lang, 'editorMeasuredCount', { p0: String(proseCandidate.taskLengthV2.observation.measuredWords) })}{' '}
+            {proseCandidate.taskLengthV2.reason}
             {proseCandidate.taskLengthV2.disposition === 'length-advisory' && <>
-              {proseCandidate.taskLengthV2.observation.status === 'short' ? '比要求少' : '比要求多'}
-              {proseCandidate.taskLengthV2.observation.distance} 字。可直接采纳、编辑后采纳，或采纳后继续写。重试会重新调用模型。
+              {' '}{editorUiTextV1(lang, proseCandidate.taskLengthV2.observation.status === 'short' ? 'editorLengthShort' : 'editorLengthLong',
+                { p0: String(proseCandidate.taskLengthV2.observation.distance) })}{' '}
+              {editorUiTextV1(lang, 'editorLengthChoices')}
             </>}
           </p>}
-          {proseCandidate?.lengthObservation?.message && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs text-text-secondary">生成时：{proseCandidate.lengthObservation.message}</p>}
+          {proseCandidate?.lengthObservation?.message && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_d81107fd')}{proseCandidate.lengthObservation.message}</p>}
           <AIStreamOutput key={proseCandidate?.durable.runId ?? 'active-prose-output'} output={ai.output} isStreaming={ai.isStreaming} error={ai.error} tokenUsage={ai.tokenUsage}
             editable={!!proseCandidate && !proseCandidate.semanticReview}
             onSaveDraft={proseCandidate && !proseCandidate.semanticReview ? handleSaveProseCandidateDraft : undefined}
@@ -3710,8 +3726,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         <div className="mb-3 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
           <div className="flex items-center gap-2 text-sm text-emerald-400">
             <ClipboardList className="w-3.5 h-3.5 animate-pulse" />
-            {autoProcessing === 'extracting' && '正在自动提取状态变更...'}
-            {autoProcessing === 'memory' && '正在生成章节记忆与计划对账...'}
+            {autoProcessing === 'extracting' && editorUiTextV1(getLang(), 'ChapterEditor_d3762e5c')}
+            {autoProcessing === 'memory' && editorUiTextV1(getLang(), 'ChapterEditor_61b8b338')}
           </div>
         </div>
       )}
@@ -3720,52 +3736,48 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           ? 'bg-amber-500/10 border-amber-500/20 text-amber-300'
           : 'bg-sky-500/10 border-sky-500/20 text-sky-300'}`}>
           <div>
-            章节后处理 Run #{postAdoptionRunId ?? transitionRunId ?? '—'} · 七域交接、章节记忆、检索与一致性守卫统一记录，可恢复
-          </div>
+            {editorUiTextV1(getLang(), 'ChapterEditor_21f6eb62')}{postAdoptionRunId ?? transitionRunId ?? '—'} {editorUiTextV1(getLang(), 'ChapterEditor_89b15d6f')}</div>
           {postAdoptionInvalidation && (
             <div className="mt-1">
-              本地失效：清理检索块 {postAdoptionInvalidation.deletedChunks}，标记摘要 {postAdoptionInvalidation.staleSummaries}，降级失证事实 {postAdoptionInvalidation.demotedFacts}。
+              {editorUiTextV1(getLang(), 'ChapterEditor_53ffac06')}{postAdoptionInvalidation.deletedChunks}{editorUiTextV1(getLang(), 'ChapterEditor_fe0fe589')}{postAdoptionInvalidation.staleSummaries}{editorUiTextV1(getLang(), 'ChapterEditor_f4f9bfd4')}{postAdoptionInvalidation.demotedFacts}。
             </div>
           )}
           {postAdoptionChainState && (
             <div className="mt-1">
-              全链状态：{postAdoptionChainState === 'downstream-completed'
-                ? '正文与章后交接均已完成'
+              {editorUiTextV1(getLang(), 'ChapterEditor_4682dcd8')}{postAdoptionChainState === 'downstream-completed'
+                ? editorUiTextV1(getLang(), 'ChapterEditor_720be4ce')
                 : postAdoptionChainState === 'downstream-skipped'
-                  ? '正文已完成，作者已跳过本轮章后任务；本地失效标记保留，未调用模型'
+                  ? editorUiTextV1(getLang(), 'ChapterEditor_b3148ccd')
                 : postAdoptionChainState === 'downstream-suggested'
-                  ? '正文已完成，章后任务等待作者启动'
+                  ? editorUiTextV1(getLang(), 'ChapterEditor_546e3ee4')
                 : postAdoptionChainState === 'downstream-awaiting-confirmation'
-                  ? '正文已完成，章后交接等待作者确认'
+                  ? editorUiTextV1(getLang(), 'ChapterEditor_a485cd41')
                   : postAdoptionChainState === 'downstream-failed'
-                    ? '正文已完成，章后交接失败但可恢复'
+                    ? editorUiTextV1(getLang(), 'ChapterEditor_222d055f')
                     : postAdoptionChainState === 'upstream-invalid'
-                      ? '父正文回执或正文产物已失效，需要重新处理'
+                      ? editorUiTextV1(getLang(), 'ChapterEditor_dec893e9')
                       : postAdoptionChainState === 'prose-completed'
-                        ? '正文已完成，章后处理尚未启动'
+                        ? editorUiTextV1(getLang(), 'ChapterEditor_001d7378')
                         : postAdoptionChainState === 'unlinked'
-                          ? '章后处理记录未绑定正文 Run'
-                          : '正文已完成，章后处理正在执行'}
+                          ? editorUiTextV1(getLang(), 'ChapterEditor_904f1d5b')
+                          : editorUiTextV1(getLang(), 'ChapterEditor_4d296e37')}
             </div>
           )}
           {organizationCurrent && organizationRun?.candidate.durable?.runId === postAdoptionRunId
             && transitionSnapshotRef.current?.projection.steps[CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization]?.status === 'awaiting_confirmation' && (
-            <div className="mt-1">七域交接候选待作者确认，确认后才会写入状态、事实、物品、年表、关系、伏笔与故事线。</div>
+            <div className="mt-1">{editorUiTextV1(getLang(), 'ChapterEditor_dc6a17d4')}</div>
           )}
           {transitionCandidate && transitionCandidate.stateDiffs.length > 0 && (
-            <div className="mt-1">状态候选待作者确认：{transitionCandidate.stateDiffs.length} 条</div>
+            <div className="mt-1">{editorUiTextV1(getLang(), 'ChapterEditor_acc4cf11')}{transitionCandidate.stateDiffs.length} {editorUiTextV1(getLang(), 'ChapterEditor_f004f1d8')}</div>
           )}
           {transitionError && <div className="mt-1">{transitionError}</div>}
           {postAdoptionChainState === 'downstream-suggested' && transitionSnapshotRef.current?.contract.automationAuthorization && (
             <div className="mt-2 rounded border border-sky-400/20 bg-sky-950/20 p-2">
               <div>
-                预计 {transitionSnapshotRef.current.contract.automationAuthorization.estimate.modelCalls} 次模型调用；输入约 {transitionSnapshotRef.current.contract.automationAuthorization.estimate.inputTokensMin.toLocaleString()}–{transitionSnapshotRef.current.contract.automationAuthorization.estimate.inputTokensMax.toLocaleString()} tokens；输出约 {transitionSnapshotRef.current.contract.automationAuthorization.estimate.outputTokensMin.toLocaleString()}–{transitionSnapshotRef.current.contract.automationAuthorization.estimate.outputTokensMax.toLocaleString()} tokens。
-              </div>
+                {editorUiTextV1(getLang(), 'ChapterEditor_535c45e2')}{transitionSnapshotRef.current.contract.automationAuthorization.estimate.modelCalls} {editorUiTextV1(getLang(), 'ChapterEditor_337f1c86')}{transitionSnapshotRef.current.contract.automationAuthorization.estimate.inputTokensMin.toLocaleString(getLang())}–{transitionSnapshotRef.current.contract.automationAuthorization.estimate.inputTokensMax.toLocaleString(getLang())} {editorUiTextV1(getLang(), 'ChapterEditor_deb4628e')}{transitionSnapshotRef.current.contract.automationAuthorization.estimate.outputTokensMin.toLocaleString(getLang())}–{transitionSnapshotRef.current.contract.automationAuthorization.estimate.outputTokensMax.toLocaleString(getLang())} {editorUiTextV1(getLang(), 'editorTokensSuffix')}</div>
               <div className="mt-1 text-sky-200/80">
-                任务：{transitionSnapshotRef.current.contract.automationAuthorization.taskTypes.join('、')}；
-                路由：{transitionSnapshotRef.current.contract.automationAuthorization.modelRoutes?.map(route => `${route.taskType}=${route.provider}/${route.model}`).join('；') || '本轮未冻结模型路由'}；
-                预计费用：{transitionSnapshotRef.current.contract.automationAuthorization.estimate.costUsdMax == null
-                  ? '未知（自动模式需另行授权未知价格）'
+                {editorUiTextV1(getLang(), 'ChapterEditor_9bf6abcc')}{transitionSnapshotRef.current.contract.automationAuthorization.taskTypes.join('、')}{editorUiTextV1(getLang(), 'ChapterEditor_4ecb4da6')}{transitionSnapshotRef.current.contract.automationAuthorization.modelRoutes?.map(route => `${route.taskType}=${route.provider}/${route.model}`).join('；') || editorUiTextV1(getLang(), 'ChapterEditor_c410ff35')}{editorUiTextV1(getLang(), 'ChapterEditor_8fd4d347')}{transitionSnapshotRef.current.contract.automationAuthorization.estimate.costUsdMax == null
+                  ? editorUiTextV1(getLang(), 'ChapterEditor_aceda622')
                   : `$${transitionSnapshotRef.current.contract.automationAuthorization.estimate.costUsdMin?.toFixed(4)}–$${transitionSnapshotRef.current.contract.automationAuthorization.estimate.costUsdMax.toFixed(4)}`}。
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -3775,16 +3787,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
                   onClick={() => void handleAuthorizePostAdoption()}
                   disabled={organizingChapter}
                 >
-                  确认并开始章后任务
-                </button>
+                  {editorUiTextV1(getLang(), 'ChapterEditor_5ec7b8ce')}</button>
                 <button
                   type="button"
                   className="rounded border border-sky-400/30 px-2 py-1 text-[11px] text-sky-200 disabled:opacity-50"
                   onClick={() => void handleRejectPostAdoption()}
                   disabled={organizingChapter}
                 >
-                  本次不运行
-                </button>
+                  {editorUiTextV1(getLang(), 'ChapterEditor_c50384f3')}</button>
               </div>
             </div>
           )}
@@ -3799,8 +3809,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
               disabled={organizingChapter}
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              继续章后处理
-            </button>
+              {editorUiTextV1(getLang(), 'ChapterEditor_f95a0baf')}</button>
           )}
         </div>
       )}
@@ -3843,7 +3852,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       ) : (
         <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-bg-elevated px-3 sm:px-8 py-8 shadow-theme-md">
           {markdownAdmitted && (
-            <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="编辑模式">
+            <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label={editorUiTextV1(getLang(), 'ChapterEditor_20fe85fc')}>
               {(['richtext', 'preview', 'source'] as const).map(mode => (
                 <button
                   key={mode}
@@ -3853,36 +3862,36 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
                   onClick={() => { void switchMarkdownMode(mode) }}
                   className={markdownMode === mode ? 'rounded px-2.5 py-1 text-xs bg-accent text-white' : 'rounded px-2.5 py-1 text-xs border border-border text-text-secondary hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-45'}
                 >
-                  {mode === 'richtext' ? '富文本' : mode === 'preview' ? '实时预览' : 'Markdown 源码'}
+                  {mode === 'richtext' ? editorUiTextV1(getLang(), 'ChapterEditor_a23fcd0b') : mode === 'preview' ? editorUiTextV1(getLang(), 'ChapterEditor_a76fdaad') : editorUiTextV1(getLang(), 'ChapterEditor_9380ef6f')}
                 </button>
               ))}
-              {markdownMode !== 'richtext' && <span className="text-[10px] text-text-muted">源码与实时预览共用同一撤销历史；切换到富文本会先保存草稿并开始新的撤销段。</span>}
+              {markdownMode !== 'richtext' && <span className="text-[10px] text-text-muted">{editorUiTextV1(getLang(), 'ChapterEditor_b4cc840b')}</span>}
               {markdownError && <span role="alert" className="text-[10px] text-error">{markdownError}</span>}
             </div>
           )}
           {markdownAdmitted && markdownMode !== 'richtext' && pendingPaste && (
-            <div role="status" aria-label="大段粘贴确认" className="mb-2 flex flex-wrap items-center gap-2 rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900">
-              <span>大段粘贴 {pendingPaste.text.length.toLocaleString()} 字符；确认后一次性写入并可撤销，取消则原稿不变。</span>
-              <button type="button" disabled={pasteBusy} onClick={() => { void confirmLargePaste() }} className="rounded bg-accent px-2 py-0.5 text-white disabled:opacity-45">{pasteBusy ? '写入中…' : '确认粘贴'}</button>
-              <button type="button" disabled={pasteBusy} onClick={cancelLargePaste} className="rounded border border-amber-400 px-2 py-0.5 disabled:opacity-45">取消粘贴</button>
+            <div role="status" aria-label={editorUiTextV1(getLang(), 'ChapterEditor_f858cbca')} className="mb-2 flex flex-wrap items-center gap-2 rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900">
+              <span>{editorUiTextV1(getLang(), 'ChapterEditor_9cb54e25')}{pendingPaste.text.length.toLocaleString(getLang())} {editorUiTextV1(getLang(), 'ChapterEditor_211adbac')}</span>
+              <button type="button" disabled={pasteBusy} onClick={() => { void confirmLargePaste() }} className="rounded bg-accent px-2 py-0.5 text-white disabled:opacity-45">{pasteBusy ? editorUiTextV1(getLang(), 'ChapterEditor_a5969ce3') : editorUiTextV1(getLang(), 'ChapterEditor_edf28321')}</button>
+              <button type="button" disabled={pasteBusy} onClick={cancelLargePaste} className="rounded border border-amber-400 px-2 py-0.5 disabled:opacity-45">{editorUiTextV1(getLang(), 'ChapterEditor_6ae71f9b')}</button>
             </div>
           )}
           {markdownAdmitted && markdownMode !== 'richtext'
-            ? <div ref={markdownHostRef} className="sf-manuscript-editor sf-md-session border-0 bg-transparent" aria-label="正文 Markdown 编辑区" />
+            ? <div ref={markdownHostRef} className="sf-manuscript-editor sf-md-session border-0 bg-transparent" aria-label={editorUiTextV1(getLang(), 'ChapterEditor_6d8ff577')} />
             : <RichEditor
               key={currentChapter.id}
               ref={editorRef}
               value={loadedEditorChapterIdRef.current === currentChapter.id ? content
                 : (currentChapter.id != null ? chapterDrafts.read(currentChapter.id)?.html : undefined) ?? currentChapter.content}
               onChange={stageEditorDraft}
-              placeholder="开始写作..."
+              placeholder={editorUiTextV1(getLang(), 'ChapterEditor_1a746989')}
               minHeight={560}
               className="sf-manuscript-editor border-0 bg-transparent shadow-none"
               entityReferences={entityReferences}
               contentHeader={
                 <div className="mb-8 mt-8 text-center">
                   <p className="text-[11px] uppercase tracking-[0.28em] text-text-muted">
-                    {chapterDisplay?.ordinal != null ? `第 ${chapterDisplay.ordinal} 章` : '正文'}
+                    {chapterDisplay?.ordinal != null ? editorUiTextV1(getLang(), 'ChapterEditor_e0d368c1', { p0: String(chapterDisplay.ordinal) }) : editorUiTextV1(getLang(), 'ChapterEditor_d661c3d9')}
                   </p>
                   <h1 className="mt-4 font-serif text-3xl font-semibold tracking-wide text-text-primary">
                     {chapterDisplay?.title ?? currentChapter.title}
@@ -3932,15 +3941,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             // AI 局部编辑的 adopt() 已由既有 durable 完成 CAS 写库；这里只核实已提交
             // 章行并把结果经同一 adapter 刷新活动 CM 会话，不 setContent、不第二次写库。
             void (async () => {
+
+
               try {
                 const committed = await db.chapters.get(currentChapter.id!)
                 if (!committed || committed.projectId !== project.id || committed.content !== html) {
-                  setMarkdownError('已采纳正文与当前章节回执不符，Markdown 会话未刷新，作者草稿已保留。')
+                  setMarkdownError(editorNoticeV1('ChapterEditor_69b4f405'))
                   return
                 }
                 const reread = await db.chapters.get(currentChapter.id!)
                 if (!reread || reread.content !== committed.content || reread.updatedAt !== committed.updatedAt) {
-                  setMarkdownError('章节回执在采纳期间又发生变化，Markdown 会话未刷新，作者草稿已保留。')
+                  setMarkdownError(editorNoticeV1('ChapterEditor_7830f61f'))
                   return
                 }
                 if (session.getHtml() !== html) {
@@ -3956,11 +3967,11 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
                 }
                 setMarkdownError('')
                 setImpactInfo(demotedFacts > 0
-                  ? `局部编辑已写入；${demotedFacts} 条失去逐字证据的确认事实已标为待复核。`
-                  : '局部编辑已写入并通过正文终验。')
+                  ? editorNoticeV1('ChapterEditor_f9ad2560', { p0: String(demotedFacts) })
+                  : editorNoticeV1('ChapterEditor_5295d3dc'))
               } catch (error) {
                 // 回执/版本/基线不符或组合输入中：adapter 抛错，作者未保存草稿原样保留。
-                setMarkdownError(error instanceof Error ? error.message : '外部采纳未能刷新 Markdown 会话，作者草稿已保留。')
+                setMarkdownError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_cf0a30f2'))
               }
             })()
             return
@@ -3972,8 +3983,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           setSavedContent(html)
           void refreshChapter(currentChapter.id!)
           setImpactInfo(demotedFacts > 0
-            ? `局部编辑已写入；${demotedFacts} 条失去逐字证据的确认事实已标为待复核。`
-            : '局部编辑已写入并通过正文终验。')
+            ? editorNoticeV1('ChapterEditor_f9ad2560', { p0: String(demotedFacts) })
+            : editorNoticeV1('ChapterEditor_5295d3dc'))
         }}
         disabled={ai.isStreaming}
       />}

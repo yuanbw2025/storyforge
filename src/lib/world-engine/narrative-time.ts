@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type {
   IntervalV1, NarrativeTimeComparisonV1, NarrativeTimeContextV1, NarrativeTimeV1,
   TimePointV1,
@@ -19,19 +20,19 @@ export const timePointDecoderV1: DecoderV1<TimePointV1> = (value, path) => {
     case 'unknown': return objectV1<Extract<TimePointV1, { kind: 'unknown' }>>({
       kind: enumV1(['unknown']), label: nullableV1(textV1),
     })(value, path)
-    default: return narrativeFail('time-kind', `${path} 时间类型不支持`)
+    default: return narrativeFail('time-kind', ((sfForwardedP0) => new SfForwardedCopy("/source_880408d02ec93b09b5c02b3a",`${sfForwardedP0} 时间类型不支持`,{p0:sfForwardedP0}))(sfForwardedParameter(path)))
   }
 }
 export const intervalDecoderV1: DecoderV1<IntervalV1> = (value, path) => {
   const interval = objectV1<IntervalV1>({ start: timePointDecoderV1, end: nullableV1(timePointDecoderV1),
     endMeaning: enumV1(['known', 'open', 'unknown']) })(value, path)
   if ((interval.endMeaning === 'known') !== (interval.end !== null)) {
-    narrativeFail('interval-end', `${path}: end=null 必须明确 open/unknown`)
+    narrativeFail('interval-end', ((sfForwardedP02) => new SfForwardedCopy("/source_01475ea47ce34f256b2603bf",`${sfForwardedP02}: end=null 必须明确 open/unknown`,{p0:sfForwardedP02}))(sfForwardedParameter(path)))
   }
-  if (interval.end?.kind === 'unknown') narrativeFail('interval-end', `${path}: 未知结束用 end=null/unknown`)
+  if (interval.end?.kind === 'unknown') narrativeFail('interval-end', ((sfForwardedP03) => new SfForwardedCopy("/source_66a9a05feb5164d4dd5cd36c",`${sfForwardedP03}: 未知结束用 end=null/unknown`,{p0:sfForwardedP03}))(sfForwardedParameter(path)))
   if (interval.start.kind === 'tick' && interval.end?.kind === 'tick'
     && interval.start.timelineKey === interval.end.timelineKey
-    && BigInt(interval.start.value) > BigInt(interval.end.value)) narrativeFail('interval-order', `${path}: 结束早于开始`)
+    && BigInt(interval.start.value) > BigInt(interval.end.value)) narrativeFail('interval-order', ((sfForwardedP04) => new SfForwardedCopy("/source_1d473cbd6e471ee988b20d5f",`${sfForwardedP04}: 结束早于开始`,{p0:sfForwardedP04}))(sfForwardedParameter(path)))
   return interval
 }
 export const narrativeTimeDecoderV1 = objectV1<NarrativeTimeV1>({
@@ -55,7 +56,7 @@ const contextDecoder = objectV1<NarrativeTimeContextV1>({
 })
 
 function unique(items: string[], label: string): void {
-  if (new Set(items).size !== items.length) narrativeFail('duplicate', `${label} 重复`)
+  if (new Set(items).size !== items.length) narrativeFail('duplicate', ((sfForwardedP05) => new SfForwardedCopy("/source_6330cb016560dcb01d1206bb",`${sfForwardedP05} 重复`,{p0:sfForwardedP05}))(sfForwardedParameter(label)))
 }
 export function parseNarrativeTimeContextV1(input: unknown): NarrativeTimeContextV1 {
   canonicalNarrativeJsonV1(input)
@@ -73,12 +74,12 @@ export function parseNarrativeTimeContextV1(input: unknown): NarrativeTimeContex
     sequence.units.sort((a, b) => a.ordinal - b.ordinal)
   }
   for (const anchor of context.anchors) {
-    if (!timelines.has(anchor.timelineKey)) narrativeFail('time-reference', 'anchor 未声明 timeline')
+    if (!timelines.has(anchor.timelineKey)) narrativeFail('time-reference', new SfForwardedCopy("/source_e460f66c8d07765a8f9452bc",'anchor 未声明 timeline'))
   }
   const edges = new Map<string, string[]>()
   for (const edge of context.before) {
     const from = anchors.get(edge.beforeEventKey), to = anchors.get(edge.afterEventKey)
-    if (!from || !to || from.timelineKey !== to.timelineKey) narrativeFail('time-reference', 'before 只能连接同一时制/分支的已登记事件')
+    if (!from || !to || from.timelineKey !== to.timelineKey) narrativeFail('time-reference', new SfForwardedCopy("/source_47598df178855e11c81dffb8",'before 只能连接同一时制/分支的已登记事件'))
     const next = edges.get(from.eventKey) ?? []
     next.push(to.eventKey); edges.set(from.eventKey, next)
   }
@@ -87,12 +88,12 @@ export function parseNarrativeTimeContextV1(input: unknown): NarrativeTimeContex
     const seen = new Set<string>(), pending = [...(edges.get(start.eventKey) ?? [])]
     while (pending.length) {
       const key = pending.pop()!
-      if (key === start.eventKey) narrativeFail('time-cycle', 'before/after 存在环')
+      if (key === start.eventKey) narrativeFail('time-cycle', new SfForwardedCopy("/source_d22cf3aab09327394e438458",'before/after 存在环'))
       if (seen.has(key)) continue
       seen.add(key)
       const target = anchors.get(key)!
       if (start.value !== null && target.value !== null && BigInt(start.value) >= BigInt(target.value)) {
-        narrativeFail('time-conflict', '事件偏序与 tick 矛盾')
+        narrativeFail('time-conflict', new SfForwardedCopy("/source_3e993a3cbee7d2030c9c5ea6",'事件偏序与 tick 矛盾'))
       }
       pending.push(...(edges.get(key) ?? []))
     }
@@ -102,13 +103,13 @@ export function parseNarrativeTimeContextV1(input: unknown): NarrativeTimeContex
       || mapping.fromTimelineKey === mapping.toTimelineKey || !mapping.evidenceIds.length
       || BigInt(mapping.numerator) <= 0n || BigInt(mapping.denominator) <= 0n
       || (mapping.fromEnd !== null && BigInt(mapping.fromStart) >= BigInt(mapping.fromEnd))) {
-      narrativeFail('time-mapping', '映射必须有两个时制、合法单调区间、证据和确认')
+      narrativeFail('time-mapping', new SfForwardedCopy("/source_a888abdae84f7268612609e0",'映射必须有两个时制、合法单调区间、证据和确认'))
     }
     for (const other of context.mappings) {
       if (other === mapping || other.fromTimelineKey !== mapping.fromTimelineKey || other.toTimelineKey !== mapping.toTimelineKey) continue
       if ((other.fromEnd === null || BigInt(mapping.fromStart) < BigInt(other.fromEnd))
         && (mapping.fromEnd === null || BigInt(other.fromStart) < BigInt(mapping.fromEnd))) {
-        narrativeFail('time-mapping-conflict', '同向时间映射区间重叠')
+        narrativeFail('time-mapping-conflict', new SfForwardedCopy("/source_7e00f69084353421658bf060",'同向时间映射区间重叠'))
       }
     }
   }
@@ -139,10 +140,10 @@ function reaches(context: NarrativeTimeContextV1, from: string, to: string): boo
 }
 function assertPointReference(point: TimePointV1, context: NarrativeTimeContextV1): void {
   if (point.kind === 'tick' && !context.timelines.some(t => t.timelineKey === point.timelineKey)) {
-    narrativeFail('time-reference', '时间点引用未知 timeline')
+    narrativeFail('time-reference', new SfForwardedCopy("/source_f4d7befadd63a905bcf13dd4",'时间点引用未知 timeline'))
   }
   if (point.kind === 'event-anchor' && !context.anchors.some(a => a.eventKey === point.eventKey)) {
-    narrativeFail('time-reference', '时间点引用未知 event anchor')
+    narrativeFail('time-reference', new SfForwardedCopy("/source_f0d15cf25229526a89fe694d",'时间点引用未知 event anchor'))
   }
 }
 function compareParsed(a: TimePointV1, b: TimePointV1, context: NarrativeTimeContextV1): NarrativeTimeComparisonV1 {
@@ -191,7 +192,7 @@ export function narrativeIntervalContainsV1(interval: IntervalV1, point: TimePoi
   const checkedPoint = timePointDecoderV1(point, 'point')
   if (parsed.end) {
     const order = compareParsed(parsed.start, parsed.end, checked)
-    if (order === 'after' || order === 'equal') narrativeFail('interval-order', '有效区间必须非空且不可倒置')
+    if (order === 'after' || order === 'equal') narrativeFail('interval-order', new SfForwardedCopy("/source_21970f8c70dd63484434774d",'有效区间必须非空且不可倒置'))
   }
   const before = compareParsed(checkedPoint, parsed.start, checked)
   if (before === 'before') return 'outside'
@@ -205,7 +206,7 @@ export function narrativeIntervalContainsV1(interval: IntervalV1, point: TimePoi
 export function validateNarrativeTimeReferencesV1(time: NarrativeTimeV1, context: NarrativeTimeContextV1): void {
   const position = (sequenceKey: string, unitKey: string) => {
     if (!context.sequences.find(s => s.sequenceKey === sequenceKey)?.units.some(u => u.unitKey === unitKey)) {
-      narrativeFail('sequence-reference', '叙述/揭示位置未在冻结 sequence 中')
+      narrativeFail('sequence-reference', new SfForwardedCopy("/source_36cb8607eb5db64147455a62",'叙述/揭示位置未在冻结 sequence 中'))
     }
   }
   for (const [kind, interval] of [['occurred', time.occurred], ['valid', time.valid]] as const) {
@@ -213,7 +214,7 @@ export function validateNarrativeTimeReferencesV1(time: NarrativeTimeV1, context
     assertPointReference(interval.start, context)
     if (interval.end) {
       const result = compareParsed(interval.start, interval.end, context)
-      if (result === 'after' || (kind === 'valid' && result === 'equal')) narrativeFail('interval-order', '有效区间必须非空，事件区间不可倒置')
+      if (result === 'after' || (kind === 'valid' && result === 'equal')) narrativeFail('interval-order', new SfForwardedCopy("/source_76b5849a735051a5d9080155",'有效区间必须非空，事件区间不可倒置'))
     }
   }
   if (time.acquiredAt) assertPointReference(time.acquiredAt, context)

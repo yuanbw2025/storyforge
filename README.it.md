@@ -1,282 +1,577 @@
-# StoryForge · 故事熔炉
+<!-- Generated from README.md and i18n/translations.json; do not edit this language file directly. -->
+<a id="storyforge-·-故事熔炉"></a>
 
-**Scrivi storie. Entra nei loro mondi.**
+<p align="center">
+  <img src="./public/brand/storyforge-icon.png" alt="Logo di StoryForge" width="80" />
+</p>
+
+<h1 align="center">StoryForge · La fucina delle storie</h1>
+
+<p align="center"><strong>Scrivi la storia ed entraci.</strong></p>
 
 <!-- readme-languages:start -->
-[简体中文](./README.md) · [English](./README.en.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [Italiano](./README.it.md) · [Español](./README.es.md) · [Português](./README.pt.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
+[Cinese semplificato](./README.md) · [Inglese](./README.en.md) · [Francese](./README.fr.md) · [Tedesco](./README.de.md) · [Italiano](./README.it.md) · [Spagnolo](./README.es.md) · [Portoghese](./README.pt.md) · [Giapponese](./README.ja.md) · [Coreano](./README.ko.md)
 <!-- readme-languages:end -->
 
-**Tutorial e comunità in cinese:** [Video Bilibili](https://www.bilibili.com/video/BV1q37j6QExh/) · [Introduzione Zhihu](https://zhuanlan.zhihu.com/p/2038714210188780594) · **Gruppo QQ: 1082374587** · [Altri contatti](#community)
+**Tutorial e community:** [Video tutorial su Bilibili](https://www.bilibili.com/video/BV1q37j6QExh/) · [Rubrica su Zhihu](https://zhuanlan.zhihu.com/p/2038714210188780594) · **Gruppo di discussione QQ: 1082374587** · [Altri modi per contattarci](#section-b87573b8d1fb68c0)
 
-[Inizia a creare](#quick-start) · [Prova Fog Harbor](#try-a-story) · [Esplora l’architettura](#architecture)
+<p align="center">Uno strumento di IA open source che privilegia il funzionamento in locale per creare e vivere storie. Scrivi narrativa lunga e breve e adattala in sceneggiature, fumetti e materiali per fumetti animati. Combina plugin per assemblare i tuoi strumenti, crea mondi derivati e realizza esperienze interattive come sessioni di gioco di ruolo da tavolo.</p>
 
-StoryForge è uno strumento open source per creare e vivere storie con l’IA, progettato per conservare i dati in locale. Scrivi romanzi e narrativa breve, adatta un romanzo in sceneggiatura o fumetto, costruisci mondi riutilizzabili ed esplora esperienze interattive. Scegli il percorso e approvi le proposte dell’IA prima che entrino nella tua opera.
+<p align="center">
+  <a href="https://storyforge-lab.com/">Sito ufficiale</a> ·
+  <a href="https://docs.storyforge-lab.com/it/">Base di conoscenza ufficiale</a> ·
+  <a href="https://github.com/yuanbw2025/storyforge/releases/latest">Scarica l’ultima versione</a> ·
+  <a href="#section-334c20e1a48091b9">Inizia a creare</a> ·
+  <a href="#section-44af4a889131bb95">Scopri «Il porto delle nebbie»</a> ·
+  <a href="#section-28fbf09dfe7c9c53">Esplora l’architettura tecnica</a>
+</p>
 
-> Stato verificato su `main` il 13 ottobre 2026: romanzi, narrativa breve, sceneggiature, fumetti, preproduzione animata e motore dei mondi hanno accessi ufficiali. La modalità a nodi e i prodotti interattivi sono anteprime. Questo README è tradotto; non implica una traduzione completa dell’interfaccia o dei documenti collegati. Le schermate e molte guide sono in cinese.
+<p align="center">
+  <a href="https://github.com/yuanbw2025/storyforge/stargazers"><img src="https://img.shields.io/github/stars/yuanbw2025/storyforge?style=flat" alt="Stelle su GitHub" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow" alt="Licenza MIT" /></a>
+  <img src="https://img.shields.io/badge/Local--first-IndexedDB-967453" alt="Priorità al funzionamento in locale con IndexedDB" />
+  <img src="https://img.shields.io/badge/AI-API_or_Local_Codex-32776B" alt="API del modello a scelta o Codex in locale" />
+</p>
 
+> Narrativa lunga, narrativa breve, sceneggiature, fumetti, materiali per serie animate in stile fumetto e motore dei mondi hanno punti di accesso standard; nodi e prodotti interattivi sono in anteprima. Il README è disponibile in nove lingue. Consulta direttamente l’interfaccia e la documentazione associata per verificare quali lingue sono disponibili.
+
+<a id="section-5114455606b969cc"></a>
+<a id="primo-utilizzo-scegli-il-download-e-fatti-aiutare-da-un-ia-locale"></a>
+
+## È la prima volta? Scegli un metodo di download, poi lascia che la tua IA locale ti aiuti con l’installazione
+
+**StoryForge offre due modalità di utilizzo. Scegli quella più adatta alle tue esigenze:**
+
+- **Scarica il client o il pacchetto portatile**: Scarica dalla Release ufficiale il programma adatto al tuo dispositivo, poi installalo o estrailo prima di usarlo.
+- **Scarica il codice sorgente tramite Git**: È un modo pratico per seguire gli aggiornamenti del progetto, consultare il codice, risolvere problemi in autonomia o sviluppare nuove funzionalità.
+
+Se non sai come procedere con l’installazione, puoi usare un agente IA per desktop come Trae di ByteDance, WorkBuddy di Tencent, Tongyi Lingma di Alibaba o Google Antigravity. Per le installazioni di routine, il controllo del funzionamento e la risoluzione dei problemi di base, puoi iniziare con una versione gratuita o una quota di utilizzo gratuita.
+
+**Scegli il prompt appropriato qui sotto, inserisci i dati del dispositivo e della cartella, quindi copia il testo e passalo all’agente.**
+
+<a id="section-b963b2df79cf0cc2"></a>
+<a id="opzione-1-—-scaricare-il-repository-con-git"></a>
+
+### Metodo 1: scaricare il repository del progetto con Git
+
+> Vorrei **scaricare il codice sorgente di StoryForge con Git ed eseguirlo in locale**. Il repository del progetto è https://github.com/yuanbw2025/storyforge e la destinazione è «inserisci il percorso della cartella che hai creato». Controlla prima il mio ambiente locale, installa Git se necessario, leggi il README e le istruzioni di sviluppo del progetto, installa l’ambiente di esecuzione e le dipendenze richiesti, avvia il progetto e dimmi dove aprirlo per usarlo. **Prima di intervenire, controlla i file esistenti e conserva le mie opere, la configurazione e le modifiche locali.** Quando hai finito, spiegami come aggiornare il progetto in futuro.
+
+<a id="section-0c41214cbdceab41"></a>
+<a id="opzione-2-—-scaricare-un-pacchetto-release-ufficiale"></a>
+
+### Metodo 2: scaricare il pacchetto di installazione o il pacchetto portatile della versione ufficiale
+
+> Vorrei **scaricare il pacchetto di StoryForge da una release ufficiale** per usarlo su «indicare Windows, macOS, Linux o Android». La destinazione del download è «indicare il percorso della cartella». La pagina ufficiale delle release è https://github.com/yuanbw2025/storyforge/releases/latest . Verifica qual è l’ultima versione stabile ufficiale e scegli un programma di installazione o un pacchetto portatile adatto al sistema operativo e all’architettura del processore del dispositivo di destinazione. Dopo il download, verifica il pacchetto usando le informazioni di verifica ufficiali e aiutami a installarlo oppure a estrarlo e avviarlo. Se il pacchetto è per uno smartphone, spiegami come trasferirlo sul telefono e installarlo. **Se ho già StoryForge, guidami prima nel backup delle opere e della configurazione, poi esegui l’aggiornamento secondo le istruzioni ufficiali.** Se non c’è un pacchetto compatibile con il mio dispositivo, spiegami quali opzioni sono disponibili.
+
+**Guida all’uso, base di conoscenza del progetto e punto di accesso per segnalare bug, suggerire funzionalità o segnalare problemi nella documentazione:**
+
+[Base di conoscenza ufficiale di StoryForge](https://docs.storyforge-lab.com/it/)
+
+**Se vuoi, fai clic su Star in alto a destra nel repository per aggiungere il progetto ai preferiti, così potrai ritrovarlo facilmente, seguirlo e ricevere gli aggiornamenti.**
+
+---
+
+<a id="section-46b6ede200b47127"></a>
+<a id="importante-—-usa-agent-locali-come-trae-di-bytedance-o-workbuddy-di-tencent-scaricali-dai-rispettivi-siti-ufficiali-e-accedi-per-ricevere-una-quota-gratuita-per-diagnosticare-problemi-e-inviare-segnalazioni"></a>
+
+## Importante: il progetto è ancora in sviluppo. Usa un agente locale per diagnosticare i problemi e inviare segnalazioni, ad esempio Trae di ByteDance o WorkBuddy di Tencent. Scaricalo dal relativo sito ufficiale e accedi per ottenere una quota gratuita.
+
+StoryForge è ancora in fase di sviluppo ed è **sviluppato e mantenuto da una sola persona**. Le funzionalità sono numerose, quindi è inevitabile imbattersi in qualche bug. Le segnalazioni sono benvenute.
+
+**Che tu avvii StoryForge tramite Git o utilizzi il client scaricato, l’agente desktop locale può aiutarti a individuare i problemi.** Se un capitolo non si apre, la generazione non riesce, il salvataggio presenta anomalie o il programma si chiude, chiedi all’agente di esaminare i messaggi di errore e le informazioni diagnostiche disponibili, raccogliere i risultati e inviare direttamente una segnalazione di bug.
+
+**Copia il testo qui sotto per l’agente e descrivi ciò che hai osservato:**
+
+> Ho riscontrato un problema con StoryForge: «Descrivi il problema che hai riscontrato». Controlla la versione attuale, il messaggio di errore e le informazioni diagnostiche pertinenti. Raccogli i passaggi per riprodurre il problema, il risultato atteso, quello effettivo e i log pertinenti, quindi **invia la segnalazione del bug direttamente tramite il canale ufficiale del progetto**. Se lo stesso problema è già stato segnalato, aggiungi i dettagli al ticket esistente. Prima dell’invio rimuovi le chiavi API, i dati dell’account e i manoscritti privati; dopo l’invio, comunicami il numero o il link della segnalazione. **Mantieni intatte le mie opere, la configurazione e le modifiche locali, continua a indagare e proponi una soluzione.**
+
+L’agente può analizzare il problema, organizzare i risultati e inviare la segnalazione in un’unica operazione. La versione, i passaggi per riprodurre il problema e i dettagli dell’errore aiutano chi cura la manutenzione a intervenire più rapidamente.
+
+Se il problema è piuttosto semplice, puoi anche chiedere al tuo agente locale di aiutarti a risolverlo e continuare a usare l’app in attesa dei prossimi aggiornamenti. **Esegui un backup prima di elaborare i dati e conserva i file originali e le tue opere prima di apportare modifiche.**
+
+Se vuoi sviluppare nuove funzionalità, puoi usare un agente locale per lavorare a partire da questo progetto, farne un progetto tuo o contribuire a StoryForge con miglioramenti tramite una PR.
+
+---
+
+<a id="section-645c5aebee859beb"></a>
+<a id="sito-ufficiale-anteprima-e-documentazione"></a>
+
+## Sito ufficiale, prova del prodotto e base di conoscenze ufficiale
+
+Se è la prima volta che ti avvicini al progetto, leggi la presentazione sul sito ufficiale. Per vedere l’interfaccia effettiva, visita la pagina dimostrativa indipendente. Quando sei pronto a creare, scarica l’ultima versione portatile e configurala seguendo la base di conoscenza.
+
+| Accesso | Cosa puoi fare |
+|---|---|
+| [Sito ufficiale](https://storyforge-lab.com/) | Scoprire il progetto e il prodotto, visitare il Laboratorio della comunità e trovare i recapiti |
+| [Demo del progetto](https://storyforge-lab.com/storyforge/) | Esplorare l’interfaccia reale, leggere esempi, creare una copia dimostrativa e modificarla manualmente; la configurazione dell’API, la generazione tramite IA e i servizi esterni sono disattivati |
+| [Laboratorio della comunità](https://storyforge-lab.com/workshop) | Scoprire plugin e pacchetti di contenuti della comunità, consultarne autori, dipendenze e funzionalità, quindi scaricarli e importarli nell’applicazione locale |
+| [Base di conoscenza ufficiale](https://docs.storyforge-lab.com/it/) | Installazione, guida introduttiva in cinque minuti, uso del prodotto, configurazione dei modelli, backup e ripristino, tecniche per i prompt, sviluppo di plugin e risoluzione dei problemi |
+| [Aggiornamenti e stato dello sviluppo](https://docs.storyforge-lab.com/it/updates/changelog) | Consultare separatamente le modifiche per gli utenti sul ramo principale, il lavoro di sviluppo non ancora integrato e le evidenze delle verifiche passate |
+
+[Stato dello sviluppo](https://docs.storyforge-lab.com/it/updates/development-status) · [Versioni su GitHub](https://github.com/yuanbw2025/storyforge/releases)
+
+La base di conoscenza è attualmente disponibile in cinese e in inglese. La versione di prova usa uno spazio di archiviazione separato nel browser; non condivide automaticamente i manoscritti con la versione locale completa né con altri domini o porte. Le release precedenti sono versioni storiche immutabili. Verifica separatamente le funzionalità del ramo principale, la distribuzione dell’app e la pubblicazione della base di conoscenza.
+
+<a id="section-01955288eac37256"></a>
+<a id="funzioni-recenti-e-utilizzo"></a>
+
+## Funzionalità recenti e come usarle
+
+Le informazioni seguenti sono state verificate rispetto al ramo remoto main il 2026-10-13. Narrativa lunga, narrativa breve, sceneggiature, fumetti, risorse per fumetti animati e motore dei mondi offrono punti di accesso in produzione. I nodi e i prodotti interattivi restano in anteprima; l’API 1 / l’SDK 0.1 dei plugin sono in anteprima per sviluppatori.
+
+<a id="section-3f2180ec270ff361"></a>
+<a id="preproduzione-di-serie-animate"></a>
+
+### Preproduzione di un fumetto animato: dalla storia al pacchetto di consegna per ogni inquadratura
+
+Parti da una frase o da un romanzo nella sezione «Materiali per fumetti animati» e sviluppa la bibbia della serie, la pianificazione degli episodi, i materiali per personaggi, costumi, scene, oggetti di scena e suoni, quindi i beat e la sceneggiatura di ogni episodio, gli storyboard e i fotogrammi di riferimento. I prompt visivi e quelli di movimento vengono gestiti separatamente. Il controllo qualità verifica la continuità, i diritti sui materiali e i vincoli dello strumento di destinazione prima di generare un pacchetto di adattamento per Seedance, Runway, LTX o strumenti generici. Si conservano le versioni dei materiali e dei contenuti consegnati e, dopo le revisioni, si controllano le inquadrature interessate. La consegna si ferma prima della generazione video esterna. La generazione video, il montaggio, il doppiaggio, il missaggio e la realizzazione del video finale si completano con strumenti a valle. I pacchetti di adattamento non garantiscono che i piani attuali dei fornitori terzi supportino tutte le funzionalità.
+
+[Guida dettagliata all’uso](https://docs.storyforge-lab.com/it/features/motion-drama)
+
+<a id="section-3946a5a61771d2ee"></a>
+<a id="plugin-e-laboratorio-creativo"></a>
+
+### Plugin e Laboratorio: combinare gli strumenti per ogni opera
+
+Plugin funzionali installabili, pacchetti di contenuti senza codice e bundle con dipendenze bloccate si possono attivare per singola opera o mondo. Dodici pacchetti di riferimento mostrano appunti, schede, calendari, cronologie, bacheche della trama, flussi di lavoro a nodi, IA personalizzata e strumenti esterni. Le prime interfacce dedicate alla sostituzione riguardano la storia del mondo e la progressione narrativa.
+
+Dopo aver aperto `/workshop/discover` nell’app e aver attivato esplicitamente l’anteprima per sviluppatori, puoi prima creare un’opera o un mondo autonomo per fare una prova, quindi confermare che ritieni attendibile il plugin e vuoi installarlo. La disattivazione o la disinstallazione conserva i dati del plugin. Reinstallando la versione corrispondente ripristini le sue interazioni dedicate.
+
+Gli sviluppatori possono usare l’SDK pubblico per verificare e creare pacchetti `.sfplugin`, oppure affidare la scrittura del plugin alla propria IA fornendole le istruzioni e il pacchetto di materiali della skill dalla base di conoscenze. I plugin con interfaccia nativa vengono eseguiti con la stessa origine: occorre fidarsi sia dell’autore sia del codice. Una dichiarazione delle capacità non è una sandbox per il codice malevolo. Il Laboratorio del sito ufficiale e la gestione delle installazioni locali nell’app hanno ruoli distinti.
+
+[Guida utente dettagliata](https://docs.storyforge-lab.com/it/workshop/)
+
+<a id="section-a9132ce257411938"></a>
+<a id="nodi-collegare-rivedere-e-riprendere"></a>
+
+### Anteprima dei nodi: scomporre, collegare, rivedere e ripristinare
+
+Aggiungi un nodo facendo clic su di esso nella libreria dei nodi o trascinandolo dalla libreria. Puoi anche cercarlo nell’area di lavoro per crearlo. Trascina un collegamento da una porta di ingresso o di uscita, scegli un nodo compatibile e ricollegalo dopo averlo scollegato. In un nodo di generazione puoi scegliere un modello di prompt integrato o personalizzato, associare variabili, aggiungere requisiti e regolare impostazioni come la temperatura, i token di output e il numero di proposte.
+
+Le modifiche al template vengono salvate con il grafo corrente e non cambiano il template globale. «Esegui fino a questo nodo» elabora solo il nodo di destinazione e i nodi a monte necessari; gli altri rami possono rimanere in bozza. Una volta salvate le modifiche alle proposte e le scelte delle versioni, i nodi ufficiali autorizzati riscrivono le modifiche tramite lo stesso percorso di accettazione della narrativa lunga. Dopo aver ricaricato la pagina, puoi prima ripristinare i risultati salvati, ma per continuare la generazione serve ancora un’azione separata. La verifica di accettazione completa tra le modalità è ancora in corso.
+
+[Guida dettagliata all’uso](https://docs.storyforge-lab.com/it/features/nodes)
+
+<a id="section-2b8268254e27fd65"></a>
+<a id="codex-locale-e-modelli-per-attivita"></a>
+
+### Configurazione locale di Codex e delle attività con più modelli
+
+Oltre alle API cloud e ai servizi compatibili come Ollama e LM Studio, la versione locale può usare Codex app-server per collegarsi a un account ChatGPT a cui hai già effettuato l’accesso. Nelle Impostazioni puoi verificare lo stato dell’accesso, scegliere tra i modelli effettivamente disponibili e assegnare preimpostazioni alle attività, senza inserire una chiave API per questo canale. Il canale supporta solo testo e output strutturati e non è disponibile nella versione online interamente statica. Immagini, audio ed embedding richiedono ancora una configurazione separata. L’abbonamento prevede limiti di accesso ai modelli e di utilizzo: non offre un uso gratuito e illimitato. Dopo una disconnessione puoi consultare le richieste recenti. Le richieste dall’esito sconosciuto non vengono reinviate automaticamente e l’app non passa automaticamente a un’altra API a pagamento.
+
+[Guida dettagliata all’uso](https://docs.storyforge-lab.com/it/getting-started/model-config)
+
+<a id="section-ffaac3a963f605b8"></a>
+<a id="caratteristiche-tecniche"></a>
+
+## Caratteristiche tecniche: quale problema risolve ciascun livello?
+
+| Tecnologia e progettazione | Implementazione e vantaggi |
+|---|---|
+| React + TypeScript + Vite | Interfaccia del prodotto, tipi di dominio espliciti e build indipendente; Zustand gestisce lo stato delle interazioni, TipTap supporta la modifica del corpo del testo e Three.js gestisce le scene 3D integrate |
+| Dexie e IndexedDB con gestione del ciclo di vita dei dati | Le opere e i salvataggi sono conservati localmente nel browser; PROJECT_TABLES uniforma backup, importazione, eliminazione e migrazione delle tabelle, oltre alla rimappatura dei riferimenti. L’esportazione del corpo del testo e il backup completo hanno funzioni distinte |
+| Contesto e adozione tracciabili | CONTEXT_SOURCES e assembleContext() registrano gli accessi in lettura; il gateway del contesto recupera i contenuti su richiesta e ne conserva le fonti; FIELD_REGISTRY, AdoptionSchema e adopt() circoscrivono la scrittura formale dei dati |
+| Framework di esecuzione durevole e protezione delle versioni | Competenze, contratti di esecuzione, eventi, punti di controllo, candidati e ricevute collegano gli input e i risultati di una singola attività; prima dell’adozione si verificano ambito e versione, e i candidati salvati possono essere recuperati |
+| Prodotti indipendenti e mondi congelati | Il record dell’opera detiene i contenuti dell’opera; il sigillo del mondo ne fissa la semantica in forma versionabile. I prodotti derivati leggono secondo il proprio SourcePlan e detengono separatamente risorse multimediali, pubblicazioni e salvataggi, evitando che una partita riscriva l’opera originale |
+
+Per i punti di ingresso e i confini del codice sorgente, consulta l’architettura, il catalogo del prodotto e i riscontri dei test di regressione qui sotto. I vincoli tecnici aiutano a conservare gli elementi su cui si basano le decisioni e a ripristinare lo stato, ma spetta ancora all’autore valutare l’effetto letterario, la resa dei personaggi e le capacità dei modelli di terze parti.
+
+**Continua a leggere:** [Guida ai fumetti animati](https://docs.storyforge-lab.com/it/features/motion-drama) · [Installazione e sviluppo nel Laboratorio](https://docs.storyforge-lab.com/it/workshop/) · [Guida ai nodi](https://docs.storyforge-lab.com/it/features/nodes) · [Configurazione dei modelli](https://docs.storyforge-lab.com/it/getting-started/model-config) · [Backup e ripristino](https://docs.storyforge-lab.com/it/guides/backup-restore) · [Prompt e metodi creativi](https://docs.storyforge-lab.com/it/prompts/) · [Feedback e assistenza](https://docs.storyforge-lab.com/it/feedback/)
+
+<a id="section-44af4a889131bb95"></a>
+<a id="prova-una-storia-originale"></a>
 <a id="try-a-story"></a>
 
+## Inizia provando una storia
 
-**Avvio senza ambiente di sviluppo:** [scarica l’ultima versione portatile](https://github.com/yuanbw2025/storyforge/releases/latest), scegli lo ZIP per Windows x64, Mac Apple Silicon/Intel o Linux x64, estrai tutta la cartella e avvia `Start-StoryForge`. App, contenuti e Node.js sono inclusi; non serve installare npm. L’IA richiede un proprio fornitore e le funzioni in anteprima mantengono la loro indicazione.
+<a id="section-1a5858f95f233788"></a>
 
-## Primo utilizzo? Scegli il download e fatti aiutare da un’IA locale
+### Porto Nebbioso: Le campane della marea perduta · Un’opera integrata che non richiede API
 
-**Puoi scegliere fra due modalità.**
+Dopo aver avviato il progetto, fai clic su **Porto di Nebbia: le campane della marea perduta** nella pagina iniziale oppure apri `/storyforge/play/mist-harbor` sul sito locale. Scegli visual novel o avventura testuale, poi fai clic su «Inizia la storia» per giocare. Non serve un’API per il modello.
 
-- **Programma d’installazione o pacchetto portatile** — scarica il programma adatto dalle Release ufficiali, poi installalo o estrailo.
-- **Codice sorgente tramite Git** — comodo per aggiornare il progetto, leggere il codice, correggere problemi o sviluppare funzioni.
+Ripristinata a partire dalla storia della presentazione originale, questa edizione comprende 18 nodi narrativi, 158 beat, tre finali e 17 risorse grafiche originali tra sfondi, sprite dei personaggi e illustrazioni CG. Nell’avventura testuale puoi osservare, dialogare e raccogliere prove. Nella visual novel puoi leggere una battuta alla volta, scegliere le diramazioni e salvare i progressi sulla scena. Al primo avvio vengono creati un mondo indipendente, Porto Nebbioso, e una pubblicazione del prodotto, senza modificare i progetti esistenti. «Continua a giocare» riprende i progressi; «Ricomincia» crea un nuovo salvataggio separato. Il backup completo del progetto include la sceneggiatura, le risorse multimediali del prodotto e i salvataggi.
 
-Un Agent desktop come ByteDance Trae, Tencent WorkBuddy, Alibaba Tongyi Lingma o Google Antigravity può aiutarti. Per installazione ordinaria, controllo del funzionamento e diagnosi di base, inizia con una versione o una quota gratuita. **Inserisci dispositivo e cartella, poi copia il prompt appropriato.**
+Quest’opera, scritta in anticipo, è inclusa nell’app. Non contiene dialoghi generati dal modello durante l’esecuzione né doppiaggio. Questo non significa che la funzionalità di generazione di giochi testuali per uso generale sia completa. Dalla pagina dell’opera puoi aprire l’area di lavoro del mondo per consultare il manoscritto originale. Le modifiche al manoscritto non aggiornano automaticamente il gioco pubblicato.
 
-### Opzione 1 — Scaricare il repository con Git
+<a id="section-c6a10ce14a2aa84f"></a>
+<a id="fog-harbor-the-last-light-—-anteprima-comunitaria-di-gioco-di-ruolo"></a>
 
-> Voglio **scaricare il sorgente di StoryForge tramite Git ed eseguirlo localmente**. Il repository è https://github.com/yuanbw2025/storyforge e la destinazione è «percorso della mia cartella». Controlla l’ambiente, installa Git se necessario, leggi README e istruzioni di sviluppo, installa ambiente di esecuzione e dipendenze richiesti, avvia il progetto e dimmi dove aprirlo. **Controlla prima i file esistenti e conserva opere, configurazione e modifiche locali.** Spiegami anche come aggiornarlo in seguito.
+### «Porto della Nebbia: l’ultima luce» · Anteprima per la community di un gioco di ruolo da tavolo originale
 
-### Opzione 2 — Scaricare un pacchetto Release ufficiale
+> Il viaggio di ritorno di stanotte, la verità di dieci anni fa. L’ultima lanterna delle maree sta per spegnersi. Tu e i tuoi compagni dovete indagare su un vecchio naufragio e scegliere una via d’uscita per chi stanotte torna a casa via mare.
 
-> Voglio **scaricare un’applicazione StoryForge già preparata dalle Release ufficiali**, per «Windows, macOS, Linux o Android», in «percorso della cartella». La pagina è https://github.com/yuanbw2025/storyforge/releases/latest . Controlla l’ultima versione stabile ufficiale, scegli l’installatore o il pacchetto portatile adatto al sistema e all’architettura del processore, verifica le somme di controllo fornite e aiutami a installare o estrarre e avviare l’app. Per un telefono, spiega trasferimento e installazione. **Se StoryForge è già installato, aiutami prima a salvare opere e configurazione, poi aggiorna secondo le istruzioni ufficiali.** Indica le alternative disponibili se manca un pacchetto compatibile.
+![Pagina delle avventure da tavolo: dove iniziare Porto Nebbia: L’ultima luce](./website-docs/public/assets/current/it/ttrpg-current.png)
 
-**Guide e segnalazioni di bug, richieste di funzioni e problemi della documentazione sono nella [documentazione ufficiale](https://docs.storyforge-lab.com/en/).**
+Con un Custode IA a condurre la partita, tu e i tuoi compagni indagate su un vecchio naufragio, cercate indizi e decidete il finale. Il pacchetto di gioco è incluso nel repository. Configura la tua API del modello per iniziare. L’immagine sopra mostra da dove avviare la demo giocabile.
 
-**Aggiungi una Star in alto a destra nel repository per ritrovare il progetto e seguirne gli aggiornamenti.**
+**Come si gioca:** proponi un’azione → risolvila secondo le regole → ricevi la risposta del Custode → consulta gli indizi → salva e continua.
 
----
-
-## Importante — Usa agent locali (come Trae di ByteDance o WorkBuddy di Tencent; scaricali dai rispettivi siti ufficiali e accedi per ricevere una quota gratuita) per diagnosticare problemi e inviare segnalazioni
-
-StoryForge è ancora in sviluppo ed è **sviluppato e mantenuto da una sola persona**. Con tante funzioni possono verificarsi bug. Le segnalazioni sono benvenute.
-
-**Un Agent locale può aiutarti sia con il sorgente Git sia con il client scaricato.** Se un capitolo non si apre, generazione o salvataggio falliscono o l’app si chiude, chiedigli di esaminare errori e diagnostica disponibile e inviare direttamente una segnalazione. **Copia questo prompt descrivendo il problema.**
-
-> Il mio StoryForge ha questo problema: «descrizione». Controlla versione, messaggi d’errore e diagnostica pertinente. Raccogli passaggi di riproduzione, risultato atteso ed effettivo e log utili, poi **invia direttamente una segnalazione tramite l’ingresso ufficiale di feedback del progetto**. Se esiste già lo stesso problema, integra la segnalazione esistente. Rimuovi chiavi API, dati dell’account e manoscritti privati prima dell’invio, poi dammi numero o link della segnalazione. **Conserva opere, configurazione e modifiche locali, prosegui l’indagine e proponi una correzione.**
-
-L’Agent può diagnosticare, organizzare e inviare insieme le informazioni necessarie al manutentore. Può anche aiutarti a risolvere problemi semplici mentre continui a usare l’app e aspetti aggiornamenti. **Esegui un backup prima delle operazioni sui dati e conserva file originali e opere prima delle modifiche.**
-
-Puoi inoltre sviluppare funzioni con un Agent locale, creare un tuo progetto o contribuire a StoryForge tramite PR.
-
----
-
-## Sito ufficiale, anteprima e documentazione
-
-Scopri il progetto sul sito, esplora la vera interfaccia nell’anteprima isolata e scarica i sorgenti per lavorare con tutte le funzioni.
-
-| Accesso | Scopo |
-|---|---|
-| [Sito ufficiale](https://storyforge-lab.com/) | Progetto, prodotti, laboratorio della comunità e contatti |
-| [Anteprima](https://storyforge-lab.com/storyforge/) | Interfaccia reale, esempi, copie di prova e modifica manuale; configurazione API, generazione IA e servizi esterni disabilitati |
-| [Laboratorio della comunità](https://storyforge-lab.com/workshop) | Scoprire plugin e contenuti, verificare autori e dipendenze, scaricare e importare in locale |
-| [Documentazione](https://docs.storyforge-lab.com/en/) | Installazione, primi passi, prodotti, modelli, backup, metodi di prompt, plugin e problemi |
-| [Novità e sviluppo](https://docs.storyforge-lab.com/en/updates/changelog) | Modifiche in main, lavoro non integrato e verifiche storiche |
-
-[Stato di sviluppo](https://docs.storyforge-lab.com/en/updates/development-status) · [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases)
-
-La documentazione è in cinese e inglese. L’anteprima usa un archivio separato nel browser; i manoscritti non passano automaticamente tra versioni, domini o porte. Le Release sono fisse; main, pubblicazione dell’app e documentazione hanno stati distinti.
-
-## Funzioni recenti e utilizzo
-
-Verificato rispetto a main remoto il 13 ottobre 2026. Romanzi, racconti, sceneggiature, fumetti, materiali per serie animate e motore del mondo hanno accessi ufficiali. Nodi e prodotti interattivi restano anteprime; API plugin 1 / SDK 0.1 è una versione per sviluppatori.
-
-### Preproduzione di serie animate
-
-Da un’idea o un romanzo si preparano bibbia della serie, episodi, personaggi/costumi/ambienti/oggetti/suoni, copioni, storyboard e fotogrammi di riferimento. Prompt di immagine e movimento sono separati. Continuità, diritti e limiti vengono controllati prima dei pacchetti Seedance, Runway, LTX o generici. Materiali e consegne mantengono versioni; le revisioni richiedono di controllare le inquadrature interessate. Video, montaggio e missaggio avvengono all’esterno; ogni servizio decide quali opzioni supporta.
-
-[Guida pratica](https://docs.storyforge-lab.com/en/features/motion-drama)
-
-### Plugin e laboratorio creativo
-
-Plugin funzionali, contenuti senza codice e raccolte con dipendenze bloccate si attivano per opera o mondo. Dodici esempi coprono note, schede, calendari, cronologie, bacheche, nodi, IA e strumenti. Le sostituzioni dedicate riguardano storia del mondo e progresso narrativo. Attiva esplicitamente l’anteprima in `/workshop/discover`, crea un’opera di prova e conferma la fiducia. Disattivare o disinstallare conserva i dati. Il SDK verifica e crea `.sfplugin`; istruzioni IA e kit Skill aiutano lo sviluppo. Le interfacce native condividono l’origine: le capacità dichiarate non sono una sandbox contro codice malevolo. Catalogo pubblico e gestione locale hanno ruoli distinti.
-
-[Guida pratica](https://docs.storyforge-lab.com/en/workshop/)
-
-### Nodi: collegare, rivedere e riprendere
-
-Aggiungi o cerca nodi, trascina da ingressi o uscite e collega nodi compatibili. Modelli di prompt, variabili, temperatura, token e numero di candidati si salvano nel grafo senza cambiare il modello globale. Eseguire fino a un nodo tratta solo i prerequisiti. I candidati salvati seguono, dove consentito, l’adozione del romanzo. Riprendere dopo un aggiornamento non avvia una generazione; la verifica completa tra modalità continua.
-
-[Guida pratica](https://docs.storyforge-lab.com/en/features/nodes)
-
-### Codex locale e modelli per attività
-
-Oltre alle API e ai servizi locali compatibili, Codex app-server può riutilizzare un account ChatGPT autenticato in locale: rileva accesso, scegli modello e assegna preset senza chiave API per questo canale. Solo testo e output strutturato, non da un sito puramente statico. Immagini, audio ed embedding richiedono configurazioni separate. Si applicano limiti di abbonamento e autorizzazioni del modello. Le richieste recenti aiutano dopo disconnessioni; risultati ignoti non vengono reinviati né spostati automaticamente a un’altra API a pagamento.
-
-[Guida pratica](https://docs.storyforge-lab.com/en/getting-started/model-config)
-
-## Caratteristiche tecniche
-
-| Tecnologia o progetto | Ruolo e valore |
-|---|---|
-| React + TypeScript + Vite | Interfacce e tipi di dominio; Zustand per lo stato, TipTap per il testo, Three.js per scene 3D integrate |
-| Dexie / IndexedDB | Archivio locale; PROJECT_TABLES governa backup, importazione, eliminazione, migrazione e rimappatura dei riferimenti |
-| Contesto e adozione tracciabili | CONTEXT_SOURCES + assembleContext() registrano le letture; Context Gateway recupera fonti; FIELD_REGISTRY + AdoptionSchema + adopt() regolano le scritture ufficiali |
-| Harness persistente | Skill, contratti, eventi, checkpoint, candidati e ricevute; controlli di versione/ambito e ripresa dei risultati salvati |
-| Prodotti indipendenti e mondi congelati | Work possiede i contenuti; ogni prodotto legge il proprio SourcePlan e possiede media, pubblicazioni e salvataggi senza riscrivere il romanzo |
-
-Architettura e prove sotto precisano i limiti. Qualità letteraria, comportamento dei personaggi e capacità dei fornitori richiedono ancora il giudizio dell’autore.
-
-**Approfondimenti:** [Preproduzione animata](https://docs.storyforge-lab.com/en/features/motion-drama) · [Installare e sviluppare plugin](https://docs.storyforge-lab.com/en/workshop/) · [Nodi](https://docs.storyforge-lab.com/en/features/nodes) · [Configurare modelli](https://docs.storyforge-lab.com/en/getting-started/model-config) · [Backup e ripristino](https://docs.storyforge-lab.com/en/guides/backup-restore) · [Metodi di prompt](https://docs.storyforge-lab.com/en/prompts/) · [Feedback e assistenza](https://docs.storyforge-lab.com/en/feedback/)
-
-## Prova una storia originale
-
-### Fog Harbor: The Last Light — anteprima comunitaria di gioco di ruolo
-
-Indaga su un vecchio naufragio con due compagni IA, proteggi i segreti del tuo personaggio e decidi come torneranno le navi stanotte. Un narratore IA (KP) conduce l’avventura con regole originali **2d6**, **7 scene, 6 indizi e 3 finali**.
-
-![Schermata di avvio dell’avventura Fog Harbor](./docs/assets/readme/ttrpg-current.png)
-
-Il gioco e i contenuti multimediali inclusi sono nel repository. Configura la tua API del modello per iniziare. L’immagine mostra il vero punto di accesso all’avventura.
-
-**Ciclo di gioco:** proponi un’azione → risolvi le regole → leggi la risposta del narratore → esamina gli indizi → salva e continua.
+[Avvio dell’app e configurazione dei modelli](#section-334c20e1a48091b9) · [Guida per i giocatori](./examples/ttrpg/README.md) · [Resoconto della produzione e delle prove di gioco effettive](./examples/ttrpg/fog-harbor/production-status.md)
 
 <details>
-<summary>Come giocare e limiti attuali</summary>
+<summary>Come provare il gioco e cosa è disponibile al momento</summary>
 
-Avvia il codice aggiornato di `main`, apri **TTRPG** (`跑团`) e scegli l’avventura sotto la sezione di produzione, oppure visita `/storyforge/play`. Configura il modello e scegli un personaggio. Puoi giocare da solo con compagni IA o passandovi lo stesso dispositivo. Progressi, ripresa e checkpoint sono locali. Il multigiocatore pubblico online non è disponibile; sullo stesso dispositivo i segreti non sono protetti dal proprietario.
+- **Conduzione affidata a un Custode IA**: gioca in solitaria con due compagni IA o in gruppo, passandovi lo stesso dispositivo.
+- **Regole originali 2d6** con indagini, indizi, segreti dei personaggi e scelte finali che hanno un costo.
+- 7 scene, 6 indizi e 3 finali. Puoi mettere in pausa, ricaricare e riprendere oppure caricare un punto di controllo.
+- Il pacchetto di gioco, la copertina e le risorse multimediali incluse sono già nel repository. Non serve cercare un altro modulo.
 
-[Guida del giocatore](./examples/ttrpg/README.md) · [Evidenze di produzione e partite](./examples/ttrpg/fog-harbor/production-status.md)
+**Per iniziare:** Avvia l’ultima versione del ramo principale → «Gioco di ruolo da tavolo» nella pagina iniziale → «Opere di gioco di ruolo» più in basso → «Inizia una nuova avventura». Puoi anche aprire `/storyforge/play` su questo sito. Configura la tua API del modello, poi scegli il personaggio e la modalità di partecipazione per iniziare.
+
+Quest’opera è un’anteprima locale per la comunità. Il multigiocatore pubblico online non è ancora stato attivato. Nemmeno passarsi lo stesso dispositivo per giocare protegge i segreti dal suo proprietario. Per i dettagli, consulta la [guida per i giocatori](./examples/ttrpg/README.md) e il [resoconto della produzione e delle prove di gioco effettivamente svolte](./examples/ttrpg/fog-harbor/production-status.md).
 
 </details>
 
-## Perché StoryForge
+<a id="section-1a0d2bc408a8322a"></a>
 
-- **Memoria collegata al manoscritto.** Testo originale, fatti, riassunti e ricerca aiutano a recuperare indizi lontani; i cambiamenti confermati dopo un capitolo alimentano il lavoro successivo.
-- **Percorsi dedicati a ogni prodotto.** La narrativa breve controlla lunghezza e completamento, la sceneggiatura conserva le scelte di adattamento, il fumetto separa vignette, immagini e lettering.
-- **La decisione resta all’autore.** La creazione ufficiale produce prima proposte. Harness aggiunge protezione delle revisioni, evidenze di esecuzione e recupero degli stati salvati.
+### Tre giochi narrativi in 3D · Vivili in un mondo aperto testuale
 
-[Avvio rapido](#quick-start) · [Prodotti](#products) · [Prima sessione](#first-session) · [Mondi](#worlds) · [Harness](#architecture) · [Privacy](#privacy) · [Comunità](#community)
+Dopo aver avviato l’applicazione dal codice sorgente più recente di `main`, vai a **Mondo aperto testuale → Giochi narrativi integrati**. Non servono API, modelli aggiuntivi o motori di gioco esterni. La pagina iniziale non mostra le schede di questi tre giochi.
 
+| Opera | Contenuto | Percorso locale |
+|---|---|---|
+| Traccia di marea: Tra due suoni | Circa 4–5 minuti; indagine, strumenti, apertura delle paratoie nell’ordine previsto, due percorsi di salvataggio e un finale | `/storyforge/play/tidemark-echo` |
+| Traccia di marea: L’ultima luce | Dieci capitoli di fantasy ambientato sulla costa, una trama principale di almeno 30.000 caratteri cinesi, almeno 500 battute distinte e quattro finali | `/storyforge/play/tidemark` |
+| Afelio: Molo sette | Dieci capitoli di fantascienza nello spazio profondo, enigmi legati alle apparecchiature, trame secondarie e quattro finali; raggiunge anch’esso il minimo di contenuto per un’opera lunga | `/storyforge/play/aphelion` |
+
+Ti consigliamo di iniziare con «Tra due suoni». Su computer puoi muoverti con WASD, con i tasti freccia o facendo clic; premi E per interagire con ciò che si trova nelle vicinanze. Su mobile usa i pulsanti sullo schermo. Le impostazioni offrono esplorazione testuale, grafica leggera e modalità di lettura. Al primo avvio esplicito verranno preparate una versione separata del mondo e una pubblicazione separata del gioco. I progressi vengono salvati nel browser in uso. I nuovi viaggi e le diramazioni dai checkpoint mantengono intatto il salvataggio originale; un backup completo del progetto permette di ripristinare i progressi di gioco. Per installare le dipendenze npm serve una connessione a Internet. Una volta completato il caricamento, puoi giocare la trama principale offline.
+
+Le tre opere usano script congelati, senza dialoghi con l’IA a input libero né doppiaggio dei personaggi. Ciò non significa che tutte le funzionalità generali per la produzione di giochi siano complete. I vecchi archivi di rilascio non riceveranno automaticamente questi contenuti. Scarica preferibilmente la [versione portatile più recente](https://github.com/yuanbw2025/storyforge/releases/latest); puoi anche eseguire la versione più recente di `main`.
+
+<a id="section-905473a352159370"></a>
+<a id="perche-storyforge"></a>
+
+## Perché scegliere StoryForge
+
+- **La narrativa lunga ha una memoria tracciabile.** Il testo originale, i fatti, i riepiloghi e il recupero su richiesta aiutano a ritrovare gli indizi disseminati all’inizio. Il riordino a fine capitolo fa confluire le modifiche confermate nella scrittura successiva. [Scopri la narrativa lunga](#section-6c687a867b51f1f4)
+- **Ogni tipo di opera ha un flusso di produzione dedicato.** Per la narrativa breve si verificano la lunghezza e la stesura finale; le sceneggiature conservano gli elementi alla base dell’adattamento; i fumetti gestiscono separatamente vignette, immagini e lettering. [Scopri i prodotti di creazione autonomi](#section-0fdaff4e29d42c06)
+- **La generazione con l’IA è sotto il tuo controllo.** Il flusso di creazione formale produce prima delle proposte, che vengono riportate nell’opera solo dopo la conferma dell’autore. Harness offre protezione delle versioni, riscontri delle esecuzioni e meccanismi di ripristino. [Consulta l’architettura e i riscontri dei test](#section-28fbf09dfe7c9c53)
+
+**In questa pagina:** [Avvio rapido](#section-334c20e1a48091b9) · [Scegli un prodotto](#section-e66f1d8f253abd43) · [La tua prima creazione](#section-8672f5bebf7c9963) · [Narrativa lunga e nodi](#section-6c687a867b51f1f4) · [Sceneggiature brevi e fumetti](#section-0fdaff4e29d42c06) · [Mondi ed esperienze interattive](#section-584ea2621d0d15bb) · [Harness](#section-28fbf09dfe7c9c53) · [Modelli e costi](#section-b3344a94fa0a17e0) · [Backup e privacy](#section-b6e483e47b929ed0) · [Community e assistenza](#section-b87573b8d1fb68c0)
+
+<a id="section-334c20e1a48091b9"></a>
+<a id="avvio-rapido"></a>
 <a id="quick-start"></a>
 
-## Avvio rapido
+## Guida rapida
 
-Apri [l’app web](https://yuanbw.vercel.app/storyforge/) o esegui il codice in locale. Per la creazione locale di base non serve un account StoryForge. L’IA usa le tue credenziali del fornitore e i costi API sono separati. Il sito può essere meno aggiornato di `main`; le vecchie Release sono versioni fisse.
+> **Nota sulla versione**: Questo articolo è stato verificato rispetto al ramo main del 13/10/2026. Le schermate esistenti mostrano ancora l’interfaccia verde acqua del 15/09/2026. Narrativa lunga, narrativa breve, sceneggiature, fumetti, risorse per serie a fumetti animate e motore del mondo dispongono ora di punti di accesso ufficiali. Le avventure testuali e i mondi aperti testuali sono ancora in fase di sviluppo. Per i servizi online e le funzionalità specifiche di ciascun prodotto, fanno fede le descrizioni delle rispettive pagine. Le release precedenti sono versioni fisse e non includono tutte le funzionalità aggiunte in seguito al ramo principale. Il sito online potrebbe non essere ancora allineato a causa dei tempi di distribuzione. Per provare le nuove funzionalità descritte in questo articolo, si consiglia di usare il codice sorgente più recente del ramo principale.
 
-Usa **Node.js 24** e npm, come nella CI:
+<a id="section-0526f026473214d6"></a>
+
+### Prova il progetto sul sito ufficiale
+
+[Accedi alla versione dimostrativa sul sito ufficiale](https://storyforge-lab.com/storyforge/): esplora l’interfaccia reale del prodotto, le opere incluse e le copie di esempio, e prova a modificarle manualmente. La configurazione delle API, la generazione con IA e i servizi esterni sono disattivati. I dati della demo sono salvati in uno spazio separato nel browser in uso. Non vengono caricati online e la demo non legge i manoscritti né le chiavi della versione locale. Per le tue opere, usa la versione completa qui sotto e crea le tue copie di backup.
+
+Gli sviluppatori possono usare `npm run build:showcase` per generare un pacchetto demo statico autonomo in `dist-showcase/`, da distribuire su `/storyforge/`. Condivide le pagine e la logica di dominio con la build ordinaria `npm run build`, ma usa un database e un prefisso di archiviazione separati. Non sostituire la build dimostrativa del sito ufficiale con quella ordinaria. Per la distribuzione occorre anche configurare le rotte statiche in sola lettura e la CSP; consulta `docs/WEBSITE-EXPERIENCE.md` nel repository platform.
+
+<a id="section-8f2fd22ffd6cf2de"></a>
+
+### Apri online
+
+Accedi a **[StoryForge online](https://yuanbw.vercel.app/storyforge/)**. Nel codice sorgente attuale, la nuova interfaccia verde acqua è il punto di accesso ufficiale. Ogni prodotto ha una pagina dedicata alla creazione e alla gestione delle opere. La sezione «Opere di esempio» della pagina iniziale permette di leggere e provare le opere esistenti. Le avventure testuali e i mondi aperti testuali sono ancora indicati come funzionalità in sviluppo e non ufficiali.
+
+Le funzioni essenziali di creazione in locale non richiedono un account StoryForge. Per generare contenuti con l’IA devi configurare un servizio di modelli. Al primo utilizzo, puoi creare un’opera e compilare a mano i dettagli dell’ambientazione prima di collegare l’IA.
+
+Se l’interfaccia online è diversa da quella descritta qui o se le restrizioni tra origini del browser limitano l’accesso all’API del modello, usa il metodo locale illustrato sotto. Il sito e l’indirizzo locale hanno dati del browser separati: esporta un backup prima di passare dall’uno all’altro.
+
+<a id="section-3929f5867ab6844b"></a>
+
+### Esecuzione in locale
+
+Si consigliano **Node.js 24** (la stessa versione usata nella CI) e npm. L’applicazione può essere eseguita dal codice sorgente su Windows, macOS e Linux.
 
 ```bash
-git clone https://github.com/yuanbw2025/storyforge.git
+git clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git
 cd storyforge
 npm ci
 npm run dev
 ```
 
-Apri l’indirizzo indicato da Vite con il percorso `/storyforge/` e lascia il terminale in esecuzione. Uno ZIP del codice richiede gli stessi comandi dopo l’estrazione: non è un programma di installazione desktop.
+Su Windows, usa Git for Windows e scegli un percorso più breve per la directory. Il comando di clonazione indicato sopra abilita i percorsi lunghi per questo repository prima del checkout. Se compare `Filename too long` o si verifica un errore fatale durante il checkout, fermati e non eseguire npm. Conserva la directory incompleta e le modifiche locali al suo interno, quindi clona il repository in una nuova directory per evitare di sovrascrivere i file. Ora `npm run dev` si rifiuta di avviare Vite se mancano file sorgente o di configurazione essenziali; questo controllo non garantisce che tutti i file siano integri. Consulta la [documentazione sulla configurazione della clonazione con Git](https://git-scm.com/docs/git-clone#Documentation/git-clone.txt--ckeyvalue).
 
-Dalla home, apri le impostazioni del modello in alto a destra (`模型与本地设置`). Scegli il fornitore e inserisci API Key, Base URL e un modello accessibile. Prova la connessione e una piccola generazione prima di attività lunghe. La connessione riuscita non certifica qualità, credito o capacità di contesto. Per errori CORS segui le istruzioni del proxy locale nel pannello.
+Apri l’indirizzo mostrato nel terminale. Il percorso dell’applicazione è `/storyforge/`. La configurazione predefinita usa `http://localhost:1111/storyforge/`. Se l’avvio non riesce, controlla prima gli errori nel terminale. Lascia il terminale in esecuzione durante l’uso e premi `Ctrl+C` per uscire.
 
+**Non vuoi installare un ambiente di sviluppo?** Apri la [pagina di download dell’ultima versione](https://github.com/yuanbw2025/storyforge/releases/latest), scegli lo ZIP portatile più recente per il tuo computer, estrai l’intera cartella e avvia `Start-StoryForge`. Il pacchetto include l’interfaccia attuale, le risorse multimediali integrate e Node.js: non occorre installare dipendenze npm. Su Windows fai doppio clic su `.cmd`, su Mac fai doppio clic su `.command`, su Linux esegui `.sh`. Per i passaggi dettagliati consulta la [guida all’installazione](https://docs.storyforge-lab.com/it/getting-started/install). Per creare con l’IA devi configurare personalmente il servizio del modello. I prodotti in anteprima mantengono il contrassegno di anteprima.
+
+Anche senza Git puoi [scaricare il codice sorgente più recente di main in formato ZIP](https://github.com/yuanbw2025/storyforge/archive/refs/heads/main.zip). Estrai l’archivio, poi esegui `npm ci` e `npm run dev` nella directory del progetto.
+
+[Ultima versione e download](https://github.com/yuanbw2025/storyforge/releases/latest) offre il pacchetto portatile attuale; [Tutte le versioni precedenti](https://github.com/yuanbw2025/storyforge/releases) mantiene disponibili le versioni meno recenti. **Lo ZIP «Source code» contiene ancora il codice sorgente e richiede i comandi sopra indicati; non confonderlo con lo ZIP portatile.**
+
+<a id="section-c9d595f176898f8a"></a>
+
+### Collegare l’IA per la prima volta
+
+1. Fai clic su **«Modelli e impostazioni locali»** in alto a destra nella pagina iniziale, oppure apri **«Impostazioni»** a sinistra nell’area di lavoro Narrativa lunga.
+2. Seleziona un fornitore. Per il canale API, inserisci la tua chiave API, l’URL di base e il nome del modello. Il canale Codex locale rileva l’accesso a ChatGPT e ti consente di selezionare un modello senza inserire una chiave. Il modello deve essere effettivamente utilizzabile dal tuo account.
+3. Esegui il test di connessione per controllare la configurazione, poi prova una generazione su piccola scala per verificare il risultato dell’attività. Una connessione riuscita non garantisce che il saldo e la lunghezza dell’output siano sufficienti o che tutte le funzionalità necessarie per le attività siano disponibili.
+4. In caso di errore tra origini diverse, segui le indicazioni nella pagina delle impostazioni per usare il proxy locale. Non inserire la chiave API nella descrizione di un’opera, in un prompt o in un commento pubblico.
+
+Per maggiori dettagli, vedi [Modelli e costi](#section-b3344a94fa0a17e0) qui sotto.
+
+<a id="section-e66f1d8f253abd43"></a>
+<a id="scegli-da-dove-iniziare"></a>
 <a id="products"></a>
 
-## Scegli da dove iniziare
+## Parti dal tuo obiettivo
 
-![Pagina dei prodotti StoryForge](./docs/assets/readme/home-current.png)
+![Pagina iniziale attuale di StoryForge: accesso alle opere indipendenti, al motore del mondo e alle esperienze interattive](./website-docs/public/assets/current/it/home-current.png)
 
-| Obiettivo | Accesso | Risultato e stato |
+| Cosa vuoi fare | Da dove iniziare | Cosa ottieni |
 |---|---|---|
-| Scrivere un romanzo | Romanzo | Personaggi, scalette, capitoli, continuità e revisione; percorso tecnico attuale validato |
-| Concludere un’opera breve | Narrativa breve | Progetto, schede dei capitoli, stesura, revisione, edizione immutabile; Markdown/TXT/JSON |
-| Adattare in sceneggiatura | Romanzo in sceneggiatura | Fonti fissate, decisioni, scene strutturate, verifiche; Fountain/FDX/stampa |
-| Adattare in fumetto | Romanzo in fumetto | Pagine, vignette, riferimenti visivi, lettering, edizioni; PNG/WebP/CBZ/PDF |
-| Preparare una serie animata | Materiali per serie animate | Bibbia, episodi, materiali, storyboard e pacchetti; video prodotto all’esterno |
-| Creare un mondo | Motore dei mondi | Contenuto semantico, derivazione esplicita, versioni immutabili e lettura |
-| Comporre un flusso visivo | Modalità a nodi | Anteprima; condivide logica e dati del romanzo |
-| Giocare o creare esperienze | TTRPG / Chat con personaggi / Città IA / Giochi testuali | Anteprime con cicli propri di produzione ed esecuzione |
+| Scrivere un romanzo, un romanzo online o una serie di storie | Narrativa lunga → Biblioteca delle opere → Nuova opera di narrativa lunga | Dall’ambientazione, dai personaggi e dalle scalette di volumi e capitoli fino al manoscritto, con la gestione continua di anticipazioni, fatti e stati dei personaggi |
+| Portare a termine una storia dalla struttura compatta | Narrativa breve → Biblioteca delle opere → Nuova opera di narrativa breve | Progettazione della storia, schede dei capitoli, scrittura capitolo per capitolo, revisione e correzione, ed esportazione del testo finale |
+| Adattare un romanzo esistente in una sceneggiatura | Sceneggiatura → Biblioteca delle opere | Analisi della fonte, pianificazione dell’adattamento, scrittura delle scene ed esportazione in Fountain, in FDX o per la stampa |
+| Adattare un romanzo esistente in un fumetto | Fumetto → Biblioteca delle opere | Suddivisione in pagine, storyboard, riferimenti visivi dei personaggi, immagini e lettering, ed esportazione della versione storyboard o della versione visiva |
+| Preparare materiali di produzione video per fumetti animati o fiction brevi | Materiali per fumetti animati → Biblioteca delle opere → Studio di produzione di fumetti animati | Ambientazione della serie, sceneggiature per episodio, materiali con controllo delle versioni, storyboard, fotogrammi di riferimento e pacchetti di input per strumenti esterni |
+| Costruire un mondo narrativo riutilizzabile | Motore dei mondi → I miei mondi → Nuovo mondo | Ambientazione, personaggi e regole indipendenti; dopo la conferma, il tutto viene fissato in una versione del mondo utilizzabile come riferimento |
+| Combinare liberamente le fasi di creazione della narrativa lunga | Narrativa lunga → Area di lavoro della narrativa lunga → Creazione a nodi | Collega materiali e azioni di generazione in un grafo visivo a nodi e riutilizza i dati e le funzionalità della narrativa lunga |
+| Giocare prima un tratto di una storia già pronta | Gioco di ruolo da tavolo → Biblioteca delle opere o Gioca | Porto nella nebbia: L’ultima luce, con un Custode IA, indagini, compagni, segreti e scelte sul finale |
+| Creare interazioni con personaggi o giochi testuali | Chat con i personaggi, Città IA o AVG; le avventure testuali e i mondi aperti sono in sviluppo | Crea un’esperienza indipendente a partire da un mondo consolidato e prova ogni prodotto in base alla sua fase di sviluppo |
 
-Scrivere un romanzo non richiede il motore dei mondi. L’autore può derivare esplicitamente un mondo da contenuti confermati di romanzi o opere brevi. Sceneggiature e fumetti sono adattamenti indipendenti, senza questa esportazione. Un’avventura pubblicata può essere giocata senza creare prima un mondo.
+**Se vuoi solo scrivere narrativa, non è necessario creare prima un motore del mondo.** Dalla narrativa lunga o breve si può derivare un mondo dopo la conferma dell’autore; sceneggiature e fumetti hanno ciascuno un processo di adattamento indipendente. Non serve creare un mondo neppure per giocare a un gioco di ruolo da tavolo già incluso.
 
+<a id="section-8672f5bebf7c9963"></a>
+<a id="la-tua-prima-sessione-di-scrittura"></a>
 <a id="first-session"></a>
 
-## La tua prima sessione di scrittura
+## La tua prima creazione
 
-1. Apri **Romanzo** (`长篇`) → **Biblioteca** (`作品库`) → **Nuovo romanzo** (`新建长篇`) e inserisci il titolo.
-2. Annota intenzioni, riferimenti e regole di scrittura; aggiungi le informazioni utili alla storia.
-3. Progetta conflitto e personaggi, poi volumi e capitoli. Scrivi a mano o modifica e approva le proposte dell’IA.
-4. Sviluppa scene e testo. Controlla i cambiamenti a fatti, stati, relazioni e anticipazioni prima di continuare.
-5. Apri **Gestione dati** (`数据管理`) ed esporta il testo e un backup JSON completo.
+![Biblioteca di narrativa lunga: crea un’opera nella pagina del prodotto](./website-docs/public/assets/current/it/longform-create-current.png)
 
-![Scaletta di romanzo con un esempio scritto manualmente](./docs/assets/readme/longform-outline-current.png)
+Prendendo come esempio il formato lungo, puoi completare il primo round in questo modo:
 
-## Cosa fa ogni prodotto per la tua opera
+1. **Crea un’opera**: apri «Narrativa lunga» in alto, fai clic su «Nuova opera di narrativa lunga» nella biblioteca e inserisci un nome. Puoi impostare la cartella del progetto in seguito.
+2. **Descrivi cosa vuoi scrivere**: nell’area di lavoro di narrativa lunga, organizza obiettivi, riferimenti e requisiti nelle sezioni «Panoramica dell’opera», «Ispirazione e riferimenti» e «Progettazione della storia». Compila solo ciò che ti serve per quest’opera: non devi definire tutto in anticipo.
+3. **Costruisci la struttura della storia**: definisci il conflitto, i personaggi e le motivazioni in «Progettazione della storia» e «Progettazione dei personaggi», poi apri «Scaletta» per organizzare volumi e capitoli. Puoi scrivere la scaletta di persona oppure chiedere proposte all’IA, modificarle e confermarle.
+4. **Scrivi il primo capitolo**: apri «Capitoli» e sviluppa il testo a partire dalla scaletta generale e da quella dettagliata usando gli strumenti di generazione, continuazione o modifica. Esamina ogni proposta prima di decidere se accettarla.
+5. **Tieni traccia delle conseguenze**: verifica cosa cambia con questo capitolo nei fatti, nello stato dei personaggi, nelle relazioni e nelle anticipazioni narrative. Conferma cosa conservare come base per il capitolo successivo.
+6. **Porta con te l’opera**: apri «Versioni ed esportazione», esporta il testo in Markdown o TXT e salva una copia di sicurezza completa in JSON.
 
-### Romanzi e nodi
+Le schermate usano l’opera isolata «Lettere dal faro · Demo dell’interfaccia» per mostrare l’interfaccia attuale così com’è; le opere integrate disponibili per la lettura si trovano in «Home → Opere di esempio».
 
-Lo spazio del romanzo comprende riferimenti, ambientazione, personaggi e relazioni, trame, scalette, capitoli, anticipazioni, fatti, inventari, stile, modelli di prompt e cronologia.
+<a id="section-f12c714325396bed"></a>
+<a id="cosa-fa-ogni-prodotto-per-la-tua-opera"></a>
 
-La memoria mantiene il **testo originale come evidenza**, fatti e stati strutturati, riassunti di capitolo/volume/opera e indici di ricerca. Context Gateway individua le risorse prima di leggerne i dettagli e registra le fonti effettivamente usate. Riassunti e indici derivati vengono confrontati con gli hash delle fonti; se mancanti o obsoleti, si può tornare al testo originale. Il perimetro dell’opera e i confini temporali filtrano il recupero.
+## Cos’altro fa StoryForge per aiutarti a creare
 
-Dopo un capitolo, l’elaborazione propone cambiamenti a fatti, personaggi, relazioni, oggetti, cronologia, indizi e trame, da confermare. L’analisi d’impatto riguarda i piani futuri senza riscrivere silenziosamente la storia confermata. I controlli di versione impediscono a proposte vecchie di sovrascrivere modifiche recenti.
+Quando una storia si allunga, occorre ritrovare gli indizi seminati molto tempo prima. Quando un romanzo diventa una sceneggiatura, bisogna riorganizzare conflitti e scene. Anche un fumetto con splendide immagini ha bisogno del giusto ordine di lettura, dei dialoghi e della continuità. Per rispondere a queste esigenze concrete, StoryForge ha creato flussi di produzione distinti per i vari prodotti, tutti basati su un’infrastruttura di esecuzione IA comune, tracciabile e ripristinabile.
 
-I nodi ufficiali riutilizzano gli stessi Skills, dati e processi di approvazione, rendendo componibili passaggi e risultati intermedi. Le bozze sperimentali non possono entrare nel contenuto ufficiale. L’interoperabilità completa tra le due interfacce è ancora in validazione.
+<details>
+<summary>Mostra le principali scelte progettuali e il valore pratico di ciascun prodotto</summary>
 
-[Ricerca narrativa](./src/lib/context-gateway/narrative-retrieval.ts) · [Elaborazione dopo il capitolo](./src/lib/ai/chapter-memory/run-chapter-memory.ts) · [Contratto romanzo/nodi](./docs/products/LONGFORM-AND-NODE.md)
+| Prodotto | Principali soluzioni progettuali implementate | Vantaggi per chi lo usa |
+|---|---|---|
+| Narrativa lunga | Testo sorgente, fatti strutturati, riepiloghi su più livelli e recupero su richiesta; riordino dopo ogni capitolo e analisi delle ricadute successive | Recuperare i riscontri precedenti per dare continuità a personaggi, anticipazioni, trame principali e secondarie; capire che cosa comporta ogni modifica |
+| Nodi (anteprima) | Nodi visivi associati alle azioni formali della narrativa lunga, con opera, memoria e flusso di adozione delle proposte condivisi | Suddividere la generazione in passaggi, combinare i risultati intermedi e proseguire la creazione a partire da un’opera esistente |
+| Narrativa breve | Contratti specifici per lunghezza e capitoli, conferma capitolo per capitolo, revisione con riscontri nel testo sorgente e verifica del manoscritto finale | Sviluppare un’idea in un racconto di lunghezza controllabile, in cui sia possibile individuare i problemi ed esportare le versioni |
+| Sceneggiatura | Blocco del testo sorgente e collegamento tra fatti e nessi causali, decisioni di adattamento, beat, scene e testo strutturato della sceneggiatura | Risalire alla motivazione di ogni taglio o modifica e valutare separatamente la fedeltà all’originale e l’efficacia drammatica |
+| Fumetto | Produzione per fasi dalla sceneggiatura alle vignette, schede visive dei personaggi, ordine di lettura esplicito e livello di lettering separato | Intervenire separatamente su narrazione, immagini e dialoghi; rifare una singola vignetta e verificare la leggibilità dell’intera pagina |
+| Motore dei mondi | Istantanee semantiche con provenienza, versioni immutabili dei mondi e accesso in base alle esigenze del prodotto | Usare lo stesso mondo come riferimento per più opere e sapere quale versione dell’ambientazione è stata usata in ogni produzione |
+| Prodotti interattivi (anteprima) | Regole, conoscenze dei personaggi, eventi, salvataggi e stati della messa in scena distinti | Far sì che le azioni abbiano conseguenze registrabili e che giocatori e rami diversi abbiano esperienze indipendenti |
 
-### Narrativa breve: un percorso verificabile fino alla conclusione
+Le sezioni seguenti illustrano, per ciascun prodotto, questi meccanismi, i punti da cui accedervi e i limiti attuali. Puoi anche consultare direttamente [l’architettura del framework di esecuzione Harness e il ciclo di verifica della coerenza a lungo termine](#section-28fbf09dfe7c9c53) e verificare l’implementazione nel codice sorgente e nei test di regressione.
 
-Il percorso dedicato mira a **5.000–25.000 caratteri cinesi in 3–8 capitoli**: brief, progetto, schede, stesura, revisione, riscrittura e pubblicazione. Controlla lunghezza reale, struttura, testo mancante e proposte in sospeso. I problemi di revisione citano capitoli e brani; la revisione è legata all’hash del manoscritto e deve essere aggiornata dopo modifiche. Le riscritture sono mirate a singoli capitoli. I problemi bloccanti impediscono la pubblicazione; ogni edizione accettata diventa immutabile e conserva quelle precedenti.
+</details>
 
-[Produzione e criteri di completamento](./src/lib/short-novel/service.ts) · [Esecuzioni IA persistenti dedicate](./src/lib/agent/run/short-novel-durable.ts)
+<a id="section-6c687a867b51f1f4"></a>
+<a id="romanzi-e-nodi"></a>
 
-### Sceneggiature: adattamenti tracciabili e scene strutturate
+## Narrativa lunga e nodi
 
-Il percorso fissa le fonti selezionate e le collega a fatti, causalità, scelte di adattamento, passaggi narrativi, schede e scene. Si può vedere perché un evento è stato eliminato, unito o trasformato. Le scene usano un **AST**, una rappresentazione strutturata dei blocchi di sceneggiatura che il codice verifica e converte in Fountain, FDX o stampa.
+<a id="section-8faf3df0b8a9d806"></a>
 
-Fedeltà alla fonte e struttura drammatica hanno revisioni separate. Le correzioni indicano scena e revisione attesa; le scene bloccate richiedono sblocco e le proposte obsolete vengono respinte. Le edizioni fissano fonti, decisioni e scene: modificare poi il romanzo non cambia automaticamente la sceneggiatura pubblicata.
+### Scrivere passo dopo passo, dall’ambientazione al testo narrativo
 
-[Produzione e revisioni](./src/lib/screenplay/production.ts) · [Edizioni](./src/lib/screenplay/release.ts) · [Rendering](./src/lib/screenplay/renderers.ts)
+![Narrativa lunga passo dopo passo: navigazione nell’ambientazione, struttura di volumi e capitoli e scaletta modificabile](./website-docs/public/assets/current/it/longform-outline-current.png)
 
-### Fumetti: immagini e lettering su livelli distinti
+Lo spazio di lavoro per la narrativa lunga riunisce i contenuti da consultare più volte durante la scrittura:
 
-Si sviluppano prima struttura narrativa, pagine e vignette, poi immagini e lettering. Identificativi stabili e ordine di lettura esplicito collegano inquadrature, azioni, dialoghi e fonti. I soggetti visivi danno un’identità a personaggi, luoghi e oggetti; le immagini candidate conservano provenienza ed evidenze dei riferimenti realmente inviati al fornitore.
+| Fase creativa | Strumenti principali | Utilità per l’autore |
+|---|---|---|
+| Idee e ricerca | Analisi a ritroso degli spunti, riferimenti del progetto, analisi dei documenti, archivio di materiali con ricerca | Trasformare idee sparse e riferimenti in una base per la scrittura successiva |
+| Mondo e ambientazione | Origini del mondo, ambiente naturale e culturale, cronologia storica, mappa del mondo, luoghi importanti | Gestire l’ambientazione e le relazioni spaziali interne all’opera |
+| Storia e personaggi | Progettazione della storia, trama principale e sottotrame, generazione e schede dei personaggi, rete di relazioni, narrazione guidata dai personaggi | Collegare le motivazioni dei personaggi, i conflitti e la pianificazione della trama |
+| Scaletta e scrittura | Scalette dei volumi e dei capitoli, scalette dettagliate, modifica dei capitoli, continuazione, ampliamento, riscrittura e rifinitura | Alternare piano generale e scrittura capitolo per capitolo per adeguarli a vicenda |
+| Gestione della continuità | Anticipazioni, archivio dei fatti, tabelle di stato, inventario, cronologia della storia, riordino dopo ogni capitolo | Seguire i fatti già narrati e i cambiamenti per ridurre omissioni e contraddizioni nella narrativa lunga |
+| Stile e controllo | Apprendimento dello stile, regole di scrittura, raccolta di prompt, visualizzazione del contesto, assistente IA conversazionale | Precisare i propri requisiti di scrittura, verificare e scegliere gli input e i risultati dell’IA |
+| Salvataggio e ripristino | Salvataggio automatico, cronologia delle versioni, backup completo, area di lavoro con memoria locale | Conservare l’opera e il processo creativo per facilitare il backup e la ripresa del lavoro |
 
-Il **lettering SVG locale** aggiunge fumetti, didascalie e onomatopee modificabili sopra le immagini. Correggere un dialogo non richiede una nuova immagine. I controlli segnalano testo fuori spazio, sovrapposizioni e margini insicuri; l’autore verifica comunque cosa viene coperto. Storyboard ed edizione visiva hanno criteri di completamento separati. Le edizioni visive conservano riferimenti forti ai Blob delle immagini selezionate.
+<a id="section-924ef27efaf6d686"></a>
 
-**Limite attuale:** l’adattatore generico di immagini compatibile OpenAI invia solo testo e dichiara assenza di supporto per immagini di riferimento, seed fissi e inpainting. Citare un riferimento nel prompt non equivale a trasmettere l’immagine. Occorre un servizio di immagini configurato o materiale appropriato dell’autore, con selezione e controllo umano della continuità.
+### Memoria per la narrativa lunga: gli indizi iniziali restano fondati e le modifiche successive sono tracciabili
 
-[Produzione](./src/lib/comic/production.ts) · [Evidenze dei media](./src/lib/comic/media-service.ts) · [Lettering](./src/lib/comic/renderers.ts) · [Controlli qualità](./src/lib/comic/qa.ts)
+**Crea un sistema di riferimento a quattro livelli per mantenere la continuità tra i capitoli.** Il manoscritto conserva le evidenze originali; fatti, relazioni tra i personaggi, eventi, trama principale e trame secondarie vengono registrati come stato strutturato; i riepiloghi dei capitoli, dei volumi e dell’intera opera aiutano a orientarsi; l’indice di ricerca recupera i passaggi pertinenti. Per le attività di generazione, Context Gateway consulta prima il catalogo, legge i dettagli quando servono e registra le fonti effettivamente utilizzate. I riepiloghi e gli indici vengono verificati mediante le impronte del testo originale. Se sono obsoleti o mancanti, resta possibile consultare il testo originale.
 
-I percorsi tecnici attuali sono implementati su `main`; prestazioni dei fornitori e qualità dei contenuti restano in valutazione. Vedi il [quadro delle capacità](./docs/roadmap/CAPABILITY-BASELINE.md).
+Per esempio, se un vecchio oggetto ricompare nella seconda metà di un’opera, il processo di ricerca può individuare il passaggio precedente e rileggere il testo originale per verificare chi ne fosse in possesso, cosa fosse stato concordato e quando fosse apparso. I risultati vengono filtrati anche in base all’opera e ai limiti temporali del capitolo, riducendo il rischio di mescolare contenuti di altre opere o di anticipare sviluppi successivi. L’autore può verificare quali riscontri siano stati trovati e cosa manchi ancora.
 
+**Definisci un processo di conferma per decidere cosa fare dopo aver finito di scrivere un capitolo.** Una volta che l’autore ha accettato il testo del capitolo, il riesame propone modifiche a fatti, stati dei personaggi, relazioni, oggetti, cronologia, anticipazioni e trame principali e secondarie, tra le altre cose. Spetta poi all’autore confermarle. Gli scostamenti nelle trame e le modifiche all’ambientazione vengono analizzati per valutarne le conseguenze future: la storia già confermata resta invariata, i piani per il seguito che richiedono modifiche vengono contrassegnati come in sospeso e l’autore decide come rivederli.
+
+Se, ad esempio, sveli un segreto in anticipo, puoi verificare quali scalette dei capitoli futuri e quali indizi narrativi vanno ritoccati, per poi intervenire su ciascuno. La versione viene controllata durante la generazione, la modifica e l’applicazione delle modifiche al testo originale. Se il testo cambia in attesa della conferma, la proposta non più aggiornata viene bloccata per evitare che sovrascriva le ultime modifiche.
+
+Punti di accesso all’implementazione: [Recupero del contesto per la narrativa lunga](./src/lib/context-gateway/narrative-retrieval.ts), [Riordino dopo il capitolo](./src/lib/ai/chapter-memory/run-chapter-memory.ts) e [Contratto di prodotto e limiti di accettazione per la narrativa lunga](./docs/products/LONGFORM-AND-NODE.md).
+
+Per la narrativa lunga sono state completate la validazione della pipeline tecnica principale attuale e le verifiche su 100.000, 300.000 e 1.000.000 di caratteri. Ciò conferma che i flussi di gestione e ricerca dei dati hanno le basi tecniche per scalare. La qualità letteraria effettiva, la coerenza sul lungo periodo e i costi dipendono ancora dall’opera, dal modello e dalla revisione dell’autore. Non significa che si possa «generare con un clic un’opera di qualità da un milione di caratteri».
+
+<a id="section-2c8c7ee9ed5062ba"></a>
+
+### Scrittura a nodi: disponi il flusso di lavoro della narrativa lunga sulla tela
+
+La modalità a nodi consente di esaminare, scomporre e combinare i risultati intermedi: collega i materiali, le fasi di generazione e le elaborazioni successive e controlla gli input e gli output di ogni fase. Le azioni ufficiali dei nodi sono legate allo Skill formale del dominio Narrativa lunga e utilizzano la stessa opera, lo stesso contesto e lo stesso meccanismo di accettazione esplicita delle proposte. Chi sviluppa estensioni per i nodi rispetta gli stessi limiti.
+
+Questa architettura permette a «Passaggi standard» e «Orchestrazione libera» di condividere funzionalità: gli autori possono organizzare flussi di lavoro più dettagliati intorno a personaggi, scene o capitoli, e i miglioramenti qualitativi apportati a un’azione di generazione formale possono essere riutilizzati da entrambi i punti di accesso. Le bozze dei nodi sperimentali non possono essere adottate direttamente come contenuti ufficiali dell’opera.
+
+Questa è un’**anteprima**. L’interoperabilità completa tra le modalità è ancora in fase di verifica. Per la scrittura quotidiana, puoi iniziare dalla modalità passo passo ed esplorare i flussi di lavoro a nodi quando avrai preso dimestichezza.
+
+<a id="section-0fdaff4e29d42c06"></a>
+
+## Narrativa breve, sceneggiature e fumetti
+
+Ciascuna delle tre tipologie di prodotto ha una voce dedicata in «Nuovo», con una propria struttura dell’opera e modalità specifiche di revisione ed esportazione.
+
+<a id="section-8725d1357522a2ed"></a>
+<a id="narrativa-breve-un-percorso-verificabile-fino-alla-conclusione"></a>
+
+### Narrativa breve
+
+La narrativa breve dispone di un processo di produzione dedicato alle storie autonome di **5.000–25.000 caratteri in 3–8 capitoli**. Comprende i requisiti creativi, la progettazione della storia, la pianificazione dei capitoli, la stesura, la revisione dell’intera storia e la riscrittura mirata.
+
+- **Rendere la lunghezza prevista un requisito per il completamento.** Conferma prima i requisiti di scrittura e la progettazione della storia, poi genera, modifica e accetta esplicitamente i capitoli uno alla volta. Il controllo di completamento rileva la lunghezza effettiva del manoscritto e verifica che le schede dei capitoli e il testo siano completi. Mostra lo scostamento dal numero di caratteri previsto per aiutare l’autore a tenere sotto controllo la lunghezza dell’opera di narrativa breve.
+- **Collegare le osservazioni editoriali al testo originale.** Ogni problema è accompagnato da un riferimento al capitolo e da elementi che lo documentano; le riscritture riguardano capitoli specifici. Il verbale di revisione è associato all’impronta del contenuto di questo manoscritto. Dopo aver modificato il testo occorre ripetere la revisione, così da non approvare una nuova bozza sulla base di un vecchio rapporto.
+- **Conservare una versione definitiva pronta per la consegna.** Capitoli mancanti, proposte in sospeso e problemi gravi irrisolti bloccano la pubblicazione. Una volta superati i controlli, viene aggiunta una nuova versione congelata dell’opera. Puoi conservarla mentre prosegui con le revisioni ed esportare l’opera in **Markdown, TXT o JSON**.
+
+Per chi scrive, lo spazio di lavoro risponde continuamente a tre domande: quale capitolo manca ancora, dove occorre intervenire e questa versione è già completa? Punti di accesso all’implementazione: [Produzione e verifica del completamento della narrativa breve](./src/lib/short-novel/service.ts), [Catena di esecuzione IA indipendente](./src/lib/agent/run/short-novel-durable.ts).
+
+<a id="section-9661902c51dc1677"></a>
+<a id="sceneggiature-adattamenti-tracciabili-e-scene-strutturate"></a>
+
+### Adattare un romanzo in sceneggiatura
+
+Dopo che hai selezionato la fonte da un romanzo locale, il sistema congela il contenuto e l’ambito di questo adattamento. Poi organizza il testo originale in fatti, nessi causali e decisioni di adattamento tracciabili, passando gradualmente agli snodi narrativi, alle schede delle scene e al testo completo delle scene.
+
+- **Salva le scelte di adattamento in schede separate.** Collega al testo di partenza i fatti chiave, le motivazioni dei personaggi e i nessi di causa ed effetto. Mantieni le decisioni su tagli e modifiche collegate agli snodi narrativi e alle scene che seguono. L’autore può esaminare le ragioni per cui si sono accorpati dei personaggi o eliminato un evento prima di decidere se accettare la scelta.
+- **Organizza le scene in una sceneggiatura strutturata.** Il testo delle scene usa un AST (albero sintattico astratto) per rappresentare i blocchi della sceneggiatura, con schede di scena per gestire azioni e dialoghi. Il formato è convalidato dal codice e la stessa struttura può essere esportata **in formato Fountain, in formato FDX o in versione stampabile** per proseguire il lavoro di sceneggiatura.
+- **Valuta separatamente fedeltà e struttura drammatica.** La revisione della fedeltà alla fonte e quella della struttura drammatica registrano i problemi separatamente. Le patch di revisione specificano la scena, il problema e la versione prevista. Le scene bloccate vanno prima sbloccate e le revisioni obsolete non possono essere applicate direttamente. L’autore può così migliorare una scena alla volta lasciando intatto il resto.
+
+Per esempio, trasformando un monologo interiore del romanzo in una scena di confronto, l’autore può seguire la corrispondenza tra fonte e scena per verificare che le informazioni siano rimaste, poi valutare se azione, conflitto e ritmo funzionano. La pubblicazione fissa la fonte, le scelte di adattamento e le scene: modificare il romanzo in seguito non cambierà di nascosto la sceneggiatura già esportata.
+
+Punti di ingresso dell’implementazione: [Produzione e revisione mirata delle sceneggiature](./src/lib/screenplay/production.ts), [Archiviazione delle versioni](./src/lib/screenplay/release.ts) e [Rendering per formato](./src/lib/screenplay/renderers.ts).
+
+<a id="section-854f5bfea3f80f9a"></a>
+<a id="fumetti-immagini-e-lettering-su-livelli-distinti"></a>
+
+### Adattare un romanzo a fumetti
+
+La produzione del fumetto avviene per fasi: prima si adatta il romanzo in una sceneggiatura a fumetti con beat narrativi e una suddivisione in pagine e vignette. Poi si realizzano i materiali visivi e il lettering. L’autore può così verificare se lo storyboard si adatta alla storia prima di pagare per la generazione delle immagini.
+
+- **Inserire l’ordine di lettura nella struttura dei dati.** Pagine e vignette hanno identificatori stabili, un’impaginazione e un ordine di lettura esplicito. Conservano inquadrature, azioni, dialoghi e collegamenti alle fonti. Il sistema controlla l’ordine di lettura e la struttura di pagine e vignette; la revisione narrativa verifica poi il ritmo e il modo in cui vengono comunicate le informazioni. I problemi si possono ricondurre a una pagina o a una vignetta precisa.
+- **Creare schede visive per personaggi e scene.** Personaggi, luoghi e oggetti di scena hanno identità stabili, caratteristiche e materiali di riferimento selezionati. Per le immagini candidate si registrano il fornitore, la richiesta e le prove dell’effettiva trasmissione delle immagini di riferimento. L’autore può risalire all’origine di un’immagine e sceglierne o generarne un’altra per una vignetta in cui l’immagine non è adatta.
+- **Realizzare immagini e testo su livelli separati.** Le richieste di generazione delle immagini lasciano spazio ai dialoghi. Balloon, didascalie e onomatopee sono resi su un livello di lettering SVG locale, così testo, carattere tipografico e posizione si possono modificare separatamente. Per correggere un refuso nel dialogo non occorre ridisegnare l’intera vignetta. Il controllo segnala problemi di spazio per il testo, sovrapposizioni e sconfinamenti; spetta ancora all’autore verificare che l’immagine non venga coperta.
+- **Consegnare separatamente la versione storyboard e la versione visiva.** Le due versioni hanno controlli di completamento distinti. Per la versione visiva si verificano anche le immagini selezionate e il loro effettivo contenuto binario. Le versioni pubblicate mantengono riferimenti forti ai Blob delle immagini, così la semplice sostituzione di un’immagine nella bozza non causa la perdita delle risorse multimediali delle versioni precedenti. Una volta superati i controlli previsti, è possibile esportare in **PNG, WebP, CBZ o PDF**.
+
+**Limiti attuali dell’integrazione delle immagini:** L’adattatore di immagini generico integrato, compatibile con OpenAI, al momento invia solo testo e non dichiara il supporto per immagini di riferimento, seed fisso o ritocco localizzato. Il sistema segnala questi limiti. Citare un’immagine di riferimento in un prompt non vale come prova che sia stata inviata. Per la produzione visiva occorre configurare un servizio di immagini separato oppure usare materiali forniti dall’autore che soddisfino i requisiti. La coerenza visiva dei personaggi richiede ancora la selezione e la revisione manuale delle immagini.
+
+Punti di accesso all’implementazione: [Produzione di fumetti](./src/lib/comic/production.ts), [Risorse multimediali e prove di generazione](./src/lib/comic/media-service.ts), [Lettering locale](./src/lib/comic/renderers.ts), [Controllo qualità di entrambe le versioni](./src/lib/comic/qa.ts).
+
+Per i tre prodotti sopra indicati il flusso tecnico è completo dall’inizio alla fine nel ramo principale attuale. Prosegue la valutazione della qualità dei contenuti e dei risultati effettivi dei diversi fornitori. Per le condizioni specifiche di impiego di ogni formato fa fede l’area di lavoro del prodotto.
+
+<a id="section-584ea2621d0d15bb"></a>
+<a id="mondi-e-prodotti-interattivi"></a>
 <a id="worlds"></a>
 
-## Mondi e prodotti interattivi
+## Mondi ed esperienze interattive
 
-Crea o deriva esplicitamente un mondo, fissane una versione, poi configura e avvia la produzione nel prodotto scelto. Il motore conserva solo **contenuti semantici versionati**. Ogni prodotto possiede media, salvataggi ed evoluzione privata. Modifiche successive al romanzo e partite non riscrivono automaticamente il mondo condiviso.
+Il motore dei mondi riunisce ambientazione, personaggi, relazioni e regole in un mondo a cui puoi fare riferimento più volte. Puoi costruirlo da zero o derivarlo esplicitamente da un’opera di narrativa lunga o breve. Una volta sigillato il mondo, i prodotti interattivi ne utilizzano una versione definita.
 
-La derivazione registra opera d’origine, revisione, intervallo e hash. Gli adattatori specifici dichiarano risorse obbligatorie, facoltative e vietate, fissando un **SourcePlan**. Le letture progressive `describe / search / read` producono un Context Manifest per esecuzione e un SourceManifest finale delle letture reali. Un’avventura può continuare sulla versione 1 mentre l’autore prepara la 2.
+```mermaid
+flowchart LR
+  A[Narrativa lunga] -->|L’autore sceglie di ricavarne un mondo| W[Bozza del mondo]
+  B[Narrativa breve] -->|L’autore sceglie di ricavarne un mondo| W
+  C[Creare un mondo da zero] --> W
+  W -->|Confermare e sigillare| V[Versione del mondo]
+  V --> P[Configurare in un prodotto specifico e avviare la produzione]
+  P --> R[Pubblicare l’opera e giocare]
+  N[Opera narrativa di partenza] --> S[Adattamento autonomo in forma di sceneggiatura]
+  N --> M[Adattamento autonomo a fumetti]
+```
 
-[Client delle risorse del mondo](./src/lib/context-gateway/world-release-client.ts) · [Contratto del mondo](./docs/products/WORLD-ENGINE.md)
+Il romanzo è un’opera completa in sé; creare un mondo derivato è un passaggio facoltativo. Le modifiche successive all’opera originale non verranno sincronizzate automaticamente con il mondo derivato e i progressi di gioco non riscriveranno automaticamente il mondo condiviso.
 
-**Tutti i prodotti seguenti sono anteprime:**
+<a id="section-599e54d004ec0116"></a>
 
-| Prodotto | Meccanismi implementati | Limite attuale |
+### Motore del mondo: riutilizza le risorse narrative in modo affidabile
+
+**Abbiamo dotato i mondi di un’identità propria, di registri di provenienza e di versioni immutabili.** Quando deriva un mondo da un romanzo, l’app salva l’ambito dei contenuti scelto dall’autore, la versione dell’opera e un’impronta del contenuto. Quando sigilla una versione, raccoglie solo contenuti semantici come ambientazione, personaggi e relazioni. Ogni prodotto gestisce le proprie immagini, sceneggiature definitive e partite salvate.
+
+**Ogni prodotto legge i dati del mondo in base alle proprie esigenze.** Il gioco di ruolo da tavolo richiede regole e segreti, la chat con i personaggi richiede personaggi e relazioni, mentre una cittadina richiede abitanti e luoghi. Ogni prodotto dichiara quali contenuti deve leggere, quali può leggere e quali non può leggere, quindi congela il piano delle fonti (SourcePlan) prima di avviare la produzione. Legge i contenuti per gradi con `describe / search / read`, lasciando traccia di ogni lettura e un inventario finale delle fonti (SourceManifest). Queste registrazioni collegano «ciò che si prevedeva di usare» a «ciò che è stato effettivamente usato».
+
+In questo modo l’autore può pubblicare una sessione di gioco di ruolo da tavolo usando la prima versione di un mondo, mentre continua a modificare l’ambientazione della seconda. Le partite esistenti continuano a fare riferimento alla prima versione, mentre un’altra opera può scegliere esplicitamente quella nuova. Gli sviluppatori possono inoltre integrare un nuovo prodotto narrativo senza che debba esplorare direttamente il database interno del motore del mondo.
+
+Punti di ingresso dell’implementazione: [interfaccia di lettura delle versioni del mondo](./src/lib/context-gateway/world-release-client.ts) e [contratto del motore del mondo](./docs/products/WORLD-ENGINE.md).
+
+<a id="section-9e0336b565da6a87"></a>
+
+### Prodotti interattivi: creare meccanismi di esecuzione dedicati alle diverse esperienze
+
+I meccanismi seguenti sono ora implementati nel ramo principale. **Tutti i prodotti sono ancora in anteprima.** Lo stato delle verifiche di accettazione è indicato separatamente per la struttura tecnica e per l’esperienza completa.
+
+| Prodotto | Meccaniche già implementate | Benefici per l’esperienza e limiti attuali |
 |---|---|---|
-| [TTRPG / narratore IA](./src/lib/ttrpg/information-boundary.ts) | Regole, dadi ed effetti risolti dal codice; contesti separati narratore/giocatore/PNG, segreti filtrati per destinatario, eventi e checkpoint | Fog Harbor ha evidenze con modelli reali; nessun multigiocatore pubblico online |
-| [Chat con personaggi](./src/lib/character-interaction/runtime.ts) | Profili e voce fissati, obiettivi di scena, memoria di impegni/segreti/conflitti, fiducia/vicinanza/cautela/rispetto | Qualità dei personaggi a lungo termine in valutazione |
-| [Città IA Afterstory](./src/lib/ai-town/runtime.ts) | Sei fasce giornaliere, luoghi e spostamenti, conoscenze, ricordi, relazioni, gestione leggera e recupero del tempo offline | Replay di 14 giorni validato; modelli nel lungo periodo e media non simulati ancora valutati |
-| [Avventura testuale](./src/lib/adventure/runtime.ts) | Prerequisiti, inventario, risorse, abilità, missioni e conseguenze verificati dal codice | Ogni opera richiede una validazione completa propria |
-| [AVG](./src/lib/avg/runtime.ts) | Indicazioni dichiarative, livelli di sfondo/personaggi/audio, controlli dei media e snapshot di scena | Esperienza audiovisiva completa in validazione |
-| [Mondo aperto testuale](./src/lib/open-world/runtime.ts) | Regioni, viaggi, risorse, fazioni, programmi dei personaggi e cambiamenti regionali nel tempo | Produzione completa e gioco prolungato in sviluppo |
+| Gioco di ruolo da tavolo / Custode IA | Pacchetti di regole, tiri di dado e risoluzione degli effetti; contesti distinti per Custode, giocatori e PNG; segreti filtrati per destinatario; registri degli eventi, punti di controllo e diramazioni | Le decisioni si basano su evidenze, i personaggi agiscono in base a ciò che possono sapere e la partita può riprendere dopo una pausa. Per Porto della Nebbia esistono registrazioni della produzione effettiva con un modello e delle partite di prova; il multigiocatore pubblico online non è stato distribuito |
+| Chat con i personaggi | Schede dei personaggi e regole di tono congelate; obiettivi di scena; ricordi per categoria, come promesse, segreti e conflitti; stati relazionali come fiducia, vicinanza, diffidenza e rispetto | Le conversazioni possono lasciare ricordi e cambiamenti nelle relazioni riutilizzabili in seguito. Ogni sessione viene salvata separatamente. Il comportamento dei personaggi a lungo termine richiede ancora verifiche continue |
+| Cittadina IA dell’epilogo | Programmi in sei fasce orarie, orari di apertura dei luoghi e regole di movimento; conoscenze, ricordi delle conversazioni e relazioni proprie di ogni abitante; gestione leggera, recupero del tempo trascorso offline, riproduzione degli eventi e punti di controllo | L’autore può osservare dove vivono i personaggi dopo il finale dell’opera originale, chi incontrano e cosa succede. È stata verificata una riproduzione di 14 giorni; le prestazioni del modello nel lungo periodo e la qualità delle risorse multimediali non di prova sono ancora in fase di verifica |
+| Avventura testuale | Prerequisiti delle azioni, inventario e risorse, abilità e stati, obiettivi delle missioni; verifiche a soglia, casuali o basate sul consumo di risorse; risoluzione degli effetti e assegnazione delle ricompense | Ottenere una chiave, consumare risorse o completare un obiettivo può cambiare le azioni disponibili in seguito. L’esperienza completa continua a essere verificata opera per opera |
+| AVG | Momenti narrativi associati a istruzioni dichiarative di messa in scena; livelli separati per sfondi, personaggi e audio; verifica dei riferimenti alle risorse multimediali e istantanee del palcoscenico | L’autore può associare una battuta a un ritratto del personaggio, a uno sfondo e a un suono, e ricostruire lo stato della messa in scena al ripristino. La consegna audiovisiva completa è ancora da validare |
+| Mondo aperto testuale | Regioni e itinerari, risorse e influenza delle fazioni, programmi dei personaggi, schede e modelli di missione, avanzamento del tempo e propagazione dei cambiamenti regionali | L’esplorazione e le missioni possono essere collegate a uno stato regionale in continua evoluzione. Il flusso di produzione completo e la qualità del gioco a lungo termine sono ancora in sviluppo |
 
-Comunità online e servizi commerciali sono previsti in fasi successive.
+Prendiamo i segreti in una sessione di gioco di ruolo da tavolo: il sistema distingue i fatti noti al master dalle informazioni già apprese dai giocatori e organizza il contesto in base al destinatario. Le modifiche di stato consentite dalle regole vengono poi registrate nel salvataggio tramite eventi. Nella cittadina, invece, la vita quotidiana segue gli orari degli abitanti e le informazioni a cui hanno accesso. Questi meccanismi permettono di verificare perché un personaggio sa qualcosa e che cosa ha cambiato una determinata azione.
 
+Punti di ingresso dell’implementazione: [Limiti informativi nel gioco di ruolo da tavolo](./src/lib/ttrpg/information-boundary.ts), [Interazione tra personaggi](./src/lib/character-interaction/runtime.ts), [Cittadina](./src/lib/ai-town/runtime.ts), [Avventura testuale](./src/lib/adventure/runtime.ts), [Messa in scena AVG](./src/lib/avg/runtime.ts) e [Mondo aperto](./src/lib/open-world/runtime.ts).
+
+<details>
+<summary>Visualizza i punti di accesso al prodotto e i livelli di maturità</summary>
+
+| Prodotto | Tipo di esperienza | Fase attuale |
+|---|---|---|
+| Motore dei mondi | Modifica dell’ambientazione, identità dei mondi indipendenti, derivazione esplicita da parte dell’autore, versioni sigillate e interrogazioni | Accesso operativo; completata la base tecnica per la semantica e la gestione delle versioni |
+| Gioco di ruolo da tavolo | Creazione di campagne, conduzione da parte dell’IA, applicazione delle regole, indizi e salvataggi | Anteprima; si può già provare *Porto della nebbia* mentre prosegue la verifica dell’esperienza multigiocatore completa |
+| Chat con i personaggi | Dialogare con personaggi definiti in un mondo già delineato, mantenendo conversazioni e diramazioni separate | Anteprima; proseguono i test di accettazione della memoria a lungo termine, della resa dei personaggi e dell’esperienza completa |
+| Cittadina IA dopo l’epilogo | Far sì che i personaggi continuino a vivere e incontrarsi dopo il finale dell’opera originale, sviluppando relazioni e nuove storie | Anteprima; sono disponibili agende, relazioni, gestione semplificata e procedure di ripristino; le prestazioni del modello a lungo termine e la qualità delle risorse multimediali sono ancora in verifica |
+| Avventura testuale | Far avanzare trama, regole e finali attraverso azioni e scelte | Anteprima; il flusso completo viene verificato per ciascuna opera |
+| AVG | Mettere in scena la narrazione combinando testo, sfondi, sprite dei personaggi e suono | Anteprima; prosegue la verifica della consegna audiovisiva completa |
+| Mondo aperto testuale | Esplorare regioni, personaggi e missioni e far avanzare la storia in salvataggi indipendenti | Anteprima; l’esperienza completa di produzione e di gioco a lungo termine è ancora in sviluppo |
+
+</details>
+
+Le comunità online, gli scambi e i servizi commerciali su tutte le piattaforme restano prospettive future. Per lo stato aggiornato di ogni voce, consulta il [quadro delle funzionalità](./docs/roadmap/CAPABILITY-BASELINE.md); il [catalogo prodotti](./src/lib/product/product-catalog.ts) controlla i punti di accesso nell’interfaccia e le etichette di anteprima.
+
+<a id="section-28fbf09dfe7c9c53"></a>
+<a id="architettura-condivisa-e-coerenza-nel-lungo-periodo"></a>
 <a id="architecture"></a>
 
-## Architettura condivisa e coerenza nel lungo periodo
+## Base tecnica condivisa
 
-**Harness è il sistema di esecuzione e validazione che circonda le chiamate al modello.** Collega all’opera contratti, input reali, proposte, versioni, checkpoint e risultati. Ogni prodotto mantiene i propri servizi di dominio e dati.
+<a id="section-310adc02bc1ed6d4"></a>
+
+### Architettura del progetto: prodotto indipendente con capacità di esecuzione IA condivise e governate
+
+I diversi prodotti hanno i propri servizi di dominio, capitoli, scene, pagine e vignette o stati di esecuzione. **L’Harness è il sistema di esecuzione e verifica che gestisce le chiamate al modello**: registra gli accordi relativi a un’attività, gli input effettivi, i candidati, le versioni, i punti di controllo e i risultati, quindi collega questi riscontri ai dati dell’opera.
 
 ```mermaid
 flowchart TB
-  subgraph PRODUCTS["Prodotti · servizi di dominio e proprietà separate"]
-    L["Romanzi / Nodi"]
-    C["Narrativa breve / Sceneggiature / Fumetti"]
+  subgraph PRODUCTS["Livello dei prodotti · Ogni prodotto ha servizi di dominio propri e detiene la titolarità dei propri dati"]
+    L["Narrativa lunga e nodi"]
+    C["Narrativa breve, sceneggiature, fumetti e materiali per fumetti animati"]
     W["Motore dei mondi"]
-    I["TTRPG / Personaggi / Città IA / Giochi testuali"]
+    I["Gioco di ruolo da tavolo, chat con i personaggi, cittadine e giochi testuali"]
   end
-  L & C & W & I --> H["Harness condiviso · Attività IA ufficiali<br/>Skill + Run Contract · Budget · Versioni · Recupero"]
-  H --> G["Context Gateway / Memoria<br/>Fonti registrate · Ricerca · Testo originale"]
-  H --> M["Adattatori dei modelli<br/>Proposte e risposte grezze"]
-  H --> A["Integrazione nell’opera<br/>Approvazione dell’autore · Verifica · adopt"]
-  H -.-> E["Registro persistente<br/>Eventi · Checkpoint · Ricevute di verifica"]
-  G -->|"Letture entro il perimetro"| D["Dati e file locali<br/>IndexedDB / File e media<br/>PROJECT_TABLES governa i cicli di vita"]
-  A -->|"Scritture transazionali e rilettura"| D
+  L & C & W & I --> H["Harness condiviso · Attività formali dell’IA<br/>Skill + Run Contract · Budget · Versione · Ripristino"]
+  H --> G["Context Gateway e memoria<br/>Registrazione delle fonti · Lettura su richiesta · Tracciabilità fino al testo originale"]
+  H --> M["Adattatore del modello<br/>Generare proposte · Restituire le risposte grezze"]
+  H --> A["Adozione formale nell’opera<br/>Conferma dell’autore · Convalida · adopt"]
+  H -.-> E["Registro persistente delle esecuzioni<br/>Eventi · Punti di controllo · Ricevute di accettazione"]
+  G -->|"Lettura entro l’ambito definito"| D["Dati e file locali<br/>IndexedDB e archiviazione di file e risorse multimediali<br/>PROJECT_TABLES governa il ciclo di vita"]
+  A -->|"Scrittura e rilettura transazionali"| D
   E --> D
   classDef engine fill:#e8f0fa,stroke:#5279a4,color:#18324f
   classDef author fill:#fff2df,stroke:#b58a45,color:#593b16
@@ -286,22 +581,25 @@ flowchart TB
   class G,D data
 ```
 
-Le frecce mostrano dipendenze o accessi ai dati, non l’ordine di esecuzione. Romanzi e narrativa breve non richiedono il motore dei mondi. Le esperienze interattive usano comandi e macchine a stati propri.
+Le frecce nel diagramma indicano dipendenze o accessi ai dati; i moduli sotto il framework di esecuzione Harness non sono disposti in ordine di esecuzione. La narrativa lunga e quella breve si scrivono in modo indipendente e non richiedono il motore dei mondi. Le esecuzioni interattive procedono secondo i comandi e le macchine a stati dei prodotti; le risorse multimediali e i salvataggi di gioco fanno capo ai rispettivi prodotti. Di seguito, il flusso formale di scrittura della narrativa lunga illustra l’ordine di esecuzione.
 
-### Come mantenere la coerenza tra i capitoli
+<a id="section-1c89ece64e99e282"></a>
+<a id="come-mantenere-la-coerenza-tra-i-capitoli"></a>
 
-Il ciclo continuo è: **recuperare evidenze, approvare cambiamenti e rendere disponibile la versione corretta all’attività successiva**. Generazione, aggiornamento della memoria, audit e pianificazione futura contribuiscono al risultato.
+### Come il framework di esecuzione mantiene la coerenza a lungo termine
+
+**La coerenza a lungo termine dipende da un ciclo continuo: si può risalire agli elementi di riferimento, le modifiche vengono confermate e il passaggio successivo legge la versione corretta.** La generazione di un capitolo è solo un’esecuzione all’interno del ciclo; la memoria tra capitoli, la revisione, la riscrittura dei dati e la pianificazione di ciò che verrà chiudono il ciclo.
 
 ```mermaid
 flowchart TB
-  K["Dati confermati<br/>Testo / Fatti / Stato / Indizi"]
-  K --> R["1. Fissare la richiesta e cercare<br/>Perimetro, tempo, versioni e lacune"]
-  R --> C["2. Generare e verificare la proposta<br/>Struttura e confini informativi<br/>Revisione semantica se configurata"]
-  C --> A["3. Approvazione e controllo di versione<br/>Adottare → Rileggere → Ricevuta"]
-  A --> P["4. Elaborazione e impatto futuro<br/>Proporre modifiche → Approvazione dell’autore"]
-  P -->|"Aggiornare dati e indici per i capitoli successivi"| K
-  R -. "Evidenza obbligatoria mancante" .-> X["Sospendere / Rifiutare la scrittura<br/>Conservare evidenze per risolvere"]
-  A -. "Fonte o destinazione obsoleta" .-> X
+  K["Materiale confermato<br/>Testo originale, fatti, stati e indizi sugli sviluppi futuri"]
+  K --> R["1. Bloccare l’attività e consultare il materiale secondo necessità<br/>Registrare ambito, momento, versione ed elementi mancanti"]
+  R --> C["2. Generare e verificare la proposta<br/>Struttura, limiti delle informazioni e verifica semantica secondo necessità"]
+  C --> A["3. Conferma dell’autore e verifica della versione<br/>Accettare → Rileggere il risultato della scrittura → Emettere una ricevuta di convalida"]
+  A --> P["4. Riordino dopo il capitolo e ripercussioni future<br/>Proporre modifiche → L’autore conferma"]
+  P -->|"Aggiornare il materiale e gli indici · Per i capitoli successivi"| K
+  R -. "I riscontri richiesti non sono sufficienti" .-> X["Sospendere o rifiutare la riscrittura dei dati<br/>Conservare i riscontri in attesa di una risoluzione"]
+  A -. "L’origine o la destinazione non è più aggiornata" .-> X
   classDef engine fill:#e8f0fa,stroke:#5279a4,color:#18324f
   classDef author fill:#fff2df,stroke:#b58a45,color:#593b16
   classDef data fill:#eaf4ee,stroke:#628b73,color:#254a34
@@ -312,61 +610,202 @@ flowchart TB
   class X paused
 ```
 
-Ogni esecuzione ufficiale conserva registro e checkpoint. L’elaborazione del capitolo e le revisioni future sono attività separate e limitate, con controlli di versione e approvazioni proprie. Il ciclo può attraversare più sessioni.
+Ogni esecuzione formale ha inoltre un proprio registro persistente e propri punti di ripristino. Il riordino dopo un capitolo e le revisioni future sono gestiti da esecuzioni separate e circoscritte, ciascuna con le proprie verifiche di versione e la propria conferma. Il ciclo mostrato nel diagramma può svilupparsi nell’arco di più sessioni di scrittura.
 
-- Fonti obbligatorie mancanti bloccano l’avanzamento. I manifesti registrano ambito, hash, letture e lacune. Confini di opera, mondo e tempo impediscono mescolanze e conoscenze premature.
-- L’adozione ricontrolla revisioni degli input e della destinazione. Una proposta obsoleta non sovrascrive un testo recente; rilettura e ricevuta verificano il salvataggio.
-- Gli audit espliciti di coerenza sono legati all’hash del testo. Le modifiche invalidano le precedenti evidenze di audit.
-- Il recupero ripristina stati persistenti verificandone le versioni. Esiti sconosciuti del fornitore non provocano nuovi invii alla cieca.
+| Problema di coerenza | Come intervengono il framework di esecuzione e i meccanismi di dominio | Riscontri a disposizione dell’autore |
+|---|---|---|
+| Si dimenticano fatti o anticipazioni introdotti all’inizio | Fatti strutturati, riepiloghi a più livelli e ricerca di informazioni di coda lunga permettono di trovare le evidenze, poi verificate nel testo originale; se le fonti necessarie non bastano, non si procede | Il manifesto del contesto registra fonti, impronte dei contenuti, ciò che è stato effettivamente letto e ciò che manca |
+| Si introduce l’opera sbagliata o si viene a conoscenza troppo presto di eventi successivi | Le fonti vengono filtrate per ambito dell’opera o del mondo e per limite temporale dell’attività; vengono verificati anche i limiti delle informazioni accessibili | Ambito delle fonti verificabile e riscontri sui limiti applicati |
+| L’autore modifica l’ambientazione durante la generazione | Prima dell’adozione si ricontrollano il contesto chiave e la revisione di destinazione; le proposte precedenti vengono contrassegnate come stale e non possono sovrascrivere direttamente la destinazione | Versioni degli input associate alla proposta, motivo per cui non è più aggiornata e risultato originale |
+| La scrittura riesce, ma non ha seguito | Dopo `adopt()` si rilegge lo stato effettivo; il riordino a fine capitolo collega memoria, ricerca e linee narrative, mentre l’autore gestisce le proposte di effetti futuri | Eventi di riscrittura, post-state, collegamenti alle esecuzioni successive e ricevute di accettazione |
+| Le conclusioni della revisione non sono più aggiornate rispetto al manoscritto | Una verifica esplicita della coerenza è associata all’hash del testo narrativo; le modifiche al testo invalidano le attestazioni della verifica precedente | Proposte di verifica recuperabili, fonti utilizzate e registro dei problemi |
+| Un aggiornamento della pagina o un’interruzione spezza il flusso creativo | Si riparte da un punto di controllo verificato e si ricontrollano le versioni; le proposte salvate sono riutilizzabili e le richieste esterne dall’esito ignoto non vengono reinviate alla cieca | run / attempt / checkpoint e registrazioni degli errori o del completamento |
 
-Esempio: il capitolo 8 stabilisce chi possiede un oggetto unico. Al capitolo 80, la ricerca può riportare il passaggio originale e lo stato confermato. Se l’autore cambia il proprietario prima di approvare una proposta, il controllo di revisione ne blocca l’adozione diretta. Una volta confermati il nuovo capitolo e gli aggiornamenti della memoria, i capitoli successivi possono utilizzarli.
+Per esempio, nel capitolo 8 si stabilisce che un certo oggetto simbolico può essere detenuto da una sola persona, e nel capitolo 80 serve di nuovo. Il recupero delle informazioni fornisce il testo originale e lo stato di possesso confermato; l’attività in corso registra questi elementi. Se cambi chi detiene l’oggetto dopo la generazione di una proposta, il controllo delle versioni impedisce di accettare la vecchia proposta così com’è. Una volta accettato il nuovo capitolo, il cambio di possessore viene incluso nella rielaborazione di fine capitolo e, dopo la conferma, reso consultabile dai capitoli successivi. È un esempio di come funziona il meccanismo: la possibilità di individuare tutte le contraddizioni implicite dipende ancora dalla qualità della revisione e dal giudizio dell’autore.
 
-### Evidenze consultabili
+<a id="section-597666346ce43792"></a>
+<a id="evidenze-consultabili"></a>
 
-- [Ricerca su larga scala e isolamento di mondi e informazioni future](./tests/regression/R-PHASE4-long-form-scale-gate.test.ts)
-- [Blocco senza evidenze obbligatorie e destinazioni di modifica precise](./tests/regression/R-CTXG7-gateway-execution.test.ts)
-- [Rifiuto di proposte obsolete dopo modifiche a testo o impostazioni](./tests/regression/R-HARNESS7-prose-generation-durable.test.ts)
-- [Recupero dell’elaborazione del capitolo senza nuove chiamate al modello](./tests/regression/R-HARNESS20-chapter-post-adoption-durable.test.ts)
-- [Invalidazione degli audit dopo modifiche e nessun reinvio per esiti ignoti](./tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts)
-- [Conservazione della storia scritta e invalidazione dei piani futuri](./tests/regression/R-FUTURE1-continuous-evolution.test.ts)
+### Quali elementi di prova si possono verificare?
 
-[Esecuzioni ufficiali di prosa](./src/lib/agent/run/prose-generation-durable.ts) · [Ricevute di verifica](./src/lib/agent/run/verification-receipt.ts) · [Architettura](./docs/ARCHITECTURE.md) · [Standard Harness](./docs/HARNESS-QUALITY-STANDARD.md)
+Il diagramma dell’architettura riassume come sono distribuite le responsabilità nel codice, mentre i test di regressione verificano gli impegni specifici. I punti di ingresso riportati di seguito coprono sia i percorsi con esito positivo sia i casi di errore. Puoi consultarli ed eseguirli nel repository:
 
-**Ambito delle garanzie:** il codice controlla versioni, perimetri, struttura, transizioni e regole di scrittura. La revisione semantica dipende dalla configurazione o da un’azione esplicita dell’autore. Sottintesi, metafore, indizi non registrati e qualità letteraria richiedono ancora giudizio umano e del modello. I test su **100.000 / 300.000 / 1.000.000 di caratteri** dimostrano il comportamento tecnico, non garantiscono la coerenza letteraria di un romanzo da un milione di parole. Il recupero riguarda gli stati salvati; accessi ausiliari e sperimentali mantengono i limiti dichiarati.
+| Garanzia da verificare | Codice sorgente o test di regressione |
+|---|---|
+| A 100.000, 300.000 e 1.000.000 di caratteri, recuperare riscontri vicini, intermedi e lontani, isolando quelli relativi al futuro o al mondo sbagliato | [Verifica di scalabilità per la narrativa lunga](./tests/regression/R-PHASE4-long-form-scale-gate.test.ts) |
+| Fermarsi se mancano riscontri obbligatori; l’individuazione esatta del punto da modificare non deve ripiegare sul troncamento del testo alla sua parte iniziale | [Esecuzione del Gateway e controllo dei riscontri mancanti](./tests/regression/R-CTXG7-gateway-execution.test.ts) |
+| Dopo una modifica al testo narrativo o alle definizioni a monte dell’ambientazione, una vecchia proposta non può sovrascrivere le modifiche dell’autore | [Adozione del testo narrativo e controesempi di versionamento](./tests/regression/R-HARNESS7-prose-generation-durable.test.ts) |
+| Riprendere l’elaborazione delle proposte di fine capitolo dopo un’interruzione; le proposte già presenti non richiedono un’altra chiamata al modello | [Riordino di fine capitolo e ripresa](./tests/regression/R-HARNESS20-chapter-post-adoption-durable.test.ts) |
+| Le modifiche al testo narrativo invalidano l’audit di coerenza; non riprovare automaticamente se l’esito è sconosciuto | [Audit di coerenza esplicito](./tests/regression/R-MEMORY-CLOSE1-consistency-audit-durable.test.ts) |
+| La storia già scritta resta stabile; le modifiche a monte invalidano i vecchi piani per il seguito | [Limiti dell’evoluzione futura](./tests/regression/R-FUTURE1-continuous-evolution.test.ts) |
 
+Dettagli dell’implementazione: [Esecuzione in produzione della generazione del testo narrativo](./src/lib/agent/run/prose-generation-durable.ts), [Struttura della ricevuta di accettazione](./src/lib/agent/run/verification-receipt.ts), [Panoramica dell’architettura](./docs/ARCHITECTURE.md), [Standard di qualità del framework di esecuzione durevole](./docs/HARNESS-QUALITY-STANDARD.md).
+
+**Ambito delle garanzie:** Il codice deterministico verifica versioni, ambito, struttura, transizioni di stato e regole di riscrittura dei dati. La revisione semantica si avvia secondo la configurazione dell’attività o su richiesta dell’autore; metafore, sottotesto, anticipazioni narrative non registrate ed effetti letterari richiedono ancora il giudizio del modello e dell’autore. I test di scalabilità usano dati di prova tecnici e non dimostrano che un vero romanzo di un milione di caratteri abbia raggiunto la coerenza letteraria. Il ripristino copre gli stati salvati in modo persistente. I punti di accesso ausiliari o sperimentali operano entro i rispettivi limiti registrati e non dispongono automaticamente dell’intero flusso illustrato nel diagramma.
+
+<a id="section-b3344a94fa0a17e0"></a>
+<a id="modelli-archiviazione-e-privacy"></a>
+
+## Modelli e costi
+
+StoryForge usa il tuo servizio di modelli e i costi dell’API sono addebitati dal relativo fornitore. Il codice open source e la gestione locale dei dati non rendono gratuita la generazione nel cloud.
+
+| Metodo di connessione | Opzioni disponibili nelle impostazioni |
+|---|---|
+| Servizi di testo nel cloud | DeepSeek, Tongyi Qianwen, Doubao, MiniMax, Zhipu, Wenxin, Kimi, OpenAI, Claude, Gemini e altri |
+| Aggregatori e API compatibili | Preimpostazioni come Poe, NVIDIA NIM e ModelScope, oltre a un Base URL personalizzato |
+| Modelli locali | Servizi locali compatibili come Ollama e LM Studio |
+| Connessione all’abbonamento su questo dispositivo | Codex app-server riutilizza l’accesso locale a ChatGPT per output testuali e strutturati; i limiti dell’abbonamento restano validi |
+| Immagini e altre risorse multimediali | Configura il fornitore appropriato nel prodotto specifico e verificalo separatamente dalla generazione di testo |
+
+Queste sono le opzioni di integrazione attuali. **Non tutti i modelli hanno superato i test di efficacia per tutti i prodotti**. I nomi dei modelli, le quote disponibili e le funzionalità dipendono dal tuo account presso il fornitore. Per l’implementazione completa delle impostazioni, consulta [AIConfigPanel](./src/components/settings/AIConfigPanel.tsx).
+
+- **I prompt possono essere visualizzati e modificati**: usa la libreria di prompt, le regole di scrittura e i requisiti aggiuntivi per controllare l’attività.
+- **Il contesto è organizzato per attività**: viene selezionato da fonti come l’ambientazione dell’opera, i personaggi, la scaletta, il testo principale e la memoria. Puoi esaminare il contesto e le evidenze dell’esecuzione.
+- **I costi possono essere monitorati**: usa le statistiche di consumo per tenere traccia delle chiamate. Fai prima una prova con una piccola attività, poi aumenta la lunghezza del testo.
+- **I modelli locali dipendono dal dispositivo e dalle capacità del modello**: non occorre acquistare un servizio cloud specifico, ma la pianificazione complessa, gli output strutturati e la velocità di generazione possono variare.
+
+<a id="section-b6e483e47b929ed0"></a>
 <a id="privacy"></a>
 
-## Modelli, archiviazione e privacy
+## Backup e privacy
 
-- Usa il tuo fornitore cloud o un servizio locale compatibile, come Ollama o LM Studio. I preset non certificano la qualità di ogni modello per tutti i prodotti.
-- La generazione cloud invia il contesto selezionato al fornitore configurato. Conservare i dati in locale non rende ogni chiamata IA offline.
-- Opere e salvataggi risiedono in IndexedDB per profilo e origine del browser. Cambiare browser, host o porta non trasferisce i dati.
-- Le chiavi API durano per impostazione predefinita quanto la sessione del browser. Solo la scelta esplicita di memorizzarle sul dispositivo le salva in localStorage.
-- Esporta un **backup JSON completo** prima di cambiare dispositivo o cancellare i dati del browser. Markdown/TXT non lo sostituiscono; per i media usa gli export del prodotto o dello spazio di lavoro.
-- L’accesso a cartelle locali richiede autorizzazione: [guida dello spazio di memoria](./docs/MEMORY-WORKSPACE-GUIDE.md).
-- Il backup facoltativo GitHub Gist carica il JSON completo del progetto nel tuo Gist privato. Non è cifrato end-to-end.
+![Gestione dei dati: backup completo, esportazione del manoscritto e area di lavoro locale](./website-docs/public/assets/current/it/data-current.png)
 
+| Dati e operazioni | Posizione di salvataggio o destinazione |
+|---|---|
+| Opere, materiali di ambientazione e salvataggi locali | IndexedDB del browser per l’indirizzo corrente del sito |
+| Chiave API del modello | Per impostazione predefinita viene conservata solo per la sessione corrente del browser; viene scritta in localStorage solo se selezioni esplicitamente «Ricorda su questo dispositivo» |
+| Richieste all’IA nel cloud | I contenuti necessari per l’attività in corso vengono inviati al servizio del modello che hai configurato |
+| Richieste al modello locale | Inviate all’indirizzo del servizio locale che hai configurato |
+| Backup JSON ed esportazioni del manoscritto | Scaricati nella posizione che scegli; esportare il manoscritto non sostituisce un backup completo |
+| Area di lavoro della memoria locale | Una cartella che autorizzi; verifica e conferma manualmente le operazioni di lettura e scrittura nell’interfaccia |
+| Backup facoltativo su GitHub Gist | Il JSON completo del progetto viene caricato sul tuo Gist privato; non è uno spazio di archiviazione con crittografia end-to-end |
+
+**Crea una copia di backup in JSON dopo la tua prima sessione di scrittura.** Nell’area di lavoro Narrativa lunga, apri «Gestione dati → Esporta / Importa → Esporta JSON». Prima di cambiare computer, dominio o porta locale, o di cancellare i dati del browser, assicurati che il backup sia stato salvato. Il salvataggio automatico dell’app non equivale alla sincronizzazione tra dispositivi.
+
+Per configurare e ripristinare le cartelle locali, consulta la [Guida all’area di lavoro della memoria locale](./docs/MEMORY-WORKSPACE-GUIDE.md). Per le risorse multimediali, come quelle dei fumetti, usa l’esportazione completa offerta dal prodotto e dall’area di lavoro corrispondenti. Non basta salvare una copia del solo testo.
+
+<a id="section-45a6d115fdfb29bf"></a>
+
+## Domande frequenti
+
+**Devo saper programmare per usarlo?**
+
+Puoi aprire direttamente la versione online. Per usare la versione locale dal codice sorgente, devi installare Node.js ed eseguire alcuni comandi. Il lavoro creativo si svolge principalmente nell’interfaccia. I menu dei video meno recenti potrebbero essere diversi da quelli della versione attuale: consulta la sezione «La tua prima creazione» in questa pagina.
+
+**Perché nella versione che ho scaricato non ci sono le nuove funzionalità mostrate qui?**
+
+Scegli di preferenza lo ZIP portabile dell’[ultima versione pubblicata](https://github.com/yuanbw2025/storyforge/releases/latest). Le versioni precedenti non ricevono automaticamente le nuove funzionalità. Ogni versione pubblicata rimane legata al commit da cui è stata pubblicata. Gli sviluppi successivi sono disponibili nel codice sorgente più recente di main. Quando invii un riscontro, indica la versione pubblicata e l’identificativo del commit.
+
+**Perché la connessione al modello non riesce o perché la generazione fallisce anche se il test ha esito positivo?**
+
+Controlla la chiave API, la quota dell’account, l’URL di base, le autorizzazioni di accesso al modello e i limiti di contesto. In caso di problemi tra origini diverse, usa un proxy locale come indicato nella pagina Impostazioni. Un test di connessione non equivale a un’attività creativa vera e propria. Leggi prima i dettagli dell’errore, correggi la configurazione e poi scegli esplicitamente di continuare.
+
+**Perché la mia opera è scomparsa dopo aver cambiato browser?**
+
+I dati locali sono legati a uno specifico profilo del browser e a uno specifico indirizzo del sito. I dati non sono condivisi né tra `localhost` e `127.0.0.1` né tra porte diverse. Torna all’indirizzo originale per consultare i dati e usa un backup completo per trasferirli.
+
+**Posso limitarmi a scrivere romanzi senza usare il motore del mondo o le funzionalità di gioco?**
+
+Sì. La narrativa lunga, la narrativa breve e i due prodotti di adattamento funzionano in modo indipendente. I mondi e i percorsi interattivi sono funzionalità facoltative.
+
+**L’IA sovrascriverà automaticamente il mio testo o gli elementi della mia ambientazione?**
+
+Il flusso di lavoro formale di scrittura produce prima delle proposte che l’autore può modificare, adottare o rifiutare. Se le fonti cambiano, le proposte precedenti interessate vengono controllate per capire se sono ancora valide. Prima di apportare modifiche importanti è comunque consigliabile fare una copia di backup completa.
+
+**Posso usarlo a fini commerciali?**
+
+Il codice del repository è distribuito con licenza MIT. I servizi dei modelli, i materiali di terzi, le autorizzazioni relative all’opera originale e i contenuti generati sono soggetti alle rispettive condizioni. La licenza open source del codice non sostituisce le autorizzazioni a usare l’opera originale e i materiali.
+
+<a id="section-b87573b8d1fb68c0"></a>
+<a id="comunita-e-contributi"></a>
 <a id="community"></a>
 
-## Comunità e contributi
+## Discussioni e assistenza
 
-[GitHub Issues](https://github.com/yuanbw2025/storyforge/issues) · [Sito del progetto](https://yuanbw.vercel.app/) · [Profilo Zhihu dello sviluppatore](https://www.zhihu.com/people/dan-ran-xing-yuan-59) · Gruppo QQ: **1082374587**
+| Risorsa | A cosa serve |
+|---|---|
+| [Guida video al progetto su Bilibili](https://www.bilibili.com/video/BV1q37j6QExh/) | Tutorial video di una versione precedente per capire come creare passo dopo passo; consulta l’interfaccia attuale per trovare le funzioni nella nuova versione |
+| [Presentazione del progetto su Zhihu](https://zhuanlan.zhihu.com/p/2038714210188780594) | Panoramica delle funzionalità precedenti e dell’approccio creativo |
+| [Profilo Zhihu dello sviluppatore](https://www.zhihu.com/people/dan-ran-xing-yuan-59) | Contenuti sul progetto e sul suo sviluppo |
+| [Xuanxiang · Pagina dei progetti dello sviluppatore](https://yuanbw.vercel.app/) | Link a StoryForge e ad altre opere |
+| **Gruppo di discussione QQ: 1082374587** | Scambiare esperienze d’uso, segnalare problemi e condividere le proprie creazioni |
+| [GitHub Issues](https://github.com/yuanbw2025/storyforge/issues) | Problemi riproducibili, richieste di funzionalità e suggerimenti di miglioramento |
 
-[Tutorial Bilibili](https://www.bilibili.com/video/BV1q37j6QExh/) e [introduzione Zhihu](https://zhuanlan.zhihu.com/p/2038714210188780594) sono risorse storiche in cinese; i menu possono differire. Per i bug indica versione, browser/sistema, passaggi e risultato previsto/effettivo. Rimuovi chiavi e manoscritti privati da schermate e registri. Stelle, esempi, video, traduzioni e contributi sono benvenuti.
+Quando invii un feedback, indica la versione in uso, il browser e il sistema operativo, i passaggi esatti, il risultato atteso e quello effettivo. Per i problemi con un modello puoi aggiungere il nome del fornitore e quello del modello. Prima di condividere schermate o registri, rimuovi le chiavi API, i testi originali privati e le informazioni personali. Puoi anche mostrare gli estratti delle tue opere che desideri rendere pubblici e come hai usato l’applicazione.
 
-StoryForge usa **React, TypeScript, Vite, Zustand, TipTap e Dexie**. Tre registri governano la base condivisa: `CONTEXT_SOURCES` + `assembleContext()` per le letture IA; `FIELD_REGISTRY` + `AdoptionSchema` + `adopt()` per le scritture approvate; `PROJECT_TABLES` per il ciclo di vita delle tabelle.
+Se questo progetto ti è utile, puoi **lasciare una stella, condividere tutorial, segnalare problemi o contribuire**.
+
+<a id="section-f5e8a3b9a264b434"></a>
+
+## Per chi sviluppa
+
+StoryForge usa React, TypeScript, Vite, Zustand, TipTap e Dexie con IndexedDB. Per le attività formali di IA, Agent Skill, i contratti di esecuzione e il Harness durevole gestiscono il contesto, i candidati, il ripristino e l’accettazione da parte dell’autore.
+
+| Punto di ingresso tecnico | Responsabilità |
+|---|---|
+| `CONTEXT_SOURCES` + `assembleContext()` | Da quali fonti registrate l’IA legge i contenuti |
+| `FIELD_REGISTRY` + `AdoptionSchema` + `adopt()` | Come le proposte vengono convalidate e accettate nell’opera ufficiale |
+| `PROJECT_TABLES` | Esportazione, importazione, eliminazione, ambito e ciclo di vita dei dati |
+
+Il mondo memorizza solo contenuti semantici soggetti a controllo di versione. Le campagne di gioco di ruolo da tavolo, le chat e i giochi fanno riferimento a versioni congelate e dispongono ciascuno di risorse multimediali e dati di pubblicazione e di esecuzione propri. Una singola partita non riscrive automaticamente il mondo condiviso.
 
 ```bash
-npm run ci
-npm run ci:e2e
+npm run ci       # Registro, architettura, documentazione, tipi, copertura e build di produzione
+npm run ci:e2e   # Percorsi utente nel browser in uno snapshot isolato
 ```
 
-Prima di contribuire leggi [AGENTS.md](./AGENTS.md), [CONTRIBUTING.md](./CONTRIBUTING.md), il [processo di collaborazione](./docs/COLLAB-WORKFLOW.md) e la [carta del progetto](./docs/PROJECT-MASTER-CHARTER.md).
+Genera e visualizza in anteprima separatamente:
 
-## Stelle, sostegno e licenza
+```bash
+npm run build
+npm run preview
+```
 
-[![StoryForge Star History](https://raw.githubusercontent.com/yuanbw2025/storyforge/readme-assets/storyforge-star-history.svg)](https://www.star-history.com/?repos=yuanbw2025%2Fstoryforge&type=date&legend=top-left)
+Sono benvenuti i miglioramenti all’esperienza d’uso, alla compatibilità dei modelli, ai test di regressione, alla documentazione, alle traduzioni e alle opere di esempio. Prima di contribuire, leggi [AGENTS.md](./AGENTS.md), la [guida ai contributi](./CONTRIBUTING.md) e il [flusso di lavoro collaborativo](./docs/COLLAB-WORKFLOW.md). Lavora su un branch separato e invia le modifiche tramite una PR.
 
-Il sostegno è volontario e non cambia l’accesso a funzioni o aggiornamenti futuri. Aiuta a finanziare abbonamenti ai modelli e manutenzione. [Dettagli del sostegno](./README.md#自愿赞助).
+<details>
+<summary>Architettura, contratti di prodotto e documentazione di manutenzione</summary>
 
-Codice con licenza [MIT](./LICENSE). Opere originali, modelli, media di terzi e output mantengono le rispettive condizioni. Consulta l’[avviso di licenza SRD TTRPG](./docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.md) dove applicabile.
+| Documento | Scopo |
+|---|---|
+| [Carta del progetto](./docs/PROJECT-MASTER-CHARTER.md) | Relazioni tra i prodotti e direzione a lungo termine |
+| [Quadro di riferimento delle funzionalità](./docs/roadmap/CAPABILITY-BASELINE.md) e [tabella di marcia](./docs/roadmap/README.md) | Implementazione attuale e prossimi passi |
+| [Panoramica dell’architettura](./docs/ARCHITECTURE.md) | Architettura di codice, dati ed esecuzione |
+| [Governance dei dati](./docs/DATA-GOVERNANCE.md) | I tre registri e il ciclo di vita dei dati |
+| [Standard del framework di esecuzione](./docs/HARNESS-QUALITY-STANDARD.md) | Agenti, proposte, ripresa e contesto a lungo termine |
+| [Standard di qualità ingegneristica](./docs/ENGINEERING-QUALITY-STANDARD.md) | Qualità di test, dati e rilasci |
+| [Contratti dei prodotti](./docs/products/README.md) | Confini di ciascun prodotto autonomo |
+| [Inventario dei comportamenti dell’IA](./docs/AI-FUNCTIONS-MANUAL.generated.md) | Resoconto fattuale dei comportamenti dell’IA generato a partire dal codice |
+| [Autorità della documentazione](./docs/DOCUMENT-AUTHORITY.md) | Documenti in vigore e archivi storici |
+| [Manutenzione dell’interfaccia multilingue](./docs/guides/I18N.md) | Regole di traduzione e manutenzione |
+
+</details>
+
+<a id="section-16d1e3ccb1480727"></a>
+<a id="stelle-sostegno-e-licenza"></a>
+
+## Andamento dei preferiti
+
+[![Storico delle stelle di StoryForge](https://raw.githubusercontent.com/yuanbw2025/storyforge/readme-assets/storyforge-star-history.svg)](https://www.star-history.com/?repos=yuanbw2025%2Fstoryforge&type=date&legend=top-left)
+
+Il grafico viene generato a partire dagli orari di assegnazione delle stelle su GitHub e aggiornato ogni 15 minuti nel ramo dedicato `readme-assets`. Per le modalità di manutenzione, vedi [star-history.yml](./.github/workflows/star-history.yml).
+
+<a id="section-d24b0ae060826274"></a>
+
+## Sostegno volontario
+
+Tutte le funzionalità di StoryForge e gli aggiornamenti futuri sono disponibili alle stesse condizioni, indipendentemente dal sostegno economico al progetto. I contributi servono soprattutto ad alleggerire i costi degli abbonamenti dello sviluppatore ai modelli linguistici di grandi dimensioni e della manutenzione del progetto, e a sostenere lo sviluppo continuo.
+
+Grazie per ogni gesto di sostegno. Speriamo che StoryForge aiuti più persone a trasformare le idee che hanno in mente in opere compiute e a dare vita ai mondi che racchiudono, perché si possano scoprire leggendo, esplorare giocando, creare insieme e far evolvere nel tempo.
+
+<p align="center">
+  <img src="./docs/assets/support/afdian-aloneone.jpeg" alt="Codice QR per sostenere StoryForge su Afdian" width="420" />
+</p>
+
+<a id="section-310c625425f014d8"></a>
+
+## Licenza
+
+Il codice è distribuito con [licenza MIT](./LICENSE). I modelli, le risorse e gli output di terze parti devono rispettare le rispettive licenze. Per le citazioni dell’SRD del TTRPG, consulta le [note sulla licenza dell’SRD](./docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.md).
