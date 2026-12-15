@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v3.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261215-i18n-merge-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v3.json",
+        "sha256": "1cf4446ebc2884c96e8a37562a568486e9477698dd99354da8b41d28fc5eeda1",
+        "note": "Preserve the MCP v3 comparator before the multilingual merge. Re-evaluate the combined implementation with the same corpus, expected results and thresholds."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v2.json",
         "sha256": "d35641ff5457a173f4f4a7342f34f2568017f7b966a5ac8a342a23fe75ec0c56",
