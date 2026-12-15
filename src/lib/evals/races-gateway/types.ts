@@ -100,6 +100,8 @@ export interface RacesGatewayEvalResultV1 {
   selectedResourceKeys: string[]
   mandatoryDelivered: boolean | null
   expectedAnchorDelivered: boolean | null
+  /** One-based position in the frozen selector catalog, absent on legacy receipts. */
+  expectedAnchorRank?: number | null
   expectedAnchorInOutcome: boolean | null
   staleBlocked: boolean | null
   crossScopeBlocked: boolean | null

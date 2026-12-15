@@ -130,6 +130,9 @@ export interface ContextSelectorResultV1 {
   categoryBudgets: ContextSelectionCategoryBudgetV1[]
   sufficiency: ContextSufficiencyReportV1
   inventoryHash: string
+  /** Policy-ranked discovery order, independent of the stable delivery order.
+   * Older selectors have no ranking evidence and retain their original hash. */
+  queryRanking?: { queryHash: string; resourceKeys: string[] }
   selectorHash: string
 }
 
@@ -305,8 +308,28 @@ function searchable(descriptor: ContextResourceDescriptorV1): string {
   return `${descriptor.resourceKey}\n${descriptor.title}\n${descriptor.shortSummary}`.toLocaleLowerCase('zh-CN')
 }
 
-function queryScore(descriptor: ContextResourceDescriptorV1, query: string): number {
-  return createContextTextScorerV1(query)(searchable(descriptor))
+// Restrict automatic history discovery to signals from the current chapter.
+// Compare like projections: a repeated phrase in every chapter tail must not
+// select the whole manuscript. Explicit, pinned and linked evidence is handled
+// separately. No count or token limit is applied to relevant matches.
+function unrelatedProseHistory(available: ContextResourceDescriptorV1[], query: string): Set<string> {
+  const groups = new Map<string, ContextResourceDescriptorV1[]>()
+  for (const item of available) {
+    if (!['chapter', 'outline-node', 'detailed-outline'].includes(item.kind)) continue
+    const projection = item.resourceKey.match(/:(field:[^:]+|scene|written-boundary|continuity-tail|consistency-dossier)(?::|$)/)?.[1]
+    const key = `${item.kind}:${projection ?? 'record'}`
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key)!.push(item)
+  }
+  const unrelated = new Set<string>()
+  for (const group of groups.values()) {
+    const documents = group.map(item => `${item.title}\n${item.shortSummary}`.toLocaleLowerCase('zh-CN'))
+    const score = createContextTextScorerV1(query, documents)
+    group.forEach((item, index) => {
+      if (!score(documents[index])) unrelated.add(item.resourceKey)
+    })
+  }
+  return unrelated
 }
 
 function resourceMatchesKeys(descriptor: ContextResourceDescriptorV1, keys: ReadonlySet<string>): boolean {
@@ -349,7 +372,7 @@ function taskRank(descriptor: ContextResourceDescriptorV1, policy: ContextSelect
 
 function descriptorComparator(input: {
   selectorPolicy: ContextSelectorPolicyV1
-  query: string
+  queryScore: (descriptor: ContextResourceDescriptorV1) => number
   targets: ReadonlySet<string>
   entities: ReadonlySet<string>
   arcs: ReadonlySet<string>
@@ -362,7 +385,7 @@ function descriptorComparator(input: {
     resourceMatchesKeys(descriptor, input.arcs) ? 1 : 0,
     matchesTimeRange(descriptor, input.timeRange) ? 1 : 0,
     taskRank(descriptor, input.selectorPolicy),
-    queryScore(descriptor, input.query),
+    input.queryScore(descriptor),
     AUTHORITY_RANK[descriptor.authority],
     descriptor.retrievalWeight ?? 1,
   ]
@@ -479,15 +502,21 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
     byKey.set(descriptor.resourceKey, descriptor)
   }
 
+  const scoreText = createContextTextScorerV1(query)
+  const scores = new Map([...byKey.values()].map(item => [item, scoreText(searchable(item))]))
+  const queryScore = (item: ContextResourceDescriptorV1) => scores.get(item) ?? 0
   const comparator = descriptorComparator({
     selectorPolicy,
-    query,
+    queryScore,
     targets: targetSet,
     entities: entitySet,
     arcs: arcSet,
     timeRange: input.timeRange,
   })
   const available = [...byKey.values()].sort(comparator)
+  const chapterDiscovery = !proseTask && input.taskKind === 'agent-prose'
+    && targetKeys.some(key => key.startsWith('outline-node:'))
+  const unrelatedHistory = chapterDiscovery ? unrelatedProseHistory(available, query) : new Set<string>()
   const selected = new Map<string, { descriptor: ContextResourceDescriptorV1; reasons: Set<ContextSelectionReasonCodeV1>; hard: boolean }>()
   const preferred = new Map<string, Set<ContextSelectionReasonCodeV1>>()
 
@@ -515,7 +544,10 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
     if (targetSet.has(descriptor.resourceKey)) mark(descriptor, 'target-resource', true)
     if (resourceMatchesKeys(descriptor, entitySet)) prefer(descriptor, 'entity-match')
     if (resourceMatchesKeys(descriptor, arcSet)) prefer(descriptor, 'story-arc-match')
-    if (input.timeRange && matchesTimeRange(descriptor, input.timeRange)) prefer(descriptor, 'time-neighbor')
+    // A through-boundary alone grants visibility, not proximity to every earlier chapter.
+    if (input.timeRange && matchesTimeRange(descriptor, input.timeRange)
+      && (!chapterDiscovery || descriptor.kind !== 'chapter' || input.timeRange.start != null
+        || descriptor.scope.chapterId === input.timeRange.throughChapterId)) prefer(descriptor, 'time-neighbor')
   }
   for (const sourceKey of input.accessPolicy.mandatorySourceKeys) {
     const descriptor = available.find(item => item.sourceKey === sourceKey)
@@ -556,7 +588,7 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
     || resourceMatchesKeys(descriptor, entitySet)
     || resourceMatchesKeys(descriptor, arcSet)
     || targetSet.has(descriptor.resourceKey)
-    || queryScore(descriptor, query) > 0
+    || queryScore(descriptor) > 0
   ))
   const temporalPool = (relevant.some(item => item.timeRange || item.scope.chapterId)
     ? relevant
@@ -610,6 +642,8 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
       current.reasons.add(reason)
       return true
     }
+    if ((reason === 'category-quota' || reason === 'task-relevance')
+      && unrelatedHistory.has(descriptor.resourceKey)) return false
     const depth = depthFor(descriptor)
     const tokens = readTokens(descriptor, depth)
     mark(descriptor, reason, false)
@@ -669,7 +703,7 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
 
   for (const descriptor of available) {
     if (selected.has(descriptor.resourceKey)) continue
-    if (query && queryScore(descriptor, query) === 0 && taskRank(descriptor, selectorPolicy) === 0) continue
+    if (query && queryScore(descriptor) === 0 && taskRank(descriptor, selectorPolicy) === 0) continue
     tryMark(descriptor, 'task-relevance')
   }
 
@@ -914,6 +948,12 @@ export async function selectContextResourcesV1(input: ContextSelectorInputV1): P
     categoryBudgets,
     sufficiency,
     inventoryHash,
+    ...(input.taskKind === 'agent-world-origin' && query ? {
+      queryRanking: {
+        queryHash: await hashCanonicalValue(query),
+        resourceKeys: inventory.map(item => item.resourceKey),
+      },
+    } : {}),
   }
   return { ...resultBody, selectorHash: await hashCanonicalValue(resultBody) }
 }

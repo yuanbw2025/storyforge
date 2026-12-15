@@ -52,8 +52,17 @@ function contextQueryTerms(query: string): ContextQueryTermV1[] {
 
 
 /** Compile the existing Gateway lexical query once for a bounded candidate set. */
-export function createContextTextScorerV1(query: string): (text: string) => number {
-  const terms = contextQueryTerms(query)
+export function createContextTextScorerV1(query: string, background?: readonly string[]): (text: string) => number {
+  // Repeated chapter boilerplate is not evidence for recalling a particular
+  // scene. Only callers with a comparable set of projections supply a corpus.
+  const terms = contextQueryTerms(query).filter(term => {
+    if (!background || background.length < 3) return true
+    let hits = 0
+    for (const text of background) {
+      if (text.includes(term.value) && ++hits > background.length / 2) return false
+    }
+    return true
+  })
   const availableWeight = terms.reduce((sum, term) => sum + term.weight, 0)
   return text => {
     if (!availableWeight) return 0
