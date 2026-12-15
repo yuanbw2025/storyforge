@@ -1638,10 +1638,12 @@ async function main() {
   console.log('Changed paths:', JSON.stringify(paths))
   // Pure Node: every PR, including docs-only changes, checks all locale resources.
   run('node', ['scripts/i18n/check-resources.mjs'])
-  // Generated help text and native controls share the same master table.
-  run('node', ['scripts/i18n/project-documents.mjs', '--check'])
   if (checks.npm && (option === '--install' || option === '--ci')) run('npm', ['ci', '--no-audit', '--no-fund'])
-  if (checks.npm) run('node', ['scripts/i18n/translation-table.mjs', '--check'])
+  if (checks.npm) {
+    // The documentation generator imports VitePress and YAML from node_modules.
+    run('node', ['scripts/i18n/project-documents.mjs', '--check'])
+    run('node', ['scripts/i18n/translation-table.mjs', '--check'])
+  }
   // Every PR checks actual merge-tree source additions, even without UI changes.
   run('node', ['scripts/i18n/check-changed-source.mjs', sha])
   if (checks.workflowFiles.length) run('ruby', ['-rpsych', '-e', 'ARGV.each { |f| Psych.parse_file(f) }', ...checks.workflowFiles])

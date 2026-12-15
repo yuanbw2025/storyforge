@@ -106,4 +106,3 @@ it.each(SUPPORTED_LOCALES)('%s preserves strictness choices/defaults while rende
   expect(resolveBuiltinPrompt(clone, locale)).toBe(clone)
   expect(source).toEqual(before)
 })
-

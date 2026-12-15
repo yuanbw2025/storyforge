@@ -4,4 +4,3 @@ export function compactOutputTypeDocumentation(text: string): string {
   return text.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
     (_match, literal: string | undefined) => literal ?? ' ').replace(/[ \t]+/g, ' ').replace(/^ +| +$/gm, '').trim()
 }
-

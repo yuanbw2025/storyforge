@@ -82,4 +82,3 @@ test('content-addressed modules are stable across rebuilds and change when their
     assert.throws(() => plugin.transform.call(context, '', path), /I18N_PROMPT_RESOURCE_CHUNK_IDENTITY_INVALID/)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
-

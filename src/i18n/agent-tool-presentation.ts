@@ -31,4 +31,3 @@ export function agentToolPresentationV1(locale: LangCode, name: string) {
 export function agentToolPresentationVersionV1(locale: LangCode, names: readonly string[]): string {
   return messageCatalogSourceHash({ locale, tools: names.map(name => agentToolPresentationV1(locale, name)) })
 }
-

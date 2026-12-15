@@ -202,4 +202,3 @@ it.each(SUPPORTED_LOCALES)('%s retains affiliation selections and errors across 
   await settled(() => expect([...host.querySelectorAll('select')].every(node => !node.disabled || node.getAttribute('aria-label') === characterUiTranslator(next)('cultivationStageLink'))).toBe(true))
   expect(load).toHaveBeenCalledTimes(2); expect(onChange).not.toHaveBeenCalled(); native(next)
 })
-

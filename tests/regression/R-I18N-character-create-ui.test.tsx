@@ -94,4 +94,3 @@ it.each(SUPPORTED_LOCALES)('%s generates one native request, keeps a live candid
   await settled(() => expect(host.querySelector('[aria-label="' + characterUiTranslator(locale)('collapseDetails') + '"]')).not.toBeNull())
   await settled(() => expect([...host.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent?.trim() === characterUiTranslator(locale)('aiDesign'))!.disabled).toBe(false))
 })
-

@@ -85,4 +85,3 @@ it.each([new Error(''), null, undefined, false, 0])('retains an explicit retry w
   await settled(() => expect(host.querySelector('[role="alert"]')).toBeNull())
   expect(writer).toHaveBeenCalledTimes(2)
 })
-

@@ -60,4 +60,3 @@ it.each(SUPPORTED_LOCALES)('%s presents all saved axes, unknown values and guard
   for (const key of ['ackUnreadable', 'ackComposing', 'ackChangedRecord', 'ackMissingReceipt', 'ackFailed'] as const)
     expect(new AcknowledgedFieldGuardErrorV1(key).message).toBe(displayLocalSave('zh-CN', key))
 })
-
