@@ -88,12 +88,16 @@ export function parseShortNovelStoryDesignV1(value: unknown): ShortNovelStoryDes
   }
 }
 
+export function isShortNovelChapterBudgetV1(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+}
+
 export function parseShortNovelChapterPlanV1(value: unknown): ShortNovelChapterPlanV1[] {
   if (!Array.isArray(value) || value.length < 3 || value.length > 8) throw new Error('[short-novel] 章节计划必须包含 3～8 章')
   const result = value.map((item, index) => {
     const row = record(item, `ChapterPlan[${index}]`); exact(row, PLAN_KEYS, `ChapterPlan[${index}]`)
     if (row.stableKey !== `chapter-${index + 1}` || row.order !== index) throw new Error('[short-novel] 章节计划 stableKey/order 必须连续且可移植')
-    if (!Number.isInteger(row.targetWordCount) || Number(row.targetWordCount) < 500) throw new Error('[short-novel] 章节计划字数预算无效')
+    if (!isShortNovelChapterBudgetV1(row.targetWordCount)) throw new Error(`[short-novel] 第 ${index + 1} 章的字数预算须为正整数。`)
     return {
       stableKey: row.stableKey,
       order: index,
@@ -107,6 +111,7 @@ export function parseShortNovelChapterPlanV1(value: unknown): ShortNovelChapterP
       targetWordCount: Number(row.targetWordCount),
     }
   })
+  if (!Number.isSafeInteger(result.reduce((sum, card) => sum + card.targetWordCount, 0))) throw new Error('[short-novel] 章节字数预算合计超出数字精度。')
   return result
 }
 

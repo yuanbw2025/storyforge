@@ -110,6 +110,7 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState<DraftProgress | null>(null)
   const [pauseMode, setPauseMode] = useState<'next' | 'now' | null>(null)
+  const [expandShortChapters, setExpandShortChapters] = useState(false)
   const [targetWords, setTargetWords] = useState(String(DEFAULT_BOOK_WORDS))
   const [wordsPerChapter, setWordsPerChapter] = useState(String(DEFAULT_BOOK_CHAPTER_WORDS))
   const [previewIndex, setPreviewIndex] = useState(0)
@@ -266,16 +267,23 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
                 onStart()
                 setPreviewIndex(0)
                 void perform(async () => {
-                  const runId = await createLongformBookV1(target, { instruction, targetWords: goal, chapterWords: words })
+                  const runId = await createLongformBookV1(target, { instruction, targetWords: goal, chapterWords: words,
+                    lengthPolicy: expandShortChapters ? 'expand-then-review' : 'advisory' })
+                  setExpandShortChapters(false)
                   return write(runId, 'book')
                 })
               }}><BookOpen size={14} aria-hidden />一键写长篇</button>
             <button type="button" className={BUTTON} aria-expanded={showSettings} onClick={() => setShowSettings(!showSettings)}>篇幅设置</button>
           </div>
           <p className="text-text-muted">
-            {size ? goal.toLocaleString('zh-CN') + ' 字 · ' + size.volumes.length + ' 卷 · ' + size.chapterCount + ' 章 · 预计 ' + size.expectedCalls + ' 次模型调用，格式需要校正或字数不足时会增加。' : '请填写有效的全书字数和单章字数。'}
+            {size ? goal.toLocaleString('zh-CN') + ' 字 · ' + size.volumes.length + ' 卷 · ' + size.chapterCount + ' 章 · 预计 ' + size.expectedCalls + ' 次模型调用。格式校正或续接截断内容可能增加调用次数。' : '请填写有效的全书字数和单章字数。'}
             {' '}炉娘根据一句构思自动完成设定、人物、卷章场景和整书正文。保持页面打开可连续写作，关闭后可继续。
           </p>
+          <label className="flex items-center gap-2 text-text-secondary">
+            <input type="checkbox" checked={expandShortChapters} disabled={busy || loading || discussionBusy}
+              onChange={event => setExpandShortChapters(event.target.checked)} />
+            本次自动补写偏短章节（每章最多两次，可能额外计费）
+          </label>
           {showSettings && (
             <div className="flex flex-wrap gap-3">
               <label>全书目标字数 <input type="number" min={1} value={targetWords}

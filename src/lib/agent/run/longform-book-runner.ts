@@ -12,7 +12,7 @@ import { parseProseCandidateDraft } from '../prose-copilot'
 import { beginAgentRunRecoveryV1, completeAgentRunRecoveryV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from './event-store'
 import {
-  BOOK_FOUNDATION_STEP, BOOK_OUTLINE_STEP, BOOK_REVIEW_STEP, BOOK_VOLUMES_STEP, bookMemoryStep, bookProseStep, bookProseIsCompleteV1, keepBookProseV1,
+  BOOK_FOUNDATION_STEP, BOOK_OUTLINE_STEP, BOOK_REVIEW_STEP, BOOK_VOLUMES_STEP, bookMemoryStep, bookProseStep, bookProseReadyForHandoffV1, keepBookProseV1,
   assertBookFreshV1, certifyBookContentV1, createBookVolumeRunV1, ensureBookVolumeCheckpointV1, inspectLongformBookV1,
   readBookContentV1, readBookDesignV1, readBookProseV1, readBookRootV1, verifyBookSectionV1,
   type BookCommitAuthority, type BookOperationProof, type BookSetup, type BookWrittenChapter,
@@ -255,9 +255,10 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
             '【当前章场景细纲】', JSON.stringify(plan.scenes),
             bookContinuityContext(prior.map(row => ({ ...row, text: row.prose.text })), relevant),
           ].join('\n\n')
-          let { best, nextExpansion } = await readBookProseV1(run.snapshot(), chapter)
+          let { best, nextExpansion } = await readBookProseV1(run.snapshot(), chapter, authorization.lengthPolicy)
+          const readyForHandoff = () => bookProseReadyForHandoffV1(best, chapter.minWords, nextExpansion, authorization.lengthPolicy)
           report('逐章写作', volumeNumber)
-          while (!bookProseIsCompleteV1(best, chapter.minWords) && nextExpansion <= BOOK_PROSE_EXPANSIONS) {
+          while (!readyForHandoff() && nextExpansion <= BOOK_PROSE_EXPANSIONS) {
             const expansion = nextExpansion++
             const previous = best
             const insertion = previous && !previous.step.truncated && previous.words >= 80
@@ -296,9 +297,10 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
                 return previous?.step.truncated ? previous.step.text + '\n\n' + next : next
               },
             })
-            best = keepBookProseV1(best, prose!, chapter.minWords)
+            best = keepBookProseV1(best, prose!, chapter.minWords, authorization.lengthPolicy)
           }
-          if (!best || !bookProseIsCompleteV1(best, chapter.minWords)) {
+          if (!best || !readyForHandoff()) {
+            if (best?.step.truncated) throw new Error('第 ' + chapter.number + ' 章仍被截断，未完成章尾。可导出已写内容。')
             throw new Error('第 ' + chapter.number + ' 章已扩写 ' + BOOK_PROSE_EXPANSIONS + ' 次，实际正文 '
               + (best?.words ?? 0) + ' 字，需达到 ' + chapter.minWords + ' 字并写完章尾。可导出已写内容。')
           }
@@ -310,7 +312,7 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
           const memoryStep = await run.call({
             stepId: bookMemoryStep(chapter.number), stage: 'memory',
             predecessors: '【本章计划】\n' + JSON.stringify(plan) + '\n\n【下一章或卷计划】\n' + nextPlan
-              + '\n\n【已经写完并通过字数校验的本章正文】\n' + prose.text,
+              + '\n\n【本章实际正文】\n' + prose.text,
             render: async assembled => {
               const request = await prepareChapterMemoryRequest(plan.title, html, JSON.stringify(plan), nextPlan)
               request.messages.push({ role: 'user', content: assembled + '\n\n必须填写 handoff.finalScene.lastAction，并至少引用一句能逐字定位的正文。' })

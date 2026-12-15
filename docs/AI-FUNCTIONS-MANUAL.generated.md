@@ -447,9 +447,9 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:545` |
 | `chapter.content` | `src/lib/generation/chapter-generation-node.ts:44`<br/>`src/lib/generation/chapter-generation-node.ts:47` |
 | `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
-| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:2043` |
-| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:2021` |
-| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:2011` |
+| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:2046` |
+| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:2024` |
+| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:2014` |
 | `detail.scene` | `src/components/outline/useDetailedOutlineGenerationController.ts:174` |
 | `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:653` |
 | `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:261`<br/>`src/lib/outline/generation-node.ts:55` |
@@ -479,8 +479,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/master-candidate-semantic-review.ts:603 · chat`
 - `src/lib/agent/outline-copilot.ts:576 · chat`
 - `src/lib/agent/outline-copilot.ts:799 · chat`
-- `src/lib/agent/prose-copilot.ts:1050 · chat`
-- `src/lib/agent/prose-copilot.ts:790 · chat`
+- `src/lib/agent/prose-copilot.ts:1051 · chat`
+- `src/lib/agent/prose-copilot.ts:788 · chat`
 - `src/lib/agent/run/character-relationship-durable.ts:362 · chat`
 - `src/lib/agent/run/codex-extraction-durable.ts:852 · chat`
 - `src/lib/agent/run/cultivation-progress-extraction-durable.ts:624 · chat`
@@ -489,7 +489,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/run/history-agent-durable.ts:651 · chat`
 - `src/lib/agent/run/inventory-extraction-durable.ts:1008 · chat`
 - `src/lib/agent/run/reference-derived-durable.ts:668 · chat`
-- `src/lib/agent/run/short-novel-durable.ts:304 · chat`
+- `src/lib/agent/run/short-novel-durable.ts:306 · chat`
 - `src/lib/agent/run/story-timeline-extraction-durable.ts:819 · chat`
 - `src/lib/agent/run/world-group-authority.ts:42 · chat`
 - `src/lib/agent/run/world-map-config-durable.ts:518 · chat`
@@ -637,4 +637,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `bae7c4505`
+生成时间基准:commit `3e41f375a`

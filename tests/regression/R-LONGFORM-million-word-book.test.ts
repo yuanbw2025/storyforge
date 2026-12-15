@@ -131,7 +131,51 @@ describe('炉娘全书一键写作', () => {
     expect(calls).toHaveBeenCalledTimes(7)
   }, 30_000)
 
-  it('不足时扩写到最低字数，失败时保留部分候选且无采纳按钮', async () => {
+  it.each(['advisory', 'expand-then-review'] as const)('篇幅建议 %s 保留完整短稿，逐章交接，按实测字数确认全书', async lengthPolicy => {
+    const target = await bookTarget()
+    const short = '她从值班人手里接过旧信，核对了邮戳。'
+    const answers = lengthPolicy === 'advisory' ? [short] : [short, '她接过信。', '她核对邮戳。']
+    const calls = model([bookFoundation, bookVolumeOutline(1), bookChapterOutline([1]), ...answers, bookMemory(short, 1)])
+    const runId = await createLongformBookV1(target, { ...shortBook, targetWords: 50, lengthPolicy })
+    await continueLongformBookV1(target, runId)
+    const view = await readLongformBookV1(target, runId)
+    expect(view).toMatchObject({ state: 'review', completedChapters: 1, targetWords: 50, savedWords: bookProseWords(short) })
+    expect(view.notice).toContain('未达')
+    expect(await db.chapters.count()).toBe(0)
+    await adoptLongformBookV1(target, runId, view.candidateHash!)
+    const [chapter] = await db.chapters.toArray()
+    expect(htmlToPlainText(chapter.content)).toBe(short)
+    expect(chapter.wordCount).toBe(bookProseWords(short))
+    expect((await readLongformBookV1(target, runId)).notice).toContain('未达')
+    expect(calls).toHaveBeenCalledTimes(4 + answers.length)
+  }, 30_000)
+
+  it('补写返回的截断内容更长时，交接和恢复仍取已有完整短稿', async () => {
+    const target = await bookTarget()
+    const short = '她从信封里找到了邮戳。'
+    const truncated = { text: prologue, truncated: true as const }
+    const calls = model([bookFoundation, bookVolumeOutline(1), bookChapterOutline([1]), short, truncated, truncated, bookMemory(short, 1)])
+    const runId = await createLongformBookV1(target, { ...shortBook, targetWords: 50, lengthPolicy: 'expand-then-review' })
+    await continueLongformBookV1(target, runId)
+    const view = await readLongformBookV1(target, runId)
+    expect(view).toMatchObject({ state: 'review', completedChapters: 1, savedWords: bookProseWords(short), chapters: [{ text: short }] })
+    expect(calls).toHaveBeenCalledTimes(7)
+  }, 25_000)
+
+  it('篇幅提示不能使连续截断的正文进入采纳', async () => {
+    const target = await bookTarget()
+    const calls = model([bookFoundation, bookVolumeOutline(1), bookChapterOutline([1]),
+      ...[prologue, finale, prologue].map(text => ({ text, truncated: true as const }))])
+    const runId = await createLongformBookV1(target, { ...shortBook, targetWords: 50, lengthPolicy: 'advisory' })
+    await expect(continueLongformBookV1(target, runId)).rejects.toThrow('章尾')
+    const draft = await readLongformBookV1(target, runId)
+    expect(draft.candidateHash).toBeUndefined()
+    expect(draft.chapters[0].text).toContain(prologue)
+    expect(calls).toHaveBeenCalledTimes(6)
+    expect(await db.chapters.count()).toBe(0)
+  }, 25_000)
+
+  it('旧授权下不足时扩写到最低字数，失败时保留部分候选且无采纳按钮', async () => {
     const target = await bookTarget()
     const prefix = twoChapters.slice(0, 3)
     const calls = model([...prefix, '只有五个字。', prologue, bookMemory(prologue, 1), '短稿。', '还是短稿。', '仍旧只有短稿。'])

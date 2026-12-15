@@ -95,19 +95,41 @@ describe('B03 actual durable request generations and length revision', () => {
     })
   }, 30_000)
 
+  it.each([['generate', 40, 'short'], ['generate', 132, 'long'], ['continue', 50, 'short']] as const)(
+    'allows an intact %s of %i words without silently paying for another draft', async (operation, words, status) => {
+      const f = await fixture(operation), text = '甲'.repeat(words), posts = http([text])
+      await withHook(async read => {
+        let saved!: Awaited<ReturnType<typeof runProseLengthTaskV2>>
+        await act(async () => { saved = await runProseLengthTaskV2({ scope: f.scope, task: f.task, ai: read() }) })
+        expect(posts).toHaveLength(1)
+        expect(saved.disposition).toBe('length-advisory')
+        expect(saved.observation).toMatchObject({ status, measuredWords: words })
+        const restored = await runProseLengthTaskV2({ scope: f.scope, runId: saved.runId, ai: read() })
+        const { candidate } = await publishProseLengthTaskCandidateV2({ scope: f.scope, result: restored })
+        const contentHtml = (operation === 'continue' ? '<p>已有原稿不计新增。</p>' : '') + plainTextToHtml(text)
+        const input = { scope: f.scope, runId: saved.runId, candidate, contentHtml, wordCount: saved.observation!.finalWords }
+        await expect(commitProseGenerationAdoptionV1({ ...input, candidate: { ...candidate,
+          taskLengthV2: { ...candidate.taskLengthV2!, disposition: 'ready' } } })).rejects.toThrow()
+        const adopted = await commitProseGenerationAdoptionV1(input)
+        expect(adopted.snapshot.projection.state).toBe('completed')
+        expect(JSON.stringify(adopted.receipt)).toContain('length:length-advisory:' + words)
+        expect((await db.chapters.get(f.chapterId))?.content).toBe(contentHtml)
+        expect(posts).toHaveLength(1)
+      })
+    }, 30_000)
+
   it.each(['ready', 'best-author-edit'] as const)('publishes %s through the original candidate/adoption writer and records a V4 terminal receipt', async kind => {
     const f = await fixture(), posts = http(kind === 'ready' ? ['甲'.repeat(100)] : ['甲'.repeat(40), '甲'.repeat(30)])
     await withHook(async read => {
       let saved!: Awaited<ReturnType<typeof runProseLengthTaskV2>>
-      await act(async () => { saved = await runProseLengthTaskV2({ scope: f.scope, task: f.task, ai: read() }) })
+      await act(async () => { saved = await runProseLengthTaskV2({ scope: f.scope, task: { ...f.task, autoReviseLength: true }, ai: read() }) })
       const published = await publishProseLengthTaskCandidateV2({ scope: f.scope, result: saved })
       let candidate = published.candidate
       const { snapshot } = published
       expect(snapshot.projection.state).toBe('awaiting_confirmation')
       expect((await db.chapters.get(f.chapterId))?.content).toBe('')
       if (kind === 'best-author-edit') {
-        await expect(commitProseGenerationAdoptionV1({ scope: f.scope, runId: saved.runId, candidate,
-          contentHtml: plainTextToHtml(candidate.outputText), wordCount: countWords(candidate.outputText) })).rejects.toThrow('未满足篇幅')
+        expect(candidate.taskLengthV2?.disposition).toBe('length-advisory')
         const forged = { ...candidate, taskLengthV2: { ...candidate.taskLengthV2!, disposition: 'ready' as const } }
         await expect(commitProseGenerationAdoptionV1({ scope: f.scope, runId: saved.runId, candidate: forged,
           contentHtml: plainTextToHtml(candidate.outputText), wordCount: countWords(candidate.outputText) })).rejects.toThrow()
@@ -150,10 +172,20 @@ describe('B03 actual durable request generations and length revision', () => {
     const f = await fixture(), posts = http(['甲'.repeat(40), kind === 'unknown' ? new Error('network result unknown') : '甲'.repeat(30)])
     await withHook(async read => {
       let saved!: Awaited<ReturnType<typeof runProseLengthTaskV2>>
-      await act(async () => { saved = await runProseLengthTaskV2({ scope: f.scope, task: f.task, ai: read() }) })
-      expect(saved.disposition).toBe('needs-attention'); expect(saved.text).toBe('甲'.repeat(40)); expect(posts).toHaveLength(2)
+      await act(async () => { saved = await runProseLengthTaskV2({ scope: f.scope, task: { ...f.task, autoReviseLength: true }, ai: read() }) })
+      expect(saved.disposition).toBe(kind === 'unknown' ? 'needs-attention' : 'length-advisory')
+      expect(saved.text).toBe('甲'.repeat(40)); expect(posts).toHaveLength(2)
+      const { candidate } = await publishProseLengthTaskCandidateV2({ scope: f.scope, result: saved })
+      const input = { scope: f.scope, runId: saved.runId, candidate, contentHtml: plainTextToHtml(saved.text), wordCount: 40 }
+      if (kind === 'unknown') await expect(commitProseGenerationAdoptionV1(input)).rejects.toThrow('仍需核对')
       await act(async () => { const again = await runProseLengthTaskV2({ scope: f.scope, runId: saved.runId, ai: read() }); expect(again.text).toBe(saved.text) })
       expect(posts).toHaveLength(2); expect((await db.chapters.get(f.chapterId))?.content).toBe('')
+      if (kind === 'no-progress') {
+        const proof = await commitProseGenerationAdoptionV1(input)
+        expect(proof.snapshot.projection.state).toBe('completed')
+        expect((await db.chapters.get(f.chapterId))?.content).toBe(input.contentHtml)
+        expect(posts).toHaveLength(2)
+      }
     })
   })
 
@@ -196,11 +228,25 @@ describe('B03 actual durable request generations and length revision', () => {
     })
   })
 
+  it('caps explicitly requested revisions and preserves the measured shortfall', async () => {
+    const f = await fixture(), posts = http([40, 50, 60, 70].map(n => '甲'.repeat(n)))
+    await withHook(async read => {
+      let saved!: Awaited<ReturnType<typeof runProseLengthTaskV2>>
+      await act(async () => { saved = await runProseLengthTaskV2({ scope: f.scope, task: { ...f.task, autoReviseLength: true }, ai: read() }) })
+      expect(posts).toHaveLength(4)
+      expect(saved).toMatchObject({ disposition: 'length-advisory', observation: { measuredWords: 70, distance: 30 } })
+      expect(saved.reason).toContain('已用完')
+      const published = await publishProseLengthTaskCandidateV2({ scope: f.scope, result: saved })
+      expect(published.snapshot.projection.state).toBe('awaiting_confirmation')
+      expect(posts).toHaveLength(4)
+    })
+  })
+
   it('four progressing paid drafts reach the exact goal; originals and checkpoints restore with zero additional POST', async () => {
     const f = await fixture(), posts = http([40, 60, 80, 100].map(n => '甲'.repeat(n)))
     await withHook(async read => {
       let completed!: Awaited<ReturnType<typeof runProseLengthTaskV2>>
-      await act(async () => { completed = await runProseLengthTaskV2({ scope: f.scope, task: f.task, ai: read() }) })
+      await act(async () => { completed = await runProseLengthTaskV2({ scope: f.scope, task: { ...f.task, autoReviseLength: true }, ai: read() }) })
       expect(completed.reason).not.toContain('错误')
       expect(completed.disposition, completed.reason).toBe('ready')
       expect(completed.text).toBe('甲'.repeat(100)); expect(completed.observation?.measuredWords).toBe(100)

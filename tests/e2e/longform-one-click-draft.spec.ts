@@ -5,7 +5,7 @@ import { createLongform } from './helpers/product-entry'
 
 const baseUrl = 'https://one-click-draft.invalid/v1'
 
-test('炉娘接受一句话，连续生成全书，刷新后一次采纳设定、大纲和正文', async ({ page }) => {
+for (const short of [false, true]) test(short ? '炉娘保留完整偏短章节，刷新后按实际字数采纳，无额外补写' : '炉娘接受一句话，连续生成全书，刷新后一次采纳设定、大纲和正文', async ({ page }) => {
   const config = { provider: 'ollama' as const, baseUrl, model: 'one-click-draft-test', temperature: 0, maxTokens: 12000, contextWindow: 100_000 }
   await page.addInitScript(config => {
     localStorage.setItem('storyforge_guide_completed', 'e2e')
@@ -30,8 +30,9 @@ test('炉娘接受一句话，连续生成全书，刷新后一次采纳设定�
   const card = page.getByRole('region', { name: '炉娘长篇初稿' })
   await expect(card.getByText('1,000,000 字 · 21 卷 · 334 章', { exact: false })).toBeVisible()
   await card.getByRole('button', { name: '篇幅设置' }).click()
-  await card.getByLabel('全书目标字数').fill('100')
-  await card.getByLabel('每章目标字数').fill('50')
+  await card.getByLabel('全书目标字数').fill(short ? '400' : '100')
+  await card.getByLabel('每章目标字数').fill(short ? '200' : '50')
+  await expect(card.getByRole('checkbox', { name: /自动补写偏短章节/ })).not.toBeChecked()
   await card.getByRole('button', { name: '一键写长篇' }).click()
   await expect(card.getByText('初稿已写完，等待采纳', { exact: false })).toBeVisible({ timeout: 25_000 })
   const saved = () => page.evaluate(async () => {
@@ -52,6 +53,7 @@ test('炉娘接受一句话，连续生成全书，刷新后一次采纳设定�
   await expect(card.getByText('世界观与历史', { exact: true })).toBeVisible()
   await card.getByText('预览初稿', { exact: true }).click()
   await expect(card.getByText(prologue)).toBeVisible()
+  if (short) await expect(card.getByText(/2 章未达到各章目标。全书比目标少/)).toBeVisible()
   await card.getByRole('button', { name: '采纳全书' }).click()
   await expect(card.getByText('全书已采纳', { exact: false })).toBeVisible({ timeout: 25_000 })
   expect(await saved()).toEqual({ titles: ['未来的信', '港口的预兆 2'], scenes: 2, characters: 2 })

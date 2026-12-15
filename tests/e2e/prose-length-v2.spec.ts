@@ -12,7 +12,7 @@ async function readRows(page: Page, table: string) {
       read.onsuccess = () => resolve(read.result); read.onerror = () => reject(read.error); tx.oncomplete = () => db.close() }
   }), table)
 }
-async function setup(page: Page, answers: Array<string | null>, live?: { provider: string; baseUrl: string; apiKey: string; model: string; temperature: number; maxTokens: number }) {
+async function setup(page: Page, answers: Array<string | null | { truncated: string }>, live?: { provider: string; baseUrl: string; apiKey: string; model: string; temperature: number; maxTokens: number }) {
   await page.addInitScript(config => {
     localStorage.setItem('storyforge_guide_completed', 'b03-isolated')
     localStorage.setItem('storyforge-ai-api-key-remember', 'true')
@@ -33,8 +33,9 @@ async function setup(page: Page, answers: Array<string | null>, live?: { provide
       const answer = answers[posts.length - 1]
       if (answer === undefined) throw new Error('Unexpected extra B03 model POST')
       if (answer === null) return route.abort('failed')
-      return route.fulfill({ contentType: 'text/event-stream', body: 'data: ' + JSON.stringify({ choices: [{ delta: { content: answer }, finish_reason: 'stop' }],
-        usage: { prompt_tokens: 10, completion_tokens: answer.length, total_tokens: 10 + answer.length } }) + '\n\ndata: [DONE]\n\n' })
+      const content = typeof answer === 'string' ? answer : answer.truncated
+      return route.fulfill({ contentType: 'text/event-stream', body: 'data: ' + JSON.stringify({ choices: [{ delta: { content }, finish_reason: typeof answer === 'string' ? 'stop' : 'length' }],
+        usage: { prompt_tokens: 10, completion_tokens: content.length, total_tokens: 10 + content.length } }) + '\n\ndata: [DONE]\n\n' })
     }
     if (['127.0.0.1', 'localhost'].includes(url.hostname) && ['GET', 'HEAD'].includes(request.method())) return route.continue()
     return route.abort()
@@ -67,8 +68,26 @@ async function generate(page: Page) {
   await page.getByRole('dialog', { name: '正文生成提示' }).getByRole('button', { name: '开始生成', exact: true }).click()
 }
 
+test('完整短稿默认只请求一次，刷新后可以不改一字直接采纳', async ({ page }) => {
+  const text = '甲'.repeat(40)
+  const posts = await setup(page, [text])
+  await expect(page.getByRole('checkbox', { name: /本次允许自动调整篇幅/ })).not.toBeChecked()
+  await generate(page)
+  const draft = page.getByRole('textbox', { name: 'AI 候选可编辑内容' })
+  await expect(draft).toHaveValue(text, { timeout: 30_000 })
+  await expect(page.getByText(/比要求少60 字/)).toBeVisible()
+  expect((await readRows(page, 'chapters'))[0].wordCount).toBe(0)
+  await page.reload()
+  await expect(draft).toHaveValue(text)
+  await page.getByRole('button', { name: '采纳', exact: true }).click()
+  await expect(draft).toHaveCount(0)
+  expect((await readRows(page, 'chapters'))[0]).toMatchObject({ wordCount: 40, content: '<p>' + text + '</p>' })
+  expect(posts).toHaveLength(1)
+})
+
 test('B03 ordinary editor revises four drafts, restores author edits, and adopts without another model POST', async ({ page }) => {
   const posts = await setup(page, [40, 60, 80, 100].map(n => '甲'.repeat(n)))
+  await page.getByRole('checkbox', { name: /本次允许自动调整篇幅/ }).check()
   await generate(page)
   const draft = page.getByRole('textbox', { name: 'AI 候选可编辑内容', exact: true })
   await expect(draft).toHaveValue('甲'.repeat(100), { timeout: 30_000 })
@@ -91,6 +110,18 @@ test('B03 ordinary editor revises four drafts, restores author edits, and adopts
   await page.getByRole('button', { name: '实时预览', exact: true }).click()
   await expect(page.getByRole('textbox', { name: '正文 Markdown', exact: true })).toContainText(edited)
   expect(posts).toHaveLength(4)
+})
+
+test('篇幅达到目标但输出截断，保留可复制的原稿，刷新不续费', async ({ page }) => {
+  const truncated = '港口'.repeat(50)
+  const posts = await setup(page, [{ truncated }])
+  await generate(page)
+  await expect(page.getByText(truncated, { exact: true })).toBeVisible({ timeout: 30_000 })
+  await page.reload()
+  await expect(page.getByText(truncated, { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '采纳', exact: true })).toHaveCount(0)
+  expect(posts).toHaveLength(1)
+  expect((await readRows(page, 'chapters'))[0].wordCount).toBe(0)
 })
 
 test('B03 unknown initial request stays visible/read-only through reload and never becomes automatic resend', async ({ page }) => {
