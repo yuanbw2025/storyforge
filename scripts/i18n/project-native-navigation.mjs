@@ -82,7 +82,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/AvgPage.tsx",
-    "sha256": "22be7e6a7b20a5071bccbfe0fee3f7f515895b05d05ed8100aca3e4af89b8a15"
+    "sha256": "fc3600d8caea3fbc1e034a33f7e763c2cdd02400b91a696172dbc6e7a7575fb4"
   },
   {
     "path": "src/pages/TtrpgPage.tsx",

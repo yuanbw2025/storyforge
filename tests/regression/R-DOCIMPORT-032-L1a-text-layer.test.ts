@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import {
   ACCEPT_ATTR, FILE_SIZE_LIMITS, NO_TEXT_LAYER_NOTICE_V1, TEXT_LAYER_MIN_TOTAL_UNITS_V1, UNARCHIVED_TEXT_LAYER_NOTICE_V1,
-  assessExtractionQualityV1, extractTextFromFile, textLayerReportLineV1,
+  assessExtractionQualityV1, extractTextFromFile, textLayerReportLineV1, textLayerReportMessageV1,
 } from '../../src/lib/doc-parser'
 import { chunkDocument } from '../../src/lib/import/chunker'
 import { registerChunkTexts } from '../../src/lib/import/pipeline'
@@ -158,6 +160,25 @@ describe('032-L1-a text-layer detection and original-file preservation', () => {
     expect(assessed.diagnostics.nonWhitespaceUnits).toBeLessThan(TEXT_LAYER_MIN_TOTAL_UNITS_V1)
     expect(assessed.diagnostics.sparsePages).toEqual([0])
   })
+
+  it('distinguishes the option to save the original from an already archived original in every language', async () => {
+    const input = { filename: '扫描件 {p0}.pdf', sizeBytes: 400, pageCount: 1, status: 'empty' as const }
+    const pending = textLayerReportMessageV1({ ...input, archived: false })
+    const archived = textLayerReportMessageV1({ ...input, archived: true })
+    expect(pending.original).toContain(UNARCHIVED_TEXT_LAYER_NOTICE_V1)
+    expect(archived.original).toContain(NO_TEXT_LAYER_NOTICE_V1)
+    for (const locale of SUPPORTED_LOCALES) {
+      await prepareProjectCopyLocale(locale)
+      const copy = projectCopyTranslator(locale)
+      const offer = copy.text('/source_e4cf06d226f96a1f4dadece9')
+      const saved = copy.text('/source_9f118200bb677c4f24c5224f')
+      expect(offer).not.toBe(saved)
+      expect(pending.formatNative(locale)).toContain(offer)
+      expect(archived.formatNative(locale)).toContain(saved)
+      expect(pending.formatNative(locale)).toContain(input.filename)
+      expect(archived.formatNative(locale)).toContain(input.filename)
+    }
+  }, 15_000)
 
   it('preparation hook blocks empty text layers: zero chunks, zero model calls, fixed notice, original file retained', async () => {
     state.pdfPages = [[' ', '\t']]

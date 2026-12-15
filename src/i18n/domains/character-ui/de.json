@@ -129,5 +129,7 @@
   "errorLinksLoad": "Figurenverknüpfungen konnten nicht gelesen werden.",
   "linksRetained": "Vorhandene Verknüpfungen bleiben unverändert.",
   "delete": "Löschen",
-  "listCount": "{label} · {count}"
+  "listCount": "{label} · {count}",
+  "errorNativeCreateReadback": "Der neu angelegte Figureneintrag konnte nicht erneut gelesen werden.",
+  "errorNativeUpdateReadback": "Die Änderungen an der Figur konnten nicht erneut gelesen werden."
 }

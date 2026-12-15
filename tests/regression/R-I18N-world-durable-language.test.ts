@@ -19,7 +19,8 @@ import { WORLD_GROUP_TYPE_LABELS, type WorldGroup, type WorldGroupType } from '.
 import type { Worldview, StoryCore } from '../../src/lib/types'
 import type { WorldRulesProfile } from '../../src/lib/types/world-rules'
 import type { ChatMessage, WorkspaceScope } from '../../src/lib/types'
-import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
+import { canonicalStringify, hashCanonicalValue } from '../../src/lib/agent/run/hash'
+import { AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1 } from '../../src/lib/agent/execution-binding'
 import { createAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { readWorldInstructionLocaleV1 } from '../../src/lib/agent/run/world-instruction-language'
 import * as suggest from '../../src/lib/agent/run/world-suggest-durable'
@@ -69,7 +70,20 @@ it.each(gold.rows.filter(row => ['full', 'fallback'].includes(row.mode)))('$kind
   const generated = await generate(kind, f, calls, {}, row.inputs.full)
   expect(calls).toHaveBeenCalledOnce(); expect(calls.mock.calls[0][0]).toEqual(row.messages)
   expect(await hashCanonicalValue(calls.mock.calls[0][0])).toBe(row.messagesHash)
-  expect(generated.snapshot.run.contractJson).toBe(row.contractJSON); expect(generated.snapshot.run.contractHash).toBe(row.contractHash)
+  // 60868b800 retired token quotas. The captured v24 contracts remain evidence,
+  // but new runs must bind the reviewed v25 pair and change no other field.
+  const original = JSON.parse(row.contractJSON)
+  expect(canonicalStringify(original)).toBe(row.contractJSON)
+  expect(await hashCanonicalValue(original)).toBe(row.contractHash)
+  expect(original.executionBindings).toHaveLength(1)
+  const [binding] = original.executionBindings
+  expect(binding.toolSchemaVersion).toBe('agent-read-tools-v24-task-policy-read-budget-v1')
+  expect(AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1).toContainEqual({ version: binding.toolSchemaVersion, hash: binding.toolSchemaHash })
+  const current = AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1.find(pair => pair.version === 'agent-read-tools-v25-no-token-quotas-v1')!
+  expect(current).toBeDefined()
+  const expected = { ...original, executionBindings: [{ ...binding, toolSchemaVersion: current.version, toolSchemaHash: current.hash }] }
+  expect(generated.snapshot.run.contractJson).toBe(canonicalStringify(expected))
+  expect(generated.snapshot.run.contractHash).toBe(await hashCanonicalValue(expected))
   expect(generated.candidate.promptHash).toBe(row.candidate.promptHash); expect(generated.candidate.promptTemplateHash).toBe(row.candidate.promptTemplateHash)
   expect(generated.candidate.contextInputHash).toBe(row.candidate.contextInputHash)
   expect(Object.hasOwn(generated.snapshot.contract.executionBindings![0], 'instructionLocale')).toBe(false)

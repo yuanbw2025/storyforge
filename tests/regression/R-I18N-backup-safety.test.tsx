@@ -144,11 +144,14 @@ it.each(SUPPORTED_LOCALES)('%s: download completion remains the barrier and lang
     await act(async () => { release(); await op.promise }); expect(op.result()).toBe(true); await assertMigrated(f, locale)
   } finally { release?.() }
 })
-it.each(SUPPORTED_LOCALES)('%s: unknown ownership still rolls back the complete actual migration and exposes finite current-language recovery', async locale => {
+it.each(SUPPORTED_LOCALES)('%s: unknown ownership blocks the migration before assignments and exposes the localized refusal', async locale => {
   const f = await seed(), id = await db.worldviews.add({ projectId: f.scope.projectId, worldOrigin: 'Unknown original owner', createdAt: 1, updatedAt: 1 } as never), original = await db.worldviews.get(id)
+  const before = await db.worldviews.toArray()
   await language(locale); const ui = await mount(), op = await begin(f); await firstQuestion(ui.host, locale); await click(ui.host, t(locale, 'continue')); await click(ui.host, t(locale, 'backedUpContinue')); await act(async () => op.promise)
   const cause = op.error(); expect(cause).toBeInstanceOf(WorldGroupSafetyError)
-  expect(workInfoFailureText(locale, { cause, kind: 'mode' })).toBe(wt(locale, 'errorUnassignedRecords', { table: 'worldviews' }))
+  expect(cause).toMatchObject({ key: 'errorUnresolvedOwnership', params: { table: 'worldviews' } })
+  expect(workInfoFailureText(locale, { cause, kind: 'mode' })).toBe(wt(locale, 'errorUnresolvedOwnership', { table: 'worldviews' }))
+  expect(await db.worldviews.toArray()).toEqual(before)
   expect(workInfoOriginalDiagnostic(cause)).toBeUndefined(); expect(await db.worldviews.get(id)).toEqual(original)
   expect(await db.worldGroups.where('projectId').equals(f.scope.projectId).count()).toBe(0); expect((await db.projects.get(f.scope.projectId))!.enableMultiWorld).not.toBe(true)
   expect((await db.worldviews.get(f.worldviewId))!.worldGroupId).toBeUndefined()

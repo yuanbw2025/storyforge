@@ -75,6 +75,8 @@ export const TEXT_LAYER_SPARSE_PAGE_UNITS_V1 = 8
 /** 032-L1-a 固定文案：作者侧必须看到的同一句话，不在组件里各写一份。 */
 const noTextLayerMessage = new ProjectCopyText('/source_9f118200bb677c4f24c5224f', '未识别到可复制文本，已保留原件；请另附可复制文本或人工录入')
 export const NO_TEXT_LAYER_NOTICE_V1 = noTextLayerMessage.original
+const unarchivedTextLayerMessage = new ProjectCopyText('/source_e4cf06d226f96a1f4dadece9', '未识别到可复制文本，可先保留原件；请另附可复制文本或人工录入')
+export const UNARCHIVED_TEXT_LAYER_NOTICE_V1 = unarchivedTextLayerMessage.original
 const pdfFormatMessage = new ProjectCopyText('/source_7422021fb5814c221937bc30', 'PDF 仅提取可复制文字；多栏阅读顺序、表格结构、图片和排版请对照原件。扫描页不自动 OCR，不保证逐字保真。')
 const PDF_FORMAT_NOTICE = pdfFormatMessage.original
 const wordNotice = (detail: string) => new ProjectCopyText('/source_9616d1a8924eaca22b920175', `Word 转换提示：${detail}`, { p0: detail })
@@ -98,7 +100,6 @@ export function importFormatNotice(notice: string): string | ProjectCopyText {
   }
   return notice
 }
-export const UNARCHIVED_TEXT_LAYER_NOTICE_V1 = '未识别到可复制文本，可先保留原件；请另附可复制文本或人工录入'
 
 export type ExtractStatusV1 = 'ok' | 'empty'
 export type ExtractWarningV1 =
@@ -160,10 +161,10 @@ export function textLayerReportMessageV1(input: {
   const status = input.status === 'empty' ? new ProjectCopyText('/source_dc4e7be61ca02443356cafe8', '无可复制文本')
     : new ProjectCopyText('/source_feb067e71dcdf6007e9dc018', '可解析')
   const name = input.filename || new ProjectCopyText('/source_86bd1698c33380e330e27064', '未命名')
-  const notice = input.archived === false ? UNARCHIVED_TEXT_LAYER_NOTICE_V1 : NO_TEXT_LAYER_NOTICE_V1
+  const notice = input.archived === false ? unarchivedTextLayerMessage : noTextLayerMessage
   return new ProjectCopyText('/source_09dc1b196a1c74ae6b5efbe6',
-    `${notice}（文件 ${name} · ${mb} MB${pages} · 状态 ${status}）`, {
-      p0: noTextLayerMessage,
+    `${notice.original}（文件 ${name} · ${mb} MB${pages} · 状态 ${status}）`, {
+      p0: notice,
       p1: name, p2: mb, p3: pages, p4: status,
     })
 }

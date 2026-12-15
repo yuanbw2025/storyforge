@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { editorUiTextV1 } from '../../src/i18n/editor-ui'
 import { buildProseGenerationRunContractV1 } from '../../src/lib/agent/run/prose-generation-durable'
 
 describe('CREL-12 · 章节正文默认不追加隐藏语义调用', () => {
@@ -38,7 +39,10 @@ describe('CREL-12 · 章节正文默认不追加隐藏语义调用', () => {
     expect(runner).toContain('buildProseGenerationRunContractV4(contractInput')
     // One frontier per frozen contract; contract.revised events prove successors.
     expect(runner).not.toContain('semanticReview: true')
-    expect(source).toContain('本次正文按冻结篇幅计划生成，必要时内部修订')
-    expect(source).toContain('再从原评审入口明确发起')
+    expect(source).toContain("editorUiTextV1(getLang(), 'ChapterEditor_ad382d4a')")
+    expect(source).toContain("editorUiTextV1(getLang(), 'ChapterEditor_0eaa628c')")
+    expect(editorUiTextV1('zh-CN', 'ChapterEditor_ad382d4a')).toContain('本次正文按冻结篇幅计划生成，必要时内部修订')
+    expect(editorUiTextV1('zh-CN', 'ChapterEditor_0eaa628c')).toContain('再从原评审入口明确发起')
+    expect(editorUiTextV1('en', 'ChapterEditor_0eaa628c')).toContain('initiate it explicitly')
   })
 })

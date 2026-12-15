@@ -1,4 +1,3 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
 /** Selection-only durable editing. Display language never replaces a frozen request. */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Check, Expand, Loader2, Minimize2, RefreshCw, Search, Wand2, X } from 'lucide-react'
@@ -156,7 +155,7 @@ export default function FloatingToolbar({
       const saved = await persistBeforeGenerate()
       if (!live()) return
       if (!saved) throw new SelectionEditError('saveFailed')
-      if (saved.html !== selection.sourceHtml) throw new ProjectCopyError('/source_4f3e43cf100dcf91b26de9b9', '正文已变化，请重新选择需要处理的原文。')
+      if (saved.html !== selection.sourceHtml) throw new SelectionEditError('sourceStale')
       const frozen = selection
       const generated = await generateSelectionEditCandidateV1({
         scope, worldGroupId, chapterId, action, selection: frozen, locale,

@@ -124,7 +124,7 @@ export function buildVoronoiMapPrompt(
 
   const worldContext = contextParts.length > 0
     ? contextParts.join('\n')
-    : copy.text('/source_3926f29ad24ab6c06335f9af')
+    : copy.text('/source_f44a73f97b9347253d61c0ad')
 
   const systemPrompt = copy.text('/source_ecdb815b20477ac3126442ad', {
     p0: mapNumberGuidance(locale), p1: String(MAP_NUMBER_LIMITS.stateCount[0]),

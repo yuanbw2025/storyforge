@@ -5,10 +5,10 @@ import ts from 'typescript'
 import { changeLanguage, setLang, translate } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { SelectionEditError } from '../../src/i18n/selection-edit-error'
-import { buildSelectionEditPromptV1, SELECTION_EDIT_ACTIONS } from '../../src/lib/ai/adapters/selection-edit-adapter'
+import { buildSelectionEditPromptV1, SELECTION_EDIT_ACTIONS, selectionPromptModuleKeyV1 } from '../../src/lib/ai/adapters/selection-edit-adapter'
 import { renderPrompt } from '../../src/lib/ai/prompt-engine'
 import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
-import { generateSelectionEditCandidateV1, adoptSelectionEditCandidateV1, acknowledgeSelectionCheckReportV1, readPendingSelectionEditCandidateV1 } from '../../src/lib/agent/run/selection-edit-durable'
+import { validateSelectionEditTargetV1, generateSelectionEditCandidateV1, adoptSelectionEditCandidateV1, acknowledgeSelectionCheckReportV1, readPendingSelectionEditCandidateV1 } from '../../src/lib/agent/run/selection-edit-durable'
 import { createAgentRunCheckpointV1 } from '../../src/lib/agent/run/checkpoint'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import { db } from '../../src/lib/db/schema'
@@ -24,7 +24,7 @@ const SOURCE='<p>Rain covered the square. The bell rang behind Mira. She kept wa
 const SELECTED='The bell rang behind Mira.'
 const OUTPUT='Behind Mira, the old bronze bell rang again.'
 const EXPECTED=SOURCE.replace(SELECTED,OUTPUT)
-const seeds=SYSTEM_PROMPT_SEEDS.filter(seed=>['chapter.polish','chapter.expand','chapter.condense','chapter.rewrite','chapter.check'].includes(seed.moduleKey))
+const seeds=SYSTEM_PROMPT_SEEDS.filter(seed=>['chapter.polish','chapter.expand','chapter.condense','chapter.rewrite','chapter.check','chapter.de-ai'].includes(seed.moduleKey))
 const snapshot=()=>({from:26,to:51,text:SELECTED,sourceHtml:SOURCE})
 async function fixture(){
  const made=await seedCurrentWorkspace('I18N_SELECTION_WORK')
@@ -55,7 +55,7 @@ it('guards the full migrated selection closure and the two legacy editor entry f
  const visit=(node:ts.Node)=>{if(ts.isVariableDeclaration(node)&&ts.isIdentifier(node.name)&&['handlePolish','handleExpand'].includes(node.name.text)){found.push(node.name.text);const hits:string[]=[];scan(node,hits);expect(hits).toEqual([])}ts.forEachChild(node,visit)};visit(editor);expect(found.sort()).toEqual(['handleExpand','handlePolish'])
 })
 
-it.each(SUPPORTED_LOCALES)('builds all five complete %s adapter requests with exact author input and translated defaults',async locale=>{
+it.each(SUPPORTED_LOCALES)('builds all seven complete %s adapter requests with exact author input and translated defaults',async locale=>{
  await changeLanguage(locale)
  for(const action of SELECTION_EDIT_ACTIONS){
   const messages=buildSelectionEditPromptV1(action,SELECTED),text=messages.map(row=>row.content).join('\n')
@@ -65,12 +65,24 @@ it.each(SUPPORTED_LOCALES)('builds all five complete %s adapter requests with ex
  }
 })
 
-it('keeps original Chinese request bytes for all five legacy adapters, including the original fixed polish instruction',()=>{
+it('keeps the original Chinese request bytes for the five legacy actions and binds both de-AI actions to chapter.de-ai',()=>{
  for(const action of SELECTION_EDIT_ACTIONS){
-  const template=usePromptStore.getState().getActive(`chapter.${action}`,'zh-CN')
+  const expected = action==='deai' || action==='deai-full' ? 'chapter.de-ai' : `chapter.${action}` as const
+  expect(selectionPromptModuleKeyV1(action)).toBe(expected)
+  const template=usePromptStore.getState().getActive(expected,'zh-CN')
   const context=action==='polish'?{text:SELECTED,instruction:'优化文笔，使表达更准确、生动，同时保持事实与原意不变'}:action==='expand'?{text:SELECTED,userHint:undefined}:{text:SELECTED}
   expect(buildSelectionEditPromptV1(action,SELECTED,'zh-CN')).toEqual(renderPrompt(template,context).messages)
  }
+})
+
+it('keeps the selection bounds separate from the non-empty whole chapter requirement',()=>{
+ const target=(text:string)=>({...snapshot(),text,sourceHtml:'<p>'+text+'</p>'})
+ expect(()=>validateSelectionEditTargetV1(target(' '),'deai-full')).toThrow(new SelectionEditError('sourceEmpty'))
+ for(const text of ['short','x'.repeat(5000)]){
+  expect(()=>validateSelectionEditTargetV1(target(text),'deai')).toThrow(new SelectionEditError('selectionLength'))
+  expect(()=>validateSelectionEditTargetV1(target(text),'deai-full')).not.toThrow()
+ }
+ for(const count of [6,4999])expect(()=>validateSelectionEditTargetV1(target('x'.repeat(count)),'deai')).not.toThrow()
 })
 
 it.each(SUPPORTED_LOCALES)('freezes %s before the model awaits and adopts after display changes without a repeated call or stale history',async locale=>{
@@ -143,11 +155,11 @@ it('rejects a changed language hash and still marks actual prompt changes stale 
 
 it('captures caller-owned selection, action and scope before awaits, retaining the original request when caller objects mutate',async()=>{
  await changeLanguage('en');const f=await fixture();let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve});const run=vi.fn(async()=>{await gate;return OUTPUT})
- const input={...f,scope:{...f.scope},selection:snapshot(),action:'rewrite' as 'rewrite'|'check',previewReplacement:preview,runAI:run}
+ const input={...f,scope:{...f.scope},selection:snapshot(),instruction:'ORIGINAL_INSTRUCTION',action:'rewrite' as 'rewrite'|'check',previewReplacement:preview,runAI:run}
  const pending=generateSelectionEditCandidateV1(input);await vi.waitFor(()=>expect(run).toHaveBeenCalledOnce())
- input.scope.workId+=100;input.selection.text='MUTATED_CALLER';input.selection.sourceHtml='<p>MUTATED_CALLER</p>';input.action='check';input.previewReplacement=()=>'<p>MUTATED_CALLER</p>'
+ input.scope.workId+=100;input.instruction='MUTATED_CALLER';input.selection.text='MUTATED_CALLER';input.selection.sourceHtml='<p>MUTATED_CALLER</p>';input.action='check';input.previewReplacement=()=>'<p>MUTATED_CALLER</p>'
  await changeLanguage('fr');release();const generated=await pending
- expect(generated.candidate).toMatchObject({workId:f.scope.workId,action:'rewrite',promptLocale:'en',selectedText:SELECTED,expectedContentHtml:EXPECTED})
+ expect(generated.candidate).toMatchObject({workId:f.scope.workId,action:'rewrite',instruction:'ORIGINAL_INSTRUCTION',promptLocale:'en',selectedText:SELECTED,expectedContentHtml:EXPECTED})
  expect((await db.chapters.get(f.chapterId))!.content).toBe(SOURCE);expect(run).toHaveBeenCalledOnce()
 })
 

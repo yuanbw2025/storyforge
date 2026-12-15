@@ -69,5 +69,11 @@
   "retryLoad": "Reload pending runs",
   "loadingRuns": "Loading pending runs…",
   "operationFailed": "The operation did not finish. Check the saved result before deciding whether to retry.",
-  "recoveryReadFailed": "The previous run state could not be verified. Reload it before starting another operation."
+  "recoveryReadFailed": "The previous run state could not be verified. Reload it before starting another operation.",
+  "sourceChangedBeforeDispatch": "The chapter text changed before the request was sent.",
+  "selectionRunMismatch": "The selected task is not a built-in selection edit for this chapter.",
+  "candidateRunMismatch": "The candidate does not match the sequence number of the original run.",
+  "noVerifiedCandidate": "The original model response contains no verifiable candidate. A new request is not authorized.",
+  "reportNotConfirmable": "The review report for this selection cannot be confirmed in its current state.",
+  "adoptionAlreadyStarted": "Applying this candidate has already started. Check the original changes and receipt first."
 }

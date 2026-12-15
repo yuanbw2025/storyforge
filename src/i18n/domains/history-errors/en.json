@@ -247,5 +247,17 @@
   "runtimeCandidateFields": "The history Agent candidate contains fields outside its permitted set.",
   "runtimeIntentFields": "The history Agent adoption intent contains fields outside its permitted set.",
   "runtimeSourceMissing": "A registered history source was not included in the model request. The model was not called.",
-  "runtimeWriteRejected": "Validation prevented the result from being saved. The candidate is retained."
+  "runtimeWriteRejected": "Validation prevented the result from being saved. The candidate is retained.",
+  "runtimeRunKindMismatch": "This run is for neither historical research nor brainstorming.",
+  "runtimeCandidatePrefixMismatch": "The history candidate record does not match the initial events of the run.",
+  "runtimeAnalysisSourceMismatch": "The historical analysis sources differ from those of the original run.",
+  "runtimeRunAdvancedReading": "The original history run advanced while it was being read.",
+  "runtimeResponseOwnerMismatch": "The original model response does not belong to this history run.",
+  "runtimeResponseRequestMismatch": "Could not link the original model response to the original historical analysis request.",
+  "runtimeGenerationSourceChanged": "The original historical entry or the source used for generation has changed.",
+  "runtimeSimilarTaskPending": "This history section already has a task of this type. Resolve the existing run first.",
+  "runtimeDispatchLockUnavailable": "This window cannot check whether another model task is using this history section.",
+  "runtimeRunAdvanced": "The original history run has advanced.",
+  "runtimeWriteTransactionMissing": "The native transaction required to write history fields is missing.",
+  "runtimeSourceChangedAfterConfirmation": "The historical material has changed since confirmation."
 }

@@ -69,5 +69,11 @@
   "retryLoad": "Ricarica le esecuzioni in sospeso",
   "loadingRuns": "Caricamento delle esecuzioni in sospeso…",
   "operationFailed": "L’operazione non è stata completata. Controlla il risultato salvato prima di decidere se riprovare.",
-  "recoveryReadFailed": "Impossibile verificare lo stato dell’esecuzione precedente. Ricaricalo prima di avviare un’altra operazione."
+  "recoveryReadFailed": "Impossibile verificare lo stato dell’esecuzione precedente. Ricaricalo prima di avviare un’altra operazione.",
+  "sourceChangedBeforeDispatch": "Il testo del capitolo è cambiato prima dell’invio della richiesta.",
+  "selectionRunMismatch": "L’attività selezionata non corrisponde a una modifica della selezione eseguita nell’editor di questo capitolo.",
+  "candidateRunMismatch": "La proposta non corrisponde al numero di sequenza dell’esecuzione originale.",
+  "noVerifiedCandidate": "La risposta originale del modello non contiene proposte verificabili. Non è autorizzato l’invio di una nuova richiesta.",
+  "reportNotConfirmable": "Il rapporto di verifica della selezione non può essere confermato nello stato attuale.",
+  "adoptionAlreadyStarted": "L’applicazione di questa proposta è già iniziata. Verifica prima le modifiche originali e la ricevuta."
 }

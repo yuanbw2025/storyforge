@@ -129,5 +129,7 @@
   "errorLinksLoad": "角色关联读取失败。",
   "linksRetained": "原关联未更改。",
   "delete": "删除",
-  "listCount": "{label} · {count}"
+  "listCount": "{label} · {count}",
+  "errorNativeCreateReadback": "原生角色记录未能回读。",
+  "errorNativeUpdateReadback": "原生角色变更未能回读。"
 }

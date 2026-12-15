@@ -80,7 +80,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   skillCopy:[
   {
     "path": "src/lib/agent/skill-registry.ts",
-    "sha256": "998a1e699d2b22683f531ca27a4782e31e902df7933cc1455580d13dfd24480b"
+    "sha256": "3a0d4bba7c6b93085c9827e10db382db653a83cfdc6aa2a92735dfb55ddef369"
   },
   {
     "path": "src/lib/agent/master-candidate-semantic-review.ts",
@@ -176,7 +176,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "src/lib/agent/run/history-agent-durable.ts",
-      "sha256": "6982dcd088c36d131d78f7047c881716a98489084cdceba78dad1c485a558f3e"
+      "sha256": "acfbd688379560c6efcc7ce33c859a29db134808e74167a6438e67d7f8a28aaf"
     }
   ],
   "artifactCaptions": [

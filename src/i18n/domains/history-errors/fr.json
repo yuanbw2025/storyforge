@@ -247,5 +247,17 @@
   "runtimeCandidateFields": "La proposition de l’Agent historique contient des champs qui ne sont pas autorisés.",
   "runtimeIntentFields": "L’intention d’adoption de l’Agent historique contient des champs qui ne sont pas autorisés.",
   "runtimeSourceMissing": "Une source historique enregistrée n’a pas été incluse dans la demande au modèle. Le modèle n’a pas été appelé.",
-  "runtimeWriteRejected": "La validation a empêché l’enregistrement du résultat. La proposition est conservée."
+  "runtimeWriteRejected": "La validation a empêché l’enregistrement du résultat. La proposition est conservée.",
+  "runtimeRunKindMismatch": "Cette exécution ne concerne ni la recherche historique ni le brainstorming.",
+  "runtimeCandidatePrefixMismatch": "La proposition historique enregistrée ne correspond pas aux premiers événements de l’exécution.",
+  "runtimeAnalysisSourceMismatch": "Les sources de l’analyse historique diffèrent de celles de l’exécution d’origine.",
+  "runtimeRunAdvancedReading": "L’exécution d’analyse historique d’origine a progressé pendant la lecture.",
+  "runtimeResponseOwnerMismatch": "La réponse initiale du modèle n’appartient pas à cette exécution d’analyse historique.",
+  "runtimeResponseRequestMismatch": "Impossible de rattacher la réponse initiale du modèle à la demande d’analyse historique d’origine.",
+  "runtimeGenerationSourceChanged": "L’entrée historique d’origine ou la source utilisée pour la génération a changé.",
+  "runtimeSimilarTaskPending": "Une tâche de ce type existe déjà dans cette section historique. Traitez d’abord l’exécution en cours.",
+  "runtimeDispatchLockUnavailable": "Cette fenêtre ne peut pas vérifier si une autre tâche du modèle utilise cette section historique.",
+  "runtimeRunAdvanced": "L’exécution d’analyse historique d’origine a progressé.",
+  "runtimeWriteTransactionMissing": "La transaction native requise pour enregistrer les champs historiques est manquante.",
+  "runtimeSourceChangedAfterConfirmation": "Les données historiques ont changé depuis la confirmation."
 }

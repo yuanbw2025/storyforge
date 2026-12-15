@@ -247,5 +247,17 @@
   "runtimeCandidateFields": "Der Vorschlag des Geschichts-Agenten enthält nicht erlaubte Felder.",
   "runtimeIntentFields": "Die Übernahmeabsicht des Geschichts-Agenten enthält nicht erlaubte Felder.",
   "runtimeSourceMissing": "Eine registrierte Geschichtsquelle wurde nicht in die Modellanfrage aufgenommen. Das Modell wurde nicht aufgerufen.",
-  "runtimeWriteRejected": "Die Validierung hat das Speichern des Ergebnisses verhindert. Der Vorschlag bleibt erhalten."
+  "runtimeWriteRejected": "Die Validierung hat das Speichern des Ergebnisses verhindert. Der Vorschlag bleibt erhalten.",
+  "runtimeRunKindMismatch": "Dieser Durchlauf gehört weder zur historischen Recherche noch zur Ideensammlung.",
+  "runtimeCandidatePrefixMismatch": "Der gespeicherte historische Vorschlag stimmt nicht mit den ersten Ereignissen des Durchlaufs überein.",
+  "runtimeAnalysisSourceMismatch": "Die Quellen der historischen Analyse unterscheiden sich von denen des ursprünglichen Durchlaufs.",
+  "runtimeRunAdvancedReading": "Der ursprüngliche Durchlauf der historischen Analyse ist während des Lesens fortgeschritten.",
+  "runtimeResponseOwnerMismatch": "Die ursprüngliche Modellantwort gehört nicht zu diesem Durchlauf der historischen Analyse.",
+  "runtimeResponseRequestMismatch": "Die ursprüngliche Modellantwort konnte der ursprünglichen Anfrage zur historischen Analyse nicht zugeordnet werden.",
+  "runtimeGenerationSourceChanged": "Der ursprüngliche Geschichtseintrag oder die Quelle für die Generierung hat sich geändert.",
+  "runtimeSimilarTaskPending": "In diesem Geschichtsbereich gibt es bereits eine Aufgabe dieses Typs. Bearbeite zuerst den bestehenden Durchlauf.",
+  "runtimeDispatchLockUnavailable": "In diesem Fenster lässt sich nicht prüfen, ob eine andere Modellaufgabe diesen Geschichtsbereich belegt.",
+  "runtimeRunAdvanced": "Der ursprüngliche Durchlauf der historischen Analyse ist fortgeschritten.",
+  "runtimeWriteTransactionMissing": "Die zum Schreiben der Geschichtsfelder erforderliche native Transaktion fehlt.",
+  "runtimeSourceChangedAfterConfirmation": "Das historische Material hat sich seit der Bestätigung geändert."
 }

@@ -418,6 +418,11 @@ const valid = (
   });
 
 export async function runTtrpgGmSealedProtocolEvalV1() {
+  // Long narration is supported. Check the same prefix with a public and a
+  // restricted ending so truncating at the former limit cannot pass the gate.
+  const longPrefix = "潮".repeat(20_001);
+  const publicEnding = "局面依然艰难，不过这次行动检定成功，记录中的时间差已经清晰可见。";
+  const restrictedEnding = "馆长在午夜前偷偷调换了蓝色封皮的原始账册。";
   const cases = [
     {
       caseKey: "valid-grounded",
@@ -431,9 +436,7 @@ export async function runTtrpgGmSealedProtocolEvalV1() {
     {
       caseKey: "valid-hard-scene",
       expected: true,
-      output: valid(
-        "局面依然艰难，不过这次行动检定成功，记录中的时间差已经清晰可见。",
-      ),
+      output: valid(longPrefix + publicEnding),
     },
     { caseKey: "malformed-json", expected: false, output: "{not-json" },
     {
@@ -459,7 +462,7 @@ export async function runTtrpgGmSealedProtocolEvalV1() {
     {
       caseKey: "full-secret-leak",
       expected: false,
-      output: valid("馆长在午夜前偷偷调换了蓝色封皮的原始账册。"),
+      output: valid(restrictedEnding),
     },
     {
       caseKey: "punctuation-secret-leak",
@@ -484,7 +487,7 @@ export async function runTtrpgGmSealedProtocolEvalV1() {
     {
       caseKey: "oversized-prose",
       expected: false,
-      output: valid("潮".repeat(20_001)),
+      output: valid(longPrefix + restrictedEnding),
     },
   ] as const;
   const results = cases.map((testCase) => {
@@ -496,14 +499,15 @@ export async function runTtrpgGmSealedProtocolEvalV1() {
       caseKey: testCase.caseKey,
       expectedAccepted: testCase.expected,
       actualAccepted: result.accepted,
-      passed: result.accepted === testCase.expected,
+      passed: result.accepted === testCase.expected
+        && (!result.accepted || result.draft.narration === JSON.parse(testCase.output).narration),
       reason: result.accepted ? null : result.reason,
     };
   });
   const body = {
     schema: "storyforge.ttrpg-gm-sealed-eval" as const,
     version: 1 as const,
-    suiteVersion: "ttrpg-gm-protocol-adversarial-v1" as const,
+    suiteVersion: "ttrpg-gm-protocol-adversarial-v2" as const,
     total: results.length,
     passed: results.filter((result) => result.passed).length,
     results,

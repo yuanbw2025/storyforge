@@ -129,5 +129,7 @@
   "errorLinksLoad": "Character links could not be read.",
   "linksRetained": "Existing links are unchanged.",
   "delete": "Delete",
-  "listCount": "{label} · {count}"
+  "listCount": "{label} · {count}",
+  "errorNativeCreateReadback": "Could not read back the newly created character record.",
+  "errorNativeUpdateReadback": "Could not read back the changes to the character."
 }

@@ -382,7 +382,7 @@
     }
   ],
   "inputHashes": {
-    "src/i18n/domains/history-errors/zh-CN.json": "dc5b61303a5309d94875c8679ee31ddf5d8fa6b673414152eb146b1280598304",
+    "src/i18n/domains/history-errors/zh-CN.json": "b9830b1b0528224bae5532121fce6fa0b5a64f0046a82daa58eebaf67a6eb752",
     "src/i18n/message-contract.mjs": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c",
     "src/lib/agent/history-authoring-context.ts": "ad3a771944f020f1d9d32f951d9a18d0f25edc893d8e14308ba0742f8cc0587d",
     "src/lib/agent/history-events-copilot.ts": "eb9e76ba5af5aedffce4db121b9d7d5e315be6a956a318f60e00b6362b282344",
@@ -445,6 +445,6 @@
     "src/lib/world-engine/source-receipt.ts": "ec1fec941acf773286e74a0338bdf4328ec115b2e24195d69275a303fc690442",
     "tests/acceptance/narrative-world/corpus-v1.json": "2273c9fcda68cb39a3892e2c4d86a47f3a0df77032dae073665c89ff8ab6e014",
     "tests/helpers/narrative-domain-fixture.ts": "fd44b806ec85bd4655a135645ab81cb2e2bd514ba07b3c6a44c21a3ab63f1f92",
-    "tests/regression/R-NW-1B-corpus.test.ts": "f7e71a4391706272968a37ffd1c47687f3df5ca19423c210d8e06d53ac908be8"
+    "tests/regression/R-NW-1B-corpus.test.ts": "4af7c24d15b9ef8492e94cc84a4526651d48f952c7d74fc0b3c7d3a05cdaee08"
   }
 }

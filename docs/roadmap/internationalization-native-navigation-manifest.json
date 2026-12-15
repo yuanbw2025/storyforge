@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
   },
-  "generatorHash": "89674bd48de849ce44e93df3a685092e0335d6a6adacdd2161556cf351f85b8d",
+  "generatorHash": "99176db4a4eda7a211cb3205612056f10881f97802c65aa5ec1b858ff7f57c24",
   "locales": [
     "zh-CN",
     "en",
@@ -8766,7 +8766,7 @@
     },
     {
       "path": "src/pages/AvgPage.tsx",
-      "sha256": "22be7e6a7b20a5071bccbfe0fee3f7f515895b05d05ed8100aca3e4af89b8a15"
+      "sha256": "fc3600d8caea3fbc1e034a33f7e763c2cdd02400b91a696172dbc6e7a7575fb4"
     },
     {
       "path": "src/pages/TtrpgPage.tsx",
@@ -8872,7 +8872,7 @@
     },
     {
       "path": "src/pages/AvgPage.tsx",
-      "sha256": "22be7e6a7b20a5071bccbfe0fee3f7f515895b05d05ed8100aca3e4af89b8a15"
+      "sha256": "fc3600d8caea3fbc1e034a33f7e763c2cdd02400b91a696172dbc6e7a7575fb4"
     },
     {
       "path": "src/pages/TtrpgPage.tsx",

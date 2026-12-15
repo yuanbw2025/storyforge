@@ -110,6 +110,22 @@ it('makes restoration failures visible, blocks new model actions and retries onl
  expect(transport.chat).not.toHaveBeenCalled();expect(await db.agentRuns.count()).toBe(0)
 })
 
+it('refuses a changed selection source before dispatch and translates the refusal without retrying',async()=>{
+ await changeLanguage('en')
+ const props=await fixture()
+ props.persistBeforeGenerate.mockResolvedValue({html:SOURCE.replace(SELECTED,'Changed text')})
+ await mount(<FloatingToolbar {...props}/>)
+ await waitForButton(translate('en','selectionEdit.actions.rewrite'))
+ await act(async()=>button(translate('en','selectionEdit.actions.rewrite')).click())
+ await vi.waitFor(async()=>{await flush();expect(host.textContent).toContain(translateSelectionEdit('en','sourceStale'))})
+ await act(async()=>{await changeLanguage('fr')})
+ expect(host.textContent).toContain(translateSelectionEdit('fr','sourceStale'))
+ expect(host.querySelector('pre')).toBeNull()
+ expect(props.persistBeforeGenerate).toHaveBeenCalledOnce()
+ expect(transport.chat).not.toHaveBeenCalled()
+ expect(await db.agentRuns.count()).toBe(0)
+})
+
 it('does not dispatch a late saved selection after its owner changes',async()=>{
  await changeLanguage('en');const first=await fixture(),second=await fixture();let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve})
  first.persistBeforeGenerate.mockImplementation(async()=>{await gate;return {html:SOURCE}})

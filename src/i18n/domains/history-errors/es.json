@@ -247,5 +247,17 @@
   "runtimeCandidateFields": "La propuesta del Agent histórico contiene campos no permitidos.",
   "runtimeIntentFields": "La intención de adopción del Agent histórico contiene campos no permitidos.",
   "runtimeSourceMissing": "Una fuente histórica registrada no se ha incluido en la solicitud al modelo. No se ha llamado al modelo.",
-  "runtimeWriteRejected": "La validación ha impedido guardar el resultado. La propuesta se conserva."
+  "runtimeWriteRejected": "La validación ha impedido guardar el resultado. La propuesta se conserva.",
+  "runtimeRunKindMismatch": "Esta ejecución no corresponde a una investigación histórica ni a una lluvia de ideas.",
+  "runtimeCandidatePrefixMismatch": "La propuesta histórica guardada no coincide con los eventos iniciales de la ejecución.",
+  "runtimeAnalysisSourceMismatch": "Las fuentes del análisis histórico difieren de las de la ejecución original.",
+  "runtimeRunAdvancedReading": "La ejecución original del análisis histórico avanzó durante la lectura.",
+  "runtimeResponseOwnerMismatch": "La respuesta original del modelo no pertenece a esta ejecución del análisis histórico.",
+  "runtimeResponseRequestMismatch": "No se pudo vincular la respuesta original del modelo con la solicitud inicial de análisis histórico.",
+  "runtimeGenerationSourceChanged": "Ha cambiado la entrada histórica original o la fuente usada para la generación.",
+  "runtimeSimilarTaskPending": "Esta sección de historia ya tiene una tarea de este tipo. Resuelve primero la ejecución existente.",
+  "runtimeDispatchLockUnavailable": "Esta ventana no puede comprobar si otra tarea del modelo está usando esta sección de historia.",
+  "runtimeRunAdvanced": "La ejecución original del análisis histórico ha avanzado.",
+  "runtimeWriteTransactionMissing": "Falta la transacción nativa necesaria para guardar los campos de historia.",
+  "runtimeSourceChangedAfterConfirmation": "El material histórico ha cambiado desde la confirmación."
 }

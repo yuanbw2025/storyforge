@@ -247,5 +247,17 @@
   "runtimeCandidateFields": "历史 Agent 候选 字段不在允许闭集。",
   "runtimeIntentFields": "历史 Agent 采纳意图 字段不在允许闭集。",
   "runtimeSourceMissing": "登记的历史来源未进入模型请求，未调用模型。",
-  "runtimeWriteRejected": "校验阻止了结果保存，候选仍保留。"
+  "runtimeWriteRejected": "校验阻止了结果保存，候选仍保留。",
+  "runtimeRunKindMismatch": "该运行不属于历史考据或风暴。",
+  "runtimeCandidatePrefixMismatch": "历史候选记录与运行前缀不一致。",
+  "runtimeAnalysisSourceMismatch": "历史分析来源与原运行不一致。",
+  "runtimeRunAdvancedReading": "原历史运行在读取期间已推进。",
+  "runtimeResponseOwnerMismatch": "模型原答不属于此历史运行。",
+  "runtimeResponseRequestMismatch": "模型原答无法绑定原历史分析请求。",
+  "runtimeGenerationSourceChanged": "原历史条目或生成来源已变化。",
+  "runtimeSimilarTaskPending": "此历史分区已有同类任务，先处理原运行。",
+  "runtimeDispatchLockUnavailable": "当前窗口无法核对历史模型任务占用。",
+  "runtimeRunAdvanced": "原历史运行已推进。",
+  "runtimeWriteTransactionMissing": "历史字段写入缺少原生事务。",
+  "runtimeSourceChangedAfterConfirmation": "确认后历史资料已变化。"
 }

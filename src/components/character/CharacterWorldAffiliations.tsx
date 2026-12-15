@@ -1,6 +1,6 @@
 import { useTranslation } from '../../i18n'
-import { characterUiTranslator, characterUiFailureText, CharacterUiGuardErrorV1 } from '../../i18n/character-ui'
-import type { AuthorSaveFailure } from '../../i18n/author-save'
+import { characterUiTranslator, CharacterUiGuardErrorV1 } from '../../i18n/character-ui'
+import { authorSaveFailureText, isKnownAuthorSaveFailure, type AuthorSaveFailure } from '../../i18n/author-save'
 import MasterFailure from '../agent/MasterFailure'
 import { useEffect, useMemo, useState } from 'react'
 import type { Character, WorldGroup } from '../../lib/types'
@@ -73,7 +73,11 @@ export default function CharacterWorldAffiliations({
   return (
     <div className="grid sm:grid-cols-3 gap-2 rounded-lg border border-border bg-bg-base/40 p-3">
       {!ready && <div className="sm:col-span-3 text-xs text-text-muted">
-        {readError ? <MasterFailure className="text-xs text-error" cause={readError.cause} message={characterUiFailureText(lang, readError.cause, 'errorLinksLoad')}><p>{t('linksRetained')}</p><button type="button" onClick={() => setRetry(value => value + 1)}>{t('retryLinksRead')}</button></MasterFailure> : <p role="status">{t('readingLinks')}</p>}
+        {readError ? <MasterFailure className="text-xs text-error" cause={readError.cause} message={t('errorLinksLoad')}>
+          {isKnownAuthorSaveFailure(readError.cause) && <p>{authorSaveFailureText(lang, readError.cause)}</p>}
+          <p>{t('linksRetained')}</p>
+          <button type="button" onClick={() => setRetry(value => value + 1)}>{t('retryLinksRead')}</button>
+        </MasterFailure> : <p role="status">{t('readingLinks')}</p>}
       </div>}
       <label className="min-w-0">
         <span className="block text-[11px] text-text-muted mb-1">{t('raceLink')}</span>

@@ -54,14 +54,14 @@ let loadSequence = 0, confirmedWriteRevision = 0
 export function assertCharacterAuthorFieldsV1(data: Partial<Character>) {
   for (const [key, value] of Object.entries(data)) {
     const spec = authorFields.get(key)
-    if (!spec) throw new Error('角色更新包含非作者字段。')
-    if (key === 'name' && (typeof value !== 'string' || !value.trim())) throw new Error('角色姓名格式异常，不能为空。')
+    if (!spec) throw new CharacterUiGuardErrorV1('errorNonAuthorField')
+    if (key === 'name' && (typeof value !== 'string' || !value.trim())) throw new CharacterUiGuardErrorV1('errorInvalidName')
     if (value == null) {
-      if (!['homeWorldGroupId', 'raceEntryId', 'cultivationSystemId', 'powerSystemId', 'cultivationStageId', 'importantLocationId', 'firstAppearChapterId', 'exitChapterId', 'statusEvidenceChapterId', 'statusEvidenceStoryArcId'].includes(key)) throw new Error(`角色 ${key} 格式异常。`)
+      if (!['homeWorldGroupId', 'raceEntryId', 'cultivationSystemId', 'powerSystemId', 'cultivationStageId', 'importantLocationId', 'firstAppearChapterId', 'exitChapterId', 'statusEvidenceChapterId', 'statusEvidenceStoryArcId'].includes(key)) throw new CharacterUiGuardErrorV1('errorInvalidField', { field: key })
     } else if ((['string', 'longtext', 'json'].includes(spec.type) && typeof value !== 'string')
       || (spec.type === 'enum' && !spec.enums?.includes(value as string))
       || (spec.type === 'boolean' && typeof value !== 'boolean')
-      || (spec.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value)))) throw new Error(`角色 ${key} 格式异常。`)
+      || (spec.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value)))) throw new CharacterUiGuardErrorV1('errorInvalidField', { field: key })
     spec.validate?.(value)
   }
 }
@@ -109,7 +109,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
       await authority.assertCurrent()
       const inserted = await db.characters.add(newChar) as number
       const saved = await db.characters.get(inserted)
-      if (!saved) throw Error('原生角色记录未能回读。')
+      if (!saved) throw new CharacterUiGuardErrorV1('errorNativeCreateReadback')
       await Dexie.Promise.resolve(authority.record({ ...saved, id: inserted }))
       return inserted
     }) : await db.characters.add(newChar) as number
@@ -160,7 +160,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
           await refreshSettingAssertionSourceStatus({ projectId: current.projectId, table: 'characters', recordId: id, changedFields: Object.keys(patch) }, transaction)
           if (authority) {
             const actual = await table.get(id)
-            if (!actual) throw Error('原生角色变更未能回读。')
+            if (!actual) throw new CharacterUiGuardErrorV1('errorNativeUpdateReadback')
             await Dexie.Promise.resolve(authority.record({ ...actual, id }))
           }
           if (checks) {

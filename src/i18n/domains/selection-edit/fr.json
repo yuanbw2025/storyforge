@@ -69,5 +69,11 @@
   "retryLoad": "Recharger les révisions en attente",
   "loadingRuns": "Chargement des révisions en attente…",
   "operationFailed": "L’opération n’est pas terminée. Vérifiez le résultat enregistré avant de décider de réessayer.",
-  "recoveryReadFailed": "L’état de la révision précédente n’a pas pu être vérifié. Rechargez-le avant de commencer une autre opération."
+  "recoveryReadFailed": "L’état de la révision précédente n’a pas pu être vérifié. Rechargez-le avant de commencer une autre opération.",
+  "sourceChangedBeforeDispatch": "Le texte du chapitre a changé avant l’envoi de la requête.",
+  "selectionRunMismatch": "La tâche sélectionnée ne correspond pas à une modification de sélection effectuée dans l’éditeur de ce chapitre.",
+  "candidateRunMismatch": "La proposition ne correspond pas au numéro de séquence de l’exécution initiale.",
+  "noVerifiedCandidate": "La réponse initiale du modèle ne contient aucune proposition vérifiable. Une nouvelle requête n’est pas autorisée.",
+  "reportNotConfirmable": "Le rapport de vérification de la sélection ne peut pas être confirmé en l’état.",
+  "adoptionAlreadyStarted": "L’application de cette proposition a déjà commencé. Vérifiez d’abord les modifications initiales et le reçu."
 }

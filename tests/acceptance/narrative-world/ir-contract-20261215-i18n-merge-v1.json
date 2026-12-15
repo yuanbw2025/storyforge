@@ -162,6 +162,6 @@
     "tests/acceptance/narrative-world/ir-codec-golden-v1.json": "c2f049f36f022d5d14261efa023b1167c7f6ccc55a0323d370c41f5f557f6f92",
     "tests/helpers/narrative-ir-fixture.ts": "0701b99e54794f3e259e95e6ef6f7dbb6a24d63d110999cd112578497265281a",
     "tests/helpers/narrative-world-evaluation.ts": "7735fa3762eecce002ebb4392e91412b2a57077628b5dd41b6e459cd3e93f933",
-    "tests/regression/R-NW-1A-ir-codec.test.ts": "fa27e1cefd7e80e3dd9a6da4357a06676499d68523db54a12d04ea03c7c8f6dd"
+    "tests/regression/R-NW-1A-ir-codec.test.ts": "2ad46957725e0976c2ade2d62fb0094649d2d94e4d5cb822772ad08a6c3dddd2"
   }
 }

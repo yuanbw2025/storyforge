@@ -69,5 +69,11 @@
   "retryLoad": "重新读取待处理运行",
   "loadingRuns": "正在读取待处理运行…",
   "operationFailed": "操作未完成，请先核对已保存结果，再决定是否重试。",
-  "recoveryReadFailed": "无法核实上次运行状态，请重新读取后再开始其它操作。"
+  "recoveryReadFailed": "无法核实上次运行状态，请重新读取后再开始其它操作。",
+  "sourceChangedBeforeDispatch": "发送前章节正文已变化。",
+  "selectionRunMismatch": "指定任务不是当前章节的原生选区编辑。",
+  "candidateRunMismatch": "候选与原生运行序号不一致。",
+  "noVerifiedCandidate": "原模型结果没有可验证候选，无权重新发起。",
+  "reportNotConfirmable": "局部查漏报告不在可确认状态。",
+  "adoptionAlreadyStarted": "此候选已开始正式采纳，请先核对原写入与回执。"
 }

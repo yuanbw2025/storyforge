@@ -214,7 +214,9 @@ export function validateSelectionEditTargetV1(selection: SelectionSnapshotV1, ac
     || selection.to <= selection.from
   ) throw new SelectionEditError('selectionRange')
   const text = selection.text.trim()
-  if (action === 'deai-full' ? !text.length : text.length < 6 || text.length >= 5_000) throw new Error('整章改写需要非空正文，局部处理需要选择 6～4999 个字符。')
+  if (action === 'deai-full') {
+    if (!text.length) throw new SelectionEditError('sourceEmpty')
+  } else if (text.length < 6 || text.length >= 5_000) throw new SelectionEditError('selectionLength')
   if (!selection.sourceHtml.trim()) throw new SelectionEditError('sourceEmpty')
   if (!normalizeChapterText(selection.sourceHtml).includes(normalizeChapterText(text))) {
     throw new SelectionEditError('selectionNotInSource')
@@ -571,9 +573,9 @@ export async function generateSelectionEditCandidateV1(input: {
   // Resolve the complete request before opening a run; missing translations cannot leave a half-started run.
   const prompt = await promptSelectionEditEvidenceV1(request.action, request.selection.text, request.instruction, locale)
   const id = stepId(request.action)
-  const authority = input.authority
-  const maxInputTokens = input.action === 'deai-full' ? Math.max(8_000, input.selection.text.length * 2) : 8_000
-  const write = selectionWriter(input)
+  const authority = request.authority
+  const maxInputTokens = request.action === 'deai-full' ? Math.max(8_000, request.selection.text.length * 2) : 8_000
+  const write = selectionWriter(request)
   let snapshot = await createAgentRunV1({
     scope: request.scope,
     worldGroupId: request.worldGroupId,
@@ -590,7 +592,7 @@ export async function generateSelectionEditCandidateV1(input: {
       return created
     } } }),
   })
-  await input.onRunPrepared?.(snapshot.run.id)
+  await request.onRunPrepared?.(snapshot.run.id)
   snapshot = await write(snapshot, 'step.scheduled', { stepId: id })
   snapshot = await write(snapshot, 'step.started', { stepId: id, attempt: 1 })
 
@@ -630,28 +632,28 @@ export async function generateSelectionEditCandidateV1(input: {
   let raw: string
   try {
     await request.onDurableBoundary?.('model.requested', snapshot)
-    input.signal?.throwIfAborted()
+    request.signal?.throwIfAborted()
     const transport = { beforeModelDispatch: async () => {
-      if ((await readChapter(request.scope, request.chapterId)).content !== input.selection.sourceHtml) throw new Error('发送前章节正文已变化。')
+      if ((await readChapter(request.scope, request.chapterId)).content !== request.selection.sourceHtml) throw new SelectionEditError('sourceChangedBeforeDispatch')
       if ((await promptSelectionEditEvidenceV1(request.action, assembled.text, request.instruction, locale)).promptHash !== prompt.promptHash)
         throw new SelectionEditError('promptStale')
-      await input.beforeDispatch?.()
+      await request.beforeDispatch?.()
     } }
     const config = request.aiConfig!
     const meta = {
           projectId: request.scope.projectId,
           contextOverflowPolicy: 'reject' as const,
         transportRetryPolicy: 'none' as const }
-    if (input.runAI) raw = await input.runAI(prompt.messages)
-    else if (input.action === 'check') raw = await executeRegisteredAIEntryV1('prose.selection.audit', prompt.messages, config,
-      { ...meta, category: 'chapter.toolbar' }, input.signal, transport, undefined, input.resolution)
-    else if (input.action === 'deai' || input.action === 'deai-full') raw = await executeRegisteredAIEntryV1('prose.selection.execute', prompt.messages, config,
-      { ...meta, category: 'chapter.deai' }, input.signal, transport, undefined, input.resolution)
+    if (request.runAI) raw = await request.runAI(prompt.messages)
+    else if (request.action === 'check') raw = await executeRegisteredAIEntryV1('prose.selection.audit', prompt.messages, config,
+      { ...meta, category: 'chapter.toolbar' }, request.signal, transport, undefined, request.resolution)
+    else if (request.action === 'deai' || request.action === 'deai-full') raw = await executeRegisteredAIEntryV1('prose.selection.execute', prompt.messages, config,
+      { ...meta, category: 'chapter.deai' }, request.signal, transport, undefined, request.resolution)
     else raw = await executeRegisteredAIEntryV1('prose.selection.execute', prompt.messages, config,
-      { ...meta, category: 'chapter.toolbar' }, input.signal, transport, undefined, input.resolution)
-    input.signal?.throwIfAborted()
+      { ...meta, category: 'chapter.toolbar' }, request.signal, transport, undefined, request.resolution)
+    request.signal?.throwIfAborted()
   } catch (error) {
-    if (!input.signal?.aborted) await pauseUnsafeRun(request.scope, snapshot, 'selection-edit-model-outcome-unknown', authority)
+    if (!request.signal?.aborted) await pauseUnsafeRun(request.scope, snapshot, 'selection-edit-model-outcome-unknown', authority)
     throw error
   }
   snapshot = await write(snapshot, 'model.responded', {
@@ -660,7 +662,7 @@ export async function generateSelectionEditCandidateV1(input: {
     outputHash: await hashCanonicalValue({ raw }),
   })
   try {
-    if (raw.trim()) ({ snapshot } = await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, artifactKind: 'raw-response',
+    if (raw.trim()) ({ snapshot } = await recordAgentRunArtifactV1({ scope: request.scope, runId: snapshot.run.id, artifactKind: 'raw-response',
       content: raw, stepId: id, attempt: 1, expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority: authority?.assertCommitAuthority }))
     await request.onDurableBoundary?.('model.responded', snapshot)
   } catch (error) {
@@ -707,7 +709,7 @@ export async function generateSelectionEditCandidateV1(input: {
     worldGroupId: request.worldGroupId,
     chapterId: request.chapterId,
     action: request.action,
-    ...(input.instruction !== undefined && { instruction: input.instruction }),
+    ...(request.instruction !== undefined && { instruction: request.instruction }),
     from: request.selection.from,
     to: request.selection.to,
     selectedText: request.selection.text,
@@ -735,7 +737,7 @@ export async function generateSelectionEditCandidateV1(input: {
     assertCommitAuthority: authority?.assertCommitAuthority,
   })
   snapshot = checkpoint.snapshot
-  await input.onDurableBoundary?.('candidate.checkpoint', snapshot)
+  await request.onDurableBoundary?.('candidate.checkpoint', snapshot)
   snapshot = await write(snapshot, 'candidate.persisted', {
     stepId: id,
     attempt: 1,
@@ -770,21 +772,21 @@ export async function readSelectionEditRunV1(scope: WorkspaceScope, runId: numbe
   const expectedSkill = binding?.stepId === SELECTION_EDIT_STEP_ID_V1 ? 'prose.selection-edit'
     : binding?.stepId === SELECTION_CHECK_STEP_ID_V1 ? 'prose.selection-check' : null
   if (!expectedSkill || binding.skillId !== expectedSkill || others.length || snapshot.contract.scope.chapterIds?.length !== 1) {
-    throw new Error('指定任务不是当前章节的原生选区编辑。')
+    throw new SelectionEditError('selectionRunMismatch')
   }
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   const state = checkpoint ? await parseState(checkpoint.resumePayload) : null
   if (state) {
     assertCandidateTarget(scope, snapshot, state.candidate)
     const step = snapshot.projection.steps[binding.stepId]
-    if (step?.candidateHash && step.candidateHash !== state.candidate.candidateHash) throw new Error('候选与原生运行序号不一致。')
+    if (step?.candidateHash && step.candidateHash !== state.candidate.candidateHash) throw new SelectionEditError('candidateRunMismatch')
   }
   return { snapshot, candidate: state?.candidate ?? null, intent: state?.intent ?? null }
 }
 
 export async function restoreSelectionEditCandidateV1(scope: WorkspaceScope, runId: number, authority?: SelectionEditAuthorityV1) {
   const { snapshot, candidate } = await readSelectionEditRunV1(scope, runId)
-  if (!candidate) throw new Error('原模型结果没有可验证候选，无权重新发起。')
+  if (!candidate) throw new SelectionEditError('noVerifiedCandidate')
   return repairCandidateEventIfNeeded(scope, snapshot, candidate, authority)
 }
 
@@ -840,7 +842,7 @@ export async function acknowledgeSelectionCheckReportV1(input: {
     })
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
   } else if (!['running', 'verifying'].includes(snapshot.projection.state)
-    || snapshot.projection.steps[SELECTION_CHECK_STEP_ID_V1]?.confirmation !== 'adopt') throw new Error('局部查漏报告不在可确认状态。')
+    || snapshot.projection.steps[SELECTION_CHECK_STEP_ID_V1]?.confirmation !== 'adopt') throw new SelectionEditError('reportNotConfirmable')
   snapshot = await finalizeCheck({ ...input, snapshot, candidate })
   return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash! }
 }
@@ -1107,6 +1109,6 @@ export async function abandonSelectionEditRunV1(input: {
     throw new SelectionEditError('cannotAbandonRun')
   }
   const step = snapshot.projection.steps[SELECTION_EDIT_STEP_ID_V1]
-  if (step?.confirmation === 'adopt') throw new Error('此候选已开始正式采纳，请先核对原写入与回执。')
+  if (step?.confirmation === 'adopt') throw new SelectionEditError('adoptionAlreadyStarted')
   return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-selection-edit', operationFingerprint: input.authority?.operationFingerprint }, input.authority)
 }

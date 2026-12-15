@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { parseTtrpgDiceExpressionV2 } from '../../src/lib/ttrpg/dice'
 import {
   assertDegreeEffectPlansDifferV2,
   parseTtrpgEffectPlanV2,
@@ -21,15 +24,25 @@ import {
 } from '../../src/lib/ttrpg/house-rule'
 
 describe('TTRPG-3A · RulePack V2 generic resolver and EffectPlan DSL', () => {
-  it('d100 共享合同覆盖规则导入、运行时、联机与正式 UI，没有各自维护上限', () => {
+  it('d100 共享合同覆盖规则导入、运行时、联机与正式 UI，没有各自维护上限', async () => {
     const source = (relative: string) => readFileSync(path.resolve(process.cwd(), relative), 'utf8')
     expect(source('src/lib/ttrpg/rule-pack.ts')).toContain("assertTtrpgDieSidesV2(row.sides")
     expect(source('src/lib/product/runtime-dice.ts')).toContain('parseTtrpgDiceExpressionV2(expression)')
     expect(source('src/lib/online/verifiable-dice.ts')).toContain('parseTtrpgDiceExpressionV2(expression)')
     const ui = source('src/components/ttrpg/TtrpgOnlineRoomPanel.tsx')
     expect(ui).toContain('parseTtrpgDiceExpressionV2(diceExpression)')
-    expect(ui).toContain('可验证骰子（d2～d100）')
-  })
+    const caption = '/source_73d5ff877728ec2480b3413d'
+    expect(ui).toContain(`<SfProjectMessage id="${caption}" params={{p0: (<Dices`)
+    for (const locale of SUPPORTED_LOCALES) {
+      await prepareProjectCopyLocale(locale)
+      const label = projectCopyTranslator(locale).text(caption, { p0: '' })
+      expect(label.match(/d\d+/g)).toEqual(['d2', 'd100'])
+      if (locale === 'zh-CN') expect(label).toBe('可验证骰子（d2～d100）')
+      else expect(label).not.toMatch(/\p{Script=Han}/u)
+    }
+    for (const sides of [2, 100]) expect(parseTtrpgDiceExpressionV2(`1d${sides}`).sides).toBe(sides)
+    for (const sides of [1, 101]) expect(() => parseTtrpgDiceExpressionV2(`1d${sides}`)).toThrow()
+  }, 15_000)
 
   it('total-vs-target 在大成功、成功、部分成功、失败和大失败边界给出可解释轨迹', () => {
     const base = {

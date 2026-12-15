@@ -129,5 +129,7 @@
   "errorLinksLoad": "Impossible de lire les liens du personnage.",
   "linksRetained": "Les liens existants sont inchangés.",
   "delete": "Supprimer",
-  "listCount": "{label} · {count}"
+  "listCount": "{label} · {count}",
+  "errorNativeCreateReadback": "Impossible de relire la fiche du personnage qui vient d’être créée.",
+  "errorNativeUpdateReadback": "Impossible de relire les modifications apportées au personnage."
 }

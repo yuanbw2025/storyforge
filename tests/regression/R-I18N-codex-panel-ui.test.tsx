@@ -68,8 +68,8 @@ async function mount(project: Project, options: { compact?: boolean; locked?: bo
     extractionSourceText={sourceText} /></DialogProvider></ToastProvider>))
   await settled(() => expect(useCodexStore.getState().loading).toBe(false))
 }
-async function settled(check: () => void | Promise<void>) {
-  await vi.waitFor(async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) }); await check() })
+async function settled(check: () => void | Promise<void>, timeout = 1_000) {
+  await vi.waitFor(async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) }); await check() }, { timeout })
 }
 async function click(text: string, scope: HTMLElement = host) {
   const button = [...scope.querySelectorAll('button')].find(button => button.textContent?.trim() === text)!
@@ -220,7 +220,12 @@ it.each(SUPPORTED_LOCALES)('%s creates an actual V1 enrichment candidate and ado
   await edit(input, 'Propose a new material with a distinct practical use.')
   await settled(() => expect([...host.querySelectorAll('button')].find(button => button.textContent?.trim() === codexUiTranslator(locale)('enrichStart'))!.disabled).toBe(false))
   await click(codexUiTranslator(locale)('enrichStart'))
-  await settled(() => expect(host.textContent, host.querySelector('[role="alert"]')?.textContent).toContain(codexUiTranslator(locale)('candidateSuggestion')))
+  // A posted request is not yet a persisted, selectable V1 candidate.
+  const writeLabel = codexUiTranslator(locale)('candidateWriteSelected', { count: 1 })
+  await settled(() => {
+    expect(host.textContent, host.querySelector('[role="alert"]')?.textContent).toContain(codexUiTranslator(locale)('candidateSuggestion'))
+    expect([...host.querySelectorAll('button')].find(button => button.textContent?.trim() === writeLabel)?.disabled).toBe(false)
+  }, 5_000)
   expect(posts).toHaveLength(1); expect(await db.codexEntries.count()).toBe(0); native(locale)
   const pending = await readPendingCodexExtractionCandidateV1({ scope: f.scope, categoryId: f.category.id!, worldGroupId: null, operation: 'enrich' })
   expect(pending).not.toBeNull()
@@ -232,7 +237,8 @@ it.each(SUPPORTED_LOCALES)('%s creates an actual V1 enrichment candidate and ado
   expect({ runs: await db.agentRuns.toArray(), events: await db.agentRunEvents.toArray(), artifacts: await db.agentRunArtifacts.toArray() }).toEqual(before)
   expect(posts).toHaveLength(1); native(next)
   await click(codexUiTranslator(next)('candidateWriteSelected', { count: 1 }))
-  await settled(async () => expect(await db.codexEntries.count(), host.querySelector('[role="alert"]')?.textContent).toBe(1))
+  await settled(() => expect(host.textContent, host.querySelector('[role="alert"]')?.textContent).toContain(codexUiTranslator(next)('extractWritten', { count: 1 })), 5_000)
+  expect(await db.codexEntries.count()).toBe(1)
   const adopted = (await db.codexEntries.toArray())[0]
   expect(adopted.name).toBe('New crystal'); expect(adopted.origin).toBe('ai-created-suggestion')
   expect(JSON.parse(adopted.sourceEvidenceQuotes)).toEqual([])

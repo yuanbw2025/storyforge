@@ -1,4 +1,4 @@
-import { act, createElement, useState } from 'react'
+import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { adoptOutlineGenerationCandidateV1 } from '../../src/lib/outline/candidate-lifecycle'
@@ -9,6 +9,7 @@ vi.mock('../../src/lib/outline/harness', async original => ({
   adoptOutlineGenerationCandidateV1: mocks.adopt,
 }))
 
+import { useProjectMessageState } from '../../src/i18n/project-message-state'
 import { useOutlineBatchGeneration } from '../../src/components/outline/useOutlineBatchGeneration'
 import { db } from '../../src/lib/db/schema'
 import { readAgentRunV1 } from '../../src/lib/agent/run'
@@ -24,7 +25,7 @@ let actual: typeof import('../../src/lib/outline/candidate-lifecycle')
 
 async function mount(nodes = fixture.volumes) {
   function Harness() {
-    const [error, setError] = useState('')
+    const [error, setError] = useProjectMessageState('')
     controller = useOutlineBatchGeneration({
       project: fixture.project, work: fixture.work, volumes: fixture.volumes, nodes,
       hint: '', runOptions: {}, multiWorldEnabled: false,

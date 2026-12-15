@@ -2,6 +2,9 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { DialogProvider } from '../../src/components/shared/Dialog'
+import { changeLanguage, getLang } from '../../src/i18n'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import TextOpenWorldPlayer from '../../src/components/text-game/TextOpenWorldPlayer'
 import { db } from '../../src/lib/db/schema'
 import { hashProductProductionValueV2 } from '../../src/lib/product-production/hash'
@@ -181,13 +184,31 @@ describe('Text Open World G4 · 玩家库与版本绑定 UI', () => {
 
     await waitFor(() => {
       expect(useTextOpenWorldPlayerStore.getState().loading).toBe(false)
-      expect(host.textContent).toContain('Release v2')
+      expect(host.querySelector(`[data-release-id="${created.secondRelease.id}"]`)).toBeTruthy()
     })
     expect(host.querySelector('[data-testid="text-open-world-vnext-runtime"]')).toBeNull()
     expect(useTextOpenWorldPlayerStore.getState().selectedSessionId).toBeNull()
     expect(host.textContent).toContain('文字开放世界游戏库')
     expect(host.textContent).toContain('旧版旅程')
-    expect(host.textContent).toContain('盐脊 · Release v1')
+    const current = host.querySelector('.textgame-catalog-copy small')!
+    const pinned = host.querySelector('.open-world-save-open p')!
+    expect(current.textContent).toContain('发布版本 v2')
+    expect(pinned.textContent).toBe('盐脊 · 发布版 v1')
+    const initial = getLang()
+    try {
+      for (const locale of SUPPORTED_LOCALES) {
+        await act(async () => { await changeLanguage(locale) })
+        const copy = projectCopyTranslator(locale)
+        expect(host.querySelector(`[data-release-id="${created.secondRelease.id}"] small`)).toBe(current)
+        expect(current.textContent).toBe(copy.text('/source_98980a7b0387a4607c316405', { p0: 2, p1: copy.text('/source_ef7357a4b6b31d3cc65b3af2') }))
+        expect(host.querySelector('.open-world-save-open p')).toBe(pinned)
+        expect(pinned.textContent).toBe(copy.text('/source_5bc12c44c9d9e41f087d3f69', { p0: '盐脊', p1: 1 }))
+        expect(useTextOpenWorldPlayerStore.getState().selectedSessionId).toBeNull()
+      }
+    } finally {
+      await act(async () => { await changeLanguage(initial) })
+    }
+    await expect(db.productRuntimeSessions.get(created.session.id!)).resolves.toMatchObject({ productReleaseId: created.release.id })
   }, 30_000)
 
   it.sequential('删除存档必须显式确认，取消不变更数据，确认只删时间线', async () => {

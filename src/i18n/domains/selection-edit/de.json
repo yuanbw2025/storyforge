@@ -69,5 +69,11 @@
   "retryLoad": "Ausstehende Läufe erneut laden",
   "loadingRuns": "Ausstehende Läufe werden geladen…",
   "operationFailed": "Der Vorgang wurde nicht abgeschlossen. Das gespeicherte Ergebnis prüfen, bevor du einen neuen Versuch startest.",
-  "recoveryReadFailed": "Der Zustand des vorherigen Laufs konnte nicht überprüft werden. Vor einem weiteren Vorgang erneut laden."
+  "recoveryReadFailed": "Der Zustand des vorherigen Laufs konnte nicht überprüft werden. Vor einem weiteren Vorgang erneut laden.",
+  "sourceChangedBeforeDispatch": "Der Kapiteltext wurde vor dem Senden der Anfrage geändert.",
+  "selectionRunMismatch": "Die ausgewählte Aufgabe gehört nicht zur integrierten Auswahlbearbeitung dieses Kapitels.",
+  "candidateRunMismatch": "Der Vorschlag stimmt nicht mit der Sequenznummer des ursprünglichen Laufs überein.",
+  "noVerifiedCandidate": "Die ursprüngliche Modellantwort enthält keinen überprüfbaren Vorschlag. Eine neue Anfrage ist nicht autorisiert.",
+  "reportNotConfirmable": "Der Prüfbericht für diese Auswahl kann im aktuellen Zustand nicht bestätigt werden.",
+  "adoptionAlreadyStarted": "Die Übernahme dieses Vorschlags hat bereits begonnen. Prüfen Sie zuerst die ursprünglichen Änderungen und den Beleg."
 }

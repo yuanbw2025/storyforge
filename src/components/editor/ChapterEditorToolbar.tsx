@@ -298,10 +298,10 @@ export default function ChapterEditorToolbar({
           </div>
           {impactRemediationPlan && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-border/70 bg-bg-elevated/60 px-2 py-1.5 text-xs text-text-secondary">
-              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_1c9c198d')}{impactRemediationPlan.counts.total} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_49ccde43')}</span>
-              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_d9575e47')}{impactRemediationPlan.counts.deterministic}</span>
-              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_f5a575c5')}{impactReviewRecords.length}/{impactRemediationPlan.counts.authorConfirmed}</span>
-              <span className="ml-auto text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_0f6b1949')}{impactRemediationPlan.planHash.slice(0, 12)}</span>
+              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_1c9c198d')} {impactRemediationPlan.counts.total} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_49ccde43')}</span>
+              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_d9575e47')} {impactRemediationPlan.counts.deterministic}</span>
+              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_f5a575c5')} {impactReviewRecords.length}/{impactRemediationPlan.counts.authorConfirmed}</span>
+              <span className="ml-auto text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_0f6b1949')} {impactRemediationPlan.planHash.slice(0, 12)}</span>
               {impactRemediationPlan.counts.deterministic > 0 && (
                 <button
                   onClick={onRunImpactRemediation}
@@ -330,10 +330,10 @@ export default function ChapterEditorToolbar({
             >
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="text-success">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_bbdbfd4c')}</span>
-                <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_2d3d64bf')}{futureEvolutionPlan.frontier.protectedOutlineNodeIds.length} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_7b5a5d75')}</span>
-                <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_54401d21')}{futureEvolutionPlan.frontier.futureOutlineNodeIds.length} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_7b5a5d75')}</span>
-                <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_5ad4bf65')}{futureEvolutionPlan.futureTargets.filter(target => target.detailStatus === 'missing').length} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_7b5a5d75')}</span>
-                <span className="ml-auto text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_0f6b1949')}{futureEvolutionPlan.planHash.slice(0, 12)}</span>
+                <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_2d3d64bf')} {futureEvolutionPlan.frontier.protectedOutlineNodeIds.length} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_7b5a5d75')}</span>
+                <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_54401d21')} {futureEvolutionPlan.frontier.futureOutlineNodeIds.length} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_7b5a5d75')}</span>
+                <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_5ad4bf65')} {futureEvolutionPlan.futureTargets.filter(target => target.detailStatus === 'missing').length} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_7b5a5d75')}</span>
+                <span className="ml-auto text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_0f6b1949')} {futureEvolutionPlan.planHash.slice(0, 12)}</span>
               </div>
               <div className="flex flex-wrap gap-1">
                 {futureEvolutionPlan.stages.map((stage, index) => (
@@ -358,18 +358,18 @@ export default function ChapterEditorToolbar({
               className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-indigo-400/20 bg-bg-elevated px-2 py-1.5 text-xs text-text-secondary"
             >
               <span className="text-info">
-                {editorUiTextV1(getLang(), 'ChapterEditorToolbar_eca29e90')}{impactDownstreamSchedule.counts.completed}/{impactDownstreamSchedule.items.length}
+                {editorUiTextV1(getLang(), 'ChapterEditorToolbar_eca29e90')} {impactDownstreamSchedule.counts.completed}/{impactDownstreamSchedule.items.length}
               </span>
-              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_37d7ba04')}{impactDownstreamSchedule.counts.ready}</span>
-              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_a8b0bd9c')}{impactDownstreamSchedule.counts['awaiting-confirmation']}</span>
-              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_750ed7bb')}{impactDownstreamSchedule.counts.blocked}</span>
-              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_d36e244d')}{impactDownstreamSchedule.counts['needs-manual-action']}</span>
+              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_37d7ba04')} {impactDownstreamSchedule.counts.ready}</span>
+              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_a8b0bd9c')} {impactDownstreamSchedule.counts['awaiting-confirmation']}</span>
+              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_750ed7bb')} {impactDownstreamSchedule.counts.blocked}</span>
+              <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_d36e244d')} {impactDownstreamSchedule.counts['needs-manual-action']}</span>
               <span className={`ml-auto ${impactDownstreamSchedule.settled ? 'text-success' : 'text-text-secondary'}`}>
                 {impactDownstreamSchedule.settled ? editorUiTextV1(getLang(), 'ChapterEditorToolbar_de7d101c') : editorUiTextV1(getLang(), 'ChapterEditorToolbar_c4ed9515', { p0: String(impactDownstreamSchedule.scheduleHash.slice(0, 12)) })}
               </span>
               {impactDownstreamFocus && (
                 <span aria-label={editorUiTextV1(getLang(), 'ChapterEditorToolbar_97d18c99')} className="basis-full text-info">
-                  {editorUiTextV1(getLang(), 'ChapterEditorToolbar_9c8eb75c')}{impactDownstreamFocus.policyId}：{impactDownstreamFocus.policyReason}
+                  {editorUiTextV1(getLang(), 'ChapterEditorToolbar_9c8eb75c')} {impactDownstreamFocus.policyId}：{impactDownstreamFocus.policyReason}
                   {impactDownstreamFocus.manualModule ? editorUiTextV1(getLang(), 'ChapterEditorToolbar_55b09d83', { p0: String(impactDownstreamFocus.manualModule) }) : ''}
                 </span>
               )}
@@ -442,7 +442,7 @@ export default function ChapterEditorToolbar({
                     {editorUiTextV1(getLang(), 'ChapterEditorToolbar_0da2cf29')}{selectedImpactReview.output.decision === 'needs-manual-action' ? editorUiTextV1(getLang(), 'ChapterEditorToolbar_a02d4027') : editorUiTextV1(getLang(), 'ChapterEditorToolbar_d56a511f')}
                   </span>
                   <span>{selectedImpactReview.output.note}</span>
-                  <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_976dfb62')}{selectedImpactReview.receiptHash.slice(0, 12)}</span>
+                  <span>{editorUiTextV1(getLang(), 'ChapterEditorToolbar_976dfb62')} {selectedImpactReview.receiptHash.slice(0, 12)}</span>
                   {selectedImpactReview.output.decision === 'needs-manual-action' && (
                     <button
                       type="button"
@@ -454,7 +454,7 @@ export default function ChapterEditorToolbar({
                   )}
                 </div>
               )}
-              {impactReviewReceipt && <div className="text-[10px] text-success">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_99916bd1')}{impactReviewReceipt.slice(0, 12)}</div>}
+              {impactReviewReceipt && <div className="text-[10px] text-success">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_99916bd1')} {impactReviewReceipt.slice(0, 12)}</div>}
               {impactReviewError && <div role="alert" className="text-xs text-error">{impactReviewError}</div>}
             </div>
           )}
@@ -522,7 +522,7 @@ export default function ChapterEditorToolbar({
                   className="flex items-center gap-1 rounded border border-border bg-bg-surface px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary disabled:opacity-50"
                 >
                   <X className="h-3.5 w-3.5" />{editorUiTextV1(getLang(), 'ChapterEditorToolbar_287a54ae')}</button>
-                <span className="text-[10px] text-text-secondary">{editorUiTextV1(getLang(), 'editorChildRun')}{impactOutlineRegenerationCandidate.candidateHash.slice(0, 12)}</span>
+                <span className="text-[10px] text-text-secondary">{editorUiTextV1(getLang(), 'editorChildRun')} {impactOutlineRegenerationCandidate.candidateHash.slice(0, 12)}</span>
               </div>
             </div>
           )}
@@ -605,7 +605,7 @@ export default function ChapterEditorToolbar({
                   className="flex items-center gap-1 rounded border border-border bg-bg-surface px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary disabled:opacity-50"
                 >
                   <X className="h-3.5 w-3.5" />{editorUiTextV1(getLang(), 'ChapterEditorToolbar_b859a053')}</button>
-                <span className="text-[10px] text-text-secondary">{editorUiTextV1(getLang(), 'editorChildRun')}{impactStoryTimelineRegenerationCandidate.candidateHash.slice(0, 12)}</span>
+                <span className="text-[10px] text-text-secondary">{editorUiTextV1(getLang(), 'editorChildRun')} {impactStoryTimelineRegenerationCandidate.candidateHash.slice(0, 12)}</span>
               </div>
             </div>
           )}
@@ -674,16 +674,16 @@ export default function ChapterEditorToolbar({
                 >
                   <X className="h-3.5 w-3.5" />
                   {editorUiTextV1(getLang(), 'ChapterEditorToolbar_37fd3a2d')}</button>
-                <span className="text-[10px] text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_d883c636')}{impactPatchCandidate.durable.candidateHash.slice(0, 12)}</span>
+                <span className="text-[10px] text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_d883c636')} {impactPatchCandidate.durable.candidateHash.slice(0, 12)}</span>
               </div>
             </div>
           )}
           {impactPatchError && <div role="alert" className="text-xs text-error">{impactPatchError}</div>}
-          {impactOutlineRegenerationReceipt && <div className="text-[10px] text-success">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_2a0de15d')}{impactOutlineRegenerationReceipt.slice(0, 12)}</div>}
+          {impactOutlineRegenerationReceipt && <div className="text-[10px] text-success">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_2a0de15d')} {impactOutlineRegenerationReceipt.slice(0, 12)}</div>}
           {impactOutlineRegenerationError && <div role="alert" className="text-xs text-error">{impactOutlineRegenerationError}</div>}
-          {impactStoryTimelineRegenerationReceipt && <div className="text-[10px] text-success">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_1ed8919f')}{impactStoryTimelineRegenerationReceipt.slice(0, 12)}</div>}
+          {impactStoryTimelineRegenerationReceipt && <div className="text-[10px] text-success">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_1ed8919f')} {impactStoryTimelineRegenerationReceipt.slice(0, 12)}</div>}
           {impactStoryTimelineRegenerationError && <div role="alert" className="text-xs text-error">{impactStoryTimelineRegenerationError}</div>}
-          {impactRemediationReceipt && <div className="text-[10px] text-success">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_ce65e2b8')}{impactRemediationReceipt.slice(0, 12)}</div>}
+          {impactRemediationReceipt && <div className="text-[10px] text-success">{editorUiTextV1(getLang(), 'ChapterEditorToolbar_ce65e2b8')} {impactRemediationReceipt.slice(0, 12)}</div>}
           {impactRemediationError && <div role="alert" className="text-xs text-error">{impactRemediationError}</div>}
         </div>
       )}

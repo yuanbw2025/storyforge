@@ -46,6 +46,7 @@ it.each(SUPPORTED_LOCALES)('%s presents all saved axes, unknown values and guard
   const labels = gold.alignments.map(row => characterAlignmentLabel(locale, row.order, row.moral, true))
   expect(new Set(labels).size).toBe(9)
   const errors = [new CharacterUiGuardErrorV1('errorInvalidField', { field: 'personality' }), new CharacterCopilotDuplicateError('Original name'), new CharacterCopilotStaleError(),
+    new CharacterUiGuardErrorV1('errorNativeCreateReadback'), new CharacterUiGuardErrorV1('errorNativeUpdateReadback'),
     ...(['ackUnreadable', 'ackComposing', 'ackChangedRecord', 'ackMissingReceipt', 'ackFailed'] as const).map(key => new AcknowledgedFieldGuardErrorV1(key))]
   for (const error of errors) {
     expect(error).toBeInstanceOf(Error); expect(error.message).toBeTruthy()

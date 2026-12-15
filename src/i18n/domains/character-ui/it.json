@@ -129,5 +129,7 @@
   "errorLinksLoad": "Impossibile leggere i collegamenti del personaggio.",
   "linksRetained": "I collegamenti esistenti sono invariati.",
   "delete": "Elimina",
-  "listCount": "{label} · {count}"
+  "listCount": "{label} · {count}",
+  "errorNativeCreateReadback": "Impossibile rileggere la scheda del personaggio appena creata.",
+  "errorNativeUpdateReadback": "Impossibile rileggere le modifiche al personaggio."
 }

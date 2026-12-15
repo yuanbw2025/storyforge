@@ -129,5 +129,7 @@
   "errorLinksLoad": "No se pudieron leer los vínculos del personaje.",
   "linksRetained": "Los vínculos existentes no cambiaron.",
   "delete": "Eliminar",
-  "listCount": "{label} · {count}"
+  "listCount": "{label} · {count}",
+  "errorNativeCreateReadback": "No se pudo volver a leer la ficha del personaje recién creada.",
+  "errorNativeUpdateReadback": "No se pudieron volver a leer los cambios del personaje."
 }

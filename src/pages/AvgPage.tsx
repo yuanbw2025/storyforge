@@ -178,9 +178,15 @@ export default function AvgPage() {
     }
   }, [row?.work.id, row?.draft?.revision, dirty]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
+    let current = true;
     void listLocalWorldReferenceChoicesV1({ purpose: 'avg', ...(narrativePreview ? { narrativeProductType: 'avg' as const } : {}) })
-      .then(setWorlds)
-      .catch((e) => setError(preserveSfProjectMessage(e, String(e), "string")));
+      .then((choices) => {
+        if (current) setWorlds(choices);
+      })
+      .catch((e) => {
+        if (current) setError(preserveSfProjectMessage(e, String(e), "string"));
+      });
+    return () => { current = false; };
   }, [pageId, row?.draft?.worldReleaseId, narrativePreview, setError]);
   useBeforeUnload(dirty);
   const path = (id: string, target = row, extra = "") =>

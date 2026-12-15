@@ -19,7 +19,7 @@ export type CharacterUiKey = keyof typeof zh
 export const characterUiTranslator = (locale: LangCode) => (key: CharacterUiKey, params?: MessageParams) =>
   resolveCatalogMessage(CHARACTER_UI_CATALOGS, locale, key, params)
 export class CharacterUiGuardErrorV1 extends LocalizedDomainError {
-  constructor(readonly key: Extract<CharacterUiKey, 'errorOperation' | 'errorAffiliationSave' | 'errorUnsaved' | 'errorScopeNotReady' | 'errorRecordChanged' | 'errorLoad' | 'errorReadChanged' | 'errorIndependentCommit' | 'errorDeleted' | 'errorNonAuthorField' | 'errorInvalidName' | 'errorInvalidField' | 'errorOriginalWorld' | 'errorConcurrent' | 'errorStateRead' | 'errorLinkSources' | 'errorStateFields' | 'errorRosterChanged' | 'errorDuplicate'>,
+  constructor(readonly key: Extract<CharacterUiKey, 'errorOperation' | 'errorAffiliationSave' | 'errorUnsaved' | 'errorScopeNotReady' | 'errorRecordChanged' | 'errorLoad' | 'errorReadChanged' | 'errorIndependentCommit' | 'errorDeleted' | 'errorNonAuthorField' | 'errorInvalidName' | 'errorInvalidField' | 'errorNativeCreateReadback' | 'errorNativeUpdateReadback' | 'errorOriginalWorld' | 'errorConcurrent' | 'errorStateRead' | 'errorLinkSources' | 'errorStateFields' | 'errorRosterChanged' | 'errorDuplicate'>,
     readonly params?: MessageParams, diagnostic?: unknown) { super(characterUiTranslator('zh-CN')(key, params), diagnostic) }
   formatNative(locale: LangCode): string {
     return characterUiTranslator(locale)(this.key, this.key === 'errorInvalidField' && typeof this.params?.field === 'string'

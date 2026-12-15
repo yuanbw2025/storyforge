@@ -69,5 +69,11 @@
   "retryLoad": "Volver a cargar las ejecuciones pendientes",
   "loadingRuns": "Cargando las ejecuciones pendientes…",
   "operationFailed": "La operación no se completó. Revisa el resultado guardado antes de decidir si reintentar.",
-  "recoveryReadFailed": "No se pudo verificar el estado de la ejecución anterior. Vuelve a cargarlo antes de iniciar otra operación."
+  "recoveryReadFailed": "No se pudo verificar el estado de la ejecución anterior. Vuelve a cargarlo antes de iniciar otra operación.",
+  "sourceChangedBeforeDispatch": "El texto del capítulo cambió antes de enviar la solicitud.",
+  "selectionRunMismatch": "La tarea seleccionada no corresponde a una edición de selección realizada en el editor de este capítulo.",
+  "candidateRunMismatch": "La propuesta no coincide con el número de secuencia de la ejecución original.",
+  "noVerifiedCandidate": "La respuesta original del modelo no contiene ninguna propuesta verificable. No se ha autorizado una nueva solicitud.",
+  "reportNotConfirmable": "El informe de revisión de la selección no se puede confirmar en su estado actual.",
+  "adoptionAlreadyStarted": "Ya se ha empezado a aplicar esta propuesta. Revisa primero los cambios originales y el comprobante."
 }

@@ -80,13 +80,19 @@ describe('standalone adventure web package', () => {
   }, 30_000)
 
   it('accepts the Vite PDF worker in author exports and rejects unrelated modules', async () => {
+    const locale = 'fr'
+    await prepareProjectCopyLocale(locale)
     const candidate = await createTextAdventureCommunityPackageFixtureV1()
     const archive = await JSZip.loadAsync(await template())
     archive.file('assets/pdf.worker-BgryrOlp.mjs', '/* module worker */')
     const exportArchive = async () => createAdventureWebZipV1({
-      candidate, template: await archive.generateAsync({ type: 'arraybuffer' }),
+      candidate, locale, template: await archive.generateAsync({ type: 'arraybuffer' }),
     })
-    await expect(exportArchive()).resolves.toBeDefined()
+    const exported = await JSZip.loadAsync(await (await exportArchive()).blob.arrayBuffer())
+    expect(await exported.file('assets/pdf.worker-BgryrOlp.mjs')!.async('string')).toBe('/* module worker */')
+    const html = new DOMParser().parseFromString(await exported.file('index.html')!.async('string'), 'text/html')
+    expect(html.documentElement.lang).toBe(locale)
+    expect(html.title).toBe(projectCopyTranslator(locale).text('/source_a1f4ba4bcd91310484de9ac1'))
     archive.file('assets/unrelated.mjs', '/* not the bundled worker */')
     await expect(exportArchive()).rejects.toThrow('非播放器文件')
   })

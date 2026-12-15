@@ -417306,11 +417306,11 @@
       "domain:project-source",
       "/source_f44a73f97b9347253d61c0ad",
       "（用户未填写世界观描述，请生成一个中文古风奇幻世界）",
-      "(The user did not enter a world description. Please generate a fantasy world in Chinese with a classical Chinese aesthetic.)",
-      "(L’utilisateur n’a pas renseigné la description de l’univers. Veuillez générer, en chinois, un univers fantastique inspiré de la Chine ancienne.)",
-      "(Der Nutzer hat keine Beschreibung der Welt eingegeben. Bitte erstelle auf Chinesisch eine Fantasywelt im Stil des alten China.)",
-      "(L’utente non ha inserito una descrizione del mondo. Genera in cinese un mondo fantasy ispirato alla Cina antica.)",
-      "(El usuario no ha introducido una descripción del mundo. Genera en chino un mundo fantástico inspirado en la China antigua.)"
+      "(The user has not provided a world description. Create a fantasy world inspired by ancient China.)",
+      "(L’utilisateur n’a pas fourni de description de l’univers. Créez un univers fantastique inspiré de la Chine ancienne.)",
+      "(Es liegt keine Beschreibung der Welt vor. Erstelle eine vom alten China inspirierte Fantasywelt.)",
+      "(L’utente non ha fornito una descrizione del mondo. Crea un mondo fantasy ispirato alla Cina antica.)",
+      "(El usuario no ha proporcionado una descripción del mundo. Crea un mundo de fantasía inspirado en la antigua China.)"
     ],
     [
       "domain:project-source",
@@ -840561,6 +840561,226 @@
       "Der Handlungsverlauf hat sich geändert. Prüfen Sie ihn erneut.",
       "Lo sviluppo della trama è cambiato. Controllalo di nuovo.",
       "El rumbo de la trama ha cambiado. Revísalo de nuevo."
+    ],
+    [
+      "domain:project-source",
+      "/source_e4cf06d226f96a1f4dadece9",
+      "未识别到可复制文本，可先保留原件；请另附可复制文本或人工录入",
+      "No copyable text was detected. You can save the original first. Please attach a separate copyable text version or enter the text manually.",
+      "Aucun texte copiable n’a été détecté. Vous pouvez d’abord conserver l’original. Veuillez joindre séparément une version avec du texte copiable ou saisir le texte manuellement.",
+      "Es wurde kein kopierbarer Text erkannt. Sie können das Original zunächst speichern. Bitte fügen Sie eine separate kopierbare Textfassung bei oder geben Sie den Text manuell ein.",
+      "Non è stato rilevato testo copiabile. Puoi prima salvare l’originale. Allega una versione separata con testo copiabile oppure inserisci il testo manualmente.",
+      "No se ha detectado texto que se pueda copiar. Puedes guardar primero el original. Adjunta por separado una versión con texto copiable o introduce el texto manualmente."
+    ],
+    [
+      "domain:character-ui",
+      "/errorNativeCreateReadback",
+      "原生角色记录未能回读。",
+      "Could not read back the newly created character record.",
+      "Impossible de relire la fiche du personnage qui vient d’être créée.",
+      "Der neu angelegte Figureneintrag konnte nicht erneut gelesen werden.",
+      "Impossibile rileggere la scheda del personaggio appena creata.",
+      "No se pudo volver a leer la ficha del personaje recién creada."
+    ],
+    [
+      "domain:character-ui",
+      "/errorNativeUpdateReadback",
+      "原生角色变更未能回读。",
+      "Could not read back the changes to the character.",
+      "Impossible de relire les modifications apportées au personnage.",
+      "Die Änderungen an der Figur konnten nicht erneut gelesen werden.",
+      "Impossibile rileggere le modifiche al personaggio.",
+      "No se pudieron volver a leer los cambios del personaje."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeRunKindMismatch",
+      "该运行不属于历史考据或风暴。",
+      "This run is for neither historical research nor brainstorming.",
+      "Cette exécution ne concerne ni la recherche historique ni le brainstorming.",
+      "Dieser Durchlauf gehört weder zur historischen Recherche noch zur Ideensammlung.",
+      "Questa esecuzione non riguarda né la ricerca storica né il brainstorming.",
+      "Esta ejecución no corresponde a una investigación histórica ni a una lluvia de ideas."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeCandidatePrefixMismatch",
+      "历史候选记录与运行前缀不一致。",
+      "The history candidate record does not match the initial events of the run.",
+      "La proposition historique enregistrée ne correspond pas aux premiers événements de l’exécution.",
+      "Der gespeicherte historische Vorschlag stimmt nicht mit den ersten Ereignissen des Durchlaufs überein.",
+      "La proposta storica registrata non corrisponde agli eventi iniziali dell’esecuzione.",
+      "La propuesta histórica guardada no coincide con los eventos iniciales de la ejecución."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeAnalysisSourceMismatch",
+      "历史分析来源与原运行不一致。",
+      "The historical analysis sources differ from those of the original run.",
+      "Les sources de l’analyse historique diffèrent de celles de l’exécution d’origine.",
+      "Die Quellen der historischen Analyse unterscheiden sich von denen des ursprünglichen Durchlaufs.",
+      "Le fonti dell’analisi storica differiscono da quelle dell’esecuzione originale.",
+      "Las fuentes del análisis histórico difieren de las de la ejecución original."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeRunAdvancedReading",
+      "原历史运行在读取期间已推进。",
+      "The original history run advanced while it was being read.",
+      "L’exécution d’analyse historique d’origine a progressé pendant la lecture.",
+      "Der ursprüngliche Durchlauf der historischen Analyse ist während des Lesens fortgeschritten.",
+      "L’esecuzione originale dell’analisi storica è avanzata durante la lettura.",
+      "La ejecución original del análisis histórico avanzó durante la lectura."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeResponseOwnerMismatch",
+      "模型原答不属于此历史运行。",
+      "The original model response does not belong to this history run.",
+      "La réponse initiale du modèle n’appartient pas à cette exécution d’analyse historique.",
+      "Die ursprüngliche Modellantwort gehört nicht zu diesem Durchlauf der historischen Analyse.",
+      "La risposta originale del modello non appartiene a questa esecuzione dell’analisi storica.",
+      "La respuesta original del modelo no pertenece a esta ejecución del análisis histórico."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeResponseRequestMismatch",
+      "模型原答无法绑定原历史分析请求。",
+      "Could not link the original model response to the original historical analysis request.",
+      "Impossible de rattacher la réponse initiale du modèle à la demande d’analyse historique d’origine.",
+      "Die ursprüngliche Modellantwort konnte der ursprünglichen Anfrage zur historischen Analyse nicht zugeordnet werden.",
+      "Impossibile associare la risposta originale del modello alla richiesta iniziale di analisi storica.",
+      "No se pudo vincular la respuesta original del modelo con la solicitud inicial de análisis histórico."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeGenerationSourceChanged",
+      "原历史条目或生成来源已变化。",
+      "The original historical entry or the source used for generation has changed.",
+      "L’entrée historique d’origine ou la source utilisée pour la génération a changé.",
+      "Der ursprüngliche Geschichtseintrag oder die Quelle für die Generierung hat sich geändert.",
+      "La voce storica originale o la fonte usata per la generazione è cambiata.",
+      "Ha cambiado la entrada histórica original o la fuente usada para la generación."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeSimilarTaskPending",
+      "此历史分区已有同类任务，先处理原运行。",
+      "This history section already has a task of this type. Resolve the existing run first.",
+      "Une tâche de ce type existe déjà dans cette section historique. Traitez d’abord l’exécution en cours.",
+      "In diesem Geschichtsbereich gibt es bereits eine Aufgabe dieses Typs. Bearbeite zuerst den bestehenden Durchlauf.",
+      "Questa sezione storica contiene già un’attività dello stesso tipo. Gestisci prima l’esecuzione esistente.",
+      "Esta sección de historia ya tiene una tarea de este tipo. Resuelve primero la ejecución existente."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeDispatchLockUnavailable",
+      "当前窗口无法核对历史模型任务占用。",
+      "This window cannot check whether another model task is using this history section.",
+      "Cette fenêtre ne peut pas vérifier si une autre tâche du modèle utilise cette section historique.",
+      "In diesem Fenster lässt sich nicht prüfen, ob eine andere Modellaufgabe diesen Geschichtsbereich belegt.",
+      "Questa finestra non può verificare se un’altra attività del modello sta usando questa sezione storica.",
+      "Esta ventana no puede comprobar si otra tarea del modelo está usando esta sección de historia."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeRunAdvanced",
+      "原历史运行已推进。",
+      "The original history run has advanced.",
+      "L’exécution d’analyse historique d’origine a progressé.",
+      "Der ursprüngliche Durchlauf der historischen Analyse ist fortgeschritten.",
+      "L’esecuzione originale dell’analisi storica è avanzata.",
+      "La ejecución original del análisis histórico ha avanzado."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeWriteTransactionMissing",
+      "历史字段写入缺少原生事务。",
+      "The native transaction required to write history fields is missing.",
+      "La transaction native requise pour enregistrer les champs historiques est manquante.",
+      "Die zum Schreiben der Geschichtsfelder erforderliche native Transaktion fehlt.",
+      "Manca la transazione nativa necessaria per scrivere i campi storici.",
+      "Falta la transacción nativa necesaria para guardar los campos de historia."
+    ],
+    [
+      "domain:history-errors",
+      "/runtimeSourceChangedAfterConfirmation",
+      "确认后历史资料已变化。",
+      "The historical material has changed since confirmation.",
+      "Les données historiques ont changé depuis la confirmation.",
+      "Das historische Material hat sich seit der Bestätigung geändert.",
+      "Il materiale storico è cambiato dopo la conferma.",
+      "El material histórico ha cambiado desde la confirmación."
+    ],
+    [
+      "domain:selection-edit",
+      "/sourceChangedBeforeDispatch",
+      "发送前章节正文已变化。",
+      "The chapter text changed before the request was sent.",
+      "Le texte du chapitre a changé avant l’envoi de la requête.",
+      "Der Kapiteltext wurde vor dem Senden der Anfrage geändert.",
+      "Il testo del capitolo è cambiato prima dell’invio della richiesta.",
+      "El texto del capítulo cambió antes de enviar la solicitud."
+    ],
+    [
+      "domain:selection-edit",
+      "/selectionRunMismatch",
+      "指定任务不是当前章节的原生选区编辑。",
+      "The selected task is not a built-in selection edit for this chapter.",
+      "La tâche sélectionnée ne correspond pas à une modification de sélection effectuée dans l’éditeur de ce chapitre.",
+      "Die ausgewählte Aufgabe gehört nicht zur integrierten Auswahlbearbeitung dieses Kapitels.",
+      "L’attività selezionata non corrisponde a una modifica della selezione eseguita nell’editor di questo capitolo.",
+      "La tarea seleccionada no corresponde a una edición de selección realizada en el editor de este capítulo."
+    ],
+    [
+      "domain:selection-edit",
+      "/candidateRunMismatch",
+      "候选与原生运行序号不一致。",
+      "The candidate does not match the sequence number of the original run.",
+      "La proposition ne correspond pas au numéro de séquence de l’exécution initiale.",
+      "Der Vorschlag stimmt nicht mit der Sequenznummer des ursprünglichen Laufs überein.",
+      "La proposta non corrisponde al numero di sequenza dell’esecuzione originale.",
+      "La propuesta no coincide con el número de secuencia de la ejecución original."
+    ],
+    [
+      "domain:selection-edit",
+      "/noVerifiedCandidate",
+      "原模型结果没有可验证候选，无权重新发起。",
+      "The original model response contains no verifiable candidate. A new request is not authorized.",
+      "La réponse initiale du modèle ne contient aucune proposition vérifiable. Une nouvelle requête n’est pas autorisée.",
+      "Die ursprüngliche Modellantwort enthält keinen überprüfbaren Vorschlag. Eine neue Anfrage ist nicht autorisiert.",
+      "La risposta originale del modello non contiene proposte verificabili. Non è autorizzato l’invio di una nuova richiesta.",
+      "La respuesta original del modelo no contiene ninguna propuesta verificable. No se ha autorizado una nueva solicitud."
+    ],
+    [
+      "domain:selection-edit",
+      "/reportNotConfirmable",
+      "局部查漏报告不在可确认状态。",
+      "The review report for this selection cannot be confirmed in its current state.",
+      "Le rapport de vérification de la sélection ne peut pas être confirmé en l’état.",
+      "Der Prüfbericht für diese Auswahl kann im aktuellen Zustand nicht bestätigt werden.",
+      "Il rapporto di verifica della selezione non può essere confermato nello stato attuale.",
+      "El informe de revisión de la selección no se puede confirmar en su estado actual."
+    ],
+    [
+      "domain:selection-edit",
+      "/adoptionAlreadyStarted",
+      "此候选已开始正式采纳，请先核对原写入与回执。",
+      "Applying this candidate has already started. Check the original changes and receipt first.",
+      "L’application de cette proposition a déjà commencé. Vérifiez d’abord les modifications initiales et le reçu.",
+      "Die Übernahme dieses Vorschlags hat bereits begonnen. Prüfen Sie zuerst die ursprünglichen Änderungen und den Beleg.",
+      "L’applicazione di questa proposta è già iniziata. Verifica prima le modifiche originali e la ricevuta.",
+      "Ya se ha empezado a aplicar esta propuesta. Revisa primero los cambios originales y el comprobante."
+    ],
+    [
+      "domain:project-source",
+      "/source_689f6a627384c7dcb2dcc148",
+      "身份",
+      "identity",
+      "identité",
+      "Identität",
+      "identità",
+      "identidad"
     ]
   ]
 }

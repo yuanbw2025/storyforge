@@ -6584,7 +6584,7 @@ export function assertCodexFullCaptureProfileV2(
   if (definition.id !== 'world-origin.codex-extract.v2' || definition.requestPolicy !== 'task-request-v2'
     || definition.agentId !== 'world-origin' || definition.owner !== 'world-foundation-agent'
     || definition.executionMode !== 'codex-extract' || definition.contextTaskKind !== 'agent-world-origin'
-    || definition.defaultForAgent !== false) fail(new SfProjectCopyText('/source_51126a9c196e1ced015f3f9f', '身份'))
+    || definition.defaultForAgent !== false) fail(new SfProjectCopyText('/source_689f6a627384c7dcb2dcc148', 'identity'))
   if (definition.version !== 1 && definition.version !== 2) fail(new SfProjectCopyText("/source_5ca4f3850ccc331aaf8a257d",'version'))
   if (definition.version === 2 && (definition.sourceDefinitionVersion !== 1
     || !Object.prototype.hasOwnProperty.call(definition, 'resolvedToolSourceKeys')

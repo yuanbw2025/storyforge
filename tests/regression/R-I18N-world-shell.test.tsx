@@ -72,7 +72,7 @@ it.each(SUPPORTED_LOCALES)('%s preserves work classification and updates its sha
  await locale(next(l)); for (const c of cases) expect(node.textContent).toContain(WORK_KIND_CATALOGS[next(l)][c.key])
 })
 it.each(SUPPORTED_LOCALES)('%s preserves a focused Work draft across language changes and creates/switches only on author action', async l => {
- const f = await fixture(), changed = vi.fn(); await locale(l); await mount(<DialogProvider><Manager projectId={f.scope.projectId} activeWorkId={f.scope.workId} onChanged={changed}/></DialogProvider>)
+ const f = await fixture(), changed = vi.fn(); await locale(l); await mount(<DialogProvider><Manager scope={f.scope} onChanged={changed}/></DialogProvider>)
  await until(() => expect(document.body.textContent).toContain('Second author work 第二部')); await click(button(t(l, 'newWork')))
  const input = document.querySelector('input')!; await fill(input, 'Retained work 作品 😀'); input.focus(); const before = await db.works.toArray()
  await locale(next(l)); expect(document.activeElement).toBe(input); expect(input.value).toBe('Retained work 作品 😀'); expect(await db.works.toArray()).toEqual(before); expect(changed).not.toHaveBeenCalled()
@@ -80,7 +80,7 @@ it.each(SUPPORTED_LOCALES)('%s preserves a focused Work draft across language ch
  const project = await db.projects.get(f.scope.projectId); expect((await db.works.get(project!.activeWorkId!))!.title).toBe('Retained work 作品 😀'); expect((await db.worlds.get(f.scope.worldId))!.name).toBe('Author world 世界')
 })
 it.each(SUPPORTED_LOCALES)('%s updates an open destructive dialog while retaining author identity and cancellation', async l => {
- const f = await fixture(), changed = vi.fn(); await locale(l); await mount(<DialogProvider><Manager projectId={f.scope.projectId} activeWorkId={f.scope.workId} onChanged={changed}/></DialogProvider>); await until(() => expect(document.body.textContent).toContain('Second author work 第二部'))
+ const f = await fixture(), changed = vi.fn(); await locale(l); await mount(<DialogProvider><Manager scope={f.scope} onChanged={changed}/></DialogProvider>); await until(() => expect(document.body.textContent).toContain('Second author work 第二部'))
  await click(button(t(l, 'deleteWorkLabel', { title: 'Second author work 第二部' }))); const before = await db.works.toArray()
  await locale(next(l)); expect(document.querySelector('[role=dialog]')!.textContent).toContain(t(next(l), 'deleteWorkQuestion', { title: 'Second author work 第二部' })); expect(await db.works.toArray()).toEqual(before)
  await click(document.querySelector<HTMLButtonElement>('[role=dialog] button[aria-label]')!); expect(await db.works.toArray()).toEqual(before); expect(changed).not.toHaveBeenCalled()
@@ -88,7 +88,7 @@ it.each(SUPPORTED_LOCALES)('%s updates an open destructive dialog while retainin
 })
 it.each(SUPPORTED_LOCALES)('%s keeps failed-save drafts and does not retry merely because language changes', async l => {
  const f = await fixture(), changed = vi.fn(), fail = vi.fn(async () => { throw new Error('Original diagnostic 原因') }), unregister = registerPendingDraftFlusherV1(fail)
- await locale(l); await mount(<DialogProvider><Manager projectId={f.scope.projectId} activeWorkId={f.scope.workId} onChanged={changed}/></DialogProvider>); await until(() => expect(document.body.textContent).toContain('Second author work 第二部')); await click(button(t(l, 'newWork'))); const input = document.querySelector('input')!; await fill(input, 'Retained failed draft 原文'); await click(button(t(l, 'createAndSwitch')))
+ await locale(l); await mount(<DialogProvider><Manager scope={f.scope} onChanged={changed}/></DialogProvider>); await until(() => expect(document.body.textContent).toContain('Second author work 第二部')); await click(button(t(l, 'newWork'))); const input = document.querySelector('input')!; await fill(input, 'Retained failed draft 原文'); await click(button(t(l, 'createAndSwitch')))
  await until(() => expect(document.querySelector('[role=alert]')).toBeTruthy()); const before = await db.works.toArray(); await locale(next(l)); expect(input.value).toBe('Retained failed draft 原文'); expect(fail).toHaveBeenCalledTimes(1); expect(changed).not.toHaveBeenCalled(); expect(await db.works.toArray()).toEqual(before)
  expect(document.querySelector('[role=alert] span')!.textContent).toBe(t(next(l), 'createFailed')); expect(document.querySelector('[data-i18n-origin=original-diagnostic]')!.textContent).toContain('Original diagnostic 原因'); unregister()
 })
