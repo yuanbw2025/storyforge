@@ -68,6 +68,8 @@ function resolveBuildSha(): string {
 const TTRPG_REPLAY_CHUNK_MODULES = {
   // Both the table registry and runtime replay import this dependency-free parser.
   accounting: ['runtime-media-attempt-accounting'],
+  // These model contracts only consume localized errors from outside the replay graph.
+  'model-contracts': ['director-model', 'open-model-purpose-contract'],
   mechanics: [
     'ability-ledger', 'action-economy', 'action-feedback', 'action-requirement',
     'advancement', 'dice', 'world-time', 'open-narrative-envelope', 'resolution', 'rule-pack',
@@ -75,11 +77,11 @@ const TTRPG_REPLAY_CHUNK_MODULES = {
   ],
   state: [
     'campaign', 'campaign-v2',
-    'content-version', 'director-model',
+    'content-version',
     'effect-runtime', 'frozen-facts', 'frozen-content-cache', 'media-contract',
     'open-authorization', 'open-chaos', 'open-content-authoring', 'open-content-common',
     'open-content-predicates', 'open-content-references', 'open-content-situations', 'open-content-templates',
-    'open-contract', 'open-contract-parse', 'context-trigger-contract', 'open-context-policy', 'open-model-purpose-contract', 'open-memory-contract', 'open-memory-receipt', 'open-model-memory-contract', 'open-brief-contract', 'open-memory-event-digest', 'open-memory-prefix-proof', 'open-private-choice-contract', 'open-coordination',
+    'open-contract', 'open-contract-parse', 'context-trigger-contract', 'open-context-policy', 'open-memory-contract', 'open-memory-receipt', 'open-model-memory-contract', 'open-brief-contract', 'open-memory-event-digest', 'open-memory-prefix-proof', 'open-private-choice-contract', 'open-coordination',
     'open-fact-authority', 'open-fact-ledger', 'open-fact-runtime-references', 'open-gates', 'open-intent', 'open-intent-method', 'open-intent-clarification-contract', 'open-rule-request-contract',
     'open-knowledge', 'open-knowledge-share', 'open-identity-knowledge-contract', 'open-kp-binding', 'open-kp-narration',
     'open-kp-receipt', 'open-model-calls', 'open-model-purpose', 'open-oracle-contract',
@@ -116,6 +118,28 @@ function manualChunkFor(moduleId: string): string | undefined {
   const id = moduleId.replaceAll('\\', '/')
   const promptResourceChunk = promptResourceChunkName(id)
   if (promptResourceChunk) return promptResourceChunk
+
+  // Preserve the synchronous editor text contract while keeping large localized
+  // dictionaries outside the shared Skill registry and review chunks.
+  const authoringLocale = /\/src\/i18n\/domains\/(editor-ui|short-novel)\/([^/]+)\.json$/.exec(id)
+  if (authoringLocale) return `i18n-${authoringLocale[1]}-${authoringLocale[2]}`
+
+  // This schema catalog is shared by browser and desktop MCP; isolate it from
+  // the lazy application entry without changing tool discovery or validation.
+  if (id.endsWith('/scripts/storyforge-mcp/catalog.mjs')) return 'mcp-tool-catalog'
+  if (/\/src\/lib\/storyforge-mcp\/application\/(?:approval-identity|present-approvals)\.ts$/.test(id)) return 'mcp-approval-projections'
+  // Keep approval presentation and routes synchronous within the lazy MCP
+  // application. Recovery's shared dependencies retain their natural chunks.
+  const mcpReview = /\/src\/lib\/storyforge-mcp\/application\/review\/([^/]+)\.ts$/.exec(id)?.[1]
+  if (mcpReview) {
+    return /^(?:game-media|game-sessions|games|runtime)$/.test(mcpReview) ? 'mcp-interactive-review' : 'mcp-authoring-review'
+  }
+  const mcpRoute = /\/src\/lib\/storyforge-mcp\/application\/routes\/([^/]+)\.ts$/.exec(id)?.[1]
+  if (mcpRoute) {
+    if (/^(?:adventure|avg|chat(?:-authoring)?|open-world(?:-creator)?|tabletop(?:-authoring)?|town)$/.test(mcpRoute)) return 'mcp-interactive-routes'
+    if (/^(?:connection|document|live|product|projects)$/.test(mcpRoute)) return 'mcp-workspace-routes'
+    return 'mcp-authoring-routes'
+  }
   // pnpm resolves a package through `.pnpm/.../node_modules/<package>` and
   // therefore produces more than one `node_modules` segment. The actual
   // package identity is always after the final segment; using the first one
