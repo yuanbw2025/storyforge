@@ -1,5 +1,9 @@
 # Import existing fiction and references
 
+## Import with a local Agent
+
+The [MCP walkthrough](/en/guides/local-agent-mcp) explains authorization, native file selection, chapter/duplicate review and candidate adoption. Original-to-novel, adaptation creation and full-backup restoration use their own entries. After an interruption, query the original operation before retrying; inspect the restored work’s first/last chapters. The unmerged whole-source import proposals mentioned in dated records remain separate development.
+
 ## Current mainline handling of large text
 
 Plain-text imports are no longer rejected by the old 5 MiB, 512 MiB or five-million-character software quotas, or by an assumed 4k unknown-model window. Bounded file reads retain the complete source. Automatic planning no longer forces splitting solely from capacity metadata; explicit manual chunking remains available. Actual device memory, storage and model-service limits can still cause failure.

@@ -1,5 +1,7 @@
 # Usage guides
 
+- [Connect a local Agent through MCP](/en/guides/local-agent-mcp): connection, scope selection, author approval and recovery.
+
 - [Make and play your first TTRPG campaign](/en/guides/ttrpg-first-campaign)
 - [Make your first text adventure](/en/guides/text-adventure-first-game)
 - [Make your first text open world](/en/guides/open-world-first-game)

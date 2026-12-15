@@ -89,6 +89,7 @@ const zhSidebar = [
     items: [
       { text: '使用指南概览', link: '/guides/' },
       { text: '按任务查操作教程', link: '/guides/tutorials' },
+      { text: '本地Agent与MCP操作', link: '/guides/local-agent-mcp' },
       { text: '首页、任务与封面', link: '/guides/workspace' },
       { text: '炉娘、讨论与语音', link: '/guides/assistant' },
       { text: '章后工具逐步操作', link: '/guides/longform-tools' },
